@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { pedirVistaPerfil } from './perfil-vista.js';
 import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla } from '../comunes.jsx';
+import { apuntarDonde, dondeEstabas } from '../donde.js';
 import { hitoArranque } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
 import { usePosicion, subirArriba } from '../posiciones.js';
@@ -78,8 +79,15 @@ export const pestanasAtleta = (atleta, { equipo = false, recetas = false, aprend
 // entre atleta y coach), y una pestaña para volver a la vista de coach
 const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso']];
 
-function tabInicial(tabs) {
+// (belleza 484, v0.295) si se abre sin ir a ningún sitio (sin dirección: así abre la app instalada; o en la misma pestaña
+// que se dejó: el navegador la recuerda) antes de 15 minutos de haberla dejado, donde estabas. vuelta: donde se deja
+// apuntada la altura que hay que recuperar.
+function tabInicial(tabs, vuelta = null) {
   const h = (typeof location !== 'undefined' ? location.hash : '').slice(1);
+  if (vuelta && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-de-fuera') && !/[?&]accion=/.test(location.search)) {
+    const d = dondeEstabas(tabs.map(([t]) => t));
+    if (d && (!h || h === d.tab)) { vuelta.y = d.y; return d.tab; }
+  }
   // (v0.246) «#hoy/<clave>»: el aviso de FBE Esencial que abrió la app. Se guarda para la ayuda de Hoy, que carga después
   // de que la dirección ya se haya puesto en «#hoy»
   const k = /^hoy\/([a-z_]{2,20})$/.exec(h);
@@ -135,7 +143,33 @@ export function AtletaApp() {
   const tabsRef = useRef(TABS);
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');
-  const [tab, setTab] = useState(() => tabInicial(TABS));
+  const vuelta = useRef({ y: 0 });
+  const [tab, setTab] = useState(() => tabInicial(TABS, propio ? null : vuelta.current));
+  // (484) y a la misma altura, en cuanto la pantalla tiene ese largo (como mucho, 2 s)
+  useEffect(() => {
+    const y = vuelta.current.y;
+    if (!y) return undefined;
+    let n = 0;
+    const t = setInterval(() => {
+      const tope = document.documentElement.scrollHeight - window.innerHeight;
+      if (tope >= y || ++n > 24) { clearInterval(t); try { window.scrollTo(0, Math.min(y, Math.max(0, tope))); } catch { /* arriba */ } }
+    }, 80);
+    return () => clearInterval(t);
+  }, []);
+  // (belleza 479, v0.295) la primera apertura con la app ya instalada: «Ya está en tu móvil», una vez
+  useEffect(() => {
+    try { if (localStorage.getItem('fbe-instalada-nueva') !== '1') return; localStorage.removeItem('fbe-instalada-nueva'); } catch { return; }
+    aviso('Ya está en tu móvil');
+  }, []);
+  // (484) al dejar la app (pasa a segundo plano o se cierra), se apunta dónde estabas; con una sesión abierta, no (tiene lo suyo)
+  const dondeAhora = useRef({ tab, sesion: false });
+  useEffect(() => {
+    if (propio) return undefined;
+    const apuntar = (e) => { if ((e.type === 'pagehide' || document.visibilityState === 'hidden') && !dondeAhora.current.sesion) apuntarDonde(dondeAhora.current.tab, window.scrollY); };
+    document.addEventListener('visibilitychange', apuntar);
+    window.addEventListener('pagehide', apuntar);
+    return () => { document.removeEventListener('visibilitychange', apuntar); window.removeEventListener('pagehide', apuntar); };
+  }, []);
   const [videoEnlace, setVideoEnlace] = useState(() => (typeof location !== 'undefined' && !propio ? leerEnlaceVideo(location.hash) : null));
   // Si el coach cambia su servicio (o cierra la comunidad) con la app abierta y la pestaña ya no está, a Hoy; si
   // se abrió la app en #equipo (una notificación), se va ahí en cuanto se sabe que está abierta
@@ -160,6 +194,7 @@ export function AtletaApp() {
     return () => { vivo = false; window.removeEventListener('fbe-equipo-visto', contar); document.removeEventListener('visibilitychange', al); };
   }, [equipo, propio, tab]);
   const [sesionId, setSesionId] = useState(null);
+  dondeAhora.current = { tab, sesion: !!sesionId };
   // (pulido 3.8) al abrir la app salen de la copia del móvil; lo de la base llega enseguida («fbe-copia») y se pone en su sitio
   const consentimientos = useCarga(() => api.consentimientos(), [], { copia: CLAVES_COPIA.consentimientos() });
   // Si la app se queda abierta de un día para otro (o se vuelve a ella por la mañana), todo se recalcula con el día nuevo

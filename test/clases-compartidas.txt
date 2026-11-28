@@ -103,6 +103,16 @@ ayu-nec-t: ambas-a.css ayuda.css
 ayu-p: ayuda.css vista-b.css
 ayuda: diseno.css estilos.css personal.css visual.css
 b: estilos.css vista-b.css
+b-cifra: estilos.css primera.css
+b-etq: estilos.css primera.css
+b-flecha: estilos.css primera.css
+b-hoja: estilos.css primera.css
+b-linea: estilos.css primera.css
+b-linea-suave: estilos.css primera.css
+b-marco: estilos.css primera.css
+b-morado: estilos.css primera.css
+b-sobre: estilos.css primera.css
+b-tinta: estilos.css primera.css
 backoff: diseno.css estilos.css
 backoff-nota: diseno.css estilos.css
 baja: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-actividad.css revision.css
@@ -118,7 +128,7 @@ barra-sesion: diseno.css estilos.css
 barra-sesiones: diseno.css estilos.css
 biblioteca-musica: imagenes.css personal.css
 bien: apuntes.css diseno.css estilos.css
-bienvenida: color-capa.css diseno.css estilos.css
+bienvenida: color-capa.css diseno.css estilos.css primera.css
 bienvenida-dibujo: diseno.css estilos.css imagenes.css
 bienvenida-foto: imagenes.css visual.css
 bienvenida-nuevo: diseno.css equipo-belleza.css estilos.css
@@ -515,7 +525,7 @@ hero-acciones: diseno.css estilos.css
 hero-cielo: belleza.css vista-c.css
 hero-cifras: diseno.css estilos.css
 hero-descanso: diseno.css estilos.css
-hero-dia: ambas-a.css belleza-a.css belleza-c.css belleza.css color-capa.css diseno.css estilos.css imagenes.css inicio.css vista-a.css vista-c.css
+hero-dia: ambas-a.css belleza-a.css belleza-c.css belleza.css color-capa.css diseno.css estilos.css imagenes.css inicio.css primera.css vista-a.css vista-c.css
 hero-entreno: color-capa.css diseno.css estilos.css
 hero-escena-img: imagenes.css vista-c.css
 hero-foto: imagenes.css visual.css

@@ -137,5 +137,88 @@ export async function probarPrimera({ navegador, check, base = 'http://localhost
     await ctx.close();
   }
 
+  // ---------- (486) Tras un mes o más sin abrir, «Cuánto tiempo, Ana»; (487) el día que se cumple un año, su ficha y «Ver tu año»
+  {
+    const { ctx, p } = await abrir({}, () => { try { localStorage.setItem('fbe-probar-bienvenida', '1'); } catch { /* */ } });
+    await p.goto(`${base}/?demo`);
+    await p.getByRole('button', { name: /Ana López/ }).click();
+    await p.locator('[data-bv]').waitFor({ timeout: 20000 });
+    await p.locator('.bdia-empezar:not([disabled])').waitFor({ timeout: 15000 });
+    await p.getByRole('button', { name: 'Ver mi día' }).click();
+    await p.locator('[data-bv]').waitFor({ state: 'detached' });
+    const alta = await p.evaluate(() => { for (const k of Object.keys(localStorage)) { const m = /"email":"ana@fbe\.demo","estado":"activo","fecha_alta":"(\d{4}-\d\d-\d\d)"/.exec(localStorage.getItem(k) || ''); if (m) return m[1]; } return null; });
+    // la última vez que vio la bienvenida en este móvil fue hace 40 días
+    await p.evaluate(() => { const d = new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10); Object.keys(localStorage).filter((k) => /^fbe-bienvenida-[0-9a-f-]{20,}$/.test(k)).forEach((k) => localStorage.setItem(k, d)); });
+    await p.reload();
+    await p.locator('[data-bv]').waitFor({ timeout: 20000 });
+    await p.locator('.bdia-empezar:not([disabled])').waitFor({ timeout: 15000 });
+    const t = await p.evaluate(() => ({ h1: document.querySelector('#bdia-titulo')?.textContent, m: document.querySelector('#bdia-mensaje')?.textContent, img: !!document.querySelector('img.ini-tiempo'), cifras: document.querySelectorAll('.bdia-cifras > *, .ini-semana, .ini-doce').length, sobre: document.querySelector('.bdia-sesion:not(.ini-record) .bdia-sobre')?.textContent }));
+    check(t.h1 === 'Cuánto tiempo, Ana' && t.m === 'Qué bien verte de vuelta. Tu plan te espera donde lo dejaste.' && t.img && t.cifras === 0 && t.sobre === 'Te espera',
+      `(486) tras un mes o más sin abrir: «Cuánto tiempo, Ana», su dibujo, lo que le espera y ninguna cifra (${JSON.stringify(t)})`);
+    await revisar(p, 'cuánto tiempo');
+    await p.getByRole('button', { name: 'Ver mi día' }).click();
+    await p.locator('[data-bv]').waitFor({ state: 'detached' });
+    // un año después de su alta
+    check(!!alta, `la fecha de alta de Ana en la demo (${alta})`);
+    if (alta) {
+      const [a, m, d] = alta.split('-').map(Number);
+      await p.clock.setFixedTime(new Date(a + 1, m - 1, d, 10, 30));
+      await p.evaluate(() => { Object.keys(localStorage).filter((k) => /^fbe-bienvenida-[0-9a-f-]{20,}$/.test(k)).forEach((k) => localStorage.removeItem(k)); });
+      await p.reload();
+      await p.locator('[data-bv]').waitFor({ timeout: 20000 });
+      await p.locator('.bdia-empezar:not([disabled])').waitFor({ timeout: 15000 });
+      const an = await p.evaluate(() => ({ t: document.querySelector('.ini-anio strong')?.textContent, b: document.querySelector('.ini-anio-b')?.textContent.trim() }));
+      check(an.t === 'Hoy hace un año que entrenas con FBE.' && an.b === 'Ver tu año', `(487) el día que se cumple un año: su ficha dorada y «Ver tu año» (${JSON.stringify(an)})`);
+      await revisar(p, 'un año en FBE');
+      await p.getByRole('button', { name: 'Ver tu año' }).click();
+      const llega = await p.waitForFunction(() => { const el = document.getElementById('perfil-anio-t'); if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight; }, null, { timeout: 10000 }).then(() => true).catch(() => false);
+      check(llega && await p.locator('[data-bv]').count() === 0, '«Ver tu año» cierra la bienvenida y lleva a «Tu año», en tu perfil');
+    }
+    await ctx.close();
+  }
+
+  // ---------- (484) Volver donde estabas: la misma pestaña y el mismo punto si se abre antes de 15 minutos; (483) con un
+  // enlace, a su sitio (también si antes hay que pasar por la puerta)
+  {
+    const { ctx, p } = await abrir();
+    await p.goto(`${base}/?demo#progreso`);
+    await p.getByRole('button', { name: /Ana López/ }).click();
+    await p.locator('nav.tabs').waitFor({ timeout: 20000 });
+    await p.waitForTimeout(600);
+    check(await p.locator('.tab[aria-current="page"]', { hasText: 'Progreso' }).count() === 1, '(483) con un enlace a una pestaña y sin haber entrado: tras la puerta, a su sitio (Progreso)');
+    await p.locator('.tab', { hasText: 'Semana' }).click();
+    await p.waitForTimeout(700);
+    await p.evaluate(() => window.scrollTo(0, 420));
+    await p.waitForTimeout(200);
+    const dejado = await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return { y: Math.round(window.scrollY), d: JSON.parse(localStorage.getItem('fbe-donde') || 'null') }; });
+    check(dejado.d?.tab === 'semana' && Math.abs(dejado.d.y - dejado.y) <= 2 && dejado.y > 100 && Object.keys(dejado.d).sort().join() === 't,tab,y', `(484) al dejar la app se apunta la pestaña, la altura y la hora, y nada más (${JSON.stringify(dejado.d)})`);
+    // se abre de nuevo, sin dirección (como la app instalada): donde estaba
+    await p.goto(`${base}/?demo`);
+    await p.locator('nav.tabs').waitFor({ timeout: 20000 });
+    await p.waitForFunction((y) => Math.abs(window.scrollY - y) <= 4, dejado.y, { timeout: 6000 }).catch(() => {});
+    const vuelta = await p.evaluate(() => ({ tab: document.querySelector('.tab[aria-current="page"]')?.textContent.trim(), y: Math.round(window.scrollY) }));
+    check(/Semana/.test(vuelta.tab || '') && Math.abs(vuelta.y - dejado.y) <= 4, `(484) al abrirla antes de 15 minutos: la misma pestaña y el mismo punto (${JSON.stringify(vuelta)})`);
+    // pasados 15 minutos, en Hoy y arriba
+    await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('fbe-donde')); d.t -= 16 * 60000; localStorage.setItem('fbe-donde', JSON.stringify(d)); });
+    await p.goto(`${base}/?demo&v=2`);
+    await p.locator('nav.tabs').waitFor({ timeout: 20000 });
+    await p.waitForTimeout(900);
+    const tarde = await p.evaluate(() => ({ tab: document.querySelector('.tab[aria-current="page"]')?.textContent.trim(), y: Math.round(window.scrollY) }));
+    check(/Hoy/.test(tarde.tab || '') && tarde.y === 0, `pasados 15 minutos, en Hoy y arriba (${JSON.stringify(tarde)})`);
+    // y de un atajo o de un aviso, a lo que iba (no donde estaba)
+    await p.locator('.tab', { hasText: 'Semana' }).click();
+    await p.waitForTimeout(500);
+    await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await p.goto(`${base}/?demo&v=3#mensajes`);
+    await p.locator('nav.tabs').waitFor({ timeout: 20000 });
+    await p.waitForTimeout(700);
+    check(await p.locator('.tab[aria-current="page"]', { hasText: 'Mensajes' }).count() === 1, 'de un aviso o de un enlace, a lo que iba (Mensajes), no donde estaba');
+    // al cerrar sesión, se olvida
+    await p.evaluate(() => [...document.querySelectorAll('.banda-demo button')].find((b) => b.textContent === 'Cambiar de cuenta')?.click());
+    await p.getByRole('heading', { name: 'Entra en tu cuenta' }).waitFor({ timeout: 15000 });
+    check(await p.evaluate(() => localStorage.getItem('fbe-donde')) === null, 'y al cerrar sesión, este móvil lo olvida');
+    await ctx.close();
+  }
+
   check(errores.length === 0, errores.length ? `la primera vez, sin errores: ${errores.slice(0, 6).join(' || ')}` : 'la primera vez, sin errores');
 }

@@ -468,3 +468,32 @@
 .ini-espera:focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: var(--esp-2); }
 .ini-espera:active { background: color-mix(in srgb, var(--blanco) 14%, transparent); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .ini-espera { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* ===================================================================== (v0.295) Llegar tras mucho tiempo y el aniversario */
+
+/* 486 - Tras un mes o mas sin abrir, "Cuanto tiempo": el rincon del gimnasio que espera, en su ficha, bajo el saludo */
+.bdia .ini-tiempo:not(#n):not(#n):not(#n) { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: 24dvh; object-fit: cover; border-radius: var(--ini-r); box-shadow: var(--ini-filo); }
+.bdia[data-prieto] .ini-tiempo:not(#n):not(#n):not(#n) { aspect-ratio: 3 / 1; }
+@media (prefers-reduced-motion: no-preference) { .bdia .ini-tiempo:not(#n):not(#n):not(#n) { animation: ini-sube var(--mov-lento) var(--curva-llega) both; animation-delay: var(--mov-rapido); } }
+@keyframes ini-sube { from { transform: translateY(var(--esp-16)); } }
+
+/* 487 - Un ano en FBE (y cada ano mas): su ficha dorada, con el acceso a "Tu ano" */
+.bdia .ini-anio:not(#n):not(#n):not(#n) { grid-template-rows: auto auto; row-gap: var(--esp-8); }
+.bdia .ini-anio:not(#n):not(#n):not(#n) > strong { grid-column: 2 / -1; align-self: center; font-size: var(--letra-17); line-height: 1.25; text-wrap: balance; }
+.bdia .ini-anio:not(#n):not(#n):not(#n) > .ini-medalla { grid-row: 1; }
+.ini-anio-b:not(#n):not(#n):not(#n) { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-6); min-height: calc(var(--esp-40) + var(--esp-4)); padding: 0 var(--esp-16); border: 0; border-radius: var(--r-pildora);
+  background: var(--oro-300); color: var(--oro-900); font: inherit; font-size: var(--letra-15); font-weight: 700; cursor: pointer; }
+.ini-anio-b:not(#n):not(#n):not(#n) > svg { width: var(--ico-18); height: var(--ico-18); }
+.ini-anio-b:not(#n):not(#n):not(#n):focus-visible { outline: var(--filo-marca) solid var(--blanco); outline-offset: var(--esp-2); }
+
+/* 490 - El lobo responde: al tocarlo, se enciende un instante */
+.bdia .bdia-marca:not(#n):not(#n):not(#n) { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) { .bdia .ini-lobo-luz:not(#n):not(#n):not(#n) > svg { animation: ini-lobo-luz var(--mov-pausado) var(--curva-casa) both; } }
+@keyframes ini-lobo-luz { 35% { transform: scale(1.14); filter: drop-shadow(0 0 var(--esp-10) var(--acento-200)) brightness(1.25); } }
+
+/* 492 - De madrugada y de noche (de 22:00 a 6:00), menos luz: el fondo y el boton, mas apagados; con "Luz calida de
+   noche" (data-calida, que pone ajustes.js a esas horas), calida */
+.bdia[data-tarde] .bdia-fondo:not(#n):not(#n):not(#n) { filter: brightness(.8) saturate(.92); }
+.bdia[data-tarde] .bdia-empezar:not(#n):not(#n):not(#n) { background: var(--marca-100); }
+:root[data-calida] .bdia .bdia-fondo:not(#n):not(#n):not(#n) { filter: brightness(.78) sepia(.22) saturate(.95); }
+:root[data-calida] .bdia .bdia-empezar:not(#n):not(#n):not(#n) { background: color-mix(in oklab, var(--marca-100) 80%, var(--ambar-200)); }

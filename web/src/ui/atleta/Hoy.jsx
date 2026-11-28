@@ -738,7 +738,8 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
         ajustarAnimo={esPorSuCuenta(atleta) ? (t) => sinTuCoach(t, atleta) : null}
         hito={hito} alAbrirHito={hito ? () => { abrirHitoDeDia.current = true; cerrarDia(); } : null}
         esperan={esperanDia} alIrEspera={(id) => { cerrarBienvenida(); if (id === 'mensajes') irA('mensajes'); else setTimeout(() => { try { document.querySelector('.respuestas')?.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* se queda en Hoy */ } }, 120); }}
-        alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null} />}
+        alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null}
+        fechaAlta={propio ? null : atleta.fecha_alta} alVerAnio={() => { cerrarBienvenida(); verTuAnio(irA); }} />}
       {/* (belleza 476, v0.295) al acabar las pantallas de la primera vez: «Tu primera sesión te espera», con su ficha */}
       {alVerPrimera && (e.tipo === 'entreno' && siguiente?.id && !esPorSuCuenta(atleta) ? (
         <PrimeraSesion alEmpezar={() => { alVerPrimera(); abrirSesion(siguiente.id); }} alVer={alVerPrimera}
@@ -903,6 +904,19 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
 // desliza de lado. Con una sola pieza, ocupa todo el ancho; sin ninguna, el tramo no sale (lo decide la hoja de estilos:
 // cada pieza sabe sola si tiene algo que enseñar)
 // apilado: sus piezas, una debajo de otra (lo de tu coach, el detalle de hoy)
+// (belleza 487, v0.295) «Ver tu año», desde la bienvenida del aniversario: a tu perfil, en «Tu año» (tus días entrenados de
+// los últimos doce meses)
+function verTuAnio(irA) {
+  try { sessionStorage.setItem('fbe-perfil-ir', 'estadisticas'); } catch { /* se queda en el resumen de su perfil */ }
+  irA('perfil');
+  let n = 0;
+  const t = setInterval(() => {
+    const el = document.getElementById('perfil-anio-t');
+    if (el || ++n > 30) clearInterval(t);
+    if (el) { try { el.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* se queda arriba */ } }
+  }, 120);
+}
+
 // (476) sin sesión que empezar hoy, no hay «Tu primera sesión te espera»: se da por visto
 function SinPrimera({ cerrar }) { useEffect(() => { cerrar(); }, []); return null; }
 

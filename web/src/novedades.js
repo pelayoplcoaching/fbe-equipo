@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.295': {
+    // (belleza 351-500, tanda I, segunda parte: la primera vez, llegar de fuera y los detalles)
+    atleta: [
+      'Al abrir la app antes de 15 minutos de haberla dejado, vuelves a la misma pestaña y al mismo punto.',
+      'En la bienvenida, si llevas un mes o más sin abrir la app: «Cuánto tiempo», con lo que te espera y sin cifras.',
+      'En la bienvenida, el día que cumples un año en FBE: tu ficha dorada y «Ver tu año».',
+    ],
+  },
   '0.294': {
     // (belleza 351-500, tanda I, primera parte: la puerta y activar la cuenta)
     atleta: [

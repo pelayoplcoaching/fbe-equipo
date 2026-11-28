@@ -2,6 +2,7 @@
 // saludo. Va con el trozo de la pantalla (ui/BienvenidaDia.jsx): quien hoy ya la ha visto no lo descarga al abrir. Lo
 // puro: qué sale y qué dice.
 import { diasEntre } from './fechas.js';
+import { mesesCumplidos } from './celebracion.js';
 import { nombreDePila, ultimasSemanas, mejorRacha, lunesISO, masDias } from './bienvenida.js';
 
 // Qué dice. Para el atleta: { saludo, nombre, mensaje, detalle? }, según cómo va:
@@ -173,3 +174,17 @@ export function panelNutricion({ menu = [], objetivo = null, semana = null } = {
   else animo = 'Cada comida que marcas le dice a tu coach cómo vas.';
   return { sesion, cifras, semanas: [], completas: 0, dias, enObjetivo, animo };
 }
+
+// ---------- (belleza 486 y 487, v0.295) Llegar tras mucho tiempo y el aniversario ----------
+// Los días sin abrir la app en este móvil (del último día que se vio la bienvenida aquí; null si no se sabe) y desde
+// cuántos se dice «Cuánto tiempo»
+export const DIAS_CUANTO_TIEMPO = 30;
+export function diasSinAbrir(vista, hoy) {
+  return /^\d{4}-\d\d-\d\d$/.test(String(vista || '')) && /^\d{4}-\d\d-\d\d$/.test(String(hoy || '')) ? diasEntre(vista, hoy) : null;
+}
+// Los años que se cumplen hoy desde el alta (0 si hoy no es el día): al año y cada año más
+export function aniosEnFBE(fechaAlta, hoy) {
+  const m = mesesCumplidos(fechaAlta, hoy);
+  return m >= 12 && m % 12 === 0 ? m / 12 : 0;
+}
+export const fraseAniosEnFBE = (n) => `Hoy hace ${n === 1 ? 'un año' : `${n} años`} que entrenas con FBE.`;

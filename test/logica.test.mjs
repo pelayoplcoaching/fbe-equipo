@@ -4355,6 +4355,18 @@ console.log('\nDiseño, tanda 11: el panel de la bienvenida');
 console.log('\nDiseño, tanda 14: la bienvenida de quien solo lleva nutrición');
 {
   const BV = { ...(await import('../web/src/logica/bienvenida.js')), ...(await import('../web/src/logica/bienvenida-panel.js')) };
+  // (belleza 484, v0.295) volver donde estabas
+  const DN = await import('../web/src/ui/donde.js');
+  const T0 = 1764345600000;
+  check(DN.MINUTOS_DONDE === 15 && JSON.stringify(DN.dondeEstabas(['hoy', 'semana'], T0 + 14 * 60000, { t: T0, tab: 'semana', y: 420.4 })) === '{"tab":"semana","y":420}' && DN.dondeEstabas(['hoy', 'semana'], T0 + 16 * 60000, { t: T0, tab: 'semana', y: 420 }) === null
+    && DN.dondeEstabas(['hoy'], T0 + 60000, { t: T0, tab: 'semana', y: 0 }) === null && DN.dondeEstabas(['hoy'], T0 - 60000, { t: T0, tab: 'hoy', y: 0 }) === null && DN.dondeEstabas(['hoy'], T0, null) === null && DN.dondeEstabas(['hoy'], T0, { tab: 'hoy' }) === null,
+    '(484) donde estabas: la pestaña y la altura si no han pasado 15 minutos (ni con el reloj atrasado, ni si esa pestaña ya no está)');
+  // (belleza 486 y 487, v0.295) llegar tras mucho tiempo y el aniversario
+  check(BV.diasSinAbrir('2026-10-20', '2026-11-28') === 39 && BV.diasSinAbrir('2026-11-28', '2026-11-28') === 0 && BV.diasSinAbrir(null, '2026-11-28') === null && BV.diasSinAbrir('ayer', '2026-11-28') === null && BV.DIAS_CUANTO_TIEMPO === 30,
+    '(486) los días sin abrir salen del último día que se vio la bienvenida en este móvil (sin él, no se sabe); «Cuánto tiempo», desde 30');
+  check(BV.aniosEnFBE('2025-11-28', '2026-11-28') === 1 && BV.aniosEnFBE('2023-11-28', '2026-11-28') === 3 && BV.aniosEnFBE('2025-11-27', '2026-11-28') === 0 && BV.aniosEnFBE('2026-05-28', '2026-11-28') === 0 && BV.aniosEnFBE('2024-02-29', '2025-02-28') === 1 && BV.aniosEnFBE(null, '2026-11-28') === 0
+    && BV.fraseAniosEnFBE(1) === 'Hoy hace un año que entrenas con FBE.' && BV.fraseAniosEnFBE(2) === 'Hoy hace 2 años que entrenas con FBE.',
+    '(487) el aniversario, solo el día que se cumple un año (y cada año más) desde el alta: «Hoy hace un año que entrenas con FBE.»');
   const d = (iso, estado, extra = {}) => ({ iso, estado, obj: { kcal: 1750 }, reg: estado ? {} : null, futuro: false, hoy: false, ...extra });
   const semana = { dias: [d('2026-11-02', 'no'), d('2026-11-03', 'si'), d('2026-11-04', 'casi'), d('2026-11-05', 'si'), d('2026-11-06', 'en_curso', { hoy: true }), d('2026-11-07', null, { futuro: true }), d('2026-11-08', null, { futuro: true })], enObjetivo: 2, transcurridos: 5, registrados: 5 };
   const n = BV.panelNutricion({ menu: [{ hecho: true }, { hecho: false }, { hecho: false }, { hecho: false }], objetivo: { kcal: 1750, proteina: 115 }, semana });

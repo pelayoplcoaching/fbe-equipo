@@ -7,7 +7,7 @@ import { LOBO_CAJA, loboD } from './lobo-trazo.js';
 import { Icono, CifraSube, useApp, useCarga } from './comunes.jsx';
 import { cuentaMeta } from '../logica/rumbo.js';
 import { esCumple, porqueParaHoy, momentoBienvenida, textoMensajeCoach, mensajeDe } from '../logica/personal.js';
-import { mensajeBienvenida, panelBienvenida, panelNutricion } from '../logica/bienvenida-panel.js';
+import { mensajeBienvenida, panelBienvenida, panelNutricion, diasSinAbrir, DIAS_CUANTO_TIEMPO, aniosEnFBE, fraseAniosEnFBE } from '../logica/bienvenida-panel.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { imagenBienvenida } from '../logica/imagenes.js';
 import { apuntarCumple } from './app-movil.js';
@@ -19,7 +19,7 @@ import { soloBotones, ajuste } from './ajustes.js';
 import { seguirInclinacion } from './inclinacion.js';
 import { leerPreferencia } from './preferencias.js';
 import { imagenPortadaPerfil } from '../logica/perfil.js';
-import { leerRecord, avisarAbierta } from './Bienvenida.jsx';
+import { leerRecord, avisarAbierta, ultimaVista } from './Bienvenida.jsx';
 // (v0.143) la hora y el día del móvil (de viaje, «buenos días» cuando allí es por la mañana)
 const horaDelMovil = () => new Date().getHours();
 const sinMovimiento = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +67,7 @@ const TEXTO_ESPERA = {
   mensajes: (n) => `Tienes ${n} ${n === 1 ? 'mensaje' : 'mensajes'} sin leer`,
 };
 const ICONO_ESPERA = { revision: 'calendario', video: 'video', mensajes: 'mensaje' };
-function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null, esperan = null, alIrEspera = null, retocar = null }) {
+function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null, esperan = null, alIrEspera = null, retocar = null, aniversario = null }) {
   const { sesion, cifras, semanas, completas } = panel;
   const cuenta = (e) => semanas.filter((s) => s.estado === e).length;
   const resumen = semanas.length ? ['completa', 'parcial', 'vacia'].map((e) => [cuenta(e), ESTADO_SEMANA[e]]).filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}${n > 1 && t === 'completa' ? 's' : ''}`).join(', ') : '';
@@ -84,6 +84,14 @@ function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null, esp
           <span class="ini-medalla" aria-hidden="true"><Icono n="trofeo" /></span>
           <span class="bdia-sobre">Récord</span>
           <strong>{panel.record.ejercicio}</strong>
+        </div>
+      )}
+      {/* (487) un año en FBE (y cada año más): su ficha dorada y el acceso a «Tu año» */}
+      {aniversario && (
+        <div class="bdia-sesion ini-record ini-anio">
+          <span class="ini-medalla" aria-hidden="true"><Icono n="estrella" /></span>
+          <strong>{aniversario.texto}</strong>
+          <button type="button" class="ini-anio-b" onClick={aniversario.alVer}>Ver tu año <Icono n="derecha" /></button>
         </div>
       )}
       {/* (437) el hito del día, aquí dentro: se abre desde su ficha en vez de salir encima */}
@@ -241,8 +249,17 @@ function viajeDeLaFicha(bienvenida) {
 // calcula aquí, en este trozo, y no al abrir la app; ajustarAnimo: para retocar su frase (FBE Esencial).
 // (v0.293) alIrCifra(id): en la del coach, cada ficha lleva a su cola. Al tocar el botón, un toque en la mano y, con
 // «Sonidos de la interfaz», la firma de la app; también se entra deslizando hacia arriba (no con «Solo botones»).
-export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos = null, panel: panelHecho = null, paraPanel = null, ajustarAnimo = null, alCerrar, marca = 'FBE Equipo', alEmpezarSesion = null, hito = null, alAbrirHito = null, alIrCifra = null, esperan = null, alIrEspera = null }) {
-  const panel = panelHecho || (paraPanel ? (paraPanel.nutricion ? panelNutricion(paraPanel) : panelBienvenida(paraPanel)) : null);
+export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos = null, panel: panelHecho = null, paraPanel = null, ajustarAnimo = null, alCerrar, marca = 'FBE Equipo', alEmpezarSesion = null, hito = null, alAbrirHito = null, alIrCifra = null, esperan = null, alIrEspera = null, fechaAlta = null, alVerAnio = null }) {
+  // (belleza 486, v0.295; frases aprobadas por Pelayo el 28/11/2026) Tras un mes o más sin abrir la app en este móvil:
+  // «Cuánto tiempo, Ana», con lo que te espera y sin cifras que pesen. Se sabe por el último día que se vio la bienvenida
+  // aquí (solo esa fecha); en un móvil nuevo no hay con qué saberlo y sale la de siempre.
+  const { api: apiVista } = useApp() || {};
+  const [sinAbrir] = useState(() => {
+    try { return rol === 'atleta' ? diasSinAbrir(ultimaVista(apiVista?.uid?.()), hoyISO()) : null; } catch { return null; }
+  });
+  const cuantoTiempo = sinAbrir != null && sinAbrir >= DIAS_CUANTO_TIEMPO;
+  const paraPanelHoy = cuantoTiempo && paraPanel && !paraPanel.nutricion ? { ...paraPanel, ultimoDia: null, haceMucho: true, primeraVez: false, record: null } : paraPanel;
+  const panel = panelHecho || (paraPanelHoy ? (paraPanelHoy.nutricion ? panelNutricion(paraPanelHoy) : panelBienvenida(paraPanelHoy)) : null);
   if (panel && ajustarAnimo) panel.animo = ajustarAnimo(panel.animo);
   const boton = useRef(null);
   // (404) en vertical, la escena del día entera (las doce verticales); apaisado o en el ordenador, la de siempre
@@ -335,14 +352,18 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
   const trato = tratoDe(personal, nombre);
   const ahoraM = new Date();
   const deHora = rol === 'atleta' ? saludoDeHora({ hora: ahoraM.getHours(), dow: (ahoraM.getDay() + 6) % 7, costumbre: datos?.costumbre || null, primeraDeSemana: !!datos?.primeraDeSemana }, trato) : null;
-  const saludo = cumple ? '¡Feliz cumpleaños,' : rol !== 'atleta' ? m.saludo : m.saludo === 'Hola,' ? bienvenidaPrimera(trato) : deHora.saludo;
-  const mensajeVisible = rol === 'atleta' ? rematePorTono(trato, m.mensaje) : m.mensaje;
-  const detalleVisible = m.detalle || deHora?.detalle || null;
+  const saludo = cumple ? '¡Feliz cumpleaños,' : cuantoTiempo ? 'Cuánto tiempo,' : rol !== 'atleta' ? m.saludo : m.saludo === 'Hola,' ? bienvenidaPrimera(trato) : deHora.saludo;
+  const mensajeVisible = cuantoTiempo ? 'Qué bien verte de vuelta. Tu plan te espera donde lo dejaste.' : rol === 'atleta' ? rematePorTono(trato, m.mensaje) : m.mensaje;
+  const detalleVisible = cuantoTiempo ? null : m.detalle || deHora?.detalle || null;
+  // (belleza 487, v0.295; frase aprobada por Pelayo el 28/11/2026) El día que se cumple un año (y cada año más) desde el
+  // alta: su ficha dorada, con «Ver tu año»
+  const anios = rol === 'atleta' && fechaAlta ? aniosEnFBE(fechaAlta, hoyM) : 0;
+  const aniversario = anios && alVerAnio ? { texto: fraseAniosEnFBE(anios), alVer: () => { tocar(); salir(alVerAnio); } } : null;
   const porque = listo ? porqueParaHoy({ porque: personal?.porque, ultimoDia: datos?.ultimoDia, hoy: hoyM, haceMucho: !!datos?.haceMucho }) : null;
   const laMeta = rol === 'atleta' ? cuentaMeta(personal, hoyM) : null;
   const momento = listo ? momentoBienvenida({ cumple, ultimoDia: datos?.ultimoDia, hoy: hoyM, haceMucho: !!datos?.haceMucho, metaDias: laMeta?.dias ?? null }) : null;
   const delCoach = momento ? textoMensajeCoach(mensajeDe(mensajesCoach, momento), { nombre: nombreVisible, meta: laMeta?.nombre || '' }) : null;
-  const conPanel = listo && !!panel && (panel.cifras?.length > 0 || !!panel.sesion || esperan?.length > 0);
+  const conPanel = listo && !!panel && (panel.cifras?.length > 0 || !!panel.sesion || esperan?.length > 0 || !!aniversario);
   // En una pantalla baja el cuerpo se desliza (con «Empezar» siempre a la vista): entonces tiene que poder recibir el
   // foco, para deslizarlo con el teclado
   // (belleza 442, v0.292) Y antes de deslizar, se aprieta: si lo de dentro no cabe (un móvil bajo, la letra grande, la isla
@@ -381,6 +402,7 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
   const letras = Math.max(3, Math.min(14, String(nombreVisible || '').length));
   return (
     <div class={`bdia${conPanel ? ' bdia-con-panel' : ''}${enVertical ? ' ini-vertical' : ''}${saliendo ? ' ini-sale' : ''}`} data-bv="" data-prieto={prieto || undefined} data-sin-deslizar="" ref={raiz}
+      data-tarde={horaDelMovil() >= 22 || horaDelMovil() < 6 ? '' : undefined}
       onPointerDown={listo ? alBajar : undefined} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar} role="dialog" aria-modal="true" aria-labelledby="bdia-titulo" aria-describedby="bdia-mensaje">
       {/* (imágenes) de fondo, la mañana, la tarde o la noche según la hora y la estación: en vertical, la escena entera */}
       <Imagen id={idFondo} clase="bdia-fondo" tamanos="100vw" prioridad={enVertical} />
@@ -388,11 +410,14 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
       {enVertical && <span class="ini-velo" aria-hidden="true" />}
       <div class="bdia-cuerpo" ref={cuerpo} {...(desliza ? { tabIndex: 0, role: 'group', 'aria-label': 'Tu resumen de hoy' } : {})}>
         <div class="bdia-arriba">
-          <span class="bdia-marca" data-bv-marca=""><svg viewBox={LOBO_CAJA} aria-hidden="true" focusable="false"><path fill-rule="evenodd" d={loboD()} /></svg>{marca}</span>
+          {/* (belleza 490, v0.295) el lobo responde: al tocarlo, se enciende un instante */}
+          <span class="bdia-marca" data-bv-marca="" onClick={(e) => { const l = e.currentTarget; l.classList.remove('ini-lobo-luz'); void l.offsetWidth; l.classList.add('ini-lobo-luz'); vibrar('elegir'); }}><svg viewBox={LOBO_CAJA} aria-hidden="true" focusable="false"><path fill-rule="evenodd" d={loboD()} /></svg>{marca}</span>
           <span class="bdia-fecha">{fechaCorta()}</span>
         </div>
         <h1 id="bdia-titulo"><span class="bdia-saludo">{saludo}</span> <span class="bdia-nombre ini-brillo" style={{ '--ini-letras': letras }}>{nombreVisible}</span></h1>
         <p id="bdia-mensaje" class="bdia-mensaje" aria-live="polite">{listo ? mensajeVisible : 'Preparando tu día…'}</p>
+        {/* (486) el rincón del gimnasio que espera */}
+        {cuantoTiempo && <Imagen id="cuanto-tiempo" clase="ini-tiempo" tamanos="(min-width: 900px) 520px, 92vw" />}
         {/* (426) lo de tu coach, como en Mensajes: su marca y una burbuja; (427) tu porqué, como una cita */}
         {delCoach && (
           <div class="bdia-coach ini-burbuja">
@@ -403,7 +428,7 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
         {porque && <p class="bdia-porque ini-cita"><span class="bdia-sobre">Tu porqué</span><span class="ini-cita-t">{porque}</span></p>}
         {/* (con el panel, la racha y lo que toca ya van en él: el detalle sobraría) */}
         {listo && !conPanel && detalleVisible && <p class="bdia-detalle">{detalleVisible}</p>}
-        {conPanel && <Tablero panel={panel} hito={listo ? hito : null} alAbrirHito={alAbrirHito ? () => { tocar(); salir(alAbrirHito); } : null} alIrCifra={alIrCifra ? (id) => { tocar(); salir(() => alIrCifra(id)); } : null}
+        {conPanel && <Tablero panel={panel} aniversario={listo ? aniversario : null} hito={listo ? hito : null} alAbrirHito={alAbrirHito ? () => { tocar(); salir(alAbrirHito); } : null} alIrCifra={alIrCifra ? (id) => { tocar(); salir(() => alIrCifra(id)); } : null}
           esperan={listo ? esperan : null} alIrEspera={alIrEspera ? (id) => { tocar(); salir(() => alIrEspera(id)); } : null} retocar={ajustarAnimo} />}
       </div>
       <div class="ini-acciones">

@@ -11,6 +11,8 @@ import { nombreDePila } from '../logica/bienvenida.js';
 const claveVista = (uid) => `fbe-bienvenida-${uid}`;
 const claveRecord = (atletaId) => `fbe-ultimo-record-${atletaId}`;
 const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+// (belleza 486, v0.295) el último día que se vio la bienvenida en este móvil (mientras se ve la de hoy, aún es el anterior)
+export const ultimaVista = (uid) => (uid ? leer(claveVista(uid)) : null);
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento: sale una vez por visita */ } };
 
 // El último récord (para la bienvenida de los dos días siguientes): solo en este móvil

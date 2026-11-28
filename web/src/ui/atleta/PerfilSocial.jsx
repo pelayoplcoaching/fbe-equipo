@@ -59,7 +59,10 @@ export function PerfilSecciones({ salud, irA }) {
   const recP = (que) => ({ recuerdo: `progreso:${api.uid()}:${atleta.id}:${que}:${conEntrenamiento(atleta) ? 1 : 0}` });
   const progreso = useCarga(() => api.progreso(atleta.id).catch(() => null), [atleta.id], recP('progreso'));
   const constancia = useCarga(() => api.constancia(atleta.id).catch(() => null), [atleta.id], conEntrenamiento(atleta) ? recP('constancia') : {});
-  const [pest, setPest] = useState('resumen');
+  // (belleza 487, v0.295) quien llega pidiendo una pestaña (de «Ver tu año», en la bienvenida del aniversario) la encuentra abierta
+  const [pest, setPest] = useState(() => {
+    try { const v = sessionStorage.getItem('fbe-perfil-ir'); sessionStorage.removeItem('fbe-perfil-ir'); return v === 'estadisticas' ? v : 'resumen'; } catch { return 'resumen'; }
+  });
   const lista = entrenos.datos || [];
   const historial = useHistorial();
   return (
