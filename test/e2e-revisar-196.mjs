@@ -7,6 +7,15 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { irASeccion } from './secciones.mjs';
 
+// El toque en el título solo suelta el foco. Si hay más de un título a la vista (pasó en el servidor con la v0.297 y no
+// aquí), se dice cuáles son y se sigue con el primero.
+async function soltarFoco(p) {
+  const hs = await p.locator('h1').evaluateAll((xs) => xs.map((h) => `${h.textContent.trim().slice(0, 40)} <${[h.parentElement, h.parentElement?.parentElement, h.parentElement?.parentElement?.parentElement].map((n) => (n ? `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ''}.${String(n.className?.baseVal ?? n.className).split(' ').slice(0, 3).join('.')}` : '')).join(' < ')}>`));
+  if (hs.length !== 1) console.log(`    (aviso: ${hs.length} títulos h1 a la vez: ${JSON.stringify(hs)})`);
+  await p.locator('h1').first().click();
+}
+
+
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 export async function probarRevisar196({ navegador, check, base = 'http://localhost:4174', capturas = null }) {
@@ -72,7 +81,7 @@ export async function probarRevisar196({ navegador, check, base = 'http://localh
     await cerrarHoja(teclas);
     await p.keyboard.press('b');
     check(await hasta(async () => p.evaluate(() => document.activeElement?.closest?.('.revisar-buscar') != null)), '«b» lleva a buscar');
-    await p.locator('h1').click();
+    await soltarFoco(p);
 
     // Por motivo
     const motivos = p.getByRole('group', { name: 'Por motivo' });
@@ -165,7 +174,7 @@ export async function probarRevisar196({ navegador, check, base = 'http://localh
     check(await hasta(async () => (await filas.count()) === n && (await p.locator('.revisar-col-panel .tarjeta-revisar').count()) === 1), 'dos columnas: la lista y una tarjeta');
     await filas.nth(1).click();
     check(await hasta(async () => (await filas.nth(1).getAttribute('aria-current')) === 'true'), 'tocar una fila la abre a la derecha');
-    await p.locator('h1').click();
+    await soltarFoco(p);
     await p.keyboard.press('j');
     check(await hasta(async () => (await filas.nth(2).getAttribute('aria-current')) === 'true'), '«j» pasa a la siguiente');
     await revisar('dos-columnas');
