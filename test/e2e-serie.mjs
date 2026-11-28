@@ -107,6 +107,58 @@ export async function probarSerie({ navegador, check, base = 'http://localhost:4
   check(vib2.some((x) => Array.isArray(x) && x.join() === '14,70,24') && vib2.filter((x) => x === 14).length === Math.max(0, filas - 2),
     `(514) la última serie del ejercicio da dos toques; las demás, uno (${JSON.stringify(vib2).slice(0, 90)})`);
 
+  // ---------------------------------------------------------------- la pantalla, bloqueada
+  console.log('  La pantalla, bloqueada');
+  await saltar();
+  await cerrarDialogos();
+  await p.evaluate(() => window.scrollTo(0, 0));
+  const crono = p.locator('.sesion-vista > .cabecera .sj-crono');
+  const bloqueo = p.locator('.sj-bloqueo');
+  await crono.click();
+  check(await hasta(async () => /Mantén pulsado el reloj para bloquear la pantalla/.test(await toast.textContent()), 4000) && await bloqueo.count() === 0,
+    '(537) un toque suelto en el reloj no bloquea nada: lo explica');
+  await p.evaluate(() => { window.__vib = []; });
+  await crono.click({ delay: 750 });
+  check(await hasta(async () => await bloqueo.isVisible(), 4000) && /Pantalla bloqueada/.test(await bloqueo.textContent()) && /desliza para desbloquear/.test(await bloqueo.textContent())
+    && await p.evaluate(() => window.__vib.includes(14)), '(537) manteniéndolo pulsado, la pantalla se bloquea (con su toque): «Pantalla bloqueada · desliza para desbloquear»');
+  check(await p.evaluate(() => document.activeElement?.classList.contains('sj-pomo') && document.documentElement.classList.contains('hay-tapa')), '(537) el foco va al pomo, y la app sabe que hay una ventana encima');
+  // nada responde: ni «Volver», ni «Terminar sesión», ni el desplazamiento
+  const cajaDe = async (l) => l.boundingBox();
+  const volver = await cajaDe(p.locator('.sesion-vista > .cabecera').getByRole('button', { name: 'Volver' }));
+  await p.touchscreen.tap(volver.x + volver.width / 2, volver.y + volver.height / 2);
+  await p.mouse.wheel(0, 600);
+  await p.waitForTimeout(300);
+  check(await p.locator('.sesion-vista').count() === 1 && await bloqueo.isVisible() && await p.evaluate(() => window.scrollY) === 0, '(537) bloqueada, los toques no llegan a la sesión y la página no se desplaza');
+  check(/^\d+:\d\d$/.test((await p.locator('.sesion-vista .crono-reloj').textContent()).trim()), '(537) y el reloj de la sesión se sigue viendo');
+  // el pomo: un toque sin arrastrar no desbloquea; a medias, vuelve; hasta el final, desbloquea
+  const pomo = p.locator('.sj-pomo'), via = p.locator('.sj-via');
+  const arrastrar = async (px) => {
+    const b = await cajaDe(pomo);
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + px / 2, y, { steps: 4 }); await p.mouse.move(x + px, y, { steps: 4 }); await p.mouse.up();
+  };
+  await arrastrar(0);
+  check(await bloqueo.isVisible() && await p.locator('.sj-pomo.sj-pomo-pista').count() === 1, '(537) tocar el pomo sin deslizarlo no desbloquea (da un saltito hacia donde va)');
+  const ancho = (await cajaDe(via)).width;
+  await arrastrar(Math.round(ancho * 0.4));
+  check(await bloqueo.isVisible() && await via.evaluate((v) => v.style.getPropertyValue('--sj-x')) === '0px', '(537) deslizarlo a medias tampoco: vuelve a su sitio');
+  await arrastrar(Math.round(ancho));
+  check(await hasta(async () => await bloqueo.count() === 0, 4000) && await p.evaluate(() => !document.documentElement.classList.contains('hay-tapa')), '(537) deslizarlo hasta el final desbloquea');
+  // con el teclado: Intro en el reloj bloquea; Escape («atrás») desbloquea, y el foco vuelve al reloj
+  await crono.focus();
+  await p.keyboard.press('Enter');
+  check(await hasta(async () => await bloqueo.isVisible(), 4000), '(537) con el teclado, el reloj bloquea al momento');
+  await p.keyboard.press('Escape');
+  check(await hasta(async () => await bloqueo.count() === 0, 4000) && await p.evaluate(() => document.activeElement?.classList.contains('sj-crono')), '(537) y Escape (o «atrás») desbloquea y devuelve el foco al reloj');
+  // con «Solo botones»: un toque bloquea, y se desbloquea con su botón
+  await p.evaluate(() => document.documentElement.setAttribute('data-solo-botones', ''));
+  await crono.click();
+  check(await hasta(async () => await bloqueo.isVisible(), 4000) && await p.locator('.sj-via').count() === 0 && await bloqueo.getByRole('button', { name: 'Desbloquear', exact: true }).count() === 1,
+    '(537) con «Solo botones», un toque en el reloj bloquea, y en vez del pomo hay un botón «Desbloquear»');
+  await bloqueo.getByRole('button', { name: 'Desbloquear', exact: true }).click();
+  check(await hasta(async () => await bloqueo.count() === 0, 4000), '(537) que desbloquea de un toque');
+  await p.evaluate(() => document.documentElement.removeAttribute('data-solo-botones'));
+
   check(errores.length === 0, `sin errores de consola${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
   await ctx.close();
 }

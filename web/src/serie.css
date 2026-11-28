@@ -64,3 +64,43 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 /* (520) Anadir serie nace de la ultima: la fila nueva se desdobla hacia abajo (sin opacidad: se destapa) */
 @media (prefers-reduced-motion: no-preference) { .serie.sj-nace:not(#n):not(#n):not(#n) { animation: sj-nace var(--mov-medio) var(--curva-llega) both; } }
 @keyframes sj-nace { from { clip-path: inset(0 0 100% 0); transform: translateY(calc(var(--esp-12) * -1)); } to { clip-path: inset(0 0 -20% 0); } }
+
+/* (537) La pantalla, bloqueada. El reloj de la cabecera es su boton: al mantenerlo pulsado, una raya se llena por debajo
+   (lo que dura el gesto) y la pantalla se bloquea */
+.sj-crono:not(#n):not(#n):not(#n) { position: relative; -webkit-appearance: none; appearance: none; margin: 0; padding: 0; border: 0; background: none; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.sj-crono:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--esp-4) * -1); height: var(--filo-marca); border-radius: var(--r-pildora); background: var(--morado); transform: scaleX(0); transform-origin: right center; pointer-events: none; }
+.sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transform: scaleX(1); transition: transform var(--mov-pausado) linear; }
+@media (prefers-reduced-motion: reduce) { .sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transition: none; } }
+@media (forced-colors: active) { .sj-crono:not(#n):not(#n):not(#n)::after { background: Highlight; } }
+
+/* La capa que lo tapa todo: no deja pasar ningun toque, y lo de debajo se sigue viendo (el reloj, el descanso), un punto
+   mas apagado. Abajo, la caja con el pomo que se desliza */
+.sj-bloqueo:not(#n):not(#n):not(#n) { position: fixed; inset: 0; z-index: var(--capa-encima); touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.sj-bloqueo:not(#n):not(#n):not(#n)::before { content: ""; position: absolute; inset: 0; background: var(--noche-0); opacity: .2; pointer-events: none; }
+.sj-bloqueo-caja:not(#n):not(#n):not(#n) {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--esp-20) + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: min(calc(100% - var(--esp-32)), 22.5rem); box-sizing: border-box;
+  display: grid; gap: var(--esp-10); padding: var(--esp-12); border-radius: var(--r-24);
+  background: var(--vidrio-flota); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); border: var(--filo-fino) solid var(--borde-flota); box-shadow: var(--sombra-flotante); color: var(--sobre-flota);
+}
+.sj-bloqueo-t:not(#n):not(#n):not(#n) { display: flex; align-items: center; justify-content: center; gap: var(--esp-6); margin: 0; font-size: var(--letra-13); font-weight: 650; line-height: 1.2; }
+.sj-bloqueo-t:not(#n):not(#n):not(#n) svg { width: var(--ico-16); height: var(--ico-16); flex: none; }
+.sj-via:not(#n):not(#n):not(#n) { --sj-x: 0px; position: relative; display: grid; align-items: center; height: 52px; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--sobre-flota) 12%, transparent); overflow: hidden; }
+.sj-via:not(#n):not(#n):not(#n)::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--sj-x) + 52px); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--sobre-flota) 20%, transparent); pointer-events: none; }
+.sj-via-t:not(#n):not(#n):not(#n) { position: relative; padding: 0 var(--esp-16) 0 56px; text-align: center; font-size: var(--letra-14); font-weight: 560; line-height: 1.2; pointer-events: none; }
+.sj-pomo:not(#n):not(#n):not(#n) {
+  position: absolute; left: var(--esp-4); top: var(--esp-4); width: 44px; height: 44px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-flotante); transform: translateX(var(--sj-x)); touch-action: none; cursor: grab;
+}
+.sj-pomo:not(#n):not(#n):not(#n) svg { width: var(--ico-20); height: var(--ico-20); }
+.sj-via[data-arrastra]:not(#n):not(#n):not(#n) .sj-pomo { cursor: grabbing; }
+.sj-desbloquear:not(#n):not(#n):not(#n) { width: 100%; min-height: 48px; background: var(--morado); color: var(--sobre-morado); border-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .sj-bloqueo-caja:not(#n):not(#n):not(#n) { animation: sj-caja-sube var(--mov-medio) var(--curva-llega) both; }
+  .sj-via:not([data-arrastra]):not(#n):not(#n):not(#n) .sj-pomo { transition: transform var(--mov-medio) var(--curva-rebote); }
+  .sj-via:not([data-arrastra]):not(#n):not(#n):not(#n)::before { transition: width var(--mov-medio) var(--curva-casa); }
+  .sj-pomo.sj-pomo-pista:not(#n):not(#n):not(#n) { animation: sj-pista var(--mov-lento) var(--curva-casa) 1; }
+}
+@keyframes sj-caja-sube { from { transform: translateY(var(--esp-24)); } }
+@keyframes sj-pista { 40% { transform: translateX(var(--esp-28)); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sj-bloqueo-caja:not(#n):not(#n):not(#n) { background: var(--flota); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--borde); } }
+@media (forced-colors: active) { .sj-via:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid CanvasText; } .sj-pomo:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid ButtonText; } }

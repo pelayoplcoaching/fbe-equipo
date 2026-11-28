@@ -64,6 +64,28 @@ console.log('533 y 542 · Por dónde vas');
     '«Terminar sesión» dice lo que falta, desde la primera serie hecha y hasta completar las pautadas');
 }
 
+console.log('537 · La pantalla, bloqueada');
+{
+  check(extras.includes('export const BLOQUEAR_MS = 600;') && /--mov-pausado:\s*\.6s/.test(leer('web/src/sistema.css')) && css.includes('.sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transform: scaleX(1); transition: transform var(--mov-pausado) linear; }'),
+    'el reloj se mantiene pulsado seis décimas, y la raya de debajo tarda lo mismo en llenarse');
+  check(ses.includes("alBloquear={sesion.completada ? null : () => { vibrar('hecho'); setBloqueada(true); }}") && ses.includes("const Caja = alBloquear ? 'button' : 'div';") && ses.includes('<span class="sr">Bloquear la pantalla</span>')
+    && ses.includes('{bloqueada && !sesion.completada && <BloqueoPantalla alDesbloquear={() => setBloqueada(false)} />}'),
+    'el reloj es un botón solo con la sesión en marcha (hecha, sigue siendo un rótulo), y el bloqueo se quita al terminarla');
+  check(extras.includes('if (soloBotones() || (e?.detail || 0) === 0) alCumplir(); else alToque?.();') && ses.includes("alToque: () => aviso('Mantén pulsado el reloj para bloquear la pantalla')"),
+    'con «Solo botones», con el teclado o con el lector de pantalla, bloquea de un toque; con el dedo, un toque suelto lo explica');
+  check(extras.includes('<div class="sj-bloqueo" ref={caja} role="dialog" aria-modal="true" aria-label="Pantalla bloqueada" data-sin-deslizar>') && extras.includes('<span>Pantalla bloqueada</span>') && extras.includes('<span class="sj-via-t">desliza para desbloquear</span>'),
+    'es una ventana de verdad (la app sabe que está encima: «atrás» y Escape la quitan) con sus palabras: «Pantalla bloqueada · desliza para desbloquear»');
+  check(extras.includes('export const DESLIZA_HASTA = 0.86;') && extras.includes('if (a.d >= a.max * DESLIZA_HASTA)') && extras.includes("if (e.key === 'Escape') { e.preventDefault(); salir.current?.(); return; }")
+    && extras.includes('<button type="button" class="btn sj-desbloquear" ref={pomo} onClick={clic}>Desbloquear</button>'),
+    'se desbloquea llevando el pomo casi hasta el final; con «Solo botones», con su botón «Desbloquear»');
+  check(extras.includes("el?.addEventListener('wheel', quieta, { passive: false });") && extras.includes("el?.addEventListener('touchmove', quieta, { passive: false });") && extras.includes('TECLAS_QUIETAS.includes(e.key)')
+    && css.includes('.sj-bloqueo:not(#n):not(#n):not(#n) { position: fixed; inset: 0; z-index: var(--capa-encima); touch-action: none;'),
+    'bloqueada, lo de debajo ni se toca ni se desplaza (ni con el dedo, ni con la rueda, ni con las flechas)');
+  check(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.sj-bloqueo-caja:not\(#n\):not\(#n\):not\(#n\) \{ animation: sj-caja-sube/.test(css) && !/sj-(?:pista|caja-sube)[^;{}]*infinite/.test(css)
+    && css.includes('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sj-bloqueo-caja:not(#n):not(#n):not(#n) { background: var(--flota); backdrop-filter: none;'),
+    'nada se mueve sin parar (la caja sube una vez y el pomo da un saltito si se toca sin arrastrar); con «reducir movimiento», nada; con «reducir transparencia», caja opaca');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');

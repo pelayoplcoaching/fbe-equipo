@@ -1,9 +1,11 @@
 // (belleza 501-550, tanda J; v0.298) Piezas pequeñas de la sesión: van con su trozo (las usa Sesion.jsx). Estilos en
 // web/src/serie.css (clases sj-).
-import { useEffect, useState } from 'preact/hooks';
-import { Icono } from '../comunes.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Icono, Capa, useAtraparFoco } from '../comunes.jsx';
 import { mmss } from '../../logica/calculos.js';
 import { useAhora } from './sesion-audio.js';
+import { soloBotones } from '../ajustes.js';
+import { vibrar } from '../hapticos.js';
 
 // (526) Pasarse del descanso, con calma: cuando el descanso acaba solo y la serie sigue sin hacerse, una pastilla discreta
 // (en tinta suave, sin rojos) cuenta lo que llevas de más. Es un indicador de estado: cambia una vez por segundo. Al
@@ -50,5 +52,121 @@ export function ALoQueToca({ seId, numero, clave = '', alTocar }) {
     <button type="button" class="sj-toca" onClick={alTocar}>
       <Icono n={donde === 'arriba' ? 'arriba' : 'abajo'} /><span>A lo que toca</span>
     </button>
+  );
+}
+
+// (537) Bloquear la pantalla de la sesión: se mantiene pulsado el reloj de arriba y la pantalla deja de responder (para
+// llevar el móvil en la mano o en el bolsillo entre series sin marcar nada sin querer). Todo sigue a la vista y andando:
+// el reloj, el descanso y sus avisos. Se desbloquea deslizando el pomo de abajo; con el teclado, con el lector de pantalla
+// y con «Solo botones», con su botón (y Escape, y «atrás»).
+// useMantener: el gesto de mantener pulsado, con su botón: un clic sin puntero (teclado, lector) o con «Solo botones» lo
+// hace al momento; un toque corto llama a alToque (la pista).
+export const BLOQUEAR_MS = 600;
+export function useMantener(alCumplir, { ms = BLOQUEAR_MS, alToque = null } = {}) {
+  const [llena, setLlena] = useState(false);
+  const t = useRef(null), hecho = useRef(0);
+  useEffect(() => () => clearTimeout(t.current), []);
+  const baja = (e) => {
+    if (e.button > 0 || soloBotones()) return;
+    clearTimeout(t.current);
+    setLlena(true);
+    t.current = setTimeout(() => { hecho.current = Date.now(); setLlena(false); alCumplir(); }, ms);
+  };
+  const sube = () => { clearTimeout(t.current); setLlena(false); };
+  // (el clic que llega al soltar tras cumplirse no cuenta)
+  const clic = (e) => {
+    if (Date.now() - hecho.current < 800) return;
+    if (soloBotones() || (e?.detail || 0) === 0) alCumplir(); else alToque?.();
+  };
+  return { llena, gesto: { onPointerDown: baja, onPointerUp: sube, onPointerLeave: sube, onPointerCancel: sube, onClick: clic, onContextMenu: (e) => e.preventDefault() } };
+}
+
+// cuánto hay que llevar el pomo (de 0 a 1) para que se desbloquee al soltar
+export const DESLIZA_HASTA = 0.86;
+const TECLAS_QUIETAS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'];
+export function BloqueoPantalla({ alDesbloquear }) {
+  return <Capa><BloqueoDentro alDesbloquear={alDesbloquear} /></Capa>;
+}
+function BloqueoDentro({ alDesbloquear }) {
+  const caja = useRef(null), via = useRef(null), pomo = useRef(null), arr = useRef(null), hecho = useRef(0);
+  const [pista, setPista] = useState(0);
+  const botones = soloBotones();
+  useAtraparFoco(caja);
+  const salir = useRef(alDesbloquear);
+  salir.current = alDesbloquear;
+  useLayoutEffect(() => {
+    const previo = document.activeElement;
+    const el = caja.current;
+    pomo.current?.focus({ preventScroll: true });
+    const tecla = (e) => {
+      // (solo la ventana de encima)
+      const modales = document.querySelectorAll('[aria-modal="true"]');
+      if (modales.length && modales[modales.length - 1] !== el) return;
+      if (e.key === 'Escape') { e.preventDefault(); salir.current?.(); return; }
+      // (nada de lo de debajo se mueve: ni con las flechas ni con el espacio)
+      if (TECLAS_QUIETAS.includes(e.key) || (e.key === ' ' && e.target?.tagName !== 'BUTTON')) e.preventDefault();
+    };
+    const quieta = (e) => e.preventDefault();
+    document.addEventListener('keydown', tecla);
+    el?.addEventListener('wheel', quieta, { passive: false });
+    el?.addEventListener('touchmove', quieta, { passive: false });
+    return () => {
+      document.removeEventListener('keydown', tecla);
+      el?.removeEventListener('wheel', quieta);
+      el?.removeEventListener('touchmove', quieta);
+      previo?.focus?.({ preventScroll: true });
+    };
+  }, []);
+  const poner = (d, max) => {
+    const v = via.current;
+    if (!v) return;
+    v.style.setProperty('--sj-x', `${Math.round(d)}px`);
+    v.style.setProperty('--sj-p', max > 0 ? (d / max).toFixed(3) : '0');
+  };
+  const baja = (e) => {
+    if (e.button > 0 || botones || !via.current || !pomo.current) return;
+    const max = Math.max(1, via.current.clientWidth - pomo.current.offsetWidth - 2 * pomo.current.offsetLeft);
+    arr.current = { x: e.clientX, id: e.pointerId, max, d: 0 };
+    try { pomo.current.setPointerCapture(e.pointerId); } catch { /* */ }
+    via.current.dataset.arrastra = '';
+  };
+  const mueve = (e) => {
+    const a = arr.current;
+    if (!a || e.pointerId !== a.id) return;
+    a.d = Math.max(0, Math.min(a.max, e.clientX - a.x));
+    poner(a.d, a.max);
+  };
+  const sube = (e) => {
+    const a = arr.current;
+    if (!a || (e.pointerId != null && e.pointerId !== a.id)) return;
+    arr.current = null;
+    if (via.current) delete via.current.dataset.arrastra;
+    if (a.d >= a.max * DESLIZA_HASTA) { hecho.current = Date.now(); vibrar('hecho'); salir.current?.(); return; }
+    // (un toque sin arrastrar: el pomo da un saltito hacia donde hay que llevarlo)
+    if (a.d < 6) { hecho.current = Date.now(); setPista((n) => n + 1); }
+    poner(0, a.max);
+  };
+  // con el teclado, con el lector de pantalla o con «Solo botones»: el botón desbloquea
+  const clic = (e) => {
+    if (Date.now() - hecho.current < 500) return;
+    if (botones || (e?.detail || 0) === 0) { vibrar('hecho'); salir.current?.(); }
+  };
+  return (
+    <div class="sj-bloqueo" ref={caja} role="dialog" aria-modal="true" aria-label="Pantalla bloqueada" data-sin-deslizar>
+      <div class="sj-bloqueo-caja">
+        <p class="sj-bloqueo-t"><Icono n="candado" /><span>Pantalla bloqueada</span></p>
+        {botones ? (
+          <button type="button" class="btn sj-desbloquear" ref={pomo} onClick={clic}>Desbloquear</button>
+        ) : (
+          <div class="sj-via" ref={via}>
+            <span class="sj-via-t">desliza para desbloquear</span>
+            <button type="button" class={`sj-pomo${pista ? ' sj-pomo-pista' : ''}`} key={pista} ref={pomo} aria-label="Desbloquear"
+              onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={sube} onClick={clic} onContextMenu={(e) => e.preventDefault()}>
+              <Icono n="derecha" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

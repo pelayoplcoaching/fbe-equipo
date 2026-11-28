@@ -28,7 +28,7 @@ import { sonarFBE } from '../sonido.js';
 import { tocaSeguimos } from '../../logica/sonido.js';
 import { ponerAccionSerie } from '../pista-descanso.js';
 import { AvisoPruebaSonido } from '../PruebaSonido.jsx';
-import { PasadoDescanso, ALoQueToca } from './SerieExtras.jsx';
+import { PasadoDescanso, ALoQueToca, BloqueoPantalla, useMantener } from './SerieExtras.jsx';
 import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie } from './sesion-comun.jsx';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { FilaSerie } from './FilaSerie.jsx';
@@ -197,6 +197,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     guardarEnCurso(atleta.id, { ...x, descanso: descansoGuardable(descanso) });
   });
   const [terminando, setTerminando] = useState(false);
+  // (belleza 537) la pantalla, bloqueada: se mantiene pulsado el reloj; nada responde hasta deslizar el pomo de abajo
+  const [bloqueada, setBloqueada] = useState(false);
   const [resumen, setResumen] = useState(null);
   // (diseño, tanda 43) la escena del final (la luna y el lobo): null | { records, semana, saliendo }. El resumen se monta
   // cuando la escena empieza a irse (o al momento, si no hay escena)
@@ -921,7 +923,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         {ejercicios.length > 0 && !sesion.completada && <button class="btn btn-icono plano" onClick={() => abrirEnfoque()} aria-label="Modo enfoque"><Icono n="enfoque" /></button>}
         {!ejercicios.length && <button class="btn btn-icono plano" onClick={() => setIntervalos({ inicial: delCoach })} aria-label="Temporizador de intervalos"><Icono n="intervalos" /></button>}
         <button class="btn btn-icono plano" onClick={() => setCalculadora(true)} aria-label="Calculadora"><Icono n="calculadora" /></button>
-        {ejercicios.length > 0 && <Cronometro inicio={sesion.completada ? null : inicio} minutos={sesion.completada ? sesion.duracion_min : null} hechas={todas.length} total={totalPautadas} queda={tramos.length ? null : quedanMin} />}
+        {ejercicios.length > 0 && <Cronometro inicio={sesion.completada ? null : inicio} minutos={sesion.completada ? sesion.duracion_min : null} hechas={todas.length} total={totalPautadas} queda={tramos.length ? null : quedanMin}
+          alBloquear={sesion.completada ? null : () => { vibrar('hecho'); setBloqueada(true); }} />}
         {tramos.length > 0 ? (
           <nav class="tramos" aria-label="Ejercicios de la sesión">
             <ol>
@@ -1169,20 +1172,26 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       )}
       {/* (YouTube) el vídeo de un ejercicio, en pequeño encima de todo, mientras se sigue apuntando y descansando */}
       <MiniGlobal />
+      {bloqueada && !sesion.completada && <BloqueoPantalla alDesbloquear={() => setBloqueada(false)} />}
     </>
   );
 }
 
-function Cronometro({ inicio, minutos, hechas, total, queda = null }) {
+function Cronometro({ inicio, minutos, hechas, total, queda = null, alBloquear = null }) {
   const ahora = useAhora(1000);
+  const { aviso } = useApp();
   // (belleza B59, v0.285) junto a las series, un aro fino con lo hecho (decorativo: el número lo dice)
   const frac = total > 0 ? Math.min(1, hechas / total) : 0;
+  // (belleza 537) mantener pulsado el reloj bloquea la pantalla; un toque corto lo cuenta
+  const mnt = useMantener(() => alBloquear?.(), { alToque: () => aviso('Mantén pulsado el reloj para bloquear la pantalla') });
+  const Caja = alBloquear ? 'button' : 'div';
   return (
-    <div class="crono" style="text-align:right">
+    <Caja class={`crono${alBloquear ? ' sj-crono' : ''}`} style="text-align:right" {...(alBloquear ? { type: 'button', title: 'Bloquear la pantalla', 'data-sj-llena': mnt.llena ? '' : undefined, ...mnt.gesto } : {})}>
       <div class={`num crono-reloj${minutos == null && inicio ? ' corre' : ''}`} style="font-size:1.0625rem">{minutos != null ? `${minutos} min` : inicio ? mmss((ahora - inicio) / 1000) : '0:00'}</div>
       <div class="sesion-cab-num">{total > 0 && <svg class="ses-aro" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle class="ses-aro-c" cx="10" cy="10" r="7.5" /><circle class="ses-aro-a" cx="10" cy="10" r="7.5" pathLength="1" style={`stroke-dashoffset:${(1 - frac).toFixed(3)}`} /></svg>}<Odometro texto={String(hechas)} />/{total} series</div>
       {queda != null && <div class="queda-min">faltan unos {queda} min</div>}
-    </div>
+      {alBloquear && <span class="sr">Bloquear la pantalla</span>}
+    </Caja>
   );
 }
 
