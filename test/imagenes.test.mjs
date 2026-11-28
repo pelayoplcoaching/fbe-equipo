@@ -181,7 +181,7 @@ console.log('\nLas ilustraciones vivas: solo transform y opacity, y nada con «r
   check([5, 10, 11, 12, 13, 15, 16, 19, 20, 22, 23, 3].map((h) => tomaDeLaHora(h, suyas) || '-').join() === 'desayuno,desayuno,-,-,comida,comida,merienda,merienda,cena,cena,-,-'
     && tomaDeLaHora(12, [...suyas, 'media_manana']) === 'media_manana' && tomaDeLaHora(0, ['recena']) === 'recena' && tomaDeLaHora(24, suyas) === null && tomaDeLaHora('x', suyas) === null && tomaDeLaHora(9) === null,
     'la comida que toca por la hora, solo si está entre las suyas');
-  check(/class=\{`bdia-luz bdia-luz-\$\{momento\}`\} aria-hidden="true"/.test(jsx('Bienvenida.jsx')) && /class="franja-ilu franja-pegada franja-cruce" aria-hidden="true"/.test(jsx('atleta/DondeEntrenas.jsx')) && /class="hero-brillo" aria-hidden="true"/.test(jsx('atleta/Sesion.jsx')), 'lo añadido es adorno: oculto a los lectores de pantalla');
+  check(/class=\{`bdia-luz bdia-luz-\$\{momento\}`\} aria-hidden="true"/.test(jsx('BienvenidaDia.jsx')) && /class="franja-ilu franja-pegada franja-cruce" aria-hidden="true"/.test(jsx('atleta/DondeEntrenas.jsx')) && /class="hero-brillo" aria-hidden="true"/.test(jsx('atleta/Sesion.jsx')), 'lo añadido es adorno: oculto a los lectores de pantalla');
 }
 
 console.log('Tanda U: las estanterías de «Aprende»');

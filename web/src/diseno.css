@@ -544,55 +544,12 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
    Pisa de estilos.css: `.bdia` (el hueco de arriba), `.bdia-cuerpo` (ya no va centrado: empieza arriba y, si no cabe,
    se desliza con «Empezar» siempre a la vista), `.bdia-saludo` y `.bdia-mensaje` (un paso más pequeños).
    El dorado (--bv-oro) es el de la portada: solo en la frase de ánimo, la llama y la semana de hoy. */
-.bdia { --bv-oro: var(--oro-200); --bv-tinta-3: var(--marca-300); --bv-tarjeta: rgba(255, 255, 255, .07); --bv-filo: rgba(255, 255, 255, .1); gap: var(--esp-16); padding-top: calc(env(safe-area-inset-top, 0px) + var(--esp-22)); }
-.bdia-cuerpo { align-self: stretch; align-content: start; gap: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-.bdia-cuerpo::-webkit-scrollbar { display: none; }
-.bdia-cuerpo:focus-visible { outline: 2px solid var(--bv-tinta-2); outline-offset: 4px; border-radius: var(--r-xs); }
-.bdia-arriba { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-12); min-height: 24px; font-size: var(--letra-13); color: var(--bv-tinta-2); }
-.bdia-marca { display: inline-flex; align-items: center; gap: var(--esp-8); font-weight: 800; font-stretch: 120%; letter-spacing: .01em; color: var(--bv-tinta); }
-.bdia-marca svg { width: var(--ico-20); height: auto; fill: currentColor; flex: none; }
-.bdia-fecha { white-space: nowrap; }
-.bdia h1 { margin-top: clamp(var(--esp-20), 5.4vh, 46px); gap: var(--esp-2); }
-.bdia-saludo { font-size: var(--letra-17); }
-.bdia-mensaje { margin-top: var(--esp-12); font-size: var(--letra-18); line-height: 1.4; max-width: 27ch; }
-.bdia-detalle { margin-top: var(--esp-10); }
-.bdia-tablero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-10); margin-top: var(--esp-22); }
-.bdia-sobre, .bdia-cifra dt { font-size: var(--letra-11); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--bv-tinta-3); }
-.bdia-sesion, .bdia-cifra, .bdia-doce { background: var(--bv-tarjeta); box-shadow: inset 0 0 0 1px var(--bv-filo); border-radius: var(--r); }
-.bdia-sesion { display: grid; gap: var(--esp-4); padding: var(--esp-14) var(--esp-16); min-width: 0; }
-.bdia-sesion strong { font-size: var(--letra-22); font-weight: 800; font-stretch: 112%; line-height: 1.15; letter-spacing: -0.014em; overflow-wrap: anywhere; }
-.bdia-sesion-meta { font-size: var(--letra-14); line-height: 1.35; color: var(--bv-tinta-2); }
-.bdia-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-10); margin: 0; }
-.bdia-cifras-1 { grid-template-columns: minmax(0, 1fr); }
-.bdia-cifras-2, .bdia-cifras-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.bdia-cifra { display: grid; align-content: start; gap: var(--esp-4); padding: var(--esp-12) var(--esp-12) var(--esp-12); min-width: 0; }
-.bdia-cifra dd { margin: 0; display: grid; gap: var(--esp-6); min-width: 0; }
-.bdia-cifra-v { display: flex; align-items: baseline; gap: var(--esp-4); font-size: 1.875rem; font-weight: 800; font-stretch: var(--ancho-marcador, 78%); line-height: 1; }
-.bdia-cifra-v small { font-size: var(--letra-13); font-weight: 600; font-stretch: 100%; color: var(--bv-tinta-2); white-space: nowrap; }
-.bdia-cifra-v svg { width: var(--ico-22); height: var(--ico-22); align-self: center; color: var(--bv-oro); flex: none; }
-.bdia-cifra-d { font-size: var(--letra-12); line-height: 1.3; color: var(--bv-tinta-2); }
-.bdia-puntos { display: flex; gap: var(--esp-4); }
-.bdia-puntos i { flex: 1; height: 5px; border-radius: var(--r-4); background: rgba(255, 255, 255, .18); }
-.bdia-puntos i.on, .bdia-barra i { background: var(--blanco); }
-.bdia-barra { display: block; height: 5px; border-radius: var(--r-4); background: rgba(255, 255, 255, .18); overflow: hidden; }
-.bdia-barra i { display: block; height: 100%; border-radius: var(--r-4); }
-.bdia-doce { display: grid; gap: var(--esp-10); padding: var(--esp-12) var(--esp-16) var(--esp-16); }
-.bdia-doce-cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-12); }
-.bdia-doce-n { font-size: var(--letra-13); color: var(--bv-tinta-2); }
-.bdia-semanas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--esp-4); }
-.bdia-semanas i { height: 22px; border-radius: var(--r-6); background: rgba(255, 255, 255, .1); }
-.bdia-semanas i.completa { background: var(--blanco); }
-.bdia-semanas i.parcial { background: rgba(255, 255, 255, .42); }
-.bdia-semanas i.sin { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
-.bdia-semanas i.actual { outline: 1.5px solid var(--bv-oro); outline-offset: 2px; }
-.bdia-semanas.bdia-dias { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-6); } /* (tanda 14) quien solo lleva nutrición: su semana, día a día */
-.bdia-animo { margin: var(--esp-6) 0 0; font-size: var(--letra-15); line-height: 1.4; font-weight: 600; color: var(--bv-oro); text-wrap: pretty; }
+
+ /* (tanda 14) quien solo lleva nutrición: su semana, día a día */
+
 /* En pantallas bajas, lo primero que se va es la tira de las 12 semanas; el resto se desliza si hace falta */
-@media (max-height: 719px) { .bdia-doce { display: none; } .bdia-tablero { margin-top: var(--esp-16); } .bdia h1 { margin-top: var(--esp-18); } .bdia-nombre { font-size: clamp(2rem, 10.5vw, 2.5rem); } }
-@media (max-width: 359px) { .bdia-cifras:not(.bdia-cifras-1) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* En pantallas anchas y altas (tableta, ordenador), el bloque entero centrado */
-@media (min-width: 700px) and (min-height: 760px) { .bdia-cuerpo { align-self: center; overflow: visible; } }
-@media (prefers-reduced-motion: no-preference) { .bdia-tablero { animation: bdia-entra .45s cubic-bezier(.2, .8, .2, 1) both; } }
 
 /* ---------- 21. La sesión: menos antes de empezar, la serie que toca y el descanso ---------------------------------
    (ui/atleta/Sesion.jsx, Preparacion.jsx, DondeEntrenas.jsx y sesion-comun.jsx, sin tocar: solo estilos)
@@ -1670,7 +1627,7 @@ body { font-kerning: normal; font-optical-sizing: auto; }
    ruido en SVG al 6 %). La portada de arranque no lo lleva: es sin imágenes a propósito. */
 :root { --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
 .hero-dia.hero-entreno, .intervalos-marcha, .foto-grande { background-image: var(--grano); }
-.bdia { background: var(--grano), radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--marca-600) 55%, transparent), transparent 70%), var(--bv-fondo); }
+
 .carnet {
   background: var(--grano), radial-gradient(620px 620px at 90% 5%, color-mix(in srgb, var(--marca-600) 50%, transparent), color-mix(in srgb, var(--marca-600) 0%, transparent) 70%),
     radial-gradient(560px 560px at 5% 105%, color-mix(in srgb, var(--marca-600) 40%, transparent), color-mix(in srgb, var(--marca-600) 0%, transparent) 70%), linear-gradient(var(--oklab,) 180deg, var(--marca-900), var(--marca-950));
@@ -3625,7 +3582,6 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .cp-invitar .cp-fila::before, .cp-invitar .cp-fila::after { content: none; }
 .cp-invitar .cp-fila .btn-primario { box-shadow: 0 6px 14px -8px var(--acento-a85); }
 
-
 /* ══ Tanda 40 (9/11): la técnica en vídeo ═════════════════════════════════════════════════════════════════════════════
    La parte que menos mimo tenía: el reproductor de técnica (Revisar, el diario, Mi técnica), la corrección del coach,
    lo que ve el atleta de esa corrección, la revisión seguida y el informe del mes. Atributos nuevos: data-nota
@@ -3834,7 +3790,6 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .correccion:has(> .lista-puntos.ver) .btn-primario, .correccion:has(> .correccion-nota-ver) .btn-primario { box-shadow: var(--sombra-accion); }
 @media (forced-colors: active) { .estado-video li:not(:last-child)::after { background: CanvasText; } }
 
-
 /* ══ Tanda 41 (9/11, tarde): los datos del atleta que mira el coach ═══════════════════════════════════════════════════
    Tras recorrer otra vez la app entera, lo más soso que quedaba: la pestaña Nutrición de la ficha (el plan, el ajuste,
    el gasto, sus semanas y las versiones, que además se salían de su tarjeta), «Desde su iPhone» en Seguimiento y
@@ -3946,7 +3901,6 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .comparar-elegir label { font-weight: 750; }
 .comparar-lado figure { padding: var(--esp-6); border-radius: var(--r-14); background: var(--hoja-2); }
 .comparar-lado img { border-radius: var(--r-10); }
-
 
 /* ══ Tanda 42 (9/11, noche): Salud del iPhone y la música ════════════════════════════════════════════════════════════
    Lo de las integraciones, aún sin arrancar con atletas: Conexiones y la hoja de Salud del iPhone (y, de paso, la del
@@ -4348,20 +4302,7 @@ body > .tirar.lista { box-shadow: var(--sombra-flotante), 0 0 0 1px rgba(255, 25
 /* 344. La bienvenida del día (Bienvenida.jsx), pieza a pieza: el lobo de la marca se enciende un instante, el saludo
    y el nombre suben, cada tarjeta del panel llega detrás de la anterior, los puntos de la semana se encienden de uno
    en uno, las doce semanas se levantan y la barra se llena. Solo con transform (y fondos): el texto no se funde. */
-@media (prefers-reduced-motion: no-preference) {
-  .bdia-marca svg { animation: bdia-lobo 1.3s ease-out .25s both; }
-  .bdia h1 > span, .bdia-mensaje, .bdia-coach, .bdia-porque { animation: bdia-pieza .55s var(--curva-llega) backwards; }
-  .bdia h1 > .bdia-nombre { animation-delay: .07s; } .bdia-mensaje { animation-delay: .14s; } .bdia-coach, .bdia-porque { animation-delay: .2s; }
-  .bdia-tablero > *, .bdia-cifras > * { animation: bdia-pieza .55s var(--curva-llega) backwards; }
-  .bdia-tablero > :nth-child(1) { animation-delay: .22s; } .bdia-tablero > :nth-child(2) { animation-delay: .3s; } .bdia-tablero > :nth-child(3) { animation-delay: .38s; } .bdia-tablero > :nth-child(n+4) { animation-delay: .46s; }
-  .bdia-cifras > :nth-child(1) { animation-delay: .32s; } .bdia-cifras > :nth-child(2) { animation-delay: .39s; } .bdia-cifras > :nth-child(3) { animation-delay: .46s; } .bdia-cifras > :nth-child(n+4) { animation-delay: .53s; }
-  .bdia-puntos i.on { animation: bdia-punto .3s ease-out calc(.6s + var(--n, 0) * 90ms) backwards; }
-  .bdia-puntos i:nth-child(2) { --n: 1; } .bdia-puntos i:nth-child(3) { --n: 2; } .bdia-puntos i:nth-child(4) { --n: 3; } .bdia-puntos i:nth-child(5) { --n: 4; } .bdia-puntos i:nth-child(6) { --n: 5; } .bdia-puntos i:nth-child(7) { --n: 6; }
-  .bdia-barra i { transform-origin: 0 50%; animation: bdia-barra .7s var(--curva-casa) .6s backwards; }
-  .bdia-semanas i { transform-origin: 50% 100%; animation: bdia-semana .45s var(--curva-rebote) calc(.55s + var(--n, 0) * 35ms) backwards; }
-  .bdia-semanas i:nth-child(2) { --n: 1; } .bdia-semanas i:nth-child(3) { --n: 2; } .bdia-semanas i:nth-child(4) { --n: 3; } .bdia-semanas i:nth-child(5) { --n: 4; } .bdia-semanas i:nth-child(6) { --n: 5; }
-  .bdia-semanas i:nth-child(7) { --n: 6; } .bdia-semanas i:nth-child(8) { --n: 7; } .bdia-semanas i:nth-child(9) { --n: 8; } .bdia-semanas i:nth-child(10) { --n: 9; } .bdia-semanas i:nth-child(11) { --n: 10; } .bdia-semanas i:nth-child(12) { --n: 11; }
-}
+
 @keyframes bdia-lobo { 0% { filter: drop-shadow(0 0 0 transparent); transform: scale(.7); } 35% { filter: drop-shadow(0 0 7px var(--blanco)) drop-shadow(0 0 14px var(--acento-400)); transform: scale(1.18); } 100% { filter: drop-shadow(0 0 0 transparent); transform: scale(1); } }
 @keyframes bdia-pieza { from { transform: translateY(16px); } }
 @keyframes bdia-punto { from { background: rgba(255, 255, 255, .18); transform: scaleY(.4); } }

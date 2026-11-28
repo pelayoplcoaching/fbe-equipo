@@ -4272,7 +4272,7 @@ console.log('\nv0.67: «Revisión semanal» del coach');
 
 console.log('\nv0.68: la bienvenida del día');
 {
-  const BV = await import('../web/src/logica/bienvenida.js');
+  const BV = { ...(await import('../web/src/logica/bienvenida.js')), ...(await import('../web/src/logica/bienvenida-panel.js')) };
   const hoyB = '2026-11-05';
   check(BV.tocaBienvenida({ vista: null, hoy: hoyB }) && BV.tocaBienvenida({ vista: '2026-11-04', hoy: hoyB }) && !BV.tocaBienvenida({ vista: hoyB, hoy: hoyB })
     && !BV.tocaBienvenida({ vista: null, hoy: hoyB, sesionEnCurso: true }) && !BV.tocaBienvenida({ vista: null, hoy: null }),
@@ -4298,8 +4298,9 @@ console.log('\nv0.68: la bienvenida del día');
 
 console.log('\nDiseño, tanda 11: el panel de la bienvenida');
 {
-  const BV = await import('../web/src/logica/bienvenida.js');
+  const BV = { ...(await import('../web/src/logica/bienvenida.js')), ...(await import('../web/src/logica/bienvenida-panel.js')) };
   const hoyP = '2026-11-06';
+  const BV_HACE = (n) => { const d = new Date(`${hoyP}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   const w = (l, total, hechas) => ({ fecha_inicio: l, total, hechas });
   const sem = [w('2026-08-17', 4, 4), w('2026-08-24', 4, 2), w('2026-08-31', 4, 4), w('2026-09-07', 4, 4), w('2026-09-14', 4, 0), w('2026-10-12', 4, 4), w('2026-10-19', 4, 4), w('2026-10-26', 4, 4), w('2026-11-02', 4, 3)];
   const doce = BV.ultimasSemanas(sem, hoyP);
@@ -4312,10 +4313,32 @@ console.log('\nDiseño, tanda 11: el panel de la bienvenida');
     && p.cifras.map((c) => `${c.id}:${c.valor}/${c.de ?? ''}`).join() === 'semana:3/4,racha:3/,bloque:4/6' && p.cifras[0].puntos === 4 && p.cifras[2].barra === 4 / 6
     && p.semanas.length === 12 && p.completas === 6 && p.animo === 'Con la de hoy completas la semana: serían 4 seguidas.',
     'quien va bien: lo de hoy, la semana, la racha y el bloque, y a una sesión de completar la semana se lo dice');
-  const l = BV.panelBienvenida({ hoy: hoyP, estado: 'entreno', sigue: { nombre: 'Full body A' }, semana: { hechas: 0, objetivo: 3 }, racha: 0, semanas: sem, bloque: { semana: 2, de: null }, ultimoDia: '2026-10-24' });
+  const l = BV.panelBienvenida({ hoy: hoyP, estado: 'entreno', sigue: { nombre: 'Full body A' }, semana: { hechas: 0, objetivo: 3 }, racha: 0, semanas: sem, bloque: { semana: 2, de: null }, ultimoDia: BV_HACE(5) });
   check(l.sesion.sobre === 'Te espera' && l.sesion.meta === null && l.cifras[1].etiqueta === 'Mejor racha' && l.cifras[1].valor === 3 && l.cifras[2].de == null && l.cifras[2].detalle === 'semana en curso'
-    && l.animo === 'Una sesión hoy y esta semana ya cuenta.' && !/sin entrenar|llevas/i.test(l.animo),
-    'quien lleva días sin venir: su mejor racha en vez de un cero y una frase en positivo; sin fechas de bloque, solo por qué semana va');
+    && l.animo === 'Una sesión hoy y esta semana ya cuenta.' && !/sin entrenar|llevas/i.test(l.animo) && l.modo === null,
+    'quien lleva unos días sin venir: su mejor racha en vez de un cero y una frase en positivo; sin fechas de bloque, solo por qué semana va');
+  // (belleza 419, v0.292) de vuelta tras una semana o más: sin cifras que pesen
+  const v = BV.panelBienvenida({ hoy: hoyP, estado: 'entreno', sigue: { nombre: 'Full body A' }, semana: { hechas: 0, objetivo: 3 }, racha: 0, semanas: sem, bloque: { semana: 2, de: null }, ultimoDia: '2026-10-24', diasHechos: [], diasPrevistos: [hoyP] });
+  check(v.modo === 'vuelta' && v.cifras.length === 0 && v.semanas.length === 0 && v.tira.length === 0 && v.sesion.sobre === 'Te espera' && v.animo === 'Una sesión hoy y esta semana ya cuenta.',
+    'de vuelta tras una semana o más: su sesión y una frase en positivo, sin la racha, el bloque ni las semanas');
+  // (belleza 411-418) la semana con sus días, la ficha hecha con su sello, el récord y el bloque como capítulo
+  const lunP = BV.ultimasSemanas(sem, hoyP, 1)[0].lunes;
+  const dia = (n) => { const d = new Date(`${lunP}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const t = BV.panelBienvenida({ hoy: dia(3), estado: 'entreno', sigue: { nombre: 'Torso B', minutos: 40, ejercicios: 6, grupos: ['Pecho', 'Espalda'], tipo: 'fuerza', patron: 'empuje' }, semana: { hechas: 2, objetivo: 3 }, racha: 5, semanas: sem,
+    bloque: { semana: 1, de: 6, nombre: 'Fuerza base', estreno: true }, ultimoDia: dia(2), diasHechos: [dia(0), dia(2), '2026-01-05'], diasPrevistos: [dia(3), dia(1)] });
+  check(t.tira.map((d) => `${d.letra}${d.estado[0]}${d.hoy ? '*' : ''}`).join(' ') === 'Lh Ml Xh Jt* Vl Sl Dl' && t.tiraTexto === 'Esta semana: 2 de 3. Entrenaste lunes y miércoles',
+    'la semana, de lunes a domingo: los días hechos, hoy (que toca) y los libres; un día previsto que ya pasó sin hacerse no se marca');
+  check(t.sesion.metaCorta === 'Unos 40 min · 6 ejercicios' && t.sesion.grupos.join() === 'Pecho,Espalda' && t.sesion.arte.patron === 'empuje' && t.cifras.find((c) => c.id === 'racha').nivel === 2
+    && t.cifras.find((c) => c.id === 'bloque').nombre === 'Fuerza base' && t.cifras.find((c) => c.id === 'bloque').estreno === true && [0, 2, 3, 5, 10, 20, 52].map(BV.nivelRacha).join('') === '0012344',
+    'la ficha de hoy con sus músculos sueltos y su dibujo; la llama crece a las 3, 5, 10 y 20 semanas; el bloque, con su nombre y su estreno');
+  const h = BV.panelBienvenida({ hoy: dia(2), estado: 'hecha', hechaHoy: 'Pierna A', sigue: { nombre: 'Torso B' }, semana: { hechas: 2, objetivo: 3 }, racha: 1, semanas: sem, ultimoDia: dia(2), diasHechos: [dia(0), dia(2)] });
+  const r = BV.panelBienvenida({ hoy: dia(2), estado: 'entreno', sigue: { nombre: 'Torso B' }, semana: { hechas: 1, objetivo: 3 }, racha: 1, semanas: sem, ultimoDia: dia(1), diasHechos: [dia(1)], record: { fecha: dia(1), ejercicio: 'Sentadilla' } });
+  const d2 = BV.panelBienvenida({ hoy: dia(1), estado: 'descanso', sigue: { nombre: 'Torso B' }, semana: { hechas: 1, objetivo: 3 }, racha: 2, semanas: sem, bloque: { semana: 2, de: 6 }, ultimoDia: dia(0), diasHechos: [dia(0)], diasPrevistos: [dia(2)] });
+  const sinDias = BV.panelBienvenida({ hoy: dia(2), estado: 'entreno', sigue: { nombre: 'Torso B' }, semana: { hechas: 1, objetivo: 3 }, racha: 1, semanas: sem, ultimoDia: dia(1), diasHechos: [] });
+  check(h.modo === 'hecha' && h.sesion.hecha === true && h.sesion.titulo === 'Pierna A' && h.sesion.metaCorta === 'Lo siguiente: Torso B' && r.modo === 'record' && r.record.ejercicio === 'Sentadilla'
+    && d2.modo === 'descanso' && d2.cifras.map((c) => c.id).join() === 'semana' && d2.semanas.length === 0 && d2.tira[2].estado === 'toca' && sinDias.tira.length === 0 && sinDias.tiraTexto === null
+    && BV.panelBienvenida({ hoy: dia(2), estado: 'entreno', sigue: { nombre: 'X' }, semana: { hechas: 1, objetivo: 3 }, record: { fecha: '2026-01-01', ejercicio: 'Sentadilla' } }).record === null,
+    'hecha hoy: su ficha con el sello y lo siguiente debajo; el récord de estos días, en su ficha; en descanso, solo la semana; y sin saber qué días entrenó, no se inventan');
   const completa = BV.panelBienvenida({ hoy: hoyP, estado: 'semana', semana: { hechas: 4, objetivo: 4 }, racha: 4, semanas: sem, ultimoDia: hoyP });
   const nueva = BV.panelBienvenida({ hoy: hoyP, estado: 'entreno', primeraVez: true, sigue: { nombre: 'Día 1' }, semana: { hechas: 0, objetivo: 3 } });
   const descanso = BV.panelBienvenida({ hoy: hoyP, estado: 'descanso', sigue: { nombre: 'Pierna' }, semana: { hechas: 2, objetivo: 4 }, racha: 2, semanas: sem, ultimoDia: '2026-11-05' });
@@ -4331,7 +4354,7 @@ console.log('\nDiseño, tanda 11: el panel de la bienvenida');
 
 console.log('\nDiseño, tanda 14: la bienvenida de quien solo lleva nutrición');
 {
-  const BV = await import('../web/src/logica/bienvenida.js');
+  const BV = { ...(await import('../web/src/logica/bienvenida.js')), ...(await import('../web/src/logica/bienvenida-panel.js')) };
   const d = (iso, estado, extra = {}) => ({ iso, estado, obj: { kcal: 1750 }, reg: estado ? {} : null, futuro: false, hoy: false, ...extra });
   const semana = { dias: [d('2026-11-02', 'no'), d('2026-11-03', 'si'), d('2026-11-04', 'casi'), d('2026-11-05', 'si'), d('2026-11-06', 'en_curso', { hoy: true }), d('2026-11-07', null, { futuro: true }), d('2026-11-08', null, { futuro: true })], enObjetivo: 2, transcurridos: 5, registrados: 5 };
   const n = BV.panelNutricion({ menu: [{ hecho: true }, { hecho: false }, { hecho: false }, { hecho: false }], objetivo: { kcal: 1750, proteina: 115 }, semana });

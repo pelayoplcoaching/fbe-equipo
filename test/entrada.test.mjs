@@ -130,7 +130,7 @@ console.log('363 · Mientras se ve la portada, la app adelanta trabajo');
 {
   const a = leer('web/src/ui/adelanto.js'); const m = leer('web/src/main.jsx');
   check(m.includes('listaImagenes.then(() => { adelantarBienvenida(); })') && m.indexOf('adelantarBienvenida();') < m.indexOf('await backend.iniciar('), 'el fondo de la bienvenida de esta hora se pide antes de resolver la cuenta');
-  check(a.includes('navigator.connection?.saveData') && a.includes("localStorage.getItem('fbe-ultimo-rol') === 'coach'") && a.includes('imagenBienvenida(ahora.getHours(), hoyISO(ahora))'), 'no con el ahorro de datos, ni en el móvil del coach');
+  check(a.includes('navigator.connection?.saveData') && a.includes("localStorage.getItem('fbe-ultimo-rol') === 'coach'") && a.includes('imagenBienvenida(ahora.getHours(), hoyISO(ahora), { vertical })'), 'no con el ahorro de datos, ni en el móvil del coach');
 }
 
 console.log('367 y 368 · El trazado del lobo, una sola vez; y sin salto de letra');
@@ -256,13 +256,13 @@ console.log('382, 383 y 386 · La salida: la portada se abre y el lobo viaja sie
   const css = estiloPortada(); const p = leer('web/src/ui/portada.js');
   check(css.includes('@property --portada-r{syntax:"<length>";inherits:false;initial-value:0px}') && /#portada\.abre\{[^}]*mask-image:radial-gradient\(circle at var\(--ox,50%\) var\(--oy,40%\),transparent var\(--portada-r\)[^}]*animation:portada-abre \.3s/.test(css) && css.includes('@keyframes portada-abre{to{--portada-r:var(--portada-rmax,150vmax)}}'),
     'un círculo crece desde la luna y deja ver la app, en 300 ms');
-  check(p.includes("if (puedeAbrirse() && !document.querySelector('.bdia')) {") && estiloPortada().includes('#portada.abre .portada-lupus,#portada.abre::after,#portada.fuera .portada-lupus,#portada.fuera::after{animation:none}'),
+  check(p.includes("if (puedeAbrirse() && !document.querySelector('[data-bv]')) {") && estiloPortada().includes('#portada.abre .portada-lupus,#portada.abre::after,#portada.fuera .portada-lupus,#portada.fuera::after{animation:none}'),
     'sobre la bienvenida del d\u00eda, que es la misma noche, la portada se funde (no hay nada que abrir); y al salir, sus estrellas se paran');
   check(p.includes("typeof CSS.registerProperty === 'function' && !document.documentElement.hasAttribute('data-ligero')") && p.includes("el.classList.add('fuera')") && /if \(sinSalida \|\| quieto\(\) \|\| document\.visibilityState === 'hidden'\)/.test(p),
     'donde no se puede (o en un móvil lento), el fundido de siempre; con «reducir movimiento», un corte');
-  check(p.includes("const DESTINOS = '.bdia-marca svg, .marca img';") && !p.includes('startViewTransition') && !leer('web/src/diseno.css').includes('vt-lobo') && p.includes("copia.animate(["),
+  check(p.includes("const DESTINOS = '[data-bv-marca] svg, .marca img';") && !p.includes('startViewTransition') && !leer('web/src/diseno.css').includes('vt-lobo') && p.includes("copia.animate(["),
     'el lobo vuela al que haya debajo (la bienvenida, la cabecera de Hoy o la de entrar), sin transiciones de vista');
-  check(p.includes("const fondo = document.querySelector('img.bdia-fondo');") && p.includes('if (fondo && !fondo.complete)') && /const tope = setTimeout\(acabar, TOPE_MS\);/.test(p), 'y la portada espera al fondo de la bienvenida (con su tope de siempre)');
+  check(p.includes("const fondo = document.querySelector('[data-bv] > img');") && p.includes('if (fondo && !fondo.complete)') && /const tope = setTimeout\(acabar, TOPE_MS\);/.test(p), 'y la portada espera al fondo de la bienvenida (con su tope de siempre)');
 }
 // el vuelo, con elementos de mentira
 {
@@ -314,7 +314,7 @@ console.log('381 · Los días señalados, con su dorado');
   apuntarCumple({ cumple_mes: 12, cumple_dia: 31 }); olvidarPortada(); const tres = 'fbe-portada-cumple' in almacen;
   delete globalThis.localStorage;
   check(uno === '05-09' && !dos && !tres && Object.keys(almacen).length === 0, 'en el móvil, solo el día y el mes (nunca el año); se quita si lo borras y al cerrar sesión');
-  check(leer('web/src/ui/Bienvenida.jsx').includes('if (conPersonal && extra.datos) apuntarCumple(personal);') && /salir: async \(\) => \{[^}]*olvidarPortada\(\);/.test(leer('web/src/ui/App.jsx')), 'lo apunta la bienvenida al conocerlo y lo borra «Cerrar sesión»');
+  check(leer('web/src/ui/BienvenidaDia.jsx').includes('if (conPersonal && extra.datos) apuntarCumple(personal);') && /salir: async \(\) => \{[^}]*olvidarPortada\(\);/.test(leer('web/src/ui/App.jsx')), 'lo apunta la bienvenida al conocerlo y lo borra «Cerrar sesión»');
   const css = estiloPortada();
   check(css.includes('html[data-dia=dorado] #portada .portada-luna b{box-shadow:inset 0 0 0 1.5px rgba(233,212,154,.75)}') && css.includes('html[data-dia=dorado] #portada .portada-lupus,html[data-dia=dorado] #portada::after{filter:'), 'el filo de la luna, su resplandor y las estrellas, en dorado');
 }
@@ -363,6 +363,54 @@ console.log('389 a 393 · Cuando algo va lento o mal');
     && app.includes('<span>No llegamos al servidor. Puedes seguir con lo guardado en este móvil.</span>'),
     'con red pero sin llegar al servidor, la banda de arriba lo dice; al primer dato que llega, se quita');
   check(leer('scripts/build.mjs').includes("description: 'Tu plan de fuerza y el registro de cada serie.',"), 'y FBE Esencial, con su descripción en la ficha de instalar');
+}
+
+// ============================================================ Tanda H: la bienvenida de cada día (v0.291 y v0.292)
+console.log('\n449 · La bienvenida, en su trozo (y sus estilos con ella)');
+{
+  const b = leer('web/src/ui/Bienvenida.jsx'); const d = leer('web/src/ui/BienvenidaDia.jsx'); const css = leer('web/src/inicio.css'); const a = leer('web/src/ui/adelanto.js');
+  check(b.includes("export const Bienvenida = perezoso(() => import('./BienvenidaDia.jsx'), 'BienvenidaDia', { mientras: <EsperaBienvenida /> });") && /export function BienvenidaDia\(/.test(d) && !/import .* from '\.\/BienvenidaDia\.jsx'/.test(b),
+    'la pantalla se carga aparte; al abrir solo va cuándo toca y lo que se guarda en el móvil');
+  check(b.includes('<div class="bdia-espera siluetas" aria-hidden="true" />') && b.includes("window.dispatchEvent(new Event('fbe-siluetas-fuera'))") && /\.bdia-espera \{[^}]*background: var\(--tinta-noche\)/.test(css),
+    'mientras llega, la misma noche de la portada (que la espera, como a las siluetas)');
+  check(a.includes('if (!bienvenidaVistaHoy(hoyISO(ahora))) Bienvenida.precargar?.();') && /export function bienvenidaVistaHoy\(/.test(a), 'se pide mientras se ve la portada, si hoy aún no se ha visto en este móvil');
+  const fuera = ['estilos.css', 'diseno.css', 'imagenes.css', 'personal.css', 'belleza.css'].flatMap((f) => (leer(`web/src/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]*\.bdia[^{}]*\{/g) || []).map((x) => `${f}: ${x.trim().slice(0, 50)}`));
+  check(fuera.length === 0, `sus reglas de siempre ya no están repartidas por otras hojas${fuera.length ? `: ${fuera.slice(0, 3).join(' | ')}` : ''}`);
+  const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}@]+\{/g) || [];
+  const partirSel = (x) => { const out = []; let n = 0, i0 = 0; for (let i = 0; i < x.length; i++) { const c = x[i]; if (c === '(') n++; else if (c === ')') n--; else if (c === ',' && !n) { out.push(x.slice(i0, i)); i0 = i + 1; } } out.push(x.slice(i0)); return out; };
+  const sinSubir = reglas.map((x) => x.trim()).filter((x) => /\.bdia(?![\w-]*-espera)/.test(x) && !/^(from|to|\d+%)/.test(x)).filter((x) => partirSel(x).some((sel) => /\.bdia/.test(sel) && !sel.includes(':not(#n):not(#n):not(#n)')));
+  check(sinSubir.length === 0, `y en inicio.css todas llevan :not(#n) tres veces, para viajar con su trozo${sinSubir.length ? `: ${sinSubir.slice(0, 3).join(' | ')}` : ''}`);
+  check(!/[^\x00-\x7F]/.test(css) && !/#[0-9a-f]{3,8}\b/i.test(css.replace(/:not\(#n\)/g, '')) && !/infinite/.test(css.slice(css.indexOf('(v0.291) Lo primero que se ve'))) && leer('web/src/main.jsx').includes("import './inicio.css';"),
+    'su hoja: solo ASCII, sin colores a mano y, en lo nuevo, nada que se mueva sin parar');
+  const p = leer('web/src/ui/portada.js'); const arranque = [p, b, a, leer('web/src/ui/atleta/Hoy.jsx')].join('\n');
+  check(!/bdia-(?!espera)/.test(arranque.replace(/\/\/[^\n]*/g, '')) && d.includes('data-bv=""') && d.includes('data-bv-marca=""'), 'en el código del arranque no salen sus clases (la portada la busca por sus atributos)');
+  check(!/import [^\n]*bienvenida-panel\.js/.test(leer('web/src/ui/atleta/Hoy.jsx')) && d.includes("from '../logica/bienvenida-panel.js'") && !leer('web/src/logica/bienvenida.js').includes('panelBienvenida('),
+    'y el panel se calcula en ese trozo, no al abrir la app');
+}
+
+console.log('\n401-437 · Lo primero que se ve, lo de hoy, el botón y la salida');
+{
+  const d = leer('web/src/ui/BienvenidaDia.jsx'); const css = leer('web/src/inicio.css'); const h = leer('web/src/ui/atleta/Hoy.jsx'); const im = leer('web/src/logica/imagenes.js');
+  check(h.split("marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'}").length === 3 && d.includes('</svg>{marca}</span>'), '(401) cada app con su nombre arriba');
+  check(im.includes("const deMovil = id.replace('bienvenida-', 'bienvenida-v-');") && d.includes("const [vertical] = useState(() => typeof window !== 'undefined' && window.innerHeight >= window.innerWidth);") && d.includes('{!enVertical && hayImagen(idFondo) && <LuzDelDia'),
+    '(404) en vertical, la escena del día entera (sin la luz de encima); apaisado, la de siempre');
+  const lista = JSON.parse(leer('web/src/datos/imagenes.json'));
+  const ids = new Set((Array.isArray(lista) ? lista : Object.values(lista)).map((x) => x.id || x[0]).filter(Boolean).concat(Array.isArray(lista) ? [] : Object.keys(lista)));
+  const faltan = ['manana', 'tarde', 'noche'].flatMap((m) => ['otono', 'invierno', 'primavera', 'verano'].map((e) => `bienvenida-v-${m}-${e}`)).filter((id) => !ids.has(id));
+  check(faltan.length === 0, `las doce escenas verticales están en la lista${faltan.length ? ` (faltan ${faltan.join(', ')})` : ''}`);
+  check(/@keyframes ini-asienta \{ from \{ transform: scale\(1\.07\); \} \}/.test(css) && css.includes('animation: ini-asienta var(--mov-pausado) var(--curva-llega) both;'), '(405) el fondo se asienta una vez');
+  check(css.includes('backdrop-filter: var(--vidrio-filtro)') && css.includes('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {') && css.includes('--ini-cristal:'), '(407) las fichas, con el cristal de la casa; sólidas con «reducir transparencia» o «más contraste»');
+  check(d.includes("const aLaSesion = listo && rol === 'atleta' && !!alEmpezarSesion && datos?.estado === 'entreno' && !!panel?.sesion?.titulo;") && d.includes('`Empezar ${panel.sesion.titulo}`') && d.includes('>Ver mi día</button>')
+    && h.includes("alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null}"),
+    '(429) si hoy toca, «Empezar <sesión>» va directo a ella y debajo queda «Ver mi día» (nunca antes del lunes de su plan)');
+  check(d.includes("if (sinMovimiento()) { despues(); return; }") && d.includes('setTimeout(despues, TELON_MS);') && /@keyframes ini-telon \{ to \{ transform: translate3d\(0, -104%, 0\); \} \}/.test(css), '(433) la salida, como un telón; con «reducir movimiento», un corte');
+  check(/function viajeDelLobo\(bienvenida\)/.test(d) && /function viajeDeLaFicha\(bienvenida\)/.test(d) && d.includes("titulo.textContent.trim() !== h2.textContent.trim()") && d.includes('setTimeout(fin, TELON_MS + 400);'),
+    '(409 y 434) el lobo y el nombre de la sesión viajan a Hoy (el nombre, solo si es la misma sesión) y siempre se retiran');
+  check(d.includes('{conPanel && panel.animo && <p class="bdia-animo ini-motivo">') && d.indexOf('ini-motivo') < d.indexOf('<button ref={boton} class="bdia-empezar"'), '(415) el motivo, encima del botón');
+  check(h.includes("const turnoHito = useTurnoCelebracion(!!hito && !verRacha && !verDia);") && h.includes("const cerrarBienvenida = () => { if (hitoDentro.current && !abrirHitoDeDia.current && hito) hitoVisto(); cerrarDia(); };") && d.includes('<span class="bdia-sobre">Nuevo hito</span>'),
+    '(436 y 437) el hito de hoy va dentro de la bienvenida (su ficha lo abre) y nunca sale encima');
+  check(d.includes("{marca === 'FBE Esencial' ? 'Pelayo' : 'Tu coach'}") && d.includes('<span class="ini-cita-t">{porque}</span>') && /\.ini-cita-t::before \{ content: "\\AB";/.test(css), '(426 y 427) lo de tu coach, en su burbuja (en FBE Esencial, «Pelayo»); tu porqué, como una cita');
+  check(d.includes("lanzarConfeti({ vibracion: 'celebrar', momento: 'otros' })"), '(423) en tu cumpleaños, un confeti (si lo quieres celebrar)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

@@ -85,7 +85,8 @@ function fundirBarra(ms = 300) {
 // con transform (sin transiciones de vista: vale en cualquier navegador y no captura la pantalla). Sin destino a la vista,
 // el lobo se va con la portada.
 const VUELO_MS = 420;
-const DESTINOS = '.bdia-marca svg, .marca img';
+// (v0.291: la bienvenida, por sus atributos; así sus clases no salen aquí y sus estilos viajan con su trozo)
+const DESTINOS = '[data-bv-marca] svg, .marca img';
 function destinoDelLobo() {
   for (const d of document.querySelectorAll(DESTINOS)) {
     const r = d.getBoundingClientRect();
@@ -150,7 +151,7 @@ function quitarYa({ sinSalida = false } = {}) {
   const destino = lobo && destinoDelLobo();
   if (destino) volarLobo(lobo, destino);
   // (sobre la bienvenida del día no hace falta abrir nada: es la misma noche; la portada se funde y el lobo viaja a su marca)
-  if (puedeAbrirse() && !document.querySelector('.bdia')) {
+  if (puedeAbrirse() && !document.querySelector('[data-bv]')) {
     abrir(el);
     setTimeout(() => sinPortada(el), ABRE_MS + 20);
     return;
@@ -190,7 +191,7 @@ export function quitarPortada({ esperarDatos = false } = {}) {
   // vuelve a mirar cuando llega
   function comprobar() {
     if (document.querySelector('.siluetas')) return;
-    const fondo = document.querySelector('img.bdia-fondo');
+    const fondo = document.querySelector('[data-bv] > img');
     if (fondo && !fondo.complete) { if (!fondo.dataset.portada) { fondo.dataset.portada = '1'; fondo.addEventListener('load', revisar, { once: true }); fondo.addEventListener('error', revisar, { once: true }); } return; }
     acabar();
   }

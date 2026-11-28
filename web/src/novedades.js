@@ -6,6 +6,28 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.292': {
+    // (belleza 351-500, tanda H, segunda parte: lo de hoy en la bienvenida)
+    atleta: [
+      'En la bienvenida, tu semana con sus días: los que has entrenado, hoy y los que te quedan.',
+      'En la bienvenida, la sesión de hoy con su dibujo y sus músculos, y tu racha con sus doce semanas.',
+      'En la bienvenida, un hito nuevo sale en su ficha dorada: ya no se pone otra pantalla encima.',
+    ],
+    coach: [
+      'La bienvenida cambia con el día: hecha (con su sello), descanso, semana completa, récord, vuelta tras unos días y estreno de bloque.',
+    ],
+  },
+  '0.291': {
+    // (belleza 351-500, tanda H, primera parte: lo primero que se ve en la bienvenida, el botón y la salida)
+    atleta: [
+      'Al abrir la app, la bienvenida del día trae el dibujo de tu hora y tu estación a toda pantalla.',
+      'En la bienvenida, si hoy toca, el botón te lleva directo a tu sesión; debajo, «Ver mi día».',
+      'En la bienvenida, arriba sale el nombre de tu app y, al entrar, sube como un telón.',
+    ],
+    coach: [
+      'La bienvenida del día va en su trozo, con sus estilos: no pesa al abrir para quien hoy ya la ha visto.',
+    ],
+  },
   '0.290': {
     // (belleza 351-500, tanda G, tercera parte: cuando algo va lento o mal, los días señalados y cada pantalla a su medida)
     atleta: [

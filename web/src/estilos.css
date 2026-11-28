@@ -1411,7 +1411,6 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
   .intervalos-marcha, .anillo-habito .lleno, .camara-disparo span { transition: none; }
 }
 
-
 /* ===================================================================== v0.11: nutrición */
 .nutricion-hoy.con-cifras { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-16); align-items: center; text-align: left; border: 0; border-radius: var(--r-s); padding: var(--esp-6) var(--esp-4); background: none; color: var(--tinta); cursor: pointer; font: inherit; }
 .nutricion-hoy.con-cifras:hover { background: var(--hoja-2); }
@@ -4588,27 +4587,8 @@ html[data-teclado] .pildora-descanso { display: none; }
    Sigue a la portada de arranque: el mismo fondo de noche (#1E1548, como la barra del sistema mientras se ve) con el morado
    de la marca en una luz de abajo; un solo aspecto, claro u oscuro, porque continúa la portada. El nombre, en grande y
    ancho, es lo único que llama la atención; el resto, tranquilo. */
-.bdia {
-  --bv-fondo: var(--tinta-noche); --bv-tinta: var(--blanco); --bv-tinta-2: var(--marca-300); --bv-boton: var(--blanco); --bv-sobre-boton: var(--marca-900);
-  position: fixed; inset: 0; z-index: var(--capa-encima); display: grid; grid-template-rows: 1fr auto; gap: var(--esp-24);
-  padding: calc(env(safe-area-inset-top, 0px) + var(--esp-32)) max(var(--esp-24), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + var(--esp-28)) max(var(--esp-24), env(safe-area-inset-left, 0px));
-  background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--marca-600) 55%, transparent), transparent 70%), var(--bv-fondo); color: var(--bv-tinta);
-  color-scheme: dark;
-}
-.bdia-cuerpo { align-self: center; display: grid; gap: var(--esp-14); max-width: 34rem; width: 100%; margin: 0 auto; }
-.bdia h1 { margin: 0; display: grid; gap: var(--esp-4); }
-.bdia-saludo { font-size: var(--letra-20); font-weight: 600; color: var(--bv-tinta-2); }
-.bdia-nombre { font-size: clamp(2.5rem, 13vw, 4rem); font-weight: 850; font-stretch: var(--ancho-expandido, 125%); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
-.bdia-mensaje { margin: var(--esp-6) 0 0; color: var(--bv-tinta); font-size: var(--letra-19); line-height: 1.45; max-width: 26ch; text-wrap: pretty; }
-.bdia-detalle { margin: 0; font-size: var(--letra-16); line-height: 1.45; color: var(--bv-tinta-2); }
-.bdia-empezar {
-  width: 100%; max-width: 34rem; margin: 0 auto; min-height: 56px; border: 0; border-radius: var(--r-16); font: inherit; font-size: var(--letra-17); font-weight: 750;
-  background: var(--bv-boton); color: var(--bv-sobre-boton); cursor: pointer;
-}
-.bdia-empezar:disabled { background: rgba(255, 255, 255, .16); color: var(--bv-tinta-2); cursor: default; }
-.bdia-empezar:focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: 3px; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .bdia-cuerpo { animation: bdia-entra .5s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes bdia-entra { from { opacity: 0; transform: translateY(12px); } }
 }
 

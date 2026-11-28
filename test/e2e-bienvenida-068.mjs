@@ -47,7 +47,9 @@ export async function probarBienvenida068({ navegador, check, base = 'http://loc
     await p.waitForTimeout(300);
     await revisar(`${paso}-360-oscuro`);
     const cabe = await p.evaluate(() => document.documentElement.scrollWidth <= 360
-      && [...document.querySelectorAll('.bdia-nombre, .bdia-empezar')].every((el) => { const r = el.getBoundingClientRect(); return r.width === 0 || (r.left >= -1 && r.right <= 361); }));
+      && [...document.querySelectorAll('.bdia-nombre, .bdia-empezar')].every((el) => { const r = el.getBoundingClientRect(); return r.width === 0 || (r.left >= -1 && r.right <= 361); })
+      // (belleza 442) y, de alto, se aprieta antes de deslizar: la ficha de hoy y el botón, siempre a la vista
+      && (() => { const c = document.querySelector('.bdia-cuerpo'), f = document.querySelector('[data-bv-sesion]'); return !c || !f || (c.scrollHeight - c.clientHeight <= 1 && f.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1); })());
     await p.setViewportSize({ width: 390, height: 844 });
     await p.emulateMedia({ colorScheme: null, reducedMotion: null });
     return cabe;
@@ -101,14 +103,47 @@ export async function probarBienvenida068({ navegador, check, base = 'http://loc
       `al abrir la app, la bienvenida: «${titulo}» y «${mensaje}», con «Empezar» (y el foco en él)`);
     await revisar('bienvenida');
     check(await estrecho('bienvenida'), 'la bienvenida cabe a 360 px en oscuro');
-    await empezar.click();
+    // (belleza 401-437, v0.291 y v0.292) cada app con su nombre, la escena vertical, la ficha de hoy, la semana con sus
+    // días, el motivo encima del botón, «Empezar <sesión>» con «Ver mi día» debajo y la salida como un telón
+    const v = await p.evaluate(async () => {
+      const q = (s) => document.querySelector(s); const r = (s) => q(s)?.getBoundingClientRect();
+      // (al volver de «reducir movimiento», las piezas entran otra vez: se mide cuando han acabado)
+      await Promise.race([Promise.all(q('.bdia').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 3000))]);
+      return { marca: q('.bdia-marca')?.textContent.trim(), vertical: q('.bdia')?.classList.contains('ini-vertical'), fondo: q('.bdia-fondo')?.currentSrc || '', luz: document.querySelectorAll('.bdia-luz').length,
+        infinitas: q('.bdia').getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length,
+        dias: document.querySelectorAll('.ini-dias .ini-dia').length, hoy: document.querySelectorAll('.ini-dias .ini-dia-hoy').length, hechos: document.querySelectorAll('.ini-dias .ini-dia-hecho').length,
+        cuenta: q('.ini-semana .bdia-doce-n')?.textContent.trim(), lector: q('.ini-dias')?.getAttribute('aria-label') || '',
+        arte: document.querySelectorAll('.bdia-sesion svg.ini-arte').length, pastillas: document.querySelectorAll('.ini-pastillas > span').length, titulo: q('[data-bv-sesion] strong')?.textContent.trim(),
+        boton: q('.bdia-empezar')?.textContent.trim(), ver: q('.ini-ver')?.textContent.trim(), motivo: !!q('.ini-acciones .ini-motivo'), motivoAntes: (r('.ini-motivo')?.bottom || 0) <= (r('.bdia-empezar')?.top || 0) + 1,
+        doce: document.querySelectorAll('.bdia-cifra-racha .ini-doce i').length, llama: q('.ini-llama')?.dataset.nivel, capitulo: q('.bdia-cifra-bloque .ini-capitulo')?.textContent.trim() || '',
+        cristal: getComputedStyle(q('.bdia-sesion')).backdropFilter, desliza: q('.bdia-cuerpo').scrollHeight - q('.bdia-cuerpo').clientHeight, prieto: q('.bdia').dataset.prieto || '0' };
+    });
+    check(v.marca === 'FBE Equipo' && v.vertical && /bienvenida-v-(manana|tarde|noche)-/.test(v.fondo) && v.luz === 0 && v.infinitas === 0, `(401 y 404) arriba, el nombre de su app; en vertical, la escena del día entera, y nada se mueve sin parar (${v.marca} · ${v.fondo.split('/').pop()})`);
+    check(v.arte === 1 && v.pastillas >= 1 && /blur/.test(v.cristal), `(407 y 410) la ficha de hoy, de cristal, con el dibujo de la sesión y sus músculos en pastillas (${v.pastillas})`);
+    check(v.dias === 7 && v.hoy === 1 && /^\d+ de \d+$/.test(v.cuenta) && v.hechos === Number(v.cuenta.split(' ')[0]) && /^Esta semana: \d+ de \d+\. (Entrenaste |Sin días entrenados)/.test(v.lector), `(411) la semana con sus días: L M X J V S D, los hechos marcados y hoy con su aro (${v.cuenta}; «${v.lector}»)`);
+    check(v.doce === 12 && ['0', '1', '2', '3', '4'].includes(v.llama) && v.capitulo.length > 2, `(412-414) la racha con su llama y sus doce semanas; el bloque, con su nombre («${v.capitulo}»)`);
+    check(v.boton === `Empezar ${v.titulo}` && v.ver === 'Ver mi día' && v.motivo && v.motivoAntes && v.desliza <= 1, `(415 y 429) «${v.boton}» y, debajo, «${v.ver}»; el motivo, encima del botón; todo cabe sin deslizar (sobran ${v.desliza} px; apretado ${v.prieto})`);
+    await p.evaluate(() => { window.__telon = false; document.addEventListener('animationstart', (e) => { if (e.animationName === 'ini-telon') window.__telon = true; }, true); });
+    await p.locator('.ini-ver').click();
     await hay(p.locator('.bdia'), 0);
     await p.locator('nav.tabs').waitFor();
-    check(await p.locator('.bdia').count() === 0 && await p.locator('.hero-dia').count() === 1, '«Empezar» la quita y deja Hoy');
+    check(await p.locator('.bdia').count() === 0 && await p.locator('.hero-dia').count() === 1 && await p.evaluate(() => window.__telon === true), '(433) «Ver mi día» la quita como un telón y deja Hoy');
+    check(await esperar(() => !document.querySelector('.ini-lobo-viaja, .ini-titulo-viaja')), '(409 y 434) el lobo y el nombre de la sesión viajan a Hoy y no dejan nada detrás');
     await p.reload();
     await p.locator('.hero-dia').waitFor();
     await p.waitForTimeout(800);
     check(await p.locator('.bdia').count() === 0, 'una vez al día: al volver a abrir la app hoy, ya no sale');
+    // (429) al día siguiente: «Empezar <sesión>» lleva directo a la sesión
+    await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^fbe-bienvenida-/.test(k) && k !== 'fbe-bienvenida-vista') localStorage.removeItem(k); });
+    await p.reload();
+    await bv.waitFor();
+    await bv.locator('.bdia-empezar:not([disabled])').waitFor();
+    await p.locator('.bdia-empezar').click();
+    await p.locator('.portada-sesion, .sesion-vista').first().waitFor();
+    check(await hay(p.locator('.bdia'), 0) && await p.locator('.portada-sesion, .sesion-vista').count() >= 1, '(429) «Empezar <sesión>»: de la bienvenida a la sesión, un toque');
+    // (de vuelta a Hoy, para lo que sigue)
+    await p.reload();
+    await p.locator('.hero-dia').waitFor();
     // El coach
     // (otra cuenta: se sale de la demo y se elige al coach)
     await p.evaluate(() => { localStorage.removeItem('fbe-demo-v2-sesion'); });

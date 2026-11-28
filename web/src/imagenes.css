@@ -126,16 +126,14 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 .portada-guia { aspect-ratio: 12 / 5; object-position: 50% 50%; border-radius: var(--r); }
 .cuestionario-ilu { aspect-ratio: 3 / 1; object-position: 78% 50%; border-radius: var(--r); }
 .franja-herr { aspect-ratio: 2 / 1; object-position: 50% 50%; border-radius: var(--r); }
-.bdia { isolation: isolate; }
-.bdia > .bdia-fondo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 75% 50%; opacity: .5; pointer-events: none;
-  -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0%, var(--negro) 30%, var(--negro) 75%, transparent 100%); mask-image: linear-gradient(var(--oklab,) 180deg, transparent 0%, var(--negro) 30%, var(--negro) 75%, transparent 100%); }
+
 .bienvenida-dibujo.con-foto { padding: 0; overflow: hidden; }
 .bienvenida-dibujo .bienvenida-foto { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7.5; max-height: 34vh; object-fit: cover; object-position: 50% 0%; }
 .carnet-fondo .carnet-foto { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
 /* Tu diario con una sola foto de progreso (o un solo vídeo): los dos marcos vacíos, en la cabecera ilustrada común */
 .diario-comparar { --proporcion: 4 / 3; min-height: 7rem; }
 .diario-comparar > p { font-size: var(--letra-15); font-weight: 600; }
-@media (forced-colors: active) { .franja-ilu, .bdia-fondo, .carnet-foto { display: none; } }
+@media (forced-colors: active) { .franja-ilu, .carnet-foto { display: none; } }
 
 /* ── Bloque T · la entrada a la app ─────────────────────────────────────────────────────────────────────────────────────
    Entrar y activar la cuenta: la ilustración vertical, centrada, en la franja de noche de arriba (diseno.css, bloque 17:
@@ -176,14 +174,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
    Las que se ven a diario se mueven un poco. Reglas: solo transform (y sus sueltas: scale, translate) y opacity, que van
    en la gráfica sin repintar; nada con «reducir movimiento»; paradas con la app en segundo plano (html[data-oculta],
    ui/vivas.js); las mismas imágenes y los mismos huecos (nada se descarga de más ni se mueve de sitio); todo es adorno. */
-.bdia-luz { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bdia-luz-tarde { background: radial-gradient(90vmax 70vmax at 88% 18%, color-mix(in srgb, var(--ambar-300) 30%, transparent) 0%, color-mix(in srgb, var(--naranja-400) 12%, transparent) 38%, transparent 66%); }
-.bdia-rayo { position: absolute; top: -12%; right: 6%; width: 22vmin; height: 135%; transform-origin: 50% 0; transform: rotate(26deg); opacity: .5;
-  background: linear-gradient(var(--oklab,) 90deg, transparent, color-mix(in srgb, var(--oro-100) 30%, transparent) 40%, color-mix(in srgb, var(--oro-100) 30%, transparent) 60%, transparent);
-  -webkit-mask-image: linear-gradient(var(--oklab,) to bottom, var(--negro) 0%, transparent 78%); mask-image: linear-gradient(var(--oklab,) to bottom, var(--negro) 0%, transparent 78%); }
-.bdia-rayo:nth-child(2) { right: 26%; width: 13vmin; transform: rotate(31deg); opacity: .35; }
-.bdia-rayo:nth-child(3) { right: -8%; width: 30vmin; transform: rotate(21deg); opacity: .3; }
-.bdia-estrella { position: absolute; border-radius: 50%; background: var(--blanco); opacity: .5; box-shadow: 0 0 6px 1px color-mix(in srgb, var(--marca-200) 55%, transparent); }
+
 .franja-cruce { position: relative; overflow: hidden; }
 .franja-cruce > .cruce-capa { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: inherit; opacity: 0; }
 .franja-cruce > .cruce-capa.lista { opacity: 1; }
@@ -204,7 +195,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 /* 10 · El hito de la racha: las chispas que suben del fuego */
 .hito-chispas { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 62%; overflow: hidden; pointer-events: none; }
 .hito-chispas i { position: absolute; bottom: 14%; border-radius: 50%; background: var(--oro-200); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--naranja-400) 70%, transparent); opacity: 0; }
-@media (forced-colors: active) { .bdia-luz, .hero-brillo, .resumen-medalla.con-ilu::before, .habito-cab::after, .hito-chispas { display: none; } }
+@media (forced-colors: active) { .hero-brillo, .resumen-medalla.con-ilu::before, .habito-cab::after, .hito-chispas { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   /* 1 · La portada de la sesión: en vez del gesto corto de entrada, un acercamiento muy lento, una vez (con la propiedad
      scale, para que conviva con el paralaje, que usa translate, y con el viaje desde la tarjeta de Hoy) */
@@ -213,12 +204,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
     img.portada-foto { animation: portada-viva 10s cubic-bezier(.25, .4, .45, 1) both, portada-paralaje linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 380px; }
   }
   /* 2 · La bienvenida del día: el fondo deriva despacio, una vez; la luz de la hora respira */
-  .bdia > .bdia-fondo { animation: bdia-deriva 18s cubic-bezier(.2, .6, .3, 1) both; transform-origin: 75% 45%; }
-  .bdia-rayo { animation: bdia-rayo 7s ease-in-out infinite alternate; }
-  .bdia-rayo:nth-child(2) { animation-duration: 9s; animation-delay: -3s; }
-  .bdia-rayo:nth-child(3) { animation-duration: 11s; animation-delay: -6s; }
-  .bdia-luz-tarde { animation: bdia-calida 8s ease-in-out infinite alternate; transform-origin: 88% 18%; }
-  .bdia-estrella { animation: bdia-titila var(--dura, 3s) ease-in-out var(--espera, 0s) infinite alternate; }
+
   /* 3 · Dónde entrenas: la imagen nueva se funde sobre la anterior (la primera llega como siempre) */
   .franja-cruce > .cruce-capa:not(.primera) { transition: opacity var(--mov-lento) ease-out; }
   /* 4 · El resumen: al levantarse el telón, la ilustración aparece acercándose y la cruza una luz */
@@ -245,7 +231,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
   /* 10 · El hito de la racha: el fuego parpadea y suelta chispas mientras la pantalla está abierta */
   .hito-pantalla .hito-fondo { animation: hito-parpadea 2.3s ease-in-out infinite alternate; transform-origin: 50% 100%; }
   .hito-chispas i { animation: hito-chispa var(--dura, 4s) ease-out var(--espera, 0s) infinite; }
-  html[data-oculta] :is(img.portada-foto, .bdia-fondo, .bdia-rayo, .bdia-luz-tarde, .bdia-estrella, .hero-foto, .hero-brillo, .resumen-medalla, .toma-ilu .cab-ilu-img, .foco-cab .cab-ilu-img, .ck-ilu-img, .hito-fondo, .hito-chispas i) { animation-play-state: paused; }
+  html[data-oculta] :is(img.portada-foto, .hero-foto, .hero-brillo, .resumen-medalla, .toma-ilu .cab-ilu-img, .foco-cab .cab-ilu-img, .ck-ilu-img, .hito-fondo, .hito-chispas i) { animation-play-state: paused; }
 }
 @keyframes portada-viva { from { scale: 1; } to { scale: 1.06; } }
 @keyframes bdia-deriva { from { transform: scale(1.1) translate3d(-1.6%, 1.2%, 0); } to { transform: scale(1.02); } }
@@ -266,7 +252,6 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 @keyframes foco-vaiven { 0%, 100% { translate: 0 0; } 30% { translate: -1.6% 0; } 70% { translate: 1.6% 0; } }
 @keyframes hito-parpadea { 0% { opacity: .5; transform: scale(1); } 40% { opacity: .65; transform: scale(1.012); } 70% { opacity: .55; transform: scale(1.004); } 100% { opacity: .7; transform: scale(1.022); } }
 @keyframes hito-chispa { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--lado, 0), -34vh, 0) scale(.3); } }
-
 
 /* ── (imágenes de las 48 h) Bloque AA · los apuntes ──────────────────────────────────────────────────────────────────
    La prueba de nivel, pegada arriba de su panel (3:1); la ruta y la liga, franjas sueltas redondeadas (3:1, con lo

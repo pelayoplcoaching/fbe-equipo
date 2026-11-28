@@ -26,7 +26,7 @@ import { AvisosCoach } from '../Avisos.jsx';
 import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
 import { NOMBRE_GRUPO, pauta, NOMBRE_FOCO, NOMBRE_INTENCION, NOMBRE_PRIORIDAD, NOMBRE_TIPO_SESION, etiquetasSuperserie, duracionEstimada, tendenciaPeso, ritmoPeso, estadoPeso, num, signo } from '../../logica/calculos.js';
 import { esPorSuCuenta, sinTuCoach, CORREO_CONTACTO, nombreBloque, NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
-import { Bienvenida as BienvenidaDia, useBienvenida } from '../Bienvenida.jsx';
+import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord } from '../Bienvenida.jsx';
 import { leerEnCurso } from '../en-curso.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { sinMovimiento } from '../transiciones.js';
@@ -69,7 +69,6 @@ import { imagenEjercicio, imagenIcono } from '../../logica/imagenes.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { Pictograma, PictoEjercicio } from '../Pictograma.jsx';
 import { estadoHoy, sugerenciaDescanso, escenaHoy, urlSegura, resumenPautas } from '../../logica/diseno.js';
-import { panelBienvenida, panelNutricion } from '../../logica/bienvenida.js';
 import { Diales } from './Diales.jsx';
 import { leerPanel, seccionesHoy, alternarSeccion } from '../../logica/hoy-panel.js';
 import { deFuera } from '../../logica/tiempo.js';
@@ -484,13 +483,13 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   const hoy = hoyISO();
   const conPanel = verDia && !!salud;
   const paraDia = useCarga(() => (conPanel ? Promise.all([api.menuSemana(atleta.id, hoy).catch(() => []), api.resumenNutricion(atleta.id, hoy, { entrenaHoy: false }).catch(() => null)]) : Promise.resolve(null)), [atleta.id, conPanel]);
-  const panelDia = conPanel && paraDia.datos ? panelNutricion({
-    menu: (paraDia.datos[0] || []).filter((e) => e.fecha === hoy), objetivo: paraDia.datos[1]?.objetivoHoy || null, semana: paraDia.datos[1]?.semana || null,
-  }) : null;
-  if (panelDia) panelDia.animo = sinTuCoach(panelDia.animo, atleta);
+  // (v0.292) el panel se calcula en el trozo de la bienvenida (logica/bienvenida-panel.js): aquí, solo con qué
+  const panelDia = conPanel && paraDia.datos ? {
+    nutricion: true, menu: (paraDia.datos[0] || []).filter((e) => e.fecha === hoy), objetivo: paraDia.datos[1]?.objetivoHoy || null, semana: paraDia.datos[1]?.semana || null,
+  } : null;
   return (
     <>
-      {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={{ estado: 'nutricion' }} panel={panelDia} alCerrar={cerrarDia} />}
+      {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={{ estado: 'nutricion' }} paraPanel={panelDia} ajustarAnimo={(t) => sinTuCoach(t, atleta)} alCerrar={cerrarDia} marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'} />}
       <Reserva id="hoy-menu"><MenuHoy irA={irA} salud={salud} darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }} /></Reserva>
       {/* (YouTube) un directo de tu coach: desde el día antes y, a su hora, para verlo aquí (en FBE Esencial, solo con «El directo de dudas» encendido: lo pone HoyEsencial) */}
       {!propio && !esPorSuCuenta(atleta) && <DirectoHoy />}
@@ -524,7 +523,8 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const [verRacha, setVerRacha] = useState(false);
   const [hito, hitoVisto] = useHitoRacha(atleta.id, constancia.datos ? constancia.datos.racha : null);
   // (v0.207) y por turnos con la hoja de las medallas nuevas: una celebración a la vez (turno-celebracion.js)
-  const turnoHito = useTurnoCelebracion(!!hito && !verRacha);
+  // (belleza 436, v0.291) y nunca encima de la bienvenida del día: espera a que se cierre
+  const turnoHito = useTurnoCelebracion(!!hito && !verRacha && !verDia);
   // Detalle de la siguiente sesión (ejercicios, duración): lo usan la tarjeta del día y la lista de debajo
   const hoy = hoyISO();
   const semana = p.actual;
@@ -619,13 +619,24 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const resumenSigue = sigue && det.datos && siguiente?.id === sigue.id ? resumenPautas(ejercicios) : null;
   // (el atleta solo ve las semanas ya publicadas: cuántas tiene el bloque sale de sus fechas, si las tiene)
   const semanasBloque = p.bloque?.fecha_inicio && p.bloque?.fecha_fin && p.bloque.fecha_fin >= p.bloque.fecha_inicio ? Math.ceil((diasEntre(p.bloque.fecha_inicio, p.bloque.fecha_fin) + 1) / 7) : null;
-  const panelDia = verDia && constancia.datos ? panelBienvenida({
+  // (v0.292: se calcula en el trozo de la bienvenida, logica/bienvenida-panel.js; aquí, solo con qué)
+  const panelDia = verDia && constancia.datos ? {
     hoy, estado: e.tipo, racha: constancia.datos.racha || 0, semanas: constancia.datos.semanas || [],
     ultimoDia: constancia.datos.ultimoDia || null, primeraVez: !constancia.datos.algunaVez, haceMucho: !!constancia.datos.algunaVez && !constancia.datos.ultimoDia,
-    sigue: sigue ? { nombre: sigue.nombre, minutos: resumenSigue?.minutos || 0, ejercicios: resumenSigue?.ejercicios || 0, grupos: (resumenSigue?.grupos || []).map((g) => NOMBRE_GRUPO[g] || g) } : null,
+    sigue: sigue ? { nombre: sigue.nombre, minutos: resumenSigue?.minutos || 0, ejercicios: resumenSigue?.ejercicios || 0, grupos: (resumenSigue?.grupos || []).map((g) => NOMBRE_GRUPO[g] || g),
+      ...(resumenSigue ? { tipo: sigue.tipo || 'fuerza', patron: resumenSigue.patrones?.[0] || null } : {}) } : null,
     semana: natural ? { hechas: natural.hechas, objetivo: natural.objetivo } : { hechas, objetivo: sesiones.length },
-    bloque: semana?.numero ? { semana: semana.numero, de: semanasBloque } : null,
-  }) : null;
+    bloque: semana?.numero ? { semana: semana.numero, de: semanasBloque, nombre: nombreBloque(p.bloque?.nombre) || null, estreno } : null,
+    // (belleza 410-418, v0.292) la semana con sus días, la sesión con su dibujo, la hecha hoy y el récord de estos días
+    diasHechos: Object.values(p.sesiones || {}).flat().filter((s) => s.completada && s.fecha_realizada).map((s) => s.fecha_realizada),
+    diasPrevistos: sesiones.filter((s) => !s.completada).map((s) => diaPrevistoValido(s, semana)).filter(Boolean),
+    hechaHoy: e.hechaHoy?.nombre || null, record: leerRecord(atleta.id),
+  } : null;
+  // (belleza 437) el hito de racha de hoy va dentro de la bienvenida (su ficha lo abre); si se cierra sin abrirlo, queda visto
+  const hitoDentro = useRef(false);
+  if (verDia && hito) hitoDentro.current = true;
+  const abrirHitoDeDia = useRef(false);
+  const cerrarBienvenida = () => { if (hitoDentro.current && !abrirHitoDeDia.current && hito) hitoVisto(); cerrarDia(); };
   // (v0.140) Las secciones de debajo, cada una con su condición de siempre; el orden y lo oculto, los del atleta
   const tarjetaMes = <Reserva id="hoy-mes"><TarjetaMes salud={salud} /></Reserva>;
   const tarjetaMito = <Reserva id="hoy-mito"><MitoDeLaSemana /></Reserva>;
@@ -701,7 +712,9 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const ocultasHoy = [...(propio ? [] : ['mes', 'mito'].filter((id) => P.ocultas.has(id))), ...ocultasAbajo];
   return (
     <>
-      {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={datosDia} panel={panelDia} alCerrar={cerrarDia} />}
+      {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={datosDia} paraPanel={panelDia} alCerrar={cerrarBienvenida} marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'}
+        hito={hito} alAbrirHito={hito ? () => { abrirHitoDeDia.current = true; cerrarDia(); } : null}
+        alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null} />}
       {/* (a medida, 080) lo que su coach le ha dejado escrito para hoy: el saludo, el día de pierna o la semana completa */}
       <section ref={heroRef} class={`hero-dia hero-${e.tipo}${recienHecha.current ? ' recien-hecha' : ''}`} data-tono={tonoDia({ hero: e.tipo, sesion: siguiente?.tipo, foco: semana?.foco })} aria-label={e.tipo === 'entreno' ? 'Tu sesión de hoy' : e.tipo === 'descanso' ? 'Hoy descansas' : e.tipo === 'hecha' ? 'Sesión de hoy hecha' : 'Semana completa'}>
         {/* (v0.200) el cielo de la hora detrás de todo: amanecer, día, atardecer o noche, con el sol de Madrid de cada mes */}

@@ -55,10 +55,6 @@
 .ok-texto { color: var(--ok); font-weight: 650; }
 
 /* 5 · La bienvenida del día */
-.bdia-coach, .bdia-porque { margin: var(--esp-14) 0 0; display: grid; gap: var(--esp-4); max-width: 30ch; font-size: var(--letra-16); line-height: 1.45; color: var(--bv-tinta-2, var(--marca-300)); text-wrap: pretty; }
-.bdia-coach { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: var(--bv-tarjeta, rgba(255, 255, 255, .07)); box-shadow: inset 0 0 0 1px var(--bv-filo, rgba(255, 255, 255, .1)); color: var(--bv-tinta, var(--blanco)); }
-.bdia-porque { font-style: italic; }
-.bdia-porque .bdia-sobre { font-style: normal; }
 
 /* 6 · «Tu año»: las barras de los meses */
 .anio-barras { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--esp-4); align-items: end; height: 9rem; width: 100%; max-width: 26rem; margin-top: var(--esp-8); }

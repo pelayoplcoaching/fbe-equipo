@@ -65,7 +65,7 @@ const prep = leer('web/src/ui/atleta/prep-hoy.js');
 check(/import \{ hoyISO \}/.test(prep) && !/fechaMadrid/.test(prep), '«¿Cómo llegas hoy?» marcado hoy: con el día del móvil (como las series de hoy)');
 const ses = leer('web/src/ui/atleta/Sesion.jsx');
 check(/prepSaltadaDia === hoyISO\(\)/.test(ses) && !/fechaMadrid\(/.test(ses), 'en la sesión, «saltar la pregunta» vale el día del móvil');
-const bien = leer('web/src/ui/Bienvenida.jsx');
+const bien = leer('web/src/ui/Bienvenida.jsx') + leer('web/src/ui/BienvenidaDia.jsx');
 check(!/Europe\/Madrid/.test(bien) && !/fechaMadrid/.test(bien) && /new Date\(\)\.getHours\(\)/.test(bien), 'la bienvenida (una vez al día, «buenos días» y la fecha), con la hora del móvil');
 check(/const hoy = hoyISO\(\);/.test(leer('web/src/ui/atleta/Progreso.jsx')) && /const hoy = hoyISO\(\);/.test(leer('web/src/ui/atleta/PerfilSocial.jsx')), 'el mapa de constancia y tu actividad, con el día del móvil (como la fecha de las sesiones hechas)');
 check(/api\.revisionSemanal\(fechaMadrid\(\)\)/.test(leer('web/src/ui/coach/RevisionSemanal.jsx')) && /fechaMadrid/.test(leer('web/src/ui/Programar.jsx')), 'lo que se compara con la base (la revisión del coach, lo programado) sigue con la hora de España');

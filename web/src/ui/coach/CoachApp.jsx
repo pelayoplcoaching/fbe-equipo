@@ -8,7 +8,7 @@ import { Panel } from './Panel.jsx';
 import { Ficha } from './Ficha.jsx';
 import { Revisar } from './Revisar.jsx';
 import { Bienvenida, useBienvenida } from '../Bienvenida.jsx';
-import { panelCoach } from '../../logica/bienvenida.js';
+import { panelCoach } from '../../logica/bienvenida-panel.js';
 import { equipoHoy } from '../../logica/tablero.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { RevisionSemanal } from './RevisionSemanal.jsx';

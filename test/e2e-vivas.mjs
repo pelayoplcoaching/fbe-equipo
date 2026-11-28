@@ -70,16 +70,14 @@ export async function probarVivas({ navegador, check, base = 'http://localhost:4
   let { ctx, p } = await abrir({ bienvenida: true });
   try {
     await p.locator('.bdia .bdia-fondo').waitFor();
-    const luz = p.locator('.bdia-luz');
-    check(await luz.count() === 1 && /bdia-luz-(manana|tarde|noche)/.test(await luz.getAttribute('class')) && await luz.getAttribute('aria-hidden') === 'true', 'la bienvenida del día lleva encima la luz de la hora (adorno)');
-    const a = await animadas(p, '.bdia-fondo, .bdia-luz, .bdia-luz *');
-    check(a.some((x) => x.startsWith('bdia-deriva')) && a.some((x) => /bdia-(rayo|calida|titila):running/.test(x)), `el fondo deriva y la luz respira (${[...new Set(a.map((x) => x.split(':')[0]))].join(', ')})`);
+    // (belleza 404 y 405, v0.291) en vertical, la escena del día entera: ya trae su luz (sin la de encima) y el fondo se
+    // asienta una vez, en lugar de derivar; nada se mueve sin parar
+    const velo = p.locator('.bdia.ini-vertical .ini-velo');
+    check(await velo.count() === 1 && await velo.getAttribute('aria-hidden') === 'true' && await p.locator('.bdia-luz').count() === 0 && /bienvenida-v-/.test(await p.locator('.bdia-fondo').evaluate((el) => el.currentSrc)), 'la bienvenida del día, en vertical, lleva la escena de su hora entera, con su velo (adorno)');
+    const a = await p.evaluate(() => document.querySelector('.bdia').getAnimations({ subtree: true }).map((x) => `${x.animationName || 'transicion'}:${x.effect?.getComputedTiming().iterations}`));
+    check(a.some((x) => x.startsWith('ini-asienta:1')) && !a.some((x) => x.endsWith(':Infinity')), `el fondo se asienta una vez y nada se mueve sin parar (${[...new Set(a.map((x) => x.split(':')[0]))].join(', ')})`);
     check(await p.evaluate(() => document.documentElement.dataset.vivas === '1' && !document.documentElement.hasAttribute('data-oculta')), 'con la app a la vista, nada parado');
-    await p.evaluate(() => document.documentElement.setAttribute('data-oculta', ''));
-    const paradas = await p.evaluate(() => [...document.querySelectorAll('.bdia-fondo, .bdia-rayo, .bdia-luz-tarde, .bdia-estrella')].map((el) => getComputedStyle(el).animationPlayState));
-    check(paradas.length > 0 && paradas.every((x) => x.split(', ').every((y) => y === 'paused')), 'con la app en segundo plano, se paran');
-    await p.evaluate(() => document.documentElement.removeAttribute('data-oculta'));
-    check(await p.evaluate(() => { const b = document.querySelector('.bdia'), l = document.querySelector('.bdia-luz'); const rb = b.getBoundingClientRect(), rl = l.getBoundingClientRect(); return Math.abs(rb.width - rl.width) < 1 && Math.abs(rb.height - rl.height) < 1 && document.documentElement.scrollWidth <= innerWidth; }), 'la luz no cambia el tamaño de nada ni desborda');
+    check(await p.evaluate(() => { const b = document.querySelector('.bdia'), l = document.querySelector('.ini-velo'); const rb = b.getBoundingClientRect(), rl = l.getBoundingClientRect(); return Math.abs(rb.width - rl.width) < 1 && Math.abs(rb.height - rl.height) < 1 && document.documentElement.scrollWidth <= innerWidth; }), 'el velo no cambia el tamaño de nada ni desborda');
   } catch (e) {
     check(false, `La bienvenida viva: ${e.message.split('\n')[0]}`);
   } finally { await ctx.close(); }
@@ -202,8 +200,9 @@ export async function probarVivas({ navegador, check, base = 'http://localhost:4
   ({ ctx, p } = await abrir({ quieto: true, bienvenida: true }));
   try {
     await p.locator('.bdia .bdia-fondo').waitFor();
-    check((await animadas(p, VIVAS)).length === 0 && await p.locator('.bdia-luz').count() === 1, 'con «reducir movimiento», la bienvenida tiene su luz pero nada se mueve');
-    await p.locator('.bdia-empezar').click();
+    check((await animadas(p, VIVAS)).length === 0 && await p.locator('.bdia .ini-velo').count() === 1, 'con «reducir movimiento», la bienvenida tiene su escena pero nada se mueve');
+    // («Ver mi día» si hoy toca sesión: «Empezar <sesión>» iría directo a ella)
+    await (await p.locator('.ini-ver').count() ? p.locator('.ini-ver') : p.locator('.bdia-empezar')).click();
     await p.locator('nav.tabs').waitFor();
     await cerrarDialogos(p);
     await pulsar(p, p.locator('.btn-hero').first());

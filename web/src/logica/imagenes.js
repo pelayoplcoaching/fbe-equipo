@@ -308,13 +308,16 @@ export function imagenLugar(lugar) { return LUGARES.includes(lugar) ? `donde-${l
 // (imágenes, tanda 8) Con `fecha` («AAAA-MM-DD»), la de su estación: primavera (marzo a mayo), verano (junio a agosto),
 // otoño (septiembre a noviembre) e invierno (diciembre a febrero); si no está, la de siempre
 export const ESTACIONES = ['invierno', 'invierno', 'primavera', 'primavera', 'primavera', 'verano', 'verano', 'verano', 'otono', 'otono', 'otono', 'invierno'];
-export function imagenBienvenida(hora, fecha = null) {
+// (belleza 404, v0.291) vertical: la escena compuesta para la pantalla del móvil (bienvenida-v-…), si la hay
+export function imagenBienvenida(hora, fecha = null, { vertical = false } = {}) {
   const h = Number(hora);
   if (!Number.isFinite(h)) return null;
   const base = h >= 6 && h < 14 ? 'bienvenida-manana' : h >= 14 && h < 21 ? 'bienvenida-tarde' : 'bienvenida-noche';
   const mes = Number(String(fecha || '').slice(5, 7));
   if (!(mes >= 1 && mes <= 12)) return base;
   const id = `${base}-${ESTACIONES[mes - 1]}`;
+  const deMovil = id.replace('bienvenida-', 'bienvenida-v-');
+  if (vertical && LISTA[deMovil]) return deMovil;
   return LISTA[id] ? id : base;
 }
 // Las pantallas de la primera vez (atleta/Bienvenida.jsx): la de instalar sigue con su dibujo

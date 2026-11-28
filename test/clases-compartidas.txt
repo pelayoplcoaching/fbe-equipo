@@ -19,7 +19,7 @@ actividad-records-lista: progreso-visual-2.css registro-actividad.css
 actividad-semana: progreso-visual-2.css registro-actividad.css
 actividad-titulo: estilos.css registro-actividad.css
 activo: atletas-lista.css color-capa.css diseno.css equipo-belleza.css estilos.css personal.css
-actual: carrera.css diseno.css estilos.css imagenes.css perfil.css progreso-visual.css radar.css
+actual: carrera.css diseno.css estilos.css imagenes.css inicio.css perfil.css progreso-visual.css radar.css
 adn-fbe: imagenes.css personal.css
 ahora: apuntes.css imagenes.css youtube.css
 ahora-carga: diseno.css estilos.css
@@ -115,18 +115,6 @@ barra-grande: diseno.css equipo-belleza.css estilos.css
 barra-revision: diseno.css estilos.css
 barra-sesion: diseno.css estilos.css
 barra-sesiones: diseno.css estilos.css
-bdia: diseno.css estilos.css imagenes.css
-bdia-coach: diseno.css personal.css
-bdia-cuerpo: diseno.css estilos.css
-bdia-detalle: diseno.css estilos.css
-bdia-estrella: belleza.css imagenes.css
-bdia-luz-tarde: belleza.css imagenes.css
-bdia-mensaje: diseno.css estilos.css
-bdia-nombre: diseno.css estilos.css
-bdia-porque: diseno.css personal.css
-bdia-rayo: belleza.css imagenes.css
-bdia-saludo: diseno.css estilos.css
-bdia-sobre: diseno.css personal.css
 biblioteca-musica: imagenes.css personal.css
 bien: apuntes.css diseno.css estilos.css
 bienvenida: color-capa.css diseno.css estilos.css
@@ -263,7 +251,7 @@ comparar-lado: diseno.css estilos.css
 comparar-videos: apuntes.css estilos.css
 compartir-destinos: equipo-belleza.css personal.css
 compartir-opciones: equipo-belleza.css personal.css
-completa: belleza.css diseno.css estilos.css progreso-visual.css travesia.css visual.css
+completa: belleza.css estilos.css inicio.css progreso-visual.css travesia.css visual.css
 completo: ambas-b.css diseno.css estilos.css
 compositor: diseno.css equipo-belleza.css estilos.css
 compositor-enviar: diseno.css estilos.css
@@ -981,7 +969,7 @@ sesion-vista: belleza-a.css diseno.css estilos.css momentos.css sistema.css
 si: ambas-h.css apuntes.css diseno.css estilos.css personal.css progreso-visual-2.css
 siguiente: diseno.css estilos.css
 sil: belleza.css diseno.css estilos.css pulido.css
-sin: diseno.css estilos.css perfil.css personal.css progreso-visual-2.css
+sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2.css
 sin-red: diseno.css estilos.css
 soltando: estilos.css pulido.css
 sr: estilos.css revision.css
