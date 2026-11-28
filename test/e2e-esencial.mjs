@@ -1650,6 +1650,8 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     check(conAg && /Ayer, tu primera sesión\. ¿Qué tal las agujetas\?/.test(await ag.textContent()) && (await ag.locator('.cer-op').count()) === 3, 'el día después de su primera sesión: «¿Qué tal las agujetas?», con tres respuestas de un toque');
     check(/Ayer entrenaste: hoy toca descansar/.test(await p.locator('.cer-saludo').textContent().catch(() => '')), 'y el saludo del día después: «Ayer entrenaste: hoy toca descansar…»');
     if (conAg) {
+      // (v0.290) si un aviso (un hito, una medalla) ha salido después de mirar, se cierra antes de tocar
+      await cerrar(p);
       await ag.getByRole('button', { name: 'Muchas' }).click();
       check(/eso no son agujetas/.test(await ag.textContent()) && (await ag.getByRole('button', { name: '¿Y si me duele algo?' }).count()) === 1, '«Muchas»: lo normal y cuándo «eso no son agujetas», con «¿Y si me duele algo?» a un toque');
       await desborda(p, 'Hoy con las agujetas');
