@@ -40,11 +40,19 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
   };
   const hay = async (p, loc, n, ms = 8000) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await loc.count() === n) return true; await p.waitForTimeout(100); } return (await loc.count()) === n; };
   async function revisar(p, paso) {
-    // (con todo quieto: el panel de una pestaña entra deslizándose)
-    await p.evaluate(() => Promise.race([
-      Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
-      new Promise((r) => setTimeout(r, 1500)),
-    ]));
+    // (con todo quieto: el panel de una pestaña entra deslizándose, y una hoja puede empezar a entrar un fotograma después
+    // de pintarse: en la CI, la ficha en oscuro daba a veces un falso «contraste» por medirse a medio entrar. Se espera a
+    // que no haya nada moviéndose durante dos fotogramas seguidos)
+    await p.evaluate(async () => {
+      const enMarcha = () => document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity && a.playState === 'running');
+      const fin = Date.now() + 3000;
+      while (Date.now() < fin) {
+        const en = enMarcha();
+        if (en.length) { await Promise.race([Promise.all(en.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 700))]); continue; }
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (!enMarcha().length) return;
+      }
+    });
     const vista = p.viewportSize()?.width || 390;
     const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
     if (ancho > vista) errores.push(`${paso}: la página se desborda en horizontal (${ancho} > ${vista})`);

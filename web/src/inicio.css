@@ -15,7 +15,7 @@
 .bdia-cuerpo:not(#n):not(#n):not(#n) { align-self: center; display: grid; gap: var(--esp-14); max-width: 34rem; width: 100%; margin: 0 auto; }
 .bdia:not(#n):not(#n):not(#n) h1 { margin: 0; display: grid; gap: var(--esp-4); }
 .bdia-saludo:not(#n):not(#n):not(#n) { font-size: var(--letra-20); font-weight: 600; color: var(--bv-tinta-2); }
-.bdia-nombre:not(#n):not(#n):not(#n) { font-size: clamp(var(--ini-nombre-min, 2.5rem), calc(150vw / var(--ini-letras, 6)), var(--ini-nombre-max, 4.75rem)); font-weight: 850; font-stretch: var(--ancho-expandido, 125%); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.bdia-nombre:not(#n):not(#n):not(#n) { font-size: clamp(var(--ini-nombre-min), calc(150vw / var(--ini-letras, 6)), var(--ini-nombre-max)); font-weight: 850; font-stretch: var(--ancho-expandido, 125%); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .bdia-mensaje:not(#n):not(#n):not(#n) { margin: var(--esp-6) 0 0; color: var(--bv-tinta); font-size: var(--letra-19); line-height: 1.45; max-width: 26ch; text-wrap: pretty; }
 .bdia-detalle:not(#n):not(#n):not(#n) { margin: 0; font-size: var(--letra-16); line-height: 1.45; color: var(--bv-tinta-2); }
 .bdia-empezar:not(#n):not(#n):not(#n) { width: 100%; max-width: 34rem; margin: 0 auto; min-height: 56px; border: 0; border-radius: var(--r-16); font: inherit; font-size: var(--letra-17); font-weight: 750; background: var(--bv-boton); color: var(--bv-sobre-boton); cursor: pointer; }
@@ -198,7 +198,7 @@
 .bdia.ini-vertical .bdia-nombre:not(#n):not(#n):not(#n) { filter: drop-shadow(0 var(--esp-2) var(--esp-14) color-mix(in srgb, var(--tinta-noche) 80%, transparent)); }
 
 /* 407 - Las fichas, con el cristal de la casa: el mismo desenfoque, un filo de luz arriba y radios concentricos */
-.bdia:not(#n):not(#n):not(#n) { --bv-tarjeta: color-mix(in srgb, var(--blanco) 9%, transparent); --bv-filo: color-mix(in srgb, var(--blanco) 12%, transparent); --ini-r: var(--r-16);
+.bdia:not(#n):not(#n):not(#n) { --bv-tarjeta: color-mix(in srgb, var(--blanco) 9%, transparent); --bv-filo: color-mix(in srgb, var(--blanco) 12%, transparent); --ini-r: var(--r-16); --ini-nombre-min: 2.5rem; --ini-nombre-max: 4.75rem;
   /* (las sombras de la bienvenida, una vez: el filo, el cristal con su luz arriba, el dorado, y las del boton, el telon, la medalla, el aro y el avatar) */
   --ini-filo: inset 0 0 0 var(--filo-fino) var(--bv-filo);
   --ini-cristal: inset 0 0 0 var(--filo-fino) var(--bv-filo), inset 0 var(--filo-fino) 0 color-mix(in srgb, var(--blanco) 26%, transparent);
@@ -380,12 +380,12 @@
 .bdia[data-prieto] .bdia-tablero:not(#n):not(#n):not(#n) { margin-top: var(--esp-14); gap: var(--esp-8); }
 .bdia[data-prieto] .bdia-sesion:not(#n):not(#n):not(#n) { padding: var(--esp-10) var(--esp-14); }
 .bdia[data-prieto] .bdia-doce.ini-semana:not(#n):not(#n):not(#n) { gap: var(--esp-6); padding: var(--esp-10) var(--esp-14); }
-.bdia[data-prieto] .ini-dia > i { width: var(--esp-24); height: var(--esp-24); }
+.bdia[data-prieto]:not(#n):not(#n):not(#n) .ini-dia > i { width: var(--esp-24); height: var(--esp-24); }
 .bdia[data-prieto] .bdia-cifra:not(#n):not(#n):not(#n) { padding: var(--esp-10); }
 .bdia[data-prieto] .bdia-cifras:not(#n):not(#n):not(#n) { gap: var(--esp-8); }
 .bdia[data-prieto] .bdia-animo.ini-motivo:not(#n):not(#n):not(#n) { margin-bottom: var(--esp-2); }
 .bdia:is([data-prieto="2"], [data-prieto="3"]) .ini-semana ~ .bdia-cifras:not(#n):not(#n):not(#n) { display: none; }
 .bdia:is([data-prieto="2"], [data-prieto="3"]) .bdia-doce:not(.ini-semana):not(#n):not(#n):not(#n) { display: none; }
 .bdia[data-prieto="3"]:not(#n):not(#n):not(#n) { --ini-nombre-max: 3rem; --ini-nombre-min: 2rem; }
-.bdia[data-prieto="3"] .ini-pastillas { display: none; }
+.bdia[data-prieto="3"]:not(#n):not(#n):not(#n) .ini-pastillas { display: none; }
 .bdia[data-prieto="3"] .bdia-coach:not(#n):not(#n):not(#n), .bdia[data-prieto="3"] .bdia-porque:not(#n):not(#n):not(#n) { margin-top: var(--esp-8); }
