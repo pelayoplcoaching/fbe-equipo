@@ -1,0 +1,42 @@
+/* Belleza 451-500 (tanda I): la puerta (entrar en tu cuenta), la primera vez y lo que viene de fuera. Solo ASCII;
+   colores, medidas, radios y tiempos por tokens; nada se mueve sin parar y, con "reducir movimiento", queda quieto.
+   Las clases nuevas llevan acc- y van con el trozo de la entrada (ui/Entrada.jsx); lo que pisa reglas de antes lleva
+   :not(#n) tres veces. */
+
+/* ===================================================================== (v0.294) La puerta */
+
+/* 451 - La noche, a toda pantalla: el dibujo (el lobo bajo la luna; al activar, la puerta del gimnasio) ocupa la pantalla
+   entera y se queda quieto; el formulario va abajo, en una hoja de cristal que sube por encima al deslizar */
+.app.acc-noche:not(#n):not(#n):not(#n) { --aire: 0px; --noche: 0px; --acc-filo-marca: 0 0 0 var(--filo-fino) color-mix(in srgb, var(--blanco) 16%, transparent); position: relative; min-height: 100dvh; padding-inline: 0; overflow-x: clip; background: var(--tinta-noche); }
+.acc-fondo { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; pointer-events: none; }
+.app.acc-noche > .acceso:not(#n):not(#n):not(#n) { position: relative; z-index: 1; min-height: 100dvh; align-content: end; justify-items: stretch; padding: 0; padding-top: calc(env(safe-area-inset-top, 0px) + min(38dvh, 20rem)); }
+.app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { width: 100%; max-width: 30rem; margin: 0 auto; padding: var(--esp-24) var(--esp-22) calc(env(safe-area-inset-bottom, 0px) + var(--esp-22));
+  border-radius: var(--r-24) var(--r-24) 0 0; background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: var(--sombra-hoja); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* (la marca, arriba a la izquierda, sobre el cielo: donde la lleva tambien la bienvenida del dia) */
+.acc-marca { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + var(--esp-18)); left: max(var(--esp-22), env(safe-area-inset-left, 0px)); color: var(--blanco); font-size: var(--letra-18); text-shadow: 0 0 var(--esp-12) var(--tinta-noche), 0 0 var(--esp-4) var(--tinta-noche); }
+.acc-marca .marca { gap: var(--esp-10); color: inherit; }
+.acc-marca .marca img { width: var(--esp-32); height: var(--esp-32); border-radius: var(--r-10); box-shadow: var(--acc-filo-marca); }
+@media (prefers-reduced-motion: no-preference) {
+  .acc-fondo { animation: acc-asienta var(--mov-pausado) var(--curva-llega) both; transform-origin: 50% 20%; }
+  .app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { animation: acc-sube var(--mov-lento) var(--curva-llega) both; }
+}
+@keyframes acc-asienta { from { transform: scale(1.06); } }
+@keyframes acc-sube { from { transform: translateY(var(--esp-40)); } }
+@media (forced-colors: active) { .acc-fondo { display: none; } }
+
+/* 462 - En el ordenador (y en horizontal), dos mitades: la noche a un lado y el formulario al otro */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .acc-fondo { right: 50%; width: 50%; object-position: 50% 8%; }
+  .app.acc-noche:not(#n):not(#n):not(#n) { background: var(--fondo); }
+  .app.acc-noche > .acceso:not(#n):not(#n):not(#n) { margin-left: 50%; padding: var(--esp-48) var(--esp-32); align-content: center; justify-items: center; }
+  .app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { max-width: 27.5rem; padding: var(--esp-32) var(--esp-32) var(--esp-28); border-radius: var(--r-24); background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .acc-marca { top: var(--esp-32); left: var(--esp-32); }
+}
+
+/* 456 - Al entrar, la puerta se abre sin fotograma gris: la noche se queda puesta hasta que lo siguiente esta pintado y
+   entonces se retira (la pone y la quita el codigo) */
+.acc-telon { position: fixed; inset: 0; z-index: var(--capa-encima); overflow: hidden; background: var(--tinta-noche); pointer-events: none; }
+.acc-telon > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.acc-telon.acc-telon-fuera { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .acc-telon { transition: opacity var(--mov-lento) var(--curva-casa); } }

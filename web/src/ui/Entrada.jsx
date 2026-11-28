@@ -7,7 +7,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useApp, Marca, Icono, Hoja } from './comunes.jsx';
 import { guardarActivacionPendiente } from './App.jsx';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../legal-version.js';
-import { Imagen } from './Imagen.jsx';
+import { Imagen, hayImagen } from './Imagen.jsx';
 import { CieloHora } from './Cielo.jsx';
 import { CORREO_CONTACTO } from '../logica/esencial.js';
 import { invitacionDelEnlace, CLAVE_ALGUNA_VEZ, TextoPrivacidad } from './Acceso.jsx';
@@ -83,6 +83,34 @@ function useBarraNoche() {
 }
 
 
+// (belleza 456, v0.294) Al entrar, la puerta se abre sin fotograma gris: la noche se queda puesta (un telón encima de todo,
+// con el mismo dibujo) hasta que lo siguiente está pintado (la bienvenida del día, que también es de noche, o Hoy con sus
+// datos) y entonces se retira. Como mucho, 4 s.
+export function telonDePuerta() {
+  try {
+    if (document.querySelector('.acc-telon')) return;
+    const t = document.createElement('div');
+    t.className = 'acc-telon';
+    t.setAttribute('aria-hidden', 'true');
+    const img = document.querySelector('img.acc-fondo');
+    if (img?.currentSrc) { const c = document.createElement('img'); c.src = img.currentSrc; c.alt = ''; c.decoding = 'sync'; t.appendChild(c); }
+    document.body.appendChild(t);
+    const t0 = Date.now();
+    let hecho = false;
+    const quitar = () => {
+      if (hecho) return; hecho = true;
+      clearInterval(mira); window.removeEventListener('fbe-siluetas-fuera', revisar);
+      t.classList.add('acc-telon-fuera');
+      setTimeout(() => t.remove(), 420);
+    };
+    // lo siguiente está pintado: la bienvenida del día, o la app sin siluetas de carga (y ya no la puerta)
+    const listo = () => !!document.querySelector('[data-bv]') || (!document.querySelector('.acc-noche, .acceso') && !!document.querySelector('nav.tabs') && !document.querySelector('.siluetas'));
+    const revisar = () => requestAnimationFrame(() => { if (listo() || Date.now() - t0 > 4000) quitar(); });
+    const mira = setInterval(revisar, 120);
+    window.addEventListener('fbe-siluetas-fuera', revisar);
+  } catch { /* sin telón: entra como siempre */ }
+}
+
 export function Acceso() {
   useBarraNoche();
   const { backend, modo } = useApp();
@@ -103,17 +131,34 @@ export function Acceso() {
     setError(null);
     try { await backend.auth.entrar(email, 'demo'); } catch (e) { setError(e.message); }
   }
+  // (456) al irse la puerta porque ya hay sesión, la noche se queda hasta que lo siguiente está pintado
+  useEffect(() => () => { try { if (backend.auth.sesion()) telonDePuerta(); } catch { /* entra como siempre */ } }, []);
   // (v0.249) «Ver como…» del panel de FBE Esencial: en la demo, «?como=tomas» entra directamente con esa persona
   useEffect(() => { if (modo === 'demo') { const m = /[?&]como=([a-z]{2,12})(&|$)/.exec(location.search); if (m) comoDemo(`${m[1]}@fbe.demo`); } }, []);
 
+  // (belleza 451 a 453, v0.294) La noche, a toda pantalla: el lobo bajo la luna (al activar, la puerta del gimnasio) ocupa
+  // la pantalla entera y el formulario va abajo, sobre cristal. Y cada app, con su nombre y su frase.
+  const idPuerta = vista === 'activar' ? 'puerta-gimnasio' : 'puerta-lobo';
+  const deNoche = hayImagen(idPuerta);
+  const esencial = backend.variante === 'esencial' || !!enlace?.esencial || (typeof document !== 'undefined' && document.documentElement.dataset.app === 'esencial');
   return (
-    <div class="app">
-      {/* (imágenes, bloque T) la noche de arriba: el lobo bajo la luna al entrar; la puerta del gimnasio al activar la cuenta */}
-      <Imagen key={vista === 'activar' ? 'activar' : 'acceso'} id={vista === 'activar' ? 'activar-fondo' : 'acceso-fondo'} clase="acceso-fondo" tamanos="(min-width: 700px) 480px, 85vw" prioridad />
-      {/* (v0.200) y encima, el cielo de la hora: la luz del amanecer o del atardecer, o las estrellas de la noche */}
-      <CieloHora clase="acceso-cielo" />
+    <div class={`app${deNoche ? ' acc-noche' : ''}`} data-acc={vista}>
+      {deNoche ? (
+        <>
+          <Imagen key={idPuerta} id={idPuerta} clase="acc-fondo" tamanos="(min-width: 900px) and (min-aspect-ratio: 1/1) 50vw, 100vw" prioridad />
+          {/* (la marca, arriba a la izquierda, sobre el cielo: donde la lleva también la bienvenida del día) */}
+          <div class="acc-marca"><Marca nombre={esencial ? 'FBE Esencial' : 'FBE Equipo'} /></div>
+        </>
+      ) : (
+        <>
+          {/* (imágenes, bloque T) la noche de arriba: el lobo bajo la luna al entrar; la puerta del gimnasio al activar la cuenta */}
+          <Imagen key={vista === 'activar' ? 'activar' : 'acceso'} id={vista === 'activar' ? 'activar-fondo' : 'acceso-fondo'} clase="acceso-fondo" tamanos="(min-width: 700px) 480px, 85vw" prioridad />
+          {/* (v0.200) y encima, el cielo de la hora: la luz del amanecer o del atardecer, o las estrellas de la noche */}
+          <CieloHora clase="acceso-cielo" />
+        </>
+      )}
       <div class="acceso"><div class="acceso-caja">
-      <Marca />
+      {!deNoche && <Marca nombre={esencial ? 'FBE Esencial' : 'FBE Equipo'} />}
       {vista === 'entrar' && (
         <>
           {/* (alta, 19) la primera vez en este móvil, lo primero: activar la cuenta con el código de la invitación */}
@@ -126,7 +171,7 @@ export function Acceso() {
           )}
           <div class="pila-s">
             <h1>Entra en tu cuenta</h1>
-            <p class="lema">Tu programa y el registro de cada serie.</p>
+            <p class="lema">{esencial ? 'Tu plan de fuerza y el registro de cada serie.' : 'Tu programa y el registro de cada serie.'}</p>
           </div>
           {modo === 'demo' && (
             <div class="pila">
