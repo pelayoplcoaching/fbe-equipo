@@ -141,7 +141,8 @@ ${marcadoPortada}
     copyFileSync(join(raiz, 'web', f), join(salida, f));
   }
 
-  // Iconos de la app (disco morado sobre tiza), en web/iconos/
+  // Iconos de la app, en web/iconos/ (v0.297: el lobo delante de la luna; los hace scripts/iconos.mjs). El .svg es el de la
+  // pestaña del navegador (la cabeza sola): por eso ya no va en la lista de iconos del móvil, que usa los PNG.
   for (const n of ['icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'insignia-96.png']) copyFileSync(join(raiz, 'web/iconos', n), join(salida, n));
   // (belleza 353-357, v0.288) y lo que pide el móvil al instalar: el icono con su zona segura (para los redondos de Android),
   // el de un solo color, uno por atajo, y los de FBE Esencial (el mismo lobo sobre la noche). No se guardan para usar sin
@@ -174,7 +175,7 @@ ${marcadoPortada}
   writeFileSync(join(salida, 'manifest.webmanifest'), JSON.stringify({
     name: 'FBE Equipo', short_name: 'FBE Equipo', ...deLasDos,
     description: 'Tu programa de FBE Coaching y el registro de cada serie.',
-    icons: [icono('icono-192.png', '192x192', 'any'), icono('icono-512.png', '512x512', 'any'), icono('icono.svg', 'any', 'any'), icono('icono-maskable-512.png', '512x512', 'maskable'), icono('lobo-mono-512.png', '512x512', 'monochrome')],
+    icons: [icono('icono-192.png', '192x192', 'any'), icono('icono-512.png', '512x512', 'any'), icono('icono-maskable-512.png', '512x512', 'maskable'), icono('lobo-mono-512.png', '512x512', 'monochrome')],
     screenshots: capturas(CAPTURAS.equipo),
     // v0.48: accesos directos (mantener pulsado el icono) y «Compartir → FBE Equipo» un vídeo de la galería
     // (Android con Chrome; el service worker lo recibe y la app lo ofrece como vídeo de técnica). En iPhone no hay
@@ -194,7 +195,7 @@ ${marcadoPortada}
   writeFileSync(join(salida, 'manifest-esencial.webmanifest'), JSON.stringify({
     name: 'FBE Esencial', short_name: 'FBE Esencial', ...deLasDos,
     description: 'Tu plan de fuerza y el registro de cada serie.',
-    icons: [icono('esencial-192.png', '192x192', 'any'), icono('esencial-512.png', '512x512', 'any'), icono('esencial.svg', 'any', 'any'), icono('esencial-maskable-512.png', '512x512', 'maskable'), icono('lobo-mono-512.png', '512x512', 'monochrome')],
+    icons: [icono('esencial-192.png', '192x192', 'any'), icono('esencial-512.png', '512x512', 'any'), icono('esencial-maskable-512.png', '512x512', 'maskable'), icono('lobo-mono-512.png', '512x512', 'monochrome')],
     screenshots: capturas(CAPTURAS.esencial),
     shortcuts: [
       atajo('Empezar la sesión de hoy', 'Sesión de hoy', './?accion=sesion#hoy', 'atajo-e-sesion-192.png'),

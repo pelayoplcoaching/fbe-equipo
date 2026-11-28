@@ -300,7 +300,7 @@ if (parte(PRINCIPAL)) try {
           instalar: document.querySelector('meta[name="apple-mobile-web-app-title"]').content,
           fondo: getComputedStyle(el).backgroundColor, raiz: getComputedStyle(document.documentElement).backgroundColor, halo: !!halo && getComputedStyle(halo).animationName === 'portada-halo',
           letra: getComputedStyle(el.querySelector('.portada-nombre')).fontFamily.includes('Archivo'), sinFrenar: !document.querySelector('link[rel=stylesheet][href^="app.css"]:not([media=print])'),
-          lobos: [...document.querySelectorAll('path[d]')].filter((x) => x.getAttribute('d').length > 2000).length === 1 && document.querySelectorAll('#fbe-lobo').length === 1 && el.querySelectorAll('use[href="#fbe-lobo"]').length === 2,
+          lobos: [...document.querySelectorAll('path[d]')].filter((x) => x.getAttribute('d').length > 2000).length === 1 && document.querySelectorAll('#fbe-lobo').length === 1 && el.querySelectorAll('use[href="#fbe-lobo"]').length === 5,
         };
       });
       check(d.pintada && d.nombre === nombre && d.lector === `Abriendo ${nombre}` && d.titulo === nombre && d.instalar === nombre && d.manifiesto === manifiesto && (d.app === 'esencial') === (nombre === 'FBE Esencial')
@@ -517,7 +517,7 @@ if (parte(PRINCIPAL)) try {
       return { ...sal, arranques: enl.length, distintas: new Set(enl.map((l) => l.media)).size, img };
     });
     check(m.equipo.nombre === 'FBE Equipo' && m.esencial.nombre === 'FBE Esencial' && m.esencial.corto === 'FBE Esencial' && m.esencial.fondo === '#1E1548'
-      && [m.equipo, m.esencial].every((x) => x.usos === 'any,any,any,maskable,monochrome' && x.capturas === 3 && x.estrechas && x.sinId && x.inicio === './' && !x.faltan.length && new Set(x.atajos).size === x.atajos.length)
+      && [m.equipo, m.esencial].every((x) => x.usos === 'any,any,maskable,monochrome' && x.capturas === 3 && x.estrechas && x.sinId && x.inicio === './' && !x.faltan.length && new Set(x.atajos).size === x.atajos.length)
       && m.equipo.atajos.length === 4 && m.esencial.atajos.length === 3,
       `cada app con su manifiesto: nombre, icono con zona segura y de un color, un dibujo por atajo y tres capturas para la ficha de instalar ${JSON.stringify(m.equipo)} ${JSON.stringify(m.esencial)}`);
     check(m.arranques >= 19 && m.distintas === m.arranques && m.img?.w === 1170 && m.img?.h === 2532 && m.img?.color === '30,21,72,255',

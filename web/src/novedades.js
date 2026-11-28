@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.297': {
+    // (el logo definitivo, con el visto bueno de Pelayo del 28/11/2026: el icono de las dos apps, los atajos, la pestaña y la carga)
+    atleta: [
+      'En el móvil, el icono de la app es nuevo: el lobo delante de la luna, con relieve y los ojos dorados.',
+      'Al abrir la app, la pantalla de carga lleva ese mismo emblema; la luna sigue marcando su fase de verdad.',
+      'En el iPhone, el icono nuevo sale al volver a añadir la app a la pantalla de inicio. No hace falta: la app funciona igual.',
+    ],
+  },
   '0.296': {
     // (belleza 351-500, tanda I, el remate: «Gestos» recoge los de la entrada)
     atleta: [

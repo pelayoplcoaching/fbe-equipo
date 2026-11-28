@@ -100,7 +100,10 @@ export function volarLobo(lobo, destino, ms = VUELO_MS) {
     if (!(a.width > 0) || !(b.width > 0) || typeof lobo.animate !== 'function') return null;
     const copia = lobo.cloneNode(true);
     copia.removeAttribute('class');
-    copia.querySelectorAll('.portada-lobo-trazo, .portada-ojo').forEach((x) => x.remove());
+    // (v0.297) y sin lo que lleva ahora el lobo de la portada por debajo y por encima del pelo (la cabeza de noche, su sombra,
+    // los ojos y sus degradados): el que vuela es el lobo blanco, como el de la cabecera
+    copia.querySelectorAll('.portada-lobo-trazo, .portada-ojo, .portada-lobo-fondo, .portada-lobo-cara, defs').forEach((x) => x.remove());
+    copia.querySelectorAll('use').forEach((x) => x.removeAttribute('fill'));
     copia.querySelectorAll('[class]').forEach((x) => x.removeAttribute('class'));
     Object.assign(copia.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, margin: '0', zIndex: '2147483001', fill: '#fff', pointerEvents: 'none', transformOrigin: '0 0', willChange: 'transform' });
     copia.setAttribute('aria-hidden', 'true');

@@ -478,7 +478,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const p = await ctx.newPage();
     vigilar(p);
     await p.goto(`${base}/?demo=esencial`);
-    await p.getByRole('button', { name: /Coach: panel/ }).first().click();
+    await p.getByRole('button', { name: /Coach\s*Panel de atletas/i }).first().click();
     await p.getByRole('heading', { name: 'Atletas' }).first().waitFor({ timeout: 30000 });
     await p.waitForTimeout(1200);
     await cerrar(p);
@@ -549,7 +549,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await desborda(p, 'Hoy de Clara antes de su lunes');
     await salirDeLaCuenta(p);
     await p.goto(`${base}/?demo=esencial`);
-    await p.getByRole('button', { name: /Coach: panel/ }).first().click();
+    await p.getByRole('button', { name: /Coach\s*Panel de atletas/i }).first().click();
     await p.getByRole('heading', { name: 'Atletas' }).first().waitFor({ timeout: 30000 });
     await p.waitForTimeout(1000);
     await cerrar(p);
@@ -647,7 +647,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     // El coach lo ve: su cuenta activa y sus avisos por correo
     await salirDeLaCuenta(p);
     await p.goto(`${base}/?demo=esencial`);
-    await p.getByRole('button', { name: /Coach: panel/ }).first().click();
+    await p.getByRole('button', { name: /Coach\s*Panel de atletas/i }).first().click();
     await p.getByRole('heading', { name: 'Atletas' }).first().waitFor({ timeout: 30000 });
     await p.waitForTimeout(1200);
     await cerrar(p);
@@ -1326,7 +1326,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await p.setViewportSize({ width: 1280, height: 900 });
     const alPanel = async () => {
       await p.goto(`${base}/?demo=esencial`);
-      await p.getByRole('button', { name: /Coach: panel/ }).first().click();
+      await p.getByRole('button', { name: /Coach\s*Panel de atletas/i }).first().click();
       await p.getByRole('heading', { name: 'Atletas' }).first().waitFor({ timeout: 30000 });
       await p.waitForTimeout(1200);
       await cerrar(p);
