@@ -1016,7 +1016,7 @@ kbd { font: 600 0.6875rem/1 var(--f); font-variant-numeric: tabular-nums; paddin
 .semanas-barras .aviso { color: var(--aviso); }
 .fila-record { display: grid; grid-template-columns: 22px 1fr; gap: var(--esp-10); align-items: start; padding: var(--esp-8) 0; font-size: var(--letra-14-5); }
 .fila-record > svg { width: var(--ico-20); height: var(--ico-20); color: var(--morado); margin-top: 1px; }
-.cumple { margin-top: var(--esp-4); color: var(--tinta-3); white-space: nowrap; font-weight: 600; }
+.cumple:where(.mini, .num-c > *) { margin-top: var(--esp-4); color: var(--tinta-3); white-space: nowrap; font-weight: 600; }
 .cumple.ok { color: var(--ok); }
 .cumple.aviso { color: var(--aviso); font-weight: 700; }
 .cumple-semanas li { display: grid; grid-template-rows: auto 96px auto auto auto auto; justify-items: center; gap: var(--esp-4); text-align: center; }

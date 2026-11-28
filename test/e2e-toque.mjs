@@ -30,6 +30,9 @@ export async function probarToque({ navegador, check, base = 'http://localhost:4
     const antes = await leer();
     check(antes.length === 3 && antes.every((x) => x.pulsado === 'false' && /^(Proteína|Hidratos|Grasa): \d+ de \d+ g$/.test(x.nombre) && /^de \d+ g$/.test(x.pie) && x.boton >= 44),
       `(578) en el menú de Comidas, cada medidor es un botón (sin pulsar) con lo que llevas y su objetivo ${JSON.stringify(antes.map((x) => x.nombre))}`);
+    // (el estado «cumple» del medidor comparte nombre con una clase de texto que lleva margen: bajaba 4 px los que cumplen)
+    const tops = await p.evaluate(() => [...document.querySelectorAll('.menu-semana .anillo-macro')].map((li) => ({ e: li.className.split(' ').pop(), y: Math.round(li.getBoundingClientRect().top * 2) / 2, h: Math.round(li.getBoundingClientRect().height * 2) / 2 })));
+    check(tops.length === 3 && tops.every((t) => Math.abs(t.y - tops[0].y) <= 0.5 && Math.abs(t.h - tops[0].h) <= 0.5), `los tres medidores quedan a la misma altura, cumplan o no su objetivo ${JSON.stringify(tops)}`);
     await p.locator('.menu-semana .kd-gira').nth(1).click();
     const girados = await leer();
     const cuadra = girados.every((x, i) => { const [, val, obj] = antes[i].nombre.match(/: (\d+) de (\d+) g$/) || []; const d = Number(obj) - Number(val); return x.pulsado === 'true' && x.v === String(Math.abs(d)) && x.pie === (d >= 0 ? 'g quedan' : 'g de más') && x.nombre === `${antes[i].nombre.split(':')[0]}: ${d >= 0 ? `quedan ${d} g` : `${-d} g de más`}`; });

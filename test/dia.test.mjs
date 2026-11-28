@@ -135,5 +135,17 @@ console.log('Los estilos');
   check(leer('web/src/main.jsx').includes("import './dia.css';"), 'y va con los demás estilos de la app');
 }
 
+console.log('La clase de estado «cumple»');
+{
+  // «cumple» es dos cosas: la etiqueta «N % cumplido» del panel del coach (con su margen y su gris) y el estado de un
+  // medidor, de un anillo de hábito o de un día. La regla de la etiqueta no puede alcanzar a los estados: bajaba 4 px
+  // los medidores que cumplían su objetivo (y el anillo del hábito cumplido).
+  const base = leer('web/src/estilos.css');
+  check(base.includes('.cumple:where(.mini, .num-c > *) { margin-top: var(--esp-4);') && !/(^|\n)\.cumple \{/.test(base),
+    'la regla de la etiqueta solo vale para la etiqueta (.mini) y para la celda de la tabla, no para los estados');
+  const panel = leer('web/src/ui/coach/Panel.jsx');
+  check(panel.includes('<td class="num-c">{p != null ? <span class={`cumple ') && panel.includes('<div class={`mini cumple num '), 'y esas dos siguen siendo sus dos sitios en el panel');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);
