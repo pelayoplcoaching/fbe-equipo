@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.293': {
+    // (belleza 351-500, tanda H, tercera parte: el gesto, a tu medida y el coach)
+    atleta: [
+      'En la bienvenida, lo que te espera dentro: mensajes sin leer, tu vídeo revisado o tu revisión de la semana.',
+      'En la bienvenida, también entras deslizando hacia arriba; al tocar el botón lo notas en la mano.',
+      'En Ajustes, «Bienvenida del día»: siempre, a veces o nunca; y, si quieres, con tu portada de fondo.',
+    ],
+    coach: [
+      'En tu bienvenida, cada ficha se toca y lleva a su cola (Revisar, Mensajes, Atletas); en el ordenador, a dos columnas.',
+    ],
+  },
   '0.292': {
     // (belleza 351-500, tanda H, segunda parte: lo de hoy en la bienvenida)
     atleta: [

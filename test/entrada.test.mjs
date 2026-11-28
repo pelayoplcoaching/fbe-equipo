@@ -420,9 +420,9 @@ console.log('\n431-448 · El gesto, a tu medida y el coach (v0.293)');
   check(d.includes("const tocar = () => { vibrar('elegir', { sonido: false }); sonarFBE('entrar'); };") && son.SONIDOS.entrar.interfaz === true && son.SONIDOS.entrar.notas().length === 2 && son.SONIDOS.entrar.notas().every(([f, , dura]) => f < 520 && dura < 0.5),
     '(431) al tocar, un toque en la mano y, solo con «Sonidos de la interfaz», la firma de la app: dos notas graves, medio segundo');
   check(d.includes("if (saliendo || soloBotones() || e.pointerType === 'mouse' || !e.isPrimary || window.innerHeight - e.clientY < 28) return;") && d.includes("const entra = e.type === 'pointerup' && (-d.dy > window.innerHeight * 0.2 || d.v < -0.55);")
-    && d.includes('data-sin-deslizar=""') && css.includes('.bdia:not(#n):not(#n):not(#n) { touch-action: none; }'),
+    && d.includes('data-sin-deslizar=""') && css.includes('.bdia:not(#n):not(#n):not(#n), .bdia-cuerpo:not(#n):not(#n):not(#n) { touch-action: none; }'),
     '(432) deslizar hacia arriba también entra (ni desde el borde de abajo, ni con «Solo botones»); si no llega, vuelve');
-  check(d.includes("r.dataset.llegaHoy = ''") && css.includes('html[data-llega-hoy] .hero-dia { animation: ini-llega') && css.includes('.bdia.ini-sale:not(#n):not(#n):not(#n)::after {'), '(435 y 444) Hoy llega por tiempos mientras el telón sube, y la noche se deshace bajo su borde');
+  check(d.includes("r.dataset.llegaHoy = ''") && css.includes('html[data-llega-hoy] .hero-dia { animation: ini-llega') && css.includes('.bdia:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; top: 100%;'), '(435 y 444) Hoy llega por tiempos mientras el telón sube, y la noche se deshace bajo su borde');
   const aj = await import('../web/src/ui/ajustes.js');
   check(aj.normalizarAjustes({}).bienvenida === 'siempre' && aj.normalizarAjustes({ bienvenida: 'algo' }).bienvenida === 'algo' && aj.normalizarAjustes({ bienvenida: 'x' }).bienvenida === 'siempre' && aj.normalizarAjustes({}).bienvenidaPortada === false
     && b.includes("decidida.current = !toca || modo === 'nunca' ? false : deFuera ? 'franja' : modo === 'algo' ? 'espera' : true;") && leer('web/src/ui/Ajustes.jsx').includes("const OPCIONES_BIENVENIDA = [['siempre', 'Siempre'], ['algo', 'A veces'], ['nunca', 'Nunca']];"),
@@ -431,7 +431,7 @@ console.log('\n431-448 · El gesto, a tu medida y el coach (v0.293)');
     'en «A veces», solo con algo que contar (un hito, un estreno, la semana completa, la vuelta, un récord o tu cumpleaños); si no, hoy ya no sale');
   check(d.includes("ajuste('bienvenidaPortada') ? imagenPortadaPerfil(leerPreferencia('fbe-portada-perfil', 'noche')) : null") && d.includes('const enVertical = !suya && vertical'), '(439) tu portada, de fondo de tu bienvenida, si lo pides (apagado de serie)');
   const con = (o) => arrancar({ fecha: new Date(2026, 10, 28, 10, 0), ...o }).attrs;
-  check('data-de-fuera' in con({ busqueda: '?accion=sesion' }) && 'data-de-fuera' in con({ almohadilla: '#mensajes' }) && !('data-de-fuera' in con({})) && !('data-de-fuera' in con({ almohadilla: '#hoy' }))
+  check('data-de-fuera' in con({ busqueda: '?accion=sesion' }) && 'data-de-fuera' in con({ almohadilla: '#mensajes' }) && !('data-de-fuera' in con({})) && !('data-de-fuera' in con({ almohadilla: '#hoy' })) && !('data-de-fuera' in con({ almohadilla: '#atletas' }))
     && h.includes('{masDia.franja && <FranjaSaludo nombre={atleta.nombre} alAcabar={cerrarDia} />}') && /\.ini-franja\.ini-franja-fuera \{ grid-template-rows: 0fr; \}/.test(css),
     '(441) de un aviso, de un atajo o de un enlace: sin bienvenida; el saludo espera en Hoy, en una franja que se recoge sola');
   check(css.includes('@media (min-width: 900px) and (min-aspect-ratio: 1/1) {') && css.includes('grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);'), '(443) en horizontal, en tableta y en el ordenador, dos columnas');

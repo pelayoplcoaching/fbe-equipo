@@ -59,7 +59,15 @@ function Cifra({ c, semanas = null, resumen = '', alTocar = null }) {
     </div>
   );
 }
-function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null }) {
+// (belleza 428, v0.293; frases con el visto bueno de Pelayo del 28/11/2026) Lo que te espera dentro, en dos fichas como
+// mucho: tu revisión de la semana, un vídeo revisado o mensajes sin leer. Tocarlas lleva a su sitio.
+const TEXTO_ESPERA = {
+  revision: () => 'Tu revisión de la semana está lista',
+  video: () => 'Tu coach ha revisado tu vídeo',
+  mensajes: (n) => `Tienes ${n} ${n === 1 ? 'mensaje' : 'mensajes'} sin leer`,
+};
+const ICONO_ESPERA = { revision: 'calendario', video: 'video', mensajes: 'mensaje' };
+function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null, esperan = null, alIrEspera = null, retocar = null }) {
   const { sesion, cifras, semanas, completas } = panel;
   const cuenta = (e) => semanas.filter((s) => s.estado === e).length;
   const resumen = semanas.length ? ['completa', 'parcial', 'vacia'].map((e) => [cuenta(e), ESTADO_SEMANA[e]]).filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}${n > 1 && t === 'completa' ? 's' : ''}`).join(', ') : '';
@@ -101,6 +109,15 @@ function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null }) {
           ) : sesion.meta && <span class="bdia-sesion-meta">{sesion.meta}</span>}
           {/* (416) ya hecha: con su sello */}
           {sesion.hecha && <span class="ini-sello"><Icono n="hecho" />Hecha</span>}
+        </div>
+      )}
+      {esperan?.length > 0 && alIrEspera && (
+        <div class="ini-esperan">
+          {esperan.slice(0, 2).filter((x) => TEXTO_ESPERA[x.id]).map((x) => (
+            <button key={x.id} type="button" class="ini-espera" onClick={() => alIrEspera(x.id)}>
+              <Icono n={ICONO_ESPERA[x.id]} /><span>{retocar ? retocar(TEXTO_ESPERA[x.id](x.n)) : TEXTO_ESPERA[x.id](x.n)}</span><Icono n="derecha" />
+            </button>
+          ))}
         </div>
       )}
       {cSemana && (
@@ -224,7 +241,7 @@ function viajeDeLaFicha(bienvenida) {
 // calcula aquí, en este trozo, y no al abrir la app; ajustarAnimo: para retocar su frase (FBE Esencial).
 // (v0.293) alIrCifra(id): en la del coach, cada ficha lleva a su cola. Al tocar el botón, un toque en la mano y, con
 // «Sonidos de la interfaz», la firma de la app; también se entra deslizando hacia arriba (no con «Solo botones»).
-export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos = null, panel: panelHecho = null, paraPanel = null, ajustarAnimo = null, alCerrar, marca = 'FBE Equipo', alEmpezarSesion = null, hito = null, alAbrirHito = null, alIrCifra = null }) {
+export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos = null, panel: panelHecho = null, paraPanel = null, ajustarAnimo = null, alCerrar, marca = 'FBE Equipo', alEmpezarSesion = null, hito = null, alAbrirHito = null, alIrCifra = null, esperan = null, alIrEspera = null }) {
   const panel = panelHecho || (paraPanel ? (paraPanel.nutricion ? panelNutricion(paraPanel) : panelBienvenida(paraPanel)) : null);
   if (panel && ajustarAnimo) panel.animo = ajustarAnimo(panel.animo);
   const boton = useRef(null);
@@ -325,7 +342,7 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
   const laMeta = rol === 'atleta' ? cuentaMeta(personal, hoyM) : null;
   const momento = listo ? momentoBienvenida({ cumple, ultimoDia: datos?.ultimoDia, hoy: hoyM, haceMucho: !!datos?.haceMucho, metaDias: laMeta?.dias ?? null }) : null;
   const delCoach = momento ? textoMensajeCoach(mensajeDe(mensajesCoach, momento), { nombre: nombreVisible, meta: laMeta?.nombre || '' }) : null;
-  const conPanel = listo && !!panel && (panel.cifras?.length > 0 || !!panel.sesion);
+  const conPanel = listo && !!panel && (panel.cifras?.length > 0 || !!panel.sesion || esperan?.length > 0);
   // En una pantalla baja el cuerpo se desliza (con «Empezar» siempre a la vista): entonces tiene que poder recibir el
   // foco, para deslizarlo con el teclado
   // (belleza 442, v0.292) Y antes de deslizar, se aprieta: si lo de dentro no cabe (un móvil bajo, la letra grande, la isla
@@ -386,7 +403,8 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
         {porque && <p class="bdia-porque ini-cita"><span class="bdia-sobre">Tu porqué</span><span class="ini-cita-t">{porque}</span></p>}
         {/* (con el panel, la racha y lo que toca ya van en él: el detalle sobraría) */}
         {listo && !conPanel && detalleVisible && <p class="bdia-detalle">{detalleVisible}</p>}
-        {conPanel && <Tablero panel={panel} hito={listo ? hito : null} alAbrirHito={alAbrirHito ? () => { tocar(); salir(alAbrirHito); } : null} alIrCifra={alIrCifra ? (id) => { tocar(); salir(() => alIrCifra(id)); } : null} />}
+        {conPanel && <Tablero panel={panel} hito={listo ? hito : null} alAbrirHito={alAbrirHito ? () => { tocar(); salir(alAbrirHito); } : null} alIrCifra={alIrCifra ? (id) => { tocar(); salir(() => alIrCifra(id)); } : null}
+          esperan={listo ? esperan : null} alIrEspera={alIrEspera ? (id) => { tocar(); salir(() => alIrEspera(id)); } : null} retocar={ajustarAnimo} />}
       </div>
       <div class="ini-acciones">
         {/* (415) el motivo para entrar, con su icono y pegado encima del botón */}

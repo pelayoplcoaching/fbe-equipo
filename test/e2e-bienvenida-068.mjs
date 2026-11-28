@@ -144,6 +144,55 @@ export async function probarBienvenida068({ navegador, check, base = 'http://loc
     // (de vuelta a Hoy, para lo que sigue)
     await p.reload();
     await p.locator('.hero-dia').waitFor();
+    // (belleza 432, v0.293) deslizar hacia arriba también entra: si es poco, vuelve; si pasa de un quinto, entra
+    const quitarVista = () => p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^fbe-bienvenida-/.test(k) && k !== 'fbe-bienvenida-vista') localStorage.removeItem(k); });
+    const cdp = await ctx.newCDPSession(p);
+    const dedo = async (y0, y1) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: y0 }] });
+      for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: y0 + (y1 - y0) * i / 8 }] }); await p.waitForTimeout(20); }
+      const t = await p.evaluate(() => document.querySelector('.bdia')?.style.transform || '');
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      return t;
+    };
+    await quitarVista();
+    await p.reload();
+    await bv.waitFor();
+    await bv.locator('.bdia-empezar:not([disabled])').waitFor();
+    await p.waitForTimeout(1200);
+    const corto = await dedo(520, 440);
+    await p.waitForTimeout(500);
+    const sigue = await p.locator('.bdia').count() === 1 && await p.evaluate(() => !document.querySelector('.bdia').style.transform);
+    const largo = await dedo(620, 300);
+    const entra = await hay(p.locator('.bdia'), 0);
+    check(/translate3d\(0px, -\d+px, 0px\)/.test(corto) && sigue && /translate3d/.test(largo) && entra && await p.locator('.hero-dia').count() === 1, `(432) deslizar hacia arriba: la bienvenida sigue al dedo (${corto || 'no se mueve'}); si es poco, vuelve; si pasa de un quinto, entra`);
+    // (441) de un aviso, de un atajo o de un enlace: sin bienvenida; el saludo, en una franja de Hoy que se recoge sola
+    await quitarVista();
+    await p.goto('about:blank');
+    await p.goto(`${base}/?demo#semana`);
+    await p.locator('nav.tabs').waitFor();
+    await p.waitForTimeout(900);
+    const sinBv = await p.locator('.bdia').count() === 0;
+    await cerrarDialogos();
+    await p.locator('.tab', { hasText: 'Hoy' }).click();
+    const franja = p.locator('.ini-franja');
+    const saleFranja = await franja.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+    const textoFranja = saleFranja ? (await franja.textContent()).trim() : '';
+    check(sinBv && saleFranja && /^Buen[oa]s (días|tardes|noches), Ana$/.test(textoFranja) && await hay(franja, 0, 9000) && await p.locator('.bdia').count() === 0, `(441) quien llega de un enlace no ve la bienvenida: su saludo le espera en Hoy, en una franja que se recoge sola («${textoFranja}»)`);
+    // (438) «Bienvenida del día»: en «Nunca» no sale; en «A veces», solo si hay algo que contar (hoy, a Ana, nada)
+    const ponerModo = (m) => p.evaluate((modo) => { const a = JSON.parse(localStorage.getItem('fbe-ajustes') || '{}'); if (modo) a.bienvenida = modo; else delete a.bienvenida; localStorage.setItem('fbe-ajustes', JSON.stringify(a)); }, m);
+    await p.goto('about:blank');
+    await p.goto(`${base}/?demo`);
+    await p.locator('.hero-dia').waitFor();
+    const modos = [];
+    for (const m of ['nunca', 'algo']) {
+      await quitarVista(); await ponerModo(m);
+      await p.reload();
+      await p.locator('.hero-dia').waitFor();
+      await p.waitForTimeout(1500);
+      modos.push(await p.locator('.bdia').count());
+    }
+    await ponerModo(null);
+    check(modos.join() === '0,0', `(438) con «Bienvenida del día» en «Nunca» no sale; en «A veces», tampoco si no hay nada que contar (${modos.join()})`);
     // El coach
     // (otra cuenta: se sale de la demo y se elige al coach)
     await p.evaluate(() => { localStorage.removeItem('fbe-demo-v2-sesion'); });
@@ -153,9 +202,18 @@ export async function probarBienvenida068({ navegador, check, base = 'http://loc
     await bc.waitFor();
     check((await bc.locator('h1').textContent()).replace(/\s+/g, ' ').trim() === 'Valar morghulis, coach supremo', 'al coach: «Valar morghulis, coach supremo»');
     await revisar('bienvenida-coach');
-    await bc.getByRole('button', { name: 'Empezar' }).click();
+    await bc.getByRole('button', { name: 'Empezar', exact: true }).click();
     await hay(p.locator('.bdia'), 0);
     check(await p.locator('nav.tabs').count() === 1, 'y «Empezar» le deja en su panel');
+    // (belleza 448, v0.293) cada ficha de su bienvenida se toca y lleva a su cola
+    await quitarVista();
+    await p.reload();
+    await bc.waitFor();
+    const porRevisar = bc.getByRole('button', { name: /^Por revisar: \d+/ });
+    await porRevisar.waitFor();
+    await porRevisar.click();
+    await hay(p.locator('.bdia'), 0);
+    check(await p.locator('.tab[data-tab="revisar"][aria-current="page"]').count() === 1, '(448) en la del coach, «Por revisar» lleva a Revisar');
   } catch (e) {
     check(false, `v0.68: ${e.message.split('\n').slice(0, 6).join(' ')} | en: ${(e.stack || '').split('\n').find((l) => l.includes('e2e-bienvenida-068')) || '?'}`);
     await p.screenshot({ path: new URL('./e2e-fallo-068.png', import.meta.url).pathname }).catch(() => {});

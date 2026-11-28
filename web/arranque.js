@@ -90,8 +90,9 @@
     var almohadilla = String(w.location.hash || '');
     var corta = leer('fbe-portada-dia') === hoy || /[?&]accion=/.test(q) || (almohadilla.length > 1 && almohadilla !== '#hoy');
     try { w.localStorage.setItem('fbe-portada-dia', hoy); } catch (e) { /* sin almacenamiento: la portada entera */ }
-    // (belleza 441) se viene de un aviso, de un atajo o de un enlace: sin bienvenida del dia (el saludo espera en Hoy)
-    if (/[?&]accion=/.test(q) || (almohadilla.length > 1 && almohadilla !== '#hoy')) r.setAttribute('data-de-fuera', '');
+    // (belleza 441) se viene de un aviso, de un atajo o de un enlace (a algo que no es la pantalla de inicio de cada app):
+    // sin bienvenida del dia (el saludo espera en Hoy)
+    if (/[?&]accion=/.test(q) || (almohadilla.length > 1 && almohadilla !== '#hoy' && almohadilla !== '#atletas')) r.setAttribute('data-de-fuera', '');
     if (p.corta != null) corta = !!p.corta;
     if (corta) r.setAttribute('data-portada', 'corta');
     else if (cielo === 'noche' && (p.fugaz != null ? p.fugaz : Math.random() < 0.1)) r.setAttribute('data-fugaz', '');

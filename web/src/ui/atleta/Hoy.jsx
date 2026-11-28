@@ -634,6 +634,13 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
     diasPrevistos: sesiones.filter((s) => !s.completada).map((s) => diaPrevistoValido(s, semana)).filter(Boolean),
     hechaHoy: e.hechaHoy?.nombre || null, record: leerRecord(atleta.id),
   } : null;
+  // (belleza 428) lo que le espera dentro, en dos fichas como mucho: su revisión de la semana, un vídeo revisado o mensajes
+  const mensajesDia = noLeidos.filter((c) => api.esMensaje(c)).length;
+  const esperanDia = verDia ? [
+    noLeidos.some((c) => !api.esMensaje(c) && c.checkin_id) ? { id: 'revision' } : null,
+    noLeidos.some((c) => !api.esMensaje(c) && c.archivo_id) ? { id: 'video' } : null,
+    mensajesDia > 0 ? { id: 'mensajes', n: mensajesDia } : null,
+  ].filter(Boolean).slice(0, 2) : null;
   // (belleza 437) el hito de racha de hoy va dentro de la bienvenida (su ficha lo abre); si se cierra sin abrirlo, queda visto
   const hitoDentro = useRef(false);
   if (verDia && hito) hitoDentro.current = true;
@@ -727,6 +734,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={datosDia} paraPanel={panelDia} alCerrar={cerrarBienvenida} marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'}
         ajustarAnimo={esPorSuCuenta(atleta) ? (t) => sinTuCoach(t, atleta) : null}
         hito={hito} alAbrirHito={hito ? () => { abrirHitoDeDia.current = true; cerrarDia(); } : null}
+        esperan={esperanDia} alIrEspera={(id) => { cerrarBienvenida(); if (id === 'mensajes') irA('mensajes'); else setTimeout(() => { try { document.querySelector('.respuestas')?.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* se queda en Hoy */ } }, 120); }}
         alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null} />}
       {/* (belleza 441) quien llega de un aviso o de un atajo: su saludo, en una franja que se recoge sola */}
       {masDia.franja && <FranjaSaludo nombre={atleta.nombre} alAcabar={cerrarDia} />}

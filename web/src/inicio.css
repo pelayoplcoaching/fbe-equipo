@@ -246,8 +246,9 @@
   .bdia.ini-sale:not(#n):not(#n):not(#n) > .bdia-fondo, .bdia.ini-sale:not(#n):not(#n):not(#n) * { animation-play-state: paused; }
 }
 @keyframes ini-telon { from { transform: translate3d(0, var(--ini-desde, 0px), 0); } to { transform: translate3d(0, -104%, 0); } }
-/* (444) el telon aclara al subir: bajo su borde, la noche se va deshaciendo, y Hoy (en claro) no deslumbra de golpe */
-.bdia.ini-sale:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 26vh; pointer-events: none;
+/* (444) el telon aclara al subir (y al arrastrarlo con el dedo): bajo su borde, la noche se va deshaciendo, y Hoy (en
+   claro) no deslumbra de golpe */
+.bdia:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 26vh; pointer-events: none;
   background: linear-gradient(var(--oklab,) 180deg, var(--tinta-noche) 0%, color-mix(in srgb, var(--tinta-noche) 55%, transparent) 38%, transparent 100%); }
 
 /* 434 - El lobo sigue el viaje: una ficha con la noche (como el icono de la app) que va de la marca de la bienvenida a
@@ -393,7 +394,7 @@
 /* ===================================================================== (v0.293) El gesto, la medida y lo de cada uno */
 
 /* 432 - Deslizar hacia arriba tambien entra: el gesto es de la bienvenida (salvo que lo de dentro deslice por si mismo) */
-.bdia:not(#n):not(#n):not(#n) { touch-action: none; }
+.bdia:not(#n):not(#n):not(#n), .bdia-cuerpo:not(#n):not(#n):not(#n) { touch-action: none; }
 .bdia-cuerpo[tabindex]:not(#n):not(#n):not(#n) { touch-action: pan-y; }
 
 /* 402 - La entrada, por tiempos y en menos de un segundo: el saludo y tu nombre, lo de hoy, las cifras y, al final, el
@@ -457,3 +458,13 @@
 .ini-franja > span { overflow: hidden; min-height: 0; padding: var(--esp-2) var(--esp-4) var(--esp-10); }
 .ini-franja.ini-franja-fuera { grid-template-rows: 0fr; }
 @media (prefers-reduced-motion: no-preference) { .ini-franja { transition: grid-template-rows var(--mov-lento) var(--curva-casa); } }
+
+/* 428 - Lo que te espera dentro, en dos fichas como mucho: se tocan y llevan a su sitio */
+.ini-esperan { display: grid; gap: var(--esp-6); }
+.ini-espera { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); min-height: var(--esp-48); padding: var(--esp-8) var(--esp-14); border: 0; border-radius: var(--ini-r); text-align: left;
+  font: inherit; font-size: var(--letra-15); font-weight: 650; line-height: 1.3; color: var(--bv-tinta); background: var(--bv-tarjeta); box-shadow: var(--ini-cristal); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); cursor: pointer; }
+.ini-espera > svg { width: var(--ico-20); height: var(--ico-20); color: var(--bv-oro); }
+.ini-espera > svg:last-child { width: var(--ico-18); height: var(--ico-18); color: var(--bv-tinta-2); }
+.ini-espera:focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: var(--esp-2); }
+.ini-espera:active { background: color-mix(in srgb, var(--blanco) 14%, transparent); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .ini-espera { backdrop-filter: none; -webkit-backdrop-filter: none; } }
