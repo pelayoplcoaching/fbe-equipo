@@ -36,6 +36,8 @@ export const AJUSTES_DEFECTO = { tema: 'sistema', sonido: true, sonidoDescanso: 
   // (belleza 538, v0.298) «La sesión, siempre de noche»: mientras se ve la sesión, el tema oscuro aunque el resto vaya en
   // claro (menos reflejo bajo los focos). Apagado de serie
   sesionNoche: false,
+  // (belleza 610, v0.301) «Intensidad del tacto»: suave, normal o marcado (ui/hapticos.js)
+  tacto: 'normal',
   // (color, mejoras 17 y 18) alto contraste (AAA) y la ayuda para daltonismo (verde/rojo → azul/naranja)
   altoContraste: false, daltonismo: false,
   // v0.62: «Avisar aunque bloquees el móvil» (la pista del descanso, ui/pista-descanso.js): apagado de serie, porque en el
@@ -92,6 +94,7 @@ export function normalizarAjustes(guardado = {}) {
   a.oled = a.oled === true;
   a.calida = a.calida === true;   // (vista 282) la luz cálida de noche
   a.sesionNoche = a.sesionNoche === true;   // (belleza 538) la sesión, siempre de noche
+  if (!['suave', 'normal', 'marcado'].includes(a.tacto)) a.tacto = 'normal';   // (belleza 610) la intensidad del tacto
   a.soloBotones = a.soloBotones === true;   // (belleza 343) «Solo botones»: sin gestos
   // (belleza 438 y 439) la bienvenida del día: siempre, solo con algo que contar o nunca; y con su portada de fondo
   a.bienvenida = ['algo', 'nunca'].includes(a.bienvenida) ? a.bienvenida : 'siempre';

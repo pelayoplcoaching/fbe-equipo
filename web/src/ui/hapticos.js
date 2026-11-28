@@ -23,6 +23,17 @@ PATRONES.no = [6, 50, 6];
 PATRONES.cierre = [14, 70, 24];
 // (La travesía, remate) un patrón para cada cosa del juego: corto y suave lo de siempre; marcado lo que importa
 Object.assign(PATRONES, { 'tv-salto': 6, 'tv-doble': [6, 30, 6], 'tv-roce': [10, 40, 24], 'tv-estrella': 4, 'tv-combo': [12, 40, 12, 40, 30], 'tv-tropiezo': 38, 'tv-prepara': [30, 90, 30, 90, 70], 'tv-meta': [20, 50, 20, 50, 20, 50, 90] });
+// (belleza 610 ◆, v0.301) «Intensidad del tacto»: suave, normal o marcado (un ajuste; de serie, normal). Escala lo que dura
+// cada golpe, no las pausas entre golpes: suave, un 60 %; marcado, un 160 % (como mucho, 400 ms por golpe; como poco, 4).
+// En el iPhone no hay intensidades: su único toque es el del sistema.
+export const INTENSIDADES_TACTO = ['suave', 'normal', 'marcado'];
+const FACTOR_TACTO = { suave: 0.6, normal: 1, marcado: 1.6 };
+export function conIntensidad(patron, intensidad = 'normal') {
+  const f = FACTOR_TACTO[intensidad] ?? 1;
+  if (f === 1) return patron;
+  const golpe = (ms) => Math.max(4, Math.min(400, Math.round((Number(ms) || 0) * f)));
+  return Array.isArray(patron) ? patron.map((ms, i) => (i % 2 === 0 ? golpe(ms) : ms)) : golpe(patron);
+}
 export const puedeVibrar = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 
 // (pulido 6) En iPhone, Safari no deja vibrar a las webs (no hay navigator.vibrate). Desde iOS 17.4 hay un resquicio
@@ -83,8 +94,9 @@ export function vibrar(que, { sonido = true } = {}) {
   if (sonido && (que === 'hecho' || que === 'checkin')) sonarFBE('ui');
   // (sonido 2, tanda 4) y cuando algo no se puede («aviso» o «no»), su sonido suave (con los sonidos de la interfaz)
   else if (sonido && (que === 'aviso' || que === 'no' || que === 'error')) sonarFBE('no');
-  if (leerAjustes().hapticos === false) return false;
-  if (puedeVibrar()) { try { return navigator.vibrate(PATRONES[que] ?? que); } catch { return false; } }
+  const aj = leerAjustes();
+  if (aj.hapticos === false) return false;
+  if (puedeVibrar()) { try { return navigator.vibrate(conIntensidad(PATRONES[que] ?? que, aj.tacto)); } catch { return false; } }
   if (puedeTocarIphone()) return toqueIphone();
   return false;
 }

@@ -7223,6 +7223,16 @@ if (parte('v0.300: tu día')) try {
   console.log('  ✗ tu día (v0.300):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (belleza 601-650, tanda L; v0.301) La mano: la intensidad del tacto y «Probar el tacto»
+if (parte('v0.301: la mano')) try {
+  const { probarMano } = await import('./e2e-mano.mjs');
+  await probarMano({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la mano (v0.301):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

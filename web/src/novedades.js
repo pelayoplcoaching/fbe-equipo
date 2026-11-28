@@ -6,6 +6,12 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.301': {
+    // (belleza 501-650, tanda L, primera parte: la mano)
+    atleta: [
+      'En Ajustes, en «Sonido y vibración», eliges la intensidad del tacto (suave, normal o marcado) y puedes probar cada toque.',
+    ],
+  },
   '0.300': {
     // (belleza 501-650, tanda K, primera parte: tu día)
     atleta: [

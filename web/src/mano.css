@@ -1,0 +1,6 @@
+/* (belleza 601-650, tanda L; v0.301) La mano: el tacto de toda la app. Clases tl-, con el triple :not(#n). Nada se mueve
+   sin parar. */
+
+/* (611) Probar el tacto: las cinco palabras, en una fila de botones que se reparte el ancho (y salta de linea si no caben) */
+.tl-probar:not(#n):not(#n):not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
+.tl-probar:not(#n):not(#n):not(#n) > .btn { flex: 1 1 auto; min-height: 44px; }

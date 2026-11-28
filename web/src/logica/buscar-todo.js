@@ -21,7 +21,7 @@ export const AJUSTES_BUSCABLES = [
   ['Tema (claro, oscuro o con el sol)', null, 'modo oscuro noche apariencia color'],
   ['Tamaño de la letra', null, 'texto grande fuente'],
   ['Modo ligero', null, 'ahorro lento animaciones'],
-  ['Sonido y vibración', null, 'volumen silencio pitido tacto'],
+  ['Sonido y vibración', null, 'volumen silencio pitido tacto intensidad probar'],
   ['Unidad de las cargas', null, 'kilos libras kg lb'],
   ['Negro puro (OLED)', 'aj-oled', 'oscuro pantalla'],
   ['Alto contraste', 'aj-contraste', 'accesibilidad'],

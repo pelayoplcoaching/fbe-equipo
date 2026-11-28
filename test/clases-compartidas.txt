@@ -142,7 +142,7 @@ bn-boton: diseno.css estilos.css
 bn-ico: diseno.css equipo-belleza.css estilos.css
 brilla: diseno.css estilos.css
 brillo: apuntes.css belleza.css estilos.css
-btn: ambas-a.css apuntes.css atletas-lista.css belleza-a.css color-capa.css diseno.css equipo-belleza.css estilos.css imagenes.css perfil.css personal.css pulido.css radar.css registro-actividad.css revision.css sonido.css tiempo.css travesia.css viaje.css visual.css
+btn: ambas-a.css apuntes.css atletas-lista.css belleza-a.css color-capa.css diseno.css equipo-belleza.css estilos.css imagenes.css mano.css perfil.css personal.css pulido.css radar.css registro-actividad.css revision.css sonido.css tiempo.css travesia.css viaje.css visual.css
 btn-ancho: estilos.css pulido.css
 btn-animar: comunidad-viva.css diseno.css estilos.css
 btn-animar-grande: comunidad-viva.css estilos.css

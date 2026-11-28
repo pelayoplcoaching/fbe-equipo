@@ -14,6 +14,8 @@ import { APARTADOS, PERFILES, perfilDe, ESCUCHAR } from '../logica/sonido.js';
 import { plataformaPistaAqui, prepararPista, probarPista, frasesDelCoach, pararPista, descansoSonando } from './pista-descanso.js';
 import { ACENTOS } from '../logica/acentos.js';
 import { puedeVibrar, puedeTocar, vibrar } from './hapticos.js';
+// (belleza 611) las cinco palabras del tacto, con su nombre (el orden, de menos a más)
+const PALABRAS_TACTO = [['elegir', 'Elegir'], ['hecho', 'Hecho'], ['no', 'No'], ['aviso', 'Aviso'], ['celebrar', 'Celebrar']];
 import { sinMovimiento } from './transiciones.js';
 import { DESCANSOS_ATLETA, mmss } from '../logica/calculos.js';
 import { puedeDifuminar } from './tecnica/Difuminar.jsx';
@@ -334,6 +336,23 @@ function HojaSonido({ a, cambiar, cambiarVarios, alCerrar }) {
               : puedeTocar() ? 'Un toque corto al marcar una serie o una casilla y al cambiar un interruptor. En iPhone depende de la versión de iOS: si no lo notas, tu iPhone no lo permite.'
                 : 'Este navegador no deja vibrar a las webs (en iPhone, Safari no lo permite).'}
             valor={a.hapticos !== false && puedeTocar()} alCambiar={(v) => { cambiar('hapticos', v); if (v) vibrar('serie'); }} />
+          {/* (belleza 610 ◆, v0.301) la intensidad del tacto: donde el móvil vibra de verdad (en el iPhone solo hay un toque) */}
+          {puedeVibrar() && a.hapticos !== false && (
+            <li class="panel-pad pila-s" id="aj-tacto">
+              <span class="peq secundario">Intensidad del tacto</span>
+              <Segmentos opciones={[['suave', 'Suave'], ['normal', 'Normal'], ['marcado', 'Marcado']]} valor={a.tacto || 'normal'} etiqueta="Intensidad del tacto"
+                alCambiar={(v) => { cambiar('tacto', v || a.tacto || 'normal'); vibrar('hecho', { sonido: false }); }} />
+            </li>
+          )}
+          {/* (belleza 611 ✎) «Probar el tacto»: las cinco palabras de la app, para sentirlas en tu móvil */}
+          {puedeTocar() && a.hapticos !== false && (
+            <li class="panel-pad pila-s" id="aj-probar-tacto">
+              <span class="peq secundario">Probar el tacto</span>
+              <div class="tl-probar" role="group" aria-label="Probar el tacto">
+                {PALABRAS_TACTO.map(([k, t]) => <button type="button" class="btn btn-peq" key={k} onClick={() => vibrar(k, { sonido: false })}>{t}</button>)}
+              </div>
+            </li>
+          )}
           <li class="panel-pad separa">
             <span class="peq secundario">¿Se oye y vibra bien?</span>
             <button class="btn btn-peq" onClick={() => probar()}>Probar el aviso</button>
