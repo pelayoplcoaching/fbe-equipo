@@ -180,7 +180,8 @@ export async function probarPrimera({ navegador, check, base = 'http://localhost
   // ---------- (484) Volver donde estabas: la misma pestaña y el mismo punto si se abre antes de 15 minutos; (483) con un
   // enlace, a su sitio (también si antes hay que pasar por la puerta)
   {
-    const { ctx, p } = await abrir();
+    // (con «&tarde» en la dirección, antes de que arranque la app pasan 16 minutos desde que se dejó)
+    const { ctx, p } = await abrir({}, () => { try { if (/[?&]tarde/.test(location.search)) { const d = JSON.parse(localStorage.getItem('fbe-donde') || 'null'); if (d) { d.t -= 16 * 60000; localStorage.setItem('fbe-donde', JSON.stringify(d)); } } } catch { /* */ } });
     await p.goto(`${base}/?demo#progreso`);
     await p.getByRole('button', { name: /Ana López/ }).click();
     await p.locator('nav.tabs').waitFor({ timeout: 20000 });
@@ -199,20 +200,23 @@ export async function probarPrimera({ navegador, check, base = 'http://localhost
     const vuelta = await p.evaluate(() => ({ tab: document.querySelector('.tab[aria-current="page"]')?.textContent.trim(), y: Math.round(window.scrollY) }));
     check(/Semana/.test(vuelta.tab || '') && Math.abs(vuelta.y - dejado.y) <= 4, `(484) al abrirla antes de 15 minutos: la misma pestaña y el mismo punto (${JSON.stringify(vuelta)})`);
     // pasados 15 minutos, en Hoy y arriba
-    await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('fbe-donde')); d.t -= 16 * 60000; localStorage.setItem('fbe-donde', JSON.stringify(d)); });
-    await p.goto(`${base}/?demo&v=2`);
+    await p.goto(`${base}/?demo&tarde`);
     await p.locator('nav.tabs').waitFor({ timeout: 20000 });
     await p.waitForTimeout(900);
     const tarde = await p.evaluate(() => ({ tab: document.querySelector('.tab[aria-current="page"]')?.textContent.trim(), y: Math.round(window.scrollY) }));
     check(/Hoy/.test(tarde.tab || '') && tarde.y === 0, `pasados 15 minutos, en Hoy y arriba (${JSON.stringify(tarde)})`);
     // y de un atajo o de un aviso, a lo que iba (no donde estaba)
-    await p.locator('.tab', { hasText: 'Semana' }).click();
-    await p.waitForTimeout(500);
+    // (en Hoy, a Ana le sale la hoja de sus medallas nuevas encima de la barra: se cambia de pestaña por la dirección)
+    await p.evaluate(() => { location.hash = '#semana'; });
+    await p.locator('.tab[aria-current="page"]', { hasText: 'Semana' }).waitFor({ timeout: 8000 });
+    await p.waitForTimeout(300);
     await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await p.goto(`${base}/?demo&v=3#mensajes`);
     await p.locator('nav.tabs').waitFor({ timeout: 20000 });
     await p.waitForTimeout(700);
     check(await p.locator('.tab[aria-current="page"]', { hasText: 'Mensajes' }).count() === 1, 'de un aviso o de un enlace, a lo que iba (Mensajes), no donde estaba');
+    await p.evaluate(() => { location.hash = '#hoy'; });
+    await p.locator('.banda-demo').waitFor({ timeout: 8000 });
     // al cerrar sesión, se olvida
     await p.evaluate(() => [...document.querySelectorAll('.banda-demo button')].find((b) => b.textContent === 'Cambiar de cuenta')?.click());
     await p.getByRole('heading', { name: 'Entra en tu cuenta' }).waitFor({ timeout: 15000 });
