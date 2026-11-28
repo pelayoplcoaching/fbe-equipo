@@ -453,7 +453,7 @@ fila: diseno.css equipo-belleza.css estilos.css personal.css visual.css
 fila-biblioteca: diseno.css estilos.css
 fila-boton: diseno.css equipo-belleza.css estilos.css personal.css vista-c.css
 fila-botones: estilos.css momentos.css
-fila-dia: ambas-h.css diseno.css estilos.css pulido.css
+fila-dia: ambas-h.css dia.css diseno.css estilos.css pulido.css
 fila-entre: estilos.css personal.css
 fila-envolver: color-capa.css diseno.css estilos.css personal.css radar.css sonido.css
 fila-foto: diseno.css estilos.css
@@ -520,7 +520,7 @@ he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: diseno.css estilos.css
 hecha: apuntes.css atletas-lista.css diseno.css estilos.css radar.css revision.css serie.css travesia.css
-hecho: apuntes.css diseno.css equipo-belleza.css estilos.css imagenes.css personal.css revision.css travesia.css youtube.css
+hecho: apuntes.css dia.css diseno.css equipo-belleza.css estilos.css imagenes.css personal.css revision.css travesia.css youtube.css
 hecho-btn: diseno.css estilos.css serie.css
 hero-acciones: diseno.css estilos.css
 hero-cielo: belleza.css vista-c.css
@@ -559,7 +559,7 @@ hoja-dialogo: color.css diseno.css estilos.css momentos.css progreso-visual-2.cs
 hoja-mas: diseno.css imagenes.css
 hoja-pie-fijo: estilos.css momentos.css
 hoy: ambas-c.css apuntes.css diseno.css estilos.css registro-actividad.css travesia.css
-hoy-a-mano: ambas-a.css diseno.css
+hoy-a-mano: ambas-a.css dia.css diseno.css
 hoy-a-mano-texto: ambas-a.css diseno.css
 hoy-como-estas: imagenes.css personal.css
 hoy-entrenan: equipo-belleza.css personal.css
