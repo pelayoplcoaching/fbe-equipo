@@ -25,6 +25,7 @@ import { etiquetaRpeSobran } from '../../logica/esencial.js';
 import { vibrar } from '../hapticos.js';
 import { soloBotones } from '../ajustes.js';
 import { Teclado, usarTecladoMovil } from './Teclado.jsx';
+import { CuentaTiempo } from './SerieExtras.jsx';
 import { siguienteCampo, discosCon } from '../../logica/teclado.js';
 import { ejeGesto, estadoDeslizar, cruceUmbral, sigueLarga, LARGA_MS } from '../../logica/deslizar.js';
 
@@ -333,6 +334,8 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
       </div>
       {record && <div class="record-serie"><Icono n="trofeo" /><span><strong>Récord</strong>: <b class="record-cifra">{record.texto}</b></span></div>}
       {activa && barra && !hecha && <div class="serie-discos"><Placas kg={aNumero(kg) ?? propuesta.kg} discos={teclado ? discosCon(teclado.discoMinimo) : undefined} /></div>}
+      {/* (belleza 518) por tiempo: en la serie que toca, el botón que cuenta los segundos y los deja escritos */}
+      {activa && porTiempo && !hecha && <CuentaTiempo objetivo={propuesta.reps ?? null} alParar={(seg) => cambiar('reps', String(seg))} />}
       {pendiente && hecha && <div class="pendiente-envio">Serie {numero} guardada en el móvil; se enviará al volver la conexión.</div>}
       {app && campo && (
         <Teclado enCapa campo={campo} clave={`${numero}`} texto={campo === 'rpe' ? '' : valores[campo]} rpe={rpe} base={campo === 'kg' ? kgBase : propuesta.reps ?? null}

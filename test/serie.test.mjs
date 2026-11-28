@@ -75,6 +75,16 @@ console.log('506 · Antes de marcar, ya sabes cómo vas');
     'las repeticiones van en su caja, como los kilos, para poder llevar la marca en su esquina');
 }
 
+console.log('518 · Los ejercicios por tiempo');
+{
+  check(fila.includes("{activa && porTiempo && !hecha && <CuentaTiempo objetivo={propuesta.reps ?? null} alParar={(seg) => cambiar('reps', String(seg))} />}"),
+    'en la serie que toca de un ejercicio por tiempo, el botón que cuenta; al pararlo deja los segundos escritos (no marca la serie, y no los pasa a las siguientes)');
+  check(extras.includes('export const TIEMPO_CADA_S = 10;') && extras.includes("if (meta && n === meta) vibrar('cierre');") && extras.includes("else if (n % TIEMPO_CADA_S === 0) vibrar('toque');") && extras.includes('const seg = Math.max(1, Math.round((Date.now() - desde) / 1000));'),
+    'un toque cada diez segundos y dos al llegar a lo pautado; cuenta con el reloj (no con los pasos del temporizador)');
+  check(extras.includes("aria-label={desde ? `Parar: ${s} segundos` : 'Contar los segundos'}") && css.includes('background: conic-gradient(var(--morado) calc(var(--sj-t, 0) * 1turn), transparent 0);') && !/sj-tiempo[^{}]*\{[^}]*animation/.test(css),
+    'con su nombre para el lector de pantalla; el aro se llena a saltos de un segundo (es un indicador de estado, sin animación propia)');
+}
+
 console.log('537 · La pantalla, bloqueada');
 {
   check(extras.includes('export const BLOQUEAR_MS = 600;') && /--mov-pausado:\s*\.6s/.test(leer('web/src/sistema.css')) && css.includes('.sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transform: scaleX(1); transition: transform var(--mov-pausado) linear; }'),

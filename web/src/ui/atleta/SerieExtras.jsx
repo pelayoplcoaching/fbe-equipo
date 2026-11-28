@@ -170,3 +170,44 @@ function BloqueoDentro({ alDesbloquear }) {
     </div>
   );
 }
+
+// (518) Los ejercicios por tiempo (una plancha de 40 s): bajo la serie que toca, un botón con su aro. Al tocarlo cuenta hacia
+// arriba y el aro se llena hasta los segundos pautados, con un toque cada diez segundos y dos al llegar (en el iPhone, sin
+// esos toques: Safari solo deja dar uno dentro de un toque del dedo). Al tocarlo otra vez se para y los segundos quedan
+// escritos en la serie; no la marca: el ✓ sigue siendo tuyo. Es un indicador de estado: avanza una vez por segundo.
+export const TIEMPO_CADA_S = 10;
+export function CuentaTiempo({ objetivo = null, alParar }) {
+  const [desde, setDesde] = useState(null);
+  const [s, setS] = useState(0);
+  const meta = Number(objetivo) > 0 ? Math.round(Number(objetivo)) : null;
+  useEffect(() => {
+    if (!desde) return undefined;
+    let ultimo = 0;
+    const i = setInterval(() => {
+      const n = Math.max(0, Math.floor((Date.now() - desde) / 1000));
+      if (n === ultimo) return;
+      ultimo = n;
+      setS(n);
+      if (meta && n === meta) vibrar('cierre');
+      else if (n % TIEMPO_CADA_S === 0) vibrar('toque');
+    }, 200);
+    return () => clearInterval(i);
+  }, [desde, meta]);
+  const tocar = () => {
+    if (!desde) { setS(0); vibrar('toque'); setDesde(Date.now()); return; }
+    const seg = Math.max(1, Math.round((Date.now() - desde) / 1000));
+    setDesde(null);
+    vibrar('hecho');
+    alParar?.(seg);
+  };
+  const frac = meta ? Math.min(1, s / meta) : 0;
+  return (
+    <div class="sj-tiempo">
+      <button type="button" class={`sj-tiempo-b${desde ? ' sj-tiempo-corre' : ''}${desde && meta && s >= meta ? ' sj-tiempo-llega' : ''}`} style={{ '--sj-t': frac.toFixed(3) }} onClick={tocar}
+        aria-pressed={desde ? 'true' : 'false'} aria-label={desde ? `Parar: ${s} segundos` : 'Contar los segundos'}>
+        <span class="sj-tiempo-aro" aria-hidden="true"><Icono n={desde ? 'parar' : 'play'} /></span>
+        <span class="num sj-tiempo-n" aria-hidden="true">{mmss(s)}{meta ? <small> / {mmss(meta)}</small> : null}</span>
+      </button>
+    </div>
+  );
+}

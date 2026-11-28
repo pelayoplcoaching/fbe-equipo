@@ -116,3 +116,23 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .sj-vas:not(#n):not(#n):not(#n) { animation: sj-vas-sale var(--mov-breve) var(--curva-rebote) both; } }
 @keyframes sj-vas-sale { from { transform: scale(.4); } }
 @media (forced-colors: active) { .sj-vas:not(#n):not(#n):not(#n) { background: Canvas; color: CanvasText; border-color: CanvasText; } }
+
+/* (518) Los ejercicios por tiempo: bajo la serie que toca, el boton que cuenta los segundos. Su aro se llena hasta lo
+   pautado (--sj-t, de 0 a 1, a saltos de un segundo) y al llegar pasa a verde */
+.sj-tiempo:not(#n):not(#n):not(#n) { padding: var(--esp-2) var(--esp-6) var(--esp-6) var(--esp-40); }
+.sj-tiempo-b:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-10); min-height: 48px; padding: var(--esp-4) var(--esp-16) var(--esp-4) var(--esp-4); border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--linea); background: var(--hoja); color: var(--tinta); touch-action: manipulation; }
+.sj-tiempo-aro:not(#n):not(#n):not(#n) { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--acento-a12); color: var(--morado); }
+.sj-tiempo-aro:not(#n):not(#n):not(#n)::after {
+  content: ""; position: absolute; inset: 0; padding: var(--filo-marca); border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--morado) calc(var(--sj-t, 0) * 1turn), transparent 0);
+  -webkit-mask: linear-gradient(var(--negro) 0 0) content-box, linear-gradient(var(--negro) 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--negro) 0 0) content-box, linear-gradient(var(--negro) 0 0); mask-composite: exclude;
+}
+.sj-tiempo-aro:not(#n):not(#n):not(#n) svg { width: var(--ico-18); height: var(--ico-18); fill: currentColor; }
+.sj-tiempo-n:not(#n):not(#n):not(#n) { font-size: var(--letra-18); font-weight: 700; font-variant-numeric: tabular-nums; font-stretch: var(--ancho-marcador, 78%); }
+.sj-tiempo-n:not(#n):not(#n):not(#n) small { font-size: var(--letra-13); font-weight: 560; color: var(--tinta-2); }
+.sj-tiempo-b.sj-tiempo-corre:not(#n):not(#n):not(#n) { border-color: var(--morado); background: var(--acento-a8); }
+.sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) { border-color: var(--ok); }
+.sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) .sj-tiempo-aro { background: var(--ok); color: var(--hoja); }
+.sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) .sj-tiempo-aro::after { background: var(--ok); }
+@media (forced-colors: active) { .sj-tiempo-aro:not(#n):not(#n):not(#n)::after { background: Highlight; } }
