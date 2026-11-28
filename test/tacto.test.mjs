@@ -171,7 +171,7 @@ check(/const foto = fotoTarjetas\(\);/.test(sesion) && /viajarTarjetas\(foto\);/
 check(/girarTarjeta\(e\.id\);\s*if \(!siempre\) aviso\(`Ahora: \$\{ej\.nombre\}`, 'ok', \{ texto: 'Deshacer'/.test(sesion) && /elegir\(x, \{ siempre: !!fijo \}\)/.test(sesion) && /rotateY\(-86deg\)/.test(viaje),
   '(211) al cambiar un ejercicio, su tarjeta gira al nuevo y la pastilla trae «Deshacer» (el cambio «para siempre» lo dice con su aviso)');
 check(/aviso\(`Serie \$\{numero\} quitada`, 'ok', previa && previa\.reps != null \? \{ texto: 'Deshacer'/.test(sesion) && /aviso\('Quitado de tu rincón', 'ok', \{ texto: 'Deshacer'/.test(src('ui/atleta/PerfilMas.jsx'))
-  && /aviso\('Foto quitada', 'ok', \{ texto: 'Deshacer'/.test(src('ui/atleta/Suyo.jsx')) && /aviso\('Descartado', 'ok', \{ texto: 'Deshacer'/.test(hoy) && /const ms = toast\.accion \? 6000/.test(src('ui/App.jsx')),
+  && /aviso\('Foto quitada', 'ok', \{ texto: 'Deshacer'/.test(src('ui/atleta/Suyo.jsx')) && /aviso\('Descartado', 'ok', \{ texto: 'Deshacer'/.test(hoy) && /const ms = toast\.accion \? TOAST_ACCION_MS/.test(src('ui/App.jsx')) && /export const TOAST_ACCION_MS = 6000;/.test(src('ui/App.jsx')),   // (v0.302: el número, con nombre: es también lo que cuenta el filo)
   '(249) «Deshacer» en la misma pastilla (6 segundos) al quitar una serie, algo de tu rincón, tu foto o una tarjeta de Hoy');
 
 console.log('\nLa barra de abajo, con el dedo (224-225) y el modo zurdo (205)');
