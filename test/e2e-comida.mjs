@@ -1,6 +1,7 @@
 // (belleza 501-650, v0.303) La comida, la semana y el perfil, de punta a punta, en un móvil de 390 px (demo de FBE Equipo):
 //   · (577) la barra de kcal del menú se abre por comidas y se recoge; (585) el plato vacío; (584) al «Rellenar la
 //     semana», el punto de cada día cae en su sitio;
+//   · (754) el vacío de una búsqueda del recetario ofrece quitarla;
 //   · (534) mantener pulsado «RIR 2» o «RPE 8» lo explica; (638) las tres cifras del perfil suben; (618) la sesión hecha hoy recibe su sello en Semana, una vez.
 //   Suelta:  npm run build && FBE_PARTES=138 node test/e2e.test.mjs
 import { irASeccion } from './secciones.mjs';
@@ -61,6 +62,34 @@ export async function probarComida({ navegador, check, base = 'http://localhost:
     check(cae && datosCae?.anim && datosCae.esperas.every((e, i) => i === 0 || e > datosCae.esperas[i - 1]), `(584) al apuntar lo rellenado, el punto de cada día cae en su sitio, uno detrás de otro ${JSON.stringify(datosCae)}`);
     check(await hasta(p, async () => (await p.locator('.menu-semana .dias-menu.kd-rellena').count()) === 0, 5000) && await p.locator('.menu-semana .dias-menu .cumple').count() >= 5, '(584) y es una vez: la tira se queda como siempre, con sus días ya con comidas');
     check(errores.length === 0, `(577, 584 y 585) sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
+    await ctx.close();
+  }
+
+  console.log('  El vacío de una búsqueda');
+  {
+    const { ctx, p, errores } = await abrir();
+    await irASeccion(p, 'Comidas');
+    await p.getByRole('tab', { name: 'Recetario' }).click();
+    const tarjetas = p.locator('.recetario-equipo .tarjeta-eq, .recetario-equipo .receta-eq, .recetario-equipo article');
+    await p.getByRole('searchbox', { name: 'Buscar en el recetario' }).waitFor({ timeout: 20000 });
+    await p.waitForTimeout(600);
+    const antes = await p.locator('.recetario-equipo [role="status"]').first().textContent();
+    await p.getByRole('searchbox', { name: 'Buscar en el recetario' }).fill('zzzqqq');
+    const vacio = p.locator('.recetario-equipo .vacio');
+    await vacio.waitFor();
+    const quitar = vacio.getByRole('button', { name: 'Quitar la búsqueda' });
+    const alto = await quitar.evaluate((b) => Math.round(b.getBoundingClientRect().height)).catch(() => 0);
+    check(/Nada con eso/.test(await vacio.textContent()) && await quitar.count() === 1 && alto >= 44, `(754) el vacío de una búsqueda en el recetario ofrece «Quitar la búsqueda» allí mismo (${alto} px de alto)`);
+    await quitar.click();
+    check(await hasta(p, async () => (await vacio.count()) === 0 && (await p.getByRole('searchbox', { name: 'Buscar en el recetario' }).inputValue()) === '' && (await p.locator('.recetario-equipo [role="status"]').first().textContent()) === antes), `(754) y al tocarlo vuelve el recetario entero («${(antes || '').trim()}»)`);
+    await p.locator('.recetario-equipo .selector-chips').first().getByRole('button', { name: /^Favoritas/ }).click();
+    await p.getByRole('searchbox', { name: 'Buscar en el recetario' }).fill('zzzqqq');
+    await vacio.waitFor();
+    check(await vacio.getByRole('button', { name: 'Quitar los filtros' }).count() === 1, '(754) con un filtro puesto, «Quitar los filtros»');
+    await vacio.getByRole('button', { name: 'Quitar los filtros' }).click();
+    check(await hasta(p, async () => (await vacio.count()) === 0 && (await p.locator('.recetario-equipo .selector-chips').first().getByRole('button', { name: 'Todas' }).getAttribute('aria-pressed')) === 'true'), '(754) que deja el recetario en «Todas» y sin búsqueda');
+    void tarjetas;
+    check(errores.length === 0, `(754) sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
     await ctx.close();
   }
 
