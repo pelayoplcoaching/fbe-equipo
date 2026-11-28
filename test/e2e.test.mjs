@@ -300,7 +300,7 @@ if (parte(PRINCIPAL)) try {
           instalar: document.querySelector('meta[name="apple-mobile-web-app-title"]').content,
           fondo: getComputedStyle(el).backgroundColor, raiz: getComputedStyle(document.documentElement).backgroundColor, halo: !!halo && getComputedStyle(halo).animationName === 'portada-halo',
           letra: getComputedStyle(el.querySelector('.portada-nombre')).fontFamily.includes('Archivo'), sinFrenar: !document.querySelector('link[rel=stylesheet][href^="app.css"]:not([media=print])'),
-          lobos: [...document.querySelectorAll('path[d]')].filter((x) => x.getAttribute('d').length > 2000).length === 1 && document.querySelectorAll('#fbe-lobo').length === 1 && el.querySelectorAll('use[href="#fbe-lobo"]').length === 2,
+          lobos: [...document.querySelectorAll('path[d]')].filter((x) => x.getAttribute('d').length > 2000).length === 1 && document.querySelectorAll('#fbe-lobo').length === 1 && el.querySelectorAll('use[href="#fbe-lobo"]').length === 5,
         };
       });
       check(d.pintada && d.nombre === nombre && d.lector === `Abriendo ${nombre}` && d.titulo === nombre && d.instalar === nombre && d.manifiesto === manifiesto && (d.app === 'esencial') === (nombre === 'FBE Esencial')
