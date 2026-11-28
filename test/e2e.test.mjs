@@ -7200,6 +7200,16 @@ if (parte('v0.296: las llegadas')) try {
   console.log('  ✗ las llegadas (v0.296):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (belleza 501-550, tanda J; v0.298) La serie: el descanso donde vas a tocar, desmarcar con cuidado, «A lo que toca»…
+if (parte('v0.298: la serie')) try {
+  const { probarSerie } = await import('./e2e-serie.mjs');
+  await probarSerie({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la serie (v0.298):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

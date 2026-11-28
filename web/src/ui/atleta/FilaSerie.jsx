@@ -96,8 +96,9 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
     if (hecha) {
       if (soloBotones() || (ev?.detail || 0) === 0) { quitar(); return; }
       if ((ev?.detail || 0) >= 2 || ahora - marcadaEn.current < 350) return;
+      // (como «lo delicado» en el resto de la app: manteniendo se hace sin preguntar; tocando, se confirma)
       vibrar('no');
-      aviso('Mantén pulsado el ✓ para quitar la serie');
+      aviso('Mantén pulsado el ✓ para quitar la serie', 'ok', { texto: 'Quitar', fn: quitar });
       return;
     }
     marcadaEn.current = ahora;

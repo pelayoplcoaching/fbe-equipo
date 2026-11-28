@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.298': {
+    // (belleza 501-650, tanda J, primera parte: la serie)
+    atleta: [
+      'En la sesión, mientras descansas, la serie que toca se va llenando y su ✓ lleva el aro del descanso; al acabar, tres toques en la mano.',
+      'En la sesión, quitar una serie hecha pide mantener pulsado su ✓ medio segundo (o tocar «Quitar»): ya no se borra sin querer.',
+      'En la sesión, «A lo que toca» te devuelve a tu serie y «Terminar sesión» dice cuántas faltan.',
+    ],
+  },
   '0.297': {
     // (el logo definitivo, con el visto bueno de Pelayo del 28/11/2026: el icono de las dos apps, los atajos, la pestaña y la carga)
     atleta: [

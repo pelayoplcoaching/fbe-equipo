@@ -14,8 +14,8 @@ console.log('513 · Desmarcar con cuidado');
 {
   check(fila.includes('export const QUITAR_MS = 500;') && /vibrar\('hecho'\); quitar\(\)/.test(fila) && fila.includes('onPointerDown={bajaHecho}') && fila.includes('onPointerCancel={subeHecho}'),
     'quitar una serie hecha pide mantener pulsado su ✓ medio segundo (y da su toque al quitarla)');
-  check(fila.includes('if (soloBotones() || (ev?.detail || 0) === 0) { quitar(); return; }') && fila.includes("vibrar('no');") && fila.includes("aviso('Mantén pulsado el ✓ para quitar la serie');"),
-    'con «Solo botones», con el teclado o con el lector de pantalla se quita de un toque; con el dedo, un toque suelto lo explica');
+  check(fila.includes('if (soloBotones() || (ev?.detail || 0) === 0) { quitar(); return; }') && fila.includes("vibrar('no');") && fila.includes("aviso('Mantén pulsado el ✓ para quitar la serie', 'ok', { texto: 'Quitar', fn: quitar });"),
+    'con «Solo botones», con el teclado o con el lector de pantalla se quita de un toque; con el dedo, un toque suelto lo explica y ofrece «Quitar»');
   check(css.includes('.serie.hecha .hecho-btn[data-sj-vacia]:not(#n):not(#n):not(#n) { background-size: 100% 100%;') && /prefers-reduced-motion: reduce\) \{ \.serie\.hecha \.hecho-btn\[data-sj-vacia\]/.test(css),
     'mientras mantienes, el relleno del ✓ se vacía (sin movimiento, de golpe)');
 }
