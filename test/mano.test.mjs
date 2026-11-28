@@ -34,6 +34,13 @@ console.log('611 · Probar el tacto');
     'cada botón da su toque (sin sonido), también en el iPhone si deja dar alguno; con «Vibración al tocar» apagada, no sale');
 }
 
+console.log('644 · «Gestos», al día');
+{
+  const g = leer('web/src/ui/HojaGestos.jsx');
+  check(g.includes("['hecho', 'Quitar una serie hecha', 'Mantén pulsado su ✓ medio segundo. O tócalo y elige «Quitar».'],") && g.includes("['candado', 'El reloj de la sesión', 'Mantenlo pulsado y la pantalla se bloquea; desliza para desbloquear. O, con «Solo botones», tócalo.'],"),
+    'los dos gestos nuevos de la sesión están en la lista de Ajustes, cada uno con su botón detrás de «O»');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');

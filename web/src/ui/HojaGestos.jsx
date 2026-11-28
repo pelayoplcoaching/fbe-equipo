@@ -28,6 +28,9 @@ const GESTOS = [
   ['arriba', 'La bienvenida del día', 'Desliza hacia arriba para entrar. O toca «Empezar».'],
   ['derecha', 'La primera vez', 'Desliza de lado para pasar de paso. O «Siguiente».'],
   ['luna', 'El lobo', 'En la bienvenida, tócalo y se enciende un instante.'],
+  // (belleza 644, v0.302) los de la sesión de la tanda J: quitar una serie con cuidado (513) y bloquear la pantalla (537)
+  ['hecho', 'Quitar una serie hecha', 'Mantén pulsado su ✓ medio segundo. O tócalo y elige «Quitar».'],
+  ['candado', 'El reloj de la sesión', 'Mantenlo pulsado y la pantalla se bloquea; desliza para desbloquear. O, con «Solo botones», tócalo.'],
 ];
 export function HojaGestos({ a, cambiar, alCerrar }) {
   return (
