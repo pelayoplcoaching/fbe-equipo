@@ -64,6 +64,12 @@ console.log('533 y 542 · Por dónde vas');
     '«Terminar sesión» dice lo que falta, desde la primera serie hecha y hasta completar las pautadas');
 }
 
+console.log('513 · Y volver a marcarla enseguida, cuenta');
+{
+  check(fila.includes('sueltaPendiente.current = true; setVaciando(false); vibrar(\'hecho\'); quitar();') && fila.includes('if (sueltaPendiente.current) { sueltaPendiente.current = false; return; }') && fila.includes('sueltaPendiente.current = false;   // (un toque nuevo: lo de antes ya pasó)') && !/quitadaEn/.test(fila),
+    'el clic que no cuenta es el del mismo toque con que se quitó (no «los de los 0,8 s siguientes»): otro toque, por pronto que llegue, la vuelve a marcar');
+}
+
 console.log('506 · Antes de marcar, ya sabes cómo vas');
 {
   check(fila.includes("if (hecha || !activa || !ultima || ultima.reps == null) return null;") && fila.includes("return dk !== 0 ? { en: 'kg', que: dk > 0 ? 'mas' : 'menos' } : dr !== 0 ? { en: 'reps', que: dr > 0 ? 'mas' : 'menos' } : { en: 'kg', que: 'igual' };"),
