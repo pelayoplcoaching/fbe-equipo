@@ -145,6 +145,12 @@ console.log('La clase de estado «cumple»');
     'la regla de la etiqueta solo vale para la etiqueta (.mini) y para la celda de la tabla, no para los estados');
   const panel = leer('web/src/ui/coach/Panel.jsx');
   check(panel.includes('<td class="num-c">{p != null ? <span class={`cumple ') && panel.includes('<div class={`mini cumple num '), 'y esas dos siguen siendo sus dos sitios en el panel');
+  // «cargando» también: es el hueco de espera de una pantalla (centrado, con 48 px arriba y abajo) y el estado de la
+  // vista previa de Compartir mientras se rehace la imagen (que solo la atenúa). Con la regla del hueco, la vista previa
+  // crecía 96 px cada vez que se tocaba una opción, y volvía.
+  check(base.includes('.cargando:where(:not(.tarjeta-previa)) { display: grid; place-items: center; padding: var(--esp-48) 0;') && !/(^|\n)\.cargando \{/.test(base)
+    && base.includes('.tarjeta-previa.cargando .tarjeta-img { opacity: .5; }'),
+    'la regla del hueco de espera no alcanza a la vista previa de Compartir: mientras se rehace, solo se atenúa');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

@@ -515,7 +515,7 @@ html.hay-descanso .toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px))
 .vacio { text-align: center; display: grid; gap: var(--esp-10); justify-items: center; padding: var(--esp-28) var(--esp-16); color: var(--tinta-2); }
 .vacio svg { width: 40px; height: 40px; color: var(--tinta-3); }
 .vacio h3, .vacio .vacio-titulo { color: var(--tinta); font-size: var(--letra-18); font-weight: 700; margin: 0; text-wrap: balance; }
-.cargando { display: grid; place-items: center; padding: var(--esp-48) 0; color: var(--tinta-3); }
+.cargando:where(:not(.tarjeta-previa)) { display: grid; place-items: center; padding: var(--esp-48) 0; color: var(--tinta-3); }
 /* v0.29: el lobo de FBE dentro de un aro que gira */
 .lobo-carga { position: relative; display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; color: var(--morado); }
 .lobo-carga::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid var(--linea); border-top-color: var(--morado); animation: girar .9s linear infinite; }

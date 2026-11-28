@@ -44,6 +44,41 @@ export async function probarToque({ navegador, check, base = 'http://localhost:4
     await ctx.close();
   }
 
+  console.log('  La vista previa de Compartir no salta');
+  {
+    const { ctx, p, errores } = await abrir();
+    try {
+      await p.evaluate(() => { location.hash = '#perfil'; });
+      const social = p.locator('.perfil-social');
+      await social.waitFor({ timeout: 15000 });
+      await social.scrollIntoViewIfNeeded();
+      await social.getByRole('tab', { name: 'Logros' }).click();
+      const abre = social.locator('.perfil-trofeo').first().getByRole('button', { name: /^Compartir el récord de/ });
+      await abre.waitFor({ timeout: 10000 });
+      await abre.click();
+      const hoja = p.getByRole('dialog', { name: 'Compartir el récord' });
+      await hoja.locator('.tarjeta-img').waitFor({ timeout: 20000 });
+      await p.waitForFunction(() => document.querySelector('.tarjeta-previa')?.getAttribute('aria-busy') === 'false', null, { timeout: 20000 });
+      await p.waitForTimeout(400);
+      // (el estado «cargando» de la vista previa, puesto a mano: lo que dura de verdad depende de la máquina)
+      const m = await p.evaluate(async () => {
+        const el = document.querySelector('.tarjeta-previa'), img = el.querySelector('.tarjeta-img');
+        const caja = () => ({ h: Math.round(el.getBoundingClientRect().height), pad: getComputedStyle(el).paddingTop, disp: getComputedStyle(el).display });
+        const antes = caja();
+        el.classList.add('cargando');
+        const con = caja();
+        await new Promise((r) => setTimeout(r, 450));
+        const op = getComputedStyle(img).opacity;
+        el.classList.remove('cargando');
+        return { antes, con, op };
+      });
+      check(m.antes.h > 100 && m.con.h === m.antes.h && m.con.pad === m.antes.pad && m.con.disp === m.antes.disp && Number(m.op) === 0.5,
+        `mientras se rehace la imagen, la vista previa se atenúa y no cambia de tamaño (antes crecía 96 px y volvía) ${JSON.stringify(m)}`);
+      check(errores.length === 0, `sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
+    } catch (e) { check(false, `la vista previa de Compartir: ${e.message.split('\n')[0]}`); }
+    await ctx.close();
+  }
+
   console.log('  Las pistas se apartan');
   {
     const { ctx, p, errores } = await abrir();
