@@ -245,8 +245,8 @@ console.log('380 y 388 · La firma, solo la primera vez del día; después, la p
     'y también si vienes de un aviso o de un atajo');
   check(!('data-fugaz' in arrancar({ fecha: new Date(2026, 5, 10, 2, 0), guardado: { 'fbe-portada-dia': '2026-06-10' }, azar: 0.01 }).attrs), 'en la corta, sin estrella fugaz');
   const css = estiloPortada();
-  check(/html\[data-portada=corta\] #portada \.portada-nombre,[^{]*\.portada-firma-2,[^{]*\{display:none!important\}/.test(css) && css.includes('html[data-portada=corta] #portada .portada-lobo{width:min(112px,34vw,20vh);animation-duration:.26s}') && css.includes('html[data-portada=corta] #portada .portada-lobo-relleno{animation:none}'),
-    'solo el lobo pequeño y la noche: sin nombre, lema ni firma, y sin dibujo que esperar');
+  check(/html\[data-portada=corta\] #portada \.portada-nombre,[^{]*\.portada-firma-2,[^{]*\{display:none!important\}/.test(css) && css.includes('html[data-portada=corta] #portada .portada-lobo{animation-duration:.26s}') && !/data-portada=corta\] #portada \.portada-lobo\{[^}]*width/.test(css) && css.includes('html[data-portada=corta] #portada .portada-lobo-relleno{animation:none}'),
+    'solo el lobo (a su tamaño de siempre: Pelayo lo vio pequeño) y la noche: sin nombre, lema ni firma, y sin dibujo que esperar');
   check(arrancar({ fecha: d, guardado: { 'fbe-probar-portada': '{"corta":true}' } }).attrs['data-portada'] !== 'corta' && arrancar({ fecha: d, guardado: { 'fbe-probar-portada': '{"corta":true,"cielo":"dia"}' }, automatico: true }).attrs['data-cielo'] === 'dia',
     'lo de las pruebas solo vale en un navegador automático');
 }
