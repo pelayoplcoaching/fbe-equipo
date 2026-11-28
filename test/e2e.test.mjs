@@ -1327,7 +1327,7 @@ if (parte(PRINCIPAL)) try {
   await enf.getByRole('button', { name: 'Salir del modo enfoque' }).click();
   await p.locator('.enfoque').waitFor({ state: 'detached' });
   await p.locator('.ejercicio').first().getByRole('button', { name: 'Quitar la serie 1' }).click({ delay: 650 });
-  await p.getByRole('button', { name: 'Volver' }).click();
+  await p.getByRole('button', { name: 'Volver', exact: true }).click();
   await p.locator('.hero-dia .hero-siguiente', { hasText: 'Pierna A' }).waitFor();
 
   console.log('\nAtleta: peso de hoy');
@@ -2498,7 +2498,7 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.burbuja .burbuja-ctx', { hasText: 'En Pierna A' }).first().click();
   await p.locator('.cabecera h1', { hasText: 'Pierna A' }).waitFor();
   check(true, 'tocar la etiqueta abre esa sesión');
-  await p.getByRole('button', { name: 'Volver' }).click();
+  await p.getByRole('button', { name: 'Volver', exact: true }).click();
   await p.locator('.tab', { hasText: 'Mensajes' }).click();
   await p.locator('.burbuja').first().waitFor();
   check(await tabMsg.locator('.insignia').count() === 0, 'al verlo, ya no queda nada sin leer');
