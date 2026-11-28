@@ -368,10 +368,10 @@ if (parte(PRINCIPAL)) try {
       const dia = await mirar({ corta: false, cielo: 'dia', estacion: 'invierno' }, 'pino');
       check(dia.cielo === 'dia' && dia.estrellas === 0 && !dia.fase && !dia.fugaz && dia.hojas === 7 && /rgba\(28, 147, 141/.test(dia.halo) && /rgba\(150, 176, 255/.test(dia.halo),
         `de día, sin estrellas ni fase, con la luz fría desde arriba; en invierno, copos; y la luz de detrás del lobo, del color de tu acento ${JSON.stringify({ ...dia, halo: dia.halo.slice(0, 80) })}`);
-      // (belleza 380 y 388) la portada corta: solo el lobo pequeño y la noche
+      // (belleza 380 y 388) la portada corta: solo el lobo y la noche
       const corta = await mirar({ corta: true, cielo: 'noche', luna: 0.6, estacion: 'otono' });
-      check(corta.corta && !corta.nombre && !corta.lema && !corta.firma && !corta.trazo && !corta.fugaz && corta.hojas === 0 && corta.lobo <= 112 && corta.lobo >= 60 && corta.centrado,
-        `la portada corta: solo el lobo pequeño (${corta.lobo} px) y la noche, sin nombre, lema ni firma ${JSON.stringify({ ...corta, halo: '' })}`);
+      check(corta.corta && !corta.nombre && !corta.lema && !corta.firma && !corta.trazo && !corta.fugaz && corta.hojas === 0 && corta.lobo === noche.lobo && corta.lobo >= 200 && corta.centrado,
+        `la portada corta: solo el lobo, a su tamaño de siempre (${corta.lobo} px, como en la entera: Pelayo lo vio pequeño), y la noche, sin nombre, lema ni firma ${JSON.stringify({ ...corta, halo: '' })}`);
       // y de verdad (sin elegir nada): la primera vez del día, entera; al volver el mismo día, corta
       const x = await ctx.newPage();
       await elegirPortada(x, null);
