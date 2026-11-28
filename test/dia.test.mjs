@@ -85,7 +85,7 @@ console.log('577 · La barra de kcal se abre por comidas');
 console.log('584 · «Rellenar la semana» rellena delante de ti');
 {
   const com = leer('web/src/ui/ComidasComun.jsx');
-  check(com.includes('alGuardado={() => { esperaCae.current = true; recargar(); }} />}') && com.includes('if (!esperaCae.current || !menu.datos) return undefined;') && com.includes('const t = setTimeout(() => setCae(false), 1500);'),
+  check(com.includes('alGuardado={() => { esperaCae.current = true; setTimeout(() => { esperaCae.current = false; }, 4000); recargar(); }} />}') && com.includes('if (!esperaCae.current || !menu.datos) return undefined;') && com.includes('const t = setTimeout(() => setCae(false), 1500);'),
     'al guardar lo rellenado se espera al menú nuevo y entonces, una vez, caen los puntos');
   check(com.includes("<div class={`semana-habito dias-menu${cae ? ' kd-rellena' : ''}`} role=\"group\" aria-label=\"Día\">") && com.includes("style={{ '--c': 'var(--morado)', '--kd-i': i }}"),
     'cada día lleva su turno (de lunes a domingo)');

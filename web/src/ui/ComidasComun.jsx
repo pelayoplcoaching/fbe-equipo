@@ -304,7 +304,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   const plan = planVigente(planes, dia);
   const recargar = () => { menu.recargar(true); diasSin.recargar(true); fotos.recargar(true); };
   // (belleza 584) «Rellenar la semana» rellena delante de ti: cuando llega el menú nuevo, el punto de cada día con comidas
-  // cae en su sitio, uno detrás de otro (una vez)
+  // cae en su sitio, uno detrás de otro (una vez; si el menú nuevo no llega en cuatro segundos, ya no se espera)
   const [cae, setCae] = useState(false);
   const esperaCae = useRef(false);
   useEffect(() => {
@@ -378,7 +378,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(hoja.e.fecha, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.e.toma, entrada: hoja.e }) : null} />}
       {hoja?.tipo === 'foto' && <HojaFotoPlato atletaId={atletaId} fecha={hoja.entrada?.fecha || dia} toma={hoja.toma} entrada={hoja.entrada} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja?.tipo === 'fuera' && <HojaFuera atletaId={atletaId} fecha={dia} toma={hoja.toma} tomas={recetario.tomas} plan={plan} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
-      {hoja === 'rellenar' && <HojaRellenar atletaId={atletaId} lunes={lunes} entradas={entradas} recetario={recetario} diasSin={diasSin.datos || []} planes={planes} esCoach={esCoach} alCerrar={() => setHoja(null)} alGuardado={() => { esperaCae.current = true; recargar(); }} />}
+      {hoja === 'rellenar' && <HojaRellenar atletaId={atletaId} lunes={lunes} entradas={entradas} recetario={recetario} diasSin={diasSin.datos || []} planes={planes} esCoach={esCoach} alCerrar={() => setHoja(null)} alGuardado={() => { esperaCae.current = true; setTimeout(() => { esperaCae.current = false; }, 4000); recargar(); }} />}
       {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} alCerrar={() => setHoja(null)} />}
       {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
     </div>
