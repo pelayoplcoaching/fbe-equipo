@@ -482,7 +482,8 @@ export async function probarPulido3({ navegador, check, base = 'http://localhost
         o.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
         setTimeout(() => { o.disconnect(); ok(vistas); }, 10000);
       }));
-      check(clases.includes('toast saliendo') && clases.at(-1) === '(nada)', `el aviso flotante sale por abajo al acabar su tiempo, en vez de desaparecer de golpe (${clases.join(' → ')})`);
+      check(clases.some((c) => /^toast saliendo( |$)/.test(c)) && clases.at(-1) === '(nada)',   // (v0.302: el aviso con botón lleva además su clase de la cuenta atrás)
+        `el aviso flotante sale por abajo al acabar su tiempo, en vez de desaparecer de golpe (${clases.join(' → ')})`);
       await ctx.close();
     }
     {
