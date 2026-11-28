@@ -35,7 +35,8 @@ export function perezoso(cargar, nombre, { mientras } = {}) {
         </div></div>
       );
     }
-    return mientras === undefined ? <div class="contenido"><Siluetas forma="lista" n={4} texto="Cargando" /></div> : mientras;
+    // (v0.296) «mientras» también puede ser una función de lo que recibe la pantalla (para una espera que ya responda)
+    return mientras === undefined ? <div class="contenido"><Siluetas forma="lista" n={4} texto="Cargando" /></div> : typeof mientras === 'function' ? mientras(props) : mientras;
   }
   Perezoso.precargar = () => pedir().then(() => true, () => false);
   return Perezoso;

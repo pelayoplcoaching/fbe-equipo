@@ -646,6 +646,8 @@ if (parte(PRINCIPAL)) try {
   check((await bienvenida.locator('h2').textContent()) === 'Hola, Lucía', 'la primera vez le da la bienvenida por su nombre');
   await revisar('bienvenida');
   for (let i = 0; i < 3; i++) await bienvenida.getByRole('button', { name: 'Siguiente' }).click();
+  // (en las pruebas, «Tu primera sesión te espera» sale solo si se pide: así no tapa a las que cierran la bienvenida y siguen)
+  await p.evaluate(() => localStorage.setItem('fbe-probar-primera', '1'));
   await bienvenida.getByRole('button', { name: 'Empezar' }).click();
   await bienvenida.waitFor({ state: 'detached' });
   // (belleza 476, v0.295) al acabar: «Tu primera sesión te espera», con su ficha y el botón que lleva a ella
@@ -655,6 +657,7 @@ if (parte(PRINCIPAL)) try {
   await revisar('primera-sesion');
   await primera.getByRole('button', { name: 'Ver mi día' }).click();
   await primera.waitFor({ state: 'detached' });
+  await p.evaluate(() => localStorage.removeItem('fbe-probar-primera'));
   await p.locator('.titular h2').waitFor();
   check((await p.locator('.titular h2').textContent()) === 'Torso A', 'entra directamente a su primera sesión');
   check((await p.locator('.primeros-pasos .separa').textContent()).includes('1 de 10') && await p.locator('.primeros-pasos li', { hasText: 'Rellena tu cuestionario inicial' }).count() === 1,

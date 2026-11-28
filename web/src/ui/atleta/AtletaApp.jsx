@@ -82,10 +82,13 @@ const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], 
 // (belleza 484, v0.295) si se abre sin ir a ningún sitio (sin dirección: así abre la app instalada; o en la misma pestaña
 // que se dejó: el navegador la recuerda) antes de 15 minutos de haberla dejado, donde estabas. vuelta: donde se deja
 // apuntada la altura que hay que recuperar.
-function tabInicial(tabs, vuelta = null) {
+// (con un navegador automático, solo si la prueba lo pide con «fbe-probar-donde»: las pruebas de siempre vuelven a abrir la
+// app contando con que sale Hoy)
+const pideDonde = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-donde') === '1'; } catch { return true; } };
+function tabInicial(tabs, vuelta = null, de = '') {
   const h = (typeof location !== 'undefined' ? location.hash : '').slice(1);
-  if (vuelta && typeof document !== 'undefined' && !document.documentElement.hasAttribute('data-de-fuera') && !/[?&]accion=/.test(location.search)) {
-    const d = dondeEstabas(tabs.map(([t]) => t));
+  if (vuelta && typeof document !== 'undefined' && pideDonde() && !document.documentElement.hasAttribute('data-de-fuera') && !/[?&]accion=/.test(location.search)) {
+    const d = dondeEstabas(tabs.map(([t]) => t), undefined, undefined, de);
     if (d && (!h || h === d.tab)) { vuelta.y = d.y; return d.tab; }
   }
   // (v0.246) «#hoy/<clave>»: el aviso de FBE Esencial que abrió la app. Se guarda para la ayuda de Hoy, que carga después
@@ -144,7 +147,7 @@ export function AtletaApp() {
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');
   const vuelta = useRef({ y: 0 });
-  const [tab, setTab] = useState(() => tabInicial(TABS, propio ? null : vuelta.current));
+  const [tab, setTab] = useState(() => tabInicial(TABS, propio ? null : vuelta.current, atleta.id));
   // (484) y a la misma altura, en cuanto la pantalla tiene ese largo (como mucho, 2 s)
   useEffect(() => {
     const y = vuelta.current.y;
@@ -165,7 +168,7 @@ export function AtletaApp() {
   const dondeAhora = useRef({ tab, sesion: false });
   useEffect(() => {
     if (propio) return undefined;
-    const apuntar = (e) => { if ((e.type === 'pagehide' || document.visibilityState === 'hidden') && !dondeAhora.current.sesion) apuntarDonde(dondeAhora.current.tab, window.scrollY); };
+    const apuntar = (e) => { if ((e.type === 'pagehide' || document.visibilityState === 'hidden') && !dondeAhora.current.sesion) apuntarDonde(dondeAhora.current.tab, window.scrollY, undefined, atleta.id); };
     document.addEventListener('visibilitychange', apuntar);
     window.addEventListener('pagehide', apuntar);
     return () => { document.removeEventListener('visibilitychange', apuntar); window.removeEventListener('pagehide', apuntar); };

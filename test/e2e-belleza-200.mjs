@@ -238,10 +238,18 @@ export async function probarBelleza200({ navegador, check, base = 'http://localh
   try {
     p = await fuera.newPage();
     p.on('pageerror', (e) => errores.push(e.message));
-    await p.addInitScript(() => { try { localStorage.setItem('fbe-probar-cielo', 'amanecer'); } catch { /* */ } });
+    // (desde la v0.294 la puerta es la noche a toda pantalla, con su imagen; el cielo de la hora queda para quien entra sin
+    // imágenes: aquí, con «ahorro de datos»)
+    await p.addInitScript(() => {
+      try {
+        localStorage.setItem('fbe-probar-cielo', 'amanecer');
+        const red = { saveData: true, effectiveType: '4g', addEventListener() {}, removeEventListener() {} };
+        Object.defineProperty(Navigator.prototype, 'connection', { get: () => red, configurable: true });
+      } catch { /* */ }
+    });
     await p.goto(`${base}/?demo`);
     await p.locator('.acceso-caja').first().waitFor();
-    check(await p.locator('.app > .acceso-cielo.cielo-amanecer .cielo-sol').count() === 1, 'al entrar, el cielo de la hora (el amanecer)');
+    check(await p.locator('.app > .acceso-cielo.cielo-amanecer .cielo-sol').count() === 1 && await p.locator('.app.pta-noche').count() === 0, 'al entrar sin imágenes (con «ahorro de datos»), el cielo de la hora (el amanecer)');
     check(await p.evaluate(() => getComputedStyle(document.querySelector('.acceso-cielo .cielo-sol')).animationName) === 'none', 'con «reducir movimiento», quieto');
     await revisar('entrar');
     await foto('200-entrar');
