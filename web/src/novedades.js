@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.294': {
+    // (belleza 351-500, tanda I, primera parte: la puerta y activar la cuenta)
+    atleta: [
+      'Al entrar en tu cuenta, la puerta es nueva: el lobo bajo la luna a toda pantalla y, al entrar, la noche se abre a tu día.',
+      'Si la sesión se acaba sola, «Vuelve a entrar»: tu email ya va puesto y solo escribes la contraseña.',
+    ],
+    coach: [
+      'Al entrar con la verificación en dos pasos, el código va en seis casillas grandes: pegar lo rellena todo.',
+    ],
+  },
   '0.293': {
     // (belleza 351-500, tanda H, tercera parte: el gesto, a tu medida y el coach)
     atleta: [

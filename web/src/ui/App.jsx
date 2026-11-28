@@ -2,7 +2,8 @@ import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { Ilustracion } from './Ilustraciones.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { esPorSuCuenta } from '../logica/esencial.js';
-import { apuntarApp, appDe, olvidarPortada } from './app-movil.js';
+import { apuntarApp, appDe, olvidarPortada, caeLaNoche } from './app-movil.js';
+import { apuntarQuien, olvidarQuien } from './quien-entro.js';
 import { LOBO_CAJA, loboD } from './lobo-trazo.js';
 import { borrarTodoEnCurso } from './en-curso.js';
 import { borrarBorradores } from '../logica/mensajes.js';
@@ -301,7 +302,7 @@ export function App({ backend, api, cola }) {
     fijarPerfil: (p) => setEstado((e) => ({ ...e, perfil: p })),
     // Al cerrar sesión, este móvil deja de recibir las notificaciones de esa cuenta
     // (v0.54) y los borradores de los mensajes de este móvil
-    salir: async () => { if (backend.modo === 'supabase') await desactivarPush(api); quitarInsignia(); olvidarPortada(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
+    salir: async () => { caeLaNoche(); if (backend.modo === 'supabase') await desactivarPush(api); quitarInsignia(); olvidarPortada(); olvidarQuien(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
     reiniciarDemo: () => { backend.reiniciar?.(); olvidarRecuerdos(); ultimoUid.current = undefined; resolver(true); },
     // Modo atleta del coach (v0.37)
     propioCoach: estado.fase === 'coach' ? estado.propio || null : null,
@@ -320,6 +321,8 @@ export function App({ backend, api, cola }) {
   useEffect(() => {
     if (estado.fase !== 'atleta' && estado.fase !== 'coach') return;
     apuntarApp(appDe(estado.fase === 'atleta' && esPorSuCuenta(estado.atleta)), { recordar: backend.modo !== 'demo' });
+    // (belleza 455 y 464, v0.294) y quién ha entrado (su email y su nombre de pila), por si la sesión se acaba sin «Cerrar sesión»
+    if (backend.modo !== 'demo') apuntarQuien(backend.auth.sesion()?.user.email, estado.perfil?.nombre);
   }, [estado.fase, estado.atleta?.id]);
   // (pulido 2.1) Las fotos de perfil que aún van enteras se aligeran una vez, en segundo plano (el coach, las de todos;
   // un atleta, la suya). Sin la migración 047 no hace nada. Si aligera alguna, el perfil propio se vuelve a leer

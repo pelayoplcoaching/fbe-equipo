@@ -1,6 +1,6 @@
 # Clases con estilos en varios archivos a propósito (test/clases.test.mjs). Una por línea: «clase: archivos».
-acceso: diseno.css estilos.css imagenes.css
-acceso-caja: diseno.css estilos.css imagenes.css
+acceso: diseno.css estilos.css imagenes.css puerta.css
+acceso-caja: diseno.css estilos.css imagenes.css puerta.css
 acceso-cielo: belleza-c.css belleza.css
 acceso-paso: diseno.css imagenes.css
 accion-fila: diseno.css estilos.css pulido.css
@@ -33,6 +33,7 @@ album-t: equipo-belleza.css personal.css
 alerta: atletas-lista.css color-capa.css diseno.css estilos.css revision.css visual.css
 alerta-temprana: imagenes.css personal.css
 alertas: diseno.css estilos.css
+alta-clave: alta.css puerta.css
 altas: belleza.css estilos.css
 amb-ficha: ambas-b.css vista-c.css
 amb-podio: ambas-j.css vista-c.css
@@ -50,7 +51,7 @@ aniversario: estilos.css imagenes.css personal.css
 antes-de-empezar: apuntes.css imagenes.css
 ap-historia: apuntes.css imagenes.css
 apagada: diseno.css estilos.css
-app: belleza-b.css belleza-c.css belleza.css diseno.css estilos.css imagenes.css visual.css
+app: belleza-b.css belleza-c.css belleza.css diseno.css estilos.css imagenes.css puerta.css visual.css
 apuntado: diseno.css estilos.css
 apunte-ondas: apuntes.css belleza.css
 apunte-texto: apuntes.css visual.css
@@ -76,7 +77,7 @@ atletas-tabla: atletas-lista.css diseno.css estilos.css
 audio-pildora: apuntes.css imagenes.css
 autoevaluacion-coach: diseno.css estilos.css
 avance: diseno.css estilos.css
-avatar: atletas-lista.css belleza.css diseno.css equipo-belleza.css estilos.css perfil.css personal.css
+avatar: atletas-lista.css belleza.css diseno.css equipo-belleza.css estilos.css perfil.css personal.css puerta.css
 avatar-ampliable: estilos.css perfil.css
 avatar-coach: estilos.css personal.css
 avatar-estado: belleza.css diseno.css estilos.css
@@ -621,7 +622,7 @@ malo: diseno.css estilos.css
 mantener: diseno.css estilos.css
 mapa-muscular: ambas-i.css belleza-a.css diseno.css estilos.css progreso-visual-2.css
 mapa-oro: ambas-i.css progreso-visual-2.css
-marca: belleza.css diseno.css estilos.css vista-c.css
+marca: belleza.css diseno.css estilos.css puerta.css vista-c.css
 marca-cumple: diseno.css estilos.css
 marca-dia: diseno.css estilos.css
 marca-fila: diseno.css estilos.css

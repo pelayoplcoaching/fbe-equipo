@@ -127,6 +127,8 @@ export function instalarTacto(d = typeof document !== 'undefined' ? document : n
           // (al dejar de guardar, un «hecho» breve; si vuelve a guardar o desaparece, se quita)
           if (el.hasAttribute('data-guardando')) { clearTimeout(sinHecho.get(el)); el.removeAttribute('data-hecho'); continue; }
           if (c.oldValue == null) continue;
+          // (v0.294) si lo que ha vuelto es un error (está a la vista en su formulario), no hay «hecho» que enseñar
+          if (el.closest('form, .hoja')?.querySelector('.error[role="alert"]')) continue;
           el.setAttribute('data-hecho', '');
           sinHecho.set(el, setTimeout(() => { el.removeAttribute('data-hecho'); sinHecho.delete(el); }, 1100));
         } else if (c.attributeName === 'aria-invalid') {

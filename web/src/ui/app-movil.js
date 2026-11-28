@@ -36,3 +36,20 @@ export function apuntarCumple(personal) {
   } catch { /* sin almacenamiento: la portada de siempre */ }
 }
 export function olvidarPortada() { try { localStorage.removeItem(CLAVE_CUMPLE); } catch { /* */ } }
+
+// (belleza 465, v0.294) Cerrar sesión, con su gesto: la noche cae (un telón desde arriba) y debajo vuelve la puerta. Se
+// retira cuando la puerta ya está pintada (como mucho, 5 s). Con «reducir movimiento» no se ve (lo decide la hoja de estilos).
+export function caeLaNoche() {
+  try {
+    if (typeof document === 'undefined' || document.querySelector('.pta-cae')) return;
+    const t = document.createElement('div');
+    t.className = 'pta-cae';
+    t.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(t);
+    const t0 = Date.now();
+    const mira = setInterval(() => {
+      const pasado = Date.now() - t0;
+      if ((pasado > 450 && document.querySelector('.acceso')) || pasado > 5000) { clearInterval(mira); t.classList.add('pta-cae-fuera'); setTimeout(() => t.remove(), 450); }
+    }, 100);
+  } catch { /* sin gesto: la puerta, como siempre */ }
+}

@@ -1,42 +1,170 @@
 /* Belleza 451-500 (tanda I): la puerta (entrar en tu cuenta), la primera vez y lo que viene de fuera. Solo ASCII;
    colores, medidas, radios y tiempos por tokens; nada se mueve sin parar y, con "reducir movimiento", queda quieto.
-   Las clases nuevas llevan acc- y van con el trozo de la entrada (ui/Entrada.jsx); lo que pisa reglas de antes lleva
+   Las clases nuevas llevan pta- y van con el trozo de la entrada (ui/Entrada.jsx); lo que pisa reglas de antes lleva
    :not(#n) tres veces. */
 
 /* ===================================================================== (v0.294) La puerta */
 
 /* 451 - La noche, a toda pantalla: el dibujo (el lobo bajo la luna; al activar, la puerta del gimnasio) ocupa la pantalla
    entera y se queda quieto; el formulario va abajo, en una hoja de cristal que sube por encima al deslizar */
-.app.acc-noche:not(#n):not(#n):not(#n) { --aire: 0px; --noche: 0px; --acc-filo-marca: 0 0 0 var(--filo-fino) color-mix(in srgb, var(--blanco) 16%, transparent); position: relative; min-height: 100dvh; padding-inline: 0; overflow-x: clip; background: var(--tinta-noche); }
-.acc-fondo { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; pointer-events: none; }
-.app.acc-noche > .acceso:not(#n):not(#n):not(#n) { position: relative; z-index: 1; min-height: 100dvh; align-content: end; justify-items: stretch; padding: 0; padding-top: calc(env(safe-area-inset-top, 0px) + min(38dvh, 20rem)); }
-.app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { width: 100%; max-width: 30rem; margin: 0 auto; padding: var(--esp-24) var(--esp-22) calc(env(safe-area-inset-bottom, 0px) + var(--esp-22));
+.app.pta-noche:not(#n):not(#n):not(#n) { --aire: 0px; --noche: 0px; --pta-filo-marca: 0 0 0 var(--filo-fino) color-mix(in srgb, var(--blanco) 16%, transparent); position: relative; min-height: 100dvh; padding-inline: 0; overflow-x: clip; background: var(--tinta-noche); }
+.pta-fondo:not(#n):not(#n):not(#n) { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; pointer-events: none; }
+.app.pta-noche > .acceso:not(#n):not(#n):not(#n) { position: relative; z-index: 1; min-height: 100dvh; align-content: end; justify-items: stretch; padding: 0; padding-top: calc(env(safe-area-inset-top, 0px) + min(38dvh, 20rem)); }
+.app.pta-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n), .pta-telon > .pta-baja:not(#n):not(#n):not(#n) { width: 100%; max-width: 30rem; margin: 0 auto; padding: var(--esp-24) var(--esp-22) calc(env(safe-area-inset-bottom, 0px) + var(--esp-22));
   border-radius: var(--r-24) var(--r-24) 0 0; background: var(--vidrio-hoja); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); box-shadow: var(--sombra-hoja); }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .app.pta-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n), .pta-telon > .pta-baja:not(#n):not(#n):not(#n) { background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 /* (la marca, arriba a la izquierda, sobre el cielo: donde la lleva tambien la bienvenida del dia) */
-.acc-marca { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + var(--esp-18)); left: max(var(--esp-22), env(safe-area-inset-left, 0px)); color: var(--blanco); font-size: var(--letra-18); text-shadow: 0 0 var(--esp-12) var(--tinta-noche), 0 0 var(--esp-4) var(--tinta-noche); }
-.acc-marca .marca { gap: var(--esp-10); color: inherit; }
-.acc-marca .marca img { width: var(--esp-32); height: var(--esp-32); border-radius: var(--r-10); box-shadow: var(--acc-filo-marca); }
+.pta-marca:not(#n):not(#n):not(#n) { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + var(--esp-18)); left: max(var(--esp-22), env(safe-area-inset-left, 0px)); color: var(--blanco); font-size: var(--letra-18); text-shadow: 0 0 var(--esp-12) var(--tinta-noche), 0 0 var(--esp-4) var(--tinta-noche); }
+.pta-marca .marca:not(#n):not(#n):not(#n) { gap: var(--esp-10); color: inherit; }
+.pta-marca .marca img:not(#n):not(#n):not(#n) { width: var(--esp-32); height: var(--esp-32); border-radius: var(--r-10); box-shadow: var(--pta-filo-marca); }
 @media (prefers-reduced-motion: no-preference) {
-  .acc-fondo { animation: acc-asienta var(--mov-pausado) var(--curva-llega) both; transform-origin: 50% 20%; }
-  .app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { animation: acc-sube var(--mov-lento) var(--curva-llega) both; }
+  .pta-fondo:not(#n):not(#n):not(#n) { animation: pta-asienta var(--mov-pausado) var(--curva-llega) both; transform-origin: 50% 20%; }
+  .app.pta-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { animation: pta-sube var(--mov-lento) var(--curva-llega) both; }
 }
-@keyframes acc-asienta { from { transform: scale(1.06); } }
-@keyframes acc-sube { from { transform: translateY(var(--esp-40)); } }
-@media (forced-colors: active) { .acc-fondo { display: none; } }
+@keyframes pta-asienta { from { transform: scale(1.06); } }
+@keyframes pta-sube { from { transform: translateY(var(--esp-40)); } }
+@media (forced-colors: active) { .pta-fondo:not(#n):not(#n):not(#n) { display: none; } }
 
 /* 462 - En el ordenador (y en horizontal), dos mitades: la noche a un lado y el formulario al otro */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .acc-fondo { right: 50%; width: 50%; object-position: 50% 8%; }
-  .app.acc-noche:not(#n):not(#n):not(#n) { background: var(--fondo); }
-  .app.acc-noche > .acceso:not(#n):not(#n):not(#n) { margin-left: 50%; padding: var(--esp-48) var(--esp-32); align-content: center; justify-items: center; }
-  .app.acc-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n) { max-width: 27.5rem; padding: var(--esp-32) var(--esp-32) var(--esp-28); border-radius: var(--r-24); background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .acc-marca { top: var(--esp-32); left: var(--esp-32); }
+  .pta-fondo:not(#n):not(#n):not(#n) { right: 50%; width: 50%; object-position: 50% 8%; transform-origin: 100% 20%; }
+  .app.pta-noche:not(#n):not(#n):not(#n) { background: var(--fondo); }
+  .app.pta-noche > .acceso:not(#n):not(#n):not(#n) { margin-left: 50%; padding: var(--esp-48) var(--esp-32); align-content: center; justify-items: center; }
+  .app.pta-noche > .acceso > .acceso-caja:not(#n):not(#n):not(#n), .pta-telon > .pta-baja:not(#n):not(#n):not(#n) { max-width: 27.5rem; padding: var(--esp-32) var(--esp-32) var(--esp-28); border-radius: var(--r-24); background: var(--hoja); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pta-marca:not(#n):not(#n):not(#n) { top: var(--esp-32); left: var(--esp-32); }
 }
 
 /* 456 - Al entrar, la puerta se abre sin fotograma gris: la noche se queda puesta hasta que lo siguiente esta pintado y
    entonces se retira (la pone y la quita el codigo) */
-.acc-telon { position: fixed; inset: 0; z-index: var(--capa-encima); overflow: hidden; background: var(--tinta-noche); pointer-events: none; }
-.acc-telon > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
-.acc-telon.acc-telon-fuera { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) { .acc-telon { transition: opacity var(--mov-lento) var(--curva-casa); } }
+.pta-telon:not(#n):not(#n):not(#n) { position: fixed; inset: 0; z-index: var(--capa-encima); overflow: hidden; background: var(--tinta-noche); pointer-events: none; }
+.pta-telon > img:not(#n):not(#n):not(#n) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.pta-telon.pta-telon-fuera:not(#n):not(#n):not(#n) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .pta-telon:not(#n):not(#n):not(#n) { transition: opacity var(--mov-lento) var(--curva-casa); } }
+
+/* 456 - ... y la tarjeta baja: una copia de la hoja (la pone el codigo en el telon, en el sitio exacto de la de verdad) se
+   va por abajo. Con "reducir movimiento" no hay copia: solo la noche. */
+.pta-telon > .pta-baja:not(#n):not(#n):not(#n) { position: fixed; display: grid; gap: var(--esp-18); max-width: none; margin: 0; overflow: hidden; animation: pta-baja var(--mov-lento) var(--curva-casa) both; }
+@keyframes pta-baja { to { transform: translateY(112%); } }
+
+/* 456 - "Entrar" se llena mientras entra y, al entrar, se vuelve su marca */
+.pta-entrar:not(#n):not(#n):not(#n) { position: relative; overflow: hidden; }
+.pta-entrar:not(#n):not(#n):not(#n):is(.pta-entrando, .pta-hecho):disabled { opacity: 1; }
+.pta-llena:not(#n):not(#n):not(#n) { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: color-mix(in srgb, var(--blanco) 22%, transparent); pointer-events: none; }
+.pta-entrando > .pta-llena:not(#n):not(#n):not(#n) { transform: scaleX(.9); }
+.pta-hecho > .pta-llena:not(#n):not(#n):not(#n) { transform: scaleX(1); }
+.pta-entrar-t:not(#n):not(#n):not(#n) { position: relative; }
+.pta-entrar.pta-hecho > svg:not(#n):not(#n):not(#n) { position: relative; width: var(--ico-26); height: var(--ico-26); }
+@media (prefers-reduced-motion: no-preference) {
+  .pta-entrando > .pta-llena:not(#n):not(#n):not(#n) { animation: pta-llena 2.4s var(--curva-llega) both; }
+  .pta-entrar.pta-hecho > svg:not(#n):not(#n):not(#n) { animation: pta-marca var(--mov-medio) var(--curva-rebote) both; }
+}
+@keyframes pta-llena { from { transform: scaleX(.04); } }
+@keyframes pta-marca { from { transform: scale(.4); } }
+
+/* 454 - Los campos, con su icono delante y la etiqueta dentro, que sube al entrar en el campo o al escribir */
+.pta-marco:not(#n):not(#n):not(#n) { position: relative; display: block; }
+.pta-marco > .pta-entrada:not(#n):not(#n):not(#n) { width: 100%; min-height: calc(var(--esp-48) + var(--esp-8)); padding: var(--esp-22) var(--esp-14) var(--esp-6) calc(var(--esp-40) + var(--esp-4)); }
+.pta-marco.alta-clave > .pta-entrada:not(#n):not(#n):not(#n) { padding-right: calc(var(--esp-48) + var(--esp-4)); }
+.pta-ico:not(#n):not(#n):not(#n) { position: absolute; left: var(--esp-14); top: 50%; display: grid; transform: translateY(-50%); color: var(--tinta-3); pointer-events: none; }
+.pta-ico > svg:not(#n):not(#n):not(#n) { width: var(--ico-20); height: var(--ico-20); }
+.pta-marco:focus-within > .pta-ico:not(#n):not(#n):not(#n) { color: var(--morado); }
+.pta-etq:not(#n):not(#n):not(#n) { position: absolute; left: calc(var(--esp-40) + var(--esp-4)); top: 50%; max-width: calc(100% - var(--esp-48) - var(--esp-48)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  transform: translateY(-50%); transform-origin: 0 50%; font-size: var(--letra-16); font-weight: 500; line-height: 1.25; color: var(--tinta-3); pointer-events: none; }
+.pta-marco:focus-within > .pta-etq:not(#n):not(#n):not(#n), .pta-marco[data-lleno] > .pta-etq:not(#n):not(#n):not(#n) { transform: translateY(calc(-50% - var(--esp-12))) scale(.76); font-weight: 600; color: var(--tinta-2); }
+.pta-entrada:-webkit-autofill ~ .pta-etq:not(#n):not(#n):not(#n) { transform: translateY(calc(-50% - var(--esp-12))) scale(.76); font-weight: 600; color: var(--tinta-2); }
+.pta-entrada:autofill ~ .pta-etq:not(#n):not(#n):not(#n) { transform: translateY(calc(-50% - var(--esp-12))) scale(.76); font-weight: 600; color: var(--tinta-2); }
+.pta-marco:not(:focus-within) > .pta-entrada:not(#n):not(#n):not(#n)::placeholder { color: transparent; }
+@media (prefers-reduced-motion: no-preference) { .pta-etq:not(#n):not(#n):not(#n) { transition: transform var(--mov-rapido) var(--curva-casa), color var(--mov-rapido) var(--curva-casa); } }
+
+/* 457 - Si la contrasena no es: el campo tiembla una vez (lo escrito se queda) */
+.pta-tiembla > .pta-entrada:not(#n):not(#n):not(#n) { border-color: var(--alerta); }
+@media (prefers-reduced-motion: no-preference) { .pta-tiembla:not(#n):not(#n):not(#n) { animation: pta-tiembla var(--mov-lento) var(--curva-casa) both; } }
+@keyframes pta-tiembla { 20% { transform: translateX(calc(var(--esp-8) * -1)); } 40% { transform: translateX(var(--esp-8)); } 60% { transform: translateX(calc(var(--esp-4) * -1)); } 80% { transform: translateX(var(--esp-4)); } }
+
+/* 458 - El ojo se cierra y se abre al tocarlo; el aviso de las mayusculas, en pastilla */
+@media (prefers-reduced-motion: no-preference) { .pta-ojo-vivo > svg:not(#n):not(#n):not(#n) { animation: pta-parpadea var(--mov-medio) var(--curva-casa) both; } }
+@keyframes pta-parpadea { 0% { transform: scaleY(1); } 45% { transform: scaleY(.1); } 100% { transform: scaleY(1); } }
+.pta-pastilla:not(#n):not(#n):not(#n) { justify-self: start; padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--aviso-suave); color: var(--tinta); font-size: var(--letra-13); font-weight: 600; }
+.pta-pastilla > svg:not(#n):not(#n):not(#n) { flex: none; color: var(--aviso); }
+
+/* 460 - La contrasena nueva: el requisito se va marcando, punto a punto (el vacio es un aro; el lleno, un disco) */
+.pta-requisito:not(#n):not(#n):not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); }
+.pta-diez:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); color: var(--tinta-3); }
+.pta-punto:not(#n):not(#n):not(#n) { box-sizing: border-box; width: var(--esp-8); height: var(--esp-8); border: var(--filo-fino) solid currentColor; border-radius: 50%; }
+.pta-punto-si:not(#n):not(#n):not(#n) { border-color: var(--morado); background: var(--morado); }
+.pta-diez > svg:not(#n):not(#n):not(#n) { width: var(--ico-16); height: var(--ico-16); color: var(--ok); visibility: hidden; }
+.pta-diez[data-ok] > svg:not(#n):not(#n):not(#n) { visibility: visible; }
+.pta-diez[data-ok] > .pta-punto-si:not(#n):not(#n):not(#n) { border-color: var(--ok); background: var(--ok); }
+@media (prefers-reduced-motion: no-preference) { .pta-diez[data-ok] > svg:not(#n):not(#n):not(#n) { animation: pta-marca var(--mov-medio) var(--curva-rebote) both; } }
+
+/* 461 - El codigo de dos pasos, en seis casillas grandes (debajo hay un solo campo de verdad, que no se ve) */
+.pta-casillas:not(#n):not(#n):not(#n) { position: relative; display: block; }
+.pta-casillas-fila:not(#n):not(#n):not(#n) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--esp-8); }
+.pta-casilla:not(#n):not(#n):not(#n) { display: grid; place-items: center; min-height: calc(var(--esp-48) + var(--esp-8)); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja);
+  font-size: var(--letra-24); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--tinta); }
+.pta-casilla-si:not(#n):not(#n):not(#n) { border-color: var(--tinta-3); }
+.pta-casillas[data-llenas] .pta-casilla:not(#n):not(#n):not(#n) { border-color: var(--morado); }
+.pta-casilla-aqui:not(#n):not(#n):not(#n) { outline: var(--filo-marca) solid var(--foco); outline-offset: calc(var(--filo-fino) * -1); }
+.pta-casillas-campo:not(#n):not(#n):not(#n) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: var(--letra-16); }
+.pta-tiembla .pta-casillas .pta-casilla:not(#n):not(#n):not(#n) { border-color: var(--alerta); }
+
+/* 459 - "Revisa tu correo": su dibujo (el sobre con el sello del lobo), los pasos uno debajo de otro y "Reenviar" con su
+   cuenta atras a la vista (el boton se va llenando segundo a segundo) */
+.pta-dibujo:not(#n):not(#n):not(#n) { display: block; width: min(60%, 13.75rem); height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: var(--r-24); object-fit: cover; }
+.pta-lista:not(#n):not(#n):not(#n) { display: grid; gap: var(--esp-12); margin: 0; padding: 0; list-style: none; }
+.pta-lista > li:not(#n):not(#n):not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-12); align-items: start; }
+.pta-lista > li > svg:not(#n):not(#n):not(#n) { box-sizing: content-box; width: var(--ico-18); height: var(--ico-18); padding: var(--esp-6); border-radius: var(--r-10); background: var(--morado-suave); color: var(--morado); }
+.pta-lista > li > p:not(#n):not(#n):not(#n) { margin: 0; align-self: center; }
+.pta-a-quien:not(#n):not(#n):not(#n) { margin: 0; overflow-wrap: anywhere; }
+.pta-reenviar:not(#n):not(#n):not(#n) { position: relative; overflow: hidden; }
+.pta-reenviar:not(#n):not(#n):not(#n).pta-espera:disabled { opacity: 1; color: var(--tinta-2); }
+.pta-reenviar > .pta-llena:not(#n):not(#n):not(#n) { transform: scaleX(calc(1 - var(--pta-queda, 1))); background: var(--acento-a22); }
+@media (prefers-reduced-motion: no-preference) { .pta-espera > .pta-llena:not(#n):not(#n):not(#n) { transition: transform var(--mov-pausado) linear; } }
+
+/* 463 - La demo, presentable: su cinta y cada persona en su ficha, con el avatar de su color y su papel en una pastilla */
+.pta-cinta:not(#n):not(#n):not(#n) { display: inline-block; margin-right: var(--esp-6); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--oro-300); color: var(--oro-900); font-size: var(--letra-12); font-weight: 800; font-stretch: 112%; letter-spacing: .04em; }
+.pta-persona:not(#n):not(#n):not(#n) { background: var(--hoja); }
+.pta-persona:not(#n):not(#n):not(#n) > .avatar { background: var(--av); color: var(--blanco); }
+.pta-persona-t:not(#n):not(#n):not(#n) { display: grid; gap: var(--esp-2); min-width: 0; }
+.pta-papel:not(#n):not(#n):not(#n) { display: inline-block; margin-right: var(--esp-2); padding: 0 var(--esp-6); border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-weight: 700; }
+
+/* 464 - Con la sesion caducada, "Vuelve a entrar": tu nombre, con su inicial */
+.pta-quien:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); margin: 0; font-weight: 650; color: var(--tinta-2); }
+.pta-quien > .avatar:not(#n):not(#n):not(#n) { width: var(--esp-28); height: var(--esp-28); font-size: var(--letra-13); --av: var(--morado); }
+
+/* 466 - El codigo de la invitacion: letra grande y ancha y, cuando tiene su forma, su marca dorada */
+.pta-codigo .pta-entrada:not(#n):not(#n):not(#n) { padding-right: var(--esp-48); font-size: var(--letra-18); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pta-codigo .pta-entrada:not(#n):not(#n):not(#n)::placeholder { font-weight: 500; letter-spacing: .04em; }
+.pta-vale:not(#n):not(#n):not(#n) { position: absolute; right: var(--esp-12); top: 50%; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); transform: translateY(-50%); border-radius: 50%; background: var(--oro-300); color: var(--oro-900); pointer-events: none; }
+.pta-vale > svg:not(#n):not(#n):not(#n) { width: var(--ico-18); height: var(--ico-18); stroke-width: 2.4; }
+@media (prefers-reduced-motion: no-preference) { .pta-vale:not(#n):not(#n):not(#n) { animation: pta-vale var(--mov-medio) var(--curva-rebote) both; } }
+@keyframes pta-vale { from { transform: translateY(-50%) scale(.3); } }
+
+/* 467 - "Hola, Marta": en cuanto el codigo vale y has escrito tu nombre */
+.pta-hola:not(#n):not(#n):not(#n) { margin: 0; font-size: var(--letra-18); font-weight: 750; font-stretch: 112%; color: var(--morado); }
+@media (prefers-reduced-motion: no-preference) { .pta-hola:not(#n):not(#n):not(#n) { animation: pta-hola var(--mov-medio) var(--curva-llega) both; } }
+@keyframes pta-hola { from { transform: translateY(var(--esp-8)); } }
+.pta-encuentras:not(#n):not(#n):not(#n) { font-weight: 600; color: var(--tinta); }
+
+/* 468 - Los pasos de activar, en tres tramos que se van encendiendo */
+.pta-pasos:not(#n):not(#n):not(#n) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.pta-paso:not(#n):not(#n):not(#n) { display: grid; gap: var(--esp-4); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
+.pta-paso-b:not(#n):not(#n):not(#n) { position: relative; display: block; height: var(--esp-4); overflow: hidden; border-radius: var(--r-pildora); background: var(--linea); }
+.pta-paso-b:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; inset: 0; transform: scaleX(0); transform-origin: 0 50%; border-radius: inherit; background: var(--morado); }
+.pta-paso-aqui:not(#n):not(#n):not(#n) { color: var(--tinta); }
+.pta-paso-aqui > .pta-paso-b:not(#n):not(#n):not(#n)::after { transform: scaleX(.3); }
+.pta-paso-si:not(#n):not(#n):not(#n) { color: var(--morado); }
+.pta-paso-si > .pta-paso-b:not(#n):not(#n):not(#n)::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) { .pta-paso-b:not(#n):not(#n):not(#n)::after { transition: transform var(--mov-medio) var(--curva-casa); } }
+
+/* 470 - Si el codigo no vale o esta usado: que ha pasado y, al lado, lo que se puede hacer */
+.pta-fallido:not(#n):not(#n):not(#n) { display: grid; gap: var(--esp-10); justify-items: start; }
+
+/* 465 - Cerrar sesion, con su gesto: la noche cae (un telon desde arriba, que pone el codigo) y debajo vuelve la puerta */
+.pta-cae:not(#n):not(#n):not(#n) { position: fixed; inset: 0; z-index: var(--capa-encima); background: var(--tinta-noche); pointer-events: none; }
+.pta-cae.pta-cae-fuera:not(#n):not(#n):not(#n) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pta-cae:not(#n):not(#n):not(#n) { animation: pta-cae var(--mov-lento) var(--curva-llega) both; transition: opacity var(--mov-lento) var(--curva-casa); }
+}
+@media (prefers-reduced-motion: reduce) { .pta-cae:not(#n):not(#n):not(#n) { display: none; } }
+@keyframes pta-cae { from { transform: translateY(-100%); } }

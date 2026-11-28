@@ -7166,6 +7166,14 @@ if (parte('v0.285: el repaso')) try {
   fallos++;
   console.log('  ✗ el repaso (v0.285):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// v0.294: la puerta (entrar en tu cuenta, recuperar la contraseña, la sesión caducada y activar la cuenta) (test/e2e-puerta.mjs)
+if (parte('v0.294: la puerta')) try {
+  const { probarPuerta } = await import('./e2e-puerta.mjs');
+  await probarPuerta({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la puerta (v0.294):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

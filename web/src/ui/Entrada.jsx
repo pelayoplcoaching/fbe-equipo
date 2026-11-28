@@ -3,8 +3,13 @@
 // «Activa tu cuenta»: con el enlace de la invitación, el código ya va puesto; si el email ya tiene cuenta, «Entrar» o «He
 // olvidado mi contraseña» (el código se aplica al entrar); si hay que confirmar el email, «Revisa tu correo» con «Reenviar
 // el enlace»; y, para FBE Esencial, por qué hace falta el consentimiento de salud.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, Marca, Icono, Hoja } from './comunes.jsx';
+import { vibrar } from './hapticos.js';
+import { nombreDePila } from '../logica/bienvenida.js';
+import { CampoPuerta, DiezPuntos, Casillas, Reenviar, DibujoCorreo, PersonaDemo, BarraPasos, useTiembla } from './Puerta.jsx';
+import { quienEntro } from './quien-entro.js';
+import { formaDelCodigo } from './entrada-codigo.js';
 import { guardarActivacionPendiente } from './App.jsx';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../legal-version.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
@@ -29,22 +34,33 @@ function errorDelEnlace() {
 
 
 // (alta, 5) La contraseña, con el ojo para verla y el aviso de las mayúsculas activadas
-export function CampoClave({ id, etiqueta, valor, alCambiar, nueva = false, ayuda = null }) {
+// (belleza 454, 457, 458 y 460; v0.294) con su candado delante y la etiqueta que sube al escribir; el ojo se cierra y se
+// abre al tocarlo; el aviso de las mayúsculas, en pastilla; si la contraseña no es, el campo tiembla una vez (sin borrar
+// lo escrito); y, al crear una, el requisito se va marcando con sus diez puntos.
+export function CampoClave({ id, etiqueta, valor, alCambiar, nueva = false, ayuda = null, fallo = 0, enfocar = false }) {
   const [ver, setVer] = useState(false);
+  const [tocado, setTocado] = useState(false);
   const [mayus, setMayus] = useState(false);
   const mirar = (e) => { try { setMayus(!!e.getModifierState?.('CapsLock')); } catch { /* */ } };
+  const marco = useTiembla(fallo);
+  const campo = useRef(null);
+  // (455) con el email ya puesto, el cursor va a la contraseña; y, si no es, vuelve a ella con lo escrito seleccionado
+  useEffect(() => { if (enfocar) { try { campo.current?.focus({ preventScroll: true }); } catch { /* */ } } }, []);
+  useEffect(() => { if (fallo) { try { campo.current?.focus({ preventScroll: true }); campo.current?.select(); } catch { /* */ } } }, [fallo]);
+  const describe = [mayus ? `${id}-mayus` : null, ayuda ? `${id}-ayuda` : null].filter(Boolean).join(' ') || undefined;
   return (
-    <div class="campo">
-      <label for={id}>{etiqueta}</label>
-      <span class="alta-clave">
-        <input id={id} class="entrada" type={ver ? 'text' : 'password'} autoComplete={nueva ? 'new-password' : 'current-password'} required minLength={nueva ? 10 : undefined}
+    <div class="campo pta-campo">
+      <span class="alta-clave pta-marco" ref={marco} data-lleno={valor ? '' : undefined}>
+        <span class="pta-ico" aria-hidden="true"><Icono n="candado" /></span>
+        <input id={id} ref={campo} class="entrada pta-entrada" type={ver ? 'text' : 'password'} autoComplete={nueva ? 'new-password' : 'current-password'} required minLength={nueva ? 10 : undefined}
           autoCapitalize="none" spellcheck={false} value={valor} onInput={(e) => alCambiar(e.currentTarget.value)} onKeyDown={mirar} onKeyUp={mirar} onBlur={() => setMayus(false)}
-          aria-describedby={mayus ? `${id}-mayus` : undefined} />
-        <button type="button" class="alta-ojo" aria-controls={id} aria-pressed={ver ? 'true' : 'false'} aria-label={ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'}
-          onClick={() => setVer(!ver)}><Icono n={ver ? 'ojo' : 'ojo-abierto'} /></button>
+          aria-describedby={describe} />
+        <label for={id} class="pta-etq">{etiqueta}</label>
+        <button type="button" class={`alta-ojo pta-ojo${tocado ? ' pta-ojo-vivo' : ''}`} aria-controls={id} aria-pressed={ver ? 'true' : 'false'} aria-label={ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'}
+          onClick={() => { setTocado(true); setVer(!ver); }}><Icono key={ver ? 'abierto' : 'cerrado'} n={ver ? 'ojo' : 'ojo-abierto'} /></button>
       </span>
-      {mayus && <span id={`${id}-mayus`} class="ayuda alta-mayus" role="status"><Icono n="alerta" width="14" height="14" /> Tienes las mayúsculas activadas.</span>}
-      {ayuda && <span class="ayuda">{ayuda}</span>}
+      {mayus && <span id={`${id}-mayus`} class="ayuda alta-mayus pta-pastilla" role="status"><Icono n="alerta" width="14" height="14" /> Tienes las mayúsculas activadas.</span>}
+      {ayuda && <span id={`${id}-ayuda`} class={`ayuda${nueva ? ' pta-requisito' : ''}`}>{nueva && <DiezPuntos n={valor.length} />}{ayuda}</span>}
     </div>
   );
 }
@@ -85,30 +101,93 @@ function useBarraNoche() {
 
 // (belleza 456, v0.294) Al entrar, la puerta se abre sin fotograma gris: la noche se queda puesta (un telón encima de todo,
 // con el mismo dibujo) hasta que lo siguiente está pintado (la bienvenida del día, que también es de noche, o Hoy con sus
-// datos) y entonces se retira. Como mucho, 4 s.
+// datos) y entonces se retira. Como mucho, 4 s. Y la tarjeta baja: una copia de la hoja (sin sus identificadores y sin la
+// contraseña: en su sitio van puntos) se va por abajo, con «Entrar» ya en ✓ si se entró por el botón.
+const quieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MARCA_HECHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function copiaDeLaHoja() {
+  const caja = document.querySelector('.pta-noche .acceso-caja');
+  if (!caja || quieto()) return null;
+  const r = caja.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const c = caja.cloneNode(true);
+  c.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  c.querySelectorAll('[for]').forEach((el) => el.removeAttribute('for'));
+  const de = caja.querySelectorAll('input');
+  c.querySelectorAll('input').forEach((el, i) => {
+    const largo = String(de[i]?.value || '').length;
+    el.removeAttribute('name'); el.setAttribute('autocomplete', 'off'); el.tabIndex = -1;
+    el.value = el.type === 'password' || de[i]?.autocomplete === 'current-password' ? '•'.repeat(Math.min(largo, 24)) : String(de[i]?.value || '');
+  });
+  const b = c.querySelector('.pta-entrar');
+  if (b && /pta-entrando|pta-hecho/.test(caja.querySelector('.pta-entrar')?.className || '')) { b.className = 'btn btn-primario btn-grande pta-entrar pta-hecho'; b.innerHTML = MARCA_HECHO; }
+  c.classList.add('pta-baja');
+  c.setAttribute('inert', '');
+  c.style.left = `${r.left}px`; c.style.top = `${r.top}px`; c.style.width = `${r.width}px`; c.style.height = `${r.height}px`;
+  return c;
+}
 export function telonDePuerta() {
   try {
-    if (document.querySelector('.acc-telon')) return;
+    if (document.querySelector('.pta-telon')) return;
     const t = document.createElement('div');
-    t.className = 'acc-telon';
+    t.className = 'pta-telon';
     t.setAttribute('aria-hidden', 'true');
-    const img = document.querySelector('img.acc-fondo');
+    const img = document.querySelector('img.pta-fondo');
     if (img?.currentSrc) { const c = document.createElement('img'); c.src = img.currentSrc; c.alt = ''; c.decoding = 'sync'; t.appendChild(c); }
+    const hoja = copiaDeLaHoja();
+    if (hoja) t.appendChild(hoja);
     document.body.appendChild(t);
     const t0 = Date.now();
     let hecho = false;
     const quitar = () => {
       if (hecho) return; hecho = true;
       clearInterval(mira); window.removeEventListener('fbe-siluetas-fuera', revisar);
-      t.classList.add('acc-telon-fuera');
+      t.classList.add('pta-telon-fuera');
       setTimeout(() => t.remove(), 420);
     };
-    // lo siguiente está pintado: la bienvenida del día, o la app sin siluetas de carga (y ya no la puerta)
-    const listo = () => !!document.querySelector('[data-bv]') || (!document.querySelector('.acc-noche, .acceso') && !!document.querySelector('nav.tabs') && !document.querySelector('.siluetas'));
+    // lo siguiente está pintado: la bienvenida del día, la app sin siluetas de carga (y ya no la puerta) u otra pantalla
+    // de la puerta (el código de dos pasos, vincular el código: la de antes ya no está); y la hoja ha tenido tiempo de bajar
+    const vieja = document.querySelector('.acceso');
+    const listo = () => (!hoja || Date.now() - t0 > 380) && (!!document.querySelector('[data-bv]') || (!vieja?.isConnected && !!document.querySelector('.acceso-caja'))
+      || (!document.querySelector('.pta-noche, .acceso') && !!document.querySelector('nav.tabs') && !document.querySelector('.siluetas')));
     const revisar = () => requestAnimationFrame(() => { if (listo() || Date.now() - t0 > 4000) quitar(); });
     const mira = setInterval(revisar, 120);
     window.addEventListener('fbe-siluetas-fuera', revisar);
   } catch { /* sin telón: entra como siempre */ }
+}
+
+const esEsencial = (backend, enlace = null) => backend?.variante === 'esencial' || !!enlace?.esencial || (typeof document !== 'undefined' && document.documentElement.dataset.app === 'esencial');
+
+// (belleza 451 a 453, v0.294) El marco de todas las pantallas de la puerta. La noche, a toda pantalla: el lobo bajo la luna
+// (al activar, la puerta del gimnasio) ocupa la pantalla entera y el formulario va abajo, sobre cristal. Y cada app, con su
+// nombre. Sin las imágenes (o con «ahorro de datos»), el marco de siempre.
+function Marco({ vista = 'entrar', esencial = false, alEnviar = null, fondoDeSiempre = false, children }) {
+  const idPuerta = vista === 'activar' ? 'puerta-gimnasio' : 'puerta-lobo';
+  const deNoche = hayImagen(idPuerta);
+  const nombre = esencial ? 'FBE Esencial' : 'FBE Equipo';
+  const Caja = alEnviar ? 'form' : 'div';
+  return (
+    <div class={`app${deNoche ? ' pta-noche' : ''}`} data-acc={vista}>
+      {deNoche ? (
+        <>
+          <Imagen key={idPuerta} id={idPuerta} clase="pta-fondo" tamanos="(min-width: 900px) and (min-aspect-ratio: 1/1) 50vw, 100vw" prioridad />
+          {/* (la marca, arriba a la izquierda, sobre el cielo: donde la lleva también la bienvenida del día) */}
+          <div class="pta-marca"><Marca nombre={nombre} /></div>
+        </>
+      ) : fondoDeSiempre ? (
+        <>
+          {/* (imágenes, bloque T) la noche de arriba: el lobo bajo la luna al entrar; la puerta del gimnasio al activar la cuenta */}
+          <Imagen key={vista === 'activar' ? 'activar' : 'acceso'} id={vista === 'activar' ? 'activar-fondo' : 'acceso-fondo'} clase="acceso-fondo" tamanos="(min-width: 700px) 480px, 85vw" prioridad />
+          {/* (v0.200) y encima, el cielo de la hora: la luz del amanecer o del atardecer, o las estrellas de la noche */}
+          <CieloHora clase="acceso-cielo" />
+        </>
+      ) : null}
+      <div class="acceso"><Caja class="acceso-caja" onSubmit={alEnviar || undefined}>
+        {!deNoche && <Marca nombre={nombre} />}
+        {children}
+      </Caja></div>
+    </div>
+  );
 }
 
 export function Acceso() {
@@ -121,6 +200,9 @@ export function Acceso() {
   const [ocupado, setOcupado] = useState(false);
   // (alta, 6) el email que ya escribió al activar, si resulta que ya tenía cuenta (para entrar o recuperar la contraseña)
   const [email, setEmail] = useState('');
+  // (belleza 455 y 464) si la sesión se acabó sin «Cerrar sesión», quien entró la última vez: su email ya puesto y el
+  // cursor en la contraseña
+  const [quien] = useState(quienEntro);
   const primera = !algunaVez() && modo !== 'demo';
   // (diseño, tanda 12) al cambiar de formulario se empieza arriba: si no, viniendo de una pantalla más larga, el título
   // del nuevo quedaba cortado
@@ -136,29 +218,10 @@ export function Acceso() {
   // (v0.249) «Ver como…» del panel de FBE Esencial: en la demo, «?como=tomas» entra directamente con esa persona
   useEffect(() => { if (modo === 'demo') { const m = /[?&]como=([a-z]{2,12})(&|$)/.exec(location.search); if (m) comoDemo(`${m[1]}@fbe.demo`); } }, []);
 
-  // (belleza 451 a 453, v0.294) La noche, a toda pantalla: el lobo bajo la luna (al activar, la puerta del gimnasio) ocupa
-  // la pantalla entera y el formulario va abajo, sobre cristal. Y cada app, con su nombre y su frase.
-  const idPuerta = vista === 'activar' ? 'puerta-gimnasio' : 'puerta-lobo';
-  const deNoche = hayImagen(idPuerta);
-  const esencial = backend.variante === 'esencial' || !!enlace?.esencial || (typeof document !== 'undefined' && document.documentElement.dataset.app === 'esencial');
+  const esencial = esEsencial(backend, enlace);
+  const deVuelta = !!quien && !email;
   return (
-    <div class={`app${deNoche ? ' acc-noche' : ''}`} data-acc={vista}>
-      {deNoche ? (
-        <>
-          <Imagen key={idPuerta} id={idPuerta} clase="acc-fondo" tamanos="(min-width: 900px) and (min-aspect-ratio: 1/1) 50vw, 100vw" prioridad />
-          {/* (la marca, arriba a la izquierda, sobre el cielo: donde la lleva también la bienvenida del día) */}
-          <div class="acc-marca"><Marca nombre={esencial ? 'FBE Esencial' : 'FBE Equipo'} /></div>
-        </>
-      ) : (
-        <>
-          {/* (imágenes, bloque T) la noche de arriba: el lobo bajo la luna al entrar; la puerta del gimnasio al activar la cuenta */}
-          <Imagen key={vista === 'activar' ? 'activar' : 'acceso'} id={vista === 'activar' ? 'activar-fondo' : 'acceso-fondo'} clase="acceso-fondo" tamanos="(min-width: 700px) 480px, 85vw" prioridad />
-          {/* (v0.200) y encima, el cielo de la hora: la luz del amanecer o del atardecer, o las estrellas de la noche */}
-          <CieloHora clase="acceso-cielo" />
-        </>
-      )}
-      <div class="acceso"><div class="acceso-caja">
-      {!deNoche && <Marca nombre={esencial ? 'FBE Esencial' : 'FBE Equipo'} />}
+    <Marco vista={vista} esencial={esencial} fondoDeSiempre>
       {vista === 'entrar' && (
         <>
           {/* (alta, 19) la primera vez en este móvil, lo primero: activar la cuenta con el código de la invitación */}
@@ -170,56 +233,63 @@ export function Acceso() {
             </section>
           )}
           <div class="pila-s">
-            <h1>Entra en tu cuenta</h1>
+            {/* (464) con la sesión caducada, «Vuelve a entrar», con tu nombre */}
+            {deVuelta && quien.nombre && <p class="pta-quien"><span class="avatar" aria-hidden="true">{quien.nombre.charAt(0).toUpperCase()}</span>{quien.nombre}</p>}
+            <h1>{deVuelta ? 'Vuelve a entrar' : 'Entra en tu cuenta'}</h1>
             <p class="lema">{esencial ? 'Tu plan de fuerza y el registro de cada serie.' : 'Tu programa y el registro de cada serie.'}</p>
           </div>
           {modo === 'demo' && (
-            <div class="pila">
-              <div class="nota">Esto es una demo con atletas ficticios. Elige con quién entrar:</div>
-              {(backend.variante === 'esencial' ? PERSONAS_ESENCIAL : PERSONAS_DEMO).map(([email, nombre, rol, ini]) => (
-                <button class="persona" key={email} onClick={() => comoDemo(email)}>
-                  <span class="avatar" aria-hidden="true">{ini}</span>
-                  <span><strong>{nombre}</strong><br /><span class="rol">{rol}</span></span>
-                  <Icono n="derecha" width="20" height="20" />
-                </button>
+            <div class="pila pta-demo">
+              {/* (463) la demo, presentable: su cinta y cada persona en su ficha */}
+              <div class="nota"><span class="pta-cinta">Demo</span> Esto es una demo con atletas ficticios. Elige con quién entrar:</div>
+              {(backend.variante === 'esencial' ? PERSONAS_ESENCIAL : PERSONAS_DEMO).map(([correo, nombre, rol, ini]) => (
+                <PersonaDemo key={correo} nombre={nombre} rol={rol} inicial={ini} alEntrar={() => comoDemo(correo)} />
               ))}
-              <button class="persona" onClick={() => setVista('activar')}>
-                <span class="avatar" aria-hidden="true">M</span>
-                <span><strong>Marta Gil</strong><br /><span class="rol">Atleta nueva: activa su cuenta con el código FBE-MARTA-7K3PQ</span></span>
-                <Icono n="derecha" width="20" height="20" />
-              </button>
+              <PersonaDemo nombre="Marta Gil" rol="Atleta nueva: activa su cuenta con el código FBE-MARTA-7K3PQ" inicial="M" alEntrar={() => setVista('activar')} />
             </div>
           )}
-          <FormEntrar setError={setError} error={error} ocupado={ocupado} setOcupado={setOcupado} irRecuperar={() => setVista('recuperar')} emailInicial={email} />
+          <FormEntrar setError={setError} error={error} ocupado={ocupado} setOcupado={setOcupado} irRecuperar={() => setVista('recuperar')}
+            emailInicial={email || (deVuelta ? quien.email : '')} alCursorEnClave={deVuelta} />
           {!primera && <div class="nota">¿Tienes un código de invitación? <button class="btn-texto" onClick={irActivar}>Activa tu cuenta</button></div>}
         </>
       )}
       {vista === 'activar' && <Activar volver={() => { setError(null); setVista('entrar'); }} codigoInicial={enlace?.codigo || null} esencial={!!enlace?.esencial}
         irEntrar={(e) => { setEmail(e || ''); setError(null); setVista('entrar'); }} irRecuperar={(e) => { setEmail(e || ''); setVista('recuperar'); }} />}
-      {vista === 'recuperar' && <Recuperar volver={() => setVista('entrar')} emailInicial={email} />}
-    </div></div></div>
+      {vista === 'recuperar' && <Recuperar volver={() => setVista('entrar')} emailInicial={email || (deVuelta ? quien.email : '')} />}
+    </Marco>
   );
 }
 
-function FormEntrar({ error, setError, ocupado, setOcupado, irRecuperar, emailInicial = '' }) {
+// (457) el email o la contraseña no son (y no otra cosa: sin cobertura, demasiados intentos…)
+const noSonLasClaves = (err) => err?.codigo === 'invalid_credentials' || /contrase\u00f1a incorrectos/i.test(String(err?.message || ''));
+
+function FormEntrar({ error, setError, ocupado, setOcupado, irRecuperar, emailInicial = '', alCursorEnClave = false }) {
   const { backend, modo } = useApp();
   const [email, setEmail] = useState(emailInicial || '');
   const [password, setPassword] = useState('');
+  const [fallo, setFallo] = useState(0);
+  // (456) «Entrar» se llena mientras entra y, al entrar, se vuelve ✓ (y la puerta se abre)
+  const [hecho, setHecho] = useState(false);
   async function enviar(e) {
     e.preventDefault();
     setError(null); setOcupado(true);
-    try { await backend.auth.entrar(email.trim(), password); } catch (err) { setError(err.message); } finally { setOcupado(false); }
+    try { await backend.auth.entrar(email.trim(), password); setHecho(true); }
+    catch (err) {
+      setError(err.message);
+      // (457) si la contraseña no es: el campo tiembla, un toque en la mano y lo escrito se queda
+      if (noSonLasClaves(err)) { setFallo((n) => n + 1); vibrar('aviso'); }
+    } finally { setOcupado(false); }
   }
   return (
     <form class="pila" onSubmit={enviar}>
       {error && <div class="error" role="alert">{error}</div>}
-      <div class="campo">
-        <label for="acc-email">Email</label>
-        <input id="acc-email" class="entrada" type="email" autoComplete="email" required value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
-      </div>
-      <CampoClave id="acc-pass" etiqueta="Contraseña" valor={password} alCambiar={setPassword}
+      <CampoPuerta id="acc-email" etiqueta="Email" icono="sobre" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellcheck={false} required valor={email} alCambiar={setEmail} />
+      <CampoClave id="acc-pass" etiqueta="Contraseña" valor={password} alCambiar={setPassword} fallo={fallo} enfocar={alCursorEnClave}
         ayuda={modo === 'demo' ? 'En la demo, la contraseña de todas las cuentas es «demo».' : null} />
-      <button class="btn btn-primario btn-grande" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
+      <button class={`btn btn-primario btn-grande pta-entrar${ocupado ? ' pta-entrando' : ''}${hecho ? ' pta-hecho' : ''}`} disabled={ocupado || hecho} aria-label={hecho ? 'Entrando…' : undefined}>
+        <span class="pta-llena" aria-hidden="true" />
+        {hecho ? <Icono n="hecho" /> : <span class="pta-entrar-t">{ocupado ? 'Entrando…' : 'Entrar'}</span>}
+      </button>
       <button type="button" class="btn-texto" onClick={irRecuperar}>He olvidado mi contraseña</button>
     </form>
   );
@@ -236,14 +306,19 @@ function Recuperar({ volver, emailInicial = '' }) {
   }
   return (
     <form class="pila" onSubmit={enviar}>
-      <h1>Recupera tu contraseña</h1>
-      {hecho ? <div class="nota">Si hay una cuenta con ese email, te llegará un enlace para crear una contraseña nueva.</div> : (
+      {/* (459) enviado: el sobre con el sello del lobo, a quién se ha mandado y «Reenviar el enlace» con su cuenta atrás */}
+      {hecho && <DibujoCorreo />}
+      <h1>{hecho ? 'Revisa tu correo' : 'Recupera tu contraseña'}</h1>
+      {hecho ? (
+        <>
+          <div class="nota">Si hay una cuenta con ese email, te llegará un enlace para crear una contraseña nueva.</div>
+          <p class="pta-a-quien"><strong>{email.trim()}</strong></p>
+          <Reenviar alReenviar={() => backend.auth.recuperar(email.trim())} />
+        </>
+      ) : (
         <>
           {error && <div class="error" role="alert">{error}</div>}
-          <div class="campo">
-            <label for="rec-email">Email de tu cuenta</label>
-            <input id="rec-email" class="entrada" type="email" required autoComplete="email" value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
-          </div>
+          <CampoPuerta id="rec-email" etiqueta="Email de tu cuenta" icono="sobre" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" spellcheck={false} valor={email} alCambiar={setEmail} />
           <button class="btn btn-primario btn-grande">Enviar enlace</button>
         </>
       )}
@@ -267,33 +342,60 @@ export function textoCodigoFallido(f) {
   }
 }
 
+const alEscribirCodigo = (poner) => (v, e) => {
+  const el = e?.currentTarget;
+  const alFinal = !el || el.selectionStart == null || el.selectionStart >= String(v).length;
+  poner(formaDelCodigo(v, alFinal));
+};
+
+// (466) El campo del código: letra grande y ancha, su llave delante y, cuando tiene la forma de un código, su ✓ dorado
+function CampoCodigo({ id, valor, alCambiar, ayuda = null }) {
+  const vale = FORMATO.test(String(valor || '').trim());
+  return (
+    <div class="campo pta-campo pta-codigo" data-vale={vale ? '' : undefined}>
+      <span class="pta-marco" data-lleno={valor ? '' : undefined}>
+        <span class="pta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM11.5 12H21M18 12v3M15 12v2" /></svg></span>
+        <input id={id} class="entrada num pta-entrada" autoCapitalize="characters" autoComplete="one-time-code" autoCorrect="off" spellcheck={false} placeholder="FBE-XXXXX-XXXXX" required maxLength={24}
+          value={valor} onInput={(e) => alEscribirCodigo(alCambiar)(e.currentTarget.value, e)} />
+        <label for={id} class="pta-etq">Código de invitación</label>
+        {vale && <span class="pta-vale" aria-hidden="true"><Icono n="hecho" /></span>}
+      </span>
+      {ayuda && <span class="ayuda">{ayuda}</span>}
+    </div>
+  );
+}
+
 // Cuenta creada pero sin vincular a una ficha de atleta (el código falló o se confirmó el email en otro dispositivo)
 export function Vincular() {
   useBarraNoche();
-  const { recargar, salir, perfil, codigoFallido } = useApp();
+  const { backend, recargar, salir, perfil, codigoFallido } = useApp();
   const [f, setF] = useState(() => ({ codigo: codigoFallido ? '' : (invitacionDelEnlace()?.codigo || ''), privacidad: false, salud: false }));
   const [error, setError] = useState(() => textoCodigoFallido(codigoFallido));
+  // (470) si el código no vale o está usado: qué ha pasado y, al lado, lo que se puede hacer
+  const [fallido, setFallido] = useState(() => (codigoFallido && codigoFallido !== true ? codigoFallido : null));
   const [verPrivacidad, setVerPrivacidad] = useState(false);
   const cambiar = (k) => (e) => setF({ ...f, [k]: e.currentTarget.type === 'checkbox' ? e.currentTarget.checked : e.currentTarget.value });
   async function enviar(e) {
     e.preventDefault();
-    if (!f.privacidad) { setError('Para continuar tienes que aceptar la política de privacidad.'); return; }
-    setError(null);
+    if (!f.privacidad) { setError('Para continuar tienes que aceptar la política de privacidad.'); setFallido(null); return; }
+    setError(null); setFallido(null);
     guardarActivacionPendiente({ codigo: f.codigo.trim(), privacidad: true, salud: f.salud });
     await recargar();
   }
   return (
-    <div class="app"><div class="acceso"><form class="acceso-caja" onSubmit={enviar}>
-      <Marca />
+    <Marco vista="vincular" esencial={esEsencial(backend)} alEnviar={enviar}>
       <div class="pila-s">
         <h1>Introduce tu código</h1>
         <p class="lema">Hola{perfil?.nombre ? `, ${perfil.nombre}` : ''}. Tu cuenta está creada; falta vincularla con el código de tu invitación.</p>
       </div>
-      {error && <div class="error" role="alert">{error}</div>}
-      <div class="campo">
-        <label for="vin-codigo">Código de invitación</label>
-        <input id="vin-codigo" class="entrada num" autoCapitalize="characters" placeholder="FBE-XXXXX-XXXXX" required value={f.codigo} onInput={cambiar('codigo')} />
-      </div>
+      {error && (
+        <div class={`error${fallido ? ' pta-fallido' : ''}`} role="alert">
+          <span>{error}</span>
+          {fallido?.estado === 'usado' && <button type="button" class="btn btn-peq" onClick={salir}><Icono n="salir" /> Cerrar sesión</button>}
+          {fallido?.esencial && fallido?.estado === 'caducado' && <a class="btn btn-peq" href={`mailto:${CORREO_CONTACTO}`}><Icono n="enviar" /> {CORREO_CONTACTO}</a>}
+        </div>
+      )}
+      <CampoCodigo id="vin-codigo" valor={f.codigo} alCambiar={(v) => setF({ ...f, codigo: v })} />
       <label class="casilla">
         <input type="checkbox" checked={f.privacidad} onChange={cambiar('privacidad')} />
         <span>He leído y acepto la <button type="button" class="btn-texto" style="padding:0;min-height:0" onClick={() => setVerPrivacidad(true)}>política de privacidad</button>.</span>
@@ -305,7 +407,7 @@ export function Vincular() {
       <button class="btn btn-primario btn-grande">Vincular cuenta</button>
       <button type="button" class="btn-texto" onClick={salir}><Icono n="salir" /> Cerrar sesión</button>
       {verPrivacidad && <Hoja titulo="Política de privacidad" alCerrar={() => setVerPrivacidad(false)}><TextoPrivacidad /></Hoja>}
-    </form></div></div>
+    </Marco>
   );
 }
 
@@ -316,18 +418,17 @@ export function NuevaPassword() {
   const [pass, setPass] = useState('');
   const [error, setError] = useState(null);
   return (
-    <div class="app"><div class="acceso"><form class="acceso-caja" onSubmit={async (e) => {
+    <Marco vista="nueva" esencial={esEsencial(backend)} alEnviar={async (e) => {
       e.preventDefault();
       if (pass.length < 10) { setError('La contraseña necesita al menos 10 caracteres.'); return; }
       try { await backend.auth.cambiarPassword(pass); aviso('Contraseña cambiada'); try { history.replaceState(null, '', location.pathname); } catch { /* */ } await recargar(); }
       catch (err) { setError(err.message); }
     }}>
-      <Marca />
       <h1>Crea una contraseña nueva</h1>
       {error && <div class="error" role="alert">{error}</div>}
       <CampoClave id="np-pass" etiqueta="Contraseña nueva" valor={pass} alCambiar={setPass} nueva ayuda="Al menos 10 caracteres." />
       <button class="btn btn-primario btn-grande">Guardar y entrar</button>
-    </form></div></div>
+    </Marco>
   );
 }
 
@@ -338,6 +439,8 @@ export function SegundoPaso() {
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [fallo, setFallo] = useState(0);
+  const tiembla = useTiembla(fallo);
   async function enviar(e) {
     e.preventDefault();
     setOcupado(true); setError(null);
@@ -349,31 +452,36 @@ export function SegundoPaso() {
       }
       if (ultimoError) throw ultimoError;
       await recargar();
-    } catch (err) { setError(err.message); setOcupado(false); }
+    } catch (err) {
+      setError(err.message); setOcupado(false); setFallo((n) => n + 1); vibrar('aviso');
+      // (el cursor vuelve al código, con lo escrito seleccionado: al teclear, se sustituye)
+      setTimeout(() => { try { const c = document.getElementById('sp-codigo'); c?.focus({ preventScroll: true }); c?.select(); } catch { /* */ } }, 0);
+    }
   }
   return (
-    <div class="app"><div class="acceso"><form class="acceso-caja" onSubmit={enviar}>
-      <Marca />
+    <Marco vista="codigo" esencial={esEsencial(backend)} alEnviar={enviar}>
       <div class="pila-s">
         <h1>Código de verificación</h1>
         <p class="lema">Escribe el código de 6 cifras de tu app de verificación.</p>
       </div>
       {error && <div class="error" role="alert">{error}</div>}
-      <div class="campo">
+      <div class="campo" ref={tiembla}>
         <label for="sp-codigo">Código</label>
-        <input id="sp-codigo" class="entrada num codigo-mfa" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required autoFocus
-          value={codigo} onInput={(e) => setCodigo(e.currentTarget.value.replace(/\D/g, ''))} />
+        {/* (461) seis casillas grandes: pegar lo rellena todo y el móvil lo propone solo */}
+        <Casillas id="sp-codigo" valor={codigo} alCambiar={(v) => setCodigo(v.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" required autoFocus />
         {modo === 'demo' && <span class="ayuda">En la demo, el código es 123456.</span>}
       </div>
       <button class="btn btn-primario btn-grande" disabled={ocupado || codigo.length < 6}>{ocupado ? 'Comprobando…' : 'Entrar'}</button>
       <button type="button" class="btn-texto" onClick={salir}><Icono n="salir" /> Cerrar sesión</button>
-    </form></div></div>
+    </Marco>
   );
 }
 
 
 // ---------- Activa tu cuenta ----------
 const FORMATO = /^FBE[-\s]?[A-Z0-9]{5}[-\s]?[A-Z0-9]{5}$/i;
+const PASOS_ACTIVAR = ['Código', 'Contraseña', 'Listo'];
+const pareceEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
 
 export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, esencial = false }) {
   const { backend, modo } = useApp();
@@ -386,6 +494,12 @@ export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, e
   const [existe, setExiste] = useState(false);
   // (alta, 8) FBE Esencial sin el consentimiento de salud: se avisa una vez antes de seguir
   const [avisoSalud, setAvisoSalud] = useState(false);
+  // (467) «Hola, Marta»: en cuanto el código tiene su forma y has escrito tu nombre (al salir del campo), la puerta te
+  // llama por él. Es el nombre que escribes: la app no pregunta a nadie por tu código antes de crear la cuenta.
+  const [nombreDicho, setNombreDicho] = useState('');
+  // (468) sin saltos de altura al pasar a «Revisa tu correo»: la hoja guarda el alto del formulario
+  const hoja = useRef(null);
+  const [alto, setAlto] = useState(0);
   const cambiar = (k) => (e) => setF({ ...f, [k]: e.currentTarget.type === 'checkbox' ? e.currentTarget.checked : e.currentTarget.value });
 
   async function enviar(e) {
@@ -401,7 +515,7 @@ export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, e
     guardarActivacionPendiente({ codigo: f.codigo.trim(), privacidad: true, salud: f.salud });
     try {
       const r = await backend.auth.registrar(f.email.trim(), f.password, f.nombre.trim());
-      if (r?.confirmarEmail) { setConfirmar(true); return; }
+      if (r?.confirmarEmail) { setAlto(hoja.current?.offsetHeight || 0); setConfirmar(true); return; }
     } catch (err) {
       if (err?.codigo === 'user_already_exists') setExiste(true);
       else setError(err.message);
@@ -410,12 +524,29 @@ export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, e
     }
   }
 
-  if (confirmar) return <RevisaCorreo email={f.email.trim()} cambiarEmail={() => setConfirmar(false)} volver={volver} />;
+  // (468) los tres tramos: el código, la cuenta (nombre, email y contraseña) y listo (con la privacidad aceptada)
+  const conCodigo = FORMATO.test(f.codigo.trim());
+  const conCuenta = conCodigo && !!f.nombre.trim() && pareceEmail(f.email) && f.password.length >= 10;
+  const hechos = confirmar ? 3 : conCuenta && f.privacidad ? 3 : conCuenta ? 2 : conCodigo ? 1 : 0;
+  const hola = conCodigo && nombreDicho ? nombreDePila(nombreDicho) : '';
+
+  if (confirmar) {
+    return (
+      <div class="pila" style={alto ? { minHeight: `${alto}px` } : undefined}>
+        <BarraPasos pasos={PASOS_ACTIVAR} hechos={3} />
+        <RevisaCorreo email={f.email.trim()} cambiarEmail={() => setConfirmar(false)} volver={volver} />
+      </div>
+    );
+  }
 
   return (
-    <form class="pila" onSubmit={enviar}>
+    <form class="pila" onSubmit={enviar} ref={hoja}>
+      <BarraPasos pasos={PASOS_ACTIVAR} hechos={hechos} />
       <div class="pila-s">
+        {hola && <p class="pta-hola" role="status">Hola, {hola}</p>}
         <h1>Activa tu cuenta</h1>
+        {/* (469) con el enlace de FBE Esencial, lo que vas a encontrar, en una línea */}
+        {esencial && <p class="lema pta-encuentras">Tu plan de fuerza y el registro de cada serie.</p>}
         <p class="lema">Con el código de tu invitación. Solo se usa una vez.</p>
       </div>
       {error && <div class="error" role="alert">{error}</div>}
@@ -428,19 +559,10 @@ export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, e
           </span>
         </div>
       )}
-      <div class="campo">
-        <label for="act-codigo">Código de invitación</label>
-        <input id="act-codigo" class="entrada num" autoCapitalize="characters" autoComplete="one-time-code" placeholder="FBE-XXXXX-XXXXX" required value={f.codigo} onInput={cambiar('codigo')} />
-        {codigoInicial && f.codigo === codigoInicial && <span class="ayuda">Ya viene puesto desde tu invitación.</span>}
-      </div>
-      <div class="campo">
-        <label for="act-nombre">Tu nombre</label>
-        <input id="act-nombre" class="entrada" autoComplete="given-name" required value={f.nombre} onInput={cambiar('nombre')} />
-      </div>
-      <div class="campo">
-        <label for="act-email">Email</label>
-        <input id="act-email" class="entrada" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellcheck={false} required value={f.email} onInput={cambiar('email')} />
-      </div>
+      <CampoCodigo id="act-codigo" valor={f.codigo} alCambiar={(v) => setF({ ...f, codigo: v })}
+        ayuda={codigoInicial && f.codigo === codigoInicial ? 'Ya viene puesto desde tu invitación.' : null} />
+      <CampoPuerta id="act-nombre" etiqueta="Tu nombre" icono="persona" autoComplete="given-name" required valor={f.nombre} alCambiar={(v) => setF({ ...f, nombre: v })} onBlur={() => setNombreDicho(f.nombre.trim())} />
+      <CampoPuerta id="act-email" etiqueta="Email" icono="sobre" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellcheck={false} required valor={f.email} alCambiar={(v) => setF({ ...f, email: v })} />
       <CampoClave id="act-pass" etiqueta="Crea una contraseña" valor={f.password} alCambiar={(v) => setF({ ...f, password: v })} nueva ayuda="Al menos 10 caracteres." />
       <label class="casilla">
         <input type="checkbox" checked={f.privacidad} onChange={cambiar('privacidad')} />
@@ -462,31 +584,23 @@ export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, e
   );
 }
 
-// (alta, 7) «Revisa tu correo»: el enlace se abre en este móvil; si no llega, mirar en spam o promociones y reenviarlo
+// (alta, 7) «Revisa tu correo»: el enlace se abre en este móvil; si no llega, mirar en spam o en promociones y reenviarlo
 // (una vez por minuto, como deja Supabase); y, si el email estaba mal, volver a escribirlo
+// (belleza 459) con su dibujo (el sobre con el sello del lobo), los pasos uno debajo de otro, cada uno con su icono (son las
+// mismas frases), y «Reenviar el enlace» con su cuenta atrás a la vista
 function RevisaCorreo({ email, cambiarEmail, volver }) {
   const { backend } = useApp();
-  const [espera, setEspera] = useState(0);
-  const [hecho, setHecho] = useState(false);
-  const [error, setError] = useState(null);
-  useEffect(() => {
-    if (!espera) return undefined;
-    const t = setTimeout(() => setEspera((s) => Math.max(0, s - 1)), 1000);
-    return () => clearTimeout(t);
-  }, [espera]);
-  const reenviar = async () => {
-    setError(null);
-    try { await backend.auth.reenviarConfirmacion?.(email); setHecho(true); setEspera(60); } catch (e) { setError(e.message); }
-  };
   return (
     <div class="pila">
+      <DibujoCorreo />
       <h1>Revisa tu correo</h1>
-      <p class="lema">Te hemos enviado un enlace a <strong>{email}</strong>. Ábrelo desde este móvil y tu cuenta quedará activada con tu código.</p>
-      <p class="peq secundario">¿No te llega? Mira en spam o en promociones: a veces tarda unos minutos.</p>
-      {error && <div class="error" role="alert">{error}</div>}
-      {hecho && <p class="peq" role="status">Te lo hemos vuelto a enviar.</p>}
+      <ul class="pta-lista">
+        <li><Icono n="enviar" /><p class="lema">Te hemos enviado un enlace a <strong>{email}</strong>.</p></li>
+        <li><Icono n="movil" /><p class="lema">Ábrelo desde este móvil y tu cuenta quedará activada con tu código.</p></li>
+        <li><Icono n="reloj" /><p class="peq secundario">¿No te llega? Mira en spam o en promociones: a veces tarda unos minutos.</p></li>
+      </ul>
       <span class="fila-envolver">
-        <button type="button" class="btn" disabled={espera > 0} onClick={reenviar}><Icono n="enviar" /> {espera > 0 ? `Reenviar el enlace (${espera} s)` : 'Reenviar el enlace'}</button>
+        <Reenviar alReenviar={async () => { await backend.auth.reenviarConfirmacion?.(email); }} />
         <button type="button" class="btn-texto" onClick={cambiarEmail}>Me he equivocado de email</button>
       </span>
       <button type="button" class="btn-texto" onClick={volver}><Icono n="atras" /> Volver</button>
