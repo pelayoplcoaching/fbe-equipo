@@ -50,6 +50,9 @@ export async function probarSerie({ navegador, check, base = 'http://localhost:4
   await p.locator('.temporizador').waitFor();
   const fila = () => p.evaluate(() => { const f = document.querySelector('.sesion-vista .serie.siguiente:not(.hecha)'); return f ? { descansa: f.hasAttribute('data-sj-descansa'), toca: f.hasAttribute('data-sj-toca'), d: Number(f.style.getPropertyValue('--sj-d') || 0), n: f.dataset.n } : null; });
   await p.clock.runFor(4000);
+  const vas = await p.evaluate(() => { const m = document.querySelector('.sesion-vista .serie.activa:not(.hecha) .sj-vas'); return m ? { que: (m.className.match(/sj-vas-(\w+)/) || [])[1], en: m.closest('.celda-kg') ? 'kg' : m.closest('.sj-celda-reps') ? 'reps' : '?', oculta: m.getAttribute('aria-hidden') } : null; });
+  check(!!vas && ['mas', 'igual', 'menos'].includes(vas.que) && ['kg', 'reps'].includes(vas.en) && vas.oculta === 'true' && await p.locator('.sesion-vista .sj-vas').count() === 1,
+    `(506) antes de marcar, la serie que toca (y solo ella) lleva la marca de cómo vas respecto a la última vez (${JSON.stringify(vas)})`);
   const f1 = await fila();
   check(!!f1 && f1.descansa && f1.d > 0 && f1.d < 1 && f1.n === '2', `(521 y 522) mientras descansas, la fila de la serie 2 lleva el avance del descanso ${JSON.stringify(f1)}`);
   const falta = (await p.locator('.btn-terminar .sj-faltan').textContent().catch(() => '')) || '';
@@ -194,5 +197,54 @@ export async function probarSerie({ navegador, check, base = 'http://localhost:4
     check(fuera.t === 'light' && !fuera.marca && claro(fuera.fondo), `(538) y al salir de la sesión vuelve el claro (${JSON.stringify(fuera)})`);
     check(fallos.length === 0, `(538) sin errores${fallos.length ? `: ${fallos.slice(0, 2).join(' | ')}` : ''}`);
     await ctx2.close();
+  }
+
+  // ---------------------------------------------------------------- los ejercicios por tiempo (FBE Esencial: la plancha)
+  console.log('  Los ejercicios por tiempo');
+  {
+    const ctx3 = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    await ctx3.clock.install();
+    const q = await ctx3.newPage();
+    const fallos = [];
+    q.on('pageerror', (e) => fallos.push(String(e).slice(0, 200)));
+    const espera = async (fn, ms = 6000) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await fn().catch(() => false)) return true; await q.waitForTimeout(100); } return !!(await fn().catch(() => false)); };
+    const cierra = async () => { for (let i = 0; i < 5; i++) { const d = q.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click(); else await q.keyboard.press('Escape'); await q.waitForTimeout(200); } };
+    await q.goto(`${base}/?demo=esencial`);
+    await q.getByRole('button', { name: /Inés/ }).first().click();
+    await q.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await q.waitForTimeout(800);
+    await cierra();
+    await q.evaluate(() => { window.__vib = []; Object.defineProperty(navigator, 'vibrate', { value: (x) => { window.__vib.push(x); return true; }, configurable: true }); });
+    const empezar = q.getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).first();
+    if (await empezar.waitFor({ timeout: 8000 }).then(() => true).catch(() => false)) {
+      await empezar.click();
+      await q.locator('.portada-sesion, .portada-vista, article.ejercicio').first().waitFor({ timeout: 15000 });
+      const por = q.locator('.portada-empezar, .portada-vista').getByRole('button', { name: /^\s*Empezar\s*$/ }).last();
+      if (await por.isVisible().catch(() => false)) await por.click();
+      await q.locator('article.ejercicio').first().waitFor({ timeout: 15000 });
+      if (await q.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).count()) await q.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).click();
+      await cierra();
+    }
+    const plancha = q.locator('article.ejercicio', { hasText: /Plancha/ }).first();
+    const hay = await plancha.count() > 0;
+    if (hay && !(await plancha.locator('.sj-tiempo-b').count())) { await plancha.locator('button[aria-expanded]').first().click().catch(() => {}); await q.waitForTimeout(400); }
+    const boton = plancha.locator('.sj-tiempo-b');
+    check(hay && await boton.count() === 1 && (await boton.getAttribute('aria-label')) === 'Contar los segundos' && /^0:00/.test((await boton.textContent()).trim()),
+      `(518) en la plancha, la serie que toca lleva el botón que cuenta los segundos${hay ? '' : ' (hoy la sesión de Inés no lleva plancha)'}`);
+    if (hay && await boton.count() === 1) {
+      const meta = await boton.evaluate((b) => { const m = /\/\s*(\d+):(\d\d)/.exec(b.textContent); return m ? Number(m[1]) * 60 + Number(m[2]) : null; });
+      await boton.click();
+      await q.clock.runFor(31500);
+      const corre = await boton.evaluate((b) => ({ etq: b.getAttribute('aria-label'), pulsado: b.getAttribute('aria-pressed'), t: Number(b.style.getPropertyValue('--sj-t')), llega: b.classList.contains('sj-tiempo-llega') }));
+      const vib = await q.evaluate(() => window.__vib);
+      const dieces = vib.filter((x) => x === 8).length;
+      check(/^Parar: 3[01] segundos$/.test(corre.etq || '') && corre.pulsado === 'true' && corre.t > 0, `(518) al tocarlo cuenta hacia arriba y el aro avanza (${JSON.stringify(corre)}; pautado: ${meta} s)`);
+      check(dieces >= 3 && (!meta || meta > 31 || (corre.llega && vib.some((x) => Array.isArray(x) && x.join() === '14,70,24'))), `(518) un toque cada diez segundos y dos al llegar a lo pautado (${JSON.stringify(vib).slice(0, 90)})`);
+      await boton.click();
+      const seg = await plancha.locator('.serie.activa .sj-celda-reps input').inputValue().catch(() => '');
+      check(/^3[012]$/.test(seg) && await plancha.locator('.serie.activa.hecha').count() === 0 && (await boton.getAttribute('aria-pressed')) === 'false', `(518) al pararlo, los segundos quedan escritos en la serie (${seg}) y no se marca sola`);
+    }
+    check(fallos.length === 0, `(518) sin errores${fallos.length ? `: ${fallos.slice(0, 2).join(' | ')}` : ''}`);
+    await ctx3.close();
   }
 }
