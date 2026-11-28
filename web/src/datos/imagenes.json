@@ -2271,7 +2271,7 @@
       "192": "imagenes/ejercicio/cua-sentadilla-a-un-banco-192.df06b098.webp",
       "512": "imagenes/ejercicio/cua-sentadilla-a-un-banco-512.3193dde4.webp"
     },
-    "color": "#321f64"
+    "color": "#3f2e69"
   },
   "cua-sentadilla-goma": {
     "proporcion": [
@@ -3348,7 +3348,7 @@
       "192": "imagenes/ejercicio/esp-jalon-al-pecho-192.5b391143.webp",
       "512": "imagenes/ejercicio/esp-jalon-al-pecho-512.ea1da8b3.webp"
     },
-    "color": "#35245f"
+    "color": "#403265"
   },
   "esp-jalon-neutro": {
     "proporcion": [
@@ -9229,5 +9229,197 @@
       "360": "imagenes/estado/estado-instalar-360.44bc04f7.webp"
     },
     "color": "#7b5182"
+  },
+  "puerta-lobo": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/acceso/puerta-lobo-480.ef3d8673.webp",
+      "720": "imagenes/acceso/puerta-lobo-720.4016bbd0.webp",
+      "941": "imagenes/acceso/puerta-lobo-941.40fa6703.webp"
+    },
+    "color": "#423467"
+  },
+  "puerta-gimnasio": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/acceso/puerta-gimnasio-480.6d442029.webp",
+      "720": "imagenes/acceso/puerta-gimnasio-720.274155ef.webp",
+      "941": "imagenes/acceso/puerta-gimnasio-941.15c308a3.webp"
+    },
+    "color": "#3e2e5a"
+  },
+  "bienvenida-v-manana-otono": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-otono-480.0914293d.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-otono-720.fa8b40fe.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-otono-941.9d47d01f.webp"
+    },
+    "color": "#443467"
+  },
+  "bienvenida-v-manana-invierno": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-invierno-480.1cdd93eb.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-invierno-720.3cb8b97f.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-invierno-941.4ec4213d.webp"
+    },
+    "color": "#493a72"
+  },
+  "bienvenida-v-manana-primavera": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-primavera-480.7f3cd8be.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-primavera-720.20175f8a.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-primavera-941.d8ad3106.webp"
+    },
+    "color": "#4d3973"
+  },
+  "bienvenida-v-manana-verano": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-verano-480.a0a6f969.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-verano-720.c356b112.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-verano-941.a20d891a.webp"
+    },
+    "color": "#4e3975"
+  },
+  "bienvenida-v-tarde-otono": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-otono-480.72872afc.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-otono-720.d6a28fb3.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-otono-941.bb05e2c1.webp"
+    },
+    "color": "#4a375c"
+  },
+  "bienvenida-v-tarde-invierno": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-invierno-480.f4e05efe.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-invierno-720.d92bf387.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-invierno-941.aa36aa10.webp"
+    },
+    "color": "#4a396e"
+  },
+  "bienvenida-v-tarde-primavera": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-primavera-480.1c10b237.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-primavera-720.9dcb4533.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-primavera-941.d440fedd.webp"
+    },
+    "color": "#50396d"
+  },
+  "bienvenida-v-tarde-verano": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-verano-480.393679ac.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-verano-720.0e3ac2da.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-verano-941.b159b25e.webp"
+    },
+    "color": "#553b68"
+  },
+  "bienvenida-v-noche-otono": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-otono-480.1ac76792.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-otono-720.a8f73b50.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-otono-941.fe36fb0c.webp"
+    },
+    "color": "#3d2e68"
+  },
+  "bienvenida-v-noche-invierno": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-invierno-480.f3dd8282.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-invierno-720.15025273.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-invierno-941.4269d325.webp"
+    },
+    "color": "#3a2e68"
+  },
+  "bienvenida-v-noche-primavera": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-primavera-480.acc6f02e.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-primavera-720.86610fc0.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-primavera-941.4df0b462.webp"
+    },
+    "color": "#392c6b"
+  },
+  "bienvenida-v-noche-verano": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-verano-480.b24d83bc.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-verano-720.81a83305.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-verano-941.258ac3ab.webp"
+    },
+    "color": "#372966"
+  },
+  "correo-enviado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "320": "imagenes/acceso/correo-enviado-320.95085307.webp",
+      "480": "imagenes/acceso/correo-enviado-480.b7f9e143.webp",
+      "720": "imagenes/acceso/correo-enviado-720.30da7cb2.webp"
+    },
+    "color": "#563f6d"
+  },
+  "cuanto-tiempo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "720": "imagenes/bienvenida/cuanto-tiempo-720.50c411b9.webp",
+      "1080": "imagenes/bienvenida/cuanto-tiempo-1080.b8a9d84f.webp",
+      "1440": "imagenes/bienvenida/cuanto-tiempo-1440.d40c11bb.webp"
+    },
+    "color": "#402b53"
   }
 }
