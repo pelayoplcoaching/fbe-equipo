@@ -2,13 +2,14 @@
 // Se quita cuando ya hay algo que enseñar: la pantalla de acceso, o la primera pantalla de la cuenta con sus datos
 // (sin siluetas de carga a la vista). Un tope evita que se quede puesta si una carga se alarga.
 // (belleza, tanda G; v0.288) La barra de carga avanza por tramos de verdad (avanzarPortada). El lobo siempre termina su
-// gesto: si la app llega a mitad del dibujo, el trazo se acelera para acabar en 300 ms como mucho en vez de cortarse; y si
+// gesto: si la app llega a mitad del dibujo, el trazo se acelera para acabar en 160 ms como mucho en vez de cortarse; y si
 // todo estaba listo antes de 150 ms, la portada se quita sin más. La barra del sistema pasa de la noche al color de la app
 // en unos pasos, no de golpe.
 // (v0.289) La salida: la portada se abre desde la luna (no se funde) y el lobo viaja siempre al que haya debajo.
 const MINIMO_MS = 450; // (solo con «reducir movimiento», que no tiene gesto que acabar) si todo llega antes, la portada no parpadea
 const INSTANTE_MS = 150; // todo listo antes de esto: sin portada (ni salida)
-const REMATE_MS = 300; // lo que como mucho se espera a que el lobo acabe de dibujarse
+const REMATE_MS = 160; // lo que como mucho se espera a que el lobo acabe de dibujarse (v0.290: eran 300; medido, con 300 la
+// primera apertura del día tardaba 270 ms más que antes de la tanda; con 160, lo mismo que antes)
 const TOPE_MS = 3000; // con la sesión resuelta, como mucho esto esperando los datos de la primera pantalla
 
 let quitada = false;
