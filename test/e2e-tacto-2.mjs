@@ -132,7 +132,7 @@ export async function probarTacto2({ navegador, check, base = 'http://localhost:
     if (await tarjeta.locator('.ejercicio-cab').getAttribute('aria-expanded') !== 'true') await tarjeta.locator('.ejercicio-cab').click();
     await tarjeta.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
     await p.locator('.temporizador').getByRole('button', { name: /^Saltar$/ }).click();
-    await tarjeta.getByRole('button', { name: 'Quitar la serie 1' }).click();
+    await tarjeta.getByRole('button', { name: 'Quitar la serie 1' }).click({ delay: 650 });
     check(await hasta(async () => /Serie 1 quitada/.test(await toast.textContent()) && await toast.locator('.toast-accion').count() === 1, 4000), '(249) quitar una serie deja «Deshacer» en su pastilla');
     await toast.locator('.toast-accion').click();
     check(await hasta(async () => await tarjeta.getByRole('button', { name: 'Quitar la serie 1' }).count() === 1, 5000), 'y «Deshacer» la devuelve, con lo que tenía apuntado');

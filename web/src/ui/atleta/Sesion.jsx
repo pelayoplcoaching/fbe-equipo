@@ -909,7 +909,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
 
   return (
     <>
-    <div class={`contenido sesion-vista ${recienEmpezada ? 'sesion-tras-portada' : ''} ${sesion.completada ? 'sesion-hecha' : ''}`} inert={verEnfoque ? '' : undefined} aria-hidden={verEnfoque ? 'true' : undefined}>
+    <div class={`contenido sesion-vista ${recienEmpezada ? 'sesion-tras-portada' : ''} ${sesion.completada ? 'sesion-hecha' : ''}`} inert={verEnfoque ? '' : undefined} aria-hidden={verEnfoque ? 'true' : undefined}
+      style={{ '--sj-calor': totalPautadas > 0 ? Math.min(1, todas.length / totalPautadas).toFixed(2) : 0 }}>
       <header class={`cabecera ${tramos.length ? 'con-tramos' : ''}${tramos.length && quedanMin != null ? ' con-queda' : ''}`}>
         {supera && <AvisoSupera s={supera} />}
         <button class="btn btn-icono plano" onClick={alCerrar} aria-label="Volver"><Icono n="atras" /></button>
@@ -1094,6 +1095,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       )}
       <button class={`btn btn-primario btn-grande btn-ancho btn-terminar${!sesion.completada && totalPautadas > 0 && todas.length >= totalPautadas ? ' lista' : ''}`} onClick={() => setTerminando(true)}>
         <Icono n="hecho" /> {sesion.completada ? 'Cambiar la valoración' : 'Terminar sesión'}
+        {/* (belleza 542) lo que falta, en pequeño (desde la primera serie hecha y mientras falte alguna pautada) */}
+        {(() => { const f = sesion.completada || !todas.length ? 0 : ejercicios.reduce((t, x) => t + Math.max(0, (x.series || 0) - seriesPautadasHechas(x, hechas[x.id])), 0); return f > 0 && <span class="sj-faltan">{f === 1 ? 'falta 1 serie' : `faltan ${f} series`}</span>; })()}
       </button>
       {sesion.completada && todas.length > 0 && (
         <button class="btn btn-ancho" onClick={() => setCompartir(true)}><Icono n="compartir" /> Compartir la sesión</button>
@@ -1213,6 +1216,8 @@ function serieDeAntes(ultimas, numero) {
 function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
   descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, haceAno = null,
   luego = null, ordenar = null, extra = 0, setExtra = () => {}, seriaRecord = null, ultimaDeSesion = null }) {
+  // (belleza 520) la fila que se acaba de añadir con «Añadir serie» (para que nazca de la última)
+  const nacida = useRef({ k: 0, t: 0 });
   const { atleta, propio, aviso } = useApp();
   const [hoja, setHoja] = useState(null); // tecnica | cambiar | historial | aproximacion
   const [editandoNota, setEditandoNota] = useState(false);
@@ -1412,7 +1417,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
             return (
               <Fragment key={k}>
                 <FilaSerie numero={k} hecha={enV(hechas[k])} propuesta={prop} activa={k === activa} siguiente={k === siguiente} barra={barra} record={hechas[k] ? records[`${e.id}-${k}`] : null}
-                  alcance={alcance} ultimaSesion={k === ultimaDeSesion && !hechas[k]}
+                  alcance={alcance} ultimaSesion={k === ultimaDeSesion && !hechas[k]} nueva={nacida.current.k === k && Date.now() - nacida.current.t < 700}
                   anterior={conAnterior ? (enLibras() ? vista(pesoAnterior(ultimas, k)) : pesoAnterior(ultimas, k)) : null}
                   ultima={serieDeAntes(ultimas, k)}
                   pendiente={enCola[`${e.id}-${k}`]} nombre={ej.nombre} tipo={tipoDe(k)}
@@ -1446,7 +1451,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           })}
           <div class="series-acciones">
             {luego && !completo && <button class="btn-texto btn-luego" onClick={luego} aria-label={`Máquina ocupada: hacer ${etiqueta ? 'la superserie' : ej.nombre} luego`}><Icono n="reloj" /> Máquina ocupada{'\u00a0'}· hacerlo luego</button>}
-            <button class="btn-texto" onClick={() => setExtra(filas - e.series + 1)}><Icono n="mas" /> Añadir serie</button>
+            <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
           </div>
           <div class="acciones-ej">

@@ -934,7 +934,7 @@ if (parte(PRINCIPAL)) try {
   check(await p.locator('.ejercicio').nth(1).locator('.serie.siguiente').count() === 1 && (await p.locator('.serie.siguiente').getAttribute('aria-current')) === 'step', 'la serie que toca ahora (la primera del remo) va resaltada');
   await abrirEjercicio(primero);
   check(true, 'tocándolo se vuelve a abrir');
-  await primero.getByRole('button', { name: 'Quitar la serie 3' }).click();
+  await primero.getByRole('button', { name: 'Quitar la serie 3' }).click({ delay: 650 });
   await p.getByText('Serie 3 quitada').waitFor();
   check((await primero.locator('.progreso-series').textContent()) === '2/3', 'quitar una serie por error');
   await primero.getByRole('button', { name: 'Marcar la serie 3 como hecha' }).click();
@@ -1042,8 +1042,8 @@ if (parte(PRINCIPAL)) try {
   check(!(await segundo.getAttribute('class')).includes('plegado') && await segundo.locator('.ejercicio-cuerpo').count() === 1 && (await segundo.locator('.progreso-series').textContent()) === '2/3'
     && await sigSeg.count() === 1 && /serie 3$/.test(await sigSeg.getAttribute('aria-label')) && await sigSeg.isVisible(),
     'con 2 de 3 pautadas y una de más, el ejercicio no se pliega (2/3) y la serie que toca, la 3, está a la vista');
-  await segundo.getByRole('button', { name: 'Quitar la serie 4', exact: true }).click();
-  await segundo.getByRole('button', { name: 'Quitar la serie 2', exact: true }).click();
+  await segundo.getByRole('button', { name: 'Quitar la serie 4', exact: true }).click({ delay: 650 });
+  await segundo.getByRole('button', { name: 'Quitar la serie 2', exact: true }).click({ delay: 650 });
   await p.locator('.toast', { hasText: 'Serie 2 quitada' }).waitFor();
   // v0.52.1: la fila añadida, ya sin hacer, se quita con su botón (y no vuelve a salir otra vacía)
   const quitarAnadida = segundo.getByRole('button', { name: 'Quitar la serie 4, la añadida' });
@@ -1109,9 +1109,9 @@ if (parte(PRINCIPAL)) try {
   await p.keyboard.press('Escape');
   await hojaMasM.waitFor({ state: 'detached' });
   // (fuera las dos series: el resumen de la sesión sigue con las de antes)
-  await militar.getByRole('button', { name: 'Quitar la serie 2', exact: true }).click();
+  await militar.getByRole('button', { name: 'Quitar la serie 2', exact: true }).click({ delay: 650 });
   await p.locator('.toast', { hasText: 'Serie 2 quitada' }).waitFor();
-  await militar.getByRole('button', { name: 'Quitar la serie 1', exact: true }).click();
+  await militar.getByRole('button', { name: 'Quitar la serie 1', exact: true }).click({ delay: 650 });
   await p.locator('.toast', { hasText: 'Serie 1 quitada' }).waitFor();
   // «Sin descanso automático» en Perfil → Sonido y vibración: sin temporizador donde el coach no puso descanso
   await p.getByRole('button', { name: 'Volver' }).first().click();
@@ -1139,7 +1139,7 @@ if (parte(PRINCIPAL)) try {
   await jalon.locator('.progreso-series', { hasText: '1/3' }).waitFor();
   await p.waitForTimeout(400);
   check(await p.locator('.temporizador').count() === 0, 'y al marcar una serie no arranca ningún temporizador');
-  await jalon.getByRole('button', { name: 'Quitar la serie 1', exact: true }).click();
+  await jalon.getByRole('button', { name: 'Quitar la serie 1', exact: true }).click({ delay: 650 });
   await p.locator('.toast', { hasText: 'Serie 1 quitada' }).waitFor();
   // (lo elegido para el press militar sigue mandando sobre el de por defecto)
   const militar2 = p.locator('.ejercicio').nth(2);
@@ -1292,8 +1292,8 @@ if (parte(PRINCIPAL)) try {
   const alSonarLista = await temporizadorAlSonar(p);
   check(alSonarLista.ok, `al acabar el descanso, el temporizador (con sus ±15 s y ±1 min) cabe entero en la pantalla ${JSON.stringify(alSonarLista)}`);
   await p.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  await a2.getByRole('button', { name: 'Quitar la serie 1' }).click();
-  await a1.getByRole('button', { name: 'Quitar la serie 1' }).click();
+  await a2.getByRole('button', { name: 'Quitar la serie 1' }).click({ delay: 650 });
+  await a1.getByRole('button', { name: 'Quitar la serie 1' }).click({ delay: 650 });
 
   console.log('\nAtleta: modo enfoque');
   await p.getByRole('button', { name: 'Modo enfoque' }).click();
@@ -1323,7 +1323,7 @@ if (parte(PRINCIPAL)) try {
   check(await enf.isVisible(), 'el peso muerto rumano trae su tempo: el metrónomo se abre y Escape lo cierra sin salir del modo enfoque');
   await enf.getByRole('button', { name: 'Salir del modo enfoque' }).click();
   await p.locator('.enfoque').waitFor({ state: 'detached' });
-  await p.locator('.ejercicio').first().getByRole('button', { name: 'Quitar la serie 1' }).click();
+  await p.locator('.ejercicio').first().getByRole('button', { name: 'Quitar la serie 1' }).click({ delay: 650 });
   await p.getByRole('button', { name: 'Volver' }).click();
   await p.locator('.hero-dia .hero-siguiente', { hasText: 'Pierna A' }).waitFor();
 

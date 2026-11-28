@@ -50,3 +50,17 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
   .sj-toca:not(#n):not(#n):not(#n), .sj-pasado:not(#n):not(#n):not(#n) { animation: sj-sube var(--mov-medio) var(--curva-llega) both; }
 }
 @keyframes sj-sube { from { transform: translate(-50%, var(--esp-12)); } }
+
+/* (533) La sesion entra en calor: segun avanzas (--sj-calor, de 0 a 1, lo pone Sesion.jsx), el final del titulo y el aro de
+   las series pasan del violeta al ambar. Sin leer nada sabes por donde vas */
+.sesion-vista > .cabecera .titulo h1:not(#n):not(#n):not(#n) { background-image: linear-gradient(var(--oklab,) 100deg, var(--tinta) 40%, color-mix(in oklab, color-mix(in srgb, var(--morado) 45%, var(--tinta)), var(--cat-ambar) calc(var(--sj-calor, 0) * 60%))); }
+.sesion-vista .ses-aro-a:not(#n):not(#n):not(#n) { stroke: color-mix(in oklab, var(--morado), var(--cat-ambar) calc(var(--sj-calor, 0) * 70%)); }
+@media (forced-colors: active), (prefers-contrast: more) { .sesion-vista > .cabecera .titulo h1:not(#n):not(#n):not(#n) { background-image: none; } }
+@media (forced-colors: active) { .sesion-vista .ses-aro-a:not(#n):not(#n):not(#n) { stroke: Highlight; } }
+
+/* (542) Terminar dice lo que falta: en pequeno, a la derecha del texto del boton */
+.btn-terminar .sj-faltan:not(#n):not(#n):not(#n) { margin-left: var(--esp-4); padding-left: var(--esp-10); border-left: var(--filo-fino) solid color-mix(in srgb, var(--sobre-morado) 34%, transparent); font-size: var(--letra-13); font-weight: 500; color: color-mix(in srgb, var(--sobre-morado) 82%, transparent); white-space: nowrap; }
+
+/* (520) Anadir serie nace de la ultima: la fila nueva se desdobla hacia abajo (sin opacidad: se destapa) */
+@media (prefers-reduced-motion: no-preference) { .serie.sj-nace:not(#n):not(#n):not(#n) { animation: sj-nace var(--mov-medio) var(--curva-llega) both; } }
+@keyframes sj-nace { from { clip-path: inset(0 0 100% 0); transform: translateY(calc(var(--esp-12) * -1)); } to { clip-path: inset(0 0 -20% 0); } }

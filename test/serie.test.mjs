@@ -1,0 +1,76 @@
+// (belleza 501-550, tanda J; v0.298) La serie: apuntar, marcar y descansar. Pruebas sin navegador de lo que se puede
+// mirar en el código; lo demás, de punta a punta (test/e2e-serie.mjs).
+import { readFileSync } from 'node:fs';
+
+const raiz = (r) => new URL(`../${r}`, import.meta.url);
+const leer = (r) => readFileSync(raiz(r), 'utf8');
+let ok = 0, fallos = 0;
+const check = (c, t) => { if (c) { ok++; console.log(`  ✓ ${t}`); } else { fallos++; console.log(`  ✗ ${t}`); } };
+
+const fila = leer('web/src/ui/atleta/FilaSerie.jsx'), ses = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx');
+const extras = leer('web/src/ui/atleta/SerieExtras.jsx'), css = leer('web/src/serie.css'), hap = leer('web/src/ui/hapticos.js');
+
+console.log('513 · Desmarcar con cuidado');
+{
+  check(fila.includes('export const QUITAR_MS = 500;') && /vibrar\('hecho'\); quitar\(\)/.test(fila) && fila.includes('onPointerDown={bajaHecho}') && fila.includes('onPointerCancel={subeHecho}'),
+    'quitar una serie hecha pide mantener pulsado su ✓ medio segundo (y da su toque al quitarla)');
+  check(fila.includes('if (soloBotones() || (ev?.detail || 0) === 0) { quitar(); return; }') && fila.includes("vibrar('no');") && fila.includes("aviso('Mantén pulsado el ✓ para quitar la serie');"),
+    'con «Solo botones», con el teclado o con el lector de pantalla se quita de un toque; con el dedo, un toque suelto lo explica');
+  check(css.includes('.serie.hecha .hecho-btn[data-sj-vacia]:not(#n):not(#n):not(#n) { background-size: 100% 100%;') && /prefers-reduced-motion: reduce\) \{ \.serie\.hecha \.hecho-btn\[data-sj-vacia\]/.test(css),
+    'mientras mantienes, el relleno del ✓ se vacía (sin movimiento, de golpe)');
+}
+
+console.log('514 · La mano sabe que has acabado el ejercicio');
+{
+  const { PATRONES } = await import(raiz('web/src/ui/hapticos.js'));
+  check(Array.isArray(PATRONES.cierre) && PATRONES.cierre.length === 3 && PATRONES.cierre[2] > PATRONES.cierre[0] && typeof PATRONES.serie === 'number' && hap.includes('PATRONES.cierre = ['),
+    'la última serie de un ejercicio da dos toques (el segundo, algo más largo); las demás, uno');
+  check(ses.includes("vibrarAlPintar(cierraEj ? 'cierre' : 'serie');") && ses.includes('const cierraEj = !filasHechas(e, extras[e.id], hechas[e.id]) && filasHechas(e, extras[e.id], { ...hechas[e.id], [numero]: local });'),
+    'se decide con la misma cuenta que pliega la tarjeta (todas sus filas, también las añadidas)');
+}
+
+console.log('520 · «Añadir serie» nace de la última');
+{
+  check(ses.includes('nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1);') && fila.includes("${nueva ? ' sj-nace' : ''}") && css.includes('@keyframes sj-nace { from { clip-path: inset(0 0 100% 0);') && !/sj-nace[^}]*opacity/.test(css),
+    'la fila nueva se desdobla hacia abajo (se destapa, sin opacidad) y solo la que se acaba de añadir');
+}
+
+console.log('521-523 y 526 · El descanso se ve donde vas a tocar');
+{
+  check(comun.includes("document.querySelector('.sesion-vista .serie.siguiente:not(.hecha)')") && comun.includes("'--sj-d'") && comun.includes('data-sj-descansa') && comun.includes('data-sj-toca'),
+    'mientras descansas, la fila que toca lleva el avance del descanso (--sj-d) y, al acabar, la marca de «te toca»');
+  check(css.includes('.serie.siguiente[data-sj-descansa]:not(.hecha):not(#n):not(#n):not(#n) {') && css.includes('conic-gradient(var(--morado) calc(var(--sj-d, 0) * 1turn)') && css.includes('@media (forced-colors: active) { .serie.siguiente[data-sj-descansa]'),
+    'la fila se llena de izquierda a derecha y su ✓ lleva el aro del descanso');
+  check(comun.includes('if (segundo >= 1 && segundo <= 3) vibrarCorto(60);'), 'tres, dos, uno, en la mano: un toque corto en cada uno de los tres últimos segundos');
+  check(extras.includes('export const PASADO_DESDE_S = 6;') && extras.includes('export const PASADO_HASTA_S = 15 * 60;') && extras.includes('aria-label="Descanso terminado, toca para volver"') && !/sj-pasado[^}]*(--error|--rojo|--peligro)/.test(css),
+    'al pasarte del descanso, una pastilla en tinta suave cuenta hacia arriba (desde los 6 s y hasta 15 min), sin rojos');
+}
+
+console.log('530 y 531 · La serie que toca, a mano');
+{
+  check(extras.includes('export function ALoQueToca({ seId, numero, clave') && extras.includes('<span>A lo que toca</span>') && extras.includes('new IntersectionObserver(') && !extras.includes("addEventListener('scroll'"),
+    '«A lo que toca» sale solo si la serie que toca no se ve (sin escuchar el desplazamiento)');
+  check(ses.includes('<PasadoDescanso') && ses.includes('<ALoQueToca') && ses.includes('function aLoQueToca() {') && ses.includes("vibrar('elegir')"),
+    'al tocarla, abre su ejercicio y lleva la fila a la altura del pulgar');
+  check(css.includes('html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }') && css.includes('html[data-teclado] .sj-pasado:not(#n):not(#n):not(#n) { display: none; }'),
+    'con el teclado abierto, ninguna de las dos pastillas tapa nada');
+}
+
+console.log('533 y 542 · Por dónde vas');
+{
+  check(ses.includes("style={{ '--sj-calor': totalPautadas > 0 ? Math.min(1, todas.length / totalPautadas).toFixed(2) : 0 }}") && css.includes('var(--cat-ambar) calc(var(--sj-calor, 0) * 60%)') && css.includes('.sesion-vista .ses-aro-a:not(#n):not(#n):not(#n) { stroke: color-mix(in oklab, var(--morado), var(--cat-ambar) calc(var(--sj-calor, 0) * 70%)); }'),
+    'la sesión entra en calor: el título y el aro de las series pasan del violeta al ámbar según avanzas');
+  check(ses.includes("{f === 1 ? 'falta 1 serie' : `faltan ${f} series`}") && ses.includes('sesion.completada || !todas.length ? 0 :') && css.includes('.btn-terminar .sj-faltan:not(#n):not(#n):not(#n) {'),
+    '«Terminar sesión» dice lo que falta, desde la primera serie hecha y hasta completar las pautadas');
+}
+
+console.log('Los estilos');
+{
+  const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  check(!/[^\x00-\x7f]/.test(css) && !/font-size:\s*[0-9.]/.test(sinCom) && !/z-index:\s*[0-9]/.test(sinCom) && !/#[0-9a-fA-F]{3,6}\b/.test(sinCom) && !/box-shadow:\s*(?!none|var\()\S/.test(sinCom),
+    'serie.css: solo ASCII, sin colores, tamaños de letra, capas ni sombras a mano');
+  check(leer('web/src/main.jsx').includes("import './serie.css';"), 'y va con los demás estilos de la app');
+}
+
+console.log(`\n${ok} correctas, ${fallos} fallidas`);
+process.exit(fallos ? 1 : 0);

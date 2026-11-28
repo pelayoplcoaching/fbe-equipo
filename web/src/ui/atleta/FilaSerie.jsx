@@ -34,7 +34,7 @@ const mismoNum = (a, b) => (a == null && b == null) || (a != null && b != null &
 
 export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false, pendiente, guardar, quitar, nombre, barra, record, tipo = null, anterior = null, ultima = null,
   valores = { kg: '', reps: '', rpe: '' }, cambiar, alComprometer = null, teclado = null, conRpe = false, paso = 2.5, objetivoEsfuerzo = null, conDiscos = false, sobran = false, porTiempo = false, zona = null,
-  alcance = false, ultimaSesion = false }) {
+  alcance = false, ultimaSesion = false, nueva = false }) {
   const { aviso } = useApp();
   const { kg, reps, rpe } = valores;
   const app = !!teclado?.app;
@@ -271,7 +271,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
     <>
       <div class={`serie-desliza ${arrastre ? 'arrastrando' : ''} ${arrastre?.pasado ? 'pasado' : ''}`}>
         {arrastre && <div class="serie-fondo" aria-hidden="true"><Icono n="hecho" /><span>Hecha</span></div>}
-        <div ref={fila} data-n={numero} class={`serie zd-fila ${hecha ? 'hecha' : ''} ${activa ? 'activa' : ''} ${siguiente && !hecha ? 'siguiente' : ''} ${recien ? 'recien' : ''} ${record && recien ? 'con-record' : ''} ${tipo ? `serie-${tipo}` : ''} ${campo ? 'editando' : ''}${alcance && !hecha ? ' fsr-alcance' : ''}${ultimaSesion && !hecha ? ' fsr-ultima' : ''}`} role="group" aria-current={siguiente && !hecha ? 'step' : undefined}
+        <div ref={fila} data-n={numero} class={`serie zd-fila ${hecha ? 'hecha' : ''} ${activa ? 'activa' : ''} ${siguiente && !hecha ? 'siguiente' : ''} ${recien ? 'recien' : ''} ${record && recien ? 'con-record' : ''} ${tipo ? `serie-${tipo}` : ''} ${campo ? 'editando' : ''}${alcance && !hecha ? ' fsr-alcance' : ''}${ultimaSesion && !hecha ? ' fsr-ultima' : ''}${nueva ? ' sj-nace' : ''}`} role="group" aria-current={siguiente && !hecha ? 'step' : undefined}
           aria-label={`${nombre}, serie ${numero}${tipo === 'top' ? ' (top)' : tipo === 'backoff' ? ' (back-off)' : ''}${ultimaSesion && !hecha ? ', la última de la sesión' : ''}${alcance && !hecha ? ', puede ser récord' : ''}`}
           onPointerDown={alBajar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar} onClickCapture={alClicCaptura}
           onMouseDownCapture={(e) => { if (Date.now() < bloquearClic.current) e.preventDefault(); }}

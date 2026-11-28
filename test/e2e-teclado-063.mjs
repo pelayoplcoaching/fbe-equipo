@@ -246,7 +246,7 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
       && (await fila2.locator('.celda').first().inputValue()) === kgSig && (await fila2.locator('.celda').nth(1).inputValue()) === repsSig,
       `deslizar a la derecha marca la serie con lo propuesto (${kgSig} × ${repsSig}), con un toque al pasar el umbral, y arranca el descanso`);
     await saltar();
-    await ej.getByRole('button', { name: 'Quitar la serie 2' }).click();
+    await ej.getByRole('button', { name: 'Quitar la serie 2' }).click({ delay: 650 });
     await p.locator('.toast', { hasText: 'Serie 2 quitada' }).waitFor();
     check(await ej.getByRole('button', { name: 'Marcar la serie 2 como hecha' }).count() === 1, 'y se deshace como siempre (✓ otra vez)');
     // (al subir la página con el dedo, la fila no se mueve)
