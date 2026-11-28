@@ -6,7 +6,7 @@ import { sinMovimiento } from './transiciones.js';
 
 const CLAVE = 'fbe-vuelta';
 // La noche de la portada (scripts/portada.mjs: FONDO_PORTADA y su luz)
-const NOCHE = 'radial-gradient(64% 44% at 50% 40%, rgba(96, 68, 228, .5), transparent 72%) #1E1548';
+const NOCHE = '#1E1548';   // (v0.290) la noche lisa: el primer fotograma de la portada que viene después
 
 // Antes de recargar: apunta la altura y funde a la noche. Se cumple cuando ya se puede recargar
 export function cubrir() {

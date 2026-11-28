@@ -433,6 +433,64 @@ if (parte(PRINCIPAL)) try {
         `con «reducir movimiento», la portada quieta y entera, y la salida, un corte ${JSON.stringify(qz)}`);
       await quieto.close();
     }
+    // (belleza 359, 360, 381 y 389 a 392; v0.290) La portada en horizontal y en el ordenador, los días señalados y cuando algo
+    // va lento o mal: la ficha de «tarda», sin cobertura, al volver de «Actualizar» y si la app no puede arrancar
+    {
+      const medir = () => {
+        const el = document.getElementById('portada'); const caja = (s) => { const n = el.querySelector(s); if (!n || getComputedStyle(n).display === 'none' || getComputedStyle(n).visibility === 'hidden') return null; const r = n.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), d: Math.round(r.right), b: Math.round(r.bottom) }; };
+        return { lobo: caja('.portada-lobo'), nombre: caja('.portada-nombre'), lema: caja('.portada-lema'), firma: caja('.portada-firma-2'), carga: caja('.portada-carga') || caja('.portada-pie'), ancho: innerWidth, alto: innerHeight, desborda: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight };
+      };
+      for (const [nombre, vista, ok] of [
+        ['en horizontal (el lobo a un lado y el nombre al otro)', { width: 844, height: 390 }, (m) => m.nombre.x >= m.lobo.d && m.lobo.y >= 0 && m.lobo.b <= m.firma.y && m.nombre.d <= m.ancho && m.lema.d <= m.ancho],
+        ['en tableta (el lobo más grande)', { width: 820, height: 1180 }, (m) => m.lobo.w >= 300 && m.nombre.y >= m.lobo.b && m.lema.d <= m.ancho],
+        ['en el ordenador (el pie más cerca)', { width: 1440, height: 900 }, (m) => m.lobo.w >= 300 && m.firma.b < m.alto - 60 && m.firma.y - m.lema.b < 260],
+        ['en un móvil pequeño', { width: 320, height: 568 }, (m) => m.lobo.b <= m.nombre.y && m.lema.x >= 0 && m.lema.d <= m.ancho && m.firma.b <= m.alto],
+      ]) {
+        const c = await navegador.newContext({ viewport: vista, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+        const x = await c.newPage();
+        await elegirPortada(x, ENTERA);
+        await x.route('**/app.js*', () => {});
+        await x.goto('http://localhost:4174/?demo', { waitUntil: 'commit' });
+        await x.waitForSelector('#portada .portada-lobo', { state: 'attached' });
+        await x.waitForTimeout(1300);
+        const m = await x.evaluate(medir);
+        let bien = false; try { bien = !m.desborda && ok(m); } catch { bien = false; }
+        check(bien, `la portada, ${nombre}: todo entra y nada se pisa ${JSON.stringify(m)}`);
+        await c.close();
+      }
+      const estado = async (prep, { esperar = 700, sinApp = true, fuera = null } = {}) => {
+        const c = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+        const x = await c.newPage();
+        await elegirPortada(x, ENTERA);
+        if (prep) await x.addInitScript(prep);
+        if (sinApp) await x.route('**/app.js*', () => {});
+        if (fuera) await fuera(x, c);
+        await x.goto('http://localhost:4174/?demo', { waitUntil: 'commit' }).catch(() => {});
+        await x.waitForSelector('#portada .portada-lobo', { state: 'attached' });
+        await x.waitForTimeout(esperar);
+        const d = await x.evaluate(() => {
+          const el = document.getElementById('portada'); const r = document.documentElement;
+          const ve = (s) => { const n = el?.querySelector(s); return !!n && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden'; };
+          const dentro = (s) => { const n = el?.querySelector(s); if (!n) return false; const c = n.getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; };
+          return { hay: !!el, dorado: r.dataset.dia === 'dorado', filo: el ? getComputedStyle(el.querySelector('.portada-luna b')).boxShadow : '', sinred: ve('.portada-sinred'), nueva: ve('.portada-nueva'), corta: r.dataset.portada === 'corta', lento: ve('.portada-lento'), copia: ve('.portada-copia'), recargar: ve('.portada-lento .portada-b'),
+            fallo: ve('.portada-fallo'), detalle: el?.querySelector('.portada-detalle')?.textContent || '', falloDentro: dentro('.portada-fallo'), lentoDentro: dentro('.portada-lento'), botonAlto: Math.round(el?.querySelector('.portada-lento .portada-b')?.getBoundingClientRect().height || 0), firma: ve('.portada-firma'), carga: ve('.portada-carga'), lobo: ve('.portada-lobo') };
+        });
+        await c.close();
+        return d;
+      };
+      const dorado = await estado(() => { localStorage.setItem('fbe-probar-portada', JSON.stringify({ corta: false, cielo: 'noche', luna: 0.84, estacion: '', fugaz: false, dorado: true })); });
+      const normal = await estado(null);
+      check(dorado.dorado && /233, 212, 154/.test(dorado.filo) && !normal.dorado && !/233, 212, 154/.test(normal.filo), `en un día señalado, la portada con su dorado (${dorado.filo.slice(0, 40)}…); el resto de días, no`);
+      check(!normal.lento && !normal.sinred && !normal.nueva && !normal.fallo && normal.firma, 'sin nada que avisar, la portada de siempre');
+      const tarda = await estado(null, { esperar: 8600 });
+      check(tarda.lento && tarda.recargar && !tarda.copia && tarda.lentoDentro && tarda.botonAlto >= 44 && tarda.lobo, `si tarda más de 8 s, la ficha con «Volver a cargar» (y «Abrir sin conexión» solo con copia guardada) ${JSON.stringify(tarda)}`);
+      const sinRed = await estado(() => { Object.defineProperty(Navigator.prototype, 'onLine', { configurable: true, get: () => false }); });
+      check(sinRed.sinred && sinRed.lobo, 'sin cobertura al abrir, la portada lo dice con su icono');
+      const nueva = await estado(() => { sessionStorage.setItem('fbe-vuelta', JSON.stringify({ y: 0, ruta: '', t: Date.now() })); });
+      check(nueva.nueva && nueva.corta && nueva.lobo, 'al volver de «Actualizar», la portada corta dice «Poniéndote al día…»');
+      const fallo = await estado(null, { sinApp: false, esperar: 2500, fuera: (x) => x.route('**/config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.FBE_CONFIG = null; Object.defineProperty(window, "FBE_CONFIG", { get() { throw new Error("config rota (prueba)"); } });' })) });
+      check(fallo.hay && fallo.fallo && /config rota/.test(fallo.detalle) && fallo.falloDentro && !fallo.lento && !fallo.carga && fallo.lobo, `si la app no puede arrancar, lo dice la portada, con su detalle y «Volver a cargar» ${JSON.stringify(fallo)}`);
+    }
   }
   await p.goto('http://localhost:4174/?demo');
   await p.getByRole('heading', { name: 'Entra en tu cuenta' }).waitFor();

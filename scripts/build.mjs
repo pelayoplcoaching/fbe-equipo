@@ -189,10 +189,11 @@ ${marcadoPortada}
     // v0.56: fotos, vídeos y PDF (hasta 10) para el chat; un vídeo solo, también como vídeo de técnica (el atleta)
     share_target: { action: './compartir', method: 'POST', enctype: 'multipart/form-data', params: { title: 'titulo', text: 'texto', files: [{ name: 'archivos', accept: ['image/*', 'video/*', 'application/pdf', '.pdf'] }] } },
   }, null, 2));
-  // (sin «description» todavía: es una frase nueva y pasa antes por Pelayo; sin «share_target»: quien va por su cuenta no
-  // tiene chat ni vídeos de técnica a los que mandar nada)
+  // (sin «share_target»: quien va por su cuenta no tiene chat ni vídeos de técnica a los que mandar nada; la descripción, con
+  // el visto bueno de Pelayo del 28/11/2026)
   writeFileSync(join(salida, 'manifest-esencial.webmanifest'), JSON.stringify({
     name: 'FBE Esencial', short_name: 'FBE Esencial', ...deLasDos,
+    description: 'Tu plan de fuerza y el registro de cada serie.',
     icons: [icono('esencial-192.png', '192x192', 'any'), icono('esencial-512.png', '512x512', 'any'), icono('esencial.svg', 'any', 'any'), icono('esencial-maskable-512.png', '512x512', 'maskable'), icono('lobo-mono-512.png', '512x512', 'monochrome')],
     screenshots: capturas(CAPTURAS.esencial),
     shortcuts: [

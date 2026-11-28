@@ -74,6 +74,19 @@
     if (ajustes && typeof ajustes.acento === 'string' && LUZ.hasOwnProperty(ajustes.acento)) r.style.setProperty('--portada-luz', LUZ[ajustes.acento]);
     var dos = function (n) { return (n < 10 ? '0' : '') + n; };
     var hoy = ahora.getFullYear() + '-' + dos(mes + 1) + '-' + dos(dia);
+    // (belleza 381, v0.290) los dias senalados, con un dorado: Navidad, Ano Nuevo y tu cumpleanos (el dia y el mes, que
+    // la app apunta en este movil al entrar y borra al cerrar sesion: «fbe-portada-cumple»)
+    var md = dos(mes + 1) + '-' + dos(dia);
+    var cumple = leer('fbe-portada-cumple');
+    if (cumple === '02-29' && md === '02-28' && !(new Date(ahora.getFullYear(), 1, 29).getDate() === 29)) cumple = md;
+    if (p.dorado != null ? p.dorado : (md === '12-24' || md === '12-25' || md === '01-01' || (cumple && cumple === md))) r.setAttribute('data-dia', 'dorado');
+    // (belleza 394) en un movil lento, la portada sin estrellas que titilan ni sombras grandes, desde el primer fotograma
+    // (la misma cuenta que ui/ajustes.js: «Siempre», o automatico con el movil apuntado como lento hace menos de 30 dias)
+    var lento = null;
+    try { lento = JSON.parse(leer('fbe-lento') || 'null'); } catch (e) { lento = null; }
+    var haceDias = lento && lento.lento === true && /^\d{4}-\d{2}-\d{2}$/.test(lento.desde || '') ? (Date.parse(hoy + 'T12:00:00Z') - Date.parse(lento.desde + 'T12:00:00Z')) / 86400000 : -1;
+    var modo = ajustes && ajustes.ligero;
+    if (modo === 'si' || (modo !== 'no' && haceDias >= 0 && haceDias < 30)) r.setAttribute('data-ligero', '');
     var almohadilla = String(w.location.hash || '');
     var corta = leer('fbe-portada-dia') === hoy || /[?&]accion=/.test(q) || (almohadilla.length > 1 && almohadilla !== '#hoy');
     try { w.localStorage.setItem('fbe-portada-dia', hoy); } catch (e) { /* sin almacenamiento: la portada entera */ }
@@ -81,4 +94,15 @@
     if (corta) r.setAttribute('data-portada', 'corta');
     else if (cielo === 'noche' && (p.fugaz != null ? p.fugaz : Math.random() < 0.1)) r.setAttribute('data-fugaz', '');
   } catch (e) { /* la portada de siempre */ }
+
+  // (belleza 389 a 391, v0.290) Cuando algo va lento o mal: sin cobertura, la portada lo dice y la app no espera a la red;
+  // si hay copia guardada (la app ya controla la pagina), a los 8 s se puede abrir sin conexion; y al volver de
+  // «Actualizar», la portada corta dice que se esta poniendo al dia.
+  try {
+    if (w.navigator && w.navigator.onLine === false) r.setAttribute('data-red', 'no');
+    if (w.navigator && w.navigator.serviceWorker && w.navigator.serviceWorker.controller) r.setAttribute('data-copia', '');
+    var vuelta = null;
+    try { vuelta = JSON.parse(w.sessionStorage.getItem('fbe-vuelta') || 'null'); } catch (e) { vuelta = null; }
+    if (vuelta && typeof vuelta.t === 'number' && new Date().getTime() - vuelta.t < 30000) { r.setAttribute('data-portada', 'corta'); r.setAttribute('data-nueva', ''); }
+  } catch (e) { /* sin avisos */ }
 })();

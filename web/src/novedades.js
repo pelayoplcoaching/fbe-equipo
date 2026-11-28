@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.290': {
+    // (belleza 351-500, tanda G, tercera parte: cuando algo va lento o mal, los días señalados y cada pantalla a su medida)
+    atleta: [
+      'Al abrir la app sin cobertura, la portada te lo dice y entras antes, con lo guardado en el móvil.',
+      'Al abrir la app el día de tu cumpleaños, en Navidad y en Año Nuevo, la portada sale con un dorado.',
+      'Al abrir la app en horizontal, en una tableta o en el ordenador, la portada se coloca a su medida.',
+    ],
+    coach: [
+      'La carga, 3.ª parte: los avisos de la portada (lenta, sin conexión, versión nueva, fallo) y «No llegamos al servidor» en la banda de arriba.',
+    ],
+  },
   '0.289': {
     // (belleza 351-500, tanda G, segunda parte: el lobo, la noche y la salida)
     atleta: [

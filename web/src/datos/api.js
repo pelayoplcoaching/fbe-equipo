@@ -8309,13 +8309,21 @@ export function crearApi(backend, opciones = {}) {
   // a cada una, una detrás de otra: con una cobertura regular, Hoy tardaba 2 o 3 segundos en verse); lo de la base llega
   // enseguida por «fbe-copia» y la pantalla se pone al día sola. Las veces siguientes (tras guardar algo, al cambiar de
   // día), como siempre: primero la base. vale: si esa copia sirve para enseñarla sin esperar.
+  // (belleza 393, v0.290) Con red en el móvil pero sin llegar al servidor, se avisa («fbe-servidor») para que la banda de
+  // arriba lo diga; al primer dato que llega, se quita
+  let servidorCaido = false;
+  const avisarServidor = (caido) => {
+    if (servidorCaido === caido) return;
+    servidorCaido = caido;
+    try { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('fbe-servidor', { detail: { caido } })); } catch { /* sin aviso */ }
+  };
   const abiertas = new Set();
   async function conCopia(clave, pedir, { alInstante = false, vale = null } = {}) {
     const id = uid();
     const red = Promise.resolve().then(pedir);
     if (!id) return red;
     const almacen = copiaDelMovil();
-    red.then((d) => { redFlojaHasta = 0; if (uid() === id) almacen.guardar(id, clave, d); }, (e) => { if (esTemporal(e)) redFlojaHasta = Date.now() + 20000; });
+    red.then((d) => { redFlojaHasta = 0; avisarServidor(false); if (uid() === id) almacen.guardar(id, clave, d); }, (e) => { if (esTemporal(e)) { redFlojaHasta = Date.now() + 20000; if (e?.sinConexion && !sinRedAhora()) avisarServidor(true); } });
     const guardada = await almacen.leer(id, clave);
     const primera = !abiertas.has(`${id}|${clave}`);
     abiertas.add(`${id}|${clave}`);

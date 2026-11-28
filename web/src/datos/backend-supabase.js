@@ -210,7 +210,9 @@ export function crearBackendSupabase({ url, anonKey }) {
   let provisional = false;
   // (renovarla puede quedarse colgado con una cobertura que va y viene: como mucho ESPERA_SESION_MS, y si no, «sin conexión»)
   const ESPERA_SESION_MS = 2500;
-  const sesionCon = () => Promise.race([sb.auth.getSession().catch(() => null), new Promise((ok) => { setTimeout(() => ok(null), ESPERA_SESION_MS); })]);
+  // (belleza 390, v0.290) sin cobertura al abrir, casi nada (lo guardado contesta al momento; renovarla no va a poder)
+  const ESPERA_SIN_RED_MS = 300;
+  const sesionCon = (ms = ESPERA_SESION_MS) => Promise.race([sb.auth.getSession().catch(() => null), new Promise((ok) => { setTimeout(() => ok(null), ms); })]);
   async function conSesion() {
     if (!provisional) return;
     const data = (await sesionCon())?.data;
@@ -455,9 +457,9 @@ export function crearBackendSupabase({ url, anonKey }) {
       for (const x of chats.values()) { x.cerrado = true; clearTimeout(x.reintento); try { if (x.canal) sb.removeChannel(x.canal); } catch { /* */ } }
       chats.clear();
     },
-    async iniciar() {
+    async iniciar({ sinEspera = false } = {}) {
       // (v0.65) con la sesión caducada y poca cobertura, renovarla puede tardar mucho: la app no la espera más de ESPERA_SESION_MS
-      const r = await sesionCon();
+      const r = await sesionCon(sinEspera ? ESPERA_SIN_RED_MS : ESPERA_SESION_MS);
       const data = r?.data || { session: null };
       const error = r ? r.error : { name: 'AuthRetryableFetchError' };
       sesion = data.session;

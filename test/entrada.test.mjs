@@ -97,7 +97,7 @@ console.log('364 a 366 · La barra de carga dice la verdad y el lobo termina su 
   check(/#portada \.portada-carga\{[^}]*visibility:hidden;animation:portada-ver 0s \.5s forwards\}/.test(css), 'la barra solo aparece si la carga pasa de medio segundo');
   check(css.includes('transform:scaleX(var(--carga,.3))') && css.includes('#portada[data-carga] .portada-carga span{animation:none}') && !/portada-carga [^;}]*infinite/.test(css), 'avanza con --carga (ya no va y viene sin fin)');
   const m = leer('web/src/main.jsx'); const p = leer('web/src/ui/portada.js');
-  const tramos = [m.indexOf('avanzarPortada(0.45)'), m.indexOf('await backend.iniciar()'), m.indexOf('avanzarPortada(0.65)')];
+  const tramos = [m.indexOf('avanzarPortada(0.45)'), m.indexOf('await backend.iniciar('), m.indexOf('avanzarPortada(0.65)')];
   check(tramos.every((x) => x > 0) && tramos[0] < tramos[1] && tramos[1] < tramos[2] && p.includes('avanzarPortada(0.85)') && p.includes('avanzarPortada(1)'), 'por tramos de verdad: el código, la cuenta, tu día, y llena al entrar');
   check(/Math\.max\(Number\(el\.style\.getPropertyValue\('--carga'\)\) \|\| 0/.test(p), 'y nunca hacia atrás');
   check(/INSTANTE_MS = 150/.test(p) && /REMATE_MS = 300/.test(p) && p.includes("if (t < INSTANTE_MS) { quitarYa({ sinSalida: true }); return; }"), 'si todo estaba listo antes de 150 ms, sin portada');
@@ -129,7 +129,7 @@ check(mezclaColor('#1E1548', 'tomato', 0.5) === 'tomato' && mezclaColor('#000000
 console.log('363 · Mientras se ve la portada, la app adelanta trabajo');
 {
   const a = leer('web/src/ui/adelanto.js'); const m = leer('web/src/main.jsx');
-  check(m.includes('listaImagenes.then(() => { adelantarBienvenida(); })') && m.indexOf('adelantarBienvenida();') < m.indexOf('await backend.iniciar()'), 'el fondo de la bienvenida de esta hora se pide antes de resolver la cuenta');
+  check(m.includes('listaImagenes.then(() => { adelantarBienvenida(); })') && m.indexOf('adelantarBienvenida();') < m.indexOf('await backend.iniciar('), 'el fondo de la bienvenida de esta hora se pide antes de resolver la cuenta');
   check(a.includes('navigator.connection?.saveData') && a.includes("localStorage.getItem('fbe-ultimo-rol') === 'coach'") && a.includes('imagenBienvenida(ahora.getHours(), hoyISO(ahora))'), 'no con el ahorro de datos, ni en el móvil del coach');
 }
 
@@ -283,6 +283,86 @@ console.log('382, 383 y 386 · La salida: la portada se abre y el lobo viaja sie
   check(destino.style.visibility === '' && quitados.length === 1, 'al llegar, el lobo de destino vuelve a verse y la copia se quita (aunque la animación no avise)');
   check(volarLobo({ getBoundingClientRect: () => ({ width: 0 }) }, destino) === null && volarLobo({}, {}) === null, 'sin medidas, no vuela (y no rompe nada)');
   delete globalThis.document;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// (v0.290) Tanda G, tercera parte: en horizontal, tableta y ordenador (359 y 360), los días señalados (381), el móvil
+// lento (394), contraste (396), el lector (397) y los plegables (398)
+console.log('359 y 360 · En horizontal, en tableta y en el ordenador');
+{
+  const css = estiloPortada();
+  const lado = css.slice(css.indexOf('@media (orientation:landscape) and (max-height:560px){'));
+  check(lado.startsWith('@media (orientation:landscape)') && lado.includes('#portada .portada-centro{margin-top:0;grid-template-columns:auto auto;') && lado.includes('#portada .portada-noche{grid-row:1 / span 3}') && lado.includes('env(safe-area-inset-left,0px)'),
+    'en horizontal, el lobo a un lado y el nombre al otro (y nada bajo la muesca)');
+  check(css.includes('@media (min-width:700px) and (min-height:820px){#portada .portada-lobo{width:min(320px,44vw,36vh)}') && css.includes('@media (min-width:1000px) and (min-height:640px){#portada{grid-template-rows:auto auto;align-content:center;'),
+    'en tableta, el lobo más grande; en el ordenador, el pie más cerca');
+  check(css.includes('@media (horizontal-viewport-segments:2){#portada{right:auto;width:env(viewport-segment-width 0 0,100%)}}'), 'en un plegable abierto, en la mitad que se ve');
+}
+
+console.log('381 · Los días señalados, con su dorado');
+{
+  const dorado = (fecha, guardado = {}) => arrancar({ fecha, guardado }).attrs['data-dia'] === 'dorado';
+  check(dorado(new Date(2026, 11, 24, 10, 0)) && dorado(new Date(2026, 11, 25, 10, 0)) && dorado(new Date(2027, 0, 1, 10, 0)) && !dorado(new Date(2026, 11, 26, 10, 0)) && !dorado(new Date(2026, 10, 28, 10, 0)), 'Nochebuena, Navidad y Año Nuevo');
+  check(dorado(new Date(2026, 4, 9, 10, 0), { 'fbe-portada-cumple': '05-09' }) && !dorado(new Date(2026, 4, 10, 10, 0), { 'fbe-portada-cumple': '05-09' })
+    && dorado(new Date(2027, 1, 28, 10, 0), { 'fbe-portada-cumple': '02-29' }) && !dorado(new Date(2028, 1, 28, 10, 0), { 'fbe-portada-cumple': '02-29' }) && dorado(new Date(2028, 1, 29, 10, 0), { 'fbe-portada-cumple': '02-29' }),
+    'y tu cumpleaños (quien nació un 29 de febrero, el 28 los años que no son bisiestos, como en la bienvenida)');
+  const { apuntarCumple, olvidarPortada } = await import('../web/src/ui/app-movil.js');
+  const almacen = {};
+  globalThis.localStorage = { getItem: (k) => (k in almacen ? almacen[k] : null), setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } };
+  apuntarCumple({ cumple_mes: 5, cumple_dia: 9 }); const uno = almacen['fbe-portada-cumple'];
+  apuntarCumple({ cumple_mes: null, cumple_dia: null }); const dos = 'fbe-portada-cumple' in almacen;
+  apuntarCumple({ cumple_mes: 12, cumple_dia: 31 }); olvidarPortada(); const tres = 'fbe-portada-cumple' in almacen;
+  delete globalThis.localStorage;
+  check(uno === '05-09' && !dos && !tres && Object.keys(almacen).length === 0, 'en el móvil, solo el día y el mes (nunca el año); se quita si lo borras y al cerrar sesión');
+  check(leer('web/src/ui/Bienvenida.jsx').includes('if (conPersonal && extra.datos) apuntarCumple(personal);') && /salir: async \(\) => \{[^}]*olvidarPortada\(\);/.test(leer('web/src/ui/App.jsx')), 'lo apunta la bienvenida al conocerlo y lo borra «Cerrar sesión»');
+  const css = estiloPortada();
+  check(css.includes('html[data-dia=dorado] #portada .portada-luna b{box-shadow:inset 0 0 0 1.5px rgba(233,212,154,.75)}') && css.includes('html[data-dia=dorado] #portada .portada-lupus,html[data-dia=dorado] #portada::after{filter:'), 'el filo de la luna, su resplandor y las estrellas, en dorado');
+}
+
+console.log('394 a 397 · El móvil lento, el contraste y el lector');
+{
+  const d = new Date(2026, 10, 28, 23, 0);
+  const ligero = (guardado) => 'data-ligero' in arrancar({ fecha: d, guardado }).attrs;
+  const { lentoVigente, ligeroActivo } = await import('../web/src/logica/ligero.js');
+  const casos = [[{ ligero: 'si' }, null], [{ ligero: 'no' }, { lento: true, desde: '2026-11-20' }], [{ ligero: 'auto' }, { lento: true, desde: '2026-11-20' }], [{}, { lento: true, desde: '2026-10-01' }], [{}, { lento: true, desde: '2026-10-30' }], [{}, null], [null, { lento: true, desde: '2026-11-28' }], [{ ligero: 'auto' }, { lento: false, desde: '2026-11-20' }]];
+  const mal = casos.filter(([aj, lento]) => ligero({ ...(aj ? { 'fbe-ajustes': JSON.stringify(aj) } : {}), ...(lento ? { 'fbe-lento': JSON.stringify(lento) } : {}) }) !== ligeroActivo(aj?.ligero, lentoVigente(lento, '2026-11-28')));
+  check(mal.length === 0, `en un móvil lento, desde el primer fotograma (la misma cuenta que Ajustes: «Siempre», o automático con el móvil apuntado hace menos de 30 días) ${JSON.stringify(mal).slice(0, 120)}`);
+  const css = estiloPortada();
+  check(css.includes('html[data-ligero] #portada .portada-lupus,html[data-ligero] #portada::after{animation:none;opacity:.7}') && css.includes('html[data-ligero] #portada .portada-lobo{filter:none}') && css.includes('html[data-ligero] #portada .portada-luna{box-shadow:none}'),
+    'sin estrellas que titilan ni sombras grandes');
+  check(css.includes('@media (prefers-contrast:more){#portada .portada-lema{color:#fff}#portada .portada-firma,#portada .portada-firma-2{color:#fff}'), 'con «más contraste», el lema y la firma en blanco');
+  check(veces(marcadoPortada, '<span class="portada-largo">') === 2 && css.includes('html[data-portada=corta] #portada .portada-largo{display:none!important}') && /<p class="solo-lector pn-esencial">Abriendo FBE Esencial\.<span/.test(marcadoPortada),
+    'al lector, el nombre de su app; en la portada corta, solo eso');
+}
+
+console.log('389 a 393 · Cuando algo va lento o mal');
+{
+  const css = estiloPortada();
+  const d = new Date(2026, 10, 28, 10, 0);
+  check(marcadoPortada.includes('<div class="portada-ficha portada-lento"><p>Est&aacute; tardando m&aacute;s de lo normal</p><div class="portada-botones"><a class="portada-b" href="">Volver a cargar</a><a class="portada-b portada-b2 portada-copia" href="./?sinred=1">Abrir sin conexi&oacute;n</a></div></div>')
+    && css.includes('#portada .portada-lento{visibility:hidden;animation:portada-lento 0s 8s forwards}') && /#portada \.portada-b\{[^}]*min-height:44px/.test(css),
+    'si tarda (8 s), una ficha con «Volver a cargar» y «Abrir sin conexión» (son enlaces: valen aunque el código no haya llegado)');
+  check(css.includes('html:not([data-copia]) #portada .portada-copia,') && leer('web/arranque.js').includes("if (w.navigator && w.navigator.serviceWorker && w.navigator.serviceWorker.controller) r.setAttribute('data-copia', '');"),
+    '«Abrir sin conexión», solo si hay copia guardada');
+  const sw = leer('web/sw.js'); const m = leer('web/src/main.jsx'); const b = leer('web/src/datos/backend-supabase.js');
+  check(sw.includes("if (e.request.mode === 'navigate' && url.searchParams.has('sinred')) return guardada;") && sw.indexOf("url.searchParams.has('sinred')") > sw.indexOf('if (!guardada) return red;'),
+    'y abre la página guardada sin esperar a la red (si no la hay, la de la red, como siempre)');
+  check(m.includes("await backend.iniciar({ sinEspera: pedidoSinRed || navigator.onLine === false });") && m.includes("u.searchParams.delete('sinred'); history.replaceState(history.state, '', u);")
+    && b.includes('async iniciar({ sinEspera = false } = {}) {') && b.includes('const r = await sesionCon(sinEspera ? ESPERA_SIN_RED_MS : ESPERA_SESION_MS);') && /ESPERA_SIN_RED_MS = 300;/.test(b) && /ESPERA_SESION_MS = 2500;/.test(b),
+    'sin cobertura (o al pedirlo), la app no espera a renovar la sesión: entra con lo guardado');
+  const sinRed = arrancar({ fecha: d });
+  check(!('data-red' in sinRed.attrs) && marcadoPortada.includes('Sin conexi&oacute;n &middot; abriendo con lo guardado</p>') && css.includes('html[data-red=no] #portada .portada-sinred,') && leer('web/arranque.js').includes("if (w.navigator && w.navigator.onLine === false) r.setAttribute('data-red', 'no');"),
+    'sin cobertura al abrir, la portada lo dice con su icono');
+  check(marcadoPortada.includes('<p class="portada-aviso portada-nueva">Poni&eacute;ndote al d&iacute;a&hellip;</p>') && leer('web/arranque.js').includes("r.setAttribute('data-portada', 'corta'); r.setAttribute('data-nueva', '');") && leer('web/src/ui/actualizar-suave.js').includes("const NOCHE = '#1E1548';"),
+    'al volver de «Actualizar», la portada corta dice que se está poniendo al día (y la pantalla se va a la misma noche lisa)');
+  check(marcadoPortada.includes('<div class="portada-ficha portada-fallo"><p>No se ha podido abrir la app</p><p class="portada-detalle"></p>') && css.includes('html[data-fallo] #portada .portada-fallo{display:block}')
+    && m.includes("if (detalle) { detalle.textContent = String(e?.message || e).slice(0, 300); document.documentElement.setAttribute('data-fallo', ''); return; }"),
+    'si la app no puede arrancar, lo dice la portada, con «Volver a cargar» (y el detalle, como texto)');
+  const api = leer('web/src/datos/api.js'); const app = leer('web/src/ui/App.jsx');
+  check(api.includes("if (e?.sinConexion && !sinRedAhora()) avisarServidor(true);") && api.includes('redFlojaHasta = 0; avisarServidor(false);') && app.includes("window.addEventListener('fbe-servidor', oir);")
+    && app.includes('<span>No llegamos al servidor. Puedes seguir con lo guardado en este móvil.</span>'),
+    'con red pero sin llegar al servidor, la banda de arriba lo dice; al primer dato que llega, se quita');
+  check(leer('scripts/build.mjs').includes("description: 'Tu plan de fuerza y el registro de cada serie.',"), 'y FBE Esencial, con su descripción en la ficha de instalar');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

@@ -3,7 +3,8 @@
 // imagen: el lobo es el trazado vectorial que ya usa la app (web/src/ui/lobo-trazo.js), metido en el propio index.html
 // para que se vea desde el primer instante, antes de que llegue el JavaScript; la quita la app (web/src/ui/portada.js)
 // cuando ya hay algo que enseñar. El dorado, solo en el lema, el filo y la barra de carga. Si algo falla y no llega
-// nunca, a los 8 s ofrece volver a cargar (la misma dirección, con su ?demo); sin JavaScript no se pinta. El marcado va
+// nunca, a los 8 s ofrece volver a cargar (la misma dirección, con su ?demo) y, si hay copia guardada, abrir sin conexión
+// (belleza 389, v0.290); sin JavaScript no se pinta. El marcado va
 // en ASCII (tildes como entidades): la demo es un HTML sin charset.
 // (diseño, tanda 44) Con la noche de la escena del final: estrellas que titilan (dos capas de fondo) y la luna, tenue,
 // que sube detrás del lobo (blanco, delante). Nada de eso alarga la entrada: dura lo que tarde la app.
@@ -98,12 +99,25 @@ html[data-app=esencial] #portada .pn-esencial{display:revert}
 #portada .portada-firma{font-size:13px;line-height:1.3;font-weight:600;color:rgba(255,255,255,.82)}
 #portada .portada-firma-2{font-size:10.5px;line-height:1.3;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 #portada .portada-firma,#portada .portada-firma-2{animation:portada-palabra .4s cubic-bezier(.2,.8,.2,1) .5s both}
-html[data-portada=corta] #portada .portada-nombre,html[data-portada=corta] #portada .portada-filo,html[data-portada=corta] #portada .portada-lema,html[data-portada=corta] #portada .portada-firma,html[data-portada=corta] #portada .portada-firma-2,html[data-portada=corta] #portada .portada-ojo,html[data-portada=corta] #portada .portada-lobo-trazo,html[data-portada=corta] #portada .portada-e,html[data-portada=corta] #portada .portada-fugaz{display:none!important}
+html[data-portada=corta] #portada .portada-nombre,html[data-portada=corta] #portada .portada-filo,html[data-portada=corta] #portada .portada-lema,html[data-portada=corta] #portada .portada-firma,html[data-portada=corta] #portada .portada-firma-2,html[data-portada=corta] #portada .portada-ojo,html[data-portada=corta] #portada .portada-lobo-trazo,html[data-portada=corta] #portada .portada-e,html[data-portada=corta] #portada .portada-fugaz,html[data-portada=corta] #portada .portada-largo{display:none!important}
 html[data-portada=corta] #portada .portada-lobo{width:min(112px,34vw,20vh);animation-duration:.26s}
 html[data-portada=corta] #portada .portada-lobo-relleno{animation:none}
 html[data-portada=corta] #portada .portada-luna{animation-duration:.4s}
-#portada .portada-lento{position:absolute;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0;padding:10px 24px;background:rgba(18,12,46,.86);text-align:center;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;visibility:hidden;animation:portada-lento 0s 8s forwards}
-#portada .portada-lento a{color:#fff;font-weight:700}
+#portada .portada-ficha{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2;max-width:360px;margin:0 auto;padding:16px 16px 14px;border-radius:16px;background:rgba(18,12,46,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 18px 40px rgba(6,3,26,.5);font-size:15px;line-height:1.4;text-align:center}
+#portada .portada-ficha p{margin:0 0 12px;font-weight:650}
+#portada .portada-ficha .portada-detalle{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.72);overflow-wrap:anywhere}
+#portada .portada-ficha .portada-detalle:empty{display:none}
+#portada .portada-botones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#portada .portada-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;color:${FONDO_PORTADA};font-weight:700;text-decoration:none}
+#portada .portada-b2{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+#portada .portada-b:focus-visible{outline:2px solid ${ORO};outline-offset:2px}
+#portada .portada-lento{visibility:hidden;animation:portada-lento 0s 8s forwards}
+html:not([data-copia]) #portada .portada-copia,#portada .portada-fallo,html[data-fallo] #portada .portada-lento,html[data-fallo] #portada .portada-carga,html[data-fallo] #portada .portada-aviso{display:none}
+html[data-fallo] #portada .portada-fallo{display:block}
+#portada .portada-aviso{display:none;position:absolute;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:1;margin:0;padding:0 24px;font-size:13px;line-height:1.3;font-weight:600;color:rgba(255,255,255,.88);align-items:center;justify-content:center;gap:8px}
+#portada .portada-aviso svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-red=no] #portada .portada-sinred,html[data-nueva]:not([data-red=no]) #portada .portada-nueva{display:flex}
+html[data-portada=corta] #portada .portada-aviso{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #portada .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #portada.fuera{opacity:0;pointer-events:none}
 #portada.fuera .portada-centro{transform:scale(1.04)}
@@ -122,6 +136,19 @@ html[data-portada=corta] #portada .portada-luna{animation-duration:.4s}
 @keyframes portada-lento{to{visibility:visible}}
 @media (max-width:380px){#portada .portada-lema{letter-spacing:.2em}}@media (max-width:340px){#portada .portada-lema{letter-spacing:.13em}}
 @media (max-height:520px){#portada .portada-centro{margin-top:0}#portada .portada-nombre{margin-top:14px;font-size:21px}#portada .portada-filo{margin:10px 0 9px}#portada .portada-carga{margin-bottom:10px}#portada .portada-lupus{display:none}}
+html[data-dia=dorado] #portada .portada-luna b{box-shadow:inset 0 0 0 1.5px rgba(233,212,154,.75)}
+html[data-dia=dorado] #portada .portada-luna{box-shadow:0 0 90px rgba(233,212,154,.36)}
+html[data-dia=dorado] #portada .portada-lupus,html[data-dia=dorado] #portada::after{filter:sepia(1) saturate(2.2) brightness(1.05)}
+html[data-dia=dorado] #portada .portada-nombre{color:${ORO}}
+html[data-ligero] #portada .portada-lupus,html[data-ligero] #portada::after{animation:none;opacity:.7}
+html[data-ligero] #portada .portada-lobo{filter:none}
+html[data-ligero] #portada .portada-luna{box-shadow:none}
+html[data-ligero] #portada .portada-grano,html[data-ligero] #portada .portada-ojo,html[data-ligero] #portada .portada-fugaz,html[data-ligero] #portada .portada-e{display:none!important}
+@media (prefers-contrast:more){#portada .portada-lema{color:#fff}#portada .portada-firma,#portada .portada-firma-2{color:#fff}#portada .portada-carga{background:rgba(255,255,255,.5)}#portada .portada-luna b{box-shadow:inset 0 0 0 2px #fff}}
+@media (orientation:landscape) and (max-height:560px){#portada{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding-left:calc(env(safe-area-inset-left,0px) + 24px);padding-right:calc(env(safe-area-inset-right,0px) + 24px)}#portada .portada-centro{margin-top:0;grid-template-columns:auto auto;column-gap:clamp(28px,7vw,72px);align-items:center;justify-items:start;text-align:left}#portada .portada-noche{grid-row:1 / span 3}#portada .portada-lobo{width:min(200px,50vh)}#portada .portada-nombre{align-self:end;margin-top:0;font-size:28px}#portada .portada-filo{margin:14px 0 12px}#portada .portada-lema{align-self:start}#portada .portada-lupus{display:block;top:calc(env(safe-area-inset-top,0px) + 5vh);right:calc(env(safe-area-inset-right,0px) + 6vw);width:min(18vw,32vh,130px)}#portada .portada-aviso{bottom:calc(64px + env(safe-area-inset-bottom,0px))}#portada .portada-pie{gap:3px}#portada .portada-carga{margin-bottom:8px}html[data-portada=corta] #portada .portada-centro{grid-template-columns:auto}html[data-portada=corta] #portada .portada-noche{grid-row:auto}}
+@media (min-width:700px) and (min-height:820px){#portada .portada-lobo{width:min(320px,44vw,36vh)}#portada .portada-nombre{margin-top:34px;font-size:32px}#portada .portada-filo{width:44px;margin:22px 0 20px}#portada .portada-lema{font-size:13px}#portada .portada-firma{font-size:14px}#portada .portada-lupus{width:min(26vw,22vh,240px)}html[data-portada=corta] #portada .portada-lobo{width:min(140px,20vw,20vh)}}
+@media (min-width:1000px) and (min-height:640px){#portada{grid-template-rows:auto auto;align-content:center;row-gap:clamp(40px,9vh,96px)}#portada .portada-centro{margin-top:0}}
+@media (horizontal-viewport-segments:2){#portada{right:auto;width:env(viewport-segment-width 0 0,100%)}}
 @media (prefers-reduced-motion:reduce){#portada,#portada .portada-centro{transition:none}#portada::after,#portada .portada-lupus,#portada .portada-luna,#portada .portada-halo,#portada .portada-e{animation:none}#portada .portada-lobo,#portada .portada-lobo-relleno,#portada .portada-nombre,#portada .portada-filo,#portada .portada-lema span,#portada .portada-firma,#portada .portada-firma-2{animation:none}#portada .portada-lobo-trazo,#portada .portada-ojo,#portada .portada-fugaz{display:none!important}#portada .portada-carga span{animation:none;transition:none}}
 </style>`;
 
@@ -152,7 +179,10 @@ export const marcadoPortada = `${spriteLobo}
 <div class="portada-firma">By Pelayo Fern&aacute;ndez Cid&oacute;n</div>
 <div class="portada-firma-2">CEO de Fuerza Basada en Evidencia</div>
 </div>
-<p class="solo-lector pn-equipo">Abriendo FBE Equipo. Confianza, esfuerzo, compromiso. By Pelayo Fern&aacute;ndez Cid&oacute;n, CEO de Fuerza Basada en Evidencia.</p>
-<p class="solo-lector pn-esencial">Abriendo FBE Esencial. Confianza, esfuerzo, compromiso. By Pelayo Fern&aacute;ndez Cid&oacute;n, CEO de Fuerza Basada en Evidencia.</p>
-<p class="portada-lento">Est&aacute; tardando m&aacute;s de lo normal. <a href="">Volver a cargar</a></p>
+<p class="solo-lector pn-equipo">Abriendo FBE Equipo.<span class="portada-largo"> Confianza, esfuerzo, compromiso. By Pelayo Fern&aacute;ndez Cid&oacute;n, CEO de Fuerza Basada en Evidencia.</span></p>
+<p class="solo-lector pn-esencial">Abriendo FBE Esencial.<span class="portada-largo"> Confianza, esfuerzo, compromiso. By Pelayo Fern&aacute;ndez Cid&oacute;n, CEO de Fuerza Basada en Evidencia.</span></p>
+<p class="portada-aviso portada-sinred"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.5-2.6M19 13a10 10 0 0 0-2.3-1.6M2 9.5a15 15 0 0 1 4-2.6M12 20h.01M22 9.5A15 15 0 0 0 12 6c-.7 0-1.4 0-2 .1"/></svg>Sin conexi&oacute;n &middot; abriendo con lo guardado</p>
+<p class="portada-aviso portada-nueva">Poni&eacute;ndote al d&iacute;a&hellip;</p>
+<div class="portada-ficha portada-lento"><p>Est&aacute; tardando m&aacute;s de lo normal</p><div class="portada-botones"><a class="portada-b" href="">Volver a cargar</a><a class="portada-b portada-b2 portada-copia" href="./?sinred=1">Abrir sin conexi&oacute;n</a></div></div>
+<div class="portada-ficha portada-fallo"><p>No se ha podido abrir la app</p><p class="portada-detalle"></p><div class="portada-botones"><a class="portada-b" href="">Volver a cargar</a></div></div>
 </div>`;

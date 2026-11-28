@@ -23,3 +23,16 @@ export function apuntarApp(app, { recordar = true } = {}) {
   if (recordar) { try { localStorage.setItem(CLAVE, app === 'esencial' ? 'esencial' : 'equipo'); } catch { /* sin almacenamiento: la próxima vez, el nombre de siempre */ } }
   aplicarApp(app);
 }
+
+// (belleza 381, v0.290) El día señalado de la portada: el día y el mes del cumpleaños (nunca el año), para que la portada
+// de ese día salga con su dorado antes de cargar nada. Lo apunta la bienvenida al conocerlo y se borra al cerrar sesión.
+const CLAVE_CUMPLE = 'fbe-portada-cumple';
+const dos = (n) => String(n).padStart(2, '0');
+export function apuntarCumple(personal) {
+  try {
+    const m = Number(personal?.cumple_mes), d = Number(personal?.cumple_dia);
+    if (Number.isInteger(m) && Number.isInteger(d) && m >= 1 && m <= 12 && d >= 1 && d <= 31) localStorage.setItem(CLAVE_CUMPLE, `${dos(m)}-${dos(d)}`);
+    else localStorage.removeItem(CLAVE_CUMPLE);
+  } catch { /* sin almacenamiento: la portada de siempre */ }
+}
+export function olvidarPortada() { try { localStorage.removeItem(CLAVE_CUMPLE); } catch { /* */ } }

@@ -219,6 +219,8 @@ self.addEventListener('fetch', (e) => {
     if (e.request.mode === 'navigate') e.waitUntil(podarLaAnterior().catch(() => {}));
     e.respondWith(caches.open(CACHE).then((c) => c.match(clave)).then((guardada) => {
       if (!guardada) return red;
+      // (belleza 389, v0.290) «Abrir sin conexión» de la portada (?sinred=1): la guardada, sin esperar a la red
+      if (e.request.mode === 'navigate' && url.searchParams.has('sinred')) return guardada;
       return Promise.race([red.catch(() => guardada), new Promise((ok) => { setTimeout(() => ok(guardada), ESPERA_RED_MS); })]);
     }));
     return;

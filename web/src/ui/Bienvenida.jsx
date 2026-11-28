@@ -8,6 +8,7 @@ import { esCumple, porqueParaHoy, momentoBienvenida, textoMensajeCoach, mensajeD
 import { tocaBienvenida, mensajeBienvenida } from '../logica/bienvenida.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { imagenBienvenida } from '../logica/imagenes.js';
+import { apuntarCumple } from './app-movil.js';
 // (v0.143) la hora y el día del móvil (de viaje, «buenos días» cuando allí es por la mañana)
 const horaDelMovil = () => new Date().getHours();
 
@@ -127,6 +128,8 @@ export function Bienvenida({ rol = 'atleta', nombre, atletaId = null, datos = nu
   const conPersonal = rol === 'atleta' && !!atletaId && !!api;
   const extra = useCarga(() => (conPersonal ? Promise.all([api.personal().catch(() => null), api.mensajesCoach().catch(() => [])]) : Promise.resolve([null, []])), [atletaId, conPersonal]);
   const [personal, mensajesCoach] = extra.datos || [null, []];
+  // (belleza 381) su cumpleaños (día y mes), apuntado en este móvil para la portada de ese día
+  useEffect(() => { if (conPersonal && extra.datos) apuntarCumple(personal); }, [conPersonal, extra.datos]);
   const hoyM = hoyISO();
   const cumple = esCumple(personal, hoyM);
   const nombreVisible = personal?.apodo || m.nombre;

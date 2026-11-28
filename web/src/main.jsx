@@ -124,7 +124,11 @@ async function arrancar() {
     // (y mandar ya lo medido en este dispositivo: en la demo no se manda solo)
     globalThis.__fbeRendimiento = enviarRendimiento;
   }
-  await backend.iniciar();
+  // (belleza 389 y 390, v0.290) sin cobertura, o si se ha pedido «Abrir sin conexión» en la portada, no se espera a renovar la
+  // sesión: se entra con lo guardado en el móvil (y la dirección vuelve a ser la de siempre)
+  const pedidoSinRed = new URLSearchParams(location.search).has('sinred');
+  if (pedidoSinRed) { try { const u = new URL(location.href); u.searchParams.delete('sinred'); history.replaceState(history.state, '', u); } catch { /* se queda en la dirección */ } }
+  await backend.iniciar({ sinEspera: pedidoSinRed || navigator.onLine === false });
   avanzarPortada(0.65);
   const api = crearApi(backend);
   // Los errores que se escapen se apuntan en la base (Cuenta → Errores de la app); en la demo, no
@@ -192,6 +196,10 @@ async function arrancar() {
 }
 
 arrancar().catch((e) => {
+  // (belleza 392, v0.290) si la app no puede arrancar, la portada lo dice (con el lobo y «Volver a cargar») en vez de una
+  // página en blanco; si la portada ya no está, el texto de siempre
+  const detalle = document.querySelector('#portada .portada-detalle');
+  if (detalle) { detalle.textContent = String(e?.message || e).slice(0, 300); document.documentElement.setAttribute('data-fallo', ''); return; }
   document.getElementById('portada')?.remove(); document.getElementById('tc-portada')?.remove(); document.documentElement.classList.remove('hay-portada');
   document.getElementById('app').innerHTML = `<div style="padding:24px;font-family:system-ui">No se ha podido iniciar la app: ${String(e.message || e).replace(/</g, '&lt;')}</div>`;
 });

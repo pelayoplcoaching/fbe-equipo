@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { Ilustracion } from './Ilustraciones.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { esPorSuCuenta } from '../logica/esencial.js';
-import { apuntarApp, appDe } from './app-movil.js';
+import { apuntarApp, appDe, olvidarPortada } from './app-movil.js';
 import { LOBO_CAJA, loboD } from './lobo-trazo.js';
 import { borrarTodoEnCurso } from './en-curso.js';
 import { borrarBorradores } from '../logica/mensajes.js';
@@ -301,7 +301,7 @@ export function App({ backend, api, cola }) {
     fijarPerfil: (p) => setEstado((e) => ({ ...e, perfil: p })),
     // Al cerrar sesión, este móvil deja de recibir las notificaciones de esa cuenta
     // (v0.54) y los borradores de los mensajes de este móvil
-    salir: async () => { if (backend.modo === 'supabase') await desactivarPush(api); quitarInsignia(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
+    salir: async () => { if (backend.modo === 'supabase') await desactivarPush(api); quitarInsignia(); olvidarPortada(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
     reiniciarDemo: () => { backend.reiniciar?.(); olvidarRecuerdos(); ultimoUid.current = undefined; resolver(true); },
     // Modo atleta del coach (v0.37)
     propioCoach: estado.fase === 'coach' ? estado.propio || null : null,
@@ -416,6 +416,14 @@ function AvisoVersion({ nombre = 'FBE Equipo' }) {
 // (v0.65) sin conexión, una línea tranquila (no un error): lo de la pantalla sale del móvil y lo que apuntes se guarda
 export function BandaConexion() {
   const { enLinea, pendientes } = useAppCtx();
+  // (belleza 393, v0.290) con red pero sin llegar al servidor (lo avisa datos/api.js al tirar de la copia)
+  const [sinServidor, setSinServidor] = useState(false);
+  useEffect(() => {
+    const oir = (e) => setSinServidor(!!e.detail?.caido);
+    window.addEventListener('fbe-servidor', oir);
+    return () => window.removeEventListener('fbe-servidor', oir);
+  }, []);
+  if (enLinea && sinServidor && !pendientes) return <div class="banda-conexion sin-red" role="status"><Icono n="sinred" /><span>No llegamos al servidor. Puedes seguir con lo guardado en este móvil.</span></div>;
   if (enLinea && !pendientes) return null;
   return (
     <div class={`banda-conexion ${enLinea ? '' : 'sin-red'}`} role="status">
