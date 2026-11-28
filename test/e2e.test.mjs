@@ -7213,6 +7213,16 @@ if (parte('v0.298: la serie')) try {
   console.log('  ✗ la serie (v0.298):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (belleza 551-600, tanda K; v0.300) Tu día: «Mañana», el hilo de lo hecho…
+if (parte('v0.300: tu día')) try {
+  const { probarDia } = await import('./e2e-dia.mjs');
+  await probarDia({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu día (v0.300):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
