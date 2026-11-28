@@ -55,6 +55,8 @@ export const SONIDOS = {
   pestana: { apartado: 'avisos', interfaz: true, notas: () => [[nota(12), 0, 0.014, 0.16]] },
   interruptor: { apartado: 'avisos', interfaz: true, notas: ({ on = true } = {}) => (on ? [[nota(8), 0, 0.016, 0.22], [nota(10), 0.024, 0.02, 0.2]] : [[nota(10), 0, 0.016, 0.22], [nota(8), 0.024, 0.02, 0.2]]) },
   hoja: { apartado: 'avisos', interfaz: true, susurro: true },
+  // (belleza 431) al entrar desde la bienvenida del día: la firma de la app, mi y si, graves y suaves (medio segundo)
+  entrar: { apartado: 'avisos', interfaz: true, notas: () => [[nota(-5), 0, 0.18, 0.3], [nota(-2), 0.14, 0.34, 0.28]] },
   // (belleza 320) la regla, un tic muy bajo por salto (algo más marcado en sus números): con el sonido del teclado o, fuera
   // del horario sin sonidos, con los de la interfaz
   regla: { apartado: 'entreno', regla: true, notas: ({ mayor = false } = {}) => [[nota(mayor ? 8 : 10), 0, 0.012, mayor ? 0.2 : 0.12]] },

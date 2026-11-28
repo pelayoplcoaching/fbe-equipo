@@ -199,12 +199,11 @@
 
 /* 407 - Las fichas, con el cristal de la casa: el mismo desenfoque, un filo de luz arriba y radios concentricos */
 .bdia:not(#n):not(#n):not(#n) { --bv-tarjeta: color-mix(in srgb, var(--blanco) 9%, transparent); --bv-filo: color-mix(in srgb, var(--blanco) 12%, transparent); --ini-r: var(--r-16); --ini-nombre-min: 2.5rem; --ini-nombre-max: 4.75rem;
-  /* (las sombras de la bienvenida, una vez: el filo, el cristal con su luz arriba, el dorado, y las del boton, el telon, la medalla, el aro y el avatar) */
+  /* (las sombras de la bienvenida, una vez: el filo, el cristal con su luz arriba, el dorado, y las del boton, la medalla, el aro y el avatar) */
   --ini-filo: inset 0 0 0 var(--filo-fino) var(--bv-filo);
   --ini-cristal: inset 0 0 0 var(--filo-fino) var(--bv-filo), inset 0 var(--filo-fino) 0 color-mix(in srgb, var(--blanco) 26%, transparent);
   --ini-oro: inset 0 0 0 var(--filo-fino) color-mix(in srgb, var(--oro-200) 58%, transparent), inset 0 var(--filo-fino) 0 color-mix(in srgb, var(--oro-100) 70%, transparent);
   --ini-s-boton: inset 0 calc(-1 * var(--esp-2)) 0 color-mix(in srgb, var(--marca-900) 12%, transparent), 0 var(--esp-10) var(--esp-28) calc(-1 * var(--esp-12)) color-mix(in srgb, var(--negro) 60%, transparent);
-  --ini-s-telon: 0 var(--esp-24) var(--esp-48) color-mix(in srgb, var(--negro) 45%, transparent);
   --ini-s-medalla: 0 var(--esp-2) var(--esp-10) color-mix(in srgb, var(--oro-400) 55%, transparent);
   --ini-aro: inset 0 0 0 var(--esp-2) color-mix(in srgb, var(--blanco) 55%, transparent);
   --ini-s-avatar: 0 0 0 var(--esp-2) color-mix(in srgb, var(--blanco) 18%, transparent); }
@@ -246,9 +245,10 @@
   .bdia.ini-sale:not(#n):not(#n):not(#n) { animation: ini-telon .34s cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; will-change: transform; }
   .bdia.ini-sale:not(#n):not(#n):not(#n) > .bdia-fondo, .bdia.ini-sale:not(#n):not(#n):not(#n) * { animation-play-state: paused; }
 }
-@keyframes ini-telon { to { transform: translate3d(0, -104%, 0); } }
-/* (444: el borde de abajo del telon, con una sombra: Hoy no aparece de golpe bajo un corte seco) */
-.bdia.ini-sale:not(#n):not(#n):not(#n) { box-shadow: var(--ini-s-telon); }
+@keyframes ini-telon { from { transform: translate3d(0, var(--ini-desde, 0px), 0); } to { transform: translate3d(0, -104%, 0); } }
+/* (444) el telon aclara al subir: bajo su borde, la noche se va deshaciendo, y Hoy (en claro) no deslumbra de golpe */
+.bdia.ini-sale:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 26vh; pointer-events: none;
+  background: linear-gradient(var(--oklab,) 180deg, var(--tinta-noche) 0%, color-mix(in srgb, var(--tinta-noche) 55%, transparent) 38%, transparent 100%); }
 
 /* 434 - El lobo sigue el viaje: una ficha con la noche (como el icono de la app) que va de la marca de la bienvenida a
    la de la cabecera de Hoy; la mueve el codigo, una vez */
@@ -389,3 +389,71 @@
 .bdia[data-prieto="3"]:not(#n):not(#n):not(#n) { --ini-nombre-max: 3rem; --ini-nombre-min: 2rem; }
 .bdia[data-prieto="3"]:not(#n):not(#n):not(#n) .ini-pastillas { display: none; }
 .bdia[data-prieto="3"] .bdia-coach:not(#n):not(#n):not(#n), .bdia[data-prieto="3"] .bdia-porque:not(#n):not(#n):not(#n) { margin-top: var(--esp-8); }
+
+/* ===================================================================== (v0.293) El gesto, la medida y lo de cada uno */
+
+/* 432 - Deslizar hacia arriba tambien entra: el gesto es de la bienvenida (salvo que lo de dentro deslice por si mismo) */
+.bdia:not(#n):not(#n):not(#n) { touch-action: none; }
+.bdia-cuerpo[tabindex]:not(#n):not(#n):not(#n) { touch-action: pan-y; }
+
+/* 402 - La entrada, por tiempos y en menos de un segundo: el saludo y tu nombre, lo de hoy, las cifras y, al final, el
+   boton (que se puede tocar desde el principio: solo se coloca) */
+@media (prefers-reduced-motion: no-preference) {
+  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(1) { animation-delay: .16s; }
+  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(2) { animation-delay: .22s; }
+  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(3) { animation-delay: .28s; }
+  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(n+4) { animation-delay: .34s; }
+  .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(1) { animation-delay: .26s; }
+  .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(2) { animation-delay: .31s; }
+  .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(n+3) { animation-delay: .36s; }
+  .bdia-animo.ini-motivo:not(#n):not(#n):not(#n) { animation-delay: .38s; }
+  .ini-acciones .bdia-empezar:not(#n):not(#n):not(#n), .ini-ver { animation: bdia-pieza .5s var(--curva-llega) .42s backwards; }
+}
+
+/* 406 - Con el movil inclinado (donde ya hay permiso), tres planos: el fondo, el saludo y las fichas */
+.bdia[data-incl].ini-vertical > .bdia-fondo:not(#n):not(#n):not(#n) { scale: 1.05; translate: calc(var(--incl-x, 0) * -9px) calc(var(--incl-y, 0) * -7px); }
+.bdia[data-incl]:not(#n):not(#n):not(#n) h1 { translate: calc(var(--incl-x, 0) * 5px) calc(var(--incl-y, 0) * 4px); }
+.bdia[data-incl] .bdia-tablero:not(#n):not(#n):not(#n) { translate: calc(var(--incl-x, 0) * 2px) calc(var(--incl-y, 0) * 2px); }
+
+/* 440 - Tu acento en la bienvenida: la luz de abajo, la barra del bloque, tu dia de hoy y el filo del boton */
+.bdia.ini-vertical .ini-velo:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; inset: auto 0 0 0; height: 46%; background: radial-gradient(120% 70% at 50% 118%, var(--acento-a55), transparent 70%); }
+.bdia-cifra-bloque:not(#n):not(#n):not(#n) .bdia-barra i { background: linear-gradient(var(--oklab,) 90deg, var(--acento-200), var(--blanco)); }
+.bdia:not(#n):not(#n):not(#n) { --ini-s-boton: inset 0 calc(-1 * var(--esp-2)) 0 var(--acento-a55), 0 var(--esp-10) var(--esp-28) calc(-1 * var(--esp-12)) color-mix(in srgb, var(--negro) 60%, transparent); }
+
+/* 424 - En las cuatro primeras semanas de FBE Esencial, su aro de cuatro tramos, como en Hoy */
+.ini-aro4 { width: var(--ico-28); height: var(--ico-28); color: var(--bv-oro); }
+.bdia-cifra-bloque:not(#n):not(#n):not(#n):has(.ini-aro4) dd { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--esp-8); }
+.bdia-cifra-bloque:not(#n):not(#n):not(#n):has(.ini-aro4) .bdia-cifra-d { grid-column: 1 / -1; }
+
+/* 448 - En la del coach, cada ficha se toca y lleva a su cola */
+.bdia-cifra.ini-se-toca:not(#n):not(#n):not(#n) { position: relative; }
+.ini-cifra-b { position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.ini-cifra-b:focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: calc(-1 * var(--esp-2)); }
+@media (hover: hover) { .ini-cifra-b:hover { background: color-mix(in srgb, var(--blanco) 6%, transparent); } }
+.ini-cifra-b:active { background: color-mix(in srgb, var(--blanco) 10%, transparent); }
+.ini-se-toca dt::after { content: "\203A"; margin-left: var(--esp-4); color: var(--bv-tinta-2); }
+
+/* 443 - En horizontal, en tableta y en el ordenador: dos columnas (el saludo a un lado, las fichas al otro) */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .bdia.bdia-con-panel:not(#n):not(#n):not(#n) { padding-inline: max(var(--esp-48), calc(50vw - 34rem)); }
+  .bdia-con-panel .bdia-cuerpo:not(#n):not(#n):not(#n) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-auto-rows: min-content; column-gap: var(--esp-48); max-width: none; align-self: center; align-content: center; }
+  .bdia-con-panel .bdia-cuerpo:not(#n):not(#n):not(#n) > * { grid-column: 1; }
+  .bdia-con-panel .bdia-cuerpo:not(#n):not(#n):not(#n) > .bdia-arriba { grid-column: 1 / -1; }
+  .bdia-con-panel .bdia-cuerpo:not(#n):not(#n):not(#n) > .bdia-tablero { grid-column: 2; grid-row: 2 / span 6; margin-top: clamp(var(--esp-20), 5.4vh, var(--esp-48)); }
+  .bdia-con-panel .ini-acciones:not(#n):not(#n):not(#n) { max-width: none; width: calc((100% - var(--esp-48)) * 6 / 11); margin: 0 0 0 auto; }
+  .bdia-con-panel .bdia-cifras-4:not(#n):not(#n):not(#n) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 435 - Tras la bienvenida, Hoy llega por tiempos mientras el telon sube: la tarjeta grande y, detras, lo demas (una vez) */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-llega-hoy] .hero-dia { animation: ini-llega var(--mov-pausado) var(--curva-llega) both; }
+  html[data-llega-hoy] .hero-dia ~ * { animation: ini-llega var(--mov-pausado) var(--curva-llega) .09s both; }
+  html[data-llega-hoy] .hero-dia ~ * ~ * { animation-delay: .17s; }
+}
+@keyframes ini-llega { from { transform: translateY(var(--esp-28)); } }
+
+/* 441 - Quien llega de un aviso o de un atajo: su saludo, en una linea arriba de Hoy que se recoge sola */
+.ini-franja { display: grid; grid-template-rows: 1fr; margin: 0; font-size: var(--letra-15); font-weight: 650; color: var(--tinta-2); }
+.ini-franja > span { overflow: hidden; min-height: 0; padding: var(--esp-2) var(--esp-4) var(--esp-10); }
+.ini-franja.ini-franja-fuera { grid-template-rows: 0fr; }
+@media (prefers-reduced-motion: no-preference) { .ini-franja { transition: grid-template-rows var(--mov-lento) var(--curva-casa); } }

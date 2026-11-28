@@ -514,7 +514,7 @@ hero-acciones: diseno.css estilos.css
 hero-cielo: belleza.css vista-c.css
 hero-cifras: diseno.css estilos.css
 hero-descanso: diseno.css estilos.css
-hero-dia: ambas-a.css belleza-a.css belleza-c.css belleza.css color-capa.css diseno.css estilos.css imagenes.css vista-a.css vista-c.css
+hero-dia: ambas-a.css belleza-a.css belleza-c.css belleza.css color-capa.css diseno.css estilos.css imagenes.css inicio.css vista-a.css vista-c.css
 hero-entreno: color-capa.css diseno.css estilos.css
 hero-escena-img: imagenes.css vista-c.css
 hero-foto: imagenes.css visual.css

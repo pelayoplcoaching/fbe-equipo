@@ -403,7 +403,7 @@ console.log('\n401-437 · Lo primero que se ve, lo de hoy, el botón y la salida
   check(d.includes("const aLaSesion = listo && rol === 'atleta' && !!alEmpezarSesion && datos?.estado === 'entreno' && !!panel?.sesion?.titulo;") && d.includes('`Empezar ${panel.sesion.titulo}`') && d.includes('>Ver mi día</button>')
     && h.includes("alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null}"),
     '(429) si hoy toca, «Empezar <sesión>» va directo a ella y debajo queda «Ver mi día» (nunca antes del lunes de su plan)');
-  check(d.includes("if (sinMovimiento()) { despues(); return; }") && d.includes('setTimeout(despues, TELON_MS);') && /@keyframes ini-telon \{ to \{ transform: translate3d\(0, -104%, 0\); \} \}/.test(css), '(433) la salida, como un telón; con «reducir movimiento», un corte');
+  check(d.includes("if (sinMovimiento()) { despues(); return; }") && d.includes('setTimeout(despues, TELON_MS);') && /@keyframes ini-telon \{ from \{ transform: translate3d\(0, var\(--ini-desde, 0px\), 0\); \} to \{ transform: translate3d\(0, -104%, 0\); \} \}/.test(css), '(433) la salida, como un telón; con «reducir movimiento», un corte');
   check(/function viajeDelLobo\(bienvenida\)/.test(d) && /function viajeDeLaFicha\(bienvenida\)/.test(d) && d.includes("titulo.textContent.trim() !== h2.textContent.trim()") && d.includes('setTimeout(fin, TELON_MS + 400);'),
     '(409 y 434) el lobo y el nombre de la sesión viajan a Hoy (el nombre, solo si es la misma sesión) y siempre se retiran');
   check(d.includes('{conPanel && panel.animo && <p class="bdia-animo ini-motivo">') && d.indexOf('ini-motivo') < d.indexOf('<button ref={boton} class="bdia-empezar"'), '(415) el motivo, encima del botón');
@@ -411,6 +411,32 @@ console.log('\n401-437 · Lo primero que se ve, lo de hoy, el botón y la salida
     '(436 y 437) el hito de hoy va dentro de la bienvenida (su ficha lo abre) y nunca sale encima');
   check(d.includes("{marca === 'FBE Esencial' ? 'Pelayo' : 'Tu coach'}") && d.includes('<span class="ini-cita-t">{porque}</span>') && /\.ini-cita-t::before \{ content: "\\AB";/.test(css), '(426 y 427) lo de tu coach, en su burbuja (en FBE Esencial, «Pelayo»); tu porqué, como una cita');
   check(d.includes("lanzarConfeti({ vibracion: 'celebrar', momento: 'otros' })"), '(423) en tu cumpleaños, un confeti (si lo quieres celebrar)');
+}
+
+console.log('\n431-448 · El gesto, a tu medida y el coach (v0.293)');
+{
+  const d = leer('web/src/ui/BienvenidaDia.jsx'); const b = leer('web/src/ui/Bienvenida.jsx'); const css = leer('web/src/inicio.css'); const h = leer('web/src/ui/atleta/Hoy.jsx');
+  const son = await import('../web/src/logica/sonido.js');
+  check(d.includes("const tocar = () => { vibrar('elegir', { sonido: false }); sonarFBE('entrar'); };") && son.SONIDOS.entrar.interfaz === true && son.SONIDOS.entrar.notas().length === 2 && son.SONIDOS.entrar.notas().every(([f, , dura]) => f < 520 && dura < 0.5),
+    '(431) al tocar, un toque en la mano y, solo con «Sonidos de la interfaz», la firma de la app: dos notas graves, medio segundo');
+  check(d.includes("if (saliendo || soloBotones() || e.pointerType === 'mouse' || !e.isPrimary || window.innerHeight - e.clientY < 28) return;") && d.includes("const entra = e.type === 'pointerup' && (-d.dy > window.innerHeight * 0.2 || d.v < -0.55);")
+    && d.includes('data-sin-deslizar=""') && css.includes('.bdia:not(#n):not(#n):not(#n) { touch-action: none; }'),
+    '(432) deslizar hacia arriba también entra (ni desde el borde de abajo, ni con «Solo botones»); si no llega, vuelve');
+  check(d.includes("r.dataset.llegaHoy = ''") && css.includes('html[data-llega-hoy] .hero-dia { animation: ini-llega') && css.includes('.bdia.ini-sale:not(#n):not(#n):not(#n)::after {'), '(435 y 444) Hoy llega por tiempos mientras el telón sube, y la noche se deshace bajo su borde');
+  const aj = await import('../web/src/ui/ajustes.js');
+  check(aj.normalizarAjustes({}).bienvenida === 'siempre' && aj.normalizarAjustes({ bienvenida: 'algo' }).bienvenida === 'algo' && aj.normalizarAjustes({ bienvenida: 'x' }).bienvenida === 'siempre' && aj.normalizarAjustes({}).bienvenidaPortada === false
+    && b.includes("decidida.current = !toca || modo === 'nunca' ? false : deFuera ? 'franja' : modo === 'algo' ? 'espera' : true;") && leer('web/src/ui/Ajustes.jsx').includes("const OPCIONES_BIENVENIDA = [['siempre', 'Siempre'], ['algo', 'A veces'], ['nunca', 'Nunca']];"),
+    '(438) «Bienvenida del día»: siempre (de serie), a veces o nunca');
+  check(h.includes("masDia.resolver(!!hito || estreno || e.tipo === 'semana' || !c.algunaVez || (c.ultimoDia ? diasEntre(c.ultimoDia, hoy) >= 4 : true)") && b.includes('if (!hayAlgo && uid) guardar(claveVista(uid), hoyISO());'),
+    'en «A veces», solo con algo que contar (un hito, un estreno, la semana completa, la vuelta, un récord o tu cumpleaños); si no, hoy ya no sale');
+  check(d.includes("ajuste('bienvenidaPortada') ? imagenPortadaPerfil(leerPreferencia('fbe-portada-perfil', 'noche')) : null") && d.includes('const enVertical = !suya && vertical'), '(439) tu portada, de fondo de tu bienvenida, si lo pides (apagado de serie)');
+  const con = (o) => arrancar({ fecha: new Date(2026, 10, 28, 10, 0), ...o }).attrs;
+  check('data-de-fuera' in con({ busqueda: '?accion=sesion' }) && 'data-de-fuera' in con({ almohadilla: '#mensajes' }) && !('data-de-fuera' in con({})) && !('data-de-fuera' in con({ almohadilla: '#hoy' }))
+    && h.includes('{masDia.franja && <FranjaSaludo nombre={atleta.nombre} alAcabar={cerrarDia} />}') && /\.ini-franja\.ini-franja-fuera \{ grid-template-rows: 0fr; \}/.test(css),
+    '(441) de un aviso, de un atajo o de un enlace: sin bienvenida; el saludo espera en Hoy, en una franja que se recoge sola');
+  check(css.includes('@media (min-width: 900px) and (min-aspect-ratio: 1/1) {') && css.includes('grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);'), '(443) en horizontal, en tableta y en el ordenador, dos columnas');
+  check(leer('web/src/ui/coach/CoachApp.jsx').includes("const t = { revisar: 'revisar', mensajes: 'mensajes', hoy: 'atletas', atencion: 'atletas' }[id]; if (t) ir({ tab: t });") && d.includes('class="ini-cifra-b" aria-label={'), '(448) en la del coach, cada ficha se toca y lleva a su cola');
+  check(d.includes('{c.conociendo && <AroCuatro n={c.valor} />}') && h.includes('conociendo: !propio && esPorSuCuenta(atleta) && p.bloque?.nombre === NOMBRE_PRIMERAS_4 && semana.numero <= 4'), '(424) en las cuatro primeras semanas de FBE Esencial, su aro de cuatro tramos');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

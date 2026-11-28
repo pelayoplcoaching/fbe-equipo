@@ -26,7 +26,7 @@ import { AvisosCoach } from '../Avisos.jsx';
 import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
 import { NOMBRE_GRUPO, pauta, NOMBRE_FOCO, NOMBRE_INTENCION, NOMBRE_PRIORIDAD, NOMBRE_TIPO_SESION, etiquetasSuperserie, duracionEstimada, tendenciaPeso, ritmoPeso, estadoPeso, num, signo } from '../../logica/calculos.js';
 import { esPorSuCuenta, sinTuCoach, CORREO_CONTACTO, nombreBloque, NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
-import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord } from '../Bienvenida.jsx';
+import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord, FranjaSaludo } from '../Bienvenida.jsx';
 import { leerEnCurso } from '../en-curso.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { sinMovimiento } from '../transiciones.js';
@@ -479,7 +479,9 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   const checkinHecho = !!checkinSemana.datos?.checkin;
   // (diseño, tanda 14) la bienvenida del día también para quien solo lleva nutrición: su menú de hoy, las comidas hechas
   // y la semana. Pide lo mismo que piden «Tu menú de hoy» y «Nutrición de hoy» (solo el día que sale la bienvenida).
-  const [verDia, cerrarDia] = useBienvenida(sinBienvenida ? null : api.uid());
+  const [verDia, cerrarDia, masDia] = useBienvenida(sinBienvenida ? null : api.uid());
+  // (belleza 438) en «A veces»: quien solo lleva nutrición no tiene nada que contar al abrir
+  useEffect(() => { if (masDia.espera) masDia.resolver(false); }, [masDia.espera]);
   const hoy = hoyISO();
   const conPanel = verDia && !!salud;
   const paraDia = useCarga(() => (conPanel ? Promise.all([api.menuSemana(atleta.id, hoy).catch(() => []), api.resumenNutricion(atleta.id, hoy, { entrenaHoy: false }).catch(() => null)]) : Promise.resolve(null)), [atleta.id, conPanel]);
@@ -511,7 +513,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const { api, propio, cola } = useApp();
   const constancia = useCarga(() => api.constancia(atleta.id).catch(() => null), [atleta.id, p], { recuerdo: `constancia:${atleta.id}` });
   // v0.68: la bienvenida del día (la primera vez que abre la app hoy; nunca con una sesión a medias ni en el modo atleta del coach)
-  const [verDia, cerrarDia] = useBienvenida(sinBienvenida ? null : api.uid(), { sesionEnCurso: !!leerEnCurso(atleta.id) });
+  const [verDia, cerrarDia, masDia] = useBienvenida(sinBienvenida ? null : api.uid(), { sesionEnCurso: !!leerEnCurso(atleta.id) });
   const [planAbierto, setPlanAbierto] = useState(false);
   const [bloqueAbierto, setBloqueAbierto] = useState(false);
   const [carreraAbierta, setCarreraAbierta] = useState(false);  // (v0.133) «Tu carrera»
@@ -626,7 +628,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
     sigue: sigue ? { nombre: sigue.nombre, minutos: resumenSigue?.minutos || 0, ejercicios: resumenSigue?.ejercicios || 0, grupos: (resumenSigue?.grupos || []).map((g) => NOMBRE_GRUPO[g] || g),
       ...(resumenSigue ? { tipo: sigue.tipo || 'fuerza', patron: resumenSigue.patrones?.[0] || null } : {}) } : null,
     semana: natural ? { hechas: natural.hechas, objetivo: natural.objetivo } : { hechas, objetivo: sesiones.length },
-    bloque: semana?.numero ? { semana: semana.numero, de: semanasBloque, nombre: nombreBloque(p.bloque?.nombre) || null, estreno } : null,
+    bloque: semana?.numero ? { semana: semana.numero, de: semanasBloque, nombre: nombreBloque(p.bloque?.nombre) || null, estreno, conociendo: !propio && esPorSuCuenta(atleta) && p.bloque?.nombre === NOMBRE_PRIMERAS_4 && semana.numero <= 4 } : null,
     // (belleza 410-418, v0.292) la semana con sus días, la sesión con su dibujo, la hecha hoy y el récord de estos días
     diasHechos: Object.values(p.sesiones || {}).flat().filter((s) => s.completada && s.fecha_realizada).map((s) => s.fecha_realizada),
     diasPrevistos: sesiones.filter((s) => !s.completada).map((s) => diaPrevistoValido(s, semana)).filter(Boolean),
@@ -637,6 +639,16 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   if (verDia && hito) hitoDentro.current = true;
   const abrirHitoDeDia = useRef(false);
   const cerrarBienvenida = () => { if (hitoDentro.current && !abrirHitoDeDia.current && hito) hitoVisto(); cerrarDia(); };
+  // (belleza 438) con «Bienvenida del día» en «A veces», solo si hay algo que contar: un hito, el estreno de un bloque, la
+  // semana completa, la primera vez, la vuelta tras unos días, un récord de estos días o tu cumpleaños
+  useEffect(() => {
+    if (!masDia.espera || !constancia.datos) return;
+    const c = constancia.datos, rec = leerRecord(atleta.id);
+    let cumple = null;
+    try { cumple = localStorage.getItem('fbe-portada-cumple'); } catch { /* sin almacenamiento */ }
+    masDia.resolver(!!hito || estreno || e.tipo === 'semana' || !c.algunaVez || (c.ultimoDia ? diasEntre(c.ultimoDia, hoy) >= 4 : true)
+      || (!!rec && diasEntre(rec.fecha, hoy) >= 0 && diasEntre(rec.fecha, hoy) <= 2) || cumple === hoy.slice(5));
+  }, [masDia.espera, !!constancia.datos]);
   // (v0.140) Las secciones de debajo, cada una con su condición de siempre; el orden y lo oculto, los del atleta
   const tarjetaMes = <Reserva id="hoy-mes"><TarjetaMes salud={salud} /></Reserva>;
   const tarjetaMito = <Reserva id="hoy-mito"><MitoDeLaSemana /></Reserva>;
@@ -713,8 +725,11 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   return (
     <>
       {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={datosDia} paraPanel={panelDia} alCerrar={cerrarBienvenida} marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'}
+        ajustarAnimo={esPorSuCuenta(atleta) ? (t) => sinTuCoach(t, atleta) : null}
         hito={hito} alAbrirHito={hito ? () => { abrirHitoDeDia.current = true; cerrarDia(); } : null}
         alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null} />}
+      {/* (belleza 441) quien llega de un aviso o de un atajo: su saludo, en una franja que se recoge sola */}
+      {masDia.franja && <FranjaSaludo nombre={atleta.nombre} alAcabar={cerrarDia} />}
       {/* (a medida, 080) lo que su coach le ha dejado escrito para hoy: el saludo, el día de pierna o la semana completa */}
       <section ref={heroRef} class={`hero-dia hero-${e.tipo}${recienHecha.current ? ' recien-hecha' : ''}`} data-tono={tonoDia({ hero: e.tipo, sesion: siguiente?.tipo, foco: semana?.foco })} aria-label={e.tipo === 'entreno' ? 'Tu sesión de hoy' : e.tipo === 'descanso' ? 'Hoy descansas' : e.tipo === 'hecha' ? 'Sesión de hoy hecha' : 'Semana completa'}>
         {/* (v0.200) el cielo de la hora detrás de todo: amanecer, día, atardecer o noche, con el sol de Madrid de cada mes */}

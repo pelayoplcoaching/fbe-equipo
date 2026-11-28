@@ -13,6 +13,12 @@ import { imagenBienvenida } from '../logica/imagenes.js';
 import { apuntarCumple } from './app-movil.js';
 import { ArteSesion } from './atleta/ArteSesion.jsx';
 import { lanzarConfeti } from './confeti.js';
+import { vibrar } from './hapticos.js';
+import { sonarFBE } from './sonido.js';
+import { soloBotones, ajuste } from './ajustes.js';
+import { seguirInclinacion } from './inclinacion.js';
+import { leerPreferencia } from './preferencias.js';
+import { imagenPortadaPerfil } from '../logica/perfil.js';
 import { leerRecord, avisarAbierta } from './Bienvenida.jsx';
 // (v0.143) la hora y el día del móvil (de viaje, «buenos días» cuando allí es por la mañana)
 const horaDelMovil = () => new Date().getHours();
@@ -22,14 +28,30 @@ const sinMovimiento = () => typeof window !== 'undefined' && !!window.matchMedia
 const ESTADO_SEMANA = { completa: 'completa', parcial: 'a medias', vacia: 'sin entrenar', sin: 'sin programa' };
 // (belleza 412-414, v0.292) La llama de la racha crece con ella (nivel 0 a 4) y, dentro de su ficha, sus últimas doce
 // semanas; el bloque, como capítulo (su nombre; en su primer día entra como un título).
-function Cifra({ c, semanas = null, resumen = '' }) {
+// (448, v0.293) alTocar: la ficha entera se toca y lleva a su sitio (las del coach, a su cola). (424) conociendo: en las
+// cuatro primeras semanas de FBE Esencial, su aro de cuatro tramos, como en Hoy.
+function AroCuatro({ n }) {
+  const r = 9, vuelta = 2 * Math.PI * r, tramo = vuelta / 4 - 2;
   return (
-    <div class={`bdia-cifra bdia-cifra-${c.id}${c.estreno ? ' ini-estreno' : ''}${semanas ? ' ini-con-doce' : ''}`}>
+    <svg class="ini-aro4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true" focusable="false">
+      {[0, 1, 2, 3].map((k) => (
+        <g key={k} transform={`rotate(${k * 90 - 89} 12 12)`}>
+          <circle cx="12" cy="12" r={r} stroke-opacity={k < n ? 1 : 0.32} stroke-dasharray={`${tramo} ${vuelta}`} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+function Cifra({ c, semanas = null, resumen = '', alTocar = null }) {
+  return (
+    <div class={`bdia-cifra bdia-cifra-${c.id}${c.estreno ? ' ini-estreno' : ''}${semanas ? ' ini-con-doce' : ''}${alTocar ? ' ini-se-toca' : ''}`}>
       <dt>{c.etiqueta}</dt>
       <dd>
+        {alTocar && <button type="button" class="ini-cifra-b" aria-label={`${c.etiqueta}: ${c.valor}${c.de != null ? ` de ${c.de}` : ''}${c.detalle ? `, ${c.detalle}` : ''}`} onClick={alTocar} />}
+        {c.conociendo && <AroCuatro n={c.valor} />}
         <span class="bdia-cifra-v"><CifraSube texto={c.valor} clase="num" espera={420} />{c.de != null && <small>de {c.de}</small>}{c.id === 'racha' && c.valor > 0 && <span class="ini-llama" data-nivel={c.nivel || 0}><Icono n="llama" /></span>}</span>
         {c.puntos > 0 && <span class="bdia-puntos" aria-hidden="true">{Array.from({ length: c.puntos }, (_, i) => <i key={i} class={i < c.valor ? 'on' : ''} />)}</span>}
-        {!c.puntos && c.barra != null && <span class="bdia-barra" aria-hidden="true"><i style={{ width: `${Math.round(Math.max(0, Math.min(1, c.barra)) * 100)}%` }} /></span>}
+        {!c.puntos && !c.conociendo && c.barra != null && <span class="bdia-barra" aria-hidden="true"><i style={{ width: `${Math.round(Math.max(0, Math.min(1, c.barra)) * 100)}%` }} /></span>}
         {c.nombre && <span class="bdia-cifra-d ini-capitulo">{c.nombre}</span>}
         {c.detalle && <span class="bdia-cifra-d">{c.detalle}</span>}
         {semanas && <span class="bdia-semanas ini-doce" role="img" aria-label={`Tus últimas 12 semanas: ${resumen || 'sin sesiones'}`}>{semanas.map((s) => <i key={s.lunes} class={`${s.estado}${s.actual ? ' actual' : ''}`} />)}</span>}
@@ -37,7 +59,7 @@ function Cifra({ c, semanas = null, resumen = '' }) {
     </div>
   );
 }
-function Tablero({ panel, alAbrirHito = null, hito = null }) {
+function Tablero({ panel, alAbrirHito = null, hito = null, alIrCifra = null }) {
   const { sesion, cifras, semanas, completas } = panel;
   const cuenta = (e) => semanas.filter((s) => s.estado === e).length;
   const resumen = semanas.length ? ['completa', 'parcial', 'vacia'].map((e) => [cuenta(e), ESTADO_SEMANA[e]]).filter(([n]) => n > 0).map(([n, t]) => `${n} ${t}${n > 1 && t === 'completa' ? 's' : ''}`).join(', ') : '';
@@ -89,7 +111,7 @@ function Tablero({ panel, alAbrirHito = null, hito = null }) {
           </div>
         </div>
       )}
-      {resto.length > 0 && <dl class={`bdia-cifras bdia-cifras-${resto.length}`}>{resto.map((c) => <Cifra key={c.id} c={c} semanas={doceDentro && c.id === 'racha' ? semanas : null} resumen={resumen} />)}</dl>}
+      {resto.length > 0 && <dl class={`bdia-cifras bdia-cifras-${resto.length}`}>{resto.map((c) => <Cifra key={c.id} c={c} semanas={doceDentro && c.id === 'racha' ? semanas : null} resumen={resumen} alTocar={alIrCifra ? () => alIrCifra(c.id) : null} />)}</dl>}
       {!doceDentro && semanas.length > 0 && (
         <div class="bdia-doce">
           <div class="bdia-doce-cab"><span class="bdia-sobre">Últimas 12 semanas</span><span class="bdia-doce-n">{completas} {completas === 1 ? 'completa' : 'completas'}</span></div>
@@ -200,24 +222,74 @@ function viajeDeLaFicha(bienvenida) {
 // (v0.292) hito: las semanas del hito de racha que hoy se estrena (va dentro, en su ficha) y alAbrirHito, que lo abre.
 // paraPanel: con qué hacer el panel del atleta (lo de panelBienvenida o, con nutricion: true, lo de panelNutricion): se
 // calcula aquí, en este trozo, y no al abrir la app; ajustarAnimo: para retocar su frase (FBE Esencial).
-export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos = null, panel: panelHecho = null, paraPanel = null, ajustarAnimo = null, alCerrar, marca = 'FBE Equipo', alEmpezarSesion = null, hito = null, alAbrirHito = null }) {
+// (v0.293) alIrCifra(id): en la del coach, cada ficha lleva a su cola. Al tocar el botón, un toque en la mano y, con
+// «Sonidos de la interfaz», la firma de la app; también se entra deslizando hacia arriba (no con «Solo botones»).
+export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos = null, panel: panelHecho = null, paraPanel = null, ajustarAnimo = null, alCerrar, marca = 'FBE Equipo', alEmpezarSesion = null, hito = null, alAbrirHito = null, alIrCifra = null }) {
   const panel = panelHecho || (paraPanel ? (paraPanel.nutricion ? panelNutricion(paraPanel) : panelBienvenida(paraPanel)) : null);
   if (panel && ajustarAnimo) panel.animo = ajustarAnimo(panel.animo);
   const boton = useRef(null);
   // (404) en vertical, la escena del día entera (las doce verticales); apaisado o en el ordenador, la de siempre
   const [vertical] = useState(() => typeof window !== 'undefined' && window.innerHeight >= window.innerWidth);
-  const idFondo = imagenBienvenida(horaDelMovil(), hoyISO(), { vertical });
-  const enVertical = vertical && String(idFondo || '').startsWith('bienvenida-v-') && hayImagen(idFondo);
+  // (439, con el sí de Pelayo; apagado de serie) su portada del perfil, de fondo de su bienvenida, si la tiene y lo quiere
+  const [suya] = useState(() => { const id = rol === 'atleta' && ajuste('bienvenidaPortada') ? imagenPortadaPerfil(leerPreferencia('fbe-portada-perfil', 'noche')) : null; return id && hayImagen(id) ? id : null; });
+  const idFondo = suya || imagenBienvenida(horaDelMovil(), hoyISO(), { vertical });
+  const enVertical = !suya && vertical && String(idFondo || '').startsWith('bienvenida-v-') && hayImagen(idFondo);
   // (433) el telón: al entrar, la bienvenida sube; lo de después (cerrar, abrir la sesión) pasa cuando ya no está
   const [saliendo, setSaliendo] = useState(false);
   const raiz = useRef(null);
   const salir = (despues, { conLobo = false } = {}) => {
     if (saliendo) return;
+    // (435) y Hoy llega por tiempos mientras el telón sube (la marca la quita el propio Hoy al acabar)
+    if (conLobo && !sinMovimiento()) { try { const r = document.documentElement; r.dataset.llegaHoy = ''; setTimeout(() => { delete r.dataset.llegaHoy; }, TELON_MS + 900); } catch { /* sin llegada */ } }
     if (sinMovimiento()) { despues(); return; }
     // (434) el lobo sigue el viaje: de la marca de la bienvenida a la de la cabecera de Hoy, que ya está debajo
     if (conLobo) { viajeDelLobo(raiz.current); viajeDeLaFicha(raiz.current); }
     setSaliendo(true);
     setTimeout(despues, TELON_MS);
+  };
+  // (431) al tocar, un toque en la mano y, con «Sonidos de la interfaz», la firma de la app. El mismo gesto cada día.
+  const tocar = () => { vibrar('elegir', { sonido: false }); sonarFBE('entrar'); };
+  // (406) con el móvil inclinado (donde ya hay permiso), el fondo, el saludo y las fichas se mueven en tres planos
+  useEffect(() => seguirInclinacion(raiz.current, (h, x, y) => { h.style.setProperty('--incl-x', x.toFixed(3)); h.style.setProperty('--incl-y', y.toFixed(3)); }), []);
+  // (432) deslizar hacia arriba también entra: la bienvenida sigue al dedo; si pasa de un quinto de la pantalla (o va
+  // deprisa), sube como el telón; si no, vuelve. Nunca desde el borde de abajo (es del sistema) ni con «Solo botones».
+  const dedo = useRef(null);
+  const alBajar = (e) => {
+    if (saliendo || soloBotones() || e.pointerType === 'mouse' || !e.isPrimary || window.innerHeight - e.clientY < 28) return;
+    dedo.current = { id: e.pointerId, x: e.clientX, y: e.clientY, uy: e.clientY, ut: e.timeStamp, dy: 0, v: 0, activo: false };
+  };
+  const alMover = (e) => {
+    const d = dedo.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y, dx = e.clientX - d.x;
+    if (!d.activo) {
+      if (Math.abs(dy) < 12 && Math.abs(dx) < 12) return;
+      if (dy > 0 || Math.abs(dx) > Math.abs(dy)) { dedo.current = null; return; }
+      d.activo = true;
+      try { raiz.current.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+    }
+    d.dy = Math.min(0, dy);
+    if (e.timeStamp > d.ut) d.v = (e.clientY - d.uy) / (e.timeStamp - d.ut);
+    d.uy = e.clientY; d.ut = e.timeStamp;
+    raiz.current.style.transform = `translate3d(0, ${d.dy}px, 0)`;
+  };
+  const alSoltar = (e) => {
+    const d = dedo.current;
+    if (!d || d.id !== e.pointerId) return;
+    dedo.current = null;
+    if (!d.activo) return;
+    const el = raiz.current;
+    const entra = e.type === 'pointerup' && (-d.dy > window.innerHeight * 0.2 || d.v < -0.55);
+    if (entra) {
+      tocar();
+      el.style.setProperty('--ini-desde', `${d.dy}px`);
+      el.style.transform = '';
+      salir(alCerrar, { conLobo: true });
+      return;
+    }
+    el.style.transition = 'transform .26s cubic-bezier(.2, .8, .2, 1)';
+    el.style.transform = '';
+    setTimeout(() => { el.style.transition = ''; }, 300);
   };
   useEffect(() => { avisarAbierta(true); return () => avisarAbierta(false); }, []);
   const [esperaLarga, setEsperaLarga] = useState(false);
@@ -291,7 +363,8 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
   const aLaSesion = listo && rol === 'atleta' && !!alEmpezarSesion && datos?.estado === 'entreno' && !!panel?.sesion?.titulo;
   const letras = Math.max(3, Math.min(14, String(nombreVisible || '').length));
   return (
-    <div class={`bdia${conPanel ? ' bdia-con-panel' : ''}${enVertical ? ' ini-vertical' : ''}${saliendo ? ' ini-sale' : ''}`} data-bv="" data-prieto={prieto || undefined} ref={raiz} role="dialog" aria-modal="true" aria-labelledby="bdia-titulo" aria-describedby="bdia-mensaje">
+    <div class={`bdia${conPanel ? ' bdia-con-panel' : ''}${enVertical ? ' ini-vertical' : ''}${saliendo ? ' ini-sale' : ''}`} data-bv="" data-prieto={prieto || undefined} data-sin-deslizar="" ref={raiz}
+      onPointerDown={listo ? alBajar : undefined} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar} role="dialog" aria-modal="true" aria-labelledby="bdia-titulo" aria-describedby="bdia-mensaje">
       {/* (imágenes) de fondo, la mañana, la tarde o la noche según la hora y la estación: en vertical, la escena entera */}
       <Imagen id={idFondo} clase="bdia-fondo" tamanos="100vw" prioridad={enVertical} />
       {!enVertical && hayImagen(idFondo) && <LuzDelDia momento={imagenBienvenida(horaDelMovil()).replace('bienvenida-', '')} />}
@@ -313,17 +386,17 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
         {porque && <p class="bdia-porque ini-cita"><span class="bdia-sobre">Tu porqué</span><span class="ini-cita-t">{porque}</span></p>}
         {/* (con el panel, la racha y lo que toca ya van en él: el detalle sobraría) */}
         {listo && !conPanel && detalleVisible && <p class="bdia-detalle">{detalleVisible}</p>}
-        {conPanel && <Tablero panel={panel} hito={listo ? hito : null} alAbrirHito={alAbrirHito ? () => salir(alAbrirHito) : null} />}
+        {conPanel && <Tablero panel={panel} hito={listo ? hito : null} alAbrirHito={alAbrirHito ? () => { tocar(); salir(alAbrirHito); } : null} alIrCifra={alIrCifra ? (id) => { tocar(); salir(() => alIrCifra(id)); } : null} />}
       </div>
       <div class="ini-acciones">
         {/* (415) el motivo para entrar, con su icono y pegado encima del botón */}
         {conPanel && panel.animo && <p class="bdia-animo ini-motivo"><Icono n={panel.modo === 'semana' || /seguidas|racha/.test(panel.animo) ? 'llama' : 'estrella'} />{panel.animo}</p>}
         {/* (430) mientras carga, el botón se llena; (429) si hoy toca, directo a la sesión */}
-        <button ref={boton} class="bdia-empezar" disabled={!listo} onClick={() => (aLaSesion ? salir(() => { alCerrar(); alEmpezarSesion(); }) : salir(alCerrar, { conLobo: true }))}>
+        <button ref={boton} class="bdia-empezar" disabled={!listo} onClick={() => { tocar(); if (aLaSesion) salir(() => { alCerrar(); alEmpezarSesion(); }); else salir(alCerrar, { conLobo: true }); }}>
           {!listo && <i class="ini-carga" aria-hidden="true" />}
           <span class="ini-rotulo">{!listo ? 'Cargando…' : aLaSesion ? `Empezar ${panel.sesion.titulo}` : 'Empezar'}</span>
         </button>
-        {aLaSesion && <button class="ini-ver" onClick={() => salir(alCerrar, { conLobo: true })}>Ver mi día</button>}
+        {aLaSesion && <button class="ini-ver" onClick={() => { tocar(); salir(alCerrar, { conLobo: true }); }}>Ver mi día</button>}
       </div>
     </div>
   );

@@ -89,6 +89,9 @@ export function normalizarAjustes(guardado = {}) {
   a.oled = a.oled === true;
   a.calida = a.calida === true;   // (vista 282) la luz cálida de noche
   a.soloBotones = a.soloBotones === true;   // (belleza 343) «Solo botones»: sin gestos
+  // (belleza 438 y 439) la bienvenida del día: siempre, solo con algo que contar o nunca; y con su portada de fondo
+  a.bienvenida = ['algo', 'nunca'].includes(a.bienvenida) ? a.bienvenida : 'siempre';
+  a.bienvenidaPortada = a.bienvenidaPortada === true;
   if (!LETRAS.includes(a.letra)) a.letra = AJUSTES_DEFECTO.letra;
   a.respira = a.respira === true;
   // «La travesía»: si jugó en el último descanso, el juego se abre solo en el siguiente (hasta que lo cierre a mano)

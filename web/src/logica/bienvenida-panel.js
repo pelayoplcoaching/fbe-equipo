@@ -89,7 +89,7 @@ export function panelBienvenida({ hoy, estado = null, sigue = null, semana = nul
   if (objetivo) cifras.push({ id: 'semana', etiqueta: 'Semana', valor: hechas, de: objetivo, puntos: objetivo <= 7 ? objetivo : 0, barra: objetivo > 7 ? hechas / objetivo : null });
   if (racha >= 1 || mejor < 1) cifras.push({ id: 'racha', etiqueta: 'Racha', valor: racha, nivel: nivelRacha(racha), detalle: racha === 1 ? 'semana completa' : racha > 1 ? 'semanas completas' : 'empieza esta semana' });
   else cifras.push({ id: 'racha', etiqueta: 'Mejor racha', valor: mejor, detalle: mejor === 1 ? 'semana completa' : 'semanas completas' });
-  if (bloque?.semana > 0 && bloque.de >= bloque.semana) cifras.push({ id: 'bloque', etiqueta: 'Bloque', valor: bloque.semana, de: bloque.de, barra: bloque.semana / bloque.de, ...(bloque.nombre ? { nombre: bloque.nombre } : {}), ...(bloque.estreno ? { estreno: true } : {}) });
+  if (bloque?.semana > 0 && bloque.de >= bloque.semana) cifras.push({ id: 'bloque', etiqueta: 'Bloque', valor: bloque.semana, de: bloque.de, barra: bloque.semana / bloque.de, ...(bloque.nombre ? { nombre: bloque.nombre } : {}), ...(bloque.estreno ? { estreno: true } : {}), ...(bloque.conociendo ? { conociendo: true, detalle: 'La app te va conociendo' } : {}) });
   else if (bloque?.semana > 0) cifras.push({ id: 'bloque', etiqueta: 'Bloque', valor: bloque.semana, detalle: 'semana en curso', ...(bloque.nombre ? { nombre: bloque.nombre } : {}), ...(bloque.estreno ? { estreno: true } : {}) });
   const doce = ultimasSemanas(semanas, hoy, 12);
   const conHistoria = doce.filter((s) => s.estado !== 'sin').length >= 2;

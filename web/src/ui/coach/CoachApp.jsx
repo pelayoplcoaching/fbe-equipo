@@ -58,7 +58,7 @@ export function CoachApp() {
   // (v0.65) «Novedades» tras actualizar la app: al coach, solo lo que es para él
   useState(() => prepararVersionVista(api.uid()));
   // v0.68: la bienvenida del día, para ti: «Valar morghulis, coach supremo» (una vez al día, en este dispositivo)
-  const [verDia, cerrarDia] = useBienvenida(api.uid());
+  const [verDia, cerrarDia, masDia] = useBienvenida(api.uid());
   // (v0.200) la escena de la versión 200, una vez, después de la bienvenida del día y antes de «Novedades»
   const [verEscena200, cerrarEscena200] = useEscena200(api.uid());
   const comunidad = useCarga(() => api.comunidad(), []);
@@ -81,6 +81,8 @@ export function CoachApp() {
   // por la pestaña que se abra): de abrir la página a aquí, «arranque»
   useEffect(() => { if (!bandeja.cargando) hitoArranque(); }, [bandeja.cargando]);
   const sinLeer = useCarga(() => api.mensajesSinLeer().catch(() => 0), []);
+  // (belleza 438) con «Bienvenida del día» en «A veces»: solo si hay algo por revisar o mensajes sin leer
+  useEffect(() => { if (masDia.espera && bandeja.datos) masDia.resolver((bandeja.datos.total || 0) > 0 || sinLeer.datos > 0); }, [masDia.espera, !!bandeja.datos]);
   // v0.48: el número del icono de la app (lo que espera tu respuesta y los mensajes sin leer)
   useEffect(() => { if (bandeja.datos) ponerInsignia((bandeja.datos.total || 0) + (sinLeer.datos || 0)); }, [bandeja.datos, sinLeer.datos]);
   // (v0.56) «Compartir → FBE Equipo» desde la cuenta del coach: fotos, vídeos y PDF a la conversación que elija
@@ -242,7 +244,7 @@ export function CoachApp() {
       </main>
     </div>
     {buscar && <Buscador alCerrar={cerrarBuscar} ir={ir} />}
-    {verDia ? <Bienvenida rol="coach" panel={panelDia} alCerrar={cerrarDia} /> : !buscar && (verEscena200 ? <Escena200 rol="coach" alCerrar={cerrarEscena200} /> : <AvisoNovedades uid={api.uid()} rol="coach" />)}
+    {verDia ? <Bienvenida rol="coach" panel={panelDia} alCerrar={cerrarDia} alIrCifra={(id) => { cerrarDia(); const t = { revisar: 'revisar', mensajes: 'mensajes', hoy: 'atletas', atencion: 'atletas' }[id]; if (t) ir({ tab: t }); }} /> : !buscar && (verEscena200 ? <Escena200 rol="coach" alCerrar={cerrarEscena200} /> : <AvisoNovedades uid={api.uid()} rol="coach" />)}
     </>
   );
 }

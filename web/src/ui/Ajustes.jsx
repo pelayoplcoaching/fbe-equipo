@@ -34,6 +34,13 @@ export { Interruptor };
 // Ajustes de este dispositivo (v0.50, en lista agrupada): tema, negro puro, acento y tamaño de la letra; en el móvil
 // del atleta, además, «Sonido y vibración» (en su hoja), la pantalla encendida y los kilos en Hoy. El coach solo ve
 // lo de la pantalla. antes: filas que van al principio del grupo (las notificaciones de este móvil).
+// (belleza 438) «Bienvenida del día»: siempre (de serie), solo con algo que contar o nunca
+const OPCIONES_BIENVENIDA = [['siempre', 'Siempre'], ['algo', 'A veces'], ['nunca', 'Nunca']];
+const DETALLE_BIENVENIDA = {
+  siempre: 'La pantalla que te saluda la primera vez que abres la app cada día.',
+  algo: 'Solo cuando hay algo que contar: un récord, un hito, la semana completa o tu vuelta tras unos días.',
+  nunca: 'Al abrir la app vas directo a lo tuyo.',
+};
 // (v0.209) Lo que dice la fila del modo ligero: qué hace y cómo está ahora en este móvil
 function detalleLigero(a) {
   const que = 'Sin cristal esmerilado, sin el cielo que se mueve, sin nieve ni brillos: todo se ve igual de claro, pero se queda quieto y va más suelto.';
@@ -111,6 +118,10 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
       </li>
       {/* (v0.200) la decoración de temporada: copos finos arriba en Navidad (del 20 de diciembre al 6 de enero) y en invierno */}
       <Interruptor id="aj-temporada" icono="nieve" texto="Decoración de temporada" ayuda="Copos finos en lo alto de la pantalla en Navidad (del 20 de diciembre al 6 de enero) y, más pocos, en invierno; el resto del año, de noche y en oscuro, unas estrellas tenues" valor={a.temporada !== false} alCambiar={(v) => cambiar('temporada', v)} />
+      {/* (belleza 438 y 439) la bienvenida del día: cuándo sale y, para el atleta, con la portada de su perfil de fondo */}
+      <FilaIos icono="sol" titulo="Bienvenida del día" detalle={DETALLE_BIENVENIDA[a.bienvenida] || DETALLE_BIENVENIDA.siempre}
+        bloque={<Segmentos opciones={OPCIONES_BIENVENIDA} valor={a.bienvenida || 'siempre'} etiqueta="Bienvenida del día" alCambiar={(v) => cambiar('bienvenida', v || 'siempre')} />} />
+      {!coach && <Interruptor id="aj-bienvenida-portada" icono="imagen" texto="Tu portada, en la bienvenida" ayuda="La portada de tu perfil, de fondo de tu bienvenida del día (si es una de las de imagen)" valor={!!a.bienvenidaPortada} alCambiar={(v) => cambiar('bienvenidaPortada', v)} />}
       {/* (v0.209) el modo ligero: sin lo decorativo que más cuesta, solo si el móvil va lento (o siempre, o nunca) */}
       <FilaIos icono="rayo" titulo="Modo ligero" detalle={detalleLigero(a)}
         bloque={<Segmentos opciones={OPCIONES_LIGERO} valor={a.ligero || 'auto'} etiqueta="Modo ligero" alCambiar={(v) => cambiar('ligero', v || 'auto')} />} />
