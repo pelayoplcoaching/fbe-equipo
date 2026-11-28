@@ -11,7 +11,7 @@ export const NOVEDADES = {
     atleta: [
       'En Comidas, toca la barra de kcal del día y se parte en tus comidas, cada una con sus kcal.',
       'En Semana, la sesión que acabas de hacer recibe su sello en la tira de los días.',
-      'En la sesión, en las superseries, una luz baja por la línea hasta el ejercicio que toca.',
+      'En la sesión, mantén pulsado «RIR 2» o «RPE 8» bajo el nombre del ejercicio y te lo explica en una línea.',
     ],
   },
   '0.302': {

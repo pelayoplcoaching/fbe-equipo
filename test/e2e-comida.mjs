@@ -1,7 +1,7 @@
 // (belleza 501-650, v0.303) La comida, la semana y el perfil, de punta a punta, en un móvil de 390 px (demo de FBE Equipo):
 //   · (577) la barra de kcal del menú se abre por comidas y se recoge; (585) el plato vacío; (584) al «Rellenar la
 //     semana», el punto de cada día cae en su sitio;
-//   · (638) las tres cifras del perfil suben; (618) la sesión hecha hoy recibe su sello en Semana, una vez.
+//   · (534) mantener pulsado «RIR 2» o «RPE 8» lo explica; (638) las tres cifras del perfil suben; (618) la sesión hecha hoy recibe su sello en Semana, una vez.
 //   Suelta:  npm run build && FBE_PARTES=138 node test/e2e.test.mjs
 import { irASeccion } from './secciones.mjs';
 
@@ -61,6 +61,37 @@ export async function probarComida({ navegador, check, base = 'http://localhost:
     check(cae && datosCae?.anim && datosCae.esperas.every((e, i) => i === 0 || e > datosCae.esperas[i - 1]), `(584) al apuntar lo rellenado, el punto de cada día cae en su sitio, uno detrás de otro ${JSON.stringify(datosCae)}`);
     check(await hasta(p, async () => (await p.locator('.menu-semana .dias-menu.kd-rellena').count()) === 0, 5000) && await p.locator('.menu-semana .dias-menu .cumple').count() >= 5, '(584) y es una vez: la tira se queda como siempre, con sus días ya con comidas');
     check(errores.length === 0, `(577, 584 y 585) sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
+    await ctx.close();
+  }
+
+  console.log('  La pauta se explica');
+  {
+    const { ctx, p, errores, cerrar } = await abrir();
+    await irASeccion(p, 'Hoy');
+    await p.locator('.hero-dia').getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).click();
+    await p.locator('.portada-sesion, .ejercicio').first().waitFor({ timeout: 20000 });
+    if (await p.locator('.portada-sesion').count()) await p.locator('.portada-empezar').getByRole('button', { name: 'Empezar', exact: true }).click();
+    await p.locator('.ejercicio').first().waitFor();
+    await p.waitForTimeout(900);
+    await cerrar();
+    const ejer = p.locator('.ejercicio', { has: p.locator('.pauta [data-sj-explica]') }).first();
+    const esf = ejer.locator('.pauta [data-sj-explica]');
+    const hay = await esf.count();
+    const texto = hay ? (await esf.textContent()).trim() : '';
+    const tarjeta = ejer.locator('.ejercicio-cab');
+    await esf.scrollIntoViewIfNeeded();
+    const antes = await tarjeta.getAttribute('aria-expanded');
+    const c = await esf.boundingBox();
+    await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await p.mouse.down();
+    const frase = /^RIR/.test(texto) ? 'El RIR son las repeticiones que te quedaban en recámara al terminar.' : 'El RPE va del 1 al 10, y 10 es no poder hacer ni una más.';
+    const sale = await hasta(p, async () => (await p.locator('.toast', { hasText: frase }).count()) === 1, 6000);
+    await p.mouse.up();
+    await p.waitForTimeout(400);
+    check(hay > 0 && /^(RIR|RPE) /.test(texto) && sale && await tarjeta.getAttribute('aria-expanded') === antes, `(534) mantener pulsado «${texto}» lo explica con la frase de «Preguntas frecuentes», y al soltar el ejercicio se queda como estaba`);
+    await esf.click();
+    check(await hasta(p, async () => (await tarjeta.getAttribute('aria-expanded')) !== antes, 4000), '(534) el toque corto sigue siendo del ejercicio: lo abre o lo pliega');
+    check(errores.length === 0, `(534) sin errores${errores.length ? `: ${errores.slice(0, 2).join(' | ')}` : ''}`);
     await ctx.close();
   }
 

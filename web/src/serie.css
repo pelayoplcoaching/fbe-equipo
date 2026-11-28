@@ -146,3 +146,6 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
   .superserie > .sj-ss-luz:not(#n):not(#n):not(#n) { display: block; position: absolute; left: 10px; top: 30px; width: 6px; height: var(--esp-48); border-radius: var(--r-pildora); background: linear-gradient(var(--oklab,) 180deg, transparent, var(--marca-300), transparent); pointer-events: none; animation: sj-ss-luz var(--mov-pausado) var(--curva-casa) both; }
 }
 @keyframes sj-ss-luz { from { top: 30px; } 85% { opacity: 1; } to { top: calc(100% - var(--esp-48) - var(--esp-16)); opacity: 0; } }
+
+/* (534, v0.303) "RIR 2" y "RPE 8" se explican al mantenerlos pulsados: el dedo no selecciona el texto ni saca el menu */
+[data-sj-explica]:not(#n):not(#n):not(#n) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

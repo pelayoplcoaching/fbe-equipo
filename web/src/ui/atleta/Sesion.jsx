@@ -28,7 +28,7 @@ import { sonarFBE } from '../sonido.js';
 import { tocaSeguimos } from '../../logica/sonido.js';
 import { ponerAccionSerie } from '../pista-descanso.js';
 import { AvisoPruebaSonido } from '../PruebaSonido.jsx';
-import { PasadoDescanso, ALoQueToca, BloqueoPantalla, useMantener } from './SerieExtras.jsx';
+import { PasadoDescanso, ALoQueToca, BloqueoPantalla, useMantener, useExplicaEsfuerzo } from './SerieExtras.jsx';
 import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie } from './sesion-comun.jsx';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { FilaSerie } from './FilaSerie.jsx';
@@ -1247,6 +1247,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
   const sobran = esPorSuCuenta(atleta);
   const porTiempo = !!(actual ? actual.por_tiempo : e.ejercicio?.por_tiempo);
   const pa = pauta({ ...e, por_tiempo: porTiempo }, { sobran });
+  // (belleza 534) mantener pulsado «RIR 2» o «RPE 8» lo explica en una línea
+  const explica = useExplicaEsfuerzo(pa.esfuerzo, aviso);
   // (FBE Esencial) la plancha, pasados los 50 s, sube con peso: cómo ponérselo (o la versión difícil, apuntando 0 kg)
   const planchaConPeso = sobran && porTiempo && !actual && Number(e.carga_sugerida_kg) > 0;
   const n = Object.keys(hechas).length;
@@ -1376,7 +1378,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {!plegado && <span class="pauta">
             <span class="num">{pa.series}</span>
             {pa.detalle && <span>serie a serie</span>}
-            {pa.esfuerzo && <span>{pa.esfuerzo}</span>}
+            {pa.esfuerzo && <span {...explica}>{pa.esfuerzo}</span>}
             {pa.carga && !actual && <span class="num">{pa.carga}</span>}
             {descanso.seg && !etiqueta && <span class="pauta-descanso">descanso {mmss(descanso.seg)}{delCoach ? '' : ' (tuyo)'}</span>}
           </span>}

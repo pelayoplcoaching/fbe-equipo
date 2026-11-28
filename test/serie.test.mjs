@@ -1,6 +1,7 @@
 // (belleza 501-550, tanda J; v0.298) La serie: apuntar, marcar y descansar. Pruebas sin navegador de lo que se puede
 // mirar en el código; lo demás, de punta a punta (test/e2e-serie.mjs).
 import { readFileSync } from 'node:fs';
+import { FAQ } from '../web/src/datos/faq.js';
 
 const raiz = (r) => new URL(`../${r}`, import.meta.url);
 const leer = (r) => readFileSync(raiz(r), 'utf8');
@@ -132,6 +133,24 @@ console.log('517 · En las superseries, la luz pasa a la siguiente');
   check(css.includes('.superserie > .sj-ss-luz:not(#n):not(#n):not(#n) { display: none; }') && /@media \(prefers-reduced-motion: no-preference\) \{\s*\.superserie > \.sj-ss-luz:not\(#n\):not\(#n\):not\(#n\) \{ display: block;[^}]*pointer-events: none; animation: sj-ss-luz var\(--mov-pausado\) var\(--curva-casa\) both; \}/.test(css)
     && css.includes('@keyframes sj-ss-luz { from { top: 30px; } 85% { opacity: 1; } to { top: calc(100% - var(--esp-48) - var(--esp-16)); opacity: 0; } }'),
     'baja una vez por la línea que une los ejercicios y se apaga; con «reducir movimiento», ni se pinta; no estorba al dedo');
+}
+
+console.log('534 · Mantener pulsado «RIR 2» o «RPE 8» lo explica');
+{
+  // (las dos funciones puras, copiadas del código tal cual: SerieExtras.jsx es JSX y no se importa aquí)
+  const m = extras.match(/export const queEsfuerzo = [^\n]+\nexport function fraseDe\(respuesta, que\) \{[\s\S]*?\n\}/);
+  const { queEsfuerzo, fraseDe } = m ? new Function(`${m[0].replace(/export /g, '')}; return { queEsfuerzo, fraseDe };`)() : {};
+  const r = FAQ.find(([q]) => q.includes('RPE y el RIR'))?.[1];
+  check(!!m && queEsfuerzo('RIR 2') === 'El RIR' && queEsfuerzo('RPE 8,5') === 'El RPE' && queEsfuerzo('Te sobran 2') === null && queEsfuerzo(null) === null,
+    'solo «RIR …» y «RPE …» («Te sobran 2», de FBE Esencial, tiene su ayuda propia)');
+  check(!!r && fraseDe(r, 'El RIR') === 'El RIR son las repeticiones que te quedaban en recámara al terminar.' && fraseDe(r, 'El RPE') === 'El RPE va del 1 al 10, y 10 es no poder hacer ni una más.' && fraseDe(r, 'El XYZ') === null,
+    'la frase es la de «Preguntas frecuentes», tal cual (no hay textos nuevos): una línea para cada uno');
+  check(extras.includes("const { FAQ } = await import('../../datos/faq.js');") && extras.includes('export const EXPLICA_MS = 500;') && extras.includes("t.current = setTimeout(() => { hecho.current = true; vibrar('elegir'); fraseEsfuerzo(texto).then((f) => f && avisar(f))"),
+    'medio segundo con el dedo quieto: un toque en la mano y la frase en un aviso (las preguntas se piden entonces, no viajan con la sesión)');
+  check(extras.includes('onPointerUp: suelta, onPointerLeave: suelta, onPointerCancel: suelta,') && extras.includes('onClick: (e) => { if (hecho.current) { hecho.current = false; e.stopPropagation(); e.preventDefault(); } },')
+    && ses.includes('const explica = useExplicaEsfuerzo(pa.esfuerzo, aviso);') && ses.includes('{pa.esfuerzo && <span {...explica}>{pa.esfuerzo}</span>}'),
+    'si el dedo se va (a desplazar la página), nada; y al soltar tras la explicación el ejercicio no se pliega (el toque corto sigue siendo suyo)');
+  check(css.includes('[data-sj-explica]:not(#n):not(#n):not(#n) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }'), 'el dedo quieto no selecciona el texto ni saca el menú del sistema');
 }
 
 console.log('Los estilos');

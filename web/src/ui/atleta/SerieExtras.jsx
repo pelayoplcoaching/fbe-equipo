@@ -212,3 +212,39 @@ export function CuentaTiempo({ objetivo = null, alParar }) {
     </div>
   );
 }
+
+// (534) Mantener pulsado «RIR 2» o «RPE 8» en la pauta del ejercicio lo explica en una línea, con la frase de «Preguntas
+// frecuentes» (datos/faq.js, que se pide entonces: no viaja con la sesión). El toque corto sigue siendo del ejercicio (lo
+// abre o lo pliega); si el dedo se va a desplazar la página, no pasa nada. «Te sobran 2» (FBE Esencial) tiene su ayuda
+// propia y no entra aquí.
+export const EXPLICA_MS = 500;
+export const queEsfuerzo = (texto) => (/^RIR\b/.test(texto || '') ? 'El RIR' : /^RPE\b/.test(texto || '') ? 'El RPE' : null);
+export function fraseDe(respuesta, que) {
+  const f = String(respuesta || '').split('. ').find((x) => x.startsWith(`${que} `));
+  return f ? `${f.replace(/\.$/, '')}.` : null;
+}
+export async function fraseEsfuerzo(texto) {
+  const que = queEsfuerzo(texto);
+  if (!que) return null;
+  const { FAQ } = await import('../../datos/faq.js');
+  return fraseDe(FAQ.find(([q]) => q.includes('RPE y el RIR'))?.[1], que);
+}
+export function useExplicaEsfuerzo(texto, avisar) {
+  const t = useRef(null), hecho = useRef(false);
+  useEffect(() => () => clearTimeout(t.current), []);
+  if (!queEsfuerzo(texto)) return {};
+  const suelta = () => clearTimeout(t.current);
+  return {
+    'data-sj-explica': '',
+    onPointerDown: (e) => {
+      if (e.button > 0) return;
+      hecho.current = false;
+      clearTimeout(t.current);
+      t.current = setTimeout(() => { hecho.current = true; vibrar('elegir'); fraseEsfuerzo(texto).then((f) => f && avisar(f)).catch(() => { /* sin la frase: nada */ }); }, EXPLICA_MS);
+    },
+    onPointerUp: suelta, onPointerLeave: suelta, onPointerCancel: suelta,
+    // (el clic que llega al soltar tras explicarlo no pliega el ejercicio)
+    onClick: (e) => { if (hecho.current) { hecho.current = false; e.stopPropagation(); e.preventDefault(); } },
+    onContextMenu: (e) => e.preventDefault(),
+  };
+}
