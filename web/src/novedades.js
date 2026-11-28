@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.300': {
+    // (belleza 501-650, tanda K, primera parte: tu día)
+    atleta: [
+      'En Hoy, lo que vas haciendo de «Tu día» baja al final y, con todo hecho, la lista se recoge con su sello: «Día redondo».',
+      'En Hoy, de noche, una fila te enseña la sesión de mañana; y al bajar, lo siguiente de «Tu día» queda a mano encima de la barra.',
+      'En Hoy, en «Tu menú de hoy», la comida que toca a esta hora lleva la marca «Ahora».',
+    ],
+  },
   '0.299': {
     // (belleza 501-650, tanda J, segunda parte: la serie)
     atleta: [
