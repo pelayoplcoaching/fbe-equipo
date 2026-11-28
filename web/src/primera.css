@@ -1,0 +1,71 @@
+/* Belleza 471-480 (tanda I): la primera vez. Solo ASCII; colores, medidas, radios y tiempos por tokens; nada se mueve sin
+   parar y, con "reducir movimiento", queda quieto. Las clases nuevas llevan prm- y van con el trozo de la primera vez
+   (ui/atleta/PrimeraVez.jsx); todas las reglas llevan :not(#n) tres veces para viajar con el y pisar las de antes. */
+
+/* ===================================================================== (v0.295) Las pantallas de la primera vez */
+
+/* 475 - "Saltar", a la vista pero discreto: una pastilla arriba a la derecha, con 44 px de toque. Sale de la rejilla (asi
+   el dibujo puede llegar arriba del todo) */
+.bienvenida.prm:not(#n):not(#n):not(#n) { grid-template-rows: minmax(0, 1fr) auto; touch-action: pan-y; overflow: hidden; }
+.prm > .prm-saltar:not(#n):not(#n):not(#n) { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + var(--esp-8)); right: max(var(--esp-12), env(safe-area-inset-right, 0px));
+  min-width: calc(var(--esp-40) + var(--esp-4)); min-height: calc(var(--esp-40) + var(--esp-4)); padding: 0 var(--esp-16); border-radius: var(--r-pildora);
+  background: color-mix(in srgb, var(--tinta-noche) 52%, transparent); color: var(--blanco); font-size: var(--letra-14); font-weight: 600; }
+
+/* 472 - Los dibujos, a sangre: la ilustracion llega a los bordes y arriba del todo, y se deshace en la noche por abajo
+   (en pantallas anchas, donde el texto va en su columna, sigue en su tarjeta) */
+.prm .prm-cuerpo:not(#n):not(#n):not(#n) { min-height: 0; }
+@media (max-width: 520px) {
+  .prm .prm-alto:not(#n):not(#n):not(#n) { justify-content: flex-start; }
+  .prm .prm-sangre:not(#n):not(#n):not(#n) { margin: calc((var(--esp-10) + env(safe-area-inset-top, 0px)) * -1) calc(max(var(--esp-20), env(safe-area-inset-right, 0px)) * -1) 0 calc(max(var(--esp-20), env(safe-area-inset-left, 0px)) * -1);
+    padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-mask-image: linear-gradient(#000 68%, transparent); mask-image: linear-gradient(#000 68%, transparent); }
+  .prm .prm-sangre:not(#n):not(#n):not(#n) > img { display: block; width: 100%; height: auto; max-height: 46dvh; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; }
+  /* (el texto, centrado en lo que queda entre el dibujo y los botones) */
+  .prm .prm-alto:not(#n):not(#n):not(#n) > h2 { margin-top: auto; }
+  .prm .prm-alto:not(#n):not(#n):not(#n) > :last-child { margin-bottom: auto; }
+}
+/* (en moviles bajos, el dibujo mas apaisado: el texto y los botones caben sin taparse) */
+@media (max-width: 520px) and (max-height: 700px) { .prm .prm-sangre:not(#n):not(#n):not(#n) > img { aspect-ratio: 2 / 1; } }
+/* (el dibujo de linea, cuando no hay ilustracion: de noche, en cristal y con su trazo en claro; no en un marco blanco) */
+.prm .prm-ficha:not(#n):not(#n):not(#n) { padding: var(--esp-12); border: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 16%, transparent); background: color-mix(in srgb, var(--blanco) 7%, transparent); box-shadow: none; }
+.prm .prm-ficha:not(#n):not(#n):not(#n) :is(.b-marco, .b-hoja) { fill: color-mix(in srgb, var(--blanco) 9%, transparent); stroke: color-mix(in srgb, var(--blanco) 34%, transparent); }
+.prm .prm-ficha:not(#n):not(#n):not(#n) :is(.b-tinta, .b-cifra) { fill: var(--blanco); }
+.prm .prm-ficha:not(#n):not(#n):not(#n) :is(.b-linea, .b-etq) { fill: var(--marca-300); }
+.prm .prm-ficha:not(#n):not(#n):not(#n) .b-linea-suave { fill: color-mix(in srgb, var(--blanco) 24%, transparent); }
+.prm .prm-ficha:not(#n):not(#n):not(#n) .b-morado { fill: var(--blanco); }
+.prm .prm-ficha:not(#n):not(#n):not(#n) .b-sobre { fill: var(--marca-600); }
+.prm .prm-ficha:not(#n):not(#n):not(#n) .b-flecha { stroke: var(--oro-200); }
+
+/* 474 - Cada paso entra por tiempos (el dibujo, el titulo, el texto), desde el lado hacia el que se pasa. El texto se
+   desplaza: nunca entra cambiando la opacidad */
+.prm .prm-cuerpo:not(#n):not(#n):not(#n) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .prm .prm-cuerpo:not(#n):not(#n):not(#n) > * { animation: prm-entra var(--mov-lento) var(--curva-llega) both; }
+  .prm .prm-cuerpo:not(#n):not(#n):not(#n) > :nth-child(2) { animation-delay: var(--mov-instante); }
+  .prm .prm-cuerpo:not(#n):not(#n):not(#n) > :nth-child(3) { animation-delay: calc(var(--mov-instante) * 2); }
+  .prm .prm-cuerpo:not(#n):not(#n):not(#n) > :nth-child(n+4) { animation-delay: calc(var(--mov-instante) * 3); }
+  .prm .prm-atras:not(#n):not(#n):not(#n) > * { animation-name: prm-entra-atras; }
+  /* 473 - al soltar sin llegar a pasar, el paso vuelve a su sitio con su rebote */
+  .prm .prm-vuelve:not(#n):not(#n):not(#n) { transition: transform var(--mov-medio) var(--curva-rebote); }
+}
+@keyframes prm-entra { from { transform: translateX(var(--esp-32)); } }
+@keyframes prm-entra-atras { from { transform: translateX(calc(var(--esp-32) * -1)); } }
+
+/* 476 - Al acabar, "Tu primera sesion te espera": la ficha de la sesion (con su dibujo) y el boton que lleva a ella */
+.prm-fin .prm-cuerpo:not(#n):not(#n):not(#n) { justify-content: center; gap: var(--esp-20); }
+.prm-sesion:not(#n):not(#n):not(#n) { position: relative; isolation: isolate; display: grid; align-content: end; gap: var(--esp-4); min-height: 13rem; padding: var(--esp-20); overflow: hidden;
+  border: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 18%, transparent); border-radius: var(--r-24); background: color-mix(in srgb, var(--blanco) 9%, transparent); }
+.prm-sesion > .prm-arte:not(#n):not(#n):not(#n) { position: absolute; z-index: -1; top: 0; right: 0; width: 78%; height: 100%; opacity: .85; pointer-events: none; }
+.prm-sesion-t:not(#n):not(#n):not(#n) { font-size: var(--letra-24); font-weight: 800; font-stretch: 112%; line-height: 1.1; color: var(--blanco); }
+.prm-sesion-m:not(#n):not(#n):not(#n) { font-size: var(--letra-14); color: var(--marca-300); }
+.prm-fin .prm-ver:not(#n):not(#n):not(#n) { justify-self: center; min-height: calc(var(--esp-40) + var(--esp-4)); color: var(--marca-300); }
+@media (prefers-reduced-motion: no-preference) {
+  .prm-fin .prm-sesion:not(#n):not(#n):not(#n) { animation: prm-posa var(--mov-lento) var(--curva-rebote) both; animation-delay: var(--mov-instante); }
+}
+@keyframes prm-posa { from { transform: scale(.92); } }
+
+/* 477 - En FBE Esencial, "Tu plan esta listo" como estreno: cuando la app acaba de prepararlo, la ficha se destapa de
+   arriba abajo (una vez) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-dia.prm-destapa:not(#n):not(#n):not(#n) { animation: prm-destapa var(--mov-pausado) var(--curva-llega) both; }
+}
+@keyframes prm-destapa { from { clip-path: inset(0 0 100% 0 round var(--r-24)); transform: translateY(calc(var(--esp-12) * -1)); } to { clip-path: inset(0 0 0 0 round var(--r-24)); } }

@@ -145,11 +145,23 @@ export function telonDePuerta() {
       t.classList.add('pta-telon-fuera');
       setTimeout(() => t.remove(), 420);
     };
-    // lo siguiente está pintado: la bienvenida del día, la app sin siluetas de carga (y ya no la puerta) u otra pantalla
-    // de la puerta (el código de dos pasos, vincular el código: la de antes ya no está); y la hoja ha tenido tiempo de bajar
+    // lo siguiente está pintado: la bienvenida (la del día o la de la primera vez), otra pantalla de la puerta (el código
+    // de dos pasos, vincular el código: la de antes ya no está) o la app sin siluetas de carga; y la hoja ha tenido tiempo
+    // de bajar. (belleza 471, v0.295) Con la app ya pintada se espera un instante más, por si lo que viene es una
+    // bienvenida: así no se ve Hoy un fotograma antes del «Hola, Inés» (en un móvil que aún no ha visto las pantallas de
+    // la primera vez, hasta 0,9 s; si no, 0,15 s).
     const vieja = document.querySelector('.acceso');
-    const listo = () => (!hoja || Date.now() - t0 > 380) && (!!document.querySelector('[data-bv]') || (!vieja?.isConnected && !!document.querySelector('.acceso-caja'))
-      || (!document.querySelector('.pta-noche, .acceso') && !!document.querySelector('nav.tabs') && !document.querySelector('.siluetas')));
+    let nuevoAqui = true;
+    try { nuevoAqui = !localStorage.getItem('fbe-bienvenida-vista'); } catch { /* como si lo fuera */ }
+    let desde = 0;
+    const listo = () => {
+      if (hoja && Date.now() - t0 <= 380) return false;
+      if (document.querySelector('[data-bv], .bienvenida') || (!vieja?.isConnected && document.querySelector('.acceso-caja'))) return true;
+      const dentro = !document.querySelector('.pta-noche, .acceso') && !!document.querySelector('nav.tabs') && !document.querySelector('.siluetas');
+      if (!dentro) { desde = 0; return false; }
+      desde ||= Date.now();
+      return Date.now() - desde >= (nuevoAqui ? 900 : 150);
+    };
     const revisar = () => requestAnimationFrame(() => { if (listo() || Date.now() - t0 > 4000) quitar(); });
     const mira = setInterval(revisar, 120);
     window.addEventListener('fbe-siluetas-fuera', revisar);

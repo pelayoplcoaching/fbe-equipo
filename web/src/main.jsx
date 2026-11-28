@@ -66,6 +66,7 @@ import './vista-c.css';
 import './momentos.css';
 import './inicio.css';
 import './puerta.css';
+import './primera.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

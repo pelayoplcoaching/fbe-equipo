@@ -648,6 +648,13 @@ if (parte(PRINCIPAL)) try {
   for (let i = 0; i < 3; i++) await bienvenida.getByRole('button', { name: 'Siguiente' }).click();
   await bienvenida.getByRole('button', { name: 'Empezar' }).click();
   await bienvenida.waitFor({ state: 'detached' });
+  // (belleza 476, v0.295) al acabar: «Tu primera sesión te espera», con su ficha y el botón que lleva a ella
+  const primera = p.getByRole('dialog', { name: 'Tu primera sesión te espera' });
+  await primera.waitFor();
+  check((await primera.locator('.prm-sesion-t').textContent()) === 'Torso A' && await primera.getByRole('button', { name: 'Empezar Torso A' }).count() === 1, 'al acabar: «Tu primera sesión te espera», con la ficha de su sesión y el botón que lleva a ella');
+  await revisar('primera-sesion');
+  await primera.getByRole('button', { name: 'Ver mi día' }).click();
+  await primera.waitFor({ state: 'detached' });
   await p.locator('.titular h2').waitFor();
   check((await p.locator('.titular h2').textContent()) === 'Torso A', 'entra directamente a su primera sesión');
   check((await p.locator('.primeros-pasos .separa').textContent()).includes('1 de 10') && await p.locator('.primeros-pasos li', { hasText: 'Rellena tu cuestionario inicial' }).count() === 1,
@@ -7173,6 +7180,15 @@ if (parte('v0.294: la puerta')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ la puerta (v0.294):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// v0.295: la primera vez (las pantallas en su trozo, el dibujo a sangre, pasar con el dedo y «Tu primera sesión te espera»)
+// (test/e2e-primera.mjs)
+if (parte('v0.295: la primera vez')) try {
+  const { probarPrimera } = await import('./e2e-primera.mjs');
+  await probarPrimera({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la primera vez (v0.295):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

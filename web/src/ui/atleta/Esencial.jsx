@@ -16,6 +16,7 @@ import { Arte, hayArte } from './EsencialArte.jsx';
 import { PictoEjercicio } from '../Pictograma.jsx';
 import { ARTE_HERO, ARTE_CIERRE, arteLeccion, arteSemanaHecha } from '../../logica/esencial-arte.js';
 import { Pantallas, esIosNavegador, esAppInstalada } from './Bienvenida.jsx';
+import { vibrar } from '../hapticos.js';
 import { estadoPush, activarPush, suscripcionActual, conEmail } from '../../datos/push.js';
 import { PRIMERAS_4 } from '../../logica/esencial-plantilla.js';
 import { DIAS_SEMANA, nombreDias, seguidos, PROPUESTA_DIAS, diasDeSemana, planDias, leerDias, guardarDias } from '../../logica/esencial-dias.js';
@@ -396,9 +397,17 @@ export function HeroEsencial({ p, cuestionario, abrirCuestionario, recargarProgr
       .then((r) => { if (r?.bloque) recargarPrograma?.(); else setError('Tu plan aún no está listo: vuelve a intentarlo en un rato.'); })
       .catch((err) => setError(err.message || 'No se ha podido preparar tu plan.'));
   }, [listoParaPlan, intento]);
+  // (belleza 477, v0.295) «Tu plan está listo», como estreno: cuando la app acaba de prepararlo (en esta misma apertura), la
+  // ficha del plan se destapa, en vez de cambiar en seco
+  const tipoAntes = useRef(e?.tipo || null);
+  const [estrena, setEstrena] = useState(false);
+  useEffect(() => {
+    if (tipoAntes.current === 'preparando' && e?.tipo && e.tipo !== 'preparando' && bloque) { setEstrena(true); vibrar('hecho', { sonido: false }); }
+    tipoAntes.current = e?.tipo || null;
+  }, [e?.tipo]);
   if (!e || ficha.datos?.falta091) return null;
   const marco = (contexto, icono, chip, titulo, texto, acciones = null, extra = null) => (
-    <section class="hero-dia hero-espera" aria-label={titulo}>
+    <section class={`hero-dia hero-espera${estrena ? ' prm-destapa' : ''}`} aria-label={titulo}>
       {/* (v0.244) cada estado, con su ilustración arriba de la tarjeta (de fondo no se veía, tapada por el texto); sin ella,
           el dibujo de siempre */}
       {hayArte(ARTE_HERO[e?.tipo]) ? <Arte key={ARTE_HERO[e.tipo]} id={ARTE_HERO[e.tipo]} /> : <Ilustracion n="espera" clase="hero-ilu" />}

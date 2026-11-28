@@ -20,7 +20,7 @@ import { resumenDia, ordenDia, colocarDia } from '../../logica/dia.js';
 import { BandaConexion, BandaDemo } from '../App.jsx';
 import { VerArchivo } from '../archivos-perezoso.jsx';
 import { TarjetaSemana, HistoriaSemana, viajeHistoria } from './TuSemana.jsx';
-import { Bienvenida, PrimerosPasos } from './Bienvenida.jsx';
+import { Bienvenida, PrimerosPasos, PrimeraSesion } from './Bienvenida.jsx';
 import { AvisoLogros } from '../Logros.jsx';
 import { AvisosCoach } from '../Avisos.jsx';
 import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
@@ -134,6 +134,9 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   // (v0.174) sus suplementos, para marcarlos con un toque
   const suplementos = useSuplementos();
   const [bienvenidaVista, setBienvenidaVista] = usePreferencia('fbe-bienvenida-vista', false);
+  // (belleza 476, v0.295) al acabar las pantallas de la primera vez: «Tu primera sesión te espera» (si hoy hay sesión)
+  // (en un navegador automático, las pruebas la piden con «fbe-probar-primera»)
+  const [verPrimera, setVerPrimera] = useState(() => { try { return !!navigator.webdriver && localStorage.getItem('fbe-probar-primera') === '1'; } catch { return false; } });
   const [pasosOcultos, setPasosOcultos] = usePreferencia('fbe-primeros-pasos-oculto', false);
   const [instalada, setInstalada] = usePreferencia('fbe-instalada', false);
   const [faqVista, setFaqVista] = usePreferencia('fbe-faq-vista', false);
@@ -222,7 +225,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
           )} />
       ) : cargando && !p ? <Siluetas forma="hoy" texto="Cargando tu programa" /> : p && (
         <Contenido p={p} atleta={atleta} abrirSesion={abrirSesion} irA={irA} checkinSemana={checkinSemana} salud={salud} noLeidos={noLeidos} recargar={() => recargar(true)}
-          sinBienvenida={propio || !hechos.datos || verBienvenida}
+          sinBienvenida={propio || !hechos.datos || verBienvenida} alVerPrimera={verPrimera ? () => setVerPrimera(false) : null}
           esencial={porSuCuenta && !propio && atleta.estado !== 'baja' ? { cuestionario: cuestionario.datos, abrirCuestionario: (desde = null) => setVerCuestionario(desde || true) } : null}
           tuDia={<>{!verPasos && atleta.estado !== 'baja' && <Reserva id="hoy-tu-dia"><TuDia p={p} salud={salud} checkinSemana={checkinSemana} abrirSesion={abrirSesion} irA={irA} abrirCuestionario={() => setVerCuestionario(true)} version={cuestionario.datos?.actualizado_en} recargarConsentimientos={recargarConsentimientos} /></Reserva>}</>}
           deCoach={(
@@ -255,7 +258,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
     {/* (alta, 11) quien va por su cuenta, su bienvenida propia: cómo funciona, hasta su lunes, los avisos e instalarla */}
     {verBienvenida && (porSuCuenta
       ? <BienvenidaInicioEsencial nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => setBienvenidaVista(true)} />
-      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => setBienvenidaVista(true)} />)}
+      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => { setBienvenidaVista(true); setVerPrimera(true); }} />)}
     {verAvisos && <HojaAvisosEsencial alCerrar={() => { setVerAvisos(false); hechos.recargar(true); }} />}
     {verDias && <HojaTusDias p={p} cuestionario={cuestionario.datos} alCerrar={() => setVerDias(false)} alGuardar={() => { hechos.recargar(true); recargar(true); }} />}
     {verCuestionario && (
@@ -509,7 +512,7 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   );
 }
 
-function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos, recargar, entre, tuDia = null, deCoach = null, sinBienvenida = false, esencial = null }) {
+function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos, recargar, entre, tuDia = null, deCoach = null, sinBienvenida = false, esencial = null, alVerPrimera = null }) {
   const { api, propio, cola } = useApp();
   const constancia = useCarga(() => api.constancia(atleta.id).catch(() => null), [atleta.id, p], { recuerdo: `constancia:${atleta.id}` });
   // v0.68: la bienvenida del día (la primera vez que abre la app hoy; nunca con una sesión a medias ni en el modo atleta del coach)
@@ -736,6 +739,12 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
         hito={hito} alAbrirHito={hito ? () => { abrirHitoDeDia.current = true; cerrarDia(); } : null}
         esperan={esperanDia} alIrEspera={(id) => { cerrarBienvenida(); if (id === 'mensajes') irA('mensajes'); else setTimeout(() => { try { document.querySelector('.respuestas')?.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* se queda en Hoy */ } }, 120); }}
         alEmpezarSesion={e.tipo === 'entreno' && siguiente?.id && !(esPorSuCuenta(atleta) && p?.bloque?.fecha_inicio > hoy) ? () => abrirSesion(siguiente.id) : null} />}
+      {/* (belleza 476, v0.295) al acabar las pantallas de la primera vez: «Tu primera sesión te espera», con su ficha */}
+      {alVerPrimera && (e.tipo === 'entreno' && siguiente?.id && !esPorSuCuenta(atleta) ? (
+        <PrimeraSesion alEmpezar={() => { alVerPrimera(); abrirSesion(siguiente.id); }} alVer={alVerPrimera}
+          sesion={{ titulo: siguiente.nombre, arte: { nombre: siguiente.nombre, tipo: siguiente.tipo || 'fuerza', patron: resumenSigue?.patrones?.[0] || null },
+            meta: [resumenSigue?.minutos > 0 ? `Unos ${resumenSigue.minutos} min` : null, resumenSigue?.ejercicios > 0 ? `${resumenSigue.ejercicios} ${resumenSigue.ejercicios === 1 ? 'ejercicio' : 'ejercicios'}` : null].filter(Boolean).join(' · ') || null }} />
+      ) : <SinPrimera cerrar={alVerPrimera} />)}
       {/* (belleza 441) quien llega de un aviso o de un atajo: su saludo, en una franja que se recoge sola */}
       {masDia.franja && <FranjaSaludo nombre={atleta.nombre} alAcabar={cerrarDia} />}
       {/* (a medida, 080) lo que su coach le ha dejado escrito para hoy: el saludo, el día de pierna o la semana completa */}
@@ -894,6 +903,9 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
 // desliza de lado. Con una sola pieza, ocupa todo el ancho; sin ninguna, el tramo no sale (lo decide la hoja de estilos:
 // cada pieza sabe sola si tiene algo que enseñar)
 // apilado: sus piezas, una debajo de otra (lo de tu coach, el detalle de hoy)
+// (476) sin sesión que empezar hoy, no hay «Tu primera sesión te espera»: se da por visto
+function SinPrimera({ cerrar }) { useEffect(() => { cerrar(); }, []); return null; }
+
 function Tramo({ titulo, apilado = false, children }) {
   if (apilado) return <section class="tramo" aria-label={titulo}><h2 class="tramo-t">{titulo}</h2><div class="tramo-pila">{children}</div></section>;
   return (
