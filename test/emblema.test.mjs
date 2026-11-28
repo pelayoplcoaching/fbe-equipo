@@ -18,5 +18,17 @@ console.log('708 y 730 · El lobo de la cabecera, el del icono nuevo, y el de ca
   check(com.includes("<img src={nombre === 'FBE Esencial' ? LOBO_ESENCIAL : LOBO} alt=\"\" width=\"28\" height=\"28\" aria-hidden=\"true\" />"), 'la cabecera de FBE Esencial lleva la suya; la de FBE Equipo y la del coach, la de FBE Equipo (y es un adorno: el nombre va al lado)');
 }
 
+console.log('701 y 702 · La luna de Hoy es la del emblema');
+{
+  const css = leer('web/src/belleza.css'), cielo = leer('web/src/ui/Cielo.jsx');
+  check(css.includes('background: radial-gradient(circle at 60% 63%, var(--acento-900), var(--acento-950) 55%, var(--noche-0)); outline: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 42%, transparent); }'),
+    'un disco hondo, de noche (con el tono de tu acento), con su aro fino');
+  check(css.includes('mask-image: radial-gradient(ellipse 56% 56% at calc(50% + var(--ilum) * var(--lado) * 104%) 50%, transparent 82%, var(--negro) 100%); }') && css.includes('-webkit-mask-image: radial-gradient(ellipse 56% 56% at calc(50% + var(--ilum) * var(--lado) * 104%) 50%')
+    && cielo.includes("style={{ '--ilum': luna.ilum, '--lado': luna.creciente ? -1 : 1 }} data-ilum={luna.ilum}><b /></i>"),
+    'el limbo de luz, solo en el lado iluminado: la fase de verdad, con la cuenta de siempre (--ilum y --lado)');
+  check(css.includes('.cielo-luna.llena b { -webkit-mask-image: none; mask-image: none; }') && !css.includes('.cielo-luna::after') && !/\.cielo-luna b \{[^}]*translateX/.test(css),
+    'con luna llena, el aro de luz entero; sin cráteres y sin la sombra de antes');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);
