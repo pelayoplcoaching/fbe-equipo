@@ -519,6 +519,7 @@ console.log('\n493-500 · El remate de la tanda I (v0.296)');
   const m = leer('web/src/ui/marca-pagina.js'); const d = leer('web/src/ui/BienvenidaDia.jsx'); const ini = leer('web/src/inicio.css');
   check(m.includes("const TAPAN = ['hay-velo', 'hay-tapa', 'hay-bienvenida'];") && m.includes("closest?.('.capa, [data-bv]')") && !m.includes("'.capa, .bdia'") && d.includes("useMarcaPagina('hay-bienvenida');"),
     '(495) con la bienvenida encima, lo que late en Hoy se para (y lo suyo no: se mira por su atributo, sin nombrar su clase en el arranque)');
+  check(leer('web/src/diseno.css').includes('html.hay-bienvenida .banda-conexion.sin-red svg { animation-play-state: paused; }'), '(495) y el icono de «Sin conexión», también');
   check(/\.bdia \.ini-tiempo:not\(#n\):not\(#n\):not\(#n\) \{[^}]*margin-top: var\(--esp-8\);/.test(ini), '(495) el dibujo de «Cuánto tiempo», con su aire encima');
 }
 

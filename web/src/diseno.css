@@ -1152,6 +1152,8 @@ img.img-llega { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .aviso-version { animation: toast-entra-arriba var(--mov-lento) var(--curva-rebote); }
   .banda-conexion.sin-red svg { animation: sin-red-late 2.4s ease-in-out infinite; }
+  /* (belleza 495, v0.296) con la bienvenida del dia encima no se ve: en pausa */
+  html.hay-bienvenida .banda-conexion.sin-red svg { animation-play-state: paused; }
 }
 @keyframes sin-red-late { 50% { opacity: .45; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { .aviso-version { background: var(--tinta-noche) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
