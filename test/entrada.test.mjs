@@ -504,5 +504,23 @@ console.log('\n471-492 · La primera vez, llegar de fuera y los detalles (v0.295
   check(!/[^\x00-\x7f]/.test(css) && !/font-size:\s*[0-9.]/.test(css) && !/box-shadow:\s*(?!none)\S/.test(css), 'los estilos de la primera vez: solo ASCII, sin sombras ni tamaños de letra a mano');
 }
 
+console.log('\n493-500 · El remate de la tanda I (v0.296)');
+{
+  const g = leer('web/src/ui/HojaGestos.jsx'); const e = leer('web/src/ui/Entrada.jsx'); const t = leer('test/e2e.test.mjs'); const ll = leer('test/e2e-llegadas.mjs');
+  const { NOVEDADES } = await import(raiz('web/src/novedades.js'));
+  check(g.includes("['arriba', 'La bienvenida del día', 'Desliza hacia arriba para entrar. O toca «Empezar».'],") && g.includes("['derecha', 'La primera vez', 'Desliza de lado para pasar de paso. O «Siguiente».'],") && g.includes("['luna', 'El lobo', 'En la bienvenida, tócalo y se enciende un instante.'],"),
+    '(498) «Gestos» recoge los de la entrada: deslizar hacia arriba en la bienvenida, pasar la primera vez con el dedo (cada uno con su botón) y tocar al lobo');
+  const frases = NOVEDADES['0.296']?.atleta || [];
+  check(frases.length === 1 && frases[0].length <= 140 && /^En Ajustes/.test(frases[0]) && !NOVEDADES['0.296'].coach, `(498) «Novedades» lo cuenta en una frase, empezando por su sitio (${frases[0]?.length} caracteres)`);
+  check(t.includes("if (parte('v0.296: las llegadas')) try {") && ['En frío', 'La bienvenida del día y la vuelta', 'Desde un aviso y desde el atajo', 'Con la app guardada y sin red', 'La primera vez', 'El coach'].every((x) => ll.includes(`// ---------- ${x}`)),
+    '(496) cada llegada tiene su prueba de punta a punta: en frío, la bienvenida y la vuelta, desde un aviso y desde el atajo, con la app guardada y sin red, la primera vez y el coach');
+  check(e.includes("if (nombre) el.setAttribute('aria-label', nombre);") && e.includes("c.setAttribute('inert', '');") && e.includes("t.setAttribute('aria-hidden', 'true');"),
+    'la copia de la hoja que baja al entrar: inerte, oculta al lector y con el nombre de cada campo (sin su identificador, la etiqueta ya no lo nombra)');
+  const m = leer('web/src/ui/marca-pagina.js'); const d = leer('web/src/ui/BienvenidaDia.jsx'); const ini = leer('web/src/inicio.css');
+  check(m.includes("const TAPAN = ['hay-velo', 'hay-tapa', 'hay-bienvenida'];") && m.includes("closest?.('.capa, [data-bv]')") && !m.includes("'.capa, .bdia'") && d.includes("useMarcaPagina('hay-bienvenida');"),
+    '(495) con la bienvenida encima, lo que late en Hoy se para (y lo suyo no: se mira por su atributo, sin nombrar su clase en el arranque)');
+  check(/\.bdia \.ini-tiempo:not\(#n\):not\(#n\):not\(#n\) \{[^}]*margin-top: var\(--esp-8\);/.test(ini), '(495) el dibujo de «Cuánto tiempo», con su aire encima');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

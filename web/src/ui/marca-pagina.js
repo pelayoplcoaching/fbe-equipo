@@ -30,11 +30,15 @@ export function useMarcaPagina(clase, activa = true) {
 let vigia = null;
 // (belleza 330) Nada gasta cuando no se ve: con una hoja, una historia o cualquier ventana encima («hay-velo», «hay-tapa»:
 // la pone la capa que lleva un diálogo), también se paran, y siguen donde iban al quitarse
-const TAPAN = ['hay-velo', 'hay-tapa'];
+// (belleza 495, v0.296) y con la bienvenida del día encima («hay-bienvenida», la pone ella): el sol de Hoy seguía latiendo
+// debajo
+const TAPAN = ['hay-velo', 'hay-tapa', 'hay-bienvenida'];
 const vigiladas = new Set();
 const fuera = new WeakSet();   // las que el vigilante ha visto fuera de la pantalla
 // (lo que va dentro de una capa, como la llama de la pantalla de la racha, es lo que se ve: ese no)
-const tapada = (el) => !el?.closest?.('.capa') && TAPAN.some((c) => (cuenta.get(c) || 0) > 0);
+// (lo de la propia bienvenida tampoco; por su atributo y no por su clase: nombrar aquí una clase de su trozo se llevaría
+// sus estilos al arranque)
+const tapada = (el) => !el?.closest?.('.capa, [data-bv]') && TAPAN.some((c) => (cuenta.get(c) || 0) > 0);
 function repintarPausas() {
   for (const el of vigiladas) el.toggleAttribute('data-pausa', tapada(el) || fuera.has(el));
   // (y la nieve o las estrellas de la temporada, que van detrás de toda la app)

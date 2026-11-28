@@ -472,7 +472,8 @@
 /* ===================================================================== (v0.295) Llegar tras mucho tiempo y el aniversario */
 
 /* 486 - Tras un mes o mas sin abrir, "Cuanto tiempo": el rincon del gimnasio que espera, en su ficha, bajo el saludo */
-.bdia .ini-tiempo:not(#n):not(#n):not(#n) { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: 24dvh; object-fit: cover; border-radius: var(--ini-r); box-shadow: var(--ini-filo); }
+/* (v0.296) con su aire encima: la frase de arriba acababa pegada al borde del dibujo */
+.bdia .ini-tiempo:not(#n):not(#n):not(#n) { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; max-height: 24dvh; margin-top: var(--esp-8); object-fit: cover; border-radius: var(--ini-r); box-shadow: var(--ini-filo); }
 .bdia[data-prieto] .ini-tiempo:not(#n):not(#n):not(#n) { aspect-ratio: 3 / 1; }
 @media (prefers-reduced-motion: no-preference) { .bdia .ini-tiempo:not(#n):not(#n):not(#n) { animation: ini-sube var(--mov-lento) var(--curva-llega) both; animation-delay: var(--mov-rapido); } }
 @keyframes ini-sube { from { transform: translateY(var(--esp-16)); } }

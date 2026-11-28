@@ -24,6 +24,10 @@ const GESTOS = [
   ['mensaje', 'El chat', 'Desliza un mensaje para responder o mantenlo pulsado para su menú. O «Más opciones», que con solo botones se ve en cada mensaje.'],
   ['imagen', 'Las fotos', 'Desliza para pasar o para cerrar. O las flechas y la ✕.'],
   ['biblioteca', 'El índice de letras', 'Recórrelo con el dedo. O toca una letra.'],
+  // (belleza 498, v0.296) los de la entrada: la bienvenida del día (432), la primera vez (473) y el lobo (490)
+  ['arriba', 'La bienvenida del día', 'Desliza hacia arriba para entrar. O toca «Empezar».'],
+  ['derecha', 'La primera vez', 'Desliza de lado para pasar de paso. O «Siguiente».'],
+  ['luna', 'El lobo', 'En la bienvenida, tócalo y se enciende un instante.'],
 ];
 export function HojaGestos({ a, cambiar, alCerrar }) {
   return (

@@ -116,6 +116,10 @@ function copiaDeLaHoja() {
   const de = caja.querySelectorAll('input');
   c.querySelectorAll('input').forEach((el, i) => {
     const largo = String(de[i]?.value || '').length;
+    // (v0.296) la copia es un adorno inerte y oculto al lector, pero cada campo conserva su nombre: sin su identificador,
+    // la etiqueta ya no lo nombra
+    const nombre = (de[i]?.id && caja.querySelector(`label[for="${de[i].id}"]`)?.textContent.trim()) || de[i]?.getAttribute('aria-label') || '';
+    if (nombre) el.setAttribute('aria-label', nombre);
     el.removeAttribute('name'); el.setAttribute('autocomplete', 'off'); el.tabIndex = -1;
     el.value = el.type === 'password' || de[i]?.autocomplete === 'current-password' ? '•'.repeat(Math.min(largo, 24)) : String(de[i]?.value || '');
   });

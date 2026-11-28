@@ -197,7 +197,7 @@ console.log('324 · Tu portada, también en lo que compartes');
 console.log('330 · Nada gasta cuando no se ve');
 {
   const M = src('ui/marca-pagina.js'), C = src('ui/comunes.jsx');
-  check(/const TAPAN = \['hay-velo', 'hay-tapa'\];/.test(M) && /function repintarPausas\(\)/.test(M) && /el\.toggleAttribute\('data-pausa', tapada\(el\) \|\| fuera\.has\(el\)\)/.test(M),
+  check(/const TAPAN = \['hay-velo', 'hay-tapa', 'hay-bienvenida'\];/.test(M) && /function repintarPausas\(\)/.test(M) && /el\.toggleAttribute\('data-pausa', tapada\(el\) \|\| fuera\.has\(el\)\)/.test(M),
     '(330) con una hoja o una ventana encima, lo de debajo que se mueve sin parar se para (como al salir de la pantalla)');
   check(/!el\?\.closest\?\.\('\.capa'\)/.test(M) && /body > \.temporada-capa/.test(M), '(330) lo de dentro de la propia ventana sigue; la decoración de temporada también se para');
   check(/mirarTapa\(\) \{ if \(!this\.tapa && this\.nodo\?\.querySelector\('\[aria-modal="true"\]'\)\)/.test(C) && /marcarPagina\('hay-tapa', false\)/.test(C),

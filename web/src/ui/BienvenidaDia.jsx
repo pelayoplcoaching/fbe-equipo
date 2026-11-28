@@ -17,6 +17,7 @@ import { vibrar } from './hapticos.js';
 import { sonarFBE } from './sonido.js';
 import { soloBotones, ajuste } from './ajustes.js';
 import { seguirInclinacion } from './inclinacion.js';
+import { useMarcaPagina } from './marca-pagina.js';
 import { leerPreferencia } from './preferencias.js';
 import { imagenPortadaPerfil } from '../logica/perfil.js';
 import { leerRecord, avisarAbierta, ultimaVista } from './Bienvenida.jsx';
@@ -326,6 +327,8 @@ export function BienvenidaDia({ rol = 'atleta', nombre, atletaId = null, datos =
     setTimeout(() => { el.style.transition = ''; }, 300);
   };
   useEffect(() => { avisarAbierta(true); return () => avisarAbierta(false); }, []);
+  // (belleza 495, v0.296) nada gasta cuando no se ve: con la bienvenida encima, lo que late en Hoy (su sol) se para
+  useMarcaPagina('hay-bienvenida');
   const [esperaLarga, setEsperaLarga] = useState(false);
   // (si tarda más de 4 s en cargar, «Empezar» igual: la bienvenida nunca te deja esperando)
   useEffect(() => { const t = setTimeout(() => setEsperaLarga(true), 4000); return () => clearTimeout(t); }, []);

@@ -7190,6 +7190,15 @@ if (parte('v0.295: la primera vez')) try {
   fallos++;
   console.log('  ✗ la primera vez (v0.295):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// v0.296: cada llegada, de punta a punta (en frío, la bienvenida y la vuelta, desde un aviso y desde el atajo, con la app
+// guardada y sin red, la primera vez y el coach) (test/e2e-llegadas.mjs)
+if (parte('v0.296: las llegadas')) try {
+  const { probarLlegadas } = await import('./e2e-llegadas.mjs');
+  await probarLlegadas({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ las llegadas (v0.296):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

@@ -6,6 +6,12 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.296': {
+    // (belleza 351-500, tanda I, el remate: «Gestos» recoge los de la entrada)
+    atleta: [
+      'En Ajustes, en «Gestos»: los de la entrada (deslizar hacia arriba para entrar, pasar la primera vez con el dedo), con su botón.',
+    ],
+  },
   '0.295': {
     // (belleza 351-500, tanda I, segunda parte: la primera vez, llegar de fuera y los detalles)
     atleta: [
