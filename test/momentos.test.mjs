@@ -172,8 +172,8 @@ console.log('318 · Los cinco momentos, a la vez');
   const Hp = src('ui/hapticos.js'), S = src('ui/atleta/Sesion.jsx'), A = src('ui/atleta/sesion-audio.js'), I = src('ui/atleta/EscenaInicio.js'), E = src('ui/atleta/EscenaFinal.jsx'), D = src('diseno.css');
   check(/export function alPintar\(fn, fotogramas = 1\)/.test(Hp) && /document\.visibilityState === 'hidden'\) \{ ya\(\); return; \}/.test(Hp) && /setTimeout\(una, /.test(Hp) && /export function vibrarAlPintar/.test(Hp),
     '(318) suena y vibra en el fotograma en que se mueve (y, con la app oculta o sin fotogramas, al momento)');
-  check(/vibrarAlPintar\('serie'\); alPintar\(\(\) => sonarSerie\(ds\)\)/.test(S) && /vibrarAlPintar\('record'\)/.test(A) && /alPintar\(\(\) => sonarFBE\(clave, datos\)\)/.test(A),
-    '(318) la serie hecha y el récord: el toque y la nota con la fila y el confeti');
+  check(/vibrarAlPintar\(cierraEj \? 'cierre' : 'serie'\); alPintar\(\(\) => sonarSerie\(ds\)\)/.test(S) && /vibrarAlPintar\('record'\)/.test(A) && /alPintar\(\(\) => sonarFBE\(clave, datos\)\)/.test(A),
+    '(318) la serie hecha y el récord: el toque (desde la v0.298, doble en la última serie del ejercicio) y la nota con la fila y el confeti');
   check(/alPintar\(\(\) => sonarFinSesion\(adorno\), 2\)/.test(S), '(318) el final: la fanfarria con el primer fotograma de la escena ya en pantalla');
   const aulla = Number((D.match(/animation: escena-aulla [^;]*? ([\d.]+)s both/) || [])[1]) * 1000;
   const vibra = Number((E.match(/vibrar\(records \? 'record' : 'anillo'\), (\d+)\)/) || [])[1]);

@@ -156,7 +156,7 @@ btn-peligro: diseno.css equipo-belleza.css estilos.css
 btn-peq: ambas-a.css diseno.css estilos.css pulido.css registro-actividad.css vista-a.css
 btn-persona-nombre: estilos.css personal.css
 btn-primario: ambas-a.css color-capa.css diseno.css estilos.css travesia.css vista-a.css
-btn-terminar: ambas-b.css diseno.css
+btn-terminar: ambas-b.css diseno.css serie.css
 btn-texto: ambas-a.css ambas-b.css apuntes.css belleza-a.css color-capa.css diseno.css estilos.css guias.css personal.css pulido.css revision.css tiempo.css vista-a.css visual.css
 btn-yo: equipo-belleza.css estilos.css
 burbuja-ctx: estilos.css pulido.css
@@ -170,7 +170,7 @@ c3: apuntes.css estilos.css progreso-visual-2.css
 cab: atletas-lista.css estilos.css
 cab-equipo: equipo-belleza.css estilos.css
 cab-ilu: belleza.css diseno.css imagenes.css
-cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css diseno.css estilos.css momentos.css pulido.css vista-c.css
+cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css diseno.css estilos.css momentos.css pulido.css serie.css vista-c.css
 cabecera-grande: belleza-b.css belleza.css diseno.css estilos.css vista-c.css
 cadencia: diseno.css personal.css
 cadencia-v: diseno.css personal.css
@@ -518,9 +518,9 @@ hay-descanso: ambas-b.css estilos.css
 he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: diseno.css estilos.css
-hecha: apuntes.css atletas-lista.css diseno.css estilos.css radar.css revision.css travesia.css
+hecha: apuntes.css atletas-lista.css diseno.css estilos.css radar.css revision.css serie.css travesia.css
 hecho: apuntes.css diseno.css equipo-belleza.css estilos.css imagenes.css personal.css revision.css travesia.css youtube.css
-hecho-btn: diseno.css estilos.css
+hecho-btn: diseno.css estilos.css serie.css
 hero-acciones: diseno.css estilos.css
 hero-cielo: belleza.css vista-c.css
 hero-cifras: diseno.css estilos.css
@@ -970,15 +970,16 @@ semana-mini: estilos.css progreso-visual.css
 semana-resumen: belleza-c.css diseno.css estilos.css
 semanas-tabs: diseno.css estilos.css pulido.css
 separa: ambas-b.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css estrecho.css personal.css recetario-equipo.css
-serie: ambas-b.css diseno.css estilos.css
+serie: ambas-b.css diseno.css estilos.css serie.css
 serie-backoff: diseno.css estilos.css
 serie-desliza: diseno.css estilos.css
 serie-ficha: progreso-visual-2.css registro-actividad.css
 serie-top: diseno.css estilos.css
+ses-aro-a: momentos.css serie.css
 sesion-cab-num: diseno.css estilos.css
-sesion-vista: belleza-a.css diseno.css estilos.css momentos.css sistema.css
+sesion-vista: belleza-a.css diseno.css estilos.css momentos.css serie.css sistema.css
 si: ambas-h.css apuntes.css diseno.css estilos.css personal.css progreso-visual-2.css
-siguiente: diseno.css estilos.css
+siguiente: diseno.css estilos.css serie.css
 sil: belleza.css diseno.css estilos.css pulido.css
 sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2.css
 sin-red: diseno.css estilos.css
@@ -1059,7 +1060,7 @@ tira-momentos: diseno.css equipo-belleza.css estilos.css
 tira-num: diseno.css estilos.css
 tirar: diseno.css pulido.css
 titular: ambas-a.css belleza-a.css diseno.css estilos.css
-titulo: ambas-a.css belleza.css diseno.css estilos.css momentos.css vista-c.css
+titulo: ambas-a.css belleza.css diseno.css estilos.css momentos.css serie.css vista-c.css
 tm-circulo: diseno.css estilos.css
 tm-item: diseno.css estilos.css
 tm-lista: diseno.css equipo-belleza.css estilos.css
