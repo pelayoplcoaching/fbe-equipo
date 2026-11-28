@@ -35,3 +35,28 @@
 /* (557) Lo siguiente, encima de la barra: la capsula de la sesion (.hoy-a-mano), con lo proximo de Tu dia; su boton, redondo
    y solo con la flecha */
 .hoy-a-mano.kd-sigue:not(#n):not(#n):not(#n) .kd-sigue-ir { width: 40px; padding: 0; justify-content: center; }
+
+/* (577, v0.303) La barra de kcal del menu se abre por comidas: el boton envuelve la barra (su toque mide 44 px sin mover
+   nada de sitio), los cortes la parten en el color de la hoja y debajo, cada comida con sus kcal, en su orden */
+.kd-barra:not(#n):not(#n):not(#n) { position: relative; display: block; width: 100%; margin: calc(-1 * var(--esp-16)) 0; padding: var(--esp-16) 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kd-barra:not(#n):not(#n):not(#n):active { opacity: 1; }
+.kd-barra:not(#n):not(#n):not(#n):focus-visible { outline: none; }
+.kd-barra:not(#n):not(#n):not(#n):focus-visible .kcal-barra { outline: var(--filo-fuerte) solid var(--foco); outline-offset: 2px; }
+.kd-corte:not(#n):not(#n):not(#n) { position: absolute; top: var(--esp-14); bottom: var(--esp-14); width: 2px; margin-left: -1px; border-radius: var(--r-2); background: var(--hoja); pointer-events: none; }
+.kd-tomas:not(#n):not(#n):not(#n) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-4) var(--esp-16); counter-reset: kd-toma; font-size: var(--letra-13); }
+.kd-tomas:not(#n):not(#n):not(#n) li { display: flex; align-items: baseline; gap: var(--esp-6); min-width: 0; counter-increment: kd-toma; color: var(--tinta-2); }
+.kd-tomas:not(#n):not(#n):not(#n) li::before { content: counter(kd-toma); flex: none; width: var(--ico-16); height: var(--ico-16); border-radius: 50%; background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-10); font-weight: 700; line-height: var(--ico-16); text-align: center; align-self: center; }
+.kd-tomas:not(#n):not(#n):not(#n) li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd-tomas:not(#n):not(#n):not(#n) li b { flex: none; color: var(--tinta); font-weight: 650; }
+@media (forced-colors: active) { .kd-corte:not(#n):not(#n):not(#n) { background: Canvas; } }
+
+/* (585, v0.303) El hueco sin comida: un plato vacio dibujado junto a "Nada todavia" */
+.kd-plato:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); }
+.kd-plato:not(#n):not(#n):not(#n) svg { flex: none; width: var(--ico-22); height: var(--ico-22); }
+
+/* (584, v0.303) "Rellenar la semana" rellena delante de ti: el punto de cada dia con comidas cae en su sitio, uno detras
+   de otro (una vez; quieto con "reducir movimiento") */
+@media (prefers-reduced-motion: no-preference) {
+  .dias-menu.kd-rellena:not(#n):not(#n):not(#n) .cumple .punto-dia { animation: kd-cae var(--mov-lento) var(--curva-rebote) backwards; animation-delay: calc(var(--kd-i, 0) * var(--mov-instante)); }
+}
+@keyframes kd-cae { from { transform: translateY(calc(var(--esp-14) * -1)) scale(.6); } }

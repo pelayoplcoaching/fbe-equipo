@@ -222,6 +222,11 @@ export function totalesDia(entradas = [], soloHecho = false) {
   return t;
 }
 
+// (belleza 577) Las kcal del día, por comidas y en su orden: [{ toma, kcal }] (solo las que tienen kcal apuntadas)
+export function kcalPorToma(delDia = {}, tomas = []) {
+  return tomas.map((toma) => ({ toma, kcal: Math.round((delDia[toma] || []).reduce((n, e) => n + (Number(e.kcal) || 0), 0)) })).filter((x) => x.kcal > 0);
+}
+
 // El menú de una semana, por día y toma: { [fecha]: { [toma]: [entradas] } }
 export function menuPorDia(entradas = [], lunes) {
   const out = Object.fromEntries(diasDeSemana(lunes).map((d) => [d, {}]));

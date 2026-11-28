@@ -312,7 +312,7 @@ cs-elegido: equipo-belleza.css personal.css
 cs-t: equipo-belleza.css personal.css
 cuenta: diseno.css estilos.css
 cuenta-meta: imagenes.css personal.css
-cumple: diseno.css estilos.css
+cumple: dia.css diseno.css estilos.css
 cumple-barra: diseno.css estilos.css
 cumple-semanas: diseno.css estilos.css
 cumple-tarta: equipo-belleza.css personal.css
@@ -350,7 +350,7 @@ diales-dos-filas: belleza-a.css panel-hoy.css
 diario-medio: diseno.css estilos.css
 diario-mes: diseno.css estilos.css
 dias-deslizar: diseno.css estilos.css
-dias-menu: diseno.css estilos.css
+dias-menu: dia.css diseno.css estilos.css
 dif: diseno.css estilos.css
 disco: apuntes.css estilos.css
 discos-ayuda: diseno.css estilos.css
@@ -519,7 +519,7 @@ hay-descanso: ambas-b.css estilos.css
 he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: diseno.css estilos.css
-hecha: apuntes.css atletas-lista.css diseno.css estilos.css radar.css revision.css serie.css travesia.css
+hecha: apuntes.css atletas-lista.css diseno.css estilos.css mano.css radar.css revision.css serie.css travesia.css
 hecho: apuntes.css dia.css diseno.css equipo-belleza.css estilos.css imagenes.css personal.css revision.css travesia.css youtube.css
 hecho-btn: diseno.css estilos.css serie.css
 hero-acciones: diseno.css estilos.css
@@ -593,6 +593,7 @@ ios-ico: belleza-b.css carrera.css color-capa.css diseno.css estilos.css imagene
 izq: estilos.css progreso-visual.css
 izquierda: apuntes.css revision.css
 justo: progreso-visual-2.css registro-actividad.css
+kcal-barra: dia.css estilos.css
 kcal-comido: diseno.css estilos.css
 kcal-dia: diseno.css estilos.css
 kcal-objetivo: diseno.css estilos.css
@@ -838,7 +839,7 @@ punto: ambas-a.css diseno.css estilos.css progreso-visual.css revision.css tacto
 punto-bien: diseno.css estilos.css
 punto-botones: diseno.css estilos.css
 punto-clave: diseno.css estilos.css
-punto-dia: diseno.css estilos.css
+punto-dia: dia.css diseno.css estilos.css
 punto-estado: diseno.css estilos.css
 punto-icono: diseno.css estilos.css
 punto-mal: diseno.css estilos.css
@@ -994,7 +995,7 @@ sub-seccion: estilos.css visual.css
 sube: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-actividad.css revision.css visual.css
 subir: diseno.css estilos.css
 sugerencia: ambas-b.css diseno.css estilos.css
-superserie: diseno.css estilos.css
+superserie: diseno.css estilos.css serie.css
 suplemento-fila: estilos.css imagenes.css
 t-sobre: ambas-b.css belleza-a.css diseno.css estilos.css personal.css
 tab: ambas-a.css diseno.css estilos.css pulido.css tacto-b.css visual.css
@@ -1051,7 +1052,7 @@ tiempo-hoy: personal.css tiempo.css
 tiempo-hoy-t: imagenes.css personal.css
 tiempos-datos: estilos.css visual.css
 tira-celda: diseno.css estilos.css
-tira-chip: diseno.css estilos.css pulido.css
+tira-chip: diseno.css estilos.css mano.css pulido.css
 tira-cumplido: diseno.css estilos.css
 tira-cursor: diseno.css estilos.css
 tira-dia: ambas-c.css diseno.css estilos.css

@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.303': {
+    // (belleza 501-650, segunda parte de las tandas J, K y L: la comida, la semana y el perfil)
+    atleta: [
+      'En Comidas, toca la barra de kcal del día y se parte en tus comidas, cada una con sus kcal.',
+      'En Semana, la sesión que acabas de hacer recibe su sello en la tira de los días.',
+      'En la sesión, en las superseries, una luz baja por la línea hasta el ejercicio que toca.',
+    ],
+  },
   '0.302': {
     // (remates de las tandas L, N y O: el emblema por dentro, la cuenta de los avisos con botón y «Gestos», al día)
     atleta: [

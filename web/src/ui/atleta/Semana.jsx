@@ -17,6 +17,7 @@ import { perezoso } from '../perezoso.jsx';
 import { NOMBRE_FOCO, NOMBRE_GRUPO, NOMBRE_TIPO_SESION, num } from '../../logica/calculos.js';
 import { rangoSemana, desdeISO, fmtConDia, hoyISO, sumarDias } from '../../logica/fechas.js';
 import { useDeslizar } from '../deslizar.js';
+import { vibrar } from '../hapticos.js';
 import { LOBO } from '../marca-lobo.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenFoco, FRASE_FOCO } from '../../logica/imagenes.js';
@@ -27,6 +28,33 @@ const TuRutina = perezoso(() => import('./EsencialRutinas.jsx'), 'TuRutina', { m
 
 // (diseño, tanda 26) El día de la semana en la hoja de calendario de «Tus entrenamientos»
 const DIA_CORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+// (belleza 618) El sello: la sesión que has hecho desde la última vez que abriste Semana (hoy o ayer) recibe su ✓ con
+// un golpe de tampón, una vez, y la mano lo nota. En el móvil solo se guarda qué sesiones ya llevan su sello (sus
+// identificadores, los últimos 80). En las pruebas automáticas, solo si la prueba lo pide.
+const SELLOS = 'fbe-sellos';
+const pideSello = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-sello') === '1'; } catch { return true; } };
+function useSellos(sesiones, listo) {
+  const clave = sesiones.filter((s) => s.completada).map((s) => s.id).join();
+  useEffect(() => {
+    if (!listo || !clave) return;
+    let vistos = [];
+    try { vistos = JSON.parse(localStorage.getItem(SELLOS) || '[]') || []; } catch { /* sin guardar: sin sellos */ }
+    const nuevas = sesiones.filter((s) => s.completada && !vistos.includes(s.id));
+    if (!nuevas.length) return;
+    const desde = sumarDias(hoyISO(), -1);
+    let alguno = false;
+    if (pideSello()) {
+      for (const s of nuevas) {
+        if (!(String(s.fecha_realizada || '') >= desde)) continue;
+        const el = document.querySelector(`.tira-semana .tira-chip.hecha[data-ses="${CSS.escape(String(s.id))}"]`);
+        if (el) { el.classList.add('tl-sello'); alguno = true; }
+      }
+    }
+    if (alguno) vibrar('hecho');
+    try { localStorage.setItem(SELLOS, JSON.stringify([...vistos, ...nuevas.map((s) => s.id)].slice(-80))); } catch { /* */ }
+  }, [clave, listo]);
+}
 
 export function Semana({ programa, abrirSesion, noLeidos = [] }) {
   const { api, atleta, propio } = useApp();
@@ -49,6 +77,8 @@ export function Semana({ programa, abrirSesion, noLeidos = [] }) {
   const irA = (d) => { const j = idx + d; if (j >= 0 && j < p.semanas.length) { setDir(d); setElegida(p.semanas[j].id); } };
   // (diseño, tanda 22) el gesto de la casa (ui/deslizar.js): sigue al dedo, asoma la semana de al lado y se puede lanzar
   const gesto = useDeslizar(irA, { ignorar: '.velo, [aria-modal="true"]', hay: (d) => !!p?.semanas?.[idx + d], nombre: (d) => (p?.semanas?.[idx + d] ? `Semana ${p.semanas[idx + d].numero}` : null) });
+
+  useSellos(sesiones, !!p && !!semana?.fecha_inicio);
 
   if (cargando && !p) return <div class="contenido"><Siluetas forma="lista" n={4} texto="Cargando tu programa" /></div>;
   const siguiente = sesiones.find((s) => !s.completada);

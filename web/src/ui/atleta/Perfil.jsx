@@ -4,7 +4,7 @@ import { esYoutube } from '../../logica/youtube.js';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { AjustesDispositivo, AjustesMensajes, VERSION_APP } from '../Ajustes.jsx';
 import { SeccionNotificaciones } from '../Notificaciones.jsx';
-import { CabeceraGrande, useApp, useCarga, Icono, Hoja, HojaExportar, Avatar, GrupoIos, FilaIos, IcoIos, usePreferencia, Pestanas } from '../comunes.jsx';
+import { CabeceraGrande, useApp, useCarga, Icono, Hoja, HojaExportar, Avatar, GrupoIos, FilaIos, IcoIos, usePreferencia, Pestanas, CifraSube } from '../comunes.jsx';
 import { vistaPedida } from './perfil-vista.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
 import { urlSegura } from '../../logica/diseno.js';
@@ -258,7 +258,8 @@ function CabezaPerfil({ p, correo }) {
           {cifras.map(([k, t, v]) => (
             <div key={k} data-k={k}>
               <dt>{t}</dt>
-              <dd class="num">{v == null ? <span class="sil" style="width:2ch;height:1em;display:inline-block" /> : v}</dd>
+              {/* (belleza 638) al entrar en el perfil, cada cifra sube hasta su valor (una vez; quieta con «reducir movimiento») */}
+              <dd class="num">{v == null ? <span class="sil" style="width:2ch;height:1em;display:inline-block" /> : <CifraSube texto={v} />}</dd>
             </div>
           ))}
         </dl>

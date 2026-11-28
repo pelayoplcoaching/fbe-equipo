@@ -1287,6 +1287,7 @@ if (parte(PRINCIPAL)) try {
   await a1.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
   await p.locator('.toast', { hasText: 'Ahora A2' }).waitFor();
   check(!(await p.locator('.temporizador').count()), 'tras A1 pasa a A2 sin descanso');
+  check(await ss.locator('> .sj-ss-luz').count() === 1, '(517) y la luz baja por la línea de la superserie hasta A2');
   await a2.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
   await p.locator('.temporizador').waitFor();
   // v0.63: lo de después va en la tarjeta «Ahora toca» (antes, la línea «Después: serie 2 de A1 …»)
@@ -1445,7 +1446,7 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.perfil-cifras dd.num:not(:has(.sil))').nth(2).waitFor();
   const gruposTu = await p.locator('.grupo-ios > h2').allTextContents();
   check(gruposTu.includes('Tu asesoría') && gruposTu.includes('Lo tuyo') && !gruposTu.includes('Este móvil') && !gruposTu.includes('Cuenta'), `en «Tú», tu asesoría y lo tuyo; los ajustes, aparte (${gruposTu.join(', ')})`);
-  const cifrasPerfil = await p.locator('.perfil-cifras > div').evaluateAll((xs) => xs.map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent]));
+  const cifrasPerfil = await p.locator('.perfil-cifras > div').evaluateAll((xs) => xs.map((x) => [x.querySelector('dt').textContent, (x.querySelector('dd .sr') || x.querySelector('dd')).textContent]));   // (638) la cifra sube: su texto, el de lectura
   check(cifrasPerfil.map(([t]) => t).join() === 'Semanas completas,Sesiones,Récords' && cifrasPerfil.every(([, v]) => /^\d+$/.test(v)) && Number(cifrasPerfil[1][1]) >= 1
     && (await p.locator('.perfil-cabeza').textContent()).includes('Lucía Prueba') && (await p.locator('.perfil-bloque').textContent()).includes('Semana'),
   `la cabecera: su nombre, su bloque y su semana, y tres cifras (${cifrasPerfil.map((x) => x.join(' ')).join(', ')})`);
@@ -7241,6 +7242,17 @@ if (parte('v0.302: remates')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ remates (v0.302):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+
+// (belleza 501-650; v0.303) La comida, la semana y el perfil: la barra de kcal por comidas, el plato vacío, «Rellenar la
+// semana» delante de ti, las cifras del perfil y el sello de la sesión hecha
+if (parte('v0.303: la comida y la semana')) try {
+  const { probarComida } = await import('./e2e-comida.mjs');
+  await probarComida({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comida y la semana (v0.303):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

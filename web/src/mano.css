@@ -4,3 +4,8 @@
 /* (611) Probar el tacto: las cinco palabras, en una fila de botones que se reparte el ancho (y salta de linea si no caben) */
 .tl-probar:not(#n):not(#n):not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
 .tl-probar:not(#n):not(#n):not(#n) > .btn { flex: 1 1 auto; min-height: 44px; }
+
+/* (618, v0.303) El sello: en Semana, la sesion recien hecha recibe su marca con un golpe de tampon (una vez; quieto con
+   "reducir movimiento") */
+@media (prefers-reduced-motion: no-preference) { .tira-chip.hecha.tl-sello:not(#n):not(#n):not(#n) { animation: tl-sello var(--mov-lento) var(--curva-rebote) both; } }
+@keyframes tl-sello { from { transform: scale(2) rotate(-16deg); } 55% { transform: scale(.9) rotate(3deg); } }

@@ -125,6 +125,15 @@ console.log('538 · La sesión, siempre de noche');
     'en Ajustes, junto al modo gimnasio, con su nombre («La sesión, siempre de noche»), y se encuentra en el buscador');
 }
 
+console.log('517 · En las superseries, la luz pasa a la siguiente');
+{
+  check(ses.includes('else if (r.enRonda) { cambiarDescanso(null); setSsPasa({ id: e.id, n: Date.now() });') && ses.includes('{ssPasa && g.items.some((x) => x.id === ssPasa.id) && <i class="sj-ss-luz" key={ssPasa.n} aria-hidden="true" />}'),
+    'al marcar una serie y seguir en la ronda (sin descanso), la superserie de ese ejercicio lleva la luz, nueva en cada serie');
+  check(css.includes('.superserie > .sj-ss-luz:not(#n):not(#n):not(#n) { display: none; }') && /@media \(prefers-reduced-motion: no-preference\) \{\s*\.superserie > \.sj-ss-luz:not\(#n\):not\(#n\):not\(#n\) \{ display: block;[^}]*pointer-events: none; animation: sj-ss-luz var\(--mov-pausado\) var\(--curva-casa\) both; \}/.test(css)
+    && css.includes('@keyframes sj-ss-luz { from { top: 30px; } 85% { opacity: 1; } to { top: calc(100% - var(--esp-48) - var(--esp-16)); opacity: 0; } }'),
+    'baja una vez por la línea que une los ejercicios y se apaga; con «reducir movimiento», ni se pinta; no estorba al dedo');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');

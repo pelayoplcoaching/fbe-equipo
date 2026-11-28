@@ -4,10 +4,10 @@
 // de Desayuno, Comida, Merienda y Cena y al «Planificador semanal» de Notion.
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { imagenComida, imagenReceta } from '../logica/imagenes.js';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Reserva, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, copiar, Segmentos, usePorTramos, useApuntar } from './comunes.jsx';
 import { COLOR_MACRO, MacrosDia } from './NutricionComun.jsx';
-import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, listaCompra, textoListaCompra, porSecciones, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada } from '../logica/comidas.js';
+import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, listaCompra, textoListaCompra, porSecciones, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada, kcalPorToma } from '../logica/comidas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
 import { hoyISO, lunesDe, sumarDias, fmtConDia, rangoSemana } from '../logica/fechas.js';
 import { LETRAS_DIA } from '../logica/plan.js';
@@ -15,6 +15,7 @@ import { num } from '../logica/calculos.js';
 import { HojaRellenar } from './RellenarSemana.jsx';
 import { Ilustracion, iluDeToma } from './Ilustraciones.jsx';
 import { deslizarHecho } from './deslizar.js';
+import { vibrar } from './hapticos.js';
 import { HojaRecetaEquipo } from './RecetarioEquipo.jsx';
 
 const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -225,12 +226,12 @@ function NavSemana({ lunes, setLunes }) {
   );
 }
 
-function DiasSemana({ lunes, dia, setDia, conDatos = null }) {
+function DiasSemana({ lunes, dia, setDia, conDatos = null, cae = false }) {
   const hoy = hoyISO();
   return (
-    <div class="semana-habito dias-menu" role="group" aria-label="Día">
+    <div class={`semana-habito dias-menu${cae ? ' kd-rellena' : ''}`} role="group" aria-label="Día">
       {diasDeSemana(lunes).map((iso, i) => (
-        <button key={iso} type="button" aria-pressed={iso === dia ? 'true' : 'false'} onClick={() => setDia(iso)} class={`${conDatos?.(iso) ? 'cumple' : ''} ${iso === hoy ? 'hoy' : ''}`} style={{ '--c': 'var(--morado)' }} aria-label={`${fmtConDia(iso)}${conDatos?.(iso) ? ', con comidas' : ''}`}>
+        <button key={iso} type="button" aria-pressed={iso === dia ? 'true' : 'false'} onClick={() => setDia(iso)} class={`${conDatos?.(iso) ? 'cumple' : ''} ${iso === hoy ? 'hoy' : ''}`} style={{ '--c': 'var(--morado)', '--kd-i': i }} aria-label={`${fmtConDia(iso)}${conDatos?.(iso) ? ', con comidas' : ''}`}>
           <span aria-hidden="true">{LETRAS_DIA[i]}</span>
           <span class="punto-dia num" aria-hidden="true">{iso.slice(8).replace(/^0/, '')}</span>
         </button>
@@ -239,8 +240,29 @@ function DiasSemana({ lunes, dia, setDia, conDatos = null }) {
   );
 }
 
+// (belleza 577) La barra de kcal se abre: al tocarla, unos cortes la parten en las comidas del día (en su orden) y debajo
+// sale cada una con sus kcal. Otro toque la recoge. Nada se mueve: los cortes y la lista están o no están.
+function BarraPorTomas({ barra, escala, texto, tramos }) {
+  const [abierta, setAbierta] = useState(false);
+  let suma = 0;
+  const cortes = tramos.slice(0, -1).map((x) => { suma += x.kcal; return Math.min(100, (suma / escala) * 100); });
+  return (
+    <>
+      <button type="button" class="kd-barra" aria-expanded={abierta ? 'true' : 'false'} aria-label={`${texto}. Ver por comidas`} onClick={() => { vibrar('elegir'); setAbierta((x) => !x); }}>
+        {barra}
+        {abierta && cortes.map((c, i) => <i key={i} class="kd-corte" style={{ left: `${c}%` }} />)}
+      </button>
+      {abierta && (
+        <ol class="kd-tomas">
+          {tramos.map((x) => <li key={x.toma}><span>{NOMBRE_TOMA[x.toma]}</span><b class="num">{fmtKcal(x.kcal)}</b></li>)}
+        </ol>
+      )}
+    </>
+  );
+}
+
 // Lo apuntado frente al objetivo del día (si su plan tiene cifras); sin plan, solo los totales
-function TotalesDia({ entradas, plan }) {
+function TotalesDia({ entradas, plan, porToma = null }) {
   const t = totalesDia(entradas);
   const obj = objetivoDelDia(plan, true);
   if (!t.total) return null;
@@ -249,7 +271,8 @@ function TotalesDia({ entradas, plan }) {
   return (
     <div class="pila-xs totales-menu">
       {/* v0.50: el mismo día que en Hoy: la barra de kcal y los anillos de macros */}
-      <MacrosDia reg={t} obj={obj} titulo="En el menú de este día" />
+      <MacrosDia reg={t} obj={obj} titulo="En el menú de este día"
+        envolver={porToma && porToma.length > 1 ? (barra, m) => <BarraPorTomas barra={barra} tramos={porToma} {...m} /> : null} />
       {plan?.kcal_descanso != null && <span class="mini terciario">Objetivo de día de entreno; los de descanso, {fmtKcal(plan.kcal_descanso)} kcal.</span>}
       {t.conDatos < t.total && <span class="mini terciario">{t.total - t.conDatos === 1 ? 'Una comida' : `${t.total - t.conDatos} comidas`} sin kcal no cuentan.</span>}
     </div>
@@ -280,6 +303,17 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   const tomas = tomasDelDia(ordenarTomas([...recetario.tomas, ...Object.keys(delDia)]), op, sin, Object.keys(delDia));
   const plan = planVigente(planes, dia);
   const recargar = () => { menu.recargar(true); diasSin.recargar(true); fotos.recargar(true); };
+  // (belleza 584) «Rellenar la semana» rellena delante de ti: cuando llega el menú nuevo, el punto de cada día con comidas
+  // cae en su sitio, uno detrás de otro (una vez)
+  const [cae, setCae] = useState(false);
+  const esperaCae = useRef(false);
+  useEffect(() => {
+    if (!esperaCae.current || !menu.datos) return undefined;
+    esperaCae.current = false;
+    setCae(true);
+    const t = setTimeout(() => setCae(false), 1500);
+    return () => clearTimeout(t);
+  }, [menu.datos]);
   // (pulido 5) el interruptor y las casillas cambian al tocarlos y se guardan por detrás (si no se puede guardar, se
   // deshace y se avisa)
   const cambiarSin = () => { const pon = !sin, d = dia; diasSin.alMomento((xs) => (pon ? [...xs.filter((x) => x !== d), d] : xs.filter((x) => x !== d)), () => api.marcarDiaSin(atletaId, d, pon)).catch((err) => aviso(err.message, 'error')); };
@@ -290,7 +324,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   return (
     <div class="pila menu-semana">
       <NavSemana lunes={lunes} setLunes={cambiarSemana} />
-      <DiasSemana lunes={lunes} dia={dia} setDia={setDia} conDatos={(iso) => Object.keys(porDia[iso] || {}).length > 0} />
+      <DiasSemana lunes={lunes} dia={dia} setDia={setDia} conDatos={(iso) => Object.keys(porDia[iso] || {}).length > 0} cae={cae} />
       <ErrorCaja error={menu.error} reintentar={recargar} />
       {/* (pulido 2.3) mientras carga, el día guarda el sitio que ocupó la última vez: los botones de debajo no se mueven */}
       <Reserva id="menu-dia" inicial={460} cargando={menu.cargando && !menu.datos}>
@@ -299,7 +333,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
           <div class="panel-pad pila-s">
             <div class="separa"><h2 id="menu-dia" class="h-panel">{dia === hoy ? 'Hoy' : mayus(fmtConDia(dia))}</h2>
               {!plan && Object.keys(delDia).length > 0 && <span class="mini terciario num">{totalesDia(Object.values(delDia).flat()).kcal ? `${fmtKcal(totalesDia(Object.values(delDia).flat()).kcal)} kcal` : ''}</span>}</div>
-            <TotalesDia entradas={Object.values(delDia).flat()} plan={plan} />
+            <TotalesDia entradas={Object.values(delDia).flat()} plan={plan} porToma={kcalPorToma(delDia, tomas)} />
             {op && (
               <label class="interruptor-fila interruptor-dia"><span class="peq">{dia === hoy ? 'Hoy' : 'Este día'} sin {NOMBRE_TOMA[op].toLowerCase()}</span>
                 <input type="checkbox" role="switch" class="interruptor" checked={sin} disabled={diasSin.cargando && !diasSin.datos} onChange={cambiarSin} /></label>
@@ -323,7 +357,8 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
                     {e.con_foto && <button type="button" class="plato-mini-boton" onClick={() => setHoja({ tipo: 'entrada', e })} aria-label={`Ver la foto de ${e.texto}`}><MiniPlato mini={miniDe[e.id]} /></button>}
                   </div>
                 ))}
-                {!(delDia[t] || []).length && <span class="mini terciario">Nada todavía</span>}
+                {/* (belleza 585) el hueco sin comida, con su plato vacío dibujado */}
+                {!(delDia[t] || []).length && <span class="mini terciario kd-plato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><circle cx="12" cy="12" r="5.4" /></svg>Nada todavía</span>}
               </li>
             ))}
           </ul>
@@ -343,7 +378,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(hoja.e.fecha, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.e.toma, entrada: hoja.e }) : null} />}
       {hoja?.tipo === 'foto' && <HojaFotoPlato atletaId={atletaId} fecha={hoja.entrada?.fecha || dia} toma={hoja.toma} entrada={hoja.entrada} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja?.tipo === 'fuera' && <HojaFuera atletaId={atletaId} fecha={dia} toma={hoja.toma} tomas={recetario.tomas} plan={plan} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
-      {hoja === 'rellenar' && <HojaRellenar atletaId={atletaId} lunes={lunes} entradas={entradas} recetario={recetario} diasSin={diasSin.datos || []} planes={planes} esCoach={esCoach} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
+      {hoja === 'rellenar' && <HojaRellenar atletaId={atletaId} lunes={lunes} entradas={entradas} recetario={recetario} diasSin={diasSin.datos || []} planes={planes} esCoach={esCoach} alCerrar={() => setHoja(null)} alGuardado={() => { esperaCae.current = true; recargar(); }} />}
       {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} alCerrar={() => setHoja(null)} />}
       {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
     </div>

@@ -1,6 +1,7 @@
 // (belleza 551-600, tanda K; v0.300) Tu día: Hoy, tu lista y lo de cada día. Pruebas sin navegador de lo que se puede
 // mirar en el código; lo demás, de punta a punta (test/e2e-dia.mjs).
 import { readFileSync } from 'node:fs';
+import { kcalPorToma } from '../web/src/logica/comidas.js';
 
 const raiz = (r) => new URL(`../${r}`, import.meta.url);
 const leer = (r) => readFileSync(raiz(r), 'utf8');
@@ -62,6 +63,41 @@ console.log('570 · Mañana');
     'debajo de «Tu día»; de baja, no sale; tocarla enseña la sesión');
   check(hoy.includes('<span class="kd-manana-e">Mañana</span><strong>{sesion.nombre}</strong>') && hoy.includes('<ArteSesion nombre={sesion.nombre} tipo={sesion.tipo || \'fuerza\'} patron={null} clase="kd-manana-arte" />'),
     'con su palabra («Mañana»), el nombre de la sesión y su dibujo de líneas');
+}
+
+console.log('577 · La barra de kcal se abre por comidas');
+{
+  const com = leer('web/src/ui/ComidasComun.jsx'), nut = leer('web/src/ui/NutricionComun.jsx');
+  const dia = { desayuno: [{ kcal: 400.4 }, { kcal: 230.3 }], comida: [{ kcal: 656 }], merienda: [{ kcal: null }], cena: [] };
+  check(JSON.stringify(kcalPorToma(dia, ['desayuno', 'comida', 'merienda', 'cena'])) === '[{"toma":"desayuno","kcal":631},{"toma":"comida","kcal":656}]' && kcalPorToma().length === 0,
+    'las kcal de cada comida, en su orden y redondeadas; las que no tienen kcal apuntadas no salen');
+  check(nut.includes('export function MacrosDia({ reg, obj, titulo = null, envolver = null }) {') && nut.includes('{(envolver || ((x) => x))(') && nut.includes('</span>, { escala, texto })}'),
+    'la barra de siempre se puede envolver (Hoy y el resto no cambian: sin envoltura, sale igual)');
+  check(com.includes('envolver={porToma && porToma.length > 1 ? (barra, m) => <BarraPorTomas barra={barra} tramos={porToma} {...m} /> : null} />') && com.includes('porToma={kcalPorToma(delDia, tomas)}'),
+    'en el menú de Comidas, con dos comidas o más con kcal, la barra se puede abrir');
+  check(com.includes("aria-expanded={abierta ? 'true' : 'false'} aria-label={`${texto}. Ver por comidas`} onClick={() => { vibrar('elegir'); setAbierta((x) => !x); }}>") && com.includes('const cortes = tramos.slice(0, -1).map((x) => { suma += x.kcal; return Math.min(100, (suma / escala) * 100); });')
+    && com.includes('{tramos.map((x) => <li key={x.toma}><span>{NOMBRE_TOMA[x.toma]}</span><b class="num">{fmtKcal(x.kcal)}</b></li>)}'),
+    'es un botón con su nombre y su estado; al abrirse, un corte donde acaba cada comida y, debajo, cada una con sus kcal');
+  check(/\.kd-barra:not\(#n\):not\(#n\):not\(#n\) \{[^}]*margin: calc\(-1 \* var\(--esp-16\)\) 0; padding: var\(--esp-16\) 0;/.test(css) && css.includes('.kd-corte:not(#n):not(#n):not(#n) {') && css.includes('background: var(--hoja); pointer-events: none; }'),
+    'el toque mide 44 px sin mover nada de sitio; los cortes van en el color de la hoja y no estorban al dedo');
+}
+
+console.log('584 · «Rellenar la semana» rellena delante de ti');
+{
+  const com = leer('web/src/ui/ComidasComun.jsx');
+  check(com.includes('alGuardado={() => { esperaCae.current = true; recargar(); }} />}') && com.includes('if (!esperaCae.current || !menu.datos) return undefined;') && com.includes('const t = setTimeout(() => setCae(false), 1500);'),
+    'al guardar lo rellenado se espera al menú nuevo y entonces, una vez, caen los puntos');
+  check(com.includes("<div class={`semana-habito dias-menu${cae ? ' kd-rellena' : ''}`} role=\"group\" aria-label=\"Día\">") && com.includes("style={{ '--c': 'var(--morado)', '--kd-i': i }}"),
+    'cada día lleva su turno (de lunes a domingo)');
+  check(css.includes('.dias-menu.kd-rellena:not(#n):not(#n):not(#n) .cumple .punto-dia { animation: kd-cae var(--mov-lento) var(--curva-rebote) backwards; animation-delay: calc(var(--kd-i, 0) * var(--mov-instante)); }') && css.includes('@keyframes kd-cae { from { transform: translateY(calc(var(--esp-14) * -1)) scale(.6); } }'),
+    'solo los días con comidas, uno detrás de otro, y solo con movimiento');
+}
+
+console.log('585 · El plato vacío');
+{
+  const com = leer('web/src/ui/ComidasComun.jsx');
+  check(com.includes('<span class="mini terciario kd-plato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><circle cx="12" cy="12" r="5.4" /></svg>Nada todavía</span>'),
+    'la comida sin nada apuntado lleva su plato dibujado (decorativo) junto al texto de siempre');
 }
 
 console.log('Los estilos');

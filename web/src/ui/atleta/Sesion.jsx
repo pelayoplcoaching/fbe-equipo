@@ -199,6 +199,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const [terminando, setTerminando] = useState(false);
   // (belleza 537) la pantalla, bloqueada: se mantiene pulsado el reloj; nada responde hasta deslizar el pomo de abajo
   const [bloqueada, setBloqueada] = useState(false);
+  // (belleza 517) en una superserie, al marcar una serie la luz baja por la línea que une los ejercicios hasta el siguiente
+  const [ssPasa, setSsPasa] = useState(null);
   const [resumen, setResumen] = useState(null);
   // (diseño, tanda 43) la escena del final (la luna y el lobo): null | { records, semana, saliendo }. El resumen se monta
   // cuando la escena empieza a irse (o al momento, si no hay escena)
@@ -764,7 +766,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       // v0.50: el temporizador sale en la página, debajo de este ejercicio (o de su superserie)
       // (sonido, tanda 1) cambia: tras este descanso toca otro ejercicio (suena su aviso propio)
       if (r.descanso) cambiarDescanso({ fin: Date.now() + r.descanso * 1000, total: r.descanso, prioridad: e.prioridad, texto, voz, aviso: avisoMovil, tras: e.id, inicio: Date.now(), empuje, cambia: !!sig && sig.id !== e.id, ultimoEj: !!sig && sig.id !== e.id && lista.at(-1)?.id === sig.id });
-      else if (r.enRonda) { cambiarDescanso(null); avisoConCambio(`Ahora ${nombreCon(sig)}, sin descanso`); hablar(`Sin descanso. ${voz}`); setTimeout(() => sonarFBE('superserie'), 260); }   // (sonido 2) el paso de la superserie
+      else if (r.enRonda) { cambiarDescanso(null); setSsPasa({ id: e.id, n: Date.now() }); avisoConCambio(`Ahora ${nombreCon(sig)}, sin descanso`); hablar(`Sin descanso. ${voz}`); setTimeout(() => sonarFBE('superserie'), 260); }   // (sonido 2) el paso de la superserie
       else hablar(voz);
       if (sig && sig.id !== e.id) {
         setAbiertos((a) => new Set([...a, sig.id]));
@@ -1086,6 +1088,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
               <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? ` y descansa ${mmss(d)}${dTuyo ? ' (tuyo)' : ''} al acabar la ronda` : ' y descansa al acabar la ronda'}.</span>
             </div>
             {tarjetas}
+            {ssPasa && g.items.some((x) => x.id === ssPasa.id) && <i class="sj-ss-luz" key={ssPasa.n} aria-hidden="true" />}
           </section>,
           reloj,
         ];

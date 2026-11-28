@@ -138,3 +138,11 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 .sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) .sj-tiempo-aro { background: var(--ok); color: var(--hoja); }
 .sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) .sj-tiempo-aro::after { background: var(--ok); }
 @media (forced-colors: active) { .sj-tiempo-aro:not(#n):not(#n):not(#n)::after { background: Highlight; } }
+
+/* (517, v0.303) En una superserie, al marcar una serie la luz baja por la linea que une los ejercicios hasta el que toca
+   (una vez por serie; con "reducir movimiento", nada) */
+.superserie > .sj-ss-luz:not(#n):not(#n):not(#n) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .superserie > .sj-ss-luz:not(#n):not(#n):not(#n) { display: block; position: absolute; left: 10px; top: 30px; width: 6px; height: var(--esp-48); border-radius: var(--r-pildora); background: linear-gradient(var(--oklab,) 180deg, transparent, var(--marca-300), transparent); pointer-events: none; animation: sj-ss-luz var(--mov-pausado) var(--curva-casa) both; }
+}
+@keyframes sj-ss-luz { from { top: 30px; } 85% { opacity: 1; } to { top: calc(100% - var(--esp-48) - var(--esp-16)); opacity: 0; } }

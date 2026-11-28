@@ -38,7 +38,7 @@ export function BarraMacro({ nombre, valor, objetivo, color, unidad = 'g' }) {
 // Un día de nutrición (v0.50): la barra de kcal (comido, objetivo y lo que queda o lo que se ha pasado) y un anillo por
 // macro con su valor y su objetivo. Cada cifra va escrita: el color ayuda, pero no es lo único que lo dice.
 // reg: lo apuntado ese día; obj: su objetivo (objetivoDelDia). Lo usan Hoy del atleta, su menú y la ficha del coach.
-export function MacrosDia({ reg, obj, titulo = null }) {
+export function MacrosDia({ reg, obj, titulo = null, envolver = null }) {
   const m = macrosDia(reg, obj);
   if (!m) return null;
   const k = m.kcal;
@@ -55,11 +55,13 @@ export function MacrosDia({ reg, obj, titulo = null }) {
           <span><b>{k.valor == null ? '—' : fmtKcal(k.valor)}</b><span class="mini terciario"> kcal hoy</span></span>
           <span class="kcal-dia-quedan"><b>{k.valor == null ? fmtKcal(k.objetivo) : fmtKcal(Math.abs(k.quedan))}</b><span class="mini"> {k.valor == null ? 'por comer' : k.quedan >= 0 ? 'quedan' : 'de más'}</span></span>
         </div>
-        <span class="kcal-barra" role="img" aria-label={texto}>
-          <i class="kcal-comido" style={{ width: `${Math.min(100, comido)}%` }} />
-          {k.valor != null && k.valor > k.objetivo && <i class="kcal-exceso" style={{ left: `${marca}%`, width: `${Math.max(0, comido - marca)}%` }} />}
-          <span class="kcal-objetivo" style={{ left: `${marca}%` }} />
-        </span>
+        {/* (belleza 577) en el menú de Comidas, la barra se abre por comidas: la envuelve quien la usa (ComidasComun) */}
+        {(envolver || ((x) => x))(
+          <span class="kcal-barra" role="img" aria-label={texto}>
+            <i class="kcal-comido" style={{ width: `${Math.min(100, comido)}%` }} />
+            {k.valor != null && k.valor > k.objetivo && <i class="kcal-exceso" style={{ left: `${marca}%`, width: `${Math.max(0, comido - marca)}%` }} />}
+            <span class="kcal-objetivo" style={{ left: `${marca}%` }} />
+          </span>, { escala, texto })}
         <span class="mini terciario num kcal-dia-obj">Objetivo {fmtKcal(k.objetivo)} kcal</span>
       </div>
       {m.macros.length > 0 && (

@@ -41,6 +41,26 @@ console.log('644 · «Gestos», al día');
     'los dos gestos nuevos de la sesión están en la lista de Ajustes, cada uno con su botón detrás de «O»');
 }
 
+console.log('618 · Los días hechos llevan su sello');
+{
+  const sem = leer('web/src/ui/atleta/Semana.jsx');
+  check(sem.includes("const SELLOS = 'fbe-sellos';") && sem.includes('const nuevas = sesiones.filter((s) => s.completada && !vistos.includes(s.id));') && sem.includes("if (!(String(s.fecha_realizada || '') >= desde)) continue;") && sem.includes('const desde = sumarDias(hoyISO(), -1);'),
+    'solo la sesión hecha hoy o ayer que aún no lleva su sello en este móvil');
+  check(sem.includes("if (el) { el.classList.add('tl-sello'); alguno = true; }") && sem.includes("if (alguno) vibrar('hecho');") && sem.includes('localStorage.setItem(SELLOS, JSON.stringify([...vistos, ...nuevas.map((s) => s.id)].slice(-80)));'),
+    'su marca de la tira recibe el golpe, la mano lo nota y queda apuntado (solo identificadores de sesión, los últimos 80)');
+  check(sem.includes("const pideSello = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-sello') === '1'; } catch { return true; } };") && sem.includes('useSellos(sesiones, !!p && !!semana?.fecha_inicio);'),
+    'en las pruebas automáticas, solo si la prueba lo pide; y nunca antes de tener el programa');
+  check(css.includes('@media (prefers-reduced-motion: no-preference) { .tira-chip.hecha.tl-sello:not(#n):not(#n):not(#n) { animation: tl-sello var(--mov-lento) var(--curva-rebote) both; } }') && css.includes('@keyframes tl-sello { from { transform: scale(2) rotate(-16deg); } 55% { transform: scale(.9) rotate(3deg); } }'),
+    'el golpe es una vez y solo con movimiento: llega grande y girado y se asienta');
+}
+
+console.log('638 · Las cifras del perfil cuentan');
+{
+  const per = leer('web/src/ui/atleta/Perfil.jsx');
+  check(per.includes('<CifraSube texto={v} />') && /import \{[^}]*CifraSube[^}]*\} from '\.\.\/comunes\.jsx';/.test(per) && leer('web/src/ui/comunes.jsx').includes('<span class="sr">{t}</span>'),
+    'las tres cifras de arriba suben hasta su valor al entrar (la pieza de siempre: su texto de verdad, para el lector de pantalla, desde el principio)');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');
