@@ -274,6 +274,19 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   );
 }
 
+// (belleza 570 ◆, v0.300) «Mañana»: a partir de las nueve de la noche, una fila fina con la sesión que tienes prevista para
+// mañana (si has puesto día a tus sesiones) y su dibujo. Tocarla la enseña, como desde «Tu semana».
+export const MANANA_DESDE_H = 21;
+function FilaManana({ sesion, abrir }) {
+  return (
+    <button type="button" class="kd-manana" onClick={abrir}>
+      <ArteSesion nombre={sesion.nombre} tipo={sesion.tipo || 'fuerza'} patron={null} clase="kd-manana-arte" />
+      <span class="kd-manana-t"><span class="kd-manana-e">Mañana</span><strong>{sesion.nombre}</strong></span>
+      <Icono n="derecha" />
+    </button>
+  );
+}
+
 // «Tu día»: lo que toca hoy, en una lista corta. Tocar una fila lleva a esa parte de la pantalla (o abre la sesión).
 const ICONO_DIA = { sesion: 'hoy', habitos: 'llama', nutricion: 'nutricion', menu: 'receta', peso: 'bascula', checkin: 'checkin', cuestionario: 'pregunta' };
 function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, version, recargarConsentimientos }) {
@@ -306,6 +319,15 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
   const fecha = new Date().toDateString();   // (con la app abierta de un día para otro, la lista nueva se ordena de nuevo)
   if (dia.datos && orden.current?.fecha !== fecha) orden.current = Object.assign(ordenDia(dia.datos), { fecha });
   const items = dia.datos && colocarDia(dia.datos, orden.current);
+  // (belleza 554 ◆, v0.300) El día redondo: al cerrar la última con la pantalla abierta (no si ya lo estaba al llegar), la
+  // mano lo celebra una vez. El aro y el sello pasan a dorado (dia.css)
+  const redondo = !!(items && items.length && resumenDia(items)?.todo);
+  const eraRedondo = useRef(null);
+  useEffect(() => {
+    if (!items || !items.length) return;
+    if (eraRedondo.current === false && redondo) vibrar('celebrar');
+    eraRedondo.current = redondo;
+  }, [redondo, !!(items && items.length)]);
   if (!items || !items.length) return null;
   const r = resumenDia(items);
   // (tanda 25) La sección se abre creciendo (bloque 53 de diseno.css): el desplazamiento empezaba con la página aún corta
@@ -333,9 +355,10 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
         {r && <span class="tu-dia-cuenta"><AnilloDia hechas={r.hechas} total={r.total} />{!r.todo && <span class="peq num secundario">{`${r.hechas} de ${r.total}`}</span>}</span>}
       </div>
       {r?.todo && (
-        <div class="panel-pad tu-dia-hecho">
-          <span class="dia-marca" aria-hidden="true"><Icono n="hecho" /></span>
-          <span class="pila-xs"><strong>Todo hecho por hoy</strong><span class="mini terciario">Mañana tendrás tu lista nueva.</span></span>
+        <div class="panel-pad tu-dia-hecho kd-redondo">
+          <span class="dia-marca kd-sello" aria-hidden="true"><Icono n="hecho" /></span>
+          {/* (554) el sello del día: «Día redondo» (palabra aprobada por Pelayo el 28/11/2026); debajo, lo que ya decía */}
+          <span class="pila-xs"><strong>Día redondo</strong><span class="mini terciario">Todo hecho por hoy. Mañana tendrás tu lista nueva.</span></span>
           <button class="btn-texto" aria-expanded={verHecho} onClick={() => setVerHecho(!verHecho)}>{verHecho ? 'Ocultar' : 'Ver lo de hoy'}</button>
         </div>
       )}
@@ -613,6 +636,9 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const proximaCarrera = carreras.find((x) => !x.sesion.completada && x.sesion.dia_previsto === hoy) || carreras.find((x) => !x.sesion.completada && (!x.sesion.dia_previsto || x.sesion.dia_previsto >= hoy)) || null;
   const checkinHecho = !!checkinSemana.datos?.checkin;
   const conMensajes = new Set(noLeidos.map((c) => c.sesion_id).filter(Boolean));
+  // (belleza 570) la sesión prevista para mañana, de noche (dentro de la semana que se ve)
+  const manana = enSemana && atleta.estado !== 'baja' && new Date().getHours() >= MANANA_DESDE_H
+    ? sesiones.find((s) => !s.completada && diaPrevistoValido(s, semana) === sumarDias(hoy, 1)) || null : null;
 
   const ejercicios = det.datos?.ejercicios || [];
   const empezada = ejercicios.some((e) => e.hechas.length);
@@ -830,6 +856,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       {/* (vista 258) la tarjeta de hoy, «Empezar» y los diales, lo primero; debajo, «Tu día» (lo que toca hoy) y, después, lo
           que tu coach te deja escrito para hoy y su directo (antes, la frase iba encima y bajaba la tarjeta 150 px) */}
       {tuDia}
+      {manana && <FilaManana sesion={manana} abrir={() => abrirSesion(manana.id)} />}
       <Reserva id="hoy-de-coach">
         <Tramo titulo={esPorSuCuenta(atleta) ? 'De Pelayo' : 'De tu coach'} apilado>
           {deCoach}

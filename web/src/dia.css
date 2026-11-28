@@ -1,0 +1,24 @@
+/* (belleza 551-600, tanda K; v0.300) Tu dia: Hoy, tu lista y lo de cada dia. Clases kd-, con el triple :not(#n) para no
+   empatar con los estilos de siempre. Nada se mueve sin parar. */
+
+/* (554) El dia redondo: con todo hecho, el aro de la lista y su sello pasan del verde al dorado (como las medallas), y la
+   linea en que se recoge lleva su fondo */
+.tu-dia .anillo-dia.todo .lleno:not(#n):not(#n):not(#n) { stroke: var(--oro); }
+.tu-dia-hecho.kd-redondo:not(#n):not(#n):not(#n) { background: linear-gradient(var(--oklab,) 100deg, var(--oro-suave), var(--hoja)); }
+.tu-dia-hecho.kd-redondo:not(#n):not(#n):not(#n) .kd-sello { border-radius: 50%; background: var(--medalla); color: var(--oro-700); box-shadow: var(--sombra-flotante); }
+.tu-dia-hecho.kd-redondo:not(#n):not(#n):not(#n) .kd-sello svg { stroke-width: 2.6; }
+@media (forced-colors: active) { .tu-dia-hecho.kd-redondo:not(#n):not(#n):not(#n) { background: Canvas; } .tu-dia-hecho.kd-redondo:not(#n):not(#n):not(#n) .kd-sello { background: Canvas; color: CanvasText; border: var(--filo-fino) solid CanvasText; } }
+
+/* (570) Manana: de noche, una fila fina y oscura con la sesion de manana y su dibujo de lineas a la derecha (el dibujo va
+   primero y sin capa propia: el texto, que viene despues, queda encima) */
+.kd-manana:not(#n):not(#n):not(#n) { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--esp-12); width: 100%; min-height: 64px; padding: var(--esp-10) var(--esp-14) var(--esp-10) var(--esp-18); border: 0; border-radius: var(--r-16); background: var(--tinta-noche); color: var(--blanco); text-align: left; }
+.kd-manana-arte:not(#n):not(#n):not(#n) { position: absolute; top: 0; right: 0; width: 62%; height: 100%; pointer-events: none; opacity: .55; -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, transparent, var(--negro) 55%); mask-image: linear-gradient(var(--oklab,) 90deg, transparent, var(--negro) 55%); }
+.kd-manana-arte:not(#n):not(#n):not(#n) .acento { stroke: color-mix(in srgb, var(--morado) 55%, var(--blanco)); }
+.kd-manana-arte:not(#n):not(#n):not(#n) .claro { stroke: var(--acento-100); }
+.kd-manana-arte:not(#n):not(#n):not(#n) .tenue { stroke: var(--neutro-500); }
+.kd-manana-arte:not(#n):not(#n):not(#n) .relleno-punto.tenue { fill: var(--neutro-500); stroke: none; }
+.kd-manana-t:not(#n):not(#n):not(#n) { position: relative; flex: 1; min-width: 0; display: grid; gap: var(--esp-2); }
+.kd-manana-e:not(#n):not(#n):not(#n) { font-size: var(--letra-12); font-weight: 650; color: var(--marca-300); }
+.kd-manana-t:not(#n):not(#n):not(#n) strong { font-size: var(--letra-16); font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd-manana:not(#n):not(#n):not(#n) > svg:last-child { position: relative; flex: none; width: var(--ico-18); height: var(--ico-18); opacity: .7; }
+@media (forced-colors: active) { .kd-manana:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid CanvasText; } .kd-manana-arte:not(#n):not(#n):not(#n) { display: none; } }

@@ -68,6 +68,7 @@ import './inicio.css';
 import './puerta.css';
 import './primera.css';
 import './serie.css';
+import './dia.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

@@ -4,7 +4,7 @@ acceso-caja: diseno.css estilos.css imagenes.css puerta.css
 acceso-cielo: belleza-c.css belleza.css
 acceso-paso: diseno.css imagenes.css
 accion-fila: diseno.css estilos.css pulido.css
-acento: diseno.css estilos.css perfil.css
+acento: dia.css diseno.css estilos.css perfil.css
 acento-muestra: color-capa.css estilos.css
 acento-op: color-capa.css estilos.css
 act-record: diseno.css estilos.css
@@ -41,6 +41,7 @@ amb-podio-med: ambas-j.css vista-c.css
 analisis: diseno.css estilos.css
 analisis-cab: diseno.css estilos.css
 anillo: diseno.css estilos.css
+anillo-dia: dia.css estilos.css
 anillo-habito: diseno.css estilos.css
 anillo-macro: diseno.css estilos.css
 anillo-macro-dibujo: diseno.css estilos.css
@@ -240,7 +241,7 @@ ck-nav: ambas-a.css estilos.css
 ck-paso: diseno.css estilos.css imagenes.css
 ck-seguimiento: imagenes.css personal.css
 ck-vistazo-lista: ambas-c.css personal.css
-claro: diseno.css estilos.css perfil.css
+claro: dia.css diseno.css estilos.css perfil.css
 cll-caja: como-llegas.css estilos.css
 cm-disco: comunidad-viva.css estilos.css
 cm-rayos: belleza.css estilos.css
@@ -611,7 +612,7 @@ listo: diseno.css estilos.css
 llama: belleza.css estilos.css
 llega: diseno.css radar.css
 llena: belleza.css estilos.css
-lleno: apuntes.css diseno.css equipo-belleza.css estilos.css
+lleno: apuntes.css dia.css diseno.css equipo-belleza.css estilos.css
 lm-etq: equipo-belleza.css personal.css
 lm-fila: equipo-belleza.css personal.css
 lm-lista: equipo-belleza.css personal.css
@@ -871,7 +872,7 @@ registro-sesion: diseno.css registro-actividad.css
 rejilla-campos: diseno.css estilos.css
 rejilla-secciones: diseno.css imagenes.css pulido.css
 relleno: estilos.css progreso-visual.css
-relleno-punto: diseno.css estilos.css perfil.css
+relleno-punto: dia.css diseno.css estilos.css perfil.css
 reloj-centro: diseno.css estilos.css
 reloj-descanso: diseno.css estilos.css
 rep-barra: diseno.css estilos.css
@@ -1044,7 +1045,7 @@ tecnica-linea: diseno.css estilos.css
 tecnica-ver: diseno.css estilos.css
 tempo: diseno.css estilos.css
 temporizador: apuntes.css belleza-a.css color-capa.css diseno.css estilos.css sistema.css travesia.css
-tenue: diseno.css estilos.css perfil.css
+tenue: dia.css diseno.css estilos.css perfil.css
 terciario: atletas-lista.css diseno.css estilos.css
 tiempo-hoy: personal.css tiempo.css
 tiempo-hoy-t: imagenes.css personal.css
@@ -1071,7 +1072,7 @@ toast-accion: diseno.css estilos.css
 toca-hoy: belleza.css diseno.css estilos.css
 tocada: diseno.css vista-c.css
 tocar-ritmo-r: imagenes.css personal.css
-todo: estilos.css revision.css
+todo: dia.css estilos.css revision.css
 toma-cab: diseno.css estilos.css
 tramo: vista-a.css vista-c.css
 tramo-barra: diseno.css estilos.css
@@ -1084,8 +1085,8 @@ trofeo-ico: diseno.css estilos.css vista-b.css vista-c.css
 trofeo-nuevo: diseno.css estilos.css
 trofeo-tarjeta: diseno.css estilos.css progreso-visual-2.css progreso-visual.css pulido.css vista-c.css
 trofeo-valor: diseno.css estilos.css
-tu-dia: ambas-h.css diseno.css estilos.css
-tu-dia-hecho: diseno.css estilos.css
+tu-dia: ambas-h.css dia.css diseno.css estilos.css
+tu-dia-hecho: dia.css diseno.css estilos.css
 tv-clasif: personal.css travesia.css
 tv-fiesta: belleza.css travesia.css
 u: diseno.css estilos.css personal.css visual.css
