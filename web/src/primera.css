@@ -17,7 +17,7 @@
 @media (max-width: 520px) {
   .prm .prm-alto:not(#n):not(#n):not(#n) { justify-content: flex-start; }
   .prm .prm-sangre:not(#n):not(#n):not(#n) { margin: calc((var(--esp-10) + env(safe-area-inset-top, 0px)) * -1) calc(max(var(--esp-20), env(safe-area-inset-right, 0px)) * -1) 0 calc(max(var(--esp-20), env(safe-area-inset-left, 0px)) * -1);
-    padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-mask-image: linear-gradient(#000 68%, transparent); mask-image: linear-gradient(#000 68%, transparent); }
+    padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, var(--tinta) 68%, transparent); mask-image: linear-gradient(var(--oklab,) 180deg, var(--tinta) 68%, transparent); }
   .prm .prm-sangre:not(#n):not(#n):not(#n) > img { display: block; width: 100%; height: auto; max-height: 46dvh; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; }
   /* (el texto, centrado en lo que queda entre el dibujo y los botones) */
   .prm .prm-alto:not(#n):not(#n):not(#n) > h2 { margin-top: auto; }
