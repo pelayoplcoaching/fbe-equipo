@@ -420,7 +420,7 @@ eo-texto: comunidad-viva.css diseno.css estilos.css
 equipo: belleza-b.css diseno.css equipo-belleza.css
 equipo-hoy: diseno.css estilos.css
 equivalentes: diseno.css estilos.css
-error: atletas-lista.css diseno.css estilos.css
+error: atletas-lista.css avisos.css diseno.css estilos.css
 error-campo: diseno.css estilos.css visual.css
 es-hecha: diseno.css estilos.css
 esa-franja: ambas-a.css esencial-arte.css vista-c.css

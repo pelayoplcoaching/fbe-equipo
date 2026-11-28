@@ -15,6 +15,20 @@ console.log('783 · «Deshacer», con su cuenta atrás');
     'el filo se vacía una vez, a ritmo constante; con «reducir movimiento», se queda entero y quieto');
 }
 
+console.log('777 y 780 · Un fallo no deja la pantalla en blanco');
+{
+  const com = leer('web/src/ui/comunes.jsx');
+  check(com.includes('export class Salvavidas extends Component {') && com.includes('static getDerivedStateFromError() { return { fallo: true }; }') && com.includes('const reintentar = () => this.setState({ fallo: false });'),
+    'la red de seguridad: lo que falla al pintarse se queda en su sitio con «Reintentar», que lo vuelve a intentar');
+  check(com.includes('<Salvavidas donde={id}><Petardo donde={id} />{children}</Salvavidas><div class="reserva-hueco" aria-hidden="true" />') && com.includes('Esta parte no se ha podido pintar. <button class="btn-texto" onClick={reintentar}>Reintentar</button>'),
+    '(777) cada sección reservada de Hoy y de Progreso falla por su cuenta: lo dice ella y las demás siguen');
+  check(app.includes('<Salvavidas donde="app" entera={(reintentar) => (') && app.includes('<h1 class="peq">Algo ha fallado</h1>') && app.includes('<button class="btn" onClick={reintentar}>Reintentar</button>') && app.includes('>Volver a cargar</button>') && app.includes('location.reload();'),
+    '(780) si es la app entera, «Algo ha fallado», con dos salidas: reintentar y volver a cargar');
+  check(com.includes("if (typeof navigator !== 'undefined' && navigator.webdriver) {") && com.includes("try { k = localStorage.getItem('fbe-probar-fallo'); } catch { /* */ }") && com.includes('if (k && k === donde) throw new Error(`fallo de prueba en ${donde}`);'),
+    'el fallo de prueba solo existe con un navegador automático y si la prueba lo pide');
+  check(com.includes("try { console.error(`[fbe] no se ha podido pintar${this.props.donde ? ` (${this.props.donde})` : ''}:`, e); } catch { /* */ }"), 'y queda apuntado en la consola, con el nombre de la parte');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');

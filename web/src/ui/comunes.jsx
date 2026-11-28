@@ -351,6 +351,32 @@ export function Vacio({ icono = 'semana', ilustracion = null, imagen = null, anc
   );
 }
 
+// (belleza 777 y 780, v0.302) La red de seguridad. Si algo falla al pintarse (un dato que no se esperaba, un despiste del
+// código), antes se quedaba la pantalla entera en blanco, sin salida. Ahora falla solo esa parte: enseña una línea con
+// «Reintentar» y lo demás sigue. donde: su nombre, para el registro de la consola. entera(reintentar): lo que se pinta en
+// su lugar cuando lo que envuelve es la app entera (la pantalla de «Algo ha fallado», en App.jsx).
+// Los fallos al tocar un botón no pasan por aquí (no rompen lo pintado): esos ya avisan con su aviso de abajo.
+export class Salvavidas extends Component {
+  constructor(props) { super(props); this.state = { fallo: false }; }
+  static getDerivedStateFromError() { return { fallo: true }; }
+  componentDidCatch(e) { try { console.error(`[fbe] no se ha podido pintar${this.props.donde ? ` (${this.props.donde})` : ''}:`, e); } catch { /* */ } }
+  render() {
+    if (!this.state.fallo) return this.props.children;
+    const reintentar = () => this.setState({ fallo: false });
+    if (this.props.entera) return this.props.entera(reintentar);
+    return <div class="error av-rota" role="alert">Esta parte no se ha podido pintar. <button class="btn-texto" onClick={reintentar}>Reintentar</button></div>;
+  }
+}
+// Para las pruebas: con «fbe-probar-fallo» = <donde> (y solo con un navegador automático), esa parte falla al pintarse
+export function Petardo({ donde }) {
+  if (typeof navigator !== 'undefined' && navigator.webdriver) {
+    let k = null;
+    try { k = localStorage.getItem('fbe-probar-fallo'); } catch { /* */ }
+    if (k && k === donde) throw new Error(`fallo de prueba en ${donde}`);
+  }
+  return null;
+}
+
 export function ErrorCaja({ error, reintentar }) {
   if (!error) return null;
   return (
@@ -935,7 +961,8 @@ export function Reserva({ id, cargando = false, liso = false, inicial = 0, clase
   useLayoutEffect(() => { reg.current.revisar(); });
   return (
     <CtxReserva.Provider value={reg.current}>
-      <div class={clase ? `reserva ${clase}` : 'reserva'} ref={caja}>{children}<div class="reserva-hueco" aria-hidden="true" /></div>
+      {/* (belleza 777) cada sección reservada falla por su cuenta: si no se puede pintar, lo dice ella y las demás siguen */}
+      <div class={clase ? `reserva ${clase}` : 'reserva'} ref={caja}><Salvavidas donde={id}><Petardo donde={id} />{children}</Salvavidas><div class="reserva-hueco" aria-hidden="true" /></div>
     </CtxReserva.Provider>
   );
 }

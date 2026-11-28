@@ -1,7 +1,8 @@
 // (tandas L, N y O; v0.302) Remates, de punta a punta:
 //   · (708 y 730) la marca de la cabecera es el emblema del icono nuevo, y FBE Esencial lleva el suyo;
 //   · (783) el aviso con botón enseña en su filo el tiempo que le queda;
-//   · (644) los gestos nuevos de la sesión están en la lista de Ajustes.
+//   · (644) los gestos nuevos de la sesión están en la lista de Ajustes;
+//   · (777 y 780) un fallo al pintar no deja la pantalla en blanco: falla esa parte, o sale «Algo ha fallado».
 //   Suelta:  npm run build && FBE_PARTES=137 node test/e2e.test.mjs
 import { irAAjustes } from './secciones.mjs';
 
@@ -63,6 +64,40 @@ export async function probarRemates({ navegador, check, base = 'http://localhost
   check(/Quitar una serie hecha/.test(tg) && /El reloj de la sesión/.test(tg) && /desliza para desbloquear/.test(tg), '(644) los dos gestos nuevos de la sesión, en la lista, cada uno con su botón');
   check(await aj.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '(644) la lista cabe a 390 px');
   await aj.ctx.close();
+
+  // ---------------------------------------------------------------- un fallo no deja la pantalla en blanco
+  console.log('  Un fallo no deja la pantalla en blanco');
+  {
+    const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('fbe-fallo-puesto')) { sessionStorage.setItem('fbe-fallo-puesto', '1'); localStorage.setItem('fbe-probar-fallo', 'hoy-tu-dia'); } } catch { /* */ } });
+    const p = await ctx.newPage();
+    const rotos = [];
+    p.on('pageerror', (e) => rotos.push(String(e).slice(0, 160)));
+    await p.goto(`${base}/?demo`);
+    await p.getByRole('button', { name: /Ana López/ }).first().click();
+    await p.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(1200);
+    for (let i = 0; i < 6; i++) { const d = p.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
+    const rota = p.locator('.reserva .av-rota');
+    check(await hasta(p, async () => await rota.count() === 1) && /Esta parte no se ha podido pintar/.test(await rota.textContent()) && await p.locator('.tu-dia').count() === 0,
+      '(777) si «Tu día» no se puede pintar, lo dice en su sitio, con «Reintentar»');
+    check(await p.locator('.hero-dia').count() === 1 && await p.locator('nav.tabs .tab').count() >= 4 && await p.locator('.diales').count() === 1, '(777) y el resto de Hoy sigue: la tarjeta del día, los diales y la barra');
+    await p.evaluate(() => localStorage.removeItem('fbe-probar-fallo'));
+    await rota.getByRole('button', { name: 'Reintentar' }).click();
+    check(await hasta(p, async () => await p.locator('.tu-dia').count() === 1 && await rota.count() === 0), '(777) «Reintentar» la vuelve a pintar');
+    // la app entera
+    await p.evaluate(() => localStorage.setItem('fbe-probar-fallo', 'app'));
+    await p.reload();
+    const titulo = p.getByRole('heading', { name: 'Algo ha fallado' });
+    check(await titulo.waitFor({ timeout: 20000 }).then(() => true).catch(() => false) && await p.getByRole('button', { name: 'Reintentar' }).count() === 1 && await p.getByRole('button', { name: 'Volver a cargar' }).count() === 1,
+      '(780) si la app entera no se puede pintar: «Algo ha fallado», con «Reintentar» y «Volver a cargar» (antes, la pantalla en blanco)');
+    check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.innerText.trim().length > 20), '(780) la pantalla cabe a 390 px y no está en blanco');
+    await p.evaluate(() => localStorage.removeItem('fbe-probar-fallo'));
+    await p.getByRole('button', { name: 'Reintentar' }).click();
+    check(await hasta(p, async () => await p.locator('nav.tabs, button.persona').count() > 0 && await titulo.count() === 0, 15000), '(780) «Reintentar» vuelve a pintar la app');
+    check(rotos.length === 0, `(777 y 780) el fallo se queda en su red: no llega a la página como error suelto${rotos.length ? `: ${rotos.slice(0, 2).join(' | ')}` : ''}`);
+    await ctx.close();
+  }
 
   const es = await abrir('demo=esencial', /Tomás/);
   const mEs = await marca(es.p);

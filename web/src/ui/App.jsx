@@ -17,7 +17,7 @@ import { podarEntendidos, olvidarEntendidos } from './tecnica/entendidos.js';
 import { borrarCompartido } from './Compartido.jsx';
 import { borrarPendientes } from '../datos/pendientes.js';
 const almacenLocal = () => { try { return window.localStorage; } catch { return null; } };
-import { Ctx, Cargando, Icono, olvidarRecuerdos } from './comunes.jsx';
+import { Ctx, Cargando, Icono, olvidarRecuerdos, Salvavidas, Petardo } from './comunes.jsx';
 import { recargarPorTrozo, reintentarCarga } from './recarga-trozo.js';
 import { vibrar } from './hapticos.js';
 import { aligerarFotos } from './fotos-ligeras.js';
@@ -378,7 +378,19 @@ export function App({ backend, api, cola }) {
 
   return (
     <Ctx.Provider value={ctx}>
-      {estado.fase === 'coach' || estado.fase === 'atleta' ? vista : <main>{vista}</main>}
+      {/* (belleza 780) si la app entera no se puede pintar, «Algo ha fallado», con dos salidas (antes, la pantalla en blanco) */}
+      <Salvavidas donde="app" entera={(reintentar) => (
+        <main><div class="acceso"><div class="acceso-caja acceso-paso">
+          <Imagen id="estado-error" clase="paso-foto" tamanos="(min-width: 700px) 440px, 90vw" alternativa={<Ilustracion n="fallo" clase="paso-ilu" />} />
+          <h1 class="peq">Algo ha fallado</h1>
+          <div class="error" role="alert">Esta pantalla no se ha podido pintar. No has hecho nada mal.</div>
+          <button class="btn" onClick={reintentar}>Reintentar</button>
+          <button class="btn-texto" onClick={() => { try { location.reload(); } catch { /* */ } }}>Volver a cargar</button>
+        </div></div></main>
+      )}>
+        <Petardo donde="app" />
+        {estado.fase === 'coach' || estado.fase === 'atleta' ? vista : <main>{vista}</main>}
+      </Salvavidas>
       {/* (belleza 193) con el nombre de su app (antes decía siempre «FBE Equipo») */}
       <AvisoVersion nombre={estado.fase === 'atleta' && esPorSuCuenta(estado.atleta) ? 'FBE Esencial' : 'FBE Equipo'} />
       {toast && <div class={`toast ${toast.tipo === 'error' || toast.tipo === 'record' ? toast.tipo : ''}${toastFuera ? ' saliendo' : ''}${toast.accion ? ' av-cuenta' : ''}`} style={toast.accion ? { '--av-ms': `${TOAST_ACCION_MS}ms` } : undefined} role="status" key={toast.id}>{toast.tipo === 'record' && <Icono n="trofeo" />}{toast.tipo === 'error' && <Icono n="alerta" />}{toast.tipo !== 'record' && toast.tipo !== 'error' && <Icono n="hecho" />}{toast.texto}

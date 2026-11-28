@@ -7,3 +7,7 @@
 .toast.av-cuenta:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; left: var(--esp-16); right: var(--esp-16); bottom: var(--esp-4); height: var(--filo-medio); border-radius: var(--r-pildora); background: currentColor; opacity: .45; transform-origin: left center; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .toast.av-cuenta:not(#n):not(#n):not(#n)::after { animation: av-cuenta var(--av-ms, 6s) linear both; } }
 @keyframes av-cuenta { to { transform: scaleX(0); } }
+
+/* (777) La parte que no se ha podido pintar: la linea de error de siempre (.error), con aire alrededor para que no se pegue
+   a las tarjetas de al lado */
+.error.av-rota:not(#n):not(#n):not(#n) { margin: var(--esp-8) 0; }
