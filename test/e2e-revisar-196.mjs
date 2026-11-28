@@ -12,7 +12,8 @@ import { irASeccion } from './secciones.mjs';
 async function soltarFoco(p) {
   const hs = await p.locator('h1').evaluateAll((xs) => xs.map((h) => `${h.textContent.trim().slice(0, 40)} <${[h.parentElement, h.parentElement?.parentElement, h.parentElement?.parentElement?.parentElement].map((n) => (n ? `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ''}.${String(n.className?.baseVal ?? n.className).split(' ').slice(0, 3).join('.')}` : '')).join(' < ')}>`));
   if (hs.length !== 1) console.log(`    (aviso: ${hs.length} títulos h1 a la vez: ${JSON.stringify(hs)})`);
-  await p.locator('h1').first().click();
+  // (si algo tapa el título, el foco se suelta igual)
+  await p.locator('h1').first().click({ timeout: 4000 }).catch(() => p.evaluate(() => document.activeElement?.blur?.()));
 }
 
 
