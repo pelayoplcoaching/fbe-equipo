@@ -698,7 +698,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     setHechas((h) => ({ ...h, [e.id]: { ...h[e.id], [numero]: local } }));
     // (pulido 7: y un tic suave; sonido, tanda 1: que sube de nota con cada serie del ejercicio y resuelve en la última)
     // (belleza 318) el toque y la nota, con la fila que se marca (en el fotograma en que se mueve, no antes)
-    if (!previa) { const ds = { n: Object.keys({ ...hechas[e.id], [numero]: local }).length, total: Number(e.series) || 0 }; vibrarAlPintar('serie'); alPintar(() => sonarSerie(ds)); }
+    // (belleza 514) la última serie del ejercicio (la que completa sus filas) se nota distinta en la mano: dos toques
+    if (!previa) { const ds = { n: Object.keys({ ...hechas[e.id], [numero]: local }).length, total: Number(e.series) || 0 }; const cierraEj = !filasHechas(e, extras[e.id], hechas[e.id]) && filasHechas(e, extras[e.id], { ...hechas[e.id], [numero]: local }); vibrarAlPintar(cierraEj ? 'cierre' : 'serie'); alPintar(() => sonarSerie(ds)); }
     if (!previa) quitarPrepAntigua();
     if (!previa) seguir.current = { fin: null, avisados: 0 };   // (sonido 2) marcada: nada de «¿Seguimos?»
     // (sonido 2, tanda 6) al llegar a la mitad de las series pautadas, la frase del coach (si la ha grabado)
