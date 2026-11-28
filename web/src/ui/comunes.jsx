@@ -4,7 +4,7 @@ import { reportarError } from '../registro-errores.js';
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { escalaGrafica, puntoMasCercano, indicesRecord, trazoSuave, sonFechas, huecosSerie, finDominio, puntoPrevision, franjasBloques } from '../logica/visual.js';
 import { num, leerNumero } from '../logica/calculos.js';
-import { LOBO } from './marca-lobo.js';
+import { LOBO, LOBO_ESENCIAL } from './marca-lobo.js';
 import { LOBO_CAJA, loboD } from './lobo-trazo.js';
 import { Ilustracion } from './Ilustraciones.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
@@ -194,10 +194,11 @@ export function Icono({ n, titulo, ...resto }) {
 }
 
 // (belleza A1) cada app con su nombre: «FBE Esencial» para quien va por su cuenta
+// (belleza 708 y 730, v0.302) el emblema del icono nuevo, el de cada app: FBE Esencial lleva su noche azul
 export function Marca({ nombre = 'FBE Equipo' }) {
   return (
     <span class="marca">
-      <img src={LOBO} alt="" width="28" height="28" aria-hidden="true" />
+      <img src={nombre === 'FBE Esencial' ? LOBO_ESENCIAL : LOBO} alt="" width="28" height="28" aria-hidden="true" />
       {nombre}
     </span>
   );
