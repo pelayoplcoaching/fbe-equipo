@@ -27,6 +27,7 @@ export const AJUSTES_BUSCABLES = [
   ['Alto contraste', 'aj-contraste', 'accesibilidad'],
   ['Ayuda para daltonismo', 'aj-daltonismo', 'colores accesibilidad'],
   ['Modo gimnasio', 'aj-gimnasio', 'botones grandes'],
+  ['La sesión, siempre de noche', 'aj-sesion-noche', 'oscuro tema focos reflejo'],
   ['Modo zurdo', 'aj-zurdo', 'mano izquierda'],
   ['Pantalla encendida durante la sesión', 'aj-pantalla', 'no se apague bloqueo'],
   ['Teclado de la app al apuntar las series', 'aj-teclado', 'regla numeros'],

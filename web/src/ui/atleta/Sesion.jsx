@@ -6,7 +6,7 @@ import { textoDistancia } from '../../logica/travesia.js';
 const VueltaACasa = perezoso(() => import('./TravesiaVuelta.jsx'), 'VueltaACasa', { mientras: null });
 import { Fragment } from 'preact';
 import { GuiaSugerida } from '../Guias.jsx';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Siluetas, useApp, useCarga, Icono, Disco, Cargando, ErrorCaja, Hoja, Paso, Segmentos, usePreferencia, Pista, CifraSube, Odometro } from '../comunes.jsx';
 import { BandaConexion } from '../App.jsx';
 import { Hilo } from '../Hilo.jsx';
@@ -63,7 +63,7 @@ import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuper
   descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
-import { leerAjustes } from '../ajustes.js';
+import { leerAjustes, aplicarTema } from '../ajustes.js';
 import { leerDescansos, guardarDescanso } from '../descansos.js';
 import { fmtCorta, hoyISO, lunesDe, sumarDias } from '../../logica/fechas.js';
 import { cuandoDia } from '../../logica/plan.js';
@@ -455,6 +455,15 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   }, [det.datos]);
 
   useMarcaPagina('hay-sesion-vista', !!det.datos && !det.error && !resumen);
+  // (belleza 538) «La sesión, siempre de noche» (un ajuste): mientras se ve la sesión, el tema oscuro; al salir (o al
+  // llegar al resumen), el de siempre
+  const deNoche = leerAjustes().sesionNoche === true && !!det.datos && !det.error && !resumen;
+  useLayoutEffect(() => {
+    if (!deNoche) return undefined;
+    document.documentElement.setAttribute('data-sesion-noche', '');
+    aplicarTema();
+    return () => { document.documentElement.removeAttribute('data-sesion-noche'); aplicarTema(); };
+  }, [deNoche]);
   if (det.cargando && !det.datos) return <div class="contenido"><Siluetas forma="sesion" texto="Cargando la sesión" /></div>;
   if (det.error) return <div class="contenido"><ErrorCaja error={det.error} reintentar={det.recargar} /><button class="btn" onClick={alCerrar}>Volver</button></div>;
   const { sesion, semana, progresionAuto } = det.datos;

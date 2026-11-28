@@ -33,6 +33,9 @@ export const AJUSTES_DEFECTO = { tema: 'sistema', sonido: true, sonidoDescanso: 
   soloWifi: false,
   // v0.66: «Modo gimnasio» (en la sesión, cifras y botones más grandes y más contraste)
   gimnasio: false,
+  // (belleza 538, v0.298) «La sesión, siempre de noche»: mientras se ve la sesión, el tema oscuro aunque el resto vaya en
+  // claro (menos reflejo bajo los focos). Apagado de serie
+  sesionNoche: false,
   // (color, mejoras 17 y 18) alto contraste (AAA) y la ayuda para daltonismo (verde/rojo → azul/naranja)
   altoContraste: false, daltonismo: false,
   // v0.62: «Avisar aunque bloquees el móvil» (la pista del descanso, ui/pista-descanso.js): apagado de serie, porque en el
@@ -88,6 +91,7 @@ export function normalizarAjustes(guardado = {}) {
   if (typeof a.acento !== 'string' || !/^[a-z]{1,20}$/.test(a.acento)) a.acento = AJUSTES_DEFECTO.acento;
   a.oled = a.oled === true;
   a.calida = a.calida === true;   // (vista 282) la luz cálida de noche
+  a.sesionNoche = a.sesionNoche === true;   // (belleza 538) la sesión, siempre de noche
   a.soloBotones = a.soloBotones === true;   // (belleza 343) «Solo botones»: sin gestos
   // (belleza 438 y 439) la bienvenida del día: siempre, solo con algo que contar o nunca; y con su portada de fondo
   a.bienvenida = ['algo', 'nunca'].includes(a.bienvenida) ? a.bienvenida : 'siempre';
@@ -177,8 +181,9 @@ export function aplicarTema(temaPedido = leerAjustes().tema, a = leerAjustes()) 
     relojLuz = setInterval(() => { if (document.visibilityState === 'visible') aplicarTema(); }, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', alVolverLuz);
   }
-  const tema = pedido === 'sol' ? temaConSol() : pedido;
   const r = document.documentElement;
+  // (belleza 538) con «La sesión, siempre de noche», mientras se ve la sesión (la marca la pone Sesion.jsx), el oscuro
+  const tema = a.sesionNoche === true && r.hasAttribute('data-sesion-noche') ? 'oscuro' : pedido === 'sol' ? temaConSol() : pedido;
   if (temaPrevio === undefined) temaPrevio = r.getAttribute('data-theme');
   if (tema === 'claro') r.setAttribute('data-theme', 'light');
   else if (tema === 'oscuro') r.setAttribute('data-theme', 'dark');

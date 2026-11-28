@@ -86,6 +86,18 @@ console.log('537 · La pantalla, bloqueada');
     'nada se mueve sin parar (la caja sube una vez y el pomo da un saltito si se toca sin arrastrar); con «reducir movimiento», nada; con «reducir transparencia», caja opaca');
 }
 
+console.log('538 · La sesión, siempre de noche');
+{
+  const aj = leer('web/src/ui/ajustes.js'), ajx = leer('web/src/ui/Ajustes.jsx');
+  check(/\n {2}sesionNoche: false,\n/.test(aj) && aj.includes("const tema = a.sesionNoche === true && r.hasAttribute('data-sesion-noche') ? 'oscuro' : pedido === 'sol' ? temaConSol() : pedido;"),
+    'es un ajuste, apagado de serie: con él puesto y la sesión a la vista, el tema es el oscuro');
+  check(ses.includes("const deNoche = leerAjustes().sesionNoche === true && !!det.datos && !det.error && !resumen;") && ses.includes("document.documentElement.setAttribute('data-sesion-noche', '');")
+    && ses.includes("return () => { document.documentElement.removeAttribute('data-sesion-noche'); aplicarTema(); };"),
+    'la sesión pone su marca mientras se ve y, al salir o al llegar al resumen, vuelve el tema de siempre');
+  check(ajx.includes('<Interruptor id="aj-sesion-noche" icono="luna" texto="La sesión, siempre de noche" valor={!!a.sesionNoche} alCambiar={(v) => cambiar(\'sesionNoche\', v)} />') && leer('web/src/logica/buscar-todo.js').includes("['La sesión, siempre de noche', 'aj-sesion-noche',"),
+    'en Ajustes, junto al modo gimnasio, con su nombre («La sesión, siempre de noche»), y se encuentra en el buscador');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');

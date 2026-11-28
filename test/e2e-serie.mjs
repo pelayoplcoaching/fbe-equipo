@@ -161,4 +161,38 @@ export async function probarSerie({ navegador, check, base = 'http://localhost:4
 
   check(errores.length === 0, `sin errores de consola${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
   await ctx.close();
+
+  // ---------------------------------------------------------------- la sesión, siempre de noche (un ajuste)
+  console.log('  La sesión, siempre de noche');
+  {
+    const ctx2 = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'light', bypassCSP: true });
+    await ctx2.addInitScript(() => { try { if (!localStorage.getItem('fbe-ajustes')) localStorage.setItem('fbe-ajustes', JSON.stringify({ tema: 'claro', sesionNoche: true })); } catch { /* */ } });
+    const q = await ctx2.newPage();
+    const fallos = [];
+    q.on('pageerror', (e) => fallos.push(String(e).slice(0, 200)));
+    const tema = () => q.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), marca: document.documentElement.hasAttribute('data-sesion-noche'), fondo: getComputedStyle(document.body).backgroundColor }));
+    const claro = (c) => { const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c || ''); return !!m && (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 > 128; };
+    const espera = async (fn, ms = 6000) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await fn().catch(() => false)) return true; await q.waitForTimeout(100); } return !!(await fn().catch(() => false)); };
+    await q.goto(`${base}/?demo`);
+    await q.getByRole('button', { name: /Ana López/ }).first().click();
+    await q.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await q.waitForTimeout(800);
+    for (let i = 0; i < 4; i++) { if (!(await q.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await q.keyboard.press('Escape'); await q.waitForTimeout(200); }
+    const antes = await tema();
+    check(antes.t === 'light' && !antes.marca && claro(antes.fondo), `(538) fuera de la sesión, el tema de siempre (claro: ${JSON.stringify(antes)})`);
+    await q.locator('.tab', { hasText: 'Hoy' }).click();
+    await q.locator('.hero-dia').getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).click();
+    await q.locator('.portada-sesion, .ejercicio').first().waitFor();
+    const dentro = (await espera(async () => (await tema()).t === 'dark')) ? await tema() : await tema();
+    check(dentro.t === 'dark' && dentro.marca && !claro(dentro.fondo), `(538) con el ajuste puesto, la sesión se ve de noche aunque la app vaya en claro (${JSON.stringify(dentro)})`);
+    if (await q.locator('.portada-sesion').count()) await q.locator('.portada-empezar').getByRole('button', { name: 'Empezar', exact: true }).click();
+    await q.locator('.ejercicio').first().waitFor();
+    if (await q.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).count()) await q.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).click();
+    for (let i = 0; i < 4; i++) { if (!(await q.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await q.keyboard.press('Escape'); await q.waitForTimeout(200); }
+    await q.locator('.sesion-vista > .cabecera').getByRole('button', { name: 'Volver' }).click();
+    const fuera = (await espera(async () => (await tema()).t === 'light')) ? await tema() : await tema();
+    check(fuera.t === 'light' && !fuera.marca && claro(fuera.fondo), `(538) y al salir de la sesión vuelve el claro (${JSON.stringify(fuera)})`);
+    check(fallos.length === 0, `(538) sin errores${fallos.length ? `: ${fallos.slice(0, 2).join(' | ')}` : ''}`);
+    await ctx2.close();
+  }
 }
