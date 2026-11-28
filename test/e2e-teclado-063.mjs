@@ -261,7 +261,8 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
     check(/^Kilos de la serie 3/.test(await enFoco()) && await ej.getByRole('button', { name: 'Marcar la serie 3 como hecha' }).count() === 1, 'mantener pulsada una serie abre el teclado en sus kilos (sin marcarla)');
     await teclado.getByRole('button', { name: 'Ocultar el teclado' }).click();
     await hay(teclado, 0);
-    // (revisión M1) mantener pulsado más de un segundo sobre ✓ y soltar: el clic de detrás no marca ni desmarca nada
+    // (revisión M1) mantener pulsado más de un segundo sobre ✓ y soltar: sin hacer, el clic de detrás no la marca.
+    // (belleza 513, v0.298) Hecha, mantenerlo medio segundo es justo el gesto que la quita, con su aviso y su «Deshacer»
     for (const [n, hecha] of [[1, true], [3, false]]) {
       const b = ej.locator(`.serie[data-n="${n}"] .hecho-btn`);
       const db = await dedoEn(b, null);
@@ -269,8 +270,8 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
       await p.waitForTimeout(1500);
       await toque('touchEnd');
       await p.waitForTimeout(800);
-      check(await b.getAttribute('aria-pressed') === (hecha ? 'true' : 'false') && await p.locator('.toast', { hasText: `Serie ${n} quitada` }).count() === 0,
-        `mantener pulsado 1,5 s el ✓ de la serie ${n} (${hecha ? 'hecha' : 'sin hacer'}) y soltar no la ${hecha ? 'quita' : 'marca'}`);
+      check(await b.getAttribute('aria-pressed') === 'false' && await p.locator('.toast', { hasText: `Serie ${n} quitada` }).count() === (hecha ? 1 : 0),
+        `mantener pulsado 1,5 s el ✓ de la serie ${n} (${hecha ? 'hecha' : 'sin hacer'}) y soltar ${hecha ? 'la quita, con su aviso (es el gesto de quitarla)' : 'no la marca'}`);
       if (await teclado.count()) { await teclado.getByRole('button', { name: 'Ocultar el teclado' }).click(); await hay(teclado, 0); }
     }
     await saltar();
