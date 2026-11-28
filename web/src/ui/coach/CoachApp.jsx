@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla } from '../comunes.jsx';
+import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { hitoArranque } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
 import { usePosicion, subirArriba } from '../posiciones.js';
@@ -227,6 +227,9 @@ export function CoachApp() {
             'modo-atleta': 'Entrena con tu propia ficha', cuenta: 'Tu cuenta, los cobros y los ajustes' }} />
       )}
       <main key={tab} class="vista" data-tirar={!ficha && TIRAR.includes(tab) ? '' : undefined}>
+      {/* (belleza 777) cada sección del coach falla por su cuenta: la barra sigue, y la ficha de un atleta deja volver a la lista */}
+      <Salvavidas key={ficha ? `ficha:${ficha.atletaId}:${ficha.n || 0}` : 'lista'} donde={`coach:${tab}`} entera={(reintentar) => <PantallaRota reintentar={reintentar} alVolver={tab === 'atletas' && ficha ? () => setFicha(null) : null} />}>
+      <Petardo donde={`coach:${tab}`} />
       {tab === 'atletas' && (ficha
         ? <Ficha key={`${ficha.atletaId}:${ficha.n || 0}`} atletaId={ficha.atletaId} pestanaInicial={ficha.pestana} resumenInicial={resumenesPanel.current?.find((r) => r.atleta_id === ficha.atletaId) || null} alVolver={cerrarFicha} alCambiar={() => bandeja.recargar(true)}
             lista={ordenLista.current} nombreDe={(id) => resumenesPanel.current?.find((r) => r.atleta_id === id)?.nombre || null} irA={irAVecino} />
@@ -241,6 +244,7 @@ export function CoachApp() {
       {tab === 'cuenta' && <Cuenta abrirAtleta={abrirAtleta} alCambiarComunidad={() => comunidad.recargar(true)} />}
       {tab === 'equipo' && <EquipoCoach />}
       {tab === 'modo-atleta' && <EmpezarModoAtleta />}
+      </Salvavidas>
       </main>
     </div>
     {buscar && <Buscador alCerrar={cerrarBuscar} ir={ir} />}

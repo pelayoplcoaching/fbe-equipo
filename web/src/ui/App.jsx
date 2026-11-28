@@ -379,7 +379,7 @@ export function App({ backend, api, cola }) {
   return (
     <Ctx.Provider value={ctx}>
       {/* (belleza 780) si la app entera no se puede pintar, «Algo ha fallado», con dos salidas (antes, la pantalla en blanco) */}
-      <Salvavidas donde="app" entera={(reintentar) => (
+      <Salvavidas donde="app" alFallar={() => quitarPortada()} entera={(reintentar) => (
         <main><div class="acceso"><div class="acceso-caja acceso-paso">
           <Imagen id="estado-error" clase="paso-foto" tamanos="(min-width: 700px) 440px, 90vw" alternativa={<Ilustracion n="fallo" clase="paso-ilu" />} />
           <h1 class="peq">Algo ha fallado</h1>

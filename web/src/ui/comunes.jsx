@@ -354,18 +354,35 @@ export function Vacio({ icono = 'semana', ilustracion = null, imagen = null, anc
 // (belleza 777 y 780, v0.302) La red de seguridad. Si algo falla al pintarse (un dato que no se esperaba, un despiste del
 // código), antes se quedaba la pantalla entera en blanco, sin salida. Ahora falla solo esa parte: enseña una línea con
 // «Reintentar» y lo demás sigue. donde: su nombre, para el registro de la consola. entera(reintentar): lo que se pinta en
-// su lugar cuando lo que envuelve es la app entera (la pantalla de «Algo ha fallado», en App.jsx).
+// su lugar cuando lo que envuelve es la app entera (la pantalla de «Algo ha fallado», en App.jsx). alFallar(): aviso para quien
+// lo envuelve (la app quita la pantalla de carga, por si el fallo llega con ella puesta).
 // Los fallos al tocar un botón no pasan por aquí (no rompen lo pintado): esos ya avisan con su aviso de abajo.
 export class Salvavidas extends Component {
   constructor(props) { super(props); this.state = { fallo: false }; }
   static getDerivedStateFromError() { return { fallo: true }; }
   componentDidCatch(e) { try { console.error(`[fbe] no se ha podido pintar${this.props.donde ? ` (${this.props.donde})` : ''}:`, e); } catch { /* */ } }
+  componentDidUpdate(_p, antes) { if (this.state.fallo && !antes.fallo) { try { this.props.alFallar?.(); } catch { /* */ } } }
   render() {
     if (!this.state.fallo) return this.props.children;
     const reintentar = () => this.setState({ fallo: false });
     if (this.props.entera) return this.props.entera(reintentar);
     return <div class="error av-rota" role="alert">Esta parte no se ha podido pintar. <button class="btn-texto" onClick={reintentar}>Reintentar</button></div>;
   }
+}
+// Lo que se pinta cuando falla una pantalla entera (una pestaña, la sesión, la ficha): la barra de abajo sigue en su
+// sitio, así que se puede ir a otra parte. alVolver: con una salida más («Volver»), para lo que se abre encima (la sesión).
+export function PantallaRota({ reintentar, alVolver = null }) {
+  return (
+    <div class="contenido av-pantalla-rota">
+      <div class="panel panel-pad pila-s">
+        <div class="error" role="alert">Esta pantalla no se ha podido pintar. No has hecho nada mal.</div>
+        <div class="separa">
+          <button class="btn" onClick={reintentar}>Reintentar</button>
+          {alVolver && <button class="btn-texto" onClick={alVolver}>Volver</button>}
+        </div>
+      </div>
+    </div>
+  );
 }
 // Para las pruebas: con «fbe-probar-fallo» = <donde> (y solo con un navegador automático), esa parte falla al pintarse
 export function Petardo({ donde }) {

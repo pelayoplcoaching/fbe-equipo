@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { pedirVistaPerfil } from './perfil-vista.js';
-import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla } from '../comunes.jsx';
+import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
 import { hitoArranque } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
@@ -380,11 +380,15 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
       <InsigniaApp n={propio ? 0 : insignia} />
       <PildoraSubida />
       {!propio && <RecibirCompartido programa={compartido.programa} />}
-      {sesionId ? <main><BandaPendientes pendientes={pendientesArchivos} /><Sesion id={sesionId} alCerrar={cerrarSesion} alLeer={releer} salud={salud} programa={programa.datos} /></main> : (
+      {/* (belleza 777) la sesión y cada pestaña fallan por su cuenta: si no se pueden pintar, lo dicen ellas (con «Reintentar»
+          y, en la sesión, «Volver») y la barra de abajo sigue en su sitio */}
+      {sesionId ? <main><BandaPendientes pendientes={pendientesArchivos} /><Salvavidas key={sesionId} donde="sesion" entera={(reintentar) => <PantallaRota reintentar={reintentar} alVolver={cerrarSesion} />}><Petardo donde="sesion" /><Sesion id={sesionId} alCerrar={cerrarSesion} alLeer={releer} salud={salud} programa={programa.datos} /></Salvavidas></main> : (
         <>
           <main key={`${tab}:${dia}`} class="vista" data-tirar={TIRAR.includes(tab) ? '' : undefined}>
             <BandaPendientes pendientes={pendientesArchivos} />
             {propio && <BandaModoAtleta />}
+            <Salvavidas donde={`pantalla:${tab}`} entera={(reintentar) => <PantallaRota reintentar={reintentar} />}>
+            <Petardo donde={`pantalla:${tab}`} />
             {tab === 'hoy' && <Hoy {...compartido} />}
             {tab === 'semana' && <Semana {...compartido} />}
             {tab === 'comidas' && <Comidas {...compartido} />}
@@ -395,6 +399,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
             {tab === 'mensajes' && <Mensajes {...compartido} />}
             {tab === 'equipo' && <Equipo {...compartido} />}
             {tab === 'perfil' && <Perfil {...compartido} />}
+            </Salvavidas>
           </main>
           <nav class="tabs tabs-flota" aria-label="Secciones">
             <div ref={barra} class={`tabs-in ${reparto.barra.filter(([t]) => t !== 'perfil').length >= 7 ? 'tabs-muchas' : ''}`}>

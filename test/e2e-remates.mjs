@@ -85,6 +85,21 @@ export async function probarRemates({ navegador, check, base = 'http://localhost
     await p.evaluate(() => localStorage.removeItem('fbe-probar-fallo'));
     await rota.getByRole('button', { name: 'Reintentar' }).click();
     check(await hasta(p, async () => await p.locator('.tu-dia').count() === 1 && await rota.count() === 0), '(777) «Reintentar» la vuelve a pintar');
+    // una pestaña entera: lo dice ella y la barra sigue
+    await p.evaluate(() => localStorage.setItem('fbe-probar-fallo', 'pantalla:semana'));
+    await p.locator('.tab', { hasText: 'Semana' }).click();
+    const pantalla = p.locator('.av-pantalla-rota');
+    check(await hasta(p, async () => await pantalla.count() === 1) && /Esta pantalla no se ha podido pintar/.test(await pantalla.textContent()) && await p.locator('nav.tabs .tab').count() >= 4,
+      '(777) si una pestaña entera no se puede pintar (Semana), lo dice ella y la barra de abajo sigue en su sitio');
+    await p.locator('.tab', { hasText: 'Hoy' }).click();
+    check(await hasta(p, async () => await p.locator('.hero-dia').count() === 1 && await pantalla.count() === 0), '(777) y se puede ir a otra pestaña (Hoy), que se pinta bien');
+    // la sesión: con «Volver»
+    await p.evaluate(() => localStorage.setItem('fbe-probar-fallo', 'sesion'));
+    await p.locator('.hero-dia').getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).click();
+    check(await hasta(p, async () => await pantalla.count() === 1 && await pantalla.getByRole('button', { name: 'Volver' }).count() === 1), '(777) si la sesión no se puede pintar, lo dice, con «Reintentar» y «Volver»');
+    await p.evaluate(() => localStorage.removeItem('fbe-probar-fallo'));
+    await pantalla.getByRole('button', { name: 'Volver' }).click();
+    check(await hasta(p, async () => await p.locator('.hero-dia').count() === 1 && await pantalla.count() === 0), '(777) «Volver» deja en Hoy');
     // la app entera
     await p.evaluate(() => localStorage.setItem('fbe-probar-fallo', 'app'));
     await p.reload();
@@ -92,8 +107,9 @@ export async function probarRemates({ navegador, check, base = 'http://localhost
     check(await titulo.waitFor({ timeout: 20000 }).then(() => true).catch(() => false) && await p.getByRole('button', { name: 'Reintentar' }).count() === 1 && await p.getByRole('button', { name: 'Volver a cargar' }).count() === 1,
       '(780) si la app entera no se puede pintar: «Algo ha fallado», con «Reintentar» y «Volver a cargar» (antes, la pantalla en blanco)');
     check(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.innerText.trim().length > 20), '(780) la pantalla cabe a 390 px y no está en blanco');
+    check(await hasta(p, async () => await p.locator('#portada').count() === 0, 8000), '(780) y la pantalla de carga no se queda encima');
     await p.evaluate(() => localStorage.removeItem('fbe-probar-fallo'));
-    await p.getByRole('button', { name: 'Reintentar' }).click();
+    await p.getByRole('button', { name: 'Reintentar' }).click({ timeout: 15000 });
     check(await hasta(p, async () => await p.locator('nav.tabs, button.persona').count() > 0 && await titulo.count() === 0, 15000), '(780) «Reintentar» vuelve a pintar la app');
     check(rotos.length === 0, `(777 y 780) el fallo se queda en su red: no llega a la página como error suelto${rotos.length ? `: ${rotos.slice(0, 2).join(' | ')}` : ''}`);
     await ctx.close();
