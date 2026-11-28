@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.299': {
+    // (belleza 501-650, tanda J, segunda parte: la serie)
+    atleta: [
+      'En la sesión, mantén pulsado el reloj de arriba y la pantalla se bloquea; desliza abajo para desbloquear.',
+      'En la sesión, los ejercicios por tiempo llevan un botón que cuenta los segundos y los deja escritos.',
+      'En Ajustes, «La sesión, siempre de noche»: la sesión en oscuro aunque la app vaya en claro.',
+    ],
+  },
   '0.298': {
     // (belleza 501-650, tanda J, primera parte: la serie)
     atleta: [
