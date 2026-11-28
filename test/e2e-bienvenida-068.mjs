@@ -178,21 +178,25 @@ export async function probarBienvenida068({ navegador, check, base = 'http://loc
     const saleFranja = await franja.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
     const textoFranja = saleFranja ? (await franja.textContent()).trim() : '';
     check(sinBv && saleFranja && /^Buen[oa]s (días|tardes|noches), Ana$/.test(textoFranja) && await hay(franja, 0, 9000) && await p.locator('.bdia').count() === 0, `(441) quien llega de un enlace no ve la bienvenida: su saludo le espera en Hoy, en una franja que se recoge sola («${textoFranja}»)`);
-    // (438) «Bienvenida del día»: en «Nunca» no sale; en «A veces», solo si hay algo que contar (hoy, a Ana, nada)
+    // (438) «Bienvenida del día»: en «Nunca» no sale; en «A veces», solo si hay algo que contar. A Ana, casi todos los
+    // días, nada; pero el domingo su último entreno de la demo queda a cuatro días y «la vuelta tras unos días» sí es
+    // algo que contar: entonces sale, y tiene que decir por qué (la prueba no puede dar por hecho el día de la semana).
     const ponerModo = (m) => p.evaluate((modo) => { const a = JSON.parse(localStorage.getItem('fbe-ajustes') || '{}'); if (modo) a.bienvenida = modo; else delete a.bienvenida; localStorage.setItem('fbe-ajustes', JSON.stringify(a)); }, m);
     await p.goto('about:blank');
     await p.goto(`${base}/?demo`);
     await p.locator('.hero-dia').waitFor();
     const modos = [];
+    let motivo = '';
     for (const m of ['nunca', 'algo']) {
       await quitarVista(); await ponerModo(m);
       await p.reload();
       await p.locator('.hero-dia').waitFor();
       await p.waitForTimeout(1500);
       modos.push(await p.locator('.bdia').count());
+      if (m === 'algo' && modos[1]) motivo = ((await p.locator('.bdia').first().textContent()) || '').replace(/\s+/g, ' ').match(/Hace \d+ días de tu último entreno|Semana completa|Récord/)?.[0] || '';
     }
     await ponerModo(null);
-    check(modos.join() === '0,0', `(438) con «Bienvenida del día» en «Nunca» no sale; en «A veces», tampoco si no hay nada que contar (${modos.join()})`);
+    check(modos[0] === 0 && (modos[1] === 0 || !!motivo), `(438) con «Bienvenida del día» en «Nunca» no sale; en «A veces», solo si hay algo que contar (${modos.join()}${motivo ? `: «${motivo}»` : ''})`);
     // El coach
     // (otra cuenta: se sale de la demo y se elige al coach)
     await p.evaluate(() => { localStorage.removeItem('fbe-demo-v2-sesion'); });
