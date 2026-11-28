@@ -181,7 +181,7 @@ export async function probarPrimera({ navegador, check, base = 'http://localhost
   // enlace, a su sitio (también si antes hay que pasar por la puerta)
   {
     // (con «&tarde» en la dirección, antes de que arranque la app pasan 16 minutos desde que se dejó)
-    const { ctx, p } = await abrir({}, () => { try { if (/[?&]tarde/.test(location.search)) { const d = JSON.parse(localStorage.getItem('fbe-donde') || 'null'); if (d) { d.t -= 16 * 60000; localStorage.setItem('fbe-donde', JSON.stringify(d)); } } } catch { /* */ } });
+    const { ctx, p } = await abrir({}, () => { try { localStorage.setItem('fbe-probar-donde', '1'); if (/[?&]tarde/.test(location.search)) { const d = JSON.parse(localStorage.getItem('fbe-donde') || 'null'); if (d) { d.t -= 16 * 60000; localStorage.setItem('fbe-donde', JSON.stringify(d)); } } } catch { /* */ } });
     await p.goto(`${base}/?demo#progreso`);
     await p.getByRole('button', { name: /Ana López/ }).click();
     await p.locator('nav.tabs').waitFor({ timeout: 20000 });
@@ -192,7 +192,7 @@ export async function probarPrimera({ navegador, check, base = 'http://localhost
     await p.evaluate(() => window.scrollTo(0, 420));
     await p.waitForTimeout(200);
     const dejado = await p.evaluate(() => { window.dispatchEvent(new Event('pagehide')); return { y: Math.round(window.scrollY), d: JSON.parse(localStorage.getItem('fbe-donde') || 'null') }; });
-    check(dejado.d?.tab === 'semana' && Math.abs(dejado.d.y - dejado.y) <= 2 && dejado.y > 100 && Object.keys(dejado.d).sort().join() === 't,tab,y', `(484) al dejar la app se apunta la pestaña, la altura y la hora, y nada más (${JSON.stringify(dejado.d)})`);
+    check(dejado.d?.tab === 'semana' && Math.abs(dejado.d.y - dejado.y) <= 2 && dejado.y > 100 && Object.keys(dejado.d).sort().join() === 'de,t,tab,y' && /^[\w-]{1,8}$/.test(dejado.d.de), `(484) al dejar la app se apunta la pestaña, la altura, la hora y de qué cuenta es (el final de su identificador), y nada más (${JSON.stringify(dejado.d)})`);
     // se abre de nuevo, sin dirección (como la app instalada): donde estaba
     await p.goto(`${base}/?demo`);
     await p.locator('nav.tabs').waitFor({ timeout: 20000 });

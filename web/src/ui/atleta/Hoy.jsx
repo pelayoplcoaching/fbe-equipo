@@ -137,6 +137,9 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   // (belleza 476, v0.295) al acabar las pantallas de la primera vez: «Tu primera sesión te espera» (si hoy hay sesión)
   // (en un navegador automático, las pruebas la piden con «fbe-probar-primera»)
   const [verPrimera, setVerPrimera] = useState(() => { try { return !!navigator.webdriver && localStorage.getItem('fbe-probar-primera') === '1'; } catch { return false; } });
+  // (y tampoco sale sola tras las pantallas de la primera vez si la prueba no la pide: las pruebas de siempre cierran la
+  // bienvenida y siguen, y una ventana más las taparía, como pasa con la bienvenida del día)
+  const pidePrimera = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-primera') === '1'; } catch { return true; } };
   const [pasosOcultos, setPasosOcultos] = usePreferencia('fbe-primeros-pasos-oculto', false);
   const [instalada, setInstalada] = usePreferencia('fbe-instalada', false);
   const [faqVista, setFaqVista] = usePreferencia('fbe-faq-vista', false);
@@ -258,7 +261,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
     {/* (alta, 11) quien va por su cuenta, su bienvenida propia: cómo funciona, hasta su lunes, los avisos e instalarla */}
     {verBienvenida && (porSuCuenta
       ? <BienvenidaInicioEsencial nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => setBienvenidaVista(true)} />
-      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => { setBienvenidaVista(true); setVerPrimera(true); }} />)}
+      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => { setBienvenidaVista(true); if (pidePrimera()) setVerPrimera(true); }} />)}
     {verAvisos && <HojaAvisosEsencial alCerrar={() => { setVerAvisos(false); hechos.recargar(true); }} />}
     {verDias && <HojaTusDias p={p} cuestionario={cuestionario.datos} alCerrar={() => setVerDias(false)} alGuardar={() => { hechos.recargar(true); recargar(true); }} />}
     {verCuestionario && (
