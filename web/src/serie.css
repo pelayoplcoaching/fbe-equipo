@@ -72,6 +72,8 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 .sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transform: scaleX(1); transition: transform var(--mov-pausado) linear; }
 @media (prefers-reduced-motion: reduce) { .sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transition: none; } }
 @media (forced-colors: active) { .sj-crono:not(#n):not(#n):not(#n)::after { background: Highlight; } }
+/* (mientras se mantiene el reloj o se arrastra el pomo, no se atenuan como un boton pulsado: la raya y el propio pomo ya lo dicen) */
+.sj-crono:not(#n):not(#n):not(#n):active, .sj-pomo:not(#n):not(#n):not(#n):active { opacity: 1; }
 
 /* La capa que lo tapa todo: no deja pasar ningun toque, y lo de debajo se sigue viendo (el reloj, el descanso), un punto
    mas apagado. Abajo, la caja con el pomo que se desliza */

@@ -22,3 +22,8 @@
 .kd-manana-t:not(#n):not(#n):not(#n) strong { font-size: var(--letra-16); font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kd-manana:not(#n):not(#n):not(#n) > svg:last-child { position: relative; flex: none; width: var(--ico-18); height: var(--ico-18); opacity: .7; }
 @media (forced-colors: active) { .kd-manana:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid CanvasText; } .kd-manana-arte:not(#n):not(#n):not(#n) { display: none; } }
+
+/* (552) El hilo se llena: el tramo del hilo que cruza cada fila hecha pasa al verde de lo hecho (el hilo es el de siempre,
+   ambas-h.css; aqui solo cambia su color) */
+.tu-dia .fila-dia.hecho:not(#n):not(#n):not(#n) { background-image: linear-gradient(var(--ok), var(--ok)); }
+@media (forced-colors: active) { .tu-dia .fila-dia.hecho:not(#n):not(#n):not(#n) { background-image: linear-gradient(Highlight, Highlight); } }

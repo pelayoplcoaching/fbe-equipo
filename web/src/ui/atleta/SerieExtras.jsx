@@ -197,6 +197,7 @@ export function CuentaTiempo({ objetivo = null, alParar }) {
     if (!desde) { setS(0); vibrar('toque'); setDesde(Date.now()); return; }
     const seg = Math.max(1, Math.round((Date.now() - desde) / 1000));
     setDesde(null);
+    setS(seg);   // (lo mismo que queda escrito en la serie)
     vibrar('hecho');
     alParar?.(seg);
   };

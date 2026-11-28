@@ -63,7 +63,8 @@ export async function probarSerie({ navegador, check, base = 'http://localhost:4
   await p.evaluate(() => { window.__vib = []; });
   await p.clock.runFor(6 * 60 * 1000);
   const vib = await p.evaluate(() => window.__vib);
-  check(vib.filter((x) => x === 60).length === 3, `(523) tres, dos, uno, en la mano: tres toques cortos al final del descanso (${JSON.stringify(vib).slice(0, 80)})`);
+  // (con «Cuenta atrás» puesta, que es lo de serie, ya los daba la cuenta: 80 ms; desde la v0.298 también sin ella: 60 ms)
+  check(vib.filter((x) => x === 80 || x === 60).length === 3, `(523) tres, dos, uno, en la mano: tres toques cortos al final del descanso (${JSON.stringify(vib).slice(0, 80)})`);
   const pasado = p.locator('.sj-pasado');
   check(await hasta(async () => await pasado.isVisible() && /^\+\d+:\d\d$/.test((await pasado.textContent()).trim()), 4000), `(526) al pasarte del descanso, una pastilla cuenta hacia arriba («${(await pasado.textContent().catch(() => '')).trim()}»)`);
   const f2 = await fila();

@@ -9,6 +9,12 @@ const check = (c, t) => { if (c) { ok++; console.log(`  ✓ ${t}`); } else { fal
 
 const hoy = leer('web/src/ui/atleta/Hoy.jsx'), css = leer('web/src/dia.css');
 
+console.log('552 · El hilo se llena');
+{
+  check(css.includes('.tu-dia .fila-dia.hecho:not(#n):not(#n):not(#n) { background-image: linear-gradient(var(--ok), var(--ok)); }') && /\.tu-dia \.fila-dia:not\(#n\) \{ background-image: linear-gradient\(var\(--linea\), var\(--linea\)\);/.test(leer('web/src/ambas-h.css')),
+    'el tramo del hilo de cada fila hecha pasa al verde (el hilo es el de siempre: solo cambia su color)');
+}
+
 console.log('554 · El día redondo');
 {
   check(hoy.includes('const redondo = !!(items && items.length && resumenDia(items)?.todo);') && hoy.includes("if (eraRedondo.current === false && redondo) vibrar('celebrar');"),
