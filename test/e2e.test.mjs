@@ -300,7 +300,7 @@ if (parte(PRINCIPAL)) try {
           instalar: document.querySelector('meta[name="apple-mobile-web-app-title"]').content,
           fondo: getComputedStyle(el).backgroundColor, raiz: getComputedStyle(document.documentElement).backgroundColor, halo: !!halo && getComputedStyle(halo).animationName === 'portada-halo',
           letra: getComputedStyle(el.querySelector('.portada-nombre')).fontFamily.includes('Archivo'), sinFrenar: !document.querySelector('link[rel=stylesheet][href^="app.css"]:not([media=print])'),
-          lobos: document.querySelectorAll('path[d]').length === 1 && el.querySelectorAll('use[href="#fbe-lobo"]').length === 2,
+          lobos: [...document.querySelectorAll('path[d]')].filter((x) => x.getAttribute('d').length > 2000).length === 1 && document.querySelectorAll('#fbe-lobo').length === 1 && el.querySelectorAll('use[href="#fbe-lobo"]').length === 2,
         };
       });
       check(d.pintada && d.nombre === nombre && d.lector === `Abriendo ${nombre}` && d.titulo === nombre && d.instalar === nombre && d.manifiesto === manifiesto && (d.app === 'esencial') === (nombre === 'FBE Esencial')
@@ -377,6 +377,8 @@ if (parte(PRINCIPAL)) try {
       await elegirPortada(x, null);
       await x.route('**/app.js*', () => {});
       await x.goto('http://localhost:4174/?demo', { waitUntil: 'commit' });
+      // (con la portada ya en la página, el arranque ya ha corrido y ha apuntado el día: ahora se puede borrar)
+      await x.waitForSelector('#portada .portada-lobo', { state: 'attached' });
       await x.evaluate(() => { localStorage.removeItem('fbe-portada-dia'); });
       await x.reload({ waitUntil: 'commit' });
       await x.waitForSelector('#portada .portada-lobo', { state: 'attached' });
@@ -384,7 +386,7 @@ if (parte(PRINCIPAL)) try {
       await x.reload({ waitUntil: 'commit' });
       await x.waitForSelector('#portada .portada-lobo', { state: 'attached' });
       const segunda = await x.evaluate(() => document.documentElement.dataset.portada === 'corta');
-      check(!primera.corta && /^\d{4}-\d{2}-\d{2}$/.test(primera.dia || '') && segunda, `la primera vez del día, la portada entera (se apunta el día: ${primera.dia}); al volver el mismo día, la corta`);
+      check(!primera.corta && /^\d{4}-\d{2}-\d{2}$/.test(primera.dia || '') && segunda, `la primera vez del día, la portada entera (se apunta el día: ${primera.dia}); al volver el mismo día, la corta ${JSON.stringify({ primera, segunda })}`);
       await x.close();
     }
     // (belleza 382 y 383) La salida: la portada se abre desde la luna y el lobo vuela hasta el de la cabecera; al acabar no
