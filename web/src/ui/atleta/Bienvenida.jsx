@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Icono } from '../comunes.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { perezoso } from '../perezoso.jsx';
@@ -6,7 +6,19 @@ import { perezoso } from '../perezoso.jsx';
 // ---------- Bienvenida: las pantallas de la primera vez que entra un atleta nuevo ----------
 // (belleza 471 a 476, v0.295) Solo se ven una vez en la vida de una cuenta: van en su trozo (./PrimeraVez.jsx), con sus
 // dibujos y sus estilos, y dejan de pesar en el arranque de cada día. Mientras llega, la misma noche (sin fotograma de Hoy).
-const mientras = <div class="bienvenida prm-espera" aria-hidden="true" />;
+// (v0.296) Esa espera ya es la ventana: lleva su nombre y, como ella, Escape la salta. Antes era un fondo mudo, y quien
+// pulsaba Escape en ese instante (o una prueba que cierra las ventanas nada más entrar) se encontraba la bienvenida después.
+// (su nombre no es el de la bienvenida: quien la busca por su nombre, un lector de pantalla o una prueba, encuentra la de
+// verdad cuando llega, no este hueco)
+function Espera({ alTerminar = null }) {
+  useEffect(() => {
+    const tecla = (e) => { if (e.key === 'Escape') alTerminar?.(); };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, []);
+  return <div class="bienvenida prm-espera" role="dialog" aria-modal="true" aria-busy="true" aria-label="Cargando" />;
+}
+const mientras = (p) => <Espera alTerminar={p.alTerminar} />;
 export const Bienvenida = perezoso(() => import('./PrimeraVez.jsx'), 'Bienvenida', { mientras });
 export const Pantallas = perezoso(() => import('./PrimeraVez.jsx'), 'Pantallas', { mientras });
 export const PrimeraSesion = perezoso(() => import('./PrimeraVez.jsx'), 'PrimeraSesion', { mientras: null });

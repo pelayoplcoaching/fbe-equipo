@@ -4359,8 +4359,10 @@ console.log('\nDiseño, tanda 14: la bienvenida de quien solo lleva nutrición')
   const DN = await import('../web/src/ui/donde.js');
   const T0 = 1764345600000;
   check(DN.MINUTOS_DONDE === 15 && JSON.stringify(DN.dondeEstabas(['hoy', 'semana'], T0 + 14 * 60000, { t: T0, tab: 'semana', y: 420.4 })) === '{"tab":"semana","y":420}' && DN.dondeEstabas(['hoy', 'semana'], T0 + 16 * 60000, { t: T0, tab: 'semana', y: 420 }) === null
-    && DN.dondeEstabas(['hoy'], T0 + 60000, { t: T0, tab: 'semana', y: 0 }) === null && DN.dondeEstabas(['hoy'], T0 - 60000, { t: T0, tab: 'hoy', y: 0 }) === null && DN.dondeEstabas(['hoy'], T0, null) === null && DN.dondeEstabas(['hoy'], T0, { tab: 'hoy' }) === null,
-    '(484) donde estabas: la pestaña y la altura si no han pasado 15 minutos (ni con el reloj atrasado, ni si esa pestaña ya no está)');
+    && DN.dondeEstabas(['hoy'], T0 + 60000, { t: T0, tab: 'semana', y: 0 }) === null && DN.dondeEstabas(['hoy'], T0 - 60000, { t: T0, tab: 'hoy', y: 0 }) === null && DN.dondeEstabas(['hoy'], T0, null) === null && DN.dondeEstabas(['hoy'], T0, { tab: 'hoy' }) === null
+    && JSON.stringify(DN.dondeEstabas(['hoy', 'semana'], T0 + 60000, { t: T0, tab: 'semana', y: 0, de: 'cdef0123' }, 'at-89abcdef0123')) === '{"tab":"semana","y":0}' && DN.dondeEstabas(['hoy', 'semana'], T0 + 60000, { t: T0, tab: 'semana', y: 0, de: 'cdef0123' }, 'at-otra-cuenta') === null
+    && DN.dondeEstabas(['hoy', 'semana'], T0 + 60000, { t: T0, tab: 'semana', y: 0 }, 'at-otra-cuenta') === null,
+    '(484) donde estabas: la pestaña y la altura si no han pasado 15 minutos (ni con el reloj atrasado, ni si esa pestaña ya no está, ni si lo dejó otra cuenta)');
   // (belleza 486 y 487, v0.295) llegar tras mucho tiempo y el aniversario
   check(BV.diasSinAbrir('2026-10-20', '2026-11-28') === 39 && BV.diasSinAbrir('2026-11-28', '2026-11-28') === 0 && BV.diasSinAbrir(null, '2026-11-28') === null && BV.diasSinAbrir('ayer', '2026-11-28') === null && BV.DIAS_CUANTO_TIEMPO === 30,
     '(486) los días sin abrir salen del último día que se vio la bienvenida en este móvil (sin él, no se sabe); «Cuánto tiempo», desde 30');
