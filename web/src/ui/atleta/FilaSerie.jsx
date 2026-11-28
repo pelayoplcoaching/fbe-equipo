@@ -81,21 +81,24 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
   // pulsado medio segundo (se va vaciando); un toque corto no la quita y lo dice. Con el teclado o el lector de pantalla
   // (un clic sin puntero) y con «Solo botones», como siempre: se quita al momento, y queda «Deshacer» en el aviso.
   const [vaciando, setVaciando] = useState(false);
-  const tQuitar = useRef(null), quitadaEn = useRef(0);
+  // (quitada manteniendo: el clic que llega al soltar ese mismo toque no cuenta; el siguiente toque, sí, por pronto que sea)
+  const tQuitar = useRef(null), sueltaPendiente = useRef(false);
   useEffect(() => () => clearTimeout(tQuitar.current), []);
   const bajaHecho = (e) => {
+    sueltaPendiente.current = false;   // (un toque nuevo: lo de antes ya pasó)
     if (!hecha || e.button > 0 || soloBotones()) return;
     // (que la fila no lo tome por su pulsación larga, que abriría el teclado en los kilos)
     e.stopPropagation();
     clearTimeout(tQuitar.current);
     setVaciando(true);
-    tQuitar.current = setTimeout(() => { quitadaEn.current = Date.now(); setVaciando(false); vibrar('hecho'); quitar(); }, QUITAR_MS);
+    tQuitar.current = setTimeout(() => { sueltaPendiente.current = true; setVaciando(false); vibrar('hecho'); quitar(); }, QUITAR_MS);
   };
   const subeHecho = () => { clearTimeout(tQuitar.current); setVaciando(false); };
   const tocarHecho = (ev) => {
     const ahora = Date.now();
-    // (el clic que llega al soltar, justo después de quitarla manteniendo: no vuelve a marcarla)
-    if (ahora - quitadaEn.current < 800) return;
+    // (el clic que llega al soltar el mismo toque con que se quitó manteniendo: no vuelve a marcarla. Va por el toque y
+    // no por el tiempo: volver a marcarla enseguida, con otro toque, sí cuenta)
+    if (sueltaPendiente.current) { sueltaPendiente.current = false; return; }
     if (hecha) {
       if (soloBotones() || (ev?.detail || 0) === 0) { quitar(); return; }
       if ((ev?.detail || 0) >= 2 || ahora - marcadaEn.current < 350) return;
