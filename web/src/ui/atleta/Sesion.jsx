@@ -28,6 +28,7 @@ import { sonarFBE } from '../sonido.js';
 import { tocaSeguimos } from '../../logica/sonido.js';
 import { ponerAccionSerie } from '../pista-descanso.js';
 import { AvisoPruebaSonido } from '../PruebaSonido.jsx';
+import { PasadoDescanso, ALoQueToca } from './SerieExtras.jsx';
 import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie } from './sesion-comun.jsx';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { FilaSerie } from './FilaSerie.jsx';
@@ -164,7 +165,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.62: y la pista de «Avisar aunque bloquees el móvil», en el mismo toque (en el iPhone, el audio solo arranca ahí)
   const avisosPista = () => (api?.programarDescanso && typeof Notification !== 'undefined' && Notification.permission === 'granted'
     ? { programar: (f, t) => api.programarDescanso(f, t), cancelar: () => api.cancelarDescanso?.() } : null);
-  const cambiarDescanso = (d) => { setDescanso(d); cambiarDescansoEnCurso(atleta.id, id, d); sincronizarPista(d, { atletaId: atleta.id, sesionId: id, avisos: avisosPista() }); };
+  // (belleza 526, v0.298) Pasarse del descanso, con calma: si el descanso se cierra porque ha acabado (solo, o con «Cerrar»;
+  // no al saltarlo antes de tiempo ni en pausa), se apunta cuándo acabó: una pastilla discreta cuenta lo que pasa desde
+  // entonces, hasta que se marca la serie (o empieza otro descanso)
+  const [pasado, setPasado] = useState(null);
+  const descansoAhora = useRef(null);
+  const cambiarDescanso = (d) => {
+    const antes = descansoAhora.current;
+    setPasado(!d && antes && !Number.isFinite(antes.pausa) && antes.fin <= Date.now() ? antes.fin : null);
+    descansoAhora.current = d;
+    setDescanso(d); cambiarDescansoEnCurso(atleta.id, id, d); sincronizarPista(d, { atletaId: atleta.id, sesionId: id, avisos: avisosPista() });
+  };
   const cambiarRef = useRef(cambiarDescanso);
   cambiarRef.current = cambiarDescanso;
   useEffect(() => {
@@ -433,7 +444,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     if (Object.keys(desdeSeries).length) setSustitutos({ ...sustitutos, ...desdeSeries });
     // v0.52: al volver a la sesión con un descanso en marcha (lo llevaba la píldora de arriba), sigue donde iba (v0.62: o en pausa, si se pausó hace menos de media hora)
     const ec = leerEnCurso(atleta.id);
-    if (ec?.id === id && ec.descanso && ((!Number.isFinite(ec.descanso.pausa) && ec.descanso.fin > Date.now() - 6000) || pausaVigente(ec.descanso)) && !det.datos.sesion.completada && det.datos.ejercicios.some((x) => x.hechas.length)) setDescanso(ec.descanso);
+    if (ec?.id === id && ec.descanso && ((!Number.isFinite(ec.descanso.pausa) && ec.descanso.fin > Date.now() - 6000) || pausaVigente(ec.descanso)) && !det.datos.sesion.completada && det.datos.ejercicios.some((x) => x.hechas.length)) { descansoAhora.current = ec.descanso; setDescanso(ec.descanso); }
     if (abiertos === null) {
       const lista = aplicarOrden(det.datos.ejercicios, ordenSes);
       const primero = lista.find((e) => e.hechas.length < e.series) || lista[0];
@@ -615,6 +626,19 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const teclado = { app: tecladoApp, discoMinimo, lugar,
     alDisco: (d) => { setDiscosLugar({ ...(discosLugar || {}), [lugar]: d }); aviso(`Disco más pequeño ${lugar === 'casa' ? 'en casa' : lugar === 'viaje' ? 'de viaje' : 'en el gimnasio'}: ${num(d, 2)} kg`); },
     alCalculadora: (kg) => setCalculadora({ kg }) };
+  // (belleza 530 y 531, v0.298) «A lo que toca»: lleva la vista a la serie que toca (abre su ejercicio si está plegado),
+  // sin abrir el teclado, y la deja a la altura del pulgar: en el tercio de abajo de la pantalla, no arriba del todo
+  function aLoQueToca() {
+    if (!prox) return;
+    setAbiertos((a) => new Set([...(a || []), prox.id]));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const fila = document.querySelector(`[data-se="${prox.id}"] .serie[data-n="${prox.numero}"]`);
+      if (!fila) { irAEjercicio(prox.id); return; }
+      const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, window.scrollY + fila.getBoundingClientRect().top - window.innerHeight * 0.56), behavior: quieto ? 'auto' : 'smooth' });
+      vibrar('elegir');
+    }));
+  }
   // Tocar «Ahora toca»: a esa serie, con el teclado en los kilos (o, con el del móvil, el campo enfocado)
   function irASerie(seId, numero) {
     // (revisión L4) con el teclado del móvil, el campo se enfoca en el mismo toque (en el iPhone, si no, no sale el teclado)
@@ -664,6 +688,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     const problema = problemaSerie(valores);
     if (problema) { aviso(problema, 'error'); return; }
     prepararAudio();
+    setPasado(null);   // (526) la serie ya está hecha: fuera la cuenta de lo que se pasó del descanso
     const sust = sustitutos[e.id] || null;
     const previa = hechas[e.id]?.[numero];
     // La hora de la serie es la de cuando se marcó por primera vez (corregirla no la cambia)
@@ -1051,6 +1076,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           reloj,
         ];
       })}
+      {/* (belleza 526) lo que llevas de más tras un descanso que acabó solo */}
+      {pasado && !descanso && !verEnfoque && !sesion.completada && prox && <PasadoDescanso desde={pasado} alTocar={aLoQueToca} />}
+      {/* (belleza 531) la serie que toca se ha quedado fuera de la vista: «A lo que toca» */}
+      {!pasado && !descanso && !verEnfoque && !sesion.completada && !terminando && prox && todas.length > 0 && <ALoQueToca seId={prox.id} numero={prox.numero} clave={`${[...(abiertos || [])].join()}|${todas.length}`} alTocar={aLoQueToca} />}
       {/* (un descanso sin su ejercicio en la lista, por si acaso: antes de terminar) */}
       {descanso && !verEnfoque && !ejercicios.some((e) => e.id === descanso.tras) && <Temporizador {...descanso} alCambiar={cambiarDescanso} toca={ahora} alToca={irASerie} discoMinimo={discoMinimo} sesionId={id} ejercicio={ejDescanso} />}
 

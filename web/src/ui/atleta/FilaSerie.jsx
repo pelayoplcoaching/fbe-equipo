@@ -29,6 +29,7 @@ import { siguienteCampo, discosCon } from '../../logica/teclado.js';
 import { ejeGesto, estadoDeslizar, cruceUmbral, sigueLarga, LARGA_MS } from '../../logica/deslizar.js';
 
 const fmt = (v, d) => (v == null ? '' : num(v, d));
+export const QUITAR_MS = 500;   // (513) lo que hay que mantener pulsado el ✓ de una serie hecha para quitarla
 const mismoNum = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(Number(a) - Number(b)) < 1e-9);
 
 export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false, pendiente, guardar, quitar, nombre, barra, record, tipo = null, anterior = null, ultima = null,
@@ -73,10 +74,33 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
   // Quitarla un momento después (una corrección) sí, y volver a marcarla justo después de quitarla también (no se pierde
   // nada); deslizar y «Hecha» del teclado van aparte
   const marcadaEn = useRef(0);
+  // (belleza 513 ◆, v0.298) Desmarcar con cuidado: con el dedo o el ratón, el ✓ de una serie hecha se quita manteniéndolo
+  // pulsado medio segundo (se va vaciando); un toque corto no la quita y lo dice. Con el teclado o el lector de pantalla
+  // (un clic sin puntero) y con «Solo botones», como siempre: se quita al momento, y queda «Deshacer» en el aviso.
+  const [vaciando, setVaciando] = useState(false);
+  const tQuitar = useRef(null), quitadaEn = useRef(0);
+  useEffect(() => () => clearTimeout(tQuitar.current), []);
+  const bajaHecho = (e) => {
+    if (!hecha || e.button > 0 || soloBotones()) return;
+    // (que la fila no lo tome por su pulsación larga, que abriría el teclado en los kilos)
+    e.stopPropagation();
+    clearTimeout(tQuitar.current);
+    setVaciando(true);
+    tQuitar.current = setTimeout(() => { quitadaEn.current = Date.now(); setVaciando(false); vibrar('hecho'); quitar(); }, QUITAR_MS);
+  };
+  const subeHecho = () => { clearTimeout(tQuitar.current); setVaciando(false); };
   const tocarHecho = (ev) => {
     const ahora = Date.now();
-    if (hecha && ((ev?.detail || 0) >= 2 || ahora - marcadaEn.current < 350)) return;
-    if (!hecha) marcadaEn.current = ahora;
+    // (el clic que llega al soltar, justo después de quitarla manteniendo: no vuelve a marcarla)
+    if (ahora - quitadaEn.current < 800) return;
+    if (hecha) {
+      if (soloBotones() || (ev?.detail || 0) === 0) { quitar(); return; }
+      if ((ev?.detail || 0) >= 2 || ahora - marcadaEn.current < 350) return;
+      vibrar('no');
+      aviso('Mantén pulsado el ✓ para quitar la serie');
+      return;
+    }
+    marcadaEn.current = ahora;
     marcar();
   };
   const marcar = () => {
@@ -279,7 +303,8 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
               {RPES.map((r) => <option key={r} value={r}>{r === '' ? pista : sobran ? etiquetaRpeSobran(r) : num(r)}</option>)}
             </select>
           )}
-          <button class="hecho-btn zd-visto" onClick={tocarHecho} aria-pressed={hecha ? 'true' : 'false'}
+          <button class="hecho-btn zd-visto" onClick={tocarHecho} aria-pressed={hecha ? 'true' : 'false'} data-sj-vacia={vaciando ? '' : undefined}
+            onPointerDown={bajaHecho} onPointerUp={subeHecho} onPointerLeave={subeHecho} onPointerCancel={subeHecho} onContextMenu={(e) => { if (hecha) e.preventDefault(); }}
             aria-label={hecha ? `Quitar la serie ${numero}` : `Marcar la serie ${numero} como hecha`}>
             <Icono n="hecho" />
           </button>

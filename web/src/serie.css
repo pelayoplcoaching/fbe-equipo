@@ -1,0 +1,52 @@
+/* (belleza 501-550, tanda J; v0.298) La serie: apuntar, marcar y descansar. Todo lo de aqui es de la sesion y viaja con su
+   trozo: clases sj- (o el atributo data-sj-*), con el triple :not(#n) para no empatar con los estilos de siempre.
+   Nada se mueve sin parar: lo que avanza con el descanso es un indicador de estado y va a saltos. */
+
+/* (513) Desmarcar con cuidado: al mantener pulsado el visto de una serie hecha, su relleno se vacia de arriba abajo (el fondo
+   de la hoja le va comiendo el verde) y el visto pasa a verde */
+.serie.hecha .hecho-btn:not(#n):not(#n):not(#n) { background-image: linear-gradient(var(--hoja), var(--hoja)); background-repeat: no-repeat; background-size: 100% 0; }
+.serie.hecha .hecho-btn[data-sj-vacia]:not(#n):not(#n):not(#n) { background-size: 100% 100%; color: var(--ok); transition: background-size var(--mov-lento) linear, color var(--mov-lento) linear; }
+@media (prefers-reduced-motion: reduce) { .serie.hecha .hecho-btn[data-sj-vacia]:not(#n):not(#n):not(#n) { transition: none; } }
+
+/* (521) El descanso carga la serie que toca: la fila se va llenando de izquierda a derecha (un lavado del acento, bajo su
+   filo de siempre); (522) y su visto lleva el aro del descanso, que se cierra cuando te toca */
+.serie.siguiente[data-sj-descansa]:not(.hecha):not(#n):not(#n):not(#n) {
+  background-image: linear-gradient(var(--oklab,) 90deg, var(--morado) 0 var(--filo-marca), transparent var(--filo-marca)), linear-gradient(var(--oklab,) 90deg, var(--acento-a16) 0 calc(var(--sj-d, 0) * 100%), transparent calc(var(--sj-d, 0) * 100%));
+}
+.serie.siguiente[data-sj-descansa]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn::after,
+.serie.siguiente[data-sj-toca]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn::after {
+  content: ""; position: absolute; inset: calc(var(--esp-6) * -1); padding: var(--filo-marca); border-radius: calc(var(--r-s) + var(--esp-6)); pointer-events: none;
+  background: conic-gradient(var(--morado) calc(var(--sj-d, 0) * 1turn), var(--acento-a22) 0);
+  -webkit-mask: linear-gradient(var(--negro) 0 0) content-box, linear-gradient(var(--negro) 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--negro) 0 0) content-box, linear-gradient(var(--negro) 0 0); mask-composite: exclude;
+}
+.serie.siguiente[data-sj-toca]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn::after { background: var(--morado); }
+@media (prefers-reduced-motion: no-preference) {
+  .serie.siguiente[data-sj-toca]:not(.hecha):not(#n):not(#n):not(#n) .hecho-btn { animation: te-llama 1s var(--curva-casa) 2; }
+}
+@media (forced-colors: active) { .serie.siguiente[data-sj-descansa]:not(.hecha):not(#n):not(#n):not(#n) { background-image: none; } }
+
+/* (526) Pasarse del descanso, con calma: donde estaba la pastilla del descanso, una mas pequena y en tinta suave que cuenta
+   hacia arriba. Sin rojos y sin latir */
+.sj-pasado:not(#n):not(#n):not(#n) {
+  position: fixed; z-index: var(--capa-flotante); left: 50%; transform: translateX(-50%); bottom: calc(var(--esp-16) + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: var(--esp-6); min-height: 44px; padding: var(--esp-4) var(--esp-14) var(--esp-4) var(--esp-12); border-radius: var(--r-pildora);
+  background: var(--vidrio-flota); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); border: var(--filo-fino) solid var(--borde-flota); box-shadow: var(--sombra-flotante);
+  color: var(--sobre-flota); font-size: var(--letra-16); font-weight: 650; font-variant-numeric: tabular-nums; font-stretch: var(--ancho-marcador, 78%);
+}
+.sj-pasado:not(#n):not(#n):not(#n) svg { width: var(--ico-18); height: var(--ico-18); flex: none; opacity: .6; }
+html[data-teclado] .sj-pasado:not(#n):not(#n):not(#n) { display: none; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sj-pasado:not(#n):not(#n):not(#n) { background: var(--flota); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* (531) A lo que toca: la pastilla que devuelve a la serie que toca, en el mismo sitio que la del descanso */
+.sj-toca:not(#n):not(#n):not(#n) {
+  position: fixed; z-index: var(--capa-flotante); left: 50%; transform: translateX(-50%); bottom: calc(var(--esp-16) + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: var(--esp-6); min-height: 44px; padding: var(--esp-4) var(--esp-16) var(--esp-4) var(--esp-12); border-radius: var(--r-pildora);
+  background: var(--morado); color: var(--sobre-morado); border: 0; box-shadow: var(--sombra-flotante); font-size: var(--letra-15); font-weight: 700; white-space: nowrap;
+}
+.sj-toca:not(#n):not(#n):not(#n) svg { width: var(--ico-18); height: var(--ico-18); flex: none; }
+html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sj-toca:not(#n):not(#n):not(#n), .sj-pasado:not(#n):not(#n):not(#n) { animation: sj-sube var(--mov-medio) var(--curva-llega) both; }
+}
+@keyframes sj-sube { from { transform: translate(-50%, var(--esp-12)); } }

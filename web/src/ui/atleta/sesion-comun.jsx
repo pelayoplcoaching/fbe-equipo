@@ -148,6 +148,10 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
       // (sonido, tanda 1) los avisos de dentro del descanso: a la mitad y a falta de diez segundos (si no lo dice la voz)
       const av = avisoDescanso(segundo, total);
       if (av && !(av === 'diez' && a.voz)) sonarFBE(av);
+      // (belleza 523, v0.298) tres, dos, uno, en la mano: los tres últimos segundos se sienten aunque la cuenta atrás no
+      // suene (sin la voz ni «Cuenta atrás» puestas). Donde el móvil sabe vibrar solo: en el iPhone, sin un toque del
+      // dedo no hay vibración que valga, y allí lo dicen el aro del ✓ y la luz del borde
+      if (segundo >= 1 && segundo <= 3) vibrarCorto(60);
     }
     contado.current = segundo;
   }, [segundo]);
@@ -231,6 +235,23 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   const ponerRetraso = (el) => { if (el && !el.dataset.retraso) { el.dataset.retraso = '1'; el.style.animationDelay = `${retrasoRespira((Date.now() - inicioR) / 1000)}s`; } };
   const R = 88, C = 2 * Math.PI * R;
   const frac = total ? Math.min(1, quedan / total) : 0;
+  // (belleza 521 y 522, v0.298) El descanso se ve donde vas a tocar: la serie que toca se va llenando de izquierda a derecha
+  // y su ✓ lleva el aro del descanso; al acabar, el ✓ llama una vez. Es un indicador de estado: avanza a saltos (cada
+  // cuarto de segundo, como el reloj) y solo se toca esa fila. En el modo enfoque no hay fila que marcar.
+  const filaQueToca = useRef(null);
+  const soltarFila = () => { const f = filaQueToca.current; if (f) { f.style.removeProperty('--sj-d'); f.removeAttribute('data-sj-descansa'); f.removeAttribute('data-sj-toca'); } filaQueToca.current = null; };
+  const llevado = total ? Math.round((1 - frac) * 400) / 400 : 0;
+  useEffect(() => {
+    if (clase.includes('en-enfoque') || typeof document === 'undefined') return;
+    const f = document.querySelector('.sesion-vista .serie.siguiente:not(.hecha)');
+    if (filaQueToca.current && filaQueToca.current !== f) soltarFila();
+    if (!f) return;
+    filaQueToca.current = f;
+    f.style.setProperty('--sj-d', String(llevado));
+    f.toggleAttribute('data-sj-descansa', quedan > 0);
+    f.toggleAttribute('data-sj-toca', quedan <= 0);
+  });
+  useEffect(() => soltarFila, []);
   const este = () => ({ fin, total, prioridad, texto, voz, aviso, tras, inicio: inicioR, empuje, cambia, ultimoEj, ...(pausado ? { pausa, pausadoEn } : {}) });
   const ajustar = (s) => {
     alCambiar(ajustarDescanso(este(), s));
