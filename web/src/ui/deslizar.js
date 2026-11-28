@@ -11,7 +11,7 @@ import { sinMovimiento } from './transiciones.js';
 import { vibrar } from './hapticos.js';
 import { soloBotones } from './ajustes.js';
 
-export const SIN_DESLIZAR = '.grafica-caja, .selector-chips, .semanas-tabs, .filtros-muro, .tira-fotos, .tm-lista, .pestanas, .chat-busqueda-tipos, .dias-deslizar, .galeria-pista, .reloj-descanso, .entrada-menu, .paso, .segmentos, input, textarea, select, video, [data-sin-deslizar], .velo, [aria-modal="true"]';
+export const SIN_DESLIZAR = '.grafica-caja, .selector-chips, .semanas-tabs, .filtros-muro, .tira-fotos, .tm-lista, .pestanas, .chat-busqueda-tipos, .dias-deslizar, .galeria-pista, .reloj-descanso, .entrada-menu, .pista, .paso, .segmentos, input, textarea, select, video, [data-sin-deslizar], .velo, [aria-modal="true"]';
 
 const UMBRAL = 56;          // px de recorrido que bastan
 // (belleza 346, v0.285) Sin instalar, el navegador usa los bordes de la pantalla para ir atrás y adelante (Safari):

@@ -61,6 +61,18 @@ console.log('638 · Las cifras del perfil cuentan');
     'las tres cifras de arriba suben hasta su valor al entrar (la pieza de siempre: su texto de verdad, para el lector de pantalla, desde el principio)');
 }
 
+console.log('624 · El antes y el hoy de tus fotos, con imán');
+{
+  const cf = leer('web/src/ui/CompararFotos.jsx');
+  const m = cf.match(/export const IMANES = [^\n]+\nexport const imanCorte = [^\n]+/);
+  const { imanCorte } = m ? new Function(`${m[0].replace(/export /g, '')}; return { imanCorte };`)() : {};
+  check(!!m && [47, 50, 53].every((v) => imanCorte(v) === 50) && imanCorte(46) === 46 && imanCorte(54) === 54 && imanCorte(2) === 0 && imanCorte(98) === 100 && imanCorte(30) === 30,
+    'la barra encaja en el centro y en los dos extremos cuando queda a tres puntos o menos; el resto del recorrido, libre');
+  check(cf.includes("onInput={(e) => { const crudo = Number(e.currentTarget.value), v = dedo.current ? imanCorte(crudo) : crudo; if (v !== corte && dedo.current && IMANES.includes(v)) vibrar('elegir'); setCorte(v); }} />")
+    && cf.includes('onPointerDown={() => { dedo.current = true; }} onPointerUp={() => { dedo.current = false; }} onPointerCancel={() => { dedo.current = false; }}'),
+    'el imán es del dedo (con las flechas del teclado, la barra va punto a punto) y, al encajar, un toque en la mano');
+}
+
 console.log('Los estilos');
 {
   const sinCom = css.replace(/\/\*[\s\S]*?\*\//g, '');

@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.304': {
+    // (belleza 501-650, lo último de K y L: los medidores que se giran, las pistas que se apartan y el imán de las fotos)
+    atleta: [
+      'En Comidas, toca uno de los tres medidores y pasan de lo que llevas a lo que te queda.',
+      'Las pistas de ayuda se apartan con el dedo: deslízalas a la derecha (su botón sigue ahí).',
+      'En Progreso, al comparar dos fotos, la barra encaja en el centro y en los extremos.',
+    ],
+  },
   '0.303': {
     // (belleza 501-650, segunda parte de las tandas J, K y L: la comida, la semana y el perfil)
     atleta: [

@@ -271,7 +271,7 @@ function TotalesDia({ entradas, plan, porToma = null }) {
   return (
     <div class="pila-xs totales-menu">
       {/* v0.50: el mismo día que en Hoy: la barra de kcal y los anillos de macros */}
-      <MacrosDia reg={t} obj={obj} titulo="En el menú de este día"
+      <MacrosDia reg={t} obj={obj} titulo="En el menú de este día" gira
         envolver={porToma && porToma.length > 1 ? (barra, m) => <BarraPorTomas barra={barra} tramos={porToma} {...m} /> : null} />
       {plan?.kcal_descanso != null && <span class="mini terciario">Objetivo de día de entreno; los de descanso, {fmtKcal(plan.kcal_descanso)} kcal.</span>}
       {t.conDatos < t.total && <span class="mini terciario">{t.total - t.conDatos === 1 ? 'Una comida' : `${t.total - t.conDatos} comidas`} sin kcal no cuentan.</span>}

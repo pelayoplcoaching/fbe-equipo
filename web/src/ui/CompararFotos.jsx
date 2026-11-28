@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, Hoja, Segmentos, Cargando } from './comunes.jsx';
 import { fmtCorta, diasEntre } from '../logica/fechas.js';
 import { num } from '../logica/calculos.js';
 import { cambiosEntreFotos } from '../logica/progreso-visual-2.js';
+import { vibrar } from './hapticos.js';
 
 // Antes y después: dos fotos de progreso lado a lado o una encima de otra con un deslizador.
 // fotos: archivos de tipo foto_progreso (de más reciente a más antigua o al revés: se ordenan aquí)
@@ -35,6 +36,10 @@ function Tira({ fotos, urls, elegida, alElegir, etiqueta }) {
 }
 
 const POSES = [['frente', 'Frente'], ['perfil', 'Perfil'], ['espalda', 'Espalda']];
+// (belleza 624) El antes y el hoy, con imán: la barra que los separa encaja en el centro y en los extremos (a tres puntos
+// o menos), con un toque en la mano al encajar
+export const IMANES = [0, 50, 100];
+export const imanCorte = (v) => IMANES.find((m) => Math.abs(v - m) <= 3) ?? v;
 
 // (v0.204) cuerpo: { pesos, medidas }: debajo, el cambio de peso (tendencia) y de medidas entre las dos fotos
 export function CompararFotos({ fotos, alCerrar, cuerpo = null }) {
@@ -51,6 +56,8 @@ export function CompararFotos({ fotos, alCerrar, cuerpo = null }) {
   };
   const [modo, setModo] = useState('deslizador');
   const [corte, setCorte] = useState(50);
+  // (el imán es del dedo: con las flechas del teclado, la barra va punto a punto y no se queda pegada)
+  const dedo = useRef(false);
   const fa = orden.find((f) => f.id === antes), fd = orden.find((f) => f.id === despues);
   const dias = fa && fd ? Math.abs(diasEntre(fa.fecha, fd.fecha)) : 0;
   const listas = fa && fd && urls[fa.id] && urls[fd.id];
@@ -75,7 +82,8 @@ export function CompararFotos({ fotos, alCerrar, cuerpo = null }) {
               <span class="comparar-etq izq mini">Antes</span><span class="comparar-etq der mini">Después</span>
             </div>
             <input type="range" min="0" max="100" step="1" value={corte} class="rep-tiempo" aria-label="Cuánto se ve de la foto de antes" aria-valuetext={`${corte} % de la foto de antes`}
-              onInput={(e) => setCorte(Number(e.currentTarget.value))} />
+              onPointerDown={() => { dedo.current = true; }} onPointerUp={() => { dedo.current = false; }} onPointerCancel={() => { dedo.current = false; }}
+              onInput={(e) => { const crudo = Number(e.currentTarget.value), v = dedo.current ? imanCorte(crudo) : crudo; if (v !== corte && dedo.current && IMANES.includes(v)) vibrar('elegir'); setCorte(v); }} />
           </div>
         )}
         {fa && fd && <p class="peq secundario num">{fa.id === fd.id ? 'Es la misma foto: elige otra abajo.' : `${dias} días entre una y otra (${Math.round(dias / 7)} semanas).`}</p>}

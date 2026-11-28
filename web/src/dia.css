@@ -60,3 +60,14 @@
   .dias-menu.kd-rellena:not(#n):not(#n):not(#n) .cumple .punto-dia { animation: kd-cae var(--mov-lento) var(--curva-rebote) backwards; animation-delay: calc(var(--kd-i, 0) * var(--mov-instante)); }
 }
 @keyframes kd-cae { from { transform: translateY(calc(var(--esp-14) * -1)) scale(.6); } }
+
+/* (578, v0.304) Los tres medidores del menu se giran: un toque pasa de lo que llevas a lo que te queda. El boton ocupa lo
+   que ocupaba el medidor (misma rejilla); al girar, la cifra entra con un salto (una vez por toque; quieta con "reducir
+   movimiento") */
+.kd-gira:not(#n):not(#n):not(#n) { display: grid; justify-items: center; gap: var(--esp-2); width: 100%; min-width: 0; padding: 0; border: 0; border-radius: var(--r-10); background: none; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .kd-gira:not(#n):not(#n):not(#n) .kd-cambia { animation: kd-cambia var(--mov-breve) var(--curva-rebote) both; } }
+@keyframes kd-cambia { from { transform: scale(.6); } }
+
+/* (566, v0.304) Las pistas se apartan con el dedo: van con el, hacia la derecha, y al pasar el punto se quitan (su boton
+   sigue ahi). De arriba abajo se desplaza la pagina, como siempre. */
+.pista:not(#n):not(#n):not(#n) { touch-action: pan-y; }

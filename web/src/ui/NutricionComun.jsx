@@ -1,6 +1,7 @@
 // Piezas de nutrición que comparten el atleta y el coach: el plan en una tarjeta, las barras de macros y la
 // gráfica de lo comido cada día frente a lo que tocaba.
-import { useId } from 'preact/hooks';
+import { useId, useState } from 'preact/hooks';
+import { vibrar } from './hapticos.js';
 import { useAncho, Icono, DegradadoAro, useRaspado, CajaGrafica } from './comunes.jsx';
 import { fmtCorta, fmtConDia, diasEntre } from '../logica/fechas.js';
 import { NOMBRE_FASE, fmtKcal, kcalMediaPlan } from '../logica/nutricion.js';
@@ -38,7 +39,10 @@ export function BarraMacro({ nombre, valor, objetivo, color, unidad = 'g' }) {
 // Un día de nutrición (v0.50): la barra de kcal (comido, objetivo y lo que queda o lo que se ha pasado) y un anillo por
 // macro con su valor y su objetivo. Cada cifra va escrita: el color ayuda, pero no es lo único que lo dice.
 // reg: lo apuntado ese día; obj: su objetivo (objetivoDelDia). Lo usan Hoy del atleta, su menú y la ficha del coach.
-export function MacrosDia({ reg, obj, titulo = null, envolver = null }) {
+export function MacrosDia({ reg, obj, titulo = null, envolver = null, gira = false }) {
+  // (belleza 578) en el menú de Comidas, los tres medidores se giran: un toque pasa de lo que llevas a lo que te queda
+  // (cuántas veces se han girado: impar, lo que queda; y desde la primera, la cifra entra con su salto)
+  const [giros, setGiros] = useState(0);
   const m = macrosDia(reg, obj);
   if (!m) return null;
   const k = m.kcal;
@@ -66,7 +70,7 @@ export function MacrosDia({ reg, obj, titulo = null, envolver = null }) {
       </div>
       {m.macros.length > 0 && (
         <ul class="anillos-macro">
-          {m.macros.map((x) => <AnilloMacro key={x.id} x={x} />)}
+          {m.macros.map((x) => <AnilloMacro key={x.id} x={x} resto={gira && giros % 2 === 1} girado={giros > 0} alGirar={gira ? () => { vibrar('elegir'); setGiros((n) => n + 1); } : null} />)}
         </ul>
       )}
     </div>
@@ -77,13 +81,17 @@ export function MacrosDia({ reg, obj, titulo = null, envolver = null }) {
 const VASO = 'M15 8 H49 L44.5 54 Q44 58 40 58 H24 Q20 58 19.5 54 Z';
 // el líquido hasta su nivel (f, de 0 a 1), con las paredes del vaso
 const liquido = (f) => { const y = 58 - 50 * f, l = 15 + ((Math.min(54, y) - 8) / 46) * 4.5; return `M${l} ${y} H${64 - l} L44.5 54 Q44 58 40 58 H24 Q20 58 19.5 54 Z`; };
-function AnilloMacro({ x }) {
+function AnilloMacro({ x, resto = false, girado = false, alGirar = null }) {
   const R = 26, C = 2 * Math.PI * R;
   const f = Math.min(1, x.frac);
   const deg = `aro-${useId()}`;
-  return (
-    <li class={`anillo-macro m-${x.id} ${x.estado}`}>
-      <span class="anillo-macro-dibujo" role="img" aria-label={`${x.nombre}: ${x.valor == null ? 'sin apuntar' : `${num(x.valor, 0)} de ${num(x.objetivo, 0)} g`}`}>
+  // (578) lo que queda hasta el objetivo (o lo que sobra), con las palabras de la barra de kcal: «quedan» y «de más»
+  // (con las dos cifras ya redondeadas, como se ven: 236 de 225 son 11 de más, no 10)
+  const dif = x.valor == null ? null : Math.round(x.objetivo) - Math.round(x.valor);
+  const ver = resto && dif != null;
+  const dentro = (
+    <>
+      <span class="anillo-macro-dibujo" role="img" aria-label={`${x.nombre}: ${x.valor == null ? 'sin apuntar' : ver ? (dif >= 0 ? `quedan ${num(dif, 0)} g` : `${num(-dif, 0)} g de más`) : `${num(x.valor, 0)} de ${num(x.objetivo, 0)} g`}`}>
         {x.id === 'proteina' ? (
           // (belleza 187) la proteína, como un vaso que se llena: el líquido en un tinte de su color, con su filo (el dibujo
           // lleva su estilo dentro: en la hoja de estilos pesaría al abrir)
@@ -98,10 +106,15 @@ function AnilloMacro({ x }) {
             {x.valor != null && f > 0 && <circle class="lleno" style={{ stroke: `url(#${deg})` }} cx="32" cy="32" r={R} stroke-dasharray={C} stroke-dashoffset={C * (1 - f)} transform="rotate(-90 32 32)" />}
           </svg>
         )}
-        <span class="anillo-macro-v num" aria-hidden="true">{x.valor == null ? '—' : num(x.valor, 0)}</span>
+        <span class={`anillo-macro-v num${girado ? ' kd-cambia' : ''}`} key={ver ? 'r' : 'v'} aria-hidden="true">{x.valor == null ? '—' : ver ? num(Math.abs(dif), 0) : num(x.valor, 0)}</span>
       </span>
       <span class="anillo-macro-nombre" aria-hidden="true">{x.nombre}</span>
-      <span class="anillo-macro-obj num" aria-hidden="true">de {num(x.objetivo, 0)} g</span>
+      <span class="anillo-macro-obj num" aria-hidden="true">{ver ? (dif >= 0 ? 'g quedan' : 'g de más') : `de ${num(x.objetivo, 0)} g`}</span>
+    </>
+  );
+  return (
+    <li class={`anillo-macro m-${x.id} ${x.estado}`}>
+      {alGirar ? <button type="button" class="kd-gira" aria-pressed={resto ? 'true' : 'false'} onClick={alGirar}>{dentro}</button> : dentro}
     </li>
   );
 }

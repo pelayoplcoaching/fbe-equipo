@@ -7255,6 +7255,17 @@ if (parte('v0.303: la comida y la semana')) try {
   console.log('  ✗ la comida y la semana (v0.303):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (belleza 501-650; v0.304) Los medidores del menú que se giran (de lo que llevas a lo que te queda) y las pistas que se
+// apartan con el dedo
+if (parte('v0.304: los medidores y las pistas')) try {
+  const { probarToque } = await import('./e2e-toque.mjs');
+  await probarToque({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los medidores y las pistas (v0.304):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

@@ -71,7 +71,7 @@ console.log('577 · La barra de kcal se abre por comidas');
   const dia = { desayuno: [{ kcal: 400.4 }, { kcal: 230.3 }], comida: [{ kcal: 656 }], merienda: [{ kcal: null }], cena: [] };
   check(JSON.stringify(kcalPorToma(dia, ['desayuno', 'comida', 'merienda', 'cena'])) === '[{"toma":"desayuno","kcal":631},{"toma":"comida","kcal":656}]' && kcalPorToma().length === 0,
     'las kcal de cada comida, en su orden y redondeadas; las que no tienen kcal apuntadas no salen');
-  check(nut.includes('export function MacrosDia({ reg, obj, titulo = null, envolver = null }) {') && nut.includes('{(envolver || ((x) => x))(') && nut.includes('</span>, { escala, texto })}'),
+  check(nut.includes('export function MacrosDia({ reg, obj, titulo = null, envolver = null, gira = false }) {') && nut.includes('{(envolver || ((x) => x))(') && nut.includes('</span>, { escala, texto })}'),
     'la barra de siempre se puede envolver (Hoy y el resto no cambian: sin envoltura, sale igual)');
   check(com.includes('envolver={porToma && porToma.length > 1 ? (barra, m) => <BarraPorTomas barra={barra} tramos={porToma} {...m} /> : null} />') && com.includes('porToma={kcalPorToma(delDia, tomas)}'),
     'en el menú de Comidas, con dos comidas o más con kcal, la barra se puede abrir');
@@ -98,6 +98,33 @@ console.log('585 · El plato vacío');
   const com = leer('web/src/ui/ComidasComun.jsx');
   check(com.includes('<span class="mini terciario kd-plato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><circle cx="12" cy="12" r="5.4" /></svg>Nada todavía</span>'),
     'la comida sin nada apuntado lleva su plato dibujado (decorativo) junto al texto de siempre');
+}
+
+console.log('578 · Los tres medidores se giran');
+{
+  const nut = leer('web/src/ui/NutricionComun.jsx'), com = leer('web/src/ui/ComidasComun.jsx');
+  check(nut.includes('export function MacrosDia({ reg, obj, titulo = null, envolver = null, gira = false }) {') && nut.includes("resto={gira && giros % 2 === 1} girado={giros > 0} alGirar={gira ? () => { vibrar('elegir'); setGiros((n) => n + 1); } : null} />")
+    && com.includes('<MacrosDia reg={t} obj={obj} titulo="En el menú de este día" gira') && !leer('web/src/ui/atleta/Nutricion.jsx').includes(' gira') && !leer('web/src/ui/coach/NutricionCoach.jsx').includes(' gira'),
+    'solo en el menú de Comidas (en «Nutrición de hoy» los medidores van dentro de su botón, y al coach no le cambian)');
+  check(nut.includes('const dif = x.valor == null ? null : Math.round(x.objetivo) - Math.round(x.valor);') && nut.includes("ver ? (dif >= 0 ? `quedan ${num(dif, 0)} g` : `${num(-dif, 0)} g de más`)") && nut.includes("{ver ? (dif >= 0 ? 'g quedan' : 'g de más') : `de ${num(x.objetivo, 0)} g`}"),
+    'lo que queda sale de las dos cifras tal como se ven (236 de 225 son 11 de más), con las palabras de la barra de kcal: «quedan» y «de más»');
+  check(nut.includes("{alGirar ? <button type=\"button\" class=\"kd-gira\" aria-pressed={resto ? 'true' : 'false'} onClick={alGirar}>{dentro}</button> : dentro}") && nut.includes("<span class={`anillo-macro-v num${girado ? ' kd-cambia' : ''}`} key={ver ? 'r' : 'v'} aria-hidden=\"true\">"),
+    'cada medidor es un botón con su estado; la cifra entra con su salto solo después del primer giro (al abrir la pantalla, nada)');
+  check(css.includes('.kd-gira:not(#n):not(#n):not(#n) { display: grid; justify-items: center; gap: var(--esp-2); width: 100%; min-width: 0; padding: 0; border: 0;') && css.includes('@media (prefers-reduced-motion: no-preference) { .kd-gira:not(#n):not(#n):not(#n) .kd-cambia { animation: kd-cambia var(--mov-breve) var(--curva-rebote) both; } }'),
+    'el botón ocupa lo que ocupaba el medidor (misma rejilla) y el salto es solo con movimiento');
+}
+
+console.log('566 · Las pistas se apartan con el dedo');
+{
+  const com = leer('web/src/ui/comunes.jsx');
+  check(com.includes('export const APARTAR_PX = 64;') && com.includes('<div class="pista" role="note" {...apartar(() => setVista(true))}>') && com.includes('<button type="button" class="pista-cerrar" onClick={() => setVista(true)}>'),
+    'deslizar la pista a la derecha hace lo mismo que su «Entendido», que sigue ahí');
+  check(com.includes("if (dx < 12 || dx < Math.abs(dy) * 1.4) { if (Math.abs(dy) > 12) apartando = null; return; }") && com.includes("onPointerDown: (e) => { apartando = e.pointerType === 'mouse' || soloBotones() ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, va: false, dx: 0 }; },")
+    && com.includes("if (!sinMovimiento()) e.currentTarget.style.transform = `translateX(${Math.max(0, Math.round(dx))}px)`;"),
+    'solo con el dedo (con el ratón, arrastrar sobre un texto es seleccionarlo) y solo un gesto claramente horizontal; con «Solo botones», nada; con «reducir movimiento», no se mueve bajo el dedo');
+  check(com.includes("onPointerUp: (e) => { const g = apartando; fin(e.currentTarget); if (g?.va && g.dx >= APARTAR_PX) { vibrar('hecho'); alHecho(); } },") && !com.includes("from './deslizar.js'")
+    && leer('web/src/ui/deslizar.js').includes('.entrada-menu, .pista, .paso, .segmentos,') && css.includes('.pista:not(#n):not(#n):not(#n) { touch-action: pan-y; }'),
+    'al soltar pasado el punto se quita, con su toque; el gesto de cambiar de pestaña o de semana no empieza en una pista; y no trae al arranque el módulo de los gestos');
 }
 
 console.log('Los estilos');

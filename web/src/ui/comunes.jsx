@@ -1750,6 +1750,34 @@ export function TresLineas({ children, como = 'span', clase = 'peq', mas = 'Leer
   );
 }
 
+// (belleza 566) Una pista se aparta con el dedo: deslizarla a la derecha hace lo mismo que su «Entendido» (que sigue ahí).
+// Solo con el dedo y solo un gesto claramente horizontal (de arriba abajo se desplaza la página); con «Solo botones», nada; con «reducir
+// movimiento», no se mueve bajo el dedo (se quita igual al soltar). Va aquí, en pequeño, y no con el gesto de las filas
+// (ui/deslizar.js): ese módulo no viaja al abrir la app.
+export const APARTAR_PX = 64;
+let apartando = null;
+const apartar = (alHecho) => {
+  const fin = (el) => { el.style.transform = ''; apartando = null; };
+  return {
+    // (con el ratón no: arrastrar sobre un texto es seleccionarlo)
+    onPointerDown: (e) => { apartando = e.pointerType === 'mouse' || soloBotones() ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, va: false, dx: 0 }; },
+    onPointerMove: (e) => {
+      const g = apartando;
+      if (!g || g.id !== e.pointerId) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.va) {
+        if (dx < 12 || dx < Math.abs(dy) * 1.4) { if (Math.abs(dy) > 12) apartando = null; return; }
+        g.va = true;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* sin captura: sigue igual */ }
+      }
+      g.dx = dx;
+      if (!sinMovimiento()) e.currentTarget.style.transform = `translateX(${Math.max(0, Math.round(dx))}px)`;
+    },
+    onPointerUp: (e) => { const g = apartando; fin(e.currentTarget); if (g?.va && g.dx >= APARTAR_PX) { vibrar('hecho'); alHecho(); } },
+    onPointerCancel: (e) => fin(e.currentTarget),
+  };
+};
+
 // Una pista corta la primera vez que se ve una pantalla (se cierra con «Entendido» y no vuelve). Para que la app,
 // con todo lo que hace, se entienda sola.
 export function Pista({ id, children, icono = 'pregunta' }) {
@@ -1757,7 +1785,7 @@ export function Pista({ id, children, icono = 'pregunta' }) {
   const t = useTresLineas(vista);
   if (vista) return null;
   return (
-    <div class="pista" role="note">
+    <div class="pista" role="note" {...apartar(() => setVista(true))}>
       <Icono n={icono} />
       <div class="pista-texto">
         <p ref={t.ref} class={t.corta ? 'corta' : undefined}>{children}</p>

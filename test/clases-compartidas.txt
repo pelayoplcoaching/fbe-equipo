@@ -779,7 +779,7 @@ pildora-subida: diseno.css estilos.css
 pip-lleno: diseno.css estilos.css
 pip-vacio: diseno.css estilos.css
 pips: diseno.css estilos.css
-pista: ambas-b.css diseno.css estilos.css visual.css
+pista: ambas-b.css dia.css diseno.css estilos.css visual.css
 pista-cerrar: ambas-a.css diseno.css pulido.css
 pista-mas: diseno.css pulido.css
 placa: diseno.css estilos.css
