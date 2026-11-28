@@ -90,6 +90,8 @@ const CLAVE_MODO_ATLETA = 'fbe-modo-atleta';
 const leerModoAtleta = () => { try { return localStorage.getItem(CLAVE_MODO_ATLETA) === '1'; } catch { return false; } };
 const guardarModoAtleta = (v) => { try { if (v) localStorage.setItem(CLAVE_MODO_ATLETA, '1'); else localStorage.removeItem(CLAVE_MODO_ATLETA); } catch { /* */ } };
 
+// (belleza 783, v0.302) lo que dura un aviso con botón («Deshacer», «Quitar»…): su filo de abajo lo va contando (avisos.css)
+export const TOAST_ACCION_MS = 6000;
 export function App({ backend, api, cola }) {
   const [estado, setEstado] = useState({ fase: 'cargando' });
   const [toast, setToast] = useState(null);
@@ -107,7 +109,7 @@ export function App({ backend, api, cola }) {
   useEffect(() => {
     if (!toast) return undefined;
     setToastFuera(false);
-    const ms = toast.accion ? 6000 : toast.tipo === 'error' || toast.tipo === 'record' ? 5000 : 2800;
+    const ms = toast.accion ? TOAST_ACCION_MS : toast.tipo === 'error' || toast.tipo === 'record' ? 5000 : 2800;
     const t = setTimeout(() => setToastFuera(true), ms);
     const t2 = setTimeout(() => setToast(null), ms + 180);
     return () => { clearTimeout(t); clearTimeout(t2); };
@@ -379,7 +381,7 @@ export function App({ backend, api, cola }) {
       {estado.fase === 'coach' || estado.fase === 'atleta' ? vista : <main>{vista}</main>}
       {/* (belleza 193) con el nombre de su app (antes decía siempre «FBE Equipo») */}
       <AvisoVersion nombre={estado.fase === 'atleta' && esPorSuCuenta(estado.atleta) ? 'FBE Esencial' : 'FBE Equipo'} />
-      {toast && <div class={`toast ${toast.tipo === 'error' || toast.tipo === 'record' ? toast.tipo : ''}${toastFuera ? ' saliendo' : ''}`} role="status" key={toast.id}>{toast.tipo === 'record' && <Icono n="trofeo" />}{toast.tipo === 'error' && <Icono n="alerta" />}{toast.tipo !== 'record' && toast.tipo !== 'error' && <Icono n="hecho" />}{toast.texto}
+      {toast && <div class={`toast ${toast.tipo === 'error' || toast.tipo === 'record' ? toast.tipo : ''}${toastFuera ? ' saliendo' : ''}${toast.accion ? ' av-cuenta' : ''}`} style={toast.accion ? { '--av-ms': `${TOAST_ACCION_MS}ms` } : undefined} role="status" key={toast.id}>{toast.tipo === 'record' && <Icono n="trofeo" />}{toast.tipo === 'error' && <Icono n="alerta" />}{toast.tipo !== 'record' && toast.tipo !== 'error' && <Icono n="hecho" />}{toast.texto}
         {toast.accion && <button class="toast-accion" onClick={() => { const a = toast.accion; setToast(null); a.fn(); }}>{toast.accion.texto}</button>}</div>}
     </Ctx.Provider>
   );

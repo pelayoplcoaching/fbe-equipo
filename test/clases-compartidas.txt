@@ -1067,7 +1067,7 @@ tm-item: diseno.css estilos.css
 tm-lista: diseno.css equipo-belleza.css estilos.css
 tm-nuevo: diseno.css estilos.css
 tm-vacio: equipo-belleza.css estilos.css
-toast: color-capa.css diseno.css estilos.css pulido.css
+toast: avisos.css color-capa.css diseno.css estilos.css pulido.css
 toast-accion: diseno.css estilos.css
 toca-hoy: belleza.css diseno.css estilos.css
 tocada: diseno.css vista-c.css

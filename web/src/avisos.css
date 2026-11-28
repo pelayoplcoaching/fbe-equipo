@@ -1,0 +1,9 @@
+/* (belleza 751-800, tanda O; v0.302) Cuando no hay nada, tarda o falla: vacios, cargas, errores, avisos y hojas. Clases
+   av-, con el triple :not(#n). Nada se mueve sin parar. */
+
+/* (783) Deshacer, con su cuenta atras: el aviso que lleva boton ensena en su filo de abajo el tiempo que le queda (lo que
+   dura lo pone App.jsx en --av-ms). Es un indicador de estado: se vacia una vez. Con reducir movimiento, el filo entero,
+   quieto */
+.toast.av-cuenta:not(#n):not(#n):not(#n)::after { content: ""; position: absolute; left: var(--esp-16); right: var(--esp-16); bottom: var(--esp-4); height: var(--filo-medio); border-radius: var(--r-pildora); background: currentColor; opacity: .45; transform-origin: left center; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .toast.av-cuenta:not(#n):not(#n):not(#n)::after { animation: av-cuenta var(--av-ms, 6s) linear both; } }
+@keyframes av-cuenta { to { transform: scaleX(0); } }
