@@ -27,3 +27,11 @@
    ambas-h.css; aqui solo cambia su color) */
 .tu-dia .fila-dia.hecho:not(#n):not(#n):not(#n) { background-image: linear-gradient(var(--ok), var(--ok)); }
 @media (forced-colors: active) { .tu-dia .fila-dia.hecho:not(#n):not(#n):not(#n) { background-image: linear-gradient(Highlight, Highlight); } }
+
+/* (558) Ahora: junto al nombre de la comida que toca a esta hora (Tu menu de hoy), una marca fina con el acento */
+.kd-ahora:not(#n):not(#n):not(#n) { display: inline-block; margin-left: var(--esp-8); padding: 0 var(--esp-8); border-radius: var(--r-pildora); background: var(--acento-a12); color: var(--morado); font-size: var(--letra-11); font-weight: 700; line-height: 1.6; letter-spacing: 0; text-transform: none; vertical-align: baseline; }
+@media (forced-colors: active) { .kd-ahora:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid CanvasText; } }
+
+/* (557) Lo siguiente, encima de la barra: la capsula de la sesion (.hoy-a-mano), con lo proximo de Tu dia; su boton, redondo
+   y solo con la flecha */
+.hoy-a-mano.kd-sigue:not(#n):not(#n):not(#n) .kd-sigue-ir { width: 40px; padding: 0; justify-content: center; }

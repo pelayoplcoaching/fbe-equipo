@@ -36,6 +36,11 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
   const tomas = ordenarTomas([...(recetario.datos?.tomas || []), ...deHoy.map((e) => e.toma)]);
   const susTomas = recetario.datos?.tomas || [];
   const tomaAhora = tomaDeLaHora(new Date().getHours(), susTomas) || susTomas[0] || 'comida';
+  // (belleza 558 ◆, v0.300) «Ahora»: la comida que toca a esta hora, si está en el menú de hoy y le queda algo sin comer,
+  // lleva una marca fina junto a su nombre. No cambia el orden.
+  const conEntradas = tomas.filter((x) => deHoy.some((e) => e.toma === x));
+  const deEstaHora = tomaDeLaHora(new Date().getHours(), conEntradas);
+  const tomaMarcada = deEstaHora && deHoy.some((e) => e.toma === deEstaHora && !e.hecho) ? deEstaHora : null;
   const platos = conPlatos && (
     <>
       <BotonesPlato clase="en-hoy" alFoto={() => setPlato('foto')} alFuera={() => setPlato('fuera')} />
@@ -67,7 +72,7 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
           <ul class="lista">
             {tomas.filter((x) => deHoy.some((e) => e.toma === x)).map((x) => (
               <li key={x} class="panel-pad pila-xs">
-                <span class="etq">{NOMBRE_TOMA[x]}</span>
+                <span class="etq">{NOMBRE_TOMA[x]}{x === tomaMarcada && <span class="kd-ahora">Ahora</span>}</span>
                 {deHoy.filter((e) => e.toma === x).map((e) => (
                   <div class={`entrada-menu ${e.hecho ? 'hecha' : ''}`} key={e.id}>
                     <button type="button" class="casilla-redonda" aria-pressed={e.hecho ? 'true' : 'false'} aria-label={`${e.texto}: ${e.hecho ? 'comida' : 'sin comer'}`} onClick={() => marcar(e)}>{e.hecho && <Icono n="hecho" />}</button>

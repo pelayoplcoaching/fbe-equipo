@@ -274,6 +274,8 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   );
 }
 
+// (belleza 553) lo que tarda la fila recién cumplida en irse al final (lo justo para ver su ✓ asentarse)
+export const BAJA_TRAS_MS = 1300;
 // (belleza 570 ◆, v0.300) «Mañana»: a partir de las nueve de la noche, una fila fina con la sesión que tienes prevista para
 // mañana (si has puesto día a tus sesiones) y su dibujo. Tocarla la enseña, como desde «Tu semana».
 export const MANANA_DESDE_H = 21;
@@ -319,6 +321,38 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
   const fecha = new Date().toDateString();   // (con la app abierta de un día para otro, la lista nueva se ordena de nuevo)
   if (dia.datos && orden.current?.fecha !== fecha) orden.current = Object.assign(ordenDia(dia.datos), { fecha });
   const items = dia.datos && colocarDia(dia.datos, orden.current);
+  // (belleza 553 ◆, v0.300) Lo hecho baja: la fila que se acaba de cumplir con la pantalla abierta se asienta con su ✓ y, al
+  // poco, viaja al final de la lista, con las demás hechas; arriba queda lo que falta. Si en ese rato se toca la lista, no
+  // se mueve (nada salta bajo el dedo): se recoloca al volver a entrar. Con «reducir movimiento», cambia de sitio sin viaje.
+  const lista = useRef(null), viaje = useRef(null);
+  const [, recolocar] = useState(0);
+  useEffect(() => {
+    if (!dia.datos || !orden.current) return undefined;
+    const nuevo = ordenDia(dia.datos);
+    if (nuevo.join() === colocarDia(dia.datos, orden.current).map((x) => x.id).join()) return undefined;
+    if (!Object.values(recien.current).some((t) => Date.now() - t < 4000)) return undefined;
+    const el = lista.current;
+    let tocada = false;
+    const alTocar = () => { tocada = true; };
+    el?.addEventListener('pointerdown', alTocar, { passive: true });
+    const t = setTimeout(() => {
+      if (tocada || !lista.current) return;
+      viaje.current = new Map([...lista.current.children].map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
+      orden.current = Object.assign(nuevo, { fecha: orden.current.fecha });
+      recolocar((n) => n + 1);
+    }, BAJA_TRAS_MS);
+    return () => { clearTimeout(t); el?.removeEventListener('pointerdown', alTocar); };
+  });
+  useLayoutEffect(() => {
+    const de = viaje.current;
+    viaje.current = null;
+    if (!de || !lista.current || sinMovimiento()) return;
+    for (const li of lista.current.children) {
+      const y0 = de.get(li.dataset.id);
+      const d = y0 == null ? 0 : y0 - li.getBoundingClientRect().top;
+      if (Math.abs(d) > 1) try { li.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } catch { /* sin animaciones: ya está en su sitio */ }
+    }
+  });
   // (belleza 554 ◆, v0.300) El día redondo: al cerrar la última con la pantalla abierta (no si ya lo estaba al llegar), la
   // mano lo celebra una vez. El aro y el sello pasan a dorado (dia.css)
   const redondo = !!(items && items.length && resumenDia(items)?.todo);
@@ -348,6 +382,9 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
     else if (x.accion === 'cuestionario') abrirCuestionario();
     else if (x.accion === 'tarea') api.tareas(atleta.id).then((l) => setTarea(l.find((t) => t.id === x.tareaId) || null));
   };
+  // (belleza 557 ◆, v0.300) lo siguiente que toca, para la cápsula de encima de la barra: la primera fila pendiente, salvo
+  // que hoy haya sesión por empezar (entonces la cápsula es la de la sesión)
+  const sigueDia = items.some((x) => x.id === 'sesion' && x.estado === 'toca') ? null : items.find((x) => x.estado === 'toca') || null;
   return (
     <section class="panel tu-dia" aria-label="Tu día">
       <div class="panel-pad separa">
@@ -362,9 +399,9 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
           <button class="btn-texto" aria-expanded={verHecho} onClick={() => setVerHecho(!verHecho)}>{verHecho ? 'Ocultar' : 'Ver lo de hoy'}</button>
         </div>
       )}
-      {(!r?.todo || verHecho) && <ul class="lista">
+      {(!r?.todo || verHecho) && <ul class="lista" ref={lista}>
         {items.map((x) => (
-          <li key={x.id}>
+          <li key={x.id} data-id={x.id}>
             <button class={`fila-dia ${x.estado}${Date.now() - (recien.current[x.id] || 0) < 1500 ? ' recien' : ''}`} data-tipo={x.accion === 'tarea' ? 'tarea' : x.id} onClick={() => ir(x)}>
               <span class={`dia-marca${x.estado !== 'hecho' && hayImagen(imagenIcono(x.icono || ICONO_DIA[x.id] || 'hoy')) ? ' con-img' : ''}`} aria-hidden="true">{x.estado === 'hecho' ? <Icono n="hecho" /> : <><Icono n={x.icono || ICONO_DIA[x.id] || 'hoy'} /><CapaIcono n={x.icono || ICONO_DIA[x.id] || 'hoy'} /></>}</span>
               <span class="pila-xs"><span class={x.estado === 'hecho' ? 'tachado' : ''}>{x.texto}</span><span class="mini terciario">{sinTuCoach(x.detalle, atleta)}</span></span>
@@ -376,6 +413,8 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
         ))}
       </ul>}
       <Pista id="tu-dia">Esta lista es lo que te toca hoy. Lo demás de esta pantalla es detalle: puedes mirarlo o no.</Pista>
+      {/* (belleza 557 ◆) sin sesión por empezar (ese día manda su cápsula, BarraEmpezar), lo siguiente de la lista queda a mano */}
+      {sigueDia && <LoSiguiente key={sigueDia.id} item={sigueDia} ir={() => ir(sigueDia)} />}
       {tarea && <HojaTarea tarea={tarea} salud={salud} alCerrar={() => setTarea(null)} alCambiar={() => dia.recargar(true)}
         darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }} />}
     </section>
@@ -405,6 +444,31 @@ function BarraEmpezar({ nombre, empezada, abrir }) {
         </button>
       )}
     </>
+  );
+}
+
+// (belleza 557 ◆, v0.300) Lo siguiente, encima de la barra: cuando «Tu día» ya se ha ido por arriba (al bajar por Hoy), una
+// cápsula como la de la sesión lleva lo próximo de la lista; tocarla hace lo mismo que su fila. Con un navegador automático
+// solo sale si la prueba lo pide («fbe-probar-siguiente»): las pruebas de siempre bajan por Hoy sin contar con ella.
+const pideSiguiente = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-siguiente') === '1'; } catch { return true; } };
+function LoSiguiente({ item, ir }) {
+  const [fuera, setFuera] = useState(false);
+  useEffect(() => {
+    const lista = document.querySelector('.tu-dia');
+    if (!lista || typeof IntersectionObserver === 'undefined' || !pideSiguiente()) return undefined;
+    // (con el margen de abajo sin fin, «no se ve» solo puede ser «se ha ido por arriba»: así vale también cuando se llega
+    // de un salto, sin pasar por delante de la lista; un vigilante solo avisa cuando cambia)
+    const o = new IntersectionObserver(([x]) => setFuera(!x.isIntersecting), { rootMargin: '0px 0px 100000px 0px' });
+    o.observe(lista);
+    return () => o.disconnect();
+  }, []);
+  useMarcaPagina('hay-a-mano', fuera);
+  if (!fuera) return null;
+  return (
+    <button class="hoy-a-mano kd-sigue" onClick={ir} aria-label={`Tu día: ${item.texto}`}>
+      <span class="hoy-a-mano-texto"><span class="mini">Tu día</span><strong>{item.texto}</strong></span>
+      <span class="hoy-a-mano-ir kd-sigue-ir" aria-hidden="true"><Icono n="derecha" /></span>
+    </button>
   );
 }
 

@@ -15,6 +15,16 @@ console.log('552 · El hilo se llena');
     'el tramo del hilo de cada fila hecha pasa al verde (el hilo es el de siempre: solo cambia su color)');
 }
 
+console.log('553 · Lo hecho baja');
+{
+  check(hoy.includes('export const BAJA_TRAS_MS = 1300;') && hoy.includes('if (!Object.values(recien.current).some((t) => Date.now() - t < 4000)) return undefined;') && hoy.includes('orden.current = Object.assign(nuevo, { fecha: orden.current.fecha });'),
+    'solo lo que se acaba de cumplir con la pantalla abierta: al poco de su ✓, la lista se reordena (lo pendiente arriba, lo hecho al final)');
+  check(hoy.includes("el?.addEventListener('pointerdown', alTocar, { passive: true });") && hoy.includes('if (tocada || !lista.current) return;'),
+    'si en ese rato se toca la lista, no se mueve: nada salta bajo el dedo');
+  check(hoy.includes('if (!de || !lista.current || sinMovimiento()) return;') && hoy.includes("li.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420,") && hoy.includes('<li key={x.id} data-id={x.id}>'),
+    'cada fila viaja desde donde estaba hasta su sitio nuevo (una vez); con «reducir movimiento», sin viaje');
+}
+
 console.log('554 · El día redondo');
 {
   check(hoy.includes('const redondo = !!(items && items.length && resumenDia(items)?.todo);') && hoy.includes("if (eraRedondo.current === false && redondo) vibrar('celebrar');"),
@@ -23,6 +33,25 @@ console.log('554 · El día redondo');
     'la lista se recoge en una línea con su sello, «Día redondo», y debajo lo que ya decía');
   check(css.includes('.tu-dia .anillo-dia.todo .lleno:not(#n):not(#n):not(#n) { stroke: var(--oro); }') && css.includes('.kd-sello { border-radius: 50%; background: var(--medalla); color: var(--oro-700);'),
     'el aro y el sello, en dorado (con los colores de las medallas, que tienen su versión de noche)');
+}
+
+console.log('557 · Lo siguiente, encima de la barra');
+{
+  check(hoy.includes("const sigueDia = items.some((x) => x.id === 'sesion' && x.estado === 'toca') ? null : items.find((x) => x.estado === 'toca') || null;") && hoy.includes('{sigueDia && <LoSiguiente key={sigueDia.id} item={sigueDia} ir={() => ir(sigueDia)} />}'),
+    'la primera fila pendiente de «Tu día», salvo que hoy haya sesión por empezar (ese día la cápsula es la de la sesión); tocarla hace lo mismo que su fila');
+  check(hoy.includes("const o = new IntersectionObserver(([x]) => setFuera(!x.isIntersecting), { rootMargin: '0px 0px 100000px 0px' });") && hoy.includes("useMarcaPagina('hay-a-mano', fuera);") && hoy.includes('<button class="hoy-a-mano kd-sigue" onClick={ir} aria-label={`Tu día: ${item.texto}`}>'),
+    'sale cuando la lista se ha ido por arriba (también si se llega de un salto), sin escuchar el desplazamiento, y el final de Hoy le deja su hueco; con las palabras que ya había («Tu día» y el nombre de la fila)');
+  check(hoy.includes("const pideSiguiente = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-siguiente') === '1'; } catch { return true; } };"),
+    'en las pruebas automáticas, solo si la prueba la pide');
+}
+
+console.log('558 · Ahora');
+{
+  const menu = leer('web/src/ui/atleta/MenuHoy.jsx');
+  check(menu.includes('const deEstaHora = tomaDeLaHora(new Date().getHours(), conEntradas);') && menu.includes('const tomaMarcada = deEstaHora && deHoy.some((e) => e.toma === deEstaHora && !e.hecho) ? deEstaHora : null;'),
+    'la comida que toca por la hora (con las franjas que ya usa la app), solo si está en el menú de hoy y le queda algo sin comer');
+  check(menu.includes('<span class="etq">{NOMBRE_TOMA[x]}{x === tomaMarcada && <span class="kd-ahora">Ahora</span>}</span>') && menu.includes('{tomas.filter((x) => deHoy.some((e) => e.toma === x)).map((x) => ('),
+    'lleva su marca, «Ahora», junto a su nombre; el orden de las comidas no cambia');
 }
 
 console.log('570 · Mañana');
