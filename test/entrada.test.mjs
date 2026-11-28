@@ -135,7 +135,7 @@ console.log('363 · Mientras se ve la portada, la app adelanta trabajo');
 
 console.log('367 y 368 · El trazado del lobo, una sola vez; y sin salto de letra');
 {
-  check(veces(spriteLobo, LOBO_D) === 1 && veces(marcadoPortada, LOBO_D) === 1 && veces(marcadoPortada, 'href="#fbe-lobo"') === 2 && spriteLobo.includes('pathLength="1"'), 'la portada dibuja el lobo con el trazado que ya va en la página');
+  check(veces(spriteLobo, LOBO_D) === 1 && veces(marcadoPortada, LOBO_D) === 1 && veces(marcadoPortada, 'href="#fbe-lobo"') === 5 && spriteLobo.includes('pathLength="1"'), 'la portada dibuja el lobo con el trazado que ya va en la página (v0.297: cinco usos del mismo trazado: el trazo, la cabeza, su sombra, el pelo y el recorte de los ojos)');
   const css = estiloPortada({ fuente: "@font-face{font-family:'Archivo Variable';font-display:block;src:url(x)}" });
   check(css.startsWith("<style>\n@font-face{font-family:'Archivo Variable';font-display:block") && leer('scripts/build.mjs').includes(".replace('font-display:swap', 'font-display:block')") && leer('web/index.html').includes('rel="preload" href="fonts/archivo-latin.woff2"'),
     'la portada lleva su letra y la espera (ya se precarga): el nombre no cambia de letra a media portada');
@@ -185,7 +185,7 @@ console.log('371 · La luna, con su fase de verdad');
   }
   check(mal === 0, 'la misma luna que el cielo de Hoy, sesenta noches seguidas');
   const css = estiloPortada();
-  check(css.includes('html[data-cielo=noche] #portada .portada-luna b{-webkit-mask-image:radial-gradient(ellipse 51% 51% at calc(50% + var(--luna-ilum,1)*var(--luna-lado,1)*104%) 50%') && css.includes('html[data-luna=llena] #portada .portada-luna b{-webkit-mask-image:none;mask-image:none}'),
+  check(css.includes('html[data-cielo=noche] #portada .portada-luna b{-webkit-mask-image:radial-gradient(ellipse 56% 56% at calc(50% + var(--luna-ilum,1)*var(--luna-lado,1)*104%) 50%,transparent 82%,#000 100%)') && css.includes('html[data-luna=llena] #portada .portada-luna b{-webkit-mask-image:none;mask-image:none}'),
     'la fase recorta el disco (solo de noche); llena, entera y con más resplandor');
 }
 
@@ -521,6 +521,34 @@ console.log('\n493-500 · El remate de la tanda I (v0.296)');
     '(495) con la bienvenida encima, lo que late en Hoy se para (y lo suyo no: se mira por su atributo, sin nombrar su clase en el arranque)');
   check(leer('web/src/diseno.css').includes('html.hay-bienvenida .banda-conexion.sin-red svg { animation-play-state: paused; }'), '(495) y el icono de «Sin conexión», también');
   check(/\.bdia \.ini-tiempo:not\(#n\):not\(#n\):not\(#n\) \{[^}]*margin-top: var\(--esp-8\);/.test(ini), '(495) el dibujo de «Cuánto tiempo», con su aire encima');
+}
+
+console.log('\nv0.297 · El logo definitivo: los iconos y el emblema de la carga');
+{
+  const { icono, pestana, ARCHIVOS, PESTANAS, GLIFOS } = await import('../scripts/iconos.mjs');
+  const { readFileSync, existsSync } = await import('node:fs');
+  const medida = (f) => { const b = readFileSync(raiz(`web/iconos/${f}`)); return b.subarray(1, 4).toString() === 'PNG' ? b.readUInt32BE(16) : 0; };
+  check(ARCHIVOS.length === 15 && ARCHIVOS.every(([f, px]) => existsSync(raiz(`web/iconos/${f}`)) && medida(f) === px) && ARCHIVOS.filter(([f]) => f.startsWith('atajo-')).length === 7 && Object.keys(GLIFOS).length === 6,
+    'los quince PNG salen de un solo guion (el icono de las dos apps, el de Android y los siete atajos), cada uno a su medida');
+  check(PESTANAS.every(([f, o]) => leer(`web/iconos/${f}`) === pestana(o)) && veces(pestana(), LOBO_D) === 1 && !pestana().includes('<filter') && pestana().length < 14000,
+    'el de la pestaña (icono.svg y esencial.svg): la cabeza sola, con el trazado una vez, sin filtros y ligero');
+  const svg = icono({ tema: 'equipo' }), es = icono({ tema: 'esencial' });
+  check(veces(svg, 'cx="512" cy="512.0" r="420.0"') > 3 && svg.replace(/id="q\d+/g, '').length === es.replace(/id="q\d+/g, '').length && svg !== es,
+    'la luna, centrada en el icono y al 82 % de su ancho; FBE Esencial sale de la misma geometría (solo cambian los colores)');
+  check(icono({ zona: 0.84 }).includes('r="352.8"') && icono({ glifo: 'sesion', talla: 'pequena' }).includes(GLIFOS.sesion) && !/<g fill="url\(#q\d+w\)">/.test(icono({ glifo: 'sesion', talla: 'pequena' })) && /<g fill="url\(#q\d+w\)">/.test(icono()),
+    'en Android, la luna dentro del círculo que siempre se ve; los atajos, la misma luna con su dibujo en vez del lobo');
+  const b = leer('scripts/build.mjs'); const css = estiloPortada();
+  check(!b.includes("icono('icono.svg'") && !b.includes("icono('esencial.svg'") && b.includes("icono('icono-512.png', '512x512', 'any'), icono('icono-maskable-512.png', '512x512', 'maskable')"),
+    'los .svg (la pestaña) ya no van en la lista de iconos del móvil');
+  check(OJOS_LOBO[0][0] === 487.5 && OJOS_LOBO[1][0] === 767.5 && OJOS_LOBO.every((o) => o[1] === 585.5) && veces(marcadoPortada, 'fill="url(#pl-i)"') === 2 && marcadoPortada.includes('<use href="#fbe-lobo" fill="url(#pl-o)"/>') && marcadoPortada.includes('<clipPath id="pl-c"><use href="#fbe-lobo" clip-rule="evenodd"/></clipPath>'),
+    'en la carga, la cabeza es un cuerpo sólido (el mismo trazado, sin huecos) y cada ojo va en su cuenca, recortado por el dibujo');
+  check(css.includes('#portada .portada-luna{position:absolute;left:50%;top:45.97%;width:132.4%;') && css.includes('#portada .portada-luna b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle closest-side,transparent 90.5%,') && css.includes('#portada .portada-luna::after{content:"";position:absolute;inset:-7%;')
+    && css.includes('@media (max-height:620px){#portada .portada-luna::after{display:none}}') && css.includes('html[data-ligero] #portada .portada-lobo-sombra{display:none}'),
+    'la luna de la carga: centrada en la mirada, con su limbo de luz (que sigue la fase), su corona fina (fuera en pantallas bajas) y sin la sombra del pelo en los móviles lentos');
+  const { NOVEDADES } = await import(raiz('web/src/novedades.js'));
+  const fr = NOVEDADES['0.297']?.atleta || [];
+  check(fr.length === 3 && fr.every((x) => x.length <= 140) && /^En el móvil/.test(fr[0]) && /^Al abrir la app/.test(fr[1]) && /^En el iPhone/.test(fr[2]) && /No hace falta/.test(fr[2]),
+    '«Novedades» lo cuenta en tres frases; la del iPhone no pide quitar la app (se perdería lo guardado en ese móvil)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
