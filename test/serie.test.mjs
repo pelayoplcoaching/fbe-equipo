@@ -64,6 +64,17 @@ console.log('533 y 542 · Por dónde vas');
     '«Terminar sesión» dice lo que falta, desde la primera serie hecha y hasta completar las pautadas');
 }
 
+console.log('506 · Antes de marcar, ya sabes cómo vas');
+{
+  check(fila.includes("if (hecha || !activa || !ultima || ultima.reps == null) return null;") && fila.includes("return dk !== 0 ? { en: 'kg', que: dk > 0 ? 'mas' : 'menos' } : dr !== 0 ? { en: 'reps', que: dr > 0 ? 'mas' : 'menos' } : { en: 'kg', que: 'igual' };"),
+    'solo en la serie que se está apuntando y con una última vez: primero mandan los kilos; con los mismos, las repeticiones; si todo es igual, «igual»');
+  check(fila.includes("const VAS = { mas: 'M12 5.5l7.5 12.5h-15z', igual: 'M6.5 9.25h11M6.5 14.75h11', menos: 'M12 18.5l7.5-12.5h-15z' };") && fila.includes('<span class={`sj-vas sj-vas-${vas.que}`} aria-hidden="true">')
+    && css.includes('.sj-vas.sj-vas-mas:not(#n):not(#n):not(#n) { background: var(--ok); border-color: var(--ok); color: var(--hoja); }') && !/\.sj-vas-menos[^{]*\{[^}]*(?:--error|--mal|--rojo)/.test(css),
+    'con forma además de color (triángulo arriba, dos rayas, triángulo abajo): más, en verde; menos, en tinta (bajar no es un fallo); es un adorno para el lector de pantalla');
+  check(fila.includes('<span class="sj-celda-reps">') && css.includes('.sj-celda-reps:not(#n):not(#n):not(#n) { position: relative; display: block; min-width: 0; }'),
+    'las repeticiones van en su caja, como los kilos, para poder llevar la marca en su esquina');
+}
+
 console.log('537 · La pantalla, bloqueada');
 {
   check(extras.includes('export const BLOQUEAR_MS = 600;') && /--mov-pausado:\s*\.6s/.test(leer('web/src/sistema.css')) && css.includes('.sj-crono[data-sj-llena]:not(#n):not(#n):not(#n)::after { transform: scaleX(1); transition: transform var(--mov-pausado) linear; }'),

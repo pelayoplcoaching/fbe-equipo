@@ -104,3 +104,15 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 @keyframes sj-pista { 40% { transform: translateX(var(--esp-28)); } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sj-bloqueo-caja:not(#n):not(#n):not(#n) { background: var(--flota); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--borde); } }
 @media (forced-colors: active) { .sj-via:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid CanvasText; } .sj-pomo:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid ButtonText; } }
+
+/* (506) Antes de marcar, ya sabes como vas: en la serie que se esta apuntando, una marca pequena en la esquina de los kilos
+   (o de las repeticiones) con forma y color: mas (triangulo hacia arriba, verde), igual (dos rayas) o menos (triangulo
+   hacia abajo, en tinta: bajar no es un fallo). Las repeticiones van en su caja, como los kilos, para poder llevarla */
+.sj-celda-reps:not(#n):not(#n):not(#n) { position: relative; display: block; min-width: 0; }
+.sj-vas:not(#n):not(#n):not(#n) { position: absolute; top: calc(var(--esp-8) * -1); left: calc(var(--esp-4) * -1); display: grid; place-items: center; width: var(--ico-18); height: var(--ico-18); border-radius: 50%; pointer-events: none; background: var(--hoja); border: var(--filo-fino) solid var(--linea); color: var(--tinta-2); }
+.sj-vas:not(#n):not(#n):not(#n) svg { width: var(--ico-12); height: var(--ico-12); fill: currentColor; stroke: none; }
+.sj-vas.sj-vas-igual:not(#n):not(#n):not(#n) svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.sj-vas.sj-vas-mas:not(#n):not(#n):not(#n) { background: var(--ok); border-color: var(--ok); color: var(--hoja); }
+@media (prefers-reduced-motion: no-preference) { .sj-vas:not(#n):not(#n):not(#n) { animation: sj-vas-sale var(--mov-breve) var(--curva-rebote) both; } }
+@keyframes sj-vas-sale { from { transform: scale(.4); } }
+@media (forced-colors: active) { .sj-vas:not(#n):not(#n):not(#n) { background: Canvas; color: CanvasText; border-color: CanvasText; } }

@@ -30,6 +30,8 @@ import { ejeGesto, estadoDeslizar, cruceUmbral, sigueLarga, LARGA_MS } from '../
 
 const fmt = (v, d) => (v == null ? '' : num(v, d));
 export const QUITAR_MS = 500;   // (513) lo que hay que mantener pulsado el ✓ de una serie hecha para quitarla
+// (506) las tres formas de «cómo vas»: más, igual y menos que la última vez
+const VAS = { mas: 'M12 5.5l7.5 12.5h-15z', igual: 'M6.5 9.25h11M6.5 14.75h11', menos: 'M12 18.5l7.5-12.5h-15z' };
 const mismoNum = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(Number(a) - Number(b)) < 1e-9);
 
 export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false, pendiente, guardar, quitar, nombre, barra, record, tipo = null, anterior = null, ultima = null,
@@ -264,6 +266,18 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
   // (tras un deslizamiento o una pulsación larga, el clic que viene detrás no cuenta: ni marca ni enfoca otra cosa)
   const alClicCaptura = (e) => { if (Date.now() < bloquearClic.current) { e.preventDefault(); e.stopPropagation(); } };
 
+  // (belleza 506, v0.298) Antes de marcar, ya sabes cómo vas: en la serie que estás apuntando, una marca pequeña junto a los
+  // kilos (o junto a las repeticiones, si los kilos son los mismos) dice si es más, igual o menos que esa misma serie la
+  // última vez. Con forma (un triángulo hacia arriba, dos rayas o un triángulo hacia abajo) además del color. Es un adorno:
+  // lo que cuenta ya lo dice la tira de «La última vez».
+  const vas = (() => {
+    if (hecha || !activa || !ultima || ultima.reps == null) return null;
+    const v = valoresDe();
+    if (v.reps == null) return null;
+    const dk = Math.round(((Number(v.kg) || 0) - (Number(ultima.kg) || 0)) * 100) / 100, dr = Number(v.reps) - Number(ultima.reps);
+    return dk !== 0 ? { en: 'kg', que: dk > 0 ? 'mas' : 'menos' } : dr !== 0 ? { en: 'reps', que: dr > 0 ? 'mas' : 'menos' } : { en: 'kg', que: 'igual' };
+  })();
+  const marcaVas = (en) => (vas && vas.en === en ? <span class={`sj-vas sj-vas-${vas.que}`} aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={VAS[vas.que]} /></svg></span> : null);
   const etiquetaRpe = `RPE de la serie ${numero}${propuesta.rpe != null ? ` (objetivo ${num(propuesta.rpe)})` : ''}`;
   const pista = (propuesta.rpe != null ? `→ ${num(propuesta.rpe)}` : 'RPE');
   const serieTxt = tipo === 'top' ? 'Serie top' : tipo === 'backoff' ? `Back-off, serie ${numero}` : `Serie ${numero}`;
@@ -284,10 +298,14 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
               placeholder={fmt(propuesta.kg, 2) || '–'} onInput={(e) => escribir('kg', e.currentTarget.value)} autoComplete="off"
               onFocus={alEntrar('kg')} onBlur={alSalir('kg')} onKeyDown={alTecla('kg')} />
             {anterior != null && <span class="peso-anterior" aria-hidden="true" title="Tu peso de la última vez en esta serie"><small>ant.</small> {num(anterior, 2)}</span>}
+            {marcaVas('kg')}
           </span>
+          <span class="sj-celda-reps">
           <input ref={refs.reps} class={`celda ${campo === 'reps' ? 'en-teclado' : ''}`} inputMode={app ? 'none' : 'numeric'} enterKeyHint="done" aria-label={`${porTiempo ? 'Segundos' : 'Repeticiones'} de la serie ${numero}`} value={reps}
             placeholder={fmt(propuesta.reps, 0) || '–'} onInput={(e) => escribir('reps', e.currentTarget.value)} autoComplete="off"
             onFocus={alEntrar('reps')} onBlur={alSalir('reps')} onKeyDown={alTecla('reps')} />
+            {marcaVas('reps')}
+          </span>
           {app ? (
             <button ref={refs.rpe} type="button" data-rpe={rpe === '' || rpe == null ? undefined : Math.floor(Number(rpe))} class={`rpe rpe-boton ${propuesta.rpe != null && rpe === '' ? 'rpe-objetivo' : ''} ${campo === 'rpe' ? 'en-teclado' : ''}`}
               aria-label={`${etiquetaRpe}: ${rpe === '' || rpe == null ? 'sin poner' : num(rpe)}`} aria-expanded={campo === 'rpe' ? 'true' : 'false'}
