@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.302': {
+    // (remates de las tandas L, N y O: el emblema por dentro, la cuenta de los avisos con botón y «Gestos», al día)
+    atleta: [
+      'Arriba, junto al nombre de la app, el lobo es ya el del icono nuevo.',
+      'En los avisos de abajo que llevan botón («Quitar», «Deshacer»), una raya cuenta el tiempo que te queda para tocarlo.',
+      'En Ajustes, en «Gestos», están los dos nuevos de la sesión: quitar una serie y bloquear la pantalla.',
+    ],
+  },
   '0.301': {
     // (belleza 501-650, tanda L, primera parte: la mano)
     atleta: [

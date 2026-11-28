@@ -7233,6 +7233,16 @@ if (parte('v0.301: la mano')) try {
   console.log('  ✗ la mano (v0.301):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (tandas L, N y O; v0.302) Remates: el emblema por dentro, la cuenta del aviso con botón y «Gestos», al día
+if (parte('v0.302: remates')) try {
+  const { probarRemates } = await import('./e2e-remates.mjs');
+  await probarRemates({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ remates (v0.302):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

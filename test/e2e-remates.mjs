@@ -1,0 +1,72 @@
+// (tandas L, N y O; v0.302) Remates, de punta a punta:
+//   · (708 y 730) la marca de la cabecera es el emblema del icono nuevo, y FBE Esencial lleva el suyo;
+//   · (783) el aviso con botón enseña en su filo el tiempo que le queda;
+//   · (644) los gestos nuevos de la sesión están en la lista de Ajustes.
+//   Suelta:  npm run build && FBE_PARTES=137 node test/e2e.test.mjs
+import { irAAjustes } from './secciones.mjs';
+
+export async function probarRemates({ navegador, check, base = 'http://localhost:4174' }) {
+  const abrir = async (demo, quien) => {
+    const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    const p = await ctx.newPage();
+    const errores = [];
+    p.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
+    await p.goto(`${base}/?${demo}`);
+    await p.getByRole('button', { name: quien }).first().click();
+    await p.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(800);
+    for (let i = 0; i < 6; i++) { const d = p.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
+    return { ctx, p, errores };
+  };
+  const hasta = async (p, fn, ms = 6000) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await fn().catch(() => false)) return true; await p.waitForTimeout(100); } return !!(await fn().catch(() => false)); };
+  const marca = (p) => p.evaluate(async () => {
+    const img = document.querySelector('.cabecera .marca img, .marca img');
+    if (!img) return null;
+    await img.decode?.().catch(() => {});
+    return { src: img.src.slice(0, 40), huella: img.src.length + ':' + img.src.slice(-24), ancho: img.naturalWidth, alto: img.naturalHeight, visto: Math.round(img.getBoundingClientRect().width), oculta: img.getAttribute('aria-hidden') };
+  });
+
+  console.log('  El emblema, por dentro');
+  const eq = await abrir('demo', /Ana López/);
+  const mEq = await marca(eq.p);
+  check(!!mEq && mEq.src.startsWith('data:image/webp;base64,') && mEq.ancho === 80 && mEq.alto === 80 && mEq.visto === 28 && mEq.oculta === 'true', `(708) la marca de la cabecera es el emblema nuevo, a 80 px para verse nítida a 28 (${JSON.stringify(mEq)})`);
+
+  console.log('  El aviso con botón cuenta lo que le queda');
+  await eq.p.locator('.tab', { hasText: 'Hoy' }).click();
+  await eq.p.locator('.hero-dia').getByRole('button', { name: /Empezar sesión|Continuar sesión/ }).click();
+  await eq.p.locator('.portada-sesion, .ejercicio').first().waitFor();
+  if (await eq.p.locator('.portada-sesion').count()) await eq.p.locator('.portada-empezar').getByRole('button', { name: 'Empezar', exact: true }).click();
+  await eq.p.locator('.ejercicio').first().waitFor();
+  if (await eq.p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).count()) await eq.p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).click();
+  for (let i = 0; i < 4; i++) { if (!(await eq.p.locator('[role=dialog]').last().isVisible().catch(() => false))) break; await eq.p.keyboard.press('Escape'); await eq.p.waitForTimeout(200); }
+  const ej = eq.p.locator('.ejercicio').first();
+  await ej.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
+  await eq.p.waitForTimeout(500);
+  await ej.getByRole('button', { name: 'Quitar la serie 1' }).click();
+  const toast = eq.p.locator('.toast');
+  check(await hasta(eq.p, async () => (await toast.locator('.toast-accion').count()) === 1), '(un aviso con botón: «Quitar»)');
+  const t = await toast.evaluate((el) => ({ clase: el.classList.contains('av-cuenta'), ms: el.style.getPropertyValue('--av-ms'), anim: getComputedStyle(el, '::after').animationName, dura: getComputedStyle(el, '::after').animationDuration, veces: getComputedStyle(el, '::after').animationIterationCount }));
+  check(t.clase && t.ms === '6000ms' && t.anim === 'av-cuenta' && t.dura === '6s' && t.veces === '1', `(783) su filo de abajo se vacía una vez, en lo mismo que dura el aviso (${JSON.stringify(t)})`);
+  await ej.getByRole('button', { name: 'Marcar la serie 2 como hecha' }).click().catch(() => {});
+  const sinBoton = await eq.p.evaluate(() => { const el = document.querySelector('.toast'); return !el || !el.classList.contains('av-cuenta') || !!el.querySelector('.toast-accion'); });
+  check(sinBoton, '(783) un aviso sin botón no lleva cuenta');
+  check(eq.errores.length === 0, `sin errores${eq.errores.length ? `: ${eq.errores.slice(0, 2).join(' | ')}` : ''}`);
+  await eq.ctx.close();
+
+  console.log('  «Gestos», al día');
+  const aj = await abrir('demo', /Ana López/);
+  await irAAjustes(aj.p);
+  await aj.p.getByRole('button', { name: /^Gestos/ }).first().click();
+  const hoja = aj.p.getByRole('dialog', { name: 'Gestos' });
+  await hoja.waitFor({ timeout: 8000 });
+  const tg = await hoja.textContent();
+  check(/Quitar una serie hecha/.test(tg) && /El reloj de la sesión/.test(tg) && /desliza para desbloquear/.test(tg), '(644) los dos gestos nuevos de la sesión, en la lista, cada uno con su botón');
+  check(await aj.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '(644) la lista cabe a 390 px');
+  await aj.ctx.close();
+
+  const es = await abrir('demo=esencial', /Tomás/);
+  const mEs = await marca(es.p);
+  check(!!mEs && mEs.src.startsWith('data:image/webp;base64,') && mEs.huella !== mEq?.huella && mEs.ancho === 80, '(730) FBE Esencial lleva su propio emblema (el de su icono), distinto del de FBE Equipo');
+  check(es.errores.length === 0, `sin errores en FBE Esencial${es.errores.length ? `: ${es.errores.slice(0, 2).join(' | ')}` : ''}`);
+  await es.ctx.close();
+}
