@@ -7,6 +7,15 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { irASeccion } from './secciones.mjs';
 
+// El toque en el título solo suelta el foco. Si hay más de un título a la vista (pasó en el servidor con la v0.297 y no
+// aquí), se dice cuáles son y se sigue con el primero.
+async function soltarFoco(p) {
+  const hs = await p.locator('h1').evaluateAll((xs) => xs.map((h) => `${h.textContent.trim().slice(0, 40)} <${[h.parentElement, h.parentElement?.parentElement, h.parentElement?.parentElement?.parentElement].map((n) => (n ? `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ''}.${String(n.className?.baseVal ?? n.className).split(' ').slice(0, 3).join('.')}` : '')).join(' < ')}>`));
+  if (hs.length !== 1) console.log(`    (aviso: ${hs.length} títulos h1 a la vez: ${JSON.stringify(hs)})`);
+  await p.locator('h1').first().click();
+}
+
+
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 export async function probarRevision191({ navegador, check, base = 'http://localhost:4174', capturas = null }) {
@@ -101,7 +110,7 @@ export async function probarRevision191({ navegador, check, base = 'http://local
     await filtro.click();
 
     // 9: el teclado
-    await p.locator('h1').click();
+    await soltarFoco(p);
     await p.keyboard.press('j');
     check(await hasta(async () => (await filas().first().getAttribute('class')).includes('rev-cursor')), 'con J se señala al primero');
     await p.keyboard.press('j'); await p.keyboard.press('k');
