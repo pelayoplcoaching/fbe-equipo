@@ -63,8 +63,11 @@ import { readFileSync } from 'node:fs';
 // (v0.285: código otra vez a 610 comprimido, el de la v0.270: el trazado del lobo ya no viaja en el código; la app lo lee
 // del index.html, donde va una vez escondido (loboD() en ui/lobo-trazo.js): 12 KB menos, 6 comprimidos. Tras las tres
 // tandas de 201-350, el arranque pesa menos que antes de empezarlas: 1778 KB y 607 comprimidos, frente a 1783 y 610)
+// (app de iPhone, rama app-ios: código a 611 comprimido: ui/nativo.js, lo que hace que la web sepa que va dentro de la app
+// y se porte como instalada, y el paso de la vibración a la nativa, tienen que estar desde el primer instante; lo demás
+// de la app de iPhone va en su trozo. Revisar al unirla a main)
 const PRESUPUESTO = {
-  js: { crudo: 1790, gz: 610 },
+  js: { crudo: 1790, gz: 611 },
   css: { crudo: 929, gz: 164 },
 };
 

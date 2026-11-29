@@ -5,6 +5,7 @@
 // opciones y cuando algo falla (se reparte desde pulido.js, sin tocar cada pantalla).
 import { leerAjustes } from './ajustes.js';
 import { sonarFBE } from './sonido.js';
+import { esApp } from './nativo.js';
 
 // toque (v0.55): el más suave, al deslizar una burbuja hasta responder y al mantener pulsado un mensaje
 // error (pulido 6): dos golpes secos, cuando algo no se ha podido hacer
@@ -34,7 +35,8 @@ export function conIntensidad(patron, intensidad = 'normal') {
   const golpe = (ms) => Math.max(4, Math.min(400, Math.round((Number(ms) || 0) * f)));
   return Array.isArray(patron) ? patron.map((ms, i) => (i % 2 === 0 ? golpe(ms) : ms)) : golpe(patron);
 }
-export const puedeVibrar = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+// (app de iPhone) dentro de la app vibra de verdad, con el plugin nativo (ui/hapticos-nativo.js, que va aparte)
+export const puedeVibrar = () => esApp() || (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function');
 
 // (pulido 6) En iPhone, Safari no deja vibrar a las webs (no hay navigator.vibrate). Desde iOS 17.4 hay un resquicio
 // no oficial: un interruptor del sistema (<input type="checkbox" switch>) da un toque háptico al cambiar, también si
@@ -96,6 +98,7 @@ export function vibrar(que, { sonido = true } = {}) {
   else if (sonido && (que === 'aviso' || que === 'no' || que === 'error')) sonarFBE('no');
   const aj = leerAjustes();
   if (aj.hapticos === false) return false;
+  if (esApp()) { const p = PATRONES[que] ?? que; import('./hapticos-nativo.js').then((m) => m.vibrarNativo(p, aj.tacto)).catch(() => {}); return true; }
   if (puedeVibrar()) { try { return navigator.vibrate(conIntensidad(PATRONES[que] ?? que, aj.tacto)); } catch { return false; } }
   if (puedeTocarIphone()) return toqueIphone();
   return false;

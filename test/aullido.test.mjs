@@ -86,7 +86,7 @@ console.log('Cómo va enchufado');
   check(voz.includes('enSilencio(a)') && voz.includes("c.state !== 'running'"), 'el sonido respeta el horario sin sonidos y solo suena si el navegador deja (en iPhone, sin un toque, no)');
   check(ui.includes('TOPE_MS = 6000') && ui.includes('Promise.race(['), 'la portada nunca espera más de 6 s, pase lo que pase');
   check(ajustes.includes('  aullido: false,\n') && ajustes.includes('a.aullido = a.aullido === true;'), '«Aullido al abrir», apagado de serie');
-  check(pantalla.includes('{!esIOS() && <Interruptor id="aj-aullido"') && pantalla.includes("if (v) { prepararAudio(); import('./aullido-voz.js').then((m) => m.sonarAullido())"), 'el interruptor no sale en iPhone (allí no puede sonar al abrir) y al encenderlo suena una vez');
+  check(pantalla.includes('{(!esIOS() || esApp()) && <Interruptor id="aj-aullido"') && pantalla.includes("if (v) { prepararAudio(); import('./aullido-voz.js').then((m) => m.sonarAullido())"), 'el interruptor no sale en Safari del iPhone (allí no puede sonar al abrir), sí en la app, y al encenderlo suena una vez');
   check(nov.includes("'0.305': {") && nov.includes('el lobo de la portada levanta la cabeza y aúlla'), 'y sale en Novedades');
 }
 

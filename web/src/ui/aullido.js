@@ -13,6 +13,7 @@
 //     allí aúlla sin sonido, como siempre.
 import { debeAullar } from '../logica/aullido.js';
 import { leerAjustes } from './ajustes.js';
+import { esApp } from './nativo.js';
 
 const TOPE_MS = 6000; // pase lo que pase, la portada no espera más que esto
 const LLEGA_S = 1.9;  // la escena tiene que haber llegado a esto de abrirse la página (la primera vez tras actualizar viene
@@ -41,7 +42,8 @@ export function aullarSiToca() {
       oculta: document.visibilityState === 'hidden',
       automatico,
       probar: !!probar,
-      guardada: !!navigator.serviceWorker?.controller,
+      // (dentro de la app de iPhone, todo va en la propia app: siempre está guardada)
+      guardada: esApp() || !!navigator.serviceWorker?.controller,
       t: probar ? 0 : performance.now() / 1000,
     });
     if (!toca) return;

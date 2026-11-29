@@ -3,6 +3,7 @@
 import { contexto, salida } from './sonido.js';
 import { enSilencio, volumenDe } from '../logica/sonido.js';
 import { leerAjustes } from './ajustes.js';
+import { pluginNativo } from './nativo.js';
 
 const SONIDO = 'sonidos/aullido.mp3';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -12,6 +13,14 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function prepararVoz({ comprobarSilencio = true } = {}) {
   const a = leerAjustes();
   if (comprobarSilencio && enSilencio(a)) return null;
+  // (app de iPhone) dentro de la app suena con el audio nativo, que no espera al primer toque como la web; mezclado con la
+  // música y respetando el modo silencio (como «ambient» en la web)
+  const A = pluginNativo('NativeAudio');
+  if (A) {
+    try { await A.configure?.({ focus: false, background: false, ignoreSilent: false }); } catch { /* como venga */ }
+    try { await A.preload({ assetId: 'aullido', assetPath: `public/${SONIDO}`, audioChannelNum: 1, isUrl: false }); } catch { /* ya estaba cargado */ }
+    return { nativo: A, volumen: volumenDe(a, 'avisos') };
+  }
   const c = contexto();
   if (!c) return null;
   if (c.state !== 'running') {
@@ -26,7 +35,14 @@ export async function prepararVoz({ comprobarSilencio = true } = {}) {
 }
 
 // Suena dentro de «tras» segundos; devuelve cómo callarlo (con un fundido corto, sin chasquido)
-export function sonar({ c, bufer, destino, volumen }, tras) {
+export function sonar(voz, tras) {
+  if (voz.nativo) {
+    const A = voz.nativo;
+    let parado = false;
+    const t = setTimeout(() => { if (parado) return; try { A.setVolume?.({ assetId: 'aullido', volume: 0.8 * voz.volumen }); A.play({ assetId: 'aullido' }); } catch { /* sin sonido */ } }, Math.max(0, tras * 1000));
+    return () => { parado = true; clearTimeout(t); try { A.stop({ assetId: 'aullido' }); } catch { /* ya acabó */ } };
+  }
+  const { c, bufer, destino, volumen } = voz;
   const s = c.createBufferSource(); s.buffer = bufer;
   const g = c.createGain(); g.gain.value = 0.8 * volumen;
   s.connect(g); g.connect(destino);
