@@ -6,6 +6,11 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.306': {
+    // («Borrar mi cuenta»: la solicitud le llega a Pelayo y la cierra él; migración 112)
+    atleta: ['En Perfil → Cuenta, «Borrar mi cuenta»: pides que borren tu cuenta y tus datos, y puedes anularlo mientras no esté hecho.'],
+    coach: ['Cuando un atleta pide borrar su cuenta, te llega un aviso y lo cierras desde tu Cuenta.'],
+  },
   '0.305': {
     // (el aullido del lobo en la portada)
     atleta: ['La primera vez que abres la app cada día, el lobo de la portada levanta la cabeza y aúlla.'],
