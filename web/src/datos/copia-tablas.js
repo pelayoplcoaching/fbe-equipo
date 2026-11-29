@@ -55,6 +55,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   intentos_invitacion: 'los intentos fallidos de códigos de invitación: son para frenar a quien prueba códigos al azar',
   suscripciones_push: 'las direcciones de los avisos de cada móvil: cada móvil las vuelve a dar al abrir la app',
   notificaciones: 'la cola de avisos ya enviados o por enviar',
+  solicitudes_borrado: 'las solicitudes de «Borrar mi cuenta»: al cerrarlas no queda nada de la persona, y una copia la devolvería',
   errores_app: 'los errores de la app: un registro técnico que se vacía solo',
   rendimiento_app: 'los tiempos de la app: un registro técnico que se vacía solo',
   presencia: 'quién está conectado ahora mismo',

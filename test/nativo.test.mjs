@@ -143,6 +143,45 @@ console.log('Avisos del propio iPhone: el final del descanso y el permiso (datos
   check(!nat.avisaAlMovil() && typeof Notification === 'undefined', 'en la web, el aviso del descanso sigue mirando el permiso del navegador');
 }
 
+console.log('Los avisos del servidor en el iPhone: el token de Apple (datos/avisos-app.js)');
+{
+  const oidos = {}, registrados = [], borradas = [];
+  let token = 'ab'.repeat(32), quitados = 0;
+  const PushNotifications = {
+    addListener: (ev, fn) => { (oidos[ev] ||= []).push(fn); return { remove: () => { oidos[ev] = (oidos[ev] || []).filter((x) => x !== fn); } }; },
+    register: async () => { setTimeout(() => (oidos.registration || []).slice().forEach((fn) => fn({ value: token.toUpperCase() })), 5); },
+    unregister: async () => { quitados++; },
+  };
+  const LocalNotifications = { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async () => {}, cancel: async () => {} };
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { LocalNotifications, PushNotifications } };
+  const eventos = [];
+  globalThis.location = { hash: '#hoy' };
+  globalThis.window.dispatchEvent = (e) => eventos.push(e.type);
+  const av = await import('../web/src/datos/avisos-app.js');
+  const push = await import('../web/src/datos/push.js');
+  const api = { uid: () => 'u1', registrarIphone: async (t, ant) => { registrados.push([t, ant]); return 'id'; }, borrarSuscripcion: async (e) => { borradas.push(e); } };
+  check(await push.activarPush(api) === 'activadas' && registrados.length === 1 && registrados[0][0] === token && registrados[0][1] === null,
+    'al activarlas, el iPhone se apunta en Apple y la base guarda su token (en minúsculas)');
+  check((await push.suscripcionActual())?.endpoint === `apns:${token}`, 'y la hoja las ve activadas en este iPhone');
+  const viejo = token;
+  token = 'cd'.repeat(32);
+  await push.sincronizarPush(api, 'supabase');
+  check(registrados.length === 2 && registrados[1][0] === token && registrados[1][1] === viejo, 'al abrir la app, si Apple le ha cambiado el token, la base cambia el viejo por el nuevo');
+  check(await av.sincronizarApp({ ...api, uid: () => 'otra' }) === false && registrados.length === 2, 'con otra cuenta en ese iPhone, no se apunta nada a su nombre');
+  (oidos.pushNotificationActionPerformed || []).forEach((fn) => fn({ notification: { data: { url: '#mensajes' } } }));
+  check(globalThis.location.hash === '#mensajes', 'al tocar un aviso, la app abre su pantalla (#mensajes)');
+  (oidos.pushNotificationActionPerformed || []).forEach((fn) => fn({ notification: { data: { url: 'https://otra.web/' } } }));
+  (oidos.pushNotificationReceived || []).forEach((fn) => fn({}));
+  check(globalThis.location.hash === '#mensajes' && eventos.filter((t) => t === 'fbe-notificacion').length === 2, 'una dirección rara no se abre; y si llega con la app delante, la app se pone al día');
+  check((oidos.pushNotificationActionPerformed || []).length === 1, 'y se escucha una sola vez, aunque se active o se abra la app varias veces');
+  const sinApple = { ...PushNotifications, register: async () => { setTimeout(() => (oidos.registrationError || []).slice().forEach((fn) => fn({ error: 'no' })), 5); } };
+  globalThis.Capacitor.Plugins.PushNotifications = sinApple;
+  check(await av.tokenApns(2000) === null, 'si Apple no da el token (sin conexión, o en el simulador), sigue sin él');
+  globalThis.Capacitor.Plugins.PushNotifications = PushNotifications;
+  await push.desactivarPush(api);
+  check(borradas.includes(`apns:${token}`) && quitados === 1 && (await push.suscripcionActual()) === null, 'al desactivarlas: fuera de la base y de Apple, y sin marca en el móvil');
+}
+
 console.log('Cómo va enchufado');
 {
   const hap = leer('web/src/ui/hapticos.js'), aul = leer('web/src/ui/aullido.js'), voz = leer('web/src/ui/aullido-voz.js'), aj = leer('web/src/ui/Ajustes.jsx');
@@ -193,6 +232,10 @@ console.log('Salud, entrenos y avisos, enchufados');
     'cada tipo de entreno de la app tiene el suyo en Salud (la fuerza, de fuerza tradicional), con HKWorkoutBuilder');
   check(vc.includes('class ViewController: CAPBridgeViewController') && vc.includes('bridge?.registerPluginInstance(FbeSaludPlugin())') && escena.includes('window?.rootViewController = ViewController()') && guion.includes('customClass="ViewController" customModule="App"'),
     'se registra al abrir la app (su propia pantalla de Capacitor)');
+  const delegado = leer('nativa/ios/App/App/AppDelegate.swift'), config = JSON.parse(leer('nativa/capacitor.config.json'));
+  check(delegado.includes('NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)') && delegado.includes('.capacitorDidFailToRegisterForRemoteNotifications')
+    && /<key>aps-environment<\/key>\s*<string>development<\/string>/.test(ent) && config.plugins?.PushNotifications?.presentationOptions?.join() === 'badge,sound,alert',
+    'los avisos del servidor: el token de Apple llega al plugin, el permiso de avisos remotos y se ven también con la app delante');
   check(['FbeSaludPlugin.swift in Sources', 'ViewController.swift in Sources', 'PrivacyInfo.xcprivacy in Resources'].every((x) => pbx.split(x).length === 3) && pbx.split('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;').length === 3,
     'y está en el proyecto de Xcode (código, manifiesto de privacidad y permisos de Salud)');
   check(/<key>com\.apple\.developer\.healthkit<\/key>\s*<true\/>/.test(ent) && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(priv) && priv.includes('NSPrivacyCollectedDataTypeHealth') && priv.includes('NSPrivacyCollectedDataTypeFitness'),

@@ -3,14 +3,19 @@
 //   · El final del descanso: un aviso del propio móvil a la hora en que acaba (el mismo texto que manda el servidor en la
 //     web: «¡Vamos! Descanso terminado» y «Ahora: …»). Llega con la pantalla bloqueada y sin conexión. Respeta el tipo
 //     «Descanso» de Notificaciones si se ha quitado.
-//   · Activar las notificaciones en este iPhone: el permiso de avisos del sistema (datos/push.js, en la app).
-//     Pendiente (fase 2, con la clave de Apple): registrar el iPhone en APNs y apuntar su token en la base, para los
-//     avisos que manda el servidor (mensajes del coach, recordatorios…).
+//   · Activar las notificaciones en este iPhone (datos/push.js, en la app): el permiso de avisos del sistema y, para los
+//     que manda el servidor (mensajes, recordatorios…), el iPhone se apunta en APNs y la base guarda su token (migración
+//     112: registrar_iphone_push; la función enviar-notificaciones los manda a Apple). Al abrir la app se pone al día (Apple
+//     puede cambiar el token). Sin la 112 o sin APNs, siguen los avisos del propio móvil.
+//   · Al tocar un aviso del servidor, la app abre su pantalla (la misma regla que en la web, main.jsx); si llega con la app
+//     delante, la app se pone al día («fbe-notificacion»).
 import { pluginNativo, ponerPermisoAvisos, permisoAvisos } from '../ui/nativo.js';
 
 const ID_DESCANSO = 4101;   // uno solo: el de un descanso nuevo sustituye al anterior
 const CLAVE_LOCAL = 'fbe-push-v1';   // la misma marca que en la web ({ uid, endpoint }): de quién son los avisos de este móvil
 const avisos = () => pluginNativo('LocalNotifications');
+const remotos = () => pluginNativo('PushNotifications');
+const tokenDe = (m) => (typeof m?.endpoint === 'string' && m.endpoint.startsWith('apns:') ? m.endpoint.slice(5) : null);
 
 const leerMarca = () => { try { return JSON.parse(localStorage.getItem(CLAVE_LOCAL) || 'null'); } catch { return null; } };
 const guardarMarca = (m) => { try { if (m) localStorage.setItem(CLAVE_LOCAL, JSON.stringify(m)); else localStorage.removeItem(CLAVE_LOCAL); } catch { /* */ } };
@@ -44,6 +49,47 @@ export async function cancelarDescanso() {
   try { await avisos()?.cancel({ notifications: [{ id: ID_DESCANSO }] }); } catch { /* sin aviso que anular */ }
 }
 
+// ---------------------------------------------------------------- los del servidor (APNs)
+// El token del iPhone (lo da Apple al apuntarse; null si no llega en 10 s: sin conexión, o una app sin el permiso de avisos
+// remotos, como la del simulador)
+export function tokenApns(espera = 10000) {
+  const P = remotos();
+  if (!P) return Promise.resolve(null);
+  return new Promise((listo) => {
+    let hecho = false;
+    const oidos = [];
+    const fin = (v) => {
+      if (hecho) return;
+      hecho = true;
+      for (const o of oidos) Promise.resolve(o).then((h) => h?.remove?.()).catch(() => {});
+      listo(typeof v === 'string' && /^[0-9a-fA-F]{64,200}$/.test(v) ? v.toLowerCase() : null);
+    };
+    try {
+      oidos.push(P.addListener('registration', (t) => fin(t?.value)));
+      oidos.push(P.addListener('registrationError', () => fin(null)));
+      Promise.resolve(P.register()).catch(() => fin(null));
+    } catch { fin(null); }
+    setTimeout(() => fin(null), espera);
+  });
+}
+
+// Tocar un aviso abre su pantalla; si llega con la app delante, que se ponga al día. Una sola vez por visita.
+const PANTALLA = (h) => /^#[a-z]+(\/[0-9a-f-]{36})?$/.test(h) || /^#hoy\/[a-z_]{2,20}$/.test(h) || /^#videos\/[0-9a-f-]{36}(@[0-9]{1,4}(\.[0-9])?)?$/.test(h);
+let escuchando = false;
+export function escucharAvisos() {
+  const P = remotos();
+  if (escuchando || !P) return;
+  escuchando = true;
+  try {
+    P.addListener('pushNotificationActionPerformed', (a) => {
+      const h = String(a?.notification?.data?.url || '');
+      if (PANTALLA(h) && h !== location.hash) location.hash = h;
+      else window.dispatchEvent(new Event('fbe-notificacion'));
+    });
+    P.addListener('pushNotificationReceived', () => window.dispatchEvent(new Event('fbe-notificacion')));
+  } catch { escuchando = false; }
+}
+
 // ---------------------------------------------------------------- activar y desactivar en este iPhone (datos/push.js)
 // Lo que pide la hoja de Notificaciones: 'activadas', 'bloqueado' o 'cancelado'
 export async function activarApp(api) {
@@ -52,11 +98,36 @@ export async function activarApp(api) {
   const r = await L.requestPermissions().catch(() => null);
   ponerPermisoAvisos(r?.display);
   if (r?.display !== 'granted') return r?.display === 'denied' ? 'bloqueado' : 'cancelado';
-  guardarMarca({ uid: api.uid(), endpoint: 'app' });
+  escucharAvisos();
+  // (sin la 112, o si Apple no da el token, quedan los avisos del propio móvil: el final del descanso)
+  let endpoint = 'app';
+  const token = await tokenApns();
+  if (token) { try { await api.registrarIphone(token, tokenDe(leerMarca())); endpoint = `apns:${token}`; } catch { /* sin la 112 */ } }
+  guardarMarca({ uid: api.uid(), endpoint });
   return 'activadas';
 }
-export async function desactivarApp() {
+
+// Al abrir la app con la sesión dentro: si este iPhone tiene los avisos de esta cuenta, la base se queda con su token al día
+export async function sincronizarApp(api) {
+  const m = leerMarca();
+  if (!m || m.uid !== api.uid()) return false;
+  const r = await avisos()?.checkPermissions?.().catch(() => null);
+  if (r?.display) ponerPermisoAvisos(r.display);
+  if (permisoAvisos() !== 'granted') return false;
+  escucharAvisos();
+  const token = await tokenApns();
+  if (!token) return false;
+  try { await api.registrarIphone(token, tokenDe(m)); } catch { return false; }
+  guardarMarca({ uid: m.uid, endpoint: `apns:${token}` });
+  return true;
+}
+
+// Quitarlos de este iPhone (con api: también de la base; sin sesión, solo aquí)
+export async function desactivarApp(api = null) {
   await cancelarDescanso();
+  const m = leerMarca();
+  if (api && tokenDe(m)) await Promise.resolve(api.borrarSuscripcion(m.endpoint)).catch(() => {});
+  try { await remotos()?.unregister?.(); } catch { /* */ }
   guardarMarca(null);
 }
 // Activadas en este iPhone, para esta cuenta: con el permiso del sistema y la marca de quien las activó
@@ -64,5 +135,5 @@ export async function suscripcionApp(uid = null) {
   const L = avisos();
   if (L) { const r = await L.checkPermissions().catch(() => null); if (r?.display) ponerPermisoAvisos(r.display); }
   const m = leerMarca();
-  return permisoAvisos() === 'granted' && m?.endpoint === 'app' && (!uid || m.uid === uid) ? { endpoint: 'app' } : null;
+  return permisoAvisos() === 'granted' && (m?.endpoint === 'app' || tokenDe(m)) && (!uid || m.uid === uid) ? { endpoint: m.endpoint } : null;
 }

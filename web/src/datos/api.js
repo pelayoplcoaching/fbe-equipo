@@ -2141,6 +2141,10 @@ export function crearApi(backend, opciones = {}) {
     async actualizarSuscripcion({ anterior, endpoint, p256dh, auth, vapid = null }) {
       return b.rpc('actualizar_suscripcion_push', { p_anterior: anterior, p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_vapid: vapid });
     },
+    // (112) la app de iPhone: su token de Apple (anterior: el que tenía, si ha cambiado)
+    async registrarIphone(token, anterior = null) {
+      return b.rpc('registrar_iphone_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'iPhone · app' });
+    },
     async borrarSuscripcion(endpoint) {
       await b.delete('suscripciones_push', { eq: { endpoint, usuario_id: uid() } });
     },

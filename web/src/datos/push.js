@@ -96,7 +96,7 @@ export async function activarPush(api) {
 
 // Quita este navegador (de la base y del servicio de push). No falla nunca: al cerrar sesión no debe molestar.
 export async function desactivarPush(api) {
-  if (esApp()) { await (await enApp()).desactivarApp().catch(() => {}); return; }
+  if (esApp()) { await (await enApp()).desactivarApp(api).catch(() => {}); return; }
   const sub = await suscripcionActual();
   if (sub) {
     await api.borrarSuscripcion(sub.endpoint).catch(() => {});
@@ -128,8 +128,9 @@ export async function desactivarPushLocal() {
 const rara = (mensaje) => reportarError(new Error(mensaje), 'push');
 export async function sincronizarPush(api, modo) {
   try {
-    // (en la app, nada que poner al día hasta los avisos del servidor por APNs, fase 2)
-    if (esApp() || estadoPush(modo) !== 'ok') return;
+    // (en la app, el token de Apple: datos/avisos-app.js)
+    if (esApp()) { if (modo !== 'demo') await (await enApp()).sincronizarApp(api); return; }
+    if (estadoPush(modo) !== 'ok') return;
     const marca = leerMarca();
     let sub = await suscripcionActual();
     if (!marca || marca.uid !== api.uid()) {
