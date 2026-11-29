@@ -33,26 +33,35 @@ const DIA_CORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 // un golpe de tampón, una vez, y la mano lo nota. En el móvil solo se guarda qué sesiones ya llevan su sello (sus
 // identificadores, los últimos 80). En las pruebas automáticas, solo si la prueba lo pide.
 const SELLOS = 'fbe-sellos';
+const SELLO_INTENTOS = 12, SELLO_ESPERA_MS = 250;
 const pideSello = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-sello') === '1'; } catch { return true; } };
 function useSellos(sesiones, listo) {
   const clave = sesiones.filter((s) => s.completada).map((s) => s.id).join();
   useEffect(() => {
-    if (!listo || !clave) return;
-    let vistos = [];
-    try { vistos = JSON.parse(localStorage.getItem(SELLOS) || '[]') || []; } catch { /* sin guardar: sin sellos */ }
-    const nuevas = sesiones.filter((s) => s.completada && !vistos.includes(s.id));
-    if (!nuevas.length) return;
-    const desde = sumarDias(hoyISO(), -1);
-    let alguno = false;
-    if (pideSello()) {
+    if (!listo || !clave) return undefined;
+    let t = null, intentos = 0;
+    const pasar = () => {
+      let vistos = [];
+      try { vistos = JSON.parse(localStorage.getItem(SELLOS) || '[]') || []; } catch { /* sin guardar: sin sellos */ }
+      const nuevas = sesiones.filter((s) => s.completada && !vistos.includes(s.id));
+      if (!nuevas.length) return;
+      const desde = sumarDias(hoyISO(), -1);
+      const pide = pideSello();
+      // (lo que queda apuntado: lo que ya lleva su sello y lo que no lo va a llevar. La sesión de hoy o de ayer cuya marca
+      // aún no está pintada -la tira llega un instante después- no se apunta: se vuelve a mirar, y si no, la próxima vez)
+      const apuntar = [];
+      let alguno = false, faltan = false;
       for (const s of nuevas) {
-        if (!(String(s.fecha_realizada || '') >= desde)) continue;
+        if (!pide || !(String(s.fecha_realizada || '') >= desde)) { apuntar.push(s.id); continue; }
         const el = document.querySelector(`.tira-semana .tira-chip.hecha[data-ses="${CSS.escape(String(s.id))}"]`);
-        if (el) { el.classList.add('tl-sello'); alguno = true; }
+        if (el) { el.classList.add('tl-sello'); alguno = true; apuntar.push(s.id); } else faltan = true;
       }
-    }
-    if (alguno) vibrar('hecho');
-    try { localStorage.setItem(SELLOS, JSON.stringify([...vistos, ...nuevas.map((s) => s.id)].slice(-80))); } catch { /* */ }
+      if (alguno) vibrar('hecho');
+      if (apuntar.length) try { localStorage.setItem(SELLOS, JSON.stringify([...vistos, ...apuntar].slice(-80))); } catch { /* */ }
+      if (faltan && intentos++ < SELLO_INTENTOS) t = setTimeout(pasar, SELLO_ESPERA_MS);
+    };
+    pasar();
+    return () => clearTimeout(t);
   }, [clave, listo]);
 }
 
