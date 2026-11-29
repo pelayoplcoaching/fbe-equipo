@@ -39,9 +39,12 @@ anadirImagenes(LISTA_TROZOS);
 const FaqEsencial = perezoso(() => import('./Esencial.jsx'), 'FaqEsencial', { mientras: null });
 // (099) «Tu rutina»: cuál lleva y cambiarla
 const TuRutina = perezoso(() => import('./EsencialRutinas.jsx'), 'TuRutina', { mientras: null });
+// (112) «Borrar mi cuenta»: la solicitud, que cierra Pelayo (en su trozo)
+const HojaBorrarCuenta = perezoso(() => import('./BorrarCuenta.jsx'), 'HojaBorrarCuenta', { mientras: null });
 
 export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
-  const { api, atleta, perfil, backend, salir, aviso, modo } = useApp();
+  const { api, atleta, perfil, backend, salir, aviso, modo, propio } = useApp();
+  const [borrarCuenta, setBorrarCuenta] = useState(false);
   const consentimientos = useCarga(() => api.consentimientos(), [salud]);
   const [verPrivacidad, setVerPrivacidad] = useState(false);
   const [exportado, setExportado] = useState(null);
@@ -164,6 +167,7 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
         <FilaIos icono="salir" tono="alerta" titulo="Cerrar sesión en este dispositivo">
           <button class="btn btn-peq" onClick={salir}><Icono n="salir" /> Salir</button>
         </FilaIos>
+        {!propio && <FilaIos icono="basura" tono="alerta" titulo="Borrar mi cuenta" detalle="Tu cuenta y todos tus datos" alTocar={() => setBorrarCuenta(true)} etiqueta="Borrar mi cuenta" />}
       </GrupoIos>
       </>}
       </div>
@@ -171,6 +175,7 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
       {verPrivacidad && <Hoja titulo="Política de privacidad" alCerrar={() => setVerPrivacidad(false)} medio>{suyo && <p class="aviso-suave peq">En este texto, «tu coach» (y «mi coach» en el consentimiento) es Pelayo Fernández Cidón (FBE): en FBE Esencial nadie te hace un seguimiento personal, y es él quien responde de tus datos.</p>}<TextoPrivacidad /><p class="peq secundario">{TEXTO_CONSENTIMIENTO_SALUD}</p></Hoja>}
       {exportado && <HojaExportar titulo="Tus datos" nombre={`mis-datos-fbe-${hoyISO()}.json`} contenido={exportado} tipo="application/json" alCerrar={() => setExportado(null)} />}
       {cambiarPass && <CambiarPassword alCerrar={() => setCambiarPass(false)} />}
+      {borrarCuenta && <HojaBorrarCuenta alCerrar={() => setBorrarCuenta(false)} />}
     </div>
   );
 }

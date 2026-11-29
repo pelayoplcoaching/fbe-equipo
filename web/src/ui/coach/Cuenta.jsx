@@ -4,7 +4,7 @@ import { SeccionNotificaciones } from '../Notificaciones.jsx';
 import { CabeceraGrande, useApp, useCarga, Icono, Hoja, Cargando, HojaExportar, copiar, Avatar, cuando } from '../comunes.jsx';
 import { num } from '../../logica/calculos.js';
 import { BandaDemo } from '../App.jsx';
-import { hoyISO } from '../../logica/fechas.js';
+import { hoyISO, fmtConDia, fechaMadrid } from '../../logica/fechas.js';
 import { CobrosTodos } from './Cobros.jsx';
 import { SeccionNegocio } from './Negocio.jsx';
 /* global __APP_VERSION__ */
@@ -15,6 +15,7 @@ import { VocesCoach } from './VocesCoach.jsx';
 import { MensajesAutomaticos, AvisosZona, MusicaCoach } from './PersonalCoach.jsx';
 import { AtajosCoach } from './Integraciones.jsx';
 import { separarErrores, agruparErrores } from '../../logica/errores-app.js';
+import { pendientes as solicitudesPendientes, cerrar as cerrarSolicitudBorrado } from '../../datos/api-borrado.js';
 
 export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
   const { perfil, backend, salir, api, aviso } = useApp();
@@ -25,6 +26,7 @@ export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
       <CabeceraGrande><Avatar nombre={perfil?.nombre || 'Coach'} foto={perfil?.foto} clase="grande" lleno ampliable perfilId={perfil?.id} /><div class="titulo"><h1>{perfil?.nombre || 'Cuenta'}</h1><div class="sub">{backend.auth.sesion()?.user.email}</div></div></CabeceraGrande>
       <BandaDemo />
       <AvisoMigraciones />
+      <SolicitudesBorrado abrirAtleta={abrirAtleta} />
       <div class="panel">
         <ul class="lista">
           <FilaNombre />
@@ -304,6 +306,53 @@ function ErroresApp() {
             </div>
           </>
         )}
+      </div>
+    </section>
+  );
+}
+
+// (112) «Borrar mi cuenta»: las solicitudes que le llegan (decisión de Pelayo del 29/11/2026: las cierra él en unos días).
+// Al cerrarla, primero la ficha con sus archivos (como «Borrar atleta») y después la cuenta de acceso (la base). Sin
+// solicitudes pendientes (o en la demo, o sin la 112), no sale nada.
+function SolicitudesBorrado({ abrirAtleta }) {
+  const { api, backend, aviso, modo } = useApp();
+  const lista = useCarga(() => (modo === 'demo' ? Promise.resolve([]) : solicitudesPendientes(backend).catch(() => [])), []);
+  const [confirmar, setConfirmar] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  if (!lista.datos?.length) return null;
+  async function borrar(s) {
+    setOcupado(true);
+    try {
+      if (s.atleta_id) await api.borrarAtleta(s.atleta_id);
+      const r = await cerrarSolicitudBorrado(backend, s.id);
+      aviso(r === 'sin_cuenta_acceso' ? 'Ficha borrada. La cuenta de acceso bórrala en Supabase → Authentication → Users' : 'Cuenta y datos borrados');
+      setConfirmar(null); lista.recargar(true);
+    } catch (e) { aviso(e.message, 'error'); } finally { setOcupado(false); }
+  }
+  return (
+    <section class="seccion solicitudes-borrado">
+      <h2>Quieren borrar su cuenta</h2>
+      <div class="panel panel-pad pila">
+        <p class="peq secundario">Lo han pedido desde la app. Al cerrarla se borran su ficha con todo lo suyo (entrenos, check-ins, mensajes, fotos y vídeos) y su cuenta de acceso. No se puede deshacer.</p>
+        <ul class="lista">
+          {lista.datos.map((s) => (
+            <li key={s.id} class="pila-s separa">
+              <span><strong>{s.nombre || 'Sin nombre'}</strong> <span class="peq terciario">· lo pidió el {fmtConDia(fechaMadrid(new Date(s.creada_en)))}</span></span>
+              {s.motivo && <span class="peq secundario">«{s.motivo}»</span>}
+              {confirmar === s.id ? (
+                <div class="nota pila-s">
+                  <span class="peq">¿Borrar la cuenta de {s.nombre || 'este atleta'} y todos sus datos? No se puede deshacer.</span>
+                  <span class="fila"><button type="button" class="btn btn-peq" onClick={() => setConfirmar(null)}>Cancelar</button><button type="button" class="btn btn-peq btn-peligro" disabled={ocupado} onClick={() => borrar(s)}>Borrar todo</button></span>
+                </div>
+              ) : (
+                <span class="fila">
+                  {s.atleta_id && abrirAtleta && <button type="button" class="btn btn-peq" onClick={() => abrirAtleta(s.atleta_id)}>Ver su ficha</button>}
+                  <button type="button" class="btn btn-peq btn-peligro" onClick={() => setConfirmar(s.id)}><Icono n="basura" /> Borrar su cuenta y sus datos</button>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

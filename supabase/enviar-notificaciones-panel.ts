@@ -112,6 +112,77 @@ async function enviarPush(sub, mensaje, vapid, { ttl = 86400, urgencia = "normal
   return { estado: r.status, ok, texto, esperar: Number.isFinite(ra) && ra > 0 ? Math.min(ra, 3600) : 0 };
 }
 
+// supabase/functions/enviar-notificaciones/apns.js
+var TOKEN_APNS = /^apns:([0-9a-f]{64,200})$/;
+var esApns = (endpoint) => TOKEN_APNS.test(String(endpoint || ""));
+var TEMA_APNS = "com.fuerzabasadaenevidencia.equipo";
+var te2 = /* @__PURE__ */ new TextEncoder();
+var b64url2 = (bytes) => {
+  let s = "";
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+function configApns(env = {}) {
+  const clave = String(env.APNS_CLAVE || "").trim(), id = String(env.APNS_CLAVE_ID || "").trim(), equipo = String(env.APNS_EQUIPO || "").trim();
+  if (!clave || !id || !equipo) return null;
+  return { clave, id, equipo, tema: String(env.APNS_TEMA || TEMA_APNS).trim(), desarrollo: /^(desarrollo|sandbox|development)$/i.test(String(env.APNS_ENTORNO || "").trim()) };
+}
+async function importarClave(pem) {
+  const cuerpo = String(pem).replace(/\\n/g, "\n").replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(cuerpo), (c) => c.charCodeAt(0));
+  return globalThis.crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+}
+var guardado = null;
+async function jwtApns(cfg, ahora = Date.now()) {
+  if (guardado && guardado.id === cfg.id && guardado.equipo === cfg.equipo && guardado.clave === cfg.clave && ahora >= guardado.en && ahora - guardado.en < 50 * 6e4) return guardado.jwt;
+  const clave = await importarClave(cfg.clave);
+  const datos = `${b64url2(te2.encode(JSON.stringify({ alg: "ES256", kid: cfg.id })))}.${b64url2(te2.encode(JSON.stringify({ iss: cfg.equipo, iat: Math.floor(ahora / 1e3) })))}`;
+  const firma = await globalThis.crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, clave, te2.encode(datos));
+  guardado = { id: cfg.id, equipo: cfg.equipo, clave: cfg.clave, en: ahora, jwt: `${datos}.${b64url2(firma)}` };
+  return guardado.jwt;
+}
+var olvidarJwtApns = () => {
+  guardado = null;
+};
+function cuerpoApns(n) {
+  return { aps: { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": String(n.tipo || "fbe") }, url: n.url || "#hoy", id: n.id };
+}
+var CADUCADA_400 = /* @__PURE__ */ new Set(["BadDeviceToken", "DeviceTokenNotForTopic"]);
+var NUESTRAS_400 = /* @__PURE__ */ new Set(["BadTopic", "MissingTopic", "TopicDisallowed", "InvalidPushType", "BadExpirationDate", "BadPriority", "BadCollapseId", "PayloadEmpty"]);
+async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = null, fetch: f = globalThis.fetch, espera = 1e4, ahora = Date.now() } = {}) {
+  const m = TOKEN_APNS.exec(String(sub?.endpoint || ""));
+  if (!m) return { estado: 0, ok: false, texto: "Token de iPhone no válido", esperar: 0, caducada: true, config: false };
+  const cabeceras = {
+    authorization: `bearer ${await jwtApns(cfg, ahora)}`,
+    "apns-topic": cfg.tema,
+    "apns-push-type": "alert",
+    "apns-priority": urgente ? "10" : "5",
+    "apns-expiration": String(Math.floor(ahora / 1e3) + Math.max(0, Math.round(Number(ttl) || 0))),
+    "content-type": "application/json"
+  };
+  if (colapso) cabeceras["apns-collapse-id"] = String(colapso).slice(0, 64);
+  const host = cfg.desarrollo ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(cuerpoApns(n)), redirect: "error", signal: AbortSignal.timeout(espera) });
+  let razon = "";
+  if (r.status !== 200) {
+    try {
+      razon = String((await r.json())?.reason || "").slice(0, 80);
+    } catch {
+      razon = "";
+    }
+  }
+  if (r.status === 403 && /ProviderToken/.test(razon)) olvidarJwtApns();
+  const ra = Number(r.headers?.get?.("retry-after"));
+  return {
+    estado: r.status,
+    ok: r.status === 200,
+    texto: razon,
+    esperar: Number.isFinite(ra) && ra > 0 ? Math.min(ra, 3600) : 0,
+    caducada: r.status === 410 || r.status === 400 && CADUCADA_400.has(razon),
+    config: r.status === 403 || r.status === 400 && NUESTRAS_400.has(razon)
+  };
+}
+
 // supabase/functions/enviar-notificaciones/envio.js
 var RECORDATORIOS = /* @__PURE__ */ new Set(["sesion_hoy", "checkin", "habitos", "nutricion", "repaso", "suplementos"]);
 var URGENTES = /* @__PURE__ */ new Set(["respuesta", "mensaje", "prueba", "sesion_hoy", "checkin", "habitos", "nutricion", "descanso"]);
@@ -184,12 +255,19 @@ async function enviarEmail(env, f, para, notis, espera = ESPERA_MS) {
 }
 var reintentable = (estado) => estado === 429 || estado >= 500 || estado === 0;
 var nuevoResultado = () => ({ enviadas: [], reintentar: [], fallidas: [], suscripciones_ok: [], suscripciones_caducadas: [], suscripciones_error: [] });
-async function enviarDeUsuario(notis, { env, f, vapid, conEmail, res, sinTiempo, espera }) {
+async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinTiempo, espera }) {
   const email = conEmail ? notis[0].email : null;
   const fallos = /* @__PURE__ */ new Map();
   let subs = [];
   let motivo = "";
   for (const s of notis[0].suscripciones || []) {
+    if (esApns(s.endpoint)) {
+      if (apns) {
+        subs.push(s);
+        fallos.set(s.id, Number(s.fallos) || 0);
+      } else motivo ||= "Faltan las claves de Apple para la app de iPhone (APNS_CLAVE, APNS_CLAVE_ID y APNS_EQUIPO)";
+      continue;
+    }
     if (!ENDPOINT_VALIDO.test(s.endpoint) || s.vapid && s.vapid !== vapid.publica) {
       res.suscripciones_caducadas.push(s.id);
       if (s.vapid && s.vapid !== vapid.publica) motivo = "Activada con otra clave VAPID (revisa vapidPublica en web/config.js o vuelve a activarlas)";
@@ -213,8 +291,9 @@ async function enviarDeUsuario(notis, { env, f, vapid, conEmail, res, sinTiempo,
     let error = motivo;
     for (const s of subs) {
       let r;
+      const iphone = esApns(s.endpoint);
       try {
-        r = await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? "high" : "normal", tema: recordatorio ? n.tipo : null, fetch: f, espera });
+        r = iphone ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera }) : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? "high" : "normal", tema: recordatorio ? n.tipo : null, fetch: f, espera });
       } catch (e) {
         r = { estado: 0, ok: false, texto: String(e.message || e).slice(0, 120), local: !!e.local };
       }
@@ -222,16 +301,16 @@ async function enviarDeUsuario(notis, { env, f, vapid, conEmail, res, sinTiempo,
         llegada = true;
         fallos.set(s.id, 0);
         if (!res.suscripciones_ok.includes(s.id)) res.suscripciones_ok.push(s.id);
-      } else if (r.estado === 404 || r.estado === 410 || r.local) {
+      } else if (iphone ? r.caducada : r.estado === 404 || r.estado === 410 || r.local) {
         res.suscripciones_caducadas.push(s.id);
-        error = r.local ? r.texto : `HTTP ${r.estado}`;
+        error = r.local ? r.texto : `HTTP ${r.estado}${iphone && r.texto ? ` ${r.texto}` : ""}`;
       } else {
         error = r.estado ? `HTTP ${r.estado}${r.texto ? ` ${r.texto}` : ""}` : r.texto;
         res.suscripciones_error.push({ id: s.id, error: error.slice(0, 200) });
         if (reintentable(r.estado)) {
           repetir = true;
           esperar = Math.max(esperar, r.esperar || 0);
-        } else if (r.estado === 401 || r.estado === 403) {
+        } else if ((r.estado === 401 || r.estado === 403) && !r.config) {
           fallos.set(s.id, fallos.get(s.id) + 1);
           if (fallos.get(s.id) >= 3) res.suscripciones_caducadas.push(s.id);
         }
@@ -275,6 +354,7 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
   const conEmail = !!(env.RESEND_API_KEY && env.AVISOS_REMITENTE);
   const vapid = { publica: env.VAPID_PUBLICA, privada: env.VAPID_PRIVADA, contacto: env.AVISOS_CONTACTO || direcciones(env.APP_URL)[0] };
   await comprobarVapid(vapid);
+  const apns = configApns(env);
   let creados = recordatorios ? Number(await db.rpc("crear_recordatorios", {})) || 0 : 0;
   if (recordatorios) {
     try {
@@ -293,7 +373,7 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
   for (let i = 0; i < grupos.length; i += enParalelo) {
     const res = nuevoResultado();
     try {
-      await Promise.all(grupos.slice(i, i + enParalelo).map((notis) => enviarDeUsuario(notis, { env, f, vapid, conEmail, res, sinTiempo, espera })));
+      await Promise.all(grupos.slice(i, i + enParalelo).map((notis) => enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinTiempo, espera })));
     } finally {
       await apuntar(db, res);
       for (const k of Object.keys(total)) total[k].push(...res[k]);
