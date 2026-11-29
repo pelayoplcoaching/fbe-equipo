@@ -182,6 +182,32 @@ console.log('Los avisos del servidor en el iPhone: el token de Apple (datos/avis
   check(borradas.includes(`apns:${token}`) && quitados === 1 && (await push.suscripcionActual()) === null, 'al desactivarlas: fuera de la base y de Apple, y sin marca en el móvil');
 }
 
+console.log('Descargar y compartir dentro de la app, y la barra de arriba (ui/app-arranque.js)');
+{
+  const escritos = [], compartidos = [];
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: {
+    Filesystem: { writeFile: async (o) => { escritos.push(o); return { uri: `file:///cache/${o.path}` }; } },
+    Share: { share: async (o) => { compartidos.push(o); return { activityType: 'com.apple.DocumentManagerUICore.SaveToFiles' }; } },
+  } };
+  const aa = await import('../web/src/ui/app-arranque.js');
+  await aa.compartirEnApp({ archivos: [new File(['{"a":1}'], 'mis-datos.json', { type: 'application/json' })] });
+  check(escritos.length === 1 && escritos[0].directory === 'CACHE' && escritos[0].path.endsWith('-mis-datos.json') && Buffer.from(escritos[0].data, 'base64').toString() === '{"a":1}'
+    && compartidos[0].files?.[0] === `file:///cache/${escritos[0].path}`, 'lo que la web «descarga» se guarda en la caché de la app y se abre la hoja de compartir del iPhone con el archivo');
+  const fetchAntes = globalThis.fetch;
+  globalThis.fetch = async () => new Response(new Blob(['id,nombre\n1,Ana'], { type: 'text/csv' }));
+  await aa.descargaAlCompartir('blob:capacitor://localhost/1234', 'fbe-esencial-piloto.csv');
+  globalThis.fetch = fetchAntes;
+  check(escritos.at(-1).path.endsWith('-fbe-esencial-piloto.csv') && Buffer.from(escritos.at(-1).data, 'base64').toString() === 'id,nombre\n1,Ana', 'también un enlace de descarga (blob:), con su nombre');
+  check(aa.nombreSeguro('../a/b:c?.json') === 'a-b-c-.json' && aa.nombreSeguro('') === 'archivo', 'con un nombre de archivo sin barras ni signos raros');
+  await aa.compartirEnApp({ texto: 'Mi récord', url: 'https://atletas.fuerzabasadaenevidencia.com/' });
+  check(compartidos.at(-1).text === 'Mi récord' && compartidos.at(-1).url === 'https://atletas.fuerzabasadaenevidencia.com/' && !compartidos.at(-1).files, 'y texto o un enlace, sin archivo');
+  check(aa.estiloBarra('#EEEEF2') === 'LIGHT' && aa.estiloBarra('#1E1548') === 'DARK' && aa.estiloBarra('#0E0D15') === 'DARK' && aa.estiloBarra('raro') === null,
+    'la barra de arriba: letras oscuras con el tema claro, claras con el oscuro y en la portada');
+  const nat = leer('web/src/ui/nativo.js'), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
+  check(nat.includes("if (esApp()) import('./app-arranque.js').then((m) => m.arrancar())") && pkg.dependencies['@capacitor/filesystem'] === '8.1.6' && pkg.dependencies['@capacitor/share'] === '8.0.3'
+    && spm.includes('CapacitorFilesystem') && spm.includes('CapacitorShare'), 'se pone en marcha al abrir la app (aparte), con los plugins de archivos y de compartir en el proyecto');
+}
+
 console.log('Cómo va enchufado');
 {
   const hap = leer('web/src/ui/hapticos.js'), aul = leer('web/src/ui/aullido.js'), voz = leer('web/src/ui/aullido-voz.js'), aj = leer('web/src/ui/Ajustes.jsx');

@@ -23,5 +23,8 @@ let permisoAvisosApp = null;
 export const permisoAvisos = () => permisoAvisosApp;
 export const ponerPermisoAvisos = (p) => { permisoAvisosApp = p || null; };
 try { pluginNativo('LocalNotifications')?.checkPermissions?.().then((r) => { permisoAvisosApp ??= r?.display || null; }).catch(() => {}); } catch { /* */ }
+// (app) Descargar y compartir con la hoja del iPhone, y la barra de arriba con el color de la web (ui/app-arranque.js,
+// pedido aparte solo en la app)
+if (esApp()) import('./app-arranque.js').then((m) => m.arrancar()).catch(() => {});
 // ¿Se puede avisar al móvil del final del descanso? En la web, con el permiso de notificaciones; en la app, con el del iPhone
 export const avisaAlMovil = () => (esApp() ? permisoAvisosApp === 'granted' : typeof Notification !== 'undefined' && Notification.permission === 'granted');
