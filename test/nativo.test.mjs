@@ -179,6 +179,8 @@ console.log('Salud, entrenos y avisos, enchufados');
   check(sesion.includes('api?.programarDescanso && avisaAlMovil()') && comun.includes('const conAvisoAlMovil = avisaAlMovil;') && encurso.includes('&& avisaAlMovil()) api?.cancelarDescanso'),
     'y lo programan y lo anulan los mismos sitios que en la web');
   check(noti.includes("bloqueado: esApp() ? 'Las has desactivado para la app: actívalas en Ajustes del iPhone"), 'si se quitaron en el iPhone, la hoja dice dónde volver a darlas (no habla del navegador)');
+  check(leer('web/src/ui/pista-descanso.js').includes('export function plataformaPistaAqui() {\n  if (esApp()) return null;'),
+    'en la app no sale «Avisar aunque bloquees el móvil» (la pista de audio): ya avisa el propio iPhone');
   const swift = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), vc = leer('nativa/ios/App/App/ViewController.swift'), escena = leer('nativa/ios/App/App/SceneDelegate.swift');
   const guion = leer('nativa/ios/App/App/Base.lproj/Main.storyboard'), pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
   const ent = leer('nativa/ios/App/App/App.entitlements'), priv = leer('nativa/ios/App/App/PrivacyInfo.xcprivacy');

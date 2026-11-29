@@ -13,6 +13,7 @@
 // aviso al móvil sigue programado y la página, si está viva, suena como siempre.
 import { leerAjustes } from './ajustes.js';
 import { cambiarDescansoEnCurso } from './en-curso.js';
+import { esApp } from './nativo.js';
 import {
   COLA_MS, COLA_AURICULARES_MS, planPista, trozosPista, avisoSonando, avisoTrasCambio, enPausa, restanteMs, ajustarDescanso, pausarDescanso, reanudarDescanso,
   tituloMedia, albumMedia, posicionMedia, esUltima, plataformaPista, conFrases, FORMATO_PISTA,
@@ -23,7 +24,10 @@ export const EVENTO_PISTA = 'fbe-descanso-pista';
 let accionSerie = null;
 export function ponerAccionSerie(fn) { accionSerie = typeof fn === 'function' ? fn : null; }
 
+// (app de iPhone) En la app, no: el final del descanso lo avisa el propio iPhone (datos/avisos-app.js), y una app no
+// sigue sonando con el móvil bloqueado sin el permiso de audio de fondo (que Apple solo da para reproducir audio de verdad)
 export function plataformaPistaAqui() {
+  if (esApp()) return null;
   try {
     const n = navigator;
     return plataformaPista({

@@ -17,7 +17,7 @@ import {
 } from '../salud-nativa.js';
 
 // Dónde se cambian los permisos que se dieron (Salud no deja que la app los vea ni los cambie)
-export const PERMISOS_SALUD = 'en la app Salud, toca tu foto → Apps → FBE Equipo';
+export const PERMISOS_SALUD = 'en la app Salud, toca tu foto → Apps y servicios → FBE Equipo';
 
 export function HojaSaludApp({ estado, salud, alCerrar }) {
   const { api, atleta, aviso, modo, propio } = useApp();

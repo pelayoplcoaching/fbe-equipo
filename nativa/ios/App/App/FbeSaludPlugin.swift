@@ -18,7 +18,7 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     private let almacen = HKHealthStore()
-    private static let sinPermiso = "Sin permiso para apuntar entrenos en Salud: dalo en la app Salud (tu foto → Apps → FBE Equipo)"
+    private static let sinPermiso = "Sin permiso para apuntar entrenos en Salud: dalo en la app Salud (tu foto → Apps y servicios → FBE Equipo)"
 
     // Los nombres que usa la web (los mismos que @capgo/capacitor-health)
     private func tipoLectura(_ nombre: String) -> HKObjectType? {
