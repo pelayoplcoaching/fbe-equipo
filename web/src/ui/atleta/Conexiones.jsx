@@ -7,12 +7,15 @@
 // Sin la 051, no sale nada.
 // (conexiones del coach) El coach, en su modo atleta, también conecta su Salud y su calendario (Progreso → Cuerpo): es
 // su propia ficha de atleta (mi_atleta_id), con sus consentimientos; sirve para usarlo y para probar sus atajos.
-import { useState } from 'preact/hooks';
+// (app de iPhone) En la app no hacen falta los atajos: la hoja de Salud y «Apuntar en Salud» son otras (SaludApp.jsx, que
+// se pide aparte, solo en la app: el arranque de la web no pesa más).
+import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, GrupoIos, FilaIos, Segmentos, copiar, usePreferencia } from '../comunes.jsx';
 import { Imagen } from '../Imagen.jsx';
 import { urlSalud, urlsCalendario, urlAtajoEntreno, tipoSalud, ATAJO_SALUD, ATAJO_ENTRENO, haceDias, textoSueno } from '../../logica/integraciones.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
 import { esIOS } from '../pulido.js';
+import { esApp } from '../nativo.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { miles } from '../../logica/celebracion.js';
@@ -69,7 +72,15 @@ function EnlaceNuevo({ url, etiqueta }) {
   );
 }
 
+// (app de iPhone) Lo de SaludApp.jsx, en cuanto llega (no cambia: esApp() es lo mismo durante toda la visita)
+function EnLaApp({ nombre, ...props }) {
+  const [C, setC] = useState(null);
+  useEffect(() => { import('./SaludApp.jsx').then((m) => setC(() => m[nombre])).catch(() => {}); }, [nombre]);
+  return C ? <C {...props} /> : null;
+}
+
 export function HojaSalud({ estado, salud, alCerrar }) {
+  if (esApp()) return <EnLaApp nombre="HojaSaludApp" estado={estado} salud={salud} alCerrar={alCerrar} />;
   const { api, atleta, aviso, modo, propio } = useApp();
   const [enlace, setEnlace] = useState(null);
   const [ocupado, setOcupado] = useState(false);
@@ -264,6 +275,7 @@ export function HojaSuscripcion({ estado, alCerrar }) {
 // ---------------------------------------------------------------- «Apuntar en Salud», al terminar la sesión
 export function AnadirASalud({ sesion, resumen }) {
   const [tiene] = usePreferencia(PREF_ATAJO_ENTRENO, false);
+  if (esApp()) return sesion ? <EnLaApp nombre="ApuntarEnSaludApp" sesion={sesion} resumen={resumen} /> : null;
   if (!tiene || !esIOS() || !sesion) return null;
   const minutos = resumen?.cardio?.minutos || resumen?.minutos || sesion.duracion_min || 60;
   const href = urlAtajoEntreno({ nombre: sesion.nombre, minutos, tipo: tipoSalud({ tipo: sesion.tipo, modalidad: resumen?.cardio?.modalidad }) });

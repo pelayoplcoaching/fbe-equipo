@@ -7,6 +7,9 @@
 // si alguien la quitó desde otro móvil, no vuelve).
 import { soportePush, esIos, claveServidor, normalizarB64url, describirDispositivo } from '../logica/notificaciones.js';
 import { reportarError } from '../registro-errores.js';
+// (app de iPhone) En la app, los avisos son del propio iPhone (datos/avisos-app.js, pedido aparte): sin service worker ni VAPID
+import { esApp, permisoAvisos } from '../ui/nativo.js';
+const enApp = () => import('./avisos-app.js');
 
 // Al acabar de poner al día la suscripción al abrir la app (la hoja de Notificaciones se vuelve a leer)
 export const EVENTO_PUSH = 'fbe-push-sincronizado';
@@ -23,10 +26,12 @@ const guardarMarca = (m) => { try { if (m) localStorage.setItem(CLAVE_LOCAL, JSO
 
 // (v0.61) ¿Tiene este móvil activadas las notificaciones de la app (con su permiso)? Para el aviso local de «Vídeo enviado»
 export function avisosActivosAqui() {
+  if (esApp()) return false;
   try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!leerMarca()?.endpoint; } catch { return false; }
 }
 export function estadoPush(modo) {
   if (typeof window === 'undefined') return 'no_soportado';
+  if (esApp()) return modo === 'demo' ? 'demo' : permisoAvisos() === 'denied' ? 'bloqueado' : 'ok';
   const nav = window.navigator;
   return soportePush({
     demo: modo === 'demo',
@@ -49,6 +54,7 @@ async function registro() {
 }
 
 export async function suscripcionActual() {
+  if (esApp()) return (await enApp()).suscripcionApp();
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     return reg ? await reg.pushManager.getSubscription() : null;
@@ -74,6 +80,7 @@ async function suscribir(reg) {
 // Pide permiso (tiene que ser al tocar un botón) y suscribe este navegador. Devuelve 'activadas', 'bloqueado'
 // o 'cancelado' (cerró la pregunta sin elegir).
 export async function activarPush(api) {
+  if (esApp()) return (await enApp()).activarApp(api);
   const permiso = await Notification.requestPermission();
   if (permiso !== 'granted') return permiso === 'denied' ? 'bloqueado' : 'cancelado';
   const reg = await registro();
@@ -89,6 +96,7 @@ export async function activarPush(api) {
 
 // Quita este navegador (de la base y del servicio de push). No falla nunca: al cerrar sesión no debe molestar.
 export async function desactivarPush(api) {
+  if (esApp()) { await (await enApp()).desactivarApp().catch(() => {}); return; }
   const sub = await suscripcionActual();
   if (sub) {
     await api.borrarSuscripcion(sub.endpoint).catch(() => {});
@@ -100,6 +108,7 @@ export async function desactivarPush(api) {
 // Sin sesión (se cerró en otro sitio, caducó, se cambió la contraseña): este móvil deja de recibir las de esa
 // cuenta. La base no se puede tocar sin sesión; el servicio de push le dirá a la función que ya no existe.
 export async function desactivarPushLocal() {
+  if (esApp()) { await (await enApp()).desactivarApp().catch(() => {}); return; }
   try {
     const sub = await suscripcionActual();
     if (sub) await sub.unsubscribe();
@@ -119,7 +128,8 @@ export async function desactivarPushLocal() {
 const rara = (mensaje) => reportarError(new Error(mensaje), 'push');
 export async function sincronizarPush(api, modo) {
   try {
-    if (estadoPush(modo) !== 'ok') return;
+    // (en la app, nada que poner al día hasta los avisos del servidor por APNs, fase 2)
+    if (esApp() || estadoPush(modo) !== 'ok') return;
     const marca = leerMarca();
     let sub = await suscripcionActual();
     if (!marca || marca.uid !== api.uid()) {

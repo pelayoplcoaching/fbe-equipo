@@ -73,6 +73,7 @@ import { limpiarResumen, esResumenSesion, ordenEnSesion } from '../logica/sesion
 import { AMPLIAR, ambitoDe, derivar, cubre, esCompleta, idsDe } from './lecturas.js';
 import { TABLAS_COPIA, TABLAS_OPCIONALES } from './copia-tablas.js';
 import { migracionesQueFaltan } from './migracion.js';
+import { esApp } from '../ui/nativo.js';
 
 export const VERSION_CONSENTIMIENTO = '2026-10';
 // El texto que se acepta al entrar en la comunidad: como public.comunidad_version() (027; cambió en la 029, v0.47:
@@ -2155,9 +2156,12 @@ export function crearApi(backend, opciones = {}) {
     // v0.39 (migración 025): el aviso al móvil del fin del descanso, por si la app no está delante cuando acaba.
     // Nunca falla hacia fuera (sin la 025, en la demo o sin conexión, simplemente no hay aviso).
     async programarDescanso(fin, despues = '') {
+      // (app de iPhone) un aviso del propio móvil (datos/avisos-app.js): llega bloqueado y sin conexión
+      if (esApp()) return (await import('./avisos-app.js')).programarDescanso(api, fin, despues);
       try { return await b.rpc('programar_descanso', { p_fin: new Date(fin).toISOString(), p_despues: String(despues || '').slice(0, 150) || null }); } catch { return null; }
     },
     async cancelarDescanso() {
+      if (esApp()) { await (await import('./avisos-app.js')).cancelarDescanso(); return; }
       try { await b.rpc('cancelar_descanso', {}); } catch { /* sin aviso que anular */ }
     },
     async ultimasNotificaciones(n = 10) {

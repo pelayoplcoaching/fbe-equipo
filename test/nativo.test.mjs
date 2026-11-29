@@ -1,5 +1,6 @@
 // (app de iPhone, paso 1) La web dentro de la app de iPhone (Capacitor, carpeta nativa/): cómo sabe que va dentro, la
-// vibración nativa y el aullido; en el navegador, nada cambia.
+// vibración nativa, el aullido, Salud sin atajos (leer y apuntar entrenos) y los avisos del propio iPhone; en el
+// navegador, nada cambia.
 import { readFileSync, existsSync } from 'node:fs';
 
 const leer = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
@@ -56,6 +57,92 @@ console.log('Salud sin atajos (lo que manda la app, en el formato del atajo)');
   check(limpio.length === 2 && limpio[0].fecha === '2026-11-28' && limpio[0].sueno_min === 450 && limpio[1].pasos === 8432, 'y la función lo entiende igual que lo del atajo (limpiarSalud)');
 }
 
+console.log('Salud sin atajos: conectar, mandar y no mezclar cuentas (ui/salud-nativa.js)');
+{
+  const almacen = new Map();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: { getItem: (k) => (almacen.has(k) ? almacen.get(k) : null), setItem: (k, v) => almacen.set(k, String(v)), removeItem: (k) => almacen.delete(k) } });
+  const pedidos = [], http = [];
+  let estadoHttp = 200;
+  const dia = (f, extra = {}) => ({ startDate: `${f}T00:00:00+01:00`, endDate: `${f}T23:59:59+01:00`, ...extra });
+  const Health = {
+    isAvailable: async () => ({ available: true }),
+    requestAuthorization: async (o) => { pedidos.push(['capgo', o]); },
+    queryAggregated: async (o) => ({ samples: [dia('2026-11-28', { value: o.dataType === 'steps' ? 8432 : 52 })] }),
+    readSamples: async (o) => ({ samples: o.dataType === 'heartRateVariability' ? [{ startDate: '2026-11-28T07:00:00+01:00', value: 48 }]
+      : [{ startDate: '2026-11-27T23:30:00+01:00', endDate: '2026-11-28T07:00:00+01:00', sleepState: 'asleepCore', sourceId: 'reloj' }] }),
+  };
+  const FbeSalud = { pedirPermisos: async (o) => { pedidos.push(['fbe', o]); return { ok: true }; }, guardarEntreno: async (o) => { pedidos.push(['entreno', o]); return { ok: true }; } };
+  const CapacitorHttp = { request: async (o) => { http.push(o); return estadoHttp === 200 ? { status: 200, data: { ok: true, dias: 1 } } : { status: estadoHttp, data: { ok: false, mensaje: 'Falta tu consentimiento de datos de salud' } }; } };
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { Health, FbeSalud, CapacitorHttp } };
+  const sn = await import('../web/src/ui/salud-nativa.js');
+  let creadas = 0;
+  const api = { urlIntegraciones: () => 'https://x.supabase.co', crearIntegracion: async () => { creadas++; return 'a'.repeat(64); } };
+  const r = await sn.conectarSaludNativa(api, 'atleta-1');
+  check(pedidos[0][0] === 'fbe' && pedidos[0][1].entrenos === true && pedidos[0][1].leer.join() === 'steps,sleep,restingHeartRate,heartRateVariability' && creadas === 1,
+    'al conectar: una sola hoja de permisos (leer los cuatro datos y apuntar entrenos) y una clave nueva');
+  check(r?.dias === 1 && http.length === 1 && http[0].method === 'POST' && http[0].url === 'https://x.supabase.co/functions/v1/integraciones/salud' && http[0].headers['x-fbe-enlace'] === 'a'.repeat(64),
+    'manda los días a la misma función que el atajo, con la clave en su cabecera (no en la dirección)');
+  const d0 = http[0].data?.dias?.[0] || {};
+  check(d0.fecha === '2026-11-28' && d0.pasos === 8432 && d0.fc_reposo === 52 && d0.hrv === 48 && d0.sueno_min === 450, 'en el formato del atajo: pasos, pulso en reposo, HRV y 7 h 30 de sueño');
+  check(sn.saludNativaConectada('atleta-1') && !sn.saludNativaConectada('atleta-2'), 'la clave es de este atleta: si en el mismo iPhone entra otra cuenta, no se usa');
+  check(await sn.sincronizarSiToca(api, 'atleta-1') === null && http.length === 1, 'al volver a la app antes de 2 horas, no manda otra vez');
+  const luego = new Date(Date.now() + 3 * 3600000);
+  check((await sn.sincronizarSiToca(api, 'atleta-1', luego))?.dias === 1 && http.length === 2, 'pasadas 2 horas, sí');
+  check(await sn.sincronizarSiToca(api, 'atleta-2', luego) === null && http.length === 2, 'y nunca con la clave de otra cuenta');
+  estadoHttp = 403;
+  let msg = ''; try { await sn.sincronizarSaludNativa(api, 'atleta-1'); } catch (e) { msg = e.message; }
+  check(msg.startsWith('Falta tu consentimiento') && sn.saludNativaConectada('atleta-1'), 'si la función no lo acepta, dice por qué (su mensaje) y sigue conectada');
+  estadoHttp = 401;
+  try { await sn.sincronizarSaludNativa(api, 'atleta-1'); } catch (e) { msg = e.message; }
+  check(/ya no vale/.test(msg) && !sn.saludNativaConectada('atleta-1'), 'si la clave ya no vale (se creó otra), se olvida y vuelve a salir «Conectar con Salud»');
+  check(sn.desdeDias(7, new Date(2026, 10, 29, 9, 30)).getTime() === new Date(2026, 10, 23, 0, 0).getTime(), 'los días van enteros: desde las 00:00 de hace 6 días');
+  await sn.guardarEntrenoEnSalud({ nombre: 'Pierna A', minutos: 62, tipo: 'fuerza', fin: new Date('2026-11-29T10:00:00Z') });
+  const e = pedidos.at(-1);
+  check(e[0] === 'entreno' && e[1].tipo === 'fuerza' && e[1].fin === '2026-11-29T10:00:00.000Z' && e[1].inicio === '2026-11-29T08:58:00.000Z' && e[1].nombre === 'Pierna A',
+    'el entreno va a Salud con su tipo, su nombre y su duración (62 min)');
+  sn.marcarEntrenoEnSalud('s1');
+  check(sn.entrenoEnSalud('s1') && !sn.entrenoEnSalud('s2'), 'y se recuerda para no apuntarlo dos veces');
+  let enDemo = ''; try { await sn.conectarSaludNativa({ urlIntegraciones: () => null }, 'x'); } catch (e2) { enDemo = e2.message; }
+  check(/demo/.test(enDemo), 'en la demo no se conecta nada de verdad');
+}
+
+console.log('Avisos del propio iPhone: el final del descanso y el permiso (datos/avisos-app.js)');
+{
+  const prog = [], canc = [];
+  let permiso = 'prompt';
+  const LocalNotifications = {
+    checkPermissions: async () => ({ display: permiso }),
+    requestPermissions: async () => { permiso = 'granted'; return { display: 'granted' }; },
+    schedule: async (o) => { prog.push(o); }, cancel: async (o) => { canc.push(o); },
+  };
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { LocalNotifications } };
+  globalThis.window ??= globalThis;
+  const nat = await import('../web/src/ui/nativo.js');
+  const av = await import('../web/src/datos/avisos-app.js');
+  const push = await import('../web/src/datos/push.js');
+  nat.ponerPermisoAvisos('prompt');
+  const api = { uid: () => 'u1', preferenciasNotificaciones: async () => ({ desactivados: [] }) };
+  check(push.estadoPush('supabase') === 'ok' && push.estadoPush('demo') === 'demo', 'en la app, las notificaciones se pueden activar (sin service worker ni «Añadir a la pantalla de inicio»)');
+  check(await av.programarDescanso(api, Date.now() + 60000, 'Sentadilla') === 'sin_canal' && !prog.length && !nat.avisaAlMovil(), 'sin el permiso del iPhone, el descanso no programa nada');
+  check(await push.activarPush(api) === 'activadas' && nat.permisoAvisos() === 'granted' && nat.avisaAlMovil(), 'al activarlas, el permiso del iPhone: desde entonces avisa del final del descanso');
+  check((await push.suscripcionActual())?.endpoint === 'app', 'y la hoja de Notificaciones las ve activadas en este iPhone');
+  const fin = Date.now() + 90000;
+  check(await av.programarDescanso(api, fin, 'Sentadilla · 100 kg') === 'ok', 'al empezar un descanso, se programa el aviso');
+  const n = prog.at(-1)?.notifications?.[0] || {};
+  check(n.title === '¡Vamos! Descanso terminado' && n.body === 'Ahora: Sentadilla · 100 kg' && n.schedule?.at?.getTime() === fin + 1000 && n.id === 4101,
+    'con el texto del servidor, un segundo después del final y siempre con el mismo número (uno nuevo sustituye al anterior)');
+  check(await av.programarDescanso(api, Date.now() + 45 * 60000, '') === null, 'nunca más allá de 30 minutos (como el servidor)');
+  const quitado = { uid: () => 'u1', preferenciasNotificaciones: async () => ({ desactivados: ['descanso'] }) };
+  const antes = canc.length;
+  check(await av.programarDescanso(quitado, Date.now() + 60000, '') === 'desactivado' && canc.length === antes + 1, 'si ha quitado el tipo «Descanso» en Notificaciones, no avisa (y anula el pendiente)');
+  await push.desactivarPush(api);
+  check(canc.length >= antes + 2 && (await push.suscripcionActual()) === null, 'al desactivarlas (o al cerrar sesión), fuera el aviso pendiente y la marca de esta cuenta');
+  nat.ponerPermisoAvisos('denied'); permiso = 'denied';
+  check(push.estadoPush('supabase') === 'bloqueado' && !nat.avisaAlMovil(), 'si se quitaron en Ajustes del iPhone, la hoja lo dice');
+  globalThis.Capacitor = { isNativePlatform: () => false, Plugins: {} };
+  check(!nat.avisaAlMovil() && typeof Notification === 'undefined', 'en la web, el aviso del descanso sigue mirando el permiso del navegador');
+}
+
 console.log('Cómo va enchufado');
 {
   const hap = leer('web/src/ui/hapticos.js'), aul = leer('web/src/ui/aullido.js'), voz = leer('web/src/ui/aullido-voz.js'), aj = leer('web/src/ui/Ajustes.jsx');
@@ -72,6 +159,42 @@ console.log('Cómo va enchufado');
     'los textos de los permisos (aprobados por Pelayo el 29/11) y sin cifrado propio que declarar');
   const wf = leer('.github/workflows/ios.yml');
   check(wf.includes('group: ios-${{ github.ref }}') && wf.includes('CODE_SIGNING_ALLOWED=NO') && !wf.includes('group: pages'), 'se compila en un Mac de GitHub, sin firmar, y nunca cancela la publicación de la web');
+}
+
+console.log('Salud, entrenos y avisos, enchufados');
+{
+  const conex = leer('web/src/ui/atleta/Conexiones.jsx'), app = leer('web/src/ui/App.jsx'), push = leer('web/src/datos/push.js'), api = leer('web/src/datos/api.js');
+  const sesion = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx'), encurso = leer('web/src/ui/atleta/EnCurso.jsx'), noti = leer('web/src/ui/Notificaciones.jsx');
+  const sn = leer('web/src/ui/salud-nativa.js');
+  const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
+  check(conex.includes("if (esApp()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
+    'en la app, la hoja de Salud y «Apuntar en Salud» son las de la app (pedidas aparte)');
+  check(saludApp.includes('Conectar con Salud') && !saludApp.includes('ATAJO_') && saludApp.includes('export function HojaSaludApp') && saludApp.includes('export function ApuntarEnSaludApp') && saludApp.includes('marcarEntrenoEnSalud(sesion.id)'),
+    'que conecta con un botón (sin los pasos del atajo) y apunta el entreno directo, una sola vez');
+  check(app.includes("import('./salud-nativa.js').then((m) => m.sincronizarSiToca(api, atletaId))") && app.includes("document.addEventListener('visibilitychange', mandar)"),
+    'y manda los datos al entrar y al volver a la app');
+  check(!/^import .*(salud-nativa|SaludApp)/m.test(app + conex) && !/^import .*avisos-app/m.test(push + api), 'lo de la app se pide aparte: el arranque de la web casi no pesa más');
+  check(api.includes("if (esApp()) return (await import('./avisos-app.js')).programarDescanso(api, fin, despues);") && api.includes("if (esApp()) { await (await import('./avisos-app.js')).cancelarDescanso(); return; }"),
+    'el aviso del final del descanso, en la app, es un aviso del propio móvil');
+  check(sesion.includes('api?.programarDescanso && avisaAlMovil()') && comun.includes('const conAvisoAlMovil = avisaAlMovil;') && encurso.includes('&& avisaAlMovil()) api?.cancelarDescanso'),
+    'y lo programan y lo anulan los mismos sitios que en la web');
+  check(noti.includes("bloqueado: esApp() ? 'Las has desactivado para la app: actívalas en Ajustes del iPhone"), 'si se quitaron en el iPhone, la hoja dice dónde volver a darlas (no habla del navegador)');
+  const swift = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), vc = leer('nativa/ios/App/App/ViewController.swift'), escena = leer('nativa/ios/App/App/SceneDelegate.swift');
+  const guion = leer('nativa/ios/App/App/Base.lproj/Main.storyboard'), pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+  const ent = leer('nativa/ios/App/App/App.entitlements'), priv = leer('nativa/ios/App/App/PrivacyInfo.xcprivacy');
+  check(swift.includes('public let jsName = "FbeSalud"') && ['pedirPermisos', 'estadoEntrenos', 'guardarEntreno'].every((m) => swift.includes(`CAPPluginMethod(name: "${m}"`) && swift.includes(`@objc func ${m}(`)),
+    'el plugin propio de Salud (FbeSalud), con sus tres órdenes');
+  check(['pedirPermisos', 'guardarEntreno'].every((m) => sn.includes(`.${m}(`)) && ['steps', 'sleep', 'restingHeartRate', 'heartRateVariability'].every((t) => swift.includes(`case "${t}":`)),
+    'con los mismos nombres que usa la web (órdenes y datos)');
+  const tipos = ['fuerza', 'flexibilidad', 'carrera', 'bici', 'remo', 'eliptica', 'natacion', 'caminar', 'cardio'];
+  check(tipos.filter((t) => t !== 'fuerza').every((t) => swift.includes(`case "${t}":`)) && swift.includes('default: return .traditionalStrengthTraining') && swift.includes('HKWorkoutBuilder('),
+    'cada tipo de entreno de la app tiene el suyo en Salud (la fuerza, de fuerza tradicional), con HKWorkoutBuilder');
+  check(vc.includes('class ViewController: CAPBridgeViewController') && vc.includes('bridge?.registerPluginInstance(FbeSaludPlugin())') && escena.includes('window?.rootViewController = ViewController()') && guion.includes('customClass="ViewController" customModule="App"'),
+    'se registra al abrir la app (su propia pantalla de Capacitor)');
+  check(['FbeSaludPlugin.swift in Sources', 'ViewController.swift in Sources', 'PrivacyInfo.xcprivacy in Resources'].every((x) => pbx.split(x).length === 3) && pbx.split('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;').length === 3,
+    'y está en el proyecto de Xcode (código, manifiesto de privacidad y permisos de Salud)');
+  check(/<key>com\.apple\.developer\.healthkit<\/key>\s*<true\/>/.test(ent) && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(priv) && priv.includes('NSPrivacyCollectedDataTypeHealth') && priv.includes('NSPrivacyCollectedDataTypeFitness'),
+    'con el permiso de Salud (HealthKit) y el manifiesto de privacidad: sin rastreo, y los datos que la app guarda');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

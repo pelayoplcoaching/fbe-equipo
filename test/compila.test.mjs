@@ -66,8 +66,12 @@ import { readFileSync } from 'node:fs';
 // (app de iPhone, rama app-ios: código a 611 comprimido: ui/nativo.js, lo que hace que la web sepa que va dentro de la app
 // y se porte como instalada, y el paso de la vibración a la nativa, tienen que estar desde el primer instante; lo demás
 // de la app de iPhone va en su trozo. Revisar al unirla a main)
+// (app de iPhone, Salud sin atajos y avisos del propio iPhone: código a 1793 sin comprimir. Lo que tiene que estar al abrir:
+// mandar Salud al entrar en la app (App.jsx), el paso de las notificaciones y del aviso del descanso a los del iPhone
+// (datos/push.js, datos/api.js, ui/nativo.js) y la llamada a la hoja de Salud de la app; la hoja, lo que lee Salud y lo
+// que programa los avisos van en sus trozos. Comprimido sigue en 611)
 const PRESUPUESTO = {
-  js: { crudo: 1790, gz: 611 },
+  js: { crudo: 1793, gz: 611 },
   css: { crudo: 929, gz: 164 },
 };
 

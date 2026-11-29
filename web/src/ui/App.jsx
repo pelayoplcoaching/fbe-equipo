@@ -30,6 +30,7 @@ import { CLAVES_COPIA } from '../logica/sin-red.js';
 import { rendimientoDe, sinArranque } from '../rendimiento.js';
 import { quitarInsignia } from './insignia-app.js';
 import { estilosPendientes } from './estilos-trozo.js';
+import { esApp } from './nativo.js';
 
 // (pulido 10) La app del coach (el panel, la ficha, el editor del programa, el motor…: una cuarta parte del código) va
 // en su propio trozo: quien entra como atleta no la espera ni la procesa al abrir. El service worker la guarda con
@@ -297,6 +298,16 @@ export function App({ backend, api, cola }) {
     document.addEventListener('visibilitychange', releer);
     const t = setInterval(releer, 30 * 60 * 1000);
     return () => { document.removeEventListener('visibilitychange', releer); clearInterval(t); };
+  }, [atletaId]);
+
+  // (app de iPhone) Salud sin atajos: si está conectada en este móvil, se manda al entrar y al volver a la app (como
+  // mucho, cada 2 horas; ui/salud-nativa.js, pedido aparte y solo en la app)
+  useEffect(() => {
+    if (!atletaId || backend.modo === 'demo' || !esApp()) return undefined;
+    const mandar = () => { if (document.visibilityState === 'visible') import('./salud-nativa.js').then((m) => m.sincronizarSiToca(api, atletaId)).catch(() => {}); };
+    mandar();
+    document.addEventListener('visibilitychange', mandar);
+    return () => document.removeEventListener('visibilitychange', mandar);
   }, [atletaId]);
 
   const ctx = {

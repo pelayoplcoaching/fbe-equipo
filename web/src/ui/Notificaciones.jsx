@@ -8,13 +8,15 @@ import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
 import { tiposAtleta, TIPOS_COACH, DIAS_CHECKIN, ESTADO_NOTIFICACION, RECORDATORIOS, momentoNotificacion } from '../logica/notificaciones.js';
 import { estadoPush, activarPush, desactivarPush, suscripcionActual, conEmail, EVENTO_PUSH } from '../datos/push.js';
+import { esApp } from './nativo.js';
 
 const textoEstado = (coach, suyo = false) => ({
   demo: 'En la demo no se envían a ningún móvil: aquí ves cómo se eligen.',
   sin_configurar: coach ? 'Falta ponerlas en marcha en Supabase: está en el README, «Notificaciones al móvil».' : suyo ? 'Aún no están en marcha.' : 'Tu coach aún no las ha puesto en marcha.',
   ios_instalar: 'En iPhone y iPad solo llegan a la app instalada: en Safari, toca Compartir y «Añadir a pantalla de inicio», ábrela desde ahí y vuelve a esta pantalla.',
   no_soportado: 'Este navegador no permite notificaciones. Prueba con Chrome, Edge, Firefox o Safari al día.',
-  bloqueado: 'Las has bloqueado para esta web. Permítelas en los ajustes del navegador (el candado junto a la dirección) o del móvil, y vuelve aquí.',
+  bloqueado: esApp() ? 'Las has desactivado para la app: actívalas en Ajustes del iPhone → FBE Equipo → Notificaciones, y vuelve aquí.'
+    : 'Las has bloqueado para esta web. Permítelas en los ajustes del navegador (el candado junto a la dirección) o del móvil, y vuelve aquí.',
 });
 
 // Los tipos que puede elegir: a quien solo le llevas el entrenamiento, sin el de nutrición

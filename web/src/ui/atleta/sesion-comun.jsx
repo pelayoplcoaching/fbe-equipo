@@ -38,6 +38,7 @@ export const fijarPrimeraSerie = (v) => { PRIMERA = !!v; };
 // pantallas que se abren al arrancar); aquí se siguen exportando, como siempre
 export { RPES, COLOR_DISCO, SONIDOS_DESCANSO, contextoAudio, prepararAudio, pitar, tono, sonarSerie, sonarFinSesion, sonarEjercicio, vibrarAviso, vibrarCorto, celebrar, usePantallaEncendida, useAhora, aNumero, problemaSerie } from './sesion-audio.js';
 import { RPES, COLOR_DISCO, SONIDOS_DESCANSO, contextoAudio, prepararAudio, pitar, tono, sonarSerie, sonarFinSesion, sonarEjercicio, vibrarAviso, vibrarCorto, celebrar, usePantallaEncendida, useAhora, aNumero } from './sesion-audio.js';
+import { avisaAlMovil } from '../nativo.js';
 
 // ---------- temporizador de descanso: un disco que se vacía ----------
 // v0.39: con la app en segundo plano (Spotify o YouTube delante, la pantalla bloqueada), el iPhone la congela y no
@@ -49,7 +50,7 @@ import { RPES, COLOR_DISCO, SONIDOS_DESCANSO, contextoAudio, prepararAudio, pita
 // (sin repetir lo que ya haya dicho la pista). Si su aviso ha sonado, se anula el aviso al móvil aunque la app no esté
 // delante. Desde la pantalla de bloqueo se puede pausar el descanso (pausa: los ms que quedaban): aquí sale «en pausa» y
 // «Seguir».
-const conAvisoAlMovil = () => typeof Notification !== 'undefined' && Notification.permission === 'granted';
+const conAvisoAlMovil = avisaAlMovil;
 // v0.63: toca (logica/ahora-toca.js): con el descanso en marcha, la tarjeta «Ahora toca» con lo que viene; al tocarla,
 // alToca(id, numero) lleva a esa serie (con el teclado en los kilos)
 // (v0.210, rendimiento) El arco del descanso y su punta, sin transición: antes avanzaban con una transición de 260 ms

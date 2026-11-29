@@ -11,8 +11,18 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
 - `ios/`: el proyecto de Xcode, generado con `npx cap add ios --packagemanager SPM` (Swift Package Manager, sin CocoaPods:
   se genera y se sincroniza en Linux; compilar necesita un Mac, que pone GitHub).
 - Plugins: app, vibración (haptics), avisos locales y remotos, barra de estado, pantalla de arranque, Salud
-  (@capgo/capacitor-health: lee pasos, sueño, peso, pulso y entrenamientos; escribe peso; los entrenamientos se apuntarán
-  con un plugin propio) y audio nativo (el aullido con sonido al abrir).
+  (@capgo/capacitor-health: lee pasos, sueño, peso, pulso y entrenamientos) y audio nativo (el aullido con sonido al abrir).
+- Plugin propio `FbeSalud` (`ios/App/App/FbeSaludPlugin.swift`, registrado en `ViewController.swift`, que es la pantalla de
+  Capacitor con nuestros plugins; la crea `SceneDelegate.swift`): una sola hoja de permisos de Salud (leer pasos, sueño,
+  pulso en reposo y HRV, y apuntar entrenos), saber si se pueden apuntar entrenos y apuntar el entreno al terminar la sesión
+  (HKWorkoutBuilder, con el tipo de `tipoSalud`: fuerza, flexibilidad, carrera, bici, remo, elíptica, natación, caminar o
+  cardio). Desde la web: `Capacitor.Plugins.FbeSalud` (no hace falta @capacitor/core: la carcasa pone los plugins en
+  `window.Capacitor.Plugins` antes de cargar la página).
+- `ios/App/App/App.entitlements`: el permiso de Salud (HealthKit). Los avisos remotos (`aps-environment`) se añadirán con
+  la clave de avisos de Apple.
+- `ios/App/App/PrivacyInfo.xcprivacy`: el manifiesto de privacidad de la app (sin rastreo; nombre, correo, identificador,
+  salud, actividad física, fotos y vídeos, audio, mensajes y errores, todo ligado a la cuenta y solo para que funcione la
+  app). Tiene que coincidir con lo que se declare en App Store Connect.
 - Icono: el mismo que el de la pantalla de inicio de la web (`scripts/iconos.mjs`, `icono({ tema: 'equipo' })`) a 1024 px.
   Pantalla de arranque: la noche de la portada (#1E1548), sin nada encima.
 - `ios/App/App/Info.plist`: los textos de los permisos (Salud, micrófono, cámara, fotos), aprobados por Pelayo el 29/11/2026.
@@ -23,11 +33,28 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
   firmar y sin cuenta de Apple: dice si el proyecto y sus plugins compilan. No toca las pruebas ni la publicación de la web.
 - A mano: `npm run build` en la raíz, y aquí `npm ci && npx cap sync ios`.
 
+## Lo que hace la web dentro de la app
+
+- `ui/nativo.js`: sabe que va dentro (`esApp()`), llega a los plugins (`pluginNativo()`), se porta como instalada y guarda
+  el permiso de avisos del iPhone (`permisoAvisos()`, `avisaAlMovil()`).
+- Vibración nativa (`ui/hapticos-nativo.js`) y el aullido con sonido nativo (`ui/aullido-voz.js`).
+- Salud sin atajos (`ui/salud-nativa.js` y la hoja `ui/atleta/SaludApp.jsx`): «Conectar con Salud» pide el permiso, crea la
+  clave (la del atajo, si había, deja de valer) y manda los últimos 14 días; después, al entrar y al volver a la app (como
+  mucho cada 2 horas, `App.jsx`), los últimos 7, a la misma función `integraciones/salud` que el atajo y en su formato
+  (`logica/salud-nativa.js`), con el HTTP nativo (`CapacitorHttp`: la función no responde a páginas web). La clave se
+  guarda en el móvil ligada al atleta: si entra otra cuenta en el mismo iPhone, no se usa. «Apuntar en Salud» al terminar
+  la sesión va directo (sin atajo) y recuerda las sesiones ya apuntadas.
+- Avisos (`datos/avisos-app.js`): el final del descanso es un aviso del propio iPhone (mismo texto que el del servidor,
+  respeta el tipo «Descanso» de Notificaciones; llega con la pantalla bloqueada y sin conexión). Activar las
+  notificaciones en la hoja de Notificaciones pide el permiso del iPhone (`datos/push.js`, en la app).
+- Todo lo de la app va en trozos que la web nunca pide; en el arranque solo están las comprobaciones (`test/nativo.test.mjs`
+  y el presupuesto de `test/compila.test.mjs`).
+
 ## Pendiente
 
 - Con la cuenta de Apple de Pelayo: firma, capacidades (Salud y avisos) en el identificador, TestFlight y clave de avisos.
-- En la web (`ui/nativo.js`): saber que va dentro de la app y usar lo nativo (vibración, aviso del descanso, el aullido con
-  sonido, Salud hacia la función `integraciones`).
+- Avisos del servidor en la app (mensajes del coach, recordatorios…): registrar el iPhone en APNs, guardar su token en la
+  base y que la función `enviar-notificaciones` mande también a Apple (con la clave .p8 de Pelayo).
 - Qué parte de `dist` va dentro de la app: hoy se copia entera, con `modelos/` (17,6 MB) e `imagenes/` (20 MB), que en la
   web se piden cuando hacen falta.
 - Actualizaciones de la parte web sin pasar por Apple (cláusula 3.3.1(B) de su acuerdo).

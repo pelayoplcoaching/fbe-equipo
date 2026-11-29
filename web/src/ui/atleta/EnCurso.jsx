@@ -14,6 +14,7 @@ import { leerAjustes } from '../ajustes.js';
 import { hablar } from '../voz.js';
 import { pistaManda, pistaSono, pistaFinal } from '../pista-descanso.js';
 import { fraseTrasPista } from '../../logica/pista.js';
+import { avisaAlMovil } from '../nativo.js';
 
 export function useEnCurso(atletaId) {
   const [x, setX] = useState(() => leerEnCurso(atletaId));
@@ -57,7 +58,7 @@ export function ActividadSesion({ datos, alVolver }) {
         const frase = manda ? fraseTrasPista(datos.descanso.voz, pistaFinal(fin)) : (datos.descanso.voz || '¡Vamos!');
         if (frase) setTimeout(() => hablar(frase), manda ? 1800 : leerAjustes().sonido ? 900 : 0);
       }
-      if ((document.visibilityState === 'visible' || pistaSono(fin)) && typeof Notification !== 'undefined' && Notification.permission === 'granted') api?.cancelarDescanso?.();
+      if ((document.visibilityState === 'visible' || pistaSono(fin)) && avisaAlMovil()) api?.cancelarDescanso?.();
     }
     previo.current = e;
   });

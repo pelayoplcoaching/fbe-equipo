@@ -119,6 +119,7 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
+import { avisaAlMovil } from '../nativo.js';
 
 // (belleza 164) el «después» de cada tipo de sesión para el resumen: su lista viaja con la sesión (datos/imagenes-trozos.json),
 // no con el arranque
@@ -163,7 +164,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.52: el descanso también queda en «Sesión en curso» (al momento: si se quita, el aviso al móvil se anula; si se
   // sale de la sesión con él en marcha, lo lleva la píldora de arriba)
   // v0.62: y la pista de «Avisar aunque bloquees el móvil», en el mismo toque (en el iPhone, el audio solo arranca ahí)
-  const avisosPista = () => (api?.programarDescanso && typeof Notification !== 'undefined' && Notification.permission === 'granted'
+  const avisosPista = () => (api?.programarDescanso && avisaAlMovil()
     ? { programar: (f, t) => api.programarDescanso(f, t), cancelar: () => api.cancelarDescanso?.() } : null);
   // (belleza 526, v0.298) Pasarse del descanso, con calma: si el descanso se cierra porque ha acabado (solo, o con «Cerrar»;
   // no al saltarlo antes de tiempo ni en pausa), se apunta cuándo acabó: una pastilla discreta cuenta lo que pasa desde

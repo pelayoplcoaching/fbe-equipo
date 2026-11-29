@@ -15,3 +15,13 @@ export function comoInstalada() {
   } catch { return false; }
 }
 comoInstalada();
+
+// (app) El permiso de avisos del iPhone (granted, denied o prompt), leído al abrir y al pedirlo (null: aún no se sabe).
+// Lo usan las notificaciones (datos/push.js) y el aviso del final del descanso, que en la app es un aviso del propio
+// móvil (datos/avisos-app.js): llega aunque la pantalla esté bloqueada y sin pasar por el servidor.
+let permisoAvisosApp = null;
+export const permisoAvisos = () => permisoAvisosApp;
+export const ponerPermisoAvisos = (p) => { permisoAvisosApp = p || null; };
+try { pluginNativo('LocalNotifications')?.checkPermissions?.().then((r) => { permisoAvisosApp ??= r?.display || null; }).catch(() => {}); } catch { /* */ }
+// ¿Se puede avisar al móvil del final del descanso? En la web, con el permiso de notificaciones; en la app, con el del iPhone
+export const avisaAlMovil = () => (esApp() ? permisoAvisosApp === 'granted' : typeof Notification !== 'undefined' && Notification.permission === 'granted');
