@@ -7266,6 +7266,16 @@ if (parte('v0.304: los medidores y las pistas')) try {
   console.log('  ✗ los medidores y las pistas (v0.304):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (v0.305) El aullido del lobo en la portada (la primera vez del día), de punta a punta
+if (parte('v0.305: el aullido del lobo')) try {
+  const { probarAullido } = await import('./e2e-aullido.mjs');
+  await probarAullido({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el aullido del lobo (v0.305):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

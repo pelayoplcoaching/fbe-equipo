@@ -84,9 +84,12 @@ import { instalarLigero } from './ui/ligero.js';
 import { estilosApp } from './ui/estilos-app.js';
 import { avanzarPortada } from './ui/portada.js';
 import { adelantarBienvenida } from './ui/adelanto.js';
+import { aullarSiToca } from './ui/aullido.js';
 
 // (belleza 364, v0.288) la barra de la portada avanza por tramos de verdad: aquí, el código de la app ya ha llegado
 avanzarPortada(0.45);
+// (v0.305) el aullido del lobo, si toca (la primera vez del día): en cuanto acaba de dibujarse, y la portada lo espera
+aullarSiToca();
 aplicarTema();
 // (belleza 361, v0.288) los estilos ya no frenan el primer pintado (web/arranque.js): lo que mira o mide la página se
 // instala cuando están puestos, y siempre antes de montar la app (que también los espera, abajo)

@@ -6,6 +6,8 @@
 // todo estaba listo antes de 150 ms, la portada se quita sin más. La barra del sistema pasa de la noche al color de la app
 // en unos pasos, no de golpe.
 // (v0.289) La salida: la portada se abre desde la luna (no se funde) y el lobo viaja siempre al que haya debajo.
+import { esperarAullido } from './aullido.js';
+
 const MINIMO_MS = 450; // (solo con «reducir movimiento», que no tiene gesto que acabar) si todo llega antes, la portada no parpadea
 const INSTANTE_MS = 150; // todo listo antes de esto: sin portada (ni salida)
 const REMATE_MS = 160; // lo que como mucho se espera a que el lobo acabe de dibujarse (v0.290: eran 300; medido, con 300 la
@@ -172,7 +174,8 @@ function cuandoToque() {
   const el = typeof document !== 'undefined' && document.getElementById('portada');
   if (!el || quieto()) { const falta = MINIMO_MS - t; if (falta > 0) setTimeout(quitarYa, falta); else quitarYa(); return; }
   rematando = rematando || rematarLobo(el);
-  rematando.then(() => quitarYa());
+  // (v0.305) y, si el lobo aúlla (la primera vez del día, ui/aullido.js), a que acabe: un toque lo corta
+  rematando.then(esperarAullido).then(() => quitarYa());
 }
 
 // esperarDatos: la cuenta ya está resuelta y su primera pantalla está cargando datos; se espera a que acaben

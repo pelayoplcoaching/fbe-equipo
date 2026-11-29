@@ -144,6 +144,9 @@ ${marcadoPortada}
   // Iconos de la app, en web/iconos/ (v0.297: el lobo delante de la luna; los hace scripts/iconos.mjs). El .svg es el de la
   // pestaña del navegador (la cabeza sola): por eso ya no va en la lista de iconos del móvil, que usa los PNG.
   for (const n of ['icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'insignia-96.png']) copyFileSync(join(raiz, 'web/iconos', n), join(salida, n));
+  // (v0.305) el aullido de la portada (solo suena con «Aullido al abrir»): va con lo demás, guardado para usarse sin red
+  mkdirSync(join(salida, 'sonidos'), { recursive: true });
+  copyFileSync(join(raiz, 'web/sonidos/aullido.mp3'), join(salida, 'sonidos/aullido.mp3'));
   // (belleza 353-357, v0.288) y lo que pide el móvil al instalar: el icono con su zona segura (para los redondos de Android),
   // el de un solo color, uno por atajo, y los de FBE Esencial (el mismo lobo sobre la noche). No se guardan para usar sin
   // conexión (NO_GUARDAR, abajo): los pide el sistema al instalar, no la app.

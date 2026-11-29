@@ -56,6 +56,8 @@ export const AJUSTES_DEFECTO = { tema: 'sistema', sonido: true, sonidoDescanso: 
   volumenes: { entreno: 1, juego: 1, chat: 1, avisos: 1 }, sonidoBrillante: false, sonidosAvisos: true, sonidosInterfaz: false, avisoMitad: false, avisoDiez: true, respiraSonido: true,
   // (sonido, tanda 3) las frases grabadas por el coach, con su voz (si las hay)
   vozCoach: true,
+  // (v0.305) el aullido del lobo con sonido, la primera vez del día (no): ui/aullido.js
+  aullido: false,
   // (sonido 2) el horario sin sonidos (apagado; de 23:00 a 8:00), el clic del teclado de la app (no), «¿Seguimos?» (sí), la
   // prueba de sonido (aún no hecha), la voz del móvil elegida y su velocidad, contar las repeticiones con el metrónomo (no),
   // el paisaje sonoro del descanso (ninguno) y marcar la serie desde los auriculares (no)
@@ -128,6 +130,7 @@ export function normalizarAjustes(guardado = {}) {
   a.volumenes = limpiarVolumenes(a.volumenes);
   a.sonidoBrillante = a.sonidoBrillante === true; a.sonidosAvisos = a.sonidosAvisos !== false; a.sonidosInterfaz = a.sonidosInterfaz === true;
   a.avisoMitad = a.avisoMitad === true; a.avisoDiez = a.avisoDiez !== false; a.respiraSonido = a.respiraSonido !== false; a.vozCoach = a.vozCoach !== false;
+  a.aullido = a.aullido === true;
   a.silencioActivo = a.silencioActivo === true;
   if (!horaValida(a.silencioDesde)) a.silencioDesde = '23:00';
   if (!horaValida(a.silencioHasta)) a.silencioHasta = '08:00';

@@ -6,6 +6,11 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.305': {
+    // (el aullido del lobo en la portada)
+    atleta: ['La primera vez que abres la app cada día, el lobo de la portada levanta la cabeza y aúlla.'],
+    coach: ['La primera vez que abres la app cada día, el lobo de la portada levanta la cabeza y aúlla.'],
+  },
   '0.304': {
     // (belleza 501-650, lo último de K y L: los medidores que se giran, las pistas que se apartan y el imán de las fotos)
     atleta: [
