@@ -44,7 +44,7 @@ console.log('644 · «Gestos», al día');
 console.log('618 · Los días hechos llevan su sello');
 {
   const sem = leer('web/src/ui/atleta/Semana.jsx');
-  check(sem.includes("const SELLOS = 'fbe-sellos';") && sem.includes('const nuevas = sesiones.filter((s) => s.completada && !vistos.includes(s.id));') && sem.includes("if (!pide || !(String(s.fecha_realizada || '') >= desde)) { apuntar.push(s.id); continue; }") && sem.includes('const desde = sumarDias(hoyISO(), -1);'),
+  check(sem.includes("const SELLOS = 'fbe-sellos';") && sem.includes('const nuevas = sesiones.filter((s) => s.completada && !vistos.includes(s.id));') && sem.includes("if (!pide) { apuntar.push(s.id); continue; }") && sem.includes("if (!(String(s.fecha_realizada || '') >= desde)) continue;") && sem.includes('const desde = sumarDias(hoyISO(), -1);'),
     'solo la sesión hecha hoy o ayer que aún no lleva su sello en este móvil');
   check(sem.includes("if (el) { el.classList.add('tl-sello'); alguno = true; apuntar.push(s.id); } else faltan = true;") && sem.includes("if (alguno) vibrar('hecho');") && sem.includes('localStorage.setItem(SELLOS, JSON.stringify([...vistos, ...apuntar].slice(-80)));'),
     'su marca de la tira recibe el golpe, la mano lo nota y queda apuntado (solo identificadores de sesión, los últimos 80)');
@@ -55,6 +55,10 @@ console.log('618 · Los días hechos llevan su sello');
   check(sem.includes('if (faltan && intentos++ < SELLO_INTENTOS) t = setTimeout(pasar, SELLO_ESPERA_MS);') && sem.includes('const SELLO_INTENTOS = 12, SELLO_ESPERA_MS = 250;') && sem.includes('return () => clearTimeout(t);')
     && !sem.includes('...nuevas.map((s) => s.id)'),
     'la sesión cuya marca aún no está pintada no se apunta: se vuelve a mirar unos instantes y, si no, la próxima vez');
+  // (y lo que se ve puede ser la copia del móvil, con la fecha de antes: falló así en el servidor el 29/11/2026, la sesión
+  // movida a hoy quedaba apuntada como vieja antes de llegar lo de la base)
+  check(sem.includes("const clave = sesiones.filter((s) => s.completada).map((s) => `${s.id}@${s.fecha_realizada || ''}`).join();"),
+    'las de antes de ayer no se apuntan, y si llega otra fecha de la base se vuelve a mirar');
   check(css.includes('@media (prefers-reduced-motion: no-preference) { .tira-chip.hecha.tl-sello:not(#n):not(#n):not(#n) { animation: tl-sello var(--mov-lento) var(--curva-rebote) both; } }') && css.includes('@keyframes tl-sello { from { transform: scale(2) rotate(-16deg); } 55% { transform: scale(.9) rotate(3deg); } }'),
     'el golpe es una vez y solo con movimiento: llega grande y girado y se asienta');
 }
