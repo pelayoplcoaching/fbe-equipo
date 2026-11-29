@@ -53,7 +53,8 @@ function correr(portada, F, voz, acabar, limpiar) {
 
   // Los ojos de oro de los fotogramas, con su degradado
   const oro = enSvg(defs, 'linearGradient', { id: 'fbe-aullido-oro', x1: '0', y1: '0', x2: '0', y2: '1' });
-  for (const [o, c] of [['0', '#FFF1B8'], ['.45', '#FFD25E'], ['1', '#E9A21F']]) enSvg(oro, 'stop', { offset: o, 'stop-color': c });
+  // (los tonos de la paleta: oro 100 y 300, ámbar 400)
+  for (const [o, c] of [['0', '#FEEDC9'], ['.45', '#EBC166'], ['1', '#EC940D']]) enSvg(oro, 'stop', { offset: o, 'stop-color': c });
   const ojos = [0, 1].map(() => enSvg(relleno, 'path', { fill: 'url(#fbe-aullido-oro)', 'fill-rule': 'evenodd', d: '' }));
   // La cabeza de cada fotograma (con pathLength 1, como el lobo: el trazo de la portada lo necesita)
   const cabeza = enSvg(defs, 'path', { id: 'fbe-aullido', pathLength: '1', d: '' });
@@ -72,7 +73,7 @@ function correr(portada, F, voz, acabar, limpiar) {
   const R = 400, a0 = -Math.PI * 0.86, a1 = -Math.PI * 0.14;
   const arco = `M${(627 + R * Math.cos(a0)).toFixed(1)} ${(272 + R * Math.sin(a0)).toFixed(1)}A${R} ${R} 0 0 1 ${(627 + R * Math.cos(a1)).toFixed(1)} ${(272 + R * Math.sin(a1)).toFixed(1)}`;
   const arcos = ['2.6', '2', '1.5'].map((ancho) => {
-    const p = enSvg(ondas, 'path', { d: arco, fill: 'none', stroke: '#ECEAFF', 'stroke-width': ancho, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' });
+    const p = enSvg(ondas, 'path', { d: arco, fill: 'none', stroke: '#EEECFF', 'stroke-width': ancho, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' });
     Object.assign(p.style, { opacity: '0', transformBox: 'view-box', transformOrigin: '627px 272px' });
     return p;
   });

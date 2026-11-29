@@ -29,7 +29,7 @@ export async function probarAullido({ navegador, check, base = 'http://localhost
           reg.apuntaron = Math.max(reg.apuntaron, n);
           if (reg.apuntaron && !n && !reg.volvio) reg.volvio = performance.now();
           if (document.getElementById('fbe-aullido-oro')) reg.oro = true;
-          reg.ondas = Math.max(reg.ondas, document.querySelectorAll('#portada svg path[stroke="#ECEAFF"]').length);
+          reg.ondas = Math.max(reg.ondas, document.querySelectorAll('#portada svg path[stroke="#EEECFF"]').length);
         }).observe(portada, { attributes: true, attributeFilter: ['d', 'href'], subtree: true, childList: true });
         new MutationObserver(() => { if (!reg.fuera && !document.getElementById('portada')) reg.fuera = performance.now(); }).observe(document.documentElement, { childList: true, subtree: true });
         return true;
@@ -55,7 +55,7 @@ export async function probarAullido({ navegador, check, base = 'http://localhost
     check(r.volvio > 0 && !r.loboCambia, 'y vuelven al lobo de siempre, que no ha cambiado ni un momento');
     check(r.oro && r.ondas === 3, `con los ojos de oro y las tres ondas (${r.ondas})`);
     check(r.volvio && r.fuera > r.volvio, `la portada se va cuando el lobo ya es el emblema (${Math.round(r.fuera - r.volvio)} ms después)`);
-    const limpio = await p.evaluate(() => !document.getElementById('fbe-aullido') && !document.getElementById('fbe-aullido-oro') && !document.querySelector('svg path[stroke="#ECEAFF"]'));
+    const limpio = await p.evaluate(() => !document.getElementById('fbe-aullido') && !document.getElementById('fbe-aullido-oro') && !document.querySelector('svg path[stroke="#EEECFF"]'));
     check(limpio, 'y no deja nada suyo en la página');
     check(errores.length === 0, `sin errores ${JSON.stringify(errores)}`);
     await ctx.close();
