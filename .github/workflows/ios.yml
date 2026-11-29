@@ -1,0 +1,47 @@
+# FBE Equipo como app de iPhone (carpeta nativa/, Capacitor): comprueba que compila para el simulador de iPhone.
+# Sin firmar y sin cuenta de Apple: solo dice si el proyecto nativo y sus plugins compilan. Corre al subir las ramas app-ios
+# o app-ios-*. Va en su propio grupo: nunca cancela ni espera a las pruebas y la publicación de la web (grupo «pages»).
+name: App de iPhone (compilar)
+
+on:
+  push:
+    branches: ['app-ios', 'app-ios-*']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  simulador:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: El Xcode más nuevo del Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$ultimo"
+          xcodebuild -version
+      - name: La web (dist)
+        run: npm ci && npm run build
+      - name: Capacitor (plugins y copia de la web)
+        working-directory: nativa
+        run: npm ci && npx cap sync ios
+      - name: Compilar para el simulador (sin firmar)
+        working-directory: nativa/ios/App
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -n 80
