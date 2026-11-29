@@ -5,7 +5,12 @@
 //     Archivos, Fotos, AirDrop, Mail…). Si falta navigator.share, lo hace el plugin Share. (Plugins Filesystem y Share.)
 //   · La barra de arriba del iPhone (hora, batería): letras claras sobre fondo oscuro y oscuras sobre claro, siguiendo el
 //     color que la web pone en theme-color (el tema, la portada, los intervalos…; barra-color.js y ajustes.js).
+//   · Actualizar sin pasar por Apple (opción A): al abrir la app (y al volver a ella, como mucho cada 30 minutos) mira el
+//     manifiesto publicado con la web; si es otra versión y vale para esta app (nativoMin), baja solo los archivos que han
+//     cambiado y la usa la vez siguiente que se abra. Si una web nueva no arrancara, el plugin vuelve sola a la anterior
+//     (por eso aquí se avisa de que la app ha arrancado bien: notifyAppReady). logica/version-nativa.js lo explica.
 import { pluginNativo } from './nativo.js';
+import { NATIVO, WEB_APP, MANIFIESTO_APP } from '../logica/version-nativa.js';
 
 // ---------------------------------------------------------------- descargar y compartir
 const aBase64 = async (blob) => {
@@ -86,10 +91,45 @@ function instalarBarra() {
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', poner);
 }
 
+// ---------------------------------------------------------------- actualizar sin pasar por Apple
+// Qué versión es la que corre: la del paquete bajado o, si es la que vino con la app, la de su propio manifiesto
+async function versionActual(U) {
+  const v = (await Promise.resolve(U.current()).catch(() => null))?.bundle?.version;
+  if (v && v !== 'builtin') return v;
+  return (await fetch(MANIFIESTO_APP).then((r) => r.json()).catch(() => null))?.version || null;
+}
+// Devuelve qué ha hecho: 'al-dia', 'no-vale' (pide una app más nueva), 'preparada' (se usará la próxima vez) o null
+export async function buscarActualizacion({ U = pluginNativo('CapacitorUpdater'), traer = fetch } = {}) {
+  if (!U) return null;
+  const m = await traer(WEB_APP + MANIFIESTO_APP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!m?.version || !Array.isArray(m.archivos) || !m.archivos.length) return null;
+  if (Number(m.nativoMin || 0) > NATIVO) return 'no-vale';
+  if (m.version === await versionActual(U)) return 'al-dia';
+  const lista = (await Promise.resolve(U.list()).catch(() => null))?.bundles || [];
+  const ya = lista.find((b) => b.version === m.version && b.status !== 'error');
+  const b = ya || await U.download({ url: WEB_APP + MANIFIESTO_APP, version: m.version, manifest: m.archivos });
+  await U.next({ id: b.id });
+  return 'preparada';
+}
+function instalarActualizaciones() {
+  const U = pluginNativo('CapacitorUpdater');
+  if (!U) return;
+  Promise.resolve(U.notifyAppReady()).catch(() => {});
+  let ultima = 0;
+  const mirar = () => {
+    if (document.visibilityState !== 'visible' || Date.now() - ultima < 30 * 60000) return;
+    ultima = Date.now();
+    buscarActualizacion({ U }).catch(() => {});
+  };
+  setTimeout(mirar, 8000);   // (sin competir con el arranque)
+  document.addEventListener('visibilitychange', mirar);
+}
+
 let hecho = false;
 export function arrancar() {
   if (hecho || typeof document === 'undefined') return;
   hecho = true;
   try { instalarDescargas(); } catch { /* */ }
   try { instalarBarra(); } catch { /* */ }
+  try { instalarActualizaciones(); } catch { /* */ }
 }

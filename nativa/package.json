@@ -17,7 +17,8 @@
     "@capacitor/share": "8.0.3",
     "@capacitor/splash-screen": "8.0.2",
     "@capacitor/status-bar": "8.0.4",
-    "@capgo/capacitor-health": "8.14.0"
+    "@capgo/capacitor-health": "8.14.0",
+    "@capgo/capacitor-updater": "8.54.2"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3"

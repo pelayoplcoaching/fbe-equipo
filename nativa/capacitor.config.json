@@ -18,6 +18,12 @@
         "sound",
         "alert"
       ]
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "appReadyTimeout": 10000,
+      "autoDeletePrevious": true,
+      "resetWhenUpdate": true
     }
   }
 }

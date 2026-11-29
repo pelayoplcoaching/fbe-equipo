@@ -208,6 +208,27 @@ console.log('Descargar y compartir dentro de la app, y la barra de arriba (ui/ap
     && spm.includes('CapacitorFilesystem') && spm.includes('CapacitorShare'), 'se pone en marcha al abrir la app (aparte), con los plugins de archivos y de compartir en el proyecto');
 }
 
+console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scripts/build.mjs)');
+{
+  const aa = await import('../web/src/ui/app-arranque.js');
+  const { NATIVO, versionMayor } = await import('../web/src/logica/version-nativa.js');
+  const hechos = [];
+  const U = (actual) => ({ current: async () => ({ bundle: { version: actual } }), list: async () => ({ bundles: [] }),
+    download: async (o) => { hechos.push(['bajar', o]); return { id: 'b1', version: o.version }; }, next: async (o) => { hechos.push(['siguiente', o]); } });
+  const man = (v, extra = {}) => async () => new Response(JSON.stringify({ version: v, nativoMin: NATIVO, archivos: [{ file_name: 'index.html', file_hash: 'ab', download_url: 'https://atletas.fuerzabasadaenevidencia.com/index.html' }], ...extra }));
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: man('v1') }) === 'al-dia' && !hechos.length, 'si la publicada es la que ya tiene, no baja nada');
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: man('v2', { nativoMin: NATIVO + 1 }) }) === 'no-vale' && !hechos.length, 'si la web nueva necesita una app más nueva (lo nativo), no se la manda');
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: man('v2') }) === 'preparada' && hechos[0][0] === 'bajar' && hechos[0][1].version === 'v2' && hechos[0][1].manifest.length === 1 && hechos[1][0] === 'siguiente' && hechos[1][1].id === 'b1',
+    'si hay otra, baja con el manifiesto (solo lo que ha cambiado) y la deja para la próxima vez que se abra');
+  check(versionMayor('0.306.0', '0.305.9') && !versionMayor('0.305.0', '0.305.0'), 'y compara versiones');
+  const build = leer('scripts/build.mjs'), cfg = JSON.parse(leer('nativa/capacitor.config.json')), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
+  check(build.includes('writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));') && cfg.plugins?.CapacitorUpdater?.autoUpdate === false && pkg.dependencies['@capgo/capacitor-updater'] === '8.54.2' && spm.includes('CapgoCapacitorUpdater'),
+    'el manifiesto sale con cada publicación, y el plugin va en modo propio (sin su servicio)');
+  let m = null; try { m = JSON.parse(leer('dist/app/manifiesto.json')); } catch { /* sin compilar */ }
+  check(!m || (m.archivos.some((x) => x.file_name === 'index.html') && m.archivos.some((x) => x.file_name === 'config.js') && !m.archivos.some((x) => x.file_name.startsWith('app/') || x.file_name.startsWith('.') || x.file_name === 'sw.js' && false) && m.archivos.every((x) => /^[0-9a-f]{64}$/.test(x.file_hash))),
+    'con todos los archivos de la web (index.html y config.js incluidos) y su huella sha256');
+}
+
 console.log('Cómo va enchufado');
 {
   const hap = leer('web/src/ui/hapticos.js'), aul = leer('web/src/ui/aullido.js'), voz = leer('web/src/ui/aullido-voz.js'), aj = leer('web/src/ui/Ajustes.jsx');

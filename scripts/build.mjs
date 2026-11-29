@@ -3,8 +3,9 @@
 //   node scripts/build.mjs --demo   → dist-demo/index.html (un único archivo autocontenido con la demo, para publicar como artefacto)
 import * as esbuild from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { NATIVO, WEB_APP, MANIFIESTO_APP } from '../web/src/logica/version-nativa.js';
 import { createHash } from 'node:crypto';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { estiloPortada, marcadoPortada, FONDO_PORTADA } from './portada.mjs';
 import { PANTALLAS_IOS, pngLiso } from './arranque-ios.mjs';
 import { opcionesApp, opcionesWorker, soloAscii, PRODUCCION, archivosDeArranque, trozosSoloCoach } from './opciones-build.mjs';
@@ -266,4 +267,12 @@ ${marcadoPortada}
   console.log(`  (modelos/, que no se precarga: ${(modelos / 1048576).toFixed(1)} MB)`);
   const imagenes = archivos.filter((f) => f.startsWith('imagenes/')).reduce((t, f) => t + statSync(join(salida, f)).size, 0);
   console.log(`  (imagenes/, que no se precarga: ${(imagenes / 1048576).toFixed(1)} MB)`);
+  // (app de iPhone) El manifiesto para actualizar la app sin pasar por Apple: cada archivo con su huella; la app baja solo
+  // los que han cambiado (logica/version-nativa.js). Va fuera de lo que guarda el service worker (se escribe al final).
+  // (la lista se vuelve a leer aquí: sw.js, config.js y arranque.js se escriben después de la de arriba)
+  const todos = listar(salida).map((f) => relative(salida, f).split(sep).join('/')).filter((f) => !f.endsWith('.map') && !f.startsWith('app/') && f !== 'CNAME' && !f.split('/').some((p) => p.startsWith('.')));
+  const manifiesto = { version, nativoMin: NATIVO, archivos: todos.map((f) => ({ file_name: f, file_hash: createHash('sha256').update(readFileSync(join(salida, f))).digest('hex'), download_url: WEB_APP + f.split('/').map(encodeURIComponent).join('/') })) };
+  mkdirSync(join(salida, 'app'), { recursive: true });
+  writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));
+  console.log(`  (app de iPhone: manifiesto con ${todos.length} archivos)`);
 }
