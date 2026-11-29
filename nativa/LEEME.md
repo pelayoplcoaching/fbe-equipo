@@ -18,8 +18,9 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
   (HKWorkoutBuilder, con el tipo de `tipoSalud`: fuerza, flexibilidad, carrera, bici, remo, elíptica, natación, caminar o
   cardio). Desde la web: `Capacitor.Plugins.FbeSalud` (no hace falta @capacitor/core: la carcasa pone los plugins en
   `window.Capacitor.Plugins` antes de cargar la página).
-- `ios/App/App/App.entitlements`: el permiso de Salud (HealthKit). Los avisos remotos (`aps-environment`) se añadirán con
-  la clave de avisos de Apple.
+- `ios/App/App/App.entitlements`: el permiso de Salud (HealthKit) y el de avisos remotos (`aps-environment`: `development`
+  aquí; al subirla a TestFlight o al App Store, Xcode lo cambia a producción).
+- `ios/App/App/AppDelegate.swift`: pasa al plugin de avisos el token que da Apple (o el fallo).
 - `ios/App/App/PrivacyInfo.xcprivacy`: el manifiesto de privacidad de la app (sin rastreo; nombre, correo, identificador,
   salud, actividad física, fotos y vídeos, audio, mensajes y errores, todo ligado a la cuenta y solo para que funcione la
   app). Tiene que coincidir con lo que se declare en App Store Connect.
@@ -46,15 +47,20 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
   la sesión va directo (sin atajo) y recuerda las sesiones ya apuntadas.
 - Avisos (`datos/avisos-app.js`): el final del descanso es un aviso del propio iPhone (mismo texto que el del servidor,
   respeta el tipo «Descanso» de Notificaciones; llega con la pantalla bloqueada y sin conexión). Activar las
-  notificaciones en la hoja de Notificaciones pide el permiso del iPhone (`datos/push.js`, en la app).
+  notificaciones en la hoja de Notificaciones pide el permiso del iPhone (`datos/push.js`, en la app) y apunta el iPhone
+  en APNs: su token va a la base (`registrar_iphone_push`, migración 112) y se pone al día al abrir la app. La función
+  `enviar-notificaciones` manda a Apple los avisos de esos iPhone (`apns.js`, con la clave .p8: pasos en el README,
+  «Notificaciones al móvil»). Tocar un aviso abre su pantalla.
+- «Borrar mi cuenta» (Perfil → Cuenta, también en la web): la solicitud le llega al coach, que la cierra desde su Cuenta
+  (migración 112; `datos/api-borrado.js`).
 - Todo lo de la app va en trozos que la web nunca pide; en el arranque solo están las comprobaciones (`test/nativo.test.mjs`
   y el presupuesto de `test/compila.test.mjs`).
 
 ## Pendiente
 
 - Con la cuenta de Apple de Pelayo: firma, capacidades (Salud y avisos) en el identificador, TestFlight y clave de avisos.
-- Avisos del servidor en la app (mensajes del coach, recordatorios…): registrar el iPhone en APNs, guardar su token en la
-  base y que la función `enviar-notificaciones` mande también a Apple (con la clave .p8 de Pelayo).
+- La migración 112 en la base, la función `enviar-notificaciones` nueva y los tres secretos de Apple (APNS_*): los pone
+  Pelayo cuando tenga la cuenta.
 - Qué parte de `dist` va dentro de la app: hoy se copia entera, con `modelos/` (17,6 MB) e `imagenes/` (20 MB), que en la
   web se piden cuando hacen falta.
 - Actualizaciones de la parte web sin pasar por Apple (cláusula 3.3.1(B) de su acuerdo).
