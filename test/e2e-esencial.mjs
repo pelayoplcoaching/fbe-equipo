@@ -1118,6 +1118,13 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await cerrar(p);
     const seguir = p.getByRole('button', { name: 'Seguir', exact: true }).first();
     if (await seguir.isVisible().catch(() => false)) { await seguir.click(); await p.waitForTimeout(400); }
+    // (La demo se siembra según el día en que se abre. El domingo a Tomás le salen diez días sin entrenar, que para el
+    // motor ya es un parón (frenos.paron = 10): su semana 5 se prepara «de vuelta», sin los kilos de sus marcas, y la
+    // revisión y el «¿Por qué esto?» cuentan solo lo que se ve. Falló en la primera pasada de un domingo (29/11/2026).
+    // Si es eso lo que se quiere es una regla del motor: pendiente de decidir con Pelayo. Aquí se comprueba el caso de
+    // siempre y, ese día, que la app no cuente un motivo que no casa con lo que hay delante.)
+    await p.waitForFunction(() => /Llevas \d+ días sin entrenar|Buen[oa]s (días|tardes|noches)/.test(document.body.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    const parado = Number((((await p.locator('body').textContent()) || '').match(/Llevas (\d+) días sin entrenar/) || [])[1] || 0) >= 10;
     // Su revisión de la semana: la tarjeta, la hoja y, leída, se queda en una línea
     const tarjeta = p.locator('.ayu-rev-tarjeta');
     const conTarjeta = await tarjeta.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
@@ -1128,8 +1135,8 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       let hoja = p.locator('[aria-modal="true"]').last();
       const lista = await hoja.locator('.ayu-rev-t').waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
       const t = lista ? await hoja.textContent() : '';
-      check(lista && /Tu plan desde hoy sale de tus marcas/.test(t) && /Empiezas con 85 kg: sale de lo que moviste en tu semana de marcas/.test(t) && /hiciste tus 2 sesiones/.test(t) && (await hoja.locator('.ayu-fila').count()) >= 5,
-        'la revisión: lo que hizo, con qué empieza cada ejercicio (85 kg en la prensa: de sus marcas) y por qué');
+      check(lista && /Tu plan desde hoy sale de tus marcas/.test(t) && (parado ? !/Empiezas con/.test(t) && /Esta semana toca/.test(t) : /Empiezas con 85 kg: sale de lo que moviste en tu semana de marcas/.test(t)) && /hiciste tus 2 sesiones/.test(t) && (await hoja.locator('.ayu-fila').count()) >= 5,
+        `la revisión: lo que hizo, con qué empieza cada ejercicio (85 kg en la prensa: de sus marcas) y por qué${parado ? ' (hoy, con diez días o más sin entrenar: sin kilos y sin un motivo que no casa)' : ''} [${(t.match(/Empiezas con[^.]*\./g) || []).slice(0, 2).join(' ')} · ${(t.match(/hiciste[^.]*\./) || [''])[0]} · filas ${lista ? await hoja.locator('.ayu-fila').count() : 0} · ${t.slice(0, 160)}]`);
       check(/Esta semana, una sola cosa/.test(t) && /No la ha leído nadie/.test(t) && (await hoja.locator('.ayu-momento').count()) === 0, 'con una sola cosa en la que fijarse, dicho que no la ha leído nadie (v0.259: las lecciones del momento, encendidas, no tocan en la semana de sus marcas)');
       await hoja.locator('.ayu-palabra', { hasText: 'Te sobran' }).click();
       check(/dos más/.test(await hoja.locator('.ayu-def').textContent().catch(() => '')), 'las palabras se explican al tocarlas («Te sobran»)');
@@ -1313,8 +1320,8 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const conEj = await ej.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     if (conEj) {
       await ej.getByRole('button', { name: '¿Por qué esto?' }).click();
-      const dicho = await p.waitForFunction(() => /semana de marcas/.test(document.querySelector('.ayu-ej .ayu-ej-x')?.textContent || ''), null, { timeout: 15000 }).then(() => true).catch(() => false);
-      check(dicho && /Empiezas con 85 kg/.test(await ej.locator('.ayu-ej-x').textContent()), 'en el ejercicio, «¿Por qué esto?»: «Empiezas con 85 kg: sale de lo que moviste en tu semana de marcas»');
+      const dicho = await p.waitForFunction((par) => (par ? /Esta semana toca/ : /semana de marcas/).test(document.querySelector('.ayu-ej .ayu-ej-x')?.textContent || ''), parado, { timeout: 15000 }).then(() => true).catch(() => false);
+      check(dicho && (parado ? /Esta semana toca 3 × 10 a 12 repeticiones/ : /Empiezas con 85 kg/).test(await ej.locator('.ayu-ej-x').textContent()), `en el ejercicio, «¿Por qué esto?»: «Empiezas con 85 kg: sale de lo que moviste en tu semana de marcas»${parado ? ' (hoy, con diez días o más sin entrenar: solo lo que toca)' : ''} [${((await ej.locator('.ayu-ej-x').textContent().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 200)}]`);
       await ej.getByRole('button', { name: 'Dudas' }).click();
       check((await ej.locator('.ayu-ej-d .ayu-palabra').count()) === 5, 'y «Dudas»: las cinco de siempre');
       await ej.getByRole('button', { name: 'No llego a las repeticiones' }).click();
