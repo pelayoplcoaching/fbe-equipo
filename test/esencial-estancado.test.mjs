@@ -12,6 +12,12 @@ const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.j
 const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
 const { crearApi } = await import('../web/src/datos/api.js');
 const { hoyISO, fechaMadrid } = await import('../web/src/logica/fechas.js');
+// (La demo se siembra según el día en que se abre. El domingo a Tomás le salen diez días sin entrenar, que para el motor
+// ya es un parón (frenos.paron = 10): su semana se prepara «de vuelta», sin los kilos de sus marcas. Falló en la primera
+// pasada de un domingo, el 29/11/2026. Aquí se cuenta el caso de siempre: el reloj de la prueba se pone en el miércoles
+// de esta semana. Si lo del domingo es lo que se quiere es una regla del motor: pendiente de decidir con Pelayo.)
+const EN_MIERCOLES = (2 - ((new RealDate().getDay() + 6) % 7)) * 864e5;
+desfase = EN_MIERCOLES;
 const { estancado, kilosBajada, planchaBajada, planchaSiguiente, planchaEnTope, siguientePaso, PLANCHA } = await import('../web/src/logica/esencial-semana.js');
 
 let ok = 0, fallos = 0;

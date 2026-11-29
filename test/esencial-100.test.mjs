@@ -173,6 +173,10 @@ console.log('\nLos avisos llevan a su explicación');
 
   // «Hoy toca», a su hora: Ana lleva tres días entrenando sobre las 18:30; Berta, sobre las 7:30 (ya tiene el de la mañana)
   const manana = sumarDias(hoy, 1);
+  // (el domingo, mañana ya es otra semana y la sesión de esta no puede llevar ese día: la base no lo deja. Falló en la
+  // primera pasada de un domingo, el 29/11/2026. Ese día esta parte se salta, y se dice.)
+  if (lunesDe(manana) !== lunes) console.log('  (hoy es domingo: «hoy toca» necesita una sesión mañana dentro de esta semana; se salta)');
+  else {
   const pautaDe = async (n) => (await db.query(`select x.id, s.id sesion from sesion_ejercicios x join sesiones s on s.id = x.sesion_id join semanas w on w.id = s.semana_id join bloques b on b.id = w.bloque_id where b.atleta_id = $1 order by s.orden limit 1`, [id[n]])).rows[0];
   for (const [n, hora] of [['ana', '18:30'], ['berta', '07:30']]) {
     const pa = await pautaDe(n);
@@ -193,6 +197,7 @@ console.log('\nLos avisos llevan a su explicación');
   await db.query(`update sesiones set completada = true, fecha_realizada = $1 where dia_previsto = $1`, [manana]);
   await llamar(manana, '17:45');
   check((await avisos('esencial_hora:')).length === 0, 'y si ya ha entrenado, calla');
+  }
 }
 
 console.log(`\n${ok} comprobaciones correctas, ${fallos} fallos`);

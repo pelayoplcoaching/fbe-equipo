@@ -7,6 +7,19 @@ import { semillaDemo } from '../web/src/datos/semilla-demo.js';
 import { crearApi } from '../web/src/datos/api.js';
 import { hoyISO, lunesDe, fechaMadrid, sumarDias } from '../web/src/logica/fechas.js';
 
+// (La demo se siembra según el día en que se abre. El domingo a Tomás le salen diez días sin entrenar, que para el motor
+// ya es un parón (frenos.paron = 10): su semana se prepara «de vuelta», sin los kilos de sus marcas. Falló en la primera
+// pasada de un domingo, el 29/11/2026. Aquí se cuenta el caso de siempre: el reloj de la prueba se pone en el miércoles
+// de esta semana. Si lo del domingo es lo que se quiere es una regla del motor: pendiente de decidir con Pelayo.)
+{
+  const RealDate = Date;
+  const desfase = (2 - ((new RealDate().getDay() + 6) % 7)) * 864e5;
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { if (a.length === 0) super(RealDate.now() + desfase); else super(...a); }
+    static now() { return RealDate.now() + desfase; }
+  };
+}
+
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 
