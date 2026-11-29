@@ -33,6 +33,29 @@ console.log('Dentro de la app');
   delete globalThis.Capacitor;
 }
 
+console.log('Salud sin atajos (lo que manda la app, en el formato del atajo)');
+{
+  const { diasDesdeSalud } = await import('../web/src/logica/salud-nativa.js');
+  const { limpiarSalud } = await import('../web/src/logica/integraciones.js');
+  const h = (f, hh) => `${f}T${hh}:00+01:00`;
+  const dias = diasDesdeSalud({
+    pasos: [{ startDate: h('2026-11-27', '00:00'), value: 8432.4 }, { startDate: h('2026-11-28', '00:00'), value: 10210 }],
+    fcReposo: [{ startDate: h('2026-11-28', '00:00'), value: 54.6 }],
+    vfc: [{ startDate: h('2026-11-28', '03:00'), value: 40 }, { startDate: h('2026-11-28', '05:00'), value: 50 }],
+    sueno: [
+      { sleepState: 'asleepCore', startDate: h('2026-11-27', '23:30'), endDate: h('2026-11-28', '03:30'), sourceId: 'reloj' },
+      { sleepState: 'asleepREM', startDate: h('2026-11-28', '03:30'), endDate: h('2026-11-28', '07:00'), sourceId: 'reloj' },
+      { sleepState: 'inBed', startDate: h('2026-11-27', '23:00'), endDate: h('2026-11-28', '07:30'), sourceId: 'iphone' },
+      { sleepState: 'asleep', startDate: h('2026-11-28', '00:00'), endDate: h('2026-11-28', '06:30'), sourceId: 'iphone' },
+    ],
+  });
+  const d28 = dias.find((d) => d.fecha === '2026-11-28'), d27 = dias.find((d) => d.fecha === '2026-11-27');
+  check(d27?.pasos === 8432 && d28?.pasos === 10210 && d28?.fc_reposo === 55 && d28?.hrv === 45, 'pasos y pulso en reposo por día; la VFC, la media del día');
+  check(d28?.sueno_min === 450, 'el sueño: solo lo dormido, apuntado al día en que te despiertas y sin sumar el reloj y el iPhone (7 h 30 min)');
+  const limpio = limpiarSalud({ dias }, '2026-11-29');
+  check(limpio.length === 2 && limpio[0].fecha === '2026-11-28' && limpio[0].sueno_min === 450 && limpio[1].pasos === 8432, 'y la función lo entiende igual que lo del atajo (limpiarSalud)');
+}
+
 console.log('Cómo va enchufado');
 {
   const hap = leer('web/src/ui/hapticos.js'), aul = leer('web/src/ui/aullido.js'), voz = leer('web/src/ui/aullido-voz.js'), aj = leer('web/src/ui/Ajustes.jsx');
