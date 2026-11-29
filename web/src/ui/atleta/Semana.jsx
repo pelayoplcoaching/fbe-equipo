@@ -36,7 +36,8 @@ const SELLOS = 'fbe-sellos';
 const SELLO_INTENTOS = 12, SELLO_ESPERA_MS = 250;
 const pideSello = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-sello') === '1'; } catch { return true; } };
 function useSellos(sesiones, listo) {
-  const clave = sesiones.filter((s) => s.completada).map((s) => s.id).join();
+  // (con su fecha: si Semana se pinta primero con la copia del móvil y luego llega lo de la base con otra fecha, se vuelve a mirar)
+  const clave = sesiones.filter((s) => s.completada).map((s) => `${s.id}@${s.fecha_realizada || ''}`).join();
   useEffect(() => {
     if (!listo || !clave) return undefined;
     let t = null, intentos = 0;
@@ -52,7 +53,10 @@ function useSellos(sesiones, listo) {
       const apuntar = [];
       let alguno = false, faltan = false;
       for (const s of nuevas) {
-        if (!pide || !(String(s.fecha_realizada || '') >= desde)) { apuntar.push(s.id); continue; }
+        if (!pide) { apuntar.push(s.id); continue; }
+        // (las de antes de ayer no llevan sello, pero tampoco se apuntan: la fecha que se ve puede ser la de la copia del móvil,
+        // de antes de que llegue lo de la base. Falló así en el servidor el 29/11/2026: quedaba apuntada sin su sello)
+        if (!(String(s.fecha_realizada || '') >= desde)) continue;
         const el = document.querySelector(`.tira-semana .tira-chip.hecha[data-ses="${CSS.escape(String(s.id))}"]`);
         if (el) { el.classList.add('tl-sello'); alguno = true; apuntar.push(s.id); } else faltan = true;
       }
