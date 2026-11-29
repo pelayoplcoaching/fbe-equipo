@@ -6,7 +6,7 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
 
 ## Qué hay
 
-- `capacitor.config.json`: identificador `com.fuerzabasadaenevidencia.equipo` (pendiente del visto bueno de Pelayo: no se
+- `capacitor.config.json`: identificador `com.fuerzabasadaenevidencia.equipo` (aprobado por Pelayo el 29/11/2026: no se
   puede cambiar una vez creada la app en App Store Connect), nombre «FBE Equipo» y la web de `../dist`.
 - `ios/`: el proyecto de Xcode, generado con `npx cap add ios --packagemanager SPM` (Swift Package Manager, sin CocoaPods:
   se genera y se sincroniza en Linux; compilar necesita un Mac, que pone GitHub).
@@ -15,7 +15,7 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
   con un plugin propio) y audio nativo (el aullido con sonido al abrir).
 - Icono: el mismo que el de la pantalla de inicio de la web (`scripts/iconos.mjs`, `icono({ tema: 'equipo' })`) a 1024 px.
   Pantalla de arranque: la noche de la portada (#1E1548), sin nada encima.
-- `ios/App/App/Info.plist`: los textos de los permisos (Salud, micrófono, cámara, fotos) son un BORRADOR para Pelayo.
+- `ios/App/App/Info.plist`: los textos de los permisos (Salud, micrófono, cámara, fotos), aprobados por Pelayo el 29/11/2026.
 
 ## Cómo se prueba
 

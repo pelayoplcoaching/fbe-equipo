@@ -69,7 +69,7 @@ console.log('Cómo va enchufado');
   check(existsSync(new URL('../nativa/ios/App/App.xcodeproj/project.pbxproj', import.meta.url)) && leer('nativa/ios/App/CapApp-SPM/Package.swift').includes('CapgoCapacitorHealth'), 'el proyecto de Xcode, con sus plugins por Swift Package Manager');
   const plist = leer('nativa/ios/App/App/Info.plist');
   check(['NSHealthShareUsageDescription', 'NSHealthUpdateUsageDescription', 'NSMicrophoneUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription'].every((k) => plist.includes(`<key>${k}</key>`)) && plist.includes('<key>ITSAppUsesNonExemptEncryption</key>'),
-    'los textos de los permisos (borrador para Pelayo) y sin cifrado propio que declarar');
+    'los textos de los permisos (aprobados por Pelayo el 29/11) y sin cifrado propio que declarar');
   const wf = leer('.github/workflows/ios.yml');
   check(wf.includes('group: ios-${{ github.ref }}') && wf.includes('CODE_SIGNING_ALLOWED=NO') && !wf.includes('group: pages'), 'se compila en un Mac de GitHub, sin firmar, y nunca cancela la publicación de la web');
 }
