@@ -1,0 +1,74 @@
+/* (113) La comunidad a tu medida: bloquear, editar lo tuyo, borradores, seguir una publicacion, pausar, los avisos a tu medida,
+   notas de voz, videos del canal, cuantos han visto los avisos del coach (solo numeros), la participacion, las normas del
+   equipo, los mejores momentos, la frase de las fotos, volver a donde lo dejaste y, en Revisar, lo que se hace con un aviso.
+   Va detras de todo (antes de color-capa.css) y cada regla lleva :not(#n), como ambas-h.css: asi el reparto la manda con su
+   trozo sin arrastrar al arranque reglas de los trozos con la misma especificidad. Solo tokens: claro y oscuro salen solos. */
+
+/* Lineas tranquilas: el borrador recuperado, la pausa y los vistos */
+.linea-borrador:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4) var(--esp-8); margin: 0; }
+.linea-borrador:not(#n) svg, .linea-pausa:not(#n) svg, .linea-vistos:not(#n) svg { width: var(--ico-14); height: var(--ico-14); flex: none; vertical-align: -2px; }
+.linea-pausa:not(#n) { align-items: center; justify-content: space-between; gap: var(--esp-4) var(--esp-12); margin: 0; }
+.linea-pausa:not(#n) > span { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.linea-vistos:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.post-editado:not(#n) { font-style: italic; }
+
+/* Volver a donde lo dejaste: "Ir a lo nuevo" se queda a la vista, bajo la cabecera, mientras bajas */
+.ir-lo-nuevo:not(#n) { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px) + var(--esp-8)); z-index: 4; justify-self: center; border-radius: var(--r-pildora); box-shadow: var(--sombra); }
+
+/* La frase de las fotos, pegada a ellas */
+.compositor-alt:not(#n) { gap: var(--esp-4); }
+
+/* Notas de voz: en un comentario, el reproductor no ocupa mas que el texto; al grabar, el panel del chat con su aire */
+.voz-equipo:not(#n) { margin-top: var(--esp-4); max-width: 100%; }
+.voz-equipo:not(#n) .voz { min-width: 0; max-width: 320px; }
+.voz-equipo-grabar:not(#n) { padding: var(--esp-8); border-radius: var(--r-14); background: var(--hoja-2); }
+
+/* Los videos del canal: la lista para elegir, el elegido en el compositor y el de la publicacion */
+.videos-canal-lista:not(#n) { display: grid; gap: var(--esp-6); }
+.vc-fila:not(#n) { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--esp-10); width: 100%; min-height: 44px; padding: var(--esp-6); border: 0; border-radius: var(--r-10); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vc-fila:not(#n):hover { background: var(--hoja-2); }
+.vc-mini:not(#n) { width: 112px; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-6); background: var(--hoja-2); display: block; }
+.vc-mini-vacia:not(#n) { display: grid; place-items: center; color: var(--tinta-3); }
+.vc-mini-vacia:not(#n) svg { width: var(--ico-20); height: var(--ico-20); }
+.vc-titulo:not(#n) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.video-elegido:not(#n) { gap: var(--esp-10); padding: var(--esp-6); border-radius: var(--r-10); background: var(--hoja-2); }
+.video-elegido:not(#n) .vc-mini { width: 88px; }
+.video-elegido:not(#n) .vc-titulo { flex: 1; min-width: 0; }
+.video-canal-post:not(#n) { margin-top: var(--esp-4); border-radius: var(--r-10); overflow: hidden; }
+
+/* Ajustes: los avisos del equipo (un radio por fila, entera tocable), la pausa y las personas bloqueadas */
+.opcion-aviso:not(#n) { align-items: flex-start; gap: var(--esp-10); min-height: 44px; cursor: pointer; }
+.opcion-aviso:not(#n) input { margin-top: var(--esp-2); flex: none; accent-color: var(--morado); }
+.opcion-aviso:not(#n):has(input:checked) { background: var(--acento-a8); }
+.bloq-fila:not(#n) { align-items: center; gap: var(--esp-10); }
+.bloq-texto:not(#n) { flex: 1; min-width: 0; }
+
+/* Las normas propias del equipo, debajo de las de siempre */
+.normas-equipo:not(#n) { padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: var(--hoja-2); border-left: var(--filo-marca) solid var(--morado); }
+.normas-equipo-p:not(#n) { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.aceptar-normas-equipo:not(#n) .titulo-seccion { display: flex; align-items: center; gap: var(--esp-8); }
+.aceptar-normas-equipo:not(#n) .titulo-seccion svg { width: var(--ico-24); height: var(--ico-24); color: var(--morado); flex: none; }
+
+/* Tus mejores momentos, arriba de lo ultimo que ha publicado; y bloquear, al final del perfil */
+.pe-fijadas:not(#n) { display: grid; gap: var(--esp-6); }
+.fijada-perfil:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: color-mix(in srgb, var(--aviso) 9%, var(--hoja)); box-shadow: var(--sombra); }
+.fijada-perfil:not(#n) > svg { width: var(--ico-18); height: var(--ico-18); margin-top: var(--esp-2); color: var(--aviso); }
+.pe-bloquear:not(#n) { justify-self: center; display: inline-flex; align-items: center; gap: var(--esp-6); }
+.pe-bloqueada:not(#n) { padding: var(--esp-12) 0; }
+
+/* La participacion (para el coach): tres cifras, cada una con su color y su icono */
+.part-cifras:not(#n) > div[data-k="publican"] { --pcc: var(--morado); --pci: var(--ico-personas); }
+.part-cifras:not(#n) > div[data-k="miran"] { --pcc: var(--ok); --pci: var(--ico-lupa); }
+.part-cifras:not(#n) > div[data-k="ausentes"] { --pcc: var(--aviso); --pci: var(--ico-reloj); }
+.part-cifras:not(#n) dd { font-variant-numeric: tabular-nums; }
+
+/* En Revisar, lo que se hace con un aviso (silenciar a su autor, escribir a quien avisa), separado de lo de siempre */
+.reporte-mas:not(#n) { padding-top: var(--esp-8); border-top: var(--filo-fino) solid var(--linea); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vc-fila:not(#n), .opcion-aviso:not(#n) { transition: background-color var(--mov-rapido) ease; }
+}
+@media (forced-colors: active) {
+  .normas-equipo:not(#n) { border-left-color: CanvasText; }
+  .opcion-aviso:not(#n):has(input:checked) { outline: 1px solid Highlight; }
+}

@@ -2008,7 +2008,9 @@ console.log('\nLo que encontró la revisión independiente de la 027');
   // F2: bucket propio, cupo que no se recupera borrando, sin cambiar una foto por otra
   await su();
   const [bucket] = await q(`select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'comunidad'`);
-  check(bucket && bucket.public === false && Number(bucket.file_size_limit) <= 650000 && bucket.allowed_mime_types.join() === 'image/jpeg', 'las fotos del muro van a su propio bucket privado: solo JPEG y de 600 KB como mucho');
+  // (113) y las notas de voz de los comentarios y las preguntas, en el mismo bucket: audio, nada más
+  check(bucket && bucket.public === false && Number(bucket.file_size_limit) <= 650000 && bucket.allowed_mime_types[0] === 'image/jpeg'
+    && bucket.allowed_mime_types.every((t) => t === 'image/jpeg' || /^audio\//.test(t)), 'las fotos (y las notas de voz) del muro van a su propio bucket privado: JPEG o audio y de 600 KB como mucho');
   check((await q(`select count(*)::int n from pg_policies where tablename = 'objects' and policyname like 'fbe_comunidad%' and cmd = 'UPDATE'`))[0].n === 0, 'sin permiso para sobrescribir una foto');
   await como(ana);
   const rutaT = `${aAna.id}/tarde00001.jpg`;

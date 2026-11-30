@@ -63,8 +63,13 @@ import { readFileSync } from 'node:fs';
 // (v0.285: código otra vez a 610 comprimido, el de la v0.270: el trazado del lobo ya no viaja en el código; la app lo lee
 // del index.html, donde va una vez escondido (loboD() en ui/lobo-trazo.js): 12 KB menos, 6 comprimidos. Tras las tres
 // tandas de 201-350, el arranque pesa menos que antes de empezarlas: 1778 KB y 607 comprimidos, frente a 1783 y 610)
+// (comunidad a tu medida, migración 113: código a 1793 KB y 611 comprimido, a propósito. Lo de sus botones va con la pantalla
+// Equipo, no al abrir (datos/api-medida.js, logica/comunidad-medida.js y ui/comunidad-borradores.js: al principio sumaba 9 KB al
+// arranque); en datos/api.js, que sí se carga al abrir, quedan la sonda de la 113, las columnas nuevas del muro y de los
+// comentarios, la pausa en el número de la pestaña, las notas de voz que se borran de Storage y lo que lleva cada aviso en
+// Revisar: unos 2,9 KB, 1,2 comprimidos. Los estilos, sin subir: las reglas nuevas llevan :not(#n) y van con su trozo)
 const PRESUPUESTO = {
-  js: { crudo: 1790, gz: 610 },
+  js: { crudo: 1793, gz: 611 },
   css: { crudo: 929, gz: 164 },
 };
 

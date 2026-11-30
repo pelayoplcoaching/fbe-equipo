@@ -33,6 +33,13 @@ import {
   nombreTema, temasPara, temaPorDefecto, FILTROS_MURO_043, MAX_FOTOS, busquedaValida, puedeElegirMejor, etiquetaMejor, mejorPrimero,
   mezclarEventos, silenciadoHasta,
 } from '../logica/comunidad.js';
+import { puedeEditar, minutosParaEditar, puedeFijarEnPerfil, enPausa, soloVoz, MAX_ALT_FOTO, faltanNormasEquipo } from '../logica/comunidad-medida.js';
+// (113) la comunidad a tu medida
+import {
+  useBorrador, LineaBorrador, HojaEditarPost, HojaBloquear, PersonasBloqueadas, AjustesAvisosEquipo, LineaPausa, VozComunidad, useVozComunidad, VideoCanalPost,
+  HojaVideosCanal, VideoElegido, useAvisosVistos, LineaVistos, TextoNormasEquipo, AceptarNormasEquipo, FijadasPerfil, HojaCompartirConCoach, useVolverAlMuro, useMedida,
+  avisarBloqueos,
+} from './ComunidadMedida.jsx';
 import { Proximos, TarjetaEvento, Programados, HojaPlantillas, TarjetaDestacado, HojaDestacar, HojaSilenciar, LineaSilencio } from './ComunidadCoach.jsx';
 import { HojaProgramar } from './Programar.jsx';
 import { TarjetaAniversario, TarjetaAniversarioPost, resumenAniversario, MesEnEquipo, HitosEquipo, CelebrarHito, ReaccionesPost, Pegatina, ElegirPegatina, TiraMomentos } from './Celebracion.jsx';
@@ -43,6 +50,7 @@ import { Pictograma } from './Pictograma.jsx';
 import { patronEjercicio } from '../logica/diseno.js';
 import { VERSION_COMUNIDAD, AVISO_041, AVISO_042, AVISO_043 } from '../datos/api.js';
 import { leerVistoEquipo, guardarVistoEquipo, leerCelebrados, marcarCelebrado, leerAutoCompartir, guardarAutoCompartir } from './comunidad-local.js';
+import { leerUltimoMuro, guardarUltimoMuro } from './comunidad-borradores.js';
 import { NORMAS_COMUNIDAD } from '../datos/normas-comunidad.js';
 import { PlegableEquipo } from './PlegableEquipo.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
@@ -115,19 +123,30 @@ export function BotonPersona({ perfilId, nombre, foto = null, clase = '', avatar
 export function Equipo() {
   const { api } = useApp();
   const miembro = useCarga(() => api.miembroComunidad(), []);
-  if (miembro.cargando && !miembro.datos) return <div class="contenido"><Siluetas forma="tarjetas" n={3} texto="Cargando el equipo" /></div>;
+  // (113) las normas propias del equipo (las escribe el coach): se aceptan al entrar y, si cambian, otra vez
+  const ajustesEq = useCarga(() => api.comunidad().catch(() => null), []);
+  // (y las normas del equipo, la primera vez: si no, el muro se vería un momento antes de pedirlas)
+  if ((miembro.cargando && !miembro.datos) || (ajustesEq.cargando && ajustesEq.datos == null)) return <div class="contenido"><Siluetas forma="tarjetas" n={3} texto="Cargando el equipo" /></div>;
   const m = miembro.datos;
   if (m?.bloqueado) return <FueraDeLaComunidad />;
   // Sin haber entrado, tras salir o si ha cambiado lo que se comparte o las normas (hay que volver a aceptarlo)
   const dentroAntes = !!m && !m.salido_en;
   if (!m || m.salido_en || m.version !== VERSION_COMUNIDAD || api.faltanNormas(m)) {
     const cambio = !dentroAntes ? null : m.version !== VERSION_COMUNIDAD ? 'texto' : 'normas';
-    return <EntrarComunidad antes={m} cambio={cambio} alEntrar={() => miembro.recargar(true)} />;
+    return <EntrarComunidad antes={m} cambio={cambio} normasEquipo={ajustesEq.datos?.normas_equipo || null} alEntrar={async () => { await miembro.recargar(true); }} />;
   }
-  return <ConPerfiles><DentroDelEquipo m={m} alCambiar={() => miembro.recargar(true)} /></ConPerfiles>;
+  if (faltanNormasEquipo(m, ajustesEq.datos)) {
+    return (
+      <div class="contenido">
+        <CabeceraGrande><div class="titulo"><h1>Equipo</h1></div></CabeceraGrande>
+        <AceptarNormasEquipo texto={ajustesEq.datos.normas_equipo} alAceptar={() => miembro.recargar(true)} />
+      </div>
+    );
+  }
+  return <ConPerfiles><DentroDelEquipo m={m} normasEquipo={ajustesEq.datos?.normas_equipo || null} alCambiar={() => miembro.recargar(true)} /></ConPerfiles>;
 }
 
-function DentroDelEquipo({ m, alCambiar }) {
+function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
   const { api } = useApp();
   const abrirPerfil = usePerfil();
   const yo = api.uid();
@@ -139,6 +158,12 @@ function DentroDelEquipo({ m, alCambiar }) {
   const [cambios, setCambios] = useState(0);
   // v0.72: al apuntarse a un evento (en «Próximos» o en el muro), los dos se vuelven a leer
   const [eventos, setEventos] = useState(0);
+  // (113) al bloquear o desbloquear a alguien (desde una publicación, su perfil o los ajustes), todo se vuelve a leer
+  useEffect(() => {
+    const otraVez = () => setCambios((c) => c + 1);
+    window.addEventListener('fbe-equipo-bloqueos', otraVez);
+    return () => window.removeEventListener('fbe-equipo-bloqueos', otraVez);
+  }, []);
   const racha = useCarga(() => api.rachasComunidad().then((r) => r[yo] || null).catch(() => null), [cambios]);
   const animos = useCarga(() => api.animosComunidad().catch(() => null), []);
   // La celebración: un reto conseguido que este móvil aún no ha celebrado (y que no está compartido)
@@ -181,6 +206,8 @@ function DentroDelEquipo({ m, alCambiar }) {
         </div>
         <button class="btn btn-icono plano" aria-label="Ajustes de la comunidad" onClick={() => setAjustes(true)}><Icono n="ajustes" /></button>
       </CabeceraGrande>
+      {/* (113) mientras dura la pausa, a la vista y con «Quitar la pausa» */}
+      {enPausa(m) && <LineaPausa hasta={enPausa(m)} alQuitar={alCambiar} />}
       <TarjetaAniversario />
       <TiraMomentos silencio={silenciadoHasta(m)} cambios={cambios} />
       {/* (belleza B) lo de al lado del muro: en el móvil, todo seguido (sin caja); en el escritorio, la columna de la derecha.
@@ -219,7 +246,7 @@ function DentroDelEquipo({ m, alCambiar }) {
         {vista === 'ranking' && <Ranking miembro={m} />}
         {vista === 'preguntas' && <PreguntasEquipo />}
       </div>
-      {ajustes && <HojaAjustesComunidad miembro={m} alCerrar={() => setAjustes(false)} alCambiar={alCambiar} />}
+      {ajustes && <HojaAjustesComunidad miembro={m} normasEquipo={normasEquipo} alCerrar={() => setAjustes(false)} alCambiar={alCambiar} />}
       {celebrar && <HojaCelebracion reto={celebrar.reto} celebracion={celebrar.celebracion} alCerrar={() => cerrarCelebracion(false)} alCompartir={() => cerrarCelebracion(true)} />}
       {/* v0.73: los hitos del equipo, uno a la vez y nunca encima de la celebración de un logro */}
       <CelebrarHito pausado={!!celebrar || !logros.datos} alCompartir={() => setCambios((c) => c + 1)} />
@@ -267,11 +294,14 @@ function FueraDeLaComunidad() {
 
 // Las normas del equipo (v0.44), en una hoja. Con alLeer, abajo «He leído las normas» (la entrada); sin él, solo
 // para leerlas (los ajustes)
-export function HojaNormas({ alCerrar, alLeer = null }) {
+// (113) normasEquipo: las propias del equipo (las escribe el coach), debajo de las de siempre
+export function HojaNormas({ alCerrar, alLeer = null, normasEquipo = null }) {
+  const [, Tc] = useTuCoach();
   return (
     <Hoja titulo={NORMAS_COMUNIDAD.titulo} alCerrar={alCerrar}>
       <div class="pila">
         <ListaNormas />
+        {normasEquipo && <TextoNormasEquipo texto={normasEquipo} nombreCoach={Tc} />}
         {alLeer && <button class="btn btn-primario btn-grande" onClick={alLeer}><Icono n="hecho" /> He leído las normas</button>}
       </div>
     </Hoja>
@@ -292,8 +322,9 @@ export function ListaNormas() {
   );
 }
 
-function EntrarComunidad({ antes, cambio = null, alEntrar }) {
+function EntrarComunidad({ antes, cambio = null, normasEquipo = null, alEntrar }) {
   const { api, atleta, aviso } = useApp();
+  const medidas = useMedida();
   const [tc] = useTuCoach();
   const [nombre, setNombre] = useState(antes?.nombre || nombreEquipo(atleta?.nombre));
   const [ocupado, una] = useUnaVez();
@@ -305,7 +336,12 @@ function EntrarComunidad({ antes, cambio = null, alEntrar }) {
     if (!leidas) { setError('Antes de entrar, lee las normas del equipo.'); return; }
     una(async () => {
       setError(null);
-      try { await api.entrarComunidad(nombre); aviso('¡Ya estás en el equipo!'); alEntrar(); } catch (err) { setError(err.message); }
+      try {
+        await api.entrarComunidad(nombre);
+        // (113) las normas propias del equipo van en la misma hoja: leídas las dos, aceptadas las dos
+        if (normasEquipo) await medidas.aceptarNormasEquipo().catch(() => {});
+        aviso('¡Ya estás en el equipo!'); alEntrar();
+      } catch (err) { setError(err.message); }
     });
   };
   return (
@@ -344,7 +380,7 @@ function EntrarComunidad({ antes, cambio = null, alEntrar }) {
           </button>
         </form>
       </section>
-      {verNormas && <HojaNormas alCerrar={() => setVerNormas(false)} alLeer={() => { setLeidas(true); setError(null); setVerNormas(false); }} />}
+      {verNormas && <HojaNormas normasEquipo={normasEquipo} alCerrar={() => setVerNormas(false)} alLeer={() => { setLeidas(true); setError(null); setVerNormas(false); }} />}
     </div>
   );
 }
@@ -352,8 +388,11 @@ function EntrarComunidad({ antes, cambio = null, alEntrar }) {
 // ---------------------------------------------------------------- el muro
 // v0.47: arriba, el resumen de la semana; filtros (en la propia consulta, así «Ver más» sigue funcionando); y, para
 // el atleta, «Nuevo» en lo publicado por los demás desde su última visita (este móvil lo recuerda).
+// (113) quien está en tu lista de bloqueados no sale al mencionar
+const sinBloqueados = (personas, bloqueados) => (bloqueados?.length ? Object.fromEntries(Object.entries(personas).filter(([id]) => !bloqueados.some((b) => b.perfil_id === id))) : personas);
 export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, alEventos = null }) {
   const { api, aviso } = useApp();
+  const medidas = useMedida();
   const yo = api.uid();
   const abrirPerfil = usePerfil();
   // (diseño, tanda 37) el lobo de la marca para el chip «Coach» del muro y de sus hojas (que van fuera del muro)
@@ -413,9 +452,17 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
     setBuscar(t); setPaginas(1);
   };
   const quitarBusqueda = () => { setEscrito(''); setBuscar(''); setPaginas(1); };
+  // (113) a quien has bloqueado no se le propone al mencionar; los avisos del coach que se ven quedan apuntados (solo cuántos);
+  // y, en «Todo», el muro se abre en la última publicación que viste
+  const caja = useRef(null);
+  const bloqueados = useCarga(() => (coach || !d?.con113 ? Promise.resolve([]) : medidas.bloqueadosComunidad()), [cambios, !!d?.con113]);
+  const personas = useMemo(() => sinBloqueados(d?.personas || {}, bloqueados.datos), [d?.personas, bloqueados.datos]);
+  useAvisosVistos(caja, [d], !coach);
+  const volver = useVolverAlMuro({ caja, posts: d?.posts, activo: !coach && enTodo && !!d, uid: yo, leer: leerUltimoMuro, guardar: guardarUltimoMuro });
   return (
     <SilencioCtx.Provider value={silencio}>
-    <div class="pila muro">
+    <div class="pila muro" ref={caja}>
+      {volver.hayArriba && <button type="button" class="btn btn-peq ir-lo-nuevo" onClick={volver.irArriba}><Icono n="arriba" /> Ir a lo nuevo</button>}
       {enTodo && destacado.datos?.actual && <TarjetaDestacado d={destacado.datos.actual} alAbrirPerfil={abrirPerfil} />}
       {/* (diseño) los recuentos, plegados; los del mes (solo salen del 1 al 7) vienen abiertos hasta que se cierran */}
       <div class="equipo-filas">
@@ -426,7 +473,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {/* (social, 053) lo mejor de la semana pasada (lunes y martes) y quienes han hecho hoy la misma sesión */}
       {enTodo && d?.con053 && <LoMejorSemana posts={d.posts} />}
       {enTodo && d?.con053 && <MismaSesionHoy posts={d.posts} alCambiar={recargar} />}
-      {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={d?.personas || {}} con043={con043} con044={!!d?.con044} con053={!!d?.con053} alPublicar={recargar} />}
+      {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={personas} con043={con043} con044={!!d?.con044} con053={!!d?.con053} con113={!!d?.con113} alPublicar={recargar} />}
       {coach && d?.con044 && <Programados cambios={cambios + vProg} alCambiar={() => muro.recargar(true)} />}
       {con043 && (
         <form class="buscar-muro" role="search" aria-label="Buscar en el muro" onSubmit={lanzarBusqueda}>
@@ -455,7 +502,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
         ) : posts.map((p, i) => (
           <Fragment key={p.id}>
             {i === primera && <div class="muro-separa nuevo"><span>Nuevo<span class="sr"> desde tu última visita</span></span></div>}
-            {p.esEvento ? <TarjetaEvento e={p} coach={coach} alCambiar={recargarEventos} /> : <TarjetaPost post={p} coach={coach} personas={d.personas} alCambiar={recargar} llega={llega(p)} />}
+            {p.esEvento ? <TarjetaEvento e={p} coach={coach} alCambiar={recargarEventos} /> : <TarjetaPost post={p} coach={coach} personas={personas} alCambiar={recargar} llega={llega(p)} />}
             {i === ultima && i < posts.length - 1 && <div class="muro-separa"><span>Ya lo habías visto</span></div>}
           </Fragment>
         ))}
@@ -791,13 +838,19 @@ function TextoConMenciones({ texto, mencionados = [], clase = 'post-texto', como
 // v0.71 (043): con un tema (el de entrada, charla; el del coach, avisos) y hasta 4 fotos, reducidas en el móvil. Sin la 043,
 // sin tema y con una foto.
 // v0.72 (044): el coach, «Publicar ahora» o «Programar» (día y hora de Madrid) y sus plantillas de avisos
-function Compositor({ coach, personas = {}, con043 = false, con044 = false, con053 = false, alPublicar }) {
+function Compositor({ coach, personas = {}, con043 = false, con044 = false, con053 = false, con113 = false, alPublicar }) {
   const { api, aviso } = useApp();
   const [tc] = useTuCoach();
   const [programar, setProgramar] = useState(false);
   const [plantillas, setPlantillas] = useState(false);
   const [modo, setModo] = useState('aviso'); // el coach: aviso o encuesta (v0.47)
-  const [texto, setTexto] = useState('');
+  // (113) lo que empiezas a escribir se guarda si cierras sin publicar
+  const [texto, setTexto, olvidarTexto, recuperado] = useBorrador('muro');
+  const [verBorrador, setVerBorrador] = useState(recuperado);
+  // (113) la frase que describe las fotos, un vídeo del canal (el coach) y la nota de voz de una pregunta
+  const [alt, setAlt] = useState('');
+  const [video, setVideo] = useState(null);
+  const [elegirVideo, setElegirVideo] = useState(false);
   const [elegidas, setElegidas] = useState([]);
   const [fotos, setFotos] = useState([]); // [{ blob, url }]
   const [tema, setTema] = useState(temaPorDefecto(coach));
@@ -838,8 +891,9 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
           aviso(publicarEn ? `Encuesta programada${cuando}` : coach ? 'Encuesta publicada en el muro' : 'Encuesta publicada: el equipo ya puede votar');
           setModo('aviso');
         } else {
-          const post = await api.publicarEnComunidad({ texto, fotos: fotos.map((f) => f.blob), tema: con043 ? tema : null, fijada, menciones: mencionesDeTexto(texto, elegidas), publicarEn });
-          setTexto(''); setFotos([]); setFijada(false); setElegidas([]);
+          const post = await api.publicarEnComunidad({ texto, fotos: fotos.map((f) => f.blob), tema: con043 ? tema : null, fijada, menciones: mencionesDeTexto(texto, elegidas), publicarEn,
+            ...(con113 && alt.trim() && fotos.length ? { alt } : {}), ...(con113 && video ? { video } : {}) });
+          olvidarTexto(); setVerBorrador(false); setFotos([]); setFijada(false); setElegidas([]); setAlt(''); setVideo(null);
           aviso(publicarEn ? `Aviso programado${cuando}` : post?.retenida ? 'Tu publicación está pendiente de revisión' : coach ? 'Aviso publicado en el muro' : tema === 'pregunta' && con043 ? `Pregunta publicada: ${tc} te contesta en los comentarios` : 'Publicado en el equipo');
           setTema(temaPorDefecto(coach));
         }
@@ -856,6 +910,17 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
   const ahoraLocal = (() => { const d = new Date(Date.now() + 10 * 60000); return `${aISO(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })();
   const esPregunta = con043 && !coach && tema === 'pregunta';
   const plegado = !coach && !abierto && vacio;
+  // (113) una pregunta al coach, también con una nota de voz (hasta un minuto)
+  const voz = useVozComunidad({
+    clave: 'eq-pregunta',
+    alEnviar: async ({ blob, segundos }) => {
+      await api.publicarEnComunidad({ texto, tema: 'pregunta', menciones: mencionesDeTexto(texto, elegidas), voz: { blob, segundos } });
+      olvidarTexto(); setVerBorrador(false); setElegidas([]);
+      aviso(`Pregunta publicada: ${tc} te contesta en los comentarios`);
+      setTema(temaPorDefecto(coach));
+      alPublicar();
+    },
+  });
   return (
     <form class={`panel panel-pad pila-s compositor${plegado ? ' compositor-plegado' : ''}`} data-tema={tema || undefined} onSubmit={publicar} onFocusCapture={() => { if (!abierto) setAbierto(true); }} onClick={() => { if (!abierto) setAbierto(true); }}>
       {(coach || (con053 && !plegado)) && (
@@ -915,6 +980,15 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
           ))}
         </ul>
       )}
+      {/* (113) qué se ve en la foto, para quien no la ve (lo leen los lectores de pantalla) */}
+      {!encuesta && con113 && fotos.length > 0 && (
+        <div class="campo compositor-alt"><label for="eq-alt" class="peq">Qué se ve en {fotos.length > 1 ? 'las fotos' : 'la foto'} (opcional)</label>
+          <input id="eq-alt" class="entrada entrada-peq" maxLength={MAX_ALT_FOTO} value={alt} onInput={(e) => setAlt(e.currentTarget.value)} placeholder="Por ejemplo: yo en la sentadilla, con la barra a la espalda" />
+          <span class="ayuda">Lo leen los lectores de pantalla a quien no ve la foto.</span></div>
+      )}
+      {!encuesta && coach && video && <VideoElegido video={video} alQuitar={() => setVideo(null)} />}
+      {voz.panel}
+      {verBorrador && texto.trim() && <LineaBorrador alDescartar={() => { olvidarTexto(); setVerBorrador(false); }} />}
       <div class="separa compositor-pie">
         <span class="fila-envolver">
           {!encuesta && <input ref={input} type="file" accept="image/*" multiple={maxFotos > 1} class="sr" tabIndex={-1} aria-label={maxFotos > 1 ? 'Fotos para la publicación' : 'Foto para la publicación'} onChange={elegir} />}
@@ -923,6 +997,9 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
               <Icono n="imagen" /> {maxFotos > 1 ? (fotos.length ? 'Otra foto' : 'Fotos') : 'Foto'}
             </button>
           )}
+          {/* (113) un vídeo de tu canal (el coach) y una nota de voz en una pregunta */}
+          {!encuesta && coach && con113 && !video && <button type="button" class="btn btn-peq plano" onClick={() => setElegirVideo(true)}><Icono n="video" /> Vídeo del canal</button>}
+          {!encuesta && esPregunta && con113 && !voz.ocupada && <button type="button" class="btn btn-peq plano" disabled={ocupado} onClick={voz.empezar}><Icono n="micro" /> Nota de voz</button>}
           {coach && <label class="casilla casilla-peq"><input type="checkbox" checked={fijada} onChange={(e) => setFijada(e.currentTarget.checked)} /><span>Fijar arriba</span></label>}
         </span>
         <span class="fila compositor-enviar">
@@ -938,6 +1015,8 @@ function Compositor({ coach, personas = {}, con043 = false, con044 = false, con0
       {programar && <HojaProgramar titulo={encuesta ? 'Programar la encuesta' : 'Programar el aviso'} boton={encuesta ? 'Programar la encuesta' : 'Programar el aviso'}
         alCerrar={() => setProgramar(false)} alGuardar={({ enviarEn }) => publicar(null, enviarEn)} />}
       {plantillas && <HojaPlantillas alCerrar={() => setPlantillas(false)} alUsar={(t) => { setTexto(t); setPlantillas(false); aviso('Plantilla puesta: cámbiala si quieres antes de publicar'); }} />}
+      {elegirVideo && <HojaVideosCanal alCerrar={() => setElegirVideo(false)} alElegir={(v) => { setVideo(v); setElegirVideo(false); }} />}
+      {voz.hojas}
     </form>
   );
 }
@@ -982,16 +1061,17 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
   const tema = post.tipo === 'post' || (post.tipo === 'aviso' && post.tema && post.tema !== 'avisos') ? nombreTema(post.tema) : null;
   const meta = [tipo, tema].filter(Boolean).join(' · ');
   return (
-    <article class={`panel panel-pad pila-s post post-${post.tipo} ${post.fijada ? 'fijada' : ''} ${post.oculta ? 'oculta' : ''}${llega ? ` post-llega${post.mio ? ' mia' : ''}` : ''}`} data-tema={post.tema || undefined} aria-label={`${tipo || 'Publicación'} de ${post.autor.nombre}`}>
+    <article class={`panel panel-pad pila-s post post-${post.tipo} ${post.fijada ? 'fijada' : ''} ${post.oculta ? 'oculta' : ''}${llega ? ` post-llega${post.mio ? ' mia' : ''}` : ''}`} data-tema={post.tema || undefined} aria-label={`${tipo || 'Publicación'} de ${post.autor.nombre}`}
+      data-post-id={post.id} data-visto-id={!coach && post.con113 && post.autor.coach && ['aviso', 'encuesta'].includes(post.tipo) ? post.id : undefined}>
       <header class="post-cab">
         <BotonPersona perfilId={post.autor_id} nombre={post.autor.nombre} foto={post.autor.foto} clase="post-autor" claseAvatar="">
           <span class="post-quien">
             <span class="fila-envolver"><strong>{post.autor.nombre}</strong>{post.autor.coach && <span class="chip morado">Coach</span>}</span>
-            <span class="mini terciario">{meta ? `${meta} · ` : ''}{cuando(post.creado_en)}</span>
+            <span class="mini terciario">{meta ? `${meta} · ` : ''}{cuando(post.creado_en)}{post.editado_en ? <span class="post-editado"> · editado</span> : ''}</span>
           </span>
         </BotonPersona>
         {post.fijada && <span class="chip post-fijado"><Icono n="chincheta" />Fijado</span>}
-        {(coach || post.mio || !post.autor.coach) && <button class="btn btn-icono plano" aria-label="Opciones de la publicación" onClick={() => setHoja('opciones')}><Icono n="opciones" stroke-width="3" /></button>}
+        {(coach || post.mio || !post.autor.coach || post.con113) && <button class="btn btn-icono plano" aria-label="Opciones de la publicación" onClick={() => setHoja('opciones')}><Icono n="opciones" stroke-width="3" /></button>}
       </header>
       {post.oculta && <p class="nota peq">Oculta: los atletas no la ven.</p>}
       {post.retenida && (coach
@@ -1004,10 +1084,13 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
           {post.tipo === 'entreno' && <TarjetaEntreno r={post.resumen} />}
           {post.tipo === 'logro' && <TarjetaLogro r={post.resumen} />}
           {post.tipo === 'aniversario' && <TarjetaAniversarioPost post={post} />}
-          {post.texto && <TextoConMenciones texto={post.texto} mencionados={post.mencionados} />}
+          {post.texto && !soloVoz(post) && <TextoConMenciones texto={post.texto} mencionados={post.mencionados} />}
+          {/* (113) la nota de voz de una pregunta y el vídeo del canal de un aviso del coach */}
+          {post.audio_ruta && <VozComunidad ruta={post.audio_ruta} seg={post.audio_seg} propio={post.mio} />}
+          <VideoCanalPost post={post} />
           {/* (social, 053) la publicación citada */}
           {post.cita && <PostCitado cita={post.cita} />}
-          {(post.fotos || []).length > 0 ? <GaleriaPost rutas={post.fotos} autor={post.autor.nombre} /> : post.foto_ruta && <FotoPost ruta={post.foto_ruta} autor={post.autor.nombre} />}
+          {(post.fotos || []).length > 0 ? <GaleriaPost rutas={post.fotos} autor={post.autor.nombre} alt={post.foto_alt} /> : post.foto_ruta && <FotoPost ruta={post.foto_ruta} autor={post.autor.nombre} alt={post.foto_alt} />}
           {pop > 0 && <span class="pop-fuerza" key={pop} aria-hidden="true">💪</span>}
         </div>
       )}
@@ -1028,10 +1111,16 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
         </span>
       </div>
       {todos.length > 0 && <button type="button" class="btn-texto mini quien-reacciona" onClick={() => setHoja('quien')}>{quienes(todos)}</button>}
+      {/* (113) cuántos han visto tu aviso (solo el número) */}
+      {coach && post.mio && post.con113 && ['aviso', 'encuesta'].includes(post.tipo) && <LineaVistos post={post} />}
       {hoja === 'comentarios' && <HojaComentarios post={post} coach={coach} personas={personas} alCerrar={() => setHoja(null)} alCambiar={alCambiar} />}
       {hoja === 'quien' && <HojaQuien post={post} alCerrar={() => setHoja(null)} />}
       {hoja === 'votos' && <HojaVotantes post={post} alCerrar={() => setHoja(null)} />}
-      {hoja === 'opciones' && <HojaOpcionesPost post={post} coach={coach} alCerrar={() => setHoja(null)} alCambiar={alCambiar} alAvisar={() => setHoja('avisar')} alSilenciar={() => setHoja('silenciar')} alFuera={() => setHoja('fuera')} alCitar={() => setHoja('citar')} />}
+      {hoja === 'opciones' && <HojaOpcionesPost post={post} coach={coach} alCerrar={() => setHoja(null)} alCambiar={alCambiar} alAvisar={() => setHoja('avisar')} alSilenciar={() => setHoja('silenciar')} alFuera={() => setHoja('fuera')} alCitar={() => setHoja('citar')}
+        alEditar={() => setHoja('editar')} alBloquear={() => setHoja('bloquear')} alChat={() => setHoja('chat')} />}
+      {hoja === 'editar' && <HojaEditarPost post={{ ...post, soloVoz: soloVoz(post) }} alCerrar={() => setHoja(null)} alGuardado={() => { setHoja(null); alCambiar(); }} />}
+      {hoja === 'bloquear' && <HojaBloquear perfilId={post.autor_id} nombre={post.autor.nombre} alCerrar={() => setHoja(null)} alHecho={alCambiar} />}
+      {hoja === 'chat' && <HojaCompartirConCoach post={{ ...post, soloVoz: soloVoz(post) }} alCerrar={() => setHoja(null)} />}
       {hoja === 'citar' && <HojaCitar post={post} personas={personas} alCerrar={() => setHoja(null)} alPublicado={() => { setHoja(null); alCambiar(); }} />}
       {hoja === 'fuera' && (post.tipo === 'entreno'
         ? <HojaCompartir plantillas datos={datosDePost(post)} titulo="Compartir fuera del equipo" alCerrar={() => setHoja(null)} />
@@ -1163,10 +1252,11 @@ function HojaVotantes({ post, alCerrar }) {
 }
 
 // v0.71 (043): de 2 a 4 fotos, una detrás de otra: se pasan con el dedo (con el teclado, o con «Anterior» y «Siguiente»)
-function GaleriaPost({ rutas = [], autor }) {
+// (113) alt: lo que se ve en las fotos, escrito por quien publica (para los lectores de pantalla)
+function GaleriaPost({ rutas = [], autor, alt = null }) {
   const pista = useRef(null);
   const [i, setI] = useState(0);
-  if (rutas.length < 2) return rutas[0] ? <FotoPost ruta={rutas[0]} autor={autor} /> : null;
+  if (rutas.length < 2) return rutas[0] ? <FotoPost ruta={rutas[0]} autor={autor} alt={alt} /> : null;
   const ir = (n) => {
     const el = pista.current;
     const j = Math.max(0, Math.min(rutas.length - 1, n));
@@ -1187,7 +1277,7 @@ function GaleriaPost({ rutas = [], autor }) {
     <div class="galeria-post">
       <div class="galeria-pista" ref={pista} role="group" aria-roledescription="galería" aria-label={`${rutas.length} fotos de ${autor}: desliza para verlas`}
         tabIndex={0} onScroll={alDeslizar} onKeyDown={tecla}>
-        {rutas.map((r, k) => <div key={r} class="galeria-foto"><FotoPost ruta={r} autor={autor} n={k + 1} total={rutas.length} /></div>)}
+        {rutas.map((r, k) => <div key={r} class="galeria-foto"><FotoPost ruta={r} autor={autor} n={k + 1} total={rutas.length} alt={alt} /></div>)}
       </div>
       <div class="galeria-pie">
         <button type="button" class="btn btn-icono plano btn-peq" aria-label="Foto anterior" disabled={i === 0} onClick={() => ir(i - 1)}><Icono n="atras" /></button>
@@ -1199,7 +1289,7 @@ function GaleriaPost({ rutas = [], autor }) {
   );
 }
 
-export function FotoPost({ ruta, autor, n = 0, total = 0 }) {
+export function FotoPost({ ruta, autor, n = 0, total = 0, alt: altAutor = null }) {
   const { api } = useApp();
   const [url, setUrl] = useState(null);
   const [error, setError] = useState(false);
@@ -1211,7 +1301,7 @@ export function FotoPost({ ruta, autor, n = 0, total = 0 }) {
   }, [ruta]);
   if (error) return <p class="mini terciario">La foto no está disponible.</p>;
   if (!url) return <div class="post-foto post-foto-cargando" aria-hidden="true" />;
-  const alt = total > 1 ? `Foto ${n} de ${total} de ${autor}` : `Foto de ${autor}`;
+  const alt = altAutor ? (total > 1 ? `${altAutor} (foto ${n} de ${total} de ${autor})` : `${altAutor} (foto de ${autor})`) : total > 1 ? `Foto ${n} de ${total} de ${autor}` : `Foto de ${autor}`;
   // (diseño, tanda 21) la foto se abre en grande desde su sitio (FotoGrande): la miniatura viaja hasta la pantalla
   return (
     <>
@@ -1344,9 +1434,14 @@ function HojaSilenciarDe({ perfilId, nombre, alCerrar, alCambiar = null }) {
   return <HojaSilenciar perfilId={perfilId} nombre={nombre} hasta={silenciadoHasta(p.datos)} alCerrar={alCerrar} alCambiar={alCambiar} />;
 }
 
-function HojaOpcionesPost({ post, coach, alCerrar, alCambiar, alAvisar, alSilenciar = null, alFuera = null, alCitar = null }) {
+function HojaOpcionesPost({ post, coach, alCerrar, alCambiar, alAvisar, alSilenciar = null, alFuera = null, alCitar = null, alEditar = null, alBloquear = null, alChat = null }) {
   const { api, aviso } = useApp();
+  const medidas = useMedida();
   const [tc] = useTuCoach();
+  const sinCoach = useSinCoach();
+  // (113) editar (los 15 minutos), seguir o dejar de seguir, fijar en tu perfil, compartir con tu coach y bloquear
+  const con113 = !!post.con113;
+  const editarMin = con113 ? minutosParaEditar(post) : 0;
   const [borrar, setBorrar] = useState(false);
   const [ocupado, una] = useUnaVez();
   const hacer = (fn, texto) => una(async () => {
@@ -1364,7 +1459,21 @@ function HojaOpcionesPost({ post, coach, alCerrar, alCambiar, alAvisar, alSilenc
         </div>
       ) : (
         <div class="pila-s opciones-post">
+          {editarMin > 0 && alEditar && <button class="btn" onClick={alEditar}><Icono n="editar" /> Editar <span class="mini terciario">· quedan {editarMin} min</span></button>}
           {coach && ['aviso', 'encuesta'].includes(post.tipo) && <button class="btn" disabled={ocupado} onClick={() => hacer(() => api.fijarEnComunidad(post.id, !post.fijada), post.fijada ? 'Ya no está fijado' : 'Fijado arriba')}><Icono n="chincheta" /> {post.fijada ? 'Quitar de arriba' : 'Fijar arriba'}</button>}
+          {con113 && !coach && puedeFijarEnPerfil(post) && (
+            <button class="btn" disabled={ocupado} onClick={() => hacer(() => medidas.fijarEnMiPerfil(post.id, !post.fijada_perfil_en), post.fijada_perfil_en ? 'Ya no está en tu perfil' : 'Fijada en tu perfil del equipo')}>
+              <Icono n="chincheta" /> {post.fijada_perfil_en ? 'Quitar de mi perfil' : 'Fijar en mi perfil'}</button>
+          )}
+          {con113 && post.tipo !== 'momento' && (post.sigo === true
+            ? <button class="btn" disabled={ocupado} onClick={() => hacer(() => medidas.seguirEnComunidad(post.id, false), 'Ya no te avisamos de esta publicación')}><Icono n="campana" /> Dejar de seguir</button>
+            : post.sigo === false
+              ? <button class="btn" disabled={ocupado} onClick={() => hacer(() => medidas.seguirEnComunidad(post.id, null), 'Vuelves a recibir sus avisos')}><Icono n="campana" /> Volver a recibir sus avisos</button>
+              : <>
+                  {!post.mio && <button class="btn" disabled={ocupado} onClick={() => hacer(() => medidas.seguirEnComunidad(post.id, true), 'Te avisaremos de cada comentario nuevo')}><Icono n="campana" /> Seguir esta publicación</button>}
+                  {(post.mio || post.comentarios > 0) && <button class="btn" disabled={ocupado} onClick={() => hacer(() => medidas.seguirEnComunidad(post.id, false), 'Ya no te avisamos de esta publicación')}><Icono n="silencio" /> No recibir avisos de esta publicación</button>}
+                </>)}
+          {con113 && !coach && !sinCoach && alChat && <button class="btn" onClick={alChat}><Icono n="mensaje" /> Compartir con {tc}</button>}
           {coach && !post.mio && <button class="btn" disabled={ocupado} onClick={() => hacer(() => api.ocultarEnComunidad(post.id, !post.oculta), post.oculta ? 'Vuelve a verse' : 'Oculta para los atletas')}><Icono n="ojo" /> {post.oculta ? 'Volver a mostrarla' : 'Ocultarla'}</button>}
           {coach && post.con044 && !post.mio && !post.autor.coach && alSilenciar && <button class="btn" onClick={alSilenciar}><Icono n="silencio" /> Silenciar a {post.autor.nombre}</button>}
           {!coach && !post.mio && !post.autor.coach && <button class="btn" onClick={alAvisar}><Icono n="bandera" /> Avisar al coach</button>}
@@ -1372,6 +1481,7 @@ function HojaOpcionesPost({ post, coach, alCerrar, alCambiar, alAvisar, alSilenc
           {post.mio && ['entreno', 'logro', 'aniversario'].includes(post.tipo) && alFuera && <button class="btn" onClick={alFuera}><Icono n="compartir" /> Compartir fuera del equipo</button>}
           {/* (social, 053) citar la de otro en una publicación mía */}
           {!coach && !post.mio && post.con053 && post.tipo !== 'momento' && alCitar && <button class="btn" onClick={alCitar}><Icono n="mensaje" /> Citar en el muro</button>}
+          {con113 && !coach && !post.mio && !post.autor.coach && alBloquear && <button class="btn" onClick={alBloquear}><Icono n="candado" /> Bloquear a {post.autor.nombre}</button>}
           {(coach || post.mio) && <button class="btn btn-peligro" onClick={() => setBorrar(true)}><Icono n="basura" /> Borrar</button>}
           {!coach && post.mio && <p class="mini terciario">Lo ven los del equipo y {tc} mientras sigas en la comunidad.</p>}
         </div>
@@ -1410,7 +1520,8 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
   const { api, aviso } = useApp();
   const [tc] = useTuCoach();
   const lista = useCarga(() => api.comentariosComunidad(post.id), [post.id]);
-  const [texto, setTexto] = useState('');
+  // (113) lo que empiezas a escribir se guarda (por publicación) si cierras sin comentar
+  const [texto, setTexto, olvidarTexto] = useBorrador(`post:${post.id}`);
   const [elegidas, setElegidas] = useState([]);
   const [avisar, setAvisar] = useState(null);
   const [respondiendo, setRespondiendo] = useState(null); // { id, nombre }
@@ -1428,11 +1539,21 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
     una(async () => {
       try {
         const c = await api.comentarEnComunidad(post.id, texto, mencionesDeTexto(texto, elegidas), respondiendo?.id || null);
-        setTexto(''); setElegidas([]); setRespondiendo(null); await recargar();
+        olvidarTexto(); setElegidas([]); setRespondiendo(null); await recargar();
         if (c?.retenido) aviso('Tu comentario está pendiente de revisión');
       } catch (err) { aviso(err.message, 'error'); }
     });
   };
+  // (113) una nota de voz de hasta un minuto (con el texto escrito, si lo hay)
+  const con113 = !!post.con113;
+  const voz = useVozComunidad({
+    clave: `eq-com:${post.id}`,
+    alEnviar: async ({ blob, segundos }) => {
+      const c = await api.comentarEnComunidad(post.id, texto, mencionesDeTexto(texto, elegidas), respondiendo?.id || null, { blob, segundos });
+      olvidarTexto(); setElegidas([]); setRespondiendo(null); await recargar();
+      aviso(c?.retenido ? 'Tu comentario está pendiente de revisión' : 'Nota de voz enviada');
+    },
+  });
   const accion = (fn, texto2) => una(async () => { try { await fn(); if (texto2) aviso(texto2); await recargar(); } catch (err) { aviso(err.message, 'error'); } });
   const responder = (c) => {
     setRespondiendo({ id: c.responde_a || c.id, nombre: c.autor.nombre });
@@ -1455,7 +1576,8 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
       <div class="pila-xs">
         <span class="peq"><BotonPersona perfilId={c.autor_id} nombre={c.autor.nombre} avatar={false} clase="comentario-nombre"><strong>{c.autor.nombre}</strong></BotonPersona>{c.autor.coach && <span class="chip morado chip-mini">Coach</span>} <span class="mini terciario">{cuando(c.creado_en)}</span></span>
         {c.id === mejor && <span class="chip chip-mini ok insignia-mejor"><Icono n="hecho" />{etiquetaMejor(post, c)}</span>}
-        {c.pegatina ? <Pegatina k={c.pegatina} clase="pegatina-comentario" /> : <TextoConMenciones texto={c.texto} mencionados={c.mencionados} clase="post-texto peq" como="span" />}
+        {c.pegatina ? <Pegatina k={c.pegatina} clase="pegatina-comentario" /> : !soloVoz(c) && <TextoConMenciones texto={c.texto} mencionados={c.mencionados} clase="post-texto peq" como="span" />}
+        {c.audio_ruta && <VozComunidad ruta={c.audio_ruta} seg={c.audio_seg} propio={c.mio} />}
         {c.oculto && <span class="mini terciario">Oculto: los atletas no lo ven.</span>}
         {c.retenido && (coach ? <span class="mini terciario">Pendiente de revisión: los atletas no lo ven.</span>
           : c.mio && <span class="mini terciario retenida-linea">Tu comentario está pendiente de revisión: lo verán cuando {tc} lo apruebe.</span>)}
@@ -1476,7 +1598,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
           {post.con043 && coach && post.tema === 'pregunta' && c.autor.coach && !c.oculto && (
             <button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => setFrecuente(c)}>Guardar como pregunta frecuente</button>
           )}
-          {(coach || c.mio) && <button class="btn-texto mini peligro" disabled={ocupado} onClick={() => accion(() => api.borrarComentarioComunidad(c.id), 'Comentario borrado')}>Borrar</button>}
+          {(coach || c.mio) && <button class="btn-texto mini peligro" disabled={ocupado} onClick={() => accion(() => api.borrarComentarioComunidad(c.id, c.audio_ruta), 'Comentario borrado')}>Borrar</button>}
           {coach && !c.mio && <button class="btn-texto mini" disabled={ocupado} onClick={() => accion(() => api.ocultarComentarioComunidad(c.id, !c.oculto), c.oculto ? 'Vuelve a verse' : 'Comentario oculto')}>{c.oculto ? 'Mostrar' : 'Ocultar'}</button>}
           {coach && c.retenido && <button class="btn-texto mini" disabled={ocupado} onClick={() => accion(() => api.aprobarComunidad({ comentarioId: c.id }), 'Aprobado: ya se ve')} aria-label={`Aprobar el comentario de ${c.autor.nombre}`}>Aprobar</button>}
           {coach && post.con044 && !c.mio && !c.autor.coach && <button class="btn-texto mini" onClick={() => setSilenciar({ perfilId: c.autor_id, nombre: c.autor.nombre })} aria-label={`Silenciar a ${c.autor.nombre}`}>Silenciar</button>}
@@ -1508,12 +1630,16 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
           <AreaConMenciones id="eq-comentario" etiqueta={respondiendo ? `Tu respuesta a ${respondiendo.nombre}` : 'Tu comentario'} valor={texto} alCambiar={setTexto} personas={personas}
             alMencionar={(p) => setElegidas((l) => [...l.filter((x) => x.perfil_id !== p.perfil_id), p])} maxLength={MAX_COMENTARIO} rows={2}
             placeholder={respondiendo ? 'Escribe tu respuesta…' : 'Escribe un comentario… (@ para mencionar)'} />
+          {voz.panel}
+          {!voz.ocupada && (
           <span class="fila-envolver comentar-botones">
             <button class="btn btn-primario" disabled={ocupado || !texto.trim()}><Icono n="enviar" /> {respondiendo ? 'Responder' : 'Comentar'}</button>
+            {con113 && <button type="button" class="btn" disabled={ocupado} onClick={voz.empezar}><Icono n="micro" /> Nota de voz</button>}
             {post.con045 && (
               <button type="button" class="btn" aria-expanded={pegatinas ? 'true' : 'false'} onClick={() => setPegatinas(!pegatinas)}><span aria-hidden="true">✨</span> Pegatina</button>
             )}
           </span>
+          )}
           {pegatinas && post.con045 && (
             <ElegirPegatina ocupado={ocupado} alElegir={(k) => una(async () => {
               try {
@@ -1528,6 +1654,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
       </div>
       {silenciar && <HojaSilenciarDe perfilId={silenciar.perfilId} nombre={silenciar.nombre} alCerrar={() => setSilenciar(null)} />}
       {avisar && <HojaAvisar comentarioId={avisar} alCerrar={() => setAvisar(null)} />}
+      {voz.hojas}
       {frecuente && <HojaPreguntaFrecuente post={post} comentario={frecuente} alCerrar={() => setFrecuente(null)}
         alGuardar={async () => { setFrecuente(null); setMejor(frecuente.id); await recargar(); }} />}
     </Hoja>
@@ -2015,6 +2142,7 @@ function BotonAnimar({ nombre, animado, ocupado, alAnimar, grande = false, recie
 // ---------------------------------------------------------------- el perfil en el equipo (v0.47)
 export function HojaPerfilEquipo({ perfilId, alCerrar }) {
   const { api, aviso } = useApp();
+  const medidas = useMedida();
   const { perfil } = useApp();
   const p = useCarga(() => api.perfilComunidad(perfilId), [perfilId]);
   // v0.70 (042): sus compañeros de racha, sus insignias y si le puedo invitar (sin la 042, nada)
@@ -2025,9 +2153,17 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
   const [animadoAhora, setAnimadoAhora] = useState(false);
   // (perfil, tanda 4) su foto de portada, si la ha puesto (y los dos estáis en la comunidad)
   const portadaEq = useCarga(() => (api.portadaFoto ? api.portadaFoto(perfilId).catch(() => null) : Promise.resolve(null)), [perfilId]);
-  const [hojaCoach, setHojaCoach] = useState(null); // v0.72: 'destacar' | 'silenciar'
+  const [hojaCoach, setHojaCoach] = useState(null); // v0.72: 'destacar' | 'silenciar'; (113) 'bloquear'
   const [ocupado, una] = useUnaVez();
   const x = p.datos;
+  // (113) bloquear desde su perfil y, si ya está bloqueada, desbloquearla aquí mismo (al coach no se le bloquea)
+  const soyCoach = perfil?.rol === 'coach';
+  const con113 = useCarga(() => (soyCoach ? Promise.resolve(false) : api.comunidad113().catch(() => false)), []).datos === true;
+  const bloqueos = useCarga(() => (soyCoach ? Promise.resolve([]) : medidas.bloqueadosComunidad({ forzar: vuelta > 0 }).catch(() => [])), [vuelta]);
+  const bloqueada = (bloqueos.datos || []).find((k) => k.perfil_id === perfilId) || null;
+  const desbloquear = () => una(async () => {
+    try { await medidas.desbloquearEnComunidad(perfilId); aviso(`Has desbloqueado a ${bloqueada?.nombre || 'esta persona'}`); avisarBloqueos(); setVuelta((v) => v + 1); await p.recargar(true); } catch (e) { aviso(e.message, 'error'); }
+  });
   const animar = () => una(async () => {
     try { await api.animar(perfilId); setAnimadoAhora(true); aviso(`Le has mandado ánimo a ${x.nombre} 🙌`); } catch (e) { aviso(e.message, 'error'); }
   });
@@ -2041,7 +2177,12 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
   return (
     <Hoja titulo="Perfil en el equipo" alCerrar={alCerrar}>
       <ErrorCaja error={p.error} reintentar={() => p.recargar()} />
-      {p.cargando && !x ? <Cargando texto="Cargando el perfil" /> : !x ? (!p.error && <p class="secundario">Esta persona ya no está en el equipo.</p>) : (
+      {p.cargando && !x ? <Cargando texto="Cargando el perfil" /> : !x ? (!p.error && (bloqueada ? (
+        <div class="pila-s pe-bloqueada">
+          <p class="secundario">Has bloqueado a <strong>{bloqueada.nombre}</strong>: no os veis en el equipo.</p>
+          <button type="button" class="btn" style="justify-self:start" disabled={ocupado} onClick={desbloquear}>Desbloquear</button>
+        </div>
+      ) : <p class="secundario">Esta persona ya no está en el equipo.</p>)) : (
         <div class="pila perfil-equipo">
           {/* v0.114: en la franja de arriba (diseño, tanda 37), un dibujo que sale de su nombre; y el aro de su racha alrededor de la foto */}
           <div class="perfil-equipo-cab">
@@ -2096,6 +2237,8 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
           {!x.yo && !x.coach && mias.datos && !yaConmigo && libres > 0 && (
             <button type="button" class="btn" disabled={ocupado} onClick={invitar}><span aria-hidden="true">🤝</span> Invitar a ser compañeros de racha</button>
           )}
+          {/* (113) sus mejores momentos: hasta 3 publicaciones que ha fijado en su perfil */}
+          <FijadasPerfil perfilId={perfilId} yo={x.yo} nombre={x.nombre} Resumen={({ q }) => String(resumen(q)).slice(0, 160)} />
           {/* v0.114: la galería, las fotos de sus publicaciones (las que ya se ven en el muro) */}
           {x.fotos?.length > 0 && (
             <section class="pila-s">
@@ -2118,6 +2261,10 @@ export function HojaPerfilEquipo({ perfilId, alCerrar }) {
               </ul>
             )}
           </section>
+          {con113 && !x.yo && !x.coach && (
+            <button type="button" class="btn-texto mini peligro pe-bloquear" onClick={() => setHojaCoach('bloquear')}><Icono n="candado" /> Bloquear a {x.nombre}</button>
+          )}
+          {hojaCoach === 'bloquear' && <HojaBloquear perfilId={perfilId} nombre={x.nombre} alCerrar={() => setHojaCoach(null)} alHecho={() => { setVuelta((v) => v + 1); p.recargar(true); }} />}
         </div>
       )}
     </Hoja>
@@ -2165,7 +2312,7 @@ function HojaCelebracion({ reto, celebracion = true, alCerrar, alCompartir }) {
 }
 
 // ---------------------------------------------------------------- ajustes del atleta
-function HojaAjustesComunidad({ miembro, alCerrar, alCambiar }) {
+function HojaAjustesComunidad({ miembro, normasEquipo = null, alCerrar, alCambiar }) {
   const { api, aviso } = useApp();
   const [nombre, setNombre] = useState(miembro.nombre);
   const [salir, setSalir] = useState(false);
@@ -2176,6 +2323,8 @@ function HojaAjustesComunidad({ miembro, alCerrar, alCambiar }) {
   const con041 = 'ver_entrenando' in miembro;
   // (y v0.70: «Contar mis minutos de cardio en los retos», con la 042)
   const con042 = 'cardio_en_retos' in miembro;
+  // (113) los avisos a tu medida, la pausa y los bloqueos, con la 113 en la base
+  const con113 = useCarga(() => api.comunidad113().catch(() => false), []).datos === true;
   const [ocupado, una] = useUnaVez();
   const hacer = (fn, texto, cerrar = false) => una(async () => {
     try { await fn(); aviso(texto); if (cerrar) alCerrar(); alCambiar(); } catch (e) { aviso(e.message, 'error'); }
@@ -2206,6 +2355,9 @@ function HojaAjustesComunidad({ miembro, alCerrar, alCambiar }) {
             valor={!!miembro.cardio_en_retos} desactivado={ocupado || !con042}
             alCambiar={(v) => hacer(() => api.cardioEnRetos(v), v ? 'Tus minutos de cardio cuentan en los retos' : 'Tus minutos de cardio ya no cuentan en los retos')} />
         </ul></div>
+        {/* (113) los avisos del equipo a tu medida, pausar y a quién has bloqueado (con la 113 en la base) */}
+        {con113 && <AjustesAvisosEquipo miembro={miembro} alCambiar={alCambiar} />}
+        {con113 && <PersonasBloqueadas />}
         <details class="pila-s que-se-comparte"><summary>Qué se comparte y con quién</summary><QueSeComparte /></details>
         <button class="btn" style="justify-self:start" onClick={() => setNormas(true)}><Icono n="escudo" /> Normas del equipo</button>
         {!salir ? (
@@ -2222,7 +2374,7 @@ function HojaAjustesComunidad({ miembro, alCerrar, alCambiar }) {
         )}
       </div>
     </Hoja>
-    {normas && <HojaNormas alCerrar={() => setNormas(false)} />}
+    {normas && <HojaNormas normasEquipo={normasEquipo} alCerrar={() => setNormas(false)} />}
     </>
   );
 }

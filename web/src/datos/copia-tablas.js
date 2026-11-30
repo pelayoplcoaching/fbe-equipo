@@ -65,4 +65,8 @@ export const FUERA_DE_COPIA = Object.freeze({
   reloj: 'el enlace del reloj de cada atleta: se vuelve a vincular desde el reloj',
   menu_fotos: 'las fotos de los platos: pesan mucho y se borran solas a los 30 días',
   animo_fijados: 'el rincón de ánimo de cada atleta: solo lo ve él, ni siquiera su coach',
+  // (113) la comunidad a tu medida
+  comunidad_bloqueos: 'a quién ha bloqueado cada atleta en el equipo: solo lo sabe él, ni siquiera su coach',
+  comunidad_seguimientos: 'qué publicaciones sigue o ha dejado de seguir cada uno: sin ello, los avisos vuelven a ser los de siempre',
+  comunidad_lecturas: 'quién ha visto cada aviso del coach: solo sirve para contarlos (y el coach solo ve los números)',
 });

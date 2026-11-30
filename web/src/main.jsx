@@ -71,6 +71,8 @@ import './serie.css';
 import './dia.css';
 import './mano.css';
 import './avisos.css';
+// (113) la comunidad a tu medida: al final (antes de la capa de color), para que sus reglas vayan con su trozo
+import './comunidad-medida.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

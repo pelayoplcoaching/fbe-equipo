@@ -15,6 +15,8 @@ import {
 import { calendarioICS } from '../logica/plan.js';
 import { fmtProgramado, partesMadrid, fechaMadrid, sumarDias, fmtCorta, fmtConDia } from '../logica/fechas.js';
 import { AVISO_044 } from '../datos/api.js';
+// (113) la participación (solo números) y las normas propias del equipo
+import { PanelParticipacion, HojaNormasEquipoCoach, TextoNormasEquipo } from './ComunidadMedida.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -435,6 +437,29 @@ export function ModerarComunidad() {
   );
 }
 
+// (113) Las normas propias del equipo (en la pestaña «Normas» del coach, debajo de las de siempre): las escribe o las cambia; cada
+// atleta las acepta al entrar y, si cambian, otra vez. Sin la 113 en la base, no sale
+export function NormasPropiasCoach() {
+  const { api } = useApp();
+  const [vuelta, setVuelta] = useState(0);
+  const normas = useCarga(() => api.comunidad113().then((ok) => (ok === true ? api.comunidad() : null)).catch(() => null), [vuelta]);
+  const [hoja, setHoja] = useState(false);
+  const x = normas.datos;
+  if (!x) return null;
+  return (
+    <section class="panel panel-pad pila-s normas-coach" aria-labelledby="eqc-normas-propias-t">
+      <div class="separa">
+        <h2 id="eqc-normas-propias-t" class="pr-t">Las normas de tu equipo</h2>
+        <button type="button" class="btn btn-peq" onClick={() => setHoja(true)}><Icono n="editar" /> {x.normas_equipo ? 'Cambiarlas' : 'Escribirlas'}</button>
+      </div>
+      {x.normas_equipo ? <TextoNormasEquipo texto={x.normas_equipo} titulo="Las tuyas" />
+        : <p class="peq secundario">Solo están las de siempre. Si escribes las tuyas, van debajo y cada atleta las acepta al entrar (y otra vez si las cambias).</p>}
+      {x.normas_equipo_en && <p class="mini terciario">Vigentes desde el {fmtProgramado(x.normas_equipo_en)}.</p>}
+      {hoja && <HojaNormasEquipoCoach inicial={x.normas_equipo || ''} alCerrar={() => setHoja(false)} alGuardado={() => setVuelta((v) => v + 1)} />}
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------- el panel de la comunidad (el coach)
 // Las 4 últimas semanas, en recuentos (sin contenido), quién falta, lo pendiente y los más activos; arriba, el atleta de la semana
 export function PanelComunidad() {
@@ -478,6 +503,8 @@ export function PanelComunidad() {
         </div>
         <p class="mini terciario">Activos: atletas que han publicado, comentado o reaccionado esa semana (de {x.miembros} dentro). Solo recuentos, nada de contenido.</p>
       </section>
+      {/* (113) quién participa y quién solo mira, en números (sin nombres) */}
+      <PanelParticipacion />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>
