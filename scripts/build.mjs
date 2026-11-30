@@ -10,6 +10,7 @@ import { estiloPortada, marcadoPortada, FONDO_PORTADA } from './portada.mjs';
 import { PANTALLAS_IOS, pngLiso } from './arranque-ios.mjs';
 import { opcionesApp, opcionesWorker, soloAscii, PRODUCCION, archivosDeArranque, trozosSoloCoach } from './opciones-build.mjs';
 import { cssDelCoach, separarCssPorTrozos, duenosDeCodigo } from './css-coach.mjs';
+import { paginaPrivacidad } from './privacidad-publica.mjs';
 import { cubos } from './css-cubos.mjs';
 
 const raiz = new URL('..', import.meta.url).pathname;
@@ -267,6 +268,8 @@ ${marcadoPortada}
   console.log(`  (modelos/, que no se precarga: ${(modelos / 1048576).toFixed(1)} MB)`);
   const imagenes = archivos.filter((f) => f.startsWith('imagenes/')).reduce((t, f) => t + statSync(join(salida, f)).size, 0);
   console.log(`  (imagenes/, que no se precarga: ${(imagenes / 1048576).toFixed(1)} MB)`);
+  // La política de privacidad en una página pública, para la ficha del App Store (scripts/privacidad-publica.mjs)
+  writeFileSync(join(salida, 'privacidad.html'), paginaPrivacidad());
   // (app de iPhone) El manifiesto para actualizar la app sin pasar por Apple: cada archivo con su huella; la app baja solo
   // los que han cambiado (logica/version-nativa.js). Va fuera de lo que guarda el service worker (se escribe al final).
   // (la lista se vuelve a leer aquí: sw.js, config.js y arranque.js se escriben después de la de arriba)

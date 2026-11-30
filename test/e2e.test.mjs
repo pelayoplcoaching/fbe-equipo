@@ -7276,6 +7276,17 @@ if (parte('v0.305: el aullido del lobo')) try {
   console.log('  ✗ el aullido del lobo (v0.305):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (113) La comunidad a tu medida: borradores, editar, seguir, fijar, bloquear, los avisos, la pausa, la participación (solo
+// números), las normas del equipo y lo que se hace con un aviso en Revisar
+if (parte('comunidad a tu medida (113)')) try {
+  const { probarComunidad113 } = await import('./e2e-comunidad-113.mjs');
+  await probarComunidad113({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad a tu medida (113):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

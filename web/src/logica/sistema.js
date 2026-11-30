@@ -123,7 +123,8 @@ export const SOMBRAS_IGUALES = {
 // Los sitios que cambian --linea, --hoja o --morado para sí mismos: los tokens que dependen de ellos se vuelven a
 // declarar ahí, para que tomen el valor de ese sitio (una variable se resuelve donde se declara)
 // (y las hojas, que en oscuro van un nivel más claras: paleta.js, ELEVADOS)
-export const AMBITOS = [':root', '.historia', ':root[data-gimnasio] .sesion-vista', ':root[data-gimnasio] .temporizador', '.hoja-dialogo'];
+// (belleza 5 de la comunidad) .post-pizarra:not(#n): los avisos del coach, sobre su pizarra morada (comunidad-medida.css)
+export const AMBITOS = [':root', '.historia', ':root[data-gimnasio] .sesion-vista', ':root[data-gimnasio] .temporizador', '.hoja-dialogo', '.post-pizarra:not(#n)'];
 
 // ---------- las filas (color 3, 18): pasar por encima, elegida y cebra, iguales en todas las listas y tablas ----------
 export const FILAS = {

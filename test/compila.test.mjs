@@ -63,6 +63,15 @@ import { readFileSync } from 'node:fs';
 // (v0.285: código otra vez a 610 comprimido, el de la v0.270: el trazado del lobo ya no viaja en el código; la app lo lee
 // del index.html, donde va una vez escondido (loboD() en ui/lobo-trazo.js): 12 KB menos, 6 comprimidos. Tras las tres
 // tandas de 201-350, el arranque pesa menos que antes de empezarlas: 1778 KB y 607 comprimidos, frente a 1783 y 610)
+// (comunidad a tu medida, migración 113: código a 1793 KB y 611 comprimido, a propósito. Lo de sus botones va con la pantalla
+// Equipo, no al abrir (datos/api-medida.js, logica/comunidad-medida.js y ui/comunidad-borradores.js: al principio sumaba 9 KB al
+// arranque); en datos/api.js, que sí se carga al abrir, quedan la sonda de la 113, las columnas nuevas del muro y de los
+// comentarios, la pausa en el número de la pestaña, las notas de voz que se borran de Storage y lo que lleva cada aviso en
+// Revisar: unos 2,9 KB, 1,2 comprimidos. Los estilos, sin subir: las reglas nuevas llevan :not(#n) y van con su trozo)
+// (belleza de la comunidad, 30/11/2026: código a 1773 KB y 605 comprimido, por debajo de lo de antes de la 113. Hoy solo usaba
+// la tarjeta del aniversario de ui/Celebracion.jsx, y por ella se cargaban al abrir el resto de «momentos y celebración» (las
+// reacciones, las pegatinas, los momentos, los hitos, «<Mes> en el equipo»): ahora van en ui/CelebracionEquipo.jsx, con la
+// pantalla Equipo, y sus estilos con su trozo. Estilos, igual: 929)
 // (app de iPhone, rama app-ios: código a 611 comprimido: ui/nativo.js, lo que hace que la web sepa que va dentro de la app
 // y se porte como instalada, y el paso de la vibración a la nativa, tienen que estar desde el primer instante; lo demás
 // de la app de iPhone va en su trozo. Revisar al unirla a main)
@@ -70,8 +79,10 @@ import { readFileSync } from 'node:fs';
 // mandar Salud al entrar en la app (App.jsx), el paso de las notificaciones y del aviso del descanso a los del iPhone
 // (datos/push.js, datos/api.js, ui/nativo.js) y la llamada a la hoja de Salud de la app; la hoja, lo que lee Salud y lo
 // que programa los avisos van en sus trozos. Comprimido sigue en 611)
+// (rama app-ios con la main del 30/11/2026, la belleza de la comunidad: 1776 KB y 606 comprimido. Es lo de main, 1773 y 605,
+// más lo de la app de iPhone que tiene que estar al abrir; los 1793 y 611 de antes eran con la main de la 113, más pesada)
 const PRESUPUESTO = {
-  js: { crudo: 1793, gz: 611 },
+  js: { crudo: 1776, gz: 606 },
   css: { crudo: 929, gz: 164 },
 };
 

@@ -2,7 +2,7 @@
 //   · Ana entra y publica con un tema (Técnica): el filtro «Técnica» la enseña;
 //   · Ana pregunta al coach (con la línea de las normas); el coach contesta, la guarda como pregunta frecuente y sale en
 //     «Preguntas» (también para los atletas);
-//   · una publicación con 3 fotos (quita una: 2) y su galería (Anterior / Siguiente);
+//   · una publicación con 3 fotos (quita una: 2) y su galería (desde la 113, en mosaico: las dos a la vez);
 //   · guardar y el filtro «Guardados»; buscar por texto y por nombre;
 //   · la mejor respuesta (Lucía la cambia en su publicación: sale primero, con su distintivo);
 //   · 360 px en oscuro, sin fallos de accesibilidad.
@@ -139,13 +139,12 @@ export async function probarComunidad071({ navegador, check, base = 'http://loca
     const galeria = conFotos.getByRole('group', { name: /^2 fotos de Ana L\./ });
     await galeria.waitFor();
     await conFotos.locator('img.post-foto').nth(1).waitFor();
-    const anterior = conFotos.getByRole('button', { name: 'Foto anterior' }), siguiente = conFotos.getByRole('button', { name: 'Foto siguiente' });
-    check(await conFotos.locator('img.post-foto').count() === 2 && await anterior.isDisabled() && /Foto 1 de 2/.test(await conFotos.locator('.galeria-pie .sr').textContent()),
-      'la publicación sale con sus dos fotos en una galería (en la primera)');
-    await siguiente.click();
-    await conFotos.locator('.galeria-pie .sr', { hasText: 'Foto 2 de 2' }).waitFor();
-    check(await siguiente.isDisabled() && !(await anterior.isDisabled()) && (await conFotos.locator('img.post-foto').nth(1).getAttribute('alt')) === 'Foto 2 de 2 de Ana L.',
-      '«Foto siguiente» pasa a la segunda (y se anuncia «Foto 2 de 2»)');
+    // (belleza 3, comunidad a tu medida) las dos fotos a la vez, en mosaico, y cada una se abre en grande
+    const cajas = await conFotos.locator('.galeria-mosaico .galeria-foto').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
+    check(await conFotos.locator('img.post-foto').count() === 2 && cajas.length === 2 && cajas[0][1] === cajas[1][1] && cajas[1][0] > cajas[0][0] && cajas[0][2] > 60,
+      'la publicación sale con sus dos fotos, lado a lado (en mosaico)');
+    check((await conFotos.locator('img.post-foto').nth(1).getAttribute('alt')) === 'Foto 2 de 2 de Ana L.' && await conFotos.getByRole('button', { name: 'Ver en grande: foto 2 de 2 de ana l.' }).isVisible(),
+      'y cada una dice cuál es y se abre en grande');
     await revisar('galeria-071');
     // ---------------- Guardar y buscar
     // (el truco de Rubén por una frase solo suya: algunos días el entreno compartido de Carlos también lleva press banca)
@@ -160,7 +159,13 @@ export async function probarComunidad071({ navegador, check, base = 'http://loca
     check(true, '«Guardar» en el truco de Rubén: es lo único que sale en «Guardados»');
     await filtro('Todo').click();
     await post('Dos fotos del gimnasio nuevo').waitFor();
+    // (belleza 41) la búsqueda va plegada en la lupa del principio de los filtros: se abre al tocarla, con el cursor dentro
+    const lupa = p.locator('.filtros-muro').getByRole('button', { name: 'Buscar en el muro' });
+    check(await lupa.getAttribute('aria-expanded') === 'false' && await p.getByRole('searchbox', { name: 'Buscar en el muro' }).count() === 0, 'la búsqueda, plegada en la lupa');
+    await lupa.click();
     const caja = p.getByRole('searchbox', { name: 'Buscar en el muro' });
+    await caja.waitFor();
+    check(await p.evaluate(() => document.activeElement?.id === 'eq-buscar'), 'al tocar la lupa se abre, con el cursor dentro');
     await caja.fill('PRESS banca');
     await caja.press('Enter');
     await p.locator('.busqueda-activa').waitFor();

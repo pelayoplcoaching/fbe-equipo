@@ -9,8 +9,8 @@ import { CabeceraGrande, useApp, useCarga, Pestanas, Cargando } from '../comunes
 import { BandaDemo } from '../App.jsx';
 import { Muro, Retos, Ranking, ListaNormas, ConPerfiles, AvatarEquipo, NotaHoy, EntrenandoAhora, PreguntasEquipo } from '../Comunidad.jsx';
 import { fmtCorta } from '../../logica/fechas.js';
-import { Proximos, PanelComunidad, ModerarComunidad } from '../ComunidadCoach.jsx';
-import { TiraMomentos } from '../Celebracion.jsx';
+import { Proximos, PanelComunidad, ModerarComunidad, NormasPropiasCoach } from '../ComunidadCoach.jsx';
+import { TiraMomentos } from '../CelebracionEquipo.jsx';
 
 const VISTAS = [['muro', 'Muro'], ['panel', 'Panel'], ['retos', 'Retos'], ['ranking', 'Ranking'], ['preguntas', 'Preguntas'], ['moderar', 'Moderar'], ['miembros', 'Quién está'], ['normas', 'Normas']];
 
@@ -35,9 +35,13 @@ export function EquipoCoach() {
         {vista === 'preguntas' && <PreguntasEquipo coach />}
         {vista === 'miembros' && <Miembros />}
         {vista === 'normas' && (
-          <div class="panel panel-pad pila">
-            <ListaNormas />
-            <p class="mini terciario">Cada atleta las lee y las marca como leídas antes de entrar. Si cambian (web/src/datos/normas-comunidad.js y su versión en la base), todos tendrán que volver a leerlas.</p>
+          <div class="pila">
+            <div class="panel panel-pad pila">
+              <ListaNormas />
+              <p class="mini terciario">Cada atleta las lee y las marca como leídas antes de entrar. Si cambian (web/src/datos/normas-comunidad.js y su versión en la base), todos tendrán que volver a leerlas.</p>
+            </div>
+            {/* (113) y las tuyas, que escribes tú */}
+            <NormasPropiasCoach />
           </div>
         )}
       </div>

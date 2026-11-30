@@ -160,7 +160,8 @@ export async function probarComunidad073({ navegador, check, base = 'http://loca
     const deRuben = post('Rubén M.').filter({ has: p.locator('.reacciones') }).first();
     await deRuben.getByRole('button', { name: 'Más reacciones' }).click();
     await deRuben.getByRole('button', { name: /^Me encanta: / }).click();
-    await deRuben.locator('button.reaccion[aria-pressed="true"]', { hasText: '❤️' }).waitFor();
+    // (belleza 13) las reacciones llevan los iconos de la app (no los emojis del sistema): se busca la del corazón por su clave
+    await deRuben.locator('button.reaccion[data-k="corazon"][aria-pressed="true"] svg.ir-ico').waitFor();
     check(true, '«Más reacciones» enseña ❤️ 😂 🏆 y Lucía reacciona con ❤️');
     await deRuben.locator('.post-comentar').click();
     const hojaCom = p.getByRole('dialog', { name: 'Comentarios' });

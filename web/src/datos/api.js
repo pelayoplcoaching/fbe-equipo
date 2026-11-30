@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -218,6 +218,11 @@ const falta051 = (e) => {
 const AVISO_051 = 'Esto aún no está disponible: falta poner al día la base (migración 051)';
 // (053) sin la migración social, la app no ofrece nada de eso: el error de la base se traduce; cualquier otro, tal cual
 export const AVISO_053 = 'Esto aún no está disponible: falta poner al día la base (migración 053)';
+// (113) Las columnas nuevas de una publicación
+export const COLS_POST_113 = ',editado_en,foto_alt,video_id,video_titulo,audio_ruta,audio_seg,fijada_perfil_en';
+// (113) Lo de los botones nuevos de Equipo va aparte (datos/api-medida.js, lo usa la pantalla con medida(api, backend)): aquí solo se
+// pide al publicar o comentar con una nota de voz, la frase de las fotos o un vídeo del canal
+const medida113 = async (api, b) => (await import('./api-medida.js')).medida(api, b);
 const falta053 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
   if (/comunidad_(social_ajustes|cumples|duelo[a-z_]*|intencion[a-z_]*|apadrinar|padrino[a-z_]*|votar_companero|companero_semana|huella|sin_entrenar)|cita_post_id|creado_por|cumple_equipo|ver_ausencia/.test(m)
@@ -482,7 +487,7 @@ const COLS_POST_043 = `${COLS_POST},tema,fotos,mejor_comentario`;
 // (v0.72, 044) Y si está programada (publicar_en) o retenida por las palabras filtradas
 const COLS_POST_044 = `${COLS_POST_043},publicar_en,retenida`;
 // (053) la publicación que cita
-const COLS_POST_053 = `${COLS_POST_044},cita_post_id`;
+export const COLS_POST_053 = `${COLS_POST_044},cita_post_id`;
 const FILTRO_MURO_043 = { entrenos: { in: { tipo: ['entreno'] } }, logros: { in: { tema: ['logros'] } }, avisos: { in: { tema: ['avisos'] } },
   tecnica: { in: { tema: ['tecnica'] } }, charla: { in: { tema: ['charla'] } }, preguntas: { in: { tema: ['pregunta'] } } };
 // Las recetas sin la foto grande (para las listas: la miniatura basta)
@@ -518,7 +523,10 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   // (058) el modo reloj
   'reloj_mio',
   // (065) la liga, los duelos y lo del equipo en apuntes solo se leen
-  'apuntes_liga', 'apuntes_duelos_mios', 'apuntes_dominio_equipo', 'apuntes_participacion']);
+  'apuntes_liga', 'apuntes_duelos_mios', 'apuntes_dominio_equipo', 'apuntes_participacion',
+  // (113) lo de la comunidad a tu medida que solo se lee; y comunidad_visto, que apunta qué avisos del coach se han visto (no cambia
+  // nada de lo que se ve: si contara como escritura, cada vez que se abre Equipo se olvidaría lo recordado)
+  'comunidad_113', 'comunidad_mis_bloqueos', 'comunidad_vistos', 'comunidad_participacion', 'comunidad_mis_datos_113', 'comunidad_visto']);
 // ¿Esta llamada al backend cambia algo? Todo lo que no es leer, salvo las funciones de consulta (y el latido de
 // presencia, que se manda cada minuto y no cambia nada que se enseñe; cambiar si se me ve en línea, sí cuenta)
 // (v0.155) la pregunta de si está la 066 (personal_ajustes_guardar sin datos: contesta «Faltan los datos» sin escribir
@@ -1356,6 +1364,21 @@ export function crearApi(backend, opciones = {}) {
       }
       return api._v053;
     },
+    // (113) ¿Está la 113 (la comunidad a tu medida)? true / false / null (no se sabe: un corte). Sonda: comunidad_113(), que no hace nada
+    async comunidad113() {
+      if (!api._v113) {
+        const pr = (async () => {
+          try { return (await b.rpc('comunidad_113', {})) === true; } catch (e) {
+            const m = `${e?.message || ''} ${e?.code || ''}`;
+            if (/comunidad_113|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(m)) return false;
+            return null;
+          }
+        })();
+        api._v113 = pr;
+        pr.then((x) => { if (x == null && api._v113 === pr) api._v113 = null; });
+      }
+      return api._v113;
+    },
     // Mis ajustes sociales: { cumple, ausencia } → { cumple_equipo, ver_ausencia }
     async ajustesSociales({ cumple = null, ausencia = null } = {}) {
       return b.rpc('comunidad_social_ajustes', { p_cumple: cumple, p_ausencia: ausencia }).catch(falta053);
@@ -2047,7 +2070,9 @@ export function crearApi(backend, opciones = {}) {
       // (v0.255) tus pruebas (108, en su trozo): con la 107 pero sin la 108, la 2026-12.44
       if (!(await import('./api-pruebas.js').then((m) => m.hay108(b)).catch(() => false))) return VERSION_LEGAL_SIN_108;
       // (v0.256) tus molestias (109, en su trozo): con la 108 pero sin la 109, la 2026-12.45
-      return (await import('./api-dolor.js').then((m) => m.hay109(b)).catch(() => false)) ? VERSION_LEGAL : VERSION_LEGAL_SIN_109;
+      if (!(await import('./api-dolor.js').then((m) => m.hay109(b)).catch(() => false))) return VERSION_LEGAL_SIN_109;
+      // (113) la comunidad a tu medida: con la 109 pero sin la 113, la 2026-12.46
+      return (await api.comunidad113().catch(() => null)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_113;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
     async integraciones051() {
@@ -6219,8 +6244,9 @@ export function crearApi(backend, opciones = {}) {
     // Si está abierta. Sin la 027 en la base, no existe (la pestaña no sale y nada falla).
     async comunidad() {
       try {
-        const [a] = await b.select('comunidad_ajustes', { cols: 'activa' });
-        return { disponible: true, activa: !!a?.activa };
+        // (113) y las normas propias del equipo (las escribe el coach); sin la 113, sin ellas
+        const [a] = await b.select('comunidad_ajustes', { cols: 'activa,normas_equipo,normas_equipo_en' }).catch(() => b.select('comunidad_ajustes', { cols: 'activa' }));
+        return { disponible: true, activa: !!a?.activa, ...(a?.normas_equipo ? { normas_equipo: a.normas_equipo, normas_equipo_en: a.normas_equipo_en } : {}) };
       } catch { return { disponible: false, activa: false }; }
     },
     // El coach la abre o la cierra (Cuenta → Comunidad)
@@ -6306,7 +6332,9 @@ export function crearApi(backend, opciones = {}) {
       const con045 = con044 && (await api.comunidad045()) === true;
       // (social, 053) la cita de otra publicación
       const con053 = con045 && (await api.comunidad053()) === true;
-      const cols = con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
+      // (113) editado, la frase de las fotos, el vídeo del canal, la nota de voz de una pregunta y si está fijada en el perfil
+      const con113 = con053 && (await api.comunidad113()) === true;
+      const cols = con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
       const tope = con044 ? new Date(Date.now() + 20000).toISOString() : null;
       let f = filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
       if (con043 && filtro === 'guardados') {
@@ -6342,16 +6370,19 @@ export function crearApi(backend, opciones = {}) {
       const posts = [...fijadas, ...resto.slice(0, limite)];
       const ids = posts.map((x) => x.id);
       const encuestas = posts.filter((x) => x.tipo === 'encuesta').map((x) => x.id);
-      const [reacciones, comentarios, votos, guardados] = ids.length ? await Promise.all([
+      const [reacciones, comentarios, votos, guardados, seguidas] = ids.length ? await Promise.all([
         b.select('comunidad_reacciones', { in: { post_id: ids }, cols: 'post_id,autor_id,tipo' }),
         b.select('comunidad_comentarios', { in: { post_id: ids }, cols: 'id,post_id,autor_id' }),
         encuestas.length ? b.select('comunidad_votos', { in: { post_id: encuestas }, cols: 'post_id,autor_id,opcion' }) : [],
         con043 ? b.select('comunidad_guardados', { eq: { perfil_id: yo }, in: { post_id: ids }, cols: 'post_id' }).catch(() => []) : [],
-      ]) : [[], [], [], []];
+        // (113) las que sigo o he dejado de seguir
+        con113 ? b.select('comunidad_seguimientos', { eq: { perfil_id: yo }, in: { post_id: ids }, cols: 'post_id,sigue' }).catch(() => []) : [],
+      ]) : [[], [], [], [], []];
       const R = agrupar(reacciones, 'post_id');
       const C = agrupar(comentarios, 'post_id');
       const V = agrupar(votos, 'post_id');
       const G = new Set(guardados.map((x) => x.post_id));
+      const S = Object.fromEntries((seguidas || []).map((x) => [x.post_id, !!x.sigue]));
       const autorDe = (id) => personas[id] || { nombre: 'Alguien del equipo', foto: null, coach: false };
       // (053) las publicaciones citadas (si ya no se ven, la cita sale como «ya no está»)
       const citadas = {};
@@ -6367,6 +6398,7 @@ export function crearApi(backend, opciones = {}) {
         con044,
         con045,
         con053,
+        con113,
         posts: posts.filter((x) => !(x.publicar_en && Date.parse(x.publicar_en) > Date.now() + 20000) && x.tipo !== 'momento').map((x) => {
           const rs = R[x.id] || [];
           const porTipo = {};
@@ -6374,7 +6406,9 @@ export function crearApi(backend, opciones = {}) {
           const mejor = x.mejor_comentario ? (C[x.id] || []).find((c) => c.id === x.mejor_comentario) : null;
           return {
             ...x, autor: autorDe(x.autor_id), mio: x.autor_id === yo, reacciones: porTipo, miReaccion: rs.find((r) => r.autor_id === yo)?.tipo || null, comentarios: (C[x.id] || []).length,
-            mencionados: mencionadosDe(x.menciones, personas), con043, con044, con045, con053, fotos: fotosDe(x), guardado: G.has(x.id), retenida: !!x.retenida,
+            mencionados: mencionadosDe(x.menciones, personas), con043, con044, con045, con053, con113, fotos: fotosDe(x), guardado: G.has(x.id), retenida: !!x.retenida,
+            // (113) si la sigo (true), la he dejado de seguir (false) o como al principio (null)
+            sigo: x.id in S ? S[x.id] : null,
             // (la mejor respuesta, si se ve; en una pregunta, si es del coach: «Respondida por el coach»)
             mejor_comentario: mejor ? mejor.id : null, respondidaCoach: !!mejor && x.tema === 'pregunta' && !!personas[mejor.autor_id]?.coach,
             ...(x.tipo === 'encuesta' ? { resultados: resultadosEncuesta(x.encuesta, V[x.id] || [], yo, (id) => autorDe(id).nombre) } : {}),
@@ -6387,6 +6421,8 @@ export function crearApi(backend, opciones = {}) {
     async novedadesComunidad(desde) {
       const m = await api.miembroComunidad();
       if (!api.dentroDeComunidad(m)) return 0;
+      // (113) con la comunidad en pausa, ni números en la pestaña
+      if (m?.pausa_hasta && Date.parse(m.pausa_hasta) > Date.now()) return 0;
       const filas = await b.select('comunidad_posts', { ...(desde ? { gte: { creado_en: desde } } : {}), neq: { autor_id: uid() }, cols: 'id,creado_en', order: [['creado_en', 'desc']], limit: 100 }).catch(() => []);
       return filas.filter((x) => !desde || x.creado_en > desde).length;
     },
@@ -6397,7 +6433,9 @@ export function crearApi(backend, opciones = {}) {
     // v0.71 (043): con su tema (sin él, el de entrada que pone la base) y hasta 4 fotos (fotos: varios JPEG ya reducidos; foto
     // sigue valiendo para una). Sin la 043, sin tema y con una foto como mucho.
     // v0.72 (044): el coach puede programarlo (publicarEn: ISO; hasta entonces solo lo ve él)
-    async publicarEnComunidad({ texto = '', foto = null, fotos = [], tema = null, fijada = false, menciones = [], encuesta = null, publicarEn = null, citaPostId = null } = {}) {
+    // (113) alt: la frase que describe las fotos; video: { id, titulo } de un vídeo del canal (el coach, en un aviso); voz: { blob,
+    // segundos } una nota de voz en una pregunta al coach (se registra y después se sube, como las fotos)
+    async publicarEnComunidad({ texto = '', foto = null, fotos = [], tema = null, fijada = false, menciones = [], encuesta = null, publicarEn = null, citaPostId = null, alt = null, video = null, voz = null } = {}) {
       const yo = await api.perfil();
       const coach = yo?.rol === 'coach';
       const m = { menciones: [...new Set(menciones || [])].slice(0, MAX_MENCIONES) };
@@ -6424,15 +6462,19 @@ export function crearApi(backend, opciones = {}) {
       if (blobs.length > 1 && !con043) throw new Error(`Varias fotos: ${AVISO_043.toLowerCase()} (de momento, una).`);
       const t = String(texto || '').trim();
       if (t.length > MAX_POST) throw new Error(`Hasta ${MAX_POST} letras.`);
-      if (!t && !(blobs.length && !coach)) throw new Error(coach ? 'Escribe el aviso.' : 'Escribe algo o elige una foto.');
+      // (113) la frase de las fotos, un vídeo del canal (el coach) o la nota de voz de una pregunta: lo prepara datos/api-medida.js
+      const x113 = alt || video || voz ? await (await medida113(api, b)).prepararPublicacion({ alt, video, voz, coach, tema, conFotos: blobs.length > 0 }) : null;
+      const audio = x113?.audio || null;
+      if (!t && !(blobs.length && !coach) && !audio) throw new Error(coach ? 'Escribe el aviso.' : 'Escribe algo o elige una foto.');
       let rutas = [];
       if (blobs.length) {
         const atleta = coach ? null : await api.miAtleta();
         rutas = blobs.map(() => (coach ? `coach/${aleatorio()}.jpg` : `${atleta.id}/${aleatorio()}.jpg`));
       }
-      const fila = { tipo: coach ? 'aviso' : 'post', texto: t || null, foto_ruta: rutas[0] || null, ...(coach && fijada ? { fijada: true } : {}), ...(m.menciones.length ? m : {}),
-        ...(con043 && tema ? { tema } : {}), ...(rutas.length > 1 ? { fotos: rutas } : {}), ...prog, ...cita };
-      const [post] = await b.insert('comunidad_posts', [fila]).catch(cita.cita_post_id ? falta053 : prog.publicar_en ? falta044 : con043 ? falta043 : falta027);
+      const fila = { tipo: coach ? 'aviso' : 'post', texto: t || (audio ? 'Pregunta en una nota de voz' : null), foto_ruta: rutas[0] || null, ...(coach && fijada ? { fijada: true } : {}), ...(m.menciones.length ? m : {}),
+        ...(con043 && tema ? { tema } : {}), ...(rutas.length > 1 ? { fotos: rutas } : {}), ...prog, ...cita, ...(x113?.campos || {}) };
+      const [post] = await b.insert('comunidad_posts', [fila]).catch(x113?.con113 ? x113.falta : cita.cita_post_id ? falta053 : prog.publicar_en ? falta044 : con043 ? falta043 : falta027);
+      if (audio) await audio.subir(() => b.delete('comunidad_posts', { eq: { id: post.id } }));
       if (blobs.length) {
         const subidas = [];
         try {
@@ -6456,7 +6498,8 @@ export function crearApi(backend, opciones = {}) {
     // aviso abierto al coach: entonces se queda hasta que el coach lo resuelva)
     async borrarDeComunidad(post) {
       await b.delete('comunidad_posts', { eq: { id: post.id } });
-      const rutas = fotosDe(post);
+      // (113) y su nota de voz (la de una pregunta), del mismo bucket
+      const rutas = [...fotosDe(post), post.audio_ruta].filter(Boolean);
       if (rutas.length) await b.storage.borrar(rutas, 'comunidad').catch(() => {});
     },
     // Las fotos del muro, con enlaces que caducan en 5 minutos (la pantalla los pide al abrirla)
@@ -6472,8 +6515,10 @@ export function crearApi(backend, opciones = {}) {
       // (v0.72, 044) y si está retenido por las palabras filtradas; (v0.73, 045) y si es una pegatina
       const con044 = (await api.comunidad044()) === true;
       const con045 = con044 && (await api.comunidad045()) === true;
+      // (113) y su nota de voz
+      const con113 = con045 && (await api.comunidad113()) === true;
       const [filas041, personas] = await Promise.all([
-        b.select('comunidad_comentarios', { eq: { post_id: postId }, order: [['creado_en', 'asc']], cols: `${COLS},responde_a${con044 ? ',retenido' : ''}${con045 ? ',pegatina' : ''}` }).catch(() => null),
+        b.select('comunidad_comentarios', { eq: { post_id: postId }, order: [['creado_en', 'asc']], cols: `${COLS},responde_a${con044 ? ',retenido' : ''}${con045 ? ',pegatina' : ''}${con113 ? ',audio_ruta,audio_seg' : ''}` }).catch(() => null),
         api.personasComunidad(),
       ]);
       const con041 = !!filas041;
@@ -6484,19 +6529,25 @@ export function crearApi(backend, opciones = {}) {
       const R = agrupar(reac, 'comentario_id');
       const nombre = (id) => personas[id]?.nombre || 'Alguien del equipo';
       return filas.map((c) => ({
-        ...c, responde_a: c.responde_a || null, con041, retenido: !!c.retenido, pegatina: c.pegatina || null, con045,
+        ...c, responde_a: c.responde_a || null, con041, retenido: !!c.retenido, pegatina: c.pegatina || null, con045, con113, audio_ruta: c.audio_ruta || null, audio_seg: c.audio_seg || null,
         autor: personas[c.autor_id] || { nombre: 'Alguien del equipo', foto: null, coach: false }, mio: c.autor_id === yo, mencionados: mencionadosDe(c.menciones, personas),
         fuerza: (R[c.id] || []).map((r) => nombre(r.autor_id)), miFuerza: (R[c.id] || []).some((r) => r.autor_id === yo),
       }));
     },
     // respondeA (v0.69, 041): el comentario al que responde (la base lo cuelga del primero si es una respuesta)
-    async comentarEnComunidad(postId, texto, menciones = [], respondeA = null) {
+    // (113) voz: { blob, segundos } una nota de voz de hasta un minuto (con o sin texto): primero se registra el comentario y después
+    // se sube el audio (Storage solo acepta los ya registrados); si la subida falla, el comentario se quita
+    async comentarEnComunidad(postId, texto, menciones = [], respondeA = null, voz = null) {
       const t = String(texto || '').trim();
-      if (!t) throw new Error('Escribe el comentario.');
+      if (!t && !voz) throw new Error('Escribe el comentario.');
       if (t.length > MAX_COMENTARIO) throw new Error(`Hasta ${MAX_COMENTARIO} letras.`);
       const m = [...new Set(menciones || [])].slice(0, MAX_MENCIONES);
-      return (await b.insert('comunidad_comentarios', [{ post_id: postId, texto: t, ...(m.length ? { menciones: m } : {}), ...(respondeA ? { responde_a: respondeA } : {}) }])
-        .catch(respondeA ? falta041 : falta029).catch(falta029))[0];
+      const audio = voz ? await (await medida113(api, b)).rutaVozComunidad(voz) : null;
+      const [fila] = await b.insert('comunidad_comentarios', [{ post_id: postId, texto: t || (audio ? 'Nota de voz' : t), ...(m.length ? { menciones: m } : {}), ...(respondeA ? { responde_a: respondeA } : {}),
+        ...(audio ? { audio_ruta: audio.ruta, audio_seg: audio.seg } : {}) }])
+        .catch(audio ? audio.falta : respondeA ? falta041 : falta029).catch(falta029);
+      if (audio) await audio.subir(() => b.delete('comunidad_comentarios', { eq: { id: fila.id } }));
+      return fila;
     },
     // (v0.73, 045) Una pegatina de FBE como comentario (la base pone su texto); también como respuesta
     async pegatinaEnComunidad(postId, pegatina, respondeA = null) {
@@ -6511,7 +6562,12 @@ export function crearApi(backend, opciones = {}) {
     async votarEncuesta(postId, opcion) {
       return b.rpc('comunidad_votar', { p_post: postId, p_opcion: Number(opcion) }).catch(falta029);
     },
-    async borrarComentarioComunidad(id) { return b.delete('comunidad_comentarios', { eq: { id } }); },
+    // (113) con su nota de voz, si la lleva (se borra de Storage después del comentario: antes, la base no deja)
+    async borrarComentarioComunidad(id, audioRuta = null) {
+      const r = await b.delete('comunidad_comentarios', { eq: { id } });
+      if (audioRuta) await b.storage.borrar([audioRuta], 'comunidad').catch(() => {});
+      return r;
+    },
     async ocultarComentarioComunidad(id, oculto = true) {
       return b.rpc('comunidad_moderar_comentario', { p_comentario: id, p_oculto: !!oculto });
     },
@@ -6529,10 +6585,12 @@ export function crearApi(backend, opciones = {}) {
       const [posts, comentarios, miembros, personas] = await Promise.all([
         b.select('comunidad_posts', { in: { id: unicos(reps.map((r) => r.post_id)) } }),
         b.select('comunidad_comentarios', { in: { id: unicos(reps.map((r) => r.comentario_id)) } }),
-        b.select('comunidad_miembros', { cols: 'perfil_id,nombre,salido_en' }).catch(() => []),
+        b.select('comunidad_miembros', { cols: 'perfil_id,nombre,salido_en,atleta_id' }).catch(() => []),
         api.personasComunidad(),
       ]);
       const P = porId(posts), C = porId(comentarios);
+      // (113) para silenciar a su autor y escribir a quien avisó desde el propio aviso
+      const atletaDe = (id) => (id ? miembros.find((m) => m.perfil_id === id)?.atleta_id || null : null);
       const nombreDe = (id) => personas[id]?.nombre || miembros.find((m) => m.perfil_id === id)?.nombre || null;
       return reps.map((r) => {
         const post = r.post_id ? P[r.post_id] || null : null;
@@ -6547,6 +6605,7 @@ export function crearApi(backend, opciones = {}) {
           fotos: r.copia_fotos?.length ? r.copia_fotos : r.copia_foto ? [r.copia_foto] : [],
           quienAvisa: nombreDe(r.autor_id) || 'Alguien del equipo',
           autor: nombreDe(r.copia_autor_id) || r.copia_autor_nombre || 'Alguien del equipo',
+          avisaAtletaId: atletaDe(r.autor_id), autorPerfilId: r.copia_autor_id || null, autorAtletaId: atletaDe(r.copia_autor_id),
         };
       });
     },
@@ -7161,7 +7220,12 @@ export function crearApi(backend, opciones = {}) {
       out.menu_fotos = await b.select('menu_fotos', { eq: { atleta_id: atletaId }, pagina: 5 }).catch((e) => { if (falta079(e)) return []; throw e; });
       // La comunidad (v0.43): si entró, con qué nombre y lo que ha publicado, comentado, reaccionado y avisado. El
       // propio atleta, con comunidad_mis_datos() (también lo oculto y aunque haya salido); el coach, de las tablas.
-      if (perfilId && perfilId === uid()) out.comunidad = await b.rpc('comunidad_mis_datos', {}).catch(() => null);
+      if (perfilId && perfilId === uid()) {
+        out.comunidad = await b.rpc('comunidad_mis_datos', {}).catch(() => null);
+        // (113) y lo de la comunidad a tu medida: a quién has bloqueado, lo que sigues y los avisos del coach que has visto
+        const extra = out.comunidad ? await b.rpc('comunidad_mis_datos_113', {}).catch(() => null) : null;
+        if (extra) out.comunidad = { ...out.comunidad, ...extra };
+      }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']
           .map((t) => b.select(t, { eq: { atleta_id: atletaId } }).catch(() => [])));

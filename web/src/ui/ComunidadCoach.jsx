@@ -6,7 +6,7 @@
 //   · Panel de la comunidad (recuentos) y el atleta de la semana.
 //   · Moderación: silenciar, palabras filtradas, modo lento y lo retenido.
 import { useState } from 'preact/hooks';
-import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Cargando, Siluetas, descargar } from './comunes.jsx';
+import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Cargando, Siluetas, descargar, Avatar } from './comunes.jsx';
 import { HojaProgramar } from './Programar.jsx';
 import {
   eventosProximos, estadoEvento, plazasLibres, datosICSEvento, quienes, textoDestacado, SILENCIOS, MODOS_LENTO, MAX_TITULO_EVENTO, MAX_LUGAR_EVENTO,
@@ -15,6 +15,8 @@ import {
 import { calendarioICS } from '../logica/plan.js';
 import { fmtProgramado, partesMadrid, fechaMadrid, sumarDias, fmtCorta, fmtConDia } from '../logica/fechas.js';
 import { AVISO_044 } from '../datos/api.js';
+// (113) la participación (solo números) y las normas propias del equipo
+import { PanelParticipacion, HojaNormasEquipoCoach, TextoNormasEquipo } from './ComunidadMedida.jsx';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -29,10 +31,21 @@ function DiaEvento({ e }) {
     </span>
   );
 }
-// Un enlace (si el sitio es una dirección web) o el texto del sitio
+// Un enlace (si el sitio es una dirección web) o el texto del sitio. (belleza 28) Un sitio de verdad lleva al lado un mapa
+// dibujado en pequeño, como la hoja de calendario de la fecha (es solo un dibujo: no busca el sitio en ningún mapa)
+const MiniMapa = () => (
+  <svg class="ev-mapa" viewBox="0 0 28 28" aria-hidden="true">
+    <rect class="em-fondo" x="0.5" y="0.5" width="27" height="27" rx="6" />
+    <path class="em-calle" d="M0 10.5h28M9 0v28M0 21c6-1 10-6 16-6s8 3 12 2" />
+    <path class="em-pin" d="M18.5 4.5a4.5 4.5 0 0 1 4.5 4.5c0 3.4-4.5 8-4.5 8S14 12.4 14 9a4.5 4.5 0 0 1 4.5-4.5z" />
+    <circle class="em-punto" cx="18.5" cy="9" r="1.5" />
+  </svg>
+);
 function Lugar({ lugar }) {
   const url = /^https?:\/\/\S+$/i.test(String(lugar || '').trim()) ? String(lugar).trim() : null;
-  return url ? <a href={url} target="_blank" rel="noopener noreferrer" class="ev-lugar">{url.replace(/^https?:\/\//, '')}</a> : <span class="ev-lugar">{lugar}</span>;
+  return url
+    ? <span class="peq secundario ev-donde"><Icono n="enlace" /> <a href={url} target="_blank" rel="noopener noreferrer" class="ev-lugar">{url.replace(/^https?:\/\//, '')}</a></span>
+    : <span class="peq secundario ev-donde ev-donde-sitio"><MiniMapa /> <span class="ev-lugar">{lugar}</span></span>;
 }
 
 // La tarjeta de un evento (en el muro y en su hoja): cuándo, dónde, quién va, «Me apunto» / «No voy» y «Añadir al calendario».
@@ -69,11 +82,17 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
           <span class="mini le-k">{estado === 'cancelado' ? (e.propuestaPor ? 'Quedada cancelada' : 'Evento cancelado') : estado === 'pasado' ? (e.propuestaPor ? 'Quedada pasada' : 'Evento pasado') : e.propuestaPor ? `Quedada de ${mia ? 'ti' : e.propuestaPor}` : 'Evento del equipo'}</span>
           <strong class="ev-titulo">{e.titulo}</strong>
           <span class="peq secundario"><Icono n="calendario" /> {cuandoEvento(e)}</span>
-          <span class="peq secundario ev-donde"><Icono n="enlace" /> <Lugar lugar={e.lugar} /></span>
+          <Lugar lugar={e.lugar} />
         </div>
       </div>
       {e.descripcion && <p class="peq post-texto">{e.descripcion}</p>}
       <div class="ev-quien">
+        {e.van.length > 0 && (
+          <span class="ev-caras" aria-hidden="true">
+            {e.van.slice(0, 4).map((n, i) => <Avatar key={i} nombre={n} clase="ev-cara" />)}
+            {e.van.length > 4 && <span class="ev-caras-mas num">+{e.van.length - 4}</span>}
+          </span>
+        )}
         {e.van.length || (coach && e.noVan.length)
           ? <button type="button" class="btn-texto mini" onClick={() => setVerQuien(true)}>{e.van.length ? `${e.van.length === 1 ? 'Va' : 'Van'} ${quienes(e.van, 3)}` : 'Nadie va todavía'}</button>
           : <span class="mini terciario">Aún no se ha apuntado nadie</span>}
@@ -435,6 +454,29 @@ export function ModerarComunidad() {
   );
 }
 
+// (113) Las normas propias del equipo (en la pestaña «Normas» del coach, debajo de las de siempre): las escribe o las cambia; cada
+// atleta las acepta al entrar y, si cambian, otra vez. Sin la 113 en la base, no sale
+export function NormasPropiasCoach() {
+  const { api } = useApp();
+  const [vuelta, setVuelta] = useState(0);
+  const normas = useCarga(() => api.comunidad113().then((ok) => (ok === true ? api.comunidad() : null)).catch(() => null), [vuelta]);
+  const [hoja, setHoja] = useState(false);
+  const x = normas.datos;
+  if (!x) return null;
+  return (
+    <section class="panel panel-pad pila-s normas-coach" aria-labelledby="eqc-normas-propias-t">
+      <div class="separa">
+        <h2 id="eqc-normas-propias-t" class="pr-t">Las normas de tu equipo</h2>
+        <button type="button" class="btn btn-peq" onClick={() => setHoja(true)}><Icono n="editar" /> {x.normas_equipo ? 'Cambiarlas' : 'Escribirlas'}</button>
+      </div>
+      {x.normas_equipo ? <TextoNormasEquipo texto={x.normas_equipo} titulo="Las tuyas" />
+        : <p class="peq secundario">Solo están las de siempre. Si escribes las tuyas, van debajo y cada atleta las acepta al entrar (y otra vez si las cambias).</p>}
+      {x.normas_equipo_en && <p class="mini terciario">Vigentes desde el {fmtProgramado(x.normas_equipo_en)}.</p>}
+      {hoja && <HojaNormasEquipoCoach inicial={x.normas_equipo || ''} alCerrar={() => setHoja(false)} alGuardado={() => setVuelta((v) => v + 1)} />}
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------- el panel de la comunidad (el coach)
 // Las 4 últimas semanas, en recuentos (sin contenido), quién falta, lo pendiente y los más activos; arriba, el atleta de la semana
 export function PanelComunidad() {
@@ -478,6 +520,8 @@ export function PanelComunidad() {
         </div>
         <p class="mini terciario">Activos: atletas que han publicado, comentado o reaccionado esa semana (de {x.miembros} dentro). Solo recuentos, nada de contenido.</p>
       </section>
+      {/* (113) quién participa y quién solo mira, en números (sin nombres) */}
+      <PanelParticipacion />
       <dl class="pc-cifras">
         <div><dt>Dentro</dt><dd class="num">{x.miembros}</dd></div>
         <div><dt>Avisos sin resolver</dt><dd class="num">{x.reportes}</dd></div>

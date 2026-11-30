@@ -405,7 +405,7 @@ export function Revisar({ bandeja, abrirAtleta }) {
     if (x.tipo === 'tareas') return <TarjetaTarea t={x.t} recargar={recargar} abrirAtleta={abrirAtleta} />;
     if (x.tipo === 'recetas') return <TarjetaCambioReceta r={x.r} recargar={recargar} abrirAtleta={abrirAtleta} />;
     if (x.tipo === 'objetivos') return <TarjetaPropuesta o={x.o} recargar={recargar} abrirAtleta={abrirAtleta} />;
-    return <TarjetaReporte r={x.r} recargar={recargar} />;
+    return <TarjetaReporte r={x.r} recargar={recargar} abrirAtleta={abrirAtleta} />;
   };
   const visibleTotal = vistas.length - nPosp;
   const atletaHoja = hoja?.tipo === 'programar' ? hoja.atleta : null;
@@ -1146,7 +1146,9 @@ function TarjetaPropuesta({ o, recargar, abrirAtleta }) {
 
 // «Avisar al coach» en la comunidad (v0.43): lo avisado, quién lo escribió y quién avisa. Ocultarlo (o borrarlo) lo
 // quita del muro; «Resuelto», si está bien así. Si su autor lo ha borrado, sale la copia que guardó la base.
-function TarjetaReporte({ r, recargar }) {
+// (113) y, en el mismo sitio, silenciar a su autor (24 h o 7 días) y escribir a quien avisó (su chat)
+const SILENCIOS_AVISO = [[24, '24 h'], [168, '7 días']];
+function TarjetaReporte({ r, recargar, abrirAtleta = null }) {
   const { api, aviso } = useApp();
   const [ocupado, setOcupado] = useState(false);
   const oculto = r.borrado ? false : r.de_comentario ? r.comentario.oculto : r.post.oculta;
@@ -1179,6 +1181,17 @@ function TarjetaReporte({ r, recargar }) {
         {!r.borrado && <button class="btn btn-peq btn-peligro" disabled={ocupado} onClick={borrar}><Icono n="basura" /> Borrar</button>}
         <button class="btn btn-peq revisar-hecho" disabled={ocupado} onClick={() => hacer(() => api.resolverReporte(r), 'Aviso resuelto')}><Icono n="hecho" /> Resuelto</button>
       </div>
+      {(r.autorAtletaId || (r.avisaAtletaId && abrirAtleta)) && (
+        <div class="fila-envolver reporte-mas">
+          {r.autorAtletaId && SILENCIOS_AVISO.map(([h, t]) => (
+            <button key={h} type="button" class="btn btn-peq plano" disabled={ocupado} aria-label={`Silenciar a ${r.autor} ${t}`}
+              onClick={() => hacer(() => api.silenciarComunidad(r.autorPerfilId, h), `${r.autor} no podrá publicar ni comentar durante ${t === '24 h' ? '24 horas' : '7 días'}`)}><Icono n="silencio" /> Silenciar {t}</button>
+          ))}
+          {r.avisaAtletaId && abrirAtleta && (
+            <button type="button" class="btn btn-peq plano" onClick={() => abrirAtleta(r.avisaAtletaId, 'mensajes', null)}><Icono n="mensaje" /> Escribir a {r.quienAvisa}</button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

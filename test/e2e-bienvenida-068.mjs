@@ -120,7 +120,10 @@ export async function probarBienvenida068({ navegador, check, base = 'http://loc
     });
     check(v.marca === 'FBE Equipo' && v.vertical && /bienvenida-v-(manana|tarde|noche)-/.test(v.fondo) && v.luz === 0 && v.infinitas === 0, `(401 y 404) arriba, el nombre de su app; en vertical, la escena del día entera, y nada se mueve sin parar (${v.marca} · ${v.fondo.split('/').pop()})`);
     check(v.arte === 1 && v.pastillas >= 1 && /blur/.test(v.cristal), `(407 y 410) la ficha de hoy, de cristal, con el dibujo de la sesión y sus músculos en pastillas (${v.pastillas})`);
-    check(v.dias === 7 && v.hoy === 1 && /^\d+ de \d+$/.test(v.cuenta) && v.hechos === Number(v.cuenta.split(' ')[0]) && /^Esta semana: \d+ de \d+\. (Entrenaste |Sin días entrenados)/.test(v.lector), `(411) la semana con sus días: L M X J V S D, los hechos marcados y hoy con su aro (${v.cuenta}; «${v.lector}»)`);
+    // (los días marcados son los que nombra el lector; la cuenta es la de la semana del programa, que un lunes lleva en la
+    // demo una sesión hecha el domingo, fuera de la tira: falló así el lunes 30/11/2026, con «2 de 3. Entrenaste lunes»)
+    const nLector = /Sin días entrenados/.test(v.lector) ? 0 : (v.lector.split('Entrenaste ')[1] || '').split(/, | y /).filter(Boolean).length;
+    check(v.dias === 7 && v.hoy === 1 && /^\d+ de \d+$/.test(v.cuenta) && v.hechos === nLector && v.hechos <= Number(v.cuenta.split(' ')[0]) && /^Esta semana: \d+ de \d+\. (Entrenaste |Sin días entrenados)/.test(v.lector), `(411) la semana con sus días: L M X J V S D, los hechos marcados y hoy con su aro (${v.cuenta}; ${v.hechos} marcados; «${v.lector}»)`);
     check(v.doce === 12 && ['0', '1', '2', '3', '4'].includes(v.llama) && v.capitulo.length > 2, `(412-414) la racha con su llama y sus doce semanas; el bloque, con su nombre («${v.capitulo}»)`);
     check(v.boton === `Empezar ${v.titulo}` && v.ver === 'Ver mi día' && v.motivo && v.motivoAntes && v.desliza <= 1, `(415 y 429) «${v.boton}» y, debajo, «${v.ver}»; el motivo, encima del botón; todo cabe sin deslizar (sobran ${v.desliza} px; apretado ${v.prieto})`);
     await p.evaluate(() => { window.__telon = false; document.addEventListener('animationstart', (e) => { if (e.animationName === 'ini-telon') window.__telon = true; }, true); });
