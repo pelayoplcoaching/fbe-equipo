@@ -367,7 +367,8 @@ export function NecesitanAnimo({ cambios = 0 }) {
 }
 
 // ---------------------------------------------------------------- lo mejor de la semana y «misma sesión» (en el muro)
-export function LoMejorSemana({ posts = [], alAbrirPerfil = null }) {
+// (segunda tanda, belleza 49) Foto: cómo se pinta una foto del muro (la de la más aplaudida, si la tiene)
+export function LoMejorSemana({ posts = [], alAbrirPerfil = null, Foto = null }) {
   const { api } = useApp();
   const hoy = fechaMadrid();
   const nuevos = useCarga(() => api.nuevosComunidad().catch(() => []), []);
@@ -382,8 +383,10 @@ export function LoMejorSemana({ posts = [], alAbrirPerfil = null }) {
   const linea = (p, etq) => p && (
     <li class="lm-fila"><span class="lm-etq">{etq}</span> <span class="lm-que">{resumen(p).slice(0, 70)}</span> <span class="mini terciario">· {p.autor?.nombre}</span></li>
   );
+  const foto = m.aplaudida ? (Array.isArray(m.aplaudida.fotos) && m.aplaudida.fotos[0]) || m.aplaudida.foto_ruta || null : null;
   return (
-    <section class="panel panel-pad lo-mejor pila-s" aria-labelledby="lm-t">
+    <section class={`panel panel-pad lo-mejor pila-s${foto && Foto ? ' con-foto' : ''}`} aria-labelledby="lm-t">
+      {foto && Foto && <div class="lm-foto"><Foto ruta={foto} autor={m.aplaudida.autor?.nombre || 'alguien del equipo'} alt={m.aplaudida.foto_alt || null} /></div>}
       <h2 id="lm-t" class="lm-t"><span aria-hidden="true">✨</span> Lo mejor de la semana pasada</h2>
       <ul class="lista lm-lista">
         {linea(m.aplaudida, 'La más aplaudida')}

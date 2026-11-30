@@ -8,8 +8,9 @@
 //   · ReaccionesPost (las seis reacciones: las tres de siempre a la vista y «Más reacciones»), Pegatina y ElegirPegatina.
 //   · TiraMomentos: los momentos de 24 horas en círculos, arriba de Equipo, con «Tu momento» y su hoja.
 // Sin la 045, lo que la necesita no sale (las tres reacciones de siempre, sin pegatinas, momentos ni hitos).
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, cuando, useSinCoach } from './comunes.jsx';
+import { vibrar } from './hapticos.js';
 import { HojaCompartir } from './compartir-perezoso.jsx';
 import { reducirFoto } from './FotoPerfil.jsx';
 import { leerPreferencia, guardarPreferencia } from './preferencias.js';
@@ -91,15 +92,20 @@ export function HitosEquipo() {
   const { api } = useApp();
   const h = useCarga(() => api.hitosComunidad().catch(() => null), []);
   if (!h.datos) return null;
+  // (segunda tanda, belleza 28) el siguiente de cada cosa que se cuenta, con lo que falta («Faltan 74»)
+  const siguientes = new Set();
+  const vistas = new Set();
+  for (const x of h.datos) if (!x.alcanzado && !vistas.has(x.medida || '')) { vistas.add(x.medida || ''); siguientes.add(x.clave); }
   return (
     <section class="panel panel-pad pila-s hitos-equipo" aria-labelledby="hitos-t">
       <h2 id="hitos-t" class="hitos-t">Hitos del equipo</h2>
       <ul class="hitos-lista">
         {h.datos.map((x) => (
-          <li key={x.clave} class={x.alcanzado ? 'hecho' : ''} style={{ '--f': x.meta ? Math.min(1, x.valor / x.meta) : 0 }}>
+          <li key={x.clave} class={`${x.alcanzado ? 'hecho' : ''}${siguientes.has(x.clave) ? ' siguiente' : ''}`} style={{ '--f': x.meta ? Math.min(1, x.valor / x.meta) : 0 }}>
             <span class="he-ico" aria-hidden="true">{x.alcanzado ? '🏅' : '○'}</span>
             <span class="he-texto">{x.titulo}</span>
             <span class="mini terciario num">{x.alcanzado ? 'Conseguido' : `${miles(Math.min(x.valor, x.meta))} de ${miles(x.meta)}`}</span>
+            {siguientes.has(x.clave) && x.meta > x.valor && <span class="chip chip-mini he-faltan num">Faltan {miles(x.meta - x.valor)}</span>}
           </li>
         ))}
       </ul>
@@ -175,8 +181,75 @@ export function IconoReaccion({ k }) {
   if (!d) return null;
   return <svg class="ir-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>;
 }
+// ---------------------------------------------------------------- (segunda tanda, belleza 20 y 21) El abanico de reacciones y su contador
+// Mantener pulsado (o tocar, si se quiere) abre el abanico. Devuelve los manejadores del botón y si está abierto
+export function usePulsarLargo(alLargo, ms = 450) {
+  const t = useRef(null);
+  const hecho = useRef(false);
+  const parar = () => { clearTimeout(t.current); t.current = null; };
+  useEffect(() => parar, []);
+  return {
+    hecho,
+    onPointerDown: (e) => { if (e.button > 0) return; hecho.current = false; parar(); t.current = setTimeout(() => { hecho.current = true; vibrar('toque'); alLargo(); }, ms); },
+    onPointerUp: parar, onPointerLeave: parar, onPointerCancel: parar,
+    onContextMenu: (e) => { if (t.current || hecho.current) e.preventDefault(); },
+  };
+}
+// El abanico: las reacciones en arco alrededor del botón que lo abre. alElegir(k); Escape o tocar fuera lo cierran
+// (entre cada dos, al menos 50 px: los botones son de 44; con más reacciones, el arco se abre y crece)
+export function AbanicoReacciones({ lista, mia = null, alElegir, alCerrar, etiqueta = 'Reacciones' }) {
+  const ref = useRef(null);
+  const n = lista.length;
+  const paso = n > 4 ? 30 : 36;
+  const radio = Math.round(25 / Math.sin((paso * Math.PI) / 360));
+  const angulo = (i) => ((i - (n - 1) / 2) * paso * Math.PI) / 180;
+  // (cada una en su sitio del arco, con «translate»: así su salto al aparecer, que anima «transform», no las amontona)
+  const sitio = (i) => ({ '--dx': `${(Math.sin(angulo(i)) * radio).toFixed(1)}px`, '--dy': `${(-Math.cos(angulo(i)) * radio).toFixed(1)}px` });
+  // Que no se salga: se corre a un lado si no cabe en la pantalla y, si arriba no hay sitio (en la hoja o bajo la cabecera), se
+  // abre hacia abajo
+  useLayoutEffect(() => {
+    const caja = ref.current;
+    if (!caja) return;
+    const r = caja.getBoundingClientRect();
+    const media = Math.sin(angulo(n - 1)) * radio + 26;
+    const vw = document.documentElement.clientWidth;
+    const corre = r.left - media < 8 ? 8 - (r.left - media) : r.left + media > vw - 8 ? vw - 8 - (r.left + media) : 0;
+    if (corre) caja.style.setProperty('--corre', `${Math.round(corre)}px`);
+    const hoja = caja.closest('[role="dialog"]');
+    const techo = hoja ? hoja.getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--alto-cab')) || 0;
+    if (r.top - radio - 26 < techo + 8) caja.setAttribute('data-abajo', '');
+  }, []);
+  useEffect(() => {
+    ref.current?.querySelector('button')?.focus({ preventScroll: true });
+    const fuera = (e) => { if (ref.current && !ref.current.contains(e.target)) alCerrar(); };
+    const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); alCerrar(); } };
+    document.addEventListener('pointerdown', fuera, true);
+    document.addEventListener('keydown', tecla, true);
+    return () => { document.removeEventListener('pointerdown', fuera, true); document.removeEventListener('keydown', tecla, true); };
+  }, []);
+  return (
+    <div class="abanico-caja" ref={ref} role="group" aria-label={etiqueta} style={{ '--n': n }}>
+      {lista.map(([k, emoji, nombre], i) => (
+        <button key={k} type="button" class="abanico-op" data-k={k} style={{ '--i': i, ...sitio(i) }}
+          aria-pressed={mia === k ? 'true' : 'false'} aria-label={nombre} onClick={() => { alElegir(k); alCerrar(); }}>
+          {['fuerza', 'fuego', 'aplauso', 'corazon', 'risa', 'trofeo'].includes(k) ? <IconoReaccion k={k} /> : <span aria-hidden="true">{emoji}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+// Un número que sube como un contador al cambiar (se vuelve a montar con su gesto; la primera vez, quieto)
+export function Cuenta({ n }) {
+  const primera = useRef(true);
+  useEffect(() => { primera.current = false; }, []);
+  return <span class={`num${primera.current ? '' : ' cuenta-sube'}`} key={n} aria-hidden="true">{n}</span>;
+}
+
 export function ReaccionesPost({ post, con045 = false, ocupado = false, alReaccionar }) {
   const [todas, setTodas] = useState(false);
+  // (segunda tanda, belleza 20) mantener pulsado «+» abre todas en abanico
+  const [abanico, setAbanico] = useState(false);
+  const largo = usePulsarLargo(() => setAbanico(true));
   const lista = (con045 ? REACCIONES_TODAS : REACCIONES).filter(([k], i) => i < 3 || todas || (post.reacciones[k] || []).length || post.miReaccion === k);
   const quedan = con045 && REACCIONES_TODAS.some(([k]) => !lista.some(([j]) => j === k));
   return (
@@ -186,14 +259,18 @@ export function ReaccionesPost({ post, con045 = false, ocupado = false, alReacci
         return (
           <button key={k} type="button" class="reaccion" data-k={k} aria-pressed={post.miReaccion === k ? 'true' : 'false'} disabled={ocupado}
             aria-label={`${nombre}: ${l.length}${l.length ? ` (${l.join(', ')})` : ''}`} onClick={() => alReaccionar(k)}>
-            {TRAZOS_REACCION[k] || k === 'fuego' || k === 'trofeo' ? <IconoReaccion k={k} /> : <span aria-hidden="true">{emoji}</span>}{l.length > 0 && <span class="num" aria-hidden="true">{l.length}</span>}
+            {TRAZOS_REACCION[k] || k === 'fuego' || k === 'trofeo' ? <IconoReaccion k={k} /> : <span aria-hidden="true">{emoji}</span>}{l.length > 0 && <Cuenta n={l.length} />}
           </button>
         );
       })}
       {(quedan || todas) && con045 && (
-        <button type="button" class="reaccion reaccion-mas" aria-expanded={todas ? 'true' : 'false'} aria-label={todas ? 'Menos reacciones' : 'Más reacciones'} onClick={() => setTodas(!todas)}>
-          <Icono n={todas ? 'menos' : 'mas'} />
-        </button>
+        <span class="reaccion-mas-caja">
+          <button type="button" class="reaccion reaccion-mas" aria-expanded={todas ? 'true' : 'false'} aria-label={todas ? 'Menos reacciones' : 'Más reacciones (mantén pulsado para elegir)'}
+            {...largo} onClick={() => { if (largo.hecho.current) { largo.hecho.current = false; return; } setTodas(!todas); }}>
+            <Icono n={todas ? 'menos' : 'mas'} />
+          </button>
+          {abanico && <AbanicoReacciones lista={REACCIONES_TODAS} mia={post.miReaccion} alElegir={alReaccionar} alCerrar={() => setAbanico(false)} />}
+        </span>
       )}
     </div>
   );
@@ -273,16 +350,25 @@ function FotoMomento({ ruta, alt, clase = '' }) {
 }
 
 // Arriba de Equipo: «Tu momento» y los momentos de las últimas 24 horas (el tuyo primero), en círculos. silencio: no publica
+// (segunda tanda, belleza 29) los momentos ya vistos, apuntados en este móvil (por cuenta), van con el aro en gris
+const claveMomentosVistos = (uid) => `fbe-momentos-vistos:${uid || ''}`;
+const leerMomentosVistos = (uid) => { try { const v = JSON.parse(localStorage.getItem(claveMomentosVistos(uid)) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const marcarMomentoVisto = (uid, id) => { try { localStorage.setItem(claveMomentosVistos(uid), JSON.stringify([...new Set([...leerMomentosVistos(uid), id])].slice(-200))); } catch { /* sin almacenamiento */ } };
 export function TiraMomentos({ coach = false, silencio = null, cambios = 0 }) {
   const { api } = useApp();
   const [vuelta, setVuelta] = useState(0);
   const lista = useCarga(() => api.momentosComunidad().catch(() => null), [vuelta, cambios]);
   const [nuevo, setNuevo] = useState(false);
   const [abierto, setAbierto] = useState(null); // id
+  const [vistos, setVistos] = useState(() => leerMomentosVistos(api.uid()));
+  // (belleza 30) tu momento recién publicado late en su círculo
+  const [latido, setLatido] = useState(null);
+  useEffect(() => { if (!latido) return undefined; const t = setTimeout(() => setLatido(null), 4000); return () => clearTimeout(t); }, [latido]);
   if (!lista.datos) return null;
   const momentos = lista.datos;
   const actual = momentos.find((m) => m.id === abierto) || null;
   const recargar = () => setVuelta((v) => v + 1);
+  const abrir = (m) => { setAbierto(m.id); if (!vistos.includes(m.id)) { marcarMomentoVisto(api.uid(), m.id); setVistos((l) => [...l, m.id]); } };
   return (
     <section class="tira-momentos" aria-labelledby="momentos-t">
       <h2 id="momentos-t" class="sr">Momentos de hoy (se ven 24 horas)</h2>
@@ -297,7 +383,8 @@ export function TiraMomentos({ coach = false, silencio = null, cambios = 0 }) {
         )}
         {momentos.map((m) => (
           <li key={m.id}>
-            <button type="button" class={`tm-item ${m.retenida ? 'retenido' : ''}`} onClick={() => setAbierto(m.id)} aria-label={`Momento de ${m.mio ? 'ti' : m.autor.nombre}, ${cuando(m.creado_en)}${m.retenida ? ' (pendiente de revisión)' : ''}`}
+            <button type="button" class={`tm-item ${m.retenida ? 'retenido' : ''}${vistos.includes(m.id) && !m.mio ? ' visto' : ''}${latido === m.id ? ' tm-latido' : ''}`} onClick={() => abrir(m)}
+              aria-label={`Momento de ${m.mio ? 'ti' : m.autor.nombre}, ${cuando(m.creado_en)}${m.retenida ? ' (pendiente de revisión)' : ''}${vistos.includes(m.id) && !m.mio ? ' (ya lo has visto)' : ''}`}
               style={{ '--resta': Math.max(0, Math.min(1, 1 - (Date.now() - Date.parse(m.creado_en)) / 864e5)).toFixed(3) }}>
               <span class="tm-circulo" aria-hidden="true"><FotoMomento ruta={m.foto_ruta} alt="" /></span>
               <span class="tm-nombre" aria-hidden="true">{m.mio ? 'Tú' : m.autor.nombre}</span>
@@ -306,7 +393,7 @@ export function TiraMomentos({ coach = false, silencio = null, cambios = 0 }) {
         ))}
       </ul>
       {!momentos.length && <p class="mini terciario tm-vacio">Una foto de tu día con el equipo: se ve 24 horas.</p>}
-      {nuevo && <HojaNuevoMomento coach={coach} alCerrar={() => setNuevo(false)} alPublicar={() => { setNuevo(false); recargar(); }} />}
+      {nuevo && <HojaNuevoMomento coach={coach} alCerrar={() => setNuevo(false)} alPublicar={(p) => { setNuevo(false); setLatido(p?.id || null); recargar(); }} />}
       {actual && <HojaMomento m={actual} coach={coach} alCerrar={() => setAbierto(null)} alCambiar={recargar} />}
     </section>
   );
@@ -338,7 +425,7 @@ function HojaNuevoMomento({ alCerrar, alPublicar }) {
       try {
         const p = await api.publicarMomento({ foto: foto.blob, texto });
         aviso(p?.retenida ? 'Tu momento está pendiente de revisión' : 'Momento publicado: se verá 24 horas');
-        alPublicar();
+        alPublicar(p);
       } catch (err) { aviso(err.message, 'error'); }
     });
   };

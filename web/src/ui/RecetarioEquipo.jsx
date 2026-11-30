@@ -16,6 +16,7 @@ import { textoMacros, macrosDe, ordenarTomas, NOMBRE_TOMA } from '../logica/comi
 import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe } from '../logica/recetario-equipo.js';
 import { recetarioEquipo, fotosRecetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
 import { num } from '../logica/calculos.js';
+import { BotonCompartirReceta } from './CompartirReceta.jsx';
 
 // Los datos del recetario, recordados entre visitas (y compartidos por Comidas y la pestaña Recetas)
 export function useRecetarioEquipo(atletaId = null) {
@@ -220,6 +221,8 @@ export function HojaRecetaEquipo({ r: breve, favorita = false, esCoach = false, 
             )}
           </div>
         )}
+        {/* (114) compartirla en el muro del equipo (quien está dentro) */}
+        {!esCoach && <BotonCompartirReceta receta={r} />}
         <PastillaCocina />
       </div>
       {cocina && <ModoCocina receta={r.id} nombre={r.nombre} pasos={pasos} lineas={lineas} alCerrar={() => setCocina(false)} />}

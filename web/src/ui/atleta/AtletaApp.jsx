@@ -9,7 +9,7 @@ import { useAtras, ponerRuta } from '../atras.js';
 import { Hoy, precargarHoy } from './Hoy.jsx';
 import { recetarioEquipo, hayRecetarioEquipo } from '../../datos/recetario-equipo.js';
 import { hayGuias } from '../../datos/guias.js';
-import { leerVistoEquipo } from '../comunidad-local.js';
+import { leerVistoEquipo, apuntarIrAPost } from '../comunidad-local.js';
 import { perezoso, precargarEnReposo } from '../perezoso.jsx';
 import { HojaCompartir } from '../compartir-perezoso.jsx';
 import { conEntrenamiento, conNutricion } from '../../logica/nivel.js';
@@ -97,6 +97,9 @@ function tabInicial(tabs, vuelta = null, de = '') {
   if (k) { try { sessionStorage.setItem('fbe-hoy-aviso', k[1]); } catch { /* sin almacenamiento */ } }
   // (v0.57) el vídeo de un aviso (#videos/<id>@<s>) se abre sobre Progreso
   if (leerEnlaceVideo(`#${h}`) && tabs.some(([t]) => t === 'progreso')) return 'progreso';
+  // (114) una publicación del equipo (#equipo/<id>, un enlace o un aviso): se apunta para el muro y se va a Equipo (si aún no se sabe
+  // si está abierta, en cuanto se sepa: más abajo)
+  if (apuntarIrAPost(`#${h}`)) return tabs.some(([t]) => t === 'equipo') ? 'equipo' : 'hoy';
   // (visual 3) #ajustes: Perfil, en su vista de ajustes
   if (h === 'ajustes' && tabs.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); return 'perfil'; }
   return tabs.some(([t]) => t === h) ? h : 'hoy';   // (también «#hoy/<aviso>», v0.245: lo lee FBE Esencial en Hoy)
@@ -177,7 +180,7 @@ export function AtletaApp() {
   // Si el coach cambia su servicio (o cierra la comunidad) con la app abierta y la pestaña ya no está, a Hoy; si
   // se abrió la app en #equipo (una notificación), se va ahí en cuanto se sabe que está abierta
   useEffect(() => {
-    if (equipo && inicial.current === 'equipo') { inicial.current = ''; setTab('equipo'); return; }
+    if (equipo && (inicial.current === 'equipo' || inicial.current.startsWith('equipo/'))) { inicial.current = ''; setTab('equipo'); return; }
     // (055) y en #recetas, en cuanto se sabe que hay recetario del equipo
     if (hayRecetas.datos && inicial.current === 'recetas') { inicial.current = ''; setTab('recetas'); return; }
     if (!comunidad.cargando && !TABS.some(([t]) => t === tab)) setTab('hoy');
@@ -269,6 +272,8 @@ export function AtletaApp() {
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }
+      // (114) una publicación del equipo: a Equipo, y la dirección vuelve a «#equipo» (así el siguiente enlace también llega)
+      if (apuntarIrAPost(location.hash)) { if (tabsRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
       if (tabsRef.current.some(([t]) => t === h)) { setTab(h); noLeidos.recargar(true); }
       else if (h.startsWith('hoy/')) setTab('hoy');
     };

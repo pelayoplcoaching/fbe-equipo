@@ -17,6 +17,9 @@ import { fmtProgramado, partesMadrid, fechaMadrid, sumarDias, fmtCorta, fmtConDi
 import { AVISO_044 } from '../datos/api.js';
 // (113) la participación (solo números) y las normas propias del equipo
 import { PanelParticipacion, HojaNormasEquipoCoach, TextoNormasEquipo } from './ComunidadMedida.jsx';
+// (114) la lista de espera y el calendario del equipo
+import { EsperaEvento, useCon114 } from './ComunidadTanda2.jsx';
+import { mesCalendario, diasParaEvento, textoFaltan } from '../logica/comunidad114.js';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -60,6 +63,10 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
   const [verQuien, setVerQuien] = useState(false);
   const estado = estadoEvento(e);
   const libres = plazasLibres(e);
+  // (114) la lista de espera, si la base la tiene
+  const con114 = useCon114() === true;
+  // (belleza 31 y 32, segunda tanda) cuántos días faltan y, si es hoy, «Hoy» con la hora en grande
+  const faltan = estado === 'proximo' ? diasParaEvento(e, fechaMadrid(), (iso) => partesMadrid(iso).fecha) : null;
   const responder = (va) => una(async () => {
     try {
       const v = await api.responderEvento(e.id, e.miRespuesta === va ? null : va);
@@ -75,13 +82,13 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
     try { await api.cancelarEvento(e.id); aviso(mia ? 'Quedada cancelada: a quien iba le llega un aviso' : 'Evento cancelado: a quien iba le llega un aviso'); setCancelar(false); await alCambiar?.(); } catch (err) { aviso(err.message, 'error'); }
   });
   return (
-    <article class={`panel panel-pad pila-s evento-equipo ${estado} ${e.propuestaPor ? 'quedada-atleta' : ''}`} aria-label={`${e.propuestaPor ? 'Quedada' : 'Evento'}: ${e.titulo}`}>
+    <article tabIndex={-1} class={`panel panel-pad pila-s evento-equipo ${estado} ${e.propuestaPor ? 'quedada-atleta' : ''}${faltan === 0 ? ' ev-hoy' : ''}`} aria-label={`${e.propuestaPor ? 'Quedada' : 'Evento'}: ${e.titulo}`}>
       <div class="ev-cab">
-        <DiaEvento e={e} />
+        {faltan === 0 ? <span class="ev-dia ev-dia-hoy" aria-hidden="true"><span class="ev-dia-mes">Hoy</span><span class="ev-dia-n ev-hora num">{partesMadrid(e.empieza_en).hora}</span></span> : <DiaEvento e={e} />}
         <div class="pila-xs ev-texto">
           <span class="mini le-k">{estado === 'cancelado' ? (e.propuestaPor ? 'Quedada cancelada' : 'Evento cancelado') : estado === 'pasado' ? (e.propuestaPor ? 'Quedada pasada' : 'Evento pasado') : e.propuestaPor ? `Quedada de ${mia ? 'ti' : e.propuestaPor}` : 'Evento del equipo'}</span>
           <strong class="ev-titulo">{e.titulo}</strong>
-          <span class="peq secundario"><Icono n="calendario" /> {cuandoEvento(e)}</span>
+          <span class="peq secundario ev-cuando"><Icono n="calendario" /> {cuandoEvento(e)}{textoFaltan(faltan) && <span class={`chip chip-mini ev-faltan${faltan === 0 ? ' hoy' : ''}`}>{textoFaltan(faltan)}</span>}</span>
           <Lugar lugar={e.lugar} />
         </div>
       </div>
@@ -105,6 +112,8 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
               <button type="button" class={`btn btn-peq ${e.miRespuesta === true ? 'btn-primario' : ''}`} aria-pressed={e.miRespuesta === true ? 'true' : 'false'}
                 disabled={ocupado || (libres === 0 && e.miRespuesta !== true)} onClick={() => responder(true)}>{e.miRespuesta === true ? <><Icono n="hecho" /> Vas</> : 'Me apunto'}</button>
               <button type="button" class="btn btn-peq" aria-pressed={e.miRespuesta === false ? 'true' : 'false'} disabled={ocupado} onClick={() => responder(false)}>No voy</button>
+              {/* (114) completo y sin ir: la lista de espera */}
+              {con114 && libres === 0 && e.miRespuesta !== true && <EsperaEvento e={e} alCambiar={alCambiar} />}
             </>
           )}
           <button type="button" class="btn btn-peq plano" onClick={calendario}><Icono n="calendario" /> Añadir al calendario</button>
@@ -145,6 +154,7 @@ export function Proximos({ coach = false, cambios = 0, alCambiar = null, propone
   const lista = useCarga(() => api.eventosComunidad(), [vuelta, cambios]);
   const [abierto, setAbierto] = useState(null);
   const [editar, setEditar] = useState(null); // {} nuevo · evento
+  const [calendario, setCalendario] = useState(false); // (114, 11)
   const recargar = async () => { setVuelta((v) => v + 1); alCambiar?.(); };
   if (lista.datos === null && !lista.cargando) return coach ? <p class="mini terciario">Eventos y quedadas: {AVISO_044}.</p> : null;
   const proximos = eventosProximos(lista.datos || []);
@@ -154,8 +164,12 @@ export function Proximos({ coach = false, cambios = 0, alCambiar = null, propone
     <section class="panel panel-pad pila-s proximos" aria-labelledby="eq-proximos-t">
       <div class="separa">
         <h2 id="eq-proximos-t" class="pr-t"><Icono n="calendario" /> Próximos</h2>
-        {coach && <button type="button" class="btn btn-peq" onClick={() => setEditar({})}><Icono n="mas" /> Nuevo evento</button>}
-        {!coach && puedoProponer && <button type="button" class="btn btn-peq" onClick={() => setEditar({})}><Icono n="mas" /> Proponer una quedada</button>}
+        <span class="fila pr-botones">
+          {/* (11, segunda tanda) los eventos y quedadas del mes, en un calendario */}
+          <button type="button" class="btn btn-icono plano pr-cal" aria-label="Ver el calendario del equipo" title="Calendario del equipo" onClick={() => setCalendario(true)}><Icono n="calendario" /></button>
+          {coach && <button type="button" class="btn btn-peq" onClick={() => setEditar({})}><Icono n="mas" /> Nuevo evento</button>}
+          {!coach && puedoProponer && <button type="button" class="btn btn-peq" onClick={() => setEditar({})}><Icono n="mas" /> Proponer una quedada</button>}
+        </span>
       </div>
       {!proximos.length ? <p class="peq secundario">{coach ? 'Crea una quedada o un evento: tus atletas lo verán aquí y en el muro, y podrán apuntarse.' : 'Propón una quedada («Sábado 10:00 en el parque») y los demás se apuntan. Tu coach también crea eventos aquí.'}</p> : (
         <ul class="lista pr-lista">
@@ -179,7 +193,89 @@ export function Proximos({ coach = false, cambios = 0, alCambiar = null, propone
         </Hoja>
       )}
       {editar && <HojaEvento evento={editar.id ? editar : null} quedada={!coach} alCerrar={() => setEditar(null)} alGuardar={() => { setEditar(null); recargar(); }} />}
+      {calendario && <HojaCalendarioEquipo coach={coach} alCerrar={() => setCalendario(false)} alCambiar={recargar} />}
     </section>
+  );
+}
+
+// (114, 11) El calendario del equipo: los eventos y quedadas del mes (con su punto); tocar un día enseña lo de ese día y tocar
+// uno abre su tarjeta. Las flechas cambian de mes
+const DIAS_SEMANA = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']];
+export function HojaCalendarioEquipo({ coach = false, alCerrar, alCambiar = null }) {
+  const { api } = useApp();
+  const hoy = fechaMadrid();
+  const [mes, setMes] = useState(() => ({ y: Number(hoy.slice(0, 4)), m: Number(hoy.slice(5, 7)) - 1 }));
+  const [vuelta, setVuelta] = useState(0);
+  const [dia, setDia] = useState(null);
+  const [abierto, setAbierto] = useState(null);
+  const clave = `${mes.y}-${String(mes.m + 1).padStart(2, '0')}`;
+  const lista = useCarga(() => api.eventosComunidad({ desde: new Date(Date.UTC(mes.y, mes.m, 1) - 864e5).toISOString() }), [clave, vuelta]);
+  const fechaDe = (e) => partesMadrid(e.empieza_en).fecha;
+  const eventos = (lista.datos || []).filter((e) => fechaDe(e).startsWith(clave));
+  const semanas = mesCalendario(mes.y, mes.m, eventos, fechaDe);
+  const nombre = new Date(Date.UTC(mes.y, mes.m, 15)).toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const mover = (k) => { setDia(null); setMes(({ y, m }) => { const n = m + k; return { y: y + Math.floor(n / 12), m: ((n % 12) + 12) % 12 }; }); };
+  const delDia = dia ? eventos.filter((e) => fechaDe(e) === dia) : eventos;
+  const actual = abierto && (lista.datos || []).find((x) => x.id === abierto);
+  const recargar = async () => { setVuelta((v) => v + 1); await alCambiar?.(); };
+  return (
+    <Hoja titulo="Calendario del equipo" alCerrar={alCerrar}>
+      <div class="pila ceq-equipo">
+        <div class="separa ceq-cab">
+          <button type="button" class="btn btn-icono plano" aria-label="Mes anterior" onClick={() => mover(-1)}><Icono n="atras" /></button>
+          <h3 class="ceq-mes" aria-live="polite">{nombre}</h3>
+          <button type="button" class="btn btn-icono plano" aria-label="Mes siguiente" onClick={() => mover(1)}><Icono n="derecha" /></button>
+        </div>
+        {lista.cargando && !lista.datos ? <Cargando texto="Cargando el calendario" /> : (
+          <table class="ceq-tabla">
+            <caption class="sr">Eventos y quedadas de {nombre}</caption>
+            <thead><tr>{DIAS_SEMANA.map(([k, t]) => <th key={k} scope="col"><abbr title={t}>{k}</abbr></th>)}</tr></thead>
+            <tbody>
+              {semanas.map((sem, i) => (
+                <tr key={i}>
+                  {sem.map((c, j) => (
+                    <td key={j}>
+                      {c.dia && (
+                        <button type="button" class={`ceq-dia${c.dia === hoy ? ' hoy' : ''}${c.dia === dia ? ' elegido' : ''}${c.eventos.length ? ' con' : ''}${c.dia < hoy ? ' pasado' : ''}`}
+                          aria-pressed={c.dia === dia ? 'true' : 'false'} aria-label={`${fmtConDia(c.dia)}${c.eventos.length ? `: ${c.eventos.length} ${c.eventos.length === 1 ? 'evento' : 'eventos'}` : ''}${c.dia === hoy ? ' (hoy)' : ''}`}
+                          onClick={() => setDia(c.dia === dia ? null : c.dia)}>
+                          <span class="num">{Number(c.dia.slice(8))}</span>
+                          {c.eventos.length > 0 && <span class="ceq-puntos" aria-hidden="true">{c.eventos.slice(0, 3).map((e) => <i key={e.id} class={e.cancelado_en ? 'cancelado' : e.miRespuesta === true ? 'voy' : ''} />)}</span>}
+                        </button>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <section class="pila-s" aria-live="polite">
+          <h3 class="pe-sub">{dia ? fmtConDia(dia) : `Todo ${nombre.split(' ')[0]}`}</h3>
+          {!delDia.length ? <p class="peq secundario">{dia ? 'Nada ese día.' : 'Nada este mes.'}</p> : (
+            <ul class="lista pr-lista">
+              {delDia.map((e) => (
+                <li key={e.id}>
+                  <button type="button" class="pr-item" onClick={() => setAbierto(e.id)}>
+                    <DiaEvento e={e} />
+                    <span class="pila-xs pr-texto">
+                      <span class="pr-titulo">{e.titulo}</span>
+                      <span class="mini terciario">{e.cancelado_en ? 'Cancelado' : `${cuandoEvento(e)} · ${e.miRespuesta === true ? 'Vas' : `${e.van.length} ${e.van.length === 1 ? 'va' : 'van'}`}`}</span>
+                    </span>
+                    <Icono n="derecha" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+      {actual && (
+        <Hoja titulo="Evento" alCerrar={() => setAbierto(null)}>
+          <TarjetaEvento e={actual} coach={coach} alCambiar={recargar} />
+        </Hoja>
+      )}
+    </Hoja>
   );
 }
 
@@ -236,9 +332,11 @@ export function Programados({ cambios = 0, alCambiar }) {
   return (
     <section class="panel panel-pad pila-s programados" aria-labelledby="eq-programados-t">
       <h2 id="eq-programados-t" class="pr-t"><Icono n="reloj" /> Programados ({filas.length})</h2>
-      <ul class="lista prog-lista">
+      {/* (belleza 38, segunda tanda) en una línea de tiempo, con su hora */}
+      <ul class="lista prog-lista progr-linea">
         {filas.map((x) => (
-          <li key={x.id} class="pila-xs">
+          <li key={x.id} class="pila-xs progr-item">
+            <span class="progr-hora" aria-hidden="true"><b class="num">{partesMadrid(x.publicar_en).hora}</b><span>{fmtCorta(partesMadrid(x.publicar_en).fecha)}</span></span>
             <span class="mini terciario">{x.tipo === 'encuesta' ? 'Encuesta' : 'Aviso'} · sale el {fmtProgramado(x.publicar_en)}</span>
             <span class="peq prog-texto">{String(x.texto || '').slice(0, 200)}</span>
             <span class="fila-envolver">
@@ -511,6 +609,19 @@ export function PanelComunidad() {
       </section>
       <section class="panel panel-pad pila-s" aria-labelledby="pc-semanas-t">
         <h2 id="pc-semanas-t" class="pr-t">Las últimas 4 semanas</h2>
+        {/* (belleza 44, segunda tanda) los activos de cada semana, en barras (los números, en la tabla) */}
+        <div class="pc-grafica" aria-hidden="true">
+          {x.semanas.map((sm, i) => {
+            const max = Math.max(1, ...x.semanas.map((y) => y.activos || 0));
+            return (
+              <span key={sm.lunes} class={`pcg-col${i === x.semanas.length - 1 ? ' esta' : ''}`}>
+                <span class="pcg-n num">{sm.activos}</span>
+                <span class="pcg-barra" style={{ '--h': (sm.activos || 0) / max }} />
+                <span class="pcg-et">{i === x.semanas.length - 1 ? 'Esta' : fmtCorta(sm.lunes)}</span>
+              </span>
+            );
+          })}
+        </div>
         <div class="pc-tabla-caja">
           <table class="pc-tabla">
             <caption class="sr">Actividad de los atletas por semana (solo recuentos)</caption>

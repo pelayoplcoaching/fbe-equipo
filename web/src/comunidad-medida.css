@@ -269,3 +269,311 @@ html.barra-flota .volver-arriba:not(#n) { bottom: calc(var(--tabs-hueco) + var(-
   .insignia-hueco:not(#n) { border-color: CanvasText; }
   .tm-item:not(.tm-nuevo):not(.retenido):not(#n) .tm-circulo { background: CanvasText; }
 }
+
+/* ======================================================================================================================
+   (114) LA SEGUNDA TANDA: lo que cada uno elige no ver, el enlace a una publicacion, destacar, «A mi tambien», las
+   respuestas rapidas, los retos propuestos, la lista de espera, el calendario, la receta compartida y las 50 de belleza.
+   Mismas reglas que lo de arriba: :not(#n), solo tokens, y todo movimiento se apaga con «reducir movimiento».
+   ====================================================================================================================== */
+
+/* El saludo de la cabecera (45) */
+.eq-saludo:not(#n) { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-4); }
+
+/* Lo que no ves (1, 3, 18) y «Nuevo para ti» (19) */
+.muro-ocultas:not(#n) { justify-content: space-between; align-items: center; gap: var(--esp-4) var(--esp-10); margin: 0; }
+.muro-ocultas:not(#n) > span { display: inline-flex; align-items: center; gap: var(--esp-6); }
+
+/* Los separadores de dias del muro (belleza 1) */
+.muro-dia:not(#n) { display: flex; align-items: center; gap: var(--esp-8); margin: var(--esp-4) 0 calc(var(--esp-2) * -1); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 700; letter-spacing: .03em; }
+.muro-dia:not(#n) > span { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja-2); }
+.muro-dia:not(#n)::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+.muro-dia-hoy:not(#n) > span { background: var(--acento-a12); color: var(--morado); }
+
+/* Los filtros con su color y su icono (belleza 37) */
+.filtros-muro .chip-filtro:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); --fc: var(--morado); }
+.fm-ico:not(#n) { flex: none; color: var(--fc); }
+.chip-filtro[aria-pressed="true"] > .fm-ico:not(#n) { color: inherit; }
+.chip-filtro[data-filtro="entrenos"]:not(#n) { --fc: var(--cat-verde); }
+.chip-filtro[data-filtro="logros"]:not(#n) { --fc: var(--cat-ambar); }
+.chip-filtro[data-filtro="tecnica"]:not(#n) { --fc: var(--t-tarea); }
+.chip-filtro[data-filtro="charla"]:not(#n) { --fc: var(--t-peso); }
+.chip-filtro[data-filtro="preguntas"]:not(#n) { --fc: var(--t-cuestionario); }
+.chip-filtro[data-filtro="nuevo"]:not(#n) { --fc: var(--oro); }
+.filtros-muro .chip-filtro[aria-pressed="true"]:not([data-filtro="todo"]):not([data-filtro="mio"]):not([data-filtro="guardados"]):not(#n) { background: var(--fc); border-color: var(--fc); }
+
+/* Busquedas sugeridas (35) y lo buscado, resaltado (34) */
+.busquedas-sugeridas:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.bs-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.bs-ico:not(#n) { color: var(--tinta-3); }
+mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4); background: var(--oro-suave); color: inherit; }
+
+/* La pastilla «Hay publicaciones nuevas» (50): la de «Ir a lo nuevo», con el acento */
+.hay-nuevas:not(#n) { background: var(--morado); border-color: var(--morado); color: var(--sobre-morado); }
+
+/* La destacada del dia (15), la cinta «Nuevo» (belleza 7) y «Te menciona» (belleza 3) */
+.post.post-destacada:not(#n) { box-shadow: var(--sombra-tarjeta), var(--anillo-acento); }
+.post-destacada-cinta:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; margin: 0; padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--oro-suave); color: var(--oro-texto); font-weight: 700; }
+.post-cinta:not(#n), .post-me-menciona:not(#n), .post-resaltada:not(#n), .post-comentada:not(#n) { position: relative; }
+.cinta-nuevo:not(#n), .cinta-nuevo-reto:not(#n) { position: absolute; top: calc(var(--esp-8) * -1); right: var(--esp-16); z-index: 1; padding: var(--esp-2) var(--esp-10); border-radius: var(--r-6); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-11); font-weight: 750; letter-spacing: .04em; box-shadow: var(--sombra-accion); pointer-events: none; }
+.post.post-pizarra > .cinta-nuevo:not(#n) { top: 0; right: var(--esp-48); border-radius: 0 0 var(--r-6) var(--r-6); background: var(--oro); color: var(--noche-1); }
+.reto-nuevo:not(#n) { position: relative; }
+.cinta-nuevo-reto:not(#n) { background: var(--cat-verde); color: var(--blanco); }
+.post.post-me-menciona:not(#n) { box-shadow: var(--sombra-tarjeta), var(--anillo-acento-fino); }
+.post-me-menciona:not(.post-pizarra):not(#n)::before { content: ""; position: absolute; inset: var(--esp-10) auto var(--esp-10) 0; width: 3px; border-radius: var(--r-pildora); background: var(--morado); }
+.te-menciona:not(#n) { background: var(--acento-a12); color: var(--morado); font-weight: 700; }
+
+/* Una frase sola, en grande (belleza 4) */
+.post-frase:not(#n) > .post-cuerpo .post-texto { font-size: var(--letra-20); line-height: 1.32; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+
+/* «Leer mas» con su degradado (belleza 2) */
+.texto-largo:not(#n) { display: grid; gap: var(--esp-4); }
+.texto-largo.tl-corto:not(#n) .tl-dentro { max-height: calc(var(--tl-max, 8) * 1.5em); overflow: hidden; -webkit-mask-image: linear-gradient(var(--oklab,) 180deg, var(--tinta) 55%, transparent); mask-image: linear-gradient(var(--oklab,) 180deg, var(--tinta) 55%, transparent); }
+.tl-mas:not(#n) { justify-self: start; font-weight: 700; color: var(--morado); }
+
+/* Los enlaces, con su dominio en una pastilla (belleza 6) */
+.post-enlace:not(#n) { display: inline-flex; align-items: center; vertical-align: baseline; max-width: 100%; text-decoration: none; }
+.post-enlace-dominio:not(#n) { display: inline-block; max-width: 100%; padding: 0 var(--esp-8); border-radius: var(--r-pildora); background: var(--acento-a8); color: var(--morado); font-size: .92em; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-enlace:not(#n):hover .post-enlace-dominio { background: var(--acento-a16); }
+.post-enlace-dominio:not(#n)::after { content: " ↗"; }
+
+/* Las fotos con su forma (belleza 5): una sola, entera; varias, en su mosaico */
+.post:not(#n) > .post-cuerpo > .post-foto-boton > .post-foto { height: auto; max-height: min(78vh, 640px); object-fit: contain; background: var(--hoja-2); }
+
+/* Resaltada al llegar de un enlace o un aviso (belleza 12) y al volver de comentarla (belleza 11); J y K (belleza 46) */
+.muro-caja:not(#n) .post:focus { outline: none; }
+.muro-caja:not(#n) .post:focus-visible, .muro-caja:not(#n) .evento-equipo:focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: 2px; }
+.post.post-resaltada:not(#n) { box-shadow: var(--sombra-tarjeta), var(--anillo-acento); }
+.post-resaltada:not(#n)::after, .post-comentada:not(#n)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--acento-a8); pointer-events: none; opacity: 0; }
+
+/* «A mi tambien» (13) */
+.amt-boton:not(#n) { justify-self: start; border-radius: var(--r-pildora); }
+.amt-boton.mio:not(#n) { background: var(--acento-a12); color: var(--morado); }
+.amt-n:not(#n) { font-weight: 700; }
+.amt-cuenta:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; color: var(--t-cuestionario); font-weight: 650; }
+
+/* La receta compartida (20) */
+.post-receta:not(#n) { --pt: var(--cat-naranja); }
+.tarjeta-receta-post:not(#n) { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: var(--esp-12); padding: var(--esp-10); border-radius: var(--r-14); background: var(--hoja-2); }
+.trp-foto:not(#n) { width: 88px; max-width: 100%; aspect-ratio: 1; border-radius: var(--r-10); object-fit: cover; display: block; }
+.trp-sin:not(#n) { display: grid; place-items: center; background: var(--hoja); color: var(--cat-naranja); }
+.trp-nombre:not(#n) { font-size: var(--letra-16); line-height: 1.25; }
+.trp-cifras:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-10); font-size: var(--letra-12-5); color: var(--tinta-2); }
+.trp-c:not(#n) b { color: var(--tinta); }
+.trp-proteina:not(#n) b { color: var(--cat-rojo); }
+.al-equipo-receta:not(#n) { justify-self: stretch; }
+
+/* Encuestas: anonima y de varias (8 y 9), sin votar (belleza 8), la copa (belleza 9) y tu cara (belleza 33) */
+.enc-tipo:not(#n) .chip { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.encuesta.sin-votar:not(#n) .encuesta-opciones { padding: var(--esp-6); border-radius: var(--r-14); box-shadow: var(--anillo-acento-fino); background: var(--acento-a4); }
+.encuesta-opcion.varias:not(#n) .eo-texto::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: var(--r-4); box-shadow: var(--anillo); }
+.encuesta-opcion.varias.mia:not(#n) .eo-texto::before { display: none; }
+.eo-texto:not(#n) > span.avatar { width: 20px; height: 20px; flex: none; font-size: var(--letra-10); box-shadow: var(--anillo-acento-fino); }
+.eo-copa:not(#n) { display: inline-grid; place-items: center; margin-left: var(--esp-4); color: var(--oro); }
+.enc-ajustes:not(#n) { padding-top: var(--esp-4); }
+
+/* Las reacciones en abanico (belleza 20) y el numero que sube (belleza 21) */
+.reaccion-mas-caja:not(#n), .rc-mas-caja:not(#n) { position: relative; display: inline-flex; }
+.abanico-caja:not(#n) { position: absolute; top: 50%; left: 50%; z-index: var(--capa-flotante); width: 0; height: 0; translate: var(--corre, 0) 0; }
+.abanico-op:not(#n) { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; border: 0; border-radius: 50%; background: var(--hoja); color: var(--tinta); box-shadow: var(--sombra-flotante); font-size: var(--letra-20); cursor: pointer; translate: var(--dx, 0) var(--dy, -54px); }
+.abanico-caja[data-abajo]:not(#n) .abanico-op { translate: var(--dx, 0) calc(var(--dy, -54px) * -1); }
+.abanico-op[aria-pressed="true"]:not(#n) { box-shadow: var(--sombra-flotante), var(--anillo-acento); }
+.abanico-op:not(#n):focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: 2px; }
+.cuenta-sube:not(#n) { display: inline-block; }
+
+/* Comentarios: la publicacion en pequeño (16), el esqueleto (15), los dias (17), el fijado (7), «Autor» (14), los
+   emojis en grande (19), la foto (5), editar (4), las reacciones (6), las respuestas plegadas (13), las respuestas
+   rapidas (14) y tus emojis (43) */
+.post-mini:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: var(--hoja-2); }
+.pm-frase:not(#n) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.esqueleto-comentarios:not(#n) { display: grid; gap: var(--esp-12); }
+.ec-fila:not(#n) { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: var(--esp-10); }
+.ec-cara:not(#n) { width: 32px; height: 32px; border-radius: 50%; background: var(--hoja-2); }
+.ec-burbuja:not(#n) { width: var(--w); max-width: 100%; height: 44px; border-radius: var(--r-14) var(--r-14) var(--r-14) var(--r-4); background: var(--hoja-2); }
+.hc-dia:not(#n) { display: flex; justify-content: center; margin: var(--esp-4) 0; list-style: none; }
+.hc-dia:not(#n) > span { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-11-5); font-weight: 650; }
+.comentario-equipo.fijado:not(#n) { padding: var(--esp-8); border-radius: var(--r-14); background: var(--acento-a4); box-shadow: var(--anillo-acento-fino); }
+.hc-fijado:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); justify-self: start; background: var(--acento-a12); color: var(--morado); }
+.chip-autor:not(#n) { margin-left: var(--esp-4); background: var(--hoja-2); color: var(--tinta-2); }
+.hc-emojis:not(#n) .post-texto { font-size: var(--letra-24); line-height: 1.15; }
+.hc-emojis-1:not(#n) .post-texto { font-size: 2.25em; }
+.hc-foto:not(#n) { display: block; width: min(260px, 100%); }
+.hc-foto:not(#n) .post-foto { max-height: 260px; border-radius: var(--r-14); }
+.hc-foto-elegida:not(#n) { position: relative; display: block; width: 96px; max-width: 100%; }
+.hc-foto-elegida:not(#n) img { display: block; width: 96px; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-10); }
+.hc-quitar:not(#n) { position: absolute; top: var(--esp-4); right: var(--esp-4); }
+.hc-editar:not(#n) .area { min-height: 64px; }
+.reacciones-comentario:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-2); }
+.rc-reaccion:not(#n), .rc-mas:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 32px; padding: 0 var(--esp-6); border-radius: var(--r-pildora); }
+.rc-reaccion[aria-pressed="true"]:not(#n) { background: var(--acento-a12); color: var(--morado); }
+.ver-respuestas:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; font-weight: 700; color: var(--morado); }
+.vresp-caras:not(#n) { display: inline-flex; }
+.vresp-caras:not(#n) > span { width: 22px; height: 22px; font-size: var(--letra-10); border: var(--filo-fuerte) solid var(--hoja); }
+.vresp-caras:not(#n) > span + span { margin-left: calc(var(--esp-6) * -1); }
+.respuestas-rapidas:not(#n) { display: grid; gap: var(--esp-4); }
+.rr-t:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.rr-lista:not(#n) { display: flex; gap: var(--esp-6); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--esp-2); }
+.rr-chip:not(#n) { flex: none; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.emoji-rapidos:not(#n) { display: flex; gap: var(--esp-2); }
+.er-emoji:not(#n) { display: grid; place-items: center; width: 40px; height: 36px; padding: 0; border: 0; border-radius: var(--r-10); background: none; font-size: var(--letra-20); cursor: pointer; }
+.er-emoji:not(#n):hover, .er-emoji:not(#n):focus-visible { background: var(--hoja-2); }
+
+/* El cuadro de publicar: ordenar las fotos (40), la subida (41), el contador (39) y la vista previa (42) */
+.compositor-fotos.ordenables:not(#n) .compositor-foto { position: relative; cursor: grab; touch-action: none; }
+.compositor-fotos.ordenables:not(#n) .compositor-foto:focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: 2px; }
+.cf-n:not(#n) { position: absolute; left: var(--esp-4); top: var(--esp-4); display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--esp-4); border-radius: var(--r-pildora); background: var(--noche-1); color: var(--blanco); font-size: var(--letra-11); font-weight: 700; pointer-events: none; }
+.fotos-subida:not(#n) { display: grid; gap: var(--esp-4); }
+.sf-barra:not(#n) { display: block; height: 6px; border-radius: var(--r-pildora); background: var(--hoja-2); overflow: hidden; }
+.sf-barra:not(#n)::before { content: ""; display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--morado); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+.contador-letras:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: end; }
+.cl-aro:not(#n) { width: var(--ico-20); height: var(--ico-20); }
+.cl-fondo:not(#n) { fill: none; stroke: var(--linea); stroke-width: 2.5; }
+.cl-lleno:not(#n) { fill: none; stroke: var(--morado); stroke-width: 2.5; stroke-linecap: round; }
+.contador-letras.casi:not(#n) .cl-lleno { stroke: var(--rojo-500); }
+.contador-letras.casi:not(#n) .terciario { color: var(--rojo-500); }
+.vista-previa:not(#n) { pointer-events: none; }
+
+/* Lo que ves en Equipo (1, 16, 18) y las personas silenciadas (3) */
+.lqv-temas:not(#n) { gap: var(--esp-6); }
+.lqv-tema:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.lqv-tema[aria-pressed="true"]:not(#n) { background: var(--hoja-2); border-color: var(--linea); color: var(--tinta-3); text-decoration: line-through; }
+.lqv-palabra:not(#n) { gap: var(--esp-6); }
+.lqv-palabra:not(#n) .entrada { flex: 1; min-width: 0; }
+.lqv-palabras:not(#n) { gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.lqv-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-2); padding-right: var(--esp-2); }
+.lqv-quitar:not(#n) { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tinta-2); cursor: pointer; }
+.lqv-quitar:not(#n):hover { background: var(--hoja-2); }
+.pe-silencio-bloqueo:not(#n) { justify-content: space-between; align-items: center; gap: var(--esp-8); }
+
+/* La racha en doce cuadritos (belleza 27) */
+.racha-cuadritos:not(#n) { display: flex; gap: var(--esp-2); margin-top: var(--esp-4); }
+.racha-cuadritos:not(#n) > i { flex: 1; height: 8px; max-width: 14px; border-radius: var(--r-2); background: var(--hoja-2); }
+.racha-cuadritos:not(#n) > i.si { background: linear-gradient(var(--oklab,) 180deg, var(--ambar-500), var(--naranja-600)); }
+
+/* Retos: el icono de lo que cuenta (26), quien lo tiene (24), los equipos con su aro (48), los pasados (23) y las
+   propuestas (12) */
+.reto-ico:not(#n) { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--r-14); background: var(--acento-a12); color: var(--morado); }
+.reto-ico[data-medida="cardio"]:not(#n) { background: color-mix(in srgb, var(--cat-rojo) 14%, var(--hoja)); color: var(--cat-rojo); }
+.reto-ico[data-medida="semanas"]:not(#n) { background: color-mix(in srgb, var(--cat-verde) 14%, var(--hoja)); color: var(--cat-verde); }
+.reto-lo-tienen:not(#n) { display: inline-flex; align-items: center; justify-self: start; }
+.reto-lo-tienen:not(#n) > span.avatar, .me-caras:not(#n) > span.avatar { width: 28px; height: 28px; font-size: var(--letra-11); border: var(--filo-fuerte) solid var(--hoja); }
+.reto-lo-tienen:not(#n) > span.avatar + span.avatar { margin-left: calc(var(--esp-8) * -1); }
+.rlt-mas:not(#n), .me-caras-mas:not(#n) { margin-left: var(--esp-6); font-size: var(--letra-12); font-weight: 700; color: var(--tinta-2); }
+.me-caras:not(#n) { display: inline-flex; align-items: center; }
+.me-caras-0:not(#n) > span.avatar { outline: var(--filo-fuerte) solid var(--rojo-500); outline-offset: 0; }
+.me-caras-1:not(#n) > span.avatar { outline: var(--filo-fuerte) solid var(--azul-500); outline-offset: 0; }
+.me-caras:not(#n) > span.avatar + span.avatar { margin-left: calc(var(--esp-4) * -1); }
+.retos-pasados:not(#n) > summary { cursor: pointer; list-style: none; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: var(--hoja-2); font-weight: 700; }
+.retos-pasados:not(#n) > summary::-webkit-details-marker { display: none; }
+.retos-pasados:not(#n) > summary > span:first-child { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.retos-pasados:not(#n) .reto { opacity: .9; }
+.pr-pendiente:not(#n) { justify-content: space-between; align-items: center; gap: var(--esp-6); margin: 0; }
+.pr-pendiente:not(#n) > span { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.propuestas-reto:not(#n) .lista { display: grid; gap: var(--esp-12); }
+.prp-item:not(#n) + .prp-item { padding-top: var(--esp-12); border-top: var(--filo-fino) solid var(--linea); }
+.prp-quien:not(#n) { gap: var(--esp-6); }
+.prp-titulo:not(#n) { font-size: var(--letra-16); }
+
+/* Eventos: «Faltan 3 dias» (31), el de hoy (32), la lista de espera (10) y el calendario (11) */
+.ev-cuando:not(#n) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4) var(--esp-6); }
+.ev-faltan:not(#n) { background: var(--acento-a12); color: var(--morado); font-weight: 700; }
+.ev-faltan.hoy:not(#n) { background: var(--oro-suave); color: var(--oro-texto); }
+.evento-equipo.ev-hoy:not(#n) { box-shadow: var(--sombra-tarjeta), var(--anillo-acento); }
+.ev-dia-hoy:not(#n) { background: var(--morado); color: var(--sobre-morado); }
+.ev-dia-hoy:not(#n) .ev-dia-mes { color: inherit; opacity: .9; }
+.ev-hora:not(#n) { font-size: var(--letra-17); letter-spacing: -.01em; }
+.ev-espera:not(#n) { align-items: center; gap: var(--esp-6); }
+.ev-espera-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); background: var(--oro-suave); color: var(--oro-texto); font-weight: 700; }
+.pr-botones:not(#n) { gap: var(--esp-4); }
+.ceq-cab:not(#n) { align-items: center; }
+.ceq-mes:not(#n) { margin: 0; font-size: var(--letra-17); text-transform: capitalize; }
+.ceq-tabla:not(#n) { width: 100%; border-collapse: separate; border-spacing: var(--esp-2); table-layout: fixed; }
+.ceq-tabla:not(#n) th { padding-bottom: var(--esp-4); color: var(--tinta-3); font-size: var(--letra-12); font-weight: 650; }
+.ceq-tabla:not(#n) abbr { text-decoration: none; }
+.ceq-tabla:not(#n) td { padding: 0; text-align: center; }
+.ceq-dia:not(#n) { display: grid; place-items: center; align-content: center; gap: var(--esp-2); width: 100%; aspect-ratio: 1; max-height: 52px; padding: 0; border: 0; border-radius: var(--r-10); background: none; color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
+.ceq-dia:not(#n):hover { background: var(--hoja-2); }
+.ceq-dia.pasado:not(#n) { color: var(--tinta-3); }
+.ceq-dia.con:not(#n) { background: var(--acento-a8); }
+.ceq-dia.hoy:not(#n) { box-shadow: var(--anillo-acento); color: var(--morado); font-weight: 800; }
+.ceq-dia.elegido:not(#n) { background: var(--morado); color: var(--sobre-morado); }
+.ceq-dia:not(#n):focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: 2px; }
+.ceq-puntos:not(#n) { display: flex; gap: var(--esp-2); }
+.ceq-puntos:not(#n) > i { width: 5px; height: 5px; border-radius: 50%; background: var(--morado); }
+.ceq-dia.elegido:not(#n) .ceq-puntos > i { background: var(--sobre-morado); }
+.ceq-puntos:not(#n) > i.voy { background: var(--ok); }
+.ceq-puntos:not(#n) > i.cancelado { background: var(--tinta-3); }
+
+/* Los programados en su linea de tiempo (38) */
+.progr-linea:not(#n) { position: relative; display: grid; gap: var(--esp-12); padding-left: 0; }
+.progr-item:not(#n) { position: relative; padding-left: calc(var(--esp-48) + var(--esp-28)); min-height: 44px; }
+.progr-item:not(#n)::before { content: ""; position: absolute; left: 62px; top: var(--esp-6); bottom: calc(var(--esp-12) * -1); width: 2px; background: var(--linea); }
+.progr-item:not(#n):last-child::before { bottom: 0; }
+.progr-item:not(#n)::after { content: ""; position: absolute; left: 55px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--morado); border: var(--filo-marca) solid var(--hoja); }
+.progr-hora:not(#n) { position: absolute; left: 0; top: 0; display: grid; justify-items: end; width: 52px; line-height: 1.15; }
+.progr-hora:not(#n) b { font-size: var(--letra-15); }
+.progr-hora:not(#n) span { color: var(--tinta-3); font-size: var(--letra-11); }
+
+/* La participacion en barras (44) */
+.pc-grafica:not(#n) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: var(--esp-10); height: 120px; padding: var(--esp-4) var(--esp-4) 0; }
+.pcg-col:not(#n) { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: var(--esp-4); height: 100%; }
+.pcg-barra:not(#n) { align-self: end; width: min(36px, 100%); height: calc(var(--h, 0) * 100%); min-height: 3px; border-radius: var(--r-6) var(--r-6) var(--r-2) var(--r-2); background: var(--acento-a30); }
+.pcg-col.esta:not(#n) .pcg-barra { background: var(--morado); }
+.pcg-n:not(#n) { font-size: var(--letra-12); font-weight: 700; }
+.pcg-et:not(#n) { color: var(--tinta-3); font-size: var(--letra-11); }
+
+/* Momentos: los vistos, en gris (29), y tu momento recien publicado, latiendo (30) */
+.tm-item.visto:not(.tm-nuevo):not(.retenido):not(#n) .tm-circulo { background: var(--linea); box-shadow: none; }
+.tm-item.visto:not(#n) .tm-nombre { color: var(--tinta-2); }
+
+/* Los hitos del equipo: el siguiente, con lo que falta (28) */
+.hitos-lista li.siguiente:not(#n) .he-texto { font-weight: 700; }
+.he-faltan:not(#n) { justify-self: start; background: var(--acento-a12); color: var(--morado); font-weight: 700; }
+
+/* «Lo mejor de la semana pasada», con la foto de la mas aplaudida (49) */
+.lo-mejor.con-foto:not(#n) { overflow: hidden; }
+.lm-foto:not(#n) { margin: calc(var(--esp-16) * -1) calc(var(--esp-16) * -1) 0; }
+.lm-foto:not(#n) > button, .lm-foto:not(#n) > div, .lm-foto:not(#n) img { border-radius: 0; box-shadow: none; }
+.lm-foto:not(#n) > div, .lm-foto:not(#n) img { max-height: 200px; object-fit: cover; }
+
+/* Un punto en las pestañas de Equipo con algo nuevo (36) */
+.pestana-punto:not(#n) { display: inline-block; width: 7px; height: 7px; margin-left: var(--esp-4); vertical-align: 1px; border-radius: 50%; background: var(--oro); border: var(--filo-fuerte) solid var(--hoja); }
+
+/* Los iconos de lo nuevo, por tamaños, con su clase en el propio icono (<Icono class="ieq-14" />): así el reparto de los estilos
+   sabe que son de Equipo (una regla «.algo svg» puede chocar con los iconos de cualquier otra pantalla y devolverlos al común) */
+.ieq-12:not(#n):not(#n) { width: var(--ico-12); height: var(--ico-12); }
+.ieq-14:not(#n):not(#n) { width: var(--ico-14); height: var(--ico-14); flex: none; }
+.ieq-16:not(#n):not(#n) { width: var(--ico-16); height: var(--ico-16); }
+.ieq-24:not(#n):not(#n), .abanico-op:not(#n) .ir-ico { width: var(--ico-24); height: var(--ico-24); }
+.ieq-28:not(#n):not(#n) { width: var(--ico-28); height: var(--ico-28); }
+/* (la copa de la ganadora, dorada y sin el círculo del «tu voto» aunque también sea la tuya) */
+.eo-copa:not(#n) > .ieq-16 { padding: 0; border-radius: 0; background: none; color: inherit; }
+
+/* En oscuro, el fondo del muro con un cielo de noche muy suave (47) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .muro-cielo:not(#n) { background-image: radial-gradient(1px 1px at 12% 18%, color-mix(in srgb, var(--blanco) 40%, transparent) 50%, transparent 51%), radial-gradient(1px 1px at 68% 9%, color-mix(in srgb, var(--blanco) 32%, transparent) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 84% 34%, color-mix(in srgb, var(--blanco) 28%, transparent) 50%, transparent 51%), radial-gradient(1px 1px at 33% 52%, color-mix(in srgb, var(--blanco) 22%, transparent) 50%, transparent 51%), radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--marca-900) 22%, transparent), transparent 70%); background-attachment: fixed; }
+}
+:root[data-theme="dark"] .muro-cielo:not(#n) { background-image: radial-gradient(1px 1px at 12% 18%, color-mix(in srgb, var(--blanco) 40%, transparent) 50%, transparent 51%), radial-gradient(1px 1px at 68% 9%, color-mix(in srgb, var(--blanco) 32%, transparent) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 84% 34%, color-mix(in srgb, var(--blanco) 28%, transparent) 50%, transparent 51%), radial-gradient(1px 1px at 33% 52%, color-mix(in srgb, var(--blanco) 22%, transparent) 50%, transparent 51%), radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--marca-900) 22%, transparent), transparent 70%); background-attachment: fixed; }
+
+/* El movimiento de lo nuevo (solo sin «reducir movimiento»): reutiliza los compases que ya hay */
+@media (prefers-reduced-motion: no-preference) {
+  .post-resaltada:not(#n)::after { animation: cv-destello 2.4s var(--curva-casa) both; }
+  .post-comentada:not(#n)::after { animation: cv-destello 1.6s var(--curva-casa) both; }
+  .hc-recien:not(#n) { animation: burbuja-sube .5s var(--curva-rebote) both; }
+  /* (belleza 23) las barras de los retos pasados, quietas mientras están plegados: crecen al abrirlos */
+  .retos-pasados:not([open]):not(#n) .barra-equipo > span { animation: none; }
+  /* (belleza 33) tu cara junto a tu voto da el mismo golpe que daba la marca */
+  .encuesta-opcion.mia:not(#n) .eo-texto > span.avatar { animation: cv-golpe .45s var(--curva-rebote) .25s both; }
+  .post-guardar.cae:not(#n) svg { animation: cv-cae .55s var(--curva-rebote) both; }
+  .cuenta-sube:not(#n) { animation: cv-cifra-sube var(--mov-medio) var(--curva-casa) both; }
+  .abanico-op:not(#n) { animation: reaccion-salta .3s var(--curva-rebote) both; animation-delay: calc(var(--i) * 30ms); }
+  .tm-latido:not(#n) .tm-circulo { animation: chip-late .9s var(--curva-casa) 3; }
+  .hay-nuevas:not(#n) { animation: eq-arriba-entra var(--mov-lento) var(--curva-rebote) both; }
+  .sf-barra:not(#n)::before { transition: transform var(--mov-lento) var(--curva-casa); }
+  .texto-largo:not(#n) .tl-dentro { transition: max-height var(--mov-lento) var(--curva-casa); }
+}
+@media (forced-colors: active) {
+  .post-me-menciona:not(.post-pizarra):not(#n)::before, .pestana-punto:not(#n), .ceq-puntos:not(#n) > i, .progr-item:not(#n)::after { background: CanvasText; }
+  .cinta-nuevo:not(#n), .cinta-nuevo-reto:not(#n), .post-destacada-cinta:not(#n) { border: var(--filo-fino) solid CanvasText; }
+  .texto-largo.tl-corto:not(#n) .tl-dentro { -webkit-mask-image: none; mask-image: none; }
+  .tm-item.visto:not(.tm-nuevo):not(.retenido):not(#n) .tm-circulo { background: GrayText; }
+}

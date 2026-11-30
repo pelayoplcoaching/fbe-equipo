@@ -149,22 +149,27 @@ export function trozosConMenciones(texto, mencionados = []) {
 export const encuestaCerrada = (encuesta, ahora = Date.now()) => !!encuesta?.cierre && Date.parse(encuesta.cierre) <= ahora;
 // Los resultados de una encuesta a partir de los votos que se ven ([{ autor_id, opcion }]): cuántos y qué % cada
 // opción (que sumen 100), el mío, el total y quién ha votado cada una (nombres)
-export function resultadosEncuesta(encuesta, votos = [], yo = null, nombreDe = () => 'Alguien del equipo') {
+// (114) cuentas: { conteos: { opcion: n }, personas } de una anónima (sus votos no se ven: solo el tuyo). En una de varias
+// respuestas, el porcentaje de cada opción es de las personas que han votado (pueden sumar más de 100) y misVotos, todas las tuyas
+export function resultadosEncuesta(encuesta, votos = [], yo = null, nombreDe = () => 'Alguien del equipo', cuentas = null) {
   const n = encuesta?.opciones?.length || 0;
-  const conteos = Array.from({ length: n }, () => 0);
+  const conteos = Array.from({ length: n }, (_, i) => (cuentas ? Number(cuentas.conteos?.[i]) || 0 : 0));
   const quien = Array.from({ length: n }, () => []);
-  for (const v of votos) if (v.opcion >= 0 && v.opcion < n) { conteos[v.opcion]++; quien[v.opcion].push(nombreDe(v.autor_id)); }
+  if (!cuentas) for (const v of votos) if (v.opcion >= 0 && v.opcion < n) { conteos[v.opcion]++; quien[v.opcion].push(nombreDe(v.autor_id)); }
   const total = conteos.reduce((a, b) => a + b, 0);
-  // Porcentajes enteros que suman 100 (el resto, a los de mayor decimal)
-  const crudos = conteos.map((c) => (total ? (c * 100) / total : 0));
+  const personas = cuentas ? Number(cuentas.personas) || 0 : new Set(votos.map((v) => v.autor_id)).size;
+  const varias = !!encuesta?.varias;
+  // Porcentajes enteros que suman 100 (el resto, a los de mayor decimal); en una de varias, de las personas que han votado
+  const crudos = conteos.map((c) => (varias ? (personas ? (c * 100) / personas : 0) : total ? (c * 100) / total : 0));
   const pct = crudos.map(Math.floor);
-  let resto = total ? 100 - pct.reduce((a, b) => a + b, 0) : 0;
+  let resto = total && !varias ? 100 - pct.reduce((a, b) => a + b, 0) : 0;
   for (const i of crudos.map((c, k) => [c - Math.floor(c), k]).sort((a, b) => b[0] - a[0]).map(([, k]) => k)) { if (resto <= 0) break; pct[i]++; resto--; }
-  const mio = votos.find((v) => v.autor_id === yo);
-  return { conteos, porcentajes: pct, total, miVoto: mio ? mio.opcion : null, quien };
+  const misVotos = votos.filter((v) => v.autor_id === yo).map((v) => v.opcion).sort((a, b) => a - b);
+  return { conteos, porcentajes: varias ? crudos.map(Math.round) : pct, total, personas, miVoto: misVotos.length ? misVotos[0] : null, misVotos, quien, anonima: !!encuesta?.anonima, varias };
 }
 // Lo que se manda a la base al crear una encuesta (o el problema que tiene)
-export function limpiarEncuesta({ pregunta, opciones, cierre = null }, ahora = Date.now()) {
+// (114) anonima y varias: solo si son true (sin la 114 en la base, la encuesta no se guarda con ellas)
+export function limpiarEncuesta({ pregunta, opciones, cierre = null, anonima = false, varias = false }, ahora = Date.now()) {
   const p = String(pregunta || '').trim();
   const ops = (opciones || []).map((o) => String(o || '').trim()).filter(Boolean);
   if (!p || p.length > MAX_PREGUNTA || !textoVisible(p)) return { error: `La pregunta, de 1 a ${MAX_PREGUNTA} letras.` };
@@ -178,7 +183,7 @@ export function limpiarEncuesta({ pregunta, opciones, cierre = null }, ahora = D
     if (t <= ahora + 5 * 60000) return { error: 'El cierre, más adelante (o sin cierre).' };
     c = new Date(t).toISOString();
   }
-  return { pregunta: p, encuesta: { opciones: ops, cierre: c } };
+  return { pregunta: p, encuesta: { opciones: ops, cierre: c, ...(anonima ? { anonima: true } : {}), ...(varias ? { varias: true } : {}) } };
 }
 
 // ¿Ha conseguido el reto? Como la base (comunidad_reto_conseguido): individual, su objetivo; de equipo, el total
@@ -407,9 +412,10 @@ export const eventosProximos = (lista = [], ahora = Date.now()) =>
 export const plazasLibres = (e) => (e?.plazas == null ? null : Math.max(0, Number(e.plazas) - (e.van?.length ?? e.nVan ?? 0)));
 // En el muro, cada evento como una tarjeta más, en su sitio por la fecha en que se creó: los de la última semana o por llegar, solo
 // entre lo que ya se ve (si hay más páginas, los más antiguos esperan a «Ver más»)
+// (114) arriba, como vienen, lo destacado del día y lo fijado (sin moverlo por su fecha)
 export function mezclarEventos(posts = [], eventos = [], { hayMas = false, ahora = Date.now() } = {}) {
-  const fijadas = posts.filter((p) => p.fijada);
-  const resto = posts.filter((p) => !p.fijada);
+  const fijadas = posts.filter((p) => p.fijada || p.destacada);
+  const resto = posts.filter((p) => !p.fijada && !p.destacada);
   const desde = hayMas && resto.length ? resto.at(-1).creado_en : '';
   const ev = eventos.filter((e) => Date.parse(e.empieza_en) > ahora - 7 * 864e5 && e.creado_en >= desde).map((e) => ({ ...e, esEvento: true }));
   const mezcla = [...resto, ...ev].sort((a, b) => (a.creado_en < b.creado_en ? 1 : a.creado_en > b.creado_en ? -1 : 0));

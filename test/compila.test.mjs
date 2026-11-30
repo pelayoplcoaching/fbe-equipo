@@ -72,8 +72,17 @@ import { readFileSync } from 'node:fs';
 // la tarjeta del aniversario de ui/Celebracion.jsx, y por ella se cargaban al abrir el resto de «momentos y celebración» (las
 // reacciones, las pegatinas, los momentos, los hitos, «<Mes> en el equipo»): ahora van en ui/CelebracionEquipo.jsx, con la
 // pantalla Equipo, y sus estilos con su trozo. Estilos, igual: 929)
+// (comunidad, segunda tanda, migración 114: código a 1776 KB y 607 comprimido, a propósito. Lo de sus botones va con la pantalla
+// Equipo (datos/api-comunidad114.js, logica/comunidad114.js, ui/ComunidadTanda2.jsx), y también lo de la 114 que api.js solo usa con
+// Equipo abierto (lo destacado, las reacciones de los comentarios, comentar con una foto). En el arranque quedan: en datos/api.js, la
+// sonda (una sola para la 113 y la 114), las columnas nuevas del muro y de los comentarios, el muro de una sola publicación (la de un
+// enlace o un aviso), la barra de la subida de fotos y las cuentas de las encuestas anónimas (también en Perfil > Guardados); en
+// logica/comunidad.js, las encuestas anónimas y de varias; en ui/comunidad-local.js y en la app, apuntar la publicación de un enlace
+// (#equipo/<id>) al abrir; y las dos tablas nuevas de la copia. Unos 2,6 KB, 1,5 comprimidos. Estilos, igual: 929. Las reglas nuevas
+// van con su trozo y no devuelven al común reglas de otras pantallas: los iconos llevan su clase (ieq-*, con dos :not(#n): una regla
+// «.algo svg», o una clase que solo llega por un componente, choca con las de cualquier pantalla) y las caras se miden por su caja)
 const PRESUPUESTO = {
-  js: { crudo: 1773, gz: 605 },
+  js: { crudo: 1776, gz: 607 },
   css: { crudo: 929, gz: 164 },
 };
 

@@ -4,7 +4,7 @@
 // v0.71: las preguntas del equipo (las que contesta y guarda como preguntas frecuentes).
 // v0.72: «Próximos» (eventos y quedadas) arriba, y las pestañas Panel (recuentos y el atleta de la semana) y Moderar.
 // v0.73: los momentos de 24 horas arriba (los suyos también); el mes en el equipo (en el muro) y los hitos (en Ranking).
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { CabeceraGrande, useApp, useCarga, Pestanas, Cargando } from '../comunes.jsx';
 import { BandaDemo } from '../App.jsx';
 import { Muro, Retos, Ranking, ListaNormas, ConPerfiles, AvatarEquipo, NotaHoy, EntrenandoAhora, PreguntasEquipo } from '../Comunidad.jsx';
@@ -17,6 +17,12 @@ const VISTAS = [['muro', 'Muro'], ['panel', 'Panel'], ['retos', 'Retos'], ['rank
 export function EquipoCoach() {
   const [vista, setVista] = useState('muro');
   const [eventos, setEventos] = useState(0);
+  // (114) al llegar desde un aviso a una publicación, al muro (el muro va a ella)
+  useEffect(() => {
+    const alMuro = () => setVista('muro');
+    window.addEventListener('fbe-equipo-ir', alMuro);
+    return () => window.removeEventListener('fbe-equipo-ir', alMuro);
+  }, []);
   return (
     <div class="contenido coach equipo">
       <CabeceraGrande><div class="titulo"><h1>Equipo</h1><div class="sub">El muro de tus atletas: avisos, encuestas, retos y constancia</div></div></CabeceraGrande>

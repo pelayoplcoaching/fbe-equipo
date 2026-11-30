@@ -7287,6 +7287,17 @@ if (parte('comunidad a tu medida (113)')) try {
   console.log('  ✗ la comunidad a tu medida (113):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (114) La segunda tanda de la comunidad: el enlace a una publicación, silenciar, lo que cada uno elige no ver, los comentarios
+// (editar, reacciones, fijar), proponer un reto, el calendario, destacar y las de belleza que se pueden comprobar sin mirar
+if (parte('comunidad, segunda tanda (114)')) try {
+  const { probarComunidad114 } = await import('./e2e-comunidad-114.mjs');
+  await probarComunidad114({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad, segunda tanda (114):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

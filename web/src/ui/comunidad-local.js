@@ -27,3 +27,16 @@ export function marcarCelebrado(uid, id) {
 const claveAutoCompartir = (uid) => `fbe-equipo-autocompartir:${uid || ''}`;
 export const leerAutoCompartir = (uid) => leerPreferencia(claveAutoCompartir(uid), false) === true;
 export const guardarAutoCompartir = (uid, v) => guardarPreferencia(claveAutoCompartir(uid), !!v);
+
+// (114) La publicación de un enlace o un aviso (#equipo/<publicación>): la app la apunta al llegar (aquí, sin cargar Equipo) y el
+// muro la recoge al abrirse (o al momento, si ya está abierto: «fbe-equipo-ir»), con tomarIrAPost de ui/ComunidadTanda2.jsx
+export const CLAVE_IR = 'fbe-equipo-ir';
+export { enMemoria };
+const RE_IR = /^#?equipo\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+export function apuntarIrAPost(hash) {
+  const id = RE_IR.exec(String(hash || ''))?.[1];
+  if (!id) return false;
+  try { sessionStorage.setItem(CLAVE_IR, id); } catch { enMemoria.set(CLAVE_IR, id); }
+  try { window.dispatchEvent(new Event(CLAVE_IR)); } catch { /* */ }
+  return true;
+}

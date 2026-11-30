@@ -12,7 +12,9 @@ const TABLAS_COMUNIDAD = ['comunidad_ajustes', 'comunidad_miembros', 'comunidad_
   // (social, 053): duelos, intenciones, padrinos y los votos al compañero de la semana (el coach las lee enteras)
   'comunidad_duelos', 'comunidad_intenciones', 'comunidad_padrinos', 'comunidad_votos_semana',
   // (v0.209, 043) las publicaciones guardadas (las tuyas: las de cada atleta solo las ve él)
-  'comunidad_guardados'];
+  'comunidad_guardados',
+  // (114) las listas de espera de las quedadas y las propuestas de reto (el coach las lee enteras)
+  'comunidad_evento_espera', 'comunidad_retos_propuestas'];
 // (v0.133, 056) lo de carrera; (v0.228, 089) y la mañana siguiente
 const TABLAS_CARRERA = ['carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_mananas'];
 // (059) lo de YouTube: el canal del coach y lo que ve cada atleta
@@ -69,4 +71,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_bloqueos: 'a quién ha bloqueado cada atleta en el equipo: solo lo sabe él, ni siquiera su coach',
   comunidad_seguimientos: 'qué publicaciones sigue o ha dejado de seguir cada uno: sin ello, los avisos vuelven a ser los de siempre',
   comunidad_lecturas: 'quién ha visto cada aviso del coach: solo sirve para contarlos (y el coach solo ve los números)',
+  // (114) la segunda tanda
+  comunidad_silenciados: 'a quién ha silenciado cada atleta en el muro: solo lo sabe él, ni siquiera su coach',
+  comunidad_amitambien: 'quién ha marcado «A mí también» en cada pregunta: solo sirve para contarlas (el coach ve cuántas)',
 });

@@ -34,7 +34,8 @@ export const MODOS_AVISOS = [
   ['menciones', 'Solo menciones y respuestas', 'Cuando te mencionan o responden a tu comentario, y los avisos de tu coach.'],
   ['nada', 'Nada', 'Ningún aviso del equipo. Lo verás todo al abrir Equipo.'],
 ];
-export const modoAvisos = (miembro) => (MODOS_AVISOS.some(([k]) => k === miembro?.avisos) ? miembro.avisos : 'todo');
+// (114: y el resumen diario, si la base lo tiene)
+export const modoAvisos = (miembro) => (MODOS_AVISOS.some(([k]) => k === miembro?.avisos) || miembro?.avisos === 'resumen' ? miembro.avisos : 'todo');
 // Lo que sale en un comentario o una pregunta solo de voz (lo pone la base, para que todo lo demás siga teniendo texto)
 export const TEXTOS_VOZ = ['Nota de voz', 'Pregunta en una nota de voz'];
 export const soloVoz = (x) => !!x?.audio_ruta && TEXTOS_VOZ.includes(String(x.texto || '').trim());
