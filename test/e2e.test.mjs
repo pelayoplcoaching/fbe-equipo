@@ -3267,7 +3267,7 @@ if (parte(PRINCIPAL)) try {
   const hojaCom = p.getByRole('dialog', { name: 'Comentarios' });
   await hojaCom.locator('.comentario-equipo').first().waitFor();
   await hojaCom.getByLabel('Tu comentario').fill('¡Enhorabuena, Rubén!');
-  await hojaCom.getByRole('button', { name: 'Comentar' }).click();
+  await hojaCom.getByRole('button', { name: 'Comentar', exact: true }).click();
   await hojaCom.locator('.comentario-equipo', { hasText: 'Enhorabuena, Rubén' }).waitFor();
   check(await hojaCom.locator('.comentario-equipo').count() === 3, 'comenta en el entreno de Rubén (con los dos que había)');
   await revisar('equipo-comentarios');
