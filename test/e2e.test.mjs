@@ -3489,7 +3489,8 @@ if (parte(PRINCIPAL)) try {
   await irASeccion(p, 'Equipo');
   await p.locator('.post').first().waitFor();
   await p.locator('.muro-separa.nuevo').waitFor();
-  check(await p.locator('.muro-separa.nuevo + .post', { hasText: '¿Qué os parece entrenar juntos' }).count() === 1, '«Nuevo» antes de lo publicado desde su última visita');
+  // (114, belleza 1) entre «Nuevo» y la publicación puede ir el separador del día («Hoy»)
+  check(await p.locator('.muro-separa.nuevo + .post, .muro-separa.nuevo + .muro-dia + .post', { hasText: '¿Qué os parece entrenar juntos' }).count() === 1, '«Nuevo» antes de lo publicado desde su última visita');
   await revisar('equipo-novedades');
   check(!(await p.locator('.muro').textContent()).includes('Vuelvo después de dos semanas'), 'y los atletas ya no la ven');
   await p.locator('.tab', { hasText: 'Hoy' }).click();
