@@ -131,21 +131,39 @@ export async function probarComida({ navegador, check, base = 'http://localhost:
     await p.locator('.perfil-cifras dd.num:not(:has(.sil))').nth(2).waitFor({ timeout: 20000 });
     const cifras = await p.evaluate(() => [...document.querySelectorAll('.perfil-cifras > div')].map((x) => ({ k: x.dataset.k, odo: x.querySelectorAll('dd .odometro').length, texto: x.querySelector('dd .sr')?.textContent || '' })));
     check(cifras.length === 3 && cifras.every((c) => c.odo === 1 && /^\d+$/.test(c.texto)), `(638) las tres cifras del perfil suben hasta su valor (su texto de verdad, desde el principio) ${JSON.stringify(cifras)}`);
-    // (618) la sesión más reciente pasa a estar hecha hoy; al volver a abrir la app, Semana le pone su sello (una vez)
+    // (618) una sesión pasa a estar hecha hoy; al volver a abrir la app, Semana le pone su sello (una vez)
     await irASeccion(p, 'Semana');
     await p.locator('.tira-semana .tira-chip.hecha').first().waitFor({ timeout: 20000 });
-    check(await p.locator('.tira-chip.tl-sello').count() === 0, '(618) las sesiones de hace días no llevan golpe (ya estaban hechas)');
+    await p.waitForTimeout(300);
+    // (las de hoy o ayer sí lo llevan: según el día de la semana, la demo tiene alguna hecha hoy o ayer. Antes se contaba
+    // cualquier sello y la prueba solo pasaba de viernes a domingo: falló el lunes 30/11/2026)
+    const viejos = await p.evaluate(() => {
+      const h = document.querySelector('.tira-semana .tira-dia.hoy')?.dataset.d;
+      if (!h) return null;
+      const d = new Date(`${h}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1);
+      const ayer = d.toISOString().slice(0, 10);
+      return [...document.querySelectorAll('.tira-chip.tl-sello')].filter((c) => !(String(c.closest('.tira-dia')?.dataset.d || '') >= ayer)).length;
+    });
+    check(viejos === 0, `(618) las sesiones de hace días no llevan golpe (ya estaban hechas) ${viejos}`);
+    // (la que queda pendiente esta semana pasa a estar hecha hoy. Antes se movía a hoy una ya hecha, y un martes, si lo
+    // primero que se veía era la copia del móvil, la de ayer recibía el sello en su día, antes de llegar lo de la base)
     const movida = await p.evaluate(async () => {
       const b = globalThis.__fbeDemo; if (!b) return null;
-      const id = document.querySelector('.tira-semana .tira-chip.hecha[data-ses]')?.dataset.ses;
+      const hecha = document.querySelector('.tira-semana .tira-chip.hecha[data-ses]')?.dataset.ses;
       const hoy = document.querySelector('.tira-semana .tira-dia.hoy')?.dataset.d;
-      if (!id || !hoy) return null;
-      await b.update('sesiones', { fecha_realizada: hoy }, { eq: { id } });
-      localStorage.setItem('fbe-sellos', JSON.stringify(JSON.parse(localStorage.getItem('fbe-sellos') || '[]').filter((x) => x !== id)));
-      return { id, hoy };
+      if (!hecha || !hoy) return null;
+      const [s] = await b.select('sesiones', { eq: { id: hecha } });
+      const pendiente = (await b.select('sesiones', { eq: { semana_id: s?.semana_id } })).filter((x) => !x.completada && x.tipo !== 'cardio').sort((x, y) => x.orden - y.orden)[0];
+      if (!pendiente) return null;
+      await b.update('sesiones', { completada: true, fecha_realizada: hoy }, { eq: { id: pendiente.id } });
+      return { id: pendiente.id, hoy };
     });
     await p.waitForTimeout(400);
     await entrar();
+    // (lo apuntado se quita ya en la app recién abierta, antes de volver a Semana. En la anterior, Semana podía seguir
+    // mirando -un lunes, la sesión de ayer cae fuera de la tira y lo reintenta unos segundos- y volver a apuntarla, y
+    // entonces no había sello: falló así el lunes 30/11/2026)
+    await p.evaluate((id) => { localStorage.setItem('fbe-sellos', JSON.stringify(JSON.parse(localStorage.getItem('fbe-sellos') || '[]').filter((x) => x !== id))); }, movida?.id || '');
     await p.evaluate(() => { window.__vib = []; Object.defineProperty(navigator, 'vibrate', { value: (x) => { window.__vib.push(x); return true; }, configurable: true }); });
     await irASeccion(p, 'Semana');
     const sello = await hasta(p, async () => (await p.locator('.tira-semana .tira-dia.hoy .tira-chip.hecha.tl-sello').count()) === 1, 15000);
