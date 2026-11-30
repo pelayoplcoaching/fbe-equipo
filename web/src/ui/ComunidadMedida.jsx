@@ -17,6 +17,7 @@ import {
 import { fmtProgramado } from '../logica/fechas.js';
 import { leerBorrador, guardarBorrador, olvidarBorrador } from './comunidad-borradores.js';
 import { medida } from '../datos/api-medida.js';
+import { sinMovimiento } from './transiciones.js';
 
 // Las funciones de la comunidad a tu medida (datos/api-medida.js: van con esta pantalla, no en el arranque)
 export function useMedida() {
@@ -459,3 +460,24 @@ export function useVolverAlMuro({ caja, posts, activo, uid, leer, guardar }) {
   return { hayArriba, irArriba: () => { setHayArriba(false); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
 }
 export function soloVozDe(x) { return soloVoz(x); }
+
+// (belleza 42) Tras bajar un buen rato por el muro (más de dos pantallas), «Volver arriba» flotando sobre la barra de abajo.
+// No sale mientras está «Ir a lo nuevo», que hace casi lo mismo
+export function BotonVolverArriba({ oculto = false }) {
+  const [ver, setVer] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const mirar = () => {
+      if (t) return;
+      t = requestAnimationFrame(() => { t = 0; setVer(window.scrollY > Math.max(1400, window.innerHeight * 2)); });
+    };
+    window.addEventListener('scroll', mirar, { passive: true });
+    mirar();
+    return () => { window.removeEventListener('scroll', mirar); if (t) cancelAnimationFrame(t); };
+  }, []);
+  if (!ver || oculto) return null;
+  return (
+    <button type="button" class="btn btn-icono volver-arriba" aria-label="Volver arriba"
+      onClick={() => window.scrollTo({ top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth' })}><Icono n="arriba" /></button>
+  );
+}

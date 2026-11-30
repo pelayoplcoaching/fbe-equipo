@@ -68,8 +68,12 @@ import { readFileSync } from 'node:fs';
 // arranque); en datos/api.js, que sí se carga al abrir, quedan la sonda de la 113, las columnas nuevas del muro y de los
 // comentarios, la pausa en el número de la pestaña, las notas de voz que se borran de Storage y lo que lleva cada aviso en
 // Revisar: unos 2,9 KB, 1,2 comprimidos. Los estilos, sin subir: las reglas nuevas llevan :not(#n) y van con su trozo)
+// (belleza de la comunidad, 30/11/2026: código a 1773 KB y 605 comprimido, por debajo de lo de antes de la 113. Hoy solo usaba
+// la tarjeta del aniversario de ui/Celebracion.jsx, y por ella se cargaban al abrir el resto de «momentos y celebración» (las
+// reacciones, las pegatinas, los momentos, los hitos, «<Mes> en el equipo»): ahora van en ui/CelebracionEquipo.jsx, con la
+// pantalla Equipo, y sus estilos con su trozo. Estilos, igual: 929)
 const PRESUPUESTO = {
-  js: { crudo: 1793, gz: 611 },
+  js: { crudo: 1773, gz: 605 },
   css: { crudo: 929, gz: 164 },
 };
 

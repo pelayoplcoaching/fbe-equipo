@@ -24,6 +24,7 @@ import { tenirBarra } from './barra-color.js';
 import { reducirFoto } from './FotoPerfil.jsx';
 import { RetoTravesia } from './coach/RetoTravesia.jsx';
 import { sonarFBE } from './sonido.js';
+import { vibrar } from './hapticos.js';
 import { Ilustracion } from './Ilustraciones.jsx';
 import {
   MAX_POST, MAX_COMENTARIO, MAX_MOTIVO, MAX_PREGUNTA, MAX_OPCION, RETO_MAX, FILTROS_MURO, MEDALLAS, nombreEquipo, nombreValido, estadoReto, textoReto,
@@ -38,11 +39,12 @@ import { puedeEditar, minutosParaEditar, puedeFijarEnPerfil, enPausa, soloVoz, M
 import {
   useBorrador, LineaBorrador, HojaEditarPost, HojaBloquear, PersonasBloqueadas, AjustesAvisosEquipo, LineaPausa, VozComunidad, useVozComunidad, VideoCanalPost,
   HojaVideosCanal, VideoElegido, useAvisosVistos, LineaVistos, TextoNormasEquipo, AceptarNormasEquipo, FijadasPerfil, HojaCompartirConCoach, useVolverAlMuro, useMedida,
-  avisarBloqueos,
+  avisarBloqueos, BotonVolverArriba,
 } from './ComunidadMedida.jsx';
 import { Proximos, TarjetaEvento, Programados, HojaPlantillas, TarjetaDestacado, HojaDestacar, HojaSilenciar, LineaSilencio } from './ComunidadCoach.jsx';
 import { HojaProgramar } from './Programar.jsx';
-import { TarjetaAniversario, TarjetaAniversarioPost, resumenAniversario, MesEnEquipo, HitosEquipo, CelebrarHito, ReaccionesPost, Pegatina, ElegirPegatina, TiraMomentos } from './Celebracion.jsx';
+import { TarjetaAniversario } from './Celebracion.jsx';
+import { TarjetaAniversarioPost, resumenAniversario, MesEnEquipo, HitosEquipo, CelebrarHito, ReaccionesPost, Pegatina, ElegirPegatina, TiraMomentos, IconoReaccion } from './CelebracionEquipo.jsx';
 import { REACCIONES_TODAS } from '../logica/celebracion.js';
 import { fmtConDia, fmtCorta, hoyISO, sumarDias, lunesDe, aISO, fmtProgramado } from '../logica/fechas.js';
 import { num } from '../logica/calculos.js';
@@ -201,7 +203,7 @@ function DentroDelEquipo({ m, normasEquipo = null, alCambiar }) {
           <h1>Equipo</h1>
           <div class="sub fila-envolver cab-equipo">
             <span>Estás como <button type="button" class="btn-texto btn-yo" onClick={() => abrirPerfil(yo)}><span class="sr">Ver tu perfil en el equipo: </span>{m.nombre}</button></span>
-            {n > 0 && <span class="racha-cab"><span aria-hidden="true">🔥</span> {textoRacha(n)}</span>}
+            {n > 0 && <span class="racha-cab" style={{ '--llama': Math.min(1.45, 1 + n * 0.05).toFixed(2) }}><span class="llama-racha" aria-hidden="true">🔥</span> {textoRacha(n)}</span>}
           </div>
         </div>
         <button class="btn btn-icono plano" aria-label="Ajustes de la comunidad" onClick={() => setAjustes(true)}><Icono n="ajustes" /></button>
@@ -350,7 +352,7 @@ function EntrarComunidad({ antes, cambio = null, normasEquipo = null, alEntrar }
       <section class="panel panel-pad pila entrar-equipo">
         {/* (imágenes) la manada en fila bajo la luna */}
         <FranjaViva id="equipo-manada" clase="franja-manada" prioridad>
-          <span class="fv-luna" />{[[12, 14], [31, 9], [44, 22], [58, 7], [66, 27], [24, 34], [97, 30], [5, 30]].map(([x, y], i) => <i key={i} class="fv-estrella" style={{ left: `${x}%`, top: `${y}%`, '--espera': `${(i * 0.7) % 3}s` }} />)}
+          <span class="fv-cielo"><span class="fv-luna" />{[[12, 14], [31, 9], [44, 22], [58, 7], [66, 27], [24, 34], [97, 30], [5, 30]].map(([x, y], i) => <i key={i} class="fv-estrella" style={{ left: `${x}%`, top: `${y}%`, '--espera': `${(i * 0.7) % 3}s` }} />)}</span>
         </FranjaViva>
         <Ilustracion n="equipo" clase="entrar-equipo-ilu" />
         <h2>{cambio === 'texto' ? 'Hemos cambiado lo que se comparte' : cambio === 'normas' ? 'Hemos actualizado las normas' : antes ? '¿Vuelves al equipo?' : 'Antes de entrar'}</h2>
@@ -452,6 +454,13 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
     setBuscar(t); setPaginas(1);
   };
   const quitarBusqueda = () => { setEscrito(''); setBuscar(''); setPaginas(1); };
+  const [verBuscar, setVerBuscar] = useState(false);
+  const buscarAbierto = verBuscar || !!buscar;
+  const alternarBuscar = () => {
+    if (buscarAbierto) { quitarBusqueda(); setVerBuscar(false); return; }
+    setVerBuscar(true);
+    setTimeout(() => document.getElementById('eq-buscar')?.focus(), 0);
+  };
   // (113) a quien has bloqueado no se le propone al mencionar; los avisos del coach que se ven quedan apuntados (solo cuántos);
   // y, en «Todo», el muro se abre en la última publicación que viste
   const caja = useRef(null);
@@ -475,7 +484,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
       {enTodo && d?.con053 && <MismaSesionHoy posts={d.posts} alCambiar={recargar} />}
       {silencio ? <LineaSilencio hasta={silencio} /> : <Compositor coach={coach} personas={personas} con043={con043} con044={!!d?.con044} con053={!!d?.con053} con113={!!d?.con113} alPublicar={recargar} />}
       {coach && d?.con044 && <Programados cambios={cambios + vProg} alCambiar={() => muro.recargar(true)} />}
-      {con043 && (
+      {con043 && buscarAbierto && (
         <form class="buscar-muro" role="search" aria-label="Buscar en el muro" onSubmit={lanzarBusqueda}>
           <label class="sr" for="eq-buscar">Buscar en el muro</label>
           <input id="eq-buscar" type="search" class="entrada" maxLength={100} placeholder="Buscar por texto o nombre" value={escrito}
@@ -484,6 +493,10 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
         </form>
       )}
       <div class="filtros-muro" role="group" aria-label="Qué ver en el muro">
+        {con043 && (
+          <button type="button" class="chip-filtro filtro-lupa" aria-expanded={buscarAbierto ? 'true' : 'false'} onClick={alternarBuscar}
+            aria-label={buscarAbierto ? 'Cerrar la búsqueda' : 'Buscar en el muro'}><Icono n={buscarAbierto ? 'cerrar' : 'buscar'} /></button>
+        )}
         {filtros.map(([k, t]) => <button key={k} type="button" class="chip-filtro" aria-pressed={filtro === k ? 'true' : 'false'} onClick={() => cambiarFiltro(k)}>{t}</button>)}
       </div>
       {buscar && (
@@ -507,6 +520,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
           </Fragment>
         ))}
       {d?.hayMas && <button class="btn" onClick={() => setPaginas(paginas + 1)}>Ver más</button>}
+      <BotonVolverArriba oculto={volver.hayArriba} />
     </div>
     </SilencioCtx.Provider>
   );
@@ -726,15 +740,18 @@ function InsigniasPerfil({ lista = [], yo = false }) {
     try { localStorage.setItem(claveInsignias(api.uid()), JSON.stringify(ok.map((x) => x.clave))); } catch { /* sin sitio: se moverán otra vez */ }
   }, [yo, ok.length, lista.length]);
   const sig = yo ? siguienteInsignia(lista) : null;
+  const huecos = yo ? lista.filter((x) => !x.conseguida) : [];
   if (!ok.length && !sig) return null;
   return (
     <section class="pila-s insignias-perfil" aria-labelledby="pe-insignias-t">
-      <h3 id="pe-insignias-t" class="pe-sub">Insignias</h3>
-      {ok.length > 0 ? (
-        <ul class="pe-insignias">
+      <h3 id="pe-insignias-t" class="pe-sub">Insignias{yo && lista.length > 0 && <span class="mini terciario num pe-insignias-n"> {ok.length} de {lista.length}</span>}</h3>
+      {!ok.length && <p class="peq terciario">{yo ? 'Aún ninguna: la primera está cerca.' : 'Aún ninguna.'}</p>}
+      {(ok.length > 0 || huecos.length > 0) && (
+        <ul class={`pe-insignias${huecos.length ? ' vitrina' : ''}`}>
           {ok.map((x) => <li key={x.clave} class={`chip insignia${nueva(x) ? ' nueva' : ''}`}><span aria-hidden="true">{x.emoji}</span>{x.nombre}</li>)}
+          {huecos.map((x) => <li key={x.clave} class="chip insignia-hueco"><span aria-hidden="true">{x.emoji}</span>{x.nombre}<span class="sr"> (aún no{x.como ? `: ${x.como.toLowerCase()}` : ''})</span></li>)}
         </ul>
-      ) : <p class="peq terciario">{yo ? 'Aún ninguna: la primera está cerca.' : 'Aún ninguna.'}</p>}
+      )}
       {sig && (
         <div class="pila-xs insignia-siguiente">
           <span class="peq"><span aria-hidden="true">{sig.emoji} </span>Siguiente: <strong>{sig.nombre}</strong> · {sig.como.toLowerCase()}</span>
@@ -824,13 +841,16 @@ function AreaConMenciones({ id, etiqueta, valor, alCambiar, personas = {}, alMen
 
 // El texto de una publicación o un comentario, con «@Nombre» resaltado (y que abre su perfil) solo para quien está
 // mencionado de verdad
-function TextoConMenciones({ texto, mencionados = [], clase = 'post-texto', como = 'p' }) {
+// (belleza 17) personas: con quién se ve en el equipo, para poner su foto pequeña en la pastilla de la mención
+function TextoConMenciones({ texto, mencionados = [], clase = 'post-texto', como = 'p', personas = null }) {
   const abrir = usePerfil();
   const trozos = trozosConMenciones(texto, mencionados);
   const Etiqueta = como;
   return (
     <Etiqueta class={clase}>
-      {trozos.map((t, i) => (t.perfil_id ? <button key={i} type="button" class="mencion" onClick={() => abrir(t.perfil_id)}>{t.texto}</button> : <Fragment key={i}>{t.texto}</Fragment>))}
+      {trozos.map((t, i) => (t.perfil_id
+        ? <button key={i} type="button" class={`mencion${personas?.[t.perfil_id] ? ' con-cara' : ''}`} onClick={() => abrir(t.perfil_id)}>{personas?.[t.perfil_id] && <Avatar nombre={personas[t.perfil_id].nombre} foto={personas[t.perfil_id].foto} clase="mencion-cara" />}{t.texto}</button>
+        : <Fragment key={i}>{t.texto}</Fragment>))}
     </Etiqueta>
   );
 }
@@ -1033,6 +1053,8 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
   const toque = useRef(0);
   useEffect(() => { if (!pop) return undefined; const t = setTimeout(() => setPop(0), 800); return () => clearTimeout(t); }, [pop]);
   const reaccionar = (k) => una(async () => {
+    // (belleza 14) y una vibración corta al darle (el salto ya estaba)
+    if (post.miReaccion !== k) vibrar('toque');
     try { await api.reaccionar(post.id, k); await alCambiar(); } catch (e) { aviso(e.message, 'error'); }
   });
   const tocar = (e) => {
@@ -1061,7 +1083,7 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
   const tema = post.tipo === 'post' || (post.tipo === 'aviso' && post.tema && post.tema !== 'avisos') ? nombreTema(post.tema) : null;
   const meta = [tipo, tema].filter(Boolean).join(' · ');
   return (
-    <article class={`panel panel-pad pila-s post post-${post.tipo} ${post.fijada ? 'fijada' : ''} ${post.oculta ? 'oculta' : ''}${llega ? ` post-llega${post.mio ? ' mia' : ''}` : ''}`} data-tema={post.tema || undefined} aria-label={`${tipo || 'Publicación'} de ${post.autor.nombre}`}
+    <article class={`panel panel-pad pila-s post post-${post.tipo} ${post.fijada ? 'fijada' : ''} ${post.oculta ? 'oculta' : ''}${llega ? ` post-llega${post.mio ? ' mia' : ''}` : ''}${post.tipo === 'aviso' && post.autor.coach && !post.oculta && !post.retenida ? ' post-pizarra' : ''}`} data-tema={post.tema || undefined} aria-label={`${tipo || 'Publicación'} de ${post.autor.nombre}`}
       data-post-id={post.id} data-visto-id={!coach && post.con113 && post.autor.coach && ['aviso', 'encuesta'].includes(post.tipo) ? post.id : undefined}>
       <header class="post-cab">
         <BotonPersona perfilId={post.autor_id} nombre={post.autor.nombre} foto={post.autor.foto} clase="post-autor" claseAvatar="">
@@ -1084,7 +1106,7 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
           {post.tipo === 'entreno' && <TarjetaEntreno r={post.resumen} />}
           {post.tipo === 'logro' && <TarjetaLogro r={post.resumen} />}
           {post.tipo === 'aniversario' && <TarjetaAniversarioPost post={post} />}
-          {post.texto && !soloVoz(post) && <TextoConMenciones texto={post.texto} mencionados={post.mencionados} />}
+          {post.texto && !soloVoz(post) && <TextoConMenciones texto={post.texto} mencionados={post.mencionados} personas={personas} />}
           {/* (113) la nota de voz de una pregunta y el vídeo del canal de un aviso del coach */}
           {post.audio_ruta && <VozComunidad ruta={post.audio_ruta} seg={post.audio_seg} propio={post.mio} />}
           <VideoCanalPost post={post} />
@@ -1110,7 +1132,15 @@ function TarjetaPost({ post, coach, personas = {}, alCambiar, llega = false }) {
           )}
         </span>
       </div>
-      {todos.length > 0 && <button type="button" class="btn-texto mini quien-reacciona" onClick={() => setHoja('quien')}>{quienes(todos)}</button>}
+      {todos.length > 0 && (() => {
+        const caras = todos.slice(0, 3).map((n) => Object.values(personas).find((x) => x.nombre === n)).filter(Boolean);
+        return (
+          <button type="button" class={`btn-texto mini quien-reacciona${caras.length ? ' con-caras' : ''}`} onClick={() => setHoja('quien')}>
+            {caras.length > 0 && <span class="qr-caras" aria-hidden="true">{caras.map((x) => <Avatar key={x.nombre} nombre={x.nombre} foto={x.foto} clase="qr-cara" />)}</span>}
+            {quienes(todos)}
+          </button>
+        );
+      })()}
       {/* (113) cuántos han visto tu aviso (solo el número) */}
       {coach && post.mio && post.con113 && ['aviso', 'encuesta'].includes(post.tipo) && <LineaVistos post={post} />}
       {hoja === 'comentarios' && <HojaComentarios post={post} coach={coach} personas={personas} alCerrar={() => setHoja(null)} alCambiar={alCambiar} />}
@@ -1139,6 +1169,12 @@ export function TarjetaEntreno({ r }) {
   const ejercicios = r.ejercicios || [];
   const records = ejercicios.filter((e) => e.record);
   const serie = (e) => (e.kg != null ? `${pesoTxt(e.kg, 2)} × ${e.reps}` : e.reps != null ? `${e.reps} rep` : null);
+  // (belleza 6) Solo si ha compartido los kilos: el ejercicio estrella (el de más carga) y la carga de cada uno, en pequeño (la
+  // gráfica es un adorno: cada ejercicio con su serie ya está en la lista de debajo)
+  const conCarga = r.con_kilos ? ejercicios.filter((e) => e.kg > 0) : [];
+  const carga = (e) => e.e1rm || (e.kg && e.reps ? e.kg * (1 + e.reps / 30) : e.kg || 0);
+  const estrella = conCarga.length ? conCarga.reduce((a, b) => (carga(b) > carga(a) ? b : a)) : null;
+  const tope = Math.max(1, ...conCarga.map(carga));
   const cifras = [
     ['min', r.minutos ?? '—', 'Minutos'],
     ['series', r.series ?? 0, 'Series'],
@@ -1153,6 +1189,18 @@ export function TarjetaEntreno({ r }) {
       <dl class="ee-num">
         {cifras.map(([k, v, t]) => <div key={k}><dt class="k">{t}</dt><dd class="v marcador" style="margin:0">{v}</dd></div>)}
       </dl>
+      {estrella && (
+        <div class="ee-estrella">
+          <span class="ee-estrella-ico" aria-hidden="true"><Icono n="estrella" /></span>
+          <span class="pila-xs ee-estrella-txt"><span class="mini terciario">El ejercicio estrella</span><strong class="peq">{estrella.nombre}</strong></span>
+          {serie(estrella) && <span class="num ee-estrella-carga">{serie(estrella)}</span>}
+        </div>
+      )}
+      {conCarga.length >= 2 && (
+        <svg class="ee-grafica" viewBox={`0 0 ${conCarga.length * 16} 40`} preserveAspectRatio="none" aria-hidden="true">
+          {conCarga.map((e, i) => { const h = Math.max(4, Math.round((carga(e) / tope) * 36)); return <rect key={i} x={i * 16 + 3} y={40 - h} width="10" height={h} rx="2" class={e === estrella ? 'ee-barra ee-barra-estrella' : 'ee-barra'} />; })}
+        </svg>
+      )}
       {ejercicios.length > 0 && (
         <ul class="ee-ejercicios">
           {ejercicios.map((e, i) => (
@@ -1253,38 +1301,14 @@ function HojaVotantes({ post, alCerrar }) {
 
 // v0.71 (043): de 2 a 4 fotos, una detrás de otra: se pasan con el dedo (con el teclado, o con «Anterior» y «Siguiente»)
 // (113) alt: lo que se ve en las fotos, escrito por quien publica (para los lectores de pantalla)
+// (belleza 3) Varias fotos, en mosaico: dos lado a lado, tres con la primera grande y cuatro en cuadrícula (cada una se abre en
+// grande al tocarla). Antes, una tira que se deslizaba de una en una
 function GaleriaPost({ rutas = [], autor, alt = null }) {
-  const pista = useRef(null);
-  const [i, setI] = useState(0);
   if (rutas.length < 2) return rutas[0] ? <FotoPost ruta={rutas[0]} autor={autor} alt={alt} /> : null;
-  const ir = (n) => {
-    const el = pista.current;
-    const j = Math.max(0, Math.min(rutas.length - 1, n));
-    if (el) el.scrollTo({ left: j * el.clientWidth });
-    setI(j);
-  };
-  // (solo cuando se queda en una foto: mientras se desliza hacia la que toca, no cambia)
-  const alDeslizar = () => {
-    const el = pista.current;
-    if (!el || !el.clientWidth) return;
-    const j = Math.round(el.scrollLeft / el.clientWidth);
-    if (Math.abs(el.scrollLeft - j * el.clientWidth) < 2) setI(Math.max(0, Math.min(rutas.length - 1, j)));
-  };
-  const tecla = (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1); }
-  };
+  const n = Math.min(rutas.length, 4);
   return (
-    <div class="galeria-post">
-      <div class="galeria-pista" ref={pista} role="group" aria-roledescription="galería" aria-label={`${rutas.length} fotos de ${autor}: desliza para verlas`}
-        tabIndex={0} onScroll={alDeslizar} onKeyDown={tecla}>
-        {rutas.map((r, k) => <div key={r} class="galeria-foto"><FotoPost ruta={r} autor={autor} n={k + 1} total={rutas.length} alt={alt} /></div>)}
-      </div>
-      <div class="galeria-pie">
-        <button type="button" class="btn btn-icono plano btn-peq" aria-label="Foto anterior" disabled={i === 0} onClick={() => ir(i - 1)}><Icono n="atras" /></button>
-        <span class="galeria-puntos" aria-hidden="true">{rutas.map((r, k) => <span key={r} class={k === i ? 'activo' : ''} />)}</span>
-        <span class="sr" aria-live="polite">Foto {i + 1} de {rutas.length}</span>
-        <button type="button" class="btn btn-icono plano btn-peq" aria-label="Foto siguiente" disabled={i === rutas.length - 1} onClick={() => ir(i + 1)}><Icono n="derecha" /></button>
-      </div>
+    <div class={`galeria-post galeria-mosaico gm-${n}`} role="group" aria-label={`${rutas.length} fotos de ${autor}`}>
+      {rutas.slice(0, 4).map((r, k) => <div key={r} class="galeria-foto"><FotoPost ruta={r} autor={autor} n={k + 1} total={rutas.length} alt={alt} /></div>)}
     </div>
   );
 }
@@ -1292,6 +1316,7 @@ function GaleriaPost({ rutas = [], autor, alt = null }) {
 export function FotoPost({ ruta, autor, n = 0, total = 0, alt: altAutor = null }) {
   const { api } = useApp();
   const [url, setUrl] = useState(null);
+  const [cargada, setCargada] = useState(false);
   const [error, setError] = useState(false);
   const [grande, setGrande] = useState(false);
   useEffect(() => {
@@ -1303,10 +1328,11 @@ export function FotoPost({ ruta, autor, n = 0, total = 0, alt: altAutor = null }
   if (!url) return <div class="post-foto post-foto-cargando" aria-hidden="true" />;
   const alt = altAutor ? (total > 1 ? `${altAutor} (foto ${n} de ${total} de ${autor})` : `${altAutor} (foto de ${autor})`) : total > 1 ? `Foto ${n} de ${total} de ${autor}` : `Foto de ${autor}`;
   // (diseño, tanda 21) la foto se abre en grande desde su sitio (FotoGrande): la miniatura viaja hasta la pantalla
+  // (113) la frase que escribió su autor va tal cual (sin pasarla a minúsculas)
   return (
     <>
-      <button type="button" class="post-foto-boton" aria-label={`Ver en grande: ${alt.toLowerCase()}`} onClick={(e) => abrirGrande(e.currentTarget.querySelector('img'), url, alt, setGrande)}>
-        <img class="post-foto" src={url} alt={alt} loading="lazy" />
+      <button type="button" class="post-foto-boton" aria-label={`Ver en grande: ${altAutor ? alt : alt.toLowerCase()}`} onClick={(e) => abrirGrande(e.currentTarget.querySelector('img'), url, alt, setGrande)}>
+        <img class={`post-foto${cargada ? ' cargada' : ''}`} src={url} alt={alt} loading="lazy" onLoad={() => setCargada(true)} />
       </button>
       {grande && <FotoGrande src={url} alt={alt} alCerrar={() => cerrarGrande(setGrande)} />}
     </>
@@ -1419,7 +1445,7 @@ function HojaQuien({ post, alCerrar }) {
     <Hoja titulo="Reacciones" alCerrar={alCerrar}>
       <ul class="lista lista-quien">
         {REACCIONES_TODAS.filter(([k]) => post.reacciones[k]?.length).map(([k, emoji, nombre]) => (
-          <li key={k} class="panel-pad pila-xs"><span class="lq-cab"><span aria-hidden="true" class="lq-emoji">{emoji}</span> {nombre} <span class="lq-n"><span class="sr">(</span>{post.reacciones[k].length}<span class="sr">)</span></span></span><span class="peq secundario">{post.reacciones[k].join(', ')}</span></li>
+          <li key={k} class="panel-pad pila-xs"><span class="lq-cab" data-k={k}><span aria-hidden="true" class="lq-emoji">{['fuerza', 'fuego', 'aplauso', 'corazon', 'risa', 'trofeo'].includes(k) ? <IconoReaccion k={k} /> : emoji}</span> {nombre} <span class="lq-n"><span class="sr">(</span>{post.reacciones[k].length}<span class="sr">)</span></span></span><span class="peq secundario">{post.reacciones[k].join(', ')}</span></li>
         ))}
       </ul>
     </Hoja>
@@ -1576,7 +1602,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
       <div class="pila-xs">
         <span class="peq"><BotonPersona perfilId={c.autor_id} nombre={c.autor.nombre} avatar={false} clase="comentario-nombre"><strong>{c.autor.nombre}</strong></BotonPersona>{c.autor.coach && <span class="chip morado chip-mini">Coach</span>} <span class="mini terciario">{cuando(c.creado_en)}</span></span>
         {c.id === mejor && <span class="chip chip-mini ok insignia-mejor"><Icono n="hecho" />{etiquetaMejor(post, c)}</span>}
-        {c.pegatina ? <Pegatina k={c.pegatina} clase="pegatina-comentario" /> : !soloVoz(c) && <TextoConMenciones texto={c.texto} mencionados={c.mencionados} clase="post-texto peq" como="span" />}
+        {c.pegatina ? <Pegatina k={c.pegatina} clase="pegatina-comentario" /> : !soloVoz(c) && <TextoConMenciones texto={c.texto} mencionados={c.mencionados} clase="post-texto peq" como="span" personas={personas} />}
         {c.audio_ruta && <VozComunidad ruta={c.audio_ruta} seg={c.audio_seg} propio={c.mio} />}
         {c.oculto && <span class="mini terciario">Oculto: los atletas no lo ven.</span>}
         {c.retenido && (coach ? <span class="mini terciario">Pendiente de revisión: los atletas no lo ven.</span>
@@ -1622,14 +1648,17 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar }) {
           <ul class="lista comentarios-equipo">{hilos.map((c) => item(c))}</ul>
         )}
         {silencio ? <LineaSilencio hasta={silencio} /> : (
-        <form class="pila-s" onSubmit={enviar}>
+        <form class={`pila-s comentar-caja hoja-pie-fijo${texto.trim() ? ' con-texto' : ''}`} onSubmit={enviar}>
           {respondiendo && (
             <p class="respondiendo peq"><span>Respondiendo a <strong>{respondiendo.nombre}</strong></span>
               <button type="button" class="btn-texto mini" onClick={() => setRespondiendo(null)}>Cancelar la respuesta</button></p>
           )}
-          <AreaConMenciones id="eq-comentario" etiqueta={respondiendo ? `Tu respuesta a ${respondiendo.nombre}` : 'Tu comentario'} valor={texto} alCambiar={setTexto} personas={personas}
-            alMencionar={(p) => setElegidas((l) => [...l.filter((x) => x.perfil_id !== p.perfil_id), p])} maxLength={MAX_COMENTARIO} rows={2}
-            placeholder={respondiendo ? 'Escribe tu respuesta…' : 'Escribe un comentario… (@ para mencionar)'} />
+          <div class="comentar-fila">
+            {personas[api.uid()] && <Avatar nombre={personas[api.uid()].nombre} foto={personas[api.uid()].foto} clase="comentar-cara" />}
+            <AreaConMenciones id="eq-comentario" etiqueta={respondiendo ? `Tu respuesta a ${respondiendo.nombre}` : 'Tu comentario'} valor={texto} alCambiar={setTexto} personas={personas}
+              alMencionar={(p) => setElegidas((l) => [...l.filter((x) => x.perfil_id !== p.perfil_id), p])} maxLength={MAX_COMENTARIO} rows={2}
+              placeholder={respondiendo ? 'Escribe tu respuesta…' : 'Escribe un comentario… (@ para mencionar)'} />
+          </div>
           {voz.panel}
           {!voz.ocupada && (
           <span class="fila-envolver comentar-botones">
@@ -1818,7 +1847,15 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
           <h2 class="reto-titulo">{r.titulo}</h2>
           <span class="mini terciario">{modoTexto}{fmtCorta(r.desde)} – {fmtCorta(r.hasta)} · {r.objetivo} {u(r.objetivo)}{equipo ? ' entre todos' : equipos ? ' por equipo' : ''}</span>
         </div>
-        <span class={`chip ${estado === 'en_marcha' ? 'morado' : ''}`}>{textoReto(r, hoy)}</span>
+        <span class={`chip ${estado === 'en_marcha' ? 'morado' : ''}`}>
+          {estado === 'en_marcha' && (() => {
+            const dias = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+            const total = Math.max(1, dias(r.desde, r.hasta) + 1);
+            const queda = Math.max(0, Math.min(total, dias(hoy, r.hasta) + 1));
+            return <svg class="reto-reloj" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="rr-fondo" /><circle cx="10" cy="10" r="8" class="rr-queda" transform="rotate(-90 10 10)" style={{ strokeDasharray: `${((queda / total) * 50.27).toFixed(2)} 50.27` }} /></svg>;
+          })()}
+          {textoReto(r, hoy)}
+        </span>
       </div>
       {r.descripcion && <p class="peq secundario post-texto">{r.descripcion}</p>}
       {equipos ? <><MarcadorEquipos r={r} u={u} />{fueraDelTotal && <p class="peq reto-yo">No sales en el ranking: sigues en tu equipo, pero lo tuyo no suma a su total.</p>}</> : equipo ? (
@@ -1828,7 +1865,7 @@ function TarjetaReto({ ilu = false, r, hoy, coach, miembro, alEditar, alComparti
             {r.total >= r.objetivo && <span class="chip ok"><Icono n="trofeo" /> ¡Conseguido!</span>}
           </div>
           <span class="barra-equipo barra-grande" role="progressbar" aria-valuemin="0" aria-valuemax={r.objetivo} aria-valuenow={Math.min(r.total, r.objetivo)} aria-label={`El equipo: ${r.total} de ${r.objetivo} ${u(r.objetivo)}`}>
-            <span style={{ width: `${Math.max(pct ? 3 : 0, pct)}%` }} class={r.total >= r.objetivo ? 'lleno' : ''} />
+            <span style={{ width: `${Math.max(pct ? 3 : 0, pct)}%` }} class={r.total >= r.objetivo ? 'lleno' : ''}><span class={`barra-pct${pct < 20 ? ' bp-fuera' : ''}`} aria-hidden="true">{pct} %</span></span>
           </span>
           {yo && !sinCardio && <p class="peq reto-yo">{fueraDelTotal ? `No sales en el ranking: lo tuyo no cuenta en el total del equipo.` : <>Tú has sumado <strong class="num">{yo.hechas}</strong></>}</p>}
           {top.length > 0 && (
@@ -1892,6 +1929,7 @@ function MarcadorEquipos({ r, u }) {
       {eqs.map((e) => {
         const quien = e.personas.map((id) => hechas[id]).filter((x) => x && x.hechas > 0).sort((a, b) => b.hechas - a.hechas)[0];
         const pct = Math.min(100, Math.round((e.total / max) * 100));
+        const deObjetivo = r.objetivo ? Math.min(100, Math.round((e.total / r.objetivo) * 100)) : 0;
         return (
           <div key={e.equipo} class={`me-equipo me-${e.equipo} ${e.mio ? 'mio' : ''}${gana === e ? ' delante' : ''} pila-xs`}>
             <div class="separa">
@@ -1899,7 +1937,7 @@ function MarcadorEquipos({ r, u }) {
               <span><strong class="num">{e.total}</strong> <span class="mini secundario">{u(e.total)}</span>{e.total >= r.objetivo && <span class="sr"> (objetivo conseguido)</span>}</span>
             </div>
             <span class="barra-equipo barra-grande" role="progressbar" aria-valuemin="0" aria-valuemax={r.objetivo} aria-valuenow={Math.min(e.total, r.objetivo)} aria-label={`${e.nombre}: ${e.total} de ${r.objetivo} ${u(r.objetivo)}`}>
-              <span style={{ width: `${Math.max(pct ? 3 : 0, pct)}%` }} class={e.total >= r.objetivo ? 'lleno' : ''} />
+              <span style={{ width: `${Math.max(pct ? 3 : 0, pct)}%` }} class={e.total >= r.objetivo ? 'lleno' : ''}><span class={`barra-pct${pct < 20 ? ' bp-fuera' : ''}`} aria-hidden="true">{deObjetivo} %</span></span>
             </span>
             <span class="mini terciario">{quien ? <>Quien más suma: <BotonPersona perfilId={quien.perfil_id} nombre={quien.nombre} foto={quien.foto} avatar={false}><span class="btn-persona-nombre">{quien.nombre}{quien.yo ? ' (tú)' : ''}</span></BotonPersona> ({quien.hechas})</> : 'Aún nadie ha sumado'}</span>
           </div>
@@ -2073,7 +2111,10 @@ export function Ranking({ miembro = null }) {
                 {podio.map((x, i) => (
                   <li key={x.perfil_id} class={`podio-sitio p${i + 1} m${pos[i]} ${x.yo ? 'yo' : ''}`}>
                     <span class="podio-medalla" role="img" aria-label={MEDALLAS[pos[i]][1]}>{MEDALLAS[pos[i]][0]}</span>
-                    <BotonPersona perfilId={x.perfil_id} nombre={x.nombre} foto={x.foto} claseAvatar="grande" clase="podio-persona"><span class="podio-nombre">{x.nombre}{x.yo ? ' (tú)' : ''}</span></BotonPersona>
+                    <BotonPersona perfilId={x.perfil_id} nombre={x.nombre} foto={x.foto} claseAvatar="grande" clase="podio-persona">
+                      {pos[i] === 1 && <svg class="podio-corona" viewBox="0 0 24 16" aria-hidden="true"><path d="M2.5 13.5h19L23 3.5l-6 4.5L12 1 7 8 1 3.5z" /><circle cx="12" cy="10.5" r="1.4" /></svg>}
+                      <span class="podio-nombre">{x.nombre}{x.yo ? ' (tú)' : ''}</span>
+                    </BotonPersona>
                     <span class="podio-num num">{x.hechas} de {x.previstas}</span>
                     <span class="podio-chips"><Distintivos x={x} /></span>
                     {boton(x)}
@@ -2089,6 +2130,18 @@ export function Ranking({ miembro = null }) {
                 </ol>
               </div>
             )}
+            {(() => {
+              const i = lista.findIndex((x) => x.yo);
+              if (i < podio.length || resto.length < 6) return null;
+              const ir = () => document.querySelector('.ranking .fila-ranking.yo')?.scrollIntoView({ block: 'center', behavior: sinMovimiento() ? 'auto' : 'smooth' });
+              return (
+                <button type="button" class="ranking-tu-puesto" onClick={ir}>
+                  <span class="rtp-pos num">{pos[i]}.º</span>
+                  <span class="rtp-txt">Tu puesto<span class="sr">: ir a tu fila</span></span>
+                  <span class="num rtp-num">{lista[i].hechas} de {lista[i].previstas}</span>
+                </button>
+              );
+            })()}
           </>
         )}
       {/* (social, 053) el compañero de la semana, elegido por el equipo */}
@@ -2101,7 +2154,7 @@ export function Ranking({ miembro = null }) {
 function Distintivos({ x }) {
   return (
     <>
-      {x.racha > 0 && <span class="chip racha"><span aria-hidden="true">🔥</span> {x.racha}<span class="sr"> {x.racha === 1 ? 'semana seguida' : 'semanas seguidas'} con todo hecho</span></span>}
+      {x.racha > 0 && <span class="chip racha" style={{ '--llama': Math.min(1.45, 1 + x.racha * 0.05).toFixed(2) }}><span class="llama-racha" aria-hidden="true">🔥</span> {x.racha}<span class="sr"> {x.racha === 1 ? 'semana seguida' : 'semanas seguidas'} con todo hecho</span></span>}
       {x.previstas > 0 && x.hechas >= x.previstas && <span class="chip ok chip-completa"><Icono n="hecho" />Semana completa</span>}
       <InsigniasMini lista={x.insignias} />
     </>

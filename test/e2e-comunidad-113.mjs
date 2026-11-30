@@ -5,7 +5,9 @@
 //   · el coach: la participación en el panel (solo números), sus normas del equipo en «Normas», y en Revisar el aviso con
 //     «Silenciar» y «Escribir a» quien avisó;
 //   · Lucía, al volver: acepta las normas nuevas antes de ver el muro;
-//   · sin fallos de accesibilidad en las hojas nuevas.
+//   · sin fallos de accesibilidad en las hojas nuevas;
+//   · y las 50 de belleza: la pizarra del coach, los iconos de las reacciones, la barra con su porcentaje, el reloj del reto, la
+//     corona del podio, la letra «Muy grande», el oscuro y «reducir movimiento».
 //   Suelta:  npm run build && FBE_PARTES=<n> node test/e2e.test.mjs
 import { createRequire } from 'node:module';
 import { irASeccion } from './secciones.mjs';
@@ -212,6 +214,47 @@ export async function probarComunidad113({ navegador, check, base = 'http://loca
     await toast('Normas aceptadas');
     await p.locator('.post').first().waitFor();
     check(true, 'las acepta y ve el muro');
+
+    // ---------------- Las 50 de belleza (primera tanda): lo que se puede comprobar sin mirar
+    await cerrarDialogos();
+    const pizarra = p.locator('article.post.post-pizarra').first();
+    await pizarra.waitFor();
+    check(/coach/i.test(await pizarra.getAttribute('aria-label')) && await pizarra.evaluate((el) => getComputedStyle(el).colorScheme === 'dark'),
+      '(5) el aviso del coach, sobre su pizarra morada');
+    const reacc = p.locator('article.post .reacciones .reaccion').first();
+    check(await reacc.locator('svg.ir-ico').count() === 1, '(13) las reacciones, con los iconos de la app');
+    await revisar('muro-belleza');
+    // (50) con la letra «Muy grande» de la app, el muro crece con ella y nada se sale
+    const letraAntes = await p.locator('article.post .post-texto').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    await p.evaluate(() => document.documentElement.setAttribute('data-letra', 'muy-grande'));
+    await p.waitForTimeout(300);
+    const letraDespues = await p.locator('article.post .post-texto').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    check(letraDespues >= letraAntes * 1.2, `(50) con «Muy grande», el texto de las publicaciones crece (${letraAntes} → ${letraDespues} px)`);
+    await revisar('muro-muy-grande');
+    await p.getByRole('tab', { name: 'Retos' }).click();
+    await p.locator('article.reto').first().waitFor();
+    await cerrarDialogos();
+    check(await p.locator('.reto .barra-grande .barra-pct').count() >= 1 && await p.locator('.reto-cab .reto-reloj').count() >= 1,
+      '(19 y 26) los retos: el porcentaje en la barra grande y la cuenta atrás como un reloj');
+    await revisar('retos-muy-grande');
+    await p.getByRole('tab', { name: 'Ranking' }).click();
+    await p.locator('.ranking').first().waitFor();
+    await p.waitForTimeout(400);
+    if (await p.locator('.podio').count()) check(await p.locator('.podio-sitio.m1 .podio-corona').count() >= 1, '(20) el primero del podio, con su corona');
+    await revisar('ranking-muy-grande');
+    // En oscuro y con «reducir movimiento»: la búsqueda se abre sin animarse y todo se sigue leyendo
+    await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await p.getByRole('tab', { name: 'Retos' }).click();
+    await p.locator('article.reto').first().waitFor();
+    await revisar('retos-oscuro');
+    await p.getByRole('tab', { name: 'Muro' }).click();
+    await p.locator('.post').first().waitFor();
+    await p.locator('.filtros-muro').getByRole('button', { name: 'Buscar en el muro' }).click();
+    await p.locator('.buscar-muro').waitFor();
+    check(await p.locator('.buscar-muro').evaluate((el) => el.getAnimations().length === 0), '(41 y 46) con «reducir movimiento», la búsqueda se abre sin animarse');
+    await revisar('muro-oscuro');
+    await p.evaluate(() => document.documentElement.removeAttribute('data-letra'));
+    await p.emulateMedia({ colorScheme: null, reducedMotion: null });
     check(errores.length === 0, `sin errores ${JSON.stringify(errores.slice(0, 6))}`);
   } finally {
     await ctx.close();

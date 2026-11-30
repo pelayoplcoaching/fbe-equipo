@@ -10,7 +10,7 @@ import { BandaDemo } from '../App.jsx';
 import { Muro, Retos, Ranking, ListaNormas, ConPerfiles, AvatarEquipo, NotaHoy, EntrenandoAhora, PreguntasEquipo } from '../Comunidad.jsx';
 import { fmtCorta } from '../../logica/fechas.js';
 import { Proximos, PanelComunidad, ModerarComunidad, NormasPropiasCoach } from '../ComunidadCoach.jsx';
-import { TiraMomentos } from '../Celebracion.jsx';
+import { TiraMomentos } from '../CelebracionEquipo.jsx';
 
 const VISTAS = [['muro', 'Muro'], ['panel', 'Panel'], ['retos', 'Retos'], ['ranking', 'Ranking'], ['preguntas', 'Preguntas'], ['moderar', 'Moderar'], ['miembros', 'Quién está'], ['normas', 'Normas']];
 

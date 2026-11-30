@@ -6,7 +6,7 @@
 //   · Panel de la comunidad (recuentos) y el atleta de la semana.
 //   · Moderación: silenciar, palabras filtradas, modo lento y lo retenido.
 import { useState } from 'preact/hooks';
-import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Cargando, Siluetas, descargar } from './comunes.jsx';
+import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Cargando, Siluetas, descargar, Avatar } from './comunes.jsx';
 import { HojaProgramar } from './Programar.jsx';
 import {
   eventosProximos, estadoEvento, plazasLibres, datosICSEvento, quienes, textoDestacado, SILENCIOS, MODOS_LENTO, MAX_TITULO_EVENTO, MAX_LUGAR_EVENTO,
@@ -31,10 +31,21 @@ function DiaEvento({ e }) {
     </span>
   );
 }
-// Un enlace (si el sitio es una dirección web) o el texto del sitio
+// Un enlace (si el sitio es una dirección web) o el texto del sitio. (belleza 28) Un sitio de verdad lleva al lado un mapa
+// dibujado en pequeño, como la hoja de calendario de la fecha (es solo un dibujo: no busca el sitio en ningún mapa)
+const MiniMapa = () => (
+  <svg class="ev-mapa" viewBox="0 0 28 28" aria-hidden="true">
+    <rect class="em-fondo" x="0.5" y="0.5" width="27" height="27" rx="6" />
+    <path class="em-calle" d="M0 10.5h28M9 0v28M0 21c6-1 10-6 16-6s8 3 12 2" />
+    <path class="em-pin" d="M18.5 4.5a4.5 4.5 0 0 1 4.5 4.5c0 3.4-4.5 8-4.5 8S14 12.4 14 9a4.5 4.5 0 0 1 4.5-4.5z" />
+    <circle class="em-punto" cx="18.5" cy="9" r="1.5" />
+  </svg>
+);
 function Lugar({ lugar }) {
   const url = /^https?:\/\/\S+$/i.test(String(lugar || '').trim()) ? String(lugar).trim() : null;
-  return url ? <a href={url} target="_blank" rel="noopener noreferrer" class="ev-lugar">{url.replace(/^https?:\/\//, '')}</a> : <span class="ev-lugar">{lugar}</span>;
+  return url
+    ? <span class="peq secundario ev-donde"><Icono n="enlace" /> <a href={url} target="_blank" rel="noopener noreferrer" class="ev-lugar">{url.replace(/^https?:\/\//, '')}</a></span>
+    : <span class="peq secundario ev-donde ev-donde-sitio"><MiniMapa /> <span class="ev-lugar">{lugar}</span></span>;
 }
 
 // La tarjeta de un evento (en el muro y en su hoja): cuándo, dónde, quién va, «Me apunto» / «No voy» y «Añadir al calendario».
@@ -71,11 +82,17 @@ export function TarjetaEvento({ e, coach = false, alCambiar, alEditar = null }) 
           <span class="mini le-k">{estado === 'cancelado' ? (e.propuestaPor ? 'Quedada cancelada' : 'Evento cancelado') : estado === 'pasado' ? (e.propuestaPor ? 'Quedada pasada' : 'Evento pasado') : e.propuestaPor ? `Quedada de ${mia ? 'ti' : e.propuestaPor}` : 'Evento del equipo'}</span>
           <strong class="ev-titulo">{e.titulo}</strong>
           <span class="peq secundario"><Icono n="calendario" /> {cuandoEvento(e)}</span>
-          <span class="peq secundario ev-donde"><Icono n="enlace" /> <Lugar lugar={e.lugar} /></span>
+          <Lugar lugar={e.lugar} />
         </div>
       </div>
       {e.descripcion && <p class="peq post-texto">{e.descripcion}</p>}
       <div class="ev-quien">
+        {e.van.length > 0 && (
+          <span class="ev-caras" aria-hidden="true">
+            {e.van.slice(0, 4).map((n, i) => <Avatar key={i} nombre={n} clase="ev-cara" />)}
+            {e.van.length > 4 && <span class="ev-caras-mas num">+{e.van.length - 4}</span>}
+          </span>
+        )}
         {e.van.length || (coach && e.noVan.length)
           ? <button type="button" class="btn-texto mini" onClick={() => setVerQuien(true)}>{e.van.length ? `${e.van.length === 1 ? 'Va' : 'Van'} ${quienes(e.van, 3)}` : 'Nadie va todavía'}</button>
           : <span class="mini terciario">Aún no se ha apuntado nadie</span>}

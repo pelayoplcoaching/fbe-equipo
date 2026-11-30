@@ -21,7 +21,8 @@
 .historia,
 :root[data-gimnasio] .sesion-vista,
 :root[data-gimnasio] .temporizador,
-.hoja-dialogo {
+.hoja-dialogo,
+.post-pizarra:not(#n) {
   --anillo: inset 0 0 0 1px var(--linea);
   --anillo-suave: inset 0 0 0 1px var(--borde);
   --anillo-acento: inset 0 0 0 2px var(--morado);
