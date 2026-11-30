@@ -104,8 +104,10 @@ export async function probarRevisarAncho({ navegador, check, base = 'http://loca
   const v3 = await caja(t.locator('.revdos-ver'));
   const c3 = await caja(t.locator('.revdos-corregir .correccion').first());
   check(tc.w >= fila.w - 4 && v3.r <= c3.x && c3.y < v3.b, `en la bandeja, el vídeo abierto ocupa toda la fila (${tc.w} px) con el vídeo a la izquierda y la corrección al lado`);
-  await t.locator('.revdos-corregir').evaluate((e) => e.scrollIntoView({ block: 'start' }));
-  await p.evaluate(() => window.scrollBy(0, 500));
+  // (desde la corrección misma: «.revdos-corregir» no tiene caja en esta vista y scrollIntoView no hacía nada, así que
+  // dónde acababa dependía de lo que hubiera encima, y con la fecha del 31/10/2027 la columna se quedaba 40 px más abajo)
+  await t.locator('.revdos-corregir .correccion').first().evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await p.evaluate(() => window.scrollBy({ top: 500, behavior: 'instant' }));
   await p.waitForTimeout(400);
   const v4 = await caja(t.locator('.revdos-ver'));
   const e4 = await caja(t.locator('.revdos-ver .hilo-escribir'));
