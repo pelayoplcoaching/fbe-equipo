@@ -19,8 +19,7 @@
 .compositor-alt:not(#n) { gap: var(--esp-4); }
 
 /* Notas de voz: en un comentario, el reproductor no ocupa mas que el texto; al grabar, el panel del chat con su aire */
-.voz-equipo:not(#n) { margin-top: var(--esp-4); max-width: 100%; }
-.voz-equipo:not(#n) .voz { min-width: 0; max-width: 320px; }
+.voz-equipo:not(#n) { margin-top: var(--esp-4); width: min(320px, 100%); }
 .voz-equipo-grabar:not(#n) { padding: var(--esp-8); border-radius: var(--r-14); background: var(--hoja-2); }
 
 /* Los videos del canal: la lista para elegir, el elegido en el compositor y el de la publicacion */
