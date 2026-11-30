@@ -1,0 +1,113 @@
+# App de iPhone: compilar firmada y subirla a TestFlight (App Store Connect). Se lanza a mano (Actions → «App de iPhone
+# (TestFlight)» → Run workflow, en la rama app-ios). Firma automática con la clave de API de App Store Connect: Xcode crea
+# el certificado y el perfil en la nube, sin Mac ni llavero propios.
+# Secretos (Settings → Secrets and variables → Actions; los pone Pelayo, nunca en el chat):
+#   APPLE_TEAM_ID              el Team ID (developer.apple.com → Membership)
+#   ASC_KEY_ID                 el identificador de la clave de API (App Store Connect → Usuarios y acceso → Integraciones)
+#   ASC_ISSUER_ID              el Issuer ID que sale en esa misma página
+#   ASC_KEY                    el contenido del archivo .p8 de esa clave (con sus líneas BEGIN y END). Acceso «Admin»: con
+#                              menos, Apple no deja crear el certificado de distribución desde aquí.
+# O bien: subir la rama app-ios-testflight (git push origin app-ios:app-ios-testflight).
+# El número de compilación es el de esta ejecución (cada subida a TestFlight necesita uno nuevo); la versión que se ve en la
+# tienda, la de nativa/package.json («version»).
+name: App de iPhone (TestFlight)
+
+on:
+  workflow_dispatch:
+  # (también al subir la rama app-ios-testflight: así se puede lanzar sin que el archivo esté en main)
+  push:
+    branches: ['app-ios-testflight']
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - name: ¿Están las claves de Apple?
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        shell: bash
+        run: |
+          falta=""
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY; do [ -n "${!v}" ] || falta="$falta $v"; done
+          if [ -n "$falta" ]; then
+            echo "::error::Faltan los secretos de Apple:$falta. Ponlos en Settings → Secrets and variables → Actions (pasos en nativa/LEEME.md)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: El Xcode más nuevo del Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$ultimo"
+          xcodebuild -version
+      - name: La web (dist)
+        run: npm ci && npm run build
+      - name: Capacitor (plugins y copia de la web)
+        working-directory: nativa
+        run: npm ci && npx cap sync ios
+      - name: La clave de API, en un archivo temporal
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+      - name: Compilar firmada (archivo .xcarchive)
+        working-directory: nativa/ios/App
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('../../package.json').version")"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/FBEEquipo.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            archive 2>&1 | tail -n 80
+      - name: Subirla a App Store Connect (TestFlight)
+        working-directory: nativa/ios/App
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed "s/__EQUIPO__/$APPLE_TEAM_ID/" ../../exportar-testflight.plist > "$RUNNER_TEMP/exportar.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/FBEEquipo.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/exportar.plist" -exportPath "$RUNNER_TEMP/exportada" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tail -n 60
+          echo "Subida. En unos minutos sale en App Store Connect → TestFlight (Apple la procesa antes de dejar probarla)."
+      - name: Borrar la clave
+        if: always()
+        shell: bash
+        run: rm -rf "$RUNNER_TEMP/asc"

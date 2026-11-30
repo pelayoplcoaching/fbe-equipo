@@ -229,6 +229,15 @@ console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scr
     'con todos los archivos de la web (index.html y config.js incluidos) y su huella sha256');
 }
 
+console.log('Subir a TestFlight (.github/workflows/ios-testflight.yml)');
+{
+  const wf = leer('.github/workflows/ios-testflight.yml'), ex = leer('nativa/exportar-testflight.plist'), pk = JSON.parse(leer('nativa/package.json'));
+  check(['APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY'].every((v) => wf.includes(`secrets.${v}`)) && wf.includes('-allowProvisioningUpdates') && wf.includes('CODE_SIGN_STYLE=Automatic') && wf.includes('rm -rf "$RUNNER_TEMP/asc"'),
+    'firma automática con la clave de API (de los secretos), y la clave se borra al acabar');
+  check(ex.includes('<string>app-store-connect</string>') && ex.includes('<string>upload</string>') && /^\d+\.\d+\.\d+$/.test(pk.version) && wf.includes('CURRENT_PROJECT_VERSION="${{ github.run_number }}"'),
+    'se sube directa a App Store Connect, con la versión de la tienda y un número de compilación nuevo cada vez');
+}
+
 console.log('Cómo va enchufado');
 {
   const hap = leer('web/src/ui/hapticos.js'), aul = leer('web/src/ui/aullido.js'), voz = leer('web/src/ui/aullido-voz.js'), aj = leer('web/src/ui/Ajustes.jsx');

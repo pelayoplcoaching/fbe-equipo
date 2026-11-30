@@ -56,6 +56,19 @@ La misma web de `dist/` dentro de una carcasa nativa hecha con Capacitor 8. Esta
 - Todo lo de la app va en trozos que la web nunca pide; en el arranque solo están las comprobaciones (`test/nativo.test.mjs`
   y el presupuesto de `test/compila.test.mjs`).
 
+## Subir a TestFlight (cuando esté la cuenta de Apple)
+
+`.github/workflows/ios-testflight.yml` compila la app firmada y la sube a App Store Connect, sin Mac propio: firma
+automática con una clave de API (Xcode crea en la nube el certificado y el perfil). Se lanza al subir la rama
+`app-ios-testflight` (`git push origin app-ios:app-ios-testflight`) o, cuando el archivo esté en main, a mano desde Actions.
+1. Pelayo, en App Store Connect: crea la app («FBE Equipo», identificador `com.fuerzabasadaenevidencia.equipo`) y, en
+   Usuarios y acceso → Integraciones → App Store Connect API, una clave con acceso **Admin**. Descarga el `.p8` (solo una
+   vez) y apunta su Key ID y el Issuer ID.
+2. En GitHub (Settings → Secrets and variables → Actions): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` y `ASC_KEY` (todo
+   el contenido del `.p8`). Sin ellos, el primer paso dice cuáles faltan y para.
+3. Cada subida lleva como número de compilación el de la ejecución; la versión de la tienda es la de `package.json` de esta
+   carpeta (1.0.0). Apple la procesa unos minutos y sale en TestFlight.
+
 ## Pendiente
 
 - Con la cuenta de Apple de Pelayo: firma, capacidades (Salud y avisos) en el identificador, TestFlight y clave de avisos.
