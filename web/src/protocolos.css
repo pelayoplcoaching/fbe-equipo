@@ -37,8 +37,8 @@
 .prot-estado:not(#n) { border-color: var(--morado); }
 .prot-dias:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-6); }
 .prot-dia:not(#n) { display: grid; place-items: center; aspect-ratio: 1; max-width: var(--esp-40); justify-self: center; width: 100%; border-radius: 50%; border: var(--filo-fino) solid var(--linea); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 650; }
-.prot-dia:not(#n)[data-hecho] { border-color: var(--morado); background: var(--morado); color: var(--sobre-morado); }
-.prot-dia:not(#n)[data-hoy]:not([data-hecho]) { border: var(--filo-fuerte) dashed var(--morado); color: var(--morado); }
+.prot-dia:not(#n)[data-marcado] { border-color: var(--morado); background: var(--morado); color: var(--sobre-morado); }
+.prot-dia:not(#n)[data-hoy]:not([data-marcado]) { border: var(--filo-fuerte) dashed var(--morado); color: var(--morado); }
 .prot-hecho:not(#n) { display: inline-flex; justify-content: center; align-items: center; gap: var(--esp-6); width: 100%; min-height: var(--esp-48); }
 .prot-hecho:not(#n) svg { width: var(--ico-18); height: var(--ico-18); }
 .prot-hecho:not(#n)[aria-pressed="true"] { border-color: var(--morado); background: var(--morado-suave); color: var(--morado); }
@@ -106,4 +106,216 @@
   .prot-tarjeta:not(#n) { transition: transform var(--mov-rapido) ease; }
   .prot-tarjeta:not(#n):active { transform: scale(0.98); }
   .prot-dia:not(#n) { transition: background-color var(--mov-rapido) ease, color var(--mov-rapido) ease; }
+}
+
+/* ======================================================================================================================
+   MEJORAS (2/12/2026): 50 de belleza (V1-V50). Mismas reglas que arriba: :not(#n), solo tokens, y todo lo que se mueve,
+   dentro de "sin reducir movimiento" (V49). Las 20 de funcionamiento estan en ui/Protocolos.jsx (F1-F20).
+   ====================================================================================================================== */
+
+/* V1 La ilustracion de arriba, con sombra y un velo abajo que la funde con la pagina */
+.prot-portada:not(#n) { position: relative; box-shadow: var(--sombra-tarjeta); }
+.prot-portada:not(#n)::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(var(--oklab,) to top,  var(--acento-a22), transparent); pointer-events: none; }
+/* V17 la de la ficha, con las esquinas algo mas grandes */
+.prot-portada-ficha:not(#n) { border-radius: var(--r-16); }
+
+/* V8 La entrada de la portada, con su escudo */
+.prot-intro:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; margin: 0; line-height: 1.45; text-wrap: pretty; }
+
+/* V2 Cuantos hay en cada seccion: una pastilla sobre la ilustracion */
+.prot-tarjeta-img:not(#n) { position: relative; overflow: hidden; }
+.prot-insignia:not(#n) { position: absolute; left: var(--esp-8); bottom: var(--esp-8); box-shadow: var(--sombra); backdrop-filter: blur(6px); }
+.prot-insignia:not(#n)[data-vacia] { background: var(--hoja); color: var(--tinta-2); }
+/* V14 un velo suave bajo cada ilustracion de tarjeta (la pastilla se lee mejor) */
+.prot-tarjeta-img:not(#n)::after { content: ""; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(var(--oklab,) to top,  var(--acento-a16), transparent); pointer-events: none; }
+/* V3 Las secciones que aun no tienen ninguno, apagadas */
+.prot-tarjeta:not(#n)[data-vacia] .prot-img { filter: saturate(.35) brightness(.92); }
+.prot-tarjeta:not(#n)[data-vacia] .prot-tarjeta-txt strong { color: var(--tinta-2); }
+/* el nombre de la seccion con su icono */
+.prot-tarjeta-txt:not(#n) strong { display: inline-flex; align-items: center; gap: var(--esp-6); text-wrap: balance; }
+
+/* V15 «Nuevo»: una cinta dorada arriba a la derecha */
+.prot-nuevo:not(#n) { position: absolute; top: var(--esp-8); right: var(--esp-8); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--oro); color: var(--negro); font-size: var(--letra-11); font-weight: 700; letter-spacing: .02em; box-shadow: var(--sombra); }
+
+/* (F20) Por donde empezar: la tarjeta del primero, con su miniatura */
+.prot-empieza:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); width: 100%; padding: var(--esp-10); border: var(--filo-fino) solid var(--acento-a30); border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 135deg,  var(--acento-a8), var(--hoja) 70%); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
+.prot-empieza-img:not(#n) { display: block; width: var(--esp-48); height: var(--esp-48); overflow: hidden; border-radius: var(--r-10); background: var(--hoja-2); }
+.prot-empieza-et:not(#n) { color: var(--morado); font-weight: 700; }
+
+/* V9 (F14) Los activados: cabecera con el anillo de la semana */
+.prot-activos:not(#n) { border-color: var(--acento-a30); }
+.prot-activos-cab:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-12); }
+.prot-anillo:not(#n) { position: relative; display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); }
+.prot-anillo-svg:not(#n) { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.prot-anillo-fondo:not(#n) { fill: none; stroke: var(--hoja-3); stroke-width: 3.5; }
+.prot-anillo-valor:not(#n) { fill: none; stroke: var(--morado); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: calc(var(--f, 0) * 100) 100; }
+.prot-anillo:not(#n)[data-lleno] .prot-anillo-valor { stroke: var(--oro); }
+.prot-anillo:not(#n) .prot-num { position: relative; font-size: var(--letra-13); font-weight: 700; font-variant-numeric: tabular-nums; }
+.prot-pct:not(#n) { font-size: var(--letra-10); font-weight: 600; color: var(--tinta-2); }
+/* V7 cada activado con el icono de su seccion en un circulo; V6 y sus siete dias en puntos */
+.prot-fila-activa:not(#n) { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-10); }
+.prot-fila-ico:not(#n) { display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); border-radius: 50%; background: var(--acento-a12); }
+.prot-fila-ico:not(#n)[data-ok] { background: var(--ok-suave); }
+.prot-puntos:not(#n) { display: flex; gap: var(--esp-4); margin-top: var(--esp-2); }
+.prot-puntos:not(#n) i { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; background: var(--hoja-3); }
+.prot-puntos:not(#n) i[data-hecho] { background: var(--morado); }
+.prot-puntos:not(#n) i[data-hoy]:not([data-hecho]) { background: transparent; border: var(--filo-medio) solid var(--morado); }
+
+/* V11 El sello, con su icono; V12 la tarjeta activada, con su filo verde; V13 y su recordatorio */
+.prot-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.prot-tarjeta-larga:not(#n)[data-activo] { border-color: var(--ok-borde); border-left: var(--filo-marca) solid var(--ok); }
+.prot-tarjeta-aviso:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); font-variant-numeric: tabular-nums; }
+/* V23 la racha, en oro */
+.prot-chip-racha:not(#n) { background: var(--oro-suave); color: var(--oro-texto); border-color: transparent; }
+
+/* V16 Una seccion aun vacia: con su borde de espera */
+.prot-pronto:not(#n) { border: var(--filo-medio) dashed var(--acento-a30); background: var(--acento-a4); }
+
+/* V39 Volver, como pastilla; y Compartir, a la derecha */
+.prot-ficha-barra:not(#n) { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-8); }
+.prot-volver:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); justify-self: start; padding: var(--esp-6) var(--esp-12) var(--esp-6) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); }
+.prot-compartir:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+
+/* V18 La frase de entrada, como una cita con su filo morado */
+.prot-entrada:not(#n) { padding-left: var(--esp-12); border-left: var(--filo-marca) solid var(--morado); font-weight: 560; text-wrap: balance; }
+/* V19 El sello, en su recuadro */
+.prot-sello:not(#n) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+
+/* V25 (F8) El indice de la ficha: pastillas en fila que se deslizan */
+.prot-indice:not(#n) { display: flex; gap: var(--esp-6); overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--esp-4)); padding: var(--esp-2) var(--esp-4); scroll-snap-type: x proximity; mask-image: linear-gradient(var(--oklab,) to right,  transparent, var(--negro) var(--esp-12), var(--negro) calc(100% - var(--esp-24)), transparent); }
+.prot-indice:not(#n)::-webkit-scrollbar { display: none; }
+.prot-indice-b:not(#n) { flex: none; scroll-snap-align: start; min-height: var(--esp-40); padding: var(--esp-6) var(--esp-14); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-14); font-weight: 600; cursor: pointer; }
+.prot-parte:not(#n) > h2, .prot-parte-cab:not(#n) > h2 { scroll-margin-top: var(--esp-24); }
+
+/* V20 Lo tuyo: un degradado suave y su cabecera con icono */
+.prot-estado:not(#n) { background: linear-gradient(var(--oklab,) 160deg,  var(--acento-a8), var(--hoja) 55%); box-shadow: var(--sombra-tarjeta); }
+.prot-estado-cab:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); }
+.prot-estado-ico:not(#n) { display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); border-radius: 50%; background: var(--ok-suave); color: var(--ok); }
+/* (F6) el proximo recordatorio; (F7) y si no le va a llegar */
+.prot-proximo:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; font-variant-numeric: tabular-nums; }
+.prot-problema:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6) var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); }
+.prot-problema:not(#n) p { margin: 0; }
+.prot-problema-b:not(#n) { grid-column: 2; justify-self: start; }
+
+/* V21 (F3) Los dias: ahora botones; el de hoy con su anillo; V42 la semana completa, en oro */
+.prot-dia:not(#n) { padding: 0; font: inherit; font-size: var(--letra-12); font-weight: 650; cursor: pointer; }
+.prot-dia:not(#n):disabled { cursor: default; opacity: var(--op-deshabilitado); }
+.prot-dia:not(#n)[data-marcado] { box-shadow: var(--sombra); }
+.prot-dia:not(#n)[data-llena] { border-color: var(--oro); background: var(--oro); color: var(--negro); }
+
+/* V24 (F2) Sus ultimas 5 semanas: una rejilla de cuadraditos */
+.prot-mapa:not(#n) { display: grid; gap: var(--esp-6); padding-top: var(--esp-8); border-top: var(--filo-fino) solid var(--linea); }
+.prot-mapa-cab:not(#n) { display: flex; justify-content: space-between; gap: var(--esp-8); }
+.prot-mapa-cab:not(#n) .prot-num { font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.prot-mapa-rejilla:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-4); max-width: calc(var(--esp-24) * 8); }
+.prot-mapa-letra:not(#n) { font-size: var(--letra-10); font-weight: 600; text-align: center; color: var(--tinta-3); }
+.prot-mapa-dia:not(#n) { aspect-ratio: 1; border-radius: var(--r-4); background: var(--hoja-3); }
+.prot-mapa-dia:not(#n)[data-fuera] { background: transparent; border: var(--filo-fino) dashed var(--linea); }
+.prot-mapa-dia:not(#n)[data-hecho] { border: 0; background: var(--morado); }
+.prot-mapa-dia:not(#n)[data-hoy] { box-shadow: var(--anillo-acento); }
+
+/* V26 Los titulos de cada parte, con su icono */
+.prot-h:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-h:not(#n):focus { outline: none; }
+.prot-parte-cab:not(#n) { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-8); }
+.prot-todas:not(#n) { flex: none; }
+
+/* V27 Los pasos, unidos por una linea; V28 su numero, con degradado */
+.prot-pasos:not(#n) > li::before { background: linear-gradient(var(--oklab,) 135deg,  var(--morado), var(--acento-a70)); color: var(--sobre-morado); box-shadow: var(--sombra); }
+.prot-pasos:not(#n) > li:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--esp-28) / 2 - var(--filo-medio) / 2); top: calc(var(--esp-28) + var(--esp-4)); bottom: calc(-1 * var(--esp-10) + var(--esp-4)); width: var(--filo-medio); border-radius: var(--r-2); background: var(--acento-a22); }
+
+/* V29 Por que funciona, en su recuadro lila */
+.prot-porque:not(#n) { margin: 0; padding: var(--esp-14); border: var(--filo-fino) solid var(--acento-a16); border-radius: var(--r-14); background: var(--acento-a4); line-height: 1.55; text-wrap: pretty; }
+
+/* V30 La pregunta abierta, resaltada; V31 y su titulo al pasar por encima */
+.prot-duda:not(#n)[open] { background: var(--acento-a4); margin: 0 calc(-1 * var(--esp-8)); padding: 0 var(--esp-8); border-radius: var(--r-10); }
+.prot-duda:not(#n)[open] > summary { color: var(--morado); }
+.prot-duda:not(#n)[open] > summary::after { background: var(--morado); color: var(--sobre-morado); }
+@media (hover: hover) { .prot-duda:not(#n) > summary:hover { color: var(--morado); } }
+
+/* V32 Cuando consultar antes: con su filo de aviso y el icono en un circulo */
+.prot-consulta:not(#n) { border-left: var(--filo-marca) solid var(--aviso); align-items: center; }
+.prot-consulta-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: 50%; background: var(--hoja); }
+
+/* V34 Para escuchar: el color de cada sitio; V35 y el icono en un circulo */
+.prot-escucha:not(#n) { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-10); }
+.prot-escucha-ico:not(#n) { display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); border-radius: 50%; background: var(--acento-a12); }
+.prot-escucha-ico:not(#n)[data-p="spotify"] { background: var(--ok-suave); }
+.prot-escucha-ico:not(#n)[data-p="youtube"] { background: var(--alerta-suave); }
+.prot-escucha-ico:not(#n)[data-p="ivoox"] { background: var(--aviso-suave); }
+
+/* V33 Las fuentes, numeradas en su pastilla */
+.prot-fuentes:not(#n) { counter-reset: prot-fuente; }
+.prot-fuentes:not(#n) > li { position: relative; padding-left: calc(var(--esp-28) + var(--esp-6)); counter-increment: prot-fuente; line-height: 1.4; }
+.prot-fuentes:not(#n) > li::before { content: counter(prot-fuente); position: absolute; left: 0; top: 0; display: grid; place-items: center; min-width: var(--esp-24); height: var(--esp-20); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-11); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* V36 La tira de tres: cada texto en su pastilla; V37 y las ilustraciones de apoyo, con sombra */
+.prot-cielo-txt:not(#n) { padding: var(--esp-4) var(--esp-6); border-radius: var(--r-6); background: var(--hoja-2); text-align: center; }
+.prot-cielo:not(#n) .prot-img { border: var(--filo-fino) solid var(--linea); }
+.prot-apoyo:not(#n) { box-shadow: var(--sombra-tarjeta); }
+
+/* V38 (F10) El siguiente de su seccion */
+.prot-siguiente:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); width: 100%; padding: var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
+.prot-siguiente-img:not(#n) { display: block; width: calc(var(--esp-48) * 1.6); aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-10); background: var(--hoja-2); }
+
+/* V40 (F12) La hoja de activar: la hora grande y centrada, y las horas rapidas */
+.prot-hoja:not(#n) .prot-hora { text-align: center; font-weight: 650; letter-spacing: .02em; }
+.prot-atajos:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.prot-atajo:not(#n) { min-height: var(--esp-40); padding: var(--esp-6) var(--esp-14); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.prot-atajo:not(#n)[aria-pressed="true"] { border-color: var(--morado); background: var(--morado-suave); color: var(--morado); }
+.prot-cambia:not(#n) { display: flex; align-items: center; gap: var(--esp-6); margin: 0; }
+/* V41 Como le llegara el aviso: dibujado como una notificacion */
+.prot-aviso-muestra:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-16); background: var(--hoja-2); box-shadow: var(--sombra-tarjeta); }
+.prot-aviso-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: var(--r-10); background: var(--morado); color: var(--sobre-morado); }
+.prot-aviso-arriba:not(#n) { display: flex; justify-content: space-between; gap: var(--esp-8); }
+
+/* V43 La tarjeta de Hoy: el sol en un aro que se llena con lo hecho */
+.prot-hoy-cab:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); }
+.prot-hoy-aro:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: 50%; background: conic-gradient(var(--morado) calc(var(--f, 0) * 1turn), var(--hoja-3) 0); }
+.prot-hoy-aro:not(#n)::before { content: ""; grid-area: 1 / 1; width: calc(100% - var(--esp-6)); height: calc(100% - var(--esp-6)); border-radius: 50%; background: var(--hoja); }
+/* V44 lo hecho, en verde y la tarjeta entera cuando estan todos */
+.tarjeta-protocolos:not(#n)[data-todos] { border-color: var(--ok-borde); }
+.prot-hoy-aro:not(#n)[data-ok] { background: var(--ok); }
+/* (F16) V45 la hora del aviso de cada pendiente y su racha */
+.prot-hoy-extra:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-10); font-variant-numeric: tabular-nums; }
+.prot-hoy-extra:not(#n) > span { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.prot-hoy-racha:not(#n) { color: var(--oro-texto); font-weight: 600; }
+
+/* V46 En la ficha del coach: su racha y sus 5 semanas, y lo que probo */
+.prot-coach-mas:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-10); }
+.prot-coach-mas:not(#n) > span { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.prot-coach-racha:not(#n) { color: var(--oro-texto); font-weight: 600; }
+.prot-coach-antes:not(#n) { margin: var(--esp-8) 0 0; }
+
+/* V48 Un anillo de foco igual para todo lo nuevo */
+.prot-dia:not(#n):focus-visible, .prot-indice-b:not(#n):focus-visible, .prot-atajo:not(#n):focus-visible, .prot-empieza:not(#n):focus-visible,
+.prot-siguiente:not(#n):focus-visible, .prot-todas:not(#n):focus-visible, .prot-volver:not(#n):focus-visible, .prot-compartir:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+
+/* V50 Las cifras, a la misma anchura; los titulos, repartidos */
+.prot-num:not(#n) { font-variant-numeric: tabular-nums; }
+.prot-siguiente:not(#n) strong, .prot-empieza:not(#n) strong { text-wrap: balance; }
+
+/* V47 En oscuro: el velo de las ilustraciones algo mas presente y el degradado de lo tuyo mas suave */
+:root[data-theme="dark"] .prot-portada:not(#n)::after { background: linear-gradient(var(--oklab,) to top,  var(--acento-a30), transparent); }
+:root[data-theme="dark"] .prot-estado:not(#n) { background: linear-gradient(var(--oklab,) 160deg,  var(--acento-a12), var(--hoja) 60%); }
+
+/* V4, V5, V10, V21, V22, V44 y V49: lo que se mueve, solo sin "reducir movimiento" */
+@media (prefers-reduced-motion: no-preference) {
+  .prot-secciones:not(#n) > li, .prot-lista-larga:not(#n) > li { animation: historia-entra var(--mov-lento) var(--curva-llega) both; animation-delay: calc(var(--i, 0) * .04s); }
+  .prot-img:not(#n) { transition: transform var(--mov-lento) var(--curva-casa); }
+  .prot-empieza:not(#n), .prot-siguiente:not(#n), .prot-indice-b:not(#n), .prot-atajo:not(#n) { transition: transform var(--mov-rapido) ease, border-color var(--mov-rapido) ease; }
+  .prot-empieza:not(#n):active, .prot-siguiente:not(#n):active, .prot-atajo:not(#n):active, .prot-dia:not(#n):active:not(:disabled) { transform: scale(.97); }
+  .prot-dia:not(#n)[data-hoy] { animation: latido var(--mov-pausado) var(--curva-casa) 2; }
+  .prot-hecho:not(#n)[aria-pressed="true"] svg { animation: check-pop var(--mov-medio) var(--curva-rebote); }
+  [aria-pressed="true"] > .prot-marca:not(#n) { animation: check-pop var(--mov-medio) var(--curva-rebote); }
+  .prot-hoy-aro:not(#n) { transition: background var(--mov-lento) ease; }
+  .prot-anillo-valor:not(#n) { transition: stroke-dasharray var(--mov-lento) var(--curva-casa); }
+  .prot-duda:not(#n) > summary::after { transition: transform var(--mov-medio) var(--curva-casa), background-color var(--mov-medio) ease; }
+  .prot-duda:not(#n)[open] > summary::after { transform: rotate(180deg); }
+  @media (hover: hover) {
+    .prot-tarjeta:not(#n):hover { transform: translateY(-2px); box-shadow: var(--sombra-alta); }
+    .prot-tarjeta:not(#n):hover .prot-img { transform: scale(1.04); }
+    .prot-empieza:not(#n):hover, .prot-siguiente:not(#n):hover { border-color: var(--morado); }
+    .prot-indice-b:not(#n):hover, .prot-atajo:not(#n):hover { border-color: var(--morado); }
+  }
 }

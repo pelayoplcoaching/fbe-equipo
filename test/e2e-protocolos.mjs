@@ -19,6 +19,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errores.push(`${m.text()} ${m.location()?.url || ''}`); });
   async function revisar(paso) {
+    // (para repasar el diseño: FBE_CAPTURAS=<carpeta> guarda una captura de cada paso)
+    if (process.env.FBE_CAPTURAS) await p.screenshot({ path: `${process.env.FBE_CAPTURAS}/${paso.replace(/[^a-z0-9áéíóúñ]+/gi, '-')}.png`, fullPage: true }).catch(() => {});
     const vista = p.viewportSize()?.width || 390;
     const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
     if (ancho > vista) errores.push(`${paso}: la página se desborda en horizontal (${ancho} > ${vista})`);
@@ -109,7 +111,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(await estado.locator('.prot-dia').count() === 7 && /07:15/.test(await estado.textContent()), 'en la ficha: activado, su recordatorio y los 7 días de la semana');
     await estado.getByRole('button', { name: 'Marcar hecho hoy' }).click();
     await estado.getByRole('button', { name: 'Hecho hoy' }).waitFor();
-    check(await estado.locator('.prot-dia[data-hecho]').count() === 1 && await estado.locator('.prot-dia[data-hecho][data-hoy]').count() === 1, 'lo marca hoy: se ve al momento en su semana');
+    check(await estado.locator('.prot-dia[data-marcado]').count() === 1 && await estado.locator('.prot-dia[data-marcado][data-hoy]').count() === 1, 'lo marca hoy: se ve al momento en su semana');
     await revisar('activado y marcado');
 
     // ---------------------------------------------------------------- En Hoy
@@ -122,6 +124,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await tarjeta.locator('.suplemento-fila').first().click();
     await tarjeta.getByText('Hecho por hoy').waitFor();
     check(true, 'se desmarca y se vuelve a marcar con un toque');
+    check(await toast('¡Todos los de hoy, hechos!'), '(mejoras) al marcar el último de hoy, lo celebra');
     await tarjeta.scrollIntoViewIfNeeded();
     await revisar('la tarjeta de Hoy');
     await tarjeta.getByRole('button', { name: 'Ver «Luz natural por la mañana»' }).click();
@@ -177,6 +180,10 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const hora4 = hoja4.getByLabel('¿A qué hora te acuestas?');
     check(await hora4.inputValue() === '23:30' && /Recordatorio a las 21:30 \(dos horas antes de acostarte\)/.test(await hoja4.textContent()) && !/Hoy (amanece|se pone)/.test(await hoja4.textContent()),
       'al activarlo: a qué hora te acuestas (23:30) y el recordatorio, dos horas antes');
+    const atajos4 = hoja4.locator('.prot-atajo');
+    check((await atajos4.allTextContents()).join() === '23:00,23:30,00:00,00:30' && /Te toca: Luz baja por la noche/.test(await hoja4.textContent()), '(mejoras) las horas rápidas y el aviso dibujado, como le llegará');
+    await atajos4.nth(2).click();
+    check(await hora4.inputValue() === '00:00' && /Recordatorio a las 22:00 \(dos horas antes/.test(await hoja4.textContent()), '(mejoras) una hora rápida cambia la hora y su recordatorio');
     await hora4.fill('01:00');
     check(/Recordatorio a las 23:00 \(dos horas antes de acostarte\)/.test(await hoja4.textContent()), 'si te acuestas a la 1:00, a las 23:00 (da la vuelta a la medianoche)');
     await hoja4.getByRole('button', { name: 'Activar', exact: true }).click();
@@ -187,6 +194,36 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(await hoja5.getByLabel('¿A qué hora te acuestas?').inputValue() === '01:00', 'al cambiarlo, vuelve a enseñar su hora de acostarse (la 1:00)');
     await hoja5.getByRole('button', { name: 'Cerrar' }).first().click().catch(() => p.keyboard.press('Escape'));
     await hoja5.waitFor({ state: 'detached' });
+
+    // ---------------------------------------------------------------- Las mejoras (2/12/2026)
+    const est3 = ficha3.locator('.prot-estado');
+    check(/Próximo recordatorio: (hoy|mañana) a las \d\d:\d\d/.test(await est3.textContent()) && await est3.locator('.prot-mapa-dia').count() === 35 && await est3.locator('.prot-mapa-dia[data-hecho]').count() === 0
+      && await est3.locator('button.prot-dia:not([disabled])').count() === 1, '(mejoras) lo suyo: el próximo recordatorio, sus 5 semanas y solo se toca hoy (lo activó hoy)');
+    await est3.locator('button.prot-dia[data-hoy]').click();
+    await est3.getByRole('button', { name: 'Hecho hoy' }).waitFor();
+    check(await est3.locator('.prot-mapa-dia[data-hecho]').count() === 1, '(mejoras) tocar el día lo marca, y se ve en sus 5 semanas');
+    await ficha3.getByRole('button', { name: 'Abrir todas' }).click();
+    check(await ficha3.locator('.prot-duda[open]').count() === 8, '(mejoras) abrir todas las preguntas de una vez');
+    await ficha3.getByRole('button', { name: 'Cerrar todas' }).click();
+    await ficha3.locator('.prot-indice').getByRole('button', { name: 'Fuentes' }).click();
+    check(await p.evaluate(() => document.activeElement?.id) === 'prot-fuentes-t', '(mejoras) el índice salta a cada parte (aquí, a las fuentes)');
+    await est3.getByRole('button', { name: 'Quitar' }).click();
+    const deshacer = p.locator('.toast .toast-accion', { hasText: 'Deshacer' });
+    await deshacer.waitFor();
+    await deshacer.click();
+    check(await toast('Vuelve a estar activado'), '(mejoras) quitarlo tiene «Deshacer»');
+    await est3.getByText('Lo tienes activado').waitFor();
+    check(/23:00/.test(await est3.textContent()), '(mejoras) y vuelve con su mismo recordatorio');
+    await ficha3.locator('.prot-siguiente').click();
+    await p.getByRole('heading', { name: 'Luz natural por la mañana', level: 1 }).waitFor();
+    check(true, '(mejoras) «Siguiente» lleva al siguiente de su sección (da la vuelta)');
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver' }).click();
+    await p.getByRole('button', { name: 'Todos los protocolos' }).click();
+    const act = p.locator('.prot-activos');
+    await act.waitFor();
+    check(/3 de 3/.test(await act.textContent()) && await act.locator('.prot-anillo').count() === 1 && await act.locator('.prot-fila-activa').count() === 3
+      && await p.locator('.prot-tarjeta[data-seccion="luz"] .prot-nuevo').count() === 0, '(mejoras) en la portada: los 3 activados con su anillo de la semana, y sin «Nuevo» (ya los ha abierto)');
+    await revisar('la portada de protocolos, con los tres activados');
 
     // ---------------------------------------------------------------- En oscuro
     await p.emulateMedia({ colorScheme: 'dark' });
@@ -214,6 +251,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.locator('.banda-modo-atleta').waitFor();
     await cerrarDialogos();
     await p.locator('nav.tabs .tab', { hasText: 'Protocolos' }).click();
+    await p.locator('.prot-empieza').waitFor({ timeout: 10000 });
+    check(/Luz natural por la mañana/.test(await p.locator('.prot-empieza').textContent()), '(mejoras) sin ninguno activado: «Por dónde empezar», con el primero');
     await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
     await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
     await p.locator('.prot-ficha').getByRole('button', { name: 'Activar', exact: true }).click();

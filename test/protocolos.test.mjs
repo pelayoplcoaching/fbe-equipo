@@ -145,6 +145,48 @@ console.log('\nPara escuchar mientras entrenas');
   check(jsx.includes('Para escuchar mientras entrenas') && jsx.includes('rel="noopener noreferrer"') && jsx.includes('Se abren fuera de la app.'), 'en la ficha, su apartado, con enlaces que se abren fuera');
 }
 
+console.log('\nLas 20 mejoras de funcionamiento (2/12/2026)');
+{
+  const H = '2026-12-02';
+  const d = { protocolos: [{ protocolo: 'luz-manana', activo: true, desde: '2026-11-25', aviso_hora: '07:30' }, { protocolo: 'luz-tarde', activo: true, desde: '2026-12-01', aviso_hora: '17:00' }],
+    hechos: ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02'].map((fecha) => ({ protocolo: 'luz-manana', fecha })).concat([{ protocolo: 'luz-tarde', fecha: '2026-12-01' }]) };
+  check(P.rachaProtocolo(d, 'luz-manana', H) === 4 && P.rachaProtocolo(d, 'luz-manana', '2026-12-03') === 4 && P.rachaProtocolo(d, 'luz-manana', '2026-12-04') === 0 && P.rachaProtocolo(d, 'luz-tarde', H) === 1,
+    '(F1) la racha: los días seguidos hasta hoy (o hasta ayer, si hoy aún no lo ha marcado)');
+  const h = P.historialProtocolo(d, 'luz-manana', H);
+  check(h.semanas.length === 5 && h.semanas.every((x) => x.length === 7) && h.semanas[4][0].fecha === '2026-11-30' && h.semanas[0][0].fecha === '2026-11-02' && h.hechos === 4 && h.posibles === 8
+    && h.semanas[4][2].hecho && h.semanas[4][3].futuro && h.semanas[3][1].antes, '(F2) sus 5 semanas, de lunes a domingo: lo hecho, lo que aún no ha llegado y lo de antes de activarlo (4 de 8 días)');
+  check(P.sePuedeMarcar(H, H) && P.sePuedeMarcar('2026-11-26', H) && !P.sePuedeMarcar('2026-11-25', H) && !P.sePuedeMarcar('2026-12-03', H) && !P.sePuedeMarcar('2026-11-30', H, '2026-12-01'),
+    '(F3) se marca a mano lo de la última semana (como la base) y nunca antes de activarlo');
+  const pm = P.protocoloPorId('luz-manana'), pb = P.protocoloPorId('luz-baja');
+  const st = (hoy, aviso = '21:30') => ({ activo: true, aviso, hoy });
+  check(P.proximoAviso(st(false), pb, H, '20:00').cuando === 'hoy' && P.proximoAviso(st(false), pb, H, '22:00').cuando === 'mañana' && P.proximoAviso(st(true), pb, H, '08:00').cuando === 'mañana'
+    && P.proximoAviso(st(false, '07:30'), pm, '2026-12-21', '06:00').hora === '08:34' && P.proximoAviso({ activo: true, aviso: null }, pb, H, '08:00') === null
+    && P.textoProximo({ cuando: 'hoy', hora: '21:30' }) === 'Próximo recordatorio: hoy a las 21:30', '(F6) el próximo recordatorio: hoy si aún no ha pasado y no lo ha marcado; si no, mañana (con el amanecer)');
+  check(P.avisoRecordatorios({ prefs: { desactivados: ['protocolos'] } }) === 'apagados' && P.avisoRecordatorios({ prefs: { desactivados: [] }, permiso: 'denied' }) === 'bloqueadas' && P.avisoRecordatorios({ prefs: { desactivados: [] }, permiso: 'granted' }) === null,
+    '(F7) si no le va a llegar: los avisos de protocolos apagados o las notificaciones bloqueadas');
+  check(P.atajosHora(pm).join() === '06:30,07:00,07:30,08:00' && P.atajosHora(pb).join() === '23:00,23:30,00:00,00:30', '(F12) las horas rápidas: media hora antes, la de siempre y media y una hora después');
+  const t = P.textoCompartir(pb);
+  check(t.startsWith('Luz baja por la noche\n\n') && t.includes('Cómo hacerlo:\n1. Dos o tres horas') && t.includes('5. El dormitorio') && !/huberman/i.test(t), '(F13) lo que se comparte: su nombre, su frase y sus pasos');
+  check(JSON.stringify(P.resumenSemana(d, H)) === JSON.stringify({ hechos: 5, posibles: 9 }), '(F14) su semana entre todos: los días marcados de los posibles, desde que activó cada uno');
+  check(P.siguienteProtocolo(pm).id === 'luz-tarde' && P.siguienteProtocolo(pb).id === 'luz-manana' && P.siguienteProtocolo(pm, [pm]) === null, '(F10) el siguiente de su sección, dando la vuelta');
+  check(P.primerProtocolo().id === 'luz-manana', '(F20) por dónde empezar: el primero con evidencia sólida');
+  const mem = new Map();
+  const leer = (k) => mem.get(k) ?? null, guardar = (k, v) => mem.set(k, v);
+  P.apuntarVisto('luz-baja', leer, guardar); P.apuntarVisto('luz-baja', leer, guardar);
+  check(P.protocolosVistos(leer).has('luz-baja') && P.protocolosVistos(leer).size === 1 && P.protocolosVistos(() => { throw new Error('x'); }).size === 0, '(F19) «Nuevo» hasta que lo abre (en el móvil; sin almacenamiento, no se rompe)');
+  const tres = { protocolos: ['luz-manana', 'luz-tarde', 'luz-baja'].map((protocolo) => ({ protocolo, activo: true })), hechos: [] };
+  check(P.llenoDe(d, 'luz-baja') === null && P.llenoDe(tres, 'luz-baja') === null && P.llenoDe(tres, 'otro').length === 3, '(F5) al llegar a 3, los que puede cambiar por el nuevo');
+  const jsx = lee('web/src/ui/Protocolos.jsx'), hoy = lee('web/src/ui/TarjetaProtocolos.jsx'), coach = lee('web/src/ui/coach/ProtocolosCoach.jsx');
+  check(jsx.includes("useAtras(!!sec,") && jsx.includes("texto: 'Deshacer'") && jsx.includes('navigator.share') && jsx.includes("aviso('Copiado: pégalo donde quieras')") && jsx.includes('Abrir todas')
+    && jsx.includes('Cambiar uno por este') && jsx.includes('Por dónde empezar') && jsx.includes('Tus últimas 5 semanas') && jsx.includes("vibrar(hecho ? 'hecho' : 'elegir'"),
+    'en la ficha: «atrás», deshacer, compartir, abrir todas, cambiar uno por otro, por dónde empezar, sus 5 semanas y su toque');
+  check(hoy.includes("vibrar(ultimo ? 'celebrar'") && hoy.includes('¡Todos los de hoy, hechos!') && hoy.includes('Aviso a las') && coach.includes('todos: true') && coach.includes('También probó'),
+    '(F15, F16) en Hoy, la celebración y la hora de cada pendiente; (F17, F18) el coach ve su racha, sus 5 semanas y lo que probó');
+  const css = lee('web/src/protocolos.css');
+  const vs = new Set((css.slice(css.indexOf('MEJORAS (2/12/2026)')).match(/\bV(\d+)\b/g) || []).map((x) => Number(x.slice(1))));
+  check(Array.from({ length: 50 }, (_, i) => i + 1).every((n) => vs.has(n)) && !/prot-[a-z-]+-i:not/.test(css) && !/@keyframes prot-/.test(css), 'las 50 de belleza, en su bloque (los iconos, con su tamaño en el propio icono; sin animaciones nuevas en el común)');
+}
+
 console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
 {
   const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');

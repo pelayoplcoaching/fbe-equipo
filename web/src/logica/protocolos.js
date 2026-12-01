@@ -261,3 +261,79 @@ export function conHecho(datos, id, fecha, hecho) {
   const hechos = (datos?.hechos || []).filter((h) => !(h.protocolo === id && h.fecha === fecha));
   return { ...datos, hechos: hecho ? [...hechos, { protocolo: id, fecha }] : hechos };
 }
+
+// ---------------------------------------------------------------- (mejoras, 2/12/2026) 20 de funcionamiento
+// Todas con lo que ya devuelve protocolos_de (sus marcas de las 5 últimas semanas): sin migración
+
+// (F1) Cuántos días seguidos lo lleva: hasta hoy si ya lo ha marcado; si no, hasta ayer (hoy aún puede)
+export function rachaProtocolo(datos, id, hoy) {
+  const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
+  let d = hechos.has(hoy) ? hoy : sumarDias(hoy, -1), n = 0;
+  while (hechos.has(d) && n < 400) { n++; d = sumarDias(d, -1); }
+  return n;
+}
+// (F2) Sus últimas semanas, de lunes a domingo (la última, la de hoy): cada día, si lo hizo, si aún no ha llegado o si es
+// de antes de activarlo; y cuántos de los posibles
+const lunesDe = (iso) => { const w = new Date(`${iso}T12:00:00Z`).getUTCDay(); return sumarDias(iso, -((w + 6) % 7)); };
+export function historialProtocolo(datos, id, hoy, semanas = 5) {
+  const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
+  const desde = ((datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || {}).desde || null;
+  const ini = sumarDias(lunesDe(hoy), -7 * (semanas - 1));
+  const filas = Array.from({ length: semanas }, (_, s) => Array.from({ length: 7 }, (_, i) => {
+    const f = sumarDias(ini, s * 7 + i);
+    return { fecha: f, hecho: hechos.has(f), futuro: f > hoy, antes: !!desde && f < desde };
+  }));
+  const dias = filas.flat().filter((x) => !x.futuro && !x.antes);
+  return { semanas: filas, hechos: dias.filter((x) => x.hecho).length, posibles: dias.length };
+}
+// (F3) Qué días se pueden marcar o desmarcar a mano: los de la última semana (como la base), y no antes de activarlo
+export function sePuedeMarcar(fecha, hoy, desde = null) { return fecha <= hoy && fecha >= sumarDias(hoy, -6) && (!desde || fecha >= desde); }
+// (F6) Cuándo le llega el próximo recordatorio: hoy, si aún no ha pasado la hora y no lo ha marcado; si no, mañana.
+// ahora: «HH:MM» de Madrid
+export function proximoAviso(st, protocolo, hoy, ahora) {
+  if (!st?.activo || !st.aviso) return null;
+  const h = avisoDeHoy(st.aviso, protocolo, hoy);
+  if (!st.hoy && h && (aMin(ahora) ?? 0) < aMin(h)) return { cuando: 'hoy', hora: h };
+  const m = sumarDias(hoy, 1);
+  return { cuando: 'mañana', hora: avisoDeHoy(st.aviso, protocolo, m) };
+}
+export const textoProximo = (x) => (x ? `Próximo recordatorio: ${x.cuando} a las ${x.hora}` : null);
+// (F12) Horas a mano en la hoja de activar: la de siempre, media hora antes y media y una hora después
+export function atajosHora(protocolo) {
+  const m = aMin(protocolo?.recordatorio?.defecto);
+  if (m == null) return [];
+  return [-30, 0, 30, 60].map((d) => aHora((m + d + 1440) % 1440));
+}
+// (F13) Lo que se comparte: su nombre, su frase y cómo hacerlo
+export const textoCompartir = (p) => [p.titulo, '', p.frase, '', 'Cómo hacerlo:', ...p.pasos.map((x, i) => `${i + 1}. ${x}`), '', 'Protocolos FBE · Fuerza Basada en Evidencia'].join('\n');
+// (F14) Esta semana, entre todos los activos: los días marcados de los posibles (desde que activó cada uno)
+export function resumenSemana(datos, hoy, lista = PROTOCOLOS) {
+  return activosDe(datos, lista).reduce((t, { protocolo: p, fila }) => {
+    const st = estadoProtocolo(datos, p.id, hoy);
+    const posibles = st.semana.filter((d) => !fila.desde || d.fecha >= fila.desde).length;
+    return { hechos: t.hechos + st.semana.filter((d) => d.hecho && (!fila.desde || d.fecha >= fila.desde)).length, posibles: t.posibles + posibles };
+  }, { hechos: 0, posibles: 0 });
+}
+// (F10) El siguiente de su sección (da la vuelta); null si es el único
+export function siguienteProtocolo(p, lista = PROTOCOLOS) {
+  const l = protocolosDe(p.seccion, lista);
+  if (l.length < 2) return null;
+  return l[(l.findIndex((x) => x.id === p.id) + 1) % l.length];
+}
+// (F20) Por dónde empezar si no tiene ninguno: el primero con evidencia sólida
+export const primerProtocolo = (lista = PROTOCOLOS) => lista.find((p) => p.sello === 'solida') || lista[0] || null;
+// (F19) Los que aún no ha abierto llevan «Nuevo» (en este móvil)
+export const CLAVE_VISTOS = 'fbe-protocolos-vistos';
+export function protocolosVistos(leer = (k) => localStorage.getItem(k)) { try { return new Set(JSON.parse(leer(CLAVE_VISTOS) || '[]')); } catch { return new Set(); } }
+export function apuntarVisto(id, leer = (k) => localStorage.getItem(k), guardar = (k, v) => localStorage.setItem(k, v)) {
+  try { const s = protocolosVistos(leer); if (!s.has(id)) { s.add(id); guardar(CLAVE_VISTOS, JSON.stringify([...s])); } } catch { /* sin almacenamiento */ }
+}
+// (F7) Si los recordatorios no le van a llegar: los avisos de protocolos apagados en Ajustes o las notificaciones
+// bloqueadas en el móvil
+export function avisoRecordatorios({ prefs = null, permiso = 'default' } = {}) {
+  if (prefs?.desactivados?.includes('protocolos')) return 'apagados';
+  if (permiso === 'denied') return 'bloqueadas';
+  return null;
+}
+// (F5) Al llegar al máximo: los que podría cambiar por este
+export const llenoDe = (datos, id, lista = PROTOCOLOS) => { const a = activosDe(datos, lista); return a.length >= MAX_ACTIVOS && !a.some((x) => x.protocolo.id === id) ? a.map((x) => x.protocolo) : null; };
