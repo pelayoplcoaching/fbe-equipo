@@ -3,7 +3,8 @@
 //     por la mañana» (cómo hacerlo, por qué, sus preguntas plegadas, cuándo consultar y sus fuentes), lo activa con su
 //     recordatorio (se levanta a las 7:00 → 7:30), lo marca hoy y, en Hoy, lo ve en su tarjeta y lo desmarca y lo vuelve a
 //     marcar; la flecha le lleva a su ficha; cambia la hora del recordatorio;
-//   · el coach: en la ficha de Iván (Seguimiento), sus protocolos, solo para mirar;
+//   · el coach: en la ficha de Iván (Seguimiento), sus protocolos, solo para mirar; y en su modo atleta, los suyos (activar,
+//     marcar y su tarjeta en Hoy);
 //   · sin fallos de accesibilidad en lo nuevo, ni nada que se salga de la pantalla (también en oscuro).
 //   Suelta:  npm run build && FBE_PARTES=<n> node test/e2e.test.mjs
 import { createRequire } from 'node:module';
@@ -154,6 +155,30 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/Luz natural por la mañana/.test(await sec.textContent()) && /Sin recordatorio/.test(await sec.textContent()) && /1\/7/.test(await sec.textContent())
       && await sec.getByRole('button').count() === 0, 'el coach, en la ficha de Iván: su protocolo, su recordatorio y los días de esta semana (sin botones: solo para mirar)');
     await revisar('la ficha del coach');
+
+    // ---------------------------------------------------------------- El coach, en su modo atleta: los suyos
+    await irASeccion(p, 'Modo atleta');
+    const crear = p.getByRole('button', { name: 'Crear mi ficha y entrar' });
+    await Promise.race([crear.waitFor({ timeout: 8000 }).catch(() => {}), p.locator('.banda-modo-atleta').waitFor({ timeout: 8000 }).catch(() => {})]);
+    if (await crear.isVisible().catch(() => false)) await crear.click();
+    await p.locator('.banda-modo-atleta').waitFor();
+    await cerrarDialogos();
+    await p.locator('nav.tabs .tab', { hasText: 'Protocolos' }).click();
+    await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
+    await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Activar', exact: true }).click();
+    const hojaYo = p.getByRole('dialog', { name: 'Activar: Luz natural por la mañana' });
+    await hojaYo.getByRole('button', { name: 'Activar', exact: true }).click();
+    check(await toast('Activado: recordatorio a las 07:30'), 'el coach, en su modo atleta: abre Protocolos en su barra y activa el suyo');
+    await hojaYo.waitFor({ state: 'detached' });
+    await p.locator('.prot-estado').getByRole('button', { name: 'Marcar hecho hoy' }).click();
+    await p.locator('.prot-estado').getByRole('button', { name: 'Hecho hoy' }).waitFor();
+    await p.locator('nav.tabs .tab', { hasText: 'Hoy' }).click();
+    const tarjetaYo = p.locator('.tarjeta-protocolos');
+    await tarjetaYo.waitFor({ timeout: 10000 });
+    check(/Hecho por hoy/.test(await tarjetaYo.textContent()), 'y lo marca, y en su Hoy le sale su tarjeta');
+    await tarjetaYo.scrollIntoViewIfNeeded();
+    await revisar('el coach, en su modo atleta');
   } finally {
     check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
     await ctx.close();

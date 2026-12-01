@@ -3089,7 +3089,7 @@ if (parte(PRINCIPAL)) try {
   const banda = p.locator('.banda-modo-atleta');
   await banda.waitFor();
   const tabsYo = (await p.locator('nav.tabs .tab').allTextContents()).map((t) => t.trim());
-  check(JSON.stringify(tabsYo) === JSON.stringify(['Hoy', 'Semana', 'Progreso', 'Entrenador']), `en su modo atleta solo hay entrenamiento: ${tabsYo.join(', ')}`);
+  check(JSON.stringify(tabsYo) === JSON.stringify(['Hoy', 'Semana', 'Progreso', 'Protocolos', 'Entrenador']), `en su modo atleta, su entrenamiento y sus protocolos: ${tabsYo.join(', ')}`);
   check(await p.getByRole('button', { name: /check-in/i }).count() === 0 && await p.locator('.avatar-cabecera, .tab-perfil').count() === 0, 'sin check-in ni perfil');
   await revisar('modo-atleta-hoy');
   await banda.getByRole('button', { name: 'Programarlo' }).click();

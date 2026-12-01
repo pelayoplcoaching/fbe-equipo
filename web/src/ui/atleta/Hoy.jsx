@@ -223,7 +223,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
               {!propio && <Reserva id="hoy-mes"><TarjetaMes salud={salud} /></Reserva>}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
-              {!verPasos && !propio && !verBienvenida && <TarjetaProtocolos irA={irA} />}
+              {!verPasos && !verBienvenida && <TarjetaProtocolos irA={irA} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
               {!verPasos && <TarjetaNotificaciones />}
@@ -254,7 +254,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
 {/* (vista 258) «Tu día» ya no va aquí: sube, justo debajo de los diales (tuDia) */}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
-              {!verPasos && !propio && !verBienvenida && <TarjetaProtocolos irA={irA} />}
+              {!verPasos && !verBienvenida && <TarjetaProtocolos irA={irA} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {!verPasos && !propio && hechos.datos?.sesion && <TarjetaNotificaciones />}
             </>

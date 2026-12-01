@@ -80,7 +80,8 @@ export const pestanasAtleta = (atleta, { equipo = false, recetas = false, aprend
   && (t !== 'equipo' || (equipo && atleta?.estado !== 'baja')));
 // Modo atleta del coach (v0.37): solo el entrenamiento (sin check-in, mensajes, perfil ni nutrición, que son cosas
 // entre atleta y coach), y una pestaña para volver a la vista de coach
-const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso']];
+// (protocolos FBE, 1/12/2026) el coach en modo atleta también tiene sus protocolos, para verlos y aplicarlos (lo pidió Pelayo)
+const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso'], ['protocolos', 'Protocolos', 'sol']];
 
 // (belleza 484, v0.295) si se abre sin ir a ningún sitio (sin dirección: así abre la app instalada; o en la misma pestaña
 // que se dejó: el navegador la recuerda) antes de 15 minutos de haberla dejado, donde estabas. vuelta: donde se deja
@@ -150,7 +151,7 @@ export function AtletaApp() {
   const hayAprende = useCarga(() => (propio ? Promise.resolve(false) : hayGuias({ backend }).catch(() => false)), [atleta.id], { recuerdo: `hay-guias:${atleta.id}` });
   const [conProtocolos] = useState(() => verProtocolos({ demo: backend.modo === 'demo', hash: typeof location !== 'undefined' ? location.hash : '',
     guardar: (k, v) => localStorage.setItem(k, v), leer: (k) => localStorage.getItem(k) }));
-  const TABS = propio ? PESTANAS_PROPIO : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
+  const TABS = propio ? PESTANAS_PROPIO.filter(([t]) => t !== 'protocolos' || conProtocolos) : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
   const tabsRef = useRef(TABS);
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');

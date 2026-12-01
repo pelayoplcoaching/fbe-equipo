@@ -165,6 +165,9 @@ console.log('\nEn la app');
   const hoy = lee('web/src/ui/atleta/Hoy.jsx'), ficha = lee('web/src/ui/coach/Ficha.jsx'), N = await import('../web/src/logica/notificaciones.js');
   check((hoy.match(/<TarjetaProtocolos irA=\{irA\} \/>/g) || []).length === 2 && hoy.includes("perezoso(() => import('../TarjetaProtocolos.jsx')"), 'la tarjeta de Hoy (se carga aparte), en los dos sitios de los suplementos');
   check(ficha.includes('<ProtocolosCoach atleta={atleta} />'), 'y en la ficha del coach, para mirar');
+  const app = lee('web/src/ui/atleta/AtletaApp.jsx');
+  check(/const PESTANAS_PROPIO = \[.*\['protocolos', 'Protocolos', 'sol'\]\];/.test(app) && !/!propio && !verBienvenida && <TarjetaProtocolos/.test(hoy),
+    'el coach, en su modo atleta, también: la pestaña Protocolos y su tarjeta en Hoy');
   check(N.TIPOS_ATLETA.some(([t]) => t === 'protocolos') && N.RECORDATORIOS.includes('protocolos'), 'su aviso se puede apagar en Ajustes → Avisos');
   const sql = lee('supabase/migraciones/115_protocolos.sql');
   check(/'protocolos'/.test(sql.slice(sql.indexOf('notificaciones_validas'))) && sql.includes("'protocolos_atleta', coalesce("), 'la 115 conoce el aviso «protocolos» y mete sus tablas en la copia privada');

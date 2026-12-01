@@ -264,7 +264,7 @@ function EmpezarModoAtleta() {
     <div class="contenido">
       <CabeceraGrande><div class="titulo"><h1>Modo atleta</h1></div></CabeceraGrande>
       <section class="panel panel-pad pila">
-        <p>Entrena con la app como uno de tus atletas, sin otra cuenta: te programas desde aquí, como a cualquiera, y en el modo atleta ves y registras tu entrenamiento (Hoy, Semana y Progreso).</p>
+        <p>Entrena con la app como uno de tus atletas, sin otra cuenta: te programas desde aquí, como a cualquiera, y en el modo atleta ves y registras tu entrenamiento (Hoy, Semana y Progreso) y aplicas tus protocolos.</p>
         <p class="peq secundario">Es solo entrenamiento: sin nutrición, check-in, mensajes, vídeos ni cobros. Tu ficha no sale en Atletas, Revisar, Mensajes ni Cobros. Para programarte, toca «Programarlo» arriba, en el modo atleta.</p>
         <p class="peq secundario">Al crearla quedan anotados tus consentimientos de privacidad y de datos de salud (son tus propios datos), para que se guarde cómo llegas a cada sesión.</p>
         <button class="btn btn-primario btn-grande" disabled={ocupado} onClick={async () => {
