@@ -168,6 +168,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       'el tercero, «Luz baja por la noche»: sello sólida, 5 pasos, 8 preguntas y 8 fuentes');
     check(await tira3.locator('img').count() === 3 && /Luz de techo, blanca\s*La que más frena/.test(await tira3.innerText()) && /Al dormir\s*A oscuras/.test(await tira3.innerText())
       && await ficha3.locator(':scope > section .prot-apoyo img').count() === 3, 'sus ilustraciones: de la luz del techo a oscuras en el paso 1, el móvil, el pasillo y el entreno');
+    const esc = ficha3.locator('.prot-escuchar a.prot-escucha');
+    check(await esc.count() === 2 && (await esc.first().getAttribute('target')) === '_blank' && /Hicimos la luz y perdimos la noche/.test(await esc.first().textContent())
+      && (await esc.nth(1).getAttribute('href')) === 'https://www.youtube.com/watch?v=mPEMAS5oBFA', 'y «Para escuchar mientras entrenas»: el pódcast de la luz de noche y el vídeo de Pelayo, fuera de la app');
     await revisar('la ficha de la luz baja por la noche');
     await ficha3.getByRole('button', { name: 'Activar', exact: true }).click();
     const hoja4 = p.getByRole('dialog', { name: 'Activar: Luz baja por la noche' });

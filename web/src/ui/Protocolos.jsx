@@ -183,6 +183,19 @@ function Ficha({ p, datos, alVolver }) {
         <div class="prot-dudas">{p.preguntas.map(([q, r], i) => <details key={q} class="prot-duda"><summary>{q}</summary>{ap.preguntas?.[i] && <Apoyo id={ap.preguntas[i]} />}<p class="secundario">{r}</p></details>)}</div>
       </section>
       <div class="prot-consulta" role="note"><Icono n="alerta" /><p>{p.consulta}</p></div>
+      {p.escuchar?.length > 0 && (
+        <section class="pila-s">
+          <h2 class="etq">Para escuchar mientras entrenas</h2>
+          <ul class="prot-escuchar">
+            {p.escuchar.map(([t, de, url, tipo]) => (
+              <li key={url}><a class="prot-escucha" href={url} target="_blank" rel="noopener noreferrer">
+                <Icono n={tipo === 'video' ? 'video' : 'play'} /><span class="pila-xs"><strong>{t}</strong><span class="mini secundario">{de}</span></span>
+              </a></li>
+            ))}
+          </ul>
+          <p class="mini terciario">Se abren fuera de la app.</p>
+        </section>
+      )}
       <section class="pila-s">
         <h2 class="etq">Fuentes</h2>
         <ul class="prot-fuentes">

@@ -132,6 +132,19 @@ console.log('\nEl tercero: luz baja por la noche');
     && /Pantallas/.test(p.pasos[2]) && /baño/.test(p.preguntas[6][0]) && /entrenar/.test(p.preguntas[7][0]), 'cada una en su sitio: la tira en el paso 1, el móvil en el 3, el pasillo en la del baño y el entreno en la suya');
 }
 
+console.log('\nPara escuchar mientras entrenas');
+{
+  const ok = (l) => Array.isArray(l) && l.length >= 1 && l.length <= 2 && l.every(([t, de, url, tipo]) => t && de && /^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}|open\.spotify\.com\/episode\/\w+|www\.ivoox\.com\/[\w-]+\.html)$/.test(url) && ['podcast', 'video'].includes(tipo));
+  check(P.PROTOCOLOS.every((p) => ok(p.escuchar)), 'cada protocolo, con uno o dos enlaces (YouTube, Spotify o iVoox) y su tipo');
+  check(P.protocoloPorId('luz-manana').escuchar === P.protocoloPorId('luz-tarde').escuchar && P.protocoloPorId('luz-manana').escuchar.every(([, de]) => /Juan Antonio Madrid/.test(de)),
+    'los de la mañana y la tarde, los dos de Juan Antonio Madrid (cronobiología)');
+  const n = P.protocoloPorId('luz-baja').escuchar;
+  check(/Hicimos la luz/.test(n[0][0]) && n[1][2] === 'https://www.youtube.com/watch?v=mPEMAS5oBFA' && n[1][3] === 'video' && /Vídeo de Pelayo/.test(n[1][1]), 'el de la noche: la luz artificial (Sánchez Barceló) y el vídeo de Pelayo sobre el sueño');
+  check(!/huberman/i.test(JSON.stringify(P.PROTOCOLOS.map((p) => p.escuchar))), 'ninguno del autor del libro');
+  const jsx = lee('web/src/ui/Protocolos.jsx');
+  check(jsx.includes('Para escuchar mientras entrenas') && jsx.includes('rel="noopener noreferrer"') && jsx.includes('Se abren fuera de la app.'), 'en la ficha, su apartado, con enlaces que se abren fuera');
+}
+
 console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
 {
   const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');

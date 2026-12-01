@@ -33,6 +33,13 @@ export const SELLOS = {
 export const MAX_ACTIVOS = 3;
 
 // Los protocolos aprobados (texto aprobado por Pelayo: documento «Protocolos FBE: el marco y el primero»)
+// (1/12/2026) Para escuchar mientras entrenas (idea de una atleta; candidatos aprobados por Pelayo): [título, de quién y dónde,
+// enlace, 'podcast' | 'video']. Se abren fuera de la app
+const ESCUCHA_RELOJ = [
+  ['Mejorando el sueño y poniendo en hora nuestro reloj biológico', 'Pódcast · Fitness Revolucionario, con el cronobiólogo Juan Antonio Madrid · iVoox', 'https://www.ivoox.com/episodio-174-mejorando-sueno-poniendo-en-audios-mp3_rf_34066950_1.html', 'podcast'],
+  ['España, un país que duerme mal', 'Pódcast · El podcast de Jana Fernández, con Juan Antonio Madrid · Spotify', 'https://open.spotify.com/episode/1HK2JWBFI97GRFuJgvF00i', 'podcast'],
+];
+
 export const PROTOCOLOS = [
   {
     id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana', img: 'protocolo-luz-manana',
@@ -68,6 +75,7 @@ export const PROTOCOLOS = [
       ['¿Cuenta si entreno fuera por la mañana?', 'Sí, y suma dos veces: luz y movimiento.'],
     ],
     consulta: 'Consulta antes si tienes trastorno bipolar o una enfermedad de la retina, o si tomas medicación que da fotosensibilidad (por la piel, sobre todo en verano). Lo mismo si vas a usar una lámpara de luz intensa.',
+    escuchar: ESCUCHA_RELOJ,
     fuentes: [
       ['Brown y cols., PLoS Biol 2022', 'Recomendaciones de luz de día, tarde y noche (consenso de expertos)', '10.1371/journal.pbio.3001571'],
       ['Khalsa y cols., J Physiol 2003', 'La luz fuerte adelanta o retrasa el reloj según la hora', '10.1113/jphysiol.2003.040477'],
@@ -113,6 +121,7 @@ export const PROTOCOLOS = [
       ['¿Y si un día no puedo?', 'No pasa nada: cuenta la luz que recibes varios días seguidos.'],
     ],
     consulta: 'Consulta antes si tienes trastorno bipolar o una enfermedad de la retina, o si tomas medicación que da fotosensibilidad (por la piel, sobre todo en verano).',
+    escuchar: ESCUCHA_RELOJ,
     fuentes: [
       ['Hébert y cols., J Pineal Res 2002', 'Una semana con más luz de día y la luz de la noche frena menos la melatonina (12 personas)', '10.1034/j.1600-079x.2002.01885.x'],
       ['Smith y cols., J Clin Endocrinol Metab 2004', 'Tres días con muy poca luz de día y la de la noche la frena más (8 personas)', '10.1210/jc.2003-032100'],
@@ -157,6 +166,10 @@ export const PROTOCOLOS = [
       ['¿Puedo entrenar por la noche?', 'Sí: entrenar por la tarde o por la noche no empeora el sueño. Solo un entreno muy intenso que acabe menos de una hora antes de acostarte puede retrasarlo un poco. Al volver a casa, luces bajas.'],
     ],
     consulta: 'Consulta antes si ves mal, tienes problemas de equilibrio o te has caído alguna vez: no te quedes a oscuras, deja luz suficiente para ver el suelo. Y si trabajas a turnos o duermes mal casi todas las noches, consúltalo: esto ayuda, pero no sustituye una valoración.',
+    escuchar: [
+      ['Hicimos la luz y perdimos la noche', 'Pódcast · El podcast de Jana Fernández, con el catedrático de Fisiología Emilio Sánchez Barceló · iVoox', 'https://www.ivoox.com/276-hicimos-luz-perdimos-la-audios-mp3_rf_160143428_1.html', 'podcast'],
+      ['No necesitas 8 horas de sueño ni ir al Gym: esto dice la ciencia', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=mPEMAS5oBFA', 'video'],
+    ],
     fuentes: [
       ['Gooley y cols., J Clin Endocrinol Metab 2011', 'La luz normal de casa antes de dormir retrasa la melatonina y la acorta unos 90 minutos (116 personas)', '10.1210/jc.2010-2098'],
       ['Chang y cols., PNAS 2015', 'Leer en una tableta antes de dormir: cuesta más dormirse y se retrasa el reloj, frente a un libro de papel', '10.1073/pnas.1418490112'],
