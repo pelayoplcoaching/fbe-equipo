@@ -129,6 +129,27 @@ console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
   check(await A.leerProtocolos(sin) === null && (await lanza(() => A.activarProtocolo(sin, p, '07:30'))).includes('migración 115'), 'sin la 115 en la base: no se enseña nada, y al tocar se dice qué falta');
 }
 
+console.log('\nLa política de privacidad (2026-12.49, solo con la 115)');
+{
+  const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
+  const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
+  const { crearApi } = await import('../web/src/datos/api.js');
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
+  await b.auth.entrar('ivan@fbe.demo', 'demo');
+  check(legal.VERSION_LEGAL === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.49', 'con la 115, la 2026-12.49');
+  const sin = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_115' ? Promise.reject(new Error('Could not find the function public.protocolos_115 in the schema cache')) : b.rpc(f, a)) });
+  check(await sin.versionLegal() === '2026-12.48', 'sin la 115, la 2026-12.48');
+  const sec = legal.PRIVACIDAD.find(([t]) => t === 'Tus protocolos')?.[1] || '';
+  const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'Tus protocolos');
+  check(sec.startsWith('En «Protocolos» puedes activar, si quieres, hábitos con evidencia (como salir a la luz por la mañana).') && /la hora del recordatorio que elijas \(el aviso se puede apagar en Ajustes → Avisos\)/.test(sec)
+    && /Lo ves tú y tu coach, nadie más\./.test(sec) && /Al quitar uno se guarda sin recordatorio/.test(sec) && sec.endsWith('Va en «Descargar mis datos» y se borra con tu ficha.') && legal.PRIVACIDAD[i - 1][0] === 'Tus suplementos',
+    '«Tus protocolos», el párrafo aprobado, detrás de «Tus suplementos»');
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.49' && PN.NOVEDADES_PRIVACIDAD[0][1] === 'Tus protocolos' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.48', '2026-12.49').length === 1
+    && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
+}
+
 console.log('\nEn la app');
 {
   const hoy = lee('web/src/ui/atleta/Hoy.jsx'), ficha = lee('web/src/ui/coach/Ficha.jsx'), N = await import('../web/src/logica/notificaciones.js');

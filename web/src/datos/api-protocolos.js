@@ -7,6 +7,9 @@ const esFalta115 = (e) => {
 };
 export const falta115 = (e) => { if (esFalta115(e)) throw new Error(`${AVISO_115} (supabase/migraciones/115_protocolos.sql).`); throw e; };
 
+// ¿Está la 115? (para la versión de la política; cualquiera con sesión puede preguntarlo)
+export const hay115 = (b) => b.rpc('protocolos_115', {}).then((r) => r === true).catch(() => false);
+
 // { protocolos, hechos } del atleta (atleta null: los suyos; el coach pasa el del atleta). null sin la 115
 export async function leerProtocolos(b, { atleta = null, desde = null, todos = false } = {}) {
   try { return (await b.rpc('protocolos_de', { p_atleta: atleta, p_desde: desde, p_todos: todos })) || { protocolos: [], hechos: [] }; } catch (e) { if (esFalta115(e)) return null; throw e; }
