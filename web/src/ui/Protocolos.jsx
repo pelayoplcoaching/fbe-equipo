@@ -186,10 +186,10 @@ function Ficha({ p, datos, alVolver }) {
       {p.escuchar?.length > 0 && (
         <section class="pila-s">
           <h2 class="etq">Para escuchar mientras entrenas</h2>
-          <ul class="prot-escuchar">
+          <ul class="prot-lista prot-escuchar">
             {p.escuchar.map(([t, de, url, tipo]) => (
-              <li key={url}><a class="prot-escucha" href={url} target="_blank" rel="noopener noreferrer">
-                <Icono n={tipo === 'video' ? 'video' : 'play'} /><span class="pila-xs"><strong>{t}</strong><span class="mini secundario">{de}</span></span>
+              <li key={url}><a class="prot-fila prot-escucha" href={url} target="_blank" rel="noopener noreferrer">
+                <span class="pila-xs"><strong>{t}</strong><span class="mini secundario">{de}</span></span><Icono n={tipo === 'video' ? 'video' : 'play'} />
               </a></li>
             ))}
           </ul>
