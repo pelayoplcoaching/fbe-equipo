@@ -162,7 +162,7 @@ function Ficha({ p, datos, alVolver }) {
           <li key={i}>
             {x}
             {ap.tira?.paso === i && (
-              <ul class="prot-cielo" aria-label="Cuánto rato, según el cielo">
+              <ul class="prot-cielo" aria-label={ap.tira.etiqueta || 'Cuánto rato, según el cielo'}>
                 {ap.tira.imagenes.map(([img, cielo, rato]) => (
                   <li key={img}><Imagen id={img} clase="prot-img" tamanos="(min-width: 720px) 200px, 30vw" /><span class="prot-cielo-txt"><span class="mini secundario">{cielo}</span><strong>{rato}</strong></span></li>
                 ))}

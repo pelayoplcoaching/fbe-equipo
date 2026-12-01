@@ -72,7 +72,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === 'Pronto,2 protocolos,Pronto,Pronto,Pronto,Pronto', 'Protocolos, desde «Más»: seis secciones, Luz con sus dos protocolos y las demás «Pronto»');
+    check(await tarjetas.count() === 6 && chips.join() === 'Pronto,3 protocolos,Pronto,Pronto,Pronto,Pronto', 'Protocolos, desde «Más»: seis secciones, Luz con sus tres protocolos y las demás «Pronto»');
     await revisar('las secciones');
     await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
     await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
@@ -156,6 +156,34 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await hoja3.getByRole('button', { name: 'Activar', exact: true }).click();
     check(await toast('Activado: recordatorio a las 23:00'), 'y lo activa');
     await hoja3.waitFor({ state: 'detached' });
+
+    // ---------------------------------------------------------------- El tercero: luz baja por la noche
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver' }).click();
+    await p.locator('.prot-tarjeta[data-protocolo="luz-baja"]').click();
+    await p.getByRole('heading', { name: 'Luz baja por la noche', level: 1 }).waitFor();
+    const ficha3 = p.locator('.prot-ficha');
+    const tira3 = ficha3.locator('.prot-cielo[aria-label="De más luz a menos"]');
+    check(/Evidencia sólida/.test(await ficha3.locator('.prot-sello').textContent()) && await ficha3.locator('.prot-pasos > li').count() === 5 && await ficha3.locator('.prot-duda').count() === 8
+      && await ficha3.locator('.prot-fuentes a[href^="https://doi.org/10."]').count() === 8 && await ficha3.locator('.prot-portada img').count() === 1,
+      'el tercero, «Luz baja por la noche»: sello sólida, 5 pasos, 8 preguntas y 8 fuentes');
+    check(await tira3.locator('img').count() === 3 && /Luz de techo, blanca\s*La que más frena/.test(await tira3.innerText()) && /Al dormir\s*A oscuras/.test(await tira3.innerText())
+      && await ficha3.locator(':scope > section .prot-apoyo img').count() === 3, 'sus ilustraciones: de la luz del techo a oscuras en el paso 1, el móvil, el pasillo y el entreno');
+    await revisar('la ficha de la luz baja por la noche');
+    await ficha3.getByRole('button', { name: 'Activar', exact: true }).click();
+    const hoja4 = p.getByRole('dialog', { name: 'Activar: Luz baja por la noche' });
+    const hora4 = hoja4.getByLabel('¿A qué hora te acuestas?');
+    check(await hora4.inputValue() === '23:30' && /Recordatorio a las 21:30 \(dos horas antes de acostarte\)/.test(await hoja4.textContent()) && !/Hoy (amanece|se pone)/.test(await hoja4.textContent()),
+      'al activarlo: a qué hora te acuestas (23:30) y el recordatorio, dos horas antes');
+    await hora4.fill('01:00');
+    check(/Recordatorio a las 23:00 \(dos horas antes de acostarte\)/.test(await hoja4.textContent()), 'si te acuestas a la 1:00, a las 23:00 (da la vuelta a la medianoche)');
+    await hoja4.getByRole('button', { name: 'Activar', exact: true }).click();
+    check(await toast('Activado: recordatorio a las 23:00 (dos horas antes de acostarte)'), 'y lo activa');
+    await hoja4.waitFor({ state: 'detached' });
+    await ficha3.getByRole('button', { name: 'Cambiar el recordatorio' }).click();
+    const hoja5 = p.getByRole('dialog', { name: 'Cambiar el recordatorio' });
+    check(await hoja5.getByLabel('¿A qué hora te acuestas?').inputValue() === '01:00', 'al cambiarlo, vuelve a enseñar su hora de acostarse (la 1:00)');
+    await hoja5.getByRole('button', { name: 'Cerrar' }).first().click().catch(() => p.keyboard.press('Escape'));
+    await hoja5.waitFor({ state: 'detached' });
 
     // ---------------------------------------------------------------- En oscuro
     await p.emulateMedia({ colorScheme: 'dark' });

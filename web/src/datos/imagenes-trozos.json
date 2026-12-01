@@ -749,5 +749,89 @@
       "720": "imagenes/protocolos/protocolo-luz-atardecer-720.c27dfa89.webp"
     },
     "color": "#704170"
+  },
+  "protocolo-luz-baja": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-240.24e7b491.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-720.459d258c.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-1080.994aef60.webp"
+    },
+    "color": "#271853"
+  },
+  "protocolo-luz-baja-techo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-techo-240.afb196ae.webp",
+      "480": "imagenes/protocolos/protocolo-luz-baja-techo-480.144b2d41.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-techo-720.24ff0518.webp"
+    },
+    "color": "#4d3f86"
+  },
+  "protocolo-luz-baja-lampara": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-lampara-240.0c900529.webp",
+      "480": "imagenes/protocolos/protocolo-luz-baja-lampara-480.46b36fc7.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-lampara-720.df23a0ca.webp"
+    },
+    "color": "#311e5c"
+  },
+  "protocolo-luz-baja-oscuro": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-oscuro-240.0cff22e6.webp",
+      "480": "imagenes/protocolos/protocolo-luz-baja-oscuro-480.567090da.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-oscuro-720.24b702a8.webp"
+    },
+    "color": "#1e1346"
+  },
+  "protocolo-luz-baja-movil": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-movil-240.93286cce.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-movil-720.b46328d5.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-movil-1080.1231ef51.webp"
+    },
+    "color": "#361f52"
+  },
+  "protocolo-luz-baja-pasillo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-pasillo-240.31b9f1cb.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-pasillo-720.601e7d2f.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-pasillo-1080.42848cbf.webp"
+    },
+    "color": "#2f1a53"
+  },
+  "protocolo-luz-baja-entreno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-entreno-240.39983777.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-entreno-720.be38bff9.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-entreno-1080.e68fde8b.webp"
+    },
+    "color": "#331c54"
   }
 }

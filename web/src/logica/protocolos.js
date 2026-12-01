@@ -121,6 +121,53 @@ export const PROTOCOLOS = [
       ['Brown y cols., PLoS Biol 2022', 'Recomendaciones de luz de día, tarde y noche (consenso de expertos)', '10.1371/journal.pbio.3001571'],
     ],
   },
+  // (3.º, 1/12/2026) Del capítulo de evitar la luz fuerte antes de dormir se queda lo mejor probado: la luz normal de casa por
+  // la noche retrasa la melatonina. Cambia la hora (dos o tres horas antes, como pide el consenso, y no una) y fuera las
+  // bombillas especiales, las marcas, lo de los ratones (ánimo, dopamina, habénula), los 15 segundos y lo de los niños. Su
+  // recordatorio, dos horas antes de la hora de acostarse que elige (sin migración: la misma columna de la hora)
+  {
+    id: 'luz-baja', seccion: 'luz', titulo: 'Luz baja por la noche', img: 'protocolo-luz-baja',
+    corto: 'Luces bajas y menos pantalla antes de dormir',
+    frase: 'En las horas antes de acostarte, baja las luces de casa y el brillo de las pantallas: la luz de la noche retrasa la melatonina y te quita sueño.',
+    sello: 'solida', selloPor: 'En el laboratorio, la luz de la noche retrasa la melatonina y el sueño; cuánto te cambia en casa varía de una persona a otra.',
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:30', minutos: -120, nota: 'dos horas antes de acostarte' },
+    // Sus ilustraciones (de Pelayo, 1/12/2026): de la luz del techo a oscuras (en el paso 1), la mesilla con el móvil boca
+    // abajo (paso 3), el pasillo con la luz de enchufe (en la del baño) y la vuelta del entreno (en la de entrenar)
+    apoyo: {
+      tira: { paso: 0, etiqueta: 'De más luz a menos', imagenes: [['protocolo-luz-baja-techo', 'Luz de techo, blanca', 'La que más frena'], ['protocolo-luz-baja-lampara', 'Lámpara baja, cálida', 'Mejor'], ['protocolo-luz-baja-oscuro', 'Al dormir', 'A oscuras']] },
+      pasos: { 2: 'protocolo-luz-baja-movil' },
+      preguntas: { 6: 'protocolo-luz-baja-pasillo', 7: 'protocolo-luz-baja-entreno' },
+    },
+    pasos: [
+      'Dos o tres horas antes de acostarte, baja las luces de casa: apaga la del techo y quédate con lámparas bajas, de luz cálida.',
+      'La luz justa para ver y moverte con seguridad. Cuanta menos, mejor.',
+      'Pantallas con el brillo al mínimo y lejos de la cara. La última hora, mejor sin ellas.',
+      'Si lees antes de dormir, mejor en papel, con una lámpara pequeña.',
+      'El dormitorio, lo más oscuro que puedas. Si te levantas por la noche, una luz pequeña y tenue, a ras del suelo, en vez de la del techo.',
+    ],
+    porque: 'Por la noche, tus ojos son muy sensibles a la luz. La luz normal de una casa basta para retrasar la melatonina, la hormona que te prepara para dormir: te entra el sueño más tarde y tu reloj interno se va retrasando. A algunas personas les afecta incluso con muy poca luz. Lo que más cuenta es cuánta luz te llega a los ojos: que sea cálida ayuda, pero una luz cálida muy fuerte también frena la melatonina.',
+    preguntas: [
+      ['¿Cuánto antes tengo que bajar las luces?', 'Lo ideal, dos o tres horas antes de acostarte. Si te cuesta, empieza por la última hora y ve adelantándolo.'],
+      ['¿Sirve el modo noche del móvil?', 'Por sí solo, poco. Lo que más cuenta es bajar el brillo y alejar la pantalla, o dejarla.'],
+      ['¿Y las gafas que filtran la luz azul?', 'No hay pruebas claras de que mejoren el sueño. Si las usas, que no sea en vez de bajar las luces, y nunca para conducir de noche.'],
+      ['¿Tengo que cambiar las bombillas?', 'No hace falta: basta con apagar la del techo y usar lámparas bajas. Si cambias alguna, mejor de luz cálida y que se pueda regular.'],
+      ['¿Y la tele?', 'Molesta menos que el móvil o la tableta porque está más lejos, pero también suma. Baja el brillo y no te duermas con ella puesta.'],
+      ['¿Y si salgo a cenar o al cine?', 'Disfrútalo. Cuenta lo que haces casi todas las noches, no una.'],
+      ['¿Y para ir al baño de noche?', 'Una luz pequeña y tenue (de enchufe o con sensor, a ras del suelo) basta para ver por dónde pisas. Encender la del techo te espabila más.'],
+      ['¿Puedo entrenar por la noche?', 'Sí: entrenar por la tarde o por la noche no empeora el sueño. Solo un entreno muy intenso que acabe menos de una hora antes de acostarte puede retrasarlo un poco. Al volver a casa, luces bajas.'],
+    ],
+    consulta: 'Consulta antes si ves mal, tienes problemas de equilibrio o te has caído alguna vez: no te quedes a oscuras, deja luz suficiente para ver el suelo. Y si trabajas a turnos o duermes mal casi todas las noches, consúltalo: esto ayuda, pero no sustituye una valoración.',
+    fuentes: [
+      ['Gooley y cols., J Clin Endocrinol Metab 2011', 'La luz normal de casa antes de dormir retrasa la melatonina y la acorta unos 90 minutos (116 personas)', '10.1210/jc.2010-2098'],
+      ['Chang y cols., PNAS 2015', 'Leer en una tableta antes de dormir: cuesta más dormirse y se retrasa el reloj, frente a un libro de papel', '10.1073/pnas.1418490112'],
+      ['Phillips y cols., PNAS 2019', 'Muy poca luz por la noche ya frena la melatonina, con mucha diferencia entre personas (55 personas)', '10.1073/pnas.1901824116'],
+      ['Cain y cols., Sci Rep 2020', 'En casas reales, casi la mitad tiene luz de sobra para frenar la melatonina a la mitad', '10.1038/s41598-020-75622-4'],
+      ['Brown y cols., PLoS Biol 2022', 'Recomendaciones de luz de día, tarde y noche (consenso de expertos)', '10.1371/journal.pbio.3001571'],
+      ['Stutz y cols., Sports Med 2019', 'Entrenar por la tarde o por la noche no empeora el sueño (revisión)', '10.1007/s40279-018-1015-0'],
+      ['Singh y cols., Cochrane 2023', 'Gafas que filtran la luz azul: sin pruebas claras sobre el sueño', '10.1002/14651858.CD013244.pub2'],
+      ['Duraccio y cols., Sleep Health 2021', 'El modo noche del móvil, por sí solo, no cambió el sueño', '10.1016/j.sleh.2021.03.005'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -134,19 +181,29 @@ export function resumenSeccion(seccion, lista = PROTOCOLOS) {
 // La hora del recordatorio a partir de la que pregunta el protocolo («07:00» + 30 min → «07:30»), entre las 5:00 y las 23:30
 const aMin = (h) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(h || '') ? Number(h.slice(0, 2)) * 60 + Number(h.slice(3)) : null);
 const aHora = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// (3.º) Con minutos negativos (la luz baja: dos horas antes de acostarse) da la vuelta a la medianoche: si te acuestas a la
+// 1:00, a las 23:00; si sale de madrugada, a las 23:30 (o a las 5:00 si te acuestas entre las 5 y las 7), siempre antes de
+// acostarte. Las 5:00 y las 23:30 son los límites de la base (migración 115)
+const MIN_AV = 5 * 60, MAX_AV = 23 * 60 + 30;
 export function horaRecordatorio(hora, protocolo) {
   const m = aMin(hora);
   if (m == null) return null;
-  return aHora(Math.min(23 * 60 + 30, Math.max(5 * 60, m + (protocolo?.recordatorio?.minutos || 0))));
+  const d = protocolo?.recordatorio?.minutos || 0;
+  if (d >= 0) return aHora(Math.min(MAX_AV, Math.max(MIN_AV, m + d)));
+  const r = (m + d + 1440) % 1440;
+  return aHora(r > MAX_AV ? MAX_AV : r >= MIN_AV ? r : m >= MIN_AV ? MIN_AV : MAX_AV);
 }
-// Y al revés, para enseñar la hora de levantarse que corresponde a un recordatorio guardado
+// Y al revés, para enseñar la hora de levantarse (o de acostarse) que corresponde a un recordatorio guardado
 export function horaDePregunta(aviso, protocolo) {
   const m = aMin(aviso);
-  return m == null ? null : aHora(Math.max(0, m - (protocolo?.recordatorio?.minutos || 0)));
+  if (m == null) return null;
+  const d = protocolo?.recordatorio?.minutos || 0;
+  return aHora(d >= 0 ? Math.max(0, m - d) : (m - d) % 1440);
 }
 export const textoRecordatorio = (aviso, protocolo) => (!aviso ? 'Sin recordatorio'
   : `Recordatorio a las ${aviso}${protocolo?.recordatorio?.trasAmanecer ? ' (o al amanecer, si aún es de noche)'
-    : protocolo?.recordatorio?.antesAtardecer ? ' (o antes, si para entonces ya se ha puesto el sol)' : ''}`);
+    : protocolo?.recordatorio?.antesAtardecer ? ' (o antes, si para entonces ya se ha puesto el sol)'
+      : protocolo?.recordatorio?.nota ? ` (${protocolo.recordatorio.nota})` : ''}`);
 
 // El amanecer y la puesta de sol en Madrid un día («AAAA-MM-DD» → «HH:MM», hora de Madrid): la misma cuenta que
 // fbe_privado.amanecer_madrid y atardecer_madrid (migraciones 115 y 116), para enseñar a qué hora llegará el recordatorio
