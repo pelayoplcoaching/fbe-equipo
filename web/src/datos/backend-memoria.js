@@ -4896,12 +4896,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return null;
       }
-      // (115) los protocolos FBE: como la migración 115 (lo activa y lo marca cada atleta; su coach lo ve)
-      if (nombre === 'protocolos_115') return true;
+      // (115 y 116) los protocolos FBE: como las migraciones 115 y 116 (lo activa y lo marca cada atleta; su coach lo ve)
+      if (nombre === 'protocolos_115' || nombre === 'protocolos_116') return true;
       if (/^protocolos?_(de|activar|quitar|hecho)$/.test(nombre)) {
         const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
         const hoyP = fMadrid();
-        const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en });
+        const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, antes_atardecer: !!x.antes_atardecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en });
         if (nombre === 'protocolos_de') {
           let a;
           if (esCoach()) { a = args?.p_atleta; if (!a || !tabla('atletas').some((x) => x.id === a)) throw Object.assign(new Error('Ese atleta no existe'), { code: '22023' }); }
@@ -4919,10 +4919,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{1,40}$/.test(id) || !nom || nom.length > 60) throw Object.assign(new Error('Ese protocolo no existe'), { code: '22023' });
           if (h != null && (typeof h !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) throw Object.assign(new Error('Esa hora no vale'), { code: '22023' });
           if (h != null && (h < '05:00' || h > '23:30')) throw Object.assign(new Error('La hora del recordatorio, entre las 5:00 y las 23:30'), { code: '22023' });
+          // (116) el recordatorio que espera al amanecer o el que no pasa de antes de la puesta de sol, uno u otro
+          if (args?.p_amanecer === true && args?.p_atardecer === true) throw Object.assign(new Error('Esa hora no vale'), { code: '22023' });
           const x = l.find((r) => r.atleta_id === a && r.protocolo === id);
           if (!x?.activo && l.filter((r) => r.atleta_id === a && r.activo).length >= 3) throw Object.assign(new Error('Como mucho, 3 protocolos a la vez: quita alguno antes'), { code: '22023' });
-          if (x) Object.assign(x, { nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, desde: x.activo ? x.desde : hoyP, activo: true });
-          else l.push({ atleta_id: a, protocolo: id, nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, activo: true, desde: hoyP, creado_en: ahora() });
+          if (x) Object.assign(x, { nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, antes_atardecer: args?.p_atardecer === true, desde: x.activo ? x.desde : hoyP, activo: true });
+          else l.push({ atleta_id: a, protocolo: id, nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, antes_atardecer: args?.p_atardecer === true, activo: true, desde: hoyP, creado_en: ahora() });
           persistirYa();
           return pJson(l.find((r) => r.atleta_id === a && r.protocolo === id));
         }

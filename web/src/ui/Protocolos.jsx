@@ -12,7 +12,7 @@ import { useProtocolos } from './TarjetaProtocolos.jsx';
 import { tomarProtocolo } from './protocolos-ir.js';
 import { activarProtocolo, quitarProtocolo, marcarProtocolo } from '../datos/api-protocolos.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
-  activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio } from '../logica/protocolos.js';
+  activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid } from '../logica/protocolos.js';
 
 anadirImagenes(LISTA_TROZOS);
 
@@ -89,7 +89,7 @@ function Seccion({ sec, datos, alAbrir, alVolver }) {
             return (
               <li key={p.id}>
                 <button type="button" class="prot-tarjeta prot-tarjeta-larga" data-protocolo={p.id} onClick={() => alAbrir(p.id)}>
-                  <span class="prot-tarjeta-img"><Imagen id={p.img} clase="prot-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>
+                  {hayImagen(p.img) && <span class="prot-tarjeta-img"><Imagen id={p.img} clase="prot-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>}
                   <span class="prot-tarjeta-txt">
                     <strong>{p.titulo}</strong>
                     <span class="mini secundario">{p.frase}</span>
@@ -127,7 +127,7 @@ function Ficha({ p, datos, alVolver }) {
   return (
     <div class="pila prot-ficha">
       <button type="button" class="btn-texto" onClick={alVolver}><Icono n="atras" /> Volver</button>
-      <figure class="prot-portada"><Imagen id={p.img} clase="prot-img" tamanos="(min-width: 720px) 640px, 100vw" prioridad /></figure>
+      {hayImagen(p.img) && <figure class="prot-portada"><Imagen id={p.img} clase="prot-img" tamanos="(min-width: 720px) 640px, 100vw" prioridad /></figure>}
       <p class="prot-entrada">{p.frase}</p>
       <p class="prot-sello"><span class={`chip ${tono}`}>{nombre}</span><span class="mini terciario">{p.selloPor}</span></p>
       {conDatos && !baja && (
@@ -197,7 +197,14 @@ function Ficha({ p, datos, alVolver }) {
 
 // Una ilustración de apoyo dentro de la ficha (decorativa: lo que explica lo dice el texto de al lado). Sin la imagen (o con
 // ahorro de datos), nada: ni el hueco
-const Apoyo = ({ id }) => (hayImagen(id) ? <figure class="prot-apoyo"><Imagen id={id} clase="prot-img" tamanos="(min-width: 720px) 640px, 92vw" /></figure> : null);
+// Con una lista de [imagen, texto], una pareja de cuadradas con su texto debajo (la mañana y la tarde)
+function Apoyo({ id }) {
+  if (Array.isArray(id)) {
+    const l = id.filter(([i]) => hayImagen(i));
+    return l.length ? <ul class="prot-cielo prot-par">{l.map(([i, t]) => <li key={i}><Imagen id={i} clase="prot-img" tamanos="(min-width: 720px) 300px, 45vw" /><span class="prot-cielo-txt"><strong>{t}</strong></span></li>)}</ul> : null;
+  }
+  return hayImagen(id) ? <figure class="prot-apoyo"><Imagen id={id} clase="prot-img" tamanos="(min-width: 720px) 640px, 92vw" /></figure> : null;
+}
 
 function HojaActivar({ p, actual, alCerrar, alHecho }) {
   const { backend } = useApp();
@@ -208,6 +215,9 @@ function HojaActivar({ p, actual, alCerrar, alHecho }) {
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
   const aviso = con ? horaRecordatorio(hora, p) : null;
+  // (116) a qué hora le llegaría hoy, si el amanecer o la puesta de sol la mueven
+  const hoy = fechaMadrid();
+  const hoyLlega = aviso ? avisoDeHoy(aviso, p, hoy) : null;
   const guardar = (e) => {
     e.preventDefault();
     if (con && !aviso) { setError('Esa hora no vale'); return; }
@@ -224,6 +234,9 @@ function HojaActivar({ p, actual, alCerrar, alHecho }) {
           <input type="time" class="prot-hora" value={hora} step="300" required onInput={(e) => setHora(e.currentTarget.value)} /></label>
         <label class="prot-casilla"><input type="checkbox" checked={con} onChange={(e) => setCon(e.currentTarget.checked)} /> Recordármelo</label>
         <p class="peq secundario" aria-live="polite">{con ? (aviso ? `${textoRecordatorio(aviso, p)}.` : 'Esa hora no vale.') : 'Sin recordatorio: lo marcas tú en Hoy.'}</p>
+        {con && aviso && hoyLlega && hoyLlega !== aviso && (
+          <p class="peq secundario prot-hoy-sol">{r.trasAmanecer ? `Hoy amanece a las ${solMadrid(hoy, 'amanecer')} (en Madrid): te llegaría a las ${hoyLlega}.` : `Hoy se pone el sol a las ${solMadrid(hoy, 'atardecer')} (en Madrid): te llegaría a las ${hoyLlega}.`}</p>
+        )}
         {error && <div class="error" role="alert">{error}</div>}
         <button type="submit" class="btn btn-primario btn-grande" disabled={ocupado}>{cambiar ? 'Guardar' : 'Activar'}</button>
       </form>

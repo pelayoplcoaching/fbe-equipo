@@ -33,7 +33,7 @@ const hoy = async () => { await su(); return (await q(`select (now() at time zon
 
 console.log('La migración');
 await su();
-check((await q(`select max(numero) n from public.fbe_migraciones`))[0].n === 115, 'la base queda en la 115');
+check((await q(`select max(numero) n from public.fbe_migraciones`))[0].n >= 115, 'la base tiene la 115');
 await como(A.u);
 check((await q('select public.protocolos_115() r'))[0].r === true, 'la app puede saber que está la 115');
 check(await motivo('select * from public.protocolos_atleta') !== '' && await motivo('select * from public.protocolos_hechos') !== '', 'las tablas no se leen directamente (solo por funciones)');
@@ -133,8 +133,13 @@ console.log('\nRepetir la migración');
 {
   await su();
   const antes = (await q('select (select count(*) from public.protocolos_atleta)::int a, (select count(*) from public.protocolos_hechos)::int h'))[0];
-  const { readFileSync } = await import('node:fs');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  // (con las de después de la 115 ya puestas, como dice su aviso: se quitan de la lista, la 115 y después las siguientes)
+  await db.exec('delete from public.fbe_migraciones where numero > 115;');
   await db.exec(readFileSync(new URL('../supabase/migraciones/115_protocolos.sql', import.meta.url), 'utf8'));
+  for (const n of readdirSync(new URL('../supabase/migraciones/', import.meta.url)).filter((f) => /^\d{3}_.*\.sql$/.test(f) && Number(f.slice(0, 3)) > 115).sort()) {
+    await db.exec(readFileSync(new URL(`../supabase/migraciones/${n}`, import.meta.url), 'utf8'));
+  }
   const despues = (await q('select (select count(*) from public.protocolos_atleta)::int a, (select count(*) from public.protocolos_hechos)::int h'))[0];
   check(antes.a > 0 && JSON.stringify(antes) === JSON.stringify(despues) && (await q('select count(*)::int n from public.fbe_migraciones where numero = 115'))[0].n === 1, 'se puede repetir sin perder nada de lo guardado');
   await como(coach, 'aal2');

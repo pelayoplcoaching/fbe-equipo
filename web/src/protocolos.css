@@ -79,7 +79,9 @@
 .prot-hoy-ver:not(#n) svg { width: var(--ico-18); height: var(--ico-18); }
 
 /* Ilustraciones de apoyo dentro de la ficha: a todo el ancho, redondeadas */
-.prot-apoyo:not(#n) { margin: var(--esp-10) 0 0; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: var(--r-14); background: var(--hoja-2); }
+.prot-apoyo:not(#n) { margin: var(--esp-10) 0 0; max-width: 100%; overflow: hidden; border-radius: var(--r-14); background: var(--hoja-2); }
+/* cada una con su proporcion (las hay apaisadas y de 4:3): la del propio archivo */
+.prot-apoyo:not(#n) .prot-img { height: auto; }
 .prot-duda:not(#n) > .prot-apoyo { margin: 0 0 var(--esp-10); }
 .prot-pasos:not(#n) > li > .prot-apoyo { margin-top: var(--esp-10); }
 
@@ -89,6 +91,9 @@
 .prot-cielo:not(#n) .prot-img { aspect-ratio: 1; height: auto; max-width: 100%; border-radius: var(--r-10); background: var(--hoja-2); }
 .prot-cielo-txt:not(#n) { display: grid; gap: var(--esp-2); line-height: 1.25; }
 .prot-cielo-txt:not(#n) strong { font-size: var(--letra-14); font-variant-numeric: tabular-nums; }
+/* la pareja (la manana y la tarde): dos columnas */
+.prot-par:not(#n) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prot-duda:not(#n) > .prot-par { margin: 0 0 var(--esp-10); }
 
 /* La del marco, arriba del recuadro de activar y de su hoja */
 .prot-marco-img:not(#n) { aspect-ratio: 16 / 9; height: auto; max-width: 100%; border-radius: var(--r-10); background: var(--hoja-2); }

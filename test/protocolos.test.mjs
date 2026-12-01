@@ -16,7 +16,7 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 1 && P.resumenSeccion('luz') === '1 protocolo' && P.resumenSeccion('sueno') === 'Pronto' && P.hayProtocolos(), 'de momento, uno (en Luz); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 2 && P.resumenSeccion('luz') === '2 protocolos' && P.resumenSeccion('sueno') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 2, 'de momento, dos (en Luz); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -85,6 +85,26 @@ console.log('\nEl primero: luz natural por la mañana');
     && !P.estadoProtocolo(P.conHecho(con, 'luz-manana', HOY, false), 'luz-manana', HOY).hoy && datos.hechos.length === 4, 'marcar y desmarcar hoy (dos veces da lo mismo; no toca lo que había)');
 }
 
+console.log('\nEl segundo: luz de día por la tarde');
+{
+  const p = P.protocoloPorId('luz-tarde');
+  const L = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
+  check(p && p.seccion === 'luz' && P.SELLOS[p.sello]?.[0] === 'Evidencia prometedora' && /no se ha probado/.test(p.selloPor), 'en Luz, con el sello de evidencia prometedora (la hora de la puesta de sol no se ha probado)');
+  check(p.pasos.length === 5 && p.preguntas.length === 8 && p.preguntas.every(([q, r]) => q.endsWith('?') && r.length > 20) && p.porque.length > 100 && p.consulta.includes('bipolar')
+    && p.fuentes.length === 5 && p.fuentes.every(([c, q, d]) => /\d{4}/.test(c) && q && /^10\.\d{4,}\//.test(d)), 'cómo hacerlo, por qué, 8 preguntas, cuándo consultar y 5 fuentes con su DOI');
+  check(p.corto.length <= 60 && p.titulo.length <= 60 && p.frase.length <= 200, 'textos que caben');
+  check(!/huberman|andrew|oscilador|15 segundos|quince segundos|gorra|sombrero|mira el sol|en direcci[oó]n al sol/i.test(JSON.stringify(p)), 'sin el nombre del autor ni lo que se descartó (osciladores, 15 segundos, mirar al sol, la gorra)');
+  check(/No mires al sol/.test(p.pasos[3]) && /dañar la retina/.test(p.preguntas[3][1]), 'y con lo de no mirar al sol, aunque esté bajo');
+  check(p.recordatorio.antesAtardecer && !p.recordatorio.trasAmanecer && p.recordatorio.defecto === '17:00' && P.horaRecordatorio('17:00', p) === '17:00', 'su recordatorio: a la hora que elige para salir por la tarde (17:00 de entrada)');
+  check(P.avisoDeHoy('18:30', p, '2026-12-21') === '17:21' && P.avisoDeHoy('18:30', p, '2027-06-21') === '18:30' && P.avisoDeHoy('07:30', P.protocoloPorId('luz-manana'), '2026-12-21') === '08:34',
+    'a qué hora le llega hoy: en invierno, media hora antes de que se ponga el sol; en verano, a su hora (y la de la mañana, no antes del amanecer)');
+  check(P.textoRecordatorio('17:00', p) === 'Recordatorio a las 17:00 (o antes, si para entonces ya se ha puesto el sol)', 'cómo se dice su recordatorio');
+  const ap = p.apoyo, ids = [p.img, ...ap.porque, ...Object.values(ap.pasos), ap.preguntas[0], ...ap.preguntas[4].map(([i]) => i)];
+  check(ids.length === 6 && ids.every((i) => L[i]?.archivos) && L['protocolo-luz-tarde-noche'].proporcion.join() === '4,3' && L['protocolo-luz-atardecer'].proporcion.join() === '1,1'
+    && ap.preguntas[4].map(([, t]) => t).join() === 'Por la mañana,Por la tarde' && /Sustituye a la luz de la mañana/.test(p.preguntas[4][0]),
+    'sus ilustraciones, en la lista (y en «¿Sustituye a la de la mañana?», la mañana y la tarde juntas)');
+}
+
 console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
 {
   const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
@@ -113,6 +133,12 @@ console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
   await A.activarProtocolo(b, { id: 'b-uno', titulo: 'Uno' }, null); await A.activarProtocolo(b, { id: 'b-dos', titulo: 'Dos' }, null);
   check((await lanza(() => A.activarProtocolo(b, { id: 'b-tres', titulo: 'Tres' }, null))).includes('Como mucho, 3'), 'como mucho 3 a la vez');
   await A.quitarProtocolo(b, 'b-uno'); await A.quitarProtocolo(b, 'b-dos');
+  const rt = await A.activarProtocolo(b, P.protocoloPorId('luz-tarde'), '18:30');
+  check(rt.antes_atardecer === true && rt.tras_amanecer === false && rt.aviso_hora === '18:30', 'la de la tarde: su recordatorio no pasa de antes de la puesta de sol (migración 116)');
+  const sin116 = { ...b, rpc: (f, a) => (f === 'protocolo_activar' && a.p_atardecer !== undefined ? Promise.reject(new Error('Could not find the function public.protocolo_activar(p_amanecer, p_atardecer, p_hora, p_nombre, p_protocolo) in the schema cache')) : b.rpc(f, a)) };
+  check((await lanza(() => A.activarProtocolo(sin116, P.protocoloPorId('luz-tarde'), '18:30'))).includes('migración 116') && (await A.activarProtocolo(sin116, p, '07:30')).aviso_hora === '07:30',
+    'sin la 116, la de la tarde dice qué falta (la de la mañana, igual que siempre)');
+  await A.quitarProtocolo(b, 'luz-tarde');
   await b.auth.salir();
   await b.auth.entrar('pelayo@fbe.demo', 'demo');
   const ivan = (await api.atletas()).find((a) => /Iván/.test(a.nombre));
@@ -120,7 +146,7 @@ console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
   check(d.protocolos.length === 1 && d.hechos.length === 2, 'el coach ve lo de Iván (lo que tiene activado y los días)');
   check((await lanza(() => A.activarProtocolo(b, p, '08:00'))).includes('cada atleta') && (await lanza(() => A.leerProtocolos(b))).includes('no existe'), 'pero no activa nada por él (y tiene que decir de quién)');
   const copia = await b.rpc('copia_privada');
-  check(copia.protocolos_atleta.length === 3 && copia.protocolos_hechos.length === 2, 'va en la copia completa del coach (la parte privada)');
+  check(copia.protocolos_atleta.length === 4 && copia.protocolos_hechos.length === 2, 'va en la copia completa del coach (la parte privada)');
   check(await lanza(() => b.select('protocolos_atleta', {})) !== '' && await lanza(() => b.insert('protocolos_hechos', [{ atleta_id: ivan.id, protocolo: 'luz-manana', fecha: hoy }])) !== '', 'las tablas, solo por sus funciones');
   // Avisos: en una base sin la 115, «protocolos» apagado no se puede guardar; se guarda lo demás (y con la 115, entero)
   await b.auth.salir(); await b.auth.entrar('ivan@fbe.demo', 'demo');

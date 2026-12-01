@@ -72,7 +72,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === 'Pronto,1 protocolo,Pronto,Pronto,Pronto,Pronto', 'Protocolos, desde «Más»: seis secciones, Luz con su protocolo y las demás «Pronto»');
+    check(await tarjetas.count() === 6 && chips.join() === 'Pronto,2 protocolos,Pronto,Pronto,Pronto,Pronto', 'Protocolos, desde «Más»: seis secciones, Luz con sus dos protocolos y las demás «Pronto»');
     await revisar('las secciones');
     await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
     await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
@@ -137,6 +137,25 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await hoja2.getByRole('button', { name: 'Guardar', exact: true }).click();
     check(await toast('Guardado: sin recordatorio'), 'y lo deja sin recordatorio (sigue activado, para marcarlo en Hoy)');
     await p.locator('.prot-estado', { hasText: 'Sin recordatorio' }).waitFor();
+
+    // ---------------------------------------------------------------- El segundo: la luz por la tarde
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver' }).click();
+    await p.locator('.prot-tarjeta[data-protocolo="luz-tarde"]').click();
+    await p.getByRole('heading', { name: 'Luz de día por la tarde', level: 1 }).waitFor();
+    const ficha2 = p.locator('.prot-ficha');
+    check(/Evidencia prometedora/.test(await ficha2.locator('.prot-sello').textContent()) && await ficha2.locator('.prot-pasos > li').count() === 5 && await ficha2.locator('.prot-duda').count() === 8
+      && await ficha2.locator('.prot-portada img').count() === 1 && await ficha2.locator(':scope > section .prot-apoyo img').count() === 3 && await ficha2.locator('.prot-par img').count() === 2,
+      'el segundo, «Luz de día por la tarde»: sello prometedora, sus pasos y preguntas, y sus ilustraciones (la mañana y la tarde juntas)');
+    await revisar('la ficha de la luz por la tarde');
+    await ficha2.getByRole('button', { name: 'Activar', exact: true }).click();
+    const hoja3 = p.getByRole('dialog', { name: 'Activar: Luz de día por la tarde' });
+    const hora3 = hoja3.getByLabel('¿A qué hora sueles poder salir por la tarde?');
+    check(await hora3.inputValue() === '17:00' && /Recordatorio a las 17:00 \(o antes, si para entonces ya se ha puesto el sol\)/.test(await hoja3.textContent()), 'al activarlo: a qué hora sueles poder salir (17:00) y su recordatorio');
+    await hora3.fill('23:00');
+    check(/Hoy se pone el sol a las \d\d:\d\d \(en Madrid\): te llegaría a las \d\d:\d\d\./.test(await hoja3.textContent()), 'con una hora ya de noche, dice a qué hora se pone hoy el sol y cuándo le llegaría');
+    await hoja3.getByRole('button', { name: 'Activar', exact: true }).click();
+    check(await toast('Activado: recordatorio a las 23:00'), 'y lo activa');
+    await hoja3.waitFor({ state: 'detached' });
 
     // ---------------------------------------------------------------- En oscuro
     await p.emulateMedia({ colorScheme: 'dark' });

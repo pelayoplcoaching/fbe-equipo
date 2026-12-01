@@ -77,6 +77,50 @@ export const PROTOCOLOS = [
       ['Windred y cols., PNAS 2024', 'Días más luminosos, noches más oscuras y salud (88.905 personas)', '10.1073/pnas.2405924121'],
     ],
   },
+  // (2.º, 1/12/2026) Del capítulo de la luz al final de la tarde se queda lo que tiene base: más luz de día hace que la de la
+  // noche frene menos la melatonina. Fuera: la hora exacta de la puesta de sol, los «dos osciladores», los 15 segundos de
+  // luz y mirar al sol. Su recordatorio, a la hora que elige para salir, pero no después de media hora antes de que se ponga
+  // el sol en Madrid (migración 116)
+  {
+    id: 'luz-tarde', seccion: 'luz', titulo: 'Luz de día por la tarde', img: 'protocolo-luz-tarde',
+    corto: 'Unos minutos fuera antes de que se haga de noche',
+    frase: 'Sal un rato fuera por la tarde, antes de que anochezca: cuanta más luz de día recibes, menos te afecta al sueño la luz de casa y de las pantallas por la noche.',
+    sello: 'prometedora', selloPor: 'En el laboratorio, más luz de día hace que la de la noche frene menos la melatonina; la hora de la puesta de sol no se ha probado.',
+    recordatorio: { pregunta: '¿A qué hora sueles poder salir por la tarde?', defecto: '17:00', minutos: 0, antesAtardecer: true },
+    // Sus ilustraciones (de Pelayo, 1/12/2026): de día y de noche en «Por qué funciona», el balcón en el paso 3, la plaza en
+    // invierno en «¿Y si a esa hora estoy trabajando?» y, en «¿Sustituye a la de la mañana?», las dos luces juntas
+    apoyo: {
+      porque: ['protocolo-luz-tarde-noche'],
+      pasos: { 2: 'protocolo-luz-tarde-balcon' },
+      preguntas: { 0: 'protocolo-luz-tarde-invierno', 4: [['protocolo-luz-sol', 'Por la mañana'], ['protocolo-luz-atardecer', 'Por la tarde']] },
+    },
+    pasos: [
+      'Por la tarde, sal fuera un rato antes de que anochezca. Si puedes, en la última hora de luz.',
+      'Unos 10-15 minutos; más si está nublado.',
+      'Vale cualquier excusa: volver andando del trabajo, una vuelta a la manzana, el balcón o la terraza. Y si entrenas fuera, mejor.',
+      'Con la cara al cielo abierto. No mires al sol, aunque esté bajo y parezca suave.',
+      'Esos minutos, si puedes, sin gafas de sol (las graduadas y las lentillas valen).',
+    ],
+    porque: 'Lo que la luz te hace por la noche depende de la que has recibido durante el día. Si pasas la jornada dentro, con poca luz, tus ojos se vuelven más sensibles y la luz de casa y de las pantallas frena más la melatonina, la hormona que te prepara para dormir. Con más luz de día, ese efecto es menor. La tarde es un buen momento para sumarla, sobre todo si la mañana se te escapa o trabajas en interior.',
+    preguntas: [
+      ['¿Y si a esa hora estoy trabajando?', 'Sal en algún momento de la tarde, aunque sea una vuelta a la manzana o unos minutos al balcón. En invierno, aprovecha el descanso de la comida.'],
+      ['¿Tengo que ver la puesta de sol?', 'No. Basta con estar fuera con luz de día. Verla es un extra.'],
+      ['¿Sirve si está nublado?', 'Sí: fuera hay mucha más luz que dentro aunque esté gris. Ese día, más rato.'],
+      ['¿Puedo mirar al sol si está bajo?', 'No. Al atardecer parece suave, pero mirarlo puede dañar la retina. Basta con estar fuera, de cara al cielo.'],
+      ['¿Sustituye a la luz de la mañana?', 'No, se suman. La de la mañana pone en hora tu reloj; la de la tarde suma luz de día y hace que la de la noche te afecte menos.'],
+      ['¿Entonces ya puedo usar el móvil por la noche sin problema?', 'Ayuda, pero no lo arregla todo. Por la noche, cuanta menos luz, mejor: baja las luces y deja las pantallas un rato antes de dormir.'],
+      ['¿Cuenta si entreno fuera por la tarde?', 'Sí, y suma dos veces: luz y movimiento.'],
+      ['¿Y si un día no puedo?', 'No pasa nada: cuenta la luz que recibes varios días seguidos.'],
+    ],
+    consulta: 'Consulta antes si tienes trastorno bipolar o una enfermedad de la retina, o si tomas medicación que da fotosensibilidad (por la piel, sobre todo en verano).',
+    fuentes: [
+      ['Hébert y cols., J Pineal Res 2002', 'Una semana con más luz de día y la luz de la noche frena menos la melatonina (12 personas)', '10.1034/j.1600-079x.2002.01885.x'],
+      ['Smith y cols., J Clin Endocrinol Metab 2004', 'Tres días con muy poca luz de día y la de la noche la frena más (8 personas)', '10.1210/jc.2003-032100'],
+      ['Chang y cols., J Physiol 2011', 'Con poca luz previa, la misma luz mueve el reloj un 60-70 % más', '10.1113/jphysiol.2010.201194'],
+      ['Kozaki y cols., J Physiol Anthropol 2015', 'Tres horas de luz intensa por la mañana y la luz de la noche ya no frena la melatonina (12 hombres)', '10.1186/s40101-015-0067-1'],
+      ['Brown y cols., PLoS Biol 2022', 'Recomendaciones de luz de día, tarde y noche (consenso de expertos)', '10.1371/journal.pbio.3001571'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -101,7 +145,34 @@ export function horaDePregunta(aviso, protocolo) {
   return m == null ? null : aHora(Math.max(0, m - (protocolo?.recordatorio?.minutos || 0)));
 }
 export const textoRecordatorio = (aviso, protocolo) => (!aviso ? 'Sin recordatorio'
-  : `Recordatorio a las ${aviso}${protocolo?.recordatorio?.trasAmanecer ? ' (o al amanecer, si aún es de noche)' : ''}`);
+  : `Recordatorio a las ${aviso}${protocolo?.recordatorio?.trasAmanecer ? ' (o al amanecer, si aún es de noche)'
+    : protocolo?.recordatorio?.antesAtardecer ? ' (o antes, si para entonces ya se ha puesto el sol)' : ''}`);
+
+// El amanecer y la puesta de sol en Madrid un día («AAAA-MM-DD» → «HH:MM», hora de Madrid): la misma cuenta que
+// fbe_privado.amanecer_madrid y atardecer_madrid (migraciones 115 y 116), para enseñar a qué hora llegará el recordatorio
+const LAT = 40.4168, LON = -3.7038, RAD = Math.PI / 180;
+export function solMadrid(iso, cual = 'atardecer') {
+  const [a, m, d] = String(iso || '').split('-').map(Number);
+  if (!a || !m || !d) return null;
+  const doy = Math.round((Date.UTC(a, m - 1, d) - Date.UTC(a, 0, 1)) / 864e5) + 1;
+  const y = 2 * Math.PI / 365 * (doy - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(y) - 0.032077 * Math.sin(y) - 0.014615 * Math.cos(2 * y) - 0.040849 * Math.sin(2 * y));
+  const de = 0.006918 - 0.399912 * Math.cos(y) + 0.070257 * Math.sin(y) - 0.006758 * Math.cos(2 * y) + 0.000907 * Math.sin(2 * y)
+    - 0.002697 * Math.cos(3 * y) + 0.00148 * Math.sin(3 * y);
+  const ha = Math.acos(Math.cos(90.833 * RAD) / (Math.cos(LAT * RAD) * Math.cos(de)) - Math.tan(LAT * RAD) * Math.tan(de)) / RAD;
+  const min = Math.round(720 - 4 * (cual === 'amanecer' ? LON + ha : LON - ha) - eq);
+  return new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.UTC(a, m - 1, d) + min * 6e4));
+}
+// A qué hora le llegará hoy (lo mismo que hace la base): la de la luz por la mañana, no antes del amanecer; la de la tarde,
+// no después de media hora antes de que se ponga el sol
+export function avisoDeHoy(aviso, protocolo, hoy) {
+  const m = aMin(aviso);
+  if (m == null) return null;
+  const r = protocolo?.recordatorio || {};
+  if (r.trasAmanecer) return aHora(Math.max(m, aMin(solMadrid(hoy, 'amanecer')) ?? m));
+  if (r.antesAtardecer) { const s = aMin(solMadrid(hoy, 'atardecer')); return s == null ? aviso : aHora(Math.min(m, s - 30)); }
+  return aviso;
+}
 
 // Lo suyo (lo que devuelve protocolos_de) de un protocolo: si lo tiene activo, su aviso, si lo ha hecho hoy y sus 7 días
 function sumarDias(iso, d) { const t = new Date(`${iso}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); }

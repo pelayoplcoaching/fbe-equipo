@@ -689,5 +689,65 @@
       "1080": "imagenes/protocolos/protocolo-luz-madrugar-1080.636e4b3f.webp"
     },
     "color": "#472c5e"
+  },
+  "protocolo-luz-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-240.5e715ba8.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-720.e12f3045.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-1080.6dd0be0e.webp"
+    },
+    "color": "#4d336a"
+  },
+  "protocolo-luz-tarde-noche": {
+    "proporcion": [
+      4,
+      3
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-noche-240.2b957da3.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-noche-720.b6f3d29a.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-noche-1080.1ccf60c0.webp"
+    },
+    "color": "#563c6b"
+  },
+  "protocolo-luz-tarde-balcon": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-balcon-240.94e058c7.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-balcon-720.2e27845b.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-balcon-1080.197f0d84.webp"
+    },
+    "color": "#422b65"
+  },
+  "protocolo-luz-tarde-invierno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-invierno-240.afd654ab.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-invierno-720.a5557e4d.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-invierno-1080.a1bf1fda.webp"
+    },
+    "color": "#4e3875"
+  },
+  "protocolo-luz-atardecer": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-atardecer-240.57e2d6a5.webp",
+      "480": "imagenes/protocolos/protocolo-luz-atardecer-480.8356fcbe.webp",
+      "720": "imagenes/protocolos/protocolo-luz-atardecer-720.c27dfa89.webp"
+    },
+    "color": "#704170"
   }
 }
