@@ -329,8 +329,13 @@ check(await r1('select public.comunidad_114() as r') === true, 'la app sabe que 
 
 console.log('Repetir la migración');
 await su();
-const { readFileSync } = await import('node:fs');
+const { readFileSync, readdirSync } = await import('node:fs');
+// (con las de después de la 114 ya puestas, como dice su aviso: se quitan de la lista, la 114 y después las siguientes)
+await db.exec('delete from public.fbe_migraciones where numero > 114;');
 await db.exec(readFileSync(new URL('../supabase/migraciones/114_comunidad_segunda_tanda.sql', import.meta.url), 'utf8'));
+for (const n of readdirSync(new URL('../supabase/migraciones/', import.meta.url)).filter((f) => /^\d{3}_.*\.sql$/.test(f) && Number(f.slice(0, 3)) > 114).sort()) {
+  await db.exec(readFileSync(new URL(`../supabase/migraciones/${n}`, import.meta.url), 'utf8'));
+}
 check((await q('select count(*)::int n from public.fbe_migraciones where numero = 114'))[0].n === 1
   && (await q(`select count(*)::int n from public.comunidad_posts where tipo = 'receta'`))[0].n >= 0, 'se puede repetir sin romper nada');
 

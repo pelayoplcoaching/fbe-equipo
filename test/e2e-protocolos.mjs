@@ -1,0 +1,157 @@
+// (115) Los protocolos FBE, en la demo, a tamaño de móvil. Lo llama e2e.test.mjs.
+//   · Iván: abre Protocolos desde «Más», ve las seis secciones (Luz con su protocolo, el resto «Pronto»), abre «Luz natural
+//     por la mañana» (cómo hacerlo, por qué, sus preguntas plegadas, cuándo consultar y sus fuentes), lo activa con su
+//     recordatorio (se levanta a las 7:00 → 7:30), lo marca hoy y, en Hoy, lo ve en su tarjeta y lo desmarca y lo vuelve a
+//     marcar; la flecha le lleva a su ficha; cambia la hora del recordatorio;
+//   · el coach: en la ficha de Iván (Seguimiento), sus protocolos, solo para mirar;
+//   · sin fallos de accesibilidad en lo nuevo, ni nada que se salga de la pantalla (también en oscuro).
+//   Suelta:  npm run build && FBE_PARTES=<n> node test/e2e.test.mjs
+import { createRequire } from 'node:module';
+import { irASeccion } from './secciones.mjs';
+
+const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+
+export async function probarProtocolos({ navegador, check, base = 'http://localhost:4174' }) {
+  const errores = [];
+  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errores.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errores.push(`${m.text()} ${m.location()?.url || ''}`); });
+  async function revisar(paso) {
+    const vista = p.viewportSize()?.width || 390;
+    const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
+    if (ancho > vista) errores.push(`${paso}: la página se desborda en horizontal (${ancho} > ${vista})`);
+    await p.evaluate(() => Promise.race([
+      Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]));
+    if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
+    const axe = await p.evaluate(async () => (await window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
+      rules: { region: { enabled: false } },
+    })).violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`));
+    if (axe.length) errores.push(`${paso}: accesibilidad: ${axe.join(' || ')}`);
+  }
+  const cerrarDialogos = async () => {
+    for (let i = 0; i < 6; i++) {
+      const d = p.locator('[role=dialog]').last();
+      if (!(await d.isVisible().catch(() => false))) break;
+      let hecho = false;
+      for (const nombre of ['Seguir', 'Entendido', 'Vale', 'Cerrar', 'Ahora no']) {
+        const b = d.getByRole('button', { name: nombre, exact: true }).first();
+        if (await b.isVisible().catch(() => false)) { hecho = await b.click({ timeout: 4000 }).then(() => true, () => false); break; }
+      }
+      if (!hecho) await p.keyboard.press('Escape');
+      await p.waitForTimeout(250);
+    }
+  };
+  const entrarComo = async (nombre) => {
+    if (!(await p.getByRole('heading', { name: 'Entra en tu cuenta' }).isVisible().catch(() => false))) {
+      await p.waitForTimeout(500);
+      await p.evaluate(() => { localStorage.removeItem('fbe-demo-v2-sesion'); });
+      await p.goto(`${base}/?demo`);
+    }
+    await p.getByRole('button', { name: new RegExp(nombre) }).first().click();
+    const cod = p.getByLabel('Código', { exact: true });
+    await Promise.race([cod.waitFor({ timeout: 8000 }).catch(() => {}), p.locator('nav.tabs').waitFor()]);
+    if (await cod.isVisible().catch(() => false)) { await cod.fill('123456'); await p.getByRole('button', { name: 'Entrar' }).click(); }
+    await p.locator('nav.tabs').waitFor();
+    await p.waitForTimeout(800);
+    await cerrarDialogos();
+  };
+  const toast = (texto) => p.locator('.toast', { hasText: texto }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+
+  try {
+    await p.goto(`${base}/?demo`);
+    await entrarComo('Iván');
+
+    // ---------------------------------------------------------------- Las secciones
+    await irASeccion(p, 'Protocolos');
+    await p.getByRole('heading', { name: 'Protocolos', level: 1 }).waitFor();
+    const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
+    await tarjetas.first().waitFor();
+    const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
+    check(await tarjetas.count() === 6 && chips.join() === 'Pronto,1 protocolo,Pronto,Pronto,Pronto,Pronto', 'Protocolos, desde «Más»: seis secciones, Luz con su protocolo y las demás «Pronto»');
+    await revisar('las secciones');
+    await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
+    await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
+
+    // ---------------------------------------------------------------- La ficha
+    await p.getByRole('heading', { name: 'Luz natural por la mañana', level: 1 }).waitFor();
+    const ficha = p.locator('.prot-ficha');
+    check(await ficha.locator('.prot-pasos > li').count() === 5 && await ficha.locator('.prot-duda').count() === 8 && await ficha.locator('.prot-fuentes a[href^="https://doi.org/10."]').count() === 6
+      && /bipolar/.test(await ficha.locator('.prot-consulta').textContent()) && /Evidencia sólida/.test(await ficha.locator('.prot-sello').textContent()),
+      'la ficha: cómo hacerlo (5 pasos), 8 preguntas, cuándo consultar antes, el sello y sus 6 fuentes (a doi.org)');
+    const duda = ficha.locator('.prot-duda').first();
+    await duda.locator('summary').click();
+    check(await duda.evaluate((d) => d.open) && /luces de casa/.test(await duda.textContent()), 'las preguntas se abren al tocarlas');
+    await revisar('la ficha');
+
+    // ---------------------------------------------------------------- Activarlo
+    await ficha.getByRole('button', { name: 'Activar', exact: true }).click();
+    const hoja = p.getByRole('dialog', { name: 'Activar: Luz natural por la mañana' });
+    await hoja.waitFor();
+    const hora = hoja.getByLabel('¿A qué hora te levantas?');
+    check(await hora.inputValue() === '07:00' && /Recordatorio a las 07:30 \(o al amanecer, si aún es de noche\)/.test(await hoja.textContent()), 'al activarlo: «¿A qué hora te levantas?» (7:00) y el recordatorio, media hora después');
+    await hora.fill('06:45');
+    check(/a las 07:15/.test(await hoja.textContent()), 'cambia la hora y se ve el recordatorio que tendrá');
+    await revisar('la hoja de activar');
+    await hoja.getByRole('button', { name: 'Activar', exact: true }).click();
+    check(await toast('Activado: recordatorio a las 07:15'), 'activado, con su aviso');
+    await hoja.waitFor({ state: 'detached' });
+    const estado = ficha.locator('.prot-estado');
+    await estado.getByText('Lo tienes activado').waitFor();
+    check(await estado.locator('.prot-dia').count() === 7 && /07:15/.test(await estado.textContent()), 'en la ficha: activado, su recordatorio y los 7 días de la semana');
+    await estado.getByRole('button', { name: 'Marcar hecho hoy' }).click();
+    await estado.getByRole('button', { name: 'Hecho hoy' }).waitFor();
+    check(await estado.locator('.prot-dia[data-hecho]').count() === 1 && await estado.locator('.prot-dia[data-hecho][data-hoy]').count() === 1, 'lo marca hoy: se ve al momento en su semana');
+    await revisar('activado y marcado');
+
+    // ---------------------------------------------------------------- En Hoy
+    await irASeccion(p, 'Hoy');
+    const tarjeta = p.locator('.tarjeta-protocolos');
+    await tarjeta.waitFor({ timeout: 10000 });
+    check(/Hecho por hoy/.test(await tarjeta.textContent()) && await tarjeta.locator('.suplemento-fila[aria-pressed="true"]').count() === 1, 'en Hoy, su tarjeta: «Luz natural por la mañana», hecho por hoy');
+    await tarjeta.locator('.suplemento-fila').first().click();
+    await tarjeta.getByText('Te queda 1').waitFor();
+    await tarjeta.locator('.suplemento-fila').first().click();
+    await tarjeta.getByText('Hecho por hoy').waitFor();
+    check(true, 'se desmarca y se vuelve a marcar con un toque');
+    await tarjeta.scrollIntoViewIfNeeded();
+    await revisar('la tarjeta de Hoy');
+    await tarjeta.getByRole('button', { name: 'Ver «Luz natural por la mañana»' }).click();
+    await p.getByRole('heading', { name: 'Luz natural por la mañana', level: 1 }).waitFor();
+    check(true, 'la flecha de la tarjeta lleva a su ficha');
+
+    // ---------------------------------------------------------------- Cambiar el recordatorio
+    await p.locator('.prot-estado').getByRole('button', { name: 'Cambiar el recordatorio' }).click();
+    const hoja2 = p.getByRole('dialog', { name: 'Cambiar el recordatorio' });
+    await hoja2.waitFor();
+    check(await hoja2.getByLabel('¿A qué hora te levantas?').inputValue() === '06:45', 'al cambiarlo, sale la hora a la que dijo que se levanta');
+    await hoja2.getByLabel('Recordármelo').uncheck();
+    await hoja2.getByRole('button', { name: 'Guardar', exact: true }).click();
+    check(await toast('Guardado: sin recordatorio'), 'y lo deja sin recordatorio (sigue activado, para marcarlo en Hoy)');
+    await p.locator('.prot-estado', { hasText: 'Sin recordatorio' }).waitFor();
+
+    // ---------------------------------------------------------------- En oscuro
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    await revisar('la ficha, en oscuro');
+    await p.emulateMedia({ colorScheme: 'light' });
+
+    // ---------------------------------------------------------------- El coach
+    await entrarComo('Pelayo');
+    await p.locator('nav.tabs .tab', { hasText: 'Atletas' }).first().click();
+    await p.locator('tr:visible, button.tarjeta-atleta:visible', { hasText: 'Iván Prieto' }).first().click();
+    await p.getByRole('tab', { name: 'Seguimiento' }).first().click();
+    const sec = p.locator('section.protocolos-coach');
+    await sec.waitFor({ timeout: 15000 });
+    await sec.scrollIntoViewIfNeeded();
+    check(/Luz natural por la mañana/.test(await sec.textContent()) && /Sin recordatorio/.test(await sec.textContent()) && /1\/7/.test(await sec.textContent())
+      && await sec.getByRole('button').count() === 0, 'el coach, en la ficha de Iván: su protocolo, su recordatorio y los días de esta semana (sin botones: solo para mirar)');
+    await revisar('la ficha del coach');
+  } finally {
+    check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
+    await ctx.close();
+  }
+}

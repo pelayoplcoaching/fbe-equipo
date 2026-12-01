@@ -7299,6 +7299,17 @@ if (parte('comunidad, segunda tanda (114)')) try {
   console.log('  ✗ la comunidad, segunda tanda (114):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+
+// (115) Los protocolos FBE: las secciones, la ficha del primero (luz natural por la mañana), activarlo con su recordatorio,
+// marcarlo (en la ficha y en Hoy), cambiar el recordatorio y lo que ve el coach en la ficha
+if (parte('protocolos FBE (115)')) try {
+  const { probarProtocolos } = await import('./e2e-protocolos.mjs');
+  await probarProtocolos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los protocolos FBE (115):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

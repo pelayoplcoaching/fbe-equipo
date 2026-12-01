@@ -96,6 +96,8 @@ const ReglaPeso = perezoso(() => import('../Regla.jsx'), 'Regla', { mientras: nu
 const HojaBloque = perezoso(() => import('./TuBloque.jsx'), 'HojaBloque', { mientras: null });
 const OrdenarHoy = perezoso(() => import('./OrdenarHoy.jsx'), 'OrdenarHoy', { mientras: null });
 const HojaCuestionario = perezoso(() => import('./Cuestionario.jsx'), 'HojaCuestionario', { mientras: null });
+// (115) los protocolos FBE que tiene activados, para marcarlos (sin ninguno, nada)
+const TarjetaProtocolos = perezoso(() => import('../TarjetaProtocolos.jsx'), 'TarjetaProtocolos', { mientras: null });
 export const precargarHoy = [Hilo, HojaTarea, HojaBloque, OrdenarHoy, HojaCuestionario];
 
 // Minutos aproximados: cada serie ~40 s de trabajo más su descanso
@@ -221,6 +223,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
               {!propio && <Reserva id="hoy-mes"><TarjetaMes salud={salud} /></Reserva>}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
+              {!verPasos && !propio && !verBienvenida && <TarjetaProtocolos irA={irA} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
               {!verPasos && <TarjetaNotificaciones />}
@@ -251,6 +254,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
 {/* (vista 258) «Tu día» ya no va aquí: sube, justo debajo de los diales (tuDia) */}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
+              {!verPasos && !propio && !verBienvenida && <TarjetaProtocolos irA={irA} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {!verPasos && !propio && hechos.datos?.sesion && <TarjetaNotificaciones />}
             </>

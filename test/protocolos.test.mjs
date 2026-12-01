@@ -1,5 +1,6 @@
-// Protocolos FBE (1/12/2026): las seis secciones (logica/protocolos.js), sus ilustraciones en datos/imagenes-trozos.json y
-// cuándo se ve la pestaña (con algún protocolo, para todos; si no, solo en la demo abierta con #protocolos).
+// Protocolos FBE (1/12/2026): las seis secciones (logica/protocolos.js), sus ilustraciones en datos/imagenes-trozos.json,
+// cuándo se ve la pestaña (con algún protocolo, para todos; si no, solo en la demo abierta con #protocolos), el primero
+// (la luz natural por la mañana), sus cuentas (la hora del recordatorio, su semana) y activarlo y marcarlo en la demo.
 //   node test/protocolos.test.mjs
 import { readFileSync } from 'node:fs';
 import * as P from '../web/src/logica/protocolos.js';
@@ -15,7 +16,7 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 0 && P.resumenSeccion('luz') === 'Pronto' && !P.hayProtocolos(), 'de momento, todas vacías: «Pronto»');
+  check(P.PROTOCOLOS.length === 1 && P.resumenSeccion('luz') === '1 protocolo' && P.resumenSeccion('sueno') === 'Pronto' && P.hayProtocolos(), 'de momento, uno (en Luz); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -34,17 +35,108 @@ console.log('\nCuándo se ve la pestaña');
 {
   const guardado = new Map();
   const guardar = (k, v) => guardado.set(k, v), leer = (k) => guardado.get(k) ?? null;
-  check(verProtocolos({ demo: false, hash: '#protocolos', guardar, leer }) === false && guardado.size === 0, 'un atleta de verdad no la ve (aunque abra #protocolos) mientras no haya protocolos');
-  check(verProtocolos({ demo: true, hash: '', guardar, leer }) === false, 'en la demo tampoco, salvo que se abra con #protocolos');
-  check(verProtocolos({ demo: true, hash: '#protocolos', guardar, leer }) === true && guardado.get(CLAVE_PREVIA) === '1', 'con #protocolos en la demo, sí, y lo recuerda');
-  check(verProtocolos({ demo: true, hash: '#hoy', guardar, leer }) === true, 'después, en la demo, sigue a mano');
-  check(verProtocolos({ demo: true, hash: '#protocolos', guardar: () => { throw new Error('sin almacenamiento'); }, leer: () => { throw new Error('x'); } }) === true
-    && verProtocolos({ demo: true, hash: '', leer: () => { throw new Error('x'); } }) === false, 'sin almacenamiento en el navegador, no se rompe');
-  check(verProtocolos({ demo: false, hay: true }) === true, 'con un protocolo aprobado, la ven todos');
+  check(verProtocolos({ demo: false, hash: '#protocolos', guardar, leer, hay: false }) === false && guardado.size === 0, 'un atleta de verdad no la ve (aunque abra #protocolos) mientras no haya protocolos');
+  check(verProtocolos({ demo: true, hash: '', guardar, leer, hay: false }) === false, 'en la demo tampoco, salvo que se abra con #protocolos');
+  check(verProtocolos({ demo: true, hash: '#protocolos', guardar, leer, hay: false }) === true && guardado.get(CLAVE_PREVIA) === '1', 'con #protocolos en la demo, sí, y lo recuerda');
+  check(verProtocolos({ demo: true, hash: '#hoy', guardar, leer, hay: false }) === true, 'después, en la demo, sigue a mano');
+  check(verProtocolos({ demo: true, hash: '#protocolos', guardar: () => { throw new Error('sin almacenamiento'); }, leer: () => { throw new Error('x'); }, hay: false }) === true
+    && verProtocolos({ demo: true, hash: '', leer: () => { throw new Error('x'); }, hay: false }) === false, 'sin almacenamiento en el navegador, no se rompe');
+  check(verProtocolos({ demo: false, hay: true }) === true && verProtocolos() === true, 'con un protocolo aprobado (ya lo hay), la ven todos');
   check(HAY_PROTOCOLOS === P.hayProtocolos(), 'el interruptor del arranque va a la par con el catálogo');
   const app = lee('web/src/ui/atleta/AtletaApp.jsx');
   check(app.includes("['protocolos', 'Protocolos', 'sol']") && app.includes("(t !== 'protocolos' || protocolos)") && app.includes("{tab === 'protocolos' && <Protocolos />}"),
     'en la app: su pestaña (detrás de Aprende, en «Más» en el móvil), filtrada y con su pantalla');
+}
+
+console.log('\nEl primero: luz natural por la mañana');
+{
+  const p = P.protocoloPorId('luz-manana');
+  check(p && p.seccion === 'luz' && p.img === 'protocolo-luz-manana' && P.SELLOS[p.sello]?.[0] === 'Evidencia sólida', 'en Luz, con su ilustración y el sello de evidencia sólida');
+  check(p.pasos.length === 5 && p.preguntas.length === 8 && p.preguntas.every(([q, r]) => q.endsWith('?') && r.length > 20) && p.porque.length > 100 && p.consulta.includes('bipolar'),
+    'cómo hacerlo (5 pasos), por qué funciona, 8 preguntas frecuentes y cuándo consultar antes');
+  check(p.fuentes.length === 6 && p.fuentes.every(([c, q, d]) => /\d{4}/.test(c) && q && /^10\.\d{4,}\//.test(d)), 'seis fuentes, cada una con su año, qué dice y su DOI');
+  check(p.corto && p.corto.length <= 60 && p.titulo.length <= 60 && p.frase.length <= 200, 'textos que caben (la frase corta en Hoy; el nombre, en la base)');
+  const todo = JSON.stringify(p).toLowerCase();
+  check(!/huberman|andrew|cortisol|gorra|bombilla|incandescente|mira(r)? (al|hacia el) sol/.test(todo), 'sin el nombre del autor del libro ni lo que se descartó (cortisol, gorra, bombilla roja, mirar al sol)');
+  check(p.recordatorio.pregunta === '¿A qué hora te levantas?' && p.recordatorio.defecto === '07:00' && p.recordatorio.minutos === 30 && p.recordatorio.trasAmanecer, 'el recordatorio: media hora después de levantarte, nunca antes de que amanezca');
+  check(P.horaRecordatorio('07:00', p) === '07:30' && P.horaRecordatorio('04:00', p) === '05:00' && P.horaRecordatorio('23:45', p) === '23:30' && P.horaRecordatorio('7:00', p) === null && P.horaRecordatorio('', p) === null,
+    'la hora del recordatorio: +30 min, entre las 5:00 y las 23:30, y nada si la hora no vale');
+  check(P.horaDePregunta('07:30', p) === '07:00' && P.horaDePregunta(null, p) === null, 'y al revés, la hora de levantarse de un recordatorio guardado');
+  check(P.textoRecordatorio('07:30', p) === 'Recordatorio a las 07:30 (o al amanecer, si aún es de noche)' && P.textoRecordatorio(null, p) === 'Sin recordatorio', 'cómo se dice el recordatorio');
+  const HOY = '2026-12-01';
+  const datos = { protocolos: [{ protocolo: 'luz-manana', aviso_hora: '07:30', activo: true, desde: '2026-11-20' }, { protocolo: 'ya-no-esta', activo: true }],
+    hechos: [{ protocolo: 'luz-manana', fecha: '2026-11-25' }, { protocolo: 'luz-manana', fecha: '2026-11-30' }, { protocolo: 'luz-manana', fecha: '2026-11-24' }, { protocolo: 'otro', fecha: HOY }] };
+  const st = P.estadoProtocolo(datos, 'luz-manana', HOY);
+  check(st.activo && st.aviso === '07:30' && st.desde === '2026-11-20' && !st.hoy && st.semana.length === 7 && st.semana[0].fecha === '2026-11-25' && st.semana[6].fecha === HOY && st.hechos7 === 2,
+    'su estado: activo, su aviso, si lo hizo hoy y su semana (los 7 últimos días, hoy el último)');
+  check(!P.estadoProtocolo(datos, 'sueno-horario', HOY).activo && P.activosDe(datos).map((x) => x.protocolo.id).join() === 'luz-manana', 'los activos, solo los que están en el catálogo');
+  const con = P.conHecho(datos, 'luz-manana', HOY, true);
+  check(P.estadoProtocolo(con, 'luz-manana', HOY).hoy && P.estadoProtocolo(P.conHecho(con, 'luz-manana', HOY, true), 'luz-manana', HOY).hechos7 === 3
+    && !P.estadoProtocolo(P.conHecho(con, 'luz-manana', HOY, false), 'luz-manana', HOY).hoy && datos.hechos.length === 4, 'marcar y desmarcar hoy (dos veces da lo mismo; no toca lo que había)');
+}
+
+console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
+{
+  const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
+  const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
+  const { crearApi } = await import('../web/src/datos/api.js');
+  const A = await import('../web/src/datos/api-protocolos.js');
+  const { fechaMadrid, sumarDias } = await import('../web/src/logica/fechas.js');
+  const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
+  const api = crearApi(b);
+  const lanza = async (fn) => { try { await fn(); return ''; } catch (e) { return e.message; } };
+  const p = P.protocoloPorId('luz-manana');
+  const hoy = fechaMadrid();
+  await b.auth.entrar('ivan@fbe.demo', 'demo');
+  check(await b.rpc('protocolos_115') === true && JSON.stringify(await A.leerProtocolos(b)) === '{"protocolos":[],"hechos":[]}', 'la demo tiene la 115 y, de entrada, nada activado');
+  const r = await A.activarProtocolo(b, p, P.horaRecordatorio('07:00', p));
+  check(r.protocolo === 'luz-manana' && r.nombre === 'Luz natural por la mañana' && r.aviso_hora === '07:30' && r.tras_amanecer === true, 'lo activa con su recordatorio (7:30, esperando al amanecer)');
+  await A.marcarProtocolo(b, 'luz-manana', true, hoy);
+  await A.marcarProtocolo(b, 'luz-manana', true, sumarDias(hoy, -2));
+  let d = await A.leerProtocolos(b);
+  check(P.estadoProtocolo(d, 'luz-manana', hoy).hoy && P.estadoProtocolo(d, 'luz-manana', hoy).hechos7 === 2, 'marca hoy y anteayer');
+  check((await lanza(() => A.marcarProtocolo(b, 'luz-manana', true, sumarDias(hoy, -7)))).includes('última semana') && (await lanza(() => A.marcarProtocolo(b, 'sueno-horario', true, hoy))).includes('no lo tienes activado'),
+    'más atrás de una semana, no; uno sin activar, tampoco');
+  await A.activarProtocolo(b, p, null);
+  d = await A.leerProtocolos(b);
+  check(d.protocolos[0].aviso_hora === null && d.protocolos.length === 1, 'sin recordatorio: se queda activado (para marcarlo en Hoy)');
+  await A.activarProtocolo(b, { id: 'b-uno', titulo: 'Uno' }, null); await A.activarProtocolo(b, { id: 'b-dos', titulo: 'Dos' }, null);
+  check((await lanza(() => A.activarProtocolo(b, { id: 'b-tres', titulo: 'Tres' }, null))).includes('Como mucho, 3'), 'como mucho 3 a la vez');
+  await A.quitarProtocolo(b, 'b-uno'); await A.quitarProtocolo(b, 'b-dos');
+  await b.auth.salir();
+  await b.auth.entrar('pelayo@fbe.demo', 'demo');
+  const ivan = (await api.atletas()).find((a) => /Iván/.test(a.nombre));
+  d = await A.leerProtocolos(b, { atleta: ivan.id });
+  check(d.protocolos.length === 1 && d.hechos.length === 2, 'el coach ve lo de Iván (lo que tiene activado y los días)');
+  check((await lanza(() => A.activarProtocolo(b, p, '08:00'))).includes('cada atleta') && (await lanza(() => A.leerProtocolos(b))).includes('no existe'), 'pero no activa nada por él (y tiene que decir de quién)');
+  const copia = await b.rpc('copia_privada');
+  check(copia.protocolos_atleta.length === 3 && copia.protocolos_hechos.length === 2, 'va en la copia completa del coach (la parte privada)');
+  check(await lanza(() => b.select('protocolos_atleta', {})) !== '' && await lanza(() => b.insert('protocolos_hechos', [{ atleta_id: ivan.id, protocolo: 'luz-manana', fecha: hoy }])) !== '', 'las tablas, solo por sus funciones');
+  // Avisos: en una base sin la 115, «protocolos» apagado no se puede guardar; se guarda lo demás (y con la 115, entero)
+  await b.auth.salir(); await b.auth.entrar('ivan@fbe.demo', 'demo');
+  const conTipos = (ts) => ({ ...b, upsert: (t, f, c) => (t === 'preferencias_notificaciones' && f.desactivados.some((x) => !ts.includes(x))
+    ? Promise.reject(Object.assign(new Error('new row violates check constraint "preferencias_notificaciones_validas"'), { code: '23514' })) : b.upsert(t, f, c)) });
+  const base = ['habitos', 'nutricion', 'sesion_hecha'];
+  const g115 = await crearApi(b).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'protocolos'] });
+  const g077 = await crearApi(conTipos([...base, 'repaso', 'suplementos'])).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'protocolos', 'suplementos'] });
+  const g064 = await crearApi(conTipos([...base, 'repaso'])).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'protocolos', 'suplementos', 'repaso'] });
+  check(g115.desactivados.join() === 'habitos,protocolos' && g077.desactivados.join() === 'habitos,suplementos' && g064.desactivados.join() === 'habitos,repaso'
+    && (await crearApi(conTipos(base)).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'repaso'] })).desactivados.join() === 'habitos'
+    && (await lanza(() => crearApi(conTipos(['nutricion'])).guardarPreferenciasNotificaciones({ desactivados: ['habitos'] }))).includes('preferencias_notificaciones_validas'),
+    'apagar «Tus protocolos» en Avisos: con la 115 se guarda; sin ella, se guarda lo demás (y sin la 077 o la 064, lo mismo con los suyos; otro fallo, se dice)');
+  await b.auth.salir(); await b.auth.entrar('pelayo@fbe.demo', 'demo');
+  const sin = { ...b, rpc: (f, a) => (/^protocolos?_/.test(f) ? Promise.reject(new Error(`Could not find the function public.${f} in the schema cache`)) : b.rpc(f, a)) };
+  check(await A.leerProtocolos(sin) === null && (await lanza(() => A.activarProtocolo(sin, p, '07:30'))).includes('migración 115'), 'sin la 115 en la base: no se enseña nada, y al tocar se dice qué falta');
+}
+
+console.log('\nEn la app');
+{
+  const hoy = lee('web/src/ui/atleta/Hoy.jsx'), ficha = lee('web/src/ui/coach/Ficha.jsx'), N = await import('../web/src/logica/notificaciones.js');
+  check((hoy.match(/<TarjetaProtocolos irA=\{irA\} \/>/g) || []).length === 2 && hoy.includes("perezoso(() => import('../TarjetaProtocolos.jsx')"), 'la tarjeta de Hoy (se carga aparte), en los dos sitios de los suplementos');
+  check(ficha.includes('<ProtocolosCoach atleta={atleta} />'), 'y en la ficha del coach, para mirar');
+  check(N.TIPOS_ATLETA.some(([t]) => t === 'protocolos') && N.RECORDATORIOS.includes('protocolos'), 'su aviso se puede apagar en Ajustes → Avisos');
+  const sql = lee('supabase/migraciones/115_protocolos.sql');
+  check(/'protocolos'/.test(sql.slice(sql.indexOf('notificaciones_validas'))) && sql.includes("'protocolos_atleta', coalesce("), 'la 115 conoce el aviso «protocolos» y mete sus tablas en la copia privada');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

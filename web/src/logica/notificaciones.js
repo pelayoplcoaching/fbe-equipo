@@ -15,6 +15,7 @@ export const TIPOS_ATLETA = [
   ['cuestionario', 'Peticiones de tu coach', 'Si te pide que rellenes o actualices tu cuestionario'],
   ['tarea', 'Tareas de tu coach', 'Cuando te pone una (sin el texto: la ves en «Tu día»)'],
   ['suplementos', 'Tus suplementos', 'A la hora que elijas en cada uno, si aún no lo has marcado'],
+  ['protocolos', 'Tus protocolos', 'El recordatorio de cada protocolo que actives, si aún no lo has marcado'],
   ['repaso', 'Apuntes por repasar', 'Un día sin sesión, por la tarde, si tienes tres o más por repasar (uno al día como mucho)'],
   ['descanso', 'Descansos terminados', 'Al acabar tu descanso, si no tienes la app delante (música, otra app, pantalla bloqueada)'],
   ['comunidad', 'Equipo', 'Reacciones y comentarios en lo que publicas, menciones, ánimos y los avisos y encuestas del coach en el muro'],
@@ -38,7 +39,7 @@ export const TIPOS_COACH = [
   ['tarea_hecha', 'Tareas hechas', 'Cuando alguien hace una de las tareas que le pones'],
   ['comunidad', 'Equipo', 'Reacciones y comentarios en tus avisos del muro, menciones, y cuando alguien te avisa de algo'],
 ];
-export const RECORDATORIOS = ['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos'];
+export const RECORDATORIOS = ['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos', 'protocolos'];
 
 export const PREFERENCIAS_DEFECTO = {
   desactivados: ['sesion_hecha'], hora_manana: '08:30', hora_tarde: '21:00', dia_checkin: 7,

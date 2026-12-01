@@ -158,7 +158,7 @@ const CASCADA = {
     ['marcas', 'atleta_id'], ['objetivos', 'atleta_id'], ['archivos', 'atleta_id'], ['comentarios', 'atleta_id'], ['recursos', 'atleta_id'],
     ['notas_ejercicio', 'atleta_id'], ['avisos', 'atleta_id'], ['habitos', 'atleta_id'], ['registros_habito', 'atleta_id'],
     ['planes_nutricion', 'atleta_id'], ['registros_nutricion', 'atleta_id'], ['cuestionarios', 'atleta_id'], ['preguntas_checkin', 'atleta_id'],
-    ['cobros_atletas', 'atleta_id'], ['agenda_vida', 'atleta_id'], ['objetivos_propuestos', 'atleta_id'], ['objetivos_rondas', 'atleta_id'], ['suplementos', 'atleta_id'], ['suplementos_tomas', 'atleta_id'], ['pausas', 'atleta_id'], ['menu_fotos', 'atleta_id'], ['atletas_imagenes', 'atleta_id'], ['musica_sesion', 'atleta_id'], ['musica_aperturas_lista', 'atleta_id'], ['pagos', 'atleta_id'], ['recetas_atleta', 'atleta_id'], ['comidas_atleta', 'atleta_id'], ['menu_comidas', 'atleta_id'], ['menu_dias', 'atleta_id'], ['recetas_favoritas', 'atleta_id'], ['videos_vistos', 'atleta_id'], ['travesia_semanas', 'atleta_id'], ['apuntes_vistos', 'atleta_id'], ['travesia_envios', 'atleta_id'], ['travesia_perfil', 'atleta_id'], ['travesia_dia', 'atleta_id'], ['travesia_aullidos', 'atleta_id'], ['travesia_aullidos', 'para_atleta_id'], ['travesia_liga', 'atleta_id'], ['apuntes_semanas', 'atleta_id'],
+    ['cobros_atletas', 'atleta_id'], ['agenda_vida', 'atleta_id'], ['objetivos_propuestos', 'atleta_id'], ['objetivos_rondas', 'atleta_id'], ['suplementos', 'atleta_id'], ['suplementos_tomas', 'atleta_id'], ['protocolos_atleta', 'atleta_id'], ['protocolos_hechos', 'atleta_id'], ['pausas', 'atleta_id'], ['menu_fotos', 'atleta_id'], ['atletas_imagenes', 'atleta_id'], ['musica_sesion', 'atleta_id'], ['musica_aperturas_lista', 'atleta_id'], ['pagos', 'atleta_id'], ['recetas_atleta', 'atleta_id'], ['comidas_atleta', 'atleta_id'], ['menu_comidas', 'atleta_id'], ['menu_dias', 'atleta_id'], ['recetas_favoritas', 'atleta_id'], ['videos_vistos', 'atleta_id'], ['travesia_semanas', 'atleta_id'], ['apuntes_vistos', 'atleta_id'], ['travesia_envios', 'atleta_id'], ['travesia_perfil', 'atleta_id'], ['travesia_dia', 'atleta_id'], ['travesia_aullidos', 'atleta_id'], ['travesia_aullidos', 'para_atleta_id'], ['travesia_liga', 'atleta_id'], ['apuntes_semanas', 'atleta_id'],
     ['comunidad_miembros', 'atleta_id'], ['comunidad_posts', 'atleta_id'], ['comunidad_comentarios', 'atleta_id'], ['comunidad_reacciones', 'atleta_id'],
     ['comunidad_votos', 'atleta_id'], ['comunidad_animos', 'atleta_id'], ['comunidad_animos', 'para_atleta_id'],
     ['comunidad_comentario_reacciones', 'atleta_id'], ['comunidad_bienvenidas', 'atleta_id'], ['comunidad_bienvenidas', 'para_atleta_id'],
@@ -1430,7 +1430,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     preferencias_notificaciones: (f) => {
       const hora = (h) => /^\d\d:\d\d(:00)?$/.test(String(h ?? ''));
       const h5 = (h) => String(h).slice(0, 5);
-      const tipos = ['respuesta', 'semana', 'aviso', 'sesion_hoy', 'checkin', 'habitos', 'nutricion', 'cuestionario', 'mensaje', 'checkin_recibido', 'video_recibido', 'sesion_hecha', 'cuestionario_recibido', 'descanso', 'comunidad', 'tarea', 'tarea_hecha', 'repaso', 'suplementos'];
+      const tipos = ['respuesta', 'semana', 'aviso', 'sesion_hoy', 'checkin', 'habitos', 'nutricion', 'cuestionario', 'mensaje', 'checkin_recibido', 'video_recibido', 'sesion_hecha', 'cuestionario_recibido', 'descanso', 'comunidad', 'tarea', 'tarea_hecha', 'repaso', 'suplementos', 'protocolos'];
       return Array.isArray(f.desactivados) && f.desactivados.every((t) => tipos.includes(t))
         && hora(f.hora_manana) && h5(f.hora_manana) >= '05:00' && h5(f.hora_manana) <= '12:00'
         && hora(f.hora_tarde) && h5(f.hora_tarde) >= '12:00' && h5(f.hora_tarde) <= '23:30'
@@ -1814,7 +1814,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (!['tiempo', 'precio', 'seguimiento', 'app', 'resultados', 'otro'].includes(fila.motivo)) throw new Error('new row violates check constraint "esencial_bajas_validas"');
     }
     // (060) la travesía y los apuntes vistos, solo con sumar_travesia() y apuntar_apunte(); los envíos, nadie
-    if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'atajos_coach', 'contacto_atleta', 'reloj', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+    if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'atajos_coach', 'contacto_atleta', 'reloj', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
     // Como la 027: entrar, reaccionar y avisar al coach van por sus funciones; los retos, solo el coach
     if (['comunidad_ajustes', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_reportes', 'comunidad_cupos', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_companeros', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_preguntas',
       'comunidad_evento_asistentes', 'comunidad_destacados', 'comunidad_moderacion',
@@ -3972,7 +3972,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async select(t, f = {}) {
       // (076) las propuestas de objetivo y las rondas, solo por sus funciones (ni leerlas)
-      if (['objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas'].includes(t)) throw sinPermisoTabla(t);
+      if (['objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos'].includes(t)) throw sinPermisoTabla(t);
       // (078) las pausas: el coach, todas; el atleta, las suyas
       if (t === 'pausas' && !esCoach()) return copia(tabla('pausas').filter((x) => x.atleta_id === miAtletaId() && cumple(x, f)));
       // (079) las fotos de los platos: 30 días; el coach, todas; el atleta, las suyas
@@ -4095,7 +4095,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       // Como la 032: de una reacción, solo el emoji de la propia (en un mensaje en que aún se puede reaccionar); el estado
       // de las conversaciones, el coach; la presencia (solo con su función), los destacados y los cupos no se cambian
-      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
       if (t === 'comentario_reacciones') {
         if (Object.keys(cambios).some((k) => k !== 'emoji')) throw new Error('De una reacción solo se cambia el emoji');
         if (!emojiValido(cambios.emoji)) throw new Error('Algún valor está fuera de rango.');
@@ -4327,7 +4327,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return copia(res);
       }
-      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
       // Como la 034: la versión vista (con el usuario que sea, la base la pone a tu nombre: es la tuya la que cambia)
       if (t === 'privacidad_vista') {
         const res = (Array.isArray(filas) ? filas : [filas]).map((f) => {
@@ -4893,6 +4893,46 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f < sumar(hoyS, -1) || f > sumar(hoyS, 1)) throw new Error('Solo se marca lo de hoy o lo de ayer');
         const l = tabla('suplementos_tomas'), i = l.findIndex((t) => t.suplemento_id === x.id && t.fecha === f);
         if (args?.p_hecho === false) { if (i >= 0) l.splice(i, 1); } else if (i < 0) l.push({ suplemento_id: x.id, atleta_id: x.atleta_id, fecha: f, creado_en: ahora() });
+        persistirYa();
+        return null;
+      }
+      // (115) los protocolos FBE: como la migración 115 (lo activa y lo marca cada atleta; su coach lo ve)
+      if (nombre === 'protocolos_115') return true;
+      if (/^protocolos?_(de|activar|quitar|hecho)$/.test(nombre)) {
+        const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
+        const hoyP = fMadrid();
+        const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en });
+        if (nombre === 'protocolos_de') {
+          let a;
+          if (esCoach()) { a = args?.p_atleta; if (!a || !tabla('atletas').some((x) => x.id === a)) throw Object.assign(new Error('Ese atleta no existe'), { code: '22023' }); }
+          else { a = miAtletaId(); if (!a) throw Object.assign(new Error('Solo el atleta o su coach'), { code: '42501' }); }
+          const desde = args?.p_desde || sumar(hoyP, -35);
+          return { protocolos: tabla('protocolos_atleta').filter((x) => x.atleta_id === a && (x.activo || args?.p_todos === true)).sort((x, y) => String(x.creado_en).localeCompare(String(y.creado_en)) || x.protocolo.localeCompare(y.protocolo)).map(pJson),
+            hechos: tabla('protocolos_hechos').filter((h) => h.atleta_id === a && h.fecha >= desde).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)).map((h) => ({ protocolo: h.protocolo, fecha: h.fecha })) };
+        }
+        const a = miAtletaId();
+        if (!a) throw Object.assign(new Error('Los protocolos los activa y los marca cada atleta'), { code: '42501' });
+        if (deBaja()) throw new Error(BAJA);
+        const l = tabla('protocolos_atleta'), id = args?.p_protocolo;
+        if (nombre === 'protocolo_activar') {
+          const nom = limpioVisible(args?.p_nombre, true), h = args?.p_hora ?? null;
+          if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{1,40}$/.test(id) || !nom || nom.length > 60) throw Object.assign(new Error('Ese protocolo no existe'), { code: '22023' });
+          if (h != null && (typeof h !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) throw Object.assign(new Error('Esa hora no vale'), { code: '22023' });
+          if (h != null && (h < '05:00' || h > '23:30')) throw Object.assign(new Error('La hora del recordatorio, entre las 5:00 y las 23:30'), { code: '22023' });
+          const x = l.find((r) => r.atleta_id === a && r.protocolo === id);
+          if (!x?.activo && l.filter((r) => r.atleta_id === a && r.activo).length >= 3) throw Object.assign(new Error('Como mucho, 3 protocolos a la vez: quita alguno antes'), { code: '22023' });
+          if (x) Object.assign(x, { nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, desde: x.activo ? x.desde : hoyP, activo: true });
+          else l.push({ atleta_id: a, protocolo: id, nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, activo: true, desde: hoyP, creado_en: ahora() });
+          persistirYa();
+          return pJson(l.find((r) => r.atleta_id === a && r.protocolo === id));
+        }
+        const x = l.find((r) => r.atleta_id === a && r.protocolo === id);
+        if (nombre === 'protocolo_quitar') { if (x) { Object.assign(x, { activo: false, aviso_hora: null }); persistirYa(); } return null; }
+        if (!x?.activo) throw Object.assign(new Error('Ese protocolo no lo tienes activado'), { code: '22023' });
+        const f = args?.p_fecha || hoyP;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f > hoyP || f < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se marca lo de esta última semana'), { code: '22023' });
+        const hs = tabla('protocolos_hechos'), i = hs.findIndex((r) => r.atleta_id === a && r.protocolo === id && r.fecha === f);
+        if (args?.p_hecho === false) { if (i >= 0) hs.splice(i, 1); } else if (i < 0) hs.push({ atleta_id: a, protocolo: id, fecha: f, creado_en: ahora() });
         persistirYa();
         return null;
       }
@@ -5505,7 +5545,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (nombre === 'contacto_mio') return tabla('contacto_atleta').find((x) => x.atleta_id === miAtletaId())?.telefono || null;
       if (nombre === 'copia_privada') {
         if (!esCoach()) throw new Error('Solo el coach');
-        return Object.fromEntries(['personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'salud_copias', 'atajos_coach', 'contacto_atleta', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'pausas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'portadas'].map((t) => [t, copia(tabla(t))]));
+        return Object.fromEntries(['personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'salud_copias', 'atajos_coach', 'contacto_atleta', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'pausas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'portadas'].map((t) => [t, copia(tabla(t))]));
       }
       // (087) por qué migración va la base: esta, al día
       if (nombre === 'migracion_actual') {

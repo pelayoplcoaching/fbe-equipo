@@ -28,6 +28,7 @@ import { escribirPendiente, MAX_PENDIENTE } from '../../logica/radar/pendientes.
 import { pendienteHecho, contactoDeAtleta } from '../../datos/radar.js';
 import { HabitosCoach } from './HabitosCoach.jsx';
 import { SuplementosCoach } from './SuplementosCoach.jsx';
+import { ProtocolosCoach } from './ProtocolosCoach.jsx';
 import { PausaCoach } from '../Pausas.jsx';
 import { CuestionarioCoach, CheckinAMedida, ParaProgramar, LoQueUsa, EsencialCoach } from './CuestionarioCoach.jsx';
 import { respuestasDe } from '../../logica/preguntas.js';
@@ -389,6 +390,8 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
       <div id="seg-a-habitos" class="seg-apartado"><Reserva id="seg-habitos"><HabitosCoach atleta={atleta} /></Reserva></div>
       {/* (v0.174, 077) lo que toma: lo pauta el coach o lo añade el atleta */}
       <SuplementosCoach atleta={atleta} />
+      {/* (115) los protocolos FBE que tiene activados (solo para mirar) */}
+      <ProtocolosCoach atleta={atleta} />
       <div id="seg-a-progreso" class="seg-apartado"><Reserva id="seg-progreso"><VistaProgreso key={versionVol} atletaId={atleta.id} esCoach entrenamiento={entrena} /></Reserva></div>
       {entrena && <div id="seg-a-carga" class="seg-apartado"><Reserva id="seg-carga"><CargaEntreno atletaId={atleta.id} /></Reserva></div>}
       {conEntrenamiento(atleta) && <Reserva id="seg-volumen"><VolumenObjetivo atleta={atleta} alGuardar={() => { setVersionVol((v) => v + 1); recargarFicha?.(); }} /></Reserva>}

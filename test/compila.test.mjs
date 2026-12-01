@@ -81,8 +81,14 @@ import { readFileSync } from 'node:fs';
 // (#equipo/<id>) al abrir; y las dos tablas nuevas de la copia. Unos 2,6 KB, 1,5 comprimidos. Estilos, igual: 929. Las reglas nuevas
 // van con su trozo y no devuelven al común reglas de otras pantallas: los iconos llevan su clase (ieq-*, con dos :not(#n): una regla
 // «.algo svg», o una clase que solo llega por un componente, choca con las de cualquier pantalla) y las caras se miden por su caja)
+// (protocolos FBE, migración 115: código a 1777 KB y 607 comprimido, a propósito. La pantalla, su catálogo, sus botones
+// (datos/api-protocolos.js), la tarjeta de Hoy y lo del coach van aparte; en el arranque quedan: la pestaña y si se ve
+// (logica/protocolos-ver.js, en la app), la tarjeta de Hoy pedida con perezoso, el aviso «Tus protocolos» en Ajustes →
+// Avisos, sus dos funciones de consulta en la lista de las que no vacían lo recordado, guardar las preferencias sin
+// «protocolos» en una base sin la 115 (ahora en un bucle, para los tres avisos nuevos) y sus datos en «Descargar mis
+// datos». Unos 0,9 KB, 0,1 comprimidos. Estilos, igual: 929; las reglas nuevas llevan :not(#n) y van con su trozo)
 const PRESUPUESTO = {
-  js: { crudo: 1776, gz: 607 },
+  js: { crudo: 1777, gz: 607 },
   css: { crudo: 929, gz: 164 },
 };
 

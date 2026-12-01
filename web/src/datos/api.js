@@ -513,7 +513,7 @@ export const FOTO_MINI_MAX = 16000;
 // (v0.160) las de la 072 que solo leen: musica_de_sesiones, musica_mas_abierta, musica_biblioteca, musica_coach_uso, comunidad_canciones,
 // comunidad_reto_musical y comunidad_listas_companeros (si contaran como escritura, lo recordado de Hoy se olvidaría)
 // (073) animo_mios y portada_de solo leen
-const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
+const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'protocolos_de', 'protocolos_115' /* (115) los protocolos FBE: solo consultan */, 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
   'storage_pendiente', 'storage_pendiente_cubos', 'chat_buscar', 'chat_privado_disponible', 'bloque_semanas', 'registrar_error', 'presencia_marcar',
   'comunidad_version', 'comunidad_nuevos', 'comunidad_companeros', 'comunidad_buscar', 'comunidad_panel', 'comunidad_personas', 'comunidad_perfil', 'comunidad_ranking',
   'comunidad_rachas', 'comunidad_insignias', 'comunidad_hitos', 'comunidad_mis_datos', 'comunidad_mes_equipo', 'comunidad_resumen_semana', 'comunidad_retos_totales',
@@ -2155,16 +2155,17 @@ export function crearApi(backend, opciones = {}) {
         dia_checkin: v.dia_checkin, silencio_desde: v.silencio_desde || null, silencio_hasta: v.silencio_hasta || null, email: v.email,
       };
       if (!preferenciasValidas(fila)) throw new Error('Revisa las horas: la de la mañana, de 5:00 a 12:00; la de la tarde, de 12:00 a 23:30; y el «no molestar», con principio y final distintos.');
-      // (064) sin la migración, la base aún no conoce el aviso «repaso»: se guarda lo demás
-      const filas = await b.upsert('preferencias_notificaciones', fila, 'usuario_id').catch((e) => {
-        if (!/preferencias_notificaciones_validas|23514/.test(`${e?.message || ''} ${e?.code || ''}`) || !(fila.desactivados || []).some((t) => t === 'repaso' || t === 'suplementos')) throw e;
-        // (revisión) primero sin «suplementos» (base sin la 077); solo si sigue sin valer, también sin «repaso» (sin la 064)
-        const sin = (ts) => ({ ...fila, desactivados: fila.desactivados.filter((t) => !ts.includes(t)) });
-        return b.upsert('preferencias_notificaciones', sin(['suplementos']), 'usuario_id').catch((e2) => {
-          if (!/preferencias_notificaciones_validas|23514/.test(`${e2?.message || ''} ${e2?.code || ''}`)) throw e2;
-          return b.upsert('preferencias_notificaciones', sin(['suplementos', 'repaso']), 'usuario_id');
-        });
-      });
+      // (064, 077, 115) sin esas migraciones, la base aún no conoce los avisos «repaso», «suplementos» o «protocolos»: se guarda
+      // lo demás (primero sin el más nuevo; solo si sigue sin valer, también sin el anterior)
+      const NUEVOS = ['protocolos', 'suplementos', 'repaso'];
+      let filas, quitar = [];
+      for (;;) {
+        try { filas = await b.upsert('preferencias_notificaciones', { ...fila, desactivados: fila.desactivados.filter((t) => !quitar.includes(t)) }, 'usuario_id'); break; } catch (e) {
+          const t = NUEVOS.find((x) => !quitar.includes(x) && (quitar.length || fila.desactivados.some((y) => NUEVOS.includes(y))));
+          if (!t || !/preferencias_notificaciones_validas|23514/.test(`${e?.message || ''} ${e?.code || ''}`)) throw e;
+          quitar = [...quitar, t];
+        }
+      }
       return conDefecto(filas[0]);
     },
     async suscripcionesPush() {
@@ -7192,6 +7193,8 @@ export function crearApi(backend, opciones = {}) {
       out.pausas = await api.pausas(atletaId).catch(() => []);
       // (v0.174, 077) sus suplementos (también los archivados) y los días que los tomó
       out.suplementos = (await api.suplementos(perfilId && perfilId === uid() ? null : atletaId, { desde: '2000-01-01', todos: true }).catch(() => null)) || null;
+      // (115) los protocolos FBE que activó (también los que quitó) y los días que los marcó
+      out.protocolos = (await b.rpc('protocolos_de', { p_atleta: perfilId && perfilId === uid() ? null : atletaId, p_desde: '2000-01-01', p_todos: true }).catch(() => null)) || null;
       // (072) la música que abrió en cada sesión y lo que más abre (desde siempre)
       out.musica_abierta = (await api.musicaMasAbierta('2000-01', '2100-12', perfilId && perfilId === uid() ? null : atletaId, 2000).catch(() => [])) || [];
       // (v0.160, 072) la música de cada sesión y las aperturas por mes; y, si es suya, la lista que comparte con sus parejas de racha
