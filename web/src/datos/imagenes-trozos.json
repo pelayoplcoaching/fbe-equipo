@@ -461,5 +461,149 @@
       "360": "imagenes/coach/coach-nutricion-360.26138fb0.webp"
     },
     "color": "#44386d"
+  },
+  "protocolos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-240.1c023ed8.webp",
+      "720": "imagenes/protocolos/protocolos-720.fb3b23bd.webp",
+      "1080": "imagenes/protocolos/protocolos-1080.92632741.webp"
+    },
+    "color": "#513468"
+  },
+  "protocolos-luz": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-luz-240.8da46594.webp",
+      "720": "imagenes/protocolos/protocolos-luz-720.1e9bf101.webp",
+      "1080": "imagenes/protocolos/protocolos-luz-1080.eda08b81.webp"
+    },
+    "color": "#3b285c"
+  },
+  "protocolos-sueno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-sueno-240.73a7c7b7.webp",
+      "720": "imagenes/protocolos/protocolos-sueno-720.59f5001b.webp",
+      "1080": "imagenes/protocolos/protocolos-sueno-1080.078bfba2.webp"
+    },
+    "color": "#3e2c71"
+  },
+  "protocolos-estres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-estres-240.a97cfaaf.webp",
+      "720": "imagenes/protocolos/protocolos-estres-720.1fa2b0dd.webp",
+      "1080": "imagenes/protocolos/protocolos-estres-1080.ec874fed.webp"
+    },
+    "color": "#372362"
+  },
+  "protocolos-alimentacion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-alimentacion-240.de697e4d.webp",
+      "720": "imagenes/protocolos/protocolos-alimentacion-720.74f5cfae.webp",
+      "1080": "imagenes/protocolos/protocolos-alimentacion-1080.bb8d80b8.webp"
+    },
+    "color": "#482b5d"
+  },
+  "protocolos-movimiento": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-movimiento-240.a4da6dbe.webp",
+      "720": "imagenes/protocolos/protocolos-movimiento-720.28411b0d.webp",
+      "1080": "imagenes/protocolos/protocolos-movimiento-1080.a681e385.webp"
+    },
+    "color": "#3f2862"
+  },
+  "protocolos-motivacion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-motivacion-240.5b09f4e3.webp",
+      "720": "imagenes/protocolos/protocolos-motivacion-720.54ca6b22.webp",
+      "1080": "imagenes/protocolos/protocolos-motivacion-1080.feac37c9.webp"
+    },
+    "color": "#482b67"
+  },
+  "protocolos-recordatorio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-recordatorio-240.5fc5d1ee.webp",
+      "720": "imagenes/protocolos/protocolos-recordatorio-720.1f88108e.webp",
+      "1080": "imagenes/protocolos/protocolos-recordatorio-1080.124b9c43.webp"
+    },
+    "color": "#4b2f66"
+  },
+  "protocolos-me-sirve": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-me-sirve-240.a4f6a714.webp",
+      "720": "imagenes/protocolos/protocolos-me-sirve-720.81f22fba.webp",
+      "1080": "imagenes/protocolos/protocolos-me-sirve-1080.e95f8448.webp"
+    },
+    "color": "#4f3662"
+  },
+  "protocolos-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-hecho-240.d8689a2e.webp",
+      "720": "imagenes/protocolos/protocolos-hecho-720.4819ca1d.webp",
+      "1080": "imagenes/protocolos/protocolos-hecho-1080.a4d3a4e6.webp"
+    },
+    "color": "#452e5e"
+  },
+  "protocolos-pronto": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-pronto-240.56cd9ba4.webp",
+      "720": "imagenes/protocolos/protocolos-pronto-720.fb413cf8.webp",
+      "1080": "imagenes/protocolos/protocolos-pronto-1080.9da52188.webp"
+    },
+    "color": "#432762"
+  },
+  "protocolo-luz-manana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-manana-240.e4f020da.webp",
+      "720": "imagenes/protocolos/protocolo-luz-manana-720.ca19cafc.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-manana-1080.0de8c5a5.webp"
+    },
+    "color": "#5a385f"
   }
 }

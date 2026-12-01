@@ -1,0 +1,26 @@
+/* Protocolos FBE (1/12/2026): la pantalla de las secciones (ui/Protocolos.jsx). Va detras de todo (antes de color-capa.css)
+   y cada regla lleva :not(#n), como comunidad-medida.css: asi el reparto la manda con su trozo. Solo tokens. */
+
+/* La ilustracion de arriba, a 16:9 con las esquinas de la casa */
+.prot-portada:not(#n) { margin: 0; border-radius: var(--r-14); overflow: hidden; background: var(--hoja-2); aspect-ratio: 16 / 9; }
+.prot-img:not(#n) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Las seis secciones: dos por fila en el movil, tres en pantallas anchas */
+.prot-secciones:not(#n) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-10); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 720px) { .prot-secciones:not(#n) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.prot-tarjeta:not(#n) { display: grid; grid-template-rows: auto 1fr; width: 100%; height: 100%; padding: 0; border: 1px solid var(--borde); border-radius: var(--r-14); overflow: hidden; background: var(--hoja); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prot-tarjeta:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+.prot-tarjeta-img:not(#n) { display: block; aspect-ratio: 16 / 9; background: var(--hoja-2); }
+.prot-tarjeta-txt:not(#n) { display: grid; align-content: start; justify-items: start; gap: var(--esp-4); padding: var(--esp-10); }
+.prot-tarjeta-txt:not(#n) strong { line-height: 1.25; }
+
+/* Una seccion aun vacia */
+.prot-pronto:not(#n) { display: grid; justify-items: center; gap: var(--esp-6); text-align: center; }
+.prot-pronto-img:not(#n) { display: block; width: min(320px, 100%); aspect-ratio: 16 / 9; border-radius: var(--r-10); overflow: hidden; background: var(--hoja-2); }
+.prot-pronto-titulo:not(#n) { margin: var(--esp-4) 0 0; }
+.prot-lista:not(#n) { display: grid; gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .prot-tarjeta:not(#n) { transition: transform 0.15s ease; }
+  .prot-tarjeta:not(#n):active { transform: scale(0.98); }
+}
