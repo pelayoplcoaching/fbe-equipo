@@ -40,6 +40,15 @@ export const PROTOCOLOS = [
     frase: 'Sal fuera en la primera hora después de levantarte: la luz del día pone en hora tu reloj interno y te ayuda a dormir mejor por la noche.',
     sello: 'solida', selloPor: 'La luz de la mañana adelanta el reloj interno; los minutos son orientativos.',
     recordatorio: { pregunta: '¿A qué hora te levantas?', defecto: '07:00', minutos: 30, trasAmanecer: true },
+    // Las ilustraciones de apoyo (1/12/2026, de Pelayo; propuesta en el Doc): cuánto rato según el cielo (en el paso 2, con sus
+    // minutos, que pone la app: las imágenes no llevan números), moverse mientras (paso 3), el reloj interno y fuera o tras el
+    // cristal (en «Por qué funciona») y madrugar (en su pregunta). Si falta una imagen, su sitio no sale.
+    apoyo: {
+      tira: { paso: 1, imagenes: [['protocolo-luz-sol', 'Con sol', '5-10 min'], ['protocolo-luz-nublado', 'Nublado', 'Unos 15 min'], ['protocolo-luz-encapotado', 'Muy encapotado', '30 min o más']] },
+      pasos: { 2: 'protocolo-luz-paseo' },
+      porque: ['protocolo-luz-reloj', 'protocolo-luz-ventana'],
+      preguntas: { 0: 'protocolo-luz-madrugar' },
+    },
     pasos: [
       'En la primera hora tras levantarte, sal fuera. Cuanto antes, mejor.',
       'Unos 5-10 minutos si hace sol, unos 15 si está nublado y 30 o más si está muy encapotado.',

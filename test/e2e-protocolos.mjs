@@ -82,15 +82,19 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(await ficha.locator('.prot-pasos > li').count() === 5 && await ficha.locator('.prot-duda').count() === 8 && await ficha.locator('.prot-fuentes a[href^="https://doi.org/10."]').count() === 6
       && /bipolar/.test(await ficha.locator('.prot-consulta').textContent()) && /Evidencia sólida/.test(await ficha.locator('.prot-sello').textContent()),
       'la ficha: cómo hacerlo (5 pasos), 8 preguntas, cuándo consultar antes, el sello y sus 6 fuentes (a doi.org)');
+    check(await ficha.locator('.prot-cielo > li img').count() === 3 && /Con sol\s*5-10 min/.test(await ficha.locator('.prot-cielo').innerText())
+      && await ficha.locator(':scope > section .prot-apoyo img').count() === 4 && await ficha.locator('.prot-estado img.prot-marco-img').count() === 1,
+      'las ilustraciones de apoyo: el cielo en el paso 2 (con su rato), el paseo, el reloj, la ventana y la de madrugar (en su pregunta), y la del «¿Lo pruebas?»');
     const duda = ficha.locator('.prot-duda').first();
     await duda.locator('summary').click();
-    check(await duda.evaluate((d) => d.open) && /luces de casa/.test(await duda.textContent()), 'las preguntas se abren al tocarlas');
+    check(await duda.evaluate((d) => d.open) && /luces de casa/.test(await duda.textContent()) && await duda.locator('.prot-apoyo img').waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false), 'las preguntas se abren al tocarlas (la de madrugar, con su ilustración)');
     await revisar('la ficha');
 
     // ---------------------------------------------------------------- Activarlo
     await ficha.getByRole('button', { name: 'Activar', exact: true }).click();
     const hoja = p.getByRole('dialog', { name: 'Activar: Luz natural por la mañana' });
     await hoja.waitFor();
+    check(await hoja.locator('img.prot-marco-img').count() === 1, 'la hoja de activar, con la ilustración del recordatorio');
     const hora = hoja.getByLabel('¿A qué hora te levantas?');
     check(await hora.inputValue() === '07:00' && /Recordatorio a las 07:30 \(o al amanecer, si aún es de noche\)/.test(await hoja.textContent()), 'al activarlo: «¿A qué hora te levantas?» (7:00) y el recordatorio, media hora después');
     await hora.fill('06:45');

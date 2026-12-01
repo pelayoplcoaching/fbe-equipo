@@ -6,12 +6,12 @@ import { useState } from 'preact/hooks';
 import LISTA_TROZOS from '../datos/imagenes-trozos.json';
 import { anadirImagenes } from '../logica/imagenes.js';
 import { fechaMadrid } from '../logica/fechas.js';
-import { Imagen } from './Imagen.jsx';
+import { Imagen, hayImagen } from './Imagen.jsx';
 import { useApp, CabeceraGrande, Icono, Hoja, useUnaVez } from './comunes.jsx';
 import { useProtocolos } from './TarjetaProtocolos.jsx';
 import { tomarProtocolo } from './protocolos-ir.js';
 import { activarProtocolo, quitarProtocolo, marcarProtocolo } from '../datos/api-protocolos.js';
-import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
+import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio } from '../logica/protocolos.js';
 
 anadirImagenes(LISTA_TROZOS);
@@ -123,6 +123,7 @@ function Ficha({ p, datos, alVolver }) {
   const marcar = () => datos.alMomento((x) => conHecho(x, p.id, hoy, !st.hoy), () => marcarProtocolo(backend, p.id, !st.hoy, hoy)).catch((e) => aviso(e.message, 'error'));
   const quitar = () => una(async () => { try { await quitarProtocolo(backend, p.id); await datos.recargar(true); aviso('Quitado: ya no te lo recordamos'); } catch (e) { aviso(e.message, 'error'); } });
   const [nombre, tono] = SELLOS[p.sello];
+  const ap = p.apoyo || {};
   return (
     <div class="pila prot-ficha">
       <button type="button" class="btn-texto" onClick={alVolver}><Icono n="atras" /> Volver</button>
@@ -147,6 +148,7 @@ function Ficha({ p, datos, alVolver }) {
             </>
           ) : (
             <>
+              <Imagen id={IMG_MARCO.hecho} clase="prot-img prot-marco-img" tamanos="(min-width: 720px) 560px, 90vw" />
               <strong>¿Lo pruebas?</strong>
               <p class="peq secundario">Actívalo y te lo recordamos; lo marcas en Hoy con un toque. Como mucho, {MAX_ACTIVOS} protocolos a la vez.</p>
               <button type="button" class="btn btn-primario" style="justify-self:start" onClick={() => setHoja(true)}>Activar</button>
@@ -156,15 +158,29 @@ function Ficha({ p, datos, alVolver }) {
       )}
       <section class="pila-s">
         <h2 class="etq">Cómo hacerlo</h2>
-        <ol class="prot-pasos">{p.pasos.map((x, i) => <li key={i}>{x}</li>)}</ol>
+        <ol class="prot-pasos">{p.pasos.map((x, i) => (
+          <li key={i}>
+            {x}
+            {ap.tira?.paso === i && (
+              <ul class="prot-cielo" aria-label="Cuánto rato, según el cielo">
+                {ap.tira.imagenes.map(([img, cielo, rato]) => (
+                  <li key={img}><Imagen id={img} clase="prot-img" tamanos="(min-width: 720px) 200px, 30vw" /><span class="prot-cielo-txt"><span class="mini secundario">{cielo}</span><strong>{rato}</strong></span></li>
+                ))}
+              </ul>
+            )}
+            {ap.pasos?.[i] && <Apoyo id={ap.pasos[i]} />}
+          </li>
+        ))}</ol>
       </section>
       <section class="pila-s">
         <h2 class="etq">Por qué funciona</h2>
+        {ap.porque?.[0] && <Apoyo id={ap.porque[0]} />}
         <p>{p.porque}</p>
+        {ap.porque?.[1] && <Apoyo id={ap.porque[1]} />}
       </section>
       <section class="pila-s">
         <h2 class="etq">Preguntas frecuentes</h2>
-        <div class="prot-dudas">{p.preguntas.map(([q, r]) => <details key={q} class="prot-duda"><summary>{q}</summary><p class="secundario">{r}</p></details>)}</div>
+        <div class="prot-dudas">{p.preguntas.map(([q, r], i) => <details key={q} class="prot-duda"><summary>{q}</summary>{ap.preguntas?.[i] && <Apoyo id={ap.preguntas[i]} />}<p class="secundario">{r}</p></details>)}</div>
       </section>
       <div class="prot-consulta" role="note"><Icono n="alerta" /><p>{p.consulta}</p></div>
       <section class="pila-s">
@@ -178,6 +194,10 @@ function Ficha({ p, datos, alVolver }) {
     </div>
   );
 }
+
+// Una ilustración de apoyo dentro de la ficha (decorativa: lo que explica lo dice el texto de al lado). Sin la imagen (o con
+// ahorro de datos), nada: ni el hueco
+const Apoyo = ({ id }) => (hayImagen(id) ? <figure class="prot-apoyo"><Imagen id={id} clase="prot-img" tamanos="(min-width: 720px) 640px, 92vw" /></figure> : null);
 
 function HojaActivar({ p, actual, alCerrar, alHecho }) {
   const { backend } = useApp();
@@ -199,6 +219,7 @@ function HojaActivar({ p, actual, alCerrar, alHecho }) {
   return (
     <Hoja titulo={cambiar ? 'Cambiar el recordatorio' : `Activar: ${p.titulo}`} alCerrar={alCerrar}>
       <form class="pila" onSubmit={guardar} noValidate>
+        <Imagen id={IMG_MARCO.recordatorio} clase="prot-img prot-marco-img" tamanos="(min-width: 720px) 480px, 90vw" />
         <label class="pila-xs"><span>{r.pregunta}</span>
           <input type="time" class="prot-hora" value={hora} step="300" required onInput={(e) => setHora(e.currentTarget.value)} /></label>
         <label class="prot-casilla"><input type="checkbox" checked={con} onChange={(e) => setCon(e.currentTarget.checked)} /> Recordármelo</label>

@@ -78,6 +78,21 @@
 .prot-hoy-ver:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); padding: 0; }
 .prot-hoy-ver:not(#n) svg { width: var(--ico-18); height: var(--ico-18); }
 
+/* Ilustraciones de apoyo dentro de la ficha: a todo el ancho, redondeadas */
+.prot-apoyo:not(#n) { margin: var(--esp-10) 0 0; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: var(--r-14); background: var(--hoja-2); }
+.prot-duda:not(#n) > .prot-apoyo { margin: 0 0 var(--esp-10); }
+.prot-pasos:not(#n) > li > .prot-apoyo { margin-top: var(--esp-10); }
+
+/* Cuanto rato segun el cielo: tres cuadradas con su rato debajo */
+.prot-cielo:not(#n) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); margin: var(--esp-10) 0 0; padding: 0; list-style: none; }
+.prot-cielo:not(#n) > li { display: grid; gap: var(--esp-6); min-width: 0; }
+.prot-cielo:not(#n) .prot-img { aspect-ratio: 1; height: auto; max-width: 100%; border-radius: var(--r-10); background: var(--hoja-2); }
+.prot-cielo-txt:not(#n) { display: grid; gap: var(--esp-2); line-height: 1.25; }
+.prot-cielo-txt:not(#n) strong { font-size: var(--letra-14); font-variant-numeric: tabular-nums; }
+
+/* La del marco, arriba del recuadro de activar y de su hoja */
+.prot-marco-img:not(#n) { aspect-ratio: 16 / 9; height: auto; max-width: 100%; border-radius: var(--r-10); background: var(--hoja-2); }
+
 /* En la ficha del coach */
 .prot-coach-fila:not(#n) { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); }
 

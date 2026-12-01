@@ -63,6 +63,16 @@ console.log('\nEl primero: luz natural por la mañana');
     'la hora del recordatorio: +30 min, entre las 5:00 y las 23:30, y nada si la hora no vale');
   check(P.horaDePregunta('07:30', p) === '07:00' && P.horaDePregunta(null, p) === null, 'y al revés, la hora de levantarse de un recordatorio guardado');
   check(P.textoRecordatorio('07:30', p) === 'Recordatorio a las 07:30 (o al amanecer, si aún es de noche)' && P.textoRecordatorio(null, p) === 'Sin recordatorio', 'cómo se dice el recordatorio');
+  const L = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
+  const ap = p.apoyo;
+  const ids = [...ap.tira.imagenes.map(([i]) => i), ...Object.values(ap.pasos), ...ap.porque, ...Object.values(ap.preguntas)];
+  check(ids.length === 7 && ids.every((i) => L[i]?.archivos && Object.keys(L[i].archivos).length === 3) && ap.tira.imagenes.every(([i]) => L[i].proporcion.join() === '1,1')
+    && ['protocolo-luz-paseo', 'protocolo-luz-reloj', 'protocolo-luz-ventana', 'protocolo-luz-madrugar'].every((i) => L[i].proporcion.join() === '16,9'),
+    'sus 7 ilustraciones de apoyo, en la lista (las tres del cielo, cuadradas; las demás, apaisadas)');
+  check(ap.tira.paso === 1 && ap.tira.imagenes.map(([, c, r]) => `${c}: ${r}`).join(' · ') === 'Con sol: 5-10 min · Nublado: Unos 15 min · Muy encapotado: 30 min o más' && /5-10 minutos si hace sol, unos 15 si está nublado y 30 o más/.test(p.pasos[1])
+    && ap.pasos[2] && /No hace falta estar quieto/.test(p.pasos[2]) && /antes de que amanezca/.test(p.preguntas[0][0]),
+    'cada una en su sitio: la tira en el paso 2 (con los mismos minutos que dice el paso), el paseo en el 3 y madrugar en su pregunta');
+  check(P.IMG_MARCO.recordatorio && L[P.IMG_MARCO.recordatorio] && L[P.IMG_MARCO.hecho], 'y las del marco (recordatorio y hecho), que ya estaban');
   const HOY = '2026-12-01';
   const datos = { protocolos: [{ protocolo: 'luz-manana', aviso_hora: '07:30', activo: true, desde: '2026-11-20' }, { protocolo: 'ya-no-esta', activo: true }],
     hechos: [{ protocolo: 'luz-manana', fecha: '2026-11-25' }, { protocolo: 'luz-manana', fecha: '2026-11-30' }, { protocolo: 'luz-manana', fecha: '2026-11-24' }, { protocolo: 'otro', fecha: HOY }] };

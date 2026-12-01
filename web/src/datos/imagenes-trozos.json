@@ -605,5 +605,89 @@
       "1080": "imagenes/protocolos/protocolo-luz-manana-1080.0de8c5a5.webp"
     },
     "color": "#5a385f"
+  },
+  "protocolo-luz-sol": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-sol-240.e1618a09.webp",
+      "480": "imagenes/protocolos/protocolo-luz-sol-480.ab4a871a.webp",
+      "720": "imagenes/protocolos/protocolo-luz-sol-720.0669c0c8.webp"
+    },
+    "color": "#59437c"
+  },
+  "protocolo-luz-nublado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-nublado-240.116d1f37.webp",
+      "480": "imagenes/protocolos/protocolo-luz-nublado-480.f6a95ed7.webp",
+      "720": "imagenes/protocolos/protocolo-luz-nublado-720.63e6e3c8.webp"
+    },
+    "color": "#574583"
+  },
+  "protocolo-luz-encapotado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-encapotado-240.079d7439.webp",
+      "480": "imagenes/protocolos/protocolo-luz-encapotado-480.faa7be58.webp",
+      "720": "imagenes/protocolos/protocolo-luz-encapotado-720.887690e1.webp"
+    },
+    "color": "#40336e"
+  },
+  "protocolo-luz-ventana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-ventana-240.67b04e6e.webp",
+      "720": "imagenes/protocolos/protocolo-luz-ventana-720.cab39771.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-ventana-1080.6afaec74.webp"
+    },
+    "color": "#5e4278"
+  },
+  "protocolo-luz-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-reloj-240.62e27b2a.webp",
+      "720": "imagenes/protocolos/protocolo-luz-reloj-720.25d2fc21.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-reloj-1080.8a5551f8.webp"
+    },
+    "color": "#55346b"
+  },
+  "protocolo-luz-paseo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-paseo-240.894970b4.webp",
+      "720": "imagenes/protocolos/protocolo-luz-paseo-720.3a014cd1.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-paseo-1080.331d1193.webp"
+    },
+    "color": "#68416f"
+  },
+  "protocolo-luz-madrugar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-madrugar-240.b7a202ef.webp",
+      "720": "imagenes/protocolos/protocolo-luz-madrugar-720.733ec9dd.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-madrugar-1080.636e4b3f.webp"
+    },
+    "color": "#472c5e"
   }
 }
