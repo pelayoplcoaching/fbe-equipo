@@ -28,6 +28,8 @@ console.log('\nSus ilustraciones');
   const ids = [P.IMG_PORTADA, P.IMG_PRONTO, ...P.SECCIONES_PROTOCOLOS.map((s) => s.img), ...Object.values(P.IMG_MARCO), 'protocolo-luz-manana'];
   check(ids.length === 12 && ids.every((id) => lista[id]?.proporcion.join(':') === '16:9' && ['240', '720', '1080'].every((a) => lista[id].archivos[a]?.startsWith('imagenes/protocolos/'))),
     'las doce de Pelayo, apaisadas, a 240, 720 y 1080, en imagenes/protocolos');
+  check(Object.values(P.IMG_CIELO).every((id) => lista[id]?.proporcion.join(':') === '16:9' && ['240', '720', '1080'].every((a) => lista[id].archivos[a]?.startsWith('imagenes/protocolos/'))),
+    '(52) y las tres de la portada según la hora: amanecer, tarde y noche');
   check(lee('web/src/ui/Protocolos.jsx').includes("import LISTA_TROZOS from '../datos/imagenes-trozos.json'"), 'su lista viaja con la pantalla (se carga aparte), no con el arranque');
 }
 

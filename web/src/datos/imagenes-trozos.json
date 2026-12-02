@@ -474,6 +474,42 @@
     },
     "color": "#513468"
   },
+  "protocolos-manana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-manana-240.6ea10ec7.webp",
+      "720": "imagenes/protocolos/protocolos-manana-720.5602a7ec.webp",
+      "1080": "imagenes/protocolos/protocolos-manana-1080.c7a61852.webp"
+    },
+    "color": "#644886"
+  },
+  "protocolos-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-tarde-240.0d626013.webp",
+      "720": "imagenes/protocolos/protocolos-tarde-720.53604634.webp",
+      "1080": "imagenes/protocolos/protocolos-tarde-1080.e06a0ae1.webp"
+    },
+    "color": "#624275"
+  },
+  "protocolos-noche": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-noche-240.ad33d319.webp",
+      "720": "imagenes/protocolos/protocolos-noche-720.e84a56fc.webp",
+      "1080": "imagenes/protocolos/protocolos-noche-1080.dc0add09.webp"
+    },
+    "color": "#3f2e5b"
+  },
   "protocolos-luz": {
     "proporcion": [
       16,

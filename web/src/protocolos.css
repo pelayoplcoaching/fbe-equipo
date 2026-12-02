@@ -589,7 +589,6 @@
 .prot-buscar-dudas:not(#n) { min-height: var(--esp-40); }
 /* 115 Preguntale a tu coach */
 .prot-coach-b:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-decoration: none; }
-.prot-consulta:not(#n) > .pila-s > p { margin: 0; }
 /* 116 El sitio, en su etiqueta de color */
 .prot-sitio:not(#n) { justify-self: start; padding: 0 var(--esp-6); border-radius: var(--r-pildora); background: var(--acento-a12); color: var(--tinta); font-weight: 650; }
 .prot-sitio:not(#n)[data-p="spotify"] { background: var(--ok-suave); }
@@ -608,7 +607,7 @@
 .prot-zoom-b:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
 .prot-zoom:not(#n) { margin: 0; overflow: hidden; border-radius: var(--r-14); background: var(--hoja-2); }
 .prot-zoom:not(#n) .prot-img { height: auto; }
-.prot-cielo-txt:not(#n) > .secundario { font-style: italic; }
+.prot-cielo-txt:not(#n) > span { font-style: italic; }
 /* 121 Separadores suaves entre las partes */
 .prot-parte:not(#n) + .prot-parte { padding-top: var(--esp-14); border-top: var(--filo-fino) solid var(--linea); }
 /* 122 Al final, en una frase */
@@ -640,7 +639,7 @@
 .prot-bloqueo-hora:not(#n) { font-size: calc(var(--letra-24) * 2); font-weight: 600; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .prot-bloqueo:not(#n) .prot-aviso-muestra { width: 100%; box-sizing: border-box; border-color: transparent; background: color-mix(in srgb, var(--hoja) 88%, transparent); color: var(--tinta); backdrop-filter: blur(8px); }
 .prot-hoja-pie:not(#n) { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--esp-4)); padding: var(--esp-10) var(--esp-4) var(--esp-4); background: linear-gradient(var(--oklab,) to bottom, transparent, var(--hoja) var(--esp-10)); }
-.prot-hoja-pie:not(#n) > .btn { width: 100%; }
+.prot-hoja-pie:not(#n) > * { width: 100%; }
 .prot-atajo:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
 .prot-hora:not(#n)[aria-invalid="true"] { border-color: var(--alerta); outline: 2px solid color-mix(in srgb, var(--alerta) 30%, transparent); outline-offset: 1px; }
 .prot-hora-mal:not(#n) { margin: calc(-1 * var(--esp-6)) 0 0; color: var(--alerta); font-weight: 600; }
@@ -686,7 +685,7 @@
   .prot-hecho:not(#n)[aria-pressed="true"] > .prot-hecho-fecha { animation: sello-golpe var(--mov-lento) var(--curva-casa) both; }
   .prot-estado:not(#n)[data-recien] .prot-estado-ico { animation: casilla-salta var(--mov-lento) var(--curva-rebote) both, check-pop var(--mov-medio) var(--curva-rebote); }
   .prot-aro-valor:not(#n) { transition: stroke-dasharray var(--mov-lento) var(--curva-casa); }
-  .prot-hoja-pie:not(#n) > .btn, .prot-toca-b:not(#n), .prot-dia-elige:not(#n), .prot-redondo:not(#n) { transition: transform var(--mov-rapido) ease, background-color var(--mov-rapido) ease; }
+  .prot-hoja-pie:not(#n) > *, .prot-toca-b:not(#n), .prot-dia-elige:not(#n), .prot-redondo:not(#n) { transition: transform var(--mov-rapido) ease, background-color var(--mov-rapido) ease; }
   .prot-toca-b:not(#n):active, .prot-dia-elige:not(#n):active, .prot-redondo:not(#n):active { transform: scale(.96); }
   .prot-dudas:not(#n) { interpolate-size: allow-keywords; }
   .prot-duda:not(#n)::details-content { height: 0; overflow: clip; transition: height var(--mov-medio) var(--curva-casa), content-visibility var(--mov-medio) allow-discrete; }
