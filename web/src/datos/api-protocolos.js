@@ -3,7 +3,7 @@
 export const AVISO_115 = 'Esto aún no está disponible: falta poner al día la base (migración 115)';
 const esFalta115 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
-  return /protocolos?_(de|activar|quitar|hecho|115)/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883/i.test(m);
+  return /protocolos?_(de|activar|quitar|hecho|115|pausar|dias|nota|equipo|117)/.test(m) && /schema cache|does not exist|no existe|function|funci\u00f3n|no disponible|could not find|PGRST20[245]|42883/i.test(m);
 };
 export const falta115 = (e) => { if (esFalta115(e)) throw new Error(`${AVISO_115} (supabase/migraciones/115_protocolos.sql).`); throw e; };
 
@@ -27,3 +27,15 @@ export function activarProtocolo(b, p, aviso) {
 }
 export const quitarProtocolo = (b, id) => b.rpc('protocolo_quitar', { p_protocolo: id }).catch(falta115);
 export const marcarProtocolo = (b, id, hecho = true, fecha = null) => b.rpc('protocolo_hecho', { p_protocolo: id, p_fecha: fecha, p_hecho: hecho }).catch(falta115);
+
+// (117) Pausarlo, qué días le llega el recordatorio, la nota de un día y el equipo para el coach: solo con la 117
+export const AVISO_117 = 'Esto aún no está disponible: falta poner al día la base (migración 117)';
+const falta117 = (e) => { if (esFalta115(e)) throw new Error(`${AVISO_117} (supabase/migraciones/117_protocolos_pausa_dias_nota.sql).`); throw e; };
+export const hay117 = (b) => b.rpc('protocolos_117', {}).then((r) => r === true).catch(() => false);
+export const pausarProtocolo = (b, id, hasta = null) => b.rpc('protocolo_pausar', { p_protocolo: id, p_hasta: hasta }).catch(falta117);
+export const diasProtocolo = (b, id, dias = null) => b.rpc('protocolo_dias', { p_protocolo: id, p_dias: dias }).catch(falta117);
+export const notaProtocolo = (b, id, fecha, nota) => b.rpc('protocolo_nota', { p_protocolo: id, p_fecha: fecha, p_nota: nota || null }).catch(falta117);
+// [{ atleta_id, nombre, protocolos, hechos }] del equipo (solo el coach); null sin la 117
+export async function leerEquipoProtocolos(b) {
+  try { return (await b.rpc('protocolos_equipo', {})) || []; } catch (e) { if (esFalta115(e)) return null; throw e; }
+}

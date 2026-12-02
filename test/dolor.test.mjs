@@ -81,7 +81,7 @@ console.log('\nLa privacidad (2026-12.46, solo con la 109), lo que se descarga, 
 const legal = await import('../web/src/legal.js');
 const PN = await import('../web/src/logica/privacidad-novedades.js');
 const sec = legal.PRIVACIDAD.find((x) => x[0] === 'Tus molestias')?.[1] || '';
-check(legal.VERSION_LEGAL_SIN_113 === '2026-12.46' && legal.VERSION_LEGAL_SIN_109 === '2026-12.45' && PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.46' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260
+check(legal.VERSION_LEGAL_SIN_113 === '2026-12.46' && legal.VERSION_LEGAL_SIN_109 === '2026-12.45' && PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.46' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260
   && PN.novedadesDesde('2026-12.45', '2026-12.46').length === 1, 'la versión 2026-12.46 (sin la 109, la 2026-12.45) y su novedad, corta');
 check(/consentimiento de datos de salud/.test(sec) && /de 0 a 10/.test(sec) && /tu coach/.test(sec) && /borrar/.test(sec) && /no se guarda/.test(sec) && /Descargar mis datos/.test(sec),
   'su sección cuenta qué se guarda (con el consentimiento), quién lo ve, cómo se borra y que las señales no se guardan');

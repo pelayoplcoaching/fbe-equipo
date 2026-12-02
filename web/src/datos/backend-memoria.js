@@ -4896,19 +4896,31 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return null;
       }
-      // (115 y 116) los protocolos FBE: como las migraciones 115 y 116 (lo activa y lo marca cada atleta; su coach lo ve)
-      if (nombre === 'protocolos_115' || nombre === 'protocolos_116') return true;
-      if (/^protocolos?_(de|activar|quitar|hecho)$/.test(nombre)) {
+      // (115, 116 y 117) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
+      if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117') return true;
+      if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo)$/.test(nombre)) {
         const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
         const hoyP = fMadrid();
-        const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, antes_atardecer: !!x.antes_atardecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en });
+        const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, antes_atardecer: !!x.antes_atardecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en,
+          pausa_desde: x.pausa_desde ?? null, pausa_hasta: x.pausa_hasta ?? null, aviso_dias: x.aviso_dias ?? null });
+        const hJson = (h, conNota = true) => ({ protocolo: h.protocolo, fecha: h.fecha, ...(conNota && h.nota ? { nota: h.nota } : {}) });
+        // (117) el equipo, para el coach: los que no están de baja y tienen alguno activado (sin las notas)
+        if (nombre === 'protocolos_equipo') {
+          if (!esCoach()) throw Object.assign(new Error('Solo el coach'), { code: '42501' });
+          const desdeE = sumar(hoyP, -35);
+          return tabla('atletas').filter((at) => at.estado !== 'baja' && tabla('protocolos_atleta').some((x) => x.atleta_id === at.id && x.activo))
+            .sort((x, y) => String(x.nombre).localeCompare(String(y.nombre)))
+            .map((at) => ({ atleta_id: at.id, nombre: at.nombre,
+              protocolos: tabla('protocolos_atleta').filter((x) => x.atleta_id === at.id && x.activo).sort((x, y) => String(x.creado_en).localeCompare(String(y.creado_en)) || x.protocolo.localeCompare(y.protocolo)).map(pJson),
+              hechos: tabla('protocolos_hechos').filter((h) => h.atleta_id === at.id && h.fecha >= desdeE).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)).map((h) => hJson(h, false)) }));
+        }
         if (nombre === 'protocolos_de') {
           let a;
           if (esCoach()) { a = args?.p_atleta; if (!a || !tabla('atletas').some((x) => x.id === a)) throw Object.assign(new Error('Ese atleta no existe'), { code: '22023' }); }
           else { a = miAtletaId(); if (!a) throw Object.assign(new Error('Solo el atleta o su coach'), { code: '42501' }); }
           const desde = args?.p_desde || sumar(hoyP, -35);
           return { protocolos: tabla('protocolos_atleta').filter((x) => x.atleta_id === a && (x.activo || args?.p_todos === true)).sort((x, y) => String(x.creado_en).localeCompare(String(y.creado_en)) || x.protocolo.localeCompare(y.protocolo)).map(pJson),
-            hechos: tabla('protocolos_hechos').filter((h) => h.atleta_id === a && h.fecha >= desde).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)).map((h) => ({ protocolo: h.protocolo, fecha: h.fecha })) };
+            hechos: tabla('protocolos_hechos').filter((h) => h.atleta_id === a && h.fecha >= desde).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)).map((h) => hJson(h)) };
         }
         const a = miAtletaId();
         if (!a) throw Object.assign(new Error('Los protocolos los activa y los marca cada atleta'), { code: '42501' });
@@ -4929,8 +4941,36 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           return pJson(l.find((r) => r.atleta_id === a && r.protocolo === id));
         }
         const x = l.find((r) => r.atleta_id === a && r.protocolo === id);
-        if (nombre === 'protocolo_quitar') { if (x) { Object.assign(x, { activo: false, aviso_hora: null }); persistirYa(); } return null; }
+        if (nombre === 'protocolo_quitar') { if (x) { Object.assign(x, { activo: false, aviso_hora: null, pausa_desde: null, pausa_hasta: null, aviso_dias: null }); persistirYa(); } return null; }
+        // (117) la nota de un día marcado (de la última semana)
+        if (nombre === 'protocolo_nota') {
+          const fn = args?.p_fecha, nota = limpioVisible(args?.p_nota, true) || null;
+          if (!fn || fn > hoyP || fn < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se anota lo de esta última semana'), { code: '22023' });
+          if (nota && nota.length > 280) throw Object.assign(new Error('La nota, como mucho 280 letras'), { code: '22023' });
+          const h = tabla('protocolos_hechos').find((r) => r.atleta_id === a && r.protocolo === id && r.fecha === fn);
+          if (!h) throw Object.assign(new Error('Márcalo primero; luego le pones la nota'), { code: '22023' });
+          h.nota = nota; persistirYa(); return null;
+        }
         if (!x?.activo) throw Object.assign(new Error('Ese protocolo no lo tienes activado'), { code: '22023' });
+        // (117) pausarlo hasta un día (como mucho 60) o reanudarlo; y qué días le llega el recordatorio
+        if (nombre === 'protocolo_pausar') {
+          const hasta = args?.p_hasta ?? null;
+          if (hasta == null) {
+            if (x.pausa_desde && x.pausa_desde >= hoyP) Object.assign(x, { pausa_desde: null, pausa_hasta: null });
+            else if (x.pausa_desde && x.pausa_desde < hoyP && x.pausa_hasta >= hoyP) x.pausa_hasta = sumar(hoyP, -1);
+          } else {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta < hoyP || hasta > sumar(hoyP, 60)) throw Object.assign(new Error('Como mucho, una pausa de 60 días'), { code: '22023' });
+            const enPausa = x.pausa_desde && hoyP >= x.pausa_desde && hoyP <= x.pausa_hasta;
+            Object.assign(x, { pausa_desde: enPausa ? x.pausa_desde : hoyP, pausa_hasta: hasta });
+          }
+          persistirYa(); return pJson(x);
+        }
+        if (nombre === 'protocolo_dias') {
+          let d = args?.p_dias == null ? null : [...new Set(args.p_dias.map(Number))].sort((m, n) => m - n);
+          if (d && (!d.length || d.some((n) => !Number.isInteger(n) || n < 1 || n > 7))) throw Object.assign(new Error('Elige al menos un día'), { code: '22023' });
+          if (d && d.length === 7) d = null;
+          x.aviso_dias = d; persistirYa(); return pJson(x);
+        }
         const f = args?.p_fecha || hoyP;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f > hoyP || f < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se marca lo de esta última semana'), { code: '22023' });
         const hs = tabla('protocolos_hechos'), i = hs.findIndex((r) => r.atleta_id === a && r.protocolo === id && r.fecha === f);

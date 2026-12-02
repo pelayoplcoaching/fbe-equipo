@@ -26,7 +26,7 @@ await q('select public.registrar_iphone_push($1)', ['a1'.repeat(32)]);
 
 console.log('La migración');
 await su();
-check((await q('select max(numero) n from public.fbe_migraciones'))[0].n === 116, 'la base queda en la 116');
+check((await q('select max(numero) n from public.fbe_migraciones'))[0].n >= 116, 'la base tiene la 116');
 await como(u);
 check((await q('select public.protocolos_116() r'))[0].r === true, 'la app puede saber que está la 116');
 
@@ -74,8 +74,13 @@ console.log('\nRepetir la migración');
 {
   await su();
   const antes = (await q('select count(*)::int n from public.protocolos_atleta where antes_atardecer'))[0].n;
-  const { readFileSync } = await import('node:fs');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  // (con las de después de la 116 ya puestas, como dice su aviso: se quitan de la lista, la 116 y después las siguientes)
+  await db.exec('delete from public.fbe_migraciones where numero > 116;');
   await db.exec(readFileSync(new URL('../supabase/migraciones/116_protocolos_atardecer.sql', import.meta.url), 'utf8'));
+  for (const n of readdirSync(new URL('../supabase/migraciones/', import.meta.url)).filter((f) => /^\d{3}_.*\.sql$/.test(f) && Number(f.slice(0, 3)) > 116).sort()) {
+    await db.exec(readFileSync(new URL(`../supabase/migraciones/${n}`, import.meta.url), 'utf8'));
+  }
   check(antes === 1 && (await q('select count(*)::int n from public.protocolos_atleta where antes_atardecer'))[0].n === 1, 'se puede repetir sin perder nada');
   await como(u);
   check((await q(`select public.protocolo_activar('luz-tarde', 'Luz de día por la tarde', '17:00', false, true) r`))[0].r.aviso_hora === '17:00', 'y activar sigue funcionando');
