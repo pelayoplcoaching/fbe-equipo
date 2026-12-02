@@ -139,7 +139,7 @@ export const PROTOCOLOS = [
     corto: 'Luces bajas y menos pantalla antes de dormir',
     frase: 'En las horas antes de acostarte, baja las luces de casa y el brillo de las pantallas: la luz de la noche retrasa la melatonina y te quita sueño.',
     sello: 'solida', selloPor: 'En el laboratorio, la luz de la noche retrasa la melatonina y el sueño; cuánto te cambia en casa varía de una persona a otra.',
-    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:30', minutos: -120, nota: 'dos horas antes de acostarte' },
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:30', minutos: -120, nota: 'dos horas antes de acostarte', comparte: 'horario-sueno' },
     // Sus ilustraciones (de Pelayo, 1/12/2026): de la luz del techo a oscuras (en el paso 1), la mesilla con el móvil boca
     // abajo (paso 3), el pasillo con la luz de enchufe (en la del baño) y la vuelta del entreno (en la de entrenar)
     apoyo: {
@@ -179,6 +179,59 @@ export const PROTOCOLOS = [
       ['Stutz y cols., Sports Med 2019', 'Entrenar por la tarde o por la noche no empeora el sueño (revisión)', '10.1007/s40279-018-1015-0'],
       ['Singh y cols., Cochrane 2023', 'Gafas que filtran la luz azul: sin pruebas claras sobre el sueño', '10.1002/14651858.CD013244.pub2'],
       ['Duraccio y cols., Sleep Health 2021', 'El modo noche del móvil, por sí solo, no cambió el sueño', '10.1016/j.sleh.2021.03.005'],
+    ],
+  },
+  // (4.º, 2/12/2026) El primero de Sueño: acostarse y levantarse a horas parecidas, con al menos siete horas de sueño.
+  // Recordatorio media hora antes de la hora de acostarse que elige (23:00 → 22:30); si ya tiene «Luz baja por la noche», le
+  // propone la misma hora de acostarse (`comparte`)
+  {
+    id: 'horario-sueno', seccion: 'sueno', titulo: 'Horario fijo para dormir', img: 'protocolo-horario',
+    corto: 'Misma hora para acostarte y levantarte',
+    frase: 'Acuéstate y levántate a horas parecidas todos los días, también el fin de semana, y date tiempo para dormir al menos siete horas: un horario regular pone en hora tu reloj interno y te hace dormir mejor.',
+    sello: 'solida', selloPor: 'Los expertos recomiendan siete horas o más y a horas regulares, y en estudios muy grandes va con mejor salud; ajustarlo a tu cronotipo se ha probado menos.',
+    recordatorio: { pregunta: '¿A qué hora quieres acostarte?', defecto: '23:00', minutos: -30, nota: 'media hora antes de acostarte', comparte: 'luz-baja' },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): los siete despertadores (en el paso 3), la alondra y el búho (en la del
+    // cronotipo), el despertador de cara a la pared (en la de despertarse) y el paseo imaginado (en la de no dormirse)
+    apoyo: {
+      pasos: { 2: 'protocolo-horario-semana' },
+      preguntas: { 2: 'protocolo-horario-alondra-buho', 4: 'protocolo-horario-reloj', 6: 'protocolo-horario-paseo' },
+    },
+    pasos: [
+      'Elige tu hora de levantarte: la que puedas cumplir casi todos los días, también el fin de semana.',
+      'Cuenta hacia atrás: tu hora de acostarte es la que te deja al menos 7 horas de sueño. Si tardas en dormirte, suma ese rato.',
+      'Cúmplelas casi todos los días, con media hora de margen arriba o abajo. No hace falta que sea perfecto.',
+      'Pruébalo dos semanas. Si te levantas descansado sin pelearte con el despertador, ese es tu horario; si no, muévelo media hora y vuelve a probar.',
+      'Si quieres adelantarlo, hazlo poco a poco (15-30 minutos cada pocos días): sal a la luz nada más levantarte y baja las luces por la noche.',
+    ],
+    porque: 'Tu reloj interno se pone en hora con lo que se repite cada día: la luz, el sueño, las comidas. Si te acuestas y te levantas a horas muy distintas, el reloj no sabe a qué atenerse: te entra el sueño más tarde y duermes peor, como un pequeño jet lag cada semana. En estudios muy grandes, quien duerme a horas regulares tiene mejor salud, y los expertos recomiendan a los adultos al menos siete horas de sueño. Cada persona tiene su tendencia, más de mañana o más de noche, pero la mayoría está en medio, y la luz y los horarios pesan más de lo que parece.',
+    preguntas: [
+      ['¿Y el fin de semana?', 'Intenta no levantarte más de una hora después de lo habitual. Si entre semana duermes poco, recuperar algo el fin de semana ayuda, pero lo mejor es dormir lo suficiente todos los días.'],
+      ['¿Y si una noche trasnocho?', 'Disfrútalo: una noche suelta no estropea nada. Al día siguiente, levántate como mucho una hora más tarde, sal a la luz por la mañana y esa noche vuelve a tu hora. Si lo necesitas, una siesta corta (menos de media hora) y no muy tarde.'],
+      ['¿Cómo sé si soy de mañana o de noche?', 'Fíjate a qué hora te despiertas sin despertador cuando llevas varios días descansando, por ejemplo en vacaciones. La mayoría está en medio. Tus genes cuentan, pero la luz y tus horarios pesan mucho.'],
+      ['Soy muy de noche, ¿me puedo adelantar?', 'Sí, poco a poco. En un estudio, personas muy de noche adelantaron su horario unas dos horas levantándose antes, saliendo a la luz por la mañana, comiendo a horas fijas y cuidando el café de la tarde. Además, tenían menos estrés y mejor ánimo.'],
+      ['¿Y si me despierto por la noche?', 'Es normal despertarse alguna vez, por ejemplo para ir al baño. No mires la hora: mirar el reloj da más vueltas a la cabeza y cuesta más volver a dormirse. Y mejor una luz pequeña que la del techo.'],
+      ['¿Por qué me espabilo justo antes de mi hora de dormir?', 'Es normal: en las horas antes de tu hora habitual hay una franja en la que cuesta más dormirse. Pasa sola. Luces bajas, algo tranquilo y a la cama a tu hora.'],
+      ['Me acuesto y no me duermo, ¿qué hago?', 'Si llevas un buen rato dándole vueltas, levántate, haz algo tranquilo con poca luz y vuelve a la cama cuando te entre el sueño. Imaginar con detalle algo agradable, como un paseo que conoces bien, ayuda más que contar ovejas.'],
+      ['¿Con los años se duerme menos?', 'Un poco: el sueño se hace algo más corto y más ligero, con más despertares. Lo importante sigue siendo la regularidad y levantarte descansado.'],
+    ],
+    consulta: 'Consulta antes si trabajas a turnos o de noche, roncas fuerte o te dicen que dejas de respirar dormido, tienes mucho sueño de día aunque duermas tus horas, o llevas tiempo durmiendo mal casi todas las noches: puede haber un trastorno del sueño con tratamiento. Si tomas algo para dormir, no lo cambies sin hablar con tu médico.',
+    escuchar: [
+      ['La privación de sueño influye muchísimo en el aprendizaje y el rendimiento', 'Vídeo · Juan Antonio Madrid, cronobiólogo, en «Aprendemos juntos» (BBVA) · YouTube', 'https://www.youtube.com/watch?v=L9BQ1PnMZzo', 'video'],
+      ['No necesitas 8 horas de sueño ni ir al Gym: esto dice la ciencia', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=mPEMAS5oBFA', 'video'],
+    ],
+    fuentes: [
+      ['Watson y cols., Sleep 2015', 'Los adultos, al menos siete horas de sueño (consenso de la AASM y la SRS)', '10.5665/sleep.4716'],
+      ['Hirshkowitz y cols., Sleep Health 2015', 'Las horas de sueño recomendadas para cada edad: de siete a nueve en adultos (National Sleep Foundation)', '10.1016/j.sleh.2014.12.010'],
+      ['Sletten y cols., Sleep Health 2023', 'Dormir a horas regulares importa para la salud, la seguridad y el rendimiento (consenso de expertos)', '10.1016/j.sleh.2023.07.016'],
+      ['Windred y cols., Sleep 2024', 'Con pulsera, los más regulares tenían entre un 20 y un 48 % menos riesgo de morir; la regularidad predecía mejor que las horas (60.977 personas)', '10.1093/sleep/zsad253'],
+      ['Phillips y cols., Sci Rep 2017', 'Con horarios irregulares, el reloj interno va más tarde y las notas son peores (61 universitarios)', '10.1038/s41598-017-03171-4'],
+      ['Jones y cols., Nat Commun 2019', 'La genética del cronotipo: entre los extremos, los genes mueven la hora de dormir unos 25 minutos (697.828 personas)', '10.1038/s41467-018-08259-7'],
+      ['Facer-Childs y cols., Sleep Med 2019', 'Personas muy de noche adelantaron unas dos horas su horario, con menos estrés y mejor ánimo', '10.1016/j.sleep.2019.05.001'],
+      ['Tang y cols., J Behav Ther Exp Psychiatry 2007', 'Mirar el reloj mientras intentas dormirte da más preocupación y cuesta más dormirse', '10.1016/j.jbtep.2005.07.004'],
+      ['Harvey y Payne, Behav Res Ther 2002', 'Imaginar con detalle una escena agradable acortó lo que tardaban en dormirse (41 personas con insomnio)', '10.1016/s0005-7967(01)00012-2'],
+      ['Strogatz y cols., Am J Physiol 1987', 'Hay franjas del día en las que casi nadie se duerme; una, justo antes de la hora habitual de dormir', '10.1152/ajpregu.1987.253.1.R172'],
+      ['Edinger y cols., J Clin Sleep Med 2021', 'Levantarse si no te duermes es parte del tratamiento del insomnio que recomienda la AASM (guía)', '10.5664/jcsm.8986'],
+      ['Ohayon y cols., Sleep 2004', 'Con la edad se duerme algo menos y más ligero (metaanálisis, 3.577 personas)', '10.1093/sleep/27.7.1255'],
     ],
   },
 ];
@@ -549,6 +602,7 @@ export function sinMarcar(equipo, hoy, dias = 5, lista = PROTOCOLOS) {
 const EXTRA = {
   'luz-manana': { momento: 'manana', dura: '5-30 min', cifra: ['10 veces', 'Dentro de casa suele haber al menos diez veces menos luz que fuera, incluso nublado.', 'Brown 2022'] },
   'luz-tarde': { momento: 'tarde', dura: '10-15 min', cifra: ['60-70 %', 'Con poca luz durante el día, la misma luz mueve el reloj interno un 60-70 % más.', 'Chang 2011'] },
+  'horario-sueno': { momento: 'noche', dura: '7 h o más de sueño', cifra: ['20-48 %', 'En 60.977 personas con pulsera de actividad, quienes dormían a horas más regulares tenían entre un 20 y un 48 % menos riesgo de morir en los años siguientes.', 'Windred 2024'] },
   'luz-baja': { momento: 'noche', dura: '2-3 h antes de dormir', cifra: ['99 de 100', 'La luz normal de casa antes de dormir retrasó la melatonina en 99 de cada 100 personas.', 'Gooley 2011'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});

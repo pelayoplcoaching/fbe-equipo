@@ -259,7 +259,7 @@
 .prot-atajos:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
 .prot-atajo:not(#n) { min-height: var(--esp-40); padding: var(--esp-6) var(--esp-14); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
 .prot-atajo:not(#n)[aria-pressed="true"] { border-color: var(--morado); background: var(--morado-suave); color: var(--morado); }
-.prot-cambia:not(#n) { display: flex; align-items: center; gap: var(--esp-6); margin: 0; }
+.prot-cambia:not(#n), .prot-comparte:not(#n) { display: flex; align-items: center; gap: var(--esp-6); margin: 0; }
 /* V41 Como le llegara el aviso: dibujado como una notificacion */
 .prot-aviso-muestra:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-16); background: var(--hoja-2); box-shadow: var(--sombra-tarjeta); }
 .prot-aviso-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: var(--r-10); background: var(--morado); color: var(--sobre-morado); }

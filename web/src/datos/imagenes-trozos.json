@@ -869,5 +869,65 @@
       "1080": "imagenes/protocolos/protocolo-luz-baja-entreno-1080.e68fde8b.webp"
     },
     "color": "#331c54"
+  },
+  "protocolo-horario": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-240.a9d73822.webp",
+      "720": "imagenes/protocolos/protocolo-horario-720.e71d2c31.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-1080.731a5c6a.webp"
+    },
+    "color": "#4a3882"
+  },
+  "protocolo-horario-semana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-semana-240.c70864f4.webp",
+      "720": "imagenes/protocolos/protocolo-horario-semana-720.17cbf41b.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-semana-1080.89fa33aa.webp"
+    },
+    "color": "#463667"
+  },
+  "protocolo-horario-alondra-buho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-alondra-buho-240.84eae7ff.webp",
+      "720": "imagenes/protocolos/protocolo-horario-alondra-buho-720.847906bb.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-alondra-buho-1080.4425c1ce.webp"
+    },
+    "color": "#503b6b"
+  },
+  "protocolo-horario-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-reloj-240.c3f9692b.webp",
+      "720": "imagenes/protocolos/protocolo-horario-reloj-720.8ba66aa3.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-reloj-1080.6f309b67.webp"
+    },
+    "color": "#422f60"
+  },
+  "protocolo-horario-paseo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-paseo-240.a7f35b02.webp",
+      "720": "imagenes/protocolos/protocolo-horario-paseo-720.9e2d0b47.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-paseo-1080.55ea7df9.webp"
+    },
+    "color": "#543c6f"
   }
 }

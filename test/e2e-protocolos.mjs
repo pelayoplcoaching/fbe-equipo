@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '3 protocolos,Pronto,Pronto,Pronto,Pronto,Pronto'
-      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta[data-seccion="luz"]').count() === 1 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 5,
-      'Protocolos, desde «Más»: seis secciones, Luz (con sus tres protocolos) a todo el ancho y las demás «Pronto», juntas al final');
+    check(await tarjetas.count() === 6 && chips.join() === '1 protocolo,3 protocolos,Pronto,Pronto,Pronto,Pronto'
+      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 2 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 4,
+      'Protocolos, desde «Más»: seis secciones; Sueño (uno) y Luz (tres), a todo el ancho, y las demás «Pronto», juntas al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -238,6 +238,29 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       && await p.locator('.prot-tarjeta[data-seccion="luz"] .prot-nuevo').count() === 0, '(mejoras) en la portada: los 3 activados con su anillo de la semana, y sin «Nuevo» (ya los ha abierto)');
     await revisar('la portada de protocolos, con los tres activados');
 
+    // ---------------------------------------------------------------- El cuarto: horario fijo para dormir (cambiando uno, con 3)
+    await p.locator('.prot-tarjeta[data-seccion="sueno"]').click();
+    await p.locator('.prot-tarjeta[data-protocolo="horario-sueno"]').click();
+    await p.getByRole('heading', { name: 'Horario fijo para dormir', level: 1 }).waitFor();
+    const ficha4 = p.locator('.prot-ficha');
+    check(/Evidencia sólida/.test(await ficha4.locator('.prot-sello').textContent()) && await ficha4.locator('.prot-pasos > li').count() === 5 && await ficha4.locator('.prot-duda').count() === 8
+      && await ficha4.locator('.prot-fuentes a[href^="https://doi.org/10."]').count() === 12 && await ficha4.locator('.prot-portada img').count() === 1 && await ficha4.locator(':scope > section .prot-apoyo img').count() === 4,
+      'el cuarto, «Horario fijo para dormir» (en Sueño): sello sólida, 5 pasos, 8 preguntas, 12 fuentes y sus ilustraciones');
+    await revisar('la ficha del horario fijo para dormir');
+    await ficha4.getByRole('button', { name: 'Cambiar uno por este' }).click();
+    const hojaC = p.getByRole('dialog', { name: 'Cambiar uno por «Horario fijo para dormir»' });
+    await hojaC.locator('.prot-fila', { hasText: 'Luz de día por la tarde' }).click();
+    const hoja6 = p.getByRole('dialog', { name: 'Activar: Horario fijo para dormir' });
+    await hoja6.waitFor();
+    check(await hoja6.getByLabel('¿A qué hora quieres acostarte?').inputValue() === '01:00' && /Te proponemos la misma hora de acostarte que en «Luz baja por la noche»/.test(await hoja6.textContent())
+      && /Recordatorio a las 23:30 \(media hora antes de acostarte\)/.test(await hoja6.textContent()), 'propone la hora de acostarse que ya dio en «Luz baja por la noche» (la 1:00; el aviso, como mucho a las 23:30)');
+    await hoja6.getByLabel('¿A qué hora quieres acostarte?').fill('23:00');
+    check(/Recordatorio a las 22:30 \(media hora antes de acostarte\)/.test(await hoja6.textContent()), 'a las 23:00, el aviso a las 22:30');
+    await hoja6.getByRole('button', { name: 'Cambiar y activar' }).click();
+    check(await toast('Cambiado: «Luz de día por la tarde» por «Horario fijo para dormir»'), 'y lo cambia por el de la tarde');
+    await hoja6.waitFor({ state: 'detached' });
+    await p.locator('.prot-estado').getByText('Lo tienes activado').waitFor();
+
     // ---------------------------------------------------------------- En oscuro
     await p.emulateMedia({ colorScheme: 'dark' });
     await p.waitForTimeout(300);
@@ -258,11 +281,11 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 3 && await hojaRec.locator('.prot-coach-op:disabled').count() === 3 && /Ya lo tiene activado/.test(await hojaRec.textContent()),
-      '(23) recomendar: los tres protocolos, y los que ya tiene, sin poder mandarlos (Iván tiene los tres)');
+    check(await hojaRec.locator('.prot-coach-op').count() === 4 && await hojaRec.locator('.prot-coach-op:disabled').count() === 3 && /Ya lo tiene activado/.test(await hojaRec.textContent()),
+      '(23) recomendar: los cuatro protocolos, y los tres que ya tiene, sin poder mandarlos');
     await revisar('recomendar un protocolo');
-    await p.keyboard.press('Escape');
-    await hojaRec.waitFor({ state: 'detached' });
+    await hojaRec.locator('.prot-coach-op:not(:disabled)').click();
+    check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');
     await revisar('la ficha del coach');
 
     // ---------------------------------------------------------------- El coach, en su modo atleta: los suyos

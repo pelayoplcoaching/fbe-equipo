@@ -16,7 +16,8 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 3 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 3, 'de momento, tres (en Luz); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 4 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '1 protocolo' && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 4,
+    'de momento, cuatro (tres en Luz y uno en Sueño); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -132,6 +133,32 @@ console.log('\nEl tercero: luz baja por la noche');
     && [p.img, ap.pasos[2], ap.preguntas[6], ap.preguntas[7]].every((i) => L[i].proporcion.join() === '16,9'), 'sus 7 ilustraciones, en la lista (las tres de la tira, cuadradas)');
   check(ap.tira.paso === 0 && ap.tira.etiqueta && ap.tira.imagenes.map(([, a, b]) => `${a}: ${b}`).join(' · ') === 'Luz de techo, blanca: La que más frena · Lámpara baja, cálida: Mejor · Al dormir: A oscuras'
     && /Pantallas/.test(p.pasos[2]) && /baño/.test(p.preguntas[6][0]) && /entrenar/.test(p.preguntas[7][0]), 'cada una en su sitio: la tira en el paso 1, el móvil en el 3, el pasillo en la del baño y el entreno en la suya');
+}
+
+console.log('\nEl cuarto: horario fijo para dormir');
+{
+  const p = P.protocoloPorId('horario-sueno');
+  const L = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
+  check(p && p.seccion === 'sueno' && P.protocolosDe('sueno').length === 1 && P.SELLOS[p.sello]?.[0] === 'Evidencia sólida' && /cronotipo se ha probado menos/.test(p.selloPor), 'en Sueño (el primero), con el sello de evidencia sólida (lo del cronotipo, probado menos)');
+  check(p.pasos.length === 5 && p.preguntas.length === 8 && p.preguntas.every(([q, r]) => q.endsWith('?') && r.length > 20) && p.porque.length > 100 && /turnos/.test(p.consulta) && /respirar/.test(p.consulta)
+    && p.fuentes.length === 12 && p.fuentes.every(([c, q, d]) => /\d{4}/.test(c) && q && /^10\.\d{4,}\//.test(d)) && new Set(p.fuentes.map(([, , d]) => d)).size === 12,
+    'cómo hacerlo, por qué, 8 preguntas, cuándo consultar (turnos, ronquidos y apneas) y 12 fuentes con su DOI');
+  check(p.corto.length <= 60 && p.titulo.length <= 60 && p.frase.length <= 210, 'textos que caben');
+  check(!/huberman|andrew|20:30|21:00|tercio|33 ?%|hormona del crecimiento|ATP|PGO|bizco|glinf|ni[nñ]os|adolescent|cortisol/i.test(JSON.stringify(p)),
+    'sin el nombre del autor ni lo que se descartó (acostarse a las 20:30, los tres tercios, la hormona del crecimiento, las fases, el truco de los ojos, niños)');
+  check(/al menos 7 horas/.test(p.pasos[1]) && /media hora de margen/.test(p.pasos[2]) && /dos semanas/.test(p.pasos[3]) && /No mires la hora/.test(p.preguntas[4][1]) && /contar ovejas/.test(p.preguntas[6][1]),
+    'al menos siete horas, media hora de margen, probarlo dos semanas, no mirar la hora y mejor imaginar que contar ovejas');
+  const r = p.recordatorio;
+  check(r.pregunta === '¿A qué hora quieres acostarte?' && r.defecto === '23:00' && r.minutos === -30 && r.comparte === 'luz-baja' && P.protocoloPorId('luz-baja').recordatorio.comparte === 'horario-sueno',
+    'su recordatorio: media hora antes de acostarte (23:00 de entrada), y comparte la hora de acostarse con la luz baja');
+  check(P.horaRecordatorio('23:00', p) === '22:30' && P.horaRecordatorio('00:30', p) === '23:30' && P.horaDePregunta('22:30', p) === '23:00' && P.textoRecordatorio('22:30', p) === 'Recordatorio a las 22:30 (media hora antes de acostarte)'
+    && P.horaDePregunta('21:30', P.protocoloPorId('luz-baja')) === '23:30', 'la hora y cómo se dice; y la de acostarse que propone a partir de la luz baja (21:30 → 23:30)');
+  const ap = p.apoyo, ids = [p.img, ...Object.values(ap.pasos), ...Object.values(ap.preguntas)];
+  check(ids.length === 5 && ids.every((i) => L[i]?.archivos && Object.keys(L[i].archivos).length === 3 && L[i].proporcion.join() === '16,9'), 'sus 5 ilustraciones, en la lista (apaisadas)');
+  check(/Cúmplelas/.test(p.pasos[2]) && /mañana o de noche/.test(p.preguntas[2][0]) && /despierto por la noche/.test(p.preguntas[4][0]) && /no me duermo/.test(p.preguntas[6][0]),
+    'cada una en su sitio: los despertadores en el paso 3, la alondra y el búho en la del cronotipo, el despertador de cara a la pared y el paseo imaginado');
+  check(p.momento === 'noche' && p.dura === '7 h o más de sueño' && p.cifra[0] === '20-48 %' && p.cifra[2] === 'Windred 2024' && p.escuchar.length === 2, 'su momento, lo que lleva, su cifra (Windred 2024) y dos vídeos para escuchar');
+  check(lee('web/src/ui/Protocolos.jsx').includes('r.comparte') && lee('web/src/ui/Protocolos.jsx').includes('Te proponemos la misma hora de acostarte'), 'en la hoja de activar, propone la hora de acostarse que ya dio en el otro');
 }
 
 console.log('\nPara escuchar mientras entrenas');

@@ -350,7 +350,7 @@ function Seccion({ sec, datos, alAbrir, alVolver }) {
           <p class="secundario">Aquí irán los protocolos de esta sección, revisados con la evidencia y listos para activar.</p>
         </div>
       )}
-      {hoja && <HojaActivar p={hoja} alCerrar={() => setHoja(null)} alHecho={async (txt) => { setHoja(null); await datos.recargar(true); aviso(txt); }} />}
+      {hoja && <HojaActivar p={hoja} datos={datos.datos} alCerrar={() => setHoja(null)} alHecho={async (txt) => { setHoja(null); await datos.recargar(true); aviso(txt); }} />}
     </div>
   );
 }
@@ -460,16 +460,18 @@ function Ficha({ p, datos, cielo, alVolver, alIr }) {
   useEffect(() => () => callar(), []);
   // (84) el índice marca la parte en la que estás; (89) «Activar» flotante cuando el recuadro de lo tuyo ya ha quedado arriba
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return undefined;
-    const partes = PARTES.map(([id]) => document.getElementById(id)).filter(Boolean);
-    const o = new IntersectionObserver((es) => { const v = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) setParte(v.target.id); }, { rootMargin: '-30% 0px -60% 0px' });
-    partes.forEach((x) => o.observe(x));
-    const o2 = new IntersectionObserver(([e]) => setFlota(!e.isIntersecting && e.boundingClientRect.top < 0));
-    if (panel.current) o2.observe(panel.current);
+    // (84) la parte en la que estás: la última cuyo título ya ha pasado del tercio de arriba de la pantalla
+    let raf = 0;
+    const mira = () => { raf = 0; const lim = window.innerHeight * 0.35; let cur = null; for (const [id] of PARTES) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < lim) cur = id; } setParte(cur); };
+    const alBajar = () => { if (!raf) raf = requestAnimationFrame(mira); };
+    window.addEventListener('scroll', alBajar, { passive: true });
+    mira();
+    const o2 = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => setFlota(!e.isIntersecting && e.boundingClientRect.top < 0));
+    if (o2 && panel.current) o2.observe(panel.current);
     // (84) el índice, pegado justo debajo de la cabecera de la app
     const cab = document.querySelector('.cabecera');
     if (cab && raiz.current) raiz.current.style.setProperty('--prot-arriba', `${cab.getBoundingClientRect().height}px`);
-    return () => { o.disconnect(); o2.disconnect(); };
+    return () => { window.removeEventListener('scroll', alBajar); if (raf) cancelAnimationFrame(raf); o2?.disconnect(); };
   }, [p.id, conDatos, st.activo]);
   // (F3, F15, 32, 34, 27, 94) marcar hoy u otro día de la semana: su toque, sin conexión se queda en el móvil, se anuncia,
   // dice los logros nuevos y, si cierra la semana, el confeti
@@ -790,7 +792,7 @@ function Ficha({ p, datos, cielo, alVolver, alIr }) {
       {/* (89) «Activar» flotante, al bajar, si aún no lo tienes */}
       {puedeActivar && !lleno && flota && !hoja && <button type="button" class="btn btn-primario prot-flota" aria-label="Activar este protocolo" onClick={() => setHoja('activar')}><Icono n="mas" style={ico(16)} /> Activar</button>}
       {hoja === 'cambiar' && <HojaCambiar p={p} datos={datos.datos} activos={lleno || []} alCerrar={() => setHoja(null)} alElegir={(x) => setHoja({ cambiarPor: x })} />}
-      {(hoja === 'activar' || hoja?.cambiarPor) && <HojaActivar p={p} actual={st.activo ? st.aviso : undefined} diasActuales={st.dias} con117={con117} cambiarPor={hoja?.cambiarPor || null}
+      {(hoja === 'activar' || hoja?.cambiarPor) && <HojaActivar p={p} datos={datos.datos} actual={st.activo ? st.aviso : undefined} diasActuales={st.dias} con117={con117} cambiarPor={hoja?.cambiarPor || null}
         avisoCambiado={hoja?.cambiarPor ? estadoProtocolo(datos.datos, hoja.cambiarPor.id, hoy).aviso : null} alCerrar={() => setHoja(null)}
         alHecho={async (txt) => { const nuevo = !st.activo; setHoja(null); await datos.recargar(true); aviso(txt); if (nuevo) { setRecien(true); setTimeout(() => setRecien(false), 1500); } }} />}
       {hoja === 'pausa' && <HojaPausa p={p} alCerrar={() => setHoja(null)} alHecho={async (txt) => { setHoja(null); await datos.recargar(true); aviso(txt); }} />}
@@ -929,11 +931,15 @@ function LineaDia({ aviso, hoy }) {
   );
 }
 
-function HojaActivar({ p, actual, diasActuales = null, con117 = false, cambiarPor = null, avisoCambiado = null, alCerrar, alHecho }) {
+function HojaActivar({ p, datos = null, actual, diasActuales = null, con117 = false, cambiarPor = null, avisoCambiado = null, alCerrar, alHecho }) {
   const { backend } = useApp();
   const r = p.recordatorio;
   const cambiar = actual !== undefined;
-  const [hora, setHora] = useState((cambiar && actual && horaDePregunta(actual, p)) || r.defecto);
+  // (4.º) si otro protocolo activado ya pregunta lo mismo (la hora de acostarse), se propone la suya
+  const otro = !cambiar && r.comparte ? protocoloPorId(r.comparte) : null;
+  const otroAviso = otro && datos ? estadoProtocolo(datos, otro.id, fechaMadrid()).aviso : null;
+  const deOtro = otroAviso ? horaDePregunta(otroAviso, otro) : null;
+  const [hora, setHora] = useState((cambiar && actual && horaDePregunta(actual, p)) || deOtro || r.defecto);
   const [con, setCon] = useState(!cambiar || !!actual);
   const [dias7, setDias7] = useState(() => diasActuales || [1, 2, 3, 4, 5, 6, 7]);
   const [error, setError] = useState(null);
@@ -969,6 +975,7 @@ function HojaActivar({ p, actual, diasActuales = null, con117 = false, cambiarPo
         <Imagen id={IMG_MARCO.recordatorio} clase="prot-img prot-marco-img" tamanos="(min-width: 720px) 480px, 90vw" />
         {cambiarPor && <p class="peq secundario prot-cambia"><Icono n="intercambiar" style={ico(14, 'morado')} /> Quitas «{cambiarPor.titulo}» y activas este.</p>}
         <Rueda hora={hora} alCambiar={setHora} />
+        {deOtro && hora === deOtro && <p class="peq secundario prot-comparte"><Icono n="intercambiar" style={ico(14, 'morado')} /> {`Te proponemos la misma hora de acostarte que en «${otro.titulo}».`}</p>}
         <label class="pila-xs"><span>{r.pregunta}</span>
           {/* (132) si la hora no vale, en rojo y con el mensaje debajo */}
           <input type="time" class="prot-hora" value={hora} step="300" required aria-invalid={malHora ? 'true' : undefined} aria-describedby={malHora ? 'prot-hora-mal' : undefined} onInput={(e) => setHora(e.currentTarget.value)} /></label>
