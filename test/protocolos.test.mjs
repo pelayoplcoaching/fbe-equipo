@@ -150,8 +150,9 @@ console.log('\nLas 20 mejoras de funcionamiento (2/12/2026)');
   const H = '2026-12-02';
   const d = { protocolos: [{ protocolo: 'luz-manana', activo: true, desde: '2026-11-25', aviso_hora: '07:30' }, { protocolo: 'luz-tarde', activo: true, desde: '2026-12-01', aviso_hora: '17:00' }],
     hechos: ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02'].map((fecha) => ({ protocolo: 'luz-manana', fecha })).concat([{ protocolo: 'luz-tarde', fecha: '2026-12-01' }]) };
-  check(P.rachaProtocolo(d, 'luz-manana', H) === 4 && P.rachaProtocolo(d, 'luz-manana', '2026-12-03') === 4 && P.rachaProtocolo(d, 'luz-manana', '2026-12-04') === 0 && P.rachaProtocolo(d, 'luz-tarde', H) === 1,
-    '(F1) la racha: los días seguidos hasta hoy (o hasta ayer, si hoy aún no lo ha marcado)');
+  check(P.rachaProtocolo(d, 'luz-manana', H) === 4 && P.rachaProtocolo(d, 'luz-manana', '2026-12-03') === 4 && P.rachaProtocolo(d, 'luz-manana', '2026-12-04', { flexible: false }) === 0 && P.rachaProtocolo(d, 'luz-tarde', H) === 1
+    && P.rachaProtocolo(d, 'luz-manana', '2026-12-05') === 0,
+    '(F1) la racha: los días seguidos hasta hoy (o hasta ayer, si hoy aún no lo ha marcado); dos fallos seguidos la cortan');
   const h = P.historialProtocolo(d, 'luz-manana', H);
   check(h.semanas.length === 5 && h.semanas.every((x) => x.length === 7) && h.semanas[4][0].fecha === '2026-11-30' && h.semanas[0][0].fecha === '2026-11-02' && h.hechos === 4 && h.posibles === 8
     && h.semanas[4][2].hecho && h.semanas[4][3].futuro && h.semanas[3][1].antes, '(F2) sus 5 semanas, de lunes a domingo: lo hecho, lo que aún no ha llegado y lo de antes de activarlo (4 de 8 días)');

@@ -248,10 +248,17 @@ export function avisoDeHoy(aviso, protocolo, hoy) {
 function sumarDias(iso, d) { const t = new Date(`${iso}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); }
 export function estadoProtocolo(datos, id, hoy) {
   const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || null;
-  const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
-  const semana = Array.from({ length: 7 }, (_, i) => { const f = sumarDias(hoy, i - 6); return { fecha: f, hecho: hechos.has(f) }; });
-  return { activo: !!fila, aviso: fila?.aviso_hora || null, desde: fila?.desde || null, hoy: hechos.has(hoy), semana, hechos7: semana.filter((d) => d.hecho).length };
+  const hs = (datos?.hechos || []).filter((h) => h.protocolo === id);
+  const hechos = new Set(hs.map((h) => h.fecha));
+  const semana = Array.from({ length: 7 }, (_, i) => { const f = sumarDias(hoy, i - 6); return { fecha: f, hecho: hechos.has(f), pausa: enPausa(fila, f) }; });
+  // (117) la pausa (la última), los días del recordatorio y la nota de hoy
+  const pausa = fila?.pausa_desde && fila?.pausa_hasta ? { desde: fila.pausa_desde, hasta: fila.pausa_hasta } : null;
+  return { activo: !!fila, aviso: fila?.aviso_hora || null, desde: fila?.desde || null, hoy: hechos.has(hoy), semana, hechos7: semana.filter((d) => d.hecho).length,
+    pausa, enPausa: enPausa(fila, hoy), dias: Array.isArray(fila?.aviso_dias) && fila.aviso_dias.length && fila.aviso_dias.length < 7 ? [...fila.aviso_dias].sort() : null,
+    notaHoy: hs.find((h) => h.fecha === hoy)?.nota || null };
 }
+// (117) ¿ese día estaba en pausa?
+export function enPausa(fila, fecha) { return !!(fila?.pausa_desde && fila?.pausa_hasta && fecha >= fila.pausa_desde && fecha <= fila.pausa_hasta); }
 // Los activos, con su protocolo del catálogo (los que ya no estén en él no salen)
 export function activosDe(datos, lista = PROTOCOLOS) {
   return (datos?.protocolos || []).filter((p) => p.activo !== false).map((p) => ({ fila: p, protocolo: protocoloPorId(p.protocolo, lista) })).filter((x) => x.protocolo);
@@ -265,25 +272,46 @@ export function conHecho(datos, id, fecha, hecho) {
 // ---------------------------------------------------------------- (mejoras, 2/12/2026) 20 de funcionamiento
 // Todas con lo que ya devuelve protocolos_de (sus marcas de las 5 últimas semanas): sin migración
 
-// (F1) Cuántos días seguidos lo lleva: hasta hoy si ya lo ha marcado; si no, hasta ayer (hoy aún puede)
-export function rachaProtocolo(datos, id, hoy) {
+// (F1) Su racha: los días que lo ha hecho, hasta hoy si ya lo ha marcado; si no, hasta ayer (hoy aún puede).
+// (35, 2/12/2026) Flexible: un día suelto que se le pase no la rompe (uno por semana, de lunes a domingo, y nunca dos
+// seguidos): fallar una vez no frena un hábito (Lally 2010). (36) Los días en pausa no cuentan ni la rompen. No mira antes de
+// activarlo
+export function rachaDetalle(datos, id, hoy, { flexible = true } = {}) {
   const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
-  let d = hechos.has(hoy) ? hoy : sumarDias(hoy, -1), n = 0;
-  while (hechos.has(d) && n < 400) { n++; d = sumarDias(d, -1); }
-  return n;
+  const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || null;
+  let d = hechos.has(hoy) ? hoy : sumarDias(hoy, -1), n = 0, comodines = 0, fallo = false;
+  const usadas = new Set();
+  for (let k = 0; k < 800; k++, d = sumarDias(d, -1)) {
+    if (fila?.desde && d < fila.desde) break;
+    if (enPausa(fila, d)) continue;
+    if (hechos.has(d)) { n++; fallo = false; continue; }
+    const semana = lunesDe(d);
+    if (!flexible || fallo || usadas.has(semana)) break;
+    usadas.add(semana); fallo = true; comodines++;
+  }
+  // (el comodín del principio, sin nada hecho antes, no cuenta)
+  return { n, comodines: n ? comodines - (fallo ? 1 : 0) : 0 };
 }
+export const rachaProtocolo = (datos, id, hoy, op) => rachaDetalle(datos, id, hoy, op).n;
 // (F2) Sus últimas semanas, de lunes a domingo (la última, la de hoy): cada día, si lo hizo, si aún no ha llegado o si es
 // de antes de activarlo; y cuántos de los posibles
-const lunesDe = (iso) => { const w = new Date(`${iso}T12:00:00Z`).getUTCDay(); return sumarDias(iso, -((w + 6) % 7)); };
+function lunesDe(iso) { const w = new Date(`${iso}T12:00:00Z`).getUTCDay(); return sumarDias(iso, -((w + 6) % 7)); }
 export function historialProtocolo(datos, id, hoy, semanas = 5) {
-  const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
-  const desde = ((datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || {}).desde || null;
+  const hs = (datos?.hechos || []).filter((h) => h.protocolo === id);
+  const hechos = new Set(hs.map((h) => h.fecha)), notas = new Map(hs.filter((h) => h.nota).map((h) => [h.fecha, h.nota]));
+  const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || {};
+  const desde = fila.desde || null;
   const ini = sumarDias(lunesDe(hoy), -7 * (semanas - 1));
+  let seguidos = 0;
   const filas = Array.from({ length: semanas }, (_, s) => Array.from({ length: 7 }, (_, i) => {
     const f = sumarDias(ini, s * 7 + i);
-    return { fecha: f, hecho: hechos.has(f), futuro: f > hoy, antes: !!desde && f < desde };
+    const hecho = hechos.has(f);
+    // (95) la intensidad: cuántos lleva seguidos ese día (1, 2-3, 4-6, 7 o más)
+    seguidos = hecho ? seguidos + 1 : 0;
+    return { fecha: f, hecho, futuro: f > hoy, antes: !!desde && f < desde && !hecho, pausa: enPausa(fila, f), nota: notas.get(f) || null,
+      nivel: !hecho ? 0 : seguidos >= 7 ? 4 : seguidos >= 4 ? 3 : seguidos >= 2 ? 2 : 1 };
   }));
-  const dias = filas.flat().filter((x) => !x.futuro && !x.antes);
+  const dias = filas.flat().filter((x) => !x.futuro && !x.antes && !x.pausa);
   return { semanas: filas, hechos: dias.filter((x) => x.hecho).length, posibles: dias.length };
 }
 // (F3) Qué días se pueden marcar o desmarcar a mano: los de la última semana (como la base), y no antes de activarlo
@@ -292,10 +320,22 @@ export function sePuedeMarcar(fecha, hoy, desde = null) { return fecha <= hoy &&
 // ahora: «HH:MM» de Madrid
 export function proximoAviso(st, protocolo, hoy, ahora) {
   if (!st?.activo || !st.aviso) return null;
+  // (117) ni los días en pausa ni los que no ha elegido: el primero que toque, en las dos semanas siguientes
+  const toca = (f) => !(st.pausa && f >= st.pausa.desde && f <= st.pausa.hasta) && (!st.dias || st.dias.includes(diaIso(f)));
   const h = avisoDeHoy(st.aviso, protocolo, hoy);
-  if (!st.hoy && h && (aMin(ahora) ?? 0) < aMin(h)) return { cuando: 'hoy', hora: h };
-  const m = sumarDias(hoy, 1);
-  return { cuando: 'mañana', hora: avisoDeHoy(st.aviso, protocolo, m) };
+  if (!st.hoy && h && toca(hoy) && (aMin(ahora) ?? 0) < aMin(h)) return { cuando: 'hoy', hora: h, fecha: hoy };
+  for (let i = 1; i <= 70; i++) {
+    const f = sumarDias(hoy, i);
+    if (toca(f)) return { cuando: i === 1 ? 'mañana' : `el ${DIAS_LARGOS[diaIso(f) - 1]} ${Number(f.slice(8))}`, hora: avisoDeHoy(st.aviso, protocolo, f), fecha: f };
+  }
+  return null;
+}
+// (100) Lo que falta para el próximo, en horas y minutos («en 2 h 15 min»); null si es otro día
+export function faltaPara(x, hoy, ahora) {
+  if (!x || x.fecha !== hoy) return null;
+  const m = aMin(x.hora) - (aMin(ahora) ?? 0);
+  if (!(m > 0)) return null;
+  return m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 }
 export const textoProximo = (x) => (x ? `Próximo recordatorio: ${x.cuando} a las ${x.hora}` : null);
 // (F12) Horas a mano en la hoja de activar: la de siempre, media hora antes y media y una hora después
@@ -337,3 +377,167 @@ export function avisoRecordatorios({ prefs = null, permiso = 'default' } = {}) {
 }
 // (F5) Al llegar al máximo: los que podría cambiar por este
 export const llenoDe = (datos, id, lista = PROTOCOLOS) => { const a = activosDe(datos, lista); return a.length >= MAX_ACTIVOS && !a.some((x) => x.protocolo.id === id) ? a.map((x) => x.protocolo) : null; };
+
+
+// ---------------------------------------------------------------- (2/12/2026) otras 20 de funcionamiento (21-40)
+// 1 = lunes ... 7 = domingo (como la base)
+export function diaIso(iso) { const w = new Date(`${iso}T12:00:00Z`).getUTCDay(); return w === 0 ? 7 : w; }
+export const DIAS_LARGOS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+export const DIAS_LETRA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+// (37) Los días del recordatorio, dichos: «de lunes a viernes», «los fines de semana», «lunes, miércoles y viernes»
+export function textoDias(dias) {
+  if (!dias?.length || dias.length === 7) return null;
+  const d = [...dias].sort((a, b) => a - b);
+  if (d.join() === '1,2,3,4,5') return 'de lunes a viernes';
+  if (d.join() === '6,7') return 'los fines de semana';
+  const n = d.map((x) => DIAS_LARGOS[x - 1]);
+  return n.length === 1 ? `los ${n[0]}${/s$/.test(n[0]) ? '' : 's'}` : `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}`;
+}
+// El recordatorio, con sus días y su pausa («Recordatorio a las 21:30 (…), de lunes a viernes»; «En pausa hasta el 12 dic»)
+export function textoAviso(st, protocolo, hoy) {
+  if (st?.enPausa) return `En pausa hasta el ${fechaCorta(st.pausa.hasta)}`;
+  const t = textoRecordatorio(st?.aviso, protocolo), d = st?.aviso ? textoDias(st.dias) : null;
+  return d ? `${t}, ${d}` : t;
+}
+const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+export const fechaCorta = (iso) => `${Number(iso.slice(8))} ${MESES_C[Number(iso.slice(5, 7)) - 1]}`;
+// (36) Las pausas que se ofrecen: hasta mañana, una semana o dos (o un día que elija, como mucho 60)
+export const PAUSAS = [[1, 'Hasta mañana'], [7, 'Una semana'], [14, 'Dos semanas']];
+
+// (21) Buscar: sin tildes, en el título, la frase, los pasos y las preguntas; y los filtros (sello y «Solo los activados»)
+const llano = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export function buscarProtocolos(q, { sello = null, activos = null } = {}, lista = PROTOCOLOS) {
+  const palabras = llano(q).split(/\s+/).filter((x) => x.length > 1);
+  return lista.filter((p) => (!sello || p.sello === sello) && (!activos || activos.has(p.id))
+    && palabras.every((w) => llano([p.titulo, p.frase, p.corto, ...p.pasos, ...p.preguntas.flat()].join(' ')).includes(w)));
+}
+// (26) Su día flojo: el día de la semana que menos lo marca (con al menos 3 de cada uno y 30 puntos por debajo del mejor)
+export function diaFlojo(datos, id, hoy) {
+  const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false);
+  if (!fila?.desde) return null;
+  const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
+  const c = Array.from({ length: 7 }, () => [0, 0]);
+  for (let f = sumarDias(hoy, -1); f >= fila.desde && f >= sumarDias(hoy, -84); f = sumarDias(f, -1)) {
+    if (enPausa(fila, f)) continue;
+    const k = diaIso(f) - 1; c[k][1]++; if (hechos.has(f)) c[k][0]++;
+  }
+  if (c.some(([, t]) => t < 3)) return null;
+  const tasa = c.map(([h, t]) => h / t), peor = tasa.indexOf(Math.min(...tasa)), mejor = Math.max(...tasa);
+  if (mejor - tasa[peor] < 0.3) return null;
+  return { dia: peor + 1, hechos: c[peor][0], total: c[peor][1], texto: `Los ${DIAS_LARGOS[peor]}${/s$/.test(DIAS_LARGOS[peor]) ? '' : 's'} lo marcas menos (${c[peor][0]} de ${c[peor][1]})` };
+}
+// (27) Sus logros en un protocolo: 7, 21 y 66 días de racha (la mejor desde que lo activó), una semana entera y tres a la vez.
+// Lo de los 66 días: la mediana que tardó un hábito en hacerse automático (Lally 2010)
+export const LOGROS = [['racha-7', '7 días', 'llama'], ['racha-21', '21 días', 'llama'], ['racha-66', '66 días: ya es un hábito', 'trofeo'], ['semana', 'Semana perfecta', 'estrella'], ['tres', 'Tres a la vez', 'escudo']];
+export function mejorRacha(datos, id) {
+  const hs = [...new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha))].sort();
+  let mejor = 0;
+  for (const f of hs) { const r = rachaDetalle(datos, id, f).n; if (r > mejor) mejor = r; }
+  return mejor;
+}
+export function logrosDe(datos, id, hoy) {
+  const m = mejorRacha(datos, id), hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
+  const semana = [...hechos].some((f) => diaIso(f) === 1 && Array.from({ length: 7 }, (_, i) => sumarDias(f, i)).every((x) => hechos.has(x) && x <= hoy));
+  const tres = activosDe(datos).length >= MAX_ACTIVOS;
+  const ok = { 'racha-7': m >= 7, 'racha-21': m >= 21, 'racha-66': m >= 66, semana, tres };
+  return LOGROS.map(([k, t, i]) => ({ id: k, titulo: t, icono: i, hecho: !!ok[k] }));
+}
+// Los logros que aún no le hemos dicho (en este móvil): se apuntan al decirlos
+export const CLAVE_LOGROS = 'fbe-protocolos-logros';
+export function logrosNuevos(datos, id, hoy, leer = (k) => localStorage.getItem(k), guardar = (k, v) => localStorage.setItem(k, v)) {
+  try {
+    const vistos = new Set(JSON.parse(leer(CLAVE_LOGROS) || '[]'));
+    const nuevos = logrosDe(datos, id, hoy).filter((l) => l.hecho && l.id !== 'tres' && !vistos.has(`${id}:${l.id}`));
+    if (nuevos.length) guardar(CLAVE_LOGROS, JSON.stringify([...vistos, ...nuevos.map((l) => `${id}:${l.id}`)]));
+    return nuevos;
+  } catch { return []; }
+}
+// (28) El resumen del lunes: la semana pasada, entre todos (los días posibles, desde que activó cada uno y sin pausas) y el mejor
+export function resumenSemanaPasada(datos, hoy, lista = PROTOCOLOS) {
+  const lun = sumarDias(lunesDe(hoy), -7);
+  let hechos = 0, posibles = 0, mejor = null;
+  for (const { protocolo: p, fila } of activosDe(datos, lista)) {
+    const hs = new Set((datos?.hechos || []).filter((h) => h.protocolo === p.id).map((h) => h.fecha));
+    let h = 0, t = 0;
+    for (let i = 0; i < 7; i++) { const f = sumarDias(lun, i); if ((fila.desde && f < fila.desde) || enPausa(fila, f)) continue; t++; if (hs.has(f)) h++; }
+    hechos += h; posibles += t;
+    if (t && (!mejor || h / t > mejor.f)) mejor = { p, f: h / t, h, t };
+  }
+  return posibles ? { lunes: lun, hechos, posibles, mejor: mejor && mejor.h ? mejor.p : null } : null;
+}
+// (29) El recordatorio para el calendario del móvil (.ics): cada día (o los que eligió) a su hora, con aviso
+export function icsProtocolo(p, st, hoy) {
+  if (!st?.aviso) return null;
+  const [hh, mm] = st.aviso.split(':');
+  const ini = `${hoy.replace(/-/g, '')}T${hh}${mm}00`;
+  const fin = `${hoy.replace(/-/g, '')}T${hh}${String(Math.min(59, Number(mm) + 15)).padStart(2, '0')}00`;
+  const byday = st.dias ? `;BYDAY=${st.dias.map((d) => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][d - 1]).join(',')}` : '';
+  const esc = (t) => String(t).replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FBE Coaching//Protocolos FBE//ES', 'BEGIN:VEVENT', `UID:fbe-protocolo-${p.id}@fbe-atletas`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`, `DTSTART;TZID=Europe/Madrid:${ini}`, `DTEND;TZID=Europe/Madrid:${fin}`,
+    `RRULE:FREQ=${st.dias ? 'WEEKLY' : 'DAILY'}${byday}`, `SUMMARY:${esc(p.titulo)}`, `DESCRIPTION:${esc(p.corto)}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`Te toca: ${p.titulo}`)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+// (24) El enlace directo a un protocolo (abre la app en su ficha) y cómo se lee de la dirección
+export const enlaceProtocolo = (id, base = typeof location !== 'undefined' ? `${location.origin}${location.pathname}` : '') => `${base}#protocolo/${id}`;
+export function protocoloDeRuta(hash) { const m = /^#?protocolo\/([a-z][a-z0-9-]{1,40})$/.exec(String(hash || '')); return m && protocoloPorId(m[1]) ? m[1] : null; }
+// (23) El mensaje del coach que recomienda un protocolo (por el chat, con su enlace)
+export const textoRecomendar = (p, base) => `Te recomiendo el protocolo «${p.titulo}»: ${p.corto.charAt(0).toLowerCase()}${p.corto.slice(1)}. Lo tienes aquí: ${enlaceProtocolo(p.id, base)}`;
+// (31) «Lo quiero probar», en este móvil
+export const CLAVE_PROBAR = 'fbe-protocolos-probar';
+export function paraProbar(leer = (k) => localStorage.getItem(k)) { try { return JSON.parse(leer(CLAVE_PROBAR) || '[]').filter((id) => protocoloPorId(id)); } catch { return []; } }
+export function alternarProbar(id, leer = (k) => localStorage.getItem(k), guardar = (k, v) => localStorage.setItem(k, v)) {
+  try { const l = paraProbar(leer); const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; guardar(CLAVE_PROBAR, JSON.stringify(n)); return n; } catch { return []; }
+}
+// (22) ¿Me sirve? El sueño y la energía de sus check-ins (horas_sueno, energia 1-5): las 4 semanas de antes de activarlo frente
+// a las de después. Solo con al menos uno antes y dos después. No dice que sea por el protocolo: le ayuda a mirarlo
+const HORAS = { '<5': 4.5, '5-6': 5.5, '6-7': 6.5, '7-8': 7.5, '>8': 8.5 };
+export function meSirve(checkins, desde) {
+  if (!desde || !checkins?.length) return null;
+  const lun = lunesDe(desde), antes = checkins.filter((c) => c.semana_inicio < lun && c.semana_inicio >= sumarDias(lun, -28)), despues = checkins.filter((c) => c.semana_inicio >= lun);
+  if (antes.length < 1 || despues.length < 2) return null;
+  const media = (l, f) => { const v = l.map(f).filter((x) => Number.isFinite(x)); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; };
+  const sueno = [media(antes, (c) => HORAS[c.horas_sueno]), media(despues, (c) => HORAS[c.horas_sueno])];
+  const energia = [media(antes, (c) => Number(c.energia) || NaN), media(despues, (c) => Number(c.energia) || NaN)];
+  const filas = [];
+  if (sueno.every((x) => x != null)) filas.push({ id: 'sueno', titulo: 'Sueño', antes: sueno[0], despues: sueno[1], unidad: 'h' });
+  if (energia.every((x) => x != null)) filas.push({ id: 'energia', titulo: 'Energía', antes: energia[0], despues: energia[1], unidad: 'de 5' });
+  return filas.length ? { filas, semanasAntes: antes.length, semanasDespues: despues.length } : null;
+}
+// (32) Lo marcado sin conexión: se guarda en este móvil y se envía al volver la red
+export const CLAVE_COLA = 'fbe-protocolos-cola';
+export function leerCola(leer = (k) => localStorage.getItem(k)) { try { return JSON.parse(leer(CLAVE_COLA) || '[]'); } catch { return []; } }
+export function ponerEnCola(m, leer = (k) => localStorage.getItem(k), guardar = (k, v) => localStorage.setItem(k, v)) {
+  try { const l = leerCola(leer).filter((x) => !(x.id === m.id && x.fecha === m.fecha)); guardar(CLAVE_COLA, JSON.stringify([...l, m])); } catch { /* sin almacenamiento */ }
+}
+export const conCola = (datos, cola = leerCola()) => (datos ? cola.reduce((d, m) => conHecho(d, m.id, m.fecha, m.hecho), datos) : datos);
+export const esFalloDeRed = (e) => (typeof navigator !== 'undefined' && navigator.onLine === false) || e instanceof TypeError || /failed to fetch|networkerror|network request failed|load failed|sin conexi/i.test(String(e?.message || ''));
+// (106) Una frase de ánimo según la racha
+export function animoRacha(n) {
+  if (n >= 66) return 'Ya es un hábito';
+  if (n >= 21) return 'Ya es parte de tu día';
+  if (n >= 7) return 'Vas en racha';
+  if (n >= 3) return 'Vas cogiendo ritmo';
+  return n >= 1 ? 'Buen comienzo' : null;
+}
+// (88) Se lee en N minutos (unas 200 palabras por minuto)
+export const minutosLectura = (p) => Math.max(1, Math.round([p.frase, ...p.pasos, p.porque, ...p.preguntas.flat(), p.consulta].join(' ').split(/\s+/).length / 200));
+// (110, 111) Los de luz llevan su esquema del día; cada uno, su cifra destacada (de sus fuentes)
+// (73) El momento del día de cada protocolo y (72) cuánto lleva: en el catálogo (momento, dura)
+export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por la tarde', 'sol'], noche: ['Por la noche', 'luna'] };
+// (68) La evidencia en tres rayas
+export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
+// Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
+export function sinMarcar(equipo, hoy, dias = 5, lista = PROTOCOLOS) {
+  const out = [];
+  for (const at of equipo || []) {
+    for (const f of at.protocolos || []) {
+      const p = protocoloPorId(f.protocolo, lista);
+      if (!p || !f.desde || f.desde > sumarDias(hoy, -dias)) continue;
+      const ventana = Array.from({ length: dias }, (_, i) => sumarDias(hoy, -i));
+      if (ventana.some((d) => enPausa(f, d))) continue;
+      if (!(at.hechos || []).some((h) => h.protocolo === f.protocolo && ventana.includes(h.fecha))) out.push({ atleta: at, protocolo: p });
+    }
+  }
+  return out;
+}
