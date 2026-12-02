@@ -16,8 +16,8 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 4 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '1 protocolo' && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 4,
-    'de momento, cuatro (tres en Luz y uno en Sueño); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 12 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 12,
+    'de momento, doce (tres en Luz y nueve en Sueño); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -139,7 +139,7 @@ console.log('\nEl cuarto: horario fijo para dormir');
 {
   const p = P.protocoloPorId('horario-sueno');
   const L = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
-  check(p && p.seccion === 'sueno' && P.protocolosDe('sueno').length === 1 && P.SELLOS[p.sello]?.[0] === 'Evidencia sólida' && /cronotipo se ha probado menos/.test(p.selloPor), 'en Sueño (el primero), con el sello de evidencia sólida (lo del cronotipo, probado menos)');
+  check(p && p.seccion === 'sueno' && P.protocolosDe('sueno')[0] === p && P.SELLOS[p.sello]?.[0] === 'Evidencia sólida' && /cronotipo se ha probado menos/.test(p.selloPor), 'en Sueño (el primero), con el sello de evidencia sólida (lo del cronotipo, probado menos)');
   check(p.pasos.length === 5 && p.preguntas.length === 8 && p.preguntas.every(([q, r]) => q.endsWith('?') && r.length > 20) && p.porque.length > 100 && /turnos/.test(p.consulta) && /respirar/.test(p.consulta)
     && p.fuentes.length === 12 && p.fuentes.every(([c, q, d]) => /\d{4}/.test(c) && q && /^10\.\d{4,}\//.test(d)) && new Set(p.fuentes.map(([, , d]) => d)).size === 12,
     'cómo hacerlo, por qué, 8 preguntas, cuándo consultar (turnos, ronquidos y apneas) y 12 fuentes con su DOI');
@@ -159,6 +159,43 @@ console.log('\nEl cuarto: horario fijo para dormir');
     'cada una en su sitio: los despertadores en el paso 3, la alondra y el búho en la del cronotipo, el despertador de cara a la pared y el paseo imaginado');
   check(p.momento === 'noche' && p.dura === '7 h o más de sueño' && p.cifra[0] === '20-48 %' && p.cifra[2] === 'Windred 2024' && p.escuchar.length === 2, 'su momento, lo que lleva, su cifra (Windred 2024) y dos vídeos para escuchar');
   check(lee('web/src/ui/Protocolos.jsx').includes('r.comparte') && lee('web/src/ui/Protocolos.jsx').includes('Te proponemos la misma hora de acostarte'), 'en la hoja de activar, propone la hora de acostarse que ya dio en el otro');
+}
+
+console.log('\nLos ocho que cierran Sueño (5 a 12)');
+{
+  const ids = ['fresco', 'siesta', 'descanso-guiado', 'suplementos-sueno', 'cafe-cierre', 'alcohol-sueno', 'movil-fuera', 'jet-lag'];
+  const L = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
+  const ps = ids.map((id) => P.protocoloPorId(id));
+  check(ps.every((p) => p && p.seccion === 'sueno') && P.protocolosDe('sueno').map((p) => p.id).join() === ['horario-sueno', ...ids].join(), 'los ocho, en Sueño y en su orden, detrás del horario');
+  const fuenteOk = (d) => /^10\.\d{4,}\//.test(d) || /^pmid:\d+$/.test(d);
+  check(ps.every((p) => p.pasos.length === 5 && p.preguntas.length >= 7 && p.preguntas.length <= 8 && p.preguntas.every(([q, r]) => q.endsWith('?') && r.length > 20) && p.porque.length > 100 && p.consulta.startsWith('Consulta antes si')
+    && p.fuentes.length >= 4 && p.fuentes.every(([c, q, d]) => /\d{4}/.test(c) && q && fuenteOk(d)) && new Set(p.fuentes.map(([, , d]) => d)).size === p.fuentes.length),
+  'cada uno: 5 pasos, 7 u 8 preguntas, por qué, cuándo consultar y sus fuentes (DOI, o PubMed si no tiene)');
+  check(ps.every((p) => p.corto.length <= 60 && p.titulo.length <= 40 && p.frase.length <= 240 && P.SELLOS[p.sello] && p.selloPor.length <= 160), 'textos que caben y su sello');
+  check(ps.map((p) => p.sello).join() === 'prometedora,solida,prometedora,debil,solida,solida,prometedora,prometedora', 'los sellos aprobados (suplementos, débil)');
+  check(!/huberman|andrew|eight sleep|mate[ií]na|aqu?a ?true|verilux|carex|roka|nsdr|ag1|agz|zolpidem.*rat/i.test(JSON.stringify(ps)), 'sin el autor, sus marcas ni su nombre para el descanso (NSDR)');
+  check(P.enlaceFuente('pmid:21669584') === 'https://pubmed.ncbi.nlm.nih.gov/21669584/' && P.enlaceFuente('10.1038/43366') === 'https://doi.org/10.1038/43366'
+    && lee('web/src/ui/Protocolos.jsx').includes('href={enlaceFuente(doi)}'), 'la fuente sin DOI (el kiwi) enlaza a PubMed');
+  // Los recordatorios: casi todos, a partir de la hora de acostarse
+  const t = (id, h) => P.textoRecordatorio(P.horaRecordatorio(h, P.protocoloPorId(id)), P.protocoloPorId(id));
+  check(t('fresco', '23:00') === 'Recordatorio a las 21:30 (hora y media antes de acostarte)' && t('suplementos-sueno', '23:00') === 'Recordatorio a las 22:15 (tres cuartos de hora antes de acostarte)'
+    && t('cafe-cierre', '23:00') === 'Recordatorio a las 14:00 (nueve horas antes de acostarte: tu último café)' && t('alcohol-sueno', '23:00') === 'Recordatorio a las 17:00 (seis horas antes de acostarte)'
+    && t('movil-fuera', '23:00') === 'Recordatorio a las 22:00 (una hora antes de acostarte)' && t('siesta', '15:00') === 'Recordatorio a las 15:00' && t('descanso-guiado', '16:00') === 'Recordatorio a las 16:00'
+    && t('jet-lag', '07:00') === 'Recordatorio a las 07:00 (al levantarte: tu luz)', 'sus recordatorios, con la hora y cómo se dicen (las frases aprobadas)');
+  check(P.horaRecordatorio('00:30', P.protocoloPorId('cafe-cierre')) === '15:30' && P.horaDePregunta('14:00', P.protocoloPorId('cafe-cierre')) === '23:00', 'el café, también si te acuestas pasada la medianoche, y al revés');
+  check(['fresco', 'suplementos-sueno', 'cafe-cierre', 'alcohol-sueno', 'movil-fuera'].every((id) => P.protocoloPorId(id).recordatorio.comparte.join() === 'horario-sueno,luz-baja')
+    && lee('web/src/ui/Protocolos.jsx').includes('[].concat(r.comparte)'), 'los de la hora de acostarse proponen la del horario o la de la luz baja (el primero que tengas)');
+  // Sus ilustraciones: la portada y las de apoyo; las parejas, cuadradas
+  const deApoyo = (ap) => Object.values(ap || {}).flatMap((v) => (Array.isArray(v) ? v : Object.values(v))).flatMap((v) => (Array.isArray(v) ? v.map(([i]) => i) : [v]));
+  const todas = ps.flatMap((p) => [p.img, ...deApoyo(p.apoyo)]);
+  check(todas.length === 32 && new Set(todas).size === 32, 'las 32 ilustraciones previstas (portada y apoyo de cada uno), sin repetir');
+  const pares = ['protocolo-siesta-corta', 'protocolo-siesta-larga', 'protocolo-alcohol-tranquila', 'protocolo-alcohol-revuelta', 'protocolo-viaje-este', 'protocolo-viaje-oeste'];
+  check(todas.filter((i) => L[i]).every((i) => Object.keys(L[i].archivos).length === 3 && L[i].proporcion.join() === (pares.includes(i) ? '1,1' : '16,9')), 'las que ya están en la lista, con sus tres tamaños (las parejas, cuadradas)');
+  check(todas.every((i) => L[i]), 'y están todas en la lista');
+  check(ps.every((p) => p.momento && p.dura && p.cifra?.length === 3) && P.protocoloPorId('cafe-cierre').cifra[2] === 'Gardiner 2023' && P.protocoloPorId('alcohol-sueno').cifra[2] === 'Pietilä 2018',
+    'su momento, lo que lleva y su cifra destacada');
+  check(P.protocoloPorId('cafe-cierre').escuchar[0][2].endsWith('jjDj1QubAMM') && P.protocoloPorId('alcohol-sueno').escuchar[0][2].endsWith('wqcMLc2v2WM') && P.protocoloPorId('suplementos-sueno').escuchar.length === 2
+    && P.protocoloPorId('jet-lag').escuchar === P.protocoloPorId('luz-manana').escuchar, 'para escuchar: los vídeos de Pelayo del café, el alcohol y los suplementos; los de Juan Antonio Madrid para viajar');
 }
 
 console.log('\nPara escuchar mientras entrenas');
@@ -237,7 +274,7 @@ console.log('\nOtras 20 de funcionamiento (21-40) y 100 de belleza (51-150), 2/1
     && P.rachaDetalle(conDias(['2026-11-28', '2026-11-29', '2026-12-02']), 'luz-baja', H).n === 1
     && P.rachaDetalle(conDias(['2026-11-28', '2026-11-29', '2026-12-02'], { pausa_desde: '2026-11-30', pausa_hasta: '2026-12-01' }), 'luz-baja', H).n === 3,
     '(35, 36) la racha: un día suelto por semana no la rompe, dos seguidos sí, y los días en pausa no cuentan');
-  check(P.buscarProtocolos('pantallas').map((x) => x.id).join() === 'luz-tarde,luz-baja' && P.buscarProtocolos('MAÑANA').some((x) => x.id === 'luz-manana') && P.buscarProtocolos('', { sello: 'prometedora' }).map((x) => x.id).join() === 'luz-tarde'
+  check(P.buscarProtocolos('pantallas').map((x) => x.id).join() === 'luz-tarde,luz-baja,movil-fuera' && P.buscarProtocolos('MAÑANA').some((x) => x.id === 'luz-manana') && P.buscarProtocolos('', { sello: 'prometedora' }).map((x) => x.id).join() === 'luz-tarde,fresco,descanso-guiado,movil-fuera,jet-lag'
     && P.buscarProtocolos('', { activos: new Set(['luz-baja']) }).length === 1 && P.buscarProtocolos('xyzzy').length === 0, '(21) buscar sin tildes ni mayúsculas, en título, pasos y preguntas; filtros por sello y «solo los activados»');
   // (26) el día flojo: los domingos nunca, el resto siempre
   const doce = Array.from({ length: 84 }, (_, i) => { const d = new Date(Date.UTC(2026, 11, 1) - i * 864e5).toISOString().slice(0, 10); return d; }).filter((f) => new Date(`${f}T12:00:00Z`).getUTCDay() !== 0);

@@ -929,5 +929,149 @@
       "1080": "imagenes/protocolos/protocolo-horario-paseo-1080.55ea7df9.webp"
     },
     "color": "#543c6f"
+  },
+  "protocolo-fresco": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-240.56fbc98a.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-720.b6ee3285.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-1080.6567c31e.webp"
+    },
+    "color": "#443875"
+  },
+  "protocolo-fresco-ducha": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-ducha-240.468ce365.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-ducha-720.197aee61.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-ducha-1080.b9188438.webp"
+    },
+    "color": "#684d73"
+  },
+  "protocolo-fresco-pies": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-pies-240.969b5fa3.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-pies-720.82e7c8cf.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-pies-1080.cd2bdf72.webp"
+    },
+    "color": "#3e336c"
+  },
+  "protocolo-fresco-madrugada": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-madrugada-240.0de9ec59.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-madrugada-720.422a51c7.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-madrugada-1080.ae65af74.webp"
+    },
+    "color": "#41336c"
+  },
+  "protocolo-siesta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-240.3cca05e0.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-720.f17db150.webp",
+      "1080": "imagenes/protocolos/protocolo-siesta-1080.0e144f86.webp"
+    },
+    "color": "#513c66"
+  },
+  "protocolo-siesta-corta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-corta-240.5b724284.webp",
+      "480": "imagenes/protocolos/protocolo-siesta-corta-480.e0a5f4d8.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-corta-720.ace2e33a.webp"
+    },
+    "color": "#5c497e"
+  },
+  "protocolo-siesta-larga": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-larga-240.4958c612.webp",
+      "480": "imagenes/protocolos/protocolo-siesta-larga-480.948a652d.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-larga-720.07b1f56e.webp"
+    },
+    "color": "#5a446a"
+  },
+  "protocolo-siesta-tumbado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-tumbado-240.212d5c92.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-tumbado-720.4b8932c3.webp",
+      "1080": "imagenes/protocolos/protocolo-siesta-tumbado-1080.557914f8.webp"
+    },
+    "color": "#4f3b71"
+  },
+  "protocolo-descanso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-240.e3495e33.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-720.54205f2b.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-1080.f4346739.webp"
+    },
+    "color": "#533d69"
+  },
+  "protocolo-descanso-respira": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-respira-240.d1583fbf.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-respira-720.ed9cccdd.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-respira-1080.d83e0b1b.webp"
+    },
+    "color": "#3e2e6b"
+  },
+  "protocolo-descanso-cuerpo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-cuerpo-240.54ceccd5.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-cuerpo-720.61ff0222.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-cuerpo-1080.1fb773c6.webp"
+    },
+    "color": "#493370"
+  },
+  "protocolo-descanso-desvelo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-desvelo-240.5cc81143.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-desvelo-720.eb9c39dd.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-desvelo-1080.fa6a8c2a.webp"
+    },
+    "color": "#443568"
   }
 }

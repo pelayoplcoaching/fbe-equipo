@@ -26,7 +26,7 @@ import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_A
   proximoAviso, textoProximo, atajosHora, textoCompartir, resumenSemana, siguienteProtocolo, primerProtocolo, protocolosVistos, apuntarVisto,
   avisoRecordatorios, llenoDe, textoAviso, textoPausa, PAUSAS, DIAS_LETRA, DIAS_LARGOS, diaIso, fechaCorta, buscarProtocolos, diaFlojo, logrosDe, logrosNuevos,
   icsProtocolo, enlaceProtocolo, paraProbar, alternarProbar, meSirve, animoRacha, minutosLectura, MOMENTOS, RAYAS, faltaPara, ESCALA_SELLOS, cieloDe,
-  IMG_CIELO, anteriorProtocolo, nivelLlama, frenteSemanaPasada, anioFuente, tipoFuente, TIPOS_FUENTE, trozosConCifras, iconoPaso, enPausa, llano } from '../logica/protocolos.js';
+  IMG_CIELO, anteriorProtocolo, nivelLlama, frenteSemanaPasada, anioFuente, enlaceFuente, tipoFuente, TIPOS_FUENTE, trozosConCifras, iconoPaso, enPausa, llano } from '../logica/protocolos.js';
 
 anadirImagenes(LISTA_TROZOS);
 
@@ -767,7 +767,7 @@ function Ficha({ p, datos, cielo, alVolver, alIr }) {
             {p.fuentes.map(([cita, que, doi]) => {
               const tipo = tipoFuente(cita, que);
               return <li key={doi}><span class="prot-fuente-meta"><span class="prot-anio num">{anioFuente(cita)}</span><span class="mini terciario prot-tipo"><Icono n={TIPOS_FUENTE[tipo][1]} style={ico(12)} /> {TIPOS_FUENTE[tipo][0]}</span></span>
-                <a href={`https://doi.org/${doi}`} target="_blank" rel="noopener noreferrer">{cita}</a> <span class="mini terciario">{que}</span></li>;
+                <a href={enlaceFuente(doi)} target="_blank" rel="noopener noreferrer">{cita}</a> <span class="mini terciario">{que}</span></li>;
             })}
           </ol>
         </details>
@@ -936,8 +936,10 @@ function HojaActivar({ p, datos = null, actual, diasActuales = null, con117 = fa
   const r = p.recordatorio;
   const cambiar = actual !== undefined;
   // (4.º) si otro protocolo activado ya pregunta lo mismo (la hora de acostarse), se propone la suya
-  const otro = !cambiar && r.comparte ? protocoloPorId(r.comparte) : null;
-  const otroAviso = otro && datos ? estadoProtocolo(datos, otro.id, fechaMadrid()).aviso : null;
+  // (2/12/2026) `comparte` puede ser una lista: el primero que tenga activado con su recordatorio
+  const conAviso = (o) => (o && datos ? estadoProtocolo(datos, o.id, fechaMadrid()).aviso : null);
+  const otro = !cambiar && r.comparte ? ([].concat(r.comparte).map((id) => protocoloPorId(id)).find((o) => conAviso(o)) || null) : null;
+  const otroAviso = conAviso(otro);
   const deOtro = otroAviso ? horaDePregunta(otroAviso, otro) : null;
   const [hora, setHora] = useState((cambiar && actual && horaDePregunta(actual, p)) || deOtro || r.defecto);
   const [con, setCon] = useState(!cambiar || !!actual);

@@ -39,6 +39,8 @@ const ESCUCHA_RELOJ = [
   ['Mejorando el sueño y poniendo en hora nuestro reloj biológico', 'Pódcast · Fitness Revolucionario, con el cronobiólogo Juan Antonio Madrid · iVoox', 'https://www.ivoox.com/episodio-174-mejorando-sueno-poniendo-en-audios-mp3_rf_34066950_1.html', 'podcast'],
   ['España, un país que duerme mal', 'Pódcast · El podcast de Jana Fernández, con Juan Antonio Madrid · Spotify', 'https://open.spotify.com/episode/1HK2JWBFI97GRFuJgvF00i', 'podcast'],
 ];
+// (2/12/2026) El vídeo de Pelayo del sueño, para los de Sueño que no tienen uno propio
+const ESCUCHA_SUENO = ['No necesitas 8 horas de sueño ni ir al Gym: esto dice la ciencia', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=mPEMAS5oBFA', 'video'];
 
 export const PROTOCOLOS = [
   {
@@ -232,6 +234,325 @@ export const PROTOCOLOS = [
       ['Strogatz y cols., Am J Physiol 1987', 'Hay franjas del día en las que casi nadie se duerme; una, justo antes de la hora habitual de dormir', '10.1152/ajpregu.1987.253.1.R172'],
       ['Edinger y cols., J Clin Sleep Med 2021', 'Levantarse si no te duermes es parte del tratamiento del insomnio que recomienda la AASM (guía)', '10.5664/jcsm.8986'],
       ['Ohayon y cols., Sleep 2004', 'Con la edad se duerme algo menos y más ligero (metaanálisis, 3.577 personas)', '10.1093/sleep/27.7.1255'],
+    ],
+  },
+  // ---------------------------------------------------------------- (2/12/2026) los ocho que cierran Sueño
+  // Propuesta en el Doc («Protocolos 5 a 12»), aprobada por Pelayo («Visto bueno a todo»). Agrupan los capítulos 5 a 15 del
+  // libro: las dos temperaturas, suplementos con somníferos y alcohol con cannabis. Los que preguntan la hora de acostarse le
+  // proponen la de «Horario fijo para dormir» o la de «Luz baja por la noche» si ya tiene uno (`comparte`, en orden)
+  {
+    id: 'fresco', seccion: 'sueno', titulo: 'Fresco para dormir', img: 'protocolo-fresco',
+    corto: 'Cuarto fresco y ducha caliente antes',
+    frase: 'Duerme en un cuarto fresco y date una ducha o un baño calientes una o dos horas antes de acostarte: para dormirte, tu cuerpo necesita bajar su temperatura, y así le ayudas.',
+    sello: 'prometedora', selloPor: 'La ducha o el baño calientes antes de dormir tienen un metaanálisis detrás; la temperatura ideal del cuarto varía de una persona a otra.',
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:00', minutos: -90, nota: 'hora y media antes de acostarte', comparte: ['horario-sueno', 'luz-baja'] },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): la ducha (paso 1), los pies fuera de la colcha (paso 3) y la ropa en la silla
+    // (en la de despertarse con frío)
+    apoyo: { pasos: { 0: 'protocolo-fresco-ducha', 2: 'protocolo-fresco-pies' }, preguntas: { 4: 'protocolo-fresco-madrugada' } },
+    pasos: [
+      'Una o dos horas antes de acostarte, ducha o baño calientes (a gusto, sin quemarte), aunque sean 10 minutos.',
+      'El dormitorio, fresco y ventilado. Muchas guías hablan de 18-20 °C; lo que cuenta es no pasar calor con tu ropa de cama.',
+      'Ropa de cama que abrigue sin agobiar, de la que puedas sacar un pie o una mano si te da calor.',
+      'Si tienes los pies fríos, unos calcetines finos te ayudan a dormirte antes.',
+      'Si te despiertas con frío de madrugada, ten a mano una sudadera o unos calcetines para volver a dormirte.',
+    ],
+    porque: 'Para dormirte, la temperatura de dentro de tu cuerpo tiene que bajar un poco, y lo hace soltando calor por las manos y los pies. Una ducha caliente lleva la sangre hacia la piel y, al salir, el cuerpo se enfría más deprisa: te entra antes el sueño. Un cuarto con calor hace lo contrario: te despiertas más y duermes menos profundo.',
+    preguntas: [
+      ['¿A cuántos grados pongo el dormitorio?', 'No hay una cifra para todos. Muchas guías hablan de 18-20 °C; en un estudio con mayores, en sus casas, durmieron mejor entre 20 y 25 °C. Lo importante es no pasar calor bajo las sábanas.'],
+      ['¿Ducha o baño?', 'Los dos valen. Lo que se ha probado es agua caliente (unos 40 °C) una o dos horas antes de acostarte, desde 10 minutos.'],
+      ['¿Y si me ducho justo antes de acostarme?', 'Ayuda menos: el cuerpo necesita un rato para enfriarse después. Si solo puedes entonces, que sea corta y templada.'],
+      ['¿Calcetines sí o no?', 'Si tienes los pies fríos, sí: en un estudio, con calcetines se durmieron antes. Si te dan calor, fuera.'],
+      ['¿Y si me despierto con frío de madrugada?', 'Es normal: de madrugada el cuerpo está en su punto más frío. Una sudadera o unos calcetines y vuelve a la cama. Si puedes programar la calefacción, que suba un poco antes de levantarte.'],
+      ['¿Y en verano?', 'Ventila por la noche, persiana bajada de día, ropa de cama ligera y, si lo necesitas, un ventilador. La ducha templada antes de acostarte también ayuda.'],
+      ['¿Y si en la cama somos dos con temperaturas distintas?', 'Un edredón para cada uno resuelve casi todo.'],
+      ['¿Puedo entrenar por la noche?', 'Sí: entrenar por la tarde o por la noche no empeora el sueño. Solo un entreno muy intenso que acabe menos de una hora antes puede retrasarlo; una ducha caliente después ayuda.'],
+    ],
+    consulta: 'Consulta antes si tienes problemas de corazón, la tensión baja o te mareas con el calor, o estás embarazada (evita los baños muy calientes). Si tienes diabetes o poca sensibilidad en los pies, nada de bolsas de agua caliente ni mantas eléctricas en los pies.',
+    escuchar: [ESCUCHA_SUENO],
+    fuentes: [
+      ['Haghayegh y cols., Sleep Med Rev 2019', 'Ducha o baño a 40-42,5 °C, 1-2 h antes y desde 10 minutos: se duermen antes y mejor (metaanálisis)', '10.1016/j.smrv.2019.04.008'],
+      ['Kräuchi y cols., Nature 1999', 'Con los pies calientes, el sueño llega antes', '10.1038/43366'],
+      ['Okamoto-Mizuno y Mizuno, J Physiol Anthropol 2012', 'Con ropa de cama, el calor despierta más y quita sueño profundo; el frío, mucho menos (revisión)', '10.1186/1880-6805-31-14'],
+      ['Baniassadi y cols., Sci Total Environ 2023', 'Mayores en sus casas: durmieron mejor entre 20 y 25 °C', '10.1016/j.scitotenv.2023.165623'],
+      ['Ko y Lee, J Physiol Anthropol 2018', 'En un cuarto fresco, con calcetines se durmieron 7,5 minutos antes (6 personas)', '10.1186/s40101-018-0172-z'],
+      ['Raymann y cols., Brain 2008', 'Calentar un poco la piel hizo el sueño más profundo, sobre todo en mayores', '10.1093/brain/awm315'],
+      ['Stutz y cols., Sports Med 2019', 'Entrenar por la tarde o por la noche no empeora el sueño (revisión)', '10.1007/s40279-018-1015-0'],
+    ],
+  },
+  {
+    id: 'siesta', seccion: 'sueno', titulo: 'Siesta corta', img: 'protocolo-siesta',
+    corto: 'Unos 20 minutos, y no muy tarde',
+    frase: 'Si necesitas una siesta, que sea corta (unos 20 minutos) y a primera hora de la tarde: te despeja sin dejarte aturdido ni quitarte el sueño de la noche.',
+    sello: 'solida', selloPor: 'Las siestas cortas mejoran la atención en muchos estudios; la hora límite exacta no se ha estudiado.',
+    recordatorio: { pregunta: '¿A qué hora sueles poder echarte la siesta?', defecto: '15:00', minutos: 0 },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): la pareja corta y larga (paso 4) y tumbado con las piernas en alto (en la de
+    // no dormirse)
+    apoyo: {
+      pasos: { 3: [['protocolo-siesta-corta', 'Unos 20 minutos · Para espabilarte'], ['protocolo-siesta-larga', 'Hasta 90 minutos · Solo si has dormido muy poco']] },
+      preguntas: { 1: 'protocolo-siesta-tumbado' },
+    },
+    pasos: [
+      'Si después de comer te notas cansado, túmbate o recuéstate a primera hora de la tarde.',
+      'Pon una alarma para dentro de unos 20-25 minutos (cuenta lo que tardas en dormirte).',
+      'Al sonar, levántate: luz, agua y en marcha.',
+      'Si la noche anterior dormiste muy poco, puede ser más larga, hasta hora y media. Nunca más.',
+      'Si por la noche te cuesta dormirte, sáltatela y guarda el sueño para la noche. En su lugar, prueba el descanso guiado sin dormir.',
+    ],
+    porque: 'El cansancio se va acumulando mientras estás despierto, y a primera hora de la tarde casi todo el mundo nota un bajón. Una siesta corta quita parte de ese cansancio y mejora la atención y el ánimo durante unas horas. Si es corta, no llegas al sueño profundo: te despiertas despejado y te queda sueño para la noche. Si es larga o tardía, te puede aturdir al despertar y quitarte el sueño de la noche.',
+    preguntas: [
+      ['No echo siesta y duermo bien, ¿debería?', 'No. Si no estás cansado durante el día, no te hace falta.'],
+      ['¿Y si no consigo dormirme?', 'Da igual: tumbarte 10-15 minutos con los ojos cerrados, tranquilo y sin móvil, también descansa. Si te resulta cómodo, sube las piernas a una silla o a un cojín.'],
+      ['Me despierto peor que antes, ¿por qué?', 'Has dormido demasiado y te has despertado del sueño profundo. Acórtala: alarma a los 20 minutos.'],
+      ['¿Cuál es la hora límite?', 'Depende de a qué hora te acuestes. Mejor a primera hora de la tarde; si ves que por la noche te cuesta dormirte, adelántala o quítala.'],
+      ['Entreno por la tarde, ¿me ayuda?', 'Puede: en deportistas, la siesta mejoró el rendimiento, sobre todo si habían dormido poco. Deja un rato para despejarte antes de entrenar.'],
+      ['¿Las siestas largas son malas?', 'Las de una hora o más casi a diario van con más diabetes y problemas metabólicos; hasta unos 40 minutos, no. Puede que sea porque esas personas duermen mal de noche: si siempre necesitas siestas largas, consúltalo.'],
+      ['¿Sustituye a dormir bien?', 'No. Compensa una mala noche suelta; si la necesitas todos los días, revisa tu horario y cuántas horas duermes.'],
+      ['¿Y si tengo insomnio?', 'Mejor no echarla: guarda el sueño para la noche. El descanso guiado sin dormir es una buena alternativa.'],
+    ],
+    consulta: 'Consulta antes si tienes mucho sueño de día aunque duermas tus horas, te quedas dormido sin querer (por ejemplo, conduciendo), roncas fuerte o te dicen que dejas de respirar dormido: puede haber un trastorno del sueño con tratamiento.',
+    escuchar: [ESCUCHA_SUENO],
+    fuentes: [
+      ['Brooks y Lack, Sleep 2006', 'Tras dormir 5 horas, la siesta de 10-20 minutos despejó sin aturdir; la de 30, aturdidos al despertar (24 adultos)', '10.1093/sleep/29.6.831'],
+      ['Dutheil y cols., Int J Environ Res Public Health 2021', 'La siesta mejora la atención, mejor si es pronto (metaanálisis, 381 personas)', '10.3390/ijerph181910212'],
+      ['Souabni y cols., Sports Med 2021', 'En deportistas, la siesta mejora el rendimiento, sobre todo si han dormido poco (revisión sistemática)', '10.1007/s40279-021-01482-1'],
+      ['Yamada y cols., Sci Rep 2016', 'Siestas de una hora o más y diabetes; hasta unos 40 minutos, sin efecto (metaanálisis, 288.883 personas)', '10.1038/srep38075'],
+      ['Edinger y cols., J Clin Sleep Med 2021', 'Tratamientos del insomnio sin fármacos (guía de la AASM)', '10.5664/jcsm.8986'],
+    ],
+  },
+  {
+    id: 'descanso-guiado', seccion: 'sueno', titulo: 'Descanso guiado sin dormir', img: 'protocolo-descanso',
+    corto: '10-20 minutos tumbado, soltando el cuerpo',
+    frase: 'Túmbate 10-20 minutos, suelta el aire despacio y recorre el cuerpo con la atención, soltando cada parte: te ayuda a bajar revoluciones, a recargar después de una mala noche y a volver a dormirte si te desvelas.',
+    sello: 'prometedora', selloPor: 'La relajación y la atención plena mejoran algo el sueño en ensayos; este formato concreto se ha estudiado poco.',
+    recordatorio: { pregunta: '¿A qué hora te viene mejor?', defecto: '16:00', minutos: 0 },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): la respiración (paso 2), la luz que recorre el cuerpo (paso 3) y la noche (en la
+    // de desvelarse)
+    apoyo: { pasos: { 1: 'protocolo-descanso-respira', 2: 'protocolo-descanso-cuerpo' }, preguntas: { 2: 'protocolo-descanso-desvelo' } },
+    pasos: [
+      'Túmbate boca arriba en un sitio tranquilo, con los ojos cerrados. Si es de día, pon una alarma suave a los 10-20 minutos.',
+      'Respira por la nariz y suelta el aire más despacio de lo que lo coges: por ejemplo, 4 segundos dentro y 6-8 fuera. Unas cuantas veces.',
+      'Recorre el cuerpo con la atención, de los pies a la cabeza: nota cada parte y suéltala.',
+      'Si te vienen pensamientos, déjalos pasar y vuelve a la respiración. Si te duermes, no pasa nada.',
+      'Úsalo cuando te venga bien: tras una mala noche, a media tarde en vez de una siesta larga, antes de dormir o si te desvelas de madrugada.',
+    ],
+    porque: 'Soltar el aire despacio y relajar el cuerpo parte a parte pone el sistema nervioso en modo «descanso»: baja el pulso y la cabeza se calma. Las técnicas de relajación y de atención plena forman parte del tratamiento del insomnio y en ensayos mejoran la calidad del sueño. No sustituye a dormir, pero es una forma de descansar que no te quita el sueño de la noche.',
+    preguntas: [
+      ['¿Es lo mismo que meditar?', 'Se parece, pero no tienes que concentrarte en nada difícil: solo respirar despacio y soltar el cuerpo. Se inspira en el yoga nidra, sin la parte espiritual.'],
+      ['¿Y si me duermo?', 'No pasa nada. Si es de día y no quieres dormirte, hazlo sentado o pon la alarma.'],
+      ['¿Sirve si me desvelo de madrugada?', 'Sí: es mejor que dar vueltas o mirar el móvil. Si al rato sigues muy despierto, levántate, haz algo tranquilo con poca luz y vuelve a la cama cuando te entre el sueño.'],
+      ['¿Cuánto tiempo?', 'Diez minutos ya sirven; veinte es una buena medida. Si te apetece, más.'],
+      ['¿Puedo usar una grabación?', 'Sí, cualquier relajación guiada o escáner corporal en español que te guste. Lo que cuenta es la respiración lenta y soltar el cuerpo.'],
+      ['¿Sustituye a la siesta?', 'Es una alternativa: descansas sin aturdirte y sin quitarte sueño de la noche. Muy útil si por la noche te cuesta dormirte.'],
+      ['¿Cuándo se nota?', 'Muchas personas lo notan la primera vez; como cualquier habilidad, sale mejor con práctica.'],
+    ],
+    consulta: 'Consulta antes si relajarte con los ojos cerrados te trae recuerdos o sensaciones difíciles (por ejemplo, si has tenido ataques de pánico o un trauma): hazlo con los ojos abiertos o déjalo. Y si llevas tiempo durmiendo mal casi todas las noches, consúltalo: el insomnio tiene tratamiento.',
+    escuchar: [ESCUCHA_SUENO],
+    fuentes: [
+      ['Edinger y cols., J Clin Sleep Med 2021', 'La relajación es parte del tratamiento del insomnio sin fármacos (guía de la AASM)', '10.5664/jcsm.8986'],
+      ['Rusch y cols., Ann N Y Acad Sci 2019', 'La meditación mejora la calidad del sueño frente a dedicar ese rato a otra cosa (metaanálisis, 18 ensayos)', '10.1111/nyas.13996'],
+      ['Ong y cols., Sleep 2014', 'En 54 personas con insomnio, la meditación redujo unos 44 minutos el tiempo despierto por la noche', '10.5665/sleep.4010'],
+      ['Zaccaro y cols., Front Hum Neurosci 2018', 'Respirar despacio sube la variabilidad del pulso y relaja (revisión)', '10.3389/fnhum.2018.00353'],
+    ],
+  },
+  {
+    id: 'suplementos-sueno', seccion: 'sueno', titulo: 'Suplementos para dormir, uno a uno', img: 'protocolo-suplementos',
+    corto: 'Uno solo, a prueba y mirando si te sirve',
+    frase: 'Antes de tomar nada para dormir, cuida el horario, la luz y el café. Si quieres probar un suplemento, que sea uno solo, a la dosis más baja y unas semanas, mirando si de verdad te sirve. Las pastillas con receta, siempre con tu médico.',
+    sello: 'debil', selloPor: 'Las guías no recomiendan ningún suplemento para el insomnio de siempre; la melatonina sí sirve para mover el reloj.',
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:00', minutos: -45, nota: 'tres cuartos de hora antes de acostarte', comparte: ['horario-sueno', 'luz-baja'] },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): uno solo de la fila (paso 2), la consulta (paso 5) y el kiwi y la cereza (en su
+    // pregunta)
+    apoyo: { pasos: { 1: 'protocolo-suplementos-uno', 4: 'protocolo-suplementos-receta' }, preguntas: { 4: 'protocolo-suplementos-kiwi' } },
+    pasos: [
+      'Primero lo básico, al menos dos semanas: horario fijo, luz por la mañana, luces bajas por la noche y café con hora de cierre.',
+      'Si aun así quieres probar uno, elige uno solo. Si tomas medicación, coméntalo antes con tu médico o tu farmacéutico.',
+      'A la dosis más baja, entre media hora y una hora antes de acostarte, y de una marca con control de calidad (si compites, con sello antidopaje).',
+      'Pruébalo de dos a cuatro semanas, márcalo aquí cada noche y mira en «¿Me sirve?» si duermes mejor. Si no notas nada, déjalo.',
+      'Las pastillas para dormir con receta, solo como te las paute tu médico: no las cambies ni las dejes de golpe, y nunca con alcohol.',
+    ],
+    porque: 'Los suplementos para dormir se venden mucho, pero cuando se prueban bien su efecto es pequeño o dudoso, y las guías no recomiendan ninguno para el insomnio de siempre. La excepción es la melatonina para mover el reloj: viajes con mucho cambio de hora o personas que se duermen muy tarde. Por eso, si pruebas uno, mejor como un experimento: uno solo, unas semanas y mirando tus datos. Y si llevas tiempo durmiendo mal, lo que más funciona no es una pastilla: es la terapia cognitivo-conductual del insomnio.',
+    preguntas: [
+      ['¿Cuál tiene más pruebas?', 'La melatonina, pero para mover el reloj (jet lag, si eres muy de noche), no tanto para dormir más: para dormirte, ayuda poco, unos 7 minutos. El magnesio, la valeriana, la teanina o la glicina tienen estudios pequeños y resultados modestos o dudosos.'],
+      ['¿Cuánta melatonina?', 'Poca. Para el jet lag, entre 0,5 y 5 mg a la hora de acostarte en el destino, unos días. Si te duermes muy tarde, importa más la hora que la dosis: consúltalo, porque a mala hora te puede retrasar aún más.'],
+      ['¿Y si la tomo mucho tiempo?', 'En los ensayos su efecto no se perdía con el uso. De su uso durante años se sabe poco: mejor por temporadas, y con tu médico si va a ser para mucho tiempo.'],
+      ['¿Y el magnesio?', 'Puede ayudar algo si comes poco magnesio (pocas legumbres, frutos secos, verduras o integrales). En los pocos ensayos que hay, en mayores, se dormían unos 17 minutos antes, con estudios de poca calidad. Si tienes enfermedad del riñón, nada sin tu médico.'],
+      ['¿Y el kiwi o el zumo de cereza?', 'Como alimentos, sin problema. En estudios pequeños, dos kiwis una hora antes de dormir durante un mes, o zumo de cereza ácida durante una semana, mejoraron algo el sueño. Si te apetece, prueba.'],
+      ['¿Puedo mezclar varios?', 'Mejor no: si mezclas, no sabes cuál te funciona, y se suman los efectos y las interacciones.'],
+      ['¿Las pastillas para dormir son malas?', 'Tienen su papel, unas semanas y con tu médico. Pero el efecto es pequeño (en mayores, unos 25 minutos más de sueño) y dan somnolencia al día siguiente, confusión y caídas, sobre todo con la edad. Nunca con alcohol, y no conduzcas si te notas dormido.'],
+      ['¿Y el CBD?', 'Las pruebas son flojas: en un ensayo de 2024, 150 mg cada noche no mejoraron el insomnio frente a placebo. Lo cuento en «Sin alcohol ni cannabis para dormir».'],
+    ],
+    consulta: 'Consulta antes si estás embarazada o dando el pecho; tomas medicación (sobre todo anticoagulantes, antidepresivos, antiepilépticos, o para la tensión o el azúcar); tienes epilepsia o enfermedad del riñón o del hígado; roncas fuerte o te dicen que dejas de respirar dormido (los sedantes lo empeoran); o llevas más de tres meses durmiendo mal: el insomnio tiene tratamiento y conviene valorarlo.',
+    escuchar: [
+      ['6 suplementos que ya NO compro como médico', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=VuhvlDsYH1w', 'video'],
+      ['Los 2 únicos suplementos que compro como médico', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=R2AHdLNdaOI', 'video'],
+    ],
+    fuentes: [
+      ['Sateia y cols., J Clin Sleep Med 2017', 'Fármacos para el insomnio crónico: la guía de la AASM no recomienda melatonina ni valeriana para el insomnio', '10.5664/jcsm.6470'],
+      ['Qaseem y cols., Ann Intern Med 2016', 'La terapia cognitivo-conductual, primer tratamiento del insomnio crónico (guía del ACP)', '10.7326/M15-2175'],
+      ['Ferracioli-Oda y cols., PLoS One 2013', 'Melatonina: unos 7 minutos antes dormido y 8 más de sueño (metaanálisis, 1.683 personas)', '10.1371/journal.pone.0063773'],
+      ['Auger y cols., J Clin Sleep Med 2015', 'La melatonina a su hora, para quien se duerme muy tarde (guía de la AASM)', '10.5664/jcsm.5100'],
+      ['Mah y Pitre, BMC Complement Med Ther 2021', 'Magnesio en mayores: unos 17 minutos antes dormidos, con estudios de poca calidad (metaanálisis, 151 personas)', '10.1186/s12906-021-03297-z'],
+      ['Fernández-San-Martín y cols., Sleep Med 2010', 'Valeriana: mejora como la cuentan, pero no en lo medido (metaanálisis)', '10.1016/j.sleep.2009.12.009'],
+      ['Lin y cols., Asia Pac J Clin Nutr 2011', 'Dos kiwis una hora antes de dormir, durante 4 semanas (24 adultos, sin grupo de comparación)', 'pmid:21669584'],
+      ['Howatson y cols., Eur J Nutr 2012', 'Zumo de cereza ácida una semana, frente a placebo (20 personas)', '10.1007/s00394-011-0263-7'],
+      ['Glass y cols., BMJ 2005', 'Somníferos en mayores de 60: unos 25 minutos más de sueño y casi 5 veces más confusión (metaanálisis)', '10.1136/bmj.38623.768588.47'],
+      ['Maughan y cols., Br J Sports Med 2018', 'Suplementos en el deportista y riesgo de dar positivo por contaminación (consenso del COI)', '10.1136/bjsports-2018-099027'],
+    ],
+  },
+  {
+    id: 'cafe-cierre', seccion: 'sueno', titulo: 'Café con hora de cierre', img: 'protocolo-cafe',
+    corto: 'Tu último café, 9 horas antes de acostarte',
+    frase: 'Toma tu último café unas 9 horas antes de acostarte (13 si es un preentreno): la cafeína tarda muchas horas en irse y, aunque te duermas, duermes menos y peor.',
+    sello: 'solida', selloPor: 'La cafeína quita sueño durante muchas horas en estudios y metaanálisis; lo sensible que eres a ella varía.',
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:00', minutos: -540, nota: 'nueve horas antes de acostarte: tu último café', comparte: ['horario-sueno', 'luz-baja'] },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): todo lo que lleva cafeína (paso 2), la infusión de la tarde (paso 4) y el reloj
+    // de arena de granos (en «Por qué funciona»)
+    apoyo: { pasos: { 1: 'protocolo-cafe-bebidas', 3: 'protocolo-cafe-tarde' }, porque: ['protocolo-cafe-reloj'] },
+    pasos: [
+      'Cuenta 9 horas hacia atrás desde tu hora de acostarte: esa es tu hora de cierre (si te acuestas a las 23:00, las 14:00).',
+      'Vale para todo lo que lleva cafeína: café, té, mate, refrescos de cola, bebidas energéticas y preentrenos.',
+      'Si tomas preentreno o bebidas energéticas, cuenta 13 horas: llevan más cafeína. Si entrenas por la tarde, esos días elige uno sin cafeína.',
+      'Después de tu hora de cierre, descafeinado o infusiones sin teína.',
+      'Como mucho, unos 400 mg al día (unos 4 cafés) y 200 de una vez; si estás embarazada, 200 al día.',
+    ],
+    porque: 'La cafeína tapa la señal de cansancio que se va acumulando en el cerebro durante el día. Por eso te despeja, y por eso también te quita sueño: tarda muchas horas en irse del cuerpo. En un estudio, un café muy cargado seis horas antes de acostarse todavía quitaba sueño. Juntando 24 estudios, la cafeína restaba unos 45 minutos de sueño y lo hacía más ligero, aunque la persona no lo notara.',
+    preguntas: [
+      ['Yo me duermo bien aunque tome café por la tarde, ¿me afecta?', 'Puede ser que no lo notes, pero el sueño suele ser más ligero. Prueba dos semanas con tu hora de cierre y mira en «¿Me sirve?» si duermes mejor.'],
+      ['¿El descafeinado cuenta?', 'Lleva muy poca cafeína: puedes tomarlo por la tarde.'],
+      ['¿Y el té, el mate o el chocolate?', 'El té y el mate llevan cafeína (menos que el café): cuentan. El chocolate negro, poca, salvo en mucha cantidad.'],
+      ['¿Es mejor retrasar el primer café de la mañana?', 'No hay estudios que lo demuestren. Tómalo cuando te venga bien, antes de tu hora de cierre.'],
+      ['Entreno por la mañana, ¿café antes?', 'Sí: la cafeína mejora el rendimiento (3-6 mg por kilo, una hora antes). Si entrenas por la tarde, cuidado: el preentreno de las siete te puede quitar sueño.'],
+      ['¿Es malo el café?', 'No: hasta 3-4 al día van con más beneficio que daño. El problema es solo la hora.'],
+      ['¿Por qué a unos les afecta más que a otros?', 'Por los genes y por cuánta tomas a diario, y también por algunos medicamentos. Si eres muy sensible, adelanta tu hora de cierre.'],
+    ],
+    consulta: 'Consulta antes si tienes arritmias, la tensión alta mal controlada, ansiedad o reflujo, o estás embarazada. Si tomas medicación, pregunta a tu médico o farmacéutico: algunos medicamentos hacen que la cafeína dure más.',
+    escuchar: [['Soy médico y abuso de la cafeína: la verdad que nadie te cuenta', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=jjDj1QubAMM', 'video']],
+    fuentes: [
+      ['Gardiner y cols., Sleep Med Rev 2023', 'La cafeína resta unos 45 minutos de sueño; el café, al menos 8,8 h antes de acostarse y el preentreno, 13,2 h (metaanálisis, 24 estudios)', '10.1016/j.smrv.2023.101764'],
+      ['Drake y cols., J Clin Sleep Med 2013', '400 mg de cafeína 0, 3 o 6 horas antes de acostarse: todos quitaron sueño', '10.5664/jcsm.3170'],
+      ['EFSA, EFSA J 2015', 'Hasta 400 mg al día y 200 de una vez en adultos; 200 al día en el embarazo (opinión científica)', '10.2903/j.efsa.2015.4102'],
+      ['Poole y cols., BMJ 2017', 'Tres o cuatro cafés al día, más beneficio que daño (revisión paraguas)', '10.1136/bmj.j5024'],
+      ['Guest y cols., J Int Soc Sports Nutr 2021', 'Cafeína y rendimiento: 3-6 mg por kilo, una hora antes (posición de la ISSN)', '10.1186/s12970-020-00383-4'],
+    ],
+  },
+  {
+    id: 'alcohol-sueno', seccion: 'sueno', titulo: 'Sin alcohol ni cannabis para dormir', img: 'protocolo-alcohol',
+    corto: 'Si bebes, poco y pronto; nunca para dormirte',
+    frase: 'No uses alcohol ni cannabis para dormirte: te duermes antes, pero duermes peor y recuperas menos. Si bebes, que sea poco y lo más lejos posible de la hora de acostarte.',
+    sello: 'solida', selloPor: 'El alcohol empeora el sueño en el laboratorio y en miles de personas, ya en poca cantidad; del cannabis hay menos estudios.',
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:00', minutos: -360, nota: 'seis horas antes de acostarte', comparte: ['horario-sueno', 'luz-baja'] },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): el agua en la mesa (paso 3) y la pareja tranquila y revuelta (en «Por qué
+    // funciona»)
+    apoyo: {
+      pasos: { 2: 'protocolo-alcohol-agua' },
+      porque: [[['protocolo-alcohol-tranquila', 'Sin alcohol · Sueño seguido'], ['protocolo-alcohol-revuelta', 'Con alcohol · Te duermes antes, duermes peor']]],
+    },
+    pasos: [
+      'Nunca como ayuda para dormir: ni la copa de antes de acostarte ni un porro «para relajarte».',
+      'Si bebes, que sea poco y pronto: cuanto más cerca de la cama y cuanta más cantidad, peor duermes.',
+      'Alterna cada bebida con un vaso de agua, y bebe agua antes de acostarte.',
+      'Una cena o una celebración de vez en cuando, disfrútala: lo que cuenta es lo habitual. Al día siguiente, vuelve a tu horario.',
+      'Si fumas cannabis a menudo y lo dejas, es normal dormir peor las primeras noches: no es una señal de que lo necesites. Si te cuesta dejarlo, pide ayuda.',
+    ],
+    porque: 'El alcohol es un sedante: te ayuda a dormirte, pero según se va, el sueño de la segunda mitad de la noche se rompe y hay menos sueño REM, el que más cuenta para la memoria y el ánimo. Pasa ya con unas dos consumiciones, y empeora cuanto más bebes y más tarde. En miles de trabajadores con pulsómetro, el cuerpo recuperaba menos esa noche incluso con poco alcohol, también en los que hacían deporte. Con el cannabis hay menos estudios, pero tampoco ayuda: el sueño mejora poco o nada y, al dejarlo, cuesta dormir.',
+    preguntas: [
+      ['¿Una copa de vino con la cena también?', 'Es poco, pero cuenta: incluso con poco alcohol el cuerpo recupera algo menos esa noche. Si te apetece, mejor con la comida que con la cena.'],
+      ['¿Cuántas horas antes de acostarme?', 'Cuantas más, mejor. En un estudio, una cantidad moderada seis horas antes, con el alcohol ya fuera del aliento al acostarse, todavía empeoró el sueño.'],
+      ['¿Importa qué bebida?', 'No: lo que cuenta es la cantidad de alcohol. El vino tinto no tiene beneficios demostrados que lo compensen.'],
+      ['Solo bebo cuando salgo por la noche, ¿qué hago?', 'Algo de vez en cuando no es un problema. Esa noche, cena, alterna con agua y bebe agua antes de acostarte; al día siguiente, a tu hora y luz por la mañana. Y nunca conduzcas.'],
+      ['¿Y el CBD?', 'Las pruebas son flojas: en un ensayo de 2024 con personas con insomnio, 150 mg cada noche no mejoraron el sueño frente a placebo, aunque se sentían algo mejor. Si compites, ojo: muchos productos llevan restos de THC, que está prohibido en competición.'],
+      ['¿Y si el cannabis me ayuda a dormir?', 'Puede que te duermas antes, pero el sueño no es mejor y acabas necesitándolo para dormir. Al dejarlo, las primeras noches cuestan más: es pasajero.'],
+      ['¿Y el día después de beber, entreno?', 'Puedes, pero no esperes tu mejor sesión: has recuperado menos. Bebe agua y baja la intensidad si te notas mal.'],
+    ],
+    consulta: 'Consulta antes si bebes a diario o te cuesta parar cuando empiezas; necesitas alcohol o cannabis para dormir casi todas las noches; has tenido una psicosis o la ha tenido alguien de tu familia (el THC puede desencadenarla); o tomas medicación para dormir, para la ansiedad o para el dolor (con alcohol, es peligroso). Si quieres dejarlo y te cuesta, tu médico puede ayudarte.',
+    escuchar: [['Cuánto alcohol es demasiado (médico internista explica)', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=wqcMLc2v2WM', 'video']],
+    fuentes: [
+      ['Ebrahim y cols., Alcohol Clin Exp Res 2013', 'Con alcohol te duermes antes, pero la segunda mitad de la noche se interrumpe más (revisión)', '10.1111/acer.12006'],
+      ['Gardiner y cols., Sleep Med Rev 2025', 'Con unas dos consumiciones ya baja el sueño REM, y empeora con más (metaanálisis, 27 estudios)', '10.1016/j.smrv.2024.102030'],
+      ['Landolt y cols., J Clin Psychopharmacol 1996', 'Alcohol seis horas antes de acostarse, ya a cero al dormir: todavía empeoró el sueño (10 hombres)', '10.1097/00004714-199612000-00004'],
+      ['Pietilä y cols., JMIR Ment Health 2018', 'La recuperación de las primeras horas de sueño bajó un 9, un 24 y un 39 % con poco, moderado y mucho alcohol (4.098 trabajadores)', '10.2196/mental.9519'],
+      ['Kuhathasan y cols., Exp Clin Psychopharmacol 2019', 'Cannabinoides y sueño: estudios pequeños y con el sueño como objetivo secundario (revisión)', '10.1037/pha0000285'],
+      ['Bolla y cols., Sleep 2008', 'Al dejar el cannabis, menos sueño y menos profundo (17 consumidores)', '10.1093/sleep/31.6.901'],
+      ['Narayan y cols., J Clin Sleep Med 2024', '150 mg de CBD cada noche, igual que placebo en el insomnio (ensayo, 30 personas)', '10.5664/jcsm.10998'],
+    ],
+  },
+  {
+    id: 'movil-fuera', seccion: 'sueno', titulo: 'El móvil, fuera del dormitorio', img: 'protocolo-pantallas',
+    corto: 'El móvil, a cargar fuera; la última hora, sin pantallas',
+    frase: 'Deja el móvil cargando fuera del dormitorio y pasa la última hora antes de dormir sin pantallas: la cama, para dormir. Te duermes antes y descansas mejor.',
+    sello: 'prometedora', selloPor: 'La cama solo para dormir es parte del tratamiento del insomnio; lo del móvil se apoya en encuestas y en un ensayo pequeño.',
+    recordatorio: { pregunta: '¿A qué hora te acuestas?', defecto: '23:00', minutos: -60, nota: 'una hora antes de acostarte', comparte: ['horario-sueno', 'luz-baja'] },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): el despertador de siempre (paso 2) y el dormitorio sin pantallas (en «Por qué
+    // funciona»)
+    apoyo: { pasos: { 1: 'protocolo-pantallas-despertador' }, porque: ['protocolo-pantallas-dormitorio'] },
+    pasos: [
+      'Elige un sitio para cargar el móvil fuera del dormitorio (la cocina, el salón, la entrada) y déjalo allí al irte a la cama.',
+      'Para despertarte, un despertador de los de siempre.',
+      'La última hora antes de dormir, sin móvil, tableta ni ordenador. Si usas alguno, que sea para algo tranquilo (música, un libro electrónico con poca luz), no redes, correo ni juegos.',
+      'La tele, en el salón, no en el dormitorio.',
+      'En la cama, solo dormir (y la intimidad). Si no te duermes, levántate un rato en vez de mirar el móvil.',
+    ],
+    porque: 'Tu cerebro aprende dónde se duerme. Si en la cama miras el móvil, contestas mensajes o ves series, la cama deja de ser el sitio de dormir y cuesta más desconectar; por eso «la cama, solo para dormir» es parte del tratamiento del insomnio. Lo que más molesta son los aparatos con los que interactúas (redes, juegos, correo): te activan justo cuando necesitas calmarte. Y con el móvil en la mesilla, cualquier aviso te despierta o te tienta.',
+    preguntas: [
+      ['Uso el móvil de despertador, ¿qué hago?', 'Un despertador sencillo cuesta poco y te quita la tentación. Si no, deja el móvil lejos de la cama y en modo «no molestar».'],
+      ['¿Y si tengo que estar localizable por la noche?', 'Modo «no molestar» con excepción para esos contactos, y el móvil lejos de la cama y boca abajo.'],
+      ['¿El libro electrónico también cuenta?', 'Molesta menos que el móvil porque no es interactivo, pero mejor con poca luz y lejos de la cara. El papel con una lámpara pequeña, aún mejor.'],
+      ['¿Y la tele antes de dormir?', 'En el salón molesta menos que el móvil. Lo que conviene evitar es dormirte con ella puesta en el dormitorio.'],
+      ['Me cuesta mucho, ¿por dónde empiezo?', 'Por media hora: en un estudio, dejar el móvil solo 30 minutos antes de dormir ya ayudó a dormirse antes y a dormir más. Luego ve ampliando.'],
+      ['¿El modo noche o las gafas de luz azul lo arreglan?', 'No del todo: lo que cuenta es lo que haces con la pantalla y cuánta luz te da. Lo tienes en «Luz baja por la noche».'],
+      ['¿Y si me despierto y miro la hora?', 'Mejor no: mirar el reloj da más vueltas a la cabeza. Gira el despertador hacia la pared.'],
+    ],
+    consulta: 'Consulta antes si llevas tiempo durmiendo mal casi todas las noches o te cuesta mucho soltar el móvil aunque quieras: el insomnio y el uso compulsivo del móvil tienen tratamiento.',
+    escuchar: [ESCUCHA_SUENO],
+    fuentes: [
+      ['Edinger y cols., J Clin Sleep Med 2021', 'La cama solo para dormir, parte del tratamiento del insomnio sin fármacos (guía de la AASM)', '10.5664/jcsm.8986'],
+      ['Gradisar y cols., J Clin Sleep Med 2013', 'Los aparatos interactivos en la hora antes de dormir van con más dificultad para dormirse; la tele, no (encuesta, 1.508 personas)', '10.5664/jcsm.3272'],
+      ['Exelmans y Van den Bulck, Soc Sci Med 2016', 'El móvil en la cama con la luz apagada va con peor sueño y más cansancio (844 adultos)', '10.1016/j.socscimed.2015.11.037'],
+      ['He y cols., PLoS One 2020', 'Sin móvil la media hora antes de dormir: se durmieron antes y durmieron más (ensayo, 38 jóvenes)', '10.1371/journal.pone.0228756'],
+      ['Chang y cols., PNAS 2015', 'Leer en una tableta antes de dormir retrasa el sueño, frente a un libro de papel', '10.1073/pnas.1418490112'],
+      ['Tang y cols., J Behav Ther Exp Psychiatry 2007', 'Mirar el reloj mientras intentas dormirte da más preocupación y cuesta más dormirse', '10.1016/j.jbtep.2005.07.004'],
+    ],
+  },
+  {
+    id: 'jet-lag', seccion: 'sueno', titulo: 'Viajes sin jet lag', img: 'protocolo-viaje',
+    corto: 'Mueve tu reloj antes y vive con la hora de allí',
+    frase: 'Si vas a cruzar varios husos horarios, empieza a mover tu reloj unos días antes y, al llegar, vive con el horario de allí: la luz a la hora que toca, y las comidas, el sueño y el entreno a la hora local.',
+    sello: 'prometedora', selloPor: 'Mover el reloj antes de viajar y la melatonina para viajes largos al este tienen ensayos detrás; el resto son recomendaciones de expertos.',
+    recordatorio: { pregunta: '¿A qué hora te levantas?', defecto: '07:00', minutos: 0, nota: 'al levantarte: tu luz' },
+    // Sus ilustraciones (de Pelayo, 2/12/2026): la cena con la hora de allí (paso 3), la pareja este y oeste (paso 4) y las
+    // gafas de sol (en la de la luz temprano)
+    apoyo: {
+      pasos: { 2: 'protocolo-viaje-cena', 3: [['protocolo-viaje-este', 'Hacia el este · Luz por la mañana'], ['protocolo-viaje-oeste', 'Hacia el oeste · Luz por la tarde']] },
+      preguntas: { 5: 'protocolo-viaje-gafas' },
+    },
+    pasos: [
+      'Si el viaje es corto (dos o tres días) o el cambio es de una o dos horas, quédate en tu horario de casa.',
+      'Tres días antes, empieza a moverte. Hacia el este (por ejemplo, a Asia): cada día, acuéstate y levántate entre media hora y una hora antes, y sal a la luz nada más levantarte. Hacia el oeste (a América): al revés, más tarde cada día y con luz al final de la tarde.',
+      'Al llegar, vive con el horario de allí: come, duerme y entrena a las horas locales, aunque no tengas hambre ni sueño.',
+      'La luz, a la hora que te toca. Hacia el este, busca luz por la mañana; si has saltado seis horas o más, los dos primeros días evita la luz muy temprano (gafas de sol) y busca la de media mañana. Hacia el oeste, luz por la tarde.',
+      'Si entrenas, hacia el este mejor por la mañana o a primera hora de la tarde (hora local); hacia el oeste, a última hora de la tarde.',
+    ],
+    porque: 'Tu reloj interno se queda unos días en la hora de casa y se mueve poco a poco. Lo que más lo mueve es la luz, pero según la hora: por la mañana lo adelanta y por la noche lo retrasa. Por eso ir hacia el este, que obliga a adelantarlo, cuesta más que ir hacia el oeste. Si empiezas a moverte antes de salir y al llegar te pones la luz, las comidas y el entreno a favor, llegas con parte del camino hecho.',
+    preguntas: [
+      ['¿Hacia dónde es más difícil?', 'Hacia el este (por ejemplo, de España a Asia): hay que adelantar el reloj, y eso cuesta más que retrasarlo. Hacia el oeste (a América) suele ser más fácil.'],
+      ['¿Y la melatonina?', 'Para viajes de cinco o más husos, sobre todo hacia el este, entre 0,5 y 5 mg a la hora de acostarte en el destino, los primeros días, reduce el jet lag. Tomada a mala hora (por la mañana) puede empeorarlo. Si tomas medicación, consúltalo antes.'],
+      ['¿Duermo en el avión?', 'Si llegas por la mañana, intenta dormir en el vuelo; si llegas por la noche, mejor aguantar despierto y dormir al llegar.'],
+      ['¿Y el café?', 'Úsalo para estar despierto durante el día de allí, respetando tu hora de cierre con el horario local.'],
+      ['¿Siesta al llegar?', 'Si no puedes más, corta (unos 20 minutos) y no muy tarde: una siesta larga retrasa la adaptación.'],
+      ['¿Por qué evitar la luz muy temprano al ir al este?', 'Los primeros días tu reloj sigue en la hora de casa: esa luz le llega en plena noche y lo retrasa en vez de adelantarlo. A partir del tercer día, luz por la mañana sin miedo.'],
+      ['¿Y si voy a competir?', 'Si puedes, llega con días de margen (más cuantos más husos cruces) y empieza a moverte antes de salir.'],
+      ['¿Y al volver?', 'Lo mismo, al revés: la vuelta va en la dirección contraria.'],
+    ],
+    consulta: 'Consulta antes si tomas medicación a horas fijas (insulina, anticoagulantes, anticonceptivos, antiepilépticos): con el cambio de hora hay que ajustarla. Y si quieres tomar melatonina y tomas otra medicación o tienes epilepsia.',
+    escuchar: ESCUCHA_RELOJ,
+    fuentes: [
+      ['Burgess y cols., J Biol Rhythms 2003', 'Adelantar el horario una hora al día durante 3 días, con luz al despertar, adelantó el reloj unas 2 horas (28 personas)', '10.1177/0748730403253585'],
+      ['Eastman y Burgess, Sleep Med Clin 2009', 'Cómo viajar sin jet lag: moverse antes de salir', '10.1016/j.jsmc.2009.02.006'],
+      ['Herxheimer y Petrie, Cochrane 2002', 'Melatonina a la hora de acostarse en el destino: menos jet lag con 5 o más husos (revisión Cochrane)', '10.1002/14651858.CD001520'],
+      ['Khalsa y cols., J Physiol 2003', 'La luz fuerte adelanta o retrasa el reloj según la hora', '10.1113/jphysiol.2003.040477'],
+      ['Youngstedt y cols., J Physiol 2019', 'El ejercicio a las 7:00 o entre las 13 y las 16 h adelanta el reloj; de 19 a 22 h lo retrasa (99 personas)', '10.1113/JP276943'],
+      ['Waterhouse y cols., Lancet 2007', 'Jet lag: cómo afrontarlo (revisión)', '10.1016/S0140-6736(07)60529-7'],
+      ['Sack, N Engl J Med 2010', 'El jet lag en la consulta (revisión clínica)', '10.1056/NEJMcp0909838'],
     ],
   },
 ];
@@ -604,6 +925,15 @@ const EXTRA = {
   'luz-tarde': { momento: 'tarde', dura: '10-15 min', cifra: ['60-70 %', 'Con poca luz durante el día, la misma luz mueve el reloj interno un 60-70 % más.', 'Chang 2011'] },
   'horario-sueno': { momento: 'noche', dura: '7 h o más de sueño', cifra: ['20-48 %', 'En 60.977 personas con pulsera de actividad, quienes dormían a horas más regulares tenían entre un 20 y un 48 % menos riesgo de morir en los años siguientes.', 'Windred 2024'] },
   'luz-baja': { momento: 'noche', dura: '2-3 h antes de dormir', cifra: ['99 de 100', 'La luz normal de casa antes de dormir retrasó la melatonina en 99 de cada 100 personas.', 'Gooley 2011'] },
+  // (2/12/2026) los ocho que cierran Sueño (frases aprobadas en el Doc)
+  fresco: { momento: 'noche', dura: '10 min de ducha', cifra: ['10 min', 'Una ducha o un baño calientes de solo 10 minutos, una o dos horas antes de acostarse, ya acortaron el tiempo en dormirse.', 'Haghayegh 2019'] },
+  siesta: { momento: 'tarde', dura: '20 min', cifra: ['10-20 min', 'Tras dormir solo 5 horas, una siesta de 10 a 20 minutos despejó sin aturdir; la de 30 dejó aturdidos al despertar.', 'Brooks 2006'] },
+  'descanso-guiado': { momento: 'tarde', dura: '10-20 min', cifra: ['18 ensayos', 'En 18 ensayos con 1.654 personas, la meditación mejoró la calidad del sueño frente a dedicar ese rato a otra cosa.', 'Rusch 2019'] },
+  'suplementos-sueno': { momento: 'noche', dura: '2-4 semanas de prueba', cifra: ['7 min', 'En 19 ensayos con 1.683 personas, la melatonina adelantó unos 7 minutos el dormirse: menos de lo que suele prometer la caja.', 'Ferracioli-Oda 2013'] },
+  'cafe-cierre': { momento: 'tarde', dura: '9 h de margen', cifra: ['45 min', 'Juntando 24 estudios, la cafeína restó unos 45 minutos de sueño y lo hizo más ligero.', 'Gardiner 2023'] },
+  'alcohol-sueno': { momento: 'tarde', dura: 'Cuanto antes, mejor', cifra: ['24 %', 'En 4.098 trabajadores con pulsómetro, una cantidad moderada de alcohol bajó un 24 % la recuperación de las primeras horas de sueño; con poco, un 9 %.', 'Pietilä 2018'] },
+  'movil-fuera': { momento: 'noche', dura: '1 h sin pantallas', cifra: ['30 min', 'En un ensayo con 38 jóvenes, dejar el móvil solo media hora antes de dormir, durante cuatro semanas, adelantó el dormirse y alargó el sueño.', 'He 2020'] },
+  'jet-lag': { momento: 'manana', dura: '3 días antes', cifra: ['2 h', 'Adelantar el horario una hora al día durante tres días, con luz fuerte al despertar, movió el reloj unas 2 horas antes de salir.', 'Burgess 2003'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello
@@ -645,6 +975,8 @@ export function rachaTodos(datos, hoy, lista = PROTOCOLOS) {
 }
 // (117) el año de una fuente y su tipo (revisión, consenso o estudio), de su cita y de lo que dice
 export const anioFuente = (cita) => (/\b(19|20)\d{2}\b/.exec(cita) || [''])[0];
+// (2/12/2026) El enlace de una fuente: su DOI o, si no tiene (pmid:NNN), su ficha de PubMed
+export const enlaceFuente = (id) => (/^pmid:\d+$/.test(id) ? `https://pubmed.ncbi.nlm.nih.gov/${id.slice(5)}/` : `https://doi.org/${id}`);
 export const tipoFuente = (cita, que) => (/revisi|cochrane|metaan/i.test(`${cita} ${que}`) ? 'revision' : /recomendaci|consenso/i.test(`${cita} ${que}`) ? 'consenso' : 'estudio');
 export const TIPOS_FUENTE = { revision: ['Revisión', 'documento'], consenso: ['Consenso', 'equipo'], estudio: ['Estudio', 'enfoque'] };
 // (108) las cifras de un paso, sueltas para ponerlas en negrita: «Unos 5-10 minutos» → ['Unos ', ['5-10 minutos'], '']
