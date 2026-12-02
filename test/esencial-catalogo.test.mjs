@@ -15,7 +15,15 @@ const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallo
 
 console.log('El catálogo');
 const nombres = RUTINAS.map((r) => r.nombre);
-check(RUTINAS.length === 63 && new Set(nombres).size === 63 && new Set(RUTINAS.map((r) => r.imagen)).size === 63, 'las 63 rutinas de la base, cada una con su imagen');
+check(RUTINAS.length === 83 && new Set(nombres).size === 83 && new Set(RUTINAS.map((r) => r.imagen)).size === 83, 'las 63 rutinas de la base y las 20 de hipertrofia, cada una con su imagen');
+// (2/12/2026) las 20 de hipertrofia: su SQL va aparte (el repositorio es público); aquí, sus filas y sus textos
+const HIP = RUTINAS.filter((r) => r.familia === 'hipertrofia');
+check(HIP.length === 20 && HIP.every((r) => / \u00b7 Hipertrofia(, primer año|, con experiencia|, avanzado| exprés)$/.test(r.nombre) && r.imagen.startsWith('rutina-hip-') && r.donde === 'g' && r.para.includes('musculo')),
+  'las 20 de hipertrofia: su nombre, su imagen y para ganar músculo');
+check(HIP.every((r) => (/primer año|exprés/.test(r.nombre) ? r.nivel === 1 && !r.material.length : /con experiencia/.test(r.nombre) ? r.nivel === 2 && r.material.includes('barra') : r.nivel === 4))
+  && HIP.filter((r) => r.para.includes('poco_tiempo')).length === 8 && [2, 3, 4, 5, 6].every((d) => HIP.some((r) => r.dias === d)),
+  'con el nivel mínimo de su rutina (primer año y exprés, desde unos meses; con experiencia, un año y barra; avanzado, cinco años), ocho exprés y de 2 a 6 días');
+check(HIP.every((r) => / para ganar músculo \u00b7 (Primer año|Con experiencia|Avanzado|Exprés: 45-60 minutos)$/.test(r.titulo) && !/Hipertrofia/.test(r.titulo)), 'su título, en llano: el reparto y su nivel');
 check([NOMBRE_PRIMERAS_4, NOVATOS[2], NOVATOS[3]].every((n) => nombres.includes(n)), 'con las tres de FBE Esencial');
 check(RUTINAS.filter((r) => r.opcion).length === 33 && ['A', 'B', 'C'].every((o) => RUTINAS.filter((r) => r.opcion === o).length === 11), '11 repartos con sus tres opciones (A, B y C)');
 check(RUTINAS.every((r) => r.dias >= 2 && r.dias <= 6 && (r.familia === 'primeras' || r.familia === 'novato' || r.nombre.startsWith(`${r.dias} días · `))), 'los días de cada una son los de su nombre');
@@ -84,10 +92,23 @@ for (const [e] of EXPERIENCIA) for (const d of [2, 3, 4, 5, 6]) for (const lugar
     }
 check(!malas.length, `las ${combos} combinaciones dan dos o tres rutinas distintas que existen y que puede hacer (su sitio, su material y su nivel)${malas.length ? `: ${malas.total} mal, p. ej. ${malas.join(' ;; ')}` : ''}`);
 
+{
+  // (2/12/2026) las de hipertrofia, para quien quiere ganar músculo: con poco tiempo, la exprés de sus días
+  const gg = { ahora: 'si', tecnica: 'si', barra: 'no', prioridad: 'equilibrado', otro: 'no', mayor: 'no' };
+  const corto = recomendar({ cuestionario: { experiencia: '1_3', dias_semana: 3, minutos_sesion: 45, lugar: 'gimnasio', material: [], objetivos: ['musculo'] }, gustos: gg });
+  const xp = corto.find((x) => x.rutina.nombre === '3 días · Full body · Hipertrofia exprés');
+  check(!!xp && xp.porque.some((t) => /ganar músculo/.test(t)) && corto.filter((x) => x.rutina.familia === 'hipertrofia').length === 1, 'quiere ganar músculo y tiene poco tiempo: entre sus recomendadas, la exprés de sus días (y solo una de hipertrofia)');
+  const sin = recomendar({ cuestionario: { experiencia: '1_3', dias_semana: 3, minutos_sesion: 75, lugar: 'gimnasio', material: [], objetivos: ['salud'] }, gustos: { ...gg, prioridad: 'salud' } });
+  check(!sin.some((x) => x.rutina.para.includes('poco_tiempo')), 'con tiempo y sin buscar músculo, no se le recomienda una exprés');
+  const casa = catalogoPara({ cuestionario: { experiencia: '1_3', lugar: 'gimnasio' }, gustos: gg });
+  check(/no los dominas/.test(casa.find((x) => x.rutina.nombre === '4 días · Torso-pierna · Hipertrofia, con experiencia').aviso) && /Con cinco años o más/.test(casa.find((x) => x.rutina.nombre === '5 días · Full body · Hipertrofia, avanzado').aviso)
+    && casa.find((x) => x.rutina.nombre === '4 días · Torso-pierna · Hipertrofia, primer año').aviso === null, 'en el catálogo, con su aviso si no le encaja (la barra o su nivel)');
+}
+
 console.log('\nTodo el catálogo y cuánto mantenerla');
 const cat = catalogoPara({ cuestionario: { experiencia: 'menos_1', lugar: 'casa', material: ['gomas'] }, gustos: g0 });
 const av = (n) => cat.find((x) => x.rutina.nombre === n)?.aviso;
-check(cat.length === 62 && !cat.some((x) => x.rutina.familia === 'primeras'), 'todas menos «Primeras 4 semanas» (a esa se llega por la criba)');
+check(cat.length === 82 && !cat.some((x) => x.rutina.familia === 'primeras'), 'todas menos «Primeras 4 semanas» (a esa se llega por la criba)');
 check(av('3 días · Full body con gomas') === null && /de gimnasio/.test(av('6 días · PPL ×2 · A · Barra y básicos')) && /Con tres años o más/.test(av('6 días · PPL ×2 · A · Barra y básicos'))
   && /Pide mancuernas y banco/.test(av('3 días · Full body con mancuernas y banco')) && /unas semanas/.test(av('4 días · Especialización de glúteo')), 'cada una con su aviso si no es para él (nivel, sitio, material o solo para unas semanas)');
 check(catalogoPara({ cuestionario: { experiencia: '1_3', lugar: 'gimnasio' }, gustos: g0, disponibles: pocas }).length === 4, 'y solo las que Pelayo tiene en el catálogo');
