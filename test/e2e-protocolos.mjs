@@ -210,11 +210,11 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
 
     // ---------------------------------------------------------------- Las mejoras (2/12/2026)
     const est3 = ficha3.locator('.prot-estado');
-    check(/Próximo recordatorio: (hoy|mañana) a las \d\d:\d\d/.test(await est3.textContent()) && await est3.locator('.prot-mapa-dia').count() === 35 && await est3.locator('.prot-mapa-dia[data-hecho]').count() === 0
+    check(/Próximo recordatorio: (hoy|mañana) a las \d\d:\d\d/.test(await est3.textContent()) && await est3.locator('.prot-mapa-dia').count() === 35 && await est3.locator('.prot-mapa-dia[data-marcado]').count() === 0
       && await est3.locator('button.prot-dia:not([disabled])').count() === 1, '(mejoras) lo suyo: el próximo recordatorio, sus 5 semanas y solo se toca hoy (lo activó hoy)');
     await est3.locator('button.prot-dia[data-hoy]').click();
     await est3.getByRole('button', { name: 'Hecho hoy' }).waitFor();
-    check(await est3.locator('.prot-mapa-dia[data-hecho]').count() === 1, '(mejoras) tocar el día lo marca, y se ve en sus 5 semanas');
+    check(await est3.locator('.prot-mapa-dia[data-marcado]').count() === 1, '(mejoras) tocar el día lo marca, y se ve en sus 5 semanas');
     await ficha3.getByRole('button', { name: 'Abrir todas' }).click();
     check(await ficha3.locator('.prot-duda[open]').count() === 8, '(mejoras) abrir todas las preguntas de una vez');
     await ficha3.getByRole('button', { name: 'Cerrar todas' }).click();

@@ -117,7 +117,7 @@ export function Protocolos() {
           ) : <div class="sub">{sec ? sec.frase : 'Hábitos con evidencia para dormir, recuperarte y rendir mejor'}</div>}
         </div>
       </CabeceraGrande>
-      <div class="prot-cuerpo" data-dir={dir || undefined} key={`${vista.seccion}|${vista.protocolo}`}>
+      <div class="prot-cuerpo" data-dir={dir || undefined} key={`${vista.seccion}|${vista.protocolo}`} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setDir(null); }}>
         {p ? <Ficha key={p.id} p={p} datos={datos} cielo={cielo} alVolver={() => aSeccion(p.seccion)} alIr={(id, d) => ir({ seccion: protocoloPorId(id).seccion, protocolo: id }, d)} />
           : sec ? <Seccion sec={sec} datos={datos} alAbrir={(id) => ir({ seccion: sec.id, protocolo: id })} alVolver={aTodos} />
             : <Portada datos={datos} cielo={cielo} ir={ir} />}
@@ -640,13 +640,13 @@ function Ficha({ p, datos, cielo, alVolver, alIr }) {
                 <div class="prot-mapa-cab">
                   <span class="pila-xs"><span class="mini secundario">Tus últimas 5 semanas</span><span class="mini prot-num">{hist.hechos} de {hist.posibles} {dias(hist.posibles)}</span>
                     {frente && <span class="mini prot-frente" data-d={frente.d > 0 ? 'mas' : frente.d < 0 ? 'menos' : 'igual'}><Icono n={frente.d > 0 ? 'arriba' : frente.d < 0 ? 'abajo' : 'menos'} style={ico(12)} /> {frente.texto}</span>}</span>
-                  <span class="prot-cifra-arco" style={`--f:${pctHist / 100}`} aria-hidden="true"><span class="prot-num">{pctHist}<small class="prot-pct">%</small></span></span>
+                  {hist.posibles > 0 && <span class="prot-cifra-arco" style={`--f:${pctHist / 100}`} aria-hidden="true"><span class="prot-num">{pctHist}<small class="prot-pct">%</small></span></span>}
                 </div>
                 <div class="prot-mapa-rejilla" role="group" aria-label={`Tus últimas 5 semanas: ${hist.hechos} de ${hist.posibles} ${dias(hist.posibles)}. Toca un día para ver su fecha`}>
                   {DIAS_LETRA.map((l, i) => <span key={`l${i}`} class="prot-mapa-letra" aria-hidden="true">{l}</span>)}
                   {hist.semanas.flat().map((d) => {
                     const t = `${DIAS_LARGOS[diaIso(d.fecha) - 1]} ${Number(d.fecha.slice(8))}: ${d.futuro ? 'aún no ha llegado' : d.antes ? 'antes de activarlo' : d.hecho ? 'hecho' : d.pausa ? 'en pausa' : 'sin hacer'}${d.nota ? ` («${d.nota}»)` : ''}`;
-                    return <button key={d.fecha} type="button" class="prot-mapa-dia" data-hecho={d.hecho ? '' : undefined} data-nivel={d.nivel || undefined} data-fuera={d.futuro || d.antes ? '' : undefined} data-pausa={d.pausa ? '' : undefined}
+                    return <button key={d.fecha} type="button" class="prot-mapa-dia" data-marcado={d.hecho ? '' : undefined} data-nivel={d.nivel || undefined} data-fuera={d.futuro || d.antes ? '' : undefined} data-pausa={d.pausa ? '' : undefined}
                       data-hoy={d.fecha === hoy ? '' : undefined} data-visto={diaVisto === t ? '' : undefined} aria-label={t} onClick={() => setDiaVisto(diaVisto === t ? null : t)} />;
                   })}
                 </div>
@@ -733,7 +733,7 @@ function Ficha({ p, datos, cielo, alVolver, alIr }) {
           <label class="prot-buscar-campo prot-buscar-dudas"><Icono n="buscar" style={ico(16, 'tinta-2')} /><span class="sr">Buscar en las preguntas</span>
             <input type="search" value={qDudas} placeholder="Buscar en las preguntas" onInput={(e) => setQDudas(e.currentTarget.value)} /></label>
         )}
-        <div class="prot-dudas" ref={dudas}>{p.preguntas.map(([q, r], i) => <details key={q} class="prot-duda" hidden={!dudasVisibles[i]}><summary>{q}</summary>{ap.preguntas?.[i] && <Apoyo id={ap.preguntas[i]} alZoom={zoom} />}<p class="secundario">{r}</p></details>)}</div>
+        <div class="prot-dudas" ref={dudas}>{p.preguntas.map(([q, r], i) => <details key={q} class="prot-duda" hidden={!dudasVisibles[i]}><summary><span class="prot-duda-n" aria-hidden="true">{i + 1}</span>{q}</summary>{ap.preguntas?.[i] && <Apoyo id={ap.preguntas[i]} alZoom={zoom} />}<p class="secundario">{r}</p></details>)}</div>
         {!dudasVisibles.some(Boolean) && <p class="peq secundario">Ninguna pregunta con eso.</p>}
       </section>
       <div class="prot-consulta" role="note"><span class="prot-consulta-ico" aria-hidden="true"><Icono n="alerta" /></span>

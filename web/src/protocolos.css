@@ -207,7 +207,7 @@
 .prot-mapa-letra:not(#n) { font-size: var(--letra-10); font-weight: 600; text-align: center; color: var(--tinta-3); }
 .prot-mapa-dia:not(#n) { aspect-ratio: 1; border-radius: var(--r-4); background: var(--hoja-3); }
 .prot-mapa-dia:not(#n)[data-fuera] { background: transparent; border: var(--filo-fino) dashed var(--linea); }
-.prot-mapa-dia:not(#n)[data-hecho] { border: 0; background: var(--morado); }
+.prot-mapa-dia:not(#n)[data-marcado] { border: 0; background: var(--morado); }
 .prot-mapa-dia:not(#n)[data-hoy] { box-shadow: var(--anillo-acento); }
 
 /* V26 Los titulos de cada parte, con su icono */
@@ -339,8 +339,6 @@
 .prot-pantalla:not(#n)[data-cielo="manana"] { --cielo: var(--oro); }
 .prot-pantalla:not(#n)[data-cielo="tarde"] { --cielo: var(--ambar-400); }
 .prot-pantalla:not(#n)[data-cielo="noche"] { --cielo: var(--indigo-500); }
-/* (148) lo que entra deslizandose no ensancha la pagina */
-.prot-pantalla:not(#n) { overflow-x: clip; }
 /* 62 un degradado muy suave de fondo segun la hora; 78 y en una seccion, teñido de su color */
 .prot-pantalla:not(#n) { background-image: linear-gradient(var(--oklab,) to bottom, color-mix(in srgb, var(--cielo, var(--morado)) 8%, transparent), transparent 480px); }
 .prot-pantalla:not(#n)[data-sec] { background-image: linear-gradient(var(--oklab,) to bottom, color-mix(in srgb, var(--sec) 10%, transparent), transparent 520px); }
@@ -411,8 +409,10 @@
 .prot-portada-seccion:not(#n) { aspect-ratio: 21 / 9; }
 .prot-cuantos:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; }
 
-/* 67 Con muchos, la primera grande y las demas en horizontal */
-.prot-item:not(#n) { position: relative; }
+/* 67 Con muchos, la primera grande y las demas en horizontal (y nada ensancha la tarjeta) */
+.prot-item:not(#n) { position: relative; min-width: 0; }
+.prot-tarjeta:not(#n), .prot-tarjeta-txt:not(#n) { min-width: 0; }
+.prot-tarjeta-aviso:not(#n), .prot-chip-pausa:not(#n) { white-space: normal; text-align: left; }
 .prot-item:not(#n)[data-compacta] .prot-tarjeta-larga { grid-template-rows: none; grid-template-columns: calc(var(--esp-48) * 2.2) minmax(0, 1fr); }
 .prot-item:not(#n)[data-compacta] .prot-tarjeta-img { aspect-ratio: auto; min-height: 100%; }
 /* 68 La evidencia en tres rayas */
@@ -516,7 +516,7 @@
 .prot-mapa-dia:not(#n)[data-nivel="2"] { background: var(--acento-a70); }
 .prot-mapa-dia:not(#n)[data-nivel="3"] { background: var(--acento-a85); }
 .prot-mapa-dia:not(#n)[data-nivel="4"] { background: var(--morado); }
-.prot-mapa-dia:not(#n)[data-pausa]:not([data-hecho]) { background: transparent; border: var(--filo-fino) dashed var(--tinta-3); }
+.prot-mapa-dia:not(#n)[data-pausa]:not([data-marcado]) { background: transparent; border: var(--filo-fino) dashed var(--tinta-3); }
 .prot-mapa-dia:not(#n)[data-visto] { outline: 2px solid var(--tinta); outline-offset: 1px; }
 .prot-mapa-dia:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 1px; }
 .prot-mapa-visto:not(#n) { min-height: 1.4em; margin: 0; }
@@ -583,9 +583,8 @@
 .prot-cifra:not(#n) p { margin: 0; line-height: 1.4; }
 .prot-cifra-n:not(#n) { color: var(--oro-texto); font-size: var(--letra-24); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; max-width: 7ch; text-wrap: balance; }
 /* 112 Las preguntas con su numero; 114 su buscador */
-.prot-dudas:not(#n) { counter-reset: prot-duda; }
 .prot-duda:not(#n) > summary { justify-content: flex-start; }
-.prot-duda:not(#n) > summary::before { counter-increment: prot-duda; content: counter(prot-duda); flex: none; display: grid; place-items: center; width: var(--esp-24); height: var(--esp-24); border-radius: var(--r-6); background: var(--acento-a12); color: var(--morado); font-size: var(--letra-12); font-weight: 700; font-variant-numeric: tabular-nums; }
+.prot-duda-n:not(#n) { flex: none; display: grid; place-items: center; width: var(--esp-24); height: var(--esp-24); border-radius: var(--r-6); background: var(--acento-a12); color: var(--morado); font-size: var(--letra-12); font-weight: 700; font-variant-numeric: tabular-nums; }
 .prot-duda:not(#n) > summary::after { margin-left: auto; }
 .prot-buscar-dudas:not(#n) { min-height: var(--esp-40); }
 /* 115 Preguntale a tu coach */
@@ -677,8 +676,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .prot-tarjeta-larga:not(#n)::before { transition: opacity var(--mov-lento) ease; }
   .prot-tarjeta-larga:not(#n):active::before { transition: none; }
-  .prot-cuerpo:not(#n)[data-dir="adelante"] { animation: vt-entra-der var(--mov-medio) var(--curva-llega) both; }
-  .prot-cuerpo:not(#n)[data-dir="atras"] { animation: vt-entra-izq var(--mov-medio) var(--curva-llega) both; }
+  .prot-cuerpo:not(#n)[data-dir="adelante"] { animation: vt-entra-der var(--mov-medio) var(--curva-llega) backwards; }
+  .prot-cuerpo:not(#n)[data-dir="atras"] { animation: vt-entra-izq var(--mov-medio) var(--curva-llega) backwards; }
+  /* (148) mientras entra deslizandose, no ensancha la pagina */
+  .prot-pantalla:not(#n):has(> .prot-cuerpo[data-dir]) { overflow-x: clip; }
   .prot-llama:not(#n) { animation: racha-enciende var(--mov-lento) var(--curva-rebote) both; }
   .prot-dia:not(#n)[data-marcado] > .prot-dia-l { animation: check-pop var(--mov-medio) var(--curva-rebote); }
   .prot-confeti:not(#n) > i { left: 50%; animation: cm-confeti 1.4s var(--curva-llega) both; }
