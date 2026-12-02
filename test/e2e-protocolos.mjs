@@ -74,7 +74,17 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === 'Pronto,3 protocolos,Pronto,Pronto,Pronto,Pronto', 'Protocolos, desde «Más»: seis secciones, Luz con sus tres protocolos y las demás «Pronto»');
+    check(await tarjetas.count() === 6 && chips.join() === '3 protocolos,Pronto,Pronto,Pronto,Pronto,Pronto'
+      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta[data-seccion="luz"]').count() === 1 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 5,
+      'Protocolos, desde «Más»: seis secciones, Luz (con sus tres protocolos) a todo el ancho y las demás «Pronto», juntas al final');
+    check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
+    await p.locator('.prot-buscar input[type=search]').fill('pantallas');
+    await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
+    check(await p.locator('.prot-lista-larga .prot-tarjeta').count() === 2, '(21) buscar «pantallas»: los dos protocolos que hablan de pantallas');
+    await revisar('buscar un protocolo');
+    await p.locator('.prot-buscar input[type=search]').fill('');
+    await p.locator('.prot-guia').getByRole('button', { name: 'Saltar' }).click();
+    check(await p.locator('.prot-guia').count() === 0, '(33) el primer uso se puede saltar');
     await revisar('las secciones');
     await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
     await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
@@ -118,7 +128,10 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await irASeccion(p, 'Hoy');
     const tarjeta = p.locator('.tarjeta-protocolos');
     await tarjeta.waitFor({ timeout: 10000 });
-    check(/Hecho por hoy/.test(await tarjeta.textContent()) && await tarjeta.locator('.suplemento-fila[aria-pressed="true"]').count() === 1, 'en Hoy, su tarjeta: «Luz natural por la mañana», hecho por hoy');
+    check(/hecho por hoy/i.test(await tarjeta.textContent()) && await p.locator('button.prot-hoy-plegada').count() === 1, '(137) en Hoy, con todo hecho, su tarjeta en una línea');
+    await p.locator('button.prot-hoy-plegada').click();
+    await tarjeta.locator('.suplemento-fila').first().waitFor();
+    check(/Hecho por hoy/.test(await tarjeta.textContent()) && await tarjeta.locator('.suplemento-fila[aria-pressed="true"]').count() === 1, 'al tocarla se despliega: «Luz natural por la mañana», hecho por hoy');
     await tarjeta.locator('.suplemento-fila').first().click();
     await tarjeta.getByText('Te queda 1').waitFor();
     await tarjeta.locator('.suplemento-fila').first().click();
@@ -142,7 +155,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.locator('.prot-estado', { hasText: 'Sin recordatorio' }).waitFor();
 
     // ---------------------------------------------------------------- El segundo: la luz por la tarde
-    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver' }).click();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver', exact: true }).click();
     await p.locator('.prot-tarjeta[data-protocolo="luz-tarde"]').click();
     await p.getByRole('heading', { name: 'Luz de día por la tarde', level: 1 }).waitFor();
     const ficha2 = p.locator('.prot-ficha');
@@ -161,7 +174,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await hoja3.waitFor({ state: 'detached' });
 
     // ---------------------------------------------------------------- El tercero: luz baja por la noche
-    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver' }).click();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver', exact: true }).click();
     await p.locator('.prot-tarjeta[data-protocolo="luz-baja"]').click();
     await p.getByRole('heading', { name: 'Luz baja por la noche', level: 1 }).waitFor();
     const ficha3 = p.locator('.prot-ficha');
@@ -217,7 +230,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await ficha3.locator('.prot-siguiente').click();
     await p.getByRole('heading', { name: 'Luz natural por la mañana', level: 1 }).waitFor();
     check(true, '(mejoras) «Siguiente» lleva al siguiente de su sección (da la vuelta)');
-    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver' }).click();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver', exact: true }).click();
     await p.getByRole('button', { name: 'Todos los protocolos' }).click();
     const act = p.locator('.prot-activos');
     await act.waitFor();
@@ -240,7 +253,16 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.waitFor({ timeout: 15000 });
     await sec.scrollIntoViewIfNeeded();
     check(/Luz natural por la mañana/.test(await sec.textContent()) && /Sin recordatorio/.test(await sec.textContent()) && /1\/7/.test(await sec.textContent())
-      && await sec.getByRole('button').count() === 0, 'el coach, en la ficha de Iván: su protocolo, su recordatorio y los días de esta semana (sin botones: solo para mirar)');
+      && await sec.getByRole('button').count() === 1 && await sec.getByRole('button', { name: 'Recomendarle uno' }).count() === 1 && await sec.locator('.prot-coach-rejilla i').count() === 105,
+      'el coach, en la ficha de Iván: su protocolo, su recordatorio, los días de esta semana y sus 5 semanas (solo para mirar; el único botón, recomendarle uno)');
+    await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
+    const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
+    await hojaRec.waitFor();
+    check(await hojaRec.locator('.prot-coach-op').count() === 3 && await hojaRec.locator('.prot-coach-op:disabled').count() === 3 && /Ya lo tiene activado/.test(await hojaRec.textContent()),
+      '(23) recomendar: los tres protocolos, y los que ya tiene, sin poder mandarlos (Iván tiene los tres)');
+    await revisar('recomendar un protocolo');
+    await p.keyboard.press('Escape');
+    await hojaRec.waitFor({ state: 'detached' });
     await revisar('la ficha del coach');
 
     // ---------------------------------------------------------------- El coach, en su modo atleta: los suyos
@@ -265,7 +287,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.locator('nav.tabs .tab', { hasText: 'Hoy' }).click();
     const tarjetaYo = p.locator('.tarjeta-protocolos');
     await tarjetaYo.waitFor({ timeout: 10000 });
-    check(/Hecho por hoy/.test(await tarjetaYo.textContent()), 'y lo marca, y en su Hoy le sale su tarjeta');
+    check(/hecho por hoy/i.test(await tarjetaYo.textContent()), 'y lo marca, y en su Hoy le sale su tarjeta (con todo hecho, en una línea)');
     await tarjetaYo.scrollIntoViewIfNeeded();
     await revisar('el coach, en su modo atleta');
   } finally {

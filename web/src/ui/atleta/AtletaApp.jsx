@@ -15,6 +15,7 @@ import { HojaCompartir } from '../compartir-perezoso.jsx';
 import { conEntrenamiento, conNutricion } from '../../logica/nivel.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { verProtocolos } from '../../logica/protocolos-ver.js';
+import { apuntarProtocolo } from '../protocolos-ir.js';
 import { diasSemanaValido } from '../../logica/semana-natural.js';
 import { TextoPrivacidad } from '../Acceso.jsx';
 import { AvisoPrivacidad } from '../AvisoPrivacidad.jsx';
@@ -104,6 +105,8 @@ function tabInicial(tabs, vuelta = null, de = '') {
   // (114) una publicación del equipo (#equipo/<id>, un enlace o un aviso): se apunta para el muro y se va a Equipo (si aún no se sabe
   // si está abierta, en cuanto se sepa: más abajo)
   if (apuntarIrAPost(`#${h}`)) return tabs.some(([t]) => t === 'equipo') ? 'equipo' : 'hoy';
+  // (protocolos, 24) un enlace directo a un protocolo (#protocolo/<id>): se apunta y se va a Protocolos
+  if (h.startsWith('protocolo/') && tabs.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); return 'protocolos'; }
   // (visual 3) #ajustes: Perfil, en su vista de ajustes
   if (h === 'ajustes' && tabs.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); return 'perfil'; }
   return tabs.some(([t]) => t === h) ? h : 'hoy';   // (también «#hoy/<aviso>», v0.245: lo lee FBE Esencial en Hoy)
@@ -278,6 +281,8 @@ export function AtletaApp() {
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }
+      // (protocolos, 24) un enlace directo a un protocolo (del chat o de fuera): a su ficha, y la dirección vuelve a «#protocolos»
+      if (h.startsWith('protocolo/') && tabsRef.current.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); setTab('protocolos'); ponerRuta('#protocolos'); return; }
       // (114) una publicación del equipo: a Equipo, y la dirección vuelve a «#equipo» (así el siguiente enlace también llega)
       if (apuntarIrAPost(location.hash)) { if (tabsRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
       if (tabsRef.current.some(([t]) => t === h)) { setTab(h); noLeidos.recargar(true); }

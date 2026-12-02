@@ -179,13 +179,93 @@ console.log('\nLas 20 mejoras de funcionamiento (2/12/2026)');
   check(P.llenoDe(d, 'luz-baja') === null && P.llenoDe(tres, 'luz-baja') === null && P.llenoDe(tres, 'otro').length === 3, '(F5) al llegar a 3, los que puede cambiar por el nuevo');
   const jsx = lee('web/src/ui/Protocolos.jsx'), hoy = lee('web/src/ui/TarjetaProtocolos.jsx'), coach = lee('web/src/ui/coach/ProtocolosCoach.jsx');
   check(jsx.includes("useAtras(!!sec,") && jsx.includes("texto: 'Deshacer'") && jsx.includes('navigator.share') && jsx.includes("aviso('Copiado: pégalo donde quieras')") && jsx.includes('Abrir todas')
-    && jsx.includes('Cambiar uno por este') && jsx.includes('Por dónde empezar') && jsx.includes('Tus últimas 5 semanas') && jsx.includes("vibrar(hecho ? 'hecho' : 'elegir'"),
+    && jsx.includes('Cambiar uno por este') && jsx.includes('Por dónde empezar') && jsx.includes('Tus últimas 5 semanas') && jsx.includes("hecho ? 'hecho' : 'elegir'"),
     'en la ficha: «atrás», deshacer, compartir, abrir todas, cambiar uno por otro, por dónde empezar, sus 5 semanas y su toque');
-  check(hoy.includes("vibrar(ultimo ? 'celebrar'") && hoy.includes('¡Todos los de hoy, hechos!') && hoy.includes('Aviso a las') && coach.includes('todos: true') && coach.includes('También probó'),
+  check(hoy.includes("vibrar(ultimo ? 'celebrar'") && hoy.includes('¡Todos los de hoy, hechos!') && hoy.includes('Aviso a las') && coach.includes('todos: true') && coach.includes('También probó:'),
     '(F15, F16) en Hoy, la celebración y la hora de cada pendiente; (F17, F18) el coach ve su racha, sus 5 semanas y lo que probó');
   const css = lee('web/src/protocolos.css');
   const vs = new Set((css.slice(css.indexOf('MEJORAS (2/12/2026)')).match(/\bV(\d+)\b/g) || []).map((x) => Number(x.slice(1))));
   check(Array.from({ length: 50 }, (_, i) => i + 1).every((n) => vs.has(n)) && !/prot-[a-z-]+-i:not/.test(css) && !/@keyframes prot-/.test(css), 'las 50 de belleza, en su bloque (los iconos, con su tamaño en el propio icono; sin animaciones nuevas en el común)');
+}
+
+console.log('\nOtras 20 de funcionamiento (21-40) y 100 de belleza (51-150), 2/12/2026');
+{
+  const H = '2026-12-02';   // miércoles
+  const mem = () => { const m = new Map(); return [(k) => m.get(k) ?? null, (k, v) => m.set(k, v)]; };
+  check(P.textoDias([1, 2, 3, 4, 5]) === 'de lunes a viernes' && P.textoDias([6, 7]) === 'los fines de semana' && P.textoDias([3]) === 'los miércoles' && P.textoDias([1, 3, 5]) === 'lunes, miércoles y viernes'
+    && P.textoDias([1, 2, 3, 4, 5, 6, 7]) === null && P.textoDias(null) === null, '(37) los días del recordatorio, dichos');
+  const pb = P.protocoloPorId('luz-baja');
+  const pausado = { activo: true, aviso: '21:30', hoy: false, pausa: { desde: H, hasta: '2026-12-05' }, enPausa: true, dias: [1, 2, 3, 4, 5] };
+  check(P.textoAviso(pausado, pb, H) === 'En pausa: vuelve el 6 dic' && P.textoAviso({ aviso: '21:30', dias: [1, 2, 3, 4, 5] }, pb, H) === 'Recordatorio a las 21:30 (dos horas antes de acostarte), de lunes a viernes'
+    && JSON.stringify(P.proximoAviso(pausado, pb, H, '08:00')) === JSON.stringify({ cuando: 'el lunes 7', hora: '21:30', fecha: '2026-12-07' }),
+    '(36, 37) en pausa dice cuándo vuelve; el próximo recordatorio se salta la pausa y los días que no ha elegido');
+  check(P.faltaPara({ fecha: H, hora: '21:30' }, H, '19:15') === 'en 2 h 15 min' && P.faltaPara({ fecha: H, hora: '21:30' }, H, '21:00') === 'en 30 min' && P.faltaPara({ fecha: '2026-12-03', hora: '07:30' }, H, '21:00') === null,
+    '(100) lo que falta para el próximo, si es hoy');
+  // (35) la racha flexible y la pausa
+  const conDias = (fs, extra = {}) => ({ protocolos: [{ protocolo: 'luz-baja', activo: true, desde: '2026-11-20', ...extra }], hechos: fs.map((fecha) => ({ protocolo: 'luz-baja', fecha })) });
+  const seguidos = ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02'];
+  check(P.rachaDetalle(conDias(seguidos), 'luz-baja', H).n === 4 && JSON.stringify(P.rachaDetalle(conDias(['2026-11-29', '2026-11-30', '2026-12-02']), 'luz-baja', H)) === JSON.stringify({ n: 3, comodines: 1 })
+    && P.rachaDetalle(conDias(['2026-11-28', '2026-11-29', '2026-12-02']), 'luz-baja', H).n === 1
+    && P.rachaDetalle(conDias(['2026-11-28', '2026-11-29', '2026-12-02'], { pausa_desde: '2026-11-30', pausa_hasta: '2026-12-01' }), 'luz-baja', H).n === 3,
+    '(35, 36) la racha: un día suelto por semana no la rompe, dos seguidos sí, y los días en pausa no cuentan');
+  check(P.buscarProtocolos('pantallas').map((x) => x.id).join() === 'luz-tarde,luz-baja' && P.buscarProtocolos('MAÑANA').some((x) => x.id === 'luz-manana') && P.buscarProtocolos('', { sello: 'prometedora' }).map((x) => x.id).join() === 'luz-tarde'
+    && P.buscarProtocolos('', { activos: new Set(['luz-baja']) }).length === 1 && P.buscarProtocolos('xyzzy').length === 0, '(21) buscar sin tildes ni mayúsculas, en título, pasos y preguntas; filtros por sello y «solo los activados»');
+  // (26) el día flojo: los domingos nunca, el resto siempre
+  const doce = Array.from({ length: 84 }, (_, i) => { const d = new Date(Date.UTC(2026, 11, 1) - i * 864e5).toISOString().slice(0, 10); return d; }).filter((f) => new Date(`${f}T12:00:00Z`).getUTCDay() !== 0);
+  const flojo = P.diaFlojo(conDias(doce, { desde: '2026-09-01' }), 'luz-baja', H);
+  check(flojo?.dia === 7 && /^Los domingos lo marcas menos \(0 de \d+\)$/.test(flojo.texto) && P.diaFlojo(conDias(seguidos), 'luz-baja', H) === null, '(26) el día de la semana que se le escapa (solo con datos de sobra)');
+  const [lee2, pon2] = mem();
+  const veintiuno = conDias(Array.from({ length: 21 }, (_, i) => new Date(Date.UTC(2026, 11, 2) - i * 864e5).toISOString().slice(0, 10)), { desde: '2026-11-01' });
+  const l = P.logrosDe(veintiuno, 'luz-baja', H);
+  const n1 = P.logrosNuevos(veintiuno, 'luz-baja', H, lee2, pon2), n2 = P.logrosNuevos(veintiuno, 'luz-baja', H, lee2, pon2);
+  check(l.filter((x) => x.hecho).map((x) => x.id).join() === 'racha-7,racha-21,semana' && n1.map((x) => x.id).join() === 'racha-7,racha-21,semana' && n2.length === 0 && P.LOGROS.length === 5,
+    '(27) logros: 7, 21 y 66 días, semana perfecta y tres a la vez; cada uno se dice una vez');
+  const tresAct = { protocolos: ['luz-manana', 'luz-tarde', 'luz-baja'].map((protocolo) => ({ protocolo, activo: true, desde: '2026-11-16' })),
+    hechos: [...['2026-11-23', '2026-11-24', '2026-11-25'].map((fecha) => ({ protocolo: 'luz-baja', fecha })), { protocolo: 'luz-manana', fecha: '2026-11-24' }] };
+  const lunes = P.resumenSemanaPasada(tresAct, '2026-11-30');
+  check(lunes.hechos === 4 && lunes.posibles === 21 && lunes.mejor.id === 'luz-baja' && P.resumenSemanaPasada({ protocolos: [], hechos: [] }, H) === null, '(28) el resumen del lunes: la semana pasada entre todos y el mejor');
+  check(P.rachaTodos({ ...tresAct, hechos: ['2026-11-30', '2026-12-01'].flatMap((fecha) => ['luz-manana', 'luz-tarde', 'luz-baja'].map((protocolo) => ({ protocolo, fecha }))) }, H) === 2, '(138) los días seguidos haciendo todos');
+  const ics = P.icsProtocolo(pb, { aviso: '21:30', dias: [1, 3] }, H);
+  check(/DTSTART;TZID=Europe\/Madrid:20261202T213000/.test(ics) && /RRULE:FREQ=WEEKLY;BYDAY=MO,WE/.test(ics) && /BEGIN:VALARM/.test(ics) && /\r\n$/.test(ics) && /RRULE:FREQ=DAILY\r\n/.test(P.icsProtocolo(pb, { aviso: '21:30' }, H))
+    && P.icsProtocolo(pb, { aviso: null }, H) === null, '(29) el recordatorio para el calendario del móvil (.ics), cada día o los que eligió');
+  check(P.enlaceProtocolo('luz-baja', 'https://app.fbe/') === 'https://app.fbe/#protocolo/luz-baja' && P.protocoloDeRuta('#protocolo/luz-baja') === 'luz-baja' && P.protocoloDeRuta('#protocolo/no-existe') === null
+    && P.textoRecomendar(pb, 'https://app.fbe/') === 'Te recomiendo el protocolo «Luz baja por la noche»: luces bajas y menos pantalla antes de dormir. Lo tienes aquí: https://app.fbe/#protocolo/luz-baja',
+    '(23, 24) el enlace directo a cada protocolo y el mensaje del coach que lo recomienda');
+  const [lee3, pon3] = mem();
+  check(P.alternarProbar('luz-baja', lee3, pon3).join() === 'luz-baja' && P.paraProbar(lee3).join() === 'luz-baja' && P.alternarProbar('luz-baja', lee3, pon3).length === 0 && P.paraProbar(() => { throw new Error('x'); }).length === 0,
+    '(31) «Lo quiero probar», en el móvil (y sin almacenamiento no se rompe)');
+  const ck = [{ semana_inicio: '2026-11-16', horas_sueno: '6-7', energia: 3 }, { semana_inicio: '2026-11-30', horas_sueno: '7-8', energia: 4 }, { semana_inicio: '2026-12-07', horas_sueno: '7-8', energia: 3 }];
+  const ms = P.meSirve(ck, '2026-12-01');
+  check(ms.filas[0].antes === 6.5 && ms.filas[0].despues === 7.5 && ms.filas[1].despues === 3.5 && P.meSirve(ck.slice(0, 2), '2026-12-01') === null && P.meSirve([], '2026-12-01') === null,
+    '(22) ¿Me sirve?: el sueño y la energía de sus check-ins, antes y después (solo con datos de los dos lados)');
+  const [lee4, pon4] = mem();
+  P.ponerEnCola({ id: 'luz-baja', fecha: H, hecho: true }, lee4, pon4); P.ponerEnCola({ id: 'luz-baja', fecha: H, hecho: false }, lee4, pon4);
+  const cola = P.leerCola(lee4);
+  check(cola.length === 1 && cola[0].hecho === false && P.conCola({ protocolos: [], hechos: [{ protocolo: 'luz-baja', fecha: H }] }, cola).hechos.length === 0 && P.esFalloDeRed(new TypeError('Failed to fetch')) && !P.esFalloDeRed(new Error('Solo se anota')),
+    '(32) lo marcado sin conexión se guarda en el móvil (lo último que hizo con cada día) y se ve encima de lo de la base');
+  check(P.animoRacha(1) === 'Buen comienzo' && P.animoRacha(7) === 'Vas en racha' && P.animoRacha(66) === 'Ya es un hábito' && P.animoRacha(0) === null && P.nivelLlama(21) === 4 && P.nivelLlama(2) === 1,
+    '(106, 91) la frase de ánimo y el tamaño de la llama según la racha');
+  check(P.PROTOCOLOS.every((x) => x.momento && x.dura && x.cifra?.length === 3 && P.MOMENTOS[x.momento]) && P.PROTOCOLOS.every((x) => P.minutosLectura(x) >= 1 && P.minutosLectura(x) <= 5)
+    && P.cieloDe('07:00') === 'manana' && P.cieloDe('16:00') === 'tarde' && P.cieloDe('22:00') === 'noche' && P.cieloDe('04:00') === 'noche', '(72, 73, 88, 111, 51) momento, cuánto lleva, su cifra, lo que se tarda en leer y el cielo según la hora');
+  check(P.anteriorProtocolo(P.protocoloPorId('luz-manana')).id === 'luz-baja' && P.anioFuente('Gooley JJ 2011') === '2011' && P.tipoFuente('Singh S. (revisión Cochrane)', '') === 'revision' && P.tipoFuente('Brown TM', 'Recomendaciones de luz') === 'consenso'
+    && JSON.stringify(P.trozosConCifras('Unos 10-15 minutos; más')) === JSON.stringify(['Unos ', ['10-15 minutos'], '; más']) && P.iconoPaso('Pantallas con el brillo al mínimo') === 'movil',
+    '(124, 117, 108, 109) el anterior, el año y el tipo de cada fuente, las cifras de los pasos y su icono');
+  const equipo = [{ atleta_id: 'a', nombre: 'Ana', protocolos: [{ protocolo: 'luz-baja', activo: true, desde: '2026-11-20' }], hechos: [{ protocolo: 'luz-baja', fecha: '2026-11-26' }] },
+    { atleta_id: 'b', nombre: 'Bea', protocolos: [{ protocolo: 'luz-baja', activo: true, desde: '2026-11-20', pausa_desde: '2026-11-30', pausa_hasta: '2026-12-04' }], hechos: [] },
+    { atleta_id: 'c', nombre: 'Carlos', protocolos: [{ protocolo: 'luz-baja', activo: true, desde: '2026-11-30' }], hechos: [] }];
+  check(P.sinMarcar(equipo, H).map((x) => x.atleta.nombre).join() === 'Ana', '(40) en Revisar: los que llevan 5 días sin marcar (ni los que están en pausa ni los recién activados)');
+  // En las pantallas
+  const jsx = lee('web/src/ui/Protocolos.jsx'), hoy = lee('web/src/ui/TarjetaProtocolos.jsx'), coach = lee('web/src/ui/coach/ProtocolosCoach.jsx'), rev = lee('web/src/ui/coach/ProtocolosRevisar.jsx');
+  check(jsx.includes('alPedirProtocolo') && lee('web/src/ui/atleta/AtletaApp.jsx').includes("h.startsWith('protocolo/')") && lee('web/src/ui/Enlaces.jsx').includes('Abrir el protocolo en la app')
+    && coach.includes('textoRecomendar') && rev.includes('sinMarcar') && lee('web/src/ui/coach/Revisar.jsx').includes("import('./ProtocolosRevisar.jsx')") && hoy.includes('marcarConCola') && hoy.includes('vaciarCola')
+    && jsx.includes('hablar(t, { forzar: true })') && jsx.includes('aria-live="polite"') && jsx.includes(`'Elige uno y léelo'`) && jsx.includes('pausarProtocolo') && jsx.includes('diasProtocolo') && jsx.includes('notaProtocolo'),
+    '(21-40) en la app: el enlace directo, abrirlo desde el chat, recomendar, Revisar aparte, sin conexión, escuchar, el lector de pantalla, el primer uso, pausar, los días y la nota');
+  // Cada mejora, con su número en el código (comentarios de las pantallas y del CSS)
+  const comentarios = [jsx, hoy, coach, rev, lee('web/src/protocolos.css')].join('\n').match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g).join(' ');
+  const nums = new Set((comentarios.match(/\b\d{2,3}\b/g) || []).map(Number));
+  const faltan = Array.from({ length: 130 }, (_, i) => i + 21).filter((n) => !(n > 40 && n < 51) && !nums.has(n));
+  const css = lee('web/src/protocolos.css');
+  check(!faltan.length && !/@keyframes prot-/.test(css) && !/\bsvg\s*\{/.test(css.slice(css.indexOf('OTRAS MEJORAS'))), `cada una de las 120, con su número en el código; sin animaciones nuevas${faltan.length ? ` (faltan: ${faltan.join(', ')})` : ''}`);
 }
 
 console.log('\nEn la demo: activarlo, marcarlo, quitarlo');

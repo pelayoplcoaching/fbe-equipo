@@ -37,6 +37,9 @@ import { AudiosSinEscuchar } from './RevisionTodo.jsx';
 import { Linea } from './RevisionProgreso.jsx';
 import { textoCardio } from '../../logica/cardio.js';
 import { HojaProgramar } from './RevisionTodo.jsx';
+import { perezoso } from '../perezoso.jsx';
+// (protocolos, 39-40) quién lleva 5 días sin marcar uno y la vista por protocolo: se carga aparte (migración 117)
+const ProtocolosRevisar = perezoso(() => import('./ProtocolosRevisar.jsx'), 'ProtocolosRevisar', { mientras: null });
 
 // «Deshacer» en el aviso: vuelve a dejarlo pendiente
 // (los botones cuya acción tiene «Deshacer» llevan data-deshacer: solo esos se pueden pulsar deslizando la tarjeta)
@@ -525,6 +528,7 @@ export function Revisar({ bandeja, abrirAtleta }) {
           </button>
         )}
         {filtro === 'todo' && <Reserva id="revisar-variantes"><VariantesPorRevisar abrirAtleta={abrirAtleta} /></Reserva>}
+        {filtro === 'todo' && !verPospuestas && <ProtocolosRevisar abrirAtleta={abrirAtleta} />}
         {/* v0.57: los vídeos por revisar, uno detrás de otro */}
         {conVideos && (filtro === 'todo' || filtro === 'videos') && (
           <button type="button" class="btn btn-peq revisar-seguidos" onClick={() => setSeguidos(true)} aria-haspopup="dialog">

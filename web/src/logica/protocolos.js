@@ -395,17 +395,19 @@ export function textoDias(dias) {
 }
 // El recordatorio, con sus días y su pausa («Recordatorio a las 21:30 (…), de lunes a viernes»; «En pausa hasta el 12 dic»)
 export function textoAviso(st, protocolo, hoy) {
-  if (st?.enPausa) return `En pausa hasta el ${fechaCorta(st.pausa.hasta)}`;
+  if (st?.enPausa) return textoPausa(st.pausa);
   const t = textoRecordatorio(st?.aviso, protocolo), d = st?.aviso ? textoDias(st.dias) : null;
   return d ? `${t}, ${d}` : t;
 }
 const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 export const fechaCorta = (iso) => `${Number(iso.slice(8))} ${MESES_C[Number(iso.slice(5, 7)) - 1]}`;
+// (36) En pausa: el día que vuelve (el siguiente al último de la pausa)
+export const textoPausa = (pausa) => `En pausa: vuelve el ${fechaCorta(sumarDias(pausa.hasta, 1))}`;
 // (36) Las pausas que se ofrecen: hasta mañana, una semana o dos (o un día que elija, como mucho 60)
 export const PAUSAS = [[1, 'Hasta mañana'], [7, 'Una semana'], [14, 'Dos semanas']];
 
 // (21) Buscar: sin tildes, en el título, la frase, los pasos y las preguntas; y los filtros (sello y «Solo los activados»)
-const llano = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const llano = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export function buscarProtocolos(q, { sello = null, activos = null } = {}, lista = PROTOCOLOS) {
   const palabras = llano(q).split(/\s+/).filter((x) => x.length > 1);
   return lista.filter((p) => (!sello || p.sello === sello) && (!activos || activos.has(p.id))
@@ -540,4 +542,76 @@ export function sinMarcar(equipo, hoy, dias = 5, lista = PROTOCOLOS) {
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------- (2/12/2026) datos nuevos para las 100 de belleza
+// (73) el momento del día, (72) cuánto lleva (de sus propios pasos) y (111) su cifra destacada (de sus fuentes)
+const EXTRA = {
+  'luz-manana': { momento: 'manana', dura: '5-30 min', cifra: ['10 veces', 'Dentro de casa suele haber al menos diez veces menos luz que fuera, incluso nublado.', 'Brown 2022'] },
+  'luz-tarde': { momento: 'tarde', dura: '10-15 min', cifra: ['60-70 %', 'Con poca luz durante el día, la misma luz mueve el reloj interno un 60-70 % más.', 'Chang 2011'] },
+  'luz-baja': { momento: 'noche', dura: '2-3 h antes de dormir', cifra: ['99 de 100', 'La luz normal de casa antes de dormir retrasó la melatonina en 99 de cada 100 personas.', 'Gooley 2011'] },
+};
+for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
+// (82) qué quiere decir cada sello
+export const ESCALA_SELLOS = [
+  ['solida', 'Estudios en personas, bien hechos, que apuntan a lo mismo.'],
+  ['prometedora', 'Hay estudios a favor, pero pocos, pequeños o de pocos días.'],
+  ['debil', 'Poca evidencia: va solo como orientación.'],
+];
+// (51, 62, 105, 133) el cielo según la hora (en Madrid): de noche hasta las 6, de mañana hasta las 13, de tarde hasta las 20:30
+export function cieloDe(hora) { const m = aMin(hora) ?? 720; return m < 360 || m >= 1230 ? 'noche' : m < 780 ? 'manana' : 'tarde'; }
+// (52) la ilustración de la portada según la hora; sin la de esa hora, la de siempre
+export const IMG_CIELO = { manana: 'protocolos-manana', tarde: 'protocolos-tarde', noche: 'protocolos-noche' };
+// (124) el anterior de su sección, dando la vuelta
+export function anteriorProtocolo(p, lista = PROTOCOLOS) {
+  const l = protocolosDe(p.seccion, lista);
+  if (l.length < 2) return null;
+  return l[(l.findIndex((x) => x.id === p.id) - 1 + l.length) % l.length];
+}
+// (91) el tamaño de la llama según la racha: 1, 3, 7, 21 y 66
+export const nivelLlama = (n) => (n >= 66 ? 5 : n >= 21 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0);
+// (99) los últimos 7 días frente a los 7 de antes (los posibles: desde que lo activó y sin pausas)
+export function frenteSemanaPasada(datos, id, hoy) {
+  const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false);
+  if (!fila?.desde || fila.desde > sumarDias(hoy, -7)) return null;
+  const hs = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
+  const cuenta = (a) => Array.from({ length: 7 }, (_, i) => sumarDias(hoy, -a - i)).filter((f) => hs.has(f)).length;
+  const d = cuenta(0) - cuenta(7);
+  return { d, texto: d === 0 ? 'Igual que la semana pasada' : `${d > 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'día' : 'días'} frente a la semana pasada` };
+}
+// (138) cuántos días seguidos ha hecho todos los que tenía activos ese día (sin contar hoy si aún le queda alguno)
+export function rachaTodos(datos, hoy, lista = PROTOCOLOS) {
+  const act = activosDe(datos, lista);
+  if (act.length < 2) return 0;
+  const hs = new Set((datos?.hechos || []).map((h) => `${h.protocolo}|${h.fecha}`));
+  const todos = (f) => { const t = act.filter(({ fila }) => fila.desde && fila.desde <= f && !enPausa(fila, f)); return t.length >= 2 && t.every(({ protocolo: p }) => hs.has(`${p.id}|${f}`)); };
+  let f = todos(hoy) ? hoy : sumarDias(hoy, -1), n = 0;
+  while (todos(f) && n < 400) { n++; f = sumarDias(f, -1); }
+  return n;
+}
+// (117) el año de una fuente y su tipo (revisión, consenso o estudio), de su cita y de lo que dice
+export const anioFuente = (cita) => (/\b(19|20)\d{2}\b/.exec(cita) || [''])[0];
+export const tipoFuente = (cita, que) => (/revisi|cochrane|metaan/i.test(`${cita} ${que}`) ? 'revision' : /recomendaci|consenso/i.test(`${cita} ${que}`) ? 'consenso' : 'estudio');
+export const TIPOS_FUENTE = { revision: ['Revisión', 'documento'], consenso: ['Consenso', 'equipo'], estudio: ['Estudio', 'enfoque'] };
+// (108) las cifras de un paso, sueltas para ponerlas en negrita: «Unos 5-10 minutos» → ['Unos ', ['5-10 minutos'], '']
+export function trozosConCifras(t) {
+  const out = []; let i = 0;
+  for (const m of String(t).matchAll(/\d+(?:[.,]\d+)?(?:\s?-\s?\d+(?:[.,]\d+)?)?(?:\s?(?:minutos|minuto|min|horas|hora|h|%|lux)\b|\s?%)?/g)) {
+    if (m.index > i) out.push(t.slice(i, m.index));
+    out.push([m[0]]); i = m.index + m[0].length;
+  }
+  if (i < t.length) out.push(t.slice(i));
+  return out;
+}
+// (109) un icono para cada paso, según de qué va
+export function iconoPaso(t) {
+  const s = llano(t);
+  if (/pantalla|movil|brillo/.test(s)) return 'movil';
+  if (/dormitorio|oscur|dormir|acostarte/.test(s)) return 'luna';
+  if (/camina|andando|perro|vuelta|entrenas|pasos/.test(s)) return 'pasos';
+  if (/gafas|lentillas/.test(s)) return 'ojo';
+  if (/minutos|hora|rato/.test(s)) return 'reloj';
+  if (/papel|lees/.test(s)) return 'documento';
+  if (/sol|cielo|luz|fuera|lampara/.test(s)) return 'sol';
+  return 'pasos';
 }

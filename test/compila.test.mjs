@@ -87,8 +87,12 @@ import { readFileSync } from 'node:fs';
 // Avisos, sus dos funciones de consulta en la lista de las que no vacían lo recordado, guardar las preferencias sin
 // «protocolos» en una base sin la 115 (ahora en un bucle, para los tres avisos nuevos) y sus datos en «Descargar mis
 // datos». Unos 0,9 KB, 0,1 comprimidos. Estilos, igual: 929; las reglas nuevas llevan :not(#n) y van con su trozo)
+// (protocolos, otras 20 + 100 mejoras y migración 117: código a 1778 KB y 608 comprimido, a propósito. Todo lo de la pantalla,
+// la tarjeta de Hoy, la ficha del coach y Revisar va en sus trozos; en el arranque quedan: la versión de la política con o sin
+// la 117 y sus dos funciones de consulta (datos/api.js), el enlace directo #protocolo/<id> (al abrir la app y con ella
+// abierta) y abrir dentro de la app ese enlace cuando llega por el chat. Unos 1,4 KB, 0,4 comprimidos. Estilos, igual: 929)
 const PRESUPUESTO = {
-  js: { crudo: 1777, gz: 607 },
+  js: { crudo: 1778, gz: 608 },
   css: { crudo: 929, gz: 164 },
 };
 
