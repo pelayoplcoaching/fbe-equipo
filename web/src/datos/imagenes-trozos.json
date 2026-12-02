@@ -1073,5 +1073,245 @@
       "1080": "imagenes/protocolos/protocolo-descanso-desvelo-1080.fa6a8c2a.webp"
     },
     "color": "#443568"
+  },
+  "protocolo-suplementos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-240.bff5440c.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-720.ea3af90c.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-1080.4fe7f220.webp"
+    },
+    "color": "#593c57"
+  },
+  "protocolo-suplementos-uno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-uno-240.264c74a1.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-uno-720.3d27e224.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-uno-1080.a207211a.webp"
+    },
+    "color": "#40315e"
+  },
+  "protocolo-suplementos-kiwi": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-kiwi-240.fc2c496f.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-kiwi-720.df56a5b1.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-kiwi-1080.aa7f98e9.webp"
+    },
+    "color": "#523b50"
+  },
+  "protocolo-suplementos-receta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-receta-240.ee53f5bf.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-receta-720.1c870a55.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-receta-1080.0f95a48e.webp"
+    },
+    "color": "#654b6b"
+  },
+  "protocolo-cafe": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-240.a503799b.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-720.93d169d6.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-1080.8304c010.webp"
+    },
+    "color": "#5f4664"
+  },
+  "protocolo-cafe-bebidas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-bebidas-240.f886df82.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-bebidas-720.413e47de.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-bebidas-1080.7ef82b02.webp"
+    },
+    "color": "#63445a"
+  },
+  "protocolo-cafe-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-reloj-240.d8ebbf10.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-reloj-720.9d0b40be.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-reloj-1080.133e4a04.webp"
+    },
+    "color": "#4b335f"
+  },
+  "protocolo-cafe-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-tarde-240.8511fe46.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-tarde-720.5fef166b.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-tarde-1080.ed048271.webp"
+    },
+    "color": "#5c3e54"
+  },
+  "protocolo-alcohol": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-240.7902abd2.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-720.01cf59f6.webp",
+      "1080": "imagenes/protocolos/protocolo-alcohol-1080.bc69613c.webp"
+    },
+    "color": "#553b56"
+  },
+  "protocolo-alcohol-tranquila": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-tranquila-240.4633dbd6.webp",
+      "480": "imagenes/protocolos/protocolo-alcohol-tranquila-480.c0568d99.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-tranquila-720.685cd64a.webp"
+    },
+    "color": "#543d64"
+  },
+  "protocolo-alcohol-revuelta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-revuelta-240.39258dff.webp",
+      "480": "imagenes/protocolos/protocolo-alcohol-revuelta-480.d7f883f5.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-revuelta-720.6dbd33d6.webp"
+    },
+    "color": "#553c69"
+  },
+  "protocolo-alcohol-agua": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-agua-240.24b530eb.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-agua-720.03f63add.webp",
+      "1080": "imagenes/protocolos/protocolo-alcohol-agua-1080.ce81c442.webp"
+    },
+    "color": "#604157"
+  },
+  "protocolo-pantallas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pantallas-240.b1746b63.webp",
+      "720": "imagenes/protocolos/protocolo-pantallas-720.93dda4df.webp",
+      "1080": "imagenes/protocolos/protocolo-pantallas-1080.ee31dc6f.webp"
+    },
+    "color": "#573a46"
+  },
+  "protocolo-pantallas-despertador": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pantallas-despertador-240.a035afd8.webp",
+      "720": "imagenes/protocolos/protocolo-pantallas-despertador-720.265a1dae.webp",
+      "1080": "imagenes/protocolos/protocolo-pantallas-despertador-1080.30d8a549.webp"
+    },
+    "color": "#64404c"
+  },
+  "protocolo-pantallas-dormitorio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pantallas-dormitorio-240.02232fd6.webp",
+      "720": "imagenes/protocolos/protocolo-pantallas-dormitorio-720.8bd6908b.webp",
+      "1080": "imagenes/protocolos/protocolo-pantallas-dormitorio-1080.9829198b.webp"
+    },
+    "color": "#533b5b"
+  },
+  "protocolo-viaje": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-240.b21afd35.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-720.b3346856.webp",
+      "1080": "imagenes/protocolos/protocolo-viaje-1080.e0cc1f18.webp"
+    },
+    "color": "#5d3d65"
+  },
+  "protocolo-viaje-este": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-este-240.21e4f308.webp",
+      "480": "imagenes/protocolos/protocolo-viaje-este-480.a4df8858.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-este-720.4e4ae1ec.webp"
+    },
+    "color": "#7f5b6b"
+  },
+  "protocolo-viaje-oeste": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-oeste-240.89d82d66.webp",
+      "480": "imagenes/protocolos/protocolo-viaje-oeste-480.ac503151.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-oeste-720.62fea5bf.webp"
+    },
+    "color": "#80585e"
+  },
+  "protocolo-viaje-gafas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-gafas-240.876844b7.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-gafas-720.1c2c3496.webp",
+      "1080": "imagenes/protocolos/protocolo-viaje-gafas-1080.4d353641.webp"
+    },
+    "color": "#734f5b"
+  },
+  "protocolo-viaje-cena": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-cena-240.bb67bdad.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-cena-720.cc0adb8f.webp",
+      "1080": "imagenes/protocolos/protocolo-viaje-cena-1080.08b64bc6.webp"
+    },
+    "color": "#754c51"
   }
 }
