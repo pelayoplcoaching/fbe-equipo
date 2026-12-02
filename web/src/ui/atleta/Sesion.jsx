@@ -119,6 +119,7 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
+import { tecnicasDe } from '../../logica/tecnicas.js';
 
 // (belleza 164) el «después» de cada tipo de sesión para el resumen: su lista viaja con la sesión (datos/imagenes-trozos.json),
 // no con el arranque
@@ -1242,6 +1243,9 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
   const { atleta, propio, aviso } = useApp();
   const [hoja, setHoja] = useState(null); // tecnica | cambiar | historial | aproximacion
   const [editandoNota, setEditandoNota] = useState(false);
+  // (2/12/2026) la técnica de la última serie y la superserie, con su ficha
+  const tecnicas = tecnicasDe(e);
+  const [fichaTec, setFichaTec] = useState(null);
   // (FBE Esencial) quien va por su cuenta lee el esfuerzo como en la guía («Te sobran 4-5»); la plancha va por tiempo (y si
   // cambió a una alternativa, cuenta la alternativa)
   const sobran = esPorSuCuenta(atleta);
@@ -1408,9 +1412,18 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {lugar && <p class="cambio-lugar"><span>Cambiado por tu material. Lo que apuntes queda como {ej.nombre}.</span><button class="btn-texto" onClick={deshacerLugar}><Icono n="reiniciar" /> Deshacer</button></p>}
           {sinMaterial && <p class="cambio-lugar"><span>{sobran ? 'No hay una alternativa marcada que puedas hacer con tu material. Hazlo como puedas o cámbialo tú.' : 'Tu coach no ha marcado una alternativa que puedas hacer con tu material. Hazlo como puedas, cámbialo tú o coméntaselo.'}</span></p>}
           {coach?.lista?.length > 0 && <LoQueTeDijo coach={coach} nombre={ej.nombre} />}
-          {(e.notas_coach || e.prioridad === 'muy_baja' || planchaConPeso) && (
+          {(e.notas_coach || e.prioridad === 'muy_baja' || planchaConPeso || tecnicas.length > 0) && (
             <div class="ejercicio-extra">
               {e.notas_coach && <p><strong>Nota: </strong><TextoConEnlaces texto={e.notas_coach} como="span" /></p>}
+              {tecnicas.length > 0 && (
+                <p class="fila-envolver tec-fila">
+                  {tecnicas.map((t) => (
+                    <button key={t.id} type="button" class="chip tec-chip" data-tec={t.id} onClick={() => setFichaTec(t)} aria-label={`Qué es: ${t.nombre}`}>
+                      <Icono n="info" width={14} height={14} />{t.ultima ? `Última serie: ${t.nombre.toLocaleLowerCase('es')}` : t.nombre}
+                    </button>
+                  ))}
+                </p>
+              )}
               {planchaConPeso && <p><strong>Con peso: </strong>un disco en la parte alta de la espalda (que te lo coloque alguien) o un chaleco con lastre. Si no puedes, hazla más difícil, con los codos más adelantados o un pie en el aire, y apunta 0 kg.</p>}
               {e.prioridad === 'muy_baja' && <p>Si vas justo de tiempo, este es el que puedes saltarte.</p>}
             </div>
@@ -1506,6 +1519,15 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
         </Hoja>
       )}
       {hoja === 'tecnica' && <Tecnica ej={ej} alCerrar={() => setHoja(null)} />}
+      {fichaTec && (
+        <Hoja titulo={fichaTec.nombre} alCerrar={() => setFichaTec(null)}>
+          <div class="pila tec-ficha" data-tec={fichaTec.id}>
+            {hayImagen(fichaTec.imagen) && <span style="display:block;overflow:hidden;border-radius:14px"><Imagen id={fichaTec.imagen} clase="tec-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>}
+            {fichaTec.ultima && <p class="peq secundario">Solo en la última serie de este ejercicio.</p>}
+            <p>{fichaTec.texto}</p>
+          </div>
+        </Hoja>
+      )}
       {hoja === 'descanso' && <ElegirDescanso nombre={ej.nombre} propio={descansoPropio} defecto={descansoDefecto}
         alElegir={(seg) => { elegirDescanso(seg); setHoja(null); }} alCerrar={() => setHoja(null)} />}
       {hoja === 'cambiar' && <Cambiar e={e} actual={ej} sesionId={sesionId} alCerrar={() => setHoja(null)} alElegir={(x, o) => { cambiar(x, o); setHoja(null); }} />}

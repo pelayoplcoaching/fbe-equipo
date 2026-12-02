@@ -9421,5 +9421,16 @@
       "1440": "imagenes/bienvenida/cuanto-tiempo-1440.d40c11bb.webp"
     },
     "color": "#402b53"
+  },
+  "tri-patada-polea": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/tri-patada-polea-192.c9e0cdca.webp",
+      "512": "imagenes/ejercicio/tri-patada-polea-512.56aeb9ff.webp"
+    },
+    "color": "#423269"
   }
 }
