@@ -310,8 +310,13 @@ export async function probarVideos061({ navegador, check, base = 'http://localho
     // ---------------------------------------------------------------- 17. El informe del mes
     const chips = p.locator('.informes-mes .selector-chips button');
     await chips.first().waitFor();
-    const nombreMes = (await chips.first().textContent()).trim();
-    await chips.first().click();
+    // (2/12/2026) Los vídeos revisados de Carlos son de hace 2 y 3 días: los días 1 y 2 de cada mes caen en el mes anterior,
+    // así que se abre el informe de su mes (antes, el primero de la lista, que esos días no los tiene y la prueba fallaba)
+    const f2 = new Date(); f2.setDate(f2.getDate() - 2);
+    const { textoMes } = await import('../web/src/logica/informeTecnica.js');
+    const chip = chips.filter({ hasText: textoMes(`${f2.getFullYear()}-${String(f2.getMonth() + 1).padStart(2, '0')}`) }).first();
+    const nombreMes = (await chip.textContent()).trim();
+    await chip.click();
     const inf = p.getByRole('dialog', { name: `Informe de técnica · ${nombreMes}` });
     await inf.locator('.informe-cifras').waitFor({ timeout: 15000 });
     const textoInf = await inf.textContent();
