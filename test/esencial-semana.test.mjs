@@ -1,7 +1,8 @@
 // FBE Esencial, tanda 3 (logica/esencial-semana.js): qué toca preparar al abrir la app y desde qué lunes, y cómo sube la
 // plancha (su regla: hasta 50 s; después, peso).
 import { siguientePaso, planchaSiguiente, planchaDeLaSemana, semanaDesdePropuesta, PLANCHA } from '../web/src/logica/esencial-semana.js';
-import { NOVATO_2, filasPrimeras4, NOMBRE_NOVATO_2 } from '../web/src/logica/esencial-plantilla.js';
+import { NOVATO_2, filasNovato3, NOMBRE_NOVATO_2, PRESS_HOMBROS } from '../web/src/logica/esencial-plantilla.js';
+import { faltanMovimientos } from '../web/src/logica/seleccion.js';
 import { crearBackendMemoria } from '../web/src/datos/backend-memoria.js';
 import { semillaDemo } from '../web/src/datos/semilla-demo.js';
 import { crearApi } from '../web/src/datos/api.js';
@@ -24,8 +25,12 @@ let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 
 console.log('La plantilla de la semana 5 (propuesta)');
-const f = filasPrimeras4(NOVATO_2);
-check(f.length === 1 && f[0].sesiones.length === 2 && f[0].sesiones.every((s) => s.ejercicios.length === 5), 'una semana, dos días iguales, los cinco ejercicios');
+const f = filasNovato3(NOVATO_2);
+check(f.length === 1 && f[0].sesiones.length === 2 && f[0].sesiones.every((s) => s.ejercicios.length === 5), 'una semana, dos días, cinco ejercicios cada uno');
+// (3/12/2026, capítulo de selección, migración 121) el día 2: press de hombros y remo en lugar del press de pecho y el jalón
+check(f[0].sesiones[1].ejercicios.map((e) => e.nombre).join('|') === ['Prensa de piernas', 'Peso muerto rumano con mancuernas', PRESS_HOMBROS, 'Remo en máquina', 'Plancha abdominal'].join('|')
+  && faltanMovimientos(f[0].sesiones.flatMap((s) => s.ejercicios)).length === 0 && faltanMovimientos(filasNovato3()[0].sesiones.flatMap((s) => s.ejercicios)).length === 0,
+  'el día 2 cambia el press de pecho por press de hombros y el jalón por remo: las dos de novato cubren los seis movimientos');
 check(f[0].sesiones[0].ejercicios.map((e) => e.series).join() === '3,3,3,3,2' && f[0].sesiones[0].ejercicios.slice(0, 4).every((e) => e.rir_objetivo === 2 && e.reps_min === 10 && e.reps_max === 12),
   'tres series en los cuatro primeros, 10-12, te sobran 2');
 check(f[0].sesiones[0].ejercicios[4].por_tiempo && f[0].sesiones[0].ejercicios[4].reps_min === 40 && f[0].sesiones[0].ejercicios[4].reps_max === 50, 'la plancha, 2 × 40-50 s');

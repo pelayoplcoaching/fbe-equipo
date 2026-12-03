@@ -4,8 +4,9 @@ import { Fragment } from 'preact';
 import { useApp, useCarga, useUnaVez, Hoja, Icono, Segmentos, Grafica } from '../comunes.jsx';
 import { avisosFicha, filasFicha, plantillasSugeridas, textoSerie } from '../../logica/cuestionario-ficha.js';
 import { DIAS, HORAS, BASICOS } from '../../logica/cuestionario-inicial.js';
-// (las 15 fichas de «Entrenar con cabeza»: el marco y las 14; la 15.ª, del 3/12/2026)
-const TOTAL_CONCEPTOS = 15;
+// (las fichas de «Entrenar con cabeza», con el marco: el número va escrito para no cargar aquí sus textos; test/conceptos.test.mjs
+// comprueba que coincide con las que hay)
+const TOTAL_CONCEPTOS = 16;
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, OTRAS, ZONAS_LESION, LIMITA, RESULTADO_COACH, nombre, resumenCuestionario, conSalud, objetivosDe, textoObjetivos } from '../../logica/cuestionario.js';
 import { APARTADOS_CHECKIN, TIPOS_PREGUNTA, serieRespuestas } from '../../logica/preguntas.js';
 import { fechaCuando, pendiente } from '../atleta/Cuestionario.jsx';

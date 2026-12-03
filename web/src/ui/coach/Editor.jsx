@@ -1,3 +1,4 @@
+import { movimientoDe, nombreMovimiento, textoTeFalta, faltanEnSemana } from '../../logica/seleccion.js';
 import { AyudaFicha } from '../Guias.jsx';
 import { enlacesFichas, todasLasFichas } from '../../datos/guias.js';
 import { lunesDe as lunesDeGuias, sumarDias as sumarDiasGuias, hoyISO as hoyGuias } from '../../logica/fechas.js';
@@ -375,7 +376,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   function pedirPublicar(w, sesionesW, activar) {
     const avisos = revisarSemana({ sesiones: sesionesW, pautas: dRef.current.pautas, previas, nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])), foco: w.foco,
       evitados: evitadosAtleta.datos || {}, grupos: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, (e.grupos_musculares || []).slice(0, 1)])), nombresGrupo: NOMBRE_GRUPO,
-      anteriores: w.id === semana?.id && !bloque.es_plantilla ? sesionesAnt.flatMap((x) => dRef.current.pautas[x.id] || []) : [] });
+      anteriores: w.id === semana?.id && !bloque.es_plantilla ? sesionesAnt.flatMap((x) => dRef.current.pautas[x.id] || []) : [],
+      ejercicios: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e])) });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }
@@ -645,7 +647,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
           aviso(nuevas.length === 1 ? `Semana ${nuevas[0].numero} preparada, en borrador` : `Semanas ${nuevas.map((w) => w.numero).join(', ')} preparadas, en borrador: revísalas y publícalas`);
         }
       }} />}
-      {elegir && <ElegirEjercicio biblioteca={biblioteca} conOrden usos={usosEnBloque(d)} evitados={evitadosAtleta.datos || {}} alCerrar={() => setElegir(null)} alElegir={async (ej) => {
+      {elegir && <ElegirEjercicio biblioteca={biblioteca} conOrden usos={usosEnBloque(d)} evitados={evitadosAtleta.datos || {}}
+        faltan={faltanEnSemana(sesiones.flatMap((x) => d.pautas[x.id] || []).map((p) => ejercicios[p.ejercicio_id]).filter(Boolean))} alCerrar={() => setElegir(null)} alElegir={async (ej) => {
         const { sesionId, pautaId } = elegir;
         setElegir(null);
         const ev = (evitadosAtleta.datos || {})[ej.id];
@@ -1489,7 +1492,9 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
   );
 }
 
-export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {}, varios = false, alElegirVarios = null, conOrden = false, usos = {} }) {
+// (3/12/2026, capítulo de selección) faltan: los movimientos básicos que no tiene la semana; sin buscar ni filtrar, los de
+// ese movimiento salen arriba, con «Te falta un…». Cada ejercicio dice su movimiento.
+export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {}, varios = false, alElegirVarios = null, conOrden = false, usos = {}, faltan = [] }) {
   const { api, aviso } = useApp();
   const [marcados, setMarcados] = useState([]); // (v0.184) varios de una vez: los marcados, en el orden en que se marcan
   const [q, setQ] = useState('');
@@ -1503,7 +1508,9 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
     .filter((e) => !q || normal(e.nombre).includes(normal(q)));
   const ordenada = conOrden ? ordenBuscador(filtrada, { recientes, usos }) : filtrada.map((e) => ({ ejercicio: e, marca: null }));
   const marcaDe = Object.fromEntries(ordenada.map((x) => [x.ejercicio.id, x.marca]));
-  const lista = ordenada.map((x) => x.ejercicio);
+  const falta = !q.trim() && !grupo ? (faltan || []).filter(Boolean) : [];
+  const puesto = (e) => { const i = falta.indexOf(movimientoDe(e)); return i < 0 ? falta.length : i; };
+  const lista = ordenada.map((x, i) => ({ e: x.ejercicio, i, p: puesto(x.ejercicio) })).sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.e);
   return (
     <Hoja titulo="Elegir ejercicio" alCerrar={alCerrar} ancho={640}>
       <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" aria-label="Buscar ejercicio" placeholder="Buscar en tu biblioteca" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
@@ -1511,6 +1518,7 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
         <button aria-pressed={!grupo ? 'true' : 'false'} onClick={() => setGrupo(null)}>Todos</button>
         {GRUPOS.map(([g, n]) => <button key={g} aria-pressed={grupo === g ? 'true' : 'false'} onClick={() => setGrupo(g)}>{n}</button>)}
       </div>
+      {falta.length > 0 && <p class="peq secundario">{falta.map(textoTeFalta).join('. ')}.</p>}
       {biblioteca.cargando ? <Cargando /> : (
         <div class="lista-elegir">
           {lista.slice(0, 80).map((e) => (
@@ -1519,7 +1527,7 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
               onChange={() => setMarcados((m) => (m.some((x) => x.id === e.id) ? m.filter((x) => x.id !== e.id) : m.length >= 20 ? m : [...m, e]))} />}
             <button data-g={(e.grupos_musculares || [])[0] || undefined} onClick={() => { recordar([e]); alElegir(e); }}>
               <span style="font-weight:600">{e.nombre}{marcaDe[e.id] && <span class="mini marca-buscador">{marcaDe[e.id] === 'reciente' ? 'reciente' : 'en este bloque'}</span>}</span>
-              <span class="mini terciario">{(e.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ') || 'Sin grupo'}{(e.tipo || []).includes('basico') ? '; básico' : ''}{e.rango_reps ? `; ${e.rango_reps.toLowerCase()}` : ''}{e.video_url ? '; con vídeo' : ''}</span>
+              <span class="mini terciario">{(e.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ') || 'Sin grupo'}{movimientoDe(e) ? `; ${nombreMovimiento(movimientoDe(e))}` : ''}{(e.tipo || []).includes('basico') ? '; básico' : ''}{e.rango_reps ? `; ${e.rango_reps.toLowerCase()}` : ''}{e.video_url ? '; con vídeo' : ''}</span>
               {evitados[e.id] && <span class="mini aviso-evitado"><Icono n="alerta" />Lo prefiere evitar ({textoMotivo(evitados[e.id]).toLowerCase()})</span>}
             </button>
             </div>

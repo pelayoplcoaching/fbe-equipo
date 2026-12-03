@@ -2,10 +2,11 @@
 // recomendadas con su porqué, la ficha de cada una (sus días y sus ejercicios, de la base), todo el catálogo con filtros y
 // avisos, y cambiarla después (lo recomendable: mantenerla 12 semanas, salvo estancamiento). En su trozo: solo lo descarga
 // quien va por su cuenta, al abrirlo.
+import { faltanEnSemana } from '../../logica/seleccion.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Segmentos } from '../comunes.jsx';
 import { rutinaDe, recomendar, catalogoPara, preguntasGustos, limpiarGustos, gustosCompletos, necesitaPrimeras, consejoCambio, buenMomento, textoMaterial,
-  NOMBRE_NIVEL, DE_TEMPORADA, SEMANAS_RUTINA } from '../../logica/esencial-catalogo.js';
+  NOMBRE_NIVEL, DE_TEMPORADA, SEMANAS_RUTINA, ESTANCADOS_PARA_CAMBIAR } from '../../logica/esencial-catalogo.js';
 import { NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { hoyISO, sumarDias, lunesDe } from '../../logica/fechas.js';
@@ -87,7 +88,7 @@ const Franja = ({ id }) => (hayImagen(id) ? <span class="rut-marco rut-marco-fra
 // ---------- La hoja: tus gustos → tus recomendadas → la ficha → confirmar (y todo el catálogo) ----------
 // p: su programa; cuestionario: su fila; elegida: la que tiene apuntada; estado: { semanas, estancados, descarga } de su
 // rutina de ahora; abrir: { ficha: nombre } para abrirla en la ficha de una. alCambiar({ cuestionario, rutina, rehecho }).
-export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, abrir = null, alCerrar, alCambiar }) {
+export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, reatascado = false, abrir = null, alCerrar, alCambiar }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const s = situacionRutina(p, hoy);
@@ -105,7 +106,9 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, a
   const [ocupado, una] = useUnaVez();
   const cat = useCarga(() => api.esencialCatalogo().catch(() => []), [atleta.id], { recuerdo: 'esencial-catalogo' });
   const disponibles = cat.datos?.length ? cat.datos.map((x) => x.nombre) : null;
-  const recomendadas = recomendar({ cuestionario: c, gustos: g, disponibles, actual, trasPrimeras });
+  // (3/12/2026, capítulo de selección) las que no cubren los seis movimientos básicos (por sus ejercicios del catálogo)
+  const incompletas = new Set((cat.datos || []).filter((x) => faltanEnSemana((x.sesiones || []).flatMap((ss) => ss.ejercicios || [])).length).map((x) => x.nombre));
+  const recomendadas = recomendar({ cuestionario: c, gustos: g, disponibles, actual, trasPrimeras, incompletas });
   const todas = catalogoPara({ cuestionario: c, gustos: g, disponibles, trasPrimeras: s.hizoPrimeras });
   const [filtro, setFiltro] = useState({ dias: null, donde: null });
   const ir = (x) => { setError(null); setPaso(x); };
@@ -347,18 +350,18 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, a
     );
   }
 
-  return <Confirmar {...{ r, av, s, c, p, cima, estancados, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }} />;
+  return <Confirmar {...{ r, av, s, c, p, cima, estancados, reatascado, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }} />;
 }
 
 // --- confirmar: cuándo empieza, sus días si cambian y el consejo de las 12 semanas
-function Confirmar({ r, av, s, c, p, cima, estancados, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }) {
+function Confirmar({ r, av, s, c, p, cima, estancados, reatascado = false, temporada, volver, alCerrar, alCambiar, error, setError, ocupado, una, api, atleta, aviso }) {
   // (sus días: los que eligió en este móvil o, si no, los que ya tienen puestos las sesiones de su semana)
   const guardados = leerDias(atleta.id) || (p?.actual ? diasDeSemana(p.sesiones?.[p.actual.id] || []) : null);
   const pedirDias = !guardados || guardados.length !== r.dias;
   const [dias, setDias] = useState(() => (pedirDias ? PROPUESTA_DIAS[r.dias] || [] : guardados));
   const cambiar = (d) => setDias((x) => (x.includes(d) ? x.filter((y) => y !== d) : x.length >= r.dias ? x : [...x, d].sort((a, b) => a - b)));
   const cambio = s.modo === 'cambio';
-  const bueno = !cambio || temporada || buenMomento({ semanas: s.semanas, estancados, descarga: s.descarga });
+  const bueno = !cambio || temporada || buenMomento({ semanas: s.semanas, estancados, estancado: reatascado, descarga: s.descarga });
   const cuando = s.modo === 'sin_plan' ? 'La app te prepara tu plan con ella.'
     : s.modo === 'previo' ? `Tu plan empieza con ella el ${fechaLarga(s.bloque.fecha_inicio)}.`
       : s.modo === 'primeras' ? 'Al acabar tus cuatro primeras semanas, sigues con ella.'
@@ -431,13 +434,16 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
   const cuestionario = local?.cuestionario || suyo.datos || null;
   const elegida = local && 'elegida' in local ? local.elegida : estado.datos.elegida;
   const estancados = estado.datos.estancados || 0;
+  // (3/12/2026) se ha vuelto a atascar uno que ya cambió: también toca cambiar de rutina
+  const reatascado = !!estado.datos.reatascado;
+  const atascada = estancados >= ESTANCADOS_PARA_CAMBIAR || reatascado;
   const actual = rutinaDe(s.bloque.nombre);
   const temporada = !!actual && DE_TEMPORADA.includes(actual.familia);
   // (lo elegido para después: otra que la que lleva; en «Primeras 4 semanas», la que sea)
   const despues = elegida && elegida !== s.bloque.nombre && rutinaDe(elegida) ? rutinaDe(elegida) : null;
   const anterior = temporada && s.anterior ? rutinaDe(s.anterior) : null;
   const toca = s.modo === 'previo' || (s.modo === 'primeras' && s.marcas) || !!despues || temporada
-    || (s.modo === 'cambio' && (estancados >= 2 || (s.descarga && s.semanas >= 4)));
+    || (s.modo === 'cambio' && (atascada || (s.descarga && s.semanas >= 4)));
   if (enHoy && !toca) return null;
   const alCambiar = (x) => {
     setLocal((l) => ({ ...(l || {}), ...(x.cuestionario ? { cuestionario: x.cuestionario } : {}), ...('rutina' in x ? { elegida: x.rutina } : {}) }));
@@ -458,11 +464,11 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
   const texto = s.modo === 'primeras'
     ? (s.marcas ? (despues ? null : 'Estás en tu semana de marcas. Elige ya con qué sigues: si no eliges, la app te prepara la de novato de tus días.') : 'Hasta acabar tus cuatro primeras semanas no se cambia de rutina. En la semana 4 eliges con qué sigues.')
     : s.modo === 'previo' ? 'Si antes de tu lunes prefieres otra, puedes cambiarla: tu plan se rehace con ella.'
-      : consejoCambio({ semanas: s.semanas, estancados, descarga: s.descarga, temporada });
+      : consejoCambio({ semanas: s.semanas, estancados, estancado: reatascado, descarga: s.descarga, temporada });
   return (
     <section class="panel panel-pad rut-tuya" aria-label="Tu rutina" data-modo={s.modo}>
       {/* (v0.244) en su semana de descarga (desde la cuarta) o con dos ejercicios o más sin subir: su ilustración */}
-      {s.modo === 'cambio' && <Arte id={s.descarga && s.semanas >= 4 ? 'esencial-descarga' : estancados >= 2 ? 'esencial-estancado' : null} />}
+      {s.modo === 'cambio' && <Arte id={s.descarga && s.semanas >= 4 ? 'esencial-descarga' : atascada ? 'esencial-estancado' : null} />}
       <div class="rut-resumen">
         {actual ? <Mini r={actual} /> : null}
         <span class="rut-fila-texto">
@@ -485,7 +491,7 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
         {despues && s.modo !== 'primeras' && actual && <button type="button" class="btn btn-peq plano" disabled={ocupado} onClick={() => elegir(s.bloque.nombre, 'Sigues con tu rutina')}>Seguir con la mía</button>}
         {actual && <button type="button" class="btn btn-peq plano" onClick={() => setHoja({ ficha: s.bloque.nombre })}>Ver sus días</button>}
       </div>
-      {hoja && <HojaRutinas p={p} cuestionario={cuestionario} elegida={elegida} estancados={estancados} abrir={hoja.ficha ? hoja : null} alCerrar={() => setHoja(null)} alCambiar={alCambiar} />}
+      {hoja && <HojaRutinas p={p} cuestionario={cuestionario} elegida={elegida} estancados={estancados} reatascado={reatascado} abrir={hoja.ficha ? hoja : null} alCerrar={() => setHoja(null)} alCambiar={alCambiar} />}
     </section>
   );
 }

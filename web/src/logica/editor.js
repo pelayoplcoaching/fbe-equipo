@@ -2,6 +2,7 @@
 // un ejercicio nuevo, «como la semana pasada», «lo que hizo», subir o bajar con el salto, igualar series y reordenar.
 import { REGLAS_FBE, rangoDe, saltoDe } from './motor/index.js';
 import { tieneDetalle } from './calculos.js';
+import { avisosSeleccion } from './seleccion.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -141,8 +142,10 @@ export function kilosDe(p) {
 //   sesiones: las de la semana; pautas: { sesionId: [pauta] }; previas: { pautaId: { pauta } } (su pareja de la semana
 //   anterior); nombres: { ejercicioId: nombre }; foco: el de la semana; saltoPct: a partir de que cambio de kilos avisa
 export const SALTO_AVISO_PCT = 20;
+// (3/12/2026, capitulo de seleccion) ejercicios: { id: ejercicio } (con su tipo y sus grupos): con ellos, los avisos de los
+// seis movimientos, los isquios sin curl, un aislamiento antes que su basico, el tras nuca y el abdominal con foco de volumen
 export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombres = {}, foco = null, saltoPct = SALTO_AVISO_PCT,
-  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {} } = {}) {
+  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null } = {}) {
   const avisos = [];
   const di = (sesion, texto, pautaId = null) => avisos.push({ sesion: sesion?.nombre || '', texto, pautaId });
   if (!sesiones.length) { avisos.push({ sesion: '', texto: 'La semana no tiene ninguna sesión.', pautaId: null }); return avisos; }
@@ -181,6 +184,7 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
     const antes = cuenta(anteriores), ahora = cuenta(sesiones.flatMap((x) => pautas[x.id] || []));
     for (const [g, k] of Object.entries(antes)) if (k > 0 && !(ahora[g] > 0)) avisos.push({ sesion: '', texto: `Esta semana no hay ninguna serie de ${(nombresGrupo[g] || g).toLowerCase()} (la pasada, ${k}).`, pautaId: null });
   }
+  if (ejercicios) avisos.push(...avisosSeleccion({ sesiones, pautas, ejercicios, foco }));
   return avisos;
 }
 

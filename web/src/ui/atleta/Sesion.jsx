@@ -120,6 +120,8 @@ import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { tecnicasDe } from '../../logica/tecnicas.js';
+import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
+import { QueTal } from './QueTal.jsx';
 
 // (belleza 164) el «después» de cada tipo de sesión para el resumen: su lista viaja con la sesión (datos/imagenes-trozos.json),
 // no con el arranque
@@ -251,6 +253,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // «Cambiar el orden»): solo en este móvil y para esta sesión (la pauta del coach no cambia); null = el del coach
   const [ordenSes, setOrdenSes] = usePreferencia(`fbe-orden-${id}`, null);
   const [ordenando, setOrdenando] = useState(false);
+  // (3/12/2026, capítulo de selección) FBE Esencial: lo que prioriza en «Tus gustos» (glúteo y pierna, torso o sus marcas),
+  // lo primero entre los ejercicios grandes; nunca un aislamiento delante de ellos. Solo antes de empezar y si no ha cambiado
+  // el orden; después, como siempre, lo puede cambiar
+  const prioridad = useCarga(() => (esPorSuCuenta(atleta) && !propio && !ordenSes ? api.cuestionario(atleta.id).then((c) => c?.gustos?.prioridad || null).catch(() => null) : Promise.resolve(null)),
+    [atleta.id], { recuerdo: esPorSuCuenta(atleta) ? `prioridad-gustos:${atleta.id}` : null });
+  useEffect(() => {
+    if (!prioridad.datos || ordenSes || !det.datos?.ejercicios || det.datos.sesion?.completada) return;
+    if (det.datos.ejercicios.some((x) => (x.hechas || []).length) || Object.values(hechas).some((h) => Object.keys(h || {}).length)) return;
+    const o = ordenPorPrioridad(det.datos.ejercicios, prioridad.datos);
+    if (o) setOrdenSes(o);
+  }, [prioridad.datos, det.datos]);
   // Ejercicios elegidos fuera de las alternativas (de la biblioteca) y su «última vez»
   const [extra, setExtra] = useState({ ejercicios: {}, ultimas: {} });
   // Las series añadidas («Añadir serie») de cada ejercicio, guardadas en el móvil mientras dura la sesión (antes vivían en
@@ -861,7 +874,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     const sig = nx && lista.find((x) => x.id === nx.id);
     // La tarjeta que se deja para luego se cierra (si no tiene series): así lo siguiente queda a la vista
     if (!Object.keys(hechas[e.id] || {}).length) setAbiertos((a) => { const n = new Set(a || []); n.delete(e.id); return n; });
-    cambiarOrden(o, { texto: `${actualDe(e).nombre}, para luego${sig ? `. Ahora: ${nombreCon(sig)}` : ''}`, foco: true });
+    // (3/12/2026, capítulo de selección) si es un básico y queda detrás de ejercicios pequeños, se recuerda (no impide nada)
+    const pend = lista.filter((x) => !filasHechas(x, extras[x.id], hechas[x.id])).map((x) => ({ ...x, ejercicio: actualDe(x) }));
+    const grande = basicoTrasPequenos(pend)?.id === e.id;
+    cambiarOrden(o, { texto: `${actualDe(e).nombre}, para luego${sig ? `. Ahora: ${nombreCon(sig)}` : ''}${grande ? `. ${LINEA_ORDEN}` : ''}`, foco: true });
   }
 
   async function quitar(e, numero) {
@@ -1490,6 +1506,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
             <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
           </div>
+          {/* (3/12/2026, capítulo de selección) FBE Esencial: al acabarlo, una vez, «¿Qué tal este ejercicio?» (si no es básico) */}
+          {completo && <QueTal e={e} ej={ej} sesionId={sesionId} />}
           <div class="acciones-ej">
             {!propio && !sobran && <SubirArchivo atletaId={atleta.id} sesionEjercicioId={e.id} ejercicioId={ej.id} titulo={`Vídeo: ${ej.nombre}`} etiqueta={videos + videosPendientes > 0 ? 'Enviar otro vídeo' : undefined} alSubir={alSubirVideo}
               ejercicio={ej} series={Array.from({ length: filas }, (_, i) => i + 1).map((k) => ({ numero: k, texto: hechas[k] ? textoSerieVideo(hechas[k]) : null, rpe: hechas[k]?.rpe != null && Number(hechas[k].rpe) > 0 ? Number(hechas[k].rpe) : null }))}
@@ -1661,7 +1679,8 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
   const principal = e.ejercicio.grupos_musculares?.[0];
   // (perfil, tanda 4) los que prefiere evitar no salen entre las alternativas (se dice cuántos y cuáles)
   const evitados = mapaEvitados(usePersonal().datos);
-  const alternativas = apartarEvitados(ordenarAlternativas(e.alternativas, elegidaAntes), evitados);
+  // (3/12/2026, capítulo de selección) las del mismo movimiento primero; la que eligió otras veces, delante de todo
+  const alternativas = apartarEvitados(ordenarAlternativas(porMovimiento(e.ejercicio, e.alternativas), elegidaAntes), evitados);
   const delGrupo = apartarEvitados((biblioteca.datos || []).filter((x) => x.activo !== false && x.grupos_musculares?.[0] === principal && x.id !== e.ejercicio.id && !e.alternativas.some((a) => a.id === x.id)), evitados).quedan;
   // (YouTube) cada variante lleva su propio vídeo: se dice cuál lo tiene y se puede ver antes de elegirla
   const [verVideo, setVerVideo] = useState(null);

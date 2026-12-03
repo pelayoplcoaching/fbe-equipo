@@ -4,6 +4,8 @@ import { e1rmDe } from './revision.js';
 import { consejoPreparacion } from './preparacion.js';
 import { normal } from './busqueda.js';
 import { progresionDe } from './progresiones.js';
+import { tendencia } from './motor/lectura.js';
+import { lunesDe } from './fechas.js';
 
 const n1 = (v) => (Math.round(Number(v) * 10) / 10).toLocaleString('es-ES');
 const pad = (n) => String(n).padStart(2, '0');
@@ -539,4 +541,30 @@ export function pasosSesion(series, sesion) {
     porEj.set(s.ejercicio_id, x);
   }
   return [...porEj.values()].map((f) => { const p = progresionDe(f); return p ? { ejercicio_id: f.ejercicio_id, clave: p.clave, texto: p.coach } : null; }).filter(Boolean);
+}
+
+// (3/12/2026, capítulo de selección) Los ejercicios de una sesión que llevan tres semanas sin mejorar (la tendencia del motor
+// con el mejor 1RM estimado de cada semana, hasta la de esa sesión): para el coach, la idea de cambiar ese por una variante
+// del mismo movimiento. → [{ ejercicio_id, texto }]
+export const textoAtascoCoach = (nombre) => `${nombre}: tres semanas sin mejorar. Puedes cambiarlo por una variante del mismo movimiento; el resto puede seguir igual.`;
+export function atascosSesion(series, sesion) {
+  if (!sesion?.id) return [];
+  const de = (series || []).filter((s) => s.sesion_id === sesion.id && s.ejercicio_id && Number(s.reps) > 0 && Number(s.kg) > 0);
+  if (!de.length) return [];
+  const hasta = lunesDe(String(sesion.fecha_realizada || de[0].fecha || '').slice(0, 10));
+  const out = [];
+  for (const id of [...new Set(de.map((s) => s.ejercicio_id))]) {
+    const porSemana = new Map();
+    for (const s of series || []) {
+      if (s.ejercicio_id !== id || !s.fecha) continue;
+      const v = e1rmDe(s);
+      if (v == null) continue;
+      const w = lunesDe(String(s.fecha).slice(0, 10));
+      if (w > hasta) continue;
+      porSemana.set(w, Math.max(porSemana.get(w) || 0, v));
+    }
+    const valores = [...porSemana.keys()].sort().map((w) => porSemana.get(w));
+    if (tendencia(valores) === 'estancado') out.push({ ejercicio_id: id, texto: textoAtascoCoach(de.find((s) => s.ejercicio_id === id)?.ejercicio || 'Un ejercicio') });
+  }
+  return out;
 }

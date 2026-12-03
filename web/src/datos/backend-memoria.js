@@ -5252,7 +5252,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const evitados = 'evitados' in d ? d.evitados : fila?.evitados || [];
         const material = 'material' in d ? d.material : fila?.material || {};
         if (!Array.isArray(evitados) || evitados.length > 60) throw new Error('Como mucho 60 ejercicios que evitar');
-        if (evitados.some((x) => !x || typeof x !== 'object' || Object.keys(x).length !== 2 || !['gusto', 'molestia', 'material'].includes(x.motivo) || typeof x.ejercicio_id !== 'string')) throw new Error('Cada ejercicio, con su motivo (no me gusta, me molesta o no tengo el material)');
+        if (evitados.some((x) => !x || typeof x !== 'object' || Object.keys(x).length !== 2 || !['gusto', 'molestia', 'material', 'no_noto'].includes(x.motivo) || typeof x.ejercicio_id !== 'string')) throw new Error('Cada ejercicio, con su motivo (no me gusta, me molesta, no tengo el material o no lo noto)');
         if (evitados.some((x) => !buscar('ejercicios', x.ejercicio_id)) || new Set(evitados.map((x) => x.ejercicio_id)).size !== evitados.length) throw new Error('Algún ejercicio no está en la biblioteca (o está repetido)');
         const claves = MATERIAL_PERFIL.map(([k]) => k);
         const matOk = material && typeof material === 'object' && !Array.isArray(material) && Object.keys(material).every((k) => ['casa', 'viaje', 'mancuernas_kg'].includes(k))

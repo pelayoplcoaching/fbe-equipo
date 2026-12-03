@@ -82,7 +82,7 @@ export const RESPUESTAS = [
   { id: 'como-sube', cat: 'progresar', q: '¿Cómo decide la app si subo de peso?',
     r: 'Con lo que apuntas: si cumples en todas las series, te pide un poco más, una repetición o un poco de peso. Si alguna serie no llega, repite. Y si un dato parece mal apuntado, te pregunta antes de decidir. Por eso hay que apuntar: sin registro, la progresión es una opinión.' },
   { id: 'estancado', cat: 'progresar', q: 'Llevo semanas con el mismo peso',
-    r: 'Pasa, y no es un fracaso. Si un ejercicio lleva tres semanas igual, la app le baja un 10 % para que vuelvas a sumar repeticiones y a subir. Si te pasa en dos o más ejercicios a la vez, te propone cambiar de rutina.' },
+    r: 'Pasa, y no es un fracaso. Si un ejercicio lleva tres semanas igual, la app le baja un 10 % para que vuelvas a sumar repeticiones y a subir, y en tu revisión de la semana te propone cambiarlo por otro del mismo movimiento. Si te pasa en tres o más a la vez, o con uno que ya cambiaste, te propone cambiar de rutina.' },
   { id: 'descarga', cat: 'progresar', q: '¿Qué es una semana de descarga?',
     r: 'Una semana con menos carga o menos series, para recuperar. No es para apretar: quédate lejos del fallo en todo. Después retomas donde lo dejaste.' },
   { id: 'marcas', cat: 'progresar', q: '¿Qué son mis marcas?',

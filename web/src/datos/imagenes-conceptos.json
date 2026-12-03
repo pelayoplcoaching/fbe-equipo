@@ -658,5 +658,89 @@
       "1080": "imagenes/conceptos/concepto-tecnica-ejercicios-1080.b388d058.webp"
     },
     "color": "#3e2f63"
+  },
+  "concepto-elegir": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-240.690d3885.webp",
+      "720": "imagenes/conceptos/concepto-elegir-720.f701bd04.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-1080.290d6b75.webp"
+    },
+    "color": "#3e2f63"
+  },
+  "concepto-elegir-seis": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-seis-240.24ead2f9.webp",
+      "720": "imagenes/conceptos/concepto-elegir-seis-720.a790affd.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-seis-1080.f35ffda1.webp"
+    },
+    "color": "#33265a"
+  },
+  "concepto-elegir-huecos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-huecos-240.00869a2d.webp",
+      "720": "imagenes/conceptos/concepto-elegir-huecos-720.ae76e7ad.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-huecos-1080.0217dcb7.webp"
+    },
+    "color": "#3e2e65"
+  },
+  "concepto-elegir-mantener": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-mantener-240.14f3f5e4.webp",
+      "720": "imagenes/conceptos/concepto-elegir-mantener-720.1855a9f2.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-mantener-1080.34ef5cb6.webp"
+    },
+    "color": "#3a2c64"
+  },
+  "concepto-elegir-sensaciones": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-sensaciones-240.c269cb03.webp",
+      "720": "imagenes/conceptos/concepto-elegir-sensaciones-720.4506340e.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-sensaciones-1080.7ffbfb03.webp"
+    },
+    "color": "#483267"
+  },
+  "concepto-elegir-variedad": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-variedad-240.52ed3828.webp",
+      "720": "imagenes/conceptos/concepto-elegir-variedad-720.a44b6225.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-variedad-1080.6703079b.webp"
+    },
+    "color": "#493374"
+  },
+  "concepto-elegir-maquinas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-elegir-maquinas-240.fd8eebaf.webp",
+      "720": "imagenes/conceptos/concepto-elegir-maquinas-720.94b5b23e.webp",
+      "1080": "imagenes/conceptos/concepto-elegir-maquinas-1080.13e3cc24.webp"
+    },
+    "color": "#412c70"
   }
 }

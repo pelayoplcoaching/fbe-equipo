@@ -3113,7 +3113,16 @@ if (parte(PRINCIPAL)) try {
   const banda = p.locator('.banda-modo-atleta');
   await banda.waitFor();
   const tabsYo = (await p.locator('nav.tabs .tab').allTextContents()).map((t) => t.trim());
-  check(JSON.stringify(tabsYo) === JSON.stringify(['Hoy', 'Semana', 'Progreso', 'Protocolos', 'Entrenador']), `en su modo atleta, su entrenamiento y sus protocolos: ${tabsYo.join(', ')}`);
+  // (3/12/2026) y «Aprende», como la ven sus atletas: con Protocolos, detrás de «Más» (en el móvil, un hueco es para «Entrenador»)
+  check(JSON.stringify(tabsYo) === JSON.stringify(['Hoy', 'Semana', 'Progreso', 'Más', 'Entrenador']) && await haySeccion(p, 'Aprende') && await haySeccion(p, 'Protocolos'),
+    `en su modo atleta, su entrenamiento y, en «Más», Aprende y sus protocolos: ${tabsYo.join(', ')}`);
+  await irASeccion(p, 'Aprende');
+  await p.getByRole('heading', { name: 'Aprende', level: 1 }).waitFor({ timeout: 15000 });
+  await p.locator('section.estante').first().waitFor({ timeout: 15000 });
+  check(await p.locator('section.estante[data-estante="cabeza-fbe"] .tarjeta-guia').count() >= 16 && await p.locator('.banda-modo-atleta').count() === 1, 'en su modo atleta, Aprende como la ven sus atletas: las guías y «Entrenar con cabeza»');
+  await revisar('modo-atleta-aprende');
+  await irASeccion(p, 'Hoy');
+  await banda.waitFor();
   check(await p.getByRole('button', { name: /check-in/i }).count() === 0 && await p.locator('.avatar-cabecera, .tab-perfil').count() === 0, 'sin check-in ni perfil');
   await revisar('modo-atleta-hoy');
   await banda.getByRole('button', { name: 'Programarlo' }).click();

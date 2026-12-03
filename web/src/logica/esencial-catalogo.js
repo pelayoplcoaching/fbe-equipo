@@ -195,7 +195,9 @@ export const textoMaterial = (r) => (r.donde === 'g' ? (r.opcion === 'A' || r.ma
 // disponibles: los nombres que hay en el catálogo (null: todos); actual: la que lleva ahora (no se recomienda otra vez);
 // trasPrimeras: acaba «Primeras 4 semanas» (la de novato de sus días va la primera: es su continuación).
 // Devuelve [{ rutina, porque: [frases], nota }] (la primera, la recomendada) y nunca menos de dos.
-export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles = null, actual = null, trasPrimeras = false } = {}) {
+// (3/12/2026, capítulo de selección) incompletas: los nombres de las que no cubren los seis movimientos básicos: para quien
+// empieza bajan en la lista (las de casa, viaje u otro deporte van por su lado)
+export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles = null, actual = null, trasPrimeras = false, incompletas = null } = {}) {
   const n = nivelDe(c.experiencia);
   const gym = enGimnasio(c);
   const mat = Array.isArray(c.material) ? c.material : [];
@@ -231,6 +233,7 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
     if (g.prioridad === 'gluteo' && masTorso) p -= 3;
     if (g.prioridad === 'gluteo' && r.para.includes('gluteo') && !r.opcion && !r.para.includes('especializacion')) p += 2;
     if (r.para.includes('especializacion')) p -= 6;   // (las especializaciones se eligen a mano, para unas semanas)
+    if (nEfectivo <= 1 && incompletas?.has?.(r.nombre) && r.donde === 'g' && !r.para.includes('correr') && !r.para.includes('deporte')) p -= 4;
     // (2/12/2026) las de hipertrofia: para quien quiere ganar músculo (las exprés, si tiene poco tiempo; las de primer año,
     // no para quien lleva años)
     if (r.familia === 'hipertrofia') {
@@ -291,13 +294,17 @@ export function catalogoPara({ cuestionario: c = {}, gustos: g = {}, disponibles
 // (Pelayo, 25/11) La misma rutina, al menos 12 semanas; antes, solo si se estanca (tres semanas sin subir: la app le pone
 // la descarga y le ofrece elegir la siguiente). semanas: las que lleva con ella.
 export const SEMANAS_RUTINA = 12;
-export const ESTANCADOS_PARA_CAMBIAR = 2;   // con dos ejercicios o más tres semanas sin subir, la app propone cambiar
+// (3/12/2026, capítulo de selección: manda el libro) con uno o dos atascados, se cambia ese ejercicio (en su revisión de la
+// semana); la rutina, con tres o más, o si se vuelve a atascar uno que ya cambió (estancado: true)
+export const ESTANCADOS_PARA_CAMBIAR = 3;
 // estancados: cuántos ejercicios llevan tres semanas con la misma pauta; descarga: esta semana es de descarga.
 // puedeCambiar(…): ¿es buen momento? (para pedir o no la confirmación de «cambiar de todos modos»)
-export const buenMomento = ({ semanas = 0, estancados = 0, descarga = false, temporada = false } = {}) => temporada || descarga || estancados >= ESTANCADOS_PARA_CAMBIAR || semanas >= SEMANAS_RUTINA;
+export const buenMomento = ({ semanas = 0, estancados = 0, estancado = false, descarga = false, temporada = false } = {}) => temporada || descarga || estancado || estancados >= ESTANCADOS_PARA_CAMBIAR || semanas >= SEMANAS_RUTINA;
 export function consejoCambio({ semanas = 0, estancado = false, estancados = 0, descarga = false, temporada = false } = {}) {
   if (temporada) return 'Es una rutina de temporada: cuando acabe el viaje o la mala racha, vuelve a la tuya.';
-  if (estancado || estancados >= ESTANCADOS_PARA_CAMBIAR) return `Llevas tres semanas sin subir en ${estancados >= ESTANCADOS_PARA_CAMBIAR ? `${estancados} ejercicios` : 'varios ejercicios'}: buen momento para cambiar de rutina. La primera semana de la nueva hace de descarga: empiezas con margen.`;
+  if (estancados >= ESTANCADOS_PARA_CAMBIAR) return `Llevas tres semanas sin subir en ${estancados} ejercicios: buen momento para cambiar de rutina. La primera semana de la nueva hace de descarga: empiezas con margen.`;
+  // (3/12/2026) estancado: se ha vuelto a atascar un ejercicio que ya había cambiado
+  if (estancado) return 'Llevas tres semanas sin subir en un ejercicio que ya habías cambiado: buen momento para cambiar de rutina. La primera semana de la nueva hace de descarga: empiezas con margen.';
   if (descarga && semanas >= 4) return 'Esta semana es de descarga: si quieres cambiar de rutina, es el mejor momento.';
   if (semanas >= SEMANAS_RUTINA) return `Llevas ${semanas} semanas con esta rutina: ya puedes cambiar si te apetece.`;
   return `Llevas ${semanas === 1 ? 'una semana' : `${semanas} semanas`} con esta rutina. Lo recomendable es mantenerla al menos ${SEMANAS_RUTINA}: los cambios frecuentes frenan el progreso.`;

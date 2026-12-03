@@ -1528,7 +1528,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       await modal().getByRole('button', { name: 'Ver mis ejercicios' }).click();
       const filas = p.locator('.vid-ejercicios .vid-fila');
       const conFilas = await filas.first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
-      check(conFilas && (await filas.count()) === 5 && /Va por tiempo: se cambia en cada sesión/.test(await p.locator('.vid-ejercicios').textContent()), 'he cambiado de gimnasio: los cinco ejercicios de su semana (la plancha, que va por tiempo, se cambia en la sesión)');
+      check(conFilas && (await filas.count()) === 7 && /Va por tiempo: se cambia en cada sesión/.test(await p.locator('.vid-ejercicios').textContent()), `he cambiado de gimnasio: los siete ejercicios de su semana (los cinco del día 1, y el press de hombros y el remo del día 2; la plancha, que va por tiempo, se cambia en la sesión): ${await filas.count()}`);
       if (conFilas) {
         const fila = filas.filter({ hasText: 'Peso muerto rumano' });
         await fila.getByRole('button', { name: 'Cambiar' }).click();

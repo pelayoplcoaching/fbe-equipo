@@ -11,6 +11,8 @@
 // En `esencial_notas` no se guarda nada de salud: de un viaje, las fechas y qué va a hacer; de un objetivo, su texto y
 // su fecha; de una semana suave, su lunes.
 
+import { porMovimiento } from './seleccion.js';
+
 const DIA = 864e5;
 const d10 = (x) => (x ? String(x).slice(0, 10) : null);
 const sumar = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * DIA).toISOString().slice(0, 10);
@@ -127,7 +129,8 @@ export function ejerciciosCambiables({ pautas = [], ejercicios = {}, puestas = {
     if (!ej) continue;
     const guia = ejercicios[deGuia[id]] || null;
     const base = guia || ej;
-    const opciones = (base.alternativas || []).map((a) => ejercicios[a]).filter((x) => x && x.id !== id && x.activo !== false && !!x.por_tiempo === !!base.por_tiempo)
+    // (3/12/2026, capítulo de selección) las del mismo movimiento primero
+    const opciones = porMovimiento(base, (base.alternativas || []).map((a) => ejercicios[a]).filter((x) => x && x.id !== id && x.activo !== false && !!x.por_tiempo === !!base.por_tiempo))
       .map((x) => ({ id: x.id, nombre: x.nombre }));
     out.push({ id, nombre: ej.nombre, por_tiempo: !!ej.por_tiempo, guia: guia ? { id: guia.id, nombre: guia.nombre } : null, opciones, estancado: (estancados || []).includes(id) });
   }

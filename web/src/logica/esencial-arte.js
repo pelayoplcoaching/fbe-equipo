@@ -75,4 +75,6 @@ export const ARTE = [
   // (v0.257) G3 · «Tu medicación y el ejercicio», según cómo va: sin escribirla (Pauta Activa), su lista por confirmar y ya
   // guardada (EsencialHerramientas.jsx)
   'esencial-med-pauta-activa', 'esencial-med-lista', 'esencial-med-revisa',
+  // (3/12/2026, capítulo de selección) un ejercicio atascado: cambiar ese, no la rutina (su revisión de la semana)
+  'esencial-cambiar-uno',
 ];

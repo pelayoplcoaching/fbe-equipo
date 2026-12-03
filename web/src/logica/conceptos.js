@@ -1,6 +1,6 @@
 // «Entrenar con cabeza» (3/12/2026): el marco y las 13 fichas, con los textos aprobados por Pelayo el 3/12/2026 (Claude Doc
-// «Entrenar con cabeza: textos de las 14 fichas»; la 15, «Cómo levantar el peso», del 3/12/2026). Textos propios y estudios originales: en la app no sale el libro del que
-// salen los capítulos ni su autor. Las 46 imágenes, en datos/imagenes-conceptos.json.
+// «Entrenar con cabeza: textos de las 14 fichas»; «Cómo levantar el peso» y «Elegir tus ejercicios», del 3/12/2026). Textos propios y estudios originales: en la app no sale el libro del que
+// salen los capítulos ni su autor. Las 62 imágenes, en datos/imagenes-conceptos.json.
 //   * En Aprende, para todos (FBE Equipo y FBE Esencial).
 //   * En Hoy, «Lo de esta semana»: en FBE Equipo, las 8 primeras semanas de quien entra nuevo (SEMANAS_EQUIPO); en FBE
 //     Esencial, una por semana después de sus 8 lecciones (o desde la semana 1 si no empezó con «Primeras 4 semanas»).
@@ -13,6 +13,8 @@ export const FUENTES = {
   bell2023: ['Bell L y cols. Sports Med Open. 2023;9(1):87', '37730925'],
   bosquet2013: ['Bosquet L y cols. Scand J Med Sci Sports. 2013;23(3):e140-9', '23347054'],
   burke2011: ['Burke LE y cols. J Am Diet Assoc. 2011;111(1):92-102', '21185970'],
+  costa2021: ['Costa BDV y cols. Int J Sports Med. 2021;42(9):803-11', '33440446'],
+  fonseca2014: ['Fonseca RM y cols. J Strength Cond Res. 2014;28(11):3085-92', '24832974'],
   fradkin2010: ['Fradkin AJ y cols. J Strength Cond Res. 2010;24(1):140-8', '19996770'],
   gardner2012: ['Gardner B y cols. Br J Gen Pract. 2012;62(605):664-6', '23211256'],
   hubal2005: ['Hubal MJ y cols. Med Sci Sports Exerc. 2005;37(6):964-72', '15947721'],
@@ -36,6 +38,7 @@ export const FUENTES = {
   schoenfeld2017: ['Schoenfeld BJ y cols. J Sports Sci. 2017;35(11):1073-82', '27433992'],
   schoenfeld2017b: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(9):2599-608', '28486337'],
   schoenfeld2019: ['Schoenfeld BJ y cols. J Sports Sci. 2019;37(11):1286-95', '30558493'],
+  schwanbeck2020: ['Schwanbeck SR y cols. J Strength Cond Res. 2020;34(7):1851-9', '32358310'],
   silbernagel2007: ['Silbernagel KG y cols. Am J Sports Med. 2007;35(6):897-906', '17307888'],
   sirois2015: ['Sirois FM y cols. Health Psychol. 2015;34(6):661-9', '25243717'],
   teixeira2012: ['Teixeira PJ y cols. Int J Behav Nutr Phys Act. 2012;9:78', '22726453'],
@@ -246,18 +249,34 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-tecnica-presion', p: '¿Aguanto el aire en los ejercicios pesados?', r: 'Al empezar, no: respira como en el paso 4. Con experiencia, en sentadilla, peso muerto o press pesados, puedes coger aire hondo antes de bajar y soltarlo al pasar lo más duro de la subida; el tronco va más firme. Pero la tensión arterial sube mucho esos segundos: en levantadores con experiencia se han medido picos de 320/250 mmHg en la prensa de piernas. Si tienes la tensión alta o algo de corazón, respira normal y coméntalo antes con tu médico.' },
     fuentes: ['schoenfeld2015', 'schoenfeld2017b', 'kassiano2023', 'pedrosa2022', 'maeo2021', 'macdougall1985'],
   },
+  {
+    // (3/12/2026) Del capítulo de selección de ejercicios; textos aprobados por Pelayo el 3/12/2026 (13:26)
+    id: 'elegir', numero: 15, titulo: 'Elegir tus ejercicios', imagen: 'concepto-elegir',
+    idea: 'No hay ejercicios mágicos: con buena técnica, esfuerzo y series suficientes, cuenta más cubrir los movimientos básicos y mantenerlos que dar con el ejercicio perfecto.',
+    pasos: [
+      { imagen: 'concepto-elegir-seis', texto: 'Cubre los seis movimientos: una sentadilla o prensa, una bisagra de cadera (como el peso muerto rumano), un empuje hacia delante (press de pecho) y otro hacia arriba (press de hombros), un tirón hacia ti (remo) y otro desde arriba (jalón o dominadas). Si empiezas, apréndelos en tus primeros meses.' },
+      { imagen: 'concepto-elegir-huecos', texto: 'Completa lo que esos seis no cargan bien: los isquios necesitan un ejercicio de doblar la rodilla (curl femoral) y los gemelos, el suyo. Si buscas músculo, añade el hombro por el lado y por detrás, y los brazos.' },
+      { imagen: 'concepto-elegir-mantener', texto: 'Pocos ejercicios, mantenidos: mientras subas de peso o de repeticiones, no los cambies. Cuando uno lleve semanas atascado o te aburra, cambia ese, no todos.' },
+      { imagen: 'concepto-elegir-sensaciones', texto: 'Elige lo que te sienta bien: entre dos ejercicios parecidos, el que notes más en el músculo, no te moleste y te deje subir poco a poco. Y no te obligues a los que detestas: hay alternativa para casi todo.' },
+    ],
+    porque: { imagen: 'concepto-elegir-variedad', texto: 'Con las mismas series, cambiar de ejercicio no hace crecer más el músculo en total, pero lo reparte mejor. Quienes solo hicieron sentadilla ganaron cuádriceps solo en parte de sus cabezas; con cuatro ejercicios, en todas. Con un ejercicio distinto cada día de la semana (y los mismos cada semana) crecieron las doce zonas medidas; repitiendo siempre los mismos, diez. Y las máquinas y los pesos libres hacen crecer el músculo de forma parecida.' },
+    pregunta: { imagen: 'concepto-elegir-maquinas', p: '¿Máquinas o pesos libres?', r: 'Las dos valen para ganar músculo. Las máquinas se aprenden antes y se preparan rápido: van bien si tienes poco tiempo. Los pesos libres dan más variedad y sirven en casa. Lo normal es mezclarlas.' },
+    fuentes: ['fonseca2014', 'costa2021', 'schwanbeck2020'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 
 // FBE Equipo: lo de cada una de las 8 primeras semanas (aprobado por Pelayo el 3/12/2026)
-// (3/12/2026) «Cómo levantar el peso», en la semana 2 con «Calentar»; «Un plan que te guste» pasa a la 5 con «Recuperarte»
+// (3/12/2026) «Cómo levantar el peso», en la semana 2 con «Calentar»; «Un plan que te guste» pasa a la 5 con «Recuperarte».
+// «Elegir tus ejercicios», en la 3 con «Lo mínimo que funciona»; «Flexible, no rígido» pasa a la 8, que solo tenía una
 export const SEMANAS_EQUIPO = [
-  ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'flexible'], ['avance', 'compararte'],
-  ['recuperar', 'disfrutar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['descarga'],
+  ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'compararte'],
+  ['recuperar', 'disfrutar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['flexible', 'descarga'],
 ];
-// FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo»
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'calentar', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
+// FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
+// «Elegir tus ejercicios», justo después de «Calentar»
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

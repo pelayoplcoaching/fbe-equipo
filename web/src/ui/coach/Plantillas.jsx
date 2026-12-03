@@ -5,10 +5,14 @@ import { EditorBloque } from './Editor.jsx';
 import { BandaDemo } from '../App.jsx';
 import { NOMBRE_FOCO } from '../../logica/calculos.js';
 import { hoyISO, lunesDe, sumarDias, desdeISO } from '../../logica/fechas.js';
+import { textoLeFalta } from '../../logica/seleccion.js';
 
 export function Plantillas({ peticion = null } = {}) {
   const { api, aviso } = useApp();
   const lista = useCarga(() => api.plantillas(), []);
+  // (3/12/2026, capítulo de selección) a cuáles les falta alguno de los seis movimientos básicos (en su primera semana)
+  const ids = (lista.datos || []).map((p) => p.id).join();
+  const faltan = useCarga(() => (ids ? api.faltanEnPlantillas(ids.split(',')).catch(() => ({})) : Promise.resolve({})), [ids]);
   const [abierta, setAbierta] = useState(null);
   const [nueva, setNueva] = useState(false);
   const [asignar, setAsignar] = useState(null); // plantilla que se asigna a varios atletas
@@ -58,7 +62,7 @@ export function Plantillas({ peticion = null } = {}) {
             <li key={p.id} class="fila-plantilla">
               <button class="dia" style="background:none;border-radius:0" onClick={() => setAbierta(p.id)}>
                 <span class="marca-dia"><Icono n="plantillas" /></span>
-                <span><span class="nombre">{p.nombre}</span><br /><span class="detalle">{p.foco ? NOMBRE_FOCO[p.foco] : 'Sin foco'}</span></span>
+                <span><span class="nombre">{p.nombre}</span><br /><span class="detalle">{p.foco ? NOMBRE_FOCO[p.foco] : 'Sin foco'}{textoLeFalta(faltan.datos?.[p.id]) ? ` · ${textoLeFalta(faltan.datos[p.id])}` : ''}</span></span>
                 <Icono n="derecha" width="20" height="20" />
               </button>
               {conCatalogo && <button type="button" class="btn btn-peq btn-icono rutc-cat" aria-pressed={p.esencial_catalogo ? 'true' : 'false'} onClick={() => alCatalogo(p)}

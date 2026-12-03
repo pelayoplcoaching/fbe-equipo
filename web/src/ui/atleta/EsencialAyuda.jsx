@@ -18,6 +18,9 @@ import { revisionDe, explicar, enClaro, resumenEnClaro, COMO_HA_IDO, respuestaCo
 import { CATEGORIAS, MOTIVOS_BAJA, enTema, leccionMomento, respuestas, buscarRespuestas, PALABRAS, DUDAS_EJERCICIO, necesitasPara, DUDAS_PANTALLA, AVISO_ABRE, caminoDe, PLAN_EXPLICADO, LECCIONES_MOMENTO, momentoDe, encendido, checkinResponde, conDirecto, necesitasALaVista, contarUso } from '../../logica/esencial-respuestas.js';
 import { hitoDe } from '../../logica/esencial-cerca.js';
 import { progresionesDeSemana, destinoEntre, claveAhoraNo, ahoraNoVigente } from '../../logica/progresiones.js';
+import { atascosDeSemana, textoAtasco, alternativaAtasco, claveAtascoNo } from '../../logica/seleccion.js';
+import { cargaDe } from '../../logica/zonas-ejercicio.js';
+import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): «¿Qué necesitas?», Respuestas, «Tu plan, explicado» y «Tu suscripción»
@@ -355,6 +358,7 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
               </section>
             ))}
             {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <SiguientePaso filas={r.porque || []} />}
+            {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <AtascoUno filas={r.porque || []} />}
             <aside class="ayu-foco" aria-label="Una sola cosa en la que fijarte">
               <span class="ayu-foco-i"><Icono n="diana" width="18" height="18" /></span>
               <span class="pila-xs"><strong class="peq">Esta semana, una sola cosa</strong><span class="peq">{v.foco}</span></span>
@@ -428,6 +432,70 @@ function SiguientePaso({ filas = [] }) {
                       ? <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => cambiar(p, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
                       : !alts.cargando && <span class="mini terciario">Puedes probarlo en tu próxima sesión desde «Cambiar».</span>}
                     <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(p)}>Ahora no</button>
+                  </span>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ---------- (3/12/2026, capítulo de selección) Un ejercicio atascado: cambiar ese, no la rutina ----------
+// Con uno o dos atascados tres semanas, propone cambiar cada uno por otro del mismo movimiento (de sus alternativas, que no
+// evite y que menos cargue sus zonas de lesión). Con tres o más, o si se atasca uno ya cambiado, nada aquí: lo que toca es
+// cambiar de rutina (lo dice «Tu rutina»). «Cambiar» lo deja cambiado para siempre, como «Cambiar un ejercicio»; «Ahora
+// no» lo calla cuatro semanas. La app nunca lo cambia sola.
+function AtascoUno({ filas = [] }) {
+  const { api, atleta, aviso } = useApp();
+  const hoy = hoyISO();
+  const [callados, setCallados] = useState({});
+  const [hechos, setHechos] = useState({});
+  const [ocupado, una] = useUnaVez();
+  const conPaso = progresionesDeSemana(filas).map((p) => p.ejercicio_id);
+  const { cambiar: todos } = atascosDeSemana(filas, atleta?.esencial_alternativas || {}, conPaso);
+  const lista = todos.filter((x) => !callados[x.ejercicio_id] && !ahoraNoVigente(leer(claveAtascoNo(atleta.id, x.ejercicio_id)), hoy));
+  const ids = lista.map((x) => x.ejercicio_id).join();
+  const alts = useCarga(async () => {
+    if (!lista.length) return {};
+    const [ejs, personal, cuestionario] = await Promise.all([
+      api.ejerciciosPorIds(lista.map((x) => x.ejercicio_id)).catch(() => []),
+      api.personal().catch(() => null),
+      api.cuestionario(atleta.id).catch(() => null),
+    ]);
+    const altIds = [...new Set((ejs || []).flatMap((e) => e.alternativas || []))];
+    const porId = Object.fromEntries(((altIds.length ? await api.ejerciciosPorIds(altIds).catch(() => []) : []) || []).map((x) => [x.id, x]));
+    const evitados = Object.fromEntries((personal?.evitados || []).map((x) => [x.ejercicio_id, true]));
+    const zonas = zonasDeCuestionario(cuestionario);
+    const carga = (a) => Math.max(0, ...zonas.map((z) => cargaDe(z, a)));
+    return Object.fromEntries((ejs || []).map((e) => [e.id, alternativaAtasco(e, (e.alternativas || []).map((id) => porId[id]).filter(Boolean), { evitados, carga })]));
+  }, [ids]);
+  const conAlternativa = lista.filter((x) => alts.datos?.[x.ejercicio_id] || hechos[x.ejercicio_id]);
+  if (!conAlternativa.length) return null;
+  const callar = (x) => { guardar(claveAtascoNo(atleta.id, x.ejercicio_id), hoy); setCallados((c) => ({ ...c, [x.ejercicio_id]: true })); };
+  const cambiar = (x, alt) => una(async () => {
+    try {
+      await api.esencialAlternativa(x.ejercicio_id, alt.id);
+      setHechos((h) => ({ ...h, [x.ejercicio_id]: alt.nombre }));
+      aviso(`Hecho: tus próximas sesiones ya vienen con ${alt.nombre.toLowerCase()}`, 'ok');
+    } catch (e) { aviso(e.message, 'error'); }
+  });
+  return (
+    <section class="ayu-grupo ayu-paso" aria-label="Un ejercicio atascado">
+      <Arte id="esencial-cambiar-uno" />
+      <ul class="ayu-filas">
+        {conAlternativa.map((x) => {
+          const alt = alts.datos?.[x.ejercicio_id];
+          return (
+            <li key={x.ejercicio_id} class="ayu-fila ayu-paso-fila">
+              <span class="ayu-fila-x peq">{textoAtasco(x.nombre)}</span>
+              {hechos[x.ejercicio_id]
+                ? <span class="peq" role="status">{`Cambiado por ${hechos[x.ejercicio_id].toLowerCase()}.`}</span>
+                : (
+                  <span class="fila-envolver ayu-paso-b">
+                    <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => cambiar(x, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                    <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(x)}>Ahora no</button>
                   </span>
                 )}
             </li>

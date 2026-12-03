@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Hoja, Icono, useSinCoach } from '../comunes.jsx';
 import { bloquesPendientes } from '../../logica/orden-sesion.js';
+import { basicoTrasPequenos, LINEA_ORDEN } from '../../logica/seleccion.js';
 
 const quieto = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -115,6 +116,11 @@ export function OrdenarSesion({ ejercicios, hechas, etiquetas = {}, nombreDe, re
           })}
         </ol>
       )}
+      {/* (3/12/2026, capítulo de selección) si un básico se queda detrás de ejercicios pequeños, se recuerda; no impide nada */}
+      {(() => {
+        const b = basicoTrasPequenos(pend.map((x) => porId[x.ids[0]]).filter(Boolean));
+        return b && <p class="peq secundario"><strong>{nombreDe(b)}.</strong> {LINEA_ORDEN}</p>;
+      })()}
       <p class="sr" aria-live="polite">{anuncio}</p>
       <button type="button" class="btn btn-primario btn-ancho" onClick={alCerrar}>Listo</button>
     </Hoja>

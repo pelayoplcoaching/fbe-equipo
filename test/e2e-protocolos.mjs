@@ -319,7 +319,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     if (await crear.isVisible().catch(() => false)) await crear.click();
     await p.locator('.banda-modo-atleta').waitFor();
     await cerrarDialogos();
-    await p.locator('nav.tabs .tab', { hasText: 'Protocolos' }).click();
+    await irASeccion(p, 'Protocolos');   // (3/12/2026) con Aprende en su modo atleta, las dos van en «Más»
     await p.locator('.prot-empieza').waitFor({ timeout: 10000 });
     check(/Luz natural por la mañana/.test(await p.locator('.prot-empieza').textContent()), '(mejoras) sin ninguno activado: «Por dónde empezar», con el primero');
     await p.locator('.prot-tarjeta[data-seccion="luz"]').click();

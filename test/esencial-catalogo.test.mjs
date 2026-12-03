@@ -121,9 +121,11 @@ check(catalogoPara({ cuestionario: { experiencia: '1_3', lugar: 'gimnasio' }, gu
 check(SEMANAS_RUTINA === 12 && /al menos 12/.test(consejoCambio({ semanas: 3 })) && /una semana/.test(consejoCambio({ semanas: 1 })) && /ya puedes cambiar/.test(consejoCambio({ semanas: 12 }))
   && /descarga/.test(consejoCambio({ semanas: 5, estancado: true })) && /temporada/.test(consejoCambio({ temporada: true })), 'mantenerla al menos 12 semanas; antes, solo si se estanca (Pelayo, 25/11)');
 
-check(/buen momento/.test(consejoCambio({ semanas: 6, estancados: 2 })) && /3 ejercicios/.test(consejoCambio({ semanas: 6, estancados: 3 })) && /descarga/.test(consejoCambio({ semanas: 6, descarga: true }))
-  && /al menos 12/.test(consejoCambio({ semanas: 2, descarga: true })) && /al menos 12/.test(consejoCambio({ semanas: 6, estancados: 1 })), 'con dos ejercicios o más tres semanas sin subir, o en su semana de descarga (desde la cuarta), se lo propone');
-check(buenMomento({ semanas: 12 }) && buenMomento({ semanas: 5, estancados: 2 }) && buenMomento({ semanas: 5, descarga: true }) && buenMomento({ temporada: true }) && !buenMomento({ semanas: 5 }) && !buenMomento({ semanas: 5, estancados: 1 }),
+// (3/12/2026, capítulo de selección) con uno o dos atascados se cambia ese ejercicio; la rutina, con tres o más, o si se vuelve a atascar uno que ya cambió
+check(/buen momento/.test(consejoCambio({ semanas: 6, estancados: 3 })) && /4 ejercicios/.test(consejoCambio({ semanas: 6, estancados: 4 })) && /descarga/.test(consejoCambio({ semanas: 6, descarga: true }))
+  && /al menos 12/.test(consejoCambio({ semanas: 2, descarga: true })) && /al menos 12/.test(consejoCambio({ semanas: 6, estancados: 1 })) && /al menos 12/.test(consejoCambio({ semanas: 6, estancados: 2 }))
+  && /que ya habías cambiado/.test(consejoCambio({ semanas: 6, estancado: true })), 'con tres ejercicios o más tres semanas sin subir, con uno que ya cambió y se vuelve a atascar, o en su semana de descarga (desde la cuarta), se lo propone');
+check(buenMomento({ semanas: 12 }) && buenMomento({ semanas: 5, estancados: 3 }) && buenMomento({ semanas: 5, estancado: true }) && buenMomento({ semanas: 5, descarga: true }) && buenMomento({ temporada: true }) && !buenMomento({ semanas: 5 }) && !buenMomento({ semanas: 5, estancados: 1 }) && !buenMomento({ semanas: 5, estancados: 2 }),
   'fuera de eso, cambiar pide confirmarlo («Cambiar de todos modos»)');
 
 console.log('\nTras «Primeras 4 semanas» y lo que no se recomienda');

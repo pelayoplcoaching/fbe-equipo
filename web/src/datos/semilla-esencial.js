@@ -13,7 +13,7 @@
 //   · Lucía Vidal y Andrés Mora (v0.248): la espera. Lucía empieza de cero dentro de dos lunes; Andrés ya entrena, eligió
 //     su rutina y empieza el lunes que viene. En Hoy, la cuenta atrás, lo que les falta y una cosa pequeña cada día.
 import { MODALIDAD_POR_SU_CUENTA } from '../logica/esencial.js';
-import { filasPrimeras4, PRIMERAS_4, NOVATO_2, NOVATO_3, filasNovato3 } from '../logica/esencial-plantilla.js';
+import { filasPrimeras4, PRIMERAS_4, NOVATO_2, NOVATO_3, filasNovato3, PRESS_HOMBROS } from '../logica/esencial-plantilla.js';
 import { sumarDias, lunesDe } from '../logica/fechas.js';
 import { datosComidaValidos, planComidaEsencial } from '../logica/esencial-nutricion.js';
 import { planMotor, datosMotorValidos, seguridadNutricion, adherencia, scoffPositivo } from '../logica/nutricion-motor.js';
@@ -30,6 +30,8 @@ const EJERCICIOS_GUIA = [
   ['Remo en máquina', ['espalda', 'biceps'], ['multiarticular']],
   ['Plancha abdominal', ['abdominales'], ['aislamiento'], true],
   ['Curl de bíceps con mancuernas', ['biceps'], ['aislamiento']],
+  // (3/12/2026, capítulo de selección) el press de hombros en máquina del día 2 de las de novato (el de la biblioteca)
+  [PRESS_HOMBROS, ['deltoides', 'triceps'], ['multiarticular']],
 ];
 
 // Lo que hizo Tomás cada semana (kilos de la mejor serie; la plancha, segundos): sube como dice la guía
@@ -578,7 +580,7 @@ export function sembrarEsencial(db, { hoy, lunesHoy, ahoraISO, uuid, usuario, ve
   const novato = { id: uuid(), atleta_id: null, es_plantilla: true, numero: null, nombre: NOVATO_2.nombre, foco: NOVATO_2.foco, objetivo: NOVATO_2.objetivo,
     descripcion: NOVATO_2.descripcion, fecha_inicio: null, fecha_fin: null, estado: 'planificado', creado_en: ahoraISO, objetivo_logrado: null };
   t('bloques').push(novato);
-  for (const w of filasPrimeras4(NOVATO_2)) {
+  for (const w of filasNovato3(NOVATO_2)) {
     const semana = { id: uuid(), bloque_id: novato.id, numero: w.numero, foco: NOVATO_2.foco, fecha_inicio: null, nota_coach: w.nota, programacion: 'no_iniciada', marcas: false };
     t('semanas').push(semana);
     for (const s of w.sesiones) {

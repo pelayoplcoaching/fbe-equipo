@@ -33,7 +33,7 @@ import { tareasDelDia } from '../../logica/tareas.js';
 import { ActividadSesion, useEnCurso, comprobarEnCurso } from './EnCurso.jsx';
 import { estadoActividad } from '../../logica/actividad.js';
 import { leerEnlaceVideo } from '../../logica/tecnica.js';
-import { repartirPestanas, PREFERIDAS_ATLETA } from '../../logica/pestanas.js';
+import { repartirPestanas, PREFERIDAS_ATLETA, MAX_BARRA } from '../../logica/pestanas.js';
 import { useEstrecha, BotonMas, HojaMas } from '../BarraMas.jsx';
 import { leerAjustes, EVENTO_AJUSTES } from '../ajustes.js';
 import { fijarUnidadPeso } from '../../logica/unidades.js';
@@ -82,7 +82,8 @@ export const pestanasAtleta = (atleta, { equipo = false, recetas = false, aprend
 // Modo atleta del coach (v0.37): solo el entrenamiento (sin check-in, mensajes, perfil ni nutrición, que son cosas
 // entre atleta y coach), y una pestaña para volver a la vista de coach
 // (protocolos FBE, 1/12/2026) el coach en modo atleta también tiene sus protocolos, para verlos y aplicarlos (lo pidió Pelayo)
-const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso'], ['protocolos', 'Protocolos', 'sol']];
+// (3/12/2026) y «Aprende», para que el coach vea las guías y las fichas como las ven sus atletas (si hay guías publicadas)
+const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso'], ['aprende', 'Aprende', 'biblioteca'], ['protocolos', 'Protocolos', 'sol']];
 
 // (belleza 484, v0.295) si se abre sin ir a ningún sitio (sin dirección: así abre la app instalada; o en la misma pestaña
 // que se dejó: el navegador la recuerda) antes de 15 minutos de haberla dejado, donde estabas. vuelta: donde se deja
@@ -151,10 +152,10 @@ export function AtletaApp() {
   // (055) ¿hay recetario del equipo? Solo hace falta saberlo para quien no lleva la nutrición (su pestaña «Recetas»)
   const { backend } = useApp();
   const hayRecetas = useCarga(() => (propio || conNutricion(atleta) ? Promise.resolve(false) : hayRecetarioEquipo({ backend }).catch(() => false)), [atleta.id], { recuerdo: `hay-recetario-equipo:${atleta.id}` });
-  const hayAprende = useCarga(() => (propio ? Promise.resolve(false) : hayGuias({ backend }).catch(() => false)), [atleta.id], { recuerdo: `hay-guias:${atleta.id}` });
+  const hayAprende = useCarga(() => hayGuias({ backend }).catch(() => false), [atleta.id], { recuerdo: `hay-guias:${atleta.id}` });
   const [conProtocolos] = useState(() => verProtocolos({ demo: backend.modo === 'demo', hash: typeof location !== 'undefined' ? location.hash : '',
     guardar: (k, v) => localStorage.setItem(k, v), leer: (k) => localStorage.getItem(k) }));
-  const TABS = propio ? PESTANAS_PROPIO.filter(([t]) => t !== 'protocolos' || conProtocolos) : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
+  const TABS = propio ? PESTANAS_PROPIO.filter(([t]) => (t !== 'protocolos' || conProtocolos) && (t !== 'aprende' || !!hayAprende.datos)) : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
   const tabsRef = useRef(TABS);
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');
@@ -356,7 +357,8 @@ export function AtletaApp() {
 function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSesion, releer, salud, tab, dia, TABS, checkinPendiente, respuestasSueltas, mensajesSinLeer, nuevasEquipo, irAPestana, salirModoAtleta, insignia, atletaId }) {
   // En el móvil la barra tiene cinco huecos: las cuatro de cada día y «Más» con el resto (en pantallas anchas caben todas)
   const estrecha = useEstrecha();
-  const reparto = repartirPestanas(TABS, PREFERIDAS_ATLETA, { estrecha });
+  // (3/12/2026) en el modo atleta del coach, un hueco es para «Entrenador»: con Aprende y Protocolos, los dos van en «Más»
+  const reparto = repartirPestanas(TABS, PREFERIDAS_ATLETA, { estrecha, max: propio ? MAX_BARRA - 1 : MAX_BARRA });
   const [verMas, setVerMas] = useState(false);
   // (tacto 243) el buscador único, desde «Más»
   const [buscando, setBuscando] = useState(false);

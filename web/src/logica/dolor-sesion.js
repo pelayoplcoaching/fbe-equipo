@@ -13,6 +13,7 @@
 // M5 y el rojo de M7), la sesión (EsencialDolorSesion.jsx), con la pauta de la semana sin tocar.
 import { semaforo, lecturas, NOMBRE_ZONA_DOLOR } from './dolor.js';
 import { cargaDe, ordenarAlternativas } from './zonas-ejercicio.js';
+import { porMovimiento } from './seleccion.js';
 
 // Las decisiones del formulario de las zonas (https://claude.ai/artifact/Cmx3MdzE86nPtGFqXhKToi), confirmadas por Pelayo el
 // 26/11/2026 (las 59 preguntas con la ★, sin comentarios): desde qué carga (1, algo; 2, mucho) no sube en ámbar, pasa a su alternativa en rojo y cuenta como
@@ -150,7 +151,8 @@ export function alternativaMenos({ zona, ejercicio, ejercicios = {} }) {
   if (!ejercicio) return null;
   const propia = cargaDe(zona, ejercicio);
   const alts = (ejercicio.alternativas || []).map((id) => ejercicios[id]).filter((a) => a && !!a.por_tiempo === !!ejercicio.por_tiempo);
-  const mejor = ordenarAlternativas(zona, alts)[0];
+  // (3/12/2026, capítulo de selección) a igualdad de carga en la zona, la del mismo movimiento
+  const mejor = ordenarAlternativas(zona, porMovimiento(ejercicio, alts))[0];
   if (!mejor) return null;
   const c = cargaDe(zona, mejor);
   return c < propia ? { ejercicio: mejor, carga: c } : null;

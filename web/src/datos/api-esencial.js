@@ -74,7 +74,7 @@ export async function elegirRutina(b, nombre, atletaId = null) {
 
 // (099) Su rutina, para «Tu rutina»: la que ha elegido (puede ser para después), cuándo, la última que llevó que no era de
 // temporada (para volver a ella) y cuántos ejercicios lleva tres semanas sin subir (con historia: true y tres semanas o
-// más en su bloque). → { con099, elegida, elegidaEn, anterior, estancados }
+// más en su bloque). → { con099, elegida, elegidaEn, anterior, estancados, reatascado }
 export async function rutina(api, b, atletaId, { bloqueId = null, historia = false } = {}) {
   const [at, bloques] = await Promise.all([
     b.select('atletas', { eq: { id: atletaId } }).then((x) => x[0] || null),
@@ -83,15 +83,20 @@ export async function rutina(api, b, atletaId, { bloqueId = null, historia = fal
   const { DE_TEMPORADA, rutinaDe } = await import('../logica/esencial-catalogo.js');
   const deTemporada = (n) => DE_TEMPORADA.includes(rutinaDe(n)?.familia);
   const anterior = [...bloques].sort((x, y) => (y.numero || 0) - (x.numero || 0)).find((x) => x.id !== bloqueId && x.estado !== 'cancelado' && rutinaDe(x.nombre) && !deTemporada(x.nombre) && x.nombre !== 'Primeras 4 semanas')?.nombre || null;
-  let estancados = 0;
+  // (3/12/2026, capítulo de selección) reatascado: uno de los atascados es un ejercicio que ya cambió (una alternativa para
+  // siempre): con eso también toca cambiar de rutina
+  let estancados = 0, reatascado = false;
   if (historia && bloqueId) {
     try {
-      const [{ estancadosDe }, d] = await Promise.all([import('../logica/esencial-motor.js'), api.bloqueCompleto(bloqueId)]);
+      const [{ estancadosIds }, d] = await Promise.all([import('../logica/esencial-motor.js'), api.bloqueCompleto(bloqueId)]);
       const base = [...(d.semanas || [])].filter((w) => w.bloque_id === bloqueId && w.programacion === 'programada').sort((x, y) => y.numero - x.numero)[0];
-      estancados = estancadosDe(d, base);
-    } catch { estancados = 0; }
+      const ids = estancadosIds(d, base);
+      const cambiados = new Set(Object.values(at?.esencial_alternativas || {}).filter(Boolean).map(String));
+      estancados = ids.length;
+      reatascado = ids.some((id) => cambiados.has(String(id)));
+    } catch { estancados = 0; reatascado = false; }
   }
-  return { con099: !!at && 'esencial_plantilla' in at, elegida: at?.esencial_plantilla ?? null, elegidaEn: at?.esencial_plantilla_en ?? null, anterior, estancados };
+  return { con099: !!at && 'esencial_plantilla' in at, elegida: at?.esencial_plantilla ?? null, elegidaEn: at?.esencial_plantilla_en ?? null, anterior, estancados, reatascado };
 }
 
 // (099, el coach) Una plantilla entra o sale del catálogo de FBE Esencial

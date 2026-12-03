@@ -531,7 +531,10 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   // nada de lo que se ve: si contara como escritura, cada vez que se abre Equipo se olvidaría lo recordado)
   'comunidad_113', 'comunidad_mis_bloqueos', 'comunidad_vistos', 'comunidad_participacion', 'comunidad_mis_datos_113', 'comunidad_visto',
   // (114) las de la segunda tanda que solo leen
-  'comunidad_114', 'comunidad_mis_datos_114', 'comunidad_encuesta_cuentas', 'comunidad_amitambien_cuentas']);
+  'comunidad_114', 'comunidad_mis_datos_114', 'comunidad_encuesta_cuentas', 'comunidad_amitambien_cuentas',
+  // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
+  // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
+  'cuestionario_otras_validas']);
 // ¿Esta llamada al backend cambia algo? Todo lo que no es leer, salvo las funciones de consulta (y el latido de
 // presencia, que se manda cada minuto y no cambia nada que se enseñe; cambiar si se me ve en línea, sí cuenta)
 // (v0.155) la pregunta de si está la 066 (personal_ajustes_guardar sin datos: contesta «Faltan los datos» sin escribir
@@ -1264,7 +1267,12 @@ export function crearApi(backend, opciones = {}) {
         if (m.mancuernas_kg != null && m.mancuernas_kg !== '') limpio.material.mancuernas_kg = Number(m.mancuernas_kg);
       }
       try {
-        const r = await b.rpc('personal_perfil4_guardar', { p_datos: limpio });
+        let r;
+        try { r = await b.rpc('personal_perfil4_guardar', { p_datos: limpio }); } catch (e) {
+          // (3/12/2026) sin la 121, la base no conoce «No lo noto»: se guarda como «No me gusta»
+          if (!/con su motivo/i.test(`${e?.message || ''}`) || !(limpio.evitados || []).some((x) => x.motivo === 'no_noto')) throw e;
+          r = await b.rpc('personal_perfil4_guardar', { p_datos: { ...limpio, evitados: limpio.evitados.map((x) => (x.motivo === 'no_noto' ? { ...x, motivo: 'gusto' } : x)) } });
+        }
         personalMemo = { k: uid(), t: Date.now(), p: Promise.resolve(r || null) };
         personalAtletasMemo = null;
         try { globalThis.dispatchEvent?.(new Event('fbe-personal')); } catch { /* */ }
@@ -5273,7 +5281,7 @@ export function crearApi(backend, opciones = {}) {
     },
     // (v0.195) Revisar: los récords y lo que bajó de cada sesión por revisar (con su historial). { sesion_id: { records, bajas } }
     async marcasSesiones(sesiones) {
-      const { marcasSesion, principalSesion, pasosSesion } = await logicaRevisar();
+      const { marcasSesion, principalSesion, pasosSesion, atascosSesion } = await logicaRevisar();
       const xs = (sesiones || []).filter((s) => s?.id && (s.atleta?.id || s.atleta_id));
       const porAtleta = agrupar(xs.map((s) => ({ ...s, _a: s.atleta?.id || s.atleta_id })), '_a');
       const out = {};
@@ -5282,7 +5290,12 @@ export function crearApi(backend, opciones = {}) {
         const series = await api.historial(atletaId).catch(() => null);
         if (!series) return;
         // (3/12/2026, motor 4) y el siguiente paso de lo que lo pide (la plancha que ya aguanta, la goblet que no da para más…)
-        for (const s of lista) out[s.id] = { ...marcasSesion(series, s), principal: principalSesion(series, s), pasos: pasosSesion(series, s), volumen: s.fecha_realizada ? seriesPorGrupo(series, lunesDe(s.fecha_realizada)) : null };
+        // (3/12/2026, capítulo de selección) y lo que lleva tres semanas sin mejorar
+        for (const s of lista) {
+          const pasos = pasosSesion(series, s);
+          out[s.id] = { ...marcasSesion(series, s), principal: principalSesion(series, s), pasos, atascos: atascosSesion(series, s).filter((x) => !pasos.some((p) => p.ejercicio_id === x.ejercicio_id)),
+            volumen: s.fecha_realizada ? seriesPorGrupo(series, lunesDe(s.fecha_realizada)) : null };
+        }
       });
       return out;
     },
@@ -7977,6 +7990,8 @@ export function crearApi(backend, opciones = {}) {
     async plantillas() {
       return b.select('bloques', { eq: { es_plantilla: true }, order: [['nombre', 'asc']] });
     },
+    // (3/12/2026, capítulo de selección) Los movimientos básicos que le faltan a cada plantilla (en api-equipo.js, fuera del arranque)
+    async faltanEnPlantillas(ids = []) { return (await import('./api-equipo.js')).faltanEnPlantillas(api, b, ids); },
     // (pulido 3.5) La biblioteca de ejercicios (unos 385 kB con sus instrucciones) se guarda en el dispositivo y solo
     // se vuelve a bajar cuando cambia: con la migración 048, la base da una huella de su contenido (una respuesta de
     // unas letras) y, si es la de lo guardado, no se baja nada. Sin la migración, se baja entera como hasta ahora.

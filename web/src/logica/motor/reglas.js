@@ -39,8 +39,9 @@ export const REGLAS_FBE = Object.freeze({
       multiarticular: { alta: [8, 12], media: [8, 12], baja: [10, 15] },
       aislamiento: { alta: [10, 15], media: [10, 15], baja: [10, 15] },
     },
-    // Ejercicios con rango propio para todos (por nombre, en minusculas): el hip thrust no baja de 8
-    rangosEjercicio: { 'hip thrust': [8, 12] },
+    // Ejercicios con rango propio para todos (por nombre, en minusculas): el hip thrust no baja de 8. (3/12/2026, capitulo
+    // de seleccion) El gemelo sentado, de 10 a 20: con la rodilla doblada trabaja mas el soleo, que aguanta bien las altas
+    rangosEjercicio: { 'hip thrust': [8, 12], 'gemelo sentado': [10, 20], 'gemelos sentado': [10, 20], 'sóleo sentado': [10, 20], 'soleo sentado': [10, 20], 'seated calf': [10, 20] },
     rpeObjetivo: 8,        // al subir de kilos, las repeticiones se calculan para quedar en este esfuerzo
     cargaBajaPct: 10,      // «carga baja»: el salto pesa mas de este % de la carga; ahi se sigue con repeticiones…
     sobreTope: 2,          // … hasta estas por encima del tope (con la alternativa «Subir carga»)
