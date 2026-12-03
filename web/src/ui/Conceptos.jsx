@@ -1,6 +1,6 @@
 // «Entrenar con cabeza» (3/12/2026): la ficha entera, «Lo de esta semana» en Hoy (las 8 primeras semanas en FBE
 // Equipo; en FBE Esencial, una por semana tras sus lecciones), el aviso de una vez para quien ya estaba y la ficha entera.
-// Los textos, en logica/conceptos.js; sus 46 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
+// Los textos, en logica/conceptos.js; sus 48 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
 // las clases de sus tarjetas, para que sus estilos sigan en su trozo).
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, usePreferencia } from './comunes.jsx';

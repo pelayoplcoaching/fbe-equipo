@@ -20,6 +20,12 @@ check(RUTINAS.length === 83 && new Set(nombres).size === 83 && new Set(RUTINAS.m
 const HIP = RUTINAS.filter((r) => r.familia === 'hipertrofia');
 check(HIP.length === 20 && HIP.every((r) => / \u00b7 Hipertrofia(, primer año|, con experiencia|, avanzado| exprés)$/.test(r.nombre) && r.imagen.startsWith('rutina-hip-') && r.donde === 'g' && r.para.includes('musculo')),
   'las 20 de hipertrofia: su nombre, su imagen y para ganar músculo');
+// (3/12/2026) sus dibujos y la cabecera de la familia (la que salga sin el suyo lleva la de la familia: EsencialRutinas.jsx)
+{
+  const IR = JSON.parse(readFileSync(new URL('../web/src/datos/imagenes-rutinas.json', import.meta.url), 'utf8'));
+  check(IR['rutinas-hipertrofia']?.proporcion?.join(':') === '16:9' && HIP.filter((r) => IR[r.imagen]?.proporcion?.join(':') === '16:9').length >= 19,
+    'las de hipertrofia, con sus dibujos (19 de 20 de momento) y la cabecera de su familia');
+}
 check(HIP.every((r) => (/primer año|exprés/.test(r.nombre) ? r.nivel === 1 && !r.material.length : /con experiencia/.test(r.nombre) ? r.nivel === 2 && r.material.includes('barra') : r.nivel === 4))
   && HIP.filter((r) => r.para.includes('poco_tiempo')).length === 8 && [2, 3, 4, 5, 6].every((d) => HIP.some((r) => r.dias === d)),
   'con el nivel mínimo de su rutina (primer año y exprés, desde unos meses; con experiencia, un año y barra; avanzado, cinco años), ocho exprés y de 2 a 6 días');
@@ -158,9 +164,9 @@ console.log('\nLas ilustraciones de las rutinas');
 {
   const lista = JSON.parse(readFileSync(new URL('../web/src/datos/imagenes-rutinas.json', import.meta.url), 'utf8'));
   const general = JSON.parse(readFileSync(new URL('../web/src/datos/imagenes.json', import.meta.url), 'utf8'));
-  const validas = new Set([...RUTINAS.map((r) => r.imagen), 'rutinas-gustos', 'rutinas-recomendadas', 'rutinas-catalogo']);
+  const validas = new Set([...RUTINAS.map((r) => r.imagen), 'rutinas-gustos', 'rutinas-recomendadas', 'rutinas-catalogo', 'rutinas-hipertrofia']);
   const ids = Object.keys(lista);
-  check(ids.length > 0 && ids.every((id) => validas.has(id)), `cada una es de una rutina del catálogo o una de las tres cabeceras (${ids.length} de ${validas.size})`);
+  check(ids.length > 0 && ids.every((id) => validas.has(id)), `cada una es de una rutina del catálogo o una de las cuatro cabeceras (${ids.length} de ${validas.size})`);
   check(ids.every((id) => lista[id].proporcion.join(':') === '16:9' && /^#[0-9a-f]{6}$/.test(lista[id].color) && ['240', '720', '1080'].every((a) => lista[id].archivos[a]?.startsWith(`imagenes/rutina/${id}-${a}.`))), 'apaisadas, con su color y en tres anchos');
   check(!ids.some((id) => general[id]) && !Object.keys(general).some((id) => /^rutinas?-/.test(id)), 'van en su propia lista (con su trozo), no en la que se descarga al abrir la app');
 }

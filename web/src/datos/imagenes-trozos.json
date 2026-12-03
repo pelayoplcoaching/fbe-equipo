@@ -1313,5 +1313,65 @@
       "1080": "imagenes/protocolos/protocolo-viaje-cena-1080.08b64bc6.webp"
     },
     "color": "#754c51"
+  },
+  "tecnica-superserie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-superserie-240.0229d848.webp",
+      "720": "imagenes/tecnicas/tecnica-superserie-720.42da447a.webp",
+      "1080": "imagenes/tecnicas/tecnica-superserie-1080.b8dea5cc.webp"
+    },
+    "color": "#36285f"
+  },
+  "tecnica-myo-reps": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-myo-reps-240.299766fc.webp",
+      "720": "imagenes/tecnicas/tecnica-myo-reps-720.2945dc86.webp",
+      "1080": "imagenes/tecnicas/tecnica-myo-reps-1080.78dd2bd9.webp"
+    },
+    "color": "#362861"
+  },
+  "tecnica-serie-descendente": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-serie-descendente-240.5d658afc.webp",
+      "720": "imagenes/tecnicas/tecnica-serie-descendente-720.9cbaebbc.webp",
+      "1080": "imagenes/tecnicas/tecnica-serie-descendente-1080.3f573530.webp"
+    },
+    "color": "#482f75"
+  },
+  "tecnica-parciales": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-parciales-240.e18f0cdd.webp",
+      "720": "imagenes/tecnicas/tecnica-parciales-720.dbbcaa23.webp",
+      "1080": "imagenes/tecnicas/tecnica-parciales-1080.329bef7e.webp"
+    },
+    "color": "#432a76"
+  },
+  "tecnica-impulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-impulso-240.69649056.webp",
+      "720": "imagenes/tecnicas/tecnica-impulso-720.3a4d180e.webp",
+      "1080": "imagenes/tecnicas/tecnica-impulso-1080.799584d7.webp"
+    },
+    "color": "#4c3077"
   }
 }

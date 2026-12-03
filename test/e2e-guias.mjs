@@ -61,7 +61,8 @@ export async function probarGuias({ navegador, check, base = 'http://localhost:4
   const leer = async (p, anchoMin) => {
     await irASeccion(p, 'Aprende');
     await p.locator('.tarjeta-guia').first().waitFor();
-    check(await p.locator('.tarjeta-guia').count() === 11 && await p.locator('.estante').count() === 6 && /2 ejercicios/.test(await p.locator('.tarjeta-guia', { hasText: 'Pectoral' }).textContent()) && !/ejercicio/.test(await p.locator('.tarjeta-guia', { hasText: 'Tipos de rutina' }).textContent()),
+    // (3/12/2026) Sin contar la estantería de «Entrenar con cabeza» (la suya, en e2e-conceptos.mjs)
+    check(await p.locator('.estante:not([data-estante="cabeza-fbe"]) .tarjeta-guia').count() === 11 && await p.locator('.estante:not([data-estante="cabeza-fbe"])').count() === 6 && /2 ejercicios/.test(await p.locator('.tarjeta-guia', { hasText: 'Pectoral' }).textContent()) && !/ejercicio/.test(await p.locator('.tarjeta-guia', { hasText: 'Tipos de rutina' }).textContent()),
       `«Aprende»: las guías en sus estanterías, con cuántos ejercicios tiene cada una (${anchoMin} px)`);
     await revisar(p, `lista-${anchoMin}`);
     await p.locator('.tarjeta-guia', { hasText: 'Pectoral' }).click();
@@ -169,7 +170,7 @@ export async function probarGuias({ navegador, check, base = 'http://localhost:4
     await irASeccion(p, 'Biblioteca');
     await p.getByRole('tab', { name: 'Guías' }).click();
     await p.locator('.tarjeta-guia').first().waitFor();
-    check(await p.locator('.tarjeta-guia').count() === 11 && /3 ejercicios enlazados/.test(await p.locator('#bib-panel').textContent()), 'el coach ve sus guías en Biblioteca y cuántos ejercicios llevan ficha');
+    check(await p.locator('.estante:not([data-estante="cabeza-fbe"]) .tarjeta-guia').count() === 11 && /3 ejercicios enlazados/.test(await p.locator('#bib-panel').textContent()), 'el coach ve sus guías en Biblioteca y cuántos ejercicios llevan ficha');
     await revisar(p, 'coach');
     await p.locator('.tarjeta-guia', { hasText: 'Cuádriceps' }).click();
     const hoja = p.getByRole('dialog', { name: 'Cuádriceps' });

@@ -98,9 +98,10 @@ export const imagenTemaVideo = (categoria) => TEMAS_VIDEO_IMG[categoria] || (cat
 export const PORTADAS_GUIA = ['bienvenida', 'manual', 'introduccion', 'rutinas', 'deload', 'estancamiento', 'volver', 'cardio', 'dieta-flexible', 'composicion', 'suplementacion', 'sueno', 'motivacion', 'salud-cardiometabolica', 'dislipidemia', 'mujer', 'mitos', 'proteina', 'medidas', 'primeros-dias', 'rodilla', 'baremos', 'volver-40', 'calentamiento', 'material', 'viaje', 'diccionario', 'dolor', 'seguridad', 'creatina', 'numero-proteina', 'suplementos-12', 'cuatro-formulas', 'bebidas-alcohol', 'definicion', 'comer-fuera', 'hambre', 'guardias', 'estres', 'tension-pesas', 'analitica', 'grasa-visceral', 'despues-de-comer', 'alcohol', 'sarcopenia', 'hospital'];
 export const imagenPortadaGuia = (clave) => (PORTADAS_GUIA.includes(clave) ? `portada-${clave}` : null);
 export const imagenGuia = (g, estante) => imagenGrupo(g?.grupo) || (imagenPortadaGuia(g?.clave) ? `${imagenPortadaGuia(g.clave)}-cuadrada` : null) || imagenEstante(estante);
-// El mito de la semana (la tarjeta de Hoy) y los cinco pasos del cuestionario inicial
+// El mito de la semana (la tarjeta de Hoy) y los pasos del cuestionario inicial (los cinco de siempre y, desde el 3/12/2026,
+// los cuatro nuevos de FBE Equipo)
 export const IMAGEN_MITO = 'mito-semana';
-const PASOS_CUESTIONARIO = ['objetivo', 'tiempo', 'lugar', 'salud', 'lesiones'];
+const PASOS_CUESTIONARIO = ['objetivo', 'tiempo', 'lugar', 'salud', 'lesiones', 'tu', 'fuerza', 'medidas', 'comida'];
 export const imagenPasoCuestionario = (clave) => (PASOS_CUESTIONARIO.includes(clave) ? `cuestionario-${clave}` : null);
 
 // ---------- Cada ejercicio de la biblioteca ----------

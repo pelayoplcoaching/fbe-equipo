@@ -103,7 +103,7 @@ export async function probarVista3({ navegador, check, base = 'http://localhost:
       await irASeccion(p, 'Aprende');
       await p.waitForTimeout(1200);
       await cerrarDialogos();
-      const primera = p.locator('.tarjeta-guia').first();
+      const primera = p.locator('.estante:not([data-estante="cabeza-fbe"]) .tarjeta-guia').first(); // (3/12/2026) una guía, no una ficha de «Entrenar con cabeza»
       const titulo = (await primera.locator('strong').first().textContent()).trim();
       await primera.click();
       const barra = p.locator('.lec-barra');

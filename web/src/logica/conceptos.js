@@ -99,6 +99,9 @@ export const FICHAS = [
     pasos: [
       { texto: 'En sentadilla y press de banca, pon las barras de seguridad a la altura justa para que te recojan si no puedes subir.' },
       { texto: 'Sube el peso poco a poco. En los ejercicios grandes, acaba cada serie con una o dos repeticiones de margen.' },
+      // (3/12/2026) dos pasos más, aprobados por Pelayo
+      { imagen: 'concepto-seguro-bajada', texto: 'Baja el peso despacio y con control, sin dejarlo caer ni rebotar abajo.' },
+      { imagen: 'concepto-seguro-recorrido', texto: 'Haz el recorrido completo que te permita tu cuerpo sin molestias, con el músculo bien estirado en la parte de abajo.' },
       { texto: 'Distingue molestia de dolor (lo explica la pregunta de abajo).' },
     ],
     porque: { imagen: 'concepto-seguro-vida', texto: 'Los deportes de pesas tienen pocas lesiones comparados con los de equipo; en culturismo, entre 0,24 y 1 lesión por cada 1.000 horas de entrenamiento. Y entrenar fuerza se asocia con un 10 a 17 % menos de riesgo de morir por cualquier causa, de enfermedad cardiovascular, de cáncer y de diabetes; lo más, con 30 a 60 minutos a la semana.' },

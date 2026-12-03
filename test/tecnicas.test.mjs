@@ -8,6 +8,10 @@ const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallo
 
 console.log('Las técnicas');
 check(TECNICAS.length === 5 && TECNICAS.every((t) => t.nombre && t.texto.length > 60 && t.texto.endsWith('.') && t.imagen === `tecnica-${t.id}`), 'cinco, cada una con su nombre, su texto y su imagen (tecnica-*)');
+{ // (3/12/2026) sus dibujos viajan con la sesión (datos/imagenes-trozos.json)
+  const IT = JSON.parse(readFileSync(new URL('../web/src/datos/imagenes-trozos.json', import.meta.url), 'utf8'));
+  check(TECNICAS.every((t) => IT[t.imagen]?.proporcion?.join(':') === '16:9'), 'y sus cinco dibujos, en la lista de la sesión');
+}
 check(TECNICAS.filter((t) => t.ultima).length === 4 && !tecnicaDe('superserie').ultima, 'cuatro van en la última serie; la superserie, no');
 check(tecnicaDeNota('Última serie: al fallo (RPE 10). Técnica (última serie): parciales en estiramiento. Alternativas: a o b.')?.id === 'parciales'
   && tecnicaDeNota('Técnica (última serie): myo-reps.')?.id === 'myo-reps' && tecnicaDeNota('Técnica (última serie): serie descendente.')?.id === 'serie-descendente'

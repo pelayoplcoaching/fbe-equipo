@@ -2471,66 +2471,6 @@
     },
     "color": "#442483"
   },
-  "cuestionario-lesiones": {
-    "proporcion": [
-      3,
-      1
-    ],
-    "archivos": {
-      "480": "imagenes/cuestionario/cuestionario-lesiones-480.49a355c7.webp",
-      "720": "imagenes/cuestionario/cuestionario-lesiones-720.5a50a4e8.webp",
-      "1080": "imagenes/cuestionario/cuestionario-lesiones-1080.c0940a6c.webp"
-    },
-    "color": "#4a326f"
-  },
-  "cuestionario-lugar": {
-    "proporcion": [
-      3,
-      1
-    ],
-    "archivos": {
-      "480": "imagenes/cuestionario/cuestionario-lugar-480.fd7934e1.webp",
-      "720": "imagenes/cuestionario/cuestionario-lugar-720.163ace18.webp",
-      "1080": "imagenes/cuestionario/cuestionario-lugar-1080.4f08210f.webp"
-    },
-    "color": "#442e6c"
-  },
-  "cuestionario-objetivo": {
-    "proporcion": [
-      3,
-      1
-    ],
-    "archivos": {
-      "480": "imagenes/cuestionario/cuestionario-objetivo-480.3ff1518f.webp",
-      "720": "imagenes/cuestionario/cuestionario-objetivo-720.c0e86f8b.webp",
-      "1080": "imagenes/cuestionario/cuestionario-objetivo-1080.76d5488e.webp"
-    },
-    "color": "#473072"
-  },
-  "cuestionario-salud": {
-    "proporcion": [
-      3,
-      1
-    ],
-    "archivos": {
-      "480": "imagenes/cuestionario/cuestionario-salud-480.9a25646e.webp",
-      "720": "imagenes/cuestionario/cuestionario-salud-720.9180a27b.webp",
-      "1080": "imagenes/cuestionario/cuestionario-salud-1080.2c76d92f.webp"
-    },
-    "color": "#553f72"
-  },
-  "cuestionario-tiempo": {
-    "proporcion": [
-      3,
-      1
-    ],
-    "archivos": {
-      "480": "imagenes/cuestionario/cuestionario-tiempo-480.14fe1235.webp",
-      "720": "imagenes/cuestionario/cuestionario-tiempo-720.4edbc7fd.webp",
-      "1080": "imagenes/cuestionario/cuestionario-tiempo-1080.03ccc042.webp"
-    },
-    "color": "#4f3778"
-  },
   "del-contractora-invertida": {
     "proporcion": [
       1,

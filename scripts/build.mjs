@@ -135,7 +135,7 @@ ${marcadoPortada}
   // (y las de las rutinas de FBE Esencial, datos/imagenes-rutinas.json, las de sus tarjetas, datos/imagenes-esencial.json, y
   // las que solo salen dentro de una pantalla que se carga aparte, datos/imagenes-trozos.json: cada lista va con su trozo, no
   // con el arranque)
-  const listaImagenes = ['imagenes.json', 'imagenes-rutinas.json', 'imagenes-esencial.json', 'imagenes-trozos.json', 'imagenes-conceptos.json'].flatMap((n) => Object.values(JSON.parse(readFileSync(join(raiz, 'web/src/datos', n), 'utf8'))).flatMap((x) => Object.values(x.archivos)));
+  const listaImagenes = ['imagenes.json', 'imagenes-rutinas.json', 'imagenes-esencial.json', 'imagenes-trozos.json', 'imagenes-conceptos.json', 'imagenes-cuestionario.json'].flatMap((n) => Object.values(JSON.parse(readFileSync(join(raiz, 'web/src/datos', n), 'utf8'))).flatMap((x) => Object.values(x.archivos)));
   for (const f of listaImagenes) {
     if (!/^imagenes\/[a-z0-9-]+\/[a-z0-9-]+-\d+\.[0-9a-f]{8}\.webp$/.test(f)) throw new Error(`Imagen con un nombre que no toca: ${f}`);
     mkdirSync(join(salida, f, '..'), { recursive: true });

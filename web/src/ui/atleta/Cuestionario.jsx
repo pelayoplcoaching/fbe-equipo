@@ -10,12 +10,17 @@ import { esPorSuCuenta, WEB_FBE } from '../../logica/esencial.js';
 import { conNutricion } from '../../logica/nivel.js';
 import { MENSAJE_ESENCIAL } from '../../logica/esencial-alta.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
-import { imagenPasoCuestionario, imagenObjetivo } from '../../logica/imagenes.js';
+import { imagenPasoCuestionario, imagenObjetivo, anadirImagenes } from '../../logica/imagenes.js';
+// (3/12/2026) Las franjas de sus pasos (nueve con las de FBE Equipo) viajan con la hoja (datos/imagenes-cuestionario.json), no
+// con el arranque
+import LISTA_CUESTIONARIO from '../../datos/imagenes-cuestionario.json';
 import { PASOS_ESENCIAL, pasosEquipo, PASOS_SALUD, faltaEquipo, numero, SEXOS, TRABAJOS, HORARIOS, PASOS_DIA, SUENO, CALIDAD_SUENO, ESTRES, ENTRENA_AHORA,
   COMO_ENTRENO, DIAS, HORAS, BASICOS, FAMILIA, TABACO, ALCOHOL, METODOS_GRASA, COMIDAS, SUPLEMENTOS, FORMA_COMER, DONDE_COME, COCINA, FUERA, PICOTEO, AGUA,
   PERIMETROS } from '../../logica/cuestionario-inicial.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { NuevaFoto } from './CamaraGuiada.jsx';
+
+anadirImagenes(LISTA_CUESTIONARIO);
 
 const SI_NO = [[true, 'Sí'], [false, 'No']];
 

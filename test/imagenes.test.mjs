@@ -133,7 +133,9 @@ console.log('\nLa lista y la carpeta');
   const lista = { ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes.json'), 'utf8')), ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-rutinas.json'), 'utf8')),
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-esencial.json'), 'utf8')), ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-trozos.json'), 'utf8')),
     // (3/12/2026) las de «Entrenar con cabeza», con su trozo
-    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-conceptos.json'), 'utf8')) };
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-conceptos.json'), 'utf8')),
+    // (3/12/2026) las de los pasos del cuestionario, con su hoja
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8')) };
   const enLista = Object.values(lista).flatMap((x) => Object.values(x.archivos));
   const listar = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? listar(join(d, f)) : [join(d, f)])) : []);
   const enCarpeta = listar(join(raiz, 'web/imagenes')).map((f) => f.slice(join(raiz, 'web').length + 1));
@@ -200,8 +202,9 @@ console.log('Tandas V y W: el mito de la semana y el cuestionario inicial');
 {
   const L = JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes.json'), 'utf8'));
   check(L[IMAGEN_MITO]?.proporcion?.join(':') === '3:1', 'el mito de la semana, una franja 3:1');
-  const pasos = ['objetivo', 'tiempo', 'lugar', 'salud', 'lesiones'];
-  check(pasos.every((c) => L[imagenPasoCuestionario(c)]?.proporcion?.join(':') === '3:1'), 'los cinco pasos del cuestionario, cada uno con su franja 3:1');
+  const pasos = ['objetivo', 'tiempo', 'lugar', 'salud', 'lesiones', 'tu', 'fuerza', 'medidas', 'comida'];
+  const LC = JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8'));
+  check(pasos.every((c) => LC[imagenPasoCuestionario(c)]?.proporcion?.join(':') === '3:1') && !Object.keys(L).some((k) => k.startsWith('cuestionario-')), 'los nueve pasos del cuestionario (los cuatro de FBE Equipo, desde el 3/12/2026), cada uno con su franja 3:1, en su propia lista (con la hoja)');
   check(imagenPasoCuestionario('otro') === null && imagenPasoCuestionario(undefined) === null, 'un paso desconocido, sin dibujo');
   // (3/12/2026) los pasos, en logica/cuestionario-inicial.js (los cinco de siempre y los nueve de FBE Equipo)
   const cu = readFileSync(join(raiz, 'web/src/ui/atleta/Cuestionario.jsx'), 'utf8') + readFileSync(join(raiz, 'web/src/logica/cuestionario-inicial.js'), 'utf8');

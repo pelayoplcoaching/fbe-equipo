@@ -63,9 +63,11 @@ function duracion(r, ficha) {
 // (rutinas.css) Cada regla va en un elemento de este archivo con su clase escrita tal cual: por eso las imágenes van en un
 // marco (.rut-marco) y los iconos sueltos en un span (.rut-i). Así sus estilos viajan enteros con este trozo.
 const ico = (n, t = 16) => <Icono n={n} width={t} height={t} />;
+// (3/12/2026) Sin su dibujo, el de su familia (rutinas-hipertrofia) si lo hay; si no, los días
 function ImagenRutina({ r, tamanos = '(min-width: 720px) 640px, 100vw' }) {
-  return hayImagen(r.imagen)
-    ? <Imagen id={r.imagen} clase="rut-img" tamanos={tamanos} />
+  const id = hayImagen(r.imagen) ? r.imagen : hayImagen(`rutinas-${r.familia}`) ? `rutinas-${r.familia}` : null;
+  return id
+    ? <Imagen id={id} clase="rut-img" tamanos={tamanos} />
     : <span class="rut-img rut-sin-img" aria-hidden="true"><b class="num rut-sin-n">{r.dias}</b><span class="rut-sin-t">días</span></span>;
 }
 // «Cuerpo entero · Máquinas y mancuernas»: el reparto, y debajo su opción
