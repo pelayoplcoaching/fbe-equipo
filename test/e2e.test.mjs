@@ -7359,6 +7359,15 @@ if (parte('Entrenar con cabeza (119)')) try {
   fallos++;
   console.log('  ✗ «Entrenar con cabeza» (119):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (3/12/2026, capítulo de esfuerzo) «Cuánto apretar» en la sesión: la escala a mano en el teclado del esfuerzo (también en
+// el modo enfoque) y las tres líneas al apuntar una serie
+if (parte('cuánto apretar, en la sesión')) try {
+  const { probarEsfuerzo } = await import('./e2e-esfuerzo.mjs');
+  await probarEsfuerzo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cuánto apretar, en la sesión:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

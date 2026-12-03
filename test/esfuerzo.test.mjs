@@ -38,6 +38,10 @@ check(L({ pauta: p8, ejercicio: curl, numero: 3, total: 4, rpe: 10 }) === 'limit
   'cuenta las series añadidas; con 9,5 no; al corregir, tampoco');
 check(LINEA_LIMITE_ULTIMA === 'El límite, mejor en la última serie: si llegas antes, las siguientes salen peor.', 'con su frase');
 
+check(L({ pauta: { ...p8, backoff_pct: 10 }, ejercicio: curl, numero: 1, rpe: 10 }) === null && L({ pauta: { ...p8, backoff_pct: 10 }, ejercicio: curl, numero: 1, rpe: 7 }) === null
+  && L({ pauta: { ...p8, series_detalle: [{ reps: 5 }, { reps: 8 }, { reps: 12 }] }, ejercicio: curl, numero: 1, rpe: 7 }) === null && L({ pauta: { ...p8, backoff_pct: 10 }, ejercicio: banca, numero: 1, rpe: 10 }) === 'grandes',
+  'con una serie tope y las demás con menos peso (o cada serie distinta) no se comparan las series: ni una ni otra; la de los grandes, sí');
+
 console.log('\n«En los ejercicios grandes, deja margen»');
 check(L({ pauta: p8, ejercicio: banca, numero: 3, rpe: 10 }) === 'grandes' && L({ pauta: p8, ejercicio: banca, numero: 1, rpe: 10 }) === 'grandes' && L({ pauta: rir2, ejercicio: banca, numero: 3, rpe: 10 }) === 'grandes',
   'un 10 en un básico que tenía pautado menos (manda sobre la del límite)');

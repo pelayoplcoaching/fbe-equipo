@@ -4,6 +4,7 @@
 // sobran», pero se guarda igual (RPE), así que las reglas son las mismas.
 import { rpeObjetivo } from './ajuste-vivo.js';
 import { tipoDe } from './seleccion.js';
+import { esTopBackoff } from './calculos.js';
 
 // ---------- La escala, para la ayuda del teclado del esfuerzo ----------
 export const TITULO_ESCALA = 'La escala del esfuerzo';
@@ -32,15 +33,18 @@ export function lineaEsfuerzo({ pauta = null, ejercicio = null, numero = 1, tota
   if (corregida || r == null || !ejercicio || ejercicio.por_tiempo) return null;
   const n = Number(total ?? pauta?.series) || 0;
   const obj = objetivoDe(pauta);
+  // con una serie tope y las demás con menos peso, o con cada serie pautada distinta, las series no se comparan entre sí:
+  // ni «la última cuesta más» ni «el límite, en la última»
+  const iguales = !esTopBackoff(pauta) && !(Array.isArray(pauta?.series_detalle) && pauta.series_detalle.length);
   if (r >= 10) {
     // (5) al límite en un ejercicio grande que tenía pautado menos
     if (tipoDe(ejercicio) === 'basico' && obj != null && obj < 10) return { clave: 'grandes', texto: LINEA_GRANDES_MARGEN };
     // (4) al límite antes de la última serie
-    if (numero < n) return { clave: 'limite', texto: LINEA_LIMITE_ULTIMA };
+    if (iguales && numero < n) return { clave: 'limite', texto: LINEA_LIMITE_ULTIMA };
     return null;
   }
   // (3) la primera de varias, algo por debajo de lo pautado: es lo normal
-  if (numero === 1 && n >= 2 && obj != null && !sube && r >= 5 && obj - r >= 0.5 && obj - r <= 1.5) return { clave: 'ultima', texto: LINEA_ULTIMA_CUESTA };
+  if (iguales && numero === 1 && n >= 2 && obj != null && !sube && r >= 5 && obj - r >= 0.5 && obj - r <= 1.5) return { clave: 'ultima', texto: LINEA_ULTIMA_CUESTA };
   return null;
 }
 
