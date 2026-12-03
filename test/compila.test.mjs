@@ -100,9 +100,12 @@ import { readFileSync } from 'node:fs';
 // —cuello, encogimientos y elevación de rodillas— van en la lista de las ilustraciones, que se espera al abrir (las de los
 // ejercicios salen en Hoy, la sesión y las guías), y la ficha lee dos campos más, los detalles y «Si te molesta». Lo que
 // hace con ellos, la ficha nueva de Aprende y el aviso, en sus trozos)
+// (y 1783 KB con la migración 120: la versión de la política con o sin la 120 y su sonda, «Tengo la tensión alta» en las
+// preguntas de salud y guardarlas en una base sin la 120. Estilos a 930: los botones de frase (.chip-frase) los usa ahora
+// también la corrección de vídeos y pasan a los comunes; comprimido, igual)
 const PRESUPUESTO = {
-  js: { crudo: 1781, gz: 609 },
-  css: { crudo: 929, gz: 164 },
+  js: { crudo: 1783, gz: 609 },
+  css: { crudo: 930, gz: 164 },
 };
 
 let ok = 0, fallos = 0;

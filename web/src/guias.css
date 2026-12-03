@@ -50,7 +50,7 @@
 .lineas-ficha:not(#n) { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--esp-8); }
 .lineas-ficha:not(#n) li { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); font-size: var(--letra-15); line-height: 1.45; }
 .lineas-ficha:not(#n) li strong { color: var(--morado); }
-.lineas-ficha:not(#n) li[data-tuyo], .lineas-ficha:not(#n) li[data-tuya] { box-shadow: inset 3px 0 0 var(--morado); background: color-mix(in srgb, var(--morado) 8%, var(--hoja-2)); }
+.lineas-ficha:not(#n) li[data-tuyo], .lineas-ficha:not(#n) li[data-tuya] { box-shadow: var(--anillo-acento-fino); background: color-mix(in srgb, var(--morado) 8%, var(--hoja-2)); }
 .niveles-guia { margin: 0; display: grid; gap: var(--esp-8); }
 .niveles-guia > div { display: grid; gap: var(--esp-2); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); font-size: var(--letra-15); line-height: 1.45; }
 .niveles-guia dt { font-weight: 700; color: var(--morado); font-size: var(--letra-13); letter-spacing: .04em; text-transform: uppercase; }
