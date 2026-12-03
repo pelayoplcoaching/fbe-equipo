@@ -1030,5 +1030,17 @@
       "1080": "imagenes/rutina/rutinas-hipertrofia-1080.3869d5d2.webp"
     },
     "color": "#392c5e"
+  },
+  "rutina-hip-4d-tp-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-tp-exp-240.24c07690.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-tp-exp-720.38685381.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-tp-exp-1080.dfcc100e.webp"
+    },
+    "color": "#45366b"
   }
 }
