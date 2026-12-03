@@ -1,6 +1,6 @@
 // «Entrenar con cabeza» (3/12/2026): la ficha entera, «Lo de esta semana» en Hoy (las 8 primeras semanas en FBE
 // Equipo; en FBE Esencial, una por semana tras sus lecciones), el aviso de una vez para quien ya estaba y la ficha entera.
-// Los textos, en logica/conceptos.js; sus 48 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
+// Los textos, en logica/conceptos.js; sus 55 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
 // las clases de sus tarjetas, para que sus estilos sigan en su trozo).
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, usePreferencia } from './comunes.jsx';
@@ -129,20 +129,45 @@ export function ConceptosSemana({ p, esencial = false }) {
   );
 }
 
-// Hoy: para quien ya estaba en FBE Equipo, un aviso de una vez
+// Hoy: para quien ya estaba en FBE Equipo, un aviso de una vez. (3/12/2026) Y otro de la ficha nueva, «Cómo levantar el
+// peso», para quien ya vio el primero o ya pasó su semana 2 sin leerla
 export function AvisoConceptos({ p, irA }) {
   const [visto, setVisto] = usePreferencia('fbe-conceptos-aviso', false);
+  const [visto2, setVisto2] = usePreferencia('fbe-conceptos-aviso-tecnica', false);
+  const { leidos, marcar } = useLeidos();
+  const etapa = useEtapa();
+  const [abierta, setAbierta] = useState(false);
   const primero = (p?.bloques || []).filter((b) => b && !b.es_plantilla && b.fecha_inicio).map((b) => b.fecha_inicio).sort()[0];
-  if (visto || !primero || primero >= NUEVOS_DESDE) return null;
+  if (!primero) return null;
+  const antiguo = primero < NUEVOS_DESDE;
+  if (antiguo && !visto) {
+    const vale = () => { setVisto(true); setVisto2(true); };
+    return (
+      <section class="nota-coach" aria-label="Nuevo en Aprende" data-aviso="info" data-aviso-nombre="Nuevo en Aprende">
+        <Icono n="biblioteca" />
+        <div class="pila-s">
+          <strong>Nuevo en Aprende: «Entrenar con cabeza»</strong>
+          <span class="peq secundario">{conceptoDe('marco').idea} Quince fichas cortas para entrenar mejor.</span>
+          <div class="fila-envolver">
+            <button type="button" class="btn btn-peq btn-primario" onClick={() => { vale(); irA?.('aprende'); }}>Verlas</button>
+            <button type="button" class="btn-texto peq" onClick={vale}>Ahora no</button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+  const tecnica = conceptoDe('tecnica');
+  const hoja = abierta && <HojaConcepto concepto={tecnica} etapa={etapa} leida={leidos.has('tecnica')} alMarcar={() => marcar('tecnica')} alCerrar={() => setAbierta(false)} />;
+  if (visto2 || leidos.has('tecnica') || (!antiguo && !(semanaDesde(p?.bloques, hoyISO()) > 2))) return hoja || null;
   return (
     <section class="nota-coach" aria-label="Nuevo en Aprende" data-aviso="info" data-aviso-nombre="Nuevo en Aprende">
       <Icono n="biblioteca" />
       <div class="pila-s">
-        <strong>Nuevo en Aprende: «Entrenar con cabeza»</strong>
-        <span class="peq secundario">{conceptoDe('marco').idea} Catorce fichas cortas para entrenar mejor.</span>
+        <strong>Nuevo en Aprende: «{tecnica.titulo}»</strong>
+        <span class="peq secundario">{tecnica.idea}</span>
         <div class="fila-envolver">
-          <button type="button" class="btn btn-peq btn-primario" onClick={() => { setVisto(true); irA?.('aprende'); }}>Verlas</button>
-          <button type="button" class="btn-texto peq" onClick={() => setVisto(true)}>Ahora no</button>
+          <button type="button" class="btn btn-peq btn-primario" onClick={() => { setVisto2(true); setAbierta(true); }}>Leerla</button>
+          <button type="button" class="btn-texto peq" onClick={() => setVisto2(true)}>Ahora no</button>
         </div>
       </div>
     </section>

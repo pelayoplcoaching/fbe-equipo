@@ -1465,7 +1465,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         && todos(f.material, ['barra', 'rack', 'banco', 'mancuernas', 'kettlebells', 'poleas', 'maquinas', 'gomas', 'dominadas', 'cardio'])
         && txt(f.otros_deportes, 200) && txt(f.enfermedad_detalle, 300) && txt(f.medicacion_detalle, 300) && txt(f.alergias, 300)
         && todos(f.sintomas, ['dolor_pecho', 'falta_aire', 'mareo', 'palpitaciones', 'tobillos', 'claudicacion', 'soplo', 'fatiga', 'ortopnea'])
-        && todos(f.otras, ['embarazo', 'posparto', 'cirugia', 'medicacion', 'limitacion_medica']) && lesiones
+        && todos(f.otras, ['embarazo', 'posparto', 'cirugia', 'medicacion', 'limitacion_medica', 'tension_alta']) && lesiones   // (120) con la tensión alta
         // (119) lo nuevo del cuestionario completo de FBE Equipo
         && inicialValido(f.inicial) && saludExtraValida(f.salud_extra);
     },
@@ -5708,6 +5708,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         let h = 5381; for (const ch of JSON.stringify(filas)) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;   // (un resumen cualquiera de su contenido)
         return `${filas.length}:${h.toString(16)}`;
       }
+      // (120) lo que admite «otras» del cuestionario (la app la llama para saber si la base tiene la 120)
+      if (nombre === 'cuestionario_otras_validas') return args?.p_otras == null || (Array.isArray(args.p_otras) && args.p_otras.every((o) => ['embarazo', 'posparto', 'cirugia', 'medicacion', 'limitacion_medica', 'tension_alta'].includes(o)));
       if (nombre === 'ultimas_series') {
         const ids = new Set(args?.p_atletas || []);
         const ult = new Map();

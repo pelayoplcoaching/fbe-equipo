@@ -1394,7 +1394,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
       </button>
       {abierto && (
         <div class="ejercicio-cuerpo">
-          {siguiente && !ultimas && !Object.keys(hechas).length && <AntesDeEmpezar ej={ej} />}
+          {siguiente && !ultimas && !Object.keys(hechas).length && <AntesDeEmpezar ej={ej} alVerFicha={() => setHoja('ficha-tecnica')} />}
           {/* (personalización 2, tanda 4) la primera vez con este ejercicio: el mensaje de su coach, si lo ha escrito */}
           {!ultimas && !Object.keys(hechas).length && <MensajeCoach momento="primera_vez" ejercicio={ej.nombre} clase="primera-vez-coach" />}
           {/* (a medida, 080) lo que su coach le dejó escrito para este ejercicio (antes de empezarlo) */}
@@ -1407,7 +1407,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {esUltimo && Object.keys(hechas).length > 0 && Object.keys(hechas).length === e.series - 1 && <PonTuCancion sesionId={sesionId} himno="ultima" />}
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
-          {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} />}
+          {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
           {lugar && <p class="cambio-lugar"><span>Cambiado por tu material. Lo que apuntes queda como {ej.nombre}.</span><button class="btn-texto" onClick={deshacerLugar}><Icono n="reiniciar" /> Deshacer</button></p>}
           {sinMaterial && <p class="cambio-lugar"><span>{sobran ? 'No hay una alternativa marcada que puedas hacer con tu material. Hazlo como puedas o cámbialo tú.' : 'Tu coach no ha marcado una alternativa que puedas hacer con tu material. Hazlo como puedas, cámbialo tú o coméntaselo.'}</span></p>}
@@ -1532,6 +1532,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
         alElegir={(seg) => { elegirDescanso(seg); setHoja(null); }} alCerrar={() => setHoja(null)} />}
       {hoja === 'cambiar' && <Cambiar e={e} actual={ej} sesionId={sesionId} alCerrar={() => setHoja(null)} alElegir={(x, o) => { cambiar(x, o); setHoja(null); }} />}
       {hoja === 'historial' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="historial" alCerrar={() => setHoja(null)} />}
+      {/* (3/12/2026, técnica 1) desde «Es nuevo para ti»: su ficha, en «Técnica» */}
+      {hoja === 'ficha-tecnica' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="tecnica" alCerrar={() => setHoja(null)} />}
       {hoja === 'tempo' && <Metronomo tempo={tempo} nombre={ej.nombre} reps={e.reps_max ?? e.reps_min ?? 8} alCerrar={() => setHoja(null)} />}
       {hoja === 'aproximacion' && <Aproximacion nombre={ej.nombre} kg={kgTrabajo} reps={e.reps_max ?? e.reps_min ?? 5} conBarra={barra} alCerrar={() => setHoja(null)} />}
     </article>

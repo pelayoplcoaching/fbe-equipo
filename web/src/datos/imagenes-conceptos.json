@@ -574,5 +574,89 @@
       "1080": "imagenes/conceptos/concepto-seguro-recorrido-1080.e60e4f04.webp"
     },
     "color": "#492e76"
+  },
+  "concepto-tecnica": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-240.170aab36.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-720.0722dcec.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-1080.edaf9115.webp"
+    },
+    "color": "#322856"
+  },
+  "concepto-tecnica-tempo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-tempo-240.b20454c5.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-tempo-720.89bad6cc.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-tempo-1080.8bb526b6.webp"
+    },
+    "color": "#35295f"
+  },
+  "concepto-tecnica-mismo-recorrido": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-mismo-recorrido-240.26382078.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-mismo-recorrido-720.d7404d0a.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-mismo-recorrido-1080.6c8cd2f9.webp"
+    },
+    "color": "#372c5b"
+  },
+  "concepto-tecnica-impulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-impulso-240.0a513a9b.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-impulso-720.64c26241.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-impulso-1080.638b9204.webp"
+    },
+    "color": "#3a2c62"
+  },
+  "concepto-tecnica-respira": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-respira-240.507edd1c.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-respira-720.285b11e8.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-respira-1080.95debd4e.webp"
+    },
+    "color": "#3a2c5f"
+  },
+  "concepto-tecnica-presion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-presion-240.9a0c757e.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-presion-720.b13c8a85.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-presion-1080.383bf415.webp"
+    },
+    "color": "#3d2d60"
+  },
+  "concepto-tecnica-ejercicios": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-tecnica-ejercicios-240.1df2a508.webp",
+      "720": "imagenes/conceptos/concepto-tecnica-ejercicios-720.4e225403.webp",
+      "1080": "imagenes/conceptos/concepto-tecnica-ejercicios-1080.b388d058.webp"
+    },
+    "color": "#3e2f63"
   }
 }

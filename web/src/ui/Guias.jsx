@@ -16,6 +16,8 @@ import { useApp, useCarga, Icono, Hoja, Vacio, Siluetas, ErrorCaja, CabeceraGran
 import { hoyISO } from '../logica/fechas.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { imagenGuia, IMAGEN_MITO, imagenPortadaGuia, tiraGuia } from '../logica/imagenes.js';
+import { detallesPara, molestiasPara, zonasDeCuestionario, OBJETIVOS_DETALLE } from '../logica/ficha-extras.js';
+import { objetivosDe, ZONAS_LESION, tieneTensionAlta } from '../logica/cuestionario.js';
 import { GUIAS_CON_COACH, trozos, guiaParaLeer, fichaParaLeer, ordenarGuias, buscarFichas, cuantosEjercicios, fichasParecidas, erroresDeFicha, resumenTabla, avisosMolestia, NOMBRE_ZONA, tipoDeRutina, fichaConContenido, porEstantes, estanteDe, buscarEnGuias, mitosDeGuia, mitoDeLaSemana, numeroDeSemana, OCASIONES } from '../logica/guias.js';
 import { apuntesDeGuias, apuntesDeGlosario, apuntesDeNovedades, apuntesDeFicha, preguntasDeFicha, masFallados, mensajeDeApunte } from '../logica/apuntes.js';
 import { dominioEquipo, nombreTema } from '../logica/apuntes-camino.js';
@@ -62,8 +64,15 @@ export function Bloques({ bloques }) {
 
 // La ficha de técnica de un ejercicio. ficha: la fila (o su «ficha»); guia: { clave, titulo } para el enlace a su guía
 export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
-  const { atleta } = useApp();
+  const { atleta, api } = useApp();
   const f = fichaParaLeer(ficha);
+  // (3/12/2026, técnica 3 y 5) su cuestionario: los detalles de su objetivo primero y «Si te molesta» de sus zonas, marcado
+  // (120) y si es de los de aguantar el aire y tiene la tensión alta, que respire normal
+  const conExtra = !!atleta && (f.detalles.length > 0 || f.siMolesta.length > 0 || f.respira === 'aguantar');
+  const q = useCarga(() => (conExtra && api?.cuestionario ? api.cuestionario(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta?.id, conExtra], { recuerdo: conExtra ? `cuestionario:${atleta.id}` : null });
+  const detalles = detallesPara(f.detalles, objetivosDe(q.datos));
+  const molestias = molestiasPara(f.siMolesta, zonasDeCuestionario(q.datos));
+  const nombreZona = (z) => (ZONAS_LESION.find(([k]) => k === z)?.[1] || '').toLowerCase();
   return (
     <div class="pila ficha-fbe">
       {f.descripcion && <p class="ficha-fbe-entrada">{f.descripcion}</p>}
@@ -73,6 +82,9 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
           {f.principales && <><dt>Músculos principales</dt><dd>{f.principales}</dd></>}
           {f.secundarios && <><dt>Secundarios</dt><dd>{f.secundarios}</dd></>}
         </dl>
+      )}
+      {f.respira === 'aguantar' && tieneTensionAlta(q.datos) && (
+        <div class="guia-caja tono-ojo ficha-respira" role="note"><p class="guia-caja-titulo"><Icono n="alerta" />Por tu tensión alta</p><p>Respira normal, sin aguantar el aire: coge aire al bajar y suéltalo al subir.</p></div>
       )}
       {f.pasos.length > 0 && (
         <section class="pila-s">
@@ -84,6 +96,18 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
         <section class="pila-s">
           <h3 class="etq">Errores típicos</h3>
           <ul class="errores-guia">{f.errores.map((p, i) => <li key={i}><Icono n="alerta" /><span><Rico x={p} /></span></li>)}</ul>
+        </section>
+      )}
+      {detalles.length > 0 && (
+        <section class="pila-s ficha-detalles">
+          <h3 class="etq">Detalles que marcan la diferencia</h3>
+          <ul class="lineas-ficha">{detalles.map((d, i) => <li key={i} data-tuyo={d.tuyo ? 'si' : null}>{d.objetivo && <strong>{OBJETIVOS_DETALLE[d.objetivo]}{d.tuyo ? ' (tu objetivo)' : ''}: </strong>}<Rico x={d.texto} /></li>)}</ul>
+        </section>
+      )}
+      {molestias.length > 0 && (
+        <section class="pila-s ficha-molesta">
+          <h3 class="etq">Si te molesta</h3>
+          <ul class="lineas-ficha">{molestias.map((l, i) => <li key={i} data-tuya={l.tuya ? 'si' : null}>{l.tuya && <strong>Por tu {nombreZona(l.zona)}: </strong>}<Rico x={l.texto} /></li>)}</ul>
         </section>
       )}
       {f.niveles.length > 0 && (
@@ -332,7 +356,7 @@ function EstanteConceptos({ esCoach = false }) {
   const [abierta, setAbierta] = useState(null);
   return (
     <section class="pila-s estante" data-estante="cabeza-fbe">
-      <div class="estante-cab"><h2 id="est-cabeza-fbe">Entrenar con cabeza</h2><span class="mini terciario">Lo que más pesa en tu progreso, en 14 fichas cortas{!esCoach && leidos.size ? ` · ${leidos.size} de ${CONCEPTOS.length} leídas` : ''}</span></div>
+      <div class="estante-cab"><h2 id="est-cabeza-fbe">Entrenar con cabeza</h2><span class="mini terciario">Lo que más pesa en tu progreso, en 15 fichas cortas{!esCoach && leidos.size ? ` · ${leidos.size} de ${CONCEPTOS.length} leídas` : ''}</span></div>
       <div class="rejilla-guias">
         {CONCEPTOS.map((c) => (
           <button type="button" class="tarjeta-guia" key={c.id} onClick={() => setAbierta(c)}>

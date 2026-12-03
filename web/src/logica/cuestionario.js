@@ -36,7 +36,12 @@ export const OTRAS = [
   ['embarazo', 'Estoy embarazada'], ['posparto', 'He dado a luz en los últimos 6 meses'],
   ['cirugia', 'Me han operado en los últimos 6 meses'], ['medicacion', 'Tomo alguna medicación a diario'],
   ['limitacion_medica', 'Un médico me ha dicho que limite el ejercicio'],
+  // (3/12/2026, migración 120, capítulo de técnica) con ella, las fichas de los ejercicios grandes le dicen que respire
+  // normal, sin aguantar el aire. Sin la 120 en la base no se pregunta (otrasDe)
+  ['tension_alta', 'Tengo la tensión alta'],
 ];
+export const otrasDe = (con120) => (con120 ? OTRAS : OTRAS.filter(([k]) => k !== 'tension_alta'));
+export const tieneTensionAlta = (c) => Array.isArray(c?.otras) && c.otras.includes('tension_alta');
 export const ZONAS_LESION = [
   ['cuello', 'Cuello'], ['hombro', 'Hombro'], ['codo', 'Codo'], ['muneca_mano', 'Muñeca o mano'], ['espalda_alta', 'Espalda alta'],
   ['zona_lumbar', 'Zona lumbar'], ['cadera', 'Cadera'], ['rodilla', 'Rodilla'], ['tobillo_pie', 'Tobillo o pie'], ['otra', 'Otra'],

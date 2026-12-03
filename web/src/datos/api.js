@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -1469,6 +1469,20 @@ export function crearApi(backend, opciones = {}) {
       }
       return api._v119;
     },
+    // (3/12/2026) ¿Está la 120 («Tengo la tensión alta» en las preguntas de salud)? Sonda: cuestionario_otras_validas, que
+    // puede llamar cualquiera con sesión
+    async tension120() {
+      if (!api._v120) {
+        const pr = b.rpc('cuestionario_otras_validas', { p_otras: ['tension_alta'] }).then((r) => r === true).catch((e) => {
+          const m = `${e?.message || ''} ${e?.code || ''}`;
+          if (/permission|permiso|42501/i.test(m)) return null;
+          return /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883|42P01/i.test(m) ? false : null;
+        });
+        api._v120 = pr;
+        pr.then((x) => { if (x == null && api._v120 === pr) api._v120 = null; });
+      }
+      return api._v120;
+    },
     // ------------------------------------------------------------ la carrera (v0.133, migración 056)
     // ¿Está la 056? true / false / null (no se sabe). Sonda: carrera_recetas (el atleta la lee vacía, sin error)
     // (v0.141) ¿Tiene la base el modo reloj (058)? reloj_mio existe (aunque sea coach: entonces da null)
@@ -2104,7 +2118,9 @@ export function crearApi(backend, opciones = {}) {
       // (117) la pausa, los días y la nota de los protocolos: con la 115 pero sin la 117, la 2026-12.49
       if (!(await ap.hay117(b).catch(() => false))) return VERSION_LEGAL_SIN_117;
       // (119) el cuestionario completo de FBE Equipo: con la 117 pero sin la 119, la 2026-12.50
-      return (await api.equipo119().catch(() => null)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_119;
+      if ((await api.equipo119().catch(() => null)) !== true) return VERSION_LEGAL_SIN_119;
+      // (120) «Tengo la tensión alta»: con la 119 pero sin la 120, la 2026-12.51
+      return (await api.tension120().catch(() => null)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_120;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
     async integraciones051() {
@@ -2947,6 +2963,10 @@ export function crearApi(backend, opciones = {}) {
       try {
         return (await b.upsert('cuestionarios', [fila], 'atleta_id'))[0];
       } catch (e) {
+        // (120) Una base sin la 120 no admite «Tengo la tensión alta» (la app no la pregunta sin ella): se guarda lo demás
+        if (Array.isArray(fila.otras) && fila.otras.includes('tension_alta') && /cuestionarios_valido/.test(String(e?.message || ''))) {
+          return api.guardarCuestionario(atletaId, { ...datos, otras: fila.otras.filter((o) => o !== 'tension_alta') }, { completar });
+        }
         // (119) Una base sin la 119 aún no tiene lo nuevo del cuestionario completo: se guarda lo demás (y lo nuevo, nada)
         if (('inicial' in fila || 'salud_extra' in fila) && /inicial|salud_extra/.test(String(e?.message || ''))) {
           const { inicial, salud_extra: se, ...sin } = fila;

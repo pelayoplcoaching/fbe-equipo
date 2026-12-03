@@ -62,6 +62,9 @@ export const ordenarGuias = (gs = []) => [...gs].sort((a, b) => (Number(a.orden)
 export const ordenarFichas = (fs = []) => [...fs].sort((a, b) => (Number(a.orden) || 0) - (Number(b.orden) || 0) || normal(a.nombre).localeCompare(normal(b.nombre)));
 
 // La ficha de un ejercicio, limpia: lo que falte, vacío
+// (3/12/2026, capítulo de técnica) Un detalle o una línea de «Si te molesta»: texto, o { texto, objetivo } / { texto, zona }
+// (qué hacer con el objetivo y la zona, en logica/ficha-extras.js, que solo carga la ficha)
+const lineaDe = (k) => (d) => { const x = typeof d === 'string' ? { texto: d } : objeto(d); return texto(x.texto) ? { texto: texto(x.texto), [k]: texto(x[k]) || null } : null; };
 export function fichaParaLeer(f) {
   const o = objeto(f?.ficha ?? f);
   const niveles = objeto(o.niveles);
@@ -71,12 +74,17 @@ export function fichaParaLeer(f) {
     niveles: [['principiante', 'Principiante'], ['intermedio', 'Intermedio'], ['avanzado', 'Avanzado']].map(([k, n]) => ({ nivel: k, nombre: n, x: texto(niveles[k]) })).filter((n) => n.x),
     si: texto(o.si), no: texto(o.no),
     tabla: lista(o.tabla).map((r) => ({ objetivo: texto(objeto(r).objetivo), reps: texto(objeto(r).reps), rpe: texto(objeto(r).rpe), descanso: texto(objeto(r).descanso) })).filter((r) => r.objetivo),
+    // (3/12/2026, capítulo de técnica) lo que se suma a la ficha sin tocar su texto: los detalles (alguno, de un objetivo) y
+    // «Si te molesta» (alguno, de una zona del cuestionario)
+    detalles: lista(o.detalles).map(lineaDe('objetivo')).filter(Boolean),
+    siMolesta: lista(o.si_molesta).map(lineaDe('zona')).filter(Boolean),
+    respira: o.respira === 'aguantar' ? 'aguantar' : null,
   };
 }
 // ¿Tiene algo que enseñar?
 export function fichaConContenido(f) {
   const x = fichaParaLeer(f);
-  return !!(x.descripcion || x.pasos.length || x.errores.length || x.niveles.length || x.si || x.no || x.tabla.length);
+  return !!(x.descripcion || x.pasos.length || x.errores.length || x.niveles.length || x.si || x.no || x.tabla.length || x.detalles.length || x.siMolesta.length);
 }
 
 // Buscar fichas por nombre (o por patrón o músculos), sin tildes; todas las palabras

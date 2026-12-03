@@ -5657,6 +5657,15 @@ if (parte(PRINCIPAL)) try {
   for (let i = 0; i < 6; i++) await vidA.getByRole('button', { name: 'Fotograma siguiente' }).click();
   await puntos.nth(1).getByRole('button', { name: 'Marcar este momento del vídeo' }).click();
   check((await puntos.nth(1).locator('.marca-tiempo').textContent()) === '0:00,2', 'un punto «a corregir» con su momento (el del vídeo)');
+  // (3/12/2026, técnica 7) los fallos típicos de un toque: se añaden a la lista como «a corregir» (aquí se desmarca después,
+  // para no cambiar lo que se guarda)
+  const fallo = panel.locator('.fallos-tipicos .chip-frase', { hasText: 'Sin rebote: baja controlando' });
+  check(await panel.locator('.fallos-tipicos .chip-frase').count() >= 3 && await fallo.count() === 1 && await panel.locator('.fallos-tipicos .chip-frase', { hasText: /^Muñecas rectas$/ }).count() === 0,
+    'fallos típicos de un toque según el ejercicio (en la sentadilla, sin los de muñecas)');
+  await fallo.click();
+  check(await puntos.count() === 6 && (await puntos.last().textContent()).includes('Sin rebote') && /\bmal\b/.test(await puntos.last().getAttribute('class')) && await fallo.count() === 0,
+    'al tocarlo, se suma a la lista como «a corregir» y deja de ofrecerse');
+  await puntos.last().getByRole('button', { name: 'A corregir', exact: true }).click();
   // El tempo: tres marcas (bajada, abajo y arriba), avanzando fotograma a fotograma
   await panel.getByRole('button', { name: /Empieza la bajada/ }).click();
   for (let i = 0; i < 9; i++) await vidA.getByRole('button', { name: 'Fotograma siguiente' }).click();

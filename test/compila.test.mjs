@@ -96,8 +96,12 @@ import { readFileSync } from 'node:fs';
 // del cuestionario se carga al guardarlo); en el arranque quedan: la versión de la política con o sin la 119 y su consulta,
 // guardar el cuestionario y borrar lo de salud en una base sin la 119, el paso «Mide tu cintura» de los primeros pasos y la
 // tarjeta de Hoy por cargar. Unos 2 KB, menos de 0,1 comprimidos. Estilos, igual: 929)
+// (3/12/2026, capítulo de técnica: código a 1781 KB y 609 comprimido, a propósito: las seis figuras de ejercicio nuevas
+// —cuello, encogimientos y elevación de rodillas— van en la lista de las ilustraciones, que se espera al abrir (las de los
+// ejercicios salen en Hoy, la sesión y las guías), y la ficha lee dos campos más, los detalles y «Si te molesta». Lo que
+// hace con ellos, la ficha nueva de Aprende y el aviso, en sus trozos)
 const PRESUPUESTO = {
-  js: { crudo: 1780, gz: 608 },
+  js: { crudo: 1781, gz: 609 },
   css: { crudo: 929, gz: 164 },
 };
 

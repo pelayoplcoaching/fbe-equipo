@@ -472,6 +472,13 @@
     "zancadas hacia atras con deficit con mancuernas": "glu-zancadas-atras-deficit",
     "zancadas hacia atras con mancuernas": "cua-zancadas-atras-mancuernas",
     "zancadas hacia atras en multipower": "cua-zancadas-atras-multipower",
-    "patada de triceps en polea": "tri-patada-polea"
+    "patada de triceps en polea": "tri-patada-polea",
+    "elevacion de rodillas colgado": "abd-elevacion-rodillas-colgado",
+    "encogimientos con barra hexagonal": "esp-encogimientos-hexagonal",
+    "encogimientos hacia dentro en polea": "esp-encogimientos-polea-dentro",
+    "flexion de cuello con disco": "cue-flexion-disco",
+    "extension de cuello con disco": "cue-extension-disco",
+    "extension de cuello con arnes": "cue-extension-arnes",
+    "plancha a palanca larga": "abd-plancha-palanca-larga"
   }
 }

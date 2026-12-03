@@ -3,7 +3,7 @@
 // un ejercicio sin kilos y, al terminar su primera sesión, cuándo es la siguiente y las agujetas. Va en su trozo.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono } from '../comunes.jsx';
-import { textoQuePeso, textoSiguiente, TEXTO_AGUJETAS } from '../../logica/esencial-primera.js';
+import { textoQuePeso, textoSiguiente, TEXTO_AGUJETAS, parienteDe, pesoDesdePariente } from '../../logica/esencial-primera.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { Arte, ArteMini } from './EsencialArte.jsx';
 import { hoyISO } from '../../logica/fechas.js';
@@ -39,12 +39,17 @@ export function GuiaPrimeraSesion() {
 }
 
 // (42) Junto a un ejercicio sin kilos, la primera vez que lo hace
-export function QuePesoPongo({ rir, ejercicioId = null }) {
+export function QuePesoPongo({ rir, ejercicioId = null, nombre = '' }) {
   const [abierto, setAbierto] = useState(false);
+  // (3/12/2026, capítulo de técnica) el primer peso desde un ejercicio pariente que ya hace (press cerrado ← press de banca)
+  const { api, atleta } = useApp();
+  const par = !!parienteDe(nombre) && !!atleta?.id;
+  const pariente = useCarga(() => (par ? api.historial(atleta.id).then((ss) => pesoDesdePariente(nombre, ss)).catch(() => null) : Promise.resolve(null)), [nombre, par]);
   return (
     <div class="alta-que-peso">
       <button type="button" class="btn-texto" aria-expanded={abierto ? 'true' : 'false'} onClick={() => setAbierto(!abierto)}><Icono n="pregunta" /> ¿Qué peso pongo?</button>
       {abierto && <Arte id="esencial-que-peso" />}
+      {abierto && pariente.datos && <p class="peq que-peso-pariente"><strong>{pariente.datos.texto}</strong></p>}
       {abierto && <p class="peq">{textoQuePeso(rir)}</p>}
       {abierto && ejercicioId && <KilosPartidaPista ejercicioId={ejercicioId} />}
     </div>

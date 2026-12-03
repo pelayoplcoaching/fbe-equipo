@@ -4,7 +4,7 @@
 // partida (al peso y las medidas de siempre) y tu alimentación. Quien va por su cuenta sigue con los cinco de siempre.
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Segmentos, cuando, IcoIos } from '../comunes.jsx';
-import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, OTRAS, ZONAS_LESION, LIMITA, MINUTOS, MENSAJE_ATLETA, conSalud, pendiente, objetivosDe } from '../../logica/cuestionario.js';
+import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, otrasDe, ZONAS_LESION, LIMITA, MINUTOS, MENSAJE_ATLETA, conSalud, pendiente, objetivosDe } from '../../logica/cuestionario.js';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../../legal-version.js';
 import { esPorSuCuenta, WEB_FBE } from '../../logica/esencial.js';
 import { conNutricion } from '../../logica/nivel.js';
@@ -122,6 +122,8 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
   // lleva nutrición)
   const suyo = esPorSuCuenta(atleta);
   const conAlergias = !suyo || conNutricion(atleta);
+  // (120) «Tengo la tensión alta», solo si la base ya la admite
+  const con120 = useCarga(() => api.tension120().catch(() => null), []);
   const mensaje = (r) => (suyo ? MENSAJE_ESENCIAL : MENSAJE_ATLETA)[r];
   const [f, setF] = useState(() => ({ material: [], ...(inicial || {}), objetivos: objetivosDe(inicial), inicial: { ...(inicial?.inicial || {}) }, salud_extra: { ...(inicial?.salud_extra || {}) } }));
   // (3/12/2026) FBE Equipo: las medidas de partida (van a pesos y medidas; si ya apuntó algo hoy, sale relleno) y sus fotos
@@ -403,7 +405,7 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
               <div class="nota-coach alerta-suave" role="note"><Icono n="alerta" /><div>Si ahora mismo tienes dolor en el pecho o te falta mucho el aire, llama al 112. Si no, sigue: al terminar te decimos qué hacer.</div></div>
             )}
             <div class="campo"><span class="etq" id="cu-otras">¿Te pasa alguna de estas?</span>
-              <Marcar id="cu-otras" opciones={OTRAS} valor={f.otras ?? null} alCambiar={set('otras')} /></div>
+              <Marcar id="cu-otras" opciones={otrasDe(con120.datos === true || (f.otras || []).includes('tension_alta'))} valor={f.otras ?? null} alCambiar={set('otras')} /></div>
             {f.otras?.includes('medicacion') && (
               <div class="campo"><label for="cu-med">¿Qué medicación y para qué?</label>
                 <input id="cu-med" class="entrada" maxLength={300} value={f.medicacion_detalle || ''} onInput={(e) => set('medicacion_detalle')(e.currentTarget.value)} placeholder="Nombre, dosis y para qué la tomas" /></div>

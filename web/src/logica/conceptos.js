@@ -1,5 +1,5 @@
 // «Entrenar con cabeza» (3/12/2026): el marco y las 13 fichas, con los textos aprobados por Pelayo el 3/12/2026 (Claude Doc
-// «Entrenar con cabeza: textos de las 14 fichas»). Textos propios y estudios originales: en la app no sale el libro del que
+// «Entrenar con cabeza: textos de las 14 fichas»; la 15, «Cómo levantar el peso», del 3/12/2026). Textos propios y estudios originales: en la app no sale el libro del que
 // salen los capítulos ni su autor. Las 46 imágenes, en datos/imagenes-conceptos.json.
 //   * En Aprende, para todos (FBE Equipo y FBE Esencial).
 //   * En Hoy, «Lo de esta semana»: en FBE Equipo, las 8 primeras semanas de quien entra nuevo (SEMANAS_EQUIPO); en FBE
@@ -17,18 +17,24 @@ export const FUENTES = {
   gardner2012: ['Gardner B y cols. Br J Gen Pract. 2012;62(605):664-6', '23211256'],
   hubal2005: ['Hubal MJ y cols. Med Sci Sports Exerc. 2005;37(6):964-72', '15947721'],
   iversen2021: ['Iversen VM y cols. Sports Med. 2021;51(10):2079-95', '34125411'],
+  kassiano2023: ['Kassiano W y cols. J Strength Cond Res. 2023;37(5):1135-44', '36662126'],
   kaushal2015: ['Kaushal N, Rhodes RE. J Behav Med. 2015;38(4):652-63', '25851609'],
   keogh2017: ['Keogh JWL, Winwood PW. Sports Med. 2017;47(3):479-501', '27328853'],
   knowles2018: ['Knowles OE y cols. J Sci Med Sport. 2018;21(9):959-68', '29422383'],
   longland2016: ['Longland TM y cols. Am J Clin Nutr. 2016;103(3):738-46', '26817506'],
+  macdougall1985: ['MacDougall JD y cols. J Appl Physiol. 1985;58(3):785-90', '3980383'],
+  maeo2021: ['Maeo S y cols. Med Sci Sports Exerc. 2021;53(4):825-37', '33009197'],
   mcnamara2010: ['McNamara JM, Stearne DJ. J Strength Cond Res. 2010;24(1):17-22', '20042923'],
   milkman2014: ['Milkman KL y cols. Manage Sci. 2014;60(2):283-99', '25843979'],
   momma2022: ['Momma H y cols. Br J Sports Med. 2022;56(13):755-63', '35228201'],
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
+  pedrosa2022: ['Pedrosa GF y cols. Eur J Sport Sci. 2022;22(8):1250-60', '33977835'],
   refalo2023: ['Refalo MC y cols. Sports Med. 2023;53(3):649-65', '36334240'],
   rhodes2015: ['Rhodes RE, Kates A. Ann Behav Med. 2015;49(5):715-31', '25921307'],
   roberts2015: ['Roberts LA y cols. J Physiol. 2015;593(18):4285-301', '26174323'],
+  schoenfeld2015: ['Schoenfeld BJ y cols. Sports Med. 2015;45(4):577-85', '25601394'],
   schoenfeld2017: ['Schoenfeld BJ y cols. J Sports Sci. 2017;35(11):1073-82', '27433992'],
+  schoenfeld2017b: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(9):2599-608', '28486337'],
   schoenfeld2019: ['Schoenfeld BJ y cols. J Sports Sci. 2019;37(11):1286-95', '30558493'],
   silbernagel2007: ['Silbernagel KG y cols. Am J Sports Med. 2007;35(6):897-906', '17307888'],
   sirois2015: ['Sirois FM y cols. Health Psychol. 2015;34(6):661-9', '25243717'],
@@ -226,16 +232,32 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-dias-malos-saltar', p: '¿Y si un día me lo salto?', r: 'Vuelve en la siguiente sesión, sin intentar recuperarla de golpe. Saltarte una vez no estropea un hábito: se recupera enseguida.' },
     fuentes: ['sirois2015', 'gardner2012'],
   },
+  {
+    // (3/12/2026) Del capítulo de técnica; textos aprobados por Pelayo el 3/12/2026
+    id: 'tecnica', numero: 14, titulo: 'Cómo levantar el peso', imagen: 'concepto-tecnica',
+    idea: 'Cuatro detalles hacen que cada repetición cuente: bajar con control, el mismo recorrido siempre, sin impulso y respirando a tu favor.',
+    pasos: [
+      { imagen: 'concepto-tecnica-tempo', texto: 'Sube en un segundo, más o menos, y baja en uno a tres. No dejes caer el peso: la bajada también hace crecer el músculo.' },
+      { imagen: 'concepto-tecnica-mismo-recorrido', texto: 'Haz siempre el mismo recorrido, pongas el peso que pongas. Si para subir de peso tienes que acortarlo, aún no toca subir.' },
+      { imagen: 'concepto-tecnica-impulso', texto: 'Mueve el peso con el músculo que toca, sin balanceos ni rebotes. Si necesitas impulso, sobra peso.' },
+      { imagen: 'concepto-tecnica-respira', texto: 'Coge aire al bajar y suéltalo al subir, en todas las repeticiones, también en las de calentamiento.' },
+    ],
+    porque: { imagen: 'concepto-tecnica-ejercicios', texto: 'Repeticiones de entre medio segundo y ocho segundos hacen crecer el músculo de forma parecida; las de más de diez segundos rinden menos. La bajada hace crecer el músculo al menos tanto como la subida. Y del recorrido, lo que más cuenta es la parte en la que el músculo está estirado: con el recorrido completo y una bajada controlada es difícil equivocarse.' },
+    pregunta: { imagen: 'concepto-tecnica-presion', p: '¿Aguanto el aire en los ejercicios pesados?', r: 'Al empezar, no: respira como en el paso 4. Con experiencia, en sentadilla, peso muerto o press pesados, puedes coger aire hondo antes de bajar y soltarlo al pasar lo más duro de la subida; el tronco va más firme. Pero la tensión arterial sube mucho esos segundos: en levantadores con experiencia se han medido picos de 320/250 mmHg en la prensa de piernas. Si tienes la tensión alta o algo de corazón, respira normal y coméntalo antes con tu médico.' },
+    fuentes: ['schoenfeld2015', 'schoenfeld2017b', 'kassiano2023', 'pedrosa2022', 'maeo2021', 'macdougall1985'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 
 // FBE Equipo: lo de cada una de las 8 primeras semanas (aprobado por Pelayo el 3/12/2026)
+// (3/12/2026) «Cómo levantar el peso», en la semana 2 con «Calentar»; «Un plan que te guste» pasa a la 5 con «Recuperarte»
 export const SEMANAS_EQUIPO = [
-  ['marco', 'seguro'], ['calentar', 'disfrutar'], ['minimo', 'flexible'], ['avance', 'compararte'],
-  ['recuperar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['descarga'],
+  ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'flexible'], ['avance', 'compararte'],
+  ['recuperar', 'disfrutar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['descarga'],
 ];
-export const ORDEN = SEMANAS_EQUIPO.flat();
+// FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo»
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'calentar', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

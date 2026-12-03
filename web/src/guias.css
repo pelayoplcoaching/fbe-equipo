@@ -46,6 +46,11 @@
 .errores-guia { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--esp-8); }
 .errores-guia li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--alerta-suave); font-size: var(--letra-15); line-height: 1.45; }
 .errores-guia svg { width: var(--ico-18); height: var(--ico-18); margin-top: var(--esp-2); color: var(--alerta); }
+/* (3/12/2026, capitulo de tecnica) Detalles que marcan la diferencia y Si te molesta: lo de su objetivo o su zona, con filo (con :not(#n), para que viajen con la ficha) */
+.lineas-ficha:not(#n) { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--esp-8); }
+.lineas-ficha:not(#n) li { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); font-size: var(--letra-15); line-height: 1.45; }
+.lineas-ficha:not(#n) li strong { color: var(--morado); }
+.lineas-ficha:not(#n) li[data-tuyo], .lineas-ficha:not(#n) li[data-tuya] { box-shadow: inset 3px 0 0 var(--morado); background: color-mix(in srgb, var(--morado) 8%, var(--hoja-2)); }
 .niveles-guia { margin: 0; display: grid; gap: var(--esp-8); }
 .niveles-guia > div { display: grid; gap: var(--esp-2); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); font-size: var(--letra-15); line-height: 1.45; }
 .niveles-guia dt { font-weight: 700; color: var(--morado); font-size: var(--letra-13); letter-spacing: .04em; text-transform: uppercase; }

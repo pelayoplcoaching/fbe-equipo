@@ -4,6 +4,8 @@
 import { porEstantes, estanteDe, indiceDeGuia, buscarEnGuias, mitosDeGuia, mitoDeLaSemana, numeroDeSemana, OCASIONES, ocasionesDeCheckin } from '../web/src/logica/guias.js';
 import { trozos, sinMarcas, bloquesDe, guiaParaLeer, fichaParaLeer, fichaConContenido, ordenarGuias, buscarFichas, guiaDeGrupo, cuantosEjercicios, fichasParecidas,
   erroresDeFicha, frasesDeFicha, resumenTabla, avisosMolestia, tipoDeRutina } from '../web/src/logica/guias.js';
+import { detallesPara, molestiasPara, zonasDeCuestionario, ZONAS_MOLESTIA, OBJETIVOS_DETALLE } from '../web/src/logica/ficha-extras.js';
+import { ZONAS_LESION, OBJETIVOS } from '../web/src/logica/cuestionario.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -26,6 +28,23 @@ check(guiaParaLeer(null).secciones.length === 0 && guiaParaLeer({ contenido: 'x'
 const f = fichaParaLeer({ ficha: { descripcion: 'd', pasos: ['uno', '', 'dos'], errores: 'x', niveles: { avanzado: 'a', principiante: 'p', otro: 'o' }, si: 's', tabla: [{ objetivo: 'Fuerza', reps: '3-6' }, { reps: '9' }] } });
 check(f.pasos.length === 2 && f.errores.length === 0 && f.niveles.map((n) => n.nivel).join() === 'principiante,avanzado' && f.si === 's' && f.no === '' && f.tabla.length === 1 && f.tabla[0].rpe === '', 'la ficha, limpia: lo que falta, vacío; los niveles en su orden');
 check(fichaConContenido({ ficha: { pasos: ['x'] } }) && !fichaConContenido({ ficha: { cabecera: 'solo esto' } }) && !fichaConContenido(null), 'una ficha tiene contenido si hay algo que enseñar');
+// (3/12/2026, capítulo de técnica) Los detalles por objetivo y «Si te molesta» por zona
+const fx = fichaParaLeer({ ficha: { detalles: ['para todos', { texto: 'de fuerza', objetivo: 'fuerza' }, { texto: ' de músculo ', objetivo: 'musculo' }, { texto: '' }, 7, { texto: 'raro', objetivo: 'yoga' }],
+  si_molesta: [{ texto: 'muñeca', zona: 'muneca_mano' }, 'sin zona', { texto: 'hombro', zona: 'hombro' }, null], respira: 'aguantar' } });
+check(fx.detalles.length === 4 && fx.detalles[2].texto === 'de músculo' && fx.siMolesta.length === 3 && fx.respira === 'aguantar' && fichaParaLeer({ ficha: { respira: 'si' } }).respira === null
+  && fichaConContenido({ ficha: { si_molesta: ['x'] } }) && fichaConContenido({ ficha: { detalles: ['x'] } }), 'la ficha lee los detalles, «Si te molesta» y si es de los de aguantar el aire; con solo eso, ya tiene contenido');
+const dd = detallesPara(fx.detalles, ['perder_grasa', 'musculo']);
+check(dd.map((d) => d.texto).join('|') === 'de músculo|para todos|raro|de fuerza' && dd[0].tuyo && !dd[1].tuyo && dd[2].objetivo === null && dd[3].objetivo === 'fuerza' && !dd[3].tuyo,
+  'los detalles de su objetivo, primero y marcados; los de todos después; los de otro objetivo, al final con su etiqueta (uno que no conocemos, para todos)');
+check(detallesPara(fx.detalles, []).map((d) => d.texto).join('|') === 'para todos|raro|de fuerza|de músculo' && detallesPara(fx.detalles, null).every((d) => !d.tuyo) && detallesPara(null, ['fuerza']).length === 0,
+  'sin objetivo (o sin cuestionario), los de todos primero y ninguno marcado');
+const mm = molestiasPara(fx.siMolesta, ['hombro', 'rodilla']);
+check(mm.map((l) => l.texto).join('|') === 'hombro|muñeca|sin zona' && mm[0].tuya && !mm[1].tuya && molestiasPara(fx.siMolesta, []).every((l) => !l.tuya) && molestiasPara(fx.siMolesta, []).map((l) => l.texto).join('|') === 'muñeca|sin zona|hombro',
+  '«Si te molesta»: las de sus zonas, primero y marcadas; sin zonas, en su orden');
+check(igual(zonasDeCuestionario({ lesiones: [{ zona: 'hombro' }, { zona: 'otra' }, { zona: 'hombro' }], salud_extra: { lesiones_pasadas: [{ zona: 'tobillo_pie' }, null] } }), ['hombro', 'tobillo_pie'])
+  && igual(zonasDeCuestionario(null), []) && igual(zonasDeCuestionario({ lesiones: 'x', salud_extra: 'y' }), []), 'las zonas, de sus lesiones de ahora y de antes, sin repetir y sin «Otra»');
+check(igual(ZONAS_MOLESTIA, ZONAS_LESION.map(([k]) => k).filter((k) => k !== 'otra')) && Object.keys(OBJETIVOS_DETALLE).every((k) => OBJETIVOS.some(([o]) => o === k)),
+  'las zonas y los objetivos de la ficha son los del cuestionario');
 check(buscarFichas(fichas, 'PRESS inclinádo')[0].id === 'f2' && buscarFichas(fichas, 'pectoral mayor')[0].id === 'f1' && buscarFichas(fichas, 'pectoral').length === 3 && buscarFichas(fichas, 'zzz').length === 0 && buscarFichas(fichas, ' ').length === 3,
   'buscar ejercicios: sin tildes, todas las palabras, en el nombre, el patrón, los músculos o la guía');
 const gs = [{ clave: 'b', titulo: 'B', orden: 2, grupo: 'pectoral' }, { clave: 'a', titulo: 'A', orden: 1, grupo: null }, { clave: 'c', titulo: 'C', orden: 2, grupo: 'pectoral' }];

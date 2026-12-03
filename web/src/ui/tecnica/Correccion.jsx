@@ -21,7 +21,9 @@ import { AnalisisVideo } from './Analisis.jsx';
 import { AutoevaluacionCoach, AutoevaluacionAtleta } from './Autoevaluacion.jsx';
 import { RecordatoriosCoach } from './Recordatorios.jsx';
 import { HojaTecnica } from './Frases.jsx';
-import { porQueMejor } from '../../logica/correccion.js';
+import { porQueMejor, fallosTipicos } from '../../logica/correccion.js';
+import { fichaDeEjercicio } from '../../datos/guias.js';
+import { erroresDeFicha } from '../../logica/guias.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { GrabarRevision, puedeGrabarRevision } from './GrabarRevision.jsx';
 import { BotonExportar } from './Exportar.jsx';
@@ -93,13 +95,16 @@ export function PanelCorreccion({ video, esCoach = false, nombreAtleta = 'Atleta
 
 // ---------------------------------------------------------------- el coach
 function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
-  const { api, aviso } = useApp();
+  const { api, aviso, backend } = useApp();
   const ej = video.ejercicio || null;
   const plantilla = useCarga(() => (ej?.id ? api.plantillaTecnica(ej.id).catch(() => null) : Promise.resolve(null)), [ej?.id]);
   const base = useMemo(() => (revision?.checklist?.puntos?.length ? revision.checklist.puntos
     : (plantilla.datos || checklistSugerido(ej?.nombre || '', ej?.grupos_musculares || [], ej?.tipo || [])).map((t) => ({ t, e: null }))), [revision?.checklist, plantilla.datos, ej?.id]);
   const [puntos, setPuntos] = useState(base);
   useEffect(() => { setPuntos(base); }, [base]);
+  // (3/12/2026, técnica 7) los fallos típicos de un toque: los comunes de su patrón y los errores de su ficha
+  const fbe = useCarga(() => (ej?.id ? fichaDeEjercicio({ backend }, ej.id).catch(() => null) : Promise.resolve(null)), [ej?.id]);
+  const fallos = fallosTipicos({ nombre: ej?.nombre, grupos: ej?.grupos_musculares, tipo: ej?.tipo }, fbe.datos ? erroresDeFicha(fbe.datos.ficha).map((e) => e.titulo) : [], puntos.map((p) => p.t), MAX_PUNTOS - puntos.length);
   const [nota, setNota] = useState(revision?.puntuacion ?? null);
   useEffect(() => { setNota(revision?.puntuacion ?? null); }, [revision?.puntuacion]);
   const [marcas, setMarcas] = useState(() => (revision?.tempo?.reps || []).flat());
@@ -153,6 +158,15 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
           ))}
         </ul>
         <span class="ayuda">Solo van los que marques. El reloj apunta el momento en que está el vídeo (sale como marca en la barra).</span>
+        {fallos.length > 0 && (
+          <div class="fila-envolver fallos-tipicos" role="group" aria-label="Fallos típicos: añadir a la lista como a corregir">
+            <span class="mini terciario">Fallos típicos:</span>
+            {fallos.map((f) => (
+              <button key={f.t} type="button" class="chip-frase" title={f.de === 'ficha' ? 'Error típico de tu ficha de este ejercicio' : undefined} aria-label={`Añadir a corregir: ${f.t}${f.de === 'ficha' ? ' (error típico de tu ficha)' : ''}`}
+                onClick={() => { const s = Math.round((rep()?.ahora() || 0) * 10) / 10; setPuntos((ps) => (ps.length >= MAX_PUNTOS ? ps : [...ps, { t: f.t, e: 'mal', ...(s > 0 ? { s } : {}) }])); }}>{f.t}</button>
+            ))}
+          </div>
+        )}
       </div>
       <MarcarTempo video={video} marcas={marcas} setMarcas={setMarcas} />
       <div class="fila-envolver">

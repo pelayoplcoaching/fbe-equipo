@@ -324,7 +324,7 @@ console.log('\nLa política de privacidad (2026-12.48, solo con la 114)');
     && /en la app nadie ve quién ha votado qué, ni siquiera tu coach/.test(sec) && /La foto de un comentario se guarda como las demás/.test(sec), 'en «La comunidad, a tu medida», el párrafo de la 114');
   check((sec.match(/Todo esto va en «Descargar mis datos»/g) || []).length === 1 && sec.endsWith('hasta mandártelo por la tarde, y después lo borra.'),
     'un solo «Todo esto va en «Descargar mis datos»» y, detrás, el resumen del día (sus cuentas no se descargan: se borran al mandarlo)');
-  check(PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.48' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260 && PN.novedadesDesde('2026-12.47', '2026-12.48').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.48' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260 && PN.novedadesDesde('2026-12.47', '2026-12.48').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
 }
 

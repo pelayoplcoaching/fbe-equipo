@@ -32,6 +32,27 @@ export function frasesSugeridas(nombre = '', grupos = [], tipo = []) {
   if (HIP_THRUST.test(sinTildes(String(nombre || '')))) return [...FRASES.hip_thrust];
   return [...(FRASES[patronEjercicio(nombre, grupos, tipo)] || FRASES.general)];
 }
+// (3/12/2026, capítulo de técnica, motor 7) Los fallos típicos de un toque al corregir un vídeo: los de «Cómo levantar el
+// peso» (rebote, recorrido, impulso) y los de codos, muñecas y zona lumbar donde tocan por el patrón, y detrás los errores
+// típicos de su ficha (sus títulos). El coach los añade a la lista como «a corregir» y de ahí, como siempre, los fija como
+// recordatorio de su sesión. Sin repetir lo que ya está en la lista. Como mucho, los que quepan en ella (MAX_PUNTOS de la 035).
+const FALLOS = [
+  ['rebote', 'Sin rebote: baja controlando', (p) => p !== 'core'],
+  ['recorrido', 'Recorrido completo, el mismo en cada repetición', (p) => p !== 'core'],
+  ['impulso', 'Sin impulso ni balanceo', () => true],
+  ['codos', 'Codos en su sitio, sin abrirlos ni cerrarlos de más', (p) => ['empuje_h', 'empuje_v', 'tiron_h', 'tiron_v', 'brazo'].includes(p)],
+  ['munecas', 'Muñecas rectas', (p) => ['empuje_h', 'empuje_v', 'brazo'].includes(p)],
+  ['lumbar', 'Zona lumbar neutra, sin arquear ni redondear', (p) => ['sentadilla', 'bisagra', 'tiron_h', 'empuje_v', 'unilateral', 'core', 'hip_thrust'].includes(p)],
+];
+export function fallosTipicos({ nombre = '', grupos = [], tipo = [] } = {}, erroresFicha = [], yaEstan = [], hueco = Infinity) {
+  const patron = HIP_THRUST.test(sinTildes(String(nombre || ''))) ? 'hip_thrust' : patronEjercicio(nombre, grupos, tipo);
+  const ya = new Set((yaEstan || []).map((t) => sinTildes(espacios(t))));
+  const out = [];
+  const poner = (t, de) => { const x = [...espacios(t)].slice(0, 120).join(''); const k = sinTildes(x); if (x && !ya.has(k)) { ya.add(k); out.push({ t: x, de }); } };
+  for (const [, t, vale] of FALLOS) if (vale(patron)) poner(t, 'comun');
+  for (const e of (erroresFicha || []).slice(0, 3)) poner(e, 'ficha');
+  return out.slice(0, Math.max(0, hueco));
+}
 // Como frases_correccion_validas en la base: de 1 a 140 letras visibles y, si lleva dibujo, uno válido
 export const fraseValida = (f) => !!f && typeof f.texto === 'string' && largo(espacios(f.texto)) >= 1 && largo(espacios(f.texto)) <= MAX_TEXTO_FRASE && textoVisible(f.texto)
   && (f.dibujo == null || dibujoValido(f.dibujo)) && (f.orden == null || (Number.isInteger(f.orden) && f.orden >= 0 && f.orden <= 999));

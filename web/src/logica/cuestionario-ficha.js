@@ -14,6 +14,8 @@ export function avisosFicha(c, { hoy } = {}) {
   if (c.resultado && c.resultado !== 'sin_valoracion') out.push({ nivel: RESULTADO_COACH[c.resultado][1], texto: RESULTADO_COACH[c.resultado][0] });
   for (const l of c.lesiones || []) if (l.limita === 2) out.push({ nivel: 'aviso', texto: `Lesión que le limita mucho: ${nombre(ZONAS_LESION, l.zona).toLowerCase()}${l.nota ? ` (${l.nota})` : ''}` });
   if (s.familia_cv === 'si') out.push({ nivel: 'aviso', texto: 'Infarto o muerte súbita en su familia directa antes de los 55 (hombres) o 65 (mujeres)' });
+  // (120) la tensión alta: en las fichas de los ejercicios grandes la app le dice que respire normal, sin aguantar el aire
+  if ((c.otras || []).includes('tension_alta')) out.push({ nivel: 'info', texto: 'Tensión alta: en los ejercicios grandes, que respire normal, sin aguantar el aire (se lo recuerda su ficha)' });
   if (s.tabaco === 'si') out.push({ nivel: 'info', texto: 'Fuma o vapea' });
   if (i.sueno === 'menos_6') out.push({ nivel: 'info', texto: 'Duerme menos de 6 horas' });
   if (i.estres === 'mucho') out.push({ nivel: 'info', texto: 'Mucho estrés últimamente' });

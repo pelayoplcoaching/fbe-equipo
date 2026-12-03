@@ -9372,5 +9372,82 @@
       "512": "imagenes/ejercicio/tri-patada-polea-512.56aeb9ff.webp"
     },
     "color": "#423269"
+  },
+  "cue-extension-arnes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-extension-arnes-192.2204efff.webp",
+      "512": "imagenes/ejercicio/cue-extension-arnes-512.2e90c2d9.webp"
+    },
+    "color": "#453271"
+  },
+  "cue-flexion-disco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-flexion-disco-192.71f24df0.webp",
+      "512": "imagenes/ejercicio/cue-flexion-disco-512.2dd12621.webp"
+    },
+    "color": "#42316b"
+  },
+  "esp-encogimientos-polea-dentro": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-encogimientos-polea-dentro-192.83840aba.webp",
+      "512": "imagenes/ejercicio/esp-encogimientos-polea-dentro-512.63e8bb4f.webp"
+    },
+    "color": "#4b3974"
+  },
+  "esp-encogimientos-hexagonal": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-encogimientos-hexagonal-192.7439ea2c.webp",
+      "512": "imagenes/ejercicio/esp-encogimientos-hexagonal-512.16df6e6e.webp"
+    },
+    "color": "#473471"
+  },
+  "abd-elevacion-rodillas-colgado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/abd-elevacion-rodillas-colgado-192.b452f9c0.webp",
+      "512": "imagenes/ejercicio/abd-elevacion-rodillas-colgado-512.74b49224.webp"
+    },
+    "color": "#402e68"
+  },
+  "cue-extension-disco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-extension-disco-192.2de6599c.webp",
+      "512": "imagenes/ejercicio/cue-extension-disco-512.76277408.webp"
+    },
+    "color": "#3f2b6b"
+  },
+  "abd-plancha-palanca-larga": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/abd-plancha-palanca-larga-192.0951db02.webp",
+      "512": "imagenes/ejercicio/abd-plancha-palanca-larga-512.dfbafa7d.webp"
+    },
+    "color": "#372661"
   }
 }
