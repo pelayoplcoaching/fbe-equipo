@@ -22,7 +22,9 @@ import { Chat } from '../Chat.jsx';
 import { Diario } from '../Diario.jsx';
 import { MiTecnica } from '../tecnica/MiTecnica.jsx';
 import { VerArchivo } from '../Archivos.jsx';
-import { num, signo, ESCALAS, NOMBRE_ZONA, ESTADOS_OBJETIVO, NOMBRE_ESTADO_OBJETIVO, GRUPOS, rangoVolumen, limpiarObjetivo, VOLUMEN_DEFECTO } from '../../logica/calculos.js';
+import { num, signo, ESCALAS, NOMBRE_ZONA, ESTADOS_OBJETIVO, NOMBRE_ESTADO_OBJETIVO, GRUPOS } from '../../logica/calculos.js';
+import { rangoVolumenNivel, rangoNivel, limpiarObjetivoNivel, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
+import { useNivelVolumen } from './nivel-volumen.js';
 import { fmtConDia, fmtCorta, hoyISO, lunesDe, sumarDias, rangoSemana, aISO, hace } from '../../logica/fechas.js';
 import { escribirPendiente, MAX_PENDIENTE } from '../../logica/radar/pendientes.js';
 import { pendienteHecho, contactoDeAtleta } from '../../datos/radar.js';
@@ -193,7 +195,7 @@ function Programa({ atleta }) {
         <div class="panel"><Vacio ilustracion="plantillas" titulo="Sin bloques todavía" accion={<button class="btn btn-primario" onClick={() => setNuevo(true)}>Crear su primer bloque</button>}>
           Crea un bloque desde una plantilla o desde cero. El atleta verá las semanas que publiques.
         </Vacio></div>
-      ) : bloqueId && <EditorBloque key={bloqueId} bloqueId={bloqueId} volumenObjetivo={atleta.volumen_objetivo} nivel={atleta.nivel || null} carreraDe={conCarrera(atleta) ? atleta.id : null} alBorrar={() => { setBloqueId(null); bloques.recargar(true); }} alCambiarBloque={() => bloques.recargar(true)} />}
+      ) : bloqueId && <EditorBloque key={bloqueId} bloqueId={bloqueId} volumenObjetivo={atleta.volumen_objetivo} nivel={atleta.nivel || null} modalidad={atleta.modalidad || null} carreraDe={conCarrera(atleta) ? atleta.id : null} alBorrar={() => { setBloqueId(null); bloques.recargar(true); }} alCambiarBloque={() => bloques.recargar(true)} />}
       {nuevo && <NuevoBloque atleta={atleta} bloques={lista} alCerrar={(id) => { setNuevo(false); if (id) { setBloqueId(id); bloques.recargar(true); } }} />}
     </div>
   );
@@ -301,9 +303,11 @@ function CargaEntreno({ atletaId }) {
 }
 
 // Rango de series semanales por músculo para este atleta (lo ve en su progreso y tú en el editor)
+// (capítulo de volumen) El punto de partida es el rango de su nivel, músculo a músculo; lo que le pongas tú manda
 function VolumenObjetivo({ atleta, alGuardar }) {
   const { api, aviso } = useApp();
-  const inicial = () => Object.fromEntries(GRUPOS.map(([g]) => [g, rangoVolumen(atleta.volumen_objetivo, g).map(String)]));
+  const nivelVol = useNivelVolumen(atleta);
+  const inicial = () => Object.fromEntries(GRUPOS.map(([g]) => [g, rangoVolumenNivel(atleta.volumen_objetivo, g, nivelVol).map(String)]));
   const [obj, setObj] = useState(inicial);
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -326,8 +330,8 @@ function VolumenObjetivo({ atleta, alGuardar }) {
       </div>
       {!abierto ? (
         <p class="peq secundario">{propios.length
-          ? `Rangos propios en ${propios.map((g) => GRUPOS.find(([x]) => x === g)?.[1].toLowerCase()).filter(Boolean).join(', ')}; el resto, ${VOLUMEN_DEFECTO[0]} a ${VOLUMEN_DEFECTO[1]} series semanales (antebrazo, aductores y lumbares, sin mínimo).`
-          : `Rango general: de ${VOLUMEN_DEFECTO[0]} a ${VOLUMEN_DEFECTO[1]} series semanales por músculo (antebrazo, aductores y lumbares, sin mínimo: hasta ${VOLUMEN_DEFECTO[1]}).`}</p>
+          ? `Rangos propios en ${propios.map((g) => GRUPOS.find(([x]) => x === g)?.[1].toLowerCase()).filter(Boolean).join(', ')}; el resto, los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}).`
+          : `Los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}): por ejemplo, espalda de ${rangoNivel('espalda', nivelVol).join(' a ')} series semanales, pectoral de ${rangoNivel('pectoral', nivelVol).join(' a ')} y bíceps de ${rangoNivel('biceps', nivelVol).join(' a ')} directas.`}</p>
       ) : (
         <div class="panel panel-pad pila">
           <span class="peq secundario">Mínimo y máximo de series semanales por músculo</span>
@@ -342,10 +346,10 @@ function VolumenObjetivo({ atleta, alGuardar }) {
             ))}
           </div>
           <div class="fila-envolver">
-            <button class="btn btn-primario" disabled={ocupado} onClick={() => guardar(limpiarObjetivo(Object.fromEntries(Object.entries(obj).map(([g, r]) => [g, r.map(Number)]))))}>Guardar</button>
-            {propios.length > 0 && <button class="btn" disabled={ocupado} onClick={() => guardar(null)}>Volver al general</button>}
+            <button class="btn btn-primario" disabled={ocupado} onClick={() => guardar(limpiarObjetivoNivel(Object.fromEntries(Object.entries(obj).map(([g, r]) => [g, r.map(Number)])), nivelVol))}>Guardar</button>
+            {propios.length > 0 && <button class="btn" disabled={ocupado} onClick={() => guardar(null)}>Volver a los de su nivel</button>}
           </div>
-          <p class="mini terciario">Series semanales por músculo: el principal de cada ejercicio cuenta 1 y los secundarios, media. Un rango vacío o al revés (mínimo mayor que máximo) se ignora. El atleta ve la franja en su progreso y tú, en el editor del programa.</p>
+          <p class="mini terciario">Series semanales por músculo: el principal de cada ejercicio cuenta 1 y los secundarios, media. En bíceps y tríceps, el rango es de series directas (ejercicios solo de brazo). Lo que dejes igual que el rango de su nivel no se guarda como propio. Un rango vacío o al revés (mínimo mayor que máximo) se ignora. El atleta ve la franja en su progreso y tú, en el editor del programa.</p>
         </div>
       )}
     </section>

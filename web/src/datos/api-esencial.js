@@ -149,8 +149,18 @@ export async function rutinas(b, { hoy = fechaMadrid() } = {}) {
 async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid()) {
   const { APAGADO } = await import('../logica/esencial-respuestas.js');
   const on = (k) => !APAGADO.has(k);
-  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial')) return null;
+  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion')) return null;
   const extras = {};
+  // (3/12/2026, capítulo de esfuerzo, migración 122, P: 'calibracion') sus series de referencia y su calibración: el motor
+  // lee lo que apuntó con lo que le sobraba de verdad (solo si tiene alguna; sin la 122, ninguna)
+  if (on('calibracion')) {
+    const R = await import('./api-referencia.js');
+    const refs = await R.referencias(b, atletaId).catch(() => []);
+    if (refs.length) {
+      const { calibracionDe } = await import('../logica/calibracion.js');
+      extras.referencia = { referencias: refs.filter((x) => !x.ojo && x.sesion_ejercicio_id), calibracion: calibracionDe(refs.filter((x) => !x.ojo), { hoy }) };
+    }
+  }
   if (on('molestia_frena')) extras.molestiaFrena = true;
   if (on('descarga_senales')) extras.descargaSenales = true;   // (v0.259, D9)
   if (on('vuelta_esencial')) extras.vueltaEsencial = true;     // (v0.260, C2)

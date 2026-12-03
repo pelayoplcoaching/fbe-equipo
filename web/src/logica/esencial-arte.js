@@ -77,4 +77,6 @@ export const ARTE = [
   'esencial-med-pauta-activa', 'esencial-med-lista', 'esencial-med-revisa',
   // (3/12/2026, capítulo de selección) un ejercicio atascado: cambiar ese, no la rutina (su revisión de la semana)
   'esencial-cambiar-uno',
+  // (3/12/2026, capítulo de esfuerzo) la serie de referencia: la tarjeta en su ejercicio y el resultado (SerieReferencia.jsx)
+  'esencial-serie-referencia', 'esencial-referencia-resultado',
 ];

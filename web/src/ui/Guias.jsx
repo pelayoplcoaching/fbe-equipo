@@ -92,6 +92,12 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
           <ol class="pasos-guia">{f.pasos.map((p, i) => <li key={i}><span><Rico x={p} /></span></li>)}</ol>
         </section>
       )}
+      {f.atencion && (
+        <section class="pila-s ficha-atencion">
+          <h3 class="etq">Dónde poner la atención</h3>
+          <p>{f.atencion}</p>
+        </section>
+      )}
       {f.errores.length > 0 && (
         <section class="pila-s">
           <h3 class="etq">Errores típicos</h3>

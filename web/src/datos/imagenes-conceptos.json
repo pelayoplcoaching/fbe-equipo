@@ -838,5 +838,185 @@
       "1080": "imagenes/conceptos/concepto-esfuerzo-1080.887c85f0.webp"
     },
     "color": "#413363"
+  },
+  "concepto-progresar-confusion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-confusion-240.563eb6b9.webp",
+      "720": "imagenes/conceptos/concepto-progresar-confusion-720.38beaba7.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-confusion-1080.9d8a7bff.webp"
+    },
+    "color": "#382b63"
+  },
+  "concepto-progresar-impulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-impulso-240.eaf209c6.webp",
+      "720": "imagenes/conceptos/concepto-progresar-impulso-720.867bc37e.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-impulso-1080.be7218d7.webp"
+    },
+    "color": "#3d2b64"
+  },
+  "concepto-progresar-dias": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-dias-240.bef54cf2.webp",
+      "720": "imagenes/conceptos/concepto-progresar-dias-720.fdfaff71.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-dias-1080.2d4f1c70.webp"
+    },
+    "color": "#3c2d69"
+  },
+  "concepto-progresar-salto": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-salto-240.b0812753.webp",
+      "720": "imagenes/conceptos/concepto-progresar-salto-720.8113eba7.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-salto-1080.60197fc1.webp"
+    },
+    "color": "#3b2a6b"
+  },
+  "concepto-progresar-atasco": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-atasco-240.2b363416.webp",
+      "720": "imagenes/conceptos/concepto-progresar-atasco-720.7143fa2f.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-atasco-1080.15bb806e.webp"
+    },
+    "color": "#3d2c66"
+  },
+  "concepto-progresar-reps": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-reps-240.8e88de08.webp",
+      "720": "imagenes/conceptos/concepto-progresar-reps-720.cc1e3455.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-reps-1080.ee76802f.webp"
+    },
+    "color": "#392b65"
+  },
+  "concepto-progresar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-progresar-240.f720676e.webp",
+      "720": "imagenes/conceptos/concepto-progresar-720.8b59a099.webp",
+      "1080": "imagenes/conceptos/concepto-progresar-1080.9d7ae096.webp"
+    },
+    "color": "#382b5a"
+  },
+  "concepto-volumen-semana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-semana-240.d0270fd1.webp",
+      "720": "imagenes/conceptos/concepto-volumen-semana-720.29d0f992.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-semana-1080.17c19325.webp"
+    },
+    "color": "#403063"
+  },
+  "concepto-volumen-engranajes": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-engranajes-240.475a8fd9.webp",
+      "720": "imagenes/conceptos/concepto-volumen-engranajes-720.d0835ef5.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-engranajes-1080.0156392c.webp"
+    },
+    "color": "#45326d"
+  },
+  "concepto-volumen-escalones": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-escalones-240.8a2a8a28.webp",
+      "720": "imagenes/conceptos/concepto-volumen-escalones-720.062eac82.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-escalones-1080.1e5ffd48.webp"
+    },
+    "color": "#3f2f68"
+  },
+  "concepto-volumen-ajuste": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-ajuste-240.ae231c48.webp",
+      "720": "imagenes/conceptos/concepto-volumen-ajuste-720.183f4f31.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-ajuste-1080.3e14356b.webp"
+    },
+    "color": "#3f2e64"
+  },
+  "concepto-volumen-musculos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-musculos-240.fa8be596.webp",
+      "720": "imagenes/conceptos/concepto-volumen-musculos-720.0a39f535.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-musculos-1080.55cca716.webp"
+    },
+    "color": "#453367"
+  },
+  "concepto-volumen-riego": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-riego-240.e1d6934f.webp",
+      "720": "imagenes/conceptos/concepto-volumen-riego-720.fdfcdd5c.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-riego-1080.287428e3.webp"
+    },
+    "color": "#3c2e5c"
+  },
+  "concepto-volumen-cuentan": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-cuentan-240.c0667a0e.webp",
+      "720": "imagenes/conceptos/concepto-volumen-cuentan-720.cc7a8ee0.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-cuentan-1080.5c672e46.webp"
+    },
+    "color": "#3a2b64"
+  },
+  "concepto-volumen": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-volumen-240.6faab07b.webp",
+      "720": "imagenes/conceptos/concepto-volumen-720.f5eee2be.webp",
+      "1080": "imagenes/conceptos/concepto-volumen-1080.2e0a82be.webp"
+    },
+    "color": "#35295b"
   }
 }

@@ -35,9 +35,11 @@ export const FUENTES = {
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
   pedrosa2022: ['Pedrosa GF y cols. Eur J Sport Sci. 2022;22(8):1250-60', '33977835'],
   refalo2023: ['Refalo MC y cols. Sports Med. 2023;53(3):649-65', '36334240'],
+  plotkin2022: ['Plotkin D y cols. PeerJ. 2022;10:e14142', '36199287'],
   refalo2024: ['Refalo MC y cols. J Sports Sci. 2024;42(1):85-101', '38393985'],
   rhodes2015: ['Rhodes RE, Kates A. Ann Behav Med. 2015;49(5):715-31', '25921307'],
   roberts2015: ['Roberts LA y cols. J Physiol. 2015;593(18):4285-301', '26174323'],
+  scarpelli2022: ['Scarpelli MC y cols. J Strength Cond Res. 2022;36(4):1153-7', '32108724'],
   schoenfeld2015: ['Schoenfeld BJ y cols. Sports Med. 2015;45(4):577-85', '25601394'],
   schoenfeld2017: ['Schoenfeld BJ y cols. J Sports Sci. 2017;35(11):1073-82', '27433992'],
   schoenfeld2017b: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(9):2599-608', '28486337'],
@@ -281,6 +283,34 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-esfuerzo-agujetas', p: '¿Si no acabo con agujetas o hinchado, no ha servido?', r: 'Sí ha servido. Las agujetas dicen que el ejercicio era nuevo o que hiciste mucho; la hinchazón se va en un rato. Ninguna de las dos mide lo que crece el músculo. Lo que cuenta es que las series acaben cerca de tu límite y que, con las semanas, puedas con más.' },
     fuentes: ['barbosa2021', 'refalo2024', 'moran2017', 'damas2018'],
   },
+  {
+    // (3/12/2026) Del capítulo de sobrecarga progresiva; textos aprobados por Pelayo el 3/12/2026 (17:08)
+    id: 'progresar', numero: 17, titulo: 'Cómo progresar', imagen: 'concepto-progresar',
+    idea: 'Progresar es hacer un poco más que la última vez con el mismo esfuerzo: primero repeticiones y, cuando llegues arriba, peso.',
+    pasos: [
+      { imagen: 'concepto-progresar-reps', texto: 'Tu plan te da un rango, por ejemplo de 8 a 12. Empieza abajo y suma repeticiones semana a semana. Cuando llegues arriba en tus series, sube el peso y vuelve a empezar desde abajo.' },
+      { imagen: 'concepto-progresar-salto', texto: 'Si el siguiente peso es mucho más (de 7 a 9 kg en una mancuerna es casi un tercio más), gana antes más repeticiones: hasta 15 o incluso 20. Y una repetición más en una sola serie ya cuenta.' },
+      { imagen: 'concepto-progresar-dias', texto: 'Habrá días en que todo pese más: el sueño, el trabajo, un resfriado que empieza. Un día peor no es ir hacia atrás. Lo que cuenta es la tendencia de varias semanas.' },
+      { imagen: 'concepto-progresar-atasco', texto: 'Si un ejercicio lleva semanas sin moverse, hay un orden: baja más despacio, haz una serie más y, solo si nada funciona, cámbialo por otro parecido. Cambiar de ejercicios cada poco es lo que menos funciona.' },
+    ],
+    porque: { imagen: 'concepto-progresar-confusion', texto: 'El músculo no se «confunde»: se adapta a lo que le pides. Si repites las mismas repeticiones con el mismo peso, cada semana te cuestan menos y dejan de ser un estímulo. Por eso sirve cualquier forma de pedirle un poco más: en un estudio de ocho semanas con 43 personas entrenadas, subir repeticiones con el mismo peso hizo crecer el músculo igual que subir el peso.' },
+    pregunta: { imagen: 'concepto-progresar-impulso', p: 'He subido de peso y hago menos repeticiones: ¿voy hacia atrás?', r: 'No: estás tomando impulso. Con más peso es normal volver a la parte baja del rango. En unas semanas harás con ese peso las repeticiones que hacías con el anterior, y eso es ser más fuerte.' },
+    fuentes: ['plotkin2022'],
+  },
+  {
+    // (3/12/2026) Del capítulo de volumen; textos aprobados por Pelayo el 3/12/2026 (19:38)
+    id: 'volumen', numero: 18, titulo: 'Cuánto entrenar', imagen: 'concepto-volumen',
+    idea: 'Lo que cuenta son las series que cuestan, por músculo y por semana. Con unas diez vas bien, y más no siempre es mejor.',
+    pasos: [
+      { imagen: 'concepto-volumen-cuentan', texto: 'Cuenta las series que acaban cerca de tu límite: cuando te sobran tres repeticiones o menos, o cuatro en los ejercicios grandes. Las de calentamiento no cuentan. Da igual que sean de 6 o de 20 repeticiones.' },
+      { imagen: 'concepto-volumen-riego', texto: 'De ninguna a unas diez series por músculo a la semana, cada serie suma mucho. De diez a veinte, cada una suma menos. Por encima de veinte, a casi nadie le compensa: cansa más de lo que da.' },
+      { imagen: 'concepto-volumen-musculos', texto: 'Espalda, glúteo, hombro y cuádriceps aguantan más trabajo; los isquios, menos. Los brazos ya trabajan en cada press y en cada remo, y los gemelos, en casi todo lo de pierna.' },
+      { imagen: 'concepto-volumen-ajuste', texto: 'Si avanzas, no toques nada. Si te atascas, antes de añadir series mira si duermes bien, si aprietas lo que toca y si haces bien cada repetición. Si todo eso está, prueba un poco más. Si llegas siempre cansado o dolorido, prueba un poco menos.' },
+    ],
+    porque: { imagen: 'concepto-volumen-escalones', texto: 'En un análisis de 15 estudios, cada serie más a la semana por músculo se asoció a algo más de músculo: la relación es gradual, sin un número mágico. Y el punto bueno es personal: en un estudio con 16 personas entrenadas, subir un 20 % sobre lo que cada una ya hacía dio más músculo en ocho semanas que ponerles a todas 22 series.' },
+    pregunta: { imagen: 'concepto-volumen-engranajes', p: 'Casi no hago series de bíceps ni de tríceps: ¿me van a crecer los brazos?', r: 'Sí, sobre todo al principio. Cada press trabaja el tríceps y cada remo o jalón, el bíceps: la app cuenta esas series a medias. Con el tiempo, si quieres más brazo, añade ejercicios solo para ellos.' },
+    fuentes: ['schoenfeld2017', 'scarpelli2022'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
@@ -289,14 +319,16 @@ export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 // (3/12/2026) «Cómo levantar el peso», en la semana 2 con «Calentar»; «Un plan que te guste» pasa a la 5 con «Recuperarte».
 // «Elegir tus ejercicios», en la 3 con «Lo mínimo que funciona»; «Flexible, no rígido» pasa a la 8, que solo tenía una
 // (3/12/2026, capítulo de esfuerzo) «Cuánto apretar», en la 4 con «Cómo saber si avanzas»; «Compárate contigo» pasa a una semana 9
+// (3/12/2026, capítulo de sobrecarga progresiva) «Cómo progresar», en la 5 con «Recuperarte»; «Un plan que te guste» pasa a la 9
+// (3/12/2026, capítulo de volumen) «Cuánto entrenar», en la 6 con «Objetivos»; «Hábitos» pasa a una semana 10
 export const SEMANAS_EQUIPO = [
   ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'esfuerzo'],
-  ['recuperar', 'disfrutar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['flexible', 'descarga'], ['compararte'],
+  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['dias-malos', 'ritmo'], ['flexible', 'descarga'], ['compararte', 'disfrutar'], ['habitos'],
 ];
 // FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
 // «Elegir tus ejercicios», justo después de «Calentar»
-// (y «Cuánto apretar», justo después de «Cómo levantar el peso»)
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
+// (y «Cuánto apretar», justo después de «Cómo levantar el peso»; y «Cómo progresar», después de «Cuánto apretar»)
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

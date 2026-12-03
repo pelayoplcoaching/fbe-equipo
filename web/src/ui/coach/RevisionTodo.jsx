@@ -186,7 +186,7 @@ export function ProgramarRevision({ f, atleta = null, modo = null, ejercicio = n
   if (!f.bloque?.id) return <p class="peq">Aún no tiene un bloque. <button type="button" class="btn-texto mini" onClick={() => abrirAtleta(f.atleta_id, 'programa', null)}>Crearlo en su ficha</button></p>;
   return (
     <div class="rev-editor">
-      <EditorBloque key={`${f.bloque.id}-${modo || ''}-${ejercicio || ''}`} bloqueId={f.bloque.id} volumenObjetivo={a?.volumen_objetivo ?? null} nivel={a?.nivel || null}
+      <EditorBloque key={`${f.bloque.id}-${modo || ''}-${ejercicio || ''}`} bloqueId={f.bloque.id} volumenObjetivo={a?.volumen_objetivo ?? null} nivel={a?.nivel || null} modalidad={a?.modalidad || null}
         carreraDe={a?.carrera && a?.entrenamiento !== false ? f.atleta_id : null} alEntrar={modo} ejercicioFoco={ejercicio} alBorrar={() => abrirAtleta(f.atleta_id, 'programa', null)} />
     </div>
   );

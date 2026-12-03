@@ -163,7 +163,10 @@ export const APAGADO = new Set([
   // (v0.260, la constancia) el aviso suave cuando se le pasan dos sesiones (C1), la vuelta con la escala de Pelayo (C2), el
   // plan mínimo (C3), los avisos de constancia del móvil (C4, con la migración 111), su plan B (C5), la revisión de la
   // semana 6 (C7) y lo de antes de la baja (C9)
-  'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja']);
+  'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja',
+  // (3/12/2026, capítulo de esfuerzo, migración 122) la serie de referencia que propone la app (una serie hasta el límite
+  // en una máquina): apagada hasta que Pelayo la pruebe en su cuenta y la encienda
+  'referencia']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)

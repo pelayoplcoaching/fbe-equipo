@@ -58,7 +58,7 @@ console.log('\nLa ficha «Cuánto apretar»');
 const f = conceptoDe('esfuerzo');
 check(f?.numero === 16 && f.titulo === 'Cuánto apretar' && f.pasos.length === 4 && f.fuentes.join() === 'barbosa2021,refalo2024,moran2017,damas2018' && f.fuentes.every((k) => /^\d{8}$/.test(FUENTES[k][1])), 'la 16: cuatro pasos y sus cuatro fuentes, con su PMID');
 check(/160 hombres/.test(f.porque.texto) && /16 de media/.test(f.porque.texto) && /una o dos de margen/.test(f.porque.texto) && /No hace falta llegar al fallo/.test(f.idea) && /agujetas/.test(f.pregunta.p), 'con sus cifras y su pregunta');
-check(SEMANAS_EQUIPO[3].join() === 'avance,esfuerzo' && SEMANAS_EQUIPO[8].join() === 'compararte' && ORDEN[ORDEN.indexOf('tecnica') + 1] === 'esfuerzo', 'FBE Equipo, semana 4 con «Cómo saber si avanzas» («Compárate contigo» pasa a la 9); FBE Esencial, tras «Cómo levantar el peso»');
+check(SEMANAS_EQUIPO[3].join() === 'avance,esfuerzo' && SEMANAS_EQUIPO[8][0] === 'compararte' && ORDEN[ORDEN.indexOf('tecnica') + 1] === 'esfuerzo', 'FBE Equipo, semana 4 con «Cómo saber si avanzas» («Compárate contigo» pasa a la 9); FBE Esencial, tras «Cómo levantar el peso»');
 check(![f.idea, ...f.pasos.map((p) => p.texto), f.porque.texto, f.pregunta.r, ESCALA_MEDIOS, ESCALA_PISTA].some((t) => /escalera|libro|RIR\b/i.test(t)), 'sin el libro (ni siglas que no se explican)');
 
 console.log(`\n${ok} bien, ${fallos} mal`);

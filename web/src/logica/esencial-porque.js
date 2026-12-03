@@ -82,8 +82,13 @@ export function explicar(h) {
   }
   const mas = d.kg != null && a.kg != null && Number(d.kg) > Number(a.kg);
   const menos = d.kg != null && a.kg != null && Number(d.kg) < Number(a.kg);
+  // (3/12/2026, capítulo de esfuerzo) hizo su serie de referencia en este ejercicio: lo que decía y lo que le sobraba de verdad
+  const ref = h.referencia && Number.isFinite(h.referencia.real) && Number.isFinite(h.referencia.dicho) ? h.referencia : null;
+  const n05 = (x) => String(Math.round(x * 2) / 2).replace('.', ',');
+  if (ref && ref.real - ref.dicho <= -2 && h.tipo !== 'subir' && !menos) return con('igual', 'Se queda igual', `Vas más justo de lo que apuntas. Esta semana no subimos en ${String(h.nombre || 'este ejercicio').toLowerCase()}.`);
   if (h.tipo === 'subir') {
-    const porque = SUBE.includes(h.diagnostico) && hizo ? `hiciste ${hizo} y cumpliste en todas tus series` : hizo ? `hiciste ${hizo}` : 'lo que apuntaste da para un salto más';
+    const deRef = ref && ref.real - ref.dicho >= 2 ? `en tu serie de referencia te sobraban ${n05(ref.real)}, no ${n05(ref.dicho)}` : null;
+    const porque = deRef || (SUBE.includes(h.diagnostico) && hizo ? `hiciste ${hizo} y cumpliste en todas tus series` : hizo ? `hiciste ${hizo}` : 'lo que apuntaste da para un salto más');
     const tope = Math.max(0, ...(h.hecho || []).map((x) => x.reps));
     const objetivo = d.max != null && Number(d.max) < tope ? ` Con más peso, el objetivo de esta semana baja a ${rango(d)} repeticiones.` : ' Con más peso es normal que cueste un poco más: no hace falta ir al límite.';
     if (mas) return con('sube', `Sube a ${kilos(d.kg)}`, `Subes de ${kilos(a.kg)} a ${kilos(d.kg)}: ${porque}.${objetivo}`);

@@ -1380,17 +1380,21 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       const enApp = prv.locator('details.prv-enapp .prv-item');   // (plegado: por CSS, que cuenta también lo que no se ve)
       const nApagadas = await apagadas.filter({ has: p.locator('input[role="switch"]') }).count();
       const nEnApp = await enApp.count();
-      check(nApagadas === 12 && /12 cosas apagadas/.test(await prv.locator('summary.prv-cab').textContent()) && nEnApp === 25 && !(await enApp.locator('input[role="switch"]').count()),
-        `«Por revisar»: las 12 cosas apagadas (v0.260: con las siete de la constancia), cada una con su interruptor (${nApagadas}), y las 25 encendidas en la app, aparte y sin interruptor (${nEnApp})`);
+      // (3/12/2026) cuántas hay de cada, de la lista de la app: cada regla nueva que sale apagada o encendida las cambia
+      const { REVISAR: LISTA_REV } = await import('../web/src/logica/esencial-ajustes.js');
+      const { APAGADO: LISTA_APAG } = await import('../web/src/logica/esencial-respuestas.js');
+      const NA = LISTA_APAG.size, NE = LISTA_REV.filter((x) => !LISTA_APAG.has(x.clave)).length;
+      check(nApagadas === NA && new RegExp(`${NA} cosas apagadas`).test(await prv.locator('summary.prv-cab').textContent()) && nEnApp === NE && !(await enApp.locator('input[role="switch"]').count()),
+        `«Por revisar»: las ${NA} cosas apagadas, cada una con su interruptor (${nApagadas}), y las ${NE} encendidas en la app, aparte y sin interruptor (${nEnApp})`);
       const sigue = apagadas.filter({ hasText: 'El seguimiento de una molestia' });
       await sigue.locator('input[role="switch"]').check();
-      const encendida = await p.waitForFunction(() => /11 cosas apagadas/.test(document.querySelector('details.prv-caja > summary')?.textContent || ''), null, { timeout: 10000 }).then(() => true).catch(() => false);
+      const encendida = await p.waitForFunction((n) => new RegExp(`${n} cosas apagadas`).test(document.querySelector('details.prv-caja > summary')?.textContent || ''), NA - 1, { timeout: 10000 }).then(() => true).catch(() => false);
       const reg = prv.locator('[aria-labelledby="prv-reg-t"]');
       const conReg = await reg.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
-      check(encendida && conReg && /Encendiste El seguimiento de una molestia/.test(await reg.textContent()), 'al encender «El seguimiento de una molestia»: 11 apagadas y, en «Lo que has cambiado», «Encendiste El seguimiento de una molestia»');
+      check(encendida && conReg && /Encendiste El seguimiento de una molestia/.test(await reg.textContent()), `al encender «El seguimiento de una molestia»: ${NA - 1} apagadas y, en «Lo que has cambiado», «Encendiste El seguimiento de una molestia»`);
       if (conReg) {
         await reg.getByRole('button', { name: /Deshacer/ }).click();
-        const deshecho = await p.waitForFunction(() => /12 cosas apagadas/.test(document.querySelector('details.prv-caja > summary')?.textContent || ''), null, { timeout: 10000 }).then(() => true).catch(() => false);
+        const deshecho = await p.waitForFunction((n) => new RegExp(`${n} cosas apagadas`).test(document.querySelector('details.prv-caja > summary')?.textContent || ''), NA, { timeout: 10000 }).then(() => true).catch(() => false);
         check(deshecho && !(await sigue.locator('input[role="switch"]').isChecked()) && /Quitaste lo tuyo de El seguimiento de una molestia/.test(await reg.textContent()), '«Deshacer»: vuelve a estar apagada (y queda apuntado)');
       }
       // sus textos: escribe la nota del lunes de la semana 1 (encendida en la app: la verían todos) y vuelve a la de la app

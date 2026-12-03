@@ -11,6 +11,7 @@ import { CabCoach } from './CabCoach.jsx';
 import { useApp, useCarga, Hoja, Icono, Cargando } from '../comunes.jsx';
 import { sumarDias, fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
+import { volumenDePautas, lineaPautadasContaron } from '../../logica/volumen.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
   leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
@@ -62,8 +63,10 @@ function TablaSeries({ filas, ejercicio, base, destino }) {
   );
 }
 
-export function ProgramarFBE({ d, base, destino, ejercicios, atleta, fijos = new Set(), alCerrar, alAplicar }) {
-  const { api, aviso } = useApp();
+export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = null, fijos = new Set(), alCerrar, alAplicar }) {
+  const { api, backend, aviso } = useApp();
+  // (capítulo de volumen) su calibración (capítulo de esfuerzo), para saber qué series de la semana hecha contaron
+  const calibracion = useCarga(() => (atleta?.id ? import('../../datos/api-referencia.js').then((R) => R.calibracion({ backend }, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta?.id || null]);
   // El check-in y las molestias de la semana hecha (y el check-in de la anterior, para las señales de descarga), y la
   // ficha del atleta, de donde salen su nombre y sus reglas guardadas
   const contexto = useCarga(async () => {
@@ -125,8 +128,12 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, fijos = new
   const publicada = destino.programacion === 'programada';
   const cambiarVersion = () => { setOtra((x) => !x); setEleccion({}); setMarcas(null); };
   // El volumen por músculo de la semana de destino con lo marcado, frente a la semana hecha (solo se enseña y se avisa)
-  const volumen = compararVolumen({ antes: entrada.pautas, ejercicios, objetivo: atleta?.volumen_objetivo ?? null, semana: esDescarga ? 'descarga' : r.semana.tipo,
+  const volumen = compararVolumen({ antes: entrada.pautas, ejercicios, objetivo: atleta?.volumen_objetivo ?? null, semana: esDescarga ? 'descarga' : r.semana.tipo, nivel: nivelVol,
     despues: pautasConPropuestas(dest.pautas, Object.fromEntries(vistas.filter((v) => v.actual && marcadas.has(v.f.pauta_id)).map((v) => [v.actual.id, v.propuesta]))) });
+  // (capítulo de volumen) las series que contaron de verdad en la semana hecha, al lado de las pautadas: solo los músculos
+  // en los que al menos una serie se quedó lejos
+  const contaron = volumenDePautas(entrada.pautas, entrada.series, { ejercicios, calibracion: calibracion.datos || null });
+  const lejos = volumen.grupos.filter((x) => x.antes > 0 && (contaron[x.grupo]?.lejos || 0) >= 1).map((x) => lineaPautadasContaron(x.grupo, x.antes, contaron[x.grupo].total));
   // El peaking solo tiene sentido si hay básicos con kilos y la semana no es de descarga, vuelta ni a medias
   const puedePico = r.semana.tipo === 'normal' && entrada.pautas.some((p) => esBasico(ejercicios[p.ejercicio_id]));
   const cambiarPico = () => { setPico((x) => !x); setOtra(false); setEleccion({}); setMarcas(null); };
@@ -286,6 +293,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, fijos = new
                 </div>
               </details>
               {volumen.avisos.length > 0 && <span class="fila-envolver" style="gap:6px">{volumen.avisos.map((a) => <span key={a.texto} class="chip aviso">{a.texto}</span>)}</span>}
+              {lejos.length > 0 && <ul class="mini secundario vol-contaron" style="margin:0;padding-left:18px">{lejos.map((x) => <li key={x}>{x}</li>)}</ul>}
             </div>
           )}
           {sinPareja.length > 0 && <p class="mini secundario">{sinPareja.length === 1 ? 'Hay un ejercicio' : `Hay ${sinPareja.length} ejercicios`} en la semana {destino.numero} que no {sinPareja.length === 1 ? 'estaba' : 'estaban'} en la {base.numero}: {sinPareja.length === 1 ? 'se queda' : 'se quedan'} como {sinPareja.length === 1 ? 'está' : 'están'}.</p>}

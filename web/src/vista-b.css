@@ -25,6 +25,15 @@
 .dmu-nombre:not(#n) { min-width: 0; overflow-wrap: anywhere; }
 .dmu-v:not(#n) { flex: none; color: var(--tinta-2); font-weight: 600; }
 .dmu-carga:not(#n) { display: block; height: var(--esp-40); border-radius: var(--r-10); background: var(--hoja); }
+/* (capitulo de volumen) Tus series de un musculo esta semana: la franja, donde cae y las lineas de lo que conto */
+.dmu-ilu:not(#n) { aspect-ratio: 4 / 1; border-radius: var(--r-10); }
+.dmu-donde:not(#n) { gap: var(--esp-4) var(--esp-8); align-items: center; }
+.dmu-chip:not(#n) { min-height: 22px; font-size: var(--letra-13); font-weight: 600; }
+.dmu-chip:not(#n).dmu-dentro { background: var(--ok-suave); border-color: transparent; color: var(--ok); }
+.dmu-chip:not(#n).dmu-alto { background: var(--aviso-suave); border-color: transparent; color: var(--aviso); }
+.dmu-brazos:not(#n) { margin: 0; font-weight: 600; }
+.dmu-contaron:not(#n), .dmu-pie:not(#n) { margin: 0; }
+.dmu-lejos:not(#n) { white-space: nowrap; }
 
 /* --- 263. La huella de una sesion: una fila de puntos por ejercicio (uno por serie, con el color de su esfuerzo) --- */
 .hue-raiz:not(#n) { display: grid; gap: var(--esp-4); min-width: 0; }
@@ -55,6 +64,12 @@
 .lul-sube:not(#n) .lul-p.lul-ult { fill: var(--ok); }
 .lul-t:not(#n) { font-size: var(--letra-13); color: var(--tinta-2); }
 .lul-sube:not(#n) .lul-t strong { color: var(--ok); }
+
+/* --- (3/12/2026, capitulo de sobrecarga progresiva) Como vas en un ejercicio y la linea de antes de empezarlo --- */
+.estado-ejercicio:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); margin: 0; color: var(--tinta-2); }
+.pista-progresar:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-8); margin: 0; font-size: var(--letra-14); color: var(--tinta-2); }
+.pista-progresar:not(#n) > svg { flex: none; width: var(--ico-16, 16px); height: var(--ico-16, 16px); margin-top: var(--esp-2); color: var(--morado); }
+.pista-progresar:not(#n) strong { color: var(--tinta); }
 
 /* --- 265. Superar a la ultima: lo dice la cabecera, con un destello, una vez --- */
 .sup-aviso:not(#n) { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--esp-48) + var(--esp-16)); left: 50%; z-index: var(--capa-flotante); display: flex; align-items: center; gap: var(--esp-8); width: max-content; max-width: calc(100vw - var(--esp-32)); margin: 0; padding: var(--esp-8) var(--esp-14); overflow: hidden; border-radius: var(--r-pildora); background: var(--tinta-noche); color: var(--blanco); box-shadow: var(--sombra-flotante); font-size: var(--letra-14); font-weight: 600; transform: translateX(-50%); }

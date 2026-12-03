@@ -83,6 +83,9 @@
 /* ---------------------------------------------------------------- series por musculo: la semana en curso, rayada */
 .barra-fila.vol-curso .relleno { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--morado) 55%, var(--hoja)) 0 4px, color-mix(in srgb, var(--morado) 30%, var(--hoja)) 4px 8px); }
 @media (forced-colors: active) { .barra-fila.vol-curso .relleno { background: Highlight; } }
+/* (capitulo de volumen) en biceps y triceps la barra son las series directas; mas claro, lo que llega de otros ejercicios */
+.barra-fila .relleno-ind:not(#n) { background: color-mix(in srgb, var(--tinta-3) 34%, var(--hoja-2)); }
+@media (forced-colors: active) { .barra-fila .relleno-ind:not(#n) { background: GrayText; } }
 
 /* ---------------------------------------------------------------- la vitrina: minilinea y lo que subio */
 .trofeo-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-6); margin-top: var(--esp-4); min-width: 0; }

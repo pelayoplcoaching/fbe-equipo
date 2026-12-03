@@ -7368,6 +7368,33 @@ if (parte('cuánto apretar, en la sesión')) try {
   fallos++;
   console.log('  ✗ cuánto apretar, en la sesión:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (3/12/2026, capítulo de esfuerzo, migración 122) La serie de referencia en la sesión de FBE Esencial (con la vista previa
+// de lo apagado): la tarjeta, el recordatorio, el resultado y lo que ve su coach
+if (parte('la serie de referencia (122)')) try {
+  const { probarReferencia } = await import('./e2e-referencia.mjs');
+  await probarReferencia({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la serie de referencia (122):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de sobrecarga progresiva) «¿Estoy progresando?»: el estado de cada ejercicio (en la sesión y en
+// Progreso), la línea de antes de empezar, «una repetición más» y la ficha «Cómo progresar»
+if (parte('¿estoy progresando?')) try {
+  const { probarProgresar } = await import('./e2e-progresar.mjs');
+  await probarProgresar({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ ¿estoy progresando?:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de volumen) «Cuánto entrenar»: las series que cuentan, el rango de su nivel en Progreso, los brazos
+// con las directas aparte, la ficha de Aprende y «Volumen objetivo» en la ficha del coach
+if (parte('cuánto entrenar')) try {
+  const { probarVolumen } = await import('./e2e-volumen.mjs');
+  await probarVolumen({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cuánto entrenar:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

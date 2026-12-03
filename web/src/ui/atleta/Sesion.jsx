@@ -64,6 +64,9 @@ import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuper
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
 import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
+import { estadoProgreso, unaMas, claveUnaMas, LINEA_UNA_MAS } from '../../logica/progresar.js';
+import { ChipEstado, PistaProgresar } from './Progresar.jsx';
+import { useReferencia } from './SerieReferencia.jsx';
 import { leerAjustes, aplicarTema } from '../ajustes.js';
 import { leerDescansos, guardarDescanso } from '../descansos.js';
 import { fmtCorta, hoyISO, lunesDe, sumarDias } from '../../logica/fechas.js';
@@ -132,6 +135,8 @@ anadirImagenes(LISTA_TROZOS);
 const HojaCompartirEquipo = perezoso(() => import('../Comunidad.jsx'), 'HojaCompartirEquipo', { mientras: null });
 // (alta, tanda 3) lo de la primera semana de quien va por su cuenta, en su trozo
 const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPrimeraSesion', { mientras: null });
+const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'TarjetaReferencia', { mientras: null });
+const ResultadoReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'ResultadoReferencia', { mientras: null });
 const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
 const QuePesoPongo = perezoso(() => import('./EsencialSesion.jsx'), 'QuePesoPongo', { mientras: null });
 const FinPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'FinPrimeraSesion', { mientras: null });
@@ -274,6 +279,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // (054) el esfuerzo de la sesión dicho en un toque al acabar la última serie (antes de «Terminar»): se guarda ya
   const [rpeRapido, setRpeRapido] = useState(null);
   const [escala, setEscala] = useState(false);
+  // (capítulo de esfuerzo, migración 122) FBE Esencial: la serie de referencia de hoy, si toca
+  const referencia = useReferencia(id, { previa: modo === 'demo' && typeof location !== 'undefined' && /[?&]previa=1(&|$)/.test(location.search) });
   const cambiarExtra = (seId, n) => setExtras((x) => guardarExtras(id, { ...x, [seId]: n }));
   // Notas fijadas del atleta por ejercicio (se cargan con la sesión y se guardan al momento)
   const [notas, setNotas] = useState({});
@@ -770,6 +777,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     // (3/12/2026, capítulo de esfuerzo) cuánto apretar: como mucho una línea, si no se le ha dicho ya otra cosa. «Es normal
     // que la última cueste más» y «el límite, mejor en la última serie», una vez por sesión; «en los grandes, deja margen»,
     // una vez por ejercicio y mes
+    // (capítulo de esfuerzo, migración 122) si era su serie de referencia, se apunta y sale el resultado (y no se le dice nada más)
+    const totalRef = ejerciciosConExtras.find((x) => x.id === e.id)?.series ?? e.series;
+    const esReferencia = !previa && referencia.esLaSuya(e.id, numero, totalRef);
+    if (esReferencia) { dicho = true; referencia.alGuardar(e, numero, valores, hechas[e.id], totalRef); }
     if (!previa && !recordAhora && !dicho && !propio && valores.rpe !== '' && valores.rpe != null) {
       const total = ejerciciosConExtras.find((x) => x.id === e.id)?.series ?? e.series;
       const sube = !!progresionAuto && e.carga_sugerida_kg == null && objetivoDe(e) != null && objetivoDe(e) - Number(valores.rpe) >= 1;
@@ -778,7 +789,19 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         const k = claveLinea(l.clave, { atletaId: atleta.id, sesionId: id, ejercicioId: actualDe(e).id, hoy: hoyISO() });
         let ya = false;
         try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
-        if (!ya) setTimeout(() => aviso(l.texto, 'ok'), 450);
+        if (!ya) { dicho = true; setTimeout(() => aviso(l.texto, 'ok'), 450); }
+      }
+    }
+    // (3/12/2026, capítulo de sobrecarga progresiva) una repetición más que la semana pasada en esta serie, con el mismo
+    // peso, también es progresar: se le dice una vez por sesión (si no se le ha dicho ya otra cosa)
+    if (!previa && !recordAhora && !dicho && !propio) {
+      const u = ultimasDe(e);
+      const antes = (u?.series || []).find((q) => Number(q.numero) === Number(numero));
+      if (unaMas({ ahora: local, antes, fechaAntes: u?.fecha, hoy: hoyISO() })) {
+        const k = claveUnaMas({ atletaId: atleta.id, sesionId: id });
+        let ya = false;
+        try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
+        if (!ya) setTimeout(() => aviso(LINEA_UNA_MAS, 'ok'), 450);
       }
     }
     if (!previa) {
@@ -901,6 +924,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   }
 
   async function quitar(e, numero) {
+    referencia.alQuitar(e.id, numero);
     const previa = hechas[e.id]?.[numero];
     cancelarPlegado(e.id);
     setHechas((h) => { const m = { ...h[e.id] }; delete m[numero]; return { ...h, [e.id]: m }; });
@@ -1085,6 +1109,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           const tarjeta = (
             <Ejercicio key={e.id} sesionId={sesion.id} esUltimo={e.id === ultimoEj} recienHecho={!!recienTramo && tramos.some((t) => t.id === recienTramo && t.ids.includes(e.id))} e={e} actual={cambiado ? actual : null} ultimas={cambiado ? ultimas[actual.id] || null : e.ultimas}
               foco={semana?.foco} progresionAuto={progresionAuto && !cambiado && !frenar} etiqueta={etiquetas[e.id]} records={records}
+              referencia={cambiado ? null : referencia.de(e.id)} alReferencia={referencia}
               nota={notas[actual.id]} guardarNota={(t) => guardarNota(actual.id, t)}
               coach={det.datos.coach?.[actual.id] || null}
               recordatorios={tecnica037.datos?.recs?.[actual.id] || []} modelos={tecnica037.datos?.modelos?.[actual.id] || []}
@@ -1171,6 +1196,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           setIntervalos(null); setMinutosHechos(ejercicios.length ? null : minutos + 5); setTerminando(true);
         }} />}
       {escala && <HojaEscala alCerrar={() => setEscala(false)} />}
+      {referencia.resultado && <ResultadoReferencia resultado={referencia.resultado} alCerrar={referencia.cerrar} alContestar={referencia.contestar} />}
       {calculadora && <Calculadora inicial={calculadora.kg ? { kg: calculadora.kg, reps: 5, rpe: 8 } : ultimaHecha ? { kg: vista(Number(ultimaHecha.kg)) || (enLibras() ? 135 : 60), reps: ultimaHecha.reps || 5, rpe: ultimaHecha.rpe ? Math.round(ultimaHecha.rpe) : 8 } : {}}
         discos={discosCon(discoMinimo)} alCerrar={() => setCalculadora(false)} />}
       {ordenando && (
@@ -1250,8 +1276,10 @@ function Cronometro({ inicio, minutos, hechas, total, queda = null, alBloquear =
 // (vista 264) tus últimas seis veces en un ejercicio (lo de hoy no cuenta): del historial (guardado en el móvil)
 function LineaEjercicio({ ejercicioId }) {
   const { api, atleta } = useApp();
-  const r = useCarga(() => api.historialEjercicio(atleta.id, ejercicioId).then((x) => lineaUltimas(x?.series || [], { antesDe: hoyISO() })).catch(() => []), [atleta.id, ejercicioId], { recuerdo: `linea-ej:${atleta.id}:${ejercicioId}` });
-  return <LineaUltimas puntos={r.datos} />;
+  // (3/12/2026, capítulo de sobrecarga progresiva) y cómo va: «Subiendo», «Tomando impulso», «Igual» o «Atascado»
+  const r = useCarga(() => api.historialEjercicio(atleta.id, ejercicioId).then((x) => ({ puntos: lineaUltimas(x?.series || [], { antesDe: hoyISO() }), estado: estadoProgreso(x?.series || [], { antesDe: hoyISO(), hoy: hoyISO() }) })).catch(() => null), [atleta.id, ejercicioId], { recuerdo: `linea-estado-ej:${atleta.id}:${ejercicioId}` });
+  if (!r.datos) return null;
+  return <><LineaUltimas puntos={r.datos.puntos} />{r.datos.estado && <p class="estado-ejercicio"><ChipEstado e={r.datos.estado} /></p>}</>;
 }
 
 // (vista 265) una vez por sesión (se recuerdan las últimas 30, solo su id): devuelve si es la primera vez
@@ -1272,7 +1300,7 @@ function serieDeAntes(ultimas, numero) {
   return { kg: kg && enLibras() ? vista(kg) : kg, reps: Number(x.reps) };
 }
 
-function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
+function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
   descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, haceAno = null,
   luego = null, ordenar = null, extra = 0, setExtra = () => {}, seriaRecord = null, ultimaDeSesion = null }) {
   // (belleza 520) la fila que se acaba de añadir con «Añadir serie» (para que nazca de la última)
@@ -1446,6 +1474,10 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
           {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
+          {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}
+          {/* (3/12/2026, capítulo de sobrecarga progresiva) antes de su primera serie, como mucho una línea: que hoy sube de
+              peso, o cómo hacer cada repetición */}
+          {sesionId && !Object.keys(hechas).length && !completo && !(referencia && referencia.fase === 'propuesta') && <PistaProgresar ej={ej} pauta={e} kgHoy={actual ? null : (kgTrabajo ?? e.carga_sugerida_kg)} ultimas={ultimas} sesionId={sesionId} />}
           {lugar && <p class="cambio-lugar"><span>Cambiado por tu material. Lo que apuntes queda como {ej.nombre}.</span><button class="btn-texto" onClick={deshacerLugar}><Icono n="reiniciar" /> Deshacer</button></p>}
           {sinMaterial && <p class="cambio-lugar"><span>{sobran ? 'No hay una alternativa marcada que puedas hacer con tu material. Hazlo como puedas o cámbialo tú.' : 'Tu coach no ha marcado una alternativa que puedas hacer con tu material. Hazlo como puedas, cámbialo tú o coméntaselo.'}</span></p>}
           {coach?.lista?.length > 0 && <LoQueTeDijo coach={coach} nombre={ej.nombre} />}

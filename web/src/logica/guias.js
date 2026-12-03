@@ -79,12 +79,14 @@ export function fichaParaLeer(f) {
     detalles: lista(o.detalles).map(lineaDe('objetivo')).filter(Boolean),
     siMolesta: lista(o.si_molesta).map(lineaDe('zona')).filter(Boolean),
     respira: o.respira === 'aguantar' ? 'aguantar' : null,
+    // (3/12/2026, capítulo de sobrecarga progresiva) «Dónde poner la atención»: una indicación corta para notar el músculo
+    atencion: texto(o.atencion),
   };
 }
 // ¿Tiene algo que enseñar?
 export function fichaConContenido(f) {
   const x = fichaParaLeer(f);
-  return !!(x.descripcion || x.pasos.length || x.errores.length || x.niveles.length || x.si || x.no || x.tabla.length || x.detalles.length || x.siMolesta.length);
+  return !!(x.descripcion || x.pasos.length || x.errores.length || x.niveles.length || x.si || x.no || x.tabla.length || x.detalles.length || x.siMolesta.length || x.atencion);
 }
 
 // Buscar fichas por nombre (o por patrón o músculos), sin tildes; todas las palabras

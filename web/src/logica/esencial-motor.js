@@ -1,5 +1,6 @@
 // FBE Esencial (tanda 3): la propuesta del motor para la semana siguiente de quien va por su cuenta, lista para guardar.
 // Lógica pura (sin base de datos); se carga solo cuando hace falta (con el motor entero). La usa api.prepararSemanaEsencial.
+import { seriesCalibradas } from './calibracion.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, paraElMotor, leerGuardadas, notaDeSemana, claseParaNota, emparejar, saltoDe } from './motor/index.js';
 import { reglasVueltaEsencial, segundaSemanaVuelta } from './constancia.js';
 import { semanaDesdePropuesta, planchaDeLaSemana, planchaEnTope, estancado, kilosBajada, planchaBajada, ESTANCADO } from './esencial-semana.js';
@@ -89,7 +90,11 @@ export const NOTA_CONSERVAR = {
   vuelta2: 'Segunda semana de tu vuelta: repites la carga de la semana pasada, sin subir. La que viene, la app vuelve a subir.',
 };
 const FRENO_CONSERVAR = { suave: 'suave', duras: 'dos_duras', vuelta2: 'vuelta_dos' };
-export function propuestaEsencial({ d, base, tipo = 'siguiente', ejercicios = {}, atleta = {}, checkins = [], molestias = [], hoy, extras = null }) {
+export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejercicios = {}, atleta = {}, checkins = [], molestias = [], hoy, extras = null }) {
+  // (3/12/2026, capítulo de esfuerzo, P: 'calibracion') con series de referencia, el motor lee lo apuntado con lo que le
+  // sobraba de verdad (logica/calibracion.js): la de referencia, como sus repeticiones de siempre con su margen real; las
+  // demás, con su calibración (tope, dos puntos). El motor y sus topes no cambian.
+  const d = extras?.referencia ? { ...apuntado, series: seriesCalibradas(apuntado.series, extras.referencia) } : apuntado;
   const guardadas = paraElMotor(leerGuardadas(atleta?.reglas_motor ?? null));
   // (las reglas van por capas: la del atleta manda sobre las de FBE; si Pelayo ya le hubiera puesto la suya, se respeta)
   let suyas = extras?.molestiaFrena
@@ -198,6 +203,8 @@ export function propuestaEsencial({ d, base, tipo = 'siguiente', ejercicios = {}
   // (v0.245) Los hechos de cada ejercicio, para «Tu revisión de la semana» y el «¿Por qué?» (logica/esencial-porque.js los
   // pone en palabras): lo que hizo, lo que tenía pautado, lo que le queda para la semana nueva y qué leyó el motor.
   const semanaTipo = descarga ? 'descarga' : r.semana?.tipo || 'normal';
+  // (capítulo de esfuerzo) si en ese ejercicio hizo su serie de referencia, el «¿Por qué?» lo cuenta: lo que decía y lo que le sobraba
+  const refDe = Object.fromEntries(((extras?.referencia?.referencias) || []).filter((x) => x && x.sesion_ejercicio_id && !x.ojo).map((x) => [x.sesion_ejercicio_id, { dicho: Number(x.dicho), real: Number(x.real), subir: x.subir === true }]));
   const porque = [];
   [...sesiones].sort((x, y) => (x.orden ?? 0) - (y.orden ?? 0)).forEach((ses, i) => {
     [...(porSesion[ses.id] || [])].sort((x, y) => (x.orden ?? 0) - (y.orden ?? 0)).forEach((p, j) => {
@@ -210,6 +217,7 @@ export function propuestaEsencial({ d, base, tipo = 'siguiente', ejercicios = {}
         tipo: f?.tipo || null, diagnostico: f?.diagnostico || null, frenos: [...(f?.frenos || []).map((x) => x.id), ...(frenosZona[p.id] ? ['molestia_zona'] : [])], mal_dia: !!f?.banderas?.malDia,
         molestia: (f?.avisos || []).some((x) => x.tipo === 'molestia') || !!frenosZona[p.id], semana: semanaTipo, novato: soloKilos, estancado: bajado.has(p.id),
         ...(frenosZona[p.id] ? { zona_dolor: { ...frenosZona[p.id], texto: frenosZona[p.id].motivo === 'manana' ? textoVuelta(frenosZona[p.id].zona) : textoFreno(frenosZona[p.id]) } } : {}),
+        ...(refDe[p.id] ? { referencia: refDe[p.id] } : {}),
         hecho: [...(hechas[p.id] || [])].filter((x) => Number(x.reps) > 0 && !x.sustituto_id).sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0))
           .map((x) => ({ kg: Number(x.kg) > 0 ? Number(x.kg) : null, reps: Number(x.reps), rpe: x.rpe != null ? Number(x.rpe) : null })),
         antes: campos(p), despues: nueva ? campos(nueva) : null,

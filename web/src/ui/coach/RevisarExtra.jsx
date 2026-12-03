@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, useUnaVez, cuando, Avatar } from '../comunes.jsx';
 import { lineasCheckin, pautadoFrenteAHecho, ajustesDeRevision } from '../../logica/revision.js';
 import { cambiosCheckin, NOMBRE_REVISADO, volumenTarjeta, coincideNombre } from '../../logica/revisar.js';
-import { rangoVolumen, NOMBRE_GRUPO, textoSerie, num } from '../../logica/calculos.js';
+import { NOMBRE_GRUPO, textoSerie, num } from '../../logica/calculos.js';
+import { rangoVolumenNivel, SOLO_DIRECTAS } from '../../logica/volumen.js';
+import { useNivelVolumen } from './nivel-volumen.js';
 import { CompararVideos } from '../Archivos.jsx';
 import { useGrabadora, PanelGrabando, PanelRevisar, AyudaMicro, ActivarMicro } from '../chat/NotaVoz.jsx';
 
@@ -35,6 +37,7 @@ export function useFrasesRevisar() {
 // (v0.197) con lo que hizo la vez anterior, ajustar la carga de su próxima sesión en un toque y su volumen de la semana
 export function DetalleSesion({ s, m = null }) {
   const { api, aviso } = useApp();
+  const nivelVol = useNivelVolumen(s.atleta);
   const d = useCarga(() => api.sesion(s.id, s.atleta.id), [s.id]);
   const [ocupado, una] = useUnaVez();
   const [ajustes, setAjustes] = useState({});
@@ -51,7 +54,9 @@ export function DetalleSesion({ s, m = null }) {
       aviso(`${p.ejercicio?.nombre || 'Ejercicio'}: ${num(r.antes)} → ${num(r.despues)} kg en «${r.sesion}»${r.semana ? ` (semana ${r.semana})` : ''}`, 'ok');
     } catch (e) { aviso(e.message, 'error'); }
   });
-  const vol = m?.volumen ? volumenTarjeta(m.volumen, (g) => rangoVolumen(s.atleta.volumen_objetivo, g)) : [];
+  // (capítulo de volumen) frente al rango de su nivel; en bíceps y tríceps el rango es de series directas y aquí van
+  // juntas con las que llegan de otros ejercicios: se enseñan sin rango
+  const vol = m?.volumen ? volumenTarjeta(m.volumen, (g) => rangoVolumenNivel(s.atleta.volumen_objetivo, g, nivelVol)).map((v) => (SOLO_DIRECTAS.includes(v.grupo) && !s.atleta.volumen_objetivo?.[v.grupo] ? { ...v, estado: 'dentro', sinRango: true } : v)) : [];
   return (
     <div class="pila-s">
       <div class="rev-tabla-env revisar-detalle" tabIndex={0} role="region" aria-label="La sesión, ejercicio a ejercicio">
@@ -83,7 +88,7 @@ export function DetalleSesion({ s, m = null }) {
       {vol.length > 0 && (
         <div class="pila-xs revisar-volumen">
           <span class="mini secundario">Su semana por músculo (series):</span>
-          <div class="fila-envolver">{vol.map((v) => <span key={v.grupo} class={`chip num vol-${v.estado}`}>{NOMBRE_GRUPO[v.grupo] || v.grupo} {num(v.n)} de {v.min}–{v.max}<span class="sr">, {v.estado === 'dentro' ? 'dentro de su rango' : v.estado === 'bajo' ? 'por debajo' : 'por encima'}</span></span>)}</div>
+          <div class="fila-envolver">{vol.map((v) => <span key={v.grupo} class={`chip num vol-${v.estado}`}>{NOMBRE_GRUPO[v.grupo] || v.grupo} {num(v.n)}{v.sinRango ? '' : ` de ${v.min}–${v.max}`}{!v.sinRango && <span class="sr">, {v.estado === 'dentro' ? 'dentro de su rango' : v.estado === 'bajo' ? 'por debajo' : 'por encima'}</span>}</span>)}</div>
         </div>
       )}
     </div>

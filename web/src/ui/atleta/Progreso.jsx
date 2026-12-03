@@ -9,6 +9,7 @@ import { PropuestasTuyas } from './ObjetivosTuyos.jsx';
 import { InformeBloque, ListaInformes } from '../InformeBloque.jsx';
 import { usePestanasDeslizables } from '../deslizar.js';
 import { tendenciaFuerza, textoTendencia } from '../../logica/tendencia-fuerza.js';
+import { EstadoEjercicio } from './Progresar.jsx';
 import { FinDePagina, CabeceraGrande, Siluetas, Reserva, useApp, useCarga, ErrorCaja, Grafica, GraficaPeso, GraficaFantasma, Vacio, Icono, Hoja, Paso, Segmentos, Pista, useAncho, Odometro, CifraSube, Pestanas } from '../comunes.jsx';
 import { metaFuerza, metaPeso, ritmoFrenteMeta, CuerpoEnCifras, MiniLinea, BloqueAros, LineaAncha } from './ProgresoPiezas.jsx';
 import { Ampliable, GraficaComparar, FlechaCifra, DiasSemanaMini, EscaleraRecords, PodioRecords, useTrofeosNuevos } from './ProgresoPiezas2.jsx';
@@ -37,6 +38,8 @@ import { conNutricion, conEntrenamiento } from '../../logica/nivel.js';
 import { HabitosMes } from './Habitos.jsx';
 import { Hilo } from '../Hilo.jsx';
 import { num, signo, GRUPOS, MEDIDAS, e1rm, rangoVolumen, estadoVolumen, tendenciaPeso, ritmoPeso } from '../../logica/calculos.js';
+import { rangoVolumenNivel, estadoMusculo, totales, valorDeRango, SOLO_DIRECTAS } from '../../logica/volumen.js';
+import * as V from '../../datos/api-volumen.js';
 import { historiaRecords } from '../../logica/diseno.js';
 import { HojaCompartir } from '../Compartir.jsx';
 import { datosRecord } from '../../logica/compartir.js';
@@ -75,7 +78,7 @@ const conSigno = (v, dec = 1) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Mat
 // (v0.204) llamada: en el modo llamada del coach (pantalla completa para compartirla con él): sin lo que solo es para el
 // coach (apuntar o borrar marcas, la nota de dónde se ajusta el volumen)
 export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaDada = null, entrenamiento = true, irA = null, progresoDado = null, salud = false, objetivosDados = null, llamada = false }) {
-  const { api, atleta, propio: modoAtletaCoach } = useApp();
+  const { api, backend, atleta, propio: modoAtletaCoach } = useApp();
   // (v0.213) con recuerdo: al volver a esta vista (o a la ficha del mismo atleta) sale al momento y se pone al día por detrás
   const rv = (que, si = true) => (si ? { recuerdo: `vista-progreso:${api.uid()}:${atletaId}:${que}` } : {});
   const propio = useCarga(() => (progresoDado ? Promise.resolve(null) : api.progreso(atletaId)), [atletaId, !!progresoDado], rv('progreso', !progresoDado));
@@ -84,6 +87,8 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   const objetivos = objetivosDados || objetivosPropios;
   const constanciaPropia = useCarga(() => (constanciaDada ? Promise.resolve(null) : api.constancia(atletaId).catch(() => null)), [atletaId, !!constanciaDada], rv('constancia', !constanciaDada));
   const cardio = useCarga(() => api.cardioSemanas(atletaId, 8).catch(() => []), [atletaId], rv('cardio'));
+  // (capítulo de volumen) las series que contaron, con su nivel y su calibración; mientras llega (o si falla), el recuento de siempre
+  const contado = useCarga(() => V.volumenContado({ api, backend }, atletaId).catch(() => null), [atletaId], rv('volumen'));
   const constanciaTotal = constanciaDada || constanciaPropia;
   const [ejId, setEjId] = useState(null);
   const [semanaVer, setSemanaVer] = useState(null);  // (belleza 181) el lunes de la semana que se abre desde una gráfica
@@ -140,7 +145,9 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   }, [fasePeso.fase, fasePeso.fecha]);
   if (cargando && !datos) return <Siluetas forma="tarjetas" n={4} texto="Cargando tu progreso" />;
   if (error) return <ErrorCaja error={error} reintentar={recargar} />;
-  const { pesos, ejercicios, volumen, medidas } = datos;
+  const { pesos, ejercicios, medidas } = datos;
+  const cont = contado.datos || null;
+  const volumen = cont ? { estaSemana: totales(cont.estaSemana), anterior: totales(cont.anterior) } : datos.volumen;
   const ej = ejercicios.find((e) => e.id === ejId) || ejercicios[0];
   const seriePeso = tendenciaPeso(pesos);
   const ultPeso = seriePeso[seriePeso.length - 1] || null;
@@ -168,7 +175,19 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
   const grupos = GRUPOS.map(([g, n]) => [g, n, volFuente[g] || 0, volPasada ? 0 : volumen.anterior[g] || 0]).filter(([, , a, b]) => a || b)
     .sort((x, y) => y[2] - x[2] || y[3] - x[3]);
   const objetivoVol = datos.volumenObjetivo;
-  const maxVol = Math.max(24, ...grupos.map(([g, , a, b]) => Math.max(a, b, rangoVolumen(objetivoVol, g)[1] + 4)));
+  // (capítulo de volumen) el rango de cada músculo, por su nivel (lo que le haya puesto su coach manda); en los brazos se
+  // comparan las series directas, y las que le llegan de otros ejercicios se ven más claras
+  const volDet = cont ? (volPasada ? cont.anterior : cont.estaSemana) : null;
+  const rangoG = (g) => (cont ? rangoVolumenNivel(objetivoVol, g, cont.nivel) : rangoVolumen(objetivoVol, g));
+  const estadoG = (g, a) => (volDet ? estadoMusculo(g, volDet[g], rangoG(g), cont.nivel) : estadoVolumen(a, rangoG(g)));
+  const brazo = (g) => !!cont && SOLO_DIRECTAS.includes(g);
+  const propioVol = (g) => Array.isArray(objetivoVol?.[g]);
+  const maxVol = Math.max(24, ...grupos.map(([g, , a, b]) => Math.max(a, b, rangoG(g)[1] + 4)));
+  const detalle = (g, total, desde) => {
+    const est0 = estadoG(g, total);
+    return <DetalleMusculo g={g} lunes={volPasada ? sumarDias(lunesDe(hoy), -7) : lunesDe(hoy)} total={total} cuando={volPasada ? 'la semana pasada' : 'esta semana'} atletaId={atletaId} alCerrar={() => setMusc(null)}
+      vol={cont} v={volDet?.[g] || null} rango={cont ? rangoG(g) : null} estado={!volPasada && est0 === 'bajo' ? 'curso' : est0} coach={esCoach} key={`${g}-${desde}`} />;
+  };
   const conMedida = MEDIDAS.filter(([k]) => medidas.some((m) => m[k] != null));
   // (v0.203) si la elegida no tiene datos (de serie, la cintura), la primera que los tenga
   const medidaV = conMedida.some(([k]) => k === medida) ? medida : conMedida[0]?.[0] || medida;
@@ -311,6 +330,8 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                   </div>
                   {/* (belleza B84, v0.286) la lectura de la gráfica, en una línea: lo que dice su propia línea */}
                   {(() => { const t = tendenciaFuerza(pts); return t && <p class={`mini lct-linea lct-${t.tipo}`}><Icono n={t.tipo === 'sube' ? 'arriba' : 'menos'} /> {textoTendencia(t)}</p>; })()}
+                  {/* (3/12/2026, capítulo de sobrecarga progresiva) «¿Estoy progresando?»: cómo va en este ejercicio */}
+                  <EstadoEjercicio ejercicioId={ej.id} atletaId={atletaId} />
                   {pts.length > 1 ? graficaFuerza()
                     : ej.puntos.length > 1 ? <p class="peq secundario">En este rango hay menos de dos semanas con datos: prueba uno más amplio.</p>
                       : <GraficaFantasma texto="Con dos semanas de datos aparece la gráfica." />}
@@ -369,18 +390,23 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
               <MapaMuscular series={volFuente} etiqueta={volPasada ? 'Series por músculo la semana pasada' : 'Series por músculo esta semana'} />
             </div>
           )}
-          {musc?.desde === 'mapa' && <DetalleMusculo g={musc.g} lunes={volPasada ? sumarDias(lunesDe(hoy), -7) : lunesDe(hoy)} total={volFuente[musc.g] || 0} cuando={volPasada ? 'la semana pasada' : 'esta semana'} atletaId={atletaId} alCerrar={() => setMusc(null)} />}
+          {musc?.desde === 'mapa' && detalle(musc.g, volFuente[musc.g] || 0, 'mapa')}
           {/* (057) las guías de los músculos que ha entrenado */}
           {grupos.length > 0 && <GuiasDeGrupos grupos={grupos.map(([g]) => g)} />}
           {!grupos.length ? <p class="secundario">{volPasada ? 'Sin series registradas la semana pasada.' : 'Sin series registradas estas dos semanas.'}</p> : (
             <div class="barras">
               {grupos.map(([g, nombre, a, b]) => {
-                const [min, max] = rangoVolumen(objetivoVol, g);
+                const [min, max] = rangoG(g);
                 // (v0.203) mientras la semana no acaba, quedarse por debajo no es «poco»: la barra va rayada, en curso
-                const est0 = estadoVolumen(a, [min, max]);
+                const est0 = estadoG(g, a);
                 const estado = !volPasada && est0 === 'bajo' ? 'curso' : est0;
                 const abierta = musc?.g === g && musc.desde === 'barra';
-                const lbl = `${nombre}: ${num(a)} series ${volPasada ? 'la semana pasada' : 'esta semana'} (objetivo de ${min} a ${max})${estado === 'curso' ? ', semana en curso' : ''}${volPasada ? '' : `, ${num(b)} la anterior`}`;
+                // (capítulo de volumen) en los brazos, la barra son las directas; las que llegan de otros ejercicios, más claras
+                const esBrazo = brazo(g), dir = esBrazo ? valorDeRango(g, volDet?.[g]) : a, ind = esBrazo ? volDet?.[g]?.indirectas || 0 : 0;
+                const bPrev = esBrazo ? cont.anterior[g]?.directas || 0 : b;
+                const lbl = esBrazo
+                  ? `${nombre}: ${num(dir)} ${dir === 1 ? 'serie directa' : 'series directas'}${ind ? ` y ${num(ind)} de otros ejercicios` : ''} ${volPasada ? 'la semana pasada' : 'esta semana'} (objetivo de ${min} a ${max} directas)${estado === 'curso' ? ', semana en curso' : ''}${volPasada ? '' : `, ${num(bPrev)} la anterior`}`
+                  : `${nombre}: ${num(a)} series ${volPasada ? 'la semana pasada' : 'esta semana'} (objetivo de ${min} a ${max})${estado === 'curso' ? ', semana en curso' : ''}${volPasada ? '' : `, ${num(b)} la anterior`}`;
                 return (
                   <Fragment key={g}>
                     {/* (vista 268) cada barra se toca: abre los ejercicios que sumaron esa semana */}
@@ -389,18 +415,19 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                       <span>{nombre}</span>
                       <span class="pista" aria-hidden="true">
                         <span class="banda" style={{ left: `${(min / maxVol) * 100}%`, width: `${((max - min) / maxVol) * 100}%` }} />
-                        <span class="relleno" style={{ width: `${(a / maxVol) * 100}%` }} />
-                        {b > 0 && <span class="previo" style={{ left: `calc(${(b / maxVol) * 100}% - 1px)` }} />}
+                        {ind > 0 && <span class="relleno relleno-ind" style={{ width: `${((dir + ind) / maxVol) * 100}%` }} />}
+                        <span class="relleno" style={{ width: `${(dir / maxVol) * 100}%` }} />
+                        {bPrev > 0 && <span class="previo" style={{ left: `calc(${(bPrev / maxVol) * 100}% - 1px)` }} />}
                       </span>
-                      <span class="v">{num(a)}</span>
+                      <span class="v">{num(dir)}</span>
                     </button>
-                    {abierta && <DetalleMusculo g={g} lunes={volPasada ? sumarDias(lunesDe(hoy), -7) : lunesDe(hoy)} total={a} cuando={volPasada ? 'la semana pasada' : 'esta semana'} atletaId={atletaId} alCerrar={() => setMusc(null)} />}
+                    {abierta && detalle(g, a, 'barra')}
                   </Fragment>
                 );
               })}
             </div>
           )}
-          <p class="mini terciario">La franja es {objetivoVol ? (esPorSuCuenta(atleta) ? 'el rango de series semanales de tu plan' : 'el rango de series semanales que te ha marcado tu coach') : 'un rango orientativo de 10 a 20 series semanales por músculo'}{esCoach && !llamada ? ' (se ajusta abajo, en «Volumen objetivo»)' : ''}.{volPasada ? '' : ' Mientras la semana no acaba, lo que aún no llega va rayado (en curso), no en gris. La marca vertical, la semana pasada.'} El músculo principal de cada ejercicio cuenta 1 serie y los secundarios, media.</p>
+          <p class="mini terciario">La franja es {grupos.some(([g]) => propioVol(g)) ? (esPorSuCuenta(atleta) ? 'el rango de series semanales de tu plan' : 'el rango de series semanales que te ha marcado tu coach') : cont ? `el rango orientativo de series semanales para ${esCoach ? 'su' : 'tu'} nivel` : 'un rango orientativo de 10 a 20 series semanales por músculo'}{esCoach && !llamada ? ' (se ajusta abajo, en «Volumen objetivo»)' : ''}.{volPasada ? '' : ' Mientras la semana no acaba, lo que aún no llega va rayado (en curso), no en gris. La marca vertical, la semana pasada.'} El músculo principal de cada ejercicio cuenta 1 serie y los secundarios, media.{cont && grupos.some(([g]) => brazo(g)) ? ' En bíceps y tríceps la barra son las series directas; más claro, lo que llega de otros ejercicios.' : ''}</p>
         </div>
       </section>
 

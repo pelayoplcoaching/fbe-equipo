@@ -6,7 +6,7 @@ import { avisosFicha, filasFicha, plantillasSugeridas, textoSerie } from '../../
 import { DIAS, HORAS, BASICOS } from '../../logica/cuestionario-inicial.js';
 // (las fichas de «Entrenar con cabeza», con el marco: el número va escrito para no cargar aquí sus textos; test/conceptos.test.mjs
 // comprueba que coincide con las que hay)
-const TOTAL_CONCEPTOS = 17;
+const TOTAL_CONCEPTOS = 19;
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, OTRAS, ZONAS_LESION, LIMITA, RESULTADO_COACH, nombre, resumenCuestionario, conSalud, objetivosDe, textoObjetivos } from '../../logica/cuestionario.js';
 import { APARTADOS_CHECKIN, TIPOS_PREGUNTA, serieRespuestas } from '../../logica/preguntas.js';
 import { fechaCuando, pendiente } from '../atleta/Cuestionario.jsx';
@@ -113,6 +113,7 @@ export function EsencialCoach({ atleta, alCambiar }) {
         <div><dt>Su plan</dt><dd>{bl.cargando && !bl.datos ? 'Cargando…' : bloque ? `${bloque.nombre}${bloque.fecha_inicio ? `, desde el ${fechaLarga(bloque.fecha_inicio)}` : ''}` : 'Aún no tiene'}</dd></div>
         <PruebasCoach atletaId={atleta.id} />
         <MolestiasCoach atletaId={atleta.id} />
+        <ReferenciaCoach atletaId={atleta.id} cuestionario={q} />
         {alts.length > 0 && <div><dt>Su gimnasio</dt><dd>{alts.map(([g, a]) => `${nombreEj[g] || '…'} → ${nombreEj[a] || '…'}`).join('; ')} <span class="terciario">(lo eligió para siempre)</span></dd></div>}
         {/* (093) con nutrición: su plan de comida lo calcula y lo ajusta la app; si dice tener o haber tenido un TCA, mantener */}
         {atleta.nutricion !== false && <div><dt>Comida</dt><dd>{q?.tca === true
@@ -128,6 +129,35 @@ export function EsencialCoach({ atleta, alCambiar }) {
         </div>
       )}
     </section>
+  );
+}
+
+// (3/12/2026, capítulo de esfuerzo, migración 122) Su serie de referencia: la última (lo que apuntaba y lo que le sobraba de
+// verdad), cómo lee la app su esfuerzo desde entonces y si puede hacerla (por su cuestionario, o lo que ponga su coach).
+// Sin la 122, nada.
+function ReferenciaCoach({ atletaId, cuestionario }) {
+  const { backend, aviso } = useApp();
+  const d = useCarga(async () => {
+    const [R, C, F] = await Promise.all([import('../../datos/api-referencia.js'), import('../../logica/calibracion.js'), import('../../logica/fechas.js')]);
+    if (!(await R.hay122(backend).catch(() => false))) return null;
+    const [refs, permiso] = await Promise.all([R.referencias(backend, atletaId).catch(() => []), R.permisoDe(backend, atletaId).catch(() => null)]);
+    const u = refs[0] || null;
+    const nombreEj = u ? (await backend.select('ejercicios', { eq: { id: u.ejercicio_id }, cols: 'id,nombre' }).catch(() => []))[0]?.nombre || '' : '';
+    return { R, u, nombreEj, permiso, cal: C.calibracionDe(refs, { hoy: F.hoyISO() }) };
+  }, [atletaId]);
+  if (!d.datos) return null;
+  const { R, u, nombreEj, permiso, cal } = d.datos;
+  const porCuestionario = R.puedeCon(cuestionario, null);
+  const n = (x) => String(x).replace('.', ',');
+  async function poner(v) {
+    try { await R.ponerPermiso({ backend }, atletaId, v === 'si' ? true : v === 'no' ? false : null); d.recargar(true); } catch (e) { aviso(e.message, 'error'); }
+  }
+  return (
+    <div class="referencia-coach"><dt>Serie de referencia</dt><dd class="pila-xs">
+      <span>{u ? `${cal ? `${cal.texto}. ` : ''}La última, el ${fechaLarga(u.fecha)}${nombreEj ? ` en ${nombreEj.toLowerCase()}` : ''}: apuntaba que le sobraban ${n(u.dicho)} y le sobraban ${n(u.real)}.` : 'Aún no ha hecho ninguna.'}</span>
+      <Segmentos etiqueta="¿Puede hacer la serie de referencia?" valor={permiso === true ? 'si' : permiso === false ? 'no' : 'cuestionario'} alCambiar={(v) => poner(v || 'cuestionario')}
+        opciones={[['cuestionario', `Según su cuestionario (${porCuestionario ? 'sí' : 'no'})`], ['si', 'Sí'], ['no', 'No']]} />
+    </dd></div>
   );
 }
 
