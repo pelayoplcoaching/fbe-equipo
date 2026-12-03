@@ -345,7 +345,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
           paso={paso} serie={serieTxt} anterior={anterior != null ? `${num(anterior, 2)} ${etiquetaPeso()}` : null} objetivo={propuesta.rpe != null ? `RPE ${num(propuesta.rpe)}` : objetivoEsfuerzo}
           final={finalDe(campo)} alTexto={(t) => escribir(campo, t)} alRpe={elegirRpe} alSiguiente={() => siguienteDe(campo)} alCerrar={cerrar}
           ancla={() => fila.current} dentro={dentro} barra={barra} discoMinimo={teclado.discoMinimo} alDisco={teclado.alDisco && conDiscos ? teclado.alDisco : null}
-          lugar={teclado.lugar} alCalculadora={barra && teclado.alCalculadora ? teclado.alCalculadora : null} alMovil={alMovil} sobran={sobran} porTiempo={porTiempo} zona={zona} />
+          lugar={teclado.lugar} alCalculadora={barra && teclado.alCalculadora ? teclado.alCalculadora : null} alMovil={alMovil} sobran={sobran} porTiempo={porTiempo} zona={zona} alEscala={porTiempo ? null : teclado.alEscala || null} />
       )}
     </>
   );

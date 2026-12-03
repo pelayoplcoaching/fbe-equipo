@@ -73,7 +73,7 @@ export function Teclado(props) {
 }
 
 function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, serie = '', anterior = null, objetivo = null, final = null,
-  alTexto, alRpe, alSiguiente, alCerrar, ancla, dentro, barra = false, discoMinimo = 1.25, alDisco: alDiscoKg = null, lugar = 'gimnasio', alCalculadora = null, alMovil = null, clave = '', sobran = false, porTiempo = false, zona = null }) {
+  alTexto, alRpe, alSiguiente, alCerrar, ancla, dentro, barra = false, discoMinimo = 1.25, alDisco: alDiscoKg = null, lugar = 'gimnasio', alCalculadora = null, alMovil = null, clave = '', sobran = false, porTiempo = false, zona = null, alEscala = null }) {
   // (v0.112) en libras, los discos son los de libras (el más pequeño, 2,5 lb): sin elegir el disco más pequeño
   const alDisco = enLibras() ? null : alDiscoKg;
   const raiz = useRef(null);
@@ -154,6 +154,8 @@ function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, s
         <span class="teclado-titulo"><strong>{nombreDe(campo, porTiempo)}</strong><span class="terciario"> · {serie}</span>
           {campo === 'rpe' && objetivo && <span class="teclado-meta"> · objetivo {sobran ? objetivo.replace(/^Te sobran/, 'te sobran') : objetivo.replace(/^RPE /, '')}</span>}
           {campo !== 'rpe' && anterior && <span class="teclado-meta"> · ant. <span class="num">{anterior}</span></span>}</span>
+        {/* (capítulo de esfuerzo) la escala entera, a un toque */}
+        {campo === 'rpe' && alEscala && <button type="button" tabIndex={-1} class="teclado-icono" aria-label="La escala del esfuerzo" title="La escala del esfuerzo" onClick={alEscala}><Icono n="pregunta" /></button>}
         {alMovil && <button type="button" tabIndex={-1} class="teclado-icono" aria-label="Usar el teclado del móvil" title="Usar el teclado del móvil" onClick={alMovil}><Icono n="teclado" /></button>}
         <button type="button" tabIndex={-1} class="teclado-icono" aria-label="Ocultar el teclado" onClick={alCerrar}><Icono n="abajo" /></button>
       </div>

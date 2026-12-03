@@ -1,8 +1,8 @@
 // «Entrenar con cabeza» (3/12/2026): el marco y las 13 fichas, con los textos aprobados por Pelayo el 3/12/2026 (Claude Doc
-// «Entrenar con cabeza: textos de las 14 fichas»; «Cómo levantar el peso» y «Elegir tus ejercicios», del 3/12/2026). Textos propios y estudios originales: en la app no sale el libro del que
-// salen los capítulos ni su autor. Las 62 imágenes, en datos/imagenes-conceptos.json.
+// «Entrenar con cabeza: textos de las 14 fichas»; «Cómo levantar el peso», «Elegir tus ejercicios» y «Cuánto apretar», del 3/12/2026). Textos propios y estudios originales: en la app no sale el libro del que
+// salen los capítulos ni su autor. Las 69 imágenes (y la de la escala del esfuerzo, que sale en la sesión), en datos/imagenes-conceptos.json.
 //   * En Aprende, para todos (FBE Equipo y FBE Esencial).
-//   * En Hoy, «Lo de esta semana»: en FBE Equipo, las 8 primeras semanas de quien entra nuevo (SEMANAS_EQUIPO); en FBE
+//   * En Hoy, «Lo de esta semana»: en FBE Equipo, las 9 primeras semanas de quien entra nuevo (SEMANAS_EQUIPO); en FBE
 //     Esencial, una por semana después de sus 8 lecciones (o desde la semana 1 si no empezó con «Primeras 4 semanas»).
 // Lo leído se guarda en conceptos_leidos (migración 119): el coach ve cuántas lleva.
 
@@ -10,10 +10,12 @@
 export const FUENTES = {
   ahtiainen2003: ['Ahtiainen JP y cols. Eur J Appl Physiol. 2003;89(6):555-63', '12734759'],
   androulakis2020: ['Androulakis-Korakakis P y cols. Sports Med. 2020;50(4):751-65', '31797219'],
+  barbosa2021: ['Barbosa-Netto S y cols. J Strength Cond Res. 2021;35(Suppl 1):S166-72', '29112055'],
   bell2023: ['Bell L y cols. Sports Med Open. 2023;9(1):87', '37730925'],
   bosquet2013: ['Bosquet L y cols. Scand J Med Sci Sports. 2013;23(3):e140-9', '23347054'],
   burke2011: ['Burke LE y cols. J Am Diet Assoc. 2011;111(1):92-102', '21185970'],
   costa2021: ['Costa BDV y cols. Int J Sports Med. 2021;42(9):803-11', '33440446'],
+  damas2018: ['Damas F y cols. Eur J Appl Physiol. 2018;118(3):485-500', '29282529'],
   fonseca2014: ['Fonseca RM y cols. J Strength Cond Res. 2014;28(11):3085-92', '24832974'],
   fradkin2010: ['Fradkin AJ y cols. J Strength Cond Res. 2010;24(1):140-8', '19996770'],
   gardner2012: ['Gardner B y cols. Br J Gen Pract. 2012;62(605):664-6', '23211256'],
@@ -29,9 +31,11 @@ export const FUENTES = {
   mcnamara2010: ['McNamara JM, Stearne DJ. J Strength Cond Res. 2010;24(1):17-22', '20042923'],
   milkman2014: ['Milkman KL y cols. Manage Sci. 2014;60(2):283-99', '25843979'],
   momma2022: ['Momma H y cols. Br J Sports Med. 2022;56(13):755-63', '35228201'],
+  moran2017: ['Morán-Navarro R y cols. Eur J Appl Physiol. 2017;117(12):2387-99', '28965198'],
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
   pedrosa2022: ['Pedrosa GF y cols. Eur J Sport Sci. 2022;22(8):1250-60', '33977835'],
   refalo2023: ['Refalo MC y cols. Sports Med. 2023;53(3):649-65', '36334240'],
+  refalo2024: ['Refalo MC y cols. J Sports Sci. 2024;42(1):85-101', '38393985'],
   rhodes2015: ['Rhodes RE, Kates A. Ann Behav Med. 2015;49(5):715-31', '25921307'],
   roberts2015: ['Roberts LA y cols. J Physiol. 2015;593(18):4285-301', '26174323'],
   schoenfeld2015: ['Schoenfeld BJ y cols. Sports Med. 2015;45(4):577-85', '25601394'],
@@ -263,20 +267,36 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-elegir-maquinas', p: '¿Máquinas o pesos libres?', r: 'Las dos valen para ganar músculo. Las máquinas se aprenden antes y se preparan rápido: van bien si tienes poco tiempo. Los pesos libres dan más variedad y sirven en casa. Lo normal es mezclarlas.' },
     fuentes: ['fonseca2014', 'costa2021', 'schwanbeck2020'],
   },
+  {
+    // (3/12/2026) Del capítulo de esfuerzo; textos aprobados por Pelayo el 3/12/2026 (15:03)
+    id: 'esfuerzo', numero: 16, titulo: 'Cuánto apretar', imagen: 'concepto-esfuerzo',
+    idea: 'Para que una serie cuente tiene que costar: acábala cuando te queden entre una y tres repeticiones de verdad. No hace falta llegar al fallo.',
+    pasos: [
+      { imagen: 'concepto-esfuerzo-reserva', texto: 'Una serie cuenta cuando acaba cerca de tu límite. Párala cuando notes que te quedarían una, dos o tres repeticiones bien hechas.' },
+      { imagen: 'concepto-esfuerzo-lento', texto: 'Cerca del límite el peso sube más despacio aunque empujes igual de fuerte. Si la última repetición sube tan rápido como la primera, te sobraban más de las que crees.' },
+      { imagen: 'concepto-esfuerzo-tipos', texto: 'En los grandes con barra, deja dos o tres. En máquinas y poleas, una o dos. En los pequeños, una. El límite, solo de vez en cuando y en la última serie.' },
+      { imagen: 'concepto-esfuerzo-referencia', texto: 'Casi todos creemos estar más cerca del límite de lo que estamos. De vez en cuando, en una máquina y en la última serie, sigue hasta que no salga otra bien hecha: así sabes cuánto te sobraba de verdad.' },
+    ],
+    porque: { imagen: 'concepto-esfuerzo-fallo', texto: 'En un estudio, 160 hombres que ya entrenaban dijeron con qué peso hacían 10 repeticiones de press de banca; al pedirles todas las que pudieran, hicieron 16 de media. En otro, gente entrenada llevó una pierna al fallo y la otra con una o dos de margen: el músculo creció lo mismo. Y llegar siempre al fallo cansa más y pide más días de recuperación.' },
+    pregunta: { imagen: 'concepto-esfuerzo-agujetas', p: '¿Si no acabo con agujetas o hinchado, no ha servido?', r: 'Sí ha servido. Las agujetas dicen que el ejercicio era nuevo o que hiciste mucho; la hinchazón se va en un rato. Ninguna de las dos mide lo que crece el músculo. Lo que cuenta es que las series acaben cerca de tu límite y que, con las semanas, puedas con más.' },
+    fuentes: ['barbosa2021', 'refalo2024', 'moran2017', 'damas2018'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 
-// FBE Equipo: lo de cada una de las 8 primeras semanas (aprobado por Pelayo el 3/12/2026)
+// FBE Equipo: lo de cada una de las 9 primeras semanas (aprobado por Pelayo el 3/12/2026)
 // (3/12/2026) «Cómo levantar el peso», en la semana 2 con «Calentar»; «Un plan que te guste» pasa a la 5 con «Recuperarte».
 // «Elegir tus ejercicios», en la 3 con «Lo mínimo que funciona»; «Flexible, no rígido» pasa a la 8, que solo tenía una
+// (3/12/2026, capítulo de esfuerzo) «Cuánto apretar», en la 4 con «Cómo saber si avanzas»; «Compárate contigo» pasa a una semana 9
 export const SEMANAS_EQUIPO = [
-  ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'compararte'],
-  ['recuperar', 'disfrutar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['flexible', 'descarga'],
+  ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'esfuerzo'],
+  ['recuperar', 'disfrutar'], ['objetivos', 'habitos'], ['dias-malos', 'ritmo'], ['flexible', 'descarga'], ['compararte'],
 ];
 // FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
 // «Elegir tus ejercicios», justo después de «Calentar»
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
+// (y «Cuánto apretar», justo después de «Cómo levantar el peso»)
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

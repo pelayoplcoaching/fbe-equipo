@@ -742,5 +742,101 @@
       "1080": "imagenes/conceptos/concepto-elegir-maquinas-1080.13e3cc24.webp"
     },
     "color": "#412c70"
+  },
+  "concepto-esfuerzo-escala": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-escala-240.df230d82.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-escala-720.fe70faad.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-escala-1080.c64b46ab.webp"
+    },
+    "color": "#523b69"
+  },
+  "concepto-esfuerzo-agujetas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-agujetas-240.d01da595.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-agujetas-720.a19abf99.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-agujetas-1080.a8d56ff4.webp"
+    },
+    "color": "#533c6a"
+  },
+  "concepto-esfuerzo-fallo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-fallo-240.5594cb45.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-fallo-720.ea43eceb.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-fallo-1080.6098266b.webp"
+    },
+    "color": "#3f306c"
+  },
+  "concepto-esfuerzo-referencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-referencia-240.0a2e273b.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-referencia-720.3b12a01d.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-referencia-1080.fcd45ffa.webp"
+    },
+    "color": "#352a58"
+  },
+  "concepto-esfuerzo-tipos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-tipos-240.1c669131.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-tipos-720.15aae3a2.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-tipos-1080.6ccfa220.webp"
+    },
+    "color": "#463670"
+  },
+  "concepto-esfuerzo-lento": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-lento-240.9815cc90.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-lento-720.ec8e755d.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-lento-1080.75c1b3fc.webp"
+    },
+    "color": "#322559"
+  },
+  "concepto-esfuerzo-reserva": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-reserva-240.ad47ce03.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-reserva-720.63693715.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-reserva-1080.670d1ce5.webp"
+    },
+    "color": "#35275e"
+  },
+  "concepto-esfuerzo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-esfuerzo-240.5e01b5f6.webp",
+      "720": "imagenes/conceptos/concepto-esfuerzo-720.260c3b71.webp",
+      "1080": "imagenes/conceptos/concepto-esfuerzo-1080.887c85f0.webp"
+    },
+    "color": "#413363"
   }
 }

@@ -1,6 +1,6 @@
-// «Entrenar con cabeza» (3/12/2026): la ficha entera, «Lo de esta semana» en Hoy (las 8 primeras semanas en FBE
+// «Entrenar con cabeza» (3/12/2026): la ficha entera, «Lo de esta semana» en Hoy (las 9 primeras semanas en FBE
 // Equipo; en FBE Esencial, una por semana tras sus lecciones), el aviso de una vez para quien ya estaba y la ficha entera.
-// Los textos, en logica/conceptos.js; sus 62 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
+// Los textos, en logica/conceptos.js; sus 70 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
 // las clases de sus tarjetas, para que sus estilos sigan en su trozo).
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, usePreferencia } from './comunes.jsx';
@@ -95,7 +95,7 @@ export function useEtapa() {
   return etapaDe(q.datos?.experiencia);
 }
 
-// Hoy: «Lo de esta semana». FBE Equipo, las 8 primeras semanas de quien entra nuevo; FBE Esencial, tras sus lecciones.
+// Hoy: «Lo de esta semana». FBE Equipo, las 9 primeras semanas de quien entra nuevo; FBE Esencial, tras sus lecciones.
 export function ConceptosSemana({ p, esencial = false }) {
   const { leidos, marcar } = useLeidos();
   const etapa = useEtapa();
@@ -130,12 +130,13 @@ export function ConceptosSemana({ p, esencial = false }) {
 }
 
 // Hoy: para quien ya estaba en FBE Equipo, un aviso de una vez. (3/12/2026) Y otro de cada ficha nueva («Cómo levantar el
-// peso» y «Elegir tus ejercicios»), para quien ya vio el primero o ya pasó la semana en la que le tocaba sin leerla
-const FICHAS_NUEVAS = [['tecnica', 2], ['elegir', 3]];
+// peso», «Elegir tus ejercicios» y «Cuánto apretar»), para quien ya vio el primero o ya pasó la semana en la que le tocaba sin leerla
+const FICHAS_NUEVAS = [['tecnica', 2], ['elegir', 3], ['esfuerzo', 4]];
 export function AvisoConceptos({ p, irA }) {
   const [visto, setVisto] = usePreferencia('fbe-conceptos-aviso', false);
   const [visto2, setVisto2] = usePreferencia('fbe-conceptos-aviso-tecnica', false);
   const [visto3, setVisto3] = usePreferencia('fbe-conceptos-aviso-elegir', false);
+  const [visto4, setVisto4] = usePreferencia('fbe-conceptos-aviso-esfuerzo', false);
   const { leidos, marcar } = useLeidos();
   const etapa = useEtapa();
   const [abierta, setAbierta] = useState(null);
@@ -143,13 +144,13 @@ export function AvisoConceptos({ p, irA }) {
   if (!primero) return null;
   const antiguo = primero < NUEVOS_DESDE;
   if (antiguo && !visto) {
-    const vale = () => { setVisto(true); setVisto2(true); setVisto3(true); };
+    const vale = () => { setVisto(true); setVisto2(true); setVisto3(true); setVisto4(true); };
     return (
       <section class="nota-coach" aria-label="Nuevo en Aprende" data-aviso="info" data-aviso-nombre="Nuevo en Aprende">
         <Icono n="biblioteca" />
         <div class="pila-s">
           <strong>Nuevo en Aprende: «Entrenar con cabeza»</strong>
-          <span class="peq secundario">{conceptoDe('marco').idea} Dieciséis fichas cortas para entrenar mejor.</span>
+          <span class="peq secundario">{conceptoDe('marco').idea} Diecisiete fichas cortas para entrenar mejor.</span>
           <div class="fila-envolver">
             <button type="button" class="btn btn-peq btn-primario" onClick={() => { vale(); irA?.('aprende'); }}>Verlas</button>
             <button type="button" class="btn-texto peq" onClick={vale}>Ahora no</button>
@@ -158,7 +159,7 @@ export function AvisoConceptos({ p, irA }) {
       </section>
     );
   }
-  const vistos = { tecnica: [visto2, setVisto2], elegir: [visto3, setVisto3] };
+  const vistos = { tecnica: [visto2, setVisto2], elegir: [visto3, setVisto3], esfuerzo: [visto4, setVisto4] };
   const abiertaC = abierta && conceptoDe(abierta);
   const hoja = abiertaC && <HojaConcepto concepto={abiertaC} etapa={etapa} leida={leidos.has(abierta)} alMarcar={() => marcar(abierta)} alCerrar={() => setAbierta(null)} />;
   const semana = semanaDesde(p?.bloques, hoyISO());

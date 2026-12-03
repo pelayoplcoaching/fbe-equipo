@@ -1342,5 +1342,29 @@
       "1080": "imagenes/esencial/esencial-cambiar-uno-1080.6ecfde9c.webp"
     },
     "color": "#3b2e65"
+  },
+  "esencial-referencia-resultado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-referencia-resultado-240.81fd7e12.webp",
+      "720": "imagenes/esencial/esencial-referencia-resultado-720.02897f5f.webp",
+      "1080": "imagenes/esencial/esencial-referencia-resultado-1080.f3d66223.webp"
+    },
+    "color": "#3f356a"
+  },
+  "esencial-serie-referencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-serie-referencia-240.211da4a4.webp",
+      "720": "imagenes/esencial/esencial-serie-referencia-720.f00c9c1d.webp",
+      "1080": "imagenes/esencial/esencial-serie-referencia-1080.823ca069.webp"
+    },
+    "color": "#513866"
   }
 }

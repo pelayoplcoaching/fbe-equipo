@@ -130,8 +130,8 @@ check(tipoDe(E('Press banca', ['basico', 'multiarticular'])) === 'basico' && /es
 
 console.log('\nLa ficha «Elegir tus ejercicios»');
 const f = conceptoDe('elegir');
-check(f?.numero === 15 && f.titulo === 'Elegir tus ejercicios' && f.pasos.length === 4 && f.fuentes.join() === 'fonseca2014,costa2021,schwanbeck2020' && f.fuentes.every((k) => /^\d{8}$/.test(FUENTES[k][1])) && FICHAS.length === 15, 'la 15: cuatro pasos y sus tres fuentes, con su PMID');
-check(SEMANAS_EQUIPO[2].join() === 'minimo,elegir' && SEMANAS_EQUIPO[7].join() === 'flexible,descarga' && SEMANAS_EQUIPO.flat().length === new Set(SEMANAS_EQUIPO.flat()).size && ORDEN[ORDEN.indexOf('calentar') + 1] === 'elegir' && ORDEN.length === 16 && new Set(ORDEN).size === 16,
+check(f?.numero === 15 && f.titulo === 'Elegir tus ejercicios' && f.pasos.length === 4 && f.fuentes.join() === 'fonseca2014,costa2021,schwanbeck2020' && f.fuentes.every((k) => /^\d{8}$/.test(FUENTES[k][1])) && FICHAS.length === 16, 'la 15: cuatro pasos y sus tres fuentes, con su PMID');
+check(SEMANAS_EQUIPO[2].join() === 'minimo,elegir' && SEMANAS_EQUIPO[7].join() === 'flexible,descarga' && SEMANAS_EQUIPO.flat().length === new Set(SEMANAS_EQUIPO.flat()).size && ORDEN[ORDEN.indexOf('calentar') + 1] === 'elegir' && ORDEN.length === 17 && new Set(ORDEN).size === 17,
   'FBE Equipo, semana 3 con «Lo mínimo que funciona» («Flexible, no rígido» pasa a la 8); FBE Esencial, tras «Calentar»');
 check(![f.idea, ...f.pasos.map((p) => p.texto), f.porque.texto, f.pregunta.r].some((t) => /escalera|libro/i.test(t)), 'sin el libro ni su autor');
 

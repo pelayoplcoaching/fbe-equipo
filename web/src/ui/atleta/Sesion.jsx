@@ -63,6 +63,7 @@ import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuper
   descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
+import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
 import { leerAjustes, aplicarTema } from '../ajustes.js';
 import { leerDescansos, guardarDescanso } from '../descansos.js';
 import { fmtCorta, hoyISO, lunesDe, sumarDias } from '../../logica/fechas.js';
@@ -131,6 +132,7 @@ anadirImagenes(LISTA_TROZOS);
 const HojaCompartirEquipo = perezoso(() => import('../Comunidad.jsx'), 'HojaCompartirEquipo', { mientras: null });
 // (alta, tanda 3) lo de la primera semana de quien va por su cuenta, en su trozo
 const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPrimeraSesion', { mientras: null });
+const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
 const QuePesoPongo = perezoso(() => import('./EsencialSesion.jsx'), 'QuePesoPongo', { mientras: null });
 const FinPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'FinPrimeraSesion', { mientras: null });
 // (v0.245) FBE Esencial: el «¿Por qué?» y las dudas de cada ejercicio, y al terminar, «¿Cómo ha ido?» y «Tu sesión, en claro»
@@ -271,6 +273,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const [extras, setExtras] = useState(() => leerExtras(id));
   // (054) el esfuerzo de la sesión dicho en un toque al acabar la última serie (antes de «Terminar»): se guarda ya
   const [rpeRapido, setRpeRapido] = useState(null);
+  const [escala, setEscala] = useState(false);
   const cambiarExtra = (seId, n) => setExtras((x) => guardarExtras(id, { ...x, [seId]: n }));
   // Notas fijadas del atleta por ejercicio (se cargan con la sesión y se guardan al momento)
   const [notas, setNotas] = useState({});
@@ -652,7 +655,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const discoMinimo = discoMinimoValido(discosLugar?.[lugar]) ? Number(discosLugar[lugar]) : DISCO_MINIMO_DEFECTO;
   const teclado = { app: tecladoApp, discoMinimo, lugar,
     alDisco: (d) => { setDiscosLugar({ ...(discosLugar || {}), [lugar]: d }); aviso(`Disco más pequeño ${lugar === 'casa' ? 'en casa' : lugar === 'viaje' ? 'de viaje' : 'en el gimnasio'}: ${num(d, 2)} kg`); },
-    alCalculadora: (kg) => setCalculadora({ kg }) };
+    alCalculadora: (kg) => setCalculadora({ kg }),
+    // (capítulo de esfuerzo) el «?» del teclado del esfuerzo
+    alEscala: () => setEscala(true) };
   // (belleza 530 y 531, v0.298) «A lo que toca»: lleva la vista a la serie que toca (abre su ejercicio si está plegado),
   // sin abrir el teclado, y la deja a la altura del pulgar: en el tercio de abajo de la pantalla, no arriba del todo
   function aLoQueToca() {
@@ -754,12 +759,27 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     }
     // (a medida, 080) muy por encima del RPE pautado, o una serie de más: lo que su coach le dejó escrito para eso (si
     // la serie es récord, manda el récord). También al corregir el RPE de una serie ya hecha.
-    if (!recordAhora) { const g = fraseGamberrada({ pauta: e, numero, rpe: valores.rpe }); if (g) setTimeout(() => aviso(g, 'ok'), 350); }
+    let dicho = false;
+    if (!recordAhora) { const g = fraseGamberrada({ pauta: e, numero, rpe: valores.rpe }); if (g) { dicho = true; setTimeout(() => aviso(g, 'ok'), 350); } }
     // (alta, 43) FBE Esencial: tras la primera serie de un ejercicio sin kilos, la regla de la guía (si le sobraban muchas,
     // que suba; si ninguna, que baje)
     if (!previa && !recordAhora && numero === 1 && esPorSuCuenta(atleta) && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo) {
       const c = consejoPeso(valores.rpe);
-      if (c) setTimeout(() => aviso(c, 'ok'), 450);
+      if (c) { dicho = true; setTimeout(() => aviso(c, 'ok'), 450); }
+    }
+    // (3/12/2026, capítulo de esfuerzo) cuánto apretar: como mucho una línea, si no se le ha dicho ya otra cosa. «Es normal
+    // que la última cueste más» y «el límite, mejor en la última serie», una vez por sesión; «en los grandes, deja margen»,
+    // una vez por ejercicio y mes
+    if (!previa && !recordAhora && !dicho && !propio && valores.rpe !== '' && valores.rpe != null) {
+      const total = ejerciciosConExtras.find((x) => x.id === e.id)?.series ?? e.series;
+      const sube = !!progresionAuto && e.carga_sugerida_kg == null && objetivoDe(e) != null && objetivoDe(e) - Number(valores.rpe) >= 1;
+      const l = lineaEsfuerzo({ pauta: e, ejercicio: actualDe(e), numero, total, rpe: valores.rpe, sube });
+      if (l) {
+        const k = claveLinea(l.clave, { atletaId: atleta.id, sesionId: id, ejercicioId: actualDe(e).id, hoy: hoyISO() });
+        let ya = false;
+        try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
+        if (!ya) setTimeout(() => aviso(l.texto, 'ok'), 450);
+      }
     }
     if (!previa) {
       // Qué toca ahora: en una superserie se pasa al siguiente ejercicio de la ronda sin descanso
@@ -1150,6 +1170,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           // En una sesión con ejercicios, el temporizador es solo una parte (el «para acabar»): manda el reloj de la sesión
           setIntervalos(null); setMinutosHechos(ejercicios.length ? null : minutos + 5); setTerminando(true);
         }} />}
+      {escala && <HojaEscala alCerrar={() => setEscala(false)} />}
       {calculadora && <Calculadora inicial={calculadora.kg ? { kg: calculadora.kg, reps: 5, rpe: 8 } : ultimaHecha ? { kg: vista(Number(ultimaHecha.kg)) || (enLibras() ? 135 : 60), reps: ultimaHecha.reps || 5, rpe: ultimaHecha.rpe ? Math.round(ultimaHecha.rpe) : 8 } : {}}
         discos={discosCon(discoMinimo)} alCerrar={() => setCalculadora(false)} />}
       {ordenando && (
