@@ -84,6 +84,8 @@ const HeroEsencial = perezoso(() => import('./Esencial.jsx'), 'HeroEsencial', { 
 const BienvenidaInicioEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaInicioEsencial', { mientras: null });
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
 const HojaAvisosEsencial = perezoso(() => import('./Esencial.jsx'), 'HojaAvisosEsencial', { mientras: null });
+// (3/12/2026) «Entrenar con cabeza»: lo de esta semana (las 8 primeras) y, para quien ya estaba, el aviso de Aprende
+const ConceptosHoy = perezoso(() => import('../Conceptos.jsx'), 'ConceptosHoy', { mientras: null });
 // (v0.245) todo lo suyo de Hoy (sus tarjetas, en su orden), en una pieza: lo que se le añada no pesa al abrir la app
 const HoyEsencial = perezoso(() => import('./Esencial.jsx'), 'HoyEsencial', { mientras: null });
 
@@ -156,6 +158,8 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       ayuda: ios ? 'En Safari, toca Compartir y luego «Añadir a pantalla de inicio».' : 'En Chrome, toca el menú ⋮ y luego «Instalar aplicación».' },
     // (FBE Esencial: antes de su lunes, la sesión no se empieza desde aquí)
     ...(entrena ? [{ id: 'sesion', texto: 'Haz tu primera sesión', hecho: hechos.datos.sesion, etiqueta: 'Empezar', accion: siguienteId && !(porSuCuenta && p?.bloque?.fecha_inicio > hoyISO()) ? () => abrirSesion(siguienteId) : null }] : []),
+    // (3/12/2026) si al rellenar el cuestionario no tenía cinta, le queda medirse la cintura
+    ...(salud && hechos.datos.sinCinta ? [{ id: 'cintura', texto: 'Mide tu cintura', hecho: false, etiqueta: 'Apuntar', accion: () => setVerCuestionario('medidas') }] : []),
     ...(salud ? [
       { id: 'peso', texto: 'Apunta tu peso', hecho: hechos.datos.peso, etiqueta: 'Apuntar', accion: () => { abrirPlegableHoy('peso'); const el = document.querySelector('.peso-hoy button'); el?.scrollIntoView({ block: 'center' }); el?.click(); } },
       { id: 'checkin', texto: 'Envía tu primer check-in', hecho: hechos.datos.checkin, etiqueta: 'Ir', accion: () => irA('checkin') },
@@ -253,6 +257,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
               {!verPasos && !propio && <TarjetaVida sesiones={p.actual ? (p.sesiones[p.actual.id] || []) : []} />}
 {/* (vista 258) «Tu día» ya no va aquí: sube, justo debajo de los diales (tuDia) */}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
+              {!propio && !porSuCuenta && !verBienvenida && atleta.estado !== 'baja' && <ConceptosHoy p={p} irA={irA} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
               {!verPasos && !verBienvenida && <TarjetaProtocolos irA={irA} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
@@ -270,7 +275,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
     {verDias && <HojaTusDias p={p} cuestionario={cuestionario.datos} alCerrar={() => setVerDias(false)} alGuardar={() => { hechos.recargar(true); recargar(true); }} />}
     {verCuestionario && (
       <HojaCuestionario inicial={cuestionario.datos} salud={salud} darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }}
-        desde={verCuestionario === 'salud' ? 'salud' : null}
+        desde={['salud', 'medidas'].includes(verCuestionario) ? verCuestionario : null}
         alCerrar={() => setVerCuestionario(false)} alGuardar={() => { cuestionario.recargar(true); hechos.recargar(true); }} />
     )}
     <AvisoLogros salud={salud} irA={irA} pausado={!hechos.datos || verBienvenida} />

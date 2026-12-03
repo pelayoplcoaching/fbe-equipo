@@ -1,6 +1,8 @@
 // Cuestionario inicial: las opciones (las mismas que acepta la migración 011), la recomendación del cribado de
 // salud previo al ejercicio (ACSM 2015: Riebe y cols., Med Sci Sports Exerc 2015;47:2473-9,
 // doi:10.1249/MSS.0000000000000664) y lo que ve el coach. Las preguntas son propias, no las del PAR-Q+.
+// (3/12/2026) Lo nuevo del cuestionario completo de FBE Equipo (inicial y salud_extra) se limpia en cuestionario-inicial.js:
+// lo carga api.guardarCuestionario solo cuando hace falta (así no va en lo que se carga al abrir).
 
 export const OBJETIVOS = [
   ['fuerza', 'Ganar fuerza'], ['musculo', 'Ganar músculo'], ['perder_grasa', 'Perder grasa'],
@@ -114,8 +116,9 @@ export function resumenCuestionario(c) {
 export const pendiente = (c) => !!c?.pedido_en && (!c.completado_en || c.pedido_en > c.completado_en);
 
 // ¿Tiene algo de salud apuntado? (para saber si se puede ver o borrar)
-export const conSalud = (c) => !!c && ['activo', 'enfermedad', 'enfermedad_detalle', 'sintomas', 'otras', 'medicacion_detalle', 'lesiones', 'alergias'].some((k) => c[k] != null);
-export const SIN_SALUD = { activo: null, enfermedad: null, enfermedad_detalle: null, sintomas: null, otras: null, medicacion_detalle: null, lesiones: null, alergias: null };
+export const conSalud = (c) => !!c && ['activo', 'enfermedad', 'enfermedad_detalle', 'sintomas', 'otras', 'medicacion_detalle', 'lesiones', 'alergias', 'salud_extra'].some((k) => c[k] != null);
+// (salud_extra, de la 119: sin ella, borrarSaludCuestionario lo quita y vuelve a intentarlo)
+export const SIN_SALUD = { activo: null, enfermedad: null, enfermedad_detalle: null, sintomas: null, otras: null, medicacion_detalle: null, lesiones: null, alergias: null, salud_extra: null };
 
 // Los datos que se guardan (sin campos vacíos ni espacios sueltos)
 export function limpiarCuestionario(d) {
@@ -147,5 +150,8 @@ export function limpiarCuestionario(d) {
       .map((l) => ({ zona: l.zona, limita: Math.max(0, Math.min(2, Number(l.limita) || 0)), ...(t(l.nota, 200) ? { nota: t(l.nota, 200) } : {}) }));
   }
   if ('alergias' in d) out.alergias = t(d.alergias, 300);
+  // (3/12/2026) FBE Equipo: el trastorno de la conducta alimentaria (la columna de la 093), lo nuevo que no es de salud y lo
+  // nuevo que sí (la 119)
+  if ('tca' in d) out.tca = d.tca == null ? null : !!d.tca;
   return out;
 }

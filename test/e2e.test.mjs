@@ -2402,7 +2402,7 @@ if (parte(PRINCIPAL)) try {
   await p.getByRole('tab', { name: 'Tú', exact: true }).click();
   await p.getByRole('button', { name: 'Revisar' }).first().click();
   const hojaCu = p.getByRole('dialog', { name: 'Tu cuestionario inicial' });
-  await hojaCu.getByText('Paso 1 de 5').waitFor();
+  await hojaCu.getByText('Paso 1 de 9').waitFor();
   check(await hojaCu.getByRole('button', { name: 'Ganar fuerza' }).getAttribute('aria-pressed') === 'true', 'Ana abre su cuestionario desde Perfil, con lo que ya contestó');
   await revisar('cuestionario-objetivo');
   check(await hojaCu.getByRole('button', { name: /Perder grasa/ }).getAttribute('aria-pressed') === 'true' && await hojaCu.locator('.objetivo-principal').count() === 1,
@@ -2411,15 +2411,34 @@ if (parte(PRINCIPAL)) try {
   await hojaCu.getByRole('button', { name: /Ganar músculo/ }).click();
   check(await hojaCu.locator('[aria-pressed="true"]', { hasText: 'Perder grasa' }).locator('.objetivo-principal').count() === 1,
     'quita uno y añade otro: el principal pasa a ser el primero que queda (perder grasa)');
+  // (3/12/2026) el completo de FBE Equipo: tú (con lo suyo ya relleno), experiencia, dónde y su fuerza ahora, antes de la salud
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 2 de 9').waitFor();
+  check(await hojaCu.locator('#cu-alt').inputValue() === '166' && await hojaCu.getByRole('button', { name: 'Mujer' }).getAttribute('aria-pressed') === 'true', '(cuestionario completo) «Tú», con su altura y su sexo ya rellenos');
+  await revisar('cuestionario-tu');
   for (let i = 0; i < 3; i++) { await hojaCu.getByRole('button', { name: 'Siguiente' }).click(); await p.waitForTimeout(150); }
-  await hojaCu.getByText('Paso 4 de 5').waitFor();
+  await hojaCu.getByText('Paso 5 de 9').waitFor();
+  check(await hojaCu.getByRole('textbox', { name: 'Sentadilla: kilos' }).inputValue() === '60', '«Tu fuerza ahora», con sus series de partida');
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 6 de 9').waitFor();
   await revisar('cuestionario-salud');
   await hojaCu.locator('.casilla', { hasText: 'Mareos' }).click();
   check(await hojaCu.getByText(/llama al 112/).isVisible(), 'si marca un síntoma, la app le dice al momento qué hacer si es urgente');
   await hojaCu.locator('.casilla', { hasText: 'Mareos' }).click();
   await hojaCu.locator('.lista-marcar').first().locator('.casilla.ninguna').click();
   await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
-  await hojaCu.getByText('Paso 5 de 5').waitFor();
+  await hojaCu.getByText('Paso 7 de 9').waitFor();
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 8 de 9').waitFor();
+  await hojaCu.locator('#cu-peso').fill('');
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  check(/Pon tu peso de hoy/.test(await hojaCu.locator('[role=alert]').textContent()), 'las medidas de partida piden el peso');
+  await hojaCu.locator('#cu-peso').fill('61,5');
+  await hojaCu.locator('#cu-cin').fill('72');
+  await revisar('cuestionario-medidas');
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 9 de 9').waitFor();
+  check(await hojaCu.getByRole('group', { name: 'Comidas al día' }).count() === 1, 'y el último, su alimentación');
   await hojaCu.getByRole('button', { name: 'Enviar a tu coach' }).click();
   const hojaFin = p.getByRole('dialog', { name: 'Cuestionario enviado' });
   await hojaFin.waitFor();
@@ -2464,8 +2483,13 @@ if (parte(PRINCIPAL)) try {
   check(await p.getByRole('group', { name: 'Su peso' }).getByRole('button', { name: 'Una vez a la semana', pressed: true }).count() === 1, 'el coach le pide el peso a Ana una vez a la semana, en el check-in');
   await revisar('su-checkin');
   await p.getByRole('tab', { name: 'Datos' }).click();
-  await p.locator('.cuestionario-coach .datos-cuest').waitFor();
+  await p.locator('.cuestionario-coach .datos-cuest').first().waitFor();
   check((await p.locator('.cuestionario-coach').textContent()).includes('Perder grasa y ganar músculo'), 'en Datos ve su cuestionario actualizado (con sus dos objetivos)');
+  {
+    const t = await p.locator('.cuestionario-coach').textContent();
+    check(/Lo básico/.test(t) && /Peso de partida61,5 kg/.test(t) && /Cintura de partida72 cm/.test(t) && /Plantillas que encajan/.test(t) && /Días que le vienen bienlunes, miércoles, viernes/.test(t),
+      '(ficha inicial) lo básico con su peso y su cintura de partida, sus días y las plantillas que encajan');
+  }
   await revisar('cuestionario-coach');
   await p.locator('.cuestionario-coach').getByRole('button', { name: 'Pedir que lo actualice' }).click();
   await p.locator('.toast', { hasText: 'Le has pedido a Ana que lo actualice' }).waitFor();
@@ -7308,6 +7332,14 @@ if (parte('protocolos FBE (115)')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ los protocolos FBE (115):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, 119) «Entrenar con cabeza»: el aviso de Hoy, la estantería de Aprende, la ficha y lo leído, y lo que ve el coach
+if (parte('Entrenar con cabeza (119)')) try {
+  const { probarConceptos } = await import('./e2e-conceptos.mjs');
+  await probarConceptos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ «Entrenar con cabeza» (119):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

@@ -1,6 +1,11 @@
 // Coach: el cuestionario inicial del atleta (en Datos) y su check-in a medida (en Seguimiento)
 import { useState } from 'preact/hooks';
+import { Fragment } from 'preact';
 import { useApp, useCarga, useUnaVez, Hoja, Icono, Segmentos, Grafica } from '../comunes.jsx';
+import { avisosFicha, filasFicha, plantillasSugeridas, textoSerie } from '../../logica/cuestionario-ficha.js';
+import { DIAS, HORAS, BASICOS } from '../../logica/cuestionario-inicial.js';
+// (las 14 fichas de «Entrenar con cabeza»: el marco y las 13)
+const TOTAL_CONCEPTOS = 14;
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, OTRAS, ZONAS_LESION, LIMITA, RESULTADO_COACH, nombre, resumenCuestionario, conSalud, objetivosDe, textoObjetivos } from '../../logica/cuestionario.js';
 import { APARTADOS_CHECKIN, TIPOS_PREGUNTA, serieRespuestas } from '../../logica/preguntas.js';
 import { fechaCuando, pendiente } from '../atleta/Cuestionario.jsx';
@@ -14,6 +19,8 @@ const primero = (nombreCompleto) => String(nombreCompleto || '').split(' ')[0];
 export function CuestionarioCoach({ atleta, alCambiar }) {
   const { api, aviso } = useApp();
   const c = useCarga(() => api.cuestionario(atleta.id).catch(() => null), [atleta.id]);
+  // (3/12/2026, 119) cuántas fichas de «Entrenar con cabeza» ha leído (sin la 119, nada)
+  const leidos = useCarga(() => api.equipo119().then((h) => (h === true ? api.conceptosLeidos(atleta.id) : null)).catch(() => null), [atleta.id]);
   const d = c.datos;
   const hecho = !!d?.completado_en;
   // Empezado sin enviar: lo que ya ha guardado se ve (lo de salud, sobre todo)
@@ -54,10 +61,11 @@ export function CuestionarioCoach({ atleta, alCambiar }) {
             {d.resultado ? <span class={`chip ${RESULTADO_COACH[d.resultado][1]}`}>{d.resultado !== 'sin_valoracion' && <Icono n="alerta" />}{RESULTADO_COACH[d.resultado][0]}</span>
               : <span class="chip">Sin responder lo de salud</span>}
             {d.revisado_en ? <span class="chip ok"><Icono n="hecho" />Revisado</span> : <span class="chip morado">Por revisar</span>}
+            {leidos.datos != null && <span class="chip"><Icono n="biblioteca" />Entrenar con cabeza: ha leído {leidos.datos.length} de {TOTAL_CONCEPTOS}</span>}
           </div>
         )}
       </div>
-      {(hecho || empezado) && <DatosCuestionario d={d} />}
+      {(hecho || empezado) && <FichaInicial d={d} />}
     </section>
   );
 }
@@ -162,6 +170,8 @@ export function ParaProgramar({ atleta }) {
       <Icono n="diana" />
       <div class="pila-xs">
         <span><strong>{resumenCuestionario(d) || 'Cuestionario inicial'}</strong>{material ? `. Material: ${material}` : ''}{d.experiencia ? `. Experiencia: ${nombre(EXPERIENCIA, d.experiencia).toLowerCase()}` : ''}.</span>
+        {(d.inicial?.dias?.length > 0 || d.inicial?.hora) && <span>Le vienen bien: {[d.inicial.dias?.length ? DIAS.filter(([k]) => d.inicial.dias.includes(k)).map(([, t]) => t.toLowerCase()).join(', ') : null, d.inicial.hora ? nombre(HORAS, d.inicial.hora).toLowerCase() : null].filter(Boolean).join(', ')}.</span>}
+        {d.inicial?.series && <span>Ahora: {BASICOS.map(([k, t]) => (d.inicial.series[k] && !d.inicial.series[k].no ? `${t.toLowerCase()} ${textoSerie(d.inicial.series[k], k)}` : null)).filter(Boolean).join('; ') || 'no hace los básicos'}.</span>}
         {lesiones.length > 0 && <span>Le limita: {lesiones.map((l) => `${nombre(ZONAS_LESION, l.zona).toLowerCase()} (${l.limita === 2 ? 'mucho' : 'algo'})`).join(', ')}.</span>}
         {d.resultado && d.resultado !== 'sin_valoracion' && <span class="texto-aviso">{RESULTADO_COACH[d.resultado][0]}.</span>}
       </div>
@@ -231,6 +241,51 @@ function MedicacionConfirmada({ atletaId }) {
       {fila.confirmado_en ? ` Confirmada el ${fechaLarga(F.fechaMadrid(new Date(fila.confirmado_en)))}.` : ''}{' '}
       <a href={M.enlacePautaActiva(lista)} target="_blank" rel="noopener">Verla en Pauta Activa</a>
     </p>
+  );
+}
+
+// (3/12/2026) La ficha inicial (cuestionario completo de FBE Equipo): arriba lo que decide la primera rutina (avisos, lo
+// básico, para programar y las plantillas que encajan, solo como sugerencia), debajo el detalle. Con un cuestionario de los
+// de antes, lo de siempre.
+function FichaInicial({ d }) {
+  const { api } = useApp();
+  const completo = !!(d.inicial || d.salud_extra);
+  const m = useCarga(() => (completo ? api.medidasDePartida(d.atleta_id, d.completado_en || d.actualizado_en).catch(() => null) : Promise.resolve(null)), [d.atleta_id, d.actualizado_en]);
+  if (!completo) return <DatosCuestionario d={d} />;
+  const avisos = avisosFicha(d);
+  const grupos = Object.fromEntries(filasFicha(d, { peso: m.datos?.peso, cintura: m.datos?.cintura }));
+  const sugeridas = plantillasSugeridas(d);
+  const Grupo = ({ t }) => (grupos[t]?.length ? (
+    <Fragment><h3>{t}</h3><dl>{grupos[t].map(([e, v]) => <div key={e}><dt>{e}</dt><dd>{v}</dd></div>)}</dl></Fragment>
+  ) : null);
+  return (
+    <>
+      <div class="datos-cuest">
+        {avisos.length > 0 && (
+          <>
+            <h3>Avisos</h3>
+            <div class="fila-envolver" style="padding:0 var(--esp-16)">{avisos.map((a) => <span key={a.texto} class={`chip ${a.nivel}`}><Icono n="alerta" />{a.texto}</span>)}</div>
+          </>
+        )}
+        <Grupo t="Lo básico" />
+        <Grupo t="Para programar" />
+        {sugeridas.length > 0 && (
+          <>
+            <h3>Plantillas que encajan</h3>
+            <dl>
+              {sugeridas.map((x) => <div key={x.rutina.nombre}><dt>{x.rutina.nombre}</dt><dd>{x.porque.join('. ')}.</dd></div>)}
+              <div><dt /><dd class="terciario">Solo una sugerencia, por sus días, su nivel, su material, sus minutos y su objetivo: tú eliges y asignas.</dd></div>
+            </dl>
+          </>
+        )}
+      </div>
+      <DatosCuestionario d={d} />
+      <div class="datos-cuest">
+        <Grupo t="Su día" />
+        <Grupo t="Salud, además" />
+        <Grupo t="Alimentación" />
+      </div>
+    </>
   );
 }
 

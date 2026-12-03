@@ -22,6 +22,10 @@ import { dominioEquipo, nombreTema } from '../logica/apuntes-camino.js';
 import { FAQ } from '../datos/faq.js';
 import { apuntesDeDudas } from '../logica/apuntes.js';
 import { listaGuias, guiaEntera, todasLasFichas, enlacesFichas, enlazarFicha, publicarGuia, fichaDeEjercicio, guiasConTexto, guiaPorClave, guiasLigeras } from '../datos/guias.js';
+// (3/12/2026) «Entrenar con cabeza»
+import './conceptos-imagenes.js';
+import { TODAS as CONCEPTOS } from '../logica/conceptos.js';
+import { HojaConcepto, useLeidos as useLeidosConceptos, useEtapa as useEtapaConceptos } from './Conceptos.jsx';
 
 // Un texto con su negrita
 export function Rico({ x }) {
@@ -321,6 +325,28 @@ export function AyudaFicha({ ejercicioId, fichas, enlaces, molestias = [] }) {
   );
 }
 
+// (3/12/2026) Aprende: la estantería de «Entrenar con cabeza» (la ficha y lo leído, en Conceptos.jsx)
+function EstanteConceptos({ esCoach = false }) {
+  const { leidos, marcar } = useLeidosConceptos();
+  const etapa = useEtapaConceptos();
+  const [abierta, setAbierta] = useState(null);
+  return (
+    <section class="pila-s estante" data-estante="cabeza-fbe">
+      <div class="estante-cab"><h2 id="est-cabeza-fbe">Entrenar con cabeza</h2><span class="mini terciario">Lo que más pesa en tu progreso, en 14 fichas cortas{!esCoach && leidos.size ? ` · ${leidos.size} de ${CONCEPTOS.length} leídas` : ''}</span></div>
+      <div class="rejilla-guias">
+        {CONCEPTOS.map((c) => (
+          <button type="button" class="tarjeta-guia" key={c.id} onClick={() => setAbierta(c)}>
+            {hayImagen(c.imagen) ? <Imagen id={c.imagen} clase="tarjeta-guia-img" tamanos="72px" /> : <span class="tarjeta-guia-img vacia" aria-hidden="true"><Icono n="biblioteca" /></span>}
+            <span class="pila-xs tarjeta-guia-texto"><strong>{c.titulo}</strong><span class="mini terciario">{c.numero ? `Ficha ${c.numero}` : 'Para empezar'}</span>
+              {!esCoach && leidos.has(c.id) && <span class="fila-chips"><span class="chip ok lec-chip"><Icono n="hecho" class="lec-chip-i" />Leída</span></span>}</span>
+          </button>
+        ))}
+      </div>
+      {abierta && <HojaConcepto concepto={abierta} etapa={etapa} leida={leidos.has(abierta.id)} alMarcar={esCoach ? null : () => marcar(abierta.id)} alCerrar={() => setAbierta(null)} />}
+    </section>
+  );
+}
+
 function TarjetaGuia({ g, alAbrir, esCoach, icono = 'biblioteca', leida = false }) {
   return (
     <button type="button" class="tarjeta-guia" onClick={() => alAbrir(g)}>
@@ -381,15 +407,15 @@ export function ListaGuias({ alAbrir, esCoach = false }) {
           {!halladas.length && !enTexto.length && (textos.datos ? <div class="panel"><Vacio icono="buscar" imagen="vacio-buscar" titulo="Nada con eso" accion={<button type="button" class="btn" onClick={() => setQ('')}>Quitar la búsqueda</button>}>Prueba con otra palabra.</Vacio></div> : <Siluetas forma="tarjetas" n={2} texto="Buscando en las guías" />)}
         </div>
       ) : estantes.length > 1 ? (
-        estantes.map((e) => (
+        [<EstanteConceptos key="cabeza-fbe" esCoach={esCoach} />, ...estantes.map((e) => (
           <section class="pila-s estante" key={e.id} data-estante={e.id}>
             <div class="estante-cab"><h2 id={`est-${e.id}`}>{e.nombre}</h2>{e.detalle && <span class="mini terciario">{suyo && e.id === 'empieza' ? 'Lo básico para arrancar' : e.detalle}</span>}</div>
             <div class="rejilla-guias">{e.guias.map((g) => <TarjetaGuia key={g.id} g={g} alAbrir={alAbrir} esCoach={esCoach} icono={e.icono} leida={leidas.has(g.clave)} />)}</div>
           </section>
-        ))
+        ))]
       ) : <div class="rejilla-guias">{gs.map((g) => <TarjetaGuia key={g.id} g={g} alAbrir={alAbrir} esCoach={esCoach} leida={leidas.has(g.clave)} />)}</div>}
       {/* (tacto 242) el índice lateral de las estanterías */}
-      {!esCoach && !buscando && estantes.length >= 3 && <IndiceLateral items={estantes.map((e) => ({ id: `est-${e.id}`, texto: e.nombre }))} />}
+      {!esCoach && !buscando && estantes.length >= 3 && <IndiceLateral items={[{ id: 'est-cabeza-fbe', texto: 'Entrenar con cabeza' }, ...estantes.map((e) => ({ id: `est-${e.id}`, texto: e.nombre }))]} />}
       {ficha && <HojaFichaGuia ficha={ficha} alCerrar={() => setFicha(null)} />}
     </div>
   );

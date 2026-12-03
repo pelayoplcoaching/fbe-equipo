@@ -1,0 +1,554 @@
+{
+ "concepto-lo-que-mas-pesa": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-lo-que-mas-pesa-240.40c5ae74.webp",
+   "720": "imagenes/conceptos/concepto-lo-que-mas-pesa-720.4ecb369d.webp",
+   "1080": "imagenes/conceptos/concepto-lo-que-mas-pesa-1080.51803bc5.webp"
+  },
+  "color": "#3b2d58"
+ },
+ "concepto-etapa-1": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-etapa-1-240.1f6100c4.webp",
+   "480": "imagenes/conceptos/concepto-etapa-1-480.2d8c11d7.webp",
+   "720": "imagenes/conceptos/concepto-etapa-1-720.527eb3c9.webp"
+  },
+  "color": "#362965"
+ },
+ "concepto-etapa-2": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-etapa-2-240.dd8eac19.webp",
+   "480": "imagenes/conceptos/concepto-etapa-2-480.f2c84fee.webp",
+   "720": "imagenes/conceptos/concepto-etapa-2-720.bcec79b4.webp"
+  },
+  "color": "#36276b"
+ },
+ "concepto-etapa-3": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-etapa-3-240.1f13642f.webp",
+   "480": "imagenes/conceptos/concepto-etapa-3-480.b156d512.webp",
+   "720": "imagenes/conceptos/concepto-etapa-3-720.d87540d6.webp"
+  },
+  "color": "#37286f"
+ },
+ "concepto-etapa-4": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-etapa-4-240.a415697e.webp",
+   "480": "imagenes/conceptos/concepto-etapa-4-480.b34e6793.webp",
+   "720": "imagenes/conceptos/concepto-etapa-4-720.bcd19859.webp"
+  },
+  "color": "#38276d"
+ },
+ "concepto-disfrutar": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-disfrutar-240.3703cba1.webp",
+   "720": "imagenes/conceptos/concepto-disfrutar-720.ae65981b.webp",
+   "1080": "imagenes/conceptos/concepto-disfrutar-1080.bebca734.webp"
+  },
+  "color": "#453066"
+ },
+ "concepto-disfrutar-elegir": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-disfrutar-elegir-240.eebfc406.webp",
+   "720": "imagenes/conceptos/concepto-disfrutar-elegir-720.1621f0ee.webp",
+   "1080": "imagenes/conceptos/concepto-disfrutar-elegir-1080.6b0e2291.webp"
+  },
+  "color": "#49316d"
+ },
+ "concepto-disfrutar-casa": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-disfrutar-casa-240.59ca64ad.webp",
+   "720": "imagenes/conceptos/concepto-disfrutar-casa-720.beccbea0.webp",
+   "1080": "imagenes/conceptos/concepto-disfrutar-casa-1080.cec29b13.webp"
+  },
+  "color": "#553671"
+ },
+ "concepto-minimo": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-minimo-240.0ad201b1.webp",
+   "720": "imagenes/conceptos/concepto-minimo-720.8633c968.webp",
+   "1080": "imagenes/conceptos/concepto-minimo-1080.cd04bdc2.webp"
+  },
+  "color": "#493172"
+ },
+ "concepto-minimo-grandes": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-minimo-grandes-240.034442c0.webp",
+   "720": "imagenes/conceptos/concepto-minimo-grandes-720.bd441bbc.webp",
+   "1080": "imagenes/conceptos/concepto-minimo-grandes-1080.4ebf0064.webp"
+  },
+  "color": "#4b316e"
+ },
+ "concepto-minimo-dias": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-minimo-dias-240.fcbae9b2.webp",
+   "720": "imagenes/conceptos/concepto-minimo-dias-720.ecced606.webp",
+   "1080": "imagenes/conceptos/concepto-minimo-dias-1080.fb866351.webp"
+  },
+  "color": "#69466c"
+ },
+ "concepto-seguro": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-seguro-240.f3b0b3c0.webp",
+   "720": "imagenes/conceptos/concepto-seguro-720.88a4e30d.webp",
+   "1080": "imagenes/conceptos/concepto-seguro-1080.97adfccd.webp"
+  },
+  "color": "#482f76"
+ },
+ "concepto-seguro-vida": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-seguro-vida-240.d6f90b31.webp",
+   "720": "imagenes/conceptos/concepto-seguro-vida-720.6a8e7eff.webp",
+   "1080": "imagenes/conceptos/concepto-seguro-vida-1080.e5e3d00e.webp"
+  },
+  "color": "#573761"
+ },
+ "concepto-seguro-alternativa": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-seguro-alternativa-240.c13b731d.webp",
+   "720": "imagenes/conceptos/concepto-seguro-alternativa-720.acef3038.webp",
+   "1080": "imagenes/conceptos/concepto-seguro-alternativa-1080.8a37fe5f.webp"
+  },
+  "color": "#4f326c"
+ },
+ "concepto-descarga": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-descarga-240.469814f5.webp",
+   "720": "imagenes/conceptos/concepto-descarga-720.3f953a71.webp",
+   "1080": "imagenes/conceptos/concepto-descarga-1080.099dba98.webp"
+  },
+  "color": "#563572"
+ },
+ "concepto-descarga-senales": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-descarga-senales-240.2bb8dd5a.webp",
+   "720": "imagenes/conceptos/concepto-descarga-senales-720.9a786868.webp",
+   "1080": "imagenes/conceptos/concepto-descarga-senales-1080.d5c56393.webp"
+  },
+  "color": "#4d3066"
+ },
+ "concepto-descarga-semana": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-descarga-semana-240.8a2384c5.webp",
+   "720": "imagenes/conceptos/concepto-descarga-semana-720.b3f4dfa0.webp",
+   "1080": "imagenes/conceptos/concepto-descarga-semana-1080.9ef509d1.webp"
+  },
+  "color": "#644074"
+ },
+ "concepto-habitos-entorno": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-habitos-entorno-240.8adea38e.webp",
+   "720": "imagenes/conceptos/concepto-habitos-entorno-720.82f71078.webp",
+   "1080": "imagenes/conceptos/concepto-habitos-entorno-1080.d916861b.webp"
+  },
+  "color": "#5a3852"
+ },
+ "concepto-habitos-enlazar": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-habitos-enlazar-240.3c3a0f96.webp",
+   "720": "imagenes/conceptos/concepto-habitos-enlazar-720.ec20b18f.webp",
+   "1080": "imagenes/conceptos/concepto-habitos-enlazar-1080.7fe1b711.webp"
+  },
+  "color": "#6f465f"
+ },
+ "concepto-habitos-tentacion": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-habitos-tentacion-240.f2cb8508.webp",
+   "720": "imagenes/conceptos/concepto-habitos-tentacion-720.5d8733e6.webp",
+   "1080": "imagenes/conceptos/concepto-habitos-tentacion-1080.fccece5a.webp"
+  },
+  "color": "#5a3a63"
+ },
+ "concepto-habitos": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-habitos-240.e4d353be.webp",
+   "720": "imagenes/conceptos/concepto-habitos-720.37392e8b.webp",
+   "1080": "imagenes/conceptos/concepto-habitos-1080.fc7736cf.webp"
+  },
+  "color": "#6a455f"
+ },
+ "concepto-avance-fotos": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-avance-fotos-240.c3931b9f.webp",
+   "720": "imagenes/conceptos/concepto-avance-fotos-720.c3934327.webp",
+   "1080": "imagenes/conceptos/concepto-avance-fotos-1080.65ea5e45.webp"
+  },
+  "color": "#443370"
+ },
+ "concepto-avance-tendencia": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-avance-tendencia-240.19635f83.webp",
+   "720": "imagenes/conceptos/concepto-avance-tendencia-720.9b4a93c6.webp",
+   "1080": "imagenes/conceptos/concepto-avance-tendencia-1080.d8d70ddb.webp"
+  },
+  "color": "#312259"
+ },
+ "concepto-avance": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-avance-240.aa386f44.webp",
+   "720": "imagenes/conceptos/concepto-avance-720.655e13a1.webp",
+   "1080": "imagenes/conceptos/concepto-avance-1080.ada9e72a.webp"
+  },
+  "color": "#6d4866"
+ },
+ "concepto-objetivos-proceso": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-objetivos-proceso-240.1985fcbd.webp",
+   "480": "imagenes/conceptos/concepto-objetivos-proceso-480.b478e674.webp",
+   "720": "imagenes/conceptos/concepto-objetivos-proceso-720.0aac1d5a.webp"
+  },
+  "color": "#643f5d"
+ },
+ "concepto-objetivos-resultado": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-objetivos-resultado-240.2c8b1924.webp",
+   "480": "imagenes/conceptos/concepto-objetivos-resultado-480.c5e65380.webp",
+   "720": "imagenes/conceptos/concepto-objetivos-resultado-720.3f704563.webp"
+  },
+  "color": "#504672"
+ },
+ "concepto-objetivos-arbol": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-objetivos-arbol-240.8f362080.webp",
+   "720": "imagenes/conceptos/concepto-objetivos-arbol-720.7759bfb0.webp",
+   "1080": "imagenes/conceptos/concepto-objetivos-arbol-1080.b74a8655.webp"
+  },
+  "color": "#5d4070"
+ },
+ "concepto-objetivos": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-objetivos-240.e91ccd3b.webp",
+   "720": "imagenes/conceptos/concepto-objetivos-720.6c07f884.webp",
+   "1080": "imagenes/conceptos/concepto-objetivos-1080.596e0d26.webp"
+  },
+  "color": "#7d5365"
+ },
+ "concepto-compararte-movil": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-compararte-movil-240.6c9c6526.webp",
+   "720": "imagenes/conceptos/concepto-compararte-movil-720.2a44066a.webp",
+   "1080": "imagenes/conceptos/concepto-compararte-movil-1080.11203cc1.webp"
+  },
+  "color": "#523866"
+ },
+ "concepto-compararte-arboles": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-compararte-arboles-240.547a0114.webp",
+   "720": "imagenes/conceptos/concepto-compararte-arboles-720.3b87b925.webp",
+   "1080": "imagenes/conceptos/concepto-compararte-arboles-1080.7e2b8d87.webp"
+  },
+  "color": "#6d4d7d"
+ },
+ "concepto-compararte": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-compararte-240.2ec462a9.webp",
+   "720": "imagenes/conceptos/concepto-compararte-720.a352deb7.webp",
+   "1080": "imagenes/conceptos/concepto-compararte-1080.9c613d04.webp"
+  },
+  "color": "#603d59"
+ },
+ "concepto-ritmo-recomp": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-ritmo-recomp-240.fe5d9f01.webp",
+   "720": "imagenes/conceptos/concepto-ritmo-recomp-720.7f4934a7.webp",
+   "1080": "imagenes/conceptos/concepto-ritmo-recomp-1080.76b01d5d.webp"
+  },
+  "color": "#58365f"
+ },
+ "concepto-ritmo-curva": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-ritmo-curva-240.0b0b27e3.webp",
+   "720": "imagenes/conceptos/concepto-ritmo-curva-720.9b4d716f.webp",
+   "1080": "imagenes/conceptos/concepto-ritmo-curva-1080.2c65e149.webp"
+  },
+  "color": "#40286e"
+ },
+ "concepto-ritmo": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-ritmo-240.c07c6368.webp",
+   "720": "imagenes/conceptos/concepto-ritmo-720.dd2e51e7.webp",
+   "1080": "imagenes/conceptos/concepto-ritmo-1080.02c1528e.webp"
+  },
+  "color": "#4a3566"
+ },
+ "concepto-calentar-series": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-calentar-series-240.dae22470.webp",
+   "720": "imagenes/conceptos/concepto-calentar-series-720.14b49e61.webp",
+   "1080": "imagenes/conceptos/concepto-calentar-series-1080.fdb07831.webp"
+  },
+  "color": "#5a3875"
+ },
+ "concepto-calentar": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-calentar-240.108ba6e4.webp",
+   "720": "imagenes/conceptos/concepto-calentar-720.a694aeae.webp",
+   "1080": "imagenes/conceptos/concepto-calentar-1080.5f14e217.webp"
+  },
+  "color": "#643f77"
+ },
+ "concepto-recuperar-extras": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-recuperar-extras-240.001f1029.webp",
+   "720": "imagenes/conceptos/concepto-recuperar-extras-720.ed195134.webp",
+   "1080": "imagenes/conceptos/concepto-recuperar-extras-1080.5835debe.webp"
+  },
+  "color": "#58366e"
+ },
+ "concepto-recuperar": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-recuperar-240.fbc65f8e.webp",
+   "720": "imagenes/conceptos/concepto-recuperar-720.09f90688.webp",
+   "1080": "imagenes/conceptos/concepto-recuperar-1080.e8aae532.webp"
+  },
+  "color": "#603d69"
+ },
+ "concepto-recuperar-poco": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-recuperar-poco-240.a0ea5905.webp",
+   "480": "imagenes/conceptos/concepto-recuperar-poco-480.d47af87f.webp",
+   "720": "imagenes/conceptos/concepto-recuperar-poco-720.9a045f7b.webp"
+  },
+  "color": "#4b327e"
+ },
+ "concepto-recuperar-mucho": {
+  "proporcion": [
+   1,
+   1
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-recuperar-mucho-240.ea7c44d4.webp",
+   "480": "imagenes/conceptos/concepto-recuperar-mucho-480.354676e3.webp",
+   "720": "imagenes/conceptos/concepto-recuperar-mucho-720.b2eb4cbe.webp"
+  },
+  "color": "#442d6c"
+ },
+ "concepto-dias-malos-saltar": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-dias-malos-saltar-240.b94ad9bf.webp",
+   "720": "imagenes/conceptos/concepto-dias-malos-saltar-720.a7d43d51.webp",
+   "1080": "imagenes/conceptos/concepto-dias-malos-saltar-1080.10ce29ab.webp"
+  },
+  "color": "#653e5b"
+ },
+ "concepto-dias-malos-serie": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-dias-malos-serie-240.d3792c5b.webp",
+   "720": "imagenes/conceptos/concepto-dias-malos-serie-720.94a2c87d.webp",
+   "1080": "imagenes/conceptos/concepto-dias-malos-serie-1080.7ed09107.webp"
+  },
+  "color": "#4d3053"
+ },
+ "concepto-dias-malos": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-dias-malos-240.50390ea1.webp",
+   "720": "imagenes/conceptos/concepto-dias-malos-720.07bbfc50.webp",
+   "1080": "imagenes/conceptos/concepto-dias-malos-1080.07dc53f4.webp"
+  },
+  "color": "#543562"
+ },
+ "concepto-flexible-cambio": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-flexible-cambio-240.a191b5c0.webp",
+   "720": "imagenes/conceptos/concepto-flexible-cambio-720.67ce7f54.webp",
+   "1080": "imagenes/conceptos/concepto-flexible-cambio-1080.988866ec.webp"
+  },
+  "color": "#653e64"
+ },
+ "concepto-flexible-dias": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-flexible-dias-240.a1ed999f.webp",
+   "720": "imagenes/conceptos/concepto-flexible-dias-720.be1cd12e.webp",
+   "1080": "imagenes/conceptos/concepto-flexible-dias-1080.0419c12f.webp"
+  },
+  "color": "#744c5e"
+ },
+ "concepto-flexible": {
+  "proporcion": [
+   16,
+   9
+  ],
+  "archivos": {
+   "240": "imagenes/conceptos/concepto-flexible-240.fd553b01.webp",
+   "720": "imagenes/conceptos/concepto-flexible-720.06621abd.webp",
+   "1080": "imagenes/conceptos/concepto-flexible-1080.f8647716.webp"
+  },
+  "color": "#3f2e67"
+ }
+}

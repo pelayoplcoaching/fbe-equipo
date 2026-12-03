@@ -1,0 +1,155 @@
+// «Entrenar con cabeza» (3/12/2026): la ficha entera, «Lo de esta semana» en Hoy (las 8 primeras semanas en FBE
+// Equipo; en FBE Esencial, una por semana tras sus lecciones), el aviso de una vez para quien ya estaba y la ficha entera.
+// Los textos, en logica/conceptos.js; sus 46 imágenes, en datos/imagenes-conceptos.json. La estantería va en Guias.jsx (con
+// las clases de sus tarjetas, para que sus estilos sigan en su trozo).
+import { useState } from 'preact/hooks';
+import { useApp, useCarga, Hoja, Icono, usePreferencia } from './comunes.jsx';
+import { Imagen, hayImagen } from './Imagen.jsx';
+import './conceptos-imagenes.js';
+import { MARCO, FUENTES, urlPubmed, etapaDe, conceptoDe, conceptosDeSemana, semanaDesde, NUEVOS_DESDE } from '../logica/conceptos.js';
+import { semanaDelPlan } from '../logica/esencial-lecciones.js';
+import { hoyISO } from '../logica/fechas.js';
+
+// Lo leído (de la base; sin la 119, nada) y cómo marcarlo
+export function useLeidos() {
+  const { api, atleta } = useApp();
+  const l = useCarga(() => (atleta ? api.conceptosLeidos(atleta.id) : Promise.resolve([])), [atleta?.id], { recuerdo: atleta ? `conceptos:${atleta.id}` : null });
+  const leidos = new Set(l.datos || []);
+  const marcar = async (id, si = true) => {
+    if (!atleta) return;
+    try { await api.marcarConcepto(atleta.id, id, si); } catch { /* sin la 119, no se guarda */ }
+    l.recargar(true);
+  };
+  return { leidos, marcar };
+}
+
+const Fuentes = ({ claves }) => (
+  <p class="mini terciario">Fuentes: {claves.map((k, i) => <span key={k}>{i ? '; ' : ''}<a href={urlPubmed(FUENTES[k][1])} target="_blank" rel="noopener">{FUENTES[k][0]}</a></span>)}.</p>
+);
+
+// La ficha entera
+export function HojaConcepto({ concepto: c, etapa = null, leida = false, alMarcar = null, alCerrar }) {
+  const img = (id, clase = 'franja-ilu concepto-ilu') => (id && hayImagen(id) ? <Imagen id={id} clase={clase} tamanos="(min-width: 720px) 640px, 100vw" /> : null);
+  return (
+    <Hoja titulo={c.titulo} alCerrar={alCerrar}>
+      <div class="pila concepto">
+        {img(c.imagen)}
+        <p><strong>{c.idea}</strong></p>
+        {c.lista && (
+          <>
+            <span class="etq">De más a menos</span>
+            <ol class="pila-xs">{c.lista.map(([t, x]) => <li key={t}><strong>{t}</strong>{x ? `: ${x}` : '.'}</li>)}</ol>
+          </>
+        )}
+        {c.pasos && (
+          <ol class="pila">
+            {c.pasos.map((p, i) => (
+              <li key={i} class="pila-s">
+                {p.imagen && img(p.imagen)}
+                {p.pareja && (
+                  <div class="fila-campos">
+                    {p.pareja.map(([id, t, x]) => <div key={id} class="pila-xs">{img(id, 'franja-ilu concepto-pareja')}<strong class="peq">{t}</strong><span class="peq secundario">{x}</span></div>)}
+                  </div>
+                )}
+                <span>{p.texto}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <div class="pila-s">
+          <span class="etq">Por qué funciona</span>
+          {img(c.porque.imagen)}
+          <p class="peq">{c.porque.texto}</p>
+        </div>
+        <div class="pila-s">
+          <span class="etq">Pregunta</span>
+          {img(c.pregunta.imagen)}
+          <p class="peq"><strong>{c.pregunta.p}</strong> {c.pregunta.r}</p>
+        </div>
+        <Fuentes claves={c.fuentes} />
+        {c.id === 'marco' && (
+          <div class="pila-s">
+            <span class="etq">Tu etapa</span>
+            {etapa ? (
+              <>
+                {hayImagen(etapa.imagen) && <div style="max-width:320px">{img(etapa.imagen, 'franja-ilu concepto-etapa')}</div>}
+                <p><strong>{etapa.titulo}.</strong> {etapa.texto}</p>
+              </>
+            ) : <p class="peq secundario">Cuando rellenes tu cuestionario inicial, aquí verás la tuya.</p>}
+            <p class="peq">{MARCO.etapaPorque}</p>
+            <Fuentes claves={MARCO.etapaFuentes} />
+          </div>
+        )}
+        {alMarcar && (leida
+          ? <span class="chip ok" style="justify-self:start"><Icono n="hecho" />Leída</span>
+          : <button type="button" class="btn btn-primario" onClick={() => { alMarcar(); alCerrar(); }}><Icono n="hecho" /> Marcar como leída</button>)}
+      </div>
+    </Hoja>
+  );
+}
+
+// La etapa del atleta (por su cuestionario)
+export function useEtapa() {
+  const { api, atleta } = useApp();
+  const q = useCarga(() => (atleta ? api.cuestionario(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta?.id], { recuerdo: atleta ? `cuestionario:${atleta.id}` : null });
+  return etapaDe(q.datos?.experiencia);
+}
+
+// Hoy: «Lo de esta semana». FBE Equipo, las 8 primeras semanas de quien entra nuevo; FBE Esencial, tras sus lecciones.
+export function ConceptosSemana({ p, esencial = false }) {
+  const { leidos, marcar } = useLeidos();
+  const etapa = useEtapa();
+  const [abierta, setAbierta] = useState(null);
+  const hoy = hoyISO();
+  const conLecciones = esencial && semanaDelPlan(p?.bloques, p?.actual?.fecha_inicio) != null;
+  const n = semanaDesde(p?.bloques, hoy);
+  const primero = (p?.bloques || []).filter((b) => b && !b.es_plantilla && b.fecha_inicio).map((b) => b.fecha_inicio).sort()[0];
+  const [oculta, setOculta] = usePreferencia(`fbe-conceptos-oculta-${n}`, false);
+  const fichas = !esencial && primero && primero < NUEVOS_DESDE ? [] : conceptosDeSemana(n, { esencial, conLecciones });
+  if (!fichas.length || oculta) return null;
+  const todas = fichas.every((c) => leidos.has(c.id));
+  return (
+    <section class="nota-coach conceptos-semana" aria-labelledby="conc-t" data-aviso="info" data-aviso-nombre="Lo de esta semana">
+      <Icono n="biblioteca" />
+      <div class="pila-s">
+        <span class="mini terciario">Lo de esta semana · semana {n} · Entrenar con cabeza</span>
+        <strong id="conc-t">{fichas.map((c) => c.titulo).join(' y ')}</strong>
+        <span class="peq secundario">{fichas[0].idea}</span>
+        <div class="fila-envolver">
+          {fichas.map((c) => (
+            <button type="button" key={c.id} class={`btn btn-peq ${leidos.has(c.id) ? '' : 'btn-primario'}`} onClick={() => setAbierta(c)}>
+              {leidos.has(c.id) ? <><Icono n="hecho" /> Leída: </> : 'Leer: '}{c.titulo.charAt(0).toLowerCase()}{c.titulo.slice(1)}
+            </button>
+          ))}
+          {todas && <button type="button" class="btn-texto peq" onClick={() => setOculta(true)}>Ocultar</button>}
+        </div>
+      </div>
+      {abierta && <HojaConcepto concepto={abierta} etapa={etapa} leida={leidos.has(abierta.id)} alMarcar={() => marcar(abierta.id)} alCerrar={() => setAbierta(null)} />}
+    </section>
+  );
+}
+
+// Hoy: para quien ya estaba en FBE Equipo, un aviso de una vez
+export function AvisoConceptos({ p, irA }) {
+  const [visto, setVisto] = usePreferencia('fbe-conceptos-aviso', false);
+  const primero = (p?.bloques || []).filter((b) => b && !b.es_plantilla && b.fecha_inicio).map((b) => b.fecha_inicio).sort()[0];
+  if (visto || !primero || primero >= NUEVOS_DESDE) return null;
+  return (
+    <section class="nota-coach" aria-label="Nuevo en Aprende" data-aviso="info" data-aviso-nombre="Nuevo en Aprende">
+      <Icono n="biblioteca" />
+      <div class="pila-s">
+        <strong>Nuevo en Aprende: «Entrenar con cabeza»</strong>
+        <span class="peq secundario">{conceptoDe('marco').idea} Catorce fichas cortas para entrenar mejor.</span>
+        <div class="fila-envolver">
+          <button type="button" class="btn btn-peq btn-primario" onClick={() => { setVisto(true); irA?.('aprende'); }}>Verlas</button>
+          <button type="button" class="btn-texto peq" onClick={() => setVisto(true)}>Ahora no</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Hoy de FBE Equipo: las dos cosas
+export function ConceptosHoy({ p, irA }) {
+  return <><ConceptosSemana p={p} /><AvisoConceptos p={p} irA={irA} /></>;
+}

@@ -91,8 +91,13 @@ import { readFileSync } from 'node:fs';
 // la tarjeta de Hoy, la ficha del coach y Revisar va en sus trozos; en el arranque quedan: la versión de la política con o sin
 // la 117 y sus dos funciones de consulta (datos/api.js), el enlace directo #protocolo/<id> (al abrir la app y con ella
 // abierta) y abrir dentro de la app ese enlace cuando llega por el chat. Unos 1,4 KB, 0,4 comprimidos. Estilos, igual: 929)
+// (FBE Equipo, cuestionario completo y «Entrenar con cabeza», migración 119: código a 1780 KB y 608 comprimido, a propósito.
+// Los pasos nuevos, la ficha del coach, las 14 fichas, sus imágenes y lo leído van en sus trozos (y la limpieza de lo nuevo
+// del cuestionario se carga al guardarlo); en el arranque quedan: la versión de la política con o sin la 119 y su consulta,
+// guardar el cuestionario y borrar lo de salud en una base sin la 119, el paso «Mide tu cintura» de los primeros pasos y la
+// tarjeta de Hoy por cargar. Unos 2 KB, menos de 0,1 comprimidos. Estilos, igual: 929)
 const PRESUPUESTO = {
-  js: { crudo: 1778, gz: 608 },
+  js: { crudo: 1780, gz: 608 },
   css: { crudo: 929, gz: 164 },
 };
 

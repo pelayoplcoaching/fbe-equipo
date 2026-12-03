@@ -1,6 +1,8 @@
 // Cuestionario inicial del atleta: objetivo, experiencia y tiempo, dónde entrena y con qué, su salud (cribado
 // previo al ejercicio de la ACSM, 2015) y lesiones. Cada paso se guarda al pasar al siguiente.
-import { useState } from 'preact/hooks';
+// (3/12/2026) En FBE Equipo, el completo (nueve pasos, aprobado por Pelayo): además, tú, tu fuerza ahora, tus medidas de
+// partida (al peso y las medidas de siempre) y tu alimentación. Quien va por su cuenta sigue con los cinco de siempre.
+import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Segmentos, cuando, IcoIos } from '../comunes.jsx';
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, OTRAS, ZONAS_LESION, LIMITA, MINUTOS, MENSAJE_ATLETA, conSalud, pendiente, objetivosDe } from '../../logica/cuestionario.js';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../../legal-version.js';
@@ -9,14 +11,12 @@ import { conNutricion } from '../../logica/nivel.js';
 import { MENSAJE_ESENCIAL } from '../../logica/esencial-alta.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenPasoCuestionario, imagenObjetivo } from '../../logica/imagenes.js';
+import { PASOS_ESENCIAL, pasosEquipo, PASOS_SALUD, faltaEquipo, numero, SEXOS, TRABAJOS, HORARIOS, PASOS_DIA, SUENO, CALIDAD_SUENO, ESTRES, ENTRENA_AHORA,
+  COMO_ENTRENO, DIAS, HORAS, BASICOS, FAMILIA, TABACO, ALCOHOL, METODOS_GRASA, COMIDAS, SUPLEMENTOS, FORMA_COMER, DONDE_COME, COCINA, FUERA, PICOTEO, AGUA,
+  PERIMETROS } from '../../logica/cuestionario-inicial.js';
+import { hoyISO } from '../../logica/fechas.js';
+import { NuevaFoto } from './CamaraGuiada.jsx';
 
-const PASOS = [
-  ['objetivo', 'Tus objetivos', ['objetivos', 'objetivo_detalle']],
-  ['tiempo', 'Experiencia y tiempo', ['experiencia', 'dias_semana', 'minutos_sesion', 'otros_deportes']],
-  ['lugar', 'Dónde y con qué', ['lugar', 'material']],
-  ['salud', 'Tu salud', ['activo', 'enfermedad', 'enfermedad_detalle', 'sintomas', 'otras', 'medicacion_detalle']],
-  ['lesiones', 'Lesiones y alergias', ['lesiones', 'alergias']],
-];
 const SI_NO = [[true, 'Sí'], [false, 'No']];
 
 // (alta, 24) El material, con un dibujo para quien no sabe los nombres
@@ -44,14 +44,17 @@ const POR_QUE = {
   lesiones: 'Para tenerlo en cuenta desde el principio. Si algo te molesta al entrenar, apúntalo también en la sesión.',
 };
 
-// (alta, 22) El primer paso que le falta (para seguir donde lo dejó)
-function pasoPendiente(c, salud) {
+// (alta, 22) El primer paso que le falta (para seguir donde lo dejó). En FBE Equipo, por su clave en sus pasos.
+function pasoPendiente(c, salud, pasos) {
   if (!c || c.completado_en) return 0;
+  const en = (k) => Math.max(0, pasos.findIndex(([x]) => x === k));
   if (!objetivosDe(c).length) return 0;
-  if (!c.experiencia || !c.dias_semana || !c.minutos_sesion) return 1;
-  if (!c.lugar) return 2;
-  if (salud && (c.activo == null || c.enfermedad == null || c.sintomas == null || c.otras == null)) return 3;
-  return 4;
+  const equipo = pasos.length > 5;
+  if (equipo && !(c.inicial?.nacimiento && c.inicial?.sexo && c.inicial?.altura)) return en('tu');
+  if (!c.experiencia || !c.dias_semana || !c.minutos_sesion) return en('tiempo');
+  if (!c.lugar) return en('lugar');
+  if (salud && (c.activo == null || c.enfermedad == null || c.sintomas == null || c.otras == null)) return en('salud');
+  return equipo ? en(salud ? 'medidas' : 'comida') : en('lesiones');
 }
 const NIVEL = { sin_valoracion: 'ok', valorar_antes_vigoroso: 'aviso', valorar_antes: 'aviso', parar_y_valorar: 'alerta' };
 
@@ -65,6 +68,19 @@ function Opciones({ opciones, valor, alCambiar, etiqueta }) {
   return (
     <div class="opciones" role="group" aria-label={etiqueta}>
       {opciones.map(([v, t]) => <button type="button" key={v} aria-pressed={valor === v ? 'true' : 'false'} onClick={() => alCambiar(valor === v ? null : v)}>{t}</button>)}
+    </div>
+  );
+}
+
+// (3/12/2026) Varias de una lista, como el material (null = ninguna marcada)
+function Chips({ id, opciones, valor, alCambiar }) {
+  const lista = valor || [];
+  return (
+    <div class="zonas elegir" role="group" aria-labelledby={id}>
+      {opciones.map(([v, t, aria]) => (
+        <button type="button" key={v} aria-label={aria} aria-pressed={lista.includes(v) ? 'true' : 'false'}
+          onClick={() => { const r = lista.includes(v) ? lista.filter((x) => x !== v) : [...lista, v]; alCambiar(r.length ? r : null); }}>{t}</button>
+      ))}
     </div>
   );
 }
@@ -91,9 +107,10 @@ function Marcar({ id, opciones, valor, alCambiar }) {
 // desde: el paso por el que se abre (FBE Esencial: «Completar la parte de salud» abre en Tu salud)
 export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, alGuardar, desde = null }) {
   const { api, atleta } = useApp();
+  const pasosDe = (exp) => (esPorSuCuenta(atleta) ? PASOS_ESENCIAL : pasosEquipo(exp));
   // (alta, 22) si lo dejó a medias, sigue donde lo dejó
-  const [paso, setPaso] = useState(() => (desde ? Math.max(0, PASOS.findIndex(([k]) => k === desde)) : pasoPendiente(inicial, salud)));
-  const retoma = !desde && !!inicial && !inicial.completado_en && pasoPendiente(inicial, salud) > 0;
+  const [paso, setPaso] = useState(() => { const ps = pasosDe(inicial?.experiencia); return desde ? Math.max(0, ps.findIndex(([k]) => k === desde)) : pasoPendiente(inicial, salud, ps); });
+  const retoma = !desde && !!inicial && !inicial.completado_en && pasoPendiente(inicial, salud, pasosDe(inicial?.experiencia)) > 0;
   const [guardado, setGuardado] = useState(false);
   // (FBE Esencial) quien va por su cuenta: sin coach que lo lea; con él, la app le prepara su plan. (alta, 21) Y más corto:
   // sin lo que solo lee un coach (cuéntalo con tus palabras, otro deporte, la nota de cada lesión, y las alergias si no
@@ -101,7 +118,28 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
   const suyo = esPorSuCuenta(atleta);
   const conAlergias = !suyo || conNutricion(atleta);
   const mensaje = (r) => (suyo ? MENSAJE_ESENCIAL : MENSAJE_ATLETA)[r];
-  const [f, setF] = useState(() => ({ material: [], ...(inicial || {}), objetivos: objetivosDe(inicial) }));
+  const [f, setF] = useState(() => ({ material: [], ...(inicial || {}), objetivos: objetivosDe(inicial), inicial: { ...(inicial?.inicial || {}) }, salud_extra: { ...(inicial?.salud_extra || {}) } }));
+  // (3/12/2026) FBE Equipo: las medidas de partida (van a pesos y medidas; si ya apuntó algo hoy, sale relleno) y sus fotos
+  const VACIAS = { peso: '', cintura_cm: '', ...Object.fromEntries(PERIMETROS.map(([k]) => [k, ''])) };
+  const [med, setMed] = useState(VACIAS);
+  const [haciendoFoto, setHaciendoFoto] = useState(false);
+  const [fotos, setFotos] = useState(0);
+  useEffect(() => {
+    if (suyo || !salud) return;
+    let vivo = true;
+    Promise.all([api.pesos(atleta.id, 14).catch(() => []), api.medidas(atleta.id).catch(() => [])]).then(([ps, ms]) => {
+      if (!vivo) return;
+      const hoy = hoyISO(), p = (ps || []).find((x) => x.fecha === hoy), m = (ms || []).find((x) => x.fecha === hoy);
+      const txt = (v) => (v == null || v === '' ? '' : String(Number(v)).replace('.', ','));
+      setMed((x) => ({ peso: x.peso || txt(p?.kg), ...Object.fromEntries(Object.keys(VACIAS).filter((k) => k !== 'peso').map((k) => [k, x[k] || txt(m?.[k])])) }));
+    });
+    return () => { vivo = false; };
+  }, [salud]);
+  const i = f.inicial || {};
+  const sx = f.salud_extra || {};
+  const setI = (k) => (v) => setF((x) => ({ ...x, inicial: { ...(x.inicial || {}), [k]: v } }));
+  const setS = (k) => (v) => setF((x) => ({ ...x, salud_extra: { ...(x.salud_extra || {}), [k]: v } }));
+  const PASOS = pasosDe(f.experiencia);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(null);
   const [final, setFinal] = useState(null);
@@ -110,7 +148,7 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
   const [dando, setDando] = useState(false);
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
   const [clave, titulo, campos] = PASOS[paso] || [];
-  const deSalud = clave === 'salud' || clave === 'lesiones';
+  const deSalud = PASOS_SALUD.includes(clave);
   const ultimo = paso === PASOS.length - 1;
 
   function falta() {
@@ -119,6 +157,8 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
     if (clave === 'lugar' && !f.lugar) return 'Elige dónde vas a entrenar.';
     if (clave === 'salud' && salud && (f.activo == null || f.enfermedad == null || f.sintomas == null || f.otras == null)) return 'Responde las cuatro preguntas. Si no te pasa nada de una lista, marca «Ninguna de estas».';
     if (clave === 'lesiones' && salud && (f.lesiones || []).some((l) => !l.zona)) return 'Elige la zona de cada lesión (o quítala).';
+    if (clave === 'lesiones' && salud && (sx.lesiones_pasadas || []).some((l) => !l.zona)) return 'Elige la zona de cada lesión de antes (o quítala).';
+    if (!suyo) return faltaEquipo(clave, f, { salud, medidas: med });
     return null;
   }
 
@@ -127,13 +167,25 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
     setError(null);
     const m = falta();
     if (m) { setError(m); return; }
-    // Sin consentimiento, lo de salud no se manda (y el paso se salta)
-    const aGuardar = deSalud && !salud ? [] : campos;
+    // Sin consentimiento, lo de salud no se manda (y el paso se salta); el trastorno de la conducta alimentaria, solo con
+    // consentimiento y si lleva nutrición
+    const aGuardar = deSalud && !salud ? [] : campos.filter((k) => k !== 'tca' || (salud && conNutricion(atleta) && f.tca != null));
     if (!aGuardar.length && !ultimo) { setPaso(paso + 1); return; }
     const datos = Object.fromEntries(aGuardar.map((k) => [k, k === 'lesiones' ? f.lesiones || [] : f[k] ?? null]));
     setGuardando(true);
     try {
+      // (3/12/2026) Las medidas de partida, al peso y las medidas de siempre (del día de hoy)
+      if (clave === 'medidas' && salud) {
+        const kg = numero(med.peso, 25, 350, 2);
+        if (kg != null) await api.guardarPeso(atleta.id, hoyISO(), kg);
+        const ms = Object.fromEntries(Object.keys(VACIAS).filter((k) => k !== 'peso').map((k) => [k, numero(med[k], 20, 250, 1)]).filter(([, v]) => v != null));
+        if (Object.keys(ms).length) await api.guardarMedidas(atleta.id, hoyISO(), ms);
+      }
       const fila = await api.guardarCuestionario(atleta.id, datos, { completar: ultimo });
+      // (3/12/2026) Su «por qué ahora», también como «Tu porqué» del perfil (si aún no tiene uno)
+      if (clave === 'objetivo' && !suyo && i.porque?.trim()) {
+        api.personal().then((pe) => (pe !== undefined && !pe?.porque ? api.guardarPersonal({ ...(pe || {}), porque: i.porque.trim().slice(0, 140) }) : null)).catch(() => null);
+      }
       alGuardar?.(fila);  // lo de fuera se pone al día en cada paso (si cierra a medias, al volver ve lo guardado)
       if (clave === 'salud') setTras(fila.resultado && fila.resultado !== 'sin_valoracion' ? fila.resultado : null);
       setGuardado(true);
@@ -156,6 +208,7 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
           )}
           {suyo && final.resultado === 'sin_valoracion' && <p>Con tus respuestas, la app te prepara tu plan: lo verás en Hoy.</p>}
           {suyo && final.resultado && final.resultado !== 'sin_valoracion' && <QueHacerVistoBueno />}
+          {!suyo && sx.sin_cinta && <p class="peq">Cuando tengas una cinta métrica, apunta tu cintura: te lo recordamos en Hoy.</p>}
           <p class="peq secundario">Si algo cambia (una lesión, una medicación nueva, un embarazo…), actualízalo desde Perfil{suyo ? '.' : ': tu coach lo verá.'}</p>
           <button class="btn btn-primario btn-grande" onClick={alCerrar}>Hecho</button>
         </div>
@@ -165,6 +218,7 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
 
   return (
     <Hoja titulo="Tu cuestionario inicial" alCerrar={alCerrar}>
+      {haciendoFoto && <NuevaFoto fotos={[]} alCerrar={() => setHaciendoFoto(false)} alSubir={() => { setHaciendoFoto(false); setFotos((n) => n + 1); }} />}
       <form class="pila cuestionario" onSubmit={siguiente} noValidate>
         {hayImagen(imagenPasoCuestionario(clave)) && <Imagen id={imagenPasoCuestionario(clave)} clase="franja-ilu cuestionario-ilu" tamanos="(min-width: 720px) 640px, 100vw" />}
         <div class="pila-s">
@@ -193,6 +247,46 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
             {!suyo && <div class="campo"><label for="cu-obj-det">Cuéntalo con tus palabras (si quieres)</label>
               <textarea id="cu-obj-det" class="area" maxLength={600} value={f.objetivo_detalle || ''} onInput={(e) => set('objetivo_detalle')(e.currentTarget.value)}
                 placeholder="Una marca, una fecha, una prueba, cómo te quieres sentir…" /></div>}
+            {!suyo && (
+              <>
+                <div class="campo"><span class="etq" id="cu-meta">¿Hay una fecha que te importe? (si quieres)</span>
+                  <div class="fila-campos">
+                    <input class="entrada" aria-label="Qué es" maxLength={120} value={i.meta_que || ''} onInput={(e) => setI('meta_que')(e.currentTarget.value)} placeholder="Una boda, una competición, un viaje…" />
+                    <input class="entrada" type="date" aria-label="La fecha" value={i.meta_fecha || ''} onInput={(e) => setI('meta_fecha')(e.currentTarget.value || null)} />
+                  </div></div>
+                <div class="campo"><label for="cu-porque">¿Por qué ahora? (si quieres)</label>
+                  <input id="cu-porque" class="entrada" maxLength={140} value={i.porque || ''} onInput={(e) => setI('porque')(e.currentTarget.value)} placeholder="Lo que te ha hecho dar el paso" />
+                  <span class="ayuda">Se guarda también como «Tu porqué» en tu perfil.</span></div>
+              </>
+            )}
+          </>
+        )}
+
+        {clave === 'tu' && (
+          <>
+            <div class="fila-campos">
+              <div class="campo"><label for="cu-nac">Fecha de nacimiento</label>
+                <input id="cu-nac" class="entrada" type="date" max={hoyISO()} value={i.nacimiento || ''} onInput={(e) => setI('nacimiento')(e.currentTarget.value || null)} /></div>
+              <div class="campo"><label for="cu-alt">Altura (cm)</label>
+                <input id="cu-alt" class="entrada" inputMode="numeric" maxLength={3} value={i.altura ?? ''} onInput={(e) => setI('altura')(e.currentTarget.value)} placeholder="172" /></div>
+            </div>
+            <div class="campo"><span class="etq">Sexo</span>
+              <Segmentos etiqueta="Sexo" opciones={SEXOS} valor={i.sexo ?? null} alCambiar={setI('sexo')} />
+              <span class="ayuda">Lo usan las cifras de fuerza por edad y sexo, la nutrición y las pruebas.</span></div>
+            <div class="campo"><label for="cu-prof">¿A qué te dedicas? (si quieres)</label>
+              <input id="cu-prof" class="entrada" maxLength={80} value={i.profesion || ''} onInput={(e) => setI('profesion')(e.currentTarget.value)} /></div>
+            <div class="campo"><span class="etq">¿Cómo es tu trabajo?</span>
+              <Opciones etiqueta="Cómo es tu trabajo" opciones={TRABAJOS} valor={i.trabajo ?? null} alCambiar={setI('trabajo')} /></div>
+            <div class="campo"><span class="etq">¿Cómo es tu horario?</span>
+              <Opciones etiqueta="Cómo es tu horario" opciones={HORARIOS} valor={i.horario ?? null} alCambiar={setI('horario')} /></div>
+            <div class="campo"><span class="etq">¿Cuántos pasos das al día?</span>
+              <Opciones etiqueta="Pasos al día" opciones={PASOS_DIA} valor={i.pasos ?? null} alCambiar={setI('pasos')} /></div>
+            <div class="campo"><span class="etq">¿Cuántas horas duermes?</span>
+              <Segmentos etiqueta="Horas de sueño" opciones={SUENO} valor={i.sueno ?? null} alCambiar={setI('sueno')} /></div>
+            <div class="campo"><span class="etq">¿Qué tal duermes?</span>
+              <Segmentos etiqueta="Qué tal duermes" opciones={CALIDAD_SUENO} valor={i.sueno_calidad ?? null} alCambiar={setI('sueno_calidad')} /></div>
+            <div class="campo"><span class="etq">¿Cuánto estrés llevas últimamente?</span>
+              <Segmentos etiqueta="Estrés últimamente" opciones={ESTRES} valor={i.estres ?? null} alCambiar={setI('estres')} /></div>
           </>
         )}
 
@@ -200,11 +294,28 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
           <>
             <div class="campo"><span class="etq">¿Cuánto tiempo llevas entrenando fuerza?</span>
               <Opciones etiqueta="Experiencia entrenando fuerza" opciones={EXPERIENCIA} valor={f.experiencia ?? null} alCambiar={set('experiencia')} /></div>
+            {!suyo && f.experiencia && f.experiencia !== 'ninguna' && (
+              <>
+                <div class="campo"><span class="etq">¿Entrenas ahora?</span>
+                  <Opciones etiqueta="Entrenas ahora" opciones={ENTRENA_AHORA} valor={i.entrena_ahora ?? null} alCambiar={setI('entrena_ahora')} /></div>
+                <div class="campo"><span class="etq" id="cu-como">¿Cómo has entrenado hasta ahora?</span>
+                  <Chips id="cu-como" opciones={COMO_ENTRENO} valor={i.como} alCambiar={setI('como')} />
+                  <input class="entrada" aria-label="Qué rutina seguías" maxLength={300} value={i.rutina_previa || ''} onInput={(e) => setI('rutina_previa')(e.currentTarget.value)} placeholder="¿Qué rutina seguías? (si quieres)" /></div>
+              </>
+            )}
             <div class="campo"><span class="etq">¿Cuántos días a la semana puedes entrenar?</span>
               <Segmentos etiqueta="Días a la semana" opciones={[1, 2, 3, 4, 5, 6, 7].map((n) => [n, String(n)])} valor={f.dias_semana ?? null} alCambiar={set('dias_semana')} />
               {suyo && f.experiencia === 'ninguna' && f.dias_semana > 2 && (
                 <span class="nota alta-dos-dias" role="note">Empiezas con dos días, como en la guía: es lo que mejor funciona el primer mes. Desde la semana 5 puedes pasar a tres desde Hoy.</span>
               )}</div>
+            {!suyo && (
+              <>
+                <div class="campo"><span class="etq" id="cu-dias">¿Qué días te vienen bien?</span>
+                  <Chips id="cu-dias" opciones={DIAS.map(([k, t]) => [k, k, t])} valor={i.dias} alCambiar={setI('dias')} /></div>
+                <div class="campo"><span class="etq">¿A qué hora sueles poder?</span>
+                  <Segmentos etiqueta="A qué hora sueles poder" opciones={HORAS} valor={i.hora ?? null} alCambiar={setI('hora')} /></div>
+              </>
+            )}
             <div class="campo"><span class="etq">¿Cuántos minutos por sesión?</span>
               <Segmentos etiqueta="Minutos por sesión" opciones={MINUTOS.map((n) => [n, String(n), `${n} minutos`])} valor={f.minutos_sesion ?? null} alCambiar={set('minutos_sesion')} />
               <span class="ayuda">Con el calentamiento incluido.</span></div>
@@ -225,6 +336,37 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
                 ))}
               </div>
               <span class="ayuda">Marca todo lo que puedas usar. Así {suyo ? 'tu plan lleva' : 'tu coach elige'} ejercicios que puedas hacer.</span></div>
+            {!suyo && ['casa', 'gimnasio_basico'].includes(f.lugar) && (
+              <div class="campo"><label for="cu-manc">¿Hasta cuántos kilos llegan tus mancuernas o kettlebells?</label>
+                <input id="cu-manc" class="entrada" inputMode="decimal" maxLength={5} value={i.mancuernas_max ?? ''} onInput={(e) => setI('mancuernas_max')(e.currentTarget.value)} placeholder="Por ejemplo, 20" /></div>
+            )}
+          </>
+        )}
+
+        {clave === 'fuerza' && (
+          <>
+            <p class="peq secundario">Todo es opcional. Tu mejor serie de las últimas semanas, en kilos y repeticiones: con ella, tu coach puede poner tus primeras cargas sin una semana de tanteo.</p>
+            {BASICOS.map(([k, t]) => {
+              const x = i.series?.[k] || {};
+              const cambiar = (c, v) => setI('series')({ ...(i.series || {}), [k]: { ...x, [c]: v } });
+              return (
+                <div class="campo" key={k}><span class="etq">{t}</span>
+                  <div class="fila-campos">
+                    <input class="entrada" inputMode="decimal" maxLength={6} disabled={!!x.no} aria-label={k === 'dominadas' ? 'Dominadas: lastre en kilos (0 si sin nada)' : `${t}: kilos`}
+                      value={x.kg ?? ''} onInput={(e) => cambiar('kg', e.currentTarget.value)} placeholder={k === 'dominadas' ? 'Lastre (kg)' : 'Kilos'} />
+                    <input class="entrada" inputMode="numeric" maxLength={2} disabled={!!x.no} aria-label={`${t}: repeticiones`}
+                      value={x.reps ?? ''} onInput={(e) => cambiar('reps', e.currentTarget.value)} placeholder="Repeticiones" />
+                  </div>
+                  <div class="fila-envolver">
+                    <label class="casilla"><input type="checkbox" checked={!!x.no} onChange={(e) => cambiar('no', e.currentTarget.checked)} /><span>No lo hago</span></label>
+                    {k === 'dominadas' && <label class="casilla"><input type="checkbox" checked={!!x.goma} disabled={!!x.no} onChange={(e) => cambiar('goma', e.currentTarget.checked)} /><span>Con goma</span></label>}
+                  </div></div>
+              );
+            })}
+            <div class="campo"><label for="cu-gus">¿Qué ejercicios te gustan?</label>
+              <input id="cu-gus" class="entrada" maxLength={300} value={i.gustan || ''} onInput={(e) => setI('gustan')(e.currentTarget.value)} /></div>
+            <div class="campo"><label for="cu-nogus">¿Hay alguno que no soportes o que te moleste?</label>
+              <input id="cu-nogus" class="entrada" maxLength={300} value={i.no_gustan || ''} onInput={(e) => setI('no_gustan')(e.currentTarget.value)} /></div>
           </>
         )}
 
@@ -261,6 +403,34 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
               <div class="campo"><label for="cu-med">¿Qué medicación y para qué?</label>
                 <input id="cu-med" class="entrada" maxLength={300} value={f.medicacion_detalle || ''} onInput={(e) => set('medicacion_detalle')(e.currentTarget.value)} placeholder="Nombre, dosis y para qué la tomas" /></div>
             )}
+            {!suyo && (
+              <>
+                <div class="campo"><span class="etq">Operaciones de antes, de cualquier fecha (si has tenido)</span>
+                  <div class="pila-s">
+                    {(sx.cirugias || []).map((c, k) => {
+                      const cambiar = (cl, v) => setS('cirugias')(sx.cirugias.map((y, j) => (j === k ? { ...y, [cl]: v } : y)));
+                      return (
+                        <div class="fila-campos" key={k}>
+                          <input class="entrada" aria-label={`Operación ${k + 1}: cuál`} maxLength={120} value={c.que || ''} onInput={(e) => cambiar('que', e.currentTarget.value)} placeholder="Cuál" />
+                          <div class="separa">
+                            <input class="entrada" inputMode="numeric" aria-label={`Operación ${k + 1}: año`} maxLength={4} value={c.anio ?? ''} onInput={(e) => cambiar('anio', e.currentTarget.value)} placeholder="Año" />
+                            <button type="button" class="btn btn-icono plano" aria-label={`Quitar la operación ${k + 1}`} onClick={() => setS('cirugias')(sx.cirugias.filter((_, j) => j !== k))}><Icono n="basura" /></button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {(sx.cirugias || []).length < 10 && <button type="button" class="btn btn-peq" style="justify-self:start" onClick={() => setS('cirugias')([...(sx.cirugias || []), { que: '', anio: '' }])}><Icono n="mas" /> Añadir una operación</button>}</div>
+                <div class="campo"><span class="etq">¿A tu padre, tu madre o un hermano le dio un infarto o murió de repente antes de los 55 años (hombres) o de los 65 (mujeres)?</span>
+                  <Segmentos etiqueta="Infarto o muerte súbita en la familia" opciones={FAMILIA} valor={sx.familia_cv ?? null} alCambiar={setS('familia_cv')} /></div>
+                <div class="campo"><label for="cu-fam">Otras enfermedades en tu familia que quieras contarnos (si quieres)</label>
+                  <input id="cu-fam" class="entrada" maxLength={300} value={sx.familia_otras || ''} onInput={(e) => setS('familia_otras')(e.currentTarget.value)} /></div>
+                <div class="campo"><span class="etq">¿Fumas o vapeas?</span>
+                  <Segmentos etiqueta="Fumas o vapeas" opciones={TABACO} valor={sx.tabaco ?? null} alCambiar={setS('tabaco')} /></div>
+                <div class="campo"><span class="etq">¿Cuántos días a la semana bebes alcohol?</span>
+                  <Segmentos etiqueta="Días a la semana con alcohol" opciones={ALCOHOL} valor={sx.alcohol ?? null} alCambiar={setS('alcohol')} /></div>
+              </>
+            )}
           </>
         )}
 
@@ -294,8 +464,97 @@ export function HojaCuestionario({ inicial, salud, darConsentimiento, alCerrar, 
                 <button type="button" class="btn btn-peq" style="justify-self:start" onClick={() => set('lesiones')([...(f.lesiones || []), { zona: null, limita: 0, nota: '' }])}><Icono n="mas" /> Añadir una lesión o molestia</button>
               )}
             </div>
+            {!suyo && (
+              <>
+                <div class="campo"><span class="etq">Lesiones de antes, ya curadas (si has tenido)</span>
+                  <div class="pila-s">
+                    {(sx.lesiones_pasadas || []).map((l, k) => {
+                      const cambiar = (cl, v) => setS('lesiones_pasadas')(sx.lesiones_pasadas.map((y, j) => (j === k ? { ...y, [cl]: v } : y)));
+                      return (
+                        <div class="lesion" key={k}>
+                          <div class="separa">
+                            <select class="selector" aria-label={`Zona de la lesión de antes ${k + 1}`} value={l.zona || ''} onChange={(e) => cambiar('zona', e.currentTarget.value || null)}>
+                              <option value="">Elige la zona</option>
+                              {ZONAS_LESION.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                            </select>
+                            <button type="button" class="btn btn-icono plano" aria-label={`Quitar la lesión de antes ${k + 1}`} onClick={() => setS('lesiones_pasadas')(sx.lesiones_pasadas.filter((_, j) => j !== k))}><Icono n="basura" /></button>
+                          </div>
+                          <div class="fila-campos">
+                            <input class="entrada" inputMode="numeric" maxLength={4} aria-label={`Año de la lesión de antes ${k + 1}`} value={l.anio ?? ''} onInput={(e) => cambiar('anio', e.currentTarget.value)} placeholder="Año" />
+                            <label class="casilla"><input type="checkbox" checked={!!l.paro} onChange={(e) => cambiar('paro', e.currentTarget.checked)} /><span>Me hizo dejar de entrenar más de un mes</span></label>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {(sx.lesiones_pasadas || []).length < 10 && <button type="button" class="btn btn-peq" style="justify-self:start" onClick={() => setS('lesiones_pasadas')([...(sx.lesiones_pasadas || []), { zona: null, anio: '', paro: false }])}><Icono n="mas" /> Añadir una lesión de antes</button>}</div>
+                <div class="campo"><span class="etq">¿Te está tratando alguien ahora (médico, fisio)?</span>
+                  <Segmentos etiqueta="Te está tratando alguien ahora" opciones={SI_NO} valor={sx.tratando ?? null} alCambiar={setS('tratando')} />
+                  {sx.tratando && <input class="entrada" aria-label="Qué te ha dicho" maxLength={300} value={sx.tratamiento || ''} onInput={(e) => setS('tratamiento')(e.currentTarget.value)} placeholder="¿Qué te ha dicho? (si quieres)" />}</div>
+              </>
+            )}
             {conAlergias && <div class="campo"><label for="cu-ale">Alergias o intolerancias alimentarias (si tienes)</label>
               <input id="cu-ale" class="entrada" maxLength={300} value={f.alergias || ''} onInput={(e) => set('alergias')(e.currentTarget.value)} placeholder="Lactosa, frutos secos…" /></div>}
+          </>
+        )}
+
+        {clave === 'medidas' && salud && (
+          <>
+            <div class="fila-campos">
+              <div class="campo"><label for="cu-peso">Peso de hoy (kg)</label>
+                <input id="cu-peso" class="entrada" inputMode="decimal" maxLength={6} value={med.peso} onInput={(e) => { const v = e.currentTarget.value; setMed((x) => ({ ...x, peso: v })); }} placeholder="72,5" /></div>
+              <div class="campo"><label for="cu-cin">Cintura (cm)</label>
+                <input id="cu-cin" class="entrada" inputMode="decimal" maxLength={5} disabled={!!sx.sin_cinta} value={med.cintura_cm} onInput={(e) => { const v = e.currentTarget.value; setMed((x) => ({ ...x, cintura_cm: v })); }} placeholder="84" /></div>
+            </div>
+            <span class="ayuda">El peso, mejor por la mañana, después de ir al baño y antes de comer. La cintura, a medio camino entre la última costilla y la parte de arriba del hueso de la cadera, al final de soltar el aire.</span>
+            <label class="casilla"><input type="checkbox" checked={!!sx.sin_cinta} onChange={(e) => setS('sin_cinta')(e.currentTarget.checked || null)} /><span>No tengo cinta ahora</span></label>
+            <div class="campo"><span class="etq">Otras medidas (si quieres)</span>
+              <div class="rejilla-campos">
+                {PERIMETROS.map(([k, t]) => (
+                  <div class="campo" key={k}><label for={`cu-${k}`}>{t} (cm)</label>
+                    <input id={`cu-${k}`} class="entrada" inputMode="decimal" maxLength={5} value={med[k]} onInput={(e) => { const v = e.currentTarget.value; setMed((x) => ({ ...x, [k]: v })); }} /></div>
+                ))}
+              </div></div>
+            <div class="campo"><label for="cu-grasa">Porcentaje de grasa, si lo sabes</label>
+              <input id="cu-grasa" class="entrada" inputMode="decimal" maxLength={4} value={sx.grasa ?? ''} onInput={(e) => setS('grasa')(e.currentTarget.value)} placeholder="18" />
+              {sx.grasa != null && sx.grasa !== '' && <Segmentos etiqueta="Cómo se midió la grasa" opciones={METODOS_GRASA} valor={sx.grasa_metodo ?? null} alCambiar={setS('grasa_metodo')} />}</div>
+            <div class="campo"><span class="etq">Fotos de partida (si quieres)</span>
+              <span class="ayuda">De frente, de perfil y de espalda, con la cámara guiada. Solo las veis tú y tu coach.</span>
+              <button type="button" class="btn btn-peq" style="justify-self:start" onClick={() => setHaciendoFoto(true)}><Icono n="camara" /> {fotos ? `Hacer otra (${fotos} ${fotos === 1 ? 'hecha' : 'hechas'})` : 'Hacer las fotos'}</button></div>
+          </>
+        )}
+
+        {clave === 'comida' && (
+          <>
+            <div class="campo"><span class="etq">¿Cuántas comidas haces al día?</span>
+              <Segmentos etiqueta="Comidas al día" opciones={COMIDAS} valor={i.comidas ?? null} alCambiar={setI('comidas')} /></div>
+            <div class="campo"><span class="etq" id="cu-sup">¿Tomas algún suplemento?</span>
+              <Chips id="cu-sup" opciones={SUPLEMENTOS} valor={i.suplementos} alCambiar={setI('suplementos')} />
+              {(i.suplementos || []).includes('otro') && <input class="entrada" aria-label="Qué otro suplemento" maxLength={120} value={i.suplementos_otro || ''} onInput={(e) => setI('suplementos_otro')(e.currentTarget.value)} placeholder="¿Cuál?" />}</div>
+            <div class="campo"><span class="etq">¿Sigues alguna forma de comer?</span>
+              <Opciones etiqueta="Forma de comer" opciones={FORMA_COMER} valor={i.forma ?? null} alCambiar={setI('forma')} />
+              {i.forma === 'otra' && <input class="entrada" aria-label="Qué forma de comer" maxLength={80} value={i.forma_otra || ''} onInput={(e) => setI('forma_otra')(e.currentTarget.value)} placeholder="¿Cuál?" />}</div>
+            {conNutricion(atleta) && (
+              <>
+                <div class="campo"><span class="etq">¿Dónde comes entre semana?</span>
+                  <Opciones etiqueta="Dónde comes entre semana" opciones={DONDE_COME} valor={i.donde_come ?? null} alCambiar={setI('donde_come')} /></div>
+                <div class="campo"><span class="etq">¿Quién cocina en casa?</span>
+                  <Segmentos etiqueta="Quién cocina en casa" opciones={COCINA} valor={i.cocina ?? null} alCambiar={setI('cocina')} /></div>
+                <div class="campo"><label for="cu-horas">¿A qué horas sueles comer? (si quieres)</label>
+                  <input id="cu-horas" class="entrada" maxLength={120} value={i.horas || ''} onInput={(e) => setI('horas')(e.currentTarget.value)} placeholder="Desayuno a las 7, comida a las 14…" /></div>
+                <div class="campo"><span class="etq">¿Cuántas veces a la semana comes fuera o pides comida?</span>
+                  <Segmentos etiqueta="Veces a la semana que comes fuera" opciones={FUERA} valor={i.fuera ?? null} alCambiar={setI('fuera')} /></div>
+                <div class="campo"><span class="etq">¿Picas entre horas?</span>
+                  <Segmentos etiqueta="Picas entre horas" opciones={PICOTEO} valor={i.picoteo ?? null} alCambiar={setI('picoteo')} /></div>
+                <div class="campo"><span class="etq">¿Cuánta agua bebes al día?</span>
+                  <Segmentos etiqueta="Agua al día" opciones={AGUA} valor={i.agua ?? null} alCambiar={setI('agua')} /></div>
+                <div class="campo"><label for="cu-nocome">Alimentos que no te gustan o no comes (si quieres)</label>
+                  <input id="cu-nocome" class="entrada" maxLength={300} value={i.no_come || ''} onInput={(e) => setI('no_come')(e.currentTarget.value)} /></div>
+                {salud && <div class="campo"><span class="etq">¿Tienes o has tenido un trastorno de la conducta alimentaria?</span>
+                  <Segmentos etiqueta="Trastorno de la conducta alimentaria" opciones={SI_NO} valor={f.tca ?? null} alCambiar={set('tca')} />
+                  <span class="ayuda">Anorexia, bulimia, atracones u otro. Es un dato de salud: solo lo veis tú y tu coach.</span></div>}
+              </>
+            )}
           </>
         )}
 

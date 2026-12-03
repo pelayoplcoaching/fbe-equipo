@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -1455,6 +1455,20 @@ export function crearApi(backend, opciones = {}) {
       }
       return api._v055;
     },
+    // (3/12/2026) ¿Está la 119 (el cuestionario completo de FBE Equipo y lo leído de «Entrenar con cabeza»)? Sonda:
+    // conceptos_leidos (cada uno lee las suyas; el coach, todas)
+    async equipo119() {
+      if (!api._v119) {
+        const pr = b.select('conceptos_leidos', { cols: 'concepto', limit: 1 }).then(() => true).catch((e) => {
+          const m = `${e?.message || ''} ${e?.code || ''}`;
+          if (/permission|permiso|42501/i.test(m)) return null;
+          return /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42P01/i.test(m) ? false : null;
+        });
+        api._v119 = pr;
+        pr.then((x) => { if (x == null && api._v119 === pr) api._v119 = null; });
+      }
+      return api._v119;
+    },
     // ------------------------------------------------------------ la carrera (v0.133, migración 056)
     // ¿Está la 056? true / false / null (no se sabe). Sonda: carrera_recetas (el atleta la lee vacía, sin error)
     // (v0.141) ¿Tiene la base el modo reloj (058)? reloj_mio existe (aunque sea coach: entonces da null)
@@ -2088,7 +2102,9 @@ export function crearApi(backend, opciones = {}) {
       const ap = await import('./api-protocolos.js').catch(() => null);
       if (!(await ap?.hay115(b).catch(() => false))) return VERSION_LEGAL_SIN_115;
       // (117) la pausa, los días y la nota de los protocolos: con la 115 pero sin la 117, la 2026-12.49
-      return (await ap.hay117(b).catch(() => false)) ? VERSION_LEGAL : VERSION_LEGAL_SIN_117;
+      if (!(await ap.hay117(b).catch(() => false))) return VERSION_LEGAL_SIN_117;
+      // (119) el cuestionario completo de FBE Equipo: con la 117 pero sin la 119, la 2026-12.50
+      return (await api.equipo119().catch(() => null)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_119;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
     async integraciones051() {
@@ -2921,10 +2937,21 @@ export function crearApi(backend, opciones = {}) {
     // Guarda lo que venga (se puede ir paso a paso); completar lo da por terminado (la fecha la pone la base)
     async guardarCuestionario(atletaId, datos, { completar = false } = {}) {
       const fila = { atleta_id: atletaId, ...limpiarCuestionario(datos) };
+      // (3/12/2026) lo nuevo del cuestionario completo de FBE Equipo (su limpieza se carga solo al guardarlo)
+      if ('inicial' in datos || 'salud_extra' in datos) {
+        const ci = await import('../logica/cuestionario-inicial.js');
+        if ('inicial' in datos) fila.inicial = ci.limpiarInicial(datos.inicial);
+        if ('salud_extra' in datos) fila.salud_extra = ci.limpiarSaludExtra(datos.salud_extra);
+      }
       if (completar) fila.completado_en = new Date().toISOString();
       try {
         return (await b.upsert('cuestionarios', [fila], 'atleta_id'))[0];
       } catch (e) {
+        // (119) Una base sin la 119 aún no tiene lo nuevo del cuestionario completo: se guarda lo demás (y lo nuevo, nada)
+        if (('inicial' in fila || 'salud_extra' in fila) && /inicial|salud_extra/.test(String(e?.message || ''))) {
+          const { inicial, salud_extra: se, ...sin } = fila;
+          return (await b.upsert('cuestionarios', [sin], 'atleta_id'))[0];
+        }
         // Una base sin la migración 016 aún no tiene «objetivos»: se guarda el principal, como antes
         // (y una sin la 099, «gustos»: se guarda lo demás)
         if ('gustos' in fila && /gustos/.test(String(e?.message || ''))) { const { gustos, ...sin } = fila; return (await b.upsert('cuestionarios', [sin], 'atleta_id'))[0]; }
@@ -2933,6 +2960,10 @@ export function crearApi(backend, opciones = {}) {
         return (await b.upsert('cuestionarios', [sinLista], 'atleta_id'))[0];
       }
     },
+    // (3/12/2026, 119) la ficha inicial y lo leído de «Entrenar con cabeza», en datos/api-equipo.js (se carga al usarlo)
+    async medidasDePartida(atletaId, fecha = null) { return (await import('./api-equipo.js')).medidasDePartida(b, atletaId, fecha); },
+    async conceptosLeidos(atletaId) { return (await import('./api-equipo.js')).conceptosLeidos(b, atletaId); },
+    async marcarConcepto(atletaId, concepto, leido = true) { return (await import('./api-equipo.js')).marcarConcepto(b, atletaId, concepto, leido); },
     // El coach le pide que lo rellene (o que lo actualice): le llega un aviso y lo ve en Hoy
     async pedirCuestionario(atletaId) {
       return (await b.upsert('cuestionarios', [{ atleta_id: atletaId, pedido_en: new Date().toISOString() }], 'atleta_id'))[0];
@@ -2945,7 +2976,12 @@ export function crearApi(backend, opciones = {}) {
     },
     // Borra solo lo de salud (también sin consentimiento: por ejemplo, después de retirarlo)
     async borrarSaludCuestionario(atletaId) {
-      const fila = (await b.update('cuestionarios', { ...SIN_SALUD }, { eq: { atleta_id: atletaId } }))[0] || null;
+      const fila = (await b.update('cuestionarios', { ...SIN_SALUD }, { eq: { atleta_id: atletaId } }).catch((e) => {
+        // (sin la 119, no hay salud_extra que borrar)
+        if (!/salud_extra/.test(String(e?.message || ''))) throw e;
+        const { salud_extra: _, ...sin } = SIN_SALUD;
+        return b.update('cuestionarios', sin, { eq: { atleta_id: atletaId } });
+      }))[0] || null;
       // (v0.254, 107) y su lista de medicación confirmada (sin la 107, no hay nada que borrar)
       await b.delete('medicacion_atleta', { eq: { atleta_id: atletaId } }).catch(() => null);
       return fila;
@@ -3143,12 +3179,15 @@ export function crearApi(backend, opciones = {}) {
         semanas.length ? b.select('sesiones', { in: { semana_id: semanas.map((x) => x.id) }, eq: { completada: true }, cols: 'id', limit: 1 }) : [],
         b.select('pesos', { eq: { atleta_id: atletaId }, cols: 'id', limit: 1 }),
         b.select('checkins', { eq: { atleta_id: atletaId }, cols: 'id', limit: 1 }),
-        b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'id,completado_en', limit: 1 }).catch(() => []),
+        b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'id,completado_en,salud_extra', limit: 1 }).catch(() => b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'id,completado_en', limit: 1 })).catch(() => []),
         esencial ? b.select('suscripciones_push', { eq: { usuario_id: uid() }, cols: 'id', limit: 1 }).catch(() => []) : [],
         esencial ? b.select('preferencias_notificaciones', { eq: { usuario_id: uid() }, cols: 'email', limit: 1 }).catch(() => []) : [],
         esencial ? b.select('planes_nutricion', { eq: { atleta_id: atletaId }, cols: 'id', limit: 1 }).catch(() => []) : [],
       ]);
-      return { sesion: ses.length > 0, peso: pes.length > 0, checkin: ck.length > 0, cuestionario: !!cu[0]?.completado_en,
+      // (3/12/2026) Si al rellenar el cuestionario no tenía cinta: ¿ya ha apuntado su cintura?
+      const sinCinta = !esencial && !!cu[0]?.salud_extra?.sin_cinta
+        && !(await b.select('medidas', { eq: { atleta_id: atletaId }, nonulo: ['cintura_cm'], cols: 'id', limit: 1 }).catch(() => [])).length;
+      return { sesion: ses.length > 0, peso: pes.length > 0, checkin: ck.length > 0, cuestionario: !!cu[0]?.completado_en, sinCinta,
         ...(esencial ? { avisos: subs.length > 0 || !!prefs[0]?.email, comida: comida.length > 0 } : {}) };
     },
     // (alta, 28) Ejercicios de la biblioteca por su nombre (la semana 1 de la guía antes de tener plan: su vídeo y su técnica)
