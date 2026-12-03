@@ -44,11 +44,15 @@ export function zonasDeLaSesion({ pautas = [], ejercicios = {}, estado = [], des
 }
 
 // (M4) Lo que toca durante la sesión con lo que acaba de apuntar (inicio: cómo estaba al empezar, si lo apuntó)
-export function reglaDurante({ valor, inicio = null, zona = null } = {}) {
+// (3/12/2026, motor 2) ajuste: la línea de «Si te molesta» de la ficha del ejercicio para esa zona; si la hay, se propone
+// antes de bajar la carga o cambiar de ejercicio
+export function reglaDurante({ valor, inicio = null, zona = null, ajuste = null } = {}) {
   const v = Number(valor);
   if (valor == null || valor === '' || !semaforo(v)) return null;
   const tu = zona ? tuZona(zona) : 'la molestia';
   const sube = inicio != null && inicio !== '' && semaforo(Number(inicio)) && v - Number(inicio) >= USO.subida;
+  const prueba = String(ajuste || '').trim();
+  if ((v > 4 || sube) && prueba) return { nivel: 'baja', ajuste: true, titulo: 'Prueba esto antes de cambiarlo', texto: `${prueba} Si aun así pasa de 4 o va a más, baja la carga o cambia de ejercicio (toca «Más» y «Cambiar»).` };
   if (v > 4) return { nivel: 'baja', titulo: 'Baja la carga o cámbialo', texto: `Pasa de 4: baja la carga o cambia de ejercicio (toca «Más» y «Cambiar»). Si aun así ${tu} va a más, deja ese ejercicio por hoy.` };
   if (sube) return { nivel: 'baja', titulo: 'Va a más: baja la carga o cámbialo', texto: `Desde que empezaste ha subido ${v - Number(inicio)} puntos: baja la carga o cambia de ejercicio (toca «Más» y «Cambiar»).` };
   if (v === 4) return { nivel: 'igual', titulo: 'Sigue, sin subir', texto: 'Con 4 justo, sigue con la misma carga: hoy no subas en estos ejercicios.' };
@@ -159,7 +163,7 @@ export function rojoEnSesion({ pautas = [], ejercicios = {}, estado = [] } = {})
     for (const p of pautas) {
       const e = ej(ejercicios, p);
       if (cargaDe(z.zona, e) < USO.rojoCambiaDesde || out.some((x) => x.pauta_id === p.id)) continue;
-      out.push({ pauta_id: p.id, zona: z.zona, nombre: e?.nombre || '', alternativa: alternativaMenos({ zona: z.zona, ejercicio: e, ejercicios })?.ejercicio || null });
+      out.push({ pauta_id: p.id, zona: z.zona, nombre: e?.nombre || '', ejercicio_id: p.ejercicio_id || e?.id || null, alternativa: alternativaMenos({ zona: z.zona, ejercicio: e, ejercicios })?.ejercicio || null });
     }
   }
   return out;

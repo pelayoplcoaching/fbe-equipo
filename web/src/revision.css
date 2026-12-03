@@ -387,3 +387,7 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
   .seguida-tarjeta.revdos-cols > .revdos-in { height: 100%; align-items: stretch; }
   .seguida .revdos-cols :is(.revdos-ver, .revdos-lado, .revdos-corregir, .revdos-hablar) { position: static; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-bottom: var(--esp-16); scrollbar-width: thin; }
 }
+/* (3/12/2026, motor 4) el siguiente paso de lo que lo pide, en la tarjeta de la sesión */
+.revisar-pasos:not(#n) { margin: 0; color: var(--tinta-2); }
+.revisar-pasos:not(#n) li { display: flex; gap: var(--esp-6); align-items: flex-start; }
+.revisar-pasos:not(#n) svg { flex: none; margin-top: var(--esp-2); color: var(--morado); }

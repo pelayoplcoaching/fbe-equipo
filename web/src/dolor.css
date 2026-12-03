@@ -109,3 +109,5 @@
 @media (max-width: 419px) {
   .dol-escala { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+/* (3/12/2026, motor 2) en rojo, el «Si te molesta» de su ficha, en su línea */
+.dse-ajuste-ficha:not(#n) { display: block; margin-top: var(--esp-4); }

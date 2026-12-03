@@ -5273,7 +5273,7 @@ export function crearApi(backend, opciones = {}) {
     },
     // (v0.195) Revisar: los récords y lo que bajó de cada sesión por revisar (con su historial). { sesion_id: { records, bajas } }
     async marcasSesiones(sesiones) {
-      const { marcasSesion, principalSesion } = await logicaRevisar();
+      const { marcasSesion, principalSesion, pasosSesion } = await logicaRevisar();
       const xs = (sesiones || []).filter((s) => s?.id && (s.atleta?.id || s.atleta_id));
       const porAtleta = agrupar(xs.map((s) => ({ ...s, _a: s.atleta?.id || s.atleta_id })), '_a');
       const out = {};
@@ -5281,7 +5281,8 @@ export function crearApi(backend, opciones = {}) {
       await deNEnN(Object.entries(porAtleta), 4, async ([atletaId, lista]) => {
         const series = await api.historial(atletaId).catch(() => null);
         if (!series) return;
-        for (const s of lista) out[s.id] = { ...marcasSesion(series, s), principal: principalSesion(series, s), volumen: s.fecha_realizada ? seriesPorGrupo(series, lunesDe(s.fecha_realizada)) : null };
+        // (3/12/2026, motor 4) y el siguiente paso de lo que lo pide (la plancha que ya aguanta, la goblet que no da para más…)
+        for (const s of lista) out[s.id] = { ...marcasSesion(series, s), principal: principalSesion(series, s), pasos: pasosSesion(series, s), volumen: s.fecha_realizada ? seriesPorGrupo(series, lunesDe(s.fecha_realizada)) : null };
       });
       return out;
     },

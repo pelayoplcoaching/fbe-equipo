@@ -30,3 +30,11 @@ export function zonasDeCuestionario(c) {
   const antes = lista(objeto(c?.salud_extra).lesiones_pasadas).map((l) => objeto(l).zona);
   return [...new Set([...ahora, ...antes].filter((z) => ZONAS_MOLESTIA.includes(z)))];
 }
+
+// (motor 2) La línea de «Si te molesta» de esa zona en la ficha de un ejercicio (o null): el motor de molestias la propone
+// antes de bajar la carga o cambiar de ejercicio
+export function siMolestaDe(ficha, zona) {
+  const o = objeto(ficha?.ficha ?? ficha);
+  const l = lista(o.si_molesta).map((x) => (typeof x === 'string' ? { texto: x } : objeto(x))).find((x) => x.zona === zona && String(x.texto || '').trim());
+  return l ? String(l.texto).trim() : null;
+}

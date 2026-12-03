@@ -3,6 +3,7 @@
 import { e1rmDe } from './revision.js';
 import { consejoPreparacion } from './preparacion.js';
 import { normal } from './busqueda.js';
+import { progresionDe } from './progresiones.js';
 
 const n1 = (v) => (Math.round(Number(v) * 10) / 10).toLocaleString('es-ES');
 const pad = (n) => String(n).padStart(2, '0');
@@ -524,3 +525,18 @@ export const esDeslizarIzquierda = (dx, dy, ancho) => dx < 0 && Math.abs(dx) > M
 // ---------------------------------------------------------------- sin conexión: lo que se hace, en cola
 // cola: [{ id, op, args }]; op: 'revisar' | 'comentar' | 'leidos'
 export function conOp(cola, op, args) { return [...(cola || []), { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, op, args }].slice(-200); }
+
+// ---------------------------------------------------------------- (3/12/2026, motor 4) el siguiente paso de cada ejercicio
+// Con las series de esta sesión: la plancha que ya aguanta, la goblet que ya no da para más, las dominadas con o sin ayuda
+// y la elevación de piernas que no sale (logica/progresiones.js). Solo lo dice: el coach decide. [{ ejercicio_id, texto }]
+export function pasosSesion(series, sesion) {
+  if (!sesion?.id) return [];
+  const porEj = new Map();
+  for (const s of series || []) {
+    if (s.sesion_id !== sesion.id || !s.ejercicio_id || !(Number(s.reps) > 0)) continue;
+    const x = porEj.get(s.ejercicio_id) || { ejercicio_id: s.ejercicio_id, nombre: s.ejercicio || '', hecho: [] };
+    x.hecho.push({ kg: Number(s.kg) > 0 ? Number(s.kg) : null, reps: Number(s.reps) });
+    porEj.set(s.ejercicio_id, x);
+  }
+  return [...porEj.values()].map((f) => { const p = progresionDe(f); return p ? { ejercicio_id: f.ejercicio_id, clave: p.clave, texto: p.coach } : null; }).filter(Boolean);
+}

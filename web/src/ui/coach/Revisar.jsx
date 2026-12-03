@@ -891,6 +891,8 @@ function TarjetaSesion({ s, recargar, quitar, abrirAtleta }) {
       </div>
       {pauta && <p class="mini secundario revisar-cardio"><span>Pautado: {pauta}</span>{cardioHechoValido(s.cardio_hecho) && <span> · Hecho: {textoCardioHecho(s.cardio_hecho)}</span>}</p>}
       <MarcasSesion m={m} />
+      {/* (3/12/2026, motor 4) el siguiente paso de lo que lo pide: solo lo dice, el coach decide */}
+      {(m?.pasos || []).length > 0 && <ul class="lista-puntos revisar-pasos">{m.pasos.map((p) => <li key={p.ejercicio_id + p.clave} class="peq"><Icono n={p.clave.startsWith('dominadas-con') || p.clave.startsWith('piernas') ? 'abajo' : 'arriba'} width="16" height="16" /> {p.texto}</li>)}</ul>}
       {s.preparacion && <ChipLlegada preparacion={s.preparacion} soloAvisos />}
       {s.nota_atleta && <p class="cita">«{s.nota_atleta}»</p>}
       {s.series.pautadas > 0 && <button type="button" class="btn-texto mini revisar-ver-series" aria-expanded={detalle ? 'true' : 'false'} onClick={() => setDetalle(!detalle)}><Icono n={detalle ? 'arriba' : 'abajo'} /> {detalle ? 'Ocultar las series' : 'Ver serie a serie'}</button>}

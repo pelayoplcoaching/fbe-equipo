@@ -17,6 +17,7 @@ import { nombreDias, diasDeSemana } from '../../logica/esencial-dias.js';
 import { revisionDe, explicar, enClaro, resumenEnClaro, COMO_HA_IDO, respuestaComoHaIdo, loDeHoy, pesoEnContexto } from '../../logica/esencial-porque.js';
 import { CATEGORIAS, MOTIVOS_BAJA, enTema, leccionMomento, respuestas, buscarRespuestas, PALABRAS, DUDAS_EJERCICIO, necesitasPara, DUDAS_PANTALLA, AVISO_ABRE, caminoDe, PLAN_EXPLICADO, LECCIONES_MOMENTO, momentoDe, encendido, checkinResponde, conDirecto, necesitasALaVista, contarUso } from '../../logica/esencial-respuestas.js';
 import { hitoDe } from '../../logica/esencial-cerca.js';
+import { progresionesDeSemana, destinoEntre, claveAhoraNo, ahoraNoVigente } from '../../logica/progresiones.js';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): «¿Qué necesitas?», Respuestas, «Tu plan, explicado» y «Tu suscripción»
@@ -353,6 +354,7 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
                 </ul>
               </section>
             ))}
+            {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <SiguientePaso filas={r.porque || []} />}
             <aside class="ayu-foco" aria-label="Una sola cosa en la que fijarte">
               <span class="ayu-foco-i"><Icono n="diana" width="18" height="18" /></span>
               <span class="pila-xs"><strong class="peq">Esta semana, una sola cosa</strong><span class="peq">{v.foco}</span></span>
@@ -375,6 +377,64 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
         {!v && conNutricion(atleta) && !d.cargando && <ComidaRevision />}
       </div>
     </Hoja>
+  );
+}
+
+// ---------- (3/12/2026, motor 4) «Tu siguiente paso»: lo que ya pide un ejercicio más difícil (o uno más fácil) ----------
+// Lo propone con lo que hizo la semana (logica/progresiones.js): «Cambiar» lo deja cambiado para siempre si el destino es
+// una de sus alternativas (como «Cambiar un ejercicio»); si no, puede probarlo en la sesión con «Cambiar». «Ahora no» lo
+// calla cuatro semanas en este móvil. La app nunca lo cambia sola.
+function SiguientePaso({ filas = [] }) {
+  const { api, atleta, aviso } = useApp();
+  const hoy = hoyISO();
+  const [callados, setCallados] = useState({});
+  const [hechos, setHechos] = useState({});
+  const [ocupado, una] = useUnaVez();
+  const todas = progresionesDeSemana(filas).filter((p) => !callados[p.ejercicio_id + p.clave] && !ahoraNoVigente(leer(claveAhoraNo(atleta.id, p.ejercicio_id, p.clave)), hoy));
+  const ids = todas.map((p) => p.ejercicio_id).join();
+  const alts = useCarga(async () => {
+    if (!todas.length) return {};
+    const ejs = await api.ejerciciosPorIds(todas.map((p) => p.ejercicio_id)).catch(() => []);
+    const altIds = [...new Set((ejs || []).flatMap((e) => e.alternativas || []))];
+    const lista = altIds.length ? await api.ejerciciosPorIds(altIds).catch(() => []) : [];
+    const porId = Object.fromEntries((lista || []).map((x) => [x.id, x]));
+    return Object.fromEntries((ejs || []).map((e) => [e.id, (e.alternativas || []).map((id) => porId[id]).filter(Boolean)]));
+  }, [ids]);
+  if (!todas.length) return null;
+  const callar = (p) => { guardar(claveAhoraNo(atleta.id, p.ejercicio_id, p.clave), hoy); setCallados((x) => ({ ...x, [p.ejercicio_id + p.clave]: true })); };
+  const cambiar = (p, alt) => una(async () => {
+    try {
+      await api.esencialAlternativa(p.ejercicio_id, alt.id);
+      setHechos((x) => ({ ...x, [p.ejercicio_id + p.clave]: alt.nombre }));
+      aviso(`Hecho: tus próximas sesiones ya vienen con ${alt.nombre.toLowerCase()}`, 'ok');
+    } catch (e) { aviso(e.message, 'error'); }
+  });
+  return (
+    <section class="ayu-grupo ayu-paso" aria-label="Tu siguiente paso">
+      <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="sube"><Icono n="arriba" width="18" height="18" /></span>Tu siguiente paso</h4>
+      <ul class="ayu-filas">
+        {todas.map((p) => {
+          const k = p.ejercicio_id + p.clave;
+          const alt = destinoEntre(p, alts.datos?.[p.ejercicio_id] || []);
+          return (
+            <li key={k} class="ayu-fila ayu-paso-fila">
+              <span class="ayu-fila-n">{p.nombre}</span>
+              <span class="ayu-fila-x peq secundario">{p.texto}</span>
+              {hechos[k]
+                ? <span class="peq" role="status">{`Cambiado por ${hechos[k].toLowerCase()}.`}</span>
+                : (
+                  <span class="fila-envolver ayu-paso-b">
+                    {alt
+                      ? <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => cambiar(p, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                      : !alts.cargando && <span class="mini terciario">Puedes probarlo en tu próxima sesión desde «Cambiar».</span>}
+                    <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(p)}>Ahora no</button>
+                  </span>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

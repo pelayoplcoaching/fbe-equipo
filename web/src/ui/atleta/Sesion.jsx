@@ -1045,7 +1045,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           const actual = actualDe(e);
           const cambiado = actual.id !== e.ejercicio.id;
           const zonaDur = !sesion.completada && dolorSes?.zonas?.[e.id];
-          const durante = zonaDur && Object.keys(hechas[e.id] || {}).length > 0 ? <DolorDurante key={'durante' + e.id} zona={zonaDur} sesionId={sesion.id} pautaId={e.id} inicio={dolorSes?.antes?.[zonaDur] ?? null} /> : null;
+          const durante = zonaDur && Object.keys(hechas[e.id] || {}).length > 0 ? <DolorDurante key={'durante' + e.id} zona={zonaDur} sesionId={sesion.id} pautaId={e.id} ejercicioId={actual.id} inicio={dolorSes?.antes?.[zonaDur] ?? null} /> : null;
           const tarjeta = (
             <Ejercicio key={e.id} sesionId={sesion.id} esUltimo={e.id === ultimoEj} recienHecho={!!recienTramo && tramos.some((t) => t.id === recienTramo && t.ids.includes(e.id))} e={e} actual={cambiado ? actual : null} ultimas={cambiado ? ultimas[actual.id] || null : e.ultimas}
               foco={semana?.foco} progresionAuto={progresionAuto && !cambiado && !frenar} etiqueta={etiquetas[e.id]} records={records}

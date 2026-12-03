@@ -16,6 +16,8 @@ import * as S from '../../logica/dolor-sesion.js';
 import { MOLESTIA_SIGUE } from '../../logica/esencial-vida.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { hoyISO, sumarDias } from '../../logica/fechas.js';
+import { siMolestaDe } from '../../logica/ficha-extras.js';
+import { fichaDeEjercicio } from '../../datos/guias.js';
 
 // (la escala y la leyenda, del trozo de «Me duele algo», perezosas: importarlas tal cual las sacaría a un trozo compartido
 // y sus estilos irían al común)
@@ -157,6 +159,7 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
                     ? <>{puesta ? `${x.nombre}: hoy, ${x.alternativa.nombre.toLowerCase()}, que la carga menos. Empieza ligero.` : `${x.nombre}: su alternativa que menos la carga es ${x.alternativa.nombre.toLowerCase()}.`}{' '}
                       <button type="button" class="btn-texto mini" onClick={() => alCambiarVarios?.({ [x.pauta_id]: puesta ? null : x.alternativa.id }, puesta ? [] : [x.alternativa])}>{puesta ? 'Volver al de tu plan' : 'Ponerla'}</button></>
                     : `${x.nombre}: ninguna de sus alternativas la carga menos. Hoy, sin subir; si pasa de 4, déjalo.`}
+                  <AjusteDeFicha ejercicioId={x.ejercicio_id} zona={x.zona} nombre={x.nombre} />
                 </li>
               );
             })}
@@ -168,13 +171,26 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
   );
 }
 
+// (3/12/2026, motor 2) En rojo, junto a la alternativa: el «Si te molesta» de la ficha del ejercicio de su plan para esa
+// zona, para quien prefiera seguir con él (si la ficha no lo tiene, nada)
+function AjusteDeFicha({ ejercicioId, zona, nombre }) {
+  const { backend } = useApp();
+  const f = useCarga(() => (ejercicioId ? fichaDeEjercicio({ backend }, ejercicioId).catch(() => null) : Promise.resolve(null)), [ejercicioId]);
+  const linea = f.datos ? siMolestaDe(f.datos.ficha, zona) : null;
+  return linea ? <span class="mini secundario dse-ajuste-ficha">{` Si prefieres seguir con ${nombre.toLowerCase()}: ${linea}`}</span> : null;
+}
+
 // ---------- Durante: tras la primera serie de un ejercicio que carga esa zona (M4) ----------
 // inicio: cómo estaba esa zona al empezar la sesión (lo que apuntó antes; sin eso, no se mira si va subiendo)
-export function DolorDurante({ zona, sesionId, pautaId, inicio = null }) {
+// (3/12/2026, motor 2) ejercicioId: el que está haciendo; si pasa de 4 o va a más, antes de cambiarlo, el «Si te molesta»
+// de su ficha para esa zona (si lo tiene)
+export function DolorDurante({ zona, sesionId, pautaId, inicio = null, ejercicioId = null }) {
   const { backend } = useApp();
   const [v, setV] = useState(null);
   const [error, setError] = useState(null);
-  const regla = v != null ? S.reglaDurante({ valor: v, inicio, zona }) : null;
+  const necesita = v != null && S.reglaDurante({ valor: v, inicio, zona })?.nivel === 'baja';
+  const ficha = useCarga(() => (necesita && ejercicioId ? fichaDeEjercicio({ backend }, ejercicioId).catch(() => null) : Promise.resolve(null)), [necesita, ejercicioId]);
+  const regla = v != null ? S.reglaDurante({ valor: v, inicio, zona, ajuste: ficha.datos ? siMolestaDe(ficha.datos.ficha, zona) : null }) : null;
   const elegir = async (n) => {
     setV(n);
     setError(await apuntar(backend, { zona, valor: n, momento: 'durante', sesion_id: sesionId }));

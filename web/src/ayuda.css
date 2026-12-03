@@ -156,3 +156,5 @@
 @media (max-width: 359px) {
   .ayu-cats { grid-template-columns: minmax(0, 1fr); }
 }
+/* (3/12/2026, motor 4) «Tu siguiente paso»: los botones bajo el porqué */
+.ayu-paso-b:not(#n) { gap: var(--esp-8); margin-top: var(--esp-6); }
