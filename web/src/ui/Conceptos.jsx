@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, usePreferencia } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import './conceptos-imagenes.js';
-import { MARCO, FUENTES, urlPubmed, etapaDe, conceptoDe, conceptosDeSemana, semanaDesde, NUEVOS_DESDE } from '../logica/conceptos.js';
+import { MARCO, FUENTES, urlPubmed, etapaDe, conceptoDe, conceptosDeSemana, semanaDesde, NUEVOS_DESDE, lineaCardio } from '../logica/conceptos.js';
 import { semanaDelPlan } from '../logica/esencial-lecciones.js';
 import { hoyISO } from '../logica/fechas.js';
 
@@ -26,6 +26,21 @@ export function useLeidos() {
 const Fuentes = ({ claves }) => (
   <p class="mini terciario">Fuentes: {claves.map((k, i) => <span key={k}>{i ? '; ' : ''}<a href={urlPubmed(FUENTES[k][1])} target="_blank" rel="noopener">{FUENTES[k][0]}</a></span>)}.</p>
 );
+
+// (4/12/2026, capítulo de nutrición, punto 6) «Tu cardio, en una línea»: con su trabajo y sus pasos del cuestionario de
+// nutrición (sin la 105 o sin haberlo contestado, nada)
+function TuCardio() {
+  const { backend, atleta } = useApp();
+  const d = useCarga(() => (atleta?.id ? import('../datos/api-nutricion.js').then((m) => m.perfil(backend, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta?.id]);
+  const t = d.datos ? lineaCardio({ trabajo: d.datos.trabajo, pasos: d.datos.pasos }) : null;
+  if (!t) return null;
+  return (
+    <div class="pila-s" data-tu-cardio="">
+      <span class="etq">Tu cardio</span>
+      <p class="peq">{t}</p>
+    </div>
+  );
+}
 
 // La ficha entera
 export function HojaConcepto({ concepto: c, etapa = null, leida = false, alMarcar = null, alCerrar }) {
@@ -67,6 +82,7 @@ export function HojaConcepto({ concepto: c, etapa = null, leida = false, alMarca
           <p class="peq"><strong>{c.pregunta.p}</strong> {c.pregunta.r}</p>
         </div>
         <Fuentes claves={c.fuentes} />
+        {c.id === 'cardio' && <TuCardio />}
         {c.id === 'marco' && (
           <div class="pila-s">
             <span class="etq">Tu etapa</span>
@@ -131,7 +147,7 @@ export function ConceptosSemana({ p, esencial = false }) {
 
 // Hoy: para quien ya estaba en FBE Equipo, un aviso de una vez. (3/12/2026) Y otro de cada ficha nueva («Cómo levantar el
 // peso», «Elegir tus ejercicios», «Cuánto apretar», «Cómo progresar» y «Cuánto entrenar»), para quien ya vio el primero o ya pasó la semana en la que le tocaba sin leerla
-const FICHAS_NUEVAS = [['tecnica', 2], ['elegir', 3], ['esfuerzo', 4], ['progresar', 5], ['volumen', 6], ['reparto', 7], ['carga', 8], ['pausas', 9], ['avanzadas', 12], ['plan', 12]];
+const FICHAS_NUEVAS = [['tecnica', 2], ['elegir', 3], ['esfuerzo', 4], ['progresar', 5], ['volumen', 6], ['reparto', 7], ['carga', 8], ['pausas', 9], ['avanzadas', 12], ['plan', 12], ['comer', 13], ['cardio', 13]];
 export function AvisoConceptos({ p, irA }) {
   const [visto, setVisto] = usePreferencia('fbe-conceptos-aviso', false);
   const [visto2, setVisto2] = usePreferencia('fbe-conceptos-aviso-tecnica', false);
@@ -145,6 +161,9 @@ export function AvisoConceptos({ p, irA }) {
   const [visto12, setVisto12] = usePreferencia('fbe-conceptos-aviso-avanzadas', false);
   // (4/12/2026, capítulo de periodización) «El plan a meses vista»
   const [visto13, setVisto13] = usePreferencia('fbe-conceptos-aviso-plan', false);
+  // (4/12/2026, capítulo de nutrición, cardio y suplementos) «Comer para entrenar» y «Cardio y suplementos, en su sitio»
+  const [visto14, setVisto14] = usePreferencia('fbe-conceptos-aviso-comer', false);
+  const [visto15, setVisto15] = usePreferencia('fbe-conceptos-aviso-cardio', false);
   const { leidos, marcar } = useLeidos();
   const etapa = useEtapa();
   const [abierta, setAbierta] = useState(null);
@@ -158,7 +177,7 @@ export function AvisoConceptos({ p, irA }) {
         <Icono n="biblioteca" />
         <div class="pila-s">
           <strong>Nuevo en Aprende: «Entrenar con cabeza»</strong>
-          <span class="peq secundario">{conceptoDe('marco').idea} Veinticuatro fichas cortas para entrenar mejor.</span>
+          <span class="peq secundario">{conceptoDe('marco').idea} Veintiséis fichas cortas para entrenar mejor.</span>
           <div class="fila-envolver">
             <button type="button" class="btn btn-peq btn-primario" onClick={() => { vale(); irA?.('aprende'); }}>Verlas</button>
             <button type="button" class="btn-texto peq" onClick={vale}>Ahora no</button>
@@ -167,7 +186,7 @@ export function AvisoConceptos({ p, irA }) {
       </section>
     );
   }
-  const vistos = { tecnica: [visto2, setVisto2], elegir: [visto3, setVisto3], esfuerzo: [visto4, setVisto4], progresar: [visto5, setVisto5], volumen: [visto6, setVisto6], reparto: [visto7, setVisto7], carga: [visto8, setVisto8], pausas: [visto9, setVisto9], avanzadas: [visto12, setVisto12], plan: [visto13, setVisto13] };
+  const vistos = { tecnica: [visto2, setVisto2], elegir: [visto3, setVisto3], esfuerzo: [visto4, setVisto4], progresar: [visto5, setVisto5], volumen: [visto6, setVisto6], reparto: [visto7, setVisto7], carga: [visto8, setVisto8], pausas: [visto9, setVisto9], avanzadas: [visto12, setVisto12], plan: [visto13, setVisto13], comer: [visto14, setVisto14], cardio: [visto15, setVisto15] };
   const abiertaC = abierta && conceptoDe(abierta);
   const hoja = abiertaC && <HojaConcepto concepto={abiertaC} etapa={etapa} leida={leidos.has(abierta)} alMarcar={() => marcar(abierta)} alCerrar={() => setAbierta(null)} />;
   const semana = semanaDesde(p?.bloques, hoyISO());

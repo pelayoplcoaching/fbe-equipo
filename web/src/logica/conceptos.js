@@ -11,6 +11,7 @@ export const FUENTES = {
   ahtiainen2003: ['Ahtiainen JP y cols. Eur J Appl Physiol. 2003;89(6):555-63', '12734759'],
   androulakis2020: ['Androulakis-Korakakis P y cols. Sports Med. 2020;50(4):751-65', '31797219'],
   barbosa2021: ['Barbosa-Netto S y cols. J Strength Cond Res. 2021;35(Suppl 1):S166-72', '29112055'],
+  aragon2013: ['Aragon AA, Schoenfeld BJ. J Int Soc Sports Nutr. 2013;10(1):5', '23360586'],
   bell2023: ['Bell L y cols. Sports Med Open. 2023;9(1):87', '37730925'],
   bosquet2013: ['Bosquet L y cols. Scand J Med Sci Sports. 2013;23(3):e140-9', '23347054'],
   burke2011: ['Burke LE y cols. J Am Diet Assoc. 2011;111(1):92-102', '21185970'],
@@ -35,6 +36,7 @@ export const FUENTES = {
   mcnamara2010: ['McNamara JM, Stearne DJ. J Strength Cond Res. 2010;24(1):17-22', '20042923'],
   milkman2014: ['Milkman KL y cols. Manage Sci. 2014;60(2):283-99', '25843979'],
   moesgaard2022: ['Moesgaard L y cols. Sports Med. 2022;52(7):1647-66', '35044672'],
+  naharudin2020: ['Naharudin MN y cols. Br J Nutr. 2020;124(2):232-40', '32174286'],
   momma2022: ['Momma H y cols. Br J Sports Med. 2022;56(13):755-63', '35228201'],
   moran2017: ['Morán-Navarro R y cols. Eur J Appl Physiol. 2017;117(12):2387-99', '28965198'],
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
@@ -58,6 +60,7 @@ export const FUENTES = {
   silbernagel2007: ['Silbernagel KG y cols. Am J Sports Med. 2007;35(6):897-906', '17307888'],
   singer2024: ['Singer A y cols. Front Sports Act Living. 2024;6:1429789', '39205815'],
   sirois2015: ['Sirois FM y cols. Health Psychol. 2015;34(6):661-9', '25243717'],
+  schumann2022: ['Schumann M y cols. Sports Med. 2022;52(3):601-12', '34757594'],
   sodal2023: ['Sødal LK y cols. Sports Med Open. 2023;9(1):66', '37523092'],
   teixeira2012: ['Teixeira PJ y cols. Int J Behav Nutr Phys Act. 2012;9:78', '22726453'],
   thomee1997: ['Thomeé R. Phys Ther. 1997;77(12):1690-703', '9413448'],
@@ -401,7 +404,41 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-plan-vida', p: 'Mi vida no es regular: ¿me sirve un plan?', r: 'Sí, si lo tratas como un mapa y no como un contrato. Mueve las fechas cuando haga falta y, en las épocas malas, baja a lo mínimo: mantener lo ganado cuesta mucho menos que ganarlo.' },
     fuentes: ['moesgaard2022'],
   },
+  // (4/12/2026, capítulo de nutrición, cardio y suplementos, puntos 1 y 2; textos aprobados por Pelayo el 4/12/2026 a las 11:08)
+  {
+    id: 'comer', numero: 24, titulo: 'Comer para entrenar', imagen: 'concepto-comer',
+    idea: 'No hace falta comer perfecto: hace falta acertar en dos o tres cosas y repetirlas.',
+    pasos: [
+      { imagen: 'concepto-comer-energia', texto: 'Manda la energía. Si comes más de lo que gastas durante semanas, ganas peso; si comes menos, lo pierdes. Para ganar músculo, un poco por encima; para perder grasa, un poco por debajo. Poco: los extremos se pagan.' },
+      { imagen: 'concepto-comer-proteina', texto: 'Después, la proteína. Repartida en tres a cinco comidas, con una buena ración en cada una. Tu plan te dice cuánta; si no llevas plan, que no falte en ninguna comida.' },
+      { imagen: 'concepto-comer-bascula', texto: 'La báscula baila. De un día para otro cambia el agua (la sal, los hidratos, el ciclo, el estrés), no la grasa. Pésate varios días y mira la media de la semana.' },
+      { imagen: 'concepto-comer-flexible', texto: 'Sé flexible. Quedarte a 100 kcal de tu objetivo es clavarlo. Cuida las calorías y la proteína, y deja que lo demás se ajuste con comida de verdad: fruta, verdura, legumbre, pescado.' },
+    ],
+    porque: { imagen: 'concepto-comer-porque', texto: 'Las calorías y la proteína deciden casi todo lo que cambia tu cuerpo. El reparto entre hidratos y grasa, el número de comidas o la hora pesan mucho menos.' },
+    pregunta: { imagen: 'concepto-comer-hora', p: '¿Tengo que comer justo después de entrenar?', r: 'No. Lo que cuenta es lo que comes en el día. Llega sin hambre y sin el estómago lleno, y come con normalidad después: con una comida dos o tres horas antes y otra en las horas siguientes vas servido.' },
+    fuentes: ['morton2018', 'aragon2013', 'naharudin2020'],
+  },
+  {
+    id: 'cardio', numero: 25, titulo: 'Cardio y suplementos, en su sitio', imagen: 'concepto-cardio',
+    idea: 'Dos cosas que ayudan y que no son el centro: el cardio cuida tu salud y los suplementos rellenan huecos.',
+    pasos: [
+      { imagen: 'concepto-cardio-salud', texto: 'El cardio es salud, y no te quita músculo. Hecho con cabeza, no frena ni tu fuerza ni tu tamaño. Cuanto más sentado pases el día, más te conviene.' },
+      { imagen: 'concepto-cardio-cuando', texto: 'Cuánto y cuándo. Suave (andar rápido, bici, elíptica), de dos a cinco ratos de media hora a una hora. Intenso, uno o dos a la semana y cortos. Mejor después de las pesas o en otro día; antes, solo diez minutos para calentar. Si bajan tu fuerza o tus ganas, quita cardio.' },
+      { imagen: 'concepto-suplementos-lista', texto: 'La lista corta. Con respaldo de verdad hay tres: proteína en polvo (por comodidad), creatina (de 3 a 5 g al día, sin cargas ni descansos) y cafeína (poca, y no todos los días).' },
+      { imagen: 'concepto-suplementos-seguro', texto: 'Un seguro, no un atajo. Un multivitamínico o un omega-3 solo tienen sentido si tu dieta deja huecos: no comes pescado, has quitado un grupo entero de alimentos o eres vegano. Con comida variada, no hacen falta.' },
+    ],
+    porque: { imagen: 'concepto-cardio-porque', texto: 'Sumar cardio a las pesas no reduce el músculo ni la fuerza máxima que ganas. Solo resta algo a los gestos explosivos, sobre todo si lo haces en la misma sesión.' },
+    pregunta: { imagen: 'concepto-suplementos-pregunta', p: '¿Y por qué no está el que yo tomo?', r: 'Porque la lista de lo que funciona es corta. Si un suplemento no está aquí, o no hay pruebas suficientes o su efecto es demasiado pequeño para gastar en él. Antes que otro bote: dormir, comer y entrenar.' },
+    fuentes: ['schumann2022'],
+  },
 ];
+// (capítulo de nutrición, punto 6) «Tu cardio, en una línea», al final de la ficha 25, con lo que contestó en su cuestionario de
+// nutrición: trabajo sentado (y menos de 10.000 pasos), que le conviene; trabajo físico, que es opcional; si no, nada
+export function lineaCardio({ trabajo = null, pasos = null } = {}) {
+  if (trabajo === 'fisico') return 'Con un trabajo físico como el tuyo, el cardio extra es opcional.';
+  if (trabajo === 'sentado' && !(Number(pasos) >= 10000)) return 'Con un trabajo sentado y los pasos que das, el cardio te conviene: empieza por dos ratos de media hora a la semana.';
+  return null;
+}
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 
@@ -419,11 +456,13 @@ export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 export const SEMANAS_EQUIPO = [
   ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'esfuerzo'],
   ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['reparto', 'dias-malos'], ['carga', 'descarga'], ['pausas', 'compararte'], ['habitos', 'ritmo'], ['flexible', 'disfrutar'], ['avanzadas', 'plan'],
+  // (capítulo de nutrición, cardio y suplementos) las dos últimas, en una semana 13
+  ['comer', 'cardio'],
 ];
 // FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
 // «Elegir tus ejercicios», justo después de «Calentar»
 // (y «Cuánto apretar», justo después de «Cómo levantar el peso»; y «Cómo progresar», después de «Cuánto apretar»)
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'pausas', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga', 'avanzadas', 'plan'];
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'pausas', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga', 'avanzadas', 'plan', 'comer', 'cardio'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {
