@@ -13,7 +13,7 @@
 //   · Lucía Vidal y Andrés Mora (v0.248): la espera. Lucía empieza de cero dentro de dos lunes; Andrés ya entrena, eligió
 //     su rutina y empieza el lunes que viene. En Hoy, la cuenta atrás, lo que les falta y una cosa pequeña cada día.
 import { MODALIDAD_POR_SU_CUENTA } from '../logica/esencial.js';
-import { filasPrimeras4, PRIMERAS_4, NOVATO_2, NOVATO_3, filasNovato3, PRESS_HOMBROS } from '../logica/esencial-plantilla.js';
+import { filasPrimeras4, PRIMERAS_4, NOVATO_2, NOVATO_3, filasNovato3, PRESS_HOMBROS, descansoNovato } from '../logica/esencial-plantilla.js';
 import { sumarDias, lunesDe } from '../logica/fechas.js';
 import { datosComidaValidos, planComidaEsencial } from '../logica/esencial-nutricion.js';
 import { planMotor, datosMotorValidos, seguridadNutricion, adherencia, scoffPositivo } from '../logica/nutricion-motor.js';
@@ -589,7 +589,7 @@ export function sembrarEsencial(db, { hoy, lunesHoy, ahoraISO, uuid, usuario, ve
       t('sesiones').push(sesion);
       for (const e of s.ejercicios) {
         t('sesion_ejercicios').push({ id: uuid(), sesion_id: sesion.id, ejercicio_id: ej[e.nombre].id, orden: e.orden, superserie: null, prioridad: e.prioridad, series: e.series,
-          reps_min: e.reps_min, reps_max: e.reps_max, rir_objetivo: e.rir_objetivo, rpe_objetivo: null, carga_sugerida_kg: null, descanso_seg: e.descanso_seg,
+          reps_min: e.reps_min, reps_max: e.reps_max, rir_objetivo: e.rir_objetivo, rpe_objetivo: null, carga_sugerida_kg: null, descanso_seg: descansoNovato(e.nombre, e.por_tiempo),   // (capítulo de descansos, punto 5: como la deja descansos-novato.sql)
           tempo: null, notas_coach: e.notas_coach, variante: null });
       }
     }
@@ -608,7 +608,7 @@ export function sembrarEsencial(db, { hoy, lunesHoy, ahoraISO, uuid, usuario, ve
       t('sesiones').push(sesion);
       for (const e of s.ejercicios) {
         t('sesion_ejercicios').push({ id: uuid(), sesion_id: sesion.id, ejercicio_id: ej[e.nombre].id, orden: e.orden, superserie: null, prioridad: e.prioridad, series: e.series,
-          reps_min: e.reps_min, reps_max: e.reps_max, rir_objetivo: e.rir_objetivo, rpe_objetivo: null, carga_sugerida_kg: null, descanso_seg: e.descanso_seg,
+          reps_min: e.reps_min, reps_max: e.reps_max, rir_objetivo: e.rir_objetivo, rpe_objetivo: null, carga_sugerida_kg: null, descanso_seg: descansoNovato(e.nombre, e.por_tiempo),   // (capítulo de descansos, punto 5)
           tempo: null, notas_coach: e.notas_coach, variante: null });
       }
     }

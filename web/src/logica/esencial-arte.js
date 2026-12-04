@@ -82,4 +82,7 @@ export const ARTE = [
   // (4/12/2026, capítulo de carga y repeticiones) el primer día con un ejercicio (EsencialSesion.jsx), el peso nuevo que no sale
   // (su «¿Por qué?», EsencialAyuda.jsx) y «más ligero y con más repeticiones» con una molestia (EsencialDolorSesion.jsx)
   'esencial-primer-dia-peso', 'esencial-peso-anterior', 'esencial-mas-ligero',
+  // (4/12/2026, capítulo de descansos) «Quiero sesiones más cortas» (al ofrecerla y ya puesta, EsencialCortas.jsx) y la sesión
+  // corta en superserie («¿Cuánto tiempo tienes hoy?», SesionTuya.jsx)
+  'esencial-sesiones-cortas', 'esencial-espera-reloj', 'esencial-superserie',
 ];

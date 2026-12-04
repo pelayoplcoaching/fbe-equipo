@@ -9,6 +9,14 @@ import { hoyISO } from '../../logica/fechas.js';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { esPorSuCuenta, sinTuCoach } from '../../logica/esencial.js';
 import { Imagen } from '../Imagen.jsx';
+import { Arte } from './EsencialArte.jsx';
+import { perezoso } from '../perezoso.jsx';
+import { encendido } from '../../logica/esencial-respuestas.js';
+import { apuntarPocoTiempo, tocaOfrecer, CORTOS } from '../../logica/descanso-corto.js';
+
+// (4/12/2026, capítulo de descansos, punto 13) «Quiero sesiones más cortas», a quien marca poco tiempo tres veces en dos semanas
+const SesionesCortas = perezoso(() => import('./EsencialCortas.jsx'), 'SesionesCortas', { mientras: null });
+const clavePoco = (id) => `fbe-poco-tiempo:${id}`;
 
 // (v0.259, D10, P: 'sesion_corta') corta: la sesión corta ya puesta ({ orden, superserie }) y alCorta(x | null) para
 // ponerla o quitarla (solo quien va por su cuenta, con la clave encendida: si no, como siempre, solo un consejo)
@@ -17,12 +25,27 @@ export function TiempoHoy({ ejercicios, corta = null, alCorta = null }) {
   const [min, setMin] = useState(null);
   const r = min ? siVasJusto(ejercicios, min) : null;
   const c = alCorta && !corta && min ? sesionCorta(ejercicios, min) : null;
+  // (capítulo de descansos, punto 13, P: 'sesiones_cortas') cada día que marca poco tiempo se apunta (en este móvil); con tres
+  // en dos semanas, se le ofrecen las sesiones más cortas
+  const cortosOn = esPorSuCuenta(atleta) && encendido('sesiones_cortas');
+  const [ofrecer, setOfrecer] = useState(false);
+  const elegir = (m) => {
+    const nuevo = min === m ? null : m;
+    setMin(nuevo);
+    if (!cortosOn || !nuevo || nuevo > CORTOS.pocoHasta) return;
+    let fechas = [];
+    try { fechas = JSON.parse(localStorage.getItem(clavePoco(atleta.id)) || '[]'); } catch { /* sin almacenamiento */ }
+    const hoy = hoyISO();
+    const xs = apuntarPocoTiempo(fechas, hoy);
+    try { localStorage.setItem(clavePoco(atleta.id), JSON.stringify(xs)); } catch { /* sin almacenamiento */ }
+    setOfrecer(tocaOfrecer(xs, hoy));
+  };
   return (
     <section class="panel panel-pad tiempo-hoy" aria-labelledby="tiempo-hoy-t">
       <h2 id="tiempo-hoy-t" class="tiempo-hoy-t"><Imagen id="tiempo-hoy" clase="ico-ilu" tamanos="44px" alternativa={<Icono n="reloj" />} /> ¿Cuánto tiempo tienes hoy?</h2>
       <div class="segmentos" role="group" aria-label="Tiempo que tienes hoy">
         {/* (belleza B58, v0.286) debajo de la opción elegida, en qué se te queda la sesión (lo mismo que dice el texto de abajo) */}
-        {TIEMPOS.map((m) => <button key={m} type="button" aria-pressed={min === m ? 'true' : 'false'} onClick={() => setMin(min === m ? null : m)}>{m} min{min === m && r && <small class="tmp-queda" aria-hidden="true">{r.cabe ? `unos ${r.minutos}` : 'no llega'}</small>}</button>)}
+        {TIEMPOS.map((m) => <button key={m} type="button" aria-pressed={min === m ? 'true' : 'false'} onClick={() => elegir(m)}>{m} min{min === m && r && <small class="tmp-queda" aria-hidden="true">{r.cabe ? `unos ${r.minutos}` : 'no llega'}</small>}</button>)}
       </div>
       {r && (
         <div class="pila-xs tiempo-hoy-r" aria-live="polite">
@@ -33,6 +56,7 @@ export function TiempoHoy({ ejercicios, corta = null, alCorta = null }) {
       )}
       {alCorta && (c || corta) && (
         <div class="pila-xs tiempo-hoy-r" aria-live="polite">
+          <Arte id="esencial-superserie" />
           {corta ? <p class="peq"><strong>Hoy, tu sesión corta:</strong> los multiarticulares primero y el resto en superserie. {LINEA_CORTA}</p> : <p class="peq">{textoCorta(c, min)} {LINEA_CORTA}</p>}
           <span class="fila-envolver">
             {corta ? <button type="button" class="btn-texto" onClick={() => alCorta(null)}>Volver a la de tu plan</button>
@@ -40,6 +64,7 @@ export function TiempoHoy({ ejercicios, corta = null, alCorta = null }) {
           </span>
         </div>
       )}
+      {cortosOn && ofrecer && <SesionesCortas ofrecer />}
     </section>
   );
 }

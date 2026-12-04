@@ -84,6 +84,11 @@ export const NOVATO_3 = {
   ],
   series: [3, 3, 3, 3, 2], rir: 2, descanso: 90, plancha: [40, 50], reps: [10, 12],
 };
+// (4/12/2026, capítulo de descansos, punto 5, decisión B) En las de novato (no en «Primeras 4 semanas»): 2:00 en los de
+// varios músculos (prensa, press, jalón, remo, peso muerto rumano, sentadilla) y 1:30 en el resto. Las filas de abajo siguen
+// siendo las de las migraciones 092, 096 y 121 (90 s); en la base, lo cambia descansos-novato.sql (solo en las plantillas: lo
+// ya asignado no cambia), y en la demo, semilla-esencial.js
+export const descansoNovato = (nombre, porTiempo = false) => (!porTiempo && /prensa|press|jal[o\u00f3]n|remo|peso muerto|sentadilla/i.test(String(nombre || '')) ? 120 : 90);
 // Sus filas, como las de filasPrimeras4 (una semana). Vale para las dos de novato: filasNovato3(NOVATO_2)
 export function filasNovato3(p = NOVATO_3) {
   return [{

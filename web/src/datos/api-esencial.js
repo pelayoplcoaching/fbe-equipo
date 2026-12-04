@@ -215,7 +215,7 @@ async function extrasArbol(b, atletaId, base, on, api, d = null) {
   };
 }
 async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
-  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana') && !on('peso_no_sale') && !on('peso_partida')) return null;
+  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana') && !on('peso_no_sale') && !on('peso_partida') && !on('sesiones_cortas')) return null;
   const extras = {};
   // (3/12/2026, capítulo de esfuerzo, migración 122, P: 'calibracion') sus series de referencia y su calibración: el motor
   // lee lo que apuntó con lo que le sobraba de verdad (solo si tiene alguna; sin la 122, ninguna)
@@ -233,6 +233,11 @@ async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
   if (on('limite_semana')) extras.limiteSemana = true;         // (3/12/2026, capítulo de esfuerzo, punto 13)
   if (on('peso_no_sale')) extras.pesoNoSale = true;            // (4/12/2026, capítulo de carga y repeticiones, punto 7)
   if (on('peso_partida')) extras.pesoPartida = true;           // (4/12/2026, capítulo de carga y repeticiones, punto 6)
+  // (4/12/2026, capítulo de descansos, punto 12) «Quiero sesiones más cortas»: si lo ha elegido y lo que lleva acortado
+  if (on('sesiones_cortas')) {
+    const estados = await import('./api-arbol.js').then((m) => m.estadosArbol(b, atletaId, 'descanso')).catch(() => ({}));
+    if (Object.keys(estados).length) extras.cortos = { elegido: !!estados['descanso:elegido'], estados };
+  }
   const lunes = String(base?.fecha_inicio || '').slice(0, 10);
   if (on('molestias_zona') && lunes) {
     const A = await import('./api-dolor.js');

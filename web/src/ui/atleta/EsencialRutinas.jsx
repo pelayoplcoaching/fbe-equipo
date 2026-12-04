@@ -18,6 +18,8 @@ import { anadirImagenes } from '../../logica/imagenes.js';
 import IMAGENES_RUTINAS from '../../datos/imagenes-rutinas.json';
 import { Arte } from './EsencialArte.jsx';
 import { CasillaCasa } from './CasillaCasa.jsx';
+import { SesionesCortas } from './EsencialCortas.jsx';
+import { encendido } from '../../logica/esencial-respuestas.js';
 
 // Las ilustraciones de las rutinas: su lista llega con este trozo (no con lo que se descarga al abrir la app)
 anadirImagenes(IMAGENES_RUTINAS);
@@ -511,6 +513,8 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
         {despues && s.modo !== 'primeras' && actual && <button type="button" class="btn btn-peq plano" disabled={ocupado} onClick={() => elegir(s.bloque.nombre, 'Sigues con tu rutina')}>Seguir con la mía</button>}
         {actual && <button type="button" class="btn btn-peq plano" onClick={() => setHoja({ ficha: s.bloque.nombre })}>Ver sus días</button>}
       </div>
+      {/* (4/12/2026, capítulo de descansos, punto 13, P: 'sesiones_cortas') «Quiero sesiones más cortas», también aquí */}
+      {!enHoy && s.modo !== 'primeras' && encendido('sesiones_cortas') && <SesionesCortas />}
       {hoja && <HojaRutinas p={p} cuestionario={cuestionario} elegida={elegida} estancados={estancados} reatascado={reatascado} abrir={hoja.ficha ? hoja : null} alCerrar={() => setHoja(null)} alCambiar={alCambiar} />}
     </section>
   );

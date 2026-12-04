@@ -1,7 +1,7 @@
 // (4/12/2026, capítulo de volumen, punto 11) Las rutinas del catálogo de FBE Esencial, músculo a músculo, frente a los
 // rangos de series del nivel al que va dirigida cada una. Un informe para el coach: la app no cambia ninguna rutina.
 // Lógica pura (test/catalogo-volumen.test.mjs).
-import { NOMBRE_GRUPO } from './calculos.js';
+import { NOMBRE_GRUPO, SUELO_DESCANSO, tipoDescanso, mmss } from './calculos.js';
 import { pautadoPorGrupo, rangoNivel, valorDeRango, estadoMusculo, SOLO_DIRECTAS, NOMBRE_NIVEL_VOLUMEN } from './volumen.js';
 import { avisosVolumen } from './volumen-editor.js';
 import { repartoPautado, resumenReparto, textoRepartoCoach, avisosReparto } from './reparto.js';
@@ -47,9 +47,33 @@ export function informeCatalogo({ catalogo = [], biblioteca = [], rutinas = [] }
     const fuerza = !!fuerzaPor.get(r.nombre);
     const reps = repartoRepeticiones({ pautas, ejercicios });
     return { nombre: r.nombre, nivel, nombreNivel: NOMBRE_NIVEL_VOLUMEN[nivel], sinFicha, musculos, fuerza, reps: textoRepartoReps(reps),
-      avisosReps: avisosRepartoReps(reps, { fuerza }).map((a) => a.texto.replace('Perfil Fuerza', 'Rutina de fuerza')), avisos: avisosVolumen({ pautas, ejercicios, nivel }).map((a) => a.texto.replace('para su nivel', 'para ese nivel')),
+      avisosReps: avisosRepartoReps(reps, { fuerza }).map((a) => a.texto.replace('Perfil Fuerza', 'Rutina de fuerza')),
+      // (capítulo de descansos, punto 15) descansos por debajo del suelo de su tipo y superseries con dos del mismo músculo
+      descansos: descansosRutina(r, porNombre), avisos: avisosVolumen({ pautas, ejercicios, nivel }).map((a) => a.texto.replace('para su nivel', 'para ese nivel')),
       reparto: textoRepartoCoach(resumenReparto(rep)), avisosReparto: avisosReparto({ sesiones, pautas: porSesion, ejercicios: ejsTodos }).map((a) => a.texto), notas: notasEmpujeTiron(r) };
   });
+}
+// (4/12/2026, capítulo de descansos entre series, punto 15) Los descansos de una rutina: los que quedan por debajo del suelo
+// de su tipo (1:00 los pequeños, 1:30 los de varios músculos, 2:00 los grandes con barra; no en superseries, que descansan
+// al acabar la vuelta) y las superseries con dos ejercicios del mismo músculo principal → [frase]
+export function descansosRutina(r, porNombre = new Map()) {
+  const out = [];
+  for (const s of r?.sesiones || []) {
+    const grupos = {};
+    for (const x of s.ejercicios || []) {
+      const e = porNombre.get(clave(x.nombre));
+      if (!e || x.por_tiempo || e.por_tiempo) continue;
+      if (x.superserie) { (grupos[x.superserie] ||= []).push({ x, e }); continue; }
+      const d = Number(x.descanso_seg), suelo = SUELO_DESCANSO[tipoDescanso(e)];
+      if (d > 0 && d < suelo) { const t = `${x.nombre}: ${mmss(d)} de descanso, por debajo de ${mmss(suelo)}.`; if (!out.includes(t)) out.push(t); }
+    }
+    for (const g of Object.values(grupos)) {
+      const por = {};
+      for (const { x, e } of g) { const m = (e.grupos_musculares || [])[0]; if (m) (por[m] ||= []).push(x.nombre); }
+      for (const [m, ns] of Object.entries(por)) if (ns.length > 1) { const t = `Superserie con dos ejercicios de ${String(NOMBRE_GRUPO[m] || m).toLowerCase()}: ${ns.slice(0, 2).map((n) => n.toLowerCase()).join(' y ')}.`; if (!out.includes(t)) out.push(t); }
+    }
+  }
+  return out;
 }
 // Las de empuje, tirón y pierna: el orden de los días (tirón, empuje, pierna: así el tirón no llega con la espalda cargada
 // del peso muerto) y dónde cae el peso muerto (en pierna). Solo se dice lo que no coincide; en las demás rutinas, nada
@@ -68,12 +92,12 @@ export function notasEmpujeTiron(r) {
   if (fuera.length) out.push(`El peso muerto cae en «${fuera[0].nombre}»; el capítulo lo pone el día de pierna.`);
   return out;
 }
-export const seSalen = (filas = []) => (filas || []).filter((f) => f.avisos.length > 0 || (f.avisosReparto || []).length > 0 || (f.avisosReps || []).length > 0);
+export const seSalen = (filas = []) => (filas || []).filter((f) => f.avisos.length > 0 || (f.avisosReparto || []).length > 0 || (f.avisosReps || []).length > 0 || (f.descansos || []).length > 0);
 export const tituloInforme = 'Series por músculo de cada rutina';
 export function resumenInforme(filas = []) {
   const n = seSalen(filas).length, m = (filas || []).length;
   if (!m) return 'No hay rutinas en el catálogo.';
-  return n ? `${n} de ${m} ${m === 1 ? 'rutina' : 'rutinas'} ${n === 1 ? 'tiene' : 'tienen'} algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado o repeticiones fuera de lo habitual.` : `Las ${m} rutinas están dentro de lo habitual para su nivel, bien repartidas y con repeticiones habituales.`;
+  return n ? `${n} de ${m} ${m === 1 ? 'rutina' : 'rutinas'} ${n === 1 ? 'tiene' : 'tienen'} algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado, repeticiones fuera de lo habitual o descansos cortos.` : `Las ${m} rutinas están dentro de lo habitual para su nivel, bien repartidas, con repeticiones y descansos habituales.`;
 }
 const celda = (s) => (/[";\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s));
 // Para descargarlo: una fila por rutina y músculo (separado por punto y coma, como abre Excel en español)

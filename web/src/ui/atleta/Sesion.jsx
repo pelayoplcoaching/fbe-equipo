@@ -65,6 +65,7 @@ import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
 import { TEXTO_PRIMER_DIA, trasSeriePrimerDia, rpeObjetivoDe } from '../../logica/primer-dia.js';
 import { saltoDe } from '../../logica/motor/lectura.js';
+import { conCortos, CLAVE_ELEGIDO } from '../../logica/descanso-corto.js';
 import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
 import { estadoProgreso, unaMas, claveUnaMas, LINEA_UNA_MAS } from '../../logica/progresar.js';
 import { ChipEstado, PistaProgresar } from './Progresar.jsx';
@@ -388,6 +389,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // (v0.259, D10, P: 'sesion_corta') con 20-30 minutos, «Hacerlo así»: los multiarticulares primero y el resto en superserie
   const cortaOn = esPorSuCuenta(atleta) && !propio && encendido('sesion_corta', previaDemo);
   const [corta, setCorta] = usePreferencia(`fbe-corta-${id}`, null);
+  // (4/12/2026, capítulo de descansos, punto 12, P: 'sesiones_cortas') con «Quiero sesiones más cortas», el descanso
+  // acortado de cada ejercicio (lo guarda el árbol; la pauta no cambia)
+  const cortosOn = esPorSuCuenta(atleta) && !propio && encendido('sesiones_cortas', previaDemo);
+  const cortosEst = useCarga(() => (cortosOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'descanso')).catch(() => ({})) : Promise.resolve({})), [cortosOn, atleta.id]);
   // (v0.260, C3, P: 'plan_minimo') con el plan mínimo en marcha: lo principal, con 2 series (o, ese día, «Entrenar normal»)
   const pmOn = esPorSuCuenta(atleta) && !propio && encendido('plan_minimo', previaDemo);
   const notasPm = useCarga(() => (pmOn ? import('../../datos/api-constancia.js').then((m) => m.notasConstancia(backend, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta.id, pmOn], { recuerdo: `constancia-notas:${atleta.id}` });
@@ -500,7 +505,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.64 (4): todo lo de la sesión sale de esta lista, en el orden de hoy (la serie que toca, «Ahora toca», la píldora, la
   // pantalla de bloqueo, los tramos y el modo enfoque)
   // (v0.258) con «Hacerlo así» de un día regular o malo, la sesión ajustada (lo ya hecho no desaparece)
-  const enOrdenHoy = aplicarCorta(aplicarOrden(det.datos.ejercicios, ordenSes), cortaOn && !sesion.completada ? corta : null);
+  const enOrdenHoy = aplicarCorta(conCortos(aplicarOrden(det.datos.ejercicios, ordenSes), cortosEst.datos, !sesion.completada && !!cortosEst.datos?.[CLAVE_ELEGIDO]), cortaOn && !sesion.completada ? corta : null);
   // (27/11) en una semana de vuelta tras un parón, «Regular» no quita otra serie (la nota de la semana dice si lo es)
   const deVuelta = esSemanaDeVuelta(semana?.nota_coach);
   const propDia = unToque && !sesion.completada && prep?.asi === true ? propuestaDelDia(prep, enOrdenHoy, { vuelta: deVuelta }) : null;

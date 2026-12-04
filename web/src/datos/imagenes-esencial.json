@@ -1402,5 +1402,41 @@
       "1080": "imagenes/esencial/esencial-mas-ligero-1080.a147d872.webp"
     },
     "color": "#49357c"
+  },
+  "esencial-sesiones-cortas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-sesiones-cortas-240.d769989a.webp",
+      "720": "imagenes/esencial/esencial-sesiones-cortas-720.6b6e7e90.webp",
+      "1080": "imagenes/esencial/esencial-sesiones-cortas-1080.7168dd3d.webp"
+    },
+    "color": "#3f2f64"
+  },
+  "esencial-superserie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-superserie-240.ea49f390.webp",
+      "720": "imagenes/esencial/esencial-superserie-720.2d7bc701.webp",
+      "1080": "imagenes/esencial/esencial-superserie-1080.421e2b3c.webp"
+    },
+    "color": "#463372"
+  },
+  "esencial-espera-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-espera-reloj-240.5e8e6cdb.webp",
+      "720": "imagenes/esencial/esencial-espera-reloj-720.5f090794.webp",
+      "1080": "imagenes/esencial/esencial-espera-reloj-1080.b6ab3a82.webp"
+    },
+    "color": "#41316c"
   }
 }

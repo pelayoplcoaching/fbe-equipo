@@ -14,6 +14,7 @@ import { vinoPoco, recuperaMal, pasoMenos, leFaltaApuntar, sabeHacerlo, seSaltaM
   textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, LINEA_COME } from './arbol-volumen.js';
 import { pautadoPorGrupo, valorDeRango, rangoNivel, nivelVolumen, cuentaSerie, esGrande as esGrandeVol } from './volumen.js';
 import { pesoPartida, rpeObjetivoDe, textoPartidaPorque } from './primer-dia.js';
+import { cortosSemana, NOTA_CORTOS, textoVueltaCorto } from './descanso-corto.js';
 import { seguidasDelMusculo, pasoSeparar, sesionParaSerie, claveSeparar, claveReparto, textoSeparar, textoEscalon, textoTecho } from './arbol-reparto.js';
 
 // ---------- (v0.259, D9, P: 'descarga_senales') Una descarga por señales, si llega antes que la de su plantilla ----------
@@ -545,6 +546,22 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       });
     });
   }
+  // (capítulo de descansos, punto 12, P: 'sesiones_cortas') «Quiero sesiones más cortas»: 15 s menos cada semana en máquinas
+  // y pequeños (hasta 1:00), o vuelta al de la semana anterior si perdió repeticiones con el mismo peso. No toca la pauta:
+  // lo guarda en el árbol y la sesión lo usa. extras.cortos: { elegido, estados }
+  let cortos = null;
+  if (extras?.cortos && !soloKilos && normal) {
+    const h2 = historiaDe(d, base, sesiones, pautas, 2);
+    const vistos = new Set(), xs = [];
+    for (const p of pautas) {
+      if (vistos.has(p.ejercicio_id) || !ejercicios[p.ejercicio_id]) continue;
+      vistos.add(p.ejercicio_id);
+      const mismas = pautas.filter((q) => q.ejercicio_id === p.ejercicio_id);
+      const previas = mismas.map((q) => ((h2[q.id] || []).length === 2 ? h2[q.id][0] : null)).filter(Boolean);
+      xs.push({ ejercicio: { ...ejercicios[p.ejercicio_id], id: p.ejercicio_id }, descanso: p.descanso_seg, hechas: mismas.flatMap((q) => hechas[q.id] || []), antes: previas.flatMap((q) => d.series?.[q.id] || []) });
+    }
+    cortos = cortosSemana({ ejercicios: xs, estados: extras.cortos.estados || {}, elegido: !!extras.cortos.elegido });
+  }
   // (v0.245) Los hechos de cada ejercicio, para «Tu revisión de la semana» y el «¿Por qué?» (logica/esencial-porque.js los
   // pone en palabras): lo que hizo, lo que tenía pautado, lo que le queda para la semana nueva y qué leyó el motor.
   const semanaTipo = descarga ? 'descarga' : r.semana?.tipo || 'normal';
@@ -625,6 +642,9 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (capítulo de carga y repeticiones, punto 7) el peso nuevo que no salió (una frase por ejercicio)
   const vueltas = [...new Map(Object.values(vueltaPeso).map((x) => [x.texto, x])).values()];
   if (vueltas.length) extra.push(vueltas.map((x) => x.texto).join(' '));
+  // (capítulo de descansos, punto 12) los descansos más cortos de esta semana y lo que vuelve a su descanso de antes
+  if (cortos?.baja) extra.push(NOTA_CORTOS);
+  if (cortos?.vueltas.length) extra.push(cortos.vueltas.map(textoVueltaCorto).join(' '));
   if (ds && descarga) extra.unshift(notaDescargaSenales(ds));
   if (pautas.some((p) => tiempo(p.ejercicio_id) && !bajado.has(p.id) && planchaEnTope(p, hechas[p.id]))) {
     extra.push('En la plancha ya llevas el peso máximo (20 kg): para que siga costando, prueba su versión difícil (codos más adelantados o un pie en el aire).');
@@ -636,5 +656,5 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
     else if (nota.endsWith(RESTO)) nota = `${nota.slice(0, -RESTO.length)}${extra.join(' ')} ${RESTO}`;
     else nota = `${nota} ${extra.join(' ')}`;
   }
-  return { sesiones: semana, nota, descarga, preguntas, porque, semana: semanaTipo, ...(A ? { arbol: cambiosArbol } : {}) };
+  return { sesiones: semana, nota, descarga, preguntas, porque, semana: semanaTipo, ...(A || cortos ? { arbol: { ...(A ? cambiosArbol : {}), ...(cortos?.cambios || {}) } } : {}) };
 }
