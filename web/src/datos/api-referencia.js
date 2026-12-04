@@ -56,6 +56,24 @@ export async function apuntar({ backend }, { atletaId, ejercicioId, sesionEjerci
   const fila = (await backend.insert('series_referencia', [{ atleta_id: atletaId, ejercicio_id: ejercicioId, sesion_ejercicio_id: sesionEjercicioId, numero, usuales, hechas, dicho, real }]))[0];
   return { fila, lectura: lecturaReferencia({ real, dicho, ejercicio: nombre }) };
 }
+// ---------- (4/12/2026, capítulo de esfuerzo, punto 18) Lo que vio su coach al corregir el vídeo de una serie ----------
+// La fila de su coach para esa serie (o null). Sin la 122, null.
+export async function ojoDe(b, sesionEjercicioId, numero) {
+  if (!sesionEjercicioId || !numero || !(await hay122(b))) return null;
+  try {
+    const xs = await b.select('series_referencia', { eq: { sesion_ejercicio_id: sesionEjercicioId, numero: Number(numero), origen: 'coach' } });
+    return (xs || []).sort((x, y) => String(y.creado_en || '').localeCompare(String(x.creado_en || '')))[0] || null;
+  } catch (e) { if (falta122(e)) return null; throw e; }
+}
+// Guardarlo (una por serie: la nueva sustituye a la anterior) o quitarlo (real = null). → la fila | null
+export async function ponerOjo({ backend }, video, real) {
+  if (!(await hay122(backend))) return null;
+  const { filaOjo } = await import('../logica/ojo-coach.js');
+  const fila = real == null ? null : filaOjo(video, real);
+  if (!video?.sesion_ejercicio_id || !video?.serie?.numero || (real != null && !fila)) return null;
+  await backend.delete('series_referencia', { eq: { sesion_ejercicio_id: video.sesion_ejercicio_id, numero: Number(video.serie.numero), origen: 'coach' } });
+  return fila ? (await backend.insert('series_referencia', [fila]))[0] : null;
+}
 // «Subir» / «Ahora no» cuando se quedó algo corto
 export const contestar = ({ backend }, id, subir) => backend.update('series_referencia', { subir: !!subir }, { eq: { id } });
 // Si quita la serie, se va su referencia
