@@ -104,7 +104,11 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   const atletaId = d && !d.bloque.es_plantilla ? d.bloque.atleta_id : null;
   // (capítulo de volumen) su nivel para los rangos de series por músculo (null en una plantilla: el rango general)
   const nivelVolSuyo = useNivelVolumen(atletaId ? { id: atletaId, nivel, modalidad } : null);
-  const nivelVol = atletaId ? nivelVolSuyo : null;
+  // (capítulo de volumen, punto 11) una plantilla del catálogo de FBE Esencial: los rangos del nivel al que va esa rutina
+  // (en sus chips y en «Antes de publicar»: así avisa si una rutina se sale). Las demás plantillas, el rango general
+  const nombrePlantilla = d?.bloque?.es_plantilla ? d.bloque.nombre || null : null;
+  const nivelCatalogo = useCarga(() => (nombrePlantilla ? Promise.all([import('../../logica/esencial-catalogo.js'), import('../../logica/catalogo-volumen.js')]).then(([C, V]) => { const r = C.rutinaDe(nombrePlantilla); return r ? V.nivelDeRutina(r.nivel) : null; }).catch(() => null) : Promise.resolve(null)), [nombrePlantilla]);
+  const nivelVol = atletaId ? nivelVolSuyo : nivelCatalogo.datos || null;
   const sesionesSemana = d && semanaId ? d.sesiones[semanaId] || [] : [];
   // Hasta el final de la semana que se mira (para no enseñar como «última vez» algo de semanas posteriores)
   const fechaSemana = d && semanaId ? d.semanas.find((w) => w.id === semanaId)?.fecha_inicio : null;
@@ -560,7 +564,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         alCambiarPlan={() => carrera.recargar(true)}
         fuerza={sesiones.filter((x) => x.tipo !== 'cardio' && x.dia_previsto).map((x) => ({ dia: diaDeFecha(x.dia_previsto), nombre: x.nombre,
           pierna: esPiernaPesada((d.pautas[x.id] || []).map((p) => ({ series: p.series, grupos_musculares: ejercicios[p.ejercicio_id]?.grupos_musculares || [] }))) }))} />}
-      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas}
+      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} deRutina={!atletaId && !!nivelVol}
         especializar={atletaId && especial.datos ? { atletaId, nombre: nombreAtleta, lista: especial.datos, lunesSemana: semana.fecha_inicio || null, alCambiar: () => setVersionEsp((v) => v + 1) } : null} />}
       {semana && anterior && !bloque.es_plantilla && <CambiosSemana anterior={anterior} cambios={cambiosDeSemana({ actuales: sesiones.flatMap((x) => d.pautas[x.id] || []), previas, anteriores: sesionesAnt.flatMap((x) => d.pautas[x.id] || []), nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])) })} />}
       {semana && nivel && !bloque.es_plantilla && (
@@ -1041,7 +1045,7 @@ function CampoTempo({ valor, alGuardar }) {
 // Series pautadas por músculo en la semana que se edita, frente al rango objetivo del atleta
 // (capítulo de volumen) con atleta, frente al rango de su nivel (lo que le hayas puesto tú manda) y, en los brazos,
 // con las series directas; en una plantilla (sin atleta), frente al rango general de siempre
-function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {}, especializar = null }) {
+function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {}, especializar = null, deRutina = false }) {
   const atleta = !!nivelVol;
   const pg = atleta ? pautadoPorGrupo(pautas, ejercicios) : null;
   const cuenta = seriesPautadasPorGrupo(pautas, ejercicios);
@@ -1050,7 +1054,7 @@ function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones
   if (!grupos.length) return null;
   return (
     <div class="panel panel-pad pila-s">
-      <span class="peq secundario">Series semanales pautadas por músculo{atleta ? ` (frente al rango de su nivel, ${NOMBRE_NIVEL_VOLUMEN[nivelVol]}${objetivo ? ', y a los que le has puesto tú' : ''}; en bíceps y tríceps cuentan las directas)` : objetivo ? ' (frente al rango de este atleta)' : ' (frente al rango general, 10–20; antebrazo, aductores y lumbares, 0–20)'}</span>
+      <span class="peq secundario">Series semanales pautadas por músculo{atleta ? ` (frente al rango ${deRutina ? 'del nivel al que va esta rutina' : 'de su nivel'}, ${NOMBRE_NIVEL_VOLUMEN[nivelVol]}${objetivo ? ', y a los que le has puesto tú' : ''}; en bíceps y tríceps cuentan las directas)` : objetivo ? ' (frente al rango de este atleta)' : ' (frente al rango general, 10–20; antebrazo, aductores y lumbares, 0–20)'}</span>
       <div class="vol-chips">
         {grupos.map(([g, n]) => {
           const r = atleta ? rangoVolumenNivel(objetivo, g, nivelVol) : rangoVolumen(objetivo, g);

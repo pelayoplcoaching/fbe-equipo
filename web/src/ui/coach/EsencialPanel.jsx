@@ -23,6 +23,8 @@ const ComoVamosCoach = perezoso(() => import('./EsencialPreguntas.jsx'), 'ComoVa
 const ResumenSemana = perezoso(() => import('./EsencialPreguntas.jsx'), 'ResumenSemana', { mientras: null });
 // (v0.249, tanda 8) «Por revisar y el piloto»: lo apagado con su interruptor, las respuestas, el piloto y las herramientas
 const PanelRevisar = perezoso(() => import('./EsencialRevisar.jsx'), 'PanelRevisar', { mientras: null });
+// (4/12/2026, capítulo de volumen) el informe de las rutinas del catálogo, músculo a músculo
+const InformeCatalogo = perezoso(() => import('./CatalogoVolumen.jsx'), 'InformeCatalogo', { mientras: null });
 
 const CIERRE = { pasar: 'pasó a la siguiente', auto: 'no eligió: se le pasó a la siguiente', repetir: 'repite la semana', pausa: 'semana en pausa' };
 const RESULTADO = { valorar_antes_vigoroso: 'su cribado: valorar antes de lo vigoroso', valorar_antes: 'su cribado: valorar antes de empezar', parar_y_valorar: 'su cribado: parar y valorar' };
@@ -117,6 +119,7 @@ export function EsencialPanel({ lista = [], abrir, mandarCodigo }) {
           </ul>
         </section>
       )}
+      <InformeCatalogo />
       {(rutinas.datos || []).length > 0 && (() => {
         const fuera = rutinas.datos.filter((x) => x.recomendada === false);
         const ver = verRutinas ? rutinas.datos : fuera;
