@@ -19,6 +19,8 @@ import { escaleraDe, textoEscalera } from '../../logica/esfuerzo-editor.js';
 import { pideReferencia, ponerReferencia, BOTON_PEDIR_REFERENCIA, BOTON_QUITAR_REFERENCIA } from '../../logica/referencia-coach.js';
 import { valeParaReferencia } from '../../logica/calibracion.js';
 import { NOMBRE_NIVEL, AYUDA_NIVEL, modoCarga, columnasEditor } from '../../logica/nivel.js';
+import { OndularSemana } from './OndularSemana.jsx';
+import { PROGRESIONES, ROTULO_AVANZADOS, CASILLA_DESCARGA, progresionDe, pautaSiguiente, OPCIONES_DE } from '../../logica/bloque-toque.js';
 import { progresarPauta } from '../../logica/progresion.js';
 import { revisarVariante, equivalentes } from '../../logica/variantes.js';
 import { MODALIDADES, limpiarCardio, textoCardio, palabrasEsfuerzo } from '../../logica/cardio.js';
@@ -35,6 +37,7 @@ import { PlanCarreraSemana, CamposCarreraPauta } from './CarreraCoach.jsx';
 import { esPiernaPesada, diaDeFecha } from '../../logica/carrera-avisos.js';
 import { zonasDe } from '../../logica/carrera.js';
 import { mapaEvitados, textoMotivo } from '../../logica/perfil-mas.js';
+import { objetivosDe } from '../../logica/cuestionario.js';
 
 const DESCANSOS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 const ESTADOS_BLOQUE = [['planificado', 'Planificado'], ['activo', 'Activo'], ['ajustado', 'Ajustado'], ['finalizado', 'Finalizado'], ['cancelado', 'Cancelado']];
@@ -130,6 +133,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   // (perfil, tanda 4) lo que el atleta prefiere evitar: un aviso junto a la pauta y al elegir (no cambia nada)
   // (capítulo de técnicas avanzadas) su experiencia, para avisar de una técnica en quien lleva menos de un año
   const cuestAtleta = useCarga(() => (atletaId && api.cuestionario ? api.cuestionario(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  // (capítulo de periodización, punto 14) los ejercicios de sus objetivos en curso, para «lo importante, primero»
+  const objsAtleta = useCarga(() => (atletaId ? backend.select('objetivos', { eq: { atleta_id: atletaId }, cols: 'ejercicio_id,estado' }).then((xs) => (xs || []).filter((o) => o.ejercicio_id && !['completado', 'descartado'].includes(o.estado)).map((o) => o.ejercicio_id)).catch(() => []) : Promise.resolve([])), [atletaId]);
   // (4/12/2026, capítulo de esfuerzo, punto 20) «Pedir serie de referencia»: solo con la 122; true | false (no debe
   // hacerlas, por su cuestionario o porque se lo quitaste en su ficha) | null (sin la 122 o en una plantilla: no sale)
   const puedeRef = useCarga(() => (atletaId ? import('../../datos/api-referencia.js').then((m) => m.puedeHacerlas({ api, backend }, atletaId)).catch(() => null) : Promise.resolve(null)), [atletaId]);
@@ -419,7 +424,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       atleta: bloque.es_plantilla ? null : String(nombreAtleta || '').trim().split(/\s+/)[0] || null,
       semanasAntes: bloque.es_plantilla ? [] : semanasAntesDe(w),
       nivelVolumen: nivelVol, volumenObjetivo: bloque.es_plantilla ? null : volumenObjetivo, focoAnterior: w.id === semana?.id ? anterior?.foco ?? null : null,
-      especiales: bloque.es_plantilla ? null : topesEspeciales(especial.datos || [], w.fecha_inicio || lunesDeGuias(hoyGuias())) });
+      especiales: bloque.es_plantilla ? null : topesEspeciales(especial.datos || [], w.fecha_inicio || lunesDeGuias(hoyGuias())), objetivos: bloque.es_plantilla ? null : objsAtleta.datos || [],
+      metas: bloque.es_plantilla ? null : objetivosDe(cuestAtleta.datos) });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }
@@ -570,6 +576,9 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
           pierna: esPiernaPesada((d.pautas[x.id] || []).map((p) => ({ series: p.series, grupos_musculares: ejercicios[p.ejercicio_id]?.grupos_musculares || [] }))) }))} />}
       {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} deRutina={!atletaId && !!nivelVol} fuerza={perfilFuerza}
         especializar={atletaId && especial.datos ? { atletaId, nombre: nombreAtleta, lista: especial.datos, lunesSemana: semana.fecha_inicio || null, alCambiar: () => setVersionEsp((v) => v + 1) } : null} />}
+      {/* (4/12/2026, capítulo de periodización, punto 15) un ejercicio que se repite: «Pesado, medio y ligero» y la variante */}
+      {semana && !bloque.es_plantilla && <OndularSemana sesiones={sesiones} porSesion={d.pautas} ejercicios={ejercicios} biblioteca={biblioteca.datos || []}
+        alAplicar={async (cambios) => { for (const c of cambios) await guardar('sesion_ejercicios', c.id, { reps_min: c.reps_min, reps_max: c.reps_max }); }} />}
       {semana && anterior && !bloque.es_plantilla && <CambiosSemana anterior={anterior} cambios={cambiosDeSemana({ actuales: sesiones.flatMap((x) => d.pautas[x.id] || []), previas, anteriores: sesionesAnt.flatMap((x) => d.pautas[x.id] || []), nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])) })} />}
       {semana && nivel && !bloque.es_plantilla && (
         <p class="peq secundario aviso-nivel"><Icono n="diana" /><span><strong>Nivel {NOMBRE_NIVEL[nivel].toLowerCase()}:</strong> {AYUDA_NIVEL[nivel].charAt(0).toLowerCase() + AYUDA_NIVEL[nivel].slice(1)}.
@@ -1562,6 +1571,8 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
   const [rir, setRir] = useState(0);
   const [reps, setReps] = useState(0);
   const [descarga, setDescarga] = useState(false);
+  // (4/12/2026, capítulo de periodización, punto 10) el bloque de un toque: una progresión del capítulo (o a mano, como siempre)
+  const [tipo, setTipo] = useState(null);
   const opciones = { kg: modoKg === 'fijo' ? kgFijo : modoKg, rpe, rir, reps };
   // Cómo quedaría, semana a semana, un ejercicio con kg y uno con RPE (o RIR)
   const ejemplo = (p, texto) => {
@@ -1569,42 +1580,57 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
     const nombre = ejercicios[p.ejercicio_id]?.nombre || 'Ejercicio';
     const pasos = [];
     let x = p;
-    for (let i = 1; i <= n; i++) { x = progresarPauta(x, opciones, { nombre, descarga: descarga && i === n }); pasos.push(texto(x)); }
+    for (let i = 1; i <= n; i++) { x = tipo ? pautaSiguiente(x, { tipo, paso: i, ejercicio: ejercicios[p.ejercicio_id] || {}, descarga: descarga && i === n }) : progresarPauta(x, opciones, { nombre, descarga: descarga && i === n }); pasos.push(texto(x)); }
     return <li key={p.id}><strong>{nombre}</strong>: {texto(p)} → {pasos.join(' → ')}{descarga ? ' (descarga)' : ''}</li>;
   };
   const kgTxt = (x) => `${num(x.carga_sugerida_kg, 2)} kg${x.rpe_objetivo != null ? ` @${num(x.rpe_objetivo)}` : x.rir_objetivo != null ? ` RIR ${num(x.rir_objetivo)}` : ''}`;
   const esfTxt = (x) => (x.rpe_objetivo != null ? `RPE ${num(x.rpe_objetivo)}` : `RIR ${num(x.rir_objetivo)}`);
   const conEsfuerzo = conRpe.find((p) => p.carga_sugerida_kg == null) || conRpe[0] || conRir.find((p) => p.carga_sugerida_kg == null) || conRir[0];
+  // con una progresión: series, repeticiones y kilos de cada semana
+  const repsTxt = (x) => (x.reps_min != null && x.reps_max != null && x.reps_min !== x.reps_max ? `${x.reps_min}-${x.reps_max}` : `${x.reps_max ?? x.reps_min ?? '–'}`);
+  const tipoTxt = (x) => `${x.series ?? '–'} × ${repsTxt(x)}${x.carga_sugerida_kg != null ? ` × ${num(x.carga_sugerida_kg, 2)} kg` : ''}${x.rpe_objetivo != null ? ` @${num(x.rpe_objetivo)}` : x.rir_objetivo != null ? ` RIR ${num(x.rir_objetivo)}` : ''}`;
+  const delTipo = tipo ? (pautas.find((p) => !fijos.has(p.ejercicio_id) && (tipo !== 'serie' || !(ejercicios[p.ejercicio_id]?.tipo || []).includes('basico')) && p.carga_sugerida_kg != null) || pautas.find((p) => !fijos.has(p.ejercicio_id))) : null;
+  const chip = (x) => <button key={x.id} type="button" aria-pressed={tipo === x.id ? 'true' : 'false'} title={x.que} onClick={() => setTipo(tipo === x.id ? null : x.id)} data-progresion={x.id}>{x.nombre}</button>;
   return (
     <Hoja titulo={`Preparar desde la semana ${semana.numero}`} alCerrar={alCerrar}>
       <p class="secundario">Crea las semanas siguientes en borrador, cada una a partir de la anterior con estos cambios. Rellena las semanas vacías que vienen detrás (una que ya sea de descarga se prepara como descarga); si la siguiente ya tiene sesiones, se añaden al final del bloque.</p>
+      <div class="campo" data-bloque-toque="">
+        <span class="etq">Progresión</span>
+        <div class="selector-chips" role="group" aria-label="Progresión">
+          <button type="button" aria-pressed={!tipo ? 'true' : 'false'} onClick={() => setTipo(null)}>A mano</button>
+          {PROGRESIONES.filter((x) => !x.avanzados).map(chip)}
+        </div>
+        <span class="peq terciario">{ROTULO_AVANZADOS}</span>
+        <div class="selector-chips" role="group" aria-label={ROTULO_AVANZADOS}>{PROGRESIONES.filter((x) => x.avanzados).map(chip)}</div>
+        {tipo && <span class="ayuda">{progresionDe(tipo)?.que}</span>}
+      </div>
       <div class="campo"><span class="etq">Cuántas semanas</span><Segmentos etiqueta="Cuántas semanas" valor={n} alCambiar={(v) => v && setN(v)} opciones={[[1, '1'], [2, '2'], [3, '3 (el mes)'], [4, '4']]} /></div>
-      {conKg.length > 0 && (
+      {!tipo && conKg.length > 0 && (
         <div class="campo"><span class="etq">Kilos ({cuantos(conKg.length)} con carga)</span>
           <Segmentos etiqueta="Kilos" valor={modoKg} alCambiar={(v) => v && setModoKg(v)} opciones={[['salto', 'Un salto por semana', '2,5 kg en barra, 2 kg en mancuernas, 2,5 o 5 kg en máquinas'], ['igual', 'Igual'], ['fijo', 'Otra cantidad']]} />
           {modoKg === 'fijo' && <Paso id="dup-kg" valor={kgFijo} paso={0.5} min={-20} max={20} dec={2} etiqueta="kilos a sumar cada semana" alCambiar={(v) => setKgFijo(v ?? 0)} />}
           <span class="ayuda">{modoKg === 'salto' ? 'El salto de cada ejercicio: 2,5 kg en barra, 2 kg en mancuernas, 2,5 o 5 kg en máquinas y poleas. Su RPE o RIR se queda igual.' : modoKg === 'fijo' ? 'Los mismos kilos en todos, cada semana. Su RPE o RIR se queda igual.' : 'Los kilos se quedan como están.'}</span></div>
       )}
-      {conRpe.length > 0 && (
+      {!tipo && conRpe.length > 0 && (
         <div class="campo"><span class="etq">RPE objetivo ({cuantos(conRpe.length)} a RPE)</span>
           <Segmentos etiqueta="RPE objetivo" valor={rpe} alCambiar={(v) => setRpe(v ?? 0)} opciones={[[0, 'Igual'], [0.5, '+0,5 por semana'], [1, '+1 por semana']]} />
           <span class="ayuda">Nunca pasa de 10.</span></div>
       )}
-      {conRir.length > 0 && (
+      {!tipo && conRir.length > 0 && (
         <div class="campo"><span class="etq">RIR objetivo ({cuantos(conRir.length)} a RIR)</span>
           <Segmentos etiqueta="RIR" valor={rir} alCambiar={(v) => setRir(v ?? 0)} opciones={[[-1, '−1 (más duro)'], [0, 'Igual'], [1, '+1 (más suave)']]} /></div>
       )}
-      <div class="campo"><span class="etq">Repeticiones</span><Segmentos etiqueta="Repeticiones" valor={reps} alCambiar={(v) => setReps(v ?? 0)} opciones={[[-2, '−2'], [-1, '−1'], [0, 'Igual'], [1, '+1'], [2, '+2']]} /></div>
+      {!tipo && <div class="campo"><span class="etq">Repeticiones</span><Segmentos etiqueta="Repeticiones" valor={reps} alCambiar={(v) => setReps(v ?? 0)} opciones={[[-2, '−2'], [-1, '−1'], [0, 'Igual'], [1, '+1'], [2, '+2']]} /></div>}
       <label class="casilla"><input type="checkbox" checked={descarga} onChange={(e) => setDescarga(e.currentTarget.checked)} />
-        <span>{n === 1 ? 'Que sea de descarga' : `La última (la ${n}.ª), de descarga`}<br /><span class="peq terciario">Sobre la semana anterior: un 10 % menos de kilos, una serie menos por ejercicio, RPE objetivo 1 punto menos y RIR 1 más. Las repeticiones, igual.</span></span></label>
-      {(conKg.length > 0 || conEsfuerzo) && (
+        <span>{tipo ? CASILLA_DESCARGA : n === 1 ? 'Que sea de descarga' : `La última (la ${n}.ª), de descarga`}<br /><span class="peq terciario">Sobre la semana anterior: un 10 % menos de kilos, una serie menos por ejercicio, RPE objetivo 1 punto menos y RIR 1 más. Las repeticiones, igual.</span></span></label>
+      {(conKg.length > 0 || conEsfuerzo || delTipo) && (
         <div class="pila-xs">
           <span class="peq">Así quedaría</span>
-          <ul class="lista-ejemplo peq secundario">{ejemplo(conKg[0], kgTxt)}{conEsfuerzo && conEsfuerzo !== conKg[0] && ejemplo(conEsfuerzo, esfTxt)}</ul>
+          <ul class="lista-ejemplo peq secundario">{tipo ? ejemplo(delTipo, tipoTxt) : <>{ejemplo(conKg[0], kgTxt)}{conEsfuerzo && conEsfuerzo !== conKg[0] && ejemplo(conEsfuerzo, esfTxt)}</>}</ul>
         </div>
       )}
       {nFijos > 0 && <p class="mini terciario"><Icono n="candado" width="14" height="14" /> {nFijos === 1 ? '1 ejercicio con candado pasa' : `${nFijos} ejercicios con candado pasan`} tal cual, sin estos cambios.</p>}
-      <button class="btn btn-primario btn-grande" onClick={() => alHacer({ n, ...opciones, descargaUltima: descarga })}><Icono n="duplicar" /> {n === 1 ? 'Preparar la semana siguiente' : `Preparar ${n} semanas`}</button>
+      <button class="btn btn-primario btn-grande" onClick={() => alHacer({ n, ...(tipo ? { ...(OPCIONES_DE[tipo] || {}), tipo } : opciones), descargaUltima: descarga })}><Icono n="duplicar" /> {n === 1 ? 'Preparar la semana siguiente' : `Preparar ${n} semanas`}</button>
     </Hoja>
   );
 }

@@ -1450,5 +1450,41 @@
       "1080": "imagenes/esencial/esencial-tecnica-ultima-1080.920ef4e5.webp"
     },
     "color": "#422d70"
+  },
+  "esencial-descarga-ofrecida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-descarga-ofrecida-240.777a4fcc.webp",
+      "720": "imagenes/esencial/esencial-descarga-ofrecida-720.76630b71.webp",
+      "1080": "imagenes/esencial/esencial-descarga-ofrecida-1080.668969c2.webp"
+    },
+    "color": "#422f6e"
+  },
+  "esencial-temporada-corta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-temporada-corta-240.9449a0d2.webp",
+      "720": "imagenes/esencial/esencial-temporada-corta-720.9b205e0d.webp",
+      "1080": "imagenes/esencial/esencial-temporada-corta-1080.14b85ff4.webp"
+    },
+    "color": "#50376d"
+  },
+  "esencial-dias-de-mas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dias-de-mas-240.c14d7d93.webp",
+      "720": "imagenes/esencial/esencial-dias-de-mas-720.48095527.webp",
+      "1080": "imagenes/esencial/esencial-dias-de-mas-1080.8f811992.webp"
+    },
+    "color": "#493274"
   }
 }

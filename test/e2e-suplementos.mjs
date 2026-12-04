@@ -85,16 +85,20 @@ export async function probarSuplementos({ navegador, check, base = 'http://local
     d = p.getByRole('dialog', { name: 'Tus suplementos' });
     await d.waitFor();
     check(/Te lo ha pautado tu coach/.test(await d.textContent()) && await d.getByRole('button', { name: 'Quitar Creatina monohidrato' }).count() === 0, 'en su hoja, el del coach no se puede quitar ni cambiar');
-    await d.getByRole('button', { name: /^Magnesio/ }).click();
-    await d.locator('.suplementos-mios li', { hasText: 'Magnesio' }).waitFor({ timeout: 8000 });
-    check(await d.locator('.suplementos-mios li').count() === 2 && await d.getByRole('button', { name: 'Quitar Magnesio' }).count() === 1, 'añade el suyo de la lista de FBE');
+    // (4/12/2026, capítulo de nutrición, punto 3) la lista, por niveles; el magnesio y la beta-alanina, solo los pauta su coach
+    const tn = (await d.textContent()) || '';
+    check(/Con respaldo/.test(tn) && /Un seguro, si tu dieta deja huecos/.test(tn) && /Prometedores/.test(tn) && await d.getByRole('button', { name: /^Magnesio/ }).count() === 0 && await d.getByRole('button', { name: /^Melatonina/ }).count() === 1,
+      'la lista de FBE, por niveles («Con respaldo», «Un seguro…», «Prometedores»), sin magnesio y con melatonina');
+    await d.getByRole('button', { name: /^Omega-3/ }).click();
+    await d.locator('.suplementos-mios li', { hasText: 'Omega-3' }).waitFor({ timeout: 8000 });
+    check(await d.locator('.suplementos-mios li').count() === 2 && await d.getByRole('button', { name: 'Quitar Omega-3' }).count() === 1, 'añade el suyo de la lista de FBE');
     await axeEn(p, '[role=dialog]', errores, 'hoja de suplementos');
     const hora = d.locator('.suplementos-mios li', { hasText: 'Creatina' }).locator('input[type=time]');
     await hora.fill('08:30');
     await hora.blur();
     await d.getByRole('button', { name: 'Quitar aviso' }).waitFor({ timeout: 8000 });
     check(await hora.inputValue() === '08:30' && /hora de España/.test(await d.textContent()), 'se pone un aviso al móvil a su hora, también en el que le pautó su coach');
-    await d.getByRole('button', { name: 'Quitar Magnesio' }).click();
+    await d.getByRole('button', { name: 'Quitar Omega-3' }).click();
     await p.waitForTimeout(900);
     check(await d.locator('.suplementos-mios li').count() === 1, 'y quita el que añadió él');
     await d.getByRole('button', { name: 'Añadir otro' }).click();

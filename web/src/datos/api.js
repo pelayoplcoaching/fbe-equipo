@@ -2552,7 +2552,7 @@ export function crearApi(backend, opciones = {}) {
     async resumenNutricion(atletaId, hoy = hoyISO(), { entrenaHoy = null } = {}) {
       // 12 semanas: las 8 de la gráfica del gasto, cada una con sus 28 días detrás
       const desde = sumarDias(lunesDe(hoy), -84);
-      const [planes, registros, pesos, entrenos] = await Promise.all([
+      const [planes0, registros, pesos, entrenos] = await Promise.all([
         api.planesNutricion(atletaId),
         api.registrosNutricion(atletaId, desde),
         b.select('pesos', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, order: [['fecha', 'asc']] }).catch(() => []),
@@ -2560,11 +2560,13 @@ export function crearApi(backend, opciones = {}) {
       ]);
       if (entrenaHoy === true) entrenos.add(hoy);
       if (entrenaHoy === false) entrenos.delete(hoy);
+      // (capítulo de nutrición, punto 5) con un plan para perder, los días de más que eligió (o le puso su coach)
+      const planes = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
       const plan = planVigente(planes, hoy);
       const siguiente = planSiguiente(planes, hoy);
       const datos = { registros, pesos };
       // Las kcal que tocaban cada día (para descartar del gasto los días que parecen a medias)
-      const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f))?.kcal ?? null;
+      const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f), f)?.kcal ?? null;
       const gasto = gastoAdaptativo(datos, hoy, { objetivoDe });
       const tend = tendenciaPeso(pesos);
       const pesoKg = tend.length ? tend[tend.length - 1].tendencia : null;
@@ -2577,7 +2579,7 @@ export function crearApi(backend, opciones = {}) {
       return {
         planes, plan, siguiente, registros, pesos, entrenos,
         hoy: registros.find((r) => r.fecha === hoy) || null,
-        objetivoHoy: objetivoDelDia(plan, entrenos.has(hoy)),
+        objetivoHoy: objetivoDelDia(plan, entrenos.has(hoy), hoy),
         semana: semanaNutricion({ registros, planes, entrenos }, lunes, hoy),
         anteriores: [1, 2, 3].map((i) => semanaNutricion({ registros, planes, entrenos }, sumarDias(lunes, -7 * i), hoy)),
         gasto, gastoSemanas: gastoPorSemanas(datos, hoy, 8, { objetivoDe }),
@@ -5142,9 +5144,12 @@ export function crearApi(backend, opciones = {}) {
       let ck = ck0, deEsta = !!ck0?.checkin;
       if (!deEsta) { ck = await api.checkin(atletaId, sumarDias(lunes, -7)).catch(() => null); }
       const fin = sumarDias(lunes, 6);
-      const semanas = bloques.length ? await b.select('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,fecha_inicio,programacion,numero' }).catch(() => []) : [];
+      const semanas = bloques.length ? await b.select('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,bloque_id,fecha_inicio,programacion,numero,foco' }).catch(() => []) : [];
       const todas = semanas.length ? await b.select('sesiones', { in: { semana_id: semanas.map((w) => w.id) }, cols: 'id,semana_id,nombre,tipo,orden,completada,fecha_realizada,duracion_min,rpe_sesion,nota_atleta,cardio_hecho' }).catch(() => []) : [];
       const deLaSemana = new Set(semanas.filter((w) => w.programacion === 'programada' && w.fecha_inicio && lunesDe(w.fecha_inicio) === lunes).map((w) => w.id));
+      // (4/12/2026, capítulo de periodización, punto 12) las semanas seguidas sin descarga de su bloque, hasta esta
+      const baseSem = semanas.find((w) => deLaSemana.has(w.id)) || null;
+      const sinDescargaP = baseSem ? import('../logica/periodo-equipo.js').then((m) => m.semanasSinDescarga({ semanas: semanas.filter((w) => w.bloque_id === baseSem.bloque_id), sesiones: agrupar(todas, 'semana_id') }, baseSem)).catch(() => null) : Promise.resolve(null);
       const cuenta = {};
       for (const x of series) if (x.sesion_id && Number(x.reps) > 0) cuenta[x.sesion_id] = (cuenta[x.sesion_id] || 0) + 1;
       const hechas = todas.filter((x) => x.completada && x.fecha_realizada && x.fecha_realizada >= lunes && x.fecha_realizada <= fin);
@@ -5177,6 +5182,7 @@ export function crearApi(backend, opciones = {}) {
         comparacion: compararSemanas(series, lunes), cortos: quedoCorto(series, pautasSem, lunes),
         // (4/12/2026, capítulo de esfuerzo, punto 19) su esfuerzo de la semana (datos/api-esfuerzo.js, fuera del arranque)
         esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),
+        sinDescarga: await sinDescargaP,
         mensajes: sinLeer.filter((c) => String(c.texto || '').trim() || c.archivo_id).map((c) => ({ id: c.id, texto: String(c.texto || '').trim(), adjunto: !!c.archivo_id, creado_en: c.creado_en })),
         videos: videos.map((v) => ({ id: v.id, poster_ruta: v.poster_ruta || null, ejercicio: ejDeVideo[v.ejercicio_id]?.nombre || null, fecha: v.fecha || null, duracion_seg: v.duracion_seg ?? null, nota_atleta: v.nota_atleta || '' })),
         fotos, carrera: atleta?.carrera ? carreraDeLaSemana(sesiones, planCarrera) : null,
@@ -8136,7 +8142,11 @@ export function crearApi(backend, opciones = {}) {
       // El nombre de cada ejercicio, para el salto de carga (barra, mancuernas, máquina)
       const todas = sesiones.length ? await b.select('sesion_ejercicios', { in: { sesion_id: sesiones.map((x) => x.id) }, cols: 'ejercicio_id' }) : [];
       const ids = unicos(todas.map((x) => x.ejercicio_id));
-      const nombres = ids.length ? Object.fromEntries((await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre' })).map((e) => [e.id, e.nombre])) : {};
+      const ejsCopia = ids.length ? Object.fromEntries((await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre,tipo' })).map((e) => [e.id, e])) : {};
+      const nombres = Object.fromEntries(Object.values(ejsCopia).map((e) => [e.id, e.nombre]));
+      // (4/12/2026, capítulo de periodización, punto 10) con una de las progresiones del bloque de un toque, la suya
+      const tipoProg = progresion.tipo || null;
+      const { pautaSiguiente } = tipoProg ? await import('../logica/bloque-toque.js') : {};
       const paresMusica = [];  // (072) la música de cada sesión, con ella
       for (const s of sesiones) {
         if (sinCarrera && esCarrera(s)) continue;
@@ -8148,7 +8158,8 @@ export function crearApi(backend, opciones = {}) {
           // (series_detalle solo si la base lo tiene: sin la 024, la fila no trae la columna y no se manda)
           const campos = Object.fromEntries(CAMPOS_SE.filter((c) => c !== 'series_detalle' || c in p).map((c) => [c, p[c] ?? null]));
           // (v0.186) los ejercicios con candado pasan tal cual: ni progresan ni se descargan
-          const f = fijos.has(p.ejercicio_id) ? campos : progresarPauta(campos, opciones, { nombre: nombres[p.ejercicio_id] || '', descarga });
+          const f = fijos.has(p.ejercicio_id) ? campos : tipoProg ? pautaSiguiente(campos, { tipo: tipoProg, paso: progresion.paso || 1, ejercicio: ejsCopia[p.ejercicio_id] || {}, descarga })
+            : progresarPauta(campos, opciones, { nombre: nombres[p.ejercicio_id] || '', descarga });
           f.sesion_id = copiaSesion.id;
           return f;
         }));
@@ -8182,13 +8193,14 @@ export function crearApi(backend, opciones = {}) {
       });
     },
     // Preparar varias semanas de un golpe (el mes): cada una sale de la anterior con su progresión, en borrador.
-    // opciones: { n: 1-4, kg, rpe, rir, reps, descargaUltima }. Devuelve las semanas nuevas, en orden.
+    // opciones: { n: 1-4, kg, rpe, rir, reps, descargaUltima, tipo (una progresión del bloque de un toque) }. Devuelve las
+    // semanas nuevas, en orden.
     async prepararSemanas(semanaId, { n = 1, descargaUltima = false, ...progresion } = {}) {
       const total = Math.max(1, Math.min(4, Math.round(Number(n) || 1)));
       const nuevas = [];
       let origen = semanaId;
       for (let i = 1; i <= total; i++) {
-        const nueva = await api.duplicarSemana(origen, { ...progresion, descarga: descargaUltima && i === total });
+        const nueva = await api.duplicarSemana(origen, { ...progresion, paso: i, descarga: descargaUltima && i === total });
         nuevas.push(nueva);
         origen = nueva.id;
       }

@@ -13,6 +13,7 @@ import { sumarAlDia, totalSumado, textoSumado } from '../../logica/alimentos.js'
 import { SiCasiNo } from './Nutricion.jsx';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { perezoso } from '../perezoso.jsx';
+import { TEXTO_MARGEN, mediaSemana, textoMedia } from '../../logica/margen.js';   // (capítulo de nutrición, punto 4)
 // (FBE Esencial, 093) rehacer el plan de comida (su trozo)
 // (v0.252) rehacerlo: con la 105, el cuestionario de nutrición; sin ella, la hoja de la 093 (EsencialComida.jsx decide)
 const HojaRehacerComida = perezoso(() => import('./EsencialComida.jsx'), 'HojaRehacerComida', { mientras: null });
@@ -30,7 +31,8 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   const plan = planVigente(r.planes, dia);
-  const obj = objetivoDelDia(plan, r.entrenos.has(dia));
+  const obj = objetivoDelDia(plan, r.entrenos.has(dia), dia);
+  const lineaMedia = textoMedia(mediaSemana({ registros: r.registros, planes: r.planes, entrenos: r.entrenos, dia }));
   const macros = plan?.modo === 'macros';
   const sinContar = !plan || plan.modo === 'sin_contar';
   // (escáner) lo sumado con productos en esta hoja: se puede quitar; al quitar el último, vuelve lo que había antes
@@ -110,6 +112,13 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
             {macros && <div class="campo"><label for="nut-grasa">Grasa (g)</label><Paso id="nut-grasa" valor={f.grasa_g} paso={5} min={0} max={1000} dec={0} etiqueta="gramos de grasa" alCambiar={(v) => cambiar({ grasa_g: v })} /></div>}
             {plan?.fibra_g != null && <div class="campo"><label for="nut-fibra">Fibra (g)</label><Paso id="nut-fibra" valor={f.fibra_g} paso={1} min={0} max={300} dec={0} etiqueta="gramos de fibra" alCambiar={(v) => cambiar({ fibra_g: v })} /></div>}
           </div>
+          {/* (capítulo de nutrición, punto 4) el margen, a la vista: qué es clavarlo y la media de la semana, que es la que manda */}
+          {obj && (
+            <p class="mini terciario pila-xs" data-margen="">
+              <span>{TEXTO_MARGEN}</span>
+              {lineaMedia && <span data-margen-media="">{lineaMedia}</span>}
+            </p>
+          )}
           {/* (escáner) para quien no cuenta con otra app: el código de barras de lo que ha comido suma a los totales */}
           <button type="button" class="btn btn-peq plano sumar-producto-btn" disabled={ocupado} onClick={() => setProducto(true)}><Icono n="camara" /> Sumar un producto (código de barras)</button>
           {sumados.length > 0 && (

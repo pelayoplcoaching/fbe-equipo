@@ -67,6 +67,7 @@ import { TEXTO_PRIMER_DIA, trasSeriePrimerDia, rpeObjetivoDe } from '../../logic
 import { saltoDe } from '../../logica/motor/lectura.js';
 import { conCortos, CLAVE_ELEGIDO } from '../../logica/descanso-corto.js';
 import { enArranqueSuave, conArranqueSuave, TEXTO_ARRANQUE } from '../../logica/arranque-suave.js';
+import { enTemporada, CLAVE_TEMPORADA } from '../../logica/periodo-esencial.js';
 import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
 import { estadoProgreso, unaMas, claveUnaMas, LINEA_UNA_MAS } from '../../logica/progresar.js';
 import { ChipEstado, PistaProgresar } from './Progresar.jsx';
@@ -404,6 +405,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // pauta no cambia; la sesión le pone la nota de la técnica las dos semanas que dura
   const tecArbolOn = esPorSuCuenta(atleta) && !propio && encendido('arbol_tecnica', previaDemo);
   const atascos = useCarga(() => (tecArbolOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'atasco')).catch(() => ({})) : Promise.resolve(null)), [tecArbolOn, atleta.id]);
+  const tempOn = esPorSuCuenta(atleta) && !propio && encendido('temporada_corta', previaDemo);
+  const periodoEst = useCarga(() => (tempOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'periodo')).catch(() => ({})) : Promise.resolve(null)), [tempOn, atleta.id]);
   // (v0.260, C3, P: 'plan_minimo') con el plan mínimo en marcha: lo principal, con 2 series (o, ese día, «Entrenar normal»)
   const pmOn = esPorSuCuenta(atleta) && !propio && encendido('plan_minimo', previaDemo);
   const notasPm = useCarga(() => (pmOn ? import('../../datos/api-constancia.js').then((m) => m.notasConstancia(backend, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta.id, pmOn], { recuerdo: `constancia-notas:${atleta.id}` });
@@ -521,7 +524,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // (27/11) en una semana de vuelta tras un parón, «Regular» no quita otra serie (la nota de la semana dice si lo es)
   const deVuelta = esSemanaDeVuelta(semana?.nota_coach);
   const propDia = unToque && !sesion.completada && prep?.asi === true ? propuestaDelDia(prep, enOrdenHoy, { vuelta: deVuelta }) : null;
-  const planMin = pmOn ? planMinimoDe({ notas: notasPm.datos?.planMinimo || [], hoy: hoyISO() }) : null;
+  // (4/12/2026, capítulo de periodización, punto 7, P: 'temporada_corta') en una temporada con menos tiempo, su plan mínimo
+  const tempo = tempOn ? periodoEst.datos?.[CLAVE_TEMPORADA] || null : null;
+  const planMin = (pmOn ? planMinimoDe({ notas: notasPm.datos?.planMinimo || [], hoy: hoyISO() }) : null)
+    || (tempo && enTemporada(tempo, hoyISO()) ? { desde: String(tempo.desde).slice(0, 10), hasta: String(tempo.hasta).slice(0, 10), semana: 1, temporada: true } : null);
   const propPm = planMin && !pmNormal && !sesion.completada ? propuestaPlanMinimo(enOrdenHoy) : null;
   const ejercicios = conAjusteDolor(aplicarPropuesta(enOrdenHoy, propPm || propDia, hechas), sesion.completada ? null : dolorSes?.ajustes);
   const ejerciciosPorId = { ...det.datos.ejerciciosPorId, ...extra.ejercicios };

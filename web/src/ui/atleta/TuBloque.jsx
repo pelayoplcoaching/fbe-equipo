@@ -2,6 +2,10 @@ import { useApp, useCarga, Icono, Hoja, Siluetas, Vacio, ErrorCaja, useAncho, us
 import { NOMBRE_FOCO, num } from '../../logica/calculos.js';
 import { rangoSemana } from '../../logica/fechas.js';
 import { pesoTxt } from '../../logica/unidades.js';
+import { perezoso } from '../perezoso.jsx';
+
+// (capítulo de periodización, entrega 3, decisión E) su plan del año, si su coach se lo ha puesto (con la 126)
+const TuPlan = perezoso(() => import('./TuPlan.jsx'), 'TuPlan', { mientras: null });
 
 const ESTADO = { hecha: 'Hecha', pasada: 'Pasada', actual: 'Esta semana', siguiente: 'Publicada', por_publicar: 'Por publicar' };
 
@@ -23,6 +27,7 @@ export function HojaBloque({ alCerrar, abrirSesion, atletaId = null, titulo = 'T
             Bloque {v.bloque.numero}{v.bloque.foco ? `, ${NOMBRE_FOCO[v.bloque.foco]?.toLowerCase() || ''}` : ''}: {v.semanas.length} {v.semanas.length === 1 ? 'semana' : 'semanas'}
             {v.total ? `, ${v.hechas} de ${v.total} sesiones hechas` : ''}{v.porPublicar ? `. ${v.porPublicar === 1 ? 'Una semana está' : `${v.porPublicar} semanas están`} por publicar: ${sinCoach ? 'la app' : 'tu coach'} la${v.porPublicar === 1 ? '' : 's'} prepara con lo que vas haciendo.` : '.'}
           </p>
+          {!sinCoach && <TuPlan />}
           <ol class="bloque-semanas">
             {v.semanas.map((w) => (
               <li key={w.numero} class={`bloque-semana ${w.estado}`}>

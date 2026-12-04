@@ -43,10 +43,10 @@ export function SuplementosCoach({ atleta }) {
       {f && (
         <Hoja titulo={f.id ? 'Cambiar suplemento' : 'Pautar suplemento'} alCerrar={() => { setF(null); setError(null); }}>
           <form class="pila" onSubmit={guardar} noValidate>
-            {!f.id && porAnadir(activos).length > 0 && (
+            {!f.id && porAnadir(activos, { coach: true }).length > 0 && (
               <div class="campo"><span class="etq" id="sc-lista">De la lista de FBE</span>
                 <div class="selector-chips" role="group" aria-labelledby="sc-lista">
-                  {porAnadir(activos).map((x) => <button type="button" key={x.clave} aria-pressed={f.clave === x.clave ? 'true' : 'false'} onClick={() => setF({ ...f, clave: x.clave, nombre: x.nombre, dosis: x.dosis, momento: x.momento })}>{x.nombre}</button>)}
+                  {porAnadir(activos, { coach: true }).map((x) => <button type="button" key={x.clave} title={x.nota || undefined} aria-pressed={f.clave === x.clave ? 'true' : 'false'} onClick={() => setF({ ...f, clave: x.clave, nombre: x.nombre, dosis: x.dosis, momento: x.momento })}>{x.nombre}</button>)}
                 </div></div>
             )}
             <div class="campo"><label for="sc-nombre">Nombre</label><input id="sc-nombre" class="entrada" maxLength={MAX_NOMBRE} value={f.nombre} onInput={(e) => setF({ ...f, nombre: e.currentTarget.value, clave: null })} /></div>

@@ -50,7 +50,7 @@ const DEFECTOS = {
   invitaciones: () => ({ creada_en: ahora(), usada_en: null }),
   consentimientos: () => ({ aceptado_en: ahora(), revocado_en: null }),
   ejercicios: () => ({ grupos_musculares: [], activo: true, variante: null, video_url: null, instrucciones: null, errores: null, alternativas: [], tipo: [], rango_reps: null, creado_en: ahora() }),
-  bloques: () => ({ es_plantilla: false, estado: 'planificado', atleta_id: null, numero: null, foco: null, objetivo: null, objetivo_logrado: null, descripcion: null, fecha_inicio: null, fecha_fin: null, creado_en: ahora() }),
+  bloques: () => ({ es_plantilla: false, estado: 'planificado', atleta_id: null, numero: null, foco: null, objetivo: null, objetivo_logrado: null, descripcion: null, fecha_inicio: null, fecha_fin: null, fase_id: null, creado_en: ahora() }),
   semanas: () => ({ programacion: 'no_iniciada', foco: null, fecha_inicio: null, nota_coach: null, propuesta_motor: null }),
   sesiones: () => ({ tipo: 'fuerza', completada: false, intencion: null, dinamica: null, fecha_realizada: null, nota_atleta: null, duracion_min: null, rpe_sesion: null, revisada_en: null, preparacion: null, dia_previsto: null, cardio: null, cardio_hecho: null }),
   sesion_ejercicios: () => ({ prioridad: 'media', superserie: null, reps_min: null, reps_max: null, rir_objetivo: null, rpe_objetivo: null, carga_sugerida_kg: null, descanso_seg: null, tempo: null, notas_coach: null, variante: null, backoff_pct: null, series_detalle: null }),
@@ -125,6 +125,9 @@ const DEFECTOS = {
   referencia_permisos: () => ({ puesto_en: ahora() }),
   // Migración 123: lo que el árbol de FBE Esencial recuerda de cada atleta (una fila por atleta y clave)
   esencial_arbol: () => ({ valor: {}, actualizado_en: ahora() }),
+  // Migración 126: el plan del año de FBE Equipo (sus fases y su fecha clave)
+  plan_fases: () => ({ nota: null, creada_en: ahora() }),
+  plan_fecha_clave: () => ({ actualizado_en: ahora() }),
   recetas_atleta: () => ({ factor: 1, orden: 0, nota: null, favorita: false, cambio_pedido_en: null, cambio_nota: null, creada_en: ahora() }),
   comidas_atleta: () => ({ tomas: ['desayuno', 'comida', 'merienda', 'cena'], opcional: null, actualizado_en: ahora() }),
   // Migración 023: los días sin su comida opcional
@@ -173,7 +176,7 @@ const CASCADA = {
     ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
     ['recordatorios_tecnica', 'atleta_id'], ['video_autoevaluacion', 'atleta_id'], ['revisiones_semanales', 'atleta_id'],
     ['integraciones', 'atleta_id'], ['salud_diaria', 'atleta_id'], ['contacto_atleta', 'atleta_id'], ['salud_copias', 'atleta_id'],
-    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id']],
+    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id']],
   // Como la 035: la corrección se va con su vídeo; la lista de puntos clave, con su ejercicio
   archivos: [['video_revisiones', 'archivo_id'], ['video_autoevaluacion', 'archivo_id']],
   guias: [['fichas_ejercicio', 'guia_id']],
@@ -200,7 +203,7 @@ const CASCADA = {
   sesion_ejercicios: [['series', 'sesion_ejercicio_id']],
 };
 // Al borrar estas filas, los comentarios se quedan sin el enlace (on delete set null)
-const ANULAR = { objetivos: [['objetivos_propuestos', 'objetivo_id']], comentarios: [['comentarios', 'responde_a']], comunidad_retos: [['comunidad_posts', 'reto_id'], ['comunidad_retos_propuestas', 'reto_id']], sesiones: [['comunidad_posts', 'sesion_id'], ['dolor_registros', 'sesion_id']], comunidad_posts: [['comunidad_reportes', 'post_id']], comunidad_comentarios: [['comunidad_reportes', 'comentario_id'], ['comunidad_comentarios', 'responde_a'], ['comunidad_posts', 'mejor_comentario'], ['comunidad_preguntas', 'comentario_id'], ['comunidad_posts', 'comentario_fijado']], recetas: [['menu_comidas', 'receta_id'], ['comunidad_posts', 'receta_id']], checkins: [['comentarios', 'checkin_id']], archivos: [['comentarios', 'archivo_id'], ['tareas', 'archivo_id'], ['archivos', 'repite_de'], ['video_revisiones', 'voz_archivo_id'], ['recordatorios_tecnica', 'archivo_id'], ['comentarios', 'video_respuesta_id'], ['archivos', 'angulo_de']], ejercicios: [['objetivos', 'ejercicio_id'], ['objetivos_propuestos', 'ejercicio_id'], ['tareas', 'ejercicio_id'], ['tareas_plantillas', 'ejercicio_id']], sesion_ejercicios: [['archivos', 'sesion_ejercicio_id'], ['novedades', 'ejercicio_id']] };
+const ANULAR = { plan_fases: [['bloques', 'fase_id']], objetivos: [['objetivos_propuestos', 'objetivo_id']], comentarios: [['comentarios', 'responde_a']], comunidad_retos: [['comunidad_posts', 'reto_id'], ['comunidad_retos_propuestas', 'reto_id']], sesiones: [['comunidad_posts', 'sesion_id'], ['dolor_registros', 'sesion_id']], comunidad_posts: [['comunidad_reportes', 'post_id']], comunidad_comentarios: [['comunidad_reportes', 'comentario_id'], ['comunidad_comentarios', 'responde_a'], ['comunidad_posts', 'mejor_comentario'], ['comunidad_preguntas', 'comentario_id'], ['comunidad_posts', 'comentario_fijado']], recetas: [['menu_comidas', 'receta_id'], ['comunidad_posts', 'receta_id']], checkins: [['comentarios', 'checkin_id']], archivos: [['comentarios', 'archivo_id'], ['tareas', 'archivo_id'], ['archivos', 'repite_de'], ['video_revisiones', 'voz_archivo_id'], ['recordatorios_tecnica', 'archivo_id'], ['comentarios', 'video_respuesta_id'], ['archivos', 'angulo_de']], ejercicios: [['objetivos', 'ejercicio_id'], ['objetivos_propuestos', 'ejercicio_id'], ['tareas', 'ejercicio_id'], ['tareas_plantillas', 'ejercicio_id']], sesion_ejercicios: [['archivos', 'sesion_ejercicio_id'], ['novedades', 'ejercicio_id']] };
 
 const cumple = (fila, f = {}) => {
   for (const [k, v] of Object.entries(f.eq || {})) if ((fila[k] ?? null) !== v) return false;
@@ -215,7 +218,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -463,6 +466,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     referencia_permisos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     // Como la 123: cada atleta, lo suyo; el coach, todo
     esencial_arbol: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    // Como la 126: las fases, solo el coach (el atleta las ve sin notas con plan_anual_mio); la fecha clave, también él
+    plan_fases: () => esCoach(),
+    plan_fecha_clave: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     // Como la 059: el canal, los atletas si está activo; lo visto, cada atleta lo suyo y el coach todo
     youtube_canal: (x) => esCoach() || (!!miAtletaId() && x.activo !== false),
     videos_vistos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
@@ -1364,6 +1370,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       && (f.umbral == null || (Array.isArray(f.umbral) && f.umbral.length >= 1 && f.umbral.length <= 2 && f.umbral.every((x) => x >= 120 && x <= 900)))
       && (f.fases == null || fasesValidas(f.fases)) && (f.plan_inicio == null || new Date(`${f.plan_inicio}T12:00:00Z`).getUTCDay() === 1)
       && (f.test_tipo == null || ['friel30', 'campo', 'laboratorio', 'estimado'].includes(f.test_tipo)),
+    // Como la 126
+    plan_fases: (f) => ['musculo', 'fuerza', 'definicion', 'mantenimiento', 'prueba', 'transicion', 'especializacion', 'otra'].includes(f.tipo)
+      && String(f.nombre || '').trim().length >= 1 && String(f.nombre).trim().length <= 60 && esFecha(f.desde) && esFecha(f.hasta) && f.hasta >= f.desde
+      && (Date.parse(`${f.hasta}T12:00:00Z`) - Date.parse(`${f.desde}T12:00:00Z`)) / 864e5 <= 371 && (f.nota == null || String(f.nota).length <= 600),
+    plan_fecha_clave: (f) => esFecha(f.fecha) && String(f.que || '').trim().length >= 1 && String(f.que).trim().length <= 60,
     carrera_eventos: (f) => !!String(f.nombre || '').trim() && String(f.nombre).length <= 80 && !!f.fecha && ['A', 'B', 'C'].includes(f.prioridad) && ['va', 'entreno', 'no', 'pendiente'].includes(f.decision)
       && (f.distancia_km == null || (n(f.distancia_km) > 0 && n(f.distancia_km) <= 400)),
     carrera_semanas: (f) => new Date(`${f.lunes}T12:00:00Z`).getUTCDay() === 1 && semanaPlanValida(f) && (f.ab == null || ['A', 'B'].includes(f.ab))
@@ -1550,7 +1561,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const libroValido = (l) => l == null || (typeof l === 'object' && !Array.isArray(l) && Object.entries(l).every(([k, v]) => CLAVES_LIBRO.includes(k)
     && (k === 'medidas' ? Array.isArray(v) && v.length <= 40 && v.every((m) => m === null || (typeof m === 'string' && m.trim().length >= 1 && m.length <= 60))
       : typeof v === 'string' && v.trim().length >= 1 && v.length <= (['descripcion', 'nota', 'encaje'].includes(k) ? 1200 : 80))));
-  const soloCoach = (t) => { if (['esencial_ajustes', 'esencial_contactos', 'nutricion_perfiles', 'nutricion_revisiones', 'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'pausas', 'novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'youtube_canal', 'videos_vistos'].includes(t) && !esCoach()) throw new Error('new row violates row-level security policy'); };
+  const soloCoach = (t) => { if (['plan_fases', 'plan_fecha_clave', 'esencial_ajustes', 'esencial_contactos', 'nutricion_perfiles', 'nutricion_revisiones', 'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'pausas', 'novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'youtube_canal', 'videos_vistos'].includes(t) && !esCoach()) throw new Error('new row violates row-level security policy'); };
   // Como la 035 (archivo_enlaces): la serie, de un ejercicio de una sesión de ese atleta; la repetición, de un vídeo suyo
   // (si el coach lo pasa a otro atleta, la serie y la repetición que no son de ese atleta se quitan)
   function comprobarEnlaces(f, antes = null) {
@@ -4673,6 +4684,15 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (094) FBE Esencial: la alternativa para siempre (como en la base)
       // (099) FBE Esencial: el catálogo de rutinas y elegir una, como en la base
       // (migración 100) las dudas del directo que Pelayo ha contestado y hecho públicas, sin quién preguntó
+      // (126) el plan del año del atleta que llama: sus fases (sin las notas del coach) y su fecha clave
+      if (nombre === 'plan_anual_mio') {
+        const yo = miAtletaId();
+        const fases = tabla('plan_fases').filter((f) => yo && f.atleta_id === yo)
+          .sort((a, b) => String(a.desde).localeCompare(String(b.desde)) || String(a.creada_en).localeCompare(String(b.creada_en)))
+          .map(({ id, tipo, nombre: n, desde, hasta }) => ({ id, tipo, nombre: n, desde, hasta }));
+        const c = tabla('plan_fecha_clave').find((x) => yo && x.atleta_id === yo);
+        return copia({ fases, clave: c ? { fecha: c.fecha, que: c.que } : null });
+      }
       if (nombre === 'esencial_respuestas_publicas') {
         const yo = tabla('atletas').find((x) => x.id === miAtletaId());
         if (!esCoach() && yo?.modalidad !== 'por_su_cuenta') return [];

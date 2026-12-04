@@ -13,8 +13,8 @@ check(f?.numero === 23 && f.titulo === 'El plan a meses vista' && f.pasos.length
 check(/^Entrenar bien es repetir semanas buenas\./.test(f.idea) && /^Piensa en tres tamaños\./.test(f.pasos[0].texto) && /^Pon primero lo que más te importa/.test(f.pasos[3].texto)
   && /en músculo no se ve diferencia/.test(f.porque.texto) && f.pregunta.p === 'Mi vida no es regular: ¿me sirve un plan?' && /como un mapa y no como un contrato/.test(f.pregunta.r), 'con los textos aprobados');
 check(f.fuentes.join() === 'moesgaard2022' && FUENTES.moesgaard2022[1] === '35044672' && FUENTES.coleman2024[1] === '38274324', 'su fuente, con su PMID (y la de la semana sin entrenar, en la ficha 4)');
-check(SEMANAS_EQUIPO[11].join() === 'avanzadas,plan' && ORDEN[ORDEN.length - 1] === 'plan', 'la última: en FBE Equipo, en la semana 12 con «Técnicas avanzadas»; en FBE Esencial, detrás de ella');
-check(/'plan', 12\]/.test(readFileSync(new URL('../web/src/ui/Conceptos.jsx', import.meta.url), 'utf8')) && /Veinticuatro fichas/.test(readFileSync(new URL('../web/src/ui/Conceptos.jsx', import.meta.url), 'utf8')), 'con su aviso «Nuevo en Aprende» (y «Veinticuatro fichas»)');
+check(SEMANAS_EQUIPO[11].join() === 'avanzadas,plan' && ORDEN[ORDEN.indexOf('avanzadas') + 1] === 'plan', 'en FBE Equipo, en la semana 12 con «Técnicas avanzadas»; en FBE Esencial, detrás de ella');
+check(/'plan', 12\]/.test(readFileSync(new URL('../web/src/ui/Conceptos.jsx', import.meta.url), 'utf8')) && /(Veinticuatro|Veintiséis) fichas/.test(readFileSync(new URL('../web/src/ui/Conceptos.jsx', import.meta.url), 'utf8')), 'con su aviso «Nuevo en Aprende» (y el total de fichas al día)');
 
 console.log('\nLa ficha 4, completada (punto 2)');
 const d = conceptoDe('descarga');

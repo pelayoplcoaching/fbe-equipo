@@ -118,9 +118,13 @@ import { readFileSync } from 'node:fs';
 // (y 1787 KB, 611 comprimido, el 4/12/2026, con el capítulo de periodización: «Dónde estás» («Semana 5 de 8 · Volumen ·
 // descarga en la semana 8») sustituye a la semana y el foco en la tarjeta de Hoy, que se pinta al abrir; unos 1.000 bytes.
 // Lo de carga, descansos y técnicas avanzadas va todo en sus trozos)
+// (y 1790 KB, 612 comprimido, y 933 de estilos, el 4/12/2026, con el capítulo de nutrición, cardio y suplementos: el
+// catálogo de suplementos crece (los niveles de cada uno y dos nuevos, unos 1.300 bytes) y lo usa la tarjeta de
+// suplementos de Hoy, que se pinta al abrir; los días de más cambian el objetivo de cada día en el resumen de nutrición
+// (unos 800) y el aviso de intervalos va con el cardio (unos 500). Los estilos, las fases del plan del año en la revisión)
 const PRESUPUESTO = {
-  js: { crudo: 1787, gz: 611 },
-  css: { crudo: 931, gz: 165 },
+  js: { crudo: 1790, gz: 612 },
+  css: { crudo: 933, gz: 165 },
 };
 
 let ok = 0, fallos = 0;

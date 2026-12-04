@@ -191,7 +191,16 @@ export const APAGADO = new Set([
   // (4/12/2026, capítulo de técnicas avanzadas, punto 12, decisión C) atascado en una máquina o un ejercicio pequeño, a quien
   // lleva más de un año y más de 24 semanas en el plan: el segundo peldaño, una técnica en la última serie dos semanas en vez
   // de una serie más. Cambia su entrenamiento: apagado hasta que Pelayo lo encienda
-  'arbol_tecnica']);
+  'arbol_tecnica',
+  // (4/12/2026, capítulo de periodización, punto 4, decisión A) a las ocho semanas seguidas apretando, la app le ofrece una
+  // semana suave (decide él; nunca en su primer año). Apagado hasta que Pelayo lo encienda
+  'descarga_ofrecida',
+  // (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»: de una fecha a otra, su plan
+  // mínimo sin pedirlo cada lunes. Cambia su entrenamiento: apagado hasta que Pelayo lo pruebe
+  'temporada_corta',
+  // (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa: cambia cómo come
+  // cada día (no la media). Apagado hasta que Pelayo lo encienda
+  'dias_mas']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)
@@ -290,6 +299,8 @@ export const NECESITAS = [
   ['dias', 'Cambiar mis días', 'calendario', 'accion:dias', 'plan'],
   ['rutina', 'Cambiar de rutina', 'plantillas', 'accion:rutina', 'plan'],
   ['suave', 'Necesito una semana suave', 'pausa', 'accion:suave', 'suave'],
+  // (4/12/2026, capítulo de periodización, punto 7, P: 'temporada_corta') unas fechas con su plan mínimo, sin pedirlo cada lunes
+  ['temporada', 'Viene una temporada con menos tiempo', 'reloj', 'accion:temporada', 'temporada_corta'],
   ['objetivo', 'Ponerme un objetivo', 'diana', 'accion:objetivo', 'notas'],
   ['plan', 'Entender mi plan', 'biblioteca', 'accion:plan', 'plan'],
   // (v0.255) sus pruebas (silla, equilibrio, cintura y altura…): solo con la 108, que es donde se guardan

@@ -19,6 +19,7 @@ import IMAGENES_RUTINAS from '../../datos/imagenes-rutinas.json';
 import { Arte } from './EsencialArte.jsx';
 import { CasillaCasa } from './CasillaCasa.jsx';
 import { SesionesCortas } from './EsencialCortas.jsx';
+import { QueAhora, FinEspecial, TemporadaCorta, usePreviaPeriodo } from './EsencialPeriodo.jsx';   // (capítulo de periodización, entrega 4)
 import { encendido } from '../../logica/esencial-respuestas.js';
 
 // Las ilustraciones de las rutinas: su lista llega con este trozo (no con lo que se descarga al abrir la app)
@@ -442,6 +443,7 @@ function Confirmar({ r, av, s, c, p, cima, estancados, reatascado = false, tempo
 // su plan por empezar). cuestionario: su fila, si ya está cargada (si no, se pide).
 export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma = null, enHoy = false }) {
   const { api, atleta, aviso } = useApp();
+  const previa = usePreviaPeriodo();
   const hoy = hoyISO();
   const s = situacionRutina(p, hoy);
   const nSemanas = (p?.semanas || []).length;
@@ -504,7 +506,13 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
           <span class="rut-despues-t">{s.modo === 'primeras' ? 'Después de tus cuatro primeras semanas' : `Desde el lunes ${sinLunes(s.lunes)}`}: <strong>{despues.titulo}</strong></span>
         </p>
       )}
-      {texto && <p class="peq secundario">{texto}</p>}
+      {/* (4/12/2026, capítulo de periodización, puntos 5 y 6) a las 12 semanas, «¿Y ahora qué?»; con una especialización, su final */}
+      {s.modo === 'cambio' && actual && !temporada && actual.familia !== 'esp' && s.semanas >= SEMANAS_RUTINA
+        ? <QueAhora s={s} estancados={estancados} cuestionario={cuestionario} rutina={actual.titulo || titulo} elegir={elegir} abrir={(n) => setHoja(n ? { ficha: n } : {})} siNo={texto && <p class="peq secundario">{texto}</p>} />
+        : texto && <p class="peq secundario">{texto}</p>}
+      {s.modo === 'cambio' && actual?.familia === 'esp' && <FinEspecial s={s} actual={actual} anterior={(() => { const n = estado.datos.anterior || s.anterior; const r = n && rutinaDe(n); return r && r.familia !== 'esp' ? r : null; })()} elegir={elegir} abrir={(n) => setHoja(n ? { ficha: n } : {})} />}
+      {/* (punto 7, P: 'temporada_corta') la temporada con menos tiempo: mientras dura y al acabar */}
+      {s.modo !== 'primeras' && encendido('temporada_corta', previa) && <TemporadaCorta rutina={actual?.titulo || titulo} />}
       {error && <p class="error" role="alert">{error}</p>}
       <div class="fila-envolver">
         {s.modo === 'primeras' && s.marcas && <button type="button" class={`btn btn-peq ${despues ? '' : 'btn-primario'}`} onClick={() => setHoja({})}>{despues ? 'Elegir otra' : 'Elegir mi siguiente rutina'}</button>}

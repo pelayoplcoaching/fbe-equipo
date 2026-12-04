@@ -6,6 +6,8 @@ import { useState } from 'preact/hooks';
 import { PERFILES, PERFILES_ELEGIBLES, perfilDeNivel, VALORES_RPE_SUBE, VALORES_BAJA, TIPOS_RANGO, DE_PARTIDA, MODELOS_DISPONIBLES, NOMBRE_MODELO,
   VALORES_MANCUERNAS, reglasDeAtleta, conReglasDeAtleta, reglaDeEjercicio, conReglaDeEjercicio, resumenGuardadas, hayGuardadas, tieneRegla } from '../../logica/motor/index.js';
 import { num } from '../../logica/calculos.js';
+import { TIPOS_DESCARGA } from '../../logica/motor/reglas.js';
+import { NOMBRE_DESCARGA } from '../../logica/motor/semana.js';
 
 const soloCifras = (v) => v.replace(/[^0-9]/g, '');
 // Las filas de la hoja (.carga-sug) dejan todos sus <input> en 20 px, pensando en la casilla: a los de la regla se
@@ -30,7 +32,7 @@ export function ReglasAtleta({ nombre, nivel, guardadas, ocupado, alGuardar }) {
   const inicial = () => {
     const a = reglasDeAtleta(guardadas);
     return { perfil: a.perfil || '', rpeSube: a.rpeSube == null ? '' : String(a.rpeSube), rangos: Object.fromEntries(TIPOS_RANGO.map(([t]) => [t, (a.rangos[t] || ['', '']).map(String)])),
-      bajaAlSubir: a.bajaAlSubir == null ? '' : String(a.bajaAlSubir), rangoTop: (a.rangoTop || ['', '']).map(String), rpeSubeTop: a.rpeSubeTop == null ? '' : String(a.rpeSubeTop), sinDescarga: !!a.sinDescarga, mancuernas: a.mancuernas == null ? '' : String(a.mancuernas) };
+      bajaAlSubir: a.bajaAlSubir == null ? '' : String(a.bajaAlSubir), rangoTop: (a.rangoTop || ['', '']).map(String), rpeSubeTop: a.rpeSubeTop == null ? '' : String(a.rpeSubeTop), tipoDescarga: a.tipoDescarga || '', sinDescarga: !!a.sinDescarga, mancuernas: a.mancuernas == null ? '' : String(a.mancuernas) };
   };
   const [abierto, setAbierto] = useState(false);
   const [f, setF] = useState(inicial);
@@ -110,6 +112,15 @@ export function ReglasAtleta({ nombre, nivel, guardadas, ocupado, alGuardar }) {
             <label for="fbe-rpe-top" class="mini">La top suma una repetición hasta</label>
             <SelectorRpe id="fbe-rpe-top" valor={f.rpeSubeTop} alCambiar={(v) => setF({ ...f, rpeSubeTop: v })} />
             <span class="ayuda">Vacío: como el resto de sus series. Vale para los básicos con la primera serie más pesada (top y series de apoyo); las de apoyo siguen igual salvo que vayan fáciles.</span>
+          </div>
+          {/* (4/12/2026, capítulo de periodización, punto 13) el tipo de descarga de este atleta, con «A su aire» */}
+          <div class="campo">
+            <label for="fbe-tipo-descarga">Tipo de descarga</label>
+            <select id="fbe-tipo-descarga" class="selector" value={f.tipoDescarga || ''} onChange={(e) => setF({ ...f, tipoDescarga: e.currentTarget.value })}>
+              <option value="">La de siempre</option>
+              {TIPOS_DESCARGA.map((t) => <option key={t} value={t}>{t === 'fbe' ? 'FBE' : `${NOMBRE_DESCARGA[t].charAt(0).toUpperCase()}${NOMBRE_DESCARGA[t].slice(1)}`}</option>)}
+            </select>
+            {f.tipoDescarga === 'aire' && <span class="ayuda">Una serie menos en cada ejercicio, RPE 6-7 y sin kilos pautados: el atleta elige el peso y, si un ejercicio le pesa, su alternativa. Para quien ya sabe regularse.</span>}
           </div>
           <label class="casilla"><input type="checkbox" checked={f.sinDescarga} onChange={(e) => setF({ ...f, sinDescarga: e.currentTarget.checked })} /> <span>Sin descarga por señales (solo cuando yo ponga una semana de descarga)</span></label>
           {errores.length > 0 && <p class="error" role="alert">{errores.join('. ')}.</p>}

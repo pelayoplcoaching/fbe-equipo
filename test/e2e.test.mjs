@@ -2359,6 +2359,8 @@ if (parte(PRINCIPAL)) try {
   check((await hojaCambio.locator('#pn-motivo').inputValue()).startsWith('Ajuste: gastas'), 'el ajuste sugerido abre el plan ya cambiado, con el motivo escrito para Ana');
   await hojaCambio.getByRole('button', { name: /^Guardar/ }).click();
   await p.locator('.toast', { hasText: /Plan guardado/ }).waitFor();
+  // (el aviso sale antes de volver a leer el resumen, que con un plan para perder mira también sus días de más: se espera a la lista)
+  if (new Date().getDay() !== 1) await p.locator('.version-plan', { hasText: '(próximo)' }).first().waitFor({ timeout: 8000 }).catch(() => {});
   check(new Date().getDay() === 1 || await p.locator('.version-plan', { hasText: '(próximo)' }).count() === 1, 'y se guarda como una versión nueva que empieza el lunes');
 
   // v0.12: notificaciones (en la demo no se envían, pero se eligen igual)
@@ -7537,6 +7539,24 @@ if (parte('periodización: dónde estás')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ periodización: dónde estás:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 2) el bloque de un toque y «N semanas sin descarga»
+if (parte('periodización en FBE Equipo')) try {
+  const { probarPeriodizacion2 } = await import('./e2e-periodizacion-2.mjs');
+  await probarPeriodizacion2({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 4) la temporada con menos tiempo en FBE Esencial (vista previa)
+if (parte('periodización en FBE Esencial')) try {
+  const { probarPeriodizacionEsencial } = await import('./e2e-periodizacion-esencial.mjs');
+  await probarPeriodizacionEsencial({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

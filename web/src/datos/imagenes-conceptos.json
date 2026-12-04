@@ -1438,5 +1438,185 @@
       "1080": "imagenes/conceptos/concepto-plan-vida-1080.0fed1f32.webp"
     },
     "color": "#3b2969"
+  },
+  "concepto-plan-fases": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-fases-240.a976f707.webp",
+      "720": "imagenes/conceptos/concepto-plan-fases-720.83a556b7.webp",
+      "1080": "imagenes/conceptos/concepto-plan-fases-1080.c8f6df98.webp"
+    },
+    "color": "#402b66"
+  },
+  "concepto-comer": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-240.9e27a603.webp",
+      "720": "imagenes/conceptos/concepto-comer-720.6576257b.webp",
+      "1080": "imagenes/conceptos/concepto-comer-1080.6d1ecb53.webp"
+    },
+    "color": "#40336b"
+  },
+  "concepto-comer-energia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-energia-240.619941e3.webp",
+      "720": "imagenes/conceptos/concepto-comer-energia-720.68d73433.webp",
+      "1080": "imagenes/conceptos/concepto-comer-energia-1080.6f4c0431.webp"
+    },
+    "color": "#3a2b65"
+  },
+  "concepto-comer-proteina": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-proteina-240.9e6e9936.webp",
+      "720": "imagenes/conceptos/concepto-comer-proteina-720.0f6dfba0.webp",
+      "1080": "imagenes/conceptos/concepto-comer-proteina-1080.97740833.webp"
+    },
+    "color": "#3f315f"
+  },
+  "concepto-comer-bascula": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-bascula-240.7f545eb2.webp",
+      "720": "imagenes/conceptos/concepto-comer-bascula-720.ad8b40e1.webp",
+      "1080": "imagenes/conceptos/concepto-comer-bascula-1080.18861697.webp"
+    },
+    "color": "#392b5c"
+  },
+  "concepto-comer-flexible": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-flexible-240.76258731.webp",
+      "720": "imagenes/conceptos/concepto-comer-flexible-720.896a198f.webp",
+      "1080": "imagenes/conceptos/concepto-comer-flexible-1080.ad9a43c6.webp"
+    },
+    "color": "#44346d"
+  },
+  "concepto-comer-porque": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-porque-240.1fa2f97e.webp",
+      "720": "imagenes/conceptos/concepto-comer-porque-720.af0a38d4.webp",
+      "1080": "imagenes/conceptos/concepto-comer-porque-1080.c1ada8ea.webp"
+    },
+    "color": "#45336e"
+  },
+  "concepto-comer-hora": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-comer-hora-240.5c7d4027.webp",
+      "720": "imagenes/conceptos/concepto-comer-hora-720.92f46d12.webp",
+      "1080": "imagenes/conceptos/concepto-comer-hora-1080.b75f3160.webp"
+    },
+    "color": "#463571"
+  },
+  "concepto-cardio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-cardio-240.ce4899e9.webp",
+      "720": "imagenes/conceptos/concepto-cardio-720.57b55251.webp",
+      "1080": "imagenes/conceptos/concepto-cardio-1080.a7467221.webp"
+    },
+    "color": "#433170"
+  },
+  "concepto-cardio-salud": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-cardio-salud-240.3fd07630.webp",
+      "720": "imagenes/conceptos/concepto-cardio-salud-720.c230c96e.webp",
+      "1080": "imagenes/conceptos/concepto-cardio-salud-1080.d6ab723a.webp"
+    },
+    "color": "#433071"
+  },
+  "concepto-cardio-cuando": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-cardio-cuando-240.b79e331e.webp",
+      "720": "imagenes/conceptos/concepto-cardio-cuando-720.998ed486.webp",
+      "1080": "imagenes/conceptos/concepto-cardio-cuando-1080.a5b76c1c.webp"
+    },
+    "color": "#443176"
+  },
+  "concepto-suplementos-lista": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-suplementos-lista-240.4633830c.webp",
+      "720": "imagenes/conceptos/concepto-suplementos-lista-720.2fc6fe91.webp",
+      "1080": "imagenes/conceptos/concepto-suplementos-lista-1080.35741c68.webp"
+    },
+    "color": "#4a347a"
+  },
+  "concepto-suplementos-seguro": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-suplementos-seguro-240.b84a8dff.webp",
+      "720": "imagenes/conceptos/concepto-suplementos-seguro-720.4469ad67.webp",
+      "1080": "imagenes/conceptos/concepto-suplementos-seguro-1080.fc3674e4.webp"
+    },
+    "color": "#594474"
+  },
+  "concepto-cardio-porque": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-cardio-porque-240.0f680ba5.webp",
+      "720": "imagenes/conceptos/concepto-cardio-porque-720.7d51f0e9.webp",
+      "1080": "imagenes/conceptos/concepto-cardio-porque-1080.17dda1cd.webp"
+    },
+    "color": "#483475"
+  },
+  "concepto-suplementos-pregunta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-suplementos-pregunta-240.a7fa4474.webp",
+      "720": "imagenes/conceptos/concepto-suplementos-pregunta-720.c64ad715.webp",
+      "1080": "imagenes/conceptos/concepto-suplementos-pregunta-1080.0baf3319.webp"
+    },
+    "color": "#423173"
   }
 }

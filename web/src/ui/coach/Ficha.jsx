@@ -6,6 +6,7 @@ import { VERSION_LEGAL } from '../../legal-version.js';
 import { textoPrivacidadVista } from '../../logica/privacidad.js';
 import { useEffect, useState } from 'preact/hooks';
 import { CumplimientoYBloques } from './Cumplimiento.jsx';
+import { PlanAnual } from './PlanAnual.jsx';   // (capítulo de periodización, entrega 3: el plan del año, con la 126)
 import { Actividad } from './Actividad.jsx';
 import { Registro } from './RegistroCoach.jsx';
 import { SeccionesFicha } from './SeccionesFicha.jsx';
@@ -185,6 +186,7 @@ function Programa({ atleta }) {
   return (
     <div class="pila">
       <Reserva id="ficha-para-programar"><ParaProgramar atleta={atleta} /></Reserva>
+      <PlanAnual atleta={atleta} bloques={lista} alNuevoBloque={(fase) => setNuevo({ fase })} />
       <div class="separa" style="flex-wrap:wrap">
         {lista.length > 0 && (
           <select class="selector" style="max-width:420px" aria-label="Bloque" value={bloqueId || ''} onChange={(e) => setBloqueId(e.currentTarget.value)}>
@@ -198,13 +200,13 @@ function Programa({ atleta }) {
           Crea un bloque desde una plantilla o desde cero. El atleta verá las semanas que publiques.
         </Vacio></div>
       ) : bloqueId && <EditorBloque key={bloqueId} bloqueId={bloqueId} volumenObjetivo={atleta.volumen_objetivo} nivel={atleta.nivel || null} modalidad={atleta.modalidad || null} carreraDe={conCarrera(atleta) ? atleta.id : null} nombreAtleta={atleta.nombre || null} alBorrar={() => { setBloqueId(null); bloques.recargar(true); }} alCambiarBloque={() => bloques.recargar(true)} />}
-      {nuevo && <NuevoBloque atleta={atleta} bloques={lista} alCerrar={(id) => { setNuevo(false); if (id) { setBloqueId(id); bloques.recargar(true); } }} />}
+      {nuevo && <NuevoBloque atleta={atleta} bloques={lista} fase={nuevo?.fase || null} alCerrar={(id) => { setNuevo(false); if (id) { setBloqueId(id); bloques.recargar(true); } }} />}
     </div>
   );
 }
 
-function NuevoBloque({ atleta, bloques, alCerrar }) {
-  const { api, aviso } = useApp();
+function NuevoBloque({ atleta, bloques, alCerrar, fase = null }) {
+  const { api, backend, aviso } = useApp();
   const plantillas = useCarga(() => api.plantillas(), []);
   const lunesSiguiente = sumarDias(lunesDe(hoyISO()), 7);
   const [origen, setOrigen] = useState(bloques.length ? 'copia' : 'plantilla');
@@ -220,6 +222,8 @@ function NuevoBloque({ atleta, bloques, alCerrar }) {
       let b;
       if (origen === 'vacio') b = await api.nuevoBloque(atleta.id, { nombre: f.nombre || 'Nuevo bloque', fecha_inicio: f.fecha, semanas: Number(f.semanas), sesionesPorSemana: Number(f.sesiones) });
       else b = await api.copiarBloque(origen === 'plantilla' ? f.plantilla : f.copia, { atleta_id: atleta.id, fecha_inicio: f.fecha, nombre: f.nombre || null });
+      // (plan del año) desde «Nuevo bloque» de su fase, el bloque cuelga de ella
+      if (fase && b?.id) await import('../../datos/api-plan.js').then((m) => m.colgarBloque(backend, b.id, fase)).catch(() => null);
       aviso('Bloque creado como borrador: publica cada semana cuando esté lista');
       alCerrar(b.id);
     } catch (err) { aviso(err.message, 'error'); setOcupado(false); }

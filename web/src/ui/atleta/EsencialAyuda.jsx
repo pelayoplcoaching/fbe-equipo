@@ -33,6 +33,8 @@ import { conNutricion } from '../../logica/nivel.js';
 import { planVigente } from '../../logica/nutricion.js';
 import { necesitasComida, respuestasComida, checkinComida } from '../../logica/esencial-comida.js';
 
+// (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»
+const HojaTemporada = perezoso(() => import('./EsencialPeriodo.jsx'), 'HojaTemporada', { mientras: null });
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
 const ComidaRevision = perezoso(() => import('./EsencialComidaMas.jsx'), 'ComidaRevision', { mientras: null });
@@ -962,6 +964,7 @@ export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
       {hoja?.tipo === 'objetivo' && <AbrirObjetivo alCerrar={cerrar} />}
       {hoja?.tipo === 'enfermo' && <HojaEnfermo alCerrar={cerrar} alAccion={accion} />}
       {hoja?.tipo === 'suave' && <AbrirSuave alCerrar={cerrar} />}
+      {hoja?.tipo === 'temporada' && <HojaTemporada alCerrar={cerrar} alGuardar={() => recargarPrograma?.()} />}
       {hoja?.tipo === 'comida' && <HojaComida que={hoja.id} alCerrar={cerrar} />}
       {hoja?.tipo === 'herramientas' && <HojaHerramientas cuestionario={cuestionario} alCerrar={cerrar} alMedicacion={() => setHoja({ tipo: 'medicacion' })} />}
       {hoja?.tipo === 'medicacion' && <HojaMedicacion cuestionario={cuestionario} alCerrar={cerrar} />}

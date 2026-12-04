@@ -44,6 +44,8 @@ const DESCARGA = {
   volumen: 'Semana de descarga: mismas cargas con menos series. Quédate lejos del fallo.',
   intensidad: 'Semana de descarga: mismas series con menos carga. Quédate lejos del fallo.',
   tecnica: 'Semana de descarga: cargas ligeras para pulir la técnica. Nada cerca del fallo.',
+  // (4/12/2026, capítulo de periodización, punto 13; frase aprobada)
+  aire: 'Semana de descarga a tu aire: una serie menos en cada ejercicio y que te sobren tres o cuatro. Elige tú el peso; si un ejercicio te pesa, usa su alternativa.',
 };
 const SEMANA = {
   vuelta: 'Vuelves después de unos días sin entrenar: esta semana bajamos cargas para retomar con buenas sensaciones.',
