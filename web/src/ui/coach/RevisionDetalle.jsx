@@ -72,6 +72,7 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
           <div class="pila-xs" data-rev-esfuerzo="">
             <span class="peq secundario">Esfuerzo de la semana</span>
             {x.esfuerzo.texto && <p class="peq" data-rev-reparto="">{x.esfuerzo.texto}</p>}
+            {x.esfuerzo.calibracion && <p class="fila-envolver"><span class={`chip ${x.esfuerzo.calibracion.clave === 'bien' ? 'ok' : 'aviso'}`} data-rev-calibracion="">{x.esfuerzo.calibracion.texto}</span></p>}
             {x.esfuerzo.senales.length > 0 && <ul class="rev-comentarios">{x.esfuerzo.senales.map((t) => <li key={t} data-rev-senal=""><span>{t}</span></li>)}</ul>}
           </div>
         )}
