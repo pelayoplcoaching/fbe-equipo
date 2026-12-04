@@ -125,7 +125,7 @@ export function TemporadaCorta({ rutina = '' }) {
   };
   if (enTemporada(e, hoy)) {
     return (
-      <div class="pila-xs" data-temporada="">
+      <div class="pila-xs" data-temporada-corta="">
         <Arte id="esencial-temporada-corta" />
         <p class="peq"><Icono n="reloj" width={16} height={16} /> {textoEnTemporada(e.hasta)}</p>
         <span class="fila-envolver"><button type="button" class="btn btn-peq plano" onClick={() => cambiar({ ...e, quitada: hoy }, 'Vuelves a tu rutina')}>{BOTON_VOLVER_YA}</button></span>
@@ -134,7 +134,7 @@ export function TemporadaCorta({ rutina = '' }) {
   }
   if (temporadaAcabada(e, hoy)) {
     return (
-      <div class="pila-xs" data-temporada-fin="">
+      <div class="pila-xs" data-temporada-corta-fin="">
         <p class="peq">{textoFinTemporada(rutina)}</p>
         <span class="fila-envolver"><button type="button" class="btn btn-peq" onClick={() => cambiar({ ...e, vista: hoy }, null)}>Vale</button></span>
       </div>

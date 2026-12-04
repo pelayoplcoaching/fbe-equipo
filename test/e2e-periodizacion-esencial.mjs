@@ -25,7 +25,7 @@ export async function probarPeriodizacionEsencial({ navegador, check, base = 'ht
     const vista = p.viewportSize()?.width || 390;
     const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
     if (ancho > vista) errores.push(`${paso}: la página se desborda en horizontal (${ancho} > ${vista})`);
-    const fuera = await p.evaluate((w) => [...document.querySelectorAll('[role=dialog] img, [role=dialog] .btn, [role=dialog] .clc-fecha, [data-temporada] *, [data-temporada-fin] *')]
+    const fuera = await p.evaluate((w) => [...document.querySelectorAll('[role=dialog] img, [role=dialog] .btn, [role=dialog] .clc-fecha, [data-temporada-corta] *, [data-temporada-corta-fin] *')]
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > w + 1); }).length, vista);
     if (fuera) errores.push(`${paso}: ${fuera} elementos se salen de la pantalla`);
     await p.evaluate(() => Promise.race([
@@ -94,23 +94,25 @@ export async function probarPeriodizacionEsencial({ navegador, check, base = 'ht
 
     // «Tu rutina», en Semana
     await irASeccion(p, 'Semana');
-    const linea = p.locator('[data-temporada]').first();
+    const linea = p.locator('[data-temporada-corta]').first();
     const sale = await linea.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
     const tl = sale ? ((await linea.innerText()) || '') : '';
-    check(sale && /Temporada con menos tiempo, hasta el \d+\/\d+\./.test(tl), `en «Tu rutina»: «${tl.split('\n')[0] || '(no sale)'}»`);
+    check(sale && /Temporada con menos tiempo, hasta el \d+\/\d+\./.test(tl), `en «Tu rutina»: «${tl.replace(/\n+/g, ' | ').slice(0, 120) || '(no sale)'}»`);
     if (sale) {
       await linea.scrollIntoViewIfNeeded().catch(() => {});
       await revisar('«Tu rutina» en temporada');
       await linea.getByRole('button', { name: 'Volver ya a mi rutina' }).click();
-      const fin = p.locator('[data-temporada-fin]').first();
+      const fin = p.locator('[data-temporada-corta-fin]').first();
       const conFin = await fin.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
       check(conFin && /^Se acabó la temporada corta\. Vuelves a .+, la primera semana con margen\./.test(((await fin.innerText()) || '').trim()), '«Volver ya a mi rutina»: «Se acabó la temporada corta. Vuelves a …»');
       if (conFin) {
         await revisar('al acabar la temporada');
         await fin.getByRole('button', { name: 'Vale' }).click();
         check(await fin.waitFor({ state: 'detached', timeout: 8000 }).then(() => true).catch(() => false), 'y, con «Vale», no vuelve a salir');
-        const g2 = await guardado();
-        check(!!g2?.quitada && !!g2?.vista, 'lo guardado: cuándo la quitó y cuándo vio el final');
+        // (la tarjeta se va al tocar; lo guardado llega un momento después)
+        let g2 = await guardado();
+        for (let i = 0; i < 40 && !(g2?.quitada && g2?.vista); i++) { await p.waitForTimeout(150); g2 = await guardado(); }
+        check(!!g2?.quitada && !!g2?.vista, `lo guardado: cuándo la quitó y cuándo vio el final (${JSON.stringify(g2)})`);
       }
     }
   } catch (e) {

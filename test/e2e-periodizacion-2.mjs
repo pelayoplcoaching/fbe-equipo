@@ -140,6 +140,10 @@ export async function probarPeriodizacion2({ navegador, check, base = 'http://lo
     await p.locator('nav.tabs').waitFor({ timeout: 30000 });
     await p.waitForTimeout(800);
     await cerrarDialogos();
+    // («Tu bloque» va dentro de «Esta semana», que en Hoy puede estar plegada)
+    const plSem = p.locator('details[data-plegable="semana"]');
+    await plSem.waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
+    if (await plSem.count() && !(await plSem.evaluate((d) => d.open))) await plSem.locator('summary').click();
     await p.getByRole('button', { name: 'Tu bloque', exact: true }).click();
     const hb = p.getByRole('dialog').filter({ has: p.locator('.bloque-semanas') });
     await hb.locator('.bloque-semanas').waitFor({ timeout: 15000 });
