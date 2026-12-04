@@ -1,0 +1,70 @@
+La lógica pura
+  ✓ el texto se trocea por su negrita
+  ✓ una marca sin cerrar no pone negrita ni deja asteriscos; el HTML es solo texto
+  ✓ los bloques: solo los tipos conocidos y con algo dentro; las cajas no se anidan
+  ✓ una guía para leer: sus secciones con sus fichas en orden, las fichas sueltas al final y las ideas clave
+  ✓ sin contenido (o con uno raro), una guía vacía y nada se rompe
+  ✓ la ficha, limpia: lo que falta, vacío; los niveles en su orden
+  ✓ una ficha tiene contenido si hay algo que enseñar
+  ✓ la ficha lee los detalles, «Si te molesta» y si es de los de aguantar el aire; con solo eso, ya tiene contenido
+  ✓ los detalles de su objetivo, primero y marcados; los de todos después; los de otro objetivo, al final con su etiqueta (uno que no conocemos, para todos)
+  ✓ sin objetivo (o sin cuestionario), los de todos primero y ninguno marcado
+  ✓ «Si te molesta»: las de sus zonas, primero y marcadas; sin zonas, en su orden
+  ✓ las zonas, de sus lesiones de ahora y de antes, sin repetir y sin «Otra»
+  ✓ las zonas y los objetivos de la ficha son los del cuestionario
+  ✓ buscar ejercicios: sin tildes, todas las palabras, en el nombre, el patrón, los músculos o la guía
+  ✓ las guías en su orden y la de cada grupo muscular
+  ✓ para enlazar un ejercicio, las fichas que más se parecen a su nombre van primero
+  ✓ una tabla: todas las filas con las columnas de la cabecera; sin filas o con una sola columna, no se pinta
+  ✓ cada sección conserva su clave (para abrirla sola)
+  ✓ los errores típicos: su título (lo que va en negrita) y el resto
+  ✓ como frases de corrección: sin las que el coach ya tiene y de 140 letras como mucho
+  ✓ la tabla de la ficha, en una línea
+  ✓ el aviso al programar: solo las molestias (de intensidad 1 o más) que la ficha nombra en su «no lo prescribo cuando», con la peor intensidad
+  ✓ el tipo de rutina, por los nombres de las sesiones de la semana
+  ✓ si no se reconoce, no se supone nada
+
+La migración 057 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ el coach crea guías (publicadas de serie), fichas y enlaces
+  ✓ con sentido: una guía por clave (en minúsculas), con título, grupo conocido y contenido de objeto; una ficha por orden; una ficha por ejercicio
+  ✓ la fecha del último cambio la pone la base
+  ✓ el atleta ve las guías publicadas, sus fichas y sus enlaces; lo de una guía sin publicar, no
+  ✓ y no escribe nada: ni guías, ni fichas, ni enlaces
+  ✓ una cuenta sin ficha de atleta no ve nada
+  ✓ ni nadie sin entrar
+  ✓ al esconder una guía, sus fichas dejan de verse también en los ejercicios
+  ✓ al borrar un ejercicio, su enlace se va
+  ✓ al borrar una guía se van sus fichas y sus enlaces; el ejercicio se queda
+
+Estanterías, buscar dentro de las guías, el mito de la semana y la guía que viene a cuento
+  ✓ una cita es un bloque más (también dentro de una caja); vacía, no sale
+  ✓ cada guía va a su estantería (por su clave, por llevar fichas o grupo, o a «Más guías»), en orden y sin estanterías vacías
+  ✓ de una guía se busca en sus secciones (subtítulo, párrafos, listas, cajas y tablas, sin las marcas de negrita) y en sus ideas clave
+  ✓ buscar no mira tildes ni mayúsculas; lo hallado en el título va primero y cada resultado trae el trozo de alrededor
+  ✓ todas las palabras tienen que estar en la misma sección; sin palabras (o de una letra) no se busca; hay un tope de resultados
+  ✓ los mitos salen de las cajas «MITO n · "…"» de la guía, en su orden, con su tema y sin comillas; los vacíos no cuentan
+  ✓ el mito es el mismo de lunes a domingo, cambia cada lunes y va rotando
+  ✓ tras el check-in, con poco sueño o pocas ganas, viene a cuento su guía; sin contestar, ninguna
+  ✓ cada ocasión lleva su guía, su sección y sus textos
+
+En la demo (backend en memoria)
+  ✓ Ana ve las guías de la demo, con cuántos ejercicios tiene cada una (sin bajar su contenido)
+  ✓ una guía entera, lista para leer
+  ✓ el ejercicio enlazado trae su ficha y su guía; el que no, nada
+  ✓ la guía de rutinas trae cada distribución en su sección, con su tabla
+  ✓ todas las fichas, ligeras o con su contenido
+  ✓ el atleta no enlaza fichas
+  ✓ ni esconde guías
+  ✓ el coach ve qué ficha lleva cada ejercicio
+  ✓ enlaza un ejercicio con una ficha y le quita la suya a otro
+  ✓ con la guía escondida, Ana no la ve ni ve su ficha en el ejercicio
+  ✓ para buscar se piden las guías con su texto (Ana, solo las publicadas)
+  ✓ la guía de los mitos se pide sola, por su clave
+  ✓ la lista mínima de guías no trae su contenido; en la demo, cada ocasión tiene su guía y su sección
+  ✓ sin la migración 057, tampoco esto se rompe
+  ✓ las guías, las fichas y los enlaces van en la copia completa
+  ✓ sin la migración 057 en la base, no hay guías y nada se rompe
+  ✓ un fallo de red no se confunde con «no hay guías»
+
+61 correctas, 0 fallidas

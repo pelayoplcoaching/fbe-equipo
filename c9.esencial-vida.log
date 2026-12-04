@@ -1,0 +1,79 @@
+«Me voy de viaje»
+  ✓ las fechas: las dos, en orden, sin pasar, 60 días como mucho y no a más de medio año
+  ✓ antes de irse (desde 14 días antes): «Te vas el lunes 15 de febrero»; los avisos aún no callan
+  ✓ a más de dos semanas vista aún no sale; sin viajes o con fechas al revés, nada
+  ✓ pero en «Me voy de viaje» sí se ve (y se cambia) el que tiene por delante, falte lo que falte; los pasados, no
+  ✓ durante: «De viaje hasta el domingo 14 de febrero», y calla los avisos de entreno
+  ✓ con «sigo igual» los avisos no callan; con la rutina de viaje, sí; un modo desconocido cuenta como pausa
+  ✓ los tres días de después: «¿Ya de vuelta?»; al cuarto, ya no
+  ✓ a la vuelta, con la rutina de viaje: que vuelva a la suya
+  ✓ con dos, el que toca antes
+  ✓ tres maneras de irse, cada una con lo que pasa; las fechas, en llano
+
+«Entreno en otro sitio»
+  ✓ solo hoy (lo arregla la sesión), otro gimnasio (cambiar ejercicios) y en casa (otra rutina)
+
+Los días que de verdad entrena
+  ✓ eligió lunes y miércoles y lleva cuatro semanas yendo martes y jueves: se lo propone
+  ✓ si va los días que eligió, si no eligió ninguno, con solo dos semanas o con un solo día claro: nada
+  ✓ la semana en curso no cuenta
+
+«Cambiar un ejercicio»
+  ✓ cada ejercicio una vez, con las alternativas que se miden igual y siguen activas; el atascado, marcado
+  ✓ si lo que hace ya es una alternativa, se ve cuál era el de su rutina (para volver)
+
+Pasar a tres días cuando toca
+  ✓ con la de novato de dos días y cuatro semanas completas: lo propone
+  ✓ si faltó a una, si ya va a tres, si ya lo ha pedido, con menos de cuatro semanas o con una en pausa: no
+
+Un objetivo con fecha
+  ✓ qué y para cuándo: de dos semanas a un año, y corto
+  ✓ en camino: las semanas que quedan
+  ✓ a mitad de camino lo dice una vez
+  ✓ la última semana, la fecha pasada (dos semanas, y luego se va) y el porcentaje del tiempo
+
+Sus marcas, antes y ahora
+  ✓ más kilos, o los mismos con más repeticiones, es subir; lo que no estaba antes (o ya no está) no se compara
+
+El final de «Primeras 4 semanas»
+  ✓ con la cuarta semana hecha: lo que ha aprendido y qué viene
+  ✓ sin acabarla, antes de la cuarta o con otra rutina: nada
+
+Cuando la app no basta
+  ✓ una molestia que se repite, atascarse otra vez tras cambiar de rutina o medio año con un objetivo
+  ✓ por debajo de eso, no se dice nada
+  ✓ y lo dice sin presión
+
+Los avisos y el resumen del coach
+  ✓ sin avisos en ningún móvil ni por correo, desde su segunda semana
+  ✓ la semana, en cifras («De 3 personas con semana en marcha, 2 han entrenado y una la tiene completa.»)
+  ✓ sin nadie, o sin notas, lo dice
+
+Lo apagado (hasta que Pelayo lo vea)
+  ✓ de la tanda 6, seis encendidas por Pelayo (26/11) y dos apagadas (las sustituye el motor de molestias); la vista previa las enseña
+  ✓ los borradores están escritos (y la alarma no promete lo que no está hecho)
+  ✓ la molestia: pregunta a los tres y a los siete días, una vez cada una
+  ✓ la semana suave: una de cada cuatro como mucho
+  ✓ dos sesiones duras seguidas: las dos últimas, a 9 o más
+  ✓ repasar la salud: a los seis meses de contestarla
+  ✓ y cada una tiene su porqué escrito
+  ✓ en la app, cada una sale solo si está encendida (v0.257: el seguimiento de una molestia, el de siempre solo sin el motor de molestias)
+  ✗ y, con las cuatro reglas apagadas (v0.257: y el motor de molestias), al motor no le llega nada
+
+En la demo: Tomás, de la semana 5 a la 7
+  ✓ «Cambiar un ejercicio»: los 7 de su semana, con sus alternativas (4 se pueden cambiar)
+  ✓ al cambiarlo, su semana ya lleva la alternativa («Puente de glúteo», en lugar de «Peso muerto rumano con mancuernas»)
+  ✓ y se puede volver al de su rutina
+  ✓ un viaje cada vez (el nuevo quita el anterior): se guardan las fechas y qué va a hacer, nada más
+  ✓ y un objetivo cada vez, con su fecha
+  ✓ el resumen de la semana sale de lo que hay («De 5 personas con semana en marcha, una ha entrenado y una la tiene completa.»)
+  ✓ sin extras (como está ahora), tras cumplir en todo, la semana siguiente sube
+  ✓ (apagado) tras una semana que pidió suave: repite la carga tal cual, con su nota y su porqué
+  ✓ (apagado) con dos sesiones a 9 o más: lo mismo, con el suyo
+  ✓ en la semana que sale de sus marcas no se aplica
+  ✓ (apagado) con una molestia moderada en el cuádriceps: hoy solo avisa; con la regla encendida, la prensa no sube de peso (2 de 2) y lo demás sigue igual
+  ✓ una molestia leve no frena ni con la regla encendida
+  ✓ sus marcas de la semana 4 junto a lo mejor de sus dos últimas semanas (5 ejercicios, 2 suben)
+  ✓ sin molestias apuntadas en sus check-ins, cero semanas
+
+53 comprobaciones correctas, 1 fallos

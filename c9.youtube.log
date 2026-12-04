@@ -1,0 +1,75 @@
+(al integrarla) El enlace que se guarda, como lo admite la base
+  ✓ uno que la base admite, tal cual (también un Short)
+  ✓ uno con http://, de music.youtube.com…: el normal, con su tramo (así guardar no falla)
+Tiempos
+  ✓ «1:20», «1:02:03», «80», «1m20s», «2m», «45s» y números
+  ✓ lo que no es un tiempo, null
+  ✓ 80 → «1:20»; 3725 → «1:02:05»
+El vídeo de un enlace y su tramo
+  ✓ watch?v=…&t=42s&end=58: id, desde y hasta
+  ✓ youtu.be con t=1m5s; los Shorts, en vertical; los directos
+  ✓ un final antes del principio no vale; lo que no es YouTube, null
+  ✓ el enlace con su tramo
+  ✓ cambiar el tramo de cualquier enlace (lo que no es YouTube, igual)
+  ✓ el tramo en texto
+  ✓ el reproductor: youtube-nocookie, con mensajes, el tramo, en línea y el origen
+  ✓ seguir por donde iba: start=
+Hablar con el reproductor
+  ✓ las órdenes (velocidad, saltar)
+  ✓ lo que cuenta: tiempo, duración, estado y velocidad
+  ✓ los cambios de estado; lo que no entiende, nada
+Marcas de tiempo
+  ✓ una por línea (o tras «·»), en orden, sin repetir y con su texto limpio
+  ✓ un tiempo en mitad de una frase no es una marca; lo que pasa del final del vídeo, tampoco
+Por dónde iba y lo visto
+  ✓ se recuerda en los largos, ya empezados y sin estar acabando
+  ✓ lo visto suma el avance normal, no los saltos
+  ✓ entero: el 90 % del vídeo o de su tramo
+  ✓ lo que se apunta: vídeo, título limpio, segundos y si fue entero
+  ✓ menos de 5 s o un id que no es de YouTube, nada
+Vídeos de un texto y resumen para el coach
+  ✓ sin repetir, con su tramo y si es vertical
+  ✓ los más vistos: primero los que han visto más atletas
+  ✓ «Visto 2 veces, hasta el final»
+
+La función youtube-canal
+  ✓ lee el feed: título del canal, vídeos con su id válido, título, fecha y descripción
+  ✓ el id de un canal en su página
+  ✓ canal: UC… o @nombre
+  ✓ sin sesión, no
+  ✓ CORS y solo POST
+  ✓ sin canal (o apagado para el atleta), una lista vacía
+  ✓ con un @nombre: busca su id y lee su feed
+  ✓ lo guarda media hora (solo vuelve a preguntar a la base)
+  ✓ sin SUPABASE_URL, avisa
+  ✓ supabase/youtube-canal-panel.ts está al día (si no, «npm run funcion-panel»)
+
+La migración 059 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ el coach marca un vídeo como «vídeo de la semana»
+  ✓ solo uno a la vez
+  ✓ el destacado tiene que ser de YouTube y para todos
+  ✓ un directo: con su enlace de YouTube y una fecha razonable
+  ✓ el atleta no lo cambia
+  ✓ y lo ve (el destacado y el directo)
+  ✓ el canal: un id UC… o un @nombre
+  ✓ una sola fila
+  ✓ el atleta lo lee, no lo cambia
+  ✓ una cuenta sin ficha no lo ve
+  ✓ apagado, los atletas no lo ven
+  ✓ el coach pone un vídeo a la sesión
+  ✓ solo de YouTube, y sin vídeo no hay título
+  ✓ el atleta lo ve en su sesión
+  ✓ pero no lo quita
+  ✓ y sigue pudiendo marcar su sesión
+  ✓ el atleta apunta lo visto: suma segundos, no cuenta otra vez antes de media hora y recuerda si lo vio entero
+  ✓ pasada media hora, cuenta otra vez (y lo entero no se olvida)
+  ✓ solo con la función, con un id de YouTube y como mucho 6 h por vez
+  ✓ cada atleta ve solo lo suyo
+  ✓ el coach ve lo de todos; ni él ni una cuenta sin ficha apuntan nada
+  ✓ nadie sin entrar
+  ✓ el atleta puede borrar lo suyo
+  ✓ (al integrarla) de baja: ve lo suyo, pero no se apunta nada nuevo
+  ✓ al borrar la ficha, se va lo visto
+
+62 comprobaciones correctas, 0 fallos

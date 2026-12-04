@@ -1,0 +1,78 @@
+La semana entera, variada
+  ✓ una semana vacía y futura: las 28 comidas (7 días × 4)
+  ✓ comidas y cenas: una receta distinta cada día
+  ✓ desayunos y meriendas: dos opciones
+  ✓ que se alternan por días
+  ✓ el resumen: recetas distintas y veces de cocinar
+  ✓ ordenada por día y, dentro del día, por comida
+  ✓ cada propuesta lleva su asignación (con la receta dentro)
+  ✓ la misma entrada da la misma propuesta
+  ✓ «Otra propuesta» (otro intento) cambia las recetas
+  ✓ cada atleta tiene la suya
+  ✓ con pocas recetas reparte por igual y no repite dos días seguidos
+  ✓ con una sola opción de desayuno, esa todos los días
+Solo los huecos, y solo desde hoy
+  ✓ lo ya apuntado se respeta: 24 huecos de 28
+  ✓ ningún hueco ocupado recibe propuesta (tampoco si lo apuntado es un texto libre)
+  ✓ la comida que ya tiene esa semana no se le vuelve a proponer
+  ✓ el desayuno que ya tiene apuntado es una de las dos opciones
+  ✓ en la semana en curso solo se rellena desde hoy
+  ✓ una semana ya pasada no se rellena
+  ✓ sin «hoy», toda la semana
+  ✓ con la semana completa no propone nada
+  ✓ una entrada de otra semana no ocupa hueco
+La semana pasada, las favoritas y la misma receta el mismo día
+  ✓ con recetas de sobra, las comidas de la semana pasada no vuelven a salir
+  ✓ ni los dos desayunos de la semana pasada
+  ✓ si no hay bastantes, antes repite una de la semana pasada que una de esta
+  ✓ la favorita es la primera opción de desayuno y de merienda
+  ✓ y la primera comida de la semana
+  ✓ no repetir lo de la semana pasada pesa más que ser favorita
+  ✓ una receta que está en comida y en cena no sale dos veces el mismo día
+Cocinar para dos días
+  ✓ comidas: lunes-martes, miércoles-jueves, viernes-sábado y una el domingo
+  ✓ cenas: un día desplazadas (lunes sola, martes-miércoles, jueves-viernes, sábado-domingo)
+  ✓ se cocina 8 veces en vez de 14
+  ✓ los desayunos y las meriendas siguen alternándose
+  ✓ salvo el primer día, cada día se cocina una sola cosa
+  ✓ si un día ya está ocupado, la pareja no salta por encima: empieza otra
+  ✓ los dos modos
+Días sin la comida opcional y comidas sin recetas
+  ✓ los días sin merienda no reciben merienda
+  ✓ y llevan las comidas de ese tipo de día (las grandes); los demás, las suyas
+  ✓ sin comida opcional, los «días sin» no cuentan
+  ✓ una comida sin recetas en el recetario se queda sin rellenar, y lo dice
+  ✓ con el recetario vacío no propone nada
+  ✓ sin recetario no rompe
+  ✓ con cinco comidas al día: 35 comidas, 20 recetas
+Cambiar una propuesta
+  ✓ las otras recetas de esa comida (todas menos la que hay)
+  ✓ primero las que no salen en el resto de la semana
+  ✓ «Cambiar» pone la mejor alternativa y apunta la que había
+  ✓ sin tocar las demás (ni la propuesta original)
+  ✓ dándole nueve veces pasa por las diez recetas, sin repetir ninguna
+  ✓ y a la décima vuelve a empezar
+  ✓ al cambiar el segundo día de una pareja deja de ser «la misma que el día anterior»
+  ✓ con una sola receta (o un hueco que no existe) no cambia nada
+  ✓ lo que ya come ese día va lo último
+Guardar, totales y plan
+  ✓ las filas que se guardan: las mismas que al apuntar una receta a mano (con sus macros)
+  ✓ con el factor del atleta ya aplicado
+  ✓ sin propuestas, nada que guardar
+  ✓ los totales de cada día con lo propuesto: 2.000 kcal y completos
+  ✓ suman lo ya apuntado y lo propuesto; un día al que le falta una comida no está completo
+  ✓ un recetario que cuadra con su plan: 0 %
+  ✓ si el recetario da más (o menos) que el plan, cuánto
+  ✓ sin días completos o sin plan con kcal, no dice nada
+  ✓ el resumen, también en singular
+Con la demo (lo que lee y lo que guarda)
+  ✓ lee el menú de la semana anterior
+  ✓ la semana que viene de Lucía: 28 comidas con su recetario
+  ✓ se guarda de una vez, con sus macros
+  ✓ guardar dos veces no duplica: los huecos ya ocupados se saltan
+  ✓ y la semana ya no tiene huecos
+  ✓ sin propuestas no hace nada
+  ✓ la atleta también puede rellenar y guardar su semana
+  ✓ en «cocinar para dos días», como mucho 8 veces de cocinar
+
+68 comprobaciones correctas, 0 fallos

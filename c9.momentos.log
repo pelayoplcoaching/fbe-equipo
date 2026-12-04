@@ -1,0 +1,150 @@
+301 · La melodía de tu sesión
+  ✓ una nota por serie, en el orden de la sesión
+  ✓ la n-ésima serie de un ejercicio sube un escalón (y el siguiente ejercicio empieza abajo)
+  ✓ un récord, una octava más arriba y más largo
+  ✓ entre ejercicio y ejercicio, un respiro
+  ✓ con muchas series, más deprisa, como un arpegio (última a 5.908 s; nunca menos de 0,07 s entre notas)
+  ✓ con pocas series, sin hacerse eternas (como mucho 0,42 s entre notas)
+  ✓ sin series (o sin escala), sin melodía
+302 · Los récords caen como medallas
+  ✓ el «clinc»: dos notas altas y cortas, de la familia
+  ✓ suena con los sonidos de la sesión, y se calla si los apagas
+303 · Los músculos, en orden
+  ✓ en el orden en que salieron, y solo los que tienen series
+305 · Tu mejor momento
+  ✓ cuánto sube cada récord sobre su marca de antes (1RM, kilos o repeticiones)
+  ✓ sin marca de antes, no se inventa
+  ✓ el que más subió: Press banca (+10 %)
+  ✓ sin récords esa semana, sin momento
+304 · Cada tarjeta, tal cual
+  ✓ «Lo que has hecho»: la tarjeta de la sesión de siempre
+  ✓ un récord: su tarjeta de récord
+  ✓ varios: juntos, los tres primeros
+  ✓ los músculos: el que más, con sus series
+  ✓ las de «Tu semana»: portada, volumen, récords, momento y músculos
+  ✓ el peso no se comparte (ni sale en ninguna)
+  ✓ las de «Tu mes»: las de entreno (ni hábitos ni nutrición)
+  ✓ un mes sin entreno no tiene tarjetas que compartir
+  ✓ las de «Tu año» (sin la de música)
+307-311 · Compartir con brillo
+  ✓ (310) el formato «Fondo de pantalla»: 1080 × 2340
+  ✓ (311) «El día 1 y hoy», como tarjeta de antes y ahora (con su unidad)
+  ✓ (311) sin las dos cifras, sin tarjeta
+  ✓ (307) la tarjeta se coge siguiendo al dedo (no con «reducir movimiento»); las de récord, tornasol
+  ✓ (308) «Guardar imagen» con su viaje y su ✓
+  ✓ (309) cambiar de plantilla o de formato transforma la tarjeta (con la nueva ya decodificada)
+  ✓ (310) el fondo de pantalla, también para el carné
+  ✓ (311) el botón en «El día 1 y hoy» (la tarjeta se prepara al tocar)
+Cada pieza, en su sitio
+  ✓ (301) la melodía: cada punto con su nota, solo con los sonidos de la sesión encendidos
+  ✓ (302) las medallas caen con su «clinc» y su toque (no con «reducir movimiento»)
+  ✓ (303) los músculos se pintan en orden (y el lector oye todos desde el principio)
+  ✓ (304) el botón de compartir en cada tarjeta (la historia se para mientras)
+  ✓ (325) en la de récords, tu canción de récord (si la elegiste)
+  ✓ (305) «Tu mejor momento», con dos récords o más
+  ✓ (304) también en «Tu semana», «Tu mes» y «Tu año» (las tarjetas se preparan al tocar: no pesan al abrir)
+  ✓ historia-cartas.js no entra en el arranque (solo con import())
+  ✓ (306) tu revisión como historia: lo que hiciste, lo que cambia y en qué fijarte, con «Leer entera»
+  ✓ (306) «Leer mi revisión» la abre así; sin nada que contar (la primera semana), la hoja de siempre
+  ✓ (306) con los gestos de las historias, sin partir el arranque
+  ✓ la hoja de la tanda F: solo ASCII, colores por ficha y nada que se mueva sin parar
+  ✓ cada regla nueva con su especificidad propia (no empata con las de otras pantallas)
+  ✓ y entra detrás de las demás
+312-315 · Sentir el récord
+  ✓ (312) la serie que toca lleva filo dorado si, con lo puesto, sería récord: la misma cuenta que al marcarla, y el lector lo dice
+  ✓ (313) la última serie de la sesión, marcada (y dicha)
+  ✓ (314) a mitad de sesión, una ola por la barra de arriba, una vez y nunca con «reducir movimiento»
+  ✓ (315) el primer récord de tu vida, a lo grande en la escena del final
+  ✓ (315) sin récords antes, es el primero (y se apunta el día)
+  ✓ (315) una sola vez en el móvil
+  ✓ (315) con récords de antes, no (y no se vuelve a mirar)
+  ✓ (315) los de la sesión de hoy no cuentan como de antes
+  ✓ (315) si el historial tarda, la escena de siempre
+  ✓ (315) si falla, o sin almacén, tampoco
+  ✓ (315) en las pruebas del navegador, fbe-probar-primer-record hace como si lo fuera
+319-322 · Sonido y tacto, afinados
+  ✓ (319) el tic de las pestañas, el clic de los interruptores y el susurro de las hojas, de la interfaz (y nunca por encima de otro sonido)
+  ✓ (319) solo con «Sonidos de la interfaz» puesto (de serie, apagado)
+  ✓ (319) el interruptor sube al encender y baja al apagar
+  ✓ (319) cortos: el tic, 0.014 s; el susurro, 0.24 s
+  ✓ (319, 320) y se pueden escuchar en «Escuchar todos»
+  ✓ (320) la regla, un tic por salto (más marcado en sus números), con el sonido del teclado o con los de la interfaz
+  ✓ (319, 320) suenan donde toca: la regla, las hojas, las pestañas y los interruptores
+  ✓ (322) en el horario sin sonidos, nada de la interfaz (la regla, solo si suena el teclado, que es del entreno)
+  ✓ (322) y cada uno con el volumen de su apartado (los de la interfaz, el de «Logros y comunidad»; la regla y el «clinc», el del entreno)
+323 · Tu color, en todo lo nuevo
+  ✓ (323) lo nuevo de las tres tandas toma el acento que elijas, nunca el morado fijo de la marca
+  ✓ (323) la luz del borde, el cartel y el confeti, con el color de tu acento
+326 · La app te va conociendo
+  ✓ (326) FBE Esencial, en sus cuatro primeras semanas: «La app te va conociendo · semana N de 4» en la tarjeta de hoy
+  ✓ (326) el aro: las semanas pasadas, llenas; la de ahora, con lo que llevas de ella (con atributos: sin estilos nuevos en el arranque)
+318 · Los cinco momentos, a la vez
+  ✓ (318) suena y vibra en el fotograma en que se mueve (y, con la app oculta o sin fotogramas, al momento)
+  ✓ (318) la serie hecha y el récord: el toque (desde la v0.298, doble en la última serie del ejercicio) y la nota con la fila y el confeti
+  ✓ (318) el final: la fanfarria con el primer fotograma de la escena ya en pantalla
+  ✓ (318) el toque del aullido, con la luna que aúlla (los dos a 1750 ms; antes vibraba un cuarto de segundo antes)
+  ✓ (318) empezar: el toque y la salida con la noche que se abre (y, con «reducir movimiento», sin escena pero con los dos)
+  ✓ (318) la salida suena con el sonido de la sesión (y se apaga con él)
+324 · Tu portada, también en lo que compartes
+  ✓ (324) «Tu portada»: se guarda como «portada» y sale la de ahora (si la cambias, la nueva)
+  ✓ (324) sin portada ilustrada (colores o tu foto), el fondo de la tarjeta
+  ✓ (324) en «Personalizar», «Tu portada» delante de los fondos (solo en tu móvil y si tu portada es de las ilustradas)
+  ✓ (324) la portada, como franja arriba (un tercio de la tarjeta) fundida con la noche: estirada a toda la tarjeta se vería borrosa
+330 · Nada gasta cuando no se ve
+  ✓ (330) con una hoja o una ventana encima, lo de debajo que se mueve sin parar se para (como al salir de la pantalla)
+  ✓ (330) lo de dentro de la propia ventana sigue; la decoración de temporada también se para
+  ✓ (330) cualquier ventana (una historia, el cartel, el modo cocina) avisa, no solo las hojas
+334 · La pausa de las historias, también con un botón
+  ✓ (334) un botón de pausa arriba, a la izquierda (su nombre dice lo que hará; 333: sin aria-pressed, que lo leía doble)
+  ✓ (334) y con la barra espaciadora (solo en la de arriba, y no si el foco está en un botón)
+  ✓ (334) en las cuatro historias y en la de tu revisión (4 de 4)
+341 · Novedades: dónde está lo nuevo
+  ✓ (341) cada frase dice dónde está lo nuevo, por cómo empieza (8 de 8)
+  ✓ (341) si no empieza por un sitio, no se inventa (sale la marca de siempre)
+  ✓ (341) en la hoja, con el icono del sitio y su nombre debajo de la frase (la tabla llega aparte, con la lista)
+342 · Una pista por gesto nuevo
+  ✓ (342) la pista de un gesto sale una vez en el móvil (solo en pantallas táctiles y nunca con «Solo botones»)
+  ✓ (342) en «Tus entrenamientos»: mantén pulsada una sesión para asomarte
+  ✓ (342) y en la primera gráfica que ves: leer cada punto y comparar un tramo con dos dedos
+343 · Gestos en Ajustes, y «Solo botones»
+  ✓ (343) «Solo botones», apagado de serie (y solo se enciende de verdad)
+  ✓ (343) se mira en la raíz (sin pantalla, nunca)
+  ✓ (343) con «Solo botones», ningún gesto hace nada (20 de 20)
+  ✓ (343) a cambio, el «Más opciones» de cada mensaje se ve (en el móvil va escondido: se mantenía pulsado)
+  ✓ (343) sin regla (al lado siguen el teclado o el − y el +)
+  ✓ (343) «Gestos» en Ajustes: la lista de lo que se hace con el dedo (23), con su botón, y el interruptor
+  ✓ (343) con su icono (un dedo que toca)
+347 · Móviles lentos: lo nuevo, más sencillo
+  ✓ (347) con el modo ligero, las tarjetas no se inclinan con el móvil
+  ✓ (347) la luz del borde del descanso, sin el halo (solo el filo)
+  ✓ (347) las tarjetas para compartir, sin el brillo que corre
+v0.285 · El repaso
+  ✓ (173) al tirar para actualizar, en la rueda va el lobo (relleno y trazo), no la luna
+  ✓ (173) su trazo sigue al dedo (--lleno) y, pasado el umbral, se rellena
+  ✓ (173) mientras llega todo, una luz recorre su trazo; con «reducir movimiento», quieto y entero
+  ✓ (173) fuera los estilos de la rueda antigua (el giro sigue: lo usa «Guardando»)
+  ✓ (346) sin instalar, deslizar de lado no empieza en los bordes de la pantalla (son del navegador); instalada o con ratón, sí
+  ✓ (339) el trazado del lobo ya no va en el código: se lee del index.html, donde va una vez escondido (fuera de la portada, que se quita)
+  ✓ (B59) en la sesión, «faltan unos N min» junto a los tramos (como el tiempo de un vídeo), un aro fino junto a las series y el nombre sin partirse («Torso B»)
+  ✓ (290) en el modo cocina, el nombre de la receta entero (hasta dos líneas), sin puntos suspensivos
+  ✓ (333) en el modo cocina, cada paso se anuncia (el aviso, en el contenedor que no cambia)
+  ✓ (206 y 343) con «Solo botones», lo delicado no se hace manteniendo pulsado (ni lo sugiere); y «Gestos» lo cuenta
+v0.286 · Lo que quedaba de las primeras listas
+  ✓ (B84) la lectura de la gráfica de fuerza: «Sube desde hace N semanas» (tres semanas sin bajar y más de un 1 % en total), «Estable…» (dentro del 1 %) y nada si baja o hay pocas
+  ✓ (B84) encima de la gráfica, en su línea
+  ✓ (B94) las barras de series por músculo, de más a menos
+  ✓ (B77) en Semana, «Añadir a mi calendario» y «Compartir mi semana», dos botones redondos con su nombre
+  ✓ (B58) debajo del tiempo elegido, en qué se queda la sesión
+  ✓ (B97) en tus pruebas, el antes y el hoy en dos columnas con su flecha (la frase entera, para el lector)
+  ✓ (C128) en pantallas de alta densidad, los separadores de las listas, de medio píxel
+  ✓ (C139) «Sin fondo»: una plantilla más (la imagen, transparente); ni se recuerda ni sale en «Sorpréndeme», y en el fondo de pantalla, las cifras de siempre
+v0.287 · Las tres últimas de las primeras listas
+  ✓ (C117) el botón principal de las hojas largas, fijo abajo, sobre cristal, de borde a borde y con el hueco del sistema (las tres hojas por pasos y las que ya lo llevaban fijo)
+  ✓ (C117) con «reducir transparencia» o «más contraste», sólido
+  ✓ (C117) y lo que se enfoca dentro de la hoja no se queda debajo del pie
+  ✓ (C117) en las tres hojas por pasos, «Atrás» y «Siguiente» cierran el formulario (3 de 3)
+  ✓ (C131) los dos campos de FBE Esencial que iban por libre (el buscador de dudas y el día de la celebración), con el alto, el radio, la letra y el foco de los demás
+  ✓ (C136) la foto del ejercicio, con el mismo marco que su dibujo (abierto, 48 px; plegado, 36 px)
+  ✓ (329) con el modo ligero, el viaje de una tarjeta a su hoja se hace sin la transición (lo que más pesaba al abrir una hoja en un móvil lento)
+
+126 bien, 0 mal

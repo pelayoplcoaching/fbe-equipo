@@ -1,0 +1,46 @@
+Los nombres de Pauta Activa
+  ✓ su versión y sus principios activos, sin repetir (2026.11.23: 441)
+  ✓ cada uno con su id, su nombre, su familia y sus marcas
+  ✓ las combinaciones, con sus componentes (todos conocidos; alguna, de una sola familia) y sus dosis
+  ✓ sin reglas ni textos de salud: solo nombres
+
+Reconocer su texto
+  ✓ por su nombre, en mayúsculas o con un punto detrás
+  ✓ por sus marcas (Adiro, Sintrom, Eutirox, Ozempic)
+  ✓ con o sin tildes
+  ✓ lo más largo primero: «sacubitrilo/valsartán» no es «valsartán»
+  ✓ dos en la misma línea
+  ✓ separados por «;» o en líneas; el mismo dos veces, una sola
+  ✓ un nombre suelto entre paréntesis en Pauta Activa («Insulina basal (glargina, …)»)
+  ✓ pero no las palabras que no son un medicamento («parche»)
+  ✓ lo que no reconoce, aparte (y las líneas vacías, fuera)
+  ✓ sin texto o sin la base, nada
+  ✓ con su nombre y su familia (sin la lista de ejemplos de Pauta Activa)
+
+Su dosis y sus tomas
+  ✓ la pauta «1-0-1»: las tomas del día (las pastillas)
+  ✓ «cada 8 horas», «dos veces al día», gramos y decimales con coma
+  ✓ lo que no es diario, sin dosis (que la ponga en Pauta Activa); dos cifras («49/51»), tampoco
+  ✓ en microgramos o unidades, sin dosis (no se confunde «µg» con gramos)
+  ✓ sin pauta, sin tomas
+  ✓ y cómo se lee
+
+La lista que se guarda
+  ✓ sin repetir, sin ids raros ni nombres vacíos, y sin dosis o tomas fuera de sus límites
+  ✓ como mucho 30
+
+El enlace a Pauta Activa
+  ✓ Pauta Activa con la lista en el fragmento, en base64url (no viaja al servidor)
+  ✓ cada fármaco como lo guarda Pauta Activa ([id, dosis, tomas, null, 0, ""]) y nada más: ni nombre ni edad
+  ✓ sin medicación, la portada de Pauta Activa
+
+¿Toma medicación?
+  ✓ lo dice su respuesta de «Tomo alguna medicación a diario»
+  ✓ sus expresiones regulares, solo ASCII (las tildes, con \u)
+
+La privacidad (2026-12.44, solo con la 107)
+  ✓ la versión 2026-12.44 (sin la 107, la 2026-12.43; v0.255: la de antes de la 108) y su novedad, corta
+  ✓ su sección cuenta qué se guarda (con el consentimiento), quién lo ve, cómo se borra y que el enlace va sin nombre
+  ✓ la versión, según esté la 107; su lista, en «Descargar mis datos»; y se borra con sus respuestas de salud
+
+31 correctas, 0 fallidas

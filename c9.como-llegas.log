@@ -1,0 +1,47 @@
+La cara que cuenta (D1, D4)
+  ✓ tres caras y las horas de 2 a 14, de media en media (como la 110)
+  ✓ de un toque, solo con una de las tres caras (las tres preguntas siguen siendo las tres preguntas)
+  ✓ con menos de 6 horas, «bien» cuenta como «regular» (con 6 o sin horas, no); «mal» sigue siendo «mal»
+
+El nivel y si frena
+  ✓ el nivel de siempre (bien, flojo, malo): así lo leen el coach, el radar y el motor
+  ✓ frena (los kilos de la última vez) solo si eligió «Hacerlo así»: lo del día es una propuesta (P2)
+  ✓ y la sesión lo lee igual que siempre (subeCarga)
+  ✓ el motor de la semana cuenta «mal» como mal día, como «Día difícil» de las tres preguntas
+  ✓ las tres preguntas, como estaban
+
+Lo que propone (D2, D3, D5)
+  ✓ lo principal: el básico y los multiarticulares, como mucho 3, en su orden
+  ✓ al menos 2 (si no hay tantos, los siguientes de la sesión)
+  ✓ los accesorios: los de aislamiento y lo de prioridad baja (lo obligatorio, nunca)
+  ✓ regular: los kilos de la última vez y una serie menos en los accesorios con 2 o más series («Los kilos de la última vez y una serie menos en curl femoral, elevaciones laterales.»)
+  ✓ y lo mismo con «bien» y menos de 6 horas
+  ✓ mal: la sesión mínima («Hoy, solo lo principal (sentadilla con barra, press de banca, remo con mancuerna), con 2 series como mucho y los kilos de la última vez.»)
+  ✓ con agujetas fuertes, el calentamiento largo y sin subir; con «bien», nada que proponer (ni con las tres preguntas ni sin ejercicios)
+
+En una semana de vuelta tras un parón (27/11/2026, Pelayo)
+  ✓ las notas de la semana de vuelta (la primera y la segunda) siguen empezando como las reconoce la sesión
+  ✓ la sesión sabe si la semana es de vuelta por su nota (y solo entonces)
+  ✓ «Regular» en una semana de vuelta: no quita otra serie y habla de los kilos de hoy («Los kilos de hoy, sin subir. Lo demás, como está: esta semana ya va más suave por tu vuelta.»)
+  ✓ «Mal» y las agujetas, igual que siempre pero con «los kilos de hoy» en el texto
+
+La sesión con la propuesta
+  ✓ regular, una serie menos en esos accesorios (a:3 b:3 c:2 d:2 e:2 f:1); mal, lo principal con 2 (a:2 b:2 d:2); sin propuesta o con agujetas, como está
+  ✓ lo ya hecho no desaparece: un ejercicio con series hechas se queda, con esas series como mínimo
+  ✓ las series pautadas una a una se recortan igual
+  ✓ el calentamiento largo (D5): 5 minutos de cardio suave (bici, remo o andar rápido) / Sentadilla sin peso, 10 lentas / Una serie de aproximación más en cada ejercicio, con poco peso
+
+El coach, el dial de Hoy y lo apagado
+  ✓ lo que ve el coach con la sesión, en una línea
+  ✓ el dial «Cómo llegas» de Hoy
+  ✓ y cuenta como contestado hoy con la misma regla de siempre
+  ✓ en el dial de Hoy, lo que le propondrá la app en su sesión (y no el consejo de las tres preguntas)
+  ✓ encendido por Pelayo el 26/11 (sigue en «Por revisar», para sus textos)
+  ✓ sus estilos: solo ASCII y solo clases cll-*
+  ✓ la sesión mínima: hasta 3 ejercicios, con 2 series
+
+En «A quién escribir» (D11)
+  ✓ cuántas sesiones con respuesta, cuántas en día difícil o flojo y quién lleva dos o más seguidas en día difícil (las últimas)
+  ✓ y en una frase (sin respuestas, nada)
+
+32 correctas, 0 fallidas

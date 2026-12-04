@@ -1,0 +1,22 @@
+La migración 070 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ sin texto, no hay audio (escribe antes el mensaje)
+  ✓ el coach le pone su audio a un mensaje
+  ✓ ruta de su carpeta y hasta 2 minutos
+  ✓ el momento de bienvenida (en la base y en la app)
+  ✓ sus atletas lo ven (y lo pueden oír)
+  ✓ el atleta no lo toca
+  ✓ solo se oyen los audios de los mensajes
+  ✓ al quitarlo, el archivo va a la cola de Storage
+  ✓ el bucket es privado
+  ✓ sin buscar, no ve a nadie
+  ✓ quien no sale en el ranking no puede buscar
+  ✓ buscando, ve a quien también busca (con su franja y sus días)
+  ✓ y no a quien no sale en el ranking
+  ✓ fuera de la comunidad, nada
+  ✓ al dejar de buscar, deja de ver
+  ✓ (revisión) al pasar a «No salir en el ranking», deja de buscar (y no vuelve solo)
+  ✓ (revisión) con la comunidad cerrada, nada
+  ✓ la 070 queda apuntada
+
+19 comprobaciones correctas, 0 fallos

@@ -1,0 +1,60 @@
+1. El historial: lo antiguo, guardado; de la base, solo lo reciente
+  ✓ la primera vez se baja entero (193 series, 140 de hace más de una semana)
+  ✓ la segunda vez sale idéntico (y idéntico al de una base sin la migración, serie a serie)
+  ✓ y de la base solo llegan las series de la última semana (53 en vez de 193), tras comprobar la huella de lo guardado
+  ✓ una serie nueva aparece (con su ejercicio)
+  ✓ si se corrige una serie antigua, la huella cambia y el historial se baja entero: nunca se enseña lo de antes
+  ✓ y a la siguiente vuelve a pedir solo lo reciente
+  ✓ una serie antigua borrada desaparece
+  ✓ y si se cambia el ejercicio de una pauta antigua, sus series salen con el nuevo
+  ✓ sin la migración se baja entero cada vez, como hasta ahora (y no insiste con la función que falta)
+  ✓ lo guardado de un atleta no se mezcla con lo de otro
+2. La lista de conversaciones, resumida en la base (migración 048)
+  ✓ la lista sale igual con la función nueva que contando los mensajes como antes (6 conversaciones, mismo orden, último, no leídos y programados)
+  ✓ con sus programados aparte (nunca como último mensaje) y sus no leídos
+  ✓ con la migración, la lista no baja ni un mensaje: una sola llamada
+  ✓ sin la migración, lo pide como hasta ahora (y funciona igual)
+  ✓ y no vuelve a intentar la función que no está en cada visita
+  ✓ un atleta solo recibe su conversación
+3. La lista del coach: la última serie de todos en una consulta
+  ✓ el resumen de cada atleta sale idéntico por las dos vías (7 atletas)
+  ✓ con la fecha de su última serie
+  ✓ con la migración, 7 consultas de «última serie» pasan a ser una (9 lecturas de series → 2)
+5. La biblioteca de ejercicios, solo si ha cambiado
+  ✓ pedida otra vez (y desde Revisar), la biblioteca no se vuelve a bajar: se pregunta su huella y es la misma (303 ejercicios)
+  ✓ cada pantalla recibe su copia: lo que una cambie en la suya no llega a las demás
+  ✓ en cuanto cambia un ejercicio, la huella cambia y se baja de nuevo
+  ✓ sin la migración, se baja entera cada vez, como hasta ahora
+  ✓ «variantes por revisar» sale igual con las columnas justas (1)
+
+7. Actualizar la app sin volver a descargar lo que no ha cambiado (el service worker)
+  ✓ tras actualizar, la versión nueva tiene todos sus archivos, con el contenido nuevo
+  ✓ solo se descarga lo que ha cambiado; lo idéntico (un trozo, el icono, la letra) se copia de la versión anterior (descargas: app.js?v=2, config.js, ./, chunks/b-BBBB2222.js)
+  ✓ la versión anterior sigue entera hasta que se active la nueva, y las otras cachés no se tocan
+  ✓ al activarse la nueva, la anterior se guarda (unos días)
+  ✓ con varias versiones anteriores, solo se queda la que estuvo activa la última
+  ✓ el trozo de una pantalla de la versión anterior sale de lo guardado, sin ir a la red (donde ya no está)
+  ✓ lo que no es un trozo de pantalla no se busca en la versión anterior: va a la red como siempre
+  ✓ pasados 7 días desde la actualización, al abrir la app se quita la versión anterior
+  ✓ lo guardado que no coincide byte a byte con lo de esta versión no se aprovecha: se descarga
+  ✓ la primera instalación, o si no se puede comprobar el contenido, lo descarga todo como hasta ahora
+  ✓ si un archivo no se puede descargar, la actualización no se instala y la versión anterior sigue sirviendo
+  ✓ el código de la demo no se descarga al instalar; se guarda al abrir la demo, y una sola vez
+  ✓ la construcción escribe la huella de cada archivo y la lista de lo que es solo de la demo
+
+9. Apuntar sin conexión una comida, un hábito y el peso
+  ✓ una comida marcada sin conexión se ve marcada (vale lo último que se tocó; lo de otro atleta no cuenta)
+  ✓ un hábito apuntado, corregido o borrado sin conexión se ve así (y lo de fuera de las fechas pedidas, no)
+  ✓ el peso apuntado sin conexión sale en su día (y corrige el que hubiera)
+  ✓ sin conexión, la comida, el hábito y el peso se quedan guardados en el móvil (4 en la cola)
+  ✓ y mientras esperan se ven encima de lo que diga la base
+  ✓ y quedan escritas en el móvil: si se cierra la app sin conexión, siguen ahí al abrirla
+Operación rechazada por el servidor: no es tuyo {
+  tipo: 'habito',
+  atletaId: 'atleta-1',
+  datos: { habito_id: 'malo', fecha: '2026-11-05', valor: 1 }
+}
+  ✓ al volver la conexión se envían en su orden, una vez cada una; lo que la base rechaza se avisa y no bloquea lo demás
+  ✓ con conexión, se guarda al momento, sin pasar por la cola
+
+45 comprobaciones correctas, 0 fallos

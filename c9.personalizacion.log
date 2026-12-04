@@ -1,0 +1,127 @@
+Lo que elige el atleta
+  ✓ se limpia: espacios, saltos de línea, números y favoritos repetidos o raros fuera
+  ✓ apodo hasta 30 y porqué hasta 140 caracteres
+  ✓ la música, solo enlaces https de sus sitios
+  ✓ Apple Music, YouTube Music y vacío (nada) valen
+  ✓ el nombre del sitio, para el botón
+  ✓ cumpleaños: día y mes juntos y que existan (el 29 de febrero, sí)
+  ✓ como mucho tres ejercicios
+  ✓ días de cada mes
+  ✓ vacío o con algo
+
+La bienvenida del día
+  ✓ el apodo si lo hay; si no, el nombre de pila
+  ✓ es su cumpleaños hoy o no
+  ✓ el 29 de febrero, el 28 los años que no son bisiestos
+  ✓ su porqué, tras 4 días o más sin entrenar (o mucho tiempo)
+  ✓ el momento: cumpleaños antes que la vuelta (una semana o más)
+
+Los mensajes del coach
+  ✓ pone el nombre y el ejercicio
+  ✓ sin nombre no deja la coma colgando; las semanas
+  ✓ no toca la coma antes de un «¡» y no deja una coma al empezar
+  ✓ vacío, nada; lo que no es una variable se queda
+  ✓ el mensaje de un momento
+  ✓ diez momentos (con el aniversario y la meta, 066, la primera vez y la vuelta de un viaje, 067, y la bienvenida, 070), cada uno con su texto de ejemplo
+
+La cifra de su objetivo
+  ✓ fuerza: el 1RM de su ejercicio principal y cuánto ha subido en unas 8 semanas
+  ✓ músculo: las series de la semana y por grupo
+  ✓ perder grasa: la tendencia del peso (con su consentimiento)
+  ✓ sin consentimiento de salud, nada de peso
+  ✓ si el primero no se puede, el siguiente (salud: la constancia)
+  ✓ sin cuestionario u «otro», nada
+
+«Hace seis meses…»
+  ✓ compara con hace unos 6 meses: 60 × 8 → 75 × 8, +25 %
+  ✓ sin datos de hace 6 meses, hace 3
+  ✓ si apenas ha cambiado (menos del 2,5 %), nada
+  ✓ sin series de hoy o sin historial, nada
+
+Récord al alcance
+  ✓ con 62,5 × 8 batiría su mejor marca a 8 (60 kg) y lo reciente dice que la tiene
+  ✓ si lo reciente no llega, no se propone
+  ✓ con mancuernas, de 2 en 2 kg
+  ✓ sin repeticiones objetivo (o más de 12), nada
+  ✓ sin RPE en lo reciente no se fía (saldría inflado)
+
+Su semana tipo
+  ✓ lunes, miércoles y viernes (un sábado suelto no cuenta)
+  ✓ con menos de 3 semanas entrenadas, nada
+  ✓ reparte de hoy en adelante y en días libres (ni lo pasado ni lo ocupado)
+  ✓ una semana del programa que empieza en miércoles: miércoles, viernes y el lunes siguiente
+
+Tu año en FBE
+  ✓ en diciembre, el año en curso; en enero, el anterior; si no, ninguno
+  ✓ sesiones, días, series y tonelaje del año
+  ✓ el ejercicio que más ha subido y los récords
+  ✓ las sesiones por mes y el mes con más
+  ✓ sin nada, vacío
+  ✓ la imagen para compartir: solo entrenamiento
+
+La música
+  ✓ reconoce listas, canciones (también con intl-es) y lo que no es Spotify
+  ✓ el reproductor incrustado, solo de Spotify
+  ✓ el reproductor, en negro con la app en oscuro (theme=0) y como siempre en claro
+  ✓ compacto de entrada (152 px); la lista entera (352) solo en listas, álbumes y podcasts
+  ✓ «Ver la lista entera» solo donde hay lista
+  ✓ qué es cada enlace (Lista, Canción, Podcast…), solo de Spotify
+  ✓ los enlaces cortos de Spotify se reconocen (para avisar de cómo copiar el largo)
+  ✓ buscar música al ritmo de la cadencia: el mismo número en carrera, el doble en bici y nada en remo
+  ✓ la ficha guardada: la de esta semana vale; la vieja se pide otra vez, pero se queda por si no hay cobertura
+  ✓ una canción (de Spotify, solo track)
+  ✓ el ?si= y los utm_ de Spotify se quitan al guardar (de los demás sitios, nada)
+  ✓ la canción de récord: una lista con /track/ en otro sitio no se cuela; una canción con intl-es, sí
+  ✓ la canción de récord no puede ser una lista
+  ✓ las claves de lo que enlaza el coach
+  ✓ orden: la de la sesión, la del bloque, la suya, la de descarga y la de su tipo de sesión
+  ✓ sin lo suyo, la lista FBE; en carrera, la de su ritmo; sin nada, nada
+  ✓ sin enlaces raros ni repetidos
+  ✓ cómo se presenta cada una
+  ✓ cadencias: dentro de su rango y en sus pasos (nadar no tiene)
+  ✓ cuántas veces abrió su música en un mes o un año
+
+La migración 050 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ nadie lee las tablas directamente
+  ✓ sin nada guardado, personal_mio() es null
+  ✓ el atleta guarda lo suyo
+  ✓ y lo lee
+  ✓ la base rechaza lo que no vale (música, fecha, largo, más de 3 favoritos)
+  ✓ la base rechaza medio cumpleaños (solo el mes o solo el día) y un apodo que no es texto
+  ✓ los favoritos, sin huecos ni repetidos y en su orden (["ffffffff-ffff-4fff-8fff-ffffffffffff","11111111-1111-4111-8111-111111111111"], ["11111111-1111-4111-8111-111111111111","ffffffff-ffff-4fff-8fff-ffffffffffff"])
+  ✓ con un enlace que no vale, un mensaje claro
+  ✓ otro atleta no ve lo de Ana
+  ✓ un atleta no lee lo de todos ni escribe mensajes del coach
+  ✓ el coach ve lo de cada atleta
+  ✓ el coach no escribe lo del atleta
+  ✓ momentos y largo válidos
+  ✓ el atleta lee los mensajes; guardar uno vacío lo quita
+  ✓ cada vez que abre su música suma una al mes (y crea su fila si no la tenía)
+  ✓ la canción de récord, una canción (no una lista)
+  ✓ guardar lo suyo no borra la cuenta de aperturas
+  ✓ un atleta no enlaza ni lee lo del coach entero
+  ✓ claves y enlaces válidos
+  ✓ una clave mala, también para quitar: «Clave no válida»
+  ✓ el coach ve todo lo enlazado
+  ✓ el atleta ve lo general y lo de su bloque
+  ✓ lo del bloque de otro, no
+  ✓ vacío, se quita
+  ✓ al borrar la ficha del atleta, lo suyo se va con ella
+
+La api en el modo demo
+  ✓ Ana empieza sin nada
+  ✓ guarda y lee lo suyo
+  ✓ lo que no vale, con su motivo
+  ✓ lee los mensajes del coach (la demo trae unos)
+  ✓ el atleta no escribe mensajes del coach
+  ✓ abrir su música suma una
+  ✓ lee la música del coach para su sesión
+  ✓ el atleta no enlaza música del coach
+  ✓ lo suyo sale en «Descargar mis datos»
+  ✓ el coach ve lo de Ana
+  ✓ el coach guarda un mensaje
+  ✓ el coach enlaza una lista por tipo de sesión
+  ✓ un enlace raro, con su motivo
+
+104 comprobaciones correctas, 0 fallos

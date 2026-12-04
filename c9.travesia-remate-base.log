@@ -1,0 +1,64 @@
+En la demo
+  ✓ las rutas elegidas y las doradas se guardan y no se pierden
+  ✓ fuera de la comunidad, ni fantasma, ni liga, ni reto
+  ✓ sin haber jugado en las semanas, no sale en la liga
+  ✓ dentro, su liga de la semana (bronce, grupo de 1)
+  ✓ sin reto del coach, el equipo sin reto
+  ✓ un atleta no pone el reto del equipo
+  ✓ la liga y el rastro van en la descarga de sus datos
+  ✓ nadie escribe su liga a mano
+  ✓ el coach pone el reto de la semana y lo ve
+  ✓ con un mínimo de un kilómetro
+  ✓ esquema y migraciones (con la 063) aplicados, también al repetirlas
+
+Las rutas y las doradas en el perfil del lobo
+  ✓ se guardan las rutas elegidas (solo las que hay) y las doradas
+  ✓ un móvil con menos rutas o menos doradas no las pisa; uno de antes de la 063, tampoco
+  ✓ con las mismas rutas, la última elección; las doradas, con tope
+
+El fantasma de un compañero
+  ✓ el rastro se guarda solo si tiene sentido (parejas)
+  ✓ a Ana le toca el lobo de quien va justo por delante (Bea, no Eva)
+  ✓ quien va la primera corre con el mejor de los demás (nunca con quien no sale en el ranking ni con quien está fuera)
+  ✓ quien aún no ha corrido, con el que menos lleva (el que va justo por delante de cero)
+  ✓ un intento peor no cambia el rastro guardado
+  ✓ fuera de la comunidad, sin fantasma
+  ✓ el coach no corre la etapa del día
+  ✓ sin sesión, nada
+
+Las ligas de la semana
+  ✓ en bronce: el primero sube a plata y el último no baja ({"Ana":1,"Bea":0,"Fer":0,"Gil":0,"Hugo":0,"Iris":2,"Juan":1})
+  ✓ en plata (grupo de tres): el primero sube a oro y el último baja a bronce
+  ✓ quien no sale en el ranking no está en las ligas
+  ✓ Bea ve su grupo de bronce (4)
+  ✓ se guardan cuatro semanas
+  ✓ Ana, en plata, con lo que lleva esta semana
+  ✓ quien no sale en el ranking: «fuera»
+  ✓ fuera de la comunidad, sin liga
+  ✓ cada uno ve solo sus filas de la liga
+  ✓ nadie se pone de liga a mano
+  ✓ sin sesión, nada
+  ✓ quien no ha jugado en las últimas cuatro semanas no entra en la liga (ni sale con 0 m)
+  ✓ al entrar alguien nuevo, a un grupo de bronce con sitio; los grupos de los demás no cambian
+  ✓ lo de esta semana no se borra (le cambiaría de grupo)
+  ✓ un rastro de dos dimensiones no se guarda
+  ✓ tras una semana sin liga, cada uno sigue en su nivel (Iris en oro: 2)
+
+El reto del coach y la fiesta de la manada
+  ✓ un atleta no pone el reto
+  ✓ sin reto, nada
+  ✓ el reto va de 1 a 10.000 km
+  ✓ el reto, con lo que lleva el equipo esta semana (1700 m)
+  ✓ sin meta del mes, sin fiesta
+  ✓ el coach lo cambia
+  ✓ el equipo cumple la meta del mes: hoy es el día de la fiesta
+  ✓ fuera de la comunidad, nada
+  ✓ el reto y la fiesta no se leen de la tabla, solo con su función
+  ✓ sin sesión, nada
+  ✓ con 0, el reto se quita
+
+Al borrar
+  ✓ al borrar la ficha, se van sus ligas
+  ✓ la 063 queda apuntada
+
+51 comprobaciones correctas, 0 fallos

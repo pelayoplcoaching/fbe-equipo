@@ -1,0 +1,28 @@
+La luz cálida (282)
+  ✓ la luz cálida: de las 22:00 a las 7:00
+
+La luz cálida, con los diez acentos (282): los textos siguen pasando
+  ✓ en claro (tinta, tinta-2, tinta-3 y el acento sobre las tres superficies) y en oscuro (la tinta sobre las cuatro noches), AA con todos: el peor, pino, claro: tinta-3 sobre tiza (5.08:1)
+  ✓ el blanco de las tarjetas, un punto más cálido (#FFFDFA), sin oscurecerse
+  ✓ y el texto de la noche, casi igual de claro que el de siempre
+
+Los vídeos sin miniatura (288)
+  ✓ cada tema, su arte (los del canal, el rack)
+
+Cada pieza, en su sitio
+  ✓ (282) el ajuste «Luz cálida de noche» (apagado de serie; nunca con alto contraste)
+  ✓ (282) la hora se mira cada cinco minutos con la app a la vista (sin rehacer la hoja del acento si no cambia)
+  ✓ (284 y 285) un solo oyente del móvil, solo con algo a la vista, una vez por imagen y nunca con «reducir movimiento»; el permiso del carné vale para el resto
+  ✓ (285) la tarjeta de Hoy sigue al móvil (desde que aparece: no siempre está en el primer pintado)
+  ✓ (284) y el brillo de las medallas, el podio y la vitrina
+  ✓ (288) la miniatura, o el arte de su tema
+
+La hoja de estilos (vista-c.css)
+  ✓ solo ASCII, los colores por su ficha y detrás de la cuarta vuelta
+  ✓ (282) la luz cálida en los tres temas (con el del sistema y con los dos elegidos)
+  ✓ (283) las sombras que siguen a la hora, fuera: probadas, no se notan
+  ✓ (286) el reflejo, ligado al desplazamiento (nada se mueve solo) y fuera con reducir movimiento, transparencia o más contraste
+  ✓ (287 y 289) las fotos de los platos en oscuro y los dibujos de línea con la noche de la marca (y su versión con colores forzados)
+  ✓ (285) con «reducir movimiento», la tarjeta de Hoy, quieta
+
+17 bien, 0 mal

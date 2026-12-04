@@ -1,0 +1,26 @@
+La 121
+  ✓ queda apuntada
+  ✓ en una base sin plantillas de novato no crea ningún ejercicio
+
+Las plantillas de novato, con el press de hombros de la biblioteca
+  ✓ antes de la 121, «Novato 2 días» tiene los dos días iguales
+  ✓ «Novato 2 días», igual que NOVATO_2 de la app (10 filas; el día 2: Prensa de piernas, Peso muerto rumano con mancuernas, Press militar en máquina/inverso, Remo en máquina, Plancha abdominal)
+  ✓ «Novato 3 días», igual que NOVATO_3 de la app (el día 2: Sentadilla a un banco, Puente de glúteo, Press militar en máquina/inverso, Remo en máquina, Curl de bíceps con mancuernas)
+  ✓ las dos cubren los seis movimientos básicos
+  ✓ con su descripción y su nota de la semana, las de la app
+  ✓ no crea otro press de hombros: usa el de la biblioteca, con su nombre
+  ✓ repetirla no cambia nada
+
+En una biblioteca sin press de hombros en máquina
+  ✓ lo crea, con sus grupos, su tipo y cómo se hace
+  ✓ y las plantillas lo llevan en el día 2
+
+«No lo noto»
+  ✓ la app lo ofrece como cuarto motivo
+  ✓ la base lo guarda
+  ✓ y lo que no vale, lo rechaza
+
+Una base sin la 121
+  ✓ «No lo noto» se guarda como «No me gusta», sin fallar
+
+15 bien, 0 mal

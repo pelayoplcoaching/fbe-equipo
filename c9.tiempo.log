@@ -1,0 +1,45 @@
+Qué sale fuera y la zona
+  ✓ carrera, andar y bici salen fuera; elíptica, natación o nada, no
+  ✓ la zona, a un decimal (unos 10 km)
+  ✓ zonas válidas (y las raras, no)
+  ✓ lo que se guarda en el móvil: la zona redondeada, su nombre y de dónde salió; nada más
+Las direcciones de Open-Meteo
+  ✓ la previsión: solo la zona redondeada (40.4, -3.7), por horas y con la hora del sitio
+  ✓ la calidad del aire, igual de redondeada
+  ✓ buscar una ciudad (lo escrito, recortado a 60 letras)
+  ✓ lo que encuentra: nombre, provincia y país, ya redondeado (y lo raro fuera)
+Leer la previsión
+  ✓ por horas: temperatura, sensación, lluvia, viento, sol y si es de día
+  ✓ sin horas, nada
+  ✓ el aire, hora a hora (y si no llega, la previsión sigue)
+Ahora y lo que queda de hoy
+  ✓ «ahora» es la hora del sitio (por su desfase), no la del móvil
+  ✓ lo que queda de hoy: de las 10 a las 23
+El cielo y los avisos
+  ✓ el cielo en palabras y su icono
+  ✓ con buen tiempo, ningún aviso
+  ✓ calor fuerte (34 °C de sensación): alto, salir temprano o tarde e ir por sensaciones
+  ✓ calor (27+), frío (0 o menos) y frío intenso (−10)
+  ✓ tormenta: mejor dentro (y no repite la lluvia)
+  ✓ lluvia, y el suelo que resbala (en bici, mejor dentro)
+  ✓ viento: rachas de 50 km/h o más (70, alto)
+  ✓ sol fuerte (UV 8+) solo de día
+  ✓ aire malo (60+) y muy malo (80+)
+  ✓ los de más peso, primero
+  ✓ el aire en palabras (bandas europeas)
+La mejor hora para salir
+  ✓ el calor pesa más que el frío; la tormenta, muchísimo
+  ✓ la mejor hora de lo que queda: la más agradable y seca (13:00: 8 °C de sensación, sin lluvia)
+  ✓ si ahora ya es tan buena como cualquiera, «buen momento ahora»
+  ✓ a las 22:30 ya no quedan horas (no se propone nada)
+  ✓ el motivo, en palabras
+  ✓ el resumen para Hoy: los grados, el cielo y la mejor hora
+En la app
+  ✓ la política de seguridad deja hablar con Open-Meteo (previsión, aire y buscador)
+  ✓ la zona, en el móvil por cuenta; sin cookies ni referencia; ubicación aproximada; nada a la base
+  ✓ «Quitar el tiempo» borra la zona y la previsión del móvil
+  ✓ en Hoy, solo si lo que toca es cardio de fuera o si corre
+  ✓ en la sesión, encima de la pauta de cardio de fuera (y no en una hecha)
+  ✓ su hoja de estilos: ASCII, solo tokens, respeta el movimiento reducido, y se carga
+
+36 comprobaciones bien, 0 mal

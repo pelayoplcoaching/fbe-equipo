@@ -1,0 +1,79 @@
+Bloquear
+  ✓ antes de bloquear, Ana ve lo de Bea
+  ✓ ni a uno mismo ni al coach
+  ✓ bloquear no se hace escribiendo en la tabla
+  ✓ Ana deja de ver las publicaciones y los comentarios de Bea
+  ✓ y sus reacciones (la de Carla, sí)
+  ✓ Bea tampoco ve lo de Ana
+  ✓ Bea no puede comentar lo de Ana
+  ✓ ni reaccionar
+  ✓ Bea no puede mencionar a Ana (a Carla, sí)
+  ✓ ni mandarle ánimo («Con esta persona no se puede»)
+  ✓ ni invitarla a ser su compañera de racha
+  ✓ Carla sí le manda ánimo a Ana
+  ✓ Bea no sabe que Ana la ha bloqueado (no ve la fila)
+  ✓ Ana ve a quién ha bloqueado, con su nombre del equipo
+  ✓ el coach lo sigue viendo todo
+  ✓ al desbloquear, vuelven a verse
+Editar (los 15 minutos)
+  ✓ Ana corrige su publicación y queda la marca de editada
+  ✓ Bea no puede editar lo de Ana
+  ✓ sin texto, no se queda vacía
+  ✓ con una palabra del filtro, queda pendiente de revisión (como al publicar)
+  ✓ pasados los 15 minutos, ya no
+  ✓ las encuestas no se editan (ya pueden tener votos)
+Seguir y dejar de seguir
+  ✓ Carla sigue la publicación de Ana
+  ✓ a Carla le llega «Bea ha comentado en una publicación que sigues»
+  ✓ a Ana, como siempre, «ha comentado tu publicación»
+  ✓ Ana deja de seguirla: ni un aviso más de ella, aunque sea suya
+  ✓ Carla la deja como al principio
+Pausar y los avisos a tu medida
+  ✓ Carla pausa la comunidad una semana
+  ✓ mientras dura la pausa, ni un aviso de la comunidad (ni la mención)
+  ✓ con «Solo menciones y respuestas», la mención le llega y el comentario no
+  ✓ con «Nada», nada
+  ✓ solo las tres opciones
+  ✓ y vuelve a «Todo»
+Notas de voz
+  ✓ un comentario solo de voz se guarda con «Nota de voz» como texto
+  ✓ hasta un minuto
+  ✓ y de su carpeta
+  ✓ con su duración
+  ✓ Ana sube su nota de voz justo después de comentar
+  ✓ una nota de voz sin su comentario no se sube
+  ✓ Carla la oye (ve el comentario)
+  ✓ si Carla bloquea a Ana, ya no
+  ✓ en el muro, la voz va solo en las preguntas al coach
+  ✓ una pregunta solo de voz, con su texto
+  ✓ al borrar el comentario, su audio va a la cola de Storage
+  ✓ el bucket admite audio
+El vídeo del canal y la frase de las fotos
+  ✓ el coach comparte un vídeo de su canal en un aviso
+  ✓ con un identificador de YouTube de verdad
+  ✓ en lo de un atleta no se guarda
+  ✓ sin fotos, no hay frase de foto
+  ✓ con foto, la frase se guarda (limpia)
+Fijar en el perfil (hasta 3)
+  ✓ la cuarta, no: hay que quitar una antes
+  ✓ Bea ve las 3 fijadas en el perfil de Ana
+  ✓ nadie fija lo de otro
+Las normas del equipo
+  ✓ un atleta no las escribe
+  ✓ el coach las escribe (guardarlas igual no obliga a aceptarlas otra vez)
+  ✓ los atletas las leen
+  ✓ y las aceptan
+  ✓ vacías: sin normas propias
+Quién ha visto los avisos y la participación
+  ✓ Ana lo ve (una vez cuenta, y lo de un atleta no)
+  ✓ un atleta no sabe quién ha visto qué
+  ✓ el coach: 1 de 3 (solo el número, sin nombres)
+  ✓ la participación, solo con números: 2 publican, 1 lleva dos semanas sin entrar ({"miran":0,"ausentes":1,"miembros":3,"publican":2,"reacciones":2,"comentarios":2,"publicaciones":12})
+  ✓ solo para el coach
+Descargar mis datos y salir borrando lo mío
+  ✓ en «Descargar mis datos», sus bloqueos, lo que sigue y los avisos que ha visto
+  ✓ al salir borrando lo suyo, también sus notas de voz (para quitarlas de Storage)
+  ✓ y no queda nada de lo suyo de la 113
+  ✓ la app sabe que la base tiene la 113
+
+67 correctas, 0 fallidas

@@ -1,0 +1,45 @@
+Los grupos nuevos
+  ✓ trece grupos: los diez de siempre en su orden y, al final, antebrazo, aductores y lumbares
+  ✓ los tres nuevos no tienen mínimo de series: con 2 series no salen como «bajo»
+  ✓ el coach puede darles rango propio; el general no se guarda
+  ✓ como secundario, lumbares cuenta media serie
+  ✓ el motor: una molestia lumbar o de aductor ya encuentra sus ejercicios (y las bisagras con barra, como antes)
+  ✓ el mapa muscular dibuja los tres
+  ✓ y cada uno tiene su color
+
+La ampliación (demo)
+  ✓ 155 ejercicios nuevos, sin repetir
+  ✓ ninguno repite uno de los 148 de siempre (total en la demo: 303)
+  ✓ todos con grupos válidos, tipo y rango de repeticiones
+  ✓ las alternativas existen en la biblioteca (y ninguno es alternativa de sí mismo)
+  ✓ la técnica no va en el repositorio
+  ✓ los secundarios, con el criterio de siempre: la espalda de una bisagra o el tronco de un paseo no cuentan; lumbares, solo donde la columna se mueve
+  ✓ sin grupo, solo las rotaciones externas de hombro (no cuentan como series de deltoides)
+  ✓ los 8 de siempre sin grupo ya tienen el suyo
+  ✓ todos los grupos tienen al menos 4 ejercicios (pectoral 30, espalda 44, deltoides 34, cuadriceps 40, gluteo 33, isquiotibiales 25, biceps 16, triceps 18, abdominales 27, gemelo 12, antebrazo 10, aductores 7, lumbares 4)
+
+El material de los nuevos (por su nombre)
+  ✓ «con goma» es solo la goma (ni polea ni barra)
+  ✓ «en máquina» manda, y la barra de dominadas no es una barra con discos
+  ✓ los de peso corporal no piden nada
+  ✓ una sentadilla goblet a secas: mancuerna o kettlebell
+  ✓ y los que solo piden un banco
+  ✓ los de siempre, como antes
+  ✓ 85 de los nuevos se pueden hacer en casa con mancuernas, gomas y banco
+  ✓ casi ninguno se queda sin material reconocido
+
+La migración «biblioteca 2» (PGlite)
+  ✓ la base admite los tres grupos
+  ✓ y sigue sin admitir grupos que no existen
+  ✓ una sola restricción de grupos, también al repetir la migración
+  ✓ los de siempre sin grupo reciben el suyo; lo que el coach ya puso no se pisa
+  ✓ pide la 073; no crea tablas ni funciones (nada que revocar)
+
+Aprende
+  ✓ la guía de proteína, en la estantería «Comer»
+  ✓ las 16 guías nuevas, cada una en su estantería (3 en Entrenar, 6 en Comer, 7 en Salud)
+  ✓ claves válidas, y ninguna repetida entre estanterías
+  ✓ las 12 guías de texto, cada una en su estantería (2 en Empieza aquí, 6 en Entrenar, 2 en Comer, 2 en Descanso y cabeza)
+  ✓ dentro de la estantería, por su orden: las del coach de siempre delante
+
+34 comprobaciones correctas, 0 fallos

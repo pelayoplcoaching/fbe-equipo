@@ -1,0 +1,13 @@
+Los ejercicios con dudas
+  ✓ series calcadas dos semanas seguidas en el curl: ese ejercicio espera a su referencia
+  ✓ con una referencia que vale en ese ejercicio, ya no hay dudas
+  ✓ en un básico no se hacen series de referencia: no espera, el árbol sigue
+  ✓ si su calibración dice que se queda corto: los demás ejercicios que valen para una, hasta que la hagan
+  ✓ una semana normal, sin dudas
+  ✓ también cuando el bloque no trae la ficha de sus ejercicios
+  ✓ sin la migración 122 o sin bloque, nada
+Lo que hace el árbol
+  ✓ con dudas no empieza la escalera (le toca una serie de referencia); sin ellas, el primer peldaño
+  ✓ solo con «La serie de referencia» encendida en el panel (apagada, el árbol va como siempre)
+
+9 correctas, 0 fallidas

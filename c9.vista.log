@@ -1,0 +1,40 @@
+Los avisos, apilados (253): las cuentas
+  ✓ con tres o más se apilan; con dos, no; con el ajuste apagado, nunca
+  ✓ encima, el primero de los principales (tus marcas, tu revisión); si no hay, el primero
+  ✓ el botón: «Ver los 5 avisos» y, abierta, «Recoger los avisos»
+  ✓ debajo, los dos primeros por su nombre y «y N más» (sin el de encima ni los que no tienen nombre)
+
+«¿Qué necesitas?», recogida (259)
+  ✓ al principio, las cuatro primeras, con «Me duele algo» (falle,viaje,duele,enfermo)
+  ✓ con el uso: las que más abre (días, plan, rutina) y siempre «Me duele algo», en su orden de siempre (duele,dias,rutina,plan)
+  ✓ lo de salud no cuenta (ni «Me duele algo» ni «Estoy enfermo»): no se apunta cuántas veces se abre
+  ✓ con cinco o menos no se esconde nada (no merece un botón)
+  ✓ cada vez que abre una, una más (tope 999); las de salud y las de comida no se cuentan
+  ✓ solo cuentan las que no son de salud
+
+Cada pieza, en su sitio
+  ✓ Hoy, por tramos: lo de tu coach (o de Pelayo), tus historias, para aprender y el detalle de hoy
+  ✓ el estante: el mito, el vídeo de la semana (en pequeño), el apunte y la travesía
+  ✓ tus historias: tu mes, tu año, el bloque terminado y tu semana
+  ✓ (258) primero la tarjeta de hoy y los diales; luego «Tu día»; luego lo que te deja tu coach
+  ✓ la fila que se desliza no cambia de pestaña al deslizarla
+  ✓ avisos que solo cuentan algo: tus marcas y tu revisión (los principales), lo de esta semana y la semana hecha
+  ✓ los que piden algo (volver, contestar, elegir, activar avisos…) nunca entran en la pila
+  ✓ la pila llega aparte, con Hoy ya pintado
+  ✓ la pila: los de debajo se esconden, el botón dice si está abierta, sin movimiento si se pide y al día si cambian las tarjetas
+  ✓ «Apilar los avisos», en «Ordenar Hoy»
+  ✓ (254) los enlaces sueltos, en filas de acciones: «Esta semana no puedo», «Lo que la app ha hecho por ti», «Ordenar Hoy»…
+  ✓ (259) «¿Qué necesitas?»: cuatro a la vista y «Ver todas (N)», que se queda como lo dejes
+  ✓ (257) tres líneas con «Leer más»: los avisos de tu coach, «Llevas N días sin entrenar» y lo de esta semana («Seguir leyendo»: ya tiene su «Leer más»)
+  ✓ las pistas usan la misma medida
+
+La hoja de estilos (vista-a.css)
+  ✓ solo ASCII
+  ✓ cada regla, con :not(#n):not(#n) (no empata con las de los trozos)
+  ✓ colores, solo por fichas (sin colores a mano)
+  ✓ nada se mueve sin parar
+  ✓ tamaños de letra por fichas y pesos de la lista
+  ✓ con «reducir transparencia» y «más contraste», el título sin cristal
+  ✓ todas las fichas existen (sí)
+
+31 correctas, 0 fallidas

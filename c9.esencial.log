@@ -1,0 +1,61 @@
+Quién va por su cuenta
+  ✓ solo con modalidad «por_su_cuenta» (sin la columna, como hasta ahora)
+
+«Te sobran»
+  ✓ RIR 4,5 se lee «4-5» (como en la guía); RIR 3, «3»
+  ✓ del RPE: 10 − RPE (RPE 7,5: «2-3»)
+  ✓ el texto del esfuerzo: «Te sobran 4-5», «Te sobran 2» (de RPE 8), «Sin que te sobre ninguna»
+  ✓ lo que no es esfuerzo, igual
+  ✓ al apuntar el RPE, cada valor con sus «te sobran»
+
+La pauta en la sesión
+  ✓ quien va por su cuenta lee «Te sobran 4-5» (y del RPE 8, «Te sobran 2»); el resto, «RIR 4,5» como siempre
+  ✓ la plancha, en segundos: «1 × 20–30 s»; el resto, igual
+
+La plantilla «Primeras 4 semanas» (la guía)
+  ✓ 4 semanas, 2 sesiones iguales, 5 ejercicios
+  ✓ los cinco ejercicios de la guía, cada uno con su alternativa
+  ✓ semana 1: 1 serie de 10-12, te sobran 4-5
+  ✓ semana 2: 2 series, te sobran 3, descanso de 1 a 2 minutos
+  ✓ semana 3: 2 series con algo más de peso, te sobran 2
+  ✓ semana 4: 3 series en los dos primeros y 2 en el resto, te sobran 2, y se guardan las marcas
+  ✓ plancha por tiempo: 20-30 s y 5 s más cada semana (25-35, 30-40, 35-45), sin «te sobran»
+  ✓ cada ejercicio dice su alternativa (la del curl, con sus repeticiones)
+
+Sus marcas de la semana 4
+  ✓ la mejor serie de cada ejercicio: más kilos (a igualdad, más repeticiones); la plancha, más segundos
+  ✓ la cifra no se parte en dos líneas (espacios que no parten)
+  ✓ si hizo la alternativa, la marca es de la alternativa
+
+Su lunes de inicio
+  ✓ hasta el 11 de enero, todos empiezan ese lunes (la primera tanda)
+  ✓ después, el lunes siguiente (o el mismo día, si es lunes)
+  ✓ «lunes 11 de enero» (y solo un lunes vale como inicio)
+
+Antes de empezar: en qué punto está
+  ✓ sin cuestionario enviado: «Rellena tu cuestionario» (o «Termina…» si lo empezó)
+  ✓ enviado sin la parte de salud: sin plan hasta completarla
+  ✓ cualquier resultado que no sea «sin valoración» frena el plan hasta el visto bueno (también «antes de intensidad vigorosa»)
+  ✓ marcado por el atleta: «Pelayo lo está revisando»; confirmado por Pelayo: la app le prepara el plan
+  ✓ con el cribado limpio, el plan sin esperar a nadie
+  ✓ con su plan, antes de su lunes: «Empiezas el lunes 11 de enero» (faltan 22 días); ya empezado, nada
+  ✓ el mensaje del cribado de quien va por su cuenta: uno por resultado, sin «tu coach lo verá» (y con el 112 si cuenta síntomas)
+
+Los avisos del coach
+  ✓ sin plan: dónde está antes de empezar (no «Sin bloque activo»); a quien lleva seguimiento, como siempre
+  ✓ «confirma su visto bueno» cuando lo marca; «listo y sin plan» si la app no ha podido asignarlo
+  ✓ ya empezado: «sin entrenar» a los 10 días (no a los 5); sin «sin check-in» ni «programa la semana»
+  ✓ (a quien lleva seguimiento, a los 5 días como siempre)
+  ✓ en la lista, filtrar a los de FBE Esencial o a los de seguimiento
+
+La demo (?demo=esencial)
+  ✓ siete atletas de FBE Esencial: Marina, Tomás, Clara, Inés (con nutrición, desde la tanda 4), en la espera (v0.248) Lucía y Andrés y, con su plan de comida (v0.250), Carmen
+  ✓ fuera de Revisar (las sesiones de Tomás no esperan respuesta; las de los demás, sí)
+  ✓ fuera de la revisión semanal
+  ✓ Marina, sin plan hasta su cuestionario
+  ✓ con el cuestionario limpio, la app le pone «Primeras 4 semanas» desde su lunes (este, de lunes a miércoles; si no, el siguiente: 2026-12-07), con las cuatro semanas publicadas
+  ✓ la semana 1 con sus dos días; pedirlo otra vez no hace otro
+  ✓ Clara (cribado que pide valoración), sin plan hasta que Pelayo confirme su visto bueno
+  ✓ Pelayo lo confirma y la app le prepara el plan, desde su lunes (el que viene): «Empiezas el lunes…»
+
+42 comprobaciones correctas, 0 fallos

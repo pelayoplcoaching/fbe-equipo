@@ -1,0 +1,86 @@
+El cuerpo y el gasto (R4, R8, R9)
+  ✓ IMC y cintura/altura
+  ✓ RFM (Woolcott): 64 − 20 × altura/cintura, + 12 en mujeres
+  ✓ Mifflin-St Jeor (mujer de 45, 165 cm, 75 kg: 1395)
+  ✓ con masa magra por DEXA, Cunningham (500 + 22 × 66 = 1952)
+  ✓ el factor: trabajo 1,40/1,55/1,70, más pasos y entreno, como mucho 2,00
+  ✓ mantenimiento: 1395 × 1,55 = 2160
+
+El peso de referencia y la proteína (R18 a R21)
+  ✓ IMC 27,5 con la cintura por encima de la mitad de la altura: el peso a IMC 25 (68,1 kg)
+  ✓ IMC 27,5 con la cintura por debajo de la mitad: su peso
+  ✓ IMC 34,6: el peso a IMC 25 (72,2 kg)
+  ✓ perder: 1,8-2,4 g/kg, el centro (2,1); con 40 años o más, la mitad alta (2,1-2,4) y su centro (2,25)
+  ✓ mantener 1,4-1,6 (1,5) y ganar 1,6-2,2 (1,9): los rangos de la calculadora
+
+El ritmo, las kcal y los suelos (R11 a R16; la 14 de Pelayo)
+  ✓ perder: −0,25, −0,5 (de serie) o −0,75; −1 solo con IMC por encima de 30
+  ✓ ganar por experiencia (+0,5, +0,25, +0,1) y mantener 0
+  ✓ perder −0,5 %: 2160 − 0,005 × 75 × 1100 = 1750
+  ✓ mujer con 1620 de gasto: el ritmo pediría 1300 → el suelo de 1500
+  ✓ hombre con 2400: el ritmo pediría 1660 → el suelo de 1800
+  ✓ hombre con 3200 de gasto y −1 %: como mucho un 25 % por debajo (2400, no 1770)
+  ✓ si el suelo llega a su mantenimiento (1370): se queda en 1370 (la vía es moverse más)
+  ✓ ganar +0,5 % (2500 + 385 → 2900); con mucho peso, como mucho un 20 % más (2880)
+  ✓ el suelo: el mayor de 1500/1800 y el 75 % del mantenimiento
+
+Los macros (R22, R23, R25)
+  ✓ proteína 155, grasa 0,8 g/kg (55), hidratos el resto (159)
+  ✓ con 1500 kcal: la grasa baja al 20 % (35 g) para que quepan los 130 g de hidratos (160/137/35, grasa)
+  ✓ si ni así caben, la proteína baja hacia su mínimo (165 g)
+  ✓ la grasa, como mucho el 35 % (con 120 kg de referencia, 75 g y no 95)
+  ✓ el alcohol cuenta dentro de las kcal (7 bebidas a la semana: 100 kcal al día, 25 g menos de hidratos)
+  ✓ con «pocos hidratos», no se fuerza el mínimo de 130 g (y la grasa, como mucho el 35 %: 55 g)
+
+La seguridad (R35, R36)
+  ✓ sin nada: plan automático
+  ✓ sin plan automático: embarazo
+  ✓ sin plan automático: lactancia
+  ✓ sin plan automático: imc_bajo
+  ✓ sin plan automático: renal
+  ✓ sin plan automático: insulina
+  ✓ sin plan automático: insulina
+  ✓ sin plan automático: bariatrica
+  ✓ sin plan automático: menor
+  ✓ con antecedente de TCA o con 2 o más «sí» en el SCOFF: solo mantener (y sin pesarse)
+  ✓ el SCOFF: cinco preguntas
+
+El plan de partida (planMotor)
+  ✓ la mujer de ejemplo: 1751 kcal, 155 g de proteína, 55 de grasa y 159 de hidratos (1751/155/55/159)
+  ✓ al menos 40 g de proteína por comida (en 4 tomas, 155/4 ≈ 40; 0,4 × 68,1 = 27)
+  ✓ con su porqué, en palabras
+  ✓ con antecedente de TCA: mantener, sin déficit
+  ✓ mujer pequeña y sedentaria: se queda en su mantenimiento y le dice que la vía es moverse más
+  ✓ embarazada: sin plan automático, y por qué
+  ✓ sin la cintura no hay plan (la pide el cuestionario)
+
+La meta (R6)
+  ✓ de 80 a 72 kg al −0,5 %: 22 semanas
+  ✓ una meta por debajo de un IMC de 20: avisa
+
+El seguimiento y la revisión (R26 a R33)
+  ✓ buena adherencia: 20 de 28 días en «Sí» o «Casi» y 3 pesadas cada semana
+  ✓ el ritmo real: la pendiente de sus pesadas en % a la semana (−0,375 kg en 75 kg = −0,5 %)
+  ✓ la cintura de hoy frente a la de hace 4 semanas
+  ✓ antes de 4 semanas: esperar
+  ✓ sin buena adherencia: no se tocan las kcal, simplificar y mirarlo en 2 semanas
+  ✓ cumple y va al ritmo: seguimos igual
+  ✓ cumple y va a menos de la mitad (−0,2 %), sin bajar la cintura: baja un 5 % (como poco 100 kcal), de hidratos y grasa (proteína 155)
+  ✓ y si va a menos de un cuarto (o sube), un 10 % (180 kcal), sin pasar del 25 % por debajo de su gasto (1620): baja 130
+  ✓ el peso no baja pero la cintura sí (−1,2 cm): no se toca (recomposición)
+  ✓ demasiado deprisa (−1,2 %): sube un 10 % (180 kcal)
+  ✓ en déficit con sus marcas cayendo 3 semanas: no baja más
+  ✓ y si además va al ritmo: sube 100
+  ✓ tocaría bajar pero ya está en su suelo (1500): no baja y le dice que se mueva más
+  ✓ tras tres bajadas seguidas sin avanzar: no baja más y recomienda un profesional
+  ✓ ganar: sube poco → +100-150; sube más del doble → −100-150 (y ahí no cuenta lo de las tres bajadas)
+  ✓ ningún cambio de más de 250 kcal
+
+La pausa de dieta (R17)
+  ✓ a las 12 semanas seguidas en déficit, le ofrece la pausa
+
+El código
+  ✓ lógica pura: sin pantallas ni Preact
+  ✓ sin caracteres fuera de ASCII dentro de las expresiones regulares
+
+65 correctas, 0 fallidas

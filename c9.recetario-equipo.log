@@ -1,0 +1,74 @@
+La lógica pura
+Ajustadas a ti (recetas del equipo a las kcal de cada comida)
+  ✓ reparto fijo: con cuatro comidas, la comida un 34 % y la merienda un 12 %
+  ✓ entre las comidas que hace él suman las kcal del día
+  ✓ sin kcal o en una comida que no hace, nada
+  ✓ un peso para cada una de las seis comidas
+  ✓ el yogur con avena, para 2.400 kcal: su desayuno ronda las 588 kcal → ×1,2
+  ✓ para 1.500 kcal, ×0,75
+  ✓ nunca más de ×2,5 ni menos de ×0,5
+  ✓ el «20 %» y las salsas y básicos no se ajustan
+  ✓ sin kcal en la receta o en su plan, la receta tal cual
+  ✓ si la pone en otra comida, se ajusta a esa
+  ✓ los ingredientes van a su medida (y sin la medida casera, que ya no vale)
+  ✓ apuntada en el menú: 594 kcal, y de ahí se sabe su factor
+  ✓ la lista de la compra pide 240 g de yogur (200 × 1,2)
+  ✓ sin kcal apuntadas, no se sabe; tal cual, ×1
+  ✓ capítulo y bloque: los del recetario; sin ellos, el de su comida del día (o «Otras recetas»)
+  ✓ en el orden del recetario (por su código); las sueltas, detrás
+  ✓ por capítulos y, dentro, por bloques
+  ✓ buscar: sin tildes ni mayúsculas, todas las palabras, en nombre, ingredientes, capítulo, bloque y etiquetas
+  ✓ rápida: 15 minutos o menos; para varios días: las que el recetario dice que sí
+  ✓ los filtros se suman: capítulo, texto y uno de un toque
+  ✓ el tiempo: en minutos, en horas o como lo diga el recetario
+  ✓ para varios días, en parte o nada
+  ✓ los ingredientes como se escriben, con su medida casera
+  ✓ con otras raciones, las cantidades cambian y la medida casera no sale
+  ✓ una receta de varias raciones se enseña entera; la mitad, la mitad
+  ✓ si las medidas ya no casan con los ingredientes, no se enseñan
+  ✓ los pasos, uno por línea y sin su número
+  ✓ para el menú: en la primera comida suya en la que encaja (o la primera que haga)
+  ✓ se apunta como cualquier receta: sus macros por ración, por las raciones que come
+  ✓ el resumen de arriba
+  ✓ lo que se guarda del recetario: solo lo conocido, recortado
+
+La migración 055 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ una receta puede ser para todo el equipo y llevar lo de su recetario; las demás, como siempre
+  ✓ lo del recetario: solo claves conocidas, textos con algo y cortos, medidas de texto
+  ✓ quien lleva la nutrición ve las de su recetario y las del equipo (Solo de Ana,Yogur del equipo)
+  ✓ quien solo entrena ve las del equipo, enteras, y ninguna más
+  ✓ una cuenta sin ficha de atleta no ve ninguna
+  ✓ ni nadie sin entrar
+  ✓ el atleta no crea, cambia ni borra recetas del equipo
+  ✓ se guarda una receta del equipo: una vez, solo para sí y solo si es del equipo
+  ✓ una guardada no se cambia: se pone o se quita
+  ✓ Ana no ve ni quita las de Bea
+  ✓ las de su recetario no van aquí (ya tienen su favorita)
+  ✓ el coach ve cuáles se guarda cada uno, pero no las pone ni las quita
+  ✓ y cada uno quita las suyas
+  ✓ de baja, sigue viendo el recetario pero no guarda
+  ✓ quien lleva la nutrición apunta en su menú una receta del equipo, aunque no esté en su recetario
+  ✓ pero no una de la biblioteca que no es ni suya ni del equipo
+  ✓ el menú sigue pidiendo el consentimiento de datos de salud
+  ✓ al quitarla del equipo, deja de verse
+  ✓ ni se puede apuntar de nuevo; lo ya apuntado se queda
+  ✓ al borrarla, se va de las guardadas y en el menú queda su nombre
+  ✓ al borrar al atleta, sus guardadas se van con él
+
+En la demo (backend en memoria)
+  ✓ Carlos solo entrena, y hay recetario del equipo
+  ✓ lo ve entero: 10 recetas en 4 capítulos, con sus ingredientes y sin fotos
+  ✓ las miniaturas van aparte, solo las de las recetas del equipo que tienen foto
+  ✓ se guarda una (y guardarla dos veces no rompe nada)
+  ✓ y la quita
+  ✓ no guarda por otro, ni quita una receta del equipo, ni cambia una guardada
+  ✓ Ana (con nutrición) apunta en su menú una receta del equipo, con sus macros
+  ✓ el coach sabe cuáles ve todo el equipo
+  ✓ quita una del equipo; lo del recetario, solo con claves conocidas
+  ✓ la copia de una receta del equipo no es para todo el equipo
+  ✓ las guardadas van en la copia completa
+  ✓ sin la migración 055 en la base, no hay recetario y nada se rompe
+  ✓ un fallo de red no se confunde con «no hay recetario»
+
+66 correctas, 0 fallidas

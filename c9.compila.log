@@ -1,0 +1,14 @@
+La app compila
+  ✓ la app y el worker del análisis compilan (369 archivos)
+  ✓ sin avisos que sean fallos (un import de algo que no existe, una clave repetida…)
+  ✓ todo lo empaquetado es ASCII (un carácter con tilde dentro de una expresión regular rompe la app)
+
+Lo que se descarga al abrir la app
+  ✓ app.js y lo que importa de entrada: 97 archivos, y la lista de las ilustraciones aparte
+  ✓ código al abrir: 1786 KB (610 KB comprimido); como mucho 1786 (610) · 1829019 y 625125 bytes
+  ✓ estilos: 931 KB (165 KB comprimido); como mucho 931 (165) · 953611 y 168653 bytes
+  ✓ los del coach, aparte: 885 reglas, 223 KB (36 comprimido) que el móvil de un atleta no descarga
+  ✓ los de cada pantalla, con su trozo: 3773 reglas en 70 trozos
+  ✓ el presupuesto está ajustado (si lo de ahora queda más de un 15 % por debajo, toca bajarlo)
+
+9 correctas, 0 fallidas

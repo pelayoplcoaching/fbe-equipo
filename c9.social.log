@@ -1,0 +1,106 @@
+La lógica pura
+  ✓ misma sesión: dos han hecho Pierna A hoy (la de ayer y Torso B, no)
+  ✓ la misma persona dos veces no cuenta
+  ✓ lo mejor de la semana pasada: la más aplaudida, la más comentada, los entrenos, los récords y los nuevos
+  ✓ solo lunes y martes, y solo si hubo algo
+  ✓ el álbum por meses, de la más reciente
+  ✓ cuándo entrena, en palabras
+  ✓ la nota de la intención, limpia y corta
+  ✓ el duelo: cómo va y, al acabar, ganado, perdido o empate
+  ✓ si el rival ya no está, sus sesiones no salen ni hay resultado
+  ✓ pendiente: quién reta a quién, y para cuándo
+  ✓ a quién puedo retar: ni a mí ni a quien ya tengo esa semana
+  ✓ tu huella en frases (lo que es cero, no sale)
+  ✓ ¿es hoy su cumpleaños?
+  ✓ las cuatro insignias sociales van con las demás
+
+La migración 053 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ las tablas nuevas se leen por sus políticas (vacías para quien no tiene nada)
+  ✓ nadie escribe en ellas a mano
+  ✓ enciende el cumpleaños en el equipo
+  ✓ Bea ve el cumple de Ana (el suyo no: no lo ha encendido)
+  ✓ al encenderlo, también el suyo
+  ✓ las palabras del ánimo, hasta 80
+  ✓ el ánimo guarda las palabras (limpias) y van en el aviso
+  ✓ sin palabras, como siempre
+  ✓ Ana publica una encuesta
+  ✓ la encuesta de un atleta no hace sonar todos los móviles (la del coach, sí)
+  ✓ una al día
+  ✓ con sus reglas (2 a 4 opciones); los avisos siguen siendo del coach
+  ✓ Bea vota en la encuesta de Ana
+  ✓ y la cita en una publicación suya
+  ✓ la propia, no
+  ✓ citar una cita vale
+  ✓ ni la propia ni sin texto
+  ✓ a Ana le llega «ha compartido tu publicación»
+  ✓ Ana propone una quedada
+  ✓ la base la firma siempre con quien la propone; más de 30 plazas, no
+  ✓ quien la propone, va
+  ✓ como mucho tres abiertas
+  ✓ Bea no la cambia
+  ✓ al cancelarla, a Bea le llega quién la cancela (a Ana, no)
+  ✓ el coach puede cancelar una quedada de un atleta
+  ✓ Ana reta a Bea
+  ✓ ni dos veces la misma semana ni a sí misma
+  ✓ lo ve como pendiente
+  ✓ Cris ni lo ve ni lo acepta
+  ✓ Bea lo acepta
+  ✓ cada uno ve sus sesiones y las del rival (1 a 2; en domingo el duelo es de la semana que viene)
+  ✓ el coach ve todos los duelos
+  ✓ un duelo propuesto se puede retirar mientras está pendiente
+  ✓ no se reta a quien no sale en el ranking
+  ✓ Ana dice que hoy entrena a las 18:30
+  ✓ hoy o mañana, y la nota corta
+  ✓ los del equipo ven quién entrena hoy y mañana
+  ✓ y cada uno quita la suya
+  ✓ Bea (70 días) puede acompañar; Cris (3 días) no tiene padrino aún; Dani (20) ya no cuenta como nuevo
+  ✓ a quien lleva más de dos semanas, no
+  ✓ Bea acompaña a Cris 30 días
+  ✓ la tabla de padrinos, cada uno solo las suyas (Ana no ve la de Bea y Cris)
+  ✓ Cris ya tiene quien le acompañe
+  ✓ Cris, recién llegada, no apadrina
+  ✓ a Cris le llega quién le acompaña
+  ✓ y puede soltarse
+  ✓ no se vota uno mismo
+  ✓ esta semana van 2 votos; el elegido sale el lunes que viene
+  ✓ la semana pasada el equipo eligió a Bea (2 votos)
+  ✓ cada uno solo ve su voto
+  ✓ Bea sabe que la han elegido una vez
+  ✓ la huella de Bea: 1 ánimo, 1 ahijada, elegida 1 vez, 1 semana animando
+  ✓ y la de Ana, que ve cualquiera del equipo
+  ✓ las insignias sociales salen con las demás
+  ✓ sin encenderlo, nadie sale
+  ✓ Dani lo enciende y, sin sesiones desde que entró (20 días), sale
+  ✓ uno mismo no se ve
+  ✓ al salir borrando, se van sus duelos, votos y ánimos
+  ✓ mis datos incluye lo nuevo
+  ✓ y la 053 no depende del reloj (que llegó después, como la 058)
+  ✓ el filtro de palabras vale también para las palabras del ánimo
+  ✓ y para la nota de «hoy entreno»
+  ✓ y para las quedadas
+  ✓ una quedada de atleta sin plazas se queda en 30
+  ✓ al salir del ranking, sus duelos vivos se van
+  ✓ si el coach le saca, su «hoy entreno» se va y sus quedadas abiertas se cancelan
+
+La api con el modo demo
+  ✓ la demo tiene la 053
+  ✓ los cumpleaños del equipo (lista)
+  ✓ quién entrena hoy (lista)
+  ✓ Rubén dice cuándo entrena hoy y se ve
+  ✓ y lo quita
+  ✓ en la demo, Carlos ha retado a Rubén esta semana
+  ✓ Rubén le reta para la semana que viene
+  ✓ y lo retira
+  ✓ la semana pasada le eligieron compañero de la semana; hoy es el cumple de Carlos
+  ✓ vota a Carlos como compañero de la semana
+  ✓ su huella en el equipo
+  ✓ enciende el cumple y «que me manden ánimo»
+  ✓ quién necesita un ánimo (lista)
+  ✓ los padrinos (lista)
+  ✓ ánimo con palabras en la demo
+  ✓ Rubén publica una encuesta en la demo
+  ✓ y cita otra publicación (el muro la trae con su autor)
+  ✓ propone una quedada y va
+
+99 comprobaciones correctas, 0 fallos

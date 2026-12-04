@@ -1,0 +1,73 @@
+
+Tanda 1: durante la sesión
+  ✓ bpm: con 4 toques o más, la mediana (120 bpm a 0,5 s)
+  ✓ un toque doble suelto no lo estropea (mediana)
+  ✓ fuera de 30–240 bpm, no cuenta
+  ✓ 85 bpm encaja con 170 pasos (a doble tiempo)
+  ✓ 150 bpm no encaja con 170 pasos: a cuántos bpm buscar
+  ✓ en bici, la música al doble (85 pedaladas ↔ 170 bpm)
+  ✓ con un margen pequeño (±4 %)
+  ✓ en remo (y sin cadencia) no se compara
+  ✓ 3 × 1 min con 2 min de recuperación: 7 min
+  ✓ empieza en el trabajo, a su cadencia
+  ✓ avisa 5 s antes del cambio
+  ✓ y pasa a la recuperación, a la suya
+  ✓ en el último trabajo no avisa (no hay recuperación detrás)
+  ✓ y termina
+  ✓ lo raro se ajusta a lo posible
+  ✓ los tramos de la carrera del coach (la primera parte con repeticiones y recuperación)
+  ✓ el enlace de la app de Spotify (solo de Spotify)
+  ✓ la imagen del récord lleva su canción (y sin ella, igual que antes)
+  ✓ un título largo se corta
+  ✓ sin scripts de fuera: el reproductor se maneja por mensajes, sin la iFrame API de Spotify
+  ✓ solo escucha al reproductor de Spotify de la app y solo le habla a él
+  ✓ solo pausa uno que suena y solo reanuda el que pausó
+  ✓ la voz del coach: sus frases en la sesión, su mensaje de voz, sus audio-píldoras y las notas de voz
+  ✓ «Pon tu canción» en el ejercicio que toca, de prioridad alta y sin series
+
+Tanda 2: su música
+  ✓ su lista de ese tipo de sesión, delante de su lista de siempre
+  ✓ llegando flojo, primero su lista tranquila
+  ✓ con todo, su lista de energía
+  ✓ tras un parón, su himno de vuelta el primero
+  ✓ en un día de test, la lista de test del coach (si no, no)
+  ✓ la lista de su compañero de racha, tras la suya
+  ✓ el pódcast, en el cardio largo (30 min o más)
+  ✓ sin repetir enlaces
+  ✓ cómo llega: solo cuando hay algo claro
+  ✓ las fases de la sesión
+  ✓ la música de la fase: la del coach o la suya con esa etiqueta
+  ✓ el día de test, por su nombre o por la carrera de tipo test
+  ✓ vuelve tras 7 días o más sin entrenar
+  ✓ las etiquetas de sus listas y las claves nuevas del coach
+  ✓ cada tarjeta dice de dónde sale
+  ✓ «Lo batiste con…» en el resumen (y en la imagen del récord, antes que su canción)
+  ✓ su himno de la última serie, en el último ejercicio a una serie del final
+  ✓ abrir una música se apunta a esa sesión; los entrenos, los mismos que lee el reto del mes
+  ✓ lo que más te acompaña, en «Tu mes» y «Tu año»
+  ✓ su descarga de datos lleva todo lo que abrió
+  ✓ la música de las sesiones y del bloque viaja al copiar una semana o un bloque
+
+Tanda 3: con el equipo
+  ✓ «La que más suena»: la que se repite (con 2 o más)
+  ✓ en Equipo: el reto, lo que suena y la lista de cada pareja de racha
+  ✓ no se vota la propia (ni el coach vota)
+  ✓ se dice quién la ve y que se quita
+  ✓ el coach: el tema del reto y las listas por momento en Cuenta › Música
+  ✓ la demo: el reto va con la comunidad y al salir se borra lo suyo
+
+Tanda 4: para el coach y fuera de Spotify
+  ✓ buscar en la biblioteca: etiquetas, género, nota, energía y bpm parecidos (±6)
+  ✓ sin distinguir tildes ni mayúsculas
+  ✓ su ficha en una línea
+  ✓ el mes de hace n meses
+  ✓ YouTube: un vídeo o una lista (solo https)
+  ✓ su reproductor, por youtube-nocookie (como los vídeos de técnica)
+  ✓ Apple Music, por embed.music.apple.com (Deezer, Amazon y Tidal se abren en su app)
+  ✓ la portada de un vídeo, sin pedir nada (i.ytimg.com)
+  ✓ la CSP: solo se añade el marco de Apple Music (ningún script de fuera)
+  ✓ la música del bloque, también en las plantillas (y viaja al copiarlas)
+  ✓ en Cuenta › Música: su biblioteca y qué funciona; al enlazar, «De tu biblioteca»
+  ✓ la voz del coach solo maneja el reproductor de Spotify
+
+63 comprobaciones correctas, 0 fallos

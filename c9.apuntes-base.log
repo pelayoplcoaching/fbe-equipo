@@ -1,0 +1,31 @@
+La migración 064 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+El repaso espaciado
+  ✓ sin caja, como en la 061: caja 0 y sin próxima vez (la llamada de antes sigue valiendo)
+  ✓ con caja y próxima vez, se guardan
+  ✓ si la llamada no dice caja, se queda la que tenía
+  ✓ y si no lo sabe, vuelve a la caja 0 para mañana
+  ✓ las cajas van de 0 a 5
+  ✓ la próxima vez, como mucho dentro de 60 días
+  ✓ una fecha ya pasada vale como hoy; y un apunte vencido, visto sin contestar, se apunta sin error (para hoy)
+  ✓ el atleta no lo cambia a mano (solo con la función)
+  ✓ otro atleta no ve lo de Ana
+  ✓ su coach sí
+  ✓ ni a mano: las reglas de la tabla lo impiden
+Las preguntas del coach
+  ✓ el coach escribe una pregunta con sus opciones, la buena y el porqué de las malas
+  ✓ entre dos y cuatro opciones, con la buena entre ellas y, si hay explicaciones, una por opción
+  ✓ una novedad o un apunte no llevan opciones, y no hay otros tipos
+  ✓ los apuntes sueltos siguen como en la 061
+  ✓ publicada, sus atletas la ven entera
+El aviso de los apuntes por repasar
+  ✓ a las tres de la tarde, aún no (va en las dos horas antes de su hora de la tarde)
+  ✓ a las siete y media, a Ana (cuatro por repasar): «Tienes 4 apuntes por repasar»; a Bea (dos), no
+  ✓ una vez al día, como mucho
+  ✓ quien lo apaga en sus avisos no lo recibe
+  ✓ y el día que tiene sesión, tampoco
+  ✓ solo la puede llamar el servidor
+  ✓ el tipo de aviso nuevo se puede apagar; los inventados no existen
+  ✓ la 064 queda apuntada
+
+25 comprobaciones correctas, 0 fallos

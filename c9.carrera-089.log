@@ -1,0 +1,27 @@
+La ficha de salud para correr (R44)
+  ✓ con la 089 (y las 091, 093, 094, 105, 107, 108 y 109 de después): la app la ve y la política es la vigente, la 2026-12.42
+  ✓ sin el consentimiento de salud de Ana, la base no guarda su ficha de salud (aunque la escriba el coach)
+  ✓ con su consentimiento, se guarda: enfermedad o síntomas (sin visto bueno aún), el fármaco con su cambio de dosis y «más de 60 o lesión»
+  ✓ guardar las zonas no borra la ficha de salud (ni al revés)
+
+La mañana siguiente (R45)
+  ✓ Ana ve su ficha de salud para correr
+  ✓ Ana apunta cómo se ha levantado tras la tirada de ayer
+  ✓ si la cambia esa mañana, se cambia (una por mañana)
+  ✓ de hace más de una semana, no
+  ✓ la de otro atleta, no
+  ✓ ni con una sesión de otro
+  ✓ sin su consentimiento de salud, no se guarda
+
+Quién la ve
+  ✓ su coach la ve en su carrera
+  ✓ otro atleta no ve las de Ana
+  ✓ va en su descarga de datos, con su ficha de salud
+  ✓ y se borra con su ficha
+
+Sin la 089 (una base que aún no la tiene)
+  ✓ la app lo nota y la política es la 2026-12.38
+  ✓ su carrera se abre igual, sin mañanas
+  ✓ y guardar la ficha de salud dice que falta la 089
+
+18 comprobaciones correctas, 0 fallos

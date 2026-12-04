@@ -1,0 +1,64 @@
+Lo apagado, en el panel (81)
+  ✓ cada cosa apagada tiene su ficha en el panel, y las encendidas el 26/11 también, para sus textos (46)
+  ✓ con su título, qué hace, de qué tipo es y dónde verla en la demo
+  ✓ las reglas nuevas, como reglas; lo de salud, como salud
+  ✓ con textos para corregir: las notas de los lunes, las respuestas de salud, las lecciones y el día a día; y, de la comida (v0.250), sus respuestas, sus cuatro hojas, los avisos del peso y sus lecciones
+  ✓ una por cada nota y cada día
+  ✓ y los cuatro ajustes: un aviso al día, N a la semana (de 3 a 14, 7 de partida), tu lunes y (v0.251) el directo de dudas
+  ✓ (v0.251) el directo de dudas: un interruptor suyo, apagado de serie, que no está entre lo que espera su visto bueno
+  ✓ el estado de cada una: encendida, probándose en una cuenta o apagada, y cuántos textos suyos
+  ✓ (26/11) lo que encendió en el formulario: «Encendido en la app» (25, más la calibración y el primer peldaño del árbol), con sus textos
+
+Sus textos (82, 85 y 86)
+  ✓ si lo deja como el de la app (o vacío), no se guarda nada
+  ✓ solo se guarda lo que cambia
+  ✓ demasiado largo, lo dice
+  ✓ una respuesta nueva: su clave sale de la pregunta (sin tildes); sin texto, lo dice
+  ✓ sin pisar las que ya existen
+
+Lo que lee el atleta (81-83 y 86)
+  ✓ sin nada del panel: lo apagado, apagado (en la vista previa, encendido); lo encendido el 26/11, encendido
+  ✓ lo que Pelayo enciende, encendido; lo demás, igual
+  ✓ sus notas de los lunes y su día a día, con su texto donde lo ha escrito
+  ✓ las lecciones de momento, con su título (y el texto de la app si no lo cambió)
+  ✓ las respuestas, corregidas y la suya añadida (sin repetir)
+  ✓ sin su texto, el de la app
+  ✓ y sin la 103 (o vacío), todo como siempre
+
+El registro (87)
+  ✓ «Encendiste «Estoy enfermo»»
+  ✓ «Apagaste…»
+  ✓ «Probaste … en una cuenta»
+  ✓ «Escribiste…» y «Quitaste lo tuyo de…»
+  ✓ el número del tope
+
+El piloto (88, 89, 93, 95 y 99)
+  ✓ «Tal cual»: entera, sin cambiar ejercicios y sin repetirla ni pausarla
+  ✓ por atleta: Ana, 7 de 7; Berta, 2 (una con cambios, una en pausa y tres a medias)
+  ✓ y en total: 10 de 15 (67 %), sin contar la semana en curso
+  ✓ la curva: cada semana del plan de cada uno, cuántos entrenaron (y el listón, 70 de cada 100)
+  ✓ candidatos: ocho semanas seguidas con todo hecho, o quien miró «hablar con Pelayo»
+  ✓ lo que ha hecho la app esta semana ({"preparadas":4,"subidas":2,"conSubidas":1,"pausas":0,"repiten":0,"pasoSolo":0,"viajes":1})
+  ✓ la hoja de cálculo: una fila por atleta y semana, con punto y coma (y las comillas donde hacen falta)
+  ✓ la semana del plan cuenta desde su primer lunes
+
+Stripe frente a la app (91)
+  ✓ lee correos y estados (en inglés o en español; activa gana a caducada)
+  ✓ han pagado o reservado y no tienen acceso: Ana (sin activar) y Carla (sin ficha)
+  ✓ de baja y activa en la app: Berta; cobro pendiente: Dani; en la app y no en Stripe: Eva
+
+¿Por qué te vas? (92) y el tope de avisos (97)
+  ✓ los motivos, de una lista (ninguno de salud), como en la base
+  ✓ como mucho uno al día
+  ✓ y N a la semana (de lunes a domingo); sin tope, nunca
+
+El repaso de seguridad del motor (96)
+  ✓ la demo de FBE Esencial: 30 propuestas en 3 semanas, ninguna fuera de regla
+  ✓ con todos los de la demo, lo mismo (y la cifra que importa)
+
+En el código
+  ✓ panel-esencial.css: ASCII, sin márgenes ni tamaños de letra y solo clases prv-* (y la hoja de la baja)
+  ✓ el panel, en su trozo; y Hoy lee lo que Pelayo enciende
+  ✓ el guion del repaso usa el mismo cálculo que el panel
+
+45 correctas, 0 fallidas

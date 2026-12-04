@@ -1,0 +1,55 @@
+Los pasos
+  ✓ siete pasos; con las preguntas de salud nuevas, ocho (el SCOFF, tras «Tu salud»)
+  ✓ su experiencia, de la del cuestionario de entreno
+  ✓ embarazo y lactancia, solo a mujeres
+
+Lo que se rellena solo
+  ✓ sin nada: lo de partida (4 comidas, como de todo, 0 bebidas, −0,5 %)
+  ✓ de su cuestionario de entreno (días, experiencia, TCA), su último peso y su cintura de hace 3 días
+  ✓ una cintura de hace 8 días no se rellena (que se vuelva a medir)
+  ✓ con su perfil: lo que contestó la última vez (y su salud, si la contestó)
+
+La salud que ve el motor
+  ✓ apagado: el embarazo de su cuestionario de entreno (solo en mujeres)
+  ✓ sin plan automático: embarazada (de su cuestionario) o con un IMC por debajo de 18,5; si no, nada
+  ✓ encendido: lo que marca en este cuestionario; apagado, no se le pregunta
+  ✓ apagado: lo de salud que ya contestó sigue contando
+  ✓ solo mantener: con antecedente de TCA o con 2 «sí» en el SCOFF (también el que ya contestó)
+
+Lo que falta en cada paso
+  ✓ Tú: sexo, edad (18 a 90), altura y peso
+  ✓ Tu salud: la pregunta de TCA y, encendido, lo de la lista (o «Ninguna de estas»)
+  ✓ el SCOFF: las cinco
+  ✓ Tus medidas: la cintura; la cadera y la composición, opcionales pero con sentido (la masa magra, menos que su peso)
+  ✓ Tu día: trabajo y pasos (menos de 5.000 vale: es el 0)
+  ✓ Tu objetivo (con TCA no se pregunta: solo mantener) y la meta, si la pone
+  ✓ Cómo comes: 3 a 5 comidas
+
+El ritmo, la vista previa y lo que se manda
+  ✓ perder: tres ritmos (−1 % solo con IMC por encima de 30); −0,5 % con 68,4 kg, unos 340 g a la semana
+  ✓ a la base: el ritmo solo al perder, la experiencia solo al ganar, la meta que eligió y, apagado, la salud a null
+  ✓ encendido: su salud, con el SCOFF
+  ✓ para una exclusión, solo lo básico
+  ✓ con antecedente de TCA, el objetivo va como «mantener»
+  ✓ la vista previa y lo que guarda la demo, igual en 5 casos
+  ✓ y el perfil, con sus días de entreno (dias_entreno), sin ritmo si no pierde
+
+Rehacerlo y la meta
+  ✓ qué cambia al rehacerlo (y que se revisa cada 4 semanas, no cada semana)
+  ✓ la meta: cuántas semanas a su ritmo, o el aviso (IMC por debajo de 20, o al revés de su objetivo)
+
+En Hoy, con un plan del motor
+  ✓ «¿Por qué no cambia?»: se revisa cada 4 semanas (la próxima, a los 28 días: el 14/12), no cada semana
+  ✓ con antecedente de TCA, que no baja nunca; un plan de la 093, lo de siempre (cada semana)
+  ✓ y lo mismo en «Tu comida esta semana»
+
+La privacidad (2026-12.43, solo con la 105)
+  ✓ la versión 2026-12.43 (sin la 105, la 2026-12.42; v0.254: la de antes de la 107) y su novedad, corta
+  ✓ su sección cuenta lo que se guarda, la revisión de cada 4 semanas con sus límites y las preguntas de salud (con el consentimiento)
+  ✓ la lista de novedades, fuera de lo que se carga al abrir: la pide el aviso cuando sale (privacidad.js no la importa)
+  ✓ su perfil de nutrición va en «Descargar mis datos»; la versión, según esté la 105
+
+Los estilos
+  ✓ nutricion-motor.css: ASCII, sin márgenes ni tamaños de letra y solo clases nm-*
+
+36 correctas, 0 fallidas

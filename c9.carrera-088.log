@@ -1,0 +1,44 @@
+La base hace lo mismo que la app
+  ✓ Va por detrás, con la semana de antes publicada: lo mismo con la base que con la app ({"movida":true,"puestas":3,"quitadas":2,"semana":2})
+  ✓ pone las tres de su plan, saca las dos que no hizo de la pasada y mueve su microciclo
+  ✓ las que no hizo pasan a la semana de antes (sin día y con sus mensajes); su microciclo, a esta semana, y los de detrás, a las siguientes
+  ✓ Va por detrás y no hay semana de antes: lo mismo con la base que con la app ({"movida":true,"puestas":2,"quitadas":1,"semana":1})
+  ✓ sin semana de antes, la que no hizo (sin mensajes) se quita; la fuerza se mueve con su semana y la de su plan sin título se llama «Carrera fácil»
+  ✓ Va por delante, con una semana publicada de esta: lo mismo con la base que con la app ({"movida":false,"puestas":2,"quitadas":0,"semana":2})
+  ✓ van a la semana publicada con la fecha de esta (la 2.ª), sin mover nada
+  ✓ Va por delante y no hay semana de esta: lo mismo con la base que con la app ({"movida":true,"puestas":1,"quitadas":0,"semana":1})
+  ✓ su microciclo vuelve a esta semana (solo él; la fuerza, con su semana)
+  ✓ Al día (su semana empieza un miércoles), con parte ya puesta: lo mismo con la base que con la app ({"movida":false,"puestas":3,"quitadas":0,"semana":1})
+  ✓ lo que ya está (por nombre y día, o por nombre) no se repite
+  ✓ con su día si cae dentro de su semana; la que solo trae título y nota, con la nota como dinámica; la de descanso, ninguna
+  ✓ Al cambiar el plan de esta semana (refrescar): lo mismo con la base que con la app ({"movida":false,"puestas":2,"quitadas":1,"semana":1})
+  ✓ las pendientes sin mensajes se cambian por las del plan nuevo; la hecha y la que tiene mensajes se quedan
+  ✓ Refrescar sin carreras en su plan esta semana: lo mismo con la base que con la app ({"movida":false,"puestas":0,"quitadas":1,"semana":null})
+  ✓ solo se quitan las pendientes de esta semana sin mensajes
+
+Cuando no hace nada, por lo mismo
+  ✓ Sin plan de carrera: lo mismo con la base que con la app ({"motivo":"no-aplica"})
+  ✓ Sin objetivo de días: lo mismo con la base que con la app ({"motivo":"no-aplica"})
+  ✓ Sin bloque: lo mismo con la base que con la app ({"motivo":"sin-bloque"})
+  ✓ Sin semanas publicadas: lo mismo con la base que con la app ({"motivo":"sin-publicar"})
+  ✓ Sin carreras en su plan esta semana: lo mismo con la base que con la app ({"motivo":"sin-carreras"})
+  ✓ sin carreras esta semana, su microciclo no se mueve
+
+Una que la app no veía: sin semana de antes, la pendiente con mensajes se queda y lo nuevo no choca con ella
+  ✓ Sin semana de antes y una pendiente con mensajes: lo mismo con la base que con la app ({"movida":true,"puestas":1,"quitadas":2,"semana":1})
+  ✓ la que tiene mensajes se queda y cuenta como ya puesta (no se repite); sin órdenes repetidos
+
+Quién la puede llamar
+  ✓ el móvil del atleta, al abrirse, se pone sus tres carreras de esta semana y su microciclo pasa a esta ({"movida":true,"puestas":3,"quitadas":0,"semana":1})
+  ✓ otra vez, nada (lo que ya está no se repite)
+  ✓ para otro atleta, no puede
+  ✓ y refrescar (cambiar las pendientes por las del plan) solo lo hace el coach
+  ✓ y si después abre la app el coach, tampoco repite nada
+  ✓ de baja, su móvil no toca nada
+
+Sin la 088 (una base que aún no la tiene)
+  ✓ la app del coach lo hace ella, como antes
+  ✓ y el móvil del atleta no hace nada (ni da error)
+  ✓ con la 088 otra vez (se puede repetir), vuelve a ir
+
+33 comprobaciones correctas, 0 fallos

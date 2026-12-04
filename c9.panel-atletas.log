@@ -1,0 +1,89 @@
+Atletas a tu gusto (v0.198): lo puro
+  ✓ las columnas de siempre, por defecto
+  ✓ columnas: sin repetir ni inventadas; vacías, las de siempre
+  ✓ mover una columna un puesto (y no salirse)
+  ✓ check-in al día: el de la semana pasada o el de esta
+  ✓ la semana que viene: borrador, publicada, sin bloque; nada para solo nutrición o en pausa
+  ✓ por programar: lo que no está publicado
+  ✓ días sin entrenar
+  ✓ el filtro de siempre (todos sin los de baja, atención, sin activar, sin actividad)
+  ✓ los contadores ({"sinCheckin":1,"porProgramar":1,"molestias":1,"sinLeer":1,"pago":1,"paraHoy":0,"hoyToca":0,"novedades":0})
+  ✓ filtros limpios (sin valores inventados)
+  ✓ filtrar por etiqueta (sin mirar mayúsculas)
+  ✓ sin nivel; y las marcas se suman (carrera y pago pendiente)
+  ✓ en pausa y fijados
+  ✓ buscar en el nombre, las etiquetas y la nota, sin tildes
+  ✓ el resumen de los filtros, en palabras
+  ✓ lo urgente primero, con los fijados arriba (Lucía,Carlos,Marta,Ana,Iván)
+  ✓ por nombre, en los dos sentidos
+  ✓ por una columna; lo que no tiene dato, al final
+  ✓ por mensajes sin leer (el fijado sigue arriba)
+  ✓ cada columna empieza en su sentido útil; una inventada, lo urgente
+  ✓ agrupar por estado, en su orden
+  ✓ por etiqueta: quien tiene varias sale en cada una (Media maratón:1,Preboda:2,Sin etiqueta:3)
+  ✓ por nivel (sin nivel, al final); sin agrupar, un solo grupo
+  ✓ etiquetas: hasta 8, de 24 letras, sin repetir ni saltos de línea
+  ✓ la nota: una línea de hasta 200
+  ✓ sin nada que guardar, se borra
+  ✓ las etiquetas que usas, de más a menos usada
+  ✓ poner una etiqueta a varios
+  ✓ y quitársela
+  ✓ el color de cada etiqueta: el tuyo o uno fijo
+  ✓ ajustes limpios (vistas sin nombre fuera, colores que existen)
+  ✓ guardar la vista de ahora con su nombre
+  ✓ con el mismo nombre, la sustituye
+  ✓ quitar una vista
+  ✓ como mucho 12 vistas
+  ✓ y todo cabe en los 32 KB de la base
+  ✓ el anterior y el siguiente de la lista
+  ✓ {nombre} = su nombre de pila
+
+Atletas, segunda tanda (v0.199): lo puro
+  ✓ con los avisos de siempre, el atleta queda igual
+  ✓ tus avisos: 3 días, menos del 90 % y el check-in cuentan
+  ✓ con 20 días, quien lleva 15 ya no salta
+  ✓ umbrales limpios
+  ✓ el recordatorio de hoy, para hoy; el de dentro de unos días, no
+  ✓ el recordatorio, en palabras
+  ✓ recordatorios limpios
+  ✓ tarjetas: hasta tres datos; sin elegir, los de siempre
+  ✓ tu orden a mano: mover entre los que ves
+  ✓ ordenar a tu manera
+  ✓ hoy toca: la prevista hoy o la hecha hoy
+  ✓ el último contacto
+  ✓ el próximo hito, el que antes llegue (1 año con FBE, en 5 días)
+  ✓ cumpleaños, fin de bloque, y nada si queda lejos
+  ✓ un pago que vence y una carrera
+  ✓ lo nuevo desde tu última visita (Ha entrenado, Check-in nuevo, Te ha escrito)
+  ✓ filtros por rango, limpios
+  ✓ más de 10 días sin entrenar (Carlos,Marta,Iván); menos del 80 % cumplido
+  ✓ las marcas nuevas
+  ✓ ocho contadores
+  ✓ las medias del pie de la tabla
+  ✓ el CSV: con tildes, punto y coma, comillas y sin fórmulas
+  ✓ mensajes con los datos de cada uno
+  ✓ los ajustes nuevos, limpios
+
+Atletas a tu gusto (v0.198): contra la demo (como la 085)
+  ✓ la demo ya tiene la 085
+  ✓ el resumen trae el nivel y si le llevas la carrera
+  ✓ lo de un atleta se guarda limpio
+  ✓ y se cambia (una fila por atleta)
+  ✓ sin nada, su fila se borra
+  ✓ la base no admite filas vacías ni más de 8 etiquetas
+  ✓ tus ajustes de la lista se guardan
+  ✓ y vuelven igual
+  ✓ una fila por coach (se sustituye)
+  ✓ un atleta no ve ni escribe lo del coach
+  ✓ al borrar un atleta, su fila se va
+  ✓ hoy toca, de cada uno
+  ✓ los datos para el próximo hito
+  ✓ preparar la semana que viene de varios: sin_bloque, ya, ya, ya; la segunda vez, ya la tienen
+  ✓ y no publica nada (quedan en borrador)
+  ✓ la semana que viene de cada uno
+
+La hoja de la lista no se sale de la lista
+  ✓ se leen las reglas de la hoja (162 selectores)
+  ✓ ningún selector usa solo clases de otras pantallas
+
+80 comprobaciones correctas, 0 fallos

@@ -1,0 +1,18 @@
+En la app
+  ✓ los tres grupos están en GRUPOS (el mapa muscular y «Series por músculo» los listan)
+  ✓ con grupo, la guía de antebrazo se encuentra por su grupo
+  ✓ con estatua para los tres: la tarjeta de la guía lleva la de su grupo; sin grupo, la de su estantería (el rack), no queda vacía
+  ✓ y sigue en «Músculo a músculo»
+  ✓ la demo admite los tres en guias.grupo, como la base
+
+La migración 075 (PGlite)
+  ✓ una guía admite antebrazo, aductores y lumbares (y los de siempre)
+  ✓ y sigue sin admitir grupos que no existen
+  ✓ el resto de la restricción, igual que en la 057 (clave y orden)
+  ✓ una sola restricción, también al repetir la migración
+  ✓ las guías «antebrazo» y «aductores» reciben su grupo por la clave
+  ✓ lo que el coach ya puso no se pisa, y las demás guías no se tocan
+  ✓ pide la 074; no crea tablas ni funciones
+  ✓ el bloque de permisos, el mismo que el de la 074
+
+13 comprobaciones correctas, 0 fallos

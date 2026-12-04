@@ -1,0 +1,7 @@
+La travesía: ningún óvalo con radio negativo
+  ✓ se juegan los cinco momentos raros (estampida, tormenta, puente, ventisca, lluvia), con el cielo de cada hora, la calma y la vuelta a casa (29904 cuadros)
+  ✓ ningún óvalo ni arco pide un radio negativo
+  ✓ con un radio negativo, el lienzo del juego lo deja en 0 en vez de cortar el dibujo
+  ✓ y protegerlo dos veces (o sin lienzo) no hace nada raro
+
+4 correctas, 0 fallidas

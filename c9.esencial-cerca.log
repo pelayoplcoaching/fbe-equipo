@@ -1,0 +1,54 @@
+El saludo de cada día
+  ✓ el día que toca: «Hoy toca «Día 1»…»
+  ✓ la víspera: «Mañana toca…»
+  ✓ con la de hoy hecha, a recuperar; y el día después, descanso y agujetas
+  ✓ un día sin nada: descanso; con la semana hecha, «Semana hecha»
+  ✓ sin días puestos: cuántas le quedan
+  ✓ en una descarga o a la vuelta de un parón, lo dice
+  ✓ si la semana pasada quedó a medias: «No pasa nada…» (de lunes a miércoles; con la semana pasada hecha, nada)
+  ✓ y si no hizo ninguna, vuelve de una pausa o acaba una descarga, también
+  ✓ antes de que empiece su semana, o sin semana, nada
+  ✓ sin «tu coach» ni reproches
+
+Las agujetas, la vuelta y el ritmo
+  ✓ las agujetas: el día después de su primera sesión o de una dura (RPE 9 o más), y nunca si hoy ya ha entrenado
+  ✓ tres respuestas, con las frases de la guía (y la señal de que «eso no son agujetas»)
+  ✓ la vuelta: a los siete días sin entrenar, con su siguiente sesión
+  ✓ también si aún no ha hecho ninguna; en pausa, o sin nada por hacer, no
+  ✓ el ritmo: dos semanas seguidas con menos de la mitad de sus sesiones (una en pausa no cuenta)
+
+Los hitos, su trimestre y el reto de la semana
+  ✓ sus hitos: la sesión 10, la 25, la 50 y la 100 (la primera ya tiene su celebración)
+  ✓ su trimestre: cada ejercicio, de cómo empezó a cómo va («de 85 a 100 kg (+15)»; la plancha, en segundos)
+  ✓ y qué toca: seguir, cambiar de rutina o un programa con seguimiento, sin presión
+  ✓ el reto de la semana, con cuántos lo llevan («Ya lo han conseguido 3 personas de FBE Esencial, y 4 más van en ello.»)
+  ✓ sin cifras (o con menos de cinco personas), solo el suyo
+
+¿Te vas? y ¿Cómo vamos?
+  ✓ el domingo de Pascua de cada año
+  ✓ las dos semanas de antes de Navidad, de Semana Santa y de agosto
+  ✓ «¿Cómo vamos?»: al mes y a los tres meses, una vez cada uno
+  ✓ para el coach: la media y lo que echan de menos
+
+Lo que la app ha hecho por ti
+  ✓ cada decisión con su porqué, lo último primero (su plan, cada semana, el cierre del domingo, una sesión que cerró por él)
+
+Apagado hasta que Pelayo lo vea
+  ✓ su nota de los lunes y el día a día de las dos primeras semanas: encendidos (Pelayo, 26/11)
+  ✓ sus notas, en borrador; su voz, sin grabar
+  ✓ el día a día: del 1 al 14 de su plan
+  ✓ sin cifras inventadas
+
+El coach: a quién escribir
+  ✓ la molestia grave, primero; luego quien lleva diez días, dos semanas flojas o no ha empezado. Cada uno con su mensaje preparado; ni los de baja ni quien va bien
+  ✓ el de la molestia: que se la valoren (sin diagnosticar nada)
+
+Las pantallas y el check-in
+  ✓ el check-in de quien va por su cuenta, más corto: sin las medidas ni los datos del reloj
+  ✓ los avisos de las agujetas y de los días sin entrenar llevan a su tarjeta
+  ✓ cada clase de cerca.css está escrita tal cual en su pantalla; y el archivo, solo ASCII
+  ✓ reglas de una sola clase, sin atributos, márgenes ni tamaños de letra (así no hacen volver al común reglas de otros trozos)
+  ✓ arriba y abajo en Hoy, dentro de la pieza de FBE Esencial (Hoy.jsx no cambia)
+  ✓ en el panel del coach, «A quién escribir»: el mensaje se copia (no va en el enlace) y lo manda él
+
+37 comprobaciones correctas, 0 fallos

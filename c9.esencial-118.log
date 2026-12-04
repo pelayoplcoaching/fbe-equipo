@@ -1,0 +1,35 @@
+La 118
+  ✓ la del esfuerzo es privada: nadie la llama desde fuera
+  ✓ queda apuntada
+
+Al asignar el plan con una rutina de hipertrofia elegida
+  ✓ su plan es la rutina elegida
+  ✓ al asignar: todo en «te sobran» (sin RPE)
+  ✓ los grandes: te sobran 10 − RPE de sus primeras series (RPE 7 → 3, 7-8 → 2-3, 6 → 4)
+  ✓ y nunca menos de 2, sin la última serie ni la técnica del libro (aunque en el libro vaya al fallo)
+  ✓ los pequeños: sus primeras series como el libro y la última, que te sobre solo 1 (en lugar del fallo)
+  ✓ si sus series ya van a 1, todas a 1 y sin nota (y sin la técnica)
+  ✓ RPE 8-9 → te sobran 1-2, y la última, 1
+  ✓ la plancha (por tiempo), sin esfuerzo y sin nota
+  ✓ lo que Pelayo haya dejado con RIR en la plantilla, tal cual
+  ✓ lo demás, como en la plantilla (superseries, prioridad, repeticiones, descanso)
+  ✓ y la plantilla sigue igual (con su RPE y sus notas, para FBE Equipo)
+  ✓ se puede llamar otra vez sin cambiar nada
+
+Al cambiar de rutina desde la semana siguiente
+  ✓ con una de la biblioteca: el esfuerzo de partida de su tipo de ejercicio (no es de hipertrofia) [2,1.5,2]
+  ✓ pasa a la de hipertrofia desde el lunes que viene
+  ✓ al cambiar: todo en «te sobran» (sin RPE)
+  ✓ los grandes: te sobran 10 − RPE de sus primeras series (RPE 7 → 3, 7-8 → 2-3, 6 → 4)
+  ✓ y nunca menos de 2, sin la última serie ni la técnica del libro (aunque en el libro vaya al fallo)
+  ✓ los pequeños: sus primeras series como el libro y la última, que te sobre solo 1 (en lugar del fallo)
+  ✓ si sus series ya van a 1, todas a 1 y sin nota (y sin la técnica)
+  ✓ RPE 8-9 → te sobran 1-2, y la última, 1
+  ✓ la plancha (por tiempo), sin esfuerzo y sin nota
+  ✓ lo que Pelayo haya dejado con RIR en la plantilla, tal cual
+  ✓ lo demás, como en la plantilla (superseries, prioridad, repeticiones, descanso)
+
+En FBE Equipo, tal cual
+  ✓ el coach la asigna con el RPE y las notas de la plantilla (la última serie y la técnica)
+
+26 correctas, 0 fallidas
