@@ -47,8 +47,8 @@ console.log('Lo que recibe la revisión');
   check(await deLaSemana(con122, 'a', [], L, 'Ana') === null, 'sin nada esa semana, nada (ni se pregunta por la calibración)');
   const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8');
   const rev = readFileSync(new URL('../web/src/ui/coach/RevisionDetalle.jsx', import.meta.url), 'utf8');
-  check(api.includes("esfuerzo: await import('./api-esfuerzo.js').then((m) => m.deLaSemana(b, atletaId, series, lunes, atleta?.nombre)).catch(() => null),") && rev.includes('data-rev-esfuerzo') && rev.includes('data-rev-senal') && rev.includes('data-rev-calibracion'),
-    'la revisión lo pide aparte (fuera del arranque) y lo enseña: el reparto, las señales y la calibración');
+  check(api.includes("const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));") && api.includes('esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),') && rev.includes('data-rev-esfuerzo') && rev.includes('data-rev-senal') && rev.includes('data-rev-calibracion'),
+    'la revisión lo pide aparte (fuera del arranque, y a la vez que lo demás) y lo enseña: el reparto, las señales y la calibración');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
