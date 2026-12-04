@@ -7481,6 +7481,16 @@ if (parte('pedir serie de referencia')) try {
   console.log('  ✗ pedir serie de referencia:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de sobrecarga progresiva, FBE Equipo) el árbol a un toque en «Programar según FBE» y los avisos de
+// progresión de «Antes de publicar»
+if (parte('sobrecarga progresiva en FBE Equipo')) try {
+  const { probarSobrecargaEquipo } = await import('./e2e-sobrecarga-equipo.mjs');
+  await probarSobrecargaEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ sobrecarga progresiva en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
