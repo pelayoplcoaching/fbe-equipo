@@ -52,6 +52,15 @@ const pauta = (e) => {
 };
 // «Sesiones de unos 45-55 min»: la misma cuenta que hace la app en cada sesión (40 s por serie y sus descansos). Si el
 // nombre de la rutina ya lo dice («25–30 minutos»), manda el nombre.
+// (capítulo de distribución y frecuencia) «Cómo reparte»: cada cuánto toca cada músculo y cuántas series como mucho el
+// mismo día, calculado de sus ejercicios (los músculos, de la biblioteca; se pide aparte)
+function RepartoRutina({ ficha }) {
+  const { api } = useApp();
+  const r = useCarga(() => (ficha ? import('../../datos/api-reparto.js').then((m) => m.repartoDeFicha({ api }, ficha)).catch(() => null) : Promise.resolve(null)), [ficha?.nombre || null]);
+  if (!r.datos) return null;
+  return <div class="rut-dato rut-reparto"><dt class="rut-dato-t">Cómo reparte</dt><dd class="rut-dato-v">{r.datos}</dd></div>;
+}
+
 function duracion(r, ficha) {
   const m = /(\d+(?:\D\d+)?) minutos/.exec(r.nombre);
   if (m) return `Sesiones de ${m[1]} minutos`;
@@ -328,6 +337,7 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
             <div class="rut-dato"><dt class="rut-dato-t">Para quién</dt><dd class="rut-dato-v">{NOMBRE_NIVEL[r.nivel]}</dd></div>
             {dura && <div class="rut-dato"><dt class="rut-dato-t">Cuánto dura</dt><dd class="rut-dato-v">{dura}</dd></div>}
             <div class="rut-dato"><dt class="rut-dato-t">Qué hace falta</dt><dd class="rut-dato-v">{textoMaterial(r)}</dd></div>
+            <RepartoRutina ficha={ficha} />
           </dl>
           {av && !esLaSuya && <p class="aviso-suave peq rut-aviso-caja"><span class="rut-i rut-i-av">{ico('alerta', 18)}</span>{av}</p>}
           <section class="rut-dias" aria-label="Sus días">

@@ -49,6 +49,9 @@ export function sesionCorta(ejercicios = [], minutos = null) {
   return { ...corta, primero: multi.map(nombre), pares: pares.map((g) => g.map(nombre)), minutos: duracionEstimada(aplicarCorta(xs, corta)), antes: duracionEstimada(xs) };
 }
 
+// (3/12/2026, capítulo de esfuerzo, punto 14) con poco tiempo, más cerca del límite en lo seguro. La frase aprobada decía
+// «Menos series, pero…»; la sesión corta mantiene las series (las junta en superseries), así que se queda en lo que es verdad
+export const LINEA_CORTA = 'Con poco tiempo, que te sobre solo una en máquinas y ejercicios pequeños.';
 export function textoCorta(c, minutos) {
   if (!c) return null;
   const pares = c.pares.map(([a, b]) => `${a.toLowerCase()} con ${b.toLowerCase()}`).join('; ');

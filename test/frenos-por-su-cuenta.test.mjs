@@ -12,7 +12,8 @@ const P = (extra = {}) => ({ id: 'p1', sesion_id: 's1', ejercicio_id: 'banca', o
   rir_objetivo: null, rpe_objetivo: 8, carga_sugerida_kg: 80, backoff_pct: null, series_detalle: null, ...extra });
 const S = (numero, kg, reps, rpe = null, extra = {}) => ({ numero, kg, reps, rpe, rir: null, ...extra });
 const banca = { nombre: 'Press banca', tipo: ['basico'], grupos_musculares: ['pectoral'] }, hip = { nombre: 'Hip thrust', tipo: ['basico'], grupos_musculares: ['gluteo'] };
-const jalon = { nombre: 'Jalón al pecho', tipo: ['multiarticular'], grupos_musculares: ['espalda'] }, rueda = { nombre: 'Rueda abdominal', tipo: ['aislamiento'], grupos_musculares: ['abdominales'] };
+// (capítulo de carga) el jalón tiene ahora su rango (10-15): el multiarticular de 8-12 de estas pruebas es un remo
+const jalon = { nombre: 'Remo en polea baja', tipo: ['multiarticular'], grupos_musculares: ['espalda'] }, rueda = { nombre: 'Rueda abdominal', tipo: ['aislamiento'], grupos_musculares: ['abdominales'] };
 const lee = (ej, pauta, series) => leerEjercicio({ pauta, series, nombre: ej.nombre, reglas: RN });
 // El modelo de partida, con seguimiento (psc = false) o por su cuenta (psc = true)
 const run = (ej, pauta, series, { psc = false, previa = null, nivel = 'intermedio' } = {}) => porSerie(lee(ej, pauta, series), pauta,

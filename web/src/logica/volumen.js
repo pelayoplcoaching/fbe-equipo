@@ -78,8 +78,11 @@ export function limpiarObjetivoNivel(obj, nivel) {
 // 2» cuenta como «me sobran 4».
 export const RPE_CUENTA = { grande: 6, resto: 7 };
 export const esGrande = (ejercicio) => !!ejercicio && tipoDe(ejercicio) === 'basico';
+export const TOPE_REPS_SERIE = 30;
 export function cuentaSerie(serie, { grande = false, porTiempo = false, calibracion = null } = {}) {
   if (porTiempo) return true;
+  // (capítulo de carga, 3/12/2026) una serie de más de 30 repeticiones es que el peso se quedó corto: no cuenta
+  if (Number(serie?.reps) > TOPE_REPS_SERIE) return false;
   const r = n0(serie?.rpe);
   if (r == null || r <= 0) return true;
   return rpeCalibrado(r, calibracion) >= (grande ? RPE_CUENTA.grande : RPE_CUENTA.resto);

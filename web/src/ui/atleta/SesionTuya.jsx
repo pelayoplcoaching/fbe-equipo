@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { useApp, Icono } from '../comunes.jsx';
 import { TIEMPOS, siVasJusto, textoVasJusto, calentamiento, haceUnAno } from '../../logica/sesion-tuya.js';
-import { sesionCorta, textoCorta } from '../../logica/sesion-corta.js';
+import { sesionCorta, textoCorta, LINEA_CORTA } from '../../logica/sesion-corta.js';
 import { textoSerie } from '../../logica/calculos.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
@@ -33,7 +33,7 @@ export function TiempoHoy({ ejercicios, corta = null, alCorta = null }) {
       )}
       {alCorta && (c || corta) && (
         <div class="pila-xs tiempo-hoy-r" aria-live="polite">
-          {corta ? <p class="peq"><strong>Hoy, tu sesión corta:</strong> los multiarticulares primero y el resto en superserie.</p> : <p class="peq">{textoCorta(c, min)}</p>}
+          {corta ? <p class="peq"><strong>Hoy, tu sesión corta:</strong> los multiarticulares primero y el resto en superserie. {LINEA_CORTA}</p> : <p class="peq">{textoCorta(c, min)} {LINEA_CORTA}</p>}
           <span class="fila-envolver">
             {corta ? <button type="button" class="btn-texto" onClick={() => alCorta(null)}>Volver a la de tu plan</button>
               : <button type="button" class="btn btn-primario" onClick={() => alCorta({ orden: c.orden, superserie: c.superserie })}>Hacerlo así</button>}

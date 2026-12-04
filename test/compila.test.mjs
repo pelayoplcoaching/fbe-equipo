@@ -103,8 +103,10 @@ import { readFileSync } from 'node:fs';
 // (y 1783 KB con la migración 120: la versión de la política con o sin la 120 y su sonda, «Tengo la tensión alta» en las
 // preguntas de salud y guardarlas en una base sin la 120. Estilos a 930: los botones de frase (.chip-frase) los usa ahora
 // también la corrección de vídeos y pasan a los comunes; comprimido, igual)
+// (y 1784 KB, 610 comprimido, el 4/12/2026: en Semana, las dos líneas del reparto llevan su hueco guardado para que la
+// pantalla no se mueva al cargar; el plan de la semana se abre al arrancar y se estaba a 100 bytes del tope)
 const PRESUPUESTO = {
-  js: { crudo: 1783, gz: 609 },
+  js: { crudo: 1784, gz: 610 },
   css: { crudo: 930, gz: 164 },
 };
 

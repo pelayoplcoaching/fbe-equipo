@@ -7,6 +7,7 @@ import { Siluetas, useApp, useCarga, Icono, Disco, Cargando, ErrorCaja, Hoja, Pa
 import { FOCOS, INTENCIONES, PRIORIDADES, NOMBRE_GRUPO, GRUPOS, TIPOS_SESION, LETRAS_SUPERSERIE, etiquetasSuperserie, seriesPautadasPorGrupo, desglosePautadoPorGrupo, rangoVolumen, estadoVolumen, num, mmss, tieneDetalle, detalleDesdePauta, pauta as pautaAtleta, duracionEstimada } from '../../logica/calculos.js';
 import { rangoVolumenNivel, estadoMusculo, pautadoPorGrupo, SOLO_DIRECTAS, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
 import { useNivelVolumen } from './nivel-volumen.js';
+import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../../logica/reparto.js';
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
 import { leerTempo, explicarTempo } from '../../logica/tempo.js';
@@ -531,7 +532,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         alCambiarPlan={() => carrera.recargar(true)}
         fuerza={sesiones.filter((x) => x.tipo !== 'cardio' && x.dia_previsto).map((x) => ({ dia: diaDeFecha(x.dia_previsto), nombre: x.nombre,
           pierna: esPiernaPesada((d.pautas[x.id] || []).map((p) => ({ series: p.series, grupos_musculares: ejercicios[p.ejercicio_id]?.grupos_musculares || [] }))) }))} />}
-      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} />}
+      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} />}
       {semana && anterior && !bloque.es_plantilla && <CambiosSemana anterior={anterior} cambios={cambiosDeSemana({ actuales: sesiones.flatMap((x) => d.pautas[x.id] || []), previas, anteriores: sesionesAnt.flatMap((x) => d.pautas[x.id] || []), nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])) })} />}
       {semana && nivel && !bloque.es_plantilla && (
         <p class="peq secundario aviso-nivel"><Icono n="diana" /><span><strong>Nivel {NOMBRE_NIVEL[nivel].toLowerCase()}:</strong> {AYUDA_NIVEL[nivel].charAt(0).toLowerCase() + AYUDA_NIVEL[nivel].slice(1)}.
@@ -1010,7 +1011,7 @@ function CampoTempo({ valor, alGuardar }) {
 // Series pautadas por músculo en la semana que se edita, frente al rango objetivo del atleta
 // (capítulo de volumen) con atleta, frente al rango de su nivel (lo que le hayas puesto tú manda) y, en los brazos,
 // con las series directas; en una plantilla (sin atleta), frente al rango general de siempre
-function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null }) {
+function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {} }) {
   const atleta = !!nivelVol;
   const pg = atleta ? pautadoPorGrupo(pautas, ejercicios) : null;
   const cuenta = seriesPautadasPorGrupo(pautas, ejercicios);
@@ -1041,7 +1042,39 @@ function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null }) {
         </ul>
         <p class="mini terciario">Cada ejercicio cuenta entero en su músculo principal (el primero de sus grupos en la biblioteca) y a medias en los demás. Si uno cuenta donde no debe, cámbiale el principal en Biblioteca.</p>
       </details>
+      <RepartoSemana sesiones={sesiones} pautas={porSesion} ejercicios={ejercicios} />
     </div>
+  );
+}
+
+// (capítulo de distribución y frecuencia) «Cómo queda repartido»: las series directas de cada músculo en cada sesión y las
+// veces por semana que le toca. En ámbar, más de 10 en un día (más de 6, si lo entrena tres días o más). Solo se enseña.
+function RepartoSemana({ sesiones, pautas, ejercicios }) {
+  const fuerza = (sesiones || []).filter((s) => (pautas?.[s.id] || []).length);
+  const reparto = repartoPautado({ sesiones: fuerza, pautas, ejercicios });
+  const filas = tablaReparto(reparto);
+  if (!filas.length || fuerza.length < 2) return null;
+  const resumen = textoReparto(resumenReparto(reparto));
+  return (
+    <details class="vol-desglose rpt-raiz">
+      <summary class="mini terciario">Cómo queda repartido{resumen ? `: ${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}` : ''}</summary>
+      <div class="rev-tabla-env" tabIndex={0} role="region" aria-label="Cómo queda repartido: series de cada músculo en cada sesión">
+        <table class="rev-tabla rpt-tabla">
+          <caption class="sr">Series directas de cada músculo en cada sesión</caption>
+          <thead><tr><th scope="col">Músculo</th>{reparto.sesiones.map((s, i) => <th scope="col" key={s.id} class="num" title={s.nombre}>{s.nombre || `Sesión ${i + 1}`}</th>)}<th scope="col" class="num">Veces</th></tr></thead>
+          <tbody>
+            {filas.map((f) => (
+              <tr key={f.grupo} data-g={f.grupo}>
+                <th scope="row">{f.nombre}</th>
+                {f.celdas.map((c) => <td key={c.sesionId} class={`num${c.pasa ? ' rpt-pasa' : ''}`}>{c.n ? num(c.n) : <span class="terciario" aria-hidden="true">·</span>}{c.pasa && <span class="sr"> (muchas para un día)</span>}</td>)}
+                <td class="num">{f.veces}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mini terciario">Series directas de cada músculo en cada sesión (las de su músculo principal). En ámbar, más de 10 en un día; más de 6, si lo entrena tres días o más.</p>
+    </details>
   );
 }
 

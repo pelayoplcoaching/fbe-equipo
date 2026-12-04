@@ -29,7 +29,7 @@ import { tocaSeguimos } from '../../logica/sonido.js';
 import { ponerAccionSerie } from '../pista-descanso.js';
 import { AvisoPruebaSonido } from '../PruebaSonido.jsx';
 import { PasadoDescanso, ALoQueToca, BloqueoPantalla, useMantener, useExplicaEsfuerzo } from './SerieExtras.jsx';
-import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie } from './sesion-comun.jsx';
+import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie, fijarPorSuCuenta } from './sesion-comun.jsx';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { FilaSerie } from './FilaSerie.jsx';
 import { TarjetaCardio } from './TarjetaCardio.jsx';
@@ -381,6 +381,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   let previaDemo = false;
   try { previaDemo = modo === 'demo' && /[?&]previa=1(&|$)/.test(location.search); } catch { /* sin location */ }
   fijarPrimeraSerie(esPorSuCuenta(atleta) && !propio && encendido('primera_serie', previaDemo));
+  fijarPorSuCuenta(esPorSuCuenta(atleta) && !propio);
   // (v0.259, D10, P: 'sesion_corta') con 20-30 minutos, «Hacerlo así»: los multiarticulares primero y el resto en superserie
   const cortaOn = esPorSuCuenta(atleta) && !propio && encendido('sesion_corta', previaDemo);
   const [corta, setCorta] = usePreferencia(`fbe-corta-${id}`, null);
@@ -1328,6 +1329,14 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
   const quitable = filas > e.series && !hechas[filas] && !enCola[`${e.id}-${filas}`] ? filas : null;
   const activa = Array.from({ length: filas }, (_, i) => i + 1).find((k) => !hechas[k]);
   const { ej, prescripcion, sugerencia, barra, conAproximacion, kgTrabajo, propuesta, top } = prepararEjercicio(e, actual, ultimas, foco, progresionAuto);
+  // (capítulo de carga) «por qué este rango»: una línea en la hoja «Más», si las repeticiones son las del motor para él
+  const [porQue, setPorQue] = useState(null);
+  useEffect(() => {
+    if (hoja !== 'mas') return undefined;
+    let vivo = true;
+    import('../../logica/carga.js').then((m) => { if (vivo) setPorQue(m.porQueRango({ ejercicio: ej, pauta: e })); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [hoja, ej.id]);
   // (sonido 2, tanda 5) al abrir un ejercicio en el que la app propone subir carga (y aún sin series), un «ding» que sube
   useEffect(() => { if (abierto && n === 0 && sugerencia?.tipo === 'subir') { sonarFBE('progresion'); setTimeout(() => sonarVozCoach('a_por_record'), 550); } }, [abierto]);
   // v0.63: lo escrito en cada serie (lo lleva el ejercicio, no cada fila: un cambio puede pasar a las siguientes). Las hechas
@@ -1572,6 +1581,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       )}
       {hoja === 'mas' && (
         <Hoja titulo={ej.nombre} alCerrar={() => setHoja(null)}>
+          {porQue && <p class="peq secundario" data-porque-rango>{porQue}</p>}
           <ul class="lista hoja-acciones">
             {herramientas.map((h) => (
               <li key={h.id} data-h={h.id}>

@@ -80,6 +80,9 @@ const C = (id, nombre, tipo, mas = {}) => ({ id, ejercicio: { id, nombre, tipo }
 const lista = [C('s', 'Sentadilla', ['basico']), C('c', 'Curl en máquina', ['aislamiento'], { ultimaReferencia: '2026-11-01' }), C('j', 'Jalón al pecho', ['multiarticular']), C('e', 'Extensión de cuádriceps', ['aislamiento'], { molestia: true }), C('n', 'Elevaciones laterales', ['aislamiento'], { semanasHaciendolo: 2 })];
 check(eligeReferencia(lista)?.id === 'j', 'el que lleva más tiempo sin referencia (nunca), de los que valen');
 check(eligeReferencia(lista, { senales: [{ clave: 'calcadas', ejercicio_id: 'c' }] })?.id === 'c' && eligeReferencia(lista, { senales: [{ clave: 'calcadas', ejercicio_id: 's' }] })?.id === 'j', 'primero, el que tenga una señal (si vale)');
+check(eligeReferencia([...lista, C('a', 'Abducciones en máquina', ['aislamiento'], { repsMax: 20 }), C('p', 'Pájaros desde polea baja', ['aislamiento'], { pauta: { reps_max: 15 } })])?.id === 'a'
+  && eligeReferencia([C('a', 'Abducciones en máquina', ['aislamiento'], { repsMax: 20, ultimaReferencia: '2026-11-20' }), C('j', 'Jalón al pecho', ['multiarticular'], { repsMax: 15 })])?.id === 'j',
+  '(capítulo de carga) entre los que llevan lo mismo sin referencia, el de rango más alto; antes, el que lleva más tiempo');
 check(eligeReferencia(lista, { otro: 'j' })?.id === 'c' && eligeReferencia([lista[0], lista[3], lista[4]]) === null, 'no el de la última vez si toca en otro; sin ninguno que valga (básico, con molestia o con pocas semanas), nada');
 
 console.log('\nTras contestar');

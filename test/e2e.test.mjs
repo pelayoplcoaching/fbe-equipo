@@ -7395,6 +7395,25 @@ if (parte('cuánto entrenar')) try {
   fallos++;
   console.log('  ✗ cuánto entrenar:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
+// (3/12/2026, capítulo de distribución y frecuencia) «Cómo repartir la semana»: la ficha de Aprende, el plan de la semana
+// mirando los músculos, los días de la hoja del músculo y «Cómo queda repartido» en el editor del coach
+if (parte('cómo repartir la semana')) try {
+  const { probarReparto } = await import('./e2e-reparto.mjs');
+  await probarReparto({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cómo repartir la semana:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, capítulo de carga y repeticiones) «Por qué este rango» en la hoja de un ejercicio y, al quedarse corto en una
+// serie, la app baja el peso de la siguiente (la ficha 20 va con «Entrenar con cabeza»)
+if (parte('qué peso y cuántas repeticiones')) try {
+  const { probarCarga } = await import('./e2e-carga.mjs');
+  await probarCarga({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ qué peso y cuántas repeticiones:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
 cerrarParte();
 await navegador.close();
 srv.close();

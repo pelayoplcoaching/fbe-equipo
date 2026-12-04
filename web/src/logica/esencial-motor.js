@@ -90,6 +90,33 @@ export const NOTA_CONSERVAR = {
   vuelta2: 'Segunda semana de tu vuelta: repites la carga de la semana pasada, sin subir. La que viene, la app vuelve a subir.',
 };
 const FRENO_CONSERVAR = { suave: 'suave', duras: 'dos_duras', vuelta2: 'vuelta_dos' };
+
+// ---------- (3/12/2026, capítulo de esfuerzo, punto 13, P: 'limite_semana'; regla y frase aprobadas por Pelayo a las 15:03) ----------
+// Demasiadas series al límite: si en la semana llevó al límite (un 10: no salía otra) un tercio de sus series o más, la
+// siguiente no sube en los ejercicios en los que llegó; y con dos o más al límite en un ejercicio grande, tampoco en ese.
+// No cuentan las que van por tiempo ni su serie de referencia (es una serie al límite pedida).
+// pautas: [{ id, ejercicio_id }]; hechas: { [pauta_id]: [{ reps, rpe, sustituto_id }] }; referencias: ids de pauta con serie de referencia
+export const LIMITE_SEMANA = { rpe: 10, parte: 1 / 3, grandes: 2 };
+const esGrande = (ej) => (Array.isArray(ej?.tipo) ? ej.tipo : ej?.tipo ? [ej.tipo] : []).includes('basico');
+export function frenoLimite({ pautas = [], hechas = {}, ejercicios = {}, referencias = [] } = {}) {
+  const deRef = new Set(referencias || []);
+  let total = 0, limite = 0;
+  const por = {};
+  for (const p of pautas || []) {
+    const ej = ejercicios[p.ejercicio_id] || {};
+    if (ej.por_tiempo) continue;
+    const ss = (hechas[p.id] || []).filter((x) => Number(x.reps) > 0 && !x.sustituto_id);
+    let n = ss.filter((x) => x.rpe != null && Number(x.rpe) >= LIMITE_SEMANA.rpe).length;
+    if (n && deRef.has(p.id)) n -= 1;
+    total += ss.length; limite += n;
+    if (n) por[p.id] = n;
+  }
+  const muchas = total > 0 && limite / total >= LIMITE_SEMANA.parte - 1e-9;
+  const frena = new Set((pautas || []).filter((p) => por[p.id] && (muchas || (esGrande(ejercicios[p.ejercicio_id]) && por[p.id] >= LIMITE_SEMANA.grandes))).map((p) => p.id));
+  return { frena, total, limite };
+}
+// (la frase aprobada, «Esta semana llevaste… La que viene no subo…», dicha desde la semana nueva, que es donde se lee)
+export const notaLimite = (nombres = []) => `La semana pasada llevaste muchas series al límite: esta no subo en ${unir(nombres.map((n) => String(n).toLowerCase()))}, para que recuperes.`;
 export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejercicios = {}, atleta = {}, checkins = [], molestias = [], hoy, extras = null }) {
   // (3/12/2026, capítulo de esfuerzo, P: 'calibracion') con series de referencia, el motor lee lo apuntado con lo que le
   // sobraba de verdad (logica/calibracion.js): la de referencia, como sus repeticiones de siempre con su margen real; las
@@ -200,6 +227,40 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       });
     });
   }
+  // (capítulo de esfuerzo, punto 13, P: 'limite_semana') demasiadas series al límite: en esos ejercicios, esta semana no sube
+  // (ni kilos ni series; lo que ya frena una zona o baja por estancarse, con su motivo)
+  const frenosLimite = new Set();
+  if (extras?.limiteSemana && !soloKilos && normal) {
+    const fl = frenoLimite({ pautas, hechas, ejercicios, referencias: ((extras?.referencia?.referencias) || []).filter((x) => x && !x.ojo).map((x) => x.sesion_ejercicio_id) });
+    const n = (x) => (x == null || x === '' ? null : Number(x));
+    [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((ses, i) => {
+      [...(porSesion[ses.id] || [])].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((p, j) => {
+        const nueva = semana[i]?.pautas?.[j];
+        if (!nueva || nueva.ejercicio_id !== p.ejercicio_id || !fl.frena.has(p.id) || bajado.has(p.id) || frenosZona[p.id]) return;
+        // «no sube» es no pasar de lo que movió (o de lo pautado, si era más): nunca se le baja por esto
+        const suyas = [...(hechas[p.id] || [])].filter((x) => Number(x.reps) > 0 && !x.sustituto_id).sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0));
+        const kgHecho = (k) => (k == null ? Math.max(0, ...suyas.map((x) => Number(x.kg) || 0)) : Number(suyas[k]?.kg) || 0);
+        let tocado = false;
+        const topeKg = Math.max(n(p.carga_sugerida_kg) ?? 0, kgHecho(null));
+        if (topeKg > 0 && n(nueva.carga_sugerida_kg) > topeKg) { nueva.carga_sugerida_kg = topeKg; tocado = true; }
+        if (n(p.series) != null && n(nueva.series) > n(p.series)) { nueva.series = p.series; tocado = true; }
+        if (Array.isArray(nueva.series_detalle)) {
+          const antes = JSON.stringify(nueva.series_detalle);
+          const ps = Array.isArray(p.series_detalle) ? p.series_detalle : [];
+          nueva.series_detalle = nueva.series_detalle.slice(0, n(p.series) ?? nueva.series_detalle.length).map((x, k) => {
+            const tope = Math.max(n(ps[k]?.kg) ?? 0, kgHecho(k) || kgHecho(null));
+            const reps = ps[k]?.reps ?? (suyas[k] ? Number(suyas[k].reps) : null);
+            if (tope > 0 && n(x.kg) > tope) return { ...x, kg: tope, ...(reps != null ? { reps } : {}) };
+            // (tampoco una repetición más con el mismo peso)
+            const topeReps = Math.max(n(ps[k]?.reps) ?? 0, suyas[k] ? Number(suyas[k].reps) : 0);
+            return topeReps > 0 && n(x.reps) > topeReps && !(n(x.kg) < kgHecho(k)) ? { ...x, reps: topeReps } : x;
+          });
+          if (JSON.stringify(nueva.series_detalle) !== antes) tocado = true;
+        }
+        if (tocado) frenosLimite.add(p.id);
+      });
+    });
+  }
   // (v0.245) Los hechos de cada ejercicio, para «Tu revisión de la semana» y el «¿Por qué?» (logica/esencial-porque.js los
   // pone en palabras): lo que hizo, lo que tenía pautado, lo que le queda para la semana nueva y qué leyó el motor.
   const semanaTipo = descarga ? 'descarga' : r.semana?.tipo || 'normal';
@@ -214,7 +275,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       const campos = (x) => ({ kg: x.carga_sugerida_kg != null ? Number(x.carga_sugerida_kg) : null, min: x.reps_min ?? null, max: x.reps_max ?? null, series: x.series ?? null });
       porque.push({
         sesion: i, sesion_nombre: ses.nombre || '', ejercicio_id: p.ejercicio_id, nuevo_id: nueva?.ejercicio_id ?? null, nombre: ej.nombre || '', por_tiempo: !!ej.por_tiempo,
-        tipo: f?.tipo || null, diagnostico: f?.diagnostico || null, frenos: [...(f?.frenos || []).map((x) => x.id), ...(frenosZona[p.id] ? ['molestia_zona'] : [])], mal_dia: !!f?.banderas?.malDia,
+        tipo: f?.tipo || null, diagnostico: f?.diagnostico || null, frenos: [...(f?.frenos || []).map((x) => x.id), ...(frenosZona[p.id] ? ['molestia_zona'] : []), ...(frenosLimite.has(p.id) ? ['limite_semana'] : [])], mal_dia: !!f?.banderas?.malDia,
         molestia: (f?.avisos || []).some((x) => x.tipo === 'molestia') || !!frenosZona[p.id], semana: semanaTipo, novato: soloKilos, estancado: bajado.has(p.id),
         ...(frenosZona[p.id] ? { zona_dolor: { ...frenosZona[p.id], texto: frenosZona[p.id].motivo === 'manana' ? textoVuelta(frenosZona[p.id].zona) : textoFreno(frenosZona[p.id]) } } : {}),
         ...(refDe[p.id] ? { referencia: refDe[p.id] } : {}),
@@ -234,7 +295,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (094) lo que pasa a su alternativa para siempre no se cuenta como si siguiera (es otro ejercicio, sin kilos)
   const alts = atleta?.esencial_alternativas || {};
   const cambiado = (id) => !!alts[id] && alts[id] !== id && !!ejercicios[alts[id]] && tiempo(alts[id]) === tiempo(id);
-  const filasNota = (r.filas || []).filter((f) => !['pregunta', 'sin_tocar'].includes(f.tipo) && !tiempo(f.ejercicio_id) && !cambiado(f.ejercicio_id) && !bajado.has(f.pauta_id) && !frenosZona[f.pauta_id])
+  const filasNota = (r.filas || []).filter((f) => !['pregunta', 'sin_tocar'].includes(f.tipo) && !tiempo(f.ejercicio_id) && !cambiado(f.ejercicio_id) && !bajado.has(f.pauta_id) && !frenosZona[f.pauta_id] && !frenosLimite.has(f.pauta_id))
     .map((f) => ({ ejercicio: f.ejercicio, clase: claseParaNota({ fila: f, propuesta: f.propuesta, hechas: entrada.series[f.pauta_id] }) })).filter((x) => x.clase);
   const sesionDe = Object.fromEntries(sesiones.map((s) => [s.id, s]));
   const planchas = pautas.filter((p) => tiempo(p.ejercicio_id) && !bajado.has(p.id) && !frenosZona[p.id]).map((p) => {
@@ -269,6 +330,8 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (v0.257) lo que no sube por una zona (lo del ajuste de un día no se cuenta: vuelve a lo de antes sin más)
   const porZona = Object.fromEntries(pautas.filter((p) => frenosZona[p.id] && frenosZona[p.id].motivo !== 'manana').map((p) => [p.ejercicio_id, frenosZona[p.id]]));
   if (Object.keys(porZona).length) extra.push(notaFrenos(porZona, ejercicios));
+  // (capítulo de esfuerzo, punto 13) lo que no sube por las series al límite
+  if (frenosLimite.size) extra.push(notaLimite([...new Set(pautas.filter((p) => frenosLimite.has(p.id)).map(nombre))]));
   if (ds && descarga) extra.unshift(notaDescargaSenales(ds));
   if (pautas.some((p) => tiempo(p.ejercicio_id) && !bajado.has(p.id) && planchaEnTope(p, hechas[p.id]))) {
     extra.push('En la plancha ya llevas el peso máximo (20 kg): para que siga costando, prueba su versión difícil (codos más adelantados o un pie en el aire).');

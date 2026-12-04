@@ -19,12 +19,14 @@ export const FUENTES = {
   fonseca2014: ['Fonseca RM y cols. J Strength Cond Res. 2014;28(11):3085-92', '24832974'],
   fradkin2010: ['Fradkin AJ y cols. J Strength Cond Res. 2010;24(1):140-8', '19996770'],
   gardner2012: ['Gardner B y cols. Br J Gen Pract. 2012;62(605):664-6', '23211256'],
+  halperin2022: ['Halperin I y cols. Sports Med. 2022;52(2):377-90', '34542869'],
   hubal2005: ['Hubal MJ y cols. Med Sci Sports Exerc. 2005;37(6):964-72', '15947721'],
   iversen2021: ['Iversen VM y cols. Sports Med. 2021;51(10):2079-95', '34125411'],
   kassiano2023: ['Kassiano W y cols. J Strength Cond Res. 2023;37(5):1135-44', '36662126'],
   kaushal2015: ['Kaushal N, Rhodes RE. J Behav Med. 2015;38(4):652-63', '25851609'],
   keogh2017: ['Keogh JWL, Winwood PW. Sports Med. 2017;47(3):479-501', '27328853'],
   knowles2018: ['Knowles OE y cols. J Sci Med Sport. 2018;21(9):959-68', '29422383'],
+  lasevicius2018: ['Lasevicius T y cols. Eur J Sport Sci. 2018;18(6):772-80', '29564973'],
   longland2016: ['Longland TM y cols. Am J Clin Nutr. 2016;103(3):738-46', '26817506'],
   macdougall1985: ['MacDougall JD y cols. J Appl Physiol. 1985;58(3):785-90', '3980383'],
   maeo2021: ['Maeo S y cols. Med Sci Sports Exerc. 2021;53(4):825-37', '33009197'],
@@ -33,6 +35,7 @@ export const FUENTES = {
   momma2022: ['Momma H y cols. Br J Sports Med. 2022;56(13):755-63', '35228201'],
   moran2017: ['Morán-Navarro R y cols. Eur J Appl Physiol. 2017;117(12):2387-99', '28965198'],
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
+  morton2016: ['Morton RW y cols. J Appl Physiol (1985). 2016;121(1):129-38', '27174923'],
   pedrosa2022: ['Pedrosa GF y cols. Eur J Sport Sci. 2022;22(8):1250-60', '33977835'],
   refalo2023: ['Refalo MC y cols. Sports Med. 2023;53(3):649-65', '36334240'],
   plotkin2022: ['Plotkin D y cols. PeerJ. 2022;10:e14142', '36199287'],
@@ -40,9 +43,11 @@ export const FUENTES = {
   rhodes2015: ['Rhodes RE, Kates A. Ann Behav Med. 2015;49(5):715-31', '25921307'],
   roberts2015: ['Roberts LA y cols. J Physiol. 2015;593(18):4285-301', '26174323'],
   scarpelli2022: ['Scarpelli MC y cols. J Strength Cond Res. 2022;36(4):1153-7', '32108724'],
+  ramoscampo2024: ['Ramos-Campo DJ y cols. J Strength Cond Res. 2024;38(7):1330-40', '38595233'],
   schoenfeld2015: ['Schoenfeld BJ y cols. Sports Med. 2015;45(4):577-85', '25601394'],
   schoenfeld2017: ['Schoenfeld BJ y cols. J Sports Sci. 2017;35(11):1073-82', '27433992'],
   schoenfeld2017b: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(9):2599-608', '28486337'],
+  schoenfeld2017c: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(12):3508-23', '28834797'],
   schoenfeld2019: ['Schoenfeld BJ y cols. J Sports Sci. 2019;37(11):1286-95', '30558493'],
   schwanbeck2020: ['Schwanbeck SR y cols. J Strength Cond Res. 2020;34(7):1851-9', '32358310'],
   silbernagel2007: ['Silbernagel KG y cols. Am J Sports Med. 2007;35(6):897-906', '17307888'],
@@ -311,6 +316,35 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-volumen-engranajes', p: 'Casi no hago series de bíceps ni de tríceps: ¿me van a crecer los brazos?', r: 'Sí, sobre todo al principio. Cada press trabaja el tríceps y cada remo o jalón, el bíceps: la app cuenta esas series a medias. Con el tiempo, si quieres más brazo, añade ejercicios solo para ellos.' },
     fuentes: ['schoenfeld2017', 'scarpelli2022'],
   },
+  {
+    // (3/12/2026) Del capítulo de distribución y frecuencia; textos aprobados por Pelayo el 3/12/2026 (20:35). El final de la
+    // respuesta («la app empezará por ella») llega con la entrega 2, que es cuando la app lo hace
+    id: 'reparto', numero: 19, titulo: 'Cómo repartir la semana', imagen: 'concepto-reparto',
+    idea: 'No hay un reparto mejor que otro. Funciona el que te deja hacer tus series, apretando lo que toca, recuperado y sin fallar semanas.',
+    pasos: [
+      { imagen: 'concepto-reparto-cuatro', texto: 'Cuerpo entero, torso y pierna o un músculo cada día: todos sirven si llegas a tus series, aprietas, te recuperas y lo mantienes. El reparto solo es la forma de ordenar ese trabajo en los días que tienes.' },
+      { imagen: 'concepto-reparto-dos-dias', texto: 'Las últimas series de una sesión muy larga salen peor: llegas cansado y la técnica se resiente. Si un músculo lleva más de unas diez series a la semana, repártelas en dos días.' },
+      { imagen: 'concepto-reparto-descanso', texto: 'Un músculo necesita un par de días para estar listo otra vez, no una semana entera. Evita dos días seguidos de trabajo duro para el mismo músculo.' },
+      { imagen: 'concepto-reparto-dias', texto: 'Al empezar, con dos o tres días de cuerpo entero se progresa muy bien. Si quieres más, cuatro de torso y pierna. Cinco o seis solo hacen falta cuando llevas años y necesitas más series de las que caben.' },
+    ],
+    porque: { imagen: 'concepto-reparto-balanza', texto: 'En un análisis de 25 estudios, entrenar un músculo una vez o varias a la semana dio el mismo crecimiento cuando las series eran las mismas. En otro, de 14 estudios con 392 personas, las rutinas de cuerpo entero y las divididas dieron la misma fuerza y el mismo músculo. Con más días, lo que cambia es que el trabajo cabe mejor.' },
+    pregunta: { imagen: 'concepto-reparto-saltado', p: 'Me he saltado un día: ¿se me descuadra la semana?', r: 'No. Al músculo le da igual que sea lunes o jueves. Sigue con la sesión que tocaba y deja la última para la semana siguiente.' },
+    fuentes: ['schoenfeld2019', 'ramoscampo2024'],
+  },
+  {
+    // (3/12/2026) Del capítulo de carga y repeticiones; textos aprobados por Pelayo el 3/12/2026 (21:52)
+    id: 'carga', numero: 20, titulo: 'Qué peso y cuántas repeticiones', imagen: 'concepto-carga',
+    idea: 'Con pocas o con muchas repeticiones el músculo crece parecido, siempre que la serie acabe cerca de tu límite. Lo más práctico es moverte casi siempre entre 6 y 15.',
+    pasos: [
+      { imagen: 'concepto-carga-rango', texto: 'Los ejercicios grandes (sentadilla, press, peso muerto), de 6 a 10. Los pequeños y los de máquina o polea, de 10 a 15. Ahí se junta un peso que cuenta con poder calcular bien lo que te sobra.' },
+      { imagen: 'concepto-carga-encontrar', texto: 'Para encontrar tu peso, empieza ligero y sube de serie en serie. Es el tuyo cuando acabas las repeticiones del plan y te sobran las que marca. No hace falta acertar a la primera.' },
+      { imagen: 'concepto-carga-ajuste', texto: 'Ajusta sobre la marcha. Si la primera serie te ha costado bastante más de lo previsto, quita entre un 5 y un 10 %. Si te ha sobrado mucho, súbelo. El esfuerzo del plan es una zona, no una diana.' },
+      { imagen: 'concepto-carga-extremos', texto: 'Las series muy largas (más de 15) cansan mucho y en ellas cuesta más saber cuánto te sobra; van bien en ejercicios pequeños o cuando una articulación se queja con más peso. Las muy cortas (menos de 6) sirven sobre todo para ganar fuerza máxima.' },
+    ],
+    porque: { imagen: 'concepto-carga-crece', texto: 'En un estudio de 12 semanas con 49 hombres entrenados, las series de 20 a 25 repeticiones hicieron crecer el músculo igual que las de 8 a 12, todas hasta el límite. Una revisión de 21 estudios encontró lo mismo: con cargas ligeras o pesadas el músculo crece parecido, pero la fuerza máxima sube más con las pesadas. Hay un suelo: con un peso muy ligero, el 20 % del máximo, el muslo creció menos de la mitad.' },
+    pregunta: { imagen: 'concepto-carga-maximo', p: '¿Tengo que saber cuál es mi máximo a una repetición?', r: 'No. La app lo estima con las series que apuntas cada semana y lo ves en tu progreso. Probar tu máximo de verdad solo tiene sentido si compites o te hace ilusión, y siempre con alguien que te ayude.' },
+    fuentes: ['morton2016', 'schoenfeld2017c', 'lasevicius2018', 'halperin2022'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
@@ -321,14 +355,16 @@ export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 // (3/12/2026, capítulo de esfuerzo) «Cuánto apretar», en la 4 con «Cómo saber si avanzas»; «Compárate contigo» pasa a una semana 9
 // (3/12/2026, capítulo de sobrecarga progresiva) «Cómo progresar», en la 5 con «Recuperarte»; «Un plan que te guste» pasa a la 9
 // (3/12/2026, capítulo de volumen) «Cuánto entrenar», en la 6 con «Objetivos»; «Hábitos» pasa a una semana 10
+// (3/12/2026, capítulo de distribución) «Cómo repartir la semana», en la 7, detrás de «Cuánto entrenar»; «A buen ritmo» pasa a la 10
+// (3/12/2026, capítulo de carga) «Qué peso y cuántas repeticiones», en la 8, la siguiente a «Cómo repartir la semana»; «Flexible» pasa a una semana 11
 export const SEMANAS_EQUIPO = [
   ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'esfuerzo'],
-  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['dias-malos', 'ritmo'], ['flexible', 'descarga'], ['compararte', 'disfrutar'], ['habitos'],
+  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['reparto', 'dias-malos'], ['carga', 'descarga'], ['compararte', 'disfrutar'], ['habitos', 'ritmo'], ['flexible'],
 ];
 // FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
 // «Elegir tus ejercicios», justo después de «Calentar»
 // (y «Cuánto apretar», justo después de «Cómo levantar el peso»; y «Cómo progresar», después de «Cuánto apretar»)
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

@@ -1,7 +1,7 @@
 // Plan de la semana: qué día piensa hacer el atleta cada sesión (como en TrainingPeaks o Future) y
 // «Añadir a mi calendario», que crea los eventos con aviso en el móvil sin necesitar notificaciones.
 import { useRef, useState } from 'preact/hooks';
-import { useApp, useCarga, Icono, Hoja, Segmentos, usePreferencia, descargar as descargarArchivo } from '../comunes.jsx';
+import { useApp, useCarga, Icono, Hoja, Segmentos, usePreferencia, Reserva, descargar as descargarArchivo } from '../comunes.jsx';
 import { semanaTipo, repartirComoSiempre, textoDias } from '../../logica/personal.js';
 import { HojaSuscripcion, useIntegraciones } from './Conexiones.jsx';
 import { HojaCompartir } from '../compartir-perezoso.jsx';
@@ -75,10 +75,15 @@ export function PlanSemana({ semana, sesiones, alCambiar, compacto = false, solo
   const pendientes = sesiones.filter((s) => !s.completada);
   const sinDia = pendientes.filter((s) => !diaPrevistoValido(s, semana));
   const conDia = pendientes.filter((s) => diaPrevistoValido(s, semana));
-  const propuesta = repartir(sesiones, semana, hoy);
   const fin = semana?.fecha_inicio ? sumarDias(semana.fecha_inicio, 6) : null;
   // (v0.104) su semana tipo: los días que suele entrenar (de su historial), para dejar el plan relleno de un toque
-  const { api, atleta, propio } = useApp();
+  const { api, backend, atleta, propio } = useApp();
+  // (capítulo de distribución) «Repartir por mí» mira los músculos de cada sesión: no pone en días seguidos dos que cargan
+  // lo mismo si hay otra forma; y si las pone así el atleta, una línea se lo dice. Mientras llega (o si falla), lo de siempre
+  const huella = sesiones.map((s) => s.id + (s.completada ? s.fecha_realizada : s.dia_previsto)).join();
+  const conMusculos = useCarga(() => (pendientes.length && semana?.fecha_inicio ? import('../../datos/api-reparto.js').then((m) => m.planConMusculos({ backend }, sesiones, semana, hoy)).catch(() => null) : Promise.resolve(null)), [huella]);
+  const propuesta = conMusculos.datos?.propuesta || repartir(sesiones, semana, hoy);
+  const seguidas = conMusculos.datos?.aviso;
   const historial = useCarga(() => (sinDia.length && !propio && atleta?.id ? api.historial(atleta.id).catch(() => []) : Promise.resolve([])), [atleta?.id, sinDia.length > 0]);
   const diasTipo = historial.datos?.length ? semanaTipo(historial.datos.map((x) => x.fecha), hoy) : [];
   const ocupados = sesiones.flatMap((x) => (x.completada ? [x.fecha_realizada] : [diaPrevistoValido(x, semana)])).filter(Boolean);
@@ -114,6 +119,12 @@ export function PlanSemana({ semana, sesiones, alCambiar, compacto = false, solo
         })}
       </ul>
       )}
+      {/* (capítulo de distribución) dos sesiones que cargan lo mismo, en días seguidos: se dice, sin impedirlo */}
+      {/* (llegan un momento después que el plan: con su hueco guardado, para que lo de debajo no se mueva al cargar) */}
+      <Reserva id="plan-reparto" cargando={conMusculos.cargando && !conMusculos.datos}>
+        {seguidas && <p class="peq secundario plan-seguidas" role="status">{seguidas.texto}</p>}
+        {conMusculos.datos?.texto && <p class="mini terciario plan-reparto">{conMusculos.datos.texto}</p>}
+      </Reserva>
       <div class="fila-envolver">
         {sinDia.length > 0 && Object.keys(comoSiempre).length > 0 && (
           <button class="btn btn-peq btn-primario como-siempre" onClick={async () => { for (const s2 of sinDia) if (comoSiempre[s2.id]) await planificar(s2, comoSiempre[s2.id]); }}

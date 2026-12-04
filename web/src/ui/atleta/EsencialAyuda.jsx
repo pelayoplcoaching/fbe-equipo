@@ -340,6 +340,7 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
               <span class="mini terciario">Semana del {fechaLarga(r.inicio).replace(/^lunes /, '')}</span>
               <h3 class="ayu-rev-t">{v.titulo}</h3>
               {v.hiciste && r.tipo !== 'primera' && <p class="peq secundario">La semana pasada: {v.hiciste.charAt(0).toLowerCase()}{v.hiciste.slice(1)}</p>}
+              {v.limite && <p class="peq secundario" data-rev-limite>{v.limite}</p>}
             </header>
             {r.tipo === 'primera' && <p class="peq">Es tu primera semana con esta rutina, así que no hay semana anterior con la que comparar. Los kilos que veas puestos salen de lo último que hiciste en ese ejercicio; donde no haya, busca tu peso como el primer día. La semana que viene, aquí tendrás qué cambia y por qué.</p>}
             {momento && <aside class="ayu-momento"><strong class="peq">{momento[0]}</strong><span class="peq">{momento[1]}</span></aside>}
@@ -555,6 +556,7 @@ function HistoriaRevisionPantalla({ semanaId = null, n = null, alEntera, alCerra
         <span class="historia-etq">{semana ? `Tu revisión · semana ${semana}` : 'Tu revisión de la semana'}</span>
         <h2>Lo que hiciste</h2>
         <p class="historia-texto">{v.hiciste || 'La semana pasada no apuntaste sesiones: esta semana, lo de tu plan, sin prisa.'}</p>
+        {v.limite && <p class="historia-texto" data-rev-limite>{v.limite}</p>}
       </>
     ) },
     { id: 'cambia', render: () => (

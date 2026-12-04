@@ -1040,7 +1040,8 @@ console.log('\nMil semanas al azar');
 {
   const RN = resolverReglasHoy({});
   const banca = { nombre: 'Press banca', tipo: ['basico'], grupos_musculares: ['pectoral'] }, hip = { nombre: 'Hip thrust', tipo: ['basico'], grupos_musculares: ['gluteo'] };
-  const jalon = { nombre: 'Jalón al pecho', tipo: ['multiarticular'], grupos_musculares: ['espalda'] }, prensa = { nombre: 'Prensa', tipo: ['multiarticular'], grupos_musculares: ['cuadriceps'] };
+  // (capítulo de carga) el jalón tiene ahora su rango (10-15): el multiarticular «del resto» de estas pruebas es un remo
+  const jalon = { nombre: 'Remo en polea baja', tipo: ['multiarticular'], grupos_musculares: ['espalda'] }, prensa = { nombre: 'Prensa', tipo: ['multiarticular'], grupos_musculares: ['cuadriceps'] };
   const lat = { nombre: 'Elevaciones laterales con mancuernas', tipo: ['aislamiento'], grupos_musculares: ['deltoides'] };
   const run = (ej, pauta, series, extra = {}) => porSerie(leerEjercicio({ pauta, series, nombre: ej.nombre, reglas: extra.reglas || RN }), pauta, { nombre: ej.nombre, reglas: extra.reglas || RN, ejercicio: ej, nivel: extra.nivel ?? 'intermedio', ...extra });
   const f = (r) => r.propuesta.series_detalle ? r.propuesta.series_detalle.map((x) => `${x.reps}×${x.kg ?? '-'}`).join(' ') : 'igual';

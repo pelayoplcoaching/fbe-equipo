@@ -1,8 +1,8 @@
 // (3/12/2026, 119) «Entrenar con cabeza», en la demo, a tamaño de móvil. Lo llama e2e.test.mjs.
 //   · Ana (FBE Equipo, ya estaba antes): en Hoy, el aviso de una vez «Nuevo en Aprende»; «Verlas» la lleva a Aprende, donde
-//     la estantería tiene las 19 fichas; abre el marco (con su etapa, «De 2 a 5 años», por su experiencia), lo marca como
+//     la estantería tiene las 21 fichas; abre el marco (con su etapa, «De 2 a 5 años», por su experiencia), lo marca como
 //     leído y lo ve marcado; abre «Recuperarte» (la pareja de imágenes y sus 4 fuentes a PubMed);
-//   · el coach: en Datos de Ana, «Entrenar con cabeza: ha leído 1 de 19»;
+//   · el coach: en Datos de Ana, «Entrenar con cabeza: ha leído 1 de 21»;
 //   · sin fallos de accesibilidad en lo nuevo, ni nada que se salga de la pantalla (también en oscuro).
 //   Suelta:  npm run build && FBE_PARTES=<n> node test/e2e.test.mjs
 import { createRequire } from 'node:module';
@@ -77,8 +77,8 @@ export async function probarConceptos({ navegador, check, base = 'http://localho
     // ---------------------------------------------------------------- Aprende: la estantería
     const estante = p.locator('section.estante[data-estante="cabeza-fbe"]');
     await estante.waitFor({ timeout: 15000 });
-    check(await estante.locator('.tarjeta-guia').count() === 19 && await estante.locator('.tarjeta-guia img').count() === 19,
-      '«Verlas» la lleva a Aprende: la estantería con las 19 fichas, cada una con su portada');
+    check(await estante.locator('.tarjeta-guia').count() === 21 && await estante.locator('.tarjeta-guia img').count() === 21,
+      '«Verlas» la lleva a Aprende: la estantería con las 21 fichas, cada una con su portada');
     await revisar('la estantería');
     await estante.locator('.tarjeta-guia', { hasText: 'Lo que más pesa en tu progreso' }).click();
     let hoja = p.getByRole('dialog', { name: 'Lo que más pesa en tu progreso' });
@@ -89,7 +89,7 @@ export async function probarConceptos({ navegador, check, base = 'http://localho
     await hoja.getByRole('button', { name: 'Marcar como leída' }).click();
     await hoja.waitFor({ state: 'detached' });
     await estante.locator('.tarjeta-guia', { hasText: 'Lo que más pesa en tu progreso' }).locator('.lec-chip').waitFor({ timeout: 8000 });
-    check(/1 de 19 leídas/.test(await estante.locator('.estante-cab').textContent()), 'la marca como leída: «Leída» en su tarjeta y «1 de 19 leídas»');
+    check(/1 de 21 leídas/.test(await estante.locator('.estante-cab').textContent()), 'la marca como leída: «Leída» en su tarjeta y «1 de 21 leídas»');
     await estante.locator('.tarjeta-guia', { hasText: 'Recuperarte' }).click();
     hoja = p.getByRole('dialog', { name: 'Recuperarte' });
     await hoja.waitFor();
@@ -100,6 +100,19 @@ export async function probarConceptos({ navegador, check, base = 'http://localho
     await p.emulateMedia({ colorScheme: 'light' });
     await p.keyboard.press('Escape');
     await hoja.waitFor({ state: 'detached' });
+    // (capítulo de carga y repeticiones) la ficha 20
+    await estante.locator('.tarjeta-guia', { hasText: 'Qué peso y cuántas repeticiones' }).click();
+    hoja = p.getByRole('dialog', { name: 'Qué peso y cuántas repeticiones' });
+    await hoja.waitFor();
+    const tCarga = await hoja.textContent();
+    check(/entre 6 y 15/.test(tCarga) && /49 hombres entrenados/.test(tCarga) && /una zona, no una diana/.test(tCarga) && /¿Tengo que saber cuál es mi máximo a una repetición\?/.test(tCarga)
+      && await hoja.locator('a[href^="https://pubmed.ncbi.nlm.nih.gov/"]').count() === 4,
+      '«Qué peso y cuántas repeticiones»: su idea, sus pasos, su porqué, su pregunta y sus 4 fuentes');
+    check(await hoja.locator('img').count() >= 6 && (await hoja.locator('img').evaluateAll((els) => Promise.all(els.map((el) => { el.loading = 'eager'; return el.decode().then(() => el.naturalWidth > 0, () => false); })))).every(Boolean),
+      'con sus imágenes, que cargan');
+    await revisar('la ficha de carga y repeticiones');
+    await p.keyboard.press('Escape');
+    await hoja.waitFor({ state: 'detached' });
 
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
@@ -108,7 +121,7 @@ export async function probarConceptos({ navegador, check, base = 'http://localho
     await p.getByRole('tab', { name: 'Datos' }).first().click();
     const chip = p.locator('.cuestionario-coach .chip', { hasText: 'Entrenar con cabeza' });
     await chip.waitFor({ timeout: 15000 });
-    check(/ha leído 1 de 19/.test(await chip.textContent()), 'el coach, en Datos de Ana: «Entrenar con cabeza: ha leído 1 de 19»');
+    check(/ha leído 1 de 21/.test(await chip.textContent()), 'el coach, en Datos de Ana: «Entrenar con cabeza: ha leído 1 de 21»');
     check(await p.locator('.cuestionario-coach h3', { hasText: 'Plantillas que encajan' }).count() === 1, 'y su ficha inicial, con las plantillas que encajan');
     await revisar('la ficha del coach');
   } finally {

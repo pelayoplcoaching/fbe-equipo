@@ -1018,5 +1018,173 @@
       "1080": "imagenes/conceptos/concepto-volumen-1080.2e0a82be.webp"
     },
     "color": "#35295b"
+  },
+  "concepto-reparto": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-240.9b53c6b5.webp",
+      "720": "imagenes/conceptos/concepto-reparto-720.5b66eced.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-1080.af996e18.webp"
+    },
+    "color": "#423467"
+  },
+  "concepto-reparto-cuatro": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-cuatro-240.3cd91fe7.webp",
+      "720": "imagenes/conceptos/concepto-reparto-cuatro-720.84d3afe4.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-cuatro-1080.0d949b13.webp"
+    },
+    "color": "#40336c"
+  },
+  "concepto-reparto-dos-dias": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-dos-dias-240.32fb64fb.webp",
+      "720": "imagenes/conceptos/concepto-reparto-dos-dias-720.c857005c.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-dos-dias-1080.a4dc4e5c.webp"
+    },
+    "color": "#34275f"
+  },
+  "concepto-reparto-descanso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-descanso-240.755eaf16.webp",
+      "720": "imagenes/conceptos/concepto-reparto-descanso-720.c0f17cb7.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-descanso-1080.74bf6f2e.webp"
+    },
+    "color": "#332759"
+  },
+  "concepto-reparto-dias": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-dias-240.31a23de8.webp",
+      "720": "imagenes/conceptos/concepto-reparto-dias-720.79caf182.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-dias-1080.994ea536.webp"
+    },
+    "color": "#403166"
+  },
+  "concepto-reparto-balanza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-balanza-240.2ee1c196.webp",
+      "720": "imagenes/conceptos/concepto-reparto-balanza-720.3c9c529f.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-balanza-1080.5d20cbd1.webp"
+    },
+    "color": "#372d61"
+  },
+  "concepto-reparto-saltado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-reparto-saltado-240.652723c5.webp",
+      "720": "imagenes/conceptos/concepto-reparto-saltado-720.5a55175b.webp",
+      "1080": "imagenes/conceptos/concepto-reparto-saltado-1080.c1da2c3a.webp"
+    },
+    "color": "#36295f"
+  },
+  "concepto-carga": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-240.ae5d9d57.webp",
+      "720": "imagenes/conceptos/concepto-carga-720.216a0884.webp",
+      "1080": "imagenes/conceptos/concepto-carga-1080.9c6befe0.webp"
+    },
+    "color": "#3a2c62"
+  },
+  "concepto-carga-rango": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-rango-240.b8ecd0a4.webp",
+      "720": "imagenes/conceptos/concepto-carga-rango-720.941bead4.webp",
+      "1080": "imagenes/conceptos/concepto-carga-rango-1080.080abf07.webp"
+    },
+    "color": "#3f306b"
+  },
+  "concepto-carga-encontrar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-encontrar-240.2206757f.webp",
+      "720": "imagenes/conceptos/concepto-carga-encontrar-720.9debf066.webp",
+      "1080": "imagenes/conceptos/concepto-carga-encontrar-1080.46329a3f.webp"
+    },
+    "color": "#382b65"
+  },
+  "concepto-carga-ajuste": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-ajuste-240.0c0b03d7.webp",
+      "720": "imagenes/conceptos/concepto-carga-ajuste-720.faa89f28.webp",
+      "1080": "imagenes/conceptos/concepto-carga-ajuste-1080.6ef65dd9.webp"
+    },
+    "color": "#3c2d6b"
+  },
+  "concepto-carga-extremos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-extremos-240.a7795413.webp",
+      "720": "imagenes/conceptos/concepto-carga-extremos-720.93105ac7.webp",
+      "1080": "imagenes/conceptos/concepto-carga-extremos-1080.8a91d8c4.webp"
+    },
+    "color": "#3d2e6e"
+  },
+  "concepto-carga-crece": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-crece-240.2c6c40b3.webp",
+      "720": "imagenes/conceptos/concepto-carga-crece-720.7ba87874.webp",
+      "1080": "imagenes/conceptos/concepto-carga-crece-1080.9876d06f.webp"
+    },
+    "color": "#49367d"
+  },
+  "concepto-carga-maximo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-carga-maximo-240.1ba1857e.webp",
+      "720": "imagenes/conceptos/concepto-carga-maximo-720.692a50ec.webp",
+      "1080": "imagenes/conceptos/concepto-carga-maximo-1080.dc74877d.webp"
+    },
+    "color": "#433266"
   }
 }

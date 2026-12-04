@@ -326,6 +326,11 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
 .revisar-restante { white-space: nowrap; }
 .revisar-proxima .btn { min-width: 44px; }
 .revisar-volumen .chip.vol-bajo { border: var(--filo-fino) solid var(--aviso); }
+/* (capitulo de distribucion) Como queda repartido: series de cada musculo en cada sesion, en el editor */
+.rpt-tabla th, .rpt-tabla td { padding: var(--esp-4) var(--esp-8); text-align: left; border-top: var(--filo-fino) solid var(--linea); font-weight: 500; }
+.rpt-tabla thead th { border-top: 0; color: var(--tinta-2); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpt-tabla .num { text-align: right; }
+.rpt-tabla .rpt-pasa { color: var(--aviso); font-weight: 700; background: var(--aviso-suave); border-radius: var(--r-6); }
 .revisar-volumen .chip.vol-alto { border: var(--filo-fino) solid var(--alerta); }
 .revisados-filtros { align-items: center; gap: var(--esp-8); margin-bottom: var(--esp-8); }
 .revisados-filtros .entrada { flex: 1 1 10rem; min-width: 0; }

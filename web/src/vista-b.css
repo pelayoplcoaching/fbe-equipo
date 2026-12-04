@@ -32,7 +32,7 @@
 .dmu-chip:not(#n).dmu-dentro { background: var(--ok-suave); border-color: transparent; color: var(--ok); }
 .dmu-chip:not(#n).dmu-alto { background: var(--aviso-suave); border-color: transparent; color: var(--aviso); }
 .dmu-brazos:not(#n) { margin: 0; font-weight: 600; }
-.dmu-contaron:not(#n), .dmu-pie:not(#n) { margin: 0; }
+.dmu-contaron:not(#n), .dmu-pie:not(#n), .dmu-mismo-dia:not(#n) { margin: 0; }
 .dmu-lejos:not(#n) { white-space: nowrap; }
 
 /* --- 263. La huella de una sesion: una fila de puntos por ejercicio (uno por serie, con el color de su esfuerzo) --- */

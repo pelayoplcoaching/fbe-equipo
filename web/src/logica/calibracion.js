@@ -156,14 +156,16 @@ export function tocaReferencia({ puede = true, semanaDelPlan = null, primeras = 
   return no('aun');
 }
 // En qué ejercicio, de los de la sesión: [{ id, ejercicio, semanasHaciendolo, ultimaReferencia: fecha | null, molestia: bool }]
-// Primero, el que tenga una señal; si no, el que lleve más tiempo sin referencia. Nunca con una molestia abierta en su zona,
+// Primero, el que tenga una señal; si no, el que lleve más tiempo sin referencia y, entre iguales, el de rango de repeticiones
+// más alto (capítulo de carga: en las series largas es donde peor se calcula lo que sobra). Nunca con una molestia abierta en su zona,
 // ni el de la última vez si la siguiente toca en otro. → el candidato | null
 export function eligeReferencia(candidatos = [], { senales = [], otro = null } = {}) {
   const validos = (candidatos || []).filter((c) => c && valeParaReferencia(c.ejercicio) && !c.molestia && (c.semanasHaciendolo ?? 0) >= REFERENCIA.semanasEjercicio && c.id !== otro && c.ejercicio?.id !== otro);
   if (!validos.length) return null;
   const conSenal = validos.find((c) => senales.some((s) => s.ejercicio_id && (s.ejercicio_id === c.ejercicio?.id || s.ejercicio_id === c.id)));
   if (conSenal) return conSenal;
-  return [...validos].sort((a, b) => String(a.ultimaReferencia || '').localeCompare(String(b.ultimaReferencia || '')))[0];
+  const tope = (c) => Number(c.repsMax ?? c.pauta?.reps_max) || 0;
+  return [...validos].sort((a, b) => String(a.ultimaReferencia || '').localeCompare(String(b.ultimaReferencia || '')) || tope(b) - tope(a))[0];
 }
 // Tras contestar: el estado que se guarda. respuesta: 'hecha' (con su lectura) | 'no' («Hoy no»)
 export function trasReferencia(estado = {}, { respuesta, lectura = null, ejercicioId = null, hoy }) {

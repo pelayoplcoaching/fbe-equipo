@@ -149,7 +149,7 @@ export async function rutinas(b, { hoy = fechaMadrid() } = {}) {
 async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid()) {
   const { APAGADO } = await import('../logica/esencial-respuestas.js');
   const on = (k) => !APAGADO.has(k);
-  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion')) return null;
+  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana')) return null;
   const extras = {};
   // (3/12/2026, capítulo de esfuerzo, migración 122, P: 'calibracion') sus series de referencia y su calibración: el motor
   // lee lo que apuntó con lo que le sobraba de verdad (solo si tiene alguna; sin la 122, ninguna)
@@ -164,6 +164,7 @@ async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid()) {
   if (on('molestia_frena')) extras.molestiaFrena = true;
   if (on('descarga_senales')) extras.descargaSenales = true;   // (v0.259, D9)
   if (on('vuelta_esencial')) extras.vueltaEsencial = true;     // (v0.260, C2)
+  if (on('limite_semana')) extras.limiteSemana = true;         // (3/12/2026, capítulo de esfuerzo, punto 13)
   const lunes = String(base?.fecha_inicio || '').slice(0, 10);
   if (on('molestias_zona') && lunes) {
     const A = await import('./api-dolor.js');

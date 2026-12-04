@@ -24,13 +24,16 @@ import { discosCon } from '../../logica/teclado.js';
 import { Travesia } from './TravesiaTarjeta.jsx';
 import { Apuntes } from './ApuntesTarjeta.jsx';
 import { pesoNum, etiquetaPeso, vista, redondearCarga, enLibras } from '../../logica/unidades.js';
-import { ajusteEnVivo, ajustePrimeraSerie, repsSiguiente } from '../../logica/ajuste-vivo.js';
+import { ajusteEnVivo, ajustePrimeraSerie, repsSiguiente, ajusteCarga } from '../../logica/ajuste-vivo.js';
 import { Cartel, LuzBorde, useTumbado, useForma } from './DescansoGrande.jsx';
 import { formaPastilla } from '../../logica/descanso-vista.js';
 // (v0.259, D6, P: 'primera_serie') FBE Esencial: la segunda serie sale de cómo fue la primera (ajustePrimeraSerie). Lo pone
 // la sesión al pintarse (quien va por su cuenta, con la clave encendida); vale para todo lo de esa sesión (tarjetas y enfoque).
 let PRIMERA = false;
 export const fijarPrimeraSerie = (v) => { PRIMERA = !!v; };
+// (capítulo de carga) quien va por su cuenta: sus kilos los pone la app, no un coach (lo pone la sesión, como lo de arriba)
+let SUYO = false;
+export const fijarPorSuCuenta = (v) => { SUYO = !!v; };
 
 // Piezas compartidas por la sesión (lista) y el modo enfoque
 
@@ -447,7 +450,9 @@ export function prepararEjercicio(e, actual, ultimas, foco, progresionAuto) {
       const obj = { rpe: o.rpe ?? prescripcion.rpe_objetivo, rir: prescripcion.rir_objetivo };
       const a1 = PRIMERA && k === 2 && previa && o.kg == null ? ajustePrimeraSerie({ primera: previa, objetivo: obj, reps: o.reps ?? previa.reps, nombre: ej.nombre }) : null;
       const aj = (a1 && (a1.sentido === 'bajar' || progresionAuto) ? a1 : null)
-        || (previa && o.kg == null && !(PRIMERA && k === 2) ? ajusteEnVivo({ previa, objetivo: obj, reps: o.reps ?? previa.reps, nombre: ej.nombre, subir: !!progresionAuto }) : null);
+        || (previa && o.kg == null && !(PRIMERA && k === 2) ? ajusteEnVivo({ previa, objetivo: obj, reps: o.reps ?? previa.reps, nombre: ej.nombre, subir: !!progresionAuto }) : null)
+        // (capítulo de carga) lo que el ajuste de siempre no resuelve: series largas, quedarse corto y más de 30
+        || (previa && (o.kg == null || SUYO) ? ajusteCarga({ previa, objetivo: obj, reps: o.reps ?? previa.reps, minimo: o.reps ?? prescripcion.reps_min, nombre: ej.nombre, kgFijado: o.kg != null, kgFijadoCoach: false, subir: !!progresionAuto, porTiempo: !!ej.por_tiempo }) : null);
       return { kg: aj ? aj.kg : o.kg ?? base.kg, reps: o.reps ?? base.reps, rpe: o.rpe ?? null, objetivo: o, ...(aj ? { ajuste: aj } : {}) };
     }
     if (previa) {
@@ -456,8 +461,9 @@ export function prepararEjercicio(e, actual, ultimas, foco, progresionAuto) {
       const obj = { rpe: prescripcion.rpe_objetivo, rir: prescripcion.rir_objetivo };
       const a1 = PRIMERA && k === 2 ? ajustePrimeraSerie({ primera: previa, objetivo: obj, reps, nombre: ej.nombre }) : null;
       const aj = (a1 && (a1.sentido === 'bajar' || progresionAuto) ? a1 : null)
-        || (PRIMERA && k === 2 ? null : ajusteEnVivo({ previa, objetivo: obj, reps, nombre: ej.nombre, kgFijado: prescripcion.carga_sugerida_kg != null, subir: !!progresionAuto }));
-      return aj ? { kg: aj.kg, reps: aj.reps, ajuste: aj } : { kg: previa.kg, reps: previa.reps };
+        || (PRIMERA && k === 2 ? null : ajusteEnVivo({ previa, objetivo: obj, reps, nombre: ej.nombre, kgFijado: prescripcion.carga_sugerida_kg != null, subir: !!progresionAuto }))
+        || ajusteCarga({ previa, objetivo: obj, reps, minimo: prescripcion.reps_min, nombre: ej.nombre, kgFijado: prescripcion.carga_sugerida_kg != null, kgFijadoCoach: prescripcion.carga_sugerida_kg != null && !SUYO, subir: !!progresionAuto, porTiempo: !!ej.por_tiempo });
+      return aj ? { kg: aj.kg, reps: aj.reps ?? reps, ajuste: aj } : { kg: previa.kg, reps: previa.reps };
     }
     return propuestaSerie(prescripcion, ultimas?.series, k, { sugerencia, pautaAnterior: ultimas?.pauta });
   };

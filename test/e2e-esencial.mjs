@@ -941,6 +941,11 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const tf = await hoja.textContent();
     check(/Para quién/.test(tf) && /Cuánto dura/.test(tf) && /Qué hace falta/.test(tf) && (await hoja.locator('.rut-dia').count()) >= 2 && (await hoja.locator('.rut-dia[open] .rut-ej').count()) >= 3,
       'la ficha: para quién, cuánto dura, qué hace falta y sus días con sus ejercicios');
+    // (capítulo de distribución y frecuencia) «Cómo reparte», calculado de sus ejercicios
+    const reparte = hoja.locator('.rut-reparto .rut-dato-v');
+    await reparte.waitFor({ timeout: 8000 }).catch(() => {});
+    const tr = (await reparte.textContent().catch(() => '')) || '';
+    check(/^Cada músculo, (\d+ (vez|veces)|de \d+ a \d+ veces) por semana\. Como mucho, \d+ series? de un músculo en un día\.$/.test(tr.trim()), `y cómo reparte el trabajo: «${tr.trim()}»`);
     await desborda(p, 'la ficha de una rutina');
     await hoja.getByRole('button', { name: 'Volver' }).click();
     await hoja.getByRole('button', { name: /Ver todo el catálogo/ }).click();

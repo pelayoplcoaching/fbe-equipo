@@ -41,7 +41,11 @@ export const REGLAS_FBE = Object.freeze({
     },
     // Ejercicios con rango propio para todos (por nombre, en minusculas): el hip thrust no baja de 8. (3/12/2026, capitulo
     // de seleccion) El gemelo sentado, de 10 a 20: con la rodilla doblada trabaja mas el soleo, que aguanta bien las altas
-    rangosEjercicio: { 'hip thrust': [8, 12], 'gemelo sentado': [10, 20], 'gemelos sentado': [10, 20], 'sóleo sentado': [10, 20], 'soleo sentado': [10, 20], 'seated calf': [10, 20] },
+    // (3/12/2026, capitulo de carga y repeticiones; decisiones A y B de Pelayo) Face pull y jalon, de 10 a 15: compuestos en los
+    // que importa notar el musculo. Abducciones de cadera y pajaros, de 12 a 20: musculos pequenos que van bien con series largas
+    rangosEjercicio: { 'hip thrust': [8, 12], 'gemelo sentado': [10, 20], 'gemelos sentado': [10, 20], 'sóleo sentado': [10, 20], 'soleo sentado': [10, 20], 'seated calf': [10, 20],
+      'face pull': [10, 15], 'jalón': [10, 15], 'jalon': [10, 15],
+      'abducción de cadera': [12, 20], 'abduccion de cadera': [12, 20], 'abducciones': [12, 20], 'pájaros': [12, 20], 'pajaros': [12, 20] },
     rpeObjetivo: 8,        // al subir de kilos, las repeticiones se calculan para quedar en este esfuerzo
     cargaBajaPct: 10,      // «carga baja»: el salto pesa mas de este % de la carga; ahi se sigue con repeticiones…
     sobreTope: 2,          // … hasta estas por encima del tope (con la alternativa «Subir carga»)

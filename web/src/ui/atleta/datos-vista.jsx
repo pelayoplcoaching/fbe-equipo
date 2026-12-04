@@ -10,6 +10,7 @@ import { ejerciciosDeGrupo, textoHuella, tendenciaLinea, compararSemanas } from 
 import { ejerciciosDelMusculo, tituloHoja, lineaContaron, lineaBrazos, TEXTO_ESTADO, TEXTO_ESTADO_COACH, PIE_HOJA, PIE_HOJA_COACH, SOLO_DIRECTAS } from '../../logica/volumen.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import '../conceptos-imagenes.js';
+import { diasDelMusculo, lineaDias, lineaMismoDia } from '../../logica/reparto.js';
 
 // ---------- (263) la huella de una sesión: una fila de puntos por ejercicio, uno por serie ----------
 // filas: [{ nombre?, puntos: [{ t, rec }], mas }]. Con nombres (el resumen), cada fila dice su ejercicio; sin ellos («Tus
@@ -78,7 +79,8 @@ export function LineaUltimas({ puntos }) {
 const IMAGEN_SEMANA = 'concepto-volumen-semana';
 export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vol = null, v = null, rango = null, estado = null, coach = false }) {
   const { api } = useApp();
-  const r = useCarga(() => api.historial(atletaId).then((ss) => (vol ? ejerciciosDelMusculo(ss, lunes, g, vol) : ejerciciosDeGrupo(ss, lunes, g))).catch(() => []), [atletaId, lunes, g, !!vol]);
+  // (capítulo de distribución) con vol, además, en cuántos días hizo sus series directas y cuántas el mismo día
+  const r = useCarga(() => api.historial(atletaId).then((ss) => (vol ? Object.assign(ejerciciosDelMusculo(ss, lunes, g, vol), { reparto: diasDelMusculo(ss, lunes, g, vol) }) : ejerciciosDeGrupo(ss, lunes, g))).catch(() => []), [atletaId, lunes, g, !!vol]);
   const caja = useRef(null);
   // (aparece desde donde se tocó: el músculo o su barra; sin movimiento, tal cual)
   useLayoutEffect(() => {
@@ -91,6 +93,8 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
   const brazo = !!vol && SOLO_DIRECTAS.includes(g);
   const contaron = vol && v ? lineaContaron(v, { coach }) : null;
   const brazos = vol && v ? lineaBrazos(g, v, { coach }) : null;
+  const enDias = vol ? lineaDias(r.datos?.reparto?.dias || 0) : null;
+  const mismoDia = vol && r.datos?.reparto ? lineaMismoDia(r.datos.reparto) : null;
   const dondeCae = !vol || !estado ? null : estado === 'curso' ? 'Semana en curso' : (coach ? TEXTO_ESTADO_COACH : TEXTO_ESTADO)[estado];
   return (
     <div class={`dmu-raiz${vol ? ' dmu-vol' : ''}`} ref={caja} role="region" aria-label={vol ? tituloHoja(g, cuando, { coach }) : `${nombre}: los ejercicios de ${cuando}`}>
@@ -101,6 +105,7 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
             <strong>{tituloHoja(g, cuando, { coach })}</strong>
             <span class="fila-envolver dmu-donde">
               <span class="peq secundario num">{num(total)} {total === 1 ? 'serie' : 'series'}{rango ? ` · de ${rango[0]} a ${rango[1]}${brazo ? ' directas' : ''}` : ''}</span>
+              {enDias && <span class="peq secundario dmu-dias">{enDias}</span>}
               {dondeCae && <span class={`chip dmu-chip dmu-${estado}`}>{dondeCae}</span>}
             </span>
           </span>
@@ -122,6 +127,7 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
             })}
           </ul>
         )}
+      {mismoDia && <p class="peq secundario dmu-mismo-dia">{mismoDia}</p>}
       {contaron && <p class="peq secundario dmu-contaron">{contaron}</p>}
       {lista.some((x) => !x.principal) && <p class="mini terciario">Las series de un ejercicio en el que {nombre.toLocaleLowerCase('es')} ayuda (sin ser el principal) cuentan media.</p>}
       {vol && <p class="mini terciario dmu-pie">{coach ? PIE_HOJA_COACH : PIE_HOJA}</p>}
