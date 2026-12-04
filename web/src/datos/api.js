@@ -5133,6 +5133,7 @@ export function crearApi(backend, opciones = {}) {
     // resumen de la semana. Nada nuevo: lo mismo que el coach ya ve en la ficha
     async detalleRevision(atletaId, lunes) {
       const { progresoSemana, comentariosSemana, compararSemanas, quedoCorto, carreraDeLaSemana } = await logicaRevision();
+      const { esfuerzoSemana } = await import('../logica/esfuerzo-revision.js');
       const [ck0, series, bloques, resumen] = await Promise.all([
         api.checkin(atletaId, lunes).catch(() => null),
         api.historial(atletaId).catch(() => []),
@@ -5172,6 +5173,8 @@ export function crearApi(backend, opciones = {}) {
         sesiones, progreso: progresoSemana(series, lunes), comentarios: comentariosSemana(sesiones, series, lunes), resumen,
         // (v0.192)
         comparacion: compararSemanas(series, lunes), cortos: quedoCorto(series, pautasSem, lunes),
+        // (4/12/2026, capítulo de esfuerzo, punto 19) cómo se reparten sus series y las señales de que se queda corto
+        esfuerzo: esfuerzoSemana(series, lunes, { atleta: atleta?.nombre || '' }),
         mensajes: sinLeer.filter((c) => String(c.texto || '').trim() || c.archivo_id).map((c) => ({ id: c.id, texto: String(c.texto || '').trim(), adjunto: !!c.archivo_id, creado_en: c.creado_en })),
         videos: videos.map((v) => ({ id: v.id, poster_ruta: v.poster_ruta || null, ejercicio: ejDeVideo[v.ejercicio_id]?.nombre || null, fecha: v.fecha || null, duracion_seg: v.duracion_seg ?? null, nota_atleta: v.nota_atleta || '' })),
         fotos, carrera: atleta?.carrera ? carreraDeLaSemana(sesiones, planCarrera) : null,

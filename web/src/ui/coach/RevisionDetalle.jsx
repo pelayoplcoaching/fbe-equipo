@@ -66,6 +66,15 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
             <ul class="rev-comentarios">{x.cortos.slice(0, 8).map((c) => <li key={c.id}><span><strong>{c.ejercicio}:</strong> {textoCorto(c)}</span><span class="fila-envolver rev-mini-acciones">{alCitar && <button type="button" class="btn-texto mini" onClick={() => alCitar(citaDe.corto(c))}>Citar</button>}{alAjustar && c.ejercicio_id && <button type="button" class="btn-texto mini" onClick={() => alAjustar(c.ejercicio_id)}>Ajustarlo en la semana que viene</button>}</span></li>)}</ul>
           </div>
         )}
+        {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de la semana: cómo se reparten sus series y, si las hay,
+            las señales de que puede estar quedándose corto. Solo se enseña */}
+        {x.esfuerzo && (
+          <div class="pila-xs" data-rev-esfuerzo="">
+            <span class="peq secundario">Esfuerzo de la semana</span>
+            {x.esfuerzo.texto && <p class="peq" data-rev-reparto="">{x.esfuerzo.texto}</p>}
+            {x.esfuerzo.senales.length > 0 && <ul class="rev-comentarios">{x.esfuerzo.senales.map((t) => <li key={t} data-rev-senal=""><span>{t}</span></li>)}</ul>}
+          </div>
+        )}
       </section>
 
       {x.carrera && (
