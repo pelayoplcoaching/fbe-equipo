@@ -90,7 +90,7 @@ export function resumenMes(d, mes, { salud = true, conNutricion = true, conEntre
       const plan = planVigente(d.nutricion.planes, r.fecha);
       if (!plan) continue;
       conPlan++;
-      const obj = plan.modo === 'sin_contar' ? null : objetivoDelDia(plan, (d.entrenos || new Set()).has(r.fecha));
+      const obj = plan.modo === 'sin_contar' ? null : objetivoDelDia(plan, (d.entrenos || new Set()).has(r.fecha), r.fecha);
       const e = evaluarDia(r, obj);
       if (e === 'si') bien++; else if (e === 'casi') cerca++;
     }

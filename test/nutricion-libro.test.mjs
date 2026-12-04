@@ -1,6 +1,6 @@
 // (4/12/2026) Capítulo de nutrición, cardio y suplementos (el último del libro): las fichas 24 y 25 (puntos 1 y 2), «Tu
-// cardio, en una línea» (6), el margen a la vista (4) y el aviso de cardio (7). Los suplementos por niveles (3), en
-// test/suplementos.test.mjs.
+// cardio, en una línea» (6), el margen a la vista (4), el aviso de cardio (7), los días de más (5) y las cifras de las decisiones D y E. Los
+// suplementos por niveles (3), en test/suplementos.test.mjs.
 import { readFileSync } from 'node:fs';
 const C = await import('../web/src/logica/conceptos.js');
 
@@ -59,6 +59,34 @@ const { revisarSemana } = await import('../web/src/logica/editor.js');
 check(revisarSemana({ sesiones: ses(3), pautas: {}, metas: ['musculo'] }).some((a) => /3 sesiones de intervalos/.test(a.texto)) && !revisarSemana({ sesiones: ses(3), pautas: {} }).some((a) => /intervalos/.test(a.texto)),
   'sale en «Antes de publicar» (y solo con su objetivo)');
 check(/metas: bloque\.es_plantilla \? null : objetivosDe\(cuestAtleta\.datos\)/.test(lee('web/src/ui/coach/Editor.jsx')), 'el editor le pasa los objetivos de su cuestionario');
+
+console.log('\n(5) Días de más');
+const D = await import('../web/src/logica/dias-mas.js');
+const { objetivoDelDia } = await import('../web/src/logica/nutricion.js');
+const pl = { fase: 'perder', modo: 'macros', kcal: 2000, mantenimiento: 2400, proteina_g: 160, carbos_g: 200, grasa_g: 70 };
+const r2 = D.repartoDiasMas(pl, [6, 7], 'hombre');
+check(r2 && r2.kcalMas === 2400 && r2.kcalResto === 1840 && r2.carbosMas === 300 && r2.carbosResto === 160 && Math.abs((2 * r2.kcalMas + 5 * r2.kcalResto) / 7 - 2000) < 10,
+  'dos días a mantenimiento (2.400) y el resto, lo justo (1.840): la media no cambia; el extra, en hidratos');
+check(D.textoDiasMas(r2) === `Sábado y domingo, ${(2400).toLocaleString('es-ES')} kcal; el resto de días, ${(1840).toLocaleString('es-ES')}. La media sigue siendo ${(2000).toLocaleString('es-ES')}.`, 'la frase al elegir, la aprobada');
+check(D.repartoDiasMas({ ...pl, kcal: 1900 }, [6, 7], 'hombre') === null && D.repartoDiasMas({ ...pl, kcal: 1900 }, [6], 'mujer')?.kcalResto === 1820
+  && D.repartoDiasMas({ ...pl, kcal: 1900, mantenimiento: 2600 }, [6], 'mujer') === null, 'sin pasar de los suelos (1.800 en hombres, 1.500 en mujeres, y nunca más de un 25 % por debajo del mantenimiento)');
+check(D.NO_CABE === 'Con tu plan no hay sitio para días de más sin bajar demasiado el resto.' && D.OFERTA_DIAS_MAS.startsWith('¿Te vendría bien un respiro?') && D.BOTONES_DIAS_MAS.join() === 'Un día,Dos días,Seguir igual', 'las frases aprobadas de la oferta');
+check(!D.planConDiasMas({ ...pl, fase: 'mantener' }) && !D.planConDiasMas({ ...pl, mantenimiento: null }) && !D.planConDiasMas({ ...pl, kcal_descanso: 1800 }) && !D.planConDiasMas({ ...pl, modo: 'sin_contar' }) && D.repartoDiasMas(pl, [1, 2, 3]) === null,
+  'solo en un plan para perder, con su mantenimiento, sin días de descanso distintos y de uno o dos días');
+const [conR] = D.conDiasMas([pl], { dias: [6] }, 'hombre');
+check(objetivoDelDia(conR, true, '2027-03-13').kcal === 2400 && objetivoDelDia(conR, true, '2027-03-13').mas && objetivoDelDia(conR, true, '2027-03-10').kcal === conR.dias_mas.kcalResto
+  && objetivoDelDia(conR, true).kcal === 2000 && D.conDiasMas([pl], null)[0] === pl, 'cada día, su objetivo: el sábado, mantenimiento; el resto, lo justo (sin fecha, la media)');
+const api = lee('web/src/datos/api.js');
+check(/planesConDiasMas\(b, atletaId, planes0\)/.test(api) && /objetivoDelDia\(plan, entrenos\.has\(hoy\), hoy\)/.test(api) && /objetivoDelDia\(plan, r\.entrenos\.has\(dia\), dia\)/.test(lee('web/src/ui/atleta/NutricionHojas.jsx')),
+  'el resumen de nutrición carga lo elegido y cada día lleva su objetivo');
+check(/encendido\('dias_mas', previaDemo\(modo\)\) && <DiasDeMas/.test(lee('web/src/ui/atleta/EsencialComida.jsx')) && /d\.datos\.tca/.test(lee('web/src/ui/atleta/EsencialDiasMas.jsx'))
+  && /<DiasDeMasCoach atleta=\{atleta\}/.test(lee('web/src/ui/coach/NutricionCoach.jsx')), 'en FBE Esencial, apagado y nunca con trastorno de la conducta alimentaria; en FBE Equipo, el mismo cálculo para el coach');
+
+console.log('\n(D y E) Las cifras del motor');
+const N = await import('../web/src/logica/nutricion-motor.js');
+const sql = lee('supabase/migraciones/127_nutricion_cifras.sql');
+check(N.RITMO_GANAR.novato === 0.35 && N.PROTEINA_RANGO.mantener.join() === '1.6,2' && /when 'novato' then 0\.35/.test(sql) && /else 1\.6 end;/.test(sql) && /else 2\.0 end;/.test(sql),
+  'novatos al ganar, 0,35 % por semana; mantener, 1,6-2,0 g/kg (en la app y en la base, migración 127)');
 
 console.log(`\n${ok} comprobaciones correctas, ${fallos} fallos`);
 process.exit(fallos ? 1 : 0);

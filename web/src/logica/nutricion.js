@@ -45,10 +45,12 @@ export function planSiguiente(planes = [], fecha = hoyISO()) {
 }
 
 // Lo que toca un día: con día de descanso propio, si no entrena, sus kcal, hidratos y grasa
-export function objetivoDelDia(plan, entrena = true) {
+// (4/12/2026, capítulo de nutrición, punto 5) con días de más (plan.dias_mas, logica/dias-mas.js) y la fecha, el reparto de
+// ese día: a mantenimiento en los suyos y algo menos el resto (sin fecha, la media del plan)
+export function objetivoDelDia(plan, entrena = true, fecha = null) {
   if (!plan || plan.modo === 'sin_contar' || plan.kcal == null) return null;
   const desc = !entrena && plan.kcal_descanso != null;
-  return {
+  const o = {
     kcal: n(desc ? plan.kcal_descanso : plan.kcal),
     proteina: n(plan.proteina_g),
     carbos: n(desc && plan.carbos_descanso_g != null ? plan.carbos_descanso_g : plan.carbos_g),
@@ -56,6 +58,10 @@ export function objetivoDelDia(plan, entrena = true) {
     fibra: n(plan.fibra_g),
     descanso: desc,
   };
+  const m = fecha && plan.dias_mas;
+  if (!m) return o;
+  const mas = m.dias.includes(((new Date(`${String(fecha).slice(0, 10)}T12:00:00Z`).getUTCDay() + 6) % 7) + 1);
+  return { ...o, kcal: mas ? m.kcalMas : m.kcalResto, carbos: (mas ? m.carbosMas : m.carbosResto) ?? o.carbos, mas };
 }
 
 // Media diaria del plan en una semana con `diasEntreno` días de entreno
@@ -111,7 +117,7 @@ export function semanaNutricion({ registros = [], planes = [], entrenos = new Se
     const iso = sumarDias(lunes, i);
     const plan = planVigente(planes, iso);
     const entrena = entrenos.has(iso);
-    const obj = objetivoDelDia(plan, entrena);
+    const obj = objetivoDelDia(plan, entrena, iso);
     const reg = porDia.get(iso) || null;
     let estado = evaluarDia(reg, obj);
     // Hoy aún no ha terminado: si no está ya cumplido, va «en curso» (no cuenta como fallado)

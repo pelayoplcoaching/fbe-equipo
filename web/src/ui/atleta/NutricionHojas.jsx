@@ -31,7 +31,7 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   const plan = planVigente(r.planes, dia);
-  const obj = objetivoDelDia(plan, r.entrenos.has(dia));
+  const obj = objetivoDelDia(plan, r.entrenos.has(dia), dia);
   const lineaMedia = textoMedia(mediaSemana({ registros: r.registros, planes: r.planes, entrenos: r.entrenos, dia }));
   const macros = plan?.modo === 'macros';
   const sinContar = !plan || plan.modo === 'sin_contar';

@@ -197,7 +197,10 @@ export const APAGADO = new Set([
   'descarga_ofrecida',
   // (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»: de una fecha a otra, su plan
   // mínimo sin pedirlo cada lunes. Cambia su entrenamiento: apagado hasta que Pelayo lo pruebe
-  'temporada_corta']);
+  'temporada_corta',
+  // (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa: cambia cómo come
+  // cada día (no la media). Apagado hasta que Pelayo lo encienda
+  'dias_mas']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)

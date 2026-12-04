@@ -89,4 +89,6 @@ export const ARTE = [
   'esencial-tecnica-ultima',
   // (4/12/2026, capítulo de periodización) la descarga ofrecida (en Hoy) y la temporada con menos tiempo (EsencialPeriodo.jsx)
   'esencial-descarga-ofrecida', 'esencial-temporada-corta',
+  // (4/12/2026, capítulo de nutrición, cardio y suplementos) los días de más, bajo «Nutrición de hoy» (EsencialDiasMas.jsx)
+  'esencial-dias-de-mas',
 ];

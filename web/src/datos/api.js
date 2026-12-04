@@ -2552,7 +2552,7 @@ export function crearApi(backend, opciones = {}) {
     async resumenNutricion(atletaId, hoy = hoyISO(), { entrenaHoy = null } = {}) {
       // 12 semanas: las 8 de la gráfica del gasto, cada una con sus 28 días detrás
       const desde = sumarDias(lunesDe(hoy), -84);
-      const [planes, registros, pesos, entrenos] = await Promise.all([
+      const [planes0, registros, pesos, entrenos] = await Promise.all([
         api.planesNutricion(atletaId),
         api.registrosNutricion(atletaId, desde),
         b.select('pesos', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, order: [['fecha', 'asc']] }).catch(() => []),
@@ -2560,11 +2560,13 @@ export function crearApi(backend, opciones = {}) {
       ]);
       if (entrenaHoy === true) entrenos.add(hoy);
       if (entrenaHoy === false) entrenos.delete(hoy);
+      // (capítulo de nutrición, punto 5) con un plan para perder, los días de más que eligió (o le puso su coach)
+      const planes = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
       const plan = planVigente(planes, hoy);
       const siguiente = planSiguiente(planes, hoy);
       const datos = { registros, pesos };
       // Las kcal que tocaban cada día (para descartar del gasto los días que parecen a medias)
-      const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f))?.kcal ?? null;
+      const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f), f)?.kcal ?? null;
       const gasto = gastoAdaptativo(datos, hoy, { objetivoDe });
       const tend = tendenciaPeso(pesos);
       const pesoKg = tend.length ? tend[tend.length - 1].tendencia : null;
@@ -2577,7 +2579,7 @@ export function crearApi(backend, opciones = {}) {
       return {
         planes, plan, siguiente, registros, pesos, entrenos,
         hoy: registros.find((r) => r.fecha === hoy) || null,
-        objetivoHoy: objetivoDelDia(plan, entrenos.has(hoy)),
+        objetivoHoy: objetivoDelDia(plan, entrenos.has(hoy), hoy),
         semana: semanaNutricion({ registros, planes, entrenos }, lunes, hoy),
         anteriores: [1, 2, 3].map((i) => semanaNutricion({ registros, planes, entrenos }, sumarDias(lunes, -7 * i), hoy)),
         gasto, gastoSemanas: gastoPorSemanas(datos, hoy, 8, { objetivoDe }),

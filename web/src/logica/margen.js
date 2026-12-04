@@ -13,7 +13,7 @@ export function mediaSemana({ registros = [], planes = [], entrenos = new Set(),
   if (!dia) return null;
   const desde = lunesDe(dia);
   const dias = (registros || []).filter((x) => x.fecha >= desde && x.fecha <= dia && x.kcal != null)
-    .map((x) => ({ x, o: objetivoDelDia(planVigente(planes, x.fecha), entrenos.has(x.fecha)) })).filter(({ o }) => o?.kcal != null);
+    .map((x) => ({ x, o: objetivoDelDia(planVigente(planes, x.fecha), entrenos.has(x.fecha), x.fecha) })).filter(({ o }) => o?.kcal != null);
   if (!dias.length) return null;
   const media = (xs) => Math.round(xs.reduce((t, v) => t + v, 0) / xs.length);
   return { dias: dias.length, comido: media(dias.map(({ x }) => Number(x.kcal))), objetivo: media(dias.map(({ o }) => Number(o.kcal))) };

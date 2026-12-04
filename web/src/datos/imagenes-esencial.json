@@ -1474,5 +1474,17 @@
       "1080": "imagenes/esencial/esencial-temporada-corta-1080.14b85ff4.webp"
     },
     "color": "#50376d"
+  },
+  "esencial-dias-de-mas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dias-de-mas-240.c14d7d93.webp",
+      "720": "imagenes/esencial/esencial-dias-de-mas-720.48095527.webp",
+      "1080": "imagenes/esencial/esencial-dias-de-mas-1080.8f811992.webp"
+    },
+    "color": "#493274"
   }
 }

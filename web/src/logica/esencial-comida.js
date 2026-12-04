@@ -133,7 +133,7 @@ export function ajusteConReglas(r = {}, { hoy, tca = false, viaje = null, celebr
   if ((celebraciones || []).length && (r.pesos || []).length) {
     const planes = r.planes || [r.plan];
     const entrenos = r.entrenos instanceof Set ? r.entrenos : new Set(r.entrenos || []);
-    const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f))?.kcal ?? null;
+    const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f), f)?.kcal ?? null;
     gasto = gastoAdaptativo({ registros: r.registros || [], pesos: pesosSinCelebraciones(r.pesos, celebraciones) }, hoy, { objetivoDe });
   }
   return ajusteComidaEsencial({ plan: r.plan, gasto, pesoKg: r.pesoKg, diasEntreno: r.diasEntreno ?? 2, tca, hoy });
