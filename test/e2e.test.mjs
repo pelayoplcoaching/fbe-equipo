@@ -7444,6 +7444,16 @@ if (parte('técnicas avanzadas')) try {
   console.log('  ✗ técnicas avanzadas:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, entrega de FBE Equipo) el esfuerzo en el editor: «Esfuerzo en escalera» serie a serie
+// y, al publicar, el aviso del básico con todas las series a 9 o más
+if (parte('el esfuerzo en el editor')) try {
+  const { probarEsfuerzoEditor } = await import('./e2e-esfuerzo-editor.mjs');
+  await probarEsfuerzoEditor({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el esfuerzo en el editor:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
