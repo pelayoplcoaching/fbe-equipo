@@ -168,11 +168,20 @@ async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid(), api = null) {
 // Lo que el árbol necesita saber de él: sus peldaños guardados, lo encendido, sus semanas suaves, la semana de su plan y
 // cuánto lleva entrenando
 const MESES_DE = { ninguna: 0, menos_1: 3 };   // (lo que dijo llevar al empezar; de un año en adelante, de sobra)
+// (capítulo de volumen) ¿come por debajo de su plan? Con comida apuntada tres días o más de esa semana y la mitad o más sin
+// cumplir su plan. Solo se usa para añadir una línea a la tarjeta de «una serie menos»; sin nutrición, no
+async function comePocoDe(b, atletaId, lunes) {
+  try {
+    const fin = new Date(`${lunes}T12:00:00Z`); fin.setUTCDate(fin.getUTCDate() + 6);
+    const xs = (await b.select('registros_nutricion', { eq: { atleta_id: atletaId }, gte: { fecha: lunes }, lte: { fecha: fin.toISOString().slice(0, 10) }, cols: 'fecha,cumplido' })).filter((x) => x.cumplido != null);
+    return xs.length >= 3 && xs.filter((x) => Number(x.cumplido) === 0).length / xs.length >= 0.5;
+  } catch { return false; }
+}
 async function extrasArbol(b, atletaId, base, on, api, d = null) {
   const R = await import('./api-arbol.js');
   if (!(await R.hay123(b))) return null;
   const [estados, bloques, notas, cuestionario] = await Promise.all([
-    R.estadosArbol(b, atletaId, 'atasco'),
+    R.estadosArbol(b, atletaId),   // (todo lo suyo: el peldaño de cada atasco, la serie de menos, el punto de cada músculo y lo que contestó de su técnica)
     b.select('bloques', { eq: { atleta_id: atletaId }, cols: 'id,fecha_inicio,es_plantilla' }).catch(() => []),
     b.select('esencial_notas', { eq: { atleta_id: atletaId, tipo: 'suave' } }).catch(() => []),
     api?.cuestionario ? api.cuestionario(atletaId).catch(() => null) : null,
@@ -184,7 +193,8 @@ async function extrasArbol(b, atletaId, base, on, api, d = null) {
   return {
     // (4/12/2026) antes de llamarlo atasco, mirar el esfuerzo: con «La serie de referencia» encendida, los ejercicios con
     // dudas esperan a su referencia en vez de entrar en el árbol (apagada, sin dudas: el árbol va como siempre)
-    estados, lento: on('arbol_lento'), serie: on('una_serie_mas'), dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
+    estados, lento: on('arbol_lento'), serie: on('una_serie_mas'), menos: on('una_serie_menos'), experiencia: cuestionario?.experiencia ?? null,
+    comePoco: on('una_serie_menos') && lunes ? await comePocoDe(b, atletaId, lunes) : false, dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
     suaves: (notas || []).map((x) => String(x.desde || '').slice(0, 10)).filter(Boolean),
     semanaDelPlan: semanas, mesesEntrenando: antes == null ? null : antes + (semanas ? Math.floor(semanas / 4.35) : 0),
   };

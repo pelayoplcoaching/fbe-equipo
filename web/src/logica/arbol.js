@@ -43,10 +43,12 @@ export const supera = (a, b) => !!a && !!b && (a.kg > b.kg + 1e-9 || (Math.abs(a
 // ---------- Qué peldaños se saltan ----------
 // ctx: { porTiempo, series, otraEnSesion (otro ejercicio de esa sesión ya lleva una serie añadida), llegaMal, semanaDelPlan,
 //        semanasConEl, basico, mesesEntrenando, lento (encendido), serie (encendido) }
+//        sabe (dijo que lo hace siempre igual), masNo (motivo por el que no toca una serie más para ese músculo) }
 // → null (se puede) o el motivo
 export function seSalta(peldano, ctx = {}) {
   const c = ctx || {};
-  if (peldano === 1) return c.porTiempo ? 'por_tiempo' : c.lento === false ? 'apagado' : null;
+  // (capítulo de volumen) si ya dijo que lo hace siempre igual, bajar más despacio no le aporta: se salta
+  if (peldano === 1) return c.porTiempo ? 'por_tiempo' : c.lento === false ? 'apagado' : c.sabe ? 'sabe' : null;
   if (peldano === 2) {
     if (c.serie === false) return 'apagado';
     if (c.porTiempo) return 'por_tiempo';
@@ -54,6 +56,9 @@ export function seSalta(peldano, ctx = {}) {
     if (c.otraEnSesion) return 'otra_en_sesion';
     if (c.llegaMal) return 'llega_mal';
     if (n0(c.semanaDelPlan) != null && c.semanaDelPlan <= ARBOL.sinSerieHasta) return 'primeras_semanas';
+    // (capítulo de volumen) ni por encima del máximo de su nivel para ese músculo, ni en un músculo que ya encontró su punto,
+    // ni si la mayoría de sus series se quedan lejos (logica/arbol-volumen.js, seSaltaMas)
+    if (c.masNo) return c.masNo;
     return null;
   }
   if (peldano === 3) return null;
@@ -84,7 +89,10 @@ export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAh
     return con(e, { nuevo: true, accion: PELDANOS[k - 1] });
   }
   // (el peldaño empezó esta misma semana: es la decisión ya tomada; al volver a calcularla para enseñarla, sale igual)
-  if (String(estado.desde).slice(0, 10) === String(hoy).slice(0, 10)) return con({ ...estado }, { nuevo: true, accion: PELDANOS[estado.peldano - 1] });
+  // (capítulo de volumen) en su primer peldaño contestó «Sí, siempre igual»: esta semana ya no baja más despacio y la que
+  // viene pasa al siguiente
+  const sabe = estado.peldano === 1 && (estado.sabe === true || ctx.sabe === true);
+  if (String(estado.desde).slice(0, 10) === String(hoy).slice(0, 10)) return con({ ...estado }, sabe && estado.sabe === true ? {} : { nuevo: true, accion: PELDANOS[estado.peldano - 1] });
   const antes = n0(estado.series_antes);
   // superó la marca con la que se atascó: se acabó (y vuelve a sus series de antes)
   if (estado.marca && marcaAhora && supera(marcaAhora, estado.marca)) return { ...nada, fin: true, quitaSerie: antes };
@@ -94,7 +102,7 @@ export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAh
   let quitaSerie = null;
   if (antes != null && subeKilos) { quitaSerie = antes; e = { ...e, series_antes: null }; }
   const lleva = semanasEntre(estado.desde, hoy);
-  if (lleva < ARBOL.dura) {
+  if (lleva < ARBOL.dura && !sabe) {
     // sigue en su peldaño: lento y la serie de más duran las dos semanas; la bajada y el cambio se hacen una vez
     const sigue = estado.peldano <= 2 && !(estado.peldano === 2 && quitaSerie != null) ? PELDANOS[estado.peldano - 1] : null;
     return con(e, { accion: sigue, quitaSerie });
@@ -134,7 +142,9 @@ export function pasosDeSemana(filas = []) {
   for (const f of filas || []) {
     const p = f?.paso;
     if (!p || !f.ejercicio_id || vistos.has(f.ejercicio_id) || !p.texto) continue;
-    if ((p.nombre === 'lento' || p.nombre === 'serie') && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: true });
+    if ((p.nombre === 'lento' || p.nombre === 'serie') && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: true, ...(p.pregunta ? { pregunta: p.pregunta } : {}) });
+    // (capítulo de volumen) una serie menos (con su «Prefiero dejarlo como está»), la vuelta, las series sin apuntar y «con más ibas peor»
+    else if (['menos', 'vuelve', 'apunta', 'peor'].includes(p.nombre) && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false, ...(p.nombre === 'menos' ? { dejable: true } : {}) });
     else if (p.nombre === 'referencia') vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false });
   }
   return [...vistos.values()];
@@ -143,7 +153,7 @@ export function pasosDeSemana(filas = []) {
 export const claveVale = (atletaId, ejercicioId) => `fbe-arbol-vale:${atletaId}:${ejercicioId}`;
 // En la sesión: ¿está ese ejercicio en sus dos semanas de bajar despacio? (estado: lo guardado; hoy: el día de la sesión)
 export function enLento(estado, hoy) {
-  if (!estado || estado.peldano !== 1 || !estado.desde || !hoy) return false;
+  if (!estado || estado.peldano !== 1 || !estado.desde || !hoy || estado.sabe === true) return false;
   const d = String(estado.desde).slice(0, 10), h = String(hoy).slice(0, 10);
   return h >= d && (Date.parse(`${h}T12:00:00Z`) - Date.parse(`${d}T12:00:00Z`)) / DIA < 7 * ARBOL.dura;
 }

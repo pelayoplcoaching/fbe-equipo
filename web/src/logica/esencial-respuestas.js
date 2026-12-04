@@ -171,7 +171,11 @@ export const APAGADO = new Set([
   'limite_semana',
   // (3/12/2026, capítulo de sobrecarga progresiva, migración 123) el segundo peldaño del árbol: una serie más en un
   // ejercicio atascado. Es lo único en que la app le pone más trabajo a alguien: apagado hasta que Pelayo lo encienda
-  'una_serie_mas']);
+  'una_serie_mas',
+  // (4/12/2026, capítulo de volumen, decisión B) atascado y sin recuperarse: una serie menos en ese ejercicio durante dos
+  // semanas. Con «una serie más», lo único en que la app cambia la cantidad de trabajo de alguien: apagado hasta que Pelayo
+  // lo encienda
+  'una_serie_menos']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)
