@@ -25,6 +25,7 @@ import { VerArchivo } from '../Archivos.jsx';
 import { num, signo, ESCALAS, NOMBRE_ZONA, ESTADOS_OBJETIVO, NOMBRE_ESTADO_OBJETIVO, GRUPOS } from '../../logica/calculos.js';
 import { rangoVolumenNivel, rangoNivel, limpiarObjetivoNivel, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
 import { useNivelVolumen } from './nivel-volumen.js';
+import { EspecialesFicha } from './Especializar.jsx';
 import { EsfuerzoSemanaFicha } from './EsfuerzoSemana.jsx';
 import { fmtConDia, fmtCorta, hoyISO, lunesDe, sumarDias, rangoSemana, aISO, hace } from '../../logica/fechas.js';
 import { escribirPendiente, MAX_PENDIENTE } from '../../logica/radar/pendientes.js';
@@ -333,7 +334,9 @@ function VolumenObjetivo({ atleta, alGuardar }) {
         <p class="peq secundario">{propios.length
           ? `Rangos propios en ${propios.map((g) => GRUPOS.find(([x]) => x === g)?.[1].toLowerCase()).filter(Boolean).join(', ')}; el resto, los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}).`
           : `Los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}): por ejemplo, espalda de ${rangoNivel('espalda', nivelVol).join(' a ')} series semanales, pectoral de ${rangoNivel('pectoral', nivelVol).join(' a ')} y bíceps de ${rangoNivel('biceps', nivelVol).join(' a ')} directas.`}</p>
-      ) : (
+      ) : null}
+      {!abierto && <EspecialesFicha atleta={atleta} />}
+      {!abierto ? null : (
         <div class="panel panel-pad pila">
           <span class="peq secundario">Mínimo y máximo de series semanales por músculo</span>
           <div class="rejilla-volumen">

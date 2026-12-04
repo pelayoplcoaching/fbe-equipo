@@ -16,9 +16,11 @@ const series = (n) => `${num(n)} ${n === 1 ? 'serie' : 'series'}`;
 // pautas: las de la semana que se publica ([{ ejercicio_id, series }]); anteriores: las de la semana anterior del bloque
 // ([] si no hay o no toca comparar); ejercicios: { id: { grupos_musculares } }; nivel: el de sus rangos ('principiante' |
 // 'entre' | 'intermedio' | 'avanzado'; null en una plantilla: sin aviso de nivel); objetivo: los rangos que le haya puesto
-// su coach ({ grupo: [min, max] }); foco: el de la semana; focoAnterior: el de la anterior
+// su coach ({ grupo: [min, max] }); foco: el de la semana; focoAnterior: el de la anterior; especiales: los músculos que su
+// coach está especializando, con las series a las que quiere llegar ({ grupo: objetivo }): hasta ahí, ni «por encima de su
+// nivel» ni «sube de golpe»
 // → [{ sesion: '', texto, pautaId: null, clave, grupo }] (los mismos campos que revisarSemana)
-export function avisosVolumen({ pautas = [], anteriores = [], ejercicios = {}, nivel = null, objetivo = null, foco = null, focoAnterior = null } = {}) {
+export function avisosVolumen({ pautas = [], anteriores = [], ejercicios = {}, nivel = null, objetivo = null, foco = null, focoAnterior = null, especiales = null } = {}) {
   const out = [];
   const ahora = pautadoPorGrupo(pautas, ejercicios);
   const antes = (anteriores || []).length ? pautadoPorGrupo(anteriores, ejercicios) : null;
@@ -32,7 +34,9 @@ export function avisosVolumen({ pautas = [], anteriores = [], ejercicios = {}, n
     // 1. De mayor a menor: más de 30, los isquiotibiales por encima de 15 y el máximo de su nivel (uno solo por músculo)
     if (total > TOPE_MUSCULO) di('treinta', g, `${nombre(g)}: más de 30 series a la semana.`);
     else if (g === 'isquiotibiales' && total > TOPE_ISQUIOS) di('isquios', g, `Isquiotibiales: ${series(total)}. Por encima de 15 suele costar recuperarse.`);
-    else if (nivel) {
+    else if (especiales?.[g] != null) {
+      if (x > especiales[g]) di('especial', g, `${nombre(g)}: ${series(x)}, por encima de las ${num(especiales[g])} de su especialización.`);
+    } else if (nivel) {
       const { rango, propio } = rangoDe(objetivo, g, nivel);
       if (x > rango[1]) {
         const que = SOLO_DIRECTAS.includes(g) ? `${num(x)} ${x === 1 ? 'serie directa' : 'series directas'}` : series(x);
@@ -41,7 +45,7 @@ export function avisosVolumen({ pautas = [], anteriores = [], ejercicios = {}, n
     }
     // 2. Sube más de un 20 % de golpe (no al volver de una descarga o de una evaluación, ni en ellas)
     const a = antes?.[g]?.total || 0;
-    if (antes && a >= SUBE_DESDE && total - a >= SUBE_SERIES && !SIN_SUBIDA.includes(foco) && !SIN_SUBIDA.includes(focoAnterior)) {
+    if (antes && especiales?.[g] == null && a >= SUBE_DESDE && total - a >= SUBE_SERIES && !SIN_SUBIDA.includes(foco) && !SIN_SUBIDA.includes(focoAnterior)) {
       const p = Math.round(((total - a) / a) * 100);
       if (p > SUBE_PCT) di('sube', g, `${nombre(g)}: sube un ${p} % de golpe (de ${num(a)} a ${series(total)}).`);
     }

@@ -153,7 +153,7 @@ export const SALTO_AVISO_PCT = 20;
 // seis movimientos, los isquios sin curl, un aislamiento antes que su basico, el tras nuca y el abdominal con foco de volumen
 export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombres = {}, foco = null, saltoPct = SALTO_AVISO_PCT,
   evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null, atleta = null, semanasAntes = [],
-  nivelVolumen = null, volumenObjetivo = null, focoAnterior = null } = {}) {
+  nivelVolumen = null, volumenObjetivo = null, focoAnterior = null, especiales = null } = {}) {
   const avisos = [];
   const di = (sesion, texto, pautaId = null) => avisos.push({ sesion: sesion?.nombre || '', texto, pautaId });
   if (!sesiones.length) { avisos.push({ sesion: '', texto: 'La semana no tiene ninguna sesión.', pautaId: null }); return avisos; }
@@ -203,7 +203,7 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   if (ejercicios) avisos.push(...avisosProgresion({ sesiones, pautas, ejercicios, semanasAntes, experiencia, atleta }));
   // (4/12/2026, capítulo de volumen) un músculo por encima del máximo de su nivel, los isquiotibiales por encima de 15, un
   // músculo por encima de 30 y un músculo que sube más de un 20 % de golpe
-  if (ejercicios) avisos.push(...avisosVolumen({ pautas: sesiones.flatMap((s) => pautas[s.id] || []), anteriores, ejercicios, nivel: nivelVolumen, objetivo: volumenObjetivo, foco, focoAnterior }));
+  if (ejercicios) avisos.push(...avisosVolumen({ pautas: sesiones.flatMap((s) => pautas[s.id] || []), anteriores, ejercicios, nivel: nivelVolumen, objetivo: volumenObjetivo, foco, focoAnterior, especiales }));
   return avisos;
 }
 

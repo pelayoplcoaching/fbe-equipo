@@ -7,6 +7,8 @@ import { Siluetas, useApp, useCarga, Icono, Disco, Cargando, ErrorCaja, Hoja, Pa
 import { FOCOS, INTENCIONES, PRIORIDADES, NOMBRE_GRUPO, GRUPOS, TIPOS_SESION, LETRAS_SUPERSERIE, etiquetasSuperserie, seriesPautadasPorGrupo, desglosePautadoPorGrupo, rangoVolumen, estadoVolumen, num, mmss, tieneDetalle, detalleDesdePauta, pauta as pautaAtleta, duracionEstimada } from '../../logica/calculos.js';
 import { rangoVolumenNivel, estadoMusculo, pautadoPorGrupo, SOLO_DIRECTAS, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
 import { useNivelVolumen } from './nivel-volumen.js';
+import { EspecializarSemana } from './Especializar.jsx';
+import { topesEspeciales } from '../../logica/especializar.js';
 import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../../logica/reparto.js';
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
@@ -126,6 +128,10 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   // (4/12/2026, capítulo de esfuerzo, punto 20) «Pedir serie de referencia»: solo con la 122; true | false (no debe
   // hacerlas, por su cuestionario o porque se lo quitaste en su ficha) | null (sin la 122 o en una plantilla: no sale)
   const puedeRef = useCarga(() => (atletaId ? import('../../datos/api-referencia.js').then((m) => m.puedeHacerlas({ api, backend }, atletaId)).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  // (4/12/2026, capítulo de volumen, punto 16) «Especializar un músculo»: las que tiene apuntadas ([]; null sin la tabla
+  // del árbol o en una plantilla: no sale)
+  const [versionEsp, setVersionEsp] = useState(0);
+  const especial = useCarga(() => (atletaId ? import('../../datos/api-especializar.js').then(async (m) => ((await m.sePuede(backend)) ? m.deAtleta(backend, atletaId) : null)).catch(() => null) : Promise.resolve(null)), [atletaId, versionEsp]);
   const pedirReferencia = (p) => {
     const ya = pideReferencia(p.notas_coach);
     if (!ya && puedeRef.datos === false) { aviso('No debe hacer series de referencia, por lo que marcó en su cuestionario. Si quieres pedírsela, actívalo antes en su ficha.'); return; }
@@ -404,7 +410,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       ejercicios: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e])), experiencia: cuestAtleta.datos?.experiencia ?? null,
       atleta: bloque.es_plantilla ? null : String(nombreAtleta || '').trim().split(/\s+/)[0] || null,
       semanasAntes: bloque.es_plantilla ? [] : semanasAntesDe(w),
-      nivelVolumen: nivelVol, volumenObjetivo: bloque.es_plantilla ? null : volumenObjetivo, focoAnterior: w.id === semana?.id ? anterior?.foco ?? null : null });
+      nivelVolumen: nivelVol, volumenObjetivo: bloque.es_plantilla ? null : volumenObjetivo, focoAnterior: w.id === semana?.id ? anterior?.foco ?? null : null,
+      especiales: bloque.es_plantilla ? null : topesEspeciales(especial.datos || [], w.fecha_inicio || lunesDeGuias(hoyGuias())) });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }
@@ -553,7 +560,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         alCambiarPlan={() => carrera.recargar(true)}
         fuerza={sesiones.filter((x) => x.tipo !== 'cardio' && x.dia_previsto).map((x) => ({ dia: diaDeFecha(x.dia_previsto), nombre: x.nombre,
           pierna: esPiernaPesada((d.pautas[x.id] || []).map((p) => ({ series: p.series, grupos_musculares: ejercicios[p.ejercicio_id]?.grupos_musculares || [] }))) }))} />}
-      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} />}
+      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas}
+        especializar={atletaId && especial.datos ? { atletaId, nombre: nombreAtleta, lista: especial.datos, lunesSemana: semana.fecha_inicio || null, alCambiar: () => setVersionEsp((v) => v + 1) } : null} />}
       {semana && anterior && !bloque.es_plantilla && <CambiosSemana anterior={anterior} cambios={cambiosDeSemana({ actuales: sesiones.flatMap((x) => d.pautas[x.id] || []), previas, anteriores: sesionesAnt.flatMap((x) => d.pautas[x.id] || []), nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])) })} />}
       {semana && nivel && !bloque.es_plantilla && (
         <p class="peq secundario aviso-nivel"><Icono n="diana" /><span><strong>Nivel {NOMBRE_NIVEL[nivel].toLowerCase()}:</strong> {AYUDA_NIVEL[nivel].charAt(0).toLowerCase() + AYUDA_NIVEL[nivel].slice(1)}.
@@ -1033,7 +1041,7 @@ function CampoTempo({ valor, alGuardar }) {
 // Series pautadas por músculo en la semana que se edita, frente al rango objetivo del atleta
 // (capítulo de volumen) con atleta, frente al rango de su nivel (lo que le hayas puesto tú manda) y, en los brazos,
 // con las series directas; en una plantilla (sin atleta), frente al rango general de siempre
-function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {} }) {
+function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {}, especializar = null }) {
   const atleta = !!nivelVol;
   const pg = atleta ? pautadoPorGrupo(pautas, ejercicios) : null;
   const cuenta = seriesPautadasPorGrupo(pautas, ejercicios);
@@ -1064,6 +1072,7 @@ function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones
         </ul>
         <p class="mini terciario">Cada ejercicio cuenta entero en su músculo principal (el primero de sus grupos en la biblioteca) y a medias en los demás. Si uno cuenta donde no debe, cámbiale el principal en Biblioteca.</p>
       </details>
+      {especializar && <EspecializarSemana {...especializar} pautas={pautas} ejercicios={ejercicios} />}
       <RepartoSemana sesiones={sesiones} pautas={porSesion} ejercicios={ejercicios} />
     </div>
   );
