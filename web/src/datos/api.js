@@ -5133,7 +5133,6 @@ export function crearApi(backend, opciones = {}) {
     // resumen de la semana. Nada nuevo: lo mismo que el coach ya ve en la ficha
     async detalleRevision(atletaId, lunes) {
       const { progresoSemana, comentariosSemana, compararSemanas, quedoCorto, carreraDeLaSemana } = await logicaRevision();
-      const { esfuerzoSemana } = await import('../logica/esfuerzo-revision.js');
       const [ck0, series, bloques, resumen] = await Promise.all([
         api.checkin(atletaId, lunes).catch(() => null),
         api.historial(atletaId).catch(() => []),
@@ -5165,9 +5164,6 @@ export function crearApi(backend, opciones = {}) {
       const mensajeDeAudio = Object.fromEntries(sinLeer.filter((c) => c.archivo_id).map((c) => [c.archivo_id, c]));
       const ejDeVideo = videos.length ? porId(await b.select('ejercicios', { in: { id: unicos(videos.map((v) => v.ejercicio_id).filter(Boolean)) }, cols: 'id,nombre' }).catch(() => [])) : {};
       const planCarrera = atleta?.carrera ? await b.select('carrera_semanas', { eq: { atleta_id: atletaId, lunes } }).then((x) => x[0] || null).catch(() => null) : null;
-      // (4/12/2026, capítulo de esfuerzo, punto 19) su esfuerzo de la semana y, si hay series de referencia (122), su calibración
-      const esfuerzoDeLaSemana = esfuerzoSemana(series, lunes, { atleta: atleta?.nombre || '' });
-      const calibracionSuya = esfuerzoDeLaSemana ? await import('./api-referencia.js').then((m) => m.calibracion({ backend: b }, atletaId)).catch(() => null) : null;
       const sesiones = [...hechas.sort((x, y) => (x.fecha_realizada < y.fecha_realizada ? -1 : 1)), ...pendientes.sort((x, y) => (x.orden || 0) - (y.orden || 0))]
         .map((x) => ({ id: x.id, nombre: x.nombre, tipo: x.tipo, completada: !!x.completada, fecha: x.fecha_realizada || null, duracion_min: x.duracion_min ?? null, rpe_sesion: x.rpe_sesion ?? null,
           nota_atleta: x.nota_atleta || '', cardio_hecho: x.cardio_hecho || null, series: cuenta[x.id] || 0 }));
@@ -5176,8 +5172,8 @@ export function crearApi(backend, opciones = {}) {
         sesiones, progreso: progresoSemana(series, lunes), comentarios: comentariosSemana(sesiones, series, lunes), resumen,
         // (v0.192)
         comparacion: compararSemanas(series, lunes), cortos: quedoCorto(series, pautasSem, lunes),
-        // (4/12/2026, capítulo de esfuerzo, punto 19) cómo se reparten sus series y las señales de que se queda corto
-        esfuerzo: esfuerzoDeLaSemana ? { ...esfuerzoDeLaSemana, calibracion: calibracionSuya ? { clave: calibracionSuya.clave, texto: calibracionSuya.texto } : null } : null,
+        // (4/12/2026, capítulo de esfuerzo, punto 19) su esfuerzo de la semana (datos/api-esfuerzo.js, fuera del arranque)
+        esfuerzo: await import('./api-esfuerzo.js').then((m) => m.deLaSemana(b, atletaId, series, lunes, atleta?.nombre)).catch(() => null),
         mensajes: sinLeer.filter((c) => String(c.texto || '').trim() || c.archivo_id).map((c) => ({ id: c.id, texto: String(c.texto || '').trim(), adjunto: !!c.archivo_id, creado_en: c.creado_en })),
         videos: videos.map((v) => ({ id: v.id, poster_ruta: v.poster_ruta || null, ejercicio: ejDeVideo[v.ejercicio_id]?.nombre || null, fecha: v.fecha || null, duracion_seg: v.duracion_seg ?? null, nota_atleta: v.nota_atleta || '' })),
         fotos, carrera: atleta?.carrera ? carreraDeLaSemana(sesiones, planCarrera) : null,

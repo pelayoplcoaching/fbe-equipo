@@ -1,5 +1,7 @@
 // (4/12/2026, capítulo de esfuerzo, entrega de FBE Equipo, punto 19) El esfuerzo de la semana de un atleta, para su coach.
+import { readFileSync } from 'node:fs';
 import { repartoEsfuerzo, textoRepartoEsfuerzo, semanasDeHistorial, esfuerzoSemana, CERCA_DESDE } from '../web/src/logica/esfuerzo-revision.js';
+import { deLaSemana } from '../web/src/datos/api-esfuerzo.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -30,6 +32,23 @@ console.log('Las señales de que se queda corto');
   check(esfuerzoSemana([s('2026-11-30', 'prensa', 100, 10, 8), s('2026-11-23', 'prensa', 100, 10, 8)], L, { atleta: 'Ana' }).senales.length === 0, 'una semana normal, sin señales');
   check(esfuerzoSemana([], L, { atleta: 'Ana' }) === null && esfuerzoSemana([s('2026-11-02', 'curl', 12, 12, 8)], L) === null, 'sin nada esa semana, no se enseña');
   check(/^El atleta puede estar/.test(esfuerzoSemana(series, L).senales[0]), 'sin nombre, «El atleta»');
+}
+
+console.log('Lo que recibe la revisión');
+{
+  const hoy = new Date().toISOString().slice(0, 10);
+  const sin122 = { select: async () => { const e = new Error('relation "series_referencia" does not exist'); e.code = '42P01'; throw e; } };
+  const con122 = { select: async (tabla) => (tabla === 'series_referencia' ? [{ id: 1, atleta_id: 'a', fecha: hoy, dicho: 2, real: 5, origen: 'app' }] : []) };
+  const series = [s('2026-11-30', 'prensa', 100, 10, 8)];
+  const a = await deLaSemana(sin122, 'a', series, L, 'Ana López');
+  check(a.reparto.cerca === 1 && a.texto === '0 series lejos del límite, 1 cerca y 0 al límite.' && a.calibracion === null, 'sin la 122 (o sin series de referencia), el reparto y las señales, sin calibración');
+  const b = await deLaSemana(con122, 'a', series, L, 'Ana López');
+  check(b.calibracion?.clave === 'corto2' && b.calibracion.texto === 'Se queda corto unas 2', 'con una serie de referencia que vale, su calibración con el texto de siempre');
+  check(await deLaSemana(con122, 'a', [], L, 'Ana') === null, 'sin nada esa semana, nada (ni se pregunta por la calibración)');
+  const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8');
+  const rev = readFileSync(new URL('../web/src/ui/coach/RevisionDetalle.jsx', import.meta.url), 'utf8');
+  check(api.includes("esfuerzo: await import('./api-esfuerzo.js').then((m) => m.deLaSemana(b, atletaId, series, lunes, atleta?.nombre)).catch(() => null),") && rev.includes('data-rev-esfuerzo') && rev.includes('data-rev-senal') && rev.includes('data-rev-calibracion'),
+    'la revisión lo pide aparte (fuera del arranque) y lo enseña: el reparto, las señales y la calibración');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
