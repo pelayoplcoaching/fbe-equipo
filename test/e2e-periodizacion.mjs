@@ -11,8 +11,8 @@ import { irASeccion } from './secciones.mjs';
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 export async function probarPeriodizacion({ navegador, check, base = 'http://localhost:4174' }) {
-  const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
-  const p = await ctx.newPage();
+  let ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+  let p = await ctx.newPage();
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errores.push(`${m.text()} ${m.location()?.url || ''}`); });
@@ -96,7 +96,17 @@ export async function probarPeriodizacion({ navegador, check, base = 'http://loc
       check(abierta && /Piensa en tres tamaños/.test(th) && /Pon primero lo que más te importa/.test(th) && /Mi vida no es regular/.test(th), 'con sus pasos, su porqué y su pregunta');
       if (abierta) await revisar('la ficha 23');
     }
-    await entrarComo('Tomás');
+    // FBE Esencial: su demo, en otra ventana
+    await ctx.close().catch(() => {});
+    ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
+    p = await ctx.newPage();
+    p.on('pageerror', (e) => errores.push(e.message));
+    p.on('console', (m) => { if (m.type() === 'error') errores.push(`${m.text()} ${m.location()?.url || ''}`); });
+    await p.goto(`${base}/?demo=esencial`);
+    await p.getByRole('button', { name: /Tomás/ }).first().click();
+    await p.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(800);
+    await cerrarDialogos();
     const lt = p.locator('[data-donde-estas]').first();
     const saleT = await lt.waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
     const tt = saleT ? ((await lt.textContent()) || '').trim() : '';
@@ -107,7 +117,7 @@ export async function probarPeriodizacion({ navegador, check, base = 'http://loc
   } catch (e) {
     errores.push(`se ha parado: ${e.message.split('\n').slice(0, 4).join(' / ')}`);
   }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   check(errores.length === 0, `periodización: sin errores, sin desbordes y sin fallos de accesibilidad${errores.length ? `: ${errores.slice(0, 6).join(' ;; ')}` : ''}`);
 }
 
