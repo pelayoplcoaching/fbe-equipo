@@ -13,7 +13,11 @@ import { sumarDias, fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { volumenDePautas, lineaPautadasContaron } from '../../logica/volumen.js';
 import { rpeCalibrado } from '../../logica/calibracion.js';
-import { herramientasArbol, COMO_CAMBIARLO } from '../../logica/arbol-coach.js';
+import { herramientasArbol, COMO_CAMBIARLO, PARADA, paradaDe } from '../../logica/arbol-coach.js';
+import { recuperaMal, mayoriaLejos } from '../../logica/arbol-volumen.js';
+import { cuentaSerie, esGrande } from '../../logica/volumen.js';
+import { valeParaReferencia } from '../../logica/calibracion.js';
+import { consejoPreparacion } from '../../logica/preparacion.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
   leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
@@ -69,6 +73,8 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
   const { api, backend, aviso } = useApp();
   // (capítulo de volumen) su calibración (capítulo de esfuerzo), para saber qué series de la semana hecha contaron
   const calibracion = useCarga(() => (atleta?.id ? import('../../datos/api-referencia.js').then((R) => R.calibracion({ backend }, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta?.id || null]);
+  // (4/12/2026, capítulo de volumen) ¿se le puede pedir una serie de referencia? (con la 122 y sin nada en su cuestionario que lo impida)
+  const puedeRef = useCarga(() => (atleta?.id ? import('../../datos/api-referencia.js').then((R) => R.puedeHacerlas({ api, backend }, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta?.id || null]);
   // El check-in y las molestias de la semana hecha (y el check-in de la anterior, para las señales de descarga), y la
   // ficha del atleta, de donde salen su nombre y sus reglas guardadas
   const contexto = useCarga(async () => {
@@ -112,15 +118,34 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
   const filas = (otra && hayOtra) || r.filas;
   const esDescarga = (r.semana.tipo === 'descarga') !== (otra && !!hayOtra);
 
+  // (4/12/2026, capítulo de volumen) lo que se mira antes de la escalera, para ordenar las herramientas de un atasco: si se
+  // recupera (cómo llegó a sus sesiones de la semana hecha, su último check-in y sus molestias), si puede estar quedándose
+  // corto (su calibración) y si la mayoría de sus series se quedaron lejos
+  const llegaMal = (() => {
+    const con = (d.sesiones?.[base.id] || []).filter((s) => s.completada && consejoPreparacion(s.preparacion));
+    return con.length > 0 && con.filter((s) => consejoPreparacion(s.preparacion).nivel !== 'bien').length / con.length >= 0.5;
+  })();
+  const ultimoCheckin = [...(entrada.contexto?.checkins || [])].sort((a, b) => String(a.semana_inicio).localeCompare(String(b.semana_inicio))).pop() || null;
+  const quedaCorto = String(calibracion.datos?.clave || '').startsWith('corto');
+  const mayoriaLejosSemana = (() => {
+    let total = 0, lj = 0;
+    for (const p of entrada.pautas || []) { const e = ejercicios?.[p.ejercicio_id] || {}; for (const x of entrada.series?.[p.id] || []) { if (!(Number(x.reps) > 0)) continue; total += 1; if (!cuentaSerie(x, { grande: esGrande(e), porTiempo: !!e.por_tiempo, calibracion: calibracion.datos || null })) lj += 1; } }
+    return mayoriaLejos(lj, total);
+  })();
+  const miraAntes = (f) => ({ mal: !!recuperaMal({ llegaMal, checkin: ultimoCheckin, molestia: (f.avisos || []).some((x) => x.tipo === 'molestia') }), dudas: quedaCorto, lejos: mayoriaLejosSemana });
   const vistas = filas.map((f) => {
     const actual = pares[f.pauta_id] || null;
     // (4/12/2026, capítulo de sobrecarga progresiva, punto 18) «El árbol, a un toque»: si lleva tres semanas sin mejorar,
     // las herramientas para salir del atasco, en su orden. Se eligen como cualquier otra alternativa; la app no aplica ninguna sola
-    const arbol = actual && f.tendencia === 'estancado' ? herramientasArbol({ propuesta: f.propuesta, ejercicio: ejercicios?.[f.ejercicio_id] || null, salto: f.regla?.salto ?? 2.5, nota: actual.notas_coach }) : [];
+    const estancado = !!actual && f.tendencia === 'estancado';
+    const antes = estancado ? miraAntes(f) : null;
+    const arbol = estancado ? herramientasArbol({ propuesta: f.propuesta, ejercicio: ejercicios?.[f.ejercicio_id] || null, salto: f.regla?.salto ?? 2.5, nota: actual.notas_coach,
+      ...antes, puedeReferencia: puedeRef.datos === true && valeParaReferencia(ejercicios?.[f.ejercicio_id]) }) : [];
+    const parada = estancado ? PARADA[paradaDe(antes)] : null;
     const alternativa = [...f.alternativas, ...arbol.filter((a) => a.propuesta)].find((a) => a.id === eleccion[f.pauta_id]) || null;
     const propuesta = alternativa ? alternativa.propuesta : f.propuesta;
     const cambia = actual ? diferencias(actual, propuesta).length > 0 || !!alternativa?.extra : false;
-    return { f, actual, propuesta, cambia, alternativa, arbol };
+    return { f, actual, propuesta, cambia, alternativa, arbol, parada };
   });
   // (v0.186) los ejercicios con candado no vienen marcados: se quedan como están salvo que los marques
   const conCandado = (v) => !!v.actual && fijos.has(v.actual.ejercicio_id);
@@ -237,7 +262,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
               <section key={s.id} class="pila-s" aria-label={`Propuesta para ${s.nombre}`}>
                 <strong class="peq">{s.nombre}</strong>
                 <ul class="lista cargas-sug" style="max-height:none">
-                  {suyas.map(({ f, actual, propuesta, cambia, arbol }) => {
+                  {suyas.map(({ f, actual, propuesta, cambia, arbol, parada }) => {
                     const candado = !!actual && fijos.has(actual.ejercicio_id);
                     const [tTipo, cTipo] = TIPO[f.tipo] || [f.tipo, ''];
                     const [tConf, cConf] = CONFIANZA[f.confianza] || [f.confianza, ''];
@@ -279,7 +304,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                           )}
                           {arbol.length > 0 && (
                             <div class="pila-xs" data-arbol="">
-                              <span class="mini secundario">Lleva tres semanas sin mejorar. Para salir del atasco:</span>
+                              <span class="mini secundario" data-arbol-parada="">{parada}</span>
                               <div class="selector-chips" role="group" aria-label={`Herramientas para el atasco de ${f.ejercicio}`}>
                                 {arbol.map((a) => (
                                   <button type="button" key={a.id} data-herramienta={a.clave} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'}

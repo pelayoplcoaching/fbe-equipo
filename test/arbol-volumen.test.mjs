@@ -1,8 +1,9 @@
 // (4/12/2026, capítulo de volumen, FBE Esencial) Lo que se mira antes de la escalera del atasco y «una serie menos»: reglas
 // y frases aprobadas el 3/12/2026.
 import { LINEA_PLAN_MINIMO, propuestaPlanMinimo } from '../web/src/logica/constancia.js';
+import { esfuerzoSemana, textoLejos } from '../web/src/logica/esfuerzo-revision.js';
 import { VOL_ARBOL, vinoPoco, recuperaMal, seSaltaMenos, pasoMenos, leFaltaApuntar, sabeHacerlo, seSaltaMas, vaPeor, mayoriaLejos,
-  textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, textoLejosCoach, BOTONES_VOLUMEN, BOTONES_TECNICA, LINEA_COME,
+  textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, BOTONES_VOLUMEN, BOTONES_TECNICA, LINEA_COME,
   claveMenos, clavePunto, claveTecnica, dejarComoEsta } from '../web/src/logica/arbol-volumen.js';
 
 let ok = 0, fallos = 0;
@@ -63,9 +64,17 @@ check(preguntaTecnica('Remo en polea') === 'Antes de añadir trabajo: ¿haces re
 check(textoMas('remo en polea', 'espalda') === 'Remo en polea sigue igual y todo lo demás está en su sitio. Estas dos semanas, una serie más: es un poco más de trabajo para espalda.', 'una serie más, con su músculo');
 check(textoPeor(3) === 'Con una serie más ibas peor. Vuelves a 3: por ahora, ese es tu punto.' && BOTONES_VOLUMEN.join('|') === 'Vale|Prefiero dejarlo como está', 'si con más va peor, y los botones de las tarjetas');
 check(lineaVolumen('menos', 'press banca') === 'Press banca: esta semana, una serie menos, para recuperar.' && lineaVolumen('otra', 'x') === null, 'la línea de su revisión');
-check(textoLejosCoach('Ana', 60) === 'Ana: 60 % de sus series se quedan lejos. Antes que añadir series, subir el esfuerzo.' && LINEA_PLAN_MINIMO === 'Con pocas series, cada una cuenta más: acábalas cuando te sobre una o dos.', 'para el coach, y la línea del plan mínimo');
+check(textoLejos('Ana', 60) === 'Ana: 60 % de sus series se quedan lejos. Antes que añadir series, subir el esfuerzo.' && LINEA_PLAN_MINIMO === 'Con pocas series, cada una cuenta más: acábalas cuando te sobre una o dos.', 'para el coach, y la línea del plan mínimo');
 check(propuestaPlanMinimo([{ id: 'p', prioridad: 'alta', ejercicio: { nombre: 'Prensa', tipo: ['multiarticular'] } }])?.texto?.endsWith(`con 2 series. ${LINEA_PLAN_MINIMO}`) !== false, 'en la sesión del plan mínimo, su texto acaba con esa línea');
 check(CLAVE.test(claveMenos('3f2c1a9e-aaaa-bbbb-cccc-1234567890ab')) && CLAVE.test(clavePunto('isquiotibiales')) && CLAVE.test(claveTecnica('3f2c1a9e-aaaa-bbbb-cccc-1234567890ab')), 'las claves caben en la tabla del árbol');
+
+console.log('Volumen y esfuerzo, juntos (para el coach)');
+{
+  const S = (rpe, n) => Array.from({ length: n }, () => ({ fecha: '2026-12-08', reps: 10, rpe }));
+  const e = esfuerzoSemana([...S(5, 7), ...S(8, 3)], '2026-12-07', { atleta: 'Ana López' });
+  check(e.senales[0] === 'Ana: 70 % de sus series se quedan lejos. Antes que añadir series, subir el esfuerzo.', 'en «Esfuerzo de la semana», si más de la mitad se quedan lejos');
+  check(!esfuerzoSemana([...S(5, 5), ...S(8, 5)], '2026-12-07', { atleta: 'Ana' }).senales.some((x) => /se quedan lejos/.test(x)) && !esfuerzoSemana([...S(5, 4), ...S(8, 1)], '2026-12-07', { atleta: 'Ana' }).senales.some((x) => /se quedan lejos/.test(x)), 'con la mitad justa, o con muy pocas series apuntadas, no');
+}
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

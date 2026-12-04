@@ -124,5 +124,3 @@ export const textoPeor = (n) => `Con una serie más ibas peor. Vuelves a ${n}: p
 // En su revisión de la semana (una línea)
 export const LO_QUE_TOCA_VOLUMEN = { menos: 'una serie menos, para recuperar', vuelve: 'vuelve a sus series', apunta: 'apunta todas las series', peor: 'vuelve a sus series de antes' };
 export const lineaVolumen = (nombre, ejercicio) => (LO_QUE_TOCA_VOLUMEN[nombre] ? `${mayus(ejercicio)}: esta semana, ${LO_QUE_TOCA_VOLUMEN[nombre]}.` : null);
-// (FBE Equipo, lo lee el coach) «Ana: 60 % de sus series se quedan lejos. Antes que añadir series, subir el esfuerzo.»
-export const textoLejosCoach = (atleta, pct) => `${atleta ? `${atleta}: ` : ''}${Math.round(pct)} % de sus series se quedan lejos. Antes que añadir series, subir el esfuerzo.`;
