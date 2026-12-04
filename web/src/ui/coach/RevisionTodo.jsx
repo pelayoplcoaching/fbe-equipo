@@ -187,7 +187,7 @@ export function ProgramarRevision({ f, atleta = null, modo = null, ejercicio = n
   return (
     <div class="rev-editor">
       <EditorBloque key={`${f.bloque.id}-${modo || ''}-${ejercicio || ''}`} bloqueId={f.bloque.id} volumenObjetivo={a?.volumen_objetivo ?? null} nivel={a?.nivel || null} modalidad={a?.modalidad || null}
-        carreraDe={a?.carrera && a?.entrenamiento !== false ? f.atleta_id : null} alEntrar={modo} ejercicioFoco={ejercicio} alBorrar={() => abrirAtleta(f.atleta_id, 'programa', null)} />
+        carreraDe={a?.carrera && a?.entrenamiento !== false ? f.atleta_id : null} alEntrar={modo} ejercicioFoco={ejercicio} nombreAtleta={a?.nombre || f.nombre || null} alBorrar={() => abrirAtleta(f.atleta_id, 'programa', null)} />
     </div>
   );
 }

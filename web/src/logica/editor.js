@@ -4,6 +4,7 @@ import { REGLAS_FBE, rangoDe, saltoDe } from './motor/index.js';
 import { tieneDetalle, DESCANSO_TIPO } from './calculos.js';
 import { avisosSeleccion } from './seleccion.js';
 import { avisosTecnicas } from './tecnicas.js';
+import { avisosEsfuerzo, rpePartida } from './esfuerzo-editor.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -68,7 +69,10 @@ export function basePauta(ejercicio, reglas = REGLAS_FBE) {
   const prioridad = 'media';
   const r = rangoDe({ pauta: { prioridad }, ejercicio, reglas });
   const rango = Array.isArray(r) && r.length === 2 ? r : [8, 10];
-  return { prioridad, series: 3, reps_min: rango[0], reps_max: rango[1], descanso_seg: DESCANSO_TIPO[tipoDe(ejercicio)] };
+  // (4/12/2026, capítulo de esfuerzo, decisión B) el esfuerzo de partida, según el tipo: un básico, RIR 2 (RPE 8); un
+  // multiarticular, RIR 1,5; un pequeño, RIR 1. Sin tipo en la biblioteca o por tiempo, el de siempre (RIR 2, lo pone la base)
+  const rpe = rpePartida(ejercicio);
+  return { prioridad, series: 3, reps_min: rango[0], reps_max: rango[1], descanso_seg: DESCANSO_TIPO[tipoDe(ejercicio)], ...(rpe != null ? { rir_objetivo: 10 - rpe } : {}) };
 }
 
 // «Como la semana pasada»: la prescripcion de la pauta anterior, tal cual
@@ -146,7 +150,7 @@ export const SALTO_AVISO_PCT = 20;
 // (3/12/2026, capitulo de seleccion) ejercicios: { id: ejercicio } (con su tipo y sus grupos): con ellos, los avisos de los
 // seis movimientos, los isquios sin curl, un aislamiento antes que su basico, el tras nuca y el abdominal con foco de volumen
 export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombres = {}, foco = null, saltoPct = SALTO_AVISO_PCT,
-  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null } = {}) {
+  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null, atleta = null } = {}) {
   const avisos = [];
   const di = (sesion, texto, pautaId = null) => avisos.push({ sesion: sesion?.nombre || '', texto, pautaId });
   if (!sesiones.length) { avisos.push({ sesion: '', texto: 'La semana no tiene ninguna sesión.', pautaId: null }); return avisos; }
@@ -188,6 +192,9 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   if (ejercicios) avisos.push(...avisosSeleccion({ sesiones, pautas, ejercicios, foco }));
   // (3/12/2026, capítulo de técnicas avanzadas) una técnica en un básico con barra, dos para el mismo músculo, en descarga o con menos de un año
   if (ejercicios) avisos.push(...avisosTecnicas({ sesiones, pautas, ejercicios, foco, experiencia, nombresGrupo }));
+  // (4/12/2026, capítulo de esfuerzo) el esfuerzo pautado: un básico entero a 9 o más, un pequeño a 6 o menos, un 10 antes
+  // de la última serie y quien está empezando, a 9 o más con peso libre
+  if (ejercicios) avisos.push(...avisosEsfuerzo({ sesiones, pautas, ejercicios, foco, experiencia, atleta }));
   return avisos;
 }
 
