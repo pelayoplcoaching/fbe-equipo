@@ -96,8 +96,10 @@ export async function probarFrecuencia({ navegador, check, base = 'http://localh
       for (const s of estas) await d.update('sesiones', { completada: false, fecha_realizada: null, dia_previsto: null }, { eq: { id: s.id } });
       const saltada = antes[antes.length - 1];
       const esta = estas.find((s) => s.nombre === saltada.nombre) || null;
-      return { hoy: iso(hoy), semana: actual.id, saltada: saltada.nombre, esta: esta?.id || null, primera: estas[0].nombre, microciclos: !!ana.dias_semana };
+      return { hoy: iso(hoy), semana: actual.id, saltada: saltada.nombre, saltadaId: saltada.id, hechas: antes.filter((s) => s.id !== saltada.id).map((s) => s.id), esta: esta?.id || null, primera: estas[0].nombre, microciclos: !!ana.dias_semana };
     });
+    // la demo se guarda en el navegador un momento después de escribir: esperar a que esté guardado antes de recargar
+    if (!prep.error) await hasta(() => p.evaluate(({ saltadaId, hechas }) => { const d = JSON.parse(localStorage.getItem('fbe-demo-v2') || '{}'); const s = d.sesiones || []; const de = (id) => s.find((x) => x.id === id); return de(saltadaId)?.completada === false && hechas.every((id) => de(id)?.completada === true); }, prep));
     if (prep.error || !prep.esta || prep.microciclos) {
       check(false, `la demo no sirve para probar la sesión saltada: ${prep.error || (prep.microciclos ? 'Ana va por microciclos' : 'esta semana no tiene una sesión igual')}`);
     } else {
@@ -120,11 +122,14 @@ export async function probarFrecuencia({ navegador, check, base = 'http://localh
         const puesta = await hasta(async () => (await p.evaluate(async (id) => (await window.__fbeDemo.select('sesiones', {})).find((s) => s.id === id)?.dia_previsto, prep.esta)) === prep.hoy);
         const titular = await hasta(async () => ((await p.locator('.hero-dia h2').first().textContent()) || '').includes(prep.saltada));
         check(puesta && titular && (await caja.count()) === 0, `con «Empezar por ella», ${prep.saltada} pasa a ser la de hoy (en lugar de ${prep.primera}) y la propuesta se va`);
+        await hasta(() => p.evaluate(({ esta, hoy }) => (JSON.parse(localStorage.getItem('fbe-demo-v2') || '{}').sesiones || []).find((x) => x.id === esta)?.dia_previsto === hoy, prep));
         await p.reload();
         await p.locator('nav.tabs').waitFor();
         await p.waitForTimeout(1200);
         await cerrarDialogos();
-        check((await p.locator('[data-saltada]').count()) === 0 && ((await p.locator('.hero-dia h2').first().textContent()) || '').includes(prep.saltada), 'y al volver a abrir la app sigue siendo la de hoy, sin preguntar otra vez');
+        const tit2 = ((await p.locator('.hero-dia h2').first().textContent().catch(() => '')) || '').trim();
+        const otraVez = await p.locator('[data-saltada]').count();
+        check(otraVez === 0 && tit2.includes(prep.saltada), `y al volver a abrir la app sigue siendo la de hoy, sin preguntar otra vez [${tit2.slice(0, 60)}${otraVez ? ' · vuelve a preguntar' : ''}]`);
       }
     }
 
