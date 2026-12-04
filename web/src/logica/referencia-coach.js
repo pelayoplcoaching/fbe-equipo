@@ -8,7 +8,8 @@ const fmt = (x) => String(Math.round(Number(x) * 2) / 2).replace('.', ',');
 
 // ---------- La marca en la nota del ejercicio ----------
 export const MARCA_REFERENCIA = 'Serie de referencia en la última serie.';
-const RE_MARCA = /\s*Serie de referencia en la última serie\./i;
+// (la tilde, escrita con su código: un carácter con tilde dentro de una expresión regular rompe la app empaquetada)
+const RE_MARCA = /\s*Serie de referencia en la \u00faltima serie\./i;
 export const pideReferencia = (nota) => RE_MARCA.test(String(nota || ''));
 // La nota con la marca (si = true) o sin ella: lo demás que haya escrito el coach se queda como está
 export function ponerReferencia(nota, si) {
