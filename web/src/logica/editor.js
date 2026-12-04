@@ -9,6 +9,7 @@ import { avisosProgresion } from './progresion-editor.js';
 import { avisosVolumen } from './volumen-editor.js';
 import { avisosReparto } from './reparto.js';
 import { avisosRepeticiones } from './reps-coach.js';
+import { avisosSuperseries } from './descansos.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -212,6 +213,8 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   // (4/12/2026, capítulo de carga y repeticiones, punto 14) un rango por debajo de 3 fuera de peaking y un ejercicio de
   // aislamiento por debajo de 6 repeticiones
   if (ejercicios) avisos.push(...avisosRepeticiones({ sesiones, pautas, ejercicios, foco }));
+  // (4/12/2026, capítulo de descansos, punto 10) una superserie con dos del mismo músculo y una con un básico con barra
+  if (ejercicios) avisos.push(...avisosSuperseries({ sesiones, pautas, ejercicios, nombresGrupo }));
   return avisos;
 }
 
