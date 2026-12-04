@@ -4,7 +4,7 @@
 //     quedaría cada semana (8, 6, 4…) y «Acabar en descarga»; sin crear nada;
 //   · «Programar según FBE»: «N semanas sin descarga»;
 //   · (entrega 3) el plan del año en Programa: vacío con su imagen, los siete planes, «Fuerza y músculo» con sus cuatro fases
-//     y la fecha clave («Faltan N semanas para el campeonato.»);
+//     y la fecha clave («Faltan N semanas para el campeonato.»); Ana lo ve en «Tu bloque» («Tu plan», sin las notas);
 //   · sin errores de consola, sin desbordes y sin fallos de accesibilidad.
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -127,6 +127,28 @@ export async function probarPeriodizacion2({ navegador, check, base = 'http://lo
     check(await fl.waitFor({ timeout: 8000 }).then(() => true).catch(() => false) && /^Faltan (9|10|11) semanas para el campeonato\./.test(((await fl.textContent()) || '').trim()), `«Faltan N semanas para el campeonato.» («${((await fl.textContent().catch(() => '')) || '').trim()}»)`);
     await revisar('el plan del año');
     await foto('plan-anual');
+
+    // (decisión E) Ana lo ve en «Tu bloque»: «Tu plan», sus fases sin las notas y su fecha clave
+    await p.waitForFunction(() => /plan_fecha_clave/.test(localStorage.getItem('fbe-demo-v2') || ''), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { localStorage.removeItem('fbe-demo-v2-sesion'); });
+    await p.goto(`${base}/?demo`);
+    await p.getByRole('button', { name: /Ana López/ }).first().click();
+    const cod = p.getByLabel('Código', { exact: true });
+    await Promise.race([cod.waitFor({ timeout: 8000 }).catch(() => {}), p.locator('nav.tabs').waitFor({ timeout: 30000 })]);
+    if (await cod.isVisible().catch(() => false)) { await cod.fill('123456'); await p.getByRole('button', { name: 'Entrar' }).click(); }
+    await p.locator('nav.tabs').waitFor({ timeout: 30000 });
+    await p.waitForTimeout(800);
+    await cerrarDialogos();
+    await p.getByRole('button', { name: 'Tu bloque', exact: true }).click();
+    const hb = p.getByRole('dialog').filter({ has: p.locator('.bloque-semanas') });
+    await hb.locator('.bloque-semanas').waitFor({ timeout: 15000 });
+    const tp = hb.locator('[data-tu-plan]');
+    const conPlan = await tp.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+    const tt = conPlan ? ((await tp.innerText()) || '') : '';
+    check(conPlan && /Tu plan/.test(tt) && (await tp.locator('.plan-fase').count()) === 4 && /Fecha clave: el campeonato, el \d+\/\d+/.test(tt) && !/Repeticiones medias y altas/.test(tt),
+      `Ana, en «Tu bloque»: «Tu plan» con sus cuatro fases y la fecha clave, sin las notas del coach («${tt.split('\n').slice(0, 3).join(' / ')}»)`);
+    await revisar('«Tu plan» del atleta');
   } catch (e) {
     errores.push(`se ha parado: ${e.message.split('\n').slice(0, 4).join(' / ')}`);
   }
