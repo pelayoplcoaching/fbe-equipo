@@ -13,6 +13,7 @@ import { sumarDias, fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { volumenDePautas, lineaPautadasContaron } from '../../logica/volumen.js';
 import { rpeCalibrado } from '../../logica/calibracion.js';
+import { herramientasArbol, COMO_CAMBIARLO } from '../../logica/arbol-coach.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
   leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
@@ -113,10 +114,13 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
 
   const vistas = filas.map((f) => {
     const actual = pares[f.pauta_id] || null;
-    const alternativa = f.alternativas.find((a) => a.id === eleccion[f.pauta_id]) || null;
+    // (4/12/2026, capítulo de sobrecarga progresiva, punto 18) «El árbol, a un toque»: si lleva tres semanas sin mejorar,
+    // las herramientas para salir del atasco, en su orden. Se eligen como cualquier otra alternativa; la app no aplica ninguna sola
+    const arbol = actual && f.tendencia === 'estancado' ? herramientasArbol({ propuesta: f.propuesta, ejercicio: ejercicios?.[f.ejercicio_id] || null, salto: f.regla?.salto ?? 2.5, nota: actual.notas_coach }) : [];
+    const alternativa = [...f.alternativas, ...arbol.filter((a) => a.propuesta)].find((a) => a.id === eleccion[f.pauta_id]) || null;
     const propuesta = alternativa ? alternativa.propuesta : f.propuesta;
-    const cambia = actual ? diferencias(actual, propuesta).length > 0 : false;
-    return { f, actual, propuesta, cambia, alternativa };
+    const cambia = actual ? diferencias(actual, propuesta).length > 0 || !!alternativa?.extra : false;
+    return { f, actual, propuesta, cambia, alternativa, arbol };
   });
   // (v0.186) los ejercicios con candado no vienen marcados: se quedan como están salvo que los marques
   const conCandado = (v) => !!v.actual && fijos.has(v.actual.ejercicio_id);
@@ -149,7 +153,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
   const aplicar = async () => {
     setOcupado(true);
     try {
-      const lista = vistas.filter((v) => marcadas.has(v.f.pauta_id)).map((v) => ({ id: v.actual.id, cambios: cambiosDePropuesta(v.propuesta) }));
+      const lista = vistas.filter((v) => marcadas.has(v.f.pauta_id)).map((v) => ({ id: v.actual.id, cambios: { ...cambiosDePropuesta(v.propuesta), ...(v.alternativa?.extra || {}) } }));
       if (notaCambiada) await api.actualizar('semanas', destino.id, { nota_coach: textoNota.trim() || null });
       // Qué se propuso y qué se aplicó: si la base aún no tiene esa columna, no pasa nada
       if (lista.length) {
@@ -233,7 +237,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
               <section key={s.id} class="pila-s" aria-label={`Propuesta para ${s.nombre}`}>
                 <strong class="peq">{s.nombre}</strong>
                 <ul class="lista cargas-sug" style="max-height:none">
-                  {suyas.map(({ f, actual, propuesta, cambia }) => {
+                  {suyas.map(({ f, actual, propuesta, cambia, arbol }) => {
                     const candado = !!actual && fijos.has(actual.ejercicio_id);
                     const [tTipo, cTipo] = TIPO[f.tipo] || [f.tipo, ''];
                     const [tConf, cConf] = CONFIANZA[f.confianza] || [f.confianza, ''];
@@ -271,6 +275,18 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                               {f.alternativas.map((a) => (
                                 <button type="button" key={a.id} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'} onClick={() => setEleccion((e) => ({ ...e, [f.pauta_id]: a.id }))}>{a.etiqueta}</button>
                               ))}
+                            </div>
+                          )}
+                          {arbol.length > 0 && (
+                            <div class="pila-xs" data-arbol="">
+                              <span class="mini secundario">Lleva tres semanas sin mejorar. Para salir del atasco:</span>
+                              <div class="selector-chips" role="group" aria-label={`Herramientas para el atasco de ${f.ejercicio}`}>
+                                {arbol.map((a) => (
+                                  <button type="button" key={a.id} data-herramienta={a.clave} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'}
+                                    onClick={() => setEleccion((e) => ({ ...e, [f.pauta_id]: e[f.pauta_id] === a.id ? null : a.id }))}>{a.etiqueta}{a.recomendada ? ' (recomendada)' : ''}</button>
+                                ))}
+                              </div>
+                              {eleccion[f.pauta_id] === 'arbol-cambiar' && <span class="mini secundario" role="status">{COMO_CAMBIARLO}</span>}
                             </div>
                           )}
                         </div>
