@@ -7521,6 +7521,15 @@ if (parte('carga y repeticiones en FBE Equipo')) try {
   console.log('  ✗ carga y repeticiones en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de descansos entre series, FBE Equipo) el aviso de la superserie al publicar
+if (parte('descansos entre series en FBE Equipo')) try {
+  const { probarDescansosEquipo } = await import('./e2e-descansos-equipo.mjs');
+  await probarDescansosEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ descansos entre series en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
