@@ -7,6 +7,7 @@ import { avisosTecnicas } from './tecnicas.js';
 import { avisosEsfuerzo, rpePartida } from './esfuerzo-editor.js';
 import { avisosProgresion } from './progresion-editor.js';
 import { avisosVolumen } from './volumen-editor.js';
+import { avisosReparto } from './reparto.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -204,6 +205,9 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   // (4/12/2026, capítulo de volumen) un músculo por encima del máximo de su nivel, los isquiotibiales por encima de 15, un
   // músculo por encima de 30 y un músculo que sube más de un 20 % de golpe
   if (ejercicios) avisos.push(...avisosVolumen({ pautas: sesiones.flatMap((s) => pautas[s.id] || []), anteriores, ejercicios, nivel: nivelVolumen, objetivo: volumenObjetivo, foco, focoAnterior, especiales }));
+  // (4/12/2026, capítulo de distribución y frecuencia, punto 13) un músculo con más de 10 series en una sesión (más de 6,
+  // si lo entrena tres días o más) y dos sesiones seguidas con un ejercicio grande del mismo músculo
+  if (ejercicios && foco !== 'descarga') avisos.push(...avisosReparto({ sesiones, pautas, ejercicios }).map((a) => ({ sesion: a.sesion || '', texto: a.texto, pautaId: null, clave: a.clave })));
   return avisos;
 }
 

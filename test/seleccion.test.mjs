@@ -151,6 +151,11 @@ console.log('\nLas plantillas del coach: «Le falta…» (api.faltanEnPlantillas
     'las dos de novato, con los seis movimientos: no les falta nada');
   check(de('Primeras 4 semanas')?.join() === 'empuje_v,tiron_h' && textoLeFalta(de('Primeras 4 semanas')) !== '', `a «Primeras 4 semanas» le faltan dos, y se dice («${textoLeFalta(de('Primeras 4 semanas'))}»)`);
   check(JSON.stringify(await api.faltanEnPlantillas([])) === '{}', 'sin plantillas, nada');
+  // (4/12/2026, capítulo de distribución y frecuencia, punto 15) con la misma lectura, el reparto de cada plantilla
+  const rs = await api.resumenDePlantillas(pl.map((b) => b.id));
+  const textos = Object.values(rs.reparto).filter(Boolean);
+  check(JSON.stringify(rs.faltan) === JSON.stringify(r) && textos.length >= 1 && textos.every((x) => /^Cada músculo, (\d+ (vez|veces)|de \d+ a \d+ veces) por semana; como mucho, \d+(,\d)? series? en un día\.$/.test(x)), `y el resumen del reparto de cada una [${textos[0]}]`);
+  check(JSON.stringify(await api.resumenDePlantillas([])) === '{"faltan":{},"reparto":{}}', 'sin plantillas, nada');
 }
 
 console.log(`\n${ok} bien, ${fallos} mal`);

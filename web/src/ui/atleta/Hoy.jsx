@@ -33,6 +33,7 @@ import { sinMovimiento } from '../transiciones.js';
 import { LOBO } from '../marca-lobo.js';
 import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe } from '../../logica/fechas.js';
 import { queToca, diaPrevistoValido, cuandoDia } from '../../logica/plan.js';
+import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE_HOY } from '../../logica/saltada.js';
 import { PlanSemana } from './Plan.jsx';
 import { HabitosHoy } from './Habitos.jsx';
 import { TarjetaNotificaciones } from '../Notificaciones.jsx';
@@ -655,6 +656,8 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   // (diseño, tanda 20) La semana completa se celebra una vez: confeti la primera vez que Hoy la enseña (y la tarjeta
   // lo recuerda, por atleta y semana), no cada vez que se vuelve. Con «reducir movimiento», el confeti no sale.
   const [semanaCelebrada, setSemanaCelebrada] = usePreferencia('fbe-semana-celebrada', null);
+  // (capítulo de distribución, punto 6) «Empezar por la que se saltó», contestada esta semana
+  const [saltadaVista, setSaltadaVista] = usePreferencia('fbe-saltada-vista', null);
   // (diseño, tanda 47) se vuelve del resumen de la sesión recién terminada («Volver a hoy»): la tarjeta lo celebra una vez
   const recienHecha = useRef(null);
   // (vista 285) con el móvil inclinado (si se puede: inclinacion.js), el cielo y la escena se mueven distinto
@@ -704,6 +707,15 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const enSemana = !!semana.fecha_inicio && semana.fecha_inicio <= hoy && hoy <= sumarDias(semana.fecha_inicio, 6);
   const descanso = e.tipo === 'descanso';
   const previsto = siguiente && diaPrevistoValido(siguiente, semana);
+  // (capítulo de distribución, punto 6) la sesión que se quedó sin hacer la semana pasada: se propone empezar por ella
+  // (una vez por semana; si acepta, se le pone hoy como día previsto y el plan de siempre hace el resto)
+  const saltada = e.tipo === 'entreno' && enSemana && !propio && saltadaVista !== semana.id
+    ? sesionSaltada({ semanas: p.semanas || [], sesiones: p.sesiones || {}, actual: semana, hoy, microciclos: !!dias, cuenta: (s) => !esCarrera(s) }) : null;
+  const empezarPorSaltada = async () => {
+    for (const c of cambiosSaltada(saltada, semana, hoy)) await cola.enviar({ tipo: 'sesion', datos: { id: c.id, cambios: { dia_previsto: c.dia_previsto } }, atletaId: atleta.id });
+    setSaltadaVista(semana.id);
+    recargar();
+  };
   const hechas = sesiones.filter((s) => s.completada).length;
   const cardioCal = carril ? null : cardioDelCalendario(p, hoy);
   const proximaCarrera = carreras.find((x) => !x.sesion.completada && x.sesion.dia_previsto === hoy) || carreras.find((x) => !x.sesion.completada && (!x.sesion.dia_previsto || x.sesion.dia_previsto >= hoy)) || null;
@@ -881,6 +893,15 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
           {/* (belleza A16) un nombre de sesión largo se estrecha un punto (la Archivo tiene eje de anchura) antes de partirse */}
           <h2 class={e.tipo === 'entreno' && siguiente ? (siguiente.nombre.length > 20 ? 'amb-h2-estrecho amb-h2-largo' : siguiente.nombre.length > 12 ? 'amb-h2-estrecho' : undefined) : undefined}>{e.tipo === 'descanso' ? 'Hoy descansas' : e.tipo === 'hecha' ? '¡Sesión hecha!' : e.tipo === 'semana' ? (dias && natural && !natural.completa ? '¡Todo hecho!' : '¡Semana completa!') : siguiente ? siguiente.nombre : 'Semana completada'}</h2>
           {e.tipo === 'entreno' && !toca.hoy && previsto && <p class="peq secundario">{previsto > hoy ? `Prevista para ${cuandoDia(previsto, hoy)}.` : `La tenías prevista ${cuandoDia(previsto, hoy)}.`}</p>}
+          {saltada && (
+            <div class="pila-xs" data-saltada="">
+              <p class="peq secundario">{textoSaltada(saltada)}</p>
+              <div class="hero-acciones">
+                <button type="button" class="btn btn-peq btn-sobre-hero" onClick={empezarPorSaltada}>{BOTON_SALTADA}</button>
+                <button type="button" class="btn btn-peq btn-sobre-hero" onClick={() => setSaltadaVista(semana.id)}>{BOTON_LA_DE_HOY}</button>
+              </div>
+            </div>
+          )}
           {e.tipo === 'semana' && !dias && <p class="peq secundario">Has hecho las {hechas} sesiones de esta semana.</p>}
           {e.tipo === 'semana' && dias && (
             <p class="peq secundario">

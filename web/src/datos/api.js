@@ -7997,6 +7997,7 @@ export function crearApi(backend, opciones = {}) {
     },
     // (3/12/2026, capítulo de selección) Los movimientos básicos que le faltan a cada plantilla (en api-equipo.js, fuera del arranque)
     async faltanEnPlantillas(ids = []) { return (await import('./api-equipo.js')).faltanEnPlantillas(api, b, ids); },
+    async resumenDePlantillas(ids = []) { return (await import('./api-equipo.js')).resumenDePlantillas(api, b, ids); },
     // (pulido 3.5) La biblioteca de ejercicios (unos 385 kB con sus instrucciones) se guarda en el dispositivo y solo
     // se vuelve a bajar cuando cambia: con la migración 048, la base da una huella de su contenido (una respuesta de
     // unas letras) y, si es la de lo guardado, no se baja nada. Sin la migración, se baja entera como hasta ahora.

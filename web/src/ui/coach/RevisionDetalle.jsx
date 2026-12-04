@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, useUnaVez } from '../comunes.jsx';
 import { borradorRevision } from '../../logica/cierre.js';
-import { BloqueEsfuerzo } from './EsfuerzoSemana.jsx';
+import { BloqueEsfuerzo, LucesCoach } from './EsfuerzoSemana.jsx';
 import { sumarDias, fmtConDia } from '../../logica/fechas.js';
 import { num, NOMBRE_ZONA } from '../../logica/calculos.js';
 import { lineasCheckin, pautadoFrenteAHecho, extraParaBorrador, conFrase, sinFrase, insertarFrase, conNombre, textoCorto, TONOS, tonoDe, conTono, proximoLunesALas, citaDe } from '../../logica/revision.js';
@@ -70,6 +70,8 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
         {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de la semana: cómo se reparten sus series y, si las hay,
             las señales de que puede estar quedándose corto. Solo se enseña */}
         <BloqueEsfuerzo e={x.esfuerzo} />
+        {/* (capítulo de distribución y frecuencia, punto 7) sus cuatro luces de esa semana */}
+        {x.lunes && <LucesCoach atletaId={f.atleta_id} nombre={f.nombre} lunes={x.lunes} />}
       </section>
 
       {x.carrera && (

@@ -7501,6 +7501,16 @@ if (parte('volumen en FBE Equipo')) try {
   console.log('  ✗ volumen en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de distribución y frecuencia, lo que quedaba) la sesión que se saltó la primera en Hoy, las cuatro
+// luces en la ficha del atleta y el reparto de las plantillas
+if (parte('distribución y frecuencia, el resto')) try {
+  const { probarFrecuencia } = await import('./e2e-frecuencia.mjs');
+  await probarFrecuencia({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ distribución y frecuencia, el resto:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

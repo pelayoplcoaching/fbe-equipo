@@ -190,6 +190,17 @@ export const textoDias = (d) => `${d} días a la semana`;
 export const textoMaterial = (r) => (r.donde === 'g' ? (r.opcion === 'A' || r.material.includes('barra') ? 'Gimnasio con barra y rack' : 'Gimnasio')
   : r.material.includes('dominadas') ? 'Barra de dominadas y paralelas' : r.material.includes('mancuernas') ? 'Mancuernas y banco' : r.material.includes('gomas') ? 'Gomas' : 'Sin material');
 
+// ---------- (4/12/2026, capítulo de distribución y frecuencia, decisión A) El reparto, en el recomendador ----------
+// Cuerpo entero de 4 y 5 días (los mismos músculos en días seguidos): detrás de torso y pierna hasta los tres años de
+// experiencia. A partir de los 60: como mucho 4 días, y por delante las rutinas que dejan un día de descanso entre
+// sesiones (las de 2 y 3 días). Y un aviso en las de 5 y 6 días a quien lleva menos de un año. Es orden y avisos: no se
+// quita ninguna rutina ni se le cambia el nivel.
+export const esCuerpoEnteroLargo = (r) => !!r && r.dias >= 4 && r.dias <= 5 && /^\d d\u00edas \u00b7 Full body( \u00b7 |$)/.test(r.nombre);
+export const DIAS_MAYORES = 4;
+export const AVISO_MUCHOS_DIAS = 'Al empezar, con dos o tres días se progresa muy bien. Deja esta para más adelante.';
+export const AVISO_CUERPO_ENTERO = 'Entrenar todo el cuerpo tantos días pide experiencia. Antes, prueba torso y pierna de cuatro días.';
+export const PORQUE_DESCANSO = 'Con un día de descanso entre sesiones, para recuperarte bien';
+
 // ---------- El algoritmo: dos o tres rutinas recomendadas, cada una con su porqué ----------
 // cuestionario: { experiencia, dias_semana, minutos_sesion, lugar, material, objetivos }; gustos: los de arriba;
 // disponibles: los nombres que hay en el catálogo (null: todos); actual: la que lleva ahora (no se recomienda otra vez);
@@ -207,7 +218,8 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
   const nEfectivo = Math.max(1, n - (g.ahora === 'parado' || g.tecnica === 'no' ? 1 : 0));
   const tope = nEfectivo <= 1 ? 4 : nEfectivo === 2 ? 5 : 6;
   const pedidos = Math.min(Math.max(Math.round(Number(c.dias_semana)) || 3, 2), 6);
-  const dias = Math.min(pedidos, tope);
+  const mayor = g.mayor === 'si';
+  const dias = Math.min(pedidos, mayor ? Math.min(tope, DIAS_MAYORES) : tope);
   const conBarra = gym && g.barra === 'si' && n >= 2 && (!mat.length || mat.includes('barra'));
   // (las de novato son la continuación de «Primeras 4 semanas»: van aparte; las de corredores y de otro deporte, solo a
   // quien corre o lo hace)
@@ -233,6 +245,14 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
     if (g.prioridad === 'gluteo' && masTorso) p -= 3;
     if (g.prioridad === 'gluteo' && r.para.includes('gluteo') && !r.opcion && !r.para.includes('especializacion')) p += 2;
     if (r.para.includes('especializacion')) p -= 6;   // (las especializaciones se eligen a mano, para unas semanas)
+    // (capítulo de distribución y frecuencia) cuerpo entero de 4 y 5 días, detrás hasta los tres años de experiencia; y a
+    // partir de los 60, por delante las que dejan un día de descanso entre sesiones (y nada de más de cuatro días)
+    if (esCuerpoEnteroLargo(r) && n < 3) p -= 5;
+    if (mayor) {
+      if (r.dias <= 3) { p += 7; porque.unshift(PORQUE_DESCANSO); }
+      if (r.dias > DIAS_MAYORES) p -= 12;
+      if (esCuerpoEnteroLargo(r)) p -= 6;
+    }
     if (nEfectivo <= 1 && incompletas?.has?.(r.nombre) && r.donde === 'g' && !r.para.includes('correr') && !r.para.includes('deporte')) p -= 4;
     // (2/12/2026) las de hipertrofia: para quien quiere ganar músculo (las exprés, si tiene poco tiempo; las de primer año,
     // no para quien lleva años)
@@ -286,6 +306,12 @@ export function catalogoPara({ cuestionario: c = {}, gustos: g = {}, disponibles
     if (r.donde === 'c' && r.material.some((m) => !mat.includes(m)) && !gym) avisos.push(`Pide ${textoMaterial(r).toLowerCase()}.`);
     if (r.material.includes('barra') && gym && g.barra === 'no') avisos.push('Va con barra: sentadilla, press banca y peso muerto. Dijiste que aún no los dominas.');
     if (r.para.includes('especializacion')) avisos.push('Es para unas semanas (6-8), no para todo el año.');
+    // (capítulo de distribución y frecuencia) las de 5 y 6 días con menos de un año, y el cuerpo entero de 4 y 5 con menos de tres
+    // (solo en las que su nivel admite: las demás ya llevan el aviso de su nivel)
+    if (r.nivel <= Math.max(1, n)) {
+      if (r.dias >= 5 && n <= 1) avisos.push(AVISO_MUCHOS_DIAS);
+      else if (esCuerpoEnteroLargo(r) && n < 3) avisos.push(AVISO_CUERPO_ENTERO);
+    }
     return { rutina: r, aviso: avisos.length ? avisos.join(' ') : null };
   });
 }

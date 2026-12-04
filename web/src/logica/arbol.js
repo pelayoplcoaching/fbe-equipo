@@ -141,11 +141,13 @@ export function pasosDeSemana(filas = []) {
   const vistos = new Map();
   for (const f of filas || []) {
     const p = f?.paso;
-    if (!p || !f.ejercicio_id || vistos.has(f.ejercicio_id) || !p.texto) continue;
+    if (!p || !f.ejercicio_id || vistos.has(f.ejercicio_id) || (!p.texto && !p.extra?.texto)) continue;
     if ((p.nombre === 'lento' || p.nombre === 'serie') && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: true, ...(p.pregunta ? { pregunta: p.pregunta } : {}) });
     // (capítulo de volumen) una serie menos (con su «Prefiero dejarlo como está»), la vuelta, las series sin apuntar y «con más ibas peor»
-    else if (['menos', 'vuelve', 'apunta', 'peor'].includes(p.nombre) && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false, ...(p.nombre === 'menos' ? { dejable: true } : {}) });
+    else if (['menos', 'vuelve', 'apunta', 'peor', 'separar'].includes(p.nombre) && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false, ...(p.nombre === 'menos' ? { dejable: true } : {}) });
     else if (p.nombre === 'referencia') vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false });
+    // (capítulo de distribución y frecuencia) además de su paso: ya no caben más series en sus días (el escalón siguiente o su techo)
+    if (p.extra?.texto && !vistos.has(`${f.ejercicio_id}:reparto`)) vistos.set(`${f.ejercicio_id}:reparto`, { ejercicio_id: `${f.ejercicio_id}:reparto`, nombre: f.nombre || 'Ejercicio', paso: p.extra.nombre, texto: p.extra.texto, cambiable: false });
   }
   return [...vistos.values()];
 }

@@ -15,6 +15,7 @@ import { esGrande, cuentaSerie } from './volumen.js';
 export const TOPE_SESION = 10;
 export const TOPE_SESION_FRECUENTE = 6;
 export const DIAS_FRECUENTE = 3;
+export const SESIONES_SEGUIDAS = 4;   // desde cuántas sesiones de fuerza por semana se avisa de dos seguidas que cargan lo mismo
 export const topeSesion = (dias = 1) => (dias >= DIAS_FRECUENTE ? TOPE_SESION_FRECUENTE : TOPE_SESION);
 // Los músculos que cuentan para «cada músculo, n veces por semana» (los pequeños trabajan además en casi todo)
 export const MUSCULOS_GRANDES = ['pectoral', 'espalda', 'deltoides', 'cuadriceps', 'gluteo', 'isquiotibiales'];
@@ -62,6 +63,45 @@ export function textoReparto(resumen) {
   return `Cada músculo, ${a === b ? veces(a) : `de ${a} a ${veces(b)}`} por semana. Como mucho, ${series(resumen.maxDia)} de un músculo en un día.`;
 }
 
+// (FBE Equipo, junto a un ejercicio atascado) El dato de reparto de su músculo, si lo hay: «14 series de pectoral el mismo
+// día» o «cuádriceps, en dos sesiones seguidas». → frase | null
+export function datoReparto({ sesiones = [], pautas = {}, ejercicios = {}, grupo = null } = {}) {
+  if (!grupo) return null;
+  const r = repartoPautado({ sesiones, pautas, ejercicios });
+  const m = r.musculos[grupo];
+  if (m && m.max > topeSesion(m.dias)) return `${series(m.max)} de ${nombre(grupo).toLocaleLowerCase('es')} el mismo día`;
+  const duros = (sesiones || []).map((s) => musculosDuros(pautas?.[s.id], ejercicios));
+  const deFuerza = (sesiones || []).filter((s) => (pautas?.[s.id] || []).length > 0).length;
+  for (let i = 1; i < duros.length && deFuerza >= SESIONES_SEGUIDAS; i++) if (duros[i - 1].includes(grupo) && duros[i].includes(grupo)) return `${nombre(grupo).toLocaleLowerCase('es')}, en dos sesiones seguidas`;
+  return null;
+}
+
+// ---------- (4/12/2026, punto 10) Cambiar de días sin empezar de cero ----------
+// antes y despues: el reparto (repartoPautado) de la rutina que lleva y de la nueva. Qué cambia músculo a músculo: los
+// grandes que mantienen sus series (una arriba o abajo) y cambian de días, y los que suben más de un 20 % de golpe.
+// → [frase] (la primera, «Pasas de 3 a 4 días.»; [] si son los mismos días)
+export const SUBE_CAMBIO_PCT = 20;
+export function lineasCambioDias(antes, despues) {
+  const a = antes?.sesiones?.length || 0, b = despues?.sesiones?.length || 0;
+  if (!a || !b || a === b) return [];
+  const out = [`Pasas de ${a} a ${b} días.`];
+  const mismas = [], suben = [];
+  for (const g of MUSCULOS_GRANDES) {
+    const x = antes.musculos?.[g], y = despues.musculos?.[g];
+    if (!x || !y || !(x.total > 0)) continue;
+    if (y.total > x.total * (1 + SUBE_CAMBIO_PCT / 100) && y.total - x.total >= 2) suben.push(`${nombre(g)} pasa de ${num(x.total)} a ${series(y.total)} a la semana. La primera semana, sin prisa.`);
+    else if (Math.abs(y.total - x.total) <= 1 && x.dias !== y.dias) mismas.push(`${nombre(g)}: las mismas series, en ${y.dias} ${y.dias === 1 ? 'día' : 'días'} en vez de ${x.dias}.`);
+  }
+  return [...out, ...mismas.slice(0, 3), ...suben.slice(0, 3)];
+}
+
+// (FBE Equipo, en la lista de plantillas) «Cada músculo, 2 veces por semana; como mucho, 8 series en un día.»
+export function textoRepartoCoach(resumen) {
+  if (!resumen) return null;
+  const [a, b] = resumen.veces;
+  return `Cada músculo, ${a === b ? veces(a) : `de ${a} a ${veces(b)}`} por semana; como mucho, ${series(resumen.maxDia)} en un día.`;
+}
+
 // La tabla del editor: una fila por músculo, una casilla por sesión (series directas), de más series a menos
 // → [{ grupo, nombre, total, veces, tope, celdas: [{ sesionId, n, pasa }] }]
 export function tablaReparto(reparto) {
@@ -101,8 +141,11 @@ export function avisosReparto({ sesiones = [], pautas = {}, ejercicios = {} } = 
         : `${nombre(g)}: ${series(n)} en «${de[s.id]}». Repartidas en dos días rinden más.` });
     }
   }
+  // (el coach pauta sesiones, no días: con tres o menos caben con un día entre medias; desde cuatro, las que van seguidas
+  // en la lista acaban cayendo en días seguidos)
   const duros = (sesiones || []).map((s) => musculosDuros(pautas?.[s.id], ejercicios));
-  for (let i = 1; i < duros.length; i++) {
+  const deFuerza = (sesiones || []).filter((s) => (pautas?.[s.id] || []).length > 0).length;
+  for (let i = 1; i < duros.length && deFuerza >= SESIONES_SEGUIDAS; i++) {
     const g = chocan(duros[i - 1], duros[i]);
     if (g) out.push({ sesion: de[sesiones[i].id], clave: 'seguidas', texto: `«${de[sesiones[i - 1].id]}» y «${de[sesiones[i].id]}» van seguidas y las dos llevan un ejercicio grande de ${nombre(g).toLocaleLowerCase('es')}.` });
   }

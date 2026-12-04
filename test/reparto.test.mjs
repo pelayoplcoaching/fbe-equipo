@@ -1,5 +1,7 @@
 // (3/12/2026, capítulo de distribución y frecuencia, entrega 1) El reparto de la semana: series de cada músculo por
 // sesión, veces por semana, sesiones que cargan lo mismo en días seguidos, «Repartir por mí» y la hoja del músculo.
+import { revisarSemana } from '../web/src/logica/editor.js';
+import { lineasCambioDias, datoReparto } from '../web/src/logica/reparto.js';
 import { TOPE_SESION, TOPE_SESION_FRECUENTE, topeSesion, MUSCULOS_GRANDES, repartoPautado, resumenReparto, textoReparto, tablaReparto, musculosDuros, chocan, avisosReparto,
   repartirConMusculos, seguidasQueChocan, diasDelMusculo, lineaDias, lineaMismoDia } from '../web/src/logica/reparto.js';
 import { repartir } from '../web/src/logica/plan.js';
@@ -70,6 +72,31 @@ console.log('\nLos avisos de reparto (FBE Equipo)');
     'si lo entrena tres días o más, avisa por encima de 6: «…de 3 a 5 por sesión suele bastar.»');
   check(f.some((x) => x.clave === 'seguidas' && x.sesion === 'Cuerpo entero 4' && x.texto === '«Cuerpo entero 3» y «Cuerpo entero 4» van seguidas y las dos llevan un ejercicio grande de cuádriceps.') && f.filter((x) => x.clave === 'seguidas').length === 1,
     'dos sesiones seguidas con un ejercicio grande del mismo músculo (la 1 y la 2 no: la extensión no es de los grandes)');
+  const tres = { sesiones: [1, 2, 3].map((n) => ({ id: `c${n}`, nombre: `Cuerpo entero ${n}` })), ejercicios: EJ, pautas: { c1: P(['sen', 3], ['ban', 3]), c2: P(['sen', 3], ['ban', 3]), c3: P(['sen', 3], ['ban', 3]) } };
+  check(avisosReparto(tres).filter((x) => x.clave === 'seguidas').length === 0, 'con tres sesiones por semana no avisa de seguidas: caben con un día entre medias');
+}
+{
+  const a = revisarSemana({ sesiones: UNO.sesiones, pautas: UNO.pautas, nombres: {}, ejercicios: Object.fromEntries(Object.entries(EJ).map(([k, e]) => [k, { id: k, ...e }])) });
+  check(a.some((x) => x.texto === 'Pectoral: 14 series en «Pecho». Repartidas en dos días rinden más.' && x.sesion === 'Pecho' && x.pautaId === null), 'salen en «Antes de publicar» con los demás');
+  check(!revisarSemana({ sesiones: UNO.sesiones, pautas: UNO.pautas, nombres: {}, foco: 'descarga', ejercicios: Object.fromEntries(Object.entries(EJ).map(([k, e]) => [k, { id: k, ...e }])) }).some((x) => /rinden más/.test(x.texto)), 'en una semana de descarga, no');
+}
+
+console.log('\nJunto a un ejercicio atascado (FBE Equipo): el dato de reparto');
+{
+  check(datoReparto({ ...UNO, grupo: 'pectoral' }) === '14 series de pectoral el mismo día' && datoReparto({ ...TP, grupo: 'pectoral' }) === null && datoReparto({ ...UNO, grupo: null }) === null, 'muchas series de ese músculo el mismo día');
+  const fb = { sesiones: [1, 2, 3, 4].map((n) => ({ id: `c${n}`, nombre: `Cuerpo entero ${n}` })), ejercicios: EJ, pautas: { c1: P(['sen', 3], ['ban', 3]), c2: P(['ext', 3], ['inc', 3]), c3: P(['sen', 3], ['cru', 3]), c4: P(['sen', 3], ['jal', 3]) } };
+  check(datoReparto({ ...fb, grupo: 'cuadriceps' }) === 'cuádriceps, en dos sesiones seguidas' && datoReparto({ ...fb, grupo: 'pectoral' }) === null, 'o ese músculo, en dos sesiones seguidas');
+}
+
+console.log('\nCambiar de días sin empezar de cero');
+{
+  const R = (dias) => ({ sesiones: dias.map((_, i) => ({ id: `s${i}` })), musculos: {} });
+  const tres = { ...R([1, 2, 3]), musculos: { cuadriceps: { total: 9, dias: 3 }, pectoral: { total: 8, dias: 3 }, espalda: { total: 9, dias: 3 }, biceps: { total: 3, dias: 1 } } };
+  const cuatro = { ...R([1, 2, 3, 4]), musculos: { cuadriceps: { total: 10, dias: 2 }, pectoral: { total: 12, dias: 2 }, espalda: { total: 9, dias: 3 }, biceps: { total: 8, dias: 2 } } };
+  const l = lineasCambioDias(tres, cuatro);
+  check(l[0] === 'Pasas de 3 a 4 días.' && l.includes('Cuádriceps: las mismas series, en 2 días en vez de 3.') && l.includes('Pectoral pasa de 8 a 12 series a la semana. La primera semana, sin prisa.') && l.length === 3, `qué cambia músculo a músculo, y lo que sube más de un 20 % [${l.join(' | ')}]`);
+  check(lineasCambioDias(tres, tres).length === 0 && lineasCambioDias(null, cuatro).length === 0 && lineasCambioDias(tres, { sesiones: [], musculos: {} }).length === 0, 'con los mismos días, o sin una de las dos, nada');
+  check(lineasCambioDias(cuatro, tres)[0] === 'Pasas de 4 a 3 días.', 'también al bajar de días');
 }
 
 console.log('\n«Repartir por mí», mirando los músculos');

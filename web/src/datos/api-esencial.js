@@ -168,6 +168,18 @@ async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid(), api = null) {
 // Lo que el árbol necesita saber de él: sus peldaños guardados, lo encendido, sus semanas suaves, la semana de su plan y
 // cuánto lleva entrenando
 const MESES_DE = { ninguna: 0, menos_1: 3 };   // (lo que dijo llevar al empezar; de un año en adelante, de sobra)
+// (capítulo de distribución y frecuencia, punto 12) La rutina del escalón siguiente del reparto: un día más, de la familia
+// que toca, con la misma opción (barra, máquinas o glúteo) que la suya si la hay, de su sitio y de su nivel
+async function escalonPara(nombreRutina, dias, cuestionario) {
+  const [{ siguienteEscalon }, C] = await Promise.all([import('../logica/arbol-reparto.js'), import('../logica/esencial-catalogo.js')]);
+  const nivel = C.nivelDe(cuestionario?.experiencia);
+  const e = siguienteEscalon({ dias, disponibles: cuestionario?.dias_semana ?? null, nivel });
+  if (!e) return null;
+  const actual = C.rutinaDe(nombreRutina);
+  const cand = C.RUTINAS.filter((r) => r.familia === e.familia && r.dias === e.dias && r.nivel <= Math.max(1, nivel) && r.donde === (actual?.donde || 'g'));
+  const r = cand.find((x) => x.opcion && x.opcion === actual?.opcion) || cand.find((x) => x.opcion === 'B') || cand[0];
+  return r ? { nombre: r.nombre, dias: r.dias } : null;
+}
 // (capítulo de volumen) ¿come por debajo de su plan? Con comida apuntada tres días o más de esa semana y la mitad o más sin
 // cumplir su plan. Solo se usa para añadir una línea a la tarjeta de «una serie menos»; sin nutrición, no
 async function comePocoDe(b, atletaId, lunes) {
@@ -182,7 +194,7 @@ async function extrasArbol(b, atletaId, base, on, api, d = null) {
   if (!(await R.hay123(b))) return null;
   const [estados, bloques, notas, cuestionario] = await Promise.all([
     R.estadosArbol(b, atletaId),   // (todo lo suyo: el peldaño de cada atasco, la serie de menos, el punto de cada músculo y lo que contestó de su técnica)
-    b.select('bloques', { eq: { atleta_id: atletaId }, cols: 'id,fecha_inicio,es_plantilla' }).catch(() => []),
+    b.select('bloques', { eq: { atleta_id: atletaId }, cols: 'id,nombre,fecha_inicio,es_plantilla' }).catch(() => []),
     b.select('esencial_notas', { eq: { atleta_id: atletaId, tipo: 'suave' } }).catch(() => []),
     api?.cuestionario ? api.cuestionario(atletaId).catch(() => null) : null,
   ]);
@@ -194,7 +206,10 @@ async function extrasArbol(b, atletaId, base, on, api, d = null) {
     // (4/12/2026) antes de llamarlo atasco, mirar el esfuerzo: con «La serie de referencia» encendida, los ejercicios con
     // dudas esperan a su referencia en vez de entrar en el árbol (apagada, sin dudas: el árbol va como siempre)
     estados, lento: on('arbol_lento'), serie: on('una_serie_mas'), menos: on('una_serie_menos'), experiencia: cuestionario?.experiencia ?? null,
-    comePoco: on('una_serie_menos') && lunes ? await comePocoDe(b, atletaId, lunes) : false, dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
+    comePoco: on('una_serie_menos') && lunes ? await comePocoDe(b, atletaId, lunes) : false,
+    // (capítulo de distribución y frecuencia) si ya no caben más series en sus días: la rutina del escalón siguiente (null:
+    // con sus días y su experiencia, no hay escalón; ese es su techo). Solo hace falta con «una serie más» encendida
+    escalon: on('una_serie_mas') && d && base ? await escalonPara((bloques || []).find((x) => x.id === base.bloque_id)?.nombre || '', (d.sesiones?.[base.id] || []).length, cuestionario).catch(() => null) : null, dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
     suaves: (notas || []).map((x) => String(x.desde || '').slice(0, 10)).filter(Boolean),
     semanaDelPlan: semanas, mesesEntrenando: antes == null ? null : antes + (semanas ? Math.floor(semanas / 4.35) : 0),
   };
@@ -299,7 +314,10 @@ export async function revision(api, b, atletaId, { semanaId = null, sesionId = n
     });
   });
   const ss = dBase.sesiones?.[base.id] || [];
-  return { ...comun, tipo, semana: r.semana, hechas: ss.filter((s) => s.completada).length, total: ss.length, porque };
+  // (4/12/2026, capítulo de distribución y frecuencia, punto 7) las cuatro luces de la semana hecha (no en las de «Primeras
+  // 4 semanas», que van suaves a propósito, ni en una descarga)
+  const luces = tipo === 'siguiente' && r.semana === 'normal' ? await import('./api-luces.js').then((L) => L.lucesDeSemana({ api }, atletaId, dBase, base, ejercicios, atleta, { hoy: '9999-12-31' })).catch(() => null) : null;   // (su semana ya está cerrada, aunque la cerrara antes del domingo)
+  return { ...comun, tipo, semana: r.semana, hechas: ss.filter((s) => s.completada).length, total: ss.length, porque, luces };
 }
 
 // «Tu sesión, en claro»: lo que el motor lee de cada ejercicio de esa sesión (los hechos de su semana, solo los suyos).

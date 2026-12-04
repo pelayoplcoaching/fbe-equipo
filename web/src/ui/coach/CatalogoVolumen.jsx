@@ -13,7 +13,7 @@ export function InformeCatalogo() {
         <h2 id="cat-vol-t" class="etq">Las rutinas, músculo a músculo</h2>
         <button type="button" class="btn-texto peq" onClick={() => setAbierto(true)}>Ver el informe</button>
       </div>
-      <p class="mini terciario">Las series semanales de cada músculo en cada rutina del catálogo, frente a lo habitual para el nivel al que va dirigida.</p>
+      <p class="mini terciario">Las series semanales de cada músculo en cada rutina del catálogo, frente a lo habitual para el nivel al que va dirigida, y cómo las reparte en la semana.</p>
       {abierto && <HojaInforme alCerrar={() => setAbierto(false)} />}
     </section>
   );
@@ -37,7 +37,7 @@ function HojaInforme({ alCerrar }) {
       {d.cargando ? <Cargando texto="Leyendo las rutinas" /> : d.error ? <ErrorCaja error={d.error} /> : (
         <div class="pila" data-catalogo-informe="">
           <p class="peq"><strong>{resumenInforme(filas)}</strong></p>
-          <p class="mini terciario">Cuenta como en el editor: el músculo principal de cada ejercicio, entero, y los demás, a medias; en bíceps y tríceps, las series directas. Quedarse por debajo del mínimo no es un aviso: muchas rutinas cortas lo hacen a propósito. La app no cambia ninguna rutina.</p>
+          <p class="mini terciario">Cuenta como en el editor: el músculo principal de cada ejercicio, entero, y los demás, a medias; en bíceps y tríceps, las series directas. Quedarse por debajo del mínimo no es un aviso: muchas rutinas cortas lo hacen a propósito. Del reparto: cuántas veces por semana toca cada músculo, cuántas series de un músculo caen como mucho en un día y si dos días seguidos llevan un ejercicio grande del mismo músculo. La app no cambia ninguna rutina.</p>
           {filas.length > 0 && (
             <div class="fila-envolver">
               <button type="button" class="btn btn-peq" aria-pressed={todas ? 'true' : 'false'} onClick={() => setTodas(!todas)}>{todas ? 'Solo las que se salen' : `Ver todas (${filas.length})`}</button>
@@ -48,7 +48,9 @@ function HojaInforme({ alCerrar }) {
             <div key={f.nombre} class="panel panel-pad pila-xs" data-rutina={f.nombre}>
               <strong class="peq">{f.nombre}</strong>
               <span class="mini secundario">Nivel: {f.nombreNivel}</span>
-              {f.avisos.map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
+              {f.reparto && <span class="mini secundario" data-rutina-reparto="">{f.reparto}</span>}
+              {[...f.avisos, ...(f.avisosReparto || [])].map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
+              {(f.notas || []).map((t) => <p key={t} class="mini secundario">{t}</p>)}
               <div class="vol-chips">
                 {f.musculos.map((m) => (
                   <span key={m.grupo} data-g={m.grupo} class={`vol-chip vol-${m.estado}`} title={m.estado === 'bajo' ? 'Por debajo del rango' : m.estado === 'alto' ? 'Por encima del rango' : 'Dentro del rango'}>

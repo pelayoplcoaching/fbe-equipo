@@ -166,6 +166,15 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
       `su revisión trae «El siguiente paso en…» por cada ejercicio atascado y, antes de nada, le pregunta si lo hace siempre igual [${cuantos} · ${tPaso.slice(0, 110)}]`);
     await pasos.first().scrollIntoViewIfNeeded();
     await revisar('la revisión con la pregunta de la técnica');
+    // (4/12/2026, capítulo de distribución y frecuencia) las cuatro luces de la semana, con su frase
+    {
+      const luces = hoja.locator('[data-luces]');
+      const hay = await luces.waitFor({ state: 'attached', timeout: 8000 }).then(() => true).catch(() => false);
+      const chips = hay ? await luces.locator('[data-luz]').evaluateAll((l) => l.map((e) => e.getAttribute('data-luz'))) : [];
+      const frase = hay ? ((await luces.locator('[data-luces-frase]').textContent()) || '').trim() : '';
+      check(hay && chips.join() === 'constancia,recuperacion,esfuerzo,series' && frase.length > 10, `y las cuatro luces de la semana (constancia, recuperación, esfuerzo y series), con una frase [${chips.join()} · ${frase.slice(0, 90)}]`);
+      if (hay) { await luces.scrollIntoViewIfNeeded(); await revisar('las cuatro luces de la semana'); await pasos.first().scrollIntoViewIfNeeded(); }
+    }
     if (cuantos >= 3) {
       await pasos.nth(2).getByRole('button', { name: 'Sí, siempre igual', exact: true }).click();
       const sabe = pasos.nth(2).locator('[data-paso-sabe]');

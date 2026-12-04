@@ -13,6 +13,7 @@ import { atascado, marcaDe, supera, pasoArbol, textoPaso, lineaRevision } from '
 import { vinoPoco, recuperaMal, pasoMenos, leFaltaApuntar, sabeHacerlo, seSaltaMas, vaPeor, mayoriaLejos, claveMenos, clavePunto, claveTecnica, VOL_ARBOL,
   textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, LINEA_COME } from './arbol-volumen.js';
 import { pautadoPorGrupo, valorDeRango, rangoNivel, nivelVolumen, cuentaSerie, esGrande as esGrandeVol } from './volumen.js';
+import { seguidasDelMusculo, pasoSeparar, sesionParaSerie, claveSeparar, claveReparto, textoSeparar, textoEscalon, textoTecho } from './arbol-reparto.js';
 
 // ---------- (v0.259, D9, P: 'descarga_senales') Una descarga por señales, si llega antes que la de su plantilla ----------
 // Dos semanas seguidas (la que acaba y la anterior) con la mitad o más de sus sesiones contestadas en «regular» o «mal» (o
@@ -251,6 +252,15 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       for (const p of pautas) { const e = ejercicios[p.ejercicio_id] || {}; for (const x of hechoDe(p)) { total += 1; if (!cuentaSerie(x, { grande: esGrandeVol(e), porTiempo: !!e.por_tiempo })) lj += 1; } }
       return mayoriaLejos(lj, total);
     })();
+    // (4/12/2026, capítulo de distribución y frecuencia, punto 12) el reparto en el árbol: las sesiones de la semana hecha
+    // con su día y los músculos que cargan, y las series directas de cada músculo en cada sesión
+    const conDia = (d.sesiones?.[base.id] || []).map((s) => ({ id: s.id, nombre: s.nombre || '', dia: s.fecha_realizada || s.dia_previsto || null }));
+    // (para separar días cuenta lo que carga de verdad un músculo: los básicos y los multiarticulares; no los pequeños)
+    const pesado = (e) => { const tp = Array.isArray(e?.tipo) ? e.tipo : e?.tipo ? [e.tipo] : []; return tp.includes('basico') || tp.includes('multiarticular'); };
+    const durosBase = Object.fromEntries(conDia.map((s) => [s.id, [...new Set((porSesion[s.id] || []).filter((q) => (n(q.series) ?? 0) > 0 && pesado(ejercicios[q.ejercicio_id])).map((q) => grupoDe(q.ejercicio_id)).filter(Boolean))]]));
+    const seriesDe = (sesionId, grupo) => (porSesion[sesionId] || []).reduce((k, q) => k + (grupoDe(q.ejercicio_id) === grupo ? (n(q.series) ?? 0) : 0), 0);
+    const indiceDe = (sesionId) => ordenadas.findIndex((s) => s.id === sesionId);
+    const separadas = new Set();
     const ponSeries = (nueva, k) => {
       if (n(nueva.series) == null || n(nueva.series) === k) return;
       nueva.series = k;
@@ -298,8 +308,23 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       // menos en ese ejercicio (en su primera sesión de la semana) durante dos semanas, y la escalera espera
       const menosG = A.estados?.[claveMenos(id)] || null;
       const mal = recuperaMal({ llegaMal, checkin: ultimoCheckin, molestia: xs.some(({ p }) => (pares[p.id]?.avisos || []).some((x) => x.tipo === 'molestia')) });
-      const igualBruto = !menosG && A.menos === true && mal
+      const igualConMal = !menosG && mal
         ? xs.every(({ p, nueva }) => { const h = larga[p.id] || []; return atascado(h.map((y) => y.p), nueva, h.map((y) => semanaCuentaPara(d, y.w, y.p, A.suaves, { conMal: true }))); }) : false;
+      // (capítulo de distribución y frecuencia) antes de quitar nada: si las dos sesiones que cargan ese músculo van en días
+      // seguidos, primero se le propone separarlas (dos semanas). Es una propuesta: no cambia su semana
+      const sepG = A.estados?.[claveSeparar(id)] || null;
+      const pareja = !sepG && igualConMal && !estado ? seguidasDelMusculo(conDia, durosBase, g) : null;
+      const ps = pasoSeparar({ estado: sepG, hoy: lunesNuevo, toca: !!pareja });
+      // (una sola tarjeta por pareja de sesiones: los demás ejercicios atascados de esos dos días esperan sin repetirla)
+      const par = pareja ? `${pareja.a}|${pareja.b}` : null;
+      const sepNuevo = ps.accion === 'separar' && !sepG ? { ...ps.estado, a: pareja.a, b: pareja.b, ...(separadas.has(par) ? { mudo: true } : {}) } : ps.estado;
+      if (JSON.stringify(sepNuevo) !== JSON.stringify(sepG)) cambiosArbol[claveSeparar(id)] = sepNuevo;
+      if (ps.accion === 'separar') {
+        if (!sepNuevo.mudo) { separadas.add(par || `${sepNuevo.a}|${sepNuevo.b}`); di({ nombre: 'separar', peldano: null, nuevo: true, fin: false, texto: textoSeparar(nom, sepNuevo.a || '', sepNuevo.b || ''), linea: null }); }
+        continue;
+      }
+      if (ps.accion === 'espera') continue;
+      const igualBruto = A.menos === true && igualConMal;
       const pm = pasoMenos({ estado: menosG, hoy: lunesNuevo, atascado: igualBruto || (!!estado && !n(estado.series_antes)), mal,
         ctx: { encendido: A.menos === true, series: n(xs[0].p.series), porTiempo: !!ej.por_tiempo, semanaDelPlan: A.semanaDelPlan ?? null, otroDelMusculo: !menosG && conMenos.has(g) } });
       if (pm.accion) {
@@ -320,20 +345,30 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       // (¿lo hace bien?) lo que contestó en los últimos tres meses; y si toca una serie más para ese músculo
       const tec = A.estados?.[claveTecnica(id)] || null;
       const sabe = sabeHacerlo(tec) && (!tec.fecha || d10(tec.fecha) >= restaDias(lunesNuevo, 7 * VOL_ARBOL.punto));
-      const masNo = g ? seSaltaMas({ pautadas: valorDeRango(g, pautado[g]), maximo: rangoNivel(g, nivelVol)[1], punto: A.estados?.[clavePunto(g)] || null, hoy: lunesNuevo, lejos }) : (lejos ? 'aprieta_antes' : null);
+      let masNo = g ? seSaltaMas({ pautadas: valorDeRango(g, pautado[g]), maximo: rangoNivel(g, nivelVol)[1], punto: A.estados?.[clavePunto(g)] || null, hoy: lunesNuevo, lejos }) : (lejos ? 'aprieta_antes' : null);
+      // (capítulo de distribución y frecuencia) la serie de más va al día en que ese músculo tiene menos series, y nunca a una
+      // sesión que con ella pase de 10: si no cabe en ninguna, no hay serie de más (y se le dice cuál es el paso siguiente)
+      const destino = g ? sesionParaSerie(xs.map(({ p }) => ({ clave: p.sesion_id, series: seriesDe(p.sesion_id, g) }))) : xs[0].p.sesion_id;
+      const sinSitio = !!g && destino == null;
+      if (!masNo && sinSitio) masNo = 'sin_sitio';
+      // (quien ya llevaba la serie de más de antes de este cambio la lleva en todas sus sesiones: se le quita igual)
+      const antigua = n(estado?.series_antes) != null && n(estado?.sesion) == null;
+      const blanco = n(estado?.sesion) != null ? xs.find(({ p }) => indiceDe(p.sesion_id) === n(estado.sesion)) || xs[0] : xs.find(({ p }) => p.sesion_id === destino) || xs[0];
+      const conLaSerie = antigua ? xs : [blanco];
       const paso = pasoArbol({
         estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas,
-        ctx: { porTiempo: !!ej.por_tiempo, series: Math.max(0, ...xs.map(({ p }) => n(p.series) ?? 0)), otraEnSesion: !estado?.series_antes && xs.some(({ p }) => conSerie.has(p.sesion_id)), llegaMal,
+        ctx: { porTiempo: !!ej.por_tiempo, series: antigua ? Math.max(0, ...xs.map(({ p }) => n(p.series) ?? 0)) : n(blanco.p.series) ?? 0, otraEnSesion: !estado?.series_antes && conSerie.has(blanco.p.sesion_id), llegaMal,
           semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true, sabe, masNo },
       });
       if (!paso.estado && !paso.accion && !paso.fin && !estado) continue;
       // vuelve a sus series de antes
-      if (paso.quitaSerie != null) for (const { nueva } of xs) {
+      if (paso.quitaSerie != null) for (const { nueva } of conLaSerie) {
         if (n(nueva.series) > paso.quitaSerie) nueva.series = paso.quitaSerie;
         if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length > paso.quitaSerie) nueva.series_detalle = nueva.series_detalle.slice(0, paso.quitaSerie);
       }
       // una serie más (la semana en que empieza; la segunda ya la lleva su pauta)
-      if (paso.accion === 'serie' && paso.nuevo) for (const { p, nueva } of xs) {
+      if (paso.accion === 'serie' && paso.nuevo && !antigua && n(paso.estado?.sesion) == null) paso.estado = { ...paso.estado, sesion: indiceDe(blanco.p.sesion_id) };
+      if (paso.accion === 'serie' && paso.nuevo) for (const { p, nueva } of conLaSerie) {
         if (n(nueva.series) != null && n(nueva.series) <= (n(p.series) ?? 0)) nueva.series = (n(p.series) ?? n(nueva.series)) + 1;
         if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length && nueva.series_detalle.length < n(nueva.series)) {
           const ult = nueva.series_detalle[nueva.series_detalle.length - 1];
@@ -352,7 +387,15 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       // (capítulo de volumen) la serie de más dice para qué músculo es; y al empezar a bajar más despacio, antes, la pregunta
       const texto = paso.accion === 'serie' && g ? `${textoMas(nom, g)} Cuando vuelvas a subir de peso, vuelves a tus series de antes.` : paso.accion ? textoPaso(paso.accion, nom, { primero: !estado }) : null;
       const pregunta = paso.accion === 'lento' && paso.nuevo && !tec ? preguntaTecnica(nom) : null;
-      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, ...(pregunta ? { pregunta } : {}), linea: paso.nuevo || paso.accion === 'referencia' ? lineaRevision(paso.accion, nom) : null };
+      // (capítulo de distribución y frecuencia) tocaba una serie más y ya no cabe en ningún día: el paso siguiente es repartir
+      // en un día más (la rutina del escalón siguiente) o, si no puede, saber que ese es su techo. Una vez por músculo
+      let extra = null;
+      const rg = g ? A.estados?.[claveReparto(g)] || null : null;
+      if (A.serie === true && sinSitio && paso.nuevo && n(paso.peldano) >= 2 && (!rg || d10(rg.desde) === lunesNuevo)) {
+        extra = A.escalon?.nombre ? { nombre: 'escalon', texto: textoEscalon(g, sesiones.length, A.escalon.nombre) } : { nombre: 'techo', texto: textoTecho(g, sesiones.length) };
+        if (!rg) cambiosArbol[claveReparto(g)] = { desde: lunesNuevo };
+      }
+      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, ...(pregunta ? { pregunta } : {}), ...(extra ? { extra } : {}), linea: paso.nuevo || paso.accion === 'referencia' ? lineaRevision(paso.accion, nom) : null };
       if (paso.fin || (estado && !paso.estado)) cambiosArbol[clave] = null;
       else if (paso.estado && JSON.stringify(paso.estado) !== JSON.stringify(estado)) cambiosArbol[clave] = paso.estado;
     }
