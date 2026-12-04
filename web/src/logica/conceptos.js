@@ -14,6 +14,7 @@ export const FUENTES = {
   bell2023: ['Bell L y cols. Sports Med Open. 2023;9(1):87', '37730925'],
   bosquet2013: ['Bosquet L y cols. Scand J Med Sci Sports. 2013;23(3):e140-9', '23347054'],
   burke2011: ['Burke LE y cols. J Am Diet Assoc. 2011;111(1):92-102', '21185970'],
+  coleman2024: ['Coleman M y cols. PeerJ. 2024;12:e16777', '38274324'],
   costa2021: ['Costa BDV y cols. Int J Sports Med. 2021;42(9):803-11', '33440446'],
   desouza2010: ['de Souza TP Jr y cols. J Strength Cond Res. 2010;24(7):1843-50', '20543741'],
   damas2018: ['Damas F y cols. Eur J Appl Physiol. 2018;118(3):485-500', '29282529'],
@@ -33,6 +34,7 @@ export const FUENTES = {
   maeo2021: ['Maeo S y cols. Med Sci Sports Exerc. 2021;53(4):825-37', '33009197'],
   mcnamara2010: ['McNamara JM, Stearne DJ. J Strength Cond Res. 2010;24(1):17-22', '20042923'],
   milkman2014: ['Milkman KL y cols. Manage Sci. 2014;60(2):283-99', '25843979'],
+  moesgaard2022: ['Moesgaard L y cols. Sports Med. 2022;52(7):1647-66', '35044672'],
   momma2022: ['Momma H y cols. Br J Sports Med. 2022;56(13):755-63', '35228201'],
   moran2017: ['Morán-Navarro R y cols. Eur J Appl Physiol. 2017;117(12):2387-99', '28965198'],
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
@@ -142,10 +144,14 @@ export const FICHAS = [
     pasos: [
       { imagen: 'concepto-descarga-senales', texto: 'Fíjate en las señales, sobre todo cuando se juntan varias durante una o dos semanas: el peso de siempre te cuesta más varias sesiones seguidas, un día libre no te quita el cansancio, duermes peor, se acumulan las molestias, no te apetece ir y estás más irritable.' },
       { imagen: 'concepto-descarga-semana', texto: 'Haz una semana más ligera (a veces, dos): la misma rutina, con la mitad de series y dejando tres o cuatro repeticiones de margen. Si tu plan ya trae una semana de descarga, sigue el plan; en FBE Equipo, si notas las señales antes, díselo a tu coach.' },
+      // (4/12/2026, capítulo de periodización, punto 2; frases aprobadas por Pelayo a las 10:02)
+      { texto: 'Si no estás apretando, no la necesitas: antes de bajar el ritmo, mira si de verdad lo has subido.' },
+      { texto: 'Suave no es parado. Una semana sin entrenar no estropea nada, pero cuesta más retomar el hábito: mejor ir y hacer menos.' },
+      { texto: 'Puedes hacerla a tu aire: una o dos series menos en cada ejercicio, que te sobren tres o cuatro repeticiones y, si quieres, una variante más cómoda del ejercicio que más te pesa.' },
     ],
     porque: { texto: 'Hay poca investigación sobre las descargas; lo que hay es el acuerdo de entrenadores expertos en fuerza y físico, que las definen así: un periodo con menos carga para quitar la fatiga física y mental, recuperarse y llegar mejor a lo que viene.' },
     pregunta: { p: '¿Pierdo lo ganado en una semana suave?', r: 'No. Incluso dejando de entrenar del todo, la fuerza se mantiene casi igual durante unas tres o cuatro semanas. Una semana más ligera no te quita nada.' },
-    fuentes: ['bell2023', 'bosquet2013'],
+    fuentes: ['bell2023', 'bosquet2013', 'coleman2024'],
   },
   {
     id: 'recuperar', numero: 5, titulo: 'Recuperarte', imagen: 'concepto-recuperar',
@@ -381,6 +387,20 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-avanzadas-impulso', p: '¿Y un poco de impulso al final?', r: 'Solo si ya dominas el ejercicio, y solo en jalones, remos, curl de bíceps y elevaciones laterales. Un balanceo pequeño para arrancar la repetición, bajando siempre con control, y solo en las dos o tres últimas. Si el músculo que buscas deja de ser el que trabaja, la serie ha terminado.' },
     fuentes: ['sodal2023', 'tsartsapakis2026', 'wolf2025'],
   },
+  // (4/12/2026, capítulo de periodización, punto 1; textos aprobados por Pelayo el 4/12/2026 a las 10:02)
+  {
+    id: 'plan', numero: 23, titulo: 'El plan a meses vista', imagen: 'concepto-plan',
+    idea: 'Entrenar bien es repetir semanas buenas. Un plan a meses vista solo las ordena: qué toca ahora, qué viene después y cuándo aflojar.',
+    pasos: [
+      { imagen: 'concepto-plan-escalas', texto: 'Piensa en tres tamaños. El año, o de aquí a una fecha que te importe, que se divide en etapas. El bloque, de uno a tres meses con un solo objetivo. Y la semana, que es donde entrenas. Cuanto más grande, menos detalle hace falta.' },
+      { imagen: 'concepto-plan-bloque', texto: 'Un bloque son unas semanas en las que vas a más poco a poco (algo más de peso, una repetición, alguna serie) y, después, una semana suave. El siguiente empieza un poco por encima de donde empezó el anterior.' },
+      { imagen: 'concepto-plan-fecha', texto: 'Si tienes una fecha (una prueba, un viaje, una boda), cuenta hacia atrás: primero la etapa larga de construir y, al final, la de afinar. Si lo que viene es una época con menos tiempo, aprovecha ahora y pasa después a lo mínimo que mantiene.' },
+      { imagen: 'concepto-plan-primero', texto: 'Pon primero lo que más te importa: al principio de la semana, cuando estás más fresco, y al principio de la sesión. Lo demás se coloca alrededor.' },
+    ],
+    porque: { imagen: 'concepto-plan-porque', texto: 'Con las mismas series, quien organiza su entrenamiento por etapas gana algo más de fuerza que quien hace siempre lo mismo; en músculo no se ve diferencia. Por eso el plan va el último: ayuda, pero menos que entrenar lo suficiente, apretar y no faltar.' },
+    pregunta: { imagen: 'concepto-plan-vida', p: 'Mi vida no es regular: ¿me sirve un plan?', r: 'Sí, si lo tratas como un mapa y no como un contrato. Mueve las fechas cuando haga falta y, en las épocas malas, baja a lo mínimo: mantener lo ganado cuesta mucho menos que ganarlo.' },
+    fuentes: ['moesgaard2022'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
@@ -395,14 +415,15 @@ export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 // (3/12/2026, capítulo de carga) «Qué peso y cuántas repeticiones», en la 8, la siguiente a «Cómo repartir la semana»; «Flexible» pasa a una semana 11
 // (3/12/2026, capítulo de descansos) «Cuánto descansar entre series», en la 9, la siguiente a «Qué peso…»; «Un plan que te guste» pasa a la 11
 // (3/12/2026, capítulo de técnicas avanzadas) «Técnicas avanzadas: la guinda», la última: en una semana 12, sola
+// (4/12/2026, capítulo de periodización) «El plan a meses vista», detrás de ella, en la misma semana 12
 export const SEMANAS_EQUIPO = [
   ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'esfuerzo'],
-  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['reparto', 'dias-malos'], ['carga', 'descarga'], ['pausas', 'compararte'], ['habitos', 'ritmo'], ['flexible', 'disfrutar'], ['avanzadas'],
+  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['reparto', 'dias-malos'], ['carga', 'descarga'], ['pausas', 'compararte'], ['habitos', 'ritmo'], ['flexible', 'disfrutar'], ['avanzadas', 'plan'],
 ];
 // FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
 // «Elegir tus ejercicios», justo después de «Calentar»
 // (y «Cuánto apretar», justo después de «Cómo levantar el peso»; y «Cómo progresar», después de «Cuánto apretar»)
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'pausas', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga', 'avanzadas'];
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'pausas', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga', 'avanzadas', 'plan'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

@@ -4408,7 +4408,7 @@ if (parte(PRINCIPAL)) try {
     `con 3 días por semana, el dial de Constancia de Iván marca «${hechasIvan}/3» (de lunes a domingo)`);
   const microIvan = Math.floor((14 + hechasIvan) / 4) + 1;
   const heroIvan = await p.locator('.hero-dia').textContent();
-  check(Number(((await p.locator('.hero-dia .contexto span').allTextContents()).find((t) => /^Semana \d+$/.test(t.trim())) || '').replace(/\D/g, '')) === microIvan, `Hoy le enseña su microciclo (el ${microIvan}.º, el que le toca), no la semana 6 de las fechas`);
+  check(Number((((await p.locator('.hero-dia .contexto span').allTextContents()).find((t) => /^Semana \d+/.test(t.trim())) || '').match(/^Semana (\d+)/) || [])[1]) === microIvan, `Hoy le enseña su microciclo (el ${microIvan}.º, el que le toca), no la semana 6 de las fechas`);
   if (hechasIvan === 3) check(/Semana hecha: 3 de 3\. La siguiente, .+, cuando te toque\./.test(heroIvan) && /Semana completa/.test(await p.locator('.semana-resumen').textContent()), 'con las 3 hechas: «Semana hecha: 3 de 3. La siguiente, …, cuando te toque.»');
   else check((await p.locator('.semana-resumen').textContent()).includes(3 - hechasIvan === 1 ? 'Te queda 1 sesión' : `Te quedan ${3 - hechasIvan} sesiones`) && /Empezar sesión|Continuar sesión/.test(heroIvan),
     `«Te ${3 - hechasIvan === 1 ? 'queda 1 sesión' : `quedan ${3 - hechasIvan} sesiones`}» para llegar a 3, y la siguiente de su microciclo para empezar`);
@@ -7528,6 +7528,15 @@ if (parte('descansos entre series en FBE Equipo')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ descansos entre series en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 1) «Dónde estás» en Hoy (FBE Equipo y FBE Esencial) y la ficha 23
+if (parte('periodización: dónde estás')) try {
+  const { probarPeriodizacion } = await import('./e2e-periodizacion.mjs');
+  await probarPeriodizacion({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización: dónde estás:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();
