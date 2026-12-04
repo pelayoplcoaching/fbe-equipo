@@ -1,5 +1,6 @@
 // (3/12/2026, capítulo de distribución y frecuencia, entrega 1) El reparto de la semana: series de cada músculo por
 // sesión, veces por semana, sesiones que cargan lo mismo en días seguidos, «Repartir por mí» y la hoja del músculo.
+import { revisarSemana } from '../web/src/logica/editor.js';
 import { TOPE_SESION, TOPE_SESION_FRECUENTE, topeSesion, MUSCULOS_GRANDES, repartoPautado, resumenReparto, textoReparto, tablaReparto, musculosDuros, chocan, avisosReparto,
   repartirConMusculos, seguidasQueChocan, diasDelMusculo, lineaDias, lineaMismoDia } from '../web/src/logica/reparto.js';
 import { repartir } from '../web/src/logica/plan.js';
@@ -70,6 +71,13 @@ console.log('\nLos avisos de reparto (FBE Equipo)');
     'si lo entrena tres días o más, avisa por encima de 6: «…de 3 a 5 por sesión suele bastar.»');
   check(f.some((x) => x.clave === 'seguidas' && x.sesion === 'Cuerpo entero 4' && x.texto === '«Cuerpo entero 3» y «Cuerpo entero 4» van seguidas y las dos llevan un ejercicio grande de cuádriceps.') && f.filter((x) => x.clave === 'seguidas').length === 1,
     'dos sesiones seguidas con un ejercicio grande del mismo músculo (la 1 y la 2 no: la extensión no es de los grandes)');
+  const tres = { sesiones: [1, 2, 3].map((n) => ({ id: `c${n}`, nombre: `Cuerpo entero ${n}` })), ejercicios: EJ, pautas: { c1: P(['sen', 3], ['ban', 3]), c2: P(['sen', 3], ['ban', 3]), c3: P(['sen', 3], ['ban', 3]) } };
+  check(avisosReparto(tres).filter((x) => x.clave === 'seguidas').length === 0, 'con tres sesiones por semana no avisa de seguidas: caben con un día entre medias');
+}
+{
+  const a = revisarSemana({ sesiones: UNO.sesiones, pautas: UNO.pautas, nombres: {}, ejercicios: Object.fromEntries(Object.entries(EJ).map(([k, e]) => [k, { id: k, ...e }])) });
+  check(a.some((x) => x.texto === 'Pectoral: 14 series en «Pecho». Repartidas en dos días rinden más.' && x.sesion === 'Pecho' && x.pautaId === null), 'salen en «Antes de publicar» con los demás');
+  check(!revisarSemana({ sesiones: UNO.sesiones, pautas: UNO.pautas, nombres: {}, foco: 'descarga', ejercicios: Object.fromEntries(Object.entries(EJ).map(([k, e]) => [k, { id: k, ...e }])) }).some((x) => /rinden más/.test(x.texto)), 'en una semana de descarga, no');
 }
 
 console.log('\n«Repartir por mí», mirando los músculos');
