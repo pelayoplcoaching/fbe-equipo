@@ -177,13 +177,13 @@ export async function probarVolumenEquipo({ navegador, check, base = 'http://loc
       const inf = p.locator('[data-catalogo-informe]');
       const abierto = await inf.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
       const resumen = abierto ? (await inf.locator('strong').first().textContent()).trim() : '';
-      check(abierto && /^(\d+ de \d+ rutinas? tienen? algún músculo por encima de lo habitual para su nivel\.|Las \d+ rutinas están dentro de lo habitual para su nivel\.)$/.test(resumen), `el informe, con su resumen [${resumen}]`);
+      check(abierto && /^(\d+ de \d+ rutinas? tienen? algo que mirar: series por encima de lo habitual para su nivel o un reparto apretado\.|Las \d+ rutinas están dentro de lo habitual para su nivel y bien repartidas\.)$/.test(resumen), `el informe, con su resumen [${resumen}]`);
       if (abierto) {
         const todas = inf.getByRole('button', { name: /^Ver todas/ });
         if (await todas.count()) await todas.click();
         const rutinas = inf.locator('[data-rutina]');
         await rutinas.first().waitFor({ timeout: 8000 }).catch(() => {});
-        check((await rutinas.count()) >= 1 && (await rutinas.first().locator('.vol-chip').count()) >= 3 && /Nivel: (principiante|intermedio|avanzado)/.test(await rutinas.first().textContent()), `cada rutina, con su nivel y sus series por músculo [${await rutinas.count()} rutinas]`);
+        check((await rutinas.count()) >= 1 && (await rutinas.first().locator('.vol-chip').count()) >= 3 && /Nivel: (principiante|intermedio|avanzado)/.test(await rutinas.first().textContent()) && /Cada músculo, .+ por semana; como mucho, .+ en un día\./.test(await rutinas.first().locator('[data-rutina-reparto]').textContent().catch(() => '')), `cada rutina, con su nivel, sus series por músculo y su reparto [${await rutinas.count()} rutinas]`);
         await revisar('el informe del catálogo');
         await p.emulateMedia({ colorScheme: 'dark' });
         await revisar('el informe del catálogo, en oscuro');
