@@ -10,6 +10,9 @@ import { frenosSemana, notaFrenos, zonasAjustadas, textoFreno, textoVuelta, USO 
 import { cargaDe } from './zonas-ejercicio.js';
 import { consejoPreparacion } from './preparacion.js';
 import { atascado, marcaDe, supera, pasoArbol, textoPaso, lineaRevision } from './arbol.js';
+import { vinoPoco, recuperaMal, pasoMenos, leFaltaApuntar, sabeHacerlo, seSaltaMas, vaPeor, mayoriaLejos, claveMenos, clavePunto, claveTecnica, VOL_ARBOL,
+  textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, LINEA_COME } from './arbol-volumen.js';
+import { pautadoPorGrupo, valorDeRango, rangoNivel, nivelVolumen, cuentaSerie, esGrande as esGrandeVol } from './volumen.js';
 
 // ---------- (v0.259, D9, P: 'descarga_senales') Una descarga por señales, si llega antes que la de su plantilla ----------
 // Dos semanas seguidas (la que acaba y la anterior) con la mitad o más de sus sesiones contestadas en «regular» o «mal» (o
@@ -70,11 +73,14 @@ function historiaLarga(d, base, sesiones, pautas, n = 6) {
 }
 // ¿Cuenta esa semana para un atasco? No las de descarga, las suaves, las de vuelta de un parón (la anterior, sin ninguna
 // sesión hecha), las que llegó regular o mal a la mitad o más de sus sesiones ni las que no hizo ese ejercicio
-function semanaCuentaPara(d, w, p, suaves = []) {
+// (4/12/2026, capítulo de volumen) ni las que se saltó la mitad o más de sus sesiones (eso lo lleva la constancia). Con
+// conMal, las que llegó mal sí cuentan: es lo que mira «¿se recupera?» antes de quitarle una serie
+function semanaCuentaPara(d, w, p, suaves = [], { conMal = false } = {}) {
   if (!w || w.foco === 'descarga' || (suaves || []).includes(d10(w.fecha_inicio))) return false;
   const ses = d.sesiones?.[w.id] || [];
+  if (vinoPoco(ses.filter((s) => s.completada).length, ses.length)) return false;
   const con = ses.filter((s) => s.completada && consejoPreparacion(s.preparacion));
-  if (con.length && con.filter((s) => consejoPreparacion(s.preparacion).nivel !== 'bien').length / con.length >= 0.5) return false;
+  if (!conMal && con.length && con.filter((s) => consejoPreparacion(s.preparacion).nivel !== 'bien').length / con.length >= 0.5) return false;
   const antes = (d.semanas || []).find((x) => x.bloque_id === w.bloque_id && d10(x.fecha_inicio) === restaDias(d10(w.fecha_inicio), 7));
   if (antes && (d.sesiones?.[antes.id] || []).length && !(d.sesiones[antes.id] || []).some((s) => s.completada)) return false;
   return (d.series?.[p.id] || []).some((x) => Number(x.reps) > 0);
@@ -231,17 +237,94 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       const con = (d.sesiones?.[base.id] || []).filter((s) => s.completada && consejoPreparacion(s.preparacion));
       return con.length > 0 && con.filter((s) => consejoPreparacion(s.preparacion).nivel !== 'bien').length / con.length >= 0.5;
     })();
+    // (4/12/2026, capítulo de volumen) lo que se mira antes de la escalera: si se recupera (una serie menos, P:
+    // 'una_serie_menos'), si lo apunta y si lo hace bien; y la serie de más, por músculo (sin pasar el máximo de su nivel,
+    // sin volver a un músculo que ya encontró su punto y sin añadir si la mayoría de sus series se quedan lejos)
+    const grupoDe = (id) => (ejercicios[id]?.grupos_musculares || [])[0] || null;
+    const ultimoCheckin = [...(entrada.contexto?.checkins || [])].sort((a, b) => String(a.semana_inicio).localeCompare(String(b.semana_inicio))).pop() || null;
+    const conMenos = new Set();
+    for (const [id] of porEj) if (n(A.estados?.[claveMenos(id)]?.series_antes) != null && !A.estados[claveMenos(id)].volvio && !A.estados[claveMenos(id)].no) conMenos.add(grupoDe(id));
+    const pautado = pautadoPorGrupo(pautas, ejercicios);
+    const nivelVol = nivelVolumen({ experiencia: A.experiencia ?? null, porSuCuenta: true });
+    const lejos = (() => {
+      let total = 0, lj = 0;
+      for (const p of pautas) { const e = ejercicios[p.ejercicio_id] || {}; for (const x of hechoDe(p)) { total += 1; if (!cuentaSerie(x, { grande: esGrandeVol(e), porTiempo: !!e.por_tiempo })) lj += 1; } }
+      return mayoriaLejos(lj, total);
+    })();
+    const ponSeries = (nueva, k) => {
+      if (n(nueva.series) == null || n(nueva.series) === k) return;
+      nueva.series = k;
+      if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length) {
+        if (nueva.series_detalle.length > k) nueva.series_detalle = nueva.series_detalle.slice(0, k);
+        while (nueva.series_detalle.length < k) { const ult = nueva.series_detalle[nueva.series_detalle.length - 1]; nueva.series_detalle = [...nueva.series_detalle, { ...ult, ...(ult.numero != null ? { numero: Number(ult.numero) + 1 } : {}) }]; }
+      }
+    };
     for (const [id, xs] of porEj) {
       const ej = ejercicios[id] || {};
       const clave = `atasco:${id}`;
       const guardado = A.estados?.[clave] || null;
       const estado = guardado && guardado.peldano >= 1 && guardado.peldano <= 4 ? guardado : null;
       const igual = xs.every(({ p, nueva }) => { const h = larga[p.id] || []; return atascado(h.map((y) => y.p), nueva, h.map((y) => semanaCuentaPara(d, y.w, y.p, A.suaves))); });
-      const marcaAhora = xs.map(({ p }) => marcaDe(hechoDe(p))).filter(Boolean).reduce((m, x) => (!m || supera(x, m) ? x : m), null);
+      // (con una serie añadida, la marca se compara con las mismas series que tenía al atascarse: si no, la serie de más
+      // contaría como mejora, o su cansancio como empeorar)
+      const deAntes = n(estado?.series_antes);
+      const primeras = (ss) => (deAntes != null ? [...ss].sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0)).slice(0, deAntes) : ss);
+      const marcaAhora = xs.map(({ p }) => marcaDe(primeras(hechoDe(p)))).filter(Boolean).reduce((m, x) => (!m || supera(x, m) ? x : m), null);
+      const g = grupoDe(id);
+      const nom = ej.nombre || '';
+      const di = (paso) => { for (const { p } of xs) pasos[p.id] = paso; };
+      // (si con más va peor) con la serie añadida pierde repeticiones o empieza a llegar mal: se quita, y ese músculo ya
+      // encontró su punto (doce semanas sin proponerle más). Con «una serie menos» encendida, además, dos semanas con una menos
+      if (estado?.peldano === 2 && n(estado.series_antes) != null && d10(estado.desde) !== lunesNuevo && vaPeor({ marcaAntes: estado.marca, marcaAhora, llegaMal })) {
+        const antes = n(estado.series_antes);
+        const menos = A.menos === true && antes - 1 >= VOL_ARBOL.minSeries && !conMenos.has(g);
+        for (const { nueva } of xs) if (n(nueva.series) > antes) ponSeries(nueva, antes);
+        if (menos) { ponSeries(xs[0].nueva, antes - 1); cambiosArbol[claveMenos(id)] = { desde: lunesNuevo, series_antes: antes }; conMenos.add(g); }
+        cambiosArbol[clave] = null;
+        if (g) cambiosArbol[clavePunto(g)] = { desde: lunesNuevo, ejercicio: id, antes };
+        di({ nombre: 'peor', peldano: null, nuevo: true, fin: true, texto: `${textoPeor(antes)}${menos ? ' Antes, dos semanas con una menos para recuperar.' : ''}`, linea: lineaVolumen('peor', nom) });
+        continue;
+      }
+      // (esa decisión, al volver a calcular la misma semana para su revisión: el atasco ya no está apuntado, pero el punto sí)
+      const pt = g ? A.estados?.[clavePunto(g)] : null;
+      if (pt && d10(pt.desde) === lunesNuevo && pt.ejercicio === id && n(pt.antes) != null) {
+        const conMenosYa = A.estados?.[claveMenos(id)] && d10(A.estados[claveMenos(id)].desde) === lunesNuevo;
+        for (const { nueva } of xs) if (n(nueva.series) > n(pt.antes)) ponSeries(nueva, n(pt.antes));
+        if (conMenosYa) { ponSeries(xs[0].nueva, n(pt.antes) - 1); conMenos.add(g); }
+        di({ nombre: 'peor', peldano: null, nuevo: true, fin: true, texto: `${textoPeor(n(pt.antes))}${conMenosYa ? ' Antes, dos semanas con una menos para recuperar.' : ''}`, linea: lineaVolumen('peor', nom) });
+        continue;
+      }
+      // (¿se recupera?) atascado contando también las semanas que llegó mal, o ya en la escalera, y sin recuperarse: una serie
+      // menos en ese ejercicio (en su primera sesión de la semana) durante dos semanas, y la escalera espera
+      const menosG = A.estados?.[claveMenos(id)] || null;
+      const mal = recuperaMal({ llegaMal, checkin: ultimoCheckin, molestia: xs.some(({ p }) => (pares[p.id]?.avisos || []).some((x) => x.tipo === 'molestia')) });
+      const igualBruto = !menosG && A.menos === true && mal
+        ? xs.every(({ p, nueva }) => { const h = larga[p.id] || []; return atascado(h.map((y) => y.p), nueva, h.map((y) => semanaCuentaPara(d, y.w, y.p, A.suaves, { conMal: true }))); }) : false;
+      const pm = pasoMenos({ estado: menosG, hoy: lunesNuevo, atascado: igualBruto || (!!estado && !n(estado.series_antes)), mal,
+        ctx: { encendido: A.menos === true, series: n(xs[0].p.series), porTiempo: !!ej.por_tiempo, semanaDelPlan: A.semanaDelPlan ?? null, otroDelMusculo: !menosG && conMenos.has(g) } });
+      if (pm.accion) {
+        if (pm.accion === 'vuelve' || pm.accion === 'deja') { if (n(xs[0].nueva.series) < pm.series) ponSeries(xs[0].nueva, pm.series); }
+        else if (n(xs[0].nueva.series) > pm.series) ponSeries(xs[0].nueva, pm.series);
+        if (JSON.stringify(pm.estado) !== JSON.stringify(menosG)) cambiosArbol[claveMenos(id)] = pm.estado;
+        if (pm.accion === 'menos') di({ nombre: 'menos', peldano: null, nuevo: true, fin: false, texto: `${textoMenos(nom)}${A.comePoco ? ` ${LINEA_COME}` : ''}`, linea: lineaVolumen('menos', nom) });
+        if (pm.accion === 'vuelve') di({ nombre: 'vuelve', peldano: null, nuevo: true, fin: true, texto: textoVuelve(nom, pm.series), linea: lineaVolumen('vuelve', nom) });
+        if (pm.accion !== 'vuelve' && pm.accion !== 'deja') { conMenos.add(g); continue; }
+      } else if (menosG) cambiosArbol[claveMenos(id)] = null;   // (ya volvió hace una semana o más: no queda nada que recordar)
+      // (¿lo apunta?) a punto de entrar en la escalera con un tercio o más de las series de esa semana sin apuntar: la app no
+      // decide; le pide que las apunte
+      const dudas = (A.dudas || []).includes(id);
+      if (!estado && igual && !dudas && !ej.por_tiempo && leFaltaApuntar(xs.reduce((k, { p }) => k + hechoDe(p).length, 0), xs.reduce((k, { p }) => k + (n(p.series) ?? 0), 0))) {
+        di({ nombre: 'apunta', peldano: null, nuevo: true, fin: false, texto: textoApunta(nom), linea: lineaVolumen('apunta', nom) });
+        continue;
+      }
+      // (¿lo hace bien?) lo que contestó en los últimos tres meses; y si toca una serie más para ese músculo
+      const tec = A.estados?.[claveTecnica(id)] || null;
+      const sabe = sabeHacerlo(tec) && (!tec.fecha || d10(tec.fecha) >= restaDias(lunesNuevo, 7 * VOL_ARBOL.punto));
+      const masNo = g ? seSaltaMas({ pautadas: valorDeRango(g, pautado[g]), maximo: rangoNivel(g, nivelVol)[1], punto: A.estados?.[clavePunto(g)] || null, hoy: lunesNuevo, lejos }) : (lejos ? 'aprieta_antes' : null);
       const paso = pasoArbol({
-        estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas: (A.dudas || []).includes(id),
+        estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas,
         ctx: { porTiempo: !!ej.por_tiempo, series: Math.max(0, ...xs.map(({ p }) => n(p.series) ?? 0)), otraEnSesion: !estado?.series_antes && xs.some(({ p }) => conSerie.has(p.sesion_id)), llegaMal,
-          semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true },
+          semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true, sabe, masNo },
       });
       if (!paso.estado && !paso.accion && !paso.fin && !estado) continue;
       // vuelve a sus series de antes
@@ -266,8 +349,10 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
         Object.assign(nueva, cambio);
         bajadas.push({ p, nueva, nombre: ej.nombre || '' });
       }
-      const texto = paso.accion ? textoPaso(paso.accion, ej.nombre || '', { primero: !estado }) : null;
-      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, linea: paso.nuevo || paso.accion === 'referencia' ? lineaRevision(paso.accion, ej.nombre || '') : null };
+      // (capítulo de volumen) la serie de más dice para qué músculo es; y al empezar a bajar más despacio, antes, la pregunta
+      const texto = paso.accion === 'serie' && g ? `${textoMas(nom, g)} Cuando vuelvas a subir de peso, vuelves a tus series de antes.` : paso.accion ? textoPaso(paso.accion, nom, { primero: !estado }) : null;
+      const pregunta = paso.accion === 'lento' && paso.nuevo && !tec ? preguntaTecnica(nom) : null;
+      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, ...(pregunta ? { pregunta } : {}), linea: paso.nuevo || paso.accion === 'referencia' ? lineaRevision(paso.accion, nom) : null };
       if (paso.fin || (estado && !paso.estado)) cambiosArbol[clave] = null;
       else if (paso.estado && JSON.stringify(paso.estado) !== JSON.stringify(estado)) cambiosArbol[clave] = paso.estado;
     }
@@ -429,7 +514,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   const porZona = Object.fromEntries(pautas.filter((p) => frenosZona[p.id] && frenosZona[p.id].motivo !== 'manana').map((p) => [p.ejercicio_id, frenosZona[p.id]]));
   if (Object.keys(porZona).length) extra.push(notaFrenos(porZona, ejercicios));
   // (123, el árbol) el paso nuevo de cada ejercicio atascado (la bajada ya lleva su frase; el cambio, su tarjeta)
-  const lineasArbol = [...new Set(Object.values(pasos).filter((x) => x.linea && ['lento', 'serie', 'referencia'].includes(x.nombre)).map((x) => x.linea))];
+  const lineasArbol = [...new Set(Object.values(pasos).filter((x) => x.linea && ['lento', 'serie', 'referencia', 'menos', 'vuelve', 'apunta', 'peor'].includes(x.nombre)).map((x) => x.linea))];
   if (lineasArbol.length) extra.push(lineasArbol.join(' '));
   // (capítulo de esfuerzo, punto 13) lo que no sube por las series al límite
   if (frenosLimite.size) extra.push(notaLimite([...new Set(pautas.filter((p) => frenosLimite.has(p.id)).map(nombre))]));

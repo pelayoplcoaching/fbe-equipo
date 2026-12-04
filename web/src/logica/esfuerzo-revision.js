@@ -44,11 +44,16 @@ export function semanasDeHistorial(series = [], lunes, cuantas = 3) {
   return out;
 }
 
+export const MIN_PARA_LEJOS = 6;
+export const textoLejos = (atleta, pct) => `${atleta}: ${Math.round(pct)} % de sus series se quedan lejos. Antes que añadir series, subir el esfuerzo.`;
 // Lo que ve el coach: { reparto, texto, senales: [frase] } | null si esa semana no hay nada que decir
 export function esfuerzoSemana(series = [], lunes, { atleta = '' } = {}) {
   const reparto = repartoEsfuerzo(series, lunes);
   const nombre = String(atleta || '').trim().split(/\s+/)[0] || 'El atleta';
   const senales = senalesCorto(semanasDeHistorial(series, lunes)).map((s) => textoSenal(nombre, s));
+  // (4/12/2026, capítulo de volumen, punto 10) volumen y esfuerzo, juntos: si más de la mitad de sus series (con seis o más
+  // apuntadas) se quedan lejos, antes que añadir series toca subir el esfuerzo
+  if (reparto && reparto.total >= MIN_PARA_LEJOS && reparto.lejos / reparto.total > 0.5) senales.unshift(textoLejos(nombre, (reparto.lejos / reparto.total) * 100));
   if (!reparto && !senales.length) return null;
   return { reparto, texto: textoRepartoEsfuerzo(reparto), senales };
 }

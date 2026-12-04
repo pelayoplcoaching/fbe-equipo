@@ -25,6 +25,7 @@ import { porQueMejor, fallosTipicos } from '../../logica/correccion.js';
 import { fichaDeEjercicio } from '../../datos/guias.js';
 import { erroresDeFicha } from '../../logica/guias.js';
 import { fmtCorta } from '../../logica/fechas.js';
+import { PREGUNTA_SOBRABAN, OPCIONES_SOBRABAN, puedeOjo, dichoDeSerie, sugerenciaOjo, textoDosCifras, textoSobraban } from '../../logica/ojo-coach.js';
 import { GrabarRevision, puedeGrabarRevision } from './GrabarRevision.jsx';
 import { BotonExportar } from './Exportar.jsx';
 import { AngulosVideo } from './DosAngulos.jsx';
@@ -112,17 +113,25 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
   const [editarLista, setEditarLista] = useState(false); // false | 'puntos' | 'frases' | 'modelo'
   const [ocupado, setOcupado] = useState(false);
   const primer = (nombreAtleta || 'Atleta').split(' ')[0];
+  // (4/12/2026, capítulo de esfuerzo, punto 18) «¿Cuántas le sobraban?»: lo que ve su coach en la serie del vídeo. Solo si
+  // el vídeo es de una serie con su esfuerzo apuntado y la base tiene la 122. Cuenta para su calibración.
+  const ojoPuede = puedeOjo(video);
+  const ojoGuardado = useCarga(() => (ojoPuede ? import('../../datos/api-referencia.js').then(async (m) => ((await m.hay122(backend)) ? { fila: await m.ojoDe(backend, video.sesion_ejercicio_id, video.serie.numero) } : null)).catch(() => null) : Promise.resolve(null)), [video.id]);
+  const ojoAntes = ojoGuardado.datos?.fila ? Math.min(4, Number(ojoGuardado.datos.fila.real)) : null;
+  const [ojo, setOjo] = useState(null);
+  useEffect(() => { setOjo(ojoAntes); }, [ojoAntes]);
   // (v0.59) lo que nota el atleta (su valoración al enviarlo)
   const auto = useCarga(() => api.autoevaluacion(video.id).catch(() => null), [video.id]);
   const rep = () => reproductorDe(video.id);
   const cambiado = nota !== (revision?.puntuacion ?? null) || JSON.stringify(puntos.filter((p) => p.e)) !== JSON.stringify(revision?.checklist?.puntos || [])
-    || JSON.stringify(repsDeMarcas(marcas).reps) !== JSON.stringify(revision?.tempo?.reps || []);
+    || JSON.stringify(repsDeMarcas(marcas).reps) !== JSON.stringify(revision?.tempo?.reps || []) || (!!ojoGuardado.datos && ojo !== ojoAntes);
   async function guardar() {
     if (ocupado) return;
     setOcupado(true);
     try {
       const { reps } = repsDeMarcas(marcas);
       await api.guardarRevision(video, { puntuacion: nota, checklist: puntos.filter((p) => p.e), tempo: reps.length ? { reps } : null });
+      if (ojoGuardado.datos && ojo !== ojoAntes) { await (await import('../../datos/api-referencia.js')).ponerOjo({ backend }, video, ojo); ojoGuardado.recargar(true); }
       aviso(revision?.corregido_el ? 'Corrección guardada' : `Corrección guardada: a ${primer} le llega un aviso`);
       await alGuardar?.();
     } catch (e) { aviso(e.message, 'error'); } finally { setOcupado(false); }
@@ -169,6 +178,16 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
         )}
       </div>
       <MarcarTempo video={video} marcas={marcas} setMarcas={setMarcas} />
+      {ojoGuardado.datos && (
+        <div class="campo" data-ojo-coach="">
+          <span class="etq" id={`ojo-${video.id}`}>{PREGUNTA_SOBRABAN}</span>
+          <div class="segmentos correccion-nota" role="group" aria-labelledby={`ojo-${video.id}`}>
+            {OPCIONES_SOBRABAN.map(([n, txt]) => <button key={n} type="button" aria-pressed={ojo === n ? 'true' : 'false'} onClick={() => setOjo(ojo === n ? null : n)}>{txt}</button>)}
+          </div>
+          <span class="ayuda">{primer} apuntó que le sobraban {textoSobraban(dichoDeSerie(video.serie))}. Verá las dos cifras, y la tuya afina cómo lee la app su esfuerzo. Es opcional.</span>
+          {sugerenciaOjo(repsDeMarcas(marcas).reps) && <span class="ayuda" data-ojo-sugerencia="" role="status">{sugerenciaOjo(repsDeMarcas(marcas).reps)}</span>}
+        </div>
+      )}
       <div class="fila-envolver">
         <button type="button" class="btn btn-primario" disabled={ocupado || !cambiado} onClick={guardar}><Icono n="hecho" /> {ocupado ? 'Guardando…' : 'Guardar la corrección'}</button>
         <ExportarFotograma video={video} nombreAtleta={primer} />
@@ -332,6 +351,10 @@ function ExportarFotograma({ video, nombreAtleta }) {
 // ---------------------------------------------------------------- el atleta
 function VerCorreccion({ video, revision }) {
   const corr = useCorrecciones(video.id);
+  // (4/12/2026, capítulo de esfuerzo, punto 18) las dos cifras: lo que apuntó él y lo que vio su coach
+  const { backend } = useApp();
+  const ojoVisto = useCarga(() => (puedeOjo(video) ? import('../../datos/api-referencia.js').then((m) => m.ojoDe(backend, video.sesion_ejercicio_id, video.serie.numero)).catch(() => null) : Promise.resolve(null)), [video.id, revision?.corregido_el || null]);
+  const dosCifras = ojoVisto.datos ? textoDosCifras(ojoVisto.datos.dicho, ojoVisto.datos.real) : '';
   const [tempo, setTempo] = useState(false);
   const [marcas, setMarcas] = useState([]);
   const rep = () => reproductorDe(video.id);
@@ -346,10 +369,13 @@ function VerCorreccion({ video, revision }) {
   const paraRepetir = puntosRepetir.length ? puntosRepetir : delCoach.slice(-2).map((c) => (c.texto.length > 120 ? `${c.texto.slice(0, 117)}…` : c.texto));
   return (
     <section class="correccion panel-pad pila-s" aria-label="La corrección de tu coach">
+      {/* las dos cifras, también si su coach solo ha dejado eso (sin nota ni puntos todavía) */}
+      {!r?.corregido_el && dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
       {r?.corregido_el && (
         <>
           <h3>La corrección de tu coach</h3>
           {r.puntuacion != null && <p class="correccion-nota-ver" data-nota={r.puntuacion}><span class="num nota-grande">{r.puntuacion}<span class="terciario">/5</span></span> <span class="peq">Técnica: {NOMBRE_PUNTUACION[r.puntuacion].toLowerCase()}</span></p>}
+          {dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
           {ps.length > 0 && (
             <>
               <p class="mini secundario">{res.bien} bien{res.mal ? `, ${res.mal} a corregir` : ''}{res.na ? `, ${res.na} no se ven` : ''}</p>

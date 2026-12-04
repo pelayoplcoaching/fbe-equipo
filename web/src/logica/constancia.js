@@ -135,9 +135,11 @@ export function planMinimoDe({ notas = [], hoy } = {}) {
 // Del lunes de esta semana al domingo de la siguiente
 export const fechasPlanMinimo = (hoy) => { const l = lunesDe(hoy); return { desde: l, hasta: sumarDias(l, PLAN_MINIMO.semanas * 7 - 1) }; };
 // En la sesión: lo principal, con 2 series (lo que ya está hecho no se quita)
+// (4/12/2026, capítulo de volumen, punto 12) con pocas series, cada una pesa más: se lo dice una línea
+export const LINEA_PLAN_MINIMO = 'Con pocas series, cada una cuenta más: acábalas cuando te sobre una o dos.';
 export const propuestaPlanMinimo = (pautas = []) => {
   const ps = principalesDe(pautas);
-  return ps.length ? { tipo: 'minima', ids: ps.map((e) => e.id), plan: true, texto: `Tu plan mínimo: lo principal (${ps.map((e) => (e?.ejercicio?.nombre || e?.nombre || 'Ejercicio').toLowerCase()).join(', ')}), con 2 series.` } : null;
+  return ps.length ? { tipo: 'minima', ids: ps.map((e) => e.id), plan: true, texto: `Tu plan mínimo: lo principal (${ps.map((e) => (e?.ejercicio?.nombre || e?.nombre || 'Ejercicio').toLowerCase()).join(', ')}), con 2 series. ${LINEA_PLAN_MINIMO}` } : null;
 };
 
 // ---------- C7: la revisión de la semana 6 (Lally 2010) ----------

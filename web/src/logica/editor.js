@@ -5,6 +5,8 @@ import { tieneDetalle, DESCANSO_TIPO } from './calculos.js';
 import { avisosSeleccion } from './seleccion.js';
 import { avisosTecnicas } from './tecnicas.js';
 import { avisosEsfuerzo, rpePartida } from './esfuerzo-editor.js';
+import { avisosProgresion } from './progresion-editor.js';
+import { avisosVolumen } from './volumen-editor.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -150,7 +152,8 @@ export const SALTO_AVISO_PCT = 20;
 // (3/12/2026, capitulo de seleccion) ejercicios: { id: ejercicio } (con su tipo y sus grupos): con ellos, los avisos de los
 // seis movimientos, los isquios sin curl, un aislamiento antes que su basico, el tras nuca y el abdominal con foco de volumen
 export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombres = {}, foco = null, saltoPct = SALTO_AVISO_PCT,
-  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null, atleta = null } = {}) {
+  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null, atleta = null, semanasAntes = [],
+  nivelVolumen = null, volumenObjetivo = null, focoAnterior = null, especiales = null } = {}) {
   const avisos = [];
   const di = (sesion, texto, pautaId = null) => avisos.push({ sesion: sesion?.nombre || '', texto, pautaId });
   if (!sesiones.length) { avisos.push({ sesion: '', texto: 'La semana no tiene ninguna sesión.', pautaId: null }); return avisos; }
@@ -195,6 +198,12 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   // (4/12/2026, capítulo de esfuerzo) el esfuerzo pautado: un básico entero a 9 o más, un pequeño a 6 o menos, un 10 antes
   // de la última serie y quien está empezando, a 9 o más con peso libre
   if (ejercicios) avisos.push(...avisosEsfuerzo({ sesiones, pautas, ejercicios, foco, experiencia, atleta }));
+  // (4/12/2026, capítulo de sobrecarga progresiva) un ejercicio que se cambia pronto, los básicos de quien empieza, cinco
+  // series en un ejercicio pequeño y menos de un minuto de descanso en uno grande
+  if (ejercicios) avisos.push(...avisosProgresion({ sesiones, pautas, ejercicios, semanasAntes, experiencia, atleta }));
+  // (4/12/2026, capítulo de volumen) un músculo por encima del máximo de su nivel, los isquiotibiales por encima de 15, un
+  // músculo por encima de 30 y un músculo que sube más de un 20 % de golpe
+  if (ejercicios) avisos.push(...avisosVolumen({ pautas: sesiones.flatMap((s) => pautas[s.id] || []), anteriores, ejercicios, nivel: nivelVolumen, objetivo: volumenObjetivo, foco, focoAnterior, especiales }));
   return avisos;
 }
 

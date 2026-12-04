@@ -13,6 +13,7 @@ import { encendido } from '../../logica/esencial-respuestas.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { TITULO_REFERENCIA, textoReferencia, PARA_QUE_REFERENCIA, trasReferencia } from '../../logica/calibracion.js';
 import * as R from '../../datos/api-referencia.js';
+import { lecturaConCoach } from '../../logica/referencia-coach.js';
 
 const leer = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento: puede volver a salir */ } };
@@ -25,7 +26,9 @@ const claveSesion = (atletaId, sesionId) => `fbe-referencia-sesion-${atletaId}-$
 export function useReferencia(sesionId, { previa = false } = {}) {
   const ctx = useApp();
   const { api, atleta, backend, propio, aviso } = ctx;
-  const activa = !!atleta?.id && !propio && esPorSuCuenta(atleta) && encendido('referencia', previa) && !!sesionId;
+  // (4/12/2026, punto 20) quien va con coach no tiene las automáticas: solo la que le pida su coach en la nota del ejercicio
+  const suCuenta = esPorSuCuenta(atleta);
+  const activa = !!atleta?.id && !propio && !!sesionId && (suCuenta ? encendido('referencia', previa) : true);
   const [ref, setRef] = useState(null);
   const [fase, setFase] = useState('propuesta');
   const [resultado, setResultado] = useState(null);
@@ -36,7 +39,7 @@ export function useReferencia(sesionId, { previa = false } = {}) {
     // lo ya decidido en esta sesión (aceptada, hecha o «Hoy no») se queda como estaba
     const guardada = leer(claveSesion(atleta.id, sesionId), null);
     if (guardada?.fase && guardada.ref) { setFase(guardada.fase); setRef(guardada.ref); return () => { vivo.current = false; }; }
-    R.paraSesion({ api, backend }, atleta, sesionId, { hoy: hoyISO(), estado: leer(claveEstado(atleta.id), {}) })
+    (suCuenta ? R.paraSesion({ api, backend }, atleta, sesionId, { hoy: hoyISO(), estado: leer(claveEstado(atleta.id), {}) }) : R.pedidaPorCoach({ api, backend }, atleta, sesionId))
       .then((x) => { if (vivo.current) { setRef(x); setFase('propuesta'); } })
       .catch(() => { /* sin esto, la sesión sigue igual */ });
     return () => { vivo.current = false; };
@@ -48,7 +51,8 @@ export function useReferencia(sesionId, { previa = false } = {}) {
     de: (pautaId) => (activa && ref && ref.pautaId === pautaId ? { ...ref, fase } : null),
     aceptar: () => recordar('aceptada'),
     rechazar: () => {
-      guardar(claveEstado(atleta.id), trasReferencia(leer(claveEstado(atleta.id), {}), { respuesta: 'no', hoy: hoyISO() }));
+      // (los tres «Hoy no» que la pausan son de las automáticas: la que pide su coach vuelve a salir mientras siga pedida)
+      if (suCuenta) guardar(claveEstado(atleta.id), trasReferencia(leer(claveEstado(atleta.id), {}), { respuesta: 'no', hoy: hoyISO() }));
       recordar('no');
     },
     // ¿esta serie es la de referencia? (la última del ejercicio elegido, ya aceptada)
@@ -62,9 +66,10 @@ export function useReferencia(sesionId, { previa = false } = {}) {
       const usuales = Number(antes?.reps) || Number(ref.usuales) || reps;
       try {
         const { fila, lectura } = await R.apuntar({ backend }, { atletaId: atleta.id, ejercicioId: ref.ejercicioId, sesionEjercicioId: pauta.id, numero, usuales, hechas: Math.max(reps, 1), dicho: ref.dicho ?? 2, nombre: ref.nombre });
-        guardar(claveEstado(atleta.id), trasReferencia(leer(claveEstado(atleta.id), {}), { respuesta: 'hecha', lectura, ejercicioId: ref.ejercicioId, hoy: hoyISO() }));
+        if (suCuenta) guardar(claveEstado(atleta.id), trasReferencia(leer(claveEstado(atleta.id), {}), { respuesta: 'hecha', lectura, ejercicioId: ref.ejercicioId, hoy: hoyISO() }));
         recordar('hecha');
-        if (vivo.current && lectura) setResultado({ lectura, fila, nombre: ref.nombre });
+        // (con coach, la app no propone subir ni recalcula: se lo dice y lo ve su coach en su revisión)
+        if (vivo.current && lectura) setResultado({ lectura: suCuenta ? lectura : lecturaConCoach(lectura), fila, nombre: ref.nombre });
         return lectura;
       } catch (e) { if (!/duplicate|duplicad|23505/i.test(`${e?.message || ''}`)) aviso?.(e.message, 'error'); return null; }
     },
@@ -85,7 +90,7 @@ export function TarjetaReferencia({ r, alAceptar, alRechazar }) {
     <section class="panel panel-pad pila-s" aria-label={TITULO_REFERENCIA}>
       <Arte id="esencial-serie-referencia" tamanos="(min-width: 640px) 520px, 88vw" />
       <strong>{TITULO_REFERENCIA}</strong>
-      <span>{textoReferencia({ ejercicio: r.nombre, reps: r.usuales })}</span>
+      <span>{textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: !!r.coach })}</span>
       <span class="peq secundario">{PARA_QUE_REFERENCIA}</span>
       <div class="fila-envolver">
         <button type="button" class="btn btn-peq btn-primario" onClick={alAceptar}>Vale</button>

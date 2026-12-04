@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, useUnaVez } from '../comunes.jsx';
 import { borradorRevision } from '../../logica/cierre.js';
+import { BloqueEsfuerzo } from './EsfuerzoSemana.jsx';
 import { sumarDias, fmtConDia } from '../../logica/fechas.js';
 import { num, NOMBRE_ZONA } from '../../logica/calculos.js';
 import { lineasCheckin, pautadoFrenteAHecho, extraParaBorrador, conFrase, sinFrase, insertarFrase, conNombre, textoCorto, TONOS, tonoDe, conTono, proximoLunesALas, citaDe } from '../../logica/revision.js';
@@ -68,14 +69,7 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
         )}
         {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de la semana: cómo se reparten sus series y, si las hay,
             las señales de que puede estar quedándose corto. Solo se enseña */}
-        {x.esfuerzo && (
-          <div class="pila-xs" data-rev-esfuerzo="">
-            <span class="peq secundario">Esfuerzo de la semana</span>
-            {x.esfuerzo.texto && <p class="peq" data-rev-reparto="">{x.esfuerzo.texto}</p>}
-            {x.esfuerzo.calibracion && <p class="fila-envolver"><span class={`chip ${x.esfuerzo.calibracion.clave === 'bien' ? 'ok' : 'aviso'}`} data-rev-calibracion="">{x.esfuerzo.calibracion.texto}</span></p>}
-            {x.esfuerzo.senales.length > 0 && <ul class="rev-comentarios">{x.esfuerzo.senales.map((t) => <li key={t} data-rev-senal=""><span>{t}</span></li>)}</ul>}
-          </div>
-        )}
+        <BloqueEsfuerzo e={x.esfuerzo} />
       </section>
 
       {x.carrera && (

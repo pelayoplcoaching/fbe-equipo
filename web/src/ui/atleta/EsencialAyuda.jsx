@@ -20,6 +20,7 @@ import { hitoDe } from '../../logica/esencial-cerca.js';
 import { progresionesDeSemana, destinoEntre, claveAhoraNo, ahoraNoVigente } from '../../logica/progresiones.js';
 import { atascosDeSemana, textoAtasco, alternativaAtasco, claveAtascoNo } from '../../logica/seleccion.js';
 import { pasosDeSemana, claveVale, enLento, TITULO_PASO, BOTONES_PASO, NOTA_LENTO } from '../../logica/arbol.js';
+import { BOTONES_VOLUMEN, BOTONES_TECNICA, DICHO_DEJAR, DICHO_SABE, claveMenos, claveTecnica, dejarComoEsta } from '../../logica/arbol-volumen.js';
 import { cargaDe } from '../../logica/zonas-ejercicio.js';
 import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
 import * as datos from '../../datos/api-esencial.js';
@@ -448,27 +449,69 @@ function SiguientePaso({ filas = [] }) {
 // Con el árbol, un ejercicio atascado no va directo a la bajada ni al cambio: dos semanas bajando despacio, después (si
 // está encendido) dos con una serie más, la bajada del 10 % y, por último, cambiarlo. Aquí, la tarjeta del paso que empieza
 // esta semana, con sus dos salidas: «Vale» (visto) y «Prefiero cambiarlo» (le ofrece ya el cambio, como al final).
+// (4/12/2026, capítulo de volumen) Antes de bajar más despacio, la pregunta («¿lo haces igual cada semana?»): «Sí, siempre
+// igual» se guarda y esa semana ya no baja más despacio (la siguiente, el paso que toque); «No siempre», se guarda y sigue
+// con su tarjeta. Y la de «una serie menos» lleva «Prefiero dejarlo como está»: vuelve a sus series la semana siguiente.
 function Atascos({ filas = [], inicio = '' }) {
-  const { atleta } = useApp();
+  const { atleta, backend, aviso } = useApp();
   const [vale, setVale] = useState({});
   const [quiere, setQuiere] = useState([]);
-  const pasos = pasosDeSemana(filas).filter((x) => !quiere.includes(x.ejercicio_id));
+  const [dicho, setDicho] = useState({});     // id → 'si' | 'no' (lo que acaba de contestar a la pregunta)
+  const [fuera, setFuera] = useState([]);     // los que ha dejado como estaban
+  const [ocupado, una] = useUnaVez();
+  const pasos = pasosDeSemana(filas).filter((x) => !quiere.includes(x.ejercicio_id) && !fuera.includes(x.ejercicio_id));
   const visto = (x) => !!vale[x.ejercicio_id] || (!!inicio && leer(claveVale(atleta.id, x.ejercicio_id)) === inicio);
   const ok = (x) => { guardar(claveVale(atleta.id, x.ejercicio_id), inicio); setVale((v) => ({ ...v, [x.ejercicio_id]: true })); };
+  const contestar = (x, si) => una(async () => {
+    try {
+      const R = await import('../../datos/api-arbol.js');
+      await R.guardarArbol(backend, atleta.id, claveTecnica(x.ejercicio_id), { si, fecha: inicio || hoyISO() });
+      if (si) {
+        const e = (await R.estadosArbol(backend, atleta.id, 'atasco'))[R.claveAtasco(x.ejercicio_id)];
+        if (e) await R.guardarArbol(backend, atleta.id, R.claveAtasco(x.ejercicio_id), { ...e, sabe: true });
+      }
+      setDicho((d) => ({ ...d, [x.ejercicio_id]: si ? 'si' : 'no' }));
+    } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
+  });
+  const dejar = (x) => una(async () => {
+    try {
+      const R = await import('../../datos/api-arbol.js');
+      const e = (await R.estadosArbol(backend, atleta.id, 'menos'))[claveMenos(x.ejercicio_id)];
+      await R.guardarArbol(backend, atleta.id, claveMenos(x.ejercicio_id), dejarComoEsta(e, inicio || hoyISO()));
+      setFuera((f) => [...f, x.ejercicio_id]);
+      aviso(DICHO_DEJAR);
+    } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
+  });
   return (
     <>
-      {pasos.map((x) => (
-        <section key={x.ejercicio_id} class="ayu-grupo ayu-paso" aria-label={TITULO_PASO(x.nombre)} data-paso={x.paso}>
-          <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="igual"><Icono n="reiniciar" width="18" height="18" /></span>{TITULO_PASO(x.nombre)}</h4>
-          <p class="peq">{x.texto}</p>
-          {!visto(x) && (
-            <span class="fila-envolver ayu-paso-b">
-              <button type="button" class="btn btn-peq" onClick={() => ok(x)}>{BOTONES_PASO[0]}</button>
-              {x.cambiable && <button type="button" class="btn btn-peq btn-texto" onClick={() => setQuiere((q) => [...q, x.ejercicio_id])}>{BOTONES_PASO[1]}</button>}
-            </span>
-          )}
-        </section>
-      ))}
+      {pasos.map((x) => {
+        const pregunta = x.pregunta && !dicho[x.ejercicio_id] ? x.pregunta : null;
+        return (
+          <section key={x.ejercicio_id} class="ayu-grupo ayu-paso" aria-label={TITULO_PASO(x.nombre)} data-paso={x.paso}>
+            <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="igual"><Icono n="reiniciar" width="18" height="18" /></span>{TITULO_PASO(x.nombre)}</h4>
+            {pregunta ? (
+              <>
+                <p class="peq" data-paso-pregunta="">{pregunta}</p>
+                <span class="fila-envolver ayu-paso-b">
+                  <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => contestar(x, true)}>{BOTONES_TECNICA[0]}</button>
+                  <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => contestar(x, false)}>{BOTONES_TECNICA[1]}</button>
+                </span>
+              </>
+            ) : dicho[x.ejercicio_id] === 'si' ? <p class="peq" data-paso-sabe="">{DICHO_SABE}</p> : (
+              <>
+                <p class="peq">{x.texto}</p>
+                {!visto(x) && (
+                  <span class="fila-envolver ayu-paso-b">
+                    <button type="button" class="btn btn-peq" onClick={() => ok(x)}>{x.dejable ? BOTONES_VOLUMEN[0] : BOTONES_PASO[0]}</button>
+                    {x.cambiable && <button type="button" class="btn btn-peq btn-texto" onClick={() => setQuiere((q) => [...q, x.ejercicio_id])}>{BOTONES_PASO[1]}</button>}
+                    {x.dejable && <button type="button" class="btn btn-peq btn-texto" disabled={ocupado} onClick={() => dejar(x)}>{BOTONES_VOLUMEN[1]}</button>}
+                  </span>
+                )}
+              </>
+            )}
+          </section>
+        );
+      })}
       <AtascoUno filas={filas} tambien={quiere} />
     </>
   );

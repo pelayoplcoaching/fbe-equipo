@@ -25,6 +25,8 @@ import { VerArchivo } from '../Archivos.jsx';
 import { num, signo, ESCALAS, NOMBRE_ZONA, ESTADOS_OBJETIVO, NOMBRE_ESTADO_OBJETIVO, GRUPOS } from '../../logica/calculos.js';
 import { rangoVolumenNivel, rangoNivel, limpiarObjetivoNivel, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
 import { useNivelVolumen } from './nivel-volumen.js';
+import { EspecialesFicha } from './Especializar.jsx';
+import { EsfuerzoSemanaFicha } from './EsfuerzoSemana.jsx';
 import { fmtConDia, fmtCorta, hoyISO, lunesDe, sumarDias, rangoSemana, aISO, hace } from '../../logica/fechas.js';
 import { escribirPendiente, MAX_PENDIENTE } from '../../logica/radar/pendientes.js';
 import { pendienteHecho, contactoDeAtleta } from '../../datos/radar.js';
@@ -332,7 +334,9 @@ function VolumenObjetivo({ atleta, alGuardar }) {
         <p class="peq secundario">{propios.length
           ? `Rangos propios en ${propios.map((g) => GRUPOS.find(([x]) => x === g)?.[1].toLowerCase()).filter(Boolean).join(', ')}; el resto, los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}).`
           : `Los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}): por ejemplo, espalda de ${rangoNivel('espalda', nivelVol).join(' a ')} series semanales, pectoral de ${rangoNivel('pectoral', nivelVol).join(' a ')} y bíceps de ${rangoNivel('biceps', nivelVol).join(' a ')} directas.`}</p>
-      ) : (
+      ) : null}
+      {!abierto && <EspecialesFicha atleta={atleta} />}
+      {!abierto ? null : (
         <div class="panel panel-pad pila">
           <span class="peq secundario">Mínimo y máximo de series semanales por músculo</span>
           <div class="rejilla-volumen">
@@ -398,6 +402,8 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
       <ProtocolosCoach atleta={atleta} />
       <div id="seg-a-progreso" class="seg-apartado"><Reserva id="seg-progreso"><VistaProgreso key={versionVol} atletaId={atleta.id} esCoach entrenamiento={entrena} /></Reserva></div>
       {entrena && <div id="seg-a-carga" class="seg-apartado"><Reserva id="seg-carga"><CargaEntreno atletaId={atleta.id} /></Reserva></div>}
+      {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de su semana en curso: reparto, calibración, señales y referencias */}
+      {entrena && <Reserva id="seg-esfuerzo"><EsfuerzoSemanaFicha atleta={atleta} /></Reserva>}
       {conEntrenamiento(atleta) && <Reserva id="seg-volumen"><VolumenObjetivo atleta={atleta} alGuardar={() => { setVersionVol((v) => v + 1); recargarFicha?.(); }} /></Reserva>}
       <Reserva id="seg-checkin" cargando={preguntas.cargando && !preguntas.datos}><CheckinAMedida atleta={atleta} preguntas={preguntas} checkins={lista} recargarFicha={recargarFicha} /></Reserva>
       <section class="seccion seg-apartado" id="seg-a-checkins">
