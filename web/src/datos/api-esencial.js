@@ -299,7 +299,10 @@ export async function revision(api, b, atletaId, { semanaId = null, sesionId = n
     });
   });
   const ss = dBase.sesiones?.[base.id] || [];
-  return { ...comun, tipo, semana: r.semana, hechas: ss.filter((s) => s.completada).length, total: ss.length, porque };
+  // (4/12/2026, capítulo de distribución y frecuencia, punto 7) las cuatro luces de la semana hecha (no en las de «Primeras
+  // 4 semanas», que van suaves a propósito, ni en una descarga)
+  const luces = tipo === 'siguiente' && r.semana === 'normal' ? await import('./api-luces.js').then((L) => L.lucesDeSemana({ api }, atletaId, dBase, base, ejercicios, atleta, { hoy: '9999-12-31' })).catch(() => null) : null;   // (su semana ya está cerrada, aunque la cerrara antes del domingo)
+  return { ...comun, tipo, semana: r.semana, hechas: ss.filter((s) => s.completada).length, total: ss.length, porque, luces };
 }
 
 // «Tu sesión, en claro»: lo que el motor lee de cada ejercicio de esa sesión (los hechos de su semana, solo los suyos).

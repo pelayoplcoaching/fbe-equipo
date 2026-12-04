@@ -20,6 +20,7 @@ import { hitoDe } from '../../logica/esencial-cerca.js';
 import { progresionesDeSemana, destinoEntre, claveAhoraNo, ahoraNoVigente } from '../../logica/progresiones.js';
 import { atascosDeSemana, textoAtasco, alternativaAtasco, claveAtascoNo } from '../../logica/seleccion.js';
 import { pasosDeSemana, claveVale, enLento, TITULO_PASO, BOTONES_PASO, NOTA_LENTO } from '../../logica/arbol.js';
+import { TITULO_LUCES, ORDEN_LUCES, NOMBRE_LUZ } from '../../logica/luces.js';
 import { BOTONES_VOLUMEN, BOTONES_TECNICA, DICHO_DEJAR, DICHO_SABE, claveMenos, claveTecnica, dejarComoEsta } from '../../logica/arbol-volumen.js';
 import { cargaDe } from '../../logica/zonas-ejercicio.js';
 import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
@@ -345,6 +346,7 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
               {v.limite && <p class="peq secundario" data-rev-limite>{v.limite}</p>}
             </header>
             {r.tipo === 'primera' && <p class="peq">Es tu primera semana con esta rutina, así que no hay semana anterior con la que comparar. Los kilos que veas puestos salen de lo último que hiciste en ese ejercicio; donde no haya, busca tu peso como el primer día. La semana que viene, aquí tendrás qué cambia y por qué.</p>}
+            {r.luces && <Luces r={r.luces} />}
             {momento && <aside class="ayu-momento"><strong class="peq">{momento[0]}</strong><span class="peq">{momento[1]}</span></aside>}
             {GRUPOS.map(([g, titulo, icono]) => v[g].length > 0 && (
               <section key={g} class="ayu-grupo" data-g={g} aria-label={g === 'otras' ? tituloOtras(r) : titulo}>
@@ -441,6 +443,21 @@ function SiguientePaso({ filas = [] }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+// ---------- (4/12/2026, capítulo de distribución y frecuencia, punto 7) «Tu semana, en cuatro luces» ----------
+// Constancia, recuperación, esfuerzo y series de la semana hecha: verdes o ámbar (no hay rojo, ni nota), y una sola frase:
+// lo primero que arreglar. El color nunca va solo: cada luz dice «bien» o «a mejorar» a quien no ve el color.
+function Luces({ r }) {
+  return (
+    <section class="ayu-grupo ayu-luces" aria-label={TITULO_LUCES} data-luces={ORDEN_LUCES.map((k) => r.luces[k][0]).join('')}>
+      <h4 class="ayu-grupo-t">{TITULO_LUCES}</h4>
+      <p class="fila-envolver">
+        {ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`} data-luz={k}>{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}
+      </p>
+      <p class="peq" data-luces-frase="">{r.frase}</p>
     </section>
   );
 }

@@ -38,5 +38,46 @@ console.log('El recomendador (decisión A)');
   check(AVISO_MUCHOS_DIAS === 'Al empezar, con dos o tres días se progresa muy bien. Deja esta para más adelante.' && AVISO_CUERPO_ENTERO === 'Entrenar todo el cuerpo tantos días pide experiencia. Antes, prueba torso y pierna de cuatro días.' && PORQUE_DESCANSO === 'Con un día de descanso entre sesiones, para recuperarte bien', 'las frases aprobadas');
 }
 
+console.log('Las cuatro luces, en su revisión de la semana (con la demo)');
+{
+  const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
+  const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
+  const { crearApi } = await import('../web/src/datos/api.js');
+  const { hoyISO, sumarDias } = await import('../web/src/logica/fechas.js');
+  const E = await import('../web/src/datos/api-esencial.js');
+  const bd = crearBackendMemoria({ semilla: () => semillaDemo(sumarDias(hoyISO(), -91), { esencial: true }), persistir: false });
+  const api = crearApi(bd);
+  await bd.auth.entrar('tomas@fbe.demo', 'demo');
+  const yo = (await bd.select('atletas', { eq: { email: 'tomas@fbe.demo' } }))[0];
+  const ultima = async () => { const pr = await api.programa(yo.id); return { pr, w: [...pr.semanas].sort((a, b) => b.numero - a.numero || String(b.fecha_inicio).localeCompare(String(a.fecha_inicio)))[0] }; };
+  // hace la semana: todas las sesiones o solo la primera; rpe: el esfuerzo que apunta
+  async function semana({ solo = null, rpe = 9, cara = 'bien' } = {}) {
+    const { pr, w } = await ultima();
+    const ss = pr.sesiones[w.id] || [];
+    for (const s of ss.slice(0, solo ?? ss.length)) {
+      const d = await api.sesion(s.id, yo.id);
+      await api.guardarPreparacion(s.id, { cara });
+      for (const e of d.ejercicios) for (let n = 1; n <= e.series; n++) await api.guardarSerie({ sesion_ejercicio_id: e.id, numero: n, kg: e.ejercicio.por_tiempo ? null : Number(e.carga_sugerida_kg) || 20, reps: e.ejercicio.por_tiempo ? 30 : e.reps_min, rpe: e.ejercicio.por_tiempo ? null : rpe }, yo.id);
+      await api.marcarSesion(s.id, { completada: true, fecha_realizada: sumarDias(w.fecha_inicio, 1) });
+    }
+    const hoy = sumarDias(w.fecha_inicio, 7);
+    await api.prepararSemanaEsencial(yo.id, { hoy });
+    return { hoy, sesiones: ss.length };
+  }
+  let s = await semana();   // (la última de «Primeras 4 semanas»)
+  let rev = await E.revision(api, bd, yo.id, { hoy: s.hoy });
+  check(rev && rev.luces == null, 'tras «Primeras 4 semanas» no hay luces: van suaves a propósito');
+  s = await semana();
+  rev = await E.revision(api, bd, yo.id, { hoy: s.hoy });
+  check(rev?.luces && Object.keys(rev.luces.luces).join() === 'constancia,recuperacion,esfuerzo,series' && rev.luces.luces.constancia === 'verde' && rev.luces.luces.recuperacion === 'verde' && rev.luces.luces.esfuerzo === 'verde',
+    `con la semana entera, llegando bien y apretando: constancia, recuperación y esfuerzo en verde [${rev?.luces ? JSON.stringify(rev.luces.luces) : rev?.luces}]`);
+  s = await semana({ cara: 'mal', rpe: 5 });
+  rev = await E.revision(api, bd, yo.id, { hoy: s.hoy });
+  check(rev?.luces?.luces.recuperacion === 'ambar' && rev.luces.luces.esfuerzo === 'ambar' && rev.luces.primera === 'recuperacion' && rev.luces.frase === 'Estás llegando justo a tus sesiones. Antes que añadir nada: dormir y comer bien.', 'llegando mal y lejos del límite: dos en ámbar, y la frase de la primera');
+  s = await semana({ solo: 1 });
+  rev = await E.revision(api, bd, yo.id, { hoy: s.hoy });
+  check(s.sesiones >= 2 && rev?.luces?.primera === 'constancia' && rev.luces.frase === `Lo primero, venir: esta semana hiciste 1 de tus ${s.sesiones} sesiones.`, 'si falla sesiones, lo primero es la constancia');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);
