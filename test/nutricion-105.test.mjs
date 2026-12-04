@@ -36,7 +36,7 @@ const priv = (await db.query(`select has_function_privilege('anon', 'public.nutr
   has_function_privilege('anon', 'public.nutricion_revision(jsonb, uuid)', 'execute') a2, has_function_privilege('anon', 'public.nutricion_salud_valida(jsonb)', 'execute') a3,
   has_function_privilege('authenticated', 'public.nutricion_plan_motor(jsonb, uuid)', 'execute') u1, has_function_privilege('authenticated', 'public.nutricion_salud_valida(jsonb)', 'execute') u3,
   has_function_privilege('authenticated', 'fbe_privado.nutricion_plan_calcular(jsonb)', 'execute') u4, (select max(numero) from fbe_migraciones) n`)).rows[0];
-check(!priv.a1 && !priv.a2 && !priv.a3 && priv.u1 && priv.u3 && !priv.u4 && Number(priv.n) === 105, 'sin sesión, nada; el cálculo, solo por dentro; la base queda en la 105');
+check(!priv.a1 && !priv.a2 && !priv.a3 && priv.u1 && priv.u3 && !priv.u4 && Number(priv.n) === Math.max(105, ...despues105), 'sin sesión, nada; el cálculo, solo por dentro; la base queda en la última migración (la 105 o la que hubiera después)');
 
 console.log('\nEl cálculo de la base es el de la app (planMotor)');
 {
