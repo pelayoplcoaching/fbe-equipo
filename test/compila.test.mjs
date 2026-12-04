@@ -111,8 +111,10 @@ import { readFileSync } from 'node:fs';
 // (y los estilos, 931 KB y 165 comprimido, el 4/12/2026, con el capítulo de distribución y frecuencia: no hay estilos
 // nuevos, pero unas diez reglas que iban con su pantalla (unos 900 bytes: la escalera de marcas, el radar, la revisión)
 // pasan a las comunes porque su código se reparte ahora en más trozos)
+// (y 1785 KB, el 4/12/2026, con el mismo capítulo: «Empezar por la sesión que se saltó» va en Hoy, que se abre al
+// arrancar, y tiene que pintarse a la primera para que la pantalla no se mueva; unos 800 bytes. Comprimido, igual)
 const PRESUPUESTO = {
-  js: { crudo: 1784, gz: 610 },
+  js: { crudo: 1785, gz: 610 },
   css: { crudo: 931, gz: 165 },
 };
 

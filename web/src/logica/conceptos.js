@@ -336,7 +336,7 @@ export const FICHAS = [
       { imagen: 'concepto-reparto-dias', texto: 'Al empezar, con dos o tres días de cuerpo entero se progresa muy bien. Si quieres más, cuatro de torso y pierna. Cinco o seis solo hacen falta cuando llevas años y necesitas más series de las que caben.' },
     ],
     porque: { imagen: 'concepto-reparto-balanza', texto: 'En un análisis de 25 estudios, entrenar un músculo una vez o varias a la semana dio el mismo crecimiento cuando las series eran las mismas. En otro, de 14 estudios con 392 personas, las rutinas de cuerpo entero y las divididas dieron la misma fuerza y el mismo músculo. Con más días, lo que cambia es que el trabajo cabe mejor.' },
-    pregunta: { imagen: 'concepto-reparto-saltado', p: 'Me he saltado un día: ¿se me descuadra la semana?', r: 'No. Al músculo le da igual que sea lunes o jueves. Sigue con la sesión que tocaba y deja la última para la semana siguiente.' },
+    pregunta: { imagen: 'concepto-reparto-saltado', p: 'Me he saltado un día: ¿se me descuadra la semana?', r: 'No. Al músculo le da igual que sea lunes o jueves. Sigue con la sesión que tocaba y deja la última para la semana siguiente: la app te propondrá empezar por ella.' },
     fuentes: ['schoenfeld2019', 'ramoscampo2024'],
   },
   {
