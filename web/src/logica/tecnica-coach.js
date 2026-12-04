@@ -81,7 +81,7 @@ export const textoCaida = (atleta, x) => `${atleta} usa técnicas en ${String(NO
 // las repeticiones con él, sin superar la de hace dos semanas), sin técnica pautada, en alguien que entrena desde hace más de
 // un año. Sugerencia para el coach: la app no la pone. series: las de las tres últimas semanas; pautas: { id: { ejercicio_id,
 // notas_coach } }; ejercicios: { id: ejercicio } → [{ ejercicio }] (como mucho dos)
-const TEC = /Técnica \(última serie\)/;
+const TEC = /T\u00e9cnica \(\u00faltima serie\)/;
 const marcaSemana = (ss) => {
   const xs = (ss || []).filter(hecha);
   if (!xs.length) return null;

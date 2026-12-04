@@ -31,7 +31,7 @@ export function tecnicaArbol(ej) {
 // última serie del último ejercicio pequeño o de máquina de ese músculo (la pone el coach con su selector; la app no cambia
 // nada). Si ya hay una técnica en ese músculo, nada. pautas: las de la semana (en su orden); ejercicios: { id: ejercicio }
 // → { ejercicio, tecnica } | null
-const TEC_NOTA = /Técnica \(última serie\)/;
+const TEC_NOTA = /T\u00e9cnica \(\u00faltima serie\)/;
 export function tecnicaEspecial(grupo, pautas = [], ejercicios = {}) {
   const suyas = (pautas || []).filter((p) => (ejercicios[p.ejercicio_id]?.grupos_musculares || [])[0] === grupo);
   if (!suyas.length || suyas.some((p) => TEC_NOTA.test(String(p.notas_coach || '')))) return null;
