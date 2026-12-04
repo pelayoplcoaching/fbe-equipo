@@ -19,6 +19,7 @@ import { cuentaSerie, esGrande } from '../../logica/volumen.js';
 import { valeParaReferencia } from '../../logica/calibracion.js';
 import { consejoPreparacion } from '../../logica/preparacion.js';
 import { datoReparto } from '../../logica/reparto.js';
+import { semanasSinDescarga, avisoDescarga, textoSinDescarga } from '../../logica/periodo-equipo.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
   leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
@@ -219,6 +220,12 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
       {r.semana.motivo && r.semana.tipo !== 'normal' && !otra && (
         <p class="nota-coach" role="note"><Icono n="diana" /><span><strong>{{ descarga: 'Semana de descarga', vuelta: 'Vuelta tras un parón', repetir: 'Semana a medias: se repite', mantenimiento: 'Mantenimiento' }[r.semana.tipo]}.</strong> {r.semana.motivo}.</span></p>
       )}
+      {/* (4/12/2026, capítulo de periodización, punto 12) la cuenta, siempre a la vista, y el aviso con muchas semanas y alguna señal */}
+      {(() => {
+        const sd = semanasSinDescarga(d, base);
+        const av = r.semana.tipo !== 'descarga' ? avisoDescarga({ semanas: sd, senales: r.descarga.fatiga || [], nivel: atleta?.nivel ?? null, atleta: String(atleta?.nombre || '').trim().split(/\s+/)[0] || 'El atleta' }) : null;
+        return sd ? <p class="mini secundario" data-sin-descarga="">{textoSinDescarga(sd)}{av && <><br /><span class="chip aviso" data-aviso-descarga="">{av}</span></>}</p> : null;
+      })()}
       {r.descarga.propuesta && (
         <div class="nota-coach" role="note"><Icono n="diana" />
           <div class="pila-s">

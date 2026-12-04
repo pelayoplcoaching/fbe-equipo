@@ -8136,7 +8136,11 @@ export function crearApi(backend, opciones = {}) {
       // El nombre de cada ejercicio, para el salto de carga (barra, mancuernas, máquina)
       const todas = sesiones.length ? await b.select('sesion_ejercicios', { in: { sesion_id: sesiones.map((x) => x.id) }, cols: 'ejercicio_id' }) : [];
       const ids = unicos(todas.map((x) => x.ejercicio_id));
-      const nombres = ids.length ? Object.fromEntries((await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre' })).map((e) => [e.id, e.nombre])) : {};
+      const ejsCopia = ids.length ? Object.fromEntries((await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre,tipo' })).map((e) => [e.id, e])) : {};
+      const nombres = Object.fromEntries(Object.values(ejsCopia).map((e) => [e.id, e.nombre]));
+      // (4/12/2026, capítulo de periodización, punto 10) con una de las progresiones del bloque de un toque, la suya
+      const tipoProg = progresion.tipo || null;
+      const { pautaSiguiente } = tipoProg ? await import('../logica/bloque-toque.js') : {};
       const paresMusica = [];  // (072) la música de cada sesión, con ella
       for (const s of sesiones) {
         if (sinCarrera && esCarrera(s)) continue;
@@ -8148,7 +8152,8 @@ export function crearApi(backend, opciones = {}) {
           // (series_detalle solo si la base lo tiene: sin la 024, la fila no trae la columna y no se manda)
           const campos = Object.fromEntries(CAMPOS_SE.filter((c) => c !== 'series_detalle' || c in p).map((c) => [c, p[c] ?? null]));
           // (v0.186) los ejercicios con candado pasan tal cual: ni progresan ni se descargan
-          const f = fijos.has(p.ejercicio_id) ? campos : progresarPauta(campos, opciones, { nombre: nombres[p.ejercicio_id] || '', descarga });
+          const f = fijos.has(p.ejercicio_id) ? campos : tipoProg ? pautaSiguiente(campos, { tipo: tipoProg, paso: progresion.paso || 1, ejercicio: ejsCopia[p.ejercicio_id] || {}, descarga })
+            : progresarPauta(campos, opciones, { nombre: nombres[p.ejercicio_id] || '', descarga });
           f.sesion_id = copiaSesion.id;
           return f;
         }));
@@ -8182,13 +8187,14 @@ export function crearApi(backend, opciones = {}) {
       });
     },
     // Preparar varias semanas de un golpe (el mes): cada una sale de la anterior con su progresión, en borrador.
-    // opciones: { n: 1-4, kg, rpe, rir, reps, descargaUltima }. Devuelve las semanas nuevas, en orden.
+    // opciones: { n: 1-4, kg, rpe, rir, reps, descargaUltima, tipo (una progresión del bloque de un toque) }. Devuelve las
+    // semanas nuevas, en orden.
     async prepararSemanas(semanaId, { n = 1, descargaUltima = false, ...progresion } = {}) {
       const total = Math.max(1, Math.min(4, Math.round(Number(n) || 1)));
       const nuevas = [];
       let origen = semanaId;
       for (let i = 1; i <= total; i++) {
-        const nueva = await api.duplicarSemana(origen, { ...progresion, descarga: descargaUltima && i === total });
+        const nueva = await api.duplicarSemana(origen, { ...progresion, paso: i, descarga: descargaUltima && i === total });
         nuevas.push(nueva);
         origen = nueva.id;
       }

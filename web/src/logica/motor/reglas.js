@@ -18,7 +18,8 @@ export const MODELOS_DISPONIBLES = ['por_serie', 'top_set', 'doble', 'triple', '
 export const MODELO_BASE = 'por_serie';
 
 export const CRITERIOS_SUBIDA = ['todas', 'todas_menos_una', 'primera', 'suma'];
-export const TIPOS_DESCARGA = ['fbe', 'ligera', 'volumen', 'intensidad', 'tecnica'];
+// (4/12/2026, capítulo de periodización, punto 13) y «a su aire»: una serie menos, RPE 6-7 y el peso lo elige el atleta
+export const TIPOS_DESCARGA = ['fbe', 'ligera', 'volumen', 'intensidad', 'tecnica', 'aire'];
 
 export const REGLAS_FBE = Object.freeze({
   // Modelo de partida según el tipo de ejercicio; `modelo` (a nivel de ejercicio) manda sobre los dos
