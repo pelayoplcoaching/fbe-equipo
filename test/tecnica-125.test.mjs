@@ -21,7 +21,7 @@ await db.exec(superusuario);
 check(Number((await db.query('select count(*) n from fbe_migraciones where numero = 125')).rows[0].n) === 1, 'queda apuntada');
 await db.exec(readFileSync(new URL('../supabase/migraciones/125_tecnica_series.sql', import.meta.url), 'utf8'));
 check(Number((await db.query(`select count(*) n from information_schema.columns where table_name = 'series' and column_name in ('tecnica', 'reps_extra')`)).rows[0].n) === 2, 'repetirla no rompe nada (sus dos columnas)');
-check(MIGRACION_ULTIMA === 125 && JSON.stringify(migracionesQueFaltan(123).faltan) === JSON.stringify(['125']), 'la app la pide, y a quien va por la 123 solo le falta la 125 (no hay 124)');
+check(MIGRACION_ULTIMA >= 125 && migracionesQueFaltan(123).faltan[0] === '125', 'la app la pide, y a quien va por la 123 le falta desde la 125 (no hay 124)');
 
 await db.query(`insert into ejercicios (nombre, grupos_musculares, tipo) values ('Curl femoral', '{isquiotibiales}', '{aislamiento}')`);
 const ej = (await db.query(`select id from ejercicios where nombre = 'Curl femoral'`)).rows[0].id;

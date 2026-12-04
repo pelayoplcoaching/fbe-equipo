@@ -3,6 +3,8 @@
 //   · Pelayo, en el editor de Ana: «Preparar las siguientes» con «Repeticiones a la baja» (bajo «Para avanzados»): así
 //     quedaría cada semana (8, 6, 4…) y «Acabar en descarga»; sin crear nada;
 //   · «Programar según FBE»: «N semanas sin descarga»;
+//   · (entrega 3) el plan del año en Programa: vacío con su imagen, los siete planes, «Fuerza y músculo» con sus cuatro fases
+//     y la fecha clave («Faltan N semanas para el campeonato.»);
 //   · sin errores de consola, sin desbordes y sin fallos de accesibilidad.
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -98,6 +100,33 @@ export async function probarPeriodizacion2({ navegador, check, base = 'http://lo
       await revisar('Programar según FBE, las semanas sin descarga');
       await p.keyboard.press('Escape');
     } else check(true, '(esta semana de la demo no tiene «Programar según FBE»: la cuenta se prueba en test/periodizacion-equipo.test.mjs)');
+
+    // (entrega 3) el plan del año, arriba en Programa: vacío, con su imagen; «Empezar con un plan» y la fecha clave
+    const plan = p.locator('[data-plan-anual]');
+    check(await plan.waitFor({ timeout: 10000 }).then(() => true).catch(() => false) && (await plan.locator('img').count()) === 1
+      && await plan.getByRole('button', { name: 'Empezar con un plan' }).count() === 1, 'en Programa, «Plan del año»: vacío, con su imagen y «Empezar con un plan»');
+    await plan.getByRole('button', { name: 'Empezar con un plan' }).click();
+    const hp = p.getByRole('dialog', { name: 'Empezar con un plan' });
+    await hp.waitFor();
+    check((await hp.locator('#pp-plan option').allTextContents()).join(' | ') === 'Físico, con una fecha | Fuerza máxima, con una fecha | Fuerza y músculo | Músculo y resistencia | Un grupo rezagado | Una fecha a seis meses | Una temporada con menos tiempo',
+      'los siete planes de partida');
+    await hp.locator('#pp-plan').selectOption('fuerza-musculo');
+    check(await hp.locator('.plan-previa .plan-fase').count() === 4, '«Fuerza y músculo»: así quedarían sus cuatro fases, con sus fechas y sus notas');
+    await revisar('los siete planes');
+    await hp.getByRole('button', { name: 'Crear las fases' }).click();
+    await hay(p.getByRole('dialog', { name: 'Empezar con un plan' }), 0);
+    check(await hay(plan.locator('.plan-fase'), 4), 'creado: sus cuatro fases en el plan del año');
+    await plan.getByRole('button', { name: 'Fecha clave' }).click();
+    const hc = p.getByRole('dialog', { name: 'Fecha clave' });
+    await hc.waitFor();
+    const en = new Date(Date.now() + 70 * 864e5).toISOString().slice(0, 10);
+    await hc.locator('#pc-fecha').fill(en);
+    await hc.locator('#pc-que').fill('el campeonato');
+    await hc.getByRole('button', { name: 'Guardar', exact: true }).click();
+    const fl = plan.locator('[data-plan-faltan]');
+    check(await fl.waitFor({ timeout: 8000 }).then(() => true).catch(() => false) && /^Faltan (9|10|11) semanas para el campeonato\./.test(((await fl.textContent()) || '').trim()), `«Faltan N semanas para el campeonato.» («${((await fl.textContent().catch(() => '')) || '').trim()}»)`);
+    await revisar('el plan del año');
+    await foto('plan-anual');
   } catch (e) {
     errores.push(`se ha parado: ${e.message.split('\n').slice(0, 4).join(' / ')}`);
   }

@@ -89,16 +89,19 @@ export function informeBloque(d, hoy) {
     const ss = seriesPorEj[id].filter((s) => Number(s.kg) > 0);
     const conEsf = ss.filter((s) => esfuerzoDe(s) != null);
     const usar = conEsf.length ? conEsf : ss; // sin RPE, al menos comparables entre sí
-    const valores = porSemana.map((w) => {
+    // (capítulo de periodización, punto 16) y la serie con la que sale cada semana: su marca de verdad (kilos y repeticiones)
+    const mejores = porSemana.map((w) => {
       const deSemana = usar.filter((s) => w.ids.has(s.sesion_id)); // por la semana de la sesión, aunque se hiciera otro día
-      const v = Math.max(0, ...deSemana.map((s) => e1rm(s) || 0));
-      return v > 0 ? Math.round(v * 10) / 10 : null;
+      return deSemana.reduce((m, s) => ((e1rm(s) || 0) > (m ? e1rm(m) || 0 : 0) ? s : m), null);
     });
+    const valores = mejores.map((m) => { const v = m ? e1rm(m) || 0 : 0; return v > 0 ? Math.round(v * 10) / 10 : null; });
     const con = valores.map((v, i) => [v, i]).filter(([v]) => v != null);
     if (!con.length) return null;
     const [a, ia] = con[0], [z, iz] = con[con.length - 1];
+    const marca = (m) => ({ kg: Number(m.kg), reps: Number(m.reps) });
     return {
-      ejercicio_id: id, nombre: seriesPorEj[id][0].ejercicio || 'Ejercicio', valores, conEsfuerzo: conEsf.length > 0,
+      ejercicio_id: id, nombre: seriesPorEj[id][0].ejercicio || 'Ejercicio', valores, conEsfuerzo: conEsf.length > 0, obligatorio: altas.has(id),
+      marcas: iz > ia ? { de: marca(mejores[ia]), a: marca(mejores[iz]) } : null,
       inicio: { e1rm: a, semana: porSemana[ia].numero }, fin: { e1rm: z, semana: porSemana[iz].numero },
       cambio: iz > ia ? Math.round(((z - a) / a) * 1000) / 10 : null,
     };

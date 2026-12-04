@@ -396,3 +396,15 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
 .revisar-pasos:not(#n) { margin: 0; color: var(--tinta-2); }
 .revisar-pasos:not(#n) li { display: flex; gap: var(--esp-6); align-items: flex-start; }
 .revisar-pasos:not(#n) svg { flex: none; margin-top: var(--esp-2); color: var(--morado); }
+
+/* (4/12/2026, capitulo de periodizacion, entrega 3) El plan del ano: sus fases en una linea de tiempo, en la ficha del coach
+   (pestana Programa), en la hoja de los siete planes y en "Tu bloque" del atleta */
+.plan-fases:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-6); }
+.plan-fase:not(#n) { display: grid; gap: var(--esp-2); padding: var(--esp-8) var(--esp-12); border-left: 3px solid var(--linea); border-radius: var(--r-6); background: var(--superficie-2); }
+.plan-fase.plan-ahora:not(#n) { border-left-color: var(--morado); background: var(--morado-suave); }
+.plan-fase.plan-pasada:not(#n) { opacity: .72; }
+.plan-fase.plan-prueba:not(#n) { border-left-color: var(--oro); }
+.plan-fase.plan-ahora.plan-prueba:not(#n) { border-left-color: var(--oro); }
+.plan-previa:not(#n) .plan-fase { padding: var(--esp-6) var(--esp-10); }
+.plan-fases-atleta:not(#n) { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.informe-cierre:not(#n) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-6); background: var(--superficie-2); }

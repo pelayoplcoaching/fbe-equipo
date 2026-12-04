@@ -24,7 +24,8 @@ const usadas = TODAS.flatMap((c) => [c.imagen, ...(c.pasos || []).flatMap((p) =>
   .concat(ETAPAS.map((e) => e.imagen));
 check(usadas.length === 118 && new Set(usadas).size === 118, '118 imágenes (las 7 de «El plan a meses vista»; 46, las dos de la bajada y el recorrido y las 7 de cada una de las nueve fichas nuevas), cada una una vez');
 // (capítulo de esfuerzo) y una más, la escala del esfuerzo: sale en la sesión, al tocar el esfuerzo de una serie
-check(usadas.every((id) => lista[id]) && Object.keys(lista).every((id) => usadas.includes(id) || id === 'concepto-esfuerzo-escala' || id === 'concepto-volumen-semana') && lista['concepto-esfuerzo-escala']?.proporcion.join(':') === '16:9', 'todas en su lista (y ninguna de más, salvo la escala del esfuerzo de la sesión)');
+// (capítulo de periodización) y la del plan del año vacío, en la ficha del coach (ui/coach/PlanAnual.jsx)
+check(usadas.every((id) => lista[id]) && Object.keys(lista).every((id) => usadas.includes(id) || id === 'concepto-esfuerzo-escala' || id === 'concepto-volumen-semana' || id === 'concepto-plan-fases') && lista['concepto-esfuerzo-escala']?.proporcion.join(':') === '16:9', 'todas en su lista (y ninguna de más, salvo la escala del esfuerzo de la sesión)');
 check(TODAS.every((c) => lista[c.imagen]?.proporcion.join(':') === '16:9') && ETAPAS.every((e) => lista[e.imagen]?.proporcion.join(':') === '1:1'), 'las portadas, apaisadas; las etapas, cuadradas');
 
 console.log('\nLas semanas');

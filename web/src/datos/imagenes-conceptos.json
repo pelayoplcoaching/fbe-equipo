@@ -1438,5 +1438,17 @@
       "1080": "imagenes/conceptos/concepto-plan-vida-1080.0fed1f32.webp"
     },
     "color": "#3b2969"
+  },
+  "concepto-plan-fases": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-fases-240.a976f707.webp",
+      "720": "imagenes/conceptos/concepto-plan-fases-720.83a556b7.webp",
+      "1080": "imagenes/conceptos/concepto-plan-fases-1080.c8f6df98.webp"
+    },
+    "color": "#402b66"
   }
 }

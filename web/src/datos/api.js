@@ -5142,9 +5142,12 @@ export function crearApi(backend, opciones = {}) {
       let ck = ck0, deEsta = !!ck0?.checkin;
       if (!deEsta) { ck = await api.checkin(atletaId, sumarDias(lunes, -7)).catch(() => null); }
       const fin = sumarDias(lunes, 6);
-      const semanas = bloques.length ? await b.select('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,fecha_inicio,programacion,numero' }).catch(() => []) : [];
+      const semanas = bloques.length ? await b.select('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,bloque_id,fecha_inicio,programacion,numero,foco' }).catch(() => []) : [];
       const todas = semanas.length ? await b.select('sesiones', { in: { semana_id: semanas.map((w) => w.id) }, cols: 'id,semana_id,nombre,tipo,orden,completada,fecha_realizada,duracion_min,rpe_sesion,nota_atleta,cardio_hecho' }).catch(() => []) : [];
       const deLaSemana = new Set(semanas.filter((w) => w.programacion === 'programada' && w.fecha_inicio && lunesDe(w.fecha_inicio) === lunes).map((w) => w.id));
+      // (4/12/2026, capítulo de periodización, punto 12) las semanas seguidas sin descarga de su bloque, hasta esta
+      const baseSem = semanas.find((w) => deLaSemana.has(w.id)) || null;
+      const sinDescargaP = baseSem ? import('../logica/periodo-equipo.js').then((m) => m.semanasSinDescarga({ semanas: semanas.filter((w) => w.bloque_id === baseSem.bloque_id), sesiones: agrupar(todas, 'semana_id') }, baseSem)).catch(() => null) : Promise.resolve(null);
       const cuenta = {};
       for (const x of series) if (x.sesion_id && Number(x.reps) > 0) cuenta[x.sesion_id] = (cuenta[x.sesion_id] || 0) + 1;
       const hechas = todas.filter((x) => x.completada && x.fecha_realizada && x.fecha_realizada >= lunes && x.fecha_realizada <= fin);
@@ -5177,6 +5180,7 @@ export function crearApi(backend, opciones = {}) {
         comparacion: compararSemanas(series, lunes), cortos: quedoCorto(series, pautasSem, lunes),
         // (4/12/2026, capítulo de esfuerzo, punto 19) su esfuerzo de la semana (datos/api-esfuerzo.js, fuera del arranque)
         esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),
+        sinDescarga: await sinDescargaP,
         mensajes: sinLeer.filter((c) => String(c.texto || '').trim() || c.archivo_id).map((c) => ({ id: c.id, texto: String(c.texto || '').trim(), adjunto: !!c.archivo_id, creado_en: c.creado_en })),
         videos: videos.map((v) => ({ id: v.id, poster_ruta: v.poster_ruta || null, ejercicio: ejDeVideo[v.ejercicio_id]?.nombre || null, fecha: v.fecha || null, duracion_seg: v.duracion_seg ?? null, nota_atleta: v.nota_atleta || '' })),
         fotos, carrera: atleta?.carrera ? carreraDeLaSemana(sesiones, planCarrera) : null,
