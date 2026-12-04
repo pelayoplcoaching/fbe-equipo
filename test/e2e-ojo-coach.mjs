@@ -117,7 +117,8 @@ export async function probarOjoCoach({ navegador, check, base = 'http://localhos
     const dos = det.locator('[data-dos-cifras]');
     const ve = await dos.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     const tDos = ve ? (await dos.textContent()).trim() : '';
-    check(ve && tDos === `Tú apuntaste que te sobraban ${dichoTxt}; tu coach vio 4 o más.`, `Ana, en la corrección de su vídeo: «${tDos}»`);
+    const pista = ve ? '' : ` [${((await det.textContent().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 260)} · ${JSON.stringify(await p.evaluate(async (id) => { const d = JSON.parse(localStorage.getItem('fbe-demo-v2')); const a = (d.archivos || []).find((x) => x.id === id); const r = (d.video_revisiones || []).find((x) => x.archivo_id === id); return { serie: a?.serie_numero, se: !!a?.sesion_ejercicio_id, corregido: r?.corregido_el || null, ref: (d.series_referencia || []).length }; }, v.id))}]`;
+    check(ve && tDos === `Tú apuntaste que te sobraban ${dichoTxt}; tu coach vio 4 o más.`, `Ana, en la corrección de su vídeo: «${tDos}»${pista}`);
     if (ve) await dos.scrollIntoViewIfNeeded();
     await revisar('las dos cifras, para la atleta');
     await p.emulateMedia({ colorScheme: 'dark' });

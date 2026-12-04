@@ -76,6 +76,8 @@ export async function probarVolumenEquipo({ navegador, check, base = 'http://loc
   const ctx = await navegador.newContext({ viewport: { width: 1280, height: 900 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
   const aPrograma = async () => {
     await p.goto(`${base}/?demo`);
+    // (la portada tarda un momento en irse: se espera a que salga la entrada o la app ya abierta)
+    await Promise.race([p.getByRole('heading', { name: 'Entra en tu cuenta' }).waitFor({ timeout: 20000 }).catch(() => {}), p.locator('nav.tabs').waitFor({ timeout: 20000 }).catch(() => {})]);
     if (await p.getByRole('heading', { name: 'Entra en tu cuenta' }).isVisible().catch(() => false)) await p.getByRole('button', { name: /Pelayo/ }).first().click();
     await p.locator('nav.tabs').waitFor();
     await cerrarDialogos();
@@ -123,21 +125,23 @@ export async function probarVolumenEquipo({ navegador, check, base = 'http://loc
     await revisar('el editor con la especialización');
     // ---------------------------------------------------------------- «Antes de publicar»: más de 30 series
     const total = await filas().count();
-    const celda = fila(0).locator('td[data-col="Series"] input').first();
-    const antes = await celda.inputValue();
-    await celda.fill('31');
-    await celda.dispatchEvent('change');
-    await guardado();
+    // (la base admite hasta 20 series por ejercicio: se suben todos los de la sesión, y así algún músculo pasa de 30)
+    const celdaDe = (i) => fila(i).locator('td[data-col="Series"] input').first();
+    const antesDe = [];
+    for (let i = 0; i < total; i++) {
+      antesDe.push(await celdaDe(i).inputValue());
+      await celdaDe(i).fill('20');
+      await celdaDe(i).dispatchEvent('change');
+      await guardado();
+    }
     await p.getByRole('button', { name: 'Publicar al atleta' }).click();
     const rev = p.getByRole('dialog').last();
     const conRev = await rev.locator('.lista-avisos li').first().waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
     const tr = conRev ? (await rev.textContent()).replace(/\s+/g, ' ') : '';
-    check(conRev && /: más de 30 series a la semana\./.test(tr), `con 31 series en un ejercicio (${total} en la sesión), al publicar avisa de que ese músculo pasa de 30 [${tr.slice(0, 220)}]`);
+    check(conRev && /: más de 30 series a la semana\./.test(tr), `con 20 series en cada ejercicio de la sesión (${total}), al publicar avisa del músculo que pasa de 30 [${(tr.match(/[^.:]*: más de 30 series a la semana\./) || [tr.slice(0, 200)])[0]}]`);
     await revisar('antes de publicar, con un aviso de volumen');
     if (conRev) { await rev.getByRole('button', { name: 'Volver al editor' }).click(); await hay(p.getByRole('dialog'), 0); }
-    await celda.fill(antes || '3');
-    await celda.dispatchEvent('change');
-    await guardado();
+    for (let i = 0; i < total; i++) { await celdaDe(i).fill(antesDe[i] || '3'); await celdaDe(i).dispatchEvent('change'); await guardado(); }
     // ---------------------------------------------------------------- en su ficha
     await p.getByRole('tab', { name: /Seguimiento/ }).first().click();
     const enFicha = p.locator('[data-especiales-ficha]');
@@ -150,6 +154,9 @@ export async function probarVolumenEquipo({ navegador, check, base = 'http://loc
       const atras = new Date(`${h}T12:00:00Z`); atras.setUTCDate(atras.getUTCDate() - 42);
       await window.__fbeDemo.update('esencial_arbol', { valor: { ...f.valor, desde: atras.toISOString().slice(0, 10), hasta: h } }, { eq: { atleta_id: f.atleta_id, clave: f.clave } });
     }, { fila: filas0[0], hoy });
+    // la demo guarda en el navegador un momento después: se espera antes de recargar
+    await hasta(async () => (await p.evaluate((h0) => (JSON.parse(localStorage.getItem('fbe-demo-v2') || '{}').esencial_arbol || []).some((x) => String(x.clave).startsWith('especial:') && x.valor?.hasta === h0), hoy)));
+    await p.waitForTimeout(300);
     await aPrograma();
     const fin = p.locator(`[data-especial-fin="${g}"]`);
     const termina = await fin.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
@@ -164,13 +171,18 @@ export async function probarVolumenEquipo({ navegador, check, base = 'http://loc
     }
     // ---------------------------------------------------------------- el informe del catálogo (demo de FBE Esencial)
     await p.goto(`${base}/?demo=esencial`);
-    await p.getByRole('heading', { name: 'Entra en tu cuenta' }).waitFor({ timeout: 15000 }).catch(() => {});
-    await p.getByRole('button', { name: /Pelayo/ }).first().click();
+    await Promise.race([p.getByRole('heading', { name: 'Entra en tu cuenta' }).waitFor({ timeout: 20000 }).catch(() => {}), p.locator('nav.tabs').waitFor({ timeout: 20000 }).catch(() => {})]);
+    // (en esta demo «Pelayo» sale también en la ficha de Clara: se entra por la cuenta de coach, la última de la lista)
+    if (await p.getByRole('heading', { name: 'Entra en tu cuenta' }).isVisible().catch(() => false)) await p.locator('button', { hasText: 'Panel de atletas' }).first().click();
     await p.locator('nav.tabs').waitFor();
     await cerrarDialogos();
     const seccion = p.locator('[data-catalogo-volumen]');
+    // (va dentro del desplegable de quienes van por su cuenta: se abre si está plegado)
+    await seccion.waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
+    const plegado = p.locator('details:not([open])', { has: seccion }).first();
+    if (await plegado.count()) await plegado.locator('summary').first().click();
     const hayInforme = await seccion.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
-    check(hayInforme, 'en Atletas, con quienes van por su cuenta: «Las rutinas, músculo a músculo»');
+    check(hayInforme, `en Atletas, con quienes van por su cuenta: «Las rutinas, músculo a músculo»${hayInforme ? '' : ` [en la página: ${await seccion.count()} · desplegables: ${await p.locator('details').count()} · ${((await p.locator('main, #app, body').first().innerText().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 300)}]`}`);
     if (hayInforme) {
       await seccion.scrollIntoViewIfNeeded();
       await seccion.getByRole('button', { name: 'Ver el informe' }).click();

@@ -369,6 +369,8 @@ function VerCorreccion({ video, revision }) {
   const paraRepetir = puntosRepetir.length ? puntosRepetir : delCoach.slice(-2).map((c) => (c.texto.length > 120 ? `${c.texto.slice(0, 117)}…` : c.texto));
   return (
     <section class="correccion panel-pad pila-s" aria-label="La corrección de tu coach">
+      {/* las dos cifras, también si su coach solo ha dejado eso (sin nota ni puntos todavía) */}
+      {!r?.corregido_el && dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
       {r?.corregido_el && (
         <>
           <h3>La corrección de tu coach</h3>
