@@ -159,9 +159,28 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
     const pasos = hoja.locator('section[data-paso="lento"]');
     await pasos.first().waitFor({ timeout: 8000 }).catch(() => {});
     const cuantos = await pasos.count();
+    // (4/12/2026, capítulo de volumen) antes de bajar más despacio, la pregunta: ¿lo haces igual cada semana?
+    const t0 = cuantos ? await pasos.first().textContent() : '';
+    check(cuantos >= 2 && /El siguiente paso en /.test(t0) && /Antes de añadir trabajo: ¿haces .+ igual cada semana, con el mismo recorrido y sin impulso\?/.test(t0)
+      && (await pasos.first().getByRole('button', { name: 'Sí, siempre igual', exact: true }).count()) === 1 && (await pasos.first().getByRole('button', { name: 'No siempre', exact: true }).count()) === 1,
+      `su revisión trae «El siguiente paso en…» por cada ejercicio atascado y, antes de nada, le pregunta si lo hace siempre igual [${cuantos} · ${t0.slice(0, 110)}]`);
+    await pasos.first().scrollIntoViewIfNeeded();
+    await revisar('la revisión con la pregunta de la técnica');
+    if (cuantos >= 3) {
+      await pasos.nth(2).getByRole('button', { name: 'Sí, siempre igual', exact: true }).click();
+      const sabe = pasos.nth(2).locator('[data-paso-sabe]');
+      const dicho = await sabe.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+      check(dicho && (await sabe.textContent()) === 'Bien: entonces sigue como siempre. Si la semana que viene sigue igual, toca el siguiente paso.' && (await pasos.nth(2).getByRole('button').count()) === 0,
+        '«Sí, siempre igual»: ese ejercicio no baja más despacio; sigue como siempre');
+      const guardado = await p.evaluate(async () => (await window.__fbeDemo.select('esencial_arbol', {})).filter((x) => String(x.clave).startsWith('tecnica:') || (String(x.clave).startsWith('atasco:') && x.valor?.sabe === true)).map((x) => x.clave.split(':')[0]).sort().join());
+      check(guardado === 'atasco,tecnica', `y queda apuntado, para pasar la semana que viene al paso siguiente [${guardado}]`);
+    }
+    await pasos.first().getByRole('button', { name: 'No siempre', exact: true }).click();
+    await pasos.nth(1).getByRole('button', { name: 'No siempre', exact: true }).click();
+    await pasos.first().getByRole('button', { name: 'Vale', exact: true }).waitFor({ timeout: 8000 }).catch(() => {});
     const t1 = cuantos ? await pasos.first().textContent() : '';
-    check(cuantos >= 2 && /El siguiente paso en /.test(t1) && /Llevas tres semanas igual en .+\. Estas dos semanas, mismo peso y mismas repeticiones, pero baja en tres segundos las dos últimas de cada serie\./.test(t1),
-      `su revisión trae «El siguiente paso en…» por cada ejercicio atascado, con la frase de bajar despacio [${cuantos} · ${t1.slice(0, 90)}]`);
+    check(/Llevas tres semanas igual en .+\. Estas dos semanas, mismo peso y mismas repeticiones, pero baja en tres segundos las dos últimas de cada serie\./.test(t1),
+      `«No siempre»: su tarjeta, con la frase de bajar despacio [${t1.slice(0, 90)}]`);
     check((await pasos.first().getByRole('button', { name: 'Vale', exact: true }).count()) === 1 && (await pasos.first().getByRole('button', { name: 'Prefiero cambiarlo', exact: true }).count()) === 1
       && (await hoja.locator('section[aria-label="Un ejercicio atascado"]').count()) === 0, 'con sus dos salidas, y sin proponerle cambiar nada todavía');
     await pasos.first().scrollIntoViewIfNeeded();
