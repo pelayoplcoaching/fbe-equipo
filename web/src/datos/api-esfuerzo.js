@@ -7,7 +7,8 @@ import { fechaMadrid, sumarDias } from '../logica/fechas.js';
 
 // Se pide en dos pasos para no alargar la carga de la semana: `preparar` sale a por su calibración (migración 122; sin
 // ella o sin series de referencia que valgan, nada) a la vez que el resto de consultas, y devuelve la función que, ya con
-// su historial y su nombre, da { reparto, texto, senales, calibracion: { clave, texto } | null, referencias: [{ id, texto }] } | null
+// su historial y su nombre, da { reparto, texto, senales, calibracion: { clave, texto } | null, referencias: [{ id, texto }],
+// deMas: [frase] } | null
 export async function preparar(b, atletaId) {
   // sus series de referencia que aún valen (y lo que vio su coach en un vídeo): de ahí salen su calibración y, las de esa
   // semana, lo que lee su coach (puntos 18 y 20)
@@ -16,13 +17,18 @@ export async function preparar(b, atletaId) {
   return async (series, lunes, nombre = '') => {
     const e = esfuerzoSemana(series, lunes, { atleta: nombre || '' });
     // (4/12/2026, capítulo de descansos, punto 14) en los grandes con barra, si descansa la mitad de lo pautado
-    const poco = await descansoDeLaSemana(b, atletaId, lunes, nombre).catch(() => []);
-    if (poco.length && e) e.senales = [...(e.senales || []), ...poco];
+    // (4/12/2026, capítulo de técnicas avanzadas, punto 15, migración 125) lo que hizo de más y si la sesión siguiente cae
+    const [poco, tec] = await Promise.all([
+      descansoDeLaSemana(b, atletaId, lunes, nombre).catch(() => []),
+      import('./api-tecnica.js').then((m) => m.tecnicaDeLaSemana(b, atletaId, lunes, nombre)).catch(() => ({ lineas: [], senales: [] })),
+    ]);
+    const otras = [...poco, ...tec.senales];
+    if (otras.length && e) e.senales = [...(e.senales || []), ...otras];
     const nombres = {};
     for (const s of series || []) if (s?.ejercicio_id && s.ejercicio && !nombres[s.ejercicio_id]) nombres[s.ejercicio_id] = s.ejercicio;
     const referencias = referenciasDeLaSemana(refs, lunes, sumarDias(lunes, 6), nombres);
-    if (!e && !referencias.length && !poco.length) return null;
-    return { reparto: null, texto: '', senales: e ? [] : poco, ...(e || {}), calibracion: cal ? { clave: cal.clave, texto: cal.texto } : null, referencias };
+    if (!e && !referencias.length && !otras.length && !tec.lineas.length) return null;
+    return { reparto: null, texto: '', senales: e ? [] : otras, ...(e || {}), calibracion: cal ? { clave: cal.clave, texto: cal.texto } : null, referencias, deMas: tec.lineas };
   };
 }
 // (capítulo de descansos, punto 14) las series de esa semana con su hora, sus pautas (descanso y superserie) y sus

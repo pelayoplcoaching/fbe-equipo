@@ -176,8 +176,10 @@ export function tocaReferencia({ puede = true, semanaDelPlan = null, primeras = 
 // Primero, el que tenga una señal; si no, el que lleve más tiempo sin referencia y, entre iguales, el de rango de repeticiones
 // más alto (capítulo de carga: en las series largas es donde peor se calcula lo que sobra). Nunca con una molestia abierta en su zona,
 // ni el de la última vez si la siguiente toca en otro. → el candidato | null
+// (capítulo de técnicas avanzadas, punto 10) un ejercicio con una técnica en la última serie no da una serie de referencia
+const conTecnica = (c) => /T\u00e9cnica \(\u00faltima serie\)/.test(String(c?.pauta?.notas_coach ?? c?.notas_coach ?? ''));
 export function eligeReferencia(candidatos = [], { senales = [], otro = null } = {}) {
-  const validos = (candidatos || []).filter((c) => c && valeParaReferencia(c.ejercicio) && !c.molestia && (c.semanasHaciendolo ?? 0) >= REFERENCIA.semanasEjercicio && c.id !== otro && c.ejercicio?.id !== otro);
+  const validos = (candidatos || []).filter((c) => c && valeParaReferencia(c.ejercicio) && !c.molestia && !conTecnica(c) && (c.semanasHaciendolo ?? 0) >= REFERENCIA.semanasEjercicio && c.id !== otro && c.ejercicio?.id !== otro);
   if (!validos.length) return null;
   const conSenal = validos.find((c) => senales.some((s) => s.ejercicio_id && (s.ejercicio_id === c.ejercicio?.id || s.ejercicio_id === c.id)));
   if (conSenal) return conSenal;

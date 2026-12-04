@@ -199,6 +199,23 @@ export async function probarAvanzadas({ navegador, check, base = 'http://localho
       const sigue = await guia.isVisible().catch(() => false);
       check(sigue, 'y sigue a la vista mientras hace la técnica (no se va al acabar el ejercicio)');
       if (sigue) await guia.scrollIntoViewIfNeeded().catch(() => {});
+      // (4/12/2026, entrega 2, migración 125: la demo la tiene) «¿Cuántas de más?»: se apunta en su última serie, sin sumarse
+      const campo = ej.locator('form[data-tec-mas]');
+      const conCampo = await campo.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+      check(conCampo && /¿Cuántas de más\?/.test(await campo.innerText()), 'debajo, «¿Cuántas de más?»');
+      if (conCampo) {
+        await campo.getByLabel('¿Cuántas de más?').fill('5');
+        await campo.getByRole('button', { name: 'Apuntar' }).click();
+        const hecho = ej.locator('[data-tec-mas-hecho]');
+        const conHecho = await hecho.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+        check(conHecho && /\+5 en la descendente/.test(await hecho.innerText()), `al apuntarlo: «${conHecho ? (await hecho.innerText()).trim() : ''}»`);
+        const enDemo = await p.evaluate(async () => {
+          const d = window.__fbeDemo;
+          const xs = (await d.select('series', {})).filter((x) => x.tecnica);
+          return xs.map((x) => ({ numero: x.numero, reps: x.reps, tecnica: x.tecnica, reps_extra: x.reps_extra }));
+        });
+        check(enDemo.length === 1 && enDemo[0].numero === series && enDemo[0].tecnica === 'serie-descendente' && enDemo[0].reps_extra === 5 && enDemo[0].reps === 10, `queda en su última serie, sin sumarse a sus repeticiones (${JSON.stringify(enDemo)})`);
+      }
       await revisar('la técnica guiada');
       await p.emulateMedia({ colorScheme: 'dark' });
       await revisar('la técnica guiada, en oscuro');

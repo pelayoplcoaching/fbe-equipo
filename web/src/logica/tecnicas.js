@@ -91,3 +91,19 @@ export function guiaTecnica(id, { kg = null, textoKg = (x) => `${x} kg` } = {}) 
 // Cuándo no toca: en semana de descarga, el día que llega mal o con un aviso de molestia en la zona de ese ejercicio
 export const LINEA_SIN_TECNICA = 'Hoy, sin la técnica: haz la serie normal.';
 export const sinTecnicaHoy = ({ foco = null, diaMalo = false, molestia = false } = {}) => foco === 'descarga' || !!diaMalo || !!molestia;
+
+// ---------- (4/12/2026, capítulo de técnicas avanzadas, puntos 7 y 9, migración 125) Lo que se hace de más ----------
+// Las técnicas que se apuntan en la serie (series.tecnica) y, las tres primeras, con cuántas de más (series.reps_extra). El
+// impulso y la bajada lenta van dentro de la serie: no se apuntan aparte.
+export const DE_MAS = { parciales: 'parciales', 'serie-descendente': 'en la descendente', 'myo-reps': 'en myo-reps' };
+export const SE_APUNTA = [...Object.keys(DE_MAS), 'estiramiento-carga'];
+// (punto 6) el reloj: la pausa de las myo-reps (15-20 segundos, hasta tres veces) y el estiramiento con carga (15 segundos)
+export const RELOJ_TECNICA = { 'myo-reps': { seg: 20, veces: 3 }, 'estiramiento-carga': { seg: 15, veces: 1 } };
+// «+5 parciales», «+4 en la descendente», «estiramiento con carga» (o '' si no hizo ninguna)
+export function masDe(s) {
+  const t = s?.tecnica;
+  if (!t || !SE_APUNTA.includes(t)) return '';
+  const n = Number(s.reps_extra);
+  if (DE_MAS[t] && n > 0) return `+${n} ${DE_MAS[t]}`;
+  return t === 'estiramiento-carga' ? 'estiramiento con carga' : (tecnicaDe(t)?.nombre || '').toLocaleLowerCase('es');
+}

@@ -128,7 +128,7 @@ const FRENO_CONSERVAR = { suave: 'suave', duras: 'dos_duras', vuelta2: 'vuelta_d
 // ---------- (3/12/2026, capítulo de esfuerzo, punto 13, P: 'limite_semana'; regla y frase aprobadas por Pelayo a las 15:03) ----------
 // Demasiadas series al límite: si en la semana llevó al límite (un 10: no salía otra) un tercio de sus series o más, la
 // siguiente no sube en los ejercicios en los que llegó; y con dos o más al límite en un ejercicio grande, tampoco en ese.
-// No cuentan las que van por tiempo ni su serie de referencia (es una serie al límite pedida).
+// No cuentan las que van por tiempo, su serie de referencia (es una serie al límite pedida) ni las de una técnica avanzada.
 // pautas: [{ id, ejercicio_id }]; hechas: { [pauta_id]: [{ reps, rpe, sustituto_id }] }; referencias: ids de pauta con serie de referencia
 export const LIMITE_SEMANA = { rpe: 10, parte: 1 / 3, grandes: 2 };
 const esGrande = (ej) => (Array.isArray(ej?.tipo) ? ej.tipo : ej?.tipo ? [ej.tipo] : []).includes('basico');
@@ -140,7 +140,8 @@ export function frenoLimite({ pautas = [], hechas = {}, ejercicios = {}, referen
     const ej = ejercicios[p.ejercicio_id] || {};
     if (ej.por_tiempo) continue;
     const ss = (hechas[p.id] || []).filter((x) => Number(x.reps) > 0 && !x.sustituto_id);
-    let n = ss.filter((x) => x.rpe != null && Number(x.rpe) >= LIMITE_SEMANA.rpe).length;
+    // (capítulo de técnicas avanzadas, punto 10) la serie con técnica va al límite a propósito: no cuenta aquí
+    let n = ss.filter((x) => x.rpe != null && Number(x.rpe) >= LIMITE_SEMANA.rpe && !x.tecnica).length;
     if (n && deRef.has(p.id)) n -= 1;
     total += ss.length; limite += n;
     if (n) por[p.id] = n;
