@@ -136,9 +136,16 @@ export async function probarReferenciaCoach({ navegador, check, base = 'http://l
         await d.update('sesion_ejercicios', { notas_coach: [String(x.notas_coach || '').replace(marca, '').trim(), marca].filter(Boolean).join(' ') }, { eq: { id: x.id } });
         nombres.push(ejercicios.find((y) => y.id === x.ejercicio_id).nombre);
       }
-      return { atletaId: ana.id, nombres };
+      // (decisión E) lo que marcó en su cuestionario puede dejarla sin series de referencia: su coach se la activa en su ficha
+      const c = (await d.select('cuestionarios', { eq: { atleta_id: ana.id } }))[0] || null;
+      await d.delete('referencia_permisos', { eq: { atleta_id: ana.id } }).catch(() => {});
+      await d.insert('referencia_permisos', [{ atleta_id: ana.id, permitido: true }]);
+      return { atletaId: ana.id, nombres, cuestionario: c ? { otras: c.otras || null, resultado: c.resultado || null } : null };
     }, MARCA);
     if (puesta.error) throw new Error(puesta.error);
+    // la demo guarda en el navegador un momento después: se espera a que estén todas antes de recargar
+    await hasta(async () => (await p.evaluate((marca) => (JSON.parse(localStorage.getItem('fbe-demo-v2') || '{}').sesion_ejercicios || []).filter((q) => String(q.notas_coach || '').includes(marca)).length, MARCA)) >= puesta.nombres.length);
+    await p.waitForTimeout(300);
 
     // ---------------------------------------------------------------- Ana, en su sesión
     await p.setViewportSize({ width: 390, height: 844 });
@@ -158,16 +165,30 @@ export async function probarReferenciaCoach({ navegador, check, base = 'http://l
     if (await p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).count()) await p.locator('.preparacion').getByRole('button', { name: 'Ahora no' }).click();
     await cerrarDialogos();
     // el ejercicio pedido: se abre su tarjeta
-    const indice = await p.evaluate((ns) => [...document.querySelectorAll('.sesion-vista .ejercicio, .ejercicio')].findIndex((el) => ns.some((n) => (el.querySelector('.ejercicio-cab .nombre')?.textContent || '').includes(n))), puesta.nombres);
-    if (indice < 0) throw new Error(`en la sesión de hoy de Ana no está ninguno de los pedidos (${puesta.nombres.join(', ')})`);
-    const ej = p.locator('.ejercicio').nth(indice);
-    if (!(await ej.locator('.serie').count())) { await ej.locator('.ejercicio-cab').first().click(); await ej.locator('.serie').first().waitFor({ timeout: 8000 }); }
-    const tarjeta = ej.locator(`section[aria-label="${TITULO}"]`);
-    const sale = await tarjeta.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+    // (un mismo ejercicio puede estar en dos sesiones de la semana y pedido solo en la otra: se abre cada candidato de esta
+    // sesión hasta dar con el que lleva la tarjeta)
+    const candidatos = await p.evaluate((ns) => [...document.querySelectorAll('.ejercicio')].map((el, i) => (ns.some((n) => (el.querySelector('.ejercicio-cab .nombre')?.textContent || '').includes(n)) ? i : -1)).filter((i) => i >= 0), puesta.nombres);
+    if (!candidatos.length) throw new Error(`en la sesión de hoy de Ana no está ninguno de los pedidos (${puesta.nombres.join(', ')})`);
+    let ej = p.locator('.ejercicio').nth(candidatos[0]);
+    let tarjeta = ej.locator(`section[aria-label="${TITULO}"]`);
+    let sale = false;
+    for (const i of candidatos) {
+      ej = p.locator('.ejercicio').nth(i);
+      if (!(await ej.locator('.serie').count())) { await ej.locator('.ejercicio-cab').first().click(); await ej.locator('.serie').first().waitFor({ timeout: 8000 }); }
+      tarjeta = ej.locator(`section[aria-label="${TITULO}"]`);
+      sale = await tarjeta.waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+      if (sale) break;
+    }
     const tT = sale ? (await tarjeta.innerText()).replace(/\s+/g, ' ') : '';
     check(sale && /Tu coach te pide una serie de referencia\. Hoy, en la última serie de /.test(tT) && await tarjeta.getByRole('button', { name: 'Vale', exact: true }).count() === 1 && await tarjeta.getByRole('button', { name: 'Hoy no', exact: true }).count() === 1,
       `Ana, en su sesión: la tarjeta «${TITULO}», que empieza por «Tu coach te pide una serie de referencia.» [${tT.slice(0, 140)}]`);
-    if (!sale) throw new Error('la tarjeta de la serie de referencia no sale en la sesión de Ana');
+    const pistaRef = sale ? null : await p.evaluate(async (marca) => {
+      const d = window.__fbeDemo;
+      const ps = (await d.select('sesion_ejercicios', {})).filter((q) => String(q.notas_coach || '').includes(marca));
+      const ss = await d.select('sesiones', {}); const es = await d.select('ejercicios', {});
+      return { marcadas: ps.map((q) => `${ss.find((s) => s.id === q.sesion_id)?.nombre}/${es.find((e) => e.id === q.ejercicio_id)?.nombre}/${q.series}/${JSON.stringify(es.find((e) => e.id === q.ejercicio_id)?.tipo)}`), enPantalla: [...document.querySelectorAll('.ejercicio-cab .nombre')].map((e) => e.textContent.trim()), titulo: document.querySelector('h1, h2')?.textContent || '', permisos: await d.select('referencia_permisos', {}), claves: Object.keys(localStorage).filter((k) => /referencia/.test(k)) };
+    }, MARCA);
+    if (!sale) throw new Error(`la tarjeta de la serie de referencia no sale en la sesión de Ana [${JSON.stringify(pistaRef)} · su cuestionario: ${JSON.stringify(puesta.cuestionario)} · pedidos: ${puesta.nombres.join(', ')} · en pantalla: ${((await ej.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 200)}]`);
     await tarjeta.scrollIntoViewIfNeeded();
     await revisar('la tarjeta, pedida por su coach');
     await tarjeta.getByRole('button', { name: 'Vale', exact: true }).click();

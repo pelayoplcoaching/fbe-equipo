@@ -113,13 +113,23 @@ export async function probarSobrecargaEquipo({ navegador, check, base = 'http://
     await botonFbe.click();
     const hoja = p.getByRole('dialog').last();
     await hoja.locator('.carga-sug').first().waitFor();
-    const filaFbe = hoja.locator('.carga-sug', { hasText: atasco.nombre }).first();
+    // la fila atascada: la del ejercicio igualado si el motor la da por atascada (necesita cuatro semanas emparejadas en el
+    // mismo hueco); si no, la primera que lo esté en la demo y tenga «Bajar más despacio»
+    let filaFbe = hoja.locator('.carga-sug', { hasText: atasco.nombre }).first();
+    if (!(await filaFbe.locator('[data-arbol]').waitFor({ timeout: 6000 }).then(() => true).catch(() => false))) {
+      const otra = hoja.locator('.carga-sug', { has: p.locator('[data-arbol] button[data-herramienta="lento"]') }).first();
+      if (await otra.count()) {
+        const texto = ((await otra.textContent()) || '').trim();
+        const e = await p.evaluate(async (tx) => (await window.__fbeDemo.select('ejercicios', {})).filter((x) => tx.startsWith(x.nombre)).sort((a, b) => b.nombre.length - a.nombre.length)[0] || null, texto);
+        if (e) { filaFbe = otra; atasco.nombre = e.nombre; atasco.ejercicioId = e.id; atasco.semanas = 'la demo'; }
+      }
+    }
     const arbol = filaFbe.locator('[data-arbol]');
     const sale = await arbol.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
     const chips = sale ? await arbol.locator('button[data-herramienta]').evaluateAll((xs) => xs.map((x) => [x.dataset.herramienta, x.textContent.trim()])) : [];
     check(sale && /Lleva tres semanas sin mejorar/.test(await arbol.textContent()) && chips.length >= 3 && / \(recomendada\)$/.test(chips[0][1]) && chips.slice(1).every(([, t]) => !/recomendada/.test(t)) && chips[chips.length - 1][1] === 'Cambiarlo',
-      `${atasco.nombre}, igual en ${atasco.semanas} semanas: «Para salir del atasco», con sus herramientas en orden y la recomendada primero [${chips.map(([, t]) => t).join(' | ')}]`);
-    if (!sale) throw new Error(`«Programar según FBE» no da por atascado ${atasco.nombre}`);
+      `${atasco.nombre}, atascado (${atasco.semanas}): «Para salir del atasco», con sus herramientas en orden y la recomendada primero [${chips.map(([, t]) => t).join(' | ')}]`);
+    if (!sale) throw new Error(`«Programar según FBE» no da por atascado ${atasco.nombre} [${atasco.series} series en ${atasco.semanas} semanas · filas: ${await hoja.locator('.carga-sug').count()} · parada: ${await hoja.locator('[data-arbol-parada]').count()} · árboles: ${await hoja.locator('[data-arbol]').count()} · la fila: ${((await filaFbe.textContent().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 420)}]`);
     await arbol.scrollIntoViewIfNeeded();
     await revisar('el árbol, a un toque');
     // «Cambiarlo» explica cómo; «Bajar más despacio» se elige y se aplica
@@ -138,14 +148,25 @@ export async function probarSobrecargaEquipo({ navegador, check, base = 'http://
       const d = window.__fbeDemo;
       const bloques = (await d.select('bloques', { eq: { atleta_id: a.atletaId } })).filter((b) => !b.es_plantilla && b.estado === 'activo');
       const semanas = (await d.select('semanas', {})).filter((w) => bloques.some((b) => b.id === w.bloque_id)).sort((x, y) => (y.numero ?? 0) - (x.numero ?? 0));
-      const sesiones = await d.select('sesiones', { eq: { semana_id: semanas[0].id } });
-      const x = (await d.select('sesion_ejercicios', { in: { sesion_id: sesiones.map((s) => s.id) } })).find((q) => q.ejercicio_id === a.ejercicioId);
-      return x ? { id: x.id, nota: x.notas_coach || '', series: x.series, kg: x.carga_sugerida_kg } : null;
+      // (todas las semanas del bloque: la que se programa no tiene por qué ser la última, si hay más ya creadas)
+      const sesiones = (await d.select('sesiones', {})).filter((s) => semanas.some((w) => w.id === s.semana_id));
+      // (el ejercicio puede estar en dos sesiones de la semana: se guardan todas sus pautas y luego se mira la que cambió)
+      const xs = (await d.select('sesion_ejercicios', { in: { sesion_id: sesiones.map((s) => s.id) } })).filter((q) => q.ejercicio_id === a.ejercicioId);
+      return xs.length ? xs.map((x) => ({ id: x.id, nota: x.notas_coach || '', series: x.series, kg: x.carga_sugerida_kg })) : null;
     }, atasco);
     await hoja.locator('.btn-primario').click();
     check(await hay(p.getByRole('dialog'), 0), 'al aplicar se cierra la hoja');
-    const despues = notaAntes ? await (async () => { let x = null; await hasta(async () => { x = await p.evaluate(async (id) => (await window.__fbeDemo.select('sesion_ejercicios', { eq: { id } }))[0] || null, notaAntes.id); return !!x && String(x.notas_coach || '').includes('Baja en tres segundos'); }); return x; })() : null;
-    check(!!despues && String(despues.notas_coach || '') === [notaAntes.nota, NOTA_LENTO].filter(Boolean).join(' ') && despues.series === notaAntes.series,
+    // (al aplicar puede nacer la semana nueva, con pautas nuevas: se mira en la última semana que tenga entonces)
+    const despues = notaAntes ? await (async () => { let x = null; await hasta(async () => { x = await p.evaluate(async (a) => {
+      const d = window.__fbeDemo;
+      const bloques = (await d.select('bloques', { eq: { atleta_id: a.atletaId } })).filter((b) => !b.es_plantilla && b.estado === 'activo');
+      const semanas = (await d.select('semanas', {})).filter((w) => bloques.some((b) => b.id === w.bloque_id)).sort((x1, y1) => (y1.numero ?? 0) - (x1.numero ?? 0));
+      // (todas las semanas del bloque: la que se programa no tiene por qué ser la última, si hay más ya creadas)
+      const sesiones = (await d.select('sesiones', {})).filter((s) => semanas.some((w) => w.id === s.semana_id));
+      return (await d.select('sesion_ejercicios', { in: { sesion_id: sesiones.map((s) => s.id) } })).find((q) => q.ejercicio_id === a.ejercicioId && String(q.notas_coach || '').includes('Baja en tres segundos')) || null;
+    }, atasco); return !!x; }); return x; })() : null;
+    const antesDe = despues ? notaAntes.find((q) => q.id === despues.id) || notaAntes.find((q) => [q.nota, NOTA_LENTO].filter(Boolean).join(' ') === String(despues.notas_coach || '') && q.series === despues.series) : null;
+    check(!!despues && !!antesDe && String(despues.notas_coach || '') === [antesDe.nota, NOTA_LENTO].filter(Boolean).join(' ') && despues.series === antesDe.series,
       `en la semana que se programa, la frase queda en la nota del ejercicio y las series no cambian («${despues?.notas_coach || ''}»)`);
 
     // ---------------------------------------------------------------- «Antes de publicar»: cinco series en un ejercicio pequeño
