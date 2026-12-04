@@ -113,8 +113,10 @@ import { readFileSync } from 'node:fs';
 // pasan a las comunes porque su código se reparte ahora en más trozos)
 // (y 1785 KB, el 4/12/2026, con el mismo capítulo: «Empezar por la sesión que se saltó» va en Hoy, que se abre al
 // arrancar, y tiene que pintarse a la primera para que la pantalla no se mueva; unos 800 bytes. Comprimido, igual)
+// (y 1786 KB, el 4/12/2026: con lo de Esfuerzo, Sobrecarga y Volumen ya publicado, lo de este capítulo queda 150 bytes por
+// encima de 1785. Comprimido, igual)
 const PRESUPUESTO = {
-  js: { crudo: 1785, gz: 610 },
+  js: { crudo: 1786, gz: 610 },
   css: { crudo: 931, gz: 165 },
 };
 
