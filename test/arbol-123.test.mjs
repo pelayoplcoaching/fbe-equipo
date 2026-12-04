@@ -18,7 +18,15 @@ const superusuario = `reset role; select set_config('request.jwt.claim.sub', '',
 console.log('La 123');
 await db.exec(superusuario);
 check(Number((await db.query('select count(*) n from fbe_migraciones where numero = 123')).rows[0].n) === 1, 'queda apuntada');
+// (con las de después de la 123 ya puestas, como dice su aviso: se quitan de la lista, la 123 y después las siguientes, en orden)
+await db.exec('delete from public.fbe_migraciones where numero > 123;');
 await db.exec(readFileSync(new URL('../supabase/migraciones/123_esencial_arbol.sql', import.meta.url), 'utf8'));
+{
+  const { readdirSync } = await import('node:fs');
+  for (const n of readdirSync(new URL('../supabase/migraciones/', import.meta.url)).filter((f) => /^\d{3}_.*\.sql$/.test(f) && Number(f.slice(0, 3)) > 123).sort()) {
+    await db.exec(readFileSync(new URL(`../supabase/migraciones/${n}`, import.meta.url), 'utf8'));
+  }
+}
 check(Number((await db.query(`select count(*) n from pg_policies where tablename = 'esencial_arbol'`)).rows[0].n) === 5, 'repetirla no rompe nada (sus cinco permisos, una vez)');
 const sobran = async (t) => Number((await db.query(`select fbe_privado.esencial_sobran_partida($1::text[]) v`, [t])).rows[0].v);
 check(await sobran(['basico', 'multiarticular']) === 2.5 && await sobran(['multiarticular']) === 2 && await sobran(['aislamiento']) === 1.5 && await sobran(['multiarticular', 'aislamiento']) === 2 && await sobran(null) === 2 && await sobran([]) === 2,
