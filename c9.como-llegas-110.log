@@ -1,0 +1,27 @@
+La 110
+  ✓ sin sesión, nada; con sesión, la función que dice que la base la admite; la base queda en la 110
+
+Lo que admite la columna
+  ✓ la app ve que la base la admite
+  ✓ las tres preguntas, como siempre
+  ✓ de un toque: solo la cara
+  ✓ con las horas (de media en media), las agujetas y lo que eligió
+  ✓ las horas y lo que eligió, también vacíos
+  ✓ y vaciarla
+  ✓ una cara que no es: no
+  ✓ sin la cara: no
+  ✓ menos de 2 horas: no
+  ✓ más de 14: no
+  ✓ horas que no van de media en media: no
+  ✓ horas como texto: no
+  ✓ agujetas que no son sí o no: no
+  ✓ nada más: no
+  ✓ ni mezclada con las tres preguntas
+  ✓ las tres preguntas, incompletas: no (como en la 005)
+  ✓ después de vaciarla, vacía
+
+Su consentimiento de salud
+  ✓ sin consentimiento de salud, no se guarda (como las tres preguntas)
+  ✓ y la de otra, tampoco
+
+20 correctas, 0 fallidas

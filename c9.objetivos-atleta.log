@@ -1,0 +1,70 @@
+La lógica
+  ✓ los tipos: el peso, solo con consentimiento de salud; la carrera, a quien se la llevan; la fuerza, a quien entrena
+  ✓ una marca de fuerza: ejercicio, kilos y repeticiones (el título lo pone la app; el porqué, limpio)
+  ✓ sin ejercicio, sin kilos o con más de 12 repeticiones (o medias), no
+  ✓ un peso: entre 30 y 300 kg
+  ✓ una carrera: distancia y tiempo
+  ✓ otra cosa: con sus palabras (hasta 80), limpias
+  ✓ la fecha, de hoy a dentro de dos años; el porqué, hasta 200
+  ✓ cada propuesta, con su texto
+  ✓ el objetivo que sale de una propuesta aceptada tal cual (y el tipo de los objetivos de antes)
+  ✓ le toca la primera vez y cuando su bloque de ahora empezó después de la última vez (no por un bloque que aún no ha empezado)
+  ✓ «Ahora no» lo esconde una semana; con propuestas esperando, tampoco sale
+  ✓ el atleta ve las que esperan y las contestadas en los últimos 14 días (lo último, primero)
+  ✓ un objetivo de bajar de peso: 26 % y «a este ritmo» hacia el 2027-01-10 (a tiempo)
+  ✓ si a ese ritmo no llega para la fecha, lo dice
+  ✓ si la tendencia va al revés, sin previsión (y lo marca)
+  ✓ también para quien quiere subir de peso
+  ✓ cuando la tendencia llega a la meta, 100 %
+  ✓ (revisión) sin peso de partida guardado, usa la primera tendencia desde que se puso: si pasa de la meta, ha llegado
+  ✓ sin pesos de los últimos 14 días, ni progreso ni previsión
+
+En la demo
+  ✓ la demo tiene la 076 (y la política nueva)
+  ✓ en la demo, Ana ya contestó (sin propuestas esperando)
+  ✓ el atleta contesta el cuestionario con tres propuestas (con el nombre del ejercicio)
+  ✓ una propuesta incompleta, con datos raros o que pasa de 5 pendientes, no
+  ✓ la tabla no se toca directamente, y el atleta no ve las de otros ni resuelve
+  ✓ retira una que aún espera
+  ✓ otro atleta no ve las suyas ni las retira
+  ✓ al coach le llegan a Revisar, con su atleta (y cuentan en el total)
+  ✓ las ve por atleta o todas; el coach no propone
+  ✓ el coach la acepta ajustando la cifra: sale el objetivo (propuesto por el atleta)
+  ✓ una ya contestada no se vuelve a contestar; aceptar pide su objetivo
+  ✓ descarta la otra con una nota: ya no espera nada
+  ✓ el atleta ve la respuesta de su coach, y el objetivo nuevo en su Progreso, con su progreso automático
+  ✓ lo ya contestado no se retira
+  ✓ «Sigo con los mismos» apunta que contestó, sin propuestas nuevas
+  ✓ el objetivo de peso, con su progreso desde su tendencia (61.7 kg ahora)
+  ✓ el de carrera, con su distancia y su tiempo; un objetivo de peso sin peso (o de otro tipo), no
+  ✓ las propuestas van en la copia completa del coach
+
+La migración 076 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ al empezar, sin contestar y sin propuestas
+  ✓ el atleta propone tres objetivos (limpios; el título de una marca lo pone la app)
+  ✓ el peso, sin consentimiento de datos de salud, no
+  ✓ con consentimiento, sí (redondeado)
+  ✓ como mucho, 5 esperando
+  ✓ lo incompleto, lo raro y lo que no es del tipo que toca, no
+  ✓ las tablas no se tocan directamente (y el atleta sigue sin crear objetivos)
+  ✓ el atleta no ve las de todos ni resuelve
+  ✓ otro atleta no ve las suyas ni las retira
+  ✓ de baja, no propone
+  ✓ el coach no propone (ni tiene propuestas suyas)
+  ✓ el coach ve las que esperan, de todos o de un atleta
+  ✓ aceptar pide un objetivo de ese mismo atleta; la nota, hasta 200
+  ✓ la acepta con su objetivo (y una nota)
+  ✓ descarta otra; lo ya contestado no se vuelve a contestar
+  ✓ un objetivo de peso lleva su peso; uno de carrera, distancia y tiempo
+  ✓ (revisión) sin consentimiento de salud vigente, una de peso no se acepta (sí se descarta)
+  ✓ las propuestas van en la copia completa del coach
+  ✓ el atleta ve la respuesta de su coach
+  ✓ lo ya contestado no se retira; el objetivo aceptado lo lee en su Progreso
+  ✓ «Sigo con los mismos»: apunta que contestó, sin propuestas nuevas
+  ✓ las contestadas hace más de 30 días ya no salen (salvo al descargar sus datos)
+  ✓ si se borra el objetivo, la propuesta se queda sin él
+  ✓ todo se borra con la ficha del atleta
+  ✓ pide la 075; el bloque de permisos, el mismo que el de la 075
+
+63 comprobaciones correctas, 0 fallos

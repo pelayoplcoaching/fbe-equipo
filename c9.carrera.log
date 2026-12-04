@@ -1,0 +1,99 @@
+La lógica pura
+  ✓ las zonas de Friel desde la FC umbral (181: las mismas del plan de un atleta real)
+  ✓ las zonas a mano mandan; sin FC umbral, ninguna; en qué zona cae una FC
+  ✓ el texto de una zona (o dos), con sus pulsaciones
+  ✓ ritmos: escribir y leer (5:10, 5.41, 5:10-5:20)
+  ✓ tiempos: 1:59:00, 58:30, 1h58
+  ✓ duraciones y distancias legibles
+  ✓ una parte en palabras y lo que dura (2 × 6 min con 2 de recuperación: 14 min)
+  ✓ una parte necesita duración, distancia o nota; fase y zonas válidas
+  ✓ del editor a una parte (y lo que falta, en palabras)
+  ✓ y de la parte al editor y vuelta, igual
+  ✓ los minutos de una pauta: los suyos o la suma de sus partes
+
+v0.219: Karvonen, los ritmos de cada zona, el umbral desde una carrera, la previsión y la biblioteca FBE
+  ✓ sin FC umbral, con la FC máxima y la de reposo: por la FC de reserva (60, 70, 80 y 90 %); con solo una de las dos, ninguna
+  ✓ los ritmos de cada zona, en % del ritmo umbral (Friel): Z2 del 114 al 129 %, Z4 del 99 al 105 %…
+  ✓ los ritmos de una zona, en palabras
+  ✓ con ritmo umbral, la zona dice su pulso y su ritmo (sin él, como siempre)
+  ✓ sin pulsómetro pero con ritmo umbral: zonas de ritmo (sin pulsaciones, y una FC no cae en ninguna)
+  ✓ el ritmo umbral desde una carrera: lo que aguantaría unos 60 minutos (Riegel); 10 km en 48:30 → 4:55; y su rango
+  ✓ la previsión de Riegel, tal cual hasta la media (10 km en 48:30 → media en 1:47:01)
+  ✓ (R5) en maratón, horquilla del +2 al +10 % sobre Riegel (3:43:07) y, si es el primero o corre menos de 50 km por semana, objetivo en +10 % (4:05:25)
+  ✓ con 50 km por semana o más y otro maratón corrido, objetivo en +6 % (3:56:30); sin saber si es el primero, el prudente
+  ✓ (R4) las series de Z5, a ritmo de 5 km: con el umbral a 4:55, unos 4:40 min/km (Riegel)
+  ✓ (R2) la FC máxima sin medir, con 208 − 0,7 × edad: 163 a los 65 (con 220 − edad, 155)
+  ✓ (R1) el test caduca a los 6 meses
+  ✓ la última carrera con resultado (sin contar la que se edita)
+  ✓ la biblioteca FBE: 26 sesiones, todas con la forma que acepta la base, con su porqué y sin repetir
+  ✓ el porqué de cada tipo de sesión (y el de las rectas, si las lleva)
+
+La pauta y lo hecho (cardio.js, como la 056)
+  ✓ la pauta con tipo, rango y zona (y la de antes, igual)
+  ✓ rangos al derecho, el máximo con su mínimo; con partes vale sin minutos; tipos cerrados
+  ✓ una sesión del plan puede ir sin volumen; la de la semana, no
+  ✓ el editor guarda lo de carrera (y con partes no pide minutos)
+  ✓ lo hecho: segundos, desnivel, FC, dolor y semáforo; la FC y el dolor, en su propio texto
+  ✓ FC máxima por debajo de la media, dolor de 11 o un semáforo raro: no
+  ✓ lo que se comparte va sin la FC, el dolor ni el semáforo; para una base sin la 056, solo lo de la 013
+
+El plan, las carreras y el semáforo
+  ✓ el macrociclo: cada fase con sus semanas y sus fechas (21 semanas, del 12 oct al 7 mar)
+  ✓ la semana de hoy (5, Base) y las semanas del plan con lo que tiene cada una
+  ✓ fases: de 1 a 30 semanas, con nombre, 12 como mucho
+  ✓ del plan a la semana: el descanso no; las demás, como sesión de cardio con su pauta
+  ✓ las sesiones del plan: con título o volumen; el descanso, sin volumen; días de 1 a 7
+  ✓ la próxima carrera que cuenta (no la que no va) y la objetivo (A)
+  ✓ la cuenta atrás
+  ✓ el objetivo y el resultado de una carrera, con su ritmo
+  ✓ los km de carrera de cada semana (la bici no cuenta) frente a lo previsto
+  ✓ el semáforo: en ámbar, un 20–40 % menos y sin series; en rojo, no entrenar; las señales de alarma
+  ✓ el perfil: el inicio, al lunes; el umbral leído; FC fuera de rango o zonas al revés, no
+  ✓ una carrera: tiempo objetivo leído; mal escrito o sin nombre, no
+  ✓ una semana: km al derecho; al lunes
+  ✓ la carrera se ve con ella encendida y llevándole el entrenamiento
+
+La demo
+  ✓ Carlos lleva la carrera, con su plan (semanas y fases válidas)
+  ✓ la biblioteca de partida de la demo: 10 sesiones con sus partes
+  ✓ son las mismas, en el mismo orden, que pone la migración 056
+
+La migración 056 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ atletas.carrera (apagada de entrada) y la biblioteca de partida, sin repetirse
+  ✓ la base comprueba la pauta igual que la app (y la de antes sigue valiendo)
+  ✓ lo hecho {"modalidad":"carrera","minutos":58,"km":10.2,"seg":12,"desn…: la base dice lo mismo que la app
+  ✓ lo hecho {"modalidad":"carrera","minutos":30,"fc_media":170,"fc_max":…: la base dice lo mismo que la app
+  ✓ lo hecho {"modalidad":"carrera","minutos":30,"dolor":11}…: la base dice lo mismo que la app
+  ✓ lo hecho {"modalidad":"bici","minutos":30,"km":12}…: la base dice lo mismo que la app
+  ✓ las sesiones del plan de la demo (y dos que no valen): la base y la app dicen lo mismo
+  ✓ con su consentimiento de salud, la FC y el dolor se guardan
+  ✓ la pauta de carrera la cambia solo el coach
+  ✓ sin consentimiento, la base quita la FC, el dolor y el semáforo (y guarda lo demás)
+  ✓ tampoco el coach los guarda sin el consentimiento del atleta (con él, sí)
+  ✓ una semana del plan empieza en lunes
+  ✓ y sus sesiones y km se comprueban
+  ✓ el perfil: fases de hasta 30 semanas, inicio en lunes, zonas de menos a más
+  ✓ el atleta lee lo suyo: perfil, carreras, semanas y revisiones
+  ✓ pero no la biblioteca del coach
+  ✓ ni escribe, cambia ni borra nada de carrera
+  ✓ otro atleta no ve lo de carrera de nadie más
+  ✓ las 6 tablas (con la mañana siguiente, 089), con permisos por fila y nada para anon
+  ✓ y se borra con la ficha
+
+La api (PGlite)
+  ✓ la api ve la 056
+  ✓ el coach crea la ficha con la carrera encendida
+  ✓ guarda y lee su perfil, sus carreras, sus semanas y sus revisiones
+  ✓ una semana mal (km al revés) no se guarda
+  ✓ pasa las 2 sesiones de carrera del plan a la semana de entreno (el descanso no) y no las repite
+  ✓ con su pauta por partes y el día previsto del plan
+  ✓ en una semana que empieza en viernes, las sesiones entran igual
+  ✓ y el día previsto, solo el que cae dentro de esa semana
+  ✓ la biblioteca: las 10 de partida y la que guarda el coach
+  ✓ un nombre repetido, en palabras
+  ✓ sin partes no va a la biblioteca
+  ✓ va en «Descargar mis datos»
+  ✓ borrar una carrera y vaciar una semana
+
+84 comprobaciones bien, 0 mal

@@ -1,0 +1,54 @@
+Las clases que hacen falta
+  ✓ sin las de :not(), :is(), los atributos ni lo de dentro de las comillas
+  ✓ ni las de :has()
+  ✓ las palabras del código y los principios de las clases armadas a trozos
+
+Los del coach
+  ✓ se van las reglas solo del coach, con su @media (.radar-x .btn,.revisar-y{color:blue}@media (min-width:700px){.radar-x{padding:1px}}.app.coach .tabs{display:flex})
+  ✓ se quedan las mixtas, las de :not() y :has(), los @keyframes y las llaves dentro de comillas
+
+Los de cada pantalla
+  ✓ La travesía se lleva lo suyo, también lo armado a trozos y lo que mezcla con una clase común (.tv-lobo{b:1}.tv-fase-noche{h:1}.chip.tv-lobo{j:1})
+  ✓ Apuntes, lo suyo con su @media (.ap-tarjeta,.ap-lapiz{e:1}@media (hover:hover){.ap-lapiz:hover{f:1}})
+  ✓ el trozo compartido, lo que solo sale en él
+  ✓ se quedan: lo de arranque, lo que sale en dos trozos, lo que necesita dos trozos a la vez, lo del coach y lo de index.html (.hoy{a:1}.tv-cielo{c:1}.ap-tarjeta .tv-lobo{d:1}@media (hover:hover){.hoy:hover{g:1}}.rv-fila{i:1}.portada-x{k:1})
+
+Sin cambiar quién gana un empate (v0.210)
+  ✓ la especificidad (ids, clases, elementos; :where cuenta cero, :is/:not/:has su argumento mayor)
+  ✓ el pseudo-elemento del sujeto (:-webkit-autofill es del propio elemento)
+  ✓ lo que fija cada declaración, de verdad (18 propiedades; las !important aparte)
+  ✓ font-size no empata con font-weight; font y border fijan sus partes (border no toca el radio)
+  ✓ el sujeto: su etiqueta, sus clases y el selector sin su pseudo-elemento
+  ✓ la que empata con una de después se va, y detrás de ella la de después, solo en sus elementos y solo con esa propiedad (.tv-lobo{color:red}.tv-ojo{margin:0}.tv-cola::before{color:red}.tv-lobo .x{color:red}.chip:where(.tv-lobo){color:blue})
+  ✓ el común sigue con lo suyo; una copia y ninguna se queda
+  ✓ sin copiar, la que empata se queda en el común (y las otras se van)
+  ✓ con más de 12 empates posibles, se queda en el común (no compensa copiar tanto)
+  ✓ las copias, en el sitio de la regla copiada y entre las movidas (.tv-ojo{color:red}.tv-lobo{color:red;margin:0}.chip:where(.tv-lobo){margin:1px}.tv-cola{margin:2px})
+  ✓ con pseudo-elemento y @media (.tv-cola::before{color:red}@media (min-width:700px){.hoy:where(.tv-cola)::before{color:blue}})
+  ✓ principios sin guion: m${n} y n${d.nivel} (y no «hola ${x}»)
+  ✓ una clase que un trozo solo nombra en sus datos no es suya (solo en datos: null; pintada en A y nombrada en B: null; solo pintada en A: chunks/A.js)
+
+Cada regla, a su cubo (v0.214)
+  ✓ los trozos de un selector, con sus combinadores (y sin mirar dentro de los paréntesis)
+  ✓ «:where(.a, .b)» → :where(.a) , :where(.b) (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:where(.a,.b)::after» → :where(.a)::after , :where(.b)::after (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:is(.hero-dia, .carnet) ::selection» → :is(.hero-dia) ::selection , :is(.carnet) ::selection (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «.app :is(.a, .b) > *» → .app :is(.a)>* , .app :is(.b)>* (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:where(button, [role="button"]):where(:not(:disabled)):active» → :where(button):where(:not(:disabled)):active , :where([role="button"]):where(:not(:disabled)):active (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:where([data-a="1,2"], .b:not(.c, .d))» → :where([data-a="1,2"]) , :where(.b:not(.c, .d)) (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «::view-transition-old(barra)» → :where(html)::view-transition-old(barra) (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:where(.a b, .c>d, .e)» → :where(b):where(.a *) , :where(d):where(.c>*) , :where(.e) (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:is(.num, .marcador, [class*=cifra] .v)» → :is(.num.num) , :is(.marcador.marcador) , :is(.v):is([class*=cifra] *) (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ «:is(.padrinos .pd-t, .lo-mejor .lm-t)>span:first-child» → :is(.pd-t):is(.padrinos *)>span:first-child , :is(.lm-t):is(.lo-mejor *)>span:first-child (con la misma especificidad y el mismo pseudo-elemento)
+  ✓ se queda igual: un :is() con opciones de distinto peso (partido, la más ligera perdería fuerza)
+  ✓ se queda igual: una parte que ya tiene su clase (ya va a su cubo)
+  ✓ se queda igual: un :is() con una opción que pesa menos en clases y más en etiquetas (no se puede rellenar)
+  ✓ se queda igual: opciones sin clase, id, etiqueta ni atributo
+  ✓ se queda igual: una transición de vista que ya dice que es de la raíz
+  ✓ se queda igual: un :not() (no es una unión)
+  ✓ se queda igual: lo de dentro de un :has()
+  ✓ con más de 16 selectores (5 × 4), solo la última parte, la que decide el cubo (4)
+  ✓ todo un CSS, con sus @media, @keyframes y comillas (@media (min-width:1px){:where(.a),:where(.b){color:red}}.c,:where(html)::view-transition-new(x){x:y}@keyframes k{0%{opacity:0}}:is(.d) span,:is(.e) span{content:"a,b"}; 3 tocados, 5 nuevos)
+  ✓ y pasarlo dos veces da lo mismo
+
+43 correctas, 0 fallidas

@@ -1,0 +1,78 @@
+
+La familia: la escala y el motivo
+  ✓ la escala pentatónica de mi (mi5, si5, mi6… y hacia abajo)
+  ✓ el motivo de FBE: mi, si y mi una octava arriba
+  ✓ los 44 sonidos, con su apartado y notas razonables (y cortas: menos de un segundo cada una)
+  ✓ las series suben de nota y la última resuelve (dos notas, la segunda arriba)
+  ✓ la cuenta atrás sube de los cinco al uno
+  ✓ dos fanfarrias de récord distintas: peso y repeticiones
+  ✓ el fin de sesión con adorno (récord o semana completa) lleva notas de más
+  ✓ cada nivel de logro suena más alto y más largo que el anterior
+  ✓ «Escuchar todos» solo toca sonidos de la familia
+
+Cuándo puede sonar
+  ✓ de serie: logros y comunidad sí, interfaz no, mitad no, diez segundos sí, el soplo de «Respira» sí, sin brillo
+  ✓ los volúmenes se limpian (de 0 a 1)
+  ✓ el volumen de un apartado es el general por el suyo
+  ✓ la serie y el fin de sesión, con «Sonido al marcar una serie»
+  ✓ la interfaz, solo si se pide; los logros, salvo que se quiten
+  ✓ los avisos de dentro del descanso, con el sonido del descanso
+  ✓ el soplo, solo con «Respira» puesto
+  ✓ el chat, con «Sonidos del chat»
+
+Los perfiles
+  ✓ cada perfil se reconoce después de ponerlo
+  ✓ de serie, «Equilibrado»
+  ✓ una combinación propia es «a tu manera»
+  ✓ «Solo lo justo»: el final del descanso y su cuenta, nada más
+
+Los avisos del descanso y «¿Cuánto queda?»
+  ✓ la mitad en descansos de 40 s o más; los diez segundos, de 30 s o más
+  ✓ lo que dice la voz al tocar dos veces el reloj
+
+La pista del móvil bloqueado
+  ✓ sus sonidos de la familia: el aviso FBE (menos de 2,5 s), la mitad, los diez segundos y la cuenta que sube
+  ✓ con 60 s de un descanso de 90: la mitad, los diez segundos, la cuenta que sube y el aviso FBE (mitad,diez,c5,c4,c3,c2,c1,fbe)
+  ✓ en un descanso corto, solo los tres últimos
+
+Sonido 2: los sonidos nuevos
+  ✓ los doce sonidos nuevos están en la familia
+  ✓ la nota del RPE sube del 6 al 10 (y por debajo de 6 o vacío, nada)
+  ✓ las series de aproximación suenan más flojas
+  ✓ tres fanfarrias distintas: racha, aniversario y bloque
+  ✓ el clic del teclado, solo si se activa
+  ✓ «¿Seguimos?» viene puesto y se puede quitar
+  ✓ el RPE y las aproximaciones van con el sonido de las series
+
+Sonido 2: prioridades y turnos
+  ✓ el fin del descanso y la cuenta mandan; la interfaz, la última
+  ✓ sin nada sonando, suena ya
+  ✓ un clic de la interfaz no pisa el final del descanso: se omite
+  ✓ una serie espera (como mucho segundo y medio) a que acabe
+  ✓ el final del descanso suena siempre
+  ✓ cada sonido sabe lo que dura
+
+Sonido 2: el horario sin sonidos
+  ✓ de once a ocho, cruzando la medianoche
+  ✓ apagado, nunca
+  ✓ y un tramo de día
+  ✓ en esas horas no suenan el chat ni los avisos; el entreno, sí
+  ✓ las horas, bien escritas
+
+Sonido 2: «¿Seguimos?», el tempo y escuchar el progreso
+  ✓ un aviso al minuto, otro a los tres y no más
+  ✓ cada fase del tempo, su nota; el primer segundo, con acento
+  ✓ la evolución hecha melodía: sube cuando sube y baja cuando baja
+  ✓ con un solo punto, nada; con muchos, las 16 últimas semanas
+  ✓ «Escuchar todos» sigue tocando solo sonidos de la familia
+
+Sonido 2: los ajustes nuevos
+  ✓ los valores de partida
+  ✓ lo raro vuelve a lo de partida
+  ✓ lo válido se queda
+
+Sonido 2: la cola de la pista para los auriculares
+  ✓ con los auriculares, la pista sigue minuto y medio en silencio tras el aviso
+  ✓ y nunca más de eso
+
+54 comprobaciones correctas, 0 fallos

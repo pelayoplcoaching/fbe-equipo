@@ -1,0 +1,12 @@
+La migración 067 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ el coach guarda un aviso por zona (9 zonas)
+  ✓ y los de la primera vez y la vuelta de un viaje (los de la 066 siguen)
+  ✓ una zona que no está, no
+  ✓ vacío, el aviso se quita
+  ✓ el atleta no los escribe
+  ✓ pero los lee (para su aviso)
+  ✓ la app acepta los mismos avisos por zona
+  ✓ la 067 queda apuntada
+
+9 comprobaciones correctas, 0 fallos

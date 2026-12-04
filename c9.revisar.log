@@ -1,0 +1,109 @@
+Revisar (v0.195): lo puro
+  ✓ una molestia fuerte en el check-in es urgente
+  ✓ una moderada, a mirar pronto
+  ✓ energía 2/5: energía baja
+  ✓ una serie a RPE 10 sale
+  ✓ una sesión normal de hoy no es urgente
+  ✓ un mensaje con pregunta
+  ✓ un mensaje sin pregunta, no
+  ✓ molestia en el vídeo: urgente
+  ✓ lo que lleva más de 3 días, también
+  ✓ el atleta toma el nivel de lo más urgente suyo, con sus motivos sin repetir
+  ✓ lo urgente primero: el atleta con la molestia arriba, y dentro, la molestia
+  ✓ por día: Hoy, Ayer, Esta semana y Antes (solo los que tienen algo)
+  ✓ dentro de cada día, lo más nuevo arriba
+  ✓ ayer: la sesión y el check-in (que se mandó ayer)
+  ✓ sin fecha, a «Antes»
+  ✓ apartar hasta mañana
+  ✓ hoy sigue apartada
+  ✓ mañana vuelve a salir
+  ✓ lo que ya volvió no se queda guardado para siempre
+  ✓ y se puede deshacer
+  ✓ buscar sin tildes ni mayúsculas
+  ✓ por trozos, en cualquier orden
+  ✓ quien no es, no sale
+  ✓ sin buscar, salen todos
+  ✓ al entrar, nada es nuevo
+  ✓ lo que llega después, aparte
+  ✓ se pueden revisar de golpe sesiones, check-ins, vídeos y tareas (los mensajes y las recetas, no)
+  ✓ una sesión con dos vídeos, sus dos vídeos
+  ✓ la bandeja, sin lo revisado
+  ✓ aplicarlo dos veces da lo mismo
+  ✓ récord en sentadilla (su mejor 1RM estimado)
+  ✓ el press baja frente a la última vez
+  ✓ la primera vez no hay récord (nada con que comparar)
+  ✓ sin series, nada
+  ✓ el contexto: semana del bloque y tu última respuesta
+  ✓ hoy
+  ✓ nunca
+  ✓ en qué semana va: la de este lunes, de su bloque
+  ✓ sin bloques, nada
+  ✓ la cuenta del día
+
+Revisar (v0.195): contra la demo
+  ✓ la bandeja trae el check-in anterior de cada uno (o null)
+  ✓ el contexto de cada atleta con algo por revisar
+  ✓ alguno con su semana del bloque
+  ✓ récords y bajadas de cada sesión por revisar
+  ✓ lo revisado hoy sale, con su atleta
+  ✓ al volver a pendiente, ya no
+  ✓ mañana, la lista empieza vacía
+
+Revisar, segunda tanda (v0.196): lo puro
+  ✓ la gráfica: el ejercicio con más series y sus sesiones hasta esta (no las de después)
+  ✓ con una sola sesión, sin gráfica
+  ✓ por motivo: molestias
+  ✓ preguntas, RPE 10 y más de 3 días
+  ✓ sin motivo, vale todo
+  ✓ tus frases: las del tipo primero y luego las de todo, sin repetir
+  ✓ añadir y quitar una frase de un tipo
+  ✓ tu «Visto» o el de siempre
+  ✓ hasta el lunes: del viernes, 3; del lunes, 7; del domingo, 1
+  ✓ lo apartado de la base: lo que ya volvió y no está fijado, fuera (para borrarlo)
+  ✓ apartada hoy y fijada arriba
+  ✓ lo de este aparato, al mismo formato
+  ✓ tus tiempos: mediana y P90 en horas (un día suelto, desde su mediodía; lo imposible, fuera)
+  ✓ la racha: días seguidos a cero acabando hoy o ayer
+  ✓ apuntar el día sin repetir
+  ✓ el resumen de la tanda
+  ✓ la nota para la revisión semanal se suma (y no pasa de 500)
+  ✓ una línea de cada cosa para las dos columnas
+
+Revisar, segunda tanda (v0.196): contra la demo
+  ✓ la demo ya tiene lo de la 083
+  ✓ al principio, nada apartado
+  ✓ apartar hasta mañana y fijar, en la base
+  ✓ y quitarlo
+  ✓ un día pasado, no
+  ✓ la nota para la revisión semanal se suma a la de esta semana
+  ✓ tus tiempos, de todo
+  ✓ los mensajes traen su nota de voz (o null)
+  ✓ un atleta no aparta nada
+
+Revisar, tercera tanda (v0.197): lo puro
+  ✓ los huecos de tus frases se rellenan con sus datos
+  ✓ lo que falta desaparece sin dejar comas sueltas
+  ✓ {series} y {ejercicio}
+  ✓ los datos de una sesión para los huecos
+  ✓ la respuesta redactada de una sesión: series, esfuerzo, récord, lo que faltó, el RPE 10 y su nota
+  ✓ la de un check-in: la molestia y la energía
+  ✓ avisos de patrón: energía baja tres semanas, la misma molestia que vuelve y sesiones sin hacer
+  ✓ sin patrón, nada
+  ✓ lo urgente contado para la pestaña
+  ✓ lo siguiente más importante: la molestia fuerte
+  ✓ cuánto te queda: de partida por tipo o a tu ritmo de esta tanda
+  ✓ en palabras
+  ✓ etiquetas limpias y sin repetir
+  ✓ su semana por músculo frente a su rango
+  ✓ deslizar a la izquierda (lo bastante)
+  ✓ lo hecho sin conexión, a la cola
+  ✓ una tarjeta solo con etiqueta se guarda
+
+Revisar, tercera tanda (v0.197): contra la demo
+  ✓ la demo ya tiene las etiquetas (084)
+  ✓ una etiqueta, en la base
+  ✓ los avisos de patrón de cada atleta
+  ✓ ajustar su próxima sesión: 112.5 → 115 kg en Pierna A
+  ✓ lo revisado (7 días), con si ha leído tu respuesta (aún no)
+
+96 comprobaciones correctas, 0 fallos

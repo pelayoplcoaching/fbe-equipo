@@ -1,0 +1,22 @@
+La migración 066 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ guarda cómo le hablamos sin tocar lo de la 050
+  ✓ su meta con fecha y cifra (lo demás se queda)
+  ✓ y guardar lo de la 050 no borra lo nuevo
+  ✓ solo los géneros y tonos que hay
+  ✓ una meta que no es texto, no
+  ✓ sin caracteres invisibles ("Mi carrera") y la cifra con dos decimales (10.12)
+  ✓ la fecha de la meta, de hoy a dos años
+  ✓ la cifra, con su unidad; el nombre, hasta 60
+  ✓ sin nombre, la meta se quita entera
+  ✓ y el trato se puede dejar sin elegir
+  ✓ a mano, no
+  ✓ las reglas de la tabla lo impiden
+  ✓ el coach no guarda por él
+  ✓ el coach ve cómo le hablamos y su meta
+  ✓ dos momentos más para sus mensajes: aniversario y meta
+  ✓ los demás momentos, no
+  ✓ de baja, no cambia nada
+  ✓ la 066 queda apuntada
+
+19 comprobaciones correctas, 0 fallos

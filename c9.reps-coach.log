@@ -1,0 +1,29 @@
+Las repeticiones de cada serie
+  ✓ sin detalle, el centro de su rango (o el que haya) en cada serie
+  ✓ con detalle, las suyas (y el centro donde no hay); sin repeticiones, nada
+«Por repeticiones», en el editor
+  ✓ cuenta las series: de 1 a 5, de 6 a 15 y de más de 15 (lo que va por tiempo, no)
+  ✓ en una línea (Por repeticiones: 14 % de 1 a 5 · 71 % de 6 a 15 · 14 % de más de 15.)
+  ✓ para músculo encaja; con el perfil Fuerza, menos de la mitad por debajo de 6 avisa
+  ✓ para músculo: más de un 20 % por debajo de 6, o por encima de 15, avisa (con sus frases)
+  ✓ con menos de seis series, nada; en fuerza, la mitad o más por debajo de 6 no avisa
+El porcentaje del máximo estimado, junto a los kilos
+  ✓ con la fórmula de la app: 82,5 kg de 105 a RPE 8, unas 6; al 90 %, 1; en su máximo o sin datos, nada
+  ✓ cuadra: A RPE 8 le corresponden unas 6 repeticiones.
+  ✓ no cuadra: No cuadra: con 95 kg (90 %) a RPE 8 le corresponde 1 repetición, no 8.
+  ✓ y hacia arriba (No cuadra: con 60 kg (60 %) a RPE 7 le corresponden 17 repeticiones, no de 4 a 6.); sin RPE, nada
+  ✓ lo pautado: los kilos (en detalle, la serie más pesada), su RPE (o el RIR pasado a RPE) y sus repeticiones
+«Antes de publicar»: dos avisos más
+  ✓ un rango por debajo de 3 y un aislamiento por debajo de 6 (lo que va por tiempo, no)
+  ✓ en peaking, nada; con una sola repetición lo dice así; un curl de 6 a 8 o una sentadilla de 3 a 5, nada
+  ✓ y salen en «Antes de publicar» con los demás
+La señal de las series largas
+  ✓ tres semanas con series de más de 12, el mismo esfuerzo y sin avanzar (Ana puede estar quedándose corto en elevaciones laterales: series largas y siempre el mismo esfuerzo apuntado, sin avanzar. Pídele una serie de referencia.)
+  ✓ si avanza (kilos o repeticiones), si cambia el esfuerzo, con series de 12 o menos o con dos semanas, no
+El informe del catálogo, por repeticiones
+  ✓ cada rutina, con su reparto por repeticiones; una de músculo toda entre 6 y 15 no avisa
+  ✓ una de fuerza (solo para fuerza en su ficha) con casi todo entre 6 y 15 avisa y sale entre las que mirar
+  ✓ en el editor: «Por repeticiones» con el perfil del atleta, y bajo los kilos de los básicos, las repeticiones que corresponden y si no cuadra
+  ✓ y en el informe del catálogo
+
+21 correctas, 0 fallidas

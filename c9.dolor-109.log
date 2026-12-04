@@ -1,0 +1,49 @@
+La 109
+  ✓ sin sesión, nada; el registro, con RLS; la de molestias, con su valor; la base queda en la 109
+
+Su check-in, de 0 a 10 (la tabla de molestias de siempre)
+  ✓ la app ve que está la 109
+  ✓ con las zonas del cuestionario de lesiones: la rodilla a 4 (moderada) y el hombro a 7 (grave); el cuello a 0, nada
+  ✓ al cambiarlo: la rodilla baja a 2 (leve) y el hombro se quita
+  ✓ las de antes (de 0 a 3, sin valor) siguen valiendo
+  ✓ un valor que no cuadra con la intensidad: no
+  ✓ más de 10: no
+  ✓ una zona que no existe: no
+
+Apuntar una molestia (apuntar_dolor)
+  ✓ Ana apunta la rodilla a 4, ahora, con la fecha de hoy
+  ✓ si la vuelve a apuntar el mismo día y en el mismo momento, se queda la última
+  ✓ después de una sesión suya, con la sesión
+  ✓ con una sesión de otra: no
+  ✓ y las lee: dos, con su valor como número
+  ✓ una zona que no es del cuestionario de lesiones: no
+  ✓ (ni una de las musculares del check-in de siempre)
+  ✓ más de 10: no
+  ✓ menos de 0: no
+  ✓ con decimales: no
+  ✓ un valor que no es un número: no
+  ✓ el momento «check-in» (ese va en su check-in): no
+  ✓ una sesión que no es un identificador: no
+
+Quién las ve y quién las escribe
+  ✓ a mano, Ana no las escribe (solo con apuntar_dolor)
+  ✓ Berta no ve las de Ana
+  ✓ ni las puede apuntar por ella
+  ✓ sin su consentimiento de salud, Carla no puede apuntarlas
+  ✓ el coach las ve
+  ✓ y puede apuntar una por un atleta (con su consentimiento)
+
+El estado de cada zona, con lo guardado
+  ✓ la rodilla, abierta en ámbar (lo último, 3 después de la sesión); las zonas musculares de antes no cuentan
+
+Borrarlas
+  ✓ Berta no puede borrar las de Ana
+  ✓ Ana borra una suya
+  ✓ y todas (las de su check-in se quedan)
+  ✓ también sin consentimiento (Carla borra las suyas)
+
+Si se borra la sesión o el atleta
+  ✓ sin la sesión, la molestia se queda (sin ella)
+  ✓ sin el atleta, sin rastro
+
+34 correctas, 0 fallidas

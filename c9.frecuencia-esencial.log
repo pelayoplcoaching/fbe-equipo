@@ -1,0 +1,19 @@
+El recomendador (decisión A)
+  ✓ cuerpo entero de 4 y 5 días: las cinco del catálogo (las de 3 días y las mixtas, no)
+  ✓ con menos de un año y 4 días para ganar músculo: torso y pierna, y ningún cuerpo entero de 4 días entre las recomendadas [4 días · Torso-pierna · B · Máquinas y mancuernas | 4 días · Torso-pierna · Hipertrofia exprés | 4 días · Torso-pierna · Hipertrofia, primer año]
+  ✓ con uno a tres años, el cuerpo entero de 4 días tampoco va el primero
+  ✓ con años de experiencia, sí puede salir
+  ✓ a partir de los 60, aunque pida 5 días: primero una con un día de descanso entre sesiones, y ninguna de más de 4 días [3 días · Salud y mayores de 60 | 4 días · Torso-pierna · B · Máquinas y mancuernas | 4 días · Torso-pierna · Hipertrofia exprés]
+  ✓ y con 3 días, todas dicen por qué
+  ✓ a quien no tiene 60, sus 5 días como siempre
+  ✓ en el catálogo, con menos de un año: aviso en las de 5 y 6 días que su nivel admite y en el cuerpo entero de 4 días
+  ✓ las que ya avisan por su nivel no llevan dos avisos
+  ✓ con tres años o más, ninguno de los dos
+  ✓ las frases aprobadas
+Las cuatro luces, en su revisión de la semana (con la demo)
+  ✓ tras «Primeras 4 semanas» no hay luces: van suaves a propósito
+  ✓ con la semana entera, llegando bien y apretando: constancia, recuperación y esfuerzo en verde [{"constancia":"verde","recuperacion":"verde","esfuerzo":"verde","series":"ambar"}]
+  ✓ llegando mal y lejos del límite: dos en ámbar, y la frase de la primera
+  ✓ si falla sesiones, lo primero es la constancia
+
+15 correctas, 0 fallidas

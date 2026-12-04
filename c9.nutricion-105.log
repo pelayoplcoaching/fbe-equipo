@@ -1,0 +1,38 @@
+La 105
+  ✓ sin sesión, nada; el cálculo, solo por dentro; la base queda en la 105
+
+El cálculo de la base es el de la app (planMotor)
+  ✓ en 864 combinaciones (sexo, edad, cuerpo, trabajo, objetivo, ritmo, alcohol, tomas, experiencia, masa magra), las mismas cifras
+
+El plan de partida (nutricion_plan_motor)
+  ✓ Ana: su plan, el mismo que calcula la app (1751 kcal, 155 g de proteína)
+  ✓ el plan guardado, con su mantenimiento (2160) para el suelo del 25 %
+  ✓ su perfil de nutrición (los pasos, por su tramo; el año en que nació; sus alimentos)
+  ✓ su peso y sus medidas de hoy, y lo de salud en su cuestionario
+  ✓ Ana ve su perfil
+  ✓ pero no lo cambia a mano (solo con su cuestionario)
+  ✓ Carla no ve el de Ana
+  ✓ ni le calcula el plan a Ana
+  ✓ Berta, sin nutrición: no
+  ✓ sin cintura, con un trabajo que no existe o con una salud mal formada: «Revisa tus datos»
+  ✓ embarazada: sin plan automático (y su plan no cambia)
+  ✓ embarazada en su cuestionario de entreno: tampoco
+  ✓ con una exclusión y solo lo básico: sin plan, guarda su salud y no toca su perfil
+  ✓ sin salud nueva, la que ya contestó: su SCOFF de antes sigue contando (y no se borra)
+  ✓ sin exclusión y sin cintura (y la salud a null): «Revisa tus datos: cintura…»
+  ✓ SCOFF con 2 «sí»: solo mantener
+  ✓ con antecedente de TCA: solo mantener
+  ✓ y vuelve a su plan al rehacerlo sin el antecedente
+
+La revisión de cada 4 semanas (nutricion_revision)
+  ✓ con su plan de hoy, aún no toca (cada 28 días)
+  ✓ sin buena adherencia (nada apuntado): no se tocan las kcal
+  ✓ el ajuste de cada semana (093) no toca un plan del motor: devuelve null y no crea otro
+  ✓ con otra proteína: no
+  ✓ más de 250 kcal de una vez: no
+  ✓ por debajo de su suelo (1620: el 75 % de 2160): no
+  ✓ con antecedente de TCA, sin bajar
+  ✓ con buena adherencia, el cambio entra (1751 → 1651 kcal, la misma proteína y su mantenimiento)
+  ✓ y el siguiente, dentro de 28 días
+
+29 correctas, 0 fallidas

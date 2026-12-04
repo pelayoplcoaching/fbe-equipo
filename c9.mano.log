@@ -1,0 +1,29 @@
+610 · Intensidad del tacto
+  ✓ tres intensidades (suave, normal y marcado); de serie, normal; lo que no se entiende, normal
+  ✓ en normal, cada toque es el de siempre (ni un milisegundo cambia)
+  ✓ suave acorta cada golpe y marcado lo alarga; las pausas entre golpes no cambian (8 70 14 · 22 70 38)
+  ✓ ningún golpe baja de 4 ms ni pasa de 400
+  ✓ se aplica donde el móvil vibra de verdad; en el iPhone, su único toque, el del sistema
+  ✓ en Ajustes, en «Sonido y vibración», solo donde hay vibración de verdad y con «Vibración al tocar» puesta; al elegir, se nota (y tocar la elegida no la quita)
+611 · Probar el tacto
+  ✓ las cinco palabras del tacto, cada una con su patrón
+  ✓ cada botón da su toque (sin sonido), también en el iPhone si deja dar alguno; con «Vibración al tocar» apagada, no sale
+644 · «Gestos», al día
+  ✓ los dos gestos nuevos de la sesión están en la lista de Ajustes, cada uno con su botón detrás de «O»
+618 · Los días hechos llevan su sello
+  ✓ solo la sesión hecha hoy o ayer que aún no lleva su sello en este móvil
+  ✓ su marca de la tira recibe el golpe, la mano lo nota y queda apuntado (solo identificadores de sesión, los últimos 80)
+  ✓ en las pruebas automáticas, solo si la prueba lo pide; y nunca antes de tener el programa
+  ✓ la sesión cuya marca aún no está pintada no se apunta: se vuelve a mirar unos instantes y, si no, la próxima vez
+  ✓ las de antes de ayer no se apuntan, y si llega otra fecha de la base se vuelve a mirar
+  ✓ el golpe es una vez y solo con movimiento: llega grande y girado y se asienta
+638 · Las cifras del perfil cuentan
+  ✓ las tres cifras de arriba suben hasta su valor al entrar (la pieza de siempre: su texto de verdad, para el lector de pantalla, desde el principio)
+624 · El antes y el hoy de tus fotos, con imán
+  ✓ la barra encaja en el centro y en los dos extremos cuando queda a tres puntos o menos; el resto del recorrido, libre
+  ✓ el imán es del dedo (con las flechas del teclado, la barra va punto a punto) y, al encajar, un toque en la mano
+Los estilos
+  ✓ mano.css: solo ASCII, sin colores, tamaños de letra, capas ni sombras a mano, y nada que se mueva sin parar
+  ✓ y va con los demás estilos de la app
+
+20 correctas, 0 fallidas

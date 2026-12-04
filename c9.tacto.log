@@ -1,0 +1,170 @@
+La regla (201-203): las marcas
+  ✓ un número cada cifra redonda: cada 10 kg con saltos de 2,5; cada 5 con saltos de 1 o de 1,25; cada 10 con saltos de 2; cada 20 con saltos de 5 o de 4
+  ✓ sin salto (o con uno imposible), cada 5
+  ✓ un valor cae en su marca; uno que no cae en ninguna (41 kg con saltos de 2,5), en la más cercana
+  ✓ sin valor, al principio; nunca por debajo de 0 ni por encima del tope (1500 kg)
+  ✓ tu peso, de 100 en 100 g, sin decimales de más (72,4 · 72,5 · 100,1)
+  ✓ y entre sus topes (25 y 350 kg)
+  ✓ se pintan 120 saltos a cada lado (sin pasar de 0), de 12 px cada uno
+  ✓ al parar cerca del borde de lo pintado (o fuera, tras teclear), se vuelve a centrar
+  ✓ pero no junto a un tope de verdad (0 kg): ahí no hay más que pintar
+  ✓ (202) la zona de tu pauta: de 10 a 12; con una sola cifra, esa; sin pauta, ninguna
+  ✓ con la pauta serie a serie, lo de esa serie
+
+La regla, en su sitio
+  ✓ es un deslizador para el lector de pantalla y el teclado (flechas, de salto en salto; AvPág y RePág, de número en número)
+  ✓ solo cambia el valor mientras la mueve la persona; si el valor cambia desde fuera, va a su sitio sin tocar nada (y si aún corría lanzada, deja de correr)
+  ✓ el salto no cambia bajo el dedo (con mancuernas cambia al pasar de 10 kg): se pone al soltar
+  ✓ un toque por salto (algo más en cada número), sin frenar el desplazamiento
+  ✓ y no se confunde con deslizar entre pestañas
+  ✓ (201-202) sobre el teclado de la app, en los kilos y en las repeticiones (con la zona de la pauta); el teclado sigue debajo
+  ✓ la zona llega desde la sesión y desde el modo enfoque
+  ✓ (203) en «Tu peso» (Hoy): arranca en tu último peso y va de 100 en 100 g; su código llega al abrir la hoja
+  ✓ y en el check-in
+
+Las escalas se arrastran (204)
+  ✓ de lado, el dedo va eligiendo el número por el que pasa (con su toque); de arriba abajo, la página se sigue desplazando
+  ✓ y el clic que llega al soltar no deshace lo elegido
+  ✓ en el esfuerzo de la sesión (del 5 al 10) y en la nota del 1 al 10
+
+El descanso, de lejos y de reojo (207-209)
+  ✓ (208) la luz del borde: de nada a todo en los últimos 10 segundos
+  ✓ antes no; ni en pausa, ni al acabar, ni en descansos de menos de 20 segundos
+  ✓ «Serie 2 de 3», en corto: «Serie 2»
+  ✓ (209) la pastilla: «Hecha» nada más marcar la serie, lo que queda y, al acabar, «Te toca»: «Serie 2 · 85 kg × 12»
+  ✓ si lo siguiente es otro ejercicio, su nombre; sin nada más que hacer, «¡Vamos!»; en pausa o al volver a la app, lo que queda
+  ✓ (207) el cartel: la cuenta atrás, lo que queda del total y lo que viene después
+  ✓ al acabar, «Te toca» con sus kilos en grande (y «¡Vamos!» si no queda nada)
+  ✓ en pausa lo dice; si toca otro ejercicio, «Siguiente ejercicio»; sin kilos, la serie
+  ✓ tumbado: un móvil apaisado de verdad (no una ventana baja con el teclado abierto, ni una tableta, ni un ordenador)
+  ✓ el cartel sale con el móvil tumbado o con su botón (y se queda puesto de un descanso a otro); el juego y los apuntes mandan
+  ✓ es un diálogo: el foco entra, Escape lo cierra (solo a él) y tiene su botón de salir
+  ✓ la luz es de adorno (no se anuncia) y es una sola animación que arranca por donde va la cuenta
+  ✓ la pastilla es la misma (no desaparece y vuelve) y su nombre para el lector de pantalla no cambia
+
+Las historias, con las manos (226-228)
+  ✓ el dedo quieto, una pausa; hacia abajo, cerrar; de lado, pasar; hacia arriba o en diagonal, nada
+  ✓ (227) se cierra si baja bastante o si va deprisa; si no, vuelve
+  ✓ (228) de lado: la siguiente o la anterior (también con poco recorrido si va deprisa); con poco y despacio, se queda
+  ✓ hacia delante en la última, cierra (como al tocar); hacia atrás en la primera, cede un poco y vuelve
+  ✓ el código de los gestos llega al abrir la primera historia (no pesa al abrir la app)
+  ✓ en las cuatro: la sesión, tu semana, tu mes y tu año; en pausa no avanzan solas
+  ✓ (226) en pausa se para la barra y se quitan las barras y la ✕; al soltar, la tarjeta vuelve a tener su tiempo entero
+  ✓ los botones de dentro siguen siendo botones, y un toque normal sigue pasando de tarjeta
+  ✓ con «reducir movimiento», al soltar va a su sitio de golpe
+
+La hoja de estilos (tacto-a.css)
+  ✓ solo ASCII (también los comentarios)
+  ✓ los colores, siempre por su nombre (sin valores sueltos)
+  ✓ se carga detrás de la última de belleza y antes de color-capa.css
+  ✓ sin animaciones nuevas (usa tres que ya había): las @keyframes se quedarían en los estilos del arranque
+  ✓ ninguna clase de dos o tres letras sola (coincidiría con el código ya empaquetado y sus reglas se quedarían en el arranque)
+  ✓ la luz del borde solo crece si se puede; con «reducir movimiento», fija
+  ✓ con «más contraste», el borde y la regla, sin difuminados
+  ✓ una sola sombra hecha a mano (el resplandor del borde): lo demás, con las del sistema, filos o contornos
+  ✓ con poca pantalla, el teclado no crece: la regla no sale
+  ✓ los degradados con dirección, con su espacio de color
+  ✓ las letras, por sus nombres (o por lo que mide la pantalla, en el cartel)
+
+Segunda vuelta (v0.272). Recetas con las manos (237-241)
+  ✓ (239) los tiempos de un paso («10 minutos», «2-3 min», «1 a 2 horas», «30 segundos»): de un intervalo, lo menos; y el texto queda entero
+  ✓ ni los gramos ni los huevos son tiempos; tampoco lo de menos de 5 segundos o más de 4 horas
+  ✓ con raya, con coma decimal y con «o»
+  ✓ lo que queda, para verlo («9:59») y para decirlo («10 minutos», «1 hora y 5 minutos»)
+  ✓ y lo que le queda a un temporizador
+  ✓ (241) la cifra de un ingrediente, aparte, para que ruede al cambiar las raciones
+  ✓ (237) lo que ya tienes, por receta y solo ese día (mañana, la lista limpia)
+  ✓ se destacha, y lo de otros días no se guarda
+  ✓ los ingredientes son casillas de verdad (con su nombre para el lector de pantalla) y su cifra rueda
+  ✓ cada tiempo es un botón que arranca su temporizador; su pastilla sigue en la receta, con «+1 min», y avisa al acabar
+  ✓ (240) al guardar, la estrella salta con tres chispas y su toque; dos toques seguidos en la foto también guardan (el botón sigue ahí)
+  ✓ (238) el modo cocina: un diálogo a pantalla completa, un paso cada vez (deslizando o con sus botones) y la pantalla encendida
+
+Lo delicado, manteniendo pulsado (206); lo que cambia de sitio se ve (210-211); deshacer (249)
+  ✓ mantenerlo un segundo lo hace sin preguntar; un toque (y el teclado y el lector de pantalla) abre la pregunta de siempre
+  ✓ en los dos «Borrar todo» que hay (tus pruebas y lo apuntado de molestias); la pregunta sigue estando
+  ✓ (210) al dejar un ejercicio para luego (y al deshacerlo), cada tarjeta viaja de donde estaba a donde queda
+  ✓ (211) al cambiar un ejercicio, su tarjeta gira al nuevo y la pastilla trae «Deshacer» (el cambio «para siempre» lo dice con su aviso)
+  ✓ (249) «Deshacer» en la misma pastilla (6 segundos) al quitar una serie, algo de tu rincón, tu foto o una tarjeta de Hoy
+
+La barra de abajo, con el dedo (224-225) y el modo zurdo (205)
+  ✓ (224) mantener «Hoy»: «Empezar la sesión», «Check-in» (si lo tiene) y «Tu peso» (si lo apunta)
+  ✓ «Progreso»: sus cuatro partes
+  ✓ «Más»: lo último que abriste desde ahí (si lo hay); las demás pestañas no tienen atajos
+  ✓ su código llega con la app ya abierta (en el arranque solo va el gancho y la marca de cada pestaña)
+  ✓ los atajos son un menú (flechas y Escape), y también salen con la tecla o el gesto de menú del sistema
+  ✓ (225) deslizar el pulgar por la barra: la píldora sigue al dedo y, al soltar, se va a esa pestaña; un toque normal, lo de siempre
+  ✓ «Empezar» y «Tu peso» tocan el botón de Hoy que lleva su marca (y si hoy no hay sesión, lo dice)
+  ✓ (205) el modo zurdo es un ajuste de este móvil (apagado de serie) y marca la página
+
+Lo que tocas viaja (212-220)
+  ✓ un nombre compartido para todos los viajes (vt-viaje), en la lista de los que se pueden usar
+  ✓ (212) la foto de la receta crece hasta la cabecera y vuelve a su tarjeta al cerrar
+  ✓ (214) la gráfica crece de su tarjeta a la pantalla completa (y vuelve), ya dibujada: no se vuelve a trazar
+  ✓ (215) la tarjeta de «Tu semana», «Tu mes» y «Tu año» se abre hasta llenar la pantalla
+  ✓ (217) la miniatura de un vídeo crece hasta su reproductor
+  ✓ (218) la foto de progreso crece desde su miniatura y, al tocarla, se abre en el visor (sin nombrar sus clases: sus estilos viajan con él)
+  ✓ el visor del chat vale para ellas: sin «Responder», con su fecha y con la foto que ya está cargada
+  ✓ (219) el dial que se toca sube a la cabecera de su hoja (las cinco hojas; el del sueño, con el suyo)
+  ✓ (v0.277) las hojas de los diales no se descargan al abrir: llegan antes de tocarlas, y lo que necesitan del arranque se lo pasa Diales
+  ✓ (220) actualizar sin pantallazo: funde a la noche de la portada, apunta por dónde ibas (una vez, medio minuto) y vuelve ahí; su código llega al tocar «Actualizar»
+
+La medalla se coge (213 y 236)
+  ✓ de frente o de espaldas, según el ángulo
+  ✓ al soltarla sigue con su inercia (como mucho vuelta y media) y se para en la cara más cercana
+  ✓ tarda más cuanto más le queda (entre un tercio de segundo y uno y pico)
+  ✓ el brillo la cruza al girar (de frente y de espaldas, nada), y la velocidad se suaviza
+  ✓ (213) viaja de su hueco a su hoja; su código se pide al bajar el dedo
+  ✓ es un botón (un toque o Intro le dan la vuelta), detrás dice cómo se ganó, quieta con «reducir movimiento», y no importa nada del arranque (lo recibe)
+
+Asomarse (221-223)
+  ✓ una sesión por hacer: sus ejercicios con su pauta (los seis primeros y «y 1 más») y lo que dura («7 ejercicios · unos 45 min»)
+  ✓ una hecha: el día, el tiempo y el esfuerzo, lo que hiciste en cada ejercicio (series y la mejor) y tu nota
+  ✓ un ejercicio: su última vez y su mejor marca («16×10 @8,5 (1RM estimado 22,1 kg)»); sin carga, solo la última vez; sin historia, lo dice
+  ✓ una medalla: lo que ya dice su rótulo (su metal y cuánto falta para la siguiente)
+  ✓ la tarjeta sale encima de lo que se toca si cabe (si no, debajo), sin salirse por los lados
+  ✓ solo con el dedo: si se mueve antes, es desplazar la página; con la tarjeta fuera, el dedo ya no la desplaza; subirlo y soltar la abre
+  ✓ llega con los gestos de la barra (nada en el arranque), no nombra clases de otras pantallas y no estorba al lector de pantalla
+  ✓ se asoman las sesiones (Semana y «Tus entrenamientos»), los ejercicios de «Lo que vas a hacer», las recetas y las medallas
+
+La semana y las gráficas, con las manos (229-235)
+  ✓ (229 y 230) la ficha de una sesión vuela desde donde estaba hasta su día de la tira (una detrás de otra al repartir); quieta con «reducir movimiento»
+  ✓ (231) el bloque como una regla: el dedo pasa de semana al deslizar por S1, S2… (si caben; si no, la tira se desplaza como siempre)
+  ✓ (234) el titular sigue al dedo: la cifra del punto y su fecha (en el peso, la tendencia, como el titular)
+  ✓ (235) dos dedos marcan un tramo: cuánto ha cambiado y en cuánto tiempo («+9,1 kg en 3 semanas»)
+  ✓ (233) pellizcar cambia el rango: abrir los dedos acerca (más corto) y juntarlos aleja, de uno en uno y sin pasarse
+  ✓ cada gráfica deja lo suyo en su caja y los gestos llegan aparte; el rango se cambia tocando su botón de siempre (que sigue ahí)
+
+Tercera vuelta (v0.273). Un solo buscador (243)
+  ✓ compara sin tildes ni mayúsculas; primero lo que empieza por lo buscado, luego la palabra que empieza, luego lo que lo contiene (todas las palabras tienen que estar)
+  ✓ «press»: sus ejercicios (con cuánto los ha hecho) y la guía que lo nombra; con una letra, nada
+  ✓ una sesión con su día, una sección, una receta y un ajuste (también por lo que hace: «mano izquierda» → Modo zurdo)
+  ✓ como mucho cinco por grupo, y dice cuántos hay
+  ✓ tus ejercicios salen de tus series, del más hecho al menos
+  ✓ los 16 ajustes que se pueden buscar existen en Ajustes (por su control o por el título de su fila)
+  ✓ está en «Más», arriba, y su código llega al tocarlo (las recetas se las da la app: importarlas ahí sacaría otro archivo al arranque)
+  ✓ cada cosa se abre en su sitio: la sesión, la ficha del ejercicio, la receta o la guía ya buscadas y el ajuste con su fila a la vista; el lector de pantalla oye cuántos resultados hay
+  ✓ Recetas y Aprende se abren con el texto ya puesto (una vez), también si ya estaban a la vista
+
+Índice lateral (242), volver donde estabas (244) y esperas (245-248)
+  ✓ el índice sale con tres capítulos o más y más de dos pantallas; el dedo elige el suyo sin salirse; se lee con tres letras
+  ✓ una tira en el borde (de adorno para el lector de pantalla): un toque por capítulo y salta a su título; en Recetas, Aprende y «Tus entrenamientos»
+  ✓ (244) al volver de una sesión, su fila se marca un instante (el sitio ya se guardaba: ui/posiciones.js); con «reducir movimiento», sin fundido
+  ✓ (245) al bajar el dedo sobre una pestaña, «Empezar» o una sesión, su pantalla ya se está pidiendo
+  ✓ (246) el esqueleto no sale si los datos llegan en menos de 0,2 s (y entra fundiéndose: no da un destello)
+
+La hoja de estilos (tacto-b.css)
+  ✓ solo ASCII, los colores por su nombre y sin @keyframes (lo que se mueve una vez lo mueve el código)
+  ✓ se carga detrás de la primera vuelta y antes de color-capa.css
+  ✓ todas sus reglas llevan :not(#n) (viajan con su trozo sin empatar con las de otros)
+  ✓ los viajes duran lo que los demás elementos compartidos y recortan la foto a su hueco; el dial de la hoja, más grande y sin toque
+  ✓ las reglas que empataban con las de otra pantalla llevan su propio peso (no arrastran estilos al arranque)
+  ✓ las dos hojas solo usan medidas y colores que existen (un nombre que no existe no da error: deja la regla sin efecto)
+  ✓ el índice y el buscador, con su propio peso; el índice no desplaza la página y, con «reducir transparencia», va opaco
+  ✓ la medalla tiene dos caras de verdad; con más contraste, sin el brillo
+  ✓ zurdo: el visto, primero en la fila (también en modo gimnasio y en pantallas estrechas); en el teclado, −, + y «Siguiente» a la izquierda
+  ✓ el botón que se mantiene se llena en un segundo (con «reducir movimiento», de golpe)
+  ✓ las letras y las sombras, por sus nombres
+  ✓ la regla: un «+» o una tecla tocados justo al soltarla ganan (al pararse no devuelve su valor si cambió desde fuera)
+
+137 correctas, 0 fallidas

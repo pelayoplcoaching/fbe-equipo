@@ -1,0 +1,47 @@
+
+Tanda 5 · el final, la vuelta y la cámara
+  ✓ la meta, solo en los diez últimos segundos y donde estará el lobo al acabar
+  ✓ la vuelta suave cuenta 3, 2, 1 (medio segundo cada uno) y se acaba
+  ✓ la cámara se aleja en la estampida y el puente (no en la tormenta), y solo cerca
+
+Tanda 5 · jugar sin mirar y las vibraciones
+  ✓ cada obstáculo avisa tres veces, cada vez más cerca (pico:0.0 pico:0.5 pico:1.0 monte:0.0 monte:0.5 monte:1.0)
+  ✓ parado no suena; lo apartado por el aullido, tampoco
+  ✓ una vibración distinta para cada cosa del juego
+
+Tanda 6 · la ventisca
+  ✓ cada 6000 m, la ventisca (dura 170 m)
+  ✓ sin tropezar, se escapa (y cuenta para su logro)
+  ✓ si alcanza, se lleva 3 estrellas y se aparta (la etapa sigue)
+
+Tanda 6 · los secretos y la etapa dorada
+  ✓ cada 700 m, una cornisa altísima con su estrella dorada
+  ✓ solo con el salto largo más el doble se llega (sin mantener: 3.3 m; manteniendo: 5.5 m)
+  ✓ la estrella dorada vale diez y se cuenta aparte
+  ✓ en la etapa dorada (o con luna llena), cada estrella vale doble
+
+Tanda 6 · fechas especiales, rutas nuevas y logros
+  ✓ Navidad, Halloween y la luna llena de verdad (solo de noche)
+  ✓ tras Barcelona, la ruta que se elija; se elige desde la última ruta de siempre
+  ✓ elegir una ruta guarda las de antes (por orden si no se eligieron) y quita las de después
+  ✓ las rutas nuevas, con sus hitos en orden y sus postales
+  ✓ los logros nuevos: el primer secreto, la ventisca, el día dorado y las fiestas
+
+Tanda 7 · los números y el diario
+  ✓ cada salto cuenta para «Tu lobo en números»
+  ✓ se suman saltos, roces, etapas y estrellas por paisaje; el combo se queda con el mejor
+  ✓ los números se limpian (nada negativo ni imposible)
+  ✓ los kilómetros de cada mes (cada semana, en el mes de su jueves)
+  ✓ el diario tiene una línea por cada sitio de cada ruta
+  ✓ las páginas se abren al llegar a cada sitio (la última, arriba) y se anuncia la siguiente
+  ✓ en las rutas elegidas sigue el diario, sin páginas repetidas
+
+Tanda 8 · el rastro, la fiesta y las ligas
+  ✓ el rastro: una pareja cada cuarto de segundo (x en dm, altura en cm)
+  ✓ el lobo del compañero va a medias entre dos muestras (y se queda al final)
+  ✓ como mucho 240 parejas, dentro de lo que admite la base
+  ✓ la postal de la fiesta, una por mes
+  ✓ el día de la fiesta hay aurora (también de día)
+  ✓ tres ligas: bronce, plata y oro
+
+31 comprobaciones correctas, 0 fallos

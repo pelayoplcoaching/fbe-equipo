@@ -1,0 +1,27 @@
+La 104
+  ✓ sin sesión, nada; la base queda en la 104
+  ✓ crear_recordatorios es la de la 103 con el aviso para pesarse (con el tope y solo sin antecedente de TCA) antes de «Tu lunes»
+
+Una celebración (110): la nota de cada uno
+  ✓ Ana apunta su celebración (el día, en desde y hasta)
+  ✓ no puede apuntar una a nombre de otra persona
+  ✓ ni un tipo de nota que no existe
+  ✓ y la lee (la suya)
+
+La comida en tu panel (118): solo recuentos y solo el coach
+  ✓ un atleta no ve nada (ni lo suyo)
+  ✓ Pelayo ve a las dos que llevan nutrición (Carla no lleva)
+  ✓ Ana: plan, una pesada en dos semanas, dos días apuntados y un ajuste de la app esta semana ({"atleta_id":"517a1a97-4a97-4029-858a-57db208df881","plan":true,"tca":false,"pesadas_14":1,"dias_7":2,"ajustes":1,"ajustes_7":1})
+  ✓ Berta, con su antecedente; y nada más que recuentos (ni pesos ni lo que come)
+  ✓ en el panel: dos con plan, nadie «sin pesarse» (las dos tienen una pesada en dos semanas), un ajuste
+
+«¿Te pesas esta semana?» (108)
+  ✓ antes de su hora de la mañana, nada
+  ✓ Ana, nueve días sin pesarse y su plan de hace diez: «¿Te pesas esta semana?», que lleva a «¿Cuándo me peso?»
+  ✓ Berta, con antecedente de TCA, nunca
+  ✓ una vez por semana (no se repite)
+  ✓ si se ha pesado en la última semana, no
+  ✓ con «como mucho un aviso al día» encendido y otro ya hoy, tampoco
+  ✓ sin el tope, sí
+
+18 correctas, 0 fallidas

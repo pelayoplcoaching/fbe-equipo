@@ -1,0 +1,44 @@
+En la demo
+  ✓ al principio, sin frases
+  ✓ el coach graba «¡Vamos!» y, al volver a grabarla, se queda la nueva
+  ✓ el audio de antes se borra
+  ✓ solo audio
+  ✓ solo las frases que hay
+  ✓ (revisión) solo se sube con el nombre de una frase
+  ✓ un atleta las ve y descarga sus audios
+  ✓ (revisión) pero no uno suelto, que no es de ninguna frase
+  ✓ un atleta no graba ni quita frases
+  ✓ nadie escribe la tabla a mano
+  ✓ el coach quita una frase
+  ✓ (071) el coach graba también el saludo, la mitad, «a por el récord» y el último ejercicio
+  ✓ esquema y migraciones (con la 068 y la 071) aplicados, también al repetirlas
+
+Las frases
+  ✓ el coach guarda una frase
+  ✓ al cambiarla devuelve el audio de antes (para borrarlo) y la duración tiene tope
+  ✓ solo las frases que hay, con su ruta en su carpeta
+  ✓ el atleta la ve
+  ✓ el atleta no la escribe (ni a mano ni con las funciones)
+  ✓ sin ficha de atleta, nada
+  ✓ sin sesión, nada
+  ✓ el coach la quita (y le dice qué audio borrar)
+
+El bucket «voces-coach»
+  ✓ privado, 2 MB y solo audio
+  ✓ el coach sube a él
+  ✓ (revisión) solo con el nombre de una frase
+  ✓ y un segundo audio, que no se guarda como frase
+  ✓ el atleta no sube
+  ✓ pero sí descarga el de la frase guardada, y no el suelto (revisión)
+  ✓ ni borra
+  ✓ sin ficha de atleta, no lo ve
+  ✓ (revisión) de baja, ni las frases ni sus audios
+  ✓ la 068 queda apuntada
+
+Las cuatro frases nuevas (071)
+  ✓ el coach guarda el saludo, la mitad, «a por el récord» y el último ejercicio
+  ✓ y sigue sin admitir frases que no hay
+  ✓ (revisión) su audio se sube con su nombre, y la frase no apunta al audio de otra
+  ✓ la 071 queda apuntada
+
+35 comprobaciones correctas, 0 fallos

@@ -1,0 +1,45 @@
+El orden de las secciones
+  ✓ sin nada guardado, el orden de siempre
+  ✓ lo guardado, limpio (sin repetidas ni desconocidas) y lo que falte en su sitio
+  ✓ si solo había unas, las demás vuelven por delante de ellas, como venían
+  ✓ subir una la cambia por la de encima
+  ✓ arriba del todo no sube; abajo del todo no baja
+  ✓ se mueve entre las que salen hoy (las que no tiene no cuentan)
+  ✓ y las que no salían quedan donde estaban
+Ocultar
+  ✓ oculta: no sale entre las visibles, va a «Lo que has ocultado»
+  ✓ otra vez: vuelve
+  ✓ las tarjetas de arriba (mes y mito) también se ocultan
+  ✓ lo que no se puede quitar (la tarjeta del día, los avisos) no se oculta
+  ✓ una oculta que hoy no tiene nada no sale en «Lo que has ocultado»
+  ✓ los diales, uno a uno (y solo los que existen)
+  ✓ (v0.142) lo guardado antes del tiempo: «El tiempo para salir» entra detrás de la sesión
+  ✓ los nombres, para la hoja y lo que se anuncia
+El dial de la comida
+  ✓ sin kcal en el plan (o «sin contar»), no hay dial
+  ✓ sin nada apuntado: le queda todo
+  ✓ a mitad del día: lo que le queda de kcal y de proteína
+  ✓ a menos de un 10 % de llegar, o pasándose menos de un 5 %: en su objetivo
+  ✓ pasado: por encima (y la proteína, cumplida)
+El dial de los pasos
+  ✓ los de hoy frente a su media de los 14 días anteriores
+  ✓ al llegar a su media, el dial se llena
+  ✓ si hoy no ha llegado nada de Salud, no hay dial
+  ✓ con menos de 3 días, sin media (no se inventa un objetivo)
+  ✓ lo de hace más de 14 días no cuenta
+  ✓ en el centro del dial, en miles con una cifra
+(v0.141) El sueño y tu reloj de un vistazo
+  ✓ el sueño de anoche frente a su media: menos que otras noches
+  ✓ entre el 90 y el 110 %, como siempre; por encima, más
+  ✓ sin la fila de hoy, no hay dial; sin 3 días, sin media
+  ✓ las horas, como en un reloj (6:35)
+  ✓ tu reloj de un vistazo: hoy y tu media de pasos, sueño, pulso en reposo y HRV
+  ✓ sin nada de Salud, nada
+En la pantalla
+  ✓ Hoy sigue el orden del atleta, pliega lo oculto y lleva «Ordenar Hoy»
+  ✓ «Tu día» abre también una sección oculta
+  ✓ los diales nuevos solo piden lo suyo si se ven
+  ✓ su hoja de estilos: solo ASCII y solo tokens de color
+  ✓ y se carga
+
+37 comprobaciones bien, 0 mal
