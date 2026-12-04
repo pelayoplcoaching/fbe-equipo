@@ -8,6 +8,7 @@ import { avisosEsfuerzo, rpePartida } from './esfuerzo-editor.js';
 import { avisosProgresion } from './progresion-editor.js';
 import { avisosVolumen } from './volumen-editor.js';
 import { avisosReparto } from './reparto.js';
+import { avisosRepeticiones } from './reps-coach.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -208,6 +209,9 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   // (4/12/2026, capítulo de distribución y frecuencia, punto 13) un músculo con más de 10 series en una sesión (más de 6,
   // si lo entrena tres días o más) y dos sesiones seguidas con un ejercicio grande del mismo músculo
   if (ejercicios && foco !== 'descarga') avisos.push(...avisosReparto({ sesiones, pautas, ejercicios }).map((a) => ({ sesion: a.sesion || '', texto: a.texto, pautaId: null, clave: a.clave })));
+  // (4/12/2026, capítulo de carga y repeticiones, punto 14) un rango por debajo de 3 fuera de peaking y un ejercicio de
+  // aislamiento por debajo de 6 repeticiones
+  if (ejercicios) avisos.push(...avisosRepeticiones({ sesiones, pautas, ejercicios, foco }));
   return avisos;
 }
 

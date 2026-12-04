@@ -10,6 +10,7 @@ import { useNivelVolumen } from './nivel-volumen.js';
 import { EspecializarSemana } from './Especializar.jsx';
 import { topesEspeciales } from '../../logica/especializar.js';
 import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../../logica/reparto.js';
+import { repartoRepeticiones, textoRepartoReps, avisosRepartoReps, lecturaCarga, cargaDePauta } from '../../logica/reps-coach.js';
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
 import { leerTempo, explicarTempo } from '../../logica/tempo.js';
@@ -150,6 +151,9 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     const memo = {};
     return (ejercicioId) => (memo[ejercicioId] ||= resolverReglas({ fbe: suyas.reglas?.fbe, nivel, perfil: suyas.perfil, atleta: suyas.reglas?.atleta, bloque: suyas.reglas?.bloque, ejercicio: suyas.reglas?.porEjercicio?.[ejercicioId] }));
   }, [fichaReglas.datos, nivel]);
+  // (capítulo de carga y repeticiones, punto 12) con el perfil «Fuerza» en sus reglas, el reparto por repeticiones se mira
+  // con los números de fuerza
+  const perfilFuerza = useMemo(() => paraElMotor(leerGuardadas(fichaReglas.datos)).perfil === 'intermedio_fuerza', [fichaReglas.datos]);
   dRef.current = d;
   // (v0.185) los minutos por sesión que dijo tener en su cuestionario, para avisar si una sesión se pasa
   const cuestionario = useCarga(() => (atletaId ? api.cuestionario(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId]);
@@ -564,7 +568,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         alCambiarPlan={() => carrera.recargar(true)}
         fuerza={sesiones.filter((x) => x.tipo !== 'cardio' && x.dia_previsto).map((x) => ({ dia: diaDeFecha(x.dia_previsto), nombre: x.nombre,
           pierna: esPiernaPesada((d.pautas[x.id] || []).map((p) => ({ series: p.series, grupos_musculares: ejercicios[p.ejercicio_id]?.grupos_musculares || [] }))) }))} />}
-      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} deRutina={!atletaId && !!nivelVol}
+      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} deRutina={!atletaId && !!nivelVol} fuerza={perfilFuerza}
         especializar={atletaId && especial.datos ? { atletaId, nombre: nombreAtleta, lista: especial.datos, lunesSemana: semana.fecha_inicio || null, alCambiar: () => setVersionEsp((v) => v + 1) } : null} />}
       {semana && anterior && !bloque.es_plantilla && <CambiosSemana anterior={anterior} cambios={cambiosDeSemana({ actuales: sesiones.flatMap((x) => d.pautas[x.id] || []), previas, anteriores: sesionesAnt.flatMap((x) => d.pautas[x.id] || []), nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])) })} />}
       {semana && nivel && !bloque.es_plantilla && (
@@ -1045,7 +1049,7 @@ function CampoTempo({ valor, alGuardar }) {
 // Series pautadas por músculo en la semana que se edita, frente al rango objetivo del atleta
 // (capítulo de volumen) con atleta, frente al rango de su nivel (lo que le hayas puesto tú manda) y, en los brazos,
 // con las series directas; en una plantilla (sin atleta), frente al rango general de siempre
-function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {}, especializar = null, deRutina = false }) {
+function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {}, especializar = null, deRutina = false, fuerza = false }) {
   const atleta = !!nivelVol;
   const pg = atleta ? pautadoPorGrupo(pautas, ejercicios) : null;
   const cuenta = seriesPautadasPorGrupo(pautas, ejercicios);
@@ -1078,6 +1082,21 @@ function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones
       </details>
       {especializar && <EspecializarSemana {...especializar} pautas={pautas} ejercicios={ejercicios} />}
       <RepartoSemana sesiones={sesiones} pautas={porSesion} ejercicios={ejercicios} />
+      <RepsSemana pautas={pautas} ejercicios={ejercicios} fuerza={fuerza} />
+    </div>
+  );
+}
+
+// (capítulo de carga y repeticiones, punto 12) «Por repeticiones»: qué parte de las series de la semana va de 1 a 5, de 6 a
+// 15 y de más de 15, y un aviso si se va claramente de lo habitual para su perfil (decisión E: nunca bloquea)
+function RepsSemana({ pautas, ejercicios, fuerza = false }) {
+  const r = repartoRepeticiones({ pautas, ejercicios });
+  if (!r) return null;
+  const avisos = avisosRepartoReps(r, { fuerza });
+  return (
+    <div class="pila-xs" data-reps-reparto="">
+      <span class="mini terciario">{textoRepartoReps(r)}</span>
+      {avisos.map((a) => <p key={a.clave} class="mini"><span class="chip aviso">{a.texto}</span></p>)}
     </div>
   );
 }
@@ -1436,7 +1455,10 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                     {(() => {
                       // (v0.186) en los básicos, qué parte de su mejor 1RM estimado son los kilos pautados
                       const r = (ejercicios[p.ejercicio_id]?.tipo || []).includes('basico') ? pctDeRm(kilosDe(p), rms[p.ejercicio_id]) : null;
-                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg)</span></div> : null;
+                      // (capítulo de carga y repeticiones, punto 13) y, si lleva RPE, las repeticiones que le corresponden y si no cuadra
+                      const lc = r ? lecturaCarga(cargaDePauta(p) || {}, rms[p.ejercicio_id]) : null;
+                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg).</span>{lc && <span class="terciario" data-reps-rpe=""> {lc.texto}</span>}
+                        {lc?.noCuadra && <span class="chip aviso" data-no-cuadra="">{lc.noCuadra}</span>}</div> : null;
                     })()}
                     {tieneDetalle(p) && <DetalleSeries pauta={p} hechas={series[p.id] || []} alGuardar={(d) => guardarDetalle(p.id, d)} salto={saltoDePauta(p)} ejercicio={ejercicios[p.ejercicio_id] || null} />}
                     {evitados[p.ejercicio_id] && <div class="mini aviso-evitado" role="note"><Icono n="alerta" /><span>Prefiere evitarlo: {textoMotivo(evitados[p.ejercicio_id]).toLowerCase()}. Es solo un aviso.</span></div>}

@@ -5,6 +5,7 @@ import { NOMBRE_GRUPO } from './calculos.js';
 import { pautadoPorGrupo, rangoNivel, valorDeRango, estadoMusculo, SOLO_DIRECTAS, NOMBRE_NIVEL_VOLUMEN } from './volumen.js';
 import { avisosVolumen } from './volumen-editor.js';
 import { repartoPautado, resumenReparto, textoRepartoCoach, avisosReparto } from './reparto.js';
+import { repartoRepeticiones, textoRepartoReps, avisosRepartoReps } from './reps-coach.js';
 
 // El nivel de una rutina para sus rangos, por el nivel mínimo que pide en el catálogo (0 a 4): hasta un año entrenando,
 // principiante; de uno a tres, intermedio; más, avanzado
@@ -18,6 +19,8 @@ const clave = (s) => String(s || '').trim().toLocaleLowerCase('es');
 export function informeCatalogo({ catalogo = [], biblioteca = [], rutinas = [] } = {}) {
   const porNombre = new Map((biblioteca || []).map((e) => [clave(e.nombre), e]));
   const nivelPor = new Map((rutinas || []).map((r) => [r.nombre, r.nivel]));
+  // (capítulo de carga y repeticiones, punto 11) las de fuerza (solo para fuerza en su ficha) se miran con el reparto de fuerza
+  const fuerzaPor = new Map((rutinas || []).map((r) => [r.nombre, Array.isArray(r.para) && r.para.length > 0 && r.para.every((x) => x === 'fuerza')]));
   return (catalogo || []).map((r) => {
     const nivel = nivelDeRutina(nivelPor.get(r.nombre) ?? 2);
     const ejercicios = {}, pautas = [], sinFicha = [];
@@ -25,7 +28,7 @@ export function informeCatalogo({ catalogo = [], biblioteca = [], rutinas = [] }
       const e = porNombre.get(clave(x.nombre));
       if (!e) { if (x.nombre && !sinFicha.includes(x.nombre)) sinFicha.push(x.nombre); continue; }
       ejercicios[clave(x.nombre)] = e;
-      pautas.push({ ejercicio_id: clave(x.nombre), series: x.series });
+      pautas.push({ ejercicio_id: clave(x.nombre), series: x.series, reps_min: x.reps_min ?? null, reps_max: x.reps_max ?? null });
     }
     // (4/12/2026, capítulo de distribución y frecuencia, punto 11) el reparto: veces por semana y máximo en un día de cada
     // músculo, las sesiones seguidas que cargan lo mismo y, en las de empuje, tirón y pierna, el orden de los días y dónde
@@ -40,7 +43,11 @@ export function informeCatalogo({ catalogo = [], biblioteca = [], rutinas = [] }
       return { grupo: g, nombre: NOMBRE_GRUPO[g], n: valorDeRango(g, pg[g]), total: pg[g].total, directas: SOLO_DIRECTAS.includes(g), rango, estado: estadoMusculo(g, pg[g], rango, nivel),
         dias: rep.musculos[g]?.dias ?? 0, maxDia: rep.musculos[g]?.max ?? 0 };
     });
-    return { nombre: r.nombre, nivel, nombreNivel: NOMBRE_NIVEL_VOLUMEN[nivel], sinFicha, musculos, avisos: avisosVolumen({ pautas, ejercicios, nivel }).map((a) => a.texto.replace('para su nivel', 'para ese nivel')),
+    // (capítulo de carga y repeticiones, punto 11) qué parte de sus series va de 1 a 5, de 6 a 15 y de más de 15, y si encaja
+    const fuerza = !!fuerzaPor.get(r.nombre);
+    const reps = repartoRepeticiones({ pautas, ejercicios });
+    return { nombre: r.nombre, nivel, nombreNivel: NOMBRE_NIVEL_VOLUMEN[nivel], sinFicha, musculos, fuerza, reps: textoRepartoReps(reps),
+      avisosReps: avisosRepartoReps(reps, { fuerza }).map((a) => a.texto.replace('Perfil Fuerza', 'Rutina de fuerza')), avisos: avisosVolumen({ pautas, ejercicios, nivel }).map((a) => a.texto.replace('para su nivel', 'para ese nivel')),
       reparto: textoRepartoCoach(resumenReparto(rep)), avisosReparto: avisosReparto({ sesiones, pautas: porSesion, ejercicios: ejsTodos }).map((a) => a.texto), notas: notasEmpujeTiron(r) };
   });
 }
@@ -61,12 +68,12 @@ export function notasEmpujeTiron(r) {
   if (fuera.length) out.push(`El peso muerto cae en «${fuera[0].nombre}»; el capítulo lo pone el día de pierna.`);
   return out;
 }
-export const seSalen = (filas = []) => (filas || []).filter((f) => f.avisos.length > 0 || (f.avisosReparto || []).length > 0);
+export const seSalen = (filas = []) => (filas || []).filter((f) => f.avisos.length > 0 || (f.avisosReparto || []).length > 0 || (f.avisosReps || []).length > 0);
 export const tituloInforme = 'Series por músculo de cada rutina';
 export function resumenInforme(filas = []) {
   const n = seSalen(filas).length, m = (filas || []).length;
   if (!m) return 'No hay rutinas en el catálogo.';
-  return n ? `${n} de ${m} ${m === 1 ? 'rutina' : 'rutinas'} ${n === 1 ? 'tiene' : 'tienen'} algo que mirar: series por encima de lo habitual para su nivel o un reparto apretado.` : `Las ${m} rutinas están dentro de lo habitual para su nivel y bien repartidas.`;
+  return n ? `${n} de ${m} ${m === 1 ? 'rutina' : 'rutinas'} ${n === 1 ? 'tiene' : 'tienen'} algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado o repeticiones fuera de lo habitual.` : `Las ${m} rutinas están dentro de lo habitual para su nivel, bien repartidas y con repeticiones habituales.`;
 }
 const celda = (s) => (/[";\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s));
 // Para descargarlo: una fila por rutina y músculo (separado por punto y coma, como abre Excel en español)
