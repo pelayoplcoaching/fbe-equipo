@@ -7491,6 +7491,16 @@ if (parte('sobrecarga progresiva en FBE Equipo')) try {
   console.log('  ✗ sobrecarga progresiva en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de volumen, FBE Equipo) «Especializar un músculo», los avisos de volumen de «Antes de publicar» y el
+// informe de las rutinas del catálogo
+if (parte('volumen en FBE Equipo')) try {
+  const { probarVolumenEquipo } = await import('./e2e-volumen-equipo.mjs');
+  await probarVolumenEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ volumen en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

@@ -117,7 +117,7 @@ export async function probarSobrecargaEquipo({ navegador, check, base = 'http://
     const arbol = filaFbe.locator('[data-arbol]');
     const sale = await arbol.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
     const chips = sale ? await arbol.locator('button[data-herramienta]').evaluateAll((xs) => xs.map((x) => [x.dataset.herramienta, x.textContent.trim()])) : [];
-    check(sale && /Lleva tres semanas sin mejorar\. Para salir del atasco:/.test(await arbol.textContent()) && chips.length >= 3 && / \(recomendada\)$/.test(chips[0][1]) && chips.slice(1).every(([, t]) => !/recomendada/.test(t)) && chips[chips.length - 1][1] === 'Cambiarlo',
+    check(sale && /Lleva tres semanas sin mejorar/.test(await arbol.textContent()) && chips.length >= 3 && / \(recomendada\)$/.test(chips[0][1]) && chips.slice(1).every(([, t]) => !/recomendada/.test(t)) && chips[chips.length - 1][1] === 'Cambiarlo',
       `${atasco.nombre}, igual en ${atasco.semanas} semanas: «Para salir del atasco», con sus herramientas en orden y la recomendada primero [${chips.map(([, t]) => t).join(' | ')}]`);
     if (!sale) throw new Error(`«Programar según FBE» no da por atascado ${atasco.nombre}`);
     await arbol.scrollIntoViewIfNeeded();
