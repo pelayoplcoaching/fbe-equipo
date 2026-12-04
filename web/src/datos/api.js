@@ -5151,6 +5151,9 @@ export function crearApi(backend, opciones = {}) {
       const pendientes = todas.filter((x) => !x.completada && deLaSemana.has(x.semana_id));
       // (v0.192) las pautas de las sesiones hechas (para ver dónde se quedó corto), sus mensajes sin leer, sus vídeos sin
       // revisar, cuántas fotos de progreso ha subido (no se cargan aquí) y, si corre, lo previsto de carrera
+      // (su esfuerzo de la semana: se va pidiendo a la vez que lo demás)
+      const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));
+      esfuerzoP.catch(() => {});
       const [pautasSem, sinLeer, videos, fotos, atleta] = await Promise.all([
         hechas.length ? b.select('sesion_ejercicios', { in: { sesion_id: hechas.map((x) => x.id) }, cols: 'id,sesion_id,series,reps_min,reps_max' }).catch(() => []) : [],
         b.select('comentarios', { eq: { atleta_id: atletaId, autor: 'atleta' }, nulo: ['leido_en'], order: [['creado_en', 'asc']], limit: 30 }).then((xs) => xs.filter((c) => !c.eliminado_en)).catch(() => []),
@@ -5172,6 +5175,8 @@ export function crearApi(backend, opciones = {}) {
         sesiones, progreso: progresoSemana(series, lunes), comentarios: comentariosSemana(sesiones, series, lunes), resumen,
         // (v0.192)
         comparacion: compararSemanas(series, lunes), cortos: quedoCorto(series, pautasSem, lunes),
+        // (4/12/2026, capítulo de esfuerzo, punto 19) su esfuerzo de la semana (datos/api-esfuerzo.js, fuera del arranque)
+        esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),
         mensajes: sinLeer.filter((c) => String(c.texto || '').trim() || c.archivo_id).map((c) => ({ id: c.id, texto: String(c.texto || '').trim(), adjunto: !!c.archivo_id, creado_en: c.creado_en })),
         videos: videos.map((v) => ({ id: v.id, poster_ruta: v.poster_ruta || null, ejercicio: ejDeVideo[v.ejercicio_id]?.nombre || null, fecha: v.fecha || null, duracion_seg: v.duracion_seg ?? null, nota_atleta: v.nota_atleta || '' })),
         fotos, carrera: atleta?.carrera ? carreraDeLaSemana(sesiones, planCarrera) : null,

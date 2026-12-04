@@ -7454,6 +7454,15 @@ if (parte('el esfuerzo en el editor')) try {
   console.log('  ✗ el esfuerzo en el editor:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de la semana de un atleta, en la revisión semanal del coach
+if (parte('el esfuerzo de la semana en Revisar')) try {
+  const { probarEsfuerzoRevision } = await import('./e2e-esfuerzo-revision.mjs');
+  await probarEsfuerzoRevision({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el esfuerzo de la semana en Revisar:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

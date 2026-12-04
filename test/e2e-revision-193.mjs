@@ -67,7 +67,8 @@ export async function probarRevision193({ navegador, check, base = 'http://local
     await conBloque.getByRole('button', { name: 'Programar', exact: true }).click();
     let hoja = p.getByRole('dialog').last();
     check(await hasta(async () => (await hoja.locator('.semanas-tabs').count()) === 1 && (await hoja.locator('section.editor-sesion').count()) >= 1, 15000), '«Programar» abre el editor de su programa sin salir de la revisión');
-    check(await hoja.locator('.rev-editor-lado .rev-detalle').count() === 1 && await hoja.getByRole('button', { name: 'Abrir en su ficha' }).count() === 1, 'con su semana al lado y la salida a su ficha');
+    // (su semana se carga aparte del editor: se espera a que llegue)
+    check(await hasta(async () => (await hoja.locator('.rev-editor-lado .rev-detalle').count()) === 1) && await hoja.getByRole('button', { name: 'Abrir en su ficha' }).count() === 1, 'con su semana al lado y la salida a su ficha');
     await revisar('editor-en-hoja');
     await foto('193-editor');
     await hoja.getByRole('button', { name: 'Cerrar', exact: true }).first().click();
