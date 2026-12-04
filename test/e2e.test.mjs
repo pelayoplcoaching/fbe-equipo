@@ -1063,14 +1063,15 @@ if (parte(PRINCIPAL)) try {
   await saltarSiHay();
   const militar = p.locator('.ejercicio').nth(2);
   await abrirEjercicio(militar);
-  check((await militar.locator('.ejercicio-cab .nombre').textContent()).includes('Press militar') && /descanso 2:00 \(tuyo\)/.test(await militar.locator('.pauta').textContent()),
-    `sin descanso del coach, la pauta dice el de por defecto: «${(await militar.locator('.pauta').textContent()).trim()}»`);
+  check((await militar.locator('.ejercicio-cab .nombre').textContent()).includes('Press militar') && /descanso 3:00 \(tuyo\)/.test(await militar.locator('.pauta').textContent()),
+    // (capítulo de descansos) el de por defecto es ahora el de su tipo: un básico, 3:00
+    `sin descanso del coach, la pauta dice el de por defecto (el de su tipo): «${(await militar.locator('.pauta').textContent()).trim()}»`);
   await militar.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
   const relojM = p.locator('.temporizador');
   await relojM.locator('.de').waitFor();
-  check((await relojM.locator('.de').textContent()) === 'de 2:00' && /^(2:00|1:5\d)$/.test(await relojM.locator('.cuenta').textContent()) && /^Ahora toca: Press militar[^,]*, serie 2 de \d/.test(await relojM.locator('.ahora-toca').getAttribute('aria-label'))
+  check((await relojM.locator('.de').textContent()) === 'de 3:00' && /^(3:00|2:5\d)$/.test(await relojM.locator('.cuenta').textContent()) && /^Ahora toca: Press militar[^,]*, serie 2 de \d/.test(await relojM.locator('.ahora-toca').getAttribute('aria-label'))
     && await p.evaluate(() => document.querySelectorAll('.ejercicio')[2].nextElementSibling?.classList.contains('temporizador')),
-    'al marcar una serie de un ejercicio sin descanso del coach, arranca el de por defecto (2:00), debajo de él');
+    'al marcar una serie de un ejercicio sin descanso del coach, arranca el de por defecto (3:00, el de un básico), debajo de él');
   await p.getByRole('button', { name: 'Saltar' }).click();
   await hay(relojM, 0);
   // «Más» → Descanso: lo elige el atleta para este ejercicio (en todas sus sesiones)
@@ -1078,13 +1079,13 @@ if (parte(PRINCIPAL)) try {
   const hojaMasM = p.getByRole('dialog', { name: 'Press militar con barra' });
   await hojaMasM.locator('.hoja-acciones').waitFor();
   const filaDescM = hojaMasM.getByRole('button', { name: 'Descanso', exact: true });
-  check(await filaDescM.count() === 1 && (await filaDescM.textContent()).includes('Por defecto: 2:00') && await hojaMasM.locator('.accion-fija').count() === 0, 'en «Más», «Descanso: Por defecto: 2:00», que se puede cambiar');
+  check(await filaDescM.count() === 1 && (await filaDescM.textContent()).includes('Por defecto: 3:00') && await hojaMasM.locator('.accion-fija').count() === 0, 'en «Más», «Descanso: Por defecto: 3:00», que se puede cambiar');
   await filaDescM.click();
   const hojaD = p.getByRole('dialog', { name: 'Descanso', exact: true });
   await hojaD.locator('.lista-descansos').waitFor();
   const opcionesD = await hojaD.locator('.lista-descansos button').evaluateAll((xs) => xs.map((x) => [x.querySelector('span span').textContent, x.getAttribute('aria-pressed'), Math.round(x.getBoundingClientRect().height)]));
   check(opcionesD.map(([t]) => t).join('|') === 'Usar el de por defecto|Sin descanso automático|1:00|1:30|2:00|2:30|3:00|4:00|5:00' && opcionesD[0][1] === 'true' && opcionesD.slice(1).every(([, x]) => x === 'false') && opcionesD.every(([, , h]) => h >= 44)
-    && (await hojaD.textContent()).includes('Ahora, 2:00'), `elige entre el de por defecto (marcado), sin descanso automático y de 1:00 a 5:00, en filas de 44 px o más ${JSON.stringify(opcionesD)}`);
+    && (await hojaD.textContent()).includes('Ahora, 3:00'), `elige entre el de por defecto (marcado), sin descanso automático y de 1:00 a 5:00, en filas de 44 px o más ${JSON.stringify(opcionesD)}`);
   await revisar('descanso-elegir');
   await p.setViewportSize({ width: 360, height: 780 });
   await p.emulateMedia({ colorScheme: 'dark' });
@@ -1125,7 +1126,7 @@ if (parte(PRINCIPAL)) try {
   await hojaSonD.waitFor();
   const selDesc = hojaSonD.getByLabel('Descanso si tu coach no lo pone');
   const opcionesSel = await selDesc.locator('option').allTextContents();
-  check(await selDesc.inputValue() === '120' && opcionesSel.join('|') === 'Sin descanso automático|1:00|1:30|2:00|2:30|3:00|4:00|5:00', `en «Sonido y vibración», «Descanso si tu coach no lo pone»: 2:00 de serie (${opcionesSel.join(', ')})`);
+  check(await selDesc.inputValue() === 'tipo' && opcionesSel.join('|') === 'Según el ejercicio|Sin descanso automático|1:00|1:30|2:00|2:30|3:00|4:00|5:00', `en «Sonido y vibración», «Descanso si tu coach no lo pone»: «Según el ejercicio» de serie (${opcionesSel.join(', ')})`);
   await revisar('ajustes-descanso');
   await selDesc.selectOption({ label: 'Sin descanso automático' });
   check(await p.evaluate(() => JSON.parse(localStorage.getItem('fbe-ajustes')).descansoDefecto) === 0, 'elige «Sin descanso automático» (se recuerda en el móvil)');
@@ -7413,6 +7414,34 @@ if (parte('qué peso y cuántas repeticiones')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ qué peso y cuántas repeticiones:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, capítulo de descansos entre series) El descanso según el ejercicio, su porqué y «Espera al reloj»
+if (parte('cuánto descansar entre series')) try {
+  const { probarDescansoSeries } = await import('./e2e-descanso-series.mjs');
+  await probarDescansoSeries({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cuánto descansar entre series:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, migración 123) El árbol de FBE Esencial: varias semanas iguales (con el reloj del navegador), «El siguiente
+// paso en…» en su revisión y la nota de bajar despacio en la sesión
+if (parte('el árbol al atascarse')) try {
+  const { probarArbol } = await import('./e2e-arbol.mjs');
+  await probarArbol({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el árbol al atascarse:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, capítulo de técnicas avanzadas) El selector de técnica del editor, su aviso al publicar y la técnica guiada
+if (parte('técnicas avanzadas')) try {
+  const { probarAvanzadas } = await import('./e2e-avanzadas.mjs');
+  await probarAvanzadas({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ técnicas avanzadas:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

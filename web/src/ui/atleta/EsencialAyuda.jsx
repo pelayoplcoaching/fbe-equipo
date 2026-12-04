@@ -19,6 +19,7 @@ import { CATEGORIAS, MOTIVOS_BAJA, enTema, leccionMomento, respuestas, buscarRes
 import { hitoDe } from '../../logica/esencial-cerca.js';
 import { progresionesDeSemana, destinoEntre, claveAhoraNo, ahoraNoVigente } from '../../logica/progresiones.js';
 import { atascosDeSemana, textoAtasco, alternativaAtasco, claveAtascoNo } from '../../logica/seleccion.js';
+import { pasosDeSemana, claveVale, enLento, TITULO_PASO, BOTONES_PASO, NOTA_LENTO } from '../../logica/arbol.js';
 import { cargaDe } from '../../logica/zonas-ejercicio.js';
 import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
 import * as datos from '../../datos/api-esencial.js';
@@ -359,7 +360,7 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
               </section>
             ))}
             {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <SiguientePaso filas={r.porque || []} />}
-            {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <AtascoUno filas={r.porque || []} />}
+            {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <Atascos filas={r.porque || []} inicio={r.inicio || ''} />}
             <aside class="ayu-foco" aria-label="Una sola cosa en la que fijarte">
               <span class="ayu-foco-i"><Icono n="diana" width="18" height="18" /></span>
               <span class="pila-xs"><strong class="peq">Esta semana, una sola cosa</strong><span class="peq">{v.foco}</span></span>
@@ -443,20 +444,51 @@ function SiguientePaso({ filas = [] }) {
   );
 }
 
+// ---------- (3/12/2026, migración 123, el árbol) Al atascarse: primero su siguiente paso; el cambio, al final ----------
+// Con el árbol, un ejercicio atascado no va directo a la bajada ni al cambio: dos semanas bajando despacio, después (si
+// está encendido) dos con una serie más, la bajada del 10 % y, por último, cambiarlo. Aquí, la tarjeta del paso que empieza
+// esta semana, con sus dos salidas: «Vale» (visto) y «Prefiero cambiarlo» (le ofrece ya el cambio, como al final).
+function Atascos({ filas = [], inicio = '' }) {
+  const { atleta } = useApp();
+  const [vale, setVale] = useState({});
+  const [quiere, setQuiere] = useState([]);
+  const pasos = pasosDeSemana(filas).filter((x) => !quiere.includes(x.ejercicio_id));
+  const visto = (x) => !!vale[x.ejercicio_id] || (!!inicio && leer(claveVale(atleta.id, x.ejercicio_id)) === inicio);
+  const ok = (x) => { guardar(claveVale(atleta.id, x.ejercicio_id), inicio); setVale((v) => ({ ...v, [x.ejercicio_id]: true })); };
+  return (
+    <>
+      {pasos.map((x) => (
+        <section key={x.ejercicio_id} class="ayu-grupo ayu-paso" aria-label={TITULO_PASO(x.nombre)} data-paso={x.paso}>
+          <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="igual"><Icono n="reiniciar" width="18" height="18" /></span>{TITULO_PASO(x.nombre)}</h4>
+          <p class="peq">{x.texto}</p>
+          {!visto(x) && (
+            <span class="fila-envolver ayu-paso-b">
+              <button type="button" class="btn btn-peq" onClick={() => ok(x)}>{BOTONES_PASO[0]}</button>
+              {x.cambiable && <button type="button" class="btn btn-peq btn-texto" onClick={() => setQuiere((q) => [...q, x.ejercicio_id])}>{BOTONES_PASO[1]}</button>}
+            </span>
+          )}
+        </section>
+      ))}
+      <AtascoUno filas={filas} tambien={quiere} />
+    </>
+  );
+}
+
 // ---------- (3/12/2026, capítulo de selección) Un ejercicio atascado: cambiar ese, no la rutina ----------
 // Con uno o dos atascados tres semanas, propone cambiar cada uno por otro del mismo movimiento (de sus alternativas, que no
 // evite y que menos cargue sus zonas de lesión). Con tres o más, o si se atasca uno ya cambiado, nada aquí: lo que toca es
 // cambiar de rutina (lo dice «Tu rutina»). «Cambiar» lo deja cambiado para siempre, como «Cambiar un ejercicio»; «Ahora
 // no» lo calla cuatro semanas. La app nunca lo cambia sola.
-function AtascoUno({ filas = [] }) {
+function AtascoUno({ filas = [], tambien = [] }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const [callados, setCallados] = useState({});
   const [hechos, setHechos] = useState({});
   const [ocupado, una] = useUnaVez();
   const conPaso = progresionesDeSemana(filas).map((p) => p.ejercicio_id);
-  const { cambiar: todos } = atascosDeSemana(filas, atleta?.esencial_alternativas || {}, conPaso);
-  const lista = todos.filter((x) => !callados[x.ejercicio_id] && !ahoraNoVigente(leer(claveAtascoNo(atleta.id, x.ejercicio_id)), hoy));
+  const { cambiar: todos } = atascosDeSemana(filas, atleta?.esencial_alternativas || {}, conPaso, tambien);
+  // (lo que ha pedido él con «Prefiero cambiarlo» sale aunque antes dijera «Ahora no»)
+  const lista = todos.filter((x) => !callados[x.ejercicio_id] && (tambien.includes(x.ejercicio_id) || !ahoraNoVigente(leer(claveAtascoNo(atleta.id, x.ejercicio_id)), hoy)));
   const ids = lista.map((x) => x.ejercicio_id).join();
   const alts = useCarga(async () => {
     if (!lista.length) return {};
@@ -472,7 +504,7 @@ function AtascoUno({ filas = [] }) {
     const carga = (a) => Math.max(0, ...zonas.map((z) => cargaDe(z, a)));
     return Object.fromEntries((ejs || []).map((e) => [e.id, alternativaAtasco(e, (e.alternativas || []).map((id) => porId[id]).filter(Boolean), { evitados, carga })]));
   }, [ids]);
-  const conAlternativa = lista.filter((x) => alts.datos?.[x.ejercicio_id] || hechos[x.ejercicio_id]);
+  const conAlternativa = lista.filter((x) => alts.datos?.[x.ejercicio_id] || hechos[x.ejercicio_id] || (alts.datos && tambien.includes(x.ejercicio_id)));
   if (!conAlternativa.length) return null;
   const callar = (x) => { guardar(claveAtascoNo(atleta.id, x.ejercicio_id), hoy); setCallados((c) => ({ ...c, [x.ejercicio_id]: true })); };
   const cambiar = (x, alt) => una(async () => {
@@ -493,7 +525,7 @@ function AtascoUno({ filas = [] }) {
               <span class="ayu-fila-x peq">{textoAtasco(x.nombre)}</span>
               {hechos[x.ejercicio_id]
                 ? <span class="peq" role="status">{`Cambiado por ${hechos[x.ejercicio_id].toLowerCase()}.`}</span>
-                : (
+                : !alt ? <span class="mini terciario">Puedes probarlo en tu próxima sesión desde «Cambiar».</span> : (
                   <span class="fila-envolver ayu-paso-b">
                     <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => cambiar(x, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
                     <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(x)}>Ahora no</button>
@@ -654,8 +686,18 @@ export function TarjetaRevision({ p, abrir = false }) {
 
 // ---------- (2 y 5) En cada ejercicio de la sesión: «¿Por qué?» y «Dudas» ----------
 // pauta: la fila del ejercicio en la sesión ({ id, carga_sugerida_kg, … }); sesionId: la sesión
+// (123, el árbol) lo que el árbol recuerda de sus atascos: se pide una vez (y se renueva a los diez minutos), no por ejercicio
+let ARBOL_SUYO = null;
+const atascosSuyos = (backend, atletaId) => {
+  if (!ARBOL_SUYO || ARBOL_SUYO.id !== atletaId || Date.now() - ARBOL_SUYO.t > 6e5) {
+    ARBOL_SUYO = { id: atletaId, t: Date.now(), p: import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atletaId, 'atasco')).catch(() => ({})) };
+  }
+  return ARBOL_SUYO.p;
+};
 export function AyudaEjercicio({ pauta, sesionId }) {
   const { api, backend, atleta } = useApp();
+  const arbol = useCarga(() => atascosSuyos(backend, atleta.id), [atleta.id]);
+  const lento = enLento(arbol.datos?.[`atasco:${pauta?.ejercicio_id}`], hoyISO());
   const [ver, setVer] = useState(null);   // 'porque' | 'dudas'
   const [duda, setDuda] = useState(null);
   const [centro, setCentro] = useState(null);
@@ -665,6 +707,7 @@ export function AyudaEjercicio({ pauta, sesionId }) {
   const todas = respuestas();
   return (
     <div class="ayu-ej">
+      {lento && <p class="ayu-ej-x peq" data-arbol-lento>{NOTA_LENTO}</p>}
       <div class="ayu-ej-b">
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'porque' ? 'true' : 'false'} onClick={() => setVer(ver === 'porque' ? null : 'porque')}><Icono n="pregunta" /> ¿Por qué esto?</button>
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'dudas' ? 'true' : 'false'} onClick={() => setVer(ver === 'dudas' ? null : 'dudas')}><Icono n="mensaje" /> Dudas</button>

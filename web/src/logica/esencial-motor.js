@@ -9,6 +9,7 @@ import { estadoZonas } from './dolor.js';
 import { frenosSemana, notaFrenos, zonasAjustadas, textoFreno, textoVuelta, USO } from './dolor-sesion.js';
 import { cargaDe } from './zonas-ejercicio.js';
 import { consejoPreparacion } from './preparacion.js';
+import { atascado, marcaDe, supera, pasoArbol, textoPaso, lineaRevision } from './arbol.js';
 
 // ---------- (v0.259, D9, P: 'descarga_senales') Una descarga por señales, si llega antes que la de su plantilla ----------
 // Dos semanas seguidas (la que acaba y la anterior) con la mitad o más de sus sesiones contestadas en «regular» o «mal» (o
@@ -53,6 +54,30 @@ function historiaDe(d, base, sesiones, pautas, n = ESTANCADO.semanas) {
     for (const p of pautas) if (pares[p.id] && h[p.id].length === base.numero - w.numero) h[p.id].unshift(pares[p.id]);
   }
   return h;
+}
+
+// (123, el árbol) Lo mismo, hasta seis semanas atrás y con la semana de cada pauta: [{ p, w }] (para saltar las que no cuentan)
+function historiaLarga(d, base, sesiones, pautas, n = 6) {
+  const previas = (d.semanas || []).filter((w) => w.bloque_id === base.bloque_id && w.numero < base.numero && w.programacion === 'programada')
+    .sort((a, b) => b.numero - a.numero).slice(0, n - 1);
+  const h = Object.fromEntries(pautas.map((p) => [p.id, [{ p, w: base }]]));
+  for (const w of previas) {
+    const prev = pautasDeSemana(d, w);
+    const pares = emparejar(pautas, sesiones, prev.pautas, prev.sesiones);
+    for (const p of pautas) if (pares[p.id] && h[p.id].length === base.numero - w.numero) h[p.id].unshift({ p: pares[p.id], w });
+  }
+  return h;
+}
+// ¿Cuenta esa semana para un atasco? No las de descarga, las suaves, las de vuelta de un parón (la anterior, sin ninguna
+// sesión hecha), las que llegó regular o mal a la mitad o más de sus sesiones ni las que no hizo ese ejercicio
+function semanaCuentaPara(d, w, p, suaves = []) {
+  if (!w || w.foco === 'descarga' || (suaves || []).includes(d10(w.fecha_inicio))) return false;
+  const ses = d.sesiones?.[w.id] || [];
+  const con = ses.filter((s) => s.completada && consejoPreparacion(s.preparacion));
+  if (con.length && con.filter((s) => consejoPreparacion(s.preparacion).nivel !== 'bien').length / con.length >= 0.5) return false;
+  const antes = (d.semanas || []).find((x) => x.bloque_id === w.bloque_id && d10(x.fecha_inicio) === restaDias(d10(w.fecha_inicio), 7));
+  if (antes && (d.sesiones?.[antes.id] || []).length && !(d.sesiones[antes.id] || []).some((s) => s.completada)) return false;
+  return (d.series?.[p.id] || []).some((x) => Number(x.reps) > 0);
 }
 
 // (099) Cuántos ejercicios de esa semana llevan tres semanas con la misma pauta (sin conseguir subir): con dos o más, la
@@ -175,7 +200,79 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (Pelayo, 25/11) Si un ejercicio lleva tres semanas igual y el motor vuelve a proponer lo mismo: un 10 % menos para
   // volver a subir (solo en una semana normal y sin una posible errata por confirmar)
   const bajadas = [];
-  if (!soloKilos && normal) {
+  // (123, capítulo de sobrecarga progresiva) con el árbol (extras.arbol), un orden al atascarse: bajar más despacio, una
+  // serie más, la bajada del 10 % y, al final, cambiar el ejercicio. Sin él, como siempre: a las tres semanas, la bajada.
+  // extras.arbol: { estados: { 'atasco:<ejercicio>': {…} }, lento, serie (encendidos), suaves: [lunes], dudas: [ids],
+  //                 semanaDelPlan, mesesEntrenando }
+  const A = extras?.arbol && !soloKilos && normal ? extras.arbol : null;
+  const pasos = {};          // id de la pauta → su paso
+  const cambiosArbol = {};   // clave → valor nuevo | null (lo que hay que guardar si esta semana se crea)
+  if (A) {
+    const n = (x) => (x == null || x === '' ? null : Number(x));
+    const larga = historiaLarga(d, base, sesiones, pautas);
+    const lunesNuevo = restaDias(d10(base.fecha_inicio), -7);
+    const ordenadas = [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+    const porEj = new Map();
+    ordenadas.forEach((ses, i) => {
+      [...(porSesion[ses.id] || [])].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((p, j) => {
+        const nueva = semana[i]?.pautas?.[j];
+        if (!nueva || nueva.ejercicio_id !== p.ejercicio_id || pares[p.id]?.tipo === 'pregunta') return;
+        if (!porEj.has(p.ejercicio_id)) porEj.set(p.ejercicio_id, []);
+        porEj.get(p.ejercicio_id).push({ p, nueva });
+      });
+    });
+    const kgMax = (x) => Math.max(n(x.carga_sugerida_kg) ?? 0, ...(Array.isArray(x.series_detalle) ? x.series_detalle.map((y) => n(y.kg) ?? 0) : []));
+    const hechoDe = (p) => (hechas[p.id] || []).filter((x) => Number(x.reps) > 0 && !x.sustituto_id);
+    const semanasConEl = (id) => (d.semanas || []).filter((w) => w.bloque_id === base.bloque_id && w.numero <= base.numero && pautasDeSemana(d, w).pautas.some((x) => x.ejercicio_id === id)).length;
+    // (una serie de más por sesión: las que ya la llevan de otras semanas)
+    const conSerie = new Set();
+    for (const [id, xs] of porEj) if (n(A.estados?.[`atasco:${id}`]?.series_antes) != null) for (const x of xs) conSerie.add(x.p.sesion_id);
+    const llegaMal = (() => {
+      const con = (d.sesiones?.[base.id] || []).filter((s) => s.completada && consejoPreparacion(s.preparacion));
+      return con.length > 0 && con.filter((s) => consejoPreparacion(s.preparacion).nivel !== 'bien').length / con.length >= 0.5;
+    })();
+    for (const [id, xs] of porEj) {
+      const ej = ejercicios[id] || {};
+      const clave = `atasco:${id}`;
+      const guardado = A.estados?.[clave] || null;
+      const estado = guardado && guardado.peldano >= 1 && guardado.peldano <= 4 ? guardado : null;
+      const igual = xs.every(({ p, nueva }) => { const h = larga[p.id] || []; return atascado(h.map((y) => y.p), nueva, h.map((y) => semanaCuentaPara(d, y.w, y.p, A.suaves))); });
+      const marcaAhora = xs.map(({ p }) => marcaDe(hechoDe(p))).filter(Boolean).reduce((m, x) => (!m || supera(x, m) ? x : m), null);
+      const paso = pasoArbol({
+        estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas: (A.dudas || []).includes(id),
+        ctx: { porTiempo: !!ej.por_tiempo, series: Math.max(0, ...xs.map(({ p }) => n(p.series) ?? 0)), otraEnSesion: !estado?.series_antes && xs.some(({ p }) => conSerie.has(p.sesion_id)), llegaMal,
+          semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true },
+      });
+      if (!paso.estado && !paso.accion && !paso.fin && !estado) continue;
+      // vuelve a sus series de antes
+      if (paso.quitaSerie != null) for (const { nueva } of xs) {
+        if (n(nueva.series) > paso.quitaSerie) nueva.series = paso.quitaSerie;
+        if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length > paso.quitaSerie) nueva.series_detalle = nueva.series_detalle.slice(0, paso.quitaSerie);
+      }
+      // una serie más (la semana en que empieza; la segunda ya la lleva su pauta)
+      if (paso.accion === 'serie' && paso.nuevo) for (const { p, nueva } of xs) {
+        if (n(nueva.series) != null && n(nueva.series) <= (n(p.series) ?? 0)) nueva.series = (n(p.series) ?? n(nueva.series)) + 1;
+        if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length && nueva.series_detalle.length < n(nueva.series)) {
+          const ult = nueva.series_detalle[nueva.series_detalle.length - 1];
+          nueva.series_detalle = [...nueva.series_detalle, { ...ult, ...(ult.numero != null ? { numero: Number(ult.numero) + 1 } : {}) }];
+        }
+        conSerie.add(p.sesion_id);
+      }
+      // la bajada del 10 % (la regla del 25/11, tal cual)
+      if (paso.accion === 'baja' && paso.nuevo) for (const { p, nueva } of xs) {
+        const cambio = ej.por_tiempo ? planchaBajada(p)
+          : Number(p.carga_sugerida_kg) > 0 ? { carga_sugerida_kg: kilosBajada(p.carga_sugerida_kg, saltoDe(ej.nombre, p.carga_sugerida_kg, suyas.reglas)), series_detalle: null } : null;
+        if (!cambio) continue;
+        Object.assign(nueva, cambio);
+        bajadas.push({ p, nueva, nombre: ej.nombre || '' });
+      }
+      const texto = paso.accion ? textoPaso(paso.accion, ej.nombre || '', { primero: !estado }) : null;
+      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, linea: paso.nuevo || paso.accion === 'referencia' ? lineaRevision(paso.accion, ej.nombre || '') : null };
+      if (paso.fin || (estado && !paso.estado)) cambiosArbol[clave] = null;
+      else if (paso.estado && JSON.stringify(paso.estado) !== JSON.stringify(estado)) cambiosArbol[clave] = paso.estado;
+    }
+  }
+  if (!A && !soloKilos && normal) {
     const historia = historiaDe(d, base, sesiones, pautas);
     const ordenadas = [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
     ordenadas.forEach((ses, i) => {
@@ -279,6 +376,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
         molestia: (f?.avisos || []).some((x) => x.tipo === 'molestia') || !!frenosZona[p.id], semana: semanaTipo, novato: soloKilos, estancado: bajado.has(p.id),
         ...(frenosZona[p.id] ? { zona_dolor: { ...frenosZona[p.id], texto: frenosZona[p.id].motivo === 'manana' ? textoVuelta(frenosZona[p.id].zona) : textoFreno(frenosZona[p.id]) } } : {}),
         ...(refDe[p.id] ? { referencia: refDe[p.id] } : {}),
+        ...(pasos[p.id] ? { paso: pasos[p.id] } : {}),
         hecho: [...(hechas[p.id] || [])].filter((x) => Number(x.reps) > 0 && !x.sustituto_id).sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0))
           .map((x) => ({ kg: Number(x.kg) > 0 ? Number(x.kg) : null, reps: Number(x.reps), rpe: x.rpe != null ? Number(x.rpe) : null })),
         antes: campos(p), despues: nueva ? campos(nueva) : null,
@@ -330,6 +428,9 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (v0.257) lo que no sube por una zona (lo del ajuste de un día no se cuenta: vuelve a lo de antes sin más)
   const porZona = Object.fromEntries(pautas.filter((p) => frenosZona[p.id] && frenosZona[p.id].motivo !== 'manana').map((p) => [p.ejercicio_id, frenosZona[p.id]]));
   if (Object.keys(porZona).length) extra.push(notaFrenos(porZona, ejercicios));
+  // (123, el árbol) el paso nuevo de cada ejercicio atascado (la bajada ya lleva su frase; el cambio, su tarjeta)
+  const lineasArbol = [...new Set(Object.values(pasos).filter((x) => x.linea && ['lento', 'serie', 'referencia'].includes(x.nombre)).map((x) => x.linea))];
+  if (lineasArbol.length) extra.push(lineasArbol.join(' '));
   // (capítulo de esfuerzo, punto 13) lo que no sube por las series al límite
   if (frenosLimite.size) extra.push(notaLimite([...new Set(pautas.filter((p) => frenosLimite.has(p.id)).map(nombre))]));
   if (ds && descarga) extra.unshift(notaDescargaSenales(ds));
@@ -343,5 +444,5 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
     else if (nota.endsWith(RESTO)) nota = `${nota.slice(0, -RESTO.length)}${extra.join(' ')} ${RESTO}`;
     else nota = `${nota} ${extra.join(' ')}`;
   }
-  return { sesiones: semana, nota, descarga, preguntas, porque, semana: semanaTipo };
+  return { sesiones: semana, nota, descarga, preguntas, porque, semana: semanaTipo, ...(A ? { arbol: cambiosArbol } : {}) };
 }

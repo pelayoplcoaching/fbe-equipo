@@ -230,13 +230,20 @@ export const ATASCADOS_PARA_RUTINA = 3;
 // filas: las de «Tu revisión de la semana» ([{ ejercicio_id, nombre, estancado }]); puestas: atleta.esencial_alternativas
 // ({ el de su rutina: el que hace }); conPaso: los ids que ya tienen su «siguiente paso» (no se proponen dos cosas)
 // → { cambiar: [{ ejercicio_id, nombre }], rutina: true | false }
-export function atascosDeSemana(filas = [], puestas = {}, conPaso = []) {
-  const atascados = new Map();
-  for (const f of filas || []) if (f?.estancado && f.ejercicio_id && !atascados.has(f.ejercicio_id)) atascados.set(f.ejercicio_id, f.nombre || 'Ejercicio');
+// (123, el árbol) Con el árbol, el cambio es su último peldaño: de las filas que traen su paso solo cuentan las de «cambiar»
+// (la bajada ya no lo propone); tambien: los ids en los que el atleta ha dicho «Prefiero cambiarlo».
+export function atascosDeSemana(filas = [], puestas = {}, conPaso = [], tambien = []) {
+  const atascados = new Map(), pedidos = new Map();
+  for (const f of filas || []) {
+    if (!f?.ejercicio_id) continue;
+    if ((f.paso ? f.paso.nombre === 'cambiar' : !!f.estancado) && !atascados.has(f.ejercicio_id)) atascados.set(f.ejercicio_id, f.nombre || 'Ejercicio');
+    else if ((tambien || []).includes(f.ejercicio_id) && !pedidos.has(f.ejercicio_id)) pedidos.set(f.ejercicio_id, f.nombre || 'Ejercicio');
+  }
   const cambiados = new Set(Object.values(puestas || {}).filter(Boolean).map(String));
   const rutina = atascados.size >= ATASCADOS_PARA_RUTINA || [...atascados.keys()].some((id) => cambiados.has(String(id)));
-  if (rutina) return { cambiar: [], rutina: true };
-  return { cambiar: [...atascados].filter(([id]) => !(conPaso || []).includes(id)).map(([ejercicio_id, nombre]) => ({ ejercicio_id, nombre })), rutina: false };
+  const lista = (m) => [...m].map(([ejercicio_id, nombre]) => ({ ejercicio_id, nombre }));
+  // (lo que ha pedido él se le ofrece siempre; lo que propone la app, no si lo que toca es cambiar de rutina)
+  return { cambiar: [...(rutina ? [] : lista(atascados).filter((x) => !(conPaso || []).includes(x.ejercicio_id))), ...lista(pedidos).filter((x) => !atascados.has(x.ejercicio_id))], rutina };
 }
 export const textoAtasco = (nombre) => `${nombre}: tres semanas igual. Cuando un ejercicio se atasca, a veces basta con cambiarlo por otro del mismo movimiento. El resto de tu rutina sigue igual.`;
 // Por cuál: de sus alternativas que se midan igual y no evite, las del mismo movimiento (si hay); de ellas, la que menos

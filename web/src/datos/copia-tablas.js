@@ -45,11 +45,14 @@ const TABLAS_119 = ['conceptos_leidos'];
 // (122) las series de referencia de cada atleta y el permiso que le pones a mano
 const TABLAS_122 = ['series_referencia', 'referencia_permisos'];
 
+// (123) lo que el árbol de FBE Esencial recuerda de cada atleta
+const TABLAS_123 = ['esencial_arbol'];
+
 // Las que puede no tener aún una base (cobros, 020; comidas, 022; comunidad, 027; tareas, 030; el chat, 032; los
 // vídeos, 035; la revisión semanal, 040…): sin ellas, la copia sale igual
 export const TABLAS_OPCIONALES = ['cobros_atletas', 'pagos', 'recetas', 'recetas_atleta', 'comidas_atleta', 'menu_comidas', 'menu_dias', 'recetas_favoritas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', ...TABLAS_COMUNIDAD, 'tareas', 'tareas_plantillas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'video_revisiones', 'tecnica_plantillas',
-  'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'revisiones_semanales', ...TABLAS_CARRERA, ...TABLAS_YOUTUBE, ...TABLAS_DESCANSOS, ...TABLAS_SONIDO, ...TABLAS_209, ...TABLAS_ESENCIAL, ...TABLAS_119, ...TABLAS_122];
+  'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'revisiones_semanales', ...TABLAS_CARRERA, ...TABLAS_YOUTUBE, ...TABLAS_DESCANSOS, ...TABLAS_SONIDO, ...TABLAS_209, ...TABLAS_ESENCIAL, ...TABLAS_119, ...TABLAS_122, ...TABLAS_123];
 
 // Tablas de una copia completa (todo lo que el coach puede leer, menos lo de FUERA_DE_COPIA)
 export const TABLAS_COPIA = ['perfiles', 'atletas', 'invitaciones', 'consentimientos', 'ejercicios', 'bloques', 'semanas', 'sesiones',

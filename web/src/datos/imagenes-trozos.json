@@ -1373,5 +1373,29 @@
       "1080": "imagenes/tecnicas/tecnica-impulso-1080.799584d7.webp"
     },
     "color": "#4c3077"
+  },
+  "tecnica-estiramiento-carga": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-estiramiento-carga-240.7b588f7c.webp",
+      "720": "imagenes/tecnicas/tecnica-estiramiento-carga-720.cb68125c.webp",
+      "1080": "imagenes/tecnicas/tecnica-estiramiento-carga-1080.47eb7330.webp"
+    },
+    "color": "#412d76"
+  },
+  "tecnica-bajada-lenta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-bajada-lenta-240.252c76c6.webp",
+      "720": "imagenes/tecnicas/tecnica-bajada-lenta-720.9716a4fd.webp",
+      "1080": "imagenes/tecnicas/tecnica-bajada-lenta-1080.8379ed1b.webp"
+    },
+    "color": "#402b74"
   }
 }

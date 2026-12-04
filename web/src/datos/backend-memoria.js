@@ -123,6 +123,8 @@ const DEFECTOS = {
   // Migración 122: las series de referencia y quién puede hacerlas
   series_referencia: () => ({ sesion_ejercicio_id: null, numero: null, fecha: new Date().toISOString().slice(0, 10), origen: 'app', subir: null, creado_en: ahora() }),
   referencia_permisos: () => ({ puesto_en: ahora() }),
+  // Migración 123: lo que el árbol de FBE Esencial recuerda de cada atleta (una fila por atleta y clave)
+  esencial_arbol: () => ({ valor: {}, actualizado_en: ahora() }),
   recetas_atleta: () => ({ factor: 1, orden: 0, nota: null, favorita: false, cambio_pedido_en: null, cambio_nota: null, creada_en: ahora() }),
   comidas_atleta: () => ({ tomas: ['desayuno', 'comida', 'merienda', 'cena'], opcional: null, actualizado_en: ahora() }),
   // Migración 023: los días sin su comida opcional
@@ -171,7 +173,7 @@ const CASCADA = {
     ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
     ['recordatorios_tecnica', 'atleta_id'], ['video_autoevaluacion', 'atleta_id'], ['revisiones_semanales', 'atleta_id'],
     ['integraciones', 'atleta_id'], ['salud_diaria', 'atleta_id'], ['contacto_atleta', 'atleta_id'], ['salud_copias', 'atleta_id'],
-    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id']],
+    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id']],
   // Como la 035: la corrección se va con su vídeo; la lista de puntos clave, con su ejercicio
   archivos: [['video_revisiones', 'archivo_id'], ['video_autoevaluacion', 'archivo_id']],
   guias: [['fichas_ejercicio', 'guia_id']],
@@ -213,7 +215,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -459,6 +461,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // Como la 122: cada atleta, las suyas; el coach, todas
     series_referencia: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     referencia_permisos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    // Como la 123: cada atleta, lo suyo; el coach, todo
+    esencial_arbol: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     // Como la 059: el canal, los atletas si está activo; lo visto, cada atleta lo suyo y el coach todo
     youtube_canal: (x) => esCoach() || (!!miAtletaId() && x.activo !== false),
     videos_vistos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
@@ -954,6 +958,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     if (t === 'referencia_permisos') {
       if (!esCoach()) throw sinPermiso();
       if (tabla(t).some((x) => x.atleta_id === f.atleta_id)) throw new Error('duplicate key value violates unique constraint "referencia_permisos_pkey"');
+    }
+    // Como la 123: lo del árbol lo guarda su atleta (o su coach); una fila por atleta y clave
+    if (t === 'esencial_arbol') {
+      if (!(esCoach() || (!!miAtletaId() && f.atleta_id === miAtletaId()))) throw sinPermiso();
+      if (!buscar('atletas', f.atleta_id) || !/^[a-z_]{2,24}:[A-Za-z0-9_-]{1,64}$/.test(String(f.clave || '')) || (f.valor != null && (typeof f.valor !== 'object' || Array.isArray(f.valor) || JSON.stringify(f.valor).length > 4000))) throw new Error('new row for relation "esencial_arbol" violates check constraint');
+      if (tabla(t).some((x) => x.atleta_id === f.atleta_id && x.clave === f.clave)) throw new Error('duplicate key value violates unique constraint "esencial_arbol_pkey"');
     }
     // Como la 119: lo leído de «Entrenar con cabeza» lo marca su atleta (una vez cada ficha)
     if (t === 'conceptos_leidos') {
@@ -4059,6 +4069,14 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async update(t, cambios, f) {
       sinRedDemo();
+      // Como la 123: lo del árbol, cada atleta lo suyo; el coach, todo
+      if (t === 'esencial_arbol') {
+        if (!esCoach()) comprobarAlta(t);
+        const filas = tabla(t).filter((x) => cumple(x, f) && (esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId())));
+        for (const x of filas) Object.assign(x, copia(cambios), { actualizado_en: ahora() });
+        persistirYa();
+        return copia(filas);
+      }
       // Como la 122: el atleta cambia las suyas (las de origen app: «Subir» / «Ahora no»); el coach, todas. El permiso, solo el coach
       if (t === 'series_referencia' || t === 'referencia_permisos') {
         if (t === 'referencia_permisos' && !esCoach()) return [];
@@ -4289,6 +4307,19 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async upsert(t, filas, onConflict) {
       sinRedDemo();
+      // Como la 123: lo del árbol, una fila por atleta y clave (la suya, o cualquiera el coach)
+      if (t === 'esencial_arbol') {
+        const res = (Array.isArray(filas) ? filas : [filas]).map((fila) => {
+          const x = tabla(t).find((y) => y.atleta_id === fila.atleta_id && y.clave === fila.clave);
+          if (!x) return insertar(t, fila);
+          if (!(esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()))) throw sinPermiso();
+          comprobarAlta(t);
+          Object.assign(x, { valor: copia(fila.valor ?? {}), actualizado_en: ahora() });
+          return x;
+        });
+        persistirYa();
+        return copia(res);
+      }
       // Como la 122: el permiso lo pone (o lo cambia) el coach
       if (t === 'referencia_permisos') {
         if (!esCoach()) throw sinPermiso();
@@ -4444,6 +4475,13 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async delete(t, f) {
       sinRedDemo();
+      // Como la 123: lo del árbol, cada atleta lo suyo; el coach, todo
+      if (t === 'esencial_arbol') {
+        if (!esCoach()) comprobarAlta(t);
+        db[t] = tabla(t).filter((x) => !(cumple(x, f) && (esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()))));
+        persistirYa();
+        return [];
+      }
       // Como la 122: el atleta quita las suyas (origen app); el coach, cualquiera. El permiso, solo el coach
       if (t === 'series_referencia' || t === 'referencia_permisos') {
         if (t === 'referencia_permisos' && !esCoach()) return [];

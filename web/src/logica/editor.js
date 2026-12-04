@@ -1,8 +1,9 @@
 // (v0.184) Las cuentas del editor manual del programa, sin pantallas ni base de datos: deshacer, valores de partida de
 // un ejercicio nuevo, «como la semana pasada», «lo que hizo», subir o bajar con el salto, igualar series y reordenar.
 import { REGLAS_FBE, rangoDe, saltoDe } from './motor/index.js';
-import { tieneDetalle } from './calculos.js';
+import { tieneDetalle, DESCANSO_TIPO } from './calculos.js';
 import { avisosSeleccion } from './seleccion.js';
+import { avisosTecnicas } from './tecnicas.js';
 // (v0.207) las notas por ejercicio y quién queda por programar, en editor-notas.js (la capa de datos las usa y así no
 // carga el motor al abrir la app)
 export { leerNotaEjercicio, escribirNotaEjercicio, notasPorEjercicio, porProgramar } from './editor-notas.js';
@@ -62,7 +63,7 @@ export function tipoDe(ejercicio) {
   const t = Array.isArray(ejercicio?.tipo) ? ejercicio.tipo : [];
   return t.includes('basico') ? 'basico' : t[0] === 'aislamiento' ? 'aislamiento' : 'multiarticular';
 }
-export const DESCANSO_TIPO = { basico: 180, multiarticular: 120, aislamiento: 90 };
+export { DESCANSO_TIPO };   // (el mismo criterio vale ahora para el reloj del atleta: está en calculos.js)
 export function basePauta(ejercicio, reglas = REGLAS_FBE) {
   const prioridad = 'media';
   const r = rangoDe({ pauta: { prioridad }, ejercicio, reglas });
@@ -145,7 +146,7 @@ export const SALTO_AVISO_PCT = 20;
 // (3/12/2026, capitulo de seleccion) ejercicios: { id: ejercicio } (con su tipo y sus grupos): con ellos, los avisos de los
 // seis movimientos, los isquios sin curl, un aislamiento antes que su basico, el tras nuca y el abdominal con foco de volumen
 export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombres = {}, foco = null, saltoPct = SALTO_AVISO_PCT,
-  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null } = {}) {
+  evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null } = {}) {
   const avisos = [];
   const di = (sesion, texto, pautaId = null) => avisos.push({ sesion: sesion?.nombre || '', texto, pautaId });
   if (!sesiones.length) { avisos.push({ sesion: '', texto: 'La semana no tiene ninguna sesión.', pautaId: null }); return avisos; }
@@ -185,6 +186,8 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
     for (const [g, k] of Object.entries(antes)) if (k > 0 && !(ahora[g] > 0)) avisos.push({ sesion: '', texto: `Esta semana no hay ninguna serie de ${(nombresGrupo[g] || g).toLowerCase()} (la pasada, ${k}).`, pautaId: null });
   }
   if (ejercicios) avisos.push(...avisosSeleccion({ sesiones, pautas, ejercicios, foco }));
+  // (3/12/2026, capítulo de técnicas avanzadas) una técnica en un básico con barra, dos para el mismo músculo, en descarga o con menos de un año
+  if (ejercicios) avisos.push(...avisosTecnicas({ sesiones, pautas, ejercicios, foco, experiencia, nombresGrupo }));
   return avisos;
 }
 

@@ -60,7 +60,7 @@ import { planMinimoDe, propuestaPlanMinimo } from '../../logica/constancia.js';
 import { aplicarCorta } from '../../logica/sesion-corta.js';
 import { useUnToque } from './como-llegas-on.js';
 import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuperserie, etiquetasSuperserie, descansoGrupo, trasSerie, recordsDeSesion, NOMBRE_PRIORIDAD, NOMBRE_INTENCION, NOMBRE_GRUPO, NOMBRE_TIPO_SESION,
-  descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada } from '../../logica/calculos.js';
+  descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada, descansoTipo, descansoVuelta } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
 import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
@@ -123,7 +123,7 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
-import { tecnicasDe } from '../../logica/tecnicas.js';
+import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
 
@@ -524,12 +524,16 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const actualDe = (e) => (sustitutos[e.id] && ejerciciosPorId[sustitutos[e.id]]) || e.ejercicio;
   // v0.52.2: el descanso que vale para cada pauta: el del coach; si no puso, el que eligió el atleta para el ejercicio
   // que está haciendo; si no, el de por defecto de este móvil (Perfil → Sonido y vibración)
-  const descansoDefecto = leerAjustes().descansoDefecto;
-  const infoDescanso = (x) => descansoEfectivo(x, { propio: descansosPropios[actualDe(x).id] ?? null, defecto: descansoDefecto });
-  const descansoDe = resolverDescanso({ propios: descansosPropios, defecto: descansoDefecto, ejercicioDe: (x) => actualDe(x).id });
+  // (3/12/2026, capítulo de descansos) el de por defecto sale según el ejercicio (1:30, 2:00 o 3:00), salvo que haya elegido
+  // uno fijo en sus ajustes; y entre vueltas de una superserie en la que nadie ha puesto descanso, 0:45 o 1:30
+  const { descansoDefecto: descansoFijo, descansoTipo: segunTipo } = leerAjustes();
+  const defectoDe = (ej) => (segunTipo ? descansoTipo(ej) : descansoFijo);
+  const infoDescanso = (x) => descansoEfectivo(x, { propio: descansosPropios[actualDe(x).id] ?? null, defecto: defectoDe(actualDe(x)) });
+  const descansoDe = resolverDescanso({ propios: descansosPropios, defecto: (x) => defectoDe(actualDe(x)), ejercicioDe: (x) => actualDe(x).id,
+    vuelta: (g) => (segunTipo && g.items.every((x) => infoDescanso(x).origen === 'defecto') ? descansoVuelta(g.items.map(actualDe)) : null) });
   function elegirDescanso(ej, seg) {
     setDescansosPropios(guardarDescanso(atleta.id, ej.id, seg));
-    aviso(seg == null ? `${ej.nombre}: el descanso por defecto (${textoDescanso(descansoDefecto)})` : `Descanso de ${ej.nombre}: ${textoDescanso(seg)}`);
+    aviso(seg == null ? `${ej.nombre}: el descanso por defecto (${textoDescanso(defectoDe(ej))})` : `Descanso de ${ej.nombre}: ${textoDescanso(seg)}`);
   }
 
   const etiquetas = etiquetasSuperserie(ejercicios);
@@ -752,7 +756,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     // v0.49: al completar las series pautadas (las de «Añadir serie» no cuentan), la tarjeta se pliega en una línea
     // un momento después, para ver el check
     // (y con una serie añadida sin hacer, tampoco: se pliega cuando están todas las filas)
-    if (!previa && !filasHechas(e, extras[e.id], hechas[e.id]) && filasHechas(e, extras[e.id], { ...hechas[e.id], [numero]: local })) {
+    // (4/12/2026, técnicas avanzadas) con técnica en la última serie no se pliega sola: lo que toca hacer ahora (bajar el
+    // peso, las parciales...) va escrito dentro de la tarjeta, y plegada no se vería
+    if (!previa && !tecnicasDe(e).some((t) => t.ultima) && !filasHechas(e, extras[e.id], hechas[e.id]) && filasHechas(e, extras[e.id], { ...hechas[e.id], [numero]: local })) {
       cancelarPlegado(e.id);
       plegar.current[e.id] = setTimeout(() => { delete plegar.current[e.id]; plegarTarjeta(e); }, 700);
     }
@@ -805,6 +811,15 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         if (!ya) setTimeout(() => aviso(LINEA_UNA_MAS, 'ok'), 450);
       }
     }
+    // (3/12/2026, capítulo de descansos) descansar poco se nota en la serie siguiente: se le dice, cada cosa una vez por sesión
+    if (!previa) import('../../logica/descansos.js').then((m) => {
+      const a = m.avisoDescanso({ series: Object.values({ ...hechas[e.id], [numero]: local }), ejercicio: actualDe(e), descanso: infoDescanso(e).seg });
+      if (!a) return;
+      const k = m.claveDescanso({ clave: a.clave, atletaId: atleta.id, sesionId: id });
+      let ya = false;
+      try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
+      if (!ya) setTimeout(() => aviso(a.texto), 900);
+    }).catch(() => {});
     if (!previa) {
       // Qué toca ahora: en una superserie se pasa al siguiente ejercicio de la ronda sin descanso
       const cuenta = Object.fromEntries(ejercicios.map((x) => [x.id, Object.keys(hechas[x.id] || {}).length]));
@@ -1114,8 +1129,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
               nota={notas[actual.id]} guardarNota={(t) => guardarNota(actual.id, t)}
               coach={det.datos.coach?.[actual.id] || null}
               recordatorios={tecnica037.datos?.recs?.[actual.id] || []} modelos={tecnica037.datos?.modelos?.[actual.id] || []}
-              avisoZona={conocerte.avisoDe(actual)} haceAno={haceAno.datos?.[actual.id] || null}
-              descanso={infoDescanso(e)} descansoPropio={descansosPropios[actual.id] ?? null} descansoDefecto={descansoDefecto} elegirDescanso={(seg) => elegirDescanso(actual, seg)}
+              avisoZona={conocerte.avisoDe(actual)} diaMalo={consejo?.nivel === 'malo'} haceAno={haceAno.datos?.[actual.id] || null}
+              descanso={infoDescanso(e)} descansoPropio={descansosPropios[actual.id] ?? null} descansoDefecto={defectoDe(actual)} elegirDescanso={(seg) => elegirDescanso(actual, seg)}
               lugar={porLugar[e.id] && sustitutos[e.id] === porLugar[e.id] ? lugar : null} deshacerLugar={() => deshacerLugar(e.id)}
               sinMaterial={lugar !== 'gimnasio' && sinAlternativa.includes(e.id) && !cambiado ? lugar : null}
               videos={videos.enviados[e.id] || 0} videosPendientes={videos.pendientes[e.id] || 0} alSubirVideo={() => setRecontarVideos((n) => n + 1)}
@@ -1143,7 +1158,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         if (!g.letra) return reloj ? [...tarjetas, reloj] : tarjetas;
         const d = descansoGrupo(g, descansoDe);
         // (tuyo): si el de la ronda no es uno que puso el coach
-        const dTuyo = d && !g.items.some((x) => { const i = infoDescanso(x); return i.origen === 'coach' && i.seg === d; });
+        const dTuyo = d && descansoDe.vuelta(g) == null && !g.items.some((x) => { const i = infoDescanso(x); return i.origen === 'coach' && i.seg === d; });
         return [
           <section class="superserie" key={`ss-${g.items[0].id}`} aria-label={`Superserie ${g.letra}`}>
             <div class="superserie-cab">
@@ -1302,7 +1317,7 @@ function serieDeAntes(ultimas, numero) {
 }
 
 function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
-  descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, haceAno = null,
+  descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, diaMalo = false, haceAno = null,
   luego = null, ordenar = null, extra = 0, setExtra = () => {}, seriaRecord = null, ultimaDeSesion = null }) {
   // (belleza 520) la fila que se acaba de añadir con «Añadir serie» (para que nazca de la última)
   const nacida = useRef({ k: 0, t: 0 });
@@ -1311,6 +1326,10 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
   const [editandoNota, setEditandoNota] = useState(false);
   // (2/12/2026) la técnica de la última serie y la superserie, con su ficha
   const tecnicas = tecnicasDe(e);
+  // (3/12/2026, capítulo de técnicas avanzadas) la de la última serie: guiada al acabarla, y los días que no toca
+  const tecUltima = tecnicas.find((t) => t.ultima) || null;
+  const tecHoyNo = !!tecUltima && sinTecnicaHoy({ foco, diaMalo, molestia: !!avisoZona });
+  const tecGuia = tecUltima && !tecHoyNo && hechas[e.series] ? guiaTecnica(tecUltima.id, { kg: hechas[e.series].kg, textoKg: (x) => pesoTxt(x, 2) }) : null;
   const [fichaTec, setFichaTec] = useState(null);
   // (FBE Esencial) quien va por su cuenta lee el esfuerzo como en la guía («Te sobran 4-5»); la plancha va por tiempo (y si
   // cambió a una alternativa, cuenta la alternativa)
@@ -1330,13 +1349,16 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
   const activa = Array.from({ length: filas }, (_, i) => i + 1).find((k) => !hechas[k]);
   const { ej, prescripcion, sugerencia, barra, conAproximacion, kgTrabajo, propuesta, top } = prepararEjercicio(e, actual, ultimas, foco, progresionAuto);
   // (capítulo de carga) «por qué este rango»: una línea en la hoja «Más», si las repeticiones son las del motor para él
+  // (capítulo de descansos) y «por qué este descanso», ahí y en la hoja «Descanso», si lleva el de su tipo de ejercicio
   const [porQue, setPorQue] = useState(null);
+  const [porQueD, setPorQueD] = useState(null);
   useEffect(() => {
-    if (hoja !== 'mas') return undefined;
+    if (hoja !== 'mas' && hoja !== 'descanso') return undefined;
     let vivo = true;
-    import('../../logica/carga.js').then((m) => { if (vivo) setPorQue(m.porQueRango({ ejercicio: ej, pauta: e })); }).catch(() => {});
+    if (hoja === 'mas') import('../../logica/carga.js').then((m) => { if (vivo) setPorQue(m.porQueRango({ ejercicio: ej, pauta: e })); }).catch(() => {});
+    import('../../logica/descansos.js').then((m) => { if (vivo) setPorQueD(m.porQueDescanso(ej, descansoPropio == null ? descanso.seg : null)); }).catch(() => {});
     return () => { vivo = false; };
-  }, [hoja, ej.id]);
+  }, [hoja, ej.id, descanso.seg]);
   // (sonido 2, tanda 5) al abrir un ejercicio en el que la app propone subir carga (y aún sin series), un «ding» que sube
   useEffect(() => { if (abierto && n === 0 && sugerencia?.tipo === 'subir') { sonarFBE('progresion'); setTimeout(() => sonarVozCoach('a_por_record'), 550); } }, [abierto]);
   // v0.63: lo escrito en cada serie (lo lleva el ejercicio, no cada fila: un cambio puede pasar a las siguientes). Las hechas
@@ -1502,6 +1524,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   ))}
                 </p>
               )}
+              {tecHoyNo && <p data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
+              {tecGuia && <p role="status" data-tecnica-guia><strong>{tecGuia}</strong></p>}
               {planchaConPeso && <p><strong>Con peso: </strong>un disco en la parte alta de la espalda (que te lo coloque alguien) o un chaleco con lastre. Si no puedes, hazla más difícil, con los codos más adelantados o un pie en el aire, y apunta 0 kg.</p>}
               {e.prioridad === 'muy_baja' && <p>Si vas justo de tiempo, este es el que puedes saltarte.</p>}
             </div>
@@ -1582,6 +1606,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       {hoja === 'mas' && (
         <Hoja titulo={ej.nombre} alCerrar={() => setHoja(null)}>
           {porQue && <p class="peq secundario" data-porque-rango>{porQue}</p>}
+          {porQueD && <p class="peq secundario" data-porque-descanso>{porQueD}</p>}
           <ul class="lista hoja-acciones">
             {herramientas.map((h) => (
               <li key={h.id} data-h={h.id}>
@@ -1604,12 +1629,12 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
         <Hoja titulo={fichaTec.nombre} alCerrar={() => setFichaTec(null)}>
           <div class="pila tec-ficha" data-tec={fichaTec.id}>
             {hayImagen(fichaTec.imagen) && <span style="display:block;overflow:hidden;border-radius:14px"><Imagen id={fichaTec.imagen} clase="tec-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>}
-            {fichaTec.ultima && <p class="peq secundario">Solo en la última serie de este ejercicio.</p>}
+            {fichaTec.ultima && <p class="peq secundario">{LINEA_ULTIMA}</p>}
             <p>{fichaTec.texto}</p>
           </div>
         </Hoja>
       )}
-      {hoja === 'descanso' && <ElegirDescanso nombre={ej.nombre} propio={descansoPropio} defecto={descansoDefecto}
+      {hoja === 'descanso' && <ElegirDescanso nombre={ej.nombre} propio={descansoPropio} defecto={descansoDefecto} porque={porQueD}
         alElegir={(seg) => { elegirDescanso(seg); setHoja(null); }} alCerrar={() => setHoja(null)} />}
       {hoja === 'cambiar' && <Cambiar e={e} actual={ej} sesionId={sesionId} alCerrar={() => setHoja(null)} alElegir={(x, o) => { cambiar(x, o); setHoja(null); }} />}
       {hoja === 'historial' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="historial" alCerrar={() => setHoja(null)} />}
@@ -1691,7 +1716,7 @@ function Tecnica({ ej, alCerrar }) {
 // Cambiar el ejercicio por una alternativa equivalente (las que marca el coach en la biblioteca)
 // v0.52.2: el descanso de un ejercicio en el que el coach no ha puesto uno (se guarda en este móvil, para ese
 // ejercicio en todas las sesiones). Elegir uno lo guarda y cierra, como «Cambiar».
-function ElegirDescanso({ nombre, propio, defecto, alElegir, alCerrar }) {
+function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCerrar }) {
   const { atleta } = useApp();
   const tuyo = DESCANSOS_ATLETA.includes(propio) ? propio : null;
   const Opcion = ({ valor, texto, nota = null }) => {
@@ -1707,6 +1732,7 @@ function ElegirDescanso({ nombre, propio, defecto, alElegir, alCerrar }) {
     <Hoja titulo="Descanso" alCerrar={alCerrar}>
       <Imagen id="descanso" clase="franja-ilu franja-hoja franja-descanso" tamanos="(min-width: 640px) 560px, 92vw" />
       <p class="peq secundario">{esPorSuCuenta(atleta) ? `${nombre} no lleva descanso pautado.` : `Tu coach no te ha puesto descanso en ${nombre}.`} El que elijas arranca solo al marcar cada serie, en todas tus sesiones, y se guarda en este móvil.</p>
+      {porque && <p class="peq secundario" data-porque-descanso>{porque}</p>}
       <div class="lista-elegir lista-descansos" role="group" aria-label={`Descanso de ${nombre}`}>
         <Opcion valor={null} texto="Usar el de por defecto" nota={`Ahora, ${textoDescanso(defecto)}. Se cambia en Perfil, en «Sonido y vibración».`} />
         {DESCANSOS_ATLETA.map((s) => <Opcion key={s} valor={s} texto={s ? mmss(s) : 'Sin descanso automático'} />)}

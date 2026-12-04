@@ -5,8 +5,9 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono } from '../comunes.jsx';
 import { sinTuCoach, esPorSuCuenta } from '../../logica/esencial.js';
 import { useTrato } from '../trato.js';
-import { fraseUltimaVez, propuestaDescanso, avisoZona, hoyPorComoEstas, mejorMomento, momentoZona, ZONAS_AVISO } from '../../logica/conocerte.js';
+import { fraseUltimaVez, propuestaDescanso, descansoReal, textoSuelo, avisoZona, hoyPorComoEstas, mejorMomento, momentoZona, ZONAS_AVISO } from '../../logica/conocerte.js';
 import { mensajeDe } from '../../logica/personal.js';
+import { SUELO_DESCANSO, tipoDescanso } from '../../logica/calculos.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { vibrar } from '../hapticos.js';
@@ -41,11 +42,14 @@ const claveNo = (atletaId, ejId) => `fbe-costumbre-descanso:${atletaId}:${ejId}`
 export function CostumbreDescanso({ ej, ultimas, descanso, elegir }) {
   const { atleta } = useApp();
   const [no, setNo] = useState(() => leerPreferencia(claveNo(atleta.id, ej.id), null) === 'no');
-  const seg = propuestaDescanso({ series: ultimas?.series || [], actual: descanso?.seg ?? null, delCoach: descanso?.origen === 'coach', rechazada: no });
+  // (capítulo de descansos) nunca por debajo del suelo de su tipo de ejercicio: si descansa menos, se le propone el suelo
+  const suelo = SUELO_DESCANSO[tipoDescanso(ej)];
+  const seg = propuestaDescanso({ series: ultimas?.series || [], actual: descanso?.seg ?? null, delCoach: descanso?.origen === 'coach', rechazada: no, suelo });
   if (!seg) return null;
+  const corto = (descansoReal(ultimas?.series || []) || seg) < suelo;
   return (
     <div class="costumbre" role="group" aria-label="Tu descanso de verdad">
-      <p><Icono n="reloj" /><span>La última vez descansaste unos <strong class="num">{mmss(seg)}</strong> entre series. ¿Pongo tu descanso de {ej.nombre.toLocaleLowerCase('es')} en {mmss(seg)}?</span></p>
+      <p><Icono n="reloj" /><span>{corto ? textoSuelo(ej.nombre, mmss(seg)) : <>La última vez descansaste unos <strong class="num">{mmss(seg)}</strong> entre series. ¿Pongo tu descanso de {ej.nombre.toLocaleLowerCase('es')} en {mmss(seg)}?</>}</span></p>
       <span class="costumbre-botones">
         <button type="button" class="btn btn-peq" onClick={() => { vibrar('toque'); elegir(seg); setNo(true); }}>Sí, {mmss(seg)}</button>
         <button type="button" class="btn-texto" onClick={() => { guardarPreferencia(claveNo(atleta.id, ej.id), 'no'); setNo(true); }}>No, déjalo</button>

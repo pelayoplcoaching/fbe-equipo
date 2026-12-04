@@ -127,7 +127,9 @@ await api.esencialAsignarPlan();
 bl = await suBloque('berta');
 const w1 = await primeraSemana(bl.id);
 const bib = await pautas(w1);
-check(bl.nombre === BIB && bib.every((x) => Number(x.rir) === 2.5 && x.rpe === null) && bib[0].nota === 'Una nota suya.', 'con una de la biblioteca: «te sobran 2-3», como siempre (no es de hipertrofia)');
+// (3/12/2026, migración 123, capítulo de esfuerzo, punto 11) el esfuerzo de partida ya no es 2-3 para todo: 2-3 en los básicos, 1-2 en el
+// primer ejercicio pequeño y 2 en el resto
+check(bl.nombre === BIB && bib.length > 0 && bib.every((x) => [1.5, 2, 2.5].includes(Number(x.rir)) && x.rpe === null) && bib[0].nota === 'Una nota suya.', `con una de la biblioteca: el esfuerzo de partida de su tipo de ejercicio (no es de hipertrofia) [${bib.map((x) => x.rir).join()}]`);
 // (su semana 1 empezó este lunes)
 await db.exec(superusuario);
 await db.query(`update semanas set fecha_inicio = $2 where id = $1`, [w1, lunes]);

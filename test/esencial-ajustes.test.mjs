@@ -15,7 +15,7 @@ const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallo
 const sumar = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 console.log('Lo apagado, en el panel (81)');
-check(revisarCompleto() && REVISAR.length === 40 && APAGADO.size === 14, `cada cosa apagada tiene su ficha en el panel, y las encendidas el 26/11 también, para sus textos (${REVISAR.length})`);
+check(revisarCompleto() && REVISAR.length === 42 && APAGADO.size === 15, `cada cosa apagada tiene su ficha en el panel, y las encendidas el 26/11 también, para sus textos (${REVISAR.length})`);
 check(REVISAR.every((x) => x.titulo && x.que && ['texto', 'regla', 'salud'].includes(x.tipo) && Array.isArray(x.ver) && x.ver.length === 2), 'con su título, qué hace, de qué tipo es y dónde verla en la demo');
 check(['molestia_frena', 'suave', 'dos_duras', 'variante', 'kilos_partida'].every((k) => REVISAR.find((x) => x.clave === k).tipo === 'regla') && ['enfermo', 'alarma', 'medico', 'salud_nueva'].every((k) => REVISAR.find((x) => x.clave === k).tipo === 'salud'),
   'las reglas nuevas, como reglas; lo de salud, como salud');
@@ -28,8 +28,8 @@ check(/^Apagado: FBE Esencial no tiene directos/.test(AJUSTES[3].que) && !REVISA
 const est = estadoDe([{ clave: 'molestia_sigue', encendido: true }, { clave: 'primera_serie', solo_atleta: 'x' }, { clave: 'nota_lunes:3', texto: { texto: 'Mía' } }]);
 check(est.find((x) => x.clave === 'molestia_sigue').estado === 'encendido' && est.find((x) => x.clave === 'primera_serie').estado === 'probando' && est.find((x) => x.clave === 'molestia_frena').estado === 'apagado' && est.find((x) => x.clave === 'notas_lunes').editados === 1,
   'el estado de cada una: encendida, probándose en una cuenta o apagada, y cuántos textos suyos');
-check(est.filter((x) => x.estado === 'en_la_app').length === 26 && est.find((x) => x.clave === 'enfermo').estado === 'en_la_app' && est.find((x) => x.clave === 'notas_lunes').estado === 'en_la_app',
-  '(26/11) lo que encendió en el formulario: «Encendido en la app» (25), con sus textos');
+check(est.filter((x) => x.estado === 'en_la_app').length === 27 && est.find((x) => x.clave === 'enfermo').estado === 'en_la_app' && est.find((x) => x.clave === 'notas_lunes').estado === 'en_la_app',
+  '(26/11) lo que encendió en el formulario: «Encendido en la app» (25, más la calibración y el primer peldaño del árbol), con sus textos');
 
 console.log('\nSus textos (82, 85 y 86)');
 check(textoNuevo({ texto: 'Hola' }, { texto: 'Hola' }) === null && textoNuevo({ texto: 'Hola' }, { texto: '  ' }) === null, 'si lo deja como el de la app (o vacío), no se guarda nada');

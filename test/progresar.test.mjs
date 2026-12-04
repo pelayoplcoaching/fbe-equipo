@@ -80,7 +80,7 @@ console.log('\nLa ficha «Cómo progresar»');
 const f = conceptoDe('progresar');
 check(f?.numero === 17 && f.titulo === 'Cómo progresar' && f.pasos.length === 4 && f.fuentes.join() === 'plotkin2022' && FUENTES.plotkin2022[1] === '36199287', 'la 17: cuatro pasos y su fuente, con su PMID');
 check(/43 personas entrenadas/.test(f.porque.texto) && /ocho semanas/.test(f.porque.texto) && /primero repeticiones/.test(f.idea) && /tomando impulso/.test(f.pregunta.r) && /de 7 a 9 kg/.test(f.pasos[1].texto), 'con sus cifras, las comprobadas');
-check(SEMANAS_EQUIPO[4].join() === 'recuperar,progresar' && SEMANAS_EQUIPO[8].join() === 'compararte,disfrutar' && ORDEN[ORDEN.indexOf('esfuerzo') + 1] === 'progresar', 'FBE Equipo, semana 5 con «Recuperarte» («Un plan que te guste» pasa a la 9); FBE Esencial, tras «Cuánto apretar»');
+check(SEMANAS_EQUIPO[4].join() === 'recuperar,progresar' && SEMANAS_EQUIPO[8].includes('compararte') && SEMANAS_EQUIPO.flat().includes('disfrutar') && ORDEN[ORDEN.indexOf('esfuerzo') + 1] === 'progresar', 'FBE Equipo, semana 5 con «Recuperarte» («Un plan que te guste» pasó a la 9 y, con el capítulo de descansos, a la 11); FBE Esencial, tras «Cuánto apretar»');
 check(![f.idea, ...f.pasos.map((p) => p.texto), f.porque.texto, f.pregunta.r, LINEA_IMPULSO, LINEA_UNA_MAS, LINEA_INTENCION, LINEA_MOVIMIENTO].some((t) => /libro|sobrecarga|RIR\b|microdisco/i.test(t)), 'sin el libro (ni palabras que no se explican)');
 
 console.log(`\n${ok} bien, ${fallos} mal`);

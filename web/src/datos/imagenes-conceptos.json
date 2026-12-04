@@ -1186,5 +1186,173 @@
       "1080": "imagenes/conceptos/concepto-carga-maximo-1080.dc74877d.webp"
     },
     "color": "#433266"
+  },
+  "concepto-pausas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-240.45a129ca.webp",
+      "720": "imagenes/conceptos/concepto-pausas-720.31c7d4a2.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-1080.58e695a4.webp"
+    },
+    "color": "#3c2d5b"
+  },
+  "concepto-pausas-tipos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-tipos-240.9052e440.webp",
+      "720": "imagenes/conceptos/concepto-pausas-tipos-720.40fe1d0f.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-tipos-1080.5fdfbdfd.webp"
+    },
+    "color": "#36295d"
+  },
+  "concepto-pausas-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-reloj-240.b8eae425.webp",
+      "720": "imagenes/conceptos/concepto-pausas-reloj-720.15d65346.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-reloj-1080.142a3bd7.webp"
+    },
+    "color": "#332a58"
+  },
+  "concepto-pausas-superserie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-superserie-240.7fe8f835.webp",
+      "720": "imagenes/conceptos/concepto-pausas-superserie-720.003de223.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-superserie-1080.7365771b.webp"
+    },
+    "color": "#3c2e5d"
+  },
+  "concepto-pausas-ardor": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-ardor-240.c4383fc8.webp",
+      "720": "imagenes/conceptos/concepto-pausas-ardor-720.6b78d453.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-ardor-1080.9cfa0e9d.webp"
+    },
+    "color": "#3a2c62"
+  },
+  "concepto-pausas-caida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-caida-240.e6235d49.webp",
+      "720": "imagenes/conceptos/concepto-pausas-caida-720.8fc637ab.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-caida-1080.db8d858d.webp"
+    },
+    "color": "#3d2e68"
+  },
+  "concepto-pausas-tiempo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-pausas-tiempo-240.9b6f19f4.webp",
+      "720": "imagenes/conceptos/concepto-pausas-tiempo-720.88bd2f69.webp",
+      "1080": "imagenes/conceptos/concepto-pausas-tiempo-1080.518506dc.webp"
+    },
+    "color": "#453361"
+  },
+  "concepto-avanzadas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-240.47df72ce.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-720.4bca5ba7.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-1080.2605881f.webp"
+    },
+    "color": "#382a61"
+  },
+  "concepto-avanzadas-quien": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-quien-240.301cbdd4.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-quien-720.993eb6b6.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-quien-1080.b938b320.webp"
+    },
+    "color": "#402e68"
+  },
+  "concepto-avanzadas-donde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-donde-240.ffbe7beb.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-donde-720.89e66b26.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-donde-1080.233a6f0e.webp"
+    },
+    "color": "#3a2a66"
+  },
+  "concepto-avanzadas-cuales": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-cuales-240.7c84ae7e.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-cuales-720.3a8dca45.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-cuales-1080.e4054485.webp"
+    },
+    "color": "#3f2c6e"
+  },
+  "concepto-avanzadas-cuanto": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-cuanto-240.ca11e7ad.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-cuanto-720.5a768314.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-cuanto-1080.5b188545.webp"
+    },
+    "color": "#412d6d"
+  },
+  "concepto-avanzadas-estudios": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-estudios-240.3ce5c792.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-estudios-720.4fbe1ca8.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-estudios-1080.d8e9b6ec.webp"
+    },
+    "color": "#422e6f"
+  },
+  "concepto-avanzadas-impulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-avanzadas-impulso-240.52583e33.webp",
+      "720": "imagenes/conceptos/concepto-avanzadas-impulso-720.89b64662.webp",
+      "1080": "imagenes/conceptos/concepto-avanzadas-impulso-1080.cfc42548.webp"
+    },
+    "color": "#3b2969"
   }
 }

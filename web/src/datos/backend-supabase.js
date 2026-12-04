@@ -40,7 +40,7 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
   // v0.249 (migración 103): lo que Pelayo enciende o escribe en su panel y el recuento de consultas de cada semana
   esencial_ajustes: 'clave', esencial_consultas: 'clave,semana',
   // (122) el permiso de la serie de referencia que pone a mano el coach
-  referencia_permisos: 'atleta_id' };
+  referencia_permisos: 'atleta_id', esencial_arbol: 'atleta_id,clave' };
 import { createClient } from '@supabase/supabase-js';
 import { Upload } from 'tus-js-client';
 

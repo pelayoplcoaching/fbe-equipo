@@ -15,6 +15,7 @@ export const FUENTES = {
   bosquet2013: ['Bosquet L y cols. Scand J Med Sci Sports. 2013;23(3):e140-9', '23347054'],
   burke2011: ['Burke LE y cols. J Am Diet Assoc. 2011;111(1):92-102', '21185970'],
   costa2021: ['Costa BDV y cols. Int J Sports Med. 2021;42(9):803-11', '33440446'],
+  desouza2010: ['de Souza TP Jr y cols. J Strength Cond Res. 2010;24(7):1843-50', '20543741'],
   damas2018: ['Damas F y cols. Eur J Appl Physiol. 2018;118(3):485-500', '29282529'],
   fonseca2014: ['Fonseca RM y cols. J Strength Cond Res. 2014;28(11):3085-92', '24832974'],
   fradkin2010: ['Fradkin AJ y cols. J Strength Cond Res. 2010;24(1):140-8', '19996770'],
@@ -37,6 +38,7 @@ export const FUENTES = {
   morton2018: ['Morton RW y cols. Br J Sports Med. 2018;52(6):376-84', '28698222'],
   morton2016: ['Morton RW y cols. J Appl Physiol (1985). 2016;121(1):129-38', '27174923'],
   pedrosa2022: ['Pedrosa GF y cols. Eur J Sport Sci. 2022;22(8):1250-60', '33977835'],
+  ratamess2007: ['Ratamess NA y cols. Eur J Appl Physiol. 2007;100(1):1-17', '17237951'],
   refalo2023: ['Refalo MC y cols. Sports Med. 2023;53(3):649-65', '36334240'],
   plotkin2022: ['Plotkin D y cols. PeerJ. 2022;10:e14142', '36199287'],
   refalo2024: ['Refalo MC y cols. J Sports Sci. 2024;42(1):85-101', '38393985'],
@@ -45,16 +47,22 @@ export const FUENTES = {
   scarpelli2022: ['Scarpelli MC y cols. J Strength Cond Res. 2022;36(4):1153-7', '32108724'],
   ramoscampo2024: ['Ramos-Campo DJ y cols. J Strength Cond Res. 2024;38(7):1330-40', '38595233'],
   schoenfeld2015: ['Schoenfeld BJ y cols. Sports Med. 2015;45(4):577-85', '25601394'],
+  schoenfeld2016: ['Schoenfeld BJ y cols. J Strength Cond Res. 2016;30(7):1805-12', '26605807'],
   schoenfeld2017: ['Schoenfeld BJ y cols. J Sports Sci. 2017;35(11):1073-82', '27433992'],
   schoenfeld2017b: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(9):2599-608', '28486337'],
   schoenfeld2017c: ['Schoenfeld BJ y cols. J Strength Cond Res. 2017;31(12):3508-23', '28834797'],
   schoenfeld2019: ['Schoenfeld BJ y cols. J Sports Sci. 2019;37(11):1286-95', '30558493'],
   schwanbeck2020: ['Schwanbeck SR y cols. J Strength Cond Res. 2020;34(7):1851-9', '32358310'],
   silbernagel2007: ['Silbernagel KG y cols. Am J Sports Med. 2007;35(6):897-906', '17307888'],
+  singer2024: ['Singer A y cols. Front Sports Act Living. 2024;6:1429789', '39205815'],
   sirois2015: ['Sirois FM y cols. Health Psychol. 2015;34(6):661-9', '25243717'],
+  sodal2023: ['Sødal LK y cols. Sports Med Open. 2023;9(1):66', '37523092'],
   teixeira2012: ['Teixeira PJ y cols. Int J Behav Nutr Phys Act. 2012;9:78', '22726453'],
   thomee1997: ['Thomeé R. Phys Ther. 1997;77(12):1690-703', '9413448'],
+  tsartsapakis2026: ['Tsartsapakis I y cols. J Funct Morphol Kinesiol. 2026;11(1):80', '41718208'],
   watson2015: ['Watson NF y cols. Sleep. 2015;38(6):843-4', '26039963'],
+  wolf2025: ['Wolf M y cols. PeerJ. 2025;13:e18904', '39959841'],
+  zhang2025: ['Zhang X y cols. Sports Med. 2025;55(4):953-75', '39903375'],
 };
 export const urlPubmed = (pmid) => `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
 
@@ -345,6 +353,34 @@ export const FICHAS = [
     pregunta: { imagen: 'concepto-carga-maximo', p: '¿Tengo que saber cuál es mi máximo a una repetición?', r: 'No. La app lo estima con las series que apuntas cada semana y lo ves en tu progreso. Probar tu máximo de verdad solo tiene sentido si compites o te hace ilusión, y siempre con alguien que te ayude.' },
     fuentes: ['morton2016', 'schoenfeld2017c', 'lasevicius2018', 'halperin2022'],
   },
+  {
+    // (3/12/2026) Del capítulo de descansos entre series; textos aprobados por Pelayo el 3/12/2026 (22:44)
+    id: 'pausas', numero: 21, titulo: 'Cuánto descansar entre series', imagen: 'concepto-pausas',
+    idea: 'Descansar poco no hace crecer más: te quita repeticiones en la serie siguiente. Descansa lo que necesites para que la próxima salga bien.',
+    pasos: [
+      { imagen: 'concepto-pausas-tipos', texto: 'Según el ejercicio. En los pequeños (curl, elevaciones laterales), de uno a dos minutos. En máquinas y ejercicios de varios músculos, de dos a tres. En los grandes con barra (sentadilla, press de banca, peso muerto), de tres a cinco.' },
+      { imagen: 'concepto-pausas-reloj', texto: 'El reloj de la app es una guía. Si empiezas, síguelo: te ayuda a no correr y a no distraerte. Si un día necesitas más, alárgalo. Si la siguiente serie te sale igual de bien con menos, puedes acortarlo.' },
+      { imagen: 'concepto-pausas-superserie', texto: 'Para ahorrar tiempo, junta dos ejercicios de músculos distintos y hazlos seguidos: mientras uno trabaja, el otro descansa. No juntes dos del mismo músculo ni metas ahí los grandes con barra.' },
+      { imagen: 'concepto-pausas-ardor', texto: 'El ardor y el sudor no miden nada. En la sala de pesas buscas que cada serie cuente. Para gastar más o mejorar el fondo, el cardio, aparte.' },
+    ],
+    porque: { imagen: 'concepto-pausas-caida', texto: 'En un estudio con hombres entrenados, con descansos de un minuto o menos el peso y las repeticiones cayeron entre un 15 y un 55 % a lo largo de cinco series; con tres o cinco minutos se mantuvieron casi todas. En otro, de ocho semanas, descansar tres minutos dio más fuerza y más músculo en el muslo que descansar uno. Y una revisión de nueve estudios apunta a una pequeña ventaja de pasar del minuto, sin diferencias claras por encima del minuto y medio.' },
+    pregunta: { imagen: 'concepto-pausas-tiempo', p: '¿Y si tengo poco tiempo?', r: 'Tienes dos salidas. Superseries de músculos distintos: en una revisión de 19 estudios dieron la misma fuerza y el mismo músculo en menos tiempo, aunque se hacen más duras. O acortar los descansos poco a poco: en un estudio de ocho semanas, bajarlos de dos minutos a treinta segundos de forma gradual dio el mismo resultado que mantenerlos.' },
+    fuentes: ['ratamess2007', 'schoenfeld2016', 'singer2024', 'zhang2025', 'desouza2010'],
+  },
+  {
+    // (3/12/2026) Del capítulo de técnicas avanzadas; textos aprobados por Pelayo el 3/12/2026 (23:07)
+    id: 'avanzadas', numero: 22, titulo: 'Técnicas avanzadas: la guinda', imagen: 'concepto-avanzadas',
+    idea: 'Alargar una serie más allá de su final no da más músculo que entrenar bien. Es un extra pequeño para quien ya lleva tiempo y progresa despacio.',
+    pasos: [
+      { imagen: 'concepto-avanzadas-quien', texto: 'Para quién. Si con lo básico sigues mejorando de mes en mes, no te hacen falta. Tienen sentido cuando llevas más de un año, la técnica te sale sola y un músculo o un ejercicio se te resiste.' },
+      { imagen: 'concepto-avanzadas-donde', texto: 'Dónde. En la última serie de ese músculo y en ejercicios seguros: máquinas, poleas, mancuernas y ejercicios pequeños. Nunca en los grandes con barra.' },
+      { imagen: 'concepto-avanzadas-cuales', texto: 'Cuáles. Parciales en estiramiento: cuando no sale otra completa, cuatro o cinco medias repeticiones desde abajo. Serie descendente: quita un 20-30 % y haz de tres a cinco más. Myo-reps: pausa de 15 a 20 segundos y de tres a cinco más, dos o tres veces.' },
+      { imagen: 'concepto-avanzadas-cuanto', texto: 'Cuánto. Una técnica por músculo y sesión. Cansan mucho: si en la sesión siguiente te salen menos repeticiones, quítala. Nunca en semana de descarga ni con una molestia.' },
+    ],
+    porque: { imagen: 'concepto-avanzadas-estudios', texto: 'Una revisión de seis estudios con 142 personas no encontró diferencias de músculo entre las series descendentes y las normales, aunque algunas llevaron entre la mitad y un tercio del tiempo. Otra, de 23 estudios con gente que ya entrenaba, tampoco vio que las técnicas avanzadas, en conjunto, dieran más músculo. Y en un estudio de ocho semanas con 30 personas entrenadas, hacer la serie entera con medias repeticiones en la parte estirada dio el mismo músculo que el recorrido completo.' },
+    pregunta: { imagen: 'concepto-avanzadas-impulso', p: '¿Y un poco de impulso al final?', r: 'Solo si ya dominas el ejercicio, y solo en jalones, remos, curl de bíceps y elevaciones laterales. Un balanceo pequeño para arrancar la repetición, bajando siempre con control, y solo en las dos o tres últimas. Si el músculo que buscas deja de ser el que trabaja, la serie ha terminado.' },
+    fuentes: ['sodal2023', 'tsartsapakis2026', 'wolf2025'],
+  },
 ];
 export const TODAS = [MARCO, ...FICHAS];
 export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
@@ -357,14 +393,16 @@ export const conceptoDe = (id) => TODAS.find((c) => c.id === id) || null;
 // (3/12/2026, capítulo de volumen) «Cuánto entrenar», en la 6 con «Objetivos»; «Hábitos» pasa a una semana 10
 // (3/12/2026, capítulo de distribución) «Cómo repartir la semana», en la 7, detrás de «Cuánto entrenar»; «A buen ritmo» pasa a la 10
 // (3/12/2026, capítulo de carga) «Qué peso y cuántas repeticiones», en la 8, la siguiente a «Cómo repartir la semana»; «Flexible» pasa a una semana 11
+// (3/12/2026, capítulo de descansos) «Cuánto descansar entre series», en la 9, la siguiente a «Qué peso…»; «Un plan que te guste» pasa a la 11
+// (3/12/2026, capítulo de técnicas avanzadas) «Técnicas avanzadas: la guinda», la última: en una semana 12, sola
 export const SEMANAS_EQUIPO = [
   ['marco', 'seguro'], ['calentar', 'tecnica'], ['minimo', 'elegir'], ['avance', 'esfuerzo'],
-  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['reparto', 'dias-malos'], ['carga', 'descarga'], ['compararte', 'disfrutar'], ['habitos', 'ritmo'], ['flexible'],
+  ['recuperar', 'progresar'], ['volumen', 'objetivos'], ['reparto', 'dias-malos'], ['carga', 'descarga'], ['pausas', 'compararte'], ['habitos', 'ritmo'], ['flexible', 'disfrutar'], ['avanzadas'],
 ];
 // FBE Esencial, una por semana: el orden de siempre con «Cómo levantar el peso» justo después de «Seguro y sin miedo» y
 // «Elegir tus ejercicios», justo después de «Calentar»
 // (y «Cuánto apretar», justo después de «Cómo levantar el peso»; y «Cómo progresar», después de «Cuánto apretar»)
-export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga'];
+export const ORDEN = ['marco', 'seguro', 'tecnica', 'esfuerzo', 'progresar', 'volumen', 'reparto', 'carga', 'pausas', 'calentar', 'elegir', 'disfrutar', 'minimo', 'flexible', 'avance', 'compararte', 'recuperar', 'objetivos', 'habitos', 'dias-malos', 'ritmo', 'descarga', 'avanzadas'];
 
 // En qué semana está desde su primer bloque (1, 2…; null sin bloque con fecha o antes de empezar)
 export function semanaDesde(bloques = [], hoy = new Date().toISOString().slice(0, 10)) {

@@ -11,6 +11,7 @@ import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../.
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
 import { leerTempo, explicarTempo } from '../../logica/tempo.js';
+import { TECNICAS, tecnicaDeNota, ponerTecnica } from '../../logica/tecnicas.js';
 import { NOMBRE_NIVEL, AYUDA_NIVEL, modoCarga, columnasEditor } from '../../logica/nivel.js';
 import { progresarPauta } from '../../logica/progresion.js';
 import { revisarVariante, equivalentes } from '../../logica/variantes.js';
@@ -117,6 +118,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   // v0.48: las notas fijadas del atleta en cada ejercicio («asiento en el 4»), para verlas junto a su pauta
   const notasAtleta = useCarga(() => (atletaId ? api.notasEjercicio(atletaId).catch(() => ({})) : Promise.resolve({})), [atletaId]);
   // (perfil, tanda 4) lo que el atleta prefiere evitar: un aviso junto a la pauta y al elegir (no cambia nada)
+  // (capítulo de técnicas avanzadas) su experiencia, para avisar de una técnica en quien lleva menos de un año
+  const cuestAtleta = useCarga(() => (atletaId && api.cuestionario ? api.cuestionario(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId]);
   const evitadosAtleta = useCarga(() => (atletaId && api.personalAtletas ? api.personalAtletas().then((l) => mapaEvitados((l || []).find((x) => x.atleta_id === atletaId))).catch(() => ({})) : Promise.resolve({})), [atletaId]);
 
   // (v0.184) sus reglas guardadas: de ellas salen el salto de kilos de los botones + y − y el rango de un ejercicio nuevo
@@ -220,7 +223,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       await api.actualizar(tabla, id, cambios);
       if (antes) apilarNuevo({ tipo: 'campo', tabla, id, antes, etiqueta: etiquetaCambio(tabla, cambios, tabla === 'sesion_ejercicios' ? nombreDe(id) : '') });
       // (v0.185) las notas que escribes se recuerdan en este dispositivo, para ofrecértelas después
-      if (tabla === 'sesion_ejercicios' && cambios.notas_coach) setNotasMias((x) => { const n = conNota(x, cambios.notas_coach); try { localStorage.setItem('fbe-editor-notas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
+      if (tabla === 'sesion_ejercicios' && ponerTecnica(cambios.notas_coach, null)) setNotasMias((x) => { const n = conNota(x, ponerTecnica(cambios.notas_coach, null)); /* (la frase de la técnica no es una nota suya: no va a sus frecuentes) */ try { localStorage.setItem('fbe-editor-notas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
       setD((x) => parchear(x, tabla, id, cambios));
       setEstado('Guardado');
       if (tabla === 'bloques') alCambiarBloque?.(); // el nombre o el estado salen en el selector de bloques
@@ -383,7 +386,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     const avisos = revisarSemana({ sesiones: sesionesW, pautas: dRef.current.pautas, previas, nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])), foco: w.foco,
       evitados: evitadosAtleta.datos || {}, grupos: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, (e.grupos_musculares || []).slice(0, 1)])), nombresGrupo: NOMBRE_GRUPO,
       anteriores: w.id === semana?.id && !bloque.es_plantilla ? sesionesAnt.flatMap((x) => dRef.current.pautas[x.id] || []) : [],
-      ejercicios: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e])) });
+      ejercicios: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e])), experiencia: cuestAtleta.datos?.experiencia ?? null });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }
@@ -980,9 +983,10 @@ function CargasSugeridas({ filas, sesiones, semana, anterior, alCerrar, alAplica
 // Nota del coach para un ejercicio: el campo aparece al pedirlo (o si ya hay nota), para no alargar la tabla
 function NotaPauta({ valor, alGuardar, lista = null }) {
   const [abierta, setAbierta] = useState(!!valor);
-  if (!abierta) return <button type="button" class="btn-texto mini nota-pauta" onClick={() => setAbierta(true)}><Icono n="mas" width="14" height="14" /> Nota para el atleta</button>;
+  // (si la nota llega de fuera, por el selector de técnica, se enseña y se pone al día: key)
+  if (!abierta && !valor) return <button type="button" class="btn-texto mini nota-pauta" onClick={() => setAbierta(true)}><Icono n="mas" width="14" height="14" /> Nota para el atleta</button>;
   return (
-    <input class="variante" aria-label="Nota para el atleta" placeholder="Nota para el atleta" list={lista || undefined} defaultValue={valor || ''} autoFocus={!valor}
+    <input class="variante" key={valor || ''} aria-label="Nota para el atleta" placeholder="Nota para el atleta" list={lista || undefined} defaultValue={valor || ''} autoFocus={!valor}
       onChange={(e) => alGuardar(nulo(e.currentTarget.value.trim()))} onBlur={(e) => { if (!e.currentTarget.value.trim()) setAbierta(false); }} />
   );
 }
@@ -1375,6 +1379,12 @@ function EditorSesion({ sesion, pautas, series, ejercicios, guardar, guardarDeta
                       </select>
                     )}
                     <AvisoVariante pauta={p} ejercicio={ejercicios[p.ejercicio_id]} lista={lista} corregir={corregirVariante} />
+                    {/* (3/12/2026, capítulo de técnicas avanzadas) la técnica de la última serie, elegida: escribe la nota que la sesión ya sabe leer */}
+                    <select class="equivalentes" data-tecnica aria-label={`Técnica en la última serie de ${ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}`} value={tecnicaDeNota(p.notas_coach)?.id || ''}
+                      onChange={(e) => guardar('sesion_ejercicios', p.id, { notas_coach: ponerTecnica(p.notas_coach, e.currentTarget.value || null) })}>
+                      <option value="">Sin técnica en la última serie</option>
+                      {TECNICAS.filter((t) => t.ultima).map((t) => <option key={t.id} value={t.id}>Última serie: {t.nombre.toLocaleLowerCase('es')}</option>)}
+                    </select>
                     <NotaPauta valor={p.notas_coach} lista={notasLista} alGuardar={(v) => guardar('sesion_ejercicios', p.id, { notas_coach: v })} />
                     {guardarPrivada && p.ejercicio_id && <label class="nota-solo-coach" title="Solo la ves tú. Va con el ejercicio: sale en todas las semanas en las que este atleta lo tenga">
                       <Icono n="candado" /><span class="sr">Nota solo para ti sobre {ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}</span>

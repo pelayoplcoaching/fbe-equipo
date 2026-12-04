@@ -168,7 +168,10 @@ export const APAGADO = new Set([
   // en una máquina): apagada hasta que Pelayo la pruebe en su cuenta y la encienda
   'referencia',
   // (3/12/2026, capítulo de esfuerzo, punto 13) con muchas series al límite, la semana siguiente no sube en esos ejercicios
-  'limite_semana']);
+  'limite_semana',
+  // (3/12/2026, capítulo de sobrecarga progresiva, migración 123) el segundo peldaño del árbol: una serie más en un
+  // ejercicio atascado. Es lo único en que la app le pone más trabajo a alguien: apagado hasta que Pelayo lo encienda
+  'una_serie_mas']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)

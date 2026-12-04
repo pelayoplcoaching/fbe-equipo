@@ -17,7 +17,18 @@ const superusuario = `reset role; select set_config('request.jwt.claim.sub', '',
 console.log('La 122');
 await db.exec(superusuario);
 check(Number((await db.query('select count(*) n from fbe_migraciones where numero = 122')).rows[0].n) === 1, 'queda apuntada');
-await db.exec(readFileSync(new URL('../supabase/migraciones/122_serie_referencia.sql', import.meta.url), 'utf8'));
+// (3/12/2026) con una migración posterior ya puesta (la 123), la 122 se niega a repetirse: es su seguro de siempre. Para
+// probar que repetirla no rompe nada, se apartan un momento las posteriores (la 122 no define funciones que otra cambie)
+const SQL_122 = readFileSync(new URL('../supabase/migraciones/122_serie_referencia.sql', import.meta.url), 'utf8');
+const despues = (await db.query('select numero from fbe_migraciones where numero > 122 order by numero')).rows.map((x) => Number(x.numero));
+if (despues.length) {
+  const e = await falla(() => db.exec(SQL_122));
+  check(!!e && /ya tiene la migración \d+: repetir la 122 desharía sus cambios/.test(e.message || ''), 'con una posterior ya puesta, no se deja repetir (su seguro)');
+  await db.exec(superusuario);
+  await db.exec('delete from fbe_migraciones where numero > 122');
+}
+await db.exec(SQL_122);
+if (despues.length) await db.exec(`insert into fbe_migraciones (numero) values ${despues.map((n) => `(${n})`).join(', ')} on conflict do nothing`);
 check(Number((await db.query(`select count(*) n from pg_policies where tablename in ('series_referencia', 'referencia_permisos')`)).rows[0].n) === 7, 'repetirla no rompe nada (sus siete permisos, una vez)');
 check((await db.query(`select column_default d from information_schema.columns where table_name = 'sesion_ejercicios' and column_name = 'referencia'`)).rows[0]?.d === 'false', 'los ejercicios del plan, sin serie de referencia pedida mientras el coach no la pida');
 await db.query(`insert into ejercicios (nombre, grupos_musculares, tipo) values ('Curl en máquina', '{biceps}', '{aislamiento}')`);

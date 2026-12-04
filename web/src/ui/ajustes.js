@@ -111,6 +111,8 @@ export function normalizarAjustes(guardado = {}) {
   a.calmaJuego = a.calmaJuego === true; a.sonidoJuego = a.sonidoJuego === true;
   a.loboJuego = /^[a-z]{2,12}$/.test(a.loboJuego || '') ? a.loboJuego : 'tiza';   // (tanda 3) el lobo elegido en La travesía
   if (!descansoValido(a.descansoDefecto)) a.descansoDefecto = DESCANSO_DEFECTO;
+  // (capítulo de descansos) «Según el ejercicio»: de serie, y para quien nunca cambió el de siempre (2:00); quien eligió otro, sigue con el suyo
+  a.descansoTipo = a.descansoTipo == null ? a.descansoDefecto === DESCANSO_DEFECTO : a.descansoTipo === true;
   // v0.54: el fondo del chat, con dibujos o liso
   if (!['dibujos', 'liso'].includes(a.fondoChat)) a.fondoChat = AJUSTES_DEFECTO.fondoChat;
   a.sonidosChat = a.sonidosChat !== false;
