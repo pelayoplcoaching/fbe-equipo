@@ -6,6 +6,7 @@ import { useApp, useCarga, Hoja, Segmentos } from '../comunes.jsx';
 import { GRUPOS } from '../../logica/calculos.js';
 import { hoyISO, lunesDe } from '../../logica/fechas.js';
 import { pautadoPorGrupo, valorDeRango } from '../../logica/volumen.js';
+import { tecnicaEspecial, textoTecnicaEspecial } from '../../logica/tecnica-arbol.js';
 import { PCTS, SEMANAS, MAX_MUSCULOS, BOTON_ESPECIALIZAR, planEspecial, estadoEspecial, textoEspecial, textoTermina, recordatorioEspecial, sePuedeRecordar } from '../../logica/especializar.js';
 import { usePanelCoach } from './PanelLista.jsx';
 
@@ -53,7 +54,9 @@ function Dentro({ atletaId, nombre, lista, pautas, ejercicios, lunesSemana, abie
   return (
     <>
       {lista.map((e) => (estadoEspecial(e, hoy) === 'vigente'
-        ? <p key={e.grupo} class="mini fila-envolver" data-especial={e.grupo}><span>{textoEspecial(e)}</span><button type="button" class="btn-texto mini" onClick={() => quitar(e, 'Especialización quitada')}>Quitar</button></p>
+        ? <div key={e.grupo} class="pila-xs"><p class="mini fila-envolver" data-especial={e.grupo}><span>{textoEspecial(e)}</span><button type="button" class="btn-texto mini" onClick={() => quitar(e, 'Especialización quitada')}>Quitar</button></p>
+          {/* (capítulo de técnicas avanzadas, punto 13) una sugerencia: la técnica la pone el coach */}
+          {(() => { const t = tecnicaEspecial(e.grupo, pautas, ejercicios); return t ? <p class="mini secundario" data-especial-tecnica={e.grupo}>{textoTecnicaEspecial(t)}</p> : null; })()}</div>
         : <p key={e.grupo} class="mini fila-envolver" data-especial-fin={e.grupo}><span class="chip aviso">{textoTermina(e, primer(nombre), hoy)}</span><button type="button" class="btn-texto mini" onClick={() => quitar(e, 'Hecho')}>Hecho</button></p>))}
       {abierto && <HojaEspecializar atletaId={atletaId} lista={lista} pautas={pautas} ejercicios={ejercicios} lunesSemana={lunesSemana} recordar={recordar} alCerrar={cerrar} alCambiar={alCambiar} />}
     </>

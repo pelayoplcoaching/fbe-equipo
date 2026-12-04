@@ -50,6 +50,9 @@ export function seSalta(peldano, ctx = {}) {
   // (capítulo de volumen) si ya dijo que lo hace siempre igual, bajar más despacio no le aporta: se salta
   if (peldano === 1) return c.porTiempo ? 'por_tiempo' : c.lento === false ? 'apagado' : c.sabe ? 'sabe' : null;
   if (peldano === 2) {
+    // (capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') a quien puede y en un ejercicio pequeño o de máquina, el
+    // segundo peldaño es una técnica en la última serie en vez de una serie más (no añade series: no le aplican sus topes)
+    if (c.tecnica) return c.porTiempo ? 'por_tiempo' : c.llegaMal ? 'llega_mal' : null;
     if (c.serie === false) return 'apagado';
     if (c.porTiempo) return 'por_tiempo';
     if ((n0(c.series) ?? 0) >= ARBOL.maxSeries) return 'cuatro_series';
@@ -70,6 +73,8 @@ export function seSalta(peldano, ctx = {}) {
   return 'no_existe';
 }
 const desde = (n, ctx) => { for (let k = n; k <= 4; k++) if (!seSalta(k, ctx)) return k; return null; };
+// el nombre del peldaño (el segundo, con técnica, se llama 'tecnica')
+const nombreDe = (e) => (e?.peldano === 2 && e.tecnica ? 'tecnica' : PELDANOS[(e?.peldano || 0) - 1] || null);
 
 // ---------- El paso de esta semana ----------
 // estado: lo guardado de ese ejercicio ({ peldano, desde: lunes en que empezó ese peldaño, series_antes, marca }) | null
@@ -80,19 +85,21 @@ const desde = (n, ctx) => { for (let k = n; k <= 4; k++) if (!seSalta(k, ctx)) r
 //     quitaSerie: vuelve a sus series de antes (número) | null, fin: el atasco se ha acabado }
 export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAhora = null, subeKilos = false, dudas = false, ctx = {} } = {}) {
   const nada = { estado: null, peldano: null, nombre: null, nuevo: false, accion: null, quitaSerie: null, fin: false };
-  const con = (e, mas = {}) => ({ ...nada, estado: e, peldano: e.peldano, nombre: PELDANOS[e.peldano - 1], ...mas });
+  const con = (e, mas = {}) => ({ ...nada, estado: e, peldano: e.peldano, nombre: nombreDe(e), ...mas });
+  // (capítulo de técnicas avanzadas) el segundo peldaño, con técnica: { peldano: 2, tecnica, series_antes: null }
+  const empieza = (k, e0) => (k === 2 && ctx?.tecnica ? { ...e0, series_antes: null, tecnica: ctx.tecnica } : e0);
   if (!estado || !(estado.peldano >= 1 && estado.peldano <= 4)) {
     if (!igual) return nada;
     if (dudas) return { ...nada, accion: 'referencia' };
     const k = desde(1, ctx);
-    const e = { peldano: k, desde: hoy, series_antes: k === 2 ? n0(ctx.series) : null, marca: marcaAhora || null };
-    return con(e, { nuevo: true, accion: PELDANOS[k - 1] });
+    const e = empieza(k, { peldano: k, desde: hoy, series_antes: k === 2 ? n0(ctx.series) : null, marca: marcaAhora || null });
+    return con(e, { nuevo: true, accion: nombreDe(e) });
   }
   // (el peldaño empezó esta misma semana: es la decisión ya tomada; al volver a calcularla para enseñarla, sale igual)
   // (capítulo de volumen) en su primer peldaño contestó «Sí, siempre igual»: esta semana ya no baja más despacio y la que
   // viene pasa al siguiente
   const sabe = estado.peldano === 1 && (estado.sabe === true || ctx.sabe === true);
-  if (String(estado.desde).slice(0, 10) === String(hoy).slice(0, 10)) return con({ ...estado }, sabe && estado.sabe === true ? {} : { nuevo: true, accion: PELDANOS[estado.peldano - 1] });
+  if (String(estado.desde).slice(0, 10) === String(hoy).slice(0, 10)) return con({ ...estado }, sabe && estado.sabe === true ? {} : { nuevo: true, accion: nombreDe(estado) });
   const antes = n0(estado.series_antes);
   // superó la marca con la que se atascó: se acabó (y vuelve a sus series de antes)
   if (estado.marca && marcaAhora && supera(marcaAhora, estado.marca)) return { ...nada, fin: true, quitaSerie: antes };
@@ -104,7 +111,7 @@ export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAh
   const lleva = semanasEntre(estado.desde, hoy);
   if (lleva < ARBOL.dura && !sabe) {
     // sigue en su peldaño: lento y la serie de más duran las dos semanas; la bajada y el cambio se hacen una vez
-    const sigue = estado.peldano <= 2 && !(estado.peldano === 2 && quitaSerie != null) ? PELDANOS[estado.peldano - 1] : null;
+    const sigue = estado.peldano <= 2 && !(estado.peldano === 2 && quitaSerie != null) ? nombreDe(estado) : null;
     return con(e, { accion: sigue, quitaSerie });
   }
   // pasadas sus dos semanas sin superar la marca: al siguiente que no se salte. Tras la bajada, solo si vuelve a atascarse
@@ -112,8 +119,8 @@ export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAh
   if (estado.peldano === 4) return con(e, { accion: igual ? 'cambiar' : null, quitaSerie });
   const k = desde(estado.peldano + 1, ctx);
   if (k == null) return con(e, { quitaSerie });   // (tras la bajada, el cambio aún no toca: como hoy)
-  const nuevo = { peldano: k, desde: hoy, series_antes: k === 2 ? n0(ctx.series) : e.series_antes, marca: estado.marca || marcaAhora || null };
-  return con(nuevo, { nuevo: true, accion: PELDANOS[k - 1], quitaSerie });
+  const nuevo = empieza(k, { peldano: k, desde: hoy, series_antes: k === 2 ? n0(ctx.series) : e.series_antes, marca: estado.marca || marcaAhora || null });
+  return con(nuevo, { nuevo: true, accion: nombreDe(nuevo), quitaSerie });
 }
 
 // ---------- Las frases ----------
@@ -122,14 +129,17 @@ const mayus = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').s
 export const TITULO_PASO = (ejercicio) => `El siguiente paso en ${minus(ejercicio)}`;
 export const BOTONES_PASO = ['Vale', 'Prefiero cambiarlo'];
 // primero: es el primer peldaño de este atasco (viene de «tres semanas igual»); si no, «sigue igual»
-export function textoPaso(nombre, ejercicio, { primero = true } = {}) {
+const NOMBRE_TECNICA_ARBOL = { parciales: 'parciales en estiramiento', 'serie-descendente': 'serie descendente' };
+export function textoPaso(nombre, ejercicio, { primero = true, tecnica = null } = {}) {
   const ej = minus(ejercicio);
   if (nombre === 'lento') return `Llevas tres semanas igual en ${ej}. Estas dos semanas, mismo peso y mismas repeticiones, pero baja en tres segundos las dos últimas de cada serie.`;
   if (nombre === 'serie') return `${primero ? `Llevas tres semanas igual en ${ej}` : `${mayus(ejercicio)} sigue igual`}. Estas dos semanas, una serie más. Cuando vuelvas a subir de peso, vuelves a tus series de antes.`;
   if (nombre === 'referencia') return `Antes de darlo por atascado, vamos a comprobar cuánto te sobra: hoy, serie de referencia en ${ej}.`;
+  // (capítulo de técnicas avanzadas, punto 12; frase aprobada el 3/12/2026)
+  if (nombre === 'tecnica') return `Llevas tres semanas igual en ${ej}. Estas dos semanas, en la última serie, ${NOMBRE_TECNICA_ARBOL[tecnica] || 'una técnica'}.`;
   return null;   // (la bajada y el cambio llevan su texto de siempre)
 }
-export const LO_QUE_TOCA = { lento: 'baja más despacio', serie: 'una serie más', baja: 'un poco menos de peso para volver a subir', cambiar: 'toca cambiarlo', referencia: 'antes, una serie de referencia' };
+export const LO_QUE_TOCA = { lento: 'baja más despacio', serie: 'una serie más', tecnica: 'una técnica en la última serie', baja: 'un poco menos de peso para volver a subir', cambiar: 'toca cambiarlo', referencia: 'antes, una serie de referencia' };
 export const lineaRevision = (nombre, ejercicio) => (LO_QUE_TOCA[nombre] ? `Tercera semana igual en ${minus(ejercicio)}: esta semana, ${LO_QUE_TOCA[nombre]}.` : null);
 // La nota que lleva el ejercicio las dos semanas que baja más despacio
 export const NOTA_LENTO = 'Estas dos semanas, baja en tres segundos las dos últimas repeticiones de cada serie.';
@@ -142,7 +152,7 @@ export function pasosDeSemana(filas = []) {
   for (const f of filas || []) {
     const p = f?.paso;
     if (!p || !f.ejercicio_id || vistos.has(f.ejercicio_id) || (!p.texto && !p.extra?.texto)) continue;
-    if ((p.nombre === 'lento' || p.nombre === 'serie') && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: true, ...(p.pregunta ? { pregunta: p.pregunta } : {}) });
+    if ((p.nombre === 'lento' || p.nombre === 'serie' || p.nombre === 'tecnica') && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: true, ...(p.pregunta ? { pregunta: p.pregunta } : {}) });
     // (capítulo de volumen) una serie menos (con su «Prefiero dejarlo como está»), la vuelta, las series sin apuntar y «con más ibas peor»
     else if (['menos', 'vuelve', 'apunta', 'peor', 'separar'].includes(p.nombre) && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false, ...(p.nombre === 'menos' ? { dejable: true } : {}) });
     else if (p.nombre === 'referencia') vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false });

@@ -18,11 +18,13 @@ export async function preparar(b, atletaId) {
     const e = esfuerzoSemana(series, lunes, { atleta: nombre || '' });
     // (4/12/2026, capítulo de descansos, punto 14) en los grandes con barra, si descansa la mitad de lo pautado
     // (4/12/2026, capítulo de técnicas avanzadas, punto 15, migración 125) lo que hizo de más y si la sesión siguiente cae
-    const [poco, tec] = await Promise.all([
+    const [poco, tec, sug] = await Promise.all([
       descansoDeLaSemana(b, atletaId, lunes, nombre).catch(() => []),
       import('./api-tecnica.js').then((m) => m.tecnicaDeLaSemana(b, atletaId, lunes, nombre)).catch(() => ({ lineas: [], senales: [] })),
+      // (capítulo de técnicas avanzadas, punto 14) tres semanas igual en una máquina: puede ser el momento de una técnica
+      import('./api-tecnica.js').then((m) => m.sugerenciasTecnica(b, atletaId, lunes, nombre)).catch(() => []),
     ]);
-    const otras = [...poco, ...tec.senales];
+    const otras = [...poco, ...tec.senales, ...sug];
     if (otras.length && e) e.senales = [...(e.senales || []), ...otras];
     const nombres = {};
     for (const s of series || []) if (s?.ejercicio_id && s.ejercicio && !nombres[s.ejercicio_id]) nombres[s.ejercicio_id] = s.ejercicio;

@@ -107,3 +107,16 @@ export function masDe(s) {
   if (DE_MAS[t] && n > 0) return `+${n} ${DE_MAS[t]}`;
   return t === 'estiramiento-carga' ? 'estiramiento con carga' : (tecnicaDe(t)?.nombre || '').toLocaleLowerCase('es');
 }
+
+// ---------- (capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') En la sesión: la técnica del árbol ----------
+// estado: lo guardado de un atasco ('atasco:<ejercicio>'): con su segundo peldaño con técnica ({ peldano: 2, tecnica, desde }),
+// sus dos semanas llevan esa técnica en la última serie. La pauta no cambia: la sesión le pone la nota de la técnica.
+export function enTecnicaArbol(estado, hoy) {
+  if (!estado || estado.peldano !== 2 || !SE_APUNTA.includes(estado.tecnica) || !estado.desde || !hoy) return null;
+  const d = String(estado.desde).slice(0, 10), h = String(hoy).slice(0, 10);
+  return h >= d && (Date.parse(`${h}T12:00:00Z`) - Date.parse(`${d}T12:00:00Z`)) / 864e5 < 14 ? estado.tecnica : null;
+}
+export const conTecnicaArbol = (pautas = [], estados = {}, hoy = null) => (!estados ? pautas : (pautas || []).map((p) => {
+  const t = enTecnicaArbol(estados[`atasco:${p.ejercicio_id}`], hoy);
+  return t && !tecnicaDeNota(p.notas_coach) ? { ...p, notas_coach: ponerTecnica(p.notas_coach, t) } : p;
+}));

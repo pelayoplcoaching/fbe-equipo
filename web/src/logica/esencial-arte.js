@@ -85,4 +85,6 @@ export const ARTE = [
   // (4/12/2026, capítulo de descansos) «Quiero sesiones más cortas» (al ofrecerla y ya puesta, EsencialCortas.jsx) y la sesión
   // corta en superserie («¿Cuánto tiempo tienes hoy?», SesionTuya.jsx)
   'esencial-sesiones-cortas', 'esencial-espera-reloj', 'esencial-superserie',
+  // (4/12/2026, capítulo de técnicas avanzadas) la técnica en la última serie, segundo peldaño del árbol (EsencialAyuda.jsx)
+  'esencial-tecnica-ultima',
 ];

@@ -516,6 +516,8 @@ function Atascos({ filas = [], inicio = '' }) {
               </>
             ) : dicho[x.ejercicio_id] === 'si' ? <p class="peq" data-paso-sabe="">{DICHO_SABE}</p> : (
               <>
+                {/* (capítulo de técnicas avanzadas, punto 12) la técnica en la última serie, con su dibujo */}
+                {x.paso === 'tecnica' && <Arte id="esencial-tecnica-ultima" />}
                 <p class="peq">{x.texto}</p>
                 {!visto(x) && (
                   <span class="fila-envolver ayu-paso-b">

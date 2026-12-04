@@ -44,3 +44,22 @@ export async function tecnicaDeLaSemana(b, atletaId, lunes, nombre = '') {
   const quien = String(nombre || '').trim().split(/\s+/)[0] || 'El atleta';
   return { lineas: deMasDeLaSemana(entrada), senales: caidaTrasTecnica(entrada).map((x) => textoCaida(quien, x)) };
 }
+
+// (14) Para la revisión de su coach (no pide la 125): los ejercicios pequeños o de máquina con tres semanas igual, si entrena
+// desde hace más de un año → [frase]
+export async function sugerenciasTecnica(b, atletaId, lunes, nombre = '') {
+  if (!atletaId || !lunes) return [];
+  const [cu] = await b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'experiencia' }).catch(() => []);
+  if (!cu?.experiencia || ['ninguna', 'menos_1'].includes(cu.experiencia)) return [];
+  const series = await b.select('series', { eq: { atleta_id: atletaId }, gte: { registrada_en: `${sumarDias(lunes, -14)}T00:00:00` }, lte: { registrada_en: `${sumarDias(lunes, 6)}T23:59:59` },
+    cols: 'sesion_ejercicio_id,registrada_en,reps,kg,sustituto_id' });
+  const ids = [...new Set((series || []).map((x) => x.sesion_ejercicio_id).filter(Boolean))];
+  if (!ids.length) return [];
+  const pautas = await b.select('sesion_ejercicios', { in: { id: ids }, cols: 'id,ejercicio_id,notas_coach' });
+  const ejIds = [...new Set((pautas || []).map((x) => x.ejercicio_id).filter(Boolean))];
+  const ejercicios = ejIds.length ? await b.select('ejercicios', { in: { id: ejIds }, cols: 'id,nombre,tipo,por_tiempo,grupos_musculares' }) : [];
+  const { paraTecnica, textoParaTecnica } = await import('../logica/tecnica-coach.js');
+  const quien = String(nombre || '').trim().split(/\s+/)[0] || 'El atleta';
+  return paraTecnica({ series, pautas: Object.fromEntries((pautas || []).map((x) => [x.id, x])), ejercicios: Object.fromEntries((ejercicios || []).map((x) => [x.id, x])), lunes, experiencia: cu.experiencia })
+    .map((x) => textoParaTecnica(quien, x));
+}

@@ -50,7 +50,7 @@ function HojaInforme({ alCerrar }) {
               <span class="mini secundario">Nivel: {f.nombreNivel}</span>
               {f.reparto && <span class="mini secundario" data-rutina-reparto="">{f.reparto}</span>}
               {f.reps && <span class="mini secundario" data-rutina-reps="">{f.reps}{f.fuerza ? ' (rutina de fuerza)' : ''}</span>}
-              {[...f.avisos, ...(f.avisosReparto || []), ...(f.avisosReps || []), ...(f.descansos || [])].map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
+              {[...f.avisos, ...(f.avisosReparto || []), ...(f.avisosReps || []), ...(f.descansos || []), ...(f.tecnicas || [])].map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
               {(f.notas || []).map((t) => <p key={t} class="mini secundario">{t}</p>)}
               <div class="vol-chips">
                 {f.musculos.map((m) => (

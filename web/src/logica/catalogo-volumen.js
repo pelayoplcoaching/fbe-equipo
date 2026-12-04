@@ -1,6 +1,7 @@
 // (4/12/2026, capítulo de volumen, punto 11) Las rutinas del catálogo de FBE Esencial, músculo a músculo, frente a los
 // rangos de series del nivel al que va dirigida cada una. Un informe para el coach: la app no cambia ninguna rutina.
 // Lógica pura (test/catalogo-volumen.test.mjs).
+import { avisosTecnicas } from './tecnicas.js';
 import { NOMBRE_GRUPO, SUELO_DESCANSO, tipoDescanso, mmss } from './calculos.js';
 import { pautadoPorGrupo, rangoNivel, valorDeRango, estadoMusculo, SOLO_DIRECTAS, NOMBRE_NIVEL_VOLUMEN } from './volumen.js';
 import { avisosVolumen } from './volumen-editor.js';
@@ -49,7 +50,9 @@ export function informeCatalogo({ catalogo = [], biblioteca = [], rutinas = [] }
     return { nombre: r.nombre, nivel, nombreNivel: NOMBRE_NIVEL_VOLUMEN[nivel], sinFicha, musculos, fuerza, reps: textoRepartoReps(reps),
       avisosReps: avisosRepartoReps(reps, { fuerza }).map((a) => a.texto.replace('Perfil Fuerza', 'Rutina de fuerza')),
       // (capítulo de descansos, punto 15) descansos por debajo del suelo de su tipo y superseries con dos del mismo músculo
-      descansos: descansosRutina(r, porNombre), avisos: avisosVolumen({ pautas, ejercicios, nivel }).map((a) => a.texto.replace('para su nivel', 'para ese nivel')),
+      descansos: descansosRutina(r, porNombre),
+      // (capítulo de técnicas avanzadas, punto 16) técnicas en básicos con barra y dos para el mismo músculo en una sesión
+      tecnicas: tecnicasRutina(r, porNombre), avisos: avisosVolumen({ pautas, ejercicios, nivel }).map((a) => a.texto.replace('para su nivel', 'para ese nivel')),
       reparto: textoRepartoCoach(resumenReparto(rep)), avisosReparto: avisosReparto({ sesiones, pautas: porSesion, ejercicios: ejsTodos }).map((a) => a.texto), notas: notasEmpujeTiron(r) };
   });
 }
@@ -75,6 +78,21 @@ export function descansosRutina(r, porNombre = new Map()) {
   }
   return out;
 }
+// (4/12/2026, capítulo de técnicas avanzadas, punto 16) Las técnicas de una rutina (la de la última serie que nombra su nota;
+// el catálogo la da desde la 125), con las reglas de «Antes de publicar»: ninguna en un básico con barra y una por músculo y
+// sesión → [frase]
+export function tecnicasRutina(r, porNombre = new Map()) {
+  const sesiones = (r?.sesiones || []).map((s, i) => ({ id: `s${i}`, nombre: s.nombre || `Día ${i + 1}` }));
+  const pautas = {}, ejercicios = {};
+  (r?.sesiones || []).forEach((s, i) => {
+    pautas[`s${i}`] = (s.ejercicios || []).filter((x) => x.tecnica && porNombre.get(clave(x.nombre))).map((x) => {
+      ejercicios[clave(x.nombre)] = porNombre.get(clave(x.nombre));
+      return { ejercicio_id: clave(x.nombre), notas_coach: `Técnica (última serie): ${String(x.tecnica).trim()}.` };
+    });
+  });
+  const nombresGrupo = Object.fromEntries(Object.entries(NOMBRE_GRUPO).map(([k, v]) => [k, v]));
+  return [...new Set(avisosTecnicas({ sesiones, pautas, ejercicios, nombresGrupo }).map((a) => (a.sesion ? `${a.sesion}: ${a.texto}` : a.texto)))];
+}
 // Las de empuje, tirón y pierna: el orden de los días (tirón, empuje, pierna: así el tirón no llega con la espalda cargada
 // del peso muerto) y dónde cae el peso muerto (en pierna). Solo se dice lo que no coincide; en las demás rutinas, nada
 const sinTilde = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -92,12 +110,12 @@ export function notasEmpujeTiron(r) {
   if (fuera.length) out.push(`El peso muerto cae en «${fuera[0].nombre}»; el capítulo lo pone el día de pierna.`);
   return out;
 }
-export const seSalen = (filas = []) => (filas || []).filter((f) => f.avisos.length > 0 || (f.avisosReparto || []).length > 0 || (f.avisosReps || []).length > 0 || (f.descansos || []).length > 0);
+export const seSalen = (filas = []) => (filas || []).filter((f) => f.avisos.length > 0 || (f.avisosReparto || []).length > 0 || (f.avisosReps || []).length > 0 || (f.descansos || []).length > 0 || (f.tecnicas || []).length > 0);
 export const tituloInforme = 'Series por músculo de cada rutina';
 export function resumenInforme(filas = []) {
   const n = seSalen(filas).length, m = (filas || []).length;
   if (!m) return 'No hay rutinas en el catálogo.';
-  return n ? `${n} de ${m} ${m === 1 ? 'rutina' : 'rutinas'} ${n === 1 ? 'tiene' : 'tienen'} algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado, repeticiones fuera de lo habitual o descansos cortos.` : `Las ${m} rutinas están dentro de lo habitual para su nivel, bien repartidas, con repeticiones y descansos habituales.`;
+  return n ? `${n} de ${m} ${m === 1 ? 'rutina' : 'rutinas'} ${n === 1 ? 'tiene' : 'tienen'} algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado, repeticiones fuera de lo habitual, descansos cortos o técnicas fuera de sitio.` : `Las ${m} rutinas están dentro de lo habitual para su nivel, bien repartidas, con repeticiones y descansos habituales.`;
 }
 const celda = (s) => (/[";\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s));
 // Para descargarlo: una fila por rutina y músculo (separado por punto y coma, como abre Excel en español)

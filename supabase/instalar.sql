@@ -42495,6 +42495,8 @@ insert into public.fbe_migraciones (numero) values (123)  -- (3) número de esta
 --     propósito: la lee con su peso y sus repeticiones, sin que su esfuerzo cuente como «demasiadas series al límite».
 --   * series.reps_extra: las repeticiones que hizo de más con la técnica («+5»). No se suman a las de la serie: el motor no
 --     las confunde con repeticiones ganadas y no sube el peso por ellas. Las ve el atleta en su historial y su coach en Revisar.
+--   * esencial_catalogo(): cada ejercicio dice también la técnica de su última serie, si la lleva (para el informe del
+--     catálogo del coach).
 --
 -- No hay migración 124 (el capítulo de volumen no la necesitó). Se ejecuta en el SQL Editor después de schema.sql y las
 -- migraciones 002 a 123 (o con instalar.sql en una base nueva). Se puede repetir sin romper nada. Sin ella, la app funciona
@@ -42528,6 +42530,36 @@ alter table public.series add constraint series_reps_extra_valida
 comment on column public.series.tecnica is 'La técnica avanzada que hizo en esta serie (la última de un ejercicio que la lleva): parciales, serie-descendente, myo-reps o estiramiento-carga. Para el motor, una serie al límite a propósito.';
 comment on column public.series.reps_extra is 'Las repeticiones que hizo de más con la técnica («+5»). No se suman a reps.';
 -- (las de siempre: cada atleta, las suyas, con los permisos de la tabla; el coach, todas)
+
+-- ---------------------------------------------------------------------
+-- 2. El catálogo de FBE Esencial, con la técnica de la última serie de cada ejercicio (para el informe del catálogo que lee
+--    el coach: qué rutinas llevan técnicas en básicos con barra o dos para el mismo músculo en una sesión). La de la 099,
+--    con un dato más.
+-- ---------------------------------------------------------------------
+create or replace function public.esencial_catalogo() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+begin
+  if not public.es_coach() and not exists (select 1 from public.atletas a where a.id = v_id and a.modalidad = 'por_su_cuenta') then
+    return '[]'::jsonb;
+  end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('nombre', b.nombre,
+        'dias', (select count(*) from public.sesiones s where s.semana_id = w.id),
+        'sesiones', coalesce((select jsonb_agg(jsonb_build_object('orden', s.orden, 'nombre', s.nombre,
+            'ejercicios', coalesce((select jsonb_agg(jsonb_build_object('nombre', e.nombre, 'series', x.series, 'reps_min', x.reps_min, 'reps_max', x.reps_max,
+                'por_tiempo', coalesce(e.por_tiempo, false), 'descanso_seg', x.descanso_seg, 'superserie', x.superserie,
+                -- (125) la técnica de la última serie, si su nota la nombra (solo su nombre: el resto de la nota no sale)
+                'tecnica', substring(coalesce(x.notas_coach, '') from 'Técnica \(última serie\): ([^.]+)\.')) order by x.orden)
+              from public.sesion_ejercicios x join public.ejercicios e on e.id = x.ejercicio_id where x.sesion_id = s.id), '[]'::jsonb)) order by s.orden)
+          from public.sesiones s where s.semana_id = w.id), '[]'::jsonb)) order by b.nombre)
+    from public.bloques b
+    join lateral (select w0.id from public.semanas w0 where w0.bloque_id = b.id order by w0.numero limit 1) w on true
+    where b.es_plantilla and b.esencial_catalogo
+      and b.id = (select b2.id from public.bloques b2 where b2.es_plantilla and b2.nombre = b.nombre order by b2.creado_en limit 1)
+  ), '[]'::jsonb);
+end $$;
 
 -- ---------------------------------------------------------------------
 -- Permisos (como en la 123)

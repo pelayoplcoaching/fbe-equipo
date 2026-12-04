@@ -5,6 +5,7 @@ import { masDe } from './tecnicas.js';
 import { pierdeReps } from './descanso-corto.js';
 import { sumarDias } from './fechas.js';
 import { NOMBRE_GRUPO } from './calculos.js';
+import { tecnicaArbol } from './tecnica-arbol.js';
 
 const dia = (s) => String(s?.registrada_en || '').slice(0, 10);
 const hecha = (s) => Number(s?.reps) > 0 && !s?.sustituto_id;
@@ -74,3 +75,42 @@ export function caidaTrasTecnica({ series = [], pautas = {}, ejercicios = {}, lu
   return out;
 }
 export const textoCaida = (atleta, x) => `${atleta} usa técnicas en ${String(NOMBRE_GRUPO[x.grupo] || x.grupo || 'ese músculo').toLocaleLowerCase('es')} y en la sesión siguiente hace menos repeticiones: puede ser demasiado.`;
+
+// ---------- (4/12/2026, capítulo de técnicas avanzadas, punto 14; frase aprobada el 3/12/2026) La señal que la sugiere ----------
+// FBE Equipo, en Revisar: un ejercicio pequeño o de máquina con tres semanas igual (la marca de la semana, el peso más alto y
+// las repeticiones con él, sin superar la de hace dos semanas), sin técnica pautada, en alguien que entrena desde hace más de
+// un año. Sugerencia para el coach: la app no la pone. series: las de las tres últimas semanas; pautas: { id: { ejercicio_id,
+// notas_coach } }; ejercicios: { id: ejercicio } → [{ ejercicio }] (como mucho dos)
+const TEC = /Técnica \(última serie\)/;
+const marcaSemana = (ss) => {
+  const xs = (ss || []).filter(hecha);
+  if (!xs.length) return null;
+  const kg = Math.max(...xs.map((s) => Number(s.kg) || 0));
+  return { kg, reps: xs.filter((s) => (Number(s.kg) || 0) === kg).reduce((t, s) => t + Number(s.reps), 0) };
+};
+export function paraTecnica({ series = [], pautas = {}, ejercicios = {}, lunes, experiencia = null } = {}) {
+  if (!experiencia || ['ninguna', 'menos_1'].includes(experiencia)) return [];
+  const lunesDe3 = [sumarDias(lunes, -14), sumarDias(lunes, -7), lunes];
+  const por = new Map();   // ejercicio → [series de cada semana]
+  const conTecnica = new Set();
+  for (const s of series || []) {
+    const p = pautas[s.sesion_ejercicio_id];
+    if (!p) continue;
+    const k = lunesDe3.findIndex((l) => dia(s) >= l && dia(s) <= sumarDias(l, 6));
+    if (k < 0) continue;
+    if (!por.has(p.ejercicio_id)) por.set(p.ejercicio_id, [[], [], []]);
+    por.get(p.ejercicio_id)[k].push(s);
+    if (k === 2 && TEC.test(String(p.notas_coach || ''))) conTecnica.add(p.ejercicio_id);
+  }
+  const out = [];
+  for (const [id, sem] of por) {
+    const ej = ejercicios[id];
+    if (conTecnica.has(id) || !tecnicaArbol(ej)) continue;
+    const m = sem.map(marcaSemana);
+    if (m.some((x) => !x || !(x.kg > 0))) continue;
+    const supera = (a, b) => a.kg > b.kg + 1e-9 || (Math.abs(a.kg - b.kg) < 1e-9 && a.reps > b.reps);
+    if (!supera(m[1], m[0]) && !supera(m[2], m[0])) out.push({ ejercicio: nombreDe(ej) });
+  }
+  return out.slice(0, 2);
+}
+export const textoParaTecnica = (atleta, x) => `${atleta} lleva tres semanas igual en ${String(x.ejercicio).toLocaleLowerCase('es')}. Es una máquina y entrena desde hace más de un año: puede ser el momento de una técnica en la última serie.`;

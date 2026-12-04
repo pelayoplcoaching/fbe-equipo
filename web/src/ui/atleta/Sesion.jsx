@@ -127,7 +127,7 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
-import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe } from '../../logica/tecnicas.js';
+import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
 
@@ -400,6 +400,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // de 4 y 5 días (sus dos primeras semanas, «te sobran 3 o más»); se mira el bloque de la semana de esta sesión
   const bloqueId = esPorSuCuenta(atleta) && !propio ? det.datos?.semana?.bloque_id || null : null;
   const bloqueSes = useCarga(() => (bloqueId ? backend.select('bloques', { eq: { id: bloqueId }, cols: 'id,nombre,fecha_inicio,es_plantilla' }).then((xs) => xs?.[0] || null).catch(() => null) : Promise.resolve(null)), [bloqueId]);
+  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') la técnica del segundo peldaño del árbol: la
+  // pauta no cambia; la sesión le pone la nota de la técnica las dos semanas que dura
+  const tecArbolOn = esPorSuCuenta(atleta) && !propio && encendido('arbol_tecnica', previaDemo);
+  const atascos = useCarga(() => (tecArbolOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'atasco')).catch(() => ({})) : Promise.resolve(null)), [tecArbolOn, atleta.id]);
   // (v0.260, C3, P: 'plan_minimo') con el plan mínimo en marcha: lo principal, con 2 series (o, ese día, «Entrenar normal»)
   const pmOn = esPorSuCuenta(atleta) && !propio && encendido('plan_minimo', previaDemo);
   const notasPm = useCarga(() => (pmOn ? import('../../datos/api-constancia.js').then((m) => m.notasConstancia(backend, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta.id, pmOn], { recuerdo: `constancia-notas:${atleta.id}` });
@@ -513,7 +517,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // pantalla de bloqueo, los tramos y el modo enfoque)
   // (v0.258) con «Hacerlo así» de un día regular o malo, la sesión ajustada (lo ya hecho no desaparece)
   const suave = !sesion.completada && enArranqueSuave({ bloque: bloqueSes.datos, lunes: semana?.fecha_inicio });
-  const enOrdenHoy = aplicarCorta(conCortos(conArranqueSuave(aplicarOrden(det.datos.ejercicios, ordenSes), suave), cortosEst.datos, !sesion.completada && !!cortosEst.datos?.[CLAVE_ELEGIDO]), cortaOn && !sesion.completada ? corta : null);
+  const enOrdenHoy = aplicarCorta(conCortos(conTecnicaArbol(conArranqueSuave(aplicarOrden(det.datos.ejercicios, ordenSes), suave), sesion.completada ? null : atascos.datos, semana?.fecha_inicio), cortosEst.datos, !sesion.completada && !!cortosEst.datos?.[CLAVE_ELEGIDO]), cortaOn && !sesion.completada ? corta : null);
   // (27/11) en una semana de vuelta tras un parón, «Regular» no quita otra serie (la nota de la semana dice si lo es)
   const deVuelta = esSemanaDeVuelta(semana?.nota_coach);
   const propDia = unToque && !sesion.completada && prep?.asi === true ? propuestaDelDia(prep, enOrdenHoy, { vuelta: deVuelta }) : null;

@@ -90,7 +90,7 @@ const cv = readFileSync(new URL('../web/src/ui/coach/CatalogoVolumen.jsx', impor
 check(cv.includes('...(f.descansos || [])'), 'en su tarjeta, con los demás avisos');
 
 const ui = readFileSync(new URL('../web/src/ui/atleta/SesionTuya.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/ui/atleta/EsencialRutinas.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/ui/atleta/Sesion.jsx', import.meta.url), 'utf8');
-check(ui.includes('<SesionesCortas ofrecer />') && ui.includes("encendido('sesiones_cortas')") && ui.includes('<SesionesCortas />') && ui.includes('conCortos(aplicarOrden(det.datos.ejercicios, ordenSes)'),
+check(ui.includes('<SesionesCortas ofrecer />') && ui.includes("encendido('sesiones_cortas')") && ui.includes('<SesionesCortas />') && /conCortos\((conTecnicaArbol\()?(conArranqueSuave\()?aplicarOrden\(det\.datos\.ejercicios, ordenSes\)/.test(ui),
   'se ofrece en «¿Cuánto tiempo tienes hoy?», está en «Tu rutina» y la sesión usa el descanso acortado');
 
 console.log(`\n${ok} bien, ${fallos} mal`);

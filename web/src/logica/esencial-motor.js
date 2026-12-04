@@ -1,6 +1,7 @@
 // FBE Esencial (tanda 3): la propuesta del motor para la semana siguiente de quien va por su cuenta, lista para guardar.
 // Lógica pura (sin base de datos); se carga solo cuando hace falta (con el motor entero). La usa api.prepararSemanaEsencial.
 import { seriesCalibradas } from './calibracion.js';
+import { puedeTecnicas, tecnicaArbol } from './tecnica-arbol.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, paraElMotor, leerGuardadas, notaDeSemana, claseParaNota, emparejar, saltoDe } from './motor/index.js';
 import { reglasVueltaEsencial, segundaSemanaVuelta } from './constancia.js';
 import { semanaDesdePropuesta, planchaDeLaSemana, planchaEnTope, estancado, kilosBajada, planchaBajada, ESTANCADO } from './esencial-semana.js';
@@ -234,12 +235,13 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (123, capítulo de sobrecarga progresiva) con el árbol (extras.arbol), un orden al atascarse: bajar más despacio, una
   // serie más, la bajada del 10 % y, al final, cambiar el ejercicio. Sin él, como siempre: a las tres semanas, la bajada.
   // extras.arbol: { estados: { 'atasco:<ejercicio>': {…} }, lento, serie (encendidos), suaves: [lunes], dudas: [ids],
-  //                 semanaDelPlan, mesesEntrenando }
+  //                 semanaDelPlan, mesesEntrenando, tecnica: { molestia } (con 'arbol_tecnica' encendido) }
   const A = extras?.arbol && !soloKilos && normal ? extras.arbol : null;
   const pasos = {};          // id de la pauta → su paso
   const cambiosArbol = {};   // clave → valor nuevo | null (lo que hay que guardar si esta semana se crea)
   if (A) {
     const n = (x) => (x == null || x === '' ? null : Number(x));
+    const puedeTec = !!A.tecnica && puedeTecnicas({ mesesEntrenando: A.mesesEntrenando, semanaDelPlan: A.semanaDelPlan, molestia: !!A.tecnica.molestia });
     const larga = historiaLarga(d, base, sesiones, pautas);
     const lunesNuevo = restaDias(d10(base.fecha_inicio), -7);
     const ordenadas = [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
@@ -382,7 +384,9 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       const paso = pasoArbol({
         estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas,
         ctx: { porTiempo: !!ej.por_tiempo, series: antigua ? Math.max(0, ...xs.map(({ p }) => n(p.series) ?? 0)) : n(blanco.p.series) ?? 0, otraEnSesion: !estado?.series_antes && conSerie.has(blanco.p.sesion_id), llegaMal,
-          semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true, sabe, masNo },
+          semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true, sabe, masNo,
+          // (capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') el segundo peldaño, una técnica en la última serie
+          tecnica: puedeTec ? tecnicaArbol(ej) : null },
       });
       if (!paso.estado && !paso.accion && !paso.fin && !estado) continue;
       // vuelve a sus series de antes
@@ -409,7 +413,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
         bajadas.push({ p, nueva, nombre: ej.nombre || '' });
       }
       // (capítulo de volumen) la serie de más dice para qué músculo es; y al empezar a bajar más despacio, antes, la pregunta
-      const texto = paso.accion === 'serie' && g ? `${textoMas(nom, g)} Cuando vuelvas a subir de peso, vuelves a tus series de antes.` : paso.accion ? textoPaso(paso.accion, nom, { primero: !estado }) : null;
+      const texto = paso.accion === 'serie' && g ? `${textoMas(nom, g)} Cuando vuelvas a subir de peso, vuelves a tus series de antes.` : paso.accion ? textoPaso(paso.accion, nom, { primero: !estado, tecnica: paso.estado?.tecnica || null }) : null;
       const pregunta = paso.accion === 'lento' && paso.nuevo && !tec ? preguntaTecnica(nom) : null;
       // (capítulo de distribución y frecuencia) tocaba una serie más y ya no cabe en ningún día: el paso siguiente es repartir
       // en un día más (la rutina del escalón siguiente) o, si no puede, saber que ese es su techo. Una vez por músculo

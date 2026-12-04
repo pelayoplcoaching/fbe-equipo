@@ -187,7 +187,11 @@ export const APAGADO = new Set([
   'mas_ligero',
   // (4/12/2026, capítulo de descansos entre series, puntos 12 y 13, decisión D) «Quiero sesiones más cortas»: 15 s menos de
   // descanso cada semana en máquinas y pequeños (lo elige el atleta). Apagado hasta que Pelayo lo pruebe
-  'sesiones_cortas']);
+  'sesiones_cortas',
+  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, decisión C) atascado en una máquina o un ejercicio pequeño, a quien
+  // lleva más de un año y más de 24 semanas en el plan: el segundo peldaño, una técnica en la última serie dos semanas en vez
+  // de una serie más. Cambia su entrenamiento: apagado hasta que Pelayo lo encienda
+  'arbol_tecnica']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)
