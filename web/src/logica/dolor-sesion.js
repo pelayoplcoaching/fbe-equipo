@@ -14,6 +14,7 @@
 import { semaforo, lecturas, NOMBRE_ZONA_DOLOR } from './dolor.js';
 import { cargaDe, ordenarAlternativas } from './zonas-ejercicio.js';
 import { porMovimiento } from './seleccion.js';
+import { e1rm, kgPara } from './calculos.js';
 
 // Las decisiones del formulario de las zonas (https://claude.ai/artifact/Cmx3MdzE86nPtGFqXhKToi), confirmadas por Pelayo el
 // 26/11/2026 (las 59 preguntas con la ★, sin comentarios): desde qué carga (1, algo; 2, mucho) no sube en ámbar, pasa a su alternativa en rojo y cuenta como
@@ -169,6 +170,40 @@ export function rojoEnSesion({ pautas = [], ejercicios = {}, estado = [] } = {})
     }
   }
   return out;
+}
+
+// ---------- (4/12/2026, capítulo de carga y repeticiones, punto 9, P: 'mas_ligero'; frase aprobada el 3/12) ----------
+// Con una zona en ámbar o en rojo, en los ejercicios que la cargan mucho, una opción más: seguir con el mismo, de 15 a 20
+// repeticiones y con el peso que le corresponde (lo calcula la app y lo afina serie a serie). La elige el atleta; la app no
+// lo cambia sola. Se recuerda para la siguiente sesión con esa zona (esencial_arbol, clave 'ligero:<ejercicio>').
+export const MAS_LIGERO = { min: 15, max: 20, sobran: 3 };
+export const TEXTO_MAS_LIGERO = 'Mismo ejercicio, más ligero y con más repeticiones. De 15 a 20 con menos peso: la zona trabaja y carga menos. Si pasa de 3 sobre 10, para y cambia de ejercicio.';
+export const BOTON_MAS_LIGERO = 'Más ligero, de 15 a 20';
+export const BOTON_COMO_ESTABA = 'Como estaba';
+export const claveLigero = (ejercicioId) => `ligero:${ejercicioId}`;
+// Los ejercicios de la sesión en los que se ofrece: los que cargan mucho una zona en ámbar o en rojo (no lo que va por
+// tiempo) → [{ pauta_id, ejercicio_id, nombre, zona }]
+export function ligerosEnSesion({ pautas = [], ejercicios = {}, estado = [] } = {}) {
+  const out = [];
+  for (const z of abiertas(estado).filter((x) => x.semaforo === 'ambar' || x.semaforo === 'rojo')) {
+    for (const p of pautas) {
+      const e = ej(ejercicios, p);
+      if (!e || e.por_tiempo || cargaDe(z.zona, e) < USO.rojoCambiaDesde || out.some((x) => x.pauta_id === p.id)) continue;
+      out.push({ pauta_id: p.id, ejercicio_id: p.ejercicio_id || e.id || null, nombre: e.nombre || '', zona: z.zona });
+    }
+  }
+  return out;
+}
+// La pauta de hoy con la opción: de 15 a 20 y el peso que le corresponde a 20 repeticiones con tres de margen (desde su mejor
+// serie de la última vez o, si no, desde lo pautado). Sin datos para calcularlo, sin kilos: que busque el peso.
+export function pautaMasLigera(p, { ultimas = [], paso = 2.5 } = {}) {
+  if (!p) return p;
+  const rpeP = p.rpe_objetivo ?? (p.rir_objetivo != null ? 10 - Number(p.rir_objetivo) : null);
+  const base = [...(ultimas || []), ...(Number(p.carga_sugerida_kg) > 0 ? [{ kg: p.carga_sugerida_kg, reps: p.reps_max ?? p.reps_min, rpe: rpeP }] : []),
+    ...(Array.isArray(p.series_detalle) ? p.series_detalle.filter((x) => Number(x?.kg) > 0).map((x) => ({ kg: x.kg, reps: x.reps ?? p.reps_max ?? p.reps_min, rpe: x.rpe ?? rpeP })) : [])];
+  const rm = Math.max(0, ...base.map((x) => e1rm({ kg: x.kg, reps: x.reps, rpe: x.rpe }) || 0));
+  const kg = rm > 0 ? kgPara(rm, MAS_LIGERO.min, MAS_LIGERO.sobran, rm < 25 ? 1 : paso) : null;
+  return { reps_min: MAS_LIGERO.min, reps_max: MAS_LIGERO.max, carga_sugerida_kg: kg > 0 ? kg : null, series_detalle: null };
 }
 
 // (M6) Lo más alto de cada una de las últimas semanas (de hoy hacia atrás, 7 días cada una)

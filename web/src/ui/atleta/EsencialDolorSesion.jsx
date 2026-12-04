@@ -73,8 +73,10 @@ async function apuntar(backend, lectura) {
 // empezar; alCambiarVarios({ pauta: id | null }, ejercicios) pone o quita su alternativa (M7)
 export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPorId = {}, sustitutos = {}, hechas = {}, alEstado, alCambiarVarios }) {
   const previa = usePrevia();
-  const { api, backend, aviso } = useApp();
+  const { api, backend, aviso, atleta } = useApp();
   const on = encendido('molestias_zona', previa);
+  // (4/12/2026, capítulo de carga y repeticiones, punto 9, P: 'mas_ligero') la opción «más ligero y más repeticiones»
+  const ligeroOn = on && encendido('mas_ligero', previa);
   const d = useDolor(0);
   const hoy = hoyISO();
   const { ps, ejs } = enMotor(pautas);
@@ -101,7 +103,15 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
   const [error, setError] = useState(null);
 
   // A la sesión: qué pautas van ajustadas (M5) y tras cuáles se pregunta durante (M4)
+  // (capítulo de carga y repeticiones, punto 9) lo que eligió hoy (en este móvil) o, si no ha dicho nada hoy, lo de la
+  // última vez con esa zona (esencial_arbol)
+  const ligeros = ligeroOn ? S.ligerosEnSesion({ pautas: ps, ejercicios: conTodos, estado }).filter((x) => !sustitutos?.[x.pauta_id]) : [];
+  const kLigero = `fbe-ligero:${sesion?.id}`;
+  const [hoyLigero, setHoyLigero] = useState(() => { try { return JSON.parse(leer(kLigero) || '{}'); } catch { return {}; } });
+  const recordados = useCarga(() => (ligeros.length && atleta?.id ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'ligero')).catch(() => ({})) : Promise.resolve({})), [ligeros.length, atleta?.id]);
+  const conLigero = (x) => (x.pauta_id in hoyLigero ? !!hoyLigero[x.pauta_id] : !!recordados.datos?.[S.claveLigero(x.ejercicio_id)]);
   const parches = {};
+  for (const x of ligeros) if (conLigero(x)) { const p = ps.find((y) => y.id === x.pauta_id); if (p) parches[x.pauta_id] = S.pautaMasLigera(p); }
   for (const a of ajustes) for (const pid of a.pautas) { const p = ps.find((x) => x.id === pid); if (p && !parches[pid]) { const c = S.conAjuste(p); parches[pid] = { series: c.series, carga_sugerida_kg: c.carga_sugerida_kg, series_detalle: c.series_detalle }; } }
   const porPauta = {};
   for (const z of zonas) for (const pid of z.pautas) porPauta[pid] ||= z.zona;
@@ -125,6 +135,13 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
   }, [claveRojo, on]);
 
   if (!on || !d.datos?.hay || (!zonas.length && !rojo.length && !ajustes.length)) return null;
+  const cambiarLigero = (x) => {
+    const si = !conLigero(x);
+    const nuevo = { ...hoyLigero, [x.pauta_id]: si };
+    setHoyLigero(nuevo);
+    guardar(kLigero, JSON.stringify(nuevo));
+    if (atleta?.id) import('../../datos/api-arbol.js').then((m) => m.guardarArbol(backend, atleta.id, S.claveLigero(x.ejercicio_id), si ? { desde: hoy, zona: x.zona } : null)).catch(() => {});
+  };
   const elegir = async (zona, n) => {
     setDichos((x) => ({ ...x, [zona]: n }));
     setError(await apuntar(backend, { zona, valor: n, momento: 'antes', sesion_id: sesion.id }));
@@ -163,6 +180,19 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
                 </li>
               );
             })}
+          </ul>
+        </div>
+      )}
+      {ligeros.length > 0 && (
+        <div class="dse-rojo pila-xs" data-mas-ligero="">
+          <Arte id="esencial-mas-ligero" />
+          <p class="peq">{S.TEXTO_MAS_LIGERO}</p>
+          <ul class="lista-puntos dse-lista">
+            {ligeros.map((x) => (
+              <li key={'ligero' + x.pauta_id} class="peq">{x.nombre}{conLigero(x) ? ': hoy, de 15 a 20 con menos peso.' : '.'}{' '}
+                <button type="button" class="btn-texto mini" aria-pressed={conLigero(x) ? 'true' : 'false'} onClick={() => cambiarLigero(x)}>{conLigero(x) ? S.BOTON_COMO_ESTABA : S.BOTON_MAS_LIGERO}</button>
+              </li>
+            ))}
           </ul>
         </div>
       )}

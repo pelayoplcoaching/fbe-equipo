@@ -141,6 +141,7 @@ const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'Tarje
 const ResultadoReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'ResultadoReferencia', { mientras: null });
 const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
 const QuePesoPongo = perezoso(() => import('./EsencialSesion.jsx'), 'QuePesoPongo', { mientras: null });
+const PrimerDia = perezoso(() => import('./EsencialSesion.jsx'), 'PrimerDia', { mientras: null });
 const FinPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'FinPrimeraSesion', { mientras: null });
 // (v0.245) FBE Esencial: el «¿Por qué?» y las dudas de cada ejercicio, y al terminar, «¿Cómo ha ido?» y «Tu sesión, en claro»
 const AyudaEjercicio = perezoso(() => import('./EsencialAyuda.jsx'), 'AyudaEjercicio', { mientras: null });
@@ -1517,7 +1518,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
           {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
-          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && <p class="peq secundario" data-primer-dia="">{TEXTO_PRIMER_DIA}</p>}
+          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario" data-primer-dia="">{TEXTO_PRIMER_DIA}</p>)}
           {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
           {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}

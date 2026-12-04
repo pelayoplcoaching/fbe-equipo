@@ -181,7 +181,10 @@ export const APAGADO = new Set([
   'peso_no_sale',
   // (4/12/2026, capítulo de carga y repeticiones, punto 6) tras el primer día con un ejercicio, la semana siguiente empieza
   // con su peso de partida. Cambia su carga: apagado hasta que Pelayo lo encienda
-  'peso_partida']);
+  'peso_partida',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 9) con una zona en ámbar o rojo, la opción «más ligero y con más
+  // repeticiones» en lo que la carga mucho (la elige el atleta). Apagado hasta que Pelayo lo pruebe
+  'mas_ligero']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)

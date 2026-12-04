@@ -79,4 +79,7 @@ export const ARTE = [
   'esencial-cambiar-uno',
   // (3/12/2026, capítulo de esfuerzo) la serie de referencia: la tarjeta en su ejercicio y el resultado (SerieReferencia.jsx)
   'esencial-serie-referencia', 'esencial-referencia-resultado',
+  // (4/12/2026, capítulo de carga y repeticiones) el primer día con un ejercicio (EsencialSesion.jsx), el peso nuevo que no sale
+  // (su «¿Por qué?», EsencialAyuda.jsx) y «más ligero y con más repeticiones» con una molestia (EsencialDolorSesion.jsx)
+  'esencial-primer-dia-peso', 'esencial-peso-anterior', 'esencial-mas-ligero',
 ];

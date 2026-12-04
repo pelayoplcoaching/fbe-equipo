@@ -1366,5 +1366,41 @@
       "1080": "imagenes/esencial/esencial-serie-referencia-1080.823ca069.webp"
     },
     "color": "#513866"
+  },
+  "esencial-primer-dia-peso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-primer-dia-peso-240.3923935d.webp",
+      "720": "imagenes/esencial/esencial-primer-dia-peso-720.4f38dadf.webp",
+      "1080": "imagenes/esencial/esencial-primer-dia-peso-1080.7d0ad90c.webp"
+    },
+    "color": "#3f2f74"
+  },
+  "esencial-peso-anterior": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-peso-anterior-240.35c3b09e.webp",
+      "720": "imagenes/esencial/esencial-peso-anterior-720.dae53a79.webp",
+      "1080": "imagenes/esencial/esencial-peso-anterior-1080.1b5a883f.webp"
+    },
+    "color": "#432f70"
+  },
+  "esencial-mas-ligero": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-mas-ligero-240.04a9560e.webp",
+      "720": "imagenes/esencial/esencial-mas-ligero-720.73f03175.webp",
+      "1080": "imagenes/esencial/esencial-mas-ligero-1080.a147d872.webp"
+    },
+    "color": "#49357c"
   }
 }

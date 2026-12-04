@@ -772,6 +772,7 @@ export function AyudaEjercicio({ pauta, sesionId }) {
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'porque' ? 'true' : 'false'} onClick={() => setVer(ver === 'porque' ? null : 'porque')}><Icono n="pregunta" /> ¿Por qué esto?</button>
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'dudas' ? 'true' : 'false'} onClick={() => setVer(ver === 'dudas' ? null : 'dudas')}><Icono n="mensaje" /> Dudas</button>
       </div>
+      {ver === 'porque' && h?.frenos?.includes('peso_no_sale') && <Arte id="esencial-peso-anterior" />}
       {ver === 'porque' && (
         <p class="ayu-ej-x peq" role="status">
           {rev.cargando && !rev.datos ? 'Un momento…'
