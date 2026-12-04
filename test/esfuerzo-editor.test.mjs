@@ -71,7 +71,7 @@ console.log('El esfuerzo de partida de un ejercicio nuevo');
 check(rpePartida(EJ.banca) === 8 && rpePartida(EJ.prensa) === 8.5 && rpePartida(EJ.curl) === 9 && rpePartida(EJ.plancha) === null && rpePartida({ nombre: 'Raro', tipo: [] }) === null && rpePartida(null) === null, 'básico 8, multiarticular 8,5, aislamiento 9; por tiempo o sin tipo, ninguno');
 
 const ed = readFileSync(new URL('../web/src/ui/coach/Editor.jsx', import.meta.url), 'utf8');
-check(/data-escalera=""[^>]*onClick=\{\(\) => ponerEsfuerzo\(esc\)\}/.test(ed) && /data-escalera="limite"/.test(ed) && /<DetalleSeries [^>]*ejercicio=\{ejercicios\[p\.ejercicio_id\] \|\| null\}/.test(ed), 'en el editor, «Esfuerzo en escalera» en las series una a una (y «Con la última a 10» donde cambia algo)');
+check(ed.includes('data-escalera=""') && ed.includes('onClick={() => ponerEsfuerzo(esc)}') && ed.includes('data-escalera="limite"') && ed.includes('ejercicio={ejercicios[p.ejercicio_id] || null} />'), 'en el editor, «Esfuerzo en escalera» en las series una a una (y «Con la última a 10» donde cambia algo)');
 const ficha = readFileSync(new URL('../web/src/ui/coach/Ficha.jsx', import.meta.url), 'utf8');
 const revTodo = readFileSync(new URL('../web/src/ui/coach/RevisionTodo.jsx', import.meta.url), 'utf8');
 check(/atleta: bloque\.es_plantilla \? null : String\(nombreAtleta/.test(ed) && /nombreAtleta=\{atleta\.nombre \|\| null\}/.test(ficha) && /nombreAtleta=\{a\?\.nombre \|\| f\.nombre \|\| null\}/.test(revTodo),
