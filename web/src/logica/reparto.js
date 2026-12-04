@@ -63,6 +63,19 @@ export function textoReparto(resumen) {
   return `Cada músculo, ${a === b ? veces(a) : `de ${a} a ${veces(b)}`} por semana. Como mucho, ${series(resumen.maxDia)} de un músculo en un día.`;
 }
 
+// (FBE Equipo, junto a un ejercicio atascado) El dato de reparto de su músculo, si lo hay: «14 series de pectoral el mismo
+// día» o «cuádriceps, en dos sesiones seguidas». → frase | null
+export function datoReparto({ sesiones = [], pautas = {}, ejercicios = {}, grupo = null } = {}) {
+  if (!grupo) return null;
+  const r = repartoPautado({ sesiones, pautas, ejercicios });
+  const m = r.musculos[grupo];
+  if (m && m.max > topeSesion(m.dias)) return `${series(m.max)} de ${nombre(grupo).toLocaleLowerCase('es')} el mismo día`;
+  const duros = (sesiones || []).map((s) => musculosDuros(pautas?.[s.id], ejercicios));
+  const deFuerza = (sesiones || []).filter((s) => (pautas?.[s.id] || []).length > 0).length;
+  for (let i = 1; i < duros.length && deFuerza >= SESIONES_SEGUIDAS; i++) if (duros[i - 1].includes(grupo) && duros[i].includes(grupo)) return `${nombre(grupo).toLocaleLowerCase('es')}, en dos sesiones seguidas`;
+  return null;
+}
+
 // ---------- (4/12/2026, punto 10) Cambiar de días sin empezar de cero ----------
 // antes y despues: el reparto (repartoPautado) de la rutina que lleva y de la nueva. Qué cambia músculo a músculo: los
 // grandes que mantienen sus series (una arriba o abajo) y cambian de días, y los que suben más de un 20 % de golpe.

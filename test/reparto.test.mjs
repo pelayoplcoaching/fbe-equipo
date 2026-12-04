@@ -1,7 +1,7 @@
 // (3/12/2026, capítulo de distribución y frecuencia, entrega 1) El reparto de la semana: series de cada músculo por
 // sesión, veces por semana, sesiones que cargan lo mismo en días seguidos, «Repartir por mí» y la hoja del músculo.
 import { revisarSemana } from '../web/src/logica/editor.js';
-import { lineasCambioDias } from '../web/src/logica/reparto.js';
+import { lineasCambioDias, datoReparto } from '../web/src/logica/reparto.js';
 import { TOPE_SESION, TOPE_SESION_FRECUENTE, topeSesion, MUSCULOS_GRANDES, repartoPautado, resumenReparto, textoReparto, tablaReparto, musculosDuros, chocan, avisosReparto,
   repartirConMusculos, seguidasQueChocan, diasDelMusculo, lineaDias, lineaMismoDia } from '../web/src/logica/reparto.js';
 import { repartir } from '../web/src/logica/plan.js';
@@ -79,6 +79,13 @@ console.log('\nLos avisos de reparto (FBE Equipo)');
   const a = revisarSemana({ sesiones: UNO.sesiones, pautas: UNO.pautas, nombres: {}, ejercicios: Object.fromEntries(Object.entries(EJ).map(([k, e]) => [k, { id: k, ...e }])) });
   check(a.some((x) => x.texto === 'Pectoral: 14 series en «Pecho». Repartidas en dos días rinden más.' && x.sesion === 'Pecho' && x.pautaId === null), 'salen en «Antes de publicar» con los demás');
   check(!revisarSemana({ sesiones: UNO.sesiones, pautas: UNO.pautas, nombres: {}, foco: 'descarga', ejercicios: Object.fromEntries(Object.entries(EJ).map(([k, e]) => [k, { id: k, ...e }])) }).some((x) => /rinden más/.test(x.texto)), 'en una semana de descarga, no');
+}
+
+console.log('\nJunto a un ejercicio atascado (FBE Equipo): el dato de reparto');
+{
+  check(datoReparto({ ...UNO, grupo: 'pectoral' }) === '14 series de pectoral el mismo día' && datoReparto({ ...TP, grupo: 'pectoral' }) === null && datoReparto({ ...UNO, grupo: null }) === null, 'muchas series de ese músculo el mismo día');
+  const fb = { sesiones: [1, 2, 3, 4].map((n) => ({ id: `c${n}`, nombre: `Cuerpo entero ${n}` })), ejercicios: EJ, pautas: { c1: P(['sen', 3], ['ban', 3]), c2: P(['ext', 3], ['inc', 3]), c3: P(['sen', 3], ['cru', 3]), c4: P(['sen', 3], ['jal', 3]) } };
+  check(datoReparto({ ...fb, grupo: 'cuadriceps' }) === 'cuádriceps, en dos sesiones seguidas' && datoReparto({ ...fb, grupo: 'pectoral' }) === null, 'o ese músculo, en dos sesiones seguidas');
 }
 
 console.log('\nCambiar de días sin empezar de cero');

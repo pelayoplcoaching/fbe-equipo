@@ -18,6 +18,7 @@ import { recuperaMal, mayoriaLejos } from '../../logica/arbol-volumen.js';
 import { cuentaSerie, esGrande } from '../../logica/volumen.js';
 import { valeParaReferencia } from '../../logica/calibracion.js';
 import { consejoPreparacion } from '../../logica/preparacion.js';
+import { datoReparto } from '../../logica/reparto.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
   leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
@@ -132,6 +133,8 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
     for (const p of entrada.pautas || []) { const e = ejercicios?.[p.ejercicio_id] || {}; for (const x of entrada.series?.[p.id] || []) { if (!(Number(x.reps) > 0)) continue; total += 1; if (!cuentaSerie(x, { grande: esGrande(e), porTiempo: !!e.por_tiempo, calibracion: calibracion.datos || null })) lj += 1; } }
     return mayoriaLejos(lj, total);
   })();
+  const pautasBase = {};
+  for (const p of entrada.pautas || []) (pautasBase[p.sesion_id] ||= []).push(p);
   const miraAntes = (f) => ({ mal: !!recuperaMal({ llegaMal, checkin: ultimoCheckin, molestia: (f.avisos || []).some((x) => x.tipo === 'molestia') }), dudas: quedaCorto, lejos: mayoriaLejosSemana });
   const vistas = filas.map((f) => {
     const actual = pares[f.pauta_id] || null;
@@ -142,10 +145,12 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
     const arbol = estancado ? herramientasArbol({ propuesta: f.propuesta, ejercicio: ejercicios?.[f.ejercicio_id] || null, salto: f.regla?.salto ?? 2.5, nota: actual.notas_coach,
       ...antes, puedeReferencia: puedeRef.datos === true && valeParaReferencia(ejercicios?.[f.ejercicio_id]) }) : [];
     const parada = estancado ? PARADA[paradaDe(antes)] : null;
+    // (capítulo de distribución y frecuencia) y el dato de reparto de su músculo en la semana hecha, si lo hay
+    const reparto = estancado ? datoReparto({ sesiones: entrada.sesiones || [], pautas: pautasBase, ejercicios, grupo: (ejercicios?.[f.ejercicio_id]?.grupos_musculares || [])[0] || null }) : null;
     const alternativa = [...f.alternativas, ...arbol.filter((a) => a.propuesta)].find((a) => a.id === eleccion[f.pauta_id]) || null;
     const propuesta = alternativa ? alternativa.propuesta : f.propuesta;
     const cambia = actual ? diferencias(actual, propuesta).length > 0 || !!alternativa?.extra : false;
-    return { f, actual, propuesta, cambia, alternativa, arbol, parada };
+    return { f, actual, propuesta, cambia, alternativa, arbol, parada, reparto };
   });
   // (v0.186) los ejercicios con candado no vienen marcados: se quedan como están salvo que los marques
   const conCandado = (v) => !!v.actual && fijos.has(v.actual.ejercicio_id);
@@ -262,7 +267,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
               <section key={s.id} class="pila-s" aria-label={`Propuesta para ${s.nombre}`}>
                 <strong class="peq">{s.nombre}</strong>
                 <ul class="lista cargas-sug" style="max-height:none">
-                  {suyas.map(({ f, actual, propuesta, cambia, arbol, parada }) => {
+                  {suyas.map(({ f, actual, propuesta, cambia, arbol, parada, reparto }) => {
                     const candado = !!actual && fijos.has(actual.ejercicio_id);
                     const [tTipo, cTipo] = TIPO[f.tipo] || [f.tipo, ''];
                     const [tConf, cConf] = CONFIANZA[f.confianza] || [f.confianza, ''];
@@ -305,6 +310,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                           {arbol.length > 0 && (
                             <div class="pila-xs" data-arbol="">
                               <span class="mini secundario" data-arbol-parada="">{parada}</span>
+                              {reparto && <span class="mini secundario" data-arbol-reparto="">Su reparto: {reparto}.</span>}
                               <div class="selector-chips" role="group" aria-label={`Herramientas para el atasco de ${f.ejercicio}`}>
                                 {arbol.map((a) => (
                                   <button type="button" key={a.id} data-herramienta={a.clave} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'}
