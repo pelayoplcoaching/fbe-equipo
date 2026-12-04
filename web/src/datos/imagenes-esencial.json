@@ -1366,5 +1366,89 @@
       "1080": "imagenes/esencial/esencial-serie-referencia-1080.823ca069.webp"
     },
     "color": "#513866"
+  },
+  "esencial-primer-dia-peso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-primer-dia-peso-240.3923935d.webp",
+      "720": "imagenes/esencial/esencial-primer-dia-peso-720.4f38dadf.webp",
+      "1080": "imagenes/esencial/esencial-primer-dia-peso-1080.7d0ad90c.webp"
+    },
+    "color": "#3f2f74"
+  },
+  "esencial-peso-anterior": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-peso-anterior-240.35c3b09e.webp",
+      "720": "imagenes/esencial/esencial-peso-anterior-720.dae53a79.webp",
+      "1080": "imagenes/esencial/esencial-peso-anterior-1080.1b5a883f.webp"
+    },
+    "color": "#432f70"
+  },
+  "esencial-mas-ligero": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-mas-ligero-240.04a9560e.webp",
+      "720": "imagenes/esencial/esencial-mas-ligero-720.73f03175.webp",
+      "1080": "imagenes/esencial/esencial-mas-ligero-1080.a147d872.webp"
+    },
+    "color": "#49357c"
+  },
+  "esencial-sesiones-cortas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-sesiones-cortas-240.d769989a.webp",
+      "720": "imagenes/esencial/esencial-sesiones-cortas-720.6b6e7e90.webp",
+      "1080": "imagenes/esencial/esencial-sesiones-cortas-1080.7168dd3d.webp"
+    },
+    "color": "#3f2f64"
+  },
+  "esencial-superserie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-superserie-240.ea49f390.webp",
+      "720": "imagenes/esencial/esencial-superserie-720.2d7bc701.webp",
+      "1080": "imagenes/esencial/esencial-superserie-1080.421e2b3c.webp"
+    },
+    "color": "#463372"
+  },
+  "esencial-espera-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-espera-reloj-240.5e8e6cdb.webp",
+      "720": "imagenes/esencial/esencial-espera-reloj-720.5f090794.webp",
+      "1080": "imagenes/esencial/esencial-espera-reloj-1080.b6ab3a82.webp"
+    },
+    "color": "#41316c"
+  },
+  "esencial-tecnica-ultima": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-tecnica-ultima-240.9d0252ad.webp",
+      "720": "imagenes/esencial/esencial-tecnica-ultima-720.f7b0eb4d.webp",
+      "1080": "imagenes/esencial/esencial-tecnica-ultima-1080.920ef4e5.webp"
+    },
+    "color": "#422d70"
   }
 }

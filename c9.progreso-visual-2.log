@@ -1,0 +1,66 @@
+El periodo anterior, detrás de la línea
+  ✓ el mes de antes, movido un mes adelante: cae debajo del de ahora
+  ✓ y es de verdad el mes anterior (sus valores son los de antes)
+  ✓ en «Todo» no hay periodo anterior
+  ✓ sin datos de antes, nada
+  ✓ por semanas, se mueve en semanas enteras: siguen cayendo en lunes
+Comparar ejercicios
+  ✓ cada uno en % desde su primera semana (sentadilla +10 %, banca 0 %); el de un solo punto no sale
+  ✓ con sus semanas de verdad
+Tus cifras, frente a las 4 semanas de antes
+  ✓ las 4 últimas semanas acabadas (del 26 oct al 15 nov): 90 series, 2 récords, 8 días
+  ✓ y las 4 de antes (del 28 sep al 25 oct)
+  ✓ si antes no entrenaba, sin flecha
+  ✓ la flecha: +55 sube, −1 baja, = igual; sin lo de antes, nada
+Los días de la semana, en miniatura
+  ✓ de lunes a domingo, con los que entrenó
+  ✓ y en una frase para los lectores de pantalla
+  ✓ el resumen de la semana trae sus días (con series o con la sesión hecha; una serie sin repeticiones no cuenta)
+El mapa de constancia, con récords y check-ins
+  ✓ los días con récord, sin repetir y en orden
+  ✓ el día del check-in: el que lo envió o, sin él, el lunes siguiente a su semana
+  ✓ cada récord dice qué serie fue (para pintarla en dorado en el registro del coach)
+  ✓ la vitrina con los récords ya calculados sale igual
+La escalera de un récord
+  ✓ de la primera vez a la última (la historia trae cada récord con su cifra)
+  ✓ los escalones suben (de 0,3 a 1) y cada uno lleva su cifra
+  ✓ sin carga, las repeticiones
+Los músculos con récord, la próxima medalla y los trofeos nuevos
+  ✓ cuenta el músculo principal de cada récord
+  ✓ la más cerca de la siguiente (sin contar las completas ni las que no han empezado)
+  ✓ la primera vez no destella ninguno
+  ✓ después, los que tienen un récord posterior al visto
+  ✓ y se guarda lo visto
+Tus fotos con su peso
+  ✓ la tendencia de ese día (como mucho de 7 días antes; si no, nada)
+  ✓ entre dos fotos: el peso y la cintura (la toma más cercana a cada una)
+  ✓ si las medidas son la misma toma, no hay cambio que enseñar
+Tu bloque frente al anterior y el esfuerzo de cada semana
+  ✓ el esfuerzo cuenta también lo más suave de lo pautado (para la barra de cada semana)
+  ✓ lo que se compara del bloque anterior
+  ✓ sin bloque de antes (o vacío), nada
+  ✓ los informes traen el suyo (api.informes)
+El registro del coach: el esfuerzo de cada serie
+  ✓ justo, pasado, suave, corto o sin RPE
+  ✓ con RIR también, y medio punto de margen
+  ✓ el tono de la sesión por su RPE
+La actividad del coach, por semanas
+  ✓ cada semana con sus sesiones, récords, check-in y la última pesada
+  ✓ y en una línea
+  ✓ los récords de un mismo día, en una tarjeta
+  ✓ con uno solo, su fila de siempre
+  ✓ la actividad trae los kilos de cada pesada
+Lo que tiene que estar en su sitio
+  ✓ progreso-visual-2.css, solo ASCII
+  ✓ sus colores, con versión oscura
+  ✓ ningún texto entra con opacidad
+  ✓ el destello del trofeo respeta «reducir movimiento»
+  ✓ se carga después de la primera tanda
+  ✓ Progreso: pantalla completa, comparar y el periodo anterior
+  ✓ y las cifras, las semanas, el mapa, la escalera, los músculos, el destello y las fotos
+  ✓ las gráficas: la tira de la báscula y la línea del periodo anterior
+  ✓ medallas, proteína, bloque frente al anterior y esfuerzo por semana
+  ✓ la ficha del coach: fichas, medidor, modo llamada y la actividad
+  ✓ sin letras con tilde dentro de una expresión regular (rompen la compilación)
+
+52 correctas, 0 fallidas

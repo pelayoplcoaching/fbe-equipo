@@ -1,0 +1,66 @@
+La 099
+  ✓ de entrada, en el catálogo: las plantillas de la base que están en la lista de la app (4)
+  ✓ la lista de la migración son las 63 rutinas de la app, con su nombre exacto (las 20 de hipertrofia van con su SQL aparte)
+  ✓ sin sesión no se puede llamar a ninguna de las dos
+
+El catálogo y elegir rutina
+  ✓ el catálogo, para la ficha: cada rutina con sus días y sus ejercicios (series y repeticiones)
+  ✓ solo se elige una del catálogo (y «Primeras 4 semanas» no se elige: se llega a ella al empezar)
+  ✓ la de otro, no
+  ✓ elegida: queda apuntada en su ficha
+  ✓ a mano no puede cambiarla en su ficha
+  ✓ si Pelayo saca una del catálogo, ya no sale ni se puede elegir
+  ✓ quien lleva seguimiento no ve el catálogo ni elige
+
+Al asignar el plan: la criba y la rutina elegida
+  ✓ con un año o más y una rutina elegida: su plan es esa rutina
+  ✓ las plantillas de la biblioteca no llevan esfuerzo: «te sobran 2-3» de partida (menos en la plancha, que va por tiempo)
+  ✓ «Tus gustos» se guardan con su cuestionario
+  ✓ la criba: menos de un año y más de tres meses parada → «Primeras 4 semanas» (aunque hubiera elegido otra)
+  ✓ menos de un año, entrena y se maneja, sin elegir: no pasa por «Primeras 4 semanas»; la de su cuestionario
+
+Antes de empezar: si cambia de idea, su plan se rehace
+  ✓ su lunes no ha llegado y elige otra: el plan se rehace en el momento con ella, desde su mismo lunes (y solo tiene un plan)
+  ✓ y no quedan avisos pendientes de las semanas del plan anterior
+  ✓ elegir la que ya lleva no rehace nada
+  ✓ con una sesión ya hecha no se rehace: el cambio entra con la semana siguiente
+  ✓ quien empieza por «Primeras 4 semanas» no las cambia, aunque elija otra antes de su lunes (le queda apuntada para después)
+
+Cambiar de rutina desde la semana siguiente
+  ✓ a mitad de «Primeras 4 semanas» no se cambia de rutina: su plan sigue igual
+  ✓ y la base lo dice: «Hasta acabar tus cuatro primeras semanas no se cambia de rutina»
+  ✓ tras su semana de marcas: su plan pasa a la rutina elegida desde ese lunes, con sus kilos en lo que repite (y sin kilos en lo nuevo)
+  ✓ y con «te sobran 2-3» de partida
+  ✓ y no se cambia a una que no ha elegido
+  ✓ puede quitar lo elegido (sigue con la que lleva)
+
+Lo preparado que aún no ha empezado se rehace con la rutina elegida
+  ✓ el plan nuevo aún no había empezado: se quita, vuelve al anterior y la app lo prepara otra vez (así empieza el lunes con la que elige ahora)
+  ✓ y al prepararlo otra vez: el de novato, desde ese mismo lunes
+  ✓ (la semana 2, preparada con antelación)
+  ✓ una semana en pausa no se toca: el cambio entra después
+  ✓ la semana que viene, ya preparada y sin empezar, se quita (su plan vuelve a acabar este domingo)
+  ✓ y la app la prepara con la rutina elegida: empieza con ella el lunes, no una semana después
+  ✓ si ya adelantó una sesión de la semana que viene, no se rehace: el cambio entra con la siguiente
+
+Nadie se queda sin plan por no elegir: los avisos y el plan de la víspera
+  ✓ asignar el plan, por dentro: nadie la llama desde fuera (y la de fuera, sin sesión, tampoco)
+  ✓ crear_recordatorios es la de la 098 con el cierre del domingo a las 22:00 (antes, a las 23:30) y tres bloques más al final
+  ✓ (seis sin plan con su cuestionario enviado; a Julia le falta el visto bueno)
+  ✓ antes de su hora de la tarde, nada
+  ✓ «Te falta elegir tu rutina»: a quien tiene experiencia y no ha elegido (Gema, Julia y Kike), una sola vez; ni a Iris (nunca ha entrenado), ni a Lola (ya eligió), ni a Hugo (sin avisos)
+  ✓ y entre semana no se le prepara nada: se le sigue preguntando
+  ✓ el domingo antes de las 21:00, nada
+  ✓ la víspera, a las 21:00: «Mañana empiezas: elige tu rutina», solo a Gema (Julia no tiene el visto bueno; Kike empieza más adelante), una vez
+  ✓ y aún no se le ha preparado nada
+  ✓ a las 22:00 sin elegir: la app le deja preparada la de su cuestionario («3 días · Full body · B · Máquinas y mancuernas») para su lunes, una sola
+  ✓ también a quien no tiene los avisos activados (sin el aviso)
+  ✓ a quien nunca ha entrenado y seguía sin plan: «Primeras 4 semanas»
+  ✓ a quien había elegido y seguía sin plan: con la rutina que eligió
+  ✓ ni a quien le falta el visto bueno ni a quien empieza más adelante
+  ✓ y se les dice, una vez: «Como no has elegido rutina, te hemos dejado preparada…» a quien no eligió; a los demás, que su plan está preparado
+  ✓ la pregunta del domingo, de 21:00 a 22:00: «Si no eliges antes de las 22:00, pasamos»
+  ✓ y a las 22:00 sin elegir se pasa a la siguiente y se le dice (antes del «no molestar» de serie, que empieza a las 22:30)
+  ✓ y si después prefiere otra antes de empezar, su plan se rehace con ella (como cualquier otro)
+
+51 correctas, 0 fallidas

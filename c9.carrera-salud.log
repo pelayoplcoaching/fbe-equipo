@@ -1,0 +1,41 @@
+La ficha de salud para correr (R44)
+  ✓ sin ficha, nada cambia
+  ✓ con enfermedad o síntomas, bloqueado (sin test, sin Z5 ni carreras) hasta el visto bueno médico
+  ✓ con un fármaco que cambia el pulso y el test de antes del cambio de dosis: zonas por esfuerzo, sin pulso ni ritmo (Z1–Z2 (esfuerzo 2-4))
+  ✓ con el test hecho ya con ese fármaco y dosis: sus zonas de pulso y de ritmo valen
+  ✓ con el fármaco, nunca las zonas por la FC máxima (R2 desactivada): por esfuerzo
+  ✓ sin fármaco, como siempre
+  ✓ el esfuerzo, como «7» o «2-3»
+
+La mañana siguiente (R45)
+  ✓ tras la tirada larga de ayer, se pregunta esta mañana
+  ✓ tras un rodaje con dolor de 3/10 o más, sí; con 2/10, no
+  ✓ si ya contestó hoy, o la salida no fue ayer, no
+  ✓ lo que se guarda: dolor, cómo, dónde y, en la pierna, hueso y salto
+  ✓ fuera de la pierna no se pregunta por el hueso; sin dolor, sin sitio
+  ✓ el dolor de 0 a 10, mejor/igual/peor y el día, obligatorios
+  ✓ puede ser el hueso: un punto del hueso, al saltar o en la cadera o la ingle
+  ✓ para enseñarla: «Peor que antes de salir · 4/10 (espinilla) · en un punto del hueso»
+  ✓ lo que se le dice: hueso desde 3, 6 o más o dos mañanas peor, rojo; 3-5 o peor, ámbar; si no, verde
+
+Los avisos y el ajuste con las mañanas (R45, R22)
+  ✓ dolor de hueso de 3/10 a la mañana siguiente: rojo, parar y valorar
+  ✓ con 1-2/10 en el hueso: vigilar (ámbar)
+  ✓ dos mañanas seguidas peor: rojo; una, ámbar (sin subir)
+  ✓ 6/10 o más al levantarse: rojo; lo de hace más de una semana ya no avisa
+  ✓ en los avisos del coach, la mañana va primero
+  ✓ el ajuste: una mañana peor, sin subir («Alguna mañana, peor que antes de salir»); dolor de hueso, bajar («Dolor de hueso a la mañana siguiente»)
+  ✓ (escala del dolor) con 3-5/10 se acepta, pero sin subir («Dolor de hasta 4/10: se acepta, pero sin subir»)
+
+El plan sin Z5 y la vuelta según la lesión (R44, R20)
+  ✓ un 5K sin el visto bueno médico: las mismas semanas, sin nada en Z5 (con él, hasta Z5; sin él, hasta Z4), y el aviso
+  ✓ la vuelta tras un hueso de bajo riesgo: en días alternos (como mucho 3 a la semana, 4 semanas) y sin ningún dolor
+  ✓ empieza tras 5 días sin dolor y con visto bueno; la de tendón, como antes
+  ✓ rehacer con la vuelta: la de hueso, sin ningún dolor; la de siempre (true), la de tendón
+  ✓ hueso de alto riesgo: la app no propone la vuelta, la pauta su médico
+  ✓ los tres tipos, y el recordatorio tras una fractura por estrés (energía, menstruación, vitamina D, hueso)
+
+La revisión con un fármaco que cambia el pulso (R44: R29 desactivada)
+  ✓ con el fármaco, la revisión no mira la eficiencia (el pulso no sirve)
+
+30 comprobaciones correctas, 0 fallos

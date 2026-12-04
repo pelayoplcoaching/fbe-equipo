@@ -37,7 +37,7 @@ function HojaInforme({ alCerrar }) {
       {d.cargando ? <Cargando texto="Leyendo las rutinas" /> : d.error ? <ErrorCaja error={d.error} /> : (
         <div class="pila" data-catalogo-informe="">
           <p class="peq"><strong>{resumenInforme(filas)}</strong></p>
-          <p class="mini terciario">Cuenta como en el editor: el músculo principal de cada ejercicio, entero, y los demás, a medias; en bíceps y tríceps, las series directas. Quedarse por debajo del mínimo no es un aviso: muchas rutinas cortas lo hacen a propósito. Del reparto: cuántas veces por semana toca cada músculo, cuántas series de un músculo caen como mucho en un día y si dos días seguidos llevan un ejercicio grande del mismo músculo. La app no cambia ninguna rutina.</p>
+          <p class="mini terciario">Cuenta como en el editor: el músculo principal de cada ejercicio, entero, y los demás, a medias; en bíceps y tríceps, las series directas. Quedarse por debajo del mínimo no es un aviso: muchas rutinas cortas lo hacen a propósito. Del reparto: cuántas veces por semana toca cada músculo, cuántas series de un músculo caen como mucho en un día y si dos días seguidos llevan un ejercicio grande del mismo músculo. De las repeticiones: qué parte de las series va de 1 a 5, de 6 a 15 y de más de 15 (en las de fuerza se espera más de la mitad por debajo de 6). De los descansos: los que quedan por debajo de 1:00 en los pequeños, 1:30 en los de varios músculos y 2:00 en los grandes con barra, y las superseries con dos del mismo músculo. La app no cambia ninguna rutina.</p>
           {filas.length > 0 && (
             <div class="fila-envolver">
               <button type="button" class="btn btn-peq" aria-pressed={todas ? 'true' : 'false'} onClick={() => setTodas(!todas)}>{todas ? 'Solo las que se salen' : `Ver todas (${filas.length})`}</button>
@@ -49,7 +49,8 @@ function HojaInforme({ alCerrar }) {
               <strong class="peq">{f.nombre}</strong>
               <span class="mini secundario">Nivel: {f.nombreNivel}</span>
               {f.reparto && <span class="mini secundario" data-rutina-reparto="">{f.reparto}</span>}
-              {[...f.avisos, ...(f.avisosReparto || [])].map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
+              {f.reps && <span class="mini secundario" data-rutina-reps="">{f.reps}{f.fuerza ? ' (rutina de fuerza)' : ''}</span>}
+              {[...f.avisos, ...(f.avisosReparto || []), ...(f.avisosReps || []), ...(f.descansos || []), ...(f.tecnicas || [])].map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
               {(f.notas || []).map((t) => <p key={t} class="mini secundario">{t}</p>)}
               <div class="vol-chips">
                 {f.musculos.map((m) => (

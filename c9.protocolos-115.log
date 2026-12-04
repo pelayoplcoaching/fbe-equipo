@@ -1,0 +1,47 @@
+La migración
+  ✓ la base tiene la 115
+  ✓ la app puede saber que está la 115
+  ✓ las tablas no se leen directamente (solo por funciones)
+
+Activar, marcar y quitar
+  ✓ Ana activa la luz por la mañana con su recordatorio a las 7:30
+  ✓ y lo ve en lo suyo
+  ✓ marcado hoy (una vez, aunque toque dos veces)
+  ✓ solo se marca lo de la última semana (ni antes ni mañana)
+  ✓ se desmarca, y lo de hace 6 días se puede marcar
+  ✓ no se marca uno que no tiene activado
+  ✓ un protocolo con un nombre raro, no
+  ✓ la hora, entre las 5:00 y las 23:30 y bien escrita
+  ✓ como mucho 3 a la vez
+  ✓ volver a activar uno activo cambia su hora (y no cuenta como otro)
+  ✓ quitar uno lo deja guardado, sin recordatorio
+  ✓ y deja sitio para otro
+
+Quién ve qué
+  ✓ Bea no ve los de Ana
+  ✓ aunque pida los de Ana, le salen los suyos
+  ✓ el coach ve los de Ana
+  ✓ el coach no activa por nadie
+  ✓ de baja, no se activa nada
+
+El amanecer de Madrid
+  ✓ 21 de diciembre: 08:34 (en Madrid, hacia las 8:33)
+  ✓ 21 de junio: 06:44 (hacia las 6:45, con el horario de verano)
+  ✓ 20 de marzo: 07:20 (hacia las 7:17)
+
+El recordatorio
+  ✓ a las 7:40 de un 21 de diciembre todavía es de noche: no llega
+  ✓ llega pasado el amanecer (8:40; a Ana también, que lo tiene a las 8:00)
+  ✓ con su título, su frase y a Hoy
+  ✓ una vez al día
+  ✓ el que no espera al sol, a su hora (22:30)
+  ✓ en junio, ya de día, a su hora (7:30)
+  ✓ hecho hoy: no hace falta recordárselo
+  ✓ con «Protocolos» apagado en Ajustes → Avisos, no llega
+  ✓ la pasada de siempre (crear_recordatorios_apuntes) los incluye sin fallar
+
+Repetir la migración
+  ✓ se puede repetir sin perder nada de lo guardado
+  ✓ la copia completa del coach las lleva (con todo lo de antes)
+
+34 correctas, 0 fallidas

@@ -1,0 +1,187 @@
+La portada de cada sesión
+  ✓ una sesión de cardio lleva la de cardio, lleve lo que lleve
+  ✓ una de movilidad, la de movilidad
+  ✓ un torso de empuje (banca, militar, tríceps), la de empuje
+  ✓ uno de tirón (dominadas, remo, bíceps), la de tirón
+  ✓ un torso con más tirón que empuje, la de tirón
+  ✓ una de pierna, la de pierna
+  ✓ pierna y torso a partes parecidas, full body
+  ✓ una de pierna con un poco de torso (menos de un cuarto) sigue siendo de pierna
+  ✓ solo core, la de core
+  ✓ sin ejercicios, la más genérica (full body)
+  ✓ una «de fuerza» que solo lleva el cardio pautado, la de cardio
+  ✓ lo que no lleva series no cuenta
+  ✓ una pauta sin ejercicio no rompe nada
+  ✓ vale también con el ejercicio en la propia pauta
+
+Los hábitos
+  ✓ cada icono de hábito, su imagen
+  ✓ «Otro», sin icono o uno desconocido: la de «otro»
+  ✓ hay imagen para los 7 iconos que puede elegir el coach
+
+Los grupos musculares
+  ✓ la estatua del grupo principal (el primero), con lista o con uno solo
+  ✓ sin grupo o con uno desconocido, ninguna (la ficha queda como antes)
+  ✓ hay estatua para los 13 grupos, también los 3 nuevos
+
+Las comidas
+  ✓ cada toma, su ilustración (media mañana con guion en el archivo)
+  ✓ «Antes de dormir», la de la cena; una toma desconocida, ninguna
+  ✓ hay ilustración para las 6 tomas
+
+Las tarjetas para compartir
+  ✓ una sesión: la de la barra, o la del récord si lo hubo
+  ✓ el bloque y el mes llevan la suya aunque haya récords
+  ✓ un fondo desconocido, el de la sesión
+  ✓ están los cinco fondos
+  ✓ tu mes lleva las llamas y el del equipo, las lunas
+
+Las medallas
+  ✓ cada logro y nivel, su medalla (el cuarto nivel, diamante)
+  ✓ sin nivel, con un logro desconocido o un nivel que no existe, ninguna (la dibujada)
+  ✓ todos los logros de la app tienen nombre de medalla
+  ✓ están las cuatro medallas de Constancia
+  ✓ el archivo según el tamaño: el pequeño hasta 85 px, el grande por encima
+
+Los meses
+  ✓ cada mes (o una fecha de ese mes), su paisaje
+  ✓ peso y medidas, la báscula
+  ✓ descanso y ánimo
+  ✓ la alimentación
+  ✓ reloj, notas y preguntas del coach, la mesa
+  ✓ las molestias, la bolsa de frío y la venda
+  ✓ lo desconocido, ninguna
+  ✓ el repaso y lo ya enviado
+  ✓ cada sitio de entreno, su imagen (y lo desconocido, el gimnasio)
+  ✓ la bienvenida: mañana de 6 a 14, tarde de 14 a 21
+  ✓ y la noche el resto
+  ✓ (tanda 8) la bienvenida, también por estación (sin fecha válida, la de siempre)
+  ✓ las 12 de estación, en 16:9 como las de siempre
+  ✓ primera vez: programa, sesión y check-in; instalar, con su dibujo
+  ✓ cada herramienta, su imagen
+  ✓ la figura de cada ejercicio, por id y, si no, por nombre
+  ✓ el fuego de cada hito de la racha (más allá de 52, la de 52)
+  ✓ la portada del cardio, por modalidad («Otro», la de siempre)
+  ✓ (tanda 8) tres portadas por familia: una por sesión, siempre la misma; sin sesión, la de siempre; el cardio con modalidad, la suya
+  ✓ las 14 variantes, en 16:9 como las de siempre
+  ✓ la tarjeta de una sesión de cardio, con su modalidad y el motivo a la derecha
+  ✓ cada foco de la semana, su imagen y su frase; sin foco, nada
+  ✓ cada celebración, su imagen
+  ✓ el sello: récord antes que primera vez; si no, ninguno
+  ✓ lo que no es un mes, ninguno
+  ✓ están los doce
+
+Los archivos que se sirven
+  ✓ la de en medio como src, con su ancho y su alto según la proporción
+  ✓ todas en srcset, de menor a mayor
+  ✓ con un solo tamaño, ese
+  ✓ lo que no está en la lista, nada (tampoco lo heredado de un objeto)
+  ✓ sin archivos, nada
+
+La lista y la carpeta
+  ✓ cada archivo de la lista está en web/imagenes (3134)
+  ✓ y no sobra ninguno en la carpeta
+  ✓ todos con el nombre que espera la construcción (bloque, id, ancho y huella)
+  ✓ ninguno pasa de 120 KB (el mayor, 116 KB)
+  ✓ están las imágenes del check-in
+  ✓ y las cinco celebraciones
+  ✓ están las tres de dónde entrenas
+  ✓ las tres de bienvenida y las tres de la primera vez
+  ✓ las cuatro herramientas, el equipo y el carné
+  ✓ están las siete portadas de sesión
+  ✓ están las tres de la entrada a la app (dos verticales y la de sin conexión)
+  ✓ están las 320 figuras de ejercicio, cuadradas, a 192 y 512
+  ✓ los 10 ejercicios de la guía de FBE Esencial, con su figura por su nombre
+  ✓ están los cinco hitos y la franja del aniversario
+  ✓ están las siete portadas de cardio, apaisadas
+  ✓ están los ocho focos de la semana, apaisados
+  ✓ cada archivo lleva el nombre de su imagen
+
+Las ilustraciones vivas: solo transform y opacity, y nada con «reducir movimiento»
+  ✓ sus 19 animaciones solo mueven transform (o scale y translate) y opacity: scale, transform, opacity, translate
+  ✓ todas van dentro de «sin reducir movimiento»: fuera de ahí no hay ni una animación ni una transición
+  ✓ con la app en segundo plano, se paran (html[data-oculta], ui/vivas.js)
+  ✓ sin imágenes nuevas ni desenfoques: la luz se dibuja con degradados
+  ✓ la comida que toca por la hora, solo si está entre las suyas
+  ✓ lo añadido es adorno: oculto a los lectores de pantalla
+Tanda U: las estanterías de «Aprende»
+  ✓ hay ilustración para las 7 estanterías
+  ✓ una estantería desconocida, la de «Más guías»
+  ✓ una guía sin portada, la de su estantería (cabeza → la almohada; salud → el corazón)
+  ✓ con grupo, su estatua; músculo a músculo sin grupo, el rack
+  ✓ las seis, cuadradas
+Tandas V y W: el mito de la semana y el cuestionario inicial
+  ✓ el mito de la semana, una franja 3:1
+  ✓ los nueve pasos del cuestionario (los cuatro de FBE Equipo, desde el 3/12/2026), cada uno con su franja 3:1, en su propia lista (con la hoja)
+  ✓ un paso desconocido, sin dibujo
+  ✓ las claves coinciden con los pasos del cuestionario
+Portadas de las guías
+  ✓ hay portada para las 46 guías de las estanterías; ninguna va sin la suya
+  ✓ cada guía de las estanterías, con su cabecera y su tarjeta; una que no esté en ellas lleva la imagen de su estantería
+  ✓ una guía de músculo con grupo nuevo lleva su estatua; sin grupo, el rack
+  ✓ cada una, su cabecera 12:5 y su recorte cuadrado
+  ✓ la tarjeta lleva su portada; las de músculo, su estatua
+  ✓ una guía sin portada, sin cabecera
+
+La comunidad viva: solo transform y opacity, y nada con «reducir movimiento»
+  ✓ sus 24 animaciones (cv-…) solo mueven transform y opacity: transform, opacity, scale
+  ✓ todas van dentro de «sin reducir movimiento»
+  ✓ se paran en segundo plano, sin imágenes nuevas ni desenfoques, y ninguna es sin fin
+  ✓ ninguna animación sobra: todas se usan
+  ✓ las franjas y las llamas son adorno, y la barra de la encuesta se mide con una variable (no con el ancho)
+
+Los iconos ilustrados
+  ✓ son 45 y no se repiten
+  ✓ cada uno es un icono de la app (tiene su dibujo de líneas debajo): todos
+  ✓ y su imagen está en la lista: todas
+  ✓ los de función (flechas, cerrar) no llevan imagen
+  ✓ cada uno en dos tamaños (96 y 192 px), el mayor de 3.2 KB (menos de 8)
+  ✓ todos juntos, 127 KB (menos de 200)
+  ✓ todos cuadrados
+  ✓ el cuadradito (32 px) usa el de 96 y el vacío (60 px) el de 192
+  ✓ el cuadradito pinta la imagen encima del dibujo de líneas, y nunca con tono de estado
+  ✓ la imagen cubre el cuadradito entero (sin saltos), y Salud y el calendario conservan su color
+  ✓ apuntes: una imagen por tema («Tus temas»)
+  ✓ apuntes: la prueba de nivel, la ruta, el certificado, la liga, los duelos, el objetivo, el repaso, las historias y el audio, en la lista
+  ✓ apuntes: las dos kettlebells encabezan los duelos
+  ✓ aniversario: la vela (1 y 3 meses), las seis lunas (6) y el laurel (el año y los siguientes)
+  ✓ meta: contando, el reloj; el día, la bandera dorada; pasada, la siguiente
+  ✓ bloque AB: las doce, en la lista
+  ✓ bloque AB: cada una con su recorte (el reloj y la bandera caben en 5:2)
+  ✓ bloque AB: cada una en su sitio (meta, historia, ADN, foto, para hablarle, carta, mejor momento, aniversario)
+  ✓ álbum: la huella, la barra cargada y la de dominadas; el resto, con su icono
+  ✓ álbum: las claves de sus hitos son las de las imágenes
+  ✓ AC, AD y AE: las diecinueve, en la lista
+  ✓ «Busco compañero», con las zapatillas sin marca
+  ✓ AC, AD y AE: cada una en su sitio
+  ✓ el informe impreso, sin la ilustración (con su propia clase: .informe-ilu es la cabecera del informe del bloque)
+  ✓ AF: las cuatro, en la lista
+  ✓ AF: lo que le hace volver, su alerta, los hitos con regalo y los primeros pasos
+  ✓ los faroles y la puerta caben (5:2); las zapatillas, en franja
+
+Las figuras de dentro de una guía
+  ✓ la de calentamiento lleva diez figuras, todas en la lista y con nombre
+  ✓ las demás guías, ninguna
+  ✓ el lector de la guía la pinta
+
+Suplementos y material
+  ✓ los ocho suplementos de la lista de FBE tienen su dibujo
+  ✓ el que el atleta escribe con sus palabras, ninguno
+  ✓ seis materiales del perfil con dibujo; el resto, sin él
+  ✓ la guía de material enseña los ocho
+  ✓ se pintan en Hoy, en la hoja de suplementos y en la de material
+
+Objetivos y días especiales
+  ✓ cada objetivo del cuestionario tiene su dibujo
+  ✓ el día flojo: mandan las molestias, luego la mala noche, luego la energía
+  ✓ los seis días están en la lista
+  ✓ cada uno, donde se avisa
+
+El plato tipo de las recetas
+  ✓ cada receta, su plato: gana lo que se nombra antes, y la carne o el pescado con arroz o pasta son de arroz o de pasta
+  ✓ los doce platos están en la lista
+  ✓ si no se reconoce nada (o no hay nombre), ninguno: se queda la escena de su toma
+  ✓ a 4:3, como la foto de una receta
+  ✓ la foto de la receta manda; sin foto, el plato tipo; y si no se pinta, la escena de siempre
+
+151 comprobaciones correctas, 0 fallos

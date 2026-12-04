@@ -1,0 +1,22 @@
+La 120
+  ✓ queda apuntada
+  ✓ «otras»: la base y la app dicen lo mismo en los 7 casos
+
+Un atleta la marca
+  ✓ la app sabe que está la 120 y la pregunta (sin ella, no)
+  ✓ se guarda con su consentimiento
+  ✓ y lo que no vale, la base lo rechaza
+  ✓ «Borrar mis respuestas de salud» la borra
+
+Lo que ve el coach y lo que dice la ficha
+  ✓ el coach la ve en los avisos de su ficha inicial
+  ✓ la ficha sabe si es de las de aguantar el aire; sin tensión alta, nada
+
+La política
+  ✓ con la 120, la 2026-12.52 (y su novedad, corta)
+
+Una base sin la 120
+  ✓ la app ve que falta y la política es la 2026-12.51
+  ✓ si llegara la respuesta, se guarda lo demás sin fallar
+
+11 bien, 0 mal

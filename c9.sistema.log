@@ -1,0 +1,66 @@
+
+sistema.css, generado
+  ✓ sistema.css está al día con logica/sistema.js (npm run paleta)
+  ✓ (visual) visual.css se carga después de los estilos de cada parte y antes de color-capa.css
+  ✓ (visual) el espaciado va al múltiplo de 4 más cercano (unos suben y otros bajan) y los iconos impares, al par de arriba
+  ✓ se carga después de la paleta y antes de los estilos
+  ✓ están todos los pasos: radios, letras, capas, tiempos, filos, sombras, filas y tintes (98)
+  ✓ las capas, en orden: cada una por encima de la anterior
+  ✓ un radio va a su paso solo si no se nota
+
+Los ámbitos
+  ✓ quien cambia la línea, la tarjeta o el acento para sí está en AMBITOS (5: .historia, :root[data-gimnasio] .sesion-vista, :root[data-gimnasio] .temporizador, .hoja-dialogo, .post-pizarra:not(#n))
+  ✓ y sistema.css vuelve a declarar ahí esos tokens (también en las hojas elevadas)
+
+Ni un valor suelto más
+  ✓ radios en px: 26 fuera de escala (tope 26)
+  ✓ tamaños de letra a mano: 89 fuera de escala (tope 90)
+  ✓ pesos fuera de la escala: 4 fuera de escala (tope 4)
+  ✓ capas (z-index) a mano: 0 fuera de escala (tope 0)
+  ✓ duraciones de transición que ya tienen paso y se escriben a mano (las animaciones llevan su propio compás): 3 fuera de escala (tope 3)
+  ✓ sombras con algún trozo a mano: 413 fuera de escala (tope 413)
+  ✓ filos de borde a mano (los anillos de foco van aparte): 0 fuera de escala (tope 0)
+  ✓ tintes del acento a mano: 3 fuera de escala (tope 3)
+  ✓ (visual 1) márgenes, rellenos y huecos a mano: 68 fuera de escala (tope 68)
+  ✓ (visual 14) tamaños de icono a mano: 66 fuera de escala (tope 66)
+  ✓ deshabilitados con otra opacidad: 0 fuera de escala (tope 0)
+
+Lo que sale del acento
+  ✓ cada acento tiene su escala de 50 a 950 (la del morado, la de la marca)
+  ✓ y su hoja la lleva (--acento-N); el morado no necesita nada
+  ✓ en oscuro, los textos (con el tono del acento) y el acento pasan AA en los cuatro niveles (también en las hojas elevadas)
+  ✓ el tono cambia; la luminosidad de los textos, no
+  ✓ los tintes: 10 niveles, y un porcentaje va al suyo solo si no se nota
+  ✓ la escala secuencial sale del acento y la usan el mapa muscular y las barras
+
+Avatares, categorías, elevación y filas
+  ✓ nueve avatares, y ninguno se confunde con otro (separación mínima 0.083 en claro y 0.068 en oscuro)
+  ✓ sus iniciales se leen, llenos y sin llenar, en los dos temas
+  ✓ cada nombre, siempre el mismo color, y los nueve salen de la paleta (sin pisarlos en los estilos)
+  ✓ las 12 categorías pesan lo mismo (misma luminosidad) y aguantan un icono blanco (3:1)
+  ✓ y los estilos las usan por su nombre (124)
+  ✓ en oscuro, las hojas van un nivel más claras y lo de dentro con ellas (en negro puro y con alto contraste, no)
+  ✓ y su vidrio, con el peor fondo detrás, sigue pasando AA con cada acento
+  ✓ pasar por encima, fila elegida y cebra: los mismos tres tokens en listas y tablas
+  ✓ «info» en uso: enviar lo guardado es información, no un aviso (y sin conexión, la línea tranquila de siempre)
+  ✓ los degradados de marca, en uso (medalla 6, récord 8, fuego 1, aro Amanecer 3)
+  ✓ y Récord y Fuego aguantan su texto oscuro de punta a punta
+
+Visual (claude/visual-mejoras.md)
+  ✓ (12) cada ilustración lleva su color para mientras carga (849; si añades imágenes: python3 scripts/colores-imagenes.py)
+  ✓ (3 y 4) Perfil en dos vistas, «Tú» y «Ajustes», con el índice de los ajustes
+  ✓ (3) el cuerpo de Perfil es .perfil-cuerpo (.perfil-panel es el de «Tu actividad»)
+  ✓ (3) #ajustes y las preguntas frecuentes de Hoy llevan a «Ajustes»
+  ✓ (5) lo que se reparte en columnas mira el ancho de su sección
+  ✓ (6) Progreso y Perfil, a dos columnas en pantallas anchas
+  ✓ (11) las barras de lo comido se leen tocando, como las gráficas de línea
+  ✓ (9) cada semana, su miniatura (y no el mismo lobo)
+  ✓ (17) la cabecera de las hojas se queda arriba y su filo sale con el desplazamiento
+
+Sin reglas que miren la página entera (v0.209, rendimiento)
+  ✓ ninguna regla con «:has()» sobre html, body o .app (las marcas las pone la app)
+  ✓ cada marca la pone su componente y la usa el CSS
+  ✓ la de la portada de arranque la pone el build en <html> y la quita la portada al irse
+  ✓ el cielo de la hora y la llama de la racha se paran mientras no se ven
+
+50 comprobaciones correctas, 0 fallos

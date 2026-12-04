@@ -56,6 +56,16 @@ export function QuePesoPongo({ rir, ejercicioId = null, nombre = '' }) {
   );
 }
 
+// (4/12/2026, capítulo de carga y repeticiones, punto 6) El primer día con un ejercicio, en FBE Esencial: con su ilustración
+export function PrimerDia({ texto }) {
+  return (
+    <div class="alta-que-peso" data-primer-dia="">
+      <Arte id="esencial-primer-dia-peso" />
+      <p class="peq secundario">{texto}</p>
+    </div>
+  );
+}
+
 // (46 y 49) Al terminar su primera sesión (la 1 de su semana 1, una vez en este móvil): la celebración, cuándo es la
 // siguiente y las agujetas
 export function FinPrimeraSesion({ sesion }) {

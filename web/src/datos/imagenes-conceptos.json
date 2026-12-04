@@ -1354,5 +1354,89 @@
       "1080": "imagenes/conceptos/concepto-avanzadas-impulso-1080.cfc42548.webp"
     },
     "color": "#3b2969"
+  },
+  "concepto-plan": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-240.da4c7290.webp",
+      "720": "imagenes/conceptos/concepto-plan-720.6f1b5b6a.webp",
+      "1080": "imagenes/conceptos/concepto-plan-1080.90b58791.webp"
+    },
+    "color": "#33275b"
+  },
+  "concepto-plan-escalas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-escalas-240.5c3cf5e8.webp",
+      "720": "imagenes/conceptos/concepto-plan-escalas-720.32385dc6.webp",
+      "1080": "imagenes/conceptos/concepto-plan-escalas-1080.375f9d44.webp"
+    },
+    "color": "#34275c"
+  },
+  "concepto-plan-bloque": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-bloque-240.a870a2dd.webp",
+      "720": "imagenes/conceptos/concepto-plan-bloque-720.10e9c290.webp",
+      "1080": "imagenes/conceptos/concepto-plan-bloque-1080.b70b7564.webp"
+    },
+    "color": "#332658"
+  },
+  "concepto-plan-fecha": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-fecha-240.79428b8e.webp",
+      "720": "imagenes/conceptos/concepto-plan-fecha-720.6671ef86.webp",
+      "1080": "imagenes/conceptos/concepto-plan-fecha-1080.a30659e9.webp"
+    },
+    "color": "#36275f"
+  },
+  "concepto-plan-primero": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-primero-240.7a723869.webp",
+      "720": "imagenes/conceptos/concepto-plan-primero-720.888f2f10.webp",
+      "1080": "imagenes/conceptos/concepto-plan-primero-1080.ffaefecf.webp"
+    },
+    "color": "#3c2b68"
+  },
+  "concepto-plan-porque": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-porque-240.3007f0c6.webp",
+      "720": "imagenes/conceptos/concepto-plan-porque-720.21a18204.webp",
+      "1080": "imagenes/conceptos/concepto-plan-porque-1080.a06169db.webp"
+    },
+    "color": "#3f2c6c"
+  },
+  "concepto-plan-vida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/conceptos/concepto-plan-vida-240.f3210b55.webp",
+      "720": "imagenes/conceptos/concepto-plan-vida-720.94587ad7.webp",
+      "1080": "imagenes/conceptos/concepto-plan-vida-1080.0fed1f32.webp"
+    },
+    "color": "#3b2969"
   }
 }

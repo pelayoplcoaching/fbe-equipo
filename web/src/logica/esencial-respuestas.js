@@ -175,7 +175,23 @@ export const APAGADO = new Set([
   // (4/12/2026, capítulo de volumen, decisión B) atascado y sin recuperarse: una serie menos en ese ejercicio durante dos
   // semanas. Con «una serie más», lo único en que la app cambia la cantidad de trabajo de alguien: apagado hasta que Pelayo
   // lo encienda
-  'una_serie_menos']);
+  'una_serie_menos',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 7, decisión C) el peso nuevo que no sale: la semana siguiente vuelve
+  // al peso anterior. Cambia su carga sin que nadie la mire: apagado hasta que Pelayo lo encienda
+  'peso_no_sale',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 6) tras el primer día con un ejercicio, la semana siguiente empieza
+  // con su peso de partida. Cambia su carga: apagado hasta que Pelayo lo encienda
+  'peso_partida',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 9) con una zona en ámbar o rojo, la opción «más ligero y con más
+  // repeticiones» en lo que la carga mucho (la elige el atleta). Apagado hasta que Pelayo lo pruebe
+  'mas_ligero',
+  // (4/12/2026, capítulo de descansos entre series, puntos 12 y 13, decisión D) «Quiero sesiones más cortas»: 15 s menos de
+  // descanso cada semana en máquinas y pequeños (lo elige el atleta). Apagado hasta que Pelayo lo pruebe
+  'sesiones_cortas',
+  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, decisión C) atascado en una máquina o un ejercicio pequeño, a quien
+  // lleva más de un año y más de 24 semanas en el plan: el segundo peldaño, una técnica en la última serie dos semanas en vez
+  // de una serie más. Cambia su entrenamiento: apagado hasta que Pelayo lo encienda
+  'arbol_tecnica']);
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)

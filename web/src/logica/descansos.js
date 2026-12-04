@@ -2,6 +2,7 @@
 // el suyo y, en la sesión, cuándo descansar poco le está quitando repeticiones. Lógica pura, fuera del arranque: la carga
 // la sesión cuando la necesita. Las frases, las aprobadas el 3/12/2026.
 import { DESCANSO_TIPO, tipoDescanso, mmss } from './calculos.js';
+import { materialNecesario } from './material.js';
 
 // ---------- Por qué este descanso (en su «Más» y en la hoja «Descanso») ----------
 export const POR_QUE_DESCANSO = {
@@ -47,3 +48,51 @@ export function avisoDescanso({ series = [], ejercicio = {}, descanso = null } =
   return null;
 }
 export const claveDescanso = ({ clave, atletaId, sesionId }) => `fbe-descanso-${clave}-${atletaId}-${sesionId}`;
+
+// ---------- (4/12/2026, entrega 3: FBE Equipo, para el coach; frases aprobadas el 3/12/2026) ----------
+// Punto 14, la señal en Revisar: en los ejercicios grandes con barra, descansa de forma habitual (en dos o más sesiones de
+// la semana) menos de la mitad de lo pautado (si no hay nada pautado, de lo de su tipo: 3:00). No en superseries.
+//   series: las de la semana ({ sesion_ejercicio_id, registrada_en, reps, numero }); pautas: { id: { ejercicio_id,
+//   descanso_seg, superserie } }; ejercicios: { id: { nombre, tipo } } → [{ ejercicio_id, nombre, veces }]
+export function descansaPoco({ series = [], pautas = {}, ejercicios = {} } = {}) {
+  const porPauta = {};
+  for (const s of series || []) if (s?.sesion_ejercicio_id && Number(s.reps) > 0) (porPauta[s.sesion_ejercicio_id] ||= []).push(s);
+  const veces = {};
+  for (const [pid, ss] of Object.entries(porPauta)) {
+    const p = pautas[pid];
+    const e = p ? ejercicios[p.ejercicio_id] : null;
+    if (!e || e.por_tiempo || p.superserie || tipoDescanso(e) !== 'basico') continue;
+    const pautado = Number(p.descanso_seg) > 0 ? Number(p.descanso_seg) : DESCANSO_TIPO.basico;
+    const hs = descansosHechos(ss).map((x) => x.descanso).filter((d) => d != null);
+    if (hs.length < 2) continue;
+    const mediana = [...hs].sort((a, b) => a - b)[Math.floor((hs.length - 1) / 2)];
+    if (mediana < pautado * PAUSA.mitad) (veces[p.ejercicio_id] ||= { ejercicio_id: p.ejercicio_id, nombre: e.nombre || '', veces: 0 }).veces += 1;
+  }
+  return Object.values(veces).filter((x) => x.veces >= PAUSA.veces);
+}
+export const textoDescansaPoco = (atleta, x) => `${atleta} descansa la mitad de lo pautado en ${String(x.nombre || 'un ejercicio grande').toLocaleLowerCase('es')}.`;
+
+// Punto 10 (decisión E: avisos, nunca bloqueos), en «Antes de publicar»: una superserie con dos ejercicios del mismo músculo
+// principal, y una superserie que lleva un básico con barra. pautas: { sesionId: [pauta] }; ejercicios: { id: ejercicio }
+export function avisosSuperseries({ sesiones = [], pautas = {}, ejercicios = {}, nombresGrupo = {} } = {}) {
+  const out = [];
+  const conBarra = (e) => { const m = materialNecesario(e?.nombre || ''); return !m || m.flat().includes('barra'); };
+  for (const s of sesiones || []) {
+    const grupos = {};
+    for (const p of pautas?.[s.id] || []) if (p?.superserie && p.ejercicio_id) (grupos[p.superserie] ||= []).push(p);
+    for (const ps of Object.values(grupos)) {
+      if (ps.length < 2) continue;
+      const vistos = {};
+      for (const p of ps) {
+        const g = (ejercicios[p.ejercicio_id]?.grupos_musculares || [])[0];
+        if (g && vistos[g] && !out.some((a) => a.clave === 'ss-musculo' && a.grupo === g && a.sesion === (s.nombre || ''))) out.push({ sesion: s.nombre || '', pautaId: p.id, clave: 'ss-musculo', grupo: g, texto: `Superserie con dos ejercicios de ${String(nombresGrupo[g] || g).toLocaleLowerCase('es')}: el segundo saldrá con menos repeticiones.` });
+        if (g) vistos[g] = true;
+      }
+      for (const p of ps) {
+        const e = ejercicios[p.ejercicio_id];
+        if (e && !e.por_tiempo && tipoDescanso(e) === 'basico' && conBarra(e)) out.push({ sesion: s.nombre || '', pautaId: p.id, clave: 'ss-basico', texto: `${e.nombre} en superserie: un básico con barra rinde menos sin su descanso entero.` });
+      }
+    }
+  }
+  return out;
+}

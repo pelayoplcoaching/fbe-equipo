@@ -212,10 +212,22 @@ async function extrasArbol(b, atletaId, base, on, api, d = null) {
     escalon: on('una_serie_mas') && d && base ? await escalonPara((bloques || []).find((x) => x.id === base.bloque_id)?.nombre || '', (d.sesiones?.[base.id] || []).length, cuestionario).catch(() => null) : null, dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
     suaves: (notas || []).map((x) => String(x.desde || '').slice(0, 10)).filter(Boolean),
     semanaDelPlan: semanas, mesesEntrenando: antes == null ? null : antes + (semanas ? Math.floor(semanas / 4.35) : 0),
+    // (4/12/2026, capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') a quien puede, el segundo peldaño con técnica:
+    // hace falta saber si tiene una molestia abierta (la última semana)
+    tecnica: on('arbol_tecnica') ? { molestia: await molestiaAbierta(b, atletaId, hoyArbol(lunes)).catch(() => false) } : null,
   };
 }
+// (capítulo de técnicas avanzadas) ¿Tiene una molestia abierta? (lo que ha apuntado en la última semana, con la 109)
+const hoyArbol = (lunes) => (lunes ? new Date(Date.parse(`${lunes}T12:00:00Z`) - 864e5).toISOString().slice(0, 10) : null);
+async function molestiaAbierta(b, atletaId, hoy) {
+  if (!hoy) return false;
+  const A = await import('./api-dolor.js');
+  if (!(await A.hay109(b))) return false;
+  const desde = new Date(Date.parse(`${hoy}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+  return (await A.registros(b, atletaId, desde)).some((x) => Number(x.valor) > 0);
+}
 async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
-  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana')) return null;
+  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana') && !on('peso_no_sale') && !on('peso_partida') && !on('sesiones_cortas')) return null;
   const extras = {};
   // (3/12/2026, capítulo de esfuerzo, migración 122, P: 'calibracion') sus series de referencia y su calibración: el motor
   // lee lo que apuntó con lo que le sobraba de verdad (solo si tiene alguna; sin la 122, ninguna)
@@ -231,6 +243,13 @@ async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
   if (on('descarga_senales')) extras.descargaSenales = true;   // (v0.259, D9)
   if (on('vuelta_esencial')) extras.vueltaEsencial = true;     // (v0.260, C2)
   if (on('limite_semana')) extras.limiteSemana = true;         // (3/12/2026, capítulo de esfuerzo, punto 13)
+  if (on('peso_no_sale')) extras.pesoNoSale = true;            // (4/12/2026, capítulo de carga y repeticiones, punto 7)
+  if (on('peso_partida')) extras.pesoPartida = true;           // (4/12/2026, capítulo de carga y repeticiones, punto 6)
+  // (4/12/2026, capítulo de descansos, punto 12) «Quiero sesiones más cortas»: si lo ha elegido y lo que lleva acortado
+  if (on('sesiones_cortas')) {
+    const estados = await import('./api-arbol.js').then((m) => m.estadosArbol(b, atletaId, 'descanso')).catch(() => ({}));
+    if (Object.keys(estados).length) extras.cortos = { elegido: !!estados['descanso:elegido'], estados };
+  }
   const lunes = String(base?.fecha_inicio || '').slice(0, 10);
   if (on('molestias_zona') && lunes) {
     const A = await import('./api-dolor.js');

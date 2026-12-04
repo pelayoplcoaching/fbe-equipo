@@ -1,0 +1,46 @@
+Cuándo aúlla
+  ✓ la primera vez del día, con la app guardada en el móvil y a tiempo: aúlla
+  ✓ con la portada corta (ya se abrió hoy, o se viene de un aviso o un enlace), no
+  ✓ con «reducir movimiento» o con el modo ligero (o un móvil lento), no
+  ✓ con la página sin verse, no
+  ✓ la primera vez en este móvil (la app aún no está guardada), no
+  ✓ si la app llega tarde (más de 1.7 s), no: no se espera más
+  ✓ en un navegador de pruebas, solo si la prueba lo pide (y entonces aunque no esté guardada)
+  ✓ pero ni la prueba lo saca en la portada corta
+La línea de tiempo (la de la vista previa aprobada)
+  ✓ sube en 10 fotogramas a 24 por segundo, aguanta 0,55 s y baja en 8 hasta el emblema
+  ✓ sin sonido: en orden, del 1 al 10, uno cada 1/24 s
+  ✓ sin sonido: baja hasta el 0 (el propio LOBO_D) y solo entonces la portada se puede ir
+  ✓ sin sonido: se eleva y le brillan los ojos un fotograma antes de llegar arriba, y entonces salen las ondas
+  ✓ con sonido: en orden, del 1 al 10, uno cada 1/24 s
+  ✓ con sonido: baja hasta el 0 (el propio LOBO_D) y solo entonces la portada se puede ir
+  ✓ con sonido: se eleva y le brillan los ojos un fotograma antes de llegar arriba, y entonces salen las ondas
+  ✓ sin sonido dura 1.30 s (el segundo y pico que se aprobó)
+  ✓ con sonido, 2.32 s: aguanta arriba mientras dura la voz
+  ✓ la voz arranca entre el fotograma 6 y el 7, cuando se abre la boca
+Los fotogramas
+  ✓ 10 fotogramas, del 1 al 10 (el 0 es LOBO_D, que no cambia)
+  ✓ cada uno es un trazado compacto (M absoluta, luego l en relativo, z), solo con enteros y por parejas
+  ✓ con el contorno y las manchas (igual que LOBO_D) y los dos ojos de oro
+  ✓ los brillos de los ojos, dentro del lobo, uno a cada lado y casi a la misma altura
+  ✓ pesan 124 KB sin comprimir (van en su propio trozo, no en el arranque)
+  ✓ los datos, solo con letras sencillas
+El sonido
+  ✓ un MP3 de 45 KB (hecho por nosotros, sin grabaciones de nadie)
+  ✓ la app lo lleva (y queda guardado con lo demás)
+Cómo va enchufado
+  ✓ empieza en cuanto llega la app, antes de nada más
+  ✓ la portada espera a que el lobo vuelva a ser el emblema antes de irse
+  ✓ la escena y sus fotogramas se piden solo si aúlla (su propio trozo): en el arranque solo va quién decide
+  ✓ el sonido, también aparte: el arranque no pesa más
+  ✓ en las pruebas automáticas, solo si lo piden
+  ✓ un toque lo corta y la portada vuelve a apuntar al lobo de siempre
+  ✓ la cabeza va en un trazado suyo: #fbe-lobo no se toca nunca (lo leen la bienvenida, el carné o la escena final)
+  ✓ si la escena no llega a tiempo (la primera vez tras actualizar), ese día no aúlla y la portada no espera
+  ✓ el sonido respeta el horario sin sonidos y solo suena si el navegador deja (en iPhone, sin un toque, no)
+  ✓ la portada nunca espera más de 6 s, pase lo que pase
+  ✓ «Aullido al abrir», apagado de serie
+  ✓ el interruptor no sale en iPhone (allí no puede sonar al abrir) y al encenderlo suena una vez
+  ✓ y sale en Novedades
+
+39 correctas, 0 fallidas

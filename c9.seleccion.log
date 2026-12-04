@@ -1,0 +1,77 @@
+Los seis movimientos
+  ✓ tipo sentadilla: sentadilla, prensa, zancada, goblet
+  ✓ bisagra: peso muerto, rumano, buenos días, hiperextensiones
+  ✓ empuje horizontal: banca, press de pecho, flexiones, fondos
+  ✓ empuje vertical: press militar y de hombros
+  ✓ tirones: remo (horizontal) y jalón o dominadas (vertical)
+  ✓ no son de los seis: hip thrust, remo al mentón, face pull, pullover, curl, gemelo en prensa, plancha…
+  ✓ en la biblioteca: {"empuje_h":25,"-":168,"tiron_v":13,"tiron_h":21,"empuje_v":11,"bisagra":24,"sentadilla":41}; ni curls, ni elevaciones, ni gemelos, ni abdominales cuentan como uno de los seis
+  ✓ a una pierna o a un brazo
+
+«Qué trabaja»
+  ✓ la sentadilla: su movimiento y su tipo
+  ✓ la zancada, a una pierna; el hip thrust, lo suyo
+  ✓ un aislamiento: su músculo
+  ✓ sin nada que decir, nada
+
+Lo que falta
+  ✓ plantillas: «Le falta: empuje vertical y tirón horizontal.»
+  ✓ el editor: «Te falta un…»
+  ✓ una semana sin ninguno de los grandes no avisa (no es de fuerza)
+
+Avisos al coach antes de publicar
+  ✓ una semana con los seis y su curl femoral: sin avisos
+  ✓ falta un movimiento; hay bisagra sin curl femoral
+  ✓ «ninguna bisagra», en femenino
+  ✓ un aislamiento antes que el básico de su músculo (el curl femoral antes de la sentadilla, no; las extensiones después, tampoco)
+  ✓ un ejercicio tras nuca
+  ✓ con foco de volumen y abdominal: uno que baje el tronco y otro que suba las piernas
+  ✓ «Antes de publicar» los lleva (si conoce los ejercicios)
+
+Alternativas: primero las del mismo movimiento
+  ✓ las del mismo movimiento, delante y en su orden
+  ✓ a igualdad, el curl femoral sentado antes que el tumbado
+  ✓ mismo movimiento: de los seis, el mismo
+  ✓ «Cambiar un ejercicio» (FBE Esencial) las ordena así
+  ✓ el motor de molestias sigue mandando por la zona (la que menos la carga)
+
+En la sesión
+  ✓ un básico detrás de un aislamiento: se recuerda
+  ✓ FBE Esencial: lo que prioriza, lo primero entre los grandes; el aislamiento, nunca delante
+  ✓ con «tus marcas», los básicos primero; con superseries no se toca
+
+FBE Esencial: un ejercicio atascado
+  ✓ uno atascado: cambiar ese
+  ✓ si ya era un cambio y vuelve a atascarse: la rutina
+  ✓ con tres o más a la vez: la rutina
+  ✓ si ya tiene su «siguiente paso» (la goblet atascada), no se proponen dos cosas
+  ✓ su texto
+  ✓ por cuál: del mismo movimiento, que no evite, la que menos carga su zona y que se mida igual
+  ✓ «Tu rutina»: cambiarla, con tres atascados o con uno que ya cambió
+
+El gemelo sentado, de 10 a 20
+  ✓ sentado, 10-20; de pie, como siempre
+
+Revisar (coach): tres semanas sin mejorar
+  ✓ el que no mejora, con la idea de cambiar ese
+  ✓ con menos semanas, o sin sesión, nada
+
+El catálogo de FBE Esencial
+  ✓ a quien empieza, la que no cubre los seis movimientos baja (3 días · Full body · B · Máquinas y mancuernas → 3 días · Full body A y B + torso · B · Máquinas y mancuernas)
+
+«No lo noto»
+  ✓ sus textos
+
+La ficha «Elegir tus ejercicios»
+  ✓ la 15: cuatro pasos y sus tres fuentes, con su PMID
+  ✓ FBE Equipo, semana 3 con «Lo mínimo que funciona» («Flexible, no rígido» pasó a la 8 y, con el capítulo de carga, a la 11); FBE Esencial, tras «Calentar»
+  ✓ sin el libro ni su autor
+
+Las plantillas del coach: «Le falta…» (api.faltanEnPlantillas, en la demo)
+  ✓ las dos de novato, con los seis movimientos: no les falta nada
+  ✓ a «Primeras 4 semanas» le faltan dos, y se dice («Le falta: empuje vertical y tirón horizontal.»)
+  ✓ sin plantillas, nada
+  ✓ y el resumen del reparto de cada una [Cada músculo, de 1 a 2 veces por semana; como mucho, 7 series en un día.]
+  ✓ sin plantillas, nada
+
+50 bien, 0 mal

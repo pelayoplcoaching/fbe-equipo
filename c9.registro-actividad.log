@@ -1,0 +1,52 @@
+Registro: la vez anterior y el 1RM del día
+  ✓ la vez anterior: la última sesión de antes con ese ejercicio (sin contar la de hoy)
+  ✓ la primera vez, no hay vez anterior
+  ✓ hoy frente a la vez anterior: sube (65 frente a 62,5 kg)
+  ✓ sin carga, por repeticiones; y lo mismo, igual
+  ✓ su 1RM del día, lo que subió frente a la vez anterior y si es su mejor marca
+  ✓ sin carga, sin 1RM
+Registro: toneladas, lo saltado, el descanso y la hora
+  ✓ toneladas: carga × repeticiones (las de 0 repeticiones no cuentan)
+  ✓ faltan 2 de 4
+  ✓ sin ninguna serie en una sesión terminada, saltado; en una en curso, nada
+  ✓ el descanso de verdad (la mediana menos lo que dura la serie): 3:00 frente a 2:00
+  ✓ la hora de la sesión, en hora de Madrid, y lo que duró
+  ✓ con una sola serie, no hay horario
+  ✓ las notas de cada serie
+Actividad: lo que no hizo, su día y la hora
+  ✓ los días seguidos sin entrenar (4 o más), también hasta hoy
+  ✓ y en una frase
+  ✓ su día en una línea («1 de 2 hábitos, 1.850 kcal y 140 g de proteína, 2 fotos de plato, 1 suplemento, 8.200 pasos, 7 h 10 de sueño»)
+  ✓ la hora de verdad (en Madrid); una hora puesta a mano, no
+Actividad: lo nuevo, los filtros y la cabecera
+  ✓ lo nuevo desde tu última visita (lo de después)
+  ✓ la primera vez, nada es «nuevo»
+  ✓ los filtros nuevos: vídeos y fotos, lo que no hizo
+  ✓ buscar por ejercicio
+  ✓ la cabecera: último entreno, esta semana, último check-in y los 30 días (con récords)
+  ✓ más formas de felicitar
+Actividad ampliada, en la demo
+  ✓ su día (hábitos, comidas, Salud…) sale en la actividad
+  ✓ cada sesión lleva su clave, a qué lleva (sesión y bloque) y sus ejercicios
+  ✓ y su hora de verdad
+  ✓ cada mensaje, con su hilo (para contestarle ahí mismo)
+  ✓ cada check-in lleva a ese check-in
+  ✓ los días seguidos sin entrenar salen (Iván)
+  ✓ los entrenamientos dicen su bloque (para ir a él)
+  ✓ las sesiones a las que ya le has escrito
+  ✓ (fecha de hoy)
+Muchas repeticiones (sin 1RM estimado)
+  ✓ con más de 12 repeticiones, la serie que más mueve (kilos por repeticiones)
+  ✓ y se compara con la vez anterior igual
+  ✓ sin «1RM 0 kg»
+Lo que tiene que estar en su sitio
+  ✓ registro-actividad.css, solo ASCII
+  ✓ el mapa de 30 días con clases propias (.record ya existe)
+  ✓ ningún texto entra con opacidad
+  ✓ se carga después de la tanda de progreso
+  ✓ Registro: las 10 mejoras enganchadas
+  ✓ Actividad: las 10 mejoras enganchadas
+  ✓ la ficha: Registro en su archivo y el foco desde Actividad
+  ✓ sin letras con tilde dentro de una expresión regular (rompen la compilación)
+
+43 correctas, 0 fallidas

@@ -1,0 +1,72 @@
+La silla en 30 segundos (Rikli y Jones 1999 y 2013)
+  ✓ una mujer de 66 con 13: dentro de lo normal (11 a 16), por debajo del umbral de autonomía (15)
+  ✓ por debajo del umbral, margen para ganar fuerza; en el umbral, «llegas»
+  ✓ por debajo del rango: más riesgo de caídas (STEADI) y a su médico
+  ✓ por encima: mejor que 3 de cada 4 de su grupo
+  ✓ con 0 (le hacen falta los brazos): a su médico
+  ✓ con más de 94, el grupo de 90 a 94 (y lo dice)
+  ✓ con menos de 60, o sin su sexo, sin referencia: frente a la vez anterior (pregunta 7a)
+  ✓ un número raro: nada
+  ✓ las tablas de la web, tal cual
+
+10 segundos sobre una pierna (Araujo 2022)
+  ✓ conseguido (y en qué intento)
+  ✓ sin conseguirlo y con intentos por delante, aún nada
+  ✓ tres intentos sin llegar: la señal, con su mejor tiempo
+  ✓ fuera de 51 a 75, sin zona: frente a la vez anterior
+
+Cintura y altura (NICE NG246)
+  ✓ saludable, con su cintura máxima para su altura
+  ✓ aumentada (0,52): a su médico
+  ✓ alta desde 0,6
+  ✓ por debajo de 0,4: fuera del rango de la guía
+  ✓ la mitad de su altura, con un decimal si lo tiene; alturas o cinturas raras, nada
+
+La prensión (EWGSOP2)
+  ✓ un hombre con 26 de mejor: baja (menos de 27)
+  ✓ una mujer con 16: por encima (el corte es 16; con menos de tres intentos, lo dice)
+  ✓ sin intentos o sin su sexo, nada
+
+El SPPB (Guralnik 1994)
+  ✓ 12: rendimiento alto
+  ✓ 9: intermedio (cuenta el mejor de las dos marchas)
+  ✓ 8: intermedio, y el bajo rendimiento de EWGSOP2
+  ✓ sin poder hacer ninguna: 0, bajo
+  ✓ a medias: las partes que hay, sin total
+  ✓ los cortes de la marcha y de la silla, los de la web
+
+Cuándo toca y la vez anterior
+  ✓ sin ninguna, toca; después, a los 84 días (12 semanas)
+  ✓ la prensión sola no cuenta (es opcional)
+  ✓ la última de cada una y la anterior (de otro día)
+  ✓ mejor, igual o peor (en la cintura, bajar es mejorar)
+  ✓ las tres sin material; la prensión con dinamómetro; el SPPB desde los 65
+
+Lo que se guarda
+  ✓ la silla: sus veces
+  ✓ cintura y altura: el índice, con las dos medidas
+  ✓ lo que no está completo, con su error
+  ✓ y cómo se lee
+  ✓ por debajo de 0,4, la cintura no se juzga (como en la web)
+
+Lo guardado: el resultado, el antes y el ahora y el informe para su médico
+  ✓ el SPPB con su total: las categorías de la web
+  ✓ el resultado de cada fila guardada, con su edad y su sexo de ese día (sin su sexo, la prensión no tiene corte)
+  ✓ «Tu trimestre»: solo lo hecho dos veces, la vez anterior y la última
+  ✓ su entreno: desde cuándo y las sesiones de las últimas 4 semanas
+  ✓ el informe: cabecera, nombre (si lo pone) y su edad y su sexo
+  ✓ cada prueba: su valor, su categoría (las de la web) y la vez anterior
+  ✓ su entreno, las fuentes (sin repetir) y sin el nombre de Pelayo
+  ✓ sin pruebas, sin informe
+  ✓ cómo se hace cada una (los textos de la web) y sus fuentes
+  ✓ sus expresiones regulares, solo ASCII (2)
+
+La privacidad (2026-12.45, solo con la 108), lo que se descarga y los estilos
+  ✓ la versión 2026-12.45 (sin la 108, la 2026-12.44) y su novedad, corta
+  ✓ su sección cuenta qué se guarda (con el consentimiento), quién lo ve, cómo se borra y que el informe se hace en el móvil
+  ✓ la versión, según esté la 108; sus pruebas, en «Descargar mis datos» y en la copia
+  ✓ pruebas.css: ASCII, sin márgenes ni tamaños de letra ni atributos, solo clases prb-* y con «reducir movimiento»
+  ✓ la hoja: el informe sin el nombre de Pelayo, la pantalla encendida y los botones de la web («+1 de pie», «He apoyado el pie»)
+  ✓ (Pelayo, 26/11) en FBE Esencial, la cintura siempre como NICE (punto de partida, cuestionario de nutrición y revisión), y la prueba usa la de hoy
+
+53 correctas, 0 fallidas

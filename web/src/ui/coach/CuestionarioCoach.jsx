@@ -6,7 +6,7 @@ import { avisosFicha, filasFicha, plantillasSugeridas, textoSerie } from '../../
 import { DIAS, HORAS, BASICOS } from '../../logica/cuestionario-inicial.js';
 // (las fichas de «Entrenar con cabeza», con el marco: el número va escrito para no cargar aquí sus textos; test/conceptos.test.mjs
 // comprueba que coincide con las que hay)
-const TOTAL_CONCEPTOS = 23;
+const TOTAL_CONCEPTOS = 24;
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, SINTOMAS, OTRAS, ZONAS_LESION, LIMITA, RESULTADO_COACH, nombre, resumenCuestionario, conSalud, objetivosDe, textoObjetivos } from '../../logica/cuestionario.js';
 import { APARTADOS_CHECKIN, TIPOS_PREGUNTA, serieRespuestas } from '../../logica/preguntas.js';
 import { fechaCuando, pendiente } from '../atleta/Cuestionario.jsx';

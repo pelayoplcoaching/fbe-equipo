@@ -1,0 +1,24 @@
+Metros por latido
+  ✓ 8 km en 48 min a 150 ppm: 166,7 m/min ÷ 150 = 1,11 m por latido
+  ✓ solo rodajes suaves, con pulso y de 10 min o más
+  ✓ la serie: por fecha, con su media móvil y el ritmo (6:00 min/km)
+La revisión de las dos últimas semanas
+  ✓ (R29) la eficiencia, por la mediana frente a las 4 semanas anteriores, mejora un 5 % o más: verde («+9,9 % de metros por latido en los rodajes suaves frente a las 4 semanas anteriores: mejora»)
+  ✓ 40 km de 40 previstos: verde («100 % de los km previstos (40 de 40)»)
+  ✓ todo en verde, y el texto para la decisión
+  ✓ (R29, R32) si la eficiencia empeora un 5 % o más, ámbar: por sí sola nunca pone la revisión en rojo («Eficiencia aeróbica: −5,9 % de metros por latido en los rodajes suaves frente a las 4 semanas anteriores: empeora (ámbar…»)
+  ✓ (R30) 30 km de 40 (75 %): ámbar entre el 70 y el 89 % («75 % de los km previstos (30 de 40)»); dos ámbar, ámbar
+  ✓ un +2 % es ruido: estable, verde («+2 % de metros por latido en los rodajes suaves frente a las 4 semanas anteriores: estable (el ±5 % es ruido del día a día)»)
+  ✓ rodajes de 25 min: salen en la gráfica, pero no cuentan en la revisión (30 min o más)
+  ✓ con solo 2 rodajes en las dos semanas, sin eficiencia (hacen falta 3)
+  ✓ (R30) 36 de 40: el 90 %, verde; 27,6 de 40: el 69 %, rojo («90 % de los km previstos (36 de 40)», «69 % de los km previstos (27,6 de 40)»)
+  ✓ una media maratón no cuenta en los km: el plan va sin ella («60 % de los km previstos (24 de 40)»)
+  ✓ plan en minutos y sin km apuntados: el cumplimiento, en minutos («83 % de los minutos previstos (200 de 240)»)
+  ✓ sin nada, no propone nada
+  ✓ un rojo: rojo
+Su carrera en el calendario
+  ✓ las sesiones clave que vienen (no las pasadas ni las de dentro de 2 meses) y sus carreras (no las pasadas ni a las que no va): Carrera: Tirada larga, Carrera: Cruceros, Carrera: Media de primavera
+  ✓ la carrera, a las 9:00 con aviso la víspera a las 20:00 (13 h antes)
+  ✓ y el archivo de calendario, con sus avisos
+
+19 comprobaciones correctas, 0 fallos

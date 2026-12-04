@@ -1,0 +1,140 @@
+La lógica
+  ✓ una palabra silenciada: en minúsculas, de 2 a 40 letras
+  ✓ las palabras, enteras y sin distinguir tildes ni mayúsculas
+  ✓ ocultar un tema: nunca lo del coach, lo tuyo, lo fijado ni lo destacado
+  ✓ las palabras silenciadas también ocultan
+  ✓ a quien silencias deja de salir (menos lo fijado y lo destacado)
+  ✓ sin nada oculto, el muro tal cual
+  ✓ las tarjetas de arriba que quitas
+  ✓ las cuatro reacciones de un comentario, las de la base
+  ✓ un comentario que es solo una foto
+  ✓ el fijado arriba, con su hilo entero
+  ✓ proponer un reto: título, de 1 a 100 sesiones y de 3 a 90 días
+  ✓ la publicación de una dirección (#equipo/<id>)
+  ✓ el enlace que se copia (en la app del iPhone, el de la web)
+  ✓ «Nuevo para ti»: lo de los demás desde tu última visita
+  ✓ el calendario de noviembre de 2026: empieza en domingo, seis semanas, el evento en su día
+  ✓ el resumen diario, detrás de «Todo» (si la base lo tiene)
+  ✓ y se guarda como modo de avisos
+  ✓ hoy, ayer, esta semana (desde el lunes) y antes
+  ✓ los separadores, sin contar lo fijado
+  ✓ con los eventos en el muro, lo destacado y lo fijado siguen arriba (aunque sean más antiguos)
+  ✓ el saludo según la hora
+  ✓ una frase sola: una línea corta, sin fotos
+  ✓ los enlaces de un texto, con su dominio (sin el punto final)
+  ✓ solo http y https
+  ✓ «Te menciona», en lo de otro
+  ✓ cuántos días faltan para un evento (ninguno si ya ha empezado)
+  ✓ «Hoy», «Mañana» y «Faltan 3 días» (hasta 30)
+  ✓ un reto nuevo, sus dos primeros días
+  ✓ la racha en doce cuadritos (los últimos, encendidos)
+  ✓ lo buscado, resaltado sin distinguir tildes ni mayúsculas
+  ✓ con menos de dos letras, nada
+  ✓ las sugerencias de búsqueda y los iconos de los filtros
+  ✓ la app apunta la publicación de un enlace al abrir (sin almacenamiento, en memoria)
+  ✓ sin la 114 en la base, el error dice que falta la migración
+  ✓ cualquier otro error, tal cual
+
+Con la demo: Ana entra en el equipo
+  ✓ las funciones de una api, las mismas cada vez
+  ✓ la demo tiene la 114
+  ✓ el muro lo sabe
+
+1, 16 y 18. Lo que cada uno elige no ver
+  ✓ Ana oculta «Charla» y dos palabras (en minúsculas)
+  ✓ en su muro ya no sale la charla de los demás (lo suyo, sí)
+  ✓ los avisos del coach no se pueden ocultar
+  ✓ hasta 30 palabras
+  ✓ y quita los cumpleaños de arriba
+  ✓ y lo vuelve a ver todo
+
+3. Silenciar a alguien (sin bloquearle)
+  ✓ Ana silencia a Rubén
+  ✓ sale en su lista
+  ✓ y deja de ver lo suyo
+  ✓ pero no es un bloqueo: puede seguir comentando lo suyo
+  ✓ al coach no se le silencia
+  ✓ ni a uno mismo
+  ✓ y se quita
+
+2. El muro de una sola publicación (la de un enlace o un aviso)
+  ✓ muro({ id }) trae solo esa
+
+4, 6 y 7. Los comentarios: editar, reacciones y el fijado
+  ✓ Ana edita su comentario: sale como editado
+  ✓ pasados los 15 minutos, ya no
+  ✓ lo de otro no se edita
+  ✓ Rubén reacciona con 🔥
+  ✓ Ana la ve (y no cuenta como 💪)
+  ✓ la misma otra vez la quita; otra la cambia
+  ✓ solo las cuatro
+  ✓ Rubén ve la suya
+  ✓ Rubén fija el comentario de Ana arriba del hilo
+  ✓ Ana no lo puede soltar (no es su publicación)
+  ✓ el coach, sí
+
+5. Comentar con una foto
+  ✓ Ana comenta solo con una foto (sin texto, la base pone «Foto»)
+  ✓ una foto vacía, no
+  ✓ y lo borra (con su foto)
+
+8 y 9. Encuestas anónimas y de varias respuestas
+  ✓ Rubén marca dos respuestas
+  ✓ Ana ve los números (el % es de las personas que han votado)
+  ✓ pero no quién ha votado qué
+  ✓ Ana vota la suya
+  ✓ marcar otra vez la desmarca
+
+10 y 11. La lista de espera y el calendario
+  ✓ la quedada está llena: Ana se apunta a la lista de espera (la primera)
+  ✓ sale en la lista
+  ✓ Rubén deja la plaza: es para Ana, que sale de la lista
+  ✓ con plazas libres no hay lista de espera
+  ✓ el calendario lee el mes entero
+
+12. Proponer un reto
+  ✓ Ana propone un reto
+  ✓ una pendiente a la vez
+  ✓ con su título
+  ✓ el coach la ve, con quién la propone
+  ✓ y la saca con el reto que ha creado
+  ✓ Ana ve que su propuesta ha salido
+  ✓ y la pestaña de los retos tiene algo nuevo
+
+13. «A mí también» en una pregunta al coach
+  ✓ en la propia, no
+  ✓ Ana también tiene la duda
+  ✓ una persona más, y es ella
+  ✓ Rubén ve que alguien más la tiene (no quién)
+  ✓ y se puede quitar
+
+15. Destacar la publicación de un atleta
+  ✓ el coach destaca lo de Ana
+  ✓ sale arriba del muro (una vez)
+  ✓ solo en «Todo»
+  ✓ destacar es cosa del coach
+  ✓ una a la vez
+  ✓ y se quita
+
+17. El resumen diario
+  ✓ Ana elige un resumen al día
+
+20. Compartir una receta del recetario del equipo
+  ✓ sale en el muro con su nombre, sus macros y unas palabras
+  ✓ solo las del recetario del equipo
+
+Belleza 50. «Hay publicaciones nuevas»
+  ✓ cuenta las de los demás (no las propias)
+  ✓ sin fecha, ninguna
+
+Tus datos
+  ✓ lo que ocultas, a quién silencias, tus «A mí también», tus listas de espera y tus retos propuestos van con tus datos
+
+La política de privacidad (2026-12.48, solo con la 114)
+  ✓ con la 114 (y la 115 de después, en la demo), la vigente; sin la 115, la 2026-12.48
+  ✓ sin la 114, la 2026-12.47
+  ✓ en «La comunidad, a tu medida», el párrafo de la 114
+  ✓ un solo «Todo esto va en «Descargar mis datos»» y, detrás, el resumen del día (sus cuentas no se descargan: se borran al mandarlo)
+  ✓ su novedad en el aviso, corta y con un título que no repite otro
+
+105 correctas, 0 fallidas

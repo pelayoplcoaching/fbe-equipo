@@ -17,6 +17,8 @@ export function BloqueEsfuerzo({ e }) {
       {e.calibracion && <p class="fila-envolver"><span class={`chip ${e.calibracion.clave === 'bien' ? 'ok' : 'aviso'}`} data-rev-calibracion="">{e.calibracion.texto}</span></p>}
       {e.senales?.length > 0 && <ul class="rev-comentarios">{e.senales.map((t) => <li key={t} data-rev-senal=""><span>{t}</span></li>)}</ul>}
       {e.referencias?.length > 0 && <ul class="rev-comentarios">{e.referencias.map((r) => <li key={r.id} data-rev-referencia=""><span>{r.texto}</span></li>)}</ul>}
+      {/* (capítulo de técnicas avanzadas, punto 15) lo que hizo de más con sus técnicas */}
+      {e.deMas?.length > 0 && <div class="pila-xs" data-rev-de-mas=""><p class="mini secundario">Lo que hizo de más con sus técnicas</p><ul class="rev-comentarios">{e.deMas.map((t) => <li key={t}><span>{t}</span></li>)}</ul></div>}
     </div>
   );
 }

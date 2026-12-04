@@ -516,6 +516,8 @@ function Atascos({ filas = [], inicio = '' }) {
               </>
             ) : dicho[x.ejercicio_id] === 'si' ? <p class="peq" data-paso-sabe="">{DICHO_SABE}</p> : (
               <>
+                {/* (capítulo de técnicas avanzadas, punto 12) la técnica en la última serie, con su dibujo */}
+                {x.paso === 'tecnica' && <Arte id="esencial-tecnica-ultima" />}
                 <p class="peq">{x.texto}</p>
                 {!visto(x) && (
                   <span class="fila-envolver ayu-paso-b">
@@ -772,6 +774,7 @@ export function AyudaEjercicio({ pauta, sesionId }) {
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'porque' ? 'true' : 'false'} onClick={() => setVer(ver === 'porque' ? null : 'porque')}><Icono n="pregunta" /> ¿Por qué esto?</button>
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'dudas' ? 'true' : 'false'} onClick={() => setVer(ver === 'dudas' ? null : 'dudas')}><Icono n="mensaje" /> Dudas</button>
       </div>
+      {ver === 'porque' && h?.frenos?.includes('peso_no_sale') && <Arte id="esencial-peso-anterior" />}
       {ver === 'porque' && (
         <p class="ayu-ej-x peq" role="status">
           {rev.cargando && !rev.datos ? 'Un momento…'

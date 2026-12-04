@@ -1,0 +1,87 @@
+Las calorías de una receta frente a sus macros
+  ✓ las kcal que dan sus macros: 4, 4 y 9 por gramo (sin algún macro, no se sabe)
+  ✓ cuánto se alejan las apuntadas de las calculadas
+  ✓ sin kcal apuntadas (o sin macros que den algo) no hay desvío
+  ✓ mal: más de un 5 % y de 25 kcal, por arriba o por abajo
+  ✓ bien: dentro del 5 %, o una diferencia de pocas kcal en algo pequeño (118 → 140)
+  ✓ las recetas con las kcal mal, una vez cada una y la peor primero
+  ✓ sin recetario, ninguna
+El día medio
+  ✓ la suma de la media de cada comida: 2.003 kcal, P 150, H 200, G 67
+  ✓ con el detalle de cada comida
+  ✓ con recetas distintas en una comida, su media
+  ✓ con el factor del atleta aplicado
+  ✓ o con los factores que se le pasen (para ver cómo quedaría)
+  ✓ una comida sin recetas se dice (y no suma)
+  ✓ con las kcal de las recetas tal cual o ya corregidas
+  ✓ los días sin su comida opcional: sin ella y con las recetas de ese tipo de día
+  ✓ sin recetario no rompe
+¿Cuadra con el plan?
+  ✓ la diferencia con el objetivo, en kcal, en % y en gramos de cada macro
+  ✓ sin objetivo no hay diferencia; un plan sin macros solo compara kcal
+  ✓ las kcal cuadran por debajo del 5 %
+  ✓ cada macro cuadra dentro del 7 % (o de 5 g)
+  ✓ un plan sin macros no los exige
+  ✓ cuadra si cuadran las kcal y los macros
+Recetas fuera de línea
+  ✓ la receta que se aleja más de un 10 % de lo normal en su comida
+  ✓ con menos de tres recetas en una comida no se juzga
+  ✓ diferencias pequeñas no cuentan
+  ✓ las recetas de los días sin la comida opcional (más grandes) se comparan solo entre ellas
+  ✓ cuenta el factor de cada una
+La comprobación entera
+  ✓ un recetario que cuadra
+  ✓ y su frase
+  ✓ kcal de las recetas infladas: no cuadra en kcal, sí en macros, y corregidas cuadraría
+  ✓ lo explica
+  ✓ cuadra en conjunto, pero avisa de la receta con las kcal mal
+  ✓ tras un cambio de plan, no cuadra
+  ✓ y lo dice con las cifras
+  ✓ si corregir las kcal no basta, sigue siendo «no cuadra» (y dice cómo quedaría)
+  ✓ con las kcal bien y la proteína lejos, tampoco cuadra
+  ✓ y dice qué macros se alejan
+  ✓ se compara con el plan vigente ese día
+  ✓ sin plan con calorías no hay con qué comparar
+  ✓ pero el día medio se calcula igual
+  ✓ sin recetas
+  ✓ una comida sin recetas: no se compara, y dice cuál falta
+  ✓ con comida opcional, también el día sin ella
+  ✓ avisa si las kcal del plan no coinciden con las de sus macros
+  ✓ cada estado tiene su nombre y su color
+Reescalar con un factor
+  ✓ factor ×0,9 para las 12 recetas
+  ✓ las kcal quedan clavadas, pero la proteína baja 15 g y los hidratos quedan 30 g por encima
+  ✓ los macros ya no cuadran (el factor los mueve todos a la vez); y guarda cómo estaba antes
+  ✓ la frase con cómo quedan los macros
+  ✓ también cuando alguno cuadra o el plan no lo fija
+  ✓ solo desayuno y merienda: un factor mayor en menos recetas, y las kcal cuadran igual
+  ✓ así la proteína baja algo menos (las comidas principales no se tocan)
+  ✓ si ya cuadra en kcal, no hace falta factor
+  ✓ si con esas comidas no se llega (haría falta un factor negativo), lo dice
+  ✓ o si el factor se sale de lo que admite la app (0,25 a 5)
+  ✓ si aun topado se queda cerca, vale
+  ✓ multiplica el factor que ya tenía cada receta (1,5 × 0,67 = 1)
+  ✓ sin plan, sin recetas o con una comida sin recetas, no se reescala
+  ✓ con comida opcional, cambian también las recetas de los días sin ella
+El menú ya apuntado y el orden del equipo
+  ✓ se ponen al día las comidas apuntadas desde hoy con receta del recetario (ni las pasadas, ni las ya comidas, ni los textos, ni lo que ya está bien)
+  ✓ con los macros de ahora (su factor y sus raciones)
+  ✓ sin menú o sin recetario, nada
+  ✓ en la lista del equipo, primero lo que no cuadra (lo más lejos, antes) y al final lo que cuadra, por nombre
+  ✓ ordenar nada no rompe
+Con la demo (lo que lee y lo que guarda)
+  ✓ los recetarios del equipo: solo los atletas activos con nutrición
+  ✓ cada uno con su recetario (sus comidas, la opcional) y sus planes
+  ✓ el recetario leído de una vez para todos da lo mismo que el de la ficha
+  ✓ en la demo, el recetario de Lucía se queda corto para su plan
+  ✓ detecta las dos recetas con las kcal cambiadas
+  ✓ al corregir, sus kcal pasan a ser las de sus macros
+  ✓ y la comida que ya tenía apuntada para mañana lleva los macros de ahora
+  ✓ sin tocar sus macros, su nombre ni sus ingredientes
+  ✓ propone un factor mayor que 1 para todo su recetario
+  ✓ al aplicarlo, cada receta lleva su factor nuevo y las kcal del día cuadran con el plan
+  ✓ y ya no hace falta otro factor
+  ✓ y lo apuntado para mañana sigue al factor nuevo
+  ✓ una atleta no puede cambiar las kcal de una receta (lo cierra la base, no esta pantalla)
+
+77 comprobaciones correctas, 0 fallos

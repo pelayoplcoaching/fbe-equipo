@@ -1,0 +1,17 @@
+La regla
+  ✓ subió de peso y la primera serie salió al límite: vuelve al peso anterior y busca una repetición más que la última vez, serie a serie
+  ✓ o se quedó 2 por debajo del mínimo (aunque no fuera al límite)
+  ✓ solo cuenta la primera serie: con 1 por debajo y a 9,5, no
+  ✓ si no subió de peso, o no hay semana anterior, nada
+  ✓ si no llegó a probar el peso nuevo, o no apuntó nada, nada
+  ✓ con series una a una, el mínimo es el de su primera serie
+  ✓ la frase de la nota de la semana
+  ✓ su «¿Por qué?» (Con 62,5 kg la primera serie salió al límite. Esta semana vuelves a 60 kg y buscas una repetición más; cuando la tengas, subimos otra vez.)
+  ✓ sale apagado, con su ficha en el panel
+
+En el motor, con la semana de Tomás
+  ✓ apagado, como siempre: sigue con 82.5 kg (Prensa de piernas)
+  ✓ encendido: vuelve a 80 kg y lo dice en la nota (80 kg · Esta semana, en la plancha, 5 segundos más: de 40 a 50. En prensa de piernas, con 82,5 kg la primera serie salió al límite: esta semana vuel)
+  ✓ y en su «¿Por qué?»
+
+12 bien, 0 mal

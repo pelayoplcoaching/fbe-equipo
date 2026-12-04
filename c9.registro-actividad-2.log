@@ -1,0 +1,59 @@
+Registro: el desvío de esfuerzo y el bloque por ejercicios
+  ✓ el desvío: la media de lo que se pasa del esfuerzo pautado (RPE o RIR)
+  ✓ sin objetivo o sin RPE apuntado, no hay desvío
+  ✓ su color: por encima, por debajo o en su sitio
+  ✓ y su texto («+0,8 por encima de lo pautado»)
+  ✓ por ejercicios: cada uno con sus semanas en orden (S1, S2), el que más series tiene primero
+  ✓ la mejor serie de cada semana, su 1RM y la minilínea
+  ✓ el desvío de todo el bloque (+0.8) y cuántas series en cada semana
+  ✓ sin kilos: la serie con más repeticiones (y sin 1RM)
+  ✓ lo que hizo en lugar de lo pautado, por el ejercicio que hizo de verdad
+  ✓ con más de 12 repeticiones: la serie que más mueve, sin 1RM
+Registro: la semana arriba, el rendimiento del día y la sesión como texto
+  ✓ la semana: sesiones hechas de las previstas y series hechas de las pautadas
+  ✓ sus toneladas, el esfuerzo medio frente al pautado (+1.3) y las que quedan por revisar
+  ✓ una semana sin sesiones, en cero
+  ✓ su día frente a la vez anterior: la media del cambio de su 1RM (+2,5 %)
+  ✓ la sesión como texto, lista para pegar
+  ✓ y lo que no hizo, «sin hacer»
+Registro: el CSV del bloque y comparar dos sesiones
+  ✓ una fila por serie, de la primera semana a la última
+  ✓ lo cambiado, con lo pautado y lo que hizo
+  ✓ y la hoja de cálculo (con las notas bien escapadas)
+  ✓ comparar: cada ejercicio, lo de una y lo de otra, y cuál fue mejor
+  ✓ con lo que solo está en una de las dos
+Actividad: «Para mirar», lo que cuelga de la sesión y la semana desplegada
+  ✓ para mirar: lo de estos 7 días que pide atención (no lo de antes ni lo tuyo)
+  ✓ cada cosa con su motivo
+  ✓ el récord y el comentario de una sesión, colgando de ella
+  ✓ lo que no es de una sesión de la lista sigue suelto
+  ✓ un récord sin su sesión en la lista (con el filtro «Récords»), suelto
+  ✓ la semana desplegada: sesiones de las previstas, récords, comidas, peso, check-in y lo que no hizo
+  ✓ y su resumen, listo para pegar
+  ✓ sin check-in, lo dice
+Actividad: el calendario, el ritmo, lo visto y «Lo mío también»
+  ✓ el calendario: semanas de lunes a domingo (noviembre de 2026 empieza en domingo)
+  ✓ cada día con lo que hubo (sin lo tuyo ni lo de otro mes)
+  ✓ los días por venir, aparte
+  ✓ diciembre, hasta el 31
+  ✓ su ritmo: entrenos y duración media de estas 4 semanas frente a las 4 anteriores
+  ✓ sin duración apuntada, sin media
+  ✓ lo visto: sin repetir y con tope (lo más antiguo sale)
+  ✓ el filtro «Mensajes» enseña también lo tuyo (cuando «Lo mío también» está puesto)
+En la demo: cada pesada con su tendencia, lo tuyo y su ritmo
+  ✓ cada pesada, con las de su semana (3, 7, 4, 6, 3)
+  ✓ y su tendencia («Tendencia 61,7 kg (−0,1 en la semana), 3 pesadas esa semana»)
+  ✓ lo tuyo sale aparte (5), para «Lo mío también»
+  ✓ con lo que fue: felicitarle o escribirle en su chat
+  ✓ y la sesión felicitada se sabe
+  ✓ las fotos y los vídeos, con su archivo (para su miniatura) (5)
+  ✓ su ritmo (11 entrenos estas 4 semanas, 0 las de antes)
+Lo que tiene que estar en su sitio
+  ✓ registro-actividad.css, con la v0.206 y solo ASCII
+  ✓ ningún texto entra con opacidad
+  ✓ Registro: las 10 mejoras enganchadas
+  ✓ Actividad: las 10 mejoras enganchadas
+  ✓ sin letras con tilde dentro de una expresión regular (rompen la compilación)
+  ✓ sin preact/compat
+
+50 correctas, 0 fallidas

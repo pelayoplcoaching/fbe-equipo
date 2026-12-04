@@ -1,0 +1,24 @@
+¿Va lento?
+  ✓ un par de bloqueos, no
+  ✓ ocho bloqueos largos en los dos primeros minutos, sí
+  ✓ los de los primeros segundos (abrir siempre cuesta) no cuentan
+  ✓ ni los de después de los dos minutos
+  ✓ tres segundos bloqueada en total, sí; menos, no
+  ✓ lo que no se entiende, no cuenta
+  ✓ con 2 GB de memoria o menos, de entrada
+
+Lo decidido vale un tiempo, y lo elegido manda
+  ✓ vale 30 días y luego se vuelve a mirar
+  ✓ sin nada guardado (o mal guardado, o del futuro), no
+  ✓ «Siempre» y «Nunca» mandan; «Automático», según el móvil
+  ✓ una opción que no es de las tres vuelve a «Automático»
+  ✓ en los ajustes del móvil, «Automático» de serie
+
+El detector, con un navegador de mentira
+  ✓ en las pruebas automáticas (webdriver), no mira nada
+  ✓ con poca memoria, se apunta de entrada
+  ✓ con memoria de sobra, mira los bloqueos
+  ✓ y si va lento, lo apunta (con el día) y deja de mirar
+  ✓ ya apuntado, no vuelve a mirar hasta que pase el plazo
+
+17 correctas, 0 fallidas

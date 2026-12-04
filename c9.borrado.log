@@ -1,0 +1,27 @@
+El atleta lo pide
+  ✓ se apunta la solicitud (y pedirla otra vez no crea otra)
+  ✓ la app sabe que la tiene pendiente, y desde cuándo
+  ✓ pero no puede leer la tabla directamente (solo por las funciones)
+  ✓ a Pelayo le llega un aviso, que lleva a su Cuenta
+Puede anularla mientras esté pendiente
+  ✓ Bea la pide y la anula: ya no tiene ninguna
+  ✓ anular sin tener una no hace nada
+  ✓ queda como anulada, sin su nombre, y el aviso a Pelayo, si no había salido, se quita
+Solo el coach la ve y la cierra
+  ✓ un atleta no ve la lista ni puede cerrarla
+  ✓ el coach no puede pedir que borren la suya desde aquí
+  ✓ Pelayo ve la de Ana: su nombre, su ficha y por qué
+  ✓ y la cierra
+  ✓ se borra la cuenta de acceso (y con ella su perfil)
+  ✓ y su ficha con lo suyo (sus hábitos, por ejemplo)
+  ✓ la solicitud queda como hecha, sin nada de ella (solo las fechas)
+  ✓ a los demás no les pasa nada
+  ✓ cerrarla otra vez no hace nada, y la lista queda vacía
+  ✓ la app sabe que la base ya tiene la 112
+Cómo va enchufado en la app
+  ✓ la app llama a las cinco funciones
+  ✓ en Perfil → Cuenta, «Borrar mi cuenta» (la hoja va en su trozo)
+  ✓ la hoja la pide o la anula (y, sin la 112, dice a qué correo escribir)
+  ✓ en la Cuenta del coach: la lista, y borrar la ficha con sus archivos antes de cerrar la solicitud
+
+21 correctas, 0 fallidas

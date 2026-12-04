@@ -18,7 +18,8 @@ export function repartoEsfuerzo(series = [], lunes) {
   let lejos = 0, cerca = 0, limite = 0;
   for (const s of series || []) {
     if (!s?.fecha || s.fecha < lunes || s.fecha > fin || !hecha(s)) continue;
-    const r = rpeDe(s);
+    // (capítulo de técnicas avanzadas) la serie con técnica, al límite (a propósito)
+    const r = s.tecnica ? 10 : rpeDe(s);
     if (r == null) continue;
     if (r >= 10) limite += 1; else if (r >= CERCA_DESDE) cerca += 1; else lejos += 1;
   }

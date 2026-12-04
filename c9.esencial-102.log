@@ -1,0 +1,28 @@
+La 102
+  ✓ sin sesión no se puede preguntar nada; con sesión, cuántos empiezan contigo; la base queda en la 102
+  ✓ no crea ni borra tablas ni funciones (solo una restricción y dos funciones nuevas o al día)
+  ✓ esencial_alta_estado: todo lo de la 097 y tres datos más (sus días, su gimnasio, su primera semana)
+
+Cuántos empezáis (71)
+  ✓ Ana: empezáis 3 el mismo lunes (ella, Berta y Carla)
+  ✓ Dora, sola en su lunes: nada (con menos de tres no se dice)
+  ✓ quien lleva seguimiento: nada
+  ✓ con una baja, quedan dos: ya no se dice
+
+Su gimnasio y sus kilos de partida (63 y 70)
+  ✓ Ana aún no ha mirado su gimnasio
+  ✓ lo marca (una sola nota, aunque lo toque dos veces)
+  ✓ sus kilos de partida: se guardan los últimos (una nota)
+  ✓ Berta no ve las notas de Ana
+  ✓ un tipo que no existe no entra
+  ✓ quien lleva seguimiento no apunta kilos de partida aquí
+
+Listos para el lunes (77)
+  ✓ el alta de cada uno, solo el coach
+  ✓ Ana: sus días puestos, su gimnasio mirado y su primera semana
+  ✓ Berta: sin días (pero con una alternativa para siempre: su gimnasio, mirado)
+  ✓ Carla, sin plan: nada de días ni de primera semana
+  ✓ y todo lo de antes, igual
+  ✓ «Listos para el lunes»: los tres del lunes que viene, con lo que le falta a cada uno (berta: cuestionario/días/avisos; ana: cuestionario/avisos; carla: cuestionario/avisos)
+
+19 correctas, 0 fallidas

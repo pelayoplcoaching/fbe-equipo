@@ -1,0 +1,49 @@
+Lo que sumó un músculo esa semana (260 y 268)
+  ✓ los de esa semana: el principal cuenta 1 por serie; los secundarios, media (dos de press banca = 1); las de 0 repeticiones y las de otra semana, no
+  ✓ un músculo sin series, nada
+
+La huella de una sesión (263)
+  ✓ el color de cada serie, por su esfuerzo: suave hasta 6, medio de 7 a 8,5, fuerte desde 9; sin apuntar, gris
+  ✓ la de «Tus entrenamientos» (una cifra por serie: su esfuerzo y 100 más si fue récord); sin series, sin fila; con más de 8, «+2»
+  ✓ la del resumen, con su nombre y lo que dice al lector de pantalla («1 ejercicio, 2 series, 1 muy exigente, 1 récord»)
+  ✓ sin huella (una lista vieja guardada en el móvil), nada
+
+Tu línea, en la tarjeta del ejercicio (264)
+  ✓ por día, su mejor 1RM estimado; lo de hoy no cuenta
+  ✓ con menos de tres días, o sin kilos, nada
+  ✓ como mucho, las seis últimas
+  ✓ cómo va: sube, igual (menos de un 1 %) o baja
+
+Superar a la última (265)
+  ✓ con kilos, por toneladas: igualar no es superar; pasarse, sí
+  ✓ lo de un ejercicio que la última vez no estaba no cuenta
+  ✓ sin kilos (peso corporal), por repeticiones; sin última vez, nada
+
+Dos semanas, lado a lado (267)
+  ✓ de la más antigua a la más reciente: sesiones, series, toneladas (con un decimal) y récords, con lo que cambia
+  ✓ elegir: tocar añade, tocar otra vez quita y con dos la tercera sustituye a la primera
+
+Los récords, con su serie (262)
+  ✓ el mejor de cada semana guarda la serie que lo dio (65 kg × 6)
+  ✓ al tocar un récord en la gráfica, su marca (la serie) y su fecha
+  ✓ los récords, dorados (como los rombos de los tests)
+
+Cada pieza, en su sitio
+  ✓ (260) el mapa se toca y, debajo, sus series y con qué ejercicios
+  ✓ (268) cada barra es un botón que abre sus ejercicios
+  ✓ (261) en la fuerza, la línea gris del periodo anterior (como en el peso y el tonelaje)
+  ✓ (263) la huella, en «Tus entrenamientos» y en el resumen de la sesión
+  ✓ (264) tu línea, junto a «La última vez»
+  ✓ (265) superar a la última: la cabecera lo dice, una vez por sesión
+  ✓ (266) tu peso cae en su línea al verla (en el móvil, solo la fecha vista)
+  ✓ (267) «Comparar dos» en «Tus semanas»
+  ✓ nada de esto llega al abrir la app: va con Progreso, la sesión y Semana
+
+La hoja de estilos (vista-b.css)
+  ✓ solo ASCII
+  ✓ nada se mueve sin parar
+  ✓ colores, solo por fichas
+  ✓ tamaños de letra por fichas
+  ✓ con «reducir movimiento», «reducir transparencia» y «más contraste»
+
+32 correctas, 0 fallidas

@@ -1,0 +1,44 @@
+La 119
+  ✓ queda apuntada
+
+Lo que acepta la base, lo mismo que la app
+  ✓ inicial: la base y la app dicen lo mismo en los 22 casos
+  ✓ salud_extra: la base y la app dicen lo mismo en los 16 casos
+  ✓ lo que limpia la app siempre lo acepta la base
+
+Un atleta de FBE Equipo rellena el completo
+  ✓ se guarda lo nuevo (lo que no es de salud y lo que sí) y se da por enviado
+  ✓ lo que no vale, la app lo limpia antes de mandarlo (no llega a la base)
+  ✓ y si llega algo que no vale, la base lo rechaza
+
+Lo de salud, con su consentimiento
+  ✓ sin consentimiento de salud, lo nuevo de salud no se guarda
+  ✓ lo que no es de salud, sí (sin consentimiento)
+
+El coach: la ficha inicial
+  ✓ el coach lo marca revisado
+  ✓ su peso y su cintura de partida
+  ✓ avisos arriba: la familia, el sueño y el estrés
+  ✓ filas: edad, peso con su IMC, sus días y sus series
+  ✓ dos o tres plantillas que encajan (de sus 3 días), con su porqué
+
+Si cambia lo de salud, vuelve a estar por revisar
+  ✓ al cambiar lo nuevo de salud, se quita la revisión
+  ✓ lo que no es de salud no quita la revisión
+  ✓ «Borrar mis respuestas de salud» borra también lo nuevo de salud (y deja lo demás)
+
+Lo leído de «Entrenar con cabeza»
+  ✓ el atleta marca dos como leídas
+  ✓ no puede marcar las de otro
+  ✓ ni un nombre que no vale
+  ✓ y la puede desmarcar
+  ✓ el coach ve las que lleva
+
+La política
+  ✓ con la 119 (y la 120), la 2026-12.52
+
+Los pasos y lo que falta
+  ✓ nueve pasos (ocho sin «Tu fuerza ahora» si nunca ha entrenado)
+  ✓ obligatorios: fecha de nacimiento, sexo, altura, peso y cintura (o «No tengo cinta ahora»); sin consentimiento, las medidas no
+
+25 bien, 0 mal

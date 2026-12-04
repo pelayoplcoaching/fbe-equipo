@@ -1,0 +1,86 @@
+El cielo de la hora
+  ✓ a las seis y media: de noche en diciembre, de día en junio
+  ✓ el amanecer sigue a la salida del sol de cada mes
+  ✓ y el atardecer, a la puesta
+  ✓ el mediodía, de día; la madrugada, de noche
+  ✓ sin fecha, el sol de marzo; una hora que no vale, nada
+  ✓ el sol de Madrid, mes a mes, con sentido
+  ✓ a lo largo del año salen los cuatro momentos, y solo esos
+  ✓ la hora del móvil, con sus minutos
+  ✓ las estrellas, dentro de la parte alta
+
+La temporada y sus copos
+  ✓ Navidad: del 20 de diciembre a Reyes
+  ✓ invierno: el resto de diciembre, enero y febrero
+  ✓ fuera de eso (y con una fecha que no vale), nada
+  ✓ pocos copos: 14 en Navidad, 7 en invierno, ninguno fuera
+  ✓ cada copo, con su sitio, tamaño, ritmo, deriva, luz y altura dentro de lo previsto
+  ✓ el mismo día, los mismos copos; otro día, otros
+  ✓ la decoración, encendida de serie y se puede apagar
+
+La escena de la versión 200
+  ✓ a quien venía de la 0.199, sale
+  ✓ y a quien venía de antes, mientras la app esté en la 0.20x
+  ✓ a quien empieza ya en la 0.200 (o sin versión vista), no
+  ✓ una sola vez en este móvil
+  ✓ ni antes de la 0.200 ni pasada la 0.209
+  ✓ en las pruebas, solo si se pide
+
+El aro de la semana
+  ✓ dos de cuatro: la mitad, a tramos
+  ✓ una de más no pasa del todo: completa
+  ✓ muchas sesiones, aro seguido; ninguna hecha, aro vacío
+  ✓ sin nada previsto, sin aro
+
+El saludo y el día del coach
+  ✓ el saludo, por la hora
+  ✓ cuenta solo a los activos: 2 entrenan (1 ya ha terminado), 1 te ha escrito, 1 pide atención
+  ✓ y lo dice en una frase («2 entrenan hoy (1 ya ha terminado), 1 te ha escrito, 1 pide atención.»)
+  ✓ sin nada, un día tranquilo; sin atletas, nada
+  ✓ los que piden atención pueden venir de la lista (con tus umbrales)
+
+El color de las columnas del tablero
+  ✓ por estado: activos en verde, en pausa en ámbar, sin activar en azul, de baja en gris
+  ✓ por la semana que viene: publicada, borrador, sin preparar y no aplica
+  ✓ por etiqueta, su color; sin etiqueta, gris
+  ✓ lo demás, por turno; «sin…», gris
+
+Los dos colores de invierno
+  ✓ Abeto y Granada, para elegir
+  ✓ el texto encima del botón se lee (AA) en claro y en oscuro
+  ✓ y el color sobre blanco, también (enlaces, iconos)
+  ✓ con sus textos para el oscuro
+
+En su sitio
+  ✓ belleza.css, solo ASCII
+  ✓ sin sombras a mano (ni una)
+  ✓ márgenes, rellenos y huecos, con tokens
+  ✓ con «reducir movimiento» y con colores forzados
+  ✓ sus colores propios, con su versión oscura
+  ✓ se carga antes de la capa de color y se instala al arrancar
+  ✓ los seis dibujos nuevos de los vacíos
+  ✓ ninguna pantalla vacía sin dibujo
+  ✓ el ajuste «Decoración de temporada», en Ajustes
+  ✓ la semana completa suena (con su tono propio)
+  ✓ la cifra del récord, en la letra ancha (en la serie y en el modo enfoque)
+
+Segunda tanda: la luna, lo que cae, fin de año, estrellas, tema con el sol y discos
+  ✓ la fase de la luna de verdad (llena 1.00, nueva 0.00)
+  ✓ en luna nueva no se pinta; llena, entera
+  ✓ creciente y menguante, cada una a su lado
+  ✓ los códigos del tiempo: lluvia, nieve, niebla, tormenta o nada
+  ✓ con la previsión guardada, la hora de ahora en su zona: llueve
+  ✓ previsión vieja (más de 3 h), sin previsión o sin esa hora: nada
+  ✓ fuegos el 31 desde las 20:00 y todo el 1 de enero
+  ✓ Navidad manda; fuera de temporada, de noche, estrellas; de día, nada
+  ✓ apagada, nada; las estrellas, 16
+  ✓ el tema «Con el sol» se guarda y da claro u oscuro
+  ✓ en los récords, uno de cada cinco es un disco de pesas; en lo demás, ninguno
+  ✓ sin rebote propio de la pestaña (ya había uno por icono)
+  ✓ el barrido del acento y «Con el sol» en Ajustes
+  ✓ en Hoy: el lobo que aúlla, el estreno, el tiempo y la fiesta
+  ✓ el saludo del coach, con su cielo
+  ✓ los récords de la sesión piden los discos
+  ✓ la travesía usa la misma luna y el mismo tiempo
+
+67 comprobaciones correctas, 0 fallos

@@ -75,8 +75,8 @@ export function rpeCalibrado(rpe, cal) {
 
 // ---------- Señales de que se queda corto (sin esperar a la serie de referencia) ----------
 // semanas: de la más reciente a la más antigua, [{ ejercicios: { [id]: { nombre, series: [{ kg, reps, rpe }] } } }]
-// → [{ clave: 'calcadas' | 'salto' | 'plano', ejercicio_id, nombre, motivo, n }]
-export const SENALES = { calcadasSeries: 3, calcadasRpe: 8, salto: 3, planoSemanas: 3, planoSeries: 12 };
+// → [{ clave: 'calcadas' | 'salto' | 'largas' | 'plano', ejercicio_id, nombre, motivo, n }]
+export const SENALES = { calcadasSeries: 3, calcadasRpe: 8, salto: 3, planoSemanas: 3, planoSeries: 12, largasReps: 12, largasSemanas: 3, largasSeries: 2 };
 const hechas = (ss) => (ss || []).filter((s) => num(s.reps) != null && num(s.reps) > 0);
 export function senalesCorto(semanas = []) {
   const out = [];
@@ -102,6 +102,23 @@ export function senalesCorto(semanas = []) {
       }
     }
   }
+  // (d) (4/12/2026, capítulo de carga y repeticiones, punto 15) series largas (más de 12) en un ejercicio, tres semanas con el
+  // mismo esfuerzo apuntado en todas y sin avanzar (ni más kilos ni más repeticiones): en las series largas es donde peor se
+  // calcula lo que sobra
+  const tresL = semanas.slice(0, SENALES.largasSemanas);
+  if (tresL.length === SENALES.largasSemanas) {
+    for (const [id, e] of Object.entries(w0?.ejercicios || {})) {
+      if (e.por_tiempo || out.some((o) => o.ejercicio_id === id)) continue;
+      const porSemana = tresL.map((w) => hechas(w?.ejercicios?.[id]?.series));
+      if (porSemana.some((ss) => ss.length < SENALES.largasSeries || ss.some((s) => num(s.reps) <= SENALES.largasReps || num(s.rpe) == null || num(s.rpe) >= 10))) continue;
+      const rpes = porSemana.flat().map((s) => num(s.rpe));
+      if (!rpes.every((r) => r === rpes[0])) continue;
+      const kgMax = (ss) => Math.max(...ss.map((s) => num(s.kg) ?? 0)), repsMax = (ss) => Math.max(...ss.map((s) => num(s.reps)));
+      const [ahora, , antes] = porSemana;
+      if (kgMax(ahora) > kgMax(antes) || (kgMax(ahora) === kgMax(antes) && repsMax(ahora) > repsMax(antes))) continue;
+      out.push({ clave: 'largas', ejercicio_id: id, nombre: e.nombre, motivo: 'series largas y siempre el mismo esfuerzo apuntado, sin avanzar' });
+    }
+  }
   // (c) siempre el mismo esfuerzo en todo, tres semanas
   const tres = semanas.slice(0, SENALES.planoSemanas);
   if (tres.length === SENALES.planoSemanas) {
@@ -113,7 +130,7 @@ export function senalesCorto(semanas = []) {
   return out;
 }
 // Para el coach (FBE Equipo): «{Atleta} puede estar quedándose corto en {ejercicio}: {motivo}.»
-export const textoSenal = (atleta, s) => `${atleta} puede estar quedándose corto${s.nombre ? ` en ${String(s.nombre).toLowerCase()}` : ''}: ${s.motivo}.`;
+export const textoSenal = (atleta, s) => `${atleta} puede estar quedándose corto${s.nombre ? ` en ${String(s.nombre).toLowerCase()}` : ''}: ${s.motivo}.${s.clave === 'largas' ? ' Pídele una serie de referencia.' : ''}`;
 
 // ---------- Quién puede y en qué ejercicio ----------
 // (decisión E) Nunca a quien marcó «Tengo la tensión alta», a embarazadas o en posparto, ni a quien necesitó el visto bueno
@@ -159,8 +176,10 @@ export function tocaReferencia({ puede = true, semanaDelPlan = null, primeras = 
 // Primero, el que tenga una señal; si no, el que lleve más tiempo sin referencia y, entre iguales, el de rango de repeticiones
 // más alto (capítulo de carga: en las series largas es donde peor se calcula lo que sobra). Nunca con una molestia abierta en su zona,
 // ni el de la última vez si la siguiente toca en otro. → el candidato | null
+// (capítulo de técnicas avanzadas, punto 10) un ejercicio con una técnica en la última serie no da una serie de referencia
+const conTecnica = (c) => /T\u00e9cnica \(\u00faltima serie\)/.test(String(c?.pauta?.notas_coach ?? c?.notas_coach ?? ''));
 export function eligeReferencia(candidatos = [], { senales = [], otro = null } = {}) {
-  const validos = (candidatos || []).filter((c) => c && valeParaReferencia(c.ejercicio) && !c.molestia && (c.semanasHaciendolo ?? 0) >= REFERENCIA.semanasEjercicio && c.id !== otro && c.ejercicio?.id !== otro);
+  const validos = (candidatos || []).filter((c) => c && valeParaReferencia(c.ejercicio) && !c.molestia && !conTecnica(c) && (c.semanasHaciendolo ?? 0) >= REFERENCIA.semanasEjercicio && c.id !== otro && c.ejercicio?.id !== otro);
   if (!validos.length) return null;
   const conSenal = validos.find((c) => senales.some((s) => s.ejercicio_id && (s.ejercicio_id === c.ejercicio?.id || s.ejercicio_id === c.id)));
   if (conSenal) return conSenal;

@@ -1,0 +1,13 @@
+crear_recordatorios de la 095: la de la 094 con un bloque más
+  ✓ empieza exactamente como la de la 094 y añade su bloque al final, a prueba de fallos
+  ✓ la base de prueba tiene la 095
+
+El aviso del cuestionario
+  ✓ a 7 días de su lunes, aún nada (solo en los 5 días de antes)
+  ✓ el viernes de antes, a las siete, nada (va a su hora de la mañana, las 8:30)
+  ✓ a su hora, a Ana (cuenta activa, sin cuestionario): «Te falta tu cuestionario», a Hoy
+  ✓ a Berta (ya lo envió), a Carmen (empieza dentro de dos semanas) y a Eva (los tiene apagados), no; Dani no ha activado su cuenta
+  ✓ al día siguiente no se repite (uno por tanda)
+  ✓ el mismo lunes, ya no (el aviso es para antes de empezar)
+
+8 comprobaciones correctas, 0 fallos

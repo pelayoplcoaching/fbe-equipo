@@ -408,7 +408,8 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     check(!(await p.locator('.mensaje-coach').count()) && /Un toque\. La app te propone cómo hacer la sesión de hoy/.test(await p.locator('.cll-caja').first().textContent().catch(() => ''))
       && !/Tu coach lo verá/.test(await p.locator('.cll-caja').first().textContent().catch(() => '')),
       'sin mensajes de «Tu coach» («Primera vez con…, luego me cuentas») y «¿Cómo llegas hoy?» de un toque, sin «Tu coach lo verá»');
-    const qp = p.locator('.alta-que-peso').first();
+    // (capítulo de carga y repeticiones) encima va la tarjeta del primer día, con la misma clase: «¿Qué peso pongo?» es la otra
+    const qp = p.locator('.alta-que-peso:not([data-primer-dia])').first();
     await qp.getByRole('button', { name: /Qué peso pongo/ }).click();
     check(/El primer día no lo sabe nadie/.test(await qp.textContent()) && /cuatro o cinco/.test(await qp.textContent()), '«¿Qué peso pongo?», junto al ejercicio sin kilos: el texto de la guía (que te sobren cuatro o cinco)');
     await desborda(p, 'la primera sesión de Inés');

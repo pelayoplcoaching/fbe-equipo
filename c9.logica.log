@@ -1,0 +1,1824 @@
+Fechas
+  ✓ el lunes de un sábado
+  ✓ el lunes de un lunes
+  ✓ el lunes de un domingo
+  ✓ sumar días cambia de mes
+  ✓ cruza el cambio de hora sin perder un día
+  ✓ días entre fechas
+  ✓ texto relativo
+  ✓ rango de la semana
+
+Formato
+  ✓ números con coma decimal
+  ✓ signo con menos tipográfico
+  ✓ minutos y segundos
+
+1RM estimado
+  ✓ 100 × 5 @8 → 123,3 (Epley con 2 en recámara)
+  ✓ 100 × 5 al fallo → 116,7
+  ✓ sin RPE ni RIR cuenta como al fallo
+  ✓ no estima con más de 12 repeticiones o sin carga
+  ✓ mejor e1RM de cada semana
+
+Volumen
+  ✓ principal cuenta 1, secundarios 0,5; ignora series vacías y de otra semana
+
+Prescripción
+  ✓ texto de la pauta
+  ✓ rango de una sola cifra
+  ✓ sin historial propone lo pautado
+  ✓ si el atleta ya superó la carga pautada, propone la suya
+  ✓ si el coach progresó la carga, propone la nueva
+  ✓ 1 repetición al fallo es el propio 1RM; con 1 en recámara, Epley
+  ✓ la carga para unas repeticiones y RIR es la inversa del 1RM estimado
+  ✓ tabla de cargas por repeticiones y RPE (5 @8 con 1RM de 100 → 80)
+
+Doble progresión
+  ✓ tope del rango en las 3 series a RPE 8 (RIR 2) → subir 2,5 kg en barra
+  ✓ si llegó al tope pasándose de esfuerzo (RPE 9,5), no sube
+  ✓ si hizo menos series de las pautadas, no sube
+  ✓ por debajo del mínimo → mantener
+  ✓ en mancuernas sube 2 kg
+  ✓ en semana de descarga no sugiere
+  ✓ si el coach ha bajado la carga, no sugiere
+  ✓ la propuesta usa la carga sugerida
+  ✓ en una descarga del coach manda la pauta, aunque la última vez moviera más
+
+Aproximaciones
+  ✓ hacia 100 × 5: barra, 40, 60, 75 y 85 kg
+  ✓ con los discos por lado de cada una
+  ✓ con series de 10 no hace la de 1 repetición
+  ✓ en mancuernas: 50 % y 75 %
+  ✓ si la carga es casi la barra, no hay aproximaciones
+
+Historial de un ejercicio
+  ✓ sesiones de la más reciente a la más antigua
+  ✓ marca la sesión con récord de 1RM estimado
+  ✓ mejor 1RM, récords por repeticiones y volumen
+  ✓ CSV para Excel en español
+
+Superseries
+  ✓ agrupa los seguidos con la misma letra; una letra sola no es superserie
+  ✓ etiquetas A1, A2
+  ✓ tras A1 se pasa a A2 sin descanso
+  ✓ al cerrar la ronda, el descanso mayor del grupo y vuelta a A1
+  ✓ en orden inverso (A2 y luego A1) también cierra la ronda
+  ✓ si empieza por A2, sigue A1 sin descanso
+  ✓ con menos series en A2, la última ronda es solo A1 y luego el siguiente ejercicio
+  ✓ un ejercicio normal descansa lo suyo
+  ✓ al acabarlo, pasa al siguiente pendiente
+  ✓ sin descanso pautado ni nada pendiente: fin
+  ✓ si queda algo de antes, vuelve a ello
+
+Récords
+  ✓ mejores marcas: 1RM estimado, carga por repeticiones y repeticiones sin carga
+  ✓ más 1RM estimado: récord
+  ✓ más carga a 3 repeticiones aunque el 1RM estimado no suba: récord de repeticiones
+  ✓ igualar o quedarse por debajo no es récord
+  ✓ sin RPE no se compara el 1RM estimado (saldría inflado), pero sí la carga a esas repeticiones
+  ✓ sin carga cuentan las repeticiones; sin historial no hay récord
+  ✓ en la sesión: la segunda serie igual ya no es récord y un ejercicio nuevo no da récords
+  ✓ vitrina: mejor marca por ejercicio y récords recientes
+
+Constancia
+  ✓ racha: dos semanas completas; la actual a medias no la rompe
+  ✓ una semana incompleta la corta; la actual completa suma
+  ✓ las semanas sin nada programado (entre bloques) no la rompen
+  ✓ dos bloques en la misma semana se suman; sin semanas, 0
+  ✓ mapa: 12 semanas de lunes a domingo hasta la actual
+  ✓ intensidad por series del día; los días que no han llegado, aparte
+
+Volumen objetivo
+  ✓ rango por músculo: el del atleta o el general
+  ✓ por debajo, dentro o por encima
+  ✓ solo se guarda lo que difiere del general y tiene sentido
+  ✓ series pautadas por músculo en la semana
+  ✓ desglose (v0.35): de dónde sale cada número; un ejercicio en dos sesiones se suma; primero lo que cuenta entero
+  ✓ elegir el principal lo pone el primero sin cambiar el orden del resto
+
+Peso: tendencia y ritmo
+  ✓ la tendencia suaviza las oscilaciones del día a día
+  ✓ ritmo de bajada en kg y % por semana (-0.3 kg)
+  ✓ con pocos pesos o menos de una semana no hay ritmo
+  ✓ tras días sin pesarse, el peso nuevo cuenta más
+
+Peso: cómo va, sin cifras
+  ✓ sin una semana de pesos, todavía no dice hacia dónde va
+  ✓ perdiendo grasa y bajando: va hacia su objetivo
+  ✓ si el coach pautó un −1 % a la semana, bajar eso es ir bien (no «bajas rápido»)
+  ✓ bajar un 1 % o más fuera de lo pautado: que lo comente con su coach
+  ✓ si sube un poco perdiendo grasa, sin alarmas: lo ven en el check-in
+  ✓ moverse rápido en el sentido contrario también avisa
+  ✓ manteniendo, quedarse estable es ir bien
+  ✓ en recomposición a −0,25 %, bajar eso es ir bien
+  ✓ ganando: subir lo pautado va bien; algo más, a verlo; mucho más, a comentarlo
+  ✓ sin plan de nutrición, solo describe la tendencia
+  ✓ si hace más de 10 días del último peso, no presume de tendencia
+  ✓ nunca enseña una cifra
+
+Resumen semanal
+  ✓ sesiones hechas de las programadas, series y minutos de la semana
+  ✓ tonelaje y cambio frente a la semana anterior (56 %)
+  ✓ récords de la semana, mejor serie y músculo más trabajado
+  ✓ cambio de la tendencia de peso (-0.26 kg)
+  ✓ una semana sin nada queda marcada como vacía
+
+Discos
+  ✓ discos por lado con barra de 20
+  ✓ solo barra, menos que la barra, o carga imposible
+  ✓ distingue ejercicios con barra
+
+Semana actual
+  ✓ la que contiene hoy
+  ✓ si ya pasaron todas, la última
+  ✓ si aún no ha empezado, la primera
+
+Avisos del coach
+  ✓ peso con su cambio y sesiones hechas
+  ✓ molestia moderada, la primera de la lista
+  ✓ avisa de programar la semana siguiente desde el jueves
+  ✓ sin avisos falsos de inactividad o check-in
+  ✓ días sin entrenar
+  ✓ sin check-in reciente
+  ✓ dolor grave como alerta; el lunes aún no pide programar
+  ✓ invitado sin activar
+  ✓ un bloque que empieza el lunes que viene no avisa de «sin entrenar»
+  ✓ tras un descanso entre bloques, cuenta desde que empezó el nuevo
+  ✓ pero si el bloque ya lleva días, sí avisa
+  ✓ atleta nuevo con el bloque empezado hace días: avisa
+  ✓ bloque en marcha sin ninguna semana publicada: pide publicar
+  ✓ bloque sin semanas
+
+Carga de entrenamiento
+  ✓ carga semanal: RPE de sesión × minutos, de lunes a domingo
+  ✓ la semana pasada frente a la media de las 4 anteriores (2.27×)
+  ✓ el panel lo avisa si pasa de 1,5 veces su media
+  ✓ sin historial suficiente no compara
+
+Cola sin conexión
+  ✓ sin conexión, las series quedan en cola
+  ✓ y sobreviven a cerrar la app (localStorage)
+  ✓ al volver la conexión se envían en orden
+  ✓ con conexión se envía al momento
+  ✓ las operaciones llegan en el orden en que se hicieron
+Operación rechazada por el servidor: invalid input syntax for type integer { tipo: 'serie', datos: { numero: 2, reps: 8.5 }, atletaId: 'a' }
+  ✓ si el servidor rechaza una serie de la cola, se avisa y se guarda aparte
+  ✓ con otra persona en el móvil, lo pendiente de la primera no se envía ni se pierde
+  ✓ y se envía cuando vuelve a entrar
+  ✓ sin sesión de atleta no se envía nada
+
+Ajustes de este móvil
+  ✓ de serie: tres beeps y pitidos en los 3 últimos segundos
+  ✓ si el navegador no deja guardar (aquí no hay almacenamiento), lo elegido vale igual mientras la app está abierta
+
+Búsqueda rápida del coach
+  ✓ sin escribir, propone los atletas que no están de baja
+  ✓ y acciones y secciones, pero no la biblioteca entera
+  ✓ sin tildes ni mayúsculas, «LUCIA» encuentra a Lucía
+  ✓ «ana segui» propone primero su pestaña Seguimiento
+  ✓ y después su ficha
+  ✓ «pro» a secas no lista a todos los atletas como si pidiera Programa
+  ✓ busca por principio de palabra: «an» es Ana (o Bea Antigua), no Juan
+  ✓ «ana» no encuentra a quien entrena «por semana»
+  ✓ pero su objetivo sí cuenta para buscarlo
+  ✓ buscando, también aparece quien está de baja
+  ✓ a quien solo lleva la nutrición no le propone pestañas de entrenamiento
+  ✓ y su ficha se abre en Nutrición
+  ✓ «press» encuentra los dos press de la biblioteca
+  ✓ un ejercicio también se encuentra por sus músculos
+  ✓ «banca» encuentra Press banca por su segunda palabra
+  ✓ los ejercicios ocultos no se proponen
+  ✓ encuentra plantillas
+  ✓ y la acción de crear una plantilla
+  ✓ sin coincidencias, nada
+
+Logros
+  ✓ racha más larga: 3 semanas completas (la incompleta la corta; la vacía y la de esta semana a medias, no)
+  ✓ las semanas futuras no cuentan
+  ✓ 12 sesiones: disco amarillo, siguiente a las 50 (faltan 38)
+  ✓ el aro marca el avance desde el nivel conseguido hasta el siguiente
+  ✓ sin récords: sin disco, el primero al primer récord
+  ✓ con todo, los siete en disco rojo
+  ✓ sin consentimiento de salud no hay logros de peso ni de check-ins
+  ✓ nuevos: solo los que han subido de nivel desde lo visto
+  ✓ una vez vistos, nada nuevo
+
+Cumplimiento e informe del bloque
+  ✓ cumplimiento: las sesiones de esta semana sin hacer aún no cuentan (2 de 3)
+  ✓ series: como mucho las pautadas por ejercicio (5 de 9)
+  ✓ esfuerzo: «por encima» es más de medio punto sobre el objetivo (las dos a 9 sobre 8; 8,5 no)
+  ✓ informe: del lunes de la primera semana al domingo de la última, en curso
+  ✓ cuenta sesiones y tonelaje (con todas las series hechas)
+  ✓ fuerza estimada del ejercicio principal por semana, con su subida
+  ✓ semana a semana, con su cumplimiento
+  ✓ récords del bloque y series semanales medias por músculo (6 en 2 semanas)
+  ✓ sin semanas publicadas, no hay informe
+  ✓ acabado el bloque, cuentan todas sus sesiones
+
+¿Cómo llegas hoy?
+  ✓ día flojo: sube la carga solo si el atleta lo elige (sin elegir, los pesos de la última vez); un buen día, como siempre
+  ✓ bien o normal: sigue la pauta y puede proponer subir carga
+  ✓ una respuesta mala: día flojo, sin subir carga
+  ✓ todo regular: día flojo
+  ✓ con bastantes molestias: día difícil
+  ✓ durmió mal y sin energía: día difícil
+  ✓ incompleta o fuera de rango: sin consejo
+  ✓ el coach lo lee en una línea
+
+Momentos del vídeo y ficha del ejercicio
+  ✓ reconoce «0:04» y «1:02,5» en un comentario
+  ✓ «a las 18:00» es una hora, no un momento del vídeo
+  ✓ sin minutos válidos, todo es texto
+  ✓ escribe los momentos con décimas si hace falta
+  ✓ volumen: suma de la semana
+  ✓ mejor carga y 1RM estimado de la semana (1 a RPE 10 = la carga)
+  ✓ el rango recorta las semanas
+  ✓ sin carga, solo repeticiones
+  ✓ tabla de récords: lo real a cada repetición y lo estimado con Epley
+
+Cargas sugeridas, objetivos de fuerza y tempo (v0.8)
+  ✓ llegó al tope del rango en todas sin pasarse: sube un salto (100 → 102,5)
+  ✓ se pasó del esfuerzo pautado: la misma carga
+  ✓ no completó el rango: la misma carga
+  ✓ sin datos comparables no propone nada (ejercicio nuevo o cambiado por otro)
+  ✓ semana de descarga: un 10 % menos, redondeado a su salto de carga
+  ✓ la meta es el 1RM estimado de la marca al fallo
+  ✓ progreso desde el punto de partida (solo cuenta su ejercicio)
+  ✓ previsión por la tendencia semanal: llega más tarde de la fecha
+  ✓ conseguido con la primera serie real que la iguala; sin punto de partida guardado, el de las 6 semanas previas
+  ✓ las series de antes de poner el objetivo no cuentan, aunque sean del mismo día
+  ✓ si su 1RM estimado ya lo permite, se avisa sin darlo por conseguido
+  ✓ sin series en las últimas 6 semanas: ni progreso actual ni previsión
+  ✓ una marca que no se puede estimar no da «ya lo permite»
+  ✓ sin ejercicio, objetivo manual
+  ✓ lee «3-1-1»: baja, pausa y sube
+  ✓ lee «31X0» (X = subida explosiva, cuenta 1 s)
+  ✓ rechaza lo que no es un tempo
+  ✓ el campo de tempo manda; si no, se busca en la variante
+  ✓ lo explica en una frase
+  ✓ sabe en qué repetición y fase va
+  ✓ salta las fases de 0 s
+
+Errores corregidos en la v0.9
+  ✓ el cronómetro de una sesión que pasa de la medianoche no vuelve a cero
+  ✓ retomarla al día siguiente sí empieza de cero
+  ✓ y una tanda de la mañana no cuenta para la de la tarde
+  ✓ el lunes, el check-in es el de la semana que acaba de terminar
+  ✓ el recordatorio del check-in sale de viernes a lunes (también el domingo)
+  ✓ los momentos del vídeo no pierden una décima por el redondeo
+  ✓ una serie con repeticiones decimales o kilos imposibles no se guarda (ni se queda en la cola)
+  ✓ Tu semana no dice «Semana completa» si falta una sesión de esa semana, aunque recuperase una atrasada
+  ✓ el CSV neutraliza lo que Excel tomaría por una fórmula
+
+v0.10: serie top + back-off
+  ✓ reconoce una pauta con serie top y back-off (al menos dos series)
+  ✓ el texto de la pauta: «1 × 4–6 + 3 × −10 %»
+  ✓ back-off con barra: un 10 % menos, a 2,5 kg
+  ✓ con mancuernas, a 2 kg; y redondea al salto más cercano
+  ✓ nunca menos de un salto, y sin top o sin % no hay back-off
+  ✓ la doble progresión mira solo la top: llegó a 6 @8 → sube la top a 102,5 (aunque las back-off no llegaran)
+  ✓ sin top + back-off, las series que no llegan sí frenan la subida
+  ✓ en la sesión, la back-off sale de la top propuesta y, en cuanto la hace, de lo que hizo de verdad
+  ✓ la siguiente back-off repite la anterior si ya la hizo (la top va aparte)
+  ✓ una serie de más tras top + back-off también es back-off (antes podía salir a la carga de la top)
+  ✓ si el redondeo se come el %, la back-off baja un salto: nunca queda igual que la top
+  ✓ con cargas tan pequeñas que no hay un salto por debajo, nunca iguala la top
+  ✓ sin repeticiones pautadas: «Top + 2 × −10 %»
+  ✓ de top + back-off a series iguales no se sugiere nada (lo que aguantó en la top no dice qué aguantan las cuatro)
+  ✓ y al coach se lo dice así, en vez de «Dentro del rango: que sume repeticiones»
+  ✓ con top + back-off las dos semanas, sube la top y lo explica por la top («en todas» no era verdad)
+  ✓ al escribir a mano: «8.000» son ocho mil (antes, 8 pasos), «2,5» y «2.5» dos y medio
+
+v0.10: hábitos
+  ✓ se cumple al llegar, al no pasarse o al marcarlo
+  ✓ el anillo se llena con lo apuntado frente al objetivo
+  ✓ texto del objetivo
+  ✓ texto de lo apuntado y salto de cada toque
+  ✓ esta semana: 5 de 6 días (el domingo aún no ha llegado)
+  ✓ hoy aún no llega a los pasos: la racha de días (5) no se rompe todavía
+  ✓ semanas seguidas llegando: la anterior sí (6 de 6), esta aún no (pero no rompe)
+  ✓ hoy, aún sin llegar, no cuenta: en los 7 días anteriores cumplió 6 de los 6 pedidos (100 %), con la media de los días apuntados
+  ✓ en cuanto lo cumple, hoy sí cuenta (y la ventana es de hoy hacia atrás)
+  ✓ por la mañana, sin apuntar hoy, una semana perfecta sigue al 100 % (antes salía 86 %)
+  ✓ el cumplimiento a 30 días cuenta solo desde que existe el hábito (y hoy, sin hacer, aún no)
+  ✓ agua en «L» o en «litros»: salta de 0,25 en 0,25 y admite decimales (antes, con «L», los botones no movían nada)
+  ✓ los pasos, sin decimales; el resto (raciones, horas…), con ellos
+  ✓ en el panel solo cuentan los hábitos con al menos una semana de vida
+
+v0.10: temporizador de intervalos
+  ✓ intervalos: preparación, trabajo y descanso, sin descanso tras la última ronda
+  ✓ EMOM 12: doce minutos; cada 2 min, seis rondas
+  ✓ Tabata: 8 × 20 s / 10 s
+  ✓ a los 45 s está en el primer descanso, con 55 s por delante
+  ✓ y al pasarse del total, ha terminado
+  ✓ lee «6 × 2 min fuerte con 2 min suave»
+  ✓ lee «8x30 s / 90 s» y «10x30/30»
+  ✓ lee EMOM, E2MOM, AMRAP y Tabata
+  ✓ un cardio continuo no es un intervalo
+  ✓ texto corto de la configuración
+  ✓ no confunde series, distancias ni lo que no sabe hacer con intervalos (8 casos)
+  ✓ y lee «8 x 1 min fuerte, 1 min suave», el 4 × 4 «a 90-95 % FCmax», «EMOM: 12» y «cada 90 s durante 12 min»
+  ✓ cada 1:30 durante 10 min se anuncia como lo que es: 6 rondas
+
+v0.10: plan de la semana
+  ✓ un día fuera de la semana (si el coach la movió) no cuenta
+  ✓ sábado sin nada previsto: «hoy descansas; mañana, Pierna A»
+  ✓ el domingo: «hoy toca Pierna A»
+  ✓ una sesión prevista para un día pasado y sin hacer se propone primero
+  ✓ sin plan, como siempre: la primera pendiente
+  ✓ «mañana», «el miércoles»
+  ✓ repartir: tres sesiones en lunes, miércoles y viernes
+  ✓ calendario .ics: hora local, aviso 30 min antes, texto escapado y líneas de 75 octetos como mucho
+  ✓ un nombre con emojis se parte entre líneas sin romper ninguno
+  ✓ los saltos de línea de Windows (\r\n) o sueltos (\r) no rompen el archivo
+
+v0.11: nutrición
+  ✓ el plan de cada día es la última versión que ya ha empezado (y se sabe cuál viene)
+  ✓ los días de descanso tienen sus kcal e hidratos; la proteína es la misma
+  ✓ sin contar no hay cifras; media semanal y kcal de los macros (4/4/9)
+  ✓ un día: «bien» con kcal a ±10 % y proteína ≥ 90 %, «cerca» a ±20 %; lo no apuntado no cuenta en contra
+  ✓ la semana: hoy va «en curso» y, como lo marcado incompleto, no entra en las medias
+  ✓ gasto adaptativo: come 2000 y pierde 0,27 kg a la semana → gasta 2300 (2300)
+  ✓ los días marcados como incompletos no cuentan (no falsean la media hacia abajo)
+  ✓ con pocos datos, no se inventa: dice lo que falta («5 días más con las kcal apuntadas y 2 pesadas más»)
+  ✓ y su evolución, semana a semana, para la gráfica
+  ✓ ajuste: baja como mucho 300 kcal de una vez, todo de hidratos (la proteína y la grasa no se tocan)
+  ✓ con días de descanso, los dos bajan o suben lo mismo
+  ✓ si el plan ya está a menos de 100 kcal de lo que toca, no se cambia nada
+  ✓ con un gasto poco fiable, esperar; sin ritmo en el plan, no hay ajuste
+  ✓ nunca propone bajar de 1200 kcal
+  ✓ y si se queda corto, sube
+  ✓ Mifflin-St Jeor: 10 × peso + 6,25 × altura − 5 × edad + 5 (hombres) o − 161 (mujeres)
+  ✓ plan de partida: mantenimiento × ritmo, proteína 2 g/kg en déficit, grasa 0,8 g/kg, el resto hidratos (1750 kcal)
+  ✓ en «kcal y proteína», sin hidratos ni grasa
+  ✓ panel: avisa si registra poco y si el peso se aleja del ritmo (más de 0,25 %/sem)
+  ✓ con un plan recién puesto (o sin plan), nada que avisar
+  ✓ textos: kcal y ritmo en español
+  ✓ el suelo de 1200 kcal nunca da la vuelta a un ajuste (antes, con el plan en 1150 y que tocaba bajar, proponía subir)
+  ✓ y al subir, también como mucho 300 de una vez (y lo dice)
+  ✓ si al bajar no caben 50 g de hidratos, pide revisar el plan (antes subía la grasa y las kcal)
+  ✓ con mucho peso, la proteína va por el peso de referencia (IMC 25) y siempre quedan 50 g de hidratos y 1200 kcal (1745: P160 H130 G65)
+  ✓ un día con muy pocas kcal parece a medias: ni cuenta ni se pinta como fallado
+  ✓ los días a medias (700 kcal) no hunden el gasto
+  ✓ con lo comido solo de los últimos días y el peso de cuatro semanas, no se calcula
+  ✓ sin una pesada de la última semana, tampoco
+  ✓ cuando el peso arrastra el ruido de un día al siguiente (agua), el margen es mayor (110 frente a 60)
+  ✓ panel: con signo menos de verdad y «en los últimos 7» días
+
+Notificaciones
+  ✓ las preferencias de entrada son las de la base y son válidas
+  ✓ las horas de la base («07:15:00») se leen en corto
+  ✓ como la base: mañana de 5 a 12, tarde de 12 a 23:30, «no molestar» completo y distinto, tipos conocidos
+  ✓ tipos del atleta (con el fin del descanso, v0.39, y las tareas, v0.48) y del coach (con las tareas hechas), sin repetir (salvo «Equipo», v0.43, que tienen los dos)
+  ✓ quitar las de las tareas (v0.48) es una preferencia válida
+  ✓ quitar las del equipo es una preferencia válida
+  ✓ la clave VAPID en base64url pasa a bytes
+  ✓ las claves del navegador, en base64url sin relleno
+  ✓ cada móvil u ordenador con un nombre reconocible
+  ✓ se sabe si se pueden activar: demo, sin configurar, iPhone sin instalar, navegador sin push o permiso bloqueado
+  ✓ un iPad que se presenta como Mac también es iOS
+  ✓ la hora de cada una: «hoy, 21:05», «ayer, 9:30», «mié 21 oct, 8:00»
+  ✓ siete preferencias por cuenta
+
+Cuestionario inicial
+  ✓ sin enfermedad ni síntomas, no hace falta valoración médica (haga ejercicio o no)
+  ✓ con enfermedad conocida sin síntomas: si ya entrena, valoración antes de la intensidad vigorosa; si no, antes de empezar
+  ✓ con síntomas: si entrena, parar y que le valoren; si no, valoración antes de empezar
+  ✓ sin las tres respuestas no hay recomendación
+  ✓ un mensaje para cada resultado (y el 112 si hay síntomas)
+  ✓ los nueve signos y síntomas de la ACSM y seis situaciones más (con la tensión alta, de la 120)
+  ✓ sin nada que revisar (o ya revisado), el panel no avisa
+  ✓ pero si lo de salud ya está guardado, avisa aunque aún no lo haya enviado (síntomas entrenando: lo primero del panel)
+  ✓ avisa de lo que hay que revisar, sin decir en el panel qué enfermedad o medicación es
+  ✓ resumen de una línea para la ficha
+  ✓ v0.20: sus objetivos, también en un cuestionario de antes (solo «objetivo»)
+  ✓ y en una línea: «Ganar fuerza y perder grasa»
+  ✓ al guardar varios: sin repetidos ni valores raros, y el primero como principal
+  ✓ el paso del objetivo cuenta con la lista
+  ✓ se guarda limpio: sin vacíos, sin repetidos, el detalle de la enfermedad solo si la hay y solo lo que viene
+  ✓ se sabe qué pasos tiene hechos
+
+Check-in a medida
+  ✓ sin elegir nada, se pregunta todo; si el coach elige, solo eso
+  ✓ las de ese atleta y las de todos, en orden; las archivadas solo si se piden
+  ✓ cada respuesta con la forma de su pregunta, como en la base
+  ✓ se guardan las contestadas, con los números de los campos como números (y dos decimales)
+  ✓ los números se leen como en el resto de la app («8.000» son ocho mil)
+  ✓ lo escrito que no vale se dice (no se pierde en silencio); lo vacío no es un error
+  ✓ cada respuesta, legible
+  ✓ la serie de una pregunta para su gráfica, de la más antigua a la última
+
+Líneas y ángulos sobre el vídeo
+  ✓ los grados del ángulo en el vértice (90, 0, 180; sin extremos, nada)
+  ✓ con la proporción real de la imagen (un vídeo apaisado no deforma el ángulo)
+  ✓ la forma exacta, como la base
+  ✓ se guarda en décimas y con 3 decimales, dentro de la imagen
+  ✓ el rectángulo de la imagen dentro del vídeo (con bandas a los lados si es vertical)
+  ✓ descrito en palabras
+
+Tu día
+  ✓ lo que toca hoy, en orden: cuestionario pedido, la sesión de hoy, hábitos a medias; nutrición y peso para luego; el check-in pendiente
+  ✓ con sus textos
+  ✓ con todo hecho, todo en verde y «Todo hecho»
+  ✓ sin consentimiento de salud, solo la sesión; un día sin sesión prevista es descanso
+  ✓ una sesión que se quedó atrás vuelve a tocar
+  ✓ el resumen cuenta lo que hay que hacer (el descanso no cuenta)
+  ✓ «Tu día»: lo pendiente arriba (en su orden) y lo hecho debajo
+  ✓ lo que se marca con la lista abierta no cambia de sitio (y lo nuevo va al final)
+
+Cardio (v0.17)
+  ✓ pautas válidas: modalidad y minutos o km, con esfuerzo y nota opcionales
+  ✓ y no válidas: sin minutos ni km, modalidad desconocida, decimales o ceros, esfuerzo fuera de 1–10, nota vacía, campos de más, textos en vez de números
+  ✓ lo hecho: modalidad y minutos enteros; km opcional y mayor que 0
+  ✓ del editor sale la pauta limpia (textos a números, nota recortada, sin claves vacías)
+  ✓ acepta la coma decimal en los kilómetros
+  ✓ todo vacío es «sin pauta», no un error
+  ✓ los errores dicen qué falta, en palabras
+  ✓ lo hecho se limpia igual: km a 0 es «sin km»; sin minutos no vale
+  ✓ la pauta en palabras
+  ✓ lo hecho en palabras, con el ritmo si hay km
+  ✓ en bici, el texto de lo hecho lleva km/h, no min/km
+  ✓ una «modalidad» que solo existe como propiedad heredada de los objetos no cuela
+  ✓ la misma regla para Progreso y «Tu semana»: el registro, o la duración de una sesión de cardio antigua; nunca una de fuerza sin registro ni una pendiente
+  ✓ ritmo en min/km al correr o andar y en km/h en bici y demás
+  ✓ el esfuerzo objetivo, con la prueba del habla
+  ✓ por semana: suma lo hecho (también en sesiones de fuerza con cardio al final y las de cardio antiguas solo con duración); una sesión de fuerza sin cardio no cuenta, ni lo pendiente, ni lo de fuera del rango
+
+Registro de errores: qué se apunta (v0.21)
+  ✓ un error de verdad se apunta con su mensaje, la pantalla, la pila y la versión
+  ✓ los de red, sin conexión, cancelados o ruido del navegador (y el del reproductor de vídeo del iPhone, v0.207), no
+  ✓ cada uno una vez por sesión, y como mucho 15
+
+Errores de la app: los avisos que se arreglan solos, aparte (v0.207)
+  ✓ los avisos de las notificaciones que se rehacen solas y el del reproductor del iPhone van aparte; un fallo de verdad (también de las notificaciones), en la lista
+  ✓ sin errores, nada
+  ✓ el mismo fallo con otros números cuenta como uno: cuántas veces, a cuántas personas y en qué versiones (con el mensaje más reciente)
+  ✓ y si es nuevo de la última versión (con una sola versión en la lista, no se sabe: no se marca)
+
+Una pantalla que no carga porque la app se actualizó con ella abierta (v0.207)
+  ✓ reconoce un trozo que no llega en Chrome, Safari y Firefox (y no otro error cualquiera)
+  ✓ con conexión, la app se recarga sola para entrar con la versión nueva, como mucho una vez cada 10 minutos (nunca en bucle)
+  ✓ sin conexión, con otro error o sin dónde apuntarlo, no se recarga
+
+Nivel y servicio (v0.22)
+  ✓ novato con kg en todo; intermedio con kg solo en los de prioridad alta; avanzado a RPE; sin nivel, libre
+  ✓ novato/intermedio: kg en los obligatorios y los muy importantes (multiarticulares complementarios), RPE en accesorios y prescindibles; los cuatro niveles en orden
+  ✓ sin nivel, el editor enseña todas las columnas
+  ✓ con nivel, solo las columnas que usa
+  ✓ pero nunca esconde una columna con algo puesto
+  ✓ el peso anterior es el de esa misma serie (sin peso, nada; series de más, el de la última que hizo)
+  ✓ con nutrición salvo que el coach diga lo contrario (una base sin la 018 sigue como siempre)
+  ✓ fichaCambiada: cualquier campo de la ficha (peso semanal incluido)
+
+Preparar las semanas siguientes (v0.23)
+  ✓ un salto por semana según el ejercicio: barra +2,5, mancuernas +2, máquina pesada +5
+  ✓ el RPE sube medio punto sin pasar de 10, y donde no hay kilos no aparecen
+  ✓ kilos iguales, RIR y repeticiones a mano (el RIR no baja de 0)
+  ✓ descarga: un 10 % menos de kilos al salto del ejercicio (60 → 55), una serie menos y RIR 1 más
+  ✓ nunca menos de una serie (dos con top + back-off) ni RPE por debajo de 5
+  ✓ lo que sube de kilos no sube además el RPE (60 kg @7 → 62,5 kg @7); con los kilos iguales, sí
+  ✓ la descarga nunca deja una carga ligera a 0 ni la baja más de un 20 % (2 → 2, 4 → 3,5; 100 → 90)
+  ✓ ni sube un RPE que ya era bajo
+  ✓ lo de antes («Duplicar» con kilos fijos) sigue igual
+
+Pauta serie a serie (v0.28)
+  ✓ el detalle se limpia (comas, vacíos) y lo que no vale no pasa
+  ✓ el resumen: series, reps mín–máx, los kilos de la mayoría y el RPE de la última
+  ✓ si todas cambian de kilos, los de la primera
+  ✓ pasar a serie a serie parte de lo pautado
+  ✓ en texto, y lo de cada serie para el atleta
+  ✓ preparar la siguiente: cada serie sube su salto (y su RPE se queda)
+  ✓ en descarga, una serie menos y cada una más ligera
+
+Control de cobros (v0.24)
+  ✓ sumar meses, con los meses cortos
+  ✓ el periodo acaba el día antes del mismo día del siguiente (20 jul trimestral → 19 oct)
+  ✓ lo que toca cobrar: precio al mes × meses del periodo
+  ✓ el siguiente cobro empieza justo después del último (o cuando empezó a pagar)
+  ✓ pagado hasta el 19 oct y debe 225 € (el periodo ya ha empezado)
+  ✓ cada estado: vence esta semana, periodo acabado sin el siguiente, retrasado, sin cobros, al día
+  ✓ los periodos cuentan siempre desde el día en que empezó a pagar (un 31 no se queda en 28: 31 ene → 28 feb → 31 mar)
+  ✓ un atleta nuevo con su primer cobro por llegar no sale «al día»; «vence esta semana» son 7 días
+  ✓ euros a la española: «1.308» son mil trescientos ocho, no 1,31
+  ✓ lo cobrado en un mes, por fecha de pago, en euros
+
+Comidas: recetas, recetario y menú (v0.26)
+  ✓ ingredientes escritos como en Notion: «60 g de avena», «2 huevos», «200ml leche», «- 30 gr de nueces»
+  ✓ también con la cantidad detrás, fracciones y sin cantidad («sal al gusto»); una línea vacía no es nada
+  ✓ sin unidad, el «de» del nombre se queda («3 tortillas de trigo»)
+  ✓ con un paréntesis tras la unidad («1 cda (10 ml) de salsa de soja»), el paréntesis pasa al final del nombre
+  ✓ varias líneas (o con punto y coma), hasta 40
+  ✓ al escalar, gramos de 5 en 5 (de 1 en 1 por debajo de 50) y unidades de media en media
+  ✓ el ingrediente en palabras, escalado y con el plural de la unidad
+  ✓ pasar los ingredientes a texto y volver a leerlos da lo mismo (para editar la receta)
+  ✓ la receta del formulario, limpia: tomas en su orden y sin inventadas, coma decimal, sin vacíos ni repetidas
+  ✓ sin nombre, con raciones, kcal o minutos imposibles: dice qué falta
+  ✓ avisa si las kcal no cuadran con los macros (4/4/9, más de un 10 %); sin macros, nada
+  ✓ los macros de una ración con el factor del atleta y las raciones
+  ✓ el recetario por toma: favoritas primero; una receta que ya no existe no sale
+  ✓ sus comidas del día: las cuatro de siempre si no ha elegido; siempre en orden
+  ✓ en el menú, una receta del recetario lleva sus macros ya con el factor
+  ✓ o lo que escriba (con las kcal si las sabe); vacío, nada
+  ✓ cambiar las raciones cambia sus macros en proporción (como mucho 10)
+  ✓ los totales del día (y solo lo comido)
+  ✓ el menú de la semana por día y toma (lo de otra semana no entra)
+  ✓ copiar una semana: las mismas comidas 7 días después, sin «hecho»
+  ✓ la lista de la compra suma los ingredientes (× factor × raciones ÷ raciones de la receta; lo que va por piezas, hacia arriba); lo escrito a mano va aparte, una vez
+  ✓ media cebolla y medio diente se compran enteros; las cucharadas, en ml (media cucharada, 7,5 ml: 8 ml)
+  ✓ y en texto, para copiarla
+  ✓ las recetas se siguen leyendo y guardando como siempre (la equivalencia, en el nombre): esto es solo para la lista
+  ✓ el AOVE en cda, cdas, cdta y ¾ cda, con sus ml escritos (10 + 15 + 7 + 5), en una línea: «AOVE: 37 ml» (37 ml)
+  ✓ sin ml escritos, la cucharada son 15 ml y la cucharadita 5 ml
+  ✓ lo escrito entre paréntesis se multiplica como lo demás (× 1,5 de factor × 3 raciones ÷ 2 de la receta: 22,5 ml; 4,5 huevos, que son 5, unos 225 g)
+  ✓ los huevos con y sin «cocidos» van juntos, en piezas y con su peso como pista: «Huevos M: 7 (≈ 350 g)» (Huevos M: 7 (≈ 350 g))
+  ✓ y lo de cada receta, para desplegarlo («en 3 recetas»)
+  ✓ las claras, aparte de los huevos enteros: 11 (≈ 365 g)
+  ✓ con unidades que no se suman (gramos y filetes), una sola línea con las dos: «Pechuga de pollo: 300 g + 2 filetes» (Pechuga de pollo: 300 g + 2 filetes); 0,12 kg de «pechugas» cuentan
+  ✓ el pollo picado no se junta con la pechuga (es otra compra)
+  ✓ el arroz basmati y el integral, cada uno en su línea
+  ✓ kg y g se suman (1 kg + 250 g: 1,25 kg)
+  ✓ lo que no lleva cantidad sale una vez, tal cual («Sal y pimienta al gusto», en 2 recetas); lo que no se entiende, también; «Guarnición:» es un título, no se compra
+  ✓ nada se pierde: 1955 g, 57 ml y 20 piezas entran y salen, grupo a grupo (24 líneas en 13)
+  ✓ «4 claras de huevo (132 g) + 1 huevo entero (50 g)» se parte en claras (4, unos 130 g: el peso, de 5 en 5) y huevo; «1 bote + medio de tomate» (la otra parte no se entiende) se queda como está
+  ✓ si alguna pieza no trae su peso, el peso no se adivina: «3», sin pista
+  ✓ la clave: sin acentos ni paréntesis, en singular, sin «al gusto» ni lo que no cambia la compra (cocido, fresco, troceado, en dados, a la plancha, la talla del huevo)
+  ✓ lo que sí cambia la compra se queda: picado, basmati, integral, redondo, desnatado, light, en lonchas, claras
+  ✓ el nombre en la lista, sin la equivalencia ni la cantidad de una receta («(1 patata pequeña)»), con sus notas («peso en crudo», «5% grasa»)
+  ✓ las secciones del súper por palabras: manda la que sale antes («caldo de pollo», despensa) y la más larga («mantequilla de cacahuete», «leche de coco»); si no, «Otros»
+  ✓ por secciones, en el orden del súper y sin las vacías
+  ✓ el texto para copiar, con los totales y por secciones:
+Compra
+
+Proteínas:
+☐ Huevos M: 3 (≈ 150 g)
+
+Despensa:
+☐ AOVE: 15 ml
+
+Otros:
+☐ Hielo
+  ✓ sin nada, nada
+  ✓ días sin merienda: qué recetas valen ese día (la versión del día, no las dos) y qué comidas se ven (la merienda, solo si ya tenía algo apuntado)
+  ✓ servicio: entrenamiento, completo o solo nutrición
+  ✓ a quien solo le llevas la nutrición, ningún aviso de entrenamiento (sí el de las recetas que pide cambiar)
+  ✓ a los demás, como siempre
+  ✓ «Tu día» con su menú de hoy
+Variantes de material (v0.30)
+  ✓ reconoce el material que nombra un texto (sin tildes ni mayúsculas)
+  ✓ con mancuernas y variante «En máquina»: lo avisa y propone la alternativa en máquina
+  ✓ sin alternativas apuntadas, propone el del mismo movimiento (press inclinado), no uno que solo comparte «remo»
+  ✓ si la variante deja elegir, no avisa
+  ✓ si el ejercicio no dice material, o la variante es del mismo, no avisa
+  ✓ el press banca es con barra aunque no lo diga
+  ✓ la barra de una polea (barra en V, recta) o de un multipower no es la barra libre
+  ✓ una goma con barra es resistencia añadida; en lugar de una polea, sí cambia el ejercicio
+  ✓ «…, o en máquina» es una opción; «con mancuernas o en máquina» en un press banca no; «sin máquina» no nombra la máquina
+  ✓ sin alternativas, no propone otro movimiento solo por compartir la primera palabra
+  ✓ al cambiar de ejercicio, la variante que solo decía el material se quita
+  ✓ equivalentes para el desplegable: sus alternativas y quien lo tiene como alternativa
+
+Moverse por la programación con el teclado (v0.34)
+  ✓ Intro o ↓ en los kilos de una serie: los kilos de la serie de debajo
+  ✓ de la última serie, a los kilos del ejercicio siguiente (saltando la fila que no tiene kilos)
+  ✓ las reps de una serie se corresponden con las reps mín./máx. de una pauta de series iguales
+  ✓ si no hay casilla de esa columna más allá, no se mueve
+  ✓ ← → van a la casilla de al lado dentro de la fila
+
+La comunidad del equipo (v0.43)
+  ✓ el nombre de entrada en el equipo: nombre e inicial del apellido
+  ✓ el nombre, de 2 a 40 letras y con algo visible (como la base)
+  ✓ un reto está en marcha de su primer a su último día (los dos incluidos)
+  ✓ y dice cuánto le queda
+  ✓ el ranking, por la proporción de lo previsto que lleva hecho (y luego por sesiones)
+  ✓ quién ha reaccionado, en corto
+  ✓ las tres reacciones, con las claves de la base
+  ✓ los récords de la tarjeta, como la base: 40 kg tras 100 no; más repeticiones sin carga sí; la primera vez no; lo de después no cuenta
+
+Las mejoras de la comunidad (v0.47)
+  ✓ el podio respeta los empates del ranking (1, 1, 3)
+  ✓ la racha, en palabras
+  ✓ la mención que se está escribiendo (no un correo, ni lo que ya acabó)
+  ✓ propone por el principio de cualquier palabra, sin tildes, sin uno mismo y el coach primero
+  ✓ elegir a alguien pone «@Nombre » y deja el cursor detrás
+  ✓ solo van las menciones que siguen en el texto (sin repetir)
+  ✓ como mucho 5
+  ✓ «@Nombre» resaltado solo para quien está mencionado de verdad
+  ✓ una encuesta, cerrada solo tras su cierre
+  ✓ los resultados: cuántos, % que suman 100, mi voto y quién (un voto raro no cuenta)
+  ✓ sin votos, 0 %
+  ✓ una encuesta, como la base: pregunta, de 2 a 4 opciones distintas y el cierre en el futuro
+  ✓ un reto conseguido, como la base (individual, de equipo; no el que acabó antes de entrar)
+  ✓ los filtros del muro
+  ✓ el día en Madrid, como la base (invierno y verano), sea cual sea la zona del navegador
+
+v0.48: tareas del coach
+  ✓ cuatro tipos: foto de progreso, peso o medidas, vídeo de técnica y texto (como la base)
+  ✓ limpia el título, quita un detalle vacío y el ejercicio de lo que no es un vídeo
+  ✓ rechaza un vídeo sin ejercicio, un tipo inventado, un título invisible o largo y una fecha mal escrita
+  ✓ la respuesta del atleta: vacía es ninguna; como mucho 500 letras
+  ✓ cada tarea, pendiente (hoy), atrasada, próxima o hecha
+  ✓ las atrasadas, sin agobiar: «Desde ayer», «Desde el lun», «Desde el 20 oct»
+  ✓ «Tu día»: las que ya tocan (la más antigua primero) y las hechas hoy; ni las de otro día hechas ni las que aún no tocan
+  ✓ el coach ve cuántas hay de cada y cuántas hechas faltan por revisar
+  ✓ salen en «Tu día» con su tipo y desde cuándo, las hechas hoy como hechas
+
+v0.48: ¿dónde entrenas hoy? (material de cada ejercicio)
+  ✓ el material de cada ejercicio sale de su nombre (con su banco o su rack)
+  ✓ si el nombre da a elegir, vale cualquiera
+  ✓ la barra de una polea no es la barra libre; sin material, nada; si no se sabe, null (no se toca)
+  ✓ se puede con el material de casa o no; lo que no se sabe, se deja
+  ✓ cambia por la primera alternativa del coach que se puede hacer; sin ninguna, se queda y se avisa; no toca lo que ya se puede, lo que tiene series ni lo cambiado a mano (ni usa alternativas desactivadas)
+  ✓ y lo dice en una línea
+
+v0.48: entrenador por voz, enlaces y hora de Madrid
+  ✓ la frase de la serie siguiente (con decimales a la española y «Última serie»)
+  ✓ la cuenta de los últimos segundos
+  ✓ la voz de España si la hay
+  ✓ el vídeo de YouTube de un enlace (watch, youtu.be, shorts); nada de otros sitios ni ids raros
+  ✓ el texto en trozos (sin la puntuación del final) y la miniatura de i.ytimg.com
+  ✓ el instante de un día y una hora de Madrid, en invierno y en verano
+  ✓ «lun 2 nov, 8:00»
+
+v0.48: tu mes, tu bloque, comparar check-ins y el panel de negocio
+  ✓ el mes que se resume es el anterior al de hoy en Madrid (el día 1 ya sale octubre)
+  ✓ octubre: sesiones hechas en el mes (5) frente a las previstas de sus semanas (8: las semanas cuentan para el mes de su jueves) y días entrenados (5)
+  ✓ series, tonelaje, récords del mes y el cardio (km y minutos)
+  ✓ la mejor racha de semanas completas del mes (2) y cuántas completas (3)
+  ✓ hábitos (desde que existe el hábito) y nutrición del mes, frente a su plan
+  ✓ sin consentimiento de salud, sin hábitos ni nutrición; un mes sin nada, vacío
+  ✓ el calendario del mes: semanas de lunes a domingo, con los días entrenados
+  ✓ la imagen para compartir no lleva hábitos, nutrición, peso ni medidas
+  ✓ el bloque entero: hechas, la actual y las por publicar (sin nada de lo que llevan)
+  ✓ de los obligatorios, lo pautado (también serie a serie) y lo hecho cada semana (lo hecho con otro ejercicio no cuenta)
+  ✓ comparar dos check-ins: en orden, el peso y las medidas de esas semanas (o de 3 días alrededor) con su diferencia y cada respuesta
+  ✓ y las fotos de esos días; lo que no hay, no sale
+  ✓ atletas activos por servicio y por lo que les llevas, y lo que pagan al mes
+  ✓ cobrado y previsto de los últimos 12 meses (por fecha de pago y por periodo)
+  ✓ altas y bajas por mes (las bajas sin fecha, aparte)
+  ✓ lo que renueva en 30 días (el cobro apuntado o el final del periodo, con su importe) y la constancia media del equipo
+  ✓ los euros a la española («1.308 €») o tapados
+
+v0.49: resumen de un ejercicio plegado
+  ✓ mismas series: «3 × 6 @ 42,5 kg»
+  ✓ mismos kilos, repeticiones distintas: «6-6-5 @ 40 kg»
+  ✓ top y back-off: «3 series, hasta 42,5 kg»
+  ✓ sin carga: «2 × 12» o «10-8 reps»
+  ✓ sin series, nada
+
+v0.49: comparación con la última vez que hizo la sesión
+  ✓ compara con la anterior del mismo nombre (sin contarse a sí misma)
+  ✓ «+120 kg de tonelaje que la última vez»
+  ✓ también cuando baja o se queda igual
+  ✓ la primera vez no hay comparación
+  ✓ no cuenta las de después ni las que no tienen series
+  ✓ el nombre se compara sin tildes ni mayúsculas
+
+v0.49: escala y récords de las gráficas
+  ✓ márgenes del 15 % y dos guías redondeadas (77–103, 82,98)
+  ✓ con rangoMin, el eje abarca como poco eso (2000 → 2080 kcal no es una montaña)
+  ✓ un valor repetido no deja el eje sin alto
+  ✓ sin datos, una escala vacía
+  ✓ el dedo elige el punto más cercano
+  ✓ récords: los que superan a todos los anteriores (igualar no cuenta; el primero tampoco)
+
+v0.49: calendario de constancia (16 semanas)
+  ✓ 16 columnas de lunes a domingo, la última la de hoy
+  ✓ nivel 0, 1 o 2+ por sesiones hechas ese día, con lo que se hizo
+  ✓ lo de antes de las 16 semanas no cuenta (2 días, 3 sesiones)
+  ✓ los días que aún no han llegado van aparte (nivel -1)
+  ✓ meses en la columna donde empiezan (jul@0 ago@3 sep@8 oct@12)
+  ✓ el primer mes se quita si el siguiente va justo detrás (no cabrían)
+
+v0.49: panel del coach (franja y minigráficas)
+  ✓ sin activar o de baja: gris
+  ✓ quedándose atrás (sin entrenar, poco cumplimiento) o algo grave: rojo
+  ✓ necesita atención (los mismos avisos que el filtro del panel): ámbar
+  ✓ solo avisos informativos: verde
+  ✓ peso: la media de cada semana de las 8 últimas (sin las de fuera ni las futuras)
+  ✓ sesiones: hechas de las programadas en cada una de las 6 últimas semanas
+  ✓ la línea de la minigráfica, de izquierda a derecha
+  ✓ el trazo suave pasa por cada punto, con un tramo por cada par
+  ✓ y no inventa picos ni valles: entre dos puntos se queda entre sus valores (y entre dos iguales, recto)
+  ✓ con uno o dos puntos, una recta; sin puntos, nada; y un punto sin valor no rompe el trazo
+  ✓ la minigráfica suave empieza y acaba donde la quebrada, da su último punto y aguanta sin datos o con dos iguales
+
+v0.49: grupos del chat
+  ✓ seguidos y con menos de 5 minutos entre uno y otro: un grupo (solo el último lleva pico y hora)
+  ✓ más de 5 minutos o cambio de persona: grupo nuevo
+  ✓ los programados y los que llevan etiqueta van solos
+  ✓ el cambio de día corta el grupo
+
+v0.49: colores de acento (contraste AA en claro, oscuro y negro puro)
+  ✓ (color) once acentos (con Océano, Lima, Orquídea, Abeto y Granada), el morado FBE el primero y de serie
+  ✓ el contraste WCAG (21:1 negro sobre blanco, simétrico)
+  ✓ Morado FBE en claro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 5.71:1)
+  ✓ Morado FBE en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.37:1)
+  ✓ Morado FBE en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.37:1)
+  ✓ Morado FBE: válido como texto, en botones y en la tarjeta del día
+  ✓ Azul en claro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.07:1)
+  ✓ Azul en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.55:1)
+  ✓ Azul en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.55:1)
+  ✓ Azul: válido como texto, en botones y en la tarjeta del día
+  ✓ Verde pino en claro: todo ≥ 4,5:1 (el peor, acento sobre tiza: 6.19:1)
+  ✓ Verde pino en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.72:1)
+  ✓ Verde pino en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.72:1)
+  ✓ Verde pino: válido como texto, en botones y en la tarjeta del día
+  ✓ Frambuesa en claro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 5.69:1)
+  ✓ Frambuesa en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.15:1)
+  ✓ Frambuesa en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.15:1)
+  ✓ Frambuesa: válido como texto, en botones y en la tarjeta del día
+  ✓ Cobre en claro: todo ≥ 4,5:1 (el peor, acento sobre tiza: 6.21:1)
+  ✓ Cobre en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.3:1)
+  ✓ Cobre en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.3:1)
+  ✓ Cobre: válido como texto, en botones y en la tarjeta del día
+  ✓ Orquídea en claro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 5.66:1)
+  ✓ Orquídea en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.2:1)
+  ✓ Orquídea en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.2:1)
+  ✓ Orquídea: válido como texto, en botones y en la tarjeta del día
+  ✓ Océano en claro: todo ≥ 4,5:1 (el peor, acento sobre tiza: 5.72:1)
+  ✓ Océano en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 8.23:1)
+  ✓ Océano en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 8.23:1)
+  ✓ Océano: válido como texto, en botones y en la tarjeta del día
+  ✓ Lima en claro: todo ≥ 4,5:1 (el peor, acento sobre tiza: 5.66:1)
+  ✓ Lima en oscuro: todo ≥ 4,5:1 (el peor, tarjeta del día (texto 2): 8.41:1)
+  ✓ Lima en oled: todo ≥ 4,5:1 (el peor, tarjeta del día (texto 2): 8.41:1)
+  ✓ Lima: válido como texto, en botones y en la tarjeta del día
+  ✓ Abeto en claro: todo ≥ 4,5:1 (el peor, acento sobre tiza: 6.67:1)
+  ✓ Abeto en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.81:1)
+  ✓ Abeto en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.81:1)
+  ✓ Abeto: válido como texto, en botones y en la tarjeta del día
+  ✓ Granada en claro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 6.97:1)
+  ✓ Granada en oscuro: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 7.31:1)
+  ✓ Granada en oled: todo ≥ 4,5:1 (el peor, acento sobre su fondo suave: 7.31:1)
+  ✓ Granada: válido como texto, en botones y en la tarjeta del día
+  ✓ Grafito en claro: todo ≥ 4,5:1 (el peor, acento sobre tiza: 9.42:1)
+  ✓ Grafito en oscuro: todo ≥ 4,5:1 (el peor, tarjeta del día (texto 2): 8.56:1)
+  ✓ Grafito en oled: todo ≥ 4,5:1 (el peor, tarjeta del día (texto 2): 8.56:1)
+  ✓ Grafito: válido como texto, en botones y en la tarjeta del día
+  ✓ el CSS de un acento: claro, oscuro del sistema y oscuro elegido (el morado no necesita nada)
+  ✓ un acento que no existe se queda en el morado
+
+v0.49 (revisión): ajustes guardados, series pautadas y el calendario
+  ✓ quien apagó la vibración en la v0.48 la tiene apagada también al tocar (y quien la tenía, encendida)
+  ✓ lo elegido después en «Vibración al tocar» manda
+  ✓ sin nada guardado, encendida
+  ✓ un tema, un acento o un negro puro que no son de los que hay vuelven a los de serie
+  ✓ una serie de más («Añadir serie») no completa el ejercicio
+  ✓ completo con las pautadas (con o sin de más); sin series pautadas, nunca
+  ✓ calendario con Morado FBE: el día con una sesión se distingue del vacío ≥ 3:1 (3.65 / 3.5 / 3.69)
+  ✓ calendario con Azul: el día con una sesión se distingue del vacío ≥ 3:1 (3.82 / 3.61 / 3.8)
+  ✓ calendario con Verde pino: el día con una sesión se distingue del vacío ≥ 3:1 (3.76 / 3.73 / 3.95)
+  ✓ calendario con Frambuesa: el día con una sesión se distingue del vacío ≥ 3:1 (3.96 / 3.37 / 3.53)
+  ✓ calendario con Cobre: el día con una sesión se distingue del vacío ≥ 3:1 (3.84 / 3.46 / 3.61)
+  ✓ calendario con Orquídea: el día con una sesión se distingue del vacío ≥ 3:1 (3.68 / 3.43 / 3.58)
+  ✓ calendario con Océano: el día con una sesión se distingue del vacío ≥ 3:1 (3.57 / 4.32 / 4.64)
+  ✓ calendario con Lima: el día con una sesión se distingue del vacío ≥ 3:1 (3.46 / 5.03 / 5.33)
+  ✓ calendario con Abeto: el día con una sesión se distingue del vacío ≥ 3:1 (3.96 / 3.74 / 3.98)
+  ✓ calendario con Granada: el día con una sesión se distingue del vacío ≥ 3:1 (4.43 / 3.87 / 4.07)
+  ✓ calendario con Grafito: el día con una sesión se distingue del vacío ≥ 3:1 (4.81 / 5.54 / 5.98)
+  ✓ estilos.css usa esas mismas mezclas (75, 65, 65 %)
+  ✓ las vibraciones son cortas (un toque al marcar, menos de 300 ms en total al batir un récord)
+
+v0.50: Hoy según el día
+  ✓ sin bloque o sin semana publicada: espera a tu coach
+  ✓ con una sesión prevista para hoy: entreno (la de hoy)
+  ✓ con plan y nada hoy: descanso, con lo siguiente y su día
+  ✓ hecha hoy y nada más previsto hoy: la celebración y lo siguiente
+  ✓ sin plan, lo siguiente es la primera pendiente (cuando quiera)
+  ✓ dos previstas para hoy y una hecha: la segunda sigue tocando
+  ✓ todas hechas: semana completa (aunque la última sea de hoy)
+  ✓ una semana publicada sin sesiones: descanso, sin nada después
+  ✓ hecha hoy con una sesión atrasada: lo siguiente es la atrasada (con su día), no la que viene
+  ✓ una semana que aún no ha empezado no es descanso: enseña la primera
+  ✓ una idea para el descanso, distinta cada día y la misma todo el día (también antes de 2026)
+  ✓ (imágenes, tanda 8) el descanso lleva la escena de su idea; las ideas son 8
+  ✓ «¡Sesión hecha!»: cuatro escenas, una distinta cada día
+  ✓ la semana completa: tres escenas, una cada semana (de lunes a domingo); el día de entreno, ninguna (lleva su dibujo)
+
+v0.50: pictogramas por patrón de movimiento
+  ✓ por el nombre, sin tildes ni mayúsculas: 45 ejercicios en su patrón
+  ✓ lo más concreto antes: «curl femoral» es de pierna, «remo ergómetro» es cardio y «press pallof», core
+  ✓ sin pista en el nombre: por el grupo principal y el tipo de la biblioteca
+  ✓ «cinta» como accesorio de polea no es cardio (solo «cinta de correr», «en cinta»…)
+  ✓ la página de Notion solo se enlaza si es https
+  ✓ sin nombre que diga nada ni grupos: «otro»
+  ✓ doce patrones, cada uno con su nombre
+  ✓ cada patrón tiene su pictograma, decorativo (aria-hidden)
+
+v0.50: las tarjetas de Semana (minutos y músculos)
+  ✓ minutos de las series y sus descansos (90 s si no lo pone), redondeados a 5 (20)
+  ✓ los músculos que más trabaja (principal 1, secundarios 0,5) y los patrones en su orden (biceps,espalda,pectoral)
+  ✓ en una superserie, el descanso al acabar cada ronda (3 × 80 s + 3 × 90 s = 8,5 min → 10)
+  ✓ sin ejercicios (o con 0 series), nada
+  ✓ como mucho los n que se piden
+  ✓ los pictogramas, sin repetir y como mucho 4
+
+v0.50: la evolución de un récord
+  ✓ su mejor 1RM estimado en cada día que subió (el primero, su punto de partida; el día que no subió, nada)
+  ✓ cada vez que lo batió, de la más reciente a la más antigua (los mismos récords que la vitrina)
+  ✓ sin carga, las repeticiones
+  ✓ sin series de ese ejercicio, vacía
+  ✓ «Nuevo»: batido hace menos de 30 días
+
+v0.50: la bandeja por atletas
+  ✓ cada atleta con lo suyo (en su orden), primero quien más tiene; a igualdad, por nombre; lo del equipo, al final
+  ✓ y de qué («2 sesiones, 1 vídeo»)
+  ✓ bandeja vacía, sin grupos
+  ✓ deslizar cuenta con más de un 35 % del ancho (o 96 px), claramente en horizontal y a la derecha
+  ✓ la duración de un vídeo: «0:08», «1:05»
+
+v0.50: un día de nutrición
+  ✓ sin apuntar: todo por comer, los tres anillos vacíos
+  ✓ lo comido, lo que queda y cada macro frente a su objetivo
+  ✓ pasarse se dice (y a ±10 %, en objetivo)
+  ✓ el anillo no pasa de 1,5 vueltas; con solo kcal y proteína, un anillo
+  ✓ sin objetivo de kcal, nada
+  ✓ los macros en claro: cada color, al menos 3:1 sobre todas sus superficies (el peor, 3.23:1); entre sí, distinto tono y con su nombre
+  ✓ los macros en oscuro: cada color, al menos 3:1 sobre todas sus superficies (el peor, 6.72:1); entre sí, distinto tono y con su nombre
+  ✓ los macros en oled: cada color, al menos 3:1 sobre todas sus superficies (el peor, 7.54:1); entre sí, distinto tono y con su nombre
+  ✓ estilos.css usa esos mismos colores (claro y los dos oscuros)
+
+v0.50: perfil, tamaño de la letra y lo que se queda en el móvil
+  ✓ semanas completas en total (no la racha): las del mismo lunes se suman y la de esta semana cuenta si ya está completa
+  ✓ sin semanas, o solo futuras, ninguna
+  ✓ tres tamaños de letra (100 %, 112,5 % y 125 %), el normal de serie
+  ✓ un tamaño que no es de los tres vuelve al normal
+  ✓ el texto va en rem: solo los textos de dentro de las gráficas (SVG) siguen en px (11 reglas; la barra de abajo, en rem con un tope)
+  ✓ el tamaño elegido cambia la raíz
+  ✓ «Lo que se queda en tu móvil» dice también el tamaño de la letra (sin cambiar la versión de la política)
+  ✓ las ilustraciones: una por estado vacío y por día de Hoy, sin colores escritos (los pone el tema)
+
+v0.51: tipografía y vidrio
+  ✓ la escala tipográfica está en tokens: display, título, titular, cuerpo, pie y cifras, con el ancho expandido (títulos) y el condensado (cifras)
+  ✓ los títulos de pantalla y la tarjeta del día usan la escala (expandidos) y las cifras grandes, el marcador (condensadas)
+  ✓ sobre el vidrio, el texto pasa AA en el peor caso (negro detrás en claro, blanco en oscuro) con los once acentos 
+  ✓ en las hojas también tinta-3 (por eso tapan más); en las barras, no
+  ✓ estilos.css usa esas mismas transparencias (claro, los dos oscuros y los dos negro puro)
+  ✓ con «reducir transparencia», «más contraste» o sin backdrop-filter, superficies opacas
+
+v0.51: los diales de Hoy
+  ✓ constancia: 2 de 3 sesiones, «Te queda 1»
+  ✓ completa con todas; sin sesiones, vacía
+  ✓ carga: igual que lo que suele llevar a estas alturas de la semana, «En tu media» (la aguja en el centro)
+  ✓ por encima con una sesión de más; sin nada aún, por debajo
+  ✓ un lunes se compara con lo de los lunes (no con la semana entera)
+  ✓ si otras semanas a estas alturas no llevaba nada y hoy tampoco, va como siempre
+  ✓ con menos de dos semanas con carga (o sesiones sin esfuerzo), sin media
+  ✓ la banda «En tu media», de 0,8 a 1,3 veces lo habitual
+  ✓ cómo llegas: solo lo contestado hoy (una sesión hecha hoy, una con series de hoy o la contestada hoy en este móvil); lo de ayer, no
+  ✓ la misma regla para el dial y la sesión: lo guardado sin hora de otro día no cuenta como de hoy (la sesión vuelve a preguntar)
+  ✓ desde Hoy solo se contesta para la sesión prevista para hoy (o una con series de hoy); nunca de baja
+  ✓ series de hoy, en hora de Madrid
+  ✓ con lo contestado: «Día flojo», 6 de 9, y cada respuesta
+  ✓ sin contestar (o a medias), lo pide
+  ✓ el dial: 270° abierto por abajo; a la mitad, arriba del todo
+
+v0.51: los anillos de la semana
+  ✓ sesiones (cerrado), hábitos (12 de 14 días: lo de más de un hábito no tapa lo que falta de otro) y check-in (cerrado)
+  ✓ con un solo hábito, en días (v0.210: con varios, «veces»)
+  ✓ sin hábitos ni check-in, solo el de las sesiones; sin sesiones, nunca cerrado
+  ✓ celebra los que se han cerrado
+  ✓ una vez por anillo y semana (la semana que viene, otra vez)
+  ✓ lo guardado raro no rompe nada
+
+v0.51: medallas, tramos, equipo y comunidad
+  ✓ los cuatro niveles son bronce, plata, oro y diamante, cada uno con su canto (se distinguen sin el color)
+  ✓ un tramo por ejercicio y uno por superserie; las series de más no cuentan; el de la serie que toca, resaltado
+  ✓ hoy en tu equipo: 2 de 5 activos entrenaron (una serie o una sesión de cardio), y 2 sin actividad ≥ 7 días (los de solo nutrición y de baja no cuentan) {"activos":5,"entrenaron":2,"entrenaronIds":["a","b"],"inactivos":["c","d"]}
+  ✓ el resumen del panel trae la última sesión terminada (nunca una con fecha futura)
+  ✓ el aro: solo quien ha compartido un entreno hoy (hora de Madrid) que se ve en el muro
+
+v0.51: la portada de la sesión y las tarjetas para compartir
+  ✓ el dibujo sale del nombre: la misma sesión, el mismo dibujo; otra, otro
+  ✓ cardio con ondas y movilidad con órbitas
+  ✓ solo geometría finita y tonos del tema (sin colores escritos)
+  ✓ semilla y números aleatorios repetibles, entre 0 y 1
+  ✓ «Cifras»: duración, series, tonelaje y récords
+  ✓ «Mínima»: los récords si hay; si no, el tonelaje (o lo que haya)
+  ✓ ninguna lleva peso corporal, nutrición ni esfuerzo
+  ✓ la foto se encaja sin deformarse (las verticales, algo por encima del centro)
+  ✓ siete plantillas: Cifras, Mínima, Con tu foto, Sin fondo (C139), Póster, Lista y Récord
+  ✓ «Lo que se queda en tu móvil» dice que la foto de la tarjeta no se sube (sin cambiar la versión de la política)
+
+v0.52: el muelle de las hojas
+  ✓ crítico (ζ = 1): baja sin pasarse nunca del tope y llega
+  ✓ subamortiguado (ζ < 1): se pasa un poco y vuelve
+  ✓ sobreamortiguado: llega despacio y sin pasarse
+  ✓ con velocidad al soltar, sigue el impulso antes de volver (la velocidad inicial es la del dedo)
+  ✓ la velocidad es la derivada de la posición (sub y crítico)
+  ✓ fotogramas cada 1/60 s hasta asentarse (433 ms, se pasa como mucho 3 px de 500)
+  ✓ las constantes: al soltar, un poco subamortiguado (ζ 0,86); al abrir, crítico
+  ✓ proyecta adónde iría con la deceleración de iOS (1000 px/s → ~199 px más)
+  ✓ la velocidad al soltar: la pendiente de los últimos 100 ms (no la de todo el gesto)
+  ✓ la goma: por encima del tope se mueve menos que el dedo, cada vez menos, y nunca más que su tamaño
+  ✓ al arrastrar, 1:1 hacia abajo y con goma hacia arriba
+  ✓ topes: completa, media (55 % de la pantalla, solo en las hojas largas que la piden) y cerrada
+  ✓ al soltar, el tope más cercano a donde iría: un tirón hacia abajo baja a media (o cierra si es fuerte) y hacia arriba sube a completa
+  ✓ sin tope medio: como antes, se cierra al pasar la mitad o con un gesto rápido hacia abajo
+
+v0.52: «Sesión en curso»
+  ✓ con series hechas: el nombre, el ejercicio y el descanso que queda (1:20 de 2:00)
+  ✓ sin series, de hace más de 4 horas o mal guardada: no hay píldora
+  ✓ al acabar el descanso, «¡Vamos!» unos segundos y luego sin descanso
+  ✓ se anuncia al empezar y al acabar el descanso, nunca cada segundo
+  ✓ el nombre de la píldora no cambia con cada segundo (sin la cuenta)
+  ✓ la píldora no lleva peso, salud ni nutrición
+
+v0.52: la racha y sus hitos
+  ✓ hitos a las 4, 8, 12, 26 y 52 semanas
+  ✓ la próxima meta y la barra (del hito anterior al siguiente; pasadas las 52, de 52 en 52)
+  ✓ se celebra el hito más alto alcanzado, una sola vez (llegar a 9 de golpe celebra el de 8)
+  ✓ al celebrar uno, quedan vistos él y los de debajo (y nada raro de lo guardado)
+  ✓ el calendario: completas, sin completar, sin nada programado y la de ahora en curso (sin_plan, completa, incompleta, completa, completa, en_curso)
+
+v0.52: destacados de Progreso
+  ✓ tonelaje: esta semana frente a la media de las 4 anteriores hasta el mismo día («Esta semana llevas un 15 % más de tonelaje que tu media de las 4 anteriores a estas alturas.»)
+  ✓ tonelaje: no sale si sube menos de un 10 % ni sin 3 semanas con que comparar
+  ✓ tonelaje: tampoco si es más del triple (un dato raro, no una tendencia)
+  ✓ fuerza: el 1RM estimado de 6 semanas, en kilos redondeados a medio kilo («Tu press banca estimado ha subido 3 kg en 5 semanas.»)
+  ✓ fuerza: con menos de 2,5 kg (o con solo dos semanas, como la sentadilla) no sale
+  ✓ racha: desde 3 semanas completas seguidas, con las 8 últimas semanas pintadas
+  ✓ constancia del bloque: solo si las 3 últimas semanas son lo mejor del bloque (≥ 90 %) y mejor que antes (todo al 100 % desde el principio no es «su mejor momento»)
+  ✓ récords: en al menos 2 ejercicios en 14 días (batir dos veces el mismo es uno) («Has batido récords en press banca y en sentadilla en las 2 últimas semanas.»)
+  ✓ como mucho 4, los más fuertes primero (records, racha, bloque, fuerza); sin datos, ninguno
+  ✓ los destacados solo hablan de entrenamiento (nada de peso, salud ni nutrición)
+  ✓ el tonelaje por semana (carga × repeticiones; las series sin repeticiones no cuentan)
+
+v0.52: gráficas con rango y cuentakilómetros
+  ✓ 1M, 3M, 6M y Todo
+  ✓ por semanas, la semana empezada hace un mes cuenta entera
+  ✓ si el rango preferido no tiene 2 puntos, el siguiente que los tenga
+  ✓ remuestrear una línea a n puntos repartidos por igual (interpolando)
+  ✓ la mezcla de dos trazos: de uno al otro sin saltos
+  ✓ el trazo, el área y la curva de salida
+  ✓ el punto elegido de una gráfica solo vale si existe (elegido el último y pasando a un rango con menos puntos, ninguno)
+  ✓ el cuentakilómetros alinea las cifras por la derecha (las unidades con las unidades); la coma no rueda
+
+v0.52: carné, confeti y respiración
+  ✓ el carné: nombre, nivel, bloque, desde cuándo y un número estable
+  ✓ y nada más: ni peso, ni objetivo, ni salud ni nutrición
+  ✓ la imagen para compartir no lleva el bloque (su nombre lo escribe el coach y podría decir algo de salud)
+  ✓ sin datos, lo que se sabe
+  ✓ la inclinación con el dedo: ±8° como mucho, y el brillo donde está el dedo
+  ✓ con el móvil: respecto a como se tenía, y con tope
+  ✓ el confeti: menos partículas en móviles modestos y el lienzo a 2× como mucho
+  ✓ salen en abanico, las frena el aire y caen con la gravedad
+  ✓ un salto de tiempo enorme (el móvil se congela) no las dispara; se desvanece y acaba a los 2,5 s
+  ✓ respirar: 4 s inspirando (el círculo crece) y 6 s soltando (encoge), contados desde que empieza el descanso
+  ✓ el retraso de la animación la acompasa con la cuenta atrás
+  ✓ elemento compartido: un nombre nunca va en dos elementos (el segundo se descarta), y solo los nombres previstos
+  ✓ solo se transforma si el origen se ve en la pantalla
+
+v0.52: preferencias del móvil sin almacenamiento
+  ✓ si el navegador no deja guardar, lo guardado (un hito celebrado) se recuerda mientras la app está abierta: no se repite
+  ✓ con almacenamiento, en el almacenamiento
+
+v0.52: CSS, ajustes y privacidad
+  ✓ las animaciones con el scroll van dentro de @supports y solo sin «reducir movimiento»
+  ✓ las animaciones nuevas solo mueven transform, translate, scale u opacity (32 keyframes)
+  ✓ las entradas de lo que lleva texto (el hito, la cifra de la racha, la píldora, los destacados) solo se mueven: sin opacidad (axe podría medirlas a medias)
+  ✓ «Respira» va apagado de entrada y se guarda en el móvil
+  ✓ «Lo que se queda en tu móvil» dice exactamente lo que guarda la píldora (también los kilos propuestos) y que se borra al cerrar la sesión
+  ✓ las tarjetas de destacados solo dentro de su lista (el diario ya usa «.destacado» para sus vídeos)
+  ✓ «Lo que se queda en tu móvil» dice «Respira» y los hitos ya celebrados (sin cambiar la versión de la política)
+
+v0.52.2: descansos cuando el coach no los pone
+  ✓ las opciones: sin descanso automático, 1:00, 1:30, 2:00, 2:30, 3:00, 4:00 y 5:00 (de serie, 2:00)
+  ✓ manda el del coach (aunque el atleta haya elegido otro para ese ejercicio)
+  ✓ sin el del coach, el que eligió el atleta para ese ejercicio
+  ✓ sin ninguno de los dos, el de por defecto
+  ✓ y sin por defecto, sin temporizador
+  ✓ «Sin descanso automático» de por defecto: sin temporizador
+  ✓ sin descanso para un ejercicio en concreto, aunque el de por defecto sea 2:00
+  ✓ el «Sin descanso» del coach (0) también manda: sin temporizador, como siempre
+  ✓ sin el campo, como sin el del coach
+  ✓ un descanso guardado que no es de la lista (45 s, «90», 600 s…) se ignora: vale el de por defecto
+  ✓ y un por defecto que no es de la lista, también
+  ✓ lo guardado en el móvil se sanea: solo ejercicios con un descanso de la lista
+  ✓ en texto: «1:30», «sin descanso automático» y el del coach «sin descanso»
+  ✓ el resolvedor: del coach, propio, por defecto (y nada heredado del prototipo)
+  ✓ sin resolvedor, trasSerie hace lo de siempre (solo el del coach)
+  ✓ con él, tras una serie: el propio (1:30), el del coach (2:30) o el de por defecto (2:00)
+  ✓ con «Sin descanso automático», sin temporizador
+  ✓ en una superserie, el mayor de los descansos que valen para cada uno
+  ✓ sin ninguno, sin descanso; con uno propio, ese
+  ✓ de A1 a A2, sin descanso (0); al cerrar la ronda, el mayor (2:30 elegido frente a 2:00 por defecto)
+  ✓ «Descanso si tu coach no lo pone»: 2:00 de serie; se guarda cualquiera de la lista (también sin descanso)
+  ✓ y uno que no es de la lista vuelve a 2:00
+  ✓ al leer lo guardado, lo que no vale se ignora
+  ✓ se guarda por atleta y por ejercicio
+  ✓ «Usar el de por defecto» lo quita
+  ✓ uno que no es de la lista no se guarda
+  ✓ si el navegador no deja guardar, se recuerda mientras la app está abierta
+  ✓ «Lo que se queda en tu móvil» dice que los descansos que eliges se guardan en tu móvil (sin cambiar la versión de la política)
+
+v0.53: días de entreno por semana (microciclos que no caben en una semana natural)
+  ✓ el objetivo vale de 1 a 7; cualquier otra cosa es «Automático» (null)
+  ✓ su texto
+  ✓ sin objetivo, racha, racha más larga, semanas completas, el calendario de la racha y «Tu mes» salen igual que antes (343 comparaciones en la demo de 7 días distintos)
+  ✓ sin objetivo, la semana de hoy es la programada (el dial de Hoy, el mismo con una lista que con la otra)
+  ✓ con 3 días: cada semana de lunes a domingo, 3 de 3 (aunque los microciclos de 4 crucen de una semana a otra); la de hoy, 1 de 3
+  ✓ racha de 5 semanas completas seguidas (la de hoy, a medias, no la rompe)
+  ✓ con «Automático», la de siempre: semanas de 4 que casi nunca se completan (racha 0)
+  ✓ el dial de Hoy: «1/3, Te quedan 2» (no «1/4, Te quedan 3»)
+  ✓ el anillo de sesiones va hasta 3 (y sin nada que hacer, vacío)
+  ✓ la semana en curso suma en cuanto llega a 3 (racha 6, «Semana completa»)
+  ✓ Hoy enseña su microciclo (el 5.º, con Torso B y Pierna B pendientes), no el de las fechas
+  ✓ la hoja de la constancia: las 3 hechas de esta semana (de dos microciclos)
+  ✓ y el lunes siguiente, las 3 que le tocan en su orden (cruzando al microciclo siguiente)
+  ✓ con todo hecho, la de siempre
+  ✓ el cardio de la semana del calendario sale aunque quede fuerza de la anterior (solo el cardio)
+  ✓ si hoy cae en la misma semana del microciclo, nada (lo de siempre)
+  ✓ sin objetivo de días por semana, nada
+  ✓ cuando el microciclo ya es la semana de hoy, nada
+  ✓ nunca hacia atrás: la semana de hoy es anterior a la del microciclo
+  ✓ si hoy no cae en ninguna semana publicada, nada
+  ✓ si la semana de hoy no trae cardio, nada
+  ✓ una carrera: cardio de carrera o sin pauta (no la bici, no la fuerza)
+  ✓ la semana de una carrera: la de su día previsto, sin él la de su semana; la hecha, la del día que la hizo
+  ✓ las carreras de esta semana: por su día (las que no tienen, detrás), con su semana del programa; ni las de la pasada ni las de un borrador
+  ✓ la semana pasada, las suyas (la hecha, por el día que la hizo)
+  ✓ una pendiente de otra semana no sale en esta
+  ✓ con la carrera por calendario, una carrera pendiente no frena el microciclo (sin ella, sí: lo de siempre)
+  ✓ con fuerza pendiente, sigue en su microciclo
+  ✓ el domingo cuenta en su semana y el lunes, en la siguiente (semanas de lunes a domingo)
+  ✓ una semana de 2 rompe la racha; la de hoy (1) no
+  ✓ una sesión hecha sin fecha cuenta en la semana en que empezó la suya
+  ✓ las semanas de antes de su primer bloque no cuentan (empieza la del jueves en que arranca)
+  ✓ sin programa, ninguna
+  ✓ las semanas sin nada que hacer (descanso entre bloques) ni suman ni rompen: 4 + 2 semanas seguidas
+  ✓ una semana sin entrenar con sesiones pendientes sí rompe la racha
+  ✓ al final del bloque, si solo le queda 1, su objetivo esa semana es 1
+  ✓ hecha, completa; y la semana siguiente, sin nada que hacer, no sale
+  ✓ las pendientes de un bloque cuentan hasta que empieza el siguiente (después, solo las del nuevo)
+  ✓ sesiones distintas: una repetida cuenta una vez; 4 de 3, completa (el dial, lleno)
+  ✓ «Tu mes» de octubre: 4 semanas completas seguidas, 11 sesiones de 15 previstas (con «Automático», 3 completas de 20 previstas: las del programa)
+  ✓ por microciclos, el cumplimiento de un microciclo es el de sus sesiones hechas (sus fechas no dicen qué tocaba)
+  ✓ en el panel del coach, «2/3» de su semana natural (sin objetivo, «1/4» de la programada, como antes)
+
+El chat como WhatsApp (v0.54): formato, citas, sin leer, búsqueda, reacciones, ventanas y borradores
+  ✓ *negrita*
+  ✓ _cursiva_ y ~tachado~
+  ✓ `monoespaciado` y ```bloque``` (dentro no hay más formato)
+  ✓ se anidan (*_negrita y cursiva_*)
+  ✓ como WhatsApp: dentro de una palabra o con espacios junto al signo, no es formato
+  ✓ no salta de línea; sin cerrar, es texto
+  ✓ un «_» dentro de un enlace no abre cursiva, y el enlace sigue siendo enlace
+  ✓ un enlace en negrita sigue siendo enlace (con su vídeo de YouTube)
+  ✓ el HTML es texto (la pantalla nunca lo interpreta)
+  ✓ el texto sin las marcas (citas, vistas previas, búsqueda)
+  ✓ un texto con caracteres del área privada no se confunde con un enlace
+  ✓ la cita: en una línea, sin marcas y recortada
+  ✓ «📷 Foto», «🎥 Vídeo», «📄 Archivo» (con su pie, si lo tiene)
+  ✓ eliminado o que no está
+  ✓ «2 MENSAJES SIN LEER» encima del primero sin leer de la otra parte (sin contar lo eliminado ni lo programado)
+  ✓ nada sin leer, nada; y cada uno ve lo suyo
+  ✓ buscar: sin tildes ni mayúsculas, ni lo eliminado ni las marcas de las fotos; con 2 letras como mínimo
+  ✓ lo que coincide se marca con sus letras de verdad (también con tildes)
+  ✓ normalizar no mueve las posiciones (emojis y letras raras)
+  ✓ las reacciones, agrupadas en el orden de la lista (v0.56: las demás, detrás)
+  ✓ (y lo que no es un emoji, fuera)
+  ✓ la misma la quita; otra la cambia
+  ✓ editar: lo propio, de texto, en sus 15 minutos y sin eliminar
+  ✓ eliminar para todos: lo propio en 48 horas (el programado, siempre: se cancela)
+  ✓ Info: «hoy 18:42», «ayer 18:42», «lun 26 oct, 9:05»
+  ✓ Info de un mensaje: enviado, entregado (v0.56), leído (o todavía no) y editado
+  ✓ un leído de medianoche de Madrid es «solo el día»
+  ✓ Info: «Leído: hoy» sin hora si yo la oculto o si la otra parte la tenía oculta
+  ✓ el día de Info: hoy, ayer o la fecha (con el año, si no es este)
+  ✓ formato lineal: 4000 caracteres patológicos en menos de 20 ms (mediana; el peor, 0.49 ms)
+  ✓ y sigue encontrando lo que sí es formato al final
+  ✓ los tokens se guardan por mensaje y texto (si el texto cambia, se recalculan)
+  ✓ «últ. vez hoy a las 18:42», ayer, esta semana o la fecha
+  ✓ «escribiendo…» antes que «en línea»
+  ✓ los enlaces del chat: sin repetir, los últimos primero, sin lo eliminado
+  ✓ las fotos y los vídeos
+  ✓ «/» al principio abre las respuestas rápidas
+  ✓ filtradas al escribir (las del título primero, sin tildes)
+  ✓ el borrador, por conversación y por cuenta
+  ✓ vacío, se quita
+  ✓ a los 30 días caduca
+  ✓ al cerrar la sesión se van todos (y nada más)
+  ✓ sin almacenamiento (bloqueado o lleno), no rompe nada
+  ✓ la vista previa de la lista: ✓✓ en lo propio, «Borrador:» y «📷 Foto»
+  ✓ la lista: las fijadas arriba (la última fijada primero), después lo sin leer (o «no leída») y lo más reciente
+  ✓ filtros «Todos / No leídos / Fijados» (sin las archivadas, que van aparte)
+
+v0.55: el chat, aún más como WhatsApp
+  ✓ 1 a 3 emojis solos van en grande; 4, no
+  ✓ con texto, signos o números, no
+  ✓ un emoji con su tono, unido con ZWJ, una bandera o un número en su tecla cuenta como uno
+  ✓ el selector: 652 emojis propios, por categorías, sin repetir, y cada uno es un emoji entero
+  ✓ los recientes: el último primero, sin repetir
+  ✓ como mucho 24, y solo emojis de la lista (lo raro del almacenamiento no entra)
+  ✓ sin almacenamiento, no rompe
+  ✓ el emoji va donde está el cursor (o sustituye lo seleccionado)
+  ✓ un mensaje de más de ~700 letras se corta con «Leer más» (en un espacio, sin partir una palabra)
+  ✓ los cortos no (ni los que se pasan poco); un emoji no se parte por la mitad
+  ✓ la píldora: «Hoy», «Ayer» y el día de la semana en la última semana («sábado»)
+  ✓ más atrás, «12 de octubre» (y el año si no es este)
+  ✓ ⏱ al salir, ✓ en la base, ✓✓ gris al llegarle, ✓✓ azul al leerlo (y «!» si falló)
+  ✓ nada en lo del otro, en lo programado ni en lo eliminado
+  ✓ cada mensaje sale con su id (el mismo al reintentar)
+  ✓ en orden de creación y sin repetir
+  ✓ el siguiente: de esta cuenta y sin los fallidos (esperan a que se reintenten)
+  ✓ lo que ya está en la base sale de la bandeja
+  ✓ en el chat, lo que sale va al final (⏱, «!» o ya con ✓), sin repetir lo que ya llegó ni lo de otros chats o cuentas
+  ✓ (antes de los programados del coach, que van al final con su hora)
+  ✓ sin cobertura, se quedan en la bandeja (y con ⏱)
+  ✓ y se guardan en el móvil (al volver a abrir la app siguen ahí, en orden)
+  ✓ al volver la cobertura, salen solos y en orden
+  ✓ sin repetir ninguno
+  ✓ si la base lo rechaza, se queda con «!» (y por qué)
+  ✓ «Eliminar» lo quita de la bandeja
+  ✓ (revisión) al abrir: «enviando» vuelve a pendiente (los «!» siguen esperando a que los reintentes), en orden y sin repetir
+  ✓ (revisión) tras matar la app a media subida, el mensaje no se queda con ⏱ para siempre
+  ✓ (revisión) y sale solo, con su mismo cliente_id
+  ✓ (revisión) con la conversación delante, lo que ya está en la base sale de la bandeja (y del móvil)
+  ✓ (y si no cambia nada, no avisa)
+  ✓ al cerrar sesión no queda nada en el móvil
+  ✓ difundir: a cada miembro una vez; los de baja se saltan (y se cuentan)
+  ✓ reenviar: sin repetir, sin los de baja, y como mucho 50
+  ✓ y dice cuántos se saltan
+  ✓ se reenvía lo del coach, del chat y ya salido (lo de un atleta, no: son datos de salud de otra persona)
+  ✓ (revisión) una encuesta no se reenvía (ni lo que aún se está subiendo)
+  ✓ (v0.57, revisión de seguridad) el fotograma del vídeo de un atleta no se reenvía (es solo suyo)
+  ✓ el nombre de un PDF: sin carpetas (ni «../»), siempre .pdf y, si no queda nada, «documento.pdf»
+  ✓ sin caracteres de control ni invisibles (ni el que da la vuelta al texto), sin «..», hasta 120 letras
+  ✓ (revisión) sin punto ni espacio antes de «.pdf» (no queda «..», que la base no acepta)
+  ✓ (revisión) cualquier nombre, ya saneado, pasa las reglas de la base
+  ✓ es un PDF si lleva su firma («%PDF-») al principio (en los primeros 1024 bytes)
+  ✓ las páginas, si salen fácil (si no, nada)
+  ✓ lo que pesa y sus páginas
+  ✓ un PDF en la cita y en la lista: «📄 Documento» (o su pie)
+  ✓ silenciar: 8 horas, 1 semana o siempre
+  ✓ otra cosa, no
+  ✓ silenciado mientras dura (siempre, o hasta su hora)
+  ✓ y lo dice («hasta las 23:05», «hasta el 10 de noviembre»)
+  ✓ fijar: 24 horas, 7 días o 30 días; caducado, ya no sale
+  ✓ copiar varios: «[12/10/26, 18:42] Ana: …», en orden y sin lo eliminado ni las marcas
+  ✓ con algo de la otra parte: «Eliminar para todos», no (y dice por qué); reenviar, tampoco
+  ✓ ni si alguno tiene más de 48 horas
+  ✓ todo lo tuyo y reciente: eliminar y reenviar (el coach; el atleta no reenvía)
+  ✓ en el móvil, los de una conversación se juntan en una («3 mensajes nuevos de Ana»); lo demás, como siempre
+  ✓ (sin el texto de los mensajes: solo cuántos y de quién)
+
+v0.56: notas de voz, encuestas, fotos, la copia del chat en el móvil y más
+  ✓ (v0.179) el límite: dos minutos si la base lo dice (081); si no, un minuto; nunca más de dos ni menos de uno
+  ✓ y se dice en claro: «1 minuto», «2 minutos»
+  ✓ notas de voz: «0:42 / 1:00» (y nunca más del límite)
+  ✓ avisa en los últimos 10 segundos («Quedan 8 s»), sea cual sea el límite
+  ✓ al llegar al límite se para sola
+  ✓ la duración que se guarda: segundos enteros de 1 al límite (la base acepta uno más)
+  ✓ (v0.179) al llegar el micro: si el sistema acaba de preguntar, no se graba (se dice que ya está listo); si ya tenía permiso, graba; si lo soltó antes, no se queda colgada
+  ✓ «Cómo activarlo»: los pasos para iPhone (instalada o en Safari), Android y ordenador
+  ✓ y los errores nuevos: bloqueado, cortado por el móvil y sin dirección segura
+  ✓ (v0.180) no se oye nada: todos los niveles por debajo del ruido (con menos de un segundo de muestras, no se opina)
+  ✓ el micro, en claro: sin activar (botón «Activar el micro»), activado («Probar el micro») o bloqueado («Cómo activarlo»)
+  ✓ la prueba del micro: se oye bien, bajo o nada
+  ✓ la onda en vivo: los últimos niveles, de 0 a 100
+  ✓ al acabar una nota suena la siguiente solo si va justo después (y no está eliminada)
+  ✓ el formato: Opus en WebM (Chrome, Android) o MP4/AAC (iPhone); si no hay, no se graba
+  ✓ el audio se sube con su tipo sin parámetros (como lo acepta Storage), y solo los de la lista
+  ✓ la forma de onda: de 8 a 64 barras de 0 a 100 (lo más alto, al 100)
+  ✓ deslizar a la izquierda cancela; hacia arriba, sigue grabando sin el dedo
+  ✓ 1× → 1,5× → 2×
+  ✓ un fallo desconocido al grabar dice cuál es; y la grabadora se intenta con formato y calidad, solo con formato y a secas
+  ✓ antes de pedir el micro el audio del iPhone pasa a «grabar» y, al soltarlo, vuelve a como estaba
+  ✓ permiso denegado, sin micro, micro ocupado o sin grabación: cada uno con su mensaje claro
+  ✓ el micro se suelta en cuanto se para la grabación (sin el indicador encendido)
+  ✓ encuestas: de 2 a 12 opciones de hasta 100 letras, visibles y sin repetir (como la base)
+  ✓ la encuesta lista: sin las opciones vacías del formulario
+  ✓ votar: tocar elige, tocar otra cambia, tocar la tuya quita (con varias, añade o quita)
+  ✓ el resultado (en una conversación vota una persona)
+  ✓ fotos: el lado largo, 1600 px (HD, 2560); nunca se agranda
+  ✓ se vuelven a codificar las fotos (también una HEIC si el navegador sabe abrirla); un GIF, no
+  ✓ (revisión) siempre la copia vuelta a codificar (así se va el EXIF, también el GPS), aunque pese más, dentro del límite
+  ✓ (revisión) una JPEG sin volver a codificar: fuera EXIF, GPS, XMP, IPTC y comentarios; la imagen (y el JFIF y el perfil de color), igual
+  ✓ (revisión) una JPEG rota (o una PNG o HEIC) no se «limpia» a medias: null, y la app avisa antes de enviarla
+  ✓ (revisión) la foto que no se ha podido limpiar (HEIC) avisa antes de salir: «Enviar igualmente» o «Quitar»
+  ✓ el editor: girar de 90 en 90 y un recorte siempre dentro de la foto (de al menos el 5 %)
+  ✓ y sus bordes, con el teclado o el deslizador
+  ✓ tonos de piel: en las manos y las personas que lo admiten (también en «🏋️‍♀️»); en las caras, no
+  ✓ una reacción es un emoji (cualquiera), como pide la base (034)
+  ✓ tus seis reacciones: distintas, válidas, completadas con las de siempre y por cuenta
+  ✓ el tono elegido se guarda en el móvil (solo uno de los seis)
+  ✓ (revisión) la ruta de la tarjeta, sin controles bidi ni invisibles (no se puede «dar la vuelta» al texto)
+  ✓ la tarjeta de un enlace: su dominio y su ruta, sin pedir nada a nadie
+  ✓ buscar por tipo: fotos, enlaces, documentos y notas de voz (sin lo eliminado)
+  ✓ ir a una fecha: el primero de ese día (o del siguiente que tenga)
+  ✓ ↑ con el cuadro vacío: tu último mensaje que aún se puede editar
+  ✓ los sonidos: con el chat a la vista, activados y sin silenciar; nunca al cargar
+  ✓ lo que llega nuevo de la otra parte (para el tono) y el número del icono (hasta 99)
+  ✓ una nota de voz: «🎤 Nota de voz» en las citas y la lista
+  ✓ «Info del mensaje»: enviado, entregado, leído y (en una nota de voz) escuchado; con «en línea» apagado, sin horas y sin «entregado»
+  ✓ la copia del chat en el móvil: los últimos 200, solo textos y datos (sin enlaces firmados ni archivos, ni lo que aún sale)
+  ✓ por cuenta y por conversación (lo de otra persona en el mismo móvil no se ve)
+  ✓ (v0.58.1) la copia de una conversación de más de 200 no es «entera»: abriendo con ella, hay mensajes anteriores
+  ✓ (v0.58.1) aunque la base diga que no hay más, si la copia se queda con los últimos 200, no es entera
+  ✓ (v0.58.1) una conversación corta guardada entera: no hay nada más que cargar
+  ✓ (v0.58.1) sin saberlo (o en una copia de antes, sin la marca), se supone que hay más
+  ✓ (v0.58.1) de la base: hay más si ha devuelto tantos como se pidieron (con el límite de esa respuesta)
+  ✓ (v0.58.1) el chat calcula «hay más» con la copia y con el límite de lo cargado, y ancla él mismo lo que se lee (sin el anclaje de Chromium)
+  ✓ al cerrar la sesión se borra entera; sin IndexedDB, el chat abre como siempre
+  ✓ se borra al cerrar sesión y cuando la sesión se acaba sola
+  ✓ (revisión) con la sesión cerrada no se guarda ni se lee nada (un guardado tardío no la vuelve a crear)
+  ✓ (revisión) a los 29 días aún está
+  ✓ (revisión) a los 30 días de la última vez que se abrió, caduca (y se borra)
+  ✓ (revisión) en el móvil del coach se quita la de quien ya no está (borrado o de baja) y lo caducado; lo de otra cuenta, no se toca
+  ✓ (revisión) y al borrar un atleta, su conversación, al momento
+  ✓ (revisión) borrarCacheChat() la cierra al momento (síncrono), antes de borrar nada
+  ✓ (revisión) se reabre al entrar; y al salir (o caducar la sesión) se borra también lo compartido desde otra app
+  ✓ (revisión) si otra pestaña la cambia, se suelta; el coach purga al cargar sus conversaciones
+  ✓ el aviso de privacidad: sale si no ha visto ninguna o una anterior; con la actual (o una más nueva), no
+  ✓ la versión más nueva de las dos (la base y este móvil); solo con su formato
+  ✓ lo que cuenta: notas de voz y micro, la copia del chat (se borra al salir), fotos sin ubicación y los votos
+  ✓ el coach lo ve en la ficha
+  ✓ una hoja (Escape, fuera o «Entendido»: todo cuenta como vista), con la política entera a un toque
+  ✓ los ajustes nuevos: sonidos del chat (de serie, sí) y fotos en HD (de serie, no)
+  ✓ los sonidos son tonos propios hechos al momento (sin archivos de audio de nadie)
+  ✓ la privacidad cuenta lo nuevo: EXIF/GPS, YouTube, el micro, las notas de voz y la copia del chat en el móvil
+  ✓ la CSP: solo las miniaturas de YouTube de fuera; el audio grabado (blob:) se puede escuchar antes de enviarlo
+
+v0.57: los vídeos de técnica (encuadre, nivel, serie, marcas, tempo, puntos clave, nota, estado, enlace, superponer, zoom, Mi técnica y limpieza)
+  ✓ de lado: sentadilla, peso muerto, hip thrust y remo
+  ✓ a 45° los press; de frente zancadas y dominadas
+  ✓ si no se sabe, de lado (por el grupo muscular o por defecto), con su explicación
+  ✓ el nivel: el móvil vertical, recto; girado, torcido; sin datos (sin sensor), nada
+  ✓ en horizontal cuenta el giro de la pantalla; y lo dice en palabras
+  ✓ graba en MP4 si el navegador sabe (se avanza fotograma a fotograma) y si no, en WebM
+  ✓ los errores de la cámara, claros; cuenta atrás de 3, 5 o 10 s y «parar sola» opcional
+  ✓ la serie del vídeo: «62,5 kg × 5 @8,5» (sin carga, las repeticiones)
+  ✓ una serie, de 1 a 30 (como la base)
+  ✓ las marcas: voz, puntos con momento, minutos de los comentarios y dibujos; en orden, sin las horas ni lo eliminado
+  ✓ cada una con su nombre (para el lector de pantalla); fuera del vídeo, no
+  ✓ la siguiente y la anterior (las teclas [ y ])
+  ✓ el tempo: de tres en tres; en orden y dentro del vídeo (como la base)
+  ✓ una repetición puede empezar donde acaba la anterior; de 1 a 30, sin campos de más
+  ✓ la tabla: bajada y subida de cada repetición y la media
+  ✓ cada marca, después de la anterior y dentro del vídeo
+  ✓ puntos sugeridos para los básicos (hip thrust aparte); para lo demás, unos generales
+  ✓ todos caben en la lista del coach (hasta 120 letras)
+  ✓ la lista: de 1 a 15, sin vacíos ni repetidos
+  ✓ los puntos revisados, con su forma exacta (como la base)
+  ✓ solo van los marcados; su momento, en décimas
+  ✓ y su resumen
+  ✓ la nota, de 1 a 5
+  ✓ la gráfica de la nota: una por día (la última), sin los que no tienen
+  ✓ Enviado → Visto (el día) → Corregido (la corrección o una respuesta del coach)
+  ✓ el enlace del aviso: #videos/<id>@<segundos con una décima>, nada más (como la base)
+  ✓ la base, el service worker y la app aceptan la misma dirección (anclada)
+  ✓ superpuestos: el otro, en el mismo punto de su repetición (dentro de su vídeo)
+  ✓ la voz: su momento según el del vídeo (fuera de su tramo, callada)
+  ✓ el zoom, de 1× a 4×; la imagen siempre tapa su caja
+  ✓ «Mi técnica»: por ejercicio (el más reciente primero, «Sin ejercicio» al final), cada uno con su gráfica
+  ✓ revisar seguidos: los más antiguos, por atleta o por ejercicio
+  ✓ restar meses (fin de mes y años bisiestos)
+  ✓ limpieza: de más de 6 meses, sin destacar, sin conversación reciente, ni de una tarea por revisar, ni con una repetición reciente (y solo vídeos de técnica)
+  ✓ un día puesto a mano no lo hace viejo (cuenta cuándo llegó); el que espera en la cola del coach no se borra; abrirlo («Visto») no lo protege, corregirlo hace poco, sí
+  ✓ la protección de la conversación, de al menos 7 días (como la base)
+  ✓ el aviso del almacenamiento: desde el 80 % del plan (y casi lleno desde el 95 %)
+  ✓ dibujos nuevos (flecha, círculo, lápiz, texto, color y tramo); los de antes siguen valiendo
+  ✓ con su forma exacta (como la base): texto de 1 a 40 letras visibles, colores de la lista, tramo que acaba después, lápiz de 2 a 80 puntos, hasta 24 formas
+  ✓ lo que se guarda: el lápiz aligerado a 80 puntos, el texto recortado, el amarillo (el de siempre) sin color, y el tramo solo si acaba después
+  ✓ un dibujo se ve en su fotograma o durante su tramo
+  ✓ descrito en palabras (para quien no lo ve)
+  ✓ las mismas herramientas, colores y tope que la base
+  ✓ cinco colores con nombre; el amarillo, el de siempre
+  ✓ la privacidad lo cuenta (la corrección, la voz, «Visto» solo con el día, el nivel, la limpieza y la subida que sigue; la versión, en la v0.58)
+  ✓ la cámara se suelta al parar, cancelar, fallar y cerrar; graba sin sonido; pide el permiso del nivel en iPhone; sin preact/compat
+  ✓ con «reducir movimiento», nada se mueve; y las animaciones nuevas, sin opacidad (solo transform)
+
+v0.58: el análisis automático de los vídeos (seguir la barra, la velocidad, los puntos del cuerpo y lo que se guarda)
+  ✓ la NCC: 1 si son iguales (aunque cambie el brillo), −1 al revés y 0 si una es plana
+  ✓ la NCC con imágenes integrales da lo mismo que la directa (y nada si la ventana se sale)
+  ✓ sigue el disco 150 fotogramas (sube, baja y se va a los lados) con menos de 0,75 px de error (0.31 px)
+  ✓ si el disco desaparece: dos fotogramas dudosos y, al tercero, perdido
+  ✓ y no lo pierde si la luz cambia poco a poco (la plantilla se actualiza despacio)
+  ✓ no empieza con un círculo que se sale de la imagen o sobre algo plano
+  ✓ se procesa a 360 px de ancho como mucho (menos si el disco es grande: su radio, ~20 px)
+  ✓ como mucho 60 s; un fotograma cada 1/30 s
+  ✓ 3 repeticiones; la velocidad media de cada subida, con menos de un 5 % de error (1.02, 0.92, 0.77 m/s)
+  ✓ el recorrido (80 cm), lo que dura cada subida y la velocidad pico (π/2 de la media en una sinusoide), dentro de su margen
+  ✓ cada una con sus momentos: empieza a bajar, abajo y arriba
+  ✓ con ruido y fotogramas perdidos, igual: 3 y su velocidad (1.03, 0.9, 0.77)
+  ✓ una rampa a velocidad constante (como un peso muerto desde el suelo): 0.42 m/s de media, 0.5 de pico, 60 cm
+  ✓ y con ruido en las pausas de abajo y de arriba, igual (0.43 m/s: el ruido no alarga la subida)
+  ✓ sin movimiento (solo ruido), ninguna repetición
+  ✓ sin calibrar: las mismas repeticiones y lo que dura cada subida, sin m/s ni cm
+  ✓ la mejor (la 1.ª) y la pérdida de velocidad de la mejor a la última (24.5 %)
+  ✓ el coach une dos repeticiones (de lo más bajo de la primera a lo más alto de la segunda) y, al partirla, vuelven a ser las de antes
+  ✓ partir fuera de la repetición o unir la última no cambia nada
+  ✓ cuánto se separa la barra de la vertical del principio (en cm, o en % del ancho sin calibrar)
+  ✓ la trayectoria, en tramos de bajada y de subida (para pintarlos de dos colores)
+  ✓ dónde está la barra en cada momento (y nada fuera de la trayectoria o en un hueco); en qué repetición está el vídeo
+  ✓ la calibración: un disco de 10 a 60 cm (45 de serie) y su diámetro en píxeles (o dos toques de lado a lado)
+  ✓ los ángulos de 0 a 180° y la inclinación del tronco desde la vertical (0° erguido, 90° tumbado)
+  ✓ los ángulos de un fotograma (rodilla, cadera, tronco y codo) del lado elegido; lo que no se ve, sin ángulo
+  ✓ el lado que se ve mejor (el que mira a la cámara)
+  ✓ por repetición: la rodilla mínima (profundidad), el tronco más inclinado y el codo (en los press)
+  ✓ los análisis bien formados valen (7, también el máximo: 900 puntos y 30 repeticiones)
+  ✓ y 59 mal formados, no (forma, tipos, límites, claves de más, la pose cruda y más de 64 kB)
+  ✓ el tamaño se mide como lo guarda la base (jsonb::text, con sus espacios): como mucho 64 kB
+  ✓ nada después del final del vídeo (con 1 s de margen, como el trigger)
+  ✓ lo que se guarda: 1801 puntos de 60 s quedan en 601 con 3 decimales; la pose, solo por repetición; vale para la base
+  ✓ los mismos topes que la base: 900 puntos, 30 repeticiones, 64 kB, 0–3 m/s, 0–150 cm, discos de 10 a 60 cm
+  ✓ «Mi técnica»: la mejor velocidad media de cada día, en orden
+  ✓ la privacidad cuenta el análisis (experimental, hecho en el dispositivo, lo que se guarda)
+  ✓ (M1) la política pasa a la 2026-12 con una novedad, corta: la corrección (nota 1–5, puntos clave, tempo, voz), solo el día, el análisis en el dispositivo y que solo se guarda el resumen (nunca los puntos del cuerpo)
+  ✓ (M1) quien vio la 2026-11 ve solo lo nuevo (los vídeos); quien no vio ninguna, todo
+  ✓ (M1) el coach ve en «Datos» qué versión ha visto cada atleta; el aviso enseña las que le faltan
+  ✓ (M2) lo analizado en la sesión: los 5 últimos vídeos (el que se vuelve a abrir pasa a ser el último)
+  ✓ (M2) una capa puesta sobre un vídeo
+  ✓ (M2) olvidarAnalisis(): fuera lo de la sesión y las capas sobre los vídeos
+  ✓ (M2) se llama al salir y cuando la sesión se acaba sola (donde se borra la copia del chat); el panel no guarda nada por su cuenta
+  ✓ (L2) los decimales de un número tal como se envía (también con exponente): hasta 4 valen, como en la base
+  ✓ (L1, L4) el service worker guarda solo los archivos del modelo (su carpeta, sin «?…», con su tipo) y no precarga los vídeos de la demo
+  ✓ sin preact/compat; nada de fuera (ni CDN); se sueltan el worker, las imágenes y el modelo; el panel se carga solo al usarlo
+  ✓ el modelo (solo el «lite») va en la app, no se precarga al instalar y se guarda al usarlo; la CSP deja compilar wasm, sin scripts de fuera
+
+v0.59: los vídeos de técnica, tanda A (recorte automático, repeticiones, cola, frases, recordatorios, valoración)
+  ✓ (10) quieto 3 s, se mueve hasta el 6 y quieto: propone de 1.8 a 7.2 (el movimiento, con 1 s de margen)
+  ✓ moviéndose todo el rato igual: nada que proponer
+  ✓ quieto (solo ruido del sensor): nada
+  ✓ un golpe suelto al principio no cuenta y una pausa de 0,8 s no parte la serie (3.8–8.2)
+  ✓ si se mueve casi todo el vídeo, el margen no se sale (de 0 a 10) y no se propone recortar
+  ✓ en un vídeo de menos de 4 s, o sin fotogramas, nada
+  ✓ a 5 fotogramas por segundo (en uno largo, menos: como mucho 300), del principio al final
+  ✓ a 160 px como mucho (el lado largo)
+  ✓ la diferencia media entre fotogramas
+  ✓ (19) la tira: de 12 a 20 miniaturas (dos por segundo), cada una en el centro de su trozo
+  ✓ ni en un vídeo muy corto ni en un móvil con poca memoria
+  ✓ tocar en la tira lleva a su momento; el teclado, de miniatura en miniatura
+  ✓ (15) del análisis guardado antes que del tempo o de las marcas a mano
+  ✓ el de esta sesión antes que el guardado; si no, el tempo, las marcas a mano o las de la pose
+  ✓ las de fuera del vídeo, no
+  ✓ «la peor»: la más lenta (la más lenta (0,76 m/s, −24 % de la mejor))
+  ✓ sin velocidad, con la pose: la menos profunda
+  ✓ o la del tronco más inclinado; con una sola (o todas iguales), ninguna
+  ✓ la peor se busca entre las marcas por su momento
+  ✓ [ y ]: a la anterior y a la siguiente; en cuál está el vídeo
+  ✓ «Marcar rep»: en orden, sin dos casi iguales y como mucho 30
+  ✓ las marcas a mano: en orden, de 0 a 3600 s (y dentro del vídeo), 4 decimales como mucho; lo mal formado, no
+  ✓ (18) cuánto lleva esperando: «hace 26 h» (y, pasados 3 días, en días)
+  ✓ con el objetivo (24 o 48 h): a tiempo hasta la mitad, cerca hasta el objetivo, pasado después
+  ✓ la mediana (10 h) y el p90 (30 h) de 30 días, los de esta semana y el que más espera
+  ✓ sin vídeos, sin datos
+  ✓ esta semana: desde el lunes a las 0:00
+  ✓ por más tiempo esperando (lo que no es un vídeo, detrás)
+  ✓ y los atletas, por su vídeo que más espera
+  ✓ las horas, en palabras
+  ✓ (4) la frase va al comentario en una línea nueva, con el momento del vídeo delante (sin repetirse)
+  ✓ su dibujo, en el momento en que está el vídeo (con su tramo), junto al que ya había en ese momento
+  ✓ un dibujo se guarda en una frase desde el 0
+  ✓ las sugeridas de los básicos (neutras, de hasta 140 letras)
+  ✓ fallos típicos del press: rebote, recorrido, impulso y codos (las muñecas ya estaban en la lista) y los tres primeros errores de su ficha
+  ✓ en la sentadilla, la zona lumbar y ni codos ni muñecas; en la plancha, sin rebote ni recorrido
+  ✓ como mucho los que quepan en la lista; sin ejercicio, los de siempre
+  ✓ una frase válida: de 1 a 140 letras visibles y, si lleva dibujo, uno válido
+  ✓ las del ejercicio primero (en su orden) y luego las de todos; las de otro, no
+  ✓ (14) un recordatorio: de 1 a 140 letras; su momento, solo con su vídeo
+  ✓ lo que se propone fijar: los ✗ del último vídeo corregido de ese ejercicio, sin los que ya son recordatorios
+  ✓ por ejercicio, como mucho 3; «Entendido», por día
+  ✓ (12) la valoración: sin consentimiento de salud, nada de la molestia; la zona, solo con molestia; el RPE, de 6 a 10 de medio en medio
+  ✓ como la restricción de la base (lo mal formado, no)
+  ✓ para el coach: «Ana nota: …», su RPE y si nota molestias
+  ✓ su esfuerzo junto a tu nota de técnica
+  ✓ (7) su mejor: la mejor nota, después la mejor velocidad guardada, después el más reciente; del mismo atleta y ejercicio, y ya corregido
+  ✓ sin nota ni velocidad, el más reciente; y por qué es el mejor
+  ✓ sin preact/compat; la tira de miniaturas se olvida al cerrar la sesión (como el análisis)
+  ✓ se ordenan por partes: 2025-12 < 2026-01 < 2026-11 < 2026-12 < 2026-12.1 < 2026-12.2 < 2026-12.9 < 2026-12.10 < 2027-01 < 2027-01.1
+  ✓ el formato: «AAAA-MM» o «AAAA-MM.n» (de 1 a 9; v0.71: hasta 99); sin la revisión, la del mes
+  ✓ quien vio la 2026-12 ve el aviso de la 2026-12.1; quien vio esa (o una posterior), no; sin la 037 (2026-12), nadie lo vuelve a ver
+  ✓ quien vio la 2026-12 ve solo lo de la 037 (cómo lo has notado, con la molestia y su consentimiento, recordatorios y vídeos modelo); la entrada de la 2026-12 queda como estaba
+  ✓ el coach lo ve en la ficha, también con la revisión
+  ✓ la app usa la 2026-12.1 solo si la base tiene la 037 (si no, la 2026-12, como antes); nada compara versiones como texto
+  ✓ al cargar se quitan los «Entendido» que no son de hoy; al salir, todos (y nada más)
+  ✓ App los quita al salir y cuando la sesión caduca (con try/catch: sin almacenamiento, no pasa nada)
+  ✓ cambiarla hasta que se revisa y borrarla cuando quiera; al retirar el consentimiento, no hay molestias nuevas y las contadas siguen (como lo demás ya tratado)
+
+v0.60: el compositor, difuminar la cara, dos ángulos y la cámara lenta
+  ✓ el formato: MP4 primero (Safari, Chrome reciente); si no, WebM VP9, VP8 o a secas
+  ✓ con sonido (el micro, la voz del coach), uno que lo lleve (AAC u Opus); el de Safari, «video/mp4» a secas
+  ✓ sin ninguno (o si el navegador falla al preguntar), null: el botón no sale
+  ✓ lo que se guarda: el tipo sin códecs (mp4 o webm)
+  ✓ el tamaño: el lado corto a 720 y el largo a 1280 como mucho, en múltiplos de 16 (720×1280, 1280×720, 640×368)
+  ✓ los topes: 3 minutos la revisión grabada y la exportación; 1 minuto la cámara de delante
+  ✓ la duración que se guarda (como la 038: de 1 s al tope y un segundo de margen)
+  ✓ la imagen encajada en el lienzo (con bandas si no coincide la proporción)
+  ✓ la burbuja de la cámara de delante, en su esquina y dentro del lienzo
+  ✓ al arrastrarla y soltarla, va a la esquina más cercana
+  ✓ la línea de tiempo: los dibujos y los comentarios con su momento (del coach, sin lo eliminado ni lo de fuera del vídeo) y los puntos con el suyo (punto@1, comentario@2, dibujo@2, dibujo@4, comentario@5.5)
+  ✓ en cada momento: un dibujo sin tramo, 2,5 s desde el suyo; uno con tramo, mientras dura; un texto, 3 s
+  ✓ como mucho 3 textos a la vez (los más recientes): no tapan la imagen
+  ✓ la nota de la esquina y la marca «FBE»
+  ✓ el nombre del archivo: el ejercicio y el día (nada del atleta)
+  ✓ el progreso, de 0 a 1
+  ✓ la caja: alrededor de la cara, cuadrada en píxeles y un poco hacia arriba (la frente) ({"x":0.4448,"y":0.1701,"w":0.1067,"h":0.06})
+  ✓ sin puntos de la cara visibles (o con menos de dos), ninguna caja
+  ✓ en el borde de la imagen, la caja no se sale
+  ✓ de perfil (la nariz, un ojo y una oreja), con margen de sobra para toda la cabeza
+  ✓ un fotograma sin cara entre dos con ella: a medio camino (y un poco más grande); al final, la del último (agrandada)
+  ✓ con la mitad y huecos cortos, «bien» (0.5, 0.4 s)
+  ✓ un hueco largo (3 s) se rellena igual, pero se avisa en la vista previa
+  ✓ sin cara en ningún fotograma: «nada» (no se envía un vídeo «difuminado» que no lo está)
+  ✓ lo que dice la vista previa en cada caso
+  ✓ la caja en un momento cualquiera (entre dos mirados, a medio camino; fuera, la más cercana)
+  ✓ los momentos que se miran: unos 5 por segundo, como mucho 600 (memoria y tiempo acotados)
+  ✓ (L1) una caja diminuta se agranda al mínimo (sin salirse); una normal no cambia
+  ✓ (L2) difuminar: el tramo recortado, o todo el vídeo, de 2 minutos como mucho (y se dice si no cabe)
+  ✓ agrandar una caja, sin salirse
+  ✓ el desfase: de −2 a +2 s, con 3 decimales
+  ✓ el momento del otro ángulo (dentro de su vídeo)
+  ✓ el desfase guardado: { con, desfase }
+  ✓ y nada más (15 mal formados, como dos_angulos_valido de la 038)
+  ✓ el texto del desfase
+  ✓ la pareja de un vídeo (la enlace él o el otro) y si admite otro ángulo
+  ✓ uno encima del otro en un móvil; uno al lado del otro si caben
+  ✓ sin 60 fps (o si la cámara no lo dice), no hay cámara lenta
+  ✓ pide 240 o 120 si la cámara llega; si no, 60; con una resolución que llegue a ese ritmo
+  ✓ se abre a 0,25× (100 fps o más) o 0,5× (50 o más)
+  ✓ el ritmo que se guarda (038: de 24 a 240)
+  ✓ y cuando no se puede, se dice (en el iPhone, la cámara lenta del propio móvil)
+  ✓ la política 2026-12.2: el micro y la cámara de delante (revisión grabada y respuestas), exportar en el móvil y difuminar la cara (el original no sale)
+
+v0.61: revisar la sesión, la estela, el perfil carga–velocidad, el informe del mes y solo con wifi
+  ✓ la recta de mínimos cuadrados (v = 1,475 − 0,00875 · kg) y su R² = 1 con puntos alineados
+  ✓ con ruido: pendiente −0,0101 y R² 0.941
+  ✓ con todas las cargas iguales (o menos de 2 puntos) no hay recta
+  ✓ con todas las velocidades iguales, R² 0 (no un NaN)
+  ✓ de cada vídeo, la velocidad media de su mejor repetición (lo que no es una velocidad, fuera)
+  ✓ un punto por vídeo con su carga y su análisis (sin carga, a 0 kg, sin análisis o sin ser de técnica, no cuenta)
+  ✓ y hasta un día (para comparar meses)
+  ✓ con 3 cargas distintas, el 1RM a 0,30 m/s (135.5 kg), con el aviso de que son pocas
+  ✓ una velocidad mínima más baja da un 1RM más alto (redondeado a 0,5 kg)
+  ✓ con solo 2 cargas distintas (aunque haya 3 vídeos), nunca un 1RM
+  ✓ sin puntos, nada; con uno, «pocos»
+  ✓ todas a la misma carga: sin 1RM
+  ✓ si la velocidad no baja al subir la carga (pendiente ≥ 0), sin 1RM
+  ✓ ni con la pendiente a cero
+  ✓ una velocidad mínima por encima de lo ya levantado: sin 1RM (no puede ser menos que lo movido)
+  ✓ si el 1RM queda a más de 2,5 veces la mayor carga, no se da
+  ✓ con 4 cargas, sin el aviso de pocas; extrapolando mucho (123 kg desde 70), con el suyo
+  ✓ R² bajo (0.556): con su aviso
+  ✓ cargas muy juntas (100–110 kg): con su aviso
+  ✓ un vídeo muy fuera de la recta (100 kg a 1,5 m/s) se deja fuera (con aviso) y la recta queda limpia (R² 0.999)
+  ✓ con menos de 5 puntos no se quita ninguno
+  ✓ ni si al quitarlo quedarían menos de 3 cargas distintas
+  ✓ las de serie: sentadilla 0,30, banca 0,17, peso muerto 0,15 (el rumano no), militar 0,19, dominadas 0,23; el resto, la genérica (0,30)
+  ✓ la del coach manda (si es válida); si no, la de serie
+  ✓ una velocidad mínima: de 0,05 a 1 m/s con 3 decimales (17 que no, como umbral_velocidad_valido de la 039)
+  ✓ lo que escribe el coach («0,3», «0.175»), o null
+  ✓ el 1RM por repeticiones y RPE: el mejor de las 8 semanas anteriores (como en Progreso)
+  ✓ y en cuánto difieren
+  ✓ los textos
+  ✓ la trayectoria limpia: en orden, dentro de la imagen (lo demás, fuera)
+  ✓ en t, los puntos de los últimos N fotogramas: desde t − ventana (interpolado) hasta t (interpolado)
+  ✓ antes de empezar, mucho después de acabar o sin trayectoria, nada
+  ✓ la transparencia: 1 lo de ahora, se apaga (cuadrática) hasta el mínimo al final de la ventana; fuera, 0
+  ✓ los tramos, del más viejo (tenue) al más nuevo (fuerte)
+  ✓ un hueco de más de medio segundo corta la estela (no se une)
+  ✓ con «reducir movimiento», la trayectoria entera y quieta (misma transparencia, no depende de t)
+  ✓ la cabeza: dónde está ahora
+  ✓ lo larga: 15, 45 o 90 fotogramas (a 30 por segundo); otra cosa, la media
+  ✓ la de una articulación con los puntos del cuerpo de esta sesión: del lado elegido y solo donde se ve bien
+  ✓ qué se puede seguir: la barra (guardada o de esta sesión) y, con puntos del cuerpo, las articulaciones
+  ✓ si lo elegido no está, la primera que haya
+  ✓ una trayectoria larga no pinta cientos de líneas
+  ✓ el tipo de conexión: solo lo dice Chrome de Android
+  ✓ la opción sale solo donde se sabe (en el iPhone y el ordenador, no)
+  ✓ con «solo con wifi» y datos móviles, espera; con wifi, sin la opción o con «Subir ahora», sale; donde no se sabe, sale
+  ✓ compartir datos por bluetooth cuenta como datos; el cable, como wifi
+  ✓ (revisión L1) sin «solo con wifi», el ahorro de datos no retiene nada; y donde no se sabe el tipo de conexión (ordenador), tampoco
+  ✓ con «solo con wifi», una red conocida que no es wifi (ni datos) y el ahorro de datos, espera; con wifi, nunca
+  ✓ (revisión L3) la píldora resume todas las subidas en marcha (cuántas y su progreso)
+  ✓ y solo se va cuando han acabado todas (no al acabar la primera)
+  ✓ y sin conexión, lo dice
+  ✓ los de una misma sesión y atleta, juntos, en el orden de los ejercicios de la sesión y, dentro, por su serie
+  ✓ uno solo de su sesión, uno sin sesión, una foto o el de otro atleta van sueltos
+  ✓ sin nada, nada
+  ✓ «Sesión del domingo · 3 vídeos» (en la última semana), de hoy, de ayer o con su día
+  ✓ las series de la sesión, con la del vídeo marcada
+  ✓ el borrador del resumen: una línea por vídeo con lo ya corregido
+  ✓ lo que se manda: sin espacios de sobra, con algo visible, hasta 4000 letras
+  ✓ un resumen es del coach, en el hilo de una sesión y sin eliminar (así no se manda dos veces)
+  ✓ cuántos de la sesión están revisados
+  ✓ vídeos enviados (4, sin la foto ni los de otro mes), revisados (3: dado por revisado o corregido) y la mediana de días hasta la revisión (1)
+  ✓ la nota de cada ejercicio a lo largo del mes (y cómo cambia)
+  ✓ los puntos «a corregir» que más salen (mismo texto aunque cambien mayúsculas o espacios)
+  ✓ el mejor vídeo: el destacado
+  ✓ sin destacado, el de mejor nota (el más reciente si empatan)
+  ✓ el 1RM estimado por la velocidad al final del mes y del anterior (132 → 134 kg)
+  ✓ si el mes anterior no tenía perfil (menos de 3 cargas), solo el de ahora
+  ✓ un mes sin vídeos, vacío; un mes que no existe, null
+  ✓ los meses con vídeos, del más reciente
+  ✓ los días hasta la revisión (el primero entre «revisado» y «corregido»)
+  ✓ en días, nunca en horas
+  ✓ el mensaje de la tarjeta del chat
+  ✓ la tarjeta: solo un mensaje del coach en el chat con ese texto exacto (no del atleta, ni en una sesión, ni con archivo, ni eliminado)
+  ✓ la política 2026-12.3: el resumen de la sesión, el informe del mes (calculado, sin guardarse), el perfil y «solo con wifi» (en el móvil)
+
+v0.62: avisar aunque bloquees el móvil (la pista del descanso) y el descanso en la pantalla de bloqueo
+  ✓ una trama en silencio: MPEG-1 capa III, 48 kHz, mono, 48 kbit/s (144 bytes, 24 ms), con la información lateral a cero
+  ✓ de un MP3 solo se quedan las tramas del formato: sin la etiqueta ID3, sin la trama «Info» de LAME (mentiría la duración) y sin basura
+  ✓ los sonidos de la pista (los 5 de FBE Timer, el suave y el pitido de la cuenta): tramas enteras del formato, la primera sin depender de otra; sin frases del coach grabadas
+  ✓ el pitido de la cuenta dura menos de 0,2 s y ningún aviso pasa de 2,5 s (cabe antes del final de la pista)
+  ✓ con 10 s: silencio, un pitido a los 3, 2 y 1 s del final, el aviso elegido justo al acabar (a ±12 ms; los pitidos, a una trama) y un poco de silencio detrás
+  ✓ sin «Pitidos en los 3 últimos segundos», solo el aviso; con 2 s, solo los pitidos que caben; sin tiempo o con más de 15 min, sin pista; un aviso que no existe, los tres beeps
+  ✓ con las seis frases del coach y la voz encendida: su «tres, dos, uno», «Se acabó el descanso» y «Última serie» (o «¡Vamos!»), sin pisarse (si una no cabe, va justo detrás); sin las seis o sin la voz, los pitidos y el aviso
+  ✓ la pista de 10 s: 73 KB de tramas del formato, en silencio hasta el aviso, que empieza en su trama (un descanso de 3 min, unos 1055 KB)
+  ✓ (revisión L2) en trozos para el Blob, igual que seguida; una de 15 min (5.1 MB) se arma con 158 trozos de como mucho 36 KB que comparten el mismo bloque de silencio
+  ✓ se sabe que el aviso ya suena cuando la pista llega a él (para anular el aviso al móvil)
+  ✓ +15 / −15 / +1 min como el temporizador (desde ahora si ya había acabado; el total crece si hace falta), sin perder lo demás del descanso
+  ✓ pausa (desde la pantalla de bloqueo): se queda con lo que faltaba (y cuándo se pausó), ±15 lo cambia (si llega a cero, acaba) y «Seguir» lo continúa desde ahora; uno ya acabado no se pausa
+  ✓ (revisión M2) una pausa vale media hora: después (o sin saber cuándo se pausó) ya no vuelve sola días después
+  ✓ (revisión M1) −15 con 10 s: avisa ya (no al final de antes); al seguir tras una pausa, para el final nuevo (aunque la pista no arranque); ⏩ más allá de la pista: para su final de verdad; en pausa o saltado, se anula; acabado con la app delante, avisa ella
+  ✓ el título de la pantalla de bloqueo: «Descanso · 1:23» (con la página oculta, sin la cifra, que se quedaría parada: ya la da la barra), «en pausa» y «¡Vamos!»
+  ✓ la barra de progreso (lo que va de descanso sobre el total; nunca más allá del final; la velocidad, siempre 1: con 0 setPositionState falla, la pausa la dice playbackState) y «Después: …» debajo
+  ✓ si la página sigue viva al acabar, la voz del móvil dice la serie siguiente sin repetir lo que acaba de decir la pista («Última serie», «¡Vamos!»): nunca dos veces
+  ✓ el aviso al móvil del fin del descanso, con la carga que le propone si se sabe («Ahora: serie 3 de press banca · 80 kg × 6»), sin pasar de 150 caracteres
+  ✓ el ajuste sale solo donde puede funcionar: iPhone o iPad con Safari 16.4+ (audioSession) y Android con Media Session; en el ordenador, no
+  ✓ «Avisar aunque bloquees el móvil», apagado de serie en cada móvil (quien no lo enciende sigue como siempre, en «ambient»)
+  ✓ la píldora «Sesión en curso» guarda el aviso y la pausa (nada más) y, en pausa, enseña lo que quedaba, quieto, aunque pase el tiempo
+  ✓ (revisión M2) una pausa de hace más de media hora (o sin su hora) ya no sale en la píldora ni vuelve a la sesión
+  ✓ la política 2026-12.4: el ajuste se queda en el móvil, la pantalla de bloqueo enseña el descanso y la serie siguiente (a la vista de quien mire el móvil) y el aviso lleva la carga
+
+v0.63: el teclado de la app, el cambio que pasa a las series siguientes, deslizar y «Ahora toca»
+  ✓ cómo se carga cada ejercicio, por su nombre: con discos (barra, multipower, prensa), mancuernas, kettlebell, máquina o polea; si no se sabe, nada
+  ✓ con discos, −/+ es dos veces el disco más pequeño de ese gimnasio (uno por lado): ±2,5 con discos de 1,25; ±1 con fraccionados de 0,5; un disco que no es de la lista, el de serie
+  ✓ mancuernas de 2 en 2 (de 1 en 1 por debajo de 10 kg), kettlebells de 4 en 4, máquinas y poleas como propone la app (2,5; 5 desde 50 kg) y, sin saber qué es, ±2,5
+  ✓ los discos por lado, con los que hay en ese gimnasio: 101 kg con fraccionados (25 + 15 + 0,5), que con los de siempre no se puede; sin los de 1,25, 102,5 tampoco (los de siempre, igual que antes)
+  ✓ el disco más pequeño, de una lista (0,5, 1, 1,25 o 2,5); de serie, 1,25
+  ✓ «Siguiente»: kilos → repeticiones → RPE (solo si tu coach lo pide) → marcar la serie; el RPE abierto a mano, a marcar
+  ✓ tu coach pide el esfuerzo si pone un RPE o un RIR objetivo (en la pauta o en esa serie)
+  ✓ los kilos: cifras, una sola coma y hasta dos decimales, sin pasar de 1500 (lo que no vale no se escribe)
+  ✓ las repeticiones: enteras (sin coma) y hasta 200
+  ✓ al abrir el campo (o tras −/+), lo que se teclea sustituye a lo que hay, como al seleccionarlo; borrar lo deja vacío
+  ✓ −/+ suman a lo escrito o, si está vacío, a lo que te propone (el gris); nunca por debajo de 0 ni por encima del tope; con coma
+  ✓ cada cambio se anuncia al lector de pantalla («Kilos: 42,5»); el RPE, del 6 al 10 de medio en medio
+  ✓ el teclado de la app, encendido de serie en cada móvil (apagado, el del móvil, como antes)
+  ✓ subir la primera serie (3 × 60 kg → 62,5) pasa a las siguientes sin hacer que llevaban lo mismo
+  ✓ nunca toca las hechas, las que ya habías cambiado a otra cosa, las que tienen otra pauta (otros kilos) ni las de más
+  ✓ la top no cambia sus back-off (otra pauta); una back-off sí cambia las siguientes back-off iguales
+  ✓ solo hacia delante; nada si la cambiada ya está hecha, si el valor no cambia (escribir lo mismo que el gris) o si es una de más
+  ✓ volver la primera a lo propuesto (vaciarla) también vuelve las que había cambiado; con las repeticiones, lo mismo (3 × 8 → 6, no la de 10)
+  ✓ aplicarla cambia solo ese campo de esas series (las repeticiones escritas se quedan) y no toca lo de antes
+  ✓ «Deshacer» vuelve cada serie exactamente a lo que tenía (también vacío) y deja la cambiada como la dejaste
+  ✓ y no pisa una serie que has vuelto a cambiar después
+  ✓ el aviso: «También en las series 3 y 4 · Deshacer»
+  ✓ hasta 10 px no se sabe; luego se fija el eje (en diagonal, gana la página)
+  ✓ el umbral: el 35 % del ancho de la fila, entre 72 y 140 px
+  ✓ la fila sigue al dedo hasta el umbral y luego con resistencia (sin salirse); hacia la izquierda no se mueve
+  ✓ un toque de vibración al cruzar el umbral (y volviendo atrás se cancela)
+  ✓ la pulsación larga: medio segundo sin moverse más de 8 px
+  ✓ la serie que toca, la misma regla que la sesión y la píldora: la que dijo la última marcada si sigue sin hacer; si no, la primera sin hacer; nada al acabar
+  ✓ lo que viene: la serie, los kilos × repeticiones propuestos, el RPE objetivo, la última vez en esa serie, el «Recuerda» de tu coach y los discos («Press banca, serie 3 de 3. 80 kg × 6. RPE 8. La última vez, 77,5×6 @8. Recuerda: Codos a 45°»)
+  ✓ cuando lo siguiente es otro ejercicio, lo dice; con su RIR objetivo y, sin «Recuerda», la nota de tu coach
+  ✓ tras la última serie (o con la sesión terminada) no hay tarjeta
+  ✓ sin kilos (peso corporal), las repeticiones; el RPE de la serie pautada serie a serie manda; los discos solo con barra y más de 20 kg; si la propuesta falla, sin cifras
+  ✓ la top y sus back-off por su nombre; el RIR antes que el RPE de la pauta
+  ✓ en una superserie, tras la ronda (A1 y A2) el descanso y «Ahora toca» vuelve a A1, serie 2, con su etiqueta
+  ✓ acabada la superserie, el siguiente ejercicio
+  ✓ saltándose una serie (1 y 3 de 4), la siguiente es la 2 para la tarjeta, la píldora, la pantalla de bloqueo, el aviso y la voz (no la «3» de contar las hechas)
+  ✓ la política 2026-12.5: el teclado elegido y el disco más pequeño de cada sitio se quedan en el móvil (lo escrito sin marcar, en ningún sitio)
+
+v0.64: «Máquina ocupada» y el orden de la sesión
+  ✓ «Máquina ocupada»: el press pasa detrás de lo que queda; la superserie sigue entera (A1, A2) y la pauta del coach no se toca
+  ✓ dejar para luego un ejercicio de una superserie mueve la superserie entera (nunca se parte)
+  ✓ una superserie empezada también se puede dejar para luego; lo acabado no se mueve y el último que queda no tiene a dónde ir
+  ✓ se ofrece en lo que queda (con otro bloque por hacer), no en lo acabado
+  ✓ «Subir» y «Bajar» mueven el bloque un puesto (la superserie, entera); arriba del todo no sube ni abajo del todo baja
+  ✓ con lo hecho, «Subir» salta por encima de lo que queda, no de lo acabado
+  ✓ arrastrar: los bloques que quedan en el orden nuevo; una lista que no son los que quedan, o el mismo orden, no cambia nada
+  ✓ dos superseries B que se quedan seguidas al reordenar siguen siendo dos (y una letra sola, un ejercicio suelto)
+  ✓ sin orden, con el mismo o con uno raro, la lista tal cual; un ejercicio que el coach añade después va detrás
+  ✓ con el orden nuevo, la serie que toca (la de «Ahora toca», la píldora y la pantalla de bloqueo), los tramos y lo que viene tras cada serie lo siguen
+  ✓ lo que se guarda en el móvil, comprobado (ids sin repetir)
+  ✓ hecho en el orden pautado (o un solo ejercicio), nada que decir
+  ✓ hecho en otro orden: la superserie, el remo, el curl y el press al final (la superserie, un bloque)
+  ✓ una serie del press antes de que la máquina se ocupara no lo cuenta como el primero: va donde se hizo la mayor parte
+  ✓ sin hora válida, no cuenta
+  ✓ tras reordenar, la serie que tocaba se queda si su bloque sigue el primero (a mitad de una ronda); si se ha dejado para luego, manda el orden nuevo
+  ✓ la política 2026-12.6: el orden de hoy se queda en el móvil (la pauta no cambia); el coach ve el orden por la hora de cada serie
+
+v0.65: abrir sin cobertura y «Novedades» tras actualizar
+  ✓ una entrada de la copia vale solo para su cuenta, con su hora (no del futuro) y durante dos semanas
+  ✓ se podan lo caducado o mal formado y, por cuenta, las sesiones (y sus marcas) más allá de las 8 últimas
+  ✓ la copia: se lee lo guardado de esa cuenta (de otra, nada)
+  ✓ a las dos semanas sin ponerse al día no vale y se poda
+  ✓ con la sesión cerrada, ni se guarda ni se lee
+  ✓ sin IndexedDB, no hay copia (la app espera a la base, como antes)
+  ✓ lo apuntado sin conexión sale encima de la copia: una serie nueva se añade, una corregida conserva su id, un borrado la quita y la sesión terminada sale terminada (sin tocar lo original)
+  ✓ sin nada de esa sesión en la cola, la misma
+  ✓ y esas series llevan su marca de «guardada en el móvil» (las borradas, no)
+  ✓ en el programa (Hoy y Semana), la sesión terminada sin conexión sale terminada
+  ✓ tras una visita con conexión se dejan en el móvil las sesiones que quedan de la semana (hoy y lo que viene), como mucho 3
+  ✓ la cola enseña lo que espera de ese atleta, en orden (copias)
+  ✓ la copia solo guarda lo de tu propia ficha (nunca lo de otros atletas que ve el coach), espera a la base como mucho 1,2 s y un error de verdad no se tapa con la copia
+  ✓ sin red y con el permiso caducado, la sesión guardada sigue (provisional) y nada sale a la base sin renovarla (no lee listas vacías ni rechaza series)
+  ✓ la sesión guardada solo vale con su cuenta y con qué renovarse
+  ✓ el service worker no espera a la red más de 0,7 s para abrir la app si ya tiene la página guardada
+  ✓ las versiones de la app se comparan por mayor y menor, como números (0.9 < 0.10); los arreglos no cuentan
+  ✓ de la 0.64 a la 0.65: las frases de la 0.65 para el atleta (como mucho tres) y la del coach (y la versión de package.json tiene las suyas)
+  ✓ si se han saltado versiones, las de todas juntas, de la más nueva a la más antigua, como mucho 5
+  ✓ nada la primera vez, con la misma versión (o un arreglo), hacia atrás, ni al coach si no hay nada para él
+  ✓ el archivo de novedades: por versión, hasta tres frases cortas para el atleta
+  ✓ desde qué versión se mira: la guardada; quien ya usaba la app, por la política que vio; la primera vez en el móvil o una cuenta nueva, la actual (no sale nada)
+  ✓ la política 2026-12.7: la copia de tu semana en el móvil (para abrir sin cobertura) y la última versión vista
+  ✓ sin conexión, una línea tranquila: «Sin conexión · se guardará al volver»
+
+v0.67: «Revisión semanal» del coach
+  ✓ lo que pide atención: molestia (fuerte, en rojo), mensajes sin leer, vídeos sin revisar y el check-in que falta
+  ✓ el check-in enviado sale en verde (no cuenta como pendiente); una molestia de 1/5 no sale; a quien solo lleva nutrición no se le pide check-in de entreno
+  ✓ el orden: lo urgente, lo que más pide atención, quien ha hecho menos de lo pautado y, al final, los revisados (Iván, Leo, Cris, Bea, Ana, Zoe)
+  ✓ sin atletas, lista vacía
+
+v0.68: la bienvenida del día
+  ✓ sale una vez al día (la primera vez que se abre ese día), nunca con una sesión a medias
+  ✓ el nombre de pila
+  ✓ al coach: «Valar morghulis, coach supremo»
+  ✓ si aún no ha entrenado: su primera sesión le espera
+  ✓ 9 días sin entrenar: «¿Retomamos hoy?»
+  ✓ de 4 a 6 días, un empujón suave; más de 11 semanas, «hace tiempo»
+  ✓ tras un récord (de los dos últimos días), el récord; uno más antiguo, no
+  ✓ si hoy toca: cuál, con su racha
+  ✓ hecha, descanso, semana completa y lo de siempre
+
+Diseño, tanda 11: el panel de la bienvenida
+  ✓ sus últimas 12 semanas, de la más antigua a la de hoy: completa, a medias, sin entrenar o sin programa
+  ✓ la mejor racha: semanas completas seguidas (las semanas sin programa y la de hoy a medias no la rompen)
+  ✓ quien va bien: lo de hoy, la semana, la racha y el bloque, y a una sesión de completar la semana se lo dice
+  ✓ quien lleva unos días sin venir: su mejor racha en vez de un cero y una frase en positivo; sin fechas de bloque, solo por qué semana va
+  ✓ de vuelta tras una semana o más: su sesión y una frase en positivo, sin la racha, el bloque ni las semanas
+  ✓ la semana, de lunes a domingo: los días hechos, hoy (que toca) y los libres; un día previsto que ya pasó sin hacerse no se marca
+  ✓ la ficha de hoy con sus músculos sueltos y su dibujo; la llama crece a las 3, 5, 10 y 20 semanas; el bloque, con su nombre y su estreno
+  ✓ hecha hoy: su ficha con el sello y lo siguiente debajo; el récord de estos días, en su ficha; en descanso, solo la semana; y sin saber qué días entrenó, no se inventan
+  ✓ semana completa, primera vez (sin tira de semanas) y día de descanso (lo siguiente)
+  ✓ el panel del coach: por revisar, mensajes sin leer, quién ha entrenado hoy y quién necesita atención; lo que no ha cargado no sale
+
+Diseño, tanda 14: la bienvenida de quien solo lleva nutrición
+  ✓ (484) donde estabas: la pestaña y la altura si no han pasado 15 minutos (ni con el reloj atrasado, ni si esa pestaña ya no está, ni si lo dejó otra cuenta)
+  ✓ (486) los días sin abrir salen del último día que se vio la bienvenida en este móvil (sin él, no se sabe); «Cuánto tiempo», desde 30
+  ✓ (487) el aniversario, solo el día que se cumple un año (y cada año más) desde el alta: «Hoy hace un año que entrenas con FBE.»
+  ✓ su menú de hoy, las comidas hechas, los días en objetivo y la semana día a día
+  ✓ sin menú ni plan con cifras no sale nada; con el menú hecho se lo dice; y su saludo no habla de sesiones
+
+v0.69: la comunidad, primera tanda (bienvenida, entrenando ahora, respuestas, 💪 a comentarios, el resumen del domingo)
+  ✓ el resumen del domingo: «Esta semana en el equipo: 42 sesiones, 3 récords» (cabe en una notificación)
+  ✓ en singular, sin récords y sin semanas completas; sin sesiones, no hay resumen
+  ✓ la tarjeta de bienvenida: solo sus primeras 24 horas (v0.80), los más nuevos primero, nunca uno mismo
+  ✓ los comentarios con sus respuestas debajo (un nivel); la respuesta a un comentario que ya no se ve, suelta
+  ✓ sin comentarios, nada
+  ✓ la política 2026-12.8: «Entrenando ahora» (apagado de entrada, sin horas), la bienvenida, las respuestas, el resumen del domingo y compartir sin preguntar (en el móvil)
+  ✓ las novedades de la 0.69: hasta tres frases cortas para los atletas (y una para el coach)
+
+v0.70: compañeros de racha, retos por equipos, de cardio y de semanas, e insignias
+  ✓ la racha de dos: solo suman las semanas que los dos completan; la semana sin nada de uno no suma ni rompe; la de esta semana sin completar no rompe
+  ✓ si esta semana los dos la completan, suma
+  ✓ una semana pasada sin completar de uno la rompe (la mejor se recuerda)
+  ✓ solo cuenta desde la semana en que aceptaron (desde un miércoles: desde su lunes)
+  ✓ sin semanas de los dos, 0
+  ✓ con las mismas semanas dos veces, la racha de siempre (como racha() de calculos.js)
+  ✓ «Tú y Rubén M. · 🔥 4 semanas»
+  ✓ las insignias, en su orden: conseguidas las que llegan a la meta (el progreso, como mucho la meta; las que no vienen, sin progreso)
+  ✓ la siguiente: la que tiene más hecho de las que faltan (con todas, ninguna; sin nada, la primera)
+  ✓ el objetivo más alto según cómo se consigue y qué cuenta
+  ✓ las unidades: sesiones, minutos de cardio y semanas completas
+  ✓ las cinco plantillas rellenan el reto con sus fechas (esta semana, cuatro semanas desde el lunes o este mes)
+  ✓ todas caben en sus límites; las de sesiones salen también sin la 042
+  ✓ repartir igualados por las sesiones recientes (17 contra 16)
+  ✓ por equipos, conseguido si su equipo llega (sin equipo, no)
+  ✓ la política 2026-12.9: compañeros de racha y su racha, retos por equipos, minutos de cardio (si lo enciendes) e insignias
+  ✓ las novedades de la 0.70: hasta tres frases cortas para los atletas (y una para el coach)
+
+v0.71: la comunidad, tercera tanda (temas, preguntas, varias fotos, guardar y buscar, la mejor respuesta)
+  ✓ los temas: el atleta, charla (de entrada), técnica, logros o pregunta para el coach; el coach, avisos (de entrada), técnica, logros o charla
+  ✓ el tema que pone la base al publicar (como comunidad_post_tema): el de entrada si no vale; los entrenos, sin tema; los logros y las encuestas, el suyo
+  ✓ los filtros del muro con la 043: los de antes, los temas, «Guardados» y «Lo mío» (sin la 043, los cinco de antes)
+  ✓ las fotos de una publicación: hasta 4; las de antes, la única que tenían
+  ✓ buscar: de 2 a 100 letras (como comunidad_buscar)
+  ✓ la mejor respuesta: la elige quien publicó o el coach, de un comentario (que se ve) de otra persona
+  ✓ en una pregunta, la del coach es la «Respuesta del coach»; si no, «Mejor respuesta»
+  ✓ la mejor respuesta sale primero (si es una respuesta, con su hilo entero); sin ella, como estaban
+  ✓ (v0.71) revisiones de una o dos cifras (2026-12.10 sí; .100, .0 y .01 no), comparadas como números: 2026-12.9 < 2026-12.10 < 2027-01
+  ✓ la política 2026-12.10 cuenta los temas, las preguntas y su copia sin nombre, las fotos, lo guardado (solo para ti), la búsqueda y la mejor respuesta; su novedad sale una vez
+  ✓ las novedades de la 0.71: hasta tres frases cortas (y la del coach, con la migración 043)
+  ✓ sin preact/compat; la galería solo se desliza suave si el móvil no pide menos movimiento
+
+v0.72: la comunidad, cuarta tanda (eventos, programados, atleta de la semana y moderación)
+  ✓ un evento: título (hasta 80), sitio o enlace, descripción (hasta 1000) y plazas de 1 a 500 o sin límite (como comunidad_evento_valido)
+  ✓ cancelado, pasado o próximo; los próximos, del más cercano; plazas libres (sin límite: null)
+  ✓ en el muro, cada evento en su sitio por la fecha en que se creó (lo fijado arriba; con más páginas, solo entre lo que ya se ve; los de hace más de una semana, no)
+  ✓ el .ics de un evento (con el calendario de la semana): a la hora de Madrid, con su título, su sitio y un aviso 2 h antes
+  ✓ el de las sesiones, como siempre
+  ✓ programar: de 30 s a 90 días vista
+  ✓ el atleta de la semana: «Atleta de la semana: Ana L. · Por no fallar ni un día», el de ahora
+  ✓ silenciar 24 h o 7 días (pasado el plazo, ya no)
+  ✓ las palabras filtradas, como en la base: normalizadas (sin mayúsculas ni tildes), palabras enteras («tontería» no salta con «tonto»)
+  ✓ la política 2026-12.11 cuenta los eventos (quién va y el recordatorio), lo programado, el panel, el atleta de la semana y la moderación; su novedad sale una vez
+  ✓ las novedades de la 0.72: hasta tres frases cortas (y la del coach, con la migración 044)
+  ✓ sin preact/compat; crear_recordatorios() de la 044 conserva los bloques de la 041 y la 042 y añade los suyos, cada uno a prueba de fallos
+
+v0.73: la comunidad, quinta tanda (aniversarios, el mes en el equipo, hitos, reacciones y pegatinas, momentos)
+  ✓ sumar meses a una fecha como la base: el día que no existe en ese mes, el último (31 de enero → 28 o 29 de febrero)
+  ✓ los meses cumplidos justo hoy (meses de 29, 30 y 31 días, febrero bisiesto); si hoy no es el día, null
+  ✓ se celebra al mes, a los 6 meses, al año y cada año más (a los 3 o 18 meses, no)
+  ✓ «¡Hoy hace 1 año que entrenas con FBE!» y «Ana L. cumple 1 año en FBE 🎉»
+  ✓ «Octubre en el equipo»: del 1 al 7 del mes, el mes que acaba de terminar (también de diciembre a enero y en febrero)
+  ✓ la reacción más usada (en empate, la que va antes; sin ninguna, nada)
+  ✓ las cifras del mes: las del equipo (sin la racha ni la reacción si no hay) y las tuyas, solo recuentos
+  ✓ la imagen para compartir (la tarjeta de siempre): la del equipo y la tuya, sin nada de peso, cuerpo ni salud
+  ✓ los hitos del equipo: 100 a 5.000 sesiones, 50 y 100 récords y 10 retos
+  ✓ se celebra una vez: al entrar, el último conseguido y se marcan todos (a quien llega tarde no le salen varios seguidos); el siguiente, cuando llegue
+  ✓ seis reacciones (💪 🔥 👏 ❤️ 😂 🏆) y seis pegatinas de FBE con su texto (como la base)
+  ✓ los momentos: 24 horas (el de ayer a esta hora, ya no); el tuyo primero y después del más nuevo; lo que les queda
+  ✓ la línea de un momento: una sola, hasta 140 letras; y la norma de una línea
+  ✓ crear_recordatorios() de la 045 empieza exactamente como la de la 044 y añade sus tres bloques, cada uno a prueba de fallos
+  ✓ las reacciones y las pegatinas, las mismas en la base y en la app
+  ✓ la política 2026-12.12 cuenta los aniversarios (y el aviso al coach), el mes en el equipo (lo tuyo, solo para ti), los hitos, las reacciones y pegatinas y los momentos (24 horas y su borrado); su novedad sale una vez
+  ✓ la política 2026-12.13 cuenta cómo va la app (el registro de fallos y los tiempos de cada móvil, sin nombres, 60 días); su novedad sale una vez
+  ✓ la política 2026-12.14 cuenta lo que eliges para tu app (opcional, solo tú y tu coach, en la descarga y borrado con la ficha); su novedad sale una vez
+  ✓ la política 2026-12.15 cuenta tu música (canción de récord, cuenta de aperturas, lo que se pide a Spotify y su reproductor al tocarlo); su novedad sale una vez
+  ✓ la política 2026-12.16 cuenta Salud del iPhone (qué llega, quién lo ve, el borrado al retirar el consentimiento), el calendario y WhatsApp; su novedad sale una vez
+  ✓ las novedades de la 0.73: hasta tres frases cortas (y la del coach, con la migración 045)
+  ✓ sin preact/compat; el confeti del aniversario es el de siempre (que nunca sale con «reducir movimiento»)
+Libras para las cargas (v0.112)
+  ✓ de serie, en kilos: los textos, los saltos y lo propuesto, como siempre
+  ✓ el ajuste de este móvil: kilos de serie; libras si se eligen; cualquier otra cosa, kilos
+  ✓ de 0,1 a 1100 lb, lo escrito vuelve igual tras guardarse en kilos (135 lb → 61,23 kg → 135 lb)
+  ✓ en libras, los textos: «135 lb», «135×5 @9»
+  ✓ lo que propone la app, a lo que se carga en libras (80 kg → 175 lb; de 5 en 5, de 2,5 en 2,5 por debajo de 20 lb)
+  ✓ la doble progresión sube en kilos (62,5) y lo dice en libras, redondeado (140 lb)
+  ✓ los −/+ en libras: de 5 en 5 (de 2,5 por debajo de 20 lb), y el lector de pantalla dice «Libras»
+  ✓ los discos por lado en libras: barra de 45 y discos de 45, 35, 25, 10, 5 y 2,5
+  ✓ la voz, el aviso al móvil y los resúmenes, en libras
+  ✓ y de vuelta a kilos (la app del coach siempre en kilos)
+  ✓ la sesión guarda en kilos; la app del coach (y su modo atleta) van en kilos
+El perfil, más bonito y más social (v0.114)
+  ✓ cifras por periodo: esta semana (desde el lunes), este año (desde el 1 de enero) y siempre; lo futuro no cuenta
+  ✓ las 12 semanas: de lunes a lunes, la actual al final
+  ✓ las horas en texto
+  ✓ los hitos: el alta, los años en FBE, la primera sesión, la décima y el primer récord, del más reciente al más antiguo (anio-2, sesiones-10, record, sesiones-1, anio-1, alta)
+  ✓ sin alta ni entrenos, sin hitos
+  ✓ el aro de la racha: se cierra hacia el siguiente hito (4, 8, 12, 26, 52 semanas) y cambia de tono
+  ✓ la vitrina del perfil: los tres mejores 1RM estimados
+  ✓ sin preact/compat; la comunidad se carga solo al abrir tu perfil del equipo; el CSS, solo ASCII
+El perfil, otras 15 (v0.116)
+  ✓ cifras frente a la semana pasada (de lunes al mismo día) y al año pasado (hasta el mismo día)
+  ✓ tu año: 53 semanas, los días entrenados y lo futuro sin pintar
+  ✓ tus costumbres: los lunes y los miércoles, por la tarde (en hora de Madrid), y lo que duran
+  ✓ tus mejores marcas: la semana y el mes con más sesiones
+  ✓ lo que más entrenas: las series por grupo de las últimas 4 semanas
+  ✓ tus ejercicios de siempre, con la última vez
+  ✓ más hitos: 1.000 series y 50 toneladas
+  ✓ tus próximos hitos: lo que falta para el siguiente
+  ✓ la actividad por meses, con el filtro de fuerza y cardio
+  ✓ la tarjeta de tu perfil: tu año en FBE
+  ✓ la portada: cinco colores; cualquier otra cosa, la noche
+La política 2026-12.17: lo social del equipo (v0.117)
+  ✓ la política 2026-12.17 cuenta lo social del equipo (cumpleaños sin el año, el empujón, las palabras de un ánimo, los duelos, el voto); su novedad sale una vez
+
+Las series añadidas («Añadir serie»), guardadas en la sesión (logica/series-extra.js)
+  ✓ se limpian: enteros de 1 a 20
+  ✓ con una añadida, el ejercicio tiene 5 series (y 4 pautadas); el otro, igual
+  ✓ con las 4 pautadas hechas y una añadida sin hacer, toca la 5 del mismo ejercicio (antes, el siguiente)
+  ✓ la serie se nombra por las pautadas: «Serie 5 (de más)», «Serie 4 de 4»
+  ✓ el descanso: «Después: serie 5 de …», no el siguiente ejercicio
+  ✓ hecha la añadida, al siguiente
+  ✓ las filas: pautadas más añadidas (o hasta la última guardada); hechas todas o no
+  ✓ se guardan por sesión en el móvil y se borran al terminar
+La política 2026-12.18: el cierre de tus sesiones (v0.119)
+  ✓ la política 2026-12.18 cuenta el cierre automático, el objetivo logrado, los hábitos sugeridos y el dictado; el borrador del check-in, en «Lo que se queda en tu móvil»
+  ✓ la política 2026-12.19 cuenta el recetario del equipo: las favoritas, la descarga y el borrado
+  ✓ la política 2026-12.20 cuenta la carrera: zonas, plan y carreras; la FC y el dolor solo con consentimiento; nunca al equipo; en la descarga y se borra con la ficha
+  ✓ la política 2026-12.21 cuenta el escáner: a Open Food Facts solo el código o el texto, la cámara en el móvil, solo los totales del día
+  ✓ la política 2026-12.22 cuenta el modo reloj: la huella (nunca la clave), solo lo del entreno hacia el reloj, nada de salud, y quitarlo no borra lo apuntado
+  ✓ la política 2026-12.23 cuenta el tiempo: la zona redondeada, directa a Open-Meteo, solo en el móvil, y se quita
+  ✓ la política 2026-12.24 cuenta YouTube: sin cookies, nada hasta tocar, qué vídeos has visto (tú y tu coach, en la descarga) y lo de tu móvil
+  ✓ la política 2026-12.25 cuenta los descansos: el juego y los apuntes leídos, no de salud, en la descarga y se borran con la ficha
+  ✓ la política 2026-12.26 cuenta la clasificación (solo en la comunidad, sin salir con «No salir en el ranking»), el duelo y lo que más se falla, sin nombres
+  ✓ la política 2026-12.27 cuenta lo de La travesía en la base: rango, misiones, logros, la etapa del día (en la comunidad) y los aullidos
+  ✓ la política 2026-12.28 cuenta el rastro de la etapa del día (contra el que corre la comunidad) y la liga, sin salir con «No salir en el ranking»
+  ✓ la política 2026-12.29 cuenta el repaso, la liga y los duelos de apuntes (y lo que no sale del móvil)
+  ✓ la política 2026-12.30 cuenta cómo te hablamos y tu meta, lo que se queda en el móvil y lo de salud, solo en el móvil y con consentimiento
+  ✓ la política 2026-12.31 cuenta la agenda y el manual (los ve el coach), la voz del coach, «Busco compañero» (solo saliendo en el ranking) y lo que se queda en el móvil
+  ✓ la política 2026-12.32 cuenta las listas y los himnos, la música de cada sesión, lo que ve el coach, la comunidad, la pareja y los reproductores
+  ✓ la política 2026-12.33 cuenta lo que evitas y tu material (los ve el coach), el rincón de ánimo (solo tú) y la portada (como la foto de perfil)
+  ✓ la política 2026-12.34 cuenta los objetivos que propones (los veis tú y tu coach), el peso solo con consentimiento y lo que se queda en el móvil
+  ✓ la política 2026-12.35 cuenta los suplementos (los veis tú y tu coach), el aviso y que no es para medicación
+  ✓ la política 2026-12.36 cuenta la pausa: los días, el motivo (nada de salud) y el mensaje del coach
+  ✓ la política 2026-12.37 cuenta la foto del plato (30 días, sin ubicación, la veis tú y tu coach) y comer fuera
+  ✓ la política 2026-12.38 cuenta lo que el coach prepara para cada atleta: frases, tres imágenes y márgenes de peso (solo los dos)
+  ✓ la política 2026-12.42 cuenta lo del piloto de FBE Esencial: la alternativa para siempre, el aviso a los 7 días y los avisos por grupo
+  ✓ la política 2026-12.41 cuenta la comida de FBE Esencial: el plan lo calcula la app, lo que se guarda y lo que no, y la pregunta del TCA (con el consentimiento)
+  ✓ la política 2026-12.40 cuenta FBE Esencial: el plan lo prepara la app, el lunes de inicio y el visto bueno médico (con el consentimiento)
+  ✓ la política 2026-12.39 cuenta la salud para correr (enfermedad, fármaco que cambia el pulso, más de 60 o lesión) y la mañana siguiente, solo con el consentimiento
+
+Formateadores y memorias (v0.211-0.213)
+  ✓ fechaMadrid con su formateador guardado da lo mismo, también en los cambios de hora y en Nochevieja
+  ✓ partesMadrid, igual (la hora repetida del cambio de octubre)
+  ✓ fmtNum da el mismo texto que toLocaleString con esas opciones
+  ✓ materialesDe recuerda lo de cada nombre pero devuelve un Set nuevo (cambiar uno no estropea el siguiente)
+  ✓ (v0.214) unirUnidades: la cifra y su unidad, con un espacio que no parte (y no toca «10 minutos» ni «el 5 de mayo»)
+
+1592 correctas, 0 fallidas

@@ -1,0 +1,45 @@
+La 106
+  ✓ sin sesión, nada; el historial, con RLS; la base queda en la 106
+  ✓ crear_recordatorios es la de la 104 con dos cambios: sin pedir pesarse con el SCOFF positivo y las preguntas del directo solo con el directo encendido
+
+La revisión de cada 4 semanas (nutricion_revision, con su historial)
+  ✓ un tipo de revisión que no existe: no
+  ✓ con su plan de hoy, aún no toca (y no deja nada)
+  ✓ a los 30 días, «simplificar»: queda en su historial, sin cambiar el plan (sus kcal, los días que siguió el plan y su ritmo previsto)
+  ✓ tras «simplificar», la siguiente a las 2 semanas: hoy, no
+  ✓ a los 13 días, tampoco
+  ✓ a los 14, sí («faltan datos»)
+  ✓ tras «faltan datos», también 2 semanas (a los 13 días, no)
+  ✓ «bien», con su ritmo real y lo que cambió su cintura
+  ✓ tras «bien», 28 días (a los 27, no)
+  ✓ a los 28, bajar sin buena adherencia: no (y no deja revisión)
+  ✓ «baja» con más kcal: no
+  ✓ «sube» con menos kcal: no
+  ✓ un ritmo imposible o que no es un número: no
+  ✓ con otra proteína: no (como en la 105)
+  ✓ con buena adherencia, la bajada entra: plan nuevo desde hoy (1751 → 1651 kcal, la misma proteína y su mantenimiento)
+  ✓ y su revisión apunta al plan nuevo, con las kcal de antes y de después y los 24 días que siguió el plan
+  ✓ la siguiente, dentro de 28 días
+
+Quién ve el historial
+  ✓ Ana ve sus revisiones
+  ✓ pero no apunta una a mano (solo con la revisión)
+  ✓ ni la cambia
+  ✓ Carla no ve las de Ana
+  ✓ ni le hace la revisión a Ana
+  ✓ Pelayo las ve
+  ✓ si se borra el plan, la revisión se queda (sin el plan)
+
+«¿Te pesas esta semana?» (106: tampoco con el SCOFF positivo)
+  ✓ Dora, con un «sí» en el SCOFF: le llega
+  ✓ Berta, con dos «sí» (SCOFF positivo): no se le pide que se pese
+
+Tu lunes de FBE Esencial (106: sin las preguntas del directo si el directo está apagado)
+  ✓ con el directo apagado, sin preguntas: «La semana pasada entrenaron 1 de 1. Siete días sin entrenar: 0.»
+  ✓ con el directo encendido, como antes: «La semana pasada entrenaron 1 de 1. Siete días sin entrenar: 0. Preguntas nuevas para el directo: 0.»
+
+La comida en tu panel (106: los cambios de la revisión cuentan como ajustes; el SCOFF positivo, como antecedente)
+  ✓ Ana: su bajada de la revisión, un ajuste (y esta semana) ({"a":1,"a7":1})
+  ✓ Berta, con el SCOFF positivo, como con antecedente (no sale en «sin pesarse»); Dora, no
+
+32 correctas, 0 fallidas

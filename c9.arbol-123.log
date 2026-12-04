@@ -1,0 +1,26 @@
+La 123
+  ✓ queda apuntada
+  ✓ repetirla no rompe nada (sus cinco permisos, una vez)
+  ✓ el esfuerzo de partida: los grandes, 2-3; máquinas, poleas y demás multiarticulares, 2; los pequeños, 1-2
+  ✓ lo usan asignar una rutina y la semana siguiente al pasar a otra
+
+El atleta y lo suyo
+  ✓ empieza vacío
+  ✓ guarda el peldaño de un ejercicio
+  ✓ y lo lee
+  ✓ al cambiarlo sigue siendo una fila (y la hora la pone la base)
+  ✓ las de volumen y reparto, con su prefijo
+  ✓ no guarda nada a nombre de otra persona
+  ✓ ni claves que no valen, ni un valor que no sea un objeto, ni uno enorme
+
+Otra atleta
+  ✓ no ve lo de Lucas
+  ✓ ni lo cambia
+
+El coach
+  ✓ ve lo de sus atletas (y nadie más lo ha borrado)
+
+Al acabarse el atasco
+  ✓ se quita su fila
+
+15 bien, 0 mal

@@ -1,0 +1,14 @@
+El asistente: una media dentro de 16 semanas, 4 días
+  ✓ el plan propuesto es válido (16 semanas desde este lunes)
+  ✓ el perfil, con el plan nuevo (nombre, días y fases) y sus zonas de antes
+  ✓ desde este lunes, solo las semanas del plan nuevo (la vieja de esta semana y la de dentro de 2, cambiadas)
+  ✓ la que tenía muy lejos, fuera del plan nuevo, se quita
+  ✓ las de antes de este lunes no se tocan
+  ✓ la de la carrera, con la carrera
+Rehacer desde la semana que viene, con la vuelta a correr
+  ✓ el macrociclo: la semana ya hecha y, después, la vuelta a correr y lo demás
+  ✓ esta semana se queda como estaba; la que viene empieza la vuelta a correr
+Lo que no vale, no se guarda
+  ✓ una semana mal: no se guarda nada y dice cuál (Semana del 2026-11-30: Los km: el mínimo, antes que el máximo.)
+
+9 comprobaciones correctas, 0 fallos

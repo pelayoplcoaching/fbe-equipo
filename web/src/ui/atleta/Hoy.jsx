@@ -24,6 +24,7 @@ import { Bienvenida, PrimerosPasos, PrimeraSesion } from './Bienvenida.jsx';
 import { AvisoLogros } from '../Logros.jsx';
 import { AvisosCoach } from '../Avisos.jsx';
 import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
+import { dondeEstas } from '../../logica/donde-estas.js';
 import { NOMBRE_GRUPO, pauta, NOMBRE_FOCO, NOMBRE_INTENCION, NOMBRE_PRIORIDAD, NOMBRE_TIPO_SESION, etiquetasSuperserie, duracionEstimada, tendenciaPeso, ritmoPeso, estadoPeso, num, signo } from '../../logica/calculos.js';
 import { esPorSuCuenta, sinTuCoach, CORREO_CONTACTO, nombreBloque, NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
 import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord, FranjaSaludo } from '../Bienvenida.jsx';
@@ -875,8 +876,9 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
         <div class="titular">
           <div class="contexto">
             <span>Bloque {p.bloque.numero}: {nombreBloque(p.bloque.nombre)}</span>
-            <span>Semana {semana.numero}</span>
-            {semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}
+            {/* (4/12/2026, capítulo de periodización, punto 3) «Dónde estás»: la semana de cuántas, el foco y cuándo llega la descarga */}
+            {(() => { const d = dondeEstas({ semana, semanas: p.semanas, bloque: dias ? null : p.bloque, esencial: esPorSuCuenta(atleta), primeras: p.bloque.nombre === NOMBRE_PRIMERAS_4 });
+              return d ? <span data-donde-estas="">{d}</span> : <><span>Semana {semana.numero}</span>{semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}</>; })()}
           </div>
           {/* (054) el objetivo del bloque, a la vista cada día */}
           {p.bloque.objetivo && <p class="hero-objetivo"><Icono n="bandera" /> {p.bloque.objetivo}</p>}

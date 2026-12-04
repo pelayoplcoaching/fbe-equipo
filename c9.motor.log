@@ -1,0 +1,416 @@
+Reglas
+  ✓ las reglas de partida llevan las decisiones del 5/11
+  ✓ todos los niveles parten de la progresión serie a serie
+  ✓ los demás modelos siguen como perfiles opcionales
+  ✓ las reglas serie a serie de Pelayo, de partida
+  ✓ el perfil manda sobre el nivel y trae su tope de RPE
+  ✓ herencia: FBE → atleta → bloque → ejercicio, mezclando clave a clave
+  ✓ null no pisa y los objetos se mezclan
+  ✓ las listas se sustituyen
+  ✓ resolver no cambia las reglas FBE
+  ✓ limpiar: se queda con lo que entiende y dentro de rango
+  ✓ limpiar: dice lo que ha descartado
+  ✓ limpiar: los tramos de vuelta quedan ordenados
+  ✓ limpiar: tramos mal hechos fuera; nada si no hay capa
+  ✓ limpiar: mínimo de series por encima del máximo, fuera
+  ✓ básico: por el tipo de la biblioteca
+  ✓ modelo: según sea básico o no
+  ✓ modelo que aún no está: se usa el de partida y se dice
+  ✓ el perfil de fuerza ya usa top set + back-off en los básicos
+  ✓ limpiar: rangos y opciones de la progresión serie a serie
+  ✓ el modelo del ejercicio manda sobre el del perfil
+  ✓ cada modelo disponible tiene su función
+  ✓ todos los perfiles traen nombre y modelos
+
+Lectura: diagnósticos
+  ✓ todas menos una al tope y la otra en rango: superado
+  ✓ con el criterio «todas», eso mismo es en rango
+  ✓ dos series sin llegar al tope: en rango
+  ✓ la que falta, bajo el mínimo: por debajo
+  ✓ con una sola serie, esa debe llegar
+  ✓ dos puntos por debajo del RPE objetivo en todas: sobrado
+  ✓ más de un punto por encima del objetivo: pasado
+  ✓ medio punto por encima entra en el margen
+  ✓ un punto por encima: ni superado ni pasado
+  ✓ menos series de las pautadas: a medias
+  ✓ sin series y cambiado por otro
+  ✓ sin repeticiones pautadas no hay con qué comparar
+  ✓ bajar la carga en la última serie no cuenta como llegar
+  ✓ top + back-off: solo cuenta la top
+  ✓ lee igual el RIR que el RPE
+
+Lectura: banderas y datos raros
+  ✓ sin RPE apuntado decide por repeticiones y lo marca
+  ✓ trabajó con otra carga que la pautada
+  ✓ menos de un salto de diferencia no es otra carga
+  ✓ una serie con 8 kg en vez de 80 se descarta y se marca
+  ✓ si todo lo apuntado es raro: dato raro
+  ✓ más del doble del tope de repeticiones es raro
+  ✓ con cargas ligeras, 2,5 kg más no es una errata
+  ✓ lejos de lo pautado pero igual que la última vez: no es raro
+  ✓ lejos de lo pautado y de la última vez: raro
+  ✓ peso corporal: sin kilos también se lee
+  ✓ el mal día viaja en las banderas
+  ✓ lo hecho, en una línea
+  ✓ salto: 2,5 kg de partida en todo (v0.181), el de las mancuernas del atleta, kilos fijos del ejercicio o un %
+  ✓ los cuatro criterios de subida
+
+Lectura: serie a serie
+  ✓ cumplir cada serie con su objetivo: superado
+  ✓ todas menos una, y a la otra le falta una repetición: superado
+  ✓ dos series que no cumplen: repite
+  ✓ quedarse a dos repeticiones: por debajo
+  ✓ pasarse de esfuerzo en una serie: pasado
+  ✓ falta una serie: a medias
+  ✓ hacer las repeticiones con menos kilos no cumple
+  ✓ serie a serie sin kilos pautados (elige el atleta)
+
+Tendencia
+  ✓ un 2 % por semana: subiendo
+  ✓ apenas se mueve: estable
+  ✓ tres semanas sin superar lo anterior: estancado
+  ✓ dos semanas seguidas a la baja: bajando
+  ✓ con menos de tres semanas no hay tendencia
+  ✓ una bajada de redondeo no es bajar
+
+Modelo: progresión serie a serie
+  ✓ rango por tipo: básicos 6–10, multiarticulares 8–12, aislamiento 10–15
+  ✓ manda el rango del ejercicio; si no, el de la pauta; si no, el del tipo
+  ✓ RPE hasta 9: una repetición más; por encima, igual
+  ✓ al tope: sube kilos y vuelve al suelo; de las justas, solo la primera
+  ✓ varias al tope y fáciles (RPE 8 o menos): suben todas
+  ✓ al tope sube aunque fuera a RPE 10 (la primera) y las fáciles
+  ✓ las otras dos reglas para varias al tope
+  ✓ básico sobrado (RPE 7 o menos): sube kilos con las mismas repeticiones
+  ✓ fuera de los básicos, ir sobrado solo suma una repetición
+  ✓ por debajo del rango (intensificación): no empuja repeticiones; sobrada, sube kilos
+  ✓ donde la carga la elige el atleta: solo repeticiones, con los kilos que él usó
+  ✓ con la regla de no tocarlos: se queda igual
+  ✓ progresarlos como los demás, o sin nivel: también kilos
+  ✓ una pauta que no era serie a serie sale serie a serie, desde lo que hizo en cada serie
+  ✓ todo a RPE 10 en una pauta que no era serie a serie: se queda como la escribiste
+  ✓ todo a RPE 10 serie a serie: queda lo que hizo donde cumplió y lo pautado donde no
+  ✓ si nada cambia, la pauta se queda en su formato
+  ✓ sin RPE apuntado: una repetición más
+  ✓ una serie sin hacer se queda como estaba
+  ✓ parte de los kilos que movió; la que no cumplió y fue dura repite lo pautado
+  ✓ sin kilos (peso corporal): repeticiones y aviso al llegar al tope
+  ✓ con top + back-off sigue la doble progresión sobre la top
+  ✓ sin registrar o con erratas: se mantiene
+  ✓ la pauta original no se toca
+
+Modelo: doble progresión
+  ✓ superado: un salto más, mismo rango
+  ✓ el motivo en una frase y «Mantener» de alternativa
+  ✓ mancuernas: 2,5 kg de partida; 2 kg si las de su gimnasio van de 2 en 2
+  ✓ pauta sin kilos: no se inventan, la carga queda orientativa
+  ✓ si trabajó con más de lo pautado, se parte de lo que hizo
+  ✓ en rango: misma carga y a sumar repeticiones
+  ✓ por debajo una semana: repite, con «Bajar» a mano
+  ✓ por debajo dos semanas seguidas: baja un salto
+  ✓ con la regla de bajar un %: −10 % al salto
+  ✓ con la regla de mantener siempre: no baja
+  ✓ un mal día no cuenta para bajar, ni esta semana ni la anterior
+  ✓ pasado de esfuerzo: repite aunque llegara al tope
+  ✓ una errata no se cuenta como una serie sin hacer
+  ✓ sobrado: un salto de partida, dos si las reglas lo dicen
+  ✓ al tope sin carga: avisa y ofrece ampliar el rango
+  ✓ sin datos fiables, la pauta se queda como está
+  ✓ top + back-off: sube la top y las back-off la siguen
+  ✓ serie a serie: sube cada serie, desde lo que hizo si fue más
+  ✓ la pauta original no se toca
+  ✓ serie a serie sin cumplir: repite tal cual
+
+Modelo: triple progresión
+  ✓ al tope con margen de series: una serie más
+  ✓ alternativas: subir kilos o mantener
+  ✓ al tope con todas las series: sube kilos y vuelve al mínimo de series
+  ✓ sin llegar al tope: a sumar repeticiones
+  ✓ sin límites dados: las pautadas y dos más
+  ✓ serie a serie: usa la doble y lo avisa
+
+Modelo: lineal
+  ✓ completar y fallar
+  ✓ completadas: un salto más
+  ✓ un fallo: repite
+  ✓ dos fallos seguidos: −10 %
+  ✓ a la segunda bajada avisa de cambiar de modelo
+  ✓ un mal día no cuenta como fallo
+  ✓ a medias: se mantiene
+  ✓ completarlas pasándose de esfuerzo: repite y no cuenta como fallo
+
+Modelo: solo repeticiones
+  ✓ fijas y completadas: una repetición más en total (9, 8, 8)
+  ✓ con la regla de una en cada serie: 3 × 9
+  ✓ fijas sin completar: repite
+  ✓ serie a serie: sube la más atrasada (9, 9, 8)
+  ✓ con rango: la pauta no cambia y el motivo da el objetivo
+  ✓ con rango y al tope: avisa
+  ✓ la carga no cambia nunca
+
+Top set + back-off y peaking
+  ✓ la top es la serie (o series) a la carga más alta; «top primero» si es la primera y las demás bajan
+  ✓ top + back-off: la top suma una repetición y las back-off se quedan igual
+  ✓ top sobrada (RPE 7): sube kilos con las mismas repeticiones
+  ✓ top a RPE 7,5–8,5: una repetición más, también por debajo de 6 (su rango es 1–8)
+  ✓ top por encima de RPE 8,5: igual (las demás series siguen sumando hasta RPE 9)
+  ✓ top al tope (8): sube kilos y baja 2 repeticiones, no al mínimo
+  ✓ las de apoyo, como siempre: igual, salvo que vayan fáciles
+  ✓ en las demás series, al tope (10): sube kilos y baja 2 (a 8)
+  ✓ y sin reglas propias, al mínimo como siempre
+  ✓ sin top set (o con la regla de que progresen solas), las back-off suman repeticiones como cualquier serie
+  ✓ back-off fáciles (RPE 7 o menos): suben kilos con las mismas repeticiones
+  ✓ con la regla de no tocarlas nunca, ni siendo fáciles
+  ✓ la top al tope del rango sube kilos y vuelve al suelo; las back-off al tope no suben solas
+  ✓ la top sobrada sube kilos con las mismas repeticiones
+  ✓ series planas o en rampa no son top + back-off: todo sigue como siempre
+  ✓ una pauta plana hecha en pirámide (la top primero) también cuenta: la top suma y las demás se quedan en lo que hizo
+  ✓ si la top no progresa y las back-off esperan, la pauta se queda como la escribiste
+  ✓ el modelo «top set» pedido en un ejercicio que no es básico hace lo mismo
+  ✓ peaking: la top baja una repetición y lleva los kilos que mantienen el esfuerzo; las back-off, igual
+  ✓ con dos salidas de un toque: mantener o seguir sin peaking
+  ✓ en peaking las back-off siguen su regla: suben solo si van fáciles
+  ✓ top muy dura (RPE por encima de 9): se repite tal cual
+  ✓ el esfuerzo que se mantiene es el que hizo; con la otra regla, el pautado (si se pasó, baja la repetición con los mismos kilos)
+  ✓ si la top fue fácil, apunta a RPE 8 como mínimo y la subida es mayor (el mínimo es una regla)
+  ✓ cargas ligeras: una semana baja la repetición con los mismos kilos y a la siguiente sube
+  ✓ sin RPE apuntado se calcula igual (como si fuera RPE 8)
+  ✓ si hizo más repeticiones de las pautadas, baja desde las pautadas y los kilos lo recogen
+  ✓ en el suelo (1 repetición) ya no baja: si fue fácil, sube un salto
+  ✓ en el suelo y exigente: igual
+  ✓ con otro suelo (3): baja hasta ahí y luego solo kilos
+  ✓ series planas en peaking: bajan todas juntas, desde la más exigente
+  ✓ y si alguna salió muy dura, se repiten todas
+  ✓ en rampa, la top es la última: baja ella y las de antes se quedan
+  ✓ el peaking es solo para los básicos
+  ✓ por debajo del rango sin kilos (dominadas) sí suma repeticiones; con kilos, no se empujan
+  ✓ un básico sin kilos (dominadas) no entra en peaking
+  ✓ con la regla «nunca», la semana de peaking se trata como cualquier otra
+  ✓ las otras reglas: un salto fijo, o dos repeticiones menos
+  ✓ donde la carga la elige el atleta: baja la repetición y la carga queda como orientativa
+  ✓ la subida de una semana a otra tiene tope (10 %) y se avisa
+  ✓ la cuenta del peaking, suelta
+  ✓ con el top + back-off de la app: baja el rango de la top y sube su carga; las back-off salen de su %
+  ✓ y si la top salió muy dura o no se hizo, se mantiene
+  ✓ en semanas normales la top sigue la doble progresión (sin aviso si es un básico)
+  ✓ la pauta original no se toca
+  ✓ las reglas de top set y peaking se validan al guardarlas
+  ✓ y se heredan clave a clave
+
+Semana: descarga, parón y mantenimiento
+  ✓ ligera: una serie menos, −10 % y RPE −1
+  ✓ de volumen: la mitad de las series y mismos kilos
+  ✓ de intensidad: mismas series, −15 % y RPE −2
+  ✓ de técnica: una serie menos, −20 % y RPE máximo 6
+  ✓ parte de los kilos con los que trabajó
+  ✓ sin kilos pautados no los inventa
+  ✓ top + back-off nunca baja de dos series
+  ✓ serie a serie: quita la última y recorta cada serie
+  ✓ con RIR pautado: más reserva
+  ✓ la pauta original no se toca
+  ✓ sin datos no hay señales
+  ✓ señal: dos obligatorios a la baja
+  ✓ un obligatorio a la baja no basta
+  ✓ señal: dos check-in bajos seguidos
+  ✓ no seguidos, o solo uno bajo: no
+  ✓ señal: pico de carga de 1,5 veces o más
+  ✓ señal: pasado de esfuerzo en la mitad
+  ✓ mal día: el nivel más bajo de «¿cómo llegas hoy?»
+  ✓ señal: llegó mal a la mitad de las sesiones
+  ✓ vuelta: el tramo por días parado
+  ✓ vuelta larga: −30 %, una serie menos y RPE máximo 7
+  ✓ días parado desde la última sesión
+  ✓ mantenimiento: la mitad de las series y mismas cargas
+
+La propuesta de la semana
+  ✓ de partida, todo va con la progresión serie a serie
+  ✓ press banca al tope y fácil en las tres: suben las tres y vuelven a 8
+  ✓ laterales (accesorio de un intermedio): solo repeticiones
+  ✓ sentadilla a RPE 9,5–10: no progresa y la pauta no se toca
+  ✓ curl sin kilos pautados: sigue sin kilos y en RPE
+  ✓ remo sin registrar: se mantiene
+  ✓ las filas salen en el orden de las sesiones
+  ✓ press banca: sube con confianza alta
+  ✓ cada fila trae lo que hizo y lo que había
+  ✓ laterales: en rango, sin cambios
+  ✓ sentadilla: pasada de esfuerzo, se mantiene y lo marca
+  ✓ curl sin kilos y pautado en RIR: carga orientativa, sale en RPE y no cuenta como cambio
+  ✓ remo sin registrar: se mantiene, confianza baja
+  ✓ la semana de un vistazo
+  ✓ series por músculo antes y después (secundarios a 0,5)
+  ✓ sin señales no se propone descarga
+  ✓ con los mismos datos, la misma propuesta
+  ✓ no cambia nada de lo que recibe
+  ✓ tendencia sin datos suficientes y alternativa de un toque
+  ✓ sin semanas anteriores (ejercicio nuevo): confianza baja
+  ✓ sin datos no falla
+  ✓ semana a medias: se repite tal cual
+  ✓ parón de 16 días: vuelta con −20 % y una serie menos
+  ✓ la alternativa es volver sin recortar
+  ✓ una semana entre sesiones no es un parón; diez días, sí
+  ✓ mantenimiento: la mitad de las series, mismas cargas
+  ✓ molestias: se avisan en los ejercicios de esa zona y no frenan
+  ✓ una zona sin ejercicios asignables se avisa a nivel de semana
+  ✓ si las reglas de un atleta piden frenar con molestia moderada, frena
+  ✓ de la zona al ejercicio
+  ✓ triple: una serie más y el recuento por músculo lo refleja
+  ✓ con el check-in bajo no se añade la serie
+  ✓ por encima del máximo del músculo no se añade la serie
+  ✓ una señal: la descarga se propone aparte y la semana normal sigue
+  ✓ la versión de descarga de cada fila
+  ✓ dos señales: recomendada
+  ✓ si marcas la semana como descarga, la propuesta es la descarga
+  ✓ descarga por calendario solo si las reglas la piden
+  ✓ el tipo de descarga sale del perfil (de volumen)
+  ✓ tras la descarga: sigue desde la última semana normal
+  ✓ sin semana normal anterior: se mantiene, se avisa y la confianza es baja
+  ✓ a mano: no se toca
+  ✓ a mano: tampoco en una vuelta ni en una descarga
+  ✓ modelo que aún no está: el de partida, avisado y con confianza media
+  ✓ perfil lineal: lineal en el básico y doble en el resto
+  ✓ lineal: cuenta los fallos seguidos con la misma carga
+  ✓ lineal: el primer fallo solo repite
+  ✓ readaptación: el RPE objetivo no pasa de 7
+  ✓ dos obligatorios a la baja: señal de descarga
+
+Peaking en la semana entera
+  ✓ semana normal: la sentadilla con top + back-off (top bajo el rango, back-off a RPE 8) se queda igual
+  ✓ semana con foco peaking: la top de la sentadilla baja una repetición y sube kilos
+  ✓ el press banca (series planas) baja entero
+  ✓ los que no son básicos siguen como en una semana normal
+  ✓ el resumen cuadra y no hay más de dos alternativas
+  ✓ una semana marcada como descarga no es de peaking
+  ✓ el perfil de fuerza usa top set en los básicos y serie a serie en el resto
+
+Del editor al motor
+  ✓ solo las sesiones de fuerza, y las pautas en su orden
+  ✓ los números que llegan como texto pasan a número
+  ✓ historial por hueco: el press banca de cada día con el suyo de la semana anterior
+  ✓ check-in hasta la semana hecha y molestias de esa semana
+  ✓ días sin entrenar y focos de la semana
+  ✓ la propuesta sale con confianza alta donde hay semana anterior y baja donde el ejercicio es nuevo
+  ✓ la molestia de hombros se avisa en el press banca
+  ✓ emparejar: misma sesión y ejercicio aunque cambie el orden; lo que ya no está, sin pareja
+  ✓ emparejar: si cambió de día, el mismo ejercicio en otra sesión
+  ✓ lo que se guarda: los ocho campos de la pauta
+  ✓ diferencias con la pauta de destino (sin falsos cambios por el formato)
+  ✓ la pauta en una línea
+  ✓ un bloque vacío no falla
+  ✓ el motor acepta el historial por pauta
+
+Reglas guardadas por atleta
+  ✓ sin nada guardado (o con algo roto) salen unas reglas vacías y no se guarda nada
+  ✓ al leer se queda solo con lo que la pantalla edita y con valores dentro de rango
+  ✓ y dice qué ha descartado
+  ✓ los perfiles de nivel no se eligen a mano: salen solos del nivel
+  ✓ lo que se guarda vuelve igual al leerlo, sin claves vacías
+  ✓ las reglas tal como se editan, del atleta y de un ejercicio
+  ✓ el resumen en una línea
+  ✓ guardar las reglas del atleta: perfil, RPE y rangos; las de sus ejercicios se quedan
+  ✓ con todo vacío vuelven las de partida
+  ✓ un rango al revés, a medias o fuera de 1–50, un RPE raro o un perfil que no existe no se guardan
+  ✓ poner la regla de un ejercicio (el salto admite coma) sin tocar lo demás ni lo recibido
+  ✓ con todo vacío, la regla del ejercicio se quita
+  ✓ y los valores imposibles se rechazan con su motivo
+  ✓ hay un tope de ejercicios con regla propia
+  ✓ al subir de kilos, la serie top y «sin descarga por señales» se guardan en la capa del atleta
+  ✓ y se leen igual al volver de la base
+  ✓ el salto de las mancuernas del atleta se guarda, se lee y se resume; el salto en kilos no es regla de atleta
+  ✓ y su resumen: Al subir de kilos baja 2 repeticiones · serie top 1–8 · la top suma hasta RPE 8,5 · sin descarga por señales
+  ✓ con valores imposibles, su motivo
+  ✓ de la serie top solo entran su rango y su RPE; de la descarga, solo «manual»
+  ✓ y el motor las recibe sin tocar las demás reglas FBE
+  ✓ sin reglas guardadas, la propuesta es la de siempre
+  ✓ el perfil cambia el modelo de todos sus ejercicios
+  ✓ un rango propio en un ejercicio: el press banca ya no está al tope y suma una repetición; los demás, igual
+  ✓ un salto propio: sube de 5 en 5
+  ✓ un modelo propio: mantener, o no tocarlo
+  ✓ con un RPE más bajo para sumar repeticiones, las series a RPE 8 se quedan igual (y lo que está al tope sigue subiendo)
+  ✓ la regla del ejercicio manda sobre la del atleta
+  ✓ los rangos del atleta sustituyen solo los tipos que cambia
+
+Nota de la semana
+  ✓ los ejercicios, en una frase: en minúscula (salvo siglas), sin repetir y sin listas eternas
+  ✓ el borrador dice solo lo que cambia: kilos, repeticiones y que el resto sigue igual
+  ✓ sin «el resto» si no queda resto, y con series o bajadas si las hay
+  ✓ en peaking lo dice primero
+  ✓ si no cambia nada, lo dice
+  ✓ descarga (según su tipo), vuelta, repetición y mantenimiento tienen su propia frase
+  ✓ aunque cambien muchos ejercicios, la nota no se alarga
+  ✓ la clase de cada fila sale de lo que propone el motor
+  ✓ y con otra opción elegida, de lo que esa opción hace con cada serie
+
+Propuestas guardadas
+  ✓ una pauta en corto: series, repeticiones y kilos (sin esfuerzo ni notas)
+  ✓ el registro de una aplicación: cuándo, de qué semana parte y una fila por ejercicio
+  ✓ lo marcado queda como aplicado, con lo que se propuso en corto y si llevaba regla propia
+  ✓ otra opción elegida, lo que no proponía cambios (pasar de RIR a RPE no cuenta) y lo que ya no está en la semana
+  ✓ sin motivos, sin nombres y sin nada del check-in: solo qué se propuso y qué se hizo
+  ✓ lo guardado se comprueba al leerlo: lo que no se entiende se descarta y nunca falla
+  ✓ el acuerdo de una semana: cuántas propuestas se aplicaron y cuántas siguen como dijo el motor
+  ✓ si luego se cambia a mano o se borra un ejercicio, también lo cuenta
+  ✓ cambiar solo el esfuerzo o las notas no cuenta como retoque
+  ✓ sin propuestas no hay porcentaje
+  ✓ apunta si se aplicó como descarga o en peaking
+  ✓ lo que no se aplica cuenta como propuesta no aplicada
+  ✓ al aplicar otra vez desde la misma semana, lo ya aplicado conserva su decisión y lo nuevo se actualiza
+  ✓ el acuerdo real de una copia: por confianza, por tipo, por modelo y por atleta (solo ids)
+  ✓ y su informe en texto
+
+Volumen por músculo
+  ✓ las series por músculo de la semana, con el recuento de la app (principal entero, secundarios a medias) y el rango del atleta
+  ✓ si nada cambia no avisa de nada, aunque haya músculos por debajo del mínimo
+  ✓ con las otras reglas: avisar también de cada músculo bajo, o no avisar de nada
+  ✓ una serie más en un ejercicio: avisa de cada músculo que cambia
+  ✓ pasarse del máximo se avisa siempre, haya cambiado o no
+  ✓ si un cambio deja un músculo por debajo de su mínimo, lo dice
+  ✓ un recorte de toda la semana (descarga, vuelta, mantenimiento) se cuenta de una vez
+  ✓ lo que quedaría en la semana de destino al aplicar unas propuestas
+  ✓ la propuesta de la semana trae su volumen: la progresión serie a serie no cambia las series
+  ✓ con la triple progresión, la serie de más se avisa
+  ✓ una semana de descarga dice cuánto recorta
+
+Prueba en sombra
+  ✓ qué le pasa a una serie: más kilos, más repeticiones, igual o baja (sin kilos pautados, solo las repeticiones)
+  ✓ lo pautado serie a serie: el detalle, las series de la pauta o la top con sus back-off
+  ✓ una fila frente a lo que programó el coach: serie a serie, dirección e identidad
+  ✓ sin pareja o sin series no hay comparación; con una propuesta que no es serie a serie vale el tipo de la fila
+  ✓ compara cada par de semanas seguidas con series y pautas; las de descarga y las plantillas quedan fuera
+  ✓ cinco series comparadas: cuatro en la misma dirección e idénticas
+  ✓ la matriz y las diferencias dicen dónde no coinciden
+  ✓ por ejercicio y por cortes (tipo, nivel, foco…)
+  ✓ el informe no lleva nombres de atletas: solo su id y cifras
+  ✓ el informe en texto: sin nombres salvo que se pidan
+  ✓ dos juegos de reglas sobre la misma copia, lado a lado
+  ✓ usa las reglas guardadas de cada atleta, como el editor (se pueden ignorar, y las que se pasan mandan)
+  ✓ se puede acotar a unos atletas, es determinista y no falla con una copia vacía
+
+Mil semanas al azar
+  ✓ mil semanas al azar: ni un fallo, ni una pauta inválida (0 problemas)
+  ✓ una serie en texto lleva siempre sus unidades: kilos, repeticiones y @RPE
+  ✓ pautado, hizo y propuesta, una fila por serie (el RIR se enseña como RPE; la serie sin hacer, vacía)
+  ✓ con top + back-off las de apoyo llevan su %; una serie de más sale en su fila; sin propuesta, nada cambia
+  ✓ sin pauta no hay filas
+  ✓ el rango sale de la tabla (tipo × prioridad) y manda sobre el de la pauta; el hip thrust, 8–12; antes, la regla del ejercicio y los rangos del atleta
+  ✓ al tope a RPE 7–8: sube un salto y las repeticiones se calculan (35 × 10 → 37,5 × 8 o 7), no al mínimo
+  ✓ a RPE 9 en el tope: sube y baja al mínimo del rango; en rango a RPE 8, una repetición más
+  ✓ con carga alta y RPE 6: un solo salto con las mismas repeticiones (nunca dos saltos)
+  ✓ sin RPE, igual; a RPE 10, igual, y una repetición menos solo si no llegó a lo pautado (6); a 9,5, igual; a 9 en rango, una más
+  ✓ varias series a RPE 8,5 o más: solo progresan la primera y la segunda; las más fáciles siguen por su cuenta
+  ✓ a RPE 7–7,5: en pierna sube de kilos en cualquier parte del rango; en empuje, solo en el tope; en el resto, en la parte alta
+  ✓ la serie pesada de un Obligatorio sube kilos antes que repeticiones (97,5 × 7 a RPE 8 → 100 × 6); y se escriben kilos aunque la pauta no los llevara
+  ✓ carga baja (el salto pesa más del 10 %): sigue con repeticiones hasta dos por encima del tope, con la alternativa «Subir carga»; después, sube
+  ✓ a un avanzado también se le escriben los kilos que movió, aunque nada progrese
+  ✓ el novato baja una repetición más que el cálculo
+  ✓ la regla clásica sigue disponible (al tope, sube y vuelve al suelo)
+  ✓ descarga FBE: un tercio menos de series, −10 % de kilos y RPE 7, mismas repeticiones
+  ✓ los accesorios, la mitad de series (y el esfuerzo queda en RPE 7 aunque viniera en RIR)
+  ✓ a los novatos, más suave: una serie menos y RPE 7 sin bajar kilos
+  ✓ serie a serie: se quita un tercio de las series, cada una con −10 % y RPE 7 (una que iba a menos no sube)
+  ✓ sin el foco «Descarga» el motor ni la propone ni avisa, aunque el check-in venga bajo dos semanas
+  ✓ con el foco: la descarga FBE en toda la semana (principales un tercio menos; accesorios la mitad)
+  ✓ tras la descarga: repite la última semana normal tal cual, sin subir (aunque fuera fácil)
+  ✓ peaking: la serie pesada baja una repetición con más kilos (apunta a RPE 9); las de apoyo se quedan igual aunque fueran fáciles
+  ✓ en la semana de peaking, un básico que no es Obligatorio y los accesorios se quedan igual
+
+373 comprobaciones correctas, 0 fallos

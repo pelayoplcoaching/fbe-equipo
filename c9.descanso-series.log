@@ -1,0 +1,39 @@
+Según el ejercicio, cuando nadie lo ha puesto
+  ✓ 1:30 en los pequeños, 2:00 en los de varios músculos y 3:00 en los grandes con barra (sin tipo, 2:00)
+  ✓ el mismo criterio que ya usa el editor al añadir un ejercicio
+  ✓ manda lo pautado (también su «sin descanso»); después, lo que eligió el atleta para ese ejercicio; si no, el de su tipo
+  ✓ con un descanso fijo elegido en sus ajustes, ese para todos
+  ✓ en sus ajustes: «Según el ejercicio» de serie y para quien nunca cambió el 2:00; quien eligió otro, sigue con el suyo
+
+Entre vueltas de una superserie
+  ✓ 0:45 con dos pequeños; 1:30 si alguno es de varios músculos
+  ✓ sin descanso pautado, el de entre vueltas (antes, el mayor de los dos)
+  ✓ si el coach puso descanso en alguno, como siempre: el mayor de los dos
+  ✓ dentro de la vuelta, al otro ejercicio sin descanso
+  ✓ al acabar la vuelta, 0:45
+
+La duración de la sesión
+  ✓ sin saber el tipo de ejercicio, como hasta ahora (90 s donde no hay descanso)
+  ✓ sabiéndolo, con el descanso de su tipo (una sesión de básicos dura más de lo que decía)
+  ✓ y en una superserie sin descanso pautado, el de entre vueltas
+
+El suelo de lo que la app aprende
+  ✓ 1:00, 1:30 y 2:00
+  ✓ descansa 0:45 en un grande con barra: antes se le proponía 0:45; ahora, 2:00
+  ✓ si ya tiene el suelo, no se le propone nada; en un pequeño, hasta 1:00
+  ✓ hacia arriba, sin límite; y lo del coach sigue mandando
+  ✓ su frase, la aprobada
+
+Por qué este descanso
+  ✓ las tres frases aprobadas
+  ✓ solo si lleva el descanso de su tipo (y no en lo que va por tiempo)
+
+En la sesión: descansar poco se nota
+  ✓ el descanso de verdad: lo que pasa entre dos series menos lo que dura la serie
+  ✓ tres repeticiones menos con el mismo peso y menos de un minuto entre las dos: se lo dice
+  ✓ no si descansó, si pierde menos de tres, si cambió el peso o si va por tiempo
+  ✓ en un grande con barra, dos series empezadas con menos de la mitad de su descanso
+  ✓ no a la primera, ni en una máquina, ni sin descanso puesto, ni si esta vez sí esperó
+  ✓ cada cosa, una vez por sesión
+
+26 bien, 0 mal

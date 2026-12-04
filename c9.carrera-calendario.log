@@ -1,0 +1,38 @@
+Preparación: microciclos de 2 días a 3 por semana... y un plan de carrera
+  ✓ el bloque nace con 4 semanas de 7 en 7 (la 3.ª, la de esta semana)
+  ✓ duplicar la 1.ª rellena la 2.ª (vacía) con sus 2 días
+  ✓ la 2.ª lleva dos carreras de la semana pasada (con su día)
+
+El atleta va por detrás: la 1.ª hecha, la 2.ª a medias (le queda fuerza y una carrera de la semana pasada)
+  ✓ sin objetivo de días, su carrera no va por calendario (lo de siempre)
+
+Con microciclos (3 días por semana), la app del coach pone al día su carrera
+  ✓ su programa: la carrera va por calendario y su microciclo es el 2.º
+  ✓ antes de ponerlas, no tiene carreras de esta semana (las de su microciclo son de la pasada)
+  ✓ su microciclo en curso pasa a esta semana y los de detrás, a las siguientes (los de antes, igual)
+  ✓ en su microciclo: la hecha de la pasada y las tres de esta semana
+  ✓ con su día de esta semana (la que no tiene, sin día)
+  ✓ la hecha de la pasada pierde el día previsto (no se mueve a esta semana con la suya)
+  ✓ la que no hizo de la pasada pasa a la semana de antes (sin día): ya no sale en esta, pero se puede apuntar aún
+  ✓ sin órdenes repetidos
+  ✓ otra vez, nada: lo que ya está no se repite
+  ✓ y lo mismo para todos (lo que hace la app del coach al abrir)
+
+El atleta ve su carrera de esta semana
+  ✓ Hoy y Semana: sus tres carreras de esta semana, y la fuerza de su microciclo
+  ✓ con la fuerza hecha y carreras pendientes, su microciclo no se queda atascado por ellas (no hay otro publicado aún)
+
+El coach cambia el plan de esta semana y prepara el microciclo siguiente
+  ✓ al cambiar el plan de esta semana: las pendientes se cambian por las del plan nuevo; las hechas se quedan
+  ✓ duplicar su microciclo no copia las carreras (le llegan de su plan)
+  ✓ publicado el siguiente, su microciclo es el 3.º
+  ✓ y sus carreras de esta semana siguen saliendo (están en el 2.º)
+  ✓ al publicarlo no se le ponen otra vez
+
+A quien no le va la carrera por calendario, nada
+  ✓ con plan de carrera pero sin objetivo de días (semanas normales), nada
+  ✓ sin bloque, nada
+  ✓ sin semanas publicadas, nada
+  ✓ sin carreras en su plan esa semana, nada se mueve (ni la fecha de su microciclo)
+
+25 comprobaciones correctas, 0 fallos

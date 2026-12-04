@@ -59,6 +59,13 @@ export function explicar(h) {
     if (h.por_tiempo || !(a.kg > 0) || d.kg == null) return con('baja', 'Baja un poco', 'Baja un poco: llevabas tres semanas igual. Con algo menos vuelves a sumar y a subir.');
     return con('baja', `Baja a ${kilos(d.kg)}`, `Bajas de ${kilos(a.kg)} a ${kilos(d.kg)}: llevabas tres semanas con el mismo peso y las mismas repeticiones. Con un poco menos vuelves a sumar repeticiones y a subir.`);
   }
+  // (4/12/2026, capítulo de carga y repeticiones, punto 6, P: 'peso_partida') tras el primer día, su peso de partida
+  if (h.frenos?.includes('peso_partida') && h.peso_partida) return con('marca', `Empiezas con ${kilos(h.peso_partida.kg)}`, h.peso_partida.texto);
+  // (4/12/2026, capítulo de carga y repeticiones, punto 7, P: 'peso_no_sale') el peso nuevo no salió: vuelve al anterior
+  if (h.frenos?.includes('peso_no_sale') && h.peso_no_sale) {
+    const x = h.peso_no_sale;
+    return con('baja', `Vuelve a ${kilos(x.kg)}`, `Con ${kilos(x.de)} la primera serie ${x.motivo === 'limite' ? 'salió al límite' : 'se quedó corta'}. Esta semana vuelves a ${kilos(x.kg)} y buscas una repetición más; cuando la tengas, subimos otra vez.`);
+  }
   // (v0.247, P: apagado) pidió la semana suave, o venía de dos sesiones muy duras: se repite la carga
   if (h.frenos?.includes('suave')) return con('igual', 'Se repite', 'La semana pasada la pediste suave: esta repites la carga de antes, sin subir ni bajar.');
   if (h.frenos?.includes('dos_duras')) return con('igual', 'Se repite', 'Tus dos últimas sesiones fueron muy duras (9 o 10): esta semana repites la carga, sin subir, para recuperarte.');

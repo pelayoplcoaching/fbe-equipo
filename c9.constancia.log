@@ -1,0 +1,49 @@
+C1: dos sesiones seguidas sin hacer (nivel 1)
+  ✓ lunes y miércoles sin hacer (el viernes aún no ha llegado): dos seguidas, desde el lunes
+  ✓ si hizo la última, nada
+  ✓ si hizo otra después (otro día), no se le han pasado
+  ✓ la de hoy no cuenta todavía
+
+C1: dos semanas flojas (nivel 2) y diez días (nivel 3)
+  ✓ dos semanas seguidas con menos de la mitad (2 de 6)
+  ✓ una semana en pausa corta la cuenta
+  ✓ nivel 2 («Dos semanas seguidas con menos de la mitad de sus sesiones (2 de 6)»)
+  ✓ diez días sin entrenar: nivel 3 (manda sobre las semanas flojas)
+  ✓ en una semana en pausa, nada
+  ✓ de viaje, nada
+  ✓ antes de su lunes, nada
+  ✓ dos de esta semana sin hacer: nivel 1 (Se le han pasado dos sesiones seguidas)
+  ✓ su texto, con su plan B
+  ✓ sin plan B, sin esa frase
+
+C2: la vuelta tras un parón, con la escala de Pelayo
+  ✓ menos de 2 semanas, igual; de 2 a 4, una serie menos y −10 %; más de 4, −20 %
+  ✓ se le pasa al motor como sus reglas (las de FBE, intactas)
+  ✓ si Pelayo ya le había puesto la suya, se respeta
+  ✓ tras 33 días parado, la semana de vuelta: la siguiente, también de vuelta
+  ✓ con 14 días, una sola semana de vuelta
+  ✓ la segunda semana repite la carga, con su nota y su porqué
+  ✓ en el motor de FBE Esencial, solo con la clave
+
+C3: el plan mínimo
+  ✓ del lunes de esta semana al domingo de la siguiente
+  ✓ semana 1, semana 2 y, a las dos semanas, vuelve su plan
+  ✓ en la sesión: lo principal, con 2 series
+  ✓ la sesión lo aplica (con «Entrenar normal» ese día), con la clave
+
+C5, C7 y C9
+  ✓ el plan B: su hora y qué hace si un día no puede
+  ✓ la semana 6: cuántas sesiones y semanas completas lleva (solo en la 6)
+  ✓ antes de la baja: tres semanas flojas o un «¿Cómo vamos?» de 5 o menos
+  ✓ con una pausa, el plan mínimo o una rutina que encaje mejor
+
+C11: el panel, por riesgo
+  ✓ de más a menos riesgo, sin quien va bien (Ana, Bea, Dani, Cris)
+  ✓ quien solo lleva nutrición no sale
+  ✓ en tu panel, con tus dos grupos
+
+Apagado
+  ✓ las siete, apagadas hasta el visto bueno de Pelayo (en «Por revisar»)
+  ✓ los avisos del móvil, solo con «Los avisos de constancia» encendido (o probándolo en una cuenta)
+
+34 correctas, 0 fallidas

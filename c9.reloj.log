@@ -1,0 +1,103 @@
+La serie que toca y su propuesta
+  ✓ al empezar: la primera serie, con la carga y el esfuerzo pautados
+  ✓ el menú y lo que hace cada opción (sin «Otra sesión» si no hay otra)
+  ✓ el texto del reloj y lo que sale por defecto al cambiar
+  ✓ la serie 2 propone lo que hizo en la 1
+  ✓ acabado un ejercicio, el siguiente (con su etiqueta de superserie)
+  ✓ en una superserie, después de B1 va B2
+  ✓ y después de B2, otra vez B1
+  ✓ el descanso del coach tras una serie
+  ✓ en la superserie: sin descanso entre B1 y B2; al acabar la ronda, el mayor de los dos
+  ✓ el aviso de lo guardado
+  ✓ sin descanso del coach, 2 minutos
+  ✓ top + back-off: la back-off sale de la top hecha, un 10 % por debajo (redondeada a su salto)
+  ✓ pautado serie a serie: lo de esa serie
+  ✓ la doble progresión: llegó al tope la última vez → sube 2,5 kg (y dice lo de la última vez)
+  ✓ en un día malo no propone subir
+  ✓ ni si el atleta quitó la progresión automática
+  ✓ en libras: lo propuesto, redondeado a lo que se carga (60 kg → 130 lb)
+  ✓ un ejercicio saltado no se propone
+  ✓ sin series que hacer: terminarla
+  ✓ cardio, nada pendiente o ya hecha
+  ✓ «Otra sesión», con los nombres y sus ids
+  ✓ si en el móvil lo cambió por una alternativa, sigue con ella (sin la carga del original)
+  ✓ propuestaReloj y mapasHechas sueltas
+
+Lo que manda el atajo, limpio
+  ✓ la acción, la serie y los números en español
+  ✓ en libras, los kilos que se guardan
+  ✓ lo que no vale, nada (y una acción rara, «ver»)
+  ✓ un cuerpo raro o enorme no rompe nada
+  ✓ un texto preparado para atascarla se lee en un momento
+
+La migración 058 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ nadie lee la tabla directamente
+  ✓ al principio, sin modo reloj
+  ✓ crea su clave (64 caracteres) y no vuelve a salir
+  ✓ unidades raras, no
+  ✓ un atleta no puede llamar a lo de la función
+  ✓ el coach no crea claves de nadie
+  ✓ el coach pone el atajo del reloj (y uno raro, no)
+  ✓ el atleta ve el atajo de su coach
+  ✓ la sesión de hoy, con su pauta y la otra de la semana (la sin publicar, no)
+  ✓ y su última vez en la sentadilla
+  ✓ el reloj propone subir (llegó al tope la semana pasada)
+  ✓ cómo llega hoy solo cuenta si dio su consentimiento de salud
+  ✓ aunque alguien le diera permiso por error, solo el servidor la usa
+  ✓ con otra clave, nada
+  ✓ guarda una serie
+  ✓ a nombre de Ana, como si la marcara en el móvil
+  ✓ la misma serie otra vez la cambia (no la duplica)
+  ✓ al corregirla, conserva la hora en que la hizo
+  ✓ sin kilos ni repeticiones, una serie imposible o negativa: no
+  ✓ con su clave no se toca nada de otra atleta
+  ✓ salta un ejercicio
+  ✓ elige otra sesión de su semana
+  ✓ al cambiar de sesión, lo saltado se olvida
+  ✓ el atleta ve la sesión que eligió en el reloj (para «Descargar mis datos»)
+  ✓ y vuelve a la de hoy
+  ✓ una sesión con cardio no se cierra desde el reloj (su cardio se apunta en el móvil)
+  ✓ termina la sesión (con la duración desde la primera serie)
+  ✓ queda hecha, con su esfuerzo y la fecha de hoy
+  ✓ en una sesión terminada ya no se apunta
+  ✓ ni se salta nada en ella
+  ✓ y el reloj pasa a la siguiente de la semana
+  ✓ de baja, el reloj no deja apuntar nada
+  ✓ con una clave nueva, la vieja deja de valer (y la unidad nueva vale)
+  ✓ quitado, la clave ya no vale
+  ✓ las series apuntadas desde el reloj se quedan (son suyas)
+  ✓ al borrar la ficha, lo suyo se va con ella
+
+La función «reloj» (con la base de PGlite detrás)
+  ✓ ver: la serie que toca, con su texto y su menú
+  ✓ hecha (sin números, los propuestos): guarda, dice el descanso y lo siguiente
+  ✓ cambiando los kilos y las repeticiones; después, la superserie
+  ✓ en la superserie, sin descanso hasta el otro ejercicio
+  ✓ saltar: el press ya no sale; vuelve al remo
+  ✓ las otras sesiones, para elegir
+  ✓ elegir otra sesión («otra» con la sesión elegida)
+  ✓ terminar, con su esfuerzo
+  ✓ el esfuerzo, guardado
+  ✓ con una clave que no vale, 401 y cómo arreglarlo
+  ✓ sin clave, 401 (sin leer nada más)
+  ✓ si no manda JSON, lo dice
+  ✓ demasiado grande, 413
+  ✓ solo POST
+  ✓ sin la configuración de Supabase, lo dice
+reloj: falló reloj_estado
+  ✓ si la base no responde, 503
+  ✓ terminada la de hoy, el reloj pasa a la siguiente
+
+La función en un solo archivo, al día
+  ✓ supabase/reloj-panel.ts está al día (si no, «npm run funcion-panel»)
+
+La api en el modo demo
+  ✓ en la demo, Ana sin modo reloj
+  ✓ crea su clave (con su unidad)
+  ✓ cambia la unidad
+  ✓ y lo quita
+  ✓ «Descargar mis datos» lleva el modo reloj (con la sesión elegida y lo saltado)
+  ✓ el coach pone el atajo del reloj
+
+89 comprobaciones correctas, 0 fallos

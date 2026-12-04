@@ -1,0 +1,79 @@
+
+Tanda 1 · el salto que perdona
+  ✓ un toque justo antes de caer no se pierde: salta al tocar el suelo
+  ✓ uno de mucho antes (más de 0.13 s) se olvida: cae y se queda en el suelo
+  ✓ el toque al final de un tropiezo salta en cuanto se rehace
+  ✓ recién dejado el suelo (menos de 0.1 s), aún vale el primer salto; después, el toque es el doble
+
+Tanda 1 · por los pelos
+  ✓ pasar rozando (0.01 m) da «por los pelos»: un instante a cámara lenta y queda contado
+  ✓ pasar con hueco de sobra, no
+  ✓ la cámara lenta: el juego avanza menos en el mismo tiempo, y se acaba
+
+Tanda 1 · el combo
+  ✓ ×1, ×2 a los 8 seguidos, ×3 a los 16, y como mucho ×4
+  ✓ con ×3, una estrella cuenta tres
+  ✓ al tropezar, el combo vuelve a ×1
+  ✓ el cartel dice «Combo ×2» al subir; con combo, la racha ya no tiene cartel; los metros, sí
+  ✓ el mejor combo de la etapa, en su resultado
+
+Tanda 1 · avisos y un solo toque
+  ✓ el aviso: el monte o la rama que aún no se ven, más fuerte cuanto más cerca; lo de un salto normal, sin aviso
+  ✓ en «un solo toque», ni montes ni ramas (pico, roca), ríos más estrechos y sin doble salto
+
+Tanda 1 · la calidad, a tres niveles
+  ✓ con 60 cuadros, todo; si va justo, ligero y luego mínimo; si mejora, sube uno (una sola vez por etapa)
+  ✓ con la pantalla oculta no cuenta
+
+Tanda 2 · el terreno con variedad
+  ✓ en 4 km: 12 lomas, 4 hondonadas y 35 cornisas
+  ✓ ningún obstáculo cae en una cuesta ni bajo una cornisa
+  ✓ la cuesta es suave: empieza y acaba a ras, y no pasa del 15 % de pendiente
+  ✓ cuesta arriba frena (6.7 m/s), cuesta abajo lanza (7.6); y el lobo va pegado al terreno
+
+Tanda 2 · las cornisas
+  ✓ se sube de un salto, corre por encima (2.3 m contados) y al acabarse cae al suelo
+  ✓ por debajo se pasa corriendo; si salta, se da con la cabeza y cae (sin tropezar)
+
+Tanda 2 · los potenciadores
+  ✓ el imán: las estrellas de delante vienen solas, aunque estén altas
+  ✓ la luna llena: unos segundos más despacio
+  ✓ el aullido aparta lo siguiente: se pasa sin saltar y cuenta como saltado
+  ✓ uno por etapa como mucho (45 de 60 etapas llevan uno)
+
+Tanda 2 · los momentos raros
+  ✓ cada 1500 m, un momento: estampida (3 ciervos), tormenta y puente colgante
+  ✓ y quedan en el resultado de la etapa
+
+Tanda 2 · el primer kilómetro que enseña
+  ✓ los tres primeros enseñan: saltar, otro salto y doble salto (con su letrero)
+  ✓ con más sitio entre uno y otro (18.1, 21.8 m)
+  ✓ la primera rama, también: «Desliza abajo: agáchate»
+
+Tanda 2 · se puede jugar sin tropezar
+  ✓ semilla 5: dos minutos con cuestas, cornisas y momentos raros, 1195 m sin tropezar
+  ✓ semilla 9: dos minutos con cuestas, cornisas y momentos raros, 1194 m sin tropezar
+  ✓ semilla 13: dos minutos con cuestas, cornisas y momentos raros, 1210 m sin tropezar
+
+Tanda 3 · misiones y rango
+  ✓ tres misiones por rango, distintas, siempre las mismas para ese rango y de los dos tipos (pot1, arriba, limpias)
+  ✓ en ningún rango salen dos misiones de lo mismo (dos de rozar, dos de estrellas…)
+  ✓ las metas suben con el rango (y las que no tienen número, no)
+  ✓ los nombres de los rangos (y, pasado el último, «Leyenda 2», «Leyenda 3»…)
+  ✓ con las tres cumplidas, sube a «Explorador» y salen tres nuevas a cero
+  ✓ las de suma se acumulan etapa a etapa (arriba: 2)
+  ✓ lo guardado ilegible o inventado se descarta
+
+Tanda 3 · adornos y logros
+  ✓ los adornos se ganan por rango; sin elegir, lleva todos los que tiene; elegidos, solo los que tiene
+  ✓ los logros salen cuando toca (7: Primer kilómetro, Sin un rasguño, Por los pelos, Combo ×4…) y no se repiten
+  ✓ «Los tres poderes»: el imán, la luna y el aullido, aunque sea en etapas distintas
+  ✓ un monte saltado manteniendo el dedo (sin el doble) cuenta para su logro
+
+Tanda 4 · la etapa del día y las marcas del camino
+  ✓ la semilla del día sale de la fecha: el mismo día, la misma para todos; otro día, otra
+  ✓ con «fija», tropezar no cambia el terreno: los mismos obstáculos para todos (26 en común)
+  ✓ sin «fija», tropezar mucho afloja la dificultad (como siempre)
+  ✓ las marcas: la mejor etapa de la semana de cada compañero (no la mía, no las de nada) y la mía de siempre, de cerca a lejos
+
+49 comprobaciones correctas, 0 fallos
