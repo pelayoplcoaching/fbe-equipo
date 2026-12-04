@@ -227,7 +227,7 @@ async function molestiaAbierta(b, atletaId, hoy) {
   return (await A.registros(b, atletaId, desde)).some((x) => Number(x.valor) > 0);
 }
 async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
-  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana') && !on('peso_no_sale') && !on('peso_partida') && !on('sesiones_cortas')) return null;
+  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana') && !on('peso_no_sale') && !on('peso_partida') && !on('sesiones_cortas') && !on('descarga_ofrecida')) return null;
   const extras = {};
   // (3/12/2026, capítulo de esfuerzo, migración 122, P: 'calibracion') sus series de referencia y su calibración: el motor
   // lee lo que apuntó con lo que le sobraba de verdad (solo si tiene alguna; sin la 122, ninguna)
@@ -260,7 +260,7 @@ async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
       extras.zonasDolor = { registros: registros.filter((x) => String(x.fecha).slice(0, 10) <= zhoy), checkins: checkins.filter((x) => String(x.semana_inicio).slice(0, 10) <= lunes), hoy: zhoy };
     }
   }
-  if (on('suave')) {
+  if (on('suave') || on('descarga_ofrecida')) {   // (la descarga ofrecida y aceptada es una semana suave)
     const ns = await b.select('esencial_notas', { eq: { atleta_id: atletaId, tipo: 'suave' } }).catch(() => []);
     if ((ns || []).some((n) => String(n.desde || '').slice(0, 10) === lunes)) extras.conservar = 'suave';
   }
@@ -732,3 +732,20 @@ export async function comidaPanel(b) {
   try { return (await b.rpc('esencial_comida_panel', {})) || []; } catch (e) { if (falta104(e)) return null; throw e; }
 }
 
+
+// (4/12/2026, capítulo de periodización, punto 5) «¿Y ahora qué?»: de sus ejercicios, cuántos subieron en las últimas cuatro
+// semanas de su rutina (la mejor serie de la última semana hecha frente a la de cuatro semanas antes) → { suben, total } | null
+export async function subenUltimas(api, b, atletaId, { hoy = fechaMadrid() } = {}) {
+  const prog = await api.programa(atletaId);
+  if (!prog?.bloque) return null;
+  const [{ pautasDeSemana }, d] = await Promise.all([import('../logica/motor/index.js'), api.bloqueCompleto(prog.bloque.id)]);
+  const propias = programadas(d, prog.bloque.id).filter((w) => String(w.fecha_inicio).slice(0, 10) <= hoy && (d.sesiones?.[w.id] || []).some((s) => s.completada));
+  if (propias.length < 5) return null;
+  const ultima = propias[propias.length - 1], antes = propias[propias.length - 5];
+  const de = (w) => { const { pautas } = pautasDeSemana(d, w); return { pautas, series: pautas.flatMap((p) => (d.series?.[p.id] || []).map((s) => ({ ...s, sesion_ejercicio_id: p.id }))) }; };
+  const a = de(antes), n = de(ultima);
+  const ejercicios = porId(await api.ejerciciosPorIds(unicos([...a.pautas, ...n.pautas].map((p) => p.ejercicio_id))));
+  const [{ marcasDeSemana }, { compararMarcas }] = await Promise.all([import('../logica/esencial-alta.js'), import('../logica/esencial-vida.js')]);
+  const r = compararMarcas(marcasDeSemana({ ...a, ejercicios }), marcasDeSemana({ ...n, ejercicios }));
+  return { suben: r.suben, total: r.filas.length };
+}

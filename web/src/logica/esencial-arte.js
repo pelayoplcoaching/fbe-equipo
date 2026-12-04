@@ -87,4 +87,6 @@ export const ARTE = [
   'esencial-sesiones-cortas', 'esencial-espera-reloj', 'esencial-superserie',
   // (4/12/2026, capítulo de técnicas avanzadas) la técnica en la última serie, segundo peldaño del árbol (EsencialAyuda.jsx)
   'esencial-tecnica-ultima',
+  // (4/12/2026, capítulo de periodización) la descarga ofrecida (en Hoy) y la temporada con menos tiempo (EsencialPeriodo.jsx)
+  'esencial-descarga-ofrecida', 'esencial-temporada-corta',
 ];

@@ -18,6 +18,7 @@ import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): una arriba de cada hoja de «¿Qué necesitas?»
 import { Arte } from './EsencialArte.jsx';
 import { CalendarioCasa } from './CalendarioCasa.jsx';
+import { DescargaOfrecida } from './EsencialPeriodo.jsx';   // (capítulo de periodización, punto 4)
 
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
 const PasoAvisos = perezoso(() => import('./Esencial.jsx'), 'PasoAvisos', { mientras: null });
@@ -407,7 +408,8 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
     : Promise.resolve(null)), [atleta.id, mirarAvisos], { recuerdo: `canales-esencial:${atleta.id}`, frescoMs: 600e3 });
   const mudo = canales.datos ? sinAvisos({ ...canales.datos, semana: nPlan }) : false;
   // (apagados) la semana suave en marcha, el seguimiento de una molestia y repasar la salud
-  const suave = encendido('suave', previa) ? suaveDe(notas.datos?.suave || [], hoy) : null;
+  // (la descarga ofrecida, al aceptarla, apunta su semana como suave: sale igual que la pedida)
+  const suave = encendido('suave', previa) || encendido('descarga_ofrecida', previa) ? suaveDe(notas.datos?.suave || [], hoy) : null;
   const kMol = `fbe-esencial-molestia:${atleta.id}`;
   const [mol, setMol] = useState(() => { try { return JSON.parse(leer(kMol) || 'null'); } catch { return null; } });
   // (v0.257) con el motor de molestias encendido, el seguimiento va por zonas y con su lectura de 0 a 10 (DolorEnHoy)
@@ -445,9 +447,10 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
       {suave?.esta && (
         <section class="nota-coach vid-suave" aria-label="Semana suave" data-aviso="info">
           <Icono n="pausa" />
-          <div class="pila-s"><strong>{SUAVE.titulo}{previa && !encendido('suave') ? ' (borrador)' : ''}</strong><span class="peq">{SUAVE.texto}</span></div>
+          <div class="pila-s"><strong>{SUAVE.titulo}{previa && !encendido('suave') && !encendido('descarga_ofrecida') ? ' (borrador)' : ''}</strong><span class="peq">{SUAVE.texto}</span></div>
         </section>
       )}
+      {encendido('descarga_ofrecida', previa) && !suave?.esta && <DescargaOfrecida alContestar={(si) => si && avisarVida()} />}
       {conMotorDolor && <DolorEnHoy />}
       {tocaMol && (
         <section class="nota-coach vid-sigue" aria-label="¿Cómo va esa molestia?">

@@ -7539,6 +7539,24 @@ if (parte('periodización: dónde estás')) try {
   console.log('  ✗ periodización: dónde estás:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 2) el bloque de un toque y «N semanas sin descarga»
+if (parte('periodización en FBE Equipo')) try {
+  const { probarPeriodizacion2 } = await import('./e2e-periodizacion-2.mjs');
+  await probarPeriodizacion2({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 4) la temporada con menos tiempo en FBE Esencial (vista previa)
+if (parte('periodización en FBE Esencial')) try {
+  const { probarPeriodizacionEsencial } = await import('./e2e-periodizacion-esencial.mjs');
+  await probarPeriodizacionEsencial({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
