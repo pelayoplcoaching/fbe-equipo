@@ -108,9 +108,12 @@ import { readFileSync } from 'node:fs';
 // los avisos, fuera)
 // (y el 4/12/2026: en Semana, las dos líneas del reparto llevan su hueco guardado para que la pantalla no se mueva al
 // cargar; cabe en el mismo tope)
+// (y los estilos, 931 KB y 165 comprimido, el 4/12/2026, con el capítulo de distribución y frecuencia: no hay estilos
+// nuevos, pero unas diez reglas que iban con su pantalla (unos 900 bytes: la escalera de marcas, el radar, la revisión)
+// pasan a las comunes porque su código se reparte ahora en más trozos)
 const PRESUPUESTO = {
   js: { crudo: 1784, gz: 610 },
-  css: { crudo: 930, gz: 164 },
+  css: { crudo: 931, gz: 165 },
 };
 
 let ok = 0, fallos = 0;
