@@ -189,7 +189,7 @@ export async function probarVolumenEquipo({ navegador, check, base = 'http://loc
       const inf = p.locator('[data-catalogo-informe]');
       const abierto = await inf.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
       const resumen = abierto ? (await inf.locator('strong').first().textContent()).trim() : '';
-      check(abierto && /^(\d+ de \d+ rutinas? tienen? algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado, repeticiones fuera de lo habitual o descansos cortos\.|Las \d+ rutinas están dentro de lo habitual para su nivel, bien repartidas, con repeticiones y descansos habituales\.)$/.test(resumen), `el informe, con su resumen [${resumen}]`);
+      check(abierto && /^(\d+ de \d+ rutinas? tienen? algo que mirar: series por encima de lo habitual para su nivel, un reparto apretado, repeticiones fuera de lo habitual, descansos cortos o técnicas fuera de sitio\.|Las \d+ rutinas están dentro de lo habitual para su nivel, bien repartidas, con repeticiones y descansos habituales\.)$/.test(resumen), `el informe, con su resumen [${resumen}]`);
       if (abierto) {
         const todas = inf.getByRole('button', { name: /^Ver todas/ });
         if (await todas.count()) await todas.click();
