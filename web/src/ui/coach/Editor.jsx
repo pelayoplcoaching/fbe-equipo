@@ -1423,8 +1423,9 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                       {TECNICAS.filter((t) => t.ultima).map((t) => <option key={t.id} value={t.id}>Última serie: {t.nombre.toLocaleLowerCase('es')}</option>)}
                     </select>
                     {pedirReferencia && valeParaReferencia(ejercicios[p.ejercicio_id]) && (
-                      <button type="button" class="btn-texto mini" data-pedir-referencia="" aria-pressed={pideReferencia(p.notas_coach) ? 'true' : 'false'} title="En la última serie de este ejercicio, hasta el límite: sirve para saber cuánto le sobra de verdad. Lo ve en su sesión y el resultado te llega a la revisión"
-                        onClick={() => pedirReferencia(p)}><Icono n="diana" /> {pideReferencia(p.notas_coach) ? BOTON_QUITAR_REFERENCIA : BOTON_PEDIR_REFERENCIA}</button>
+                      // (en su propia línea: con «mini» en el botón, la regla que estira los «.mini» de esta celda lo sacaba de la tabla en pantalla ancha)
+                      <div class="mini"><button type="button" class="btn-texto" data-pedir-referencia="" aria-pressed={pideReferencia(p.notas_coach) ? 'true' : 'false'} title="En la última serie de este ejercicio, hasta el límite: sirve para saber cuánto le sobra de verdad. Lo ve en su sesión y el resultado te llega a la revisión"
+                        onClick={() => pedirReferencia(p)}><Icono n="diana" /> {pideReferencia(p.notas_coach) ? BOTON_QUITAR_REFERENCIA : BOTON_PEDIR_REFERENCIA}</button></div>
                     )}
                     <NotaPauta valor={p.notas_coach} lista={notasLista} alGuardar={(v) => guardar('sesion_ejercicios', p.id, { notas_coach: v })} />
                     {guardarPrivada && p.ejercicio_id && <label class="nota-solo-coach" title="Solo la ves tú. Va con el ejercicio: sale en todas las semanas en las que este atleta lo tenga">
