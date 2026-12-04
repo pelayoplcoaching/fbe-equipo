@@ -115,8 +115,11 @@ import { readFileSync } from 'node:fs';
 // arrancar, y tiene que pintarse a la primera para que la pantalla no se mueva; unos 800 bytes. Comprimido, igual)
 // (y 1786 KB, el 4/12/2026: con lo de Esfuerzo, Sobrecarga y Volumen ya publicado, lo de este capítulo queda 150 bytes por
 // encima de 1785. Comprimido, igual)
+// (y 1787 KB, 611 comprimido, el 4/12/2026, con el capítulo de periodización: «Dónde estás» («Semana 5 de 8 · Volumen ·
+// descarga en la semana 8») sustituye a la semana y el foco en la tarjeta de Hoy, que se pinta al abrir; unos 1.000 bytes.
+// Lo de carga, descansos y técnicas avanzadas va todo en sus trozos)
 const PRESUPUESTO = {
-  js: { crudo: 1786, gz: 610 },
+  js: { crudo: 1787, gz: 611 },
   css: { crudo: 931, gz: 165 },
 };
 
