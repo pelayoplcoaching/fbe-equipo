@@ -1,0 +1,59 @@
+En la demo
+  ✓ el rango y los logros se juntan como en la base
+  ✓ la etapa del día: tres intentos, cuenta el mejor
+  ✓ fuera de la comunidad, sin clasificación del día
+  ✓ dentro, la clasificación del día (con su intento)
+  ✓ aúlla a Rubén M. (una vez al día)
+  ✓ el rango y la etapa del día van en la descarga de sus datos
+  ✓ nadie las escribe a mano
+  ✓ esquema y migraciones (con la 062) aplicados, también al repetirlas
+
+El rango, las misiones y los logros
+  ✓ se guarda lo del móvil (rango, misiones, logros y potenciadores)
+  ✓ dos móviles con el mismo rango: cada misión con el valor más alto (y las hechas, el máximo)
+  ✓ los logros de los dos (con la fecha más antigua) y todos los potenciadores
+  ✓ los logros, con tope (62) y sin fechas imposibles
+  ✓ un móvil con un rango menor no lo baja ni pisa sus misiones
+  ✓ con un rango mayor, sus misiones nuevas (y los logros se quedan)
+  ✓ lo que llega raro se limpia (topes, ids, fechas y potenciadores)
+  ✓ cada atleta ve solo lo suyo
+  ✓ el coach lo ve
+  ✓ de baja, no se guarda nada
+  ✓ sin ficha de atleta, tampoco
+  ✓ nadie escribe la tabla a mano
+  ✓ sin sesión, nada
+
+La etapa del día
+  ✓ tres intentos al día: cuenta el mejor (y sus estrellas)
+  ✓ un cuarto intento no cuenta
+  ✓ con topes
+  ✓ la clasificación del día: los de la comunidad, de más a menos; quien no sale en el ranking, no; quien está fuera, tampoco
+  ✓ quien no sale en el ranking sí se ve a sí mismo
+  ✓ fuera de la comunidad, sin clasificación (pero su intento queda)
+  ✓ solo se guardan los últimos ocho días
+  ✓ sin sesión, nada
+  ✓ el atleta no borra lo de hoy (no le daría intentos de más)
+  ✓ como mucho 800 m: lo que da de sí un minuto
+  ✓ lo de hace más de ocho días se borra, de todos
+  ✓ y también con la limpieza diaria (aunque nadie juegue)
+  ✓ la limpieza no la lanza un atleta
+
+Aullar a un compañero
+  ✓ la manada lleva el perfil de cada uno (para aullarle), el mío no
+  ✓ una vez por compañero y día
+  ✓ a uno mismo, no
+  ✓ a quien no sale en el ranking, no
+  ✓ a quien está fuera de la comunidad, no
+  ✓ quien aúlla no borra sus aullidos (no le daría otro)
+  ✓ el coach no aúlla (no le llegaría a nadie)
+  ✓ quien está silenciado no aúlla
+  ✓ a Bea le llega el aullido, con el nombre de la comunidad de quien aúlla
+  ✓ con la comunidad cerrada (o fuera de ella), no le llega
+  ✓ los recibidos no se leen de la tabla, solo con su función
+  ✓ quien está fuera de la comunidad no aúlla
+  ✓ a los demás no les llega nada
+  ✓ al borrar la ficha, se va su perfil del juego y sus aullidos
+  ✓ sin sesión, nada
+  ✓ la 062 queda apuntada
+
+50 comprobaciones correctas, 0 fallos

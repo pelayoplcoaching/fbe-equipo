@@ -1,0 +1,102 @@
+Deshacer
+  ✓ encuentra la fila en lo cargado (bloque, semana, sesión, ejercicio)
+  ✓ guarda lo que había en el campo que cambia
+  ✓ si no cambia nada, no hay nada que deshacer
+  ✓ con una lista de campos, la foto de todos (los que faltan, null)
+  ✓ el botón dice qué deshace
+  ✓ la pila guarda los 30 últimos
+  ✓ un ejercicio que vuelve con otro id: los pasos anteriores le siguen
+Valores de partida de un ejercicio nuevo
+  ✓ el tipo sale de la biblioteca (sin tipo, multiarticular)
+  ✓ un básico: 3 × 6–10, 3 min y RIR 2
+  ✓ un multiarticular: 3 × 8–12, 2 min y RIR 1,5
+  ✓ un aislamiento: 3 × 10–15, 1:30 y RIR 1
+  ✓ sin tipo en la biblioteca o por tiempo, el esfuerzo de siempre (lo pone la base: RIR 2)
+  ✓ el hip thrust, de 8 a 12 aunque sea básico
+  ✓ un descanso por tipo
+«Como la semana pasada» y «Lo que hizo»
+  ✓ copia la prescripción entera y nada más
+  ✓ si iba serie a serie, serie a serie
+  ✓ lo que hizo: una fila por serie, en orden, con el RPE (o 10 − RIR)
+  ✓ sin series hechas, nada
+Botones + y −
+  ✓ sube y baja con el salto (con coma o punto)
+  ✓ de vacío parte del salto; nunca baja de 0; texto raro, nada
+  ✓ repeticiones de una en una; sin decimales raros
+  ✓ el salto: 2,5 de partida, las mancuernas de su gimnasio y el fijo de la regla
+Igualar series, reordenar y el resumen de una sesión plegada
+  ✓ las demás series quedan como la primera
+  ✓ mover un elemento a otra posición
+  ✓ el resumen de la sesión plegada
+Contra la demo: copiar, duplicar, ordenar y añadir varios
+  ✓ la sesión de prueba tiene ejercicios (6)
+  ✓ ordenarPautas deja el orden pedido, del 1 en adelante
+  ✓ duplicarPauta: el mismo ejercicio justo debajo, con su prescripción y sin series registradas
+  ✓ nuevasPautas: varios de una vez, al final, en orden y con sus valores de partida (el esfuerzo, el de su tipo)
+  ✓ sin lista, no hace nada
+  ✓ copiarSesion en la misma semana: «(copia)», al final
+  ✓ copiarSesion a otra semana: con su nombre, sin marcar como hecha
+  ✓ lleva sus ejercicios con la misma prescripción y nada de lo registrado
+  ✓ al reordenar sesiones nunca hay dos con el mismo orden a la vez (la base no lo admite)
+  ✓ ordenarSesiones: la copia pasa a ser la primera
+Revisar antes de publicar
+  ✓ una semana normal no avisa de nada
+  ✓ sin sesiones, lo dice
+  ✓ una sesión vacía avisa; una de cardio o con indicaciones, no
+  ✓ un rango al revés
+  ✓ repeticiones que parecen kilos (también serie a serie)
+  ✓ un salto de kilos de más del 20 % avisa; uno del 20 %, no
+  ✓ una bajada grande avisa, salvo en una semana de descarga
+  ✓ los kilos de trabajo: los de la casilla o los más altos del serie a serie
+Qué cambia respecto a la semana anterior
+  ✓ si no cambia nada, lista vacía
+  ✓ kilos y series
+  ✓ repeticiones y RPE, en una línea
+  ✓ los nuevos y los que ya no están
+  ✓ pasar a serie a serie se dice
+Llevar a las semanas siguientes
+  ✓ acabas de sustituir el ejercicio: en las siguientes le corresponde el que ocupa su mismo puesto
+  ✓ el mismo ejercicio, por su nombre; y desde la última semana, ninguna
+  ✓ se lleva solo lo marcado que de verdad cambia
+  ✓ con series ya hechas no se le cambia el ejercicio
+  ✓ lo que se puede llevar
+Buscador, notas e historial
+  ✓ arriba los recientes, luego los del bloque (más usados primero), luego el resto
+  ✓ sin recientes ni usos, el orden de siempre
+  ✓ los recientes: el último primero, sin repetir, ocho como mucho
+  ✓ cuántas veces sale cada ejercicio en el bloque
+  ✓ notas frecuentes: las tuyas y las del bloque, sin repetir
+  ✓ una nota nueva se recuerda (las muy largas, no)
+  ✓ el historial: las últimas sesiones, con lo pautado si es de este bloque
+Contra la demo: mover y copiar un ejercicio, y las sesiones guardadas
+  ✓ copiarPautaA: el ejercicio aparece al final de la otra sesión, con su prescripción
+  ✓ moverPautaA: sale de una sesión y entra al final de la otra, con el mismo id (lo registrado va con él)
+  ✓ sin sesiones guardadas, lista vacía
+  ✓ guardarSesion: se guardan con sus ejercicios (y con otro nombre si se da)
+  ✓ viven en una sola plantilla, «Sesiones guardadas»
+  ✓ y se añaden a cualquier semana con todos sus ejercicios
+Tercera tanda (v0.186): las cuentas
+  ✓ cómo le fue una sesión: fecha, minutos, esfuerzo, series, comentarios y su nota
+  ✓ la sesión de la semana anterior: de donde vienen más ejercicios o, si no, la del mismo nombre
+  ✓ la nota de un ejercicio: se escribe con su marca, se lee de vuelta y una nota normal no se confunde
+  ✓ de sus notas privadas salen las de ejercicio (la más nueva de cada uno)
+  ✓ el porcentaje de su mejor 1RM estimado
+  ✓ por programar: primero a quien le falta esta semana; quien tiene la siguiente publicada no sale, ni un bloque sin fechas
+  ✓ lo pendiente de guardar: un cambio por fila, con lo último de cada campo
+  ✓ antes de publicar: un ejercicio repetido en la sesión
+  ✓ un ejercicio que prefiere evitar
+  ✓ kilos que la semana pasada tenía y esta no
+  ✓ un músculo que se queda sin series (en una descarga no avisa)
+Contra la demo: notas de ejercicio, candado, por programar y traer de otro atleta
+  ✓ sin notas de ejercicio, nada
+  ✓ la nota y el candado de un ejercicio se guardan en una sola nota privada (la anterior se quita)
+  ✓ y no salen entre las notas de su ficha
+  ✓ con candado, «Preparar las siguientes» lo copia tal cual; los demás progresan
+  ✓ al vaciarla y quitar el candado, la nota desaparece
+  ✓ su mejor 1RM estimado por ejercicio (11)
+  ✓ los comentarios del atleta por sesión
+  ✓ quién queda por programar (3)
+  ✓ las sesiones de otro atleta: sus últimas semanas, de la más nueva a la más vieja
+  ✓ y una de ellas se copia a esta semana con sus ejercicios, sin nada registrado
+
+87 comprobaciones correctas, 0 fallos

@@ -1,0 +1,51 @@
+552 · El hilo se llena
+  ✓ el tramo del hilo de cada fila hecha pasa al verde (el hilo es el de siempre: solo cambia su color)
+553 · Lo hecho baja
+  ✓ solo lo que se acaba de cumplir con la pantalla abierta: al poco de su ✓, la lista se reordena (lo pendiente arriba, lo hecho al final)
+  ✓ si en ese rato se toca la lista, no se mueve: nada salta bajo el dedo
+  ✓ cada fila viaja desde donde estaba hasta su sitio nuevo (una vez); con «reducir movimiento», sin viaje
+554 · El día redondo
+  ✓ al cerrar la última con la pantalla abierta, la mano lo celebra una vez (si ya estaba todo hecho al llegar, no)
+  ✓ la lista se recoge en una línea con su sello, «Día redondo», y debajo lo que ya decía
+  ✓ el aro y el sello, en dorado (con los colores de las medallas, que tienen su versión de noche)
+557 · Lo siguiente, encima de la barra
+  ✓ la primera fila pendiente de «Tu día», salvo que hoy haya sesión por empezar (ese día la cápsula es la de la sesión); tocarla hace lo mismo que su fila
+  ✓ sale cuando la lista se ha ido por arriba (también si se llega de un salto), sin escuchar el desplazamiento, y el final de Hoy le deja su hueco; con las palabras que ya había («Tu día» y el nombre de la fila)
+  ✓ en las pruebas automáticas, solo si la prueba la pide
+558 · Ahora
+  ✓ la comida que toca por la hora (con las franjas que ya usa la app), solo si está en el menú de hoy y le queda algo sin comer
+  ✓ lleva su marca, «Ahora», junto a su nombre; el orden de las comidas no cambia
+570 · Mañana
+  ✓ a partir de las nueve de la noche, la sesión sin hacer que tiene día puesto para mañana (dentro de la semana que se ve)
+  ✓ debajo de «Tu día»; de baja, no sale; tocarla enseña la sesión
+  ✓ con su palabra («Mañana»), el nombre de la sesión y su dibujo de líneas
+577 · La barra de kcal se abre por comidas
+  ✓ las kcal de cada comida, en su orden y redondeadas; las que no tienen kcal apuntadas no salen
+  ✓ la barra de siempre se puede envolver (Hoy y el resto no cambian: sin envoltura, sale igual)
+  ✓ en el menú de Comidas, con dos comidas o más con kcal, la barra se puede abrir
+  ✓ es un botón con su nombre y su estado; al abrirse, un corte donde acaba cada comida y, debajo, cada una con sus kcal
+  ✓ el toque mide 44 px sin mover nada de sitio; los cortes van en el color de la hoja y no estorban al dedo
+584 · «Rellenar la semana» rellena delante de ti
+  ✓ al guardar lo rellenado se espera al menú nuevo y entonces, una vez, caen los puntos
+  ✓ cada día lleva su turno (de lunes a domingo)
+  ✓ solo los días con comidas, uno detrás de otro, y solo con movimiento
+585 · El plato vacío
+  ✓ la comida sin nada apuntado lleva su plato dibujado (decorativo) junto al texto de siempre
+578 · Los tres medidores se giran
+  ✓ solo en el menú de Comidas (en «Nutrición de hoy» los medidores van dentro de su botón, y al coach no le cambian)
+  ✓ lo que queda sale de las dos cifras tal como se ven (236 de 225 son 11 de más), con las palabras de la barra de kcal: «quedan» y «de más»
+  ✓ cada medidor es un botón con su estado; la cifra entra con su salto solo después del primer giro (al abrir la pantalla, nada)
+  ✓ el botón ocupa lo que ocupaba el medidor (misma rejilla) y el salto es solo con movimiento
+566 · Las pistas se apartan con el dedo
+  ✓ deslizar la pista a la derecha hace lo mismo que su «Entendido», que sigue ahí
+  ✓ solo con el dedo (con el ratón, arrastrar sobre un texto es seleccionarlo) y solo un gesto claramente horizontal; con «Solo botones», nada; con «reducir movimiento», no se mueve bajo el dedo
+  ✓ al soltar pasado el punto se quita, con su toque; el gesto de cambiar de pestaña o de semana no empieza en una pista; y no trae al arranque el módulo de los gestos
+Los estilos
+  ✓ dia.css: solo ASCII, sin colores, tamaños de letra, capas ni sombras a mano, y nada que se mueva sin parar
+  ✓ y va con los demás estilos de la app
+La clase de estado «cumple»
+  ✓ la regla de la etiqueta solo vale para la etiqueta (.mini) y para la celda de la tabla, no para los estados
+  ✓ y esas dos siguen siendo sus dos sitios en el panel
+  ✓ la regla del hueco de espera no alcanza a la vista previa de Compartir: mientras se rehace, solo se atenúa
+
+36 correctas, 0 fallidas

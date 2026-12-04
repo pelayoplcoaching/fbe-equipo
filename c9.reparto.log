@@ -1,0 +1,54 @@
+Las dos reglas
+  ✓ hasta 10 series de un músculo en una sesión; hasta 6 si lo entrena tres días o más
+  ✓ los músculos grandes, para contar las veces por semana
+
+El reparto de una semana
+  ✓ series directas de cada músculo en cada sesión (el principal de cada ejercicio), los días que le toca y su día más cargado
+  ✓ torso y pierna: «Cada músculo, 2 veces por semana. Como mucho, 7 series de un músculo en un día.»
+  ✓ un músculo por día: una vez por semana y 14 series el mismo día (sin las pautas a cero ni los ejercicios que no existen)
+  ✓ si no todos van igual, «de 1 a 2 veces»; sin nada, nada
+  ✓ la tabla del editor: una fila por músculo (de más series a menos) y una casilla por sesión
+  ✓ en ámbar, las casillas con más de 10 (14 de pectoral sí; 10 de espalda y 8 de cuádriceps, no)
+
+Sesiones que cargan lo mismo
+  ✓ los músculos que una sesión trabaja con un ejercicio grande (los básicos con series)
+  ✓ chocan si comparten alguno
+
+Los avisos de reparto (FBE Equipo)
+  ✓ torso y pierna alternados: ningún aviso
+  ✓ más de 10 de un músculo en una sesión: «Pectoral: 14 series en «Pecho». Repartidas en dos días rinden más.»
+  ✓ si lo entrena tres días o más, avisa por encima de 6: «…de 3 a 5 por sesión suele bastar.»
+  ✓ dos sesiones seguidas con un ejercicio grande del mismo músculo (la 1 y la 2 no: la extensión no es de los grandes)
+  ✓ con tres sesiones por semana no avisa de seguidas: caben con un día entre medias
+  ✓ salen en «Antes de publicar» con los demás
+  ✓ en una semana de descarga, no
+
+Junto a un ejercicio atascado (FBE Equipo): el dato de reparto
+  ✓ muchas series de ese músculo el mismo día
+  ✓ o ese músculo, en dos sesiones seguidas
+
+Cambiar de días sin empezar de cero
+  ✓ qué cambia músculo a músculo, y lo que sube más de un 20 % [Pasas de 3 a 4 días. | Cuádriceps: las mismas series, en 2 días en vez de 3. | Pectoral pasa de 8 a 12 series a la semana. La primera semana, sin prisa.]
+  ✓ con los mismos días, o sin una de las dos, nada
+  ✓ también al bajar de días
+
+«Repartir por mí», mirando los músculos
+  ✓ si lo de siempre no junta nada, sale lo de siempre (y sin saber los músculos, también)
+  ✓ con pocos días, lo de siempre pone las dos de pierna seguidas (2026-12-03, 2026-12-04); mirando los músculos, no (2026-12-03, 2026-12-05) y siguen cabiendo las tres
+  ✓ si no hay otra forma (quedan sábado y domingo), van seguidas: ninguna se queda sin día
+  ✓ no toca la que ya tiene día (martes) y la otra de pierna no cae ni el lunes ni el miércoles (2026-12-03)
+  ✓ y si la de pierna ya está hecha (martes), la siguiente no cae al día siguiente (2026-12-03)
+  ✓ si las pone seguidas a mano: «Pierna A y Pierna B cargan cuádriceps: si puedes, deja un día entre medias.»
+  ✓ con un día entre medias, nada; con las dos ya hechas, tampoco (ya no tiene arreglo); sin días puestos, nada
+
+La hoja del músculo: en cuántos días
+  ✓ pectoral: 15 series que cuentan en 2 días, 12 el mismo día (las que se quedaron lejos y las de otra semana, fuera)
+  ✓ solo las directas: el remo no cuenta como día de bíceps; sin días, sin línea
+  ✓ la línea del mismo día solo sale por encima del tope (10; 6 con tres días o más)
+
+La ficha «Cómo repartir la semana»
+  ✓ la 19, con sus cuatro pasos y sus dos fuentes
+  ✓ con las cifras comprobadas, sin siglas ni palabras de entrenador y sin horas de recuperación
+  ✓ en FBE Equipo, la semana siguiente a «Cuánto entrenar»; en FBE Esencial, justo detrás
+
+35 bien

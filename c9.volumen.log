@@ -1,0 +1,60 @@
+El nivel
+  ✓ FBE Equipo: el nivel que le ha puesto su coach (novato/intermedio queda entre los dos)
+  ✓ sin nivel puesto, intermedio (en FBE Equipo no se mira el cuestionario: manda su coach)
+  ✓ FBE Esencial: por su cuestionario (sin contestar, principiante)
+
+Los rangos por músculo y nivel
+  ✓ los grandes, como en la tabla aprobada
+  ✓ los pequeños, también
+  ✓ aductores y lumbares, sin mínimo, como siempre
+  ✓ novato/intermedio: del mínimo del principiante al máximo del intermedio
+  ✓ sin nivel conocido, el del intermedio
+  ✓ todos los músculos de la app tienen rango en los cuatro niveles, el máximo crece con el nivel y ninguno pasa de 30
+  ✓ dos límites fijos: isquiotibiales, 15; cualquier músculo, 30
+  ✓ lo que ponga el coach a un atleta manda; lo demás, por su nivel
+  ✓ se guarda solo lo que es distinto del rango de su nivel (un 10 a 20 puesto a mano ya se guarda)
+
+Qué series cuentan
+  ✓ los grandes son los básicos
+  ✓ cuenta con cuatro o menos de margen en los grandes y con tres o menos en el resto
+  ✓ sin esfuerzo apuntado cuenta, y las que van por tiempo también
+  ✓ con su calibración: si se queda corto dos, su «me sobran 2» cuenta como «me sobran 4» (y el límite sigue siendo el límite)
+
+Las series de la semana, músculo a músculo
+  ✓ el principal cuenta una y los secundarios, media; las que se quedan lejos van aparte
+  ✓ bíceps: dos directas del curl y una que le llega del remo; lo de otras semanas y lo que no tiene repeticiones, fuera
+  ✓ los totales, para las barras y el mapa
+  ✓ lo hecho es lo de siempre: las que cuentan y las que no suman lo que la app contaba antes
+  ✓ con calibración (se queda corto dos): el remo a 7 y 8 ya no cuenta; el press a 8, sí (es de los grandes)
+  ✓ sin la ficha del ejercicio no se le trata como grande (pide 7); sin semana o sin series, nada
+
+Con qué ejercicios sumó
+  ✓ cada ejercicio, con las que hizo, las que contaron y las que se quedaron lejos
+  ✓ los mismos ejercicios y series que el desglose de siempre
+
+Lo pautado y lo que contó (FBE Equipo)
+  ✓ lo pautado, con las directas aparte
+  ✓ lo hecho en la semana del programa: las que contaron y las que no
+  ✓ la frase del coach, con su singular y sus medias
+
+Dónde cae
+  ✓ por debajo, dentro y por encima de su rango
+  ✓ en los brazos manda lo directo: lo que llega de press y remos no llena el rango
+  ✓ a quien empieza, lo que le llega de press y remos le vale para el mínimo (nunca para pasarse)
+  ✓ lo que se compara con el rango: en los brazos, las directas
+
+Los textos de la hoja
+  ✓ dónde cae, como se aprobó
+  ✓ el título
+  ✓ las que contaron y las que se quedaron lejos (si ninguna se quedó lejos, no se dice nada)
+  ✓ brazos: directas e indirectas, por separado
+  ✓ el pie
+  ✓ sin siglas ni palabras de entrenador
+
+«Programar según FBE»: el rango de su nivel
+  ✓ sin nivel, como hasta ahora: el rango general y el recuento de siempre
+  ✓ con nivel: el rango de su nivel, y avisa de pasarse de ese máximo
+  ✓ bíceps: 4 directas y 6 que le llegan de los remos no es pasarse (cuentan las directas)
+  ✓ el ajuste del coach para ese atleta sigue mandando
+
+41 bien

@@ -1,0 +1,12 @@
+El afinado (290-300)
+  ✓ (290) los nombres que salían cortados, en dos líneas (la cabecera pegada, además, con letra un punto más estrecha)
+  ✓ (293) la esquina del arte dentro de la ficha de una marca, concéntrica con la ficha
+  ✓ (294) el hueco bajo el título de las filas de Hoy, como en el resto (10 px)
+  ✓ (295) 44 px de toque en la nota de «Cerca», las filas de los músculos y «Leer más»
+  ✓ (296) los controles que no tenían pulsado ni apagado, ya los tienen (el enfocado es el de toda la app)
+  ✓ (298) con «Muy grande» y 360 px: la marca, el título de Semana y los nombres de los músculos caben
+  ✓ (296) el enfocado: el anillo de toda la app (ya estaba)
+  ✓ (297) las pantallas a sangre (historias, cartel y enfoque) ya respetaban la isla y las esquinas
+  ✓ la hoja: solo ASCII, colores por ficha y nada que se mueva
+
+9 bien, 0 mal

@@ -1,0 +1,51 @@
+Los tiempos, resumidos por tramos
+  ✓ cada tiempo cae en su tramo (menos de 50 ms, de 100, de 200…) y se guarda el peor
+  ✓ lo que no es un tiempo razonable (negativo, sin número, más de diez minutos) no se apunta
+  ✓ de ahí salen lo normal (100 ms), lo lento (3000 ms) y lo peor (20000 ms)
+  ✓ sin nada apuntado, no hay cifra
+  ✓ con una sola medida, la cifra no pasa de lo que tardó
+  ✓ sumar lo de dos dispositivos da lo mismo que si lo hubiera medido uno solo (y no cambia lo de cada uno)
+  ✓ y lo mismo con todas sus medidas a la vez
+
+Lo que llega de fuera se sanea
+  ✓ una medida se cuenta por sus tramos (no por lo que diga su total) y sin tramos válidos no vale
+  ✓ solo pasan las medidas con nombre de medida y algo apuntado
+  ✓ como mucho 40 medidas por dispositivo y día
+
+El tipo de dispositivo, sin identificarlo
+  ✓ iPhone, iPad (que dice ser un Mac), Android y ordenador se distinguen; la red y la memoria, solo si son las que da el navegador
+  ✓ del navegador y del modelo no se guarda nada
+  ✓ y al leerlo de la base, lo mismo
+
+El resumen del equipo
+  ✓ suma todas las filas con medidas (4 de 7): 3 dispositivos, 4 días de uso
+  ✓ por tipo de dispositivo: iPhone o iPad, instalada · Android, en el navegador · Ordenador u otro
+  ✓ por papel (atletas y coach) y por versión
+  ✓ los dispositivos, del que más tarda en abrir al que menos (4,1 s, 1,0 s, 400 ms)
+  ✓ las medidas salen en su orden (abrir, las pantallas, la base…), cada una con lo normal, lo lento y lo peor: Abrir la app · Abrir Hoy · Abrir la lista de atletas · Cada consulta a la base · Guardar algo
+  ✓ cada medida tiene su nombre de la calle
+  ✓ los tiempos se leen en milisegundos o en segundos
+  ✓ y «Copiar para Claude» lo da todo en texto, solo con cifras
+
+El módulo que mide en el dispositivo
+  ✓ sin nada medido, no se manda nada
+  ✓ lo medido se manda resumido: el día, un identificador al azar del dispositivo, la versión, el tipo de dispositivo y las medidas
+  ✓ si no hay nada nuevo, no se vuelve a mandar
+  ✓ con algo nuevo se manda otra vez la fila entera del día (la base la sustituye: no cuenta doble)
+  ✓ si no se pudo guardar, queda pendiente y se manda a la siguiente
+  ✓ lo medido se guarda en el dispositivo cada pocos segundos (por si la app se cierra antes de mandarlo)
+  ✓ al cambiar de día, lo de ayer se manda con su fecha y lo de hoy empieza de cero
+  ✓ lo medido con una cuenta no se le apunta a otra que entre en el mismo dispositivo: al cambiar de cuenta o salir se empieza de cero
+  ✓ el arranque se apunta una sola vez por carga de la app
+
+Lo que guarda la base (la de la demo) y lo que ve el coach
+  ✓ un atleta apunta lo suyo, pero no ve las medidas (ni las suyas)
+  ✓ el coach ve una fila por dispositivo y día; la del mismo día se sustituye; las de otro día lejano o con un identificador raro no entran
+  ✓ sin decir de quién es cada una: un código por dispositivo, ni el identificador de la persona ni el del dispositivo ni su modelo
+  ✓ y con eso sale el resumen de la pantalla de Cuenta
+  ✓ el coach puede borrar todas las medidas
+  ✓ apuntar y leer las medidas no avisa a las pantallas de que «se ha escrito algo» (no hace recargar nada)
+  ✓ cada consulta a la base y cada cosa que se guarda quedan medidas solas (2 consultas, 1 guardado)
+  ✓ sin la migración 049 no se guarda nada, no falla nada y no se insiste; la pantalla sabe que falta
+
+38 comprobaciones correctas, 0 fallos

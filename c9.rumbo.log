@@ -1,0 +1,28 @@
+  ✓ sin nombre no hay meta
+  ✓ la meta: nombre, fecha, cifra y unidad
+  ✓ una fecha que no vale, sin fecha
+  ✓ sin fecha: «Tu meta: …»
+  ✓ a un día: «Falta 1 día»
+  ✓ a menos de una semana: en días y «cerca»
+  ✓ a semanas: en semanas
+  ✓ lejos: en meses
+  ✓ el mismo día: «¡Hoy es el día!»
+  ✓ pasada: invita a poner la siguiente
+  ✓ con su cifra (y «repeticiones» en vez de «reps»; decimales con coma)
+  ✓ según su objetivo principal (el primero)
+  ✓ perder grasa: menciona el cardio solo si la sesión lo lleva
+  ✓ una sesión de cardio o de movilidad, por lo que es
+  ✓ sin objetivo (o «otro»), nada
+  ✓ con su meta, el remate
+  ✓ según su tono: directo (sin rodeos) o a tope
+  ✓ el nivel: por su experiencia y lo que lleva aquí
+  ✓ a quien empieza, el RIR y el RPE explicados
+  ✓ a los demás, tal cual
+  ✓ su historia: tiempo, coach, sesiones y la mayor subida (su mejor marca, no la última)
+  ✓ con menos de dos semanas, todavía no
+  ✓ sin coach ni subida: lo que haya (con singulares)
+  ✓ una subida de menos de 2,5 kg no se cuenta
+  ✓ el aniversario: las sesiones desde que empezó
+  ✓ la bienvenida: a una semana de su meta, el mensaje de la meta (el cumple y la vuelta, antes)
+
+26 comprobaciones correctas, 0 fallos

@@ -1,0 +1,118 @@
+La novedad de la semana, como apunte
+  ✓ las publicadas, la última primero, con su fuente y su enlace (los borradores, no)
+  ✓ un enlace que no es https no sale
+  ✓ la de esta semana que aún no ha visto sale la primera en el descanso
+  ✓ una vez vista, lo de siempre (las antiguas no salen solas)
+  ✓ es el apunte del día hasta que la lee (y ese día, también); después, uno de las guías
+  ✓ pasados unos días ya no se adelanta
+Los apuntes vistos, con la base
+  ✓ lo que no se pudo subir queda pendiente (y sobrevive a guardarse)
+  ✓ al subirse, sale de la cola; ver otro apunte no la toca
+  ✓ sin nada pendiente, no se guarda la cola
+  ✓ lo de otro móvil se junta: de cada apunte, lo más reciente y las veces que más
+  ✓ sin nada en la base, lo del móvil tal cual
+La travesía, con la base
+  ✓ lo jugado en sesión queda pendiente de subir (la práctica, no)
+  ✓ el envío: lo pendiente
+  ✓ al subirse se descuenta; lo que entró entretanto sigue pendiente
+  ✓ con mucho atrasado, en envíos que la base admite (60 km y 60 etapas)
+  ✓ en un móvil nuevo, el total sale de la base
+  ✓ y lo que aún no se ha subido se suma encima
+  ✓ en el mismo móvil, con todo subido, no cambia (ni cuenta doble)
+  ✓ lo de esta semana: su fila más lo pendiente
+  ✓ lo pendiente ilegible se sanea
+  ✓ el envío se prepara con su identificador y se queda fijado (aunque se pida otro, y al guardarse)
+  ✓ sin nada pendiente o sin un identificador válido, no hay envío
+  ✓ confirmado, se descuenta una sola vez (si otra pestaña ya lo descontó, no se vuelve a descontar)
+  ✓ el enlace de una novedad, como lo admite la base
+Lo que va y viene, sin contar dos veces (revisión)
+  ✓ se perdió la respuesta: el envío sigue fijado y no se junta con la base (no cuenta doble)
+  ✓ se repite el mismo envío (mismo identificador): la base lo suma una vez
+  ✓ se confirma lo de antes (lo sabía) y lo nuevo (no lo sabía) sigue en cola para subirse
+  ✓ uno que la base rechaza sale de la cola y los demás se suben igual
+En la demo
+  ✓ el coach guarda un borrador (con el título limpio)
+  ✓ sin título, o con un enlace que no es https, no
+  ✓ al publicarla se apunta cuándo; corregirla no cambia la fecha
+  ✓ el atleta ve las publicadas (el borrador, no)
+  ✓ y no puede escribirlas ni borrarlas
+  ✓ sube sus etapas
+  ✓ y quedan en su semana (un lunes)
+  ✓ apunta lo que ve
+  ✓ el mismo día cuenta una vez; lo que no sabía, apuntado
+  ✓ lo que no es un apunte no se apunta (y no rompe nada: «rechazado», para sacarlo de la cola)
+  ✓ el mismo envío dos veces suma una vez
+  ✓ y va en la descarga de sus datos
+  ✓ otro atleta no ve lo de Ana (solo lo suyo)
+  ✓ en la demo tampoco se escriben a mano (ni los envíos)
+  ✓ el coach, sí (y sus dos novedades, con el borrador)
+  ✓ y puede borrarlas
+  ✓ (061) fuera de la comunidad no hay clasificación
+  ✓ dentro, la clasificación de la semana, de más a menos
+  ✓ con mi fila marcada y solo el nombre del equipo, los metros de cada uno y (062) el perfil de la comunidad de los demás, para aullarles
+  ✓ y lo que suma el equipo en el mes
+  ✓ quien no quiere salir en el ranking se sigue viendo a sí mismo
+  ✓ pero los demás no le ven (y, siendo la única sin salir, lo suyo no suma en el equipo: restando se sabría)
+La migración 060 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+La novedad de la semana
+  ✓ el coach la escribe; nace sin publicar
+  ✓ sin publicar, el atleta no la ve
+  ✓ al publicarla, la base apunta cuándo
+  ✓ corregirla después no le cambia la fecha
+  ✓ publicada, la ven sus atletas
+  ✓ el atleta no puede escribirla, cambiarla ni borrarla
+  ✓ una cuenta sin ficha de atleta no la ve
+  ✓ título de 1 a 90 letras y texto de 1 a 500
+  ✓ el enlace, solo https y sin espacios
+  ✓ el enlace: ni espacios invisibles ni caracteres de control ni usuario@; sí ?consulta, #ancla y puerto
+  ✓ las fechas las pone la base (ni adelantarlas ni atrasarlas) y el id no cambia
+  ✓ al despublicarla se le quita la fecha
+La travesía, por semanas
+  ✓ dos etapas en la semana: se suman metros, estrellas y etapas; la mejor etapa
+  ✓ la semana es su lunes
+  ✓ una etapa no pasa de 5 km ni de 400 estrellas, mande lo que mande
+  ✓ varias etapas de golpe (el móvil llevaba un rato sin subirlas): suman, con su tope por etapa
+  ✓ cero, negativo o nada: no suma
+  ✓ el atleta no escribe la tabla a mano: solo con sumar_travesia()
+  ✓ el mismo envío (mismo identificador) dos veces suma una vez
+  ✓ los envíos ya sumados no los lee ni los escribe nadie
+  ✓ otra atleta no ve lo de Ana
+  ✓ ni el coach
+  ✓ el coach ve las de todas; de baja, sin ficha o el propio coach no apuntan nada
+Los apuntes vistos
+  ✓ verlo dos veces el mismo día cuenta una; el que no sabía queda apuntado
+  ✓ otro día, otra vez; pasar de largo no borra que no lo sabía
+  ✓ hasta que dice que ya lo sabe
+  ✓ valen los de ficha (p:, e:), guía (i:), mito (m:) y novedad (n:)
+  ✓ lo que no es un apunte, no
+  ✓ tampoco se escribe a mano
+  ✓ otra atleta no ve lo de Ana
+  ✓ el coach ve qué se falla (sin escribir nada)
+  ✓ el atleta puede borrar lo suyo
+  ✓ al borrar la ficha de un atleta se va lo suyo
+  ✓ sin sesión, nada
+  ✓ la 060 queda apuntada
+La migración 061: la manada en la travesía
+  ✓ la clasificación de la semana, con el nombre de la comunidad, de más a menos; quien está fuera de la comunidad no sale
+  ✓ dice quién ha corrido hoy
+  ✓ quien no quiere salir en el ranking no sale, y siendo uno solo lo suyo no suma en el equipo (restando se sabría)
+  ✓ con tres o más sin salir, lo suyo sí suma (5 km entre los tres), sin decir de quién
+  ✓ con el lunes de la semana y el mes del equipo
+  ✓ él sí se ve a sí mismo
+  ✓ quien no está en la comunidad no ve nada
+  ✓ el coach ve la clasificación (sin los que no quieren salir)
+  ✓ sin sesión, nada
+  ✓ lo que más se falla: el apunte y cuántos atletas (nunca quién), de dos en adelante
+  ✓ un atleta no ve nada
+  ✓ sin sesión, nada
+La migración 061: los apuntes sueltos del coach y las claves nuevas
+  ✓ el coach escribe un apunte suelto, ligado a un ejercicio
+  ✓ solo «novedad» o «apunte»; una novedad no va ligada a un ejercicio
+  ✓ las que ya había siguen siendo novedades
+  ✓ si se borra el ejercicio, el apunte se queda (sin ejercicio)
+  ✓ se apuntan también las dudas, el glosario, los apuntes del coach y los exámenes
+  ✓ lo que no es una clave de apunte sigue sin valer
+  ✓ la 061 queda apuntada
+
+105 comprobaciones correctas, 0 fallos

@@ -1,0 +1,38 @@
+La 101
+  ✓ la pregunta «¿está de viaje?» es privada (ni sin sesión ni con ella); los recordatorios, solo el servidor; la base queda en la 101
+  ✓ crear_recordatorios es la de la 100 con la pregunta del viaje en los diez avisos de entreno de FBE Esencial y un bloque más al final (la vuelta), a prueba de fallos
+  ✓ no toca ninguna tabla
+
+Apuntar el viaje
+  ✓ Ana apunta su viaje (uno cada vez: el nuevo quita el que tenía por delante); se guardan las fechas y qué va a hacer
+  ✓ un viaje de más de 120 días no entra
+  ✓ Carla apunta el suyo («sigo igual») y solo ve el suyo
+  ✓ quien lleva seguimiento no apunta viajes aquí ni ve los de nadie
+  ✓ ¿está de viaje ese día?: Ana, del primer día al último; Carla («sigo igual»), no; Berta (sin viaje) y nadie, tampoco
+
+Los avisos de entreno, callados mientras está fuera
+  ✓ «Hoy toca», el día de su sesión: a Berta y a Carla; a Ana, de viaje, no (berta,carla)
+  ✓ la pregunta del domingo: a Ana tampoco (berta,carla)
+  ✓ el cierre solo del domingo se hace para las tres (su plan no se para), pero a Ana no se le avisa (berta,carla)
+  ✓ el aviso del lunes: a Ana, que sigue fuera, no (berta,carla)
+  ✓ y mientras está fuera, nada de «¿Ya de vuelta?»
+
+A la vuelta
+  ✓ la mañana siguiente a volver, antes de su hora, aún nada
+  ✓ a su hora: «¿Ya de vuelta?», una vez, a Ana, que lleva a su tarjeta (a Carla, que siguió igual, no)
+  ✓ y sus avisos de entreno vuelven: ese mismo día, «Hoy toca»
+  ✓ al día siguiente no se repite
+  ✓ si quita el viaje, deja de contar
+
+Lo demás que se guarda: su objetivo y su semana suave (sin nada de salud)
+  ✓ un objetivo a más de 120 días entra (solo lleva la fecha de llegada)
+  ✓ uno cada vez; la semana suave guarda su lunes, nada más
+  ✓ una nota no se cambia: se quita y se apunta otra
+  ✓ la tabla sigue sin columnas de salud
+
+El resumen de la semana, para el coach
+  ✓ una fila por cada uno de FBE Esencial: lo hecho de su semana y quién está de viaje (quien lleva seguimiento no sale)
+  ✓ y su frase: «De 2 personas con semana en marcha, 2 han entrenado y una la tiene completa.»
+  ✓ un atleta no saca el resumen de los demás (las filas de otros no se le dan)
+
+25 comprobaciones correctas, 0 fallos

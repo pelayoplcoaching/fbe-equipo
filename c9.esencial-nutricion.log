@@ -1,0 +1,30 @@
+Los datos
+  ✓ completos, valen
+  ✓ cada cosa que falta, con su aviso (edad 18-90, altura 130-220, peso 35-250, la actividad de la lista, el objetivo y la pregunta de salud)
+  ✓ el peso con coma, también
+
+El plan de partida
+  ✓ el de la calculadora del coach (2200 kcal, 155 g de proteína)
+  ✓ perder: −0,5 % del peso a la semana, en kcal y macros
+  ✓ mantener, 0; ganar, +0,25 % (más kcal que mantener, y mantener más que perder)
+  ✓ con antecedente de TCA, aunque elija perder: mantener, sin déficit
+  ✓ en los extremos: nunca por debajo de 1.200 kcal, al menos 50 g de hidratos y las kcal cuadrando con los macros
+
+El ajuste de la semana
+  ✓ si gasta menos de lo que creía la fórmula, baja (como mucho 300): «Ajuste de la semana: gastas unas 2030 kcal al día y, para bajar un 0,5 % del peso a la semana, te tocan unas 1570: bajas 300 kcal (como mucho 300 de una vez).»
+  ✓ con antecedente de TCA, no baja sola
+  ✓ con un plan de menos de 7 días, nada
+  ✓ con el gasto aún poco fiable, nada (espera a tener más días apuntados)
+  ✓ un plan con días de descanso distintos (hecho por un coach) no se ajusta solo
+  ✓ subir, sí (también con TCA), como mucho 300 de una vez: «Ajuste de la semana: gastas unas 3130 kcal al día y, para bajar un 0,5 % del peso a la semana, te tocan unas 2670: subes 300 kcal (como mucho 300 de una vez).»
+
+En la demo: Inés prepara su plan de comida
+  ✓ va por su cuenta, con nutrición y aún sin plan
+  ✓ su plan, desde hoy: 1955 kcal
+  ✓ el mismo día, el ajuste aún no toca
+  ✓ su respuesta de salud queda en su cuestionario
+  ✓ con datos imposibles, la demo dice lo mismo que la base
+  ✓ Tomás (sin nutrición) no tiene plan de comida
+  ✓ (fin)
+
+21 comprobaciones correctas, 0 fallos

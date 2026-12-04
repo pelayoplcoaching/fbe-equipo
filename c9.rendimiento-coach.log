@@ -1,0 +1,16 @@
+Esperas seguidas a la base de cada carga del coach
+  ✓ el historial de un atleta (récords, gráficas, Revisar): 3 esperas seguidas (como mucho 3; 4 consultas)
+  ✓ Revisar: los récords de su bandeja: 3 esperas seguidas (como mucho 3; 7 consultas)
+  ✓ la lista de atletas (y la cabecera de una ficha): 6 esperas seguidas (como mucho 6; 23 consultas)
+  ✓ la cabecera de la ficha de un atleta: 6 esperas seguidas (como mucho 6; 21 consultas)
+  ✓ la Revisión semanal: 6 esperas seguidas (como mucho 7; 29 consultas)
+  ✓ quién queda por programar (el editor): 3 esperas seguidas (como mucho 3; 5 consultas)
+  ✓ un bloque en el editor: 4 esperas seguidas (como mucho 4; 5 consultas)
+  ✓ Revisar con 4 atletas en la bandeja: 3 esperas seguidas (de cuatro en cuatro, como mucho 3; uno detrás de otro serían 12)
+  ✓ y trae los récords de todas sus sesiones
+  ✓ el historial de dos atletas pedido otra vez enseguida no se vuelve a bajar (8 consultas la primera vez, 0 la segunda)
+  ✓ con lo antiguo guardado, el historial espera 2 veces (como mucho 3; 2 consultas, la huella entre ellas)
+  ✓ deNEnN: como mucho 3 a la vez (3) y cada resultado en su sitio
+  ✓ deNEnN: sin nada, nada
+
+13 correctas, 0 fallidas

@@ -1,0 +1,41 @@
+La migración 073 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+
+1. Lo que evita y su material
+  ✓ guarda los que evita, con su motivo
+  ✓ guardar el material no toca lo que evita
+  ✓ y sale en lo suyo (personal_mio)
+  ✓ motivos raros, ejercicios que no existen o repetidos, claves de más u otras cosas, no
+  ✓ material que no está en la lista, mancuernas de 400 kg o sitios raros, no
+  ✓ el coach no guarda lo del atleta
+  ✓ el coach ve lo que evita y su material
+  ✓ otro atleta no lo ve
+
+2. El rincón de ánimo
+  ✓ fija un mensaje de su coach y un comentario de un compañero en su publicación
+  ✓ su rincón, con el texto y quién lo dijo
+  ✓ sus propios mensajes, los del chat de otro o comentarios en publicaciones ajenas, no
+  ✓ (revisión) un mensaje programado para más tarde, todavía no
+  ✓ fijar dos veces el mismo no lo repite
+  ✓ el coach no ve su rincón (ni la tabla)
+  ✓ otro atleta tampoco
+  ✓ si el mensaje se borra o se oculta, deja de salir
+  ✓ y se suelta
+
+3. La foto de portada
+  ✓ sube la suya a su carpeta
+  ✓ en la carpeta de otro, o con otro nombre, no
+  ✓ la pone y la ve
+  ✓ una que no ha subido, no
+  ✓ un compañero de la comunidad la ve
+  ✓ quien no está en la comunidad, no
+  ✓ el coach la ve
+  ✓ nadie toca la tabla; el coach no pone portadas
+  ✓ al cambiarla, la anterior a la cola de borrado (bucket «portadas»)
+  ✓ al quitarla, también
+  ✓ una ya quitada no vuelve
+  ✓ al borrarse el perfil, también
+  ✓ la función del trigger no la puede llamar nadie
+  ✓ la copia del coach lleva las portadas, pero no el rincón de ánimo
+
+32 comprobaciones correctas, 0 fallos

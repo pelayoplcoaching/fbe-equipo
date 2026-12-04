@@ -1,0 +1,83 @@
+El cambio de esta semana y «¿Por qué no cambia?» (101 y 102)
+  ✓ el último ajuste de la semana, con su motivo (sin repetir lo que baja: Gastas unas 2040 kcal al día y, para bajar un 0,5 % del peso a la semana, te tocan unas 1690.)
+  ✓ uno de hace más de siete días ya no es «de esta semana»
+  ✓ rehacer el plan no cuenta como ajuste de la app
+  ✓ plan nuevo: el primer ajuste, a la semana (Tu plan es nuevo: la app lo ajusta por primera vez cuando cumpla una semana (desde el 21/2), con lo que apuntes y lo que peses.)
+  ✓ recién ajustado: no vuelve a tocarlo hasta que pase una semana
+  ✓ le faltan datos: lo que le falta, tal cual lo calcula la app
+  ✓ con el gasto poco preciso, espera
+  ✓ va bien: lo dice, con su cifra
+  ✓ en el mínimo: no lo baja más
+  ✓ con antecedente de TCA, nunca baja sola (y lo dice)
+  ✓ si toca cambiarlo, no hay nada que explicar (lo cambia la app)
+  ✓ de viaje (regla encendida): lo dice
+  ✓ en su revisión: su plan, lo que cambia y su ritmo (Esta semana baja 148 kcal. Gastas unas 2…)
+  ✓ con antecedente de TCA, sin ritmos de peso
+  ✓ sin plan con cifras, nada
+
+«No llego a la proteína» (105)
+  ✓ lo que lleva y lo que le falta (Hoy llevas 80 de 130 g de proteína: te faltan 50 g.)
+  ✓ tres recetas, las de más proteína por caloría (y ninguna con menos de 20 g)
+  ✓ sin apuntar, su objetivo; a 3 g, «ya casi está»
+  ✓ sin objetivo, nada; sin el de hoy, el de su plan
+
+De viaje y celebraciones (109 y 110, reglas apagadas)
+  ✓ el momento del viaje: antes (la semana de antes), durante, la semana de la vuelta y después
+  ✓ para mantener: lo que gasta (si es fiable) o su plan sin el déficit, redondeado a 50
+  ✓ con plan de mantener, su plan
+  ✓ una celebración: fuera el peso de ese día y de los dos siguientes
+
+Doce semanas simuladas (120)
+  ✓ pierde: 2 ajustes, cada uno de 300 kcal como mucho, una semana entre uno y otro y nunca por debajo de 1200
+  ✓ y baja a un ritmo cercano al previsto (-0.50 % a la semana; buscaba −0,5)
+  ✓ mantiene: termina cerca de su peso (79.6 kg)
+  ✓ gana: sube (82.1 kg), con los mismos topes
+  ✓ con antecedente de TCA: plan de mantener y ningún ajuste a la baja (260)
+  ✓ si no se pesa, la app nunca ajusta (le falta el dato)
+  ✓ de viaje, con la regla encendida: ningún ajuste mientras está fuera ni la semana de la vuelta (2027-01-29, 2027-03-01, 2027-03-17, 2027-03-24)
+  ✓ sin la regla, el ajuste de siempre (la regla está apagada hasta que Pelayo la vea)
+  ✓ una celebración, con la regla: los mismos topes (6 ajustes; sin la regla, 6)
+
+Avisos del peso (111 y 112, apagados) y el trimestre (117)
+  ✓ baja más de un 1 % a la semana: el aviso, con sus cifras (Tu tendencia baja un 1,5 % a la semana y tu plan busca un 0,5 %.)
+  ✓ tres semanas parado (y con el plan de hace cuatro o más): el aviso
+  ✓ con el plan de hace menos de cuatro semanas, aún no
+  ✓ nunca con antecedente de TCA ni a quien no busca perder
+  ✓ sin pesarse en la última semana, nada (el dato ya no dice mucho)
+  ✓ sus textos (los que Pelayo puede corregir), con el botón tal como se llama
+  ✓ «Tu trimestre», con su ritmo de verdad frente al previsto (−0,46 % a la semana (lo previsto: −0,5 %))
+  ✓ con menos de dos semanas, nada
+
+Cambiar de objetivo (116) y tu panel (118)
+  ✓ qué cambia y cuándo (Pasas de 1690 a 2010 kcal al día y de 130 a 117 g de proteína. Tu plan nuevo empieza hoy; la app lo vuelve a ajustar cuando cumpla una semana, con lo que apuntes y lo que peses.)
+  ✓ sin plan de antes, nada; si no cambia, lo dice
+  ✓ en tu panel: sin plan, sin pesarse (nunca quien tiene antecedente de TCA), sin apuntar y los ajustes
+  ✓ sin nadie con nutrición, nada
+
+Lecciones (114) y el check-in (113), apagados
+  ✓ su primer ajuste, la semana en que llega
+  ✓ y una sola vez
+  ✓ una semana sin bajar (nunca con antecedente de TCA)
+  ✓ su primer fin de semana, el lunes de después
+  ✓ su primera comida fuera, tras abrir «Hoy como fuera»
+  ✓ las cuatro, con su texto
+  ✓ con mucha hambre y poca energía, comiendo para perder: dos líneas
+  ✓ con antecedente de TCA, sin «pasa a mantener» ni lo de comer para perder
+  ✓ si va bien, nada
+
+«¿Qué necesitas?» de comida (103) y sus quince respuestas (104)
+  ✓ sin plan de comida, ninguna
+  ✓ apagadas las de Pelayo: «No llego a la proteína» y «¿Cuándo me peso?»
+  ✓ encendidas, las seis
+  ✓ con antecedente de TCA, sin «Me he pasado» ni «¿Cuándo me peso?»
+  ✓ cada una con su hoja y, si es de Pelayo, con su ficha en «Por revisar» (encendidas el 26/11)
+  ✓ el aviso «¿Te pesas esta semana?» abre «¿Cuándo me peso?»
+  ✓ quince respuestas, sin ids repetidos
+  ✓ con antecedente de TCA, sin las de perder, bajar el plan o pesarse (8)
+  ✓ encendidas (26/11): salen las quince, sin la marca de pendiente
+  ✓ y en la vista previa, igual
+  ✓ encendidas por Pelayo: salen, y con su versión del texto si la ha corregido
+  ✓ las nueve de la tanda 9, encendidas (Pelayo, 26/11) y en «Por revisar» del panel, para corregir sus textos
+  ✓ las hojas, con su título y frases cortas
+
+66 correctas, 0 fallidas

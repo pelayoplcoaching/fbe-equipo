@@ -1,0 +1,60 @@
+La lógica
+  ✓ la foto: un JPEG como data URL, dentro de lo que admite la base
+  ✓ se ve 30 días
+  ✓ la foto, de una comida de los últimos 7 días (o de mañana, por los viajes)
+  ✓ la proteína a buscar: la del día entre sus comidas, de 20 a 60 g
+  ✓ la pauta de comer fuera: corta, con su proteína si tiene plan, distinta para el desayuno y la merienda
+  ✓ las fotos de la semana, por días
+  ✓ al copiar la semana, ni las comidas fuera ni las que nacieron de una foto (una receta con foto sí, ya sin foto)
+
+En la demo
+  ✓ la demo tiene la 079; nadie ha subido fotos
+  ✓ el coach no sube fotos de platos
+  ✓ el atleta hace la foto: la comida queda apuntada y hecha
+  ✓ y la de algo que ya estaba en el menú: queda hecho, con su nombre
+  ✓ las miniaturas de la semana y la foto entera, al abrirla
+  ✓ cambiar la foto no la duplica
+  ✓ una foto que no vale, demasiado grande o de hace más de una semana, no (y no deja la comida a medias)
+  ✓ «tiene foto» lo lleva la base: desde la app no se cambia
+  ✓ comer fuera: cuenta como hecha (la de mañana, apuntada sin hacer)
+  ✓ comer fuera no es una receta
+  ✓ las fotos van en la descarga de sus datos
+  ✓ una comida con foto no se cambia de día
+  ✓ otro atleta no ve, cambia ni quita las fotos de nadie
+  ✓ el coach las ve: cuántas esta semana, las miniaturas y la foto
+  ✓ y puede quitar una (la comida sigue hecha)
+  ✓ al quitar la comida del menú, su foto se va con ella
+  ✓ al retirar el consentimiento de salud, sus fotos se borran
+
+La migración 079 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ al apuntar, «tiene foto» no se puede poner a mano
+  ✓ el atleta sube la foto: la comida queda hecha y con foto
+  ✓ cambiarla no la duplica
+  ✓ la tabla de fotos solo se lee: ni insertar, ni cambiar, ni borrar a mano (y «tiene foto» tampoco)
+  ✓ una foto que no es un JPEG o que pesa de más, no
+  ✓ solo de una comida de los últimos 7 días (o de mañana)
+  ✓ la foto de una comida nueva: se apuntan las dos cosas a la vez, o ninguna
+  ✓ una comida con foto no se cambia de día (lo demás sí)
+  ✓ comer fuera: cuenta como hecha y no es una receta
+  ✓ como mucho, 12 fotos por día (cambiar una de ellas sí)
+  ✓ otro atleta no ve, cambia ni quita las fotos de nadie (y sin consentimiento de salud no tiene menú)
+  ✓ sin su consentimiento de datos de salud, no se guarda la foto
+  ✓ sin sesión, nada
+  ✓ el coach las ve todas; subir, solo el atleta
+  ✓ el coach quita una: la comida sigue hecha, ya sin foto
+  ✓ a los 30 días dejan de verse
+  ✓ también para el atleta
+  ✓ y al subir otra se borran de verdad (la comida sigue hecha, sin foto)
+  ✓ la limpieza de cada noche las borra todas
+  ✓ la limpieza no la llama nadie desde la app
+  ✓ al abrirse la app (cualquiera con sesión) se borran las caducadas, sin depender de pg_cron
+  ✓ sin sesión, tampoco la limpieza
+  ✓ de baja no sube fotos
+  ✓ pero sí puede quitar las suyas
+  ✓ al retirar el consentimiento de salud se borran sus fotos (el menú se queda)
+  ✓ la foto se borra con su comida
+  ✓ y con la ficha del atleta
+  ✓ pide la 078; los permisos, los de la 078 más la función del trigger
+
+53 comprobaciones correctas, 0 fallos

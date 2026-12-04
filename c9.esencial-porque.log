@@ -1,0 +1,59 @@
+El porqué de cada ejercicio
+  ✓ sube de peso: de cuánto a cuánto, lo que hizo y el objetivo nuevo («Subes de 80 kg a 82,5 kg: hiciste 12, 12 y 12 y cumpliste en todas tus series. Con más peso, el objetivo de esta semana baja a 10 repeticiones.»)
+  ✓ mismo peso y más repeticiones («Mismo peso (80 kg) y un poco más de repeticiones: la semana pasada hiciste 11, 10 y 10; esta, a por 11.»)
+  ✓ una serie más
+  ✓ se queda igual, dentro de lo previsto («Repites 80 kg y el mismo objetivo: hiciste 11, 10 y 10. Cuando te salgan 10 a 12 en todas tus series, la app da el paso siguiente.»)
+  ✓ no llegó al mínimo: repite, y dice qué pasa si se repite («Repites 80 kg: hiciste 10, 9 y 8 y en alguna serie no llegaste a 10. Si vuelve a pasar, la app baja un poco el peso.»)
+  ✓ un mal día no cuenta
+  ✓ apretó de más: repite
+  ✓ series sin hacer, sin apuntar o cambiado por otro: se queda igual y dice por qué
+  ✓ una posible errata: no se ha usado para decidir
+  ✓ dos semanas por debajo: baja («Bajas de 80 kg a 77,5 kg: llevas dos semanas sin llegar al mínimo (10 repeticiones). Con menos peso vuelves a hacerlas bien y a subir.»)
+  ✓ tres semanas igual: baja un poco para volver a subir
+  ✓ la descarga, la vuelta tras un parón y la semana a medias
+  ✓ los frenos (tope de series, check-in bajo, molestia y tras la descarga), cada uno con su frase
+  ✓ una molestia que solo se avisa (y no ha frenado nada) no se cuenta como motivo
+  ✓ la plancha sube 5 segundos («Aguantaste 45 segundos en todas tus series: ahora, de 40 a 50 segundos.»)
+  ✓ la plancha, con peso al llegar a 50 segundos
+  ✓ la semana 5: los kilos salen de sus marcas
+  ✓ un ejercicio nuevo: sin kilos, que busque su peso
+  ✓ si lo que tiene delante no casa con lo apuntado (lo corrigió después), solo se cuenta lo que se ve
+  ✓ sin nada que contar, nada
+  ✓ casa(): los kilos, las repeticiones y las series de lo explicado son los de su pauta (en la semana 5, solo los kilos)
+  ✓ hechoDe(): el de su día y, si no, el de ese ejercicio en otro día
+
+Tu revisión de la semana
+  ✓ un ejercicio que sube igual en sus dos días sale una vez; el titular, lo hecho y el foco («Subes de peso en 1 ejercicio» · «Hiciste tus 2 sesiones y apuntaste 9 de 9 series.»)
+  ✓ si en cada día pasa algo distinto, una línea por día
+  ✓ los titulares de la semana 5, la descarga y la primera semana de una rutina
+  ✓ una sola cosa en la que fijarse: lo que más se repite en lo apuntado (corto de repeticiones, al límite, sin apuntar) o lo de su semana
+  ✓ los focos, cortos y sin «tu coach»
+
+Tu sesión, en claro
+  ✓ cumplió en todas: lo que pasó y, aparte, lo que suele hacer la app
+  ✓ cada lectura, con su estado
+  ✓ el texto entero es lo que pasó y lo que hace la app (en las cuatro semanas de la guía se enseña solo lo primero)
+  ✓ el resumen de la sesión, en una frase
+
+¿Cómo ha ido? y Lo de hoy
+  ✓ cuatro opciones de un toque, cada una con su respuesta
+  ✓ lo de hoy: unos 25 minutos, lo importante y lo que va sin kilos
+
+Su peso, en contexto
+  ✓ la tendencia de sus últimas cuatro semanas, no el dato de un día («Tu tendencia está en 79 kg: ha bajado 1,1 kg en las últimas 4 semanas (6 pesajes). El dato…»)
+  ✓ con menos de tres pesajes recientes no se dice nada; si casi no cambia, «se mantiene»
+
+En la demo: la revisión de Tomás, semana a semana
+  ✓ al terminar una sesión, «Tu sesión, en claro» lee cada ejercicio de esa sesión (aquí, todo cumplido)
+  ✓ el «¿Por qué?» de un ejercicio se pide por su sesión y sale por su pauta
+  ✓ la semana 5: tipo «novato», con cada ejercicio saliendo de sus marcas («Empiezas con 85 kg: sale de lo que moviste en tu semana de marcas.») y los dos nuevos del día 2, sin kilos («Es nuevo esta semana: va sin kilos puestos, así que busca tu peso como el primer día.»)
+  ✓ y lo que cuenta de cada ejercicio son los kilos que tiene delante
+  ✓ la semana 6, tras cumplir en todo: «Subes de peso en 3 y sumas repeticiones en 4» (7 líneas que suben)
+  ✓ cada ejercicio de su semana tiene su explicación, y todas casan con lo que la app le preparó
+  ✓ con la nota de la semana y las semanas anteriores para releerlas
+  ✓ la semana 7, tras quedarse a una repetición en la última serie: 1 se quedan igual y 6 suben («Se queda en 35 a 45 segundos: sube cuando aguantes 45 en todas tus series.»)
+  ✓ una revisión anterior se puede releer y dice lo mismo que dijo
+  ✓ si corrige la semana anterior después, la revisión enseña siempre lo que tiene delante y, donde ya no casa, sin motivo inventado
+  ✓ sin plan, no hay revisión
+
+46 comprobaciones correctas, 0 fallos

@@ -1,0 +1,90 @@
+La lógica
+  ✓ lo tuyo se edita durante 15 minutos
+  ✓ solo lo tuyo, que no sea una encuesta ni esté oculto
+  ✓ los minutos que quedan para editar (12, 1 y 0)
+  ✓ lo programado, desde que sale
+  ✓ fijar en el perfil: lo tuyo (publicación, entreno, logro o aniversario)
+  ✓ en pausa hasta su fecha
+  ✓ los avisos: lo guardado o «todo»
+  ✓ solo voz: el texto que pone la base, con su audio
+  ✓ la extensión de cada tipo de audio (las que admite el bucket)
+  ✓ un vídeo del canal: 11 letras y su título
+  ✓ «Lo han visto 5 de 8»: solo números
+  ✓ los grupos de la participación, los mismos que da la base
+  ✓ las normas del equipo faltan si son de después de las aceptadas (con las fechas de la base o de la demo)
+  ✓ sin la 113 en la base, el error dice que falta la migración
+  ✓ cualquier otro error, tal cual
+
+Con la demo: Ana entra en el equipo
+  ✓ las funciones de una api, las mismas cada vez
+
+1. Bloquear
+  ✓ al coach no se le puede bloquear
+  ✓ ni a uno mismo
+  ✓ Ana bloquea a Rubén: sale en su lista, con su nombre y desde cuándo
+  ✓ Ana deja de ver lo de Rubén en el muro
+  ✓ y no puede comentar lo suyo
+  ✓ Rubén tampoco ve lo de Ana (y no se le avisa)
+  ✓ ni puede comentar lo de Ana
+  ✓ al desbloquear, vuelve a verlo todo
+
+2. Editar lo tuyo (15 minutos)
+  ✓ Ana edita su publicación: sale con la marca de editada
+  ✓ lo de otro no se edita
+  ✓ pasados los 15 minutos, ya no
+  ✓ con el mismo límite de letras que al publicar
+
+4 y 5. Seguir una publicación (o dejar de seguirla)
+  ✓ al principio, como siempre
+  ✓ Ana sigue la publicación de Rubén
+  ✓ y la deja de seguir (no recibe sus avisos)
+  ✓ o la deja como al principio
+
+6 y 7. Pausar y los avisos a tu medida
+  ✓ en pausa una semana
+  ✓ sin números en la pestaña mientras dura
+  ✓ y se quita
+  ✓ como mucho 90 días
+  ✓ solo menciones y respuestas
+  ✓ o nada
+  ✓ solo las tres opciones
+
+16. Tus mejores momentos (hasta 3 en tu perfil)
+  ✓ como mucho 3
+  ✓ salen en su perfil
+  ✓ y se sueltan
+  ✓ solo lo tuyo
+
+15. Las normas del equipo
+  ✓ solo las escribe el coach
+  ✓ el coach las escribe
+  ✓ hasta 3.000 letras
+  ✓ a Ana le faltan por aceptar
+  ✓ las acepta
+  ✓ si cambian, otra vez
+
+11 y 12. Cuántos han visto los avisos del coach y la participación (solo números)
+  ✓ al abrir el muro se apunta la visita, aunque no haya avisos nuevos
+  ✓ al verlo Ana, se apunta (solo los avisos y encuestas del coach)
+  ✓ una vez
+  ✓ los números son solo para el coach
+  ✓ «Lo han visto 1 de 4»: sin nombres
+  ✓ la participación: solo números, sin nombres
+  ✓ cada uno en un grupo (4 publican, 0 miran, 0 sin entrar, de 4)
+
+9. Notas de voz en los comentarios
+  ✓ Ana comenta con una nota de voz (12 s, en su carpeta)
+  ✓ sale en los comentarios, solo con su audio
+  ✓ una nota de más de 600 KB no se sube
+  ✓ ni una vacía
+  ✓ y se borra con su audio
+
+10 y 17. Un vídeo del canal (el coach) y la frase de las fotos
+  ✓ un atleta no comparte vídeos del canal
+  ✓ la nota de voz, solo en una pregunta al coach
+  ✓ el coach comparte un vídeo de su canal en un aviso
+  ✓ la frase que describe la foto se guarda con ella
+  ✓ sin foto, no hay frase
+  ✓ la frase, hasta 300 letras
+
+67 correctas, 0 fallidas

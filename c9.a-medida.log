@@ -1,0 +1,56 @@
+La lógica
+  ✓ lo guardado se limpia: frases de una línea, sin repetir y de 160 letras como mucho; momentos que existen; ejercicios con nombre y frases; márgenes que valen
+  ✓ vacío o sin nada que valga: null (el atleta ve lo de siempre)
+  ✓ para guardar: con su versión y dentro de los topes (12 frases por momento, 8 ejercicios)
+  ✓ nueve momentos y tres huecos de imagen
+  ✓ las frases de un momento; las de un ejercicio, por lo que contiene su nombre (sin tildes ni mayúsculas, y lo más concreto primero)
+  ✓ rotan sin repetirse hasta haberlas visto todas
+  ✓ y al empezar otra vez, no repite la última
+  ✓ con su clave (el día, la sesión), la misma mientras dure; con otra clave, otra
+  ✓ si el coach quita la frase fijada, sale otra; sin frases, nada; con una sola, esa
+  ✓ solo recuerda las últimas 24 claves
+  ✓ no toca el estado que recibe
+  ✓ «varias», uno de cada cuatro días en lugar del saludo (siempre, si no hay saludo)
+  ✓ día de pierna: por el nombre de la sesión o porque dos de cada tres series lo son (torso-pierna y cuerpo completo, no)
+  ✓ empieza antes: la semana tiene fecha y aún no ha llegado (sin fecha, como en los microciclos, no)
+  ✓ se pasa de lo pautado: 1,5 puntos o más por encima del RPE pautado (o del que sale de su RIR), o una serie de más
+  ✓ en definición, bajar más de su margen (1 % a la semana) avisa (1.4 %)
+  ✓ dentro del margen (0,7 % a la semana) o estable, no
+  ✓ en volumen, un avanzado que sube más de un 0,5 % al mes: aviso (1.3 % al mes)
+  ✓ un 0,35 % al mes entra en su margen
+  ✓ con plan de nutrición: en definición solo se avisa de bajar; en volumen, solo de subir
+  ✓ sin márgenes (o sin el de ese sentido), no hay aviso
+  ✓ con la tendencia de varias semanas: hacen falta 4 pesos que abarquen 2 semanas y uno de los últimos 10 días
+  ✓ una pesada suelta más baja no dispara el aviso
+  ✓ la imagen: un JPEG o un WebP como data URL, dentro de lo que admite la base
+
+En la demo
+  ✓ la demo tiene la 080: Ana, con frases e imágenes inventadas; Rubén, sin nada
+  ✓ en el repositorio no hay nada de ningún atleta de verdad
+  ✓ el aviso de subir: con 0,5 % al mes de margen, 0,2 % no avisa y 0,6 % sí (sin saltos por redondeo)
+  ✓ el coach guarda lo de un atleta (limpio) y queda en su ficha
+  ✓ si entre todas las frases pasan de lo que admite la base, se dice antes de guardar (y no se guarda nada)
+  ✓ pone una imagen en un hueco; cambiarla no la duplica
+  ✓ un hueco que no existe, una imagen que no vale o un atleta que no existe, no; y la tabla no se toca a mano
+  ✓ el atleta ve lo suyo (en su ficha y su imagen) y nada de otro atleta
+  ✓ pero no pone ni quita imágenes, ni cambia sus frases
+  ✓ en la descarga de sus datos van sus frases y sus imágenes
+  ✓ el coach quita la imagen y, al vaciar las frases, la ficha vuelve a null
+  ✓ al borrar al atleta, sus imágenes se van con él
+
+La migración 080 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ el coach guarda las frases y los márgenes en la ficha del atleta
+  ✓ tiene que ser un objeto y de tamaño acotado (o nada)
+  ✓ el coach pone sus imágenes (una por hueco: cambiarla no la duplica)
+  ✓ un hueco que no existe, una imagen que no es JPEG o WebP o que pesa de más, o un atleta que no existe, no
+  ✓ la tabla solo se lee: ni insertar, ni cambiar, ni borrar a mano (tampoco el coach)
+  ✓ el atleta lee sus imágenes y su ficha con lo suyo; de los demás, nada
+  ✓ pero no pone ni quita imágenes ni cambia sus frases
+  ✓ otro atleta solo ve las suyas
+  ✓ sin sesión, nada
+  ✓ el coach quita una imagen (y quitar la que no está no rompe nada)
+  ✓ al borrar al atleta, sus imágenes se van con él
+  ✓ permisos por fila activos; nadie escribe la tabla; sin sesión no se llama a sus funciones
+
+49 correctas, 0 fallidas

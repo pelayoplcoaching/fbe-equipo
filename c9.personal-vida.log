@@ -1,0 +1,29 @@
+La migración 069 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ el atleta apunta un evento de su vida (limpio)
+  ✓ una semana difícil por fecha (repetirla no duplica)
+  ✓ el reto lo pone el coach, no él
+  ✓ sin nombre, fuera de fechas o de otro tipo, no
+  ✓ la tabla no se lee directamente
+  ✓ (revisión) el título y la nota, sin invisibles ni caracteres de dirección
+  ✓ (revisión) un título invisible o que no es texto, no
+  ✓ (revisión) solo se contesta a un evento (no a una semana difícil)
+  ✓ su agenda, por fecha
+  ✓ contesta qué tal fue
+  ✓ otro atleta no ve la suya
+  ✓ ni contesta ni borra lo de otro
+  ✓ el coach ve su agenda (y lo que contestó)
+  ✓ el coach le pone el reto del mes
+  ✓ el coach dice de quién
+  ✓ el atleta no borra lo que puso el coach
+  ✓ y sí lo suyo
+  ✓ su manual: feedback, lo que le motiva (sin repetir) y lo que no quiere oír
+  ✓ solo lo de la lista
+  ✓ (revisión) lo que no viene se queda como estaba
+  ✓ (revisión) cada clave con su tipo
+  ✓ el coach ve su manual
+  ✓ y no lo escribe por él
+  ✓ de baja, no apunta nada
+  ✓ la 069 queda apuntada
+
+26 comprobaciones correctas, 0 fallos

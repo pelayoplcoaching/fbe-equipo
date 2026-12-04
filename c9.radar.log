@@ -1,0 +1,204 @@
+Difusiones
+  ✓ el mismo envío (cliente_id) a dos atletas es una difusión
+  ✓ el mismo cliente_id dos veces al mismo atleta (un reintento) no lo es
+  ✓ sin cliente_id, tres atletas en el mismo instante exacto lo son
+  ✓ dos en el mismo instante, no
+  ✓ los mensajes del atleta nunca
+  ✓ sin mensajes (o con basura), ninguna
+Contactos
+  ✓ los días con contacto de las 4 últimas semanas, sin repetir (dos mensajes el mismo día son un contacto)
+  ✓ en los últimos 7 días: 2 días de contacto (3 mensajes)
+  ✓ el último contacto, hoy
+  ✓ los días de contacto de cada ventana de 7 días, de la más antigua a la actual
+  ✓ las difusiones, lo eliminado y lo programado sin salir no cuentan
+  ✓ un mensaje programado cuenta el día en que sale, no el día en que se escribió
+  ✓ el día es el de Madrid (las 23:30 UTC ya son mañana)
+  ✓ te escribió y lo último es suyo: sin contestar (el resumen automático de la sesión no cuenta)
+  ✓ un mensaje suyo de hace más de 14 días ya no se da por pendiente
+  ✓ si le contestaste después, nada pendiente
+  ✓ de quien no hay mensajes, todo a cero
+  ✓ «Ya hablamos» cuenta como contacto de ese día (lo caducado y lo raro se tira)
+  ✓ y da por contestado lo que te escribió antes
+  ✓ también de quien no tiene ningún mensaje en la app
+  ✓ lo posterior al día pedido no cuenta
+  ✓ hace cuánto, en palabras
+  ✓ la línea de contacto de cada atleta
+Motivos
+  ✓ sin nada especial, solo saludar
+  ✓ sin resumen, ningún motivo
+  ✓ lleva días sin registrar (el aviso del panel), con los días
+  ✓ quien no ha empezado: sin días
+  ✓ jueves con 1 de 4 sesiones: le quedan sesiones
+  ✓ el miércoles aún no se le dice nada
+  ✓ con la mitad hechas, tampoco
+  ✓ cumplimiento bajo y sin check-in, en su orden
+  ✓ a quien nunca ha enviado un check-in no se le reclama el de la semana pasada
+  ✓ récord reciente (uno), semana completa y racha
+  ✓ con sus datos, en verde
+  ✓ un récord de hace más de 7 días ya no es motivo
+  ✓ semanas seguidas completas: hasta la pasada (la actual, si ya lo está); una sin plan corta la racha
+  ✓ molestia fuerte: lo primero, urgente, con las zonas
+  ✓ deja de ser urgente si le has escrito desde el viernes de ese check-in
+  ✓ la moderada es motivo, no urgencia
+  ✓ sabiendo el día en que envió el check-in, cuenta desde ese día (un mensaje anterior no lo da por hablado)
+  ✓ día difícil en «¿Cómo llegas hoy?»: urgente, con lo que apuntó
+  ✓ ya no es urgente si le has escrito ese día o después
+  ✓ el día flojo es motivo, sin urgencia
+  ✓ de hace más de 3 días ya no se saca
+  ✓ un buen día (o sin contestar) no es motivo
+  ✓ lo que apuntó, en una frase
+  ✓ el saludo lleva su última sesión
+  ✓ a quien solo lleva nutrición no se le habla de entrenos
+  ✓ cuándo fue, en palabras
+  ✓ el orden de los motivos
+Borradores
+  ✓ 2455 borradores (todos los motivos, las situaciones a mano y los cuatro tonos): cortos, sin emojis, sin saludo de fórmula ni punto final, sin huecos y sin depender del género
+  ✓ la prueba pasa por los doce motivos de siempre
+  ✓ cada situación de la biblioteca tiene sus frases, y hay cuatro tonos
+  ✓ lleva días sin registrar
+  ✓ quien no ha empezado
+  ✓ el récord, con la marca y sin la coletilla «(antes…)»
+  ✓ semana completa (con una sola sesión, sin la cuenta)
+  ✓ le quedan sesiones (en singular también)
+  ✓ el día difícil, con su día («del lunes», «de ayer»)
+  ✓ la molestia, con sus zonas (sin la intensidad entre paréntesis) o sin ellas
+  ✓ el saludo: con su última sesión, sin ella y para quien solo lleva nutrición
+  ✓ las frases dan la vuelta (cualquier entero vale)
+  ✓ un motivo desconocido cae en el saludo
+  ✓ los cuatro tonos dicen cosas distintas, todos con el dato: He visto el récord en Press banca (80 kg × 5). ¿Qué tal lo sentiste? | Récord en Press banca: 80 kg × 5. Buen trabajo | Récord en Press banca. Eso es el trabajo de semanas dando la cara. A por el siguiente | Récord en Press banca (80 kg × 5). Habrá que avisar a la barra de que ahora pesa menos
+  ✓ la variante (atleta y día) gira entre las frases con dato, sin caer en la de cualquiera
+  ✓ una frase que ya le mandaste se salta (y se reconoce aunque cambie un signo)
+  ✓ si todas se enviaron ya, vuelve a la primera (nunca vacío)
+  ✓ cuántas frases distintas hay con esos datos (para «Otras frases»)
+  ✓ varios temas, en orden de importancia y unidos («Por cierto», «Y otra cosa»): «Vi lo que apuntaste en el check-in (hombros). ¿Cómo sigue? Por cierto, he visto el récord en Press banca (80 kg × 5). ¿Qué tal lo sentiste? Y otra cosa: no me ha llegado tu check-in de la semana pasada. Cuando puedas, mándamelo y lo miro»
+  ✓ contestarle es una entrada: lo demás va detrás sin «Por cierto»
+  ✓ sin temas, saludar; con uno, su frase
+  ✓ empezar con su nombre («Ana, …» o «Hola, Ana. …»)
+  ✓ con su apodo si lo tiene (si no, su nombre)
+  ✓ tu cierre y tu emoji, al final y con su punto
+  ✓ más corto: la primera frase de cada tema («Vi lo que apuntaste en el check-in (hombros). Por cierto, he visto el récord en Press banca (80 kg × 5)»)
+  ✓ a una entrada no se le pone cierre ni emoji (sigues escribiendo tú)
+  ✓ de serie no cambia nada; las siglas no se pasan a minúscula
+  ✓ lo que no vale se limpia (saludo, emoji, cierre de 40 como mucho y sin saltos)
+  ✓ los huecos se rellenan con lo que se sabe; lo que no, se queda a la vista; {apodo} sin apodo es su nombre
+A quién escribir hoy
+  ✓ solo los atletas activos
+  ✓ sin ningún contacto: hoy
+  ✓ por debajo del objetivo y sin saber de ti desde hace días: hoy
+  ✓ por debajo, pero le escribiste ayer: en unos días (y dice cuándo)
+  ✓ con el objetivo cumplido: al día
+  ✓ aunque vaya al día, si te escribió y lo último es suyo: hoy
+  ✓ una molestia fuerte ya hablada (le has escrito desde el check-in) no vuelve a saltar
+  ✓ lo pospuesto espera a su día (lo caducado ya no cuenta)
+  ✓ cuántos hay en cada grupo
+  ✓ el orden: hoy (quien te escribió, quien nunca supo de ti, quien lleva más días y, a igualdad, por nombre), en unos días, al día, pospuestos
+  ✓ el resumen del equipo
+  ✓ y su frase
+  ✓ sin atletas, lo dice
+  ✓ cada fila lleva sus motivos (el primero, el principal)
+  ✓ una molestia fuerte sin hablar: hoy, aunque vaya al día
+  ✓ un día difícil sin hablar: hoy
+  ✓ con objetivo de 1 día, el listón baja
+  ✓ de serie: 2 días por semana y no proponer a quien le escribiste hoy o ayer
+  ✓ ordenar nada no rompe
+Lo apuntado a mano (en el dispositivo)
+  ✓ vacío al empezar
+  ✓ «Ya hablamos» apunta hoy y se guarda
+  ✓ dos veces el mismo día, una
+  ✓ cada usuario, lo suyo
+  ✓ «Mañana» lo deja para mañana
+  ✓ como mucho, una semana
+  ✓ al llegar el día, deja de estar pospuesto
+  ✓ «Proponer ya» lo quita
+  ✓ al apuntar que habéis hablado, deja de estar pospuesto
+  ✓ y se puede deshacer
+  ✓ lo apuntado caduca a las 4 semanas
+  ✓ lo guardado con otra forma se descarta
+  ✓ sin almacén (bloqueado o lleno) no rompe: solo no se recuerda
+  ✓ ni con lo guardado estropeado
+(v0.201) Lo último de cada conversación, lo programado y cuánto escribe
+  ✓ lo último del atleta y lo último tuyo, de cada uno
+  ✓ sin las difusiones ni los resúmenes automáticos de sesión
+  ✓ lo programado que aún no ha salido (el más próximo); ni lo ya enviado ni lo eliminado
+  ✓ cuándo sale, en palabras y en hora de Madrid
+  ✓ cuántos mensajes te ha escrito en las 2 últimas semanas y en las 2 anteriores
+(v0.201) Tus temas pendientes
+  ✓ se escriben con su marca (y se leen)
+  ✓ hechos, vacíos, sin fecha y notas normales
+  ✓ los abiertos de cada atleta, del más antiguo al más nuevo (con todos: también los hechos)
+  ✓ el texto de «Recuérdamelo»
+(v0.201) Cómo está: si se enfría, su check-in y su objetivo
+  ✓ se enfría: no abre la app, entrena menos que su media y te escribe menos (con el porqué)
+  ✓ con una sola señal, no
+  ✓ quien entrenaba poco o escribía poco, no cuenta como enfriarse
+  ✓ su check-in en una línea, con su nota y lo que va bajo
+  ✓ su objetivo en curso, con su progreso: cerca y en fecha
+  ✓ conseguido, peso que se aleja y sin objetivos
+(v0.201) Los motivos nuevos
+  ✓ te escribió: lo primero que contestar, con su texto (y si era una pregunta)
+  ✓ tu pregunta sin respuesta, desde los 3 días (y solo si era una pregunta)
+  ✓ tus pendientes que ya han llegado (los de otro día, aún no), con su clave y pidiendo hoy
+  ✓ si ya le has escrito desde entonces, no pide hoy (pero sigue pendiente hasta que lo marques)
+  ✓ tu recordatorio de la lista de Atletas, cuando llega su día
+  ✓ una nota en su check-in sin revisar ni contestar
+  ✓ vídeos sin corregir, un objetivo propuesto y una receta que pide cambiar
+  ✓ se enfría y los avisos del panel que antes no miraba (y, si se enfría, proponerle una llamada)
+  ✓ su cumpleaños hoy (o ayer, si aún no le has escrito)
+  ✓ antes y después de una carrera (la de mañana pide hoy)
+  ✓ vuelve de una pausa (en la última semana)
+  ✓ su primera semana y su aniversario con FBE
+  ✓ fin de bloque, bloque nuevo y descarga
+  ✓ su objetivo, conseguido o cerca
+  ✓ en Navidad, el tema de las fiestas
+  ✓ elegir una situación de la biblioteca (si ya está detectada, la detectada)
+(v0.201) A quién escribir: lo que pide hoy y lo programado
+  ✓ al día; su cumpleaños no lo saca si hoy ya le has escrito
+  ✓ aunque vaya al día, su cumpleaños lo pone en «Hoy», con el porqué y su hito
+  ✓ si tocaba hoy pero tienes un mensaje programado, «En unos días»: ya le llega
+  ✓ cada fila lleva lo pendiente de hablar y lo suyo
+(v0.202) Lo tuyo en la base: objetivo, tono, enlace, envíos, «Ya hablamos» y «Mañana»
+  ✓ se limpia: objetivos de 1 a 3, tonos que existen, enlace http(s) y tu manera de escribir
+  ✓ envíos válidos (al minuto), «Ya hablamos» de las 4 últimas semanas con su canal, «Mañana» que aún no ha llegado y a quién ya escribiste
+  ✓ el enlace: solo http o https, sin espacios
+  ✓ tu objetivo con cada uno (de serie, 2)
+  ✓ se guardan los últimos 100 envíos con tono (y un tono que no existe, no)
+  ✓ con qué tono te contesta más (en 48 h; con al menos 2 envíos): directo, 2 de 2
+  ✓ lo de este aparato y lo de la base, juntos (el «Mañana» más lejano)
+  ✓ «Ya hablamos» con su canal (y quitarlo) y «Mañana» (y «Proponer ya»)
+(v0.202) Tu contacto en 8 semanas y su hora
+  ✓ días de contacto por semana, sin difusiones y con «Ya hablamos»: a 1,0,0,0,0,0,1,2, b 0,0,0,0,0,1,0,1
+  ✓ qué parte llega a su objetivo cada semana (cada uno con el suyo)
+  ✓ la hora a la que suele escribirte (con al menos 4 mensajes)
+(v0.202) Motivos nuevos y los que no están activos
+  ✓ el plan de los nuevos: primer día, tercero, primera semana y primer mes (pidiendo hoy si aún no le has escrito)
+  ✓ el domingo, la semana que se ha quedado corta
+  ✓ su mes en números (los dos últimos y los dos primeros días)
+  ✓ proponerle una llamada (se enfría, 10 días parado o molestia fuerte), con tu enlace
+  ✓ el fin de bloque, con sus números
+  ✓ sin activar su cuenta, con el día de la invitación
+  ✓ en pausa: a mitad y cuando vuelve
+  ✓ antiguos atletas
+(v0.202) El reparto con tu objetivo, «sin leer» y los no activos
+  ✓ cada uno con su objetivo: con 1 día por semana, al día; el resumen lo dice
+  ✓ si no ha leído tu último mensaje, no se le propone otro encima («En unos días»)
+  ✓ aparte: sin activar, en pausa y antiguos (de baja hace 30 a 90 días y una sola vez)
+Con la demo (lo que lee de la base)
+  ✓ lee el resumen del panel y los mensajes recientes, sin su texto
+  ✓ el día en que cada atleta envió su último check-in (solo la fecha)
+  ✓ y las sesiones hechas en la última semana de cada atleta
+  ✓ los cinco atletas activos (ni la invitada ni el de baja)
+  ✓ Ana al día; Rubén te escribió; Carlos lleva días parado; a Lucía (solo nutrición), saludo de nutrición
+  ✓ lo que te escribió Rubén, a la vista y como lo primero que contestar (tras su día difícil, si lo hay)
+  ✓ el cumpleaños de Carlos (la demo lo pone hoy) lo pone en «Hoy», con su porqué
+  ✓ su check-in entero, lo programado y los vídeos sin corregir
+  ✓ al abrir su fila: sus objetivos y lo que le has escrito (para no repetirlo)
+  ✓ los récords recientes de una atleta, con su ejercicio
+  ✓ no escribe nada
+  ✓ el contacto de su ficha: 0 · 0 · 0 · 0 · 0 · 0 · 1 · 2, último hoy
+  ✓ lo de los que no están activos y si han leído tu último mensaje
+  ✓ un tema pendiente apuntado sale en su fila
+  ✓ en la ficha, aparte de las notas
+  ✓ y al marcarlo hecho deja de salir (se queda en su historia)
+  ✓ una atleta solo alcanza sus propios mensajes
+
+186 comprobaciones correctas, 0 fallos

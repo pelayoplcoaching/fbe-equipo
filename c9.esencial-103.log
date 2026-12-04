@@ -1,0 +1,50 @@
+La 103
+  ✓ sin sesión, nada; el tope es privado; los disparadores no los llama nadie; la base queda en la 103
+  ✓ crear_recordatorios es la de la 101 con el tope en sus once avisos de FBE Esencial y «Tu lunes» al final
+
+Lo apagado, en tu mano (81-83 y 87)
+  ✓ Pelayo enciende «Estoy enfermo», prueba lo de su médico en la cuenta de Ana y escribe su nota del lunes 3
+  ✓ cada cambio, en el registro, con lo de antes y lo de después (el último, arriba)
+  ✓ «Deshacer» vuelve a lo de antes
+  ✓ una clave que no vale no entra
+  ✓ Ana lee lo suyo: «Estoy enfermo», encendido; lo de su médico, encendido solo para ella (sin saber que es una prueba)
+  ✓ y la nota del lunes 3, con el texto de Pelayo
+  ✓ la app de Ana: lo encendido, encendido; lo demás, apagado; y la nota de Pelayo
+  ✓ Ana no ve la tabla ni puede encender nada
+  ✓ Berta: lo de su médico, apagado (no es su cuenta)
+  ✓ quien lleva seguimiento: nada
+
+Las respuestas editables (86)
+  ✓ Pelayo corrige una respuesta y añade otra: Ana las ve así
+
+A quién escribir, con memoria (90)
+  ✓ Pelayo marca que ha escrito a Ana (y por qué)
+  ✓ Ana no lo ve ni lo puede apuntar
+
+¿Por qué te vas? (92)
+  ✓ un motivo que no está en la lista no entra
+  ✓ Carla no ve el motivo de Berta
+  ✓ Pelayo lo ve, con su nombre
+
+Lo que más se consulta (94)
+  ✓ tres consultas a «¿Cuándo se me cobra?» (la de quien lleva seguimiento y una clave rara, fuera); solo el recuento
+  ✓ Ana no ve el recuento
+
+Hablar con Pelayo (93)
+  ✓ Ana miró los programas con seguimiento: Pelayo lo ve
+
+El piloto, semana a semana (88 y 89)
+  ✓ el piloto, solo el coach
+  ✓ cada semana de cada uno: sus sesiones, las hechas y las subidas de carga
+  ✓ «Tal cual»: de 4 semanas terminadas, 2 tal cual (las de Ana); Berta, dos a medias
+  ✓ la curva: en sus dos primeras semanas entrenaron los dos
+
+El tope de avisos (97) y tu lunes (98)
+  ✓ sin tope encendido, nunca
+  ✓ con «como mucho uno al día»: Ana, que ya tiene uno hoy, ha llegado; Berta, no
+  ✓ con «como mucho uno a la semana», igual
+  ✓ a quien lleva seguimiento no le toca el tope
+  ✓ tu lunes, apagado: no llega
+  ✓ encendido: el lunes a las 8:30, «Tu lunes de FBE Esencial» para Pelayo (La semana pasada entrenaron 2 de 2. Siete días sin entrenar: 0. Preguntas nuevas para el directo: 0.)
+
+31 correctas, 0 fallidas

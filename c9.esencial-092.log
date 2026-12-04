@@ -1,0 +1,29 @@
+La plantilla «Novato 2 días · FBE Esencial», igual que la de la app
+  ✓ una semana, dos días, cada pauta igual que NOVATO_2 (10 de 10)
+  ✓ repetir la migración no la duplica
+
+Tras la semana de marcas: el bloque de novato
+  ✓ un lunes demasiado lejano, no
+  ✓ un día que no es lunes, no
+  ✓ la app prepara el bloque de novato desde este lunes (2026-11-30); «Primeras 4 semanas», finalizado
+  ✓ con la plantilla: tres series en los cuatro primeros, la plancha 40-50 s
+  ✓ y los kilos de partida, de sus marcas (prensa: 87.5 kg)
+  ✓ publicada, con la nota de la plantilla
+  ✓ otra vez, nada (ya está)
+  ✓ y la función, con el mismo lunes, devuelve la misma (una por semana)
+
+La semana siguiente, con los topes
+  ✓ 300 kg en la prensa se sale de los topes: se queda lo de la semana anterior (87.5 kg)
+  ✓ el bloque crece una semana
+
+La plancha: hasta 60 s y, con peso, 5 kg más como mucho sobre lo que ha hecho
+  ✓ sin nada de la app para la plancha, la del molde (40-50 s, sin peso)
+  ✓ con 5 kg y 35-45 s (su primer peso), sí
+  ✓ con 6 kg (más de 5 sobre lo que ha hecho, que fue sin peso), no: la del molde
+  ✓ hasta 60 s, sí; 61, no (la del molde)
+
+Solo la suya
+  ✓ Rosa no prepara la semana de Elena
+  ✓ (fin)
+
+18 comprobaciones correctas, 0 fallos

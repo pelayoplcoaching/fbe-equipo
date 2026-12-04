@@ -1,0 +1,59 @@
+La lógica
+  ✓ la lista de FBE: ocho, cada uno con su dosis habitual y su momento (caben en la base)
+  ✓ lo que se guarda, limpio (la clave, solo si es de la lista; sin momento, «cuando quieras»)
+  ✓ sin nombre o demasiado largo, no
+  ✓ la hora del aviso, de 5:00 a 23:30
+  ✓ el detalle: su dosis y su momento
+  ✓ lo de hoy: los activos, con cuáles ha tomado y cuántos quedan
+  ✓ la constancia de la semana (desde que se lo pusieron; hoy no cuenta en contra hasta marcarlo) y su racha
+  ✓ de la lista se le ofrecen los que aún no tiene
+
+En la demo
+  ✓ la demo tiene la 077 (y la política nueva)
+  ✓ el coach le pauta la creatina de la lista
+  ✓ repetido no; el coach dice de quién; marcar y elegir el aviso son cosa del atleta
+  ✓ y le ajusta la dosis
+  ✓ el atleta ve lo que le ha pautado su coach
+  ✓ añade el suyo; el del coach no lo cambia ni lo quita
+  ✓ marca lo de hoy (dos veces no duplica) y lo de ayer; más atrás, no
+  ✓ y lo desmarca
+  ✓ elige la hora de su aviso (de 5:00 a 23:30), también en el que le pautó su coach, y lo quita
+  ✓ las tablas no se tocan directamente (y aunque pida los de otro, ve los suyos)
+  ✓ como mucho, 8 a la vez
+  ✓ quita el suyo: se archiva (lo apuntado se conserva)
+  ✓ otro atleta no ve los suyos ni los toca
+  ✓ el coach ve lo que toma y lo que marca
+  ✓ se lo quita (archivado), y todo va en su copia completa
+
+La migración 077 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ el coach pauta un suplemento (limpio)
+  ✓ sin atleta, repetido, sin nombre, largo, con datos raros o de otro atleta, no
+  ✓ marcar y elegir el aviso son cosa del atleta
+  ✓ el atleta ve lo que le ha pautado su coach
+  ✓ añade el suyo; el del coach no lo cambia ni lo quita
+  ✓ aunque diga otro atleta, lo suyo es suyo
+  ✓ marca hoy (dos veces no duplica) y ayer; más atrás, no
+  ✓ y lo desmarca
+  ✓ elige la hora de su aviso (de 5:00 a 23:30, como HH:MM), también en el que le pautó su coach
+  ✓ las tablas no se tocan directamente
+  ✓ como mucho, 8 a la vez
+  ✓ otro atleta no ve los suyos ni los toca
+  ✓ de baja, no añade
+  ✓ sin sesión, nada
+  ✓ a su hora le llega «Te toca: Creatina monohidrato» (antes no; repetir la pasada no lo duplica)
+  ✓ si ya lo ha marcado hoy, no avisa
+  ✓ ni con el aviso de suplementos apagado en Ajustes
+  ✓ dos a la misma hora, un solo aviso: «Te tocan 2 suplementos»
+  ✓ (revisión) el «no molestar» no retrasa ni descarta el aviso: a las 06:30 y a las 23:00 sale a su hora
+  ✓ (revisión) cambiarle el nombre al de otro que ya tiene, no
+  ✓ el coach ve lo que toma y lo que marca (y dice de quién)
+  ✓ se lo quita (archivado, sin aviso) y puede cambiar el que añadió el atleta
+  ✓ va en la copia completa del coach (con lo de la 076)
+  ✓ (revisión) uno archivado no se cambia
+  ✓ uno archivado ya no se marca ni avisa
+  ✓ todo se borra con la ficha del atleta
+  ✓ pide la 076; el bloque de permisos, el mismo que el de la 076
+  ✓ el aviso de los apuntes por repasar sigue igual que en la 064, y en la misma pasada salen los de los suplementos
+
+52 comprobaciones correctas, 0 fallos

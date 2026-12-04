@@ -1,0 +1,129 @@
+Cifrado (RFC 8291)
+  ✓ da exactamente el resultado del ejemplo del RFC 8291
+  ✓ otra implementación independiente (http_ece) lo descifra con las claves del navegador (también tildes y emojis)
+  ✓ cada envío lleva su propia sal y su clave efímera
+  ✓ cabecera aes128gcm: registro de 4096 y la clave pública efímera
+  ✓ del mensaje vacío al más largo que cabe
+  ✓ uno más largo, no
+  ✓ claves de suscripción mal formadas, rechazadas
+  ✓ nadie más puede leerlo (otro navegador no lo descifra)
+
+Firma VAPID (RFC 8292)
+  ✓ Node verifica la firma ES256 con la clave pública
+  ✓ para el origen del servicio de push, con contacto, válida 12 horas, y con la clave pública
+  ✓ sin contacto o con claves mal puestas, no firma
+
+Envío a un móvil
+  ✓ POST a la dirección del navegador
+  ✓ con cifrado aes128gcm, TTL, urgencia, tema y VAPID
+  ✓ y el móvil puede leerlo
+  ✓ a una dirección que no es de un servicio de push no se envía nada
+
+Una pasada de envío
+  ✓ crea los recordatorios que tocan (también el de los apuntes por repasar, 064) y toma la cola (con email, porque está configurado)
+  ✓ a Ana le llegan las dos (cada respuesta con su etiqueta; los recordatorios, con la del tipo, para que el de hoy sustituya al de ayer)
+  ✓ el recordatorio, con tema y caducidad cortos
+  ✓ el móvil que el servicio da por desaparecido (410) se borra y no se reintenta con él
+  ✓ si el servicio está ocupado (429 o 5xx), se reintenta más tarde
+  ✓ un rechazo (403) es un fallo, y queda apuntado en ese móvil
+  ✓ Rosa (sin móvil, con email) recibe un solo email con las dos
+  ✓ el texto va escapado en el HTML, con el enlace a la app
+  ✓ y se apuntan como enviadas por email (la base no le manda otro en una hora)
+  ✓ devuelve un resumen
+  ✓ sin email configurado, no se envían emails; y si no se piden, no se crean recordatorios
+  ✓ sin nada en la cola, no hace nada más
+  ✓ si la base aún no tiene la 064, el aviso de repaso se salta y lo demás sigue
+  ✓ con una sola, el asunto es su título
+  ✓ el secreto se compara entero
+
+Lo que encontraron las revisiones
+  ✓ un servicio de push que no contesta se abandona a los pocos segundos (se reintenta luego) y los demás reciben la suya
+  ✓ lo que se envía se apunta según se envía (por tandas), y si la base falla un momento se reintenta
+  ✓ si se acaba el tiempo de la pasada, lo que falta queda para la siguiente
+  ✓ un móvil activado con otras claves VAPID se retira sin intentarlo, y si la cuenta tiene el email, le llega por email
+  ✓ un móvil que el servicio rechaza tres veces seguidas (401/403) se retira
+  ✓ un error que no es de red (claves que no son un punto de la curva) no se reintenta: se retira ese móvil
+  ✓ si el servicio pide esperar (Retry-After), se espera lo que pide
+  ✓ si VAPID_PUBLICA y VAPID_PRIVADA no son pareja, no se envía nada (y se dice)
+  ✓ las respuestas y los recordatorios, con prioridad alta (llegan aunque el móvil ahorre batería); el recordatorio vuelve a sonar aunque siga el de ayer
+  ✓ el fin del descanso sale con prioridad alta y con su etiqueta: el de la serie siguiente sustituye al anterior y vuelve a sonar
+  ✓ una notificación de la comunidad sale como las demás (a la pestaña Equipo), sin desplegar de nuevo la función
+
+Quién puede llamarla
+  ✓ la app puede llamarla desde su dominio (CORS)
+  ✓ solo con POST
+  ✓ sin secreto ni sesión válidos: no autorizado
+  ✓ el programador (con su secreto) envía y crea los recordatorios
+  ✓ con las claves nuevas de Supabase, la de servicio va solo en «apikey»
+  ✓ con la antigua (un JWT), también como Bearer
+  ✓ una sesión de la app solo envía lo que ya está en la cola (para que llegue al momento)
+  ✓ y no le cuenta nada de las notificaciones de los demás
+  ✓ dos llamadas seguidas desde la app: la segunda no hace nada (el programador se encarga del resto)
+  ✓ con las claves nuevas de Supabase, la de servicio sale de SUPABASE_SECRET_KEYS
+  ✓ si el programador llama y falta AVISOS_SECRETO, se dice
+  ✓ la app puede estar en más de una dirección (APP_URL con comas)
+  ✓ si falta un secreto, dice cuál
+  ✓ si la base falla, responde con un error sin detalles internos
+
+El service worker (lo que pasa en el móvil)
+  ✓ muestra la notificación con su título, texto, etiqueta y a dónde lleva
+  ✓ el recordatorio sustituye al de ayer y vuelve a sonar; todas con su insignia para la barra de Android
+  ✓ una dirección rara no se sigue: lleva al inicio de la app
+  ✓ un mensaje que no se entiende se muestra igual (Safari retira el permiso si no)
+  ✓ con la app abierta, también se lo dice a la app (que se pone al día)
+  ✓ al tocarla con la app abierta, la trae delante y va a esa pestaña
+  ✓ con la app cerrada, la abre ahí
+
+El service worker: la caché del modelo de los puntos del cuerpo (v0.58, revisión de seguridad L1)
+  ✓ guarda los archivos del modelo con su dirección limpia (sin «?…»: ni se guarda ni se pide con ella)
+  ✓ nada más: ni otros archivos de la carpeta, ni otra carpeta de «modelos», ni fuera del alcance de la app, ni «/modelos/» en la consulta
+  ✓ y si llega algo que no es un modelo (una página de error), se entrega pero no se guarda
+  ✓ lo guardado se sirve de la caché, sin volver a pedirlo
+
+El service worker: los mensajes de una conversación, juntos, y a esa conversación (v0.55)
+  ✓ tres mensajes de Ana: una sola notificación («3 mensajes nuevos de Ana»), que lleva a su conversación y con el icono de la app
+  ✓ la del atleta (su chat con el coach), aparte
+  ✓ lo que no es un mensaje, como siempre (su etiqueta)
+  ✓ una dirección de conversación rara no se sigue
+  ✓ (v0.57) la corrección de un vídeo lleva a su momento (#videos/<id>@1.5), con su etiqueta
+  ✓ (v0.57) una dirección de vídeo rara no se sigue
+  ✓ (ninguna lleva el texto de los mensajes: no sale del servidor)
+
+El service worker: compartir un vídeo a la app y la marca en el icono (v0.48)
+  ✓ compartir un vídeo desde la galería abre la app en Mensajes (?compartido=1)
+  ✓ y el vídeo se queda guardado en el móvil (en su caché, con «nosniff» y bajo una dirección que no existe) para que la app lo recoja
+  ✓ el límite del service worker es el de la app (200 MB)
+  ✓ solo MP4, MOV o WebM y de hasta ese tamaño: lo demás no se guarda
+  ✓ un MOV del iPhone pasado al Android, sí
+  ✓ los archivos de la app salen de su caché; el vídeo compartido no se puede pedir desde ninguna dirección
+  ✓ lo que no es un vídeo no se guarda (la app dice que no ha llegado nada)
+  ✓ (v0.56) el límite de los PDF del service worker es el de la app (20 MB)
+  ✓ (v0.56) compartir fotos, PDF y vídeos: se guardan (con su tipo y «nosniff») los que valen; un PDF de más de 20 MB, HTML o SVG, no
+  ✓ (v0.56) como mucho 10 (como en el chat), y lo de un «Compartir» anterior se borra
+  ✓ un POST de otro sitio no lo atiende
+  ✓ al llegar una notificación, marca el icono de la app (donde se puede)
+  ✓ y donde no se puede (iOS, Firefox), sigue igual
+
+En el navegador: activar, poner al día y quitar (push.js)
+  ✓ activa: pide permiso, se suscribe con la clave VAPID y la apunta (con la clave y el móvil)
+  ✓ al abrir la app, la pone al día (sin crear otra)
+  ✓ si la base ya no tiene su suscripción, al abrir la app se vuelve a apuntar (no se desactivan solas)
+  ✓ si al abrir el permiso sale «default» un momento, la suscripción se queda como estaba
+  ✓ si entra otra persona en este móvil, no se le activan solas y deja de llegar lo de la anterior
+  ✓ si se cambian las claves VAPID, se rehace sola con las nuevas (el permiso ya estaba dado) y sustituye a la de antes
+  ✓ si el navegador la pierde, se rehace y la fila de la base pasa a la nueva
+  ✓ sin sesión (cerrada en otro sitio), este móvil deja de recibirlas
+  ✓ un navegador con un servicio de push que la app no admite lo dice claro
+
+De principio a fin, con la base real
+  ✓ el coach escribe y publica un aviso: al móvil de Ana le llegan los dos, cifrados, y los lee
+  ✓ sin el texto del mensaje ni el del aviso
+  ✓ y la base las apunta como enviadas por push
+  ✓ el mensaje suelto lleva a la pestaña Mensajes (v0.18)
+  ✓ en la siguiente pasada no se repiten
+
+La función en un solo archivo (para el panel de Supabase)
+  ✓ supabase/enviar-notificaciones-panel.ts está al día con el código de la función (si no, «npm run funcion-panel»)
+  ✓ el archivo único arranca con Deno.serve y responde: sin secreto, no autorizado; la app, permitida
+
+102 correctas, 0 fallidas

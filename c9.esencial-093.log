@@ -1,0 +1,31 @@
+El plan de partida de la base, igual que el de la app
+  ✓ 6912 de 6912 combinaciones, idénticas (kcal, proteína, hidratos, grasa, mantenimiento y ritmo)
+  ✓ sin nutrición en su plan, no hay plan de comida
+  ✓ antes, el cuestionario
+
+Su plan de partida
+  ✓ con 15 años, no (de 18 a 90)
+  ✓ con un nivel de actividad que no es de la lista, no
+  ✓ sin contestar la pregunta de salud, no
+  ✓ su plan, el de la app: 1555 kcal, 135 g de proteína, 130 de hidratos y 55 de grasa; perder, −0,5 % a la semana
+  ✓ y su peso de hoy, con sus pesos
+  ✓ rehecho el mismo día (con antecedente de TCA y «perder»): se cambia ese plan, y es de mantener, sin déficit
+  ✓ su respuesta queda en su cuestionario
+
+El ajuste de la semana, con topes
+  ✓ la app no propone nada con un plan de menos de 7 días
+  ✓ y la base tampoco lo guarda: aún no toca (devuelve null)
+  ✓ con antecedente de TCA, la app no baja nunca sola
+  ✓ subir sí: Ajuste de la semana: gastas unas 2255 kcal al día y, para mantener el peso, te tocan unas 2260: subes 300 kcal.
+  ✓ bajar (con TCA), no: se sale de los topes
+  ✓ más de 300 kcal de una vez, no
+  ✓ cambiar la proteína, no
+  ✓ unas kcal que no cuadran con los macros, no
+  ✓ dentro de los topes, sí: plan nuevo desde hoy (1955 → 2255 kcal), con el mismo objetivo y su motivo
+  ✓ y otra vez el mismo día, nada (una por semana)
+
+Solo lo suyo
+  ✓ Rosa no toca el plan de Elena
+  ✓ el coach sí (desde la ficha de Elena)
+
+22 comprobaciones correctas, 0 fallos

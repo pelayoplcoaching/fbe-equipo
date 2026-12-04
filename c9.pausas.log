@@ -1,0 +1,36 @@
+La lógica
+  ✓ la pausa de hoy (con o sin fecha de vuelta) y la próxima
+  ✓ lo que se guarda: desde, vuelta (o sin ella), motivo de la lista y un mensaje corto
+  ✓ sus textos, para el coach y para el atleta (vuelve al día siguiente)
+  ✓ una semana es de pausa si la pausa cubre tres días o más (una pausa de siete días protege las dos semanas que pisa)
+  ✓ la racha no se rompe por las semanas de pausa (sin pausa, sí)
+  ✓ a la vuelta sigue sumando; una semana sin completar de antes de la pausa sí rompe; una de pausa completa cuenta
+
+En la demo
+  ✓ la demo tiene la 078; nadie en pausa (Carlos, con su alerta de que no entrena)
+  ✓ el coach lo pone en pausa: en el panel sale en pausa y sin alertas (en la base sigue activo, para que le lleguen sus mensajes)
+  ✓ y no cuenta entre los activos de «A quién escribir» ni del tablero
+  ✓ la racha no baja por las semanas de pausa (3 → 3); en su calendario salen como semanas sin nada programado
+  ✓ una pausa sin sentido o con un motivo de salud, no
+  ✓ el atleta ve la suya (con el mensaje de su coach), no las de otros, y no las pone, cambia ni quita
+  ✓ «Terminar hoy» (último día, ayer): vuelve con sus alertas y la pausa queda en su historial
+  ✓ otra, sin fecha de vuelta
+  ✓ al quitárselas, vuelve; las pausas van en la copia completa del coach
+
+La migración 078 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ sin pausas, los dos reciben recordatorios
+  ✓ con una pausa que cubre hoy, no recibe recordatorios; con una que empieza otro día, todavía sí
+  ✓ (revisión) en pausa sigue activo en la base: el mensaje de su coach sí le avisa
+  ✓ una pausa sin sentido, no (vuelta antes de empezar, motivo de fuera o de salud, nota larga o vacía)
+  ✓ al acortarla hasta ayer («Terminar hoy»), vuelve a recibirlos
+  ✓ sin fecha de vuelta, sigue en pausa
+  ✓ el último día de pausa aún cuenta (vuelve al día siguiente)
+  ✓ el atleta ve la suya (con el mensaje), y no pone, cambia ni quita pausas
+  ✓ cada atleta, solo las suyas
+  ✓ sin sesión, nada
+  ✓ van en la copia completa del coach (con lo de la 076 y la 077)
+  ✓ se borran con la ficha del atleta
+  ✓ pide la 077; los permisos, los de la 077; la vista de destinatarios, la de la 010 sin quien está en pausa
+
+29 comprobaciones correctas, 0 fallos

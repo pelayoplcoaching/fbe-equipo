@@ -1,0 +1,42 @@
+La 107
+  ✓ sin sesión, nada; la lista, con RLS; la base queda en la 107
+
+Guardar su lista (guardar_medicacion)
+  ✓ el móvil reconoce tres de su texto (y lo que no conoce lo deja aparte)
+  ✓ la app ve que está la 107
+  ✓ Ana guarda su lista: queda tal cual la reconoció el móvil, con la versión de la base de Pauta Activa
+  ✓ con su dosis en mg y sus tomas al día (y sin dosis si no la escribió)
+  ✓ si la cambia, se sustituye (una fila por atleta)
+  ✓ una lista vacía también vale («no tomo nada de esto»)
+
+Quién la ve y quién la escribe
+  ✓ a mano, Ana no la escribe (solo con guardar_medicacion)
+  ✓ Berta no ve la de Ana
+  ✓ ni la puede guardar por ella
+  ✓ sin su consentimiento de salud, Carla no puede guardarla
+  ✓ el coach la ve
+  ✓ y la puede guardar por un atleta (con su consentimiento)
+
+Borrarla
+  ✓ Berta no puede borrar la de Ana
+  ✓ al borrar sus respuestas de salud, Ana borra también su lista
+
+Sus límites
+  ✓ más de 30: no
+  ✓ el mismo dos veces: no
+  ✓ un id raro: no
+  ✓ sin nombre: no
+  ✓ un nombre de más de 80: no
+  ✓ un texto de más de 80: no
+  ✓ una dosis de 0: no
+  ✓ una dosis de más de 100.000 mg: no
+  ✓ una dosis que no es un número: no
+  ✓ media toma: no
+  ✓ más de 12 tomas: no
+  ✓ algo que no es una lista: no
+  ✓ sin dosis, sin tomas y sin texto: sí
+
+Si se borra el atleta, se borra su lista
+  ✓ sin rastro
+
+29 correctas, 0 fallidas
