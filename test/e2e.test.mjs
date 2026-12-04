@@ -7463,6 +7463,24 @@ if (parte('el esfuerzo de la semana en Revisar')) try {
   console.log('  ✗ el esfuerzo de la semana en Revisar:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, punto 18) «¿Cuántas le sobraban?» al corregir un vídeo, y las dos cifras para el atleta
+if (parte('tu ojo al corregir un vídeo')) try {
+  const { probarOjoCoach } = await import('./e2e-ojo-coach.mjs');
+  await probarOjoCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu ojo al corregir un vídeo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, punto 20) «Pedir serie de referencia»: el editor, la sesión del atleta y la revisión
+if (parte('pedir serie de referencia')) try {
+  const { probarReferenciaCoach } = await import('./e2e-referencia-coach.mjs');
+  await probarReferenciaCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ pedir serie de referencia:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
