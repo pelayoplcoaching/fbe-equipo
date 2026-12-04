@@ -392,13 +392,18 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     const contrario = await aplicarPaso(paso, 'Rehecho');
     if (contrario) setPila((x) => apilar(x, contrario));
   }
+  // (4/12/2026, capítulo de sobrecarga progresiva) los ejercicios de cada semana anterior del bloque, de la más reciente a la
+  // más antigua (para avisar de un ejercicio que se cambia con menos de cuatro semanas)
+  const semanasAntesDe = (w) => [...(dRef.current.semanas || [])].filter((x) => (x.numero ?? 0) < (w.numero ?? 0)).sort((a, b) => (b.numero ?? 0) - (a.numero ?? 0))
+    .map((x) => (dRef.current.sesiones[x.id] || []).flatMap((s) => (dRef.current.pautas[s.id] || []).map((p) => p.ejercicio_id).filter(Boolean)));
   // (v0.185) Publicar: antes, lo que parece un despiste (se puede publicar igual)
   function pedirPublicar(w, sesionesW, activar) {
     const avisos = revisarSemana({ sesiones: sesionesW, pautas: dRef.current.pautas, previas, nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])), foco: w.foco,
       evitados: evitadosAtleta.datos || {}, grupos: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, (e.grupos_musculares || []).slice(0, 1)])), nombresGrupo: NOMBRE_GRUPO,
       anteriores: w.id === semana?.id && !bloque.es_plantilla ? sesionesAnt.flatMap((x) => dRef.current.pautas[x.id] || []) : [],
       ejercicios: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e])), experiencia: cuestAtleta.datos?.experiencia ?? null,
-      atleta: bloque.es_plantilla ? null : String(nombreAtleta || '').trim().split(/\s+/)[0] || null });
+      atleta: bloque.es_plantilla ? null : String(nombreAtleta || '').trim().split(/\s+/)[0] || null,
+      semanasAntes: bloque.es_plantilla ? [] : semanasAntesDe(w) });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }
