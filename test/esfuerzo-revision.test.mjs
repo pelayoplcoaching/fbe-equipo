@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { repartoEsfuerzo, textoRepartoEsfuerzo, semanasDeHistorial, esfuerzoSemana, CERCA_DESDE } from '../web/src/logica/esfuerzo-revision.js';
 import { deLaSemana } from '../web/src/datos/api-esfuerzo.js';
+import { seriesEnFilas } from '../web/src/logica/motor/adaptador.js';
+import { rpeCalibrado } from '../web/src/logica/calibracion.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -54,8 +56,23 @@ console.log('Lo que recibe la revisión');
   }
   const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8');
   const rev = readFileSync(new URL('../web/src/ui/coach/RevisionDetalle.jsx', import.meta.url), 'utf8');
-  check(api.includes("const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));") && api.includes('esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),') && rev.includes('data-rev-esfuerzo') && rev.includes('data-rev-senal') && rev.includes('data-rev-calibracion') && rev.includes('data-rev-referencia'),
-    'la revisión lo pide aparte (fuera del arranque, y a la vez que lo demás) y lo enseña: el reparto, las señales y la calibración');
+  const bloque = readFileSync(new URL('../web/src/ui/coach/EsfuerzoSemana.jsx', import.meta.url), 'utf8');
+  const ficha = readFileSync(new URL('../web/src/ui/coach/Ficha.jsx', import.meta.url), 'utf8');
+  check(api.includes("const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));") && api.includes('esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),') && rev.includes('<BloqueEsfuerzo e={x.esfuerzo} />') && bloque.includes('data-rev-esfuerzo') && bloque.includes('data-rev-senal') && bloque.includes('data-rev-calibracion') && bloque.includes('data-rev-referencia')
+    && ficha.includes('<EsfuerzoSemanaFicha atleta={atleta} />'),
+    'la revisión lo pide aparte (fuera del arranque, y a la vez que lo demás) y lo enseña, igual que su ficha: el reparto, la calibración, las señales y las series de referencia');
+}
+
+console.log('En «Programar según FBE»');
+{
+  const pautada = { series: 2, reps_min: 10, reps_max: 12, rpe_objetivo: 8 };
+  const hechas = [{ numero: 1, kg: 40, reps: 12, rpe: 8 }, { numero: 2, kg: 40, reps: 12, rpe: 10 }];
+  const cal = { clave: 'corto2', puntos: 2 };
+  const con = seriesEnFilas({ pautada, hechas, calibrar: (r) => rpeCalibrado(r, cal) });
+  check(con[0].hizo === '40 kg × 12 reps @8 (calibrado, 6)' && con[1].hizo === '40 kg × 12 reps @10', 'junto al RPE que apuntó, el corregido con su calibración: «@8 (calibrado, 6)»; un 10 es un 10');
+  check(seriesEnFilas({ pautada, hechas })[0].hizo === '40 kg × 12 reps @8' && seriesEnFilas({ pautada, hechas, calibrar: (r) => rpeCalibrado(r, { clave: 'bien', puntos: 0 }) })[0].hizo === '40 kg × 12 reps @8', 'sin calibración (o si calcula bien), como siempre');
+  const pf = readFileSync(new URL('../web/src/ui/coach/ProgramarFBE.jsx', import.meta.url), 'utf8');
+  check(pf.includes('calibrar: calibracion.datos?.puntos > 0 ? (r) => rpeCalibrado(r, calibracion.datos) : null'), 'la pantalla se lo pasa a la tabla de series');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

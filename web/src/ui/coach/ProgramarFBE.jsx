@@ -12,6 +12,7 @@ import { useApp, useCarga, Hoja, Icono, Cargando } from '../comunes.jsx';
 import { sumarDias, fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { volumenDePautas, lineaPautadasContaron } from '../../logica/volumen.js';
+import { rpeCalibrado } from '../../logica/calibracion.js';
 import { proponerSemana, entradaDesdeBloque, pautasDeSemana, emparejar, cambiosDePropuesta, diferencias, textoPauta, seriesEnFilas, esBasico, compararVolumen, pautasConPropuestas, NOMBRE_DESCARGA,
   leerGuardadas, paraGuardar, paraElMotor, tieneRegla, resumenRegla,
   notaDeSemana, claseParaNota, registroDePropuesta, fusionarRegistro, leerRegistro, acuerdoDeRegistro, textoAcuerdo } from '../../logica/motor/index.js';
@@ -253,7 +254,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                           </span>
                           {/* (v0.181) serie a serie, con unidades: lo pautado, lo que hizo y lo propuesto, una fila por serie */}
                           <TablaSeries ejercicio={f.ejercicio} base={base.numero} destino={destino.numero}
-                            filas={seriesEnFilas({ pautada: f.antes, hechas: entrada.series[f.pauta_id], propuesta: actual ? propuesta : null })} />
+                            filas={seriesEnFilas({ pautada: f.antes, hechas: entrada.series[f.pauta_id], propuesta: actual ? propuesta : null, calibrar: calibracion.datos?.puntos > 0 ? (r) => rpeCalibrado(r, calibracion.datos) : null })} />
                           {!actual ? <span class="mini secundario">Este ejercicio ya no está en la semana {destino.numero}: no se aplica.</span>
                             : !cambia ? <span class="mini secundario">Sin cambios: la semana {destino.numero} ya está así.</span>
                               : diferencias(actual, f.antes).length > 0 ? <span class="mini secundario">Ojo: en la semana {destino.numero} este ejercicio ya no está como en la {base.numero} ({textoPauta(actual)}). Si lo marcas, se cambia por la propuesta.</span> : null}
