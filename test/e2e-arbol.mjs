@@ -160,10 +160,10 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
     await pasos.first().waitFor({ timeout: 8000 }).catch(() => {});
     const cuantos = await pasos.count();
     // (4/12/2026, capítulo de volumen) antes de bajar más despacio, la pregunta: ¿lo haces igual cada semana?
-    const t0 = cuantos ? await pasos.first().textContent() : '';
-    check(cuantos >= 2 && /El siguiente paso en /.test(t0) && /Antes de añadir trabajo: ¿haces .+ igual cada semana, con el mismo recorrido y sin impulso\?/.test(t0)
+    const tPaso = cuantos ? await pasos.first().textContent() : '';
+    check(cuantos >= 2 && /El siguiente paso en /.test(tPaso) && /Antes de añadir trabajo: ¿haces .+ igual cada semana, con el mismo recorrido y sin impulso\?/.test(tPaso)
       && (await pasos.first().getByRole('button', { name: 'Sí, siempre igual', exact: true }).count()) === 1 && (await pasos.first().getByRole('button', { name: 'No siempre', exact: true }).count()) === 1,
-      `su revisión trae «El siguiente paso en…» por cada ejercicio atascado y, antes de nada, le pregunta si lo hace siempre igual [${cuantos} · ${t0.slice(0, 110)}]`);
+      `su revisión trae «El siguiente paso en…» por cada ejercicio atascado y, antes de nada, le pregunta si lo hace siempre igual [${cuantos} · ${tPaso.slice(0, 110)}]`);
     await pasos.first().scrollIntoViewIfNeeded();
     await revisar('la revisión con la pregunta de la técnica');
     if (cuantos >= 3) {
