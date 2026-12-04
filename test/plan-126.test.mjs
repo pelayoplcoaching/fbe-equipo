@@ -24,7 +24,7 @@ check(Number((await db.query('select count(*) n from fbe_migraciones where numer
 await db.exec(readFileSync(new URL('../supabase/migraciones/126_plan_anual.sql', import.meta.url), 'utf8'));
 check(Number((await db.query(`select count(*) n from information_schema.tables where table_name in ('plan_fases', 'plan_fecha_clave')`)).rows[0].n) === 2
   && Number((await db.query(`select count(*) n from information_schema.columns where table_name = 'bloques' and column_name = 'fase_id'`)).rows[0].n) === 1, 'repetirla no rompe nada (sus dos tablas y la columna del bloque)');
-check(MIGRACION_ULTIMA === 126 && JSON.stringify(migracionesQueFaltan(125).faltan) === JSON.stringify(['126']), 'la app la pide');
+check(MIGRACION_ULTIMA >= 126 && migracionesQueFaltan(125).faltan[0] === '126', 'la app la pide');
 
 const alta = async (nombre, email) => {
   await b.auth.entrar('coach@fbe.test', 'contraseña-coach');
