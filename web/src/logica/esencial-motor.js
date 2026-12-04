@@ -13,6 +13,7 @@ import { atascado, marcaDe, supera, pasoArbol, textoPaso, lineaRevision } from '
 import { vinoPoco, recuperaMal, pasoMenos, leFaltaApuntar, sabeHacerlo, seSaltaMas, vaPeor, mayoriaLejos, claveMenos, clavePunto, claveTecnica, VOL_ARBOL,
   textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, LINEA_COME } from './arbol-volumen.js';
 import { pautadoPorGrupo, valorDeRango, rangoNivel, nivelVolumen, cuentaSerie, esGrande as esGrandeVol } from './volumen.js';
+import { pesoPartida, rpeObjetivoDe, textoPartidaPorque } from './primer-dia.js';
 import { seguidasDelMusculo, pasoSeparar, sesionParaSerie, claveSeparar, claveReparto, textoSeparar, textoEscalon, textoTecho } from './arbol-reparto.js';
 
 // ---------- (v0.259, D9, P: 'descarga_senales') Una descarga por señales, si llega antes que la de su plantilla ----------
@@ -148,6 +149,27 @@ export function frenoLimite({ pautas = [], hechas = {}, ejercicios = {}, referen
   return { frena, total, limite };
 }
 // (la frase aprobada, «Esta semana llevaste… La que viene no subo…», dicha desde la semana nueva, que es donde se lee)
+// ---------- (4/12/2026, capítulo de carga y repeticiones, punto 7, decisión C, P: 'peso_no_sale'; aprobado el 3/12) ----------
+// Peso nuevo que no sale: la semana en que subió de peso, si su primera serie con el peso nuevo salió al límite (RPE 10) o se
+// quedó 2 o más repeticiones por debajo del mínimo, la siguiente vuelve al peso anterior y busca una repetición más que la
+// última vez con ese peso; cuando la consigue, el motor vuelve a subir como siempre. Sin esto, espera dos semanas por debajo.
+// antes / ahora: la pauta de la semana anterior y la de la semana hecha; hechas: sus series de la semana hecha; hechasAntes:
+// las de la anterior → null | { de, kg, motivo: 'limite' | 'corta', reps: [repeticiones a buscar, serie a serie] }
+export const PESO_NO_SALE = { rpe: 10, porDebajo: 2 };
+const kgPauta = (x) => Math.max(Number(x?.carga_sugerida_kg) || 0, ...(Array.isArray(x?.series_detalle) ? x.series_detalle.map((y) => Number(y?.kg) || 0) : []));
+const ordenHechas = (ss) => [...(ss || [])].filter((x) => Number(x.reps) > 0 && !x.sustituto_id).sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0));
+export function pesoNoSale({ antes = null, ahora = null, hechas = [], hechasAntes = [] } = {}) {
+  const kgA = kgPauta(antes), kgB = kgPauta(ahora);
+  if (!(kgA > 0) || !(kgB > kgA)) return null;
+  const primera = ordenHechas(hechas)[0];
+  if (!primera || (Number(primera.kg) > 0 && Number(primera.kg) < kgB)) return null;   // (no llegó a probar el peso nuevo)
+  const min = Array.isArray(ahora.series_detalle) && ahora.series_detalle[0]?.reps != null ? Number(ahora.series_detalle[0].reps) : ahora.reps_min != null ? Number(ahora.reps_min) : null;
+  const limite = primera.rpe != null && Number(primera.rpe) >= PESO_NO_SALE.rpe;
+  const corta = min != null && Number(primera.reps) <= min - PESO_NO_SALE.porDebajo;
+  if (!limite && !corta) return null;
+  return { de: kgB, kg: kgA, motivo: limite ? 'limite' : 'corta', reps: ordenHechas(hechasAntes).map((x) => Number(x.reps) + 1) };
+}
+export const textoPesoNoSale = (nombre, x) => `En ${String(nombre || 'este ejercicio').toLowerCase()}, con ${num(x.de, 2)} kg la primera serie ${x.motivo === 'limite' ? 'salió al límite' : 'se quedó corta'}: esta semana vuelves a ${num(x.kg, 2)} kg y buscas una repetición más; cuando la tengas, subimos otra vez.`;
 export const notaLimite = (nombres = []) => `La semana pasada llevaste muchas series al límite: esta no subo en ${unir(nombres.map((n) => String(n).toLowerCase()))}, para que recuperes.`;
 export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejercicios = {}, atleta = {}, checkins = [], molestias = [], hoy, extras = null }) {
   // (3/12/2026, capítulo de esfuerzo, P: 'calibracion') con series de referencia, el motor lee lo apuntado con lo que le
@@ -486,6 +508,43 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       });
     });
   }
+  // (capítulo de carga y repeticiones, punto 7, P: 'peso_no_sale') el peso nuevo que no sale: vuelve al anterior y busca una
+  // repetición más (no en lo que ya baja por estancarse, frena una zona o frenan las series al límite)
+  const vueltaPeso = {};
+  if (extras?.pesoNoSale && !soloKilos && normal) {
+    const h2 = historiaDe(d, base, sesiones, pautas, 2);
+    const n = (x) => (x == null || x === '' ? null : Number(x));
+    [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((ses, i) => {
+      [...(porSesion[ses.id] || [])].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((p, j) => {
+        const nueva = semana[i]?.pautas?.[j];
+        const antes = (h2[p.id] || []).length === 2 ? h2[p.id][0] : null;
+        if (!nueva || !antes || nueva.ejercicio_id !== p.ejercicio_id || bajado.has(p.id) || frenosZona[p.id] || frenosLimite.has(p.id) || ejercicios[p.ejercicio_id]?.por_tiempo) return;
+        const x = pesoNoSale({ antes, ahora: p, hechas: hechas[p.id], hechasAntes: d.series?.[antes.id] || [] });
+        if (!x || kgPauta(nueva) <= x.kg) return;   // (si el motor ya lo baja más, manda el motor)
+        if (n(nueva.carga_sugerida_kg) != null) nueva.carga_sugerida_kg = x.kg;
+        if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length) nueva.series_detalle = nueva.series_detalle.map((y, k) => ({ ...y, kg: x.kg, ...(x.reps[k] != null ? { reps: x.reps[k] } : {}) }));
+        vueltaPeso[p.id] = { ...x, texto: textoPesoNoSale(ejercicios[p.ejercicio_id]?.nombre, x) };
+      });
+    });
+  }
+  // (capítulo de carga y repeticiones, punto 6, P: 'peso_partida') tras el primer día con un ejercicio (sin kilos pautados y
+  // sin haberlo hecho antes en el bloque): la semana siguiente empieza con su peso de partida, el de la última serie que
+  // cayó en su zona. Si ninguna cayó, lo de siempre
+  const partidas = {};
+  if (extras?.pesoPartida && !soloKilos && normal) {
+    const antesEnBloque = (id) => (d.semanas || []).some((w) => w.bloque_id === base.bloque_id && Number(w.numero) < Number(base.numero) && pautasDeSemana(d, w).pautas.some((q) => q.ejercicio_id === id && (d.series?.[q.id] || []).some((x) => Number(x.reps) > 0)));
+    [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((ses, i) => {
+      [...(porSesion[ses.id] || [])].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((p, j) => {
+        const nueva = semana[i]?.pautas?.[j];
+        if (!nueva || nueva.ejercicio_id !== p.ejercicio_id || kgPauta(p) > 0 || ejercicios[p.ejercicio_id]?.por_tiempo || vueltaPeso[p.id] || frenosZona[p.id] || antesEnBloque(p.ejercicio_id)) return;
+        const kg = pesoPartida(hechas[p.id] || [], { rpeObjetivo: rpeObjetivoDe(p), repsMin: p.reps_min ?? null });
+        if (!kg) return;
+        nueva.carga_sugerida_kg = kg;
+        if (Array.isArray(nueva.series_detalle) && nueva.series_detalle.length) nueva.series_detalle = nueva.series_detalle.map((y) => ({ ...y, kg }));
+        partidas[p.id] = kg;
+      });
+    });
+  }
   // (v0.245) Los hechos de cada ejercicio, para «Tu revisión de la semana» y el «¿Por qué?» (logica/esencial-porque.js los
   // pone en palabras): lo que hizo, lo que tenía pautado, lo que le queda para la semana nueva y qué leyó el motor.
   const semanaTipo = descarga ? 'descarga' : r.semana?.tipo || 'normal';
@@ -500,10 +559,12 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       const campos = (x) => ({ kg: x.carga_sugerida_kg != null ? Number(x.carga_sugerida_kg) : null, min: x.reps_min ?? null, max: x.reps_max ?? null, series: x.series ?? null });
       porque.push({
         sesion: i, sesion_nombre: ses.nombre || '', ejercicio_id: p.ejercicio_id, nuevo_id: nueva?.ejercicio_id ?? null, nombre: ej.nombre || '', por_tiempo: !!ej.por_tiempo,
-        tipo: f?.tipo || null, diagnostico: f?.diagnostico || null, frenos: [...(f?.frenos || []).map((x) => x.id), ...(frenosZona[p.id] ? ['molestia_zona'] : []), ...(frenosLimite.has(p.id) ? ['limite_semana'] : [])], mal_dia: !!f?.banderas?.malDia,
+        tipo: f?.tipo || null, diagnostico: f?.diagnostico || null, frenos: [...(f?.frenos || []).map((x) => x.id), ...(frenosZona[p.id] ? ['molestia_zona'] : []), ...(frenosLimite.has(p.id) ? ['limite_semana'] : []), ...(vueltaPeso[p.id] ? ['peso_no_sale'] : []), ...(partidas[p.id] ? ['peso_partida'] : [])], mal_dia: !!f?.banderas?.malDia,
         molestia: (f?.avisos || []).some((x) => x.tipo === 'molestia') || !!frenosZona[p.id], semana: semanaTipo, novato: soloKilos, estancado: bajado.has(p.id),
         ...(frenosZona[p.id] ? { zona_dolor: { ...frenosZona[p.id], texto: frenosZona[p.id].motivo === 'manana' ? textoVuelta(frenosZona[p.id].zona) : textoFreno(frenosZona[p.id]) } } : {}),
         ...(refDe[p.id] ? { referencia: refDe[p.id] } : {}),
+        ...(partidas[p.id] ? { peso_partida: { kg: partidas[p.id], texto: textoPartidaPorque(partidas[p.id]) } } : {}),
+        ...(vueltaPeso[p.id] ? { peso_no_sale: { de: vueltaPeso[p.id].de, kg: vueltaPeso[p.id].kg, motivo: vueltaPeso[p.id].motivo } } : {}),
         ...(pasos[p.id] ? { paso: pasos[p.id] } : {}),
         hecho: [...(hechas[p.id] || [])].filter((x) => Number(x.reps) > 0 && !x.sustituto_id).sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0))
           .map((x) => ({ kg: Number(x.kg) > 0 ? Number(x.kg) : null, reps: Number(x.reps), rpe: x.rpe != null ? Number(x.rpe) : null })),
@@ -521,7 +582,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (094) lo que pasa a su alternativa para siempre no se cuenta como si siguiera (es otro ejercicio, sin kilos)
   const alts = atleta?.esencial_alternativas || {};
   const cambiado = (id) => !!alts[id] && alts[id] !== id && !!ejercicios[alts[id]] && tiempo(alts[id]) === tiempo(id);
-  const filasNota = (r.filas || []).filter((f) => !['pregunta', 'sin_tocar'].includes(f.tipo) && !tiempo(f.ejercicio_id) && !cambiado(f.ejercicio_id) && !bajado.has(f.pauta_id) && !frenosZona[f.pauta_id] && !frenosLimite.has(f.pauta_id))
+  const filasNota = (r.filas || []).filter((f) => !['pregunta', 'sin_tocar'].includes(f.tipo) && !tiempo(f.ejercicio_id) && !cambiado(f.ejercicio_id) && !bajado.has(f.pauta_id) && !frenosZona[f.pauta_id] && !frenosLimite.has(f.pauta_id) && !vueltaPeso[f.pauta_id])
     .map((f) => ({ ejercicio: f.ejercicio, clase: claseParaNota({ fila: f, propuesta: f.propuesta, hechas: entrada.series[f.pauta_id] }) })).filter((x) => x.clase);
   const sesionDe = Object.fromEntries(sesiones.map((s) => [s.id, s]));
   const planchas = pautas.filter((p) => tiempo(p.ejercicio_id) && !bajado.has(p.id) && !frenosZona[p.id]).map((p) => {
@@ -561,6 +622,9 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   if (lineasArbol.length) extra.push(lineasArbol.join(' '));
   // (capítulo de esfuerzo, punto 13) lo que no sube por las series al límite
   if (frenosLimite.size) extra.push(notaLimite([...new Set(pautas.filter((p) => frenosLimite.has(p.id)).map(nombre))]));
+  // (capítulo de carga y repeticiones, punto 7) el peso nuevo que no salió (una frase por ejercicio)
+  const vueltas = [...new Map(Object.values(vueltaPeso).map((x) => [x.texto, x])).values()];
+  if (vueltas.length) extra.push(vueltas.map((x) => x.texto).join(' '));
   if (ds && descarga) extra.unshift(notaDescargaSenales(ds));
   if (pautas.some((p) => tiempo(p.ejercicio_id) && !bajado.has(p.id) && planchaEnTope(p, hechas[p.id]))) {
     extra.push('En la plancha ya llevas el peso máximo (20 kg): para que siga costando, prueba su versión difícil (codos más adelantados o un pie en el aire).');

@@ -63,6 +63,8 @@ import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuper
   descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada, descansoTipo, descansoVuelta } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
+import { TEXTO_PRIMER_DIA, trasSeriePrimerDia, rpeObjetivoDe } from '../../logica/primer-dia.js';
+import { saltoDe } from '../../logica/motor/lectura.js';
 import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
 import { estadoProgreso, unaMas, claveUnaMas, LINEA_UNA_MAS } from '../../logica/progresar.js';
 import { ChipEstado, PistaProgresar } from './Progresar.jsx';
@@ -775,9 +777,20 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     // la serie es récord, manda el récord). También al corregir el RPE de una serie ya hecha.
     let dicho = false;
     if (!recordAhora) { const g = fraseGamberrada({ pauta: e, numero, rpe: valores.rpe }); if (g) { dicho = true; setTimeout(() => aviso(g, 'ok'), 350); } }
+    // (4/12/2026, capítulo de carga y repeticiones, punto 6) el primer día con un ejercicio (sin kilos pautados ni ningún
+    // registro suyo): tras cada serie, con cuánto seguir hasta caer en su zona; y ahí, su peso de partida (una vez por sesión)
+    const primerDia = !previa && !recordAhora && !dicho && !propio && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo && !ultimasDe(e)
+      ? trasSeriePrimerDia({ kg: valores.kg, reps: valores.reps, rpe: valores.rpe }, { rpeObjetivo: rpeObjetivoDe(e), repsMin: e.reps_min ?? null, salto: saltoDe(actualDe(e).nombre, valores.kg),
+        partidaSigue: esPorSuCuenta(atleta) && encendido('peso_partida', previaDemo) }) : null;
+    if (primerDia) {
+      const k = `fbe-partida:${atleta.id}:${id}:${e.id}`;
+      let ya = false;
+      if (primerDia.tipo === 'partida') { try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ } }
+      if (!ya) { dicho = true; setTimeout(() => aviso(primerDia.texto, 'ok'), 450); }
+    }
     // (alta, 43) FBE Esencial: tras la primera serie de un ejercicio sin kilos, la regla de la guía (si le sobraban muchas,
     // que suba; si ninguna, que baje)
-    if (!previa && !recordAhora && numero === 1 && esPorSuCuenta(atleta) && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo) {
+    if (!previa && !recordAhora && !dicho && numero === 1 && esPorSuCuenta(atleta) && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo) {
       const c = consejoPeso(valores.rpe);
       if (c) { dicho = true; setTimeout(() => aviso(c, 'ok'), 450); }
     }
@@ -1503,6 +1516,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {esUltimo && Object.keys(hechas).length > 0 && Object.keys(hechas).length === e.series - 1 && <PonTuCancion sesionId={sesionId} himno="ultima" />}
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
+          {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
+          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && <p class="peq secundario" data-primer-dia="">{TEXTO_PRIMER_DIA}</p>}
           {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
           {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}
