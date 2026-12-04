@@ -2359,6 +2359,8 @@ if (parte(PRINCIPAL)) try {
   check((await hojaCambio.locator('#pn-motivo').inputValue()).startsWith('Ajuste: gastas'), 'el ajuste sugerido abre el plan ya cambiado, con el motivo escrito para Ana');
   await hojaCambio.getByRole('button', { name: /^Guardar/ }).click();
   await p.locator('.toast', { hasText: /Plan guardado/ }).waitFor();
+  // (el aviso sale antes de volver a leer el resumen, que con un plan para perder mira también sus días de más: se espera a la lista)
+  if (new Date().getDay() !== 1) await p.locator('.version-plan', { hasText: '(próximo)' }).first().waitFor({ timeout: 8000 }).catch(() => {});
   check(new Date().getDay() === 1 || await p.locator('.version-plan', { hasText: '(próximo)' }).count() === 1, 'y se guarda como una versión nueva que empieza el lunes');
 
   // v0.12: notificaciones (en la demo no se envían, pero se eligen igual)

@@ -37,7 +37,7 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
     <section class="panel panel-pad pila-s plan-anual" aria-labelledby="plan-anual-t" data-plan-anual="">
       {vacio && <Imagen id="concepto-plan-fases" clase="franja-ilu franja-pegada" tamanos="(min-width: 640px) 560px, 100vw" />}
       <div class="separa">
-        <h3 id="plan-anual-t" class="sub-seccion">Plan del año</h3>
+        <h2 id="plan-anual-t" class="sub-seccion">Plan del año</h2>
         <span class="fila-envolver">
           {vacio && <button type="button" class="btn btn-peq btn-primario" onClick={() => setHoja({ tipo: 'plan' })}>Empezar con un plan</button>}
           <button type="button" class="btn btn-peq" onClick={() => setHoja({ tipo: 'fase' })}><Icono n="mas" /> Añadir fase</button>
