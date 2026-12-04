@@ -19,7 +19,15 @@ const superusuario = `reset role; select set_config('request.jwt.claim.sub', '',
 console.log('La 125');
 await db.exec(superusuario);
 check(Number((await db.query('select count(*) n from fbe_migraciones where numero = 125')).rows[0].n) === 1, 'queda apuntada');
+// (con las de después de la 125 ya puestas, como dice su aviso: se quitan de la lista, la 125 y después las siguientes, en orden)
+await db.exec('delete from public.fbe_migraciones where numero > 125;');
 await db.exec(readFileSync(new URL('../supabase/migraciones/125_tecnica_series.sql', import.meta.url), 'utf8'));
+{
+  const { readdirSync } = await import('node:fs');
+  for (const n of readdirSync(new URL('../supabase/migraciones/', import.meta.url)).filter((x) => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) > 125).sort()) {
+    await db.exec(readFileSync(new URL(`../supabase/migraciones/${n}`, import.meta.url), 'utf8'));
+  }
+}
 check(Number((await db.query(`select count(*) n from information_schema.columns where table_name = 'series' and column_name in ('tecnica', 'reps_extra')`)).rows[0].n) === 2, 'repetirla no rompe nada (sus dos columnas)');
 check(MIGRACION_ULTIMA >= 125 && migracionesQueFaltan(123).faltan[0] === '125', 'la app la pide, y a quien va por la 123 le falta desde la 125 (no hay 124)');
 

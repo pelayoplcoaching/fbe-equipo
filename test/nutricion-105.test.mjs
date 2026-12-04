@@ -21,9 +21,14 @@ const falla = async (fn) => { try { await fn(); return null; } catch (e) { retur
 const superusuario = `reset role; select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claims', '', false);`;
 const hoy = hoyISO(), lunes = lunesDe(hoy);
 await db.exec('reset role;');
+const despues105 = (await db.query('select numero from fbe_migraciones where numero > 105 order by numero')).rows.map((x) => Number(x.numero));
 await db.exec('delete from fbe_migraciones where numero > 105;');
 await db.exec(SQL('105_nutricion_motor.sql'));
 await db.exec(SQL('105_nutricion_motor.sql'));   // (se puede repetir)
+// (127) las de después vuelven a la lista y la 127 vuelve a poner su cálculo (con las cifras de las decisiones D y E del
+// capítulo de nutrición): es la única que cambia lo que la 105 acaba de redefinir
+if (despues105.length) await db.exec(`insert into fbe_migraciones (numero) values ${despues105.map((n) => `(${n})`).join(', ')} on conflict do nothing`);
+if (despues105.includes(127)) await db.exec(SQL('127_nutricion_cifras.sql'));
 
 console.log('La 105');
 await db.exec(superusuario);

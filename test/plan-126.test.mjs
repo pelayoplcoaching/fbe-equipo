@@ -21,7 +21,15 @@ const superusuario = `reset role; select set_config('request.jwt.claim.sub', '',
 console.log('La 126');
 await db.exec(superusuario);
 check(Number((await db.query('select count(*) n from fbe_migraciones where numero = 126')).rows[0].n) === 1, 'queda apuntada');
+// (con las de después de la 126 ya puestas, como dice su aviso: se quitan de la lista, la 126 y después las siguientes, en orden)
+await db.exec('delete from public.fbe_migraciones where numero > 126;');
 await db.exec(readFileSync(new URL('../supabase/migraciones/126_plan_anual.sql', import.meta.url), 'utf8'));
+{
+  const { readdirSync } = await import('node:fs');
+  for (const n of readdirSync(new URL('../supabase/migraciones/', import.meta.url)).filter((x) => /^\d{3}_.*\.sql$/.test(x) && Number(x.slice(0, 3)) > 126).sort()) {
+    await db.exec(readFileSync(new URL(`../supabase/migraciones/${n}`, import.meta.url), 'utf8'));
+  }
+}
 check(Number((await db.query(`select count(*) n from information_schema.tables where table_name in ('plan_fases', 'plan_fecha_clave')`)).rows[0].n) === 2
   && Number((await db.query(`select count(*) n from information_schema.columns where table_name = 'bloques' and column_name = 'fase_id'`)).rows[0].n) === 1, 'repetirla no rompe nada (sus dos tablas y la columna del bloque)');
 check(MIGRACION_ULTIMA >= 126 && migracionesQueFaltan(125).faltan[0] === '126', 'la app la pide');
