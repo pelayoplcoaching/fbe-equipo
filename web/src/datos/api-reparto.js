@@ -1,7 +1,7 @@
 // (3/12/2026, capítulo de distribución y frecuencia, entrega 1) Lo que hace falta para repartir la semana mirando los
 // músculos: qué carga cada sesión con un ejercicio grande. Solo lee. Va en un trozo aparte (se pide desde el plan de la
 // semana cuando hace falta, no al abrir la app).
-import { musculosDuros, repartirConMusculos, seguidasQueChocan, repartoPautado, resumenReparto, textoReparto } from '../logica/reparto.js';
+import { musculosDuros, repartirConMusculos, seguidasQueChocan, repartoPautado, resumenReparto, textoReparto, lineasCambioDias } from '../logica/reparto.js';
 
 const guardado = new Map();   // «ids de las sesiones» → { duros, reparto }
 async function deSesiones(backend, sesiones = []) {
@@ -47,4 +47,22 @@ export async function repartoDeFicha({ api }, ficha) {
   const texto = textoReparto(resumenReparto(repartoPautado({ sesiones, pautas, ejercicios })));
   deFichas.set(ficha.nombre, texto);
   return texto;
+}
+
+// (4/12/2026, punto 10) Cambiar de días sin empezar de cero: qué cambia, músculo a músculo, al pasar de la rutina que lleva
+// (fichaAntes) a otra con otros días (fichaNueva). → [frase] ([] si son los mismos días o falta alguna ficha)
+async function repartoDe({ api }, ficha) {
+  const nombres = ficha.sesiones.flatMap((s) => (s.ejercicios || []).map((e) => e.nombre));
+  const porNombre = Object.fromEntries((await api.ejerciciosPorNombre(nombres)).map((e) => [e.nombre, e]));
+  const sesiones = ficha.sesiones.map((s, i) => ({ id: String(s.orden ?? i), nombre: s.nombre || '' }));
+  const pautas = {}, ejercicios = {};
+  ficha.sesiones.forEach((s, i) => {
+    pautas[sesiones[i].id] = (s.ejercicios || []).filter((e) => porNombre[e.nombre]).map((e) => { ejercicios[porNombre[e.nombre].id] = porNombre[e.nombre]; return { ejercicio_id: porNombre[e.nombre].id, series: e.series }; });
+  });
+  return repartoPautado({ sesiones, pautas, ejercicios });
+}
+export async function cambioDeDias({ api }, fichaAntes, fichaNueva) {
+  if (!fichaAntes?.sesiones?.length || !fichaNueva?.sesiones?.length || fichaAntes.sesiones.length === fichaNueva.sesiones.length) return [];
+  const [a, b] = await Promise.all([repartoDe({ api }, fichaAntes), repartoDe({ api }, fichaNueva)]);
+  return lineasCambioDias(a, b);
 }

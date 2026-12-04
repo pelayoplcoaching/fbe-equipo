@@ -63,6 +63,25 @@ export function textoReparto(resumen) {
   return `Cada músculo, ${a === b ? veces(a) : `de ${a} a ${veces(b)}`} por semana. Como mucho, ${series(resumen.maxDia)} de un músculo en un día.`;
 }
 
+// ---------- (4/12/2026, punto 10) Cambiar de días sin empezar de cero ----------
+// antes y despues: el reparto (repartoPautado) de la rutina que lleva y de la nueva. Qué cambia músculo a músculo: los
+// grandes que mantienen sus series (una arriba o abajo) y cambian de días, y los que suben más de un 20 % de golpe.
+// → [frase] (la primera, «Pasas de 3 a 4 días.»; [] si son los mismos días)
+export const SUBE_CAMBIO_PCT = 20;
+export function lineasCambioDias(antes, despues) {
+  const a = antes?.sesiones?.length || 0, b = despues?.sesiones?.length || 0;
+  if (!a || !b || a === b) return [];
+  const out = [`Pasas de ${a} a ${b} días.`];
+  const mismas = [], suben = [];
+  for (const g of MUSCULOS_GRANDES) {
+    const x = antes.musculos?.[g], y = despues.musculos?.[g];
+    if (!x || !y || !(x.total > 0)) continue;
+    if (y.total > x.total * (1 + SUBE_CAMBIO_PCT / 100) && y.total - x.total >= 2) suben.push(`${nombre(g)} pasa de ${num(x.total)} a ${series(y.total)} a la semana. La primera semana, sin prisa.`);
+    else if (Math.abs(y.total - x.total) <= 1 && x.dias !== y.dias) mismas.push(`${nombre(g)}: las mismas series, en ${y.dias} ${y.dias === 1 ? 'día' : 'días'} en vez de ${x.dias}.`);
+  }
+  return [...out, ...mismas.slice(0, 3), ...suben.slice(0, 3)];
+}
+
 // (FBE Equipo, en la lista de plantillas) «Cada músculo, 2 veces por semana; como mucho, 8 series en un día.»
 export function textoRepartoCoach(resumen) {
   if (!resumen) return null;

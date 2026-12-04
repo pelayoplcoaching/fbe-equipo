@@ -61,6 +61,15 @@ function RepartoRutina({ ficha }) {
   return <div class="rut-dato rut-reparto"><dt class="rut-dato-t">Cómo reparte</dt><dd class="rut-dato-v">{r.datos}</dd></div>;
 }
 
+// (4/12/2026, capítulo de distribución y frecuencia, punto 10) Cambiar de días sin empezar de cero: al mirar una rutina de
+// otros días que la suya, qué cambia músculo a músculo (y cuál sube más de un 20 % de golpe)
+function CambioDias({ antes, ficha }) {
+  const { api } = useApp();
+  const r = useCarga(() => (antes && ficha && antes.nombre !== ficha.nombre ? import('../../datos/api-reparto.js').then((m) => m.cambioDeDias({ api }, antes, ficha)).catch(() => []) : Promise.resolve([])), [antes?.nombre || null, ficha?.nombre || null]);
+  if (!r.datos?.length) return null;
+  return <div class="pila-xs" data-cambio-dias="">{r.datos.map((x, i) => <p key={x} class={i ? 'peq secundario' : 'peq'}>{i ? x : <strong>{x}</strong>}</p>)}</div>;
+}
+
 function duracion(r, ficha) {
   const m = /(\d+(?:\D\d+)?) minutos/.exec(r.nombre);
   if (m) return `Sesiones de ${m[1]} minutos`;
@@ -339,6 +348,7 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
             <div class="rut-dato"><dt class="rut-dato-t">Qué hace falta</dt><dd class="rut-dato-v">{textoMaterial(r)}</dd></div>
             <RepartoRutina ficha={ficha} />
           </dl>
+          {!esLaSuya && s.empezado && <CambioDias antes={(cat.datos || []).find((x) => x.nombre === actual) || null} ficha={ficha} />}
           {av && !esLaSuya && <p class="aviso-suave peq rut-aviso-caja"><span class="rut-i rut-i-av">{ico('alerta', 18)}</span>{av}</p>}
           <section class="rut-dias" aria-label="Sus días">
             <h3 class="rut-h">Sus días</h3>
