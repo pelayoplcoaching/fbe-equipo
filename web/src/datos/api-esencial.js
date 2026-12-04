@@ -158,7 +158,7 @@ async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid(), api = null) {
   const { APAGADO } = await import('../logica/esencial-respuestas.js');
   const on = (k) => !APAGADO.has(k);
   // (123, el árbol) con la migración puesta, el orden al atascarse; sin ella, como siempre
-  const arbol = await extrasArbol(b, atletaId, base, on, api).catch(() => null);
+  const arbol = await extrasArbol(b, atletaId, base, on, api, d).catch(() => null);
   if (arbol) {
     const resto = await extrasDeSiempre(b, atletaId, d, base, hoy, on);
     return { ...(resto || {}), arbol };
@@ -168,7 +168,7 @@ async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid(), api = null) {
 // Lo que el árbol necesita saber de él: sus peldaños guardados, lo encendido, sus semanas suaves, la semana de su plan y
 // cuánto lleva entrenando
 const MESES_DE = { ninguna: 0, menos_1: 3 };   // (lo que dijo llevar al empezar; de un año en adelante, de sobra)
-async function extrasArbol(b, atletaId, base, on, api) {
+async function extrasArbol(b, atletaId, base, on, api, d = null) {
   const R = await import('./api-arbol.js');
   if (!(await R.hay123(b))) return null;
   const [estados, bloques, notas, cuestionario] = await Promise.all([
@@ -182,7 +182,9 @@ async function extrasArbol(b, atletaId, base, on, api) {
   const semanas = primero && lunes ? Math.floor((Date.parse(`${lunes}T12:00:00Z`) - Date.parse(`${primero}T12:00:00Z`)) / (7 * 864e5)) + 2 : null;   // (la de la semana que se prepara)
   const antes = cuestionario?.experiencia in MESES_DE ? MESES_DE[cuestionario.experiencia] : cuestionario?.experiencia ? 24 : null;
   return {
-    estados, lento: on('arbol_lento'), serie: on('una_serie_mas'), dudas: [],
+    // (4/12/2026) antes de llamarlo atasco, mirar el esfuerzo: con «La serie de referencia» encendida, los ejercicios con
+    // dudas esperan a su referencia en vez de entrar en el árbol (apagada, sin dudas: el árbol va como siempre)
+    estados, lento: on('arbol_lento'), serie: on('una_serie_mas'), dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
     suaves: (notas || []).map((x) => String(x.desde || '').slice(0, 10)).filter(Boolean),
     semanaDelPlan: semanas, mesesEntrenando: antes == null ? null : antes + (semanas ? Math.floor(semanas / 4.35) : 0),
   };

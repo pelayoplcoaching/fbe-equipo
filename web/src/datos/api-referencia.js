@@ -101,6 +101,27 @@ function semanasDe(d, ejercicios, hastaSemanaId) {
   return lista;
 }
 
+// (4/12/2026, capítulo de sobrecarga progresiva: «antes de llamarlo atasco, mirar el esfuerzo») Los ejercicios de la semana
+// hecha en los que hay dudas sobre su esfuerzo: salta una señal de que se queda corto, o su calibración lo dice. Solo los
+// que valen para una serie de referencia y aún no tienen una que valga: en esos, el árbol espera a la referencia.
+// d: el bloque completo ({ semanas, sesiones, pautas, series }); base: la semana hecha → [ejercicio_id]
+export async function dudasDeEsfuerzo(b, atletaId, d, base, hoy = fechaMadrid()) {
+  if (!atletaId || !d || !(await hay122(b))) return [];
+  const ejercicios = {};
+  const faltan = new Set();
+  for (const ps of Object.values(d.pautas || {})) for (const p of ps || []) { if (!p?.ejercicio_id || ejercicios[p.ejercicio_id]) continue; if (p.ejercicio) ejercicios[p.ejercicio_id] = p.ejercicio; else faltan.add(p.ejercicio_id); }
+  // (el bloque del motor no trae la ficha de cada ejercicio: se piden su nombre y su tipo)
+  if (faltan.size) for (const e of await b.select('ejercicios', { in: { id: [...faltan] }, cols: 'id,nombre,tipo,por_tiempo' }).catch(() => [])) ejercicios[e.id] = e;
+  const semanas = semanasDe(d, ejercicios, base?.id);
+  const senales = senalesCorto(semanas);
+  const refs = (await referencias(b, atletaId)).filter((r) => !r.ojo);
+  const cal = calibracionDe(refs, { hoy });
+  const ids = new Set(senales.filter((s) => s.ejercicio_id).map((s) => String(s.ejercicio_id)));
+  if (senales.some((s) => !s.ejercicio_id) || (cal && cal.clave !== 'bien')) for (const id of Object.keys(semanas[0]?.ejercicios || {})) ids.add(String(id));
+  const conReferencia = new Set(refs.map((r) => String(r.ejercicio_id)));
+  return [...ids].filter((id) => valeParaReferencia(ejercicios[id]) && !conReferencia.has(id));
+}
+
 // (4/12/2026, capítulo de esfuerzo, punto 20; FBE Equipo) La serie de referencia que le ha pedido su coach en esta sesión:
 // el primer ejercicio con la marca en su nota (logica/referencia-coach.js) que valga para una (ni básico ni por tiempo).
 // No sale si no debe hacerlas (decisión E; lo que ponga su coach en su ficha manda) ni si ya la hizo en esa pauta.
