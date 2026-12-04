@@ -7511,6 +7511,16 @@ if (parte('distribución y frecuencia, el resto')) try {
   console.log('  ✗ distribución y frecuencia, el resto:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (4/12/2026, capítulo de carga y repeticiones, FBE Equipo) «Por repeticiones» en el editor, el aviso de 1 a 2 repeticiones
+// al publicar y el reparto por repeticiones en el informe del catálogo
+if (parte('carga y repeticiones en FBE Equipo')) try {
+  const { probarCargaEquipo } = await import('./e2e-carga-equipo.mjs');
+  await probarCargaEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ carga y repeticiones en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
