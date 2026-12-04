@@ -333,7 +333,7 @@ console.log('\nSuplementos y material');
   const { imagenSuplemento, imagenMaterial, tiraGuia } = await import('../web/src/logica/imagenes.js');
   const { SUPLEMENTOS_FBE } = await import('../web/src/logica/suplementos.js');
   const { MATERIAL_PERFIL } = await import('../web/src/logica/material.js');
-  check(SUPLEMENTOS_FBE.length === 8 && SUPLEMENTOS_FBE.every((s) => fuenteImagen(imagenSuplemento(s))), 'los ocho suplementos de la lista de FBE tienen su dibujo');
+  check(SUPLEMENTOS_FBE.filter((s) => !['multivitaminico', 'melatonina'].includes(s.clave)).every((s) => fuenteImagen(imagenSuplemento(s))) && SUPLEMENTOS_FBE.length === 10, 'los ocho suplementos de siempre de la lista de FBE tienen su dibujo (el multivitamínico y la melatonina, del 4/12/2026, aún no)');
   check(imagenSuplemento({ clave: null, nombre: 'Creatina' }) === null && imagenSuplemento(null) === null, 'el que el atleta escribe con sus palabras, ninguno');
   const con = MATERIAL_PERFIL.filter(([k]) => imagenMaterial(k));
   check(con.length === 6 && con.every(([k]) => fuenteImagen(imagenMaterial(k))) && imagenMaterial('poleas') === null, 'seis materiales del perfil con dibujo; el resto, sin él');

@@ -1,6 +1,7 @@
 // (v0.184) Las cuentas del editor manual del programa, sin pantallas ni base de datos: deshacer, valores de partida de
 // un ejercicio nuevo, «como la semana pasada», «lo que hizo», subir o bajar con el salto, igualar series y reordenar.
 import { avisosPrioridad } from './periodo-equipo.js';
+import { avisoIntervalos } from './cardio.js';   // (capítulo de nutrición, cardio y suplementos, punto 7)
 import { REGLAS_FBE, rangoDe, saltoDe } from './motor/index.js';
 import { tieneDetalle, DESCANSO_TIPO } from './calculos.js';
 import { avisosSeleccion } from './seleccion.js';
@@ -157,7 +158,7 @@ export const SALTO_AVISO_PCT = 20;
 // seis movimientos, los isquios sin curl, un aislamiento antes que su basico, el tras nuca y el abdominal con foco de volumen
 export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombres = {}, foco = null, saltoPct = SALTO_AVISO_PCT,
   evitados = {}, grupos = {}, anteriores = [], nombresGrupo = {}, ejercicios = null, experiencia = null, atleta = null, semanasAntes = [],
-  nivelVolumen = null, volumenObjetivo = null, focoAnterior = null, especiales = null, objetivos = null } = {}) {
+  nivelVolumen = null, volumenObjetivo = null, focoAnterior = null, especiales = null, objetivos = null, metas = null } = {}) {
   const avisos = [];
   const di = (sesion, texto, pautaId = null) => avisos.push({ sesion: sesion?.nombre || '', texto, pautaId });
   if (!sesiones.length) { avisos.push({ sesion: '', texto: 'La semana no tiene ninguna sesión.', pautaId: null }); return avisos; }
@@ -219,6 +220,10 @@ export function revisarSemana({ sesiones = [], pautas = {}, previas = {}, nombre
   // (4/12/2026, capítulo de periodización, punto 14) lo que más importa (su objetivo con ejercicio, su músculo en
   // especialización), al principio
   if (ejercicios && (objetivos?.length || especiales)) avisos.push(...avisosPrioridad({ sesiones, pautas, ejercicios, objetivos: objetivos || [], prioridad: Object.keys(especiales || {}) }));
+  // (4/12/2026, capítulo de nutrición, cardio y suplementos, punto 7) un solo aviso de cardio: demasiados intervalos para
+  // quien quiere ganar músculo o fuerza
+  const intervalos = avisoIntervalos({ sesiones, objetivos: metas || [] });
+  if (intervalos) avisos.push({ sesion: '', texto: intervalos, pautaId: null });
   return avisos;
 }
 

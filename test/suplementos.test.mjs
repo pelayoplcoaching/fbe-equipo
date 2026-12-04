@@ -11,8 +11,8 @@ const { sumarDias, hoyISO, fechaMadrid } = await import('../web/src/logica/fecha
 
 console.log('La lógica');
 const HOY = '2026-11-15';
-check(S.SUPLEMENTOS_FBE.length === 8 && S.SUPLEMENTOS_FBE.every((x) => /^[a-z0-9-]{1,30}$/.test(x.clave) && x.nombre.length <= S.MAX_NOMBRE && x.dosis.length <= S.MAX_DOSIS && S.NOMBRE_MOMENTO[x.momento])
-  && new Set(S.SUPLEMENTOS_FBE.map((x) => x.clave)).size === 8 && S.deLaLista('creatina').dosis === '3-5 g al día', 'la lista de FBE: ocho, cada uno con su dosis habitual y su momento (caben en la base)');
+check(S.SUPLEMENTOS_FBE.length === 10 && S.SUPLEMENTOS_FBE.every((x) => /^[a-z0-9-]{1,30}$/.test(x.clave) && x.nombre.length <= S.MAX_NOMBRE && x.dosis.length <= S.MAX_DOSIS && S.NOMBRE_MOMENTO[x.momento])
+  && new Set(S.SUPLEMENTOS_FBE.map((x) => x.clave)).size === 10 && S.deLaLista('creatina').dosis === '3-5 g al día', 'la lista de FBE: diez (con el multivitamínico y la melatonina), cada uno con su dosis habitual y su momento (caben en la base)');
 check(S.limpiarSuplemento({ nombre: '  Creatina   monohidrato ', dosis: ' 5 g ', momento: 'manana', clave: 'creatina' }).datos.nombre === 'Creatina monohidrato'
   && S.limpiarSuplemento({ nombre: 'Zinc', clave: 'no-esta', momento: 'raro' }).datos.clave === null && S.limpiarSuplemento({ nombre: 'Zinc', momento: 'raro' }).datos.momento === 'cuando'
   && S.limpiarSuplemento({ nombre: 'Zinc' }).datos.dosis === null && S.limpiarSuplemento({ id: 'x', nombre: 'Zinc' }).datos.id === 'x', 'lo que se guarda, limpio (la clave, solo si es de la lista; sin momento, «cuando quieras»)');
@@ -27,6 +27,13 @@ check(S.detalleSuplemento({ dosis: '3-5 g al día', momento: 'cuando' }) === '3-
   const ca = S.constanciaSuplemento(sup[0], tomas, HOY), cb = S.constanciaSuplemento(sup[1], tomas, HOY);
   check(ca.de === 7 && ca.tomados === 4 && ca.pct === 57 && ca.racha === 3 && cb.de === 2 && cb.tomados === 1 && cb.racha === 1, 'la constancia de la semana (desde que se lo pusieron; hoy no cuenta en contra hasta marcarlo) y su racha');
   check(S.porAnadir([{ clave: 'creatina', nombre: 'Creatina monohidrato', activo: true }, { clave: null, nombre: 'omega-3', activo: true }, { clave: 'cafeina', nombre: 'Cafeína', activo: false }]).length === 6, 'de la lista se le ofrecen los que aún no tiene');
+  // (4/12/2026, capítulo de nutrición, punto 3, decisiones A y B)
+  const niv = S.porNiveles(S.porAnadir([]));
+  check(niv.map(([n, t, xs]) => `${t}: ${xs.map((x) => x.clave).join(',')}`).join(' | ') === 'Con respaldo: creatina,proteina,cafeina | Un seguro, si tu dieta deja huecos: multivitaminico,omega-3,vitamina-d | Prometedores: citrulina,melatonina',
+    'al atleta, por niveles: «Con respaldo», «Un seguro, si tu dieta deja huecos» y «Prometedores» (sin magnesio ni beta-alanina)');
+  check(S.porAnadir([], { coach: true }).length === 10 && S.porNiveles(S.porAnadir([], { coach: true })).at(-1)[2].map((x) => x.clave).join() === 'magnesio,beta-alanina', 'su coach puede pautar también el magnesio y la beta-alanina');
+  check(S.deLaLista('melatonina').dosis === '1 mg' && /háblalo con tu médico/.test(S.deLaLista('melatonina').nota) && /No todos los días: con la costumbre pierde efecto\./.test(S.deLaLista('cafeina').nota)
+    && S.deLaLista('multivitaminico').nota === 'Uno al día, con el 100 % de lo recomendado. Solo si tu dieta deja huecos; no arregla una mala alimentación.' && S.SUPLEMENTOS_FBE.filter((x) => x.nivel).every((x) => x.nota), 'cada uno, con su línea aprobada (la melatonina, con 1 mg)');
 }
 
 console.log('\nEn la demo');

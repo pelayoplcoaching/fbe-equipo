@@ -37,6 +37,7 @@ import { PlanCarreraSemana, CamposCarreraPauta } from './CarreraCoach.jsx';
 import { esPiernaPesada, diaDeFecha } from '../../logica/carrera-avisos.js';
 import { zonasDe } from '../../logica/carrera.js';
 import { mapaEvitados, textoMotivo } from '../../logica/perfil-mas.js';
+import { objetivosDe } from '../../logica/cuestionario.js';
 
 const DESCANSOS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 const ESTADOS_BLOQUE = [['planificado', 'Planificado'], ['activo', 'Activo'], ['ajustado', 'Ajustado'], ['finalizado', 'Finalizado'], ['cancelado', 'Cancelado']];
@@ -423,7 +424,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       atleta: bloque.es_plantilla ? null : String(nombreAtleta || '').trim().split(/\s+/)[0] || null,
       semanasAntes: bloque.es_plantilla ? [] : semanasAntesDe(w),
       nivelVolumen: nivelVol, volumenObjetivo: bloque.es_plantilla ? null : volumenObjetivo, focoAnterior: w.id === semana?.id ? anterior?.foco ?? null : null,
-      especiales: bloque.es_plantilla ? null : topesEspeciales(especial.datos || [], w.fecha_inicio || lunesDeGuias(hoyGuias())), objetivos: bloque.es_plantilla ? null : objsAtleta.datos || [] });
+      especiales: bloque.es_plantilla ? null : topesEspeciales(especial.datos || [], w.fecha_inicio || lunesDeGuias(hoyGuias())), objetivos: bloque.es_plantilla ? null : objsAtleta.datos || [],
+      metas: bloque.es_plantilla ? null : objetivosDe(cuestAtleta.datos) });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }

@@ -1,5 +1,6 @@
-// (4/12/2026) Capítulo de nutrición, cardio y suplementos (el último del libro): las fichas 24 y 25 (puntos 1 y 2) y «Tu
-// cardio, en una línea» (6).
+// (4/12/2026) Capítulo de nutrición, cardio y suplementos (el último del libro): las fichas 24 y 25 (puntos 1 y 2), «Tu
+// cardio, en una línea» (6), el margen a la vista (4) y el aviso de cardio (7). Los suplementos por niveles (3), en
+// test/suplementos.test.mjs.
 import { readFileSync } from 'node:fs';
 const C = await import('../web/src/logica/conceptos.js');
 
@@ -33,6 +34,31 @@ check(C.lineaCardio({ trabajo: 'sentado', pasos: 10000 }) === null && C.lineaCar
 const ui = lee('web/src/ui/Conceptos.jsx');
 check(/c\.id === 'cardio' && <TuCardio \/>/.test(ui) && /m\.perfil\(backend, atleta\.id\)/.test(ui), 'sale al final de la ficha 25, con su cuestionario de nutrición');
 check(/\['comer', 13\], \['cardio', 13\]/.test(ui) && /Veintiséis fichas/.test(ui) && /const TOTAL_CONCEPTOS = 26;/.test(lee('web/src/ui/coach/CuestionarioCoach.jsx')), 'con su aviso «Nuevo en Aprende» y el total de fichas al día');
+
+console.log('\n(4) El margen, a la vista');
+const M = await import('../web/src/logica/margen.js');
+check(M.TEXTO_MARGEN === 'A menos de 100 kcal y de 15 g de proteína de tu objetivo: clavado.', 'la frase del margen, la aprobada');
+{
+  const planes = [{ desde: '2027-01-01', modo: 'kcal_proteina', kcal: 2100, kcal_descanso: 1900, proteina_g: 150 }];
+  const registros = [{ fecha: '2027-03-08', kcal: 2000 }, { fecha: '2027-03-09', kcal: 2300 }, { fecha: '2027-03-10', kcal: null, cumplido: 1 }, { fecha: '2027-03-07', kcal: 3000 }];
+  const m = M.mediaSemana({ registros, planes, entrenos: new Set(['2027-03-08', '2027-03-09']), dia: '2027-03-10' });
+  check(m?.dias === 2 && m.comido === 2150 && m.objetivo === 2100 && /^Lo que cuenta es la media de la semana: llevas 2\.?150 de 2\.?100\.$/.test(M.textoMedia(m)), 'la media de la semana, de lunes a ese día (lo del domingo anterior no entra)');
+  const m2 = M.mediaSemana({ registros, planes, entrenos: new Set(['2027-03-08']), dia: '2027-03-10' });
+  check(m2.objetivo === 2000 && M.mediaSemana({ registros: [], planes, dia: '2027-03-10' }) === null && M.textoMedia(null) === null, 'con los días de descanso a su objetivo; sin nada apuntado, nada');
+}
+check(/data-margen=""/.test(lee('web/src/ui/atleta/NutricionHojas.jsx')) && /lineaMedia && <span data-margen-media/.test(lee('web/src/ui/atleta/NutricionHojas.jsx')), 'donde se apunta la comida (solo texto: no cambia ningún cálculo)');
+
+console.log('\n(7) El aviso de cardio');
+const K = await import('../web/src/logica/cardio.js');
+check(K.esIntervalos({ modalidad: 'carrera', tipo: 'calidad' }) && K.esIntervalos({ modalidad: 'bici', partes: [{ fase: 'calentar', seg: 600 }, { fase: 'bloque', reps: 6, seg: 60 }] }) && K.esIntervalos({ modalidad: 'remo', zona: 4 })
+  && K.esIntervalos({ modalidad: 'bici', esfuerzo: 8 }) && !K.esIntervalos({ modalidad: 'andar', minutos: 40, esfuerzo: 4 }) && !K.esIntervalos(null), 'qué es una sesión de intervalos');
+const ses = (n) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, nombre: `S${i}`, tipo: 'cardio', cardio: { modalidad: 'bici', esfuerzo: 9, minutos: 20 } }));
+check(K.avisoIntervalos({ sesiones: ses(3), objetivos: ['musculo'] }) === '3 sesiones de intervalos esta semana y su objetivo es ganar músculo: con una o dos basta.'
+  && K.avisoIntervalos({ sesiones: ses(2), objetivos: ['fuerza'] }) === null && K.avisoIntervalos({ sesiones: ses(4), objetivos: ['perder_grasa'] }) === null, 'la frase aprobada: con más de dos y un objetivo de músculo o fuerza');
+const { revisarSemana } = await import('../web/src/logica/editor.js');
+check(revisarSemana({ sesiones: ses(3), pautas: {}, metas: ['musculo'] }).some((a) => /3 sesiones de intervalos/.test(a.texto)) && !revisarSemana({ sesiones: ses(3), pautas: {} }).some((a) => /intervalos/.test(a.texto)),
+  'sale en «Antes de publicar» (y solo con su objetivo)');
+check(/metas: bloque\.es_plantilla \? null : objetivosDe\(cuestAtleta\.datos\)/.test(lee('web/src/ui/coach/Editor.jsx')), 'el editor le pasa los objetivos de su cuestionario');
 
 console.log(`\n${ok} comprobaciones correctas, ${fallos} fallos`);
 process.exit(fallos ? 1 : 0);

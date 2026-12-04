@@ -4,7 +4,7 @@
 import { useState } from 'preact/hooks';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { useApp, useCarga, Hoja, Icono, IcoIos, useUnaVez } from '../comunes.jsx';
-import { suplementosDeHoy, detalleSuplemento, porAnadir, constanciaSuplemento, MOMENTOS, MAX_SUPLEMENTOS, MAX_NOMBRE, MAX_DOSIS, HORA_MIN, HORA_MAX, horaValida } from '../../logica/suplementos.js';
+import { suplementosDeHoy, detalleSuplemento, porAnadir, porNiveles, constanciaSuplemento, MOMENTOS, MAX_SUPLEMENTOS, MAX_NOMBRE, MAX_DOSIS, HORA_MIN, HORA_MAX, horaValida } from '../../logica/suplementos.js';
 import { fechaMadrid } from '../../logica/fechas.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenSuplemento } from '../../logica/imagenes.js';
@@ -143,14 +143,20 @@ export function HojaSuplementos({ estado, alCerrar }) {
         {lleno ? <p class="peq secundario">Tienes {MAX_SUPLEMENTOS}, el máximo: quita alguno para añadir otro.</p> : (
           <div class="pila-s">
             <span class="etq" id="su-lista">Añadir de la lista de FBE</span>
-            <div class="opciones opciones-suplemento" role="group" aria-labelledby="su-lista">
-              {porAnadir(activos).map((x) => (
-                <button type="button" key={x.clave} disabled={ocupado} onClick={() => hacer(() => api.guardarSuplemento(null, x), `${x.nombre}, en tu lista`)}>
-                  <Dibujo s={x} />
-                  <span class="pila-xs"><span>{x.nombre}</span><span class="mini secundario">{x.dosis}</span></span>
-                </button>
-              ))}
-            </div>
+            {/* (capítulo de nutrición, punto 3) por niveles, cada uno con su línea de para qué sirve y cuándo no hace falta */}
+            {porNiveles(porAnadir(activos)).map(([n, rotulo, xs]) => (
+              <div key={n || 'resto'} class="pila-xs" data-supl-nivel={n || ''}>
+                {rotulo && <span class="peq" id={`su-nivel-${n}`}><strong>{rotulo}</strong></span>}
+                <div class="opciones opciones-suplemento" role="group" aria-labelledby={rotulo ? `su-nivel-${n}` : 'su-lista'}>
+                  {xs.map((x) => (
+                    <button type="button" key={x.clave} disabled={ocupado} onClick={() => hacer(() => api.guardarSuplemento(null, x), `${x.nombre}, en tu lista`)}>
+                      <Dibujo s={x} />
+                      <span class="pila-xs"><span>{x.nombre}</span><span class="mini secundario">{x.nota || x.dosis}</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
             <button class="btn btn-peq" style="justify-self:start" onClick={() => { setError(null); setF({ ...NUEVO }); }}><Icono n="mas" /> Añadir otro</button>
             <p class="mini terciario">{esPorSuCuenta(atleta) ? 'Las dosis son las habituales en adultos sanos: ante la duda, consúltalo con tu médico o tu farmacéutico.' : 'Las dosis son las habituales en adultos sanos: tu coach te dirá la tuya.'} Solo suplementos, no medicación.</p>
           </div>
