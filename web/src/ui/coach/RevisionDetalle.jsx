@@ -74,6 +74,7 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
             {x.esfuerzo.texto && <p class="peq" data-rev-reparto="">{x.esfuerzo.texto}</p>}
             {x.esfuerzo.calibracion && <p class="fila-envolver"><span class={`chip ${x.esfuerzo.calibracion.clave === 'bien' ? 'ok' : 'aviso'}`} data-rev-calibracion="">{x.esfuerzo.calibracion.texto}</span></p>}
             {x.esfuerzo.senales.length > 0 && <ul class="rev-comentarios">{x.esfuerzo.senales.map((t) => <li key={t} data-rev-senal=""><span>{t}</span></li>)}</ul>}
+            {x.esfuerzo.referencias?.length > 0 && <ul class="rev-comentarios">{x.esfuerzo.referencias.map((r) => <li key={r.id} data-rev-referencia=""><span>{r.texto}</span></li>)}</ul>}
           </div>
         )}
       </section>

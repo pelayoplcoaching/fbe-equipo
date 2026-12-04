@@ -101,6 +101,30 @@ function semanasDe(d, ejercicios, hastaSemanaId) {
   return lista;
 }
 
+// (4/12/2026, capítulo de esfuerzo, punto 20; FBE Equipo) La serie de referencia que le ha pedido su coach en esta sesión:
+// el primer ejercicio con la marca en su nota (logica/referencia-coach.js) que valga para una (ni básico ni por tiempo).
+// No sale si no debe hacerlas (decisión E; lo que ponga su coach en su ficha manda) ni si ya la hizo en esa pauta.
+// → null | { pautaId, ejercicioId, nombre, usuales, dicho, por: 'coach', coach: true }
+export async function pedidaPorCoach({ api, backend: b }, atleta, sesionId) {
+  if (!atleta?.id || !sesionId || !(await hay122(b))) return null;
+  const det = await api.sesion(sesionId, atleta.id);
+  const { pideReferencia } = await import('../logica/referencia-coach.js');
+  const p = (det?.ejercicios || []).find((x) => pideReferencia(x.notas_coach) && (x.series ?? 0) >= 1 && valeParaReferencia(x.ejercicio));
+  if (!p) return null;
+  const [refs, permiso, cuestionario, ultimas] = await Promise.all([referencias(b, atleta.id), permisoDe(b, atleta.id), api.cuestionario(atleta.id).catch(() => null),
+    api.ultimasPorEjercicio(atleta.id, [p.ejercicio_id], sesionId).catch(() => ({}))]);
+  if (!puedeCon(cuestionario, permiso) || refs.some((r) => !r.ojo && r.sesion_ejercicio_id === p.id)) return null;
+  // lo que venía diciendo: el esfuerzo de la última serie de la última vez que lo hizo; si no, lo pautado
+  const rpes = (ultimas?.[p.ejercicio_id]?.series || []).slice(-1).map((s) => s.rpe).filter((x) => x != null);
+  return { pautaId: p.id, ejercicioId: p.ejercicio_id, nombre: p.ejercicio?.nombre || '', usuales: p.reps_max ?? p.reps_min ?? null, dicho: sobrabanDicho({ rpes, pauta: p }), por: 'coach', coach: true };
+}
+// ¿Puede hacerlas? (para avisar a su coach en el editor): true | false, o null sin la 122
+export async function puedeHacerlas({ api, backend: b }, atletaId) {
+  if (!atletaId || !(await hay122(b))) return null;
+  const [permiso, cuestionario] = await Promise.all([permisoDe(b, atletaId), api.cuestionario(atletaId).catch(() => null)]);
+  return puedeCon(cuestionario, permiso);
+}
+
 // (FBE Esencial) ¿Toca hoy una serie de referencia en esta sesión, y en qué ejercicio?
 //   estado: lo de este móvil ({ noes, pausa }); lo demás (la última y cuándo toca la siguiente) sale de la base.
 // → null | { pautaId, ejercicioId, nombre, usuales, dicho, por: 'primera' | 'turno' | 'senal' }

@@ -44,10 +44,17 @@ console.log('Lo que recibe la revisión');
   check(a.reparto.cerca === 1 && a.texto === '0 series lejos del límite, 1 cerca y 0 al límite.' && a.calibracion === null, 'sin la 122 (o sin series de referencia), el reparto y las señales, sin calibración');
   const b = await deLaSemana(con122, 'a', series, L, 'Ana López');
   check(b.calibracion?.clave === 'corto2' && b.calibracion.texto === 'Se queda corto unas 2', 'con una serie de referencia que vale, su calibración con el texto de siempre');
-  check(await deLaSemana(con122, 'a', [], L, 'Ana') === null, 'sin nada esa semana, nada (ni se pregunta por la calibración)');
+  check(await deLaSemana(sin122, 'a', [], L, 'Ana') === null, 'sin nada esa semana, nada');
+  {
+    const refSemana = { select: async (tabla) => (tabla === 'series_referencia' ? [{ id: 9, atleta_id: 'a', ejercicio_id: 'prensa', fecha: '2026-12-02', dicho: 2, real: 5, origen: 'app' }] : []) };
+    const c = await deLaSemana(refSemana, 'a', series, L, 'Ana López');
+    check(c.referencias.length === 1 && c.referencias[0].texto === 'Serie de referencia en prensa de piernas: apuntaba que le sobraban 2 y le sobraban 5. El motor subiría un salto.', 'las series de referencia de esa semana, con lo que haría el motor');
+    const solo = await deLaSemana(refSemana, 'a', [], L, 'Ana');
+    check(solo && solo.reparto === null && solo.senales.length === 0 && solo.referencias.length === 1, 'una serie de referencia esa semana se enseña aunque no haya nada más');
+  }
   const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8');
   const rev = readFileSync(new URL('../web/src/ui/coach/RevisionDetalle.jsx', import.meta.url), 'utf8');
-  check(api.includes("const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));") && api.includes('esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),') && rev.includes('data-rev-esfuerzo') && rev.includes('data-rev-senal') && rev.includes('data-rev-calibracion'),
+  check(api.includes("const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));") && api.includes('esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),') && rev.includes('data-rev-esfuerzo') && rev.includes('data-rev-senal') && rev.includes('data-rev-calibracion') && rev.includes('data-rev-referencia'),
     'la revisión lo pide aparte (fuera del arranque, y a la vez que lo demás) y lo enseña: el reparto, las señales y la calibración');
 }
 

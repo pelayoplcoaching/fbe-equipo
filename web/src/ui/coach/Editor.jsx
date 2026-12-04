@@ -13,6 +13,8 @@ import { sugerirCargas } from '../../logica/sugerencias.js';
 import { leerTempo, explicarTempo } from '../../logica/tempo.js';
 import { TECNICAS, tecnicaDeNota, ponerTecnica } from '../../logica/tecnicas.js';
 import { escaleraDe, textoEscalera } from '../../logica/esfuerzo-editor.js';
+import { pideReferencia, ponerReferencia, BOTON_PEDIR_REFERENCIA, BOTON_QUITAR_REFERENCIA } from '../../logica/referencia-coach.js';
+import { valeParaReferencia } from '../../logica/calibracion.js';
 import { NOMBRE_NIVEL, AYUDA_NIVEL, modoCarga, columnasEditor } from '../../logica/nivel.js';
 import { progresarPauta } from '../../logica/progresion.js';
 import { revisarVariante, equivalentes } from '../../logica/variantes.js';
@@ -121,6 +123,14 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   // (perfil, tanda 4) lo que el atleta prefiere evitar: un aviso junto a la pauta y al elegir (no cambia nada)
   // (capítulo de técnicas avanzadas) su experiencia, para avisar de una técnica en quien lleva menos de un año
   const cuestAtleta = useCarga(() => (atletaId && api.cuestionario ? api.cuestionario(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  // (4/12/2026, capítulo de esfuerzo, punto 20) «Pedir serie de referencia»: solo con la 122; true | false (no debe
+  // hacerlas, por su cuestionario o porque se lo quitaste en su ficha) | null (sin la 122 o en una plantilla: no sale)
+  const puedeRef = useCarga(() => (atletaId ? import('../../datos/api-referencia.js').then((m) => m.puedeHacerlas({ api, backend }, atletaId)).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  const pedirReferencia = (p) => {
+    const ya = pideReferencia(p.notas_coach);
+    if (!ya && puedeRef.datos === false) { aviso('No debe hacer series de referencia, por lo que marcó en su cuestionario. Si quieres pedírsela, actívalo antes en su ficha.'); return; }
+    guardar('sesion_ejercicios', p.id, { notas_coach: ponerReferencia(p.notas_coach, !ya) });
+  };
   const evitadosAtleta = useCarga(() => (atletaId && api.personalAtletas ? api.personalAtletas().then((l) => mapaEvitados((l || []).find((x) => x.atleta_id === atletaId))).catch(() => ({})) : Promise.resolve({})), [atletaId]);
 
   // (v0.184) sus reglas guardadas: de ellas salen el salto de kilos de los botones + y − y el rango de un ejercicio nuevo
@@ -224,7 +234,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       await api.actualizar(tabla, id, cambios);
       if (antes) apilarNuevo({ tipo: 'campo', tabla, id, antes, etiqueta: etiquetaCambio(tabla, cambios, tabla === 'sesion_ejercicios' ? nombreDe(id) : '') });
       // (v0.185) las notas que escribes se recuerdan en este dispositivo, para ofrecértelas después
-      if (tabla === 'sesion_ejercicios' && ponerTecnica(cambios.notas_coach, null)) setNotasMias((x) => { const n = conNota(x, ponerTecnica(cambios.notas_coach, null)); /* (la frase de la técnica no es una nota suya: no va a sus frecuentes) */ try { localStorage.setItem('fbe-editor-notas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
+      if (tabla === 'sesion_ejercicios' && ponerReferencia(ponerTecnica(cambios.notas_coach, null), false)) setNotasMias((x) => { const n = conNota(x, ponerReferencia(ponerTecnica(cambios.notas_coach, null), false)); /* (la frase de la técnica no es una nota suya: no va a sus frecuentes) */ try { localStorage.setItem('fbe-editor-notas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
       setD((x) => parchear(x, tabla, id, cambios));
       setEstado('Guardado');
       if (tabla === 'bloques') alCambiarBloque?.(); // el nombre o el estado salen en el selector de bloques
@@ -545,7 +555,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       )}
 
       {semana && sesiones.map((s, iSesion) => (
-        <EditorSesion key={`${s.id}-${version}`} sesion={s} indice={iSesion} total={sesiones.length} plegado={plegado} plegar={plegar}
+        <EditorSesion key={`${s.id}-${version}`} sesion={s} indice={iSesion} total={sesiones.length} plegado={plegado} plegar={plegar} pedirReferencia={puedeRef.datos != null ? pedirReferencia : null}
           semanas={d.semanas} semanaId={semana.id} reglasDe={reglasDe} aplicarPauta={aplicarPauta} quitarPauta={quitarPauta}
           ordenarPautas={(ids, antes) => ordenar('pautas', s.id, ids, antes)}
           moverSesion={(a) => { const antes = sesiones.map((x) => x.id); ordenar('sesiones', semana.id, reordenar(antes, iSesion, a), antes); }}
@@ -1254,7 +1264,7 @@ function TablaSemanaAnterior({ previa, pauta, numero, nombre, aplicar = null }) 
   );
 }
 
-function EditorSesion({ sesion, pautas, series, ejercicios, guardar, guardarDetalle, estructura, elegir, borrar, corregirVariante, nivel = null, ultimas = {}, previas = {}, numeroSemana = null, notasAtleta = {}, evitados = {}, fbe = null, conCarrera = false, zonasCarrera = null,
+function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercicios, guardar, guardarDetalle, estructura, elegir, borrar, corregirVariante, nivel = null, ultimas = {}, previas = {}, numeroSemana = null, notasAtleta = {}, evitados = {}, fbe = null, conCarrera = false, zonasCarrera = null,
   indice = 0, total = 1, plegado = new Set(), plegar = () => {}, semanas = [], semanaId = null, reglasDe = () => undefined, aplicarPauta = null, quitarPauta = null, ordenarPautas = null, moverSesion = null, copiarSesion = null, duplicarPauta = null,
   sesionesSemana = [], haySiguientes = false, conHistorial = false, minutosSesion = null, notasLista = null, menuSesion = null, masEjercicio = null,
   previaSesion = null, numeroAnterior = null, comentarios = {}, privadas = null, guardarPrivada = null, rms = {}, sinGuardar = [] }) {
@@ -1393,6 +1403,10 @@ function EditorSesion({ sesion, pautas, series, ejercicios, guardar, guardarDeta
                       <option value="">Sin técnica en la última serie</option>
                       {TECNICAS.filter((t) => t.ultima).map((t) => <option key={t.id} value={t.id}>Última serie: {t.nombre.toLocaleLowerCase('es')}</option>)}
                     </select>
+                    {pedirReferencia && valeParaReferencia(ejercicios[p.ejercicio_id]) && (
+                      <button type="button" class="btn-texto mini" data-pedir-referencia="" aria-pressed={pideReferencia(p.notas_coach) ? 'true' : 'false'} title="En la última serie de este ejercicio, hasta el límite: sirve para saber cuánto le sobra de verdad. Lo ve en su sesión y el resultado te llega a la revisión"
+                        onClick={() => pedirReferencia(p)}><Icono n="diana" /> {pideReferencia(p.notas_coach) ? BOTON_QUITAR_REFERENCIA : BOTON_PEDIR_REFERENCIA}</button>
+                    )}
                     <NotaPauta valor={p.notas_coach} lista={notasLista} alGuardar={(v) => guardar('sesion_ejercicios', p.id, { notas_coach: v })} />
                     {guardarPrivada && p.ejercicio_id && <label class="nota-solo-coach" title="Solo la ves tú. Va con el ejercicio: sale en todas las semanas en las que este atleta lo tenga">
                       <Icono n="candado" /><span class="sr">Nota solo para ti sobre {ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}</span>
