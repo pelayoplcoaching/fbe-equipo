@@ -1,0 +1,15 @@
+
+Cerrar una hoja con un botón que lleva a otra pestaña, si la pestaña tarda en pintarse
+  ✓ el # cambia enseguida (dentro de los 80 ms que se calla): la hoja abierta tiene su entrada para «atrás»
+  ✓ el # cambia enseguida (dentro de los 80 ms que se calla): la dirección queda en la de la pantalla que se ve (#progreso)
+  ✓ el # cambia enseguida (dentro de los 80 ms que se calla): la app sigue en Progreso, no vuelve sola a Hoy (sin cambios de #)
+  ✓ el # cambia enseguida (dentro de los 80 ms que se calla): sin entradas de sobra (nivel 0)
+  ✓ el # cambia tarde (fuera de esos 80 ms): la hoja abierta tiene su entrada para «atrás»
+  ✓ el # cambia tarde (fuera de esos 80 ms): la dirección queda en la de la pantalla que se ve (#progreso)
+  ✓ el # cambia tarde (fuera de esos 80 ms): la app sigue en Progreso, no vuelve sola a Hoy (progreso)
+  ✓ el # cambia tarde (fuera de esos 80 ms): sin entradas de sobra (nivel 0)
+
+Un enlace de verdad (location.hash = …) sigue llevando a su sección
+  ✓ tocar una notificación con la app abierta (#ajustes) lleva a Ajustes
+
+9 correctas, 0 fallidas

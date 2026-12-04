@@ -1,0 +1,135 @@
+La etapa sale de su semilla
+  ✓ misma semilla y mismos toques: la misma etapa, al milímetro
+  ✓ otra semilla, otro terreno
+  ✓ el azar con semilla da números entre 0 y 1, bien repartidos
+El terreno
+  ✓ los primeros metros, despejados (el primer obstáculo, a 27.6 m)
+  ✓ entre dos obstáculos, de 7.5 a 16.7 m: da para caer y volver a saltar
+  ✓ rocas, picos y algún monte (105, 90, 42)
+  ✓ los montes (piden doble salto) no salen en los primeros 150 m
+  ✓ lo que queda atrás se suelta (en memoria, 4 obstáculos y 5 estrellas)
+  ✓ la silueta: arriba en el centro, en cuesta a los lados, nada fuera
+Saltar
+  ✓ un toque en el suelo: salta
+  ✓ otro en el aire: el doble salto, y ni uno más
+  ✓ al caer, puede volver a saltar
+  ✓ el salto sube 1.95 m y dura 0.58 s
+  ✓ con el doble llega más alto (3.30 m)
+Tropezar no acaba la etapa
+  ✓ sin tocar la pantalla un minuto: tropieza con todo (21) y aun así avanza 322 m
+  ✓ al tropezar, un momento sin poder saltar
+  ✓ y pierde el ritmo (de 6.5 a 3.5 m/s)
+  ✓ después sigue corriendo
+  ✓ un cuadro muy lento (la app en segundo plano) no da un salto de kilómetros
+Todo lo que sale se puede saltar
+  ✓ un jugador perfecto no tropieza nunca en 40 etapas de 3 minutos (0 tropiezos; la peor, 0)
+  ✓ y en 3 minutos recorre unos 1887 m (va cogiendo ritmo hasta 10 m/s, y uno más si va sobrado)
+  ✓ cogiendo estrellas por el camino (338 de media)
+  ✓ con rachas largas (159 seguidos)
+  ✓ saltando seguido corre más (10.1 m/s a los 30 s)
+  ✓ el resultado: metros enteros, estrellas y la mejor racha
+(tanda 1) El río, cada kilómetro de travesía
+  ✓ con 600 m ya hechos, el primer río llega a los 412 m de la etapa (el km 1 de su travesía) y después uno por kilómetro
+  ✓ el jugador perfecto lo cruza (1) y cuenta en el resultado
+  ✓ en los primeros 800 m de una travesía nueva no hay río
+(tanda 1) Las ramas: agacharse
+  ✓ con «movimientos» salen ramas (139 en 12 etapas); sin ellos, ninguna
+  ✓ agachándose a tiempo, el jugador perfecto no tropieza (0)
+  ✓ de pie, la rama da en la cabeza
+  ✓ agachado, pasa por debajo
+  ✓ en pleno salto no se agacha
+  ✓ si el dedo toca y baja enseguida, el salto recién empezado se deshace y se agacha
+  ✓ y al saltar se levanta
+(tanda 1) El entreno empuja: ritmo de salida y escudos
+  ✓ tras un récord sale con el ritmo cogido (8.5 m/s en vez de 6.5)
+  ✓ con un escudo, el primer tropiezo se perdona: ni frena ni cuenta
+  ✓ el segundo ya no
+  ✓ como mucho tres escudos
+(tanda 1) La dificultad se adapta
+  ✓ tres tropiezos en medio minuto y afloja (ayuda 1.00)
+  ✓ si va sobrado (25 seguidos), aprieta un punto (reto 1) y sigue siendo saltable
+  ✓ con la ayuda a tope no salen montes
+(tanda 1) Mantener pulsado y el modo calma
+  ✓ mantener pulsado alarga el salto (de 3.8 a 5.5 m; sube 3.2 m)
+  ✓ en calma no hay obstáculos: va al paso (132 m en un minuto) y coge estrellas (14)
+  ✓ el resultado trae también los segundos, los tropiezos y los ríos
+(tanda 1) El reto del día, el ritmo y lo de hoy
+  ✓ un reto distinto cada día, el mismo para todos; en cinco días salen los cinco
+  ✓ lo de hoy: metros, estrellas, etapas, las limpias, la mejor y los ríos
+  ✓ su mejor ritmo (8.33 m/s), de las etapas de medio minuto o más
+  ✓ una etapa muy corta o en calma no lo cambia
+  ✓ el progreso de cada reto con lo de hoy (sin pasarse de la meta)
+  ✓ sin llegar, el reto sigue abierto
+  ✓ al llegar queda hecho y cuenta una vez
+  ✓ al día siguiente, la cuenta de hoy empieza de cero
+  ✓ la práctica no cuenta para el reto
+  ✓ lo guardado ilegible se sanea
+(tanda 1) El cielo de verdad
+  ✓ la luna: llena el 24 de noviembre de 2026 (1.00) y nueva el 9 (0.00)
+  ✓ creciente entre la nueva y la llena; menguante después
+  ✓ lo que cae, del código del tiempo
+  ✓ el cielo, según la hora
+  ✓ y si la previsión dice que ya no es de día (invierno), se adelanta
+  ✓ el paisaje cambia cada 5 km: montaña, bosque, nieve, amanecer y vuelta
+  ✓ en la nieve, nieva; en el amanecer, amanece; y si fuera llueve, llueve
+(tanda 3) El mapa y las postales
+  ✓ la travesía sale de Mieres; lo siguiente, Pola de Lena, a 12 km
+  ✓ con 40,5 km: pasado Pajares, camino de La Robla
+  ✓ al llegar a Madrid empieza la ruta a Valencia
+  ✓ y tras Barcelona, la ruta nueva que se elija (sin elegir, los Picos de Europa)
+  ✓ los hitos de cada ruta van en orden
+  ✓ una postal por hito alcanzado, la última primero, con su ilustración
+  ✓ la llegada de una ruta es la salida de la siguiente (una sola postal)
+  ✓ dónde va, en una frase
+  ✓ y para contarlo fuera
+  ✓ las postales nuevas de una etapa
+(tanda 3) Los lobos, las constelaciones y la manada
+  ✓ los lobos se van ganando: con 26 km y 5 retos, el lavanda, el dorado y el de nieve
+  ✓ el elegido, si lo tiene; si no, el de tiza
+  ✓ cada lobo, con sus dos colores
+  ✓ las estrellas completan constelaciones en orden: la primera con 40; con 47, una estrella de la segunda
+  ✓ todas se pueden completar y sus líneas unen puntos que existen
+  ✓ tu manada: un lobo por semana completa seguida, hasta cuatro
+  ✓ mi puesto en la semana y quién más ha corrido hoy
+  ✓ en el duelo, lo mío es lo que más lleve: el móvil o la base
+  ✓ el duelo de la semana con un compañero
+  ✓ la travesía en equipo: 15 km por cabeza al mes (50 como poco)
+(tanda 3) Las semanas seguidas
+  ✓ los metros de la semana se guardan por su lunes; la racha aguanta la semana siguiente mientras no pase entera
+  ✓ dos semanas seguidas
+  ✓ con las semanas de la base (la que más tenga), tres seguidas: la del 12 de octubre no enlaza
+  ✓ la práctica no cuenta, y sin nada no hay racha
+  ✓ solo se guardan las diez últimas, y lo ilegible se descarta
+(tanda 5) Los efectos, en números
+  ✓ el dado: el mismo número siempre para lo mismo, entre 0 y 1
+  ✓ la curva suave sale despacio y llega despacio
+  ✓ en diez minutos cruzan 42 estrellas fugaces, cada una en menos de un segundo
+  ✓ y siempre las mismas para el mismo momento
+  ✓ el lobo se estira en el salto, se aplasta al caer (un 14 % como mucho) y vuelve
+  ✓ parpadea cada cuatro segundos más o menos (15 veces en un minuto)
+  ✓ la cola va detrás del cuerpo: sube al caer y baja al subir
+  ✓ el ímpetu de la racha: de 5 en adelante, a tope con 18
+  ✓ la sacudida del tropiezo se apaga en un tercio de segundo
+  ✓ la entrada dura 1,4 s
+  ✓ las cifras ruedan hacia el número de verdad, sin pasarse
+  ✓ y llegan en menos de dos segundos
+  ✓ un cartel cada 250 m; el kilómetro, más grande
+  ✓ y al llegar a una racha de diez
+  ✓ cada paisaje, con su nombre
+  ✓ el cartel entra, se queda y se va
+  ✓ la aurora: de noche en las cumbres nevadas, o con luna nueva; con lluvia, no
+  ✓ si el móvil va justo (más de 26 ms por cuadro tras los primeros 90), se pinta ligero; un tirón suelto no cuenta
+  ✓ al alba y al ocaso, el sol va bajo
+La distancia, en palabras
+  ✓ «870 m»
+  ✓ «2,3 km», «12 km»
+  ✓ lo que no es una distancia, «0 m»
+Lo que se recuerda en el móvil
+  ✓ dos etapas de una sesión: se suman en la sesión y en el total; la mejor etapa
+  ✓ el modo práctica no suma: solo guarda su mejor marca
+  ✓ solo se guardan las 12 últimas sesiones; el total no se pierde
+  ✓ lo guardado ilegible o absurdo se sanea
+  ✓ y sin nada guardado, vacía
+  ✓ sumar no cambia lo que se le pasa (devuelve otro)
+
+115 comprobaciones correctas, 0 fallos

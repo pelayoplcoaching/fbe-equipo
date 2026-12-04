@@ -1,0 +1,29 @@
+La marca en la nota del ejercicio
+  ✓ el botón aprobado y la frase que deja en la nota
+  ✓ se pone y se quita sin tocar lo demás de la nota
+  ✓ pedirla dos veces no la repite
+  ✓ convive con la técnica de la última serie
+  ✓ al atleta, la tarjeta de siempre, que empieza por «Tu coach te pide una serie de referencia.»
+Lo que lee el atleta al acabarla
+  ✓ se queda algo corto: se lo dice y no le propone subir (lo decide su coach)
+  ✓ y las otras tres lecturas, sin promesas de la app
+Lo que lee el coach en su revisión
+  ✓ las de esa semana, de la más reciente a la más antigua
+  ✓ una serie de referencia: lo que decía, lo que salió y lo que haría el motor
+  ✓ lo que vio el coach en un vídeo, dicho como suyo
+  ✓ sin nombre del ejercicio, sin él; va más justo: el motor no subiría
+  ✓ sin referencias, nada
+En la sesión del atleta
+  ✓ con la marca en la nota, le sale en ese ejercicio: sus repeticiones de siempre y lo que apuntó la última vez
+  ✓ sin series anteriores, lo que venía diciendo es lo pautado
+  ✓ sin la marca, nada; en un básico, tampoco
+  ✓ no le sale a quien no debe hacerlas (tensión alta) ni sin cuestionario
+  ✓ salvo que su coach lo active a mano en su ficha
+  ✓ una vez hecha en esa pauta, no vuelve a salir
+  ✓ sin la migración 122, nada (y el editor no enseña el botón)
+  ✓ el editor sabe si puede hacerlas, para avisar al coach
+En las pantallas
+  ✓ el editor: el botón en los ejercicios que valen para una (solo con atleta y con la 122), que pone y quita la marca
+  ✓ la sesión: la que pide su coach, con su tarjeta y su resultado sin promesas
+
+22 correctas, 0 fallidas

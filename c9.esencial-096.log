@@ -1,0 +1,21 @@
+La plantilla «Novato 3 días · FBE Esencial»
+  ✓ tres días de cinco ejercicios, igual que NOVATO_3 de la app (15 filas)
+  ✓ el día 2, sus alternativas
+
+Pedir tres días
+  ✓ durante «Primeras 4 semanas», aún no: «desde la semana 5»
+  ✓ la semana 5, «Novato 2 días» (sus días de siempre)
+  ✓ son 2 o 3 días
+  ✓ Elena pide tres días: queda guardado
+  ✓ Rosa no puede cambiar los días de Elena
+
+La semana siguiente, con tres días
+  ✓ el lunes que viene, «Novato 3 días»: un bloque nuevo con tres sesiones
+  ✓ los días 1 y 3, con los kilos que llevaba (prensa 50 kg)
+  ✓ el día 2, sin kilos (busca el peso con el que te sobren 2)
+  ✓ la plancha sigue en sus segundos y, como mucho, 20 kg (35-45 s, 20 kg)
+  ✓ con la nota de la plantilla
+  ✓ pedirla otra vez para el mismo lunes devuelve la que ya hay (no hace otro bloque)
+  ✓ y puede volver a dos (desde la semana siguiente)
+
+14 comprobaciones correctas, 0 fallos

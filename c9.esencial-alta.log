@@ -1,0 +1,30 @@
+Sus días
+  ✓ en palabras: «lunes y jueves»
+  ✓ ¿van seguidos? (también domingo y lunes)
+  ✓ la propuesta de días: tantos como sesiones y, con 2 o 3, sin ir seguidos
+  ✓ el día de la semana de una fecha (el 11/1/2027, lunes)
+  ✓ los días que ya tiene puestos (todos) o ninguno
+
+Qué sesión va en qué día
+  ✓ lunes y jueves: la sesión 1 el lunes y la 2 el jueves; sin semanas pasadas, ni hechas, ni días que ya pasaron, ni semanas con otras sesiones (b1 2027-01-14, a2 2027-01-18, b2 2027-01-21)
+  ✓ para las semanas que prepara la app: sin tocar las que ya tienen día
+  ✓ sin días, nada
+
+Lo elegido, en este móvil
+  ✓ sin elegir, nada
+  ✓ se guarda ordenado y sin repetir, por atleta
+
+Su primera semana (tanda 3)
+  ✓ «¿Qué peso pongo?»: lo que le tienen que sobrar, en letra (4,5 → «cuatro o cinco»; 3 → «tres»)
+  ✓ sin dato (o uno raro), lo de la guía: cuatro o cinco
+  ✓ press cerrado: un 20 % menos que la serie más pesada del último día de press de banca, redondeado hacia abajo a 2,5 kg
+  ✓ solo para el press cerrado y si ha hecho press de banca con kilos
+  ✓ tras su primera serie: le sobraban 8 o más → que suba; ninguna → que baje; si no, nada
+  ✓ sin esfuerzo apuntado, nada
+  ✓ la siguiente con día: «el jueves 14 de enero»
+  ✓ sin día (o con uno que ya llegó): «cuando te venga bien esta semana», dejando un día entre una y otra
+  ✓ en sábado o domingo, sin «esta semana»: «cuando puedas»
+  ✓ sin siguiente, nada; y lo de las agujetas
+  ✓ «¿Cómo llegas hoy?» de quien va por su cuenta: sin «tu coach» ni el RPE (el día bueno, igual)
+
+21 comprobaciones correctas, 0 fallos

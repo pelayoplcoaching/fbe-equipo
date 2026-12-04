@@ -1,0 +1,46 @@
+El semáforo (M1) y las zonas (M2)
+  ✓ 0-2 verde, 3-5 ámbar, 6 o más rojo (y nada fuera de 0 a 10)
+  ✓ a la escala de siempre de la tabla de molestias: 0, leve, moderada o grave
+  ✓ las diez zonas del cuestionario de lesiones
+  ✓ la regla, con el margen de Pelayo (hasta 3; el semáforo admite hasta 5)
+  ✓ qué hacer en ámbar (M4, M5 y M7) y en rojo (M7 y M10)
+  ✓ las siete señales para parar y consultar ya (M9)
+
+El estado de cada zona
+  ✓ la rodilla: abierta (ámbar) desde el día 1, y peor que la semana anterior
+  ✓ el hombro en verde, cerrada; el codo, en rojo hace un mes, ya no cuenta como abierta (3 semanas sin apuntarla)
+  ✓ de la más reciente a la más antigua
+  ✓ una racha nueva empieza tras un verde (y, de una semana a otra, lo más alto baja de 6 a 4: mejor)
+  ✓ su check-in cuenta (el domingo de esa semana, o hoy si aún no ha llegado); las zonas musculares de siempre, no
+  ✓ lo de días que aún no han llegado, no
+  ✓ mejor que la semana anterior
+
+Cuándo ver a un profesional (M10)
+  ✓ con una señal de M9, al momento
+  ✓ 3 de las últimas 6 semanas con 3 o más (moderada o grave, como ahora en «Cuando la app no basta»)
+  ✓ (y con el check-in de siempre, moderada o grave)
+  ✓ con menos, no
+  ✓ una zona abierta dos semanas sin mejorar
+  ✓ si está mejorando, todavía no
+  ✓ sus expresiones regulares, solo ASCII (1)
+
+En su check-in (de 0 a 10) y después
+  ✓ sin molestias o en verde: nada que hacer
+  ✓ en ámbar, lo del ámbar (solo las zonas de 3 o más); con alguna en rojo, lo del rojo
+  ✓ cuándo consultar: las siete señales de «Me duele algo», en una frase
+  ✓ después de enviarlo, lo que ha marcado (de 0 a 10 o, como antes, leve, moderada o grave)
+  ✓ la semana siguiente, «¿cómo siguen?» también con las zonas nuevas
+  ✓ el panel y la ficha del coach nombran las zonas nuevas (y las de siempre)
+  ✓ a medias, se queda en el móvil (solo las de 1 a 10)
+  ✓ «¿Cómo va tu molestia?», «Mejor»: con el margen de Pelayo (hasta 3)
+
+La privacidad (2026-12.46, solo con la 109), lo que se descarga, las pantallas y los estilos
+  ✓ la versión 2026-12.46 (sin la 109, la 2026-12.45) y su novedad, corta
+  ✓ su sección cuenta qué se guarda (con el consentimiento), quién lo ve, cómo se borra y que las señales no se guardan
+  ✓ la versión, según esté la 109; sus molestias, en «Descargar mis datos» y en la copia
+  ✓ en la app ya no sale «hasta 5 sobre 10» (P3: la web lo explica; la app, con margen)
+  ✓ «Me duele algo» es la nueva (la de antes, fuera)
+  ✓ dolor.css: ASCII, sin márgenes ni tamaños de letra ni atributos, solo clases dol-* (y, v0.257, dse-* de la sesión) y con «reducir movimiento»
+  ✓ cada clase dol-* de la pantalla tiene su estilo
+
+35 correctas, 0 fallidas

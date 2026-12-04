@@ -1,0 +1,18 @@
+783 · «Deshacer», con su cuenta atrás
+  ✓ el aviso que lleva botón dura lo mismo que cuenta su filo: un solo número para los dos
+  ✓ el filo se vacía una vez, a ritmo constante; con «reducir movimiento», se queda entero y quieto
+777 y 780 · Un fallo no deja la pantalla en blanco
+  ✓ la red de seguridad: lo que falla al pintarse se queda en su sitio con «Reintentar», que lo vuelve a intentar
+  ✓ (777) cada sección reservada de Hoy y de Progreso falla por su cuenta: lo dice ella y las demás siguen
+  ✓ (780) si es la app entera, «Algo ha fallado», con dos salidas: reintentar y volver a cargar
+  ✓ (777) cada pestaña del atleta, la sesión (con «Volver») y cada sección del coach (la ficha, con «Volver» a la lista) fallan por su cuenta: la barra sigue
+  ✓ el fallo de prueba solo existe con un navegador automático y si la prueba lo pide
+  ✓ y queda apuntado en la consola, con el nombre de la parte
+754 · El vacío de un filtro ofrece quitarlo allí mismo
+  ✓ en el recetario: «Quitar los filtros» o «Quitar la búsqueda» (palabras que la app ya usaba), salvo en «Favoritas» sin ninguna guardada, que tiene su propia pista
+  ✓ en Aprende, la búsqueda sin resultados también
+Los estilos
+  ✓ avisos.css: solo ASCII, sin colores, tamaños de letra, capas ni sombras a mano
+  ✓ y va con los demás estilos de la app
+
+12 correctas, 0 fallidas

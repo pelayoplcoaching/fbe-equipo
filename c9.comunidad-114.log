@@ -1,0 +1,105 @@
+Lo que cada uno oculta: temas, palabras y tarjetas
+  ✓ guarda los temas, las palabras (en minúsculas, sin espacios de más ni repetidas) y las tarjetas
+  ✓ null deja esa lista como estaba; vacía, la vacía
+  ✓ los avisos del coach no se ocultan
+  ✓ palabras de 2 letras o más y tarjetas por su clave
+  ✓ y no se cambia escribiendo en la tabla
+Silenciar sin bloquear
+  ✓ ni a uno mismo ni al coach
+  ✓ Ana silencia a Bea
+  ✓ y lo ve ella
+  ✓ Bea no sabe nada
+  ✓ ni el coach
+  ✓ no se silencia escribiendo en la tabla
+  ✓ y se puede deshacer
+Comentarios: editar, con foto, reacciones y fijado
+  ✓ Bea edita su comentario: queda «editado»
+  ✓ nadie más lo edita
+  ✓ pasados los 15 minutos, ya no
+  ✓ Carla comenta con una foto (sin texto: «Foto»)
+  ✓ la foto, en su carpeta
+  ✓ con un nombre de foto válido
+  ✓ se puede subir justo después de registrar el comentario
+  ✓ las demás la ven, pero no la suben
+  ✓ mientras está el comentario, la foto no se borra
+  ✓ al borrarlo, su autora puede quitarla
+  ✓ y va a la cola de Storage
+  ✓ ni la que espera a borrarse de Storage
+  ✓ ni la de una publicación
+  ✓ ni la de otro comentario, ni una publicación con la de un comentario
+  ✓ Ana reacciona con ❤️ al comentario
+  ✓ otra la cambia
+  ✓ la misma la quita
+  ✓ solo las cuatro
+  ✓ la de antes (💪) sigue funcionando
+  ✓ el comentario fijado lo elige quien publicó
+  ✓ Ana fija un comentario suyo arriba
+  ✓ el coach también puede
+  ✓ y se suelta
+Encuestas anónimas y de varias respuestas
+  ✓ la encuesta guarda «varias» y «anónima» (y nada más)
+  ✓ Ana marca lunes y viernes
+  ✓ tocar otra vez una la desmarca
+  ✓ ve su voto
+  ✓ en una anónima, cada uno ve solo su voto
+  ✓ tampoco el coach ve quién ha votado qué
+  ✓ pero sí cuántos votos tiene cada opción (y cuántas personas han votado)
+  ✓ en una de una respuesta, votar otra la cambia (como siempre)
+  ✓ y sus votos se ven como siempre
+La lista de espera de una quedada llena
+  ✓ lleno: «No quedan plazas»
+  ✓ Bea entra en la lista de espera (la primera)
+  ✓ Carla, la segunda
+  ✓ quien va no espera
+  ✓ Ana deja su plaza: entra Bea, la primera de la lista
+  ✓ y le llega un aviso (["Te ha tocado plaza 🎉"])
+  ✓ al subir las plazas, entra Carla
+  ✓ con plazas libres, no hay lista de espera
+Proponer un reto
+  ✓ Ana propone un reto
+  ✓ una pendiente a la vez
+  ✓ al coach le llega un aviso
+  ✓ Bea no ve la propuesta de Ana
+  ✓ ni la resuelve
+  ✓ el coach lo saca a partir de la propuesta
+  ✓ y a Ana le llega un aviso
+  ✓ Ana ve que su propuesta ha salido
+  ✓ o la descarta (sin aviso)
+«A mí también» en las preguntas al coach
+  ✓ en la tuya no
+  ✓ Bea: «A mí también»
+  ✓ Carla también
+  ✓ solo en las preguntas al coach
+  ✓ el coach ve cuántos (sin nombres)
+  ✓ y se puede quitar
+Destacar la publicación de un atleta
+  ✓ al publicar, ni destacada ni con un comentario fijado
+  ✓ destacar es cosa del coach
+  ✓ el coach destaca la de Bea
+  ✓ a Bea le llega un aviso que lleva a su publicación
+  ✓ una a la vez
+  ✓ solo lo de los atletas
+Compartir una receta del recetario del equipo
+  ✓ Ana comparte una receta del recetario: con su nombre y sus macros
+  ✓ solo las del recetario del equipo
+  ✓ y no se crea escribiendo en la tabla
+  ✓ una receta compartida también se puede avisar al coach
+Los avisos llevan a su publicación
+  ✓ el aviso del comentario lleva a la publicación (#equipo/faea72c9-b61b-478e-86bf-02270ea25ffa)
+  ✓ y el de un aviso del coach, al aviso
+El resumen diario
+  ✓ con el resumen, lo del día no suena en el momento
+  ✓ se apunta para la tarde ({"comentarios":1,"reacciones":1,"menciones":0,"otros":0})
+  ✓ los avisos del coach siguen saliendo en el momento
+  ✓ a mediodía no sale
+  ✓ por la tarde, uno solo: «1 comentario y 1 reacción. Míralo en Equipo.»
+  ✓ y se vacía lo apuntado
+Descargar mis datos y salir borrando lo mío
+  ✓ en «Descargar mis datos», lo que oculta, a quién silencia, sus «A mí también» y sus retos propuestos
+  ✓ al salir borrando lo suyo, también las fotos de sus comentarios
+  ✓ y no queda nada de lo suyo de la 114
+  ✓ la app sabe que la base tiene la 114
+Repetir la migración
+  ✓ se puede repetir sin romper nada
+
+90 correctas, 0 fallidas

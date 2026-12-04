@@ -1,0 +1,11 @@
+Más de 1000 filas: las páginas, a la vez
+  ✓ llegan las 2500, enteras y en su orden (2500)
+  ✓ 3 páginas y una cuenta (sin filas), la cuenta a la vez que la segunda (como mucho 2 a la vez)
+    (53 ms con 15 ms por petición)
+  ✓ con 8200 (dos años de historial), llegan todas y en su orden (8200)
+  ✓ 9 páginas, de seis en seis después de la segunda (6 a la vez; antes, 1): 4 esperas seguidas en vez de 9
+  ✓ con menos de 1000, una sola petición y sin cuenta (como siempre)
+  ✓ con un límite (2300), hasta el límite (2300)
+  ✓ si la cuenta falla, las demás páginas una detrás de otra, como antes (y llegan todas)
+
+7 correctas, 0 fallidas

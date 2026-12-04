@@ -1,0 +1,57 @@
+513 · Desmarcar con cuidado
+  ✓ quitar una serie hecha pide mantener pulsado su ✓ medio segundo (y da su toque al quitarla)
+  ✓ con «Solo botones», con el teclado o con el lector de pantalla se quita de un toque; con el dedo, un toque suelto lo explica y ofrece «Quitar»
+  ✓ mientras mantienes, el relleno del ✓ se vacía (sin movimiento, de golpe)
+514 · La mano sabe que has acabado el ejercicio
+  ✓ la última serie de un ejercicio da dos toques (el segundo, algo más largo); las demás, uno
+  ✓ se decide con la misma cuenta que pliega la tarjeta (todas sus filas, también las añadidas)
+520 · «Añadir serie» nace de la última
+  ✓ la fila nueva se desdobla hacia abajo (se destapa, sin opacidad) y solo la que se acaba de añadir
+521-523 y 526 · El descanso se ve donde vas a tocar
+  ✓ mientras descansas, la fila que toca lleva el avance del descanso (--sj-d) y, al acabar, la marca de «te toca»
+  ✓ la fila se llena de izquierda a derecha y su ✓ lleva el aro del descanso
+  ✓ tres, dos, uno, en la mano: un toque corto en cada uno de los tres últimos segundos
+  ✓ al pasarte del descanso, una pastilla en tinta suave cuenta hacia arriba (desde los 6 s y hasta 15 min), sin rojos
+530 y 531 · La serie que toca, a mano
+  ✓ «A lo que toca» sale solo si la serie que toca no se ve (sin escuchar el desplazamiento)
+  ✓ al tocarla, abre su ejercicio y lleva la fila a la altura del pulgar
+  ✓ con el teclado abierto, ninguna de las dos pastillas tapa nada
+533 y 542 · Por dónde vas
+  ✓ la sesión entra en calor: el título y el aro de las series pasan del violeta al ámbar según avanzas
+  ✓ «Terminar sesión» dice lo que falta, desde la primera serie hecha y hasta completar las pautadas
+513 · Y volver a marcarla enseguida, cuenta
+  ✓ el clic que no cuenta es el del mismo toque con que se quitó (no «los de los 0,8 s siguientes»): otro toque, por pronto que llegue, la vuelve a marcar
+506 · Antes de marcar, ya sabes cómo vas
+  ✓ solo en la serie que se está apuntando y con una última vez: primero mandan los kilos; con los mismos, las repeticiones; si todo es igual, «igual»
+  ✓ con forma además de color (triángulo arriba, dos rayas, triángulo abajo): más, en verde; menos, en tinta (bajar no es un fallo); es un adorno para el lector de pantalla
+  ✓ las repeticiones van en su caja, como los kilos, para poder llevar la marca en su esquina
+518 · Los ejercicios por tiempo
+  ✓ en la serie que toca de un ejercicio por tiempo, el botón que cuenta; al pararlo deja los segundos escritos (no marca la serie, y no los pasa a las siguientes)
+  ✓ un toque cada diez segundos y dos al llegar a lo pautado; cuenta con el reloj (no con los pasos del temporizador)
+  ✓ con su nombre para el lector de pantalla; el aro se llena a saltos de un segundo (es un indicador de estado, sin animación propia)
+537 · La pantalla, bloqueada
+  ✓ el reloj se mantiene pulsado seis décimas, y la raya de debajo tarda lo mismo en llenarse
+  ✓ el reloj es un botón solo con la sesión en marcha (hecha, sigue siendo un rótulo), y el bloqueo se quita al terminarla
+  ✓ con «Solo botones», con el teclado o con el lector de pantalla, bloquea de un toque; con el dedo, un toque suelto lo explica
+  ✓ es una ventana de verdad (la app sabe que está encima: «atrás» y Escape la quitan) con sus palabras: «Pantalla bloqueada · desliza para desbloquear»
+  ✓ se desbloquea llevando el pomo casi hasta el final; con «Solo botones», con su botón «Desbloquear»
+  ✓ bloqueada, lo de debajo ni se toca ni se desplaza (ni con el dedo, ni con la rueda, ni con las flechas)
+  ✓ nada se mueve sin parar (la caja sube una vez y el pomo da un saltito si se toca sin arrastrar); con «reducir movimiento», nada; con «reducir transparencia», caja opaca
+538 · La sesión, siempre de noche
+  ✓ es un ajuste, apagado de serie: con él puesto y la sesión a la vista, el tema es el oscuro
+  ✓ la sesión pone su marca mientras se ve y, al salir o al llegar al resumen, vuelve el tema de siempre
+  ✓ en Ajustes, junto al modo gimnasio, con su nombre («La sesión, siempre de noche»), y se encuentra en el buscador
+517 · En las superseries, la luz pasa a la siguiente
+  ✓ al marcar una serie y seguir en la ronda (sin descanso), la superserie de ese ejercicio lleva la luz, nueva en cada serie
+  ✓ baja una vez por la línea que une los ejercicios y se apaga; con «reducir movimiento», ni se pinta; no estorba al dedo
+534 · Mantener pulsado «RIR 2» o «RPE 8» lo explica
+  ✓ solo «RIR …» y «RPE …» («Te sobran 2», de FBE Esencial, tiene su ayuda propia)
+  ✓ la frase es la de «Preguntas frecuentes», tal cual (no hay textos nuevos): una línea para cada uno
+  ✓ medio segundo con el dedo quieto: un toque en la mano y la frase en un aviso (las preguntas se piden entonces, no viajan con la sesión)
+  ✓ si el dedo se va (a desplazar la página), nada; y al soltar tras la explicación el ejercicio no se pliega (el toque corto sigue siendo suyo)
+  ✓ el dedo quieto no selecciona el texto ni saca el menú del sistema
+Los estilos
+  ✓ serie.css: solo ASCII, sin colores, tamaños de letra, capas ni sombras a mano
+  ✓ y va con los demás estilos de la app
+
+41 correctas, 0 fallidas

@@ -1,0 +1,62 @@
+El reloj (R28 y R29, como la base)
+  ✓ la primera, a los 28 días del plan; tras «bien», 28 días después de esa revisión
+  ✓ tras «simplificar» o «faltan datos», 14
+  ✓ con un plan nuevo después de esa revisión, 28 desde el plan
+  ✓ revisionNutricion espera con el mismo reloj (y dice cuántos días faltan)
+
+La fuerza como señal (R32)
+  ✓ dos ejercicios que bajan un 3 % cada semana, tres semanas seguidas: caen
+  ✓ con un ejercicio solo, no se sabe: no
+  ✓ si de media no bajan (uno baja y otro sube), no
+  ✓ sin las cuatro semanas, no
+  ✓ la semana en curso no cuenta (aún no ha acabado)
+
+Las bajadas seguidas (R33)
+  ✓ tres bajadas (un «simplificar» en medio no corta la cuenta)
+  ✓ un «bien» en medio, sí
+  ✓ rehacer el cuestionario empieza de cero (solo cuentan las de después)
+  ✓ «profesional» no cuenta como bajada ni corta
+
+Quién no tiene revisión (R36)
+  ✓ con antecedente de TCA o el SCOFF positivo, no hay revisión
+  ✓ con un «sí» en el SCOFF, o sin cuestionario, sí
+
+Lo que necesita, de lo que ya carga la app
+  ✓ su plan con su objetivo, su peso de referencia (68.1: IMC de 27 y cintura de más de la mitad de su altura), su mantenimiento y sus cinturas
+  ✓ un plan que no es del motor: nada
+  ✓ a los 28 días, con buena adherencia, a −0,2 % y la cintura sin bajar: baja -100 kcal (la proteína igual)
+  ✓ con una revisión de hace 10 días: aún no toca
+  ✓ con lo que apunta, su gasto real si sale más alto (2570): el suelo del 25 %, desde ahí
+
+Lo que manda a la base
+  ✓ una bajada: el tipo, el plan nuevo, su ritmo, su cintura y el porqué (la suya, sin atleta)
+  ✓ «bien»: sin plan nuevo
+  ✓ sin la 106: { falta106 }
+
+La demo la guarda como la base (reloj, tipos y topes)
+  ✓ un tipo que no existe: no
+  ✓ antes de los 28 días: null
+  ✓ «simplificar»: al historial, sin tocar el plan
+  ✓ la siguiente, a los 14 días
+  ✓ tras «faltan datos», otros 14 (a los 13, no)
+  ✓ (sus 28 días, con buena adherencia)
+  ✓ baja con más kcal o sube con menos: no
+  ✓ un ritmo imposible: no
+  ✓ con buena adherencia, la bajada: plan nuevo y su revisión apuntando a él
+  ✓ y la siguiente, a los 28 días del cambio
+
+Los textos de cada revisión
+  ✓ una bajada: «Tu plan baja a 1651 kcal», sus cifras y la siguiente (lun 27 abr)
+  ✓ «simplificar»: sin tocar las kcal, y la siguiente en 2 semanas
+  ✓ manteniendo: «buscábamos mantenerlo»
+  ✓ con el peso quieto: «sin cambios» y «tu peso no se mueve» (no «subes un 0 %»)
+  ✓ su línea en «Tus revisiones»
+  ✓ en Hoy, la última una semana (o hasta «Entendido»)
+  ✓ sus pesadas de esta semana; la cintura, cada 2 semanas
+
+Lo de alrededor
+  ✓ los estilos de la tarjeta, de la siguiente y de «Tus revisiones»
+  ✓ la pantalla: sin revisión con TCA o SCOFF, una vez al día, la Puesta a punto si lo tiene que mirar un profesional
+  ✓ sus revisiones, en la copia completa y en «Descargar mis datos» (v0.254: con la medicación detrás; v0.255, y las pruebas)
+
+43 correctas, 0 fallidas

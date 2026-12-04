@@ -1,0 +1,24 @@
+La barra de lectura (271)
+  ✓ los minutos: unas 200 palabras por minuto, como poco uno (sin texto, nada)
+  ✓ lo leído: nada mientras el texto no ha subido; la mitad, a medio recorrido; todo al llegar su final al último cuarto de la pantalla
+  ✓ si debajo no hay bastante página, leído al llegar abajo del todo (o si cabe entero)
+  ✓ sin texto, nada
+  ✓ lo que dice: «Te quedan 3 min», «Te queda 1 min», «Leído»
+
+Cada pieza, en su sitio
+  ✓ (271, 272) las guías: la barra de lectura y el modo lectura
+  ✓ (271) y la revisión semanal, con su barra
+  ✓ (273) al acabar: «Guía leída» y, en «Aprende», la siguiente
+  ✓ y en la lista, las leídas con su «Leída» (en el móvil, solo su clave)
+  ✓ la barra sigue al desplazamiento (una vez por imagen y sin frenarlo); nada que se mueva solo
+  ✓ (269) el primer día: la silueta del tonelaje y tu primera semana dibujada (en la fuerza se queda la ilustración de su vacío)
+  ✓ (270) la vitrina, con los marcos de tus primeros récords
+  ✓ la primera semana dibujada, solo a quien aún no ha acabado ninguna (no a quien vuelve de un parón)
+
+La hoja de estilos (lo de esta vuelta, en vista-b.css)
+  ✓ solo ASCII
+  ✓ nada se mueve solo (la barra va con el desplazamiento)
+  ✓ colores y letras, por fichas
+  ✓ con «reducir transparencia» y «más contraste»
+
+17 correctas, 0 fallidas

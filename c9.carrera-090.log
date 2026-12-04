@@ -1,0 +1,16 @@
+El atleta apunta su resultado
+  ✓ Ana apunta 48:30 en la carrera de ayer, con su nota (lo demás de la carrera no cambia)
+  ✓ de una carrera que aún no ha llegado, no
+  ✓ de una de hace más de 60 días, no
+  ✓ de la carrera de otro, no
+  ✓ un tiempo mal escrito o imposible, no
+  ✓ y cambiar la carrera a mano sigue sin poder (solo el resultado, con la función)
+  ✓ con el tiempo vacío, lo quita (y su nota)
+
+El coach
+  ✓ el coach lo apunta en cualquiera, también de hace más de 60 días
+
+Sin la 090
+  ✓ la app lo nota y no se rompe
+
+9 comprobaciones correctas, 0 fallos

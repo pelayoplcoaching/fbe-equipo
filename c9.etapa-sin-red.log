@@ -1,0 +1,15 @@
+La etapa del día sin conexión
+  ✓ sin red no falla (devuelve null, como antes)
+  ✓ se queda la mejor del día en el móvil (510 m)
+  ✓ sin red todavía, se sigue guardando
+  ✓ al volver la red, se manda
+  ✓ con sus metros y sus estrellas (una sola vez)
+  ✓ y ya no queda nada pendiente
+
+De otro día, no
+  ✓ una etapa de otro día se tira sin mandarla
+
+Con red, como siempre
+  ✓ se manda al momento y no se guarda nada
+
+8 correctas, 0 fallidas

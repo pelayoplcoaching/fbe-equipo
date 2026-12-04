@@ -1,0 +1,43 @@
+La 100
+  ✓ sin sesión no se llama a nada ni se lee la tabla; la del disparador no la llama nadie; la tabla, con seguridad por filas; la base queda en la 100
+
+Su pregunta para el directo
+  ✓ de entrada, ninguna
+  ✓ Ana manda su pregunta: queda guardada, sin respuesta
+  ✓ la hora la pone la base (no vale mandarla desde fuera)
+  ✓ a nombre de otra persona, no
+  ✓ ni contestársela ni hacerla pública ella
+  ✓ solo los tipos previstos: nada de salud en esta tabla («molestia» no entra)
+  ✓ como mucho 600 caracteres
+  ✓ una vez mandada no se cambia (se quita y se manda otra)
+  ✓ a la sexta del mes: «Ya has mandado cinco preguntas este mes: las siguientes, el mes que vi»
+  ✓ el tope es de las preguntas: otra nota («¿Cómo vamos?») sí entra
+  ✓ Berta no ve las de Ana
+  ✓ quien lleva seguimiento no manda preguntas para el directo (tiene su chat) ni ve las públicas
+
+Pelayo las ve juntas, contesta y las saca en «Respuestas»
+  ✓ las ve todas, con quién pregunta
+  ✓ para hacerla pública hace falta la pregunta escrita por él (sin ella, la base no deja)
+  ✓ Ana ve la pública: la pregunta escrita por Pelayo y su respuesta, sin quién la hizo ni lo que escribió
+  ✓ y en «Tus preguntas», la respuesta a la suya (que no es pública)
+  ✓ quita una sin contestar; la contestada se queda
+  ✓ si Pelayo borra su respuesta, deja de ser pública
+
+El reto de la semana: solo cifras
+  ✓ con menos de cinco con semana, nada
+  ✓ (cinco con semana: ya hay cifras)
+  ✓ cuántos tienen semana, cuántos han entrenado y cuántos la han completado ({"con":6,"lunes":"2026-11-30","completas":2,"entrenando":4}): solo cifras, sin nombres
+  ✓ quien lleva seguimiento no las ve
+
+Los avisos llevan a su explicación
+  ✓ crear_recordatorios es la de la 099 con los once avisos de FBE Esencial llevando a «#hoy/<aviso>» y dos más al final (las agujetas y «hoy toca» a su hora)
+  ✓ el del coach (un visto bueno por confirmar) sigue yendo a Atletas
+  ✓ un aviso puede llevar a «#hoy/<aviso>» (minúsculas y guion bajo, de 2 a 20), y a nada más raro
+  ✓ antes de su hora de la mañana, nada
+  ✓ la mañana siguiente a su primera sesión: «¿Qué tal las agujetas?», una vez, que lleva a su tarjeta (a Berta, que la hizo hace cinco días, no)
+  ✓ y al día siguiente no se repite
+  ✓ dos horas antes de su hora de siempre, nada
+  ✓ a quien suele entrenar por la tarde (Ana, sobre las 18:30): «En un rato, tu sesión», una vez, un rato antes; a Berta, que entrena a las 7:30, no (ya tiene el de la mañana)
+  ✓ y si ya ha entrenado, calla
+
+32 comprobaciones correctas, 0 fallos

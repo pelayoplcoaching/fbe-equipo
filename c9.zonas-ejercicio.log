@@ -1,0 +1,45 @@
+Las zonas de cada ejercicio (M8)
+  ✓ sentadilla con barra: rodilla y cadera mucho; zona lumbar y tobillo, algo
+  ✓ barra baja: además hombro, codo y espalda alta (cómo se sujeta la barra)
+  ✓ una goblet con talones elevados es sentadilla, no gemelo
+  ✓ gemelo: tobillo y pie; de pie en máquina, algo de zona lumbar
+  ✓ el peso muerto convencional carga algo la rodilla; el rumano, no
+  ✓ el nórdico inverso es de cuádriceps; el curl nórdico, de isquios
+  ✓ «pecho en máquina» no confunde un jalón ni un remo con un press
+  ✓ las inclinaciones laterales no son elevaciones laterales
+  ✓ press militar de pie: algo de zona lumbar; sentado o en máquina, no
+  ✓ en el suelo, menos hombro; con agarre cerrado, más codo
+  ✓ el remo inclinado sin apoyo carga mucho la zona lumbar; con el pecho apoyado, nada
+  ✓ la postura: de rodillas, algo de rodilla; en cuadrupedia, también las muñecas
+  ✓ curl inverso: mucha muñeca; bayesian: el hombro estirado
+  ✓ sin patrón en el nombre, por sus grupos: el principal, su zona; los secundarios, 1
+  ✓ sin nada, ninguna zona; «otra» nunca
+  ✓ cada patrón: id único, nombre, por qué y pesos de 1 o 2
+  ✓ las expresiones regulares, solo ASCII (con una tilde dentro, la compilación falla)
+  ✓ las alternativas, de la que menos carga la rodilla a la que más (a igualdad, en su orden)
+
+En la sesión (M3, M4, M5 y el rojo de M7)
+  ✓ antes de la sesión (M3): pregunta por la rodilla porque la sentadilla la carga mucho (el hip thrust, solo algo: no cuenta); «otra» y las cerradas, no
+  ✓ durante (M4): hasta 3 sigue; con 4 justo, sin subir; si pasa de 4 o sube 2 o más desde el principio, baja o cambia
+  ✓ con su texto en cada caso
+  ✓ peor a la mañana siguiente (M5): 2 puntos o más por encima de antes de entrenar
+  ✓ esta mañana: «¿cómo amaneció tu rodilla?», con cómo estaba antes de entrenar
+  ✓ una vez contestada, no; ni si la sesión no fue ayer
+  ✓ la siguiente sesión que carga la rodilla: una serie menos y un 10 % menos en la sentadilla
+  ✓ si solo subió un punto, nada
+  ✓ si ya hizo otra sesión que la carga después de esa mañana, el ajuste ya pasó
+  ✓ un 10 % menos, al salto más cercano de 2,5 kg (como el motor) y siempre por debajo
+  ✓ la pauta ajustada: una serie menos (nunca menos de una) y su carga
+  ✓ con series detalladas, quita la última y baja cada una
+  ✓ en rojo (M7): el press banca pasa al floor press, que carga menos el hombro
+  ✓ la alternativa que menos carga esa zona; si ninguna la carga menos (prensa → leg extensions), ninguna
+  ✓ solo entre ejercicios que se miden igual (la plancha va por tiempo)
+
+En la semana (M6 y el ámbar de M7)
+  ✓ en ámbar no suben los que cargan la rodilla, mucho o algo (sentadilla y hip thrust); el press banca, sí
+  ✓ si mejora dos semanas seguidas, vuelve a progresar aunque siga en ámbar (M6)
+  ✓ si va a peor de una semana a otra, no progresa aunque esté en verde (M6)
+  ✓ la frase de la nota de la semana
+  ✓ y la del «¿Por qué?» de cada ejercicio
+
+38 correctas, 0 fallidas

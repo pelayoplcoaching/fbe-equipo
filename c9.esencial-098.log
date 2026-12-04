@@ -1,0 +1,35 @@
+La 098
+  ✓ crear_recordatorios empieza exactamente como la de la 097 y añade sus tres bloques al final
+  ✓ las tres columnas en semanas (y se puede repetir)
+  ✓ sin sesión no se puede llamar; la de correr el plan, nadie desde fuera
+  ✓ Rosa: sus cuatro semanas desde este lunes, sin nada elegido
+
+La pausa («Esta semana no puedo») y «Volver ya»
+  ✓ pausa: sus cuatro semanas (y su plan) se corren una; queda apuntado en la primera
+  ✓ y la sesión que tenía día, una semana después
+  ✓ en pausa ya no hay semana en curso que cerrar
+  ✓ «Volver ya»: todo donde estaba
+  ✓ sin pausa, nada que reanudar
+
+Pasar o repetir
+  ✓ ella, solo el domingo
+  ✓ y solo pasar, repetir, pausa o reanudar
+  ✓ la semana de otra, no
+  ✓ y a mano no puede apuntarlo en su semana
+  ✓ quien lleva seguimiento, tampoco
+  ✓ repetir: como la pausa, y cuenta como repetida (solo esa semana)
+  ✓ pasar: se apunta en su semana y nada se mueve
+  ✓ una semana repetida dos veces ya no se repite
+  ✓ con la semana completa, nada que cerrar
+  ✓ el panel del coach: quién ha repetido y quién ha pasado esta semana
+
+Los avisos del cierre
+  ✓ el domingo antes de las 21:00, nada
+  ✓ a las 21:00: la pregunta, solo a Dani (Elena ya eligió, Berta la tiene completa, Rosa la repite y no tiene avisos), una sola vez
+  ✓ y aún no se ha cerrado nada
+  ✓ a las 23:30 sin elegir: se pasa a la siguiente (apuntado en su semana) y se le dice, una vez; lo de Elena no se toca
+  ✓ quien no tiene los avisos activados: se cierra igual, sin aviso
+  ✓ el lunes antes de su hora, nada
+  ✓ el lunes a su hora, sin semana nueva aún: «Empieza tu semana», solo a quien le falta (Elena y Berta tienen la suya publicada)
+
+26 correctas, 0 fallidas

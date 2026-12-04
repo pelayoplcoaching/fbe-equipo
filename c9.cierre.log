@@ -1,0 +1,46 @@
+La lógica pura
+  ✓ la duración, de la primera a la última serie (más 5); con una sola, nada
+  ✓ el esfuerzo medio de las series
+  ✓ cada esfuerzo tiene su frase
+  ✓ la sesión cerrada por la app: qué y cuándo; con el esfuerzo ya estimado, otra frase
+  ✓ de hace más de 3 días (o no cerrada sola), no se pide
+  ✓ sugeridos según el objetivo (perder grasa → verdura) y sin los que ya tiene
+  ✓ con músculo y una molestia: proteína y movilidad
+  ✓ sin cuestionario, tres de base; todos de un tipo que la base admite
+  ✓ el mensaje de repaso, con sus datos
+  ✓ con todo hecho, la enhorabuena
+  ✓ pedírselo: un mensaje por aviso (el de programar es del coach)
+  ✓ los chips del chat: sesiones, esfuerzo alto, peso, sin check-in, vídeo
+  ✓ con el check-in de la semana, el tic
+  ✓ la semana de un vistazo en el check-in
+  ✓ igual que la semana pasada: escalas y números, no la nota ni el peso
+  ✓ los vídeos que llevan 3 días o más sin revisar
+  ✓ alertas del panel: sesión abierta y peso sin apuntar
+  ✓ guardar como…: los mensajes en orden, en texto plano, sin los borrados
+
+La migración 054 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+  ✓ las columnas nuevas: sesiones.cerrada_sola_en, bloques.objetivo_logrado, habitos.origen
+  ✓ el coach ve las dos sesiones con series y sin terminar (hechas y pautadas bien contadas)
+  ✓ Ana solo ve la suya
+  ✓ y pidiendo la de Bea, nada
+  ✓ crear_recordatorios solo lo llama el servidor
+  ✓ la de Ana se cierra sola (RPE medio 8, 40 min + 5, fecha de la última serie); la de Bea, a medias, sigue abierta
+  ✓ y Ana recibe el aviso para decir cómo fue
+  ✓ repetirlo no la cierra ni avisa dos veces
+  ✓ Ana: su semana (sesión cerrada, 4 series, 1,6 t, peso y su cambio en 4 semanas)
+  ✓ la de Bea, para Ana, nada
+  ✓ una cuenta sin ficha no ve la semana de nadie
+  ✓ ni el coach con la verificación en dos pasos pendiente
+  ✓ el atleta no quita (ni pone) la marca de «cerrada sola»
+  ✓ el coach ve la de Bea: nada hecho, una sesión abierta, sin peso, y los mensajes sin leer
+  ✓ Ana activa un hábito sugerido: queda con origen «sugerido»
+  ✓ ni repetido ni de un tipo que no existe
+  ✓ como mucho cinco activos
+  ✓ el coach no activa sugeridos (los pone él, con origen coach)
+  ✓ al coach: un vídeo (el de 5 días) espera; el de ayer aún no cuenta
+  ✓ por la tarde no se repite (una vez al día)
+  ✓ el objetivo logrado del bloque, puesto por el coach, lo ve el atleta
+  ✓ pero no lo cambia
+
+41 comprobaciones bien, 0 mal

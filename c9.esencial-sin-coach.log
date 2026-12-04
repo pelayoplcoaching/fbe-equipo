@@ -1,0 +1,55 @@
+Quién va por su cuenta
+  ✓ por su cuenta: solo con esa modalidad
+  ✓ quién lee lo suyo: Pelayo; con seguimiento, «tu coach»
+
+Los textos de la lógica común
+  ✓ cada frase que se cambia sigue existiendo en la lógica
+  ✓ y lo que se pone en su lugar no habla de «coach»
+  ✓ solo para quien va por su cuenta (y sin romperse con nada)
+  ✓ «Tu día»: el cuestionario pendiente y el check-in enviado, sin «tu coach»
+  ✓ «Voy justo»: sin «cuéntaselo a tu coach»
+  ✓ «Hoy, por cómo estás»: «si algo duele, para»
+  ✓ los apuntes de Pelayo, a su nombre
+
+Los avisos al móvil
+  ✓ con coach, los de siempre
+  ✓ sin coach: fuera las respuestas del coach y sus tareas
+  ✓ sin coach: ningún nombre ni explicación habla de «coach»
+  ✓ cada tipo es uno de los de siempre, con su nombre y su explicación
+  ✓ la semana se la prepara la app y los avisos son de Pelayo
+  ✓ las preferencias guardadas siguen valiendo (los tipos no cambian en la base)
+
+Medallas y perfil
+  ✓ sin coach: fuera las medallas que dependen de un coach
+  ✓ la de los vídeos de técnica: solo con coach
+  ✓ ninguna medalla de quien va por su cuenta habla de «coach»
+  ✓ completar el perfil: sin «Cómo te gusta que te entrenen»
+  ✓ ningún hueco del perfil habla de «coach»
+  ✓ y sin entrenamiento, los mismos o menos
+
+Tu privacidad, de un vistazo
+  ✓ en versión FBE Esencial, sin «coach»
+  ✓ con seguimiento, como siempre (lo que ve tu coach)
+  ✓ y dice quién lo ve: Pelayo
+
+Las guías
+  ✓ las guías que solo valen con coach (la bienvenida y el manual) están marcadas
+
+Tras el check-in
+  ✓ siempre: dónde queda, que la app lo usa y que nadie lo contesta
+  ✓ con la energía o la recuperación en 2 o menos: se lo dice (el motor no añade series: frenos.checkinBajo)
+  ✓ sin contestar no cuenta como bajo
+  ✓ una molestia moderada o grave se dice; una leve, no
+  ✓ cada línea, con su icono y su texto, sin «coach»
+
+Qué hacer con una molestia
+  ✓ sin molestias o solo leves: nada
+  ✓ moderada: solo las zonas de 2 o más, en minúsculas
+  ✓ grave si alguna lo es; las zonas, unidas con «y»
+  ✓ moderada: la regla del semáforo con el margen de Pelayo (v0.256: hasta 3 sobre 10, el semáforo admite hasta 5; la mañana siguiente, de semana en semana) y cambiar el ejercicio
+  ✓ grave: que te la vean antes de seguir (sin la regla del semáforo)
+  ✓ en las dos, las señales para consultar; sin «coach»
+  ✓ una zona sin nombre no rompe nada; «Otra zona», tal cual
+  ✓ el enlace al semáforo del dolor de la web
+
+38 correctas, 0 fallidas

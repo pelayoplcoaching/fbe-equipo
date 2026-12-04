@@ -1,0 +1,71 @@
+Las respuestas
+  ✓ 53 respuestas, cada una con su clave, sin repetir
+  ✓ nueve temas (con «Antes de empezar», v0.248), y en cada uno al menos cuatro respuestas
+  ✓ preguntas cortas y respuestas de un párrafo
+  ✓ el peso de un día no dice nada: la tendencia
+  ✓ ninguna habla de «tu coach»: quien va por su cuenta no tiene
+  ✓ ni de RIR o RPE: se dice «te sobran»
+  ✓ los enlaces a la web, a páginas suyas
+  ✓ lo que una respuesta puede abrir: algo que la app sabe hacer
+  ✓ de salud solo sale lo ya aprobado (agujetas, dolor, enfermedad, molestia-checkin)
+  ✓ y «¿Y si me duele algo?» conserva las señales para parar y que la app no valora el dolor
+
+Lo apagado hasta que Pelayo lo vea
+  ✓ lo apagado (26/11: Pelayo encendió 25; quedan las dos que sustituye el motor de molestias, las tres reglas nuevas del día a día y, v0.260, las siete de la constancia); la vista previa lo enciende
+  ✓ las 4 respuestas de salud nuevas salen (encendidas el 26/11), sin la marca de pendiente
+  ✓ y se llega a ellas por su clave
+  ✓ (v0.251) con el directo oculto, las dudas del directo hechas públicas no entran
+  ✓ con «El directo de dudas» encendido, entran en su tema (y las que no tienen pregunta escrita, no)
+  ✓ las cinco lecciones que saltan cuando toca, escritas y con su momento
+  ✓ el check-in contesta a lo que no tenía respuesta (poco sueño y poca motivación): escrito, y apagado
+
+Nada apunta a una respuesta que no existe
+  ✓ las cinco dudas de cada ejercicio
+  ✓ el «¿Dudas?» de cada pantalla
+  ✓ «¿Qué necesitas?»: dieciséis cosas (v0.247; v0.254, su medicación y más herramientas; v0.255, sus pruebas), cada una con su respuesta o con lo que abre
+  ✓ sin plan y sin la migración 100: «Me voy de viaje» (su respuesta de siempre), «Me duele algo» y (v0.254) «Más herramientas»
+  ✓ sin plan, con la 100: además su objetivo (el viaje, con fechas); la pregunta para el directo, oculta (v0.251)
+  ✓ con plan y sin la 100: lo que no guarda notas (y, encendido el 26/11, «Estoy enfermo»)
+  ✓ con todo: trece (con «Estoy enfermo» y la semana suave; ni el directo, que está oculto)
+  ✓ (v0.254) «Mi medicación y el ejercicio», solo a quien dijo que toma medicación a diario (con plan o sin él)
+  ✓ (v0.255) «Mis pruebas», solo con la 108 (donde se guardan; con plan o sin él)
+  ✓ con la vista previa, también «Estoy enfermo» y «Necesito una semana suave» (esta, solo con la 100); el directo, tampoco ahí: no espera visto bueno
+
+(v0.251) El directo de dudas, oculto (FBE Esencial no tiene directos), pero en el código
+  ✓ de serie, apagado: «¿Hablo con Pelayo?» y «No sé si lo hago bien» no lo nombran ni llevan a él (y no es de lo que espera su visto bueno)
+  ✓ si Pelayo lo enciende en su panel: vuelve «Preguntar a Pelayo» (con la tabla de notas) y los textos de antes, que llevan a la pregunta
+  ✓ y apagado otra vez, se oculta
+  ✓ y el directo de un recurso (el de FBE Equipo), fuera del Hoy de FBE Esencial salvo con el directo encendido
+  ✓ cada aviso de FBE Esencial tiene qué abrir
+  ✓ los iconos existen
+
+El buscador
+  ✓ encuentra sin tildes ni mayúsculas, primero lo que está en la pregunta
+  ✓ por una palabra de la respuesta; sin nada, nada
+  ✓ también lo de su suscripción
+
+Las palabras, su plan y su camino
+  ✓ las palabras que se explican al tocarlas
+  ✓ «Tu plan, explicado»: cómo progresa y qué pasa cada domingo, cada cuatro y cada doce semanas
+  ✓ su camino, si empezó de cero: en la semana 6 está en «la app te prepara cada semana», con lo anterior hecho
+  ✓ y si ya entrenaba: cuatro tramos, desde «coger el pulso a tu rutina»
+
+Las pantallas
+  ✓ cada clase de ayuda.css está escrita tal cual en su pantalla (así sus estilos van con su trozo)
+  ✓ y las del atleta y las del coach no se mezclan
+  ✓ ayuda.css, solo ASCII
+  ✓ la ayuda no arrastra el trozo de Esencial (lo pide solo si hace falta)
+  ✓ en Hoy, todo lo de FBE Esencial entra por una sola pieza perezosa
+  ✓ AyudaEjercicio, perezosa y puesta en Sesion.jsx
+  ✓ TrasLaSesion, perezosa y puesta en Sesion.jsx
+  ✓ LoDeHoy, perezosa y puesta en Portada.jsx
+  ✓ TarjetaRevision, perezosa y puesta en Esencial.jsx
+  ✓ QueNecesitas, perezosa y puesta en Esencial.jsx
+  ✓ Dudas, perezosa y puesta en Esencial.jsx
+  ✓ TodasLasRespuestas, perezosa y puesta en Esencial.jsx
+  ✓ y solo para quien va por su cuenta
+  ✓ un aviso puede llevar a «#hoy/<clave>»: la app va a Hoy y la ayuda abre lo que anuncia
+  ✓ el service worker y la app admiten la misma forma de «#hoy/<clave>»
+  ✓ cada clave de aviso pasa por el service worker; lo que no tiene esa forma, no
+
+56 comprobaciones correctas, 0 fallos

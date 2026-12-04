@@ -1,0 +1,21 @@
+crear_recordatorios de la 111: la de la 106 con un bloque más
+  ✓ empieza exactamente como la de la 106 y añade su bloque al final, a prueba de fallos
+
+El plan B y el plan mínimo
+  ✓ constancia_111(): la base ya guarda lo de la constancia
+  ✓ guarda su plan B (su hora y qué hace si un día no puede)
+  ✓ el nuevo sustituye al anterior (uno solo)
+  ✓ una hora que no vale no entra
+  ✓ el plan mínimo: del lunes de esta semana al domingo de la siguiente
+  ✓ más de dos semanas no entra
+  ✓ y la app los lee (su plan B y su plan mínimo)
+  ✓ «Volver a mi plan»: se acorta hasta ayer (o se quita si aún no había empezado)
+
+El aviso de constancia (C4)
+  ✓ apagado («Los avisos de constancia» sin encender): nada
+  ✓ encendido, a mediodía nada: va a su hora (la de su plan B, la tarde: las 18:00)
+  ✓ a su hora, «Tu semana sigue en pie», una sola vez por cada vez que se le pasan dos
+  ✓ si ha entrenado desde entonces, nada
+  ✓ con 3 avisos de constancia en los últimos 7 días, ninguno más
+
+14 comprobaciones correctas, 0 fallos

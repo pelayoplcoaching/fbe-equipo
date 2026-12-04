@@ -1,0 +1,40 @@
+La biblioteca, con los nombres de la guía
+  ✓ cuatro renombrados (el mismo ejercicio, su historial no cambia), «Sentadilla a un banco» nueva y el curl, igual
+  ✓ cada uno con la alternativa de la guía, la primera
+  ✓ la plancha (y la lateral) van por tiempo; la de toques de hombro, no
+
+La plantilla «Primeras 4 semanas», igual que la guía
+  ✓ una plantilla de 4 semanas, la cuarta con las marcas y la nota de cada semana
+  ✓ cada pauta, igual que la guía (40 de 40)
+  ✓ repetir la migración no la duplica
+
+El alta y su plan
+  ✓ el coach la da de alta: por su cuenta, con su lunes de inicio y su código
+  ✓ la fecha de inicio, un lunes
+  ✓ el atleta no pide el plan de otro
+  ✓ ni cambia su modalidad a mano
+  ✓ nunca ha entrenado: «Primeras 4 semanas», desde su lunes (2026-12-14), publicada y con la semana de marcas
+  ✓ con sus 40 pautas
+  ✓ pedirlo otra vez devuelve el mismo plan
+
+El cribado y el visto bueno
+  ✓ con el cribado que no sale limpio, sin plan hasta el visto bueno
+  ✓ marca que ya tiene el visto bueno
+  ✓ el coach lo confirma y empieza el próximo lunes (sin tanda: 2026-12-07)
+  ✓ a quien lleva seguimiento, nada
+
+Quien ya entrena
+  ✓ con experiencia, la de sus días y su material (2 días · Full body · B · Máquinas y mancuernas)
+  ✓ y entra como cualquiera
+
+La serie confirmada (los frenos)
+  ✓ el atleta confirma su serie
+
+La misma plantilla en la app y en la base
+  ✓ plantillaEsencial() da lo mismo que la base en 1050 de 1050 casos
+
+Sin la 091
+  ✓ la app lo nota y no se rompe
+  ✓ (fin)
+
+23 comprobaciones correctas, 0 fallos

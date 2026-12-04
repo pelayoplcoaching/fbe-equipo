@@ -1,0 +1,61 @@
+El código de barras
+  ✓ un EAN-13 de verdad vale
+  ✓ otro EAN-13 vale
+  ✓ un EAN-8 vale
+  ✓ un UPC-A (12) vale
+  ✓ con el dígito de control mal, no
+  ✓ corto, con letras o vacío, no
+  ✓ fuera espacios y guiones
+  ✓ los códigos de la demo son válidos
+  ✓ la dirección del producto
+  ✓ la búsqueda va codificada y en JSON
+Lo que devuelve Open Food Facts
+  ✓ el nombre en español y la primera marca
+  ✓ los valores por 100 g, redondeados
+  ✓ la ración, la unidad y la foto
+  ✓ solo en kJ: se pasa a kcal (2092 kJ = 500 kcal)
+  ✓ solo por ración: se pasa a 100 g
+  ✓ los líquidos van en ml
+  ✓ sin kcal ni proteína, no sirve
+  ✓ valores imposibles, fuera
+  ✓ una foto que no es de Open Food Facts, fuera
+  ✓ sin nombre, uno genérico
+  ✓ el nombre, con un tope
+  ✓ no está: null
+  ✓ está: el producto
+  ✓ la búsqueda: sin repetidos y sin los que no traen datos
+  ✓ una búsqueda rara, vacía
+Lo que suman los gramos
+  ✓ 125 g de yogur
+  ✓ cantidades imposibles, nada
+  ✓ lo que no trae, sigue vacío
+  ✓ propone la ración o, si no, 100
+  ✓ suma solo a los campos que se ven, en enteros
+  ✓ quitar resta (y nunca baja de 0)
+  ✓ el total de lo sumado
+  ✓ la línea de lo sumado
+  ✓ la línea por 100 g
+  ✓ en ml, por 100 ml
+Los recientes
+  ✓ el más nuevo primero, con su cantidad, y como mucho 12
+  ✓ sin repetir: el que vuelve sube arriba
+  ✓ lo leído del móvil, revisado
+  ✓ sin fotos (se ven sin red)
+La demo, sin red
+  ✓ por código
+  ✓ un código que no está: null
+  ✓ un código mal: avisa
+  ✓ por nombre (y con una letra, nada)
+El lector de códigos de barras (con un código dibujado)
+  ✓ lee 8410188012092
+  ✓ lee 5449000000996
+  ✓ lee 2000000000039
+  ✓ sin código: null (sin romperse)
+Lo que lleva la app
+  ✓ la política de seguridad deja hablar con Open Food Facts
+  ✓ «Apuntar la nutrición» tiene el botón
+  ✓ el lector se carga aparte, solo al abrir la cámara
+  ✓ cita a Open Food Facts y apaga la cámara al salir
+  ✓ la licencia de ZXing va con la app
+
+52 comprobaciones bien, 0 mal

@@ -1,0 +1,16 @@
+Abrir una sesión
+  ✓ la demo tiene sesiones de Ana (12)
+  ✓ una sesión ya hecha: 4 esperas seguidas a la base (antes, 7)
+  ✓ una sesión ya hecha: lo mismo que pidiéndolo todo sin prisa (6 ejercicios, «la última vez» de 7)
+  ✓ la siguiente, sin hacer: 4 esperas seguidas a la base (antes, 7)
+  ✓ la siguiente, sin hacer: lo mismo que pidiéndolo todo sin prisa (6 ejercicios, «la última vez» de 6)
+  ✓ una sesión que no existe: «No se encuentra la sesión.», sin errores sin recoger (0)
+
+Lo que pide Hoy al abrir
+  ✓ la racha y la constancia: 3 esperas seguidas (antes, 5) y lo mismo de siempre
+  ✓ los informes de bloque: 4 esperas seguidas (antes, 6) y lo mismo de siempre
+  ✓ los logros: 3 esperas seguidas (antes, 5) y lo mismo de siempre
+  ✓ los resúmenes de las últimas semanas: 3 esperas seguidas (antes, 5) y lo mismo de siempre
+  ✓ «Tu día»: 2 esperas seguidas (antes, 3) y lo mismo de siempre
+
+11 correctas, 0 fallidas

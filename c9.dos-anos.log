@@ -1,0 +1,16 @@
+Dos años de entrenos (7913 series de Ana)
+  ✓ la atleta de prueba tiene dos años de historial (7913 series)
+  ✓ la atleta: su historial entero (7913 series) en 246 ms
+  ✓ la atleta: Progreso en 48 ms
+  ✓ la atleta: sus logros en 8 ms
+  ✓ la atleta: su vitrina en 18 ms
+  ✓ la atleta: sus entrenos en 18 ms
+  ✓ los récords de toda su historia, sesión a sesión (17 récords de 18 ejercicios)
+  ✓ el coach: el historial de Ana (7913 series) en 224 ms
+  ✓ el coach: la lista de atletas en 172 ms
+  ✓ el coach: la cabecera de su ficha en 8 ms
+  ✓ el coach: Revisar en 287 ms
+  ✓ el coach: la Revisión semanal en 11 ms
+  ✓ el coach: su Actividad en 43 ms
+
+13 correctas, 0 fallidas
