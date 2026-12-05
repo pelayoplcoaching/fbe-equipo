@@ -104,7 +104,7 @@ export function TarjetaReferencia({ r, alAceptar, alRechazar }) {
       <Arte id="esencial-serie-referencia" tamanos="(min-width: 640px) 520px, 88vw" />
       {/* (5/12/2026, belleza 6.10 y 6.11) su diana y la franja del acento; la imagen, más baja */}
       <strong class="fb6-ref-t"><Icono n="diana" />{TITULO_REFERENCIA}</strong>
-      {r.coach ? <FotoYTexto texto={textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: true })} /> : <span>{textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: false })}</span>}
+      {(() => { const txt = textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: !!r.coach }); return r.coach ? <FotoYTexto texto={txt} /> : <span>{txt}</span>; })()}
       <span class="peq secundario">{PARA_QUE_REFERENCIA}</span>
       <div class="fila-envolver">
         <button type="button" class="btn btn-peq btn-primario" onClick={alAceptar}>Vale</button>
