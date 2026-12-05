@@ -547,6 +547,7 @@ habito-coach-cifras: estilos.css progreso-visual.css
 habitos-hoy: estilos.css estrecho.css
 hace-un-ano: imagenes.css personal.css
 hay-descanso: ambas-b.css estilos.css
+he-faltan: capitulos.css comunidad-medida.css
 he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: comunidad-medida.css diseno.css estilos.css
@@ -582,7 +583,7 @@ hito-chispas: belleza.css imagenes.css
 hito-cuerpo: estilos.css imagenes.css
 hito-fondo: belleza.css imagenes.css visual.css
 hito-pantalla: color-capa.css estilos.css imagenes.css
-hitos-lista: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
+hitos-lista: capitulos.css comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 hoja: apuntes.css diseno.css
 hoja-acciones: diseno.css estilos.css
 hoja-bajada: ambas-d.css capitulos.css
@@ -1063,7 +1064,7 @@ ses-aro-a: momentos.css serie.css
 sesion-cab-num: diseno.css estilos.css
 sesion-vista: belleza-a.css diseno.css estilos.css momentos.css serie.css sistema.css
 si: ambas-h.css apuntes.css comunidad-medida.css diseno.css estilos.css personal.css progreso-visual-2.css
-siguiente: comunidad-medida.css diseno.css estilos.css serie.css
+siguiente: capitulos.css comunidad-medida.css diseno.css estilos.css serie.css
 sil: belleza.css diseno.css estilos.css pulido.css
 sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2.css
 sin-red: diseno.css estilos.css
