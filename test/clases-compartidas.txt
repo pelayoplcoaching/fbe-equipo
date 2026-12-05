@@ -476,6 +476,7 @@ fila: diseno.css equipo-belleza.css estilos.css personal.css visual.css
 fila-biblioteca: capitulos.css diseno.css estilos.css
 fila-boton: diseno.css equipo-belleza.css estilos.css personal.css vista-c.css
 fila-botones: estilos.css momentos.css
+fila-campos: capitulos.css estilos.css
 fila-dia: ambas-h.css dia.css diseno.css estilos.css pulido.css
 fila-entre: estilos.css personal.css
 fila-envolver: capitulos.css color-capa.css diseno.css estilos.css personal.css radar.css sonido.css
@@ -499,7 +500,7 @@ flojo: diseno.css estilos.css
 franja-antes: capitulos.css imagenes.css
 franja-ilu: capitulos.css imagenes.css
 franja-manada: comunidad-viva.css diseno.css imagenes.css
-franja-pegada: ambas-b.css imagenes.css
+franja-pegada: ambas-b.css capitulos.css imagenes.css
 franja-reto: comunidad-viva.css imagenes.css
 fuera: ambas-h.css apuntes.css diseno.css estilos.css progreso-visual-2.css progreso-visual.css
 futuro: apuntes.css estilos.css

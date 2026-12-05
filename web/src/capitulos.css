@@ -945,3 +945,14 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 @media (min-width: 900px) {
   .plan-anual > .franja-pegada:not(#c#c#c#c) { aspect-ratio: 6 / 1; object-position: 50% 38%; }
 }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Fichas de Aprende en pantallas anchas (9.38, 10.23, 11.31): cada paso, con su imagen al lado del
+   texto en vez de encima (la ficha se hacía larguísima); la imagen de arriba, en franja
+   ====================================================================================================================== */
+@media (min-width: 720px) {
+  .fb4-pasos-c > li:has(> .franja-ilu):not(#c#c#c#c) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--esp-16); align-items: center; }
+  .fb4-pasos-c > li:has(> .fila-campos):not(#c#c#c#c) { display: flex; }
+  .fb4-pasos-c > li:has(> .franja-ilu):not(:has(> .fila-campos)) > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 3 / 2; }
+  .concepto > .franja-ilu:first-child:not(#c#c#c#c), .concepto .fb4-t + .franja-ilu:not(#c#c#c#c), .concepto .fb4-pregunta > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 5 / 2; object-fit: cover; border-radius: var(--r-16); }
+}
