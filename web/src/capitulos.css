@@ -571,3 +571,122 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fb14-n[data-nivel="3"]:not(#c#c#c#c)::before { background: var(--cat-ambar); }
 /* (9.24) Tu semana, en cuatro luces (atleta): las que tocan arreglar, primero (como en las del coach) */
 .fb9-luces .chip.aviso:not(#c#c#c#c) { order: -1; }
+
+/* ======================================================================================================================
+   RONDA A (5/12/2026) · Capítulo 4, Técnica: Aprende, las guías y la ficha de técnica
+   ====================================================================================================================== */
+/* (A4.1) el índice de letras de Aprende ya no tapa los vídeos de debajo ni su «1 vídeo» */
+@media (max-width: 760px) { .fb4-con-indice ~ .estanteria-videos:not(#c#c#c#c), .fb4-con-indice ~ * .estanteria-videos:not(#c#c#c#c) { padding-right: var(--esp-32); } }
+/* (A4.2) las imágenes de los pasos de una ficha de Aprende, en franja panorámica: los pasos se leen bajando menos */
+.fb4-pasos-c > li > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 16 / 7; height: auto; object-fit: cover; border-radius: var(--r-16); }
+/* (A4.3) la portada de la ficha, con las esquinas de las tarjetas */
+.concepto > .franja-ilu:first-child:not(#c#c#c#c) { border-radius: var(--r-16); }
+/* (A4.4) la idea de la ficha, con la franja del acento */
+.concepto > .franja-ilu + p:not(#c#c#c#c), .concepto > p:first-child:not(#c#c#c#c) { margin: 0; padding-left: var(--esp-12); border-left: var(--filo-marca) solid var(--morado); }
+/* (A4.5) la pregunta en su línea y la respuesta debajo */
+.fb4-pregunta p.peq > strong:first-child:not(#c#c#c#c) { display: block; margin-bottom: var(--esp-4); font-size: var(--letra-15); }
+/* (A4.6) las fuentes, en el color del enlace y sin subrayar; subrayadas al pasar el ratón o al enfocarlas */
+.fb4-fuentes a:not(#c#c#c#c) { color: var(--morado); text-decoration: none; }
+.fb4-fuentes a:not(#c#c#c#c):hover, .fb4-fuentes a:not(#c#c#c#c):focus-visible { text-decoration: underline; }
+/* (A4.7) «De más a menos» (para empezar): su lista, con los números en círculo */
+.concepto > ol.pila-xs:not(#c#c#c#c) { list-style: none; padding: 0; margin: 0; counter-reset: dm; }
+.concepto > ol.pila-xs > li:not(#c#c#c#c) { counter-increment: dm; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--esp-10); align-items: start; }
+.concepto > ol.pila-xs > li:not(#c#c#c#c)::before { content: counter(dm); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-size: var(--letra-12); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* (A4.9) en la estantería, «Ficha 14» con cifras de ancho fijo */
+.estante .tarjeta-guia-texto > .mini:not(#c#c#c#c) { font-variant-numeric: tabular-nums; }
+/* (A4.10) al pasar el ratón por una ficha, su portada se acerca un poco (una vez) */
+@media (hover: hover) {
+  .estante .tarjeta-guia-img:not(#c#c#c#c) { transition: transform var(--mov-breve) var(--curva-casa); }
+  .estante .tarjeta-guia:hover .tarjeta-guia-img:not(#c#c#c#c) { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) { .estante .tarjeta-guia-img:not(#c#c#c#c) { transition: none; } .estante .tarjeta-guia:hover .tarjeta-guia-img:not(#c#c#c#c) { transform: none; } }
+/* (A4.11) en la lista de ejercicios de una guía, «Press horizontal · barra» en letra normal, como en la ficha */
+.fila-ficha .tarjeta-guia-texto > .mini:not(#c#c#c#c), .fila-ficha .pila-xs > .mini:not(#c#c#c#c) { text-transform: lowercase; letter-spacing: 0; }
+.fila-ficha .pila-xs > .mini:not(#c#c#c#c)::first-letter { text-transform: uppercase; }
+/* (A4.13) la cita de la guía, con sus comillas del acento */
+.guia-cita:not(#c#c#c#c) { position: relative; padding-left: calc(var(--esp-14) + var(--esp-24)); }
+.guia-cita:not(#c#c#c#c)::before { content: "\201C"; position: absolute; left: var(--esp-10); top: var(--esp-2); font-size: var(--letra-24); line-height: 1; font-weight: 800; color: var(--morado); font-style: normal; }
+/* (A4.15) «Todas las guías», como botón de texto con su fondo suave */
+.volver-guias:not(#c#c#c#c) { padding: 0 var(--esp-12); border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); }
+/* (A4.16 y A4.17) en el móvil, los datos de la ficha a lo ancho (sin partir cada palabra) y el mapa debajo, más grande */
+@media (max-width: 520px) {
+  .fb4-datos:not(#c#c#c#c) { grid-template-columns: minmax(0, 1fr); }
+  .fb4-mapa:not(#c#c#c#c) { width: 8.5rem; justify-self: center; }
+}
+/* (A4.18) el índice de partes de la ficha: un degradado al final avisa de que hay más */
+.fb4-indice:not(#c#c#c#c) { -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); padding-right: var(--esp-24); }
+/* (A4.19) la entradilla, sin cursiva y con la franja del acento */
+.ficha-fbe-entrada:not(#c#c#c#c) { font-style: normal; margin: 0; padding-left: var(--esp-12); border-left: var(--filo-marca) solid var(--morado-suave); }
+/* (A4.20) «Dónde poner la atención», en su tarjeta con la diana */
+.ficha-atencion:not(#c#c#c#c) { padding: var(--esp-12) var(--esp-14); border-radius: var(--r-16); background: var(--hoja-2); }
+.ficha-atencion > .etq:not(#c#c#c#c) { display: flex; align-items: center; gap: var(--esp-6); }
+.ficha-atencion > .etq:not(#c#c#c#c)::before { content: ""; flex: none; width: var(--ico-16); height: var(--ico-16); background: var(--morado); -webkit-mask: var(--ico-diana) center / contain no-repeat; mask: var(--ico-diana) center / contain no-repeat; }
+.ficha-atencion > p:not(#c#c#c#c) { margin: 0; }
+/* (A4.21) la tabla de repeticiones, esfuerzo y descanso, con más aire entre filas */
+.tabla-guia th:not(#c#c#c#c), .tabla-guia td:not(#c#c#c#c) { padding-block: var(--esp-8); }
+/* (A4.23) «Corrección», con el icono del vídeo */
+.fbA4-cab:not(#c#c#c#c) { display: flex; align-items: center; gap: var(--esp-6); }
+.fbA4-cab svg:not(#c#c#c#c) { color: var(--morado); flex: none; }
+/* (A4.25) «Cambiar la lista» y «Frases y vídeo modelo», como pastillas con borde */
+.fbA4-listas .btn-texto:not(#c#c#c#c) { min-height: 30px; padding: 0 var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); }
+/* (A4.22) la marca de tiempo de cada punto clave, como pastilla del acento */
+.punto-clave .marca-tiempo:not(#c#c#c#c) { display: inline-flex; align-items: center; min-height: 22px; margin-left: var(--esp-6); padding: 0 var(--esp-6); border: 0; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-size: var(--letra-12); font-weight: 700; vertical-align: 1px; }
+/* (A4.27) los fallos típicos, con el fondo del acento al pasar el ratón */
+@media (hover: hover) { .fallos-tipicos.fb4-fallos .chip-frase:not(#c#c#c#c):hover { background: var(--morado-suave); } }
+/* (A4.28) las tres claves de un ejercicio nuevo, unidas por un raíl entre los números (como los pasos de la ficha) */
+.fb4-claves li:not(#c#c#c#c) { position: relative; }
+.fb4-claves li:not(#c#c#c#c)::after { content: ""; position: absolute; left: 11px; top: 25px; bottom: calc(-1 * var(--esp-6)); width: var(--filo-medio); background: var(--morado-suave); }
+.fb4-claves li:last-child:not(#c#c#c#c)::after { display: none; }
+/* (A4.30) «Tu siguiente paso»: las dos figuras, en un círculo de fondo suave */
+.fb4-paso-fig:not(#c#c#c#c) { border-radius: 50%; background: var(--hoja-2); box-shadow: var(--anillo-suave); }
+/* (A4.31) errores típicos de la ficha: el aviso, en un círculo suave */
+.fb4-errores > li > svg:not(#c#c#c#c) { box-sizing: content-box; padding: var(--esp-4); border-radius: 50%; background: var(--alerta-suave); }
+/* (A4.8) los títulos de sección de una guía, con una raya corta del acento encima */
+.lector-guia .guia-seccion .guia-titulo:not(#c#c#c#c)::before { content: ""; display: block; width: var(--esp-32); height: var(--filo-marca); margin-bottom: var(--esp-8); border-radius: var(--r-pildora); background: var(--morado); }
+/* (A4.12) «Para llevarte a casa»: cada idea, con su número en un círculo suave */
+.ideas-guia-n:not(#c#c#c#c) { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--morado-suave); font-size: var(--letra-14); font-variant-numeric: tabular-nums; }
+/* (A4.14) la tira de figuras de una guía: un degradado al final avisa de que hay más */
+.lector-guia .tira-figuras:not(#c#c#c#c) { -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); padding-right: var(--esp-24); }
+/* (A4.26) al corregir un vídeo, cada punto clave con el filo del color de su estado */
+.lista-puntos .punto-clave.bien:not(#c#c#c#c) { border-left: var(--filo-marca) solid var(--ok); }
+.lista-puntos .punto-clave.mal:not(#c#c#c#c) { border-left: var(--filo-marca) solid var(--alerta); }
+/* (A4.29) «Comparar con tu mejor (4 nov · nota 4/5)»: el texto seguido, sin partirse en dos columnas */
+.comparar-con .btn:not(#c#c#c#c) { display: inline-block; height: auto; min-height: 36px; padding-block: var(--esp-8); line-height: 1.35; }
+.comparar-con .btn > svg:not(#c#c#c#c) { display: inline-block; vertical-align: -3px; margin-right: var(--esp-6); }
+.comparar-con .btn > .terciario:not(#c#c#c#c) { white-space: nowrap; }
+/* (A4.32) el final de una guía, centrado; (A4.33) «La siguiente», con la franja del acento */
+.lector-guia .lec-leida:not(#c#c#c#c) { justify-self: center; }
+.lector-guia .lec-sig:not(#c#c#c#c) { padding-left: var(--esp-12); border-left: var(--filo-marca) solid var(--morado-suave); }
+/* (A4.34) la portada de una guía, con su sombra suave */
+.lector-guia > .portada-guia:not(#c#c#c#c) { box-shadow: var(--sombra-tarjeta); }
+/* (A4.35) el índice de partes de una guía: chips del mismo alto */
+.lector-guia > .selector-chips > button:not(#c#c#c#c) { min-height: 36px; }
+/* (A4.36) las cajas de una guía («En la práctica», «Un mito»…), con las esquinas de las tarjetas */
+.lector-guia .guia-caja:not(#c#c#c#c) { border-radius: var(--r-6) var(--r-16) var(--r-16) var(--r-6); }
+/* (A4.40) el buscador de Aprende: la lupa, del acento al escribir */
+.aprende > .buscador:focus-within svg:not(#c#c#c#c) { color: var(--morado); }
+/* (A4.42) los títulos de los vídeos, en dos líneas como mucho */
+.estanteria-videos .tarjeta-video-titulo:not(#c#c#c#c) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* (A4.43) al pasar el ratón por un vídeo, su miniatura se acerca un poco (una vez) */
+@media (hover: hover) {
+  .estanteria-videos .tarjeta-video-img img:not(#c#c#c#c) { transition: transform var(--mov-breve) var(--curva-casa); }
+  .estanteria-videos .tarjeta-video:hover .tarjeta-video-img img:not(#c#c#c#c) { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) { .estanteria-videos .tarjeta-video-img img:not(#c#c#c#c) { transition: none; } .estanteria-videos .tarjeta-video:hover .tarjeta-video-img img:not(#c#c#c#c) { transform: none; } }
+/* (A4.44) «1 vídeo», con cifras de ancho fijo y sin partirse */
+.estanteria-videos .seccion-cab > .mini:not(#c#c#c#c) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* (A4.45) la corrección que ve el atleta: el resumen («2 bien, 1 a corregir»), con cifras de ancho fijo */
+.correccion > .mini.secundario:not(#c#c#c#c) { font-variant-numeric: tabular-nums; }
+/* (A4.46) y cada punto, con su icono alineado a la primera línea */
+.lista-puntos.ver .punto-clave:not(#c#c#c#c) { align-items: start; }
+/* (A4.49) con «más contraste», las pastillas nuevas con borde visible */
+@media (prefers-contrast: more) {
+  .punto-clave .marca-tiempo:not(#c#c#c#c), .volver-guias:not(#c#c#c#c), .ideas-guia-n:not(#c#c#c#c) { border: var(--filo-fino) solid currentColor; }
+}
+:root[data-contraste="alto"] .punto-clave .marca-tiempo:not(#c#c#c#c), :root[data-contraste="alto"] .volver-guias:not(#c#c#c#c), :root[data-contraste="alto"] .ideas-guia-n:not(#c#c#c#c) { border: var(--filo-fino) solid currentColor; }
+@media (forced-colors: active) { .lector-guia .guia-seccion .guia-titulo:not(#c#c#c#c)::before { background: CanvasText; } .fb4-indice:not(#c#c#c#c), .lector-guia .tira-figuras:not(#c#c#c#c) { -webkit-mask-image: none; mask-image: none; } }
+/* (A4.38) tres claves: «Vale, a por ello», como botón principal con su check; (A4.39) la línea de los ejercicios a un lado, con su icono y sin raya */
+.fbA4-uni:not(#c#c#c#c) { border-top: 0; padding-top: 0; }
+/* (A4.47) los recordatorios fijados, con la chincheta del acento; (A4.48) y los sugeridos, con el texto a la izquierda */
+.recordatorio-fila > .peq > svg:not(#c#c#c#c) { color: var(--morado); vertical-align: -2px; }
+.recordatorio-sugeridos > .btn:not(#c#c#c#c) { justify-content: flex-start; text-align: left; height: auto; min-height: 36px; white-space: normal; }
