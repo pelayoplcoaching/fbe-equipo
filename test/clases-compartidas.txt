@@ -264,7 +264,7 @@ col-acciones: atletas-lista.css estilos.css
 col-ejercicio: diseno.css estilos.css
 comentar-botones: comunidad-medida.css estilos.css
 comentario-equipo: comunidad-medida.css diseno.css estilos.css
-compacta: atletas-lista.css belleza-b.css diseno.css estilos.css travesia.css vista-c.css
+compacta: atletas-lista.css belleza-b.css capitulos.css diseno.css estilos.css travesia.css vista-c.css
 companero-semana: equipo-belleza.css personal.css
 companeros: diseno.css estilos.css
 comparar-con: capitulos.css diseno.css estilos.css
