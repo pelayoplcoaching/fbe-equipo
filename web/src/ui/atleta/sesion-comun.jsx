@@ -325,6 +325,8 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <DegradadoAro id="aro-descanso" gira />
           <circle class="carril" cx="100" cy="100" r={R} />
+          {/* (5/12/2026, belleza 11.10) una marca por minuto en la esfera (de 2 a 10 minutos) */}
+          {quedan > 0 && total >= 120 && total <= 600 && total % 60 === 0 && <circle class="fbA11-marcas" cx="100" cy="100" r={R - 13} pathLength={total / 60} stroke-dasharray=".022 .978" stroke-dashoffset=".011" transform="rotate(-90 100 100)" />}
           {/* (diseño, tanda 44) la punta del arco, con luz, mientras corre; una onda en cada uno de los tres últimos segundos;
               y, al terminar, el aro se cierra de un trazo, salen los rayos y dos ondas (el lobo llama) */}
           <ArcoDescanso q={quedan} frac={frac} R={R} C={C} />
