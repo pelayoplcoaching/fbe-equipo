@@ -789,3 +789,74 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .rut-confirmar > .rut-resumen:not(#c#c#c#c) { padding: var(--esp-8); border-radius: var(--r-14); background: var(--hoja-2); }
 /* (A5.42) los avisos ámbar de las rutinas, con el icono alineado a la primera línea */
 .rut-aviso-caja > .rut-i:not(#c#c#c#c) { margin-top: var(--esp-2); flex: none; }
+
+/* ======================================================================================================================
+   RONDA A (5/12/2026) · Capítulo 6, Esfuerzo
+   ====================================================================================================================== */
+/* (A6.2) la serie de referencia: para qué sirve, con su franja */
+.fbA6-para:not(#c#c#c#c) { padding-left: var(--esp-10); border-left: var(--filo-marca) solid var(--morado-suave); }
+/* (A6.3) y sus dos botones, separados del texto por una línea fina y del mismo alto */
+.fbA6-ref-b:not(#c#c#c#c) { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); align-items: center; }
+.fbA6-ref-b > .btn:not(#c#c#c#c) { min-height: 40px; }
+/* (A6.4) la escala del esfuerzo: la cifra de cada peldaño, más grande y de ancho fijo */
+.fb6-escala strong.num:not(#c#c#c#c) { display: inline-block; min-width: 1.4em; font-size: var(--letra-17); font-variant-numeric: tabular-nums; }
+/* (A6.5) «Te quedas algo corto»: la frase, repartida en líneas parejas bajo las cifras */
+.fb6-cifras + p:not(#c#c#c#c) { margin: 0; text-wrap: balance; }
+/* (A6.6) y «Subir» y «Ahora no», del mismo alto */
+.fb6-cifras ~ .fila-envolver > .btn:not(#c#c#c#c) { min-height: 44px; }
+
+/* ======================================================================================================================
+   RONDA A (5/12/2026) · Capítulo 9, Distribución y frecuencia (lo de Hoy, que esperaba al tope de arranque)
+   ====================================================================================================================== */
+/* (9.6) la sesión que se quedó sin hacer, con el calendario */
+.fbA9-salt:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; margin: 0; }
+.fbA9-salt > svg:not(#c#c#c#c) { margin-top: var(--esp-2); }
+/* (9.7) «Empezar por ella», como el botón principal (claro); «Hacer la de hoy», secundario, del mismo alto */
+.hero-dia .fbA9-prim:not(#c#c#c#c) { background: var(--sobre-hero); border-color: transparent; color: var(--noche); font-weight: 700; }
+.hero-dia [data-saltada] .btn:not(#c#c#c#c) { min-height: 40px; }
+/* (9.9) «Te quedan 3 sesiones», con un punto por sesión (llenos, las hechas) */
+.fbA9-puntos:not(#c#c#c#c) { display: inline-flex; gap: var(--esp-4); margin-left: var(--esp-8); vertical-align: middle; }
+.fbA9-puntos i:not(#c#c#c#c) { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; border: var(--filo-medio) solid currentColor; opacity: .55; }
+.fbA9-puntos i[data-h]:not(#c#c#c#c) { background: currentColor; opacity: 1; }
+/* (9.10) la frase de la racha, como texto con el acento y sin subrayar */
+.hero-dia .racha-cero:not(#c#c#c#c) { text-decoration: none; color: var(--acento-200); }
+/* (9.12) los chips de la sesión de hoy (ejercicios, minutos y series hechas), iguales: todos con su icono */
+
+/* ======================================================================================================================
+   RONDA A (5/12/2026) · Capítulo 12, Técnicas avanzadas: un color por técnica (12.5, 12.7, 12.41 a 12.43)
+   ====================================================================================================================== */
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="superserie"]:not(#c#c#c#c) { --tec: var(--cat-azul); }
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="myo-reps"]:not(#c#c#c#c) { --tec: var(--cat-turquesa); }
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="serie-descendente"]:not(#c#c#c#c) { --tec: var(--cat-violeta); }
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="parciales"]:not(#c#c#c#c) { --tec: var(--cat-naranja); }
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="impulso"]:not(#c#c#c#c) { --tec: var(--cat-rosa); }
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="estiramiento-carga"]:not(#c#c#c#c) { --tec: var(--cat-verde); }
+:is(.tec-chip, .fb12-guia, .tec-ficha)[data-tec="bajada-lenta"]:not(#c#c#c#c) { --tec: var(--cat-indigo); }
+/* la pastilla de la técnica, con su color (el texto sigue en tinta: el color no va solo) */
+.tec-chip[data-tec]:not(#c#c#c#c) { border-color: color-mix(in srgb, var(--tec, var(--morado)) 45%, var(--linea)); background: color-mix(in srgb, var(--tec, var(--morado)) 10%, var(--hoja)); color: var(--tinta); }
+.tec-chip[data-tec] svg:not(#c#c#c#c) { color: var(--tec, var(--morado)); }
+/* la guía («Ahora, serie descendente…»), con la franja y el rayo de ese color */
+.fb12-guia[data-tec]:not(#c#c#c#c) { border-left-color: var(--tec, var(--morado)); }
+.fb12-guia[data-tec]:not(#c#c#c#c)::before { background: var(--tec, var(--morado)); }
+/* y su ficha: «Solo en la última serie…», con el icono de ese color */
+.tec-ficha[data-tec] .fb12-ultima svg:not(#c#c#c#c) { color: var(--tec, var(--morado)); }
+@media (prefers-contrast: more) { .tec-chip[data-tec]:not(#c#c#c#c) { border-color: currentColor; } }
+:root[data-contraste="alto"] .tec-chip[data-tec]:not(#c#c#c#c) { border-color: currentColor; }
+
+/* ======================================================================================================================
+   RONDA A (5/12/2026) · Capítulo 14, Nutrición, cardio y suplementos
+   ====================================================================================================================== */
+/* (14.1) cada nivel de la lista de FBE, con el punto de su color: con respaldo, un seguro y prometedores */
+.fbA14-niv[data-supl-nivel] > .peq:not(#c#c#c#c)::before { content: ""; display: inline-block; width: var(--esp-8); height: var(--esp-8); margin-right: var(--esp-6); border-radius: 50%; background: var(--ok); vertical-align: 1px; }
+.fbA14-niv[data-supl-nivel="2"] > .peq:not(#c#c#c#c)::before { background: var(--cat-azul); }
+.fbA14-niv[data-supl-nivel="3"] > .peq:not(#c#c#c#c)::before { background: var(--cat-ambar); }
+.fbA14-niv[data-supl-nivel=""] > .peq:not(#c#c#c#c)::before { display: none; }
+/* (14.5) «Te lo ha pautado tu coach», como chip con su check */
+.fbA14-de:not(#c#c#c#c) { justify-self: start; min-height: 0; padding-block: var(--esp-2); font-size: var(--letra-12); }
+.fbA14-de svg:not(#c#c#c#c) { color: var(--ok); }
+/* (14.8) editar y quitar, como botones redondos del mismo tamaño */
+.fbA14-acc > .btn-icono:not(#c#c#c#c) { width: 40px; height: 40px; border-radius: 50%; background: var(--hoja-2); }
+/* (14.10) en Hoy, «Te queda 1» con el tono de lo pendiente; «Hecho por hoy» sigue en verde */
+.tarjeta-suplementos > .separa > .chip:not(.ok):not(#c#c#c#c) { background: var(--morado-suave); border-color: transparent; color: var(--morado); }
+/* (14.11) «Añadir, quitar o poner un aviso», con su icono */
+.fbA14-mas:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-6); }

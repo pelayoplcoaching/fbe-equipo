@@ -897,9 +897,10 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
           {e.tipo === 'entreno' && !toca.hoy && previsto && <p class="peq secundario">{previsto > hoy ? `Prevista para ${cuandoDia(previsto, hoy)}.` : `La tenías prevista ${cuandoDia(previsto, hoy)}.`}</p>}
           {saltada && (
             <div class="pila-xs" data-saltada="">
-              <p class="peq secundario">{textoSaltada(saltada)}</p>
+              {/* (5/12/2026, belleza 9.6 y 9.7) con el calendario, y «Empezar por ella» como el botón principal */}
+              <p class="peq secundario fbA9-salt"><Icono n="calendario" width="16" height="16" /><span>{textoSaltada(saltada)}</span></p>
               <div class="hero-acciones">
-                <button type="button" class="btn btn-peq btn-sobre-hero" onClick={empezarPorSaltada}>{BOTON_SALTADA}</button>
+                <button type="button" class="btn btn-peq btn-sobre-hero fbA9-prim" onClick={empezarPorSaltada}>{BOTON_SALTADA}</button>
                 <button type="button" class="btn btn-peq btn-sobre-hero" onClick={() => setSaltadaVista(semana.id)}>{BOTON_LA_DE_HOY}</button>
               </div>
             </div>
@@ -932,7 +933,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
                 {det.cargando && !det.datos && !cardioValido(siguiente.cardio) && <span aria-hidden="true">&nbsp;</span>}
                 {cardioValido(siguiente.cardio) && <span><b>{textoCardio(siguiente.cardio)}</b></span>}
                 {ejercicios.length > 0 && <><span><Icono n="hoy" /><span><b>{ejercicios.length}</b> ejercicios</span></span><span><Icono n="reloj" /><span>unos <b>{duracionEstimada(ejercicios)}</b> min</span></span></>}
-                {empezada && <span><b>{ejercicios.reduce((n, x) => n + x.hechas.length, 0)}</b> series ya hechas</span>}
+                {empezada && <span><Icono n="hecho" /><span><b>{ejercicios.reduce((n, x) => n + x.hechas.length, 0)}</b> series ya hechas</span></span>}
               </div>
             )}
             <div class="hero-acciones">
@@ -1334,7 +1335,7 @@ function ResumenSemana({ hechas, total, racha, abrirRacha = null, objetivo = nul
   return (
     <div class="semana-resumen sin-anillo">
       <div class="pila-xs">
-        <strong>{quedan ? `Te ${quedan === 1 ? 'queda 1 sesión' : `quedan ${quedan} sesiones`}` : 'Semana completa'}</strong>
+        <strong>{quedan ? `Te ${quedan === 1 ? 'queda 1 sesión' : `quedan ${quedan} sesiones`}` : 'Semana completa'}{/* (belleza 9.9) un punto por sesión de la semana: llenos, las hechas */}{total > 0 && total <= 7 && <span class="fbA9-puntos" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} data-h={i < hechas ? '' : undefined} />)}</span>}</strong>
         {/* (pulido 2.3) la racha llega después (con la constancia): su línea ya tiene sitio */}
         <Reserva id="hoy-racha" liso cargando={cargando}>
         {racha > 0 ? (

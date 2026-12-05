@@ -158,7 +158,7 @@ btn-ejercicio: diseno.css estilos.css
 btn-grande: diseno.css estilos.css pulido.css
 btn-hecha: estilos.css pulido.css
 btn-hero: diseno.css estilos.css
-btn-icono: atletas-lista.css diseno.css estilos.css personal.css productos.css pulido.css revision.css youtube.css
+btn-icono: atletas-lista.css capitulos.css diseno.css estilos.css personal.css productos.css pulido.css revision.css youtube.css
 btn-luego: belleza-c.css estilos.css
 btn-peligro: diseno.css equipo-belleza.css estilos.css
 btn-peq: ambas-a.css diseno.css estilos.css pulido.css registro-actividad.css vista-a.css
@@ -555,7 +555,7 @@ hero-acciones: diseno.css estilos.css
 hero-cielo: belleza.css vista-c.css
 hero-cifras: diseno.css estilos.css
 hero-descanso: diseno.css estilos.css
-hero-dia: ambas-a.css belleza-a.css belleza-c.css belleza.css color-capa.css diseno.css estilos.css imagenes.css inicio.css primera.css vista-a.css vista-c.css
+hero-dia: ambas-a.css belleza-a.css belleza-c.css belleza.css capitulos.css color-capa.css diseno.css estilos.css imagenes.css inicio.css primera.css vista-a.css vista-c.css
 hero-entreno: color-capa.css diseno.css estilos.css
 hero-escena-img: imagenes.css vista-c.css
 hero-foto: imagenes.css visual.css
@@ -743,7 +743,7 @@ oculto: estilos.css perfil.css
 ocupado: perfil.css personal.css
 odo-tira: diseno.css estilos.css
 odometro: diseno.css estilos.css
-ok: color-capa.css diseno.css equipo-belleza.css estilos.css revision.css visual.css
+ok: capitulos.css color-capa.css diseno.css equipo-belleza.css estilos.css revision.css visual.css
 ok-t: diseno.css estilos.css
 op-check: diseno.css estilos.css
 opcion-con-video: capitulos.css youtube.css
@@ -897,7 +897,7 @@ quien-reacciona: comunidad-medida.css diseno.css equipo-belleza.css estilos.css 
 racha-barra: diseno.css estilos.css
 racha-boton: diseno.css estilos.css pulido.css
 racha-cab: equipo-belleza.css estilos.css
-racha-cero: diseno.css estilos.css
+racha-cero: capitulos.css diseno.css estilos.css
 racha-fuego: diseno.css estilos.css
 racha-marca: diseno.css estilos.css
 racha-pantalla: color-capa.css estilos.css

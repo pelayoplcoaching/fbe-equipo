@@ -49,7 +49,7 @@ export function TarjetaSuplementos({ estado }) {
               </li>
             ))}
           </ul>
-          <button class="btn-texto peq" style="justify-self:start" onClick={() => setAbierta(true)}>Añadir, quitar o poner un aviso</button>
+          <button class="btn-texto peq fbA14-mas" style="justify-self:start" onClick={() => setAbierta(true)}><Icono n="editar" width="16" height="16" />Añadir, quitar o poner un aviso</button>
         </section>
       )}
       {abierta && <HojaSuplementos estado={estado} alCerrar={() => setAbierta(false)} />}
@@ -118,10 +118,12 @@ export function HojaSuplementos({ estado, alCerrar }) {
                 <li key={s.id} class="panel-pad pila-s">
                   <div class="separa">
                     <span class="fila supl-con-img"><Dibujo s={s} /><span class="pila-xs"><strong>{s.nombre}</strong>
-                      <span class="mini secundario">{[detalleSuplemento(s), s.origen === 'coach' ? (esPorSuCuenta(atleta) ? 'Te lo ha puesto Pelayo' : 'Te lo ha pautado tu coach') : null].filter(Boolean).join('. ')}</span>
+                      {/* (5/12/2026, belleza 14.5) quién lo ha puesto, como chip (mismo texto) */}
+                      {detalleSuplemento(s) && <span class="mini secundario">{detalleSuplemento(s)}</span>}
+                      {s.origen === 'coach' && <span class="chip fbA14-de"><Icono n="hecho" />{esPorSuCuenta(atleta) ? 'Te lo ha puesto Pelayo' : 'Te lo ha pautado tu coach'}</span>}
                       {c.de > 0 && <span class="mini terciario num">{c.tomados} de {c.de} días{c.racha > 1 ? `, ${c.racha} seguidos` : ''}</span>}</span></span>
                     {s.origen === 'atleta' && (
-                      <span class="fila">
+                      <span class="fila fbA14-acc">
                         <button class="btn btn-icono plano" aria-label={`Cambiar ${s.nombre}`} onClick={() => { setError(null); setF({ id: s.id, clave: s.clave, nombre: s.nombre, dosis: s.dosis || '', momento: s.momento }); }}><Icono n="editar" /></button>
                         <button class="btn btn-icono plano" aria-label={`Quitar ${s.nombre}`} disabled={ocupado} onClick={() => hacer(() => api.quitarSuplemento(s.id), 'Quitado de tu lista')}><Icono n="basura" /></button>
                       </span>
@@ -145,7 +147,7 @@ export function HojaSuplementos({ estado, alCerrar }) {
             <span class="etq" id="su-lista">Añadir de la lista de FBE</span>
             {/* (capítulo de nutrición, punto 3) por niveles, cada uno con su línea de para qué sirve y cuándo no hace falta */}
             {porNiveles(porAnadir(activos)).map(([n, rotulo, xs]) => (
-              <div key={n || 'resto'} class="pila-xs" data-supl-nivel={n || ''}>
+              <div key={n || 'resto'} class="pila-xs fbA14-niv" data-supl-nivel={n || ''}>
                 {/* (5/12/2026, belleza 14.2) en el móvil, una tarjeta por fila: el texto a todo el ancho (antes, en una columna estrecha) */}
                 {rotulo && <span class="peq" id={`su-nivel-${n}`}><strong>{rotulo}</strong></span>}
                 <div class="opciones opciones-suplemento fb14-supl" role="group" aria-labelledby={rotulo ? `su-nivel-${n}` : 'su-lista'}>
