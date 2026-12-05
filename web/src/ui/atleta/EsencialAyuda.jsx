@@ -424,7 +424,7 @@ function SiguientePaso({ filas = [] }) {
     } catch (e) { aviso(e.message, 'error'); }
   });
   return (
-    <section class="ayu-grupo ayu-paso" aria-label="Tu siguiente paso">
+    <section class="ayu-grupo fb7-paso" data-g="sube" aria-label="Tu siguiente paso">
       <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="sube"><Icono n="arriba" width="18" height="18" /></span>Tu siguiente paso</h4>
       <ul class="ayu-filas">
         {todas.map((p) => {
@@ -447,8 +447,8 @@ function SiguientePaso({ filas = [] }) {
                 : (
                   <span class="fila-envolver ayu-paso-b">
                     {alt
-                      ? <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => cambiar(p, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
-                      : !alts.cargando && <span class="mini terciario">Puedes probarlo en tu próxima sesión desde «Cambiar».</span>}
+                      ? <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => cambiar(p, alt)}><Icono n="intercambiar" />{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                      : !alts.cargando && <span class="mini terciario fb7-probar"><Icono n="intercambiar" />Puedes probarlo en tu próxima sesión desde «Cambiar».</span>}
                     <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(p)}>Ahora no</button>
                   </span>
                 )}
@@ -516,8 +516,10 @@ function Atascos({ filas = [], inicio = '' }) {
     <>
       {pasos.map((x) => {
         const pregunta = x.pregunta && !dicho[x.ejercicio_id] ? x.pregunta : null;
+        // (5/12/2026, belleza 7.18) «fb7-paso» y no «ayu-paso»: esa es la de los pasos de «Tu camino» (una columna de 28 px
+        // para el círculo), y aquí montaba el título encima del texto y partía el nombre palabra a palabra
         return (
-          <section key={x.ejercicio_id} class="ayu-grupo ayu-paso" aria-label={TITULO_PASO(x.nombre)} data-paso={x.paso}>
+          <section key={x.ejercicio_id} class="ayu-grupo fb7-paso" data-g="igual" data-visto={!pregunta && dicho[x.ejercicio_id] !== 'si' && visto(x) ? '' : undefined} aria-label={TITULO_PASO(x.nombre)} data-paso={x.paso}>
             <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="igual"><Icono n="reiniciar" width="18" height="18" /></span>{TITULO_PASO(x.nombre)}</h4>
             {pregunta ? (
               <>
@@ -590,7 +592,7 @@ function AtascoUno({ filas = [], tambien = [] }) {
     } catch (e) { aviso(e.message, 'error'); }
   });
   return (
-    <section class="ayu-grupo ayu-paso" aria-label="Un ejercicio atascado">
+    <section class="ayu-grupo fb7-paso" data-g="cambio" aria-label="Un ejercicio atascado">
       <Arte id="esencial-cambiar-uno" />
       <ul class="ayu-filas">
         {conAlternativa.map((x) => {
@@ -600,9 +602,9 @@ function AtascoUno({ filas = [], tambien = [] }) {
               <span class="ayu-fila-x peq">{textoAtasco(x.nombre)}</span>
               {hechos[x.ejercicio_id]
                 ? <span class="peq" role="status">{`Cambiado por ${hechos[x.ejercicio_id].toLowerCase()}.`}</span>
-                : !alt ? <span class="mini terciario">Puedes probarlo en tu próxima sesión desde «Cambiar».</span> : (
+                : !alt ? <span class="mini terciario fb7-probar"><Icono n="intercambiar" />Puedes probarlo en tu próxima sesión desde «Cambiar».</span> : (
                   <span class="fila-envolver ayu-paso-b">
-                    <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => cambiar(x, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                    <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => cambiar(x, alt)}><Icono n="intercambiar" />{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
                     <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(x)}>Ahora no</button>
                   </span>
                 )}
@@ -782,8 +784,8 @@ export function AyudaEjercicio({ pauta, sesionId }) {
   const todas = respuestas();
   return (
     <div class="ayu-ej">
-      {lento && <p class="ayu-ej-x peq" data-arbol-lento>{NOTA_LENTO}</p>}
-      <div class="ayu-ej-b">
+      {lento && <p class="ayu-ej-x peq fb7-lento" data-arbol-lento><Icono n="reloj" /><span>{NOTA_LENTO}</span></p>}
+      <div class="ayu-ej-b fb7-ej-b">
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'porque' ? 'true' : 'false'} onClick={() => setVer(ver === 'porque' ? null : 'porque')}><Icono n="pregunta" /> ¿Por qué esto?</button>
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'dudas' ? 'true' : 'false'} onClick={() => setVer(ver === 'dudas' ? null : 'dudas')}><Icono n="mensaje" /> Dudas</button>
       </div>

@@ -2,6 +2,7 @@ import { movimientoDe, nombreMovimiento, textoTeFalta, faltanEnSemana } from '..
 import { AyudaFicha } from '../Guias.jsx';
 import { enlacesFichas, todasLasFichas } from '../../datos/guias.js';
 import { lunesDe as lunesDeGuias, sumarDias as sumarDiasGuias, hoyISO as hoyGuias } from '../../logica/fechas.js';
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Siluetas, useApp, useCarga, Icono, Disco, Cargando, ErrorCaja, Hoja, Paso, Segmentos } from '../comunes.jsx';
 import { FOCOS, INTENCIONES, PRIORIDADES, NOMBRE_GRUPO, GRUPOS, TIPOS_SESION, LETRAS_SUPERSERIE, etiquetasSuperserie, seriesPautadasPorGrupo, desglosePautadoPorGrupo, rangoVolumen, estadoVolumen, num, mmss, tieneDetalle, detalleDesdePauta, pauta as pautaAtleta, duracionEstimada } from '../../logica/calculos.js';
@@ -38,6 +39,11 @@ import { esPiernaPesada, diaDeFecha } from '../../logica/carrera-avisos.js';
 import { zonasDe } from '../../logica/carrera.js';
 import { mapaEvitados, textoMotivo } from '../../logica/perfil-mas.js';
 import { objetivosDe } from '../../logica/cuestionario.js';
+import { COLOR_MUSCULO } from '../../logica/color-musculo.js';
+// (5/12/2026, belleza 6) el color de un esfuerzo, en el propio elemento: --esf con su paso de la escala (de 6 a 10). Va aquí
+// y no en un módulo compartido (partía el código en otro trozo); sin plantilla de texto, que el reparto de estilos lee como
+// el principio de una clase
+const estiloEsf = (n) => { const r = Math.floor(Number(n)); return n == null || n === '' || !(r >= 5) ? undefined : { '--esf': 'var(--esf-' + Math.min(10, Math.max(6, r)) + ')' }; };
 
 const DESCANSOS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 const ESTADOS_BLOQUE = [['planificado', 'Planificado'], ['activo', 'Activo'], ['ajustado', 'Ajustado'], ['finalizado', 'Finalizado'], ['cancelado', 'Cancelado']];
@@ -865,7 +871,7 @@ function HistorialEjercicio({ atletaId, pauta, nombre, pautadas, alCerrar }) {
               <li key={k}>
                 <span class="historial-fecha"><strong>{x.fecha ? fmtConDia(x.fecha) : 'Sin fecha'}</strong>{x.record && <span class="mini marca-buscador">mejor marca</span>}</span>
                 {v && <span class="mini secundario num">Pautado: {[v.series, v.esfuerzo, v.carga].filter(Boolean).join(' · ')}</span>}
-                <span class="peq num">{x.series.map(textoSerieHecha).join('  ·  ')}</span>
+                <span class="peq num">{x.series.map((s, i) => <Fragment key={i}>{i ? '  ·  ' : ''}<span class="fb6-hs" data-esf={esfDe(s)} style={estiloEsf(esfDe(s))}>{textoSerieHecha(s)}</span></Fragment>)}</span>
                 {x.mejor != null && <span class="mini secundario num">1RM estimado: {num(x.mejor, 1)} kg</span>}
               </li>
             );
@@ -1120,15 +1126,15 @@ function RepartoSemana({ sesiones, pautas, ejercicios }) {
   const resumen = textoReparto(resumenReparto(reparto));
   return (
     <details class="vol-desglose rpt-raiz">
-      <summary class="mini terciario">Cómo queda repartido{resumen ? `: ${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}` : ''}</summary>
+      <summary class="mini terciario fb9-rep"><Icono n="calendario" />Cómo queda repartido{resumen ? `: ${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}` : ''}</summary>
       <div class="rev-tabla-env" tabIndex={0} role="region" aria-label="Cómo queda repartido: series de cada músculo en cada sesión">
         <table class="rev-tabla rpt-tabla">
           <caption class="sr">Series directas de cada músculo en cada sesión</caption>
           <thead><tr><th scope="col">Músculo</th>{reparto.sesiones.map((s, i) => <th scope="col" key={s.id} class="num" title={s.nombre}>{s.nombre || `Sesión ${i + 1}`}</th>)}<th scope="col" class="num">Veces</th></tr></thead>
           <tbody>
             {filas.map((f) => (
-              <tr key={f.grupo} data-g={f.grupo}>
-                <th scope="row">{f.nombre}</th>
+              <tr key={f.grupo} data-g={f.grupo} style={COLOR_MUSCULO[f.grupo] ? { '--g': COLOR_MUSCULO[f.grupo] } : undefined}>
+                <th scope="row" class="fb9-g">{f.nombre}</th>
                 {f.celdas.map((c) => <td key={c.sesionId} class={`num${c.pasa ? ' rpt-pasa' : ''}`}>{c.n ? num(c.n) : <span class="terciario" aria-hidden="true">·</span>}{c.pasa && <span class="sr"> (muchas para un día)</span>}</td>)}
                 <td class="num">{f.veces}</td>
               </tr>
@@ -1261,7 +1267,7 @@ function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5, ejerc
           <Pasos paso={salto} menos={`Menos kilos en la serie ${i + 1}`} mas={`Más kilos en la serie ${i + 1}`} alCambiar={(v) => cambiar(i, 'kg', String(v))}>
             <input class="n" data-celda="kg" enterKeyHint="next" inputMode="decimal" aria-label={`Kilos de la serie ${i + 1}`} defaultValue={x.kg == null ? '' : num(x.kg, 2)} onChange={(e) => cambiar(i, 'kg', e.currentTarget.value)} />
           </Pasos>
-          <input class="n" data-celda="rpe" enterKeyHint="next" inputMode="decimal" aria-label={`RPE de la serie ${i + 1}`} defaultValue={x.rpe == null ? '' : num(x.rpe, 1)} onChange={(e) => cambiar(i, 'rpe', e.currentTarget.value)} />
+          <input class="n" data-celda="rpe" data-esf={x.rpe == null ? undefined : Math.floor(Number(x.rpe))} style={estiloEsf(x.rpe)} enterKeyHint="next" inputMode="decimal" aria-label={`RPE de la serie ${i + 1}`} defaultValue={x.rpe == null ? '' : num(x.rpe, 1)} onChange={(e) => cambiar(i, 'rpe', e.currentTarget.value)} />
           <button class="btn btn-icono plano" aria-label={`Quitar la serie ${i + 1}`} disabled={d.length <= 1} onClick={() => guardar(ultimo.current.filter((_, k) => k !== i))}><Icono n="cerrar" /></button>
           {hecha[i + 1] && <span class="mini hecho-semana detalle-hecha">Hecho: {textoSerieHecha(hecha[i + 1])}</span>}
         </div>
@@ -1269,12 +1275,16 @@ function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5, ejerc
       <div class="fila-envolver detalle-acciones">
         <button class="btn-texto mini" disabled={d.length >= 20} onClick={() => guardar([...ultimo.current, { ...ultimo.current[ultimo.current.length - 1] }])}><Icono n="mas" /> Serie</button>
         {d.length > 1 && <button class="btn-texto mini" title="Las demás series quedan con las repeticiones, los kilos y el RPE de la primera" onClick={async () => { await guardar(igualarSeries(ultimo.current)); setRev((v) => v + 1); }}><Icono n="copiar" /> Copiar la serie 1 a las demás</button>}
-        {esc && <button class="btn-texto mini" data-escalera="" title="Pone el RPE de cada serie: las primeras con más margen y la última, la más exigente" onClick={() => ponerEsfuerzo(esc)}><Icono n="arriba" /> Esfuerzo en escalera ({textoEscalera(esc)})</button>}
+        {esc && <button class="btn-texto mini" data-escalera="" title="Pone el RPE de cada serie: las primeras con más margen y la última, la más exigente" onClick={() => ponerEsfuerzo(esc)}><svg class="fb6-peldanos" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h5v-5h5v-5h5V5h3" /></svg> Esfuerzo en escalera ({textoEscalera(esc)})</button>}
         {esc && escLimite && textoEscalera(escLimite) !== textoEscalera(esc) && <button class="btn-texto mini" data-escalera="limite" title="Igual, con la última serie al límite" onClick={() => ponerEsfuerzo(escLimite)}>Con la última a 10 ({textoEscalera(escLimite)})</button>}
       </div>
     </div>
   );
 }
+
+// (5/12/2026, belleza 6.21 y 6.48) el esfuerzo entero de una serie hecha (RPE o 10 − RIR), para su color; sin él, nada
+const esfDe = (h) => { const r = h?.rpe != null ? Number(h.rpe) : h?.rir != null ? 10 - Number(h.rir) : null; return r != null && Number.isFinite(r) && r >= 5 ? Math.min(10, Math.floor(r)) : undefined; };
+const esfDeHecha = (hechas = [], n) => esfDe((hechas || []).find((h) => Number(h.numero) === Number(n)));
 
 // «25×10 @8», «12 reps @7» (sin kilos) o «25×10» (sin RPE)
 // (v0.181) siempre con unidades: «60 kg × 8 reps @8»
@@ -1300,7 +1310,7 @@ function TablaSemanaAnterior({ previa, pauta, numero, nombre, aplicar = null }) 
             <tr key={x.n}>
               <th scope="row">{x.n}</th>
               <td class="secundario">{x.pautado || '–'}</td>
-              <td class="hizo">{x.hizo || 'sin hacer'}</td>
+              <td class="hizo fb6-hizo" data-esf={esfDeHecha(previa.hechas, x.n)} style={estiloEsf(esfDeHecha(previa.hechas, x.n))}>{x.hizo || 'sin hacer'}</td>
               <td class={x.cambia ? 'cambia' : ''}>{x.propuesta || '–'}</td>
             </tr>
           ))}
@@ -1452,7 +1462,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                     </select>
                     {pedirReferencia && valeParaReferencia(ejercicios[p.ejercicio_id]) && (
                       // (en su propia línea: con «mini» en el botón, la regla que estira los «.mini» de esta celda lo sacaba de la tabla en pantalla ancha)
-                      <div class="mini"><button type="button" class="btn-texto" data-pedir-referencia="" aria-pressed={pideReferencia(p.notas_coach) ? 'true' : 'false'} title="En la última serie de este ejercicio, hasta el límite: sirve para saber cuánto le sobra de verdad. Lo ve en su sesión y el resultado te llega a la revisión"
+                      <div class="mini"><button type="button" class="btn-texto fb6-pedir" data-pedir-referencia="" aria-pressed={pideReferencia(p.notas_coach) ? 'true' : 'false'} title="En la última serie de este ejercicio, hasta el límite: sirve para saber cuánto le sobra de verdad. Lo ve en su sesión y el resultado te llega a la revisión"
                         onClick={() => pedirReferencia(p)}><Icono n="diana" /> {pideReferencia(p.notas_coach) ? BOTON_QUITAR_REFERENCIA : BOTON_PEDIR_REFERENCIA}</button></div>
                     )}
                     <NotaPauta valor={p.notas_coach} lista={notasLista} alGuardar={(v) => guardar('sesion_ejercicios', p.id, { notas_coach: v })} />
@@ -1466,8 +1476,8 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                       const r = (ejercicios[p.ejercicio_id]?.tipo || []).includes('basico') ? pctDeRm(kilosDe(p), rms[p.ejercicio_id]) : null;
                       // (capítulo de carga y repeticiones, punto 13) y, si lleva RPE, las repeticiones que le corresponden y si no cuadra
                       const lc = r ? lecturaCarga(cargaDePauta(p) || {}, rms[p.ejercicio_id]) : null;
-                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg).</span>{lc && <span class="terciario" data-reps-rpe=""> {lc.texto}</span>}
-                        {lc?.noCuadra && <span class="chip aviso" data-no-cuadra="">{lc.noCuadra}</span>}</div> : null;
+                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg).</span><span class="fb6-pct" aria-hidden="true" style={{ '--p': `${Math.max(0, Math.min(100, r.pct))}%` }} />{lc && <span class="terciario" data-reps-rpe=""> {lc.texto}</span>}
+                        {lc?.noCuadra && <span class="chip aviso fb6-nocuadra" data-no-cuadra=""><Icono n="alerta" />{lc.noCuadra}</span>}</div> : null;
                     })()}
                     {tieneDetalle(p) && <DetalleSeries pauta={p} hechas={series[p.id] || []} alGuardar={(d) => guardarDetalle(p.id, d)} salto={saltoDePauta(p)} ejercicio={ejercicios[p.ejercicio_id] || null} />}
                     {evitados[p.ejercicio_id] && <div class="mini aviso-evitado" role="note"><Icono n="alerta" /><span>Prefiere evitarlo: {textoMotivo(evitados[p.ejercicio_id]).toLowerCase()}. Es solo un aviso.</span></div>}

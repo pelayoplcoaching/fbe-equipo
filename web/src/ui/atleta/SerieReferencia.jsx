@@ -87,9 +87,10 @@ export function TarjetaReferencia({ r, alAceptar, alRechazar }) {
     return <p class="nota-coach" data-aviso="info" data-aviso-nombre={TITULO_REFERENCIA}><Icono n="diana" /><span><strong>{TITULO_REFERENCIA}.</strong> En la última serie, haz tus repeticiones y sigue hasta que no te salga otra bien hecha.</span></p>;
   }
   return (
-    <section class="panel panel-pad pila-s" aria-label={TITULO_REFERENCIA}>
+    <section class="panel panel-pad pila-s fb6-ref" aria-label={TITULO_REFERENCIA}>
       <Arte id="esencial-serie-referencia" tamanos="(min-width: 640px) 520px, 88vw" />
-      <strong>{TITULO_REFERENCIA}</strong>
+      {/* (5/12/2026, belleza 6.10 y 6.11) su diana y la franja del acento; la imagen, más baja */}
+      <strong class="fb6-ref-t"><Icono n="diana" />{TITULO_REFERENCIA}</strong>
       <span>{textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: !!r.coach })}</span>
       <span class="peq secundario">{PARA_QUE_REFERENCIA}</span>
       <div class="fila-envolver">
@@ -110,11 +111,15 @@ export function ResultadoReferencia({ resultado, alCerrar, alContestar }) {
     <Hoja titulo={l.titulo} alCerrar={alCerrar}>
       <div class="pila">
         <Arte id="esencial-referencia-resultado" />
+        {/* (belleza 6.13 y 6.15) lo que dijo y lo que le sobraba, en grande y lado a lado (lo mismo que dice la frase) */}
+        {l.clave !== 'bien' && l.dicho != null && l.real != null && (
+          <p class="fb6-cifras num" aria-hidden="true" data-clave={l.clave}><s>{String(l.dicho).replace('.', ',')}</s><Icono n="derecha" /><b>{String(l.real).replace('.', ',')}</b></p>
+        )}
         <p>{l.texto}</p>
         <div class="fila-envolver">
           {l.accion === 'salto' ? (
             <>
-              <button type="button" class="btn btn-primario" onClick={() => alContestar(true)}>Subir</button>
+              <button type="button" class="btn btn-primario" onClick={() => alContestar(true)}><Icono n="arriba" />Subir</button>
               <button type="button" class="btn btn-texto" onClick={() => alContestar(false)}>Ahora no</button>
             </>
           ) : <button type="button" class="btn btn-primario" onClick={alCerrar}>Vale</button>}

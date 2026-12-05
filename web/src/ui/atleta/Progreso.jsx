@@ -51,6 +51,7 @@ import { Imagen, hayImagen } from '../Imagen.jsx';
 import { anadirImagenes } from '../../logica/imagenes.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
 import { seguirInclinacion } from '../inclinacion.js';
+import { COLOR_MUSCULO } from '../../logica/color-musculo.js';
 
 // (belleza 175) las cabeceras ilustradas de las pestañas: su lista viaja con Progreso (datos/imagenes-trozos.json)
 anadirImagenes(LISTA_TROZOS);
@@ -326,7 +327,7 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                 <>
                   <div class="cifra">
                     <CifraSube texto={pesoNum(ult.valor, 1)} clase="v num" /><span class="u">{etiquetaPeso()}, semana del {fmtCorta(ult.semana)}</span>
-                    {ganado != null && <span class={`chip num ${ganado > 0 ? 'ok' : ''}`}><Odometro texto={`${conSigno(difVista(ganado))} ${etiquetaPeso()}`} /> en {nombreRango(rF)}</span>}
+                    {ganado != null && <span class={`chip num fb7-ganado ${ganado > 0 ? 'ok' : ''}`}><Odometro texto={`${conSigno(difVista(ganado))} ${etiquetaPeso()}`} /> en {nombreRango(rF)}</span>}
                   </div>
                   {/* (belleza B84, v0.286) la lectura de la gráfica, en una línea: lo que dice su propia línea */}
                   {(() => { const t = tendenciaFuerza(pts); return t && <p class={`mini lct-linea lct-${t.tipo}`}><Icono n={t.tipo === 'sube' ? 'arriba' : 'menos'} /> {textoTendencia(t)}</p>; })()}
@@ -410,9 +411,9 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                 return (
                   <Fragment key={g}>
                     {/* (vista 268) cada barra se toca: abre los ejercicios que sumaron esa semana */}
-                    <button type="button" class={`barra-fila mmt-fila vol-${estado}`} aria-expanded={abierta ? 'true' : 'false'} aria-label={lbl}
+                    <button type="button" style={COLOR_MUSCULO[g] ? { '--g': COLOR_MUSCULO[g] } : undefined} class={`barra-fila mmt-fila vol-${estado}`} aria-expanded={abierta ? 'true' : 'false'} aria-label={lbl}
                       onClick={() => setMusc(abierta ? null : { g, desde: 'barra' })}>
-                      <span>{nombre}</span>
+                      <span class="fb8-n">{nombre}</span>
                       <span class="pista" aria-hidden="true">
                         <span class="banda" style={{ left: `${(min / maxVol) * 100}%`, width: `${((max - min) / maxVol) * 100}%` }} />
                         {ind > 0 && <span class="relleno relleno-ind" style={{ width: `${((dir + ind) / maxVol) * 100}%` }} />}

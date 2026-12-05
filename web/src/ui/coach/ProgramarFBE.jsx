@@ -32,6 +32,12 @@ const TIPO = {
   pregunta: ['Pregunta al atleta', 'aviso'],
 };
 const CONFIANZA = { alta: ['Confianza alta', 'ok'], media: ['Confianza media', 'aviso'], baja: ['Confianza baja', ''] };
+// (5/12/2026, belleza 7.28, 7.29 y 7.35) el icono de cada propuesta y de cada herramienta del atasco, y los puntos de la confianza
+const ICONO_TIPO = { subir: 'arriba', reps: 'mas', series: 'mas', mantener: 'menos', bajar: 'abajo' };
+const ICONO_HERR = { menos: 'menos', referencia: 'diana', ensanchar: 'regla', lento: 'reloj', serie: 'mas', bajar: 'abajo', cambiar: 'intercambiar' };
+const PUNTOS_CONF = { alta: 3, media: 2, baja: 1 };
+// el esfuerzo entero de una serie hecha (RPE o 10 − RIR), para el color de «Hizo»; sin plantilla de texto (el reparto de estilos la lee como clase)
+const estiloEsf = (h) => { const r = h?.rpe != null ? Number(h.rpe) : h?.rir != null ? 10 - Number(h.rir) : null; return r != null && r >= 5 ? { '--esf': 'var(--esf-' + Math.min(10, Math.max(6, Math.floor(r))) + ')' } : undefined; };
 
 // ¿Sobre qué semanas trabaja el botón del editor? La que se mira, si la anterior tiene series y ella no; si ella ya
 // tiene series, la siguiente. Devuelve { base, destino: semana o null (hay que crearla) } o null si no hay de dónde partir.
@@ -49,7 +55,7 @@ export function semanasParaProgramar(d, semana) {
 }
 
 // (v0.181) Lo pautado, lo que hizo y lo propuesto, una serie por fila y siempre con unidades
-function TablaSeries({ filas, ejercicio, base, destino }) {
+function TablaSeries({ filas, ejercicio, base, destino, hechas = [] }) {
   if (!filas.length) return <span class="mini secundario">Hizo: sin registrar</span>;
   const hayPropuesta = filas.some((x) => x.propuesta);
   return (
@@ -61,7 +67,7 @@ function TablaSeries({ filas, ejercicio, base, destino }) {
             <tr key={x.n}>
               <th scope="row">{x.n}</th>
               <td class="secundario">{x.pautado || '–'}</td>
-              <td class="hizo">{x.hizo || 'sin hacer'}</td>
+              <td class="hizo fb7-hizo" style={estiloEsf((hechas || []).find((h) => Number(h.numero) === Number(x.n)))}>{x.hizo || 'sin hacer'}</td>
               {hayPropuesta && <td class={x.cambia ? 'cambia' : ''}>{x.propuesta || '–'}</td>}
             </tr>
           ))}
@@ -272,7 +278,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
             if (!suyas.length) return null;
             return (
               <section key={s.id} class="pila-s" aria-label={`Propuesta para ${s.nombre}`}>
-                <strong class="peq">{s.nombre}</strong>
+                <strong class="peq fb7-ses">{s.nombre}</strong>
                 <ul class="lista cargas-sug" style="max-height:none">
                   {suyas.map(({ f, actual, propuesta, cambia, arbol, parada, reparto }) => {
                     const candado = !!actual && fijos.has(actual.ejercicio_id);
@@ -280,7 +286,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                     const [tConf, cConf] = CONFIANZA[f.confianza] || [f.confianza, ''];
                     const notas = [...f.frenos.map((x) => x.texto), ...f.avisos.map((x) => x.texto)];
                     return (
-                      <li key={f.pauta_id} class={`carga-sug ${cambia ? '' : 'sin'}`} style="grid-template-columns:24px minmax(0,1fr);align-items:start">
+                      <li key={f.pauta_id} class={`carga-sug fb7-sug ${cambia ? '' : 'sin'}`} style="grid-template-columns:24px minmax(0,1fr);align-items:start">
                         {cambia
                           ? <input type="checkbox" style="margin-top:3px" checked={marcadas.has(f.pauta_id)} onChange={() => alternar(f.pauta_id)} aria-label={`Aplicar la propuesta en ${f.ejercicio}`} />
                           : <span />}
@@ -288,26 +294,26 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                           <span class="fila-envolver" style="align-items:center;gap:6px">
                             <strong>{f.ejercicio}</strong>
                             {candado && <span class="chip chip-fijado" title="Con candado en el editor: no viene marcado. Si lo marcas, se aplica igual"><Icono n="candado" /> Fijado</span>}
-                            <span class={`chip ${cTipo}`} data-d={f.tipo}>{tTipo}</span>
+                            <span class={`chip fb7-chip ${cTipo}`} data-d={f.tipo}>{ICONO_TIPO[f.tipo] && <Icono n={ICONO_TIPO[f.tipo]} />}{tTipo}</span>
                             {f.fase === 'peaking' && <span class="chip morado">Peaking</span>}
-                            <span class={`chip ${cConf}`} data-conf={f.confianza}>{tConf}</span>
+                            <span class={`chip fb7-chip ${cConf}`} data-conf={f.confianza}>{tConf}{PUNTOS_CONF[f.confianza] && <span class="fb7-conf" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} data-lleno={i <= PUNTOS_CONF[f.confianza] ? '' : undefined} />)}</span>}</span>
                             {tieneRegla(guardadas, f.ejercicio_id) && <span class="chip morado">Regla propia</span>}
                           </span>
                           {/* (v0.181) serie a serie, con unidades: lo pautado, lo que hizo y lo propuesto, una fila por serie */}
-                          <TablaSeries ejercicio={f.ejercicio} base={base.numero} destino={destino.numero}
+                          <TablaSeries ejercicio={f.ejercicio} base={base.numero} destino={destino.numero} hechas={entrada.series[f.pauta_id] || []}
                             filas={seriesEnFilas({ pautada: f.antes, hechas: entrada.series[f.pauta_id], propuesta: actual ? propuesta : null, calibrar: calibracion.datos?.puntos > 0 ? (r) => rpeCalibrado(r, calibracion.datos) : null })} />
                           {!actual ? <span class="mini secundario">Este ejercicio ya no está en la semana {destino.numero}: no se aplica.</span>
                             : !cambia ? <span class="mini secundario">Sin cambios: la semana {destino.numero} ya está así.</span>
-                              : diferencias(actual, f.antes).length > 0 ? <span class="mini secundario">Ojo: en la semana {destino.numero} este ejercicio ya no está como en la {base.numero} ({textoPauta(actual)}). Si lo marcas, se cambia por la propuesta.</span> : null}
+                              : diferencias(actual, f.antes).length > 0 ? <span class="mini secundario fb7-ojo"><Icono n="alerta" />Ojo: en la semana {destino.numero} este ejercicio ya no está como en la {base.numero} ({textoPauta(actual)}). Si lo marcas, se cambia por la propuesta.</span> : null}
                           <span class="mini secundario">{f.motivo}{f.orientativa != null ? ` (carga orientativa: ${String(f.orientativa).replace('.', ',')} kg)` : ''}</span>
                           {notas.length > 0 && <span class="fila-envolver" style="gap:6px">{notas.map((t) => <span key={t} class="chip aviso">{t}</span>)}</span>}
                           {editando !== f.pauta_id && f.regla && <span class="mini secundario">Sus reglas aquí: de {f.regla.rango[0]} a {f.regla.rango[1]} repeticiones · sube de {num(f.regla.salto, 2)} kg en {num(f.regla.salto, 2)} kg.</span>}
                           {tieneRegla(guardadas, f.ejercicio_id) && editando !== f.pauta_id && <span class="mini secundario">Regla propia: {resumenRegla(guardadas, f.ejercicio_id)}.</span>}
                           {atleta?.id && (editando === f.pauta_id
                             ? <ReglaEjercicio clave={f.pauta_id} ejercicioId={f.ejercicio_id} nombre={f.ejercicio} atleta={contexto.datos?.nombre} efectiva={f.regla} guardadas={guardadas} ocupado={ocupado} alGuardar={guardarReglas} alCerrar={() => setEditando(null)} />
-                            : <button type="button" class="btn-texto" style="justify-self:start;min-height:28px;padding-block:2px" aria-label={`${tieneRegla(guardadas, f.ejercicio_id) ? 'Cambiar la regla' : 'Poner una regla propia'} de ${f.ejercicio}`} onClick={() => setEditando(f.pauta_id)}>{tieneRegla(guardadas, f.ejercicio_id) ? 'Cambiar su salto, rango o progresión' : 'Cambiar el salto de carga o el rango'}</button>)}
+                            : <button type="button" class="btn-texto fb7-regla" style="justify-self:start;min-height:28px;padding-block:2px" aria-label={`${tieneRegla(guardadas, f.ejercicio_id) ? 'Cambiar la regla' : 'Poner una regla propia'} de ${f.ejercicio}`} onClick={() => setEditando(f.pauta_id)}><Icono n="ajustes" />{tieneRegla(guardadas, f.ejercicio_id) ? 'Cambiar su salto, rango o progresión' : 'Cambiar el salto de carga o el rango'}</button>)}
                           {actual && f.alternativas.length > 0 && (
-                            <div class="selector-chips" role="group" aria-label={`Qué hacer con ${f.ejercicio}`}>
+                            <div class="selector-chips fb7-sel" role="group" aria-label={`Qué hacer con ${f.ejercicio}`}>
                               <button type="button" aria-pressed={!eleccion[f.pauta_id] ? 'true' : 'false'} onClick={() => setEleccion((e) => ({ ...e, [f.pauta_id]: null }))}>Propuesta</button>
                               {f.alternativas.map((a) => (
                                 <button type="button" key={a.id} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'} onClick={() => setEleccion((e) => ({ ...e, [f.pauta_id]: a.id }))}>{a.etiqueta}</button>
@@ -316,12 +322,12 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                           )}
                           {arbol.length > 0 && (
                             <div class="pila-xs" data-arbol="">
-                              <span class="mini secundario" data-arbol-parada="">{parada}</span>
+                              <span class="mini secundario fb7-parada" data-arbol-parada=""><Icono n="alerta" />{parada}</span>
                               {reparto && <span class="mini secundario" data-arbol-reparto="">Su reparto: {reparto}.</span>}
-                              <div class="selector-chips" role="group" aria-label={`Herramientas para el atasco de ${f.ejercicio}`}>
+                              <div class="selector-chips fb7-sel fb7-herr" role="group" aria-label={`Herramientas para el atasco de ${f.ejercicio}`}>
                                 {arbol.map((a) => (
-                                  <button type="button" key={a.id} data-herramienta={a.clave} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'}
-                                    onClick={() => setEleccion((e) => ({ ...e, [f.pauta_id]: e[f.pauta_id] === a.id ? null : a.id }))}>{a.etiqueta}{a.recomendada ? ' (recomendada)' : ''}</button>
+                                  <button type="button" key={a.id} data-herramienta={a.clave} data-recomendada={a.recomendada ? '' : undefined} aria-pressed={eleccion[f.pauta_id] === a.id ? 'true' : 'false'}
+                                    onClick={() => setEleccion((e) => ({ ...e, [f.pauta_id]: e[f.pauta_id] === a.id ? null : a.id }))}>{ICONO_HERR[a.clave] && <Icono n={ICONO_HERR[a.clave]} />}{a.etiqueta}{a.recomendada ? ' (recomendada)' : ''}</button>
                                 ))}
                               </div>
                               {eleccion[f.pauta_id] === 'arbol-cambiar' && <span class="mini secundario" role="status">{COMO_CAMBIARLO}</span>}

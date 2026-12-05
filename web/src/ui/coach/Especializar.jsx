@@ -2,7 +2,7 @@
 // en la ficha del atleta. La app apunta el plan, lo enseña y recuerda cuándo volver a lo de antes; las series las pone el
 // coach. Solo con atleta y con la tabla del árbol (migración 123): sin ella, no sale.
 import { useState } from 'preact/hooks';
-import { useApp, useCarga, Hoja, Segmentos } from '../comunes.jsx';
+import { useApp, useCarga, Hoja, Segmentos, Icono } from '../comunes.jsx';
 import { GRUPOS } from '../../logica/calculos.js';
 import { hoyISO, lunesDe } from '../../logica/fechas.js';
 import { pautadoPorGrupo, valorDeRango } from '../../logica/volumen.js';
@@ -54,10 +54,10 @@ function Dentro({ atletaId, nombre, lista, pautas, ejercicios, lunesSemana, abie
   return (
     <>
       {lista.map((e) => (estadoEspecial(e, hoy) === 'vigente'
-        ? <div key={e.grupo} class="pila-xs"><p class="mini fila-envolver" data-especial={e.grupo}><span>{textoEspecial(e)}</span><button type="button" class="btn-texto mini" onClick={() => quitar(e, 'Especialización quitada')}>Quitar</button></p>
+        ? <div key={e.grupo} class="pila-xs"><p class="mini fila-envolver fb8-vigente" data-especial={e.grupo}><Icono n="calendario" /><span>{textoEspecial(e)}</span><button type="button" class="btn-texto mini" onClick={() => quitar(e, 'Especialización quitada')}>Quitar</button></p>
           {/* (capítulo de técnicas avanzadas, punto 13) una sugerencia: la técnica la pone el coach */}
           {(() => { const t = tecnicaEspecial(e.grupo, pautas, ejercicios); return t ? <p class="mini secundario" data-especial-tecnica={e.grupo}>{textoTecnicaEspecial(t)}</p> : null; })()}</div>
-        : <p key={e.grupo} class="mini fila-envolver" data-especial-fin={e.grupo}><span class="chip aviso">{textoTermina(e, primer(nombre), hoy)}</span><button type="button" class="btn-texto mini" onClick={() => quitar(e, 'Hecho')}>Hecho</button></p>))}
+        : <p key={e.grupo} class="mini fila-envolver" data-especial-fin={e.grupo}><span class="chip aviso fb8-termina"><Icono n="calendario" />{textoTermina(e, primer(nombre), hoy)}</span><button type="button" class="btn btn-peq" onClick={() => quitar(e, 'Hecho')}>Hecho</button></p>))}
       {abierto && <HojaEspecializar atletaId={atletaId} lista={lista} pautas={pautas} ejercicios={ejercicios} lunesSemana={lunesSemana} recordar={recordar} alCerrar={cerrar} alCambiar={alCambiar} />}
     </>
   );
@@ -98,7 +98,7 @@ function HojaEspecializar({ atletaId, lista, pautas, ejercicios, lunesSemana, re
           <>
             <div class="pila-xs">
               <span class="peq secundario" id="esp-musculo">{caben > 1 ? 'Músculo (uno o dos)' : 'Músculo'}</span>
-              <div class="fila-envolver" role="group" aria-labelledby="esp-musculo">
+              <div class={`fila-envolver fb8-musc${elegidos.length >= caben ? ' fb8-llenos' : ''}`} role="group" aria-labelledby="esp-musculo">
                 {opciones.map(([g, n]) => <button type="button" key={g} class="btn btn-peq" data-g={g} aria-pressed={elegidos.includes(g) ? 'true' : 'false'} onClick={() => elegir(g)}>{n}</button>)}
               </div>
             </div>
@@ -108,12 +108,12 @@ function HojaEspecializar({ atletaId, lista, pautas, ejercicios, lunesSemana, re
             </div>
             <div class="campo"><label for="esp-semanas">Cuántas semanas</label>
               <select id="esp-semanas" class="selector" value={semanas} onChange={(e) => setSemanas(Number(e.currentTarget.value))}>{SEMANAS.map((n) => <option key={n} value={n}>{n} semanas</option>)}</select></div>
-            {planes.map((p) => <p key={p.grupo} class="peq" data-especial-plan={p.grupo}>{textoEspecial(p)}</p>)}
+            {planes.map((p) => <p key={p.grupo} class="peq fb8-plan" data-especial-plan={p.grupo}><Icono n="calendario" /><span>{textoEspecial(p)}</span></p>)}
             <div class="fila-envolver">
-              <button type="submit" class="btn btn-primario" disabled={ocupado || !planes.length}>Apuntar</button>
+              <button type="submit" class="btn btn-primario" disabled={ocupado || !planes.length}><Icono n="hecho" />Apuntar</button>
               <button type="button" class="btn" onClick={alCerrar}>Cancelar</button>
             </div>
-            <p class="mini terciario">Tiene poca investigación detrás: úsalo con quien ya lleva tiempo entrenando y se recupera bien. Parte de las series pautadas esta semana; en bíceps y tríceps, de las directas.</p>
+            <p class="mini terciario fb8-nota"><Icono n="alerta" />Tiene poca investigación detrás: úsalo con quien ya lleva tiempo entrenando y se recupera bien. Parte de las series pautadas esta semana; en bíceps y tríceps, de las directas.</p>
           </>
         )}
       </form>

@@ -155,7 +155,11 @@ function ReferenciaCoach({ atletaId, cuestionario }) {
   return (
     <div class="referencia-coach"><dt>Serie de referencia</dt><dd class="pila-xs">
       <span>{u ? `${cal ? `${cal.texto}. ` : ''}La última, el ${fechaLarga(u.fecha)}${nombreEj ? ` en ${nombreEj.toLowerCase()}` : ''}: apuntaba que le sobraban ${n(u.dicho)} y le sobraban ${n(u.real)}.` : 'Aún no ha hecho ninguna.'}</span>
-      <Segmentos etiqueta="¿Puede hacer la serie de referencia?" valor={permiso === true ? 'si' : permiso === false ? 'no' : 'cuestionario'} alCambiar={(v) => poner(v || 'cuestionario')}
+      {/* (5/12/2026, belleza 6.42) la diferencia entre lo que apuntaba y lo que le sobraba, en una barra (de 0 a 5) */}
+      {u && Number(u.real) > Number(u.dicho) && (
+        <span class="fb6-dif" aria-hidden="true" style={{ '--a': `${Math.min(5, Math.max(0, Number(u.dicho))) * 20}%`, '--b': `${Math.min(5, Math.max(0, Number(u.real))) * 20}%` }} />
+      )}
+      <Segmentos clase="fb6-permiso" etiqueta="¿Puede hacer la serie de referencia?" valor={permiso === true ? 'si' : permiso === false ? 'no' : 'cuestionario'} alCambiar={(v) => poner(v || 'cuestionario')}
         opciones={[['cuestionario', `Según su cuestionario (${porCuestionario ? 'sí' : 'no'})`], ['si', 'Sí'], ['no', 'No']]} />
     </dd></div>
   );

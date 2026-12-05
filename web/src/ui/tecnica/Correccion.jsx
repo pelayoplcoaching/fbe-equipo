@@ -183,11 +183,11 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
       {ojoGuardado.datos && (
         <div class="campo" data-ojo-coach="">
           <span class="etq" id={`ojo-${video.id}`}>{PREGUNTA_SOBRABAN}</span>
-          <div class="segmentos correccion-nota" role="group" aria-labelledby={`ojo-${video.id}`}>
-            {OPCIONES_SOBRABAN.map(([n, txt]) => <button key={n} type="button" aria-pressed={ojo === n ? 'true' : 'false'} onClick={() => setOjo(ojo === n ? null : n)}>{txt}</button>)}
+          <div class="segmentos correccion-nota fb6-ojo" role="group" aria-labelledby={`ojo-${video.id}`}>
+            {OPCIONES_SOBRABAN.map(([n, txt]) => <button key={n} data-sobran={n} data-dicho={dichoDeSerie(video.serie) != null && Math.min(4, Math.round(dichoDeSerie(video.serie))) === n ? '' : undefined} type="button" aria-pressed={ojo === n ? 'true' : 'false'} onClick={() => setOjo(ojo === n ? null : n)}>{txt}</button>)}
           </div>
           <span class="ayuda">{primer} apuntó que le sobraban {textoSobraban(dichoDeSerie(video.serie))}. Verá las dos cifras, y la tuya afina cómo lee la app su esfuerzo. Es opcional.</span>
-          {sugerenciaOjo(repsDeMarcas(marcas).reps) && <span class="ayuda" data-ojo-sugerencia="" role="status">{sugerenciaOjo(repsDeMarcas(marcas).reps)}</span>}
+          {sugerenciaOjo(repsDeMarcas(marcas).reps) && <span class="ayuda fb6-sug" data-ojo-sugerencia="" role="status"><Icono n="reloj" />{sugerenciaOjo(repsDeMarcas(marcas).reps)}</span>}
         </div>
       )}
       <div class="fila-envolver">
@@ -353,6 +353,19 @@ function ExportarFotograma({ video, nombreAtleta }) {
   );
 }
 
+// (5/12/2026, belleza 6.39) Las dos cifras lado a lado, sobre la escala de 0 a «4 o más» (lo mismo que dice la frase)
+function DosCifras({ dicho, real }) {
+  if (dicho == null || real == null) return null;
+  const pos = (n) => `${Math.min(4, Math.max(0, Number(n))) * 25}%`;
+  return (
+    <div class="fb6-dos" aria-hidden="true">
+      <span class="fb6-dos-c"><b class="num">{String(dicho).replace('.', ',')}</b><small>Tú</small></span>
+      <span class="fb6-dos-esc"><i data-q="tu" style={{ '--x': pos(dicho) }} /><i data-q="coach" style={{ '--x': pos(real) }} /></span>
+      <span class="fb6-dos-c"><b class="num">{textoSobraban(real)}</b><small>Tu coach</small></span>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- el atleta
 function VerCorreccion({ video, revision }) {
   const corr = useCorrecciones(video.id);
@@ -376,11 +389,13 @@ function VerCorreccion({ video, revision }) {
     <section class="correccion panel-pad pila-s" aria-label="La corrección de tu coach">
       {/* las dos cifras, también si su coach solo ha dejado eso (sin nota ni puntos todavía) */}
       {!r?.corregido_el && dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
+          {dosCifras && <DosCifras dicho={ojoVisto.datos.dicho} real={ojoVisto.datos.real} />}
       {r?.corregido_el && (
         <>
           <h3>La corrección de tu coach</h3>
           {r.puntuacion != null && <p class="correccion-nota-ver" data-nota={r.puntuacion}><span class="num nota-grande">{r.puntuacion}<span class="terciario">/5</span></span> <span class="peq">Técnica: {NOMBRE_PUNTUACION[r.puntuacion].toLowerCase()}</span></p>}
           {dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
+          {dosCifras && <DosCifras dicho={ojoVisto.datos.dicho} real={ojoVisto.datos.real} />}
           {ps.length > 0 && (
             <>
               <p class="mini secundario">{res.bien} bien{res.mal ? `, ${res.mal} a corregir` : ''}{res.na ? `, ${res.na} no se ven` : ''}</p>

@@ -68,7 +68,7 @@ export function TecnicaMas({ tecnica, pautaId, numero, serie = null }) {
       {hay.datos && (visto && !cambiando ? (
         <p class="fila-envolver" data-tec-mas-hecho="">
           <span class="chip ok"><Icono n="hecho" width={14} height={14} /> {visto}</span>
-          {cuenta && <button type="button" class="btn-texto" onClick={() => setCambiando(true)}>Cambiar</button>}
+          {cuenta && <button type="button" class="btn-texto fb12-cambiar" onClick={() => setCambiando(true)}><Icono n="editar" width="14" height="14" />Cambiar</button>}
         </p>
       ) : cuenta ? (
         <form class="fila-envolver tec-mas-campo" data-tec-mas="" onSubmit={(ev) => { ev.preventDefault(); apuntar(); }}>

@@ -17,7 +17,7 @@ export function MusculoFila({ e }) {
 }
 // (5.4) «En lugar de…», con el icono del cambio
 export function EnLugarDe({ nombre }) {
-  return <span class="mini terciario fb5-cambiado"><Icono n="intercambiar" />En lugar de {nombre}</span>;
+  return <span class="mini terciario fb5-cambiado"><Icono n="intercambiar" width="14" height="14" style={{ flex: 'none', color: 'var(--morado)' }} />En lugar de {nombre}</span>;
 }
 // (5.8 y 5.9) una alternativa: su pictograma y su material
 export function AltContenido({ a }) {
