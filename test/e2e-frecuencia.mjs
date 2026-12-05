@@ -113,6 +113,13 @@ export async function probarFrecuencia({ navegador, check, base = 'http://localh
       check(sale && t.includes(`La semana pasada se te quedó ${prep.saltada} sin hacer. Hoy puedes empezar por ella.`) && (await caja.getByRole('button', { name: 'Empezar por ella', exact: true }).count()) === 1 && (await caja.getByRole('button', { name: 'Hacer la de hoy', exact: true }).count()) === 1,
         `Ana, que se dejó ${prep.saltada} la semana pasada: en Hoy, la propuesta de empezar por ella, con sus dos botones [${t.slice(0, 120)}]`);
       if (sale) {
+        // (5/12/2026) los dos botones se leen: su letra no es del color de su fondo (el principal salió en blanco sobre blanco)
+        const leen = await caja.evaluate((c) => [...c.querySelectorAll('button')].map((b) => {
+          const s = getComputedStyle(b); const n = (x) => (x.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+          const f = n(s.backgroundColor), l = n(s.color); const alfa = (s.backgroundColor.match(/[\d.]+/g) || [])[3];
+          return { t: b.textContent.trim(), d: alfa !== undefined && Number(alfa) < 0.5 ? 999 : Math.abs(f[0] - l[0]) + Math.abs(f[1] - l[1]) + Math.abs(f[2] - l[2]) };
+        }));
+        check(leen.length === 2 && leen.every((x) => x.d > 200), `y los dos botones se leen sobre su fondo (${leen.map((x) => `${x.t}: ${x.d}`).join(' · ')})`);
         await caja.scrollIntoViewIfNeeded();
         await revisar('la sesión que se saltó, en Hoy');
         await p.emulateMedia({ colorScheme: 'dark' });
