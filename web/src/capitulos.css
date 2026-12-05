@@ -981,3 +981,20 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
    ====================================================================================================================== */
 .hito-linea:not(#c#c#c#c) { align-items: flex-start; text-wrap: balance; }
 .hito-linea svg:not(#c#c#c#c) { margin-top: .2em; }
+
+/* ======================================================================================================================
+   RONDA C (5/12/2026) · Ficha del atleta (coach) en el móvil:
+   · la cabecera llevaba en una fila volver, la foto, el nombre, «Código» y las flechas de atleta anterior y siguiente: al
+     nombre le quedaban 60-90 px y lo partía por la mitad («Mart / a Gil»). Ahora, si no cabe, las flechas bajan a una
+     segunda fila, a la derecha, y el nombre tiene sitio;
+   · «Plan del año» se partía en tres líneas al lado de sus botones: ahora el título va arriba y los botones debajo
+   ====================================================================================================================== */
+@media (max-width: 420px) {
+  .cabecera-grande:has(> .vecinos-ficha):not(#c#c#c#c) { flex-wrap: wrap; row-gap: 0; }
+  .cabecera-grande:has(> .vecinos-ficha) > .titulo:not(#c#c#c#c) { flex: 1 1 0; min-width: 9.5rem; }
+  .cabecera-grande:has(> .vecinos-ficha) > .vecinos-ficha:not(#c#c#c#c) { margin-left: auto; }
+}
+@media (max-width: 520px) {
+  .plan-anual > .separa:not(#c#c#c#c) { flex-wrap: wrap; row-gap: var(--esp-8); }
+  .plan-anual > .separa > h2:not(#c#c#c#c) { flex: 1 0 100%; }
+}

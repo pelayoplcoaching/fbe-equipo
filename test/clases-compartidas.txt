@@ -180,7 +180,7 @@ cab: atletas-lista.css estilos.css
 cab-equipo: equipo-belleza.css estilos.css
 cab-ilu: belleza.css diseno.css imagenes.css
 cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css diseno.css estilos.css momentos.css pulido.css serie.css vista-c.css
-cabecera-grande: belleza-b.css belleza.css diseno.css estilos.css vista-c.css
+cabecera-grande: belleza-b.css belleza.css capitulos.css diseno.css estilos.css vista-c.css
 cadencia: diseno.css personal.css
 cadencia-v: diseno.css personal.css
 calendario-mini: ambas-h.css progreso-visual-2.css
@@ -547,6 +547,7 @@ habito-coach-cifras: estilos.css progreso-visual.css
 habitos-hoy: estilos.css estrecho.css
 hace-un-ano: imagenes.css personal.css
 hay-descanso: ambas-b.css estilos.css
+he-faltan: capitulos.css comunidad-medida.css
 he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: comunidad-medida.css diseno.css estilos.css
@@ -581,8 +582,9 @@ historial-fila: diseno.css estilos.css
 hito-chispas: belleza.css imagenes.css
 hito-cuerpo: estilos.css imagenes.css
 hito-fondo: belleza.css imagenes.css visual.css
+hito-linea: atletas-lista.css capitulos.css
 hito-pantalla: color-capa.css estilos.css imagenes.css
-hitos-lista: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
+hitos-lista: capitulos.css comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 hoja: apuntes.css diseno.css
 hoja-acciones: diseno.css estilos.css
 hoja-bajada: ambas-d.css capitulos.css
@@ -1063,7 +1065,7 @@ ses-aro-a: momentos.css serie.css
 sesion-cab-num: diseno.css estilos.css
 sesion-vista: belleza-a.css diseno.css estilos.css momentos.css serie.css sistema.css
 si: ambas-h.css apuntes.css comunidad-medida.css diseno.css estilos.css personal.css progreso-visual-2.css
-siguiente: comunidad-medida.css diseno.css estilos.css serie.css
+siguiente: capitulos.css comunidad-medida.css diseno.css estilos.css serie.css
 sil: belleza.css diseno.css estilos.css pulido.css
 sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2.css
 sin-red: diseno.css estilos.css
@@ -1155,7 +1157,7 @@ tira-momentos: diseno.css equipo-belleza.css estilos.css
 tira-num: diseno.css estilos.css
 tirar: diseno.css pulido.css
 titular: ambas-a.css belleza-a.css diseno.css estilos.css
-titulo: ambas-a.css belleza.css diseno.css estilos.css momentos.css serie.css vista-c.css
+titulo: ambas-a.css belleza.css capitulos.css diseno.css estilos.css momentos.css serie.css vista-c.css
 tm-circulo: comunidad-medida.css diseno.css estilos.css
 tm-item: comunidad-medida.css diseno.css estilos.css
 tm-lista: diseno.css equipo-belleza.css estilos.css
@@ -1197,6 +1199,7 @@ vacio-titulo: estilos.css visual.css
 valor: diseno.css estilos.css tacto-b.css
 variante: diseno.css estilos.css
 variante-tempo: diseno.css estilos.css
+vecinos-ficha: atletas-lista.css capitulos.css
 velo: diseno.css estilos.css progreso-visual-2.css pulido.css
 ver: capitulos.css diseno.css estilos.css
 version-plan: diseno.css estilos.css
