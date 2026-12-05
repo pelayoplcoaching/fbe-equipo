@@ -10,7 +10,10 @@ import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenSuplemento } from '../../logica/imagenes.js';
 
 // (imágenes, tanda 11) el dibujo del suplemento, si es de la lista de FBE
-const Dibujo = ({ s }) => (hayImagen(imagenSuplemento(s)) ? <Imagen id={imagenSuplemento(s)} clase="supl-img" tamanos="40px" /> : null);
+// (5/12/2026, belleza ronda B) el que no tiene dibujo (los de texto libre y alguno de la lista), con su inicial en una
+// ficha del mismo tamaño: todas las filas quedan alineadas
+export const Dibujo = ({ s }) => (hayImagen(imagenSuplemento(s)) ? <Imagen id={imagenSuplemento(s)} clase="supl-img" tamanos="40px" />
+  : <span class="supl-img fbB14-sin" aria-hidden="true">{String(s?.nombre || '').trim().charAt(0).toUpperCase()}</span>);
 
 // Sus suplementos y lo que ha marcado (null sin la 077 o en el modo atleta del coach: no se ofrece nada)
 export function useSuplementos() {

@@ -6,6 +6,7 @@ import { BandaDemo } from '../App.jsx';
 import { NOMBRE_FOCO } from '../../logica/calculos.js';
 import { hoyISO, lunesDe, sumarDias, desdeISO } from '../../logica/fechas.js';
 import { textoLeFalta } from '../../logica/seleccion.js';
+import { ConCifras } from '../cifras.jsx';
 
 export function Plantillas({ peticion = null } = {}) {
   const { api, aviso } = useApp();
@@ -67,7 +68,7 @@ export function Plantillas({ peticion = null } = {}) {
                 {/* (belleza 9.33-9.34) el icono y el foco, del color de su tipo (mismo texto) */}
                 <span class="marca-dia fb9-pi" data-foco={p.foco || null}><Icono n="plantillas" /></span>
                 <span><span class="nombre">{p.nombre}</span><br /><span class="detalle">{p.foco ? <span class="fb9-foco" data-foco={p.foco}>{NOMBRE_FOCO[p.foco]}</span> : 'Sin foco'}{textoLeFalta(faltan.datos?.[p.id]) ? ` · ${textoLeFalta(faltan.datos[p.id])}` : ''}</span>
-                  {reparto[p.id] && <><br /><span class="detalle fb9-plant" data-reparto-plantilla=""><Icono n="calendario" />{reparto[p.id]}</span></>}</span>
+                  {reparto[p.id] && <><br /><span class="detalle fb9-plant" data-reparto-plantilla=""><Icono n="calendario" /><ConCifras texto={reparto[p.id]} /></span></>}</span>
                 <Icono n="derecha" width="20" height="20" />
               </button>
               {conCatalogo && <button type="button" class="btn btn-peq btn-icono rutc-cat" aria-pressed={p.esencial_catalogo ? 'true' : 'false'} onClick={() => alCatalogo(p)}

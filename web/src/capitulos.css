@@ -921,3 +921,19 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fbB12-p:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); }
 .fbB12-p i:not(#c#c#c#c) { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; border: var(--filo-medio) solid var(--morado); }
 .fbB12-p i[data-h]:not(#c#c#c#c) { background: var(--morado); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulos 9 y 10 en el editor, el informe y las plantillas: (9.27, 9.32) las cifras del reparto, en
+   negrita; (10.28) cada tramo de «Por repeticiones», con el punto de su color en la barra
+   ====================================================================================================================== */
+.fb9-rep b:not(#c#c#c#c), .fb9-plant b:not(#c#c#c#c) { color: var(--tinta); font-weight: 700; }
+.fb10-ley i:not(#c#c#c#c) { display: inline-block; width: var(--esp-8); height: var(--esp-8); margin-right: var(--esp-4); border-radius: 50%; background: var(--morado); }
+.fb10-ley i[data-k="bajas"]:not(#c#c#c#c) { background: var(--cat-azul); }
+.fb10-ley i[data-k="altas"]:not(#c#c#c#c) { background: var(--cat-turquesa); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 14, suplementos: el que no tiene dibujo, con su inicial en una ficha igual; en la ficha del
+   atleta (coach), cada suplemento con su dibujo, como lo ve el atleta
+   ====================================================================================================================== */
+.fbB14-sin:not(#c#c#c#c) { display: grid; place-items: center; background: color-mix(in srgb, var(--morado) 14%, var(--hoja-2)); color: var(--tinta); font-size: var(--letra-14); font-weight: 700; line-height: 1; }
+.suplemento-coach-fila:has(.supl-img):not(#c#c#c#c) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--esp-12); }

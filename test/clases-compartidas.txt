@@ -1076,6 +1076,8 @@ sube: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-
 subir: diseno.css estilos.css
 sugerencia: ambas-b.css diseno.css estilos.css
 superserie: diseno.css estilos.css serie.css
+supl-img: capitulos.css imagenes.css
+suplemento-coach-fila: capitulos.css estilos.css
 suplemento-fila: estilos.css imagenes.css
 t-sobre: ambas-b.css belleza-a.css diseno.css estilos.css personal.css
 tab: ambas-a.css diseno.css estilos.css pulido.css tacto-b.css visual.css

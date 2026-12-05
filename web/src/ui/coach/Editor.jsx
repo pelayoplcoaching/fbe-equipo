@@ -11,6 +11,7 @@ import { useNivelVolumen } from './nivel-volumen.js';
 import { EspecializarSemana } from './Especializar.jsx';
 import { topesEspeciales } from '../../logica/especializar.js';
 import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../../logica/reparto.js';
+import { ConCifras, LeyendaReps } from '../cifras.jsx';
 import { repartoRepeticiones, textoRepartoReps, avisosRepartoReps, lecturaCarga, cargaDePauta } from '../../logica/reps-coach.js';
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
@@ -1110,7 +1111,7 @@ function RepsSemana({ pautas, ejercicios, fuerza = false }) {
   const avisos = avisosRepartoReps(r, { fuerza });
   return (
     <div class="pila-xs" data-reps-reparto="">
-      <span class="mini terciario">{textoRepartoReps(r)}</span>
+      <span class="mini terciario"><LeyendaReps texto={textoRepartoReps(r)} /></span>
       {/* (5/12/2026, belleza 10.27) la misma cuenta en una barra de tres tramos (los colores, en capitulos.css) */}
       <span class="fb10-reps" aria-hidden="true">{[['bajas', r.pct.bajas], ['medias', r.pct.medias], ['altas', r.pct.altas]].filter(([, p]) => p > 0).map(([k, p]) => <i key={k} data-k={k} style={{ flexGrow: p }} />)}</span>
       {avisos.map((a) => <p key={a.clave} class="mini"><span class="chip aviso">{a.texto}</span></p>)}
@@ -1128,7 +1129,7 @@ function RepartoSemana({ sesiones, pautas, ejercicios }) {
   const resumen = textoReparto(resumenReparto(reparto));
   return (
     <details class="vol-desglose rpt-raiz">
-      <summary class="mini terciario fb9-rep"><Icono n="calendario" />Cómo queda repartido{resumen ? `: ${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}` : ''}</summary>
+      <summary class="mini terciario fb9-rep"><Icono n="calendario" />Cómo queda repartido{resumen ? <>: <ConCifras texto={`${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}`} /></> : ''}</summary>
       <div class="rev-tabla-env" tabIndex={0} role="region" aria-label="Cómo queda repartido: series de cada músculo en cada sesión">
         <table class="rev-tabla rpt-tabla">
           <caption class="sr">Series directas de cada músculo en cada sesión</caption>
