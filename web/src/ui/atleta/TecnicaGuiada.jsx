@@ -35,6 +35,8 @@ function RelojTecnica({ id }) {
         : acabado ? <span class="chip ok" data-tec-reloj-fin=""><Icono n="hecho" width={14} height={14} /> {id === 'myo-reps' ? 'Las tres, hechas' : 'Hecho'}</span>
           : <button type="button" class="btn btn-peq plano" onClick={empezar}><Icono n="reloj" width={14} height={14} /> {etiqueta}</button>}
       {fin && <button type="button" class="btn-texto" onClick={() => { setFin(null); }}>Parar</button>}
+      {/* (5/12/2026, belleza 12.14) las pausas de myo-reps, como puntos que se llenan */}
+      {cfg.veces > 1 && <span class="fbB12-p" aria-hidden="true">{Array.from({ length: cfg.veces }, (_, i) => <i key={i} data-h={i < hechas ? '' : undefined} />)}</span>}
     </p>
   );
 }

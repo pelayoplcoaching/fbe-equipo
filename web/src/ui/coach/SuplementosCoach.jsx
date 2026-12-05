@@ -7,6 +7,7 @@ import { detalleSuplemento, porAnadir, constanciaSuplemento, MOMENTOS, MAX_SUPLE
 // (5/12/2026, belleza 14.13 y 14.41) el nivel de un suplemento de la lista de FBE, para su punto de color (los libres, sin punto)
 const nivelDe = (k) => (k && SUPLEMENTOS_FBE.find((x) => x.clave === k)?.nivel) || null;
 import { fechaMadrid } from '../../logica/fechas.js';
+import { Dibujo } from '../atleta/Suplementos.jsx';
 
 export function SuplementosCoach({ atleta }) {
   const { api, aviso } = useApp();
@@ -31,6 +32,7 @@ export function SuplementosCoach({ atleta }) {
             return (
               <li key={s.id}>
                 <button class="respuesta suplemento-coach-fila" onClick={() => { setError(null); setF({ id: s.id, clave: s.clave, nombre: s.nombre, dosis: s.dosis || '', momento: s.momento, origen: s.origen }); }}>
+                  <Dibujo s={s} />
                   <span><span class="nombre fb14-n" data-nivel={nivelDe(s.clave)}>{s.nombre}</span><br />
                     <span class="detalle">{[detalleSuplemento(s), s.origen === 'atleta' ? 'lo añadió él' : null, s.aviso_hora ? `aviso a las ${s.aviso_hora}` : null].filter(Boolean).join(', ') || 'Sin dosis'}</span></span>
                   <span class="suplemento-semana" aria-label={c.de ? `Lo ha marcado ${c.tomados} de los últimos ${c.de} días` : 'Aún sin días'}>

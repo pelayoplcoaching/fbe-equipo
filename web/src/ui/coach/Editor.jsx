@@ -11,6 +11,7 @@ import { useNivelVolumen } from './nivel-volumen.js';
 import { EspecializarSemana } from './Especializar.jsx';
 import { topesEspeciales } from '../../logica/especializar.js';
 import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../../logica/reparto.js';
+import { ConCifras, LeyendaReps } from '../cifras.jsx';
 import { repartoRepeticiones, textoRepartoReps, avisosRepartoReps, lecturaCarga, cargaDePauta } from '../../logica/reps-coach.js';
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
@@ -1110,7 +1111,7 @@ function RepsSemana({ pautas, ejercicios, fuerza = false }) {
   const avisos = avisosRepartoReps(r, { fuerza });
   return (
     <div class="pila-xs" data-reps-reparto="">
-      <span class="mini terciario">{textoRepartoReps(r)}</span>
+      <span class="mini terciario"><LeyendaReps texto={textoRepartoReps(r)} /></span>
       {/* (5/12/2026, belleza 10.27) la misma cuenta en una barra de tres tramos (los colores, en capitulos.css) */}
       <span class="fb10-reps" aria-hidden="true">{[['bajas', r.pct.bajas], ['medias', r.pct.medias], ['altas', r.pct.altas]].filter(([, p]) => p > 0).map(([k, p]) => <i key={k} data-k={k} style={{ flexGrow: p }} />)}</span>
       {avisos.map((a) => <p key={a.clave} class="mini"><span class="chip aviso">{a.texto}</span></p>)}
@@ -1128,7 +1129,7 @@ function RepartoSemana({ sesiones, pautas, ejercicios }) {
   const resumen = textoReparto(resumenReparto(reparto));
   return (
     <details class="vol-desglose rpt-raiz">
-      <summary class="mini terciario fb9-rep"><Icono n="calendario" />Cómo queda repartido{resumen ? `: ${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}` : ''}</summary>
+      <summary class="mini terciario fb9-rep"><Icono n="calendario" />Cómo queda repartido{resumen ? <>: <ConCifras texto={`${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}`} /></> : ''}</summary>
       <div class="rev-tabla-env" tabIndex={0} role="region" aria-label="Cómo queda repartido: series de cada músculo en cada sesión">
         <table class="rev-tabla rpt-tabla">
           <caption class="sr">Series directas de cada músculo en cada sesión</caption>
@@ -1635,6 +1636,8 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
       {!tipo && <div class="campo"><span class="etq">Repeticiones</span><Segmentos etiqueta="Repeticiones" valor={reps} alCambiar={(v) => setReps(v ?? 0)} opciones={[[-2, '−2'], [-1, '−1'], [0, 'Igual'], [1, '+1'], [2, '+2']]} /></div>}
       <label class="casilla"><input type="checkbox" checked={descarga} onChange={(e) => setDescarga(e.currentTarget.checked)} />
         <span>{tipo ? CASILLA_DESCARGA : n === 1 ? 'Que sea de descarga' : `La última (la ${n}.ª), de descarga`}<br /><span class="peq terciario">Sobre la semana anterior: un 10 % menos de kilos, una serie menos por ejercicio, RPE objetivo 1 punto menos y RIR 1 más. Las repeticiones, igual.</span></span></label>
+      {/* (5/12/2026, belleza 13.23) las semanas que salen, como línea de tramos (la de descarga, en verde) */}
+      {n > 1 && <i class="fbB13-tira fbB13-prep" aria-hidden="true">{Array.from({ length: n }, (_, i) => <b key={i} data-e="h" data-d={descarga && i === n - 1 ? '' : undefined} />)}</i>}
       {(conKg.length > 0 || conEsfuerzo || delTipo) && (
         <div class="pila-xs">
           <span class="peq">Así quedaría</span>

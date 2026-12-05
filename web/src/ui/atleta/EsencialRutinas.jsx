@@ -502,6 +502,10 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
           <span class="peq secundario">{desde}</span>
         </span>
       </div>
+      {/* (5/12/2026, belleza 13.42) sus semanas con esta rutina, en una tira de doce tramos (lo recomendable es mantenerla doce) */}
+      {s.modo === 'cambio' && !temporada && s.semanas >= 1 && s.semanas <= SEMANAS_RUTINA && (
+        <i class="fbB13-tira" aria-hidden="true">{Array.from({ length: SEMANAS_RUTINA }, (_, i) => <b key={i} data-e={i + 1 < s.semanas ? 'h' : i + 1 === s.semanas ? 'a' : undefined} />)}</i>
+      )}
       {despues && (
         <p class="rut-despues" role="status"><span class="rut-i rut-i-mo">{ico('calendario', 18)}</span>
           <span class="rut-despues-t">{s.modo === 'primeras' ? 'Después de tus cuatro primeras semanas' : `Desde el lunes ${sinLunes(s.lunes)}`}: <strong>{despues.titulo}</strong></span>
@@ -510,7 +514,7 @@ export function TuRutina({ p, cuestionario: dado = undefined, recargarPrograma =
       {/* (4/12/2026, capítulo de periodización, puntos 5 y 6) a las 12 semanas, «¿Y ahora qué?»; con una especialización, su final */}
       {s.modo === 'cambio' && actual && !temporada && actual.familia !== 'esp' && s.semanas >= SEMANAS_RUTINA
         ? <QueAhora s={s} estancados={estancados} cuestionario={cuestionario} rutina={actual.titulo || titulo} elegir={elegir} abrir={(n) => setHoja(n ? { ficha: n } : {})} siNo={texto && <p class="peq secundario">{texto}</p>} />
-        : texto && <p class="peq secundario">{texto}</p>}
+        : texto && <p class="peq secundario fbB13-txt">{/* (belleza 13.43) con el icono del calendario */}<span class="rut-i rut-i-mo">{ico('calendario', 16)}</span><span>{texto}</span></p>}
       {s.modo === 'cambio' && actual?.familia === 'esp' && <FinEspecial s={s} actual={actual} anterior={(() => { const n = estado.datos.anterior || s.anterior; const r = n && rutinaDe(n); return r && r.familia !== 'esp' ? r : null; })()} elegir={elegir} abrir={(n) => setHoja(n ? { ficha: n } : {})} />}
       {/* (punto 7, P: 'temporada_corta') la temporada con menos tiempo: mientras dura y al acabar */}
       {s.modo !== 'primeras' && encendido('temporada_corta', previa) && <TemporadaCorta rutina={actual?.titulo || titulo} />}

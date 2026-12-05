@@ -5,7 +5,7 @@
 // en el árbol (123), con el prefijo 'periodo'. Sin la 123, no sale nada de lo que necesita recordar.
 import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja } from '../comunes.jsx';
-import { Arte } from './EsencialArte.jsx';
+import { Arte, ArteMini } from './EsencialArte.jsx';
 import { CalendarioCasa } from './CalendarioCasa.jsx';
 import { fechaCorta } from '../../logica/esencial-vida.js';
 import { hoyISO } from '../../logica/fechas.js';
@@ -126,9 +126,10 @@ export function TemporadaCorta({ rutina = '' }) {
   if (enTemporada(e, hoy)) {
     return (
       <div class="pila-xs" data-temporada-corta="">
-        <Arte id="esencial-temporada-corta" />
-        {/* (5/12/2026, belleza 13.40 y 13.41) la temporada en su tarjeta con el reloj, y «Volver ya…» con su icono */}
-        <p class="peq fb13-temp"><Icono n="reloj" width={16} height={16} /> {textoEnTemporada(e.hasta)}</p>
+        {/* (5/12/2026, belleza 13.40 y 13.41) la temporada en su tarjeta con el reloj, y «Volver ya…» con su icono.
+            (ronda B) el dibujo, pequeño y al lado (la tarjeta de «Tu rutina» se hacía muy alta), y la fecha en negrita */}
+        <div class="fbB13-temp-fila"><ArteMini id="esencial-temporada-corta" />
+          <p class="peq fb13-temp"><Icono n="reloj" width={16} height={16} /> <span>{textoEnTemporada(e.hasta).split(/(\d+\/\d+)/).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x))}</span></p></div>
         <span class="fila-envolver"><button type="button" class="btn btn-peq plano fb13-volver" onClick={() => cambiar({ ...e, quitada: hoy }, 'Vuelves a tu rutina')}><Icono n="reiniciar" />{BOTON_VOLVER_YA}</button></span>
       </div>
     );
@@ -136,8 +137,9 @@ export function TemporadaCorta({ rutina = '' }) {
   if (temporadaAcabada(e, hoy)) {
     return (
       <div class="pila-xs" data-temporada-corta-fin="">
-        <p class="peq">{textoFinTemporada(rutina)}</p>
-        <span class="fila-envolver"><button type="button" class="btn btn-peq" onClick={() => cambiar({ ...e, vista: hoy }, null)}>Vale</button></span>
+        {/* (5/12/2026, belleza ronda B) el final de la temporada, con el verde de lo conseguido, y «Vale» con su check */}
+        <p class="peq fbB13-fin"><Icono n="hecho" width={16} height={16} /><span>{textoFinTemporada(rutina)}</span></p>
+        <span class="fila-envolver"><button type="button" class="btn btn-peq" onClick={() => cambiar({ ...e, vista: hoy }, null)}><Icono n="hecho" /> Vale</button></span>
       </div>
     );
   }

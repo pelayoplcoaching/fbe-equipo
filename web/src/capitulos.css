@@ -888,3 +888,89 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fbA13-tira b[data-d]:not(#c#c#c#c) { background: color-mix(in srgb, var(--verde-300) 55%, transparent); }
 .fbA13-tira b[data-d][data-e="a"]:not(#c#c#c#c) { background: var(--verde-300); }
 @media (forced-colors: active) { .fbA13-tira b:not(#c#c#c#c) { background: GrayText; } .fbA13-tira b[data-e]:not(#c#c#c#c) { background: CanvasText; } }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 13, Periodización: «Tu rutina» (Esencial)
+   ====================================================================================================================== */
+/* (13.42) sus semanas con esta rutina, en una tira de doce tramos */
+.fbB13-tira:not(#c#c#c#c) { display: flex; gap: var(--esp-4); }
+.fbB13-tira b:not(#c#c#c#c) { flex: 1 1 0; height: var(--esp-6); border-radius: var(--r-pildora); background: var(--hoja-2); box-shadow: var(--anillo-suave); }
+.fbB13-tira b[data-e="h"]:not(#c#c#c#c) { background: color-mix(in srgb, var(--morado) 45%, var(--hoja)); box-shadow: none; }
+.fbB13-tira b[data-e="a"]:not(#c#c#c#c) { background: var(--morado); box-shadow: none; }
+@media (forced-colors: active) { .fbB13-tira b:not(#c#c#c#c) { background: GrayText; } .fbB13-tira b[data-e]:not(#c#c#c#c) { background: CanvasText; } }
+/* (13.43) el consejo de cuánto mantenerla, con el icono del calendario */
+.fbB13-txt:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; margin: 0; }
+/* (13.6, 13.15 y 13.20) las fases del plan del año, como una línea de tramos: cada uno del ancho de lo que dura y del color de su tipo */
+.fbB13-linea:not(#c#c#c#c) { display: flex; gap: var(--esp-2); align-items: center; height: var(--esp-12); }
+.fbB13-linea i:not(#c#c#c#c) { flex: 1 1 0; min-width: var(--esp-6); height: var(--esp-8); border-radius: var(--r-pildora); background: var(--tinta-3); }
+.fbB13-linea i[data-t="musculo"]:not(#c#c#c#c) { background: var(--cat-violeta); }
+.fbB13-linea i[data-t="fuerza"]:not(#c#c#c#c) { background: var(--cat-azul); }
+.fbB13-linea i[data-t="definicion"]:not(#c#c#c#c) { background: var(--cat-turquesa); }
+.fbB13-linea i[data-t="mantenimiento"]:not(#c#c#c#c) { background: var(--ok); }
+.fbB13-linea i[data-t="especializacion"]:not(#c#c#c#c) { background: var(--cat-naranja); }
+.fbB13-linea i[data-p]:not(#c#c#c#c) { opacity: .45; }
+.fbB13-linea i[data-a]:not(#c#c#c#c) { height: var(--esp-12); }
+@media (forced-colors: active) { .fbB13-linea i:not(#c#c#c#c) { background: CanvasText; } }
+/* (13.23) «Preparar desde la semana…»: las semanas que salen, en una tira (la de descarga, en verde) */
+.fbB13-prep:not(#c#c#c#c) { max-width: 20rem; }
+.fbB13-tira b[data-d]:not(#c#c#c#c) { background: var(--ok); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 12, Técnicas avanzadas: (12.14) las pausas de myo-reps, como puntos que se llenan
+   ====================================================================================================================== */
+.fbB12-p:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.fbB12-p i:not(#c#c#c#c) { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; border: var(--filo-medio) solid var(--morado); }
+.fbB12-p i[data-h]:not(#c#c#c#c) { background: var(--morado); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulos 9 y 10 en el editor, el informe y las plantillas: (9.27, 9.32) las cifras del reparto, en
+   negrita; (10.28) cada tramo de «Por repeticiones», con el punto de su color en la barra
+   ====================================================================================================================== */
+.fb9-rep b:not(#c#c#c#c), .fb9-plant b:not(#c#c#c#c) { color: var(--tinta); font-weight: 700; }
+.fb10-ley i:not(#c#c#c#c) { display: inline-block; width: var(--esp-8); height: var(--esp-8); margin-right: var(--esp-4); border-radius: 50%; background: var(--morado); }
+.fb10-ley i[data-k="bajas"]:not(#c#c#c#c) { background: var(--cat-azul); }
+.fb10-ley i[data-k="altas"]:not(#c#c#c#c) { background: var(--cat-turquesa); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 14, suplementos: el que no tiene dibujo, con su inicial en una ficha igual; en la ficha del
+   atleta (coach), cada suplemento con su dibujo, como lo ve el atleta
+   ====================================================================================================================== */
+.fbB14-sin:not(#c#c#c#c) { display: grid; place-items: center; background: color-mix(in srgb, var(--morado) 14%, var(--hoja-2)); color: var(--tinta); font-size: var(--letra-14); font-weight: 700; line-height: 1; }
+.suplemento-coach-fila:has(.supl-img):not(#c#c#c#c) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--esp-12); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 13, ficha del atleta (coach), en el ordenador: la imagen del «Plan del año» sin plan era
+   tan alta que echaba el programa fuera de la pantalla; ahora, una franja baja
+   ====================================================================================================================== */
+@media (min-width: 900px) {
+  .plan-anual > .franja-pegada:not(#c#c#c#c) { aspect-ratio: 6 / 1; object-position: 50% 38%; }
+}
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Fichas de Aprende en pantallas anchas (9.38, 10.23, 11.31): cada paso, con su imagen al lado del
+   texto en vez de encima (la ficha se hacía larguísima); la imagen de arriba, en franja
+   ====================================================================================================================== */
+@media (min-width: 720px) {
+  .fb4-pasos-c > li:has(> .franja-ilu):not(#c#c#c#c) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--esp-16); align-items: center; }
+  .fb4-pasos-c > li:has(> .fila-campos):not(#c#c#c#c) { display: flex; }
+  .fb4-pasos-c > li:has(> .franja-ilu):not(:has(> .fila-campos)) > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 3 / 2; }
+  .concepto > .franja-ilu:first-child:not(#c#c#c#c), .concepto .fb4-t + .franja-ilu:not(#c#c#c#c), .concepto .fb4-pregunta > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 5 / 2; object-fit: cover; border-radius: var(--r-16); }
+}
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 13, la temporada con menos tiempo en «Tu rutina» (Esencial): el dibujo pequeño al lado de
+   la frase, la fecha en negrita, y el final de la temporada con el verde de lo conseguido
+   ====================================================================================================================== */
+.fbB13-temp-fila:not(#c#c#c#c) { display: flex; align-items: center; gap: var(--esp-12); }
+.fbB13-temp-fila > .fb13-temp:not(#c#c#c#c) { flex: 1 1 0; min-width: 0; margin: 0; }
+.fbB13-temp-fila > .esa-mini:not(#c#c#c#c) { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--r-10); overflow: hidden; }
+.fbB13-fin:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); border-left: var(--filo-marca) solid var(--ok); background: color-mix(in srgb, var(--ok) 9%, var(--hoja-2)); }
+.fbB13-fin svg:not(#c#c#c#c) { margin-top: var(--esp-2); color: var(--ok); }
+
+/* ======================================================================================================================
+   RONDA C (5/12/2026) · Equipo, «Hitos del equipo»: «Faltan 83» caía en la primera columna (la del icono, de 24 px), se
+   salía de ella y la barra del hito le pasaba por encima, como tachándolo. Ahora, la barra justo bajo el hito y «Faltan…»
+   debajo, en la columna del texto
+   ====================================================================================================================== */
+.hitos-lista > li.siguiente:not(#c#c#c#c)::after { grid-row: 2; }
+.hitos-lista > li > .he-faltan:not(#c#c#c#c) { grid-column: 2 / -1; grid-row: 3; }

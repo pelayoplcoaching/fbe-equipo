@@ -3,6 +3,7 @@
 // {fase}.». Sin las notas de su coach ni lo que tendrán los bloques que vienen. Sin la 126 o sin plan, nada.
 import { useApp, useCarga } from '../comunes.jsx';
 import { hoyISO } from '../../logica/fechas.js';
+import { LineaFases } from '../LineaFases.jsx';
 import { TITULO_ATLETA, textoAhora, dondeEnPlan, fechaCorta, semanasHasta } from '../../logica/plan-anual.js';
 
 export function TuPlan() {
@@ -19,6 +20,7 @@ export function TuPlan() {
       <h3 id="tu-plan-t" class="sub-seccion">{TITULO_ATLETA}</h3>
       {linea && <p class="peq" data-tu-plan-ahora="">{linea}</p>}
       {clave && n != null && n >= 0 && <p class="mini secundario">Fecha clave: {clave.que}, el {fechaCorta(clave.fecha)}{n > 0 ? ` (${n === 1 ? 'queda 1 semana' : `quedan ${n} semanas`})` : ''}.</p>}
+      <LineaFases fases={fases} hoy={hoy} />
       {fases.length > 0 && (
         <ol class="plan-fases plan-fases-atleta">
           {fases.map((f) => (

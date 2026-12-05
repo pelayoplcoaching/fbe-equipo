@@ -441,6 +441,7 @@ error-campo: diseno.css estilos.css visual.css
 errores-guia: capitulos.css guias.css
 es-hecha: diseno.css estilos.css
 esa-franja: ambas-a.css capitulos.css esencial-arte.css vista-c.css
+esa-mini: capitulos.css esencial-arte.css
 escala-frase: diseno.css estilos.css
 escena-cachorro: diseno.css visual.css
 escena-chispas: belleza.css diseno.css
@@ -476,6 +477,7 @@ fila: diseno.css equipo-belleza.css estilos.css personal.css visual.css
 fila-biblioteca: capitulos.css diseno.css estilos.css
 fila-boton: diseno.css equipo-belleza.css estilos.css personal.css vista-c.css
 fila-botones: estilos.css momentos.css
+fila-campos: capitulos.css estilos.css
 fila-dia: ambas-h.css dia.css diseno.css estilos.css pulido.css
 fila-entre: estilos.css personal.css
 fila-envolver: capitulos.css color-capa.css diseno.css estilos.css personal.css radar.css sonido.css
@@ -499,7 +501,7 @@ flojo: diseno.css estilos.css
 franja-antes: capitulos.css imagenes.css
 franja-ilu: capitulos.css imagenes.css
 franja-manada: comunidad-viva.css diseno.css imagenes.css
-franja-pegada: ambas-b.css imagenes.css
+franja-pegada: ambas-b.css capitulos.css imagenes.css
 franja-reto: comunidad-viva.css imagenes.css
 fuera: ambas-h.css apuntes.css diseno.css estilos.css progreso-visual-2.css progreso-visual.css
 futuro: apuntes.css estilos.css
@@ -545,6 +547,7 @@ habito-coach-cifras: estilos.css progreso-visual.css
 habitos-hoy: estilos.css estrecho.css
 hace-un-ano: imagenes.css personal.css
 hay-descanso: ambas-b.css estilos.css
+he-faltan: capitulos.css comunidad-medida.css
 he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: comunidad-medida.css diseno.css estilos.css
@@ -580,7 +583,7 @@ hito-chispas: belleza.css imagenes.css
 hito-cuerpo: estilos.css imagenes.css
 hito-fondo: belleza.css imagenes.css visual.css
 hito-pantalla: color-capa.css estilos.css imagenes.css
-hitos-lista: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
+hitos-lista: capitulos.css comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 hoja: apuntes.css diseno.css
 hoja-acciones: diseno.css estilos.css
 hoja-bajada: ambas-d.css capitulos.css
@@ -1061,7 +1064,7 @@ ses-aro-a: momentos.css serie.css
 sesion-cab-num: diseno.css estilos.css
 sesion-vista: belleza-a.css diseno.css estilos.css momentos.css serie.css sistema.css
 si: ambas-h.css apuntes.css comunidad-medida.css diseno.css estilos.css personal.css progreso-visual-2.css
-siguiente: comunidad-medida.css diseno.css estilos.css serie.css
+siguiente: capitulos.css comunidad-medida.css diseno.css estilos.css serie.css
 sil: belleza.css diseno.css estilos.css pulido.css
 sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2.css
 sin-red: diseno.css estilos.css
@@ -1076,6 +1079,8 @@ sube: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-
 subir: diseno.css estilos.css
 sugerencia: ambas-b.css diseno.css estilos.css
 superserie: diseno.css estilos.css serie.css
+supl-img: capitulos.css imagenes.css
+suplemento-coach-fila: capitulos.css estilos.css
 suplemento-fila: estilos.css imagenes.css
 t-sobre: ambas-b.css belleza-a.css diseno.css estilos.css personal.css
 tab: ambas-a.css diseno.css estilos.css pulido.css tacto-b.css visual.css
