@@ -1111,6 +1111,8 @@ function RepsSemana({ pautas, ejercicios, fuerza = false }) {
   return (
     <div class="pila-xs" data-reps-reparto="">
       <span class="mini terciario">{textoRepartoReps(r)}</span>
+      {/* (5/12/2026, belleza 10.27) la misma cuenta en una barra de tres tramos (los colores, en capitulos.css) */}
+      <span class="fb10-reps" aria-hidden="true">{[['bajas', r.pct.bajas], ['medias', r.pct.medias], ['altas', r.pct.altas]].filter(([, p]) => p > 0).map(([k, p]) => <i key={k} data-k={k} style={{ flexGrow: p }} />)}</span>
       {avisos.map((a) => <p key={a.clave} class="mini"><span class="chip aviso">{a.texto}</span></p>)}
     </div>
   );

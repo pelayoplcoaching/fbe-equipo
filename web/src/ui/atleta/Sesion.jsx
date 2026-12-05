@@ -1202,7 +1202,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           <section class="superserie" key={`ss-${g.items[0].id}`} aria-label={`Superserie ${g.letra}`}>
             <div class="superserie-cab">
               <span class="ss-letra" aria-hidden="true">{g.letra}</span>
-              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? ` y descansa ${mmss(d)}${dTuyo ? ' (tuyo)' : ''} al acabar la ronda` : ' y descansa al acabar la ronda'}.</span>
+              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? <> y descansa <strong class="num">{mmss(d)}</strong>{dTuyo ? ' (tuyo)' : ''} al acabar la ronda</> : ' y descansa al acabar la ronda'}.</span>
             </div>
             {tarjetas}
             {ssPasa && g.items.some((x) => x.id === ssPasa.id) && <i class="sj-ss-luz" key={ssPasa.n} aria-hidden="true" />}
@@ -1651,7 +1651,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       {hoja === 'mas' && (
         <Hoja titulo={ej.nombre} alCerrar={() => setHoja(null)}>
           {/* (5/12/2026, belleza 10.13 y 10.14) el rango y el descanso, cada uno en su tarjeta con su icono */}
-          {porQue && <p class="peq secundario fb10-porque" data-porque-rango><Icono n="regla" /><span>{porQue}</span></p>}
+          {porQue && <p class="peq secundario fb10-porque" data-porque-rango><Icono n="regla" /><span>{porQue}{e.reps_min != null && e.reps_max != null && Number(e.reps_max) <= 20 && <span class="fb10-regla" aria-hidden="true" style={{ '--a': (Math.max(0, Number(e.reps_min) - 1) * 5) + '%', '--b': (Number(e.reps_max) * 5) + '%' }} />}</span></p>}
           {porQueD && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porQueD}</span></p>}
           <ul class="lista hoja-acciones">
             {herramientas.map((h) => (

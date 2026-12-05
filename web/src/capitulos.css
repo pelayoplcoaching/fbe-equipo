@@ -365,8 +365,9 @@ td.fb6-hizo[data-esf]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(
 /* (fallo visto) «Lo que le llevas»: «Solo entrenamiento» sin partirse a mitad de palabra */
 .segmentos.segmentos-servicio:not(#c#c#c#c) { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
 .segmentos.segmentos-servicio button:not(#c#c#c#c) { hyphens: manual; overflow-wrap: normal; }
-/* (6.47) con el reloj del descanso a la vista, los avisos van arriba y no tapan la cuenta atrás */
-html.fb6-reloj-visto:not([data-teclado]) .toast:not(#c#c#c#c) { top: calc(76px + env(safe-area-inset-top, 0px)); bottom: auto; }
+/* (6.47) con el reloj del descanso a la vista, los avisos van arriba y no tapan la cuenta atrás (con una hoja abierta, no:
+   ahí los avisos ya van arriba del todo, encima de la hoja, y bajarlos taparía su principio) */
+html.fb6-reloj-visto:not([data-teclado]) body:not([data-hojas]) .toast:not(#c#c#c#c) { top: calc(76px + env(safe-area-inset-top, 0px)); bottom: auto; }
 @media (prefers-reduced-motion: reduce) { .zd-fila.recien .rpe-boton[data-rpe="10"]:not(#c#c#c#c) { animation: none; } }
 
 /* ── Capítulo 7 · Sobrecarga progresiva: cuatro estados (sube, igual, atascado, baja) con su color en todas las pantallas */
@@ -502,3 +503,10 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fb14-supl > button:not(#c#c#c#c) { height: 100%; }
 /* (12.10) «Cambiar» como botón pequeño con su borde (12.5, el rayo de «Última serie: …», va en Sesion.jsx) */
 .fb12-cambiar:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 32px; padding: var(--esp-2) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); }
+/* (10.27) «Por repeticiones» en el editor: una barra de tres tramos (de 1 a 5, de 6 a 15, de más de 15) */
+.fb10-reps:not(#c#c#c#c) { display: flex; gap: var(--esp-2); max-width: 22rem; height: var(--esp-8); overflow: hidden; border-radius: var(--r-pildora); }
+.fb10-reps i:not(#c#c#c#c) { flex-basis: 0; min-width: var(--esp-4); background: var(--morado); }
+.fb10-reps i[data-k="bajas"]:not(#c#c#c#c) { background: var(--cat-azul); }
+.fb10-reps i[data-k="altas"]:not(#c#c#c#c) { background: var(--cat-turquesa); }
+/* (10.16) bajo el rango de la hoja «Más», la regla de 1 a 20 repeticiones con el tramo del suyo */
+.fb10-regla:not(#c#c#c#c) { display: block; height: var(--esp-6); margin-top: var(--esp-8); border-radius: var(--r-pildora); background: linear-gradient(var(--oklab,) 90deg, var(--linea) var(--a), var(--morado) var(--a), var(--morado) var(--b), var(--linea) var(--b)); }
