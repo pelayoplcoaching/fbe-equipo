@@ -878,7 +878,10 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
             <span>Bloque {p.bloque.numero}: {nombreBloque(p.bloque.nombre)}</span>
             {/* (4/12/2026, capítulo de periodización, punto 3) «Dónde estás»: la semana de cuántas, el foco y cuándo llega la descarga */}
             {(() => { const d = dondeEstas({ semana, semanas: p.semanas, bloque: dias ? null : p.bloque, esencial: esPorSuCuenta(atleta), primeras: p.bloque.nombre === NOMBRE_PRIMERAS_4 });
-              return d ? <span data-donde-estas="">{d}</span> : <><span>Semana {semana.numero}</span>{semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}</>; })()}
+              // (5/12/2026, belleza 13.1, 13.3 y 13.4) y la tira de sus semanas: las pasadas, la de ahora y, en verde, la de descarga
+              const m = d && /^Semana (\d+) de (\d+)/.exec(d), n = m ? Number(m[1]) : 0, t = m ? Number(m[2]) : 0;
+              const tira = t >= 2 && t <= 16 ? <i class="fbA13-tira" aria-hidden="true">{Array.from({ length: t }, (_, i) => <b key={i} data-e={i + 1 < n ? 'h' : i + 1 === n ? 'a' : undefined} data-d={(p.semanas || []).some((w) => Number(w.numero) === i + 1 && w.foco === 'descarga') ? '' : undefined} />)}</i> : null;
+              return d ? <><span data-donde-estas="">{d}</span>{tira}</> : <><span>Semana {semana.numero}</span>{semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}</>; })()}
           </div>
           {/* (054) el objetivo del bloque, a la vista cada día */}
           {p.bloque.objetivo && <p class="hero-objetivo"><Icono n="bandera" /> {p.bloque.objetivo}</p>}
