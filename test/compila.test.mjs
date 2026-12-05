@@ -125,9 +125,12 @@ import { readFileSync } from 'node:fs';
 // (y 1791 KB, el 5/12/2026, con la belleza por capítulos: el mapa muscular sin rótulos para las fichas y el estado de cada
 // punto en la barra de tiempo del vídeo van en código que se carga al abrir, y el reparto de trozos cambia un poco al
 // cargar el mapa aparte; unos 300 bytes. Comprimido, igual)
+// (5/12/2026, tres rondas más de belleza por capítulos) Pelayo sube el tope de lo que se descarga al abrir «hasta 10 KB»
+// (comprimido) para que Hoy, la sesión, Nutrición y la tarjeta de suplementos lleven sus mejoras: 5 KB para el código
+// (612 → 617) y 5 KB para los estilos (165 → 170); sin comprimir, lo que eso da de sí (1791 → 1806 y 933 → 963).
 const PRESUPUESTO = {
-  js: { crudo: 1791, gz: 612 },
-  css: { crudo: 933, gz: 165 },
+  js: { crudo: 1806, gz: 617 },
+  css: { crudo: 963, gz: 170 },
 };
 
 let ok = 0, fallos = 0;

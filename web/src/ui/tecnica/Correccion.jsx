@@ -141,18 +141,18 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
   const ponerPunto = (i, c) => setPuntos((ps) => ps.map((p, j) => (j === i ? { ...p, ...c } : p)));
   return (
     <section class="correccion panel-pad pila-s" aria-label="Corregir el vídeo">
-      <div class="correccion-cab separa"><h3>Corrección</h3>{revision?.corregido_el ? <span class="chip ok mini">Corregido</span> : null}</div>
+      <div class="correccion-cab separa"><h3 class="fbA4-cab"><Icono n="video" width="18" height="18" />Corrección</h3>{revision?.corregido_el ? <span class="chip ok mini"><Icono n="hecho" />Corregido</span> : null}</div>
       <AutoevaluacionCoach auto={auto.datos} nombreAtleta={nombreAtleta} puntuacion={nota} rpeSerie={video.serie?.rpe ?? null} />
       <div class="campo">
         <span class="etq" id={`nota-${video.id}`}>Nota de técnica</span>
         <div class="segmentos correccion-nota" role="group" aria-labelledby={`nota-${video.id}`}>
           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-pressed={nota === n ? 'true' : 'false'} aria-label={`${n} de 5: ${NOMBRE_PUNTUACION[n]}`} onClick={() => setNota(nota === n ? null : n)}>{n}</button>)}
         </div>
-        <span class="ayuda">{nota ? `${nota}/5: ${NOMBRE_PUNTUACION[nota]}` : 'Sin nota (es opcional).'} {primer} ve cómo evoluciona su nota en cada ejercicio.</span>
+        <span class="ayuda">{nota ? <><b>{nota}/5</b>: {NOMBRE_PUNTUACION[nota]}</> : 'Sin nota (es opcional).'} {primer} ve cómo evoluciona su nota en cada ejercicio.</span>
       </div>
       <div class="campo">
         <div class="separa"><span class="etq">Puntos clave{ej ? ` de ${ej.nombre}` : ''}</span>
-          {ej?.id && <span class="fila-envolver"><button type="button" class="btn-texto mini" onClick={() => setEditarLista('puntos')}><Icono n="editar" /> Cambiar la lista</button>
+          {ej?.id && <span class="fila-envolver fbA4-listas"><button type="button" class="btn-texto mini" onClick={() => setEditarLista('puntos')}><Icono n="editar" /> Cambiar la lista</button>
             <button type="button" class="btn-texto mini" onClick={() => setEditarLista('frases')} aria-haspopup="dialog">Frases y vídeo modelo</button></span>}</div>
         <ul class="lista-puntos">
           {puntos.map((p, i) => (
@@ -389,7 +389,7 @@ function VerCorreccion({ video, revision }) {
     <section class="correccion panel-pad pila-s" aria-label="La corrección de tu coach">
       {/* las dos cifras, también si su coach solo ha dejado eso (sin nota ni puntos todavía) */}
       {!r?.corregido_el && dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
-          {dosCifras && <DosCifras dicho={ojoVisto.datos.dicho} real={ojoVisto.datos.real} />}
+      {!r?.corregido_el && dosCifras && <DosCifras dicho={ojoVisto.datos.dicho} real={ojoVisto.datos.real} />}
       {r?.corregido_el && (
         <>
           <h3>La corrección de tu coach</h3>

@@ -60,10 +60,10 @@ export function AntesDeEmpezar({ ej, alVerFicha = null }) {
       <ol class="fb4-claves">{claves.map((c, i) => <li key={i}><span>{deFicha.length >= 2 ? conNegrita(c, pasos[i]) : c}</span></li>)}</ol>
       {/* (belleza 4.23) el ritmo, con su icono y aparte */}
       <p class="peq secundario antes-ritmo fb4-ritmo"><Icono n="reloj" /><span>Y como en todos: sube en un segundo y baja en uno a tres, siempre con el mismo recorrido.</span></p>
-      {esUnilateral(ej) && <p class="peq secundario antes-ritmo">{LINEA_UNILATERAL}</p>}
+      {esUnilateral(ej) && <p class="peq secundario antes-ritmo fb4-ritmo fbA4-uni"><Icono n="intercambiar" /><span>{LINEA_UNILATERAL}</span></p>}
       <span class="antes-tiempo fb4-tiempo" data-llena={llena ? '' : undefined} aria-hidden="true"><i onAnimationEnd={() => setLlena(true)} />{llena && <Icono n="hecho" />}</span>
       <div class="fila-envolver">
-        <button type="button" class="btn btn-peq" onClick={listo}>Vale, a por ello</button>
+        <button type="button" class="btn btn-peq btn-primario" onClick={listo}><Icono n="hecho" />Vale, a por ello</button>
         {alVerFicha && <button type="button" class="btn btn-peq plano" onClick={alVerFicha}><Icono n="biblioteca" /> Cómo se hace</button>}
       </div>
     </section>

@@ -1860,11 +1860,11 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
         <Opcion x={e.ejercicio} nota="El que tienes pautado" />
         {/* (personalización 3, tanda 5) la que eligió la última vez, delante */}
         {alternativas.quedan.map((x) => <Opcion x={x} key={x.id} nota={x.id === elegidaAntes ? 'La que elegiste la última vez' : null} />)}
-        {!e.alternativas.length && <div class="panel-pad peq secundario">{suyo ? 'Este ejercicio no tiene alternativas marcadas.' : 'Tu coach no ha marcado alternativas para este ejercicio.'}</div>}
+        {!e.alternativas.length && <div class="panel-pad peq secundario fbA5-sin"><Icono n="pregunta" width="16" height="16" style={{ flex: 'none', marginTop: '2px' }} /><span>{suyo ? 'Este ejercicio no tiene alternativas marcadas.' : 'Tu coach no ha marcado alternativas para este ejercicio.'}</span></div>}
       </div>
       {alternativas.apartados.length > 0 && <p class="mini terciario alternativas-evitadas">Sin {alternativas.apartados.map((x) => `${x.nombre} (${textoMotivo(x.motivo).toLowerCase()})`).join(', ')}: lo prefieres evitar. Se cambia en tu perfil.</p>}
       {!otros ? (
-        principal && <button class="btn-texto" onClick={() => setOtros(true)}><Icono n="buscar" /> Ver otros de {NOMBRE_GRUPO[principal]?.toLowerCase()}</button>
+        principal && <button class="btn btn-ancho fbA5-otros" onClick={() => setOtros(true)}><Icono n="buscar" /> Ver otros de {NOMBRE_GRUPO[principal]?.toLowerCase()}</button>
       ) : biblioteca.cargando ? <Cargando /> : delGrupo.length > 0 && (
         <div class="pila-s">
           <span class="peq secundario">Otros ejercicios de {NOMBRE_GRUPO[principal]?.toLowerCase()} {esPorSuCuenta(atleta) ? '' : '(coméntaselo a tu coach)'}</span>

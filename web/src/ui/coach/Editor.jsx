@@ -653,7 +653,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         <Hoja titulo={`Antes de publicar la semana ${revisar.semana.numero}`} alCerrar={() => setRevisar(null)} ancho={560}>
           <p class="peq secundario">Esto me ha parecido un despiste. Si está bien así, publícala igual.</p>
           <ul class="lista-avisos">
-            {revisar.avisos.map((a, k) => <li key={k}><Icono n="alerta" /><span>{a.sesion && <strong>{a.sesion}: </strong>}{a.texto}</span></li>)}
+            {revisar.avisos.map((a, k) => <li key={k}><Icono n="alerta" /><span>{a.sesion && <strong>{a.sesion}: </strong>}{(() => { /* (belleza 7.41, 10.35, 11.37 y 12.28) el ejercicio o el músculo del aviso, en negrita (mismo texto) */ const t = String(a.texto || ''), i = t.indexOf(': '); const g = i > 0 ? Object.keys(NOMBRE_GRUPO).find((k) => NOMBRE_GRUPO[k] === t.slice(0, i)) : null; return i > 0 && i < 60 ? <>{g && COLOR_MUSCULO[g] && <i class="fbA8-p" style={{ background: COLOR_MUSCULO[g] }} />}<b>{t.slice(0, i)}</b>{t.slice(i)}</> : t; })()}</span></li>)}
           </ul>
           <div class="fila-envolver">
             <button class="btn" onClick={() => setRevisar(null)}>Volver al editor</button>
