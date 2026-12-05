@@ -463,12 +463,14 @@ function SiguientePaso({ filas = [] }) {
 // ---------- (4/12/2026, capítulo de distribución y frecuencia, punto 7) «Tu semana, en cuatro luces» ----------
 // Constancia, recuperación, esfuerzo y series de la semana hecha: verdes o ámbar (no hay rojo, ni nota), y una sola frase:
 // lo primero que arreglar. El color nunca va solo: cada luz dice «bien» o «a mejorar» a quien no ve el color.
+const ICONO_LUZ_AT = { constancia: 'calendario', recuperacion: 'sueno', esfuerzo: 'rayo', series: 'ordenar' };
 function Luces({ r }) {
   return (
     <section class="ayu-grupo ayu-luces" aria-label={TITULO_LUCES} data-luces={ORDEN_LUCES.map((k) => r.luces[k][0]).join('')}>
       <h4 class="ayu-grupo-t">{TITULO_LUCES}</h4>
-      <p class="fila-envolver">
-        {ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`} data-luz={k}>{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}
+      {/* (5/12/2026, belleza 9.24) con el mismo icono que las del coach, y las que tocan arreglar, primero */}
+      <p class="fila-envolver fb9-luces">
+        {ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`} data-luz={k}><Icono n={ICONO_LUZ_AT[k]} />{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}
       </p>
       <p class="peq" data-luces-frase="">{r.frase}</p>
     </section>

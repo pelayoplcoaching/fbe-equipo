@@ -108,7 +108,7 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
           <span class="pila-xs">
             <strong class="fb8-tit">{tituloHoja(g, cuando, { coach })}</strong>
             <span class="fila-envolver dmu-donde">
-              <span class="peq secundario num">{/* (belleza 8.8) las cifras, en negrita (mismo texto) */}<strong>{num(total)}</strong> {total === 1 ? 'serie' : 'series'}{rango ? <> · de <strong>{rango[0]}</strong> a <strong>{rango[1]}</strong>{brazo ? ' directas' : ''}</> : ''}</span>
+              <span class="peq secundario num">{/* (belleza 8.8) las cifras, en negrita (mismo texto) */}<b>{num(total)}</b> {total === 1 ? 'serie' : 'series'}{rango ? <> · de <b>{rango[0]}</b> a <b>{rango[1]}</b>{brazo ? ' directas' : ''}</> : ''}</span>
               {enDias && <span class="peq secundario dmu-dias fb9-dias"><Icono n="calendario" />{enDias}</span>}
               {dondeCae && <span class={`chip dmu-chip dmu-${estado}`}>{ICONO_DONDE[estado] && <Icono n={ICONO_DONDE[estado]} />}{dondeCae}</span>}
             </span>
@@ -133,8 +133,9 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
         )}
       {mismoDia && <p class="peq secundario dmu-mismo-dia">{mismoDia}</p>}
       {contaron && <p class="peq secundario dmu-contaron">{contaron}</p>}
-      {lista.some((x) => !x.principal) && <p class="mini terciario">Las series de un ejercicio en el que {nombre.toLocaleLowerCase('es')} ayuda (sin ser el principal) cuentan media.</p>}
-      {vol && <p class="mini terciario dmu-pie">{coach ? PIE_HOJA_COACH : PIE_HOJA}</p>}
+      {/* (belleza 8.13) las notas de cómo se cuenta, con su icono */}
+      {lista.some((x) => !x.principal) && <p class="mini terciario fb8-nota-c"><Icono n="pregunta" width="14" height="14" style={{ flex: 'none', marginTop: '2px' }} /><span>Las series de un ejercicio en el que {nombre.toLocaleLowerCase('es')} ayuda (sin ser el principal) cuentan media.</span></p>}
+      {vol && <p class="mini terciario dmu-pie fb8-nota-c"><Icono n="pregunta" width="14" height="14" style={{ flex: 'none', marginTop: '2px' }} /><span>{coach ? PIE_HOJA_COACH : PIE_HOJA}</span></p>}
     </div>
   );
 }

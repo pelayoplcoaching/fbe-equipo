@@ -1567,7 +1567,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   ))}
                 </p>
               )}
-              {tecHoyNo && <p data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
+              {tecHoyNo && <p class="fb12-hoyno" data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
               {tecGuia && <p role="status" class="fb12-guia" data-tec={tecUltima.id} data-tecnica-guia><strong>{tecGuia}</strong></p>}
               {/* (4/12/2026, capítulo de técnicas avanzadas, puntos 6 y 7) el reloj de la pausa y «¿Cuántas de más?» (con la 125) */}
               {tecGuia && SE_APUNTA.includes(tecUltima.id) && <TecnicaMas tecnica={tecUltima.id} pautaId={e.id} numero={e.series} serie={hechas[e.series]} />}
@@ -1784,7 +1784,7 @@ function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCe
       {porque && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porque}</span></p>}
       {/* (5/12/2026, belleza 11.1 a 11.5) las opciones como teclas en dos columnas; la de por defecto y «sin descanso», a lo ancho */}
       <div class="lista-elegir lista-descansos fb11-desc" role="group" aria-label={`Descanso de ${nombre}`}>
-        <Opcion valor={null} texto="Usar el de por defecto" nota={`Ahora, ${textoDescanso(defecto)}. Se cambia en Perfil, en «Sonido y vibración».`} />
+        <Opcion valor={null} texto="Usar el de por defecto" nota={<>{/* (belleza 11.2) el tiempo, en negrita (mismo texto) */}Ahora, <b>{textoDescanso(defecto)}</b>. Se cambia en Perfil, en «Sonido y vibración».</>} />
         {DESCANSOS_ATLETA.map((s) => <Opcion key={s} valor={s} texto={s ? mmss(s) : 'Sin descanso automático'} />)}
       </div>
     </Hoja>

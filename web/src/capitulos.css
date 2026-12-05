@@ -538,3 +538,36 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fb13-fa.plan-especializacion:not(#c#c#c#c) { border-left-color: var(--cat-naranja); }
 /* (7.30) en la propuesta, un punto del acento junto a lo que cambia */
 .fb7-cambia:not(#c#c#c#c)::before { content: ""; display: inline-block; width: var(--esp-6); height: var(--esp-6); margin-right: var(--esp-4); vertical-align: 2px; border-radius: 50%; background: var(--morado); }
+
+/* ── Tercera ronda (5/12/2026, mañana) ───────────────────────────────────────────────────────────────────────────── */
+/* (7.37 y 10.41) «Sus reglas aquí»: el rango y el salto, como dos pastillas (mismo texto) */
+.fb7-reglas > span:not(#c#c#c#c) { display: inline-block; padding: 0 var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta); }
+/* (12.23 y 12.25) en el editor, la técnica de la última serie: elegida, con el borde y el tinte del acento; sin técnica, en claro */
+.fb12-sel:not(#c#c#c#c) { color: var(--tinta-2); }
+.fb12-sel[data-con]:not(#c#c#c#c) { border-color: var(--morado); background-color: color-mix(in srgb, var(--morado) 8%, var(--hoja)); color: var(--tinta); font-weight: 600; }
+/* (12.15) «Hoy, sin técnica» (día malo), en claro y con la luna del descanso */
+.fb12-hoyno:not(#c#c#c#c) { color: var(--tinta-2); }
+.fb12-hoyno:not(#c#c#c#c)::before { content: ""; display: inline-block; width: var(--ico-14); height: var(--ico-14); margin-right: var(--esp-6); vertical-align: -2px; background: currentColor; -webkit-mask: var(--ico-luna) center / contain no-repeat; mask: var(--ico-luna) center / contain no-repeat; }
+/* (8.13) las notas de cómo se cuenta, en el detalle de un músculo, con su icono */
+.fb8-nota-c:not(#c#c#c#c) { display: flex; gap: var(--esp-6); align-items: flex-start; }
+/* (6.16) «Tu coach te pide una serie de referencia», con su foto junto a la frase */
+.fb6-ref-coach:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: center; }
+/* (9.33-9.34) Plantillas del coach: el icono y el foco, del color de su tipo */
+.fb9-pi[data-foco="adaptacion"]:not(#c#c#c#c), .fb9-foco[data-foco="adaptacion"]:not(#c#c#c#c) { --t-peso: var(--cat-turquesa); }
+.fb9-pi[data-foco="tecnica"]:not(#c#c#c#c), .fb9-foco[data-foco="tecnica"]:not(#c#c#c#c) { --t-peso: var(--cat-azul); }
+.fb9-pi[data-foco="volumen"]:not(#c#c#c#c), .fb9-foco[data-foco="volumen"]:not(#c#c#c#c) { --t-peso: var(--cat-violeta); }
+.fb9-pi[data-foco="intensidad"]:not(#c#c#c#c), .fb9-foco[data-foco="intensidad"]:not(#c#c#c#c) { --t-peso: var(--cat-rojo); }
+.fb9-pi[data-foco="descarga"]:not(#c#c#c#c), .fb9-foco[data-foco="descarga"]:not(#c#c#c#c) { --t-peso: var(--cat-verde); }
+.fb9-pi[data-foco="mixto"]:not(#c#c#c#c), .fb9-foco[data-foco="mixto"]:not(#c#c#c#c) { --t-peso: var(--cat-naranja); }
+.fb9-pi[data-foco="evaluacion"]:not(#c#c#c#c), .fb9-foco[data-foco="evaluacion"]:not(#c#c#c#c) { --t-peso: var(--cat-ambar); }
+.fb9-pi[data-foco="peaking"]:not(#c#c#c#c), .fb9-foco[data-foco="peaking"]:not(#c#c#c#c) { --t-peso: var(--cat-rosa); }
+.fb9-foco:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); font-weight: 600; color: var(--tinta-2); }
+.fb9-foco:not(#c#c#c#c)::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--t-peso, var(--marca-600)); flex: none; }
+/* (10.37) «(rutina de fuerza)», como chip pequeño en la línea de repeticiones */
+.fb10-fz:not(#c#c#c#c) { min-height: 0; padding-block: 0; margin-inline-start: var(--esp-2); }
+/* (14.13, 14.41) Suplementos del coach: el punto del color de su nivel (con respaldo, un seguro, prometedores) */
+.fb14-n[data-nivel]:not(#c#c#c#c)::before { content: ""; display: inline-block; inline-size: 8px; block-size: 8px; border-radius: 50%; margin-inline-end: var(--esp-6); vertical-align: 1px; background: var(--ok); }
+.fb14-n[data-nivel="2"]:not(#c#c#c#c)::before { background: var(--cat-azul); }
+.fb14-n[data-nivel="3"]:not(#c#c#c#c)::before { background: var(--cat-ambar); }
+/* (9.24) Tu semana, en cuatro luces (atleta): las que tocan arreglar, primero (como en las del coach) */
+.fb9-luces .chip.aviso:not(#c#c#c#c) { order: -1; }

@@ -4,7 +4,8 @@
 // el panel de Pelayo (clave 'referencia') y con la migración 122. La app nunca cambia nada sola aquí: lo que apunta lo lee
 // el motor al preparar su semana.
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { useApp, Hoja, Icono } from '../comunes.jsx';
+import { useApp, useCarga, Avatar, Hoja, Icono } from '../comunes.jsx';
+import { LOBO } from '../marca-lobo.js';
 import { Arte } from './EsencialArte.jsx';
 import { HojaConcepto } from '../Conceptos.jsx';
 import { conceptoDe } from '../../logica/conceptos.js';
@@ -81,6 +82,18 @@ export function useReferencia(sesionId, { previa = false } = {}) {
 }
 
 // La tarjeta, dentro del ejercicio elegido. r: lo de useReferencia().de(pautaId)
+// (5/12/2026, belleza 6.16) cuando la pide su coach, su foto junto a la frase (la misma de los mensajes; si no hay, el lobo)
+function FotoYTexto({ texto }) {
+  const { api } = useApp();
+  const foto = useCarga(() => api.fotoCoach().catch(() => null), []);
+  return (
+    <span class="fb6-ref-coach">
+      {foto.datos ? <Avatar nombre="Tu coach" foto={foto.datos} /> : <img class="avatar-coach" src={LOBO} alt="" width="44" height="44" aria-hidden="true" />}
+      <span>{texto}</span>
+    </span>
+  );
+}
+
 export function TarjetaReferencia({ r, alAceptar, alRechazar }) {
   if (!r || r.fase === 'no' || r.fase === 'hecha') return null;
   if (r.fase === 'aceptada') {
@@ -91,7 +104,7 @@ export function TarjetaReferencia({ r, alAceptar, alRechazar }) {
       <Arte id="esencial-serie-referencia" tamanos="(min-width: 640px) 520px, 88vw" />
       {/* (5/12/2026, belleza 6.10 y 6.11) su diana y la franja del acento; la imagen, más baja */}
       <strong class="fb6-ref-t"><Icono n="diana" />{TITULO_REFERENCIA}</strong>
-      <span>{textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: !!r.coach })}</span>
+      {r.coach ? <FotoYTexto texto={textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: true })} /> : <span>{textoReferencia({ ejercicio: r.nombre, reps: r.usuales, coach: false })}</span>}
       <span class="peq secundario">{PARA_QUE_REFERENCIA}</span>
       <div class="fila-envolver">
         <button type="button" class="btn btn-peq btn-primario" onClick={alAceptar}>Vale</button>
