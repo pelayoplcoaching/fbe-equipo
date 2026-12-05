@@ -937,3 +937,11 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
    ====================================================================================================================== */
 .fbB14-sin:not(#c#c#c#c) { display: grid; place-items: center; background: color-mix(in srgb, var(--morado) 14%, var(--hoja-2)); color: var(--tinta); font-size: var(--letra-14); font-weight: 700; line-height: 1; }
 .suplemento-coach-fila:has(.supl-img):not(#c#c#c#c) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--esp-12); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 13, ficha del atleta (coach), en el ordenador: la imagen del «Plan del año» sin plan era
+   tan alta que echaba el programa fuera de la pantalla; ahora, una franja baja
+   ====================================================================================================================== */
+@media (min-width: 900px) {
+  .plan-anual > .franja-pegada:not(#c#c#c#c) { aspect-ratio: 6 / 1; object-position: 50% 38%; }
+}
