@@ -888,3 +888,15 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fbA13-tira b[data-d]:not(#c#c#c#c) { background: color-mix(in srgb, var(--verde-300) 55%, transparent); }
 .fbA13-tira b[data-d][data-e="a"]:not(#c#c#c#c) { background: var(--verde-300); }
 @media (forced-colors: active) { .fbA13-tira b:not(#c#c#c#c) { background: GrayText; } .fbA13-tira b[data-e]:not(#c#c#c#c) { background: CanvasText; } }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 13, Periodización: «Tu rutina» (Esencial)
+   ====================================================================================================================== */
+/* (13.42) sus semanas con esta rutina, en una tira de doce tramos */
+.fbB13-tira:not(#c#c#c#c) { display: flex; gap: var(--esp-4); }
+.fbB13-tira b:not(#c#c#c#c) { flex: 1 1 0; height: var(--esp-6); border-radius: var(--r-pildora); background: var(--hoja-2); box-shadow: var(--anillo-suave); }
+.fbB13-tira b[data-e="h"]:not(#c#c#c#c) { background: color-mix(in srgb, var(--morado) 45%, var(--hoja)); box-shadow: none; }
+.fbB13-tira b[data-e="a"]:not(#c#c#c#c) { background: var(--morado); box-shadow: none; }
+@media (forced-colors: active) { .fbB13-tira b:not(#c#c#c#c) { background: GrayText; } .fbB13-tira b[data-e]:not(#c#c#c#c) { background: CanvasText; } }
+/* (13.43) el consejo de cuánto mantenerla, con el icono del calendario */
+.fbB13-txt:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; margin: 0; }
