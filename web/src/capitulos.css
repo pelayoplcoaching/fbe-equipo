@@ -966,3 +966,11 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fbB13-temp-fila > .esa-mini:not(#c#c#c#c) { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--r-10); overflow: hidden; }
 .fbB13-fin:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); border-left: var(--filo-marca) solid var(--ok); background: color-mix(in srgb, var(--ok) 9%, var(--hoja-2)); }
 .fbB13-fin svg:not(#c#c#c#c) { margin-top: var(--esp-2); color: var(--ok); }
+
+/* ======================================================================================================================
+   RONDA C (5/12/2026) · Equipo, «Hitos del equipo»: «Faltan 83» caía en la primera columna (la del icono, de 24 px), se
+   salía de ella y la barra del hito le pasaba por encima, como tachándolo. Ahora, la barra justo bajo el hito y «Faltan…»
+   debajo, en la columna del texto
+   ====================================================================================================================== */
+.hitos-lista > li.siguiente:not(#c#c#c#c)::after { grid-row: 2; }
+.hitos-lista > li > .he-faltan:not(#c#c#c#c) { grid-column: 2 / -1; grid-row: 3; }
