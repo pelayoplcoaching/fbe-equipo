@@ -60,7 +60,7 @@ export function LucesCoach({ atletaId, nombre = '', lunes, titulo = 'Su semana, 
   const primer = String(nombre || '').trim().split(/\s+/)[0] || '';
   return (
     <div class="pila-xs" data-luces-coach={ORDEN_LUCES.map((k) => r.luces[k][0]).join('')}>
-      <span class="peq secundario">{titulo}</span>
+      <span class="peq secundario fb6-titulo"><Icono n="calendario" />{titulo}</span>
       <p class="fila-envolver fb6-luces">{ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`}><Icono n={ICONO_LUZ[k]} />{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}</p>
       <p class="peq">{r.ambar.length ? `${lineaLucesCoach(primer, r)} ${fraseCoach(r)}` : fraseCoach(r)}</p>
     </div>

@@ -50,6 +50,8 @@ function HojaInforme({ alCerrar }) {
               <span class="mini secundario fb8-nivel" data-nivel={f.nivel || undefined}>Nivel: {f.nombreNivel}</span>
               {f.reparto && <span class="mini secundario" data-rutina-reparto="">{f.reparto}</span>}
               {f.reps && <span class="mini secundario" data-rutina-reps="">{f.reps}{f.fuerza ? ' (rutina de fuerza)' : ''}</span>}
+              {/* (belleza 8.38) la misma cuenta, en la barra de tres tramos del editor */}
+              {f.reps && f.repsPct && <span class="fb10-reps" aria-hidden="true">{[['bajas', f.repsPct.bajas], ['medias', f.repsPct.medias], ['altas', f.repsPct.altas]].filter(([, p]) => p > 0).map(([k, p]) => <i key={k} data-k={k} style={{ flexGrow: p }} />)}</span>}
               {[...f.avisos, ...(f.avisosReparto || []), ...(f.avisosReps || []), ...(f.descansos || []), ...(f.tecnicas || [])].map((t) => <p key={t} class="mini"><span class="chip aviso">{t}</span></p>)}
               {(f.notas || []).map((t) => <p key={t} class="mini secundario">{t}</p>)}
               <div class="vol-chips">

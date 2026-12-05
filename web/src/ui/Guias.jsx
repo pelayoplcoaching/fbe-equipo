@@ -138,7 +138,7 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
       {detalles.length > 0 && (
         <section id={sid('detalles')} class="pila-s ficha-detalles">
           <h3 class="etq">Detalles que marcan la diferencia</h3>
-          <ul class="lineas-ficha">{detalles.map((d, i) => <li key={i} data-tuyo={d.tuyo ? 'si' : null}>{d.tuyo && <Icono n="diana" class="fb4-tuyo-i" />}{d.objetivo && <strong>{OBJETIVOS_DETALLE[d.objetivo]}{d.tuyo ? ' (tu objetivo)' : ''}: </strong>}<Rico x={d.texto} /></li>)}</ul>
+          <ul class="lineas-ficha">{detalles.map((d, i) => <li key={i} data-tuyo={d.tuyo ? 'si' : null}>{d.tuyo && <Icono n="diana" width="16" height="16" style={{ marginRight: 'var(--esp-6)', verticalAlign: '-3px', color: 'var(--morado)' }} />}{d.objetivo && <strong>{OBJETIVOS_DETALLE[d.objetivo]}{d.tuyo ? ' (tu objetivo)' : ''}: </strong>}<Rico x={d.texto} /></li>)}</ul>
         </section>
       )}
       {molestias.length > 0 && (

@@ -59,7 +59,7 @@ export function TiempoHoy({ ejercicios, corta = null, alCorta = null }) {
           <Arte id="esencial-superserie" />
           {corta ? <p class="peq"><strong>Hoy, tu sesión corta:</strong> los multiarticulares primero y el resto en superserie. {LINEA_CORTA}</p> : <p class="peq">{textoCorta(c, min)} {LINEA_CORTA}</p>}
           <span class="fila-envolver">
-            {corta ? <button type="button" class="btn-texto" onClick={() => alCorta(null)}>Volver a la de tu plan</button>
+            {corta ? <button type="button" class="btn-texto" style="display:inline-flex;align-items:center;gap:var(--esp-6)" onClick={() => alCorta(null)}><Icono n="reiniciar" width="16" height="16" />Volver a la de tu plan</button>
               : <button type="button" class="btn btn-primario" onClick={() => alCorta({ orden: c.orden, superserie: c.superserie })}>Hacerlo así</button>}
           </span>
         </div>

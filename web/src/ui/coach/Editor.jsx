@@ -1087,7 +1087,7 @@ function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones
         })}
       </div>
       <details class="vol-desglose">
-        <summary class="mini terciario">De dónde sale cada número</summary>
+        <summary class="mini terciario">{/* (belleza 8.31) con su icono */}<Icono n="pregunta" width="14" height="14" style={{ verticalAlign: '-2px', marginRight: 'var(--esp-4)' }} />De dónde sale cada número</summary>
         <ul class="mini">
           {grupos.map(([g, n]) => (
             <li key={g}><strong>{n} {num(cuenta[g])}:</strong> {desglose[g].map((x) => (x.principal ? `${x.nombre} ${num(x.series)}` : `${x.nombre} ${num(x.series)} × ½`)).join(' · ')}</li>

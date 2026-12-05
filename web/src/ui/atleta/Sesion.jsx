@@ -1107,7 +1107,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         : consejo && !sesion.completada && <ConsejoDia consejo={consejo} prep={prep} eleccion={eleccionCarga} alElegir={(v) => { setEleccionCarga(v); aviso(v === 'subir' ? 'Hoy vas con la carga que toca' : 'Hoy vas con los pesos de la última vez'); }} alCambiar={() => setEditandoPrep(true)} alQuitar={async () => { await guardarPrep(null); setPrepSaltada(true); }} />}
 
       {/* (capítulo de distribución y frecuencia, punto 9) las dos primeras semanas de una rutina de cuerpo entero de 4 o 5 días */}
-      {suave && ejercicios.length > 0 && <p class="peq secundario" role="note" data-arranque-suave="">{TEXTO_ARRANQUE}</p>}
+      {suave && ejercicios.length > 0 && <p class="peq secundario fb9-suave" role="note" data-arranque-suave="">{/* (belleza 9.13) en su tarjeta con la franja del acento y su icono */}<Icono n="sol" width="16" height="16" style={{ marginTop: 'var(--esp-2)', color: 'var(--morado)' }} /><span>{TEXTO_ARRANQUE}</span></p>}
       {/* (v0.260, C3) el plan mínimo en marcha: lo principal, con 2 series, o «Entrenar normal» ese día */}
       {planMin && !sesion.completada && ejercicios.length > 0 && (
         <div class={propPm ? 'cns-linea' : 'cns-linea cns-linea-normal'} role="status" data-cns="sesion">
@@ -1544,7 +1544,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
           {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
-          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario" data-primer-dia="">{TEXTO_PRIMER_DIA}</p>)}
+          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario fb10-primer" data-primer-dia="">{/* (belleza 10.9) en su tarjeta con el disco */}<Icono n="disco" width="18" height="18" style={{ color: 'var(--morado)' }} /><span>{TEXTO_PRIMER_DIA}</span></p>)}
           {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
           {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}
@@ -1616,7 +1616,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   return (
                     <p class="backoff-nota ajuste-nota fb10-ajuste" data-sentido={prop.ajuste.sentido} role="status">
                       <Icono n={prop.ajuste.sentido === 'bajar' ? 'abajo' : 'arriba'} />
-                      <span>{textoAjuste(prop.ajuste, pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2))}.</span>
+                      {/* (belleza 10.2) los kilos nuevos, en negrita (mismo texto) */}
+                      <span>{(() => { const kgT = pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2); const t = textoAjuste(prop.ajuste, kgT); const i = kgT ? t.indexOf(kgT) : -1; return i < 0 ? t : <>{t.slice(0, i)}<strong>{kgT}</strong>{t.slice(i + kgT.length)}</>; })()}.</span>
                       {otro && <button type="button" class="btn btn-peq" onClick={() => cambiarBorr(k, 'kg', fmtV(prop.kg, 2))}>Usar {fmtV(prop.kg, 2)}</button>}
                     </p>
                   );

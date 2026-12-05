@@ -84,7 +84,7 @@ avatar: atletas-lista.css belleza.css comunidad-medida.css diseno.css equipo-bel
 avatar-ampliable: estilos.css perfil.css
 avatar-coach: estilos.css personal.css
 avatar-estado: belleza.css diseno.css estilos.css
-aviso: atletas-lista.css color-capa.css diseno.css estilos.css revision.css visual.css
+aviso: atletas-lista.css capitulos.css color-capa.css diseno.css estilos.css revision.css visual.css
 aviso-coach: ambas-a.css diseno.css estilos.css
 aviso-instalar: ambas-j.css estilos.css
 aviso-pausa: estilos.css imagenes.css
@@ -367,6 +367,7 @@ disco: apuntes.css estilos.css
 discos-ayuda: diseno.css estilos.css
 dmu-chip: capitulos.css vista-b.css
 dmu-lejos: capitulos.css vista-b.css
+dmu-x: capitulos.css vista-b.css
 dolor: diseno.css estilos.css
 donde-entrenas: ambas-b.css diseno.css estilos.css
 dos-angulos-panes: estilos.css visual.css
@@ -815,6 +816,7 @@ pista-cerrar: ambas-a.css diseno.css pulido.css
 pista-mas: diseno.css pulido.css
 pista-progresar: capitulos.css vista-b.css
 placa: diseno.css estilos.css
+plan-ahora: capitulos.css revision.css
 plan-lista: estilos.css momentos.css
 plano: diseno.css estilos.css pulido.css
 plantilla-mini: estilos.css personal.css

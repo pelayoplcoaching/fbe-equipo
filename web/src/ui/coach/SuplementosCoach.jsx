@@ -53,9 +53,10 @@ export function SuplementosCoach({ atleta }) {
             <div class="campo"><label for="sc-dosis">Dosis</label><input id="sc-dosis" class="entrada" maxLength={MAX_DOSIS} value={f.dosis || ''} onInput={(e) => setF({ ...f, dosis: e.currentTarget.value })} placeholder="5 g al día" /></div>
             <div class="campo"><label for="sc-momento">Cuándo</label>
               <select id="sc-momento" class="selector" value={f.momento} onChange={(e) => setF({ ...f, momento: e.currentTarget.value })}>{MOMENTOS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
-            <p class="mini terciario">La dosis de la lista es la habitual en adultos sanos: ajústala a este atleta. El aviso al móvil lo elige él.</p>
+            {/* (belleza 14.14 y 14.15) la nota de la dosis con su icono, y «Pautar» con su check */}
+            <p class="mini terciario" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--esp-6);align-items:start"><Icono n="pregunta" width="14" height="14" style={{ marginTop: '1px' }} /><span>La dosis de la lista es la habitual en adultos sanos: ajústala a este atleta. El aviso al móvil lo elige él.</span></p>
             {error && <div class="error" role="alert">{error}</div>}
-            <button class="btn btn-primario btn-grande" disabled={ocupado || !f.nombre.trim()}>{f.id ? 'Guardar' : 'Pautar'}</button>
+            <button class="btn btn-primario btn-grande" disabled={ocupado || !f.nombre.trim()}><Icono n="hecho" />{f.id ? 'Guardar' : 'Pautar'}</button>
             {f.id && <button type="button" class="btn btn-peligro" disabled={ocupado} onClick={() => hacer(() => api.quitarSuplemento(f.id), 'Suplemento quitado').then((bien) => { if (bien) setF(null); })}><Icono n="basura" /> Quitar</button>}
           </form>
         </Hoja>

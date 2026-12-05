@@ -68,7 +68,7 @@ function TablaSeries({ filas, ejercicio, base, destino, hechas = [] }) {
               <th scope="row">{x.n}</th>
               <td class="secundario">{x.pautado || '–'}</td>
               <td class="hizo fb7-hizo" style={estiloEsf((hechas || []).find((h) => Number(h.numero) === Number(x.n)))}>{x.hizo || 'sin hacer'}</td>
-              {hayPropuesta && <td class={x.cambia ? 'cambia' : ''}>{x.propuesta || '–'}</td>}
+              {hayPropuesta && <td class={x.cambia ? 'cambia fb7-cambia' : ''}>{x.propuesta || '–'}</td>}
             </tr>
           ))}
         </tbody>

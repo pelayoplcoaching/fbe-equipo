@@ -108,7 +108,7 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
           <span class="pila-xs">
             <strong class="fb8-tit">{tituloHoja(g, cuando, { coach })}</strong>
             <span class="fila-envolver dmu-donde">
-              <span class="peq secundario num">{num(total)} {total === 1 ? 'serie' : 'series'}{rango ? ` · de ${rango[0]} a ${rango[1]}${brazo ? ' directas' : ''}` : ''}</span>
+              <span class="peq secundario num">{/* (belleza 8.8) las cifras, en negrita (mismo texto) */}<strong>{num(total)}</strong> {total === 1 ? 'serie' : 'series'}{rango ? <> · de <strong>{rango[0]}</strong> a <strong>{rango[1]}</strong>{brazo ? ' directas' : ''}</> : ''}</span>
               {enDias && <span class="peq secundario dmu-dias fb9-dias"><Icono n="calendario" />{enDias}</span>}
               {dondeCae && <span class={`chip dmu-chip dmu-${estado}`}>{ICONO_DONDE[estado] && <Icono n={ICONO_DONDE[estado]} />}{dondeCae}</span>}
             </span>
