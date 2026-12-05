@@ -974,3 +974,10 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
    ====================================================================================================================== */
 .hitos-lista > li.siguiente:not(#c#c#c#c)::after { grid-row: 2; }
 .hitos-lista > li > .he-faltan:not(#c#c#c#c) { grid-column: 2 / -1; grid-row: 3; }
+
+/* ======================================================================================================================
+   RONDA C (5/12/2026) · Atletas (coach), en la tabla del ordenador: «Su cumpleaños, hoy» se partía en tres líneas con la
+   estrella en medio; ahora la estrella va con la primera línea y el texto se reparte mejor
+   ====================================================================================================================== */
+.hito-linea:not(#c#c#c#c) { align-items: flex-start; text-wrap: balance; }
+.hito-linea svg:not(#c#c#c#c) { margin-top: .2em; }
