@@ -5,6 +5,7 @@
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja } from '../comunes.jsx';
 import { Imagen } from '../Imagen.jsx';
+import { LineaFases } from '../LineaFases.jsx';
 import '../conceptos-imagenes.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { TIPOS_FASE, NOMBRE_TIPO, PLANES, planDe as planPorId, fasesDePlan, semanasDePlan, errorFase, errorClave, dondeEnPlan, textoFaltan,
@@ -54,6 +55,7 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
           {alNuevoBloque && <button type="button" class="btn btn-peq btn-primario" onClick={() => alNuevoBloque(toca.id)}><Icono n="mas" /> Nuevo bloque</button>}
         </p>
       )}
+      <LineaFases fases={fases} hoy={hoy} />
       {fases.length > 0 && (
         <ol class="plan-fases">
           {fases.map((f) => {
@@ -196,6 +198,7 @@ function HojaPlanes({ atleta, alCerrar }) {
           </div>
         ) : <div class="campo"><label for="pp-desde">Empieza el lunes</label><input id="pp-desde" class="entrada" type="date" required value={desde} onInput={(e) => setDesde(e.currentTarget.value)} /></div>}
         <p class="mini terciario">{semanasDePlan(plan)} semanas en {plan.fases.length} fases{conClave ? ', contadas hacia atrás desde la fecha clave' : ''}. Cada fase lleva una nota para ti: revísala antes de usarla.</p>
+        <LineaFases fases={previa} />
         {previa.length > 0 && (
           <ol class="plan-fases plan-previa" aria-label="Así quedaría">
             {previa.map((f, i) => <li key={i} class={`plan-fase plan-${f.tipo}`}><strong>{f.nombre}</strong><span class="mini terciario">del {fechaCorta(f.desde)} al {fechaCorta(f.hasta)}</span><span class="mini secundario">{f.nota}</span></li>)}
