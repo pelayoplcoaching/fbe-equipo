@@ -911,3 +911,6 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fbB13-linea i[data-p]:not(#c#c#c#c) { opacity: .45; }
 .fbB13-linea i[data-a]:not(#c#c#c#c) { height: var(--esp-12); }
 @media (forced-colors: active) { .fbB13-linea i:not(#c#c#c#c) { background: CanvasText; } }
+/* (13.23) «Preparar desde la semana…»: las semanas que salen, en una tira (la de descarga, en verde) */
+.fbB13-prep:not(#c#c#c#c) { max-width: 20rem; }
+.fbB13-tira b[data-d]:not(#c#c#c#c) { background: var(--ok); }

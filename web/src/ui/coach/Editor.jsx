@@ -1635,6 +1635,8 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
       {!tipo && <div class="campo"><span class="etq">Repeticiones</span><Segmentos etiqueta="Repeticiones" valor={reps} alCambiar={(v) => setReps(v ?? 0)} opciones={[[-2, '−2'], [-1, '−1'], [0, 'Igual'], [1, '+1'], [2, '+2']]} /></div>}
       <label class="casilla"><input type="checkbox" checked={descarga} onChange={(e) => setDescarga(e.currentTarget.checked)} />
         <span>{tipo ? CASILLA_DESCARGA : n === 1 ? 'Que sea de descarga' : `La última (la ${n}.ª), de descarga`}<br /><span class="peq terciario">Sobre la semana anterior: un 10 % menos de kilos, una serie menos por ejercicio, RPE objetivo 1 punto menos y RIR 1 más. Las repeticiones, igual.</span></span></label>
+      {/* (5/12/2026, belleza 13.23) las semanas que salen, como línea de tramos (la de descarga, en verde) */}
+      {n > 1 && <i class="fbB13-tira fbB13-prep" aria-hidden="true">{Array.from({ length: n }, (_, i) => <b key={i} data-e="h" data-d={descarga && i === n - 1 ? '' : undefined} />)}</i>}
       {(conKg.length > 0 || conEsfuerzo || delTipo) && (
         <div class="pila-xs">
           <span class="peq">Así quedaría</span>
