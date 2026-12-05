@@ -196,6 +196,13 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   };
   const cambiarRef = useRef(cambiarDescanso);
   cambiarRef.current = cambiarDescanso;
+  // (5/12/2026) los avisos que salen medio segundo después de guardar una serie («Una repetición más…», «Es normal que la
+  // última…») no tapan el de «Deshacer» de un cambio de orden recién hecho («…, para luego»): esperan a que se vaya
+  const ordenAvisado = useRef(0);
+  const avisoTrasSerie = (texto) => setTimeout(function decir() {
+    const falta = ordenAvisado.current + 6300 - Date.now();
+    if (falta > 0) setTimeout(decir, falta); else aviso(texto, 'ok');
+  }, 450);
   useEffect(() => {
     prepararPista();
     // Lo que piden los botones de la pantalla de bloqueo (pausa, ±15 s, saltar), con la sesión abierta: como en la app
@@ -833,7 +840,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         const k = claveLinea(l.clave, { atletaId: atleta.id, sesionId: id, ejercicioId: actualDe(e).id, hoy: hoyISO() });
         let ya = false;
         try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
-        if (!ya) { dicho = true; setTimeout(() => aviso(l.texto, 'ok'), 450); }
+        if (!ya) { dicho = true; avisoTrasSerie(l.texto); }
       }
     }
     // (3/12/2026, capítulo de sobrecarga progresiva) una repetición más que la semana pasada en esta serie, con el mismo
@@ -845,7 +852,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         const k = claveUnaMas({ atletaId: atleta.id, sesionId: id });
         let ya = false;
         try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
-        if (!ya) setTimeout(() => aviso(LINEA_UNA_MAS, 'ok'), 450);
+        if (!ya) avisoTrasSerie(LINEA_UNA_MAS);
       }
     }
     // (3/12/2026, capítulo de descansos) descansar poco se nota en la serie siguiente: se le dice, cada cosa una vez por sesión
@@ -947,6 +954,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       }));
     }
     if (texto) {
+      if (deshacer) ordenAvisado.current = Date.now();
       aviso(texto, 'ok', deshacer ? { texto: 'Deshacer', fn: () => {
         const foto2 = fotoTarjetas();
         setOrdenSes(antes.orden); setProxima(antes.proxima);
