@@ -48,7 +48,7 @@ export function PistaProgresar({ ej, pauta, kgHoy = null, ultimas = null, sesion
   // se cuenta al verla (una vez por sesión y ejercicio)
   useEffect(() => { if (p && atleta?.id && sesionId) guardar(k(p.clave), trasVerla(leer(k(p.clave)), sesionId)); }, [p?.clave, ej?.id, sesionId]);
   if (!atleta?.id || propio || !ej) return null;
-  if (sube) return <p class="pista-progresar" data-pista="impulso"><Icono n="arriba" /><span>{LINEA_IMPULSO}</span></p>;
+  if (sube) return <p class="pista-progresar" data-pista="impulso"><Icono n="disco" /><span>{LINEA_IMPULSO}</span></p>;
   if (!p) return null;
-  return <p class="pista-progresar" data-pista={p.clave}><Icono n={p.clave === 'atencion' ? 'diana' : 'rayo'} /><span>{p.titulo && <strong>{p.titulo}. </strong>}{p.texto}</span></p>;
+  return <p class="pista-progresar" data-pista={p.clave}><Icono n={p.clave === 'atencion' ? 'ojo' : 'rayo'} /><span>{p.titulo && <strong>{p.titulo}. </strong>}{p.texto}</span></p>;
 }

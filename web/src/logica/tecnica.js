@@ -84,7 +84,7 @@ export function marcadores({ comentarios = [], revision = null, duracion = null 
     for (const p of partirMomentos(String(c.texto || ''))) if (p.momento) out.push({ t: p.t, tipo: 'comentario', id: c.id });
   }
   if (revision?.voz_archivo_id && Number.isFinite(Number(revision.voz_inicio))) out.push({ t: Number(revision.voz_inicio), tipo: 'voz', id: 'voz' });
-  for (const [i, p] of (revision?.checklist?.puntos || []).entries()) if (Number.isFinite(p?.s)) out.push({ t: p.s, tipo: 'punto', id: `punto-${i}`, texto: p.t });
+  for (const [i, p] of (revision?.checklist?.puntos || []).entries()) if (Number.isFinite(p?.s)) out.push({ t: p.s, tipo: 'punto', id: `punto-${i}`, texto: p.t, estado: p.e || null });
   const dentro = out.filter((m) => m.t >= 0 && m.t <= dur + 0.5).map((m) => ({ ...m, t: Math.min(m.t, dur) })).sort((a, b) => a.t - b.t || a.tipo.localeCompare(b.tipo));
   const unicos = [];
   for (const m of dentro) if (!unicos.some((u) => u.tipo === m.tipo && Math.abs(u.t - m.t) < 0.15)) unicos.push(m);

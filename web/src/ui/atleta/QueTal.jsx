@@ -3,7 +3,7 @@
 // (para siempre, como «Cambiar un ejercicio») y lo apunta en «Lo que prefiero evitar» con su motivo. La app nunca lo cambia
 // sola: solo con «Cambiar por…». En FBE Equipo no sale (el plan es de su coach).
 import { useState } from 'preact/hooks';
-import { useApp, useUnaVez } from '../comunes.jsx';
+import { useApp, useUnaVez, Icono } from '../comunes.jsx';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { tipoDe, porMovimiento, PREGUNTA_QUE_TAL, textoQueTal, claveQueTal } from '../../logica/seleccion.js';
 import { alternarEvitado } from '../../logica/perfil-mas.js';
@@ -35,14 +35,15 @@ export function QueTal({ e, ej, sesionId = null }) {
     } catch (err) { aviso(err.message, 'error'); }
   });
   return (
-    <section class="panel panel-pad pila-s" aria-label={PREGUNTA_QUE_TAL}>
+    <section class="panel panel-pad pila-s fb5-quetal" aria-label={PREGUNTA_QUE_TAL}>
       {paso === 'pregunta' ? (
         <>
-          <strong class="peq">{PREGUNTA_QUE_TAL}</strong>
-          <div class="fila-envolver" role="group" aria-label={`${PREGUNTA_QUE_TAL} ${ej.nombre}`}>
-            <button type="button" class="btn btn-peq" onClick={() => responder(null)}>Bien</button>
-            <button type="button" class="btn btn-peq" onClick={() => responder('no_noto')}>No lo noto</button>
-            <button type="button" class="btn btn-peq" onClick={() => responder('gusto')}>No me gusta</button>
+          <strong class="peq fb5-quetal-t"><Icono n="pregunta" />{PREGUNTA_QUE_TAL}</strong>
+          {/* (belleza 5.33 y 5.34) tres botones grandes, cada uno con su icono */}
+          <div class="fb5-quetal-b" role="group" aria-label={`${PREGUNTA_QUE_TAL} ${ej.nombre}`}>
+            <button type="button" class="btn" onClick={() => responder(null)}><Icono n="hecho" />Bien</button>
+            <button type="button" class="btn" onClick={() => responder('no_noto')}><Icono n="diana" />No lo noto</button>
+            <button type="button" class="btn" onClick={() => responder('gusto')}><Icono n="cerrar" />No me gusta</button>
           </div>
         </>
       ) : (

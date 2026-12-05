@@ -18,7 +18,8 @@ import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): una arriba de cada hoja de «¿Qué necesitas?»
 import { Arte } from './EsencialArte.jsx';
 import { CalendarioCasa } from './CalendarioCasa.jsx';
-import { DescargaOfrecida } from './EsencialPeriodo.jsx';   // (capítulo de periodización, punto 4)
+import { DescargaOfrecida } from './EsencialPeriodo.jsx';
+import { PictoFila, MusculoFila, EnLugarDe, AltContenido } from './FilaCambiable.jsx';   // (belleza, capítulo 5)   // (capítulo de periodización, punto 4)
 
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
 const PasoAvisos = perezoso(() => import('./Esencial.jsx'), 'PasoAvisos', { mientras: null });
@@ -143,6 +144,7 @@ export function HojaEjercicios({ alCerrar, alCambiar }) {
   const previa = usePrevia();
   const lista = useCarga(() => datos.ejerciciosDeRutina(api, backend, atleta.id), [atleta.id]);
   const [abierto, setAbierto] = useState(null);
+  const [recien, setRecien] = useState(null);   // (belleza 5.6) la fila recién cambiada se ilumina un instante
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
   const cambiar = (e, alt) => una(async () => {
@@ -150,7 +152,7 @@ export function HojaEjercicios({ alCerrar, alCambiar }) {
     try {
       await api.esencialAlternativa(e.id, alt?.id || null);
       aviso(alt ? `Hecho: tus próximas sesiones ya llevan ${alt.nombre}` : `Vuelves a ${e.guia.nombre} en tus próximas sesiones`);
-      setAbierto(null); lista.recargar(true); alCambiar?.();
+      setAbierto(null); setRecien(alt?.id || e.guia?.id || null); lista.recargar(true); alCambiar?.();
     } catch (err) { setError(err.message); }
   });
   const filas = lista.datos || [];
@@ -158,17 +160,19 @@ export function HojaEjercicios({ alCerrar, alCambiar }) {
     <Hoja titulo="Cambiar un ejercicio" alCerrar={alCerrar}>
       <div class="pila vid-ejercicios">
         <Arte id="esencial-cambiar-ejercicio" />
-        <p class="secundario">Si en tu gimnasio no está, no te sienta bien o no te gusta, cámbialo por una de sus alternativas: tus próximas sesiones ya vendrán con ella. Como es otro ejercicio, empieza sin kilos puestos: busca tu peso como el primer día.</p>
+        <p class="secundario fb5-intro">Si en tu gimnasio no está, no te sienta bien o no te gusta, cámbialo por una de sus alternativas: tus próximas sesiones ya vendrán con ella. Como es otro ejercicio, empieza sin kilos puestos: busca tu peso como el primer día.</p>
         {lista.cargando && !lista.datos && <p class="peq secundario" role="status">Mirando tu rutina…</p>}
         {!lista.cargando && !filas.length && <p class="peq secundario">Cuando tengas tu semana en marcha, aquí salen sus ejercicios.</p>}
         {filas.length > 0 && (
           <div class="vid-lista" role="list" aria-label="Los ejercicios de tu semana">
             {filas.map((e) => (
-              <div key={e.id} role="listitem" class="vid-fila">
+              <div key={e.id} role="listitem" class={`vid-fila fb5-fila${!e.opciones.length && !e.guia ? ' fb5-fija' : ''}${recien && recien === e.id ? ' fb5-recien' : ''}`}>
                 <div class="vid-fila-c">
-                  <span class="pila-xs">
+                  <PictoFila e={e} />
+                  <span class="pila-xs fb5-fila-t">
                     <strong class="peq">{e.nombre}</strong>
-                    {e.guia && <span class="mini terciario">En lugar de {e.guia.nombre}</span>}
+                    <MusculoFila e={e} />
+                    {e.guia && <EnLugarDe nombre={e.guia.nombre} />}
                     {e.estancado && encendido('variante', previa) && <span class="mini vid-atascado">Tres semanas igual: una variante puede desatascarlo{previa && !encendido('variante') ? ' (borrador)' : ''}</span>}
                   </span>
                   {(e.opciones.length > 0 || e.guia) && <button type="button" class="btn btn-peq" aria-expanded={abierto === e.id ? 'true' : 'false'} onClick={() => setAbierto(abierto === e.id ? null : e.id)}>Cambiar</button>}
@@ -176,8 +180,8 @@ export function HojaEjercicios({ alCerrar, alCambiar }) {
                 {!e.opciones.length && !e.guia && <span class="mini terciario">{e.por_tiempo ? 'Va por tiempo: se cambia en cada sesión.' : 'No tiene alternativas marcadas.'}</span>}
                 {abierto === e.id && (
                   <div class="vid-alts" role="group" aria-label={`Alternativas de ${e.nombre}`}>
-                    {e.opciones.map((a) => <button type="button" key={a.id} class="vid-alt" disabled={ocupado} onClick={() => cambiar(e, a)}>{a.nombre}</button>)}
-                    {e.guia && <button type="button" class="vid-alt" disabled={ocupado} onClick={() => cambiar(e, null)}><Icono n="reiniciar" width="18" height="18" /> Volver a {e.guia.nombre}</button>}
+                    {e.opciones.map((a) => <button type="button" key={a.id} class="vid-alt fb5-alt" disabled={ocupado} onClick={() => cambiar(e, a)}><AltContenido a={a} /></button>)}
+                    {e.guia && <button type="button" class="vid-alt fb5-volver" disabled={ocupado} onClick={() => cambiar(e, null)}><Icono n="reiniciar" width="18" height="18" /> Volver a {e.guia.nombre}</button>}
                   </div>
                 )}
               </div>

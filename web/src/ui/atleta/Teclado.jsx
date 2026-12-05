@@ -21,6 +21,10 @@ import { num } from '../../logica/calculos.js';
 import { RPE_TECLADO, DISCOS_MINIMOS, pulsarTecla, sumarPaso, anuncioValor, discosCon } from '../../logica/teclado.js';
 import { enLibras, nombrePeso, barraVista, etiquetaPeso } from '../../logica/unidades.js';
 import { etiquetaRpeSobran, sobranDeRpe } from '../../logica/esencial.js';
+// (5/12/2026, belleza 6) el color de un esfuerzo, en el propio elemento: --esf con su paso de la escala (de 6 a 10). Va aquí
+// y no en un módulo compartido (partía el código en otro trozo); sin plantilla de texto, que el reparto de estilos lee como
+// el principio de una clase
+const estiloEsf = (n) => { const r = Math.floor(Number(n)); return n == null || n === '' || !(r >= 5) ? undefined : { '--esf': 'var(--esf-' + Math.min(10, Math.max(6, r)) + ')' }; };
 
 // ¿Teclado de la app? (el ajuste de este móvil; cambia al momento en todas las filas)
 export function useTecladoApp() {
@@ -155,7 +159,7 @@ function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, s
           {campo === 'rpe' && objetivo && <span class="teclado-meta"> · objetivo {sobran ? objetivo.replace(/^Te sobran/, 'te sobran') : objetivo.replace(/^RPE /, '')}</span>}
           {campo !== 'rpe' && anterior && <span class="teclado-meta"> · ant. <span class="num">{anterior}</span></span>}</span>
         {/* (capítulo de esfuerzo) la escala entera, a un toque */}
-        {campo === 'rpe' && alEscala && <button type="button" tabIndex={-1} class="teclado-icono" aria-label="La escala del esfuerzo" title="La escala del esfuerzo" onClick={alEscala}><Icono n="pregunta" /></button>}
+        {campo === 'rpe' && alEscala && <button type="button" tabIndex={-1} class="teclado-icono fb6-esc-b" aria-label="La escala del esfuerzo" title="La escala del esfuerzo" onClick={alEscala}><Icono n="pregunta" /></button>}
         {alMovil && <button type="button" tabIndex={-1} class="teclado-icono" aria-label="Usar el teclado del móvil" title="Usar el teclado del móvil" onClick={alMovil}><Icono n="teclado" /></button>}
         <button type="button" tabIndex={-1} class="teclado-icono" aria-label="Ocultar el teclado" onClick={alCerrar}><Icono n="abajo" /></button>
       </div>
@@ -181,7 +185,7 @@ function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, s
       ) : campo === 'rpe' ? (
         <div class="teclado-rpe" role="group" aria-label="RPE de la serie">
           {RPE_TECLADO.map((v) => (
-            <button key={v} type="button" tabIndex={-1} class="tecla" aria-pressed={Number(rpe) === v && rpe !== '' ? 'true' : 'false'} onClick={() => elegirRpe(v)} aria-label={sobran ? etiquetaRpeSobran(v) : undefined}>{num(v)}{sobran && <small class="tecla-sobran">{sobranDeRpe(v) === '0' ? 'ninguna' : `sobran ${sobranDeRpe(v)}`}</small>}</button>
+            <button key={v} type="button" tabIndex={-1} class="tecla" data-esf={Math.floor(v)} style={estiloEsf(v)} aria-pressed={Number(rpe) === v && rpe !== '' ? 'true' : 'false'} onClick={() => elegirRpe(v)} aria-label={sobran ? etiquetaRpeSobran(v) : undefined}>{num(v)}{sobran && <small class="tecla-sobran">{sobranDeRpe(v) === '0' ? 'ninguna' : `sobran ${sobranDeRpe(v)}`}</small>}</button>
           ))}
           <button type="button" tabIndex={-1} class="tecla tecla-sin" aria-pressed={rpe === '' ? 'true' : 'false'} onClick={() => { tocar(); alRpe(''); decir('rpe', ''); }}>Sin RPE</button>
         </div>

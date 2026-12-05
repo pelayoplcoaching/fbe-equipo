@@ -66,7 +66,7 @@ export function Plantillas({ peticion = null } = {}) {
               <button class="dia" style="background:none;border-radius:0" onClick={() => setAbierta(p.id)}>
                 <span class="marca-dia"><Icono n="plantillas" /></span>
                 <span><span class="nombre">{p.nombre}</span><br /><span class="detalle">{p.foco ? NOMBRE_FOCO[p.foco] : 'Sin foco'}{textoLeFalta(faltan.datos?.[p.id]) ? ` · ${textoLeFalta(faltan.datos[p.id])}` : ''}</span>
-                  {reparto[p.id] && <><br /><span class="detalle" data-reparto-plantilla="">{reparto[p.id]}</span></>}</span>
+                  {reparto[p.id] && <><br /><span class="detalle fb9-plant" data-reparto-plantilla=""><Icono n="calendario" />{reparto[p.id]}</span></>}</span>
                 <Icono n="derecha" width="20" height="20" />
               </button>
               {conCatalogo && <button type="button" class="btn btn-peq btn-icono rutc-cat" aria-pressed={p.esencial_catalogo ? 'true' : 'false'} onClick={() => alCatalogo(p)}

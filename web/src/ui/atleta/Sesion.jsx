@@ -1202,7 +1202,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           <section class="superserie" key={`ss-${g.items[0].id}`} aria-label={`Superserie ${g.letra}`}>
             <div class="superserie-cab">
               <span class="ss-letra" aria-hidden="true">{g.letra}</span>
-              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? ` y descansa ${mmss(d)}${dTuyo ? ' (tuyo)' : ''} al acabar la ronda` : ' y descansa al acabar la ronda'}.</span>
+              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? <> y descansa <strong class="num">{mmss(d)}</strong>{dTuyo ? ' (tuyo)' : ''} al acabar la ronda</> : ' y descansa al acabar la ronda'}.</span>
             </div>
             {tarjetas}
             {ssPasa && g.items.some((x) => x.id === ssPasa.id) && <i class="sj-ss-luz" key={ssPasa.n} aria-hidden="true" />}
@@ -1334,7 +1334,8 @@ function LineaEjercicio({ ejercicioId }) {
   // (3/12/2026, capítulo de sobrecarga progresiva) y cómo va: «Subiendo», «Tomando impulso», «Igual» o «Atascado»
   const r = useCarga(() => api.historialEjercicio(atleta.id, ejercicioId).then((x) => ({ puntos: lineaUltimas(x?.series || [], { antesDe: hoyISO() }), estado: estadoProgreso(x?.series || [], { antesDe: hoyISO(), hoy: hoyISO() }) })).catch(() => null), [atleta.id, ejercicioId], { recuerdo: `linea-estado-ej:${atleta.id}:${ejercicioId}` });
   if (!r.datos) return null;
-  return <><LineaUltimas puntos={r.datos.puntos} />{r.datos.estado && <p class="estado-ejercicio"><ChipEstado e={r.datos.estado} /></p>}</>;
+  // (5/12/2026, belleza 7.12) la línea y su estado («Atascado»), juntos en una fila
+  return <div class="fb7-linea"><LineaUltimas puntos={r.datos.puntos} />{r.datos.estado && <p class="estado-ejercicio"><ChipEstado e={r.datos.estado} /></p>}</div>;
 }
 
 // (vista 265) una vez por sesión (se recuerdan las últimas 30, solo su id): devuelve si es la primera vez
@@ -1560,13 +1561,14 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                 <p class="fila-envolver tec-fila">
                   {tecnicas.map((t) => (
                     <button key={t.id} type="button" class="chip tec-chip" data-tec={t.id} onClick={() => setFichaTec(t)} aria-label={`Qué es: ${t.nombre}`}>
-                      <Icono n="info" width={14} height={14} />{t.ultima ? `Última serie: ${t.nombre.toLocaleLowerCase('es')}` : t.nombre}
+                      {/* (5/12/2026, belleza 12.5) el rayo de la técnica: el icono «info» no existe y no se veía nada */}
+                      <Icono n="rayo" width={14} height={14} />{t.ultima ? `Última serie: ${t.nombre.toLocaleLowerCase('es')}` : t.nombre}
                     </button>
                   ))}
                 </p>
               )}
               {tecHoyNo && <p data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
-              {tecGuia && <p role="status" data-tecnica-guia><strong>{tecGuia}</strong></p>}
+              {tecGuia && <p role="status" class="fb12-guia" data-tec={tecUltima.id} data-tecnica-guia><strong>{tecGuia}</strong></p>}
               {/* (4/12/2026, capítulo de técnicas avanzadas, puntos 6 y 7) el reloj de la pausa y «¿Cuántas de más?» (con la 125) */}
               {tecGuia && SE_APUNTA.includes(tecUltima.id) && <TecnicaMas tecnica={tecUltima.id} pautaId={e.id} numero={e.series} serie={hechas[e.series]} />}
               {planchaConPeso && <p><strong>Con peso: </strong>un disco en la parte alta de la espalda (que te lo coloque alguien) o un chaleco con lastre. Si no puedes, hazla más difícil, con los codos más adelantados o un pie en el aire, y apunta 0 kg.</p>}
@@ -1576,7 +1578,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {ultimas && (
             <p class="ultima-vez">
               La última vez ({fmtCorta(ultimas.fecha)}):{' '}
-              {ultimas.series.map((s, i) => <span key={i}>{i ? ', ' : ''}<span class="uv-serie"><span class="num">{textoSerie({ ...s, rpe: null })}</span>{s.rpe ? `\u00a0@${num(s.rpe)}` : ''}{masDe(s) ? ` (${masDe(s)})` : ''}</span></span>)}
+              {ultimas.series.map((s, i) => <span key={i}>{i ? ', ' : ''}<span class="uv-serie"><span class="num">{textoSerie({ ...s, rpe: null })}</span>{s.rpe ? <span class="fb7-uv-rpe" style={{ '--esf': 'var(--esf-' + Math.min(10, Math.max(6, Math.floor(Number(s.rpe)))) + ')' }}>{`\u00a0@${num(s.rpe)}`}</span> : ''}{masDe(s) ? ` (${masDe(s)})` : ''}</span></span>)}
             </p>
           )}
           {/* (vista 264) y, junto a ella, tu línea: tus últimas seis veces (1RM estimado) */}
@@ -1586,7 +1588,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {haceAno && <HaceUnAno ultimas={haceAno} />}
           {ultimas && !completo && elegirDescanso && !etiqueta && <CostumbreDescanso ej={ej} ultimas={ultimas} descanso={descanso} elegir={elegirDescanso} />}
           {/* Se queda hasta acabar el ejercicio: si desapareciera tras la primera serie, las filas subirían bajo el dedo */}
-          {sugerencia && n < e.series && <p class={`sugerencia ${sugerencia.tipo}`}><Icono n={sugerencia.tipo === 'subir' ? 'arriba' : 'reiniciar'} />{sugerencia.texto}</p>}
+          {sugerencia && n < e.series && <p class={`sugerencia ${sugerencia.tipo}`}><Icono n={sugerencia.tipo === 'mantener' ? 'reiniciar' : 'arriba'} />{sugerencia.texto}</p>}
           {/* v0.63 (3): la primera vez, en el móvil (con el dedo), cómo marcar sin apuntar y cómo abrir el teclado */}
           {siguiente && !completo && tactil() && <Pista id="deslizar-serie" icono="hecho">Desliza una serie a la derecha para marcarla como hecha (lo mismo que ✓: con lo que hayas escrito o, si no, con lo que te propone).{teclado?.app ? ' Mantenla pulsada para abrir el teclado en los kilos.' : ''}</Pista>}
           <div class="series-cab zd-cab" aria-hidden="true"><span>Serie</span><span>{enLibras() ? 'Lb' : 'Kg'}</span><span>{porTiempo ? 'Seg' : 'Reps'}</span><span>Esfuerzo</span><span /></div>
@@ -1612,7 +1614,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   const escrito = aNum((borr[k] || VACIA).kg);
                   const otro = escrito != null && Math.abs(escrito - Number(prop.kg)) > 1e-9;
                   return (
-                    <p class="backoff-nota ajuste-nota" role="status">
+                    <p class="backoff-nota ajuste-nota fb10-ajuste" data-sentido={prop.ajuste.sentido} role="status">
                       <Icono n={prop.ajuste.sentido === 'bajar' ? 'abajo' : 'arriba'} />
                       <span>{textoAjuste(prop.ajuste, pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2))}.</span>
                       {otro && <button type="button" class="btn btn-peq" onClick={() => cambiarBorr(k, 'kg', fmtV(prop.kg, 2))}>Usar {fmtV(prop.kg, 2)}</button>}
@@ -1648,8 +1650,9 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       )}
       {hoja === 'mas' && (
         <Hoja titulo={ej.nombre} alCerrar={() => setHoja(null)}>
-          {porQue && <p class="peq secundario" data-porque-rango>{porQue}</p>}
-          {porQueD && <p class="peq secundario" data-porque-descanso>{porQueD}</p>}
+          {/* (5/12/2026, belleza 10.13 y 10.14) el rango y el descanso, cada uno en su tarjeta con su icono */}
+          {porQue && <p class="peq secundario fb10-porque" data-porque-rango><Icono n="regla" /><span>{porQue}{e.reps_min != null && e.reps_max != null && Number(e.reps_max) <= 20 && <span class="fb10-regla" aria-hidden="true" style={{ '--a': (Math.max(0, Number(e.reps_min) - 1) * 5) + '%', '--b': (Number(e.reps_max) * 5) + '%' }} />}</span></p>}
+          {porQueD && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porQueD}</span></p>}
           <ul class="lista hoja-acciones">
             {herramientas.map((h) => (
               <li key={h.id} data-h={h.id}>
@@ -1671,8 +1674,10 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
       {fichaTec && (
         <Hoja titulo={fichaTec.nombre} alCerrar={() => setFichaTec(null)}>
           <div class="pila tec-ficha" data-tec={fichaTec.id}>
-            {hayImagen(fichaTec.imagen) && <span style="display:block;overflow:hidden;border-radius:14px"><Imagen id={fichaTec.imagen} clase="tec-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>}
-            {fichaTec.ultima && <p class="peq secundario">{LINEA_ULTIMA}</p>}
+            {/* (5/12/2026, belleza 12.1 y 12.2) la imagen en franja panorámica (antes, tan alta que el texto quedaba fuera de la
+                pantalla) y «Solo en la última serie», como chip con su icono */}
+            {hayImagen(fichaTec.imagen) && <span class="fb12-img"><Imagen id={fichaTec.imagen} clase="tec-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>}
+            {fichaTec.ultima && <p class="peq secundario fb12-ultima"><Icono n="diana" />{LINEA_ULTIMA}</p>}
             <p>{fichaTec.texto}</p>
           </div>
         </Hoja>
@@ -1765,7 +1770,7 @@ function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCe
   const Opcion = ({ valor, texto, nota = null }) => {
     const elegida = valor === tuyo;
     return (
-      <button type="button" class={elegida ? 'elegida' : ''} aria-pressed={elegida ? 'true' : 'false'} onClick={() => alElegir(valor)}>
+      <button type="button" class={elegida ? 'elegida' : ''} data-op={valor === null ? 'defecto' : !valor ? 'sin' : undefined} aria-pressed={elegida ? 'true' : 'false'} onClick={() => alElegir(valor)}>
         <span class="separa"><span style="font-weight:600">{texto}</span>{elegida && <Icono n="hecho" />}</span>
         {nota && <span class="mini terciario">{nota}</span>}
       </button>
@@ -1775,8 +1780,9 @@ function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCe
     <Hoja titulo="Descanso" alCerrar={alCerrar}>
       <Imagen id="descanso" clase="franja-ilu franja-hoja franja-descanso" tamanos="(min-width: 640px) 560px, 92vw" />
       <p class="peq secundario">{esPorSuCuenta(atleta) ? `${nombre} no lleva descanso pautado.` : `Tu coach no te ha puesto descanso en ${nombre}.`} El que elijas arranca solo al marcar cada serie, en todas tus sesiones, y se guarda en este móvil.</p>
-      {porque && <p class="peq secundario" data-porque-descanso>{porque}</p>}
-      <div class="lista-elegir lista-descansos" role="group" aria-label={`Descanso de ${nombre}`}>
+      {porque && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porque}</span></p>}
+      {/* (5/12/2026, belleza 11.1 a 11.5) las opciones como teclas en dos columnas; la de por defecto y «sin descanso», a lo ancho */}
+      <div class="lista-elegir lista-descansos fb11-desc" role="group" aria-label={`Descanso de ${nombre}`}>
         <Opcion valor={null} texto="Usar el de por defecto" nota={`Ahora, ${textoDescanso(defecto)}. Se cambia en Perfil, en «Sonido y vibración».`} />
         {DESCANSOS_ATLETA.map((s) => <Opcion key={s} valor={s} texto={s ? mmss(s) : 'Sin descanso automático'} />)}
       </div>

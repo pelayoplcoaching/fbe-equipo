@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Icono, useApp, useCarga } from '../comunes.jsx';
 import { num, NOMBRE_GRUPO } from '../../logica/calculos.js';
+import { COLOR_MUSCULO } from '../../logica/color-musculo.js';
 import { pesoTxt, difVista, etiquetaPeso } from '../../logica/unidades.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { sinMovimiento } from '../transiciones.js';
@@ -77,6 +78,7 @@ export function LineaUltimas({ puntos }) {
 // que se quedaron lejos, en los brazos las directas aparte, y dónde cae para su nivel. v: lo de ese músculo esa semana
 // ({ total, directas, indirectas, lejos }); rango: el suyo; estado: 'bajo' | 'dentro' | 'alto' | 'curso'; coach: lo lee su coach
 const IMAGEN_SEMANA = 'concepto-volumen-semana';
+const ICONO_DONDE = { bajo: 'abajo', dentro: 'hecho', alto: 'alerta', curso: 'reloj' };
 export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vol = null, v = null, rango = null, estado = null, coach = false }) {
   const { api } = useApp();
   // (capítulo de distribución) con vol, además, en cuántos días hizo sus series directas y cuántas el mismo día
@@ -88,6 +90,8 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
     if (!el?.animate || sinMovimiento()) return;
     try { el.animate([{ transform: 'translateY(-6px) scale(.98)', clipPath: 'inset(0 0 100% 0 round 14px)' }, { transform: 'none', clipPath: 'inset(0 0 0 0 round 14px)' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } catch { /* */ }
   }, [g]);
+  // (belleza 8.14) que se vea entero, también su final, por encima de la barra de pestañas (scroll-margin en capitulos.css)
+  useLayoutEffect(() => { try { caja.current?.scrollIntoView?.({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* */ } }, [g]);
   const lista = r.datos || [];
   const nombre = NOMBRE_GRUPO[g] || g;
   const brazo = !!vol && SOLO_DIRECTAS.includes(g);
@@ -97,16 +101,16 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
   const mismoDia = vol && r.datos?.reparto ? lineaMismoDia(r.datos.reparto) : null;
   const dondeCae = !vol || !estado ? null : estado === 'curso' ? 'Semana en curso' : (coach ? TEXTO_ESTADO_COACH : TEXTO_ESTADO)[estado];
   return (
-    <div class={`dmu-raiz${vol ? ' dmu-vol' : ''}`} ref={caja} role="region" aria-label={vol ? tituloHoja(g, cuando, { coach }) : `${nombre}: los ejercicios de ${cuando}`}>
+    <div class={`dmu-raiz fb8-det${vol ? ' dmu-vol' : ''}`} style={COLOR_MUSCULO[g] ? { '--g': COLOR_MUSCULO[g] } : undefined} ref={caja} role="region" aria-label={vol ? tituloHoja(g, cuando, { coach }) : `${nombre}: los ejercicios de ${cuando}`}>
       {vol && hayImagen(IMAGEN_SEMANA) && <Imagen id={IMAGEN_SEMANA} clase="franja-ilu dmu-ilu" tamanos="(min-width: 720px) 640px, 100vw" />}
       <div class="dmu-cab">
         {vol ? (
           <span class="pila-xs">
-            <strong>{tituloHoja(g, cuando, { coach })}</strong>
+            <strong class="fb8-tit">{tituloHoja(g, cuando, { coach })}</strong>
             <span class="fila-envolver dmu-donde">
               <span class="peq secundario num">{num(total)} {total === 1 ? 'serie' : 'series'}{rango ? ` · de ${rango[0]} a ${rango[1]}${brazo ? ' directas' : ''}` : ''}</span>
-              {enDias && <span class="peq secundario dmu-dias">{enDias}</span>}
-              {dondeCae && <span class={`chip dmu-chip dmu-${estado}`}>{dondeCae}</span>}
+              {enDias && <span class="peq secundario dmu-dias fb9-dias"><Icono n="calendario" />{enDias}</span>}
+              {dondeCae && <span class={`chip dmu-chip dmu-${estado}`}>{ICONO_DONDE[estado] && <Icono n={ICONO_DONDE[estado]} />}{dondeCae}</span>}
             </span>
           </span>
         ) : <span class="pila-xs"><strong>{nombre}</strong><span class="peq secundario num">{num(total)} {total === 1 ? 'serie' : 'series'} {cuando}</span></span>}
@@ -119,7 +123,7 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vo
             {lista.map((x) => {
               const n = vol ? x.cuentan : x.series;
               return (
-                <li key={x.id || x.nombre} class="dmu-fila">
+                <li key={x.id || x.nombre} class={x.principal ? 'dmu-fila' : 'dmu-fila fb8-ind'}>
                   <span class="dmu-nombre">{x.nombre}{vol && x.lejos > 0 && <span class="mini terciario dmu-lejos"> · {x.lejos} {x.lejos === 1 ? 'se quedó lejos' : 'se quedaron lejos'}</span>}</span>
                   <span class="dmu-v num">{x.principal ? `${n} ${n === 1 ? 'serie' : 'series'}` : `${n} × ½ = ${num(x.cuenta)}`}</span>
                 </li>

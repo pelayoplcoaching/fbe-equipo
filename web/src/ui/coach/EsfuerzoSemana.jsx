@@ -2,7 +2,7 @@
 // series (lejos del límite, cerca y al límite), su calibración, las señales de que puede estar quedándose corto y las
 // series de referencia de esa semana. Sale en la revisión semanal (con lo que ya trae su detalle) y en su ficha (lo pide
 // aquí, de la semana en curso). Solo se enseña: no cambia nada de su programación.
-import { useApp, useCarga } from '../comunes.jsx';
+import { useApp, useCarga, Icono } from '../comunes.jsx';
 import { hoyISO, lunesDe, sumarDias } from '../../logica/fechas.js';
 import { TITULO_ESFUERZO_SEMANA } from '../../logica/esfuerzo-revision.js';
 import { ORDEN_LUCES, NOMBRE_LUZ, lineaLucesCoach, fraseCoach } from '../../logica/luces.js';
@@ -12,13 +12,20 @@ export function BloqueEsfuerzo({ e }) {
   if (!e) return null;
   return (
     <div class="pila-xs" data-rev-esfuerzo="">
-      <span class="peq secundario">{TITULO_ESFUERZO_SEMANA}</span>
+      <span class="peq secundario fb6-titulo"><Icono n="rayo" />{TITULO_ESFUERZO_SEMANA}</span>
       {e.texto && <p class="peq" data-rev-reparto="">{e.texto}</p>}
+      {/* (5/12/2026, belleza 6.24 y 6.25) la barra apilada del reparto, con su leyenda */}
+      {e.reparto?.total > 0 && (
+        <div class="fb6-reparto" aria-hidden="true">
+          <span class="fb6-reparto-b">{[['lejos', e.reparto.lejos], ['cerca', e.reparto.cerca], ['limite', e.reparto.limite]].filter(([, n]) => n > 0).map(([k, n]) => <i key={k} data-k={k} style={{ flexGrow: n }} />)}</span>
+          <span class="fb6-reparto-l mini terciario"><span data-k="lejos">lejos del límite</span><span data-k="cerca">cerca</span><span data-k="limite">al límite</span></span>
+        </div>
+      )}
       {e.calibracion && <p class="fila-envolver"><span class={`chip ${e.calibracion.clave === 'bien' ? 'ok' : 'aviso'}`} data-rev-calibracion="">{e.calibracion.texto}</span></p>}
-      {e.senales?.length > 0 && <ul class="rev-comentarios">{e.senales.map((t) => <li key={t} data-rev-senal=""><span>{t}</span></li>)}</ul>}
+      {e.senales?.length > 0 && <ul class="rev-comentarios fb6-senales">{e.senales.map((t) => <li key={t} data-rev-senal=""><Icono n="alerta" /><span>{t}</span></li>)}</ul>}
       {e.referencias?.length > 0 && <ul class="rev-comentarios">{e.referencias.map((r) => <li key={r.id} data-rev-referencia=""><span>{r.texto}</span></li>)}</ul>}
       {/* (capítulo de técnicas avanzadas, punto 15) lo que hizo de más con sus técnicas */}
-      {e.deMas?.length > 0 && <div class="pila-xs" data-rev-de-mas=""><p class="mini secundario">Lo que hizo de más con sus técnicas</p><ul class="rev-comentarios">{e.deMas.map((t) => <li key={t}><span>{t}</span></li>)}</ul></div>}
+      {e.deMas?.length > 0 && <div class="pila-xs" data-rev-de-mas=""><p class="mini secundario">Lo que hizo de más con sus técnicas</p><ul class="rev-comentarios fb6-demas">{e.deMas.map((t) => <li key={t}><Icono n="rayo" /><span>{t}</span></li>)}</ul></div>}
     </div>
   );
 }
@@ -39,6 +46,9 @@ export function EsfuerzoSemanaFicha({ atleta }) {
   );
 }
 
+// (5/12/2026, belleza 6.33) el icono de cada luz, dentro de su chip
+const ICONO_LUZ = { constancia: 'calendario', recuperacion: 'sueno', esfuerzo: 'rayo', series: 'ordenar' };
+
 // (4/12/2026, capítulo de distribución y frecuencia, punto 7) Las cuatro luces de la semana de un atleta, para su coach:
 // constancia, recuperación, esfuerzo y series, con cuáles están en ámbar y lo primero que arreglar. Se piden aparte (leen
 // su semana entera) y, si esa semana no dice nada, no sale. Solo se enseña.
@@ -51,7 +61,7 @@ export function LucesCoach({ atletaId, nombre = '', lunes, titulo = 'Su semana, 
   return (
     <div class="pila-xs" data-luces-coach={ORDEN_LUCES.map((k) => r.luces[k][0]).join('')}>
       <span class="peq secundario">{titulo}</span>
-      <p class="fila-envolver">{ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`}>{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}</p>
+      <p class="fila-envolver fb6-luces">{ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`}><Icono n={ICONO_LUZ[k]} />{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}</p>
       <p class="peq">{r.ambar.length ? `${lineaLucesCoach(primer, r)} ${fraseCoach(r)}` : fraseCoach(r)}</p>
     </div>
   );

@@ -403,7 +403,7 @@ export function Reproductor({ src, archivoId = null, serie = null, capas = null,
             {marcas.length > 0 && dur > 0 && (
               <div class="rep-marcas" role="group" aria-label={`Correcciones en el vídeo (${marcas.length})`}>
                 {marcas.map((m) => (
-                  <button key={`${m.tipo}-${m.id}-${m.t}`} type="button" class={`rep-marca rep-marca-${m.tipo}`} style={{ left: `${Math.min(100, (m.t / dur) * 100)}%` }}
+                  <button key={`${m.tipo}-${m.id}-${m.t}`} type="button" class={`rep-marca rep-marca-${m.tipo}`} data-estado={m.estado || undefined} style={{ left: `${Math.min(100, (m.t / dur) * 100)}%` }}
                     aria-label={`Ir a: ${m.etiqueta}`} title={m.etiqueta} onClick={() => irMarca(m)}><span aria-hidden="true" /></button>
                 ))}
               </div>

@@ -24,6 +24,7 @@ import { loDeHoy } from '../../logica/esencial-porque.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F4): una arriba de cada hoja de antes de tu lunes
 import { Arte } from './EsencialArte.jsx';
+import { PictoFila, MusculoFila, EnLugarDe, AltContenido } from './FilaCambiable.jsx';   // (belleza, capítulo 5)
 
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
 const PasoAvisos = perezoso(() => import('./Esencial.jsx'), 'PasoAvisos', { mientras: null });
@@ -332,18 +333,22 @@ export function HojaGimnasio({ alCerrar, alListo = null }) {
         {filas.length > 0 && (
           <div class="lun-filas" role="list" aria-label="Los ejercicios de tu semana 1">
             {filas.map((e) => (
-              <div key={e.id} role="listitem" class="lun-fila">
+              <div key={e.id} role="listitem" class={`lun-fila fb5-fila${!e.opciones.length && !e.guia ? ' fb5-fija' : ''}`}>
                 <div class="lun-fila-c">
-                  <span class="pila-xs">
+                  <PictoFila e={e} />
+                  <span class="pila-xs fb5-fila-t">
                     <strong class="peq">{e.nombre}</strong>
-                    {e.guia && <span class="mini terciario">En lugar de {e.guia.nombre}</span>}
+                    <MusculoFila e={e} />
+                    {e.guia && <EnLugarDe nombre={e.guia.nombre} />}
                   </span>
+                  {/* (belleza 5.11) de serie está: su check, junto a «No está» */}
+                  {!e.guia && e.opciones.length > 0 && falta !== e.id && <Icono n="hecho" class="fb5-esta" />}
                   {(e.opciones.length > 0 || e.guia) && <button type="button" class="btn btn-peq" aria-expanded={falta === e.id ? 'true' : 'false'} onClick={() => setFalta(falta === e.id ? null : e.id)}>{e.guia ? 'Cambiar' : 'No está'}</button>}
                 </div>
                 {falta === e.id && (
                   <div class="lun-alts" role="group" aria-label={`Alternativas de ${e.nombre}`}>
-                    {e.opciones.map((a) => <button type="button" key={a.id} class="lun-alt" disabled={ocupado} onClick={() => cambiar(e, a)}>{a.nombre}</button>)}
-                    {e.guia && <button type="button" class="lun-alt" disabled={ocupado} onClick={() => cambiar(e, null)}><Icono n="reiniciar" width="18" height="18" /> Volver a {e.guia.nombre}</button>}
+                    {e.opciones.map((a) => <button type="button" key={a.id} class="lun-alt fb5-alt" disabled={ocupado} onClick={() => cambiar(e, a)}><AltContenido a={a} /></button>)}
+                    {e.guia && <button type="button" class="lun-alt fb5-volver" disabled={ocupado} onClick={() => cambiar(e, null)}><Icono n="reiniciar" width="18" height="18" /> Volver a {e.guia.nombre}</button>}
                   </div>
                 )}
               </div>

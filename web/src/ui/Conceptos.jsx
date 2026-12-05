@@ -23,8 +23,9 @@ export function useLeidos() {
   return { leidos, marcar };
 }
 
+// (5/12/2026, belleza 4.29) una por línea, con su icono de enlace
 const Fuentes = ({ claves }) => (
-  <p class="mini terciario">Fuentes: {claves.map((k, i) => <span key={k}>{i ? '; ' : ''}<a href={urlPubmed(FUENTES[k][1])} target="_blank" rel="noopener">{FUENTES[k][0]}</a></span>)}.</p>
+  <div class="fb4-fuentes"><p class="mini terciario">Fuentes:</p><ul>{claves.map((k) => <li key={k} class="mini"><Icono n="enlace" /><a href={urlPubmed(FUENTES[k][1])} target="_blank" rel="noopener">{FUENTES[k][0]}</a></li>)}</ul></div>
 );
 
 // (4/12/2026, capítulo de nutrición, punto 6) «Tu cardio, en una línea»: con su trabajo y sus pasos del cuestionario de
@@ -57,13 +58,13 @@ export function HojaConcepto({ concepto: c, etapa = null, leida = false, alMarca
           </>
         )}
         {c.pasos && (
-          <ol class="pila">
+          <ol class="pila fb4-pasos-c">
             {c.pasos.map((p, i) => (
               <li key={i} class="pila-s">
                 {p.imagen && img(p.imagen)}
                 {p.pareja && (
                   <div class="fila-campos">
-                    {p.pareja.map(([id, t, x]) => <div key={id} class="pila-xs">{img(id, 'franja-ilu concepto-pareja')}<strong class="peq">{t}</strong><span class="peq secundario">{x}</span></div>)}
+                    {p.pareja.map(([id, t, x], k) => <div key={id} class="pila-xs fb4-pareja" data-segunda={k ? '' : undefined}>{img(id, 'franja-ilu concepto-pareja')}<strong class="peq">{t}</strong><span class="peq secundario">{x}</span></div>)}
                   </div>
                 )}
                 <span>{p.texto}</span>
@@ -72,12 +73,12 @@ export function HojaConcepto({ concepto: c, etapa = null, leida = false, alMarca
           </ol>
         )}
         <div class="pila-s">
-          <span class="etq">Por qué funciona</span>
+          <h3 class="etq fb4-t">Por qué funciona</h3>
           {img(c.porque.imagen)}
           <p class="peq">{c.porque.texto}</p>
         </div>
-        <div class="pila-s">
-          <span class="etq">Pregunta</span>
+        <div class="pila-s fb4-pregunta">
+          <h3 class="etq fb4-t">Pregunta</h3>
           {img(c.pregunta.imagen)}
           <p class="peq"><strong>{c.pregunta.p}</strong> {c.pregunta.r}</p>
         </div>

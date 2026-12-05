@@ -98,8 +98,9 @@ const Titulo = ({ r }) => { const [a, b] = partes(r); return <>{a}{b && <span cl
 const Mini = ({ r }) => <span class="rut-marco rut-marco-mini"><ImagenRutina r={r} tamanos="112px" /></span>;
 const Etiquetas = ({ r, mas = null }) => (
   <span class="rut-etiquetas">
-    <span class="chip num">{r.dias} días</span>
-    <span class="chip">{textoMaterial(r)}</span>
+    {/* (belleza 5.19) con su icono: los días y el sitio */}
+    <span class="chip num fb5-chip">{ico('calendario', 14)}{r.dias} días</span>
+    <span class="chip fb5-chip">{ico('ubicacion', 14)}{textoMaterial(r)}</span>
     {DE_TEMPORADA.includes(r.familia) && <span class="chip aviso">De temporada</span>}
     {mas}
   </span>
@@ -241,14 +242,14 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
     const paraUnasSemanas = s.modo === 'cambio' ? todas.filter((x) => DE_TEMPORADA.includes(x.rutina.familia) && x.rutina.nombre !== actual) : [];
     return (
       <Hoja titulo="Tus rutinas recomendadas" alCerrar={alCerrar}>
-        <div class="pila rut-recomendadas" ref={cima}>
+        <div class="pila rut-recomendadas fb5-recomendadas" ref={cima}>
           <Franja id="rutinas-recomendadas" />
           <p class="secundario">{trasPrimeras
             ? 'La primera es la continuación de tus primeras semanas. Las otras, por si quieres probar otro reparto.'
             : 'Elegidas con tu cuestionario y tus gustos. La primera es la que mejor te encaja.'}</p>
           {!recomendadas.length && <p class="aviso-suave">Ahora mismo no hay rutinas en el catálogo. Vuelve a mirarlo en un rato.</p>}
           {recomendadas.map(({ rutina: r, porque, nota }, i) => (
-            <article class="rut-tarjeta" key={r.nombre} data-primera={i === 0 ? 'si' : null} aria-label={r.titulo}>
+            <article class="rut-tarjeta fb5-rut" key={r.nombre} data-primera={i === 0 ? 'si' : null} aria-label={r.titulo}>
               <div class="rut-tarjeta-img">
                 <ImagenRutina r={r} />
                 {i === 0 && <span class="rut-sello">{ico('estrella', 14)} La que mejor te encaja</span>}
@@ -261,7 +262,7 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
                 {nota && <p class="peq rut-nota"><span class="rut-i rut-i-av">{ico('calendario')}</span>{nota}</p>}
                 <div class="rut-acciones">
                   <button type="button" class={`btn ${i === 0 ? 'btn-primario' : ''}`} onClick={() => ir({ confirmar: r.nombre, desde: 'recomendadas' })}>Elegir esta</button>
-                  <button type="button" class="btn plano" onClick={() => ir({ ficha: r.nombre, desde: 'recomendadas' })}>Ver sus días</button>
+                  <button type="button" class="btn" onClick={() => ir({ ficha: r.nombre, desde: 'recomendadas' })}>Ver sus días</button>
                 </div>
               </div>
             </article>

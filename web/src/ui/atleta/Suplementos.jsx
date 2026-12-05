@@ -146,8 +146,9 @@ export function HojaSuplementos({ estado, alCerrar }) {
             {/* (capítulo de nutrición, punto 3) por niveles, cada uno con su línea de para qué sirve y cuándo no hace falta */}
             {porNiveles(porAnadir(activos)).map(([n, rotulo, xs]) => (
               <div key={n || 'resto'} class="pila-xs" data-supl-nivel={n || ''}>
+                {/* (5/12/2026, belleza 14.2) en el móvil, una tarjeta por fila: el texto a todo el ancho (antes, en una columna estrecha) */}
                 {rotulo && <span class="peq" id={`su-nivel-${n}`}><strong>{rotulo}</strong></span>}
-                <div class="opciones opciones-suplemento" role="group" aria-labelledby={rotulo ? `su-nivel-${n}` : 'su-lista'}>
+                <div class="opciones opciones-suplemento fb14-supl" role="group" aria-labelledby={rotulo ? `su-nivel-${n}` : 'su-lista'}>
                   {xs.map((x) => (
                     <button type="button" key={x.clave} disabled={ocupado} onClick={() => hacer(() => api.guardarSuplemento(null, x), `${x.nombre}, en tu lista`)}>
                       <Dibujo s={x} />

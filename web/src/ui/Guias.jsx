@@ -3,11 +3,11 @@
 // cuándo no, y la tabla por objetivo), el lector de una guía y la pantalla con todas. Todo es texto: nunca HTML.
 import { audioParaMicro } from './sonido.js';
 import { Fragment } from 'preact';
-import { useState, useMemo, useRef, useEffect } from 'preact/hooks';
+import { useState, useMemo, useRef, useEffect, useId } from 'preact/hooks';
 import { tomarBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
 import { IndiceLateral } from './IndiceLateral.jsx';
 import { BarraLectura, guiasLeidas, marcarLeida, useAlVerse } from './lectura.jsx';
-import { sinMovimiento } from './transiciones.js';
+import { sinMovimiento, conTransicion } from './transiciones.js';
 import { VideoYoutube } from './YouTube.jsx';
 import { videosDeTexto } from '../logica/youtube.js';
 import { VideotecaAprende } from './Videos.jsx';
@@ -27,6 +27,12 @@ import { listaGuias, guiaEntera, todasLasFichas, enlacesFichas, enlazarFicha, pu
 // (3/12/2026) «Entrenar con cabeza»
 import './conceptos-imagenes.js';
 import { TODAS as CONCEPTOS } from '../logica/conceptos.js';
+// (5/12/2026, belleza por capítulos, capítulo 4) los músculos con su color, el mapa pequeño, su nivel y su fila
+import { musculosDeTexto, seriesDeFicha, ZONA_GRUPO, nivelDeExperiencia, filaEsSuya, partirError } from '../logica/musculos-texto.js';
+import { perezoso } from './perezoso.jsx';
+// (el mapa, en su propio trozo: así no cambia el reparto de los demás)
+const MapaMuscular = perezoso(() => import('./MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
+import { imagenEjercicio } from '../logica/imagenes.js';
 import { HojaConcepto, useLeidos as useLeidosConceptos, useEtapa as useEtapaConceptos } from './Conceptos.jsx';
 
 // Un texto con su negrita
@@ -68,28 +74,52 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
   const f = fichaParaLeer(ficha);
   // (3/12/2026, técnica 3 y 5) su cuestionario: los detalles de su objetivo primero y «Si te molesta» de sus zonas, marcado
   // (120) y si es de los de aguantar el aire y tiene la tensión alta, que respire normal
-  const conExtra = !!atleta && (f.detalles.length > 0 || f.siMolesta.length > 0 || f.respira === 'aguantar');
+  const conExtra = !!atleta && (f.detalles.length > 0 || f.siMolesta.length > 0 || f.respira === 'aguantar' || f.niveles.length > 0 || f.tabla.length > 0);
   const q = useCarga(() => (conExtra && api?.cuestionario ? api.cuestionario(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta?.id, conExtra], { recuerdo: conExtra ? `cuestionario:${atleta.id}` : null });
   const detalles = detallesPara(f.detalles, objetivosDe(q.datos));
   const molestias = molestiasPara(f.siMolesta, zonasDeCuestionario(q.datos));
   const nombreZona = (z) => (ZONAS_LESION.find(([k]) => k === z)?.[1] || '').toLowerCase();
+  // (belleza 4.7) un índice de un toque con las partes que tiene (con cuatro o más)
+  const base = useId().replace(/[^A-Za-z0-9_-]/g, '');
+  const partes = [
+    f.pasos.length > 0 && ['pasos', 'Cómo'], f.errores.length > 0 && ['errores', 'Errores'], detalles.length > 0 && ['detalles', 'Detalles'],
+    molestias.length > 0 && ['molesta', 'Si te molesta'], f.niveles.length > 0 && ['niveles', 'Nivel'], (f.si || f.no) && ['cuando', 'Cuándo'], f.tabla.length > 0 && ['tabla', 'Tabla'],
+  ].filter(Boolean);
+  // (va a su parte dejando sitio a la cabecera de la hoja, que se queda arriba)
+  const ir = (k) => {
+    const el = document.getElementById(`${base}-${k}`);
+    const caja = el?.closest('.hoja-dialogo');
+    if (!el || !caja) { el?.scrollIntoView({ block: 'start' }); return; }
+    const cab = caja.querySelector(':scope > .hoja-cab')?.offsetHeight || 0;
+    caja.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top - caja.getBoundingClientRect().top + caja.scrollTop - cab - 8), behavior: sinMovimiento() ? 'auto' : 'smooth' });
+  };
+  const sid = (k) => (partes.length >= 4 ? `${base}-${k}` : undefined);
   return (
     <div class="pila ficha-fbe">
+      {partes.length >= 4 && (
+        <nav class="fb4-indice" aria-label="Partes de la ficha">{partes.map(([k, t]) => <button key={k} type="button" class="chip" onClick={() => ir(k)}>{t}</button>)}</nav>
+      )}
       {f.descripcion && <p class="ficha-fbe-entrada">{f.descripcion}</p>}
       {(f.patron || f.principales || f.secundarios) && (
-        <dl class="ficha-fbe-datos">
-          {f.patron && <><dt>Patrón</dt><dd>{f.patron}</dd></>}
-          {f.principales && <><dt>Músculos principales</dt><dd>{f.principales}</dd></>}
-          {f.secundarios && <><dt>Secundarios</dt><dd>{f.secundarios}</dd></>}
-        </dl>
+        <div class="fb4-datos">
+          <dl class="ficha-fbe-datos">
+            {f.patron && <><dt>Patrón</dt><dd>{f.patron}</dd></>}
+            {f.principales && <><dt>Músculos principales</dt><dd><Musculos texto={f.principales} /></dd></>}
+            {f.secundarios && <><dt>Secundarios</dt><dd><Musculos texto={f.secundarios} /></dd></>}
+          </dl>
+          {/* (belleza 4.4) el mapa pequeño: los principales a tope y los secundarios a medias */}
+          {Object.keys(seriesDeFicha(f.principales, f.secundarios)).length > 0 && (
+            <div class="fb4-mapa"><MapaMuscular series={seriesDeFicha(f.principales, f.secundarios)} leyenda={false} rotulos={false} etiqueta="Músculos que trabaja" /></div>
+          )}
+        </div>
       )}
       {f.respira === 'aguantar' && tieneTensionAlta(q.datos) && (
         <div class="guia-caja tono-ojo ficha-respira" role="note"><p class="guia-caja-titulo"><Icono n="alerta" />Por tu tensión alta</p><p>Respira normal, sin aguantar el aire: coge aire al bajar y suéltalo al subir.</p></div>
       )}
       {f.pasos.length > 0 && (
-        <section class="pila-s">
+        <section id={sid('pasos')} class="pila-s">
           <h3 class="etq">Cómo ejecutarlo</h3>
-          <ol class="pasos-guia">{f.pasos.map((p, i) => <li key={i}><span><Rico x={p} /></span></li>)}</ol>
+          <ol class="pasos-guia fb4-rail">{f.pasos.map((p, i) => <li key={i}><span><Rico x={p} /></span></li>)}</ol>
         </section>
       )}
       {f.atencion && (
@@ -99,42 +129,46 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
         </section>
       )}
       {f.errores.length > 0 && (
-        <section class="pila-s">
+        <section id={sid('errores')} class="pila-s">
           <h3 class="etq">Errores típicos</h3>
-          <ul class="errores-guia">{f.errores.map((p, i) => <li key={i}><Icono n="alerta" /><span><Rico x={p} /></span></li>)}</ul>
+          {/* (belleza 4.8 y 4.9) filo fino en vez de caja llena; el error arriba y lo que explica debajo */}
+          <ul class="errores-guia fb4-errores">{f.errores.map((p, i) => { const e = partirError(p); return <li key={i}><Icono n="alerta" /><span class="pila-xs"><span class="fb4-err"><Rico x={e.error} /></span>{e.explica && <span class="fb4-explica"><Rico x={e.explica} /></span>}</span></li>; })}</ul>
         </section>
       )}
       {detalles.length > 0 && (
-        <section class="pila-s ficha-detalles">
+        <section id={sid('detalles')} class="pila-s ficha-detalles">
           <h3 class="etq">Detalles que marcan la diferencia</h3>
-          <ul class="lineas-ficha">{detalles.map((d, i) => <li key={i} data-tuyo={d.tuyo ? 'si' : null}>{d.objetivo && <strong>{OBJETIVOS_DETALLE[d.objetivo]}{d.tuyo ? ' (tu objetivo)' : ''}: </strong>}<Rico x={d.texto} /></li>)}</ul>
+          <ul class="lineas-ficha">{detalles.map((d, i) => <li key={i} data-tuyo={d.tuyo ? 'si' : null}>{d.tuyo && <Icono n="diana" class="fb4-tuyo-i" />}{d.objetivo && <strong>{OBJETIVOS_DETALLE[d.objetivo]}{d.tuyo ? ' (tu objetivo)' : ''}: </strong>}<Rico x={d.texto} /></li>)}</ul>
         </section>
       )}
       {molestias.length > 0 && (
-        <section class="pila-s ficha-molesta">
+        <section id={sid('molesta')} class="pila-s ficha-molesta">
           <h3 class="etq">Si te molesta</h3>
-          <ul class="lineas-ficha">{molestias.map((l, i) => <li key={i} data-tuya={l.tuya ? 'si' : null}>{l.tuya && <strong>Por tu {nombreZona(l.zona)}: </strong>}<Rico x={l.texto} /></li>)}</ul>
+          <ul class="lineas-ficha">{molestias.map((l, i) => <li key={i} data-tuya={l.tuya ? 'si' : null} class={l.tuya && ZONA_GRUPO[l.zona] ? 'fb4-zona' : undefined}>{l.tuya && ZONA_GRUPO[l.zona] && <span class="fb4-zona-mapa"><MapaMuscular series={{ [ZONA_GRUPO[l.zona]]: 15 }} leyenda={false} rotulos={false} etiqueta={`Tu ${nombreZona(l.zona)}`} /></span>}<span>{l.tuya && <strong>Por tu {nombreZona(l.zona)}: </strong>}<Rico x={l.texto} /></span></li>)}</ul>
         </section>
       )}
       {f.niveles.length > 0 && (
-        <section class="pila-s">
+        <section id={sid('niveles')} class="pila-s">
           <h3 class="etq">Según tu nivel</h3>
-          <dl class="niveles-guia">{f.niveles.map((n) => <div key={n.nivel}><dt>{n.nombre}</dt><dd><Rico x={n.x} /></dd></div>)}</dl>
+          {/* (belleza 4.12) los tres niveles como peldaños, con el suyo marcado si su experiencia lo dice */}
+          <dl class="niveles-guia fb4-escalera">{f.niveles.map((n, i) => <div key={n.nivel} data-peldano={i} data-suyo={nivelDeExperiencia(q.datos?.experiencia) === n.nivel ? 'si' : null}><dt>{n.nombre}{nivelDeExperiencia(q.datos?.experiencia) === n.nivel && <span class="fb4-tu">Tú</span>}</dt><dd><Rico x={n.x} /></dd></div>)}</dl>
         </section>
       )}
       {(f.si || f.no) && (
-        <section class="pila-s">
+        <section id={sid('cuando')} class="pila-s">
           <h3 class="etq">{atleta?.modalidad === 'por_su_cuenta' ? 'Cuándo te conviene' : 'Cuándo lo prescribe tu coach'}</h3>
+          <div class="fb4-sino">
           {f.si && <div class="guia-caja tono-clave"><p class="guia-caja-titulo"><Icono n="hecho" />Sí, cuando</p><p><Rico x={f.si} /></p></div>}
           {f.no && <div class="guia-caja tono-ojo"><p class="guia-caja-titulo"><Icono n="cerrar" />No, cuando</p><p><Rico x={f.no} /></p></div>}
+          </div>
         </section>
       )}
       {f.tabla.length > 0 && (
-        <section class="pila-s">
+        <section id={sid('tabla')} class="pila-s">
           <h3 class="etq">Repeticiones, esfuerzo y descanso</h3>
           <div class="tabla-desliza"><table class="tabla-simple tabla-guia">
             <thead><tr><th scope="col">Objetivo</th><th scope="col">Reps</th><th scope="col">RPE</th><th scope="col">Descanso</th></tr></thead>
-            <tbody>{f.tabla.map((r, i) => <tr key={i}><th scope="row">{r.objetivo}</th><td class="num">{r.reps}</td><td class="num">{r.rpe}</td><td class="num">{r.descanso}</td></tr>)}</tbody>
+            <tbody>{f.tabla.map((r, i) => <tr key={i} data-suya={filaEsSuya(r.objetivo, objetivosDe(q.datos)) ? 'si' : null}><th scope="row">{r.objetivo}</th><td class="num">{r.reps}</td><td class="num">{r.rpe}</td><td class="num">{r.descanso}</td></tr>)}</tbody>
           </table></div>
         </section>
       )}
@@ -143,11 +177,26 @@ export function FichaFBE({ ficha, guia = null, alAbrirGuia = null }) {
   );
 }
 
+// (belleza 4.3) Los músculos de la ficha, cada uno con el punto de color de su grupo (el de la biblioteca)
+function Musculos({ texto }) {
+  return <>{musculosDeTexto(texto).map((m, i) => <Fragment key={i}>{i ? ', ' : ''}<span class="fb4-musc" data-g={m.grupo || undefined}>{m.texto}</span></Fragment>)}</>;
+}
+
 // Una ficha, en su hoja (desde una guía o desde el buscador)
 export function HojaFichaGuia({ ficha, alCerrar }) {
   return (
-    <Hoja titulo={ficha.nombre} alCerrar={alCerrar} ancho>
-      {fichaParaLeer(ficha).cabecera && <p class="mini terciario ficha-fbe-cab">{fichaParaLeer(ficha).cabecera}</p>}
+    <Hoja titulo={ficha.nombre} alCerrar={alCerrar} ancho clase="fb4-hoja">
+      {/* (belleza 4.1) la figura del ejercicio, si la hay (la misma de su pestaña «Técnica») */}
+      {hayImagen(imagenEjercicio({ nombre: ficha.nombre })) && (
+        <div class="fb4-cab">
+          <p class="peq">{fichaParaLeer(ficha).principales || ''}</p>
+          <span class="fb4-cab-fig"><Imagen id={imagenEjercicio({ nombre: ficha.nombre })} tamanos="9rem" /></span>
+        </div>
+      )}
+      {/* (belleza 4.2) el patrón y el material, como chips con su icono */}
+      {fichaParaLeer(ficha).cabecera && (
+        <p class="fb4-chips ficha-fbe-cab">{String(fichaParaLeer(ficha).cabecera).split(' · ').map((t, i) => <span key={i} class="chip"><Icono n={i === 0 ? 'intercambiar' : 'disco'} />{t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t}</span>)}</p>
+      )}
       <FichaFBE ficha={ficha} />
     </Hoja>
   );
@@ -156,7 +205,7 @@ export function HojaFichaGuia({ ficha, alCerrar }) {
 function FilaFicha({ f, alAbrir, guia = false }) {
   return (
     <li>
-      <button type="button" class="accion-fila fila-ficha" onClick={() => alAbrir(f)}>
+      <button type="button" class="accion-fila fila-ficha" onClick={(e) => { const t = e.currentTarget.querySelector('strong'); conTransicion(() => alAbrir(f), 'morph', t ? [{ nombre: 'fb4-ficha', desde: t, hasta: '.fb4-hoja .hoja-cab h2' }] : null); }}>
         <span class="num fila-ficha-n" aria-hidden="true">{String(f.orden).padStart(2, '0')}</span>
         <span class="pila-xs"><strong>{f.nombre}</strong>{(guia ? f.guia_titulo : f.ficha?.cabecera) && <span class="mini terciario">{guia ? f.guia_titulo : f.ficha.cabecera}</span>}</span>
         <Icono n="derecha" />
@@ -362,7 +411,7 @@ function EstanteConceptos({ esCoach = false }) {
   const [abierta, setAbierta] = useState(null);
   return (
     <section class="pila-s estante" data-estante="cabeza-fbe">
-      <div class="estante-cab"><h2 id="est-cabeza-fbe">Entrenar con cabeza</h2><span class="mini terciario">Lo que más pesa en tu progreso, en 15 fichas cortas{!esCoach && leidos.size ? ` · ${leidos.size} de ${CONCEPTOS.length} leídas` : ''}</span></div>
+      <div class="estante-cab"><h2 id="est-cabeza-fbe">Entrenar con cabeza</h2><span class="mini terciario">Lo que más pesa en tu progreso, en {CONCEPTOS.length} fichas cortas{!esCoach && leidos.size ? ` · ${leidos.size} de ${CONCEPTOS.length} leídas` : ''}</span></div>
       <div class="rejilla-guias">
         {CONCEPTOS.map((c) => (
           <button type="button" class="tarjeta-guia" key={c.id} onClick={() => setAbierta(c)}>
@@ -414,7 +463,7 @@ export function ListaGuias({ alAbrir, esCoach = false }) {
   if (!gs.length) return <div class="panel"><Vacio ilustracion="biblioteca" imagen="vacio-guias" icono="biblioteca" titulo="Aún no hay guías">{esCoach ? 'Cuando cargues tus guías, tus atletas las leerán en «Aprende» y cada ejercicio enlazado enseñará su ficha de técnica.' : suyo ? 'Cuando haya guías publicadas, las leerás aquí.' : 'Cuando tu coach publique sus guías, las leerás aquí.'}</Vacio></div>;
   const abrirHallazgo = (h) => alAbrir(gs.find((g) => g.id === h.guia.id) || h.guia, h.seccion);
   return (
-    <div class="pila aprende">
+    <div class={`pila aprende${!esCoach && !buscando && estantes.length >= 3 ? ' fb4-con-indice' : ''}`}>
       <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" maxLength={60} value={q} onInput={(e) => setQ(e.currentTarget.value)} placeholder="Buscar en las guías" aria-label="Buscar un ejercicio o un tema en las guías" /></div>
       {buscando ? (
         <div class="pila hallazgos-guias" aria-live="polite">

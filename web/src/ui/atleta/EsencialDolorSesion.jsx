@@ -18,6 +18,9 @@ import { encendido } from '../../logica/esencial-respuestas.js';
 import { hoyISO, sumarDias } from '../../logica/fechas.js';
 import { siMolestaDe } from '../../logica/ficha-extras.js';
 import { fichaDeEjercicio } from '../../datos/guias.js';
+// (5/12/2026, belleza 4.47) la zona, dibujada en el mapa pequeño, junto al «Si te molesta» de su ficha
+const MapaMuscular = perezoso(() => import('../MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
+import { ZONA_GRUPO } from '../../logica/musculos-texto.js';
 
 // (la escala y la leyenda, del trozo de «Me duele algo», perezosas: importarlas tal cual las sacaría a un trozo compartido
 // y sus estilos irían al común)
@@ -229,7 +232,9 @@ export function DolorDurante({ zona, sesionId, pautaId, inicio = null, ejercicio
     <div class="dse-durante pila-xs" role="group" aria-labelledby={`dse-dur-${pautaId}`}>
       <span class="peq" id={`dse-dur-${pautaId}`}>{`¿Cómo va ${S.tuZona(zona)} con este ejercicio?`}</span>
       <EscalaDolor etiqueta={`${may(S.tuZona(zona))} con este ejercicio, de 0 a 10`} valor={v} alCambiar={elegir} />
-      <ReglaCaja regla={regla} />
+      {regla?.ajuste && ZONA_GRUPO[zona] ? (
+        <div class="fb4-dolor-ficha"><span class="fb4-dz-mapa" aria-hidden="true"><MapaMuscular series={{ [ZONA_GRUPO[zona]]: 15 }} leyenda={false} rotulos={false} etiqueta={S.tuZona(zona)} /></span><ReglaCaja regla={regla} /></div>
+      ) : <ReglaCaja regla={regla} />}
       {error && <p class="mini error" role="alert">{error}</p>}
     </div>
   );

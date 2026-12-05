@@ -122,8 +122,11 @@ import { readFileSync } from 'node:fs';
 // catálogo de suplementos crece (los niveles de cada uno y dos nuevos, unos 1.300 bytes) y lo usa la tarjeta de
 // suplementos de Hoy, que se pinta al abrir; los días de más cambian el objetivo de cada día en el resumen de nutrición
 // (unos 800) y el aviso de intervalos va con el cardio (unos 500). Los estilos, las fases del plan del año en la revisión)
+// (y 1791 KB, el 5/12/2026, con la belleza por capítulos: el mapa muscular sin rótulos para las fichas y el estado de cada
+// punto en la barra de tiempo del vídeo van en código que se carga al abrir, y el reparto de trozos cambia un poco al
+// cargar el mapa aparte; unos 300 bytes. Comprimido, igual)
 const PRESUPUESTO = {
-  js: { crudo: 1790, gz: 612 },
+  js: { crudo: 1791, gz: 612 },
   css: { crudo: 933, gz: 165 },
 };
 

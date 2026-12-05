@@ -127,8 +127,9 @@ export function TemporadaCorta({ rutina = '' }) {
     return (
       <div class="pila-xs" data-temporada-corta="">
         <Arte id="esencial-temporada-corta" />
-        <p class="peq"><Icono n="reloj" width={16} height={16} /> {textoEnTemporada(e.hasta)}</p>
-        <span class="fila-envolver"><button type="button" class="btn btn-peq plano" onClick={() => cambiar({ ...e, quitada: hoy }, 'Vuelves a tu rutina')}>{BOTON_VOLVER_YA}</button></span>
+        {/* (5/12/2026, belleza 13.40 y 13.41) la temporada en su tarjeta con el reloj, y «Volver ya…» con su icono */}
+        <p class="peq fb13-temp"><Icono n="reloj" width={16} height={16} /> {textoEnTemporada(e.hasta)}</p>
+        <span class="fila-envolver"><button type="button" class="btn btn-peq plano fb13-volver" onClick={() => cambiar({ ...e, quitada: hoy }, 'Vuelves a tu rutina')}><Icono n="reiniciar" />{BOTON_VOLVER_YA}</button></span>
       </div>
     );
   }

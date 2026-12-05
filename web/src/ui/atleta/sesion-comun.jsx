@@ -170,6 +170,8 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   const [fuera, setFuera] = useState(false);
   const conPildora = !clase.includes('en-enfoque');
   useMarcaPagina('hay-descanso', conPildora && fuera);
+  // (5/12/2026, belleza 6.47) con el reloj grande a la vista, los avisos suben arriba y dejan ver la cuenta atrás
+  useMarcaPagina('fb6-reloj-visto', conPildora && !fuera && quedan > 0);
   useEffect(() => {
     const el = caja.current?.querySelector('.reloj-descanso');
     if (!conPildora || !el || typeof IntersectionObserver === 'undefined') return undefined;
