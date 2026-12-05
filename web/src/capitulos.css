@@ -812,7 +812,7 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fbA9-salt:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; margin: 0; }
 .fbA9-salt > svg:not(#c#c#c#c) { margin-top: var(--esp-2); }
 /* (9.7) «Empezar por ella», como el botón principal (claro); «Hacer la de hoy», secundario, del mismo alto */
-.hero-dia .fbA9-prim:not(#c#c#c#c) { background: var(--sobre-hero); border-color: transparent; color: var(--noche); font-weight: 700; }
+.hero-dia .fbA9-prim:not(#c#c#c#c) { background: var(--sobre-hero); border-color: transparent; color: var(--hero); font-weight: 700; }
 .hero-dia [data-saltada] .btn:not(#c#c#c#c) { min-height: 40px; }
 /* (9.9) «Te quedan 3 sesiones», con un punto por sesión (llenos, las hechas) */
 .fbA9-puntos:not(#c#c#c#c) { display: inline-flex; gap: var(--esp-4); margin-left: var(--esp-8); vertical-align: middle; }

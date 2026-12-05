@@ -24,5 +24,28 @@ const e = partirError('**Codos en cruz**: carga el hombro. Llévalos a media alt
 check(e.error === '**Codos en cruz**' && e.explica === 'carga el hombro. Llévalos a media altura.', 'un error de la ficha, partido en el error y lo que explica');
 check(partirError('**Despegar el glúteo** del banco al empujar.').explica === '', 'sin dos puntos, todo arriba');
 
+// (5/12/2026) Un color que no existe deja la letra del color de su fondo: «Empezar por ella» salió en blanco sobre blanco
+// por un `var(--noche)` (que solo existe, como medida, en la pantalla de entrada). Cada variable que usan los estilos de los
+// capítulos sin valor de reserva tiene que estar definida para toda la app (en :root), en la propia hoja o desde el código.
+console.log('Los estilos de los capítulos: ninguna variable que no exista');
+{
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../web/src/', import.meta.url);
+  const hojas = readdirSync(dir).filter((f) => f.endsWith('.css'));
+  const limpia = (f) => readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const definidas = new Set();
+  for (const f of hojas) for (const m of limpia(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (f !== 'capitulos.css' && !/:root\b/.test(m[1])) continue;
+    for (const d of m[2].matchAll(/(--[\w-]+)\s*:/g)) definidas.add(d[1]);
+  }
+  const codigo = (function leer(d) {
+    return readdirSync(d, { withFileTypes: true }).map((e) => e.isDirectory() ? leer(new URL(`${e.name}/`, d)) : /\.jsx?$/.test(e.name) ? readFileSync(new URL(e.name, d), 'utf8') : '').join('\n');
+  })(dir);
+  const DE_SU_CAJA = new Set(['--nota']);   // la pone su caja ([data-nota]), no :root
+  const usadas = new Set([...limpia('capitulos.css').matchAll(/var\((--[\w-]+)\s*\)/g)].map((m) => m[1]));
+  const sinDefinir = [...usadas].filter((t) => !definidas.has(t) && !DE_SU_CAJA.has(t) && !codigo.includes(`'${t}'`) && !codigo.includes(`"${t}"`));
+  check(usadas.size > 40 && sinDefinir.length === 0, `las ${usadas.size} variables que usa capitulos.css existen para toda la app${sinDefinir.length ? ` (faltan: ${sinDefinir.join(', ')})` : ''}`);
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);
