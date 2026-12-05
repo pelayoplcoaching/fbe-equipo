@@ -914,3 +914,10 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 /* (13.23) «Preparar desde la semana…»: las semanas que salen, en una tira (la de descarga, en verde) */
 .fbB13-prep:not(#c#c#c#c) { max-width: 20rem; }
 .fbB13-tira b[data-d]:not(#c#c#c#c) { background: var(--ok); }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 12, Técnicas avanzadas: (12.14) las pausas de myo-reps, como puntos que se llenan
+   ====================================================================================================================== */
+.fbB12-p:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.fbB12-p i:not(#c#c#c#c) { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; border: var(--filo-medio) solid var(--morado); }
+.fbB12-p i[data-h]:not(#c#c#c#c) { background: var(--morado); }
