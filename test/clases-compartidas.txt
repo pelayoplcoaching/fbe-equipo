@@ -640,6 +640,7 @@ liga-filas: apuntes.css personal.css
 linea: diseno.css estilos.css progreso-visual.css tacto-b.css
 lineas-ficha: capitulos.css guias.css
 lista: belleza.css comunidad-medida.css diseno.css estilos.css imagenes.css momentos.css personal.css registro-actividad.css
+lista-avisos: capitulos.css estilos.css
 lista-ejercicios-hoy: diseno.css estilos.css
 lista-elegir: capitulos.css diseno.css estilos.css youtube.css
 lista-equipo: diseno.css personal.css

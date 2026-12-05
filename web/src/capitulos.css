@@ -860,3 +860,12 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .tarjeta-suplementos > .separa > .chip:not(.ok):not(#c#c#c#c) { background: var(--morado-suave); border-color: transparent; color: var(--morado); }
 /* (14.11) «Añadir, quitar o poner un aviso», con su icono */
 .fbA14-mas:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+
+/* ======================================================================================================================
+   RONDA A (5/12/2026) · Capítulos 7, 10, 11 y 12 · «Antes de publicar» (coach)
+   ====================================================================================================================== */
+/* cada aviso, en su tarjeta ámbar suave (el icono, del aviso y no del rojo de error) */
+.lista-avisos li:not(#c#c#c#c) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); }
+.lista-avisos svg:not(#c#c#c#c) { color: var(--aviso); }
+/* y «Volver al editor» y «Publicar igual», del mismo ancho */
+.lista-avisos + .fila-envolver > .btn:not(#c#c#c#c) { flex: 1 1 0; justify-content: center; }
