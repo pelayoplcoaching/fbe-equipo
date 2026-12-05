@@ -133,7 +133,7 @@ function EditarEjercicio({ ejercicio, todos, porId, alCerrar }) {
             })}
           </div>
           {f.grupos.length > 1 && (
-            <label class="fila" style="gap:8px;align-items:center;margin-top:6px">
+            <label class="fila fb4-principal" style="gap:8px;align-items:center;margin-top:6px">
               <span class="peq">Principal:</span>
               <select class="selector" aria-label="Grupo muscular principal" value={f.grupos[0]} onChange={(e) => setF({ ...f, grupos: conPrincipal(f.grupos, e.currentTarget.value) })}>
                 {f.grupos.map((g) => <option key={g} value={g}>{NOMBRE_GRUPO[g]}</option>)}

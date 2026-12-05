@@ -24,6 +24,9 @@ import { TITULO_LUCES, ORDEN_LUCES, NOMBRE_LUZ } from '../../logica/luces.js';
 import { BOTONES_VOLUMEN, BOTONES_TECNICA, DICHO_DEJAR, DICHO_SABE, claveMenos, claveTecnica, dejarComoEsta } from '../../logica/arbol-volumen.js';
 import { cargaDe } from '../../logica/zonas-ejercicio.js';
 import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
+// (5/12/2026, belleza 4.44) las figuras de los dos ejercicios del siguiente paso
+import { imagenEjercicio } from '../../logica/imagenes.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): «¿Qué necesitas?», Respuestas, «Tu plan, explicado» y «Tu suscripción»
@@ -430,13 +433,21 @@ function SiguientePaso({ filas = [] }) {
           return (
             <li key={k} class="ayu-fila ayu-paso-fila">
               <span class="ayu-fila-n">{p.nombre}</span>
+              {/* (belleza 4.44) el de ahora y el siguiente, con sus figuras y una flecha */}
+              {alt && !hechos[k] && (
+                <span class="fb4-paso-de-a" aria-hidden="true">
+                  <span class="fb4-paso-ej">{hayImagen(imagenEjercicio({ id: p.ejercicio_id, nombre: p.nombre })) ? <Imagen id={imagenEjercicio({ id: p.ejercicio_id, nombre: p.nombre })} clase="fb4-paso-fig" tamanos="3.5rem" /> : <span class="fb4-paso-fig vacia"><Icono n="pasos" /></span>}<span class="mini">{p.nombre}</span></span>
+                  <Icono n="derecha" class="fb4-paso-flecha" />
+                  <span class="fb4-paso-ej">{hayImagen(imagenEjercicio(alt)) ? <Imagen id={imagenEjercicio(alt)} clase="fb4-paso-fig" tamanos="3.5rem" /> : <span class="fb4-paso-fig vacia"><Icono n="pasos" /></span>}<span class="mini">{alt.nombre}</span></span>
+                </span>
+              )}
               <span class="ayu-fila-x peq secundario">{p.texto}</span>
               {hechos[k]
                 ? <span class="peq" role="status">{`Cambiado por ${hechos[k].toLowerCase()}.`}</span>
                 : (
                   <span class="fila-envolver ayu-paso-b">
                     {alt
-                      ? <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => cambiar(p, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                      ? <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => cambiar(p, alt)}>{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
                       : !alts.cargando && <span class="mini terciario">Puedes probarlo en tu próxima sesión desde «Cambiar».</span>}
                     <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(p)}>Ahora no</button>
                   </span>

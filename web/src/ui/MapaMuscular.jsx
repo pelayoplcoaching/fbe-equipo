@@ -48,10 +48,10 @@ const DETRAS = {
 
 // (belleza 163) relieve: cada músculo y cada parte del cuerpo, con su degradado de arriba (más claro) abajo (su color);
 // dg: el principio de los id de los degradados de ese mapa (los pone MapaMuscular)
-function Figura({ partes, series, nivel = nivelSeries, unidad = 'series', dg }) {
+function Figura({ partes, series, nivel = nivelSeries, unidad = 'series', dg, titulos = true }) {
   const musc = (g, d, k) => (
     <path key={k} class={`musculo m${nivel(series[g])}`} data-g={g} d={d} style={`fill:url(#${dg}-${nivel(series[g])})`}>
-      <title>{NOMBRE_GRUPO[g]}: {num(series[g] || 0)} {unidad === 'récord' ? (series[g] === 1 ? 'récord' : 'récords') : unidad}</title>
+      {titulos && <title>{NOMBRE_GRUPO[g]}: {num(series[g] || 0)} {unidad === 'récord' ? (series[g] === 1 ? 'récord' : 'récords') : unidad}</title>}
     </path>
   );
   const mitad = (
@@ -73,9 +73,11 @@ function Figura({ partes, series, nivel = nivelSeries, unidad = 'series', dg }) 
 
 // (v0.204) tono «oro» (los músculos con récord), con su unidad («récord») y su nivel (cuánto se pinta cada valor)
 // todas (belleza 303): lo que dice al lector de pantalla, si el mapa se está pintando poco a poco (series es lo pintado)
-export function MapaMuscular({ series = {}, etiqueta = 'Series por músculo', leyenda = true, tono = '', unidad = 'series', nivel = nivelSeries, todas = null }) {
+// (5/12/2026, belleza 4.4 y 4.11) rotulos: «Delante» y «Detrás» debajo (sin ellos, para los mapas pequeños de las fichas)
+export function MapaMuscular({ series = {}, etiqueta = 'Series por músculo', leyenda = true, tono = '', unidad = 'series', nivel = nivelSeries, todas = null, rotulos = true }) {
   const lee = todas || series;
-  const texto = GRUPOS.filter(([g]) => lee[g]).map(([g, n]) => `${n} ${num(lee[g])}`).join(', ');
+  // (sin rótulos, los mapas pequeños de las fichas: solo qué músculos, sin cifras)
+  const texto = GRUPOS.filter(([g]) => lee[g]).map(([g, n]) => (rotulos ? `${n} ${num(lee[g])}` : n)).join(', ');
   // (belleza 163) los degradados de este mapa (cada mapa los suyos: puede haber dos en la misma pantalla)
   const dg = `mm${useId()}`;   // (useId da «P0-3»: letras, números y guion, valen dentro de url(#…))
   // (su color, en --c; lo claro de arriba lo pone la hoja de estilos, menos en oscuro)
@@ -89,10 +91,10 @@ export function MapaMuscular({ series = {}, etiqueta = 'Series por músculo', le
     <figure class={`mapa-muscular${tono ? ` mapa-${tono}` : ''}`}>
       <svg viewBox="0 0 220 212" role="img" aria-label={`${etiqueta}: ${texto || 'ninguna'}`}>
         <defs>{deg('n', '--hoja-2')}{[0, 1, 2, 3, 4].map((n) => deg(n, `--mm-${n}`))}</defs>
-        <g><Figura partes={DELANTE} series={series} nivel={nivel} unidad={unidad} dg={dg} /></g>
-        <g transform="translate(120 0)"><Figura partes={DETRAS} series={series} nivel={nivel} unidad={unidad} dg={dg} /></g>
-        <text x="50" y="209" text-anchor="middle">Delante</text>
-        <text x="170" y="209" text-anchor="middle">Detrás</text>
+        <g><Figura partes={DELANTE} series={series} nivel={nivel} unidad={unidad} dg={dg} titulos={rotulos} /></g>
+        <g transform="translate(120 0)"><Figura partes={DETRAS} series={series} nivel={nivel} unidad={unidad} dg={dg} titulos={rotulos} /></g>
+        {rotulos && <text x="50" y="209" text-anchor="middle">Delante</text>}
+        {rotulos && <text x="170" y="209" text-anchor="middle">Detrás</text>}
       </svg>
       {leyenda && (
         <figcaption class="leyenda-mapa" aria-hidden="true">

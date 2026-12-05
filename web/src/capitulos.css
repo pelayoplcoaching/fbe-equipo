@@ -1,0 +1,172 @@
+/* ══ Belleza por capítulos (5/12/2026): 50 mejoras por cada capítulo del libro en la app ══════════════════════════════
+   Lista aprobada por Pelayo el 5/12/2026 a las 00:34 (Claude Doc «Belleza por capítulos: 50 mejoras en cada uno»).
+   Solo cómo se ve: sin textos, cifras ni reglas nuevas. Clases nuevas por capítulo (fb4-…, fb5-…), que solo salen en el
+   código de su pantalla: el reparto de estilos las lleva a su trozo y no pesan al abrir la app. Nada se mueve sin parar,
+   todo se apaga con «reducir movimiento» y las medidas son las de la casa (logica/sistema.js). */
+
+/* ── Capítulo 4 · Técnica: la ficha de técnica de cada ejercicio ─────────────────────────────────────────────────── */
+/* (4.1) la figura arriba de la hoja de la ficha: la misma cabecera que su pestaña «Técnica» */
+.fb4-cab:not(#c#c#c#c) { margin-bottom: var(--esp-4); }
+/* (4.2) el patrón y el material, chips con icono (antes, mayúsculas grises) */
+.fb4-chips:not(#c#c#c#c)  { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin: 0; text-transform: none; letter-spacing: 0; }
+.fb4-chips .chip:not(#c#c#c#c) { font-size: var(--letra-13); }
+.fb4-chips .chip svg:not(#c#c#c#c) { width: var(--ico-14); height: var(--ico-14); }
+/* (4.3) cada músculo con el punto de color de su grupo, como en la biblioteca */
+.fb4-musc[data-g]:not(#c#c#c#c)::before { content: ""; display: inline-block; width: var(--esp-8); height: var(--esp-8); margin-right: var(--esp-4); vertical-align: 1px; border-radius: 50%; background: var(--g, var(--morado)); }
+.fb4-musc[data-g="pectoral"]:not(#c#c#c#c), .fb4-musc[data-g="gluteo"]:not(#c#c#c#c) { --g: var(--cat-rojo); }
+.fb4-musc[data-g="espalda"]:not(#c#c#c#c) { --g: var(--cat-azul); }
+.fb4-musc[data-g="deltoides"]:not(#c#c#c#c) { --g: var(--cat-naranja); }
+.fb4-musc[data-g="cuadriceps"]:not(#c#c#c#c) { --g: var(--cat-verde); }
+.fb4-musc[data-g="isquiotibiales"]:not(#c#c#c#c) { --g: var(--cat-turquesa); }
+.fb4-musc[data-g="biceps"]:not(#c#c#c#c) { --g: var(--cat-violeta); }
+.fb4-musc[data-g="triceps"]:not(#c#c#c#c) { --g: var(--marca-600); }
+.fb4-musc[data-g="abdominales"]:not(#c#c#c#c) { --g: var(--cat-ambar); }
+.fb4-musc[data-g="gemelo"]:not(#c#c#c#c) { --g: var(--ambar-600); }
+.fb4-musc[data-g="antebrazo"]:not(#c#c#c#c) { --g: var(--cat-indigo); }
+.fb4-musc[data-g="aductores"]:not(#c#c#c#c) { --g: var(--cat-rosa); }
+.fb4-musc[data-g="lumbares"]:not(#c#c#c#c) { --g: var(--cat-cielo); }
+@media (forced-colors: active) { .fb4-musc[data-g]:not(#c#c#c#c)::before { background: CanvasText; } }
+/* (4.4) la tabla de datos y, al lado, el mapa muscular pequeño */
+.fb4-datos:not(#c#c#c#c) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-10); align-items: center; }
+.fb4-mapa:not(#c#c#c#c) { width: 5.5rem; }
+.fb4-mapa .mapa-muscular:not(#c#c#c#c) { margin: 0; }
+@media (max-width: 400px) { .fb4-mapa:not(#c#c#c#c) { width: 4.5rem; } }
+/* (4.5) los pasos unidos por un raíl: se leen como una secuencia, no como tarjetas sueltas */
+.pasos-guia.fb4-rail:not(#c#c#c#c) { gap: 0; position: relative; }
+.pasos-guia.fb4-rail li:not(#c#c#c#c) { position: relative; border-radius: 0; background: none; padding-left: 0; padding-right: 0; }
+.pasos-guia.fb4-rail li:not(#c#c#c#c)::after { content: ""; position: absolute; left: 13px; top: calc(var(--esp-10) + 28px); bottom: calc(-1 * var(--esp-10) + 2px); width: var(--filo-medio); background: color-mix(in srgb, var(--morado) 28%, var(--hoja)); border-radius: var(--r-2); }
+.pasos-guia.fb4-rail li:last-child:not(#c#c#c#c)::after { display: none; }
+.pasos-guia.fb4-rail li:not(#c#c#c#c)::before { outline: var(--filo-marca) solid var(--hoja); position: relative; z-index: 1; }
+/* (4.8 y 4.9) errores con un filo fino en vez de la caja roja llena; el error arriba y su porqué debajo */
+.errores-guia.fb4-errores li:not(#c#c#c#c) { background: color-mix(in srgb, var(--alerta) 6%, var(--hoja)); border-left: var(--filo-marca) solid var(--alerta); border-radius: var(--r-6) var(--r-10) var(--r-10) var(--r-6); }
+.fb4-err:not(#c#c#c#c) { font-weight: 600; }
+.fb4-explica:not(#c#c#c#c) { color: var(--tinta-2); font-size: var(--letra-14); line-height: 1.45; }
+/* (4.10) el detalle de su objetivo: icono y franja del acento, además del borde */
+.lineas-ficha:not(#c#c#c#c) li[data-tuyo]  { box-shadow: var(--anillo-acento-fino); border-left: var(--filo-marca) solid var(--morado); }
+.fb4-tuyo-i:not(#c#c#c#c) { width: var(--ico-16); height: var(--ico-16); margin-right: var(--esp-6); vertical-align: -3px; color: var(--morado); }
+/* (4.11) «Si te molesta»: su zona, dibujada en el mapa pequeño */
+.lineas-ficha:not(#c#c#c#c) li.fb4-zona  { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: var(--esp-10); align-items: center; }
+.fb4-zona-mapa .mapa-muscular:not(#c#c#c#c) { margin: 0; }
+.fb4-dz-mapa .mapa-muscular:not(#c#c#c#c) { margin: 0; }
+/* (4.12) los tres niveles como peldaños: cada uno un poco más arriba, y el suyo marcado */
+.niveles-guia.fb4-escalera:not(#c#c#c#c) { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.niveles-guia.fb4-escalera > div:not(#c#c#c#c) { border-top: var(--filo-marca) solid color-mix(in srgb, var(--morado) 30%, var(--hoja)); }
+.niveles-guia.fb4-escalera > div[data-peldano="1"]:not(#c#c#c#c) { margin-top: var(--esp-12); }
+.niveles-guia.fb4-escalera > div[data-peldano="2"]:not(#c#c#c#c) { margin-top: var(--esp-24); }
+.niveles-guia.fb4-escalera > div[data-suyo]:not(#c#c#c#c) { box-shadow: var(--anillo-acento-fino); border-top-color: var(--morado); background: color-mix(in srgb, var(--morado) 8%, var(--hoja-2)); }
+.fb4-tu:not(#c#c#c#c) { display: inline-block; margin-left: var(--esp-6); padding: 0 var(--esp-6); border-radius: var(--r-pildora); background: var(--morado); color: var(--blanco); font-size: var(--letra-11); letter-spacing: 0; text-transform: none; vertical-align: 1px; }
+@media (max-width: 520px) { .niveles-guia.fb4-escalera:not(#c#c#c#c) { grid-template-columns: minmax(0, 1fr); } .niveles-guia.fb4-escalera > div[data-peldano]:not(#c#c#c#c) { margin-top: 0; } .niveles-guia.fb4-escalera > div[data-peldano="1"]:not(#c#c#c#c) { margin-left: var(--esp-12); } .niveles-guia.fb4-escalera > div[data-peldano="2"]:not(#c#c#c#c) { margin-left: var(--esp-24); } }
+/* (4.13) «Sí, cuando» y «No, cuando», lado a lado en pantallas anchas */
+.fb4-sino:not(#c#c#c#c) { display: grid; gap: var(--esp-8); }
+@media (min-width: 600px) { .fb4-sino:not(#c#c#c#c) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+/* (4.14 y 4.15) la fila de su objetivo resaltada y las cifras de ancho fijo */
+.tabla-guia tr[data-suya] > *:not(#c#c#c#c) { background: color-mix(in srgb, var(--morado) 10%, var(--hoja)); }
+.tabla-guia tr[data-suya] th[scope="row"]:not(#c#c#c#c) { color: var(--morado); border-left: var(--filo-marca) solid var(--morado); }
+.tabla-guia td.num:not(#c#c#c#c) { font-variant-numeric: tabular-nums; text-align: right; }
+/* (4.6) la cabecera de la hoja de la ficha se compacta al bajar (hoja-bajada la pone la hoja al desplazarse) */
+.fb4-hoja > .hoja-cab h2:not(#c#c#c#c) { transition: font-size var(--mov-breve) var(--curva-casa); }
+.fb4-hoja.hoja-bajada > .hoja-cab h2:not(#c#c#c#c) { font-size: var(--letra-17); }
+@media (prefers-reduced-motion: reduce) { .fb4-hoja > .hoja-cab h2:not(#c#c#c#c) { transition: none; } }
+/* (4.7) el índice de un toque de la ficha */
+.fb4-indice:not(#c#c#c#c) { display: flex; gap: var(--esp-6); overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--esp-4)); padding: var(--esp-2) var(--esp-4); }
+.fb4-indice:not(#c#c#c#c)::-webkit-scrollbar { display: none; }
+.fb4-indice .chip:not(#c#c#c#c) { flex: none; min-height: 34px; cursor: pointer; font-size: var(--letra-13); }
+/* ── Capítulo 4 · Técnica: las tres claves de un ejercicio nuevo (sesión) ─────────────────────────────────────────── */
+/* (4.18) los números en círculo, como los pasos de la ficha */
+.fb4-claves:not(#c#c#c#c)  { list-style: none; padding: 0; counter-reset: clave; gap: var(--esp-6); }
+.fb4-claves li:not(#c#c#c#c) { counter-increment: clave; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--esp-8); align-items: start; }
+.fb4-claves li:not(#c#c#c#c)::before { content: counter(clave); display: grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 700; font-size: var(--letra-12); font-variant-numeric: tabular-nums; }
+.fb4-claves strong:not(#c#c#c#c) { color: var(--tinta); }
+@media (forced-colors: active) { .fb4-claves li:not(#c#c#c#c)::before { border: var(--filo-fino) solid CanvasText; } }
+/* (4.20 y 4.21) con la figura del ejercicio: pequeña y al lado del título; sin ella, la franja más baja */
+.fb4-claves-cab:not(#c#c#c#c) { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--esp-10); align-items: center; }
+.fb4-claves-fig:not(#c#c#c#c) { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--r-10); background: var(--hoja-2); }
+.antes-de-empezar > .franja-antes.fb4-franja:not(#c#c#c#c) { aspect-ratio: 4 / 1; }
+/* (4.22) la barra de los veinte segundos, más visible, y su check al llenarse */
+.antes-tiempo.fb4-tiempo:not(#c#c#c#c) { position: relative; height: var(--esp-6); overflow: visible; }
+.antes-tiempo.fb4-tiempo i:not(#c#c#c#c) { border-radius: var(--r-2); }
+.antes-tiempo.fb4-tiempo svg:not(#c#c#c#c) { position: absolute; right: 0; top: 50%; width: var(--ico-16); height: var(--ico-16); padding: var(--esp-2); border-radius: 50%; background: var(--morado); color: var(--blanco); transform: translateY(-50%) scale(1); animation: fb4-check var(--mov-medio) var(--curva-rebote) both; }
+@keyframes fb4-check { from { transform: translateY(-50%) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .antes-tiempo.fb4-tiempo svg:not(#c#c#c#c) { animation: none; } }
+/* (4.23) el ritmo con su icono, aparte de las claves */
+.fb4-ritmo:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; padding-top: var(--esp-6); border-top: var(--filo-fino) solid var(--linea); }
+.fb4-ritmo svg:not(#c#c#c#c) { width: var(--ico-16); height: var(--ico-16); margin-top: var(--esp-2); color: var(--morado); }
+/* (4.24) vista, una línea que se vuelve a abrir */
+.fb4-claves-linea:not(#c#c#c#c) { display: flex; align-items: center; gap: var(--esp-8); width: 100%; min-height: 44px; margin: var(--esp-4) 0 var(--esp-8); padding: 0 var(--esp-12); border: 0; border-radius: var(--r-10); background: var(--morado-suave); color: var(--morado); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.fb4-claves-linea span:not(#c#c#c#c) { flex: 1; }
+.fb4-claves-linea svg:not(#c#c#c#c) { width: var(--ico-18); height: var(--ico-18); flex: none; }
+/* ── Capítulo 4 · Técnica: las fichas de Aprende (todas, también «Cómo levantar el peso») ─────────────────────────── */
+/* (4.26) los pasos con su número (antes, párrafos sangrados sin marca) */
+.fb4-pasos-c:not(#c#c#c#c)  { list-style: none; padding: 0; margin: 0; counter-reset: cp; }
+.fb4-pasos-c > li:not(#c#c#c#c) { counter-increment: cp; }
+.fb4-pasos-c > li > span:last-child:not(#c#c#c#c) { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--esp-10); align-items: start; }
+.fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { content: counter(cp); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 700; font-size: var(--letra-13); font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) { .fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { border: var(--filo-fino) solid CanvasText; } }
+/* (4.27) «Por qué funciona» y «Pregunta», títulos de verdad */
+.fb4-t:not(#c#c#c#c)  { margin: var(--esp-8) 0 0; font-size: var(--letra-17); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--tinta); }
+/* (4.28) la pregunta, en su propia tarjeta */
+.fb4-pregunta:not(#c#c#c#c) { padding: var(--esp-12) var(--esp-14) var(--esp-14); border-radius: var(--r-16); background: var(--hoja-2); box-shadow: var(--anillo-suave); }
+.fb4-pregunta .fb4-t:not(#c#c#c#c) { margin-top: 0; }
+/* (4.29) las fuentes, una por línea con su icono */
+.fb4-fuentes:not(#c#c#c#c) { display: grid; gap: var(--esp-4); }
+.fb4-fuentes > p:not(#c#c#c#c) { margin: 0; }
+.fb4-fuentes ul:not(#c#c#c#c) { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--esp-4); }
+.fb4-fuentes li:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; color: var(--tinta-2); line-height: 1.4; }
+.fb4-fuentes li svg:not(#c#c#c#c) { width: var(--ico-12); height: var(--ico-12); margin-top: var(--esp-2); color: var(--morado); }
+/* (4.31) la pareja de imágenes: una marca de «frente a» entre las dos */
+.fb4-pareja:not(#c#c#c#c) { position: relative; }
+.fb4-pareja[data-segunda]:not(#c#c#c#c)::before { content: "\2194"; position: absolute; left: calc(-1 * var(--esp-12) - 2px); top: 28%; z-index: 1; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); margin-left: calc(-1 * var(--esp-2)); border-radius: 50%; background: var(--hoja); color: var(--morado); box-shadow: var(--anillo-suave); font-weight: 700; font-size: var(--letra-15); }
+/* ── Capítulo 4 · Técnica: corregir un vídeo (coach) y lo que ve el atleta ───────────────────────────────────────── */
+/* (4.34) los fallos típicos en dos columnas parejas, cada uno con su «+» en un círculo */
+.fallos-tipicos.fb4-fallos:not(#c#c#c#c) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--esp-6); align-items: stretch; }
+.fallos-tipicos.fb4-fallos > .mini:not(#c#c#c#c) { grid-column: 1 / -1; }
+.fallos-tipicos.fb4-fallos .chip-frase:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: center; justify-content: start; width: 100%; height: 100%; text-align: left; border-radius: var(--r-10); }
+.fallos-tipicos.fb4-fallos .chip-frase:not(#c#c#c#c)::before { content: "+"; display: grid; place-items: center; width: var(--esp-20); height: var(--esp-20); border-radius: 50%; background: var(--morado); color: var(--blanco); font-weight: 700; line-height: 1; }
+/* (4.35) el fallo que se acaba de añadir llega con un movimiento corto, una vez */
+.punto-clave.fb4-recien:not(#c#c#c#c) { animation: fb4-llega var(--mov-medio) var(--curva-llega) both; }
+@keyframes fb4-llega { from { transform: translateY(var(--esp-8)) scale(.98); outline: var(--filo-fuerte) solid var(--morado); } }
+@media (prefers-reduced-motion: reduce) { .punto-clave.fb4-recien:not(#c#c#c#c) { animation: none; } }
+/* (4.37) deshacer y borrar el tempo, botones secundarios con su icono */
+.fb4-tempo-b svg:not(#c#c#c#c) { width: var(--ico-16); height: var(--ico-16); }
+/* (4.38) una barra bajo cada cifra del tempo, a escala con la más larga */
+.tabla-tempo td.fb4-tb:not(#c#c#c#c) { background-image: linear-gradient(90deg, var(--morado) 0 var(--p, 0%), color-mix(in srgb, var(--morado) 14%, var(--hoja)) var(--p, 0%) 100%); background-repeat: no-repeat; background-size: 80% var(--esp-4); background-position: left calc(100% - var(--esp-2)); font-variant-numeric: tabular-nums; }
+.tabla-tempo td.fb4-tb.fb4-tb-s:not(#c#c#c#c) { background-image: linear-gradient(90deg, var(--ok) 0 var(--p, 0%), color-mix(in srgb, var(--ok) 14%, var(--hoja)) var(--p, 0%) 100%); }
+@media (forced-colors: active) { .tabla-tempo td.fb4-tb:not(#c#c#c#c) { background-image: none; } }
+/* (4.39) en la barra de tiempo, cada punto con su color: verde bien, rojo a corregir */
+.rep-marca-punto[data-estado="bien"] span:not(#c#c#c#c) { background: var(--ok); box-shadow: var(--halo); }
+.rep-marca-punto[data-estado="mal"] span:not(#c#c#c#c) { background: var(--alerta); }
+/* (4.40) los recordatorios: tres puntos que se llenan */
+.fb4-rec-etq:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-8); }
+.fb4-rec-puntos:not(#c#c#c#c) { display: inline-flex; gap: var(--esp-4); }
+.fb4-rec-puntos i:not(#c#c#c#c) { width: var(--esp-8); height: var(--esp-8); box-sizing: border-box; border-radius: 50%; border: var(--filo-medio) solid var(--morado); }
+.fb4-rec-puntos i[data-lleno]:not(#c#c#c#c) { background: var(--morado); }
+/* (4.41) el recordatorio nuevo: el campo entero a la vista y el botón debajo si no caben */
+.recordatorio-nuevo.fb4-rec-nuevo:not(#c#c#c#c) { flex-wrap: wrap; }
+.recordatorio-nuevo.fb4-rec-nuevo .entrada:not(#c#c#c#c) { flex: 1 1 14rem; min-width: 0; }
+/* (4.43) la nota de técnica del atleta, en un anillo que se llena hasta su nota */
+.correccion-nota-ver[data-nota] .nota-grande:not(#c#c#c#c) { display: inline-grid; place-items: center; min-width: 3.6rem; aspect-ratio: 1; padding: var(--esp-6); border-radius: 50%; background: radial-gradient(closest-side, var(--hoja) 80%, transparent 82% 100%), conic-gradient(var(--nota) calc(var(--n, 0) * 20%), color-mix(in srgb, var(--nota) 18%, var(--hoja)) 0); font-size: var(--letra-20); }
+.correccion-nota-ver[data-nota="1"]:not(#c#c#c#c) { --n: 1; } .correccion-nota-ver[data-nota="2"]:not(#c#c#c#c) { --n: 2; } .correccion-nota-ver[data-nota="3"]:not(#c#c#c#c) { --n: 3; } .correccion-nota-ver[data-nota="4"]:not(#c#c#c#c) { --n: 4; } .correccion-nota-ver[data-nota="5"]:not(#c#c#c#c) { --n: 5; }
+.correccion-nota-ver[data-nota]:not(#c#c#c#c) { align-items: center; }
+@media (forced-colors: active) { .correccion-nota-ver[data-nota] .nota-grande:not(#c#c#c#c) { background: Canvas; border: var(--filo-medio) solid CanvasText; } }
+
+/* ── Capítulo 4 · Técnica: el siguiente paso, la molestia y Revisar ───────────────────────────────────────────────── */
+/* (4.44) el ejercicio de ahora y el siguiente, con sus figuras y una flecha */
+.fb4-paso-de-a:not(#c#c#c#c) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--esp-8); align-items: center; margin: var(--esp-4) 0; }
+.fb4-paso-ej:not(#c#c#c#c) { display: grid; justify-items: center; gap: var(--esp-4); text-align: center; min-width: 0; }
+.fb4-paso-fig:not(#c#c#c#c) { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: var(--r-10); background: var(--hoja-2); }
+.fb4-paso-fig.vacia:not(#c#c#c#c) { display: grid; place-items: center; color: var(--morado); }
+.fb4-paso-fig.vacia svg:not(#c#c#c#c) { width: var(--ico-22); height: var(--ico-22); }
+.fb4-paso-flecha:not(#c#c#c#c) { width: var(--ico-20); height: var(--ico-20); color: var(--morado); }
+/* (4.46) en Revisar, el siguiente paso con su icono en un círculo, como un escalón */
+.revisar-pasos li > svg:first-child:not(#c#c#c#c) { box-sizing: content-box; padding: var(--esp-2); border-radius: 50%; background: var(--morado-suave); color: var(--morado); vertical-align: -5px; }
+/* (4.47) la molestia: su zona dibujada junto al «Si te molesta» de la ficha */
+.fb4-dolor-ficha:not(#c#c#c#c) { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: var(--esp-10); align-items: start; }
+/* (4.48) «Si prefieres seguir con…», separado de la alternativa por una línea */
+.dse-ajuste-ficha:not(#c#c#c#c) { display: block; margin-top: var(--esp-6); padding-top: var(--esp-6); border-top: var(--filo-fino) solid var(--linea); }
+/* ── Capítulo 4 · Técnica: los fallos vistos al mirar ─────────────────────────────────────────────────────────────── */
+/* El índice de letras de Aprende ya no tapa el borde de las tarjetas: la rejilla le deja su sitio */
+@media (max-width: 760px) { .fb4-con-indice .estante .rejilla-guias:not(#c#c#c#c) { padding-right: var(--esp-32); } }
+/* En «Editar ejercicio» del coach, el selector del principal ya no corta su etiqueta */
+.fb4-principal:not(#c#c#c#c) { flex-wrap: wrap; }
+.fb4-principal > .peq:not(#c#c#c#c) { flex: none; }
+.fb4-principal > .selector:not(#c#c#c#c) { flex: 0 1 14rem; min-width: 0; width: auto; }

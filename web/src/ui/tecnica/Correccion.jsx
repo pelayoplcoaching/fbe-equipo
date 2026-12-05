@@ -102,6 +102,8 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
   const base = useMemo(() => (revision?.checklist?.puntos?.length ? revision.checklist.puntos
     : (plantilla.datos || checklistSugerido(ej?.nombre || '', ej?.grupos_musculares || [], ej?.tipo || [])).map((t) => ({ t, e: null }))), [revision?.checklist, plantilla.datos, ej?.id]);
   const [puntos, setPuntos] = useState(base);
+  // (5/12/2026, belleza 4.35) el fallo que se acaba de añadir entra con un movimiento corto
+  const [recien, setRecien] = useState(null);
   useEffect(() => { setPuntos(base); }, [base]);
   // (3/12/2026, técnica 7) los fallos típicos de un toque: los comunes de su patrón y los errores de su ficha
   const fbe = useCarga(() => (ej?.id ? fichaDeEjercicio({ backend }, ej.id).catch(() => null) : Promise.resolve(null)), [ej?.id]);
@@ -154,7 +156,7 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
             <button type="button" class="btn-texto mini" onClick={() => setEditarLista('frases')} aria-haspopup="dialog">Frases y vídeo modelo</button></span>}</div>
         <ul class="lista-puntos">
           {puntos.map((p, i) => (
-            <li key={`${i}-${p.t}`} class={`punto-clave ${p.e || ''}`}>
+            <li key={`${i}-${p.t}`} class={`punto-clave ${p.e || ''}${recien === p.t ? ' fb4-recien' : ''}`}>
               <span class="punto-texto peq">{p.t}{Number.isFinite(p.s) ? <button type="button" class="marca-tiempo num" onClick={() => rep()?.ir(p.s)} aria-label={`Ir al ${textoMomento(p.s, true)} del vídeo`}>{textoMomento(p.s, true)}</button> : null}</span>
               <span class="punto-botones" role="group" aria-label={p.t}>
                 {ESTADOS_PUNTO.map(([k, s, nombre]) => (
@@ -168,11 +170,11 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
         </ul>
         <span class="ayuda">Solo van los que marques. El reloj apunta el momento en que está el vídeo (sale como marca en la barra).</span>
         {fallos.length > 0 && (
-          <div class="fila-envolver fallos-tipicos" role="group" aria-label="Fallos típicos: añadir a la lista como a corregir">
+          <div class="fila-envolver fallos-tipicos fb4-fallos" role="group" aria-label="Fallos típicos: añadir a la lista como a corregir">
             <span class="mini terciario">Fallos típicos:</span>
             {fallos.map((f) => (
               <button key={f.t} type="button" class="chip-frase" title={f.de === 'ficha' ? 'Error típico de tu ficha de este ejercicio' : undefined} aria-label={`Añadir a corregir: ${f.t}${f.de === 'ficha' ? ' (error típico de tu ficha)' : ''}`}
-                onClick={() => { const s = Math.round((rep()?.ahora() || 0) * 10) / 10; setPuntos((ps) => (ps.length >= MAX_PUNTOS ? ps : [...ps, { t: f.t, e: 'mal', ...(s > 0 ? { s } : {}) }])); }}>{f.t}</button>
+                onClick={() => { const s = Math.round((rep()?.ahora() || 0) * 10) / 10; setRecien(f.t); setPuntos((ps) => (ps.length >= MAX_PUNTOS ? ps : [...ps, { t: f.t, e: 'mal', ...(s > 0 ? { s } : {}) }])); }}>{f.t}</button>
             ))}
           </div>
         )}
@@ -220,8 +222,8 @@ export function MarcarTempo({ video, marcas, setMarcas, local = false }) {
       <span class="etq">Tempo por repetición{local ? ' (solo en tu móvil)' : ''}</span>
       <div class="fila-envolver">
         <button type="button" class="btn btn-peq" onClick={marcar}><Icono n="reloj" /> {FASES_TEMPO[fase]} (rep. {reps.length + 1})</button>
-        <button type="button" class="btn btn-peq plano" disabled={!marcas.length} onClick={() => setMarcas(marcas.slice(0, -1))}>Deshacer la marca</button>
-        {marcas.length > 0 && <button type="button" class="btn btn-peq plano" onClick={() => setMarcas([])}>Borrar el tempo</button>}
+        <button type="button" class="btn btn-peq fb4-tempo-b" disabled={!marcas.length} onClick={() => setMarcas(marcas.slice(0, -1))}><Icono n="deshacer" /> Deshacer la marca</button>
+        {marcas.length > 0 && <button type="button" class="btn btn-peq fb4-tempo-b" onClick={() => setMarcas([])}><Icono n="basura" /> Borrar el tempo</button>}
       </div>
       <span class="ayuda" role="status">{aviso || (aMedias.length ? `Repetición ${reps.length + 1}: ${aMedias.length} de 3 marcas.` : 'Para el vídeo en cada momento con los fotogramas y marca.')}</span>
       {tabla.reps.length > 0 && <TablaTempo tabla={tabla} />}
@@ -229,12 +231,15 @@ export function MarcarTempo({ video, marcas, setMarcas, local = false }) {
   );
 }
 export function TablaTempo({ tabla }) {
+  // (5/12/2026, belleza 4.38) una barra bajo cada cifra, a escala con la más larga: el ritmo, de un vistazo
+  const tope = Math.max(0.1, ...tabla.reps.flatMap((r) => [Number(r.bajada) || 0, Number(r.subida) || 0]));
+  const pct = (x) => Math.round(Math.min(100, ((Number(x) || 0) / tope) * 100));
   return (
     <table class="tabla-tempo">
       <caption class="sr">Tempo de cada repetición, en segundos</caption>
       <thead><tr><th scope="col">Rep.</th><th scope="col">Bajada</th><th scope="col">Subida</th></tr></thead>
       <tbody>
-        {tabla.reps.map((r) => <tr key={r.n}><th scope="row" class="num">{r.n}</th><td class="num">{textoSegundos(r.bajada)}</td><td class="num">{textoSegundos(r.subida)}</td></tr>)}
+        {tabla.reps.map((r) => <tr key={r.n}><th scope="row" class="num">{r.n}</th><td class="num fb4-tb" style={{ '--p': `${pct(r.bajada)}%` }}>{textoSegundos(r.bajada)}</td><td class="num fb4-tb fb4-tb-s" style={{ '--p': `${pct(r.subida)}%` }}>{textoSegundos(r.subida)}</td></tr>)}
         {tabla.reps.length > 1 && <tr class="media"><th scope="row">Media</th><td class="num">{textoSegundos(tabla.media.bajada)}</td><td class="num">{textoSegundos(tabla.media.subida)}</td></tr>}
       </tbody>
     </table>

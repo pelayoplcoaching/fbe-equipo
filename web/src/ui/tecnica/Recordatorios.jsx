@@ -63,7 +63,8 @@ export function RecordatoriosCoach({ video, ejercicio, nombreAtleta = 'Atleta', 
   const ahora = () => Math.round((reproductorDe(video.id)?.ahora() || 0) * 10) / 10;
   return (
     <section class="campo recordatorios-coach" aria-label="Recordatorios en su sesión">
-      <span class="etq">Recordatorios en su sesión ({activos.length} de {MAX_RECORDATORIOS})</span>
+      {/* (5/12/2026, belleza 4.40) y tres puntos que se llenan */}
+      <span class="etq fb4-rec-etq">Recordatorios en su sesión ({activos.length} de {MAX_RECORDATORIOS})<span class="fb4-rec-puntos" aria-hidden="true">{Array.from({ length: MAX_RECORDATORIOS }, (_, i) => <i key={i} data-lleno={i < activos.length ? '' : undefined} />)}</span></span>
       {activos.length > 0 && (
         <ul class="lista-recordatorios">
           {activos.map((r) => (
@@ -98,7 +99,7 @@ export function RecordatoriosCoach({ video, ejercicio, nombreAtleta = 'Atleta', 
       )}
       {!lleno ? (
         <div class="pila-xs">
-          <div class="fila recordatorio-nuevo" style="gap:8px">
+          <div class="fila recordatorio-nuevo fb4-rec-nuevo" style="gap:8px">
             <input class="entrada" aria-label="Nuevo recordatorio" placeholder="Recuerda: rodillas hacia fuera al bajar" maxLength={MAX_TEXTO_RECORDATORIO} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} />
             <button type="button" class="btn btn-peq btn-primario" disabled={ocupado || !texto.trim()} onClick={() => fijar(texto, conMomento ? ahora() : null).then(() => setTexto(''))}>Fijar como recordatorio</button>
           </div>
