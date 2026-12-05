@@ -45,7 +45,8 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
         </span>
       </div>
       {vacio && <p class="peq secundario">Opcional: las fases del año con sus fechas y, si la hay, una fecha clave. Tú ves cuánto falta y qué viene después; {atleta.nombre?.split(' ')[0] || 'el atleta'} ve por dónde va (sin tus notas).</p>}
-      {faltan && <p class="peq" data-plan-faltan=""><strong>{faltan}</strong>{clave ? <span class="terciario"> ({fechaCorta(clave.fecha)})</span> : null}</p>}
+      {/* (belleza 13.18) con la bandera y la frase más grande */}
+      {faltan && <p class="peq fb13-faltan" data-plan-faltan=""><Icono n="bandera" width="18" height="18" style={{ verticalAlign: '-3px', marginRight: 'var(--esp-6)', color: 'var(--morado)' }} /><strong>{faltan}</strong>{clave ? <span class="terciario"> ({fechaCorta(clave.fecha)})</span> : null}</p>}
       {sinBloque && <p class="mini"><span class="chip aviso" data-plan-aviso="">{sinBloque}</span></p>}
       {toca && (
         <p class="peq fila-envolver" data-plan-toca="">
@@ -59,7 +60,7 @@ export function PlanAnual({ atleta, bloques = [], alNuevoBloque = null }) {
             const bs = bloquesDeFase(f, bloques);
             const esAhora = ahora?.id === f.id;
             return (
-              <li key={f.id} class={`plan-fase plan-${f.tipo}${esAhora ? ' plan-ahora' : ''}${String(f.hasta) < hoy ? ' plan-pasada' : ''}`} data-fase={f.id}>
+              <li key={f.id} class={`plan-fase fb13-f plan-${f.tipo}${esAhora ? ' plan-ahora' : ''}${String(f.hasta) < hoy ? ' plan-pasada' : ''}`} data-fase={f.id}>
                 <div class="separa">
                   <span class="pila-xs">
                     <strong>{f.nombre}{esAhora && <span class="chip morado" style="margin-left:6px">Ahora</span>}</strong>

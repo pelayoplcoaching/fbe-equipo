@@ -25,7 +25,7 @@ export function BloqueEsfuerzo({ e }) {
       {e.senales?.length > 0 && <ul class="rev-comentarios fb6-senales">{e.senales.map((t) => <li key={t} data-rev-senal=""><Icono n="alerta" /><span>{t}</span></li>)}</ul>}
       {e.referencias?.length > 0 && <ul class="rev-comentarios">{e.referencias.map((r) => <li key={r.id} data-rev-referencia=""><span>{r.texto}</span></li>)}</ul>}
       {/* (capítulo de técnicas avanzadas, punto 15) lo que hizo de más con sus técnicas */}
-      {e.deMas?.length > 0 && <div class="pila-xs" data-rev-de-mas=""><p class="mini secundario">Lo que hizo de más con sus técnicas</p><ul class="rev-comentarios fb6-demas">{e.deMas.map((t) => <li key={t}><Icono n="rayo" /><span>{t}</span></li>)}</ul></div>}
+      {e.deMas?.length > 0 && <div class="pila-xs" data-rev-de-mas=""><p class="mini secundario">Lo que hizo de más con sus técnicas</p><ul class="rev-comentarios fb6-demas">{e.deMas.map((t) => <li key={t}><Icono n="rayo" /><span>{(() => { /* (belleza 12.30) lo que hizo de más, en negrita (mismo texto) */ const i = t.indexOf(': '); return i < 0 ? t : <>{t.slice(0, i + 2)}<b>{t.slice(i + 2)}</b></>; })()}</span></li>)}</ul></div>}
     </div>
   );
 }
@@ -60,9 +60,10 @@ export function LucesCoach({ atletaId, nombre = '', lunes, titulo = 'Su semana, 
   const primer = String(nombre || '').trim().split(/\s+/)[0] || '';
   return (
     <div class="pila-xs" data-luces-coach={ORDEN_LUCES.map((k) => r.luces[k][0]).join('')}>
-      <span class="peq secundario">{titulo}</span>
+      <span class="peq secundario fb6-titulo"><Icono n="calendario" />{titulo}</span>
       <p class="fila-envolver fb6-luces">{ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`}><Icono n={ICONO_LUZ[k]} />{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}</p>
-      <p class="peq">{r.ambar.length ? `${lineaLucesCoach(primer, r)} ${fraseCoach(r)}` : fraseCoach(r)}</p>
+      {/* (belleza 9.23) lo que toca arreglar, en negrita (mismo texto) */}
+      <p class="peq">{r.ambar.length ? <><b>{lineaLucesCoach(primer, r)}</b> {fraseCoach(r)}</> : fraseCoach(r)}</p>
     </div>
   );
 }

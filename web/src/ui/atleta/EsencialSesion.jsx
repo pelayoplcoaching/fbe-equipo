@@ -61,7 +61,8 @@ export function PrimerDia({ texto }) {
   return (
     <div class="alta-que-peso" data-primer-dia="">
       <Arte id="esencial-primer-dia-peso" />
-      <p class="peq secundario">{texto}</p>
+      {/* (belleza 10.9) el texto, con el disco */}
+      <p class="peq secundario" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--esp-8);align-items:start"><Icono n="disco" width="18" height="18" style={{ color: 'var(--morado)' }} /><span>{texto}</span></p>
     </div>
   );
 }

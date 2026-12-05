@@ -68,7 +68,7 @@ function TablaSeries({ filas, ejercicio, base, destino, hechas = [] }) {
               <th scope="row">{x.n}</th>
               <td class="secundario">{x.pautado || '–'}</td>
               <td class="hizo fb7-hizo" style={estiloEsf((hechas || []).find((h) => Number(h.numero) === Number(x.n)))}>{x.hizo || 'sin hacer'}</td>
-              {hayPropuesta && <td class={x.cambia ? 'cambia' : ''}>{x.propuesta || '–'}</td>}
+              {hayPropuesta && <td class={x.cambia ? 'cambia fb7-cambia' : ''}>{x.propuesta || '–'}</td>}
             </tr>
           ))}
         </tbody>
@@ -307,7 +307,7 @@ export function ProgramarFBE({ d, base, destino, ejercicios, atleta, nivelVol = 
                               : diferencias(actual, f.antes).length > 0 ? <span class="mini secundario fb7-ojo"><Icono n="alerta" />Ojo: en la semana {destino.numero} este ejercicio ya no está como en la {base.numero} ({textoPauta(actual)}). Si lo marcas, se cambia por la propuesta.</span> : null}
                           <span class="mini secundario">{f.motivo}{f.orientativa != null ? ` (carga orientativa: ${String(f.orientativa).replace('.', ',')} kg)` : ''}</span>
                           {notas.length > 0 && <span class="fila-envolver" style="gap:6px">{notas.map((t) => <span key={t} class="chip aviso">{t}</span>)}</span>}
-                          {editando !== f.pauta_id && f.regla && <span class="mini secundario">Sus reglas aquí: de {f.regla.rango[0]} a {f.regla.rango[1]} repeticiones · sube de {num(f.regla.salto, 2)} kg en {num(f.regla.salto, 2)} kg.</span>}
+                          {editando !== f.pauta_id && f.regla && <span class="mini secundario fb7-reglas">Sus reglas aquí: <span>de {f.regla.rango[0]} a {f.regla.rango[1]} repeticiones</span> · <span>sube de {num(f.regla.salto, 2)} kg en {num(f.regla.salto, 2)} kg</span>.</span>}
                           {tieneRegla(guardadas, f.ejercicio_id) && editando !== f.pauta_id && <span class="mini secundario">Regla propia: {resumenRegla(guardadas, f.ejercicio_id)}.</span>}
                           {atleta?.id && (editando === f.pauta_id
                             ? <ReglaEjercicio clave={f.pauta_id} ejercicioId={f.ejercicio_id} nombre={f.ejercicio} atleta={contexto.datos?.nombre} efectiva={f.regla} guardadas={guardadas} ocupado={ocupado} alGuardar={guardarReglas} alCerrar={() => setEditando(null)} />

@@ -196,6 +196,13 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   };
   const cambiarRef = useRef(cambiarDescanso);
   cambiarRef.current = cambiarDescanso;
+  // (5/12/2026) los avisos que salen medio segundo después de guardar una serie («Una repetición más…», «Es normal que la
+  // última…») no tapan el de «Deshacer» de un cambio de orden recién hecho («…, para luego»): esperan a que se vaya
+  const ordenAvisado = useRef(0);
+  const avisoTrasSerie = (texto) => setTimeout(function decir() {
+    const falta = ordenAvisado.current + 6300 - Date.now();
+    if (falta > 0) setTimeout(decir, falta); else aviso(texto, 'ok');
+  }, 450);
   useEffect(() => {
     prepararPista();
     // Lo que piden los botones de la pantalla de bloqueo (pausa, ±15 s, saltar), con la sesión abierta: como en la app
@@ -833,7 +840,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         const k = claveLinea(l.clave, { atletaId: atleta.id, sesionId: id, ejercicioId: actualDe(e).id, hoy: hoyISO() });
         let ya = false;
         try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
-        if (!ya) { dicho = true; setTimeout(() => aviso(l.texto, 'ok'), 450); }
+        if (!ya) { dicho = true; avisoTrasSerie(l.texto); }
       }
     }
     // (3/12/2026, capítulo de sobrecarga progresiva) una repetición más que la semana pasada en esta serie, con el mismo
@@ -845,7 +852,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         const k = claveUnaMas({ atletaId: atleta.id, sesionId: id });
         let ya = false;
         try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
-        if (!ya) setTimeout(() => aviso(LINEA_UNA_MAS, 'ok'), 450);
+        if (!ya) avisoTrasSerie(LINEA_UNA_MAS);
       }
     }
     // (3/12/2026, capítulo de descansos) descansar poco se nota en la serie siguiente: se le dice, cada cosa una vez por sesión
@@ -947,6 +954,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       }));
     }
     if (texto) {
+      if (deshacer) ordenAvisado.current = Date.now();
       aviso(texto, 'ok', deshacer ? { texto: 'Deshacer', fn: () => {
         const foto2 = fotoTarjetas();
         setOrdenSes(antes.orden); setProxima(antes.proxima);
@@ -1107,7 +1115,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         : consejo && !sesion.completada && <ConsejoDia consejo={consejo} prep={prep} eleccion={eleccionCarga} alElegir={(v) => { setEleccionCarga(v); aviso(v === 'subir' ? 'Hoy vas con la carga que toca' : 'Hoy vas con los pesos de la última vez'); }} alCambiar={() => setEditandoPrep(true)} alQuitar={async () => { await guardarPrep(null); setPrepSaltada(true); }} />}
 
       {/* (capítulo de distribución y frecuencia, punto 9) las dos primeras semanas de una rutina de cuerpo entero de 4 o 5 días */}
-      {suave && ejercicios.length > 0 && <p class="peq secundario" role="note" data-arranque-suave="">{TEXTO_ARRANQUE}</p>}
+      {suave && ejercicios.length > 0 && <p class="peq secundario fb9-suave" role="note" data-arranque-suave="">{/* (belleza 9.13) en su tarjeta con la franja del acento y su icono */}<Icono n="sol" width="16" height="16" style={{ marginTop: 'var(--esp-2)', color: 'var(--morado)' }} /><span>{TEXTO_ARRANQUE}</span></p>}
       {/* (v0.260, C3) el plan mínimo en marcha: lo principal, con 2 series, o «Entrenar normal» ese día */}
       {planMin && !sesion.completada && ejercicios.length > 0 && (
         <div class={propPm ? 'cns-linea' : 'cns-linea cns-linea-normal'} role="status" data-cns="sesion">
@@ -1544,7 +1552,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
           {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
-          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario" data-primer-dia="">{TEXTO_PRIMER_DIA}</p>)}
+          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario fb10-primer" data-primer-dia="">{/* (belleza 10.9) en su tarjeta con el disco */}<Icono n="disco" width="18" height="18" style={{ color: 'var(--morado)' }} /><span>{TEXTO_PRIMER_DIA}</span></p>)}
           {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
           {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}
@@ -1567,7 +1575,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   ))}
                 </p>
               )}
-              {tecHoyNo && <p data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
+              {tecHoyNo && <p class="fb12-hoyno" data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
               {tecGuia && <p role="status" class="fb12-guia" data-tec={tecUltima.id} data-tecnica-guia><strong>{tecGuia}</strong></p>}
               {/* (4/12/2026, capítulo de técnicas avanzadas, puntos 6 y 7) el reloj de la pausa y «¿Cuántas de más?» (con la 125) */}
               {tecGuia && SE_APUNTA.includes(tecUltima.id) && <TecnicaMas tecnica={tecUltima.id} pautaId={e.id} numero={e.series} serie={hechas[e.series]} />}
@@ -1616,7 +1624,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   return (
                     <p class="backoff-nota ajuste-nota fb10-ajuste" data-sentido={prop.ajuste.sentido} role="status">
                       <Icono n={prop.ajuste.sentido === 'bajar' ? 'abajo' : 'arriba'} />
-                      <span>{textoAjuste(prop.ajuste, pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2))}.</span>
+                      {/* (belleza 10.2) los kilos nuevos, en negrita (mismo texto) */}
+                      <span>{(() => { const kgT = pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2); const t = textoAjuste(prop.ajuste, kgT); const i = kgT ? t.indexOf(kgT) : -1; return i < 0 ? t : <>{t.slice(0, i)}<strong>{kgT}</strong>{t.slice(i + kgT.length)}</>; })()}.</span>
                       {otro && <button type="button" class="btn btn-peq" onClick={() => cambiarBorr(k, 'kg', fmtV(prop.kg, 2))}>Usar {fmtV(prop.kg, 2)}</button>}
                     </p>
                   );
@@ -1783,7 +1792,7 @@ function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCe
       {porque && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porque}</span></p>}
       {/* (5/12/2026, belleza 11.1 a 11.5) las opciones como teclas en dos columnas; la de por defecto y «sin descanso», a lo ancho */}
       <div class="lista-elegir lista-descansos fb11-desc" role="group" aria-label={`Descanso de ${nombre}`}>
-        <Opcion valor={null} texto="Usar el de por defecto" nota={`Ahora, ${textoDescanso(defecto)}. Se cambia en Perfil, en «Sonido y vibración».`} />
+        <Opcion valor={null} texto="Usar el de por defecto" nota={<>{/* (belleza 11.2) el tiempo, en negrita (mismo texto) */}Ahora, <b>{textoDescanso(defecto)}</b>. Se cambia en Perfil, en «Sonido y vibración».</>} />
         {DESCANSOS_ATLETA.map((s) => <Opcion key={s} valor={s} texto={s ? mmss(s) : 'Sin descanso automático'} />)}
       </div>
     </Hoja>

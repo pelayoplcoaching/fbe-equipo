@@ -1087,7 +1087,7 @@ function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones
         })}
       </div>
       <details class="vol-desglose">
-        <summary class="mini terciario">De dónde sale cada número</summary>
+        <summary class="mini terciario">{/* (belleza 8.31) con su icono */}<Icono n="pregunta" width="14" height="14" style={{ verticalAlign: '-2px', marginRight: 'var(--esp-4)' }} />De dónde sale cada número</summary>
         <ul class="mini">
           {grupos.map(([g, n]) => (
             <li key={g}><strong>{n} {num(cuenta[g])}:</strong> {desglose[g].map((x) => (x.principal ? `${x.nombre} ${num(x.series)}` : `${x.nombre} ${num(x.series)} × ½`)).join(' · ')}</li>
@@ -1457,7 +1457,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                     )}
                     <AvisoVariante pauta={p} ejercicio={ejercicios[p.ejercicio_id]} lista={lista} corregir={corregirVariante} />
                     {/* (3/12/2026, capítulo de técnicas avanzadas) la técnica de la última serie, elegida: escribe la nota que la sesión ya sabe leer */}
-                    <select class="equivalentes" data-tecnica aria-label={`Técnica en la última serie de ${ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}`} value={tecnicaDeNota(p.notas_coach)?.id || ''}
+                    <select class="equivalentes fb12-sel" data-con={tecnicaDeNota(p.notas_coach) ? '' : undefined} data-tecnica aria-label={`Técnica en la última serie de ${ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}`} value={tecnicaDeNota(p.notas_coach)?.id || ''}
                       onChange={(e) => guardar('sesion_ejercicios', p.id, { notas_coach: ponerTecnica(p.notas_coach, e.currentTarget.value || null) })}>
                       <option value="">Sin técnica en la última serie</option>
                       {TECNICAS.filter((t) => t.ultima).map((t) => <option key={t.id} value={t.id}>Última serie: {t.nombre.toLocaleLowerCase('es')}</option>)}
@@ -1478,7 +1478,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
                       const r = (ejercicios[p.ejercicio_id]?.tipo || []).includes('basico') ? pctDeRm(kilosDe(p), rms[p.ejercicio_id]) : null;
                       // (capítulo de carga y repeticiones, punto 13) y, si lleva RPE, las repeticiones que le corresponden y si no cuadra
                       const lc = r ? lecturaCarga(cargaDePauta(p) || {}, rms[p.ejercicio_id]) : null;
-                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg).</span><span class="fb6-pct" aria-hidden="true" style={{ '--p': `${Math.max(0, Math.min(100, r.pct))}%` }} />{lc && <span class="terciario" data-reps-rpe=""> {lc.texto}</span>}
+                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg).</span><span class="fb6-pct" aria-hidden="true" style={{ '--p': `${Math.max(0, Math.min(100, r.pct))}%` }} />{lc && <span class="terciario" data-reps-rpe=""> {(() => { /* (belleza 10.30) la cifra de repeticiones, en negrita (mismo texto) */ const t = lc.texto, c = ' ' + lc.reps + ' ', i = t.lastIndexOf(c); return i < 0 ? t : <>{t.slice(0, i + 1)}<b>{lc.reps}</b>{t.slice(i + c.length - 1)}</>; })()}</span>}
                         {lc?.noCuadra && <span class="chip aviso fb6-nocuadra" data-no-cuadra=""><Icono n="alerta" />{lc.noCuadra}</span>}</div> : null;
                     })()}
                     {tieneDetalle(p) && <DetalleSeries pauta={p} hechas={series[p.id] || []} alGuardar={(d) => guardarDetalle(p.id, d)} salto={saltoDePauta(p)} ejercicio={ejercicios[p.ejercicio_id] || null} />}

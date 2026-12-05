@@ -22,7 +22,7 @@ export function TuPlan() {
       {fases.length > 0 && (
         <ol class="plan-fases plan-fases-atleta">
           {fases.map((f) => (
-            <li key={f.id} class={`plan-fase plan-${f.tipo}${ahora?.id === f.id ? ' plan-ahora' : ''}${String(f.hasta) < hoy ? ' plan-pasada' : ''}`}>
+            <li key={f.id} class={`plan-fase fb13-fa plan-${f.tipo}${ahora?.id === f.id ? ' plan-ahora' : ''}${String(f.hasta) < hoy ? ' plan-pasada' : ''}`}>
               <strong>{f.nombre}</strong><span class="mini terciario">del {fechaCorta(f.desde)} al {fechaCorta(f.hasta)}</span>
             </li>
           ))}

@@ -64,14 +64,15 @@ export function Plantillas({ peticion = null } = {}) {
           {lista.datos.map((p) => (
             <li key={p.id} class="fila-plantilla">
               <button class="dia" style="background:none;border-radius:0" onClick={() => setAbierta(p.id)}>
-                <span class="marca-dia"><Icono n="plantillas" /></span>
-                <span><span class="nombre">{p.nombre}</span><br /><span class="detalle">{p.foco ? NOMBRE_FOCO[p.foco] : 'Sin foco'}{textoLeFalta(faltan.datos?.[p.id]) ? ` · ${textoLeFalta(faltan.datos[p.id])}` : ''}</span>
+                {/* (belleza 9.33-9.34) el icono y el foco, del color de su tipo (mismo texto) */}
+                <span class="marca-dia fb9-pi" data-foco={p.foco || null}><Icono n="plantillas" /></span>
+                <span><span class="nombre">{p.nombre}</span><br /><span class="detalle">{p.foco ? <span class="fb9-foco" data-foco={p.foco}>{NOMBRE_FOCO[p.foco]}</span> : 'Sin foco'}{textoLeFalta(faltan.datos?.[p.id]) ? ` · ${textoLeFalta(faltan.datos[p.id])}` : ''}</span>
                   {reparto[p.id] && <><br /><span class="detalle fb9-plant" data-reparto-plantilla=""><Icono n="calendario" />{reparto[p.id]}</span></>}</span>
                 <Icono n="derecha" width="20" height="20" />
               </button>
               {conCatalogo && <button type="button" class="btn btn-peq btn-icono rutc-cat" aria-pressed={p.esencial_catalogo ? 'true' : 'false'} onClick={() => alCatalogo(p)}
                 aria-label={`${p.nombre}: ${p.esencial_catalogo ? 'en el catálogo de FBE Esencial (quitar)' : 'fuera del catálogo de FBE Esencial (añadir)'}`} title={p.esencial_catalogo ? 'En el catálogo de FBE Esencial' : 'Fuera del catálogo de FBE Esencial'}><Icono n="estrella" /></button>}
-              <button class="btn btn-peq" onClick={() => setAsignar(p)} aria-label={`Asignar ${p.nombre} a atletas`}><Icono n="atletas" /><span class="oculto-estrecho">Asignar</span></button>
+              <button class="btn btn-peq" onClick={() => setAsignar(p)} aria-label={`Asignar ${p.nombre} a atletas`} title="Asignar"><Icono n="atletas" /><span class="oculto-estrecho">Asignar</span></button>
             </li>
           ))}
           </ul>

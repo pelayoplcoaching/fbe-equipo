@@ -332,7 +332,7 @@ function VolumenObjetivo({ atleta, alGuardar }) {
     <section class="seccion">
       <div class="seccion-cab">
         <h2>Volumen objetivo</h2>
-        <button class="btn-texto" aria-expanded={abierto ? 'true' : 'false'} onClick={() => { setObj(inicial()); setAbierto(!abierto); }}>{abierto ? 'Cerrar' : 'Ajustar'}</button>
+        <button class="btn-texto" style="display:inline-flex;align-items:center;gap:var(--esp-6)" aria-expanded={abierto ? 'true' : 'false'} onClick={() => { setObj(inicial()); setAbierto(!abierto); }}>{/* (belleza 8.27) con su icono */}<Icono n={abierto ? 'cerrar' : 'ajustes'} width="16" height="16" />{abierto ? 'Cerrar' : 'Ajustar'}</button>
       </div>
       {!abierto ? (
         <p class="peq secundario">{propios.length

@@ -47,7 +47,8 @@ export function informeCatalogo({ catalogo = [], biblioteca = [], rutinas = [] }
     // (capítulo de carga y repeticiones, punto 11) qué parte de sus series va de 1 a 5, de 6 a 15 y de más de 15, y si encaja
     const fuerza = !!fuerzaPor.get(r.nombre);
     const reps = repartoRepeticiones({ pautas, ejercicios });
-    return { nombre: r.nombre, nivel, nombreNivel: NOMBRE_NIVEL_VOLUMEN[nivel], sinFicha, musculos, fuerza, reps: textoRepartoReps(reps),
+    // (belleza 8.38) repsPct: la misma cuenta, para pintar su barra de tres tramos
+    return { nombre: r.nombre, nivel, nombreNivel: NOMBRE_NIVEL_VOLUMEN[nivel], sinFicha, musculos, fuerza, reps: textoRepartoReps(reps), repsPct: reps ? reps.pct : null,
       avisosReps: avisosRepartoReps(reps, { fuerza }).map((a) => a.texto.replace('Perfil Fuerza', 'Rutina de fuerza')),
       // (capítulo de descansos, punto 15) descansos por debajo del suelo de su tipo y superseries con dos del mismo músculo
       descansos: descansosRutina(r, porNombre),
