@@ -956,3 +956,13 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
   .fb4-pasos-c > li:has(> .franja-ilu):not(:has(> .fila-campos)) > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 3 / 2; }
   .concepto > .franja-ilu:first-child:not(#c#c#c#c), .concepto .fb4-t + .franja-ilu:not(#c#c#c#c), .concepto .fb4-pregunta > .franja-ilu:not(#c#c#c#c) { aspect-ratio: 5 / 2; object-fit: cover; border-radius: var(--r-16); }
 }
+
+/* ======================================================================================================================
+   RONDA B (5/12/2026) · Capítulo 13, la temporada con menos tiempo en «Tu rutina» (Esencial): el dibujo pequeño al lado de
+   la frase, la fecha en negrita, y el final de la temporada con el verde de lo conseguido
+   ====================================================================================================================== */
+.fbB13-temp-fila:not(#c#c#c#c) { display: flex; align-items: center; gap: var(--esp-12); }
+.fbB13-temp-fila > .fb13-temp:not(#c#c#c#c) { flex: 1 1 0; min-width: 0; margin: 0; }
+.fbB13-temp-fila > .esa-mini:not(#c#c#c#c) { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--r-10); overflow: hidden; }
+.fbB13-fin:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); border-left: var(--filo-marca) solid var(--ok); background: color-mix(in srgb, var(--ok) 9%, var(--hoja-2)); }
+.fbB13-fin svg:not(#c#c#c#c) { margin-top: var(--esp-2); color: var(--ok); }

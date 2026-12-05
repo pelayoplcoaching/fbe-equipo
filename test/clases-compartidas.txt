@@ -441,6 +441,7 @@ error-campo: diseno.css estilos.css visual.css
 errores-guia: capitulos.css guias.css
 es-hecha: diseno.css estilos.css
 esa-franja: ambas-a.css capitulos.css esencial-arte.css vista-c.css
+esa-mini: capitulos.css esencial-arte.css
 escala-frase: diseno.css estilos.css
 escena-cachorro: diseno.css visual.css
 escena-chispas: belleza.css diseno.css
