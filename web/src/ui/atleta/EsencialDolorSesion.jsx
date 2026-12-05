@@ -19,7 +19,7 @@ import { hoyISO, sumarDias } from '../../logica/fechas.js';
 import { siMolestaDe } from '../../logica/ficha-extras.js';
 import { fichaDeEjercicio } from '../../datos/guias.js';
 // (5/12/2026, belleza 4.47) la zona, dibujada en el mapa pequeño, junto al «Si te molesta» de su ficha
-import { MapaMuscular } from '../MapaMuscular.jsx';
+const MapaMuscular = perezoso(() => import('../MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
 import { ZONA_GRUPO } from '../../logica/musculos-texto.js';
 
 // (la escala y la leyenda, del trozo de «Me duele algo», perezosas: importarlas tal cual las sacaría a un trozo compartido

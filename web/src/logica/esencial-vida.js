@@ -131,8 +131,8 @@ export function ejerciciosCambiables({ pautas = [], ejercicios = {}, puestas = {
     const base = guia || ej;
     // (3/12/2026, capítulo de selección) las del mismo movimiento primero
     const opciones = porMovimiento(base, (base.alternativas || []).map((a) => ejercicios[a]).filter((x) => x && x.id !== id && x.activo !== false && !!x.por_tiempo === !!base.por_tiempo))
-      .map((x) => ({ id: x.id, nombre: x.nombre }));
-    out.push({ id, nombre: ej.nombre, por_tiempo: !!ej.por_tiempo, guia: guia ? { id: guia.id, nombre: guia.nombre } : null, opciones, estancado: (estancados || []).includes(id) });
+      .map((x) => ({ id: x.id, nombre: x.nombre, grupos: x.grupos_musculares || [], tipo: x.tipo || [] }));
+    out.push({ id, nombre: ej.nombre, por_tiempo: !!ej.por_tiempo, guia: guia ? { id: guia.id, nombre: guia.nombre } : null, opciones, estancado: (estancados || []).includes(id), grupos: ej.grupos_musculares || [], tipo: ej.tipo || [] });
   }
   return out;
 }

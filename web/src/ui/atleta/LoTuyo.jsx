@@ -113,21 +113,22 @@ function HojaLoTuyo({ campo, actual, alCerrar, alGuardar }) {
           </div>
         )}
         {campo === 'favoritos' && (
-          <fieldset class="pila-s">
+          <fieldset class={`pila-s fb5-favs${f.favoritos.length >= LIMITES.favoritos ? ' fb5-favs-llenos' : ''}`}>
             <legend class="peq secundario">Los que más te importan: salen arriba en Progreso, con tu mejor marca.</legend>
             {ejercicios.cargando && !ejercicios.datos ? <p class="peq secundario">Cargando tus ejercicios…</p>
               : !(ejercicios.datos || []).length ? <p class="peq secundario">Cuando apuntes series con peso, aquí saldrán tus ejercicios.</p>
                 : (ejercicios.datos || []).map((x) => {
                   const marcado = f.favoritos.includes(x.id);
                   return (
-                    <label class="casilla" key={x.id}>
+                    <label class="casilla" key={x.id} data-marcado={marcado ? '' : undefined}>
                       <input type="checkbox" checked={marcado} disabled={!marcado && f.favoritos.length >= LIMITES.favoritos}
                         onChange={() => cambiar({ favoritos: marcado ? f.favoritos.filter((i) => i !== x.id) : [...f.favoritos, x.id] })} />
                       <span>{x.nombre}</span>
                     </label>
                   );
                 })}
-            <span class="ayuda num">{f.favoritos.length} de {LIMITES.favoritos}</span>
+            {/* (belleza 5.29) y tres puntos que se llenan */}
+            <span class="ayuda num fb5-favs-n">{f.favoritos.length} de {LIMITES.favoritos}<span class="fb5-puntos" aria-hidden="true">{Array.from({ length: LIMITES.favoritos }, (_, i) => <i key={i} data-lleno={i < f.favoritos.length ? '' : undefined} />)}</span></span>
           </fieldset>
         )}
         {campo === 'musica' && (

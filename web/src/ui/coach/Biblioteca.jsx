@@ -7,6 +7,8 @@ import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenGrupo, imagenEjercicio } from '../../logica/imagenes.js';
 import { GRUPOS, NOMBRE_GRUPO, conPrincipal, TIPOS_EJERCICIO, CATEGORIAS_RECURSO, NOMBRE_CATEGORIA } from '../../logica/calculos.js';
 import { FAQ } from '../../datos/faq.js';
+// (belleza 5.42) los grupos musculares por zonas, en el orden de siempre dentro de cada una
+const ZONAS_GRUPOS = [['pectoral', 'espalda', 'deltoides', 'biceps', 'triceps', 'antebrazo'], ['cuadriceps', 'gluteo', 'isquiotibiales', 'aductores', 'gemelo'], ['abdominales', 'lumbares']];
 import { RecetasBiblioteca } from './ComidasCoach.jsx';
 import { HojaTecnica } from '../tecnica/Frases.jsx';
 import { CampoVideo } from '../YouTube.jsx';
@@ -126,11 +128,16 @@ function EditarEjercicio({ ejercicio, todos, porId, alCerrar }) {
         <div class="campo">
           <span class="etq">Grupos musculares</span>
           <span class="ayuda">El principal cuenta 1 serie; cada secundario, media. Marca de secundario solo un músculo que mueva su articulación con carga (el tríceps en un press), no uno que solo estabiliza (el glúteo en un remo).</span>
-          <div class="fila-envolver">
-            {GRUPOS.map(([g, n]) => {
-              const i = f.grupos.indexOf(g);
-              return <button type="button" key={g} data-g={g} class={`chip ${i === 0 ? 'morado' : ''}`} style="min-height:36px;cursor:pointer" aria-pressed={i >= 0 ? 'true' : 'false'} onClick={() => alternar('grupos', g)}>{i >= 0 && <Icono n="hecho" />}{n}</button>;
-            })}
+          {/* (5/12/2026, belleza 5.42 y 5.43) por zonas (tren superior, tren inferior y tronco), y el principal con su estrella */}
+          <div class="fb5-zonas">
+            {ZONAS_GRUPOS.map((zona, z) => (
+              <div class="fila-envolver" key={z}>
+                {GRUPOS.filter(([g]) => zona.includes(g)).map(([g, n]) => {
+                  const i = f.grupos.indexOf(g);
+                  return <button type="button" key={g} data-g={g} class={`chip ${i === 0 ? 'morado' : ''}`} style="min-height:36px;cursor:pointer" aria-pressed={i >= 0 ? 'true' : 'false'} onClick={() => alternar('grupos', g)}>{i >= 0 && <Icono n={i === 0 ? 'estrella' : 'hecho'} />}{n}</button>;
+                })}
+              </div>
+            ))}
           </div>
           {f.grupos.length > 1 && (
             <label class="fila fb4-principal" style="gap:8px;align-items:center;margin-top:6px">
@@ -157,7 +164,7 @@ function EditarEjercicio({ ejercicio, todos, porId, alCerrar }) {
           <span class="ayuda">Las que el atleta puede elegir con «Cambiar» si la máquina está ocupada.</span>
           {f.alternativas.length > 0 && (
             <div class="fila-envolver">
-              {f.alternativas.map((id) => <button type="button" key={id} class="chip morado" style="min-height:34px;cursor:pointer" onClick={() => alternar('alternativas', id)} aria-label={`Quitar ${porId[id]?.nombre}`}>{porId[id]?.nombre}<Icono n="cerrar" /></button>)}
+              {f.alternativas.map((id) => <button type="button" key={id} class="chip morado fb5-alt-chip" style="min-height:34px;cursor:pointer" onClick={() => alternar('alternativas', id)} aria-label={`Quitar ${porId[id]?.nombre}`}>{porId[id] && <PictoEjercicio ejercicio={porId[id]} clase="fb5-picto-alt" />}{porId[id]?.nombre}<Icono n="cerrar" /></button>)}
             </div>
           )}
           <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" aria-label="Buscar una alternativa" placeholder="Añadir alternativa" value={buscar} onInput={(e) => setBuscar(e.currentTarget.value)} /></div>

@@ -6,7 +6,9 @@
 
 /* ── Capítulo 4 · Técnica: la ficha de técnica de cada ejercicio ─────────────────────────────────────────────────── */
 /* (4.1) la figura arriba de la hoja de la ficha: la misma cabecera que su pestaña «Técnica» */
-.fb4-cab:not(#c#c#c#c) { margin-bottom: var(--esp-4); }
+.fb4-cab:not(#c#c#c#c) { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; align-items: end; gap: var(--esp-10); margin-bottom: var(--esp-4); padding: var(--esp-12) 0 0 var(--esp-14); border-radius: var(--r-16); overflow: hidden; background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--morado) 16%, var(--hoja-2)), var(--hoja-2)); }
+.fb4-cab > p:not(#c#c#c#c) { margin: 0 0 var(--esp-12); color: var(--tinta-2); font-weight: 600; }
+.fb4-cab-fig img:not(#c#c#c#c) { display: block; width: 8.5rem; height: 8.5rem; object-fit: cover; object-position: center top; }
 /* (4.2) el patrón y el material, chips con icono (antes, mayúsculas grises) */
 .fb4-chips:not(#c#c#c#c)  { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin: 0; text-transform: none; letter-spacing: 0; }
 .fb4-chips .chip:not(#c#c#c#c) { font-size: var(--letra-13); }
@@ -170,3 +172,89 @@
 .fb4-principal:not(#c#c#c#c) { flex-wrap: wrap; }
 .fb4-principal > .peq:not(#c#c#c#c) { flex: none; }
 .fb4-principal > .selector:not(#c#c#c#c) { flex: 0 1 14rem; min-width: 0; width: auto; }
+
+/* ── Capítulo 5 · Selección de ejercicios ────────────────────────────────────────────────────────────────────────── */
+/* (5.1 y 5.2) cada fila con el pictograma de su movimiento y, bajo el nombre, su músculo principal con su color */
+.vid-fila.fb5-fila .vid-fila-c:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--esp-10); align-items: center; }
+.lun-fila.fb5-fila .lun-fila-c:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--esp-10); align-items: center; }
+.fb5-picto:not(#c#c#c#c) { width: var(--esp-40); height: var(--esp-40); border-radius: var(--r-10); }
+.fb5-musc[data-g]:not(#c#c#c#c)::before { content: ""; display: inline-block; width: var(--esp-8); height: var(--esp-8); margin-right: var(--esp-4); vertical-align: 1px; border-radius: 50%; background: var(--g, var(--morado)); }
+.fb5-musc[data-g="pectoral"]:not(#c#c#c#c), .fb5-musc[data-g="gluteo"]:not(#c#c#c#c) { --g: var(--cat-rojo); }
+.fb5-musc[data-g="espalda"]:not(#c#c#c#c) { --g: var(--cat-azul); }
+.fb5-musc[data-g="deltoides"]:not(#c#c#c#c) { --g: var(--cat-naranja); }
+.fb5-musc[data-g="cuadriceps"]:not(#c#c#c#c) { --g: var(--cat-verde); }
+.fb5-musc[data-g="isquiotibiales"]:not(#c#c#c#c) { --g: var(--cat-turquesa); }
+.fb5-musc[data-g="biceps"]:not(#c#c#c#c) { --g: var(--cat-violeta); }
+.fb5-musc[data-g="triceps"]:not(#c#c#c#c) { --g: var(--marca-600); }
+.fb5-musc[data-g="abdominales"]:not(#c#c#c#c) { --g: var(--cat-ambar); }
+.fb5-musc[data-g="gemelo"]:not(#c#c#c#c) { --g: var(--ambar-600); }
+.fb5-musc[data-g="antebrazo"]:not(#c#c#c#c) { --g: var(--cat-indigo); }
+.fb5-musc[data-g="aductores"]:not(#c#c#c#c) { --g: var(--cat-rosa); }
+.fb5-musc[data-g="lumbares"]:not(#c#c#c#c) { --g: var(--cat-cielo); }
+.fb5-musc:not(#c#c#c#c) { color: var(--tinta-2); }
+@media (forced-colors: active) { .fb5-musc[data-g]:not(#c#c#c#c)::before { background: CanvasText; } }
+/* (5.3) lo que no se puede cambiar, apagado y sin fondo de tarjeta */
+.vid-fila.fb5-fija:not(#c#c#c#c) { background: none; box-shadow: none; opacity: .72; }
+.lun-fila.fb5-fija:not(#c#c#c#c) { background: none; box-shadow: none; opacity: .72; }
+/* (5.4) «En lugar de…», con el icono del cambio en el acento */
+.fb5-cambiado:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.fb5-cambiado svg:not(#c#c#c#c) { width: var(--ico-14); height: var(--ico-14); color: var(--morado); flex: none; }
+/* (5.5) «Volver a…», secundario y compacto */
+.vid-alt.fb5-volver:not(#c#c#c#c) { justify-self: start; width: auto; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); font-size: var(--letra-14); }
+.lun-alt.fb5-volver:not(#c#c#c#c) { justify-self: start; width: auto; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); font-size: var(--letra-14); }
+/* (5.6) la fila recién cambiada se ilumina un instante */
+.vid-fila.fb5-recien:not(#c#c#c#c) { animation: fb5-luz var(--mov-lento) var(--curva-casa) both; }
+@keyframes fb5-luz { from { background-color: color-mix(in srgb, var(--morado) 22%, var(--hoja)); } }
+@media (prefers-reduced-motion: reduce) { .vid-fila.fb5-recien:not(#c#c#c#c) { animation: none; } }
+/* (5.7) el texto de arriba, a tamaño de cuerpo */
+.fb5-intro:not(#c#c#c#c) { font-size: var(--letra-15); line-height: 1.45; }
+/* (5.8 y 5.9) cada alternativa con su pictograma y su material */
+.vid-alt.fb5-alt:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-8); align-items: center; text-align: left; }
+.lun-alt.fb5-alt:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-8); align-items: center; text-align: left; }
+.vid-alt.fb5-alt .picto:not(#c#c#c#c) { width: var(--esp-28); height: var(--esp-28); border-radius: var(--r-6); }
+.lun-alt.fb5-alt .picto:not(#c#c#c#c) { width: var(--esp-28); height: var(--esp-28); border-radius: var(--r-6); }
+.fb5-mat:not(#c#c#c#c) { font-size: var(--letra-12); min-height: 0; padding: var(--esp-2) var(--esp-8); }
+/* (5.11) de serie, la máquina está: su check junto a «No está» */
+.fb5-esta:not(#c#c#c#c) { width: var(--ico-18); height: var(--ico-18); color: var(--ok); }
+/* (5.17) el sello de la recomendada, como pestaña en el borde de la tarjeta */
+.fb5-rut[data-primera] .rut-sello:not(#c#c#c#c) { top: 0; left: var(--esp-16); border-radius: 0 0 var(--r-10) var(--r-10); }
+/* (5.18) las demás, más bajas: imagen pequeña a la izquierda */
+@media (min-width: 380px) {
+  .fb5-rut:not([data-primera]):not(#c#c#c#c) { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: start; }
+  .fb5-rut:not([data-primera]) .rut-tarjeta-img:not(#c#c#c#c) { height: 100%; min-height: 7.5rem; }
+  .fb5-rut:not([data-primera]) .rut-tarjeta-img img:not(#c#c#c#c) { height: 100%; object-fit: cover; }
+}
+/* (5.19) los chips de días y sitio, con su icono */
+.fb5-chip:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+/* (5.20) los motivos con su check en un círculo verde */
+.fb5-rut .rut-i-ok:not(#c#c#c#c) { display: inline-grid; place-items: center; width: var(--esp-18); height: var(--esp-18); border-radius: 50%; background: var(--ok); color: var(--blanco); }
+.fb5-rut .rut-i-ok svg:not(#c#c#c#c) { width: var(--ico-12); height: var(--ico-12); }
+/* (5.26) en pantallas anchas, dos tarjetas por fila */
+@media (min-width: 760px) {
+  .fb5-recomendadas:not(#c#c#c#c) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .fb5-recomendadas > :not(.rut-tarjeta):not(#c#c#c#c) { grid-column: 1 / -1; }
+}
+/* (5.27 a 5.30) sus tres ejercicios: casillas cuadradas, filas de 44 px, tres puntos y, con tres, el resto apagado */
+.fb5-favs .casilla:not(#c#c#c#c) { min-height: 44px; padding: var(--esp-4) 0; border-bottom: var(--filo-fino) solid var(--linea); }
+.fb5-favs .casilla input:not(#c#c#c#c) { border-radius: var(--r-4); }
+.fb5-favs .casilla[data-marcado]:not(#c#c#c#c) { font-weight: 600; }
+.fb5-favs.fb5-favs-llenos .casilla:not([data-marcado]):not(#c#c#c#c) { opacity: .5; }
+.fb5-favs-n:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-8); }
+.fb5-puntos:not(#c#c#c#c) { display: inline-flex; gap: var(--esp-4); }
+.fb5-puntos i:not(#c#c#c#c) { box-sizing: border-box; width: var(--esp-8); height: var(--esp-8); border-radius: 50%; border: var(--filo-medio) solid var(--morado); }
+.fb5-puntos i[data-lleno]:not(#c#c#c#c) { background: var(--morado); }
+/* (5.32) en Progreso, sus tres ejercicios con su estrella */
+.tus-ejercicios .tu-ejercicio-nombre:not(#c#c#c#c)::before { content: "\2605"; margin-right: var(--esp-4); color: var(--oro-500, var(--morado)); }
+/* (5.33 a 5.35) «¿Qué tal este ejercicio?»: su tarjeta con el acento y tres botones grandes con icono */
+.fb5-quetal:not(#c#c#c#c) { border-left: var(--filo-marca) solid var(--morado); }
+.fb5-quetal-t:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.fb5-quetal-t svg:not(#c#c#c#c) { width: var(--ico-18); height: var(--ico-18); color: var(--morado); }
+.fb5-quetal-b:not(#c#c#c#c) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); }
+.fb5-quetal-b .btn:not(#c#c#c#c) { display: grid; justify-items: center; gap: var(--esp-4); min-height: 64px; padding: var(--esp-8) var(--esp-6); font-size: var(--letra-14); text-align: center; white-space: normal; }
+.fb5-quetal-b .btn svg:not(#c#c#c#c) { width: var(--ico-22); height: var(--ico-22); color: var(--morado); }
+/* (5.42) los grupos musculares del coach, por zonas */
+.fb5-zonas:not(#c#c#c#c) { display: grid; gap: var(--esp-8); }
+.fb5-zonas > .fila-envolver + .fila-envolver:not(#c#c#c#c) { padding-top: var(--esp-8); border-top: var(--filo-fino) dashed var(--linea); }
+/* (5.45) las alternativas del coach con su pictograma */
+.fb5-alt-chip:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.fb5-alt-chip .fb5-picto-coach:not(#c#c#c#c) { width: var(--esp-20); height: var(--esp-20); border-radius: var(--r-4); }

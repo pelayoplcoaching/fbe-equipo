@@ -29,7 +29,9 @@ import './conceptos-imagenes.js';
 import { TODAS as CONCEPTOS } from '../logica/conceptos.js';
 // (5/12/2026, belleza por capítulos, capítulo 4) los músculos con su color, el mapa pequeño, su nivel y su fila
 import { musculosDeTexto, seriesDeFicha, ZONA_GRUPO, nivelDeExperiencia, filaEsSuya, partirError } from '../logica/musculos-texto.js';
-import { MapaMuscular } from './MapaMuscular.jsx';
+import { perezoso } from './perezoso.jsx';
+// (el mapa, en su propio trozo: así no cambia el reparto de los demás)
+const MapaMuscular = perezoso(() => import('./MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
 import { imagenEjercicio } from '../logica/imagenes.js';
 import { HojaConcepto, useLeidos as useLeidosConceptos, useEtapa as useEtapaConceptos } from './Conceptos.jsx';
 
@@ -186,9 +188,9 @@ export function HojaFichaGuia({ ficha, alCerrar }) {
     <Hoja titulo={ficha.nombre} alCerrar={alCerrar} ancho clase="fb4-hoja">
       {/* (belleza 4.1) la figura del ejercicio, si la hay (la misma de su pestaña «Técnica») */}
       {hayImagen(imagenEjercicio({ nombre: ficha.nombre })) && (
-        <div class="cab-ilu ficha-ej-cab ficha-ej-ilu ficha-ej-foto fb4-cab">
-          <p><span>{fichaParaLeer(ficha).principales || ''}</span></p>
-          <Imagen id={imagenEjercicio({ nombre: ficha.nombre })} clase="cab-ilu-img" tamanos="11rem" />
+        <div class="fb4-cab">
+          <p class="peq">{fichaParaLeer(ficha).principales || ''}</p>
+          <span class="fb4-cab-fig"><Imagen id={imagenEjercicio({ nombre: ficha.nombre })} tamanos="9rem" /></span>
         </div>
       )}
       {/* (belleza 4.2) el patrón y el material, como chips con su icono */}
