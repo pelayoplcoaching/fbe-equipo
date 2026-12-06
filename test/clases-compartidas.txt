@@ -582,7 +582,6 @@ historial-fila: diseno.css estilos.css
 hito-chispas: belleza.css imagenes.css
 hito-cuerpo: estilos.css imagenes.css
 hito-fondo: belleza.css imagenes.css visual.css
-hito-linea: atletas-lista.css capitulos.css
 hito-pantalla: color-capa.css estilos.css imagenes.css
 hitos-lista: capitulos.css comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 hoja: apuntes.css diseno.css
