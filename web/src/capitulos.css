@@ -974,3 +974,24 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
    ====================================================================================================================== */
 .hitos-lista > li.siguiente:not(#c#c#c#c)::after { grid-row: 2; }
 .hitos-lista > li > .he-faltan:not(#c#c#c#c) { grid-column: 2 / -1; grid-row: 3; }
+
+/* ======================================================================================================================
+   RONDA C (5/12/2026) · Ficha del atleta (coach) en el móvil:
+   · la cabecera llevaba en una fila volver, la foto, el nombre, «Código» y las flechas de atleta anterior y siguiente: al
+     nombre le quedaban 60-90 px y lo partía por la mitad («Mart / a Gil»). Ahora, si no cabe, las flechas bajan a una
+     segunda fila, a la derecha, y el nombre tiene sitio;
+   · «Plan del año» se partía en tres líneas al lado de sus botones: ahora el título va arriba y los botones debajo
+   ====================================================================================================================== */
+@media (max-width: 420px) {
+  .cabecera-grande:not(.compacta):has(> .vecinos-ficha):not(#c#c#c#c) { flex-wrap: wrap; row-gap: 0; }
+  .cabecera-grande:not(.compacta):has(> .vecinos-ficha) > .titulo:not(#c#c#c#c) { flex: 1 1 0; min-width: 9.5rem; }
+  .cabecera-grande:not(.compacta):has(> .vecinos-ficha) > .vecinos-ficha:not(#c#c#c#c) { margin-left: auto; }
+  /* al bajar (cabecera compacta, pegada arriba), todo en una fila: el nombre en una línea, con «…» si no cabe (antes
+     salía «Ru-bén Martín») */
+  .cabecera-grande.compacta:has(> .vecinos-ficha) > .titulo:not(#c#c#c#c) { flex: 1 1 0; min-width: 0; }
+  .cabecera-grande.compacta:has(> .vecinos-ficha) > .titulo h1:not(#c#c#c#c) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; hyphens: manual; }
+}
+@media (max-width: 520px) {
+  .plan-anual > .separa:not(#c#c#c#c) { flex-wrap: wrap; row-gap: var(--esp-8); }
+  .plan-anual > .separa > h2:not(#c#c#c#c) { flex: 1 0 100%; }
+}

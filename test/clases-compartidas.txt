@@ -180,7 +180,7 @@ cab: atletas-lista.css estilos.css
 cab-equipo: equipo-belleza.css estilos.css
 cab-ilu: belleza.css diseno.css imagenes.css
 cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css diseno.css estilos.css momentos.css pulido.css serie.css vista-c.css
-cabecera-grande: belleza-b.css belleza.css diseno.css estilos.css vista-c.css
+cabecera-grande: belleza-b.css belleza.css capitulos.css diseno.css estilos.css vista-c.css
 cadencia: diseno.css personal.css
 cadencia-v: diseno.css personal.css
 calendario-mini: ambas-h.css progreso-visual-2.css
@@ -264,7 +264,7 @@ col-acciones: atletas-lista.css estilos.css
 col-ejercicio: diseno.css estilos.css
 comentar-botones: comunidad-medida.css estilos.css
 comentario-equipo: comunidad-medida.css diseno.css estilos.css
-compacta: atletas-lista.css belleza-b.css diseno.css estilos.css travesia.css vista-c.css
+compacta: atletas-lista.css belleza-b.css capitulos.css diseno.css estilos.css travesia.css vista-c.css
 companero-semana: equipo-belleza.css personal.css
 companeros: diseno.css estilos.css
 comparar-con: capitulos.css diseno.css estilos.css
@@ -1156,7 +1156,7 @@ tira-momentos: diseno.css equipo-belleza.css estilos.css
 tira-num: diseno.css estilos.css
 tirar: diseno.css pulido.css
 titular: ambas-a.css belleza-a.css diseno.css estilos.css
-titulo: ambas-a.css belleza.css diseno.css estilos.css momentos.css serie.css vista-c.css
+titulo: ambas-a.css belleza.css capitulos.css diseno.css estilos.css momentos.css serie.css vista-c.css
 tm-circulo: comunidad-medida.css diseno.css estilos.css
 tm-item: comunidad-medida.css diseno.css estilos.css
 tm-lista: diseno.css equipo-belleza.css estilos.css
@@ -1198,6 +1198,7 @@ vacio-titulo: estilos.css visual.css
 valor: diseno.css estilos.css tacto-b.css
 variante: diseno.css estilos.css
 variante-tempo: diseno.css estilos.css
+vecinos-ficha: atletas-lista.css capitulos.css
 velo: diseno.css estilos.css progreso-visual-2.css pulido.css
 ver: capitulos.css diseno.css estilos.css
 version-plan: diseno.css estilos.css

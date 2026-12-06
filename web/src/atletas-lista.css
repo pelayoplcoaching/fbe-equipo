@@ -141,8 +141,9 @@ input[type="checkbox"].marcar-atleta { width: 24px; height: 24px; }
 .extras-nombre { display: grid; gap: var(--esp-2); justify-items: start; }
 .recordatorio-chip { min-height: 22px; padding: 0 var(--esp-8); font-size: var(--letra-12); white-space: normal; text-align: left; }
 .recordatorio-chip svg { width: var(--ico-12); height: var(--ico-12); flex: none; }
-.hito-linea { display: inline-flex; align-items: center; gap: var(--esp-4); color: var(--tinta-2); font-weight: 600; }
-.hito-linea svg { width: var(--ico-12); height: var(--ico-12); color: var(--oro); flex: none; }
+/* (5/12/2026, belleza ronda C) la estrella, con la primera línea: en la tabla estrecha «Su cumpleaños, hoy» se parte */
+.hito-linea { display: inline-flex; align-items: flex-start; gap: var(--esp-4); color: var(--tinta-2); font-weight: 600; text-wrap: balance; }
+.hito-linea svg { width: var(--ico-12); height: var(--ico-12); color: var(--oro); flex: none; margin-top: .2em; }
 .semaforo-panel { display: inline-flex; gap: var(--esp-4); align-items: center; }
 .sem-punto { display: inline-block; width: 10px; height: 10px; border-radius: var(--r-pildora); background: var(--tinta-3); }
 .sem-punto.verde { background: var(--ok); }
