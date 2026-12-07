@@ -1105,4 +1105,4 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
    ====================================================================================================================== */
 /* (C.1) Los botones que solo salen en el ordenador («Vista compacta» en Revisar…) pasaban a «display: block» y su icono
    quedaba más alto que el texto; ahora se alinean como los demás botones */
-@media (min-width: 900px) { .btn.solo-ancho:not(#c#c#c#c) { display: inline-flex; } }
+@media (min-width: 900px) { .btn.solo-ancho:not(#c#c#c#c), .btn-texto.solo-ancho:not(#c#c#c#c) { display: inline-flex; } }
