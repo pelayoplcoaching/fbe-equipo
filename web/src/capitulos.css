@@ -1063,3 +1063,11 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 /* (9.1) Ficha del atleta (coach) en el móvil: la tira pegada de apartados (Cumplimiento, Hábitos…) dejaba leer el texto
    que pasaba por debajo; ahora es vidrio esmerilado, como la barra de arriba (sin él con «más contraste» o «ligero») */
 .indice-seg-tira:not(#c#c#c#c) { -webkit-backdrop-filter: var(--vidrio-filtro); backdrop-filter: var(--vidrio-filtro); }
+/* (7.2) Programar según FBE, un ejercicio atascado: sus herramientas (bajar más despacio, bajar un 10 %, una serie más,
+   serie de…) iban en una tira que se salía por la derecha, y la cuarta y la quinta quedaban escondidas; ahora bajan de
+   línea y se ven todas, en su orden */
+.selector-chips.fb7-herr:not(#c#c#c#c) { flex-wrap: wrap; overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+/* (7.3) Vitrina de récords: la subida y la minigráfica de cada récord, abajo del todo en su tarjeta; en una fila, la de
+   nombre largo las bajaba y las otras las dejaban a media altura (ya no van a alturas distintas) */
+.vitrina-rejilla .trofeo-tarjeta:has(> .trofeo-pie):not(#c#c#c#c) { display: flex; flex-direction: column; }
+.vitrina-rejilla .trofeo-tarjeta > .trofeo-pie:not(#c#c#c#c) { margin-top: auto; padding-top: var(--esp-4); }
