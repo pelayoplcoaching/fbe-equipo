@@ -1085,9 +1085,10 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 /* ======================================================================================================================
    TANDA DE 15 BLOQUES (7/12/2026) · Bloque 4: Periodización, Nutrición y FBE Esencial (entrada, Tu rutina, ayuda)
    ====================================================================================================================== */
-/* (E.1) La bienvenida de FBE Esencial, «Los avisos»: el título y el texto van a la izquierda y la nota y el botón de
-   «Avisarme por correo» iban centrados; ahora todo a la izquierda, en la misma línea */
-.bienvenida .alta-avisos:not(#c#c#c#c) { justify-items: start; text-align: start; }
+/* (E.1) «Los avisos» de FBE Esencial (la bienvenida, la tarjeta de Hoy «No te está llegando ningún aviso», su hoja y la
+   espera): el título y el texto van a la izquierda y la nota de la demo y el botón de «Avisarme por correo» iban
+   centrados; ahora todo a la izquierda, en la misma línea */
+.alta-avisos:not(#c#c#c#c) { justify-items: start; text-align: start; }
 /* (14.1) Recetas, en el móvil: el índice de letras de la derecha (Des, Com, Cen…) tapaba «3 recetas» y la esquina de las
    tarjetas; ahora las secciones le dejan sitio, como en Aprende */
 @media (max-width: 760px) { .recetario-equipo:has(> .ind-raiz) > .seccion:not(#c#c#c#c) { padding-right: var(--esp-32); } }

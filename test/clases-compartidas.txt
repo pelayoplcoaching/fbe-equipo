@@ -140,7 +140,7 @@ barra-sesion: diseno.css estilos.css
 barra-sesiones: diseno.css estilos.css
 biblioteca-musica: imagenes.css personal.css
 bien: apuntes.css capitulos.css diseno.css estilos.css
-bienvenida: capitulos.css color-capa.css diseno.css estilos.css primera.css
+bienvenida: color-capa.css diseno.css estilos.css primera.css
 bienvenida-dibujo: diseno.css estilos.css imagenes.css
 bienvenida-foto: imagenes.css visual.css
 bienvenida-nuevo: diseno.css equipo-belleza.css estilos.css
