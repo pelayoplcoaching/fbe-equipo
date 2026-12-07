@@ -995,3 +995,28 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
   .plan-anual > .separa:not(#c#c#c#c) { flex-wrap: wrap; row-gap: var(--esp-8); }
   .plan-anual > .separa > h2:not(#c#c#c#c) { flex: 1 0 100%; }
 }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (7/12/2026) · Bloque 1, capítulo 4 (Técnica)
+   ====================================================================================================================== */
+/* (4.1) Red para los iconos de 24 que se quedan sin tamaño: sin él, un icono ocupa todo el ancho de su caja (el
+   «Recuerda: …» de tu coach en la sesión salía con una chincheta enorme y el texto letra a letra; el recorte del vídeo y
+   los recordatorios del coach, igual). Sin fuerza ninguna (:where): cualquier regla que ya les dé tamaño manda. Medido
+   en las pantallas de Ana, Carlos, Tomás y el coach: solo cambian los que estaban sin tamaño */
+:where(svg[viewBox="0 0 24 24"]:not([width]):not([style])) { width: 1.2em; aspect-ratio: 1 / 1; flex-shrink: 0; }
+/* (4.2) y el «Recuerda: …» de tu coach, con su chincheta del tamaño de la letra */
+.recuerda-texto > svg:not(#c#c#c#c) { width: var(--ico-16); height: var(--ico-16); }
+/* (4.3) Revisar una sesión o vídeos seguidos (coach) en el móvil: «Revisado y siguiente» se partía en tres líneas entre
+   «anterior» y «siguiente»; ahora va arriba, a todo el ancho, y las flechas debajo */
+@media (max-width: 440px) {
+  .seguida-pie:has(> .btn-primario):not(#c#c#c#c) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "p p" "a s"; row-gap: var(--esp-8); }
+  .seguida-pie > .btn-primario:not(#c#c#c#c) { grid-area: p; justify-self: stretch; }
+  .seguida-pie:has(> .btn-primario) > .btn:first-child:not(#c#c#c#c) { grid-area: a; }
+  .seguida-pie:has(> .btn-primario) > .btn:last-child:not(#c#c#c#c) { grid-area: s; justify-self: end; }
+}
+/* (4.4) y su contador («1 de 3 revisados»), siempre en una línea: a 360 px se partía y se cortaba por arriba */
+.seguida-contador:not(#c#c#c#c) { white-space: nowrap; }
+/* (4.5) Fichas de Aprende: el número de cada paso, en un círculo lleno del acento (el morado suave apenas se veía) */
+.fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { background: var(--morado); color: var(--sobre-morado); }
+/* (4.6) Ficha de técnica en el móvil: el mapa de músculos, más grande (las dos figuras se quedaban en 60 px) */
+@media (max-width: 720px) { .fb4-mapa:not(#c#c#c#c) { width: 11.5rem; } }

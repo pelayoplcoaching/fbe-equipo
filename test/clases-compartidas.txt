@@ -920,6 +920,7 @@ record-serie: belleza.css diseno.css estilos.css
 recordatorio-fila: capitulos.css estilos.css
 recordatorio-nuevo: capitulos.css estilos.css
 recordatorio-sugeridos: capitulos.css estilos.css
+recuerda-texto: capitulos.css estilos.css
 recurso: estilos.css visual.css
 recurso-enlace: estilos.css youtube.css
 registro-serie: diseno.css estilos.css registro-actividad.css
@@ -1037,10 +1038,10 @@ segmentos-peq: estilos.css personal.css
 segmentos-servicio: ambas-a.css capitulos.css estilos.css
 seguida: diseno.css estilos.css revision.css
 seguida-cab: diseno.css estilos.css
-seguida-contador: diseno.css estilos.css
+seguida-contador: capitulos.css diseno.css estilos.css
 seguida-cuerpo: diseno.css estilos.css revision.css
 seguida-orden: diseno.css estilos.css
-seguida-pie: diseno.css estilos.css
+seguida-pie: capitulos.css diseno.css estilos.css
 seguida-tarjeta: estilos.css revision.css
 sel: estilos.css perfil.css
 sel-prioridad: diseno.css estilos.css
