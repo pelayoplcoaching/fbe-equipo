@@ -25,7 +25,14 @@ export function BarraLectura({ raiz, clave = null }) {
     b.dataset.en = caja ? 'hoja' : 'pagina';
     // (en la página, justo debajo de la cabecera pegada de arriba, mida lo que mida)
     const colocar = () => {
-      if (caja) return;
+      if (caja) {
+        // (7/12/2026, belleza) en una hoja, justo debajo de su cabecera pegada (el título y la ×): antes las dos se
+        // pegaban arriba y la barra tapaba medio título
+        const cab = caja.querySelector(':scope > .hoja-cab');
+        const fin = cab && getComputedStyle(cab).position === 'sticky' ? cab.getBoundingClientRect().height + (parseFloat(getComputedStyle(cab).top) || 0) : 0;
+        if (fin > 0 && b.style.top !== `${Math.round(fin)}px`) b.style.top = `${Math.round(fin)}px`;
+        return;
+      }
       const cab = document.querySelector('main .cabecera, .contenido > .cabecera');
       const fin = cab && getComputedStyle(cab).position === 'sticky' ? cab.getBoundingClientRect().height : 0;
       if (fin > 0 && b.style.top !== `${Math.round(fin)}px`) b.style.top = `${Math.round(fin)}px`;

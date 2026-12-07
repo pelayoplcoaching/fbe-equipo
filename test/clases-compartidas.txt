@@ -610,6 +610,7 @@ ilu-relleno: belleza.css estilos.css vista-c.css
 ilu-tenue: estilos.css vista-c.css
 ilu-trazo: estilos.css vista-c.css
 ilustracion: belleza.css diseno.css estilos.css vista-c.css
+indice-seg-tira: capitulos.css progreso-visual.css
 info: color-capa.css estilos.css
 informe-cifra: diseno.css estilos.css
 informe-cifras: diseno.css estilos.css
@@ -690,6 +691,7 @@ marcador-equipos: comunidad-viva.css diseno.css estilos.css
 marco-ig: equipo-belleza.css personal.css
 mas: diseno.css estilos.css
 mas-actual: diseno.css imagenes.css
+mas-ejercicio: capitulos.css estilos.css
 material-perfil: estilos.css perfil.css
 me-1: diseno.css estilos.css
 me-equipo: comunidad-viva.css diseno.css estilos.css

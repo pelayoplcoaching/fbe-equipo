@@ -1043,9 +1043,23 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 /* (5.2) lo mismo en «Preguntas frecuentes» de FBE Esencial: «…desde tu suscripción, con el correo…» */
 .alta-faq-p p > .btn-texto:not(#c#c#c#c) { display: inline; min-height: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
 /* (6.2) Editor (coach), en el ordenador: el selector de la técnica de la última serie cortaba su texto («Sin técnica en la
-   última s…», «Última serie: serie descend…»); ahora mide lo que su texto más largo */
-.tabla-pauta .col-ejercicio > .equivalentes.fb12-sel:not(#c#c#c#c) { width: auto; min-width: 10.5rem; max-width: 100%; }
+   última s…»); ahora mide 15,5 rem y sale de la celda por la derecha, como las otras opciones del ejercicio, sin ensanchar
+   la columna (el margen negativo hace que la tabla no crezca: con «width: auto» la página se desbordaba 4 px a 1280) */
+@media (min-width: 700px) {
+  .tabla-pauta .col-ejercicio > .equivalentes.fb12-sel:not(#c#c#c#c), .tabla-pauta .col-ejercicio > select.equivalentes.mas-ejercicio:not(#c#c#c#c) { display: block; width: 15.5rem; max-width: none; margin-right: -4.5rem; }
+}
+/* (6.4) y «Mover, llevar, historial…», justo encima, del mismo ancho: los dos selectores quedan en columna */
 /* (6.3) Revisión semanal, «Sesiones» frente a la semana anterior: la cifra de esta semana, grande y sola en su
    línea, y «la anterior …» debajo; antes iban seguidas («19 la anterior 66») y se leían como una sola cifra. */
 .rev-compara dd > strong.num:not(#c#c#c#c) { display: block; font-size: var(--letra-18); line-height: 1.2; }
 .rev-compara dd > strong.num + span:not(#c#c#c#c) { display: block; }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (7/12/2026) · Bloque 2, capítulos 7, 8 y 9 (Sobrecarga, Volumen, Distribución)
+   ====================================================================================================================== */
+/* (7.1) «Hizo», serie a serie (Programar según FBE y la semana anterior del editor): la raya del esfuerzo, a la izquierda
+   de la cifra, iba pegada a ella («|8 kg × 12»); ahora con un respiro */
+td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-left: var(--esp-6); }
+/* (9.1) Ficha del atleta (coach) en el móvil: la tira pegada de apartados (Cumplimiento, Hábitos…) dejaba leer el texto
+   que pasaba por debajo; ahora es vidrio esmerilado, como la barra de arriba (sin él con «más contraste» o «ligero») */
+.indice-seg-tira:not(#c#c#c#c) { -webkit-backdrop-filter: var(--vidrio-filtro); backdrop-filter: var(--vidrio-filtro); }

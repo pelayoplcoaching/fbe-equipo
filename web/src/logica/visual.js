@@ -189,6 +189,15 @@ export function trazoSuave(pts = []) {
   return d;
 }
 
+// (7/12/2026, belleza) El relleno de una gráfica sigue a la línea que se ve: en los tramos que se dibujan rectos y a rayas
+// (la semana que aún no ha acabado, un parón sin datos) la curva se cambia por una recta hasta su punto; si no, el relleno
+// sobresalía por encima de la raya. tramos: índices del punto en que acaba cada tramo (el 1 es el tramo del 0 al 1)
+export function trazoConTramos(d = '', tramos = [], pts = []) {
+  if (!tramos?.length || !String(d).includes(' C')) return d;
+  const recto = new Set(tramos);
+  return d.split(' C').map((s, k) => (k === 0 ? s : recto.has(k) && pts[k] ? ` L${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)}` : ` C${s}`)).join('');
+}
+
 // ---------- panel del coach ----------
 // El color de la franja de cada atleta, con los mismos avisos del panel: gris sin activar o de baja; rojo si se está
 // quedando atrás (días sin entrenar, poco cumplimiento) o hay algo grave; ámbar si necesita atención; verde si va bien.
