@@ -1071,3 +1071,13 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
    nombre largo las bajaba y las otras las dejaban a media altura (ya no van a alturas distintas) */
 .vitrina-rejilla .trofeo-tarjeta:has(> .trofeo-pie):not(#c#c#c#c) { display: flex; flex-direction: column; }
 .vitrina-rejilla .trofeo-tarjeta > .trofeo-pie:not(#c#c#c#c) { margin-top: auto; padding-top: var(--esp-4); }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (7/12/2026) · Bloque 3, capítulos 10, 11 y 12 (Carga, Descansos, Técnicas avanzadas)
+   ====================================================================================================================== */
+/* (10.1) Cargas sugeridas (coach): «45 →» y «42,5 kg» iban uno encima del otro, con la flecha señalando a la derecha y la
+   carga nueva debajo; ahora en la misma línea, «45 → 42,5 kg». En el móvil siguen una encima de otra: así el nombre del
+   ejercicio no se aprieta */
+@media (min-width: 600px) {
+  .carga-sug-kg:not(#c#c#c#c) { display: flex; justify-content: flex-end; align-items: baseline; column-gap: var(--esp-6); }
+}
