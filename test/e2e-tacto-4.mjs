@@ -77,7 +77,8 @@ export async function probarTacto4({ navegador, check, base = 'http://localhost:
     const y1 = await p.evaluate(() => Math.round(scrollY));
     await dedo('touchEnd');
     await p.waitForTimeout(300);
-    check(letras.length >= 3 && vistos.length === letras.length && vistos.every((v, k) => v.slice(0, 3).toLowerCase() === letras[k].toLowerCase()) && y1 > y0 + 200 && await p.locator('.ind-globo').count() === 0 && await r.getAttribute('aria-hidden') === 'true',
+    // (7/12/2026) la letra es el principio del nombre o, si dos empiezan igual, el de su última palabra («Entrenar con cabeza»: «Cab»)
+    check(letras.length >= 3 && vistos.length === letras.length && vistos.every((v, k) => { const l = letras[k].toLowerCase(); const pal = v.split(/\s+/).filter((w) => w.length > 2); return v.slice(0, 3).toLowerCase() === l || (pal.length > 1 && pal[pal.length - 1].slice(0, 3).toLowerCase() === l); }) && y1 > y0 + 200 && await p.locator('.ind-globo').count() === 0 && await r.getAttribute('aria-hidden') === 'true',
       `(242) ${nombre}: el índice lateral (${letras.join(' · ')}) salta de capítulo en capítulo al arrastrar el pulgar (${vistos.join(' → ')}), con su nombre en un globo`);
   };
 
