@@ -69,6 +69,9 @@ function useSellos(sesiones, listo) {
   }, [clave, listo]);
 }
 
+// Un título que se parte en varias líneas sin dejar «·» al principio de una ni el número lejos de su unidad
+const sinCortes = (t) => String(t || '').replace(/ \u00b7 /g, '\u00a0\u00b7 ').replace(/(\d) (d\u00edas?|semanas?|sesiones?)\b/g, '$1\u00a0$2');
+
 export function Semana({ programa, abrirSesion, noLeidos = [] }) {
   const { api, atleta, propio } = useApp();
   const { datos: p, cargando, error, recargar } = programa;
@@ -107,7 +110,8 @@ export function Semana({ programa, abrirSesion, noLeidos = [] }) {
     <div class="contenido">
       <CabeceraGrande>
         <div class="titulo">
-          <h1>{p?.bloque ? `Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}` : 'Tu programa'}</h1>
+          {/* (7/12/2026, belleza) con espacios que no parten: ni una línea que empiece por «·» ni «2» lejos de «días» */}
+          <h1>{p?.bloque ? sinCortes(`Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`) : 'Tu programa'}</h1>
           {p?.bloque?.objetivo && <div class="sub">{p.bloque.objetivo}</div>}
         </div>
         {p?.bloque && <button class="btn btn-peq" onClick={() => setBloque(true)}><Icono n="semana" /> Tu bloque entero</button>}

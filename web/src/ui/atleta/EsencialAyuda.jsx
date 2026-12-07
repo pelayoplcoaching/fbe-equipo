@@ -526,7 +526,9 @@ function Atascos({ filas = [], inicio = '' }) {
             {pregunta ? (
               <>
                 <p class="peq" data-paso-pregunta="">{pregunta}</p>
-                <span class="fila-envolver ayu-paso-b">
+                {/* (7/12/2026, belleza) con su clave: si no, al contestar, «Prefiero cambiarlo» heredaba el botón de «No
+                    siempre» con su ✓ de recién pulsado y salía un momento como un ✓ suelto, sin texto */}
+                <span key="pregunta" class="fila-envolver ayu-paso-b">
                   <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => contestar(x, true)}>{BOTONES_TECNICA[0]}</button>
                   <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => contestar(x, false)}>{BOTONES_TECNICA[1]}</button>
                 </span>
@@ -537,7 +539,7 @@ function Atascos({ filas = [], inicio = '' }) {
                 {x.paso === 'tecnica' && <Arte id="esencial-tecnica-ultima" />}
                 <p class="peq">{x.texto}</p>
                 {!visto(x) && (
-                  <span class="fila-envolver ayu-paso-b">
+                  <span key="paso" class="fila-envolver ayu-paso-b">
                     <button type="button" class="btn btn-peq" onClick={() => ok(x)}>{x.dejable ? BOTONES_VOLUMEN[0] : BOTONES_PASO[0]}</button>
                     {x.cambiable && <button type="button" class="btn btn-peq btn-texto" onClick={() => setQuiere((q) => [...q, x.ejercicio_id])}>{BOTONES_PASO[1]}</button>}
                     {x.dejable && <button type="button" class="btn btn-peq btn-texto" disabled={ocupado} onClick={() => dejar(x)}>{BOTONES_VOLUMEN[1]}</button>}

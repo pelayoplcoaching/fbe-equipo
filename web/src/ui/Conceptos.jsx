@@ -54,7 +54,9 @@ export function HojaConcepto({ concepto: c, etapa = null, leida = false, alMarca
         {c.lista && (
           <>
             <span class="etq">De más a menos</span>
-            <ol class="pila-xs">{c.lista.map(([t, x]) => <li key={t}><strong>{t}</strong>{x ? `: ${x}` : '.'}</li>)}</ol>
+            {/* (7/12/2026) el texto, en un solo bloque: el número es una columna de la rejilla y, suelto, el «: …» caía en ella
+                (24 px) y salía una palabra por línea */}
+            <ol class="pila-xs">{c.lista.map(([t, x]) => <li key={t}><span><strong>{t}</strong>{x ? `: ${x}` : '.'}</span></li>)}</ol>
           </>
         )}
         {c.pasos && (

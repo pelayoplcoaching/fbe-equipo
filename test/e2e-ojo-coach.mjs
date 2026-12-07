@@ -23,9 +23,11 @@ export async function probarOjoCoach({ navegador, check, base = 'http://localhos
     const vista = p.viewportSize()?.width || 390;
     const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
     if (ancho > vista) errores.push(`${paso}: la página se desborda en horizontal (${ancho} > ${vista})`);
+    // (7/12/2026) hasta 4 s: en GitHub, con la máquina cargada, la hoja seguía abriéndose a los 1,5 s y axe medía el contraste
+    // de las horas de Progreso a través del velo a medio poner (falló una vez el 6/12: .rep-reloj > .terciario)
     await p.evaluate(() => Promise.race([
       Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
-      new Promise((r) => setTimeout(r, 1500)),
+      new Promise((r) => setTimeout(r, 4000)),
     ]));
     if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
     const axe = await p.evaluate(async () => (await window.axe.run(document, {

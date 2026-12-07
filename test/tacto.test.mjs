@@ -14,7 +14,7 @@ import { ASOMA_MS, ASOMA_QUIETO, ASOMA_ABRE, asomaSesion, asomaEjercicio, asomaR
 import { PELLIZCO, PELLIZCO_MS, partesPunto, puntoEn, cambioTramo, rangoAlPellizcar } from '../web/src/logica/grafica-dedos.js';
 import { NOMBRES_COMPARTIDOS, paresValidos } from '../web/src/logica/vistas.js';
 import { llano, puntosDe, buscarTodo, ejerciciosDeHistorial, AJUSTES_BUSCABLES } from '../web/src/logica/buscar-todo.js';
-import { conIndice, indiceEn, cortoDe } from '../web/src/logica/indice-lateral.js';
+import { conIndice, indiceEn, cortoDe, cortosDe } from '../web/src/logica/indice-lateral.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -314,7 +314,7 @@ check(/useState\(\(\) => tomarBusqueda\('aprende'\)\)/.test(src('ui/Guias.jsx'))
 
 console.log('\nÍndice lateral (242), volver donde estabas (244) y esperas (245-248)');
 check(conIndice(3, 2000, 844) && !conIndice(2, 5000, 844) && !conIndice(5, 1500, 844) && !conIndice(5, 5000, 0) && indiceEn(0, 100, 4) === 0 && indiceEn(26, 100, 4) === 1 && indiceEn(99, 100, 4) === 3 && indiceEn(-20, 100, 4) === 0 && indiceEn(500, 100, 4) === 3
-  && indiceEn(10, 0, 4) === 0 && cortoDe('Desayunos') === 'Des' && cortoDe('noviembre de 2026') === 'Nov' && cortoDe('') === '', 'el índice sale con tres capítulos o más y más de dos pantallas; el dedo elige el suyo sin salirse; se lee con tres letras');
+  && indiceEn(10, 0, 4) === 0 && cortoDe('Desayunos') === 'Des' && cortosDe(['Entrenar con cabeza', 'Empieza aquí', 'Entrenamiento', 'Comidas']).join() === 'Cab,Emp,Ent,Com' && cortosDe(['Cenas', 'Cenas']).join() === 'Cen,Cen' && cortoDe('noviembre de 2026') === 'Nov' && cortoDe('') === '', 'el índice sale con tres capítulos o más y más de dos pantallas; el dedo elige el suyo sin salirse; se lee con tres letras');
 const indice = src('ui/IndiceLateral.jsx');
 check(/aria-hidden="true" data-sin-deslizar=""/.test(indice) && /scrollIntoView\(\{ block: 'start', behavior: 'instant' \}\)/.test(indice) && /if \(k === st\.k\) return;/.test(indice) && /vibrar\('toque'\);/.test(indice)
   && /<IndiceLateral items=\{grupos\.map\(\(c\) => \(\{ id: `cap-\$\{c\.capitulo\}`, texto: c\.capitulo \}\)\)\} \/>/.test(recetario) && /<IndiceLateral items=\{\[\{ id: 'est-cabeza-fbe', texto: 'Entrenar con cabeza' \}, \.\.\.estantes\.map\(\(e\) => \(\{ id: `est-\$\{e\.id\}`, texto: e\.nombre \}\)\)\]\} \/>/.test(src('ui/Guias.jsx'))
