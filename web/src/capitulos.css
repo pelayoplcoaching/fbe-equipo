@@ -1095,3 +1095,6 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
    «kg» solo debajo, cuando el nombre del ejercicio era largo; ahora va entera y el nombre se reparte su sitio */
 .grafica-bloque > .separa > .num:not(#c#c#c#c) { white-space: nowrap; flex: none; }
 .grafica-bloque > .separa > strong:not(#c#c#c#c) { min-width: 0; }
+/* (E.2) Hoy de FBE Esencial antes de empezar, en la tarjeta grande de la espera: «Para hoy:» iba en la tinta oscura sobre
+   el fondo de noche y no se leía; ahora del mismo color claro que el resto de la frase, en negrita */
+.hero-dia .alta-consejo strong:not(#c#c#c#c) { color: inherit; }
