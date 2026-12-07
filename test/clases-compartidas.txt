@@ -1079,6 +1079,7 @@ siguiente: capitulos.css comunidad-medida.css diseno.css estilos.css serie.css
 sil: belleza.css diseno.css estilos.css pulido.css
 sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2.css
 sin-red: diseno.css estilos.css
+solo-ancho: capitulos.css estilos.css
 soltando: estilos.css pulido.css
 sr: estilos.css revision.css
 ss-etq: belleza-a.css estilos.css

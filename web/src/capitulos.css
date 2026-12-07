@@ -1099,3 +1099,10 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 /* (E.2) Hoy de FBE Esencial antes de empezar, en la tarjeta grande de la espera: «Para hoy:» iba en la tinta oscura sobre
    el fondo de noche y no se leía; ahora del mismo color claro que el resto de la frase, en negrita */
 .hero-dia .alta-consejo strong:not(#c#c#c#c) { color: inherit; }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (8/12/2026) · Tanda 5: Progreso y logros, Equipo y el panel del coach
+   ====================================================================================================================== */
+/* (C.1) Los botones que solo salen en el ordenador («Vista compacta» en Revisar…) pasaban a «display: block» y su icono
+   quedaba más alto que el texto; ahora se alinean como los demás botones */
+@media (min-width: 900px) { .btn.solo-ancho:not(#c#c#c#c) { display: inline-flex; } }
