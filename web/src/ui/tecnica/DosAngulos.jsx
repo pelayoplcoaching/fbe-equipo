@@ -30,7 +30,7 @@ export function AngulosVideo({ video, esCoach = false, revision = null, alCambia
       {p ? (
         <>
           <button type="button" class="btn btn-peq" onClick={() => setVer(true)} aria-haspopup="dialog"><Icono n="duplicar" /> Dos ángulos</button>
-          {(propio || esCoach) && <button type="button" class="btn btn-peq plano" onClick={quitar}>Quitar el otro ángulo</button>}
+          {(propio || esCoach) && <button type="button" class="btn btn-peq plano" onClick={quitar}><Icono n="cerrar" /> Quitar el otro ángulo</button>}
         </>
       ) : propio ? <button type="button" class="btn btn-peq" onClick={() => setAnadir(true)} aria-haspopup="dialog"><Icono n="mas" /> Añadir otro ángulo</button> : null}
       {ver && p && <DosAngulos a={video} b={p} revision={revision} esCoach={esCoach} alCerrar={() => setVer(false)} />}

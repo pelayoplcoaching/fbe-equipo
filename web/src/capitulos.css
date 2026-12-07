@@ -1020,3 +1020,25 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 .fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { background: var(--morado); color: var(--sobre-morado); }
 /* (4.6) Ficha de técnica en el móvil: el mapa de músculos, más grande (las dos figuras se quedaban en 60 px) */
 @media (max-width: 720px) { .fb4-mapa:not(#c#c#c#c) { width: 11.5rem; } }
+/* (4.8) «Si te molesta», con tu zona: el mapa se quedaba en 3,4 rem para las dos figuras (16 px cada una) y el hombro
+   marcado apenas se veía. Ahora, al doble y arriba, junto a la primera línea */
+.lineas-ficha li.fb4-zona:not(#c#c#c#c) { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: start; }
+/* (4.9) la ficha de técnica: «Cómo ejecutarlo», «Errores típicos»… como títulos de verdad, un punto más grandes que el
+   texto (eran del mismo tamaño y se perdían entre las tarjetas) */
+.ficha-fbe section > h3.etq:not(#c#c#c#c) { font-size: var(--letra-18); }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (7/12/2026) · Bloque 1, capítulo 6 (Esfuerzo)
+   ====================================================================================================================== */
+/* (6.1) «La escala del esfuerzo»: el 9, el 8 y el 7 quedaban separados de sus dos puntos («9   : te sobraba una»); ahora
+   la cifra se alinea a la derecha de su hueco y los dos puntos de las cuatro líneas caen en la misma columna */
+.fb6-escala strong.num:not(#c#c#c#c) { text-align: right; }
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (7/12/2026) · Bloque 1, capítulo 5 (Selección) y la ayuda de FBE Esencial
+   ====================================================================================================================== */
+/* (5.1) «Respuestas»: «¿No está tu duda? Pregúntala en Equipo, la comunidad…» salía con un hueco antes de la coma y la
+   frase partida en tres renglones desiguales (el enlace era un botón de 40 px de alto en medio del texto); ahora el enlace
+   va dentro de la frase, subrayado */
+.ayu-pie .btn-texto:not(#c#c#c#c) { display: inline; min-height: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+/* (5.2) lo mismo en «Preguntas frecuentes» de FBE Esencial: «…desde tu suscripción, con el correo…» */
+.alta-faq-p p > .btn-texto:not(#c#c#c#c) { display: inline; min-height: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
