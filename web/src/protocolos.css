@@ -783,7 +783,7 @@
 .smb-pieza-txt:not(#n) { display: grid; gap: var(--esp-2); min-width: 0; }
 .smb-pieza-t:not(#n) { line-height: 1.2; }
 .smb-pieza-v:not(#n) { font-weight: 600; overflow-wrap: anywhere; }
-.smb-barra:not(#n) { align-self: end; display: block; height: var(--esp-4); border-radius: var(--r-pildora); background: linear-gradient(90deg, var(--morado) calc(var(--f, 0) * 100%), var(--hoja-3) 0); }
+.smb-barra:not(#n) { align-self: end; display: block; height: var(--esp-4); border-radius: var(--r-pildora); background: linear-gradient(var(--oklab,) 90deg, var(--morado) calc(var(--f, 0) * 100%), var(--hoja-3) 0); }
 .smb-pieza:not(#n)[data-completa] .smb-barra { background: var(--ok); }
 .smb-ok:not(#n) { position: absolute; top: var(--esp-8); right: var(--esp-8); display: grid; place-items: center; width: var(--esp-24); height: var(--esp-24); border-radius: 50%; background: var(--ok); color: var(--hoja); }
 .smb-compacta:not(#n) .smb-pieza { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; padding: var(--esp-8); }
