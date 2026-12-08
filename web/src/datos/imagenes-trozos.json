@@ -1397,5 +1397,221 @@
       "1080": "imagenes/tecnicas/tecnica-bajada-lenta-1080.8379ed1b.webp"
     },
     "color": "#402b74"
+  },
+  "protocolo-caminar-vivo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-vivo-240.bafa97f1.webp",
+      "480": "imagenes/protocolos/protocolo-caminar-vivo-480.7c380872.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-vivo-720.d99f7f48.webp"
+    },
+    "color": "#715976"
+  },
+  "protocolo-caminar-tranquilo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-tranquilo-240.6a1e828c.webp",
+      "480": "imagenes/protocolos/protocolo-caminar-tranquilo-480.63d4db67.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-tranquilo-720.e81471e1.webp"
+    },
+    "color": "#75577a"
+  },
+  "protocolo-caminar-talones": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-talones-240.6c10ba26.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-talones-720.862dbc1f.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-talones-1080.cfb201d3.webp"
+    },
+    "color": "#624567"
+  },
+  "protocolo-caminar-escaleras": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-escaleras-240.6e7e687c.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-escaleras-720.059c5321.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-escaleras-1080.b673874e.webp"
+    },
+    "color": "#694a6c"
+  },
+  "protocolo-caminar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-240.fafeb428.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-720.41f6d39b.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-1080.a933f444.webp"
+    },
+    "color": "#695368"
+  },
+  "protocolo-caminar-sentado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-sentado-240.13219adb.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-sentado-720.df911921.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-sentado-1080.bad85787.webp"
+    },
+    "color": "#6a4d71"
+  },
+  "protocolo-caminar-comida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-comida-240.7af5c09b.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-comida-720.96e0ccd8.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-comida-1080.d638c8a7.webp"
+    },
+    "color": "#694b71"
+  },
+  "consejo-clasico": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/consejo-clasico-240.abfa3e48.webp",
+      "720": "imagenes/protocolos/consejo-clasico-720.596e05cd.webp",
+      "1080": "imagenes/protocolos/consejo-clasico-1080.c62a08f1.webp"
+    },
+    "color": "#513860"
+  },
+  "beneficio-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-tarde-240.b51038cb.webp",
+      "720": "imagenes/protocolos/beneficio-tarde-720.22d87c24.webp",
+      "1080": "imagenes/protocolos/beneficio-tarde-1080.bc32b7bb.webp"
+    },
+    "color": "#583e67"
+  },
+  "beneficio-animo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-animo-240.8598f573.webp",
+      "720": "imagenes/protocolos/beneficio-animo-720.196d9a2a.webp",
+      "1080": "imagenes/protocolos/beneficio-animo-1080.1dba5a5a.webp"
+    },
+    "color": "#5f4275"
+  },
+  "beneficio-azucar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-azucar-240.dc6a932c.webp",
+      "720": "imagenes/protocolos/beneficio-azucar-720.6a31bb22.webp",
+      "1080": "imagenes/protocolos/beneficio-azucar-1080.4cca1cf2.webp"
+    },
+    "color": "#4c3566"
+  },
+  "beneficio-corazon": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-corazon-240.00e22639.webp",
+      "720": "imagenes/protocolos/beneficio-corazon-720.f1cd650c.webp",
+      "1080": "imagenes/protocolos/beneficio-corazon-1080.c68aa271.webp"
+    },
+    "color": "#4c3671"
+  },
+  "beneficio-sueno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-sueno-240.0754b94d.webp",
+      "720": "imagenes/protocolos/beneficio-sueno-720.06317c9e.webp",
+      "1080": "imagenes/protocolos/beneficio-sueno-1080.803d21fb.webp"
+    },
+    "color": "#46356f"
+  },
+  "beneficio-memoria": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-memoria-240.49e3cfa4.webp",
+      "720": "imagenes/protocolos/beneficio-memoria-720.fbbc7afd.webp",
+      "1080": "imagenes/protocolos/beneficio-memoria-1080.5ef76579.webp"
+    },
+    "color": "#443469"
+  },
+  "base-movilidad": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-movilidad-240.392db0b6.webp",
+      "480": "imagenes/protocolos/base-movilidad-480.9603e213.webp",
+      "720": "imagenes/protocolos/base-movilidad-720.70793d82.webp"
+    },
+    "color": "#362a5b"
+  },
+  "base-caminar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-caminar-240.447a5c39.webp",
+      "480": "imagenes/protocolos/base-caminar-480.979a97ff.webp",
+      "720": "imagenes/protocolos/base-caminar-720.e4cb6457.webp"
+    },
+    "color": "#372d58"
+  },
+  "base-cardio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-cardio-240.69ebafc6.webp",
+      "480": "imagenes/protocolos/base-cardio-480.d0ede003.webp",
+      "720": "imagenes/protocolos/base-cardio-720.3d48a324.webp"
+    },
+    "color": "#392b61"
+  },
+  "base-fuerza": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-fuerza-240.2cae2ec9.webp",
+      "480": "imagenes/protocolos/base-fuerza-480.b090fb00.webp",
+      "720": "imagenes/protocolos/base-fuerza-720.23122a2c.webp"
+    },
+    "color": "#36295f"
   }
 }

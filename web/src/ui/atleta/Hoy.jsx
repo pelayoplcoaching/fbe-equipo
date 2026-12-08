@@ -102,6 +102,8 @@ const OrdenarHoy = perezoso(() => import('./OrdenarHoy.jsx'), 'OrdenarHoy', { mi
 const HojaCuestionario = perezoso(() => import('./Cuestionario.jsx'), 'HojaCuestionario', { mientras: null });
 // (115) los protocolos FBE que tiene activados, para marcarlos (sin ninguno, nada)
 const TarjetaProtocolos = perezoso(() => import('../TarjetaProtocolos.jsx'), 'TarjetaProtocolos', { mientras: null });
+// (8/12/2026) los lunes, «Tu semana base» de la semana pasada en una línea (Movimiento y entrenamiento, en Protocolos)
+const LineaSemanaBase = perezoso(() => import('../SemanaBase.jsx'), 'LineaSemanaBase', { mientras: null });
 export const precargarHoy = [Hilo, HojaTarea, HojaBloque, OrdenarHoy, HojaCuestionario];
 
 // Minutos aproximados: cada serie ~40 s de trabajo más su descanso
@@ -268,6 +270,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
               {!propio && !porSuCuenta && !verBienvenida && atleta.estado !== 'baja' && <ConceptosHoy p={p} irA={irA} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
               {!verPasos && !verBienvenida && <TarjetaProtocolos irA={irA} />}
+              {!verPasos && !verBienvenida && !esperaEsencial && atleta.estado !== 'baja' && new Date(`${hoyISO()}T12:00:00Z`).getUTCDay() === 1 && <LineaSemanaBase irA={irA} salud={salud} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {!verPasos && !propio && hechos.datos?.sesion && <TarjetaNotificaciones />}
             </>

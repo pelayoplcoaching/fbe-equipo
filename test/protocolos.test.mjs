@@ -16,8 +16,9 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 12 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 12,
-    'de momento, doce (tres en Luz y nueve en Sueño); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 13 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '1 protocolo'
+    && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 13,
+    'de momento, trece (tres en Luz, nueve en Sueño y uno en Movimiento); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -47,7 +48,7 @@ console.log('\nCuándo se ve la pestaña');
   check(verProtocolos({ demo: false, hay: true }) === true && verProtocolos() === true, 'con un protocolo aprobado (ya lo hay), la ven todos');
   check(HAY_PROTOCOLOS === P.hayProtocolos(), 'el interruptor del arranque va a la par con el catálogo');
   const app = lee('web/src/ui/atleta/AtletaApp.jsx');
-  check(app.includes("['protocolos', 'Protocolos', 'sol']") && app.includes("(t !== 'protocolos' || protocolos)") && app.includes("{tab === 'protocolos' && <Protocolos />}"),
+  check(app.includes("['protocolos', 'Protocolos', 'sol']") && app.includes("(t !== 'protocolos' || protocolos)") && app.includes("{tab === 'protocolos' && <Protocolos salud={salud} />}"),
     'en la app: su pestaña (detrás de Aprende, en «Más» en el móvil), filtrada y con su pantalla');
 }
 

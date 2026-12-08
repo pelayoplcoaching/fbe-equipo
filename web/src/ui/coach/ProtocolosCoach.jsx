@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, useUnaVez } from '../comunes.jsx';
 import { fechaMadrid, fmtCorta } from '../../logica/fechas.js';
 import { leerProtocolos } from '../../datos/api-protocolos.js';
+import { useSemanaBase, PiezasSemanaBase, CabeceraSemanaBase } from '../SemanaBase.jsx';
 import { activosDe, estadoProtocolo, textoAviso, rachaDetalle, historialProtocolo, protocoloPorId, PROTOCOLOS, textoRecomendar, fechaCorta, DIAS_LARGOS, diaIso } from '../../logica/protocolos.js';
 
 // (mejoras) el tamaño y el color del icono, en el propio icono
@@ -57,6 +58,8 @@ export function ProtocolosCoach({ atleta }) {
           })}
         </ul></div>
       )}
+      {/* (8/12/2026) su semana base (Movimiento): fuerza, cardio, pasos y movilidad de esta semana, solo para mirar */}
+      <SemanaBaseCoach atleta={atleta} />
       {notas.length > 0 && (
         <div class="prot-coach-notas">
           <span class="mini secundario">Sus notas</span>
@@ -101,5 +104,19 @@ function HojaRecomendar({ atleta, activos, alCerrar, alHecho }) {
         {error && <div class="error" role="alert">{error}</div>}
       </div>
     </Hoja>
+  );
+}
+
+// (8/12/2026) «Su semana base»: las cuatro piezas de esta semana con lo que apunta (los pasos de Salud solo llegan si dio su
+// permiso de datos de salud). No cambia nada de su plan
+function SemanaBaseCoach({ atleta }) {
+  const base = useSemanaBase({ atletaId: atleta.id, salud: true });
+  if (!base.datos) return null;
+  return (
+    <div class="pila-s prot-coach-base">
+      <CabeceraSemanaBase base={base.datos} titulo="Su semana base" nivel={3} />
+      <PiezasSemanaBase base={base.datos} compacta />
+      <p class="mini terciario">Fuerza, cardio, pasos y movilidad de esta semana, con lo que apunta. Solo para mirar.</p>
+    </div>
   );
 }

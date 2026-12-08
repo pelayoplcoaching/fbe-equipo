@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,Pronto,Pronto,Pronto,Pronto'
-      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 2 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 4,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve) y Luz (tres), a todo el ancho, y las demás «Pronto», juntas al final');
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,1 protocolo,Pronto,Pronto,Pronto'
+      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 3 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 3,
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres) y Movimiento (uno), a todo el ancho, y las demás «Pronto», juntas al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -291,6 +291,43 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await revisar('la ficha, en oscuro');
     await p.emulateMedia({ colorScheme: 'light' });
 
+    // ---------------------------------------------------------------- (8/12/2026) Movimiento y entrenamiento: su entrada y el 13
+    await p.locator('.prot-volver').click();
+    await p.locator('.prot-tarjeta[data-seccion="movimiento"]').click();
+    const ent = p.locator('.mov-entrada');
+    await ent.waitFor();
+    await ent.locator('.smb-piezas').waitFor({ timeout: 15000 });
+    check(await ent.locator('.smb-pieza').count() === 4 && await ent.locator('.smb-pieza img').count() === 4 && /Tu fuerza la lleva tu plan/.test(await ent.locator('.mov-intro').textContent())
+      && /Tu semana base/.test(await ent.locator('.smb-panel').textContent()),
+      '(8/12) Movimiento: su entrada (no es un protocolo), con «Tu semana base» y sus cuatro piezas con su ilustración');
+    check(await ent.locator('.mov-ben').count() === 6 && await ent.locator('.mov-ben img').count() === 6 && await ent.locator('.mov-consejo').count() === 10
+      && await ent.locator('.mov-consejo[data-v="cambia"]').count() === 3 && await ent.locator('.prot-duda').count() === 7 && await ent.locator('.prot-escucha').count() === 6,
+      'lo que hace por ti (seis tarjetas), el consejo clásico (diez; tres cambian), siete preguntas y los seis vídeos');
+    await ent.locator('.mov-ben[data-ben="memoria"] > summary').click();
+    const abierta = await ent.locator('.mov-ben[data-ben="memoria"][open]').waitFor({ timeout: 5000 }).then(() => true, () => false);
+    check(abierta && /zona del cerebro/.test(await ent.locator('.mov-ben[data-ben="memoria"]').textContent()) && await ent.locator('.mov-ben[data-ben="memoria"] .mov-fuentes a').count() === 2,
+      'cada tarjeta se abre con su texto y sus fuentes');
+    await revisar('la entrada de Movimiento');
+    await ent.locator('.mov-consejo', { hasText: 'Tres días por semana' }).locator('.mov-concepto-b').click();
+    const hojaConcepto = p.locator('[role=dialog]').last();
+    await hojaConcepto.waitFor();
+    check(/concepto/.test(await hojaConcepto.innerHTML()), 'cada consejo abre su concepto de «Entrenar con cabeza»');
+    await revisar('un concepto desde el consejo clásico');
+    await p.keyboard.press('Escape');
+    await hojaConcepto.waitFor({ state: 'detached' });
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    await revisar('la entrada de Movimiento, en oscuro');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await p.locator('.prot-tarjeta[data-protocolo="caminar"]').click();
+    await p.getByRole('heading', { name: 'Caminar cada día', level: 1 }).waitFor();
+    const fichaM = p.locator('.prot-ficha');
+    check(/Evidencia sólida/.test(await fichaM.locator('.prot-sello').textContent()) && await fichaM.locator('.prot-pasos > li').count() === 5 && await fichaM.locator('.prot-duda').count() === 8
+      && await fichaM.locator('.prot-portada img').count() === 1 && await fichaM.locator('.prot-pasos img').count() === 5 && /Después de comer/.test(await fichaM.locator('.prot-chips-ficha').textContent()),
+      'el 13, «Caminar cada día»: sello sólida, después de comer, 5 pasos con sus ilustraciones (y la pareja de huellas) y 8 preguntas');
+    await revisar('la ficha de caminar cada día');
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
     await p.locator('nav.tabs .tab', { hasText: 'Atletas' }).first().click();
@@ -302,11 +339,14 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/Luz natural por la mañana/.test(await sec.textContent()) && /Sin recordatorio/.test(await sec.textContent()) && /1\/7/.test(await sec.textContent())
       && await sec.getByRole('button').count() === 1 && await sec.getByRole('button', { name: 'Recomendarle uno' }).count() === 1 && await sec.locator('.prot-coach-rejilla i').count() === 105,
       'el coach, en la ficha de Iván: su protocolo, su recordatorio, los días de esta semana y sus 5 semanas (solo para mirar; el único botón, recomendarle uno)');
+    await sec.locator('.prot-coach-base .smb-pieza').first().waitFor({ timeout: 10000 }).catch(() => {});
+    check(await sec.locator('.prot-coach-base .smb-pieza').count() === 4 && /Su semana base/.test(await sec.locator('.prot-coach-base').textContent()),
+      '(8/12) y «Su semana base»: fuerza, cardio, pasos y movilidad de esta semana, solo para mirar');
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 12 && await hojaRec.locator('.prot-coach-op:disabled').count() === 3 && /Ya lo tiene activado/.test(await hojaRec.textContent()),
-      '(23) recomendar: los doce protocolos, y los tres que ya tiene, sin poder mandarlos');
+    check(await hojaRec.locator('.prot-coach-op').count() === 13 && await hojaRec.locator('.prot-coach-op:disabled').count() === 3 && /Ya lo tiene activado/.test(await hojaRec.textContent()),
+      '(23) recomendar: los trece protocolos, y los tres que ya tiene, sin poder mandarlos');
     await revisar('recomendar un protocolo');
     await hojaRec.locator('.prot-coach-op:not(:disabled)', { hasText: 'Luz de día por la tarde' }).click();
     check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');

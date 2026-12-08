@@ -555,6 +555,59 @@ export const PROTOCOLOS = [
       ['Sack, N Engl J Med 2010', 'El jet lag en la consulta (revisión clínica)', '10.1056/NEJMcp0909838'],
     ],
   },
+  // (8/12/2026) El primero de Movimiento y entrenamiento (protocolo 13; aprobado por Pelayo: «Te doy visto bueno»). Las
+  // metas de pasos, las de la web (Paluch 2022); subir y bajar los talones sentado, solo como pregunta (un laboratorio)
+  {
+    id: 'caminar', seccion: 'movimiento', titulo: 'Caminar cada día', img: 'protocolo-caminar',
+    corto: 'Diez minutos de paseo tras comer',
+    frase: 'Cuenta tus pasos y suma paseos cortos a tu día: después de comer, entre ratos sentado y yendo a donde ya ibas. A paso vivo, además, cuenta como cardio.',
+    sello: 'solida', selloPor: 'Que más pasos al día se asocian con vivir más, y que caminar tras comer baja la subida del azúcar, está muy estudiado.',
+    recordatorio: { pregunta: '¿A qué hora comes?', defecto: '14:30', minutos: 30, nota: 'tras comer: tu paseo' },
+    // Sus ilustraciones (propuesta del 8/12/2026): la mesa tras comer (paso 2), la silla vacía (paso 3), las escaleras
+    // (paso 4), la pareja de huellas (paso 5) y los talones bajo la mesa (en la de reuniones y vuelos)
+    apoyo: {
+      pasos: { 1: 'protocolo-caminar-comida', 2: 'protocolo-caminar-sentado', 3: 'protocolo-caminar-escaleras',
+        4: [['protocolo-caminar-tranquilo', 'Paseo tranquilo · Suma salud'], ['protocolo-caminar-vivo', 'Paso vivo · Cuenta como cardio']] },
+      preguntas: { 5: 'protocolo-caminar-talones' },
+    },
+    pasos: [
+      'Mira cuántos pasos das ahora y sube poco a poco. Una buena meta: entre 8.000 y 10.000 al día si tienes menos de 60 años, y entre 6.000 y 8.000 si tienes 60 o más.',
+      'Después de la comida principal, camina 10-15 minutos. Mejor si sales en la primera media hora.',
+      'Si pasas mucho rato sentado, levántate cada 30-60 minutos y camina unos minutos.',
+      'Mete los pasos en lo que ya haces: las llamadas, andando; las escaleras en vez del ascensor; bájate una parada antes.',
+      'Cuando puedas, a paso vivo: unos 100 pasos por minuto (puedes hablar, pero no cantar). Así también cuenta como cardio.',
+    ],
+    porque: 'Caminar es el movimiento que más se puede repetir sin cansarte ni lesionarte. Cuantos más pasos das, menos riesgo de enfermedad del corazón, de diabetes, de demencia y de morir antes de tiempo, hasta un punto en que el beneficio se aplana: por eso no hacen falta 10.000. Y después de comer, los músculos que trabajan usan parte del azúcar que llega a la sangre, así que la subida es menor.',
+    preguntas: [
+      ['¿Tengo que llegar a 10.000?', 'No. Esa cifra nació de la publicidad de un podómetro, no de un estudio. El beneficio sube hasta unos 8.000-10.000 si tienes menos de 60 años y 6.000-8.000 si tienes más, y luego se aplana.'],
+      ['¿Y si no llego todos los días?', 'También cuenta: en un estudio, llegar a 8.000 solo uno o dos días a la semana ya se asoció con vivir más.'],
+      ['¿Caminar sustituye al cardio o a la fuerza?', 'A la fuerza, no: no mantiene el músculo. Al cardio, a paso vivo sí cuenta como moderado. Los pasos tranquilos suman salud, pero no te ponen en forma: es necesario, pero no basta.'],
+      ['¿En cinta o fuera?', 'Para los pasos, igual. Fuera, y mejor en un parque, tiene un extra: en un estudio, 90 minutos en la naturaleza bajaron las vueltas a los problemas más que en una calle con tráfico.'],
+      ['¿Nadar o la bici cuentan?', 'No dan pasos, pero sí son cardio: apúntalos como cardio.'],
+      ['¿Y en reuniones o vuelos largos?', 'Levántate cuando puedas. Si no puedes, sube y baja los talones sentado: un laboratorio ha visto que ayuda con el azúcar, pero no sustituye a caminar.'],
+      ['¿Una mesa para trabajar de pie?', 'Estar de pie no es caminar. Alterna, y levántate a andar de verdad cada rato. Si tienes una mesa con cinta para andar, cuenta como pasos.'],
+      ['¿Cuenta el paseo del perro o ir a comprar?', 'Sí: todo paso cuenta.'],
+    ],
+    consulta: 'Consulta antes si te duele la pierna al caminar y se te pasa al pararte (puede ser un problema de circulación), notas dolor en el pecho o te falta el aire más de lo normal al andar, o tienes una lesión reciente de pie, tobillo o rodilla, o una operación reciente.',
+    escuchar: [
+      ['Cuántos pasos necesitas de verdad (y por qué no son 10.000)', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=ld7J5pJd8Aw', 'video'],
+      ['4 cosas que hacer después de cada comida para bajar el azúcar', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=DY3y0rTOQqc', 'video'],
+    ],
+    fuentes: [
+      ['Paluch y cols., Lancet Public Health 2022', 'En 15 estudios (47.471 adultos), el riesgo de morir baja hasta unos 6.000-8.000 pasos con 60 o más y 8.000-10.000 con menos; después, se aplana (metaanálisis)', '10.1016/S2468-2667(21)00302-9'],
+      ['Ding y cols., Lancet Public Health 2025', '7.000 pasos frente a 2.000: un 47 % menos de mortalidad, un 38 % menos de demencia y un 22 % menos de síntomas depresivos (metaanálisis de 57 estudios)', '10.1016/S2468-2667(25)00164-1'],
+      ['Paluch y cols., JAMA Netw Open 2021', 'Con 7.000 pasos o más, entre un 50 y un 70 % menos de mortalidad en 11 años (2.110 adultos de 38-50 años)', '10.1001/jamanetworkopen.2021.24516'],
+      ['Inoue y cols., JAMA Netw Open 2023', 'Llegar a 8.000 pasos uno o dos días por semana ya se asoció con menos mortalidad (3.101 adultos)', '10.1001/jamanetworkopen.2023.5174'],
+      ['Del Pozo Cruz y cols., JAMA Neurol 2022', 'Unos 9.800 pasos al día, la mitad de riesgo de demencia; con 3.800, un 25 % menos (78.430 adultos)', '10.1001/jamaneurol.2022.2672'],
+      ['Master y cols., Nat Med 2022', 'Unos 8.200 pasos al día, menos obesidad, apnea del sueño, reflujo y depresión (6.042 personas)', '10.1038/s41591-022-02012-w'],
+      ['Buffey y cols., Sports Med 2022', 'Caminar un poco tras comer baja la glucosa más que estar sentado o de pie (metaanálisis)', '10.1007/s40279-022-01649-4'],
+      ['Engeroff y cols., Sports Med 2023', 'El ejercicio después de comer baja la subida del azúcar (metaanálisis)', '10.1007/s40279-022-01808-7'],
+      ['Duran y cols., Med Sci Sports Exerc 2023', '5 minutos andando cada 30 minutos fue lo que más bajó el azúcar y la tensión de cinco pautas (11 personas)', 'pmid:36728338'],
+      ['Hamilton y cols., iScience 2022', 'Subir y bajar los talones sentado bajó la subida del azúcar (un solo laboratorio, pocos voluntarios)', '10.1016/j.isci.2022.104869'],
+      ['Tudor-Locke y cols., Br J Sports Med 2018', 'Unos 100 pasos por minuto es intensidad moderada en adultos', '10.1136/bjsports-2017-097628'],
+      ['Bratman y cols., Proc Natl Acad Sci U S A 2015', '90 minutos en un parque bajaron las vueltas a los problemas frente a una calle con tráfico (38 personas)', '10.1073/pnas.1510459112'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -900,7 +953,7 @@ export function animoRacha(n) {
 export const minutosLectura = (p) => Math.max(1, Math.round([p.frase, ...p.pasos, p.porque, ...p.preguntas.flat(), p.consulta].join(' ').split(/\s+/).length / 200));
 // (110, 111) Los de luz llevan su esquema del día; cada uno, su cifra destacada (de sus fuentes)
 // (73) El momento del día de cada protocolo y (72) cuánto lleva: en el catálogo (momento, dura)
-export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por la tarde', 'sol'], noche: ['Por la noche', 'luna'] };
+export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por la tarde', 'sol'], noche: ['Por la noche', 'luna'], comida: ['Después de comer', 'receta'] };
 // (68) La evidencia en tres rayas
 export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
 // Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
@@ -934,6 +987,8 @@ const EXTRA = {
   'alcohol-sueno': { momento: 'tarde', dura: 'Cuanto antes, mejor', cifra: ['24 %', 'En 4.098 trabajadores con pulsómetro, una cantidad moderada de alcohol bajó un 24 % la recuperación de las primeras horas de sueño; con poco, un 9 %.', 'Pietilä 2018'] },
   'movil-fuera': { momento: 'noche', dura: '1 h sin pantallas', cifra: ['30 min', 'En un ensayo con 38 jóvenes, dejar el móvil solo media hora antes de dormir, durante cuatro semanas, adelantó el dormirse y alargó el sueño.', 'He 2020'] },
   'jet-lag': { momento: 'manana', dura: '3 días antes', cifra: ['2 h', 'Adelantar el horario una hora al día durante tres días, con luz fuerte al despertar, movió el reloj unas 2 horas antes de salir.', 'Burgess 2003'] },
+  // (8/12/2026) el primero de Movimiento
+  caminar: { momento: 'comida', dura: '10-15 minutos', cifra: ['7.000', 'Frente a 2.000 pasos al día, 7.000 se asociaron con un 47 % menos de mortalidad.', 'Ding 2025, 57 estudios'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello

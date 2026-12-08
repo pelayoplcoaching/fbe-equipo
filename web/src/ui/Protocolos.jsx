@@ -17,6 +17,8 @@ import { Imagen, hayImagen } from './Imagen.jsx';
 import { useApp, useCarga, CabeceraGrande, Icono, Hoja, useUnaVez, descargar as descargarArchivo } from './comunes.jsx';
 import { useProtocolos, marcarConCola } from './TarjetaProtocolos.jsx';
 import { tomarProtocolo, alPedirProtocolo } from './protocolos-ir.js';
+// (8/12/2026) la entrada de Movimiento y entrenamiento y los pasos de la semana en la ficha de «Caminar cada día»
+import { EntradaMovimiento, PasosDeLaSemana } from './MovimientoEntrada.jsx';
 import { useAtras } from './atras.js';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
@@ -81,6 +83,7 @@ function useCuenta(v) {
 // (73) El momento del día, dibujado: el sol saliendo, el sol bajando o la luna
 function IcoMomento({ m, t = 14 }) {
   if (m === 'noche') return <Icono n="luna" style={ico(t)} />;
+  if (m === 'comida') return <Icono n="receta" style={ico(t)} />;
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style={ico(t)}>
       <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v3M5.2 9.2l1.6 1.6M18.8 9.2l-1.6 1.6" />
@@ -89,13 +92,21 @@ function IcoMomento({ m, t = 14 }) {
   );
 }
 
-export function Protocolos() {
+// Adónde ir con lo que se pidió desde fuera: un protocolo (su id) o una sección («seccion:<id>», la línea de los lunes de Hoy)
+function vistaDe(id) {
+  if (/^seccion:/.test(id || '')) { const s = SECCIONES_PROTOCOLOS.find((x) => x.id === id.slice(8)); return s ? { seccion: s.id, protocolo: null } : null; }
+  const p = id && protocoloPorId(id);
+  return p ? { seccion: p.seccion, protocolo: p.id } : null;
+}
+
+// salud: si tiene el permiso de datos de salud (para los pasos de Salud en la semana base de Movimiento)
+export function Protocolos({ salud = false }) {
   const datos = useProtocolos();
-  const [vista, setVista] = useState(() => { const id = tomarProtocolo(); const p = id && protocoloPorId(id); return p ? { seccion: p.seccion, protocolo: p.id } : { seccion: null, protocolo: null }; });
+  const [vista, setVista] = useState(() => vistaDe(tomarProtocolo()) || { seccion: null, protocolo: null });
   const [dir, setDir] = useState(null);
   const ir = (v, d = 'adelante') => conTransicion(() => { setDir(d); setVista(v); arriba(); });
   // (24) un enlace directo (#protocolo/<id>) con la pantalla ya abierta
-  useEffect(() => alPedirProtocolo((id) => { const p = protocoloPorId(id); if (p) ir({ seccion: p.seccion, protocolo: p.id }); }), []);
+  useEffect(() => alPedirProtocolo((id) => { const v = vistaDe(id); if (v) ir(v); }), []);
   const sec = SECCIONES_PROTOCOLOS.find((s) => s.id === vista.seccion) || null;
   const p = vista.protocolo ? protocoloPorId(vista.protocolo) : null;
   // (F11) «atrás» (el gesto o el botón del móvil): de la ficha a su sección y de la sección a todas
@@ -118,8 +129,8 @@ export function Protocolos() {
         </div>
       </CabeceraGrande>
       <div class="prot-cuerpo" data-dir={dir || undefined} key={`${vista.seccion}|${vista.protocolo}`} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setDir(null); }}>
-        {p ? <Ficha key={p.id} p={p} datos={datos} cielo={cielo} alVolver={() => aSeccion(p.seccion)} alIr={(id, d) => ir({ seccion: protocoloPorId(id).seccion, protocolo: id }, d)} />
-          : sec ? <Seccion sec={sec} datos={datos} alAbrir={(id) => ir({ seccion: sec.id, protocolo: id })} alVolver={aTodos} />
+        {p ? <Ficha key={p.id} p={p} datos={datos} cielo={cielo} salud={salud} alVolver={() => aSeccion(p.seccion)} alIr={(id, d) => ir({ seccion: protocoloPorId(id).seccion, protocolo: id }, d)} />
+          : sec ? <Seccion sec={sec} datos={datos} salud={salud} alAbrir={(id) => ir({ seccion: sec.id, protocolo: id })} alVolver={aTodos} />
             : <Portada datos={datos} cielo={cielo} ir={ir} />}
       </div>
     </div>
@@ -315,12 +326,12 @@ function Anillos({ datos, activos, hoy, semana }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------- Sección
-function Seccion({ sec, datos, alAbrir, alVolver }) {
+function Seccion({ sec, datos, salud = false, alAbrir, alVolver }) {
   const lista = protocolosDe(sec.id);
   const hoy = fechaMadrid();
   const vistos = protocolosVistos();
   const [hoja, setHoja] = useState(null);
-  const { aviso } = useApp();
+  const { aviso, atleta } = useApp();
   const activosIds = new Set(activosDe(datos.datos).map((x) => x.protocolo.id));
   const act = lista.filter((x) => activosIds.has(x.id));
   const resto = lista.filter((x) => !activosIds.has(x.id));
@@ -334,22 +345,32 @@ function Seccion({ sec, datos, alAbrir, alVolver }) {
       {/* (65) la cabecera de la sección, con su título sobre la ilustración */}
       <figure class="prot-portada prot-portada-seccion" data-sec={sec.id}><Imagen id={sec.img} clase="prot-img" tamanos="(min-width: 720px) 640px, 100vw" prioridad />
         <figcaption class="prot-portada-cap" aria-hidden="true"><span class="prot-sec-ico" data-sec={sec.id}><Icono n={ICONO_SECCION[sec.id] || 'sol'} style={ico(16)} /></span><strong>{sec.titulo}</strong></figcaption></figure>
-      {lista.length ? (
-        <>
-          {/* (66) cuántos tienes activados aquí */}
-          {act.length > 0 && <p class="mini secundario prot-cuantos"><Icono n="hecho" style={ico(14, 'ok')} /> {`${act.length} de ${lista.length} activados en esta sección`}</p>}
-          {/* (77) primero los activados y debajo «Para probar» */}
-          {act.length > 0 && <ul class="prot-lista prot-lista-larga">{act.map((x, i) => fila(x, i))}</ul>}
-          {act.length > 0 && resto.length > 0 && <h2 class="etq prot-h-bloque">Para probar</h2>}
-          {resto.length > 0 && <ul class="prot-lista prot-lista-larga">{resto.map((x, i) => fila(x, i + act.length))}</ul>}
-        </>
-      ) : (
-        <div class="panel prot-pronto">
-          <span class="prot-pronto-img"><Imagen id={IMG_PRONTO} clase="prot-img" tamanos="(min-width: 720px) 420px, 80vw" /></span>
-          <p class="prot-pronto-titulo"><strong>Pronto</strong></p>
-          <p class="secundario">Aquí irán los protocolos de esta sección, revisados con la evidencia y listos para activar.</p>
-        </div>
-      )}
+      {(() => {
+        const protocolos = lista.length ? (
+          <>
+            {/* (66) cuántos tienes activados aquí */}
+            {act.length > 0 && <p class="mini secundario prot-cuantos"><Icono n="hecho" style={ico(14, 'ok')} /> {`${act.length} de ${lista.length} activados en esta sección`}</p>}
+            {/* (77) primero los activados y debajo «Para probar» */}
+            {act.length > 0 && <ul class="prot-lista prot-lista-larga">{act.map((x, i) => fila(x, i))}</ul>}
+            {act.length > 0 && resto.length > 0 && <h2 class="etq prot-h-bloque">Para probar</h2>}
+            {resto.length > 0 && <ul class="prot-lista prot-lista-larga">{resto.map((x, i) => fila(x, i + act.length))}</ul>}
+          </>
+        ) : (
+          <div class="panel prot-pronto">
+            <span class="prot-pronto-img"><Imagen id={IMG_PRONTO} clase="prot-img" tamanos="(min-width: 720px) 420px, 80vw" /></span>
+            <p class="prot-pronto-titulo"><strong>Pronto</strong></p>
+            <p class="secundario">Aquí irán los protocolos de esta sección, revisados con la evidencia y listos para activar.</p>
+          </div>
+        );
+        // (8/12/2026) Movimiento y entrenamiento: su entrada (no es un protocolo), con sus protocolos justo después de «Tu semana base»
+        if (sec.id !== 'movimiento') return protocolos;
+        return (
+          <EntradaMovimiento salud={salud} esencial={!!atleta && esPorSuCuenta(atleta)}>
+            {lista.length > 0 && <h2 class="etq prot-h-bloque mov-h-protocolos">Protocolos para activar</h2>}
+            {protocolos}
+          </EntradaMovimiento>
+        );
+      })()}
       {hoja && <HojaActivar p={hoja} datos={datos.datos} alCerrar={() => setHoja(null)} alHecho={async (txt) => { setHoja(null); await datos.recargar(true); aviso(txt); }} />}
     </div>
   );
@@ -405,7 +426,7 @@ function Rayas({ s }) {
 const PARTES = [['prot-como', 'Cómo hacerlo'], ['prot-porque', 'Por qué'], ['prot-preguntas', 'Preguntas'], ['prot-escuchar', 'Para escuchar'], ['prot-fuentes-t', 'Fuentes']];
 const saltar = (id) => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView?.({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }); el.focus?.({ preventScroll: true }); };
 
-function Ficha({ p, datos, cielo, alVolver, alIr }) {
+function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
   const { backend, aviso, atleta, api, propio } = useApp();
   const [hoja, setHoja] = useState(null);   // 'activar' | 'cambiar' | { cambiarPor } | 'pausa' | 'nota' | 'calendario' | { zoom }
   const [ocupado, una] = useUnaVez();
@@ -574,6 +595,8 @@ function Ficha({ p, datos, cielo, alVolver, alIr }) {
         <span class="mini terciario prot-lee"><Icono n="documento" style={ico(14)} /> {`Se lee en ${minutosLectura(p)} min`}</span>
       </div>
       <p class="prot-entrada">{p.frase}</p>
+      {/* (8/12/2026) en «Caminar cada día», tus pasos de esta semana frente a tu meta */}
+      {p.id === 'caminar' && conDatos && <PasosDeLaSemana salud={salud} />}
       {/* (82) el sello con su medidor y qué significa cada uno */}
       <div class="prot-sello">
         <span class="prot-sello-fila"><span class={`chip ${tono} prot-chip`}><Icono n={ICONO_SELLO[p.sello]} style={ico(14)} /> {nombre} <Rayas s={p.sello} /></span><span class="mini terciario">{p.selloPor}</span></span>
