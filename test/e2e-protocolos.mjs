@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,1 protocolo,Pronto,Pronto,Pronto'
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,4 protocolos,Pronto,Pronto,Pronto'
       && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 3 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 3,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres) y Movimiento (uno), a todo el ancho, y las demás «Pronto», juntas al final');
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -327,6 +327,41 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       'el 13, «Caminar cada día»: sello sólida, después de comer, 5 pasos con sus ilustraciones (y la pareja de huellas) y 8 preguntas');
     await revisar('la ficha de caminar cada día');
     await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    // (8/12/2026) el 14, la fuerza: Iván ya la lleva programada, así que la ficha es para leer
+    await p.locator('.prot-tarjeta[data-protocolo="fuerza"]').click();
+    await p.getByRole('heading', { name: 'Fuerza bien hecha', level: 1 }).waitFor();
+    check(/Tu entrenamiento ya lo llevas programado/.test(await fichaM.locator('.prot-solo-lee').textContent()) && await fichaM.getByRole('button', { name: 'Activar', exact: true }).count() === 0
+      && await fichaM.locator('.prot-portada img').count() === 1 && await fichaM.locator('.prot-pasos img').count() === 4,
+      '(8/12) el 14, «Fuerza bien hecha»: con su entrenamiento programado, solo para leer (sin «Activar»), con su portada y sus cuatro pasos ilustrados');
+    await revisar('la ficha de la fuerza, para leer');
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    // el 15, el cardio: la tira de cómo hablas en cada una
+    await p.locator('.prot-tarjeta[data-protocolo="cardio"]').click();
+    await p.getByRole('heading', { name: 'Cardio en tres tiempos', level: 1 }).waitFor();
+    check(await fichaM.locator('.prot-cielo li img').count() === 3 && /Cómo hablas en cada una/.test(await fichaM.locator('.prot-cielo').getAttribute('aria-label')),
+      'el 15, «Cardio en tres tiempos»: la tira de suave, media e intensa, con sus tres ilustraciones');
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    // el 16, la movilidad: «Hazlo conmigo»
+    await p.locator('.prot-tarjeta[data-protocolo="movilidad"]').click();
+    await p.getByRole('heading', { name: 'Diez minutos de movilidad', level: 1 }).waitFor();
+    check(await fichaM.locator('.prot-pasos img').count() === 5, 'el 16, «Diez minutos de movilidad»: sus cinco pasos ilustrados');
+    await fichaM.getByRole('button', { name: /Hazlo conmigo · \d+ min/ }).click();
+    const hojaHc = p.getByRole('dialog', { name: 'Hazlo conmigo' });
+    await hojaHc.waitFor();
+    check(await hojaHc.locator('.prot-hc-lista li').count() === 4, '«Hazlo conmigo»: los cuatro movimientos, con sus tandas');
+    await revisar('hazlo conmigo, antes de empezar');
+    await hojaHc.getByRole('button', { name: 'Empezar' }).click();
+    await hojaHc.locator('.prot-hc-cuenta').waitFor();
+    check(await hojaHc.locator('.prot-hc-punto').count() === 12 && await hojaHc.locator('img.prot-hc-img').count() === 1 && /Colócate/.test(await hojaHc.locator('.prot-hc-que').textContent()),
+      'en marcha: doce tandas, la ilustración del movimiento y primero «Colócate»');
+    await hojaHc.getByRole('button', { name: 'Pausa' }).click();
+    check(await hojaHc.getByRole('button', { name: 'Seguir' }).getAttribute('aria-pressed') === 'true', 'se puede pausar');
+    await hojaHc.getByRole('button', { name: 'Saltar esta tanda' }).click();
+    check(await hojaHc.locator('.prot-hc-punto').nth(1).getAttribute('data-ahora') === '', 'y saltar a la tanda siguiente');
+    await revisar('hazlo conmigo, en marcha');
+    await p.keyboard.press('Escape');
+    await hojaHc.waitFor({ state: 'detached' });
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
 
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
@@ -345,8 +380,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 13 && await hojaRec.locator('.prot-coach-op:disabled').count() === 3 && /Ya lo tiene activado/.test(await hojaRec.textContent()),
-      '(23) recomendar: los trece protocolos, y los tres que ya tiene, sin poder mandarlos');
+    check(await hojaRec.locator('.prot-coach-op').count() === 16 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+      && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
+      '(23) recomendar: los dieciséis protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');
     await hojaRec.locator('.prot-coach-op:not(:disabled)', { hasText: 'Luz de día por la tarde' }).click();
     check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');
@@ -377,6 +413,29 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/hecho por hoy/i.test(await tarjetaYo.textContent()), 'y lo marca, y en su Hoy le sale su tarjeta (con todo hecho, en una línea)');
     await tarjetaYo.scrollIntoViewIfNeeded();
     await revisar('el coach, en su modo atleta');
+    // (8/12/2026, 128) el cardio por su cuenta: cuál y cuántos minutos, y su semana (meta, 3)
+    await irASeccion(p, 'Protocolos');
+    await p.locator('.prot-tarjeta[data-seccion="movimiento"]').click();
+    await p.locator('.prot-tarjeta[data-protocolo="cardio"]').click();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Activar', exact: true }).click();
+    const hojaCa = p.getByRole('dialog', { name: 'Activar: Cardio en tres tiempos' });
+    await hojaCa.getByRole('button', { name: 'Activar', exact: true }).click();
+    check(await toast('Activado'), '(8/12) activa el cardio');
+    await hojaCa.waitFor({ state: 'detached' });
+    check(/de 3 esta semana/.test(await p.locator('.prot-semanal').textContent()), 'el cardio va por semanas: «0 de 3 esta semana»');
+    await p.locator('.prot-estado').getByRole('button', { name: 'Marcar hecho hoy' }).click();
+    const hojaCm = p.getByRole('dialog', { name: 'Tu cardio de hoy' });
+    await hojaCm.waitFor();
+    await revisar('el cardio de hoy');
+    await hojaCm.locator('.prot-cardio-tipo[data-t="intensa"]').click();
+    check(await hojaCm.locator('.prot-min-campo').inputValue() === '30' && /cuenta doble/.test(await hojaCm.textContent()), 'al marcarlo, cuál ha sido (intensa: 30 min de partida, y cuenta doble)');
+    await hojaCm.getByRole('button', { name: '5 minutos menos' }).click();
+    await hojaCm.getByRole('button', { name: 'Guardar' }).click();
+    check(await toast('Guardado: intensa, 25 min'), 'lo guarda con sus minutos');
+    await hojaCm.waitFor({ state: 'detached' });
+    check(/Intensa · 25 min/.test(await p.locator('.prot-cardio-hoy').textContent()) && (await p.locator('.prot-semanal-n').textContent()).startsWith('1'),
+      'y lo ve en la ficha: hoy, intensa, 25 min; 1 de 3 esta semana');
+    await revisar('el cardio marcado');
   } finally {
     check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
     await ctx.close();

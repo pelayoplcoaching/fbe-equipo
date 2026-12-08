@@ -782,7 +782,7 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
           </li>
         ))}</ol>
         {/* (8/12/2026) la movilidad, guiada */}
-        {p.id === 'movilidad' && <button type="button" class="btn btn-primario prot-guia-b" onClick={() => setHoja('guia')}><Icono n="play" /> {`Hazlo conmigo · ${minutosGuiada()} min`}</button>}
+        {p.id === 'movilidad' && <button type="button" class="btn btn-primario prot-hc-b" onClick={() => setHoja('guia')}><Icono n="play" /> {`Hazlo conmigo · ${minutosGuiada()} min`}</button>}
       </section>
       <section class="pila-s prot-parte prot-parte-porque">
         <h2 class="etq prot-h" id="prot-porque" tabIndex={-1}><Icono n="enfoque" style={ico(16, 'morado')} /> Por qué funciona</h2>

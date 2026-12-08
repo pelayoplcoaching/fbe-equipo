@@ -52,37 +52,37 @@ export function MovilidadGuiada({ puedeMarcar = false, alMarcar, alCerrar }) {
   const hechas = fase === 'fin' ? total : k;
   return (
     <Hoja titulo="Hazlo conmigo" alCerrar={() => { callar(); alCerrar(); }}>
-      <div class="pila prot-guia" data-fase={fase}>
+      <div class="pila prot-hc" data-fase={fase}>
         {fase === 'listo' && (
           <>
             <p class="peq">{`Los cuatro movimientos, uno tras otro, con su tiempo: unos ${minutosGuiada()} minutos. Entre tanda y tanda tienes ${PAUSA_GUIADA} segundos para colocarte.`}</p>
-            <ol class="prot-guia-lista">{MOVILIDAD_GUIADA.map((x) => <li key={x.paso}><strong class="peq">{x.titulo}</strong><span class="mini secundario">{x.tandas.length} × {x.tandas[0][1]} s</span></li>)}</ol>
+            <ol class="prot-hc-lista">{MOVILIDAD_GUIADA.map((x) => <li key={x.paso}><strong class="peq">{x.titulo}</strong><span class="mini secundario">{x.tandas.length} × {x.tandas[0][1]} s</span></li>)}</ol>
             <label class="prot-casilla"><input type="checkbox" checked={voz} onChange={(e) => setVoz(e.currentTarget.checked)} /> Que me lo diga en voz alta</label>
             <div class="prot-hoja-pie"><button type="button" class="btn btn-primario btn-grande" onClick={empezar}><Icono n="play" /> Empezar</button></div>
           </>
         )}
         {(fase === 'colocate' || fase === 'tanda') && m && (
           <>
-            <div class="prot-guia-puntos" role="progressbar" aria-label="Tandas" aria-valuemin="0" aria-valuemax={total} aria-valuenow={hechas}>
-              {tandas.map((x, i) => <span key={i} class="prot-guia-punto" data-hecho={i < k ? '' : undefined} data-ahora={i === k ? '' : undefined} aria-hidden="true" />)}
+            <div class="prot-hc-puntos" role="progressbar" aria-label="Tandas" aria-valuemin="0" aria-valuemax={total} aria-valuenow={hechas}>
+              {tandas.map((x, i) => <span key={i} class="prot-hc-punto" data-hecho={i < k ? '' : undefined} data-ahora={i === k ? '' : undefined} aria-hidden="true" />)}
             </div>
-            {hayImagen(m.img) && <Imagen id={m.img} clase="prot-img prot-guia-img" tamanos="(min-width: 720px) 480px, 90vw" />}
-            <div class="pila-xs prot-guia-txt">
+            {hayImagen(m.img) && <Imagen id={m.img} clase="prot-img prot-hc-img" tamanos="(min-width: 720px) 480px, 90vw" />}
+            <div class="pila-xs prot-hc-txt">
               <span class="mini secundario">{`${t.mov + 1} de ${MOVILIDAD_GUIADA.length} · ${m.titulo}`}</span>
-              <strong class="prot-guia-que" aria-live="polite">{fase === 'colocate' ? `Colócate: ${t.texto.toLowerCase()}` : t.texto}</strong>
+              <strong class="prot-hc-que" aria-live="polite">{fase === 'colocate' ? `Colócate: ${t.texto.toLowerCase()}` : t.texto}</strong>
               <p class="peq secundario">{m.pista}</p>
             </div>
-            <span class="prot-guia-cuenta num" data-fase={fase} style={`--f:${fase === 'tanda' ? resta / t.s : resta / PAUSA_GUIADA}`} aria-label={`${resta} segundos`}>{resta}</span>
-            <div class="prot-guia-botones">
+            <span class="prot-hc-cuenta num" data-fase={fase} style={`--f:${fase === 'tanda' ? resta / t.s : resta / PAUSA_GUIADA}`} role="timer" aria-label={`${resta} segundos`}>{resta}</span>
+            <div class="prot-hc-botones">
               <button type="button" class="prot-redondo" aria-label="La tanda de antes" disabled={k === 0} onClick={() => ir(-1)}><Icono n="atras" style={ico(18)} /></button>
-              <button type="button" class="btn btn-primario prot-guia-pausa" aria-pressed={parado ? 'true' : 'false'} onClick={alternar}><Icono n={parado ? 'play' : 'pausa'} /> {parado ? 'Seguir' : 'Pausa'}</button>
+              <button type="button" class="btn btn-primario prot-hc-pausa" aria-pressed={parado ? 'true' : 'false'} onClick={alternar}><Icono n={parado ? 'play' : 'pausa'} /> {parado ? 'Seguir' : 'Pausa'}</button>
               <button type="button" class="prot-redondo" aria-label="Saltar esta tanda" disabled={k >= total - 1} onClick={() => ir(1)}><Icono n="derecha" style={ico(18)} /></button>
             </div>
           </>
         )}
         {fase === 'fin' && (
           <>
-            <span class="prot-guia-sello" aria-hidden="true"><Icono n="hecho" style={ico(32)} /></span>
+            <span class="prot-hc-sello" aria-hidden="true"><Icono n="hecho" style={ico(32)} /></span>
             <strong>Hecho: diez minutos de movilidad</strong>
             {puedeMarcar && !marcado
               ? <div class="prot-hoja-pie"><button type="button" class="btn btn-primario btn-grande" onClick={marcar}><Icono n="hecho" /> Marcar hecho hoy</button></div>

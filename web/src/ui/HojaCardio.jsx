@@ -34,14 +34,15 @@ export function HojaCardio({ fecha, hoy, actual = null, alCerrar, alGuardar }) {
             </button>
           ))}
         </div>
-        <label class="pila-xs"><span class="peq">¿Cuántos minutos?</span>
+        {/* (un div, no un label: dentro hay dos botones y el label se iría al primero) */}
+        <div class="pila-xs"><span class="peq" id="prot-min-et">¿Cuántos minutos?</span>
           <span class="prot-min">
             <button type="button" class="prot-min-b" aria-label="5 minutos menos" onClick={() => cambiar(-5)}><Icono n="menos" style={ico(18)} /></button>
-            <input type="number" class="prot-min-campo num" inputMode="numeric" min="1" max="300" step="1" value={min ?? ''} aria-invalid={min != null && !minOk ? 'true' : undefined}
+            <input type="number" class="prot-min-campo num" aria-labelledby="prot-min-et" inputMode="numeric" min="1" max="300" step="1" value={min ?? ''} aria-invalid={min != null && !minOk ? 'true' : undefined}
               onInput={(e) => setMin(e.currentTarget.value === '' ? null : Number(e.currentTarget.value))} />
             <button type="button" class="prot-min-b" aria-label="5 minutos más" onClick={() => cambiar(5)}><Icono n="mas" style={ico(18)} /></button>
           </span>
-        </label>
+        </div>
         <p class="mini secundario">{tipo === 'intensa' ? 'La intensa cuenta doble en tu semana base, como en la OMS.' : 'Suma en la pieza «Cardio» de tu semana base.'}</p>
         {error && <div class="error" role="alert">{error}</div>}
         <div class="prot-hoja-pie"><button type="submit" class="btn btn-primario btn-grande" disabled={ocupado}>Guardar</button></div>
