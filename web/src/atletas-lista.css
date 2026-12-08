@@ -11,7 +11,9 @@
 .btn-icono-texto { min-width: 36px; padding-left: var(--esp-8); padding-right: var(--esp-8); }
 .btn-icono-texto svg { width: var(--ico-16); height: var(--ico-16); }
 @media (min-width: 900px) {
-  .panel-herramientas { grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); align-items: center; }
+  /* (8/12/2026, belleza) el buscador arriba, a la altura de la primera fila de botones (centrado, con los botones en
+     tres filas, quedaba suelto a media altura) */
+  .panel-herramientas { grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); align-items: start; }
 }
 
 .vistas-chips { margin-top: var(--esp-2); }

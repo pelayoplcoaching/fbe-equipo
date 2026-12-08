@@ -9,6 +9,8 @@ import { pesoNum, pesoTxt, difVista, etiquetaPeso } from '../logica/unidades.js'
 const ICONO_TIPO = { fuerza: 'hoy', peso: 'bascula', carrera: 'pasos', libre: 'diana' };
 
 // Un objetivo en Progreso (atleta) o en la ficha (coach). Si está enlazado a un ejercicio, el progreso es automático.
+// (8/12/2026, belleza) La cifra y su unidad, en la misma línea («62,5 kg», no «62,5» arriba y «kg» abajo)
+const sinCortarCifras = (t) => String(t || '').replace(/(\d) (kg|km|min|reps?|repeticiones|cm|%)(?![\p{L}])/gu, '$1\u00a0$2');
 export function TarjetaObjetivo({ o, esCoach = false }) {
   const sinCoach = useSinCoach();
   const a = o.auto;
@@ -29,7 +31,7 @@ export function TarjetaObjetivo({ o, esCoach = false }) {
   return (
     <li class={`panel-pad pila-s objetivo ${a || w ? 'auto' : ''}`} data-tipo={tipo}>
       <div class="separa">
-        <strong class="objetivo-titulo"><span class="objetivo-ico" aria-hidden="true"><Icono n={ICONO_TIPO[tipo] || 'diana'} /></span>{o.titulo}</strong>
+        <strong class="objetivo-titulo"><span class="objetivo-ico" aria-hidden="true"><Icono n={ICONO_TIPO[tipo] || 'diana'} /></span>{sinCortarCifras(o.titulo)}</strong>
         <span class={`chip ${conseguido ? 'ok' : o.estado === 'en_curso' ? 'morado' : ''}`}>
           {a?.conseguido ? `Conseguido el ${fmtCorta(a.conseguido.fecha)}` : NOMBRE_ESTADO_OBJETIVO[o.estado]}
         </span>

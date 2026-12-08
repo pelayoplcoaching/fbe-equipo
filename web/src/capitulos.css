@@ -1081,3 +1081,28 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 @media (min-width: 600px) {
   .carga-sug-kg:not(#c#c#c#c) { display: flex; justify-content: flex-end; align-items: baseline; column-gap: var(--esp-6); }
 }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (7/12/2026) · Bloque 4: Periodización, Nutrición y FBE Esencial (entrada, Tu rutina, ayuda)
+   ====================================================================================================================== */
+/* (E.1) «Los avisos» de FBE Esencial (la bienvenida, la tarjeta de Hoy «No te está llegando ningún aviso», su hoja y la
+   espera): el título y el texto van a la izquierda y la nota de la demo y el botón de «Avisarme por correo» iban
+   centrados; ahora todo a la izquierda, en la misma línea */
+.alta-avisos:not(#c#c#c#c) { justify-items: start; text-align: start; }
+/* (14.1) Recetas, en el móvil: el índice de letras de la derecha (Des, Com, Cen…) tapaba «3 recetas» y la esquina de las
+   tarjetas; ahora las secciones le dejan sitio, como en Aprende */
+@media (max-width: 760px) { .recetario-equipo:has(> .ind-raiz) > .seccion:not(#c#c#c#c) { padding-right: var(--esp-32); } }
+/* (13.1) Tu bloque entero, «Tus ejercicios principales»: la última carga («S4: 57,5 kg») se partía en dos líneas, con el
+   «kg» solo debajo, cuando el nombre del ejercicio era largo; ahora va entera y el nombre se reparte su sitio */
+.grafica-bloque > .separa > .num:not(#c#c#c#c) { white-space: nowrap; flex: none; }
+.grafica-bloque > .separa > strong:not(#c#c#c#c) { min-width: 0; }
+/* (E.2) Hoy de FBE Esencial antes de empezar, en la tarjeta grande de la espera: «Para hoy:» iba en la tinta oscura sobre
+   el fondo de noche y no se leía; ahora del mismo color claro que el resto de la frase, en negrita */
+.hero-dia .alta-consejo strong:not(#c#c#c#c) { color: inherit; }
+
+/* ======================================================================================================================
+   TANDA DE 15 BLOQUES (8/12/2026) · Tanda 5: Progreso y logros, Equipo y el panel del coach
+   ====================================================================================================================== */
+/* (C.1) Los botones que solo salen en el ordenador («Vista compacta» en Revisar…) pasaban a «display: block» y su icono
+   quedaba más alto que el texto; ahora se alinean como los demás botones */
+@media (min-width: 900px) { .btn.solo-ancho:not(#c#c#c#c), .btn-texto.solo-ancho:not(#c#c#c#c) { display: inline-flex; } }
