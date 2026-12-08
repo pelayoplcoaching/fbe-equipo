@@ -1,7 +1,7 @@
 // «Tu semana base» (8/12/2026; logica/semana-base.js la cuenta): lo que hay que leer para una semana de un atleta. Va
 // aparte de datos/api.js (que se carga al abrir la app): lo piden la sección Movimiento de Protocolos, la línea de los
-// lunes en Hoy y la ficha del coach. Sin migración: sus sesiones (y el cardio que apunta), sus hábitos y, solo si hay
-// permiso de datos de salud (salud = true), los pasos de Salud.
+// lunes en Hoy y la ficha del coach. Sin migración: sus sesiones (y el cardio que apunta), sus hábitos, sus protocolos de
+// fuerza, cardio y movilidad (8/12/2026) y, solo si hay permiso de datos de salud (salud = true), los pasos de Salud.
 import { sumarDias, lunesDe } from '../logica/fechas.js';
 import { semanaBase } from '../logica/semana-base.js';
 
@@ -22,13 +22,15 @@ const callar = (p) => p.catch(() => []);
 export async function leerSemanaBase(b, api, { atleta, lunes, hoy, salud = false }) {
   if (!atleta || !lunes) return null;
   const fin = sumarDias(lunes, 6);
-  const [bloques, atletaFila, habitos, registros, cuest, saludDias] = await Promise.all([
+  const [bloques, atletaFila, habitos, registros, cuest, saludDias, protos] = await Promise.all([
     callar(b.select('bloques', { eq: { atleta_id: atleta, es_plantilla: false }, cols: 'id,estado' })),
     callar(b.select('atletas', { eq: { id: atleta }, limit: 1 })),
     api?.habitos ? api.habitos(atleta).catch(() => []) : [],
     api?.registrosHabitos ? api.registrosHabitos(atleta, lunes, fin).catch(() => []) : [],
     api?.cuestionario ? api.cuestionario(atleta).catch(() => null) : null,
     salud && api?.saludDiaria ? api.saludDiaria(atleta, lunes, fin).catch(() => null) : null,
+    // (8/12/2026) lo de sus protocolos de fuerza, cardio y movilidad (sin la 115, nada)
+    b.rpc ? b.rpc('protocolos_de', { p_atleta: atleta, p_desde: lunes, p_todos: false }).catch(() => null) : null,
   ]);
   const vivos = (bloques || []).filter((x) => x.estado !== 'cancelado').map((x) => x.id);
   const semanas = vivos.length ? (await callar(b.select('semanas', { in: { bloque_id: vivos }, cols: 'id,fecha_inicio,programacion' })))
@@ -44,6 +46,6 @@ export async function leerSemanaBase(b, api, { atleta, lunes, hoy, salud = false
   return semanaBase({
     lunes, hoy, sesiones: [...porId.values()], semanas, diasSemana,
     habitos: habitos || [], registros: registros || [], salud: Array.isArray(saludDias?.dias) ? saludDias.dias : null,
-    edad: edadDe(cuest?.inicial?.nacimiento, hoy),
+    edad: edadDe(cuest?.inicial?.nacimiento, hoy), protocolos: protos || null,
   });
 }

@@ -124,7 +124,7 @@ await b.auth.entrar('coach@fbe.test', 'contraseña-coach');
 check((await b.select('conceptos_leidos', { eq: { atleta_id: lucas.id } })).length === 1, 'el coach ve las que lleva');
 
 console.log('\nLa política');
-check(VERSION_LEGAL === '2026-12.52' && VERSION_LEGAL_SIN_119 === '2026-12.50' && await api.equipo119() === true && await api.versionLegal() === '2026-12.52', 'con la 119 (y la 120), la 2026-12.52');
+check(VERSION_LEGAL === '2026-12.53' && VERSION_LEGAL_SIN_119 === '2026-12.50' && await api.equipo119() === true && await api.versionLegal() === '2026-12.53', 'con la 119 (y la 120), la 2026-12.53');
 
 console.log('\nLos pasos y lo que falta');
 check(pasosEquipo('1_3').length === 9 && pasosEquipo('ninguna').length === 8 && !pasosEquipo('ninguna').some(([k]) => k === 'fuerza'), 'nueve pasos (ocho sin «Tu fuerza ahora» si nunca ha entrenado)');

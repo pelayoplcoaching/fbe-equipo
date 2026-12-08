@@ -823,3 +823,44 @@
 .mov-h-protocolos:not(#n) { margin-top: var(--esp-6); }
 .prot-chip-momento:not(#n)[data-m="comida"] { background: var(--ok-suave); color: var(--tinta); border-color: transparent; }
 .prot-coach-base:not(#n) { margin-top: var(--esp-10); }
+
+/* (8/12/2026) Movimiento, 14 a 16: fuerza, cardio y movilidad (los de por semanas, el cardio con su tipo y sus minutos, la
+   fuerza solo para leer con entrenamiento programado y «Hazlo conmigo» de la movilidad) */
+.prot-chip-momento:not(#n)[data-m="entreno"], .prot-chip-momento:not(#n)[data-m="cardio"], .prot-chip-momento:not(#n)[data-m="tras"] { background: var(--acento-a12); color: var(--tinta); border-color: transparent; }
+.prot-dia:not(#n)[data-plan] { border-color: var(--ok); background: var(--ok-suave); color: var(--tinta); opacity: 1; }
+.prot-semanal:not(#n) { display: flex; align-items: center; gap: var(--esp-10); margin: 0; padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--acento-a12); }
+.prot-semanal:not(#n)[data-cumplida] { background: var(--ok-suave); }
+.prot-semanal-n:not(#n) { font-size: var(--cifra-s); font-weight: var(--cifra-peso); line-height: var(--cifra-lh); color: var(--morado); }
+.prot-semanal:not(#n)[data-cumplida] .prot-semanal-n { color: var(--ok); }
+.prot-semanal-n:not(#n) small { font-size: var(--letra-13); color: var(--tinta-2); }
+.prot-solo-lee:not(#n) { display: grid; justify-items: start; gap: var(--esp-6); }
+.prot-solo-lee:not(#n) > p { margin: 0; }
+.prot-cardio-hoy:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); margin: 0; }
+.prot-cardio-falta:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; }
+.prot-cardio-tipos:not(#n) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); }
+.prot-cardio-tipo:not(#n) { display: grid; justify-items: center; gap: var(--esp-4); padding: var(--esp-10) var(--esp-6); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja); color: var(--tinta); font: inherit; text-align: center; cursor: pointer; }
+.prot-cardio-tipo:not(#n)[aria-checked="true"] { border-color: var(--morado); background: var(--acento-a12); box-shadow: 0 0 0 var(--filo-fino) var(--morado); }
+.prot-cardio-tipo:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+.prot-min:not(#n) { display: flex; align-items: center; gap: var(--esp-8); }
+.prot-min-b:not(#n) { display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); padding: 0; border: var(--filo-fino) solid var(--linea); border-radius: 50%; background: var(--hoja); color: var(--tinta); cursor: pointer; }
+.prot-min-campo:not(#n) { width: calc(var(--esp-48) + var(--esp-24)); text-align: center; font-size: var(--letra-18); }
+.prot-guia-b:not(#n) { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-guia:not(#n) { display: grid; justify-items: center; gap: var(--esp-12); text-align: center; }
+.prot-guia:not(#n)[data-fase="listo"] { justify-items: stretch; text-align: left; }
+.prot-guia-lista:not(#n) { display: grid; gap: var(--esp-6); margin: 0; padding-left: var(--esp-20); }
+.prot-guia-lista:not(#n) li { display: flex; justify-content: space-between; gap: var(--esp-8); }
+.prot-guia-puntos:not(#n) { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--esp-4); }
+.prot-guia-punto:not(#n) { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; background: var(--hoja-3); }
+.prot-guia-punto:not(#n)[data-hecho] { background: var(--morado); }
+.prot-guia-punto:not(#n)[data-ahora] { background: var(--oro); box-shadow: 0 0 0 var(--filo-fino) var(--oro-texto); }
+.prot-guia-img:not(#n) { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-14); overflow: hidden; }
+.prot-guia-txt:not(#n) { justify-items: center; max-width: 34em; }
+.prot-guia-txt:not(#n) p { margin: 0; }
+.prot-guia-que:not(#n) { font-size: var(--letra-18); }
+.prot-guia-cuenta:not(#n) { display: grid; place-items: center; width: calc(var(--esp-48) * 2); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--morado) calc(var(--f, 1) * 360deg), var(--hoja-3) 0); font-size: var(--cifra-m); font-weight: var(--cifra-peso); color: var(--tinta); }
+.prot-guia-cuenta:not(#n)[data-fase="colocate"] { background: conic-gradient(var(--oro) calc(var(--f, 1) * 360deg), var(--hoja-3) 0); }
+.prot-guia-botones:not(#n) { display: flex; align-items: center; justify-content: center; gap: var(--esp-12); }
+.prot-guia-pausa:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-guia-sello:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); border-radius: 50%; background: var(--ok); color: var(--hoja); }
+.prot-hoy-semana:not(#n) { color: var(--tinta-2); font-weight: 600; }
+.prot-hoy-semana:not(#n)[data-cumplida] { color: var(--ok); }

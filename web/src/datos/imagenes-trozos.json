@@ -1613,5 +1613,221 @@
       "720": "imagenes/protocolos/base-fuerza-720.23122a2c.webp"
     },
     "color": "#36295f"
+  },
+  "protocolo-movilidad-tras-sesion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-tras-sesion-240.ab546f50.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-tras-sesion-720.3ad61e98.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-tras-sesion-1080.c0fded87.webp"
+    },
+    "color": "#54306d"
+  },
+  "protocolo-movilidad-bisagra": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-bisagra-240.c32f38d9.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-bisagra-720.9a3448f5.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-bisagra-1080.a95bd7d2.webp"
+    },
+    "color": "#5f3872"
+  },
+  "protocolo-movilidad-hombros": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-hombros-240.f765f130.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-hombros-720.514bd18c.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-hombros-1080.4cf8db84.webp"
+    },
+    "color": "#603772"
+  },
+  "protocolo-movilidad-cadera": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-cadera-240.01f9433b.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-cadera-720.2f0921a9.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-cadera-1080.368237a2.webp"
+    },
+    "color": "#5e366f"
+  },
+  "protocolo-movilidad-sentadilla": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-sentadilla-240.615c354c.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-sentadilla-720.be29cab6.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-sentadilla-1080.3ab486dc.webp"
+    },
+    "color": "#5e3771"
+  },
+  "protocolo-movilidad": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-240.c039b452.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-720.e84458fb.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-1080.54326061.webp"
+    },
+    "color": "#623b75"
+  },
+  "protocolo-cardio-pulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-pulso-240.dd12ceed.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-pulso-720.0b2a492a.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-pulso-1080.1638c0be.webp"
+    },
+    "color": "#4a2b69"
+  },
+  "protocolo-cardio-hablar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-hablar-240.c5d82c53.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-hablar-720.4be23d33.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-hablar-1080.f3e660aa.webp"
+    },
+    "color": "#5e3d71"
+  },
+  "protocolo-cardio-intenso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-intenso-240.008d3029.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-intenso-720.be62a307.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-intenso-1080.862cbe0a.webp"
+    },
+    "color": "#4e2d6a"
+  },
+  "protocolo-cardio-medio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-medio-240.9cb31e67.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-medio-720.d85edbce.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-medio-1080.1b630deb.webp"
+    },
+    "color": "#503067"
+  },
+  "protocolo-cardio-suave": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-suave-240.fd64720c.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-suave-720.711c35c5.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-suave-1080.3dfe38d5.webp"
+    },
+    "color": "#74517f"
+  },
+  "protocolo-cardio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-240.0a310925.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-720.aab1ba80.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-1080.85ea7470.webp"
+    },
+    "color": "#6b4b6c"
+  },
+  "protocolo-fuerza-topes": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-topes-240.f3551442.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-topes-720.c94499f0.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-topes-1080.89d3887d.webp"
+    },
+    "color": "#4a2d6a"
+  },
+  "protocolo-fuerza-progresar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-progresar-240.fdf0d857.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-progresar-720.7f3784fa.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-progresar-1080.ec7a4874.webp"
+    },
+    "color": "#45295b"
+  },
+  "protocolo-fuerza-descanso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-descanso-240.97cfebdd.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-descanso-720.b522f838.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-descanso-1080.c9588dd7.webp"
+    },
+    "color": "#492e64"
+  },
+  "protocolo-fuerza-recamara": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-recamara-240.9af0920f.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-recamara-720.19d46e46.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-recamara-1080.a79bf898.webp"
+    },
+    "color": "#4c3066"
+  },
+  "protocolo-fuerza-rampa": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-rampa-240.3cf533e9.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-rampa-720.315cd3eb.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-rampa-1080.ce6833a2.webp"
+    },
+    "color": "#312152"
+  },
+  "protocolo-fuerza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-240.979620d9.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-720.83f3ae7e.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-1080.84d0f609.webp"
+    },
+    "color": "#402861"
   }
 }

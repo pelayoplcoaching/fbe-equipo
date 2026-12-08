@@ -16,9 +16,9 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 13 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '1 protocolo'
-    && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 13,
-    'de momento, trece (tres en Luz, nueve en Sueño y uno en Movimiento); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 16 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '4 protocolos'
+    && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 16,
+    'de momento, dieciséis (tres en Luz, nueve en Sueño y cuatro en Movimiento); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -404,7 +404,7 @@ console.log('\nLa política de privacidad (2026-12.49, solo con la 115)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');
-  check(legal.VERSION_LEGAL === '2026-12.52' && legal.VERSION_LEGAL_SIN_120 === '2026-12.51' && legal.VERSION_LEGAL_SIN_119 === '2026-12.50' && legal.VERSION_LEGAL_SIN_117 === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.52', 'con la 117 (y la 119 y la 120), la 2026-12.52');
+  check(legal.VERSION_LEGAL === '2026-12.53' && legal.VERSION_LEGAL_SIN_120 === '2026-12.51' && legal.VERSION_LEGAL_SIN_119 === '2026-12.50' && legal.VERSION_LEGAL_SIN_117 === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.53', 'con la 117 (y la 119 y la 120), la 2026-12.53');
   const sin117 = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_117' ? Promise.reject(new Error('Could not find the function public.protocolos_117 in the schema cache')) : b.rpc(f, a)) });
   check(await sin117.versionLegal() === '2026-12.49', 'con la 115 pero sin la 117, la 2026-12.49');
   const sin = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_115' ? Promise.reject(new Error('Could not find the function public.protocolos_115 in the schema cache')) : b.rpc(f, a)) });
@@ -414,8 +414,8 @@ console.log('\nLa política de privacidad (2026-12.49, solo con la 115)');
   check(sec.startsWith('En «Protocolos» puedes activar, si quieres, hábitos con evidencia (como salir a la luz por la mañana).') && /la hora del recordatorio que elijas y qué días quieres que te llegue \(el aviso se puede apagar en Ajustes → Avisos\)/.test(sec) && /si lo pausas, desde y hasta qué día/.test(sec) && /una nota corta a un día marcado/.test(sec)
     && /Lo ves tú y tu coach, nadie más\./.test(sec) && /Al quitar uno se guarda sin recordatorio/.test(sec) && sec.endsWith('Va en «Descargar mis datos» y se borra con tu ficha.') && legal.PRIVACIDAD[i - 1][0] === 'Tus suplementos',
     '«Tus protocolos», el párrafo aprobado, detrás de «Tus suplementos»');
-  check(PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.49' && PN.NOVEDADES_PRIVACIDAD[3][1] === 'Tus protocolos' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260 && PN.novedadesDesde('2026-12.48', '2026-12.49').length === 1
-    && PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.50' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.49', '2026-12.50').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.49' && PN.NOVEDADES_PRIVACIDAD[4][1] === 'Tus protocolos' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260 && PN.novedadesDesde('2026-12.48', '2026-12.49').length === 1
+    && PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.50' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260 && PN.novedadesDesde('2026-12.49', '2026-12.50').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
 }
 

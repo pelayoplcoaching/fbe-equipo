@@ -10,9 +10,11 @@
 import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Icono } from './comunes.jsx';
 import { fechaMadrid, partesMadrid } from '../logica/fechas.js';
-import { leerProtocolos, marcarProtocolo } from '../datos/api-protocolos.js';
-import { activosDe, estadoProtocolo, conHecho, rachaProtocolo, avisoDeHoy, conCola, leerCola, ponerEnCola, esFalloDeRed, CLAVE_COLA, resumenSemanaPasada,
-  rachaTodos, cieloDe, diaIso } from '../logica/protocolos.js';
+import { leerProtocolos, marcarProtocolo, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
+import { activosDe, estadoProtocolo, conHecho, rachaDetalle, avisoDeHoy, conCola, leerCola, ponerEnCola, esFalloDeRed, CLAVE_COLA, resumenSemanaPasada,
+  rachaTodos, cieloDe, diaIso, listoHoy, textoRacha, textoSemanaProtocolo, conCardio, TIPOS_CARDIO } from '../logica/protocolos.js';
+// (8/12/2026, 128) el cardio por tu cuenta: cuál ha sido y cuántos minutos
+import { HojaCardio } from './HojaCardio.jsx';
 import { apuntarProtocolo } from './protocolos-ir.js';
 import { vibrar } from './hapticos.js';
 
@@ -44,7 +46,8 @@ export function vaciarCola(backend) {
 // (32) Encima de lo que dice la base, lo que quedó marcado en el móvil sin conexión; al volver la red, se manda
 export function useProtocolos() {
   const { backend, atleta, propio } = useApp();
-  const estado = useCarga(() => leerProtocolos(backend, { atleta: propio ? atleta?.id : null }), [atleta?.id, propio], { recuerdo: `protocolos:${atleta?.id}` });
+  // (8/12/2026) plan: con «Cardio en tres tiempos» activado, el cardio de su plan cuenta solo
+  const estado = useCarga(() => leerProtocolos(backend, { atleta: propio ? atleta?.id : null, plan: atleta?.id || null }), [atleta?.id, propio], { recuerdo: `protocolos:${atleta?.id}` });
   useEffect(() => {
     if (propio) return undefined;
     const ir = () => { if (leerCola().length) vaciarCola(backend).then((n) => { if (n) estado.recargar(true); }); };
@@ -74,24 +77,32 @@ export function TarjetaProtocolos({ irA }) {
   const estado = useProtocolos();
   const [abierta, setAbierta] = useState(false);
   const [toco, setToco] = useState(false);
+  const [hojaCardio, setHojaCardio] = useState(false);
   const d = estado.datos;
+  // (128) el tipo y los minutos del cardio, solo si lo tiene activado y la base tiene la 128
+  const conCardioActivo = !!d && activosDe(d).some(({ protocolo: p }) => p.id === 'cardio');
+  const con128 = useCarga(() => (conCardioActivo ? hay128(backend) : Promise.resolve(false)), [conCardioActivo]).datos === true;
   if (!d || atleta?.estado === 'baja') return null;
   const activos = activosDe(d);
   if (!activos.length) return null;
   const hoy = fechaMadrid();
   const cielo = cieloDe(partesMadrid().hora);
   // (36) los que están en pausa no se marcan hoy; (37) ni los de un día que no toca no cuentan como pendientes de aviso
-  const lista = activos.map(({ protocolo: p }) => { const st = estadoProtocolo(d, p.id, hoy); return { p, st, hecho: st.hoy, aviso: st.aviso && (!st.dias || st.dias.includes(diaIso(hoy))) ? avisoDeHoy(st.aviso, p, hoy) : null, racha: rachaProtocolo(d, p.id, hoy) }; })
+  // (8/12/2026) los de por semanas no quedan pendientes si ya ha cumplido la semana o hoy no es uno de sus días (listo)
+  const lista = activos.map(({ protocolo: p }) => { const st = estadoProtocolo(d, p.id, hoy); const rd = rachaDetalle(d, p.id, hoy); return { p, st, hecho: st.hoy, listo: listoHoy(st, p, hoy), aviso: st.aviso && (!st.dias || st.dias.includes(diaIso(hoy))) ? avisoDeHoy(st.aviso, p, hoy) : null, racha: rd.n, rd }; })
     .filter((x) => !x.st.enPausa)
-    .sort((a, b) => Number(a.hecho) - Number(b.hecho));
+    .sort((a, b) => Number(a.listo) - Number(b.listo));
   if (!lista.length) return null;
-  const quedan = lista.filter((x) => !x.hecho).length;
+  const quedan = lista.filter((x) => !x.listo).length;
   const todosN = rachaTodos(d, hoy);
   // (28) los lunes, cómo fue la semana pasada
   const lunes = diaIso(hoy) === 1 ? resumenSemanaPasada(d, hoy) : null;
-  const marcar = ({ p, hecho }) => {
+  const marcar = ({ p, hecho, listo, st }) => {
+    // (8/12/2026) lo que puso la sesión de su plan no se desmarca aquí; el cardio por tu cuenta, antes cuál y cuántos minutos
+    if (st.planHoy) { aviso('Hoy ya lo marcó tu sesión del plan'); return Promise.resolve(); }
+    if (!hecho && p.id === 'cardio' && con128) { setHojaCardio(true); return Promise.resolve(); }
     // (F15) un toque al marcar y, si era el último que quedaba, la celebración
-    const ultimo = !hecho && quedan === 1;
+    const ultimo = !hecho && !listo && quedan === 1;
     setToco(true);
     vibrar(ultimo ? 'celebrar' : hecho ? 'elegir' : 'hecho', { sonido: false });
     const hacer = () => estado.alMomento((x) => conHecho(x, p.id, hoy, !hecho), () => marcarConCola(backend, p.id, !hecho, hoy));
@@ -101,6 +112,16 @@ export function TarjetaProtocolos({ irA }) {
     }).catch((e) => aviso(e.message, 'error'));
   };
   const f = lista.length ? (lista.length - quedan) / lista.length : 0;
+  // (128) guardar el cardio de hoy con su tipo y sus minutos
+  const guardarCardio = (tipo, minutos) => {
+    const ultimo = quedan === 1 && !lista.find((x) => x.p.id === 'cardio')?.listo;
+    setToco(true);
+    return estado.alMomento((x) => conCardio(x, 'cardio', hoy, tipo, minutos), () => cardioProtocolo(backend, hoy, tipo, minutos)).then(() => {
+      setHojaCardio(false);
+      vibrar(ultimo ? 'celebrar' : 'hecho', { sonido: false });
+      aviso(ultimo ? '¡Todos los de hoy, hechos!' : `Guardado: ${TIPOS_CARDIO.find(([k]) => k === tipo)[1].toLowerCase()}, ${minutos} min`);
+    });
+  };
   const ver = (id) => { apuntarProtocolo(id); irA?.('protocolos'); };
   // (137) con todo hecho, en una línea (se despliega al tocarla)
   if (!quedan && !abierta && !toco) {
@@ -134,7 +155,9 @@ export function TarjetaProtocolos({ irA }) {
               <span class="pila-xs"><span class="prot-hoy-nombre"><span class="prot-hoy-sec" data-sec={x.p.seccion} aria-hidden="true"><Icono n={ICONO_SECCION[x.p.seccion] || 'sol'} style={ico(12)} /></span><span class="suplemento-nombre">{x.p.titulo}</span>
                 {!x.hecho && x.aviso && <span class="prot-hoy-hora mini"><Icono n="campana" style={ico(12)} /> <span class="sr">Aviso a las </span>{x.aviso}</span>}</span>
                 <span class="mini secundario">{x.p.corto}</span>
-                {x.racha >= 2 && <span class="prot-hoy-extra mini"><span class="prot-hoy-racha"><Icono n="llama" style={ico(12, 'oro')} /> {`Racha de ${x.racha} días`}</span></span>}</span>
+                {(x.racha >= 2 || x.st.semanal) && <span class="prot-hoy-extra mini">
+                  {x.st.semanal && <span class="prot-hoy-semana" data-cumplida={x.st.semanal.cumplida ? '' : undefined}>{textoSemanaProtocolo(x.st.semanal)}</span>}
+                  {x.racha >= 2 && <span class="prot-hoy-racha"><Icono n="llama" style={ico(12, 'oro')} /> {textoRacha(x.rd)}</span>}</span>}</span>
             </button>
             <button type="button" class="btn-texto peq prot-hoy-ver" onClick={() => ver(x.p.id)} aria-label={`Ver «${x.p.titulo}»`}><Icono n="derecha" /></button>
           </li>
@@ -144,6 +167,7 @@ export function TarjetaProtocolos({ irA }) {
         <button type="button" class="btn-texto peq" onClick={() => ver(null)}>Ver todos los protocolos</button>
         {!quedan && <button type="button" class="btn-texto peq" aria-expanded="true" onClick={() => { setAbierta(false); setToco(false); }}>Plegar</button>}
       </div>
+      {hojaCardio && <HojaCardio fecha={hoy} hoy={hoy} alCerrar={() => setHojaCardio(false)} alGuardar={guardarCardio} />}
     </section>
   );
 }

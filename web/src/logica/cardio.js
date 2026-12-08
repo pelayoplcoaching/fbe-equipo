@@ -179,6 +179,10 @@ export function palabrasEsfuerzo(e) {
   return 'muy fuerte: no puedes hablar';
 }
 
+// (8/12/2026, semana base y protocolo de cardio) Vigoroso: la pauta a esfuerzo 7 o más (o zona 4-5) o su esfuerzo de la
+// sesión de 7 o más
+export const esVigoroso = (s) => Number(s?.cardio?.esfuerzo) >= 7 || Number(s?.cardio?.zona) >= 4 || Number(s?.rpe_sesion) >= 7;
+
 // Lo hecho de cardio en una sesión: su registro o, en una sesión de cardio de antes de la v0.17 (sin registro),
 // su duración; null si no hay cardio. La misma regla en Progreso, «Tu semana» y el informe.
 export function cardioHechoDe(s) {

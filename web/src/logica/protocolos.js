@@ -608,6 +608,155 @@ export const PROTOCOLOS = [
       ['Bratman y cols., Proc Natl Acad Sci U S A 2015', '90 minutos en un parque bajaron las vueltas a los problemas frente a una calle con tráfico (38 personas)', '10.1073/pnas.1510459112'],
     ],
   },
+  // (8/12/2026) Movimiento, 14 a 16 (propuesta aprobada por Pelayo: «en los textos y frases les doy el OK»). Los tres cuentan
+  // por semanas (semanal: la meta de cada semana, de lunes a domingo), no por días seguidos. La fuerza la programa Pelayo a
+  // quien lleva entrenamiento: el 14 es para quien lleva solo la nutrición (con entrenamiento, la ficha se lee pero no se
+  // activa; logica/protocolos.js, soloSinEntreno)
+  {
+    id: 'fuerza', seccion: 'movimiento', titulo: 'Fuerza bien hecha', img: 'protocolo-fuerza', semanal: 2, soloSinEntreno: true,
+    corto: 'Calienta, apunta y busca un poco más',
+    frase: 'Tu programa dice qué ejercicios, cuántas series y cuántas repeticiones. Esto es cómo hacer cada sesión para que rinda: calentar, acercarte al fallo sin pasarte, descansar lo que toca y sumar un poco cada semana.',
+    sello: 'solida', selloPor: 'Que entrenar fuerza cada semana da músculo, fuerza y salud, y que progresar poco a poco es lo que hace avanzar, está muy estudiado.',
+    recordatorio: { pregunta: '¿A qué hora sueles entrenar?', defecto: '18:00', minutos: -30, nota: 'hoy entrenas: calienta y apunta', dias: [1, 3, 5] },
+    // Sus ilustraciones: la rampa (paso 1), la recámara (paso 2), el descanso (paso 3), el disco de más (paso 4) y los topes
+    // (en la de probar tu máximo)
+    apoyo: {
+      pasos: { 0: 'protocolo-fuerza-rampa', 1: 'protocolo-fuerza-recamara', 2: 'protocolo-fuerza-descanso', 3: 'protocolo-fuerza-progresar' },
+      preguntas: { 3: 'protocolo-fuerza-topes' },
+    },
+    pasos: [
+      'Calienta 5 minutos con algo suave (bici, remo o andar rápido) y haz 1-3 series de aproximación en el primer ejercicio, lejos del fallo. Si entrenas con la app, te las calcula: toca «Aproximación» en el ejercicio.',
+      'En las series de trabajo, acércate al fallo: para cuando te queden 0-3 repeticiones con buena técnica. Llegar al fallo, solo de vez en cuando y en ejercicios seguros (máquinas o ejercicios de un solo músculo).',
+      'Descansa 2-3 minutos entre series de los ejercicios grandes (sentadilla, peso muerto, press, remo) y 1-2 en los pequeños. Si entrenas con la app, el temporizador te avisa.',
+      'Busca un poco más que la última vez: una repetición más o, cuando llegues al tope de tu horquilla con buena técnica, algo más de peso. Las dos valen.',
+      'Apunta cada serie y escucha las señales: si dos semanas seguidas no avanzas o llegas sin ganas, díselo a tu coach (en Esencial, la app ya lo vigila y te propone la descarga). Se descarga cuando hay señales, nunca por calendario.',
+    ],
+    porque: 'El músculo crece y se hace más fuerte cuando le pides un poco más de lo que ya sabe hacer y luego le das tiempo para recuperarse. Lo que más cuenta es el trabajo de la semana, hecho cerca del fallo y con buena técnica, y que suba poco a poco. Pasarte del fallo no añade músculo y sí cansancio, y las agujetas no miden nada. Y la fuerza también es salud: de media hora a una hora a la semana ya se asocia con menos enfermedad del corazón, cáncer y diabetes.',
+    preguntas: [
+      ['¿Tengo que llegar al fallo?', 'No. Quedándote a 0-3 repeticiones ganas casi lo mismo y te cansas menos. Al fallo, de vez en cuando y en ejercicios seguros.'],
+      ['¿Cuántos días por semana?', 'Los que diga tu programa; si entrenas por tu cuenta, dos o más. Con el mismo trabajo, entrenar un músculo una, dos o tres veces por semana da un resultado parecido; repartirlo ayuda a hacer más series bien hechas.'],
+      ['¿Y si no tengo agujetas?', 'No pasa nada: no dicen si el entrenamiento ha servido. Lo que lo dice es que, semana a semana, muevas un poco más.'],
+      ['¿Tengo que probar mi máximo?', 'No hace falta: se estima con tus series (la app lo hace con las que apuntas en ella). Si quieres probarlo, con buen calentamiento, buena técnica y topes de seguridad o alguien que vigile.'],
+      ['¿Qué como antes y después?', 'Lo que te siente bien; si comes antes, deja una hora. Lo que más cuenta es la proteína del día, y la app ya te calcula la tuya (entre 1,6 y 2,2 g por kilo). Comer en las horas siguientes ayuda, pero no hay una ventana mágica.'],
+      ['¿Necesito suplementos?', 'No. Si quieres uno, la creatina monohidrato (3-5 g al día, a cualquier hora) es el que más pruebas tiene. La cafeína, 3-6 mg por kilo una hora antes, ayuda a rendir, pero por la tarde te quita sueño (mira «Café con hora de cierre»).'],
+      ['Me duele una articulación en un ejercicio: ¿sigo?', 'El ardor del músculo al final de la serie es normal; el dolor en la articulación, agudo o que va a más, no. Para ese ejercicio hoy y cámbialo por otro que no moleste (si entrenas con la app, «Cambiar» te da una alternativa). Y cuéntaselo a tu coach.'],
+      ['¿Puedo hacer cardio y deporte?', 'Sí: el cardio no frena el músculo ni la fuerza. Si te importa saltar o esprintar, sepáralos 3 horas o más.'],
+    ],
+    consulta: 'Consulta antes si tienes la tensión alta sin controlar, una enfermedad del corazón, una operación o lesión reciente o un dolor de espalda que baja por la pierna, o si estás embarazada y no entrenabas antes.',
+    escuchar: [
+      ['Los ÚNICOS 4 ejercicios que necesitas para ganar músculo a los 40', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=V_F0dKynTys', 'video'],
+      ['Por qué tu entrenamiento deja de funcionar después de los 30', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=huO7o8Dusd8', 'video'],
+    ],
+    fuentes: [
+      ['Momma y cols., Br J Sports Med 2022', '30-60 minutos de fuerza a la semana se asociaron con un 10-20 % menos de mortalidad, enfermedad del corazón y cáncer (metaanálisis de 16 estudios de seguimiento)', '10.1136/bjsports-2021-105061'],
+      ['Schoenfeld y cols., J Sports Sci 2019', 'Con el mismo trabajo semanal, entrenar un músculo una, dos o tres veces da un crecimiento parecido (metaanálisis)', '10.1080/02640414.2018.1555906'],
+      ['Schoenfeld y cols., Sports Med 2016', 'Dos días por músculo, más crecimiento que uno, sin igualar el trabajo (metaanálisis)', '10.1007/s40279-016-0543-8'],
+      ['Refalo y cols., Sports Med 2023', 'Al fallo o cerca, músculo parecido (metaanálisis)', '10.1007/s40279-022-01784-y'],
+      ['Refalo y cols., J Sports Sci 2024', 'Al fallo o con repeticiones en la recámara, el mismo músculo en entrenados', '10.1080/02640414.2024.2321021'],
+      ['Robinson y cols., Sports Med 2024', 'Cuanto más cerca del fallo, algo más de músculo; la fuerza apenas cambia (metarregresiones)', '10.1007/s40279-024-02069-2'],
+      ['Plotkin y cols., PeerJ 2022', 'Subir el peso o subir las repeticiones dio resultados parecidos en 8 semanas', '10.7717/peerj.14142'],
+      ['Schoenfeld y cols., J Sports Sci 2017', 'Más series a la semana, más músculo (metaanálisis)', '10.1080/02640414.2016.1210197'],
+      ['Pelland y cols., Sports Med 2026', 'Más series, algo más de músculo y fuerza, cada vez menos (metarregresiones)', 'pmid:41343037'],
+      ['Schoenfeld y cols., J Strength Cond Res 2016', '3 minutos de descanso entre series frente a 1: más fuerza y más músculo en hombres entrenados', 'pmid:26605807'],
+      ['Damas y cols., J Physiol 2016', 'El daño muscular de las primeras semanas no se relacionó con lo que creció el músculo', '10.1113/JP272472'],
+      ['Morton y cols., Br J Sports Med 2018', 'Por encima de unos 1,6 g de proteína por kilo al día no se vio más músculo (metaanálisis de 49 estudios)', '10.1136/bjsports-2017-097608'],
+      ['Kreider y cols., J Int Soc Sports Nutr 2017', 'La creatina monohidrato, el suplemento con más pruebas para la fuerza: 3-5 g al día (posicionamiento de la ISSN)', 'pmid:28615996'],
+      ['Guest y cols., J Int Soc Sports Nutr 2021', 'Cafeína, 3-6 mg por kilo antes de entrenar (posicionamiento de la ISSN)', 'pmid:33388079'],
+      ['Coleman y cols., PeerJ 2024', 'Una semana sin entrenar a mitad de bloque: el mismo músculo y algo menos de fuerza', '10.7717/peerj.16777'],
+      ['Schumann y cols., Sports Med 2022', 'El cardio no frena el músculo ni la fuerza máxima; solo un poco la explosividad en la misma sesión (metaanálisis de 43 estudios)', '10.1007/s40279-021-01587-7'],
+    ],
+  },
+  {
+    id: 'cardio', seccion: 'movimiento', titulo: 'Cardio en tres tiempos', img: 'protocolo-cardio', semanal: 3,
+    corto: 'Cardio: suave, media o intensa',
+    frase: 'Tres sesiones a la semana: una larga y suave, una media y una corta e intensa. Juntas cumplen de sobra lo que recomienda la OMS y te ponen en forma, que es de lo que más se asocia con vivir más.',
+    sello: 'solida', selloPor: 'Que estar en forma se asocia con vivir más, y que mezclar ritmo suave e intervalos es lo que más la mejora, está muy estudiado.',
+    recordatorio: { pregunta: '¿A qué hora sueles hacer cardio?', defecto: '19:00', minutos: 0, nota: 'tu cardio de hoy', dias: [2, 4, 6] },
+    // Sus ilustraciones: las tres sesiones en tira, con cómo hablas en cada una (paso 5), los dos corredores que hablan (en la
+    // de la intensidad sin pulsómetro) y el reloj (en la de 220 menos la edad)
+    apoyo: {
+      tira: { paso: 4, etiqueta: 'Cómo hablas en cada una', imagenes: [['protocolo-cardio-suave', 'Larga y suave', 'Frases enteras'], ['protocolo-cardio-medio', 'Media', 'Frases cortas'], ['protocolo-cardio-intenso', 'Intensa', 'Palabras sueltas']] },
+      preguntas: { 1: 'protocolo-cardio-hablar', 2: 'protocolo-cardio-pulso' },
+    },
+    pasos: [
+      'Larga y suave, 30-60 minutos: andar rápido, bici, remo, nadar o correr suave, a un ritmo en el que puedes hablar con frases enteras (esfuerzo 3-4 de 10). Si empiezas, con 15-20 minutos basta.',
+      'Media, 20-30 minutos: después de 5 minutos suaves, un ritmo en el que solo te salen frases cortas (esfuerzo 5-6 de 10).',
+      'Corta e intensa: después de 10 minutos suaves, 4 tandas de 4 minutos fuerte (solo te salen palabras sueltas, esfuerzo 8-9 de 10) con 3 minutos suaves entre medias. Otra opción: de 6 a 10 tandas de 30-60 segundos fuerte, con el mismo tiempo suave entre medias.',
+      'Repártelas en la semana como te encaje. Si tu plan ya trae cardio, sigue tu plan: estas sesiones son para los días que no lo trae. La intensa, mejor lejos del día de piernas.',
+      'Guíate por cómo hablas y cómo te sientes, no por el pulso de una fórmula. Si has dormido mal, haz la suave o la media.',
+    ],
+    porque: 'Lo suave suma minutos sin cansarte y te ayuda a recuperarte. Lo intenso obliga al corazón a bombear más sangre en cada latido, y es lo que más sube tu forma en menos tiempo. Juntos te ponen en forma, y estar en forma es de lo que más se asocia con vivir más: en estudios con cientos de miles de personas, los menos en forma tenían cuatro o cinco veces más riesgo de morir que los más en forma. Y no frena el músculo que ganas con la fuerza.',
+    preguntas: [
+      ['¿Y la «zona 2»?', 'Es la sesión suave: suma y ayuda a recuperarte, pero no es mágica. Si tienes poco tiempo, lo intenso hace más.'],
+      ['¿Cómo sé la intensidad sin pulsómetro?', 'Por cómo hablas: frases enteras, suave; frases cortas, media; palabras sueltas, intensa. Coincide bien con lo que mide un laboratorio.'],
+      ['¿Sirve 220 menos la edad?', 'Poco: falla unos 10 latidos o más en muchas personas. Si quieres una cifra, mejor 208 − 0,7 × edad, y aun así guíate por cómo hablas. Si tomas betabloqueantes u otros medicamentos que bajan el pulso, el pulso no vale: usa el esfuerzo.'],
+      ['¿Y si solo puedo hacer una?', 'Si ya tienes base, la intensa es la que más rinde por minuto. Si empiezas o vuelves de un parón, la suave, y ve subiendo.'],
+      ['¿El cardio me quita músculo?', 'No: con fuerza y cardio en la misma semana, el músculo y la fuerza máxima crecen igual. Si te importa saltar o esprintar, sepáralos 3 horas o más.'],
+      ['¿Cuenta caminar?', 'A paso vivo, sí: es una sesión suave (mira «Caminar cada día»).'],
+      ['¿Cuenta el pádel o el fútbol?', 'Sí: según cómo hables durante el partido, es la media o la intensa.'],
+      ['¿Y si me salto una?', 'Muévela a otro día o haz la que te dé tiempo. Lo que cuenta es la semana.'],
+    ],
+    consulta: 'Consulta antes si notas dolor u opresión en el pecho, mareo o falta de aire desproporcionada al esforzarte; tienes una enfermedad del corazón, la tensión alta sin controlar o diabetes con complicaciones; o tomas medicación para el corazón o la tensión. Con una enfermedad del corazón, los intervalos fuertes, solo con el visto bueno de tu cardiólogo.',
+    escuchar: [
+      ['La mentira de «220 menos tu edad» explicada por un médico', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=ZyGOIeDkmpE', 'video'],
+      ['Tu frecuencia cardíaca no es la que crees (y así lo arreglas)', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=xt68XU-lxTQ', 'video'],
+    ],
+    fuentes: [
+      ['Mandsager y cols., JAMA Netw Open 2018', 'En 122.007 adultos con prueba de esfuerzo, los menos en forma tuvieron unas 5 veces más mortalidad que los más en forma', '10.1001/jamanetworkopen.2018.3605'],
+      ['Kokkinos y cols., J Am Coll Cardiol 2022', 'En 750.302 veteranos, los menos en forma, unas 4 veces más riesgo de morir que los más en forma', '10.1016/j.jacc.2022.05.031'],
+      ['Helgerud y cols., Med Sci Sports Exerc 2007', '4 tandas de 4 minutos al 90-95 % de la frecuencia máxima subieron la capacidad aeróbica más que el mismo trabajo a ritmo suave o medio (40 personas)', '10.1249/mss.0b013e3180304570'],
+      ['Milanović y cols., Sports Med 2015', 'Los intervalos suben la capacidad aeróbica algo más que el ritmo continuo (metaanálisis)', '10.1007/s40279-015-0365-0'],
+      ['Weston y cols., Br J Sports Med 2014', 'En pacientes con enfermedades del corazón y del metabolismo, los intervalos subieron la forma casi el doble que el ritmo moderado (metaanálisis)', '10.1136/bjsports-2013-092576'],
+      ['Storoschuk y cols., Sports Med 2025', 'La «zona 2» no es la mejor intensidad para mejorar la forma ni las mitocondrias en la población general (revisión)', '10.1007/s40279-025-02261-y'],
+      ['Tanaka y cols., J Am Coll Cardiol 2001', 'El pulso máximo según la edad: 208 − 0,7 × edad, con su margen de error', '10.1016/s0735-1097(00)01054-8'],
+      ['Gulati y cols., Circulation 2010', 'El pulso máximo en mujeres, con su margen de error', '10.1161/CIRCULATIONAHA.110.939249'],
+      ['Persinger y cols., Med Sci Sports Exerc 2004', 'La prueba del habla coincide con el umbral que mide un laboratorio', 'pmid:15354048'],
+      ['Schumann y cols., Sports Med 2022', 'El cardio no frena el músculo ni la fuerza máxima (metaanálisis de 43 estudios)', '10.1007/s40279-021-01587-7'],
+      ['Rognmo y cols., Circulation 2012', 'En rehabilitación cardiaca con control, el riesgo de los intervalos fue bajo, aunque mayor que el del ritmo moderado', '10.1161/CIRCULATIONAHA.112.123117'],
+    ],
+  },
+  {
+    id: 'movilidad', seccion: 'movimiento', titulo: 'Diez minutos de movilidad', img: 'protocolo-movilidad', semanal: 2,
+    corto: 'Cuatro movimientos, diez minutos',
+    frase: 'Cuatro movimientos para la cadera, la espalda y los hombros, de dos a cuatro días por semana. Te dan más recorrido para moverte y para entrenar. No previenen lesiones: eso lo hace la fuerza.',
+    sello: 'solida', selloPor: 'Que estirar unos minutos a la semana da más recorrido está muy estudiado; que prevenga lesiones, no.',
+    recordatorio: { pregunta: '¿A qué hora te viene bien?', defecto: '20:00', minutos: 0, nota: 'tu movilidad', dias: [2, 5] },
+    // Sus ilustraciones: los cuatro movimientos (pasos 1-4) y la esterilla junto al rack (paso 5)
+    apoyo: {
+      pasos: { 0: 'protocolo-movilidad-sentadilla', 1: 'protocolo-movilidad-cadera', 2: 'protocolo-movilidad-hombros', 3: 'protocolo-movilidad-bisagra', 4: 'protocolo-movilidad-tras-sesion' },
+    },
+    pasos: [
+      'Sentadilla profunda con giro: agáchate con los pies algo más abiertos que los hombros y los codos por dentro de las rodillas. Lleva un brazo al techo girando el pecho, aguanta 3-5 segundos y cambia de lado. 5 por lado.',
+      'Delante de la cadera: rodilla de atrás en el suelo y el otro pie delante. Aprieta el glúteo de la pierna de atrás y lleva la cadera hacia delante hasta notar el estiramiento delante del muslo. 30 segundos, 2 por lado.',
+      'Hombros y pecho: sentado en el suelo, con las manos detrás y los dedos hacia fuera, sube la cadera y abre el pecho. 10 segundos, 3 veces. Si te molesta la muñeca, con las manos en un banco.',
+      'Bisagra de cadera sostenida: de pie, con las rodillas un poco dobladas, lleva la cadera atrás con la espalda recta y los brazos estirados al frente, hasta notar la parte de atrás de los muslos. 20-30 segundos, 3 veces.',
+      'Hazlo cuando te venga bien: al terminar tu sesión, en un descanso o por la noche. Con 2 días a la semana cumples; con 4, ganas más.',
+    ],
+    porque: 'Aguantar un estiramiento unos segundos hace que el músculo tolere más recorrido y, con las semanas, el rango de movimiento aumenta. Cuanto más tiempo a la semana, más se nota. La fuerza en todo el recorrido consigue algo parecido, así que tu plan ya suma; estos diez minutos van a las zonas que más se acortan de estar sentado: la cadera, la espalda alta y los hombros.',
+    preguntas: [
+      ['¿Estirar previene lesiones?', 'No: en los ensayos, estirar no las previno. Lo que sí las reduce es entrenar fuerza.'],
+      ['¿Antes o después de entrenar?', 'Mejor después o en otro momento. Antes, un estiramiento corto (menos de un minuto por músculo) apenas resta, sobre todo si después calientas.'],
+      ['¿Tiene que doler?', 'No. Una tensión que se aguanta, sí; dolor, no. Respira y suelta.'],
+      ['Si ya entreno fuerza, ¿me hace falta?', 'La fuerza en todo el recorrido ya mejora tu flexibilidad tanto como estirar. Estos diez minutos son un extra para la cadera, la espalda y los hombros.'],
+      ['¿Cuánto tarda en notarse?', 'Unas semanas, con 2-4 días por semana.'],
+      ['¿El yoga o el pilates cuentan?', 'Sí: cuentan como movilidad.'],
+      ['No llego a la sentadilla profunda', 'Agárrate a algo delante de ti o pon un libro bajo los talones, y baja hasta donde llegues.'],
+      ['¿Y si se me olvida?', 'Hazlo al terminar tu sesión de fuerza: así va pegado a algo que ya haces.'],
+    ],
+    consulta: 'Consulta antes si tienes una prótesis de cadera o de rodilla, una operación reciente, osteoporosis con fracturas, o un dolor que baja por la pierna o por el brazo. Con prótesis de cadera, hay posturas (la sentadilla profunda, girar la pierna hacia dentro) que tu traumatólogo puede pedirte que evites.',
+    escuchar: [
+      ['La otra mitad de la receta que casi nadie entrena (desde el minuto 10:15, la flexibilidad)', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=TsgOF1Vm0fY', 'video'],
+    ],
+    fuentes: [
+      ['Garber y cols., Med Sci Sports Exerc 2011', 'Flexibilidad al menos 2-3 días por semana, 10-30 segundos por estiramiento y unos 60 segundos por ejercicio (posicionamiento del ACSM)', 'pmid:21694556'],
+      ['Thomas y cols., Int J Sports Med 2018', 'Al menos 5 minutos a la semana por zona, y más días, dan más rango de movimiento (revisión de 23 estudios)', '10.1055/s-0044-101146'],
+      ['Afonso y cols., Healthcare (Basel) 2021', 'La fuerza mejora el rango de movimiento igual que estirar (metaanálisis de 11 ensayos)', '10.3390/healthcare9040427'],
+      ['Alizadeh y cols., Sports Med 2023', 'La fuerza mejora el rango de movimiento, sin diferencia con estirar (metaanálisis de 55 estudios)', '10.1007/s40279-022-01804-x'],
+      ['Morton y cols., J Strength Cond Res 2011', 'La fuerza en todo el recorrido mejoró la flexibilidad como el estiramiento estático (ensayo de 5 semanas)', '10.1519/JSC.0b013e31821624aa'],
+      ['Lauersen y cols., Br J Sports Med 2014', 'Estirar no previno lesiones; entrenar fuerza, sí (metaanálisis de ensayos)', '10.1136/bjsports-2013-092538'],
+      ['Behm y cols., Appl Physiol Nutr Metab 2016', 'Menos de 60 segundos de estiramiento por músculo antes de entrenar apenas restan (revisión)', '10.1139/apnm-2015-0235'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -677,13 +826,60 @@ export function estadoProtocolo(datos, id, hoy) {
   const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || null;
   const hs = (datos?.hechos || []).filter((h) => h.protocolo === id);
   const hechos = new Set(hs.map((h) => h.fecha));
-  const semana = Array.from({ length: 7 }, (_, i) => { const f = sumarDias(hoy, i - 6); return { fecha: f, hecho: hechos.has(f), pausa: enPausa(fila, f) }; });
+  // (8/12/2026) los días que puso la sesión de su plan (el cardio del plan cuenta solo): no se desmarcan a mano
+  const plan = new Set(hs.filter((h) => h.plan && !hs.some((o) => o.fecha === h.fecha && !o.plan)).map((h) => h.fecha));
+  const semana = Array.from({ length: 7 }, (_, i) => { const f = sumarDias(hoy, i - 6); return { fecha: f, hecho: hechos.has(f), pausa: enPausa(fila, f), plan: plan.has(f) }; });
+  const deHoy = hs.find((h) => h.fecha === hoy && !h.plan) || null;
   // (117) la pausa (la última), los días del recordatorio y la nota de hoy
   const pausa = fila?.pausa_desde && fila?.pausa_hasta ? { desde: fila.pausa_desde, hasta: fila.pausa_hasta } : null;
   return { activo: !!fila, aviso: fila?.aviso_hora || null, desde: fila?.desde || null, hoy: hechos.has(hoy), semana, hechos7: semana.filter((d) => d.hecho).length,
     pausa, enPausa: enPausa(fila, hoy), dias: Array.isArray(fila?.aviso_dias) && fila.aviso_dias.length && fila.aviso_dias.length < 7 ? [...fila.aviso_dias].sort() : null,
-    notaHoy: hs.find((h) => h.fecha === hoy)?.nota || null };
+    notaHoy: hs.find((h) => h.fecha === hoy)?.nota || null,
+    // (8/12/2026) los de Movimiento: esta semana frente a su meta; el día puesto por el plan; el tipo y los minutos de hoy (128)
+    semanal: semanaProtocolo(datos, id, hoy), planHoy: plan.has(hoy), cardioHoy: deHoy?.tipo ? { tipo: deHoy.tipo, minutos: deHoy.minutos } : null };
 }
+// (8/12/2026) Los de Movimiento cuentan por semanas, de lunes a domingo: su meta de la semana (0 en los demás)
+export const metaSemanal = (id, lista = PROTOCOLOS) => Number(protocoloPorId(id, lista)?.semanal) || 0;
+export const esSemanal = (p) => Number(p?.semanal) > 0;
+// Esta semana (de lunes a hoy): cuántos días lo ha hecho frente a su meta; null si no es de los de por semanas
+export function semanaProtocolo(datos, id, hoy) {
+  const meta = metaSemanal(id);
+  if (!meta) return null;
+  const lun = lunesDe(hoy);
+  const n = new Set((datos?.hechos || []).filter((h) => h.protocolo === id && h.fecha >= lun && h.fecha <= hoy).map((h) => h.fecha)).size;
+  return { meta, hechos: n, cumplida: n >= meta, falta: Math.max(0, meta - n), lunes: lun };
+}
+export const textoSemanaProtocolo = (s) => (s ? `${s.hechos} de ${s.meta} esta semana` : null);
+// ¿Le queda por hacer hoy? Los de por semanas no, si ya ha cumplido la semana o hoy no es uno de sus días
+export function listoHoy(st, p, hoy) {
+  if (st?.hoy) return true;
+  if (!esSemanal(p)) return false;
+  if (st?.semanal?.cumplida) return true;
+  return !!(st?.dias && !st.dias.includes(diaIso(hoy)));
+}
+// La racha en días, para la llama y la frase de ánimo (una semana cumplida vale por siete días)
+export const rachaEnDias = (rd) => (rd?.semanas ? rd.n * 7 : rd?.n || 0);
+export const textoRacha = (rd) => (rd?.semanas ? `Racha de ${rd.n} ${rd.n === 1 ? 'semana' : 'semanas'}` : `Racha de ${rd?.n || 0} días`);
+// (128) Marcar un día con el tipo y los minutos del cardio (para que se vea al momento)
+export function conCardio(datos, id, fecha, tipo, minutos) {
+  const hechos = (datos?.hechos || []).filter((h) => !(h.protocolo === id && h.fecha === fecha && !h.plan));
+  const antes = (datos?.hechos || []).find((h) => h.protocolo === id && h.fecha === fecha && !h.plan);
+  return { ...datos, hechos: [...hechos, { ...(antes?.nota ? { nota: antes.nota } : {}), protocolo: id, fecha, ...(tipo ? { tipo, minutos } : {}) }] };
+}
+// (8/12/2026) «Hazlo conmigo» de la movilidad: los cuatro movimientos de sus pasos 1-4, cada uno en tandas con su tiempo (los
+// segundos de sus pasos: 3-5 s en cada giro, 30 s por lado, 10 s y 20-30 s) y unos segundos para colocarte entre tandas
+export const MOVILIDAD_GUIADA = [
+  { paso: 0, titulo: 'Sentadilla profunda con giro', img: 'protocolo-movilidad-sentadilla', pista: 'Codos por dentro de las rodillas. Brazo al techo girando el pecho, 3-5 segundos en cada giro.', tandas: [['Gira hacia la izquierda', 25], ['Gira hacia la derecha', 25]] },
+  { paso: 1, titulo: 'Delante de la cadera', img: 'protocolo-movilidad-cadera', pista: 'Rodilla de atrás en el suelo. Aprieta el glúteo de esa pierna y lleva la cadera hacia delante.', tandas: [['Pierna izquierda atrás', 30], ['Pierna derecha atrás', 30], ['Pierna izquierda atrás', 30], ['Pierna derecha atrás', 30]] },
+  { paso: 2, titulo: 'Hombros y pecho', img: 'protocolo-movilidad-hombros', pista: 'Manos detrás, dedos hacia fuera. Sube la cadera y abre el pecho.', tandas: [['Primera', 10], ['Segunda', 10], ['Tercera', 10]] },
+  { paso: 3, titulo: 'Bisagra de cadera sostenida', img: 'protocolo-movilidad-bisagra', pista: 'Rodillas un poco dobladas, espalda recta, cadera atrás y brazos estirados al frente.', tandas: [['Primera', 25], ['Segunda', 25], ['Tercera', 25]] },
+];
+export const PAUSA_GUIADA = 8;
+// Todas las tandas en fila: [{ mov, i, texto, s }] y lo que dura en total (con las pausas entre tandas), en minutos
+export function tandasGuiadas(lista = MOVILIDAD_GUIADA) { return lista.flatMap((m, mi) => m.tandas.map(([texto, s], i) => ({ mov: mi, i, texto, s }))); }
+export const minutosGuiada = (lista = MOVILIDAD_GUIADA) => { const t = tandasGuiadas(lista); return Math.round((t.reduce((a, x) => a + x.s, 0) + PAUSA_GUIADA * (t.length - 1)) / 60); };
+// (128) El cardio: los tres tipos de sesión, sus minutos de partida y cuántos cuenta en la semana base (la intensa, doble)
+export const TIPOS_CARDIO = [['suave', 'Suave', 'Frases enteras', 40], ['media', 'Media', 'Frases cortas', 25], ['intensa', 'Intensa', 'Palabras sueltas', 30]];
 // (117) ¿ese día estaba en pausa?
 export function enPausa(fila, fecha) { return !!(fila?.pausa_desde && fila?.pausa_hasta && fecha >= fila.pausa_desde && fecha <= fila.pausa_hasta); }
 // Los activos, con su protocolo del catálogo (los que ya no estén en él no salen)
@@ -692,7 +888,8 @@ export function activosDe(datos, lista = PROTOCOLOS) {
 }
 // El cambio al marcar o desmarcar hoy (para que se vea al momento)
 export function conHecho(datos, id, fecha, hecho) {
-  const hechos = (datos?.hechos || []).filter((h) => !(h.protocolo === id && h.fecha === fecha));
+  // (8/12/2026) lo que puso la sesión de su plan se queda (no se desmarca a mano)
+  const hechos = (datos?.hechos || []).filter((h) => !(h.protocolo === id && h.fecha === fecha && !h.plan));
   return { ...datos, hechos: hecho ? [...hechos, { protocolo: id, fecha }] : hechos };
 }
 
@@ -704,6 +901,9 @@ export function conHecho(datos, id, fecha, hecho) {
 // seguidos): fallar una vez no frena un hábito (Lally 2010). (36) Los días en pausa no cuentan ni la rompen. No mira antes de
 // activarlo
 export function rachaDetalle(datos, id, hoy, { flexible = true } = {}) {
+  // (8/12/2026) los de por semanas: las semanas seguidas que ha cumplido su meta (la de hoy, si ya la ha cumplido)
+  const meta = metaSemanal(id);
+  if (meta) return rachaSemanas(datos, id, hoy, meta);
   const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
   const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || null;
   let d = hechos.has(hoy) ? hoy : sumarDias(hoy, -1), n = 0, comodines = 0, fallo = false;
@@ -720,6 +920,22 @@ export function rachaDetalle(datos, id, hoy, { flexible = true } = {}) {
   return { n, comodines: n ? comodines - (fallo ? 1 : 0) : 0 };
 }
 export const rachaProtocolo = (datos, id, hoy, op) => rachaDetalle(datos, id, hoy, op).n;
+// Las semanas seguidas con su meta cumplida (hasta hoy); una semana con pausa que no llegó no la rompe; no mira antes de activarlo
+function rachaSemanas(datos, id, hoy, meta) {
+  const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
+  const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false) || null;
+  const cuenta = (l) => Array.from({ length: 7 }, (_, i) => sumarDias(l, i)).filter((f) => f <= hoy && hechos.has(f)).length;
+  const conPausa = (l) => Array.from({ length: 7 }, (_, i) => sumarDias(l, i)).some((f) => enPausa(fila, f));
+  const lun = lunesDe(hoy);
+  let n = cuenta(lun) >= meta ? 1 : 0;
+  for (let k = 0, w = sumarDias(lun, -7); k < 120; k++, w = sumarDias(w, -7)) {
+    if (fila?.desde && sumarDias(w, 6) < fila.desde) break;
+    if (cuenta(w) >= meta) { n++; continue; }
+    if (conPausa(w)) continue;
+    break;
+  }
+  return { n, comodines: 0, semanas: true };
+}
 // (F2) Sus últimas semanas, de lunes a domingo (la última, la de hoy): cada día, si lo hizo, si aún no ha llegado o si es
 // de antes de activarlo; y cuántos de los posibles
 function lunesDe(iso) { const w = new Date(`${iso}T12:00:00Z`).getUTCDay(); return sumarDias(iso, -((w + 6) % 7)); }
@@ -739,6 +955,17 @@ export function historialProtocolo(datos, id, hoy, semanas = 5) {
       nivel: !hecho ? 0 : seguidos >= 7 ? 4 : seguidos >= 4 ? 3 : seguidos >= 2 ? 2 : 1 };
   }));
   const dias = filas.flat().filter((x) => !x.futuro && !x.antes && !x.pausa);
+  // (8/12/2026) los de por semanas: cada semana cuenta hasta su meta (la de hoy, solo lo que ya lleva)
+  const meta = metaSemanal(id);
+  if (meta) {
+    let h = 0, t = 0;
+    for (const sem of filas) {
+      if (sem.every((x) => x.futuro || x.antes || x.pausa)) continue;
+      const c = Math.min(meta, sem.filter((x) => x.hecho).length);
+      h += c; t += sem.some((x) => x.fecha === hoy) ? c : meta;
+    }
+    return { semanas: filas, hechos: h, posibles: t, semanal: meta };
+  }
   return { semanas: filas, hechos: dias.filter((x) => x.hecho).length, posibles: dias.length };
 }
 // (F3) Qué días se pueden marcar o desmarcar a mano: los de la última semana (como la base), y no antes de activarlo
@@ -777,6 +1004,7 @@ export const textoCompartir = (p) => [p.titulo, '', p.frase, '', 'Cómo hacerlo:
 export function resumenSemana(datos, hoy, lista = PROTOCOLOS) {
   return activosDe(datos, lista).reduce((t, { protocolo: p, fila }) => {
     const st = estadoProtocolo(datos, p.id, hoy);
+    if (st.semanal) return { hechos: t.hechos + Math.min(st.semanal.hechos, st.semanal.meta), posibles: t.posibles + st.semanal.meta };
     const posibles = st.semana.filter((d) => !fila.desde || d.fecha >= fila.desde).length;
     return { hechos: t.hechos + st.semana.filter((d) => d.hecho && (!fila.desde || d.fecha >= fila.desde)).length, posibles: t.posibles + posibles };
   }, { hechos: 0, posibles: 0 });
@@ -842,6 +1070,7 @@ export function buscarProtocolos(q, { sello = null, activos = null } = {}, lista
 }
 // (26) Su día flojo: el día de la semana que menos lo marca (con al menos 3 de cada uno y 30 puntos por debajo del mejor)
 export function diaFlojo(datos, id, hoy) {
+  if (metaSemanal(id)) return null;
   const fila = (datos?.protocolos || []).find((p) => p.protocolo === id && p.activo !== false);
   if (!fila?.desde) return null;
   const hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
@@ -864,7 +1093,15 @@ export function mejorRacha(datos, id) {
   for (const f of hs) { const r = rachaDetalle(datos, id, f).n; if (r > mejor) mejor = r; }
   return mejor;
 }
+// (8/12/2026) Los de por semanas: 2 y 4 semanas seguidas con su meta, una semana cumplida y tres a la vez
+export const LOGROS_SEMANALES = [['semanas-2', '2 semanas seguidas', 'llama'], ['semanas-4', '4 semanas seguidas', 'trofeo'], ['semana', 'Semana cumplida', 'estrella'], ['tres', 'Tres a la vez', 'escudo']];
 export function logrosDe(datos, id, hoy) {
+  const meta = metaSemanal(id);
+  if (meta) {
+    const m = mejorRacha(datos, id), tres = activosDe(datos).length >= MAX_ACTIVOS;
+    const ok = { 'semanas-2': m >= 2, 'semanas-4': m >= 4, semana: m >= 1, tres };
+    return LOGROS_SEMANALES.map(([k, t, i]) => ({ id: k, titulo: t, icono: i, hecho: !!ok[k] }));
+  }
   const m = mejorRacha(datos, id), hechos = new Set((datos?.hechos || []).filter((h) => h.protocolo === id).map((h) => h.fecha));
   const semana = [...hechos].some((f) => diaIso(f) === 1 && Array.from({ length: 7 }, (_, i) => sumarDias(f, i)).every((x) => hechos.has(x) && x <= hoy));
   const tres = activosDe(datos).length >= MAX_ACTIVOS;
@@ -889,6 +1126,8 @@ export function resumenSemanaPasada(datos, hoy, lista = PROTOCOLOS) {
     const hs = new Set((datos?.hechos || []).filter((h) => h.protocolo === p.id).map((h) => h.fecha));
     let h = 0, t = 0;
     for (let i = 0; i < 7; i++) { const f = sumarDias(lun, i); if ((fila.desde && f < fila.desde) || enPausa(fila, f)) continue; t++; if (hs.has(f)) h++; }
+    // (8/12/2026) los de por semanas, hasta su meta
+    if (p.semanal && t) { h = Math.min(h, p.semanal); t = Math.min(t, p.semanal); }
     hechos += h; posibles += t;
     if (t && (!mejor || h / t > mejor.f)) mejor = { p, f: h / t, h, t };
   }
@@ -953,7 +1192,9 @@ export function animoRacha(n) {
 export const minutosLectura = (p) => Math.max(1, Math.round([p.frase, ...p.pasos, p.porque, ...p.preguntas.flat(), p.consulta].join(' ').split(/\s+/).length / 200));
 // (110, 111) Los de luz llevan su esquema del día; cada uno, su cifra destacada (de sus fuentes)
 // (73) El momento del día de cada protocolo y (72) cuánto lleva: en el catálogo (momento, dura)
-export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por la tarde', 'sol'], noche: ['Por la noche', 'luna'], comida: ['Después de comer', 'receta'] };
+export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por la tarde', 'sol'], noche: ['Por la noche', 'luna'], comida: ['Después de comer', 'receta'],
+  // (8/12/2026) los de Movimiento: antes de entrenar, tus días de cardio y después de entrenar (con el icono de su pieza)
+  entreno: ['Antes de entrenar', 'rayo'], cardio: ['Tus días de cardio', 'intervalos'], tras: ['Después de entrenar', 'movilidad'] };
 // (68) La evidencia en tres rayas
 export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
 // Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
@@ -962,8 +1203,10 @@ export function sinMarcar(equipo, hoy, dias = 5, lista = PROTOCOLOS) {
   for (const at of equipo || []) {
     for (const f of at.protocolos || []) {
       const p = protocoloPorId(f.protocolo, lista);
-      if (!p || !f.desde || f.desde > sumarDias(hoy, -dias)) continue;
-      const ventana = Array.from({ length: dias }, (_, i) => sumarDias(hoy, -i));
+      // (8/12/2026) los de por semanas, con una semana y un día sin marcar
+      const dd = esSemanal(p) ? Math.max(dias, 8) : dias;
+      if (!p || !f.desde || f.desde > sumarDias(hoy, -dd)) continue;
+      const ventana = Array.from({ length: dd }, (_, i) => sumarDias(hoy, -i));
       if (ventana.some((d) => enPausa(f, d))) continue;
       if (!(at.hechos || []).some((h) => h.protocolo === f.protocolo && ventana.includes(h.fecha))) out.push({ atleta: at, protocolo: p });
     }
@@ -989,6 +1232,10 @@ const EXTRA = {
   'jet-lag': { momento: 'manana', dura: '3 días antes', cifra: ['2 h', 'Adelantar el horario una hora al día durante tres días, con luz fuerte al despertar, movió el reloj unas 2 horas antes de salir.', 'Burgess 2003'] },
   // (8/12/2026) el primero de Movimiento
   caminar: { momento: 'comida', dura: '10-15 minutos', cifra: ['7.000', 'Frente a 2.000 pasos al día, 7.000 se asociaron con un 47 % menos de mortalidad.', 'Ding 2025, 57 estudios'] },
+  // (8/12/2026) fuerza, cardio y movilidad
+  fuerza: { momento: 'entreno', dura: 'Tu sesión', cifra: ['30-60 min', 'De fuerza a la semana se asociaron con un 10-20 % menos de mortalidad.', 'Momma 2022, 16 estudios'] },
+  cardio: { momento: 'cardio', dura: '20-60 minutos', cifra: ['4 veces', 'Los menos en forma tuvieron cuatro veces más riesgo de morir que los más en forma.', 'Kokkinos 2022, 750.302 personas'] },
+  movilidad: { momento: 'tras', dura: '10 minutos', cifra: ['5 min', 'A la semana por zona: lo mínimo con lo que se vio más recorrido.', 'Thomas 2018, 23 estudios'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello
@@ -1020,7 +1267,8 @@ export function frenteSemanaPasada(datos, id, hoy) {
 }
 // (138) cuántos días seguidos ha hecho todos los que tenía activos ese día (sin contar hoy si aún le queda alguno)
 export function rachaTodos(datos, hoy, lista = PROTOCOLOS) {
-  const act = activosDe(datos, lista);
+  // (8/12/2026) los de por semanas no se cuentan aquí: no tocan cada día
+  const act = activosDe(datos, lista).filter(({ protocolo: p }) => !esSemanal(p));
   if (act.length < 2) return 0;
   const hs = new Set((datos?.hechos || []).map((h) => `${h.protocolo}|${h.fecha}`));
   const todos = (f) => { const t = act.filter(({ fila }) => fila.desde && fila.desde <= f && !enPausa(fila, f)); return t.length >= 2 && t.every(({ protocolo: p }) => hs.has(`${p.id}|${f}`)); };

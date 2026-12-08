@@ -8,17 +8,21 @@ import { useApp, useCarga, Icono, Hoja, useUnaVez } from '../comunes.jsx';
 import { fechaMadrid, fmtCorta } from '../../logica/fechas.js';
 import { leerProtocolos } from '../../datos/api-protocolos.js';
 import { useSemanaBase, PiezasSemanaBase, CabeceraSemanaBase } from '../SemanaBase.jsx';
-import { activosDe, estadoProtocolo, textoAviso, rachaDetalle, historialProtocolo, protocoloPorId, PROTOCOLOS, textoRecomendar, fechaCorta, DIAS_LARGOS, diaIso } from '../../logica/protocolos.js';
+import { activosDe, estadoProtocolo, textoAviso, rachaDetalle, historialProtocolo, protocoloPorId, PROTOCOLOS, textoRecomendar, fechaCorta, DIAS_LARGOS, diaIso, textoRacha } from '../../logica/protocolos.js';
+import { conEntrenamiento } from '../../logica/nivel.js';
 
 // (mejoras) el tamaño y el color del icono, en el propio icono
 const ico = (t, c = null) => ({ width: `var(--ico-${t})`, height: `var(--ico-${t})`, flex: 'none', ...(c ? { color: `var(--${c})` } : {}) });
 const ICONO_SECCION = { sueno: 'sueno', luz: 'sol', estres: 'enfoque', movimiento: 'movilidad', alimentacion: 'nutricion', motivacion: 'diana' };
 // (142) verde con 5 o más de 7, ámbar con 3-4 y gris con menos
 const nivel = (n) => (n >= 5 ? 'bien' : n >= 3 ? 'medio' : 'poco');
+// (8/12/2026) los de por semanas: verde con la meta cumplida, ámbar con alguno y gris sin ninguno
+const nivelSemana = (s) => (s.cumplida ? 'bien' : s.hechos ? 'medio' : 'poco');
 
 export function ProtocolosCoach({ atleta }) {
   const { backend, api, aviso } = useApp();
-  const estado = useCarga(() => leerProtocolos(backend, { atleta: atleta.id, todos: true }).catch(() => null), [atleta.id]);
+  // (8/12/2026) plan: con «Cardio en tres tiempos», el cardio de su plan cuenta solo
+  const estado = useCarga(() => leerProtocolos(backend, { atleta: atleta.id, todos: true, plan: atleta.id }).catch(() => null), [atleta.id]);
   const [recomendar, setRecomendar] = useState(false);
   const d = estado.datos;
   if (!d) return null;   // sin la 115, nada
@@ -36,7 +40,7 @@ export function ProtocolosCoach({ atleta }) {
         <div class="panel"><ul class="lista">
           {activos.map(({ protocolo: p }) => {
             const st = estadoProtocolo(d, p.id, hoy);
-            const racha = rachaDetalle(d, p.id, hoy).n;
+            const rd = rachaDetalle(d, p.id, hoy), racha = rd.n;
             const h = historialProtocolo(d, p.id, hoy);
             return (
               <li key={p.id} class="prot-coach-fila">
@@ -45,14 +49,14 @@ export function ProtocolosCoach({ atleta }) {
                   <span class="detalle">{textoAviso(st, p, hoy)}</span>
                   <span class="mini terciario prot-coach-mas">
                     {st.desde && <span class="prot-coach-desde"><Icono n="calendario" style={ico(12)} /> {`Desde el ${fmtCorta(st.desde)}`}</span>}
-                    {racha >= 2 && <span class="prot-coach-racha"><Icono n="llama" style={ico(12, 'oro')} /> {`Racha de ${racha} días`}</span>}
+                    {racha >= 2 && <span class="prot-coach-racha"><Icono n="llama" style={ico(12, 'oro')} /> {textoRacha(rd)}</span>}
                     {h.posibles > 7 && <span>{`5 semanas: ${h.hechos} de ${h.posibles} días`}</span>}
                   </span>
                   {/* (141) su rejilla de 5 semanas */}
                   <span class="prot-coach-rejilla" aria-hidden="true">{h.semanas.flat().map((x) => <i key={x.fecha} data-hecho={x.hecho ? '' : undefined} data-fuera={x.futuro || x.antes ? '' : undefined} data-pausa={x.pausa ? '' : undefined} />)}</span></span>
-                <span class="prot-coach-semana" data-nivel={nivel(st.hechos7)} aria-label={`Lo ha marcado ${st.hechos7} de los últimos 7 días`}>
-                  <span class="mini num">{st.hechos7}/7</span>
-                </span>
+                {st.semanal
+                  ? <span class="prot-coach-semana" data-nivel={nivelSemana(st.semanal)} aria-label={`Esta semana, ${st.semanal.hechos} de ${st.semanal.meta}`}><span class="mini num">{st.semanal.hechos}/{st.semanal.meta}</span></span>
+                  : <span class="prot-coach-semana" data-nivel={nivel(st.hechos7)} aria-label={`Lo ha marcado ${st.hechos7} de los últimos 7 días`}><span class="mini num">{st.hechos7}/7</span></span>}
               </li>
             );
           })}
@@ -93,13 +97,17 @@ function HojaRecomendar({ atleta, activos, alCerrar, alHecho }) {
       <div class="pila">
         <p class="peq secundario">Le llega por el chat, con un enlace que le abre la ficha en su app. Lo activa él si quiere.</p>
         <ul class="prot-coach-opciones">
-          {PROTOCOLOS.map((p) => (
-            <li key={p.id}><button type="button" class="prot-coach-op" disabled={ocupado || activos.has(p.id)} onClick={() => enviar(p)}>
+          {PROTOCOLOS.map((p) => {
+            // (8/12/2026) «Fuerza bien hecha» es para quien lleva solo la nutrición: con entrenamiento ya se lo programas tú
+            const programado = !!p.soloSinEntreno && conEntrenamiento(atleta);
+            return (
+            <li key={p.id}><button type="button" class="prot-coach-op" disabled={ocupado || activos.has(p.id) || programado} onClick={() => enviar(p)}>
               <span class="prot-coach-ico" data-sec={p.seccion} aria-hidden="true"><Icono n={ICONO_SECCION[p.seccion] || 'sol'} style={ico(16)} /></span>
-              <span class="pila-xs"><strong>{p.titulo}</strong><span class="mini secundario">{activos.has(p.id) ? 'Ya lo tiene activado' : p.corto}</span></span>
+              <span class="pila-xs"><strong>{p.titulo}</strong><span class="mini secundario">{activos.has(p.id) ? 'Ya lo tiene activado' : programado ? 'Lleva entrenamiento programado' : p.corto}</span></span>
               <Icono n="enviar" style={ico(16, 'morado')} />
             </button></li>
-          ))}
+            );
+          })}
         </ul>
         {error && <div class="error" role="alert">{error}</div>}
       </div>

@@ -5018,14 +5018,14 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return null;
       }
-      // (115, 116 y 117) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
-      if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117') return true;
-      if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo)$/.test(nombre)) {
+      // (115, 116, 117 y 128) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
+      if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
+      if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo|cardio)$/.test(nombre)) {
         const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
         const hoyP = fMadrid();
         const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, antes_atardecer: !!x.antes_atardecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en,
           pausa_desde: x.pausa_desde ?? null, pausa_hasta: x.pausa_hasta ?? null, aviso_dias: x.aviso_dias ?? null });
-        const hJson = (h, conNota = true) => ({ protocolo: h.protocolo, fecha: h.fecha, ...(conNota && h.nota ? { nota: h.nota } : {}) });
+        const hJson = (h, conNota = true) => ({ protocolo: h.protocolo, fecha: h.fecha, ...(conNota && h.nota ? { nota: h.nota } : {}), ...(conNota && h.tipo ? { tipo: h.tipo, minutos: h.minutos } : {}) });
         // (117) el equipo, para el coach: los que no están de baja y tienen alguno activado (sin las notas)
         if (nombre === 'protocolos_equipo') {
           if (!esCoach()) throw Object.assign(new Error('Solo el coach'), { code: '42501' });
@@ -5072,6 +5072,21 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           const h = tabla('protocolos_hechos').find((r) => r.atleta_id === a && r.protocolo === id && r.fecha === fn);
           if (!h) throw Object.assign(new Error('Márcalo primero; luego le pones la nota'), { code: '22023' });
           h.nota = nota; persistirYa(); return null;
+        }
+        // (128) el tipo y los minutos del cardio de un día: lo marca (si no lo estaba) o se los quita
+        if (nombre === 'protocolo_cardio') {
+          if (id !== 'cardio') throw Object.assign(new Error('El tipo y los minutos son solo del cardio'), { code: '22023' });
+          if (!x?.activo) throw Object.assign(new Error('Ese protocolo no lo tienes activado'), { code: '22023' });
+          const fc = args?.p_fecha || hoyP, tipo = args?.p_tipo || null, min = args?.p_minutos ?? null;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(fc) || fc > hoyP || fc < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se marca lo de esta última semana'), { code: '22023' });
+          if ((tipo == null) !== (min == null)) throw Object.assign(new Error('Elige el tipo y los minutos'), { code: '22023' });
+          if (tipo != null && !['suave', 'media', 'intensa'].includes(tipo)) throw Object.assign(new Error('Ese tipo no vale: suave, media o intensa'), { code: '22023' });
+          if (min != null && !(Number.isInteger(min) && min >= 1 && min <= 300)) throw Object.assign(new Error('Los minutos, de 1 a 300'), { code: '22023' });
+          const hs = tabla('protocolos_hechos');
+          let h = hs.find((r) => r.atleta_id === a && r.protocolo === id && r.fecha === fc);
+          if (!h) { h = { atleta_id: a, protocolo: id, fecha: fc, creado_en: ahora() }; hs.push(h); }
+          if (tipo) Object.assign(h, { tipo, minutos: min }); else { delete h.tipo; delete h.minutos; }
+          persistirYa(); return hJson(h);
         }
         if (!x?.activo) throw Object.assign(new Error('Ese protocolo no lo tienes activado'), { code: '22023' });
         // (117) pausarlo hasta un día (como mucho 60) o reanudarlo; y qué días le llega el recordatorio

@@ -9,7 +9,7 @@
 //    de «Entrenar con cabeza».
 // Sin migración: sale de las sesiones (y su cardio), los hábitos y, solo con el permiso de datos de salud, los pasos de Salud.
 import { sumarDias, lunesDe } from './fechas.js';
-import { cardioHechoDe } from './cardio.js';
+import { cardioHechoDe, esVigoroso } from './cardio.js';
 import { cumpleHabito } from './habitos.js';
 import { miles } from './celebracion.js';
 
@@ -20,18 +20,19 @@ export const SEMANA_COMPLETA = 'Semana completa';
 
 // Las cuatro piezas: su ilustración (cuadrada), su icono, qué mira, para completarla y de dónde sale
 export const PIEZAS = [
-  { id: 'fuerza', titulo: 'Fuerza', img: 'base-fuerza', icono: 'rayo', mira: 'Las sesiones de fuerza hechas', meta: '2 días o más (o las que marque tu plan)', fuente: 'OMS 2020' },
-  { id: 'cardio', titulo: 'Cardio', img: 'base-cardio', icono: 'intervalos', mira: 'Los minutos de cardio que apuntas', meta: '150 min moderados o 75 vigorosos (el vigoroso cuenta doble)', fuente: 'OMS 2020' },
+  { id: 'fuerza', titulo: 'Fuerza', img: 'base-fuerza', icono: 'rayo', mira: 'Las sesiones de fuerza hechas (sin plan de entrenamiento, los días que marcas en «Fuerza bien hecha»)', meta: '2 días o más (o las que marque tu plan)', fuente: 'OMS 2020' },
+  { id: 'cardio', titulo: 'Cardio', img: 'base-cardio', icono: 'intervalos', mira: 'Los minutos de cardio que apuntas (en tus sesiones o en «Cardio en tres tiempos»)', meta: '150 min moderados o 75 vigorosos (el vigoroso cuenta doble)', fuente: 'OMS 2020' },
   { id: 'caminar', titulo: 'Caminar', img: 'base-caminar', icono: 'pasos', mira: 'Tus pasos (el hábito Pasos o, con tu permiso de datos de salud, los de Salud)', meta: 'De media, 8.000-10.000 al día si tienes menos de 60 años; 6.000-8.000 con 60 o más', fuente: 'Paluch 2022' },
-  { id: 'movilidad', titulo: 'Movilidad', img: 'base-movilidad', icono: 'movilidad', mira: 'El hábito de movilidad', meta: '2 o 3 días de unos minutos', fuente: 'ACSM, Garber 2011' },
+  { id: 'movilidad', titulo: 'Movilidad', img: 'base-movilidad', icono: 'movilidad', mira: 'El hábito de movilidad o los días que marcas en «Diez minutos de movilidad»', meta: '2 o 3 días de unos minutos', fuente: 'ACSM, Garber 2011' },
 ];
 export const CARDIO_META = 150;
 export const MOVILIDAD_META = 2;
 // Paluch 2022: con 60 años o más, 6.000-8.000; con menos, 8.000-10.000 (los mismos que la web)
 export const metaPasos = (edad) => (edad != null && edad >= 60 ? [6000, 8000] : [8000, 10000]);
 export const textoMetaPasos = (edad) => { const [a, b] = metaPasos(edad); return `${miles(a)}-${miles(b)}`; };
-// Vigoroso: la pauta a esfuerzo 7 o más (o zona 4-5) o su esfuerzo de la sesión de 7 o más
-export const esVigoroso = (s) => Number(s?.cardio?.esfuerzo) >= 7 || Number(s?.cardio?.zona) >= 4 || Number(s?.rpe_sesion) >= 7;
+// Vigoroso: la pauta a esfuerzo 7 o más (o zona 4-5) o su esfuerzo de la sesión de 7 o más (en cardio.js, que también lo usa
+// el protocolo de cardio)
+export { esVigoroso };
 
 const enRango = (f, desde, hasta) => !!f && f >= desde && f <= hasta;
 const esCardio = (s) => s?.tipo === 'cardio';
@@ -43,17 +44,24 @@ export const habitoMovilidad = (habitos = []) => (habitos || []).find((h) => h &
 //  · semanas: [{ id, fecha_inicio }] (las programadas) y diasSemana (su objetivo de días, si lo tiene)
 //  · habitos y registros ([{ habito_id, fecha, valor }]); salud: los días de Salud ([{ fecha, pasos }]) o null sin permiso
 //  · edad: para la meta de pasos (sin ella, la de menos de 60)
+//  · protocolos: lo que devuelve protocolos_de ({ protocolos, hechos }) o null: (8/12/2026) los días que marca en «Fuerza
+//    bien hecha» (sin plan de entrenamiento), el cardio de «Cardio en tres tiempos» (con su tipo y sus minutos, 128; el del
+//    plan ya está en las sesiones) y los días de «Diez minutos de movilidad» (con el hábito, los días de uno u otro)
 // → { lunes, piezas: [{ id, titulo, texto, completa, sinApuntar, progreso, nota }], completas, todas, faltan: [ids] }
-export function semanaBase({ lunes, hoy, sesiones = [], semanas = [], diasSemana = null, habitos = [], registros = [], salud = null, edad = null } = {}) {
+export function semanaBase({ lunes, hoy, sesiones = [], semanas = [], diasSemana = null, habitos = [], registros = [], salud = null, edad = null, protocolos = null } = {}) {
   const fin = sumarDias(lunes, 6);
   const hasta = hoy && hoy < fin ? hoy : fin;
   const hechas = (sesiones || []).filter((s) => s && s.completada && enRango(s.fecha_realizada, lunes, hasta));
+  const marcas = (id) => ((protocolos && protocolos.hechos) || []).filter((h) => h && h.protocolo === id && !h.plan && enRango(h.fecha, lunes, hasta));
+  const activo = (id) => ((protocolos && protocolos.protocolos) || []).some((x) => x && x.protocolo === id && x.activo !== false);
 
   // Fuerza: las sesiones que no son de cardio hechas esta semana, frente a las de su plan esta semana (o su objetivo de días)
   const deEstaSemana = new Set((semanas || []).filter((w) => w?.fecha_inicio && lunesDe(w.fecha_inicio) === lunes).map((w) => w.id));
   const previstas = (sesiones || []).filter((s) => s && deEstaSemana.has(s.semana_id) && !esCardio(s)).length;
-  const nF = hechas.filter((s) => !esCardio(s)).length;
-  const metaF = previstas || (Number(diasSemana) > 0 ? Number(diasSemana) : 0);
+  // (sin plan, los días que marca en «Fuerza bien hecha», que es para quien no lleva entrenamiento)
+  const nP = previstas ? 0 : new Set(marcas('fuerza').map((h) => h.fecha)).size;
+  const nF = hechas.filter((s) => !esCardio(s)).length + nP;
+  const metaF = previstas || (Number(diasSemana) > 0 ? Number(diasSemana) : 0) || (activo('fuerza') ? 2 : 0);
   const fuerza = metaF
     ? { texto: `${nF} de ${metaF} ${metaF === 1 ? 'sesión' : 'sesiones'}`, completa: nF >= metaF, sinApuntar: false, progreso: Math.min(1, nF / metaF) }
     : nF
@@ -67,10 +75,18 @@ export function semanaBase({ lunes, hoy, sesiones = [], semanas = [], diasSemana
     if (!h || !(Number(h.minutos) > 0)) continue;
     if (esVigoroso(s)) vig += Number(h.minutos); else mod += Number(h.minutos);
   }
+  // (8/12/2026, 128) y el de «Cardio en tres tiempos»: la intensa cuenta doble; sin minutos (sin la 128), solo las sesiones
+  let sinMin = 0;
+  for (const h of marcas('cardio')) {
+    if (!(Number(h.minutos) > 0)) { sinMin++; continue; }
+    if (h.tipo === 'intensa') vig += Number(h.minutos); else mod += Number(h.minutos);
+  }
   const eq = Math.round(mod + 2 * vig);
   const cardio = mod + vig > 0
     ? { texto: `${eq} de ${CARDIO_META} min`, completa: eq >= CARDIO_META, sinApuntar: false, progreso: Math.min(1, eq / CARDIO_META), nota: vig > 0 ? 'El vigoroso cuenta doble' : null }
-    : { texto: SIN_APUNTAR, completa: false, sinApuntar: true, progreso: 0 };
+    : sinMin
+      ? { texto: `${sinMin} ${sinMin === 1 ? 'sesión' : 'sesiones'}`, completa: sinMin >= 3, sinApuntar: false, progreso: Math.min(1, sinMin / 3) }
+      : { texto: SIN_APUNTAR, completa: false, sinApuntar: true, progreso: 0 };
 
   // Caminar: la media de los días con pasos (del hábito Pasos; si no, de Salud)
   const hp = habitoPasos(habitos);
@@ -84,10 +100,13 @@ export function semanaBase({ lunes, hoy, sesiones = [], semanas = [], diasSemana
     : { texto: SIN_APUNTAR, completa: false, sinApuntar: true, progreso: 0, sinHabito: !hp };
 
   // Movilidad: los días que cumplió su hábito de movilidad
+  // (8/12/2026) y los de «Diez minutos de movilidad»: conviven con el hábito (cuenta cada día una vez)
   const hm = habitoMovilidad(habitos);
-  const nM = hm ? new Set((registros || []).filter((r) => r.habito_id === hm.id && enRango(r.fecha, lunes, hasta) && cumpleHabito(hm, r.valor)).map((r) => r.fecha)).size : 0;
-  const movilidad = hm
-    ? { texto: nM > MOVILIDAD_META ? `${nM} días` : `${nM} de ${MOVILIDAD_META} días`, completa: nM >= MOVILIDAD_META, sinApuntar: false, progreso: Math.min(1, nM / MOVILIDAD_META) }
+  const diasM = new Set([...(hm ? (registros || []).filter((r) => r.habito_id === hm.id && enRango(r.fecha, lunes, hasta) && cumpleHabito(hm, r.valor)).map((r) => r.fecha) : []), ...marcas('movilidad').map((h) => h.fecha)]);
+  const nM = diasM.size;
+  const conM = !!hm || activo('movilidad') || nM > 0;
+  const movilidad = conM
+    ? { texto: nM > MOVILIDAD_META ? `${nM} días` : `${nM} de ${MOVILIDAD_META} días`, completa: nM >= MOVILIDAD_META, sinApuntar: false, progreso: Math.min(1, nM / MOVILIDAD_META), sinHabito: !hm && !activo('movilidad') }
     : { texto: SIN_APUNTAR, completa: false, sinApuntar: true, progreso: 0, sinHabito: true };
 
   const por = { fuerza, cardio, caminar, movilidad };

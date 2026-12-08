@@ -22,13 +22,18 @@ import { EntradaMovimiento, PasosDeLaSemana } from './MovimientoEntrada.jsx';
 import { useAtras } from './atras.js';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
-import { activarProtocolo, quitarProtocolo, hay117, pausarProtocolo, diasProtocolo, notaProtocolo, leerProtocolos } from '../datos/api-protocolos.js';
+import { activarProtocolo, quitarProtocolo, hay117, pausarProtocolo, diasProtocolo, notaProtocolo, leerProtocolos, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
+// (8/12/2026) el tipo y los minutos del cardio (128) y «Hazlo conmigo» de la movilidad
+import { HojaCardio } from './HojaCardio.jsx';
+import { MovilidadGuiada } from './MovilidadGuiada.jsx';
+import { conEntrenamiento } from '../logica/nivel.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
   proximoAviso, textoProximo, atajosHora, textoCompartir, resumenSemana, siguienteProtocolo, primerProtocolo, protocolosVistos, apuntarVisto,
   avisoRecordatorios, llenoDe, textoAviso, textoPausa, PAUSAS, DIAS_LETRA, DIAS_LARGOS, diaIso, fechaCorta, buscarProtocolos, diaFlojo, logrosDe, logrosNuevos,
   icsProtocolo, enlaceProtocolo, paraProbar, alternarProbar, meSirve, animoRacha, minutosLectura, MOMENTOS, RAYAS, faltaPara, ESCALA_SELLOS, cieloDe,
-  IMG_CIELO, anteriorProtocolo, nivelLlama, frenteSemanaPasada, anioFuente, enlaceFuente, tipoFuente, TIPOS_FUENTE, trozosConCifras, iconoPaso, enPausa, llano } from '../logica/protocolos.js';
+  IMG_CIELO, anteriorProtocolo, nivelLlama, frenteSemanaPasada, anioFuente, enlaceFuente, tipoFuente, TIPOS_FUENTE, trozosConCifras, iconoPaso, enPausa, llano,
+  textoRacha, rachaEnDias, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, minutosGuiada } from '../logica/protocolos.js';
 
 anadirImagenes(LISTA_TROZOS);
 
@@ -43,7 +48,6 @@ const ICONO_LOGRO = { llama: 'llama', trofeo: 'trofeo', estrella: 'estrella', es
 const plataforma = (url) => (/spotify\./.test(url) ? 'spotify' : /youtube\.|youtu\.be/.test(url) ? 'youtube' : /ivoox\./.test(url) ? 'ivoox' : 'otra');
 const NOMBRE_PLATAFORMA = { spotify: 'Spotify', youtube: 'YouTube', ivoox: 'iVoox', otra: 'Web' };
 // (35) con la racha flexible ya no son siempre «seguidos»
-const rachaTexto = (n) => `Racha de ${n} días`;
 const dias = (n) => (n === 1 ? 'día' : 'días');
 const COLOR_PLATAFORMA = { spotify: 'ok', youtube: 'alerta', ivoox: 'aviso', otra: 'morado' };
 // (mejoras) el tamaño y el color de cada icono, en el propio icono: así no hacen falta reglas que choquen con las de otros sitios
@@ -83,6 +87,8 @@ function useCuenta(v) {
 // (73) El momento del día, dibujado: el sol saliendo, el sol bajando o la luna
 function IcoMomento({ m, t = 14 }) {
   if (m === 'noche') return <Icono n="luna" style={ico(t)} />;
+  // (8/12/2026) antes de entrenar, tus días de cardio y después de entrenar: el icono de su pieza
+  if (m === 'entreno' || m === 'cardio' || m === 'tras') return <Icono n={MOMENTOS[m][1]} style={ico(t)} />;
   if (m === 'comida') return <Icono n="receta" style={ico(t)} />;
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style={ico(t)}>
@@ -250,12 +256,12 @@ function Portada({ datos, cielo, ir }) {
                 <ul class="prot-lista">
                   {activos.map(({ protocolo: x }) => {
                     const st = estadoProtocolo(datos.datos, x.id, hoy);
-                    const racha = rachaDetalle(datos.datos, x.id, hoy).n;
+                    const rd = rachaDetalle(datos.datos, x.id, hoy), racha = rd.n;
                     return (
                       <li key={x.id}><button type="button" class="prot-fila prot-fila-activa" data-hecho-hoy={st.hoy ? '' : undefined} onClick={() => abrir(x)}>
                         <span class="prot-fila-ico" aria-hidden="true" data-ok={st.hoy ? '' : undefined} data-sec={x.seccion}><Icono n={ICONO_SECCION[x.seccion] || 'sol'} style={ico(20)} /></span>
                         <span class="pila-xs"><strong>{x.titulo}</strong>
-                          <span class="mini terciario">{st.enPausa ? textoPausa(st.pausa) : `${st.hechos7} de 7 días esta semana${racha >= 2 ? ` · ${rachaTexto(racha)}` : ''}`}</span>
+                          <span class="mini terciario">{st.enPausa ? textoPausa(st.pausa) : `${st.semanal ? textoSemanaProtocolo(st.semanal) : `${st.hechos7} de 7 días esta semana`}${racha >= 2 ? ` · ${textoRacha(rd)}` : ''}`}</span>
                           <span class="prot-puntos" aria-hidden="true">{st.semana.map((d) => <i key={d.fecha} data-hecho={d.hecho ? '' : undefined} data-hoy={d.fecha === hoy ? '' : undefined} data-pausa={d.pausa ? '' : undefined} />)}</span></span>
                         <Icono n="derecha" />
                       </button></li>
@@ -381,7 +387,7 @@ function Seccion({ sec, datos, salud = false, alAbrir, alVolver }) {
 function TarjetaProtocolo({ p, i, datos, vistos, compacta = false, alAbrir, alActivar = null }) {
   const hoy = fechaMadrid();
   const st = estadoProtocolo(datos.datos, p.id, hoy);
-  const racha = rachaDetalle(datos.datos, p.id, hoy).n;
+  const rd = rachaDetalle(datos.datos, p.id, hoy), racha = rd.n;
   const img = useRef(null);
   const onda = (e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--ox', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--oy', `${e.clientY - r.top}px`); };
   const abrir = () => { if (img.current) img.current.style.viewTransitionName = 'prot-foto'; alAbrir(); };
@@ -399,7 +405,7 @@ function TarjetaProtocolo({ p, i, datos, vistos, compacta = false, alAbrir, alAc
             {p.momento && <span class="chip prot-chip prot-chip-momento" data-m={p.momento}><IcoMomento m={p.momento} /> {MOMENTOS[p.momento][0]}</span>}
             {p.dura && <span class="chip prot-chip prot-chip-dura"><Icono n="reloj" style={ico(14)} /> {p.dura}</span>}
             {st.activo && <span class="chip ok prot-chip prot-chip-activo"><Icono n="hecho" style={ico(14)} /> Activado</span>}
-            {st.activo && racha >= 2 && <span class="chip prot-chip prot-chip-racha"><Icono n="llama" style={ico(14, 'oro')} /> {rachaTexto(racha)}</span>}
+            {st.activo && racha >= 2 && <span class="chip prot-chip prot-chip-racha"><Icono n="llama" style={ico(14, 'oro')} /> {textoRacha(rd)}</span>}
           </span>
           {st.activo && (
             <span class="prot-tarjeta-suyo">
@@ -464,6 +470,10 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
   const baja = atleta?.estado === 'baja';
   // (36-38) pausar, los días y la nota, solo con la 117
   const con117 = useCarga(() => (conDatos ? hay117(backend) : Promise.resolve(false)), [conDatos]).datos === true;
+  // (8/12/2026) el cardio, con su tipo y sus minutos (solo con la 128); la fuerza, solo se activa sin entrenamiento programado
+  const esCardio = p.id === 'cardio';
+  const con128 = useCarga(() => (conDatos && esCardio ? hay128(backend) : Promise.resolve(false)), [conDatos, esCardio]).datos === true;
+  const soloLee = !!p.soloSinEntreno && conEntrenamiento(atleta) && !st.activo;
   // (22) ¿Me sirve?: sus check-ins de antes y de después de activarlo
   const ck = useCarga(() => (st.activo && st.desde && atleta?.id && !propio
     ? backend.select('checkins', { eq: { atleta_id: atleta.id }, gte: { semana_inicio: sumarDias(st.desde, -35) }, cols: 'semana_inicio,horas_sueno,energia' }).catch(() => [])
@@ -497,6 +507,8 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
   // (F3, F15, 32, 34, 27, 94) marcar hoy u otro día de la semana: su toque, sin conexión se queda en el móvil, se anuncia,
   // dice los logros nuevos y, si cierra la semana, el confeti
   const marcarDia = (fecha, hecho) => {
+    // (128) el cardio por tu cuenta: antes, cuál ha sido y cuántos minutos
+    if (hecho && esCardio && con128) { setHoja({ cardio: fecha }); return Promise.resolve(); }
     const antes7 = st.hechos7;
     const ahora7 = antes7 + (hecho ? 1 : -1) * (st.semana.some((d) => d.fecha === fecha) ? 1 : 0);
     const semanaLlena = hecho && antes7 < 7 && ahora7 === 7;
@@ -513,6 +525,17 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       .catch((e) => aviso(e.message, 'error'));
   };
   const marcar = () => marcarDia(hoy, !st.hoy);
+  // (128) guardar el cardio de un día con su tipo y sus minutos (lo marca si no lo estaba)
+  const guardarCardio = (fecha, tipo, minutos) => {
+    const despues = conCardio(datos.datos, p.id, fecha, tipo, minutos);
+    return datos.alMomento((x) => conCardio(x, p.id, fecha, tipo, minutos), () => cardioProtocolo(backend, fecha, tipo, minutos)).then(() => {
+      vibrar('hecho', { sonido: false });
+      setHoja(null);
+      aviso(`Guardado: ${TIPOS_CARDIO.find(([k]) => k === tipo)[1].toLowerCase()}, ${minutos} min`, 'ok');
+      for (const l of logrosNuevos(despues, p.id, hoy)) aviso(`Logro: ${l.titulo}`, 'ok');
+    });
+  };
+  const deHoy = st.cardioHoy ? `${TIPOS_CARDIO.find(([k]) => k === st.cardioHoy.tipo)?.[1] || ''} · ${st.cardioHoy.minutos} min` : null;
   // (F4) quitar, con «Deshacer» (vuelve a activarlo con su mismo recordatorio)
   const quitar = () => una(async () => {
     const antes = st.aviso;
@@ -562,8 +585,8 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
   const ap = p.apoyo || {};
   const partes = PARTES.filter(([id]) => id !== 'prot-escuchar' || p.escuchar?.length);
   const zoom = (id, pie) => setHoja({ zoom: id, pie });
-  const llama = nivelLlama(racha);
-  const animo = animoRacha(racha);
+  const llama = nivelLlama(rachaEnDias(rd));
+  const animo = animoRacha(rachaEnDias(rd));
   const pctHist = hist.posibles ? Math.round((hist.hechos / hist.posibles) * 100) : 0;
   const dudasVisibles = p.preguntas.map(([q, r]) => !qDudas.trim() || llano(`${q} ${r}`).includes(llano(qDudas.trim())));
   const puedeActivar = conDatos && !baja && !st.activo;
@@ -609,7 +632,15 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       <nav class="prot-indice" aria-label="En esta ficha">
         {partes.map(([id, t]) => <button key={id} type="button" class="prot-indice-b" aria-current={parte === id ? 'true' : undefined} onClick={() => saltar(id)}>{t}</button>)}
       </nav>
-      {conDatos && !baja && (
+      {/* (8/12/2026) la fuerza, con entrenamiento programado: solo para leer */}
+      {conDatos && !baja && soloLee && (
+        <section ref={panel} class="panel panel-pad pila-s prot-solo-lee" aria-label="Lo tuyo">
+          <span class="prot-estado-ico" aria-hidden="true"><Icono n="rayo" style={ico(20)} /></span>
+          <strong>Tu entrenamiento ya lo llevas programado</strong>
+          <p class="peq secundario">Esta ficha es para hacer bien cada sesión. Tus sesiones ya cuentan en la pieza «Fuerza» de tu semana base.</p>
+        </section>
+      )}
+      {conDatos && !baja && !soloLee && (
         <section ref={panel} class="panel panel-pad pila-s prot-estado" aria-label="Lo tuyo" data-activo={st.activo ? '' : undefined} data-cielo={cielo} data-recien={recien ? '' : undefined}>
           {st.activo ? (
             <>
@@ -617,8 +648,15 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
                 <span class="prot-estado-ico" aria-hidden="true"><Icono n="hecho" style={ico(20)} /></span>
                 <div class="pila-xs"><strong>Lo tienes activado</strong>
                   <span class="peq secundario prot-aviso-txt">{!st.aviso && !st.enPausa && <Icono n="silencio" style={ico(14, 'tinta-3')} />}{textoAviso(st, p, hoy)}</span></div>
-                {racha >= 2 && <span class="chip prot-chip prot-chip-racha"><span class="prot-llama" data-nivel={llama} aria-hidden="true"><Icono n="llama" style={ico(14, 'oro')} /></span> {rachaTexto(racha)}</span>}
+                {racha >= 2 && <span class="chip prot-chip prot-chip-racha"><span class="prot-llama" data-nivel={llama} aria-hidden="true"><Icono n="llama" style={ico(14, 'oro')} /></span> {textoRacha(rd)}</span>}
               </div>
+              {/* (8/12/2026) los de por semanas: esta semana, de lunes a domingo, frente a su meta */}
+              {st.semanal && (
+                <p class="peq prot-semanal" data-cumplida={st.semanal.cumplida ? '' : undefined}>
+                  <span class="prot-semanal-n num">{st.semanal.hechos}<small>/{st.semanal.meta}</small></span>
+                  <span>{st.semanal.cumplida ? `${textoSemanaProtocolo(st.semanal)}: cumplida` : `${textoSemanaProtocolo(st.semanal)}: te ${st.semanal.falta === 1 ? 'falta 1' : `faltan ${st.semanal.falta}`}`}</span>
+                </p>
+              )}
               {/* (106) una frase de ánimo según la racha; (35) un día suelto no la rompe */}
               {animo && <p class="mini prot-animo">{animo}{rd.comodines > 0 ? '. Un día suelto no rompe la racha.' : ''}</p>}
               {st.enPausa && (
@@ -639,11 +677,11 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
               {/* (F3, 92) cada día de la semana, con su número: tócalo para marcarlo o desmarcarlo */}
               <div class="prot-dias" role="group" aria-label={`Esta semana: ${st.hechos7} de 7 días. Toca un día para marcarlo o desmarcarlo`} data-llena={st.hechos7 === 7 ? '' : undefined}>
                 {st.semana.map((d) => {
-                  const puede = sePuedeMarcar(d.fecha, hoy, fila?.desde);
-                  const etiqueta = `${d.fecha === hoy ? 'Hoy' : DIA_LARGO[diaSemana(d.fecha)]} ${Number(d.fecha.slice(8))}: ${d.hecho ? 'hecho' : d.pausa ? 'en pausa' : 'sin hacer'}`;
+                  const puede = sePuedeMarcar(d.fecha, hoy, fila?.desde) && !d.plan;
+                  const etiqueta = `${d.fecha === hoy ? 'Hoy' : DIA_LARGO[diaSemana(d.fecha)]} ${Number(d.fecha.slice(8))}: ${d.plan ? 'hecho con tu plan' : d.hecho ? 'hecho' : d.pausa ? 'en pausa' : 'sin hacer'}`;
                   return (
                     <button key={d.fecha} type="button" class="prot-dia" data-marcado={d.hecho ? '' : undefined} data-hoy={d.fecha === hoy ? '' : undefined} data-pausa={d.pausa ? '' : undefined}
-                      data-llena={st.hechos7 === 7 ? '' : undefined} aria-pressed={d.hecho ? 'true' : 'false'} aria-label={etiqueta} disabled={!puede} onClick={() => marcarDia(d.fecha, !d.hecho)}>
+                      data-llena={st.hechos7 === 7 ? '' : undefined} data-plan={d.plan ? '' : undefined} aria-pressed={d.hecho ? 'true' : 'false'} aria-label={etiqueta} disabled={!puede} onClick={() => marcarDia(d.fecha, !d.hecho)}>
                       <span class="prot-dia-l">{DIAS_LETRA[diaIso(d.fecha) - 1]}</span><span class="prot-dia-n">{Number(d.fecha.slice(8))}</span>
                     </button>
                   );
@@ -651,9 +689,15 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
               </div>
               {confeti && <Confeti />}
               {/* (101) hecho hoy, como un sello verde con la fecha */}
-              <button type="button" class={`btn ${st.hoy ? '' : 'btn-primario'} prot-hecho`} aria-pressed={st.hoy ? 'true' : 'false'} onClick={marcar}>
-                <Icono n="hecho" /> {st.hoy ? <>Hecho hoy <span class="prot-hecho-fecha">{fechaCorta(hoy)}</span></> : 'Marcar hecho hoy'}
+              <button type="button" class={`btn ${st.hoy ? '' : 'btn-primario'} prot-hecho`} aria-pressed={st.hoy ? 'true' : 'false'} disabled={st.planHoy} onClick={marcar}>
+                <Icono n="hecho" /> {st.planHoy ? 'Hecho hoy con tu plan' : st.hoy ? <>Hecho hoy <span class="prot-hecho-fecha">{fechaCorta(hoy)}</span></> : 'Marcar hecho hoy'}
               </button>
+              {/* (128) el cardio de hoy: cuál y cuántos minutos */}
+              {esCardio && st.hoy && !st.planHoy && con128 && (
+                deHoy
+                  ? <p class="peq prot-cardio-hoy"><Icono n="intervalos" style={ico(16, 'morado')} /><span><span class="secundario">Hoy:</span> {deHoy}</span><button type="button" class="btn-texto peq" onClick={() => setHoja({ cardio: hoy })}>Cambiar</button></p>
+                  : <button type="button" class="btn-texto peq prot-cardio-falta" onClick={() => setHoja({ cardio: hoy })}><Icono n="intervalos" style={ico(16)} /> Añadir cuál y cuántos minutos</button>
+              )}
               {/* (38) la nota del día (la ve tu coach) */}
               {st.hoy && con117 && (
                 st.notaHoy
@@ -726,7 +770,7 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
           <li key={i}>
             <span class="prot-paso-cab"><span class="mini prot-paso-n">{`${i + 1} de ${p.pasos.length}`}</span><span class="prot-paso-ico" aria-hidden="true"><Icono n={iconoPaso(x)} style={ico(14)} /></span></span>
             <span class="prot-paso-txt">{trozosConCifras(x).map((t, k) => (Array.isArray(t) ? <b key={k}>{t[0]}</b> : t))}</span>
-            {ap.tira?.paso === i && (
+            {ap.tira?.paso === i && ap.tira.imagenes.every(([img]) => hayImagen(img)) && (
               <ul class="prot-cielo" aria-label={ap.tira.etiqueta || 'Cuánto rato, según el cielo'}>
                 {ap.tira.imagenes.map(([img, cielo2, rato]) => (
                   <li key={img}><button type="button" class="prot-zoom-b" aria-label={`Ver en grande: ${cielo2}`} onClick={() => zoom(img, `${cielo2} · ${rato}`)}><Imagen id={img} clase="prot-img" tamanos="(min-width: 720px) 200px, 30vw" /></button>
@@ -737,6 +781,8 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
             {ap.pasos?.[i] && <Apoyo id={ap.pasos[i]} alZoom={zoom} />}
           </li>
         ))}</ol>
+        {/* (8/12/2026) la movilidad, guiada */}
+        {p.id === 'movilidad' && <button type="button" class="btn btn-primario prot-guia-b" onClick={() => setHoja('guia')}><Icono n="play" /> {`Hazlo conmigo · ${minutosGuiada()} min`}</button>}
       </section>
       <section class="pila-s prot-parte prot-parte-porque">
         <h2 class="etq prot-h" id="prot-porque" tabIndex={-1}><Icono n="enfoque" style={ico(16, 'morado')} /> Por qué funciona</h2>
@@ -821,6 +867,9 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       {hoja === 'pausa' && <HojaPausa p={p} alCerrar={() => setHoja(null)} alHecho={async (txt) => { setHoja(null); await datos.recargar(true); aviso(txt); }} />}
       {hoja === 'nota' && <HojaNota p={p} nota={st.notaHoy} alCerrar={() => setHoja(null)} alHecho={async (txt) => { setHoja(null); await datos.recargar(true); aviso(txt); }} />}
       {hoja === 'calendario' && <HojaCalendario p={p} desde={st.desde} alCerrar={() => setHoja(null)} />}
+      {hoja?.cardio && <HojaCardio fecha={hoja.cardio} hoy={hoy} actual={(datos.datos?.hechos || []).find((h) => h.protocolo === p.id && h.fecha === hoja.cardio && !h.plan && h.tipo) || null}
+        alCerrar={() => setHoja(null)} alGuardar={(tipo, min) => guardarCardio(hoja.cardio, tipo, min)} />}
+      {hoja === 'guia' && <MovilidadGuiada puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja?.zoom && (
         <Hoja titulo={hoja.pie || 'Ilustración'} alCerrar={() => setHoja(null)}>
           <figure class="prot-zoom"><Imagen id={hoja.zoom} clase="prot-img" tamanos="100vw" prioridad /></figure>
@@ -897,10 +946,10 @@ function HojaCambiar({ p, datos, activos, alCerrar, alElegir }) {
         <ul class="prot-lista">
           {activos.map((x) => {
             const st = estadoProtocolo(datos, x.id, hoy);
-            const r = rachaDetalle(datos, x.id, hoy).n;
+            const rd = rachaDetalle(datos, x.id, hoy), r = rd.n;
             return (
               <li key={x.id}><button type="button" class="prot-fila" onClick={() => alElegir(x)}>
-                <span class="pila-xs"><strong>{x.titulo}</strong><span class="mini terciario">{`${st.hechos7} de 7 días esta semana${r >= 2 ? ` · ${rachaTexto(r)}` : ''}`}</span>
+                <span class="pila-xs"><strong>{x.titulo}</strong><span class="mini terciario">{`${st.semanal ? textoSemanaProtocolo(st.semanal) : `${st.hechos7} de 7 días esta semana`}${r >= 2 ? ` · ${textoRacha(rd)}` : ''}`}</span>
                   <span class="prot-puntos" aria-hidden="true">{st.semana.map((d) => <i key={d.fecha} data-hecho={d.hecho ? '' : undefined} data-hoy={d.fecha === hoy ? '' : undefined} />)}</span></span><Icono n="intercambiar" />
               </button></li>
             );
@@ -966,7 +1015,8 @@ function HojaActivar({ p, datos = null, actual, diasActuales = null, con117 = fa
   const deOtro = otroAviso ? horaDePregunta(otroAviso, otro) : null;
   const [hora, setHora] = useState((cambiar && actual && horaDePregunta(actual, p)) || deOtro || r.defecto);
   const [con, setCon] = useState(!cambiar || !!actual);
-  const [dias7, setDias7] = useState(() => diasActuales || [1, 2, 3, 4, 5, 6, 7]);
+  // (8/12/2026) los de por semanas proponen sus días (los de Movimiento: tres o dos a la semana)
+  const [dias7, setDias7] = useState(() => diasActuales || (!cambiar && r.dias) || [1, 2, 3, 4, 5, 6, 7]);
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
   const aviso = con ? horaRecordatorio(hora, p) : null;

@@ -1,3 +1,5 @@
+import { fechaMadrid, sumarDias } from '../logica/fechas.js';
+import { cardioHechoDe, esVigoroso } from '../logica/cardio.js';
 // Protocolos FBE (migración 115): lo de cada botón. Va aparte de datos/api.js, que se carga al abrir la app: lo piden la
 // pantalla de Protocolos, la tarjeta de Hoy y la ficha del coach. Sin la 115 en la base, leer devuelve null y lo demás lo dice.
 export const AVISO_115 = 'Esto aún no está disponible: falta poner al día la base (migración 115)';
@@ -11,8 +13,36 @@ export const falta115 = (e) => { if (esFalta115(e)) throw new Error(`${AVISO_115
 export const hay115 = (b) => b.rpc('protocolos_115', {}).then((r) => r === true).catch(() => false);
 
 // { protocolos, hechos } del atleta (atleta null: los suyos; el coach pasa el del atleta). null sin la 115
-export async function leerProtocolos(b, { atleta = null, desde = null, todos = false } = {}) {
-  try { return (await b.rpc('protocolos_de', { p_atleta: atleta, p_desde: desde, p_todos: todos })) || { protocolos: [], hechos: [] }; } catch (e) { if (esFalta115(e)) return null; throw e; }
+// (8/12/2026) plan: el id del atleta para sumar a «Cardio en tres tiempos» el cardio de su plan (los días con una sesión
+// hecha que lleva cardio), como marcas suyas con plan: true (no se desmarcan a mano). Solo si lo tiene activado
+export async function leerProtocolos(b, { atleta = null, desde = null, todos = false, plan = null } = {}) {
+  let r;
+  try { r = (await b.rpc('protocolos_de', { p_atleta: atleta, p_desde: desde, p_todos: todos })) || { protocolos: [], hechos: [] }; } catch (e) { if (esFalta115(e)) return null; throw e; }
+  return plan ? conCardioDelPlan(b, r, plan, desde) : r;
+}
+// El cardio del plan: de sus bloques, las sesiones hechas desde `desde` (o las 5 últimas semanas) con cardio apuntado.
+// Si no se puede leer, lo de siempre
+export async function conCardioDelPlan(b, datos, atleta, desde = null) {
+  if (!datos || !atleta || !(datos.protocolos || []).some((p) => p.protocolo === 'cardio' && p.activo !== false)) return datos;
+  try {
+    const ini = desde || sumarDias(fechaMadrid(), -35);
+    const bloques = await b.select('bloques', { eq: { atleta_id: atleta, es_plantilla: false }, cols: 'id,estado' });
+    const vivos = (bloques || []).filter((x) => x.estado !== 'cancelado').map((x) => x.id);
+    if (!vivos.length) return datos;
+    const semanas = await b.select('semanas', { in: { bloque_id: vivos }, cols: 'id' });
+    const ids = (semanas || []).map((w) => w.id);
+    if (!ids.length) return datos;
+    const ses = await b.select('sesiones', { in: { semana_id: ids }, eq: { completada: true }, gte: { fecha_realizada: ini }, cols: 'id,tipo,completada,fecha_realizada,cardio,cardio_hecho,duracion_min,rpe_sesion' });
+    const ya = new Set((datos.hechos || []).filter((h) => h.protocolo === 'cardio').map((h) => h.fecha));
+    const extra = [];
+    for (const s of ses || []) {
+      const c = cardioHechoDe(s);
+      if (!c || !(Number(c.minutos) > 0) || !s.fecha_realizada || ya.has(s.fecha_realizada)) continue;
+      ya.add(s.fecha_realizada);
+      extra.push({ protocolo: 'cardio', fecha: s.fecha_realizada, plan: true, minutos: Math.round(Number(c.minutos)), tipo: esVigoroso(s) ? 'intensa' : 'media' });
+    }
+    return extra.length ? { ...datos, hechos: [...(datos.hechos || []), ...extra].sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)) } : datos;
+  } catch { return datos; }
 }
 // p: el protocolo del catálogo; aviso: «HH:MM» o null (sin recordatorio)
 // (116) el de antes de que anochezca manda p_atardecer, que solo entiende una base con la 116 (los demás, igual que antes)
@@ -35,6 +65,12 @@ export const hay117 = (b) => b.rpc('protocolos_117', {}).then((r) => r === true)
 export const pausarProtocolo = (b, id, hasta = null) => b.rpc('protocolo_pausar', { p_protocolo: id, p_hasta: hasta }).catch(falta117);
 export const diasProtocolo = (b, id, dias = null) => b.rpc('protocolo_dias', { p_protocolo: id, p_dias: dias }).catch(falta117);
 export const notaProtocolo = (b, id, fecha, nota) => b.rpc('protocolo_nota', { p_protocolo: id, p_fecha: fecha, p_nota: nota || null }).catch(falta117);
+
+// (128) El tipo y los minutos del cardio de un día (lo marca si no lo estaba): solo con la 128
+export const AVISO_128 = 'Esto aún no está disponible: falta poner al día la base (migración 128)';
+const falta128 = (e) => { if (esFalta115(e) || /protocolo_cardio|protocolos_128/.test(`${e?.message || ''}`)) throw new Error(`${AVISO_128} (supabase/migraciones/128_protocolos_cardio.sql).`); throw e; };
+export const hay128 = (b) => b.rpc('protocolos_128', {}).then((r) => r === true).catch(() => false);
+export const cardioProtocolo = (b, fecha, tipo, minutos) => b.rpc('protocolo_cardio', { p_protocolo: 'cardio', p_fecha: fecha, p_tipo: tipo || null, p_minutos: tipo ? Math.round(Number(minutos)) : null }).catch(falta128);
 // [{ atleta_id, nombre, protocolos, hechos }] del equipo (solo el coach); null sin la 117
 export async function leerEquipoProtocolos(b) {
   try { return (await b.rpc('protocolos_equipo', {})) || []; } catch (e) { if (esFalta115(e)) return null; throw e; }
