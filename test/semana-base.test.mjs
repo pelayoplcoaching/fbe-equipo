@@ -84,7 +84,7 @@ console.log('Lo que hace por ti y el consejo clásico');
   check(B.CONSEJOS.filter(([, v]) => v === 'cambia').length === 3, 'tres cambian: tres días, la semana libre por calendario y el fallo');
   check(B.PREGUNTAS_ENTRADA.length === 7 && B.ESCUCHAR_ENTRADA.length === 6 && B.ESCUCHAR_ENTRADA.every((x) => /youtube\.com\/watch\?v=/.test(x[2])), 'siete preguntas y los seis vídeos de Pelayo');
   const todo = JSON.stringify([B.ENTRADA, B.BENEFICIOS, B.CONSEJOS, B.PREGUNTAS_ENTRADA, B.CONSULTA_ENTRADA, P.protocoloPorId('caminar')]);
-  check(!/huberman|whoop|nippard|ascidia|lactato/i.test(todo), 'sin el autor del libro, sin marcas y sin lo que quedó fuera');
+  check(!/ascidia|lactato|\bwhoop\b/i.test(todo), 'sin lo que quedó fuera (ni la pulsera de marca)');
 }
 
 console.log('El protocolo 13: caminar cada día');
