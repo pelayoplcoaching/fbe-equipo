@@ -26,7 +26,7 @@
 .foto-anillo.tono-caliente .aro-lleno { stroke: var(--naranja-500); }
 .foto-anillo.tono-fuego .aro-lleno { stroke: var(--naranja-500); }
 .foto-anillo-llama { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--esp-4);
-  padding: var(--esp-2) var(--esp-8) var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--sombra); font-size: var(--letra-13); font-weight: 750; color: var(--tinta); white-space: nowrap; }
+  padding: var(--esp-2) var(--esp-8) var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--sombra); font-size: var(--letra-13); font-weight: 700; color: var(--tinta); white-space: nowrap; }
 .foto-anillo-llama svg { width: 15px; height: 15px; color: var(--naranja-600); }
 .foto-anillo.tono-templado .foto-anillo-llama svg { color: var(--morado); }
 @media (prefers-reduced-motion: no-preference) {
@@ -53,7 +53,7 @@
 .perfil-tiles-3 .perfil-tile { background: var(--hoja-2); box-shadow: none; }
 .perfil-tile dt { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 .perfil-tile dd { margin: 0; font-size: var(--cifra-s); font-weight: 800; font-stretch: var(--ancho-marcador); line-height: 1.1; display: inline-flex; align-items: baseline; gap: var(--esp-2); flex-wrap: wrap; overflow-wrap: anywhere; }
-.perfil-tile dd small { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-2); }
+.perfil-tile dd small { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 .perfil-tile dd svg { width: var(--ico-16); height: var(--ico-16); color: var(--naranja-600); align-self: center; stroke-width: 2; }
 
 /* -- Las barras de las 12 semanas -- */
@@ -87,7 +87,7 @@
 .perfil-hitos li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 40px; bottom: -8px; width: 2px; background: var(--linea); }
 .ph-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); position: relative; z-index: 1; }
 .ph-ico svg { width: var(--ico-18); height: var(--ico-18); }
-.ph-texto { font-weight: 650; overflow-wrap: anywhere; }
+.ph-texto { font-weight: 600; overflow-wrap: anywhere; }
 
 /* -- La actividad: tus entrenos como tarjetas -- */
 .perfil-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-10); }
@@ -101,7 +101,7 @@
 .pe-cifras { display: flex; flex-wrap: wrap; gap: var(--esp-6) var(--esp-18); margin: 0; }
 .pe-cifras > div { display: flex; flex-direction: column-reverse; gap: 1px; }
 .pe-cifras dt { font-size: var(--letra-12); color: var(--tinta-2); }
-.pe-cifras dd { margin: 0; font-weight: 750; font-size: var(--letra-17); }
+.pe-cifras dd { margin: 0; font-weight: 700; font-size: var(--letra-17); }
 .pe-musculos { margin: 0; }
 
 /* -- En el equipo -- */
@@ -150,7 +150,7 @@
 .pd-n { font-size: var(--letra-12); color: var(--tinta-2); min-height: 1em; }
 .pd-barra { align-self: end; justify-self: center; width: min(100%, 28px); height: var(--h); border-radius: var(--r-xs) var(--r-xs) var(--r-4) var(--r-4); background: color-mix(in srgb, var(--morado) 30%, var(--hoja-2)); }
 .pd-col.fav .pd-barra { background: var(--morado); }
-.pd-dia { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-2); }
+.pd-dia { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 
 /* -- Lo que mas entrenas: con el color de cada grupo (los del editor y la biblioteca) -- */
 .perfil-grupos { list-style: none; margin: 0; display: grid; gap: var(--esp-10); }
@@ -161,10 +161,10 @@
 .perfil-grupos [data-g="biceps"] { --g: var(--cat-violeta); } .perfil-grupos [data-g="triceps"] { --g: var(--marca-600); }
 .perfil-grupos [data-g="abdominales"] { --g: var(--cat-ambar); } .perfil-grupos [data-g="gemelo"] { --g: var(--ambar-600); }
 .perfil-grupos [data-g="antebrazo"] { --g: var(--cat-indigo); } .perfil-grupos [data-g="aductores"] { --g: var(--cat-rosa); } .perfil-grupos [data-g="lumbares"] { --g: var(--cat-cielo); }
-.pg-nombre { font-weight: 650; font-size: var(--letra-14); overflow-wrap: anywhere; }
+.pg-nombre { font-weight: 600; font-size: var(--letra-14); overflow-wrap: anywhere; }
 .pg-barra { height: 10px; border-radius: var(--r-pildora); background: var(--hoja-2); overflow: hidden; }
 .pg-barra span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--g); }
-.pg-n { font-weight: 750; font-size: var(--letra-14); white-space: nowrap; }
+.pg-n { font-weight: 700; font-size: var(--letra-14); white-space: nowrap; }
 .pg-n small { font-weight: 600; color: var(--tinta-2); font-size: var(--letra-12); }
 @media (forced-colors: active) { .pg-barra span { background: CanvasText; } }
 
@@ -173,7 +173,7 @@
 .perfil-mashechos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-12); align-items: center; padding: var(--esp-10) 0; }
 .perfil-mashechos li + li { border-top: var(--filo-fino) solid var(--linea); }
 .pm-puesto { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 800; font-size: var(--letra-14); }
-.pm-nombre { font-weight: 650; overflow-wrap: anywhere; }
+.pm-nombre { font-weight: 600; overflow-wrap: anywhere; }
 .pm-n { font-weight: 800; white-space: nowrap; }
 .pm-n small { font-weight: 600; color: var(--tinta-2); font-size: var(--letra-12); }
 
@@ -187,7 +187,7 @@
 
 /* -- La actividad por meses -- */
 .perfil-mes { display: grid; gap: var(--esp-8); }
-.perfil-mes-t { margin: var(--esp-6) 0 0; font-size: var(--letra-15); font-weight: 750; text-transform: none; }
+.perfil-mes-t { margin: var(--esp-6) 0 0; font-size: var(--letra-15); font-weight: 700; text-transform: none; }
 .perfil-mes-t::first-letter { text-transform: uppercase; }
 
 /* -- La vitrina: compartir un record -- */
@@ -201,7 +201,7 @@
 .perfil-portada-btn { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: var(--blanco); border: var(--filo-fino) solid rgba(255, 255, 255, .25); backdrop-filter: blur(6px); }
 .perfil-portada-btn:hover { background: rgba(255, 255, 255, .26); }
 .perfil-portadas { position: absolute; top: 56px; right: 10px; z-index: 3; display: flex; gap: var(--esp-6); padding: var(--esp-8); border-radius: var(--r-16); background: var(--hoja); box-shadow: var(--sombra-alta, var(--sombra)); flex-wrap: wrap; max-width: calc(100% - 20px); }
-.pp-muestra { display: grid; justify-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-6); border: 0; border-radius: var(--r-10); background: none; color: var(--tinta); font-size: var(--letra-11); font-weight: 650; cursor: pointer; }
+.pp-muestra { display: grid; justify-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-6); border: 0; border-radius: var(--r-10); background: none; color: var(--tinta); font-size: var(--letra-11); font-weight: 600; cursor: pointer; }
 .pp-muestra[aria-checked="true"] { background: var(--morado-suave); }
 .pp-color { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
 [data-portada="noche"] .pp-color, .pp-muestra[data-portada="noche"] .pp-color { background: linear-gradient(var(--oklab,) 165deg, var(--acento-900), var(--tinta-noche)); }
@@ -222,7 +222,7 @@
 .dia-uno-fila { display: flex; align-items: center; gap: var(--esp-12); padding: var(--esp-10) 0; }
 .dia-uno-fila + .dia-uno-fila { border-top: var(--filo-fino) solid var(--linea); }
 .dia-uno-texto { flex: 1; min-width: 0; }
-.dia-uno-hoy { display: grid; justify-items: end; gap: var(--esp-2); font-weight: 750; }
+.dia-uno-hoy { display: grid; justify-items: end; gap: var(--esp-2); font-weight: 700; }
 .marcas-reps-tabla { width: 100%; border-collapse: collapse; }
 .marcas-reps-tabla th, .marcas-reps-tabla td { text-align: left; padding: var(--esp-8) var(--esp-4); border-bottom: var(--filo-fino) solid var(--linea); }
 .marcas-reps-tabla thead th { font-size: var(--letra-12); color: var(--tinta-3); font-weight: 600; }
@@ -243,7 +243,7 @@
 .completa-lista { list-style: none; margin: 0; padding: 0; display: grid; }
 .completa-hueco { width: 100%; display: flex; align-items: center; gap: var(--esp-10); text-align: left; padding: var(--esp-10) 0; background: none; border: 0; color: inherit; cursor: pointer; border-top: var(--filo-fino) solid var(--linea); }
 .completa-hueco .pila-xs { flex: 1; min-width: 0; }
-.completa-titulo { font-weight: 650; }
+.completa-titulo { font-weight: 600; }
 .completa-hueco svg { width: var(--ico-16); height: var(--ico-16); color: var(--tinta-3); }
 .completa-pie { gap: var(--esp-4) var(--esp-18); }
 .indice-perfil { display: grid; gap: var(--esp-8); margin: var(--esp-4) 0 var(--esp-14); position: relative; }

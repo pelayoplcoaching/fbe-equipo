@@ -91,7 +91,7 @@
 /* 9 - "Hoy entrenan": la hora de cada uno en una pastilla, para leerla de un vistazo y coincidir */
 .hoy-entrenan { background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--eq-azul) 7%, var(--hoja)), var(--hoja) 65%); }
 .hoy-entrenan .he-t svg { box-sizing: border-box; width: var(--ico-26); height: var(--ico-26); padding: var(--esp-4); border-radius: var(--r-xs); color: var(--eq-azul-t); background: color-mix(in srgb, var(--eq-azul) 14%, transparent); }
-.he-hora { display: inline-block; padding: 0 var(--esp-8); border-radius: var(--r-pildora); font-weight: 750; font-variant-numeric: tabular-nums;
+.he-hora { display: inline-block; padding: 0 var(--esp-8); border-radius: var(--r-pildora); font-weight: 700; font-variant-numeric: tabular-nums;
   color: var(--eq-azul-t); background: color-mix(in srgb, var(--eq-azul) 14%, var(--hoja)); }
 
 /* 10 - Los titulos de las tarjetas sociales con su emoji en un disco de su color (acompanar, empujon, companero, lo mejor) */
@@ -107,7 +107,7 @@
 .padrinos { background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--eq-verde) 7%, var(--hoja)), var(--hoja) 60%); }
 .padrinos .pd-mio .avatar { box-shadow: var(--halo), 0 0 0 4px color-mix(in srgb, var(--eq-verde) 70%, transparent); }
 .necesitan-animo { background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--eq-naranja) 7%, var(--hoja)), var(--hoja) 60%); }
-.na-dias { display: inline-block; margin-left: var(--esp-2); padding: 0 var(--esp-8); border-radius: var(--r-pildora); font-weight: 650; white-space: nowrap;
+.na-dias { display: inline-block; margin-left: var(--esp-2); padding: 0 var(--esp-8); border-radius: var(--r-pildora); font-weight: 600; white-space: nowrap;
   color: var(--eq-naranja-t); background: color-mix(in srgb, var(--eq-naranja) 13%, var(--hoja)); }
 
 /* 12 - Los duelos como un marcador: tu cifra y la suya, en grande y con nombre, y una barra que dice quien va delante */
@@ -226,7 +226,7 @@
 
 /* 32 - Las preguntas al coach: la pregunta con su raya a la izquierda, para que se vea que es una pregunta */
 .post[data-tema="pregunta"] .post-cuerpo > .post-texto, .post[data-tema="pregunta"] .post-cuerpo > p:first-child {
-  padding-left: var(--esp-12); border-left: var(--filo-marca) solid color-mix(in srgb, var(--pt, var(--morado)) 60%, transparent); font-weight: 560; }
+  padding-left: var(--esp-12); border-left: var(--filo-marca) solid color-mix(in srgb, var(--pt, var(--morado)) 60%, transparent); font-weight: 600; }
 .post-pregunta .chip.ok { box-shadow: 0 4px 12px -8px var(--ok); }
 
 /* 33 - "Se ha unido al equipo": la mano saluda una vez */
@@ -311,7 +311,7 @@
 .perfil-equipo-num > div:has(dd.pe-racha) { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--ambar-400) 80%, transparent); }
 .perfil-equipo-num dd { line-height: 1.15; }
 .perfil-equipo-num dd.num, .perfil-equipo-num dd.pe-racha .num { font-size: var(--letra-24); font-weight: 800; }
-.perfil-equipo-num dd.pe-racha small { display: block; font-size: var(--letra-12); font-weight: 650; color: var(--tinta-2); }
+.perfil-equipo-num dd.pe-racha small { display: block; font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 
 /* 47 - Las insignias del perfil con brillo de medalla y "Siguiente" con su barra en degradado */
 .pe-insignias .insignia { box-shadow: 0 6px 14px -10px color-mix(in srgb, var(--ambar-500) 90%, transparent); }

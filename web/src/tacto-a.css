@@ -18,7 +18,7 @@
 .rg-t::before { content: ""; position: absolute; left: 50%; top: var(--esp-6); width: var(--filo-fino); height: var(--esp-10); margin-left: -.5px; border-radius: var(--r-2); background: var(--tinta-3); }
 .rg-h::before { height: var(--esp-14); }
 .rg-g::before { width: var(--filo-medio); height: var(--esp-18); margin-left: -.75px; background: var(--tinta-2); }
-.rg-n { position: absolute; left: 50%; bottom: var(--esp-4); transform: translateX(-50%); font-size: var(--letra-11); font-weight: 650; line-height: 1; color: var(--tinta-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rg-n { position: absolute; left: 50%; bottom: var(--esp-4); transform: translateX(-50%); font-size: var(--letra-11); font-weight: 600; line-height: 1; color: var(--tinta-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* (202) la zona de tu pauta, en verde */
 .rg-z::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: var(--esp-4); height: var(--esp-22); background: var(--ok-suave); }
 .rg-z1::after { left: var(--esp-2); border-top-left-radius: var(--r-6); border-bottom-left-radius: var(--r-6); }
@@ -84,18 +84,18 @@
 }
 .ct-toca, .ct-fin { background: var(--morado); color: var(--sobre-morado); }
 .ct-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-12); min-height: 48px; }
-.ct-etq { font-size: var(--letra-15); font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.ct-etq { font-size: var(--letra-15); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .ct-cerrar { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
 .ct-cerrar:not(#n) svg { width: var(--ico-24); height: var(--ico-24); }
 .ct-centro { display: grid; align-content: center; justify-items: center; gap: var(--esp-10); min-height: 0; min-width: 0; text-align: center; }
 .ct-cifra { font-size: min(38vw, 56vh); font-weight: 800; line-height: .9; letter-spacing: var(--cifra-tr); font-stretch: var(--ancho-marcador, 78%); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ct-carga { font-size: min(17vw, 34vh); }
-.ct-nombre { font-size: min(7vw, 9vh); font-weight: 750; line-height: 1.1; text-wrap: balance; max-width: 22ch; }
+.ct-nombre { font-size: min(7vw, 9vh); font-weight: 700; line-height: 1.1; text-wrap: balance; max-width: 22ch; }
 .ct-pie { font-size: min(5vw, 6.5vh); font-weight: 600; line-height: 1.25; text-wrap: balance; max-width: 34ch; }
 .ct-barra { height: var(--esp-8); border-radius: var(--r-pildora); overflow: hidden; background: color-mix(in srgb, currentColor 16%, transparent); }
 .ct-barra span { display: block; height: 100%; border-radius: inherit; background: currentColor; transform-origin: 0 50%; }
 .ct-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-10); }
-.ct-acc button { min-height: 56px; border: 0; border-radius: var(--r-16); font-size: var(--letra-18); font-weight: 750; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
+.ct-acc button { min-height: 56px; border: 0; border-radius: var(--r-16); font-size: var(--letra-18); font-weight: 700; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
 .ct-acc .ct-saltar { background: var(--sobre-flota); color: var(--flota); }
 .ct-raiz button:focus-visible { outline: var(--filo-marca) solid currentColor; outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) { .ct-toca .ct-centro, .ct-fin .ct-centro { animation: cuenta-vamos .42s var(--curva-rebote); } }

@@ -38,21 +38,21 @@
 .recuerdo-cifras { display: flex; align-items: center; gap: var(--esp-12); flex-wrap: wrap; }
 .recuerdo-cifras > svg { width: var(--ico-18); height: var(--ico-18); color: var(--tinta-3); }
 .recuerdo-antes, .recuerdo-hoy { display: grid; gap: 1px; }
-.recuerdo-antes .num { font-size: var(--letra-18); color: var(--tinta-2); font-weight: 650; }
+.recuerdo-antes .num { font-size: var(--letra-18); color: var(--tinta-2); font-weight: 600; }
 .recuerdo-hoy .num { font-size: var(--letra-22); font-weight: 800; color: var(--morado); font-stretch: var(--ancho-titulo, 112%); }
 .recuerdo-hoy .mini { color: var(--morado); font-weight: 700; }
 
 /* 4 · Progreso: la cifra de su objetivo y sus ejercicios */
 .cifra-objetivo { display: grid; gap: var(--esp-4); justify-items: start; }
 .cifra-objetivo-v { margin: var(--esp-2) 0; font-size: 2.25rem; line-height: 1.05; font-weight: 800; font-stretch: var(--ancho-titulo, 112%); }
-.cifra-objetivo-v small { font-size: var(--letra-16); font-weight: 650; color: var(--tinta-2); }
+.cifra-objetivo-v small { font-size: var(--letra-16); font-weight: 600; color: var(--tinta-2); }
 .cifra-objetivo-cambio svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
 .tus-ejercicios-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--esp-10); }
 .tu-ejercicio { display: grid; gap: var(--esp-2); align-content: start; }
-.tu-ejercicio-nombre { font-weight: 650; color: var(--tinta); line-height: 1.25; }
+.tu-ejercicio-nombre { font-weight: 600; color: var(--tinta); line-height: 1.25; }
 .tu-ejercicio-v { font-size: 1.625rem; font-weight: 800; font-stretch: var(--ancho-titulo, 112%); line-height: 1.1; margin-top: var(--esp-4); }
-.tu-ejercicio-v small { font-size: var(--letra-14); font-weight: 650; color: var(--tinta-2); }
-.ok-texto { color: var(--ok); font-weight: 650; }
+.tu-ejercicio-v small { font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.ok-texto { color: var(--ok); font-weight: 600; }
 
 /* 5 · La bienvenida del día */
 
@@ -73,7 +73,7 @@
 .lo-suyo-porque .t-sobre { font-style: normal; }
 .lo-suyo-datos { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-4) var(--esp-14); font-size: var(--letra-15); }
 .lo-suyo-datos dt { color: var(--tinta-2); }
-.lo-suyo-datos dd { margin: 0; font-weight: 650; }
+.lo-suyo-datos dd { margin: 0; font-weight: 600; }
 .mensajes-automaticos .fila-boton, .musica-coach .fila-boton, .avisos-zona .fila-boton { grid-template-columns: minmax(0, 1fr) auto; padding: var(--esp-12) var(--esp-14); }
 .mensajes-automaticos .fila-boton > svg, .musica-coach .fila-boton > svg, .avisos-zona .fila-boton > svg { width: var(--ico-18); height: var(--ico-18); flex: none; color: var(--tinta-3); }
 .mensajes-automaticos .fila-ios-texto, .musica-coach .fila-ios-texto, .avisos-zona .fila-ios-texto { display: grid; gap: var(--esp-2); min-width: 0; }
@@ -102,7 +102,7 @@
 .cadencia-fila { display: flex; align-items: center; gap: var(--esp-8); flex-wrap: wrap; }
 .cadencia-v { min-width: 7.5rem; text-align: center; }
 .cadencia-v b { font-size: var(--letra-24); font-weight: 800; font-stretch: var(--ancho-titulo, 112%); }
-.cadencia-v small { color: var(--tinta-2); font-weight: 650; }
+.cadencia-v small { color: var(--tinta-2); font-weight: 600; }
 .cancion-record { display: grid; gap: var(--esp-8); margin-top: var(--esp-12); background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--oro-200) 18%, var(--hoja)) 0%, var(--hoja) 70%); }
 .lista-equipo { margin-bottom: var(--esp-4); }
 .campo-musica svg { width: var(--ico-16); height: var(--ico-16); stroke-width: 2; }
@@ -112,7 +112,7 @@
 .conexion-paso { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--esp-10); align-items: start; }
 .conexion-paso .pila-s { min-width: 0; }
 .conexion-paso .btn { justify-self: start; }
-.conexion-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--morado-suave); color: var(--morado); font-weight: 750; font-size: var(--letra-14); }
+.conexion-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--morado-suave); color: var(--morado); font-weight: 700; font-size: var(--letra-14); }
 .conexion-paso.hecho .conexion-num { background: var(--ok-suave); color: var(--ok); }
 .conexion-num svg { width: var(--ico-16); height: var(--ico-16); stroke-width: 2; }
 .conexion-enlace { font-size: var(--letra-12); word-break: break-all; line-height: 1.35; }
@@ -308,7 +308,7 @@
 /* (v0.129) Spotify, 15 mejoras: el tipo de cada enlace, el reproductor compacto que se puede quitar, la ficha al pegar un
    enlace (atleta y coach), la invitacion a poner tu musica, tu musica a mano en la sesion, buscar musica al ritmo de la
    cadencia, "Anadir mi cancion" en la lista del equipo y el nombre y la portada de cada lista en la cuenta del coach */
-.tarjeta-musica-tipo { justify-self: start; width: fit-content; font-size: var(--letra-12); font-weight: 650; color: var(--tinta-2); }
+.tarjeta-musica-tipo { justify-self: start; width: fit-content; font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 .reproductor-caja { display: grid; gap: var(--esp-4); width: 100%; flex: 1 1 100%; }
 .reproductor-acciones { gap: var(--esp-4) var(--esp-14); }
 .reproductor-acciones .btn-texto { font-size: var(--letra-13); }
@@ -341,7 +341,7 @@
 /* (al integrar) el pie de la foto de motivación: texto claro sobre un velo oscuro, en claro y en oscuro */
 :root { --foto-texto: var(--blanco); --foto-velo: rgb(0 0 0 / .62); }
 :root[data-theme="dark"] { --foto-texto: var(--blanco); --foto-velo: rgb(0 0 0 / .62); }
-.portada-para { display: block; font-size: var(--letra-17); font-weight: 650; opacity: .9; margin-bottom: var(--esp-2); }
+.portada-para { display: block; font-size: var(--letra-17); font-weight: 600; opacity: .9; margin-bottom: var(--esp-2); }
 .resumen-para { margin: var(--esp-2) 0 0; font-size: var(--letra-17); font-weight: 700; }
 .resumen-para span { font-weight: 500; opacity: .85; }
 .trato-tonos { display: grid; gap: var(--esp-8); }
@@ -350,7 +350,7 @@
 .trato-tono input { margin-top: var(--esp-4); accent-color: var(--morado); }
 .trato-ejemplo { margin: 0; display: grid; gap: var(--esp-2); padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: color-mix(in srgb, var(--morado) 8%, var(--hoja)); }
 .trato-hoja fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--esp-6); }
-.trato-hoja legend { font-weight: 650; margin-bottom: var(--esp-4); }
+.trato-hoja legend { font-weight: 600; margin-bottom: var(--esp-4); }
 .celebrar-fila { display: grid; gap: var(--esp-6); }
 .celebrar-fila .segmentos button { font-size: var(--letra-13); }
 
@@ -383,16 +383,16 @@
 /* ---------- (personalizacion 2, tanda 4) Que sea suyo y para hablarle ---------- */
 .foto-motivacion { margin: 0; position: relative; border-radius: var(--r); overflow: hidden; background: var(--hoja); }
 .foto-motivacion img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
-.foto-motivacion figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--esp-28) var(--esp-14) var(--esp-12); color: var(--foto-texto); font-weight: 650; line-height: 1.35; background: linear-gradient(transparent, var(--foto-velo)); }
+.foto-motivacion figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--esp-28) var(--esp-14) var(--esp-12); color: var(--foto-texto); font-weight: 600; line-height: 1.35; background: linear-gradient(transparent, var(--foto-velo)); }
 .foto-motivacion.en-resumen img { max-height: 200px; }
 .foto-motivacion-vista { width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--r-14); }
 .foto-motivacion-elegir { position: relative; justify-content: center; }
 .panel.adn-fbe { display: grid; gap: var(--esp-8); justify-items: start; background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--morado) 16%, var(--hoja)), var(--hoja)); }
 .adn-fbe-t { margin: 0; font-size: var(--letra-22); }
-.adn-fbe-frase { margin: 0; font-size: var(--letra-17); font-weight: 650; line-height: 1.4; }
+.adn-fbe-frase { margin: 0; font-size: var(--letra-17); font-weight: 600; line-height: 1.4; }
 .adn-fbe-rasgos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-10) var(--esp-14); margin: var(--esp-4) 0; width: 100%; }
 .adn-fbe-rasgos dt { font-size: var(--letra-12); text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
-.adn-fbe-rasgos dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.adn-fbe-rasgos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .para-hablarle-idea { display: flex; gap: var(--esp-10); align-items: flex-start; margin: 0; line-height: 1.45; }
 .para-hablarle-idea > svg { flex: none; width: var(--ico-20); height: var(--ico-20); margin-top: 1px; color: var(--morado); }
 .carta-hoja textarea { font-size: var(--letra-15); line-height: 1.5; }
@@ -403,7 +403,7 @@
 .tiempo-hoy-t > svg, .calentamiento summary > svg:first-child, .hace-un-ano > svg { width: var(--ico-20); height: var(--ico-20); flex: none; color: var(--morado); }
 .tiempo-hoy-r p { margin: 0; }
 .tiempo-hoy-lista, .calentamiento-lista { margin: 0; padding-left: var(--esp-20); display: grid; gap: var(--esp-4); line-height: 1.4; }
-.calentamiento summary { display: flex; gap: var(--esp-8); align-items: center; font-weight: 650; cursor: pointer; list-style: none; min-height: 32px; }
+.calentamiento summary { display: flex; gap: var(--esp-8); align-items: center; font-weight: 600; cursor: pointer; list-style: none; min-height: 32px; }
 .calentamiento summary::-webkit-details-marker { display: none; }
 .calentamiento summary .plegable-flecha { margin-left: auto; }
 .calentamiento[open] .calentamiento-lista { margin-top: var(--esp-10); }
@@ -432,7 +432,7 @@ html[data-sin-kcal] [class*="kcal-"] { display: none !important; }
 html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[data-sin-ranking] .tv-clasif, html[data-sin-ranking] .liga-filas, html[data-sin-ranking] .prog-liga { display: none !important; }
 .fila-ocultar { display: flex; gap: var(--esp-12); align-items: center; justify-content: space-between; padding: var(--esp-10) var(--esp-2); border-bottom: var(--filo-fino) solid var(--linea); }
 .manual-hoja fieldset { border: 0; padding: 0; margin: 0; }
-.manual-hoja legend { font-weight: 650; margin-bottom: var(--esp-6); }
+.manual-hoja legend { font-weight: 600; margin-bottom: var(--esp-6); }
 .panel.patron-ciclo { display: grid; gap: var(--esp-8); }
 .perfil-informe { display: flex; justify-content: flex-start; }
 .informe-salud { display: grid; gap: var(--esp-8); padding: var(--esp-14); border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); background: var(--hoja); }
@@ -499,7 +499,7 @@ html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[dat
 .tocar-ritmo-abrir { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-align: left; }
 .tocar-ritmo-abrir svg { width: var(--ico-16); height: var(--ico-16); stroke-width: 2; }
 .tocar-ritmo { padding: var(--esp-10); border-radius: var(--r-14); background: color-mix(in srgb, var(--morado) 4%, var(--hoja)); }
-.tocar-ritmo-boton { min-height: 64px; font-weight: 750; touch-action: manipulation; }
+.tocar-ritmo-boton { min-height: 64px; font-weight: 700; touch-action: manipulation; }
 .tocar-ritmo-boton:active { transform: scale(.98); }
 .tocar-ritmo-r { line-height: 1.4; }
 .tocar-ritmo-r b { font-size: var(--letra-20); font-weight: 800; }
@@ -545,7 +545,7 @@ html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[dat
 .de-tu-biblioteca .lista { margin: 0; }
 .uso-musica-lista { margin: 0; padding-left: var(--esp-20); display: grid; gap: var(--esp-6); }
 .uso-musica-lista li { line-height: 1.35; }
-.uso-musica-nombre { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.uso-musica-nombre { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .reproductor-otro { border-radius: var(--r-s); background: var(--reproductor-fondo); }
 .reto-musical-coach .fila-envolver { gap: var(--esp-8); }
 .reto-musical-coach input { flex: 1; min-width: 160px; }
@@ -582,7 +582,7 @@ html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[dat
 .a-medida-resumen { margin: 0; display: flex; gap: var(--esp-8); align-items: center; font-size: var(--letra-16); }
 .a-medida-resumen svg { width: var(--ico-20); height: var(--ico-20); color: var(--morado); flex: none; }
 .a-medida-grupo { border: 0; margin: 0; padding: var(--esp-14) 0 0; display: grid; gap: var(--esp-12); border-top: var(--filo-fino) solid var(--linea); min-width: 0; }
-.a-medida-grupo legend { padding: 0; font-weight: 750; font-size: var(--letra-16); }
+.a-medida-grupo legend { padding: 0; font-weight: 700; font-size: var(--letra-16); }
 .a-medida-grupo p { margin: 0; }
 .a-medida-ejercicio-fila { display: grid; gap: var(--esp-8); padding: var(--esp-12); border-radius: var(--r-s); background: var(--hoja-2); }
 .a-medida-margenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--esp-14); }
@@ -609,7 +609,7 @@ html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[dat
 .fondo-muestra { width: 3.5rem; aspect-ratio: 4 / 5; border-radius: var(--r-8); overflow: hidden; background: var(--neutro-950); color: var(--blanco); display: grid; place-items: center; }
 .fondo-muestra img { width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
 .fondo-muestra svg { width: var(--ico-20); height: var(--ico-20); }
-.fondo-op.activo { color: var(--tinta); font-weight: 650; }
+.fondo-op.activo { color: var(--tinta); font-weight: 600; }
 .fondo-op.activo .fondo-muestra { outline: 2px solid var(--morado); outline-offset: 2px; }
 .fondo-op:focus-visible .fondo-muestra { outline: 2px solid var(--morado); outline-offset: 2px; }
 @media (max-width: 420px) { .compartir-equipo { grid-template-columns: minmax(0, 1fr); } }

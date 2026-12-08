@@ -224,7 +224,7 @@ export function HojaRespuestas({ nombre, texto, alCerrar, alElegir }) {
             {lista.datos.map((r) => (
               <div key={r.id} class="respuesta-guardada">
                 <button onClick={() => alElegir(rellenar(r.texto))} disabled={editar}>
-                  <span style="font-weight:650">{r.titulo}</span>
+                  <span style="font-weight:600">{r.titulo}</span>
                   <span class="mini terciario">{rellenar(r.texto).slice(0, 110)}{r.texto.length > 110 ? '…' : ''}</span>
                 </button>
                 {editar && <button class="btn btn-icono plano btn-peligro" aria-label={`Quitar «${r.titulo}»`} onClick={async () => { await api.borrar('respuestas_guardadas', r.id); lista.recargar(true); }}><Icono n="basura" /></button>}

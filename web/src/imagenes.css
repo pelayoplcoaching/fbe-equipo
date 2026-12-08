@@ -18,7 +18,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
    (FichaEjercicio.jsx) y la biblioteca del coach con un grupo elegido (Biblioteca.jsx). */
 .cab-ilu { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 8.25rem; padding: var(--esp-14) var(--esp-16); border-radius: var(--r);
   background: var(--hero); color: var(--sobre-hero); box-shadow: var(--sombra-tarjeta, var(--sombra)); }
-.cab-ilu > p, .cab-ilu > .cab-ilu-texto { position: relative; z-index: 1; margin: 0; max-width: 58%; font-size: var(--letra-17); line-height: 1.35; font-weight: 650; text-wrap: pretty; }
+.cab-ilu > p, .cab-ilu > .cab-ilu-texto { position: relative; z-index: 1; margin: 0; max-width: 58%; font-size: var(--letra-17); line-height: 1.35; font-weight: 600; text-wrap: pretty; }
 .cab-ilu .cab-ilu-img { position: absolute; z-index: 0; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: var(--proporcion, 1); object-fit: cover; pointer-events: none;
   -webkit-mask-image: linear-gradient(var(--oklab,) to right, transparent 0%, var(--negro) 38%); mask-image: linear-gradient(var(--oklab,) to right, transparent 0%, var(--negro) 38%); }
 .cab-ilu .cab-ilu-icono { display: grid; place-items: center; color: var(--c); -webkit-mask-image: none; mask-image: none; width: 8.25rem; }

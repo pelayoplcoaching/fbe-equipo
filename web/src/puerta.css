@@ -129,7 +129,7 @@
 .pta-papel:not(#n):not(#n):not(#n) { display: inline-block; margin-right: var(--esp-2); padding: 0 var(--esp-6); border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-weight: 700; }
 
 /* 464 - Con la sesion caducada, "Vuelve a entrar": tu nombre, con su inicial */
-.pta-quien:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); margin: 0; font-weight: 650; color: var(--tinta-2); }
+.pta-quien:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); margin: 0; font-weight: 600; color: var(--tinta-2); }
 .pta-quien > .avatar:not(#n):not(#n):not(#n) { width: var(--esp-28); height: var(--esp-28); font-size: var(--letra-13); --av: var(--morado); }
 
 /* 466 - El codigo de la invitacion: letra grande y ancha y, cuando tiene su forma, su marca dorada */
@@ -141,7 +141,7 @@
 @keyframes pta-vale { from { transform: translateY(-50%) scale(.3); } }
 
 /* 467 - "Hola, Marta": en cuanto el codigo vale y has escrito tu nombre */
-.pta-hola:not(#n):not(#n):not(#n) { margin: 0; font-size: var(--letra-18); font-weight: 750; font-stretch: 112%; color: var(--morado); }
+.pta-hola:not(#n):not(#n):not(#n) { margin: 0; font-size: var(--letra-18); font-weight: 700; font-stretch: 112%; color: var(--morado); }
 @media (prefers-reduced-motion: no-preference) { .pta-hola:not(#n):not(#n):not(#n) { animation: pta-hola var(--mov-medio) var(--curva-llega) both; } }
 @keyframes pta-hola { from { transform: translateY(var(--esp-8)); } }
 .pta-encuentras:not(#n):not(#n):not(#n) { font-weight: 600; color: var(--tinta); }

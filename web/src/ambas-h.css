@@ -37,7 +37,7 @@
 /* -- 186 y B99 - Recetas: la proteina de cada receta en su pastilla morada, la primera de la fila (la foto ya iba a sangre,
    con el mismo recorte en todas) */
 .amb-prot:not(#n) { background: var(--morado-suave); color: var(--morado); border-color: transparent; }
-.amb-prot:not(#n) b { font-weight: 750; }
+.amb-prot:not(#n) b { font-weight: 700; }
 
 /* -- 178 - Detras de cada cifra de Progreso, sus 8 semanas en barritas, arriba a la derecha y suaves (la ultima, en el
    color de su cifra) */

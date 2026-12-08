@@ -18,7 +18,7 @@
 /* --- 239. Los tiempos de un paso se tocan: arrancan su temporizador --- */
 .coc-paso-t:not(#n) { min-width: 0; }
 .coc-junto:not(#n) { white-space: nowrap; }
-.coc-tiempo:not(#n) { position: relative; display: inline-flex; align-items: center; gap: var(--esp-4); margin: 0 0 0 var(--esp-2); padding: var(--esp-2) var(--esp-8); border: 0; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font: inherit; font-weight: 650; line-height: 1.3; white-space: nowrap; cursor: pointer; }
+.coc-tiempo:not(#n) { position: relative; display: inline-flex; align-items: center; gap: var(--esp-4); margin: 0 0 0 var(--esp-2); padding: var(--esp-2) var(--esp-8); border: 0; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font: inherit; font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer; }
 .coc-tiempo:not(#n)::after { content: ""; position: absolute; inset: calc(-1 * var(--esp-10)) calc(-1 * var(--esp-4)); }
 .coc-tiempo:not(#n) svg { width: var(--ico-14); height: var(--ico-14); flex: none; }
 .coc-tiempo:not(#n)[aria-pressed="true"] { background: var(--morado); color: var(--sobre-morado); }
@@ -26,7 +26,7 @@
 .coc-pastilla:not(#n) { position: sticky; bottom: var(--esp-12); z-index: 3; align-self: center; justify-self: center; width: fit-content; display: inline-flex; align-items: center; gap: var(--esp-10); max-width: 100%; min-height: 52px; padding: var(--esp-6) var(--esp-8) var(--esp-6) var(--esp-14); border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--borde-flota); background: var(--flota); color: var(--sobre-flota); box-shadow: var(--sombra-flotante); }
 .coc-pastilla:not(#n) > svg { width: var(--ico-20); height: var(--ico-20); flex: none; }
 .coc-pastilla-t:not(#n) { display: grid; min-width: 0; line-height: 1.15; }
-.coc-pastilla-n:not(#n) { font-size: var(--letra-18); font-weight: 750; font-variant-numeric: tabular-nums; }
+.coc-pastilla-n:not(#n) { font-size: var(--letra-18); font-weight: 700; font-variant-numeric: tabular-nums; }
 .coc-pastilla-de:not(#n) { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--letra-12); color: color-mix(in srgb, var(--sobre-flota) 82%, var(--flota)); }
 .coc-pastilla-b:not(#n) { display: grid; place-items: center; min-width: 44px; min-height: 40px; padding: 0 var(--esp-10); border: 0; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--sobre-flota) 14%, transparent); color: inherit; font: inherit; font-size: var(--letra-13); font-weight: 700; }
 .coc-pastilla-b:not(#n) svg { width: var(--ico-16); height: var(--ico-16); }
@@ -115,7 +115,7 @@
 .mdl-fantasma:not(#n) { fill: var(--hoja-2); stroke: var(--tinta-3); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .mdl-grabado:not(#n) { position: relative; display: grid; justify-items: center; gap: var(--esp-2); max-width: 70%; text-align: center; text-wrap: balance; line-height: 1.2; }
 .mdl-nombre:not(#n) { font-size: var(--letra-18); font-weight: 800; font-stretch: var(--ancho-marcador); letter-spacing: .01em; }
-.mdl-como:not(#n) { font-size: var(--letra-12); font-weight: 650; }
+.mdl-como:not(#n) { font-size: var(--letra-12); font-weight: 600; }
 .mdl-luz:not(#n) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: var(--mdl-o, 0); }
 .mdl-haz:not(#n) { transform: translateX(var(--mdl-x, 0)); }
 .mdl-pista:not(#n) { font-size: var(--letra-12); color: var(--tinta-2); }
@@ -134,7 +134,7 @@
 .aso-velo:not(#n) { position: absolute; inset: 0; background: color-mix(in srgb, var(--noche-0) 30%, transparent); }
 .aso-tarjeta:not(#n) { position: absolute; display: grid; gap: var(--esp-4); padding: var(--esp-14) var(--esp-16); border-radius: var(--r-16); background: var(--hoja); color: var(--tinta); box-shadow: var(--sombra-flotante); overflow: hidden; }
 .aso-foto:not(#n) { width: calc(100% + var(--esp-32)); max-width: none; height: 150px; margin: calc(var(--esp-14) * -1) calc(var(--esp-16) * -1) var(--esp-6); object-fit: cover; }
-.aso-t:not(#n) { font-size: var(--letra-18); font-weight: 750; line-height: 1.2; text-wrap: balance; }
+.aso-t:not(#n) { font-size: var(--letra-18); font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .aso-sub:not(#n) { font-size: var(--letra-13); color: var(--tinta-2); }
 .aso-lineas:not(#n) { list-style: none; margin: var(--esp-4) 0 0; padding: 0; display: grid; }
 .aso-lineas:not(#n) li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-12); padding: var(--esp-6) 0; border-top: var(--filo-fino) solid var(--linea); font-size: var(--letra-14); }

@@ -15,10 +15,10 @@
 .bdia-cuerpo:not(#n):not(#n):not(#n) { align-self: center; display: grid; gap: var(--esp-14); max-width: 34rem; width: 100%; margin: 0 auto; }
 .bdia:not(#n):not(#n):not(#n) h1 { margin: 0; display: grid; gap: var(--esp-4); }
 .bdia-saludo:not(#n):not(#n):not(#n) { font-size: var(--letra-20); font-weight: 600; color: var(--bv-tinta-2); }
-.bdia-nombre:not(#n):not(#n):not(#n) { font-size: clamp(var(--ini-nombre-min), calc(150vw / var(--ini-letras, 6)), var(--ini-nombre-max)); font-weight: 850; font-stretch: var(--ancho-expandido, 125%); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.bdia-nombre:not(#n):not(#n):not(#n) { font-size: clamp(var(--ini-nombre-min), calc(150vw / var(--ini-letras, 6)), var(--ini-nombre-max)); font-weight: 800; font-stretch: var(--ancho-expandido, 125%); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .bdia-mensaje:not(#n):not(#n):not(#n) { margin: var(--esp-6) 0 0; color: var(--bv-tinta); font-size: var(--letra-19); line-height: 1.45; max-width: 26ch; text-wrap: pretty; }
 .bdia-detalle:not(#n):not(#n):not(#n) { margin: 0; font-size: var(--letra-16); line-height: 1.45; color: var(--bv-tinta-2); }
-.bdia-empezar:not(#n):not(#n):not(#n) { width: 100%; max-width: 34rem; margin: 0 auto; min-height: 56px; border: 0; border-radius: var(--r-16); font: inherit; font-size: var(--letra-17); font-weight: 750; background: var(--bv-boton); color: var(--bv-sobre-boton); cursor: pointer; }
+.bdia-empezar:not(#n):not(#n):not(#n) { width: 100%; max-width: 34rem; margin: 0 auto; min-height: 56px; border: 0; border-radius: var(--r-16); font: inherit; font-size: var(--letra-17); font-weight: 700; background: var(--bv-boton); color: var(--bv-sobre-boton); cursor: pointer; }
 .bdia-empezar:not(#n):not(#n):not(#n):disabled { background: rgba(255, 255, 255, .16); color: var(--bv-tinta-2); cursor: default; }
 .bdia-empezar:not(#n):not(#n):not(#n):focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -225,7 +225,7 @@
 .ini-acciones .bdia-empezar:not(#n):not(#n):not(#n) { position: relative; overflow: hidden; display: grid; place-items: center; padding: var(--esp-8) var(--esp-16); line-height: 1.2; text-wrap: balance;
   box-shadow: var(--ini-s-boton); }
 .ini-rotulo { position: relative; overflow-wrap: anywhere; }
-.ini-ver { justify-self: center; min-height: var(--esp-48); padding: var(--esp-8) var(--esp-20); border: 0; border-radius: var(--r-pildora); background: none; color: var(--bv-tinta); font: inherit; font-size: var(--letra-15); font-weight: 650; cursor: pointer; }
+.ini-ver { justify-self: center; min-height: var(--esp-48); padding: var(--esp-8) var(--esp-20); border: 0; border-radius: var(--r-pildora); background: none; color: var(--bv-tinta); font: inherit; font-size: var(--letra-15); font-weight: 600; cursor: pointer; }
 .ini-ver:focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: calc(-1 * var(--esp-2)); }
 @media (hover: hover) { .ini-ver:hover { background: var(--bv-tarjeta); } }
 .ini-ver:active { background: var(--bv-tarjeta); }
@@ -263,12 +263,12 @@
 .bdia-sesion .ini-arte:not(#n):not(#n):not(#n) { position: absolute; z-index: -1; top: 0; right: 0; width: 62%; height: 100%; pointer-events: none; opacity: .55;
   -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, transparent 0%, var(--negro) 55%); mask-image: linear-gradient(var(--oklab,) 90deg, transparent 0%, var(--negro) 55%); }
 .ini-pastillas { display: flex; flex-wrap: wrap; gap: var(--esp-6); margin-top: var(--esp-6); }
-.ini-pastillas > span { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); font-size: var(--letra-12); font-weight: 650; line-height: 1.5; color: var(--bv-tinta);
+.ini-pastillas > span { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); font-size: var(--letra-12); font-weight: 600; line-height: 1.5; color: var(--bv-tinta);
   background: color-mix(in srgb, var(--blanco) 12%, transparent); box-shadow: var(--ini-filo); }
 
 /* 416 - Ya hecha: su sello */
 .ini-sello { position: absolute; top: var(--esp-12); right: var(--esp-12); display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-2) var(--esp-10) var(--esp-2) var(--esp-6);
-  border-radius: var(--r-pildora); font-size: var(--letra-12); font-weight: 750; color: var(--marca-900); background: var(--blanco); }
+  border-radius: var(--r-pildora); font-size: var(--letra-12); font-weight: 700; color: var(--marca-900); background: var(--blanco); }
 .ini-sello svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.6; }
 @media (prefers-reduced-motion: no-preference) { .ini-sello { animation: ini-sella var(--mov-lento) var(--curva-rebote) .5s backwards; } }
 @keyframes ini-sella { from { transform: scale(1.7) rotate(-9deg); } }
@@ -341,7 +341,7 @@
 }
 
 /* 413 y 422 - El bloque, como capitulo: su nombre bajo la cifra; en su primer dia entra como un titulo */
-.ini-capitulo { font-weight: 650; color: var(--bv-tinta); overflow-wrap: anywhere; }
+.ini-capitulo { font-weight: 600; color: var(--bv-tinta); overflow-wrap: anywhere; }
 .bdia-cifra.ini-estreno:not(#n):not(#n):not(#n) { box-shadow: var(--ini-oro); }
 .ini-estreno .ini-capitulo { color: var(--bv-oro); }
 @media (prefers-reduced-motion: no-preference) { .ini-estreno .ini-capitulo { animation: ini-titulo .9s var(--curva-llega) .8s backwards; } }
@@ -454,7 +454,7 @@
 @keyframes ini-llega { from { transform: translateY(var(--esp-28)); } }
 
 /* 441 - Quien llega de un aviso o de un atajo: su saludo, en una linea arriba de Hoy que se recoge sola */
-.ini-franja { display: grid; grid-template-rows: 1fr; margin: 0; font-size: var(--letra-15); font-weight: 650; color: var(--tinta-2); }
+.ini-franja { display: grid; grid-template-rows: 1fr; margin: 0; font-size: var(--letra-15); font-weight: 600; color: var(--tinta-2); }
 .ini-franja > span { overflow: hidden; min-height: 0; padding: var(--esp-2) var(--esp-4) var(--esp-10); }
 .ini-franja.ini-franja-fuera { grid-template-rows: 0fr; }
 @media (prefers-reduced-motion: no-preference) { .ini-franja { transition: grid-template-rows var(--mov-lento) var(--curva-casa); } }
@@ -462,7 +462,7 @@
 /* 428 - Lo que te espera dentro, en dos fichas como mucho: se tocan y llevan a su sitio */
 .ini-esperan { display: grid; gap: var(--esp-6); }
 .ini-espera { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); min-height: var(--esp-48); padding: var(--esp-8) var(--esp-14); border: 0; border-radius: var(--ini-r); text-align: left;
-  font: inherit; font-size: var(--letra-15); font-weight: 650; line-height: 1.3; color: var(--bv-tinta); background: var(--bv-tarjeta); box-shadow: var(--ini-cristal); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); cursor: pointer; }
+  font: inherit; font-size: var(--letra-15); font-weight: 600; line-height: 1.3; color: var(--bv-tinta); background: var(--bv-tarjeta); box-shadow: var(--ini-cristal); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); cursor: pointer; }
 .ini-espera > svg { width: var(--ico-20); height: var(--ico-20); color: var(--bv-oro); }
 .ini-espera > svg:last-child { width: var(--ico-18); height: var(--ico-18); color: var(--bv-tinta-2); }
 .ini-espera:focus-visible { outline: 3px solid var(--bv-tinta-2); outline-offset: var(--esp-2); }

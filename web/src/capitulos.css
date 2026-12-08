@@ -400,7 +400,7 @@ html.fb6-reloj-visto:not([data-teclado]) body:not([data-hojas]) .toast:not(#c#c#
 .fb7-lento svg:not(#c#c#c#c) { width: var(--ico-16); height: var(--ico-16); margin-top: var(--esp-2); color: var(--aviso); }
 .fb7-ej-b .btn-texto:not(#c#c#c#c) { min-height: 32px; padding: var(--esp-2) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); }
 /* (7.13) lo ganado en el rango, más grande */
-.fb7-ganado:not(#c#c#c#c) { font-size: var(--letra-15); font-weight: 750; }
+.fb7-ganado:not(#c#c#c#c) { font-size: var(--letra-15); font-weight: 700; }
 /* (7.28 a 7.40) «Programar según FBE»: chips con icono, puntos de la confianza, el elegido con su check y las herramientas */
 .fb7-chip:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-4); }
 .fb7-chip > svg:not(#c#c#c#c) { width: var(--ico-12); height: var(--ico-12); flex: none; }
@@ -1141,7 +1141,7 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
    ====================================================================================================================== */
 /* (B.12) Progreso, sin ninguna semana completa: la frase en lugar del «0» grande */
 .cifra-objetivo-primera:not(#c#c#c#c) { display: grid; gap: var(--esp-4); margin: var(--esp-6) 0 var(--esp-4); }
-.cifra-objetivo-primera > strong:not(#c#c#c#c) { font-size: var(--letra-18); font-weight: 750; line-height: 1.25; text-wrap: balance; }
+.cifra-objetivo-primera > strong:not(#c#c#c#c) { font-size: var(--letra-18); font-weight: 700; line-height: 1.25; text-wrap: balance; }
 /* (B.14) Revisión semanal: «Revisado», lo principal de cada tarjeta, como un botón claro (era un circulito); las cinco
    acciones, en una fila de botones a su medida (eran cinco bloques grises en rejilla); y los pasos hechos con su ✓, sin
    tachar (tachados parecía que no tocaban) */
@@ -1162,7 +1162,7 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 /* (C.1) Desde 1100 px, la barra de pestañas pasa a un menú a la izquierda, como el del coach (antes, una cápsula de móvil
    con diez iconos abajo y la pantalla vacía a los lados). Fuera de la sesión, que sigue a pantalla completa */
 @media (min-width: 1100px) {
-  .app:not(.coach):not(.en-sesion):not(#c#c#c#c) { padding-left: calc(220px + max(var(--esp-24), env(safe-area-inset-left, 0px))); }
+  .app:not(.coach):not(.en-sesion):not(#c#c#c#c) { --ancho-menu: 220px; padding-left: calc(var(--ancho-menu) + max(var(--esp-24), env(safe-area-inset-left, 0px))); }
   .app:not(.coach):not(.en-sesion) .tabs-flota.tabs-flota:not(#c#c#c#c) {
     top: 0; bottom: 0; left: 0; right: auto; width: 220px; height: auto; translate: none; scale: none; animation: none;
     display: block; align-content: start; padding: calc(var(--esp-24) + env(safe-area-inset-top, 0px)) var(--esp-12) var(--esp-20) max(var(--esp-12), env(safe-area-inset-left, 0px));
@@ -1198,3 +1198,6 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 @media (min-width: 560px) {
   .hero-dia > .semana-resumen:not(#c#c#c#c) { max-width: 17rem; }
 }
+/* (análisis 8/12, D) Equipo, «Acompañar a quien entra»: «Soltarme», dentro de la frase, con la altura de un botón bajaba su
+   renglón; va en línea y subrayado, como los otros enlaces dentro de una frase */
+.pd-mio .btn-texto:not(#c#c#c#c) { display: inline; min-height: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; }

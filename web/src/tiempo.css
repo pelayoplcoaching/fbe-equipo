@@ -5,12 +5,12 @@
 .tiempo-ico { width: 48px; height: 48px; border-radius: var(--r-s); display: grid; place-items: center; background: var(--morado-suave); color: var(--morado); }
 .tiempo-ico svg { width: var(--ico-28); height: var(--ico-28); }
 .tiempo-ahora-txt { min-width: 0; }
-.tiempo-grados { font-size: var(--cifra-xl, 2.25rem); font-weight: 750; line-height: 1; letter-spacing: -0.02em; }
-.tiempo-grados small { font-size: 0.45em; font-weight: 650; color: var(--tinta-2); letter-spacing: 0; }
+.tiempo-grados { font-size: var(--cifra-xl, 2.25rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.tiempo-grados small { font-size: 0.45em; font-weight: 600; color: var(--tinta-2); letter-spacing: 0; }
 .tiempo-datos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--esp-6) var(--esp-18); margin: var(--esp-4) 0 0; }
 .tiempo-datos div { display: flex; gap: var(--esp-6); align-items: baseline; }
 .tiempo-datos dt { font-size: var(--tipo-pie); color: var(--tinta-2); }
-.tiempo-datos dd { margin: 0; font-weight: 650; }
+.tiempo-datos dd { margin: 0; font-weight: 600; }
 
 .tiempo-mejor { display: flex; gap: var(--esp-8); align-items: flex-start; margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-s); background: var(--ok-suave); }
 .tiempo-mejor svg { width: var(--ico-18); height: var(--ico-18); flex: none; margin-top: var(--esp-2); color: var(--ok); }

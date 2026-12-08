@@ -27,6 +27,11 @@ export function pasoRadio(px) {
 // La letra de la app va en una rejilla de medio píxel (12,5; 13,5…): son pasos de pleno derecho. Redondearlos movía
 // líneas en casi todas las pantallas (medido: hasta un 4 % más altas), así que se quedan.
 export const LETRAS = [10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 19, 20, 21, 22, 24];
+// (análisis 8/12/2026, 18) Los nombres se quedan (los usan cientos de reglas), pero los valores van a una escala de píxeles
+// enteros: 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22 y 24. Cada medio paso toma el tamaño de debajo (12,5 → 12) y 19 y 21,
+// el par de debajo: nada crece, así que nada se sale. Medio píxel no se veía como un escalón, se veía como desorden.
+export const ESCALA_LETRA = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
+export const valorLetra = (v) => ESCALA_LETRA.filter((e) => e <= v).pop() ?? v;
 export const nombreLetra = (v) => `letra-${String(v).replace('.', '-')}`;
 // El paso de un tamaño en rem: el más cercano, solo si no se nota (menos de un cuarto de píxel)
 export function pasoLetra(rem) {
@@ -37,8 +42,9 @@ export function pasoLetra(rem) {
   for (const v of LETRAS) { const d = Math.abs(v - px); if (d <= 0.25 && (!mejor || d < mejor[1])) mejor = [v, d]; }
   return mejor ? nombreLetra(mejor[0]) : null;
 }
-// Los pesos: nueve (la fuente es variable; entre 620 y 600 no hay quien vea la diferencia)
-export const PESOS = [400, 500, 560, 600, 650, 700, 750, 800, 900];
+// Los pesos: cinco (análisis 8/12/2026, 18: eran nueve; 560 → 600, 650 → 600, 750 → 700, 850 y 900 → 800). Las cifras
+// grandes llevan el suyo (--cifra-peso)
+export const PESOS = [400, 500, 600, 700, 800];
 export function pasoPeso(p) {
   let mejor = null;
   for (const v of PESOS) { const d = Math.abs(v - p); if (d <= 20 && (!mejor || d < mejor[1])) mejor = [v, d]; }

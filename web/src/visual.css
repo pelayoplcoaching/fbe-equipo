@@ -8,13 +8,13 @@
 .seccion-cab > :is(h2, h3):first-child { flex: 1 1 auto; min-width: 0; }
 .seccion-cab > :is(.mini, .chip, .btn-texto):last-child:not(:first-child) { margin-left: auto; }
 .seccion-cab > .mini:last-child { color: var(--tinta-3); font-variant-numeric: tabular-nums; }
-.seccion-cab > .btn-texto { font-size: var(--letra-14); font-weight: 650; }
-:is(.sub-seccion, .mes-etq, .perfil-mes-t) { font-size: var(--letra-15); font-weight: 750; line-height: 1.3; letter-spacing: -0.003em; color: var(--tinta); padding-left: var(--esp-2); }
+.seccion-cab > .btn-texto { font-size: var(--letra-14); font-weight: 600; }
+:is(.sub-seccion, .mes-etq, .perfil-mes-t) { font-size: var(--letra-15); font-weight: 700; line-height: 1.3; letter-spacing: -0.003em; color: var(--tinta); padding-left: var(--esp-2); }
 
 /* (3) Perfil en dos vistas: «Tú» y «Ajustes», con un selector de dos (como el de Sistema, Claro y Oscuro) */
 .perfil-cuerpo { display: contents; }
 .pestanas.perfil-vistas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); padding: var(--esp-4); border: 0; border-radius: var(--r-pildora); background: var(--hoja-2); box-shadow: var(--anillo-suave); overflow: visible; }
-.pestanas.perfil-vistas button { min-height: 40px; padding: 0 var(--esp-12); margin: 0; border: 0; border-radius: var(--r-pildora); font-weight: 650; color: var(--tinta-2); }
+.pestanas.perfil-vistas button { min-height: 40px; padding: 0 var(--esp-12); margin: 0; border: 0; border-radius: var(--r-pildora); font-weight: 600; color: var(--tinta-2); }
 .pestanas.perfil-vistas button[aria-selected="true"] { background: var(--seg-activo); color: var(--tinta); font-weight: 700; box-shadow: var(--seg-sombra); }
 .pestanas.perfil-vistas button[aria-selected="true"]::after { content: none; }
 .perfil-a-ajustes { justify-content: center; gap: var(--esp-8); }
@@ -28,14 +28,14 @@
 .perfil-cuerpo > .grupo-ios .ios-ico:not(.ok):not(.aviso):not(.alerta) svg { stroke-width: 1.9; }
 .ajustes-indice { display: flex; gap: var(--esp-6); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--esp-4)); padding: var(--esp-2) var(--esp-4); }
 .ajustes-indice::-webkit-scrollbar { display: none; }
-.ajustes-indice .chip { flex: none; min-height: 34px; padding-inline: var(--esp-12); font-weight: 650; color: var(--tinta); background: var(--hoja); }
+.ajustes-indice .chip { flex: none; min-height: 34px; padding-inline: var(--esp-12); font-weight: 600; color: var(--tinta); background: var(--hoja); }
 .perfil-cuerpo > .grupo-ios { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--cab-pegada, 3.875rem) + var(--esp-8)); }
 .pestanas.perfil-vistas[data-raya]::after { content: none; }
 
 /* (7) Cifras iguales en toda la app: números tabulares, la unidad pequeña y la variación en su chip */
 :is(.num, .marcador, [class*="cifra"] .v) { font-variant-numeric: tabular-nums; }
-:is(.perfil-tile dd.num small, .pt-valor small, .perfil-cifras dd small, .cifra .u, .resumen-num .u, .salud-cifra .u) { font-size: max(var(--letra-12), .5em); font-weight: 650; letter-spacing: 0; font-stretch: 100%; }
-.perfil-dif { align-self: flex-start; display: inline-flex; align-items: center; margin: var(--esp-2) 0 0; padding: 1px var(--esp-6); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 650; line-height: 1.5; font-variant-numeric: tabular-nums; }
+:is(.perfil-tile dd.num small, .pt-valor small, .perfil-cifras dd small, .cifra .u, .resumen-num .u, .salud-cifra .u) { font-size: max(var(--letra-12), .5em); font-weight: 600; letter-spacing: 0; font-stretch: 100%; }
+.perfil-dif { align-self: flex-start; display: inline-flex; align-items: center; margin: var(--esp-2) 0 0; padding: 1px var(--esp-6); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .perfil-dif.sube { background: var(--ok-suave); color: var(--ok); }
 
 /* (8) Tus 12 semanas: las semanas sin nada, con su marca en el suelo (antes, un hueco) */
@@ -50,7 +50,7 @@
 .sello-semana.completa { background: var(--aro-amanecer); }
 .sello-semana::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--hoja); }
 .ss-n { position: relative; font-size: var(--letra-14); font-weight: 800; color: var(--tinta); letter-spacing: -0.01em; }
-.ss-n small { font-size: var(--letra-11); font-weight: 650; color: var(--tinta-2); }
+.ss-n small { font-size: var(--letra-11); font-weight: 600; color: var(--tinta-2); }
 .ss-record { position: absolute; right: -6px; bottom: -4px; display: inline-flex; align-items: center; gap: 1px; padding: 1px var(--esp-4) 1px var(--esp-2); border-radius: var(--r-pildora); background: var(--medalla); color: var(--oro-900); font-size: var(--letra-10); font-weight: 800; box-shadow: var(--halo); }
 .ss-record svg { width: 11px; height: 11px; }
 

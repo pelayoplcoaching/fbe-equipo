@@ -23,7 +23,7 @@
 
 /* Tus gustos: cada pregunta, con sus opciones */
 .rut-pregunta { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--esp-8); }
-.rut-leyenda { margin-bottom: var(--esp-8); padding: 0; font-weight: 650; color: var(--tinta); }
+.rut-leyenda { margin-bottom: var(--esp-8); padding: 0; font-weight: 600; color: var(--tinta); }
 .rut-material { display: grid; gap: var(--esp-10); }
 /* Sus dias: las siete teclas */
 .rut-teclas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-6); }
@@ -76,7 +76,7 @@
 .rut-dato-v { margin: 0; font-weight: 600; }
 .rut-dias { display: grid; gap: var(--esp-8); }
 .rut-dia { border-radius: var(--r-14); background: var(--hoja-2); }
-.rut-dia-cab { display: flex; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); list-style: none; cursor: pointer; font-weight: 650; }
+.rut-dia-cab { display: flex; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); list-style: none; cursor: pointer; font-weight: 600; }
 .rut-dia-cab::-webkit-details-marker { display: none; }
 .rut-dia-cab:focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); border-radius: var(--r-14); }
 .rut-dia-nombre { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }

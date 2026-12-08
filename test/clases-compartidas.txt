@@ -800,7 +800,7 @@ pb-col: perfil.css visual.css
 pc-activos: diseno.css estilos.css
 pc-cifras: diseno.css estilos.css
 pc-tabla: diseno.css estilos.css
-pd-mio: equipo-belleza.css personal.css
+pd-mio: capitulos.css equipo-belleza.css personal.css
 pd-t: equipo-belleza.css personal.css
 pe-insignias: comunidad-viva.css equipo-belleza.css estilos.css
 pe-nombre: estilos.css registro-actividad.css

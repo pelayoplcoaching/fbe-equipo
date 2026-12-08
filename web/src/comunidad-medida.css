@@ -111,7 +111,7 @@
   background: var(--lobo) center / cover no-repeat; opacity: .13; rotate: -14deg;
   outline: var(--filo-fuerte) dashed color-mix(in srgb, var(--marca-200) 45%, transparent); outline-offset: var(--esp-4);
 }
-.post.post-pizarra:not(#n) .post-texto { font-weight: 560; }
+.post.post-pizarra:not(#n) .post-texto { font-weight: 600; }
 
 /* 6 - El entreno como ficha: el ejercicio estrella y una grafica pequena de la carga de cada ejercicio (solo con los kilos) */
 .ee-estrella:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); margin-top: var(--esp-8); padding: var(--esp-8) var(--esp-12); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--anillo-suave); }
@@ -119,7 +119,7 @@
 .ee-estrella-ico:not(#n) svg { width: var(--ico-18); height: var(--ico-18); fill: currentColor; }
 .ee-estrella-txt:not(#n) { min-width: 0; }
 .ee-estrella-txt:not(#n) strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ee-estrella-carga:not(#n) { font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ee-estrella-carga:not(#n) { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ee-grafica:not(#n) { display: block; width: 100%; height: 40px; margin-top: var(--esp-8); }
 .ee-barra:not(#n) { fill: var(--acento-a30); }
 .ee-barra-estrella:not(#n) { fill: var(--ambar-500); }
@@ -159,7 +159,7 @@
 .barra-equipo.barra-grande:not(#n):has(.barra-pct) { height: 20px; }
 .barra-pct:not(#n) {
   position: absolute; top: 50%; right: var(--esp-14); translate: 0 -50%; display: block; width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; animation: none;
-  font-size: var(--letra-11); font-weight: 750; line-height: 1; color: var(--sobre-morado); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
+  font-size: var(--letra-11); font-weight: 700; line-height: 1; color: var(--sobre-morado); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
 }
 .barra-pct.bp-fuera:not(#n) { right: auto; left: calc(100% + var(--esp-6)); color: var(--tinta-2); }
 .lleno > .barra-pct:not(#n) { color: var(--neutro-950); }
@@ -314,7 +314,7 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
 .post.post-destacada:not(#n) { box-shadow: var(--sombra-tarjeta), var(--anillo-acento); }
 .post-destacada-cinta:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; margin: 0; padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--oro-suave); color: var(--oro-texto); font-weight: 700; }
 .post-cinta:not(#n), .post-me-menciona:not(#n), .post-resaltada:not(#n), .post-comentada:not(#n) { position: relative; }
-.cinta-nuevo:not(#n), .cinta-nuevo-reto:not(#n) { position: absolute; top: calc(var(--esp-8) * -1); right: var(--esp-16); z-index: 1; padding: var(--esp-2) var(--esp-10); border-radius: var(--r-6); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-11); font-weight: 750; letter-spacing: .04em; box-shadow: var(--sombra-accion); pointer-events: none; }
+.cinta-nuevo:not(#n), .cinta-nuevo-reto:not(#n) { position: absolute; top: calc(var(--esp-8) * -1); right: var(--esp-16); z-index: 1; padding: var(--esp-2) var(--esp-10); border-radius: var(--r-6); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-11); font-weight: 700; letter-spacing: .04em; box-shadow: var(--sombra-accion); pointer-events: none; }
 .post.post-pizarra > .cinta-nuevo:not(#n) { top: 0; right: var(--esp-48); border-radius: 0 0 var(--r-6) var(--r-6); background: var(--oro); color: var(--noche-1); }
 .reto-nuevo:not(#n) { position: relative; }
 .cinta-nuevo-reto:not(#n) { background: var(--cat-verde); color: var(--blanco); }
@@ -332,7 +332,7 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
 
 /* Los enlaces, con su dominio en una pastilla (belleza 6) */
 .post-enlace:not(#n) { display: inline-flex; align-items: center; vertical-align: baseline; max-width: 100%; text-decoration: none; }
-.post-enlace-dominio:not(#n) { display: inline-block; max-width: 100%; padding: 0 var(--esp-8); border-radius: var(--r-pildora); background: var(--acento-a8); color: var(--morado); font-size: .92em; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-enlace-dominio:not(#n) { display: inline-block; max-width: 100%; padding: 0 var(--esp-8); border-radius: var(--r-pildora); background: var(--acento-a8); color: var(--morado); font-size: .92em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .post-enlace:not(#n):hover .post-enlace-dominio { background: var(--acento-a16); }
 .post-enlace-dominio:not(#n)::after { content: " ↗"; }
 
@@ -349,7 +349,7 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
 .amt-boton:not(#n) { justify-self: start; border-radius: var(--r-pildora); }
 .amt-boton.mio:not(#n) { background: var(--acento-a12); color: var(--morado); }
 .amt-n:not(#n) { font-weight: 700; }
-.amt-cuenta:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; color: var(--t-cuestionario); font-weight: 650; }
+.amt-cuenta:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; color: var(--t-cuestionario); font-weight: 600; }
 
 /* La receta compartida (20) */
 .post-receta:not(#n) { --pt: var(--cat-naranja); }
@@ -390,7 +390,7 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
 .ec-cara:not(#n) { width: 32px; height: 32px; border-radius: 50%; background: var(--hoja-2); }
 .ec-burbuja:not(#n) { width: var(--w); max-width: 100%; height: 44px; border-radius: var(--r-14) var(--r-14) var(--r-14) var(--r-4); background: var(--hoja-2); }
 .hc-dia:not(#n) { display: flex; justify-content: center; margin: var(--esp-4) 0; list-style: none; }
-.hc-dia:not(#n) > span { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-11-5); font-weight: 650; }
+.hc-dia:not(#n) > span { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-11-5); font-weight: 600; }
 .comentario-equipo.fijado:not(#n) { padding: var(--esp-8); border-radius: var(--r-14); background: var(--acento-a4); box-shadow: var(--anillo-acento-fino); }
 .hc-fijado:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); justify-self: start; background: var(--acento-a12); color: var(--morado); }
 .chip-autor:not(#n) { margin-left: var(--esp-4); background: var(--hoja-2); color: var(--tinta-2); }
@@ -487,7 +487,7 @@ mark.resalta-busca:not(#n) { padding: 0 var(--esp-2); border-radius: var(--r-4);
 .ceq-cab:not(#n) { align-items: center; }
 .ceq-mes:not(#n) { margin: 0; font-size: var(--letra-17); text-transform: capitalize; }
 .ceq-tabla:not(#n) { width: 100%; border-collapse: separate; border-spacing: var(--esp-2); table-layout: fixed; }
-.ceq-tabla:not(#n) th { padding-bottom: var(--esp-4); color: var(--tinta-3); font-size: var(--letra-12); font-weight: 650; }
+.ceq-tabla:not(#n) th { padding-bottom: var(--esp-4); color: var(--tinta-3); font-size: var(--letra-12); font-weight: 600; }
 .ceq-tabla:not(#n) abbr { text-decoration: none; }
 .ceq-tabla:not(#n) td { padding: 0; text-align: center; }
 .ceq-dia:not(#n) { display: grid; place-items: center; align-content: center; gap: var(--esp-2); width: 100%; aspect-ratio: 1; max-height: 52px; padding: 0; border: 0; border-radius: var(--r-10); background: none; color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }

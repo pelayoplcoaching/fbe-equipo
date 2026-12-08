@@ -87,7 +87,7 @@
 .csm-x:not(#n) { margin: calc(var(--esp-6) * -1) calc(var(--esp-8) * -1) 0 0; }
 .csm-tabla:not(#n) { width: 100%; border-collapse: collapse; font-size: var(--letra-15); }
 .csm-tabla:not(#n) th { padding: var(--esp-8) 0; font-weight: 500; text-align: left; color: var(--tinta-2); }
-.csm-tabla:not(#n) td { padding: var(--esp-8) 0 var(--esp-8) var(--esp-10); text-align: right; font-weight: 650; }
+.csm-tabla:not(#n) td { padding: var(--esp-8) 0 var(--esp-8) var(--esp-10); text-align: right; font-weight: 600; }
 .csm-tabla:not(#n) tr + tr > * { border-top: var(--filo-fino) solid var(--linea); }
 .csm-dif:not(#n) { min-width: var(--esp-48); color: var(--tinta-3); }
 .csm-sube:not(#n) .csm-dif { color: var(--ok); }
@@ -127,7 +127,7 @@
 
 /* --- 273. Al acabar una guia: "Guia leida" y la siguiente asoma debajo --- */
 .lec-fin:not(#n) { display: grid; gap: var(--esp-14); margin-top: var(--esp-10); padding-top: var(--esp-16); border-top: var(--filo-fino) solid var(--linea); }
-.lec-leida:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); justify-self: start; margin: 0; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-14); font-weight: 650; }
+.lec-leida:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); justify-self: start; margin: 0; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-14); font-weight: 600; }
 .lec-leida-i:not(#n):not(#n):not(#n) { width: var(--ico-18); height: var(--ico-18); }
 .lec-leida[data-si]:not(#n) { background: var(--ok-suave, var(--hoja-2)); color: var(--ok); }
 .lec-chip-i:not(#n):not(#n):not(#n) { width: var(--ico-14); height: var(--ico-14); }
@@ -147,12 +147,12 @@
 .clc-mes:not(#n) { text-align: center; font-size: var(--letra-15); }
 .clc-mes:not(#n)::first-letter { text-transform: uppercase; }
 .clc-sem:not(#n), .clc-dias:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.clc-sem:not(#n) > span { padding: var(--esp-4) 0; text-align: center; font-size: var(--letra-11-5); font-weight: 650; color: var(--tinta-3); }
+.clc-sem:not(#n) > span { padding: var(--esp-4) 0; text-align: center; font-size: var(--letra-11-5); font-weight: 600; color: var(--tinta-3); }
 .clc-dias:not(#n) { row-gap: var(--esp-2); }
 .clc-d:not(#n) { position: relative; display: grid; place-items: center; min-height: var(--esp-40); margin: 0; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; font-size: var(--letra-15); cursor: pointer; }
 .clc-d:not(#n) > span { display: grid; place-items: center; width: calc(var(--esp-32) + var(--esp-4)); height: calc(var(--esp-32) + var(--esp-4)); border-radius: 50%; }
 .clc-d:not(#n):disabled { color: var(--tinta-3); cursor: default; }
-.clc-d.clc-hoy:not(#n) > span { box-shadow: var(--anillo-acento); font-weight: 750; color: var(--morado); }
+.clc-d.clc-hoy:not(#n) > span { box-shadow: var(--anillo-acento); font-weight: 700; color: var(--morado); }
 .clc-d.clc-en:not(#n) { background: var(--acento-a12); }
 .clc-d.clc-ini:not(#n) { border-radius: var(--r-pildora) 0 0 var(--r-pildora); }
 .clc-d.clc-fin:not(#n) { border-radius: 0 var(--r-pildora) var(--r-pildora) 0; }
