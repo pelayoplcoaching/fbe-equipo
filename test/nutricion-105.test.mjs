@@ -28,7 +28,13 @@ await db.exec(SQL('105_nutricion_motor.sql'));   // (se puede repetir)
 // (127) las de después vuelven a la lista y la 127 vuelve a poner su cálculo (con las cifras de las decisiones D y E del
 // capítulo de nutrición): es la única que cambia lo que la 105 acaba de redefinir
 if (despues105.length) await db.exec(`insert into fbe_migraciones (numero) values ${despues105.map((n) => `(${n})`).join(', ')} on conflict do nothing`);
-if (despues105.includes(127)) await db.exec(SQL('127_nutricion_cifras.sql'));
+// (128, 8/12/2026) la 127 no se deja repetir si la base ya tiene una posterior: se quitan un momento de la lista y vuelven
+if (despues105.includes(127)) {
+  const despues127 = despues105.filter((n) => n > 127);
+  await db.exec('delete from fbe_migraciones where numero > 127;');
+  await db.exec(SQL('127_nutricion_cifras.sql'));
+  if (despues127.length) await db.exec(`insert into fbe_migraciones (numero) values ${despues127.map((n) => `(${n})`).join(', ')} on conflict do nothing`);
+}
 
 console.log('La 105');
 await db.exec(superusuario);
