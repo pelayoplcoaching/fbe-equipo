@@ -625,6 +625,8 @@ if (parte(PRINCIPAL)) try {
   check(Number(await hojaPlanN.locator('#pn-prot').inputValue()) > 0 && Number(await hojaPlanN.locator('#pn-carb').inputValue()) > 0, 'la calculadora (Mifflin-St Jeor) rellena kcal y macros de partida');
   await hojaPlanN.getByRole('button', { name: 'Crear el plan' }).click();
   await p.locator('.toast', { hasText: 'Plan de nutrición creado' }).waitFor();
+  // (8/12/2026) el aviso sale antes de que se pinte la tarjeta: se espera a ella (con la máquina cargada fallaba a veces)
+  await p.locator('.tarjeta-plan', { hasText: 'Perder grasa' }).first().waitFor({ timeout: 8000 }).catch(() => {});
   check(await p.locator('.tarjeta-plan').count() === 1 && (await p.locator('.tarjeta-plan').textContent()).includes('Perder grasa'), 'crea el plan de nutrición de Lucía');
   await p.getByRole('tab', { name: 'Datos' }).click();
   await p.getByRole('button', { name: 'Volver a atletas' }).click();
