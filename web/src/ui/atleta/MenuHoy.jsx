@@ -7,10 +7,13 @@ import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera } from '../Platos.jsx
 import { planVigente, objetivoDelDia, fmtKcal } from '../../logica/nutricion.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
+import { imagenComida } from '../../logica/imagenes.js';
+import { CieloHora } from '../Cielo.jsx';
 
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.
-export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
+export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe = false }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const menu = useCarga(() => (salud ? api.menuSemana(atleta.id, hoy).catch(() => []) : Promise.resolve([])), [atleta.id, salud], { recuerdo: `menu-hoy:${atleta.id}:${hoy}:${!!salud}` });
@@ -58,7 +61,39 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
   // (pulido 3.9) sin conexión, lo marcado se guarda en el móvil y se envía al volver
   const apuntar = useApuntar();
   const marcar = (e) => { const hecho = !e.hecho; menu.alMomento((xs) => xs.map((x) => (x.id === e.id ? { ...x, hecho } : x)), () => apuntar(atleta.id, 'comida', { id: e.id, hecho }, () => api.cambiarMenu(e, { hecho }))).catch((err) => aviso(err.message, 'error')); };
+  // (análisis 8/12, 11) quien solo lleva nutrición abre Hoy con su tarjeta grande, como quien entrena: la comida de esta
+  // hora (con su dibujo), cuántas lleva y «Ya la he comido»; sin menú, organizarlo. Con los mismos datos que la lista
+  const tarjeta = heroe && (() => {
+    const pend = deHoy.filter((e) => !e.hecho);
+    const hechas = deHoy.filter((e) => e.hecho).length;
+    const tomaH = deEstaHora && deHoy.some((e) => e.toma === deEstaHora && !e.hecho) ? deEstaHora : (pend[0]?.toma || null);
+    const plato = tomaH ? pend.find((e) => e.toma === tomaH) : null;
+    const img = imagenComida(tomaH || tomaAhora);
+    const todo = deHoy.length > 0 && !pend.length;
+    return (
+      <section class="hero-dia hero-nutri" aria-label="Tu comida de ahora">
+        <CieloHora clase="hero-cielo" />
+        {hayImagen(img) && <Imagen key={img} id={img} clase="hero-arte hero-escena-img" tamanos="(min-width: 640px) 480px, 80vw" />}
+        <div class="titular">
+          <div class="contexto"><span>Tu menú de hoy</span>{deHoy.length > 0 && <span class="num">{hechas} de {deHoy.length} hechas</span>}</div>
+          {plato && <span class="chip toca-hoy"><Icono n="reloj" />{tomaH === deEstaHora ? 'Ahora toca' : 'Lo siguiente'}: {NOMBRE_TOMA[tomaH]?.toLowerCase()}</span>}
+          {todo && <span class="chip toca-hoy hecha"><Icono n="hecho" />Todo comido</span>}
+          {(() => { const h = plato ? plato.texto : todo ? 'Hoy, todo hecho' : 'Organiza lo que vas a comer'; return <h2 class={h.length > 20 ? 'amb-h2-estrecho amb-h2-largo' : h.length > 12 ? 'amb-h2-estrecho' : undefined}>{h}</h2>; })()}
+          {plato && plato.kcal != null && <p class="peq secundario num">{textoMacros(plato)}</p>}
+          {!deHoy.length && <p class="peq secundario">Elige qué comes en cada comida del día y ve marcándolo aquí.</p>}
+        </div>
+        <div class="hero-acciones">
+          {plato ? <button class="btn btn-grande btn-hero" onClick={() => marcar(plato)}><Icono n="hecho" /> Ya la he comido</button>
+            : <button class="btn btn-grande btn-hero" onClick={() => irA('comidas')}><Icono n="calendario" /> {deHoy.length ? 'Ver tu semana' : 'Organizar mi menú'}</button>}
+          {plato && <button class="btn btn-sobre-hero" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button>}
+        </div>
+      </section>
+    );
+  })();
+  if (tarjeta && !deHoy.length) return <>{tarjeta}{platos}</>;
   return (
+    <>
+    {tarjeta}
     <section class="seccion seccion-menu-hoy">
       <div class="seccion-cab"><h2>Tu menú de hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>
       {!deHoy.length ? (
@@ -88,5 +123,6 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
       )}
       {platos}
     </section>
+    </>
   );
 }

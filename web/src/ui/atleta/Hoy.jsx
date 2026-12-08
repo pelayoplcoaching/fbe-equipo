@@ -193,6 +193,9 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   const nuevo = !atleta.fecha_alta || diasEntre(atleta.fecha_alta, hoyISO()) <= 30;
   // En el modo atleta del coach no hay bienvenida, primeros pasos, avisos, cuestionario ni respuestas: es él
   const verPasos = !propio && misPasos && nuevo && !pasosOcultos && misPasos.some((x) => !x.hecho);
+  // (análisis 8/12, 10) FBE Esencial antes de su lunes: la tarjeta «Empiezas el lunes» va lo primero; la bienvenida, debajo; y
+  // una sola lista de lo que le falta (la de «Hasta tu lunes»): sin «Primeros pasos», que repetía los avisos y los días
+  const esperaEsencial = porSuCuenta && !propio && atleta.estado !== 'baja' && !!p?.bloque?.fecha_inicio && p.bloque.fecha_inicio > hoyISO();
   const verBienvenida = !propio && hechos.datos && (!entrena || !hechos.datos.sesion) && !bienvenidaVista;
 
   return (
@@ -217,11 +220,13 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       {atleta.estado === 'baja' && (
         <div class="nota-coach"><Icono n="alerta" /><div>Tu cuenta está de baja: puedes ver tu historial y descargar tus datos desde Perfil, pero ya no se guarda nada nuevo. {porSuCuenta ? `Si quieres volver, escribe a ${CORREO_CONTACTO}.` : 'Si quieres volver, escribe a tu coach.'}</div></div>
       )}
-      {verPasos && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
-      {verPasos ? <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
-      {!propio && (verPasos || (!p && !cargando) || !entrena) && <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>}
+      {verPasos && !esperaEsencial && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
+      {verPasos && !esperaEsencial ? <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
+      {/* (análisis 8/12, 11) quien solo lleva nutrición los tiene debajo de su tarjeta grande (ContenidoNutricion), como quien entrena */}
+      {!propio && ((verPasos && !esperaEsencial) || (entrena && !p && !cargando)) && <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>}
       {!entrena ? (
         <ContenidoNutricion irA={irA} checkinSemana={checkinSemana} salud={salud} recargarConsentimientos={recargarConsentimientos}
+          deCoach={!propio && !verPasos ? <Reserva id="hoy-avisos"><AvisosCoach /></Reserva> : null}
           sinBienvenida={propio || !hechos.datos || verBienvenida}
           entre={(
             <>
@@ -239,11 +244,12 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
         <Contenido p={p} atleta={atleta} abrirSesion={abrirSesion} irA={irA} checkinSemana={checkinSemana} salud={salud} noLeidos={noLeidos} recargar={() => recargar(true)}
           sinBienvenida={propio || !hechos.datos || verBienvenida} alVerPrimera={verPrimera ? () => setVerPrimera(false) : null}
           esencial={porSuCuenta && !propio && atleta.estado !== 'baja' ? { cuestionario: cuestionario.datos, abrirCuestionario: (desde = null) => setVerCuestionario(desde || true) } : null}
+          trasHeroe={esperaEsencial && verPasos ? <BienvenidaEsencial bloque={p?.bloque} /> : null}
           tuDia={<>{!verPasos && atleta.estado !== 'baja' && <Reserva id="hoy-tu-dia"><TuDia p={p} salud={salud} checkinSemana={checkinSemana} abrirSesion={abrirSesion} irA={irA} abrirCuestionario={() => setVerCuestionario(true)} version={cuestionario.datos?.actualizado_en} recargarConsentimientos={recargarConsentimientos} /></Reserva>}</>}
           deCoach={(
             <>
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
-              {!verPasos && !propio && <AvisosCoach enTramo />}
+              {(!verPasos || esperaEsencial) && !propio && <AvisosCoach enTramo />}
             </>
           )}
           entre={(
@@ -272,7 +278,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
     {/* (alta, 11) quien va por su cuenta, su bienvenida propia: cómo funciona, hasta su lunes, los avisos e instalarla */}
     {verBienvenida && (porSuCuenta
       ? <BienvenidaInicioEsencial nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => setBienvenidaVista(true)} />
-      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => { setBienvenidaVista(true); if (pidePrimera()) setVerPrimera(true); }} />)}
+      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} nutricion={!entrena} alTerminar={() => { setBienvenidaVista(true); if (pidePrimera()) setVerPrimera(true); }} />)}
     {verAvisos && <HojaAvisosEsencial alCerrar={() => { setVerAvisos(false); hechos.recargar(true); }} />}
     {verDias && <HojaTusDias p={p} cuestionario={cuestionario.datos} alCerrar={() => setVerDias(false)} alGuardar={() => { hechos.recargar(true); recargar(true); }} />}
     {verCuestionario && (
@@ -580,7 +586,7 @@ function AvisoInstalar() {
 }
 
 // Hoy de quien solo lleva la nutrición (v0.26): su menú de hoy, su nutrición, hábitos y peso
-function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos, entre = null, sinBienvenida = false }) {
+function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos, entre = null, sinBienvenida = false, deCoach = null }) {
   const { api, atleta, propio } = useApp();
   const checkinHecho = !!checkinSemana.datos?.checkin;
   // (diseño, tanda 14) la bienvenida del día también para quien solo lleva nutrición: su menú de hoy, las comidas hechas
@@ -598,7 +604,8 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   return (
     <>
       {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={{ estado: 'nutricion' }} paraPanel={panelDia} ajustarAnimo={(t) => sinTuCoach(t, atleta)} alCerrar={cerrarDia} marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'} />}
-      <Reserva id="hoy-menu"><MenuHoy irA={irA} salud={salud} darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }} /></Reserva>
+      <Reserva id="hoy-menu"><MenuHoy irA={irA} salud={salud} heroe darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }} /></Reserva>
+      {deCoach}
       {/* (YouTube) un directo de tu coach: desde el día antes y, a su hora, para verlo aquí (en FBE Esencial, solo con «El directo de dudas» encendido: lo pone HoyEsencial) */}
       {!propio && !esPorSuCuenta(atleta) && <DirectoHoy />}
       {entre}
@@ -615,7 +622,7 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   );
 }
 
-function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos, recargar, entre, tuDia = null, deCoach = null, sinBienvenida = false, esencial = null, alVerPrimera = null }) {
+function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos, recargar, entre, tuDia = null, deCoach = null, sinBienvenida = false, esencial = null, alVerPrimera = null, trasHeroe = null }) {
   const { api, propio, cola } = useApp();
   const constancia = useCarga(() => api.constancia(atleta.id).catch(() => null), [atleta.id, p], { recuerdo: `constancia:${atleta.id}` });
   // v0.68: la bienvenida del día (la primera vez que abre la app hoy; nunca con una sesión a medias ni en el modo atleta del coach)
@@ -691,6 +698,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       <>
         {esencial ? <HeroEsencial p={p} cuestionario={esencial.cuestionario} abrirCuestionario={esencial.abrirCuestionario} recargarPrograma={recargar} irA={irA} />
           : <HeroEspera bloque={p.bloque} notion={urlSegura(atleta.notion_url)} irA={irA} propio={propio} />}
+        {trasHeroe}
         {/* (vista 258) como con semana: «Tu día» y, debajo, lo de tu coach (sus respuestas, sus avisos y su directo) */}
         {tuDia}
         <Reserva id="hoy-de-coach">

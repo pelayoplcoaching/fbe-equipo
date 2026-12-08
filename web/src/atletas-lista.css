@@ -195,3 +195,12 @@ input[type="checkbox"].marcar-atleta { width: 24px; height: 24px; }
 .tablero-cuenta { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 var(--esp-6); border-radius: var(--r-pildora);
   background: color-mix(in srgb, var(--col-c) 18%, var(--hoja)); color: var(--tinta); font-size: var(--letra-12); font-weight: 750; font-variant-numeric: tabular-nums; }
 
+
+/* (análisis 8/12/2026, A.7) en el ordenador, los nombres en una línea y sitio para «Su cumpleaños, hoy» (antes, «Rubén / Martín»
+   en dos líneas mientras los avisos se cortaban) */
+@media (min-width: 900px) {
+  .atletas-tabla td.celda-estado { min-width: 11rem; }
+  .atletas-tabla td.celda-estado .nombre-txt > strong { white-space: nowrap; }
+}
+/* (análisis 8/12/2026, B.13) los contadores a cero no filtran nada (están desactivados): no salen hasta que tienen a alguien */
+.contador-panel.cero:not([aria-pressed="true"]) { display: none; }

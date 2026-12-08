@@ -531,8 +531,11 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await heroC.waitFor({ timeout: 15000 }).catch(() => {});
     const tHero = await heroC.textContent().catch(() => '');
     check(/Empiezas el lunes/.test(tHero) && /Semanas 1 a 4/.test(tHero) && /Desde la 5/.test(tHero) && /Para hoy:/.test(tHero), 'Clara, antes de su lunes: «Empiezas el lunes…», su camino (semanas 1 a 4, marcas, desde la 5) y un consejo para hoy');
-    const pasosC = await p.locator('.primeros-pasos').textContent().catch(() => '');
-    check(/Activa los avisos/.test(pasosC) && /Elige tus días/.test(pasosC) && !/Escribe tu porqué/.test(pasosC), 'sus primeros pasos, los de FBE Esencial (avisos, sus días…), sin los de siempre');
+    // (análisis 8/12, 10) antes de su lunes, la tarjeta «Empiezas el lunes» va la primera y lo que le falta, en una sola lista
+    // (la de «Hasta tu lunes», con los avisos y sus días): sin «Primeros pasos», que lo repetía
+    const listaC = await p.locator('.lun-lista').textContent().catch(() => '');
+    const heroPrimero = await p.evaluate(() => { const h = document.querySelector('section.hero-espera'); const b = document.querySelector('.bienvenida-esencial, section[aria-label*="bienvenida" i]'); return !!h && (!b || !!(h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+    check(/avisos/i.test(listaC) && /días/i.test(listaC) && (await p.locator('.primeros-pasos').count()) === 0 && heroPrimero, 'antes de su lunes: la tarjeta del lunes, lo primero, y una sola lista de lo que le falta (avisos, sus días…), sin «Primeros pasos»');
     await p.locator('.alta-tus-dias').getByRole('button', { name: 'Elegir mis días' }).click();
     const hd2 = p.locator('[aria-modal="true"]').last();
     check(/Entrenas lunes y jueves/.test(await hd2.textContent()), 'elegir sus días: de entrada, lunes y jueves (no van seguidos)');
@@ -1163,11 +1166,12 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const tNota = (await p.locator('.cer-nota').first().textContent().catch(() => '')) || '';
     check((await p.locator('.cer-nota').count()) === 1 && /Pelayo · semana \d+/.test(tNota) && !/borrador/.test(tNota) && (await p.locator('.cer-dia').count()) === 0,
       'la nota de Pelayo de su semana (encendida, sin «borrador»), y sin el día a día (es de sus cuatro primeras semanas)');
-    check(conSaludo && (enVuelta ? /Llevas \d+ días sin entrenar/.test(tSaludo) : /Hoy toca|Mañana toca|te quedan? |Hoy descansas|Ayer entrenaste|Semana hecha/.test(tSaludo)) && !/coach/i.test(tSaludo),
+    check(conSaludo && (enVuelta ? /Llevas \d+ días sin entrenar/.test(tSaludo) : /Hoy toca|Mañana toca|Elige el día|Hoy descansas|Ayer entrenaste|Semana hecha/.test(tSaludo)) && !/coach/i.test(tSaludo),
       `arriba en Hoy, el saludo del día (o, desde el jueves, «Llevas N días sin entrenar») («${tSaludo.replace(/\s+/g, ' ').trim().slice(0, 60)}…»)`);
     const reto = p.locator('.cer-reto');
     await reto.scrollIntoViewIfNeeded().catch(() => {});
-    check(/Reto de la semana: tus 2 sesiones\. Llevas 0\./.test(await reto.textContent().catch(() => '')) && /0\/2/.test(await reto.textContent().catch(() => '')), 'el reto de la semana: sus dos sesiones (con menos de cinco personas, sin cifras de los demás)');
+    // (análisis 8/12, 9) con menos de cinco personas y sin conseguir, el reto no sale: repetiría lo de la tarjeta de arriba
+    check((await reto.count()) === 0, 'el reto de la semana no repite las sesiones que le quedan (con menos de cinco personas y sin conseguir, no sale)');
     const vamos = p.locator('.cer-vamos');
     const conVamos = await vamos.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     check(conVamos && /Un mes ya\. ¿Cómo vamos\?/.test(await vamos.textContent()) && (await vamos.locator('.cer-n').count()) === 10, 'en su semana 5, «Un mes ya. ¿Cómo vamos?», del 1 al 10');

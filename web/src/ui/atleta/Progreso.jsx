@@ -936,6 +936,8 @@ function Cifras({ constancia, semanas }) {
     ult.length > 0 && { v: series, k: 'series en 4 semanas', ico: 'hoy', antes: antes?.series },
     ult.length > 0 && { v: records, k: records === 1 ? 'récord en 4 semanas' : 'récords en 4 semanas', ico: 'trofeo', destaca: records > 0, antes: antes?.records },
   ].filter(Boolean);
+  // (análisis 8/12, 12) con todas a cero (aún no ha entrenado), no salen: cuatro ceros grandes desaniman y no dicen nada
+  if (celdas.every((x) => !Number(x.v))) return null;
   return (
     <dl class="cifras panel" aria-label="Tus cifras">
       {celdas.map((x) => (

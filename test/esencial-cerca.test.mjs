@@ -29,7 +29,7 @@ const unaHecha = [s('a', '2027-03-02', '2027-03-02'), s('b', '2027-03-04')];
 check(saludoDe({ hoy: '2027-03-02', ...base(unaHecha) }).tipo === 'hecha' && saludoDe({ hoy: '2027-03-03', ...base(unaHecha) }).tipo === 'despues' && /Ayer entrenaste/.test(saludoDe({ hoy: '2027-03-03', ...base(unaHecha) }).texto),
   'con la de hoy hecha, a recuperar; y el día después, descanso y agujetas');
 check(saludoDe({ hoy: '2027-03-06', ...base(unaHecha) }).tipo === 'descanso' && saludoDe({ hoy: '2027-03-06', ...base([s('a', '2027-03-02', '2027-03-02'), s('b', '2027-03-04', '2027-03-04')]) }).tipo === 'completa', 'un día sin nada: descanso; con la semana hecha, «Semana hecha»');
-check(saludoDe({ hoy: '2027-03-03', ...base([s('a', null), s('b', null)]) }).tipo === 'libre' && /quedan 2 sesiones/.test(saludoDe({ hoy: '2027-03-03', ...base([s('a', null), s('b', null)]) }).texto), 'sin días puestos: cuántas le quedan');
+check(saludoDe({ hoy: '2027-03-03', ...base([s('a', null), s('b', null)]) }).tipo === 'libre' && /^Elige el día de cada sesión/.test(saludoDe({ hoy: '2027-03-03', ...base([s('a', null), s('b', null)]) }).texto), 'sin días puestos: cuántas le quedan');
 check(/semana de descarga/.test(saludoDe({ hoy: '2027-03-02', ...base(plan), actual: { ...W, nota_coach: 'Semana de descarga: menos carga y menos series para recuperar.' } }).texto)
   && /Qué bien verte de vuelta/.test(saludoDe({ hoy: '2027-03-02', ...base(plan), actual: { ...W, nota_coach: 'Vuelves después de unos días sin entrenar: esta semana bajamos cargas.' } }).texto), 'en una descarga o a la vuelta de un parón, lo dice');
 // la semana pasada, sin castigo (de lunes a miércoles)

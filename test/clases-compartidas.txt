@@ -80,7 +80,7 @@ arrastrando: apuntes.css diseno.css estilos.css
 asa: estilos.css progreso-visual-2.css
 atajo-ico: ambas-c.css perfil.css
 atajos-coach: diseno.css personal.css
-atletas-tabla: atletas-lista.css capitulos.css diseno.css estilos.css
+atletas-tabla: atletas-lista.css diseno.css estilos.css
 audio-pildora: apuntes.css imagenes.css
 autoevaluacion-coach: diseno.css estilos.css
 avance: diseno.css estilos.css
@@ -209,7 +209,7 @@ casilla: capitulos.css diseno.css estilos.css
 casilla-peq: diseno.css estilos.css
 casilla-redonda: estilos.css pulido.css
 celda: diseno.css estilos.css
-celda-estado: capitulos.css estilos.css
+celda-estado: atletas-lista.css estilos.css
 celebracion: comunidad-viva.css estilos.css
 celebracion-titulo: comunidad-viva.css estilos.css
 cer-n: cerca.css vista-c.css
@@ -559,7 +559,7 @@ he-ico: diseno.css estilos.css
 he-t: equipo-belleza.css personal.css
 he-texto: comunidad-medida.css diseno.css estilos.css
 hecha: apuntes.css atletas-lista.css capitulos.css diseno.css estilos.css mano.css radar.css revision.css serie.css travesia.css
-hecho: apuntes.css dia.css diseno.css equipo-belleza.css estilos.css imagenes.css personal.css revision.css travesia.css youtube.css
+hecho: apuntes.css capitulos.css dia.css diseno.css equipo-belleza.css estilos.css imagenes.css personal.css revision.css travesia.css youtube.css
 hecho-btn: diseno.css estilos.css serie.css
 hero-acciones: diseno.css estilos.css
 hero-cielo: belleza.css vista-c.css
@@ -739,7 +739,6 @@ nivel-regular: personal.css progreso-visual.css
 niveles-guia: capitulos.css guias.css
 no: apuntes.css estilos.css progreso-visual-2.css
 nombre: atletas-lista.css belleza-a.css capitulos.css diseno.css estilos.css
-nombre-txt: atletas-lista.css capitulos.css
 normas-entrada: diseno.css estilos.css
 normas-leidas: diseno.css estilos.css
 nota: diseno.css estilos.css
@@ -997,13 +996,14 @@ reto-titulo: equipo-belleza.css estilos.css
 reto-yo: diseno.css estilos.css
 rev-compara: capitulos.css revision.css
 rev-mini-acciones: capitulos.css revision.css
+rev-pasos: capitulos.css revision.css
 rev-tabla: belleza-c.css revision.css
 revisar-mini: estilos.css revision.css
 revisar-pasos: capitulos.css revision.css
-revision-acciones: diseno.css estilos.css revision.css
+revision-acciones: capitulos.css diseno.css estilos.css revision.css
 revision-avisos: estilos.css revision.css
 revision-cab: diseno.css estilos.css
-revision-casilla: diseno.css estilos.css
+revision-casilla: capitulos.css diseno.css estilos.css
 revision-fila: diseno.css estilos.css radar.css revision.css
 revision-progreso: diseno.css estilos.css
 revision-quien: estilos.css revision.css
@@ -1084,7 +1084,7 @@ sin: diseno.css estilos.css inicio.css perfil.css personal.css progreso-visual-2
 sin-red: diseno.css estilos.css
 solo-ancho: capitulos.css estilos.css
 soltando: estilos.css pulido.css
-sr: estilos.css revision.css
+sr: capitulos.css estilos.css revision.css
 ss-etq: belleza-a.css estilos.css
 ss-letra: diseno.css estilos.css
 suave: estilos.css progreso-visual-2.css registro-actividad.css

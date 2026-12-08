@@ -284,7 +284,9 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
   const trimestre = n >= 12 && n <= 14;
   return (
     <>
-      {reto && (
+      {/* (análisis 8/12, 9) el reto solo sale cuando dice algo nuevo: conseguido, o cómo va el resto de FBE Esencial; si no,
+          repetiría las sesiones que le quedan (ya están en la tarjeta de arriba y en su anillo) */}
+      {reto && (reto.hecho || reto.gente) && (
         <section class={reto.hecho ? 'cer-reto cer-reto-ok' : 'cer-reto'} aria-label="El reto de la semana" data-aviso="info">
           <span class="cer-reto-i"><Icono n={reto.hecho ? 'trofeo' : 'bandera'} width="18" height="18" /></span>
           <span class="pila-xs">
