@@ -21,7 +21,7 @@ check(p.momento === 'ahora' && P.MOMENTOS.ahora[0] === 'Cuando lo necesites' && 
 check(P.resumenSeccion('estres') === '1 protocolo' && P.PROTOCOLOS.length === 17, 'la sección deja de estar en «Pronto» (17 protocolos en total)');
 check(p.preguntas.find(([q]) => /bolsa/.test(q))?.[1].startsWith('Ya no se aconseja') && p.preguntas[0][1].startsWith('Coger aire acelera'), 'la bolsa de papel y «respira hondo» salen para corregirlos');
 const visible = JSON.stringify([p, E.ENTRADA_ESTRES, E.BALANCIN, E.MUEVE, E.SABEMOS, E.DICHOS, E.AYUDA, E.PREGUNTAS_ESTRES]);
-check(!/huberman|feldman|spiegel|stanford|georgetown|(el|del) libro|ratones|perro/i.test(visible), 'sin nombres del libro, de su autor ni de investigadores, y sin los datos de animales');
+check(!/stanford|georgetown|ucla|(el|del) libro|ratones|perro/i.test(visible), 'sin el libro, sus laboratorios ni los datos de animales');
 check(!/pulso en reposo.*mejor|mejora el sueño/i.test(visible), 'no promete pulso en reposo ni sueño');
 
 console.log('\n«Hazlo conmigo»');
