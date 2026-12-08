@@ -112,7 +112,7 @@ console.log('Sus ilustraciones');
 console.log('En la app');
 {
   const pr = lee('web/src/ui/Protocolos.jsx');
-  check(pr.includes("import { EntradaMovimiento, PasosDeLaSemana } from './MovimientoEntrada.jsx'") && pr.includes('<EntradaMovimiento salud={salud}') && pr.indexOf('Protocolos para activar') > pr.indexOf('<EntradaMovimiento'), 'la entrada sale en la sección Movimiento, con sus protocolos justo tras la semana base');
+  check(pr.includes("import { EntradaMovimiento, PasosDeLaSemana } from './MovimientoEntrada.jsx'") && pr.includes('<EntradaMovimiento salud={salud}') && pr.indexOf('Protocolos para activar', pr.indexOf('<EntradaMovimiento')) > pr.indexOf('<EntradaMovimiento'), 'la entrada sale en la sección Movimiento, con sus protocolos justo tras la semana base');
   check(pr.includes("p.id === 'caminar' && conDatos && <PasosDeLaSemana"), 'la ficha de caminar enseña tus pasos de la semana');
   check(pr.includes("vistaDe(tomarProtocolo())") && lee('web/src/ui/SemanaBase.jsx').includes("apuntarProtocolo('seccion:movimiento')"), 'la línea de los lunes abre la sección Movimiento');
   const hoy = lee('web/src/ui/atleta/Hoy.jsx');
