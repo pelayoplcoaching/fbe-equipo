@@ -1155,3 +1155,46 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 }
 .rev-pasos li.hecho span:not(.sr):not(#c#c#c#c) { text-decoration: none; }
 .rev-pasos li:not(.hecho):not(#c#c#c#c) { color: var(--tinta-3); }
+
+/* ======================================================================================================================
+   ANÁLISIS DEL 8/12/2026 · Tanda C: la app del atleta en el ordenador
+   ====================================================================================================================== */
+/* (C.1) Desde 1100 px, la barra de pestañas pasa a un menú a la izquierda, como el del coach (antes, una cápsula de móvil
+   con diez iconos abajo y la pantalla vacía a los lados). Fuera de la sesión, que sigue a pantalla completa */
+@media (min-width: 1100px) {
+  .app:not(.coach):not(.en-sesion):not(#c#c#c#c) { padding-left: calc(220px + max(var(--esp-24), env(safe-area-inset-left, 0px))); }
+  .app:not(.coach):not(.en-sesion) .tabs-flota.tabs-flota:not(#c#c#c#c) {
+    top: 0; bottom: 0; left: 0; right: auto; width: 220px; height: auto; translate: none; scale: none; animation: none;
+    display: block; align-content: start; padding: calc(var(--esp-24) + env(safe-area-inset-top, 0px)) var(--esp-12) var(--esp-20) max(var(--esp-12), env(safe-area-inset-left, 0px));
+    border-radius: 0; box-shadow: none; outline: 0; border-right: var(--filo-fino) solid var(--linea); background: var(--hoja); -webkit-backdrop-filter: none; backdrop-filter: none; overflow-y: auto;
+  }
+  .app:not(.coach):not(.en-sesion) .tabs-flota.tabs-flota:not(#c#c#c#c)::after { content: none; }
+  .app:not(.coach):not(.en-sesion) .tabs-flota .tabs-in:not(#c#c#c#c) { grid-auto-flow: row; grid-auto-columns: auto; align-content: start; gap: var(--esp-4); max-width: none; }
+  .app:not(.coach):not(.en-sesion) .tabs-flota .tab:not(#c#c#c#c) { grid-template-columns: 24px minmax(0, 1fr); justify-items: start; align-items: center; gap: var(--esp-12); min-height: 44px; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-s); font-size: var(--letra-15); letter-spacing: 0; text-align: left; color: var(--tinta-2); }
+  .app:not(.coach):not(.en-sesion) .tabs-flota .tab > .tab-ico:not(#c#c#c#c) { width: auto; height: auto; border-radius: 0; background: none; }
+  .app:not(.coach):not(.en-sesion) .tabs-flota .tab[aria-current="page"]:not(#c#c#c#c) { background: var(--morado-suave); color: var(--morado); }
+  .app:not(.coach):not(.en-sesion) .tabs-flota .tab:hover:not([aria-current="page"]):not(#c#c#c#c) { background: var(--hoja-2); color: var(--tinta); }
+  .app:not(.coach):not(.en-sesion) .tabs-flota .tabs-pildora:not(#c#c#c#c) { display: none; }
+  .app:not(.coach):not(.en-sesion) .tab-perfil:not(#c#c#c#c) { display: grid; }
+  /* «Tu sesión» al bajar por Hoy: centrada en lo que queda a la derecha del menú, abajo */
+  .app:not(.coach):not(.en-sesion) .hoy-a-mano.hoy-a-mano:not(#c#c#c#c) { left: calc(50% + 110px); bottom: var(--esp-24); }
+  html.hay-a-mano .app:not(.coach) .contenido:not(#c#c#c#c), html.barra-flota .app:not(.coach) .contenido:not(#c#c#c#c) { padding-block-end: calc(5rem + var(--esp-32)); }
+}
+/* (C.2) Desde 1240 px, Hoy en dos columnas: lo del día (la tarjeta, los diales y lo de tu coach) a la izquierda y «Tu día» y
+   el reto del mes a la derecha. Lo de arriba (la cabecera y los avisos de la demo o de conexión) y el final, a lo ancho */
+@media (min-width: 1240px) {
+  .app:not(.coach):not(.en-sesion) .contenido:has(.tu-dia):not(#c#c#c#c) { max-width: 1060px; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); column-gap: var(--esp-24); grid-auto-flow: row dense; align-items: start; }
+  .app:not(.coach):not(.en-sesion) .contenido:has(.tu-dia) > *:not(#c#c#c#c), .app:not(.coach):not(.en-sesion) .contenido:has(.tu-dia) > .reserva > *:not(#c#c#c#c) { grid-column: 1; }
+  .app:not(.coach):not(.en-sesion) .contenido:has(.tu-dia) > :is(.cabecera, .banda-demo, .banda-conexion, .fin-pagina, .ordenar-hoy-pie):not(#c#c#c#c) { grid-column: 1 / -1; }
+  .app:not(.coach):not(.en-sesion) .contenido:has(.tu-dia) :is(.contenido > .tu-dia, .contenido > .reserva > .tu-dia):not(#c#c#c#c#c) { grid-column: 2; grid-row: span 2; }
+  .app:not(.coach):not(.en-sesion) .contenido:has(.tu-dia) :is(.contenido > .reto-mes, .contenido > .reserva > .reto-mes):not(#c#c#c#c#c) { grid-column: 2; }
+}
+@media (min-width: 1100px) {
+  .app:not(.coach):not(.en-sesion) .tabs-flota .marca:not(#c#c#c#c) { display: flex; margin: 0 0 var(--esp-18) var(--esp-8); }
+}
+/* (C.3) Fallo que había en el ordenador y la tableta: con «Termínalas todas para empezar una racha…» (FBE Esencial, sin
+   racha todavía), la columna de la derecha de la tarjeta grande crecía con la frase entera y «Empezar sesión» quedaba
+   encima del texto. Ahora esa columna tiene un ancho máximo y la frase baja de línea */
+@media (min-width: 560px) {
+  .hero-dia > .semana-resumen:not(#c#c#c#c) { max-width: 17rem; }
+}

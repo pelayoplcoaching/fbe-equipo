@@ -423,6 +423,8 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
           <nav class="tabs tabs-flota" aria-label="Secciones">
             <div ref={barra} class={`tabs-in ${reparto.barra.filter(([t]) => t !== 'perfil').length >= 7 ? 'tabs-muchas' : ''}`}>
               <span class="tabs-pildora" aria-hidden="true" />
+              {/* (análisis 8/12, 17) en el ordenador, la barra es el menú de la izquierda y lleva arriba la marca (como el del coach) */}
+              <Marca nombre={nombreApp} />
               {reparto.barra.map(([id, texto, icono]) => (
                 <button key={id} data-tab={id} class={`tab ${id === 'perfil' ? 'tab-perfil' : ''}`} aria-current={tab === id ? 'page' : undefined} onPointerDown={() => PANTALLA[id]?.precargar()} onClick={() => irAPestana(id)}>
                   <span class={`tab-ico ${(id === 'checkin' && checkinPendiente) || (id === 'hoy' && respuestasSueltas) ? 'punto' : ''}`}>

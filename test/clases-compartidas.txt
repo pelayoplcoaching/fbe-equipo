@@ -58,7 +58,7 @@ antes-de-empezar: apuntes.css capitulos.css imagenes.css
 antes-tiempo: apuntes.css capitulos.css
 ap-historia: apuntes.css imagenes.css
 apagada: diseno.css estilos.css
-app: belleza-b.css belleza-c.css belleza.css diseno.css estilos.css imagenes.css puerta.css visual.css
+app: belleza-b.css belleza-c.css belleza.css capitulos.css diseno.css estilos.css imagenes.css puerta.css visual.css
 apuntado: diseno.css estilos.css
 apunte-ondas: apuntes.css belleza.css
 apunte-texto: apuntes.css visual.css
@@ -129,12 +129,13 @@ backoff: diseno.css estilos.css
 backoff-nota: diseno.css estilos.css
 baja: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-actividad.css revision.css
 bajo: diseno.css estilos.css
-banda-conexion: ambas-a.css diseno.css estilos.css pulido.css
+banda-conexion: ambas-a.css capitulos.css diseno.css estilos.css pulido.css
+banda-demo: capitulos.css estilos.css
 barra: belleza.css diseno.css estilos.css progreso-visual.css
 barra-dia: belleza.css diseno.css estilos.css visual.css
 barra-equipo: comunidad-medida.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css
 barra-fila: estilos.css progreso-visual.css vista-c.css
-barra-flota: ambas-a.css comunidad-medida.css
+barra-flota: ambas-a.css capitulos.css comunidad-medida.css
 barra-grande: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 barra-revision: diseno.css estilos.css
 barra-sesion: diseno.css estilos.css
@@ -184,7 +185,7 @@ c3: apuntes.css estilos.css progreso-visual-2.css
 cab: atletas-lista.css estilos.css
 cab-equipo: equipo-belleza.css estilos.css
 cab-ilu: belleza.css diseno.css imagenes.css
-cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css diseno.css estilos.css momentos.css pulido.css serie.css vista-c.css
+cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css capitulos.css diseno.css estilos.css momentos.css pulido.css serie.css vista-c.css
 cabecera-grande: belleza-b.css belleza.css capitulos.css diseno.css estilos.css vista-c.css
 cadencia: diseno.css personal.css
 cadencia-v: diseno.css personal.css
@@ -260,7 +261,7 @@ claro: dia.css diseno.css estilos.css perfil.css
 cll-caja: como-llegas.css estilos.css
 cm-disco: comunidad-viva.css estilos.css
 cm-rayos: belleza.css estilos.css
-coach: belleza-b.css diseno.css estilos.css imagenes.css visual.css
+coach: belleza-b.css capitulos.css diseno.css estilos.css imagenes.css visual.css
 cobro-cab: diseno.css estilos.css
 cobro-panel: diseno.css estilos.css
 cobro-tarjeta: atletas-lista.css estilos.css
@@ -307,7 +308,7 @@ conexion-pasos: diseno.css personal.css
 conexion-salud: diseno.css imagenes.css
 conexiones: diseno.css personal.css
 consejo-dia: diseno.css estilos.css imagenes.css
-contenido: ambas-a.css belleza-b.css diseno.css equipo-belleza.css estilos.css imagenes.css progreso-visual.css vista-a.css visual.css
+contenido: ambas-a.css belleza-b.css capitulos.css diseno.css equipo-belleza.css estilos.css imagenes.css progreso-visual.css vista-a.css visual.css
 contexto: ambas-a.css belleza-a.css estilos.css
 conv-fila: diseno.css estilos.css
 conv-opciones: diseno.css estilos.css
@@ -406,6 +407,7 @@ empezar-musica: diseno.css personal.css
 en-curso: belleza.css diseno.css estilos.css progreso-visual.css
 en-enfoque: diseno.css estilos.css
 en-medio: estilos.css pulido.css
+en-sesion: capitulos.css estilos.css
 encuesta-campo: diseno.css estilos.css
 encuesta-campo-fila: diseno.css estilos.css
 encuesta-opcion: comunidad-medida.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css vista-c.css
@@ -504,6 +506,7 @@ fila-ranking: comunidad-viva.css diseno.css equipo-belleza.css estilos.css
 fila-semana: ambas-d.css diseno.css estilos.css imagenes.css pulido.css visual.css
 filtros-muro: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 fin: diseno.css estilos.css
+fin-pagina: capitulos.css diseno.css
 flojo: diseno.css estilos.css
 franja-antes: capitulos.css imagenes.css
 franja-ilu: capitulos.css imagenes.css
@@ -553,6 +556,7 @@ habito-coach: estilos.css progreso-visual.css
 habito-coach-cifras: estilos.css progreso-visual.css
 habitos-hoy: estilos.css estrecho.css
 hace-un-ano: imagenes.css personal.css
+hay-a-mano: ambas-a.css capitulos.css
 hay-descanso: ambas-b.css estilos.css
 he-faltan: capitulos.css comunidad-medida.css
 he-ico: diseno.css estilos.css
@@ -599,7 +603,7 @@ hoja-dialogo: color.css diseno.css estilos.css momentos.css progreso-visual-2.cs
 hoja-mas: diseno.css imagenes.css
 hoja-pie-fijo: estilos.css momentos.css
 hoy: ambas-c.css apuntes.css comunidad-medida.css diseno.css estilos.css registro-actividad.css travesia.css
-hoy-a-mano: ambas-a.css dia.css diseno.css
+hoy-a-mano: ambas-a.css capitulos.css dia.css diseno.css
 hoy-a-mano-texto: ambas-a.css diseno.css
 hoy-como-estas: imagenes.css personal.css
 hoy-entrenan: equipo-belleza.css personal.css
@@ -686,7 +690,7 @@ malo: diseno.css estilos.css
 mantener: diseno.css estilos.css
 mapa-muscular: ambas-i.css belleza-a.css capitulos.css diseno.css estilos.css progreso-visual-2.css
 mapa-oro: ambas-i.css progreso-visual-2.css
-marca: belleza.css diseno.css estilos.css puerta.css vista-c.css
+marca: belleza.css capitulos.css diseno.css estilos.css puerta.css vista-c.css
 marca-cumple: diseno.css estilos.css
 marca-dia: diseno.css estilos.css
 marca-fila: diseno.css estilos.css
@@ -769,7 +773,7 @@ ord-asa: diseno.css estilos.css
 ord-fila: diseno.css estilos.css panel-hoy.css
 ord-nombre: capitulos.css estilos.css panel-hoy.css
 ord-pos: diseno.css estilos.css panel-hoy.css
-ordenar-hoy-pie: panel-hoy.css personal.css
+ordenar-hoy-pie: capitulos.css panel-hoy.css personal.css
 oro: diseno.css travesia.css
 p1: diseno.css estilos.css
 p2: diseno.css estilos.css
@@ -966,7 +970,7 @@ rep-zoom-nivel: diseno.css estilos.css
 reproductor: diseno.css estilos.css
 reproductor-spotify: diseno.css personal.css
 resaltada: ambas-d.css estilos.css
-reserva: belleza-b.css pulido.css vista-a.css
+reserva: belleza-b.css capitulos.css pulido.css vista-a.css
 reserva-plegable: ambas-a.css pulido.css
 respira-boton: apuntes.css belleza-a.css diseno.css estilos.css travesia.css
 respondiendo: comunidad-medida.css estilos.css
@@ -992,6 +996,7 @@ retenido: comunidad-medida.css diseno.css estilos.css
 reto: comunidad-medida.css comunidad-viva.css diseno.css equipo-belleza.css
 reto-cab: comunidad-medida.css equipo-belleza.css
 reto-equipo: comunidad-viva.css diseno.css
+reto-mes: capitulos.css personal.css
 reto-titulo: equipo-belleza.css estilos.css
 reto-yo: diseno.css estilos.css
 rev-compara: capitulos.css revision.css
@@ -1066,7 +1071,7 @@ sello-semana: progreso-visual.css visual.css
 semaforo-punto: ambas-c.css carrera.css
 semana-habito: diseno.css estilos.css
 semana-mini: estilos.css progreso-visual.css
-semana-resumen: belleza-c.css diseno.css estilos.css
+semana-resumen: belleza-c.css capitulos.css diseno.css estilos.css
 semanas-tabs: diseno.css estilos.css pulido.css
 separa: ambas-b.css capitulos.css comunidad-medida.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css estrecho.css personal.css recetario-equipo.css
 serie: ambas-b.css diseno.css estilos.css serie.css
@@ -1098,10 +1103,10 @@ supl-img: capitulos.css imagenes.css
 suplemento-coach-fila: capitulos.css estilos.css
 suplemento-fila: estilos.css imagenes.css
 t-sobre: ambas-b.css belleza-a.css diseno.css estilos.css personal.css
-tab: ambas-a.css diseno.css estilos.css pulido.css tacto-b.css visual.css
+tab: ambas-a.css capitulos.css diseno.css estilos.css pulido.css tacto-b.css visual.css
 tab-cuenta: diseno.css estilos.css
-tab-ico: diseno.css estilos.css revision.css
-tab-perfil: diseno.css estilos.css
+tab-ico: capitulos.css diseno.css estilos.css revision.css
+tab-perfil: capitulos.css diseno.css estilos.css
 tabla-clic: estilos.css progreso-visual.css
 tabla-comparar: diseno.css estilos.css
 tabla-env: estilos.css progreso-visual.css
@@ -1114,9 +1119,9 @@ tabla-salud: diseno.css personal.css
 tabla-salud-caja: diseno.css personal.css
 tabla-tempo: capitulos.css estilos.css
 tabs: diseno.css estilos.css pulido.css
-tabs-flota: ambas-a.css tacto-b.css vista-c.css
-tabs-in: estilos.css tacto-b.css
-tabs-pildora: diseno.css estilos.css vista-c.css
+tabs-flota: ambas-a.css capitulos.css tacto-b.css vista-c.css
+tabs-in: capitulos.css estilos.css tacto-b.css
+tabs-pildora: capitulos.css diseno.css estilos.css vista-c.css
 tachado: diseno.css estilos.css
 tarjeta-atleta: atletas-lista.css diseno.css estilos.css pulido.css
 tarjeta-guia: capitulos.css guias.css
@@ -1198,7 +1203,7 @@ trofeo-nuevo: diseno.css estilos.css
 trofeo-pie: capitulos.css progreso-visual.css
 trofeo-tarjeta: capitulos.css diseno.css estilos.css progreso-visual-2.css progreso-visual.css pulido.css vista-c.css
 trofeo-valor: diseno.css estilos.css
-tu-dia: ambas-h.css dia.css diseno.css estilos.css
+tu-dia: ambas-h.css capitulos.css dia.css diseno.css estilos.css
 tu-dia-hecho: dia.css diseno.css estilos.css
 tu-ejercicio-nombre: capitulos.css personal.css
 tv-clasif: personal.css travesia.css
