@@ -302,6 +302,8 @@ function FilaManana({ sesion, abrir }) {
 
 // «Tu día»: lo que toca hoy, en una lista corta. Tocar una fila lleva a esa parte de la pantalla (o abre la sesión).
 const ICONO_DIA = { sesion: 'hoy', habitos: 'llama', nutricion: 'nutricion', menu: 'receta', peso: 'bascula', checkin: 'checkin', cuestionario: 'pregunta' };
+// (análisis 8/12, 2) cada fila con su dibujo: la cámara (tarea de foto de progreso) no tiene ilustración y la foto sí
+const iconoFila = (x) => { const n = x.icono || ICONO_DIA[x.id] || 'hoy'; return n === 'camara' ? 'imagen' : n; };
 function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, version, recargarConsentimientos }) {
   const { api, atleta } = useApp();
   // v0.48: la tarea del coach abierta
@@ -414,7 +416,7 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
         {items.map((x) => (
           <li key={x.id} data-id={x.id}>
             <button class={`fila-dia ${x.estado}${Date.now() - (recien.current[x.id] || 0) < 1500 ? ' recien' : ''}`} data-tipo={x.accion === 'tarea' ? 'tarea' : x.id} onClick={() => ir(x)}>
-              <span class={`dia-marca${x.estado !== 'hecho' && hayImagen(imagenIcono(x.icono || ICONO_DIA[x.id] || 'hoy')) ? ' con-img' : ''}`} aria-hidden="true">{x.estado === 'hecho' ? <Icono n="hecho" /> : <><Icono n={x.icono || ICONO_DIA[x.id] || 'hoy'} /><CapaIcono n={x.icono || ICONO_DIA[x.id] || 'hoy'} /></>}</span>
+              <span class={`dia-marca${x.estado !== 'hecho' && hayImagen(imagenIcono(iconoFila(x))) ? ' con-img' : ''}`} aria-hidden="true">{x.estado === 'hecho' ? <Icono n="hecho" /> : <><Icono n={iconoFila(x)} /><CapaIcono n={iconoFila(x)} /></>}</span>
               <span class="pila-xs"><span class={x.estado === 'hecho' ? 'tachado' : ''}>{x.texto}</span><span class="mini terciario">{sinTuCoach(x.detalle, atleta)}</span></span>
               <span class="sr">{x.estado === 'hecho' ? 'hecho' : x.estado === 'toca' ? 'pendiente' : ''}</span>
               {x.estado === 'toca' && <span class="punto-dia" aria-hidden="true" />}

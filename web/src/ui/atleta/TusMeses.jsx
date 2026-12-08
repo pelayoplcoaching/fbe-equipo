@@ -32,7 +32,7 @@ export function TusMeses({ atletaId = null, atleta: deQuien = null, salud = true
                 {hayImagen(imagenMes(r.mes)) && <i class="amb-mes-velo" aria-hidden="true" />}
                 <span class="pila-xs">
                   <strong>{capital(mesConAnio(r.mes))}</strong>
-                  <span class="peq secundario">{r.conEntreno ? `${r.sesiones.hechas} de ${r.sesiones.previstas || r.sesiones.hechas} sesiones, ${r.dias} días entrenando${r.records.length ? `, ${r.records.length} ${r.records.length === 1 ? 'récord' : 'récords'}` : ''}` : r.nutricion?.dias ? `${r.nutricion.dias} días de nutrición apuntados` : 'Hábitos del mes'}</span>
+                  <span class="peq secundario">{r.conEntreno ? `${r.sesiones.hechas} de ${r.sesiones.previstas || r.sesiones.hechas} sesiones, ${r.dias} ${r.dias === 1 ? 'día' : 'días'} entrenando${r.records.length ? `, ${r.records.length} ${r.records.length === 1 ? 'récord' : 'récords'}` : ''}` : r.nutricion?.dias ? `${r.nutricion.dias} ${r.nutricion.dias === 1 ? 'día de nutrición apuntado' : 'días de nutrición apuntados'}` : 'Hábitos del mes'}</span>
                   {/* (v0.204) el mes en miniatura: un punto por día entrenado */}
                   {r.conEntreno && r.diasEntrenados && <CalendarioMes mes={r.mes} dias={r.diasEntrenados} mini />}
                 </span>

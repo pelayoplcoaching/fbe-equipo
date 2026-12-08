@@ -912,8 +912,10 @@ function TusBloques({ salud }) {
 function MiniBarras({ v }) {
   const max = Math.max(1, ...v);
   return (
-    <svg class="amb-mini" viewBox="0 0 23 12" preserveAspectRatio="none" aria-hidden="true">
-      {v.slice(-8).map((x, i, w) => { const h = Math.max(1, (x / max) * 12); return <rect key={i} x={(8 - w.length + i) * 3} y={12 - h} width="2" height={h} rx="0.6" />; })}
+    <svg class="amb-mini" viewBox="0 0 47 20" preserveAspectRatio="none" aria-hidden="true">
+      {/* (análisis 8/12, 5) siempre sus 8 huecos: las semanas que aún no hay, en un punto, para que se lea como 8 semanas */}
+      {Array.from({ length: 8 - Math.min(8, v.length) }, (_, i) => <rect key={`v${i}`} class="amb-vacio" x={i * 6} y="18" width="4" height="2" rx="1" />)}
+      {v.slice(-8).map((x, i, w) => { const h = Math.max(2, (x / max) * 20); return <rect key={i} x={(8 - w.length + i) * 6} y={20 - h} width="4" height={h} rx="1" />; })}
     </svg>
   );
 }

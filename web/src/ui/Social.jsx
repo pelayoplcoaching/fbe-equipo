@@ -379,9 +379,11 @@ export function LoMejorSemana({ posts = [], alAbrirPerfil = null, Foto = null })
   }, [posts]);
   const m = loMejorDeLaSemana(posts, hoy, { nuevos: nuevos.datos || [], records });
   if (!m) return null;
+  // (análisis 8/12, 4) corta en una palabra entera y con «…», no a mitad de palabra
+  const cortaEnPalabra = (t, n) => { const s = String(t || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const c = s.slice(0, n + 1).replace(/\s+\S*$/, ''); return `${(c && c.length <= n ? c : s.slice(0, n)).replace(/[\s,;:.\u2026-]+$/, '')}\u2026`; };
   const resumen = (p) => p.texto || p.resumen?.nombre || p.resumen?.titulo || (p.tipo === 'encuesta' ? 'Una encuesta' : 'Una publicación');
   const linea = (p, etq) => p && (
-    <li class="lm-fila"><span class="lm-etq">{etq}</span> <span class="lm-que">{resumen(p).slice(0, 70)}</span> <span class="mini terciario">· {p.autor?.nombre}</span></li>
+    <li class="lm-fila"><span class="lm-etq">{etq}</span> <span class="lm-que">{cortaEnPalabra(resumen(p), 70)}</span> <span class="mini terciario">· {p.autor?.nombre}</span></li>
   );
   const foto = m.aplaudida ? (Array.isArray(m.aplaudida.fotos) && m.aplaudida.fotos[0]) || m.aplaudida.foto_ruta || null : null;
   return (

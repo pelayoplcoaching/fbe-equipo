@@ -108,7 +108,7 @@ export function Semana({ programa, abrirSesion, noLeidos = [] }) {
 
   return (
     <div class="contenido">
-      <CabeceraGrande>
+      <CabeceraGrande clase={p?.bloque && `Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`.length > 30 ? 'cab-larga' : ''}>
         <div class="titulo">
           {/* (7/12/2026, belleza) con espacios que no parten: ni una línea que empiece por «·» ni «2» lejos de «días» */}
           <h1>{p?.bloque ? sinCortes(`Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`) : 'Tu programa'}</h1>

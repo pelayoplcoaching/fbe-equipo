@@ -39,6 +39,7 @@ alta-consejo: alta.css capitulos.css
 alta-faq-p: alta.css capitulos.css
 altas: belleza.css estilos.css
 amb-ficha: ambas-b.css vista-c.css
+amb-mini: ambas-h.css capitulos.css
 amb-podio: ambas-j.css vista-c.css
 amb-podio-med: ambas-j.css vista-c.css
 analisis: diseno.css estilos.css
@@ -79,7 +80,7 @@ arrastrando: apuntes.css diseno.css estilos.css
 asa: estilos.css progreso-visual-2.css
 atajo-ico: ambas-c.css perfil.css
 atajos-coach: diseno.css personal.css
-atletas-tabla: atletas-lista.css diseno.css estilos.css
+atletas-tabla: atletas-lista.css capitulos.css diseno.css estilos.css
 audio-pildora: apuntes.css imagenes.css
 autoevaluacion-coach: diseno.css estilos.css
 avance: diseno.css estilos.css
@@ -208,6 +209,7 @@ casilla: capitulos.css diseno.css estilos.css
 casilla-peq: diseno.css estilos.css
 casilla-redonda: estilos.css pulido.css
 celda: diseno.css estilos.css
+celda-estado: capitulos.css estilos.css
 celebracion: comunidad-viva.css estilos.css
 celebracion-titulo: comunidad-viva.css estilos.css
 cer-n: cerca.css vista-c.css
@@ -353,15 +355,15 @@ detalle-series: diseno.css estilos.css
 dia: diseno.css estilos.css pulido.css revision.css
 dia-marca: diseno.css estilos.css imagenes.css
 dia-pictos: diseno.css estilos.css
-dial: belleza-a.css diseno.css estilos.css panel-hoy.css pulido.css
+dial: belleza-a.css capitulos.css diseno.css estilos.css panel-hoy.css pulido.css
 dial-aguja: diseno.css estilos.css
 dial-arco: diseno.css estilos.css
 dial-centro: diseno.css estilos.css
 dial-esfera: diseno.css estilos.css
 dial-estado: estilos.css panel-hoy.css
 dial-pista: diseno.css estilos.css
-diales: belleza-a.css diseno.css estilos.css panel-hoy.css
-diales-dos-filas: belleza-a.css panel-hoy.css
+diales: belleza-a.css capitulos.css diseno.css estilos.css panel-hoy.css
+diales-dos-filas: belleza-a.css capitulos.css panel-hoy.css
 diario-medio: diseno.css estilos.css
 diario-mes: diseno.css estilos.css
 dias-deslizar: diseno.css estilos.css
@@ -438,7 +440,7 @@ eo-barra: comunidad-viva.css diseno.css equipo-belleza.css estilos.css
 eo-pct: comunidad-viva.css diseno.css equipo-belleza.css estilos.css
 eo-texto: comunidad-medida.css comunidad-viva.css diseno.css estilos.css
 equipo: belleza-b.css diseno.css equipo-belleza.css
-equipo-hoy: diseno.css estilos.css
+equipo-hoy: capitulos.css diseno.css estilos.css
 equivalentes: capitulos.css diseno.css estilos.css
 error: atletas-lista.css avisos.css diseno.css estilos.css
 error-campo: diseno.css estilos.css visual.css
@@ -483,7 +485,7 @@ fila-biblioteca: capitulos.css diseno.css estilos.css
 fila-boton: diseno.css equipo-belleza.css estilos.css personal.css vista-c.css
 fila-botones: estilos.css momentos.css
 fila-campos: capitulos.css estilos.css
-fila-dia: ambas-h.css dia.css diseno.css estilos.css pulido.css
+fila-dia: ambas-h.css capitulos.css dia.css diseno.css estilos.css pulido.css
 fila-entre: estilos.css personal.css
 fila-envolver: capitulos.css color-capa.css diseno.css estilos.css personal.css radar.css sonido.css
 fila-ficha: capitulos.css guias.css
@@ -737,6 +739,7 @@ nivel-regular: personal.css progreso-visual.css
 niveles-guia: capitulos.css guias.css
 no: apuntes.css estilos.css progreso-visual-2.css
 nombre: atletas-lista.css belleza-a.css capitulos.css diseno.css estilos.css
+nombre-txt: atletas-lista.css capitulos.css
 normas-entrada: diseno.css estilos.css
 normas-leidas: diseno.css estilos.css
 nota: diseno.css estilos.css
@@ -898,7 +901,7 @@ punto: ambas-a.css diseno.css estilos.css progreso-visual.css revision.css tacto
 punto-bien: diseno.css estilos.css
 punto-botones: diseno.css estilos.css
 punto-clave: capitulos.css diseno.css estilos.css
-punto-dia: dia.css diseno.css estilos.css
+punto-dia: capitulos.css dia.css diseno.css estilos.css
 punto-estado: diseno.css estilos.css
 punto-icono: diseno.css estilos.css
 punto-mal: diseno.css estilos.css
@@ -1155,7 +1158,8 @@ tenue: dia.css diseno.css estilos.css perfil.css
 terciario: atletas-lista.css capitulos.css comunidad-medida.css diseno.css estilos.css
 tiempo-hoy: personal.css tiempo.css
 tiempo-hoy-t: imagenes.css personal.css
-tiempos-datos: estilos.css visual.css
+tiempos-datos: capitulos.css estilos.css visual.css
+tiempos-revision: capitulos.css estilos.css
 tira-celda: diseno.css estilos.css
 tira-chip: diseno.css estilos.css mano.css pulido.css
 tira-cumplido: diseno.css estilos.css

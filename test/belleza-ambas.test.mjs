@@ -199,7 +199,7 @@ check(/const planHecho = sesiones\.length > 0 && sesiones\.every\(\(s\) => s\.co
   const sc = serieCifras([sem('2026-11-16', 2, 2, 24, 3, 2), sem('2026-11-02', 1, 2, 10, 0, 1), sem('2026-11-23', 0, 2, 0, 0, 0), sem('2026-11-09', 2, 2, 20, 1, 2), sem('2026-09-21', 2, 2, 5, 5, 2)], '2026-11-27');
   check(sc.llama.join() === '0,1,1' && sc.hoy.join() === '10,20,24' && sc.trofeo.join() === '0,1,3' && sc.calendario.join() === '1,2,2',
     '178: las 8 semanas acabadas de cada cifra, de la más antigua a la última (sin la de ahora ni las de hace más de 8)');
-  check(/<rect key=\{i\} x=\{\(8 - w\.length \+ i\) \* 3\}/.test(src('ui/atleta/Progreso.jsx')) && /\.amb-mini:not\(#n\) rect:last-child \{ fill: var\(--t, var\(--morado\)\); \}/.test(sinComH),
+  check(/<rect key=\{i\} x=\{\(8 - w\.length \+ i\) \* 6\}/.test(src('ui/atleta/Progreso.jsx')) && /class="amb-vacio"/.test(src('ui/atleta/Progreso.jsx')) && /\.amb-mini:not\(#n\) rect:last-child \{ fill: var\(--t, var\(--morado\)\); \}/.test(sinComH),
     '178: detrás de cada cifra, sus barritas (siempre en el sitio de 8, pegadas a la derecha; la última, en su color)');
 }
 check(['ui/RecetarioEquipo.jsx', 'ui/ComidasComun.jsx'].every((f) => /<span class="chip amb-prot num"><b>\{num\(m\.proteina_g, 0\)\} g<\/b>prot\.<\/span>/.test(src(f))),
@@ -216,14 +216,9 @@ check(/const dg = `mm\$\{useId\(\)\}`;/.test(mapa) && /<stop offset="0" class="m
   && /\.mapa-muscular\.mapa-oro:not\(#n\) \{ --mm-4: var\(--oro-400\); \}/.test(sinComI),
   '163: el mapa de músculos con relieve (cada parte con su degradado, con ids propios de cada mapa; en oscuro, más suave; el de récords, en dorado)');
 const nutri = src('ui/NutricionComun.jsx');
-check(/const VASO = 'M15 8 H49 L44\.5 54 Q44 58 40 58 H24 Q20 58 19\.5 54 Z';/.test(nutri) && /<svg viewBox="0 0 64 64" aria-hidden="true" class="amb-vaso">/.test(nutri) && /x\.valor != null && f > 0 && <path d=\{liquido\(f\)\}/.test(nutri),
-  '187: la proteína del día como un vaso que se llena (el resto de macros, con su aro)');
-{
-  const m = nutri.match(/const liquido = \(f\) => \{([^\n]*)\};/);
-  const liquido = m && new Function('f', m[1]);
-  const y = (f) => Number(liquido(f).match(/^M[\d.]+ ([\d.-]+)/)[1]);
-  check(!!liquido && y(0) === 58 && y(1) === 8 && y(0.5) === 33 && /^M15 8 H49 /.test(liquido(1)), '187: el nivel del vaso, de abajo (nada) a arriba (el objetivo), con los lados del vaso');
-}
+// (análisis 8/12, 6) la proteína ya no va en un vaso: los tres macros llevan el mismo aro, para compararlos
+check(!/class="amb-vaso"/.test(nutri) && !/const VASO =/.test(nutri) && !/x\.id === 'proteina' \?/.test(nutri) && /<circle class="lleno" style=\{\{ stroke: `url\(#\$\{deg\}\)` \}\}/.test(nutri),
+  'análisis 8/12 (6): los tres macros del día con el mismo aro (la proteína ya no va en un vaso)');
 const carne = src('ui/atleta/Carnet.jsx');
 check(/const conPermisoOrientacion = \(\) => typeof window !== 'undefined' && typeof window\.DeviceOrientationEvent\?\.requestPermission === 'function';/.test(carne)
   && /requestPermission\(\)\.then\(\(r\) => \{ setConMovil\(r === 'granted'\); if \(r === 'granted'\) marcarInclinacion\(\); \}\)/.test(carne) && /\{conPermisoOrientacion\(\) && !conMovil && !sinMovimiento\(\) && <button type="button" class="btn-texto mini carnet-movil"/.test(carne)

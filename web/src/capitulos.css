@@ -1106,3 +1106,34 @@ td.fb7-hizo[style]:not(#c#c#c#c), td.fb6-hizo[data-esf]:not(#c#c#c#c) { padding-
 /* (C.1) Los botones que solo salen en el ordenador («Vista compacta» en Revisar…) pasaban a «display: block» y su icono
    quedaba más alto que el texto; ahora se alinean como los demás botones */
 @media (min-width: 900px) { .btn.solo-ancho:not(#c#c#c#c), .btn-texto.solo-ancho:not(#c#c#c#c) { display: inline-flex; } }
+
+/* ======================================================================================================================
+   ANÁLISIS DEL 8/12/2026 · Tanda A: fallos pequeños que se veían
+   ====================================================================================================================== */
+/* (A.1) Tu día: la flecha, siempre en la última columna. Sin el punto de color se colocaba en la tercera y quedaba 12 px
+   más a la izquierda que en las filas con punto */
+.fila-dia > svg:last-child:not(#c#c#c#c) { grid-column: 4; }
+.fila-dia > .punto-dia:not(#c#c#c#c) { grid-column: 3; }
+/* (A.5) Las barritas de las cifras de Progreso: más grandes, con sus 8 semanas siempre (las que faltan, en un punto) */
+.amb-mini:not(#c#c#c#c) { width: 3.5rem; height: 1.5rem; top: var(--esp-14); right: var(--esp-14); fill: color-mix(in srgb, var(--tinta-3) 45%, transparent); }
+.amb-mini .amb-vacio:not(#c#c#c#c) { fill: var(--linea); }
+/* (A.7) Atletas (coach, en el ordenador): los nombres en una línea y sitio para «Su cumpleaños, hoy»; las cifras de
+   arriba, a todo el ancho */
+@media (min-width: 900px) {
+  .atletas-tabla td.celda-estado:not(#c#c#c#c) { min-width: 11rem; }
+  .atletas-tabla td.celda-estado .nombre-txt > strong:not(#c#c#c#c) { white-space: nowrap; }
+  .equipo-hoy:not(#c#c#c#c) { max-width: none; }
+}
+/* (A.8) Revisar: el objetivo de 24/48 h, cerrado, va como una fila más de la barra (sin tarjeta casi vacía) */
+.tiempos-revision:not(:has(.tiempos-datos)):not(:has([role="status"])):not(#c#c#c#c) { padding: 0; background: none; box-shadow: none; border: 0; }
+/* (A.15) Semana: un título de bloque largo deja el botón debajo en el móvil (se leía en cinco líneas) */
+@media (max-width: 560px) {
+  .cabecera-grande.cab-larga:not(.compacta):not(#c#c#c#c) { flex-wrap: wrap; row-gap: var(--esp-8); }
+  .cabecera-grande.cab-larga:not(.compacta) > .titulo:not(#c#c#c#c) { flex-basis: 100%; }
+}
+/* (A.16) Los cinco diales de Hoy, en una fila donde caben */
+@media (min-width: 560px) {
+  .diales.diales-dos-filas:not(#c#c#c#c) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .diales.diales-dos-filas > .dial:not(#c#c#c#c), .diales.diales-dos-filas > button.dial:nth-of-type(4):nth-last-of-type(2):not(#c#c#c#c) { grid-column: auto; }
+  .diales.diales-dos-filas .dial:nth-child(3n + 1):not(:first-child):not(#c#c#c#c)::before { display: block; }
+}
