@@ -1829,5 +1829,209 @@
       "1080": "imagenes/protocolos/protocolo-fuerza-1080.84d0f609.webp"
     },
     "color": "#402861"
+  },
+  "protocolo-suspiro-caja": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-caja-240.52912d37.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-caja-720.25b925bc.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-caja-1080.6324fec4.webp"
+    },
+    "color": "#3d247a"
+  },
+  "protocolo-suspiro-cinco": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-cinco-240.3c2ef280.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-cinco-720.426501c6.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-cinco-1080.7bf76965.webp"
+    },
+    "color": "#4a2971"
+  },
+  "protocolo-suspiro-momento": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-momento-240.db72c97d.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-momento-720.18e59c4b.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-momento-1080.cfbc2b9a.webp"
+    },
+    "color": "#4d2b67"
+  },
+  "protocolo-suspiro-largo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-largo-240.af202cf7.webp",
+      "480": "imagenes/protocolos/protocolo-suspiro-largo-480.506e6868.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-largo-720.9aa54d06.webp"
+    },
+    "color": "#31186c"
+  },
+  "protocolo-suspiro-dos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-dos-240.3b88a6b3.webp",
+      "480": "imagenes/protocolos/protocolo-suspiro-dos-480.dc29e7df.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-dos-720.97ada576.webp"
+    },
+    "color": "#331b6c"
+  },
+  "protocolo-suspiro": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-240.00189d4e.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-720.adf6995d.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-1080.2f057cd1.webp"
+    },
+    "color": "#60367d"
+  },
+  "estres-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-dichos-240.8b66554c.webp",
+      "720": "imagenes/protocolos/estres-dichos-720.005a9f88.webp",
+      "1080": "imagenes/protocolos/estres-dichos-1080.e163cc7a.webp"
+    },
+    "color": "#603872"
+  },
+  "estres-moverte": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-moverte-240.c3d9608c.webp",
+      "720": "imagenes/protocolos/estres-moverte-720.2118d5d8.webp",
+      "1080": "imagenes/protocolos/estres-moverte-1080.5090dfa1.webp"
+    },
+    "color": "#613b72"
+  },
+  "estres-meditar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-meditar-240.cf7f695e.webp",
+      "720": "imagenes/protocolos/estres-meditar-720.5ea19b86.webp",
+      "1080": "imagenes/protocolos/estres-meditar-1080.7dee03ce.webp"
+    },
+    "color": "#653b7f"
+  },
+  "estres-freno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-freno-240.1da58493.webp",
+      "720": "imagenes/protocolos/estres-freno-720.7b600c53.webp",
+      "1080": "imagenes/protocolos/estres-freno-1080.b35629de.webp"
+    },
+    "color": "#3e2270"
+  },
+  "estres-respirar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-respirar-240.b76312db.webp",
+      "720": "imagenes/protocolos/estres-respirar-720.cbd952be.webp",
+      "1080": "imagenes/protocolos/estres-respirar-1080.cc152ff7.webp"
+    },
+    "color": "#3c2373"
+  },
+  "estres-creencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-creencia-240.d40ec524.webp",
+      "720": "imagenes/protocolos/estres-creencia-720.2df71782.webp",
+      "1080": "imagenes/protocolos/estres-creencia-1080.aaca85bf.webp"
+    },
+    "color": "#472976"
+  },
+  "estres-rato": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-rato-240.a02610bf.webp",
+      "720": "imagenes/protocolos/estres-rato-720.34a691a2.webp",
+      "1080": "imagenes/protocolos/estres-rato-1080.15560476.webp"
+    },
+    "color": "#472a6d"
+  },
+  "estres-respiracion": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-respiracion-240.5332d324.webp",
+      "480": "imagenes/protocolos/estres-respiracion-480.7fa352ed.webp",
+      "720": "imagenes/protocolos/estres-respiracion-720.4c5becfd.webp"
+    },
+    "color": "#301d61"
+  },
+  "estres-tomas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-tomas-240.60277af2.webp",
+      "480": "imagenes/protocolos/estres-tomas-480.49ff2703.webp",
+      "720": "imagenes/protocolos/estres-tomas-720.125cb939.webp"
+    },
+    "color": "#2d1d5a"
+  },
+  "estres-sentidos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-sentidos-240.3db10064.webp",
+      "480": "imagenes/protocolos/estres-sentidos-480.1fcd65a0.webp",
+      "720": "imagenes/protocolos/estres-sentidos-720.3a4aa411.webp"
+    },
+    "color": "#291559"
+  },
+  "estres-reloj": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-reloj-240.b0f45b3a.webp",
+      "480": "imagenes/protocolos/estres-reloj-480.5c778f16.webp",
+      "720": "imagenes/protocolos/estres-reloj-720.7bcc8304.webp"
+    },
+    "color": "#291653"
   }
 }

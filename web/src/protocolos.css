@@ -864,3 +864,59 @@
 .prot-hc-sello:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); border-radius: 50%; background: var(--ok); color: var(--hoja); }
 .prot-hoy-semana:not(#n) { color: var(--tinta-2); font-weight: 600; }
 .prot-hoy-semana:not(#n)[data-cumplida] { color: var(--ok); }
+
+/* (8/12/2026) Control del estrés: la entrada (tu balancín, qué lo mueve, los dichos y cuándo pedir ayuda) y «El suspiro que
+   calma» (su «Hazlo conmigo» de respiración y «Calma en 30 s» en Hoy). Lo que se repite de Movimiento usa sus mismas
+   clases (mov-ben, mov-consejo); lo nuevo, estr- y prot-sp-. Nada se mueve solo con «reducir movimiento» */
+.prot-chip-momento:not(#n)[data-m="ahora"] { background: var(--acento-a12); color: var(--tinta); border-color: transparent; }
+.estr-panel:not(#n) { display: grid; gap: var(--esp-10); }
+.estr-balancin:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); }
+.estr-eje:not(#n) { position: relative; height: calc(var(--esp-48) * 2); }
+.estr-viga:not(#n) { position: absolute; inset-inline: 0; top: 40%; display: flex; justify-content: space-between; height: var(--esp-8); border-radius: var(--r-4); background: var(--morado); transform: rotate(calc(var(--ang, 0) * 1deg)); transform-origin: 50% 50%; }
+.estr-viga:not(#n) > i { width: var(--esp-16); height: var(--esp-16); margin-top: calc(var(--esp-16) * -1); border-radius: 50%; background: var(--hoja); box-shadow: inset 0 0 0 var(--filo-marca) var(--morado); }
+.estr-viga:not(#n) > i[data-l="alerta"] { background: var(--oro); }
+.estr-apoyo:not(#n) { position: absolute; left: 50%; top: calc(40% + var(--esp-8)); width: var(--esp-24); height: var(--esp-20); background: var(--tinta-3); clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: translateX(-50%); }
+.estr-lado:not(#n) { color: var(--tinta-2); font-weight: 600; }
+.estr-lado:not(#n)[data-l="alerta"] { text-align: right; }
+.estr-balancin:not(#n)[data-punto="calma"] .estr-viga { background: var(--ok); }
+.estr-escala:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-4); margin: 0; padding: 0; list-style: none; }
+.estr-escala:not(#n) li { height: var(--esp-6); border-radius: var(--r-4); background: var(--hoja-3); }
+.estr-escala:not(#n) li[data-ahora] { background: var(--morado); }
+.estr-puntos:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.estr-punto:not(#n) { padding: var(--esp-6) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-13); cursor: pointer; }
+.estr-punto:not(#n)[aria-checked="true"] { border-color: var(--morado); background: var(--acento-a12); box-shadow: 0 0 0 var(--filo-fino) var(--morado); }
+.estr-punto:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+.estr-dice:not(#n) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--acento-a12); }
+.estr-dice:not(#n) > p { margin: 0; }
+.estr-dice:not(#n)[data-p="panico"], .estr-dice:not(#n)[data-p="intenso"] { background: var(--aviso-suave); }
+.estr-suspiro-b:not(#n) { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-6); }
+.estr-ir:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.estr-ir:not(#n) > button { display: inline-flex; align-items: center; gap: var(--esp-4); text-align: left; }
+.estr-ir-sabe:not(#n) { padding: 0 var(--esp-12) var(--esp-8); }
+.estr-mueve:not(#n) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 720px) { .estr-mueve:not(#n) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.estr-mueve-t:not(#n) { display: grid; align-content: start; gap: var(--esp-4); padding: var(--esp-8); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja); }
+.estr-mueve-img:not(#n) { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-4); overflow: hidden; background: var(--acento-a12); color: var(--morado); }
+.mov-consejo:not(#n)[data-v="nobasta"] { border-left-color: var(--aviso); }
+.estr-ayuda:not(#n) p { margin: 0; }
+.estr-tel:not(#n) { font-weight: 700; color: var(--morado); }
+.prot-sp-elige:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
+.prot-sp-b:not(#n), .prot-sp-hoy:not(#n), .prot-sp-pausa:not(#n), .prot-sp-otra:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-sp-hoy-fila:not(#n) { display: flex; justify-content: flex-end; }
+.prot-sp:not(#n) { display: grid; justify-items: center; gap: var(--esp-12); text-align: center; }
+.prot-sp:not(#n)[data-fase="listo"] { justify-items: stretch; text-align: left; }
+.prot-sp-tiempos:not(#n) { display: grid; gap: var(--esp-6); margin: 0; padding-left: var(--esp-20); }
+.prot-sp-tiempos:not(#n) li { display: flex; justify-content: space-between; gap: var(--esp-8); }
+.prot-sp-circulo:not(#n) { display: grid; place-items: center; width: calc(var(--esp-48) * 3); aspect-ratio: 1; border-radius: 50%; background: var(--acento-a12); }
+.prot-sp-nucleo:not(#n) { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--morado); transform: scale(calc(0.35 + var(--f, 0) * 0.65)); }
+.prot-sp-circulo:not(#n)[data-t="mas"] .prot-sp-nucleo { background: var(--oro); }
+.prot-sp-que:not(#n) { font-size: var(--letra-18); }
+.prot-sp-botones:not(#n) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--esp-12); }
+.prot-sp-sello:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); border-radius: 50%; background: var(--ok); color: var(--hoja); }
+@media (prefers-reduced-motion: no-preference) {
+  .estr-viga:not(#n) { transition: transform var(--mov-lento) var(--curva-casa), background-color var(--mov-lento) ease; }
+  .prot-sp-nucleo:not(#n) { transition: transform var(--t) linear, background-color var(--mov-medio) ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prot-sp-nucleo:not(#n) { transform: scale(0.6); }
+}

@@ -26,6 +26,8 @@ import { activarProtocolo, quitarProtocolo, hay117, pausarProtocolo, diasProtoco
 // (8/12/2026) el tipo y los minutos del cardio (128) y «Hazlo conmigo» de la movilidad
 import { HojaCardio } from './HojaCardio.jsx';
 import { MovilidadGuiada } from './MovilidadGuiada.jsx';
+import { RespiracionGuiada } from './RespiracionGuiada.jsx';
+import { EntradaEstres } from './EstresEntrada.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
@@ -33,7 +35,7 @@ import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_A
   avisoRecordatorios, llenoDe, textoAviso, textoPausa, PAUSAS, DIAS_LETRA, DIAS_LARGOS, diaIso, fechaCorta, buscarProtocolos, diaFlojo, logrosDe, logrosNuevos,
   icsProtocolo, enlaceProtocolo, paraProbar, alternarProbar, meSirve, animoRacha, minutosLectura, MOMENTOS, RAYAS, faltaPara, ESCALA_SELLOS, cieloDe,
   IMG_CIELO, anteriorProtocolo, nivelLlama, frenteSemanaPasada, anioFuente, enlaceFuente, tipoFuente, TIPOS_FUENTE, trozosConCifras, iconoPaso, enPausa, llano,
-  textoRacha, rachaEnDias, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, minutosGuiada } from '../logica/protocolos.js';
+  textoRacha, rachaEnDias, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, minutosGuiada, MODOS_SUSPIRO } from '../logica/protocolos.js';
 
 anadirImagenes(LISTA_TROZOS);
 
@@ -136,7 +138,7 @@ export function Protocolos({ salud = false }) {
       </CabeceraGrande>
       <div class="prot-cuerpo" data-dir={dir || undefined} key={`${vista.seccion}|${vista.protocolo}`} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setDir(null); }}>
         {p ? <Ficha key={p.id} p={p} datos={datos} cielo={cielo} salud={salud} alVolver={() => aSeccion(p.seccion)} alIr={(id, d) => ir({ seccion: protocoloPorId(id).seccion, protocolo: id }, d)} />
-          : sec ? <Seccion sec={sec} datos={datos} salud={salud} alAbrir={(id) => ir({ seccion: sec.id, protocolo: id })} alVolver={aTodos} />
+          : sec ? <Seccion sec={sec} datos={datos} salud={salud} alAbrir={(id) => ir({ seccion: sec.id, protocolo: id })} alIr={ir} alVolver={aTodos} />
             : <Portada datos={datos} cielo={cielo} ir={ir} />}
       </div>
     </div>
@@ -332,7 +334,7 @@ function Anillos({ datos, activos, hoy, semana }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------- Sección
-function Seccion({ sec, datos, salud = false, alAbrir, alVolver }) {
+function Seccion({ sec, datos, salud = false, alAbrir, alIr = null, alVolver }) {
   const lista = protocolosDe(sec.id);
   const hoy = fechaMadrid();
   const vistos = protocolosVistos();
@@ -369,6 +371,15 @@ function Seccion({ sec, datos, salud = false, alAbrir, alVolver }) {
           </div>
         );
         // (8/12/2026) Movimiento y entrenamiento: su entrada (no es un protocolo), con sus protocolos justo después de «Tu semana base»
+        // (8/12/2026) Control del estrés: su entrada (tu balancín), con su protocolo justo después
+        if (sec.id === 'estres') {
+          return (
+            <EntradaEstres alIr={alIr}>
+              {lista.length > 0 && <h2 class="etq prot-h-bloque estr-h-protocolos">Protocolos para activar</h2>}
+              {protocolos}
+            </EntradaEstres>
+          );
+        }
         if (sec.id !== 'movimiento') return protocolos;
         return (
           <EntradaMovimiento salud={salud} esencial={!!atleta && esPorSuCuenta(atleta)}>
@@ -783,6 +794,13 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
         ))}</ol>
         {/* (8/12/2026) la movilidad, guiada */}
         {p.id === 'movilidad' && <button type="button" class="btn btn-primario prot-hc-b" onClick={() => setHoja('guia')}><Icono n="play" /> {`Hazlo conmigo · ${minutosGuiada()} min`}</button>}
+        {/* (8/12/2026) el suspiro, guiado: ahora (tres suspiros, no marca nada) o los cinco minutos (lo que se marca) */}
+        {p.id === 'suspiro' && (
+          <div class="prot-sp-elige">
+            <button type="button" class="btn btn-primario prot-sp-b" onClick={() => setHoja({ sp: 'ahora' })}><Icono n="viento" /> {MODOS_SUSPIRO.ahora.boton}</button>
+            <button type="button" class="btn plano prot-sp-b" onClick={() => setHoja({ sp: 'cinco' })}><Icono n="reloj" /> {`Hazlo conmigo · ${MODOS_SUSPIRO.cinco.boton.toLowerCase()}`}</button>
+          </div>
+        )}
       </section>
       <section class="pila-s prot-parte prot-parte-porque">
         <h2 class="etq prot-h" id="prot-porque" tabIndex={-1}><Icono n="enfoque" style={ico(16, 'morado')} /> Por qué funciona</h2>
@@ -869,6 +887,7 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       {hoja === 'calendario' && <HojaCalendario p={p} desde={st.desde} alCerrar={() => setHoja(null)} />}
       {hoja?.cardio && <HojaCardio fecha={hoja.cardio} hoy={hoy} actual={(datos.datos?.hechos || []).find((h) => h.protocolo === p.id && h.fecha === hoja.cardio && !h.plan && h.tipo) || null}
         alCerrar={() => setHoja(null)} alGuardar={(tipo, min) => guardarCardio(hoja.cardio, tipo, min)} />}
+      {hoja?.sp && <RespiracionGuiada modo={hoja.sp} puedeMarcar={hoja.sp === 'cinco' && st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja === 'guia' && <MovilidadGuiada puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja?.zoom && (
         <Hoja titulo={hoja.pie || 'Ilustración'} alCerrar={() => setHoja(null)}>

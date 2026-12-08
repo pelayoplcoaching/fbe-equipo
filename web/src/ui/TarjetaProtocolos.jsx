@@ -12,9 +12,10 @@ import { useApp, useCarga, Icono } from './comunes.jsx';
 import { fechaMadrid, partesMadrid } from '../logica/fechas.js';
 import { leerProtocolos, marcarProtocolo, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
 import { activosDe, estadoProtocolo, conHecho, rachaDetalle, avisoDeHoy, conCola, leerCola, ponerEnCola, esFalloDeRed, CLAVE_COLA, resumenSemanaPasada,
-  rachaTodos, cieloDe, diaIso, listoHoy, textoRacha, textoSemanaProtocolo, conCardio, TIPOS_CARDIO } from '../logica/protocolos.js';
+  rachaTodos, cieloDe, diaIso, listoHoy, textoRacha, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, MODOS_SUSPIRO } from '../logica/protocolos.js';
 // (8/12/2026, 128) el cardio por tu cuenta: cuál ha sido y cuántos minutos
 import { HojaCardio } from './HojaCardio.jsx';
+import { RespiracionGuiada } from './RespiracionGuiada.jsx';
 import { apuntarProtocolo } from './protocolos-ir.js';
 import { vibrar } from './hapticos.js';
 
@@ -78,6 +79,7 @@ export function TarjetaProtocolos({ irA }) {
   const [abierta, setAbierta] = useState(false);
   const [toco, setToco] = useState(false);
   const [hojaCardio, setHojaCardio] = useState(false);
+  const [sp, setSp] = useState(false);
   const d = estado.datos;
   // (128) el tipo y los minutos del cardio, solo si lo tiene activado y la base tiene la 128
   const conCardioActivo = !!d && activosDe(d).some(({ protocolo: p }) => p.id === 'cardio');
@@ -94,6 +96,10 @@ export function TarjetaProtocolos({ irA }) {
     .sort((a, b) => Number(a.listo) - Number(b.listo));
   if (!lista.length) return null;
   const quedan = lista.filter((x) => !x.listo).length;
+  // (8/12/2026) con «El suspiro que calma» activado, «Calma en 30 s» a mano (tres suspiros guiados; no marca nada)
+  const conSuspiro = lista.some((x) => x.p.id === 'suspiro');
+  const calma = conSuspiro ? <button type="button" class="btn btn-peq plano prot-sp-hoy" onClick={() => setSp(true)}><Icono n="viento" style={ico(16)} /> {MODOS_SUSPIRO.ahora.boton}</button> : null;
+  const hojaSp = sp ? <RespiracionGuiada modo="ahora" alCerrar={() => setSp(false)} /> : null;
   const todosN = rachaTodos(d, hoy);
   // (28) los lunes, cómo fue la semana pasada
   const lunes = diaIso(hoy) === 1 ? resumenSemanaPasada(d, hoy) : null;
@@ -125,7 +131,7 @@ export function TarjetaProtocolos({ irA }) {
   const ver = (id) => { apuntarProtocolo(id); irA?.('protocolos'); };
   // (137) con todo hecho, en una línea (se despliega al tocarla)
   if (!quedan && !abierta && !toco) {
-    return (
+    const plegada = (
       <button type="button" class="panel tarjeta-protocolos prot-hoy-plegada" data-todos="" data-cielo={cielo} aria-expanded="false" onClick={() => setAbierta(true)}>
         <span class="prot-hoy-sello" aria-hidden="true"><Icono n="hecho" style={ico(16)} /></span>
         <span class="pila-xs"><strong>Tus protocolos: hecho por hoy</strong>
@@ -133,6 +139,8 @@ export function TarjetaProtocolos({ irA }) {
         <Icono n="abajo" style={ico(18, 'tinta-2')} />
       </button>
     );
+    if (!calma) return plegada;
+    return <div class="pila-s prot-hoy-con-calma">{plegada}<div class="prot-sp-hoy-fila">{calma}</div>{hojaSp}</div>;
   }
   return (
     <section class="panel panel-pad pila-s tarjeta-protocolos" aria-label="Tus protocolos" data-todos={quedan ? undefined : ''} data-cielo={cielo}>
@@ -165,9 +173,11 @@ export function TarjetaProtocolos({ irA }) {
       </ul>
       <div class="separa">
         <button type="button" class="btn-texto peq" onClick={() => ver(null)}>Ver todos los protocolos</button>
+        {calma}
         {!quedan && <button type="button" class="btn-texto peq" aria-expanded="true" onClick={() => { setAbierta(false); setToco(false); }}>Plegar</button>}
       </div>
       {hojaCardio && <HojaCardio fecha={hoy} hoy={hoy} alCerrar={() => setHojaCardio(false)} alGuardar={guardarCardio} />}
+      {hojaSp}
     </section>
   );
 }

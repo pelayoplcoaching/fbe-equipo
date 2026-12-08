@@ -757,6 +757,48 @@ export const PROTOCOLOS = [
       ['Behm y cols., Appl Physiol Nutr Metab 2016', 'Menos de 60 segundos de estiramiento por músculo antes de entrenar apenas restan (revisión)', '10.1139/apnm-2015-0235'],
     ],
   },
+  // ------------------------------------------------------------------------------------------------ Control del estrés
+  // (8/12/2026; aprobado por Pelayo el 8/12, «Visto bueno a todo») El suspiro que calma (págs. 282-288 del libro): uno a tres
+  // suspiros en el momento (no se marca nada) y cinco minutos al día (lo que se marca). Sin migración ni privacidad nueva
+  {
+    id: 'suspiro', seccion: 'estres', titulo: 'El suspiro que calma', img: 'protocolo-suspiro',
+    corto: 'Dos inspiraciones y suelta largo',
+    frase: 'Dos inspiraciones por la nariz y una espiración larga por la boca. De uno a tres, cuando notes que se te disparan.',
+    sello: 'prometedora', selloPor: 'Que soltar el aire despacio calma tiene base y un ensayo de un mes detrás; el efecto de un solo suspiro en el momento no se ha medido en ensayos.',
+    recordatorio: { pregunta: '¿Cuándo te viene bien tu rato de cinco minutos?', defecto: '19:00', minutos: 0, nota: 'tus cinco minutos de suspiros' },
+    // Sus ilustraciones: la pareja (dos veces por la nariz, suelta largo por la boca) en el paso 1, el escenario antes de
+    // hablar (paso 3), el reloj de arena de los cinco minutos (paso 4) y la caja junto a la onda (pregunta 2)
+    apoyo: {
+      pasos: { 0: [['protocolo-suspiro-dos', 'Dos veces · Por la nariz'], ['protocolo-suspiro-largo', 'Suelta largo · Por la boca']], 2: 'protocolo-suspiro-momento', 3: 'protocolo-suspiro-cinco' },
+      preguntas: { 1: 'protocolo-suspiro-caja' },
+    },
+    pasos: [
+      'Coge aire por la nariz hasta llenar los pulmones (que se hinche la tripa). Sin soltarlo, mete un poco más con otra inspiración corta, también por la nariz.',
+      'Suelta el aire despacio por la boca, hasta vaciar. Que la espiración dure más que las dos inspiraciones juntas.',
+      'Con uno suele bastar; si no, hasta tres. Antes de hablar en público o de una conversación difícil, en un atasco, si llegas tarde o cuando notes que vas a contestar de más.',
+      'Si quieres ir más allá: cinco minutos al día, un suspiro tras otro. Es lo que se marca cada día.',
+      'Sin prisa: si notas mareo u hormigueo, vas demasiado rápido. Respira normal un momento y sigue más despacio.',
+    ],
+    porque: 'Al coger aire, el corazón se acelera un poco; al soltarlo, frena. Una espiración larga inclina el balancín hacia la calma. La segunda inspiración abre los alvéolos que se habían quedado cerrados, para que la espiración siguiente sea larga y suelte el dióxido de carbono que sobra. Tu cuerpo ya lo hace solo: suspiras cada pocos minutos sin darte cuenta, y más cuando estás tenso.',
+    preguntas: [
+      ['¿Por qué no «respira hondo»?', 'Coger aire acelera; lo que frena es soltarlo despacio.'],
+      ['¿Y la respiración en caja (cuatro tiempos iguales)?', 'También vale. En un ensayo de un mes, el suspiro mejoró algo más el ánimo. Si te va mejor la caja, úsala.'],
+      ['¿Por la nariz o por la boca?', 'Coges por la nariz, que llena mejor, y sueltas por la boca, que deja vaciar despacio. Con la nariz tapada, por la boca también sirve.'],
+      ['¿Lo puedo hacer delante de gente?', 'Sí: con la boca casi cerrada, nadie lo nota.'],
+      ['¿Me sirve si tengo asma o EPOC?', 'Sin forzar, suele ir bien. Si te falta el aire de verdad, usa tu inhalador de rescate y no esperes.'],
+      ['¿Y respirar en una bolsa de papel?', 'Ya no se aconseja: puede bajar el oxígeno, y si la falta de aire no es por nervios (corazón, pulmón) es peligroso.'],
+      ['¿Sustituye a mi tratamiento?', 'No. Ayuda en el momento; si tomas medicación o vas a terapia, sigue con ellas.'],
+      ['¿Y si tengo ataques de pánico?', 'Puede ayudarte a bajar en el momento, pero los ataques de pánico tienen tratamiento: coméntalo con tu médico.'],
+    ],
+    consulta: 'Consulta antes si notas falta de aire, dolor en el pecho o palpitaciones que no se van al calmarte (llama al 112), si te mareas a menudo al respirar así, o si el estrés o la ansiedad te duran semanas y te quitan el sueño.',
+    fuentes: [
+      ['Balban y cols., Cell Rep Med 2023', 'Cinco minutos al día durante un mes: el suspiro cíclico mejoró más el ánimo y bajó más las respiraciones por minuto que meditar (ensayo)', '10.1016/j.xcrm.2022.100895'],
+      ['Vlemincx y cols., Biol Psychol 2013', 'El suspiro reajusta la respiración y alivia la tensión (revisión)', '10.1016/j.biopsycho.2012.12.001'],
+      ['Laborde y cols., Neurosci Biobehav Rev 2022', 'Respirar despacio sube la variabilidad del pulso (metaanálisis, 223 estudios)', '10.1016/j.neubiorev.2022.104711'],
+      ['Fincham y cols., Sci Rep 2023', 'Respiración guiada y estrés (metaanálisis de 12 ensayos, 785 personas)', '10.1038/s41598-022-27247-y'],
+      ['Callaham, Ann Emerg Med 1989', 'Respirar en una bolsa de papel puede bajar el oxígeno', 'pmid:2499228'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -878,6 +920,13 @@ export const PAUSA_GUIADA = 8;
 // Todas las tandas en fila: [{ mov, i, texto, s }] y lo que dura en total (con las pausas entre tandas), en minutos
 export function tandasGuiadas(lista = MOVILIDAD_GUIADA) { return lista.flatMap((m, mi) => m.tandas.map(([texto, s], i) => ({ mov: mi, i, texto, s }))); }
 export const minutosGuiada = (lista = MOVILIDAD_GUIADA) => { const t = tandasGuiadas(lista); return Math.round((t.reduce((a, x) => a + x.s, 0) + PAUSA_GUIADA * (t.length - 1)) / 60); };
+// (8/12/2026) «Hazlo conmigo» del suspiro: cada suspiro, en tres tiempos (coge aire, un poco más, suéltalo despacio), con la
+// espiración más larga que las dos inspiraciones juntas. «Ahora»: tres suspiros (unos 30 s, no marca nada); «Cinco minutos»:
+// un suspiro tras otro (lo que se marca)
+export const FASES_SUSPIRO = [['inspira', 'Coge aire por la nariz', 2.5], ['mas', 'Un poco más, por la nariz', 1], ['suelta', 'Suéltalo despacio por la boca', 5.5]];
+export const segundosSuspiro = () => FASES_SUSPIRO.reduce((a, f) => a + f[2], 0);
+export const MODOS_SUSPIRO = { ahora: { titulo: 'Ahora: tres suspiros', boton: 'Calma en 30 s' }, cinco: { titulo: 'Cinco minutos', boton: 'Cinco minutos' } };
+export const ciclosSuspiro = (modo) => (modo === 'cinco' ? Math.round(300 / segundosSuspiro()) : 3);
 // (128) El cardio: los tres tipos de sesión, sus minutos de partida y cuántos cuenta en la semana base (la intensa, doble)
 export const TIPOS_CARDIO = [['suave', 'Suave', 'Frases enteras', 40], ['media', 'Media', 'Frases cortas', 25], ['intensa', 'Intensa', 'Palabras sueltas', 30]];
 // (117) ¿ese día estaba en pausa?
@@ -1194,7 +1243,9 @@ export const minutosLectura = (p) => Math.max(1, Math.round([p.frase, ...p.pasos
 // (73) El momento del día de cada protocolo y (72) cuánto lleva: en el catálogo (momento, dura)
 export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por la tarde', 'sol'], noche: ['Por la noche', 'luna'], comida: ['Después de comer', 'receta'],
   // (8/12/2026) los de Movimiento: antes de entrenar, tus días de cardio y después de entrenar (con el icono de su pieza)
-  entreno: ['Antes de entrenar', 'rayo'], cardio: ['Tus días de cardio', 'intervalos'], tras: ['Después de entrenar', 'movilidad'] };
+  entreno: ['Antes de entrenar', 'rayo'], cardio: ['Tus días de cardio', 'intervalos'], tras: ['Después de entrenar', 'movilidad'],
+  // (8/12/2026) el de Control del estrés: cuando lo necesites
+  ahora: ['Cuando lo necesites', 'viento'] };
 // (68) La evidencia en tres rayas
 export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
 // Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
@@ -1236,6 +1287,7 @@ const EXTRA = {
   fuerza: { momento: 'entreno', dura: 'Tu sesión', cifra: ['30-60 min', 'De fuerza a la semana se asociaron con un 10-20 % menos de mortalidad.', 'Momma 2022, 16 estudios'] },
   cardio: { momento: 'cardio', dura: '20-60 minutos', cifra: ['4 veces', 'Los menos en forma tuvieron cuatro veces más riesgo de morir que los más en forma.', 'Kokkinos 2022, 750.302 personas'] },
   movilidad: { momento: 'tras', dura: '10 minutos', cifra: ['5 min', 'A la semana por zona: lo mínimo con lo que se vio más recorrido.', 'Thomas 2018, 23 estudios'] },
+  suspiro: { momento: 'ahora', dura: '30 segundos (o 5 minutos al día)', cifra: ['5 min', 'Cinco minutos al día de suspiros durante un mes mejoraron el ánimo más que cinco minutos de meditación.', 'Balban 2023'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello

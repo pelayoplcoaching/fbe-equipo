@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,4 protocolos,Pronto,Pronto,Pronto'
-      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 3 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 3,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,1 protocolo,4 protocolos,Pronto,Pronto'
+      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 4 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 2,
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (uno) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -363,6 +363,45 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await hojaHc.waitFor({ state: 'detached' });
     await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
 
+    // ---------------------------------------------------------------- (8/12/2026) Control del estrés: su entrada y el 17
+    await p.locator('.prot-volver').click();
+    await p.locator('.prot-tarjeta[data-seccion="estres"]').click();
+    const est = p.locator('.estr-entrada');
+    await est.waitFor();
+    check(await est.locator('.estr-escala li').count() === 7 && await est.locator('.estr-punto').count() === 6 && await est.locator('.estr-mueve-t').count() === 4 && await est.locator('.estr-mueve-t img').count() === 4
+      && await est.locator('.estr-sabe').count() === 6 && await est.locator('.estr-sabe img').count() === 6 && await est.locator('.estr-dicho').count() === 6 && await est.locator('.prot-duda').count() === 5
+      && await est.locator('.estr-ayuda a[href="tel:112"]').count() === 1 && await est.locator('.estr-ayuda a[href="tel:024"]').count() === 1,
+      '(8/12) Control del estrés: su entrada, con el balancín (siete puntos, se eligen seis), qué lo mueve, lo que sabemos, los dichos, sus preguntas y cuándo pedir ayuda (112 y 024)');
+    await est.locator('.estr-punto[data-p="leve"]').click();
+    check(await est.locator('.estr-punto[data-p="leve"]').getAttribute('aria-checked') === 'true' && /Uno o dos suspiros/.test(await est.locator('.estr-dice').textContent())
+      && await est.locator('.estr-balancin[data-punto="leve"]').count() === 1, 'al tocar «Estrés leve», el balancín se inclina y propone el suspiro');
+    await revisar('la entrada de Control del estrés');
+    await est.getByRole('button', { name: 'Suspiro ahora' }).click();
+    const hojaSp = p.getByRole('dialog', { name: 'Ahora: tres suspiros' });
+    await hojaSp.waitFor();
+    check(await hojaSp.locator('.prot-sp-tiempos li').count() === 3, '«Suspiro ahora»: los tres tiempos de cada suspiro');
+    await hojaSp.getByRole('button', { name: 'Empezar' }).click();
+    await hojaSp.locator('.prot-sp-circulo').waitFor();
+    check(/Coge aire por la nariz/.test(await hojaSp.locator('.prot-sp-que').textContent()) && /Suspiro 1 de 3/.test(await hojaSp.locator('.prot-sp-cuenta').textContent()), 'en marcha: coge aire por la nariz, suspiro 1 de 3');
+    await hojaSp.getByRole('button', { name: 'Pausa' }).click();
+    check(await hojaSp.getByRole('button', { name: 'Seguir' }).getAttribute('aria-pressed') === 'true', 'se puede pausar');
+    await revisar('el suspiro guiado');
+    await p.keyboard.press('Escape');
+    await hojaSp.waitFor({ state: 'detached' });
+    await est.locator('.estr-punto[data-p="panico"]').click();
+    check(await est.locator('.estr-dice .estr-ayuda a[href="tel:112"]').count() === 1, 'en «Pánico», también cuándo pedir ayuda');
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    await revisar('la entrada de Control del estrés, en oscuro');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await p.locator('.prot-tarjeta[data-protocolo="suspiro"]').click();
+    await p.getByRole('heading', { name: 'El suspiro que calma', level: 1 }).waitFor();
+    check(/prometedora/i.test(await fichaM.locator('.prot-sello').textContent()) && await fichaM.locator('.prot-pasos > li').count() === 5 && await fichaM.locator('.prot-duda').count() === 8
+      && await fichaM.locator('.prot-pasos img').count() === 4 && await fichaM.locator('.prot-sp-b').count() === 2 && /Cuando lo necesites/.test(await fichaM.locator('.prot-chips-ficha').textContent()),
+      'el 17, «El suspiro que calma»: sello prometedora, cuando lo necesites, 5 pasos (con la pareja y dos ilustraciones), 8 preguntas, «Calma en 30 s» y los cinco minutos');
+    await revisar('la ficha del suspiro');
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
     await p.locator('nav.tabs .tab', { hasText: 'Atletas' }).first().click();
@@ -380,9 +419,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 16 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+    check(await hojaRec.locator('.prot-coach-op').count() === 17 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
       && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
-      '(23) recomendar: los dieciséis protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
+      '(23) recomendar: los diecisiete protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');
     await hojaRec.locator('.prot-coach-op:not(:disabled)', { hasText: 'Luz de día por la tarde' }).click();
     check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');
@@ -436,6 +475,26 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/Intensa · 25 min/.test(await p.locator('.prot-cardio-hoy').textContent()) && (await p.locator('.prot-semanal-n').textContent()).startsWith('1'),
       'y lo ve en la ficha: hoy, intensa, 25 min; 1 de 3 esta semana');
     await revisar('el cardio marcado');
+    // (8/12/2026) el suspiro: activado, en Hoy sale «Calma en 30 s»
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Volver', exact: true }).click();
+    await p.locator('.prot-volver').click();
+    await p.locator('.prot-tarjeta[data-seccion="estres"]').click();
+    await p.locator('.prot-tarjeta[data-protocolo="suspiro"]').click();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Activar', exact: true }).click();
+    const hojaSa = p.getByRole('dialog', { name: 'Activar: El suspiro que calma' });
+    await hojaSa.getByRole('button', { name: 'Activar', exact: true }).click();
+    check(await toast('Activado'), '(8/12) activa el suspiro (el tercero)');
+    await hojaSa.waitFor({ state: 'detached' });
+    await p.locator('nav.tabs .tab', { hasText: 'Hoy' }).click();
+    const calma = p.locator('.tarjeta-protocolos .prot-sp-hoy');
+    await calma.waitFor({ timeout: 10000 });
+    check(/Calma en 30 s/.test(await calma.textContent()), 'y en su Hoy, «Calma en 30 s»');
+    await calma.click();
+    const hojaCalma = p.getByRole('dialog', { name: 'Ahora: tres suspiros' });
+    await hojaCalma.waitFor();
+    await revisar('calma en 30 s desde Hoy');
+    await p.keyboard.press('Escape');
+    await hojaCalma.waitFor({ state: 'detached' });
   } finally {
     check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
     await ctx.close();

@@ -16,9 +16,9 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 16 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '4 protocolos'
-    && P.resumenSeccion('estres') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 16,
-    'de momento, dieciséis (tres en Luz, nueve en Sueño y cuatro en Movimiento); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 17 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '4 protocolos'
+    && P.resumenSeccion('estres') === '1 protocolo' && P.resumenSeccion('alimentacion') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 17,
+    'de momento, diecisiete (tres en Luz, nueve en Sueño, uno en Control del estrés y cuatro en Movimiento); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -202,7 +202,8 @@ console.log('\nLos ocho que cierran Sueño (5 a 12)');
 console.log('\nPara escuchar mientras entrenas');
 {
   const ok = (l) => Array.isArray(l) && l.length >= 1 && l.length <= 2 && l.every(([t, de, url, tipo]) => t && de && /^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}|open\.spotify\.com\/episode\/\w+|www\.ivoox\.com\/[\w-]+\.html)$/.test(url) && ['podcast', 'video'].includes(tipo));
-  check(P.PROTOCOLOS.every((p) => ok(p.escuchar)), 'cada protocolo, con uno o dos enlaces (YouTube, Spotify o iVoox) y su tipo');
+  // (8/12/2026) el suspiro, sin vídeos por ahora (Pelayo no tiene uno de estrés o respiración; del autor del libro, ninguno)
+  check(P.PROTOCOLOS.every((p) => (p.id === 'suspiro' ? !p.escuchar : ok(p.escuchar))), 'cada protocolo, con uno o dos enlaces (YouTube, Spotify o iVoox) y su tipo (el suspiro, sin vídeos por ahora)');
   check(P.protocoloPorId('luz-manana').escuchar === P.protocoloPorId('luz-tarde').escuchar && P.protocoloPorId('luz-manana').escuchar.every(([, de]) => /Juan Antonio Madrid/.test(de)),
     'los de la mañana y la tarde, los dos de Juan Antonio Madrid (cronobiología)');
   const n = P.protocoloPorId('luz-baja').escuchar;
@@ -275,7 +276,7 @@ console.log('\nOtras 20 de funcionamiento (21-40) y 100 de belleza (51-150), 2/1
     && P.rachaDetalle(conDias(['2026-11-28', '2026-11-29', '2026-12-02']), 'luz-baja', H).n === 1
     && P.rachaDetalle(conDias(['2026-11-28', '2026-11-29', '2026-12-02'], { pausa_desde: '2026-11-30', pausa_hasta: '2026-12-01' }), 'luz-baja', H).n === 3,
     '(35, 36) la racha: un día suelto por semana no la rompe, dos seguidos sí, y los días en pausa no cuentan');
-  check(P.buscarProtocolos('pantallas').map((x) => x.id).join() === 'luz-tarde,luz-baja,movil-fuera' && P.buscarProtocolos('MAÑANA').some((x) => x.id === 'luz-manana') && P.buscarProtocolos('', { sello: 'prometedora' }).map((x) => x.id).join() === 'luz-tarde,fresco,descanso-guiado,movil-fuera,jet-lag'
+  check(P.buscarProtocolos('pantallas').map((x) => x.id).join() === 'luz-tarde,luz-baja,movil-fuera' && P.buscarProtocolos('MAÑANA').some((x) => x.id === 'luz-manana') && P.buscarProtocolos('', { sello: 'prometedora' }).map((x) => x.id).join() === 'luz-tarde,fresco,descanso-guiado,movil-fuera,jet-lag,suspiro'
     && P.buscarProtocolos('', { activos: new Set(['luz-baja']) }).length === 1 && P.buscarProtocolos('xyzzy').length === 0, '(21) buscar sin tildes ni mayúsculas, en título, pasos y preguntas; filtros por sello y «solo los activados»');
   // (26) el día flojo: los domingos nunca, el resto siempre
   const doce = Array.from({ length: 84 }, (_, i) => { const d = new Date(Date.UTC(2026, 11, 1) - i * 864e5).toISOString().slice(0, 10); return d; }).filter((f) => new Date(`${f}T12:00:00Z`).getUTCDay() !== 0);
