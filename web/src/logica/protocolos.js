@@ -1843,7 +1843,7 @@ const EXTRA = {
   fermentados: { momento: 'tarde', dura: 'Uno al día', cifra: ['10 semanas', 'Diez semanas comiendo fermentados a diario subieron la variedad de bacterias del intestino y bajaron la inflamación en la sangre (36 personas).', 'Wastyk 2021'] },
   // (9/12/2026) los de Motivación y concentración
   concentracion: { momento: 'trabajo', dura: 'Media hora o más', cifra: ['Un aviso', 'Recibir un aviso en el móvil, aunque no se mirara, hizo cometer más errores en una prueba de atención: casi tanto como usarlo.', 'Stothart 2015'] },
-  'meta-plan': { momento: 'unasemana', dura: 'Cinco minutos', cifra: ['94 estudios', 'Juntando 94 estudios con más de 8.000 personas, decidir de antemano «si pasa esto, haré esto» ayudó a cumplir mucho más que solo proponérselo.', 'Gollwitzer y Sheeran 2006'] },
+  'meta-plan': { momento: 'unasemana', dura: 'Cinco minutos', cifra: ['94 estudios', 'Juntando 94 estudios con más de 8.000 personas, decidir de antemano «si pasa esto, haré esto» ayudó a cumplir bastante más que solo proponérselo.', 'Gollwitzer y Sheeran 2006'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello

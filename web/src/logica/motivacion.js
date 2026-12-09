@@ -71,7 +71,7 @@ export const SABEMOS_MOT = [
     texto: 'En una prueba de atención, recibir un aviso en el móvil, aunque no se mirara, hizo cometer más errores: casi tanto como usarlo.',
     fuentes: [STOTHART], ir: [['protocolo', 'concentracion', 'Un bloque de concentración']] },
   { id: 'plan', titulo: 'Un plan «si pasa esto, haré esto» ayuda a cumplir', img: 'mot-plan', icono: 'diana', sello: 'solida',
-    texto: 'Juntando 94 estudios con más de 8.000 personas, decidir de antemano qué harás, cuándo y cómo ayudó a cumplir mucho más que solo proponérselo. Con el ejercicio, el efecto fue más pequeño, pero se mantuvo con el tiempo.',
+    texto: 'Juntando 94 estudios con más de 8.000 personas, decidir de antemano qué harás, cuándo y cómo ayudó a cumplir bastante más que solo proponérselo. Con el ejercicio, el efecto fue más pequeño, pero se mantuvo con el tiempo.',
     fuentes: [GOLLWITZER, BELANGER], ir: [['protocolo', 'meta-plan', 'Meta, obstáculo y plan']] },
   { id: 'habito', titulo: 'Un hábito tarda más de 21 días', img: 'mot-habito', icono: 'calendario', sello: 'prometedora',
     texto: 'En 96 personas que repitieron cada día algo nuevo, como beber agua con la comida o correr un rato antes de cenar, hacerlo sin pensar costó unos 66 días: entre 18 y 254, según la persona y lo que fuera. Saltarse un día suelto no cambió nada.',
