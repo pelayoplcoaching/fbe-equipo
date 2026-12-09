@@ -88,10 +88,11 @@ console.log('\nTraer el menú de otro atleta');
     { id: 4, fecha: '2026-12-09', toma: 'comida', receta_id: null, texto: 'Menú del día', raciones: 1, kcal: 800, fuera: true, hecho: true, orden: 1 },
     { id: 5, fecha: '2026-12-09', toma: 'cena', receta_id: 'r1', texto: 'Pollo al curry', raciones: 1, kcal: 700, proteina_g: 50, carbos_g: 80, grasa_g: 18, hecho: false, orden: 1 },
   ];
-  const destino = [{ fecha: '2026-12-08', toma: 'merienda', texto: 'Fruta' }];
+  const destino = [{ fecha: '2026-12-08', toma: 'merienda', texto: 'Un yogur' }];
   const filas = filasDeOtro(origen, destino, L, aj.k);
   check(filas.length === 3 && filas[0].kcal === 595 && filas[0].proteina_g === 42.5 && filas[0].hecho === false && filas[1].raciones === 1.5 && filas[1].kcal === 510 && filas.every((f) => f.receta_id && !('id' in f) && !('atleta_id' in f)),
-    'sus comidas de esa semana, escaladas y sin marcar; lo que ya estaba en la de destino y lo que comió fuera no se traen');
+    'sus comidas de esa semana, escaladas y sin marcar; solo en las comidas que el otro tiene vacías, y lo que comió fuera no se trae');
+  check(filasDeOtro(origen, [{ fecha: '2026-12-07', toma: 'comida', texto: 'Otra cosa' }, ...destino], L, 1).length === 2, 'una comida que ya tiene algo se queda como está');
   const faltan = asignacionesQueFaltan(filas, { asignadasOrigen: [{ receta_id: 'r1', factor: 1.2 }, { receta_id: 'r2', factor: 1 }], asignadasDestino: [{ receta_id: 'r2' }], delEquipo: ['r9'] }, aj.k);
   check(faltan.length === 1 && faltan[0].receta_id === 'r1' && faltan[0].tomas.join() === 'comida,cena' && faltan[0].factor === 1 && asignacionesQueFaltan(filas, { asignadasDestino: [{ receta_id: 'r2' }], delEquipo: ['r1'] }, aj.k).length === 0,
     'las recetas que el otro no tiene en su recetario se le asignan a la vez, en sus comidas y con el factor ya ajustado (1,2 × 0,85 ≈ 1)');

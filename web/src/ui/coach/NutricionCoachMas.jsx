@@ -75,7 +75,7 @@ export function HojaMenuDeOtro({ atletaId, lunes, alCerrar, alTraido }) {
   const p = previa.datos;
   return (
     <Hoja titulo="Traer el menú de otro atleta" alCerrar={alCerrar}>
-      <p class="peq secundario" style={{ margin: 0 }}>Semana del {rangoSemana(lunes)}. Monta el menú una vez y repártelo: llega ajustado a las kcal de su plan, y lo que ya tenga esta semana se queda.</p>
+      <p class="peq secundario" style={{ margin: 0 }}>Semana del {rangoSemana(lunes)}. Monta el menú una vez y repártelo: llega ajustado a las kcal de su plan y solo rellena las comidas que tenga vacías.</p>
       {d.error ? <ErrorCaja error={d.error} reintentar={() => d.recargar(true)} /> : !d.datos ? <Siluetas forma="lista" n={3} texto="Mirando quién tiene menú esta semana" />
         : !d.datos.length ? <p class="peq secundario">Ningún otro atleta tiene menú esta semana.</p> : (
           <ul class="nutri-equipo" data-menu-de-otro="">
@@ -92,7 +92,7 @@ export function HojaMenuDeOtro({ atletaId, lunes, alCerrar, alTraido }) {
         )}
       {elegido && (
         <div class="panel panel-pad pila-s" data-otro-previa="" aria-live="polite">
-          {previa.error ? <p class="peq">No se ha podido leer su menú. Prueba otra vez.</p> : !p ? <p class="peq secundario">Preparándolo…</p> : !p.filas.length ? <p class="peq">Nada que traer: lo de {elegido.nombre.split(' ')[0]} ya está en esta semana.</p> : (
+          {previa.error ? <p class="peq">No se ha podido leer su menú. Prueba otra vez.</p> : !p ? <p class="peq secundario">Preparándolo…</p> : !p.filas.length ? <p class="peq">Nada que traer: este atleta ya tiene algo en todas las comidas que {elegido.nombre.split(' ')[0]} tiene en su menú.</p> : (
             <>
               <p class="peq num" style={{ margin: 0 }}>
                 {p.filas.length === 1 ? 'Se trae 1 comida' : `Se traen ${p.filas.length} comidas`} del menú de {elegido.nombre.split(' ')[0]}

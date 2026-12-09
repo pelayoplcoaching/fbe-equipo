@@ -128,7 +128,7 @@ export async function probarNutricionCoach({ navegador, check, base = 'http://lo
       if (!e) return null;
       e.con_foto = true;
       localStorage.setItem('fbe-demo-v2', JSON.stringify(d));
-      return { texto: e.texto, mensajes: (d.mensajes || []).length };
+      return { texto: e.texto, mensajes: (d.comentarios || []).length };
     });
     check(!!marcada, 'Lucía tiene comidas hoy en su menú');
     if (marcada) {
@@ -147,8 +147,9 @@ export async function probarNutricionCoach({ navegador, check, base = 'http://lo
         await cp.locator('[data-respuesta-plato]').first().click();
         const ok = await cp.locator('[data-plato-enviado]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
         const tEnv = ok ? limpio(await cp.locator('[data-plato-enviado]').textContent()) : '';
-        const enChat = await deLaDemo(p, (d, antes) => (d.mensajes || []).slice(antes).map((m) => m.texto || m.contenido || '').join(' ## '), marcada.mensajes);
-        check(ok && /Le ha llegado por el chat: «Sobre tu [a-záéíóúñ ]+ del .+: Buen plato\.»/.test(tEnv) && /Buen plato\./.test(enChat), `un toque y le llega por el chat, diciendo de qué plato habla (${tEnv.slice(0, 120)})`);
+        await hasta(p, async () => (await deLaDemo(p, (d, antes) => (d.comentarios || []).length > antes, marcada.mensajes)), 6000);
+        const enChat = await deLaDemo(p, (d, antes) => (d.comentarios || []).slice(antes).map((m) => `${m.autor}: ${m.texto || ''}`).join(' ## '), marcada.mensajes);
+        check(ok && /Le ha llegado por el chat: «Sobre tu [a-záéíóúñ ]+ del .+: Buen plato\.»/.test(tEnv) && /^coach: Sobre tu .+: Buen plato\.$/.test(enChat), `un toque y le llega por el chat, diciendo de qué plato habla (${tEnv.slice(0, 120)})`);
       }
       await he.getByRole('button', { name: 'Cerrar', exact: true }).first().click().catch(() => {});
     }
@@ -176,18 +177,19 @@ export async function probarNutricionCoach({ navegador, check, base = 'http://lo
     const ho = p.getByRole('dialog', { name: 'Traer el menú de otro atleta' });
     await ho.locator('[data-otro]').first().waitFor({ timeout: 20000 });
     const otros = (await ho.locator('[data-otro]').allTextContents()).map(limpio);
-    check(otros.some((t) => /^Lucía Ferrer ?\d+ comidas esta semana$/.test(t)) && !otros.some((t) => /Ana López/.test(t)), `quién tiene menú esta semana, sin ella misma (${otros.join(' | ')})`);
+    check(otros.some((t) => /Lucía Ferrer ?\d+ comidas esta semana$/.test(t)) && !otros.some((t) => /Ana López/.test(t)), `quién tiene menú esta semana, sin ella misma (${otros.join(' | ')})`);
     await revisar(p, 'otro');
     await ho.locator('[data-otro]', { hasText: 'Lucía Ferrer' }).click();
     const previa = ho.locator('[data-otro-previa]');
     await hasta(p, async () => /Se traen? \d+ comidas?/.test(await previa.textContent()), 15000);
     const tPrev = limpio(await previa.textContent());
     const nTraer = numero((tPrev.match(/Se traen? (\d+)/) || [])[1]);
-    check(nTraer > 3 && /del menú de Lucía/.test(tPrev) && /(ajustadas de [\d.]+ a [\d.]+ kcal|tal cual|sin ajustar)/.test(tPrev) && /Traerlo/.test(tPrev) && /Cancelar/.test(tPrev), `antes de traerlo, lo que va a pasar (${tPrev.slice(0, 170)})`);
+    check(nTraer > 3 && nTraer < 20 && /del menú de Lucía/.test(tPrev) && /(ajustadas de [\d.]+ a [\d.]+ kcal|tal cual|sin ajustar)/.test(tPrev) && /Traerlo/.test(tPrev) && /Cancelar/.test(tPrev), `antes de traerlo, lo que va a pasar (${tPrev.slice(0, 170)})`);
     await previa.scrollIntoViewIfNeeded();
     await revisar(p, 'otro-previa');
     await previa.getByRole('button', { name: 'Traerlo', exact: true }).click();
     await ho.waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
+    await hasta(p, async () => (await cuantas()).menu === antes.menu + nTraer, 8000);
     const despues = await cuantas();
     check(despues.menu === antes.menu + nTraer && despues.recetas >= antes.recetas, `traído: ${nTraer} comidas más en el menú de Ana (${antes.menu} → ${despues.menu}) y las recetas que no tenía, en su recetario (${antes.recetas} → ${despues.recetas})`);
     check(await hasta(p, async () => (await p.locator('.menu-semana .entrada-menu').count()) > 0), 'y su semana las enseña');

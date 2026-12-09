@@ -21,11 +21,12 @@ export function ajusteEntre(planesOrigen = [], planesDestino = [], hoy) {
 const r0 = (x, k) => (x == null ? null : Math.round(Number(x) * k));
 const r1 = (x, k) => (x == null ? null : Math.round(Number(x) * k * 10) / 10);
 
-// Las filas que se anaden al menu de destino (sin atleta_id): las del otro en esa semana, escaladas, sin las que ya estan
+// Las filas que se anaden al menu de destino (sin atleta_id): las del otro en esa semana, escaladas, en las comidas vacias
 export function filasDeOtro(origen = [], destino = [], lunes, k = 1) {
-  const ya = new Set(destino.map((e) => `${e.fecha}|${e.toma}|${e.texto}`));
+  // (solo las comidas que el de destino tiene vacias: lo que ya tenga ese dia en esa comida se queda como esta)
+  const ya = new Set(destino.map((e) => `${e.fecha}|${e.toma}`));
   return copiarMenu(origen, lunes, lunes)
-    .filter((f) => !ya.has(`${f.fecha}|${f.toma}|${f.texto}`))
+    .filter((f) => !ya.has(`${f.fecha}|${f.toma}`))
     .map((f) => ({ ...f, kcal: r0(f.kcal, k), proteina_g: r1(f.proteina_g, k), carbos_g: r1(f.carbos_g, k), grasa_g: r1(f.grasa_g, k) }));
 }
 
