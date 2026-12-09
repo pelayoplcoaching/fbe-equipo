@@ -6,7 +6,12 @@ import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Hoja, Icono } from '../comunes.jsx';
 import { GRUPOS_ALIMENTOS, alimentosDeGrupo, buscarAlimentos, tocarAlimento, estadoAlimento, limpiarAlimentos, MAX_SI, MAX_NO } from '../../logica/alimentos.js';
 
+import { perezoso } from '../perezoso.jsx';
+
 const datos = () => import('../../datos/api-alimentos.js');
+// (las ilustraciones de FBE Esencial llegan aparte: sin ellas, la lista sale igual)
+const Arte = perezoso(() => import('./EsencialArte.jsx'), 'Arte', { mientras: null });
+const ArteMini = perezoso(() => import('./EsencialArte.jsx'), 'ArteMini', { mientras: null });
 export const AVISO_ALIMENTOS = 'No es un control de alergias: si tienes una alergia o una intolerancia, revisa siempre los ingredientes de la receta.';
 
 // Lo suyo: { si, no, forma, elegido } (recordado entre visitas)
@@ -41,7 +46,7 @@ export function SelectorAlimentos({ valor, alCambiar, id = 'alim' }) {
         hallados.length ? <div class="alim-chips" role="group" aria-label="Alimentos encontrados">{hallados.map(boton)}</div> : <p class="peq secundario">No está en la lista. Lo que no comas y no esté aquí puedes escribirlo en «Ocultar lo que no comes», en el recetario.</p>
       ) : GRUPOS_ALIMENTOS.map(([g, titulo]) => (
         <section key={g} class="pila-s" aria-labelledby={`${id}-g-${g}`}>
-          <h3 class="etq" id={`${id}-g-${g}`}>{titulo}</h3>
+          <div class="alim-grupo-cab"><ArteMini id={`esencial-grupo-${g}`} tamanos="56px" /><h3 class="etq" id={`${id}-g-${g}`}>{titulo}</h3></div>
           <div class="alim-chips" role="group" aria-labelledby={`${id}-g-${g}`}>{alimentosDeGrupo(g).map(boton)}</div>
         </section>
       ))}
@@ -63,6 +68,7 @@ export function HojaAlimentos({ atletaId, inicial = null, alCerrar, alGuardado =
   });
   return (
     <Hoja titulo="Tus alimentos" alCerrar={alCerrar}>
+      <Arte id="esencial-nutri-alimentos" />
       <p class="peq secundario">Toca una vez lo que te gusta y dos veces lo que no comes. Al proponerte el menú, la app pone delante las recetas con lo que te gusta y nunca te pone las que llevan lo que no comes; el recetario tampoco te las enseña.</p>
       <SelectorAlimentos valor={x} alCambiar={setX} id="hoja-alim" />
       <p class="mini terciario">{AVISO_ALIMENTOS}</p>

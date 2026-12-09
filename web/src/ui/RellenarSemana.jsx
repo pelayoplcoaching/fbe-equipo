@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Imagen } from './Imagen.jsx';
+import { perezoso } from './perezoso.jsx';
 import { useApp, useCarga, useUnaVez, usePreferencia, Icono, Hoja, Vacio, Segmentos, Siluetas } from './comunes.jsx';
 import { NOMBRE_TOMA, macrosDe, textoMacros } from '../logica/comidas.js';
 import { fmtKcal, planVigente, objetivoDelDia } from '../logica/nutricion.js';
@@ -10,6 +11,8 @@ import { useAlimentos, HojaAlimentos } from './atleta/TusAlimentos.jsx';
 import { hoyISO, fmtConDia, rangoSemana, sumarDias } from '../logica/fechas.js';
 import { rellenarSemana, cambiarPropuesta, totalesDePropuesta, descuadreDePlan, textoPropuesta, MODOS_RELLENO, NOMBRE_MODO_RELLENO, DESCUADRE_AVISO } from '../logica/rellenar/index.js';
 import { menuAnterior, guardarRelleno } from '../datos/rellenar.js';
+
+const Arte = perezoso(() => import('./atleta/EsencialArte.jsx'), 'Arte', { mientras: null });
 
 const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -65,7 +68,8 @@ export function HojaRellenar({ atletaId, lunes, entradas = [], recetario: suyo, 
 
   return (
     <Hoja titulo="Rellenar la semana" alCerrar={alCerrar}>
-      <Imagen id="rellenar-semana" clase="franja-ilu franja-hoja franja-rellenar" tamanos="(min-width: 640px) 560px, 92vw" />
+      {/* (tanda 4) la propuesta con el recetario del equipo lleva su ilustración (llega aparte; sin ella, nada); si no, la de siempre */}
+      {conEquipo && !esCoach ? <Arte id="esencial-nutri-menu" /> : <Imagen id="rellenar-semana" clase="franja-ilu franja-hoja franja-rellenar" tamanos="(min-width: 640px) 560px, 92vw" />}
       <p class="peq secundario" style={{ margin: 0 }}>Semana del {rangoSemana(lunes)}. Te propongo lo que falta con {conEquipo ? `recetas del recetario del equipo, ajustadas a ${esCoach ? 'sus' : 'tus'} calorías` : `las recetas ${esCoach ? 'de su recetario' : 'de tu recetario'}`}; lo que ya está apuntado se queda como está.</p>
       {conEquipo && !esCoach && (
         <button type="button" class="btn-texto no-como-btn" data-tus-alimentos="" onClick={() => setEditaAlimentos(true)}>

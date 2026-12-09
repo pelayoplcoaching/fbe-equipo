@@ -164,5 +164,19 @@ console.log('\nEnchufado en la app');
     'en Hoy, «Proponme la semana» para quien va por su cuenta y no tiene recetas: Comidas abre la propuesta');
 }
 
+console.log('\nSus ilustraciones (las 10 que rehízo Pelayo el 9/12)');
+{
+  const lista = JSON.parse(src('datos/imagenes-esencial.json'));
+  const ids = ['esencial-nutri-alimentos', 'esencial-nutri-menu', ...GRUPOS_ALIMENTOS.map(([g]) => `esencial-grupo-${g}`)];
+  check(ids.length === 10 && ids.every((id) => lista[id] && lista[id].proporcion.join() === '16,9' && Object.keys(lista[id].archivos).join() === '240,720,1080' && /^#[0-9a-f]{6}$/.test(lista[id].color)
+    && Object.values(lista[id].archivos).every((r) => { try { return readFileSync(new URL(`../web/${r}`, import.meta.url)).length > 800; } catch { return false; } })),
+    'las diez, apuntadas y con sus tres archivos: «Tus alimentos», el menú y una por grupo de alimentos');
+  const tus = src('ui/atleta/TusAlimentos.jsx'), rell = src('ui/RellenarSemana.jsx');
+  check(/<ArteMini id=\{`esencial-grupo-\$\{g\}`\} tamanos="56px" \/>/.test(tus) && /<Arte id="esencial-nutri-alimentos" \/>/.test(tus) && /perezoso\(\(\) => import\('\.\/EsencialArte\.jsx'\), 'ArteMini'/.test(tus),
+    'en «Tus alimentos»: la franja arriba y la miniatura de cada grupo (llegan aparte: sin ellas, la lista sale igual)');
+  check(/conEquipo && !esCoach \? <Arte id="esencial-nutri-menu" \/> : <Imagen id="rellenar-semana"/.test(rell) && /<Arte id="esencial-nutri-alimentos" \/>/.test(src('ui/atleta/EsencialNutricionMotor.jsx')),
+    'en la propuesta de menú con el recetario del equipo y en el cuestionario');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

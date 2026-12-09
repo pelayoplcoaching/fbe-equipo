@@ -43,6 +43,8 @@
 .alim-cuenta:not(#n) svg { width: var(--ico-16); height: var(--ico-16); }
 .alim-cuenta:not(#n) [data-alim-si] svg { color: var(--ok); }
 .alim-cuenta:not(#n) [data-alim-no] svg { color: var(--alerta); }
+.alim-grupo-cab:not(#n) { display: flex; align-items: center; gap: var(--esp-10); }
+.alim-grupo-cab:not(#n) .etq { margin: 0; }
 .alim-chips:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
 .alim-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 40px; padding: var(--esp-6) var(--esp-12); border-radius: 999px; border: var(--filo-fino) solid var(--borde); background: var(--hoja); color: var(--tinta); font-size: var(--letra-14); line-height: 1.2; text-align: left; }
 .alim-chip:not(#n) svg { width: var(--ico-16); height: var(--ico-16); flex: none; stroke-width: 2.5; }
