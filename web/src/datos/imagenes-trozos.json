@@ -2105,5 +2105,101 @@
       "1080": "imagenes/protocolos/protocolo-frio-1080.2eac9e14.webp"
     },
     "color": "#2f2166"
+  },
+  "protocolo-meditar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-240.1c4f12bc.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-720.3480e1f0.webp",
+      "1080": "imagenes/protocolos/protocolo-meditar-1080.ead6e97a.webp"
+    },
+    "color": "#493076"
+  },
+  "protocolo-meditar-cama": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-cama-240.88c80dde.webp",
+      "480": "imagenes/protocolos/protocolo-meditar-cama-480.ac20788d.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-cama-720.f61acd0e.webp"
+    },
+    "color": "#51357f"
+  },
+  "protocolo-meditar-silla": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-silla-240.a105dee9.webp",
+      "480": "imagenes/protocolos/protocolo-meditar-silla-480.36673e4e.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-silla-720.fa45f9ac.webp"
+    },
+    "color": "#503279"
+  },
+  "protocolo-meditar-vuelve": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-vuelve-240.d05b7cd2.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-vuelve-720.fdb46156.webp",
+      "1080": "imagenes/protocolos/protocolo-meditar-vuelve-1080.fbda1415.webp"
+    },
+    "color": "#2b1768"
+  },
+  "protocolo-meditar-semanas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-semanas-240.cd3e9848.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-semanas-720.3332a3ef.webp",
+      "1080": "imagenes/protocolos/protocolo-meditar-semanas-1080.b8b65759.webp"
+    },
+    "color": "#5c3f7c"
+  },
+  "estres-manana": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-manana-240.b6c6d850.webp",
+      "480": "imagenes/protocolos/estres-manana-480.3f8cbe1b.webp",
+      "720": "imagenes/protocolos/estres-manana-720.e4243a8a.webp"
+    },
+    "color": "#644074"
+  },
+  "estres-noche": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-noche-240.883eb90f.webp",
+      "480": "imagenes/protocolos/estres-noche-480.2f6adf70.webp",
+      "720": "imagenes/protocolos/estres-noche-720.004f4a32.webp"
+    },
+    "color": "#452b63"
+  },
+  "estres-cortisol": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-cortisol-240.641147df.webp",
+      "720": "imagenes/protocolos/estres-cortisol-720.9295838a.webp",
+      "1080": "imagenes/protocolos/estres-cortisol-1080.073c77af.webp"
+    },
+    "color": "#472873"
   }
 }

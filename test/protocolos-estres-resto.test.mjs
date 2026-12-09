@@ -29,6 +29,12 @@ const ap = p.apoyo;
 const ids = [ap.pasos[0][0][0], ap.pasos[0][1][0], ap.pasos[2], ap.pasos[4]];
 check(ids.join() === 'protocolo-meditar-cama,protocolo-meditar-silla,protocolo-meditar-vuelve,protocolo-meditar-semanas', 'sus imágenes de apoyo: la pareja, la línea que vuelve y las macetas');
 
+const trozos = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
+check(['protocolo-meditar', ...ids, 'estres-manana', 'estres-noche', 'estres-cortisol'].every((i) => trozos[i]), 'las ocho imágenes, en imagenes-trozos.json');
+check(['protocolo-meditar-cama', 'protocolo-meditar-silla', 'estres-manana', 'estres-noche'].every((i) => trozos[i].proporcion.join() === '1,1')
+  && ['protocolo-meditar', 'protocolo-meditar-vuelve', 'protocolo-meditar-semanas', 'estres-cortisol'].every((i) => trozos[i].proporcion.join() === '16,9'), 'las parejas, cuadradas; las demás, 16:9');
+check(E.DIA_DOS_TIEMPOS.map((x) => x.img).join() === 'estres-manana,estres-noche' && E.SABEMOS.find((x) => x.id === 'cortisol').img === 'estres-cortisol', 'la mañana, la noche y el cortisol, con su imagen');
+
 console.log('«Hazlo conmigo»');
 check(P.DURACIONES_MEDITAR.map(([s]) => s).join() === '300,600', '5 o 10 minutos');
 check(P.avisoMeditar(0, 300) === 'Lleva la atención a la respiración' && P.avisoMeditar(80, 300) === P.AVISOS_MEDITAR[0] && P.avisoMeditar(160, 300) === P.AVISOS_MEDITAR[1]
