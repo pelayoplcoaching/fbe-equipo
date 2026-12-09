@@ -6,6 +6,18 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.308': {
+    // (9/12/2026: las fotos de la casa del recetario. Pelayo eligió la foto realista y las va mandando por tandas; cada receta
+    // enseña la suya en cuanto llega y, mientras, sigue con la que tenía)
+    atleta: [
+      'El recetario estrena fotos propias: cada plato, con la misma mesa y la misma luz. Van llegando por tandas.',
+      'En el recetario, «Quitar los filtros» quita también las dietas.',
+    ],
+    coach: [
+      'Recetario: las fotos de la casa van unidas a cada receta por su nombre; si la renombras, vuelve la foto que subiste.',
+      'Al editar una receta ves la foto que subiste y un aviso si en el recetario sale la de la casa.',
+    ],
+  },
   '0.307': {
     // (9/12/2026: Protocolos, completo —Alimentación, Luz y Motivación cierran sus seis bloques—, y la vuelta a la nutrición,
     // tandas 0 y 1: las fotos del recetario por partes, las dietas, el menú que apunta solo, «Cámbiamela», «Lo que sueles

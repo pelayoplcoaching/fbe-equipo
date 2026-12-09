@@ -37,7 +37,7 @@ console.log('754 · El vacío de un filtro ofrece quitarlo allí mismo');
 {
   const rec = leer('web/src/ui/RecetarioEquipo.jsx'), gui = leer('web/src/ui/Guias.jsx');
   check(rec.includes("<button type=\"button\" class=\"btn\" onClick={() => { setTexto(''); setCapitulo(null); setFiltro('todas'); setDietas([]); }}>{elFiltro !== 'todas' || capitulo || dietas.length ? 'Quitar los filtros' : 'Quitar la búsqueda'}</button>")
-    && rec.includes("accion={elFiltro === 'favoritas' && !texto && !capitulo ? null : ("),
+    && rec.includes("accion={elFiltro === 'favoritas' && !texto && !capitulo && !dietas.length ? null : ("),
     'en el recetario: «Quitar los filtros» o «Quitar la búsqueda» (palabras que la app ya usaba), salvo en «Favoritas» sin ninguna guardada, que tiene su propia pista');
   check(gui.includes("accion={<button type=\"button\" class=\"btn\" onClick={() => setQ('')}>Quitar la búsqueda</button>}>Prueba con otra palabra.</Vacio>"),
     'en Aprende, la búsqueda sin resultados también');

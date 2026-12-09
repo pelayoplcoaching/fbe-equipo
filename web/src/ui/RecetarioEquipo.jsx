@@ -162,7 +162,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
         </section>
       ) : !vistas.length ? (
         <div class="panel"><Vacio icono={elFiltro === 'favoritas' && !texto ? 'estrella' : 'buscar'} imagen={elFiltro === 'favoritas' && !texto ? 'vacio-favoritas' : 'vacio-buscar'} titulo={elFiltro === 'favoritas' && !texto && !capitulo ? 'Aún no has guardado ninguna' : 'Nada con eso'}
-          accion={elFiltro === 'favoritas' && !texto && !capitulo ? null : (
+          accion={elFiltro === 'favoritas' && !texto && !capitulo && !dietas.length ? null : (
             // (belleza 754) el vacío de un filtro o de una búsqueda ofrece quitarlo allí mismo
             <button type="button" class="btn" onClick={() => { setTexto(''); setCapitulo(null); setFiltro('todas'); setDietas([]); }}>{elFiltro !== 'todas' || capitulo || dietas.length ? 'Quitar los filtros' : 'Quitar la búsqueda'}</button>
           )}>
