@@ -749,40 +749,40 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.emulateMedia({ colorScheme: 'light' });
     await mot.locator('.mot-paso[data-p="una"] .mot-ir', { hasText: 'Un bloque de concentración' }).click();
     await p.getByRole('heading', { name: 'Un bloque de concentración', level: 1 }).waitFor();
-    const fichaC = p.locator('.prot-ficha');
-    check(/Evidencia prometedora/.test(await fichaC.locator('.prot-sello').textContent()) && await fichaC.locator('.prot-pasos > li').count() === 5 && await fichaC.locator('.prot-duda').count() === 8
-      && /Cuando trabajas o estudias/.test(await fichaC.locator('.prot-chips-ficha .prot-chip-momento').textContent()) && await fichaC.locator('.prot-fuentes > li').count() === 7,
+    const fichaBc = p.locator('.prot-ficha');
+    check(/Evidencia prometedora/.test(await fichaBc.locator('.prot-sello').textContent()) && await fichaBc.locator('.prot-pasos > li').count() === 5 && await fichaBc.locator('.prot-duda').count() === 8
+      && /Cuando trabajas o estudias/.test(await fichaBc.locator('.prot-chips-ficha .prot-chip-momento').textContent()) && await fichaBc.locator('.prot-fuentes > li').count() === 7,
       '(9/12) el 28, «Un bloque de concentración» (desde su paso de la entrada): prometedora, cuando trabajas o estudias, 5 pasos, 8 preguntas y 7 fuentes');
-    check(await fichaC.locator('.prot-portada img').count() === 1 && await fichaC.locator('.prot-pasos .prot-par img').count() === 2 && await fichaC.locator('.prot-pasos .prot-apoyo img').count() === 2,
+    check(await fichaBc.locator('.prot-portada img').count() === 1 && await fichaBc.locator('.prot-pasos .prot-par img').count() === 2 && await fichaBc.locator('.prot-pasos .prot-apoyo img').count() === 2,
       'sus ilustraciones: la portada, la pareja del móvil (a mano y fuera), moverte antes y ponerte a prueba');
     await revisar('la ficha del bloque de concentración');
-    await fichaC.getByRole('button', { name: 'Volver', exact: true }).click();
+    await fichaBc.getByRole('button', { name: 'Volver', exact: true }).click();
     await mot.waitFor();
     await mot.locator('.prot-tarjeta[data-protocolo="meta-plan"]').click();
     await p.getByRole('heading', { name: 'Meta, obstáculo y plan', level: 1 }).waitFor();
-    const fichaM = p.locator('.prot-ficha');
-    const planM = fichaM.locator('.mot-plan');
-    check(/Evidencia sólida/.test(await fichaM.locator('.prot-sello').textContent()) && /Una vez a la semana/.test(await fichaM.locator('.prot-chips-ficha .prot-chip-momento').textContent())
-      && await planM.locator('textarea').count() === 4 && await planM.getByRole('button', { name: 'Guardar' }).isDisabled(),
+    const fichaMp = p.locator('.prot-ficha');
+    const planMp = fichaMp.locator('.mot-plan');
+    check(/Evidencia sólida/.test(await fichaMp.locator('.prot-sello').textContent()) && /Una vez a la semana/.test(await fichaMp.locator('.prot-chips-ficha .prot-chip-momento').textContent())
+      && await planMp.locator('textarea').count() === 4 && await planMp.getByRole('button', { name: 'Guardar' }).isDisabled(),
       '(9/12) el 29, «Meta, obstáculo y plan»: sólida, una vez a la semana, y sus cuatro huecos para escribirlo (sin nada escrito, no se guarda)');
-    check(await fichaM.locator('.prot-portada img').count() === 1 && await fichaM.locator('.prot-pasos .prot-par img').count() === 2 && await fichaM.locator('.prot-pasos .prot-apoyo img').count() === 2,
+    check(await fichaMp.locator('.prot-portada img').count() === 1 && await fichaMp.locator('.prot-pasos .prot-par img').count() === 2 && await fichaMp.locator('.prot-pasos .prot-apoyo img').count() === 2,
       'sus ilustraciones: la portada, lo que te frena, la pareja (si pasa esto, haré esto) y la libreta');
-    await planM.getByLabel('Tu deseo').fill('No saltarme ningún entrenamiento este mes');
-    await planM.getByLabel('Tu plan: si pasa esto, haré esto').fill('Si llego sin ganas, me cambio y hago el calentamiento');
-    await planM.getByRole('button', { name: 'Guardar' }).click();
-    await planM.getByText('Guardado en este móvil.').waitFor({ timeout: 5000 });
-    const guardadoM = await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('fbe-meta-plan:')); return k ? JSON.parse(localStorage.getItem(k)) : null; });
-    check(guardadoM?.deseo === 'No saltarme ningún entrenamiento este mes' && /calentamiento/.test(guardadoM.plan) && guardadoM.obstaculo === '', 'lo guarda solo en el móvil, aparte para este atleta');
+    await planMp.getByLabel('Tu deseo').fill('No saltarme ningún entrenamiento este mes');
+    await planMp.getByLabel('Tu plan: si pasa esto, haré esto').fill('Si llego sin ganas, me cambio y hago el calentamiento');
+    await planMp.getByRole('button', { name: 'Guardar' }).click();
+    await planMp.getByText('Guardado en este móvil.').waitFor({ timeout: 5000 });
+    const guardadoMp = await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('fbe-meta-plan:')); return k ? JSON.parse(localStorage.getItem(k)) : null; });
+    check(guardadoMp?.deseo === 'No saltarme ningún entrenamiento este mes' && /calentamiento/.test(guardadoMp.plan) && guardadoMp.obstaculo === '', 'lo guarda solo en el móvil, aparte para este atleta');
     await revisar('tu plan por escrito');
-    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    await fichaMp.getByRole('button', { name: 'Volver', exact: true }).click();
     await mot.waitFor();
     await mot.locator('.prot-tarjeta[data-protocolo="meta-plan"]').click();
-    const planM2 = p.locator('.prot-ficha .mot-plan');
-    await planM2.waitFor();
-    check(await planM2.getByLabel('Tu deseo').inputValue() === 'No saltarme ningún entrenamiento este mes' && /Guardado el/.test(await planM2.locator('.mot-plan-estado').textContent()), 'al volver, ahí está, con su fecha');
-    await planM2.getByRole('button', { name: 'Borrar' }).click();
-    await planM2.getByRole('button', { name: 'Sí, borrar' }).click();
-    check(await planM2.getByLabel('Tu deseo').inputValue() === '' && await p.evaluate(() => !Object.keys(localStorage).some((x) => x.startsWith('fbe-meta-plan:'))), 'y se borra tras confirmarlo, del móvil también');
+    const planMp2 = p.locator('.prot-ficha .mot-plan');
+    await planMp2.waitFor();
+    check(await planMp2.getByLabel('Tu deseo').inputValue() === 'No saltarme ningún entrenamiento este mes' && /Guardado el/.test(await planMp2.locator('.mot-plan-estado').textContent()), 'al volver, ahí está, con su fecha');
+    await planMp2.getByRole('button', { name: 'Borrar' }).click();
+    await planMp2.getByRole('button', { name: 'Sí, borrar' }).click();
+    check(await planMp2.getByLabel('Tu deseo').inputValue() === '' && await p.evaluate(() => !Object.keys(localStorage).some((x) => x.startsWith('fbe-meta-plan:'))), 'y se borra tras confirmarlo, del móvil también');
   } finally {
     check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
     await ctx.close();
