@@ -6,7 +6,7 @@ import { NOMBRE_TOMA, macrosDe, textoMacros } from '../logica/comidas.js';
 import { fmtKcal, planVigente, objetivoDelDia } from '../logica/nutricion.js';
 import { recetarioParaRellenar } from '../logica/menu-propuesto.js';
 import { limpiarNoComo } from '../logica/recetario-equipo.js';
-import { alimento, textoAlimentos } from '../logica/alimentos.js';
+import { alimento, textoAlimentos } from '../logica/tus-alimentos.js';
 import { useAlimentos, HojaAlimentos } from './atleta/TusAlimentos.jsx';
 import { hoyISO, fmtConDia, rangoSemana, sumarDias } from '../logica/fechas.js';
 import { rellenarSemana, cambiarPropuesta, totalesDePropuesta, descuadreDePlan, textoPropuesta, MODOS_RELLENO, NOMBRE_MODO_RELLENO, DESCUADRE_AVISO } from '../logica/rellenar/index.js';

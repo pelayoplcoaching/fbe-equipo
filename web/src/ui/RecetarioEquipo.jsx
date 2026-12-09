@@ -10,7 +10,7 @@ import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorC
 import { FotoReceta } from './ComidasComun.jsx';
 import { useFotoCasa, fotosCasaListas, cargarFotosCasa } from './fotos-casa.js';
 import { useAlimentos, HojaAlimentos } from './atleta/TusAlimentos.jsx';
-import { recetasParaTi, textoAlimentos } from '../logica/alimentos.js';
+import { recetasParaTi, textoAlimentos } from '../logica/tus-alimentos.js';
 import { Ingredientes, PasoConTiempos, PastillaCocina, ModoCocina, FotoGuardable, estrellaSalta } from './Cocina.jsx';
 import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
