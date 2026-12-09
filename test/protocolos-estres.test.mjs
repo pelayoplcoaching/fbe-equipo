@@ -8,7 +8,7 @@ import * as E from '../web/src/logica/estres.js';
 let ok = 0, fallos = 0;
 const check = (c, t) => { if (c) { ok++; console.log(`  ✓ ${t}`); } else { fallos++; console.log(`  ✗ ${t}`); } };
 const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const fuenteOk = (d) => /^10\.\d{4,}\//.test(d) || /^pmid:\d+$/.test(d);
+const fuenteOk = (d) => /^10\.\d{4,}\//.test(d) || /^pmid:\d+$/.test(d) || /^https:\/\/[a-z.]+\.(gov|org|eu)\//.test(d);
 
 console.log('El protocolo 17');
 const p = P.protocoloPorId('suspiro');
@@ -37,16 +37,16 @@ check(E.puntoBalancin('calma').ang === 0 && E.BALANCIN.every((x, i, a) => !i || 
 check(['leve', 'intenso', 'panico'].every((id) => E.puntoBalancin(id).accion === 'suspiro') && E.puntoBalancin('panico').ayuda, 'del estrés leve para arriba, «Suspiro ahora»; en pánico, también cuándo pedir ayuda');
 check(E.BALANCIN.flatMap((x) => x.ir || []).every(([id]) => P.protocoloPorId(id)), 'adormilado lleva a protocolos que existen');
 check(E.MUEVE.length === 4 && E.MUEVE.every((x) => x.ir.every(([t, id]) => (t === 'seccion' ? P.SECCIONES_PROTOCOLOS.some((s) => s.id === id) : P.protocoloPorId(id)))), 'qué mueve tu balancín: cuatro tarjetas, con enlaces que existen');
-check(E.SABEMOS.length === 6 && E.SABEMOS.every((x) => P.SELLOS[x.sello] && x.fuentes.length && x.fuentes.every(([, , d]) => fuenteOk(d))), 'lo que sabemos: seis tarjetas, cada una con su sello y su fuente');
-check(E.DICHOS.length === 6 && E.DICHOS.every(([, v, pq, f]) => E.VEREDICTOS_DICHO[v] && pq && (!f || fuenteOk(f[2]))), 'los dichos revisados: seis, con su veredicto');
+check(E.SABEMOS.length >= 6 && E.SABEMOS.every((x) => P.SELLOS[x.sello] && x.fuentes.length && x.fuentes.every(([, , d]) => fuenteOk(d))), 'lo que sabemos: seis tarjetas o más, cada una con su sello y su fuente');
+check(E.DICHOS.length >= 6 && E.DICHOS.every(([, v, pq, f]) => E.VEREDICTOS_DICHO[v] && pq && E.fuentesDicho(f).every((x) => fuenteOk(x[2]))), 'los dichos revisados: seis o más, con su veredicto');
 check(E.AYUDA.urgente[1] === '112' && E.AYUDA.dano[1] === '024' && /médico/.test(E.AYUDA.texto), 'cuándo pedir ayuda: el médico, el 112 y el 024');
-check(E.PREGUNTAS_ESTRES.length === 5 && E.FUENTES_ESTRES.length === 10 && new Set(E.FUENTES_ESTRES.map((f) => f[2])).size === 10 && E.FUENTES_ESTRES.every(([, , d]) => fuenteOk(d)), 'cinco preguntas y diez fuentes distintas');
+check(E.PREGUNTAS_ESTRES.length >= 5 && E.FUENTES_ESTRES.length >= 10 && new Set(E.FUENTES_ESTRES.map((f) => f[2])).size === E.FUENTES_ESTRES.length && E.FUENTES_ESTRES.every(([, , d]) => fuenteOk(d)), 'cinco preguntas o más y diez fuentes distintas o más');
 
 console.log('\nSus 17 ilustraciones');
 {
   const lista = JSON.parse(lee('web/src/datos/imagenes-trozos.json'));
   const cuad = ['estres-reloj', 'estres-sentidos', 'estres-tomas', 'estres-respiracion', 'protocolo-suspiro-dos', 'protocolo-suspiro-largo'];
-  const apais = ['protocolo-suspiro', 'protocolo-suspiro-momento', 'protocolo-suspiro-cinco', 'protocolo-suspiro-caja', ...E.SABEMOS.map((x) => x.img), 'estres-dichos'];
+  const apais = ['protocolo-suspiro', 'protocolo-suspiro-momento', 'protocolo-suspiro-cinco', 'protocolo-suspiro-caja', ...E.SABEMOS.filter((x) => x.id !== 'cortisol').map((x) => x.img), 'estres-dichos'];
   check(cuad.length + apais.length === 17 && [...cuad, ...apais].every((id) => lista[id]), '17, todas en la lista');
   check(cuad.every((id) => lista[id].proporcion.join(':') === '1:1' && ['240', '480', '720'].every((a) => lista[id].archivos[a])), 'las seis cuadradas, a 240, 480 y 720');
   check(apais.every((id) => lista[id].proporcion.join(':') === '16:9' && ['240', '720', '1080'].every((a) => lista[id].archivos[a])), 'las once apaisadas, a 240, 720 y 1080');

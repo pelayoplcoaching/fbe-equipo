@@ -2,13 +2,14 @@
 // Doc «Protocolos FBE: el marco y el primero»): no es un protocolo que se activa. Tu balancín (dónde estás ahora y qué hacer),
 // sus protocolos, qué mueve tu balancín, lo que sabemos del estrés (con su sello y su fuente), los dichos revisados, sus
 // preguntas, cuándo pedir ayuda y sus fuentes. Los textos, en logica/estres.js. No se guarda nada.
+// (9/12/2026) Y «Tu día en dos tiempos» (por la mañana, enciende; por la noche, apaga), con enlaces a sus protocolos.
 import { useState } from 'preact/hooks';
 import { Icono } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { RespiracionGuiada } from './RespiracionGuiada.jsx';
 import { SELLOS, enlaceFuente, anioFuente, tipoFuente, TIPOS_FUENTE, protocoloPorId } from '../logica/protocolos.js';
 import { ENTRADA_ESTRES, BALANCIN, ELEGIBLES, puntoBalancin, MUEVE, SABEMOS, VEREDICTOS_DICHO, DICHOS, AYUDA, PREGUNTAS_ESTRES,
-  FUENTES_ESTRES } from '../logica/estres.js';
+  FUENTES_ESTRES, DIA_DOS_TIEMPOS, fuentesDicho } from '../logica/estres.js';
 
 const ico = (t, c = null) => ({ width: `var(--ico-${t})`, height: `var(--ico-${t})`, flex: 'none', ...(c ? { color: `var(--${c})` } : {}) });
 const ICONO_SELLO = { solida: 'escudo', prometedora: 'estrella', debil: 'alerta' };
@@ -82,6 +83,21 @@ export function EntradaEstres({ alIr = null, children = null }) {
         </ul>
       </section>
 
+      {/* (9/12/2026) Tu día en dos tiempos: por la mañana, enciende; por la noche, apaga */}
+      <section class="pila-s prot-parte estr-parte">
+        <h2 class="etq prot-h"><Icono n="reloj" style={ico(16, 'morado')} /> Tu día en dos tiempos</h2>
+        <ul class="estr-dia">
+          {DIA_DOS_TIEMPOS.map((x) => (
+            <li key={x.id} class="estr-dia-t" data-d={x.id}>
+              <span class="estr-dia-img" aria-hidden="true">{hayImagen(x.img) ? <Imagen id={x.img} clase="prot-img" tamanos="(min-width: 720px) 300px, 45vw" /> : <Icono n={x.icono} style={ico(24)} />}</span>
+              <strong class="peq">{x.titulo}</strong>
+              <span class="mini secundario">{x.texto}</span>
+              <span class="estr-ir">{x.ir.map((d) => <button key={d[1]} type="button" class="btn-texto mini" onClick={() => irA(d)}>{d[2]} <Icono n="derecha" style={ico(12)} /></button>)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section class="pila-s prot-parte estr-parte">
         <h2 class="etq prot-h"><Icono n="estrella" style={ico(16, 'morado')} /> Lo que sabemos del estrés</h2>
         <ul class="mov-ben-lista">
@@ -111,7 +127,7 @@ export function EntradaEstres({ alIr = null, children = null }) {
             <li key={t} class="mov-consejo estr-dicho" data-v={v}>
               <span class="mov-consejo-cab"><strong class="peq">{t}</strong>
                 <span class={`chip ${VEREDICTOS_DICHO[v][1]} prot-chip mov-veredicto`}><Icono n={ICONO_DICHO[v]} style={ico(12)} /> {VEREDICTOS_DICHO[v][0]}</span></span>
-              <span class="mini secundario">{pq}{f && <> <a href={enlaceFuente(f[2])} target="_blank" rel="noopener noreferrer">({f[0]})</a></>}</span>
+              <span class="mini secundario">{pq}{fuentesDicho(f).map((x) => <span key={x[2]}> <a href={enlaceFuente(x[2])} target="_blank" rel="noopener noreferrer">({x[0]})</a></span>)}</span>
             </li>
           ))}
         </ol>
@@ -119,7 +135,10 @@ export function EntradaEstres({ alIr = null, children = null }) {
 
       <section class="pila-s prot-parte estr-parte">
         <h2 class="etq prot-h"><Icono n="pregunta" style={ico(16, 'morado')} /> Preguntas frecuentes</h2>
-        <div class="prot-dudas">{PREGUNTAS_ESTRES.map(([q, r], i) => <details key={q} class="prot-duda"><summary><span class="prot-duda-n" aria-hidden="true">{i + 1}</span>{q}</summary><p class="secundario">{r}</p></details>)}</div>
+        <div class="prot-dudas">{PREGUNTAS_ESTRES.map(([q, r, ir], i) => (
+          <details key={q} class="prot-duda"><summary><span class="prot-duda-n" aria-hidden="true">{i + 1}</span>{q}</summary><p class="secundario">{r}</p>
+            {ir && <button type="button" class="btn-texto mini estr-duda-ir" onClick={() => irA(ir)}>{ir[2]} <Icono n="derecha" style={ico(12)} /></button>}</details>
+        ))}</div>
       </section>
 
       <Ayuda />

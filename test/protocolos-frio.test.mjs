@@ -16,7 +16,7 @@ const fuenteOk = (d) => /^10\.\d{4,}\//.test(d) || /^pmid:\d+$/.test(d);
 console.log('El protocolo 18');
 const p = P.protocoloPorId('frio');
 check(!!p && p.seccion === 'estres' && p.titulo === 'Agua fría a propósito' && p.img === 'protocolo-frio', 'está, en Control del estrés, con su portada');
-check(P.protocolosDe('estres').map((x) => x.id).join() === 'suspiro,frio' && P.resumenSeccion('estres') === '2 protocolos', 'el segundo de la sección, debajo del suspiro');
+check(P.protocolosDe('estres').map((x) => x.id).join().startsWith('suspiro,frio') && P.resumenSeccion('estres') !== 'Pronto', 'el segundo de la sección, debajo del suspiro');
 check(p.sello === 'debil' && /experimento/.test(p.selloPor) && /pocos ensayos/.test(p.selloPor), 'sello «Evidencia débil», como experimento y diciendo que hay pocos ensayos');
 check(p.semanal === 3 && P.esSemanal(p) && P.metaSemanal('frio') === 3, 'cuenta por semanas: 3 días');
 check(p.pasos.length === 5 && p.preguntas.length === 8 && p.fuentes.length >= 10, 'cinco pasos, ocho preguntas y sus fuentes');

@@ -320,7 +320,8 @@ export const PROTOCOLOS = [
     ],
   },
   {
-    id: 'descanso-guiado', seccion: 'sueno', titulo: 'Descanso guiado sin dormir', img: 'protocolo-descanso',
+    // (9/12/2026) también sale en Control del estrés (el mismo protocolo, con su misma racha): tambien
+    id: 'descanso-guiado', seccion: 'sueno', tambien: ['estres'], titulo: 'Descanso guiado sin dormir', img: 'protocolo-descanso',
     corto: '10-20 minutos tumbado, soltando el cuerpo',
     frase: 'Túmbate 10-20 minutos, suelta el aire despacio y recorre el cuerpo con la atención, soltando cada parte: te ayuda a bajar revoluciones, a recargar después de una mala noche y a volver a dormirte si te desvelas.',
     sello: 'prometedora', selloPor: 'La relajación y la atención plena mejoran algo el sueño en ensayos; este formato concreto se ha estudiado poco.',
@@ -343,6 +344,7 @@ export const PROTOCOLOS = [
       ['¿Cuánto tiempo?', 'Diez minutos ya sirven; veinte es una buena medida. Si te apetece, más.'],
       ['¿Puedo usar una grabación?', 'Sí, cualquier relajación guiada o escáner corporal en español que te guste. Lo que cuenta es la respiración lenta y soltar el cuerpo.'],
       ['¿Sustituye a la siesta?', 'Es una alternativa: descansas sin aturdirte y sin quitarte sueño de la noche. Muy útil si por la noche te cuesta dormirte.'],
+      ['¿Sirve para el estrés?', 'Sí, para bajar revoluciones en épocas de mucho lío: tumbarte 10-20 minutos soltando el aire despacio baja el pulso. Los ensayos de yoga nidra son pequeños, así que no se promete más.'],
       ['¿Cuándo se nota?', 'Muchas personas lo notan la primera vez; como cualquier habilidad, sale mejor con práctica.'],
     ],
     consulta: 'Consulta antes si relajarte con los ojos cerrados te trae recuerdos o sensaciones difíciles (por ejemplo, si has tenido ataques de pánico o un trauma): hazlo con los ojos abiertos o déjalo. Y si llevas tiempo durmiendo mal casi todas las noches, consúltalo: el insomnio tiene tratamiento.',
@@ -848,10 +850,52 @@ export const PROTOCOLOS = [
       ['Esperland y cols., Int J Circumpolar Health 2022', 'Efectos del agua fría voluntaria en la salud: estudios pequeños, sin conclusiones claras (revisión)', '10.1080/22423982.2022.2111789'],
     ],
   },
+  // (9/12/2026; aprobado por Pelayo el 9/12, «Te doy el visto bueno para publicar todo») Meditar cinco minutos (págs. 310-313
+  // del libro): cada día, al despertar o cuando te venga bien. Sin migración ni privacidad nueva
+  {
+    id: 'meditar', seccion: 'estres', titulo: 'Meditar cinco minutos', img: 'protocolo-meditar',
+    corto: 'Respira y vuelve cada vez que te vayas',
+    frase: 'Cinco minutos al día, sentado o en la cama al despertar, con la atención en la respiración. Te irás a otras cosas: darte cuenta y volver es el ejercicio.',
+    sello: 'prometedora', selloPor: 'Que meditar con regularidad baja el estrés y la ansiedad está bien estudiado; con solo cinco minutos al día, menos.',
+    recordatorio: { pregunta: '¿A qué hora te levantas?', defecto: '07:00', minutos: 0, nota: 'tus cinco minutos' },
+    // Sus ilustraciones: la pareja (en la cama, sentado) en el paso 1, la línea que se va y vuelve (paso 3) y las macetas que
+    // crecen (paso 5)
+    apoyo: {
+      pasos: { 0: [['protocolo-meditar-cama', 'En la cama · Al despertar'], ['protocolo-meditar-silla', 'Sentado · Si te duermes']], 2: 'protocolo-meditar-vuelve', 4: 'protocolo-meditar-semanas' },
+    },
+    pasos: [
+      'Al despertar, o cuando te venga bien, siéntate o quédate tumbado si no te vas a volver a dormir. Pon cinco minutos.',
+      'Respira por la nariz, despacio y sin forzar, y lleva la atención al aire que entra y sale.',
+      'Tu cabeza se irá a otras cosas: al día, a lo pendiente. Es normal. Cuando te des cuenta, vuelve a la respiración sin enfadarte: cada vuelta cuenta, ese es el ejercicio.',
+      'Si te entran ganas de dejarlo antes de tiempo, quédate hasta el final: aguantar esa inquietud también es parte del entrenamiento.',
+      'Hazlo cada día y márcalo aquí. Si te apetece, alarga a 10-15 minutos, que es lo que usan los estudios; se nota sobre todo a partir de unas ocho semanas.',
+    ],
+    porque: 'Meditar es entrenar la atención: notas lo que pasa en tu cuerpo (el pulso que se acelera, la tensión) sin reaccionar enseguida, y eso te deja elegir qué hacer. En ensayos, practicar con regularidad bajó la ansiedad, el estrés y el ánimo bajo. En uno, 13 minutos al día durante ocho semanas mejoraron el ánimo, la atención y la memoria frente a escuchar un pódcast; a las cuatro semanas aún no se notaba. Por eso lo importante es la constancia, no hacerlo perfecto.',
+    preguntas: [
+      ['¿Tengo que dejar la mente en blanco?', 'No: nadie lo consigue. Se trata de darte cuenta de que te has ido y volver.'],
+      ['¿Por qué al despertar?', 'Porque así no tienes que buscar el rato luego. Pero cualquier hora vale: lo que cuenta es hacerlo cada día.'],
+      ['¿Y si me duermo?', 'Siéntate en la cama o en una silla, con la espalda recta.'],
+      ['¿Cinco minutos sirven?', 'Son un buen comienzo. Los estudios usan 10-13 minutos y ven el efecto a las ocho semanas: si cinco te van bien, alarga poco a poco.'],
+      ['¿Es lo mismo que el suspiro o el descanso guiado?', 'No. El suspiro es para calmarte en el momento; el descanso guiado, para recargar tumbado; esto entrena la atención. Se pueden combinar.'],
+      ['¿Y si me pone más nervioso?', 'A una minoría le pasa, sobre todo al principio. Prueba con los ojos abiertos, más corto o empieza con unos suspiros. Si no mejora, déjalo y coméntalo con tu médico o tu psicólogo.'],
+      ['¿Con una aplicación o una grabación?', 'Sí, la que te guste, o con «Hazlo conmigo» de aquí.'],
+      ['¿Sustituye a mi tratamiento?', 'No. Si tomas medicación o vas a terapia, sigue con ellas.'],
+    ],
+    consulta: 'Consulta antes si tienes un trastorno de ansiedad o depresión que te cuesta llevar, has vivido un trauma reciente o has tenido alguna vez episodios psicóticos: meditar puede remover cosas, y conviene hacerlo acompañado.',
+    fuentes: [
+      ['Basso y cols., Behav Brain Res 2019', '13 minutos al día de meditación guiada mejoraron el ánimo, la atención y la memoria a las 8 semanas, no a las 4, frente a escuchar un pódcast (ensayo)', '10.1016/j.bbr.2018.08.023'],
+      ['Huberty y cols., JMIR Mhealth Uhealth 2019', '10 minutos al día con una aplicación de meditación durante 8 semanas bajaron el estrés (ensayo, 88 universitarios)', '10.2196/14273'],
+      ['Goyal y cols., JAMA Intern Med 2014', 'Meditación y estrés: menos ansiedad, depresión y dolor (metaanálisis, 47 ensayos)', '10.1001/jamainternmed.2013.13018'],
+      ['Hoge y cols., JAMA Psychiatry 2023', 'Ocho semanas de atención plena igualaron al escitalopram en trastornos de ansiedad (ensayo, 276 personas)', '10.1001/jamapsychiatry.2022.3679'],
+      ['Farias y cols., Acta Psychiatr Scand 2020', 'Efectos no deseados de la meditación, sobre todo ansiedad: alrededor del 4 % en ensayos (revisión de 83 estudios)', '10.1111/acps.13225'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
 export const protocolosDe = (seccion, lista = PROTOCOLOS) => lista.filter((p) => p.seccion === seccion);
+// (9/12/2026) los de otra sección que también salen en esta (el descanso guiado, también en Control del estrés)
+export const protocolosTambien = (seccion, lista = PROTOCOLOS) => lista.filter((p) => p.seccion !== seccion && (p.tambien || []).includes(seccion));
 export const hayProtocolos = (lista = PROTOCOLOS) => lista.length > 0;
 export function resumenSeccion(seccion, lista = PROTOCOLOS) {
   const n = protocolosDe(seccion, lista).length;
@@ -991,6 +1035,15 @@ export function consejoFrio(seg, total) {
 export const textoRatoFrio = (s) => (s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${s} s`);
 // Si ese día ya hay una sesión de fuerza hecha (lo lee datos/api-protocolos.js con el protocolo activado)
 export const AVISO_FRIO_FUERZA = 'Hoy ya has entrenado fuerza: el frío, mejor otro día o antes de tu próxima sesión.';
+// (9/12/2026) «Hazlo conmigo» de «Meditar cinco minutos»: 5 o 10 minutos, con tres avisos suaves por el camino (a un cuarto, a
+// la mitad y a tres cuartos) y lo que dice al empezar y al acabar
+export const DURACIONES_MEDITAR = [[300, '5 min'], [600, '10 min']];
+export const AVISOS_MEDITAR = ['Si te has ido, vuelve a la respiración', 'Nota el aire que entra y sale', 'Cada vuelta cuenta: vuelve sin enfadarte'];
+export function avisoMeditar(seg, total) {
+  if (seg >= total) return 'Hecho. Abre los ojos despacio';
+  const i = Math.floor((seg / total) * 4);
+  return i < 1 ? 'Lleva la atención a la respiración' : AVISOS_MEDITAR[i - 1];
+}
 // (128) El cardio: los tres tipos de sesión, sus minutos de partida y cuántos cuenta en la semana base (la intensa, doble)
 export const TIPOS_CARDIO = [['suave', 'Suave', 'Frases enteras', 40], ['media', 'Media', 'Frases cortas', 25], ['intensa', 'Intensa', 'Palabras sueltas', 30]];
 // (117) ¿ese día estaba en pausa?
@@ -1353,6 +1406,7 @@ const EXTRA = {
   movilidad: { momento: 'tras', dura: '10 minutos', cifra: ['5 min', 'A la semana por zona: lo mínimo con lo que se vio más recorrido.', 'Thomas 2018, 23 estudios'] },
   suspiro: { momento: 'ahora', dura: '30 segundos (o 5 minutos al día)', cifra: ['5 min', 'Cinco minutos al día de suspiros durante un mes mejoraron el ánimo más que cinco minutos de meditación.', 'Balban 2023'] },
   // (9/12/2026) el segundo de Control del estrés
+  meditar: { momento: 'manana', dura: '5 minutos (o 10)', cifra: ['8 semanas', 'Trece minutos al día de meditación mejoraron el ánimo, la atención y la memoria a las ocho semanas; a las cuatro, aún no.', 'Basso 2019'] },
   frio: { momento: 'manana', dura: '30 segundos a 3 minutos', cifra: ['29 %', 'Un mes de 30 a 90 segundos de agua fría al final de la ducha: un 29 % menos de bajas en el trabajo, aunque no menos días enfermo.', 'Buijze 2016'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
@@ -1397,7 +1451,8 @@ export function rachaTodos(datos, hoy, lista = PROTOCOLOS) {
 // (117) el año de una fuente y su tipo (revisión, consenso o estudio), de su cita y de lo que dice
 export const anioFuente = (cita) => (/\b(19|20)\d{2}\b/.exec(cita) || [''])[0];
 // (2/12/2026) El enlace de una fuente: su DOI o, si no tiene (pmid:NNN), su ficha de PubMed
-export const enlaceFuente = (id) => (/^pmid:\d+$/.test(id) ? `https://pubmed.ncbi.nlm.nih.gov/${id.slice(5)}/` : `https://doi.org/${id}`);
+// (9/12/2026) o una dirección web (la ficha de los NIH, que no está en PubMed)
+export const enlaceFuente = (id) => (/^pmid:\d+$/.test(id) ? `https://pubmed.ncbi.nlm.nih.gov/${id.slice(5)}/` : /^https:\/\//.test(id) ? id : `https://doi.org/${id}`);
 export const tipoFuente = (cita, que) => (/revisi|cochrane|metaan/i.test(`${cita} ${que}`) ? 'revision' : /recomendaci|consenso/i.test(`${cita} ${que}`) ? 'consenso' : 'estudio');
 export const TIPOS_FUENTE = { revision: ['Revisión', 'documento'], consenso: ['Consenso', 'equipo'], estudio: ['Estudio', 'enfoque'] };
 // (108) las cifras de un paso, sueltas para ponerlas en negrita: «Unos 5-10 minutos» → ['Unos ', ['5-10 minutos'], '']

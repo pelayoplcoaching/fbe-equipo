@@ -28,9 +28,10 @@ import { HojaCardio } from './HojaCardio.jsx';
 import { MovilidadGuiada } from './MovilidadGuiada.jsx';
 import { RespiracionGuiada } from './RespiracionGuiada.jsx';
 import { FrioGuiado } from './FrioGuiado.jsx';
+import { MeditacionGuiada } from './MeditacionGuiada.jsx';
 import { EntradaEstres } from './EstresEntrada.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
-import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
+import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocolosTambien, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
   proximoAviso, textoProximo, atajosHora, textoCompartir, resumenSemana, siguienteProtocolo, primerProtocolo, protocolosVistos, apuntarVisto,
   avisoRecordatorios, llenoDe, textoAviso, textoPausa, PAUSAS, DIAS_LETRA, DIAS_LARGOS, diaIso, fechaCorta, buscarProtocolos, diaFlojo, logrosDe, logrosNuevos,
@@ -373,11 +374,18 @@ function Seccion({ sec, datos, salud = false, alAbrir, alIr = null, alVolver }) 
         );
         // (8/12/2026) Movimiento y entrenamiento: su entrada (no es un protocolo), con sus protocolos justo después de «Tu semana base»
         // (8/12/2026) Control del estrés: su entrada (tu balancín), con su protocolo justo después
+        // (9/12/2026) y los de otra sección que también sirven aquí (el descanso guiado, de Sueño), que se abren en la suya
         if (sec.id === 'estres') {
+          const tambien = protocolosTambien(sec.id);
           return (
             <EntradaEstres alIr={alIr}>
               {lista.length > 0 && <h2 class="etq prot-h-bloque estr-h-protocolos">Protocolos para activar</h2>}
               {protocolos}
+              {tambien.length > 0 && <h2 class="etq prot-h-bloque estr-h-tambien">De Sueño, también para el estrés</h2>}
+              {tambien.length > 0 && <ul class="prot-lista prot-lista-larga estr-tambien">{tambien.map((x, i) => (
+                <TarjetaProtocolo key={x.id} p={x} i={lista.length + i} datos={datos} vistos={vistos} compacta alAbrir={() => alIr?.({ seccion: x.seccion, protocolo: x.id })}
+                  alActivar={datos.datos && !lleno && !activosIds.has(x.id) ? () => setHoja(x) : null} />
+              ))}</ul>}
             </EntradaEstres>
           );
         }
@@ -805,6 +813,8 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
         {/* (9/12/2026) el agua fría, guiada (de 30 s a 3 min); si hoy ya ha entrenado fuerza, el aviso */}
         {p.id === 'frio' && datos.datos?.fuerzaHoy && <p class="prot-frio-aviso peq" role="note"><Icono n="alerta" style={ico(16)} /> {AVISO_FRIO_FUERZA}</p>}
         {p.id === 'frio' && <button type="button" class="btn btn-primario prot-frio-b" onClick={() => setHoja('frio')}><Icono n="play" /> Hazlo conmigo · agua fría</button>}
+        {/* (9/12/2026) la meditación, guiada (5 o 10 minutos) */}
+        {p.id === 'meditar' && <button type="button" class="btn btn-primario prot-md-b" onClick={() => setHoja('meditar')}><Icono n="play" /> Hazlo conmigo · cinco minutos</button>}
       </section>
       <section class="pila-s prot-parte prot-parte-porque">
         <h2 class="etq prot-h" id="prot-porque" tabIndex={-1}><Icono n="enfoque" style={ico(16, 'morado')} /> Por qué funciona</h2>
@@ -892,6 +902,7 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       {hoja?.cardio && <HojaCardio fecha={hoja.cardio} hoy={hoy} actual={(datos.datos?.hechos || []).find((h) => h.protocolo === p.id && h.fecha === hoja.cardio && !h.plan && h.tipo) || null}
         alCerrar={() => setHoja(null)} alGuardar={(tipo, min) => guardarCardio(hoja.cardio, tipo, min)} />}
       {hoja?.sp && <RespiracionGuiada modo={hoja.sp} puedeMarcar={hoja.sp === 'cinco' && st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
+      {hoja === 'meditar' && <MeditacionGuiada puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja === 'frio' && <FrioGuiado puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja === 'guia' && <MovilidadGuiada puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja?.zoom && (

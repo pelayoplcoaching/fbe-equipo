@@ -36,7 +36,18 @@ export const MUEVE = [
     ir: [['protocolo', 'suspiro', 'El suspiro que calma']] },
 ];
 
-// Lo que sabemos del estrés: seis tarjetas que se abren, con su sello y su fuente
+// (9/12/2026) Tu día en dos tiempos (lo del cortisol, págs. 314-325 del libro, como bloque de la entrada y no como protocolo):
+// por la mañana, enciende; por la noche, apaga. Cada tarjeta lleva a los protocolos que ya existen
+export const DIA_DOS_TIEMPOS = [
+  { id: 'manana', titulo: 'Por la mañana, enciende', img: 'estres-manana', icono: 'sol',
+    texto: 'Luz de día nada más levantarte, moverte, el café en su hora y, si te apetece, un poco de agua fría: el cortisol sube y te pone en marcha.',
+    ir: [['protocolo', 'luz-manana', 'Luz natural por la mañana'], ['protocolo', 'caminar', 'Caminar cada día'], ['protocolo', 'cafe-cierre', 'Café con hora de cierre'], ['protocolo', 'frio', 'Agua fría a propósito']] },
+  { id: 'noche', titulo: 'Por la noche, apaga', img: 'estres-noche', icono: 'luna',
+    texto: 'Luz baja, una ducha caliente, las pantallas fuera y, si vas cargado, unos suspiros o el descanso guiado: el cortisol baja y el cuerpo se prepara para dormir.',
+    ir: [['protocolo', 'luz-baja', 'Luz baja por la noche'], ['protocolo', 'fresco', 'Fresco para dormir'], ['protocolo', 'movil-fuera', 'El móvil, fuera del dormitorio'], ['protocolo', 'suspiro', 'El suspiro que calma'], ['protocolo', 'descanso-guiado', 'Descanso guiado sin dormir']] },
+];
+
+// Lo que sabemos del estrés: siete tarjetas que se abren, con su sello y su fuente
 export const SABEMOS = [
   { id: 'rato', titulo: 'Un rato, sí; semanas, no', img: 'estres-rato', icono: 'reloj', sello: 'solida',
     texto: 'El estrés de unas horas es útil. El que dura semanas y te quita el sueño pasa factura: con estrés en el trabajo, un 23 % más de infarto.',
@@ -58,9 +69,14 @@ export const SABEMOS = [
     texto: 'La actividad física baja la ansiedad y el malestar con un efecto medio, en gente sana y en gente con enfermedades.',
     fuentes: [['Singh y cols., Br J Sports Med 2023', 'Actividad física, depresión, ansiedad y malestar (97 revisiones, 128.119 personas)', '10.1136/bjsports-2022-106195']],
     ir: [['seccion', 'movimiento', 'Movimiento y entrenamiento']] },
+  // (9/12/2026) lo del cortisol (págs. 314-325)
+  { id: 'cortisol', titulo: 'El cortisol tiene horario', img: 'estres-cortisol', icono: 'reloj', sello: 'prometedora',
+    texto: 'Sube al despertar y te pone en marcha (la luz fuerte de la mañana lo sube más de un 50 %), y baja a lo largo del día. Una curva plana, con poco por la mañana y mucho por la noche, se asocia con peor salud física y mental. Son estudios de observación: no prueban que subirlo por la mañana te proteja.',
+    fuentes: [['Adam y cols., Psychoneuroendocrinology 2017', 'Una curva del cortisol más plana se asocia con peor salud (metaanálisis de 80 estudios de observación)', '10.1016/j.psyneuen.2017.05.018'],
+      ['Leproult y cols., J Clin Endocrinol Metab 2001', 'La luz fuerte por la mañana subió el cortisol más de un 50 % (8 personas)', '10.1210/jcem.86.1.7102']] },
 ];
 
-// Dichos revisados: [dicho, veredicto, por qué, fuente | null]
+// Dichos revisados: [dicho, veredicto, por qué, fuente | lista de fuentes | null]
 export const VEREDICTOS_DICHO = { cambia: ['Cambia', 'alerta'], nobasta: ['No basta', 'aviso'], matiz: ['Con matiz', 'aviso'] };
 export const DICHOS = [
   ['«Respira hondo»', 'cambia', 'Coger aire acelera; lo que frena es soltarlo despacio.', null],
@@ -69,7 +85,14 @@ export const DICHOS = [
   ['«Esto también pasará»', 'matiz', 'Es verdad, pero en ese momento no ayuda.', null],
   ['«Respira en una bolsa»', 'cambia', 'Ya no se aconseja: puede bajar el oxígeno.', ['Callaham, Ann Emerg Med 1989', 'Riesgos de respirar en una bolsa de papel', 'pmid:2499228']],
   ['«La respiración en caja»', 'matiz', 'También calma; en un ensayo de un mes, el suspiro mejoró algo más el ánimo.', ['Balban y cols., Cell Rep Med 2023', 'Cinco minutos al día durante un mes: suspiro, caja, hiperventilación y meditación', '10.1016/j.xcrm.2022.100895']],
+  // (9/12/2026) los tres de lo del cortisol (págs. 314-325)
+  ['«El cortisol es la hormona del estrés: cuanto menos, mejor»', 'matiz', 'Por la mañana tiene que subir: es lo que te despierta. Lo que pasa factura es que esté alto por la noche, semana tras semana.', ['Adam y cols., Psychoneuroendocrinology 2017', 'La curva del cortisol a lo largo del día y la salud (metaanálisis)', '10.1016/j.psyneuen.2017.05.018']],
+  ['«Regaliz o pomelo por la mañana para activarte»', 'cambia', 'El regaliz de verdad (con glicirricina) sube la tensión y baja el potasio incluso a dosis moderadas; el pomelo cambia cómo tu cuerpo procesa muchos fármacos, como algunas estatinas o pastillas de la tensión. No se usan para eso.',
+    [['Penninkilampi y cols., J Hum Hypertens 2017', 'Regaliz, tensión y potasio (metaanálisis de 18 estudios)', '10.1038/jhh.2017.45'], ['Bailey y cols., CMAJ 2013', 'Pomelo e interacciones con fármacos (revisión)', '10.1503/cmaj.120951']]],
+  ['«Entrenar por la tarde te quita el sueño»', 'matiz', 'No: solo lo muy intenso que acaba menos de una hora antes de acostarte puede retrasarlo. Mejor entrenar tarde que no entrenar.', ['Stutz y cols., Sports Med 2019', 'Entrenar por la tarde y el sueño (metaanálisis)', 'pmid:30374942']],
 ];
+// Las fuentes de un dicho, siempre como lista
+export const fuentesDicho = (f) => (!f ? [] : Array.isArray(f[0]) ? f : [f]);
 
 // Cuándo pedir ayuda (al final de la entrada y en el punto «Pánico» del balancín)
 export const AYUDA = {
@@ -85,6 +108,9 @@ export const PREGUNTAS_ESTRES = [
   ['¿Me sirve entrenar?', 'Sí: moverte es de lo que más baja la ansiedad y el malestar. Mira la sección de Movimiento.'],
   ['¿Y la manzanilla o la tila?', 'Hay poca prueba en personas. Si te gustan y te sientan bien, adelante, pero no esperes que te calmen como el suspiro.'],
   ['¿Y la medicación para la ansiedad?', 'Eso es cosa de tu médico. La app no la toca: si la tomas, sigue con ella.'],
+  // (9/12/2026) los suplementos para el estrés (págs. 326-336), como pregunta y no como protocolo. ir: [tipo, id, texto]
+  ['¿Y los suplementos para el estrés (ashwagandha, rodiola, teanina…)?', 'Ninguno tiene pruebas sólidas. La ashwagandha es la más estudiada: baja algo el estrés en ensayos pequeños y cortos, pero hay casos de daño de hígado, puede alterar el tiroides y no se aconseja en el embarazo ni si tomas medicación para el tiroides, la tensión o el azúcar. La teanina puede ayudar un poco en momentos de estrés; la rodiola y la fosfatidilserina, menos aún. Antes que nada, lo de esta sección: dormir, moverte, respirar. Si aun así quieres probar uno: uno solo, unas semanas, de una marca con control de calidad y comentándolo con tu médico si tomas medicación.',
+    ['protocolo', 'suplementos-sueno', 'Cómo probar uno: «Suplementos para dormir, uno a uno»']],
 ];
 
 export const FUENTES_ESTRES = [
@@ -98,4 +124,16 @@ export const FUENTES_ESTRES = [
   ['Singh y cols., Br J Sports Med 2023', 'Actividad física, depresión, ansiedad y malestar (97 revisiones)', '10.1136/bjsports-2022-106195'],
   ['Hatzigeorgiadis y cols., Perspect Psychol Sci 2011', 'Hablarte a ti mismo y rendimiento en el deporte (32 estudios)', '10.1177/1745691611413136'],
   ['Callaham, Ann Emerg Med 1989', 'Riesgos de respirar en una bolsa de papel', 'pmid:2499228'],
+  // (9/12/2026) lo del cortisol y los suplementos
+  ['Adam y cols., Psychoneuroendocrinology 2017', 'La curva del cortisol a lo largo del día y la salud (metaanálisis de 80 estudios)', '10.1016/j.psyneuen.2017.05.018'],
+  ['Leproult y cols., J Clin Endocrinol Metab 2001', 'La luz fuerte por la mañana sube el cortisol más de un 50 % (8 personas)', '10.1210/jcem.86.1.7102'],
+  ['Penninkilampi y cols., J Hum Hypertens 2017', 'Regaliz, tensión y potasio (metaanálisis de 18 estudios)', '10.1038/jhh.2017.45'],
+  ['Bailey y cols., CMAJ 2013', 'Pomelo e interacciones con fármacos (revisión)', '10.1503/cmaj.120951'],
+  ['Stutz y cols., Sports Med 2019', 'Entrenar por la tarde y el sueño (metaanálisis)', 'pmid:30374942'],
+  ['Akhgarjand y cols., Phytother Res 2022', 'Ashwagandha, estrés y ansiedad (metaanálisis de 12 ensayos, certeza baja)', '10.1002/ptr.7598'],
+  ['Björnsson y cols., Liver Int 2020', 'Daño de hígado por ashwagandha (serie de casos)', '10.1111/liv.14393'],
+  ['Philips y cols., Hepatol Commun 2023', 'Daño de hígado por ashwagandha, con fallo hepático en quien ya tenía enfermedad del hígado (serie de casos y revisión)', '10.1097/HC9.0000000000000270'],
+  ['Williams y cols., Plant Foods Hum Nutr 2020', 'Teanina, estrés y ansiedad (revisión de 9 ensayos pequeños)', '10.1007/s11130-019-00771-5'],
+  ['Ishaque y cols., BMC Complement Altern Med 2012', 'Rodiola y fatiga: resultados contradictorios (revisión)', '10.1186/1472-6882-12-70'],
+  ['NIH, Office of Dietary Supplements', 'Ficha de la ashwagandha: hígado, tiroides, interacciones, embarazo y lactancia', 'https://ods.od.nih.gov/factsheets/Ashwagandha-Consumer/'],
 ];

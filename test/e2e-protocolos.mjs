@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,2 protocolos,4 protocolos,Pronto,Pronto'
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,3 protocolos,4 protocolos,Pronto,Pronto'
       && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 4 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 2,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (dos) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (tres) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -369,9 +369,17 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const est = p.locator('.estr-entrada');
     await est.waitFor();
     check(await est.locator('.estr-escala li').count() === 7 && await est.locator('.estr-punto').count() === 6 && await est.locator('.estr-mueve-t').count() === 4 && await est.locator('.estr-mueve-t img').count() === 4
-      && await est.locator('.estr-sabe').count() === 6 && await est.locator('.estr-sabe img').count() === 6 && await est.locator('.estr-dicho').count() === 6 && await est.locator('.prot-duda').count() === 5
+      && await est.locator('.estr-sabe').count() === 7 && await est.locator('.estr-sabe img').count() === 7 && await est.locator('.estr-dicho').count() === 9 && await est.locator('.estr-dicho a').count() === 7
+      && await est.locator('.estr-dia-t').count() === 2 && await est.locator('.estr-dia-t img').count() === 2 && await est.locator('.prot-dudas > .prot-duda').count() === 6
       && await est.locator('.estr-ayuda a[href="tel:112"]').count() === 1 && await est.locator('.estr-ayuda a[href="tel:024"]').count() === 1,
-      '(8/12) Control del estrés: su entrada, con el balancín (siete puntos, se eligen seis), qué lo mueve, lo que sabemos, los dichos, sus preguntas y cuándo pedir ayuda (112 y 024)');
+      '(8/12, 9/12) Control del estrés: su entrada, con el balancín (siete puntos, se eligen seis), qué lo mueve, tu día en dos tiempos, lo que sabemos (siete), los dichos (nueve), sus preguntas (seis) y cuándo pedir ayuda (112 y 024)');
+    // (9/12/2026) los tres protocolos de la sección y, debajo, el descanso guiado (de Sueño)
+    check(await est.locator('.estr-tambien .prot-tarjeta[data-protocolo="descanso-guiado"]').count() === 1 && /De Sueño, también para el estrés/.test(await est.textContent())
+      && await est.locator('.prot-tarjeta[data-protocolo="meditar"]').count() === 1, '(9/12) en la sección, el 19 (meditar) y el descanso guiado, «De Sueño, también para el estrés»');
+    await est.locator('.prot-duda', { hasText: 'suplementos para el estrés' }).locator('summary').click();
+    check(/hígado/.test(await est.locator('.prot-duda', { hasText: 'suplementos para el estrés' }).textContent()) && await est.locator('.estr-duda-ir').count() === 1,
+      '(9/12) la pregunta de los suplementos: el aviso del hígado y el enlace a cómo probar uno');
+    await revisar('tu día en dos tiempos y el descanso guiado en Estrés');
     await est.locator('.estr-punto[data-p="leve"]').click();
     check(await est.locator('.estr-punto[data-p="leve"]').getAttribute('aria-checked') === 'true' && /Uno o dos suspiros/.test(await est.locator('.estr-dice').textContent())
       && await est.locator('.estr-balancin[data-punto="leve"]').count() === 1, 'al tocar «Estrés leve», el balancín se inclina y propone el suspiro');
@@ -426,6 +434,25 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       'al salir antes de 30 s: «la próxima, un poco más», las veces que se quedó y sin marcar');
     await hojaFr.getByRole('button', { name: 'Cerrar' }).last().click();
     await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    // (9/12/2026) el 19, «Meditar cinco minutos», con su «Hazlo conmigo» de 5 o 10 minutos
+    await p.locator('.prot-tarjeta[data-protocolo="meditar"]').click();
+    await p.getByRole('heading', { name: 'Meditar cinco minutos', level: 1 }).waitFor();
+    check(/prometedora/i.test(await fichaM.locator('.prot-sello').textContent()) && await fichaM.locator('.prot-pasos > li').count() === 5 && await fichaM.locator('.prot-duda').count() === 8
+      && await fichaM.locator('.prot-pasos img').count() === 4 && await fichaM.locator('.prot-md-b').count() === 1 && /Por la mañana/.test(await fichaM.locator('.prot-chips-ficha').textContent()),
+      '(9/12) el 19, «Meditar cinco minutos»: sello prometedora, por la mañana, 5 pasos (con la pareja y dos ilustraciones), 8 preguntas y «Hazlo conmigo»');
+    await revisar('la ficha de meditar');
+    await fichaM.locator('.prot-md-b').click();
+    const hojaMd = p.getByRole('dialog', { name: 'Meditar, conmigo' });
+    await hojaMd.waitFor();
+    check(await hojaMd.locator('.prot-md-rato').count() === 2 && await hojaMd.locator('.prot-md-rato[aria-checked="true"]').textContent() === '5 min', '«Hazlo conmigo»: 5 o 10 minutos, con 5 de partida');
+    await hojaMd.getByRole('button', { name: 'Empezar' }).click();
+    await hojaMd.locator('.prot-md-cuenta').waitFor();
+    check(/[45]:\d\d/.test(await hojaMd.locator('.prot-md-cuenta').textContent()) && /atención a la respiración/.test(await hojaMd.locator('.prot-md-que').textContent()), 'en marcha: la cuenta atrás y «Lleva la atención a la respiración»');
+    await revisar('meditar guiado, en marcha');
+    await hojaMd.getByRole('button', { name: 'Terminar' }).click();
+    check(/mañana, un poco más/.test(await hojaMd.textContent()) && await hojaMd.getByRole('button', { name: 'Marcar hecho hoy' }).count() === 0, 'al terminar enseguida: «mañana, un poco más» y sin marcar');
+    await hojaMd.getByRole('button', { name: 'Cerrar' }).last().click();
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
 
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
@@ -444,9 +471,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 18 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+    check(await hojaRec.locator('.prot-coach-op').count() === 19 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
       && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
-      '(23) recomendar: los dieciocho protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
+      '(23) recomendar: los diecinueve protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');
     await hojaRec.locator('.prot-coach-op:not(:disabled)', { hasText: 'Luz de día por la tarde' }).click();
     check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');

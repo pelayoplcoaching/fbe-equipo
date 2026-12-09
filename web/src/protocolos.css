@@ -943,3 +943,28 @@
 @media (prefers-reduced-motion: no-preference) {
   .prot-frio-rato:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
 }
+/* (9/12/2026) Lo que queda de Control del estrés: «Tu día en dos tiempos» de la entrada, el descanso guiado (de Sueño) en la
+   sección y el «Hazlo conmigo» de «Meditar cinco minutos». Nada se mueve solo con «reducir movimiento» */
+.estr-dia:not(#n) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
+.estr-dia-t:not(#n) { display: grid; align-content: start; gap: var(--esp-4); padding: var(--esp-8); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja); }
+.estr-dia-img:not(#n) { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--r-4); overflow: hidden; background: var(--acento-a12); color: var(--morado); }
+.estr-dia-t:not(#n)[data-d="manana"] .estr-dia-img { color: var(--oro); }
+.estr-duda-ir:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); text-align: left; }
+.prot-md-b:not(#n), .prot-md-pausa:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-md-b:not(#n) { justify-self: start; }
+.prot-md:not(#n) { display: grid; justify-items: center; gap: var(--esp-12); text-align: center; }
+.prot-md:not(#n)[data-fase="listo"] { justify-items: stretch; text-align: left; }
+.prot-md-elige:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.prot-md-rato:not(#n) { padding: var(--esp-8) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
+.prot-md-rato:not(#n)[aria-checked="true"] { border-color: var(--morado); background: var(--acento-a12); box-shadow: 0 0 0 var(--filo-fino) var(--morado); }
+.prot-md-rato:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+.prot-md-aro:not(#n) { display: grid; place-items: center; width: calc(var(--esp-48) * 3); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--morado) calc(var(--f, 0) * 1turn), var(--hoja-3) 0); }
+.prot-md-dentro:not(#n) { display: grid; place-items: center; width: calc(100% - var(--esp-16)); aspect-ratio: 1; border-radius: 50%; background: var(--hoja); }
+.prot-md-cuenta:not(#n) { font-size: var(--cifra-l); font-weight: var(--cifra-peso); line-height: var(--cifra-lh); color: var(--tinta); }
+.prot-md-que:not(#n) { font-size: var(--letra-18); }
+.prot-md-botones:not(#n) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--esp-12); }
+.prot-md-sello:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); border-radius: 50%; background: var(--tinta-3); color: var(--hoja); }
+.prot-md-sello:not(#n)[data-ok] { background: var(--ok); }
+@media (prefers-reduced-motion: no-preference) {
+  .prot-md-rato:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
+}
