@@ -9,9 +9,7 @@ export const NOVEDADES = {
   '0.311': {
     // (10/12/2026: nutrición, tanda 5, para el coach. «Nutrición del equipo», la semana de un vistazo, contestar a la foto
     // de un plato, traer el menú de otro atleta y crear una receta pegando su texto. Sin migraciones)
-    atleta: [
-      'Cuando subes la foto de un plato, tu coach puede contestarte de un toque: te llega por el chat.',
-    ],
+    atleta: [],
     coach: [
       '«Nutrición del equipo» (en Atletas, «Más»): quién no tiene plan, quién pide un cambio, quién apunta poco y quién no se pesa.',
       'En el menú de cada atleta: «La semana, de un vistazo», contestar a la foto de un plato y «Traer el menú de otro atleta», ajustado a sus kcal.',
