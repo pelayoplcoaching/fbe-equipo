@@ -6,6 +6,31 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.311': {
+    // (10/12/2026: nutrición, tanda 5, para el coach. «Nutrición del equipo», la semana de un vistazo, contestar a la foto
+    // de un plato, traer el menú de otro atleta y crear una receta pegando su texto. Sin migraciones)
+    atleta: [
+      'Cuando subes la foto de un plato, tu coach puede contestarte de un toque: te llega por el chat.',
+    ],
+    coach: [
+      '«Nutrición del equipo» (en Atletas, «Más»): quién no tiene plan, quién pide un cambio, quién apunta poco y quién no se pesa.',
+      'En el menú de cada atleta: «La semana, de un vistazo», contestar a la foto de un plato y «Traer el menú de otro atleta», ajustado a sus kcal.',
+      'En «Nueva receta», pega el texto de la receta y se rellenan los campos.',
+    ],
+  },
+  '0.310': {
+    // (10/12/2026: nutrición, tanda 2, la compra y la cocina. La lista de la compra por días y para la casa, con lo que
+    // siempre hay y lo añadido a mano; «Tu tarde de táper»; la semana en papel o PDF; y cocinar para más de uno. Lo que
+    // elige el atleta se guarda en su móvil. Sin migraciones)
+    atleta: [
+      'La lista de la compra: elige los días y para cuántos compras, quita lo que siempre tienes en casa, añade cosas a mano y compártela.',
+      '«Tarde de táper»: lo que conviene dejar hecho de una vez con tu menú, empezando por lo que más tarda.',
+      'Tu semana «En papel o PDF», para la nevera o para quien cocina; y en la receta, «Las demás son para otros de casa».',
+    ],
+    coach: [
+      'La compra y la cocina: lista por días y para la casa, «Tarde de táper» y la semana en papel o PDF (también desde el menú de cada atleta).',
+    ],
+  },
   '0.309': {
     // (9/12/2026: nutrición, tanda 4, FBE Esencial. Visto bueno de Pelayo a las tandas el 9/12. «Tus alimentos», la propuesta
     // de menú con el recetario del equipo, la pausa de dieta —regla R17— y «Días de más», encendido. Sin migraciones: lo
