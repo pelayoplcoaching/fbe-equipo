@@ -11,13 +11,13 @@ export const NOVEDADES = {
     // tandas 0 y 1: las fotos del recetario por partes, las dietas, el menú que apunta solo, «Cámbiamela», «Lo que sueles
     // poner» y «No como…». Pelayo, 9/12, 17:13: «puedes publicar en novedades todo lo que consideres»)
     atleta: [
-      'Protocolos ya está completo: 29 hábitos en seis bloques (sueño, luz, estrés, movimiento, alimentación y concentración), con recordatorio y varios guiados.',
+      'Protocolos ya está completo: 29 hábitos de sueño, luz, estrés, movimiento, alimentación y concentración, con recordatorio.',
       'En Comidas, «Usar lo de tu menú» apunta el día con lo que has marcado como comido, y cada comida se puede cambiar por otra parecida.',
       'El recetario se filtra por dieta, oculta lo que no comes y sus fotos llegan antes.',
     ],
     coach: [
       'Protocolos, completo: seis bloques y 29 protocolos; en la ficha de cada atleta ves los que tiene activos.',
-      'Nutrición: el atleta apunta el día con su menú, cambia una comida por otra parecida de su recetario y filtra el recetario del equipo por dieta.',
+      'Nutrición: el atleta apunta el día con su menú, cambia una comida por otra parecida y filtra el recetario por dieta.',
     ],
   },
   '0.306': {
