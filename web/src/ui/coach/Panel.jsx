@@ -29,6 +29,10 @@ import { CorredoresPanel } from './CarreraCoach.jsx';
 import { EsencialPanel } from './EsencialPanel.jsx';
 import { HojaAltasEsencial } from './EsencialAltas.jsx';
 import { mensajeInvitacion } from '../../logica/esencial-altas.js';
+import { perezoso } from '../perezoso.jsx';
+
+// (nutrición, tanda 5) «Nutrición del equipo», en su propio trozo: se pide al abrirla
+const HojaNutricionEquipo = perezoso(() => import('./NutricionEquipo.jsx'), 'HojaNutricionEquipo', { mientras: null });
 import { esPorSuCuenta, diasInvitacion } from '../../logica/esencial.js';
 import { TITULO_COLUMNA, ORDENES, AGRUPAR, CONTADORES, NOMBRE_MARCA, FILTROS_VACIOS, limpiarFiltros, cumpleEstado, cumpleFiltros, coincide, contar, ordenar, agrupar, dirInicial,
   etiquetasUsadas, etiquetasDe, fijado as fijadoDe, sinLeerDe, textoFiltros, conEtiqueta, proximaDe, TEXTO_PROXIMA_CORTO, checkinAlDia, diasSinEntrenar,
@@ -465,6 +469,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
         alCambio={() => res.recargar(true)} />}
       {hoja === 'avisos' && <HojaUmbrales umbrales={aj.umbrales} alCambiar={(u) => ponerAjustes({ umbrales: u })} alCerrar={() => setHoja(null)} />}
       {hoja === 'tarjeta' && <HojaTarjeta tarjeta={aj.tarjeta} alCambiar={(t) => ponerAjustes({ tarjeta: t })} alCerrar={() => setHoja(null)} />}
+      {hoja === 'nutri' && <HojaNutricionEquipo filas={datos || []} abrir={abrir} alCerrar={() => setHoja(null)} />}
       {hoja === 'mas' && (
         <Hoja titulo="Más de la lista" alCerrar={() => setHoja(null)} ancho={460}>
           <div class="pila-s">
@@ -472,6 +477,8 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
             {estrecha && <button type="button" class="btn" onClick={() => setHoja('tarjeta')}><Icono n="vista" /> Datos de las tarjetas</button>}
             <button type="button" class="btn" onClick={() => setHoja('vistas')}><Icono n="guardar" /> Tus vistas</button>
             {!muyEstrecha && <button type="button" class="btn" aria-pressed={aj.lateral ? 'true' : 'false'} onClick={() => { setHoja(null); ponerAjustes({ lateral: !aj.lateral }); }}><Icono n="vista" /> Panel al lado</button>}
+            {/* (9/12/2026, nutrición, tanda 5) la nutrición de todos, en una pantalla */}
+            <button type="button" class="btn" data-nutri-equipo-abrir="" onClick={() => setHoja('nutri')}><Icono n="nutricion" /> Nutrición del equipo</button>
             <button type="button" class="btn" onClick={() => setHoja('avisos')}><Icono n="alerta" /> Tus avisos</button>
             {usadas.length > 0 && <button type="button" class="btn" onClick={() => setHoja('colores')}><Icono n="paleta" /> Colores de tus etiquetas</button>}
             <button type="button" class="btn" onClick={() => { setHoja(null); exportar(); }}><Icono n="descargar" /> Exportar la lista</button>

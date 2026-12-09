@@ -400,6 +400,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
         </section>
       )}
       </Reserva>
+      {esCoach && entradas.length > 0 && <CalidadSemana entradas={entradas} recetas={recetario.recetas} />}
       <div class="fila-envolver">
         <button class="btn" onClick={() => setHoja('rellenar')} disabled={menu.cargando && !menu.datos}><Icono n="mas" /> Rellenar la semana</button>
         <button class="btn" onClick={() => setHoja('compra')} disabled={!entradas.length}><Icono n="carrito" /> Lista de la compra</button>
@@ -421,7 +422,8 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
       {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} esCoach={esCoach} alCerrar={() => setHoja(null)} />}
       {hoja === 'taper' && <HojaTaper entradas={entradas} recetario={recetario} lunes={lunes} esCoach={esCoach} casa={leerPreferencia('fbe-compra-casa', 1)} alCerrar={() => setHoja(null)} />}
       {hoja === 'papel' && <HojaMenuPapel entradas={entradas} recetario={recetario} lunes={lunes} planes={planes} esCoach={esCoach} nombre={nombrePapel} alCerrar={() => setHoja(null)} />}
-      {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
+      {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} esCoach={esCoach} alOtro={() => setHoja('otro')} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
+      {hoja === 'otro' && esCoach && <HojaMenuDeOtro atletaId={atletaId} lunes={lunes} alCerrar={() => setHoja(null)} alTraido={recargar} />}
     </div>
   );
 }
@@ -562,6 +564,7 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
       <p class="peq secundario">{NOMBRE_TOMA[e.toma]}, {fmtConDia(e.fecha)}{e.kcal != null ? ` · ${textoMacros(cambiarMacros(e, raciones), true)}` : ''}</p>
       {/* (079) su foto, la pauta de comer fuera y hacerle la foto a lo que ya estaba apuntado */}
       {e.con_foto && <FotoDeEntrada e={e} />}
+      {e.con_foto && esCoach && atletaId && <ContestarPlato e={e} atletaId={atletaId} />}
       {e.fuera && !esCoach && <PautaFuera toma={e.toma} plan={plan} tomas={recetario.tomas} />}
       {e.fuera && esCoach && <p class="peq"><span class="chip chip-fuera"><Icono n="ubicacion" /> Fuera</span> Esta comida la hizo fuera de casa.</p>}
       {alFoto && <button class="btn" disabled={ocupado} onClick={alFoto}><Icono n="camara" /> {e.con_foto ? 'Cambiar la foto' : 'Hacerle la foto al plato'}</button>}
@@ -602,9 +605,13 @@ const cambiarMacros = (e, raciones) => {
 const HojaCompra = perezoso(() => import('./CompraCocina.jsx'), 'HojaCompra', { mientras: null });
 const HojaTaper = perezoso(() => import('./CompraCocina.jsx'), 'HojaTaper', { mientras: null });
 const HojaMenuPapel = perezoso(() => import('./CompraCocina.jsx'), 'HojaMenuPapel', { mientras: null });
+// (9/12/2026, tanda 5: para el coach) la semana de un vistazo, contestar a un plato y traer el menú de otro atleta
+const CalidadSemana = perezoso(() => import('./coach/NutricionCoachMas.jsx'), 'CalidadSemana', { mientras: null });
+const ContestarPlato = perezoso(() => import('./coach/NutricionCoachMas.jsx'), 'ContestarPlato', { mientras: null });
+const HojaMenuDeOtro = perezoso(() => import('./coach/NutricionCoachMas.jsx'), 'HojaMenuDeOtro', { mientras: null });
 
 // Copiar la semana pasada a esta, esta a la siguiente, o vaciarla
-function HojaCopiar({ atletaId, lunes, entradas, alCerrar, alCambiar }) {
+function HojaCopiar({ atletaId, lunes, entradas, esCoach = false, alOtro = null, alCerrar, alCambiar }) {
   const { api, aviso } = useApp();
   const [vaciar, setVaciar] = useState(false);
   const [ocupado, una] = useUnaVez();
@@ -618,6 +625,7 @@ function HojaCopiar({ atletaId, lunes, entradas, alCerrar, alCambiar }) {
       <button class="btn" disabled={ocupado || !entradas.length} onClick={() => hacer(() => api.copiarMenuSemana(atletaId, lunes, sumarDias(lunes, 7)), (r) => (n(r) ? `${n(r)} comidas copiadas a la semana siguiente` : 'Ya estaban en la semana siguiente'))}>
         <Icono n="duplicar" /> Repetir este menú la semana siguiente
       </button>
+      {esCoach && alOtro && <button class="btn" data-traer-de-otro="" disabled={ocupado} onClick={alOtro}><Icono n="equipo" /> Traer el menú de otro atleta</button>}
       <p class="mini terciario">Lo que ya tengas en la semana de destino se queda; lo copiado llega sin marcar como comido.</p>
       {!vaciar ? <button class="btn plano" disabled={!entradas.length} onClick={() => setVaciar(true)}><Icono n="basura" /> Vaciar esta semana</button> : (
         <div class="panel panel-pad pila-s">

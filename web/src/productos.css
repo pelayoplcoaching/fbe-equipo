@@ -81,6 +81,23 @@
 .menu-papel-total:not(#n) { display: block; font-weight: 400; color: var(--tinta-2); }
 .menu-papel-lista:not(#n) { display: grid; gap: var(--esp-6); margin-top: var(--esp-8); }
 .papel-imprimir:not(#n) { display: none; }
+/* ---------- (nutricion, tanda 5) Para el coach: la nutricion del equipo, la calidad de la semana y contestar a un plato ---------- */
+.nutri-equipo:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
+.nutri-equipo:not(#n) > li { border-bottom: var(--filo-fino) solid var(--linea); }
+.nutri-equipo:not(#n) > li:last-child { border-bottom: 0; }
+.nutri-eq-fila:not(#n) { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-10); align-items: center; min-height: 56px; padding: var(--esp-10) var(--esp-2); border: 0; background: none; color: inherit; text-align: left; border-radius: var(--r-10); }
+.nutri-eq-fila:not(#n) > svg { width: var(--ico-16); height: var(--ico-16); color: var(--tinta-3); }
+.nutri-eq-fila:not(#n):focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.nutri-eq-cab:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-8); }
+.nutri-eq-datos:not(#n) { min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) { .nutri-eq-fila:not(#n):hover { background: var(--fila-hover); } }
+.nutri-eq-fila[aria-pressed="true"]:not(#n) { background: color-mix(in srgb, var(--morado) 8%, var(--hoja)); }
+.nutri-eq-fila[aria-pressed="true"]:not(#n) > svg { color: var(--morado); }
+.calidad-lista:not(#n) { margin: 0; display: grid; gap: var(--esp-4); }
+.calidad-lista:not(#n) > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--esp-8); align-items: baseline; }
+.calidad-lista:not(#n) dt { font-size: var(--letra-13); font-weight: 600; color: var(--tinta-2); }
+.calidad-lista:not(#n) dd { margin: 0; font-size: var(--letra-14); }
+.contestar-plato:not(#n) { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-10); }
 @media (prefers-reduced-motion: reduce) { .compra-tengo:not(#n) > summary svg { transition: none; } }
 @media print {
   html[data-imprimir-papel] body > *:not(.papel-imprimir) { display: none !important; }
