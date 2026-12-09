@@ -6,6 +6,20 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.307': {
+    // (9/12/2026: Protocolos, completo —Alimentación, Luz y Motivación cierran sus seis bloques—, y la vuelta a la nutrición,
+    // tandas 0 y 1: las fotos del recetario por partes, las dietas, el menú que apunta solo, «Cámbiamela», «Lo que sueles
+    // poner» y «No como…». Pelayo, 9/12, 17:13: «puedes publicar en novedades todo lo que consideres»)
+    atleta: [
+      'Protocolos ya está completo: 29 hábitos en seis bloques (sueño, luz, estrés, movimiento, alimentación y concentración), con recordatorio y varios guiados.',
+      'En Comidas, «Usar lo de tu menú» apunta el día con lo que has marcado como comido, y cada comida se puede cambiar por otra parecida.',
+      'El recetario se filtra por dieta, oculta lo que no comes y sus fotos llegan antes.',
+    ],
+    coach: [
+      'Protocolos, completo: seis bloques y 29 protocolos; en la ficha de cada atleta ves los que tiene activos.',
+      'Nutrición: el atleta apunta el día con su menú, cambia una comida por otra parecida de su recetario y filtra el recetario del equipo por dieta.',
+    ],
+  },
   '0.306': {
     // («Borrar mi cuenta»: la solicitud le llega a Pelayo y la cierra él; migración 112)
     atleta: ['En Perfil → Cuenta, «Borrar mi cuenta»: pides que borren tu cuenta y tus datos, y puedes anularlo mientras no esté hecho.'],
