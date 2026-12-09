@@ -12,6 +12,7 @@ import { imagenComida } from '../../logica/imagenes.js';
 import { CieloHora } from '../Cielo.jsx';
 import { menuAlDia, textoMenuAlDia } from '../../logica/menu-al-dia.js';
 import { useNutricionHoyEstado, EVENTO_APUNTAR_MENU } from './nutricion-hoy-estado.js';
+import { pedirRellenar } from '../ComidasComun.jsx';
 
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.
@@ -28,6 +29,8 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
   const pidePlan = !compacto || plato === 'fuera';
   const planes = useCarga(() => (pidePlan ? api.planesNutricion(atleta.id).catch(() => []) : Promise.resolve([])), [atleta.id, pidePlan], { recuerdo: `planes-menu:${atleta.id}:${pidePlan}` });
   const [ocupado, una] = useUnaVez();
+  // (9/12/2026, tanda 4) quien va por su cuenta y no tiene recetas puestas: la app le propone la semana (Comidas la abre)
+  const proponer = atleta?.modalidad === 'por_su_cuenta' && !!recetario.datos && !recetario.datos.asignaciones.length;
   // (9/12/2026, unir lo que hay) si su plan cuenta kcal y hoy no está apuntado, lo comido del menú se apunta de un toque
   const nutricionHoy = useNutricionHoyEstado();
   const deHoy = (menu.datos || []).filter((e) => e.fecha === hoy);
@@ -89,7 +92,7 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
         </div>
         <div class="hero-acciones">
           {plato ? <button class="btn btn-grande btn-hero" onClick={() => marcar(plato)}><Icono n="hecho" /> Ya la he comido</button>
-            : <button class="btn btn-grande btn-hero" onClick={() => irA('comidas')}><Icono n="calendario" /> {deHoy.length ? 'Ver tu semana' : 'Organizar mi menú'}</button>}
+            : <button class="btn btn-grande btn-hero" data-proponme={!deHoy.length && proponer ? '' : undefined} onClick={() => { if (!deHoy.length && proponer) pedirRellenar(); irA('comidas'); }}><Icono n="calendario" /> {deHoy.length ? 'Ver tu semana' : proponer ? 'Proponme la semana' : 'Organizar mi menú'}</button>}
           {plato && <button class="btn btn-sobre-hero" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button>}
         </div>
       </section>
@@ -102,9 +105,9 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
     <section class="seccion seccion-menu-hoy">
       <div class="seccion-cab"><h2>Tu menú de hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>
       {!deHoy.length ? (
-        <button class="panel panel-pad menu-hoy-vacio" onClick={() => irA('comidas')}>
+        <button class="panel panel-pad menu-hoy-vacio" data-proponme={proponer ? '' : undefined} onClick={() => { if (proponer) pedirRellenar(); irA('comidas'); }}>
           <Icono n="receta" />
-          <span class="pila-xs"><strong>Organiza lo que vas a comer</strong><span class="peq secundario">{recetario.datos?.asignaciones.length ? 'Elige de tus recetas para cada comida del día.' : atleta?.modalidad === 'por_su_cuenta' ? 'Elige del recetario o escríbelo tú.' : 'Cuando tu coach te ponga recetas, las elegirás de aquí. También puedes escribirlo.'}</span></span>
+          <span class="pila-xs"><strong>{proponer ? 'Tu menú de la semana, en un toque' : 'Organiza lo que vas a comer'}</strong><span class="peq secundario">{recetario.datos?.asignaciones.length ? 'Elige de tus recetas para cada comida del día.' : proponer ? 'Te propongo la semana con recetas del recetario, a tus calorías. También puedes elegirlas tú.' : atleta?.modalidad === 'por_su_cuenta' ? 'Elige del recetario o escríbelo tú.' : 'Cuando tu coach te ponga recetas, las elegirás de aquí. También puedes escribirlo.'}</span></span>
           <Icono n="derecha" />
         </button>
       ) : (

@@ -16,6 +16,8 @@ import { encendido } from '../../logica/esencial-respuestas.js';
 import * as nut from '../../datos/api-nutricion.js';
 // (v0.253) sus ilustraciones (F1): la tarjeta de Hoy, cada paso y cuando la app no calcula el plan
 import { Arte } from './EsencialArte.jsx';
+import { SelectorAlimentos, AVISO_ALIMENTOS } from './TusAlimentos.jsx';
+import { textoAlimentos } from '../../logica/alimentos.js';
 import { ARTE_NUTRI } from '../../logica/esencial-arte.js';
 
 const previaDemo = (modo) => { try { return modo === 'demo' && /[?&]previa=1(&|$)/.test(location.search); } catch { return false; } };
@@ -106,6 +108,7 @@ function Cuestionario({ datos, conSalud, pesoKg, actual, alCerrar, alGuardar }) 
   const [movido, setMovido] = useState(false);
   useEffect(() => { if (movido) document.getElementById('nm-titulo')?.focus(); }, [paso]);
   const cambiar = (x) => { setD((y) => ({ ...y, ...x })); setError(null); };
+  const [verAlimentos, setVerAlimentos] = useState(false);
   const ir = (n) => { setMovido(true); setError(null); setPaso(n); };
   const plan = useMemo(() => (ultimo ? planMotor(datosParaMotor(d, opts)) : null), [ultimo, d]);
 
@@ -117,6 +120,9 @@ function Cuestionario({ datos, conSalud, pesoKg, actual, alCerrar, alGuardar }) 
       if (r && r.automatico === false) { setFin({ motivo: r.motivo }); return; }
       if (basico) return;
       borrador = null;
+      // (tanda 4) lo que eligió de alimentos, también donde lo leen el menú y el recetario (el árbol; si falla, no pasa nada:
+      // queda en su perfil)
+      await import('../../datos/api-alimentos.js').then((m) => m.guardarAlimentos(backend, atleta.id, { si: d.alimentosSi, no: d.alimentosNo })).catch(() => false);
       aviso('Tu plan de comida está listo');
       alGuardar?.();
     } catch (e) { setError(e.message); } finally { setOcupado(false); }
@@ -314,6 +320,13 @@ function Cuestionario({ datos, conSalud, pesoKg, actual, alCerrar, alGuardar }) 
             <div class="campo"><span class="etq">¿Prefieres comer pocos hidratos?</span>
               <Segmentos etiqueta="Pocos hidratos" valor={d.pocosHidratos ? 'si' : 'no'} opciones={[['no', 'No'], ['si', 'Sí']]} alCambiar={(v) => v && cambiar({ pocosHidratos: v === 'si' })} />
               <span class="ayuda">Si es que sí, la app no te pide un mínimo de 130 g de hidratos al día.</span></div>
+            {/* (9/12/2026, tanda 4; R7) lo que le gusta y lo que no come: para su propuesta de menú y para el recetario */}
+            <div class="campo" data-nm-alimentos=""><span class="etq">Lo que te gusta y lo que no comes <span class="terciario">(opcional)</span></span>
+              <span class="ayuda">Con esto la app te propone el menú: delante lo que te gusta, y nunca lo que no comes. Lo puedes cambiar cuando quieras en Comidas.{textoAlimentos({ si: d.alimentosSi, no: d.alimentosNo }) ? ` Llevas ${textoAlimentos({ si: d.alimentosSi, no: d.alimentosNo })}.` : ''}</span>
+              {verAlimentos
+                ? <><SelectorAlimentos valor={{ si: d.alimentosSi, no: d.alimentosNo }} alCambiar={(x) => cambiar({ alimentosSi: x.si, alimentosNo: x.no })} id="nm-alim" /><span class="ayuda">Un toque, te gusta; otro, no lo comes; otro más, sin marcar. {AVISO_ALIMENTOS}</span></>
+                : <button type="button" class="btn btn-peq" onClick={() => setVerAlimentos(true)}><Icono n="receta" /> Elegir alimentos</button>}
+            </div>
           </>
         )}
 

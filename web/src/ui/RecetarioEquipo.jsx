@@ -9,6 +9,8 @@ import { IndiceLateral } from './IndiceLateral.jsx';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, usePorTramos } from './comunes.jsx';
 import { FotoReceta } from './ComidasComun.jsx';
 import { useFotoCasa, fotosCasaListas, cargarFotosCasa } from './fotos-casa.js';
+import { useAlimentos, HojaAlimentos } from './atleta/TusAlimentos.jsx';
+import { recetasParaTi, textoAlimentos } from '../logica/alimentos.js';
 import { Ingredientes, PasoConTiempos, PastillaCocina, ModoCocina, FotoGuardable, estrellaSalta } from './Cocina.jsx';
 import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
@@ -103,12 +105,17 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const [noComoPref, setNoComo] = usePreferencia('fbe-no-como', []);
   const noComo = useMemo(() => (esCoach ? [] : limpiarNoComo(noComoPref)), [noComoPref, esCoach]);
   const [editaNoComo, setEditaNoComo] = useState(false);
-  const ocultas = useMemo(() => (noComo.length ? recetas.length - sinLoQueNoCome(recetas, noComo).length : 0), [recetas, noComo]);
-  const filtradas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas, dietas, noComo }), [recetas, elFiltro, capitulo, texto, favoritas, dietas, noComo]);
+  // (9/12/2026, tanda 4) «Tus alimentos»: lo que marcó que no come (aquí o en su cuestionario) y su forma de comer también
+  // ocultan recetas. Solo para el atleta (el coach, y quien mira el recetario sin ser atleta, lo ven entero)
+  const alimentos = useAlimentos(esCoach ? null : atletaId);
+  const [editaAlimentos, setEditaAlimentos] = useState(false);
+  const mias = useMemo(() => (alimentos.datos ? recetasParaTi(recetas, { no: alimentos.datos.no, forma: alimentos.datos.forma }) : recetas), [recetas, alimentos.datos]);
+  const ocultas = useMemo(() => recetas.length - (noComo.length ? sinLoQueNoCome(mias, noComo).length : mias.length), [recetas, mias, noComo]);
+  const filtradas = useMemo(() => filtrarRecetas(mias, { filtro: elFiltro, capitulo, texto, favoritas, dietas, noComo }), [mias, elFiltro, capitulo, texto, favoritas, dietas, noComo]);
   // (con tu ración, la proteína de la ración que se ve: la ajustada a ti, si la hay)
   const vistas = useMemo(() => (racion ? recetasConProteina(filtradas, racion, (r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)?.proteina_g) : filtradas), [filtradas, racion, ajuste]);
   const grupos = useMemo(() => (racion ? [] : porCapitulos(vistas)), [vistas, racion]);
-  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}|${dietas.join()}|${noComo.join()}`;
+  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}|${dietas.join()}|${noComo.join()}|${mias.length}`;
   if (!datos.datos) return datos.error ? <ErrorCaja error={datos.error} reintentar={() => datos.recargar(true)} /> : <Siluetas forma="tarjetas" n={4} texto="Cargando el recetario" />;
   if (!recetas.length) {
     return <div class="panel"><Vacio ilustracion="recetas" imagen="vacio-recetas" titulo="El recetario está vacío">{esCoach ? 'Marca una receta como «Para todo el equipo» y la verán aquí todos tus atletas.' : yo?.modalidad === 'por_su_cuenta' ? 'Cuando haya recetas para todo el equipo, las verás aquí.' : 'Cuando tu coach añada recetas para todo el equipo, las verás aquí.'}</Vacio></div>;
@@ -130,6 +137,11 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
           <div class="selector-chips dietas-equipo" role="group" aria-label="Dieta">
             {lasDietas.map(([d, t, n]) => <button type="button" key={d} data-dieta={d} aria-pressed={dietas.includes(d) ? 'true' : 'false'} onClick={() => cambiarDieta(d)}>{t} <span class="num terciario">{n}</span></button>)}
           </div>
+        )}
+        {!esCoach && atletaId && alimentos.datos && (
+          <button type="button" class="btn-texto no-como-btn" data-tus-alimentos="" onClick={() => setEditaAlimentos(true)}>
+            <Icono n="receta" /> <span>{textoAlimentos(alimentos.datos) ? `Tus alimentos: ${textoAlimentos(alimentos.datos)}` : 'Tus alimentos: lo que te gusta y lo que no comes'}</span>
+          </button>
         )}
         {!esCoach && (
           <button type="button" class="btn-texto no-como-btn" data-no-como="" onClick={() => setEditaNoComo(true)}>
@@ -179,6 +191,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       {/* (tacto 242) con la lista entera a la vista, el índice lateral de sus capítulos */}
       {!esCoach && !abierta && grupos.length >= 3 && <IndiceLateral items={grupos.map((c) => ({ id: `cap-${c.capitulo}`, texto: c.capitulo }))} />}
       {editaNoComo && <HojaNoComo valor={noComo} alGuardar={setNoComo} alCerrar={() => setEditaNoComo(false)} />}
+      {editaAlimentos && <HojaAlimentos atletaId={atletaId} inicial={alimentos.datos} alCerrar={() => setEditaAlimentos(false)} alGuardado={() => alimentos.recargar(true)} />}
       {abierta && <HojaRecetaEquipo r={abierta} favorita={favoritas.has(abierta.id)} esCoach={esCoach} alCerrar={cerrar} ajuste={ajuste ? ajuste(abierta) : null}
         alMarcar={atletaId && !esCoach ? (si) => marcar(abierta, si) : null}
         alAnadir={alAnadir ? (raciones, factor) => { const r = abierta; setAbierta(null); alAnadir(r, raciones, factor); } : null} />}

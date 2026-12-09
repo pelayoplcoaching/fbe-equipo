@@ -303,6 +303,11 @@ function TotalesDia({ entradas, plan, porToma = null }) {
 
 // El menú de la semana: los días, cada toma con lo que va a comer, los totales frente a su plan, añadir desde su
 // recetario o escribiendo, marcar lo comido, copiar semanas, vaciar y la lista de la compra.
+// (9/12/2026, tanda 4) Desde Hoy, «Proponme la semana»: se deja dicho y Comidas abre «Rellenar la semana» al llegar
+const PIDE_RELLENAR = 'fbe-abrir-rellenar';
+export const pedirRellenar = () => { try { sessionStorage.setItem(PIDE_RELLENAR, '1'); } catch { /* sin almacenamiento */ } };
+const hayPeticionDeRellenar = () => { try { if (!sessionStorage.getItem(PIDE_RELLENAR)) return false; sessionStorage.removeItem(PIDE_RELLENAR); return true; } catch { return false; } };
+
 export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, alCambiarComidas = null }) {
   const { api, aviso } = useApp();
   const hoy = hoyISO();
@@ -312,7 +317,9 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   const menu = useCarga(() => api.menuSemana(atletaId, lunes), [atletaId, lunes], { recuerdo: `menu:${atletaId}:${lunes}` });
   const op = recetario.opcional;
   const diasSin = useCarga(() => (op ? api.diasSin(atletaId, lunes) : Promise.resolve([])), [atletaId, lunes, op], { recuerdo: `dias-sin:${atletaId}:${lunes}:${op || ''}` });
-  const [hoja, setHoja] = useState(null); // { tipo: 'anadir', toma } | { tipo: 'entrada', e } | { tipo: 'foto', toma, entrada } | { tipo: 'fuera', toma } | 'compra' | 'copiar' | 'receta'
+  const [hoja, setHoja] = useState(null); // 'rellenar' | { tipo: 'anadir', toma } | { tipo: 'entrada', e } | { tipo: 'foto', toma, entrada } | { tipo: 'fuera', toma } | 'compra' | 'copiar' | 'receta'
+  const menuListo = !!menu.datos;
+  useEffect(() => { if (menuListo && !esCoach && hayPeticionDeRellenar()) setHoja('rellenar'); }, [menuListo]);
   // (079) la foto del plato y comer fuera: las miniaturas de la semana, si la base ya las tiene
   const conPlatos = usePlatos();
   const fotos = useCarga(() => (conPlatos ? api.fotosPlatos(atletaId, lunes, sumarDias(lunes, 6)) : Promise.resolve([])), [atletaId, lunes, conPlatos], { recuerdo: `platos:${atletaId}:${lunes}:${conPlatos}` });
