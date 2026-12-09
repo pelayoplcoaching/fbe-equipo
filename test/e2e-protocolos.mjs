@@ -466,6 +466,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       && await ali.locator('.prot-dudas > .prot-duda').count() === 6 && await ali.locator('.ali-consulta li').count() === 6 && await ali.locator('a.prot-escucha').count() === 2,
       'sus siete protocolos, lo que sabemos (seis), lo que se dice revisado (diez, con sus fuentes), seis preguntas, cuándo consultar antes (seis casos) y dos vídeos');
     check(/Falso en riñones sanos/.test(await ali.locator('.ali-dicho', { hasText: 'riñón' }).textContent()), 'el dicho del riñón: «Falso en riñones sanos»');
+    check(await ali.locator('.ali-plato img').count() === 1 && await ali.locator('.ali-sabe img').count() === 6 && await ali.locator('.ali-bloque .mov-consejo-img img').count() === 1
+      && await ali.locator('.prot-tarjeta[data-protocolo="comida-real"] img').count() === 1 && await ali.locator('.prot-tarjeta[data-protocolo="agua"] img').count() === 1,
+      '(9/12) sus ilustraciones: el plato, las seis de lo que sabemos, la de lo que se dice y las portadas de comida de verdad y del agua');
     await revisar('la entrada de Alimentación');
     await ali.locator('.ali-dia[data-d="entreno"]').click();
     check(await ali.locator('.ali-plato-panel[data-dia="entreno"]').count() === 1 && await ali.locator('.ali-dia[data-d="entreno"]').getAttribute('aria-checked') === 'true'
@@ -489,7 +492,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const vasos = fichaA.locator('.prot-agua');
     await vasos.waitFor();
     check(/prometedora/i.test(await fichaA.locator('.prot-sello').textContent()) && await fichaA.locator('.prot-pasos > li').count() === 5 && await fichaA.locator('.prot-duda').count() === 8
-      && /0 vasos de 6-8/.test(await vasos.textContent()) && await vasos.locator('.prot-agua-vasos i').count() === 8, '(9/12) «Agua repartida en el día»: sus pasos y preguntas, y tus vasos de hoy (0 de 6-8)');
+      && /0 vasos de 6-8/.test(await vasos.textContent()) && await vasos.locator('.prot-agua-vasos i').count() === 8 && await fichaA.locator('.prot-pasos img').count() === 4,
+      '(9/12) «Agua repartida en el día»: sus pasos (con sus cuatro ilustraciones) y preguntas, y tus vasos de hoy (0 de 6-8)');
     await vasos.getByRole('button', { name: '1 vaso' }).click();
     await vasos.getByRole('button', { name: '1 vaso' }).click();
     check(/2 vasos de 6-8/.test(await vasos.textContent()) && await vasos.locator('.prot-agua-vasos i[data-lleno]').count() === 2, '«+1 vaso» suma (2 de 6-8)');
@@ -519,7 +523,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     // comida de verdad: «¿Es ultraprocesado?»
     await p.locator('.prot-tarjeta[data-protocolo="comida-real"]').click();
     await p.getByRole('heading', { name: 'Comida de verdad, casi siempre', level: 1 }).waitFor();
-    check(/prometedora/i.test(await fichaA.locator('.prot-sello').textContent()) && /Casi siempre/.test(await fichaA.locator('.prot-chips-ficha').textContent()), '(9/12) «Comida de verdad, casi siempre»: sello prometedora');
+    check(/prometedora/i.test(await fichaA.locator('.prot-sello').textContent()) && /Casi siempre/.test(await fichaA.locator('.prot-chips-ficha').textContent())
+      && await fichaA.locator('.prot-pasos img').count() === 4 && await fichaA.locator('.prot-par img').count() === 2, '(9/12) «Comida de verdad, casi siempre»: sello prometedora y sus ilustraciones (la pareja, la etiqueta y el capricho)');
     await fichaA.locator('.ali-nova-b').click();
     const hojaNova = p.getByRole('dialog', { name: '¿Es ultraprocesado?' });
     await hojaNova.waitFor();

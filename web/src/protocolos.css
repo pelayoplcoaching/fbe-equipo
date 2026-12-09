@@ -973,6 +973,7 @@
    contador de vasos de agua (en su ficha y en la tarjeta de Hoy). Lo que se repite de Estrés y Movimiento usa sus mismas
    clases (mov-ben, mov-consejo, estr-ir); lo nuevo, ali- y prot-agua-. Nada se mueve solo con «reducir movimiento» */
 .ali-plato-panel:not(#n) { display: grid; gap: var(--esp-10); }
+.mov-consejo:not(#n)[data-v="falso"], .mov-consejo:not(#n)[data-v="sano"] { border-left-color: var(--alerta); }
 .ali-dias:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
 .ali-dia:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-6) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-13); font-weight: 600; cursor: pointer; }
 .ali-dia:not(#n)[aria-checked="true"] { border-color: var(--morado); background: var(--acento-a12); box-shadow: 0 0 0 var(--filo-fino) var(--morado); }
@@ -980,7 +981,7 @@
 .ali-plato-fila:not(#n) { display: grid; justify-items: center; gap: var(--esp-10); }
 .ali-plato-fila:not(#n) > .ali-partes { justify-self: stretch; }
 @media (min-width: 560px) { .ali-plato-fila:not(#n) { grid-template-columns: calc(var(--esp-48) * 4) minmax(0, 1fr); align-items: center; gap: var(--esp-16); } }
-.ali-plato:not(#n) { width: calc(var(--esp-48) * 3.5); max-width: 100%; margin: 0; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.ali-plato:not(#n) { width: calc(var(--esp-48) * 4); max-width: 100%; margin: 0; aspect-ratio: 1; border-radius: var(--r-10); overflow: hidden; }
 @media (min-width: 560px) { .ali-plato:not(#n) { width: 100%; } }
 .ali-plato-dib:not(#n) { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--hoja); box-shadow: inset 0 0 0 var(--esp-6) var(--hoja-3), inset 0 0 0 calc(var(--esp-6) + var(--filo-fino)) var(--linea); }
 .ali-plato-dib:not(#n) > i { width: 76%; aspect-ratio: 1; border-radius: 50%;

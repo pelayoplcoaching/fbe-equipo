@@ -2201,5 +2201,233 @@
       "1080": "imagenes/protocolos/estres-cortisol-1080.073c77af.webp"
     },
     "color": "#472873"
+  },
+  "alimentacion-plato": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/alimentacion-plato-240.c97f5bdb.webp",
+      "480": "imagenes/protocolos/alimentacion-plato-480.5a175373.webp",
+      "720": "imagenes/protocolos/alimentacion-plato-720.9c1051b6.webp"
+    },
+    "color": "#3a2952"
+  },
+  "alimentacion-plato-entreno": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/alimentacion-plato-entreno-240.3e2e664c.webp",
+      "480": "imagenes/protocolos/alimentacion-plato-entreno-480.5660ebdc.webp",
+      "720": "imagenes/protocolos/alimentacion-plato-entreno-720.109d5ff0.webp"
+    },
+    "color": "#4b355c"
+  },
+  "ali-calorias": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-calorias-240.c4b3b6cc.webp",
+      "720": "imagenes/protocolos/ali-calorias-720.0a0e2f85.webp",
+      "1080": "imagenes/protocolos/ali-calorias-1080.56a34565.webp"
+    },
+    "color": "#301f57"
+  },
+  "ali-proteina": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-proteina-240.83a76481.webp",
+      "720": "imagenes/protocolos/ali-proteina-720.1dcd84e0.webp",
+      "1080": "imagenes/protocolos/ali-proteina-1080.c22f4485.webp"
+    },
+    "color": "#45275e"
+  },
+  "ali-ultraprocesados": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-ultraprocesados-240.d4fecce9.webp",
+      "720": "imagenes/protocolos/ali-ultraprocesados-720.e168f57d.webp",
+      "1080": "imagenes/protocolos/ali-ultraprocesados-1080.c99e7e2a.webp"
+    },
+    "color": "#603664"
+  },
+  "ali-fibra": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-fibra-240.6fbaef9e.webp",
+      "720": "imagenes/protocolos/ali-fibra-720.c08cc945.webp",
+      "1080": "imagenes/protocolos/ali-fibra-1080.11344c5b.webp"
+    },
+    "color": "#4c2e54"
+  },
+  "ali-oliva": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-oliva-240.e57ebbe5.webp",
+      "720": "imagenes/protocolos/ali-oliva-720.2925c5a0.webp",
+      "1080": "imagenes/protocolos/ali-oliva-1080.bb2bae2b.webp"
+    },
+    "color": "#4a2d55"
+  },
+  "ali-cabeza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-cabeza-240.8881f112.webp",
+      "720": "imagenes/protocolos/ali-cabeza-720.cd28c5f2.webp",
+      "1080": "imagenes/protocolos/ali-cabeza-1080.16d28bc4.webp"
+    },
+    "color": "#462a58"
+  },
+  "ali-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-dichos-240.f3758ec3.webp",
+      "720": "imagenes/protocolos/ali-dichos-720.ffbdd475.webp",
+      "1080": "imagenes/protocolos/ali-dichos-1080.2e079f90.webp"
+    },
+    "color": "#4e2a62"
+  },
+  "protocolo-comida-real": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-240.9365afc5.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-720.8ed0a1db.webp",
+      "1080": "imagenes/protocolos/protocolo-comida-real-1080.08efcebc.webp"
+    },
+    "color": "#633a3f"
+  },
+  "protocolo-comida-real-ingrediente": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-ingrediente-240.b619842d.webp",
+      "480": "imagenes/protocolos/protocolo-comida-real-ingrediente-480.f04bd84c.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-ingrediente-720.3f04ae16.webp"
+    },
+    "color": "#623546"
+  },
+  "protocolo-comida-real-envasado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-envasado-240.aa0b42cc.webp",
+      "480": "imagenes/protocolos/protocolo-comida-real-envasado-480.4913d261.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-envasado-720.5e772e18.webp"
+    },
+    "color": "#6d3948"
+  },
+  "protocolo-comida-real-etiqueta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-etiqueta-240.b1dc35cd.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-etiqueta-720.e9e2cc8e.webp",
+      "1080": "imagenes/protocolos/protocolo-comida-real-etiqueta-1080.38091957.webp"
+    },
+    "color": "#633d63"
+  },
+  "protocolo-comida-real-capricho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-capricho-240.0fd5cf32.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-capricho-720.cfb66b6c.webp",
+      "1080": "imagenes/protocolos/protocolo-comida-real-capricho-1080.55837d06.webp"
+    },
+    "color": "#76484d"
+  },
+  "protocolo-agua": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-240.3919a782.webp",
+      "720": "imagenes/protocolos/protocolo-agua-720.14d1c3f1.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-1080.90a6b263.webp"
+    },
+    "color": "#693e5c"
+  },
+  "protocolo-agua-manana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-manana-240.cb0daa0c.webp",
+      "720": "imagenes/protocolos/protocolo-agua-manana-720.715e91bc.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-manana-1080.6176d9cb.webp"
+    },
+    "color": "#83575c"
+  },
+  "protocolo-agua-botella": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-botella-240.a24d8238.webp",
+      "720": "imagenes/protocolos/protocolo-agua-botella-720.09d09ca0.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-botella-1080.aebff82b.webp"
+    },
+    "color": "#7d5564"
+  },
+  "protocolo-agua-entreno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-entreno-240.b5c0efc4.webp",
+      "720": "imagenes/protocolos/protocolo-agua-entreno-720.69f6a54b.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-entreno-1080.8e64dbaa.webp"
+    },
+    "color": "#573256"
+  },
+  "protocolo-agua-noche": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-noche-240.9e6b766e.webp",
+      "720": "imagenes/protocolos/protocolo-agua-noche-720.b82b1825.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-noche-1080.0e16c218.webp"
+    },
+    "color": "#4e2e44"
   }
 }
