@@ -7,12 +7,15 @@ import { imagenComida, imagenReceta } from '../logica/imagenes.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Reserva, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, copiar, Segmentos, usePorTramos, useApuntar } from './comunes.jsx';
 import { COLOR_MACRO, MacrosDia } from './NutricionComun.jsx';
-import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, listaCompra, textoListaCompra, porSecciones, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada, kcalPorToma } from '../logica/comidas.js';
+import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada, kcalPorToma } from '../logica/comidas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
 import { hoyISO, lunesDe, sumarDias, fmtConDia, rangoSemana } from '../logica/fechas.js';
 import { LETRAS_DIA } from '../logica/plan.js';
 import { num } from '../logica/calculos.js';
 import { HojaRellenar } from './RellenarSemana.jsx';
+import { perezoso } from './perezoso.jsx';
+import { leerPreferencia } from './preferencias.js';
+import { tardeDeTaper } from '../logica/compra.js';
 import { Ilustracion, iluDeToma } from './Ilustraciones.jsx';
 import { deslizarHecho } from './deslizar.js';
 import { vibrar } from './hapticos.js';
@@ -309,7 +312,7 @@ export const pedirRellenar = () => { try { sessionStorage.setItem(PIDE_RELLENAR,
 const hayPeticionDeRellenar = () => { try { if (!sessionStorage.getItem(PIDE_RELLENAR)) return false; sessionStorage.removeItem(PIDE_RELLENAR); return true; } catch { return false; } };
 
 export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, alCambiarComidas = null }) {
-  const { api, aviso } = useApp();
+  const { api, aviso, atleta: yo } = useApp();
   const hoy = hoyISO();
   const [lunes, setLunes] = useState(lunesDe(hoy));
   const [dia, setDia] = useState(hoy);
@@ -326,6 +329,9 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   const miniDe = Object.fromEntries((fotos.datos || []).map((f) => [f.entrada_id, f.mini]));
   const [ocupado, una] = useUnaVez();
   const entradas = menu.datos || [];
+  // (tanda 2) ¿hay algo en el menú que convenga dejar hecho de una vez? Y el nombre para la hoja en papel (el suyo)
+  const hayTaper = tardeDeTaper(entradas, recetario.recetas).length > 0;
+  const nombrePapel = esCoach ? '' : (yo?.nombre || '');
   const porDia = menuPorDia(entradas, lunes);
   const delDia = porDia[dia] || {};
   const sin = !!op && (diasSin.datos || []).includes(dia);
@@ -397,6 +403,9 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
       <div class="fila-envolver">
         <button class="btn" onClick={() => setHoja('rellenar')} disabled={menu.cargando && !menu.datos}><Icono n="mas" /> Rellenar la semana</button>
         <button class="btn" onClick={() => setHoja('compra')} disabled={!entradas.length}><Icono n="carrito" /> Lista de la compra</button>
+        {/* (tanda 2) lo que conviene dejar hecho de una vez, si el menú tiene algo así, y la semana en una página */}
+        {hayTaper && <button class="btn" data-menu-taper="" onClick={() => setHoja('taper')}><Icono n="reloj" /> Tarde de táper</button>}
+        <button class="btn plano" data-menu-papel="" onClick={() => setHoja('papel')} disabled={!entradas.length}><Icono n="descargar" /> En papel o PDF</button>
         <button class="btn plano" onClick={() => setHoja('copiar')}><Icono n="copiar" /> Copiar o vaciar</button>
         {alCambiarComidas && <button class="btn plano" onClick={alCambiarComidas}><Icono n="ajustes" /> {recetario.tomas.length} comidas al día</button>}
       </div>
@@ -409,7 +418,9 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
       {hoja?.tipo === 'foto' && <HojaFotoPlato atletaId={atletaId} fecha={hoja.entrada?.fecha || dia} toma={hoja.toma} entrada={hoja.entrada} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja?.tipo === 'fuera' && <HojaFuera atletaId={atletaId} fecha={dia} toma={hoja.toma} tomas={recetario.tomas} plan={plan} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja === 'rellenar' && <HojaRellenar atletaId={atletaId} lunes={lunes} entradas={entradas} recetario={recetario} diasSin={diasSin.datos || []} planes={planes} esCoach={esCoach} alCerrar={() => setHoja(null)} alGuardado={() => { esperaCae.current = true; setTimeout(() => { esperaCae.current = false; }, 4000); recargar(); }} />}
-      {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} alCerrar={() => setHoja(null)} />}
+      {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} esCoach={esCoach} alCerrar={() => setHoja(null)} />}
+      {hoja === 'taper' && <HojaTaper entradas={entradas} recetario={recetario} lunes={lunes} esCoach={esCoach} casa={leerPreferencia('fbe-compra-casa', 1)} alCerrar={() => setHoja(null)} />}
+      {hoja === 'papel' && <HojaMenuPapel entradas={entradas} recetario={recetario} lunes={lunes} planes={planes} esCoach={esCoach} nombre={nombrePapel} alCerrar={() => setHoja(null)} />}
       {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
     </div>
   );
@@ -586,71 +597,11 @@ const cambiarMacros = (e, raciones) => {
   return { kcal: e.kcal == null ? null : e.kcal * k, proteina_g: e.proteina_g == null ? null : e.proteina_g * k, carbos_g: e.carbos_g == null ? null : e.carbos_g * k, grasa_g: e.grasa_g == null ? null : e.grasa_g * k };
 };
 
-// La lista de la compra de la semana (o desde hoy): los ingredientes sumados por lo que se compra (v0.53.1: aunque
-// cada receta lo escriba a su manera), por secciones del súper, para ir tachando y copiarla. Cada línea dice el
-// total y, si sale de varias recetas, «en 3 recetas» despliega lo de cada una.
-function HojaCompra({ entradas, recetario, lunes, alCerrar }) {
-  const { aviso } = useApp();
-  const hoy = hoyISO();
-  const enCurso = lunes === lunesDe(hoy);
-  const [desde, setDesde] = useState(enCurso ? 'hoy' : 'semana');
-  const xs = desde === 'hoy' ? entradas.filter((e) => e.fecha >= hoy) : entradas;
-  const lista = listaCompra(xs, recetario.recetas, recetario.asignaciones);
-  const [tachados, setTachados] = usePreferencia(`fbe-compra-${lunes}`, []);
-  const [abiertos, setAbiertos] = useState([]);
-  const alternar = (k) => setTachados(tachados.includes(k) ? tachados.filter((x) => x !== k) : [...tachados, k]);
-  const desplegar = (k) => setAbiertos(abiertos.includes(k) ? abiertos.filter((x) => x !== k) : [...abiertos, k]);
-  let n = 0;
-  return (
-    <Hoja titulo="Lista de la compra" alCerrar={alCerrar}>
-      {enCurso && (
-        <div class="segmentos" role="group" aria-label="Qué días">
-          <button type="button" aria-pressed={desde === 'hoy' ? 'true' : 'false'} onClick={() => setDesde('hoy')}>Desde hoy</button>
-          <button type="button" aria-pressed={desde === 'semana' ? 'true' : 'false'} onClick={() => setDesde('semana')}>Toda la semana</button>
-        </div>
-      )}
-      {!lista.items.length && !lista.libres.length ? <p class="peq secundario">No hay comidas en el menú para esos días.</p> : (
-        <>
-          {porSecciones(lista.items).map(({ seccion, items }) => (
-            <div class="compra-seccion" key={seccion}>
-              <h3 class="etq">{seccion}</h3>
-              <ul class="lista-compra">
-                {items.map((i) => {
-                  const k = i.clave;
-                  const id = `compra-detalle-${n++}`;
-                  const abierto = abiertos.includes(k);
-                  const varias = i.recetas.length > 1;
-                  return (
-                    <li key={k} class="compra-item">
-                      <label class="casilla"><input type="checkbox" checked={tachados.includes(k)} onChange={() => alternar(k)} />
-                        <span class={tachados.includes(k) ? 'tachado' : ''}>{i.nombre}{i.texto && <>: <strong class="compra-total">{i.texto}</strong></>}
-                          {!varias && <span class="mini terciario"> · {i.recetas[0]}</span>}</span>
-                      </label>
-                      {varias && (
-                        <button type="button" class="btn-texto compra-recetas" aria-expanded={abierto ? 'true' : 'false'} aria-controls={abierto ? id : undefined}
-                          aria-label={`${i.nombre}: en ${i.recetas.length} recetas`} onClick={() => desplegar(k)}>
-                          en {i.recetas.length} recetas <Icono n={abierto ? 'arriba' : 'abajo'} />
-                        </button>
-                      )}
-                      {varias && abierto && (
-                        <ul id={id} class="compra-detalle">
-                          {i.detalle.map((d) => <li key={d.receta}>{d.receta}{d.texto ? `: ${d.texto}` : ''}</li>)}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-          {lista.libres.length > 0 && <p class="mini terciario">Sin receta (no suman ingredientes): {lista.libres.join(', ')}.</p>}
-          <button class="btn" onClick={async () => aviso((await copiar(textoListaCompra(lista, `Lista de la compra, ${rangoSemana(lunes)}`))) ? 'Lista copiada: pégala donde quieras' : 'No se ha podido copiar')}><Icono n="copiar" /> Copiar la lista</button>
-          <p class="mini terciario">Las cantidades salen de tus recetas y de las raciones que has puesto en el menú, sumadas aunque cada receta lo escriba a su manera (las cucharadas, en ml) y redondeadas para comprar.</p>
-        </>
-      )}
-    </Hoja>
-  );
-}
+// (9/12/2026, tanda 2: la compra y la cocina) la lista de la compra, «Tu tarde de táper» y la semana en papel, en su propio
+// trozo (ui/CompraCocina.jsx): se piden al abrirlas
+const HojaCompra = perezoso(() => import('./CompraCocina.jsx'), 'HojaCompra', { mientras: null });
+const HojaTaper = perezoso(() => import('./CompraCocina.jsx'), 'HojaTaper', { mientras: null });
+const HojaMenuPapel = perezoso(() => import('./CompraCocina.jsx'), 'HojaMenuPapel', { mientras: null });
 
 // Copiar la semana pasada a esta, esta a la siguiente, o vaciarla
 function HojaCopiar({ atletaId, lunes, entradas, alCerrar, alCambiar }) {

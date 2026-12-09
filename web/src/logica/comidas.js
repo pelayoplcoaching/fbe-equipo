@@ -414,7 +414,8 @@ export function listaCompra(entradas = [], recetas = [], asignaciones = []) {
   for (const e of entradas) {
     const r = e.receta_id ? R[e.receta_id] : null;
     if (!r) { if (!libres.includes(e.texto)) libres.push(e.texto); continue; }
-    const escala = (factor[r.id] ?? factorDeEntrada(e, r) ?? 1) * Number(e.raciones || 1) / Number(r.raciones || 1);
+    // (factor_fijo: las raciones de los demas de casa van sin el ajuste del atleta; logica/compra.js)
+    const escala = (e.factor_fijo ?? factor[r.id] ?? factorDeEntrada(e, r) ?? 1) * Number(e.raciones || 1) / Number(r.raciones || 1);
     for (const x of (r.ingredientes || []).flatMap((i) => paraComprar(i, escala))) {
       const g = grupos.get(x.clave) || { clave: x.clave, con: new Map(), sinC: new Map(), suma: sumaVacia(), porReceta: new Map() };
       const nombres = x.sin ? g.sinC : g.con;

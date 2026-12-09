@@ -18,6 +18,7 @@ import { COLOR_MACRO } from './NutricionComun.jsx';
 import { textoMacros, macrosDe, ordenarTomas, NOMBRE_TOMA } from '../logica/comidas.js';
 import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina, dietasDe, limpiarDietas, limpiarNoComo, sinLoQueNoCome } from '../logica/recetario-equipo.js';
 import { recetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
+import { repartoDeCasa } from '../logica/compra.js';
 import { useFotoEquipo, fotoEquipo } from './fotos-equipo.js';
 import { num } from '../logica/calculos.js';
 import { BotonCompartirReceta } from './CompartirReceta.jsx';
@@ -237,7 +238,12 @@ export function HojaRecetaEquipo({ r: breve, favorita = false, esCoach = false, 
   const f = hayAjuste && ajustada ? ajuste.factor : 1;
   const m = macrosDe(r, f, 1);
   const tiempo = textoTiempo(r);
-  const lineas = lineasIngredientes(r, raciones, f);
+  // (9/12/2026, tanda 2: cocinar para más de uno) con la receta ajustada a su plan y varias raciones, las demás pueden ser
+  // para otros de casa: la suya va ajustada y las otras, la ración de la receta (se recuerda en el móvil)
+  const [paraOtros, setParaOtros] = usePreferencia('fbe-receta-casa', false);
+  const deCasa = !esCoach && f !== 1 && raciones > 1 && !!paraOtros;
+  const reparto = repartoDeCasa(f, raciones);
+  const lineas = deCasa ? lineasIngredientes(r, 1, reparto.total) : lineasIngredientes(r, raciones, f);
   const pasos = pasosDe(r);
   // (tacto 240) al guardarla, la estrella salta con tres chispas y su toque
   const estrella = useRef(null);
@@ -282,6 +288,11 @@ export function HojaRecetaEquipo({ r: breve, favorita = false, esCoach = false, 
               <span class="peq">{raciones === 1 ? 'Para una ración' : `Para ${num(raciones, 0)} raciones`}</span>
               <div style="max-width:150px"><Paso valor={raciones} paso={1} min={1} max={20} dec={0} etiqueta="raciones que cocinas" alCambiar={(v) => v && setRaciones(v)} /></div>
             </div>
+            {!esCoach && f !== 1 && raciones > 1 && (
+              <label class="casilla receta-casa" data-receta-casa=""><input type="checkbox" checked={!!paraOtros} onChange={() => setParaOtros(!paraOtros)} />
+                <span class="peq">Las demás son para otros de casa{deCasa && <span class="mini secundario receta-reparto" data-receta-reparto=""> · tu parte, una ración ×{num(f, 2)}; {reparto.otras === 1 ? 'la otra' : `las otras ${reparto.otras}`}, la de la receta</span>}</span>
+              </label>
+            )}
             {/* (tacto 237 y 241) se tachan al tocarlos (lo que ya tienes) y sus cantidades ruedan al cambiar las raciones */}
             <Ingredientes receta={r.id} lineas={lineas} />
             <p class="mini terciario coc-pista">Toca lo que ya tienes en casa para tacharlo.</p>
