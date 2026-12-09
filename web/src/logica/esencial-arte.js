@@ -37,6 +37,8 @@ export const ARTE_COMIDA = {
 };
 
 // Todas (para comprobar que lo que se usa existe y que la lista de archivos no trae nada de más)
+// (9/12/2026) Una por grupo de alimentos (los de logica/tus-alimentos.js), junto al titulo de cada grupo
+export const ARTE_GRUPOS_ALIMENTOS = ['carne', 'pescado', 'huevos-lacteos', 'legumbres', 'cereales', 'verduras', 'frutas', 'grasas'].map((g) => `esencial-grupo-${g}`);
 export const ARTE = [
   ...Object.values(ARTE_HERO), 'esencial-hoy-empiezas',
   'esencial-bienvenida-plan', 'esencial-bienvenida-lunes', 'esencial-bienvenida-serie', 'esencial-bienvenida-avisos',
@@ -46,6 +48,8 @@ export const ARTE = [
   'esencial-primera-sesion', 'esencial-que-peso', 'esencial-te-sobran', 'esencial-ajustar-maquina', 'esencial-fin-primera',
   'esencial-preguntas', 'esencial-molestia', 'esencial-checkin-enviado', 'esencial-equipo',
   'esencial-nutri-preparar', ...Object.values(ARTE_NUTRI), 'esencial-nutri-excluido',
+  // (9/12/2026, nutricion, tanda 4) «Tus alimentos» (la franja y una por grupo, en miniatura) y la propuesta de menu
+  'esencial-nutri-alimentos', ...ARTE_GRUPOS_ALIMENTOS, 'esencial-nutri-menu',
   'esencial-nutri-va-bien', 'esencial-nutri-ajuste', 'esencial-nutri-simplificar', 'esencial-nutri-revision',
   'esencial-comida-semana', ...Object.values(ARTE_COMIDA), 'esencial-comida-viaje',
   // (v0.253) F3 · «¿Qué necesitas?», Respuestas y las hojas que abren (las de «Me duele algo», «He faltado» y «Cambiar de

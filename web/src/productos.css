@@ -44,9 +44,9 @@
 .alim-cuenta:not(#n) [data-alim-si] svg { color: var(--ok); }
 .alim-cuenta:not(#n) [data-alim-no] svg { color: var(--alerta); }
 .alim-grupo-cab:not(#n) { display: flex; align-items: center; gap: var(--esp-10); }
-.alim-grupo-cab:not(#n) .etq { margin: 0; }
+.alim-grupo-cab:not(#n) > h3 { margin: 0; }
 .alim-chips:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
-.alim-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 40px; padding: var(--esp-6) var(--esp-12); border-radius: 999px; border: var(--filo-fino) solid var(--borde); background: var(--hoja); color: var(--tinta); font-size: var(--letra-14); line-height: 1.2; text-align: left; }
+.alim-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 40px; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--borde); background: var(--hoja); color: var(--tinta); font-size: var(--letra-14); line-height: 1.2; text-align: left; }
 .alim-chip:not(#n) svg { width: var(--ico-16); height: var(--ico-16); flex: none; stroke-width: 2.5; }
 .alim-chip[data-estado="si"]:not(#n) { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--hoja)); font-weight: 600; }
 .alim-chip[data-estado="si"]:not(#n) svg { color: var(--ok); }
@@ -58,22 +58,22 @@
 .compra-chip:not(#n) { min-height: 44px; }
 .compra-dias:not(#n) { margin-bottom: var(--esp-4); }
 .compra-casa:not(#n) { align-items: center; gap: var(--esp-8); }
-.compra-casa:not(#n) > .peq { min-width: 0; }
+.compra-casa:not(#n) > span { min-width: 0; }
 .compra-quedan:not(#n) { margin: 0; font-weight: 600; }
 .compra-anadir:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-8); align-items: center; margin-top: var(--esp-4); }
 .compra-anadir:not(#n) input { min-height: 44px; min-width: 0; }
 .compra-tengo:not(#n) { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-4); }
 .compra-tengo:not(#n) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); min-height: 44px; cursor: pointer; list-style: none; font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
 .compra-tengo:not(#n) > summary::-webkit-details-marker { display: none; }
-.compra-tengo:not(#n) > summary svg { flex: none; width: var(--ico-16); height: var(--ico-16); transition: transform .2s; }
+.compra-tengo:not(#n) > summary svg { flex: none; width: var(--ico-16); height: var(--ico-16); transition: transform var(--mov-rapido); }
 .compra-tengo[open]:not(#n) > summary svg { transform: rotate(180deg); }
 .compra-acciones:not(#n) { margin-top: var(--esp-4); }
 .receta-casa:not(#n) { min-height: 44px; align-items: center; }
 .taper-lista:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
 .taper-item:not(#n) { border-bottom: var(--filo-fino) solid var(--linea); }
 .taper-item:not(#n):last-child { border-bottom: 0; }
-.taper-item:not(#n) .casilla { min-height: 44px; align-items: flex-start; padding: var(--esp-10) 0; }
-.taper-item:not(#n) .casilla input { margin-top: 3px; }
+.taper-item:not(#n) > label { min-height: 44px; align-items: flex-start; padding: var(--esp-10) 0; }
+.taper-item:not(#n) > label > input { margin-top: var(--esp-2); }
 .menu-papel:not(#n) { display: grid; gap: var(--esp-8); padding: var(--esp-14); border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); background: var(--hoja); }
 .menu-papel:not(#n) h3, .menu-papel:not(#n) p { margin: 0; }
 .menu-papel-tabla:not(#n) th { width: 32%; font-weight: 600; }
@@ -112,5 +112,5 @@
   html[data-imprimir-papel] .papel-imprimir .menu-papel:not(#n) { border: 0; padding: 0; background: var(--blanco); color: var(--negro); }
 }
 /* la pausa de dieta, en su tarjeta: la cifra de las dos semanas, en su linea */
-.nut-pausa:not(#n) .num { display: block; }
+.nut-pausa-cifras:not(#n) { display: block; }
 

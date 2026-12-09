@@ -12,7 +12,7 @@ import { imagenComida } from '../../logica/imagenes.js';
 import { CieloHora } from '../Cielo.jsx';
 import { menuAlDia, textoMenuAlDia } from '../../logica/menu-al-dia.js';
 import { useNutricionHoyEstado, EVENTO_APUNTAR_MENU } from './nutricion-hoy-estado.js';
-import { pedirRellenar } from '../ComidasComun.jsx';
+import { pedirRellenar } from '../pedir-rellenar.js';
 
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.

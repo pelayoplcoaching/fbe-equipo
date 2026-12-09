@@ -14,6 +14,7 @@ import { LETRAS_DIA } from '../logica/plan.js';
 import { num } from '../logica/calculos.js';
 import { HojaRellenar } from './RellenarSemana.jsx';
 import { perezoso } from './perezoso.jsx';
+import { hayPeticionDeRellenar } from './pedir-rellenar.js';
 import { leerPreferencia } from './preferencias.js';
 import { tardeDeTaper } from '../logica/compra.js';
 import { Ilustracion, iluDeToma } from './Ilustraciones.jsx';
@@ -307,9 +308,6 @@ function TotalesDia({ entradas, plan, porToma = null }) {
 // El menú de la semana: los días, cada toma con lo que va a comer, los totales frente a su plan, añadir desde su
 // recetario o escribiendo, marcar lo comido, copiar semanas, vaciar y la lista de la compra.
 // (9/12/2026, tanda 4) Desde Hoy, «Proponme la semana»: se deja dicho y Comidas abre «Rellenar la semana» al llegar
-const PIDE_RELLENAR = 'fbe-abrir-rellenar';
-export const pedirRellenar = () => { try { sessionStorage.setItem(PIDE_RELLENAR, '1'); } catch { /* sin almacenamiento */ } };
-const hayPeticionDeRellenar = () => { try { if (!sessionStorage.getItem(PIDE_RELLENAR)) return false; sessionStorage.removeItem(PIDE_RELLENAR); return true; } catch { return false; } };
 
 export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, alCambiarComidas = null }) {
   const { api, aviso, atleta: yo } = useApp();

@@ -46,7 +46,7 @@ export function PausaDieta({ r, alCambiar = null }) {
       <div class="pila-s">
         <Arte id="esencial-pausa" />
         <span class="peq">{OFERTA_PAUSA}</span>
-        <span class="mini secundario num">Serían {fmtKcal(c.kcal)} kcal al día durante dos semanas, en lugar de {fmtKcal(plan.kcal)}.</span>
+        <span class="mini secundario num nut-pausa-cifras">Serían {fmtKcal(c.kcal)} kcal al día durante dos semanas, en lugar de {fmtKcal(plan.kcal)}.</span>
         <div class="fila-envolver" role="group" aria-label="Pausa de dieta">
           <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => hacer((m) => m.empezarPausa(backend, atleta.id, hoy), `Pausa empezada: ${fmtKcal(c.kcal)} kcal al día hasta el ${fmtConDia(sumarDias(hoy, 13))}.`)}>{BOTONES_PAUSA[0]}</button>
           <button type="button" class="btn btn-peq plano" disabled={ocupado} onClick={() => hacer((m) => m.rechazarPausa(backend, atleta.id, hoy), null)}>{BOTONES_PAUSA[1]}</button>
