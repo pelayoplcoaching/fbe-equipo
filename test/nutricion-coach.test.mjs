@@ -7,6 +7,7 @@ import { DIAS_POCO, DIAS_SIN_PESO, ESTADOS_NUTRI, NOMBRE_ESTADO_NUTRI, filaNutri
 import { calidadSemana, lineasCalidad, gruposDeEntrada, MIN_PRINCIPALES } from '../web/src/logica/calidad-dieta.js';
 import { ajusteEntre, filasDeOtro, asignacionesQueFaltan, textoTraido, K_MIN, K_MAX } from '../web/src/logica/menu-de-otro.js';
 import { sumarDias } from '../web/src/logica/fechas.js';
+import { recetaDeTexto, camposDeReceta, textoHallado, cifrasDeTexto } from '../web/src/logica/receta-de-texto.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -96,6 +97,44 @@ console.log('\nTraer el menú de otro atleta');
     'las recetas que el otro no tiene en su recetario se le asignan a la vez, en sus comidas y con el factor ya ajustado (1,2 × 0,85 ≈ 1)');
   const fmt = (x) => x.toLocaleString('es-ES');
   check(textoTraido(3, 'Ana', aj, fmt) === '3 comidas traídas del menú de Ana, ajustadas de 2200 a 1900 kcal' && textoTraido(1, 'Ana', { k: 1 }) === '1 comida traída del menú de Ana' && /^Nada que traer/.test(textoTraido(0, 'Ana', aj)) && /sin ajustar/.test(textoTraido(2, 'Ana', lejos)), 'y lo cuenta');
+}
+
+console.log('\nCrear una receta pegando un texto');
+{
+  const A = `Pollo al curry con arroz
+Para 2 personas · 35 min
+
+Ingredientes:
+- 300 g de pechuga de pollo
+- 160 g de arroz basmati
+- 1 cebolla
+• 200 ml de leche de coco ligera
+- 1 cda de curry
+
+Preparación:
+1. Corta el pollo en dados y dóralo 5 minutos.
+2) Añade la cebolla picada y el curry.
+3. Vierte la leche de coco y cuece 15 minutos.
+
+Información nutricional (por ración): 620 kcal, proteínas 45 g, hidratos 70 g, grasas 16 g`;
+  const a = recetaDeTexto(A);
+  check(a.nombre === 'Pollo al curry con arroz' && a.raciones === 2 && a.minutos === 35 && a.kcal === 620 && a.proteina_g === 45 && a.carbos_g === 70 && a.grasa_g === 16, 'de una receta con sus apartados: el nombre, las raciones, el tiempo y los macros');
+  check(a.ingredientes.split('\n').length === 5 && a.ingredientes.startsWith('300 g de pechuga de pollo\n') && a.ingredientes.endsWith('1 cda de curry') && !/[-•]/.test(a.ingredientes[0])
+    && a.preparacion.split('\n').length === 3 && a.preparacion.startsWith('Corta el pollo') && !/nutricional/i.test(a.preparacion), 'los ingredientes y los pasos, uno por línea, sin viñetas ni números');
+  const B = '**Tostadas con huevo**\n2 rebanadas de pan integral\n2 huevos\n½ aguacate\nTuesta el pan. Haz los huevos a la plancha.\nMonta la tostada con el aguacate chafado.\n350 kcal · P 22 g · C 30 g · G 15 g';
+  const b = recetaDeTexto(B);
+  check(b.nombre === 'Tostadas con huevo' && b.ingredientes === '2 rebanadas de pan integral\n2 huevos\n½ aguacate' && b.preparacion.split('\n').length === 2 && b.kcal === 350 && b.proteina_g === 22 && b.carbos_g === 30 && b.grasa_g === 15 && b.raciones === null,
+    'sin apartados: lo que empieza por una cantidad es ingrediente y lo demás, paso; los macros en una línea («350 kcal · P 22 g · C 30 g · G 15 g»)');
+  const C = recetaDeTexto('## Crema de calabaza\nIngredientes (para 4 personas): 800 g de calabaza, 1 puerro; 1 patata\nElaboración: Cuece todo 25 minutos y tritura.\nTiempo: 1 h 10 min');
+  check(C.nombre === 'Crema de calabaza' && C.raciones === 4 && C.ingredientes === '800 g de calabaza\n1 puerro\n1 patata' && C.preparacion === 'Cuece todo 25 minutos y tritura.' && C.minutos === 70, 'con todo en la misma línea de cada apartado, y el tiempo en horas y minutos');
+  check(recetaDeTexto('') === null && recetaDeTexto('   \n ') === null && recetaDeTexto('Ensalada templada').nombre === 'Ensalada templada' && cifrasDeTexto('Mezcla 200 g de harina para 3 min').raciones === null && cifrasDeTexto('Salen 6 porciones').raciones === 6,
+    'no inventa: sin texto, nada; lo que no encuentra se queda vacío');
+  const campos = camposDeReceta(b);
+  check(!('raciones' in campos) && !('minutos' in campos) && campos.kcal === 350 && campos.nombre === 'Tostadas con huevo' && Object.keys(camposDeReceta(null)).length === 0, 'al formulario solo va lo hallado (lo demás se queda como estaba)');
+  check(textoHallado(a) === 'He rellenado el nombre, 5 ingredientes, 3 pasos, las raciones, el tiempo y sus macros. Repásalo antes de guardar.' && textoHallado(null) === 'No he sabido leer nada de ese texto', 'y dice lo que ha rellenado y que se repase antes de guardar');
+  const ed = src('ui/coach/ComidasCoach.jsx'), rt = src('logica/receta-de-texto.js');
+  check(/nueva && \(\s*<details class="pegar-receta" data-pegar-receta="">/.test(ed) && /cambiar\(camposDeReceta\(r\)\); setLeido\(textoHallado\(r\)\)/.test(ed) && !/fetch\(|import\(/.test(rt)
+    && rt.split('\n').filter((l) => !l.trim().startsWith('//')).every((l) => !/[^\x00-\x7F]/.test(l.split('   // ')[0])), 'en «Nueva receta», para el coach; sin servicios de fuera, y su código, en ASCII');
 }
 
 console.log('\nEnchufado en la app');

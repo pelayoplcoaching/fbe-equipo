@@ -98,6 +98,13 @@
 .calidad-lista:not(#n) dt { font-size: var(--letra-13); font-weight: 600; color: var(--tinta-2); }
 .calidad-lista:not(#n) dd { margin: 0; font-size: var(--letra-14); }
 .contestar-plato:not(#n) { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-10); }
+.pegar-receta:not(#n) { border: var(--filo-fino) dashed var(--borde); border-radius: var(--r-10); padding: 0 var(--esp-12); }
+.pegar-receta:not(#n) > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.pegar-receta:not(#n) > summary::-webkit-details-marker { display: none; }
+.pegar-receta:not(#n) > summary > span { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.pegar-receta:not(#n) > summary svg { width: var(--ico-16); height: var(--ico-16); }
+.pegar-receta[open]:not(#n) { padding-bottom: var(--esp-12); }
+.pegar-receta:not(#n) textarea { width: 100%; min-height: 8rem; }
 @media (prefers-reduced-motion: reduce) { .compra-tengo:not(#n) > summary svg { transition: none; } }
 @media print {
   html[data-imprimir-papel] body > *:not(.papel-imprimir) { display: none !important; }

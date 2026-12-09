@@ -12,6 +12,7 @@ import { conNutricion } from '../../logica/nivel.js';
 import { num } from '../../logica/calculos.js';
 import { HojaComprobarRecetario, HojaRecetariosEquipo } from './ComprobarRecetario.jsx';
 import { RecetarioEquipo } from '../RecetarioEquipo.jsx';
+import { recetaDeTexto, camposDeReceta, textoHallado } from '../../logica/receta-de-texto.js';
 import { idsRecetasEquipo, ponerParaTodos } from '../../datos/recetario-equipo.js';
 
 const normal = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -299,6 +300,9 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
   const [ocupado, una] = useUnaVez();
   const input = useRef(null);
   const cambiar = (c) => setF((x) => ({ ...x, ...c }));
+  const [pegado, setPegado] = useState('');
+  const [leido, setLeido] = useState('');
+  const rellenar = () => { const r = recetaDeTexto(pegado); cambiar(camposDeReceta(r)); setLeido(textoHallado(r)); };
   const ingredientes = leerIngredientes(f.ingredientes);
   const aviso4 = avisoMacros(f);
   const elegirFoto = async (e) => {
@@ -319,6 +323,18 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
     <Hoja titulo={nueva ? 'Nueva receta' : 'Editar receta'} alCerrar={() => alCerrar(false)} ancho>
       {!nueva && !cargada ? (completa.error ? <ErrorCaja error={completa.error} reintentar={() => completa.recargar(true)} /> : <Siluetas forma="tarjetas" n={2} />) : (
         <form class="pila editar-receta" onSubmit={guardar}>
+          {/* (9/12/2026, nutrición) crear una receta pegando su texto: rellena los campos, y se repasa antes de guardar */}
+          {nueva && (
+            <details class="pegar-receta" data-pegar-receta="">
+              <summary><span><Icono n="copiar" /> ¿La tienes escrita? Pégala y relleno los campos</span></summary>
+              <div class="pila-s">
+                <label class="sr" for="rec-pegar">El texto de la receta</label>
+                <textarea id="rec-pegar" rows={6} maxLength={8000} placeholder={'Pega aquí la receta entera: el nombre, los ingredientes, los pasos y, si los tiene, las raciones, el tiempo y los macros.'} value={pegado} onInput={(ev) => setPegado(ev.currentTarget.value)} />
+                <span class="fila-envolver"><button type="button" class="btn" disabled={!pegado.trim()} onClick={rellenar}>Rellenar con este texto</button></span>
+                {leido && <p class="mini secundario" data-pegar-leido="" role="status">{leido}</p>}
+              </div>
+            </details>
+          )}
           <div class="foto-receta-editar">
             <FotoReceta receta={f} grande src={f.foto || null} sinCasa />
             <AvisoFotoCasa nombre={f.nombre} />
