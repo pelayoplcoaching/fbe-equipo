@@ -765,6 +765,7 @@ ok: capitulos.css color-capa.css diseno.css equipo-belleza.css estilos.css revis
 ok-t: diseno.css estilos.css
 op-check: diseno.css estilos.css
 opcion-con-video: capitulos.css youtube.css
+opcion-receta: estilos.css productos.css
 opciones: diseno.css estilos.css imagenes.css
 opciones-grandes: diseno.css estilos.css pulido.css
 opciones-post: diseno.css equipo-belleza.css estilos.css
@@ -925,7 +926,7 @@ re-total: comunidad-viva.css diseno.css estilos.css
 reaccion: comunidad-medida.css diseno.css equipo-belleza.css estilos.css
 reaccion-mas: equipo-belleza.css estilos.css
 reacciones: comunidad-medida.css equipo-belleza.css estilos.css
-receta-foto: diseno.css estilos.css vista-c.css
+receta-foto: diseno.css estilos.css productos.css recetario-equipo.css vista-c.css
 recetario-equipo: capitulos.css recetario-equipo.css
 recien: capitulos.css comunidad-viva.css diseno.css estilos.css
 reciente: diseno.css estilos.css progreso-visual.css
@@ -1214,7 +1215,7 @@ ultima-vez: belleza-a.css diseno.css estilos.css
 ultimo: diseno.css estilos.css progreso-visual.css revision.css
 ultimos: diseno.css travesia.css
 v: apuntes.css diseno.css estilos.css progreso-visual-2.css visual.css
-vacia: belleza.css capitulos.css diseno.css estilos.css guias.css vista-c.css visual.css
+vacia: belleza.css capitulos.css diseno.css estilos.css guias.css recetario-equipo.css vista-c.css visual.css
 vacio: belleza.css diseno.css estilos.css vista-c.css visual.css
 vacio-titulo: estilos.css visual.css
 valor: diseno.css estilos.css tacto-b.css
