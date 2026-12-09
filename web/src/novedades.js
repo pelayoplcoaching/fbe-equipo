@@ -7,10 +7,10 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.308': {
-    // (9/12/2026: las fotos de la casa del recetario. Pelayo eligió la foto realista y las va mandando por tandas; cada receta
-    // enseña la suya en cuanto llega y, mientras, sigue con la que tenía)
+    // (9/12/2026: las fotos de la casa del recetario. Pelayo eligió la foto realista y las mandó en once tandas el mismo día:
+    // las 545 del recetario del equipo. La receta que no tenga la suya sigue con la que tenía)
     atleta: [
-      'El recetario estrena fotos propias: cada plato, con la misma mesa y la misma luz. Van llegando por tandas.',
+      'El recetario estrena fotos propias: sus 545 platos, fotografiados con la misma mesa y la misma luz.',
       'En el recetario, «Quitar los filtros» quita también las dietas.',
     ],
     coach: [
