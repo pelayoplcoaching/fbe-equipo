@@ -120,7 +120,7 @@ console.log('La app lo tiene enchufado');
   check(/Cambiarla por otra parecida/.test(comidas) && /!e\.hecho && !e\.fuera && e\.kcal != null/.test(comidas) && /api\.apuntarMenu\([\s\S]{0,160}await api\.borrarMenu\(e\.id\)/.test(comidas), '«Cámbiamela»: solo en lo que no está comido y tiene kcal; primero pone la nueva y luego quita la vieja');
   check(/Lo que sueles poner/.test(comidas) && /api\.menuEntre\(/.test(comidas) && /api\.repetirMenu\(/.test(comidas), '«Lo que sueles poner» al añadir a una comida');
   check(/No es un control de alergias/.test(rec) && /fbe-no-como/.test(rec) && /fbe-no-como/.test(comidas) && /esCoach \? \[\] : limpiarNoComo/.test(rec), '«No como…» dice lo que es (gustos, no alergias), se guarda en el móvil y también vale para «Cámbiamela»');
-  check(/IntersectionObserver/.test(fotos) && /TANDA = 24/.test(fotos) && /useFotoEquipo\(r\.id/.test(rec) && !/fotosRecetarioEquipo\(/.test(rec) && /espera=\{estado === 'espera'\}/.test(rec),
+  check(/IntersectionObserver/.test(fotos) && /TANDA = 24/.test(fotos) && /useFotoEquipo\(casa \|\| !fotosCasaListas\(\) \? null : r\.id/.test(rec) && !/fotosRecetarioEquipo\(/.test(rec) && /espera=\{!casa && estado === 'espera'\}/.test(rec),
     'las fotos del recetario del equipo, por partes: cada tarjeta la suya al acercarse, de 24 en 24, con un hueco neutro mientras llega');
   const css = src('productos.css') + src('recetario-equipo.css');
   const mio = css.slice(css.indexOf('(9/12/2026, nutricion: puesta a punto)'));
