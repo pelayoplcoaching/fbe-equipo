@@ -1198,5 +1198,605 @@
    "800": "imagenes/casa/casa-f100-800.9190302d.webp"
   },
   "color": "#4b3d2e"
+ },
+ "casa-f101": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f101-240.b55823ba.webp",
+   "480": "imagenes/casa/casa-f101-480.96b21d01.webp",
+   "800": "imagenes/casa/casa-f101-800.b9b2773d.webp"
+  },
+  "color": "#463d31"
+ },
+ "casa-f102": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f102-240.181ee063.webp",
+   "480": "imagenes/casa/casa-f102-480.50f1825a.webp",
+   "800": "imagenes/casa/casa-f102-800.405cb30d.webp"
+  },
+  "color": "#48372d"
+ },
+ "casa-f103": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f103-240.29432815.webp",
+   "480": "imagenes/casa/casa-f103-480.5f23fb95.webp",
+   "800": "imagenes/casa/casa-f103-800.83b6a000.webp"
+  },
+  "color": "#453b39"
+ },
+ "casa-f104": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f104-240.d5dd1659.webp",
+   "480": "imagenes/casa/casa-f104-480.972d0a89.webp",
+   "800": "imagenes/casa/casa-f104-800.af0af119.webp"
+  },
+  "color": "#3e3331"
+ },
+ "casa-f105": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f105-240.15542521.webp",
+   "480": "imagenes/casa/casa-f105-480.1621ea89.webp",
+   "800": "imagenes/casa/casa-f105-800.46d2fc3a.webp"
+  },
+  "color": "#43382c"
+ },
+ "casa-f106": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f106-240.f12c23c6.webp",
+   "480": "imagenes/casa/casa-f106-480.25625d09.webp",
+   "800": "imagenes/casa/casa-f106-800.6cee7fb2.webp"
+  },
+  "color": "#4e4136"
+ },
+ "casa-f107": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f107-240.0b9999e7.webp",
+   "480": "imagenes/casa/casa-f107-480.b311e99e.webp",
+   "800": "imagenes/casa/casa-f107-800.223cc8ec.webp"
+  },
+  "color": "#4b4037"
+ },
+ "casa-f108": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f108-240.83787f0e.webp",
+   "480": "imagenes/casa/casa-f108-480.97811c2b.webp",
+   "800": "imagenes/casa/casa-f108-800.9a2eec83.webp"
+  },
+  "color": "#443834"
+ },
+ "casa-f109": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f109-240.f5b0d0c7.webp",
+   "480": "imagenes/casa/casa-f109-480.8fd1bae7.webp",
+   "800": "imagenes/casa/casa-f109-800.098d4443.webp"
+  },
+  "color": "#493e38"
+ },
+ "casa-f110": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f110-240.bf2897e4.webp",
+   "480": "imagenes/casa/casa-f110-480.1bc14574.webp",
+   "800": "imagenes/casa/casa-f110-800.6b516262.webp"
+  },
+  "color": "#49362e"
+ },
+ "casa-f111": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f111-240.94455b51.webp",
+   "480": "imagenes/casa/casa-f111-480.68ec72a9.webp",
+   "800": "imagenes/casa/casa-f111-800.c1928ca0.webp"
+  },
+  "color": "#473726"
+ },
+ "casa-f112": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f112-240.12cf77fd.webp",
+   "480": "imagenes/casa/casa-f112-480.66c494cd.webp",
+   "800": "imagenes/casa/casa-f112-800.57a023de.webp"
+  },
+  "color": "#4f3d28"
+ },
+ "casa-f113": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f113-240.94e37cbf.webp",
+   "480": "imagenes/casa/casa-f113-480.24f340c9.webp",
+   "800": "imagenes/casa/casa-f113-800.c5aa9cda.webp"
+  },
+  "color": "#4b3f33"
+ },
+ "casa-f114": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f114-240.3b1f3529.webp",
+   "480": "imagenes/casa/casa-f114-480.3f180078.webp",
+   "800": "imagenes/casa/casa-f114-800.6ee60ac9.webp"
+  },
+  "color": "#433e32"
+ },
+ "casa-f115": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f115-240.226439fd.webp",
+   "480": "imagenes/casa/casa-f115-480.76b3d229.webp",
+   "800": "imagenes/casa/casa-f115-800.28b26bc6.webp"
+  },
+  "color": "#453a2c"
+ },
+ "casa-f116": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f116-240.8535cb7c.webp",
+   "480": "imagenes/casa/casa-f116-480.f724b7cd.webp",
+   "800": "imagenes/casa/casa-f116-800.23045f55.webp"
+  },
+  "color": "#453630"
+ },
+ "casa-f117": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f117-240.d3c96f4a.webp",
+   "480": "imagenes/casa/casa-f117-480.e7a89a7e.webp",
+   "800": "imagenes/casa/casa-f117-800.44ea8c1f.webp"
+  },
+  "color": "#4e3d31"
+ },
+ "casa-f118": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f118-240.8358510c.webp",
+   "480": "imagenes/casa/casa-f118-480.47e8d4a7.webp",
+   "800": "imagenes/casa/casa-f118-800.a602c311.webp"
+  },
+  "color": "#4c322e"
+ },
+ "casa-f119": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f119-240.df059c28.webp",
+   "480": "imagenes/casa/casa-f119-480.2bae1df2.webp",
+   "800": "imagenes/casa/casa-f119-800.eab69556.webp"
+  },
+  "color": "#4b3a30"
+ },
+ "casa-f120": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f120-240.7927cc0c.webp",
+   "480": "imagenes/casa/casa-f120-480.3a6f4589.webp",
+   "800": "imagenes/casa/casa-f120-800.ee6e1e9e.webp"
+  },
+  "color": "#4b372d"
+ },
+ "casa-f121": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f121-240.3e5eddf3.webp",
+   "480": "imagenes/casa/casa-f121-480.0fb1fcf1.webp",
+   "800": "imagenes/casa/casa-f121-800.cf3cc3cc.webp"
+  },
+  "color": "#4e4135"
+ },
+ "casa-f122": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f122-240.dd677432.webp",
+   "480": "imagenes/casa/casa-f122-480.630fb769.webp",
+   "800": "imagenes/casa/casa-f122-800.4848bb30.webp"
+  },
+  "color": "#4e3a2c"
+ },
+ "casa-f123": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f123-240.df9ca2c4.webp",
+   "480": "imagenes/casa/casa-f123-480.281e6e25.webp",
+   "800": "imagenes/casa/casa-f123-800.e9efa2f9.webp"
+  },
+  "color": "#4d3c31"
+ },
+ "casa-f124": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f124-240.06d1e9be.webp",
+   "480": "imagenes/casa/casa-f124-480.1bb0fa3a.webp",
+   "800": "imagenes/casa/casa-f124-800.13b33750.webp"
+  },
+  "color": "#45382b"
+ },
+ "casa-f125": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f125-240.f51add3c.webp",
+   "480": "imagenes/casa/casa-f125-480.451d5e55.webp",
+   "800": "imagenes/casa/casa-f125-800.714d21aa.webp"
+  },
+  "color": "#49342a"
+ },
+ "casa-f126": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f126-240.18d4c3f1.webp",
+   "480": "imagenes/casa/casa-f126-480.567c204e.webp",
+   "800": "imagenes/casa/casa-f126-800.d1d608aa.webp"
+  },
+  "color": "#4c3628"
+ },
+ "casa-f127": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f127-240.f38cff9e.webp",
+   "480": "imagenes/casa/casa-f127-480.4e3663cf.webp",
+   "800": "imagenes/casa/casa-f127-800.320a61f7.webp"
+  },
+  "color": "#3e3229"
+ },
+ "casa-f128": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f128-240.f9eba02b.webp",
+   "480": "imagenes/casa/casa-f128-480.e61a8761.webp",
+   "800": "imagenes/casa/casa-f128-800.01dff05f.webp"
+  },
+  "color": "#42332b"
+ },
+ "casa-f129": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f129-240.030b7ce3.webp",
+   "480": "imagenes/casa/casa-f129-480.fa4f49ae.webp",
+   "800": "imagenes/casa/casa-f129-800.8c636d85.webp"
+  },
+  "color": "#3d3027"
+ },
+ "casa-f130": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f130-240.b94a58e9.webp",
+   "480": "imagenes/casa/casa-f130-480.115918b3.webp",
+   "800": "imagenes/casa/casa-f130-800.2ce1dbbf.webp"
+  },
+  "color": "#463832"
+ },
+ "casa-f131": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f131-240.cc3d52ce.webp",
+   "480": "imagenes/casa/casa-f131-480.0511613e.webp",
+   "800": "imagenes/casa/casa-f131-800.89118e4c.webp"
+  },
+  "color": "#443732"
+ },
+ "casa-f132": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f132-240.c7fde389.webp",
+   "480": "imagenes/casa/casa-f132-480.87161edc.webp",
+   "800": "imagenes/casa/casa-f132-800.fc92cd60.webp"
+  },
+  "color": "#464036"
+ },
+ "casa-f133": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f133-240.a0c9e80c.webp",
+   "480": "imagenes/casa/casa-f133-480.ebc229e1.webp",
+   "800": "imagenes/casa/casa-f133-800.4c4d8a55.webp"
+  },
+  "color": "#362f2d"
+ },
+ "casa-f134": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f134-240.2cc3262d.webp",
+   "480": "imagenes/casa/casa-f134-480.d1a46a70.webp",
+   "800": "imagenes/casa/casa-f134-800.2b8bc0ee.webp"
+  },
+  "color": "#443122"
+ },
+ "casa-f135": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f135-240.65e2511e.webp",
+   "480": "imagenes/casa/casa-f135-480.e665afd8.webp",
+   "800": "imagenes/casa/casa-f135-800.29983bd8.webp"
+  },
+  "color": "#463a33"
+ },
+ "casa-f136": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f136-240.381c989d.webp",
+   "480": "imagenes/casa/casa-f136-480.def32b3e.webp",
+   "800": "imagenes/casa/casa-f136-800.70d74893.webp"
+  },
+  "color": "#504138"
+ },
+ "casa-f137": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f137-240.dd216478.webp",
+   "480": "imagenes/casa/casa-f137-480.bc704b5a.webp",
+   "800": "imagenes/casa/casa-f137-800.09a2e152.webp"
+  },
+  "color": "#533f2d"
+ },
+ "casa-f138": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f138-240.caf5cfea.webp",
+   "480": "imagenes/casa/casa-f138-480.ef9b6b3f.webp",
+   "800": "imagenes/casa/casa-f138-800.d3f30696.webp"
+  },
+  "color": "#4d3728"
+ },
+ "casa-f139": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f139-240.c8f359e9.webp",
+   "480": "imagenes/casa/casa-f139-480.87a0405a.webp",
+   "800": "imagenes/casa/casa-f139-800.cda9e166.webp"
+  },
+  "color": "#49342d"
+ },
+ "casa-f140": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f140-240.9b4876e2.webp",
+   "480": "imagenes/casa/casa-f140-480.8170fd69.webp",
+   "800": "imagenes/casa/casa-f140-800.a63daca1.webp"
+  },
+  "color": "#47362e"
+ },
+ "casa-f141": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f141-240.f6ac9bef.webp",
+   "480": "imagenes/casa/casa-f141-480.94ff88eb.webp",
+   "800": "imagenes/casa/casa-f141-800.b1f46969.webp"
+  },
+  "color": "#403534"
+ },
+ "casa-f142": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f142-240.4e02a78e.webp",
+   "480": "imagenes/casa/casa-f142-480.30779f88.webp",
+   "800": "imagenes/casa/casa-f142-800.b5c75a38.webp"
+  },
+  "color": "#56452d"
+ },
+ "casa-f143": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f143-240.756bcdee.webp",
+   "480": "imagenes/casa/casa-f143-480.c20468f9.webp",
+   "800": "imagenes/casa/casa-f143-800.3d1adf4d.webp"
+  },
+  "color": "#4e3f2f"
+ },
+ "casa-f144": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f144-240.8585d395.webp",
+   "480": "imagenes/casa/casa-f144-480.06163f73.webp",
+   "800": "imagenes/casa/casa-f144-800.027c4523.webp"
+  },
+  "color": "#48343b"
+ },
+ "casa-f145": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f145-240.a6d0dee3.webp",
+   "480": "imagenes/casa/casa-f145-480.8d4af11b.webp",
+   "800": "imagenes/casa/casa-f145-800.582f35f1.webp"
+  },
+  "color": "#45432e"
+ },
+ "casa-f146": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f146-240.fa700bd3.webp",
+   "480": "imagenes/casa/casa-f146-480.dac3a469.webp",
+   "800": "imagenes/casa/casa-f146-800.1e21b52e.webp"
+  },
+  "color": "#47362a"
+ },
+ "casa-f147": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f147-240.130c61fc.webp",
+   "480": "imagenes/casa/casa-f147-480.617683c5.webp",
+   "800": "imagenes/casa/casa-f147-800.0d91e97e.webp"
+  },
+  "color": "#523f2d"
+ },
+ "casa-f148": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f148-240.63a620b4.webp",
+   "480": "imagenes/casa/casa-f148-480.becda0e1.webp",
+   "800": "imagenes/casa/casa-f148-800.e3adfa31.webp"
+  },
+  "color": "#4e3e30"
+ },
+ "casa-f149": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f149-240.c8261976.webp",
+   "480": "imagenes/casa/casa-f149-480.a93b1aad.webp",
+   "800": "imagenes/casa/casa-f149-800.a4627cf6.webp"
+  },
+  "color": "#4c3b34"
+ },
+ "casa-f150": {
+  "proporcion": [
+   4,
+   3
+  ],
+  "archivos": {
+   "240": "imagenes/casa/casa-f150-240.cd84f400.webp",
+   "480": "imagenes/casa/casa-f150-480.199266aa.webp",
+   "800": "imagenes/casa/casa-f150-800.d4bde396.webp"
+  },
+  "color": "#4f3b34"
  }
 }
