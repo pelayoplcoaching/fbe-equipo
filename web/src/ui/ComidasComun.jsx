@@ -24,9 +24,12 @@ const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // (diseño, tanda 21) sin foto, la escena de su toma del día (Ilustraciones.jsx) en vez del icono del plato
 import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera, FotoDeEntrada, PautaFuera, MiniPlato } from './Platos.jsx';
 import { fechaAdmiteFoto } from '../logica/platos.js';
-export function FotoReceta({ receta, grande = false, src = null, toma = null }) {
+export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false }) {
   const foto = src || (grande ? receta?.foto || receta?.foto_mini : receta?.foto_mini);
   if (foto) return <img class={`receta-foto ${grande ? 'grande' : ''}`} src={foto} alt="" loading="lazy" decoding="async" />;
+  // (9/12/2026) su foto está en camino (el recetario del equipo las pide por partes): un hueco neutro, no el dibujo, para que
+  // la lista no mezcle dibujos y fotos mientras cargan
+  if (espera) return <span class={`receta-foto vacia espera ${grande ? 'grande' : ''}`} aria-hidden="true" />;
   // (imágenes, tanda 11) sin foto, el plato tipo que se reconoce por su nombre; si no se reconoce, la escena de su toma
   const escena = <span class={`receta-foto vacia ${grande ? 'grande' : ''} toma-${toma || 'sin'}`} aria-hidden="true"><Ilustracion n={iluDeToma(toma)} clase="receta-escena" /></span>;
   const plato = imagenReceta(receta?.nombre);

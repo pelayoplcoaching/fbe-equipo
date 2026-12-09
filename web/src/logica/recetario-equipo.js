@@ -52,10 +52,25 @@ export function buscarRecetas(recetas = [], texto = '') {
 export const FILTROS = [['todas', 'Todas'], ['favoritas', 'Favoritas'], ['rapidas', '15 min o menos'], ['varios_dias', 'Para varios días']];
 export const esRapida = (r) => r?.minutos != null && Number(r.minutos) <= 15;
 export const esParaVariosDias = (r) => /^s[i\u00ed]/i.test(String(libroDe(r).batch || ''));
-export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null, texto = '', favoritas = null } = {}) {
+// (9/12/2026, nutrición: puesta a punto) Las dietas, de un toque: salen de las etiquetas de cada receta («Vegana», «sin gluten»…,
+// sin tildes ni mayúsculas). Una receta vegana es también vegetariana, lleve o no esa etiqueta. Se pueden juntar varias: la
+// receta tiene que cumplirlas todas. Solo se ofrecen las que tiene alguna receta del recetario.
+export const DIETAS = [['vegetariana', 'Vegetariana'], ['vegana', 'Vegana'], ['sin_gluten', 'Sin gluten'], ['sin_lactosa', 'Sin lactosa']];
+const ETIQUETA_DIETA = { vegetariana: ['vegetariana', 'vegetariano'], vegana: ['vegana', 'vegano'], sin_gluten: ['sin gluten'], sin_lactosa: ['sin lactosa'] };
+const etiquetasDe = (r) => (Array.isArray(r?.etiquetas) ? r.etiquetas : []).map(normal);
+export function esDeDieta(r, dieta) {
+  const es = etiquetasDe(r);
+  const tiene = (d) => (ETIQUETA_DIETA[d] || []).some((e) => es.includes(e));
+  return dieta === 'vegetariana' ? tiene('vegetariana') || tiene('vegana') : tiene(dieta);
+}
+export const dietasDe = (recetas = []) => DIETAS.filter(([d]) => recetas.some((r) => esDeDieta(r, d))).map(([d, t]) => [d, t, recetas.filter((r) => esDeDieta(r, d)).length]);
+export const limpiarDietas = (dietas) => (Array.isArray(dietas) ? DIETAS.map(([d]) => d).filter((d) => dietas.includes(d)) : []);
+
+export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null, texto = '', favoritas = null, dietas = [] } = {}) {
   const favs = favoritas instanceof Set ? favoritas : new Set(favoritas || []);
   let xs = buscarRecetas(recetas, texto);
   if (capitulo) xs = xs.filter((r) => capituloDe(r) === capitulo);
+  for (const d of limpiarDietas(dietas)) xs = xs.filter((r) => esDeDieta(r, d));
   if (filtro === 'favoritas') xs = xs.filter((r) => favs.has(r.id));
   else if (filtro === 'rapidas') xs = xs.filter(esRapida);
   else if (filtro === 'varios_dias') xs = xs.filter(esParaVariosDias);

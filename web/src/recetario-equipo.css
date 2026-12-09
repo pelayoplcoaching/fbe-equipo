@@ -19,3 +19,8 @@
   border: var(--filo-fino) solid color-mix(in srgb, var(--macro-proteina) 40%, var(--linea)); border-radius: var(--r-10); background: color-mix(in srgb, var(--macro-proteina) 10%, var(--hoja)); }
 .rec-racion-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: 50%; background: var(--macro-proteina); color: var(--hoja); }
 .rec-racion-ico:not(#n) svg { width: var(--ico-16); height: var(--ico-16); }
+/* (9/12/2026, nutricion: puesta a punto) Las dietas, de un toque (con cuantas recetas hay de cada una), y el hueco neutro de
+   la receta cuya foto esta en camino: sin dibujo, para que la lista no mezcle dibujos y fotos mientras cargan */
+.dietas-equipo:not(#n) button .num { margin-left: var(--esp-2); font-weight: 600; }
+.dietas-equipo:not(#n) button[aria-pressed="true"] .num { color: inherit; opacity: .75; }
+.receta-foto.vacia.espera:not(#n) { background: var(--hoja-2); box-shadow: none; animation: none; }

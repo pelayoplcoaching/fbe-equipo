@@ -3,7 +3,8 @@
 // mismo en la demo (backend en memoria).
 // Uso: node test/recetario-equipo.test.mjs
 import { capituloDe, bloqueDe, ordenarRecetas, porCapitulos, capitulos, buscarRecetas, filtrarRecetas, esRapida, esParaVariosDias, textoTiempo, textoBatch,
-  lineasIngredientes, pasosDe, comoAsignacion, resumenRecetario, limpiarLibro, SIN_CAPITULO, PESO_TOMA, kcalDeLaToma, sinAjuste, factorParaTi, ajusteParaTi } from '../web/src/logica/recetario-equipo.js';
+  lineasIngredientes, pasosDe, comoAsignacion, resumenRecetario, limpiarLibro, SIN_CAPITULO, PESO_TOMA, kcalDeLaToma, sinAjuste, factorParaTi, ajusteParaTi,
+  DIETAS, esDeDieta, dietasDe, limpiarDietas } from '../web/src/logica/recetario-equipo.js';
 import { entradaMenu, factorDeEntrada, listaCompra } from '../web/src/logica/comidas.js';
 
 let ok = 0, fallos = 0;
@@ -22,6 +23,23 @@ const R = [
   { id: 'e', nombre: 'Bocadillo suelto', tomas: ['merienda'], raciones: 1, minutos: 90, etiquetas: [], ingredientes: [], libro: null },
   { id: 'f', nombre: 'Aliño', tomas: [], raciones: 1, etiquetas: [], ingredientes: [] },
 ];
+
+console.log('Las dietas, de un toque');
+{
+  const D = [
+    { id: 1, nombre: 'Chili de soja', etiquetas: ['Vegana', 'Sin gluten'] }, { id: 2, nombre: 'Tortilla', etiquetas: ['vegetariana', 'SIN GLUTEN'] },
+    { id: 3, nombre: 'Pollo', etiquetas: ['Rápida', 'Sin lactosa', 'sin  gluten'] }, { id: 4, nombre: 'Pasta', etiquetas: [] }, { id: 5, nombre: 'Rara', etiquetas: null },
+  ];
+  check(DIETAS.map(([d]) => d).join() === 'vegetariana,vegana,sin_gluten,sin_lactosa' && esDeDieta(D[0], 'vegana') && esDeDieta(D[0], 'vegetariana') && !esDeDieta(D[1], 'vegana') && esDeDieta(D[1], 'vegetariana')
+    && esDeDieta(D[2], 'sin_gluten') && !esDeDieta(D[3], 'sin_gluten') && !esDeDieta(D[4], 'vegana'), 'salen de las etiquetas (sin mayúsculas ni espacios de más); la vegana es también vegetariana');
+  check(JSON.stringify(dietasDe(D)) === JSON.stringify([['vegetariana', 'Vegetariana', 2], ['vegana', 'Vegana', 1], ['sin_gluten', 'Sin gluten', 3], ['sin_lactosa', 'Sin lactosa', 1]])
+    && dietasDe([D[3]]).length === 0, 'solo se ofrecen las que tiene alguna receta, con cuántas hay');
+  check(filtrarRecetas(D, { dietas: ['vegetariana'] }).map((r) => r.id).join() === '1,2' && filtrarRecetas(D, { dietas: ['sin_gluten', 'vegetariana'] }).map((r) => r.id).join() === '1,2'
+    && filtrarRecetas(D, { dietas: ['sin_gluten', 'sin_lactosa'] }).map((r) => r.id).join() === '3' && filtrarRecetas(D, { dietas: ['vegana'], texto: 'tortilla' }).length === 0,
+    'varias a la vez: la receta tiene que cumplirlas todas, y se juntan con la búsqueda');
+  check(limpiarDietas(['sin_lactosa', 'keto', 'vegana']).join() === 'vegana,sin_lactosa' && limpiarDietas('vegana').length === 0 && filtrarRecetas(D, { dietas: ['keto'] }).length === 5,
+    'lo que no es una dieta conocida no filtra nada');
+}
 
 console.log('Ajustadas a ti (recetas del equipo a las kcal de cada comida)');
 {
@@ -180,7 +198,7 @@ console.log('\nEn la demo (backend en memoria)');
 const { crearBackendMemoria } = await import('../web/src/datos/backend-memoria.js');
 const { semillaDemo } = await import('../web/src/datos/semilla-demo.js');
 const { crearApi } = await import('../web/src/datos/api.js');
-const { hayRecetarioEquipo, recetarioEquipo, fotosRecetarioEquipo, guardarFavoritaEquipo, idsRecetasEquipo, ponerParaTodos } = await import('../web/src/datos/recetario-equipo.js');
+const { hayRecetarioEquipo, recetarioEquipo, fotosRecetarioEquipo, fotosDeRecetas, guardarFavoritaEquipo, idsRecetasEquipo, ponerParaTodos } = await import('../web/src/datos/recetario-equipo.js');
 const { hoyISO } = await import('../web/src/logica/fechas.js');
 const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
 const api = crearApi(b);
@@ -192,6 +210,23 @@ const rc = await recetarioEquipo({ backend: b }, carlos.id);
 check(rc.recetas.length === 10 && rc.favoritas.length === 0 && rc.recetas.every((r) => r.para_todos && r.libro?.capitulo && r.ingredientes.length && !('foto' in r) && !('foto_mini' in r)) && capitulos(rc.recetas).length === 4,
   'lo ve entero: 10 recetas en 4 capítulos, con sus ingredientes y sin fotos');
 const fotosEq = await fotosRecetarioEquipo({ backend: b });
+// (9/12/2026, nutrición: puesta a punto) las miniaturas, por partes: solo las pedidas, todas con su respuesta (null si no tiene)
+{
+  const conFoto = Object.keys(fotosEq);
+  const dos = await fotosDeRecetas({ backend: b }, [conFoto[0], conFoto[0], 'no-existe', null]);
+  const deAtleta = (await b.select('recetas', {})).find((r) => !r.para_todos && r.foto_mini);
+  const pedidas = [];
+  const sel = b.select.bind(b);
+  b.select = (t, f, ...r) => { if (t === 'recetas' && f?.cols === 'id,foto_mini') pedidas.push(f); return sel(t, f, ...r); };
+  const mezcla = await fotosDeRecetas({ backend: b }, [conFoto[1], ...(deAtleta ? [deAtleta.id] : [])]);
+  const nada = await fotosDeRecetas({ backend: b }, []);
+  b.select = sel;
+  check(Object.keys(dos).join() === [conFoto[0], 'no-existe'].join() && dos[conFoto[0]] === fotosEq[conFoto[0]] && dos['no-existe'] === null,
+    'las miniaturas por partes: las pedidas (sin repetir), cada una con su foto o con null');
+  check(mezcla[conFoto[1]] === fotosEq[conFoto[1]] && (!deAtleta || mezcla[deAtleta.id] === null) && pedidas.length === 1 && pedidas[0].eq?.para_todos === true && pedidas[0].in.id.length === (deAtleta ? 2 : 1)
+    && Object.keys(nada).length === 0, 'solo las del equipo (la de un atleta no sale), en una consulta por tanda; sin ids, ninguna consulta');
+  check(await lanza(() => fotosDeRecetas({ backend: { select: async () => { throw new Error('Sin conexión.'); } } }, ['x'])), 'si falla la red, lo dice (la tarjeta enseña su dibujo y lo reintenta)');
+}
 check(Object.keys(fotosEq).length > 0 && Object.keys(fotosEq).every((id) => rc.recetas.some((r) => r.id === id)) && Object.values(fotosEq).every((f) => f.startsWith('data:image/')),
   'las miniaturas van aparte, solo las de las recetas del equipo que tienen foto');
 await guardarFavoritaEquipo({ backend: b }, carlos.id, rc.recetas[0].id, true);

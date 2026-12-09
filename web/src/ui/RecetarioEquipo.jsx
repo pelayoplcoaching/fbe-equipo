@@ -13,8 +13,9 @@ import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
 import { COLOR_MACRO } from './NutricionComun.jsx';
 import { textoMacros, macrosDe, ordenarTomas, NOMBRE_TOMA } from '../logica/comidas.js';
-import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina } from '../logica/recetario-equipo.js';
-import { recetarioEquipo, fotosRecetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
+import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina, dietasDe, limpiarDietas } from '../logica/recetario-equipo.js';
+import { recetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
+import { useFotoEquipo, fotoEquipo } from './fotos-equipo.js';
 import { num } from '../logica/calculos.js';
 import { BotonCompartirReceta } from './CompartirReceta.jsx';
 
@@ -25,6 +26,9 @@ export function useRecetarioEquipo(atletaId = null) {
 }
 
 function TarjetaEquipo({ r, favorita, alAbrir, ajuste = null }) {
+  const { backend, api } = useApp();
+  // (9/12/2026) su miniatura, pedida al acercarse a la pantalla (fotos-equipo.js); mientras llega, un hueco neutro
+  const [verla, foto, estado] = useFotoEquipo(r.id, { backend, uid: api.uid() });
   const tiempo = textoTiempo(r);
   const aj = ajuste ? ajuste(r) : null;
   // (belleza 186 y B99) la proteína, en su pastilla (y fuera de la línea de macros, para no decirla dos veces)
@@ -33,9 +37,9 @@ function TarjetaEquipo({ r, favorita, alAbrir, ajuste = null }) {
   return (
     <button type="button" class="tarjeta-receta tarjeta-equipo" data-receta={r.id} onClick={(ev) => alAbrir(r, ev.currentTarget)}
       // (tacto 223) al mantenerla pulsada se asoma: su foto en grande, lo que es y sus macros
-      data-asoma="suyo" ref={(el) => { if (el) el.__asoma = () => ({ titulo: r.nombre, foto: el.querySelector('img')?.currentSrc || null, sub: [tiempo, r.libro?.dificultad].filter(Boolean).join(' · '),
+      data-asoma="suyo" ref={(el) => { verla.current = el; if (el) el.__asoma = () => ({ titulo: r.nombre, foto: el.querySelector('img')?.currentSrc || null, sub: [tiempo, r.libro?.dificultad].filter(Boolean).join(' · '),
         lineas: [m && ['Por ración', textoMacros(m, true)], r.libro?.descripcion && [String(r.libro.descripcion).slice(0, 140), '']].filter(Boolean), mas: 0, pie: '' }); }}>
-      <FotoReceta receta={r} toma={ordenarTomas(r.tomas || [])[0] || null} />
+      <FotoReceta receta={r} src={foto} espera={estado === 'espera'} toma={ordenarTomas(r.tomas || [])[0] || null} />
       <span class="pila-xs tarjeta-receta-texto">
         <span class="nombre">{favorita && <Icono n="estrella" class="favorita" titulo="Guardada" />}{r.nombre}</span>
         <span class="mini secundario num">{textoMacros(conProt ? { ...m, proteina_g: null } : m, true) || (conProt ? '' : 'Sin macros')}{aj && aj.factor !== 1 && <span class="terciario"> · para ti</span>}</span>
@@ -63,8 +67,7 @@ function Bloque({ capitulo, bloque, recetas, favoritas, alAbrir, reinicio, ajust
 export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = false, ajuste = null }) {
   const { backend, api, atleta: yo } = useApp();
   const datos = useRecetarioEquipo(atletaId);
-  // Las miniaturas, aparte y solo aquí (al abrir el recetario); mientras llegan, cada receta sale con su dibujo
-  const fotos = useCarga(() => fotosRecetarioEquipo({ backend }), [], { recuerdo: `fotos-recetario-equipo:${api.uid()}` });
+  // (9/12/2026) Las miniaturas, por partes: cada tarjeta pide la suya al acercarse a la pantalla (fotos-equipo.js)
   // (tacto 243) si llega del buscador de «Más», con ese texto ya puesto
   const [texto, setTexto] = useState(() => tomarBusqueda('recetas'));
   // (9/12/2026) desde «Proteína en cada comida» de Protocolos («Recetas con tu ración»): las que llegan a tu ración, de más a menos
@@ -75,22 +78,26 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
     return () => window.removeEventListener(EVENTO_BUSCA, al);
   }, []);
   const [filtro, setFiltro] = usePreferencia('fbe-recetario-equipo-filtro', 'todas');
+  // (9/12/2026) las dietas, de un toque y recordadas (quien es vegano lo marca una vez)
+  const [dietasPref, setDietas] = usePreferencia('fbe-recetario-equipo-dietas', []);
   const [capitulo, setCapitulo] = useState(null);
   const [abierta, setAbierta] = useState(null);
   // (tacto 212) la foto de la tarjeta crece hasta ser la cabecera de la receta, y vuelve a su sitio al cerrar
-  const abrir = (r, tarjeta) => conTransicion(() => setAbierta(r), 'morph', [{ nombre: 'vt-viaje', desde: tarjeta?.querySelector('.receta-foto'), hasta: '.receta-equipo .receta-foto.grande' }]);
+  const abrir = (r, tarjeta) => conTransicion(() => setAbierta({ ...r, foto_mini: fotoEquipo(r.id) || r.foto_mini || null }), 'morph', [{ nombre: 'vt-viaje', desde: tarjeta?.querySelector('.receta-foto'), hasta: '.receta-equipo .receta-foto.grande' }]);
   const cerrar = () => { const id = abierta?.id; conTransicion(() => setAbierta(null), 'morph', [{ nombre: 'vt-viaje', desde: document.querySelector('.receta-equipo .receta-foto.grande'), hasta: `[data-receta="${id}"] .receta-foto` }]); };
-  const F = fotos.datos || null;
-  const recetas = useMemo(() => { const xs = datos.datos?.recetas || []; return F ? xs.map((r) => (F[r.id] ? { ...r, foto_mini: F[r.id] } : r)) : xs; }, [datos.datos, F]);
+  const recetas = useMemo(() => datos.datos?.recetas || [], [datos.datos]);
   const favoritas = useMemo(() => new Set(datos.datos?.favoritas || []), [datos.datos]);
   const caps = useMemo(() => capitulos(recetas), [recetas]);
   const filtros = esCoach ? FILTROS.filter(([f]) => f !== 'favoritas') : FILTROS;
   const elFiltro = filtros.some(([f]) => f === filtro) ? filtro : 'todas';
-  const filtradas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas }), [recetas, elFiltro, capitulo, texto, favoritas]);
+  const lasDietas = useMemo(() => dietasDe(recetas), [recetas]);
+  const dietas = useMemo(() => limpiarDietas(dietasPref).filter((d) => lasDietas.some(([x]) => x === d)), [dietasPref, lasDietas]);
+  const cambiarDieta = (d) => setDietas(dietas.includes(d) ? dietas.filter((x) => x !== d) : [...dietas, d]);
+  const filtradas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas, dietas }), [recetas, elFiltro, capitulo, texto, favoritas, dietas]);
   // (con tu ración, la proteína de la ración que se ve: la ajustada a ti, si la hay)
   const vistas = useMemo(() => (racion ? recetasConProteina(filtradas, racion, (r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)?.proteina_g) : filtradas), [filtradas, racion, ajuste]);
   const grupos = useMemo(() => (racion ? [] : porCapitulos(vistas)), [vistas, racion]);
-  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}`;
+  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}|${dietas.join()}`;
   if (!datos.datos) return datos.error ? <ErrorCaja error={datos.error} reintentar={() => datos.recargar(true)} /> : <Siluetas forma="tarjetas" n={4} texto="Cargando el recetario" />;
   if (!recetas.length) {
     return <div class="panel"><Vacio ilustracion="recetas" imagen="vacio-recetas" titulo="El recetario está vacío">{esCoach ? 'Marca una receta como «Para todo el equipo» y la verán aquí todos tus atletas.' : yo?.modalidad === 'por_su_cuenta' ? 'Cuando haya recetas para todo el equipo, las verás aquí.' : 'Cuando tu coach añada recetas para todo el equipo, las verás aquí.'}</Vacio></div>;
@@ -108,6 +115,11 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
         <div class="selector-chips" role="group" aria-label="Filtrar las recetas">
           {filtros.map(([f, t]) => <button type="button" key={f} aria-pressed={elFiltro === f ? 'true' : 'false'} onClick={() => setFiltro(f)}>{f === 'favoritas' ? `${t}${favoritas.size ? ` (${favoritas.size})` : ''}` : t}</button>)}
         </div>
+        {lasDietas.length > 0 && (
+          <div class="selector-chips dietas-equipo" role="group" aria-label="Dieta">
+            {lasDietas.map(([d, t, n]) => <button type="button" key={d} data-dieta={d} aria-pressed={dietas.includes(d) ? 'true' : 'false'} onClick={() => cambiarDieta(d)}>{t} <span class="num terciario">{n}</span></button>)}
+          </div>
+        )}
         {caps.length > 1 && (
           <div class="selector-chips capitulos-equipo" role="group" aria-label="Capítulo">
             <button type="button" aria-pressed={!capitulo ? 'true' : 'false'} onClick={() => setCapitulo(null)}>Todo</button>
@@ -125,7 +137,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       </div>
       {!vistas.length && racion ? (
         <div class="panel"><Vacio icono="proteina" titulo="Ninguna llega a tu ración" accion={<button type="button" class="btn" onClick={() => setRacion(null)}>Ver todas</button>}>
-          {elFiltro !== 'todas' || capitulo || texto ? 'Prueba a quitar algún filtro o la búsqueda.' : 'Ninguna receta del recetario llega aún a tu ración. Puedes ver todas y elegir la que más se acerque.'}
+          {elFiltro !== 'todas' || capitulo || texto || dietas.length ? 'Prueba a quitar algún filtro o la búsqueda.' : 'Ninguna receta del recetario llega aún a tu ración. Puedes ver todas y elegir la que más se acerque.'}
         </Vacio></div>
       ) : racion ? (
         <section class="seccion" aria-labelledby="cap-racion">
@@ -136,7 +148,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
         <div class="panel"><Vacio icono={elFiltro === 'favoritas' && !texto ? 'estrella' : 'buscar'} imagen={elFiltro === 'favoritas' && !texto ? 'vacio-favoritas' : 'vacio-buscar'} titulo={elFiltro === 'favoritas' && !texto && !capitulo ? 'Aún no has guardado ninguna' : 'Nada con eso'}
           accion={elFiltro === 'favoritas' && !texto && !capitulo ? null : (
             // (belleza 754) el vacío de un filtro o de una búsqueda ofrece quitarlo allí mismo
-            <button type="button" class="btn" onClick={() => { setTexto(''); setCapitulo(null); setFiltro('todas'); }}>{elFiltro !== 'todas' || capitulo ? 'Quitar los filtros' : 'Quitar la búsqueda'}</button>
+            <button type="button" class="btn" onClick={() => { setTexto(''); setCapitulo(null); setFiltro('todas'); setDietas([]); }}>{elFiltro !== 'todas' || capitulo || dietas.length ? 'Quitar los filtros' : 'Quitar la búsqueda'}</button>
           )}>
           {elFiltro === 'favoritas' && !texto && !capitulo ? 'Abre una receta y toca «Guardar» para tenerla aquí a mano.' : 'Prueba con otra palabra o quita algún filtro.'}
         </Vacio></div>
@@ -163,9 +175,10 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
 // puede ver también la original. alAnadir(raciones, factor).
 export function HojaRecetaEquipo({ r: breve, favorita = false, esCoach = false, alCerrar, alMarcar = null, alAnadir = null, ajuste = null }) {
   const { api, aviso, atleta: yo } = useApp();
-  // La foto grande (si la tiene) llega aparte; lo demás ya está
-  const completa = useCarga(() => (breve.foto_mini ? api.receta(breve.id).catch(() => null) : Promise.resolve(null)), [breve.id]);
-  const r = completa.datos ? { ...breve, foto: completa.datos.foto } : breve;
+  // La foto grande (si la tiene) llega aparte; lo demás ya está. (9/12/2026) Se pide siempre: su miniatura puede no haber
+  // llegado todavía (ahora van por partes), y la receta sin foto no trae nada
+  const completa = useCarga(() => api.receta(breve.id).catch(() => null), [breve.id]);
+  const r = completa.datos ? { ...breve, foto: completa.datos.foto || null, foto_mini: breve.foto_mini || completa.datos.foto_mini || null } : breve;
   const l = r.libro || {};
   const base = Number(r.raciones || 1);
   const [raciones, setRaciones] = useState(base);
