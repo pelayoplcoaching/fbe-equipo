@@ -17,7 +17,8 @@ export const SECCIONES_PROTOCOLOS = [
   { id: 'estres', titulo: 'Control del estrés', frase: 'Bajar revoluciones cuando lo necesitas', img: 'protocolos-estres' },
   { id: 'movimiento', titulo: 'Movimiento y entrenamiento', frase: 'Lo que suma a lo que ya entrenas', img: 'protocolos-movimiento' },
   { id: 'alimentacion', titulo: 'Alimentación', frase: 'Hábitos que valen con o sin plan de comida', img: 'protocolos-alimentacion' },
-  { id: 'motivacion', titulo: 'Motivación y constancia', frase: 'Ponértelo fácil para no fallar', img: 'protocolos-motivacion' },
+  // (9/12/2026) con sus dos primeros protocolos, de concentrarte y de cumplir lo que te propones (antes, «Motivación y constancia»)
+  { id: 'motivacion', titulo: 'Motivación y concentración', frase: 'Concentrarte y cumplir lo que te propones', img: 'protocolos-motivacion' },
 ];
 
 // Las del marco, para lo que llegue después («¿Me sirve?») y lo que ya se usa (el recordatorio y el «Hecho»)
@@ -1219,6 +1220,94 @@ export const PROTOCOLOS = [
       ['Wastyk y cols., Cell 2021', 'Diez semanas con fermentados: más variedad de bacterias del intestino y menos inflamación; con fibra, la variedad no subió (ensayo, 36 personas)', '10.1016/j.cell.2021.06.019'],
     ],
   },
+  // (28.º y 29.º, 9/12/2026) Motivación y concentración (págs. 481-561 del libro). Del primer protocolo del libro (ponerte en
+  // alerta y concentrarte) se queda lo bien probado: una sola tarea, el móvil lejos y sin avisos (Stothart 2015), moverte
+  // antes (Chang 2012, Ludyga 2016: efecto pequeño) y ponerte a prueba al acabar (Dunlosky 2013). Fuera la nicotina, los
+  // fármacos y suplementos para rendir, la respiración rápida con apnea y los aparatos de marca. El segundo (meta, obstáculo y
+  // plan) va casi entero, con su plan «si pasa esto, haré esto» por escrito (Gollwitzer y Sheeran 2006; Stadler 2009 y
+  // 2010), y sin cambiar el plan de entrenamiento. Propuesta en el Doc («Motivación y concentración»), aprobada por Pelayo el
+  // 9/12 («Visto bueno a todo»)
+  {
+    id: 'concentracion', seccion: 'motivacion', titulo: 'Un bloque de concentración', img: 'protocolo-concentracion',
+    corto: 'Una sola tarea, el móvil fuera y repaso de memoria',
+    frase: 'Un rato para una sola tarea difícil, con el móvil en otro sitio y sin avisos. Si te mueves antes, llegas más despejado; al acabar, repasa de memoria lo que has hecho o aprendido.',
+    sello: 'prometedora', selloPor: 'Que ponerte a prueba ayuda a recordar está muy probado; lo del móvil y lo de moverte antes, con estudios de efecto pequeño.',
+    recordatorio: { pregunta: '¿A qué hora empiezas tu bloque?', defecto: '09:00', minutos: -10, nota: 'diez minutos antes, para prepararte' },
+    // Sus ilustraciones (propuesta del 9/12/2026): la pareja (móvil a mano, móvil fuera) en el paso 2, moverte antes en el
+    // paso 3 y ponerte a prueba en el paso 5. Si falta una, su sitio no sale
+    apoyo: {
+      pasos: { 1: [['protocolo-concentracion-movil-cerca', 'Móvil a mano'], ['protocolo-concentracion-movil-fuera', 'Móvil fuera']], 2: 'protocolo-concentracion-mover', 4: 'protocolo-concentracion-prueba' },
+    },
+    pasos: [
+      'Elige una sola tarea difícil y dale un rato entero, de media hora o más si puedes. Mejor menos rato y entero que mucho y a medias.',
+      'Deja el móvil en otro cuarto o en un cajón, en silencio, y quita los avisos del ordenador. Ten a mano agua y lo que vayas a necesitar.',
+      'Si puedes, muévete antes: un paseo rápido, la bici o subir unas escaleras. Sin acabar agotado.',
+      'Cuando te distraigas, date cuenta y vuelve, sin enfadarte. Si te equivocas o te atascas, insiste un poco: justo ahí es donde se aprende.',
+      'Al acabar, cierra todo y ponte a prueba: escribe de memoria lo principal, explícalo en voz alta o hazte preguntas. Y vuelve a repasarlo otro día.',
+    ],
+    porque: 'Concentrarse en algo difícil cuesta a todo el mundo, y cada aviso del móvil te saca de la tarea aunque no lo mires. Moverte antes despeja un poco durante un rato. Y lo que más ayuda a recordar es sacar lo aprendido de memoria y repasarlo en días distintos, mucho más que releer o subrayar.',
+    preguntas: [
+      ['¿Cuánto tiene que durar?', 'Lo que aguantes concentrado de verdad. Empieza por poco y alarga a medida que te cueste menos. Al principio, distraerse mucho es lo normal.'],
+      ['¿Y si me distraigo cada dos minutos?', 'Es lo normal al principio. El ejercicio es darte cuenta y volver: cada vez que vuelves, cuenta.'],
+      ['¿Puedo poner música?', 'Para leer o estudiar, mejor en silencio. Si pones algo, sin letra y bajito. Para las tareas mecánicas, lo que te guste.'],
+      ['¿Y si necesito el móvil para trabajar?', 'Quita todos los avisos menos los imprescindibles, déjalo boca abajo y lejos de la mano, y ábrelo solo para lo que lo necesitas.'],
+      ['¿Vale para cualquier cosa?', 'Para todo lo que pide cabeza: estudiar, trabajar, aprender un idioma o un instrumento. También para la técnica de un ejercicio: una cosa cada vez.'],
+      ['¿Qué ejercicio hago antes?', 'El que te sea fácil: caminar rápido, ir en bici o subir escaleras. Sin acabar agotado.'],
+      ['¿Por qué ponerme a prueba y no releer?', 'Porque al sacar algo de memoria lo afianzas, y además ves qué no sabes. Releer da sensación de saber, pero se queda menos.'],
+      ['¿Y si un día no puedo?', 'No pasa nada: un día suelto no rompe nada. Mañana, otro bloque.'],
+    ],
+    consulta: 'Consulta antes si te cuesta concentrarte casi siempre o cada vez más, si roncas fuerte o te levantas cansado aunque duermas tus horas, o si tomas medicación para el TDAH, la ansiedad o el sueño: no la cambies por tu cuenta.',
+    escuchar: [['La mentira del «músculo que cura el cerebro»', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=KyIo6GbctGM', 'video']],
+    fuentes: [
+      ['Stothart y cols., J Exp Psychol Hum Percept Perform 2015', 'Los avisos del móvil distraen aunque no los mires (experimento)', '10.1037/xhp0000100'],
+      ['Chang y cols., Brain Res 2012', 'Una sesión de ejercicio y la mente de después (metaanálisis de 79 estudios)', '10.1016/j.brainres.2012.02.068'],
+      ['Ludyga y cols., Psychophysiology 2016', 'Ejercicio aeróbico moderado y concentración, por edades (metaanálisis de 40 estudios)', '10.1111/psyp.12736'],
+      ['Dunlosky y cols., Psychol Sci Public Interest 2013', 'Diez técnicas de estudio, comparadas: ponerte a prueba y repartir el repaso, las mejores (revisión)', '10.1177/1529100612453266'],
+      ['Metcalfe, Annu Rev Psychol 2017', 'Equivocarse al intentarlo, y corregirlo, ayuda a aprender (revisión)', '10.1146/annurev-psych-010416-044022'],
+      ['Vasilev y cols., Perspect Psychol Sci 2018', 'Ruido, voces y música al leer (metaanálisis de 65 estudios)', '10.1177/1745691617747398'],
+      ['Lally y cols., Eur J Soc Psychol 2010', 'Cuánto se tarda en coger un hábito: fallar un día suelto no cambió nada (96 personas)', '10.1002/ejsp.674'],
+    ],
+  },
+  {
+    id: 'meta-plan', seccion: 'motivacion', titulo: 'Meta, obstáculo y plan', img: 'protocolo-meta-plan', semanal: 1,
+    corto: 'Lo que quieres, lo que te frena y tu plan, por escrito',
+    frase: 'Cinco minutos para escribir lo que quieres conseguir, lo mejor de lograrlo, lo que de verdad te frena y qué harás cuando aparezca. Repásalo cada semana.',
+    sello: 'solida', selloPor: 'Los planes «si pasa esto, haré esto» ayudan a cumplir en muchos estudios; con el ejercicio, el efecto es más pequeño, pero dura.',
+    recordatorio: { pregunta: '¿A qué hora te viene bien repasarlo?', defecto: '09:00', minutos: 0, nota: 'repasa tu plan', dias: [1] },
+    // Lo que te frena (paso 3), la pareja (si pasa esto, haré esto) en el paso 4 y la libreta (paso 5)
+    apoyo: {
+      pasos: { 2: 'protocolo-meta-obstaculo', 3: [['protocolo-meta-si', 'Si pasa esto'], ['protocolo-meta-entonces', 'Haré esto']], 4: 'protocolo-meta-libreta' },
+    },
+    pasos: [
+      'Tu deseo: algo que quieras de verdad y que dependa de ti, en pocas palabras. Por ejemplo, «no saltarme ningún entrenamiento este mes».',
+      'Lo mejor de conseguirlo: imagínalo un momento y escríbelo. ¿Cómo te sentirás? ¿Qué cambiará?',
+      'Lo que te frena, dentro de ti: un hábito, una excusa, el cansancio, la pereza. Piensa cuál es de verdad y cuándo suele aparecer.',
+      'Tu plan: «Si pasa esto, haré esto». Por ejemplo, «Si llego a casa sin ganas, me pongo la ropa y hago solo el calentamiento». Que sea concreto y fácil.',
+      'Escríbelo, en esta ficha o en papel, y repásalo una vez por semana o cuando flojees. Si no te funciona, cambia el plan, no la meta. Tu plan de entrenamiento no cambia: esto es para cumplirlo.',
+    ],
+    porque: 'Soñar solo con el resultado sienta bien, pero puede quitarte empuje. Lo que ayuda es ponerlo frente a lo que te frena y decidir de antemano qué harás cuando aparezca: llegado el momento, no tienes que pensarlo. En dos ensayos con mujeres de 30 a 50 años, aprender esto duplicó el ejercicio de los cuatro meses siguientes y mantuvo más fruta y verdura dos años después.',
+    preguntas: [
+      ['¿Qué meta pongo?', 'Una que quieras de verdad y que dependa de ti: entrenar sin saltarte sesiones, dormir mejor, comer más verdura, estudiar algo. Mejor una que muchas.'],
+      ['¿Pensar en lo que me frena no es ser negativo?', 'Es lo que hace que funcione: soñar solo con lo bueno puede dejarte sin empuje; verlo junto al obstáculo te prepara.'],
+      ['¿Y si lo que me frena es de fuera, como el trabajo?', 'Busca lo que sí depende de ti ante eso. Por ejemplo, «Si salgo tarde, voy directo al gimnasio sin pasar por casa».'],
+      ['¿Cuántos planes hago?', 'Uno o dos para empezar, para lo que más te pesa. Mejor pocos y que los recuerdes.'],
+      ['¿Tengo que escribirlo?', 'Sí: por escrito es más concreto y lo puedes repasar. Lo que escribes en esta ficha se queda solo en tu móvil.'],
+      ['¿Cada cuánto lo repaso?', 'Una vez por semana, y siempre que notes que flojeas. Si no te funciona, cambia el plan, no la meta.'],
+      ['¿Sirve para cualquier meta?', 'Para casi todo lo que depende de ti: moverte más, comer mejor, estudiar. Se ha probado con ejercicio, comida y estudio.'],
+      ['¿Y si no lo cumplo?', 'No pasa nada: un día suelto no rompe un hábito. Mira qué pasó, ajusta el plan y sigue.'],
+    ],
+    consulta: 'Si llevas semanas sin ganas de nada, muy desanimado o sin disfrutar de lo que te gustaba, habla con tu médico antes que con un plan: puede ser algo más que falta de motivación. Si alguna vez piensas en hacerte daño, llama al 024.',
+    fuentes: [
+      ['Gollwitzer y Sheeran, Adv Exp Soc Psychol 2006', 'Planes «si pasa esto, haré esto» y metas cumplidas (metaanálisis de 94 estudios)', '10.1016/S0065-2601(06)38002-1'],
+      ['Bélanger-Gravel y cols., Health Psychol Rev 2013', 'Planes «si pasa esto, haré esto» y actividad física (metaanálisis de 26 estudios)', '10.1080/17437199.2011.560095'],
+      ['Wang y cols., Front Psychol 2021', 'Meta, obstáculo y plan, y metas cumplidas (metaanálisis de 21 estudios)', '10.3389/fpsyg.2021.565202'],
+      ['Cross y Sheffield, Health Psychol Rev 2019', 'Pensar en la meta frente a lo que te frena, y hábitos de salud (metaanálisis)', '10.1080/17437199.2019.1594332'],
+      ['Stadler y cols., Am J Prev Med 2009', 'Meta, obstáculo y plan: el doble de ejercicio en los cuatro meses siguientes (ensayo, 256 mujeres)', '10.1016/j.amepre.2008.09.021'],
+      ['Stadler y cols., Health Psychol 2010', 'Meta, obstáculo y plan: más fruta y verdura dos años después (ensayo, 255 mujeres)', '10.1037/a0018644'],
+      ['Kappes y Oettingen, J Exp Soc Psychol 2011', 'Soñar solo con lo bueno quita energía (cuatro experimentos)', '10.1016/j.jesp.2011.02.003'],
+      ['Lally y cols., Eur J Soc Psychol 2010', 'Cuánto se tarda en coger un hábito: fallar un día suelto no cambió nada (96 personas)', '10.1002/ejsp.674'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -1695,7 +1784,9 @@ export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por l
   // (9/12/2026) los de Alimentación: en cada comida, a lo largo del día y dos días a la semana
   comidas: ['En cada comida', 'receta'], dia: ['A lo largo del día', 'agua'], semana: ['Dos días a la semana', 'calendario'],
   // (9/12/2026) el sol en la piel: de día, al sol
-  sol: ['De día, al sol', 'sol'] };
+  sol: ['De día, al sol', 'sol'],
+  // (9/12/2026) los de Motivación y concentración: cuando trabajas o estudias, y una vez a la semana
+  trabajo: ['Cuando trabajas o estudias', 'enfoque'], unasemana: ['Una vez a la semana', 'calendario'] };
 // (68) La evidencia en tres rayas
 export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
 // Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
@@ -1750,6 +1841,9 @@ const EXTRA = {
   oliva: { momento: 'comidas', dura: 'Para cocinar y aliñar', cifra: ['30 %', 'Con dieta mediterránea y aceite de oliva virgen extra, un 30 % menos de infartos, ictus y muertes del corazón (7.447 personas en España).', 'Estruch 2018'] },
   pescado: { momento: 'semana', dura: 'En lata también vale', cifra: ['1-2', 'Una o dos comidas de pescado a la semana se asocian a menos infarto, ictus y muerte súbita.', 'Rimm 2018'] },
   fermentados: { momento: 'tarde', dura: 'Uno al día', cifra: ['10 semanas', 'Diez semanas comiendo fermentados a diario subieron la variedad de bacterias del intestino y bajaron la inflamación en la sangre (36 personas).', 'Wastyk 2021'] },
+  // (9/12/2026) los de Motivación y concentración
+  concentracion: { momento: 'trabajo', dura: 'Media hora o más', cifra: ['Un aviso', 'Recibir un aviso en el móvil, aunque no se mirara, hizo cometer más errores en una prueba de atención: casi tanto como usarlo.', 'Stothart 2015'] },
+  'meta-plan': { momento: 'unasemana', dura: 'Cinco minutos', cifra: ['94 estudios', 'Juntando 94 estudios con más de 8.000 personas, decidir de antemano «si pasa esto, haré esto» ayudó a cumplir mucho más que solo proponérselo.', 'Gollwitzer y Sheeran 2006'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello

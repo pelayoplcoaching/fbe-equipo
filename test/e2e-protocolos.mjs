@@ -74,9 +74,10 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,4 protocolos,3 protocolos,4 protocolos,7 protocolos,Pronto'
-      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 5 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 1,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (cuatro), Control del estrés (tres), Movimiento (cuatro) y Alimentación (siete), a todo el ancho, y Motivación, «Pronto», al final');
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,4 protocolos,3 protocolos,4 protocolos,7 protocolos,2 protocolos'
+      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 6 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 0
+      && /Motivación y concentración/.test(await p.locator('.prot-tarjeta[data-seccion="motivacion"]').textContent()),
+      'Protocolos, desde «Más»: seis secciones, todas a todo el ancho: Sueño (nueve), Luz (cuatro), Control del estrés (tres), Movimiento (cuatro), Alimentación (siete) y Motivación y concentración (dos)');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -630,7 +631,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 27 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+    check(await hojaRec.locator('.prot-coach-op').count() === 29 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
       && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
       '(23) recomendar: los veintiséis protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');
@@ -726,6 +727,56 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/1 vaso de 6-8/.test(await aguaHoy.textContent()), '«+1 vaso» desde Hoy');
     await aguaHoy.scrollIntoViewIfNeeded();
     await revisar('los vasos de agua en Hoy');
+    // (9/12/2026) Motivación y concentración: su entrada (cómo se aprende algo difícil), el bloque de concentración desde su
+    // paso y tu plan por escrito (solo en el móvil: se guarda, se ve al volver y se borra tras confirmarlo)
+    await irASeccion(p, 'Protocolos');
+    await p.locator('.prot-tarjeta[data-seccion="motivacion"]').click();
+    const mot = p.locator('.mot-entrada');
+    await mot.waitFor();
+    check(await mot.locator('.mot-paso').count() === 5 && await mot.locator('.mot-paso-ir .mot-ir').count() === 7 && await mot.locator('.prot-tarjeta[data-protocolo]').count() === 2
+      && await mot.locator('.mot-sabe').count() === 6 && await mot.locator('.mot-dicho').count() === 10 && await mot.locator('.prot-dudas > .prot-duda').count() === 7
+      && await mot.locator('.mot-consulta li').count() === 5 && await mot.locator('.mot-consulta a[href="tel:024"]').count() === 1 && await mot.locator('a.prot-escucha').count() === 2
+      && /Ver las 29 fuentes/.test(await mot.locator('.prot-fuentes-pl summary').textContent()),
+      '(9/12) Motivación y concentración: cómo se aprende algo difícil (cinco pasos), sus dos protocolos, lo que sabemos (seis), diez dichos, siete preguntas, cuándo consultar antes (con el 024), dos vídeos y 29 fuentes');
+    check(/No compensa/.test(await mot.locator('.mot-dicho', { hasText: 'nicotina' }).textContent()) && /Sin pruebas claras/.test(await mot.locator('.mot-dicho', { hasText: 'binaurales' }).textContent()),
+      'la nicotina: «No compensa»; los sonidos binaurales: «Sin pruebas claras»');
+    await revisar('la entrada de Motivación y concentración');
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    await revisar('la entrada de Motivación y concentración, en oscuro');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await mot.locator('.mot-paso[data-p="una"] .mot-ir', { hasText: 'Un bloque de concentración' }).click();
+    await p.getByRole('heading', { name: 'Un bloque de concentración', level: 1 }).waitFor();
+    const fichaC = p.locator('.prot-ficha');
+    check(/Evidencia prometedora/.test(await fichaC.locator('.prot-sello').textContent()) && await fichaC.locator('.prot-pasos > li').count() === 5 && await fichaC.locator('.prot-duda').count() === 8
+      && /Cuando trabajas o estudias/.test(await fichaC.locator('.prot-chips-ficha .prot-chip-momento').textContent()) && await fichaC.locator('.prot-fuentes > li').count() === 7,
+      '(9/12) el 28, «Un bloque de concentración» (desde su paso de la entrada): prometedora, cuando trabajas o estudias, 5 pasos, 8 preguntas y 7 fuentes');
+    await revisar('la ficha del bloque de concentración');
+    await fichaC.getByRole('button', { name: 'Volver', exact: true }).click();
+    await mot.waitFor();
+    await mot.locator('.prot-tarjeta[data-protocolo="meta-plan"]').click();
+    await p.getByRole('heading', { name: 'Meta, obstáculo y plan', level: 1 }).waitFor();
+    const fichaM = p.locator('.prot-ficha');
+    const planM = fichaM.locator('.mot-plan');
+    check(/Evidencia sólida/.test(await fichaM.locator('.prot-sello').textContent()) && /Una vez a la semana/.test(await fichaM.locator('.prot-chips-ficha .prot-chip-momento').textContent())
+      && await planM.locator('textarea').count() === 4 && await planM.getByRole('button', { name: 'Guardar' }).isDisabled(),
+      '(9/12) el 29, «Meta, obstáculo y plan»: sólida, una vez a la semana, y sus cuatro huecos para escribirlo (sin nada escrito, no se guarda)');
+    await planM.getByLabel('Tu deseo').fill('No saltarme ningún entrenamiento este mes');
+    await planM.getByLabel('Tu plan: si pasa esto, haré esto').fill('Si llego sin ganas, me cambio y hago el calentamiento');
+    await planM.getByRole('button', { name: 'Guardar' }).click();
+    await planM.getByText('Guardado en este móvil.').waitFor({ timeout: 5000 });
+    const guardadoM = await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('fbe-meta-plan:')); return k ? JSON.parse(localStorage.getItem(k)) : null; });
+    check(guardadoM?.deseo === 'No saltarme ningún entrenamiento este mes' && /calentamiento/.test(guardadoM.plan) && guardadoM.obstaculo === '', 'lo guarda solo en el móvil, aparte para este atleta');
+    await revisar('tu plan por escrito');
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    await mot.waitFor();
+    await mot.locator('.prot-tarjeta[data-protocolo="meta-plan"]').click();
+    const planM2 = p.locator('.prot-ficha .mot-plan');
+    await planM2.waitFor();
+    check(await planM2.getByLabel('Tu deseo').inputValue() === 'No saltarme ningún entrenamiento este mes' && /Guardado el/.test(await planM2.locator('.mot-plan-estado').textContent()), 'al volver, ahí está, con su fecha');
+    await planM2.getByRole('button', { name: 'Borrar' }).click();
+    await planM2.getByRole('button', { name: 'Sí, borrar' }).click();
+    check(await planM2.getByLabel('Tu deseo').inputValue() === '' && await p.evaluate(() => !Object.keys(localStorage).some((x) => x.startsWith('fbe-meta-plan:'))), 'y se borra tras confirmarlo, del móvil también');
   } finally {
     check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
     await ctx.close();

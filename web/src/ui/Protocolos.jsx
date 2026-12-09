@@ -34,6 +34,7 @@ import { EntradaEstres } from './EstresEntrada.jsx';
 import { EntradaAlimentacion } from './AlimentacionEntrada.jsx';
 import { ExtraAlimentacion } from './AlimentacionFicha.jsx';
 import { EntradaLuz, BotonUV } from './LuzEntrada.jsx';
+import { EntradaMotivacion, PlanEscrito } from './MotivacionEntrada.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocolosTambien, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
@@ -411,6 +412,15 @@ function Seccion({ sec, datos, salud = false, alAbrir, alIr = null, alVolver }) 
               {lista.length > 0 && <h2 class="etq prot-h-bloque luz-h-protocolos">Protocolos para activar</h2>}
               {protocolos}
             </EntradaLuz>
+          );
+        }
+        // (9/12/2026) Motivación y concentración: su entrada (cómo se aprende algo difícil), con sus protocolos justo después
+        if (sec.id === 'motivacion') {
+          return (
+            <EntradaMotivacion alIr={alIr}>
+              {lista.length > 0 && <h2 class="etq prot-h-bloque mot-h-protocolos">Protocolos para activar</h2>}
+              {protocolos}
+            </EntradaMotivacion>
           );
         }
         if (sec.id !== 'movimiento') return protocolos;
@@ -843,6 +853,8 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
         {p.id === 'frio' && <button type="button" class="btn btn-primario prot-frio-b" onClick={() => setHoja('frio')}><Icono n="play" /> Hazlo conmigo · agua fría</button>}
         {/* (9/12/2026) la meditación, guiada (5 o 10 minutos) */}
         {p.id === 'meditar' && <button type="button" class="btn btn-primario prot-md-b" onClick={() => setHoja('meditar')}><Icono n="play" /> Hazlo conmigo · cinco minutos</button>}
+        {/* (9/12/2026) meta, obstáculo y plan: los cuatro huecos para escribirlo (solo en este móvil) */}
+        {p.id === 'meta-plan' && <PlanEscrito atletaId={atleta?.id || null} />}
       </section>
       <section class="pila-s prot-parte prot-parte-porque">
         <h2 class="etq prot-h" id="prot-porque" tabIndex={-1}><Icono n="enfoque" style={ico(16, 'morado')} /> Por qué funciona</h2>

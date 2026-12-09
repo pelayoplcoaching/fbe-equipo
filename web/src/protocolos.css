@@ -1097,3 +1097,40 @@
   .luz-tramo:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
   .luz-marca-ahora:not(#n) { transition: left var(--mov-lento) var(--curva-casa); }
 }
+/* (9/12/2026) Motivacion y concentracion: la entrada (como se aprende algo dificil, en cinco pasos numerados), sus dichos nuevos
+   («No compensa»), los momentos «cuando trabajas o estudias» y «una vez a la semana» y tu plan por escrito en la ficha de
+   «Meta, obstaculo y plan». Lo que se repite de las otras entradas usa sus mismas clases (mov-ben, mov-consejo, estr-ir,
+   prot-consulta); lo nuevo, mot-. Nada se mueve solo con «reducir movimiento» */
+.mot-aprender:not(#n) { display: grid; gap: var(--esp-10); }
+.mot-pasos:not(#n), .mot-consulta-l:not(#n) { margin: 0; padding: 0; list-style: none; }
+.mot-pasos:not(#n) { display: grid; gap: var(--esp-4); }
+.mot-paso:not(#n) { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--esp-10); padding: var(--esp-8) var(--esp-4); }
+/* el hilo que une los cinco pasos, por detras de los numeros */
+.mot-paso:not(#n)::before { content: ""; position: absolute; top: calc(var(--esp-8) + var(--esp-28)); bottom: calc(-1 * var(--esp-8)); left: calc(var(--esp-4) + var(--esp-14) - var(--filo-fino));
+  width: var(--filo-medio); border-radius: var(--r-2); background: color-mix(in srgb, var(--morado) 30%, var(--hoja)); }
+.mot-paso:not(#n):last-child::before { display: none; }
+.mot-paso-n:not(#n) { position: relative; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%;
+  background: var(--acento-a12); color: var(--morado); font-weight: 700; box-shadow: inset 0 0 0 var(--filo-fino) color-mix(in srgb, var(--morado) 40%, transparent); }
+.mot-paso-cab:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); color: var(--tinta); }
+.mot-paso-ir:not(#n) { padding-top: var(--esp-2); }
+.mot-ir:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); text-align: left; }
+.mot-aprender-fuente:not(#n) { margin: 0; }
+.mot-consulta-l:not(#n) { display: grid; gap: var(--esp-6); padding-left: var(--esp-16); list-style: disc; }
+.mov-consejo:not(#n)[data-v="nocompensa"] { border-left-color: var(--alerta); }
+.prot-chip-momento:not(#n)[data-m="trabajo"], .prot-chip-momento:not(#n)[data-m="unasemana"] { background: color-mix(in srgb, var(--naranja-400) 18%, var(--hoja)); color: var(--tinta); border-color: transparent; }
+/* tu plan por escrito */
+.mot-plan:not(#n) { display: grid; gap: var(--esp-10); border: var(--filo-fino) solid color-mix(in srgb, var(--morado) 28%, var(--linea)); }
+.mot-plan:not(#n)[data-guardado] { background: color-mix(in srgb, var(--morado) 5%, var(--hoja)); }
+.mot-plan-priv:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); margin: 0; }
+.mot-plan-hueco:not(#n) { display: grid; gap: var(--esp-4); margin: 0; }
+.mot-plan-etq:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); font-weight: 600; color: var(--tinta); }
+.mot-plan-n:not(#n) { display: inline-grid; place-items: center; width: var(--esp-20); height: var(--esp-20); border-radius: 50%; background: var(--acento-a12); color: var(--morado); font-size: var(--letra-12); }
+.mot-plan-hueco:not(#n)[data-k="plan"] .mot-plan-n { background: var(--morado); color: var(--hoja); }
+.mot-plan-in:not(#n) { width: 100%; min-height: calc(var(--esp-48) + var(--esp-8)); resize: vertical; }
+.mot-plan-botones:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8) var(--esp-14); }
+.mot-plan-guardar:not(#n), .mot-plan-borrar:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.mot-plan-seguro:not(#n) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); }
+.mot-plan-estado:not(#n) { min-height: 1.4em; margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mot-plan:not(#n) { transition: background-color var(--mov-medio) ease; }
+}
