@@ -16,6 +16,8 @@ import { activosDe, estadoProtocolo, conHecho, rachaDetalle, avisoDeHoy, conCola
 // (8/12/2026, 128) el cardio por tu cuenta: cuál ha sido y cuántos minutos
 import { HojaCardio } from './HojaCardio.jsx';
 import { RespiracionGuiada } from './RespiracionGuiada.jsx';
+// (9/12/2026) con «Agua repartida en el día» activado, el contador de vasos
+import { AguaHoy } from './ContadorAgua.jsx';
 import { apuntarProtocolo } from './protocolos-ir.js';
 import { vibrar } from './hapticos.js';
 
@@ -100,6 +102,8 @@ export function TarjetaProtocolos({ irA }) {
   const conSuspiro = lista.some((x) => x.p.id === 'suspiro');
   const calma = conSuspiro ? <button type="button" class="btn btn-peq plano prot-sp-hoy" onClick={() => setSp(true)}><Icono n="viento" style={ico(16)} /> {MODOS_SUSPIRO.ahora.boton}</button> : null;
   const hojaSp = sp ? <RespiracionGuiada modo="ahora" alCerrar={() => setSp(false)} /> : null;
+  // (9/12/2026) con «Agua repartida en el día» activado (y sin pausa), los vasos de hoy con «+1 vaso»; al llegar a la meta, lo ofrece
+  const xAgua = lista.find((x) => x.p.id === 'agua') || null;
   const todosN = rachaTodos(d, hoy);
   // (28) los lunes, cómo fue la semana pasada
   const lunes = diaIso(hoy) === 1 ? resumenSemanaPasada(d, hoy) : null;
@@ -173,6 +177,7 @@ export function TarjetaProtocolos({ irA }) {
           </li>
         ))}
       </ul>
+      {xAgua && <AguaHoy hecho={xAgua.hecho} alMeta={() => aviso('Ya llevas tu meta de agua de hoy', 'ok', { texto: 'Marcar hecho', fn: () => { const x = lista.find((y) => y.p.id === 'agua'); if (x && !x.hecho) marcar(x); } })} />}
       <div class="separa">
         <button type="button" class="btn-texto peq" onClick={() => ver(null)}>Ver todos los protocolos</button>
         {calma}

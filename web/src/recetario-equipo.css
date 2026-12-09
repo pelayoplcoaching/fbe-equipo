@@ -14,3 +14,8 @@
 /* (recetas ajustadas) la línea que dice a qué medida va la receta */
 .ajuste-receta { display: flex; margin: 0; gap: var(--esp-6); align-items: flex-start; }
 .ajuste-receta svg { flex: none; width: var(--ico-16); height: var(--ico-16); color: var(--morado); margin-top: 1px; stroke-width: 2; }
+/* (9/12/2026) «Recetas con tu ración», desde «Proteína en cada comida» de Protocolos: el aviso de arriba, con su proteína */
+.rec-racion:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12);
+  border: var(--filo-fino) solid color-mix(in srgb, var(--macro-proteina) 40%, var(--linea)); border-radius: var(--r-10); background: color-mix(in srgb, var(--macro-proteina) 10%, var(--hoja)); }
+.rec-racion-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: 50%; background: var(--macro-proteina); color: var(--hoja); }
+.rec-racion-ico:not(#n) svg { width: var(--ico-16); height: var(--ico-16); }

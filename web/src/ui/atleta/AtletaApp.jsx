@@ -412,7 +412,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
             {tab === 'comidas' && <Comidas {...compartido} />}
             {tab === 'recetas' && <Recetas />}
             {tab === 'aprende' && <Aprende />}
-            {tab === 'protocolos' && <Protocolos salud={salud} />}
+            {tab === 'protocolos' && <Protocolos salud={salud} pestanas={TABS.map(([t]) => t)} irA={irAPestana} />}
             {tab === 'checkin' && <Checkin {...compartido} />}
             {tab === 'progreso' && <Progreso {...compartido} />}
             {tab === 'mensajes' && <Mensajes {...compartido} />}

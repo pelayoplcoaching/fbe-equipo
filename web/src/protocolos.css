@@ -968,3 +968,76 @@
 @media (prefers-reduced-motion: no-preference) {
   .prot-md-rato:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
 }
+/* (9/12/2026) Alimentación: la entrada (tu plato en sus dos días, con tu ración, y cuándo consultar antes), lo de cada ficha
+   (tu ración, lo de hoy de tus hábitos de comida, «Recetas con tu ración» y «¿Es ultraprocesado?», con la escala NOVA) y el
+   contador de vasos de agua (en su ficha y en la tarjeta de Hoy). Lo que se repite de Estrés y Movimiento usa sus mismas
+   clases (mov-ben, mov-consejo, estr-ir); lo nuevo, ali- y prot-agua-. Nada se mueve solo con «reducir movimiento» */
+.ali-plato-panel:not(#n) { display: grid; gap: var(--esp-10); }
+.ali-dias:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.ali-dia:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-6) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-13); font-weight: 600; cursor: pointer; }
+.ali-dia:not(#n)[aria-checked="true"] { border-color: var(--morado); background: var(--acento-a12); box-shadow: 0 0 0 var(--filo-fino) var(--morado); }
+.ali-dia:not(#n):focus-visible, .ali-trozo:not(#n):focus-visible, .ali-junto-b:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+.ali-plato-fila:not(#n) { display: grid; justify-items: center; gap: var(--esp-10); }
+.ali-plato-fila:not(#n) > .ali-partes { justify-self: stretch; }
+@media (min-width: 560px) { .ali-plato-fila:not(#n) { grid-template-columns: calc(var(--esp-48) * 4) minmax(0, 1fr); align-items: center; gap: var(--esp-16); } }
+.ali-plato:not(#n) { width: calc(var(--esp-48) * 3.5); max-width: 100%; margin: 0; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+@media (min-width: 560px) { .ali-plato:not(#n) { width: 100%; } }
+.ali-plato-dib:not(#n) { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--hoja); box-shadow: inset 0 0 0 var(--esp-6) var(--hoja-3), inset 0 0 0 calc(var(--esp-6) + var(--filo-fino)) var(--linea); }
+.ali-plato-dib:not(#n) > i { width: 76%; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(var(--ok) 0 var(--a, 50%), var(--macro-proteina) 0 var(--b, 75%), var(--macro-carbos) 0 100%); box-shadow: 0 0 0 var(--esp-2) var(--hoja); }
+.ali-partes:not(#n), .ali-junto:not(#n), .ali-consulta-l:not(#n) { margin: 0; padding: 0; list-style: none; }
+.ali-partes:not(#n) { display: grid; gap: var(--esp-4); }
+.ali-trozo:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-8); width: 100%; padding: var(--esp-6) var(--esp-8); border: var(--filo-fino) solid transparent; border-radius: var(--r-10); background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .ali-trozo:not(#n):hover, .ali-junto-b:not(#n):hover { background: var(--acento-a12); } }
+.ali-trozo-ico:not(#n) { display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; background: var(--ok); color: var(--hoja); }
+.ali-trozo-ico:not(#n)[data-p="proteina"] { background: var(--macro-proteina); }
+.ali-trozo-ico:not(#n)[data-p="hidratos"] { background: var(--macro-carbos); color: var(--tinta); }
+.ali-trozo-racion:not(#n) b { color: var(--tinta); }
+.ali-trozo-f:not(#n) { align-self: start; padding-top: var(--esp-2); }
+.ali-junto:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.ali-junto-b:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-6) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-13); text-align: left; cursor: pointer; }
+.ali-manda:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--acento-a12); }
+.ali-plato-fuentes:not(#n) { margin: 0; }
+.ali-consulta-l:not(#n) { display: grid; gap: var(--esp-6); padding-left: var(--esp-16); list-style: disc; }
+.ali-racion:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); margin: 0; }
+.ali-racion-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: 50%; background: var(--macro-proteina); color: var(--hoja); }
+.ali-habito:not(#n) { display: grid; gap: var(--esp-4); }
+.ali-habito-barra:not(#n) { position: relative; height: var(--esp-6); border-radius: var(--r-4); background: var(--hoja-3); overflow: hidden; }
+.ali-habito-barra:not(#n)::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f, 0) * 100%); border-radius: inherit; background: var(--macro-proteina); }
+.ali-habito:not(#n)[data-icono="verdura"] .ali-habito-barra::after { background: var(--ok); }
+.ali-recetas-b:not(#n), .ali-nova-b:not(#n), .ali-nova-otro:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; }
+.ali-nova-res:not(#n) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); --g: var(--ok); }
+.ali-nova-res:not(#n)[data-g="2"] { --g: var(--morado); }
+.ali-nova-res:not(#n)[data-g="3"] { --g: var(--aviso); }
+.ali-nova-res:not(#n)[data-g="4"] { --g: var(--alerta); }
+.ali-nova-grupo:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); margin: 0; }
+.ali-nova-n:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); border-radius: 50%; background: var(--g); color: var(--hoja); font-size: var(--cifra-m); font-weight: var(--cifra-peso); line-height: 1; }
+.ali-nova-escala:not(#n) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-4); margin: 0; padding: 0; list-style: none; }
+.ali-nova-escala:not(#n) li { display: grid; justify-items: center; align-content: start; gap: var(--esp-2); padding: var(--esp-6) var(--esp-4); border-radius: var(--r-4); background: var(--hoja); color: var(--tinta-2); text-align: center; }
+.ali-nova-escala:not(#n) li[data-suyo] { background: var(--g); color: var(--hoja); }
+.ali-nova-escala:not(#n) li > span:first-child { font-weight: 700; }
+.ali-nova-escala:not(#n) li > span:last-child { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.ali-nova-sin:not(#n), .ali-nova-ing:not(#n) { margin: 0; }
+.prot-agua:not(#n), .prot-agua-hoy:not(#n) { --agua: var(--azul-600); }
+:root[data-theme="dark"] .prot-agua:not(#n), :root[data-theme="dark"] .prot-agua-hoy:not(#n) { --agua: var(--azul-400); }
+.prot-agua:not(#n) { display: grid; gap: var(--esp-10); }
+.prot-agua-cab:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-8); }
+.prot-agua-ico:not(#n) { display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; background: color-mix(in srgb, var(--agua) 14%, var(--hoja)); color: var(--agua); }
+.prot-agua-n:not(#n) { font-weight: 700; color: var(--tinta); }
+.prot-agua-vasos:not(#n) { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--esp-6); }
+.prot-agua-vasos:not(#n) > i { position: relative; width: var(--esp-18); height: var(--esp-28); }
+.prot-agua-vasos:not(#n) > i::before { content: ""; position: absolute; inset: 0 0 var(--esp-6); clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%); background: var(--hoja-3); }
+.prot-agua-vasos:not(#n) > i[data-lleno]::before { background: var(--agua); }
+.prot-agua-vasos:not(#n) > i[data-meta]::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--esp-4); height: var(--esp-4); border-radius: 50%; background: var(--ok); transform: translateX(-50%); }
+.prot-agua-botones:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
+.prot-agua-mas:not(#n), .prot-agua-menos:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-agua:not(#n) > p { margin: 0; }
+.prot-agua-meta:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8); padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: color-mix(in srgb, var(--ok) 12%, var(--hoja)); }
+.prot-agua:not(#n)[data-cumplida] .prot-agua-n { color: var(--ok); }
+.prot-agua-hoy:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--esp-8); padding: var(--esp-6) var(--esp-10); border-radius: var(--r-10); background: color-mix(in srgb, var(--agua) 8%, var(--hoja)); }
+.prot-agua-hoy:not(#n)[data-cumplida] .prot-agua-hoy-t { color: var(--ok); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .ali-dia:not(#n), .ali-trozo:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
+  .prot-agua-vasos:not(#n) > i::before { transition: background-color var(--mov-medio) ease; }
+  .ali-habito-barra:not(#n)::after { transition: width var(--mov-lento) var(--curva-casa); }
+}

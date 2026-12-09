@@ -30,6 +30,9 @@ import { RespiracionGuiada } from './RespiracionGuiada.jsx';
 import { FrioGuiado } from './FrioGuiado.jsx';
 import { MeditacionGuiada } from './MeditacionGuiada.jsx';
 import { EntradaEstres } from './EstresEntrada.jsx';
+// (9/12/2026) Alimentación: su entrada (tu plato) y lo de cada protocolo en su ficha (los vasos, tu ración, «¿Es ultraprocesado?»)
+import { EntradaAlimentacion } from './AlimentacionEntrada.jsx';
+import { ExtraAlimentacion } from './AlimentacionFicha.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocolosTambien, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
@@ -110,7 +113,8 @@ function vistaDe(id) {
 }
 
 // salud: si tiene el permiso de datos de salud (para los pasos de Salud en la semana base de Movimiento)
-export function Protocolos({ salud = false }) {
+// pestanas e irA: las pestañas de la app y cómo ir a una (para llevar «Recetas con tu ración» a Recetas o a Comidas)
+export function Protocolos({ salud = false, pestanas = [], irA = null }) {
   const datos = useProtocolos();
   const [vista, setVista] = useState(() => vistaDe(tomarProtocolo()) || { seccion: null, protocolo: null });
   const [dir, setDir] = useState(null);
@@ -139,7 +143,7 @@ export function Protocolos({ salud = false }) {
         </div>
       </CabeceraGrande>
       <div class="prot-cuerpo" data-dir={dir || undefined} key={`${vista.seccion}|${vista.protocolo}`} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setDir(null); }}>
-        {p ? <Ficha key={p.id} p={p} datos={datos} cielo={cielo} salud={salud} alVolver={() => aSeccion(p.seccion)} alIr={(id, d) => ir({ seccion: protocoloPorId(id).seccion, protocolo: id }, d)} />
+        {p ? <Ficha key={p.id} p={p} datos={datos} cielo={cielo} salud={salud} pestanas={pestanas} irPestana={irA} alVolver={() => aSeccion(p.seccion)} alIr={(id, d) => ir({ seccion: protocoloPorId(id).seccion, protocolo: id }, d)} />
           : sec ? <Seccion sec={sec} datos={datos} salud={salud} alAbrir={(id) => ir({ seccion: sec.id, protocolo: id })} alIr={ir} alVolver={aTodos} />
             : <Portada datos={datos} cielo={cielo} ir={ir} />}
       </div>
@@ -389,6 +393,15 @@ function Seccion({ sec, datos, salud = false, alAbrir, alIr = null, alVolver }) 
             </EntradaEstres>
           );
         }
+        // (9/12/2026) Alimentación: su entrada (tu plato), con sus protocolos justo después
+        if (sec.id === 'alimentacion') {
+          return (
+            <EntradaAlimentacion alIr={alIr}>
+              {lista.length > 0 && <h2 class="etq prot-h-bloque ali-h-protocolos">Protocolos para activar</h2>}
+              {protocolos}
+            </EntradaAlimentacion>
+          );
+        }
         if (sec.id !== 'movimiento') return protocolos;
         return (
           <EntradaMovimiento salud={salud} esencial={!!atleta && esPorSuCuenta(atleta)}>
@@ -452,7 +465,7 @@ function Rayas({ s }) {
 const PARTES = [['prot-como', 'Cómo hacerlo'], ['prot-porque', 'Por qué'], ['prot-preguntas', 'Preguntas'], ['prot-escuchar', 'Para escuchar'], ['prot-fuentes-t', 'Fuentes']];
 const saltar = (id) => { const el = document.getElementById(id); if (!el) return; el.scrollIntoView?.({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' }); el.focus?.({ preventScroll: true }); };
 
-function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
+function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null, alVolver, alIr }) {
   const { backend, aviso, atleta, api, propio } = useApp();
   const [hoja, setHoja] = useState(null);   // 'activar' | 'cambiar' | { cambiarPor } | 'pausa' | 'nota' | 'calendario' | { zoom }
   const [ocupado, una] = useUnaVez();
@@ -640,6 +653,8 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       <p class="prot-entrada">{p.frase}</p>
       {/* (8/12/2026) en «Caminar cada día», tus pasos de esta semana frente a tu meta */}
       {p.id === 'caminar' && conDatos && <PasosDeLaSemana salud={salud} />}
+      {/* (9/12/2026) Alimentación: los vasos de hoy, tu ración y sus recetas, lo de hoy de tus hábitos de comida y «¿Es ultraprocesado?» */}
+      {p.seccion === 'alimentacion' && <ExtraAlimentacion p={p} pestanas={pestanas} irPestana={irPestana} puedeMarcar={conDatos && st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} />}
       {/* (82) el sello con su medidor y qué significa cada uno */}
       <div class="prot-sello">
         <span class="prot-sello-fila"><span class={`chip ${tono} prot-chip`}><Icono n={ICONO_SELLO[p.sello]} style={ico(14)} /> {nombre} <Rayas s={p.sello} /></span><span class="mini terciario">{p.selloPor}</span></span>

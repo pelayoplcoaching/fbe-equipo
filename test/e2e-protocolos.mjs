@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,3 protocolos,4 protocolos,Pronto,Pronto'
-      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 4 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 2,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (tres) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,3 protocolos,4 protocolos,7 protocolos,Pronto'
+      && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 5 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 1,
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (tres), Movimiento (cuatro) y Alimentación (siete), a todo el ancho, y Motivación, «Pronto», al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -454,6 +454,101 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await hojaMd.getByRole('button', { name: 'Cerrar' }).last().click();
     await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
 
+    // ---------------------------------------------------------------- (9/12/2026) Alimentación: su entrada y sus siete protocolos
+    await p.locator('.prot-volver').click();
+    await p.locator('.prot-tarjeta[data-seccion="alimentacion"]').click();
+    const ali = p.locator('.ali-entrada');
+    await ali.waitFor();
+    check(await ali.locator('.ali-trozo').count() === 3 && await ali.locator('.ali-junto-b').count() === 3 && await ali.locator('.ali-plato-fuentes a').count() === 3
+      && /Tu ración: 35 g de proteína/.test(await ali.locator('.ali-trozo[data-p="proteina"]').textContent()) && /tu plan manda/.test(await ali.locator('.ali-manda').textContent()),
+      '(9/12) Alimentación: tu plato, con sus tres partes, lo de junto al plato, sus fuentes, «tu plan manda» y tu ración (Iván, 81,9 kg: 35 g de proteína)');
+    check(await ali.locator('.prot-tarjeta[data-protocolo]').count() === 7 && await ali.locator('.ali-sabe').count() === 6 && await ali.locator('.ali-dicho').count() === 10 && await ali.locator('.ali-dicho a').count() === 13
+      && await ali.locator('.prot-dudas > .prot-duda').count() === 6 && await ali.locator('.ali-consulta li').count() === 6 && await ali.locator('a.prot-escucha').count() === 2,
+      'sus siete protocolos, lo que sabemos (seis), lo que se dice revisado (diez, con sus fuentes), seis preguntas, cuándo consultar antes (seis casos) y dos vídeos');
+    check(/Falso en riñones sanos/.test(await ali.locator('.ali-dicho', { hasText: 'riñón' }).textContent()), 'el dicho del riñón: «Falso en riñones sanos»');
+    await revisar('la entrada de Alimentación');
+    await ali.locator('.ali-dia[data-d="entreno"]').click();
+    check(await ali.locator('.ali-plato-panel[data-dia="entreno"]').count() === 1 && await ali.locator('.ali-dia[data-d="entreno"]').getAttribute('aria-checked') === 'true'
+      && /Algo más de hidratos sin procesar/.test(await ali.locator('.ali-trozo[data-p="hidratos"]').textContent()) && /35 %/.test(await ali.locator('.ali-trozo[data-p="hidratos"]').textContent()),
+      'con un toque, el plato del día de entreno duro: algo más de hidratos (35 %)');
+    await ali.locator('.prot-duda', { hasText: '¿Y los suplementos?' }).locator('summary').click();
+    await ali.locator('.prot-duda', { hasText: '¿Y los suplementos?' }).getByRole('button', { name: 'Ver la lista de suplementos' }).click();
+    const hojaSu = p.getByRole('dialog', { name: 'Tus suplementos' });
+    await hojaSu.waitFor();
+    check(/Añadir de la lista de FBE/.test(await hojaSu.textContent()), 'la pregunta de los suplementos abre su lista, la de la app');
+    await p.keyboard.press('Escape');
+    await hojaSu.waitFor({ state: 'detached' });
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    await revisar('la entrada de Alimentación, en oscuro');
+    await p.emulateMedia({ colorScheme: 'light' });
+    // el agua, desde lo de junto al plato: su contador de vasos
+    await ali.locator('.ali-junto-b[data-j="agua"]').click();
+    await p.getByRole('heading', { name: 'Agua repartida en el día', level: 1 }).waitFor();
+    const fichaA = p.locator('.prot-ficha');
+    const vasos = fichaA.locator('.prot-agua');
+    await vasos.waitFor();
+    check(/prometedora/i.test(await fichaA.locator('.prot-sello').textContent()) && await fichaA.locator('.prot-pasos > li').count() === 5 && await fichaA.locator('.prot-duda').count() === 8
+      && /0 vasos de 6-8/.test(await vasos.textContent()) && await vasos.locator('.prot-agua-vasos i').count() === 8, '(9/12) «Agua repartida en el día»: sus pasos y preguntas, y tus vasos de hoy (0 de 6-8)');
+    await vasos.getByRole('button', { name: '1 vaso' }).click();
+    await vasos.getByRole('button', { name: '1 vaso' }).click();
+    check(/2 vasos de 6-8/.test(await vasos.textContent()) && await vasos.locator('.prot-agua-vasos i[data-lleno]').count() === 2, '«+1 vaso» suma (2 de 6-8)');
+    await vasos.getByRole('button', { name: 'Quitar un vaso' }).click();
+    check(/1 vaso de 6-8/.test(await vasos.textContent()), 'y se puede quitar uno');
+    await revisar('los vasos de agua');
+    await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
+    // la proteína: tu ración y «Recetas con tu ración»
+    await p.locator('.prot-tarjeta[data-protocolo="proteina"]').click();
+    await p.getByRole('heading', { name: 'Proteína en cada comida', level: 1 }).waitFor();
+    const racion = fichaA.locator('.ali-ficha');
+    await racion.waitFor();
+    check(/sólida/i.test(await fichaA.locator('.prot-sello').textContent()) && /Tu ración: 35 g de proteína/.test(await racion.textContent()) && await fichaA.locator('.prot-escuchar a').count() === 1,
+      '(9/12) «Proteína en cada comida»: sello sólida, tu ración arriba (35 g) y su vídeo');
+    await racion.getByRole('button', { name: 'Recetas con tu ración' }).click();
+    const banda = p.locator('.rec-racion');
+    await banda.waitFor({ timeout: 10000 });
+    const recetas = await p.locator('.recetario-equipo .tarjeta-equipo .nombre').allTextContents();
+    check(/Con tu ración: 35 g de proteína o más/.test(await banda.textContent()) && recetas.length === 3 && /curry/.test(recetas[0]),
+      '«Recetas con tu ración» lleva a Recetas con las que llegan a tu ración, de más a menos (el curry primero)');
+    await revisar('recetas con tu ración');
+    await banda.getByRole('button', { name: 'Ver todas' }).click();
+    check(await p.locator('.rec-racion').count() === 0 && await p.locator('.recetario-equipo .tarjeta-equipo').count() === 10, 'y «Ver todas» vuelve al recetario entero');
+    await irASeccion(p, 'Protocolos');
+    await p.locator('.prot-tarjeta[data-seccion="alimentacion"]').click();
+    await p.locator('.ali-entrada').waitFor();
+    // comida de verdad: «¿Es ultraprocesado?»
+    await p.locator('.prot-tarjeta[data-protocolo="comida-real"]').click();
+    await p.getByRole('heading', { name: 'Comida de verdad, casi siempre', level: 1 }).waitFor();
+    check(/prometedora/i.test(await fichaA.locator('.prot-sello').textContent()) && /Casi siempre/.test(await fichaA.locator('.prot-chips-ficha').textContent()), '(9/12) «Comida de verdad, casi siempre»: sello prometedora');
+    await fichaA.locator('.ali-nova-b').click();
+    const hojaNova = p.getByRole('dialog', { name: '¿Es ultraprocesado?' });
+    await hojaNova.waitFor();
+    await hojaNova.getByLabel('Código de barras').fill('2000000000022');
+    await hojaNova.getByRole('button', { name: 'Ver', exact: true }).click();
+    await hojaNova.locator('.ali-nova-res').waitFor();
+    check(await hojaNova.locator('.ali-nova-res[data-g="4"]').count() === 1 && /Ultraprocesado/.test(await hojaNova.locator('.ali-nova-grupo').textContent()) && /dextrosa/.test(await hojaNova.locator('.ali-nova-ing').textContent())
+      && await hojaNova.locator('.ali-nova-escala li').count() === 4 && await hojaNova.locator('.ali-nova-escala li[aria-current="true"]').count() === 1,
+      '«¿Es ultraprocesado?»: con el código, el grupo NOVA (4, ultraprocesado) en su escala y sus ingredientes');
+    await revisar('¿es ultraprocesado?');
+    await hojaNova.getByRole('button', { name: 'Otro producto' }).click();
+    await hojaNova.getByLabel('Código de barras').fill('2000000000015');
+    await hojaNova.getByRole('button', { name: 'Ver', exact: true }).click();
+    await hojaNova.locator('.ali-nova-res[data-g="1"]').waitFor();
+    check(/Sin procesar o poco procesado/.test(await hojaNova.locator('.ali-nova-grupo').textContent()), 'y el yogur natural, sin procesar o poco procesado (1)');
+    await p.keyboard.press('Escape');
+    await hojaNova.waitFor({ state: 'detached' });
+    // el pescado, por semanas; y los fermentados, como experimento
+    await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
+    await p.locator('.prot-tarjeta[data-protocolo="pescado"]').click();
+    await p.getByRole('heading', { name: 'Pescado azul dos veces por semana', level: 1 }).waitFor();
+    check(/Dos días a la semana/.test(await fichaA.locator('.prot-chips-ficha').textContent()) && await fichaA.locator('.prot-duda').count() === 8, '(9/12) el pescado, dos días a la semana');
+    await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
+    await p.locator('.prot-tarjeta[data-protocolo="fermentados"]').click();
+    await p.getByRole('heading', { name: 'Un fermentado al día', level: 1 }).waitFor();
+    check(/débil/i.test(await fichaA.locator('.prot-sello').textContent()) && /tiramina|IMAO/i.test(await fichaA.locator('.prot-consulta').textContent()), '(9/12) los fermentados: sello débil (un experimento) y el aviso de los IMAO');
+    await revisar('la ficha de los fermentados');
+    await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
+
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
     await p.locator('nav.tabs .tab', { hasText: 'Atletas' }).first().click();
@@ -471,9 +566,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 19 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+    check(await hojaRec.locator('.prot-coach-op').count() === 26 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
       && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
-      '(23) recomendar: los diecinueve protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
+      '(23) recomendar: los veintiséis protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');
     await hojaRec.locator('.prot-coach-op:not(:disabled)', { hasText: 'Luz de día por la tarde' }).click();
     check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');
@@ -547,6 +642,26 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await revisar('calma en 30 s desde Hoy');
     await p.keyboard.press('Escape');
     await hojaCalma.waitFor({ state: 'detached' });
+    // (9/12/2026) el agua, en lugar del cardio (ya tiene tres): en su Hoy, los vasos con «+1 vaso»
+    await irASeccion(p, 'Protocolos');
+    await p.locator('.prot-tarjeta[data-seccion="alimentacion"]').click();
+    await p.locator('.prot-tarjeta[data-protocolo="agua"]').click();
+    await p.getByRole('heading', { name: 'Agua repartida en el día', level: 1 }).waitFor();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Cambiar uno por este' }).click();
+    const hojaCb = p.getByRole('dialog', { name: 'Cambiar uno por «Agua repartida en el día»' });
+    await hojaCb.locator('.prot-fila', { hasText: 'Cardio en tres tiempos' }).click();
+    const hojaAg = p.getByRole('dialog', { name: 'Activar: Agua repartida en el día' });
+    await hojaAg.getByRole('button', { name: 'Cambiar y activar' }).click();
+    check(await toast('Cambiado: «Cardio en tres tiempos» por «Agua repartida en el día»'), '(9/12) cambia el cardio por el agua');
+    await hojaAg.waitFor({ state: 'detached' });
+    await p.locator('nav.tabs .tab', { hasText: 'Hoy' }).click();
+    const aguaHoy = p.locator('.tarjeta-protocolos .prot-agua-hoy');
+    await aguaHoy.waitFor({ timeout: 10000 });
+    check(/0 vasos de 6-8/.test(await aguaHoy.textContent()), 'en su Hoy, los vasos de agua (0 de 6-8)');
+    await aguaHoy.getByRole('button', { name: '1 vaso' }).click();
+    check(/1 vaso de 6-8/.test(await aguaHoy.textContent()), '«+1 vaso» desde Hoy');
+    await aguaHoy.scrollIntoViewIfNeeded();
+    await revisar('los vasos de agua en Hoy');
   } finally {
     check(!errores.length, errores.length ? `sin errores: ${errores.slice(0, 6).join(' // ')}` : 'sin errores en la consola, sin desbordes y sin fallos de accesibilidad');
     await ctx.close();

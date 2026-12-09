@@ -13,7 +13,7 @@ import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
 import { COLOR_MACRO } from './NutricionComun.jsx';
 import { textoMacros, macrosDe, ordenarTomas, NOMBRE_TOMA } from '../logica/comidas.js';
-import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe } from '../logica/recetario-equipo.js';
+import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina } from '../logica/recetario-equipo.js';
 import { recetarioEquipo, fotosRecetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
 import { num } from '../logica/calculos.js';
 import { BotonCompartirReceta } from './CompartirReceta.jsx';
@@ -67,7 +67,13 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const fotos = useCarga(() => fotosRecetarioEquipo({ backend }), [], { recuerdo: `fotos-recetario-equipo:${api.uid()}` });
   // (tacto 243) si llega del buscador de «Más», con ese texto ya puesto
   const [texto, setTexto] = useState(() => tomarBusqueda('recetas'));
-  useEffect(() => { const al = (e) => { if (e.detail === 'recetas') setTexto(tomarBusqueda('recetas')); }; window.addEventListener(EVENTO_BUSCA, al); return () => window.removeEventListener(EVENTO_BUSCA, al); }, []);
+  // (9/12/2026) desde «Proteína en cada comida» de Protocolos («Recetas con tu ración»): las que llegan a tu ración, de más a menos
+  const [racion, setRacion] = useState(() => Number(tomarBusqueda('recetas-proteina')) || null);
+  useEffect(() => {
+    const al = (e) => { if (e.detail === 'recetas') setTexto(tomarBusqueda('recetas')); if (e.detail === 'recetas-proteina') setRacion(Number(tomarBusqueda('recetas-proteina')) || null); };
+    window.addEventListener(EVENTO_BUSCA, al);
+    return () => window.removeEventListener(EVENTO_BUSCA, al);
+  }, []);
   const [filtro, setFiltro] = usePreferencia('fbe-recetario-equipo-filtro', 'todas');
   const [capitulo, setCapitulo] = useState(null);
   const [abierta, setAbierta] = useState(null);
@@ -80,9 +86,11 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const caps = useMemo(() => capitulos(recetas), [recetas]);
   const filtros = esCoach ? FILTROS.filter(([f]) => f !== 'favoritas') : FILTROS;
   const elFiltro = filtros.some(([f]) => f === filtro) ? filtro : 'todas';
-  const vistas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas }), [recetas, elFiltro, capitulo, texto, favoritas]);
-  const grupos = useMemo(() => porCapitulos(vistas), [vistas]);
-  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}`;
+  const filtradas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas }), [recetas, elFiltro, capitulo, texto, favoritas]);
+  // (con tu ración, la proteína de la ración que se ve: la ajustada a ti, si la hay)
+  const vistas = useMemo(() => (racion ? recetasConProteina(filtradas, racion, (r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)?.proteina_g) : filtradas), [filtradas, racion, ajuste]);
+  const grupos = useMemo(() => (racion ? [] : porCapitulos(vistas)), [vistas, racion]);
+  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}`;
   if (!datos.datos) return datos.error ? <ErrorCaja error={datos.error} reintentar={() => datos.recargar(true)} /> : <Siluetas forma="tarjetas" n={4} texto="Cargando el recetario" />;
   if (!recetas.length) {
     return <div class="panel"><Vacio ilustracion="recetas" imagen="vacio-recetas" titulo="El recetario está vacío">{esCoach ? 'Marca una receta como «Para todo el equipo» y la verán aquí todos tus atletas.' : yo?.modalidad === 'por_su_cuenta' ? 'Cuando haya recetas para todo el equipo, las verás aquí.' : 'Cuando tu coach añada recetas para todo el equipo, las verás aquí.'}</Vacio></div>;
@@ -106,9 +114,25 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
             {caps.map((c) => <button type="button" key={c.capitulo} aria-pressed={capitulo === c.capitulo ? 'true' : 'false'} onClick={() => setCapitulo(capitulo === c.capitulo ? null : c.capitulo)}>{c.capitulo} <span class="num terciario">{c.n}</span></button>)}
           </div>
         )}
-        <p class="mini terciario" role="status">{vistas.length === recetas.length ? resumenRecetario(recetas) : vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}</p>
+        {racion && (
+          <div class="rec-racion" role="note">
+            <span class="rec-racion-ico" aria-hidden="true"><Icono n="proteina" /></span>
+            <span class="pila-xs"><strong>{`Con tu ración: ${racion} g de proteína o más`}</strong><span class="mini secundario">De más a menos proteína por ración.</span></span>
+            <button type="button" class="btn btn-peq plano" onClick={() => setRacion(null)}>Ver todas</button>
+          </div>
+        )}
+        <p class="mini terciario" role="status">{!racion && vistas.length === recetas.length ? resumenRecetario(recetas) : vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}</p>
       </div>
-      {!vistas.length ? (
+      {!vistas.length && racion ? (
+        <div class="panel"><Vacio icono="proteina" titulo="Ninguna llega a tu ración" accion={<button type="button" class="btn" onClick={() => setRacion(null)}>Ver todas</button>}>
+          {elFiltro !== 'todas' || capitulo || texto ? 'Prueba a quitar algún filtro o la búsqueda.' : 'Ninguna receta del recetario llega aún a tu ración. Puedes ver todas y elegir la que más se acerque.'}
+        </Vacio></div>
+      ) : racion ? (
+        <section class="seccion" aria-labelledby="cap-racion">
+          <div class="seccion-cab"><h2 id="cap-racion">Con tu ración</h2><span class="mini terciario">{vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}</span></div>
+          <Bloque capitulo="racion" bloque={null} recetas={vistas} favoritas={favoritas} alAbrir={abrir} reinicio={reinicio} ajuste={ajuste} />
+        </section>
+      ) : !vistas.length ? (
         <div class="panel"><Vacio icono={elFiltro === 'favoritas' && !texto ? 'estrella' : 'buscar'} imagen={elFiltro === 'favoritas' && !texto ? 'vacio-favoritas' : 'vacio-buscar'} titulo={elFiltro === 'favoritas' && !texto && !capitulo ? 'Aún no has guardado ninguna' : 'Nada con eso'}
           accion={elFiltro === 'favoritas' && !texto && !capitulo ? null : (
             // (belleza 754) el vacío de un filtro o de una búsqueda ofrece quitarlo allí mismo

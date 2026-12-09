@@ -80,6 +80,29 @@ export function productoDeOFF(p) {
   };
 }
 
+// (9/12/2026) «¿Es ultraprocesado?» (protocolo «Comida de verdad, casi siempre»): el grupo NOVA del producto (1 a 4, el que le
+// da Open Food Facts) y sus ingredientes, tal cual vienen. No hacen falta sus macros: un producto sin ellos también vale.
+const CAMPOS_NOVA = 'code,product_name,product_name_es,generic_name_es,brands,quantity,nova_group,ingredients_text_es,ingredients_text,image_front_small_url';
+export const urlNova = (codigo) => `${OFF_BASE}/api/v2/product/${encodeURIComponent(codigo)}.json?fields=${CAMPOS_NOVA}`;
+export function novaDeOFF(p) {
+  if (!p || typeof p !== 'object') return null;
+  const g = n(p.nova_group);
+  const imagen = /^https:\/\/images\.openfoodfacts\.org\/[\w./-]+\.(jpg|png|webp)$/i.test(String(p.image_front_small_url || '')) ? p.image_front_small_url : null;
+  return {
+    codigo: limpiarCodigo(p.code),
+    nombre: texto(p.product_name_es) || texto(p.product_name) || texto(p.generic_name_es) || 'Producto sin nombre',
+    marca: texto(String(p.brands || '').split(',')[0], 60),
+    cantidad: texto(p.quantity, 30),
+    nova: g != null && [1, 2, 3, 4].includes(g) ? g : null,
+    ingredientes: texto(p.ingredients_text_es, 1200) || texto(p.ingredients_text, 1200) || null,
+    imagen,
+  };
+}
+export function leerRespuestaNova(json) {
+  if (!json || Number(json.status) !== 1) return null;
+  return novaDeOFF(json.product);
+}
+
 // La respuesta de urlProducto: { status: 1, product } si está; si no, null
 export function leerRespuestaProducto(json) {
   if (!json || Number(json.status) !== 1) return null;

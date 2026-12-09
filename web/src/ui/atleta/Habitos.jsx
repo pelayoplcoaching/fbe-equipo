@@ -1,5 +1,5 @@
 // Hábitos diarios del atleta: anillos en Hoy (como los de Apple), apuntar en dos toques y el mes en Progreso.
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Paso, useApuntar } from '../comunes.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenHabito } from '../../logica/imagenes.js';
@@ -31,6 +31,8 @@ export function AnilloHabito({ h, fraccion, cumple, tam = 58 }) {
 export function HabitosHoy() {
   const { api, atleta } = useApp();
   const res = useCarga(() => api.resumenHabitos(atleta.id).catch(() => []), [atleta.id], { recuerdo: `habitos-hoy:${atleta.id}` });
+  // (9/12/2026) lo apuntado desde otro sitio de Hoy (los vasos de agua de la tarjeta de Protocolos): los anillos, al día
+  useEffect(() => { const al = (e) => { if (e.detail !== 'habitos') res.recargar(true); }; window.addEventListener('fbe-habito', al); return () => window.removeEventListener('fbe-habito', al); }, [res.recargar]);
   const [abierto, setAbierto] = useState(null);
   // (054) hábitos sugeridos según su cuestionario (si la base tiene la 054 y no llega a cinco)
   const sug = useCarga(async () => {
@@ -119,6 +121,8 @@ function HojaHabito({ r, alCerrar, alMomento }) {
       // (pulido 3.9) sin conexión, se guarda en el móvil y se envía al volver (el aviso lo da useApuntar)
       const r = await alMomento(cambio, () => apuntar(atleta.id, 'habito', { habito_id: h.id, fecha: d, valor: v }, () => api.apuntarHabito(h.id, d, v)));
       if (!r?.enCola) aviso(v == null ? 'Borrado' : cumple ? `${h.nombre}: ¡hecho!` : 'Apuntado');
+      // (9/12/2026) y se lo dice a quien enseña lo mismo en Hoy (los vasos de agua de la tarjeta de Protocolos)
+      try { window.dispatchEvent(new CustomEvent('fbe-habito', { detail: 'habitos' })); } catch { /* */ }
     } catch (e) { aviso(e.message, 'error'); }
   };
   // Racha: en días si se pide a diario; si no, en semanas llegando a los días pedidos

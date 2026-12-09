@@ -62,6 +62,15 @@ export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null
   return xs;
 }
 
+// (9/12/2026) «Recetas con tu ración» (protocolo «Proteína en cada comida»): las que llegan a `g` gramos de proteína por ración,
+// de más a menos. protDe: la proteína de la ración que se ve (la ajustada, si la hay)
+export function recetasConProteina(recetas = [], g = null, protDe = (r) => r?.proteina_g) {
+  const min = Number(g);
+  if (!(min > 0)) return recetas;
+  const de = (r) => { const v = protDe(r); return v == null || v === '' ? null : Number(v); };
+  return recetas.filter((r) => de(r) >= min).sort((a, b) => de(b) - de(a));
+}
+
 // «3 min», «1 h 30 min» o lo que diga el recetario («3 h (incl. reposo)»)
 export function textoTiempo(r) {
   const t = String(libroDe(r).tiempo || '').trim();

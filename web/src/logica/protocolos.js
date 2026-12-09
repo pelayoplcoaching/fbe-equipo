@@ -890,6 +890,284 @@ export const PROTOCOLOS = [
       ['Farias y cols., Acta Psychiatr Scand 2020', 'Efectos no deseados de la meditación, sobre todo ansiedad: alrededor del 4 % en ensayos (revisión de 83 estudios)', '10.1111/acps.13225'],
     ],
   },
+  // ------------------------------------------------------------------------------------------------ Alimentación
+  // (9/12/2026) Págs. 380-418 del libro (siete protocolos). Aprobados por Pelayo el 9/12 en el formulario («Sí, a todo»; los
+  // fermentados, como experimento propio con sello débil; los tres extras; el omega-3, solo si no se come pescado). Regla de
+  // fondo: con plan de comida, manda el plan (ninguno toca calorías ni macros). Doc «Protocolos FBE: el marco y el primero»,
+  // sección «Alimentación: la entrada y seis protocolos (págs. 338-418)», y el 26 debajo.
+  {
+    id: 'comida-real', seccion: 'alimentacion', titulo: 'Comida de verdad, casi siempre', img: 'protocolo-comida-real',
+    corto: 'Ingredientes, no productos',
+    frase: 'Que la base de lo que comes sean alimentos de un ingrediente, cocinados a tu manera; lo envasado y listo para comer, de vez en cuando.',
+    sello: 'prometedora', selloPor: 'Que lo ultraprocesado hace comer de más lo mostró un ensayo muy controlado; lo de la salud a largo plazo viene de muchos estudios de observación que coinciden.',
+    recordatorio: { pregunta: '¿A qué hora comes?', defecto: '14:30', minutos: -60, nota: 'una hora antes de comer: piensa tu plato', comparte: ['caminar', 'oliva'] },
+    // La pareja (un ingrediente, listo para comer) en el paso 1, la etiqueta (paso 4) y el capricho casero (paso 5)
+    apoyo: {
+      pasos: { 0: [['protocolo-comida-real-ingrediente', 'Un ingrediente'], ['protocolo-comida-real-envasado', 'Listo para comer']], 3: 'protocolo-comida-real-etiqueta', 4: 'protocolo-comida-real-capricho' },
+    },
+    pasos: [
+      'Compra ingredientes, no productos: carne, pescado, huevos, legumbres, verdura, fruta, arroz, patata, avena, pan de panadería, yogur natural, frutos secos y aceite de oliva. La verdura congelada y las conservas sencillas también valen.',
+      'Cocina sencillo: plancha, horno, guiso o crudo, con especias, ajo, limón y sal. Hacer de más y guardar en táper te salva del plato preparado.',
+      'Lo listo para comer, de vez en cuando: bollería, galletas, snacks de bolsa, platos preparados, embutidos y refrescos. Lo que junta harina, grasa y azúcar es lo que más hace comer de más.',
+      'Mira la etiqueta: si la lista es larga, lleva cosas que no tendrías en tu cocina o el azúcar sale entre los primeros, es ultraprocesado. Ojo con salsas, aliños, pan de molde y yogures de sabores.',
+      'Un capricho cabe: «casi siempre» no es «siempre». Mejor casero, sin culpa, y en la siguiente comida vuelves a lo de siempre.',
+    ],
+    porque: 'Lo ultraprocesado está hecho para entrar solo: blando, sabroso y con poca fibra y poca proteína para las calorías que trae. En un ensayo muy controlado, las mismas personas comieron unas 500 kcal más al día con comida ultraprocesada que con comida sin procesar, aunque se les ofrecía lo mismo en azúcar, grasa, sal y fibra, y ganaron casi un kilo en dos semanas; con la otra, lo perdieron. Y muchos estudios de observación lo ligan a más problemas de corazón, diabetes tipo 2, ansiedad y peor sueño.',
+    preguntas: [
+      ['¿Qué cuenta como ultraprocesado?', 'Lo que se fabrica con ingredientes de industria (jarabes, aceites refinados, aditivos) y viene listo para comer o calentar: bollería, galletas, cereales azucarados, snacks, refrescos, embutidos, platos preparados. El arroz o la patata cocidos, la verdura congelada, la legumbre de bote, el atún en lata o el yogur natural no lo son.'],
+      ['¿Comer así es más caro?', 'No tiene por qué: legumbres, huevos, arroz, patata, fruta de temporada y verdura congelada están entre lo más barato del súper.'],
+      ['¿El pan cuenta?', 'El de panadería (harina, agua, sal y levadura), sí, y mejor integral. El de molde suele llevar azúcar y aceites: mira la etiqueta.'],
+      ['¿Y la proteína en polvo o las barritas?', 'La proteína en polvo es procesada, pero útil si no llegas con la comida. Muchas barritas son golosinas con proteína: mira el azúcar.'],
+      ['¿Refrescos light o edulcorantes?', 'Mejor agua. Si eliges entre el refresco con azúcar y el light, el light. La OMS no los recomienda para controlar el peso a la larga.'],
+      ['¿Y si la comida sencilla me sabe sosa?', 'El paladar se acostumbra. Mientras, especias, hierbas, ajo, limón y vinagre.'],
+      ['¿Y si como fuera?', 'Plancha, guiso, pescado o ensalada; el pan, aparte, y empieza por la verdura y la proteína. Una comida fuera no rompe nada.'],
+      ['¿Y los antojos de dulce?', 'Que no falten proteína y fibra en tus comidas, ten fruta a mano y no guardes en casa lo que no quieres comer. Si te apetece algo dulce, que sea un capricho elegido, no un picoteo.'],
+    ],
+    consulta: 'Consulta antes si tienes o has tenido un trastorno de la conducta alimentaria: dividir la comida en «buena» y «mala» puede no ayudarte; hazlo con tu equipo.',
+    fuentes: [
+      ['Hall y cols., Cell Metab 2019', 'Con comida ultraprocesada se comieron unas 500 kcal más al día que con la misma comida sin procesar (ensayo, 20 personas)', '10.1016/j.cmet.2019.05.008'],
+      ['Lane y cols., BMJ 2024', 'Ultraprocesados y salud: corazón, diabetes tipo 2, ansiedad, sueño (revisión de metaanálisis)', '10.1136/bmj-2023-077310'],
+      ['Monteiro y cols., Public Health Nutr 2019', 'Qué son los ultraprocesados y cómo reconocerlos (los grupos NOVA)', '10.1017/S1368980018003762'],
+      ['OMS 2015', 'Ingesta de azúcares en adultos y niños: los libres, menos del 10 % de las calorías y mejor del 5 % (guía)', 'https://www.who.int/publications/i/item/9789241549028'],
+      ['OMS 2023', 'Uso de edulcorantes: no se recomiendan para controlar el peso (guía)', 'https://www.who.int/publications/i/item/9789240073616'],
+      ['AESAN 2022', 'Recomendaciones dietéticas sostenibles y de actividad física para la población española (guía)', 'https://www.aesan.gob.es/AECOSAN/web/noticias_y_actualizaciones/noticias/2022/recomendaciones_dieteticas.htm'],
+    ],
+  },
+  {
+    id: 'agua', seccion: 'alimentacion', titulo: 'Agua repartida en el día', img: 'protocolo-agua', habito: 'agua',
+    corto: 'Un vaso al levantarte y agua a mano',
+    frase: 'Agua a mano desde que te levantas, la mayor parte antes de la cena; en el entreno, repón lo que sudas, y por la noche, poca.',
+    sello: 'prometedora', selloPor: 'Que deshidratarte te resta en el entreno y en la cabeza está bien estudiado; que beber más de lo que pide la sed mejore algo en gente sana, mucho menos.',
+    recordatorio: { pregunta: '¿A qué hora te levantas?', defecto: '07:00', minutos: 0, nota: 'al levantarte: tu vaso de agua' },
+    // El vaso al levantarte (paso 1), la botella a la vista (paso 2), la noche (paso 3) y el entreno (paso 4)
+    apoyo: {
+      pasos: { 0: 'protocolo-agua-manana', 1: 'protocolo-agua-botella', 2: 'protocolo-agua-noche', 3: 'protocolo-agua-entreno' },
+    },
+    pasos: [
+      'Un vaso grande de agua al levantarte, antes o junto al café.',
+      'Agua a la vista: una botella en la mesa, en el coche y en la bolsa del gimnasio. Beber un poco cada rato es más fácil que acordarte.',
+      'Unos 1,5-2 litros de bebida al día para empezar (agua, y también café, té, leche o caldo); más con calor o si te mueves mucho. Casi todo antes de la cena; en las dos horas antes de acostarte, poca.',
+      'En el entreno, llega bebido y, si dura más de una hora o hace calor, bebe a sorbos durante. Pésate antes y después: no pierdas más del 2 % de tu peso. Si sudas mucho, una pizca de sal en el agua o una bebida con sales.',
+      'Guíate por tu cuerpo: la sed, la orina más oscura de lo normal o el dolor de cabeza piden agua; con la orina amarilla clara vas bien. Beber muy por encima de la sed tampoco es bueno.',
+    ],
+    porque: 'El agua regula tu temperatura, lleva los nutrientes y mantiene el volumen de la sangre. Perdiendo solo un 1-2 % del peso en agua, en estudios con gente joven empeoraron el ánimo, la concentración y el cansancio, y apareció dolor de cabeza; por encima del 2 %, rindes menos en el entreno, sobre todo con calor. Y como de noche los riñones fabrican menos orina, beber pronto y poco al final del día ayuda a no levantarte al baño.',
+    preguntas: [
+      ['¿El café y el té cuentan?', 'Sí: en quien lo toma a diario, cuatro cafés hidrataron igual que cuatro vasos de agua. Lo que no hidrata es el alcohol.'],
+      ['¿Hay que beber ocho vasos?', 'No hay estudio detrás de esa cifra. La referencia europea es de unos 2 litros de agua al día en mujeres y 2,5 en hombres, contando la que traen los alimentos; con calor y entreno, más.'],
+      ['¿Cómo sé si bebo poco?', 'La sed y el color de la orina son buenas pistas: amarilla clara, bien; oscura, bebe. Algunas vitaminas y medicinas la tiñen. En el entreno, lo que mejor lo dice es pesarte antes y después.'],
+      ['¿Y si me levanto a orinar por la noche?', 'Bebe más por la mañana y por la tarde, poco después de cenar y a sorbos. Una vez por noche es normal; si te pasa más a menudo, coméntalo con tu médico: puede ser la próstata, la vejiga, el azúcar, el corazón o alguna medicina.'],
+      ['¿Bebidas isotónicas?', 'Solo hacen falta en sesiones de más de una hora o con mucho calor. Para el resto, agua.'],
+      ['¿Y la sal?', 'Si sudas mucho en sesiones largas o con calor, una pizca de sal en el agua repone lo que pierdes. Fuera de eso, casi todos tomamos sal de más. Si tienes la tensión alta, consulta.'],
+      ['¿Y la sauna?', 'Pésate antes y después y repón ese peso con agua.'],
+      ['¿Ayuda con las piedras del riñón?', 'Sí: a quien ya ha tenido, se le aconseja beber repartido a lo largo del día hasta orinar unos 2 litros diarios.'],
+    ],
+    consulta: 'Consulta antes si tienes insuficiencia cardíaca, cirrosis o una enfermedad del riñón, te han dicho que limites los líquidos o la sal, tomas diuréticos o litio, o alguna vez has tenido el sodio bajo.',
+    fuentes: [
+      ['EFSA 2010', 'Valores de referencia del agua: unos 2 litros al día en mujeres y 2,5 en hombres, contando la de la comida (guía europea)', '10.2903/j.efsa.2010.1459'],
+      ['Sawka y cols. (ACSM), Med Sci Sports Exerc 2007', 'Ejercicio y reposición de líquidos: no perder más del 2 % del peso (posicionamiento)', '10.1249/mss.0b013e31802ca597'],
+      ['Ganio y cols., Br J Nutr 2011', 'Deshidratación leve (1,6 % del peso): peor atención, memoria y ánimo en hombres (ensayo)', '10.1017/S0007114511002005'],
+      ['Armstrong y cols., J Nutr 2012', 'Deshidratación leve (1,4 % del peso): peor ánimo, concentración y dolor de cabeza en mujeres (ensayo)', '10.3945/jn.111.142000'],
+      ['Killer y cols., PLoS One 2014', 'Cuatro cafés al día hidrataron como el agua en quien lo toma a diario (ensayo, 50 hombres)', '10.1371/journal.pone.0084154'],
+      ['Armstrong y cols., Int J Sport Nutr 1994', 'El color de la orina orienta sobre la hidratación', '10.1123/ijsn.4.3.265'],
+      ['Qaseem y cols. (ACP), Ann Intern Med 2014', 'Prevenir las piedras del riñón: beber hasta orinar 2 litros al día (guía)', '10.7326/M13-2908'],
+      ['Hew-Butler y cols., Clin J Sport Med 2015', 'El sodio bajo por beber de más en el deporte (consenso)', '10.1097/JSM.0000000000000221'],
+    ],
+  },
+  {
+    id: 'proteina', seccion: 'alimentacion', titulo: 'Proteína en cada comida', img: 'protocolo-proteina', habito: 'proteina',
+    corto: 'Tu ración en cada comida',
+    frase: 'Una buena ración de proteína en cada comida principal, de la que llena sin cargar de calorías. Con tu ración en cuatro comidas, llegas a lo que necesitas.',
+    sello: 'solida', selloPor: 'Que la proteína repartida, junto a la fuerza, da más músculo y sacia más tiene metaanálisis y ensayos detrás.',
+    recordatorio: { pregunta: '¿A qué hora desayunas?', defecto: '08:00', minutos: 0, nota: 'en el desayuno: tu proteína' },
+    // La pareja (te llena, parece proteína) en el paso 2, el orden en el plato (paso 4) y el desayuno (pregunta 6)
+    apoyo: {
+      pasos: { 1: [['protocolo-proteina-llena', 'Te llena'], ['protocolo-proteina-parece', 'Parece proteína']], 3: 'protocolo-proteina-orden' },
+      preguntas: { 5: 'protocolo-proteina-desayuno' },
+    },
+    pasos: [
+      'Tu ración en cada comida principal: la que marca tu plan o, sin plan, unos 0,4 g por kilo de tu peso. La app te dice la tuya.',
+      'Elige la que llena sin cargar: pollo, pavo, pescado, marisco, carne magra, huevos y claras, yogur griego natural o queso fresco batido. De lo vegetal, legumbres, tofu, tempeh y seitán, que traen más calorías por gramo de proteína.',
+      'Ojo con lo que parece proteína y es sobre todo grasa: frutos secos, sus cremas, quesos curados y embutidos. Están bien, pero no son tu ración.',
+      'Empieza por la verdura y la proteína, y deja el pan, el arroz o la pasta para el final: te llenas antes y te sube menos el azúcar.',
+      '¿No llegas? Un batido de proteína en polvo, a la hora que te venga bien. Ayuda, pero que no sea tu única fuente.',
+    ],
+    porque: 'La proteína es la materia prima del músculo: junto al entrenamiento de fuerza, más proteína dio más músculo y más fuerza, hasta unos 1,6 g por kilo y día de media (con los años y al perder grasa, algo más). Repartida en varias comidas, tu músculo la usa durante todo el día, y lo que pasa de 30 g no se tira: con 100 g de una vez, siguió fabricando músculo más de 12 horas. Además, es lo que más sacia: con proteína en cada comida comes menos sin proponértelo.',
+    preguntas: [
+      ['¿Cuánta al día?', 'Si llevas plan, la de tu plan. Sin plan, tu ración en cuatro comidas te lleva a unos 1,6 g por kilo, lo que más se ha visto que suma. Con 40 años o más, o si estás perdiendo grasa, algo más.'],
+      ['¿Me daña el riñón?', 'En riñones sanos, no: en 28 ensayos, comer más proteína no empeoró el riñón. Si tienes una enfermedad del riñón, la cantidad la decide tu médico.'],
+      ['Soy vegetariano o vegano, ¿llego?', 'Sí: legumbres, tofu, tempeh, seitán, soja texturizada, lácteos y huevos si los tomas, y proteína vegetal en polvo. Combina a lo largo del día y suma algo más.'],
+      ['¿Tiene que ser justo después de entrenar?', 'No: cuenta el día. Con una comida con proteína en las horas siguientes vas servido.'],
+      ['¿Y antes de dormir?', 'Si te viene bien, sí: en un ensayo, unos 30 g antes de dormir sumaron más músculo y fuerza en 12 semanas. Un yogur griego o un vaso de leche valen.'],
+      ['¿Y si no desayuno?', 'No pasa nada: en los ensayos, desayunar no ayudó a adelgazar. Reparte tu proteína en las comidas que hagas, que sean tres o más.'],
+      ['¿Los huevos suben el colesterol?', 'En la mayoría, hasta un huevo al día no se asoció a más problemas de corazón. Si tienes el colesterol alto o diabetes, háblalo con tu médico.'],
+      ['¿Y si tanta proteína me sienta mal o me llena demasiado?', 'Elige proteína con poca grasa, repártela mejor y, si sigue, cambia parte por hidratos sin procesar (arroz, patata, fruta) sin pasarte de tus calorías.'],
+    ],
+    consulta: 'Consulta antes si tienes una enfermedad del riñón (la cantidad de proteína la decide tu médico) o has tenido un trastorno de la conducta alimentaria.',
+    escuchar: [['Estás comiendo menos proteína de la que crees (nuevos estudios)', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=mM7urfzBtO4', 'video']],
+    fuentes: [
+      ['Morton y cols., Br J Sports Med 2018', 'Con fuerza, más proteína dio más músculo hasta unos 1,6 g por kilo y día (metaanálisis de 49 ensayos)', '10.1136/bjsports-2017-097608'],
+      ['Schoenfeld y Aragon, J Int Soc Sports Nutr 2018', 'Cuánta proteína por comida: unos 0,4 g por kilo en cuatro comidas (revisión)', '10.1186/s12970-018-0215-1'],
+      ['Trommelen y cols., Cell Rep Med 2023', 'Con 100 g de una vez, el músculo siguió fabricando más de 12 horas (ensayo)', '10.1016/j.xcrm.2023.101324'],
+      ['Leidy y cols., Am J Clin Nutr 2015', 'La proteína, el hambre y el peso (revisión)', '10.3945/ajcn.114.084038'],
+      ['Devries y cols., J Nutr 2018', 'Más proteína no empeoró el riñón en gente sana (metaanálisis de 28 ensayos)', '10.1093/jn/nxy197'],
+      ['Bauer y cols., J Am Med Dir Assoc 2013', 'La proteína en mayores: algo más (posicionamiento)', '10.1016/j.jamda.2013.05.021'],
+      ['Shukla y cols., Diabetes Care 2015', 'Verdura y proteína antes que los hidratos: menos subida de azúcar (ensayo)', '10.2337/dc15-0429'],
+      ['Snijders y cols., J Nutr 2015', 'Unos 30 g de proteína antes de dormir sumaron músculo y fuerza en 12 semanas (ensayo)', '10.3945/jn.114.208371'],
+      ['Sievert y cols., BMJ 2019', 'Desayunar no ayudó a adelgazar (metaanálisis de ensayos)', '10.1136/bmj.l42'],
+      ['Drouin-Chartier y cols., BMJ 2020', 'Hasta un huevo al día y el corazón (tres cohortes y metaanálisis)', '10.1136/bmj.m513'],
+    ],
+  },
+  {
+    id: 'verdura', seccion: 'alimentacion', titulo: 'Medio plato de verdura y fruta entera', img: 'protocolo-verdura', habito: 'verdura',
+    corto: 'Verdura en comida y cena, fruta entera',
+    frase: 'Media comida y media cena de verdura, y la fruta, entera: son tu fibra, tus vitaminas y lo que más llena por menos calorías.',
+    sello: 'solida', selloPor: 'Que más fibra, fruta y verdura van con menos enfermedad del corazón, diabetes y cáncer de colon lo dicen grandes metaanálisis; los ensayos confirman menos peso, tensión y colesterol.',
+    recordatorio: { pregunta: '¿A qué hora cenas?', defecto: '21:00', minutos: -60, nota: 'una hora antes de cenar: medio plato de verdura' },
+    // El medio plato (paso 1), la pareja (fruta entera, zumo) en el paso 2 y las legumbres (paso 3)
+    apoyo: {
+      pasos: { 0: 'protocolo-verdura-medio', 1: [['protocolo-verdura-fruta', 'Fruta entera'], ['protocolo-verdura-zumo', 'Zumo']], 2: 'protocolo-verdura-legumbres' },
+    },
+    pasos: [
+      'Medio plato de verdura en la comida y en la cena: cruda, a la plancha, al horno, en crema o en guiso. La congelada y la de bolsa valen igual.',
+      'Fruta entera, dos o tres al día o más, de postre o entre horas. El zumo no cuenta como fruta.',
+      'Legumbres cuatro veces a la semana o más: lentejas, garbanzos, alubias; las de bote, enjuagadas.',
+      'Algo verde cada día (espinacas, acelgas, brócoli, lechuga) y colores variados (tomate, pimiento, zanahoria, remolacha).',
+      'Si ahora comes poca fibra, sube poco a poco y bebe agua: los gases del principio se pasan.',
+    ],
+    porque: 'La fruta y la verdura traen vitaminas, minerales y fibra. La fibra llena (ocupa sitio y vacía el estómago más despacio), alimenta a las bacterias del intestino y frena la subida del azúcar. En los grandes estudios, quienes comen más fibra (25-29 g al día o más) tienen un 15-30 % menos de mortalidad, infartos, ictus, diabetes tipo 2 y cáncer de colon, y los ensayos confirman menos peso, tensión y colesterol.',
+    preguntas: [
+      ['¿Cuánta fibra?', 'Al menos 25 g al día, y 30 o más está mejor. Medio plato de verdura en comida y cena, dos o tres frutas, legumbres varias veces por semana y pan o cereales integrales te llevan ahí.'],
+      ['¿La fruta engorda por el azúcar?', 'Entera, no: en más de 130.000 personas, quienes comían más fruta ganaban menos peso con los años. El problema es el azúcar añadido y el zumo, no la manzana.'],
+      ['¿Zumos y batidos?', 'El zumo, aunque sea natural, no es fruta: sin fibra, el azúcar entra de golpe y se asocia a más diabetes. El batido con la fruta entera es mejor, pero masticar llena más.'],
+      ['¿Me da gases?', 'Sube poco a poco, deja las legumbres en remojo, enjuaga las de bote y bebe. Si tienes colon irritable y te sientan mal, hay dietas para eso: háblalo con tu médico.'],
+      ['¿Congelada, de bote o de bolsa?', 'Valen. La congelada conserva bien las vitaminas y te ahorra tiempo.'],
+      ['¿Fruta de postre o antes?', 'Da igual. Si de postre te sienta pesada, tómala sola o entre horas.'],
+      ['¿Tomo magnesio?', 'Con verdura de hoja, legumbres y frutos secos, casi nadie lo necesita. Si te cuesta dormir, está en «Suplementos para dormir, uno a uno». Con una enfermedad del riñón, nada sin tu médico.'],
+      ['¿Y los fermentados, como el yogur, el kéfir, el chucrut o el kimchi?', 'Tienen su propio protocolo, como experimento: «Un fermentado al día». Hay menos pruebas que para la fibra.'],
+    ],
+    consulta: 'Consulta antes si tomas anticoagulantes como el acenocumarol (Sintrom) o la warfarina: no dejes la verdura verde, pero cómela en cantidad parecida cada día y avisa si cambias mucho lo que comes. También si tienes una enfermedad del riñón con el potasio limitado, una enfermedad inflamatoria del intestino en brote o te han dicho que limites la fibra.',
+    fuentes: [
+      ['Reynolds y cols., Lancet 2019', 'Con 25-29 g de fibra al día, un 15-30 % menos de mortalidad, infartos, diabetes tipo 2 y cáncer de colon (metaanálisis)', '10.1016/S0140-6736(18)31809-9'],
+      ['Aune y cols., Int J Epidemiol 2017', 'Fruta, verdura y mortalidad: beneficio hasta unos 800 g al día (metaanálisis de 95 estudios)', '10.1093/ije/dyw319'],
+      ['EFSA 2010', 'Valores de referencia de hidratos y fibra: 25 g de fibra al día (guía europea)', '10.2903/j.efsa.2010.1462'],
+      ['AESAN 2022', 'Recomendaciones dietéticas sostenibles: verdura, fruta y legumbres (guía)', 'https://www.aesan.gob.es/AECOSAN/web/noticias_y_actualizaciones/noticias/2022/recomendaciones_dieteticas.htm'],
+      ['Bertoia y cols., PLoS Med 2015', 'Más fruta, menos kilos con los años (133.468 personas)', '10.1371/journal.pmed.1001878'],
+      ['Muraki y cols., BMJ 2013', 'Fruta entera, menos diabetes tipo 2; el zumo, más (tres cohortes)', '10.1136/bmj.f5001'],
+      ['Imamura y cols., BMJ 2015', 'Bebidas azucaradas, zumos y diabetes tipo 2 (metaanálisis)', '10.1136/bmj.h3576'],
+    ],
+  },
+  {
+    id: 'oliva', seccion: 'alimentacion', titulo: 'Aceite de oliva y grasas buenas', img: 'protocolo-oliva',
+    corto: 'Oliva para cocinar y aliñar',
+    frase: 'Aceite de oliva virgen extra para cocinar y aliñar, y frutos secos y aguacate a menudo; lo frito, la bollería y los embutidos, de vez en cuando.',
+    sello: 'solida', selloPor: 'Un gran ensayo en España y una revisión de ensayos: con aceite de oliva y menos grasa saturada, menos problemas de corazón.',
+    recordatorio: { pregunta: '¿A qué hora comes?', defecto: '14:30', minutos: -30, nota: 'media hora antes de comer: aceite de oliva', comparte: ['caminar', 'comida-real'] },
+    // Los frutos secos (paso 2), la etiqueta (paso 4) y la pareja (plancha, fritura) en el paso 5
+    apoyo: {
+      pasos: { 1: 'protocolo-oliva-frutos', 3: 'protocolo-oliva-etiqueta', 4: [['protocolo-oliva-plancha', 'Plancha'], ['protocolo-oliva-fritura', 'Fritura']] },
+    },
+    pasos: [
+      'Aceite de oliva virgen extra como grasa de casa, para cocinar y para aliñar. Con cuchara, no a chorro: tiene muchas calorías (si llevas plan, cuenta en tus gramos de grasa).',
+      'Un puñado de frutos secos naturales, sin sal ni azúcar, varios días a la semana, y aceitunas o aguacate cuando te apetezcan.',
+      'Poca grasa saturada: mantequilla, nata, embutidos, carnes grasas y bollería, de vez en cuando, no a diario.',
+      'Las grasas trans, fuera: si la etiqueta dice «parcialmente hidrogenado», vuelve a la estantería.',
+      'Más plancha, horno, vapor o guiso que fritura. Si fríes, con aceite de oliva.',
+    ],
+    porque: 'El aceite de oliva y los frutos secos son grasa insaturada, la que cuida tus arterias. En un gran ensayo en España con 7.447 personas con riesgo alto, la dieta mediterránea con aceite de oliva virgen extra o con frutos secos tuvo un 30 % menos de infartos, ictus y muertes del corazón que una dieta baja en grasa. Y en ensayos de varios años, comer menos grasa saturada bajó un 21 % los problemas del corazón, más cuanto más se redujo.',
+    preguntas: [
+      ['¿La grasa engorda?', 'Engorda comer más calorías de las que gastas, vengan de donde vengan. La grasa tiene más calorías por gramo: por eso el aceite va con cuchara. Pero no la quites: tu cuerpo la necesita, también para tus hormonas.'],
+      ['¿El aceite de girasol o los de semillas son malos?', 'No hay pruebas de que sean tóxicos: cambiar grasa saturada por ellos se asocia a menos infartos. Aun así, el de oliva virgen extra es el primero de la lista.'],
+      ['¿Puedo freír con aceite de oliva?', 'Sí: el virgen extra aguanta bien la sartén.'],
+      ['¿Y la mantequilla o el aceite de coco?', 'Los dos son sobre todo grasa saturada. El de coco sube el colesterol malo frente a otros aceites: no es «saludable». Poco y de vez en cuando.'],
+      ['¿Cuántos frutos secos?', 'Un puñado, unos 30 g, es una ración. Son sanos, pero tienen muchas calorías: si te cuesta parar, sírvete la ración y guarda la bolsa.'],
+      ['¿Y la dieta keto?', 'No hace falta: con las mismas calorías no quemó más grasa que una dieta normal, y cuesta mucho mantenerla. Para algunas enfermedades, como ciertas epilepsias, es un tratamiento médico.'],
+      ['¿Más grasa los días de entreno?', 'No. Tras un entreno duro lo que repones son los hidratos (arroz, patata, fruta), no la grasa.'],
+      ['¿Y si tengo el colesterol alto?', 'Esto te ayuda, pero no sustituye a tu médico: el tratamiento lo decide él con tu analítica.'],
+    ],
+    consulta: 'Consulta antes si tienes el colesterol muy alto o hipercolesterolemia familiar, has tenido una pancreatitis o problemas de vesícula (la cantidad de grasa la marca tu médico) o alergia a los frutos secos.',
+    escuchar: [['Grasa visceral: cómo medirla en casa y eliminarla para siempre', 'Vídeo de Pelayo · YouTube', 'https://www.youtube.com/watch?v=lupvpmTEgWE', 'video']],
+    fuentes: [
+      ['Estruch y cols., N Engl J Med 2018', 'Dieta mediterránea con aceite de oliva o frutos secos: un 30 % menos de infartos, ictus y muertes del corazón (ensayo PREDIMED, 7.447 personas)', '10.1056/NEJMoa1800389'],
+      ['Hooper y cols., Cochrane Database Syst Rev 2020', 'Comer menos grasa saturada: un 21 % menos de problemas del corazón (15 ensayos)', '10.1002/14651858.CD011737.pub2'],
+      ['OMS 2023', 'Grasas saturadas y trans en adultos y niños (guía)', 'https://www.who.int/publications/i/item/9789240073630'],
+      ['Unión Europea 2019', 'Reglamento 2019/649: como mucho 2 g de grasas trans industriales por cada 100 g de grasa', 'https://eur-lex.europa.eu/eli/reg/2019/649/oj'],
+      ['Farvid y cols., Circulation 2014', 'Ácido linoleico (aceites de semillas) y corazón (metaanálisis)', '10.1161/CIRCULATIONAHA.114.010236'],
+      ['Neelakantan y cols., Circulation 2020', 'El aceite de coco sube el colesterol LDL frente a otros aceites (metaanálisis de 16 ensayos)', '10.1161/CIRCULATIONAHA.119.043052'],
+      ['Hall y cols., Am J Clin Nutr 2016', 'Dieta keto con las mismas calorías: no quemó más grasa (17 hombres, en sala metabólica)', '10.3945/ajcn.116.133561'],
+    ],
+  },
+  {
+    id: 'pescado', seccion: 'alimentacion', titulo: 'Pescado azul dos veces por semana', img: 'protocolo-pescado', semanal: 2,
+    corto: 'Dos comidas de pescado azul a la semana',
+    frase: 'Sardinas, caballa, boquerones, salmón o bonito dos veces por semana: el omega-3 que tu cuerpo apenas fabrica, desde la comida.',
+    sello: 'solida', selloPor: 'Lo recomiendan las guías del corazón por muchos estudios que coinciden; las cápsulas, en cambio, apenas suman en gente sana.',
+    recordatorio: { pregunta: '¿A qué hora piensas qué vas a comer?', defecto: '12:00', minutos: 0, nota: 'hoy toca pescado azul', dias: [2, 5] },
+    // Las latas (paso 1), la pareja (poco mercurio, mucho mercurio) en el paso 2 y el congelador (paso 4)
+    apoyo: {
+      pasos: { 0: 'protocolo-pescado-latas', 1: [['protocolo-pescado-poco', 'Poco mercurio'], ['protocolo-pescado-mucho', 'Mucho mercurio']], 3: 'protocolo-pescado-congelar' },
+    },
+    pasos: [
+      'Dos comidas a la semana con pescado azul: sardina, caballa, boquerón, jurel, salmón, arenque o bonito. En lata también vale.',
+      'Los de poco mercurio, cuando quieras; pez espada (emperador), tiburón (cazón, marrajo), atún rojo y lucio, de vez en cuando. En el embarazo, si lo buscas, en la lactancia y en niños de menos de 10 años, esos cuatro, nunca.',
+      'El pescado blanco y el marisco también suman: lo ideal son tres o cuatro raciones de pescado a la semana, alternando blanco y azul.',
+      'Si lo vas a comer crudo, marinado o en vinagre, congélalo antes al menos 5 días (por el anisakis). Bien cocinado, no hace falta.',
+      'Si no comes pescado, nueces, lino o chía dan un omega-3 que el cuerpo aprovecha poco. El suplemento (de pescado, o de algas si eres vegano) está en tu lista de suplementos: háblalo con tu coach o tu médico.',
+    ],
+    porque: 'El omega-3 del pescado (EPA y DHA) forma parte del corazón y del cerebro, y tu cuerpo apenas lo fabrica: tiene que venir de la comida. Una o dos comidas de pescado a la semana se asocian a menos insuficiencia cardíaca, infarto, ictus y muerte súbita, sobre todo cuando sustituyen a otras menos sanas. Las cápsulas dan un beneficio pequeño y, en dosis altas, suben algo el riesgo de fibrilación auricular: mejor el pescado.',
+    preguntas: [
+      ['¿Y el mercurio?', 'Para la mayoría, comer pescado variado compensa de sobra. Lo que se limita son cuatro: pez espada, tiburón, atún rojo y lucio (y nada en el embarazo, la lactancia ni en niños pequeños). Sardina, caballa, boquerón, salmón o jurel tienen poco.'],
+      ['¿El de lata vale?', 'Sí: sardinas, caballa y atún en lata son baratos y cómodos. Mejor al natural o en aceite de oliva, y ojo con la sal si tienes la tensión alta.'],
+      ['¿Tomo un suplemento de omega-3?', 'Si comes pescado azul dos veces por semana, no hace falta. Si no, el de tu lista de suplementos; no subas la dosis por tu cuenta y coméntalo si tomas anticoagulantes.'],
+      ['¿Algas o kril?', 'El de algas es la opción vegana. El de kril, ojo si tienes alergia al marisco.'],
+      ['¿El salmón de piscifactoría vale?', 'Sí, también tiene omega-3.'],
+      ['¿Ayuda con la depresión?', 'Algunos ensayos ven una mejoría pequeña con EPA añadido al tratamiento, pero no lo sustituye. Si estás pasando una mala racha, habla con tu médico.'],
+      ['¿Y el anisakis?', 'Si lo vas a comer crudo, marinado o en vinagre (boquerones, ceviche, sushi), congélalo en casa al menos 5 días o cómpralo ya congelado. Bien cocinado, no hace falta.'],
+      ['¿Y si no me gusta el pescado?', 'Prueba en lata, en tortilla, en ensalada o en paté casero de sardinas. Si aun así no, nueces y lino a diario y el suplemento de tu lista.'],
+    ],
+    consulta: 'Consulta antes si tomas anticoagulantes o tienes fibrilación auricular (antes de cualquier suplemento de omega-3), tienes alergia al pescado o al marisco, o estás embarazada (por la lista del mercurio).',
+    fuentes: [
+      ['Rimm y cols. (AHA), Circulation 2018', 'Una o dos comidas de pescado a la semana: menos insuficiencia cardíaca, infarto, ictus y muerte súbita (aviso científico)', '10.1161/CIR.0000000000000574'],
+      ['Hu y cols., J Am Heart Assoc 2019', 'Suplementos de omega-3 y corazón: un beneficio pequeño (metaanálisis de 13 ensayos)', '10.1161/JAHA.119.013543'],
+      ['Gencer y cols., Circulation 2021', 'Suplementos de omega-3 y fibrilación auricular: más riesgo, sobre todo por encima de 1 g al día (metaanálisis)', '10.1161/CIRCULATIONAHA.121.055654'],
+      ['Liao y cols., Transl Psychiatry 2019', 'Omega-3 y depresión: una mejoría pequeña con EPA (metaanálisis de 26 ensayos)', '10.1038/s41398-019-0515-5'],
+      ['AESAN', 'Recomendaciones de consumo de pescado por el mercurio', 'https://www.aesan.gob.es/actualidad/campanyas-seguridad-alimentaria/pescado_mercurio'],
+      ['AESAN', 'Anisakis: congelar en casa al menos 5 días lo que vaya crudo o en vinagre', 'https://www.aesan.gob.es/es/actualidad/campanyas-seguridad-alimentaria/anisakis'],
+    ],
+  },
+  {
+    id: 'fermentados', seccion: 'alimentacion', titulo: 'Un fermentado al día', img: 'protocolo-fermentados',
+    corto: 'Yogur, kéfir o verdura fermentada',
+    frase: 'Yogur natural, kéfir, chucrut o kimchi sin azúcar añadido: un experimento para tu intestino. Empieza poco a poco y mira si te sienta bien.',
+    sello: 'debil', selloPor: 'Un ensayo pequeño vio más variedad de bacterias en el intestino y menos inflamación; de enfermedades, faltan pruebas. Va como experimento.',
+    recordatorio: { pregunta: '¿A qué hora meriendas?', defecto: '17:30', minutos: 0, nota: 'tu fermentado' },
+    // El yogur para empezar (paso 1), la pareja (de nevera, de estantería) en el paso 2 y el tarro casero (pregunta 6)
+    apoyo: {
+      pasos: { 0: 'protocolo-fermentados-yogur', 1: [['protocolo-fermentados-nevera', 'De nevera'], ['protocolo-fermentados-estanteria', 'De estantería']] },
+      preguntas: { 5: 'protocolo-fermentados-casero' },
+    },
+    pasos: [
+      'Empieza por uno al día: un yogur natural o un vaso de kéfir sin azúcar. Si te sienta bien, añade verdura fermentada (chucrut, kimchi o encurtidos de nevera) en alguna comida.',
+      'Que sean de nevera y sin azúcar añadido: los que se venden a temperatura ambiente suelen estar pasteurizados y ya no llevan bacterias vivas.',
+      'Ojo con la sal: el chucrut, el kimchi, el miso y los encurtidos llevan bastante. Si tienes la tensión alta, poco.',
+      'La kombucha, de vez en cuando: lleva algo de alcohol y a menudo azúcar. En el embarazo o si no tomas alcohol, mejor no.',
+      'A las 3-4 semanas, «¿Me sirve?»: si te sienta bien y te gusta, sigue; si te hincha o te sienta mal, déjalo. No es obligatorio.',
+    ],
+    porque: 'Los fermentados llevan bacterias vivas y sustancias que salen de la fermentación. En un ensayo de diez semanas con 36 personas, las que fueron comiendo cada vez más fermentados aumentaron la variedad de bacterias de su intestino y bajaron los marcadores de inflamación en la sangre; las que comieron más fibra no subieron esa variedad. Es un ensayo pequeño y mide marcadores, no enfermedades: por eso va como experimento.',
+    preguntas: [
+      ['¿Cuáles valen?', 'Yogur natural, kéfir, chucrut, kimchi, encurtidos fermentados de nevera, miso y tempeh. Que sean de nevera y sin azúcar añadido.'],
+      ['¿El yogur de sabores vale?', 'Lleva mucho azúcar: mejor natural, y le añades fruta.'],
+      ['¿Y los encurtidos en vinagre o el vinagre?', 'No llevan bacterias vivas: los que valen son los fermentados en salmuera, de nevera.'],
+      ['¿Y la cerveza, el vino o el pan de masa madre?', 'Se fermentan, pero no traen bacterias vivas (el pan se hornea) y el alcohol no suma. No cuentan.'],
+      ['¿Me pueden sentar mal?', 'Al principio pueden dar gases o hinchazón: empieza por poco. A algunas personas les sientan mal siempre (picores, dolor de cabeza, la cara roja): entonces, déjalos.'],
+      ['¿Puedo hacerlos en casa?', 'Sí, con cuidado: sigue una receta fiable al pie de la letra y con todo limpio, porque se pueden contaminar.'],
+      ['¿Y los probióticos en cápsulas?', 'Son otra cosa: aquí hablamos de comida. Si te los ha mandado tu médico, sigue con ellos.'],
+      ['¿Y en el embarazo?', 'El yogur y el kéfir hechos con leche pasteurizada, sí; la kombucha, mejor no, por el alcohol; y nada casero sin garantías.'],
+    ],
+    consulta: 'Consulta antes si tienes las defensas muy bajas (quimioterapia, trasplante o tratamientos que bajan las defensas), la tensión alta (por la sal) o tomas un antidepresivo de los llamados IMAO (la verdura fermentada lleva tiramina).',
+    fuentes: [
+      ['Wastyk y cols., Cell 2021', 'Diez semanas con fermentados: más variedad de bacterias del intestino y menos inflamación; con fibra, la variedad no subió (ensayo, 36 personas)', '10.1016/j.cell.2021.06.019'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -1362,7 +1640,9 @@ export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por l
   // (8/12/2026) los de Movimiento: antes de entrenar, tus días de cardio y después de entrenar (con el icono de su pieza)
   entreno: ['Antes de entrenar', 'rayo'], cardio: ['Tus días de cardio', 'intervalos'], tras: ['Después de entrenar', 'movilidad'],
   // (8/12/2026) el de Control del estrés: cuando lo necesites
-  ahora: ['Cuando lo necesites', 'viento'] };
+  ahora: ['Cuando lo necesites', 'viento'],
+  // (9/12/2026) los de Alimentación: en cada comida, a lo largo del día y dos días a la semana
+  comidas: ['En cada comida', 'receta'], dia: ['A lo largo del día', 'agua'], semana: ['Dos días a la semana', 'calendario'] };
 // (68) La evidencia en tres rayas
 export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
 // Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
@@ -1408,6 +1688,14 @@ const EXTRA = {
   // (9/12/2026) el segundo de Control del estrés
   meditar: { momento: 'manana', dura: '5 minutos (o 10)', cifra: ['8 semanas', 'Trece minutos al día de meditación mejoraron el ánimo, la atención y la memoria a las ocho semanas; a las cuatro, aún no.', 'Basso 2019'] },
   frio: { momento: 'manana', dura: '30 segundos a 3 minutos', cifra: ['29 %', 'Un mes de 30 a 90 segundos de agua fría al final de la ducha: un 29 % menos de bajas en el trabajo, aunque no menos días enfermo.', 'Buijze 2016'] },
+  // (9/12/2026) los de Alimentación
+  'comida-real': { momento: 'comidas', dura: 'Casi siempre', cifra: ['500 kcal', 'Con comida ultraprocesada se comieron unas 500 kcal más al día sin darse cuenta que con la misma comida sin procesar.', 'Hall 2019'] },
+  agua: { momento: 'dia', dura: 'Unos 1,5-2 litros', cifra: ['1-2 %', 'Perder solo un 1-2 % del peso en agua ya empeoró el ánimo, la concentración y el cansancio.', 'Ganio 2011; Armstrong 2012'] },
+  proteina: { momento: 'comidas', dura: 'Desde el desayuno', cifra: ['1,6 g/kg', 'Con entrenamiento de fuerza, más proteína dio más músculo hasta unos 1,6 g por kilo y día de media.', 'Morton 2018'] },
+  verdura: { momento: 'comidas', dura: 'Medio plato', cifra: ['25-29 g', 'Con 25-29 g de fibra al día, un 15-30 % menos de mortalidad, infartos, diabetes tipo 2 y cáncer de colon.', 'Reynolds 2019'] },
+  oliva: { momento: 'comidas', dura: 'Para cocinar y aliñar', cifra: ['30 %', 'Con dieta mediterránea y aceite de oliva virgen extra, un 30 % menos de infartos, ictus y muertes del corazón (7.447 personas en España).', 'Estruch 2018'] },
+  pescado: { momento: 'semana', dura: 'En lata también vale', cifra: ['1-2', 'Una o dos comidas de pescado a la semana se asocian a menos infarto, ictus y muerte súbita.', 'Rimm 2018'] },
+  fermentados: { momento: 'tarde', dura: 'Uno al día', cifra: ['10 semanas', 'Diez semanas comiendo fermentados a diario subieron la variedad de bacterias del intestino y bajaron la inflamación en la sangre (36 personas).', 'Wastyk 2021'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello
