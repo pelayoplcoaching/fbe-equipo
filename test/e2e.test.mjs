@@ -7579,6 +7579,15 @@ if (parte('nutrición en FBE Esencial (v0.309)')) try {
   console.log('  ✗ nutrición en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (9/12/2026, v0.310) nutrición, la compra y la cocina: la lista por días y para la casa, la tarde de táper, la semana en papel y cocinar para más de uno
+if (parte('nutrición: la compra y la cocina (v0.310)')) try {
+  const { probarNutricionCompra } = await import('./e2e-nutricion-compra.mjs');
+  await probarNutricionCompra({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: la compra y la cocina:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
