@@ -1,7 +1,7 @@
 // (9/12/2026, nutricion, tanda 4) Tus alimentos: lo elegido se guarda en el arbol (123, clave 'comida:alimentos', { si, no }) y,
 // de reserva, en el movil. Si aun no ha elegido ahi, vale lo que contesto en el cuestionario de nutricion (105:
 // nutricion_perfiles.alimentos_si / alimentos_no). Su forma de comer, del mismo perfil. Fuera del arranque.
-import { CLAVE_ALIMENTOS, limpiarAlimentos } from '../logica/alimentos.js';
+import { CLAVE_ALIMENTOS, limpiarAlimentos } from '../logica/tus-alimentos.js';
 
 const local = (atletaId) => `fbe-alimentos:${atletaId}`;
 const leerLocal = (atletaId) => { try { const v = JSON.parse(localStorage.getItem(local(atletaId)) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; } };

@@ -7,7 +7,7 @@
 // Logica pura.
 import { ordenarTomas, macrosDe } from './comidas.js';
 import { sinAjuste, kcalDeLaToma, PESO_TOMA, llevaAlgo } from './recetario-equipo.js';
-import { alimentosDeReceta, limpiarAlimentos, recetasParaTi } from './alimentos.js';
+import { alimentosDeReceta, limpiarAlimentos, recetasParaTi } from './tus-alimentos.js';
 
 export const CANDIDATAS_PRINCIPAL = 10;   // comida y cena: da para una semana variada
 export const CANDIDATAS_LIGERA = 6;       // desayuno, media manana, merienda y recena

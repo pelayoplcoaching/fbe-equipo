@@ -4,7 +4,7 @@
 // alergias, y lo dice. Se usa en el cuestionario de nutricion de FBE Esencial y, suelta, desde Comidas.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Hoja, Icono } from '../comunes.jsx';
-import { GRUPOS_ALIMENTOS, alimentosDeGrupo, buscarAlimentos, tocarAlimento, estadoAlimento, limpiarAlimentos, MAX_SI, MAX_NO } from '../../logica/alimentos.js';
+import { GRUPOS_ALIMENTOS, alimentosDeGrupo, buscarAlimentos, tocarAlimento, estadoAlimento, limpiarAlimentos, MAX_SI, MAX_NO } from '../../logica/tus-alimentos.js';
 
 import { perezoso } from '../perezoso.jsx';
 
