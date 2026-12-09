@@ -1486,5 +1486,125 @@
       "1080": "imagenes/esencial/esencial-dias-de-mas-1080.8f811992.webp"
     },
     "color": "#493274"
+  },
+  "esencial-grupo-carne": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-carne-240.502f1124.webp",
+      "720": "imagenes/esencial/esencial-grupo-carne-720.6cac2b3a.webp",
+      "1080": "imagenes/esencial/esencial-grupo-carne-1080.e3c99919.webp"
+    },
+    "color": "#3e2a68"
+  },
+  "esencial-grupo-cereales": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-cereales-240.e26603a5.webp",
+      "720": "imagenes/esencial/esencial-grupo-cereales-720.7bed120d.webp",
+      "1080": "imagenes/esencial/esencial-grupo-cereales-1080.7e36b4fa.webp"
+    },
+    "color": "#443468"
+  },
+  "esencial-grupo-frutas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-frutas-240.0a4b25f7.webp",
+      "720": "imagenes/esencial/esencial-grupo-frutas-720.31f5e1d5.webp",
+      "1080": "imagenes/esencial/esencial-grupo-frutas-1080.d08b0c66.webp"
+    },
+    "color": "#3d2f61"
+  },
+  "esencial-grupo-grasas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-grasas-240.336ba098.webp",
+      "720": "imagenes/esencial/esencial-grupo-grasas-720.74aeea85.webp",
+      "1080": "imagenes/esencial/esencial-grupo-grasas-1080.4a857b3c.webp"
+    },
+    "color": "#3b2969"
+  },
+  "esencial-grupo-huevos-lacteos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-huevos-lacteos-240.8b26446b.webp",
+      "720": "imagenes/esencial/esencial-grupo-huevos-lacteos-720.c29a2354.webp",
+      "1080": "imagenes/esencial/esencial-grupo-huevos-lacteos-1080.4589f642.webp"
+    },
+    "color": "#433467"
+  },
+  "esencial-grupo-legumbres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-legumbres-240.77f7b2cd.webp",
+      "720": "imagenes/esencial/esencial-grupo-legumbres-720.f883b0f9.webp",
+      "1080": "imagenes/esencial/esencial-grupo-legumbres-1080.207d87d4.webp"
+    },
+    "color": "#3f2e67"
+  },
+  "esencial-grupo-pescado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-pescado-240.56c03b23.webp",
+      "720": "imagenes/esencial/esencial-grupo-pescado-720.ea4ceb2f.webp",
+      "1080": "imagenes/esencial/esencial-grupo-pescado-1080.395569d4.webp"
+    },
+    "color": "#3e2d64"
+  },
+  "esencial-grupo-verduras": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-verduras-240.3c9b56f6.webp",
+      "720": "imagenes/esencial/esencial-grupo-verduras-720.2580f2c5.webp",
+      "1080": "imagenes/esencial/esencial-grupo-verduras-1080.38dd563f.webp"
+    },
+    "color": "#39286a"
+  },
+  "esencial-nutri-alimentos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-nutri-alimentos-240.cf0a1ca5.webp",
+      "720": "imagenes/esencial/esencial-nutri-alimentos-720.dd6f5559.webp",
+      "1080": "imagenes/esencial/esencial-nutri-alimentos-1080.0a1716f9.webp"
+    },
+    "color": "#442f6f"
+  },
+  "esencial-nutri-menu": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-nutri-menu-240.65630469.webp",
+      "720": "imagenes/esencial/esencial-nutri-menu-720.f07498a7.webp",
+      "1080": "imagenes/esencial/esencial-nutri-menu-1080.d1022719.webp"
+    },
+    "color": "#403466"
   }
 }
