@@ -920,3 +920,26 @@
 @media (prefers-reduced-motion: reduce) {
   .prot-sp-nucleo:not(#n) { transform: scale(0.6); }
 }
+/* (9/12/2026) «Agua fría a propósito»: su «Hazlo conmigo» (cuánto rato, la cuenta atrás con su aro, lo que toca y «Ganas de
+   salir») y el aviso si ese día ya ha entrenado fuerza (en la ficha y en la tarjeta de Hoy). Nada se mueve solo con
+   «reducir movimiento» */
+.prot-frio-b:not(#n), .prot-frio-ganas:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.prot-frio-b:not(#n) { justify-self: start; }
+.prot-frio-aviso:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); color: var(--tinta); }
+.prot-frio-hoy:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-4); color: var(--aviso); font-weight: 600; }
+.prot-frio:not(#n) { display: grid; justify-items: center; gap: var(--esp-12); text-align: center; }
+.prot-frio:not(#n)[data-fase="listo"] { justify-items: stretch; text-align: left; }
+.prot-frio-elige:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.prot-frio-rato:not(#n) { padding: var(--esp-8) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora); background: var(--hoja); color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
+.prot-frio-rato:not(#n)[aria-checked="true"] { border-color: var(--morado); background: var(--acento-a12); box-shadow: 0 0 0 var(--filo-fino) var(--morado); }
+.prot-frio-rato:not(#n):focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
+.prot-frio-aro:not(#n) { display: grid; place-items: center; width: calc(var(--esp-48) * 3); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--morado) calc(var(--f, 0) * 1turn), var(--hoja-3) 0); }
+.prot-frio-dentro:not(#n) { display: grid; place-items: center; width: calc(100% - var(--esp-16)); aspect-ratio: 1; border-radius: 50%; background: var(--hoja); }
+.prot-frio-cuenta:not(#n) { font-size: var(--cifra-l); font-weight: var(--cifra-peso); line-height: var(--cifra-lh); color: var(--tinta); }
+.prot-frio-que:not(#n) { font-size: var(--letra-18); }
+.prot-frio-botones:not(#n) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--esp-12); }
+.prot-frio-sello:not(#n) { display: grid; place-items: center; width: var(--esp-48); height: var(--esp-48); border-radius: 50%; background: var(--tinta-3); color: var(--hoja); }
+.prot-frio-sello:not(#n)[data-ok] { background: var(--ok); }
+@media (prefers-reduced-motion: no-preference) {
+  .prot-frio-rato:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
+}

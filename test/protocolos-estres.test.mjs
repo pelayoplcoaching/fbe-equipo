@@ -18,7 +18,7 @@ check(p.pasos.length === 5 && p.preguntas.length === 8 && p.consulta.includes('1
 check(p.fuentes.length === 5 && p.fuentes.every(([, , d]) => fuenteOk(d)) && p.fuentes.some(([c]) => /Balban/.test(c)), 'cinco fuentes con su DOI o su PubMed (el ensayo de un mes, entre ellas)');
 check(p.recordatorio.defecto === '19:00' && /cinco minutos/.test(p.recordatorio.pregunta) && !p.semanal, 'recordatorio a las 19:00 para los cinco minutos, cada día');
 check(p.momento === 'ahora' && P.MOMENTOS.ahora[0] === 'Cuando lo necesites' && /30 segundos/.test(p.dura) && p.cifra[2] === 'Balban 2023', 'momento «Cuando lo necesites», lo que lleva y la cifra');
-check(P.resumenSeccion('estres') === '1 protocolo' && P.PROTOCOLOS.length === 17, 'la sección deja de estar en «Pronto» (17 protocolos en total)');
+check(P.resumenSeccion('estres') !== 'Pronto' && P.PROTOCOLOS.length >= 17, 'la sección deja de estar en «Pronto» (17 protocolos o más en total)');
 check(p.preguntas.find(([q]) => /bolsa/.test(q))?.[1].startsWith('Ya no se aconseja') && p.preguntas[0][1].startsWith('Coger aire acelera'), 'la bolsa de papel y «respira hondo» salen para corregirlos');
 const visible = JSON.stringify([p, E.ENTRADA_ESTRES, E.BALANCIN, E.MUEVE, E.SABEMOS, E.DICHOS, E.AYUDA, E.PREGUNTAS_ESTRES]);
 check(!/stanford|georgetown|ucla|(el|del) libro|ratones|perro/i.test(visible), 'sin el libro, sus laboratorios ni los datos de animales');

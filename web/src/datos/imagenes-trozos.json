@@ -2033,5 +2033,77 @@
       "720": "imagenes/protocolos/estres-reloj-720.7bcc8304.webp"
     },
     "color": "#291653"
+  },
+  "protocolo-frio-orilla": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-orilla-240.5f88739b.webp",
+      "720": "imagenes/protocolos/protocolo-frio-orilla-720.7c183161.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-orilla-1080.0c06382f.webp"
+    },
+    "color": "#482f76"
+  },
+  "protocolo-frio-pesas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-pesas-240.684a7800.webp",
+      "720": "imagenes/protocolos/protocolo-frio-pesas-720.657f90c8.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-pesas-1080.8dd859b3.webp"
+    },
+    "color": "#301d6b"
+  },
+  "protocolo-frio-ola": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-ola-240.bb311b88.webp",
+      "720": "imagenes/protocolos/protocolo-frio-ola-720.74309910.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-ola-1080.a17f71f8.webp"
+    },
+    "color": "#26175f"
+  },
+  "protocolo-frio-bano": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-bano-240.ff9e29ca.webp",
+      "480": "imagenes/protocolos/protocolo-frio-bano-480.14a4b732.webp",
+      "720": "imagenes/protocolos/protocolo-frio-bano-720.8f10f4e9.webp"
+    },
+    "color": "#31246a"
+  },
+  "protocolo-frio-ducha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-ducha-240.523d36d6.webp",
+      "480": "imagenes/protocolos/protocolo-frio-ducha-480.c834ec52.webp",
+      "720": "imagenes/protocolos/protocolo-frio-ducha-720.041e52b8.webp"
+    },
+    "color": "#2d1a64"
+  },
+  "protocolo-frio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-240.268e41d6.webp",
+      "720": "imagenes/protocolos/protocolo-frio-720.42caf2bf.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-1080.2eac9e14.webp"
+    },
+    "color": "#2f2166"
   }
 }

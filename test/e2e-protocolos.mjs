@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,1 protocolo,4 protocolos,Pronto,Pronto'
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,2 protocolos,4 protocolos,Pronto,Pronto'
       && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 4 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 2,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (uno) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (dos) y Movimiento (cuatro), a todo el ancho, y las demás «Pronto», juntas al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -401,6 +401,31 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       'el 17, «El suspiro que calma»: sello prometedora, cuando lo necesites, 5 pasos (con la pareja y dos ilustraciones), 8 preguntas, «Calma en 30 s» y los cinco minutos');
     await revisar('la ficha del suspiro');
     await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
+    // (9/12/2026) el 18, «Agua fría a propósito»: como experimento, con su «Hazlo conmigo» (de 30 s a 3 min)
+    await p.locator('.prot-tarjeta[data-protocolo="frio"]').click();
+    await p.getByRole('heading', { name: 'Agua fría a propósito', level: 1 }).waitFor();
+    check(/débil/i.test(await fichaM.locator('.prot-sello').textContent()) && await fichaM.locator('.prot-pasos > li').count() === 5 && await fichaM.locator('.prot-duda').count() === 8
+      && await fichaM.locator('.prot-pasos img').count() === 4 && await fichaM.locator('.prot-frio-b').count() === 1 && /Por la mañana/.test(await fichaM.locator('.prot-chips-ficha').textContent()),
+      '(9/12) el 18, «Agua fría a propósito»: sello débil, por la mañana, 5 pasos (con la pareja y dos ilustraciones), 8 preguntas y «Hazlo conmigo»');
+    await revisar('la ficha del agua fría');
+    await fichaM.locator('.prot-frio-b').click();
+    const hojaFr = p.getByRole('dialog', { name: 'Agua fría, conmigo' });
+    await hojaFr.waitFor();
+    check(await hojaFr.locator('.prot-frio-rato').count() === 5 && await hojaFr.locator('.prot-frio-rato[aria-checked="true"]').textContent() === '30 s',
+      '«Hazlo conmigo»: de 30 s a 3 min, con 30 s de partida');
+    await revisar('el agua fría guiada: cuánto rato');
+    await hojaFr.getByRole('button', { name: 'Empezar' }).click();
+    await hojaFr.locator('.prot-frio-cuenta').waitFor();
+    check(/0:(30|29)/.test(await hojaFr.locator('.prot-frio-cuenta').textContent()) && /Entra despacio/.test(await hojaFr.locator('.prot-frio-que').textContent()), 'en marcha: la cuenta atrás y «Entra despacio»');
+    await hojaFr.locator('.prot-frio-ganas').click();
+    await hojaFr.locator('.prot-frio-ganas').click();
+    check(/Ganas de salir · 2/.test(await hojaFr.locator('.prot-frio-ganas').textContent()), '«Ganas de salir» las cuenta');
+    await revisar('el agua fría guiada, en marcha');
+    await hojaFr.getByRole('button', { name: 'Salir ya' }).click();
+    check(/la próxima, un poco más/.test(await hojaFr.textContent()) && /2 veces con ganas de salir/.test(await hojaFr.textContent()) && await hojaFr.getByRole('button', { name: 'Marcar hecho hoy' }).count() === 0,
+      'al salir antes de 30 s: «la próxima, un poco más», las veces que se quedó y sin marcar');
+    await hojaFr.getByRole('button', { name: 'Cerrar' }).last().click();
+    await fichaM.getByRole('button', { name: 'Volver', exact: true }).click();
 
     // ---------------------------------------------------------------- El coach
     await entrarComo('Pelayo');
@@ -419,9 +444,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 17 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+    check(await hojaRec.locator('.prot-coach-op').count() === 18 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
       && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
-      '(23) recomendar: los diecisiete protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
+      '(23) recomendar: los dieciocho protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');
     await hojaRec.locator('.prot-coach-op:not(:disabled)', { hasText: 'Luz de día por la tarde' }).click();
     check(await toast('Enviado a Iván por el chat'), '(23) le manda el que no tiene (la luz por la tarde) por el chat');

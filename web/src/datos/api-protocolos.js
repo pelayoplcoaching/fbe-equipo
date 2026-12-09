@@ -18,7 +18,26 @@ export const hay115 = (b) => b.rpc('protocolos_115', {}).then((r) => r === true)
 export async function leerProtocolos(b, { atleta = null, desde = null, todos = false, plan = null } = {}) {
   let r;
   try { r = (await b.rpc('protocolos_de', { p_atleta: atleta, p_desde: desde, p_todos: todos })) || { protocolos: [], hechos: [] }; } catch (e) { if (esFalta115(e)) return null; throw e; }
-  return plan ? conCardioDelPlan(b, r, plan, desde) : r;
+  return plan ? conFuerzaDeHoy(b, await conCardioDelPlan(b, r, plan, desde), plan) : r;
+}
+// Las sesiones hechas de sus bloques (sin plantillas ni cancelados) que cumplen `filtro`; [] si no tiene o no se puede leer
+async function sesionesHechas(b, atleta, filtro, cols) {
+  const bloques = await b.select('bloques', { eq: { atleta_id: atleta, es_plantilla: false }, cols: 'id,estado' });
+  const vivos = (bloques || []).filter((x) => x.estado !== 'cancelado').map((x) => x.id);
+  if (!vivos.length) return [];
+  const semanas = await b.select('semanas', { in: { bloque_id: vivos }, cols: 'id' });
+  const ids = (semanas || []).map((w) => w.id);
+  if (!ids.length) return [];
+  return (await b.select('sesiones', { in: { semana_id: ids }, eq: { completada: true, ...filtro.eq }, ...(filtro.gte ? { gte: filtro.gte } : {}), cols })) || [];
+}
+// (9/12/2026) Con «Agua fría a propósito» activado: si hoy ya hay una sesión de fuerza hecha (fuerzaHoy: true), la ficha y
+// la tarjeta de Hoy lo avisan (el frío justo después de la fuerza frena el músculo). Si no se puede leer, lo de siempre
+export async function conFuerzaDeHoy(b, datos, atleta) {
+  if (!datos || !atleta || !(datos.protocolos || []).some((p) => p.protocolo === 'frio' && p.activo !== false)) return datos;
+  try {
+    const ses = await sesionesHechas(b, atleta, { eq: { fecha_realizada: fechaMadrid() } }, 'id,tipo,fecha_realizada');
+    return ses.some((s) => (s.tipo || 'fuerza') === 'fuerza') ? { ...datos, fuerzaHoy: true } : datos;
+  } catch { return datos; }
 }
 // El cardio del plan: de sus bloques, las sesiones hechas desde `desde` (o las 5 últimas semanas) con cardio apuntado.
 // Si no se puede leer, lo de siempre

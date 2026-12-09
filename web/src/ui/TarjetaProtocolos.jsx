@@ -12,7 +12,7 @@ import { useApp, useCarga, Icono } from './comunes.jsx';
 import { fechaMadrid, partesMadrid } from '../logica/fechas.js';
 import { leerProtocolos, marcarProtocolo, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
 import { activosDe, estadoProtocolo, conHecho, rachaDetalle, avisoDeHoy, conCola, leerCola, ponerEnCola, esFalloDeRed, CLAVE_COLA, resumenSemanaPasada,
-  rachaTodos, cieloDe, diaIso, listoHoy, textoRacha, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, MODOS_SUSPIRO } from '../logica/protocolos.js';
+  rachaTodos, cieloDe, diaIso, listoHoy, textoRacha, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, MODOS_SUSPIRO, AVISO_FRIO_FUERZA } from '../logica/protocolos.js';
 // (8/12/2026, 128) el cardio por tu cuenta: cuál ha sido y cuántos minutos
 import { HojaCardio } from './HojaCardio.jsx';
 import { RespiracionGuiada } from './RespiracionGuiada.jsx';
@@ -163,6 +163,8 @@ export function TarjetaProtocolos({ irA }) {
               <span class="pila-xs"><span class="prot-hoy-nombre"><span class="prot-hoy-sec" data-sec={x.p.seccion} aria-hidden="true"><Icono n={ICONO_SECCION[x.p.seccion] || 'sol'} style={ico(12)} /></span><span class="suplemento-nombre">{x.p.titulo}</span>
                 {!x.hecho && x.aviso && <span class="prot-hoy-hora mini"><Icono n="campana" style={ico(12)} /> <span class="sr">Aviso a las </span>{x.aviso}</span>}</span>
                 <span class="mini secundario">{x.p.corto}</span>
+                {/* (9/12/2026) el agua fría, si hoy ya ha entrenado fuerza */}
+                {x.p.id === 'frio' && d.fuerzaHoy && !x.hecho && <span class="mini prot-frio-hoy"><Icono n="alerta" style={ico(12)} /> {AVISO_FRIO_FUERZA}</span>}
                 {(x.racha >= 2 || x.st.semanal) && <span class="prot-hoy-extra mini">
                   {x.st.semanal && <span class="prot-hoy-semana" data-cumplida={x.st.semanal.cumplida ? '' : undefined}>{textoSemanaProtocolo(x.st.semanal)}</span>}
                   {x.racha >= 2 && <span class="prot-hoy-racha"><Icono n="llama" style={ico(12, 'oro')} /> {textoRacha(x.rd)}</span>}</span>}</span>

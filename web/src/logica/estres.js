@@ -11,7 +11,7 @@ export const ENTRADA_ESTRES = 'El estrés es la misma respuesta para todo: cambi
 // una lista de protocolos a los que ir; ayuda: añade la nota de cuándo pedir ayuda
 export const BALANCIN = [
   { id: 'dormido', titulo: 'Dormido', ang: -18, elegible: false, frase: 'Lo más bajo de la escala.' },
-  { id: 'adormilado', titulo: 'Adormilado', ang: -11, frase: 'Te falta un empujón: la luz del día y unos pasos te despiertan.', ir: [['luz-manana', 'Luz natural por la mañana'], ['caminar', 'Caminar cada día']] },
+  { id: 'adormilado', titulo: 'Adormilado', ang: -11, frase: 'Te falta un empujón: la luz del día, unos pasos o un poco de agua fría te despiertan.', ir: [['luz-manana', 'Luz natural por la mañana'], ['caminar', 'Caminar cada día'], ['frio', 'Agua fría a propósito']] },
   { id: 'calma', titulo: 'En calma y despierto', ang: 0, frase: 'El mejor punto para casi todo: concentrarte, entrenar, decidir.' },
   { id: 'energia', titulo: 'Alerta y con energía', ang: 5, frase: 'Bien para entrenar o para una tarea que pide empuje.' },
   { id: 'leve', titulo: 'Estrés leve', ang: 10, frase: 'Un poco de más. Uno o dos suspiros lo bajan.', accion: 'suspiro' },

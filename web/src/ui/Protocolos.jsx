@@ -27,6 +27,7 @@ import { activarProtocolo, quitarProtocolo, hay117, pausarProtocolo, diasProtoco
 import { HojaCardio } from './HojaCardio.jsx';
 import { MovilidadGuiada } from './MovilidadGuiada.jsx';
 import { RespiracionGuiada } from './RespiracionGuiada.jsx';
+import { FrioGuiado } from './FrioGuiado.jsx';
 import { EntradaEstres } from './EstresEntrada.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocoloPorId, resumenSeccion, estadoProtocolo,
@@ -35,7 +36,7 @@ import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_A
   avisoRecordatorios, llenoDe, textoAviso, textoPausa, PAUSAS, DIAS_LETRA, DIAS_LARGOS, diaIso, fechaCorta, buscarProtocolos, diaFlojo, logrosDe, logrosNuevos,
   icsProtocolo, enlaceProtocolo, paraProbar, alternarProbar, meSirve, animoRacha, minutosLectura, MOMENTOS, RAYAS, faltaPara, ESCALA_SELLOS, cieloDe,
   IMG_CIELO, anteriorProtocolo, nivelLlama, frenteSemanaPasada, anioFuente, enlaceFuente, tipoFuente, TIPOS_FUENTE, trozosConCifras, iconoPaso, enPausa, llano,
-  textoRacha, rachaEnDias, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, minutosGuiada, MODOS_SUSPIRO } from '../logica/protocolos.js';
+  textoRacha, rachaEnDias, textoSemanaProtocolo, conCardio, TIPOS_CARDIO, minutosGuiada, MODOS_SUSPIRO, AVISO_FRIO_FUERZA } from '../logica/protocolos.js';
 
 anadirImagenes(LISTA_TROZOS);
 
@@ -801,6 +802,9 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
             <button type="button" class="btn plano prot-sp-b" onClick={() => setHoja({ sp: 'cinco' })}><Icono n="reloj" /> {`Hazlo conmigo · ${MODOS_SUSPIRO.cinco.boton.toLowerCase()}`}</button>
           </div>
         )}
+        {/* (9/12/2026) el agua fría, guiada (de 30 s a 3 min); si hoy ya ha entrenado fuerza, el aviso */}
+        {p.id === 'frio' && datos.datos?.fuerzaHoy && <p class="prot-frio-aviso peq" role="note"><Icono n="alerta" style={ico(16)} /> {AVISO_FRIO_FUERZA}</p>}
+        {p.id === 'frio' && <button type="button" class="btn btn-primario prot-frio-b" onClick={() => setHoja('frio')}><Icono n="play" /> Hazlo conmigo · agua fría</button>}
       </section>
       <section class="pila-s prot-parte prot-parte-porque">
         <h2 class="etq prot-h" id="prot-porque" tabIndex={-1}><Icono n="enfoque" style={ico(16, 'morado')} /> Por qué funciona</h2>
@@ -888,6 +892,7 @@ function Ficha({ p, datos, cielo, salud = false, alVolver, alIr }) {
       {hoja?.cardio && <HojaCardio fecha={hoja.cardio} hoy={hoy} actual={(datos.datos?.hechos || []).find((h) => h.protocolo === p.id && h.fecha === hoja.cardio && !h.plan && h.tipo) || null}
         alCerrar={() => setHoja(null)} alGuardar={(tipo, min) => guardarCardio(hoja.cardio, tipo, min)} />}
       {hoja?.sp && <RespiracionGuiada modo={hoja.sp} puedeMarcar={hoja.sp === 'cinco' && st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
+      {hoja === 'frio' && <FrioGuiado puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja === 'guia' && <MovilidadGuiada puedeMarcar={st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} alCerrar={() => setHoja(null)} />}
       {hoja?.zoom && (
         <Hoja titulo={hoja.pie || 'Ilustración'} alCerrar={() => setHoja(null)}>

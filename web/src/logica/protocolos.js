@@ -799,6 +799,55 @@ export const PROTOCOLOS = [
       ['Callaham, Ann Emerg Med 1989', 'Respirar en una bolsa de papel puede bajar el oxígeno', 'pmid:2499228'],
     ],
   },
+  // (9/12/2026) Agua fría a propósito (págs. 289-305 del libro): como experimento (evidencia débil, como los suplementos para
+  // dormir), con dos reglas sólidas, la seguridad y nunca justo después de la fuerza. Cuenta por semanas (meta: 3 días).
+  // Sin migración ni privacidad nueva
+  {
+    id: 'frio', seccion: 'estres', titulo: 'Agua fría a propósito', img: 'protocolo-frio', semanal: 3,
+    corto: 'Entre 30 segundos y 3 minutos',
+    frase: 'Unos segundos de agua fría elegidos por ti: notas el golpe, dejas que pase y sigues con tu día. Es un experimento: hazlo seguro, nunca justo después de entrenar fuerza, y mira si te sirve.',
+    sello: 'debil', selloPor: 'Que el agua fría te pone en alerta es seguro; que eso te ayude con el estrés del día a día tiene pocos ensayos y con resultados mezclados. Va como experimento.',
+    recordatorio: { pregunta: '¿A qué hora te duchas?', defecto: '07:30', minutos: 0, nota: 'al final de tu ducha', dias: [1, 3, 5] },
+    // Sus ilustraciones: la pareja (ducha y bañera) en el paso 2, el golpe que pasa (paso 3), la fuerza aparte (paso 4) y la
+    // orilla segura (pregunta 1)
+    apoyo: {
+      pasos: { 1: [['protocolo-frio-ducha', 'Ducha · Al final, de 30 a 90 s'], ['protocolo-frio-bano', 'Bañera · Entra despacio']], 2: 'protocolo-frio-ola', 3: 'protocolo-frio-pesas' },
+      preguntas: { 0: 'protocolo-frio-orilla' },
+    },
+    pasos: [
+      'Empieza por la ducha: al final de tu ducha de siempre, pasa al agua fría de 30 a 90 segundos, con todo el cuerpo y la cabeza bajo el chorro.',
+      'Fría de verdad, sin pasarte: que te haga encoger los hombros y acelerar la respiración, pero que no te queme ni te dé dolor de cabeza. Si usas bañera o barreño, entra despacio, agarrado al borde y con la cabeza fuera; las manos, lo último.',
+      'Al principio jadearás y querrás salir: es el golpe de frío, y pasa pronto. No lo pelees ni fuerces la respiración; fíjate en cómo pasas de «quiero salir» a «puedo con esto». A las pocas sesiones cuesta menos.',
+      'Nunca justo después de entrenar fuerza, porque frena lo que ganas de músculo: hazlo antes de la sesión o en días sin fuerza. Después del cardio no hay problema.',
+      'Entre 30 segundos y 3 minutos, de 3 a 7 días por semana, y márcalo aquí. A las tres semanas, mira en «¿Me sirve?» si duermes o llevas el estrés mejor. Si no notas nada o lo odias, déjalo: no es obligatorio.',
+    ],
+    porque: 'El agua fría pone el cuerpo en alerta en un segundo: se acelera el pulso, jadeas y sube la noradrenalina. Elegirlo tú, saber cuánto va a durar y quedarte mientras pasa es practicar estar en alerta sin perder el control. Y el cuerpo aprende: tras unas pocas sesiones, el golpe es más pequeño. Lo que no se sabe bien es si eso te ayuda con el estrés del día a día: hay pocos ensayos y con resultados mezclados. Por eso va como experimento: pruébalo unas semanas y mira tus datos.',
+    preguntas: [
+      ['¿Es seguro?', 'Con cabeza, sí. Entra poco a poco y nunca te tires de golpe ni de cabeza: el golpe de frío te hace jadear y, si estás bajo el agua, tragarla. En río, mar o lago, nunca solo y en un sitio que conozcas. Si notas dolor en el pecho, palpitaciones o te falta el aire y no se pasa, sal y llama al 112.'],
+      ['¿Y respirar rápido y fuerte antes de entrar?', 'Nunca, ni antes ni dentro del agua, y no aguantes la respiración bajo el agua: puedes desmayarte sin aviso y ahogarte.'],
+      ['¿Por qué no después de entrenar fuerza?', 'En ensayos, 10-15 minutos de agua fría tras cada sesión hicieron ganar menos músculo y, en el resumen de ocho estudios, también menos fuerza. Lo hacían justo al acabar y no se sabe cuánto hay que esperar, así que mejor antes de entrenar o en días sin fuerza. Tras el cardio, no se vio que frene la resistencia.'],
+      ['¿Acelera el metabolismo o sirve para adelgazar?', 'Con 30 segundos o unos minutos de frío, no hay pruebas. Hay estudios pequeños con nadadores de invierno, pero esto no es para adelgazar.'],
+      ['¿Ducha o bañera?', 'La ducha es lo más fácil y la que tiene el ensayo más grande. Si prefieres bañera o barreño, los estudios usan agua de 7 a 15 °C: empieza por lo más templado.'],
+      ['¿Y si odio el frío?', 'No pasa nada: no es obligatorio. Para calmarte tienes el suspiro, y para despejarte, la luz de la mañana o caminar, que tienen más pruebas.'],
+      ['¿Y el cortisol?', 'No te preocupes: si sube, es poco y se va pronto. En un estudio de una hora en agua a 14 °C ni siquiera subió.'],
+      ['¿Sirve para la ansiedad o la depresión?', 'Hay casos y estudios pequeños, pero no es un tratamiento. Si lo pasas mal, coméntalo con tu médico y no dejes tu medicación.'],
+    ],
+    consulta: 'Consulta antes si tienes una enfermedad del corazón (infarto, angina, insuficiencia cardíaca o arritmias), la tensión alta sin controlar, te has desmayado alguna vez sin motivo o tienes epilepsia; se te ponen los dedos blancos o morados con el frío, o te salen ronchas con él; o estás embarazada. Si estás resfriado o con fiebre, déjalo para cuando estés bien.',
+    fuentes: [
+      ['Buijze y cols., PLoS One 2016', 'Ducha fría de 30, 60 o 90 segundos durante un mes: un 29 % menos de bajas, pero no menos días enfermo (ensayo, 3.018 personas)', '10.1371/journal.pone.0161749'],
+      ['Cain y cols., PLoS One 2025', 'Agua fría y bienestar: menos estrés a las 12 horas y en ningún otro momento; el ánimo no cambió (metaanálisis, 11 ensayos)', '10.1371/journal.pone.0317615'],
+      ['Kopplin y Rosenthal, Curr Psychol 2022', 'El frío solo no bajó de forma clara el estrés percibido (ensayo, 86 personas)', '10.1007/s12144-022-03739-y'],
+      ['Šrámek y cols., Eur J Appl Physiol 2000', 'En agua a 14 °C subieron el pulso y la noradrenalina; el cortisol, no', '10.1007/s004210050065'],
+      ['Tipton y cols., J Physiol 1998', 'Tras seis baños de 3 minutos, el golpe de frío ya era menor', '10.1111/j.1469-7793.1998.621be.x'],
+      ['Tipton y cols., Exp Physiol 2017', 'Agua fría: riesgos y beneficios (revisión)', '10.1113/EP086283'],
+      ['Shattock y Tipton, J Physiol 2012', 'Meter la cabeza en agua fría aguantando la respiración puede dar arritmias', '10.1113/jphysiol.2012.229864'],
+      ['Boyd y cols., MMWR 2015', 'Ahogamientos por respirar rápido y aguantar la respiración bajo el agua', 'pmid:25996093'],
+      ['Roberts y cols., J Physiol 2015', 'Agua fría tras cada sesión de fuerza: menos músculo y menos fuerza en 12 semanas (ensayo)', '10.1113/JP270570'],
+      ['Fyfe y cols., J Appl Physiol 2019', 'Agua fría tras la fuerza: menos crecimiento de la fibra, misma fuerza (ensayo)', '10.1152/japplphysiol.00127.2019'],
+      ['Malta y cols., Sports Med 2021', 'El agua fría habitual frena lo que se gana de fuerza, no de resistencia (metaanálisis, 8 estudios)', '10.1007/s40279-020-01362-0'],
+      ['Esperland y cols., Int J Circumpolar Health 2022', 'Efectos del agua fría voluntaria en la salud: estudios pequeños, sin conclusiones claras (revisión)', '10.1080/22423982.2022.2111789'],
+    ],
+  },
 ];
 
 export const protocoloPorId = (id, lista = PROTOCOLOS) => lista.find((p) => p.id === id) || null;
@@ -927,6 +976,21 @@ export const FASES_SUSPIRO = [['inspira', 'Coge aire por la nariz', 2.5], ['mas'
 export const segundosSuspiro = () => FASES_SUSPIRO.reduce((a, f) => a + f[2], 0);
 export const MODOS_SUSPIRO = { ahora: { titulo: 'Ahora: tres suspiros', boton: 'Calma en 30 s' }, cinco: { titulo: 'Cinco minutos', boton: 'Cinco minutos' } };
 export const ciclosSuspiro = (modo) => (modo === 'cinco' ? Math.round(300 / segundosSuspiro()) : 3);
+// (9/12/2026) «Hazlo conmigo» del agua fría: cuánto rato (como mucho 3 minutos, el tope del protocolo) y qué te dice según
+// el segundo en el que vas: entrar despacio, dejar pasar el jadeo (el golpe de frío, el primer medio minuto), respirar
+// tranquilo y los últimos segundos. Menos de 30 segundos no se marca (es lo mínimo del protocolo)
+export const DURACIONES_FRIO = [[30, '30 s'], [60, '1 min'], [90, '90 s'], [120, '2 min'], [180, '3 min']];
+export const MINIMO_FRIO = 30;
+export function consejoFrio(seg, total) {
+  if (seg >= total) return 'Ya está: sal y sécate';
+  if (total > 20 && total - seg <= 10) return 'Últimos segundos';
+  if (seg >= 30) return 'El golpe ya pasa: respira tranquilo';
+  if (seg >= 5) return 'Deja que pase el jadeo: no lo pelees';
+  return 'Entra despacio';
+}
+export const textoRatoFrio = (s) => (s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${s} s`);
+// Si ese día ya hay una sesión de fuerza hecha (lo lee datos/api-protocolos.js con el protocolo activado)
+export const AVISO_FRIO_FUERZA = 'Hoy ya has entrenado fuerza: el frío, mejor otro día o antes de tu próxima sesión.';
 // (128) El cardio: los tres tipos de sesión, sus minutos de partida y cuántos cuenta en la semana base (la intensa, doble)
 export const TIPOS_CARDIO = [['suave', 'Suave', 'Frases enteras', 40], ['media', 'Media', 'Frases cortas', 25], ['intensa', 'Intensa', 'Palabras sueltas', 30]];
 // (117) ¿ese día estaba en pausa?
@@ -1288,6 +1352,8 @@ const EXTRA = {
   cardio: { momento: 'cardio', dura: '20-60 minutos', cifra: ['4 veces', 'Los menos en forma tuvieron cuatro veces más riesgo de morir que los más en forma.', 'Kokkinos 2022, 750.302 personas'] },
   movilidad: { momento: 'tras', dura: '10 minutos', cifra: ['5 min', 'A la semana por zona: lo mínimo con lo que se vio más recorrido.', 'Thomas 2018, 23 estudios'] },
   suspiro: { momento: 'ahora', dura: '30 segundos (o 5 minutos al día)', cifra: ['5 min', 'Cinco minutos al día de suspiros durante un mes mejoraron el ánimo más que cinco minutos de meditación.', 'Balban 2023'] },
+  // (9/12/2026) el segundo de Control del estrés
+  frio: { momento: 'manana', dura: '30 segundos a 3 minutos', cifra: ['29 %', 'Un mes de 30 a 90 segundos de agua fría al final de la ducha: un 29 % menos de bajas en el trabajo, aunque no menos días enfermo.', 'Buijze 2016'] },
 };
 for (const p of PROTOCOLOS) Object.assign(p, EXTRA[p.id] || {});
 // (82) qué quiere decir cada sello

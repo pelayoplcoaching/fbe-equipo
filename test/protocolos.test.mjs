@@ -16,9 +16,9 @@ console.log('Las secciones');
   check(ids.join(',') === 'sueno,luz,estres,movimiento,alimentacion,motivacion', 'seis, en su orden: sueño, luz, estrés, movimiento, alimentación y motivación');
   check(P.SECCIONES_PROTOCOLOS.every((s) => s.titulo && s.frase && s.frase.length <= 50), 'cada una con su título y una frase corta');
   check(!P.SECCIONES_PROTOCOLOS.some((s) => /relaci|creativ|aprendiz|microbio/i.test(s.titulo)), 'sin Relaciones, Creatividad ni Aprendizaje, y el microbioma sin sección propia');
-  check(P.PROTOCOLOS.length === 17 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '4 protocolos'
-    && P.resumenSeccion('estres') === '1 protocolo' && P.resumenSeccion('alimentacion') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 17,
-    'de momento, diecisiete (tres en Luz, nueve en Sueño, uno en Control del estrés y cuatro en Movimiento); las demás, «Pronto»');
+  check(P.PROTOCOLOS.length === 18 && P.resumenSeccion('luz') === '3 protocolos' && P.resumenSeccion('sueno') === '9 protocolos' && P.resumenSeccion('movimiento') === '4 protocolos'
+    && P.resumenSeccion('estres') === '2 protocolos' && P.resumenSeccion('alimentacion') === 'Pronto' && P.hayProtocolos() && new Set(P.PROTOCOLOS.map((p) => p.id)).size === 18,
+    'de momento, dieciocho (tres en Luz, nueve en Sueño, dos en Control del estrés y cuatro en Movimiento); las demás, «Pronto»');
   const uno = [{ id: 'luz-manana', seccion: 'luz', titulo: 'Luz natural por la mañana' }];
   check(P.resumenSeccion('luz', uno) === '1 protocolo' && P.resumenSeccion('sueno', uno) === 'Pronto' && P.resumenSeccion('luz', [...uno, { ...uno[0], id: 'x' }]) === '2 protocolos',
     'con protocolos, cuántos hay en cada una');
@@ -202,8 +202,9 @@ console.log('\nLos ocho que cierran Sueño (5 a 12)');
 console.log('\nPara escuchar mientras entrenas');
 {
   const ok = (l) => Array.isArray(l) && l.length >= 1 && l.length <= 2 && l.every(([t, de, url, tipo]) => t && de && /^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}|open\.spotify\.com\/episode\/\w+|www\.ivoox\.com\/[\w-]+\.html)$/.test(url) && ['podcast', 'video'].includes(tipo));
-  // (8/12/2026) el suspiro, sin vídeos por ahora (Pelayo no tiene uno de estrés o respiración; del autor del libro, ninguno)
-  check(P.PROTOCOLOS.every((p) => (p.id === 'suspiro' ? !p.escuchar : ok(p.escuchar))), 'cada protocolo, con uno o dos enlaces (YouTube, Spotify o iVoox) y su tipo (el suspiro, sin vídeos por ahora)');
+  // (8/12/2026) el suspiro y (9/12/2026) el agua fría, sin vídeos por ahora (Pelayo no tiene uno de estrés, respiración o
+  // frío; del autor del libro, ninguno)
+  check(P.PROTOCOLOS.every((p) => (['suspiro', 'frio'].includes(p.id) ? !p.escuchar : ok(p.escuchar))), 'cada protocolo, con uno o dos enlaces (YouTube, Spotify o iVoox) y su tipo (el suspiro y el agua fría, sin vídeos por ahora)');
   check(P.protocoloPorId('luz-manana').escuchar === P.protocoloPorId('luz-tarde').escuchar && P.protocoloPorId('luz-manana').escuchar.every(([, de]) => /Juan Antonio Madrid/.test(de)),
     'los de la mañana y la tarde, los dos de Juan Antonio Madrid (cronobiología)');
   const n = P.protocoloPorId('luz-baja').escuchar;
