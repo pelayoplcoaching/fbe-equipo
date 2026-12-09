@@ -17,7 +17,7 @@ import * as nut from '../../datos/api-nutricion.js';
 // (v0.253) sus ilustraciones (F1): la tarjeta de Hoy, cada paso y cuando la app no calcula el plan
 import { Arte } from './EsencialArte.jsx';
 import { SelectorAlimentos, AVISO_ALIMENTOS } from './TusAlimentos.jsx';
-import { textoAlimentos } from '../../logica/alimentos.js';
+import { textoAlimentos } from '../../logica/tus-alimentos.js';
 import { ARTE_NUTRI } from '../../logica/esencial-arte.js';
 
 const previaDemo = (modo) => { try { return modo === 'demo' && /[?&]previa=1(&|$)/.test(location.search); } catch { return false; } };

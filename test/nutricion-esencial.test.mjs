@@ -3,7 +3,7 @@
 // más», encendido. Lógica pura y que la app lo tenga enchufado. Uso: node test/nutricion-esencial.test.mjs
 import { readFileSync } from 'node:fs';
 import { ALIMENTOS, GRUPOS_ALIMENTOS, MAX_SI, MAX_NO, alimento, alimentosDeGrupo, buscarAlimentos, limpiarAlimentos, tocarAlimento, estadoAlimento, textoAlimentos,
-  alimentosDeReceta, llevaAlimento, valeParaForma, recetasParaTi, CLAVE_ALIMENTOS } from '../web/src/logica/alimentos.js';
+  alimentosDeReceta, llevaAlimento, valeParaForma, recetasParaTi, CLAVE_ALIMENTOS } from '../web/src/logica/tus-alimentos.js';
 import { candidatasDeEquipo, recetarioParaRellenar, proteinaDeLaToma, CANDIDATAS_PRINCIPAL, CANDIDATAS_LIGERA } from '../web/src/logica/menu-propuesto.js';
 import { ajusteParaTi } from '../web/src/logica/recetario-equipo.js';
 import { rellenarSemana } from '../web/src/logica/rellenar/index.js';
