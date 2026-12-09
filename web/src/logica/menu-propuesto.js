@@ -24,6 +24,8 @@ export function proteinaDeLaToma(proteinaDia, toma, tomas = []) {
 
 // Las candidatas del recetario del equipo para una comida, de mejor a peor: [{ receta, factor, kcal, proteina, gusta: [ids], nota }]
 //   ajuste(receta, toma) -> { factor } | null (ajusteParaTi con sus tomas y sus kcal); sin el, la racion tal cual
+export const DESVIO_MAX = 0.15;   // lo mas que una candidata puede alejarse de las kcal de su comida
+export const MIN_ENCAJAN = 2;      // con menos que encajen, se proponen todas
 export function candidatasDeEquipo(equipo = [], toma, { tomas = [], kcalDia = null, proteinaDia = null, ajuste = null, alimentos = null, forma = 'omnivora', noComo = [], favoritas = null } = {}) {
   const { si, no } = limpiarAlimentos(alimentos || {});
   const favs = favoritas instanceof Set ? favoritas : new Set(favoritas || []);
@@ -40,7 +42,7 @@ export function candidatasDeEquipo(equipo = [], toma, { tomas = [], kcalDia = nu
     // (una racion muy estirada o muy encogida deja de ser esa receta: mejor otra que encaje sin tanto ajuste)
     const escala = Math.max(0, factor - 1.75, 0.6 - factor);
     const nota = Math.min(3, gusta.length) * 0.6 - desvio * 4 - falta * 4 - escala * 2 + (favs.has(r.id) ? 0.5 : 0);
-    return { receta: r, factor, kcal: Number(m.kcal), proteina: Number(m.proteina_g || 0), gusta, favorita: favs.has(r.id), nota };
+    return { receta: r, factor, kcal: Number(m.kcal), proteina: Number(m.proteina_g || 0), gusta, favorita: favs.has(r.id), nota, desvio };
   }).sort((a, b) => (b.nota - a.nota) || String(a.receta.nombre).localeCompare(String(b.receta.nombre), 'es'));
 }
 
@@ -56,7 +58,11 @@ export function recetarioParaRellenar(recetario, opciones = {}) {
   for (const t of tomas) {
     if ((porToma[t] || []).length >= MIN_SUYAS) continue;
     const n = PRINCIPALES.includes(t) ? CANDIDATAS_PRINCIPAL : CANDIDATAS_LIGERA;
-    const cs = candidatasDeEquipo(equipo, t, { ...opciones, tomas }).slice(0, n);
+    const todas = candidatasDeEquipo(equipo, t, { ...opciones, tomas });
+    // (la racion tiene tope: una receta que ni estirada llega a las kcal de esa comida dejaria el dia corto. Si hay bastantes
+    // que encajan, solo esas)
+    const encajan = todas.filter((c) => c.desvio <= DESVIO_MAX);
+    const cs = (encajan.length >= MIN_ENCAJAN ? encajan : todas).slice(0, n);
     if (!cs.length) { sinNada.push(t); continue; }
     porToma[t] = cs.map((c) => ({ id: `equipo-${c.receta.id}`, receta_id: c.receta.id, receta: c.receta, toma: t, factor: c.factor, favorita: c.favorita, variante: null, nota: null, gusta: c.gusta }));
     delEquipo.push(t);

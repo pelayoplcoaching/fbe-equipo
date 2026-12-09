@@ -20,7 +20,7 @@ const VISTAS_CON_EQUIPO = [...VISTAS_COMIDAS, ['equipo', 'Recetario']];
 const SUB_COMIDAS = { menu: 'Organiza lo que vas a comer cada día', recetas: 'Las opciones de tu coach para cada comida', equipo: 'Las recetas del equipo, para todos' };
 
 export function Comidas({ salud, recargarConsentimientos, irA }) {
-  const { api, atleta } = useApp();
+  const { api, backend, atleta } = useApp();
   const [vistaGuardada, setVista] = usePreferencia('fbe-comidas-vista', 'menu');
   // (055) el recetario del equipo, si lo hay: una vista más, y sus recetas cuentan para la lista de la compra
   const equipo = useRecetarioEquipo(atleta.id);
@@ -32,7 +32,9 @@ export function Comidas({ salud, recargarConsentimientos, irA }) {
   const VISTAS = sinSuyas ? VISTAS_CON_EQUIPO.filter(([v]) => v !== 'recetas') : hayEquipo ? VISTAS_CON_EQUIPO : VISTAS_COMIDAS;
   const vista = VISTAS.some(([v]) => v === vistaGuardada) ? vistaGuardada : 'menu';
   const desliz = usePestanasDeslizables(VISTAS, vista, setVista);
-  const planes = useCarga(() => api.planesNutricion(atleta.id).catch(() => []), [atleta.id], { recuerdo: `planes-comidas:${atleta.id}` });
+  // (9/12/2026, pausa de dieta) con una pausa en marcha, sus kcal de estos días son las de mantenimiento: el menú y las
+  // recetas ajustadas a ti las siguen
+  const planes = useCarga(() => api.planesNutricion(atleta.id).then((ps) => import('../../datos/api-pausa.js').then((m) => m.planesConPausa(backend, atleta.id, ps, hoyISO())).catch(() => ps)).catch(() => []), [atleta.id], { recuerdo: `planes-comidas:${atleta.id}` });
   const [receta, setReceta] = useState(null); // asignación abierta
   const [anadir, setAnadir] = useState(null); // { a, raciones }
   const [comidas, setComidas] = useState(false);

@@ -44,7 +44,7 @@ import { conCarrera } from '../../logica/carrera.js';
 import { tonoDia } from '../../logica/paleta.js';
 import { CarreraHoy, TuCarrera } from './Carrera.jsx';
 import { MenuHoy } from './MenuHoy.jsx';
-import { planVigente } from '../../logica/nutricion.js';
+import { planVigente, planParaPeso } from '../../logica/nutricion.js';
 import { ajuste } from '../ajustes.js';
 import { AvisoCobro } from './Cobro.jsx';
 import { TarjetaCuestionario } from './CuestionarioTarjeta.jsx';
@@ -1190,11 +1190,11 @@ function SemanaPasada({ salud }) {
 
 // Peso de hoy en un toque y la tendencia de las últimas semanas
 function PesoHoy({ irA }) {
-  const { api, atleta, aviso } = useApp();
+  const { api, backend, atleta, aviso } = useApp();
   const apuntar = useApuntar();
   const pesos = useCarga(() => api.pesos(atleta.id, 60).catch(() => []), [atleta.id], { recuerdo: `pesos-hoy:${atleta.id}` });
   const nutri = conNutricion(atleta);
-  const planes = useCarga(() => (nutri ? api.planesNutricion(atleta.id).catch(() => []) : Promise.resolve([])), [atleta.id, nutri], { recuerdo: `planes-hoy:${atleta.id}:${nutri}` });
+  const planes = useCarga(() => (nutri ? api.planesNutricion(atleta.id).then((ps) => import('../../datos/api-pausa.js').then((m) => m.planesConPausa(backend, atleta.id, ps, hoyISO())).catch(() => ps)).catch(() => []) : Promise.resolve([])), [atleta.id, nutri], { recuerdo: `planes-hoy:${atleta.id}:${nutri}` });
   const [abierto, setAbierto] = useState(false);
   // La cifra, solo para quien la quiere ver (Ajustes): de serie, cómo va respecto a su objetivo, sin números
   const conCifra = !!ajuste('pesoCifra');
@@ -1203,7 +1203,8 @@ function PesoHoy({ irA }) {
   const hoy = hoyISO();
   const deHoy = ult?.fecha === hoy ? ult : null;
   const ritmo = ritmoPeso(serie);
-  const e = estadoPeso(ritmo, planVigente(planes.datos || [], hoy), ult ? diasEntre(ult.fecha, hoy) : 0);
+  // (9/12/2026, pausa de dieta) en la pausa se busca mantener: la tendencia se lee contra eso
+  const e = estadoPeso(ritmo, planParaPeso(planVigente(planes.datos || [], hoy)), ult ? diasEntre(ult.fecha, hoy) : 0);
   return (
     <section class="seccion">
       <div class="seccion-cab"><h2>Tu peso</h2>{serie.length > 1 && <button class="btn-texto" onClick={() => { pedirSubProgreso('cuerpo'); irA('progreso'); }}>Ver la gráfica</button>}</div>

@@ -6,6 +6,20 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.309': {
+    // (9/12/2026: nutrición, tanda 4, FBE Esencial. Visto bueno de Pelayo a las tandas el 9/12. «Tus alimentos», la propuesta
+    // de menú con el recetario del equipo, la pausa de dieta —regla R17— y «Días de más», encendido. Sin migraciones: lo
+    // elegido se guarda en el árbol, 123)
+    atleta: [
+      'En el recetario, «Tus alimentos»: marca lo que te gusta y lo que no comes, y dejas de ver las recetas con lo que no comes.',
+      'FBE Esencial: «Proponme la semana» te prepara el menú con el recetario, ajustado a tus calorías y a tus alimentos.',
+      'FBE Esencial: «Días de más» para repartir tus hidratos y, tras 12 semanas perdiendo grasa, una pausa de dos semanas.',
+    ],
+    coach: [
+      'FBE Esencial: la app propone el menú de la semana con el recetario del equipo, con los alimentos de cada persona.',
+      'FBE Esencial: «Días de más», encendido; y la pausa de dieta (2 semanas a mantenimiento tras 12 en déficit; nunca con TCA).',
+    ],
+  },
   '0.308': {
     // (9/12/2026: las fotos de la casa del recetario. Pelayo eligió la foto realista y las mandó en once tandas el mismo día:
     // las 545 del recetario del equipo. La receta que no tenga la suya sigue con la que tenía)

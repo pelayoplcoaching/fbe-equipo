@@ -17,7 +17,7 @@ import { pedirRellenar } from '../ComidasComun.jsx';
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.
 export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe = false }) {
-  const { api, atleta, aviso } = useApp();
+  const { api, backend, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const menu = useCarga(() => (salud ? api.menuSemana(atleta.id, hoy).catch(() => []) : Promise.resolve([])), [atleta.id, salud], { recuerdo: `menu-hoy:${atleta.id}:${hoy}:${!!salud}` });
   // (pulido 2.4) aquí basta con saber qué comidas hace y si tiene recetas: el recetario entero (hasta 1,4 MB) no se baja
@@ -27,7 +27,7 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
   const [plato, setPlato] = useState(null);   // 'foto' | 'fuera'
   // (el plan solo hace falta entero; en compacto, al abrir «Como fuera», para decirle cuánta proteína buscar)
   const pidePlan = !compacto || plato === 'fuera';
-  const planes = useCarga(() => (pidePlan ? api.planesNutricion(atleta.id).catch(() => []) : Promise.resolve([])), [atleta.id, pidePlan], { recuerdo: `planes-menu:${atleta.id}:${pidePlan}` });
+  const planes = useCarga(() => (pidePlan ? api.planesNutricion(atleta.id).then((ps) => import('../../datos/api-pausa.js').then((m) => m.planesConPausa(backend, atleta.id, ps, hoyISO())).catch(() => ps)).catch(() => []) : Promise.resolve([])), [atleta.id, pidePlan], { recuerdo: `planes-menu:${atleta.id}:${pidePlan}` });
   const [ocupado, una] = useUnaVez();
   // (9/12/2026, tanda 4) quien va por su cuenta y no tiene recetas puestas: la app le propone la semana (Comidas la abre)
   const proponer = atleta?.modalidad === 'por_su_cuenta' && !!recetario.datos && !recetario.datos.asignaciones.length;

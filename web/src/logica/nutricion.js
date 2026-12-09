@@ -352,3 +352,7 @@ export function avisosNutricion({ planes = [], registros = [], ritmoReal = null 
   }
   return out;
 }
+
+// (9/12/2026, pausa de dieta) para leer su peso: durante la pausa no se busca bajar, se busca mantener (si no, la tendencia
+// diria que va lento). Aqui, y no con la pausa, para no traer su logica al arranque.
+export const planParaPeso = (plan) => (plan?.pausa?.activa ? { ...plan, fase: 'mantener', ritmo_pct: 0 } : plan);
