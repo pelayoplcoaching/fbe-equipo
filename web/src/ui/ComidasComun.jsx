@@ -27,8 +27,23 @@ import { parecidas, textoDiferencia } from '../logica/cambiamela.js';
 import { frecuentesDe, textoVeces, filaRepetida, SEMANAS_FRECUENTES } from '../logica/menu-frecuentes.js';
 import { limpiarNoComo, llevaAlgo } from '../logica/recetario-equipo.js';
 import { useFotoEquipo } from './fotos-equipo.js';
+import { useFotoCasa } from './fotos-casa.js';
 import { fechaAdmiteFoto } from '../logica/platos.js';
-export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false }) {
+// (9/12/2026) La foto de una receta. Si tiene foto de la casa (ui/fotos-casa.js: la misma mesa y la misma luz en todo el
+// recetario), esa; si no (o si no carga), la que tenía: la suya, el plato tipo o la escena de su toma. `sinCasa`: solo la
+// suya (el coach, al editarla, ve la foto que subió)
+export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false, sinCasa = false }) {
+  const casa = useFotoCasa(sinCasa ? null : receta?.nombre);
+  const suya = <FotoSuya receta={receta} grande={grande} src={src} toma={toma} espera={espera} />;
+  return casa && hayImagen(casa)
+    ? <Imagen id={casa} clase={`receta-foto de-casa ${grande ? 'grande' : ''}`} tamanos={grande ? '(min-width: 640px) 560px, 92vw' : '104px'} alternativa={suya} />
+    : suya;
+}
+// Para el coach, al editar una receta que lleva foto de la casa: cuál se ve en el recetario
+export function AvisoFotoCasa({ nombre }) {
+  return useFotoCasa(nombre) ? <p class="mini terciario" data-foto-casa="">Esta receta lleva foto de la casa: es la que se ve en el recetario y en el menú, en lugar de la que subas aquí.</p> : null;
+}
+function FotoSuya({ receta, grande = false, src = null, toma = null, espera = false }) {
   const foto = src || (grande ? receta?.foto || receta?.foto_mini : receta?.foto_mini);
   if (foto) return <img class={`receta-foto ${grande ? 'grande' : ''}`} src={foto} alt="" loading="lazy" decoding="async" />;
   // (9/12/2026) su foto está en camino (el recetario del equipo las pide por partes): un hueco neutro, no el dibujo, para que

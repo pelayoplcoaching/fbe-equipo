@@ -1942,6 +1942,9 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .receta-foto.vacia svg { width: var(--ico-26); height: var(--ico-26); }
 .receta-foto.grande { width: 100%; border-radius: var(--r-s); }
 .receta-foto.grande.vacia svg { width: 44px; height: 44px; }
+/* (9/12/2026) las fotos de la casa y el plato tipo son imagenes de la app (traen ancho y alto de fabrica): su alto lo da su
+   proporcion, salvo donde su tarjeta ya se lo pone */
+:where(img.receta-foto[data-imagen]) { height: auto; }
 .rejilla-recetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--esp-10); }
 .tarjeta-receta { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--esp-12); align-items: center; padding: var(--esp-10); text-align: left; background: var(--hoja); border: 0; border-radius: var(--r-s); box-shadow: var(--sombra); color: var(--tinta); }
 .tarjeta-receta:hover { background: var(--hoja-2); }

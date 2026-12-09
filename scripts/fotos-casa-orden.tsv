@@ -1,0 +1,545 @@
+f001	8	C	Frittata de brócoli y feta
+f002	8	C	Lomo adobado con pimientos y huevo
+f003	8	D	Muffin de huevo y verduras en taza
+f004	8	D	Pan con tomate, jamón serrano y huevo a la plancha
+f005	8	C	Tortilla de calabacín al microondas
+f006	8	C	Tortilla de espinacas y queso de cabra
+f007	8	MmMr	Tortilla de patata individual al microondas
+f008	8	DCC	Tostada grande de aguacate, huevo y pavo
+f009	7	CC	Arroz con huevo y tomate (a la cubana ligero)
+f010	7	CC	Arroz frito con huevo, gambas y guisantes
+f011	7	D	Bagel de centeno con huevo, aguacate y rúcula
+f012	7	DC	Gachas saladas de avena con huevo
+f013	7	C	Huevos rotos con jamón y patata al microondas
+f014	7	CD	Huevos turcos con yogur (çilbir)
+f015	7	MmMr	Tortilla francesa rellena de queso fresco
+f016	6	CC	Atún a la plancha con pisto
+f017	6	MmMrA	Flan de huevo proteico
+f018	6	CC	Garbanzos con tomate, huevo y feta (shakshuka completa)
+f019	6	C	Huevos al plato con tomate y guisantes
+f020	6	DMmCMrC	Huevos cocidos perfectos para la semana
+f021	6	DC	Huevos en taza con jamón y queso
+f022	6	DC	Huevos rancheros rápidos
+f023	6	MmMr	Huevos rellenos de atún
+f024	6	C	Lentejas con arroz y huevo a la plancha
+f025	6	CC	Pisto con garbanzos y huevo al microondas
+f026	6	CC	Pisto con huevo y atún
+f027	6	CC	Quiche sin masa de puerro y jamón
+f028	6	C	Revuelto de calabaza, queso y nueces
+f029	6	C	Revuelto de espárragos trigueros y gambas
+f030	6	DC	Revuelto exprés de pavo y queso con tostada
+f031	6	DC	Salmón ahumado con huevo revuelto y tostada
+f032	6	DC	Shakshuka para uno
+f033	6	D	Tortilla de avena y queso
+f034	6	C	Tortilla de calabacín y cebolla
+f035	6	DC	Tortilla de calabacín y queso de cabra
+f036	6	CC	Tortilla de patata y calabacín al horno
+f037	6	CC	Tortilla de patata y claras al microondas
+f038	6	C	Tortilla vegana de garbanzo con verduras
+f039	6	MmMr	Tortitas de plátano y huevo
+f040	5	CC	Coliflor asada con garbanzos, tahini y huevo
+f041	5	CCMr	Empanadillas de bonito y huevo al horno
+f042	5	CC	Fideos instantáneos mejorados con huevo y pollo
+f043	5	MrA	Flan de huevo ligero
+f044	5	DC	Huevos al nido en aguacate
+f045	5	CC	Lentejas de bote con huevo y pimentón
+f046	5	DC	Revuelto de claras con champiñones y jamón
+f047	5	DCMr	Sándwich mixto con huevo
+f048	5	C	Tortilla de claras con champiñones y pavo
+f049	5	C	Tortilla de patata y cebolla exprés en taza
+f050	4	CC	Arroz con huevo y atún en taza
+f051	4	MmMr	Bebida isotónica casera
+f052	4	C	Caballa a la plancha con pisto
+f053	4	MmMr	Café con leche proteico frío
+f054	4	MrA	Chocolate a la taza espeso con proteína
+f055	4	MmMr	Compota de manzana con yogur y nueces
+f056	4	MrA	Copa de skyr, galleta y mermelada
+f057	4	CC	Emperador a la plancha con ensalada de tomate y patata
+f058	4	C	Ensalada de langostinos, aguacate y pomelo
+f059	4	CC	Ensalada de lentejas, pimientos y bonito
+f060	4	CC	Espinacas a la crema con garbanzos y huevo gratinado
+f061	4	DC	Huevos al plato con jamón y guisantes
+f062	4	D	Overnight oats de café y cacao
+f063	4	MmMr	Queso fresco con membrillo y nueces
+f064	4	C	Revuelto de bacalao con cebolla (dorado ligero)
+f065	4	D	Sándwich de tortilla francesa y pavo
+f066	4	C	Tataki de atún con ensalada de pepino
+f067	4	CCMr	Tortilla de patatas con calabacín para la semana
+f068	4	MmMr	Tostada de aguacate y huevo cocido
+f069	4	MmMr	Yogur alto en proteínas con nueces y miel
+f070	3	D	Batido de café, plátano y cacao
+f071	3	MrA	Batido de chocolate recuperador
+f072	3	DMr	Batido de fresa, yogur y avena
+f073	3	MmMr	Batido de frutos rojos y yogur
+f074	3	MmMr	Batido de melocotón y requesón
+f075	3	MmMr	Batido de piña, coco y proteína
+f076	3	DMr	Batido de plátano, dátiles y leche
+f077	3	MmMr	Batido de proteína, plátano y canela
+f078	3	DMr	Batido vegano de cacahuete y plátano
+f079	3	CCMr	Bocadillo de lomo, queso y pimientos
+f080	3	MmMr	Bocadillo de pavo y membrillo
+f081	3	C	Bowl de pollo, boniato y aguacate
+f082	3	C	Calamares a la plancha con ensalada de rúcula
+f083	3	CC	Cebolla caramelizada sin azúcar
+f084	3	CC	Chimichurri
+f085	3	CC	Coliflor asada con pollo y salsa de yogur
+f086	3	C	Cuscús con garbanzos, verduras y seitán
+f087	3	MmMr	Edamame con sal y limón
+f088	3	C	Edamame, tofu y fideos fríos con sésamo
+f089	3	C	Ensalada de espinacas, huevo, beicon y champiñones
+f090	3	CC	Ensalada de garbanzos, aguacate y tomate con tofu ahumado
+f091	3	CC	Ensalada de garbanzos, pollo y pimientos asados
+f092	3	CC	Ensalada de lentejas con salmón ahumado y huevo
+f093	3	C	Ensalada de pavo, queso y frutos rojos
+f094	3	CC	Ensalada de pollo, manzana y nueces
+f095	3	CC	Ensalada de quinoa, garbanzos y verduras asadas
+f096	3	CC	Ensalada de quinoa, langostinos y mango
+f097	3	C	Ensalada de remolacha, queso de cabra y pollo
+f098	3	CC	Ensalada templada de lentejas, calabaza y feta
+f099	3	C	Ensalada templada de pasta, pollo y pesto
+f100	3	CC	Garbanzos crujientes con huevo y ensalada
+f101	3	C	Huevos cocidos rellenos de atún con ensalada
+f102	3	C	Lentejas guisadas con verduras y tofu ahumado
+f103	3	MrA	Mousse de chocolate con queso batido
+f104	3	MrA	Mousse de tofu sedoso y chocolate
+f105	3	C	Noodles de trigo sarraceno con salmón y edamame
+f106	3	C	Pasta con salsa de tofu sedoso y setas
+f107	3	CC	Pavo en salsa de champiñones
+f108	3	MmMrA	Queso fresco batido con cacao y plátano
+f109	3	DMr	Queso fresco batido con manzana, canela y avena
+f110	3	C	Queso halloumi a la plancha con ensalada de sandía
+f111	3	DC	Revuelto de tofu con cúrcuma y tomate
+f112	3	CC	Revuelto de tofu con patata y pimientos
+f113	3	CC	Salsa de mostaza y miel
+f114	3	CC	Salsa de queso ligera
+f115	3	CC	Salteado de edamame, tofu y arroz
+f116	3	MmMr	Sardinillas en tostada con tomate
+f117	3	CC	Seitán en salsa de pimienta con patatas
+f118	3	CC	Sofrito base para toda la semana
+f119	3	MmMr	Sándwich de queso fresco y pavo a la plancha
+f120	3	C	Tempeh a la plancha con ensalada de col y cacahuete
+f121	3	CC	Tempeh crujiente con brócoli y arroz
+f122	3	CC	Tempeh salteado con cacahuete y fideos de arroz
+f123	3	CC	Tofu a la plancha con arroz y verduras al wok
+f124	3	MmMr	Tofu crujiente con salsa de soja
+f125	3	C	Tofu marinado al horno con verduras
+f126	3	DMr	Torrijas al horno
+f127	3	CCMr	Tosta de sardinillas, tomate y aguacate
+f128	3	D	Tostada de atún, tomate y aguacate
+f129	3	D	Tostada de hummus, huevo cocido y pimentón
+f130	3	D	Tostada de queso cottage, tomate y aceite
+f131	3	D	Tostada de ricotta, higos y miel
+f132	3	CC	Tzatziki
+f133	2	CC	Alioli ligero de ajo asado
+f134	2	C	Arroz caldoso de sepia y gambas
+f135	2	DMr	Arroz con leche proteico exprés
+f136	2	MrA	Arroz con leche tradicional
+f137	2	C	Arroz con pollo y verduras en una sola sartén
+f138	2	D	Avena horneada de manzana y canela
+f139	2	C	Bacalao a la vizcaína rápido
+f140	2	C	Bacalao con tomate y aceitunas
+f141	2	MmMr	Batido de chocolate y avellana
+f142	2	DMr	Batido de mango y kéfir
+f143	2	DMr	Batido de mango, yogur y avena
+f144	2	MmMr	Batido vegano de frutos rojos
+f145	2	DMr	Batido verde de espinacas, piña y proteína
+f146	2	DMmMr	Bizcocho de plátano para llevar
+f147	2	DMr	Bizcocho de yogur y limón con proteína
+f148	2	CC	Bocadillo de calamares
+f149	2	DMm	Bocadillo de lomo embuchado y tomate
+f150	2	MmMr	Bocadillo pequeño de atún y pimientos del piquillo
+f151	2	CC	Bol de arroz, atún y huevo con soja
+f152	2	DC	Bol de arroz, huevo y aguacate
+f153	2	D	Bol de avena nocturna con proteína para madrugadores
+f154	2	MmMrA	Bol de cottage con piña
+f155	2	MmMr	Bolitas de avena, cacao y crema de cacahuete
+f156	2	MmMr	Boniato asado con yogur y canela
+f157	2	C	Boquerones al horno con ensalada de tomate
+f158	2	C	Bowl de pavo, quinoa y verduras asadas
+f159	2	CC	Bowl de salmón ahumado, patata y huevo
+f160	2	C	Bowl de ternera, arroz y kimchi
+f161	2	CC	Caballa en escabeche ligero con patata
+f162	2	C	Calabacines rellenos de quinoa y queso
+f163	2	MmMrC	Caldo con huevo y fideos
+f164	2	CC	Caldo de pollo casero
+f165	2	C	Caldo de pollo con huevo, arroz y verduras
+f166	2	CC	Carne picada con verduras para todo
+f167	2	C	Ceviche rápido de corvina con boniato
+f168	2	CC	Chili con carne y alubias rojas
+f169	2	CC	Chili de pavo y calabaza
+f170	2	CC	Chili vegano de soja texturizada
+f171	2	MmMr	Chips de manzana con yogur de canela
+f172	2	MrA	Coulant de chocolate en taza
+f173	2	MrA	Coulant proteico de chocolate
+f174	2	D	Crema de arroz con plátano y crema de almendra
+f175	2	MrA	Crema de cacahuete y plátano en vaso
+f176	2	C	Crema de champiñones con jamón crujiente
+f177	2	C	Crema de coliflor con bacalao
+f178	2	C	Crema de guisantes con menta y huevo poché
+f179	2	MrA	Cuajada con miel, nueces y canela
+f180	2	CC	Curry de garbanzos, boniato y espinacas para la semana
+f181	2	C	Dorada al horno con limón y tomillo
+f182	2	MmMr	Dátiles rellenos de crema de almendra y sal
+f183	2	C	Ensalada César de langostinos
+f184	2	C	Ensalada de arroz integral, atún y verduras
+f185	2	C	Ensalada de arroz, pollo y piña
+f186	2	CC	Ensalada de garbanzos, pollo y curry
+f187	2	C	Ensalada de pasta con atún, huevo y maíz
+f188	2	C	Ensalada de pasta integral con pollo y pesto de tomate
+f189	2	CC	Ensalada templada de patata, judías verdes y atún
+f190	2	C	Ensalada templada de pulpo y patata
+f191	2	CC	Estofado de pavo con boniato
+f192	2	C	Fabada ligera con pollo y chorizo
+f193	2	D	Gachas de avena con claras y cacao
+f194	2	CC	Garbanzos con atún y tomate en 5 minutos
+f195	2	CC	Garbanzos con pollo al curry y espinacas
+f196	2	CC	Garbanzos salteados con langostinos y pimentón
+f197	2	MmMr	Gazpacho con huevo cocido
+f198	2	MmMrA	Gelatina con queso fresco batido
+f199	2	DMr	Granola casera baja en azúcar
+f200	2	CC	Heura al estilo fajita con arroz y alubias
+f201	2	C	Lenguado a la plancha con espinacas salteadas
+f202	2	DMr	Magdalenas de plátano y avena
+f203	2	DMmMr	Magdalenas proteicas de plátano y nueces
+f204	2	CC	Magro de cerdo con tomate
+f205	2	MrA	Manzana asada con canela y yogur
+f206	2	MmMr	Manzana con crema de cacahuete y yogur
+f207	2	CC	Mayonesa ligera de yogur
+f208	2	CC	Merluza con tomate y aceitunas al microondas
+f209	2	CC	Merluza con verduras y patata al horno
+f210	2	CC	Merluza en salsa verde con almejas
+f211	2	MrA	Natillas de vainilla con proteína
+f212	2	CC	Noodles con tofu, pak choi y caldo de miso
+f213	2	C	Olla de alubias con verduras y seitán
+f214	2	D	Overnight oats de tarta de zanahoria
+f215	2	CC	Pastel de carne con puré de patata
+f216	2	C	Pavo salteado con verduras y soja
+f217	2	CC	Pechuga de pollo jugosa al microondas con verduras
+f218	2	D	Pita integral de huevo revuelto y espinacas
+f219	2	CC	Pita rellena de pollo, yogur y pepino
+f220	2	CC	Pizza de pan de pita
+f221	2	C	Pollo a la cerveza con cebolla
+f222	2	C	Pollo al ajillo con patatas
+f223	2	CC	Pollo al chilindrón
+f224	2	C	Pollo al limón con ensalada templada de judías
+f225	2	C	Pollo crujiente al horno con ensalada de col
+f226	2	CC	Pollo en escabeche
+f227	2	CC	Pollo guisado con verduras y patata
+f228	2	C	Potaje de garbanzos con bacalao y espinacas
+f229	2	DMr	Pudin de chía con leche de soja y mango
+f230	2	DMrA	Pudin de chía, vainilla y mango
+f231	2	CC	Quinoa con pavo, calabacín y limón
+f232	2	C	Ragú de ternera con polenta cremosa
+f233	2	C	Salchichas de pollo con puré de boniato y guisantes
+f234	2	CC	Salsa barbacoa casera sin azúcar
+f235	2	CC	Salsa romesco
+f236	2	CC	Salsa satay de cacahuete
+f237	2	CC	Salteado de gambas y verduras de bolsa
+f238	2	CC	Sardinas al horno con tomate y pan
+f239	2	C	Sopa de ajo con huevo y jamón
+f240	2	C	Sopa de pescado con fideos
+f241	2	C	Sopa de tomate asado con albóndigas de pavo
+f242	2	CC	Sopa minestrone con alubias y pasta
+f243	2	C	Sopa thai de pollo y coco
+f244	2	CC	Tabulé de quinoa con pollo
+f245	2	MrA	Tarta de queso al horno proteica
+f246	2	C	Tortilla francesa de queso con ensalada de tomate
+f247	2	DMm	Tortitas de arroz con pavo, queso crema y pepino
+f248	2	MmMr	Tortitas de arroz con requesón y fresas
+f249	2	MmMrC	Tosta de champiñones y queso fundido
+f250	2	MmMr	Tostada de jamón serrano y tomate
+f251	2	DMr	Tostadas con mermelada y queso fresco batido
+f252	2	C	Trucha al horno con jamón y patata panadera
+f253	2	MmMr	Vasito de yogur de soja, plátano y cacahuetes
+f254	2	CC	Wrap de pollo, arroz y alubias
+f255	2	CC	Wrap de ternera, hummus y verduras
+f256	2	MmMr	Wrap pequeño de pollo y hummus
+f257	2	DMr	Yogur alto en proteínas con fresas y almendras
+f258	2	MrA	Yogur con cereales, plátano y miel
+f259	2	DMr	Yogur de soja con avena, frambuesas y crema de cacahuete
+f260	2	MmMr	Yogur líquido casero de fresa
+f261	1	C	Albóndigas de merluza en salsa de azafrán
+f262	1	C	Albóndigas de pavo en salsa de zanahoria
+f263	1	CC	Albóndigas de ternera con guisantes
+f264	1	C	Albóndigas en salsa de tomate
+f265	1	CC	Alitas de pollo crujientes
+f266	1	C	Alubias blancas con almejas
+f267	1	C	Alubias negras con arroz y aguacate
+f268	1	C	Arroz al horno de garbanzos y costilla
+f269	1	CC	Arroz blanco suelto para guardar
+f270	1	MmMr	Arroz con leche con canela y limón
+f271	1	DMr	Arroz con leche rápido y canela
+f272	1	C	Arroz integral con lentejas y cebolla caramelizada (mujaddara)
+f273	1	C	Arroz negro rápido con calamar
+f274	1	CC	Arroz tres delicias de restaurante
+f275	1	D	Avena al microondas con whey de vainilla y frutos rojos
+f276	1	C	Bacalao al horno con patatas y pimientos
+f277	1	CC	Bacalao con garbanzos y pimentón
+f278	1	CC	Bandeja de pollo, boniato y brócoli
+f279	1	CC	Bandeja de salchichas, patata y pimientos
+f280	1	MmMr	Barritas de arroz inflado y proteína
+f281	1	DMmMr	Barritas de avena, dátil y cacahuete
+f282	1	D	Batido de plátano, proteína y mantequilla de cacahuete
+f283	1	Mr	Batido helado de café y vainilla
+f284	1	MmMr	Batido recuperador de proteína, plátano y avena
+f285	1	CC	Berenjena al microondas con carne picada
+f286	1	CC	Berenjenas a la parmesana ligeras
+f287	1	CC	Berenjenas rellenas de soja texturizada
+f288	1	MrA	Bizcocho en taza de chocolate
+f289	1	D	Bol de avena cocida con manzana y nueces
+f290	1	D	Bol de açaí casero con plátano y granola
+f291	1	CC	Bol de burrito para cuatro días
+f292	1	CC	Bol de cottage salado con tomate y atún
+f293	1	DMr	Bol de requesón con melocotón y nueces
+f294	1	D	Bol de skyr con granola y frutos rojos
+f295	1	MmMr	Bolitas de arroz con jamón (onigiri de bolsillo)
+f296	1	MmMr	Bolitas de dátil, almendra y coco
+f297	1	MmMr	Bolitas energéticas de avena, miel y pasas
+f298	1	C	Boloñesa de lentejas con espaguetis
+f299	1	MrA	Bombones helados de yogur y chocolate
+f300	1	CC	Boniato relleno de atún y yogur
+f301	1	CC	Boniato relleno de pollo desmechado
+f302	1	C	Bowl asiático de tofu y arroz integral
+f303	1	CC	Bowl de arroz blanco con pollo, huevo y aguacate
+f304	1	C	Bowl mediterráneo con garbanzos y feta
+f305	1	C	Bowl mexicano con ternera picada y judías
+f306	1	MmMr	Bowl pre-entreno de avena, plátano y café
+f307	1	D	Bowl proteico salado con huevo, pollo y verduras
+f308	1	CC	Brochetas de pavo y verduras
+f309	1	CC	Brochetas de pollo con verduras y cuscús
+f310	1	MrA	Brownie de alubias negras
+f311	1	Mr	Brownie de chocolate negro
+f312	1	C	Buddha bowl con pollo, quinoa y tahini
+f313	1	C	Burrito bowl de pollo
+f314	1	D	Burrito de desayuno
+f315	1	C	Calamares encebollados con arroz
+f316	1	C	Canelones de espinacas y requesón
+f317	1	C	Carbonara auténtica (sin nata)
+f318	1	C	Carpaccio de calabacín con salmón ahumado y queso
+f319	1	C	Carpaccio de ternera con rúcula y parmesano
+f320	1	C	Carrilleras de cerdo al vino tinto
+f321	1	C	Champiñones portobello rellenos de requesón
+f322	1	C	Cocido exprés de garbanzos, pollo y verduras
+f323	1	C	Conejo al ajillo con tomillo
+f324	1	CC	Costillas a la barbacoa al horno
+f325	1	Mr	Crema catalana express
+f326	1	C	Crema de calabacín con queso fresco y huevo cocido
+f327	1	C	Crema de calabaza con pollo desmigado y pipas
+f328	1	MmMrC	Crema de calabaza en taza con queso batido
+f329	1	CC	Crema de calabaza y lentejas rojas
+f330	1	CC	Crema de lentejas rojas y zanahoria con huevo
+f331	1	C	Crema de verduras con pollo y huevo
+f332	1	C	Crema de zanahoria y jengibre con langostinos
+f333	1	DMr	Crepes de claras rellenos de plátano y cacao
+f334	1	CC	Croquetas caseras de jamón
+f335	1	MrA	Crumble de frutos rojos y avena
+f336	1	CC	Curry de garbanzos y espinacas con arroz
+f337	1	CC	Curry rojo de pollo y verduras
+f338	1	C	Curry tailandés de gambas con arroz
+f339	1	C	Cuscús con pollo especiado y pasas
+f340	1	C	Dorada a la sal con ensalada de patata
+f341	1	MmMr	Empanadillas de atún al horno
+f342	1	C	Ensalada César honesta
+f343	1	C	Ensalada de burrata, tomate y jamón
+f344	1	C	Ensalada de judías verdes, patata y huevo con bonito
+f345	1	CC	Ensalada de patata, huevo y atún (alemana ligera)
+f346	1	C	Ensalada de queso fresco, tomate y anchoas
+f347	1	C	Ensalada de ventresca, pimientos y cebolleta
+f348	1	CC	Ensalada griega con pollo
+f349	1	C	Ensalada-comida de garbanzos, atún, huevo y aguacate
+f350	1	C	Escalopines de ternera al limón con espárragos
+f351	1	C	Espaguetis integrales con gambas al ajillo
+f352	1	C	Estofado de ternera con patatas
+f353	1	CC	Fajitas de pollo y pimientos
+f354	1	C	Fideos de arroz salteados con ternera y brócoli
+f355	1	C	Fideuá rápida de sepia y gambas
+f356	1	C	Filete de ternera con patatas y pimientos de Padrón
+f357	1	CC	Filetes rusos de pollo
+f358	1	D	Gachas de sémola con plátano
+f359	1	MmMr	Galletas de avena y plátano con proteína
+f360	1	Mr	Galletas de avena, plátano y chocolate
+f361	1	C	Gambas al curry verde con calabacín
+f362	1	CC	Gambones al ajillo con arroz blanco
+f363	1	C	Garbanzos con espinacas y huevo escalfado
+f364	1	C	Garbanzos crujientes con verduras al horno
+f365	1	MmMr	Garbanzos crujientes especiados
+f366	1	C	Gazpacho con guarnición de huevo, jamón y picatostes
+f367	1	MrA	Gelatina de yogur y fresa
+f368	1	CC	Gnocchi con tomate y mozzarella
+f369	1	D	Gofres de avena y proteína
+f370	1		Guacamole tradicional
+f371	1	C	Guiso de garbanzos con calamares
+f372	1	CC	Guiso de sepia con patatas
+f373	1	C	Hamburguesa de heura al plato con ensalada
+f374	1	CC	Hamburguesa de ternera al plato con huevo y ensalada
+f375	1	CC	Hamburguesa en freidora de aire
+f376	1	CC	Hamburguesa premium con patatas al horno
+f377	1	C	Hamburguesas caseras con boniato al horno
+f378	1	CC	Hamburguesas de alubias negras y avena
+f379	1	CC	Hamburguesas de pollo y espinacas para congelar
+f380	1	C	Hamburguesas de salmón con ensalada
+f381	1	MrA	Helado de fresa y yogur de soja
+f382	1	MmMr	Helado de plátano y cacahuete
+f383	1	MrA	Helado de plátano y chocolate (dos ingredientes)
+f384	1	D	Huevos revueltos con pavo, tomate y queso
+f385	1	MmMr	Hummus con palitos de zanahoria y pepino
+f386	1	CC	Hummus templado con ternera especiada
+f387	1		Hummus tradicional
+f388	1	D	Kéfir con granola, arándanos y cáñamo
+f389	1	MmMr	Kéfir con plátano y canela
+f390	1	CC	Langostinos al ajillo en freidora
+f391	1	CC	Lasaña casera de carne
+f392	1	CC	Lasaña de calabacín con carne picada
+f393	1	CC	Lasaña de pollo y espinacas
+f394	1	MmMr	Lata de mejillones con picos y fruta
+f395	1	C	Lentejas con pavo y calabaza
+f396	1	C	Lentejas con verduras y chorizo
+f397	1	C	Lentejas estofadas con verduras
+f398	1	CC	Lentejas rojas al curry con leche de coco (dahl)
+f399	1	C	Lomo de cerdo a la mostaza con puré de patata
+f400	1	MmMr	Lomo embuchado con tomates cherry y picos
+f401	1	CC	Lubina a la espalda con verduras salteadas
+f402	1	C	Lubina al horno con verduras provenzales
+f403	1	C	Macarrones con atún y tomate de toda la vida
+f404	1	CC	Macarrones con queso gratinados
+f405	1	C	Marmitako rápido de bonito
+f406	1		Mayonesa casera con yema
+f407	1	CC	Mejillones al vapor con patatas y alioli ligero
+f408	1	C	Mejillones al vapor en 3 minutos
+f409	1	C	Mejillones en salsa de tomate picante
+f410	1	C	Merluza al microondas con verduras
+f411	1	CC	Merluza empanada sin freír
+f412	1	MmMr	Mini brochetas de pollo y piña
+f413	1	MmMrA	Mousse de yogur y cacao
+f414	1	MmMr	Muffins salados de jamón y queso
+f415	1	CC	Musaka ligera
+f416	1	C	Muslos de pollo al horno con limón y patatas
+f417	1	CC	Muslos de pollo con arroz al horno
+f418	1	CC	Nachos gratinados con carne y guacamole
+f419	1	MrA	Natillas caseras con galleta
+f420	1	MmMrA	Natillas de vainilla proteicas
+f421	1	C	Paella rápida de pollo y judías verdes
+f422	1	MrA	Palomitas con chocolate y sal
+f423	1	MmMr	Pan de plátano en taza
+f424	1	DMr	Pan de plátano proteico
+f425	1	C	Pasta blanca con pollo y un hilo de aceite
+f426	1	CC	Pasta con atún, tomate y huevo a la plancha
+f427	1	CC	Pasta con pavo y tomate para después
+f428	1	C	Pasta de lentejas con verduras salteadas y feta
+f429	1	CC	Pasta fresca con atún y tomates cherry
+f430	1	C	Pasta integral con boloñesa de pavo
+f431	1	C	Pasta integral con pesto, tofu y tomate seco
+f432	1	DC	Patata asada al microondas con huevo y atún
+f433	1	CC	Patata asada rápida con cottage y jamón
+f434	1	MmC	Patata cocida con huevo y sal
+f435	1	CC	Patata rellena de atún, maíz y queso
+f436	1	CC	Patatas bravas con alioli
+f437	1	CC	Patatas gajo con huevo y jamón
+f438	1	C	Pechuga a la plancha con puré de coliflor
+f439	1	C	Pechuga de pollo a la plancha con ensalada potente
+f440	1	CC	Pechuga de pollo rellena de espinacas y queso
+f441	1	CC	Perrito caliente casero con cebolla caramelizada
+f442	1	C	Pescado al papillote con verduras
+f443	1	CC	Pesto de rúcula y nueces
+f444	1		Pesto verde clásico
+f445	1	CC	Pico de gallo
+f446	1	CC	Pimientos rellenos de arroz y pavo
+f447	1	C	Pinchos morunos de pollo con ensalada
+f448	1	C	Pisto manchego con huevos al horno
+f449	1	CC	Pizza casera de masa fina
+f450	1	C	Pizza de base de tortilla con mozzarella y verduras
+f451	1	CC	Pizza de sartén en 15 minutos
+f452	1	MmMrC	Pizza rápida en tortilla
+f453	1	C	Poke bowl de salmón y arroz
+f454	1	CC	Poke de atún, mango y edamame
+f455	1	C	Pollo al curry con arroz basmati
+f456	1	CC	Pollo crujiente en freidora de aire
+f457	1	CC	Pollo desmechado básico
+f458	1	C	Pollo desmechado con pimientos en pan de pita
+f459	1	C	Pollo en pepitoria ligera
+f460	1	CC	Pollo frito al horno estilo americano
+f461	1	CC	Pollo teriyaki con arroz y brócoli
+f462	1	CC	Pollo tikka masala ligero con arroz
+f463	1	MmMr	Polos de yogur y frutos rojos
+f464	1	MrA	Polos de yogur y mango
+f465	1	MmMr	Pudin de chía y cacao
+f466	1	CC	Pulpo a la gallega con cachelos
+f467	1	MmMr	Quesadilla de alubias negras
+f468	1	CC	Quesadilla de alubias y queso
+f469	1	DC	Quesadilla de pollo y queso
+f470	1	CC	Quesadillas de pollo y queso
+f471	1	C	Ramen casero rápido con huevo y tofu
+f472	1	CC	Rape alangostado con ensalada de patata
+f473	1	C	Revuelto denso de setas, gambas y huevo
+f474	1	CC	Risotto de hongos
+f475	1	C	Risotto ligero de calabaza y pollo
+f476	1	MmMr	Rocas de chocolate, almendra y arroz inflado
+f477	1	MmMr	Rollitos de pavo con queso crema y pepinillo
+f478	1	C	Rollitos de salmón ahumado, queso y pepino
+f479	1	C	Salmorejo con huevo, jamón y atún
+f480	1	C	Salmón a la plancha con espárragos
+f481	1	CC	Salmón al horno con patata y eneldo
+f482	1	CC	Salmón al microondas con soja y arroz
+f483	1	CC	Salmón con costra de mostaza y boniato
+f484	1	CC	Salmón con patata y judías verdes al horno
+f485	1	CC	Salmón en freidora de aire con espárragos
+f486	1	C	Salmón en papillote con puerro y zanahoria
+f487	1		Salsa de tomate casera
+f488	1	CC	Salsa de yogur y hierbas
+f489	1	C	Secreto ibérico con pimientos asados y patata
+f490	1	CC	Sepia a la plancha con ajo, perejil y patatas
+f491	1	MmMr	Skyr con frutos rojos y almendras
+f492	1	DMr	Skyr con kiwi, plátano y semillas de chía
+f493	1	CC	Solomillo de cerdo al horno con verduras
+f494	1	C	Solomillo de cerdo con manzana asada
+f495	1	C	Solomillo de pavo a la mostaza y miel con brócoli
+f496	1	C	Sopa de fideos con seitán y verduras
+f497	1	C	Sopa de miso con tofu, setas y fideos
+f498	1	C	Sopa de pollo y fideos con verduras
+f499	1	MrA	Sorbete de sandía y lima
+f500	1	MmMr	Sándwich de plátano y crema de cacahuete
+f501	1	C	Sándwich integral de pollo, queso y tomate a la plancha
+f502	1	CC	Tacos al pastor caseros
+f503	1	C	Tacos de lechuga con ternera picada
+f504	1	CC	Tacos de pescado con col y salsa de yogur
+f505	1	C	Tacos de tempeh y verduras
+f506	1	CC	Tacos rápidos de pollo asado
+f507	1	C	Tallarines con pollo y champiñones a la crema ligera
+f508	1	MrA	Tarrina de helado proteico de chocolate
+f509	1	Mr	Tarta de queso al horno (estilo La Viña)
+f510	1	MmMrA	Tarta de queso en taza
+f511	1	MrA	Tarta de queso en vasito sin horno
+f512	1	C	Tartar de atún rojo casero con aguacate
+f513	1	CC	Ternera guisada con champiñones
+f514	1	C	Ternera salteada con pimientos y arroz
+f515	1	MrA	Tiramisú en vaso
+f516	1	MrA	Tiramisú ligero en vaso
+f517	1	C	Tortilla de atún, cebolla y pimiento
+f518	1	D	Tortilla de espinacas con queso fresco
+f519	1	CC	Tortilla de patatas tradicional
+f520	1	D	Tortilla francesa con jamón cocido y aguacate
+f521	1	C	Tortilla francesa con jamón cocido y queso
+f522	1	D	Tortita rápida de avena, plátano y huevo
+f523	1	DMr	Tortitas americanas con sirope
+f524	1	MmMr	Tortitas de arroz con plátano y miel
+f525	1	D	Tortitas de requesón
+f526	1	DMr	Tortitas dulces de requesón
+f527	1	D	Tortitas serias de avena, plátano y proteína
+f528	1	D	Tostada con aguacate, huevo y semillas
+f529	1	MmMr	Tostada de plátano, miel y yogur
+f530	1	D	Tostada francesa proteica
+f531	1	D	Tostadas de pan integral con jamón serrano, tomate y aguacate
+f532	1	MmMr	Tostadas de pavo, queso fresco y miel
+f533	1	D	Tostadas de salmón ahumado y queso crema
+f534	1	D	Tostadas integrales con queso fresco batido y huevo cocido
+f535	1	MmMr	Trufas de dátil, cacao y proteína
+f536	1	C	Verdinas con langostinos
+f537	1	CC	Verduras asadas para toda la semana
+f538	1	C	Vichyssoise ligera con salmón ahumado
+f539	1		Vinagreta universal (master + variantes)
+f540	1	C	Vitello tonnato versión rápida con ensalada
+f541	1	C	Wok de arroz integral, tofu y anacardos
+f542	1	CC	Wrap de atún, huevo y lechuga
+f543	1	C	Wrap proteico de pollo, aguacate y verdura
+f544	1	D	Yogur griego con avena, plátano y nueces
+f545	1	MrA	Yogur helado de frutos rojos en vaso

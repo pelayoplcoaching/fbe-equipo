@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, Pestanas, usePreferencia, cuando, Segmentos, usePorTramos } from '../comunes.jsx';
 import { recortarImagen } from '../FotoPerfil.jsx';
 import { NutricionCoach } from './NutricionCoach.jsx';
-import { FotoReceta, VistaRecetario, HojaReceta, MenuSemana, HojaTusComidas } from '../ComidasComun.jsx';
+import { FotoReceta, AvisoFotoCasa, VistaRecetario, HojaReceta, MenuSemana, HojaTusComidas } from '../ComidasComun.jsx';
 import { TOMAS, NOMBRE_TOMA, ordenarTomas, ETIQUETAS_SUGERIDAS, leerIngredientes, ingredientesATexto, textoIngrediente, textoMacros, macrosDe, avisoMacros, limpiarReceta } from '../../logica/comidas.js';
 import { kcalDeMacros } from '../../logica/nutricion.js';
 import { conNutricion } from '../../logica/nivel.js';
@@ -320,7 +320,8 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
       {!nueva && !cargada ? (completa.error ? <ErrorCaja error={completa.error} reintentar={() => completa.recargar(true)} /> : <Siluetas forma="tarjetas" n={2} />) : (
         <form class="pila editar-receta" onSubmit={guardar}>
           <div class="foto-receta-editar">
-            <FotoReceta receta={f} grande src={f.foto || null} />
+            <FotoReceta receta={f} grande src={f.foto || null} sinCasa />
+            <AvisoFotoCasa nombre={f.nombre} />
             <span class="fila-envolver">
               <button type="button" class="btn btn-peq" onClick={() => input.current?.click()}><Icono n="camara" /> {f.foto ? 'Cambiar la foto' : 'Poner una foto'}</button>
               {f.foto && <button type="button" class="btn btn-peq plano" onClick={() => cambiar({ foto: null, foto_mini: null })}>Quitarla</button>}

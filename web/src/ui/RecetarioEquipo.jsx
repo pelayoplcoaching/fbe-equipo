@@ -8,6 +8,7 @@ import { tomarBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
 import { IndiceLateral } from './IndiceLateral.jsx';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, usePorTramos } from './comunes.jsx';
 import { FotoReceta } from './ComidasComun.jsx';
+import { useFotoCasa, fotosCasaListas, cargarFotosCasa } from './fotos-casa.js';
 import { Ingredientes, PasoConTiempos, PastillaCocina, ModoCocina, FotoGuardable, estrellaSalta } from './Cocina.jsx';
 import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
@@ -22,13 +23,18 @@ import { BotonCompartirReceta } from './CompartirReceta.jsx';
 // Los datos del recetario, recordados entre visitas (y compartidos por Comidas y la pestaña Recetas)
 export function useRecetarioEquipo(atletaId = null) {
   const { backend, api } = useApp();
+  // (fotos de la casa) su lista se pide a la vez que el recetario: cuando llegan las recetas, ya se sabe cuál lleva la suya
+  useEffect(() => { cargarFotosCasa(); }, []);
   return useCarga(() => recetarioEquipo({ backend }, atletaId), [atletaId], { recuerdo: `recetario-equipo:${api.uid()}:${atletaId || 'coach'}` });
 }
 
 function TarjetaEquipo({ r, favorita, alAbrir, ajuste = null }) {
   const { backend, api } = useApp();
   // (9/12/2026) su miniatura, pedida al acercarse a la pantalla (fotos-equipo.js); mientras llega, un hueco neutro
-  const [verla, foto, estado] = useFotoEquipo(r.id, { backend, uid: api.uid() });
+  // (9/12/2026, fotos de la casa) la que ya tiene la suya de la casa no pide la de la base; y hasta saber cuáles la tienen
+  // (su lista llega aparte, una vez), no se pide ninguna
+  const casa = useFotoCasa(r.nombre);
+  const [verla, foto, estado] = useFotoEquipo(casa || !fotosCasaListas() ? null : r.id, { backend, uid: api.uid() });
   const tiempo = textoTiempo(r);
   const aj = ajuste ? ajuste(r) : null;
   // (belleza 186 y B99) la proteína, en su pastilla (y fuera de la línea de macros, para no decirla dos veces)
@@ -39,7 +45,7 @@ function TarjetaEquipo({ r, favorita, alAbrir, ajuste = null }) {
       // (tacto 223) al mantenerla pulsada se asoma: su foto en grande, lo que es y sus macros
       data-asoma="suyo" ref={(el) => { verla.current = el; if (el) el.__asoma = () => ({ titulo: r.nombre, foto: el.querySelector('img')?.currentSrc || null, sub: [tiempo, r.libro?.dificultad].filter(Boolean).join(' · '),
         lineas: [m && ['Por ración', textoMacros(m, true)], r.libro?.descripcion && [String(r.libro.descripcion).slice(0, 140), '']].filter(Boolean), mas: 0, pie: '' }); }}>
-      <FotoReceta receta={r} src={foto} espera={estado === 'espera'} toma={ordenarTomas(r.tomas || [])[0] || null} />
+      <FotoReceta receta={r} src={foto} espera={!casa && estado === 'espera'} toma={ordenarTomas(r.tomas || [])[0] || null} />
       <span class="pila-xs tarjeta-receta-texto">
         <span class="nombre">{favorita && <Icono n="estrella" class="favorita" titulo="Guardada" />}{r.nombre}</span>
         <span class="mini secundario num">{textoMacros(conProt ? { ...m, proteina_g: null } : m, true) || (conProt ? '' : 'Sin macros')}{aj && aj.factor !== 1 && <span class="terciario"> · para ti</span>}</span>
@@ -205,7 +211,9 @@ export function HojaRecetaEquipo({ r: breve, favorita = false, esCoach = false, 
   const { api, aviso, atleta: yo } = useApp();
   // La foto grande (si la tiene) llega aparte; lo demás ya está. (9/12/2026) Se pide siempre: su miniatura puede no haber
   // llegado todavía (ahora van por partes), y la receta sin foto no trae nada
-  const completa = useCarga(() => api.receta(breve.id).catch(() => null), [breve.id]);
+  // (fotos de la casa) la que lleva foto de la casa no pide la grande a la base
+  const casa = useFotoCasa(breve.nombre);
+  const completa = useCarga(() => (casa ? Promise.resolve(null) : api.receta(breve.id).catch(() => null)), [breve.id, casa]);
   const r = completa.datos ? { ...breve, foto: completa.datos.foto || null, foto_mini: breve.foto_mini || completa.datos.foto_mini || null } : breve;
   const l = r.libro || {};
   const base = Number(r.raciones || 1);
@@ -230,7 +238,7 @@ export function HojaRecetaEquipo({ r: breve, favorita = false, esCoach = false, 
     <Hoja titulo={r.nombre} alCerrar={alCerrar} ancho>
       <div class="pila receta-detalle receta-equipo">
         {/* (tacto 240) dos toques en la foto también la guardan */}
-        {(r.foto || r.foto_mini) && <FotoGuardable puede={!esCoach && !!alMarcar && !favorita && !ocupado} alGuardar={marcar}><FotoReceta receta={r} grande /></FotoGuardable>}
+        {(casa || r.foto || r.foto_mini) && <FotoGuardable puede={!esCoach && !!alMarcar && !favorita && !ocupado} alGuardar={marcar}><FotoReceta receta={r} grande /></FotoGuardable>}
         <p class="mini terciario receta-equipo-donde">{[capituloDe(r), bloqueDe(r)].filter(Boolean).join(' · ')}</p>
         {l.descripcion && <p class="receta-equipo-entrada">{l.descripcion}</p>}
         <div class="fila-chips">
