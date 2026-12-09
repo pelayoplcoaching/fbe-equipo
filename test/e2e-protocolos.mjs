@@ -459,6 +459,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.locator('.prot-tarjeta[data-seccion="alimentacion"]').click();
     const ali = p.locator('.ali-entrada');
     await ali.waitFor();
+    // (la ración llega aparte: su plan, su peso y sus comidas)
+    await ali.locator('.ali-trozo-racion', { hasText: '35 g' }).waitFor({ timeout: 10000 }).catch(() => {});
     check(await ali.locator('.ali-trozo').count() === 3 && await ali.locator('.ali-junto-b').count() === 3 && await ali.locator('.ali-plato-fuentes a').count() === 3
       && /Tu ración: 35 g de proteína/.test(await ali.locator('.ali-trozo[data-p="proteina"]').textContent()) && /tu plan manda/.test(await ali.locator('.ali-manda').textContent()),
       '(9/12) Alimentación: tu plato, con sus tres partes, lo de junto al plato, sus fuentes, «tu plan manda» y tu ración (Iván, 81,9 kg: 35 g de proteína)');
@@ -467,8 +469,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       'sus siete protocolos, lo que sabemos (seis), lo que se dice revisado (diez, con sus fuentes), seis preguntas, cuándo consultar antes (seis casos) y dos vídeos');
     check(/Falso en riñones sanos/.test(await ali.locator('.ali-dicho', { hasText: 'riñón' }).textContent()), 'el dicho del riñón: «Falso en riñones sanos»');
     check(await ali.locator('.ali-plato img').count() === 1 && await ali.locator('.ali-sabe img').count() === 6 && await ali.locator('.ali-bloque .mov-consejo-img img').count() === 1
-      && await ali.locator('.prot-tarjeta[data-protocolo="comida-real"] img').count() === 1 && await ali.locator('.prot-tarjeta[data-protocolo="agua"] img').count() === 1,
-      '(9/12) sus ilustraciones: el plato, las seis de lo que sabemos, la de lo que se dice y las portadas de comida de verdad y del agua');
+      && await ali.locator('.prot-tarjeta[data-protocolo] img').count() === 7,
+      '(9/12) sus ilustraciones: el plato, las seis de lo que sabemos, la de lo que se dice y las portadas de seis protocolos (y la de los fermentados)');
     await revisar('la entrada de Alimentación');
     await ali.locator('.ali-dia[data-d="entreno"]').click();
     check(await ali.locator('.ali-plato-panel[data-dia="entreno"]').count() === 1 && await ali.locator('.ali-dia[data-d="entreno"]').getAttribute('aria-checked') === 'true'
@@ -506,8 +508,11 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.getByRole('heading', { name: 'Proteína en cada comida', level: 1 }).waitFor();
     const racion = fichaA.locator('.ali-ficha');
     await racion.waitFor();
-    check(/sólida/i.test(await fichaA.locator('.prot-sello').textContent()) && /Tu ración: 35 g de proteína/.test(await racion.textContent()) && await fichaA.locator('.prot-escuchar a').count() === 1,
-      '(9/12) «Proteína en cada comida»: sello sólida, tu ración arriba (35 g) y su vídeo');
+    await racion.locator('.ali-racion', { hasText: '35 g' }).waitFor({ timeout: 10000 }).catch(() => {});
+    await racion.getByRole('button', { name: 'Recetas con tu ración' }).waitFor({ timeout: 10000 }).catch(() => {});
+    check(/sólida/i.test(await fichaA.locator('.prot-sello').textContent()) && /Tu ración: 35 g de proteína/.test(await racion.textContent()) && await fichaA.locator('.prot-escuchar a').count() === 1
+      && await fichaA.locator('.prot-pasos img').count() === 3 && await fichaA.locator('.prot-par img').count() === 2,
+      '(9/12) «Proteína en cada comida»: sello sólida, tu ración arriba (35 g), su vídeo y sus ilustraciones (la pareja y el orden en el plato)');
     await racion.getByRole('button', { name: 'Recetas con tu ración' }).click();
     const banda = p.locator('.rec-racion');
     await banda.waitFor({ timeout: 10000 });
@@ -546,11 +551,16 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
     await p.locator('.prot-tarjeta[data-protocolo="pescado"]').click();
     await p.getByRole('heading', { name: 'Pescado azul dos veces por semana', level: 1 }).waitFor();
-    check(/Dos días a la semana/.test(await fichaA.locator('.prot-chips-ficha').textContent()) && await fichaA.locator('.prot-duda').count() === 8, '(9/12) el pescado, dos días a la semana');
+    check(/Dos días a la semana/.test(await fichaA.locator('.prot-chips-ficha').textContent()) && await fichaA.locator('.prot-duda').count() === 8
+      && await fichaA.locator('.prot-pasos img').count() === 4 && await fichaA.locator('.prot-par img').count() === 2, '(9/12) el pescado, dos días a la semana, con sus ilustraciones (las latas, la pareja del mercurio y el congelador)');
+    await revisar('la ficha del pescado');
     await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
     await p.locator('.prot-tarjeta[data-protocolo="fermentados"]').click();
     await p.getByRole('heading', { name: 'Un fermentado al día', level: 1 }).waitFor();
     check(/débil/i.test(await fichaA.locator('.prot-sello').textContent()) && /tiramina|IMAO/i.test(await fichaA.locator('.prot-consulta').textContent()), '(9/12) los fermentados: sello débil (un experimento) y el aviso de los IMAO');
+    check(await fichaA.locator('.prot-portada img').count() === 1 && await fichaA.locator('.prot-pasos .prot-apoyo img').count() === 1 && await fichaA.locator('.prot-pasos .prot-par img').count() === 2
+      && await fichaA.locator('.prot-dudas .prot-apoyo img').count() === 1,
+      '(9/12) y sus cinco ilustraciones: la portada, el yogur, la pareja de nevera y de estantería y el tarro casero');
     await revisar('la ficha de los fermentados');
     await fichaA.getByRole('button', { name: 'Volver', exact: true }).click();
 

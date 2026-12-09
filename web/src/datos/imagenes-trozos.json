@@ -2429,5 +2429,305 @@
       "1080": "imagenes/protocolos/protocolo-agua-noche-1080.0e16c218.webp"
     },
     "color": "#4e2e44"
+  },
+  "protocolo-proteina": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-240.cfa06072.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-720.e2237981.webp",
+      "1080": "imagenes/protocolos/protocolo-proteina-1080.88e66383.webp"
+    },
+    "color": "#3a2955"
+  },
+  "protocolo-proteina-llena": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-llena-240.1231bbdb.webp",
+      "480": "imagenes/protocolos/protocolo-proteina-llena-480.22d20e98.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-llena-720.5cfe45f4.webp"
+    },
+    "color": "#3a214b"
+  },
+  "protocolo-proteina-parece": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-parece-240.a7cc56ba.webp",
+      "480": "imagenes/protocolos/protocolo-proteina-parece-480.7a9a148a.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-parece-720.6754a039.webp"
+    },
+    "color": "#683d48"
+  },
+  "protocolo-proteina-desayuno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-desayuno-240.0b87b9b7.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-desayuno-720.42f90e02.webp",
+      "1080": "imagenes/protocolos/protocolo-proteina-desayuno-1080.6287f08f.webp"
+    },
+    "color": "#503564"
+  },
+  "protocolo-proteina-orden": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-orden-240.ffb96539.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-orden-720.58261664.webp",
+      "1080": "imagenes/protocolos/protocolo-proteina-orden-1080.59db54f4.webp"
+    },
+    "color": "#473266"
+  },
+  "protocolo-verdura": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-240.e36fb551.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-720.9160b022.webp",
+      "1080": "imagenes/protocolos/protocolo-verdura-1080.8abc8bbd.webp"
+    },
+    "color": "#6c4235"
+  },
+  "protocolo-verdura-medio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-medio-240.dc845037.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-medio-720.3d812c5b.webp",
+      "1080": "imagenes/protocolos/protocolo-verdura-medio-1080.4b29fa95.webp"
+    },
+    "color": "#693e3e"
+  },
+  "protocolo-verdura-fruta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-fruta-240.8ea90363.webp",
+      "480": "imagenes/protocolos/protocolo-verdura-fruta-480.802d4b4b.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-fruta-720.22bfa704.webp"
+    },
+    "color": "#723a35"
+  },
+  "protocolo-verdura-zumo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-zumo-240.d71fc3c1.webp",
+      "480": "imagenes/protocolos/protocolo-verdura-zumo-480.34a0738f.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-zumo-720.b6b8b92b.webp"
+    },
+    "color": "#794138"
+  },
+  "protocolo-verdura-legumbres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-legumbres-240.ec6dbb47.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-legumbres-720.b77802c2.webp",
+      "1080": "imagenes/protocolos/protocolo-verdura-legumbres-1080.d190ff9d.webp"
+    },
+    "color": "#6d4044"
+  },
+  "protocolo-oliva": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-240.d8eb42a1.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-720.3b762621.webp",
+      "1080": "imagenes/protocolos/protocolo-oliva-1080.d82f937b.webp"
+    },
+    "color": "#693d3a"
+  },
+  "protocolo-oliva-frutos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-frutos-240.a45f0df7.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-frutos-720.09c452c6.webp",
+      "1080": "imagenes/protocolos/protocolo-oliva-frutos-1080.c098e7ff.webp"
+    },
+    "color": "#6a3f39"
+  },
+  "protocolo-oliva-plancha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-plancha-240.df37aca0.webp",
+      "480": "imagenes/protocolos/protocolo-oliva-plancha-480.9e27b205.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-plancha-720.93c9f78e.webp"
+    },
+    "color": "#633837"
+  },
+  "protocolo-oliva-fritura": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-fritura-240.14fbfa8e.webp",
+      "480": "imagenes/protocolos/protocolo-oliva-fritura-480.14e2341d.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-fritura-720.70d7d679.webp"
+    },
+    "color": "#6e3e3b"
+  },
+  "protocolo-oliva-etiqueta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-etiqueta-240.9280dcb0.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-etiqueta-720.2ae530fe.webp",
+      "1080": "imagenes/protocolos/protocolo-oliva-etiqueta-1080.7bf93ad8.webp"
+    },
+    "color": "#643742"
+  },
+  "protocolo-pescado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-240.be8d3fe7.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-720.751200c2.webp",
+      "1080": "imagenes/protocolos/protocolo-pescado-1080.597a0706.webp"
+    },
+    "color": "#784441"
+  },
+  "protocolo-pescado-latas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-latas-240.de180f97.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-latas-720.bb3512e7.webp",
+      "1080": "imagenes/protocolos/protocolo-pescado-latas-1080.85cd1289.webp"
+    },
+    "color": "#6e3b3b"
+  },
+  "protocolo-pescado-poco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-poco-240.effc5c90.webp",
+      "480": "imagenes/protocolos/protocolo-pescado-poco-480.13e0e254.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-poco-720.8e597fd0.webp"
+    },
+    "color": "#91646c"
+  },
+  "protocolo-pescado-mucho": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-mucho-240.c3a98379.webp",
+      "480": "imagenes/protocolos/protocolo-pescado-mucho-480.8b22c2a3.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-mucho-720.dbdd35d1.webp"
+    },
+    "color": "#9e5663"
+  },
+  "protocolo-pescado-congelar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-congelar-240.6188bfe4.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-congelar-720.b1ecebaa.webp",
+      "1080": "imagenes/protocolos/protocolo-pescado-congelar-1080.2d8ebde0.webp"
+    },
+    "color": "#7d5b81"
+  },
+  "protocolo-fermentados": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-240.49bb2039.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-720.2573f1e7.webp",
+      "1080": "imagenes/protocolos/protocolo-fermentados-1080.b2b7ec03.webp"
+    },
+    "color": "#895951"
+  },
+  "protocolo-fermentados-nevera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-nevera-240.5eacb85d.webp",
+      "480": "imagenes/protocolos/protocolo-fermentados-nevera-480.20904ba4.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-nevera-720.47e8b754.webp"
+    },
+    "color": "#94727d"
+  },
+  "protocolo-fermentados-estanteria": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-estanteria-240.b82c4636.webp",
+      "480": "imagenes/protocolos/protocolo-fermentados-estanteria-480.c74b39ea.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-estanteria-720.bae2a1be.webp"
+    },
+    "color": "#7c503e"
+  },
+  "protocolo-fermentados-yogur": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-yogur-240.67839290.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-yogur-720.353df961.webp",
+      "1080": "imagenes/protocolos/protocolo-fermentados-yogur-1080.c3522b4f.webp"
+    },
+    "color": "#8a5d5a"
+  },
+  "protocolo-fermentados-casero": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-casero-240.2817c7a3.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-casero-720.1fcc2909.webp",
+      "1080": "imagenes/protocolos/protocolo-fermentados-casero-1080.07b391eb.webp"
+    },
+    "color": "#8d6350"
   }
 }
