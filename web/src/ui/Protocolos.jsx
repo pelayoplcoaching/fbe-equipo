@@ -33,6 +33,7 @@ import { EntradaEstres } from './EstresEntrada.jsx';
 // (9/12/2026) Alimentación: su entrada (tu plato) y lo de cada protocolo en su ficha (los vasos, tu ración, «¿Es ultraprocesado?»)
 import { EntradaAlimentacion } from './AlimentacionEntrada.jsx';
 import { ExtraAlimentacion } from './AlimentacionFicha.jsx';
+import { EntradaLuz, BotonUV } from './LuzEntrada.jsx';
 import { conEntrenamiento } from '../logica/nivel.js';
 import { SECCIONES_PROTOCOLOS, IMG_PORTADA, IMG_PRONTO, IMG_MARCO, SELLOS, MAX_ACTIVOS, protocolosDe, protocolosTambien, protocoloPorId, resumenSeccion, estadoProtocolo,
   activosDe, conHecho, horaRecordatorio, horaDePregunta, textoRecordatorio, avisoDeHoy, solMadrid, rachaDetalle, historialProtocolo, sePuedeMarcar,
@@ -95,8 +96,9 @@ function useCuenta(v) {
 function IcoMomento({ m, t = 14 }) {
   if (m === 'noche') return <Icono n="luna" style={ico(t)} />;
   // (8/12/2026) antes de entrenar, tus días de cardio y después de entrenar: el icono de su pieza
-  if (m === 'entreno' || m === 'cardio' || m === 'tras') return <Icono n={MOMENTOS[m][1]} style={ico(t)} />;
-  if (m === 'comida') return <Icono n="receta" style={ico(t)} />;
+  // (9/12/2026) y los demás que no son la mañana ni la tarde (cuando lo necesites, los de Alimentación, al sol): el suyo,
+  // que hasta ahora salía el sol poniéndose
+  if (m !== 'manana' && m !== 'tarde' && MOMENTOS[m]) return <Icono n={MOMENTOS[m][1]} style={ico(t)} />;
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style={ico(t)}>
       <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v3M5.2 9.2l1.6 1.6M18.8 9.2l-1.6 1.6" />
@@ -402,6 +404,15 @@ function Seccion({ sec, datos, salud = false, alAbrir, alIr = null, alVolver }) 
             </EntradaAlimentacion>
           );
         }
+        // (9/12/2026) Luz: su entrada (tu día de luz, con tus horas), con sus protocolos justo después
+        if (sec.id === 'luz') {
+          return (
+            <EntradaLuz alIr={alIr} datos={datos.datos}>
+              {lista.length > 0 && <h2 class="etq prot-h-bloque luz-h-protocolos">Protocolos para activar</h2>}
+              {protocolos}
+            </EntradaLuz>
+          );
+        }
         if (sec.id !== 'movimiento') return protocolos;
         return (
           <EntradaMovimiento salud={salud} esencial={!!atleta && esPorSuCuenta(atleta)}>
@@ -655,6 +666,8 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
       {p.id === 'caminar' && conDatos && <PasosDeLaSemana salud={salud} />}
       {/* (9/12/2026) Alimentación: los vasos de hoy, tu ración y sus recetas, lo de hoy de tus hábitos de comida y «¿Es ultraprocesado?» */}
       {p.seccion === 'alimentacion' && <ExtraAlimentacion p={p} pestanas={pestanas} irPestana={irPestana} puedeMarcar={conDatos && st.activo && !st.hoy && !st.enPausa && !baja} alMarcar={() => marcarDia(hoy, true)} />}
+      {/* (9/12/2026) en «Sol en la piel», el índice UV de hoy (AEMET, fuera de la app) */}
+      {p.id === 'sol-piel' && <BotonUV />}
       {/* (82) el sello con su medidor y qué significa cada uno */}
       <div class="prot-sello">
         <span class="prot-sello-fila"><span class={`chip ${tono} prot-chip`}><Icono n={ICONO_SELLO[p.sello]} style={ico(14)} /> {nombre} <Rayas s={p.sello} /></span><span class="mini terciario">{p.selloPor}</span></span>

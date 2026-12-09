@@ -1042,3 +1042,59 @@
   .prot-agua-vasos:not(#n) > i::before { transition: background-color var(--mov-medio) ease; }
   .ali-habito-barra:not(#n)::after { transition: width var(--mov-lento) var(--curva-casa); }
 }
+/* (9/12/2026) Luz: la entrada (tu día de luz: lo que te toca ahora, la línea del día con el amanecer y la puesta de sol, sus
+   cuatro tramos y tus horas), sus dichos nuevos («Falso en la vida real», «Sin pruebas claras»), el momento «al sol» y el botón
+   del índice UV de la ficha de «Sol en la piel». Lo que se repite de las otras entradas usa sus mismas clases (mov-ben,
+   mov-consejo, estr-ir); lo nuevo, luz-. Nada se mueve solo con «reducir movimiento» */
+.luz-dia:not(#n) { display: grid; gap: var(--esp-10); --t-primera: var(--oro-400); --t-dia: color-mix(in srgb, var(--cielo-300) 70%, var(--hoja));
+  --t-baja: color-mix(in srgb, var(--ambar-500) 62%, var(--hoja)); --t-dormir: var(--noche-2); }
+.luz-ahora:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); margin: 0; padding: var(--esp-10) var(--esp-12);
+  border-radius: var(--r-10); background: color-mix(in srgb, var(--t, var(--t-dia)) 22%, var(--hoja)); }
+.luz-ahora:not(#n)[data-t="primera"], .luz-tramo-ico:not(#n)[data-t="primera"] { --t: var(--t-primera); }
+.luz-ahora:not(#n)[data-t="dia"], .luz-tramo-ico:not(#n)[data-t="dia"] { --t: var(--t-dia); }
+.luz-ahora:not(#n)[data-t="baja"], .luz-tramo-ico:not(#n)[data-t="baja"] { --t: var(--t-baja); }
+.luz-ahora:not(#n)[data-t="dormir"], .luz-tramo-ico:not(#n)[data-t="dormir"] { --t: var(--t-dormir); }
+.luz-ahora-ico:not(#n), .luz-tramo-ico:not(#n) { display: grid; place-items: center; width: var(--esp-32); height: var(--esp-32); border-radius: 50%;
+  background: color-mix(in srgb, var(--t, var(--t-dia)) 55%, var(--hoja)); color: var(--tinta); }
+.luz-ahora:not(#n)[data-t="dormir"] .luz-ahora-ico, .luz-tramo-ico:not(#n)[data-t="dormir"] { background: var(--t-dormir); color: var(--oro-200); }
+:root[data-theme="dark"] .luz-marca:not(#n)[data-k="atardecer"], :root[data-theme="dark"] .luz-leyenda-ico:not(#n)[data-k="atardecer"] { color: var(--ambar-400); }
+.luz-ahora-et:not(#n) { color: var(--tinta-2); font-weight: 600; }
+.luz-ahora-t:not(#n) { font-size: var(--letra-16); line-height: 1.3; color: var(--tinta); }
+.luz-barra:not(#n) { position: relative; padding-top: var(--esp-22); }
+.luz-barra-tramos:not(#n) { display: flex; height: var(--esp-14); border-radius: var(--r-pildora); overflow: hidden; box-shadow: inset 0 0 0 var(--filo-fino) var(--linea); }
+.luz-barra-tramos:not(#n) > i { flex: 0 1 0; min-width: var(--esp-2); background: var(--t-dia); }
+.luz-barra-tramos:not(#n) > i[data-t="primera"] { background: var(--t-primera); }
+.luz-barra-tramos:not(#n) > i[data-t="baja"] { background: var(--t-baja); }
+.luz-barra-tramos:not(#n) > i[data-t="dormir"] { background: var(--t-dormir); }
+.luz-marca:not(#n) { position: absolute; top: 0; left: calc(var(--x, 0) * 100%); display: grid; place-items: center; color: var(--oro-texto); transform: translateX(-50%); }
+.luz-marca:not(#n)[data-k="atardecer"] { color: var(--ambar-600); }
+.luz-marca-ahora:not(#n) { position: absolute; top: calc(var(--esp-22) - var(--esp-4)); left: calc(var(--x, 0) * 100%); width: var(--esp-2); height: calc(var(--esp-14) + var(--esp-8));
+  border-radius: var(--r-2); background: var(--tinta); box-shadow: 0 0 0 var(--filo-medio) var(--hoja); transform: translateX(-50%); }
+.luz-leyenda:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6) var(--esp-14); margin: 0; padding: 0; list-style: none; }
+.luz-leyenda:not(#n) > li { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.luz-leyenda-ico:not(#n) { display: inline-grid; color: var(--oro-texto); }
+.luz-leyenda-ico:not(#n)[data-k="atardecer"] { color: var(--ambar-600); }
+.luz-leyenda-ahora:not(#n) { display: inline-block; width: var(--esp-2); height: var(--esp-14); border-radius: var(--r-2); background: var(--tinta); }
+.luz-madrid:not(#n), .luz-horas-nota:not(#n), .luz-dia-fuente:not(#n) { margin: 0; }
+.luz-tramos:not(#n), .luz-consulta-l:not(#n) { margin: 0; padding: 0; list-style: none; }
+.luz-tramos:not(#n) { display: grid; gap: var(--esp-4); }
+.luz-tramo:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--esp-10); padding: var(--esp-8) var(--esp-10);
+  border: var(--filo-fino) solid transparent; border-radius: var(--r-10); }
+.luz-tramo:not(#n)[data-ahora] { border-color: var(--morado); background: var(--acento-a12); }
+.luz-tramo-cab:not(#n) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--esp-2) var(--esp-8); }
+.luz-tramo-ir:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-12); }
+.luz-ir:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); text-align: left; }
+.luz-horas:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8) var(--esp-16); padding-top: var(--esp-8); border-top: var(--filo-fino) solid var(--linea); }
+.luz-hora:not(#n) { display: grid; align-content: start; gap: var(--esp-2); margin: 0; }
+.luz-hora-v:not(#n) { font-size: var(--letra-18); color: var(--tinta); }
+.luz-hora-in:not(#n) { width: auto; min-width: calc(var(--esp-48) * 2); }
+.luz-consulta-l:not(#n) { display: grid; gap: var(--esp-6); padding-left: var(--esp-16); list-style: disc; }
+.mov-consejo:not(#n)[data-v="vida"] { border-left-color: var(--alerta); }
+.mov-consejo:not(#n)[data-v="pruebas"] { border-left-color: var(--aviso); }
+.prot-chip-momento:not(#n)[data-m="sol"] { background: color-mix(in srgb, var(--oro-400) 26%, var(--hoja)); color: var(--tinta); border-color: transparent; }
+.luz-uv:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); margin: 0; }
+.luz-uv-b:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+@media (prefers-reduced-motion: no-preference) {
+  .luz-tramo:not(#n) { transition: border-color var(--mov-medio) ease, background-color var(--mov-medio) ease; }
+  .luz-marca-ahora:not(#n) { transition: left var(--mov-lento) var(--curva-casa); }
+}

@@ -2729,5 +2729,149 @@
       "1080": "imagenes/protocolos/protocolo-fermentados-casero-1080.07b391eb.webp"
     },
     "color": "#8d6350"
+  },
+  "luz-dia-noche": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-dia-noche-240.4fbcfd47.webp",
+      "720": "imagenes/protocolos/luz-dia-noche-720.4b45d74d.webp",
+      "1080": "imagenes/protocolos/luz-dia-noche-1080.0df4d505.webp"
+    },
+    "color": "#51386c"
+  },
+  "luz-cabeza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-cabeza-240.5ccc8151.webp",
+      "720": "imagenes/protocolos/luz-cabeza-720.958bc00e.webp",
+      "1080": "imagenes/protocolos/luz-cabeza-1080.a34ed8ff.webp"
+    },
+    "color": "#35295d"
+  },
+  "luz-dormir-luz": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-dormir-luz-240.64a27a27.webp",
+      "720": "imagenes/protocolos/luz-dormir-luz-720.34506954.webp",
+      "1080": "imagenes/protocolos/luz-dormir-luz-1080.e5ae348c.webp"
+    },
+    "color": "#321f61"
+  },
+  "luz-lampara": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-lampara-240.faaea602.webp",
+      "720": "imagenes/protocolos/luz-lampara-720.e9f0629c.webp",
+      "1080": "imagenes/protocolos/luz-lampara-1080.332b9ab5.webp"
+    },
+    "color": "#382c60"
+  },
+  "luz-vitamina-d": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-vitamina-d-240.f4b17111.webp",
+      "720": "imagenes/protocolos/luz-vitamina-d-720.2735eb33.webp",
+      "1080": "imagenes/protocolos/luz-vitamina-d-1080.d0397887.webp"
+    },
+    "color": "#432d59"
+  },
+  "luz-crema": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-crema-240.d66984dd.webp",
+      "720": "imagenes/protocolos/luz-crema-720.6ea8aaa2.webp",
+      "1080": "imagenes/protocolos/luz-crema-1080.8fc4b6a8.webp"
+    },
+    "color": "#523a6a"
+  },
+  "luz-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-dichos-240.68faef3d.webp",
+      "720": "imagenes/protocolos/luz-dichos-720.75e7d6f7.webp",
+      "1080": "imagenes/protocolos/luz-dichos-1080.b7a07a27.webp"
+    },
+    "color": "#3f2a63"
+  },
+  "protocolo-sol-piel": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-piel-240.c59b139b.webp",
+      "720": "imagenes/protocolos/protocolo-sol-piel-720.1bda38d5.webp",
+      "1080": "imagenes/protocolos/protocolo-sol-piel-1080.920f1ed8.webp"
+    },
+    "color": "#503e6b"
+  },
+  "protocolo-sol-sombra-larga": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-sombra-larga-240.2f6cb8e7.webp",
+      "480": "imagenes/protocolos/protocolo-sol-sombra-larga-480.ac4f9ff3.webp",
+      "720": "imagenes/protocolos/protocolo-sol-sombra-larga-720.e2fdf178.webp"
+    },
+    "color": "#6b4873"
+  },
+  "protocolo-sol-sombra-corta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-sombra-corta-240.4e0cf856.webp",
+      "480": "imagenes/protocolos/protocolo-sol-sombra-corta-480.3005639f.webp",
+      "720": "imagenes/protocolos/protocolo-sol-sombra-corta-720.5253fcd3.webp"
+    },
+    "color": "#a3849b"
+  },
+  "protocolo-sol-monte": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-monte-240.8e5f889b.webp",
+      "720": "imagenes/protocolos/protocolo-sol-monte-720.91122aea.webp",
+      "1080": "imagenes/protocolos/protocolo-sol-monte-1080.113d6c88.webp"
+    },
+    "color": "#6e558d"
+  },
+  "protocolo-sol-cristal": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-cristal-240.e6f69ae6.webp",
+      "720": "imagenes/protocolos/protocolo-sol-cristal-720.a20f7743.webp",
+      "1080": "imagenes/protocolos/protocolo-sol-cristal-1080.827fadaf.webp"
+    },
+    "color": "#594463"
   }
 }

@@ -74,9 +74,9 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     const tarjetas = p.locator('.prot-secciones .prot-tarjeta');
     await tarjetas.first().waitFor();
     const chips = await p.locator('.prot-secciones .prot-tarjeta .chip').allTextContents();
-    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,3 protocolos,3 protocolos,4 protocolos,7 protocolos,Pronto'
+    check(await tarjetas.count() === 6 && chips.join() === '9 protocolos,4 protocolos,3 protocolos,4 protocolos,7 protocolos,Pronto'
       && await p.locator('.prot-secciones li[data-ancha] .prot-tarjeta').count() === 5 && await p.locator('.prot-secciones-pronto .prot-tarjeta').count() === 1,
-      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (tres), Control del estrés (tres), Movimiento (cuatro) y Alimentación (siete), a todo el ancho, y Motivación, «Pronto», al final');
+      'Protocolos, desde «Más»: seis secciones; Sueño (nueve), Luz (cuatro), Control del estrés (tres), Movimiento (cuatro) y Alimentación (siete), a todo el ancho, y Motivación, «Pronto», al final');
     check(await p.locator('.prot-guia').count() === 1 && await p.locator('.prot-buscar input[type=search]').count() === 1, '(otras mejoras) el primer uso, en tres pasos, y el buscador');
     await p.locator('.prot-buscar input[type=search]').fill('pantallas');
     await p.locator('.prot-lista-larga .prot-tarjeta').first().waitFor();
@@ -87,6 +87,49 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(await p.locator('.prot-guia').count() === 0, '(33) el primer uso se puede saltar');
     await revisar('las secciones');
     await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
+
+    // ---------------------------------------------------------------- (9/12/2026) Luz: su entrada (tu día de luz) y el sol en la piel
+    const luz = p.locator('.luz-entrada');
+    await luz.waitFor();
+    check(await luz.locator('.luz-tramo').count() === 4 && (await luz.locator('.luz-tramo-cab .num').allTextContents()).join() === '07:00–08:00,08:00–20:30,20:30–23:30,23:30–07:00'
+      && await luz.locator('.luz-tramo[aria-current="time"]').count() === 1 && /Ahora te toca/.test(await luz.locator('.luz-ahora').textContent())
+      && await luz.locator('#luz-levantar').inputValue() === '07:00' && await luz.locator('#luz-acostar').inputValue() === '23:30',
+      '(9/12) Luz: tu día de luz, con tus horas (7:00 y 23:30 de entrada), sus cuatro tramos y lo que te toca ahora');
+    check(/Amanece a las \d\d:\d\d/.test(await luz.locator('.luz-leyenda').textContent()) && await luz.locator('.luz-barra .luz-marca').count() === 2 && await luz.locator('.luz-barra .luz-marca-ahora').count() === 1
+      && await luz.locator('.luz-tramo[data-t="dia"] .luz-ir').count() === 2 && await luz.locator('.luz-dia-fuente a').count() === 1,
+      'con el amanecer y la puesta de sol de hoy en su línea; cada tramo lleva a sus protocolos, y su fuente');
+    check(await luz.locator('.prot-tarjeta[data-protocolo]').count() === 4 && await luz.locator('.luz-sabe').count() === 6 && await luz.locator('.luz-dicho').count() === 10 && await luz.locator('.luz-dicho a').count() === 15
+      && await luz.locator('.prot-dudas > .prot-duda').count() === 6 && await luz.locator('.luz-consulta li').count() === 6 && await luz.locator('a.prot-escucha').count() === 4
+      && /Ver las 21 fuentes/.test(await luz.locator('.prot-fuentes-pl summary').textContent()),
+      'sus cuatro protocolos, lo que sabemos (seis), lo que se dice revisado (diez, con sus fuentes), seis preguntas, cuándo consultar antes (seis casos), lo de escuchar y sus 21 fuentes');
+    check(/Falso en la vida real/.test(await luz.locator('.luz-dicho', { hasText: 'crema solar' }).textContent()) && /Sin pruebas claras/.test(await luz.locator('.luz-dicho', { hasText: 'luz azul' }).textContent()),
+      'la crema: «Falso en la vida real»; las gafas de luz azul: «Sin pruebas claras»');
+    check(await luz.locator('.luz-sabe img').count() === 6 && await luz.locator('.luz-bloque .mov-consejo-img img').count() === 1 && await luz.locator('.prot-tarjeta[data-protocolo] img').count() === 4,
+      '(9/12) sus ilustraciones: las seis de lo que sabemos, la de lo que se dice y las portadas de los cuatro protocolos');
+    await revisar('la entrada de Luz');
+    await luz.locator('#luz-levantar').fill('06:30');
+    await luz.locator('.luz-tramo[data-t="primera"]', { hasText: '06:30–07:30' }).waitFor({ timeout: 5000 }).catch(() => {});
+    check(/06:30–07:30/.test(await luz.locator('.luz-tramo[data-t="primera"]').textContent()) && JSON.parse(await p.evaluate(() => localStorage.getItem('fbe-luz-horas'))).levantar === '06:30',
+      'cambia la hora de levantarse y se mueve su día (la hora se queda en el móvil)');
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    await revisar('la entrada de Luz, en oscuro');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await luz.locator('.prot-tarjeta[data-protocolo="sol-piel"]').click();
+    await p.getByRole('heading', { name: 'Sol en la piel, sin quemarte', level: 1 }).waitFor();
+    const fichaS = p.locator('.prot-ficha');
+    check(/Evidencia prometedora/.test(await fichaS.locator('.prot-sello').textContent()) && await fichaS.locator('.prot-pasos > li').count() === 5 && await fichaS.locator('.prot-duda').count() === 8
+      && /De día, al sol/.test(await fichaS.locator('.prot-chips-ficha .prot-chip-momento').textContent()) && /fotosensibilidad/.test(await fichaS.locator('.prot-consulta').textContent()),
+      '(9/12) el 27, «Sol en la piel, sin quemarte»: sello prometedora, de día al sol, 5 pasos, 8 preguntas y cuándo consultar (la medicación que da fotosensibilidad)');
+    const uv = fichaS.locator('.luz-uv a');
+    check(await uv.count() === 1 && (await uv.getAttribute('href')) === 'https://www.aemet.es/es/eltiempo/prediccion/radiacionuv' && (await uv.getAttribute('target')) === '_blank' && /Índice UV de hoy/.test(await uv.textContent()),
+      '(9/12) el botón «Índice UV de hoy», a la predicción de AEMET (fuera de la app)');
+    check(await fichaS.locator('.prot-portada img').count() === 1 && await fichaS.locator('.prot-pasos .prot-par img').count() === 2 && await fichaS.locator('.prot-pasos .prot-apoyo img').count() === 1
+      && await fichaS.locator('.prot-dudas .prot-apoyo img').count() === 1 && await fichaS.locator('.prot-fuentes > li').count() === 11,
+      '(9/12) sus ilustraciones (la portada, la pareja de sombras, el monte y tras el cristal) y sus 11 fuentes');
+    await revisar('la ficha del sol en la piel');
+    await fichaS.getByRole('button', { name: 'Volver', exact: true }).click();
+    await luz.waitFor();
     await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
 
     // ---------------------------------------------------------------- La ficha
@@ -231,6 +274,12 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await p.getByRole('heading', { name: 'Luz natural por la mañana', level: 1 }).waitFor();
     check(true, '(mejoras) «Siguiente» lleva al siguiente de su sección (da la vuelta)');
     await p.locator('.prot-ficha').getByRole('button', { name: 'Volver', exact: true }).click();
+    // (9/12/2026) tu día de luz, con la hora de acostarte de tu protocolo (la luz baja: recordatorio a las 23:00, te acuestas a la 1:00)
+    const horaB = luz.locator('.luz-hora[data-de]');
+    await horaB.waitFor();
+    check(/01:00/.test(await horaB.textContent()) && /De «Luz baja por la noche»/.test(await horaB.textContent()) && await luz.locator('#luz-acostar').count() === 0
+      && /22:00–01:00/.test(await luz.locator('.luz-tramo[data-t="baja"]').textContent()) && await luz.locator('#luz-levantar').inputValue() === '06:30',
+      '(9/12) en tu día de luz, la hora de acostarte sale de tu protocolo (la 1:00) y tus últimas horas, desde las 22:00');
     await p.getByRole('button', { name: 'Todos los protocolos' }).click();
     const act = p.locator('.prot-activos');
     await act.waitFor();
@@ -581,7 +630,7 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     await sec.getByRole('button', { name: 'Recomendarle uno' }).click();
     const hojaRec = p.getByRole('dialog', { name: /Recomendar un protocolo/ });
     await hojaRec.waitFor();
-    check(await hojaRec.locator('.prot-coach-op').count() === 26 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
+    check(await hojaRec.locator('.prot-coach-op').count() === 27 && await hojaRec.locator('.prot-coach-op:disabled').count() === 4 && /Ya lo tiene activado/.test(await hojaRec.textContent())
       && /Lleva entrenamiento programado/.test(await hojaRec.locator('.prot-coach-op', { hasText: 'Fuerza bien hecha' }).textContent()),
       '(23) recomendar: los veintiséis protocolos; los tres que ya tiene y la fuerza (lleva entrenamiento programado), sin poder mandarlos');
     await revisar('recomendar un protocolo');

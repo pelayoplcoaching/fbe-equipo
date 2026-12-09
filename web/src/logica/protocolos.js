@@ -87,6 +87,57 @@ export const PROTOCOLOS = [
       ['Windred y cols., PNAS 2024', 'Días más luminosos, noches más oscuras y salud (88.905 personas)', '10.1073/pnas.2405924121'],
     ],
   },
+  // (27.º, 9/12/2026) Del capítulo de exponer la piel al sol se queda lo bien probado: el sol en la piel fabrica vitamina D y
+  // basta con poco (Rhodes 2010); quemarse es lo que más daño hace (Dennis 2008, Green 2011). Cambia la dosis del libro
+  // (20-30 minutos casi sin ropa y sin gorra): unos minutos según el índice UV y tu piel, la cara protegida y nunca hasta
+  // ponerte rojo. Fuera los ratones, la crema de una empresa del autor y las bombillas. Va el segundo de la sección, entre la
+  // luz de la mañana y la de la tarde (el orden del día). Propuesta en el Doc («Luz: la entrada y el sol en la piel»),
+  // aprobada por Pelayo el 9/12 en el formulario («Sí, a todo»; el índice UV, con un botón a AEMET)
+  {
+    id: 'sol-piel', seccion: 'luz', titulo: 'Sol en la piel, sin quemarte', img: 'protocolo-sol-piel',
+    corto: 'Brazos y piernas al sol, unos minutos',
+    frase: 'Unos minutos de sol en los brazos y las piernas casi cada día: tu piel fabrica vitamina D. Mira el índice UV y no llegues nunca a ponerte rojo.',
+    sello: 'prometedora', selloPor: 'Que el sol en la piel fabrica vitamina D está bien probado; que tomarlo alargue la vida viene de estudios de observación.',
+    recordatorio: { pregunta: '¿A qué hora puedes salir un rato al sol?', defecto: '13:30', minutos: 0, nota: 'mira el índice UV' },
+    // Sus ilustraciones (propuesta del 9/12/2026): la pareja de sombras en el paso 2, el monte en el paso 5 y la ventana en
+    // «¿Vale tras el cristal de la ventana?». Si falta una, su sitio no sale
+    apoyo: {
+      pasos: { 1: [['protocolo-sol-sombra-larga', 'Sombra larga'], ['protocolo-sol-sombra-corta', 'Sombra corta']], 4: 'protocolo-sol-monte' },
+      preguntas: { 2: 'protocolo-sol-cristal' },
+    },
+    pasos: [
+      'Casi todos los días, deja que el sol te dé unos minutos en los brazos y las piernas: manga corta y pantalón corto o falda, lo que sea normal donde estés.',
+      'Mira el índice UV de hoy en la app del tiempo o en AEMET. Con 3 o más, basta con unos minutos; con 6 o más, o entre las 12 y las 16 h en verano, muy pocos. Sin app, mira tu sombra: si es más corta que tú, el sol pega fuerte.',
+      'Nunca hasta ponerte rojo (con piel oscura, hasta notarla caliente): eso ya es daño. Después, sombra, ropa o crema.',
+      'La cara y el cuello ya reciben sol todo el año: para ellos, gorra o crema.',
+      'Para un día largo al sol (playa, monte, un entreno largo): crema de protección alta en cantidad generosa, renovada cada dos horas y después del agua o del sudor, gafas de sol y sombra de 12 a 16 h.',
+    ],
+    porque: 'La luz del sol que llega a la piel, en concreto los rayos UVB, fabrica la vitamina D que necesitan tus huesos y tus músculos; con la comida sola cuesta llegar. Basta con poco: en el Reino Unido, con menos sol que en España, lo equivalente a 13 minutos de sol de verano a mediodía, tres veces por semana y en camiseta y pantalón corto, llevó a 9 de cada 10 personas a un nivel suficiente. Ese mismo sol, de más, quema, envejece la piel y sube el riesgo de cáncer de piel, y el daño empieza antes de ponerte rojo. Por eso: poco rato y a menudo.',
+    preguntas: [
+      ['¿Cuántos minutos, exactamente?', 'Depende de tu piel, de la estación y de la hora. En verano a mediodía y con piel clara, pocos minutos; con piel oscura, bastante más. La regla: menos de lo que tardas en ponerte rojo.'],
+      ['¿La crema me quita la vitamina D?', 'En la vida real, no: quien usa crema mantiene su vitamina D. Póntela cuando vayas a estar al sol más que unos minutos.'],
+      ['¿Vale tras el cristal de la ventana?', 'Para la vitamina D, no: el cristal frena casi todo el UVB. Sí deja pasar parte del UVA, que envejece la piel.'],
+      ['¿Y en invierno?', 'El sol de invierno es más débil y fabrica mucha menos vitamina D, sobre todo por la mañana y por la tarde. Sal igual, por la luz y el movimiento. Si te han visto la vitamina D baja, el suplemento lo decide tu médico.'],
+      ['Tengo la piel oscura: ¿necesito más rato?', 'Sí: con el mismo sol, la piel oscura fabrica bastante menos vitamina D. Se quema menos, pero también se quema.'],
+      ['¿Y el solárium?', 'No: sube el riesgo de melanoma, más cuanto antes empiezas, y no es la forma de tener vitamina D.'],
+      ['¿Y si entreno fuera a mediodía?', 'Esos minutos ya cuentan. Si es más rato con el índice UV alto: crema que aguante el sudor, gorra y gafas. En verano, mejor a primera o última hora, también por el calor.'],
+      ['¿Las cremas con filtros químicos alteran las hormonas?', 'En Europa cada filtro está regulado, con su límite. Si lo prefieres, las minerales (óxido de zinc o dióxido de titanio) son una buena opción. Lo que no conviene es dejar de protegerte.'],
+    ],
+    consulta: 'Consulta antes si has tenido cáncer de piel o tienes muchos lunares o alguno que cambia, si tienes una enfermedad que empeora con el sol (como el lupus) o si tomas medicación que da fotosensibilidad (algunos antibióticos, diuréticos o antiinflamatorios, la isotretinoína, el metotrexato o la amiodarona): con ella te quemas antes.',
+    fuentes: [
+      ['Rhodes y cols., J Invest Dermatol 2010', 'Sol de verano y vitamina D (120 personas)', '10.1038/jid.2009.417'],
+      ['Farrar y cols., Am J Clin Nutr 2011', 'Con el mismo sol, menos vitamina D en piel oscura', '10.3945/ajcn.111.019976'],
+      ['Holick, N Engl J Med 2007', 'Déficit de vitamina D (revisión)', '10.1056/NEJMra070553'],
+      ['Neale y cols., Br J Dermatol 2019', 'La crema solar y la vitamina D (revisión sistemática)', '10.1111/bjd.17980'],
+      ['Dennis y cols., Ann Epidemiol 2008', 'Quemaduras y melanoma a cualquier edad (metaanálisis)', '10.1016/j.annepidem.2008.04.006'],
+      ['Green y cols., J Clin Oncol 2011', 'Crema solar a diario y melanoma (ensayo, 1.621 personas)', '10.1200/JCO.2010.28.7078'],
+      ['Boniol y cols., BMJ 2012', 'Solárium y melanoma (metaanálisis)', '10.1136/bmj.e4757'],
+      ['NICE 2016', 'Recomendaciones sobre los riesgos y los beneficios del sol (guía NG34)', 'https://www.nice.org.uk/guidance/NG34/chapter/recommendations'],
+      ['EPA', 'Recomendaciones: la escala del índice UV y la regla de la sombra', 'https://www.epa.gov/sunsafety/uv-index-scale-1'],
+      ['AEMPS 2019', 'Recomendaciones para tomar el sol de forma segura (decálogo)', 'https://www.sanidad.gob.es/gabinete/notasPrensa.do?id=4610'],
+      ['AEMET', 'Recomendaciones y predicción del índice ultravioleta', 'https://www.aemet.es/es/eltiempo/prediccion/radiacionuv'],
+    ],
+  },
   // (2.º, 1/12/2026) Del capítulo de la luz al final de la tarde se queda lo que tiene base: más luz de día hace que la de la
   // noche frene menos la melatonina. Fuera: la hora exacta de la puesta de sol, los «dos osciladores», los 15 segundos de
   // luz y mirar al sol. Su recordatorio, a la hora que elige para salir, pero no después de media hora antes de que se ponga
@@ -1642,7 +1693,9 @@ export const MOMENTOS = { manana: ['Por la mañana', 'amanecer'], tarde: ['Por l
   // (8/12/2026) el de Control del estrés: cuando lo necesites
   ahora: ['Cuando lo necesites', 'viento'],
   // (9/12/2026) los de Alimentación: en cada comida, a lo largo del día y dos días a la semana
-  comidas: ['En cada comida', 'receta'], dia: ['A lo largo del día', 'agua'], semana: ['Dos días a la semana', 'calendario'] };
+  comidas: ['En cada comida', 'receta'], dia: ['A lo largo del día', 'agua'], semana: ['Dos días a la semana', 'calendario'],
+  // (9/12/2026) el sol en la piel: de día, al sol
+  sol: ['De día, al sol', 'sol'] };
 // (68) La evidencia en tres rayas
 export const RAYAS = { solida: 3, prometedora: 2, debil: 1 };
 // Los activados que llevan 5 días sin marcar (para Revisar): con al menos 5 días activado y sin pausa
@@ -1666,6 +1719,7 @@ export function sinMarcar(equipo, hoy, dias = 5, lista = PROTOCOLOS) {
 // (73) el momento del día, (72) cuánto lleva (de sus propios pasos) y (111) su cifra destacada (de sus fuentes)
 const EXTRA = {
   'luz-manana': { momento: 'manana', dura: '5-30 min', cifra: ['10 veces', 'Dentro de casa suele haber al menos diez veces menos luz que fuera, incluso nublado.', 'Brown 2022'] },
+  'sol-piel': { momento: 'sol', dura: 'Sin ponerte rojo', cifra: ['13 minutos', 'Lo equivalente a 13 minutos de sol de verano a mediodía, tres veces por semana, llevó a 9 de cada 10 personas a un nivel suficiente de vitamina D (Reino Unido).', 'Rhodes 2010'] },
   'luz-tarde': { momento: 'tarde', dura: '10-15 min', cifra: ['60-70 %', 'Con poca luz durante el día, la misma luz mueve el reloj interno un 60-70 % más.', 'Chang 2011'] },
   'horario-sueno': { momento: 'noche', dura: '7 h o más de sueño', cifra: ['20-48 %', 'En 60.977 personas con pulsera de actividad, quienes dormían a horas más regulares tenían entre un 20 y un 48 % menos riesgo de morir en los años siguientes.', 'Windred 2024'] },
   'luz-baja': { momento: 'noche', dura: '2-3 h antes de dormir', cifra: ['99 de 100', 'La luz normal de casa antes de dormir retrasó la melatonina en 99 de cada 100 personas.', 'Gooley 2011'] },
