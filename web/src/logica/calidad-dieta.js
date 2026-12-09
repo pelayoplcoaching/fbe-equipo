@@ -3,7 +3,7 @@
 // media de sus comidas principales. Solo cuenta lo que hay en el menu: no pone nota ni objetivos. Los alimentos se
 // reconocen como en «Tus alimentos» (logica/alimentos.js): por el nombre y los ingredientes de la receta, o por lo
 // escrito a mano. Funciones puras, probadas en test/nutricion-coach.test.mjs.
-import { ALIMENTOS, alimentosDeReceta } from './alimentos.js';
+import { ALIMENTOS, alimentosDeReceta } from './tus-alimentos.js';
 
 const GRUPO = Object.fromEntries(ALIMENTOS.map((a) => [a[0], a[2]]));
 const PRINCIPALES = ['comida', 'cena'];
