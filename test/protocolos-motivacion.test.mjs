@@ -75,9 +75,14 @@ check(M.PREGUNTAS_MOT.some(([q, r]) => /respiraciones rápidas/.test(q) && /perd
 check(M.CONSULTAR_MOT.length === 4 && M.CONSULTAR_MOT.some((t) => /apnea/.test(t)) && M.CONSULTAR_MOT.some((t) => /TDAH/.test(t)) && /médico/.test(M.CONSULTAR_ANIMO), 'cuándo consultar antes: la apnea, cuando cuesta siempre, la medicación, el corazón y el ánimo');
 check(M.ESCUCHAR_MOT.length === 2 && M.ESCUCHAR_MOT.every(([, , u, t]) => /youtube\.com\/watch\?v=/.test(u) && t === 'video') && M.ESCUCHAR_MOT.some(([, , u]) => /jjDj1QubAMM/.test(u)), 'para escuchar: los vídeos de Pelayo del ejercicio y el cerebro y de la cafeína');
 check(M.FUENTES_MOT.length === 29 && new Set(M.FUENTES_MOT.map(([, , f]) => f)).size === M.FUENTES_MOT.length && M.FUENTES_MOT.every(([, , f]) => fuenteOk(f)), `las ${M.FUENTES_MOT.length} fuentes de la entrada, sin repetir`);
-check(['mot-examen', 'mot-mover', 'mot-dormir', 'mot-aviso', 'mot-plan', 'mot-habito', 'mot-dichos', 'protocolo-concentracion', 'protocolo-meta-plan'].every((k) => !hayImg(k) || TROZOS[k].proporcion.join() === '16,9')
-  && ['protocolo-concentracion-movil-cerca', 'protocolo-concentracion-movil-fuera', 'protocolo-meta-si', 'protocolo-meta-entonces'].every((k) => !hayImg(k) || TROZOS[k].proporcion.join() === '1,1'),
-  'las ilustraciones que ya estén: apaisadas, y las parejas, cuadradas');
+const APAISADAS = ['mot-examen', 'mot-mover', 'mot-dormir', 'mot-aviso', 'mot-plan', 'mot-habito', 'mot-dichos', 'protocolo-concentracion', 'protocolo-concentracion-mover', 'protocolo-concentracion-prueba',
+  'protocolo-meta-plan', 'protocolo-meta-obstaculo', 'protocolo-meta-libreta'];
+const CUADRADAS = ['protocolo-concentracion-movil-cerca', 'protocolo-concentracion-movil-fuera', 'protocolo-meta-si', 'protocolo-meta-entonces'];
+check(APAISADAS.every((k) => TROZOS[k]?.proporcion.join() === '16,9' && ['240', '720', '1080'].every((a) => TROZOS[k].archivos[a]?.startsWith('imagenes/protocolos/')))
+  && CUADRADAS.every((k) => TROZOS[k]?.proporcion.join() === '1,1' && ['240', '480', '720'].every((a) => TROZOS[k].archivos[a]?.startsWith('imagenes/protocolos/'))),
+  'sus 17 ilustraciones: 13 apaisadas (a 240, 720 y 1080) y las dos parejas, cuadradas (a 240, 480 y 720)');
+const usadas = [...M.SABEMOS_MOT.map((x) => x.img), 'mot-dichos', ...[c, m].flatMap((p) => [p.img, ...Object.values(p.apoyo.pasos).flatMap((v) => (Array.isArray(v) ? v.map(([id]) => id) : [v]))])];
+check(usadas.length === 17 && new Set(usadas).size === 17 && usadas.every((k) => APAISADAS.includes(k) || CUADRADAS.includes(k)), 'y cada una, en su sitio: las seis tarjetas, los dichos y las cinco de cada protocolo');
 // lo que se lee en la app (las citas de las fuentes, con sus autores, aparte)
 const textos = (p) => [p.titulo, p.corto, p.frase, p.selloPor, p.pasos, p.porque, p.preguntas, p.consulta, p.recordatorio, p.apoyo];
 const visible = JSON.stringify([M.ENTRADA_MOT, M.APRENDER, M.SABEMOS_MOT.map((x) => [x.titulo, x.texto]), M.DICHOS_MOT.map(([t, , pq]) => [t, pq]), M.PREGUNTAS_MOT, M.CONSULTAR_MOT, M.CONSULTAR_ANIMO,

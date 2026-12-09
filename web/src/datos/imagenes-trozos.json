@@ -2873,5 +2873,209 @@
       "1080": "imagenes/protocolos/protocolo-sol-cristal-1080.827fadaf.webp"
     },
     "color": "#594463"
+  },
+  "mot-aviso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-aviso-240.452dd8b3.webp",
+      "720": "imagenes/protocolos/mot-aviso-720.4772d82e.webp",
+      "1080": "imagenes/protocolos/mot-aviso-1080.43b62807.webp"
+    },
+    "color": "#382568"
+  },
+  "mot-dormir": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-dormir-240.7f8258b4.webp",
+      "720": "imagenes/protocolos/mot-dormir-720.9fac592a.webp",
+      "1080": "imagenes/protocolos/mot-dormir-1080.57796de9.webp"
+    },
+    "color": "#2a1b5f"
+  },
+  "mot-mover": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-mover-240.67156529.webp",
+      "720": "imagenes/protocolos/mot-mover-720.c19821c3.webp",
+      "1080": "imagenes/protocolos/mot-mover-1080.b125135b.webp"
+    },
+    "color": "#625b81"
+  },
+  "mot-examen": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-examen-240.bb8f8cc5.webp",
+      "720": "imagenes/protocolos/mot-examen-720.7263662a.webp",
+      "1080": "imagenes/protocolos/mot-examen-1080.9967e877.webp"
+    },
+    "color": "#4d3b7d"
+  },
+  "mot-plan": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-plan-240.73ca9a03.webp",
+      "720": "imagenes/protocolos/mot-plan-720.dab33209.webp",
+      "1080": "imagenes/protocolos/mot-plan-1080.08368ce8.webp"
+    },
+    "color": "#47326e"
+  },
+  "mot-habito": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-habito-240.b116dfa5.webp",
+      "720": "imagenes/protocolos/mot-habito-720.d01ff7e7.webp",
+      "1080": "imagenes/protocolos/mot-habito-1080.e31bad92.webp"
+    },
+    "color": "#463377"
+  },
+  "mot-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-dichos-240.dad0a1c4.webp",
+      "720": "imagenes/protocolos/mot-dichos-720.d9b2e42c.webp",
+      "1080": "imagenes/protocolos/mot-dichos-1080.a2e0691f.webp"
+    },
+    "color": "#3d266d"
+  },
+  "protocolo-concentracion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-240.e7be3c56.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-720.cf147e6a.webp",
+      "1080": "imagenes/protocolos/protocolo-concentracion-1080.ee969457.webp"
+    },
+    "color": "#382262"
+  },
+  "protocolo-concentracion-movil-cerca": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-movil-cerca-240.881f36d9.webp",
+      "480": "imagenes/protocolos/protocolo-concentracion-movil-cerca-480.305463d3.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-movil-cerca-720.78627ef7.webp"
+    },
+    "color": "#4e347d"
+  },
+  "protocolo-concentracion-movil-fuera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-movil-fuera-240.f1c13e0d.webp",
+      "480": "imagenes/protocolos/protocolo-concentracion-movil-fuera-480.af6b3624.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-movil-fuera-720.c4562698.webp"
+    },
+    "color": "#4b3174"
+  },
+  "protocolo-concentracion-mover": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-mover-240.29e26da5.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-mover-720.f6e0fd4f.webp",
+      "1080": "imagenes/protocolos/protocolo-concentracion-mover-1080.433586bd.webp"
+    },
+    "color": "#50386a"
+  },
+  "protocolo-concentracion-prueba": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-prueba-240.cc2789cd.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-prueba-720.addcd8bb.webp",
+      "1080": "imagenes/protocolos/protocolo-concentracion-prueba-1080.ea2409dc.webp"
+    },
+    "color": "#513375"
+  },
+  "protocolo-meta-plan": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-plan-240.732e79ce.webp",
+      "720": "imagenes/protocolos/protocolo-meta-plan-720.06dca1c2.webp",
+      "1080": "imagenes/protocolos/protocolo-meta-plan-1080.e53b36ad.webp"
+    },
+    "color": "#6b437f"
+  },
+  "protocolo-meta-obstaculo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-obstaculo-240.3f9e783e.webp",
+      "720": "imagenes/protocolos/protocolo-meta-obstaculo-720.1d4c397c.webp",
+      "1080": "imagenes/protocolos/protocolo-meta-obstaculo-1080.9ea57735.webp"
+    },
+    "color": "#46255d"
+  },
+  "protocolo-meta-si": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-si-240.c3ccfd93.webp",
+      "480": "imagenes/protocolos/protocolo-meta-si-480.82621fb4.webp",
+      "720": "imagenes/protocolos/protocolo-meta-si-720.8f621e2a.webp"
+    },
+    "color": "#4a285f"
+  },
+  "protocolo-meta-entonces": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-entonces-240.37208153.webp",
+      "480": "imagenes/protocolos/protocolo-meta-entonces-480.876de5be.webp",
+      "720": "imagenes/protocolos/protocolo-meta-entonces-720.9c251150.webp"
+    },
+    "color": "#512a5e"
+  },
+  "protocolo-meta-libreta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-libreta-240.9c3118df.webp",
+      "720": "imagenes/protocolos/protocolo-meta-libreta-720.288cbb7d.webp",
+      "1080": "imagenes/protocolos/protocolo-meta-libreta-1080.5e86c00b.webp"
+    },
+    "color": "#603c6d"
   }
 }

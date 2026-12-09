@@ -740,6 +740,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
       '(9/12) Motivación y concentración: cómo se aprende algo difícil (cinco pasos), sus dos protocolos, lo que sabemos (seis), diez dichos, siete preguntas, cuándo consultar antes (con el 024), dos vídeos y 29 fuentes');
     check(/No compensa/.test(await mot.locator('.mot-dicho', { hasText: 'nicotina' }).textContent()) && /Sin pruebas claras/.test(await mot.locator('.mot-dicho', { hasText: 'binaurales' }).textContent()),
       'la nicotina: «No compensa»; los sonidos binaurales: «Sin pruebas claras»');
+    check(await mot.locator('.mot-sabe img').count() === 6 && await mot.locator('.mot-bloque .mov-consejo-img img').count() === 1 && await mot.locator('.prot-tarjeta[data-protocolo] img').count() === 2,
+      '(9/12) sus ilustraciones: las seis de lo que sabemos, la de lo que se dice y las portadas de sus dos protocolos');
     await revisar('la entrada de Motivación y concentración');
     await p.emulateMedia({ colorScheme: 'dark' });
     await p.waitForTimeout(300);
@@ -751,6 +753,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/Evidencia prometedora/.test(await fichaC.locator('.prot-sello').textContent()) && await fichaC.locator('.prot-pasos > li').count() === 5 && await fichaC.locator('.prot-duda').count() === 8
       && /Cuando trabajas o estudias/.test(await fichaC.locator('.prot-chips-ficha .prot-chip-momento').textContent()) && await fichaC.locator('.prot-fuentes > li').count() === 7,
       '(9/12) el 28, «Un bloque de concentración» (desde su paso de la entrada): prometedora, cuando trabajas o estudias, 5 pasos, 8 preguntas y 7 fuentes');
+    check(await fichaC.locator('.prot-portada img').count() === 1 && await fichaC.locator('.prot-pasos .prot-par img').count() === 2 && await fichaC.locator('.prot-pasos .prot-apoyo img').count() === 2,
+      'sus ilustraciones: la portada, la pareja del móvil (a mano y fuera), moverte antes y ponerte a prueba');
     await revisar('la ficha del bloque de concentración');
     await fichaC.getByRole('button', { name: 'Volver', exact: true }).click();
     await mot.waitFor();
@@ -761,6 +765,8 @@ export async function probarProtocolos({ navegador, check, base = 'http://localh
     check(/Evidencia sólida/.test(await fichaM.locator('.prot-sello').textContent()) && /Una vez a la semana/.test(await fichaM.locator('.prot-chips-ficha .prot-chip-momento').textContent())
       && await planM.locator('textarea').count() === 4 && await planM.getByRole('button', { name: 'Guardar' }).isDisabled(),
       '(9/12) el 29, «Meta, obstáculo y plan»: sólida, una vez a la semana, y sus cuatro huecos para escribirlo (sin nada escrito, no se guarda)');
+    check(await fichaM.locator('.prot-portada img').count() === 1 && await fichaM.locator('.prot-pasos .prot-par img').count() === 2 && await fichaM.locator('.prot-pasos .prot-apoyo img').count() === 2,
+      'sus ilustraciones: la portada, lo que te frena, la pareja (si pasa esto, haré esto) y la libreta');
     await planM.getByLabel('Tu deseo').fill('No saltarme ningún entrenamiento este mes');
     await planM.getByLabel('Tu plan: si pasa esto, haré esto').fill('Si llego sin ganas, me cambio y hago el calentamiento');
     await planM.getByRole('button', { name: 'Guardar' }).click();
