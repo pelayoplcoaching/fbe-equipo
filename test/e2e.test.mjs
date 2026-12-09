@@ -7579,15 +7579,6 @@ if (parte('nutrición en FBE Esencial (v0.309)')) try {
   console.log('  ✗ nutrición en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
-// (9/12/2026, v0.309) nutrición en FBE Esencial: la pausa de dieta, «Días de más», «Tus alimentos» y «Proponme la semana»
-if (parte('nutrición en FBE Esencial (v0.309)')) try {
-  const { probarNutricionEsencial } = await import('./e2e-nutricion-esencial.mjs');
-  await probarNutricionEsencial({ navegador, check });
-} catch (e) {
-  fallos++;
-  console.log('  ✗ nutrición en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
-}
-cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
