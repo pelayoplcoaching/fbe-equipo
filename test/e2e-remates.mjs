@@ -16,7 +16,7 @@ export async function probarRemates({ navegador, check, base = 'http://localhost
     await p.getByRole('button', { name: quien }).first().click();
     await p.locator('nav.tabs').waitFor({ timeout: 30000 });
     await p.waitForTimeout(800);
-    for (let i = 0; i < 6; i++) { const d = p.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
+    for (let i = 0; i < 6; i++) { const d = p.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click({ timeout: 4000 }).catch(() => {}); else await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
     return { ctx, p, errores };
   };
   const hasta = async (p, fn, ms = 6000) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await fn().catch(() => false)) return true; await p.waitForTimeout(100); } return !!(await fn().catch(() => false)); };
@@ -77,7 +77,7 @@ export async function probarRemates({ navegador, check, base = 'http://localhost
     await p.getByRole('button', { name: /Ana López/ }).first().click();
     await p.locator('nav.tabs').waitFor({ timeout: 30000 });
     await p.waitForTimeout(1200);
-    for (let i = 0; i < 6; i++) { const d = p.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click(); else await p.keyboard.press('Escape'); await p.waitForTimeout(200); }
+    for (let i = 0; i < 6; i++) { const d = p.locator('[role=dialog]').last(); if (!(await d.isVisible().catch(() => false))) break; const b = d.getByRole('button', { name: /^(Entendido|Cerrar|Ahora no)$/ }).first(); if (await b.isVisible().catch(() => false)) await b.click({ timeout: 4000 }).catch(() => {}); else await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
     const rota = p.locator('.reserva .av-rota');
     check(await hasta(p, async () => await rota.count() === 1) && /Esta parte no se ha podido pintar/.test(await rota.textContent()) && await p.locator('.tu-dia').count() === 0,
       '(777) si «Tu día» no se puede pintar, lo dice en su sitio, con «Reintentar»');
