@@ -328,7 +328,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   const [ocupado, una] = useUnaVez();
   const entradas = menu.datos || [];
   // (tanda 2) ¿hay algo en el menú que convenga dejar hecho de una vez? Y el nombre para la hoja en papel (el suyo)
-  const hayTaper = tardeDeTaper(entradas, recetario.recetas).length > 0;
+  const hayTaper = tardeDeTaper(entradas, [...recetario.recetas, ...(recetario.equipo || [])]).length > 0;
   const nombrePapel = esCoach ? '' : (yo?.nombre || '');
   const porDia = menuPorDia(entradas, lunes);
   const delDia = porDia[dia] || {};

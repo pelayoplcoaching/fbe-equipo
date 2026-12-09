@@ -26,5 +26,6 @@ export async function rechazarPausa(b, atletaId, hoy) {
 export async function terminarPausa(b, atletaId, estado, ayer) {
   const A = await import('./api-arbol.js');
   if (!esPausa(estado)) return false;
-  return A.guardarArbol(b, atletaId, CLAVE_PAUSA, ayer < estado.desde ? null : { desde: estado.desde, hasta: ayer });
+  // (terminada el mismo dia que la empezo: no ha llegado a hacerla; queda como «Ahora no», y se vuelve a ofrecer a las 4 semanas)
+  return A.guardarArbol(b, atletaId, CLAVE_PAUSA, ayer < estado.desde ? { no: estado.desde } : { desde: estado.desde, hasta: ayer });
 }

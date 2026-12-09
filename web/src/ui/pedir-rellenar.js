@@ -4,3 +4,5 @@ const PIDE_RELLENAR = 'fbe-abrir-rellenar';
 export const pedirRellenar = () => { try { sessionStorage.setItem(PIDE_RELLENAR, '1'); } catch { /* sin almacenamiento */ } };
 // (se consume al leerla: la hoja se abre una vez)
 export const hayPeticionDeRellenar = () => { try { if (!sessionStorage.getItem(PIDE_RELLENAR)) return false; sessionStorage.removeItem(PIDE_RELLENAR); return true; } catch { return false; } };
+// (sin consumirla: para que Comidas se ponga en «Tu semana», que es donde se abre)
+export const pendienteDeRellenar = () => { try { return !!sessionStorage.getItem(PIDE_RELLENAR); } catch { return false; } };

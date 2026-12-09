@@ -31,7 +31,7 @@ export function PausaDieta({ r, alCambiar = null }) {
   if (enPausa(estado, hoy)) {
     const c = cifrasPausa(plan), quedan = diasDePausa(estado, hoy);
     return (
-      <section class="nota-coach vid-dias-mas nut-pausa" aria-label="Pausa de dieta" data-pausa="activa">
+      <section class="nota-coach vid-dias-mas nut-pausa" aria-label="Pausa de dieta" data-pausa-dieta="activa">
         <div class="pila-s">
           <span class="peq">{textoPausa({ ...plan, pausa: c }, fmtConDia(estado.hasta))} <span class="terciario">{quedan === 1 ? 'Hoy es el último día.' : `Te quedan ${quedan} días.`}</span></span>
           <span class="fila-envolver"><button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => hacer((m) => m.terminarPausa(backend, atleta.id, estado, sumarDias(hoy, -1)), 'Pausa terminada: vuelves a tu plan.')}>Terminarla ya</button></span>
@@ -42,9 +42,9 @@ export function PausaDieta({ r, alCambiar = null }) {
   if (!ofrecerPausa({ plan, planes: r?.planes || [], estado, hoy, tca: d.datos.tca })) return null;
   const c = cifrasPausa(plan);
   return (
-    <section class="nota-coach vid-dias-mas nut-pausa" aria-label="Pausa de dieta" data-pausa="">
+    <section class="nota-coach vid-dias-mas nut-pausa" aria-label="Pausa de dieta" data-pausa-dieta="">
       <div class="pila-s">
-        <Arte id="esencial-pausa" />
+        <Arte id="esencial-nutri-pausa" />
         <span class="peq">{OFERTA_PAUSA}</span>
         <span class="mini secundario num nut-pausa-cifras">Serían {fmtKcal(c.kcal)} kcal al día durante dos semanas, en lugar de {fmtKcal(plan.kcal)}.</span>
         <div class="fila-envolver" role="group" aria-label="Pausa de dieta">

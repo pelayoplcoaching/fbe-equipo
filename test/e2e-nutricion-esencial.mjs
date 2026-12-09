@@ -105,7 +105,7 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
     await dentro(p);
     console.log('  La pausa de dieta');
     const det = await abrirNutricion(p);
-    const pausa = p.locator('[data-pausa]');
+    const pausa = p.locator('[data-pausa-dieta]');
     const sale = await pausa.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
     const tOferta = sale ? limpio(await pausa.textContent()) : '';
     check(sale && pre.planes === 2 && /Serían 2040 kcal al día durante dos semanas, en lugar de 1690\./.test(tOferta) && /Hacer la pausa/.test(tOferta) && /Ahora no/.test(tOferta),
@@ -114,19 +114,23 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
     await pausa.scrollIntoViewIfNeeded();
     await revisar(p, 'pausa-oferta');
     await pausa.getByRole('button', { name: 'Hacer la pausa', exact: true }).click();
-    const activa = await hasta(p, async () => (await p.locator('[data-pausa="activa"]').count()) === 1, 15000);
-    const tActiva = activa ? limpio(await p.locator('[data-pausa="activa"]').textContent()) : '';
+    const activa = await hasta(p, async () => (await p.locator('[data-pausa-dieta="activa"]').count()) === 1, 15000);
+    const tActiva = activa ? limpio(await p.locator('[data-pausa-dieta="activa"]').textContent()) : '';
     check(activa && /^Pausa de dieta hasta el .+: 2040 kcal al día\. Después vuelves a tus 1690\. Te quedan 14 días\./.test(tActiva) && /Terminarla ya/.test(tActiva),
       `«Hacer la pausa»: lo dice con sus cifras y hasta cuándo (${tActiva.slice(0, 110)})`);
-    check(await hasta(p, async () => /2040/.test(limpio(await det.textContent()).replace(/Pausa de dieta.*$/, ''))), 'y «Nutrición de hoy» pasa a su mantenimiento: 2040 kcal');
+    const tarjeta = p.locator('button.nutricion-hoy').first();
+    check(await hasta(p, async () => /de 2040 kcal/.test(await tarjeta.getAttribute('aria-label'))), `y «Nutrición de hoy» pasa a su mantenimiento («${await tarjeta.getAttribute('aria-label')}»)`);
+    const anchos = await p.evaluate(() => [...document.querySelectorAll('[data-pausa-dieta] > div, [data-dias-mas] > div')].map((el) => Math.round(el.getBoundingClientRect().width)));
+    check(anchos.length === 2 && anchos.every((w) => w > 250), `las dos tarjetas, a todo el ancho de la nota (${anchos.join(' y ')} px)`);
+    await hasta(p, async () => !!(await arbol(p, 'comida:pausa')), 6000);
     const guardado = await arbol(p, 'comida:pausa');
     check(!!guardado && /^\d{4}-\d\d-\d\d$/.test(guardado.desde || '') && /^\d{4}-\d\d-\d\d$/.test(guardado.hasta || '') && !guardado.no, `guardada en el árbol, con sus fechas (${JSON.stringify(guardado)})`);
-    await p.locator('[data-pausa="activa"]').scrollIntoViewIfNeeded();
+    await p.locator('[data-pausa-dieta="activa"]').scrollIntoViewIfNeeded();
     await revisar(p, 'pausa-activa');
     // en Comidas, las recetas del equipo se ajustan a las kcal de la pausa
-    await p.locator('[data-pausa="activa"]').getByRole('button', { name: 'Terminarla ya', exact: true }).click();
-    const fuera = await hasta(p, async () => (await p.locator('[data-pausa]').count()) === 0, 15000);
-    check(fuera && await hasta(p, async () => /1690/.test(limpio(await det.textContent())) && !/2040/.test(limpio(await det.textContent()))), '«Terminarla ya»: vuelve a sus 1690 kcal y la pausa no se vuelve a ofrecer (la cuenta empieza de nuevo)');
+    await p.locator('[data-pausa-dieta="activa"]').getByRole('button', { name: 'Terminarla ya', exact: true }).click();
+    const fuera = await hasta(p, async () => (await p.locator('[data-pausa-dieta]').count()) === 0, 15000);
+    check(fuera && await hasta(p, async () => /de 1690 kcal/.test(await tarjeta.getAttribute('aria-label'))), '«Terminarla ya»: vuelve a sus 1690 kcal y la pausa no se vuelve a ofrecer (la cuenta empieza de nuevo)');
   } catch (e) {
     check(false, `Nutrición en FBE Esencial (la pausa): ${e.message.split('\n')[0]}`);
   } finally { await ctx.close(); }
@@ -162,6 +166,7 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
     await revisar(p, 'alimentos');
     await hoja.getByRole('button', { name: 'Guardar', exact: true }).click();
     await hoja.waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+    await hasta(p, async () => !!(await arbol(p, 'comida:alimentos')), 6000);
     const elegido = await arbol(p, 'comida:alimentos');
     check(elegido?.si?.join() === 'salmon,pollo' && elegido?.no?.join() === 'lentejas', `guardado en el árbol (${JSON.stringify(elegido)})`);
     check(await hasta(p, async () => (await tarjetas.count()) < total && !/Lentejas/.test(await nombres())), `y el recetario deja de enseñar lo que no come (${total} → ${await tarjetas.count()})`);
@@ -169,6 +174,10 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
 
     console.log('  Proponme la semana');
     await irASeccion(p, 'Hoy');
+    // («Tu menú de hoy» puede venir recogido)
+    const plegado = p.locator('details[data-plegable="menu"]');
+    await plegado.waitFor({ timeout: 15000 }).catch(() => {});
+    if (await plegado.count() && !(await plegado.evaluate((d) => d.open))) await plegado.locator('summary').first().click();
     const prop = p.locator('[data-proponme]').first();
     const hayProp = await prop.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
     check(hayProp, 'en Hoy, sin menú y sin recetas puestas: «Proponme la semana»');
@@ -189,12 +198,16 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
       const n = Number(((await apuntar.textContent()) || '').replace(/\D/g, ''));
       await apuntar.click();
       await rell.waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
-      const enMenu = await p.evaluate((k) => {
+      const cerrada = await rell.waitFor({ state: 'detached', timeout: 5000 }).then(() => true).catch(() => false);
+      const contar = () => p.evaluate((k) => {
         const d = JSON.parse(localStorage.getItem(k) || '{}');
         const a = (d.atletas || []).find((x) => /Carmen/.test(x.nombre));
         return (d.menu_comidas || []).filter((x) => x.atleta_id === a.id).length;
       }, CLAVE);
-      check(n > 3 && enMenu === n, `«Apuntar ${n} comidas»: en su menú de la semana (${enMenu})`);
+      await hasta(p, async () => (await contar()) === n, 8000);
+      const enMenu = await contar();
+      const enPantalla = await p.locator('.menu-semana .entrada-menu').count();
+      check(n > 3 && cerrada && enMenu === n && enPantalla > 0, `«Apuntar ${n} comidas»: en su menú de la semana (${enMenu} guardadas; hoy, ${enPantalla} a la vista)`);
       await revisar(p, 'menu');
     }
   } catch (e) {

@@ -47,7 +47,7 @@ export function ContestarPlato({ e, atletaId }) {
       </div>
       <form class="compra-anadir" onSubmit={(ev) => { ev.preventDefault(); enviar(texto); }}>
         <label class="sr" for={`plato-r-${e.id}`}>O escríbele tú</label>
-        <input id={`plato-r-${e.id}`} type="text" maxLength={LARGO_RESPUESTA_PLATO} autocomplete="off" enterkeyhint="send" placeholder="O escríbele tú…" value={texto} onInput={(ev) => setTexto(ev.currentTarget.value)} />
+        <input id={`plato-r-${e.id}`} class="entrada" type="text" maxLength={LARGO_RESPUESTA_PLATO} autocomplete="off" enterkeyhint="send" placeholder="O escríbele tú…" value={texto} onInput={(ev) => setTexto(ev.currentTarget.value)} />
         <button type="submit" class="btn" disabled={ocupado || !texto.trim()}><Icono n="enviar" /> Enviar</button>
       </form>
       {enviado ? <p class="mini secundario" data-plato-enviado="" role="status">Le ha llegado por el chat: «{enviado}»</p> : <p class="mini terciario">Le llega por el chat, diciendo de qué plato hablas.</p>}

@@ -61,7 +61,10 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
   );
   // (079) en Hoy, sin nada en el menú: solo los dos accesos (la foto de lo que come ya le vale de apunte)
   if (compacto && !deHoy.length) {
-    return <section class="seccion seccion-platos-hoy" aria-labelledby="platos-hoy-t"><div class="seccion-cab"><h2 id="platos-hoy-t">Lo que comes hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>{platos}</section>;
+    return <section class="seccion seccion-platos-hoy" aria-labelledby="platos-hoy-t"><div class="seccion-cab"><h2 id="platos-hoy-t">Lo que comes hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>
+      {/* (9/12/2026, tanda 4) quien va por su cuenta y no tiene recetas puestas: la app le propone la semana */}
+      {proponer && <button type="button" class="btn" data-proponme="" onClick={() => { pedirRellenar(); irA('comidas'); }}><Icono n="receta" /> Proponme la semana</button>}
+      {platos}</section>;
   }
   const t = totalesDia(deHoy);
   const obj = objetivoDelDia(planVigente(planes.datos || [], hoy), true);

@@ -143,7 +143,10 @@ export async function probarNutricionCompra({ navegador, check, base = 'http://l
     await revisar(p, 'lista-llena');
 
     console.log('  Tu tarde de táper');
+    // (con toda la semana: lo que conviene dejar hecho depende de los días que entren)
+    for (let i = await h.locator('[data-dia][aria-pressed="false"]').count(); i > 0; i--) await h.locator('[data-dia][aria-pressed="false"]').first().click();
     const bTaper = h.locator('[data-compra-taper]');
+    await bTaper.waitFor({ timeout: 5000 }).catch(() => {});
     if (await bTaper.count()) {
       await bTaper.click();
       const ht = p.getByRole('dialog', { name: 'Tu tarde de táper' });
@@ -228,7 +231,7 @@ export async function probarNutricionCompra({ navegador, check, base = 'http://l
       await hr.getByRole('button', { name: 'Cerrar', exact: true }).first().click();
       await hr.waitFor({ state: 'detached' }).catch(() => {});
     }
-    await p.getByRole('tab', { name: /Menú/ }).click();
+    await p.getByRole('tab', { name: 'Tu semana' }).click();
     const h = await abrirLista(p);
     await h.locator('[data-compra-tengo] summary').click();
     await h.locator('[data-tengo]').first().waitFor();

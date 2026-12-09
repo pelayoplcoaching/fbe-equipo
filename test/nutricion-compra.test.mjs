@@ -83,6 +83,10 @@ console.log('\nTu tarde de táper');
   const E2 = (fecha, toma, id) => ({ id: `s${fecha}${toma}`, fecha, toma, receta_id: id, texto: id, raciones: 1, orden: 1 });
   const rep = tardeDeTaper([E2('2026-12-14', 'comida', 'arroz'), E2('2026-12-15', 'comida', 'arroz'), E2('2026-12-14', 'cena', 'guiso'), E2('2026-12-16', 'cena', 'guiso'), E2('2026-12-17', 'cena', 'una')], SUYAS);
   check(rep.map((x) => `${x.id}:${x.tipo}`).join() === 'guiso:repite,arroz:repite' && porQueTaper(rep[0]) === 'La repites' && rep[1].minutos === null, 'de las que no dicen nada (las que pone el coach), las que se repiten (la que no dice su tiempo, al final)');
+  const desayuno = tardeDeTaper([E2('2026-12-14', 'desayuno', 'arroz'), E2('2026-12-15', 'desayuno', 'arroz'), E2('2026-12-16', 'merienda', 'arroz')], SUYAS);
+  check(desayuno.length === 0, 'un desayuno o una merienda que se repite no entra: se hace en el momento');
+  const dosVeces = tardeDeTaper([E2('2026-12-14', 'comida', 'guiso'), E2('2026-12-16', 'cena', 'guiso')], [SUYAS[0], { ...SUYAS[0], libro: { batch: 'Sí (6 raciones)' } }]);
+  check(dosVeces.length === 1 && dosVeces[0].tipo === 'varios' && porQueTaper(dosVeces[0]) === 'Para varios días (6 raciones)', 'si la receta viene dos veces (la del atleta y la del equipo), manda la que trae lo que dice el recetario');
   check(tardeDeTaper(ENT, R, { casa: 3 }).find((x) => x.id === 'curry').raciones === 6 && tardeDeTaper([], R).length === 0 && tardeDeTaper([E('2026-12-14', 'merienda', null, { texto: 'Fruta' })], R).length === 0,
     'con los de casa, sus raciones cuentan; sin recetas en el menú, nada');
 }

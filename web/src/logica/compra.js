@@ -101,7 +101,9 @@ export function textoPendiente({ comprar = [], mano = [] } = {}, tachados = []) 
 // se empieza por lo que mas tarda y, mientras se hace, se prepara lo demas.
 // [{ id, receta, nombre, veces, raciones, dias: [fechas], tomas, tipo: 'varios' | 'parte' | 'repite', nota, tiempo, minutos }]
 export function tardeDeTaper(entradas = [], recetas = [], { casa = 1 } = {}) {
-  const R = Object.fromEntries(recetas.map((r) => [r.id, r]));
+  // (la misma receta puede venir dos veces: la del atleta, sin lo que dice el recetario, y la del equipo, con ello: manda la que lo trae)
+  const R = {};
+  for (const r of recetas) if (!R[r.id] || (r.libro && !R[r.id].libro)) R[r.id] = r;
   const otros = limpiarCasa(casa) - 1;
   const g = new Map();
   for (const e of entradas) {
@@ -120,7 +122,8 @@ export function tardeDeTaper(entradas = [], recetas = [], { casa = 1 } = {}) {
     const parte = /^Se adelanta en parte/.test(textoBatch(r));
     // (la que el recetario dice que no es para varios dias no entra aunque se repita: se hace en el momento)
     const dice = r.libro && typeof r.libro === 'object' && String(r.libro.batch || '').trim() !== '';
-    const tipo = esParaVariosDias(r) ? 'varios' : parte ? 'parte' : !dice && x.veces >= 2 ? 'repite' : null;
+    // (de las que no dicen nada, las que se repiten en comida o cena: un desayuno que se repite se hace en el momento)
+    const tipo = esParaVariosDias(r) ? 'varios' : parte ? 'parte' : !dice && x.veces >= 2 && x.tomas.some((t) => TOMAS_CASA.includes(t)) ? 'repite' : null;
     if (!tipo) continue;
     const m = r.minutos == null || !Number.isFinite(Number(r.minutos)) ? null : Number(r.minutos);
     out.push({ ...x, dias: [...x.dias].sort(), tomas: ordenarTomas(x.tomas), raciones: Math.round(x.raciones * 100) / 100, tipo, nota: textoBatch(r), tiempo: textoTiempo(r), minutos: m });

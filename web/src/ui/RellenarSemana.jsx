@@ -69,7 +69,7 @@ export function HojaRellenar({ atletaId, lunes, entradas = [], recetario: suyo, 
   return (
     <Hoja titulo="Rellenar la semana" alCerrar={alCerrar}>
       {/* (tanda 4) la propuesta con el recetario del equipo lleva su ilustración (llega aparte; sin ella, nada); si no, la de siempre */}
-      {conEquipo && !esCoach ? <Arte id="esencial-nutri-menu" /> : <Imagen id="rellenar-semana" clase="franja-ilu franja-hoja franja-rellenar" tamanos="(min-width: 640px) 560px, 92vw" />}
+      {conEquipo && !esCoach ? <div><Arte id="esencial-nutri-menu" /></div> : <Imagen id="rellenar-semana" clase="franja-ilu franja-hoja franja-rellenar" tamanos="(min-width: 640px) 560px, 92vw" />}
       <p class="peq secundario" style={{ margin: 0 }}>Semana del {rangoSemana(lunes)}. Te propongo lo que falta con {conEquipo ? `recetas del recetario del equipo, ajustadas a ${esCoach ? 'sus' : 'tus'} calorías` : `las recetas ${esCoach ? 'de su recetario' : 'de tu recetario'}`}; lo que ya está apuntado se queda como está.</p>
       {conEquipo && !esCoach && (
         <button type="button" class="btn-texto no-como-btn" data-tus-alimentos="" onClick={() => setEditaAlimentos(true)}>

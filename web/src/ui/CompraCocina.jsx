@@ -7,7 +7,7 @@
 // guarda en su movil; el coach, que mira la lista de otro, no lo ve ni lo cambia.
 import { useRef, useState } from 'preact/hooks';
 import { useApp, Hoja, Icono, Paso, usePreferencia, copiar } from './comunes.jsx';
-import { porSecciones, lineaCompra, textoMacros } from '../logica/comidas.js';
+import { porSecciones, lineaCompra } from '../logica/comidas.js';
 import { hoyISO, desdeISO, fmtConDia, rangoSemana } from '../logica/fechas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
 import { num } from '../logica/calculos.js';
@@ -59,7 +59,7 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerr
       if (e?.name !== 'AbortError') aviso((await copiar(texto())) ? 'Lista copiada: pégala donde quieras' : 'No se ha podido compartir');
     }
   };
-  const paraTaper = tardeDeTaper(deLosDias(entradas, dias), recetario.recetas, { casa });
+  const paraTaper = tardeDeTaper(deLosDias(entradas, dias), [...recetario.recetas, ...(recetario.equipo || [])], { casa });
   const quedan = textoPendiente(lista, tachados);
   const vacia = !lista.items.length && !lista.libres.length && !mano.length;
   let n = 0;
@@ -125,7 +125,7 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerr
               )}
               <form class="compra-anadir" onSubmit={anadir}>
                 <label class="sr" for="compra-nuevo">{'Añadir algo más a la lista'}</label>
-                <input id="compra-nuevo" type="text" maxLength={LARGO_MANO * 4} autocomplete="off" enterkeyhint="done" placeholder={'Añadir algo más: café, papel de cocina…'} value={nuevo} onInput={(ev) => setNuevo(ev.currentTarget.value)} />
+                <input id="compra-nuevo" class="entrada" type="text" maxLength={LARGO_MANO * 4} autocomplete="off" enterkeyhint="done" placeholder={'Añadir algo más: café, papel de cocina…'} value={nuevo} onInput={(ev) => setNuevo(ev.currentTarget.value)} />
                 <button type="submit" class="btn" disabled={!nuevo.trim()}><Icono n="mas" /> {'Añadir'}</button>
               </form>
             </div>
@@ -164,7 +164,7 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerr
 
 // «Tu tarde de taper»: lo que conviene dejar hecho de una vez con el menu de esos dias, de lo que mas tarda a lo que menos
 export function HojaTaper({ entradas, recetario, lunes, casa = 1, esCoach = false, alCerrar }) {
-  const lista = tardeDeTaper(entradas, recetario.recetas, { casa: esCoach ? 1 : casa });
+  const lista = tardeDeTaper(entradas, [...recetario.recetas, ...(recetario.equipo || [])], { casa: esCoach ? 1 : casa });
   const [hechas, setHechas] = usePreferencia(`fbe-taper-${lunes}`, []);
   const alternar = (id) => setHechas(hechas.includes(id) ? hechas.filter((x) => x !== id) : [...hechas, id]);
   return (
@@ -233,7 +233,7 @@ export function HojaMenuPapel({ entradas, recetario, lunes, planes = [], nombre 
             <tbody>
               {dias.map((d) => (
                 <tr key={d.fecha}>
-                  <th scope="row">{fmtConDia(d.fecha)}{d.total.conDatos > 0 && <span class="mini num menu-papel-total">{textoMacros(d.total, true)}</span>}</th>
+                  <th scope="row">{fmtConDia(d.fecha)}{d.total.conDatos > 0 && <span class="mini num menu-papel-total">{fmtKcal(d.total.kcal)} kcal · P {num(d.total.proteina_g, 0)} g</span>}</th>
                   <td>{d.tomas.map((t) => <p key={t.toma}><strong>{t.nombre}:</strong> {t.lineas.join(' + ')}</p>)}</td>
                 </tr>
               ))}

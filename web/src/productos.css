@@ -113,4 +113,6 @@
 }
 /* la pausa de dieta, en su tarjeta: la cifra de las dos semanas, en su linea */
 .nut-pausa-cifras:not(#n) { display: block; }
+/* (9/12/2026) las tarjetas de «Dias de mas» y de la pausa van sin icono: su contenido ocupa las dos columnas de la nota (si no, se quedaba en la del icono, de 22 px) */
+.vid-dias-mas:not(#n) > div { grid-column: 1 / -1; min-width: 0; }
 

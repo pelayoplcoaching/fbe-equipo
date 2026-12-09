@@ -323,7 +323,7 @@ function Cuestionario({ datos, conSalud, pesoKg, actual, alCerrar, alGuardar }) 
             {/* (9/12/2026, tanda 4; R7) lo que le gusta y lo que no come: para su propuesta de menú y para el recetario */}
             <div class="campo" data-nm-alimentos=""><span class="etq">Lo que te gusta y lo que no comes <span class="terciario">(opcional)</span></span>
               <span class="ayuda">Con esto la app te propone el menú: delante lo que te gusta, y nunca lo que no comes. Lo puedes cambiar cuando quieras en Comidas.{textoAlimentos({ si: d.alimentosSi, no: d.alimentosNo }) ? ` Llevas ${textoAlimentos({ si: d.alimentosSi, no: d.alimentosNo })}.` : ''}</span>
-              {verAlimentos && <Arte id="esencial-nutri-alimentos" />}
+              {verAlimentos && <div><Arte id="esencial-nutri-alimentos" /></div>}
               {verAlimentos
                 ? <><SelectorAlimentos valor={{ si: d.alimentosSi, no: d.alimentosNo }} alCambiar={(x) => cambiar({ alimentosSi: x.si, alimentosNo: x.no })} id="nm-alim" /><span class="ayuda">Un toque, te gusta; otro, no lo comes; otro más, sin marcar. {AVISO_ALIMENTOS}</span></>
                 : <button type="button" class="btn btn-peq" onClick={() => setVerAlimentos(true)}><Icono n="receta" /> Elegir alimentos</button>}

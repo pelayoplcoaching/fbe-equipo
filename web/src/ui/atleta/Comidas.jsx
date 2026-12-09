@@ -1,6 +1,6 @@
 // Comidas del atleta (v0.26): su semana (el menú que organiza él) y sus recetas (las que le pone su coach para
 // cada comida del día). En Hoy, lo de hoy en una tarjeta.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { usePestanasDeslizables } from '../deslizar.js';
 import { CabeceraGrande, useApp, useCarga, useUnaVez, Icono, Pestanas, Vacio, Siluetas, ErrorCaja, Pista, usePreferencia, useApuntar } from '../comunes.jsx';
 import { MenuSemana, VistaRecetario, HojaReceta, HojaElegirDia, HojaTusComidas, FotoReceta } from '../ComidasComun.jsx';
@@ -14,6 +14,7 @@ import { RecetarioEquipo, useRecetarioEquipo } from '../RecetarioEquipo.jsx';
 import { comoAsignacion, ajusteParaTi } from '../../logica/recetario-equipo.js';
 import { GuiaSugerida } from '../Guias.jsx';
 import { OCASIONES } from '../../logica/guias.js';
+import { pendienteDeRellenar } from '../pedir-rellenar.js';
 const VISTAS_COMIDAS = [['menu', 'Tu semana'], ['recetas', 'Tus recetas']];
 // (055) con recetas para todo el equipo, una vista más
 const VISTAS_CON_EQUIPO = [...VISTAS_COMIDAS, ['equipo', 'Recetario']];
@@ -30,6 +31,9 @@ export function Comidas({ salud, recargarConsentimientos, irA }) {
   const suyo = atleta?.modalidad === 'por_su_cuenta';
   const sinSuyas = suyo && hayEquipo && !!recetario.datos && !recetario.datos.recetas.length;
   const VISTAS = sinSuyas ? VISTAS_CON_EQUIPO.filter(([v]) => v !== 'recetas') : hayEquipo ? VISTAS_CON_EQUIPO : VISTAS_COMIDAS;
+  // (9/12/2026, tanda 4) viniendo de «Proponme la semana», a «Tu semana», que es donde se abre la propuesta (aunque la última
+  // vez se quedara en el recetario)
+  useEffect(() => { if (pendienteDeRellenar() && vistaGuardada !== 'menu') setVista('menu'); }, []);
   const vista = VISTAS.some(([v]) => v === vistaGuardada) ? vistaGuardada : 'menu';
   const desliz = usePestanasDeslizables(VISTAS, vista, setVista);
   // (9/12/2026, pausa de dieta) con una pausa en marcha, sus kcal de estos días son las de mantenimiento: el menú y las

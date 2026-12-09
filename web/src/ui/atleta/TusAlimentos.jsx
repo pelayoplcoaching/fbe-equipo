@@ -68,7 +68,8 @@ export function HojaAlimentos({ atletaId, inicial = null, alCerrar, alGuardado =
   });
   return (
     <Hoja titulo="Tus alimentos" alCerrar={alCerrar}>
-      <Arte id="esencial-nutri-alimentos" />
+      {/* (en su caja: suelta en la rejilla de la hoja, la franja no reserva su alto) */}
+      <div><Arte id="esencial-nutri-alimentos" /></div>
       <p class="peq secundario">Toca una vez lo que te gusta y dos veces lo que no comes. Al proponerte el menú, la app pone delante las recetas con lo que te gusta y nunca te pone las que llevan lo que no comes; el recetario tampoco te las enseña.</p>
       <SelectorAlimentos valor={x} alCambiar={setX} id="hoja-alim" />
       <p class="mini terciario">{AVISO_ALIMENTOS}</p>

@@ -49,7 +49,7 @@ export const ARTE = [
   'esencial-preguntas', 'esencial-molestia', 'esencial-checkin-enviado', 'esencial-equipo',
   'esencial-nutri-preparar', ...Object.values(ARTE_NUTRI), 'esencial-nutri-excluido',
   // (9/12/2026, nutricion, tanda 4) «Tus alimentos» (la franja y una por grupo, en miniatura) y la propuesta de menu
-  'esencial-nutri-alimentos', ...ARTE_GRUPOS_ALIMENTOS, 'esencial-nutri-menu',
+  'esencial-nutri-alimentos', ...ARTE_GRUPOS_ALIMENTOS, 'esencial-nutri-menu', 'esencial-nutri-pausa',
   'esencial-nutri-va-bien', 'esencial-nutri-ajuste', 'esencial-nutri-simplificar', 'esencial-nutri-revision',
   'esencial-comida-semana', ...Object.values(ARTE_COMIDA), 'esencial-comida-viaje',
   // (v0.253) F3 · «¿Qué necesitas?», Respuestas y las hojas que abren (las de «Me duele algo», «He faltado» y «Cambiar de

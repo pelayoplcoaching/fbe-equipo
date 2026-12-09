@@ -329,7 +329,7 @@ export function EditarReceta({ receta, alCerrar, paraTodos = null }) {
               <summary><span><Icono n="copiar" /> ¿La tienes escrita? Pégala y relleno los campos</span></summary>
               <div class="pila-s">
                 <label class="sr" for="rec-pegar">El texto de la receta</label>
-                <textarea id="rec-pegar" rows={6} maxLength={8000} placeholder={'Pega aquí la receta entera: el nombre, los ingredientes, los pasos y, si los tiene, las raciones, el tiempo y los macros.'} value={pegado} onInput={(ev) => setPegado(ev.currentTarget.value)} />
+                <textarea id="rec-pegar" class="area" rows={6} maxLength={8000} placeholder={'Pega aquí la receta entera: el nombre, los ingredientes, los pasos y, si los tiene, las raciones, el tiempo y los macros.'} value={pegado} onInput={(ev) => setPegado(ev.currentTarget.value)} />
                 <span class="fila-envolver"><button type="button" class="btn" disabled={!pegado.trim()} onClick={rellenar}>Rellenar con este texto</button></span>
                 {leido && <p class="mini secundario" data-pegar-leido="" role="status">{leido}</p>}
               </div>

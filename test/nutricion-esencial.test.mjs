@@ -153,6 +153,7 @@ console.log('\nEnchufado en la app');
   const datosPausa = src('datos/api-pausa.js'), datosAl = src('datos/api-alimentos.js');
   check(/guardarArbol\(b, atletaId, CLAVE_PAUSA, pausaDesde\(hoy\)\)/.test(datosPausa) && /guardarArbol\(b, atletaId, CLAVE_PAUSA, \{ no: hoy \}\)/.test(datosPausa) && /guardarArbol\(b, atletaId, CLAVE_ALIMENTOS, limpio\)/.test(datosAl) && /perfil\.alimentos_si/.test(datosAl),
     'la pausa y los alimentos se guardan en el árbol (sin migración); sin elegir ahí, vale lo del cuestionario');
+  check(/ayer < estado\.desde \? \{ no: estado\.desde \} : \{ desde: estado\.desde, hasta: ayer \}/.test(datosPausa), 'terminada el mismo día que la empezó, queda como «Ahora no» (no se vuelve a ofrecer al momento)');
   const rell = src('ui/RellenarSemana.jsx'), rec = src('ui/RecetarioEquipo.jsx'), motor = src('ui/atleta/EsencialNutricionMotor.jsx'), hoyM = src('ui/atleta/MenuHoy.jsx'), comun = src('ui/ComidasComun.jsx');
   check(/recetarioParaRellenar\(suyo, \{/.test(rell) && /alimentos: alimentos\.datos, forma: alimentos\.datos\?\.forma \|\| 'omnivora'/.test(rell) && /recetas del recetario del equipo, ajustadas a/.test(rell) && /data-sin-nada/.test(rell),
     '«Rellenar la semana» propone con el recetario del equipo a quien no tiene recetas puestas, con sus alimentos');
@@ -174,7 +175,7 @@ console.log('\nSus ilustraciones (las 10 que rehízo Pelayo el 9/12)');
   const tus = src('ui/atleta/TusAlimentos.jsx'), rell = src('ui/RellenarSemana.jsx');
   check(/<ArteMini id=\{`esencial-grupo-\$\{g\}`\} tamanos="56px" \/>/.test(tus) && /<Arte id="esencial-nutri-alimentos" \/>/.test(tus) && /perezoso\(\(\) => import\('\.\/EsencialArte\.jsx'\), 'ArteMini'/.test(tus),
     'en «Tus alimentos»: la franja arriba y la miniatura de cada grupo (llegan aparte: sin ellas, la lista sale igual)');
-  check(/conEquipo && !esCoach \? <Arte id="esencial-nutri-menu" \/> : <Imagen id="rellenar-semana"/.test(rell) && /<Arte id="esencial-nutri-alimentos" \/>/.test(src('ui/atleta/EsencialNutricionMotor.jsx')),
+  check(/conEquipo && !esCoach \? <div><Arte id="esencial-nutri-menu" \/><\/div> : <Imagen id="rellenar-semana"/.test(rell) && /<Arte id="esencial-nutri-alimentos" \/>/.test(src('ui/atleta/EsencialNutricionMotor.jsx')),
     'en la propuesta de menú con el recetario del equipo y en el cuestionario');
 }
 
