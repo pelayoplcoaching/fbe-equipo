@@ -2,7 +2,7 @@
 // ayer en esa misma comida y lo que más ha repetido en ella las últimas semanas, para ponerlo de un toque con sus raciones
 // y sus cifras de entonces. Sale de su propio menú; no propone nada nuevo. Lógica pura.
 export const SEMANAS_FRECUENTES = 4;
-const normal = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const normal = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const ayerDe = (f) => new Date(Date.parse(`${f}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
 const clave = (e) => (e.receta_id ? `r:${e.receta_id}` : `t:${normal(e.texto)}`);
 
