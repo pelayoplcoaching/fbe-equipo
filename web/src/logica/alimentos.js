@@ -1,185 +1,184 @@
-// Productos envasados (escáner): el código de barras de un producto → sus macros en Open Food Facts → lo que suman los
-// gramos que se ha comido. Lo usa «Apuntar la nutrición» para quien no cuenta con otra app: suma al total del día, no se
-// guarda producto a producto. Funciones puras, probadas en test/alimentos.test.mjs.
-//
-// Open Food Facts (openfoodfacts.org) es una base abierta y colaborativa (ODbL): gratis, sin cuenta y con muchos
-// productos de supermercado españoles. Pide citarla («Datos de Open Food Facts»). Lo que se le manda es solo el código o
-// el texto buscado, nada de la persona.
+// (9/12/2026, nutrición, tanda 4: FBE Esencial; reglas R7 y N3 de «claude/nutricion-motor-reglas.md») Tus alimentos: la lista
+// de la que el atleta marca lo que le gusta («sí», hasta 15) y lo que no come («no», hasta 10), por grupos y con buscador. Con
+// ella, la propuesta de menú pone delante las recetas con lo que le gusta y deja fuera las que llevan lo que no come, y el
+// recetario las oculta. Cada alimento se busca por sus palabras en el nombre y en los ingredientes de la receta (sin tildes,
+// en singular y en plural). Es un filtro de gustos, no un control de alergias: lo dice la pantalla. Lógica pura.
+import { variantesPalabra, esDeDieta } from './recetario-equipo.js';
 
-export const OFF_BASE = 'https://world.openfoodfacts.org';
-const CAMPOS = 'code,product_name,product_name_es,generic_name_es,brands,quantity,serving_size,serving_quantity,product_quantity_unit,nutriments,image_front_small_url';
+export const MAX_SI = 15, MAX_NO = 10;
+export const CLAVE_ALIMENTOS = 'comida:alimentos';
 
-// ---------------------------------------------------------------- el código
-// EAN-13, EAN-8, UPC-A (12) y GTIN-14: solo cifras y con su dígito de control bien
-export function codigoValido(c) {
-  const s = String(c ?? '');
-  if (!/^(\d{8}|\d{12,14})$/.test(s)) return false;
-  const d = s.split('').map(Number);
-  const control = d.pop();
-  // de derecha a izquierda, pesos 3, 1, 3, 1…
-  const suma = d.reverse().reduce((t, x, i) => t + x * (i % 2 === 0 ? 3 : 1), 0);
-  return (10 - (suma % 10)) % 10 === control;
-}
-// Lo que se teclea o se pega: fuera espacios y guiones
-export const limpiarCodigo = (t) => String(t ?? '').replace(/[\s-]/g, '').slice(0, 20);
+// Los grupos (cada uno con su ilustración, `esencial-grupo-<id>`, si existe)
+export const GRUPOS_ALIMENTOS = [
+  ['carne', 'Carne y aves'], ['pescado', 'Pescado y marisco'], ['huevos-lacteos', 'Huevos y lácteos'], ['legumbres', 'Legumbres y tofu'],
+  ['cereales', 'Cereales, pan y patata'], ['verduras', 'Verduras'], ['frutas', 'Frutas'], ['grasas', 'Aceite, frutos secos y aguacate'],
+];
 
-export const urlProducto = (codigo) => `${OFF_BASE}/api/v2/product/${encodeURIComponent(codigo)}.json?fields=${CAMPOS}`;
-// La búsqueda por nombre (lenta y con límite: 10 por minuto; por eso se busca al pulsar, no letra a letra)
-export const urlBusqueda = (texto, n = 15) =>
-  `${OFF_BASE}/cgi/search.pl?search_terms=${encodeURIComponent(String(texto).trim().slice(0, 80))}&search_simple=1&action=process&json=1&lc=es&sort_by=unique_scans_n&page_size=${n}&fields=${CAMPOS}`;
+// [id, nombre, grupo, palabras con las que se reconoce en una receta]
+export const ALIMENTOS = [
+  ['pollo', 'Pollo', 'carne', ['pollo', 'pechuga', 'contramuslo']],
+  ['pavo', 'Pavo', 'carne', ['pavo']],
+  ['ternera', 'Ternera', 'carne', ['ternera', 'vacuno', 'entrecot', 'buey']],
+  ['cerdo', 'Cerdo', 'carne', ['cerdo', 'lomo', 'secreto', 'costilla', 'carrillera', 'magro']],
+  ['carne_picada', 'Carne picada', 'carne', ['carne picada', 'hamburguesa', 'albondiga']],
+  ['jamon_serrano', 'Jamón serrano', 'carne', ['jamon serrano', 'jamon iberico', 'jamon curado']],
+  ['jamon_cocido', 'Jamón cocido', 'carne', ['jamon cocido', 'jamon york', 'jamon de york']],
+  ['chorizo', 'Chorizo y embutido', 'carne', ['chorizo', 'salchichon', 'embutido', 'beicon', 'bacon', 'panceta']],
+  ['conejo', 'Conejo', 'carne', ['conejo']],
+  ['salchichas', 'Salchichas', 'carne', ['salchicha']],
 
-// ---------------------------------------------------------------- el producto
-const r1 = (x) => Math.round(x * 10) / 10;
-const n = (v) => {
-  if (v == null || v === '') return null;
-  const x = typeof v === 'number' ? v : Number(String(v).replace(',', '.'));
-  return Number.isFinite(x) ? x : null;
-};
-const enRango = (x, max) => (x != null && x >= 0 && x <= max ? x : null);
-const texto = (t, largo = 120) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, largo) : '');
-const KJ_POR_KCAL = 4.184;
+  ['atun', 'Atún y bonito', 'pescado', ['atun', 'bonito', 'ventresca']],
+  ['salmon', 'Salmón', 'pescado', ['salmon']],
+  ['merluza', 'Merluza', 'pescado', ['merluza']],
+  ['bacalao', 'Bacalao', 'pescado', ['bacalao']],
+  ['pescado_azul', 'Sardinas y caballa', 'pescado', ['sardina', 'sardinilla', 'caballa', 'boqueron', 'anchoa']],
+  ['pescado_blanco', 'Otros pescados blancos', 'pescado', ['lubina', 'dorada', 'lenguado', 'rape', 'emperador', 'corvina', 'trucha', 'pescado blanco']],
+  ['gambas', 'Gambas y langostinos', 'pescado', ['gamba', 'langostino', 'gambon']],
+  ['calamar', 'Calamar, sepia y pulpo', 'pescado', ['calamar', 'sepia', 'pulpo']],
+  ['mejillones', 'Mejillones y almejas', 'pescado', ['mejillon', 'almeja', 'berberecho']],
 
-// De lo que devuelve Open Food Facts (el «product») a lo que usa la app; null si no trae al menos las kcal o la proteína.
-// Los valores van por 100 g (o 100 ml). Si solo vienen por ración, se pasan a 100 con el peso de la ración.
-export function productoDeOFF(p) {
-  if (!p || typeof p !== 'object') return null;
-  const nu = p.nutriments && typeof p.nutriments === 'object' ? p.nutriments : {};
-  const racion = enRango(n(p.serving_quantity), 5000);
-  const de = (clave) => {
-    const cien = n(nu[`${clave}_100g`]);
-    if (cien != null) return cien;
-    const porRacion = n(nu[`${clave}_serving`]);
-    return porRacion != null && racion ? (porRacion * 100) / racion : null;
-  };
-  let kcal = de('energy-kcal');
-  if (kcal == null) {
-    const kj = de('energy-kj') ?? (nu.energy_unit === 'kcal' ? null : de('energy'));
-    if (kj != null) kcal = kj / KJ_POR_KCAL;
-  }
-  const por100 = {
-    kcal: enRango(kcal != null ? Math.round(kcal) : null, 950),
-    proteina_g: enRango(de('proteins') != null ? r1(de('proteins')) : null, 100),
-    carbos_g: enRango(de('carbohydrates') != null ? r1(de('carbohydrates')) : null, 100),
-    grasa_g: enRango(de('fat') != null ? r1(de('fat')) : null, 100),
-    fibra_g: enRango(de('fiber') != null ? r1(de('fiber')) : null, 100),
-  };
-  if (por100.kcal == null && por100.proteina_g == null) return null;
-  const nombre = texto(p.product_name_es) || texto(p.product_name) || texto(p.generic_name_es);
-  const unidad = /^(ml|cl|l)$/i.test(String(p.product_quantity_unit || '').trim()) || /\d\s*(ml|cl|l)\b/i.test(String(p.quantity || '')) ? 'ml' : 'g';
-  const imagen = /^https:\/\/images\.openfoodfacts\.org\/[\w./-]+\.(jpg|png|webp)$/i.test(String(p.image_front_small_url || '')) ? p.image_front_small_url : null;
-  return {
-    codigo: limpiarCodigo(p.code),
-    nombre: nombre || 'Producto sin nombre',
-    marca: texto(String(p.brands || '').split(',')[0], 60),
-    cantidad: texto(p.quantity, 30),
-    racion_g: racion ? r1(racion) : null,
-    racion: texto(p.serving_size, 40),
-    unidad,
-    por100,
-    imagen,
-  };
-}
+  ['huevo', 'Huevo', 'huevos-lacteos', ['huevo', 'clara']],
+  ['leche', 'Leche', 'huevos-lacteos', ['leche']],
+  ['yogur', 'Yogur y skyr', 'huevos-lacteos', ['yogur', 'skyr', 'kefir']],
+  ['queso_fresco', 'Queso fresco y requesón', 'huevos-lacteos', ['queso fresco', 'queso batido', 'requeson', 'cottage', 'ricotta']],
+  ['queso', 'Queso curado', 'huevos-lacteos', ['queso curado', 'queso rallado', 'parmesano', 'manchego', 'queso semicurado']],
+  ['mozzarella', 'Mozzarella y burrata', 'huevos-lacteos', ['mozzarella', 'burrata']],
+  ['feta', 'Feta y queso de cabra', 'huevos-lacteos', ['feta', 'queso de cabra', 'halloumi']],
+  ['proteina_polvo', 'Proteína en polvo', 'huevos-lacteos', ['proteina en polvo', 'whey', 'proteina de suero']],
 
-// (9/12/2026) «¿Es ultraprocesado?» (protocolo «Comida de verdad, casi siempre»): el grupo NOVA del producto (1 a 4, el que le
-// da Open Food Facts) y sus ingredientes, tal cual vienen. No hacen falta sus macros: un producto sin ellos también vale.
-const CAMPOS_NOVA = 'code,product_name,product_name_es,generic_name_es,brands,quantity,nova_group,ingredients_text_es,ingredients_text,image_front_small_url';
-export const urlNova = (codigo) => `${OFF_BASE}/api/v2/product/${encodeURIComponent(codigo)}.json?fields=${CAMPOS_NOVA}`;
-export function novaDeOFF(p) {
-  if (!p || typeof p !== 'object') return null;
-  const g = n(p.nova_group);
-  const imagen = /^https:\/\/images\.openfoodfacts\.org\/[\w./-]+\.(jpg|png|webp)$/i.test(String(p.image_front_small_url || '')) ? p.image_front_small_url : null;
-  return {
-    codigo: limpiarCodigo(p.code),
-    nombre: texto(p.product_name_es) || texto(p.product_name) || texto(p.generic_name_es) || 'Producto sin nombre',
-    marca: texto(String(p.brands || '').split(',')[0], 60),
-    cantidad: texto(p.quantity, 30),
-    nova: g != null && [1, 2, 3, 4].includes(g) ? g : null,
-    ingredientes: texto(p.ingredients_text_es, 1200) || texto(p.ingredients_text, 1200) || null,
-    imagen,
-  };
-}
-export function leerRespuestaNova(json) {
-  if (!json || Number(json.status) !== 1) return null;
-  return novaDeOFF(json.product);
-}
+  ['lentejas', 'Lentejas', 'legumbres', ['lenteja']],
+  ['garbanzos', 'Garbanzos', 'legumbres', ['garbanzo', 'hummus']],
+  ['alubias', 'Alubias', 'legumbres', ['alubia', 'judion', 'faba', 'verdina', 'frijol']],
+  ['guisantes', 'Guisantes', 'legumbres', ['guisante']],
+  ['edamame', 'Edamame y soja', 'legumbres', ['edamame', 'soja texturizada']],
+  ['tofu', 'Tofu', 'legumbres', ['tofu']],
+  ['tempeh', 'Tempeh y seitán', 'legumbres', ['tempeh', 'seitan']],
 
-// La respuesta de urlProducto: { status: 1, product } si está; si no, null
-export function leerRespuestaProducto(json) {
-  if (!json || Number(json.status) !== 1) return null;
-  return productoDeOFF(json.product);
-}
-// La de urlBusqueda: los que traen macros, sin repetir código
-export function leerRespuestaBusqueda(json) {
-  const lista = Array.isArray(json?.products) ? json.products : [];
-  const vistos = new Set();
-  return lista.map(productoDeOFF).filter((x) => x && (!x.codigo || !vistos.has(x.codigo)) && (vistos.add(x.codigo), true));
-}
+  ['arroz', 'Arroz', 'cereales', ['arroz', 'risotto']],
+  ['pasta', 'Pasta', 'cereales', ['pasta', 'espagueti', 'macarron', 'tallarin', 'fideo', 'noodle', 'lasana', 'gnocchi']],
+  ['pan', 'Pan', 'cereales', ['pan', 'tostada', 'bocadillo', 'sandwich', 'pita']],
+  ['avena', 'Avena', 'cereales', ['avena', 'porridge']],
+  ['patata', 'Patata', 'cereales', ['patata']],
+  ['boniato', 'Boniato', 'cereales', ['boniato', 'batata']],
+  ['quinoa', 'Quinoa', 'cereales', ['quinoa']],
+  ['cuscus', 'Cuscús', 'cereales', ['cuscus']],
+  ['tortillas_trigo', 'Tortillas de trigo o maíz', 'cereales', ['tortilla de trigo', 'tortilla de maiz', 'wrap', 'fajita', 'taco', 'quesadilla', 'burrito']],
+  ['maiz', 'Maíz', 'cereales', ['maiz']],
 
-// ---------------------------------------------------------------- lo que suma
-export const MAX_GRAMOS = 3000;
-// Lo de una cantidad (g o ml), redondeado como se apunta: kcal enteras y macros a una cifra
-export function macrosDeCantidad(prod, gramos) {
-  const g = n(gramos);
-  if (!prod?.por100 || g == null || g <= 0 || g > MAX_GRAMOS) return null;
-  const f = g / 100;
-  const de = (k, dec) => (prod.por100[k] == null ? null : dec ? r1(prod.por100[k] * f) : Math.round(prod.por100[k] * f));
-  return { kcal: de('kcal', false), proteina_g: de('proteina_g', true), carbos_g: de('carbos_g', true), grasa_g: de('grasa_g', true), fibra_g: de('fibra_g', true) };
+  ['tomate', 'Tomate', 'verduras', ['tomate']],
+  ['lechuga', 'Lechuga y hojas verdes', 'verduras', ['lechuga', 'rucula', 'canonigo', 'brotes']],
+  ['espinacas', 'Espinacas', 'verduras', ['espinaca']],
+  ['brocoli', 'Brócoli', 'verduras', ['brocoli']],
+  ['coliflor', 'Coliflor', 'verduras', ['coliflor']],
+  ['calabacin', 'Calabacín', 'verduras', ['calabacin']],
+  ['berenjena', 'Berenjena', 'verduras', ['berenjena']],
+  ['pimiento', 'Pimiento', 'verduras', ['pimiento']],
+  ['cebolla', 'Cebolla', 'verduras', ['cebolla', 'cebolleta']],
+  ['zanahoria', 'Zanahoria', 'verduras', ['zanahoria']],
+  ['champinones', 'Champiñones y setas', 'verduras', ['champinon', 'seta', 'hongo', 'portobello']],
+  ['calabaza', 'Calabaza', 'verduras', ['calabaza']],
+  ['judias_verdes', 'Judías verdes', 'verduras', ['judia verde', 'judias verdes']],
+  ['esparragos', 'Espárragos', 'verduras', ['esparrago']],
+  ['pepino', 'Pepino', 'verduras', ['pepino', 'pepinillo']],
+  ['col', 'Col y repollo', 'verduras', ['col', 'repollo', 'lombarda']],
+  ['remolacha', 'Remolacha', 'verduras', ['remolacha']],
+  ['puerro', 'Puerro', 'verduras', ['puerro']],
+  ['ajo', 'Ajo', 'verduras', ['ajo']],
+
+  ['platano', 'Plátano', 'frutas', ['platano']],
+  ['manzana', 'Manzana', 'frutas', ['manzana']],
+  ['frutos_rojos', 'Fresas y frutos rojos', 'frutas', ['fresa', 'frambuesa', 'arandano', 'frutos rojos']],
+  ['citricos', 'Naranja y cítricos', 'frutas', ['naranja', 'mandarina', 'pomelo']],
+  ['mango', 'Mango', 'frutas', ['mango']],
+  ['pina', 'Piña', 'frutas', ['pina']],
+  ['melocoton', 'Melocotón', 'frutas', ['melocoton']],
+  ['kiwi', 'Kiwi', 'frutas', ['kiwi']],
+  ['sandia', 'Sandía y melón', 'frutas', ['sandia', 'melon']],
+  ['datiles', 'Dátiles y pasas', 'frutas', ['datil', 'pasa', 'higo']],
+
+  ['aceite_oliva', 'Aceite de oliva', 'grasas', ['aceite de oliva']],
+  ['aguacate', 'Aguacate', 'grasas', ['aguacate', 'guacamole']],
+  ['nueces', 'Nueces', 'grasas', ['nuez']],
+  ['almendras', 'Almendras', 'grasas', ['almendra']],
+  ['cacahuete', 'Cacahuete', 'grasas', ['cacahuete']],
+  ['otros_frutos_secos', 'Avellanas, anacardos y pistachos', 'grasas', ['avellana', 'anacardo', 'pistacho']],
+  ['semillas', 'Semillas (chía, sésamo…)', 'grasas', ['chia', 'sesamo', 'semilla', 'pipa', 'tahini']],
+  ['aceitunas', 'Aceitunas', 'grasas', ['aceituna']],
+  ['chocolate', 'Chocolate y cacao', 'grasas', ['chocolate', 'cacao']],
+  ['coco', 'Coco', 'grasas', ['coco']],
+];
+
+const POR_ID = new Map(ALIMENTOS.map((a) => [a[0], a]));
+export const alimento = (id) => { const a = POR_ID.get(id); return a ? { id: a[0], nombre: a[1], grupo: a[2], palabras: a[3] } : null; };
+export const alimentosDeGrupo = (grupo) => ALIMENTOS.filter((a) => a[2] === grupo).map((a) => alimento(a[0]));
+
+const normal = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+// El buscador de la lista: por el nombre o por alguna de sus palabras, sin tildes («atun» encuentra «Atún y bonito»; «skyr», «Yogur y skyr»)
+export function buscarAlimentos(texto) {
+  const q = normal(texto);
+  if (!q) return ALIMENTOS.map((a) => alimento(a[0]));
+  return ALIMENTOS.filter((a) => normal(a[1]).includes(q) || a[3].some((p) => p.includes(q))).map((a) => alimento(a[0]));
 }
 
-// Lo que propone la hoja como cantidad: la ración si la trae; si no, 100
-export const cantidadInicial = (prod) => (prod?.racion_g && prod.racion_g <= MAX_GRAMOS ? prod.racion_g : 100);
-
-// Sumar (signo 1) o quitar (−1) lo de un producto a los totales del día que se están apuntando. Solo los campos que
-// se ven (campos); un campo vacío cuenta como 0. Los totales se apuntan en enteros. (Al quitar el último producto, la
-// hoja vuelve a lo que había antes de sumar: así no quedan ceros ni restos de redondeo.)
-export const CAMPOS_DIA = ['kcal', 'proteina_g', 'carbos_g', 'grasa_g', 'fibra_g'];
-export function sumarAlDia(dia, m, campos = CAMPOS_DIA, signo = 1) {
-  const fuera = { ...dia };
-  for (const k of campos) {
-    if (m?.[k] == null) continue;
-    const antes = dia[k] == null ? 0 : Number(dia[k]);
-    fuera[k] = Math.round(Math.max(0, antes + signo * m[k]));
-  }
-  return fuera;
+// Lo elegido, en limpio: solo ids de la lista, sin repetir, lo que está en «no» no puede estar en «sí», y con sus topes
+export function limpiarAlimentos(x = {}) {
+  const lista = (v) => [...new Set((Array.isArray(v) ? v : []).filter((id) => POR_ID.has(id)))];
+  const no = lista(x?.no).slice(0, MAX_NO);
+  const si = lista(x?.si).filter((id) => !no.includes(id)).slice(0, MAX_SI);
+  return { si, no };
 }
-// Lo que se suma de la lista entera (para el resumen de la hoja)
-export function totalSumado(lista) {
-  const t = { kcal: 0, proteina_g: 0 };
-  for (const x of Array.isArray(lista) ? lista : []) { t.kcal += x.m?.kcal || 0; t.proteina_g += x.m?.proteina_g || 0; }
-  return { kcal: Math.round(t.kcal), proteina_g: r1(t.proteina_g) };
+// Un toque en un alimento: sin marcar → «sí» → «no» → sin marcar (si no cabe en «sí», pasa a «no»; si tampoco, se queda como estaba)
+export function tocarAlimento(x, id) {
+  const { si, no } = limpiarAlimentos(x);
+  if (!POR_ID.has(id)) return { si, no };
+  if (si.includes(id)) return no.length < MAX_NO ? { si: si.filter((y) => y !== id), no: [...no, id] } : { si: si.filter((y) => y !== id), no };
+  if (no.includes(id)) return { si, no: no.filter((y) => y !== id) };
+  if (si.length < MAX_SI) return { si: [...si, id], no };
+  return no.length < MAX_NO ? { si, no: [...no, id] } : { si, no };
 }
-
-// Una línea para la lista y para los avisos: «125 g · 80 kcal · 5 g prot.»
-export function textoSumado(m, gramos, unidad = 'g') {
-  const partes = [`${Math.round(gramos)} ${unidad}`];
-  if (m?.kcal != null) partes.push(`${m.kcal} kcal`);
-  if (m?.proteina_g != null) partes.push(`${String(m.proteina_g).replace('.', ',')} g prot.`);
+export const estadoAlimento = (x, id) => ((x?.si || []).includes(id) ? 'si' : (x?.no || []).includes(id) ? 'no' : null);
+// «6 que te gustan · 2 que no comes»
+export function textoAlimentos(x) {
+  const { si, no } = limpiarAlimentos(x);
+  const partes = [si.length ? `${si.length} que te ${si.length === 1 ? 'gusta' : 'gustan'}` : '', no.length ? `${no.length} que no comes` : ''].filter(Boolean);
   return partes.join(' · ');
 }
-// Las cifras por 100: «Por 100 g: 62 kcal · P 4,8 · H 7,1 · G 1,5»
-export function textoPor100(prod) {
-  const c = prod?.por100 || {};
-  const f = (x) => String(x).replace('.', ',');
-  const partes = [];
-  if (c.kcal != null) partes.push(`${c.kcal} kcal`);
-  if (c.proteina_g != null) partes.push(`P ${f(c.proteina_g)}`);
-  if (c.carbos_g != null) partes.push(`H ${f(c.carbos_g)}`);
-  if (c.grasa_g != null) partes.push(`G ${f(c.grasa_g)}`);
-  return `Por 100 ${prod?.unidad || 'g'}: ${partes.join(' · ')}`;
-}
 
-// ---------------------------------------------------------------- los recientes (en el móvil)
-// Los últimos productos sumados, para volver a ponerlos sin escanear (y sin cobertura): el más nuevo primero, sin
-// repetir, como mucho MAX_RECIENTES, con la última cantidad que se usó
-export const MAX_RECIENTES = 12;
-export function conReciente(lista, prod, gramos) {
-  const previos = Array.isArray(lista) ? lista.filter((x) => x && x.por100 && x.codigo !== prod.codigo && !(x.nombre === prod.nombre && !x.codigo)) : [];
-  return [{ ...prod, ultima_g: n(gramos) }, ...previos].slice(0, MAX_RECIENTES);
+// ---------- En una receta ----------
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const reDe = (palabras) => { const vs = [...new Set(palabras.flatMap(variantesPalabra))]; return vs.length ? new RegExp(`(^|[^a-z0-9])(${vs.map(escapar).join('|')})($|[^a-z0-9])`) : null; };
+const RE = new Map();
+const reAlimento = (id) => { if (!RE.has(id)) RE.set(id, reDe(POR_ID.get(id)?.[3] || [])); return RE.get(id); };
+const textoReceta = (r) => normal([r?.nombre, ...(r?.ingredientes || []).map((i) => i?.nombre)].join(' | '));
+// Los alimentos de la lista que lleva una receta (de los ids que se le pasan; sin ids, de todos)
+export function alimentosDeReceta(r, ids = null) {
+  const t = textoReceta(r);
+  return (ids || ALIMENTOS.map((a) => a[0])).filter((id) => { const re = reAlimento(id); return !!re && re.test(t); });
 }
-// Lo que se lee del almacenamiento del móvil, revisado (puede venir de una versión vieja o tocado a mano)
-export function recientesValidos(x) {
-  if (!Array.isArray(x)) return [];
-  return x.filter((p) => p && typeof p.nombre === 'string' && p.por100 && typeof p.por100 === 'object')
-    .map((p) => ({ ...p, nombre: texto(p.nombre) || 'Producto', imagen: null }))
-    .slice(0, MAX_RECIENTES);
+export const llevaAlimento = (r, ids = []) => alimentosDeReceta(r, ids).length > 0;
+
+// Su forma de comer (R7): qué recetas valen. Vegetariana y vegana, por la etiqueta de la receta (si el recetario no etiqueta
+// ninguna, por lo que lleva: sin carne ni pescado; y la vegana, además, sin huevo ni lácteos ni miel); sin cerdo y sin pescado,
+// por lo que lleva
+const CERDO = ['cerdo', 'jamon_serrano', 'jamon_cocido', 'chorizo', 'salchichas'];
+const deGrupo = (g) => ALIMENTOS.filter((a) => a[2] === g).map((a) => a[0]);
+const CARNE = deGrupo('carne'), PESCADO = deGrupo('pescado'), HUEVOS_LACTEOS = deGrupo('huevos-lacteos');
+const RE_CERDO = reDe(['lomo embuchado', 'panceta', 'beicon', 'bacon', 'costilla', 'secreto', 'carrillera']);
+const RE_PESCADO = reDe(['pescado', 'marisco']);
+const RE_CARNE = reDe(['carne', 'caldo de pollo', 'caldo de carne', 'gelatina']);
+const RE_MIEL = reDe(['miel', 'queso', 'mantequilla', 'nata']);
+const sinCarneNiPescado = (r) => !llevaAlimento(r, CARNE) && !llevaAlimento(r, PESCADO) && !RE_CARNE.test(textoReceta(r)) && !RE_PESCADO.test(textoReceta(r));
+// conEtiquetas: ¿el recetario etiqueta sus recetas con esa dieta? (lo mira recetasParaTi con el recetario entero)
+export function valeParaForma(r, forma = 'omnivora', conEtiquetas = true) {
+  if (forma === 'vegetariana') return conEtiquetas ? esDeDieta(r, 'vegetariana') : sinCarneNiPescado(r);
+  if (forma === 'vegana') return conEtiquetas ? esDeDieta(r, 'vegana') : sinCarneNiPescado(r) && !llevaAlimento(r, HUEVOS_LACTEOS) && !RE_MIEL.test(textoReceta(r));
+  if (forma === 'sin_cerdo') return !llevaAlimento(r, CERDO) && !RE_CERDO.test(textoReceta(r));
+  if (forma === 'sin_pescado') return !llevaAlimento(r, PESCADO) && !RE_PESCADO.test(textoReceta(r));
+  return true;
+}
+// Las recetas que puede ver: fuera las de lo que no come y las que no van con su forma de comer
+export function recetasParaTi(recetas = [], { no = [], forma = 'omnivora' } = {}) {
+  const ids = limpiarAlimentos({ no }).no;
+  const conEtiquetas = (forma === 'vegetariana' || forma === 'vegana') ? recetas.some((r) => esDeDieta(r, forma)) : true;
+  return recetas.filter((r) => valeParaForma(r, forma, conEtiquetas) && !llevaAlimento(r, ids));
 }

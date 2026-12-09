@@ -80,7 +80,7 @@ const api = lee('web/src/datos/api.js');
 check(/planesConDiasMas\(b, atletaId, planes0\)/.test(api) && /objetivoDelDia\(plan, entrenos\.has\(hoy\), hoy\)/.test(api) && /objetivoDelDia\(plan, r\.entrenos\.has\(dia\), dia\)/.test(lee('web/src/ui/atleta/NutricionHojas.jsx')),
   'el resumen de nutrición carga lo elegido y cada día lleva su objetivo');
 check(/encendido\('dias_mas', previaDemo\(modo\)\) && <DiasDeMas/.test(lee('web/src/ui/atleta/EsencialComida.jsx')) && /d\.datos\.tca/.test(lee('web/src/ui/atleta/EsencialDiasMas.jsx'))
-  && /<DiasDeMasCoach atleta=\{atleta\}/.test(lee('web/src/ui/coach/NutricionCoach.jsx')), 'en FBE Esencial, apagado y nunca con trastorno de la conducta alimentaria; en FBE Equipo, el mismo cálculo para el coach');
+  && /<DiasDeMasCoach atleta=\{atleta\}/.test(lee('web/src/ui/coach/NutricionCoach.jsx')), 'en FBE Esencial (encendido el 9/12/2026), nunca con trastorno de la conducta alimentaria; en FBE Equipo, el mismo cálculo para el coach');
 
 console.log('\n(D y E) Las cifras del motor');
 const N = await import('../web/src/logica/nutricion-motor.js');

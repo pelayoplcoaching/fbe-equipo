@@ -2563,7 +2563,9 @@ export function crearApi(backend, opciones = {}) {
       if (entrenaHoy === true) entrenos.add(hoy);
       if (entrenaHoy === false) entrenos.delete(hoy);
       // (capítulo de nutrición, punto 5) con un plan para perder, los días de más que eligió (o le puso su coach)
-      const planes = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
+      const planes1 = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
+      // (9/12/2026) y su pausa de dieta, si la está haciendo o la hizo: esos días tocaba su mantenimiento
+      const planes = planVigente(planes1, hoy)?.fase === 'perder' ? await import('./api-pausa.js').then((m) => m.planesConPausa(b, atletaId, planes1, hoy)).catch(() => planes1) : planes1;
       const plan = planVigente(planes, hoy);
       const siguiente = planSiguiente(planes, hoy);
       const datos = { registros, pesos };

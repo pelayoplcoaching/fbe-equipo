@@ -58,6 +58,9 @@ export function objetivoDelDia(plan, entrena = true, fecha = null) {
     fibra: n(plan.fibra_g),
     descanso: desc,
   };
+  // (9/12/2026, pausa de dieta: logica/pausa-dieta.js) en sus días de pausa toca su mantenimiento (sin fecha, si está activa hoy)
+  const pz = plan.pausa;
+  if (pz && (fecha ? pz.desde <= String(fecha).slice(0, 10) && String(fecha).slice(0, 10) <= pz.hasta : pz.activa)) return { ...o, kcal: pz.kcal, carbos: pz.carbos ?? o.carbos, pausa: true };
   const m = fecha && plan.dias_mas;
   if (!m) return o;
   const mas = m.dias.includes(((new Date(`${String(fecha).slice(0, 10)}T12:00:00Z`).getUTCDay() + 6) % 7) + 1);
