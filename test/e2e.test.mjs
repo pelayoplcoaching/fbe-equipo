@@ -7588,6 +7588,15 @@ if (parte('nutrición: la compra y la cocina (v0.310)')) try {
   console.log('  ✗ nutrición: la compra y la cocina:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (9/12/2026, v0.311) nutrición para el coach: la nutrición del equipo, la semana de un vistazo, contestar a un plato y traer el menú de otro atleta
+if (parte('nutrición: para el coach (v0.311)')) try {
+  const { probarNutricionCoach } = await import('./e2e-nutricion-coach.mjs');
+  await probarNutricionCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: para el coach:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
