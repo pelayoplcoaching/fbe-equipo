@@ -1110,7 +1110,7 @@
   width: var(--filo-medio); border-radius: var(--r-2); background: color-mix(in srgb, var(--morado) 30%, var(--hoja)); }
 .mot-paso:not(#n):last-child::before { display: none; }
 .mot-paso-n:not(#n) { position: relative; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%;
-  background: var(--acento-a12); color: var(--morado); font-weight: 700; box-shadow: inset 0 0 0 var(--filo-fino) color-mix(in srgb, var(--morado) 40%, transparent); }
+  background: var(--acento-a12); color: var(--morado); font-weight: 700; box-shadow: inset 0 0 0 var(--filo-fino) var(--acento-a45); }
 .mot-paso-cab:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); color: var(--tinta); }
 .mot-paso-ir:not(#n) { padding-top: var(--esp-2); }
 .mot-ir:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); text-align: left; }
