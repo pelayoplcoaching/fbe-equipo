@@ -2693,6 +2693,16 @@ export function crearApi(backend, opciones = {}) {
     async menuSemana(atletaId, lunes) {
       return b.select('menu_comidas', { eq: { atleta_id: atletaId }, gte: { fecha: lunes }, lte: { fecha: sumarDias(lunes, 6) }, order: [['fecha', 'asc'], ['orden', 'asc']] }).catch(falta022);
     },
+    // (9/12/2026, nutrición: unir lo que hay) su menú entre dos fechas (para «Lo que sueles poner») y volver a poner algo de entonces
+    async menuEntre(atletaId, desde, hasta) {
+      return b.select('menu_comidas', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, lte: { fecha: hasta }, cols: 'fecha,toma,receta_id,texto,raciones,kcal,proteina_g,carbos_g,grasa_g,fuera,con_foto', order: [['fecha', 'asc']] })
+        // (sin la 079, la base no tiene «fuera» ni «con_foto»)
+        .catch(() => b.select('menu_comidas', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, lte: { fecha: hasta }, cols: 'fecha,toma,receta_id,texto,raciones,kcal,proteina_g,carbos_g,grasa_g', order: [['fecha', 'asc']] }).catch(falta022));
+    },
+    async repetirMenu(atletaId, fila) {
+      if (!fila?.texto || !fila.fecha || !fila.toma) throw new Error('No se ha podido repetir esa comida.');
+      return (await b.insert('menu_comidas', [{ ...fila, atleta_id: atletaId }]).catch(falta022))[0];
+    },
     // Los días de una semana en que no hace su comida opcional (v0.27): ['2026-11-03', …]. Sin la 023, ninguno
     async diasSin(atletaId, lunes) {
       return (await b.select('menu_dias', { eq: { atleta_id: atletaId }, gte: { fecha: lunes }, lte: { fecha: sumarDias(lunes, 6) }, cols: 'fecha' })

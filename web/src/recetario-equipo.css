@@ -24,3 +24,5 @@
 .dietas-equipo:not(#n) button .num { margin-left: var(--esp-2); font-weight: 600; }
 .dietas-equipo:not(#n) button[aria-pressed="true"] .num { color: inherit; opacity: .75; }
 .receta-foto.vacia.espera:not(#n) { background: var(--hoja-2); box-shadow: none; animation: none; }
+/* (9/12/2026, nutricion: unir lo que hay) «No como…», bajo las dietas */
+.no-como-btn:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-align: left; }

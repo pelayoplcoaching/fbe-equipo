@@ -13,7 +13,7 @@ import { vibrar } from './hapticos.js';
 import { conTransicion } from './transiciones.js';
 import { COLOR_MACRO } from './NutricionComun.jsx';
 import { textoMacros, macrosDe, ordenarTomas, NOMBRE_TOMA } from '../logica/comidas.js';
-import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina, dietasDe, limpiarDietas } from '../logica/recetario-equipo.js';
+import { porCapitulos, capitulos, filtrarRecetas, FILTROS, textoTiempo, textoBatch, lineasIngredientes, pasosDe, resumenRecetario, capituloDe, bloqueDe, recetasConProteina, dietasDe, limpiarDietas, limpiarNoComo, sinLoQueNoCome } from '../logica/recetario-equipo.js';
 import { recetarioEquipo, guardarFavoritaEquipo } from '../datos/recetario-equipo.js';
 import { useFotoEquipo, fotoEquipo } from './fotos-equipo.js';
 import { num } from '../logica/calculos.js';
@@ -93,11 +93,16 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const lasDietas = useMemo(() => dietasDe(recetas), [recetas]);
   const dietas = useMemo(() => limpiarDietas(dietasPref).filter((d) => lasDietas.some(([x]) => x === d)), [dietasPref, lasDietas]);
   const cambiarDieta = (d) => setDietas(dietas.includes(d) ? dietas.filter((x) => x !== d) : [...dietas, d]);
-  const filtradas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas, dietas }), [recetas, elFiltro, capitulo, texto, favoritas, dietas]);
+  // (9/12/2026, unir lo que hay) «No como…»: las palabras que escribe ocultan las recetas que las llevan (en este móvil)
+  const [noComoPref, setNoComo] = usePreferencia('fbe-no-como', []);
+  const noComo = useMemo(() => (esCoach ? [] : limpiarNoComo(noComoPref)), [noComoPref, esCoach]);
+  const [editaNoComo, setEditaNoComo] = useState(false);
+  const ocultas = useMemo(() => (noComo.length ? recetas.length - sinLoQueNoCome(recetas, noComo).length : 0), [recetas, noComo]);
+  const filtradas = useMemo(() => filtrarRecetas(recetas, { filtro: elFiltro, capitulo, texto, favoritas, dietas, noComo }), [recetas, elFiltro, capitulo, texto, favoritas, dietas, noComo]);
   // (con tu ración, la proteína de la ración que se ve: la ajustada a ti, si la hay)
   const vistas = useMemo(() => (racion ? recetasConProteina(filtradas, racion, (r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)?.proteina_g) : filtradas), [filtradas, racion, ajuste]);
   const grupos = useMemo(() => (racion ? [] : porCapitulos(vistas)), [vistas, racion]);
-  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}|${dietas.join()}`;
+  const reinicio = `${elFiltro}|${capitulo || ''}|${texto}|${racion || ''}|${dietas.join()}|${noComo.join()}`;
   if (!datos.datos) return datos.error ? <ErrorCaja error={datos.error} reintentar={() => datos.recargar(true)} /> : <Siluetas forma="tarjetas" n={4} texto="Cargando el recetario" />;
   if (!recetas.length) {
     return <div class="panel"><Vacio ilustracion="recetas" imagen="vacio-recetas" titulo="El recetario está vacío">{esCoach ? 'Marca una receta como «Para todo el equipo» y la verán aquí todos tus atletas.' : yo?.modalidad === 'por_su_cuenta' ? 'Cuando haya recetas para todo el equipo, las verás aquí.' : 'Cuando tu coach añada recetas para todo el equipo, las verás aquí.'}</Vacio></div>;
@@ -120,6 +125,11 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
             {lasDietas.map(([d, t, n]) => <button type="button" key={d} data-dieta={d} aria-pressed={dietas.includes(d) ? 'true' : 'false'} onClick={() => cambiarDieta(d)}>{t} <span class="num terciario">{n}</span></button>)}
           </div>
         )}
+        {!esCoach && (
+          <button type="button" class="btn-texto no-como-btn" data-no-como="" onClick={() => setEditaNoComo(true)}>
+            <Icono n="ajustes" /> <span>{noComo.length ? `No como: ${noComo.join(', ')}` : 'Ocultar lo que no comes'}</span>
+          </button>
+        )}
         {caps.length > 1 && (
           <div class="selector-chips capitulos-equipo" role="group" aria-label="Capítulo">
             <button type="button" aria-pressed={!capitulo ? 'true' : 'false'} onClick={() => setCapitulo(null)}>Todo</button>
@@ -133,7 +143,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
             <button type="button" class="btn btn-peq plano" onClick={() => setRacion(null)}>Ver todas</button>
           </div>
         )}
-        <p class="mini terciario" role="status">{!racion && vistas.length === recetas.length ? resumenRecetario(recetas) : vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}</p>
+        <p class="mini terciario" role="status">{!racion && vistas.length === recetas.length ? resumenRecetario(recetas) : vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}{ocultas > 0 ? ` · ${ocultas === 1 ? '1 oculta' : `${ocultas} ocultas`} por lo que no comes` : ''}</p>
       </div>
       {!vistas.length && racion ? (
         <div class="panel"><Vacio icono="proteina" titulo="Ninguna llega a tu ración" accion={<button type="button" class="btn" onClick={() => setRacion(null)}>Ver todas</button>}>
@@ -162,10 +172,28 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       ))}
       {/* (tacto 242) con la lista entera a la vista, el índice lateral de sus capítulos */}
       {!esCoach && !abierta && grupos.length >= 3 && <IndiceLateral items={grupos.map((c) => ({ id: `cap-${c.capitulo}`, texto: c.capitulo }))} />}
+      {editaNoComo && <HojaNoComo valor={noComo} alGuardar={setNoComo} alCerrar={() => setEditaNoComo(false)} />}
       {abierta && <HojaRecetaEquipo r={abierta} favorita={favoritas.has(abierta.id)} esCoach={esCoach} alCerrar={cerrar} ajuste={ajuste ? ajuste(abierta) : null}
         alMarcar={atletaId && !esCoach ? (si) => marcar(abierta, si) : null}
         alAnadir={alAnadir ? (raciones, factor) => { const r = abierta; setAbierta(null); alAnadir(r, raciones, factor); } : null} />}
     </div>
+  );
+}
+
+// (9/12/2026, unir lo que hay) «Lo que no comes»: unas palabras, separadas por comas. Es un filtro de gustos, y lo dice
+function HojaNoComo({ valor, alGuardar, alCerrar }) {
+  const [texto, setTexto] = useState(valor.join(', '));
+  const lista = limpiarNoComo(texto);
+  return (
+    <Hoja titulo="Lo que no comes" alCerrar={alCerrar}>
+      <p class="peq secundario">Escribe los alimentos que no quieres ver, separados por comas. Las recetas que los lleven en el nombre o en los ingredientes dejan de salir en el recetario.</p>
+      <div class="campo"><label for="no-como">Alimentos</label>
+        <input id="no-como" class="entrada" maxLength={240} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="champiñones, atún, picante" autocomplete="off" /></div>
+      {lista.length > 0 && <div class="fila-chips" data-no-como-lista="">{lista.map((p) => <span class="chip" key={p}>{p}</span>)}</div>}
+      <p class="mini terciario">Se busca cada palabra tal cual, en singular y en plural. No es un control de alergias: si tienes una alergia o una intolerancia, revisa siempre los ingredientes de la receta. Se guarda solo en este móvil.</p>
+      <button type="button" class="btn btn-primario btn-grande" onClick={() => { alGuardar(lista); alCerrar(); }}>Guardar</button>
+      {valor.length > 0 && <button type="button" class="btn plano" onClick={() => { alGuardar([]); alCerrar(); }}>Quitar el filtro</button>}
+    </Hoja>
   );
 }
 

@@ -66,11 +66,45 @@ export function esDeDieta(r, dieta) {
 export const dietasDe = (recetas = []) => DIETAS.filter(([d]) => recetas.some((r) => esDeDieta(r, d))).map(([d, t]) => [d, t, recetas.filter((r) => esDeDieta(r, d)).length]);
 export const limpiarDietas = (dietas) => (Array.isArray(dietas) ? DIETAS.map(([d]) => d).filter((d) => dietas.includes(d)) : []);
 
-export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null, texto = '', favoritas = null, dietas = [] } = {}) {
+// (9/12/2026, nutrición: unir lo que hay) «No como…»: las palabras que el atleta escribe (champiñones, atún, picante) ocultan las
+// recetas que las llevan en el nombre o en los ingredientes. Se busca la palabra entera, sin tildes, en singular y en plural
+// («nuez» encuentra «nueces»; «gamba», «gambas»). Es un filtro de gustos, no un control de alergias: «frutos secos» no
+// encuentra «almendras». Hasta 12 palabras, guardadas en el móvil.
+export const MAX_NO_COMO = 12;
+export function limpiarNoComo(x) {
+  const lista = Array.isArray(x) ? x : String(x || '').split(/[,;\n]/);
+  // (se guardan como se escriben, en minúsculas y con sus tildes; se comparan sin ellas)
+  const out = [], vistas = new Set();
+  for (const p of lista) { const t = String(p || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 30); const n = normal(t); if (n.length >= 3 && !vistas.has(n)) { vistas.add(n); out.push(t); } }
+  return out.slice(0, MAX_NO_COMO);
+}
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// «nuez» -> nuez, nueces; «gambas» -> gambas, gamba; «pimiento rojo» -> tal cual y con su última palabra en plural o singular
+export function variantesPalabra(palabra) {
+  const w = normal(palabra);
+  if (!w) return [];
+  const v = new Set([w]);
+  if (w.endsWith('ces')) v.add(`${w.slice(0, -3)}z`);
+  else if (w.endsWith('z')) v.add(`${w.slice(0, -1)}ces`);
+  if (w.endsWith('es') && w.length > 4) v.add(w.slice(0, -2));
+  if (w.endsWith('s') && w.length > 3) v.add(w.slice(0, -1));
+  else { v.add(`${w}s`); if (!/[aeiou]$/.test(w) && !w.endsWith('z')) v.add(`${w}es`); }
+  return [...v];
+}
+const reNoComo = (palabras) => { const vs = limpiarNoComo(palabras).flatMap(variantesPalabra); return vs.length ? new RegExp(`(^|[^a-z0-9])(${vs.map(escapar).join('|')})($|[^a-z0-9])`) : null; };
+const dondeIngredientes = (r) => normal([r?.nombre, ...(r?.ingredientes || []).map((i) => i?.nombre)].join(' | '));
+export function llevaAlgo(r, palabras = []) { const re = reNoComo(palabras); return !!re && re.test(dondeIngredientes(r)); }
+export function sinLoQueNoCome(recetas = [], palabras = []) {
+  const re = reNoComo(palabras);
+  return re ? recetas.filter((r) => !re.test(dondeIngredientes(r))) : recetas;
+}
+
+export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null, texto = '', favoritas = null, dietas = [], noComo = [] } = {}) {
   const favs = favoritas instanceof Set ? favoritas : new Set(favoritas || []);
   let xs = buscarRecetas(recetas, texto);
   if (capitulo) xs = xs.filter((r) => capituloDe(r) === capitulo);
   for (const d of limpiarDietas(dietas)) xs = xs.filter((r) => esDeDieta(r, d));
+  xs = sinLoQueNoCome(xs, noComo);
   if (filtro === 'favoritas') xs = xs.filter((r) => favs.has(r.id));
   else if (filtro === 'rapidas') xs = xs.filter(esRapida);
   else if (filtro === 'varios_dias') xs = xs.filter(esParaVariosDias);

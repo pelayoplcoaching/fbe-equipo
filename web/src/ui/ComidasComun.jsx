@@ -24,6 +24,8 @@ const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // (diseño, tanda 21) sin foto, la escena de su toma del día (Ilustraciones.jsx) en vez del icono del plato
 import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera, FotoDeEntrada, PautaFuera, MiniPlato } from './Platos.jsx';
 import { parecidas, textoDiferencia } from '../logica/cambiamela.js';
+import { frecuentesDe, textoVeces, filaRepetida, SEMANAS_FRECUENTES } from '../logica/menu-frecuentes.js';
+import { limpiarNoComo, llevaAlgo } from '../logica/recetario-equipo.js';
 import { fechaAdmiteFoto } from '../logica/platos.js';
 export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false }) {
   const foto = src || (grande ? receta?.foto || receta?.foto_mini : receta?.foto_mini);
@@ -375,7 +377,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
         <button class="btn plano" onClick={() => setHoja('copiar')}><Icono n="copiar" /> Copiar o vaciar</button>
         {alCambiarComidas && <button class="btn plano" onClick={alCambiarComidas}><Icono n="ajustes" /> {recetario.tomas.length} comidas al día</button>}
       </div>
-      {hoja?.tipo === 'anadir' && <HojaAnadir atletaId={atletaId} fecha={dia} toma={hoja.toma} recetario={recetario} sin={sin} alCerrar={() => setHoja(null)} alGuardado={recargar}
+      {hoja?.tipo === 'anadir' && <HojaAnadir atletaId={atletaId} fecha={dia} toma={hoja.toma} recetario={recetario} sin={sin} yaPuesto={delDia[hoja.toma] || []} alCerrar={() => setHoja(null)} alGuardado={recargar}
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(dia, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.toma, entrada: null }) : null}
         alFuera={conPlatos && !esCoach ? () => setHoja({ tipo: 'fuera', toma: hoja.toma }) : null} />}
       {hoja?.tipo === 'entrada' && <HojaEntrada e={hoja.e} recetario={recetario} esCoach={esCoach} plan={plan} alCerrar={() => setHoja(null)} alCambiar={recargar}
@@ -391,8 +393,12 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
 }
 
 // Añadir a una toma: una receta de su recetario (primero las de esa comida) o lo que escriba
-function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, alGuardado, alFoto = null, alFuera = null }) {
+function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, yaPuesto = [], alCerrar, alGuardado, alFoto = null, alFuera = null }) {
   const { api, aviso, atleta: yo } = useApp();
+  // (9/12/2026, unir lo que hay) «Lo que sueles poner»: lo de ayer en esta comida y lo que más repite, de un toque
+  const previas = useCarga(() => api.menuEntre(atletaId, sumarDias(fecha, -7 * SEMANAS_FRECUENTES), sumarDias(fecha, -1)).catch(() => []), [atletaId, fecha]);
+  const sueles = frecuentesDe(previas.datos || [], toma, { fecha, yaPuesto });
+  const enRecetario = (id) => !!id && (recetario.asignaciones.some((a) => a.receta_id === id) || (recetario.equipo || []).some((r) => r.id === id));
   const suyo = yo?.modalidad === 'por_su_cuenta';   // (FBE Esencial) nadie le pone recetas
   // Solo las que valen para ese día (con o sin su comida opcional), si las hay de los dos tipos (v0.27)
   const delDia = (xs) => paraElDia(xs, !!recetario.opcional && sin);
@@ -413,6 +419,9 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
   const guardar = (datos) => una(async () => {
     try { await api.apuntarMenu(atletaId, { fecha, toma, ...datos }); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }
   });
+  const repetir = (g) => una(async () => {
+    try { await api.repetirMenu(atletaId, filaRepetida(g.e, { fecha, toma, conReceta: enRecetario(g.e.receta_id) })); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }
+  });
   const fila = (a) => (
     <li key={a.id}>
       <button type="button" class={`respuesta opcion-receta ${elegida?.id === a.id ? 'elegida' : ''}`} aria-pressed={elegida?.id === a.id ? 'true' : 'false'} onClick={() => { setElegida(a); setRaciones(1); }}>
@@ -426,6 +435,22 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
       {/* (079) lo más rápido, arriba: la foto de lo que come o que come fuera */}
       <BotonesPlato alFoto={alFoto} alFuera={alFuera} />
       {recetario.opcional && recetario.asignaciones.some((a) => a.variante) && <p class="mini terciario">{sin ? `Día sin ${NOMBRE_TOMA[recetario.opcional].toLowerCase()}: las opciones un poco más grandes.` : `Día con ${NOMBRE_TOMA[recetario.opcional].toLowerCase()}.`}</p>}
+      {sueles.length > 0 && (
+        <section class="pila-s" aria-labelledby="sueles-t" data-sueles="">
+          <h3 class="etq" id="sueles-t">Lo que sueles poner</h3>
+          <div class="panel"><ul class="lista">
+            {sueles.map((g) => (
+              <li key={g.e.receta_id || g.e.texto}>
+                <button type="button" class="respuesta opcion-frecuente" disabled={ocupado} onClick={() => repetir(g)}>
+                  <span class="pila-xs"><span class="nombre">{g.e.texto}{Number(g.e.raciones) !== 1 ? <span class="terciario num"> ×{num(g.e.raciones, 2)}</span> : ''}</span>
+                    {(g.e.kcal != null || g.e.proteina_g != null) && <span class="mini terciario num">{textoMacros(g.e, true)}</span>}</span>
+                  <span class="chip">{textoVeces(g)}</span>
+                </button>
+              </li>
+            ))}
+          </ul></div>
+        </section>
+      )}
       {propias.length > 0 && <><h3 class="etq">De tu recetario para {NOMBRE_TOMA[toma].toLowerCase()}</h3><div class="panel"><ul class="lista">{propias.map(fila)}</ul></div></>}
       {otras.length > 0 && <><h3 class="etq">{propias.length ? 'Otras de tu recetario' : 'De tu recetario'}</h3><div class="panel"><ul class="lista">{otras.map(fila)}</ul></div></>}
       {delEquipo.length > 0 && (verEquipo
@@ -471,8 +496,10 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
   const [ocupado, una] = useUnaVez();
   // (9/12/2026, unir lo que hay) «Cámbiamela»: otras recetas de esa comida con kcal y proteína parecidas, de tres en tres
   const [cambio, setCambio] = useState(null);   // null | cuántas se enseñan
+  const [noComoPref] = usePreferencia('fbe-no-como', []);
+  const noComo = esCoach ? [] : limpiarNoComo(noComoPref);
   const otras = !e.hecho && !e.fuera && e.kcal != null
-    ? parecidas(e, candidatasDe(recetario, e.toma, sin), { excluir: delDia.filter((x) => x.id !== e.id && x.receta_id).map((x) => x.receta_id) }) : [];
+    ? parecidas(e, candidatasDe(recetario, e.toma, sin).filter((c) => !llevaAlgo(c.receta, noComo)), { excluir: delDia.filter((x) => x.id !== e.id && x.receta_id).map((x) => x.receta_id) }) : [];
   const cambiarPor = (o) => una(async () => {
     try {
       // primero la nueva y después quitar la vieja: si algo falla a medias, no se queda sin comida
