@@ -32,5 +32,8 @@
 .menu-apuntar:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-align: left; }
 /* (9/12/2026, nutricion: unir lo que hay) «Cambiamela»: lo que cambia cada receta parecida frente a la que tenias */
 .cambiamela-dif:not(#n) { color: var(--morado); font-weight: 600; }
+/* la foto de una candidata: su caja (la miniatura del equipo se pide al verla) y el plato tipo, a su alto (trae alto de fabrica) */
+.foto-candidata:not(#n) { display: block; width: 56px; }
+.opcion-receta .receta-foto.plato-tipo:not(#n) { height: auto; }
 /* (9/12/2026, nutricion: unir lo que hay) «Lo que sueles poner», al anadir a una comida del menu */
 .opcion-frecuente:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); text-align: left; }

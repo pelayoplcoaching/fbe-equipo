@@ -7561,6 +7561,15 @@ if (parte('periodización en FBE Esencial')) try {
   console.log('  ✗ periodización en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (9/12/2026, v0.307) nutrición, la vuelta: el menú al día, cambiar una comida por otra parecida, lo que sueles poner y lo que no comes
+if (parte('nutrición: la vuelta (v0.307)')) try {
+  const { probarNutricionVuelta } = await import('./e2e-nutricion-vuelta.mjs');
+  await probarNutricionVuelta({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: la vuelta:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

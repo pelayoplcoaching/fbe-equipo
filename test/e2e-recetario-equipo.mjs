@@ -93,8 +93,16 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     check(rapidas > 0 && rapidas < 10, `el filtro «15 min o menos» (${rapidas})`);
     await p.getByRole('button', { name: 'Todas', exact: true }).click();
     // (9/12/2026, nutrición: puesta a punto) las fotos llegan por partes (cada tarjeta, la suya) y las dietas, de un toque
-    const llegan = await p.waitForFunction(() => { const t = [...document.querySelectorAll('.recetario-equipo .tarjeta-equipo')]; return t.length === 10 && !document.querySelector('.recetario-equipo .receta-foto.espera') && t.filter((x) => x.querySelector('img.receta-foto[src^="data:image"]')).length; }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => 0);
-    check(llegan > 0, `cada receta enseña su foto al llegar, sin huecos a medias (${llegan} con foto)`);
+    const aLaVista = () => p.evaluate(() => { const t = [...document.querySelectorAll('.recetario-equipo .tarjeta-equipo')].filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; });
+      return { n: t.length, conFoto: t.filter((x) => x.querySelector('img.receta-foto')).length, esperando: t.filter((x) => x.querySelector('.receta-foto.espera')).length }; });
+    let v = await aLaVista();
+    for (let i = 0; i < 80 && (v.esperando > 0 || v.conFoto < v.n); i++) { await p.waitForTimeout(100); v = await aLaVista(); }
+    check(v.n > 0 && v.conFoto === v.n && v.esperando === 0, `las recetas que se ven enseñan su foto al llegar, sin huecos a medias (${v.conFoto} de ${v.n})`);
+    await p.locator('.recetario-equipo .tarjeta-equipo').last().scrollIntoViewIfNeeded();
+    let u = await aLaVista();
+    for (let i = 0; i < 80 && (u.esperando > 0 || u.conFoto < u.n); i++) { await p.waitForTimeout(100); u = await aLaVista(); }
+    check(u.n > 0 && u.conFoto === u.n && u.esperando === 0, `y al bajar, llegan las de abajo (${u.conFoto} de ${u.n})`);
+    await p.evaluate(() => window.scrollTo(0, 0));
     const dietas = await p.locator('.dietas-equipo button').allTextContents();
     check(dietas.length >= 2 && dietas.every((t) => /\d+$/.test(t.trim())), `las dietas del recetario, con cuántas recetas hay de cada una (${dietas.map((t) => t.trim()).join(', ')})`);
     await p.locator('.dietas-equipo button[data-dieta="vegetariana"]').click();

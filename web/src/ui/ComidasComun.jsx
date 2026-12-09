@@ -26,6 +26,7 @@ import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera, FotoDeEntrada, Pauta
 import { parecidas, textoDiferencia } from '../logica/cambiamela.js';
 import { frecuentesDe, textoVeces, filaRepetida, SEMANAS_FRECUENTES } from '../logica/menu-frecuentes.js';
 import { limpiarNoComo, llevaAlgo } from '../logica/recetario-equipo.js';
+import { useFotoEquipo } from './fotos-equipo.js';
 import { fechaAdmiteFoto } from '../logica/platos.js';
 export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false }) {
   const foto = src || (grande ? receta?.foto || receta?.foto_mini : receta?.foto_mini);
@@ -488,6 +489,14 @@ function candidatasDe(recetario, toma, sin) {
   return [...propias, ...delEquipo];
 }
 
+// (9/12/2026) la foto de una candidata: si es del recetario del equipo, su miniatura se pide al acercarse (fotos-equipo.js)
+function FotoCandidata({ a, toma }) {
+  const { backend, api } = useApp();
+  const deEquipo = String(a.id).startsWith('equipo-');
+  const [verla, foto, estado] = useFotoEquipo(deEquipo ? a.receta_id : null, { backend, uid: api.uid() });
+  return <span class="foto-candidata" ref={verla}><FotoReceta receta={a.receta} toma={toma} src={deEquipo ? foto : null} espera={deEquipo && estado === 'espera'} /></span>;
+}
+
 // Algo del menú: cambiar las raciones, verlo, marcarlo, cambiarlo por otra parecida y borrarlo
 function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, alFoto = null, atletaId = null, sin = false, delDia = [] }) {
   const { api, aviso } = useApp();
@@ -537,7 +546,7 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
             {otras.slice(0, cambio).map((o) => (
               <li key={o.a.id}>
                 <button type="button" class="respuesta opcion-receta" disabled={ocupado} onClick={() => cambiarPor(o)}>
-                  <FotoReceta receta={o.a.receta} toma={e.toma} />
+                  <FotoCandidata a={o.a} toma={e.toma} />
                   <span class="pila-xs"><span class="nombre">{o.a.receta.nombre}</span><span class="mini terciario num">{textoMacros(o.m, true)}</span><span class="mini secundario num cambiamela-dif">{textoDiferencia(o)}</span></span>
                 </button>
               </li>

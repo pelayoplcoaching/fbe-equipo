@@ -197,7 +197,7 @@ check(/r\.toggleAttribute\('data-zurdo', a\.zurdo === true\)/.test(src('ui/ajust
 console.log('\nLo que tocas viaja (212-220)');
 check(NOMBRES_COMPARTIDOS.includes('vt-viaje') && paresValidos([{ nombre: 'vt-viaje', desde: {}, hasta: '.x' }]).length === 1, 'un nombre compartido para todos los viajes (vt-viaje), en la lista de los que se pueden usar');
 const piezas2 = src('ui/atleta/ProgresoPiezas2.jsx'), tuSemana = src('ui/atleta/TuSemana.jsx'), logrosJsx = src('ui/Logros.jsx'), heroe = src('ui/MedallaHeroe.jsx'), diales = src('ui/atleta/Diales.jsx');
-check(/const abrir = \(r, tarjeta\) => conTransicion\(\(\) => setAbierta\(r\), 'morph', \[\{ nombre: 'vt-viaje', desde: tarjeta\?\.querySelector\('\.receta-foto'\), hasta: '\.receta-equipo \.receta-foto\.grande' \}\]\)/.test(recetario)
+check(/const abrir = \(r, tarjeta\) => conTransicion\(\(\) => setAbierta\(\{ \.\.\.r, foto_mini: fotoEquipo\(r\.id\) \|\| r\.foto_mini \|\| null \}\), 'morph', \[\{ nombre: 'vt-viaje', desde: tarjeta\?\.querySelector\('\.receta-foto'\), hasta: '\.receta-equipo \.receta-foto\.grande' \}\]\)/.test(recetario)
   && /hasta: `\[data-receta="\$\{id\}"\] \.receta-foto` \}\]\); \};/.test(recetario), '(212) la foto de la receta crece hasta la cabecera y vuelve a su tarjeta al cerrar');
 check(/desde: origen\.current, hasta: '\.grafica-grande \.grafica-caja'/.test(piezas2) && /hasta: '\[data-vuelve\]'/.test(piezas2)
   && /\.grafica-grande:not\(#n\) \.grafica-caja\.trazada :is\(\.linea\[pathLength\], \.area-deg, \.punto, \.pesada, text\.valor\) \{ animation: none; \}/.test(src('tacto-b.css')),
@@ -262,7 +262,7 @@ check(/if \(g \|\| e\.button > 0 \|\| e\.pointerType === 'mouse'(?: \|\| soloBot
 check(!/entreno-nombre|ss-etq|\.chip/.test(asomarJsx) && /nodo\.setAttribute\('aria-hidden', 'true'\)/.test(asomarJsx) && /const quitarAsomar = instalarAsomar\(leer\);/.test(barra) && /api: apiG, atleta: atletaG \};/.test(atletaApp),
   'llega con los gestos de la barra (nada en el arranque), no nombra clases de otras pantallas y no estorba al lector de pantalla');
 check(/data-asoma=\{`sesion:\$\{sesion\.id\}`\}/.test(hoy) && /data-asoma=\{`ejercicio:\$\{e\.ejercicio_id\}`\}/.test(hoy) && /data-asoma=\{`ejercicio:\$\{e\.ejercicio_id\}`\}/.test(src('ui/atleta/Portada.jsx'))
-  && /data-asoma=\{`sesion:\$\{e\.id\}`\} data-asoma-t=\{e\.nombre\}/.test(src('ui/atleta/Semana.jsx')) && /data-asoma="rotulo"/.test(logrosJsx) && /data-asoma="suyo" ref=\{\(el\) => \{ if \(el\) el\.__asoma = \(\) => \(\{ titulo: r\.nombre/.test(recetario),
+  && /data-asoma=\{`sesion:\$\{e\.id\}`\} data-asoma-t=\{e\.nombre\}/.test(src('ui/atleta/Semana.jsx')) && /data-asoma="rotulo"/.test(logrosJsx) && /data-asoma="suyo" ref=\{\(el\) => \{ verla\.current = el; if \(el\) el\.__asoma = \(\) => \(\{ titulo: r\.nombre/.test(recetario),
   'se asoman las sesiones (Semana y «Tus entrenamientos»), los ejercicios de «Lo que vas a hacer», las recetas y las medallas');
 
 console.log('\nLa semana y las gráficas, con las manos (229-235)');
