@@ -2,7 +2,8 @@
 // frente a lo que toca; apuntar en segundos (los totales de la app con la que cuente, o «¿has seguido el
 // plan?» si va sin contar); su plan con las pautas, y en Progreso, sus semanas y su gasto estimado.
 import { Imagen } from '../Imagen.jsx';
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
+import { decirNutricionHoy, EVENTO_APUNTAR_MENU } from './nutricion-hoy-estado.js';
 import { useApp, useCarga, Icono, Hoja, Paso, Segmentos, usePreferencia } from '../comunes.jsx';
 import { TarjetaPlan, GraficaIngesta, GraficaProteina, NOMBRE_ESTADO_DIA, MacrosDia } from '../NutricionComun.jsx';
 import { fmtKcal, kcalDeMacros, objetivoDelDia, planVigente, NOMBRE_CUMPLIDO } from '../../logica/nutricion.js';
@@ -28,8 +29,19 @@ export function NutricionHoy({ entrenaHoy = false }) {
   const [elegido, setElegido] = usePreferencia(`fbe-nut-dia-${hoy}`, null);
   const entrena = elegido ? elegido === 'entreno' : entrenaHoy;
   const res = useCarga(() => api.resumenNutricion(atleta.id, hoy, { entrenaHoy: entrena }).catch(() => null), [atleta.id, entrena], { recuerdo: `nutricion-hoy:${atleta.id}:${hoy}:${entrena}` });
-  const [hoja, setHoja] = useState(null); // null | 'apuntar' | 'plan'
+  const [hoja, setHoja] = useState(null); // null | 'apuntar' | 'apuntar-menu' | 'plan'
   const r = res.datos;
+  // (9/12/2026, unir lo que hay) «Tu menú de hoy» ofrece «Apuntar el día con tu menú» si el plan cuenta kcal y hoy no está
+  // apuntado: se lo dice esta tarjeta, y al tocarlo abre su hoja con lo del menú ya puesto
+  const cuentaKcal = !!r?.plan && r.plan.modo !== 'sin_contar';
+  const apuntadoHoy = r?.hoy?.kcal != null || r?.hoy?.proteina_g != null;
+  useEffect(() => { decirNutricionHoy(r ? { fecha: hoy, cuenta: cuentaKcal, apuntado: apuntadoHoy } : null); }, [!!r, hoy, cuentaKcal, apuntadoHoy]);
+  useEffect(() => {
+    const al = () => { if (cuentaKcal) setHoja('apuntar-menu'); };
+    window.addEventListener(EVENTO_APUNTAR_MENU, al);
+    return () => { window.removeEventListener(EVENTO_APUNTAR_MENU, al); };
+  }, [cuentaKcal]);
+  useEffect(() => () => decirNutricionHoy(null), []);
   // (FBE Esencial) sin plan, la tarjeta para prepararlo va arriba en Hoy (ComidaEsencialPendiente); aquí, nada
   const suyo = esPorSuCuenta(atleta) && conNutricion(atleta);
   if (!r || (!r.plan && !r.siguiente)) return null;
@@ -73,7 +85,7 @@ export function NutricionHoy({ entrenaHoy = false }) {
         </div>
       )}
       {suyo && plan && <AjusteComidaEsencial r={r} alCambiar={recargar} />}
-      {hoja === 'apuntar' && <HojaNutricion r={r} alCerrar={() => setHoja(null)} alGuardar={recargar} />}
+      {(hoja === 'apuntar' || hoja === 'apuntar-menu') && <HojaNutricion r={r} conMenu={hoja === 'apuntar-menu'} alCerrar={() => setHoja(null)} alGuardar={recargar} />}
       {hoja === 'plan' && <HojaTuPlan r={r} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
     </section>
   );

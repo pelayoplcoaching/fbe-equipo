@@ -23,3 +23,12 @@
 .sumados { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-4); }
 .sumados li { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); }
 .sumados .btn-icono { flex: none; }
+/* (9/12/2026, nutricion: unir lo que hay) El menu apunta solo: «Usar lo de tu menu» en la hoja de apuntar el dia, lo que
+   se ha puesto, y el acceso desde «Tu menu de hoy» */
+.nut-menu:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10);
+  background: var(--acento-a8); }
+.nut-menu-puesto:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; margin: 0; }
+.nut-menu-puesto:not(#n) svg { width: var(--ico-16); height: var(--ico-16); color: var(--ok); margin-top: var(--esp-2); }
+.menu-apuntar:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-align: left; }
+/* (9/12/2026, nutricion: unir lo que hay) «Cambiamela»: lo que cambia cada receta parecida frente a la que tenias */
+.cambiamela-dif:not(#n) { color: var(--morado); font-weight: 600; }

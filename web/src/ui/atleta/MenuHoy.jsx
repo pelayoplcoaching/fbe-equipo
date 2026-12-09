@@ -10,6 +10,8 @@ import { num } from '../../logica/calculos.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenComida } from '../../logica/imagenes.js';
 import { CieloHora } from '../Cielo.jsx';
+import { menuAlDia, textoMenuAlDia } from '../../logica/menu-al-dia.js';
+import { useNutricionHoyEstado, EVENTO_APUNTAR_MENU } from './nutricion-hoy-estado.js';
 
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.
@@ -26,7 +28,10 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
   const pidePlan = !compacto || plato === 'fuera';
   const planes = useCarga(() => (pidePlan ? api.planesNutricion(atleta.id).catch(() => []) : Promise.resolve([])), [atleta.id, pidePlan], { recuerdo: `planes-menu:${atleta.id}:${pidePlan}` });
   const [ocupado, una] = useUnaVez();
+  // (9/12/2026, unir lo que hay) si su plan cuenta kcal y hoy no está apuntado, lo comido del menú se apunta de un toque
+  const nutricionHoy = useNutricionHoyEstado();
   const deHoy = (menu.datos || []).filter((e) => e.fecha === hoy);
+  const sumaMenu = nutricionHoy?.fecha === hoy && nutricionHoy.cuenta && !nutricionHoy.apuntado ? menuAlDia(deHoy, hoy) : null;
   // (079) sin menú, en compacto salen solo los dos accesos, y solo cuando ya se sabe que hoy no hay nada (mientras carga, nada: Hoy no salta)
   if (compacto && !deHoy.length && !(salud && conPlatos && menu.datos)) return null;
   if (!salud) {
@@ -120,6 +125,11 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
           </ul>
           {t.conDatos > 0 && <div class="panel-pad mini secundario num">En el menú: {fmtKcal(t.kcal)} kcal y {num(t.proteina_g, 0)} g de proteína{obj ? <> <span class="terciario">(tu objetivo: {fmtKcal(obj.kcal)} y {num(obj.proteina, 0)} g)</span></> : ''}</div>}
         </div>
+      )}
+      {sumaMenu && (
+        <button type="button" class="btn-texto menu-apuntar" data-menu-apuntar="" onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_APUNTAR_MENU))}>
+          <Icono n="nutricion" /> <span>Apuntar el día con tu menú <span class="num terciario">({textoMenuAlDia(sumaMenu)})</span></span>
+        </button>
       )}
       {platos}
     </section>

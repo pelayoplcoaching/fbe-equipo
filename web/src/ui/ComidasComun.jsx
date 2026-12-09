@@ -23,6 +23,7 @@ const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // La foto de una receta (o un hueco con el icono, si no tiene)
 // (diseño, tanda 21) sin foto, la escena de su toma del día (Ilustraciones.jsx) en vez del icono del plato
 import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera, FotoDeEntrada, PautaFuera, MiniPlato } from './Platos.jsx';
+import { parecidas, textoDiferencia } from '../logica/cambiamela.js';
 import { fechaAdmiteFoto } from '../logica/platos.js';
 export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false }) {
   const foto = src || (grande ? receta?.foto || receta?.foto_mini : receta?.foto_mini);
@@ -378,6 +379,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(dia, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.toma, entrada: null }) : null}
         alFuera={conPlatos && !esCoach ? () => setHoja({ tipo: 'fuera', toma: hoja.toma }) : null} />}
       {hoja?.tipo === 'entrada' && <HojaEntrada e={hoja.e} recetario={recetario} esCoach={esCoach} plan={plan} alCerrar={() => setHoja(null)} alCambiar={recargar}
+        atletaId={atletaId} sin={!!op && (diasSin.datos || []).includes(hoja.e.fecha)} delDia={entradas.filter((x) => x.fecha === hoja.e.fecha)}
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(hoja.e.fecha, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.e.toma, entrada: hoja.e }) : null} />}
       {hoja?.tipo === 'foto' && <HojaFotoPlato atletaId={atletaId} fecha={hoja.entrada?.fecha || dia} toma={hoja.toma} entrada={hoja.entrada} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja?.tipo === 'fuera' && <HojaFuera atletaId={atletaId} fecha={dia} toma={hoja.toma} tomas={recetario.tomas} plan={plan} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
@@ -451,12 +453,34 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
   );
 }
 
-// Algo del menú: cambiar las raciones, verlo, marcarlo y borrarlo
-function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, alFoto = null }) {
+// (9/12/2026, unir lo que hay) Las recetas que se pueden poner en una comida de un día: las de su recetario para esa toma y
+// las del equipo que encajan en ella (ajustadas a esa comida), como en «Añadir»
+function candidatasDe(recetario, toma, sin) {
+  const propias = paraElDia(recetario.porToma[toma] || [], !!recetario.opcional && sin);
+  const vistas = new Set(propias.map((a) => a.receta_id));
+  const delEquipo = (recetario.equipo || []).filter((r) => (r.tomas || []).includes(toma) && !vistas.has(r.id))
+    .map((r) => ({ id: `equipo-${r.id}`, receta_id: r.id, receta: r, toma, factor: recetario.ajusteEquipo?.(r, toma)?.factor || 1, favorita: false }));
+  return [...propias, ...delEquipo];
+}
+
+// Algo del menú: cambiar las raciones, verlo, marcarlo, cambiarlo por otra parecida y borrarlo
+function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, alFoto = null, atletaId = null, sin = false, delDia = [] }) {
   const { api, aviso } = useApp();
   const [raciones, setRaciones] = useState(Number(e.raciones));
   const [ver, setVer] = useState(false);
   const [ocupado, una] = useUnaVez();
+  // (9/12/2026, unir lo que hay) «Cámbiamela»: otras recetas de esa comida con kcal y proteína parecidas, de tres en tres
+  const [cambio, setCambio] = useState(null);   // null | cuántas se enseñan
+  const otras = !e.hecho && !e.fuera && e.kcal != null
+    ? parecidas(e, candidatasDe(recetario, e.toma, sin), { excluir: delDia.filter((x) => x.id !== e.id && x.receta_id).map((x) => x.receta_id) }) : [];
+  const cambiarPor = (o) => una(async () => {
+    try {
+      // primero la nueva y después quitar la vieja: si algo falla a medias, no se queda sin comida
+      await api.apuntarMenu(atletaId || e.atleta_id, { fecha: e.fecha, toma: e.toma, asignacion: o.a, raciones: 1, orden: e.orden || 0 });
+      await api.borrarMenu(e.id);
+      aviso(`Cambiada por «${o.a.receta.nombre}»`); alCambiar(); alCerrar();
+    } catch (err) { aviso(err.message, 'error'); alCambiar(); }
+  });
   const asignacion = e.receta_id ? recetario.asignaciones.find((a) => a.receta_id === e.receta_id) : null;
   const a = asignacion ? { ...asignacion, receta: recetario.recetas.find((r) => r.id === e.receta_id) } : null;
   // (055) una del recetario del equipo (que no está en el suyo): su ficha del recetario
@@ -477,6 +501,24 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
       {raciones !== Number(e.raciones) && <button class="btn btn-primario" disabled={ocupado} onClick={() => hacer(() => api.cambiarMenu(e, { raciones }), 'Raciones cambiadas')}>Guardar las raciones</button>}
       <button class="btn" disabled={ocupado} onClick={() => hacer(() => api.cambiarMenu(e, { hecho: !e.hecho }), e.hecho ? 'Marcada sin comer' : '¡Bien!')}><Icono n="hecho" /> {e.hecho ? 'Marcar como no comida' : 'Ya me la he comido'}</button>
       {(a?.receta || delEquipo) && <button class="btn plano" onClick={() => setVer(true)}><Icono n="receta" /> Ver la receta</button>}
+      {otras.length > 0 && cambio == null && <button class="btn plano" disabled={ocupado} data-cambiamela="" onClick={() => setCambio(3)}><Icono n="intercambiar" /> Cambiarla por otra parecida</button>}
+      {otras.length > 0 && cambio != null && (
+        <section class="pila-s cambiamela" aria-labelledby="cambiamela-t">
+          <h3 class="etq" id="cambiamela-t">Parecidas para {NOMBRE_TOMA[e.toma].toLowerCase()}</h3>
+          <p class="mini terciario">Las que más se acercan en kcal y en proteína a la que tenías. Toca una y ocupa su sitio.</p>
+          <div class="panel"><ul class="lista">
+            {otras.slice(0, cambio).map((o) => (
+              <li key={o.a.id}>
+                <button type="button" class="respuesta opcion-receta" disabled={ocupado} onClick={() => cambiarPor(o)}>
+                  <FotoReceta receta={o.a.receta} toma={e.toma} />
+                  <span class="pila-xs"><span class="nombre">{o.a.receta.nombre}</span><span class="mini terciario num">{textoMacros(o.m, true)}</span><span class="mini secundario num cambiamela-dif">{textoDiferencia(o)}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul></div>
+          {otras.length > cambio && <button type="button" class="btn btn-peq plano" onClick={() => setCambio(cambio + 3)}>Ver otras tres</button>}
+        </section>
+      )}
       <button class="btn btn-peligro" disabled={ocupado} onClick={() => hacer(() => api.borrarMenu(e.id), 'Quitado del menú')}><Icono n="basura" /> Quitar del menú</button>
     </Hoja>
   );

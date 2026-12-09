@@ -1,13 +1,14 @@
 // (v0.208, rendimiento) Las hojas de la nutrición de Hoy (apuntar el día y tu plan), aparte de la tarjeta: solo se cargan al
 // abrirlas.
 import { Imagen } from '../Imagen.jsx';
-import { useState } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Paso, Segmentos, usePreferencia } from '../comunes.jsx';
 import { TarjetaPlan, GraficaIngesta, GraficaProteina, NOMBRE_ESTADO_DIA, MacrosDia } from '../NutricionComun.jsx';
 import { fmtKcal, kcalDeMacros, objetivoDelDia, planVigente, NOMBRE_CUMPLIDO } from '../../logica/nutricion.js';
 import { hoyISO, sumarDias, fmtConDia, lunesDe, diasEntre } from '../../logica/fechas.js';
 import { LETRAS_DIA } from '../../logica/plan.js';
 import { num, signo } from '../../logica/calculos.js';
+import { menuAlDia, aplicarMenuAlDia, esLoDelMenu, textoMenuAlDia, notaMenuAlDia } from '../../logica/menu-al-dia.js';
 import { SumarProducto } from './Productos.jsx';
 import { sumarAlDia, totalSumado, textoSumado } from '../../logica/alimentos.js';
 import { SiCasiNo } from './Nutricion.jsx';
@@ -21,7 +22,8 @@ const HojaRehacerComida = perezoso(() => import('./EsencialComida.jsx'), 'HojaRe
 const HistorialRevisiones = perezoso(() => import('./NutricionRevision.jsx'), 'HistorialRevisiones', { mientras: null });
 
 // Apuntar un día (hoy o uno de esta semana): los totales, o sí/casi/no si va sin contar
-export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
+// (9/12/2026) conMenu: abrirla con lo comido de su menú ya puesto (desde «Apuntar el día con tu menú», en Hoy)
+export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null, conMenu = false }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const [dia, setDia] = useState(diaInicial || hoy);
@@ -40,7 +42,16 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
   const [sumados, setSumados] = useState([]);
   const [antes, setAntes] = useState(null);
   const camposVisibles = ['kcal', 'proteina_g', ...(macros ? ['carbos_g', 'grasa_g'] : []), ...(plan?.fibra_g != null ? ['fibra_g'] : [])];
-  const elegirDia = (iso) => { setDia(iso); setF(vacio(delDia(iso))); setError(null); setSumados([]); setAntes(null); setProducto(false); };
+  // (9/12/2026, unir lo que hay) el menú apunta solo: lo que ha marcado como comido en su menú ese día, con sus kcal y sus
+  // macros, se pone de un toque («Usar lo de tu menú»); no se guarda hasta que él lo guarde, y lo puede corregir antes
+  const lunesDia = lunesDe(dia);
+  const menu = useCarga(() => (sinContar ? Promise.resolve([]) : api.menuSemana(atleta.id, lunesDia).catch(() => [])), [atleta.id, lunesDia, sinContar]);
+  const delMenu = sinContar ? null : menuAlDia(menu.datos || [], dia);
+  const [puestoMenu, setPuestoMenu] = useState(false);
+  const usarMenu = () => { setSumados([]); setAntes(null); setF((y) => aplicarMenuAlDia(y, delMenu, camposVisibles)); setPuestoMenu(true); };
+  const pedido = useRef(conMenu);
+  useEffect(() => { if (pedido.current && delMenu) { pedido.current = false; usarMenu(); } }, [!!delMenu]);
+  const elegirDia = (iso) => { setDia(iso); setF(vacio(delDia(iso))); setError(null); setSumados([]); setAntes(null); setProducto(false); setPuestoMenu(false); pedido.current = false; };
   const alSumar = (x) => {
     if (!sumados.length) setAntes(f);
     setF((y) => sumarAlDia(y, x.m, camposVisibles, 1));
@@ -99,7 +110,16 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
         <SumarProducto alSumar={alSumar} alVolver={() => setProducto(false)} />
       ) : (
         <>
-          {ayer && !delDia(dia) && ayer.kcal != null && !sumados.length && (
+          {delMenu && !esLoDelMenu(f, delMenu, camposVisibles) && (
+            <div class="nut-menu" data-menu-al-dia="">
+              <button type="button" class="btn btn-peq" disabled={ocupado} onClick={usarMenu}><Icono n="calendario" /> Usar lo de tu menú</button>
+              <span class="mini secundario num">{textoMenuAlDia(delMenu, macros)}</span>
+            </div>
+          )}
+          {delMenu && puestoMenu && esLoDelMenu(f, delMenu, camposVisibles) && (
+            <p class="mini secundario nut-menu-puesto" role="status" data-menu-puesto=""><Icono n="hecho" /> <span>Puesto lo de tu menú ({textoMenuAlDia(delMenu, macros)}). {notaMenuAlDia(delMenu)} Corrige lo que haga falta y guarda.</span></p>
+          )}
+          {ayer && !delDia(dia) && ayer.kcal != null && !sumados.length && !puestoMenu && (
             <button class="btn btn-peq plano" onClick={() => setF(vacio({ ...ayer, nota: '' }))}><Icono n="copiar" /> Copiar lo del día anterior ({fmtKcal(ayer.kcal)} kcal)</button>
           )}
           <div class="rejilla-campos">
