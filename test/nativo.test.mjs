@@ -231,13 +231,17 @@ console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scr
 
 console.log('Subir a TestFlight (.github/workflows/ios-testflight.yml)');
 {
-  const wf = leer('.github/workflows/ios-testflight.yml'), ex = leer('nativa/exportar-testflight.plist'), pk = JSON.parse(leer('nativa/package.json'));
-  check(['APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY'].every((v) => wf.includes(`secrets.${v}`)) && wf.includes('-allowProvisioningUpdates') && wf.includes('CODE_SIGN_STYLE=Automatic') && wf.includes('rm -rf "$RUNNER_TEMP/asc"'),
-    'firma automática con la clave de API (de los secretos), y la clave se borra al acabar');
-  // (10/12/2026) en dos pasos: se exporta el .ipa (Xcode lo firma para distribuir), se mira quién lo firma y se sube con altool
-  check(ex.includes('<string>app-store-connect</string>') && ex.includes('<string>export</string>') && !ex.includes('<string>upload</string>') && /^\d+\.\d+\.\d+$/.test(pk.version) && wf.includes('CURRENT_PROJECT_VERSION="${{ github.run_number }}"')
-    && wf.includes('xcrun altool --upload-app') && /Authority=\(Apple Distribution\|iPhone Distribution\)/.test(wf) && wf.includes('"$HOME/.appstoreconnect/private_keys"'),
-    'se exporta firmada para distribuir (y se comprueba), y se sube a App Store Connect con la versión de la tienda y un número de compilación nuevo cada vez');
+  const wf = leer('.github/workflows/ios-testflight.yml'), asc = leer('nativa/firma/asc.mjs'), pk = JSON.parse(leer('nativa/package.json'));
+  check(['APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY'].every((v) => wf.includes(`secrets.${v}`)) && wf.includes('rm -rf "$RUNNER_TEMP/asc"') && wf.includes('security delete-keychain')
+    && !/console\.log\([^)]*(ASC_KEY\b|token\()/.test(asc), 'la clave de API sale de los secretos, y al acabar se borran la clave y el llavero');
+  // (10/12/2026) firma propia: con el nombre del equipo con tilde, lo que Xcode vuelve a firmar al exportar lo rechaza Apple
+  check(wf.includes('node nativa/firma/asc.mjs preparar') && wf.includes('CODE_SIGN_STYLE = Manual') && wf.includes('PROVISIONING_PROFILE_SPECIFIER') && !wf.includes('-exportArchive') && !wf.includes('-allowProvisioningUpdates')
+    && asc.includes("certificateType: 'DISTRIBUTION'") && asc.includes("profileType: 'IOS_APP_STORE'") && asc.includes("alg: 'ES256'") && asc.includes("dsaEncoding: 'ieee-p1363'"),
+    'cada compilación se firma con un certificado de distribución y un perfil del App Store pedidos a App Store Connect (sin volver a firmar al exportar)');
+  check(wf.includes('codesign --verify --strict') && /Authority=\(Apple Distribution\|iPhone Distribution\)/.test(wf) && wf.includes('Set :aps-environment production'),
+    'antes de subir se comprueba que la firma es de distribución y que cumple su propio requisito; los avisos, de producción');
+  check(/^\d+\.\d+\.\d+$/.test(pk.version) && wf.includes('CURRENT_PROJECT_VERSION="${{ github.run_number }}"') && wf.includes('xcrun altool --upload-app') && wf.includes('UPLOAD FAILED'),
+    'se sube a App Store Connect con la versión de la tienda y un número de compilación nuevo cada vez, y si Apple la rechaza, el paso falla');
 }
 
 console.log('Cómo va enchufado');
