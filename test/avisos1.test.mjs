@@ -98,7 +98,7 @@ console.log('\nSonidos (91, 93, 94, 95)');
   check((aj.match(/<Volumen id=/g) || []).length === 2 && /alSoltar=\{\(\) => setTimeout\(\(\) => tocarSonido\(\), 30\)\}/.test(aj) && /--d:\$\{d\}/.test(sv), '(94) los volúmenes suenan al soltarlos y marcan el de serie');
   check(/class="ps-medidor"/.test(ps) && /if \(n\) setGolpe/.test(ps), '(95) «¿Se oye bien?» con su medidor');
   const css = leer('web/src/sonido.css');
-  check(/prefers-reduced-motion: no-preference\) \{\n  \.aj-onda-avance/.test(css) && /prefers-reduced-motion: no-preference\) \{\n  \.aj-probar-aro circle/.test(css) && /prefers-reduced-motion: no-preference\) \{\n  \.ps-barra\.on/.test(css), '(99) con «reducir movimiento», nada se anima');
+  check(/prefers-reduced-motion: no-preference\) \{\n  \.aj-onda-avance/.test(css) && /prefers-reduced-motion: no-preference\) \{\n  \.aj-probar-aro circle/.test(css) && /prefers-reduced-motion: no-preference\) \{\n  \.ps-barra\.ps-on/.test(css), '(99) con «reducir movimiento», nada se anima');
 }
 
 console.log('\nSalud 43: en la revisión semanal');

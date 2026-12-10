@@ -364,8 +364,8 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
                   <div class="ntf-movil-txt"><div>{s.endpoint === esta ? <strong>Este {disp === 'iPhone' ? 'iPhone' : disp}</strong> : (s.dispositivo || 'Navegador')}{s.endpoint === esta && s.dispositivo && <span class="peq terciario"> · {s.dispositivo}</span>}</div>
                     <div class="peq terciario">{s.fallos > 0 ? 'Da error al enviar: si no te llegan, desactívalas y vuelve a activarlas' : s.usada_en ? `Última: ${momentoNotificacion(s.usada_en)}` : `Desde ${momentoNotificacion(s.creada_en)}`}</div></div>
                   {s.endpoint === esta
-                    ? <button class="btn btn-peq" onClick={desactivar} disabled={ocupado}>Desactivar</button>
-                    : <button class="btn btn-peq" onClick={() => quitar(s)}>Quitar</button>}
+                    ? <button class="btn btn-peq ntf-movil-btn" onClick={desactivar} disabled={ocupado}>Desactivar</button>
+                    : <button class="btn btn-peq ntf-movil-btn" onClick={() => quitar(s)}>Quitar</button>}
                 </li>
               ))}
             </ul></div>

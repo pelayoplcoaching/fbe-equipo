@@ -76,9 +76,9 @@
 /* (95) El medidor de «¿Se oye bien?»: sube con cada sonido de la prueba hasta el volumen de la app y baja */
 .ps-medidor:not(#n) { display: flex; align-items: flex-end; gap: var(--esp-2); height: 2.5rem; max-width: 16rem; }
 .ps-barra:not(#n) { flex: 1; height: 100%; border-radius: var(--r-2); background: var(--linea); transform-origin: 50% 100%; transform: scaleY(.15); }
-.ps-barra.on:not(#n) { background: var(--ok-solido); transform: scaleY(1); }
-.ps-barra.on.alto:not(#n) { background: var(--aviso-solido); }
+.ps-barra.ps-on:not(#n) { background: var(--ok-solido); transform: scaleY(1); }
+.ps-barra.ps-on.ps-alto:not(#n) { background: var(--aviso-solido); }
 @media (prefers-reduced-motion: no-preference) {
-  .ps-barra.on:not(#n) { animation: ps-golpe .6s var(--curva-salida, ease-out) both; animation-delay: calc(var(--i, 0) * 15ms); }
+  .ps-barra.ps-on:not(#n) { animation: ps-golpe .6s var(--curva-salida, ease-out) both; animation-delay: calc(var(--i, 0) * 15ms); }
 }
 @keyframes ps-golpe { 0% { transform: scaleY(.15); } 25% { transform: scaleY(1); } 100% { transform: scaleY(.15); } }

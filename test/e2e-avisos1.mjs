@@ -188,8 +188,8 @@ export async function probarAvisos1({ navegador, check, base = 'http://localhost
         await h.getByRole('button', { name: 'Prueba de sonido' }).click();
         const ps = p.getByRole('dialog', { name: '¿Se oye bien?' });
         await ps.getByRole('button', { name: 'Escuchar' }).click();
-        await ps.locator('.ps-barra.on').first().waitFor({ timeout: 4000 });
-        check(await ps.locator('.ps-barra').count() === 12 && await ps.locator('.ps-barra.on').count() >= 6, '«¿Se oye bien?»: el medidor sube con cada sonido, hasta el volumen de la app');
+        await ps.locator('.ps-barra.ps-on').first().waitFor({ timeout: 4000 });
+        check(await ps.locator('.ps-barra').count() === 12 && await ps.locator('.ps-barra.ps-on').count() >= 6, '«¿Se oye bien?»: el medidor sube con cada sonido, hasta el volumen de la app');
         await revisar(p, 'prueba-sonido', '[role=dialog]:last-of-type');
         await p.keyboard.press('Escape');
         await ps.waitFor({ state: 'detached' }).catch(() => {});

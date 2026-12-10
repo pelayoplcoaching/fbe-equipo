@@ -102,7 +102,7 @@
 /* Pantallas estrechas y letra muy grande: el ejemplo y «Ver» bajan de linea */
 @media (max-width: 380px) {
   .ntf-movil:not(#n) { grid-template-columns: auto minmax(0, 1fr); }
-  .ntf-movil > .btn:not(#n) { grid-column: 2; justify-self: start; }
+  .ntf-movil-btn:not(#n) { grid-column: 2; justify-self: start; }
 }
 :root[data-letra="muy-grande"] .ntf-tipo:not(#n) { grid-template-columns: minmax(0, 1fr) auto; }
 :root[data-letra="muy-grande"] .ntf-ver:not(#n) { grid-row: 2; justify-self: start; }

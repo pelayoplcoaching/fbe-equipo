@@ -27,7 +27,7 @@ export function PruebaSonido({ alCerrar }) {
         <div class="pila prueba-sonido">
           <p>Sube el volumen del móvil a tu gusto y toca «Escuchar». Son unos segundos: una serie, la cuenta atrás y el final del descanso.</p>
           <button type="button" class="btn btn-primario" onClick={tocar}><Icono n="altavoz" /> Escuchar</button>
-          <div class="ps-medidor" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={`${golpe}-${i}`} style={`--i:${i}`} class={`ps-barra${golpe && i < Math.round((12 * volumen) / 100) ? (i >= 10 ? ' on alto' : ' on') : ''}`} />)}</div>
+          <div class="ps-medidor" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={`${golpe}-${i}`} style={`--i:${i}`} class={`ps-barra${golpe && i < Math.round((12 * volumen) / 100) ? (i >= 10 ? ' ps-on ps-alto' : ' ps-on') : ''}`} />)}</div>
           {suena && <p class="peq secundario" role="status">Suena: {suena}</p>}
           <p class="peq terciario num">Volumen de la app: {volumen} %</p>
           <div class="fila-envolver">
