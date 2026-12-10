@@ -44,6 +44,14 @@ export function FotoReceta({ receta, grande = false, src = null, toma = null, es
     ? <Imagen id={casa} clase={`receta-foto de-casa ${grande ? 'grande' : ''}`} tamanos={grande ? '(min-width: 640px) 560px, 92vw' : '104px'} alternativa={suya} />
     : suya;
 }
+// (10/12/2026, belleza) En el menú del día, la receta enseña su miniatura a la derecha: su foto de la casa o, si aún no la
+// tiene, el plato tipo que se reconoce por su nombre. Sin ninguna de las dos, la fila se queda como estaba
+function MiniCasa({ nombre }) {
+  const casa = useFotoCasa(nombre);
+  const plato = imagenReceta(nombre);
+  const tipo = plato && hayImagen(plato) ? <Imagen id={plato} clase="entrada-mini-casa" tamanos="44px" /> : null;
+  return casa && hayImagen(casa) ? <Imagen id={casa} clase="entrada-mini-casa" tamanos="44px" alternativa={tipo} /> : tipo;
+}
 // Para el coach, al editar una receta que lleva foto de la casa: cuál se ve en el recetario
 export function AvisoFotoCasa({ nombre }) {
   return useFotoCasa(nombre) ? <p class="mini terciario" data-foto-casa="">Esta receta lleva foto de la casa: es la que se ve en el recetario y en el menú, en lugar de la que subas aquí.</p> : null;
@@ -394,6 +402,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
                       {e.fuera && <span class="chip chip-fuera"><Icono n="ubicacion" /> Fuera</span>}
                     </button>
                     {e.con_foto && <button type="button" class="plato-mini-boton" onClick={() => setHoja({ tipo: 'entrada', e })} aria-label={`Ver la foto de ${e.texto}`}><MiniPlato mini={miniDe[e.id]} /></button>}
+                    {!e.con_foto && e.receta_id && <MiniCasa nombre={e.texto} />}
                   </div>
                 ))}
                 {/* (belleza 585) el hueco sin comida, con su plato vacío dibujado */}
@@ -405,7 +414,7 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
       )}
       </Reserva>
       {esCoach && entradas.length > 0 && <CalidadSemana entradas={entradas} recetas={recetario.recetas} />}
-      <div class="fila-envolver">
+      <div class="fila-envolver menu-acciones">
         <button class="btn" onClick={() => setHoja('rellenar')} disabled={menu.cargando && !menu.datos}><Icono n="mas" /> Rellenar la semana</button>
         <button class="btn" onClick={() => setHoja('compra')} disabled={!entradas.length}><Icono n="carrito" /> Lista de la compra</button>
         {/* (tanda 2) lo que conviene dejar hecho de una vez, si el menú tiene algo así, y la semana en una página */}

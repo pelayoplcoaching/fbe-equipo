@@ -93,7 +93,7 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, platos
                     <li key={k} class="compra-item">
                       <label class="casilla"><input type="checkbox" checked={tachados.includes(k)} onChange={() => alternar(k)} />
                         <span class={tachados.includes(k) ? 'tachado' : ''}>{i.nombre}{i.texto && <>: <strong class="compra-total">{i.texto}</strong></>}
-                          {!varias && <span class="mini terciario"> · {i.recetas[0]}</span>}</span>
+                          {!varias && <span class="mini terciario compra-de"><span class="compra-pt"> · </span>{i.recetas[0]}</span>}</span>
                       </label>
                       {varias && (
                         <button type="button" class="btn-texto compra-recetas" aria-expanded={abierto ? 'true' : 'false'} aria-controls={abierto ? id : undefined}
