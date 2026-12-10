@@ -25,6 +25,7 @@ console.log('\nLos grupos (71) y los ejemplos (72, 81)');
   check(G.ejemploAviso('respuesta', { coach: 'Pelayo' }).titulo === 'Pelayo te ha escrito' && G.ejemploAviso('respuesta', { coach: null }).titulo === 'Tu coach te ha escrito', 'el ejemplo lleva el nombre de su coach (o «Tu coach»)');
   check(G.lineaEjemplo('sesion_hoy') === 'Por ejemplo: «Hoy toca Pierna A»' && G.lineaEjemplo('no-existe') === null, 'la línea de ejemplo debajo de cada tipo');
   check([...tiposAtleta(false), ...TIPOS_COACH].every(([t]) => G.ejemploAviso(t)), 'todos los tipos tienen su ejemplo');
+  check(tiposAtleta(true).every(([t]) => !/coach/i.test(JSON.stringify(G.ejemploAviso(t, { coach: 'Pelayo', sinCoach: true }) || ''))) && G.ejemploAviso('cuestionario', { sinCoach: true }) === null, 'por su cuenta, ningún ejemplo nombra a «tu coach»');
   check(G.grupoDeTipo('descanso') === 'entreno' && G.grupoDeTipo('mensaje') === 'atletas' && G.grupoDeTipo('raro') === 'fbe', 'el grupo de un tipo');
 }
 

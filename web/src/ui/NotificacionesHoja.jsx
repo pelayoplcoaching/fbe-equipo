@@ -82,8 +82,8 @@ export function MaquetaAviso({ titulo, cuerpo, etiqueta = 'Así te llega', esenc
 // Un tipo: su nombre, para qué es, su ejemplo, «Ver» y el interruptor
 function FilaTipo({ t, nombre, ayuda, valor, alCambiar, coach, esencial }) {
   const [ver, setVer] = useState(false);
-  const e = ejemploAviso(t, { coach });
-  const linea = lineaEjemplo(t, { coach });
+  const e = ejemploAviso(t, { coach, sinCoach: esencial });
+  const linea = lineaEjemplo(t, { coach, sinCoach: esencial });
   return (
     <li class="panel-pad interruptor-fila ntf-tipo">
       <label for={`nt-${t}`} class="ntf-tipo-txt"><span>{nombre}</span><span class="peq terciario">{ayuda}</span>{linea && <span class="mini terciario ntf-ejemplo">{linea}</span>}</label>

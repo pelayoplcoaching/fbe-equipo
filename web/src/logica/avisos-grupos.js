@@ -62,10 +62,12 @@ const EJEMPLOS = {
   cuestionario_recibido: ['Ana ha completado su cuestionario', ''],
   tarea_hecha: ['Ana ha hecho su tarea', 'La tienes en Revisar.'],
 };
+// Quien va por su cuenta no tiene coach: los ejemplos cuyo texto nombra a «tu coach» no se le enseñan
+const NOMBRAN_AL_COACH = new Set(['cuestionario']);
 // { titulo, cuerpo } del ejemplo de un tipo (o null si no hay)
-export function ejemploAviso(tipo, { coach = 'Pelayo' } = {}) {
+export function ejemploAviso(tipo, { coach = 'Pelayo', sinCoach = false } = {}) {
   const e = EJEMPLOS[tipo];
-  if (!e) return null;
+  if (!e || (sinCoach && NOMBRAN_AL_COACH.has(tipo))) return null;
   const pon = (s) => s.replace(/\{coach\}/g, coach || 'Tu coach');
   return { titulo: pon(e[0]), cuerpo: pon(e[1]) };
 }
