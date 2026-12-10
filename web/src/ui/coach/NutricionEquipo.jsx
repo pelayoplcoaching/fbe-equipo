@@ -19,7 +19,7 @@ export function HojaNutricionEquipo({ filas = [], abrir, alCerrar }) {
   const lista = solo ? todas.filter((f) => f.estado === solo) : todas;
   return (
     <Hoja titulo="Nutrición del equipo" alCerrar={alCerrar} ancho>
-      {!quienes.length ? <Vacio icono="nutricion" titulo="Nadie lleva la nutrición contigo todavía" />
+      {!quienes.length ? <Vacio icono="nutricion" imagen="coach-nutricion" titulo="Nadie lleva la nutrición contigo todavía" />
         : d.error ? <ErrorCaja error={d.error} reintentar={() => d.recargar(true)} />
         : !d.datos ? <Siluetas forma="lista" n={5} texto="Mirando la nutrición del equipo" /> : (
           <div class="pila">

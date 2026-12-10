@@ -168,7 +168,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
         <p class="mini terciario" role="status">{!racion && vistas.length === recetas.length ? resumenRecetario(recetas) : vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}{ocultas > 0 ? ` · ${ocultas === 1 ? '1 oculta' : `${ocultas} ocultas`} por lo que no comes` : ''}</p>
       </div>
       {!vistas.length && racion ? (
-        <div class="panel"><Vacio icono="proteina" titulo="Ninguna llega a tu ración" accion={<button type="button" class="btn" onClick={() => setRacion(null)}>Ver todas</button>}>
+        <div class="panel"><Vacio icono="proteina" imagen="vacio-recetas" titulo="Ninguna llega a tu ración" accion={<button type="button" class="btn" onClick={() => setRacion(null)}>Ver todas</button>}>
           {elFiltro !== 'todas' || capitulo || texto || dietas.length ? 'Prueba a quitar algún filtro o la búsqueda.' : 'Ninguna receta del recetario llega aún a tu ración. Puedes ver todas y elegir la que más se acerque.'}
         </Vacio></div>
       ) : racion ? (

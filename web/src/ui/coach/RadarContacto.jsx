@@ -274,7 +274,7 @@ export function RadarContacto({ abrirAtleta }) {
             ))}
           </div>
           {!vista.length ? (
-            <div class="panel"><Vacio icono="hecho" ilustracion={actual === 'hoy' ? 'todo' : null} titulo={actual === 'hoy' ? 'Hoy no le debes un mensaje a nadie' : 'Nadie aquí'}>{actual === 'hoy' ? 'Todos han sabido de ti hace poco o ya van al día esta semana.' : 'Cambia de vista para ver al resto.'}</Vacio></div>
+            <div class="panel"><Vacio icono="hecho" ilustracion={actual === 'hoy' ? 'todo' : null} imagen={actual === 'hoy' ? 'coach-al-dia' : null} titulo={actual === 'hoy' ? 'Hoy no le debes un mensaje a nadie' : 'Nadie aquí'}>{actual === 'hoy' ? 'Todos han sabido de ti hace poco o ya van al día esta semana.' : 'Cambia de vista para ver al resto.'}</Vacio></div>
           ) : esOtro ? (
             <ul class="revision-lista" aria-label={NOMBRE_OTRO[actual]}>
               {vista.map((f, i) => <FilaOtro key={f.atleta_id} f={f} hoy={hoy} abierta={abierta === f.atleta_id} cursor={cursor === i} alAbrir={() => abrir(f)} estilo={aj.estilo}

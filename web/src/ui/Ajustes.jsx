@@ -249,7 +249,7 @@ function HojaSonido({ a, cambiar, cambiarVarios, alCerrar }) {
               <OndaSonido k={a.sonidoDescanso} toque={toque} />
               <label for="aj-volumen" class="separa"><span>Volumen</span><span class="peq terciario num">{Math.round((Number(a.volumen) || 1) * 100)} %</span></label>
               {/* (sonido 94) suena al soltarlo y marca el de serie */}
-              <Volumen id="aj-volumen" min={0.1} max={1} valor={a.volumen} alCambiar={(v) => cambiar('volumen', v)} alSoltar={() => setTimeout(() => tocarSonido(), 30)} />
+              <Volumen id="aj-volumen" min={0.1} max={1} valor={a.volumen} alCambiar={(v) => cambiar('volumen', v)} alSoltar={() => tocarSonido()} />
               <span class="peq terciario">«FBE» es el motivo de la app; los demás, los de FBE Timer. Si se oye bajo, sube también el volumen del móvil.</span>
               {/* (sonido, tanda 1) el volumen de cada apartado (por debajo del general) */}
               <fieldset class="aj-apartados">
@@ -257,7 +257,7 @@ function HojaSonido({ a, cambiar, cambiarVarios, alCerrar }) {
                 {APARTADOS.map(([k, t]) => (
                   <div key={k} class="aj-apartado">
                     <label for={`aj-vol-${k}`}><span>{t}</span><span class="peq terciario num">{Math.round((a.volumenes?.[k] ?? 1) * 100)} %</span></label>
-                    <Volumen id={`aj-vol-${k}`} valor={a.volumenes?.[k] ?? 1} alCambiar={(v) => cambiar('volumenes', { ...a.volumenes, [k]: v })} alSoltar={() => setTimeout(() => probarApartado(k), 30)} />
+                    <Volumen id={`aj-vol-${k}`} valor={a.volumenes?.[k] ?? 1} alCambiar={(v) => cambiar('volumenes', { ...a.volumenes, [k]: v })} alSoltar={() => probarApartado(k)} />
                     <button type="button" class="btn btn-peq btn-icono plano" onClick={() => probarApartado(k)} aria-label={`Probar: ${t}`}><Icono n="altavoz" /></button>
                   </div>
                 ))}

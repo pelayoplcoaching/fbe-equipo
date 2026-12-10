@@ -592,7 +592,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
             : filtro === 'todo'
               ? (posts.length
                 ? <Vacio icono="ojo" imagen="vacio-buscar" titulo="Nada por aquí">Lo que hay ahora es de lo que has elegido no ver.</Vacio>
-                : <Vacio ilustracion="equipo" titulo="Aún no hay nada en el muro">{coach ? 'Publica un aviso para darles la bienvenida.' : 'Sé el primero: cuenta qué tal tu semana o comparte tu próximo entreno.'}</Vacio>)
+                : <Vacio ilustracion="equipo" imagen="vacio-comunidad" titulo="Aún no hay nada en el muro">{coach ? 'Publica un aviso para darles la bienvenida.' : 'Sé el primero: cuenta qué tal tu semana o comparte tu próximo entreno.'}</Vacio>)
               : <Vacio icono="equipo" imagen="vacio-buscar" titulo="Nada por aquí">No hay publicaciones con este filtro. Prueba con «Todo».</Vacio>
         ) : lista.map((p, i) => (
           <Fragment key={p.id}>

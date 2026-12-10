@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Cargando } from './comunes.jsx';
 import { Interruptor } from './Interruptor.jsx';
+import { Imagen } from './Imagen.jsx';
 import { perezoso } from './perezoso.jsx';
 import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
@@ -156,7 +157,7 @@ export function HojaTusAvisos({ coach = false, alCerrar, alIr = alCerrar }) {
       <div class="pila">
         <p class="peq secundario">Los de los últimos 30 días{coach ? '' : ', por si quitaste alguno sin leerlo'}. Tócalo para ir a su sitio.</p>
         {lista.cargando && !lista.datos ? <Cargando /> : !dias.length ? (
-          <div class="ntf-vacio"><Icono n="campana" class="ntf-ico28" /><p class="peq">Aún no te ha llegado ninguna.</p></div>
+          <div class="ntf-vacio"><Imagen id="avisos-vacio" clase="ntf-vacio-img" tamanos="160px" alternativa={<Icono n="campana" class="ntf-ico28" />} /><p class="peq">Aún no te ha llegado ninguna.</p></div>
         ) : dias.map((g) => (
           <section key={g.dia} class="pila-s ntf-dia">
             <h3 class="sub-seccion">{NOMBRE_DIA(g.dia, hoy)}</h3>

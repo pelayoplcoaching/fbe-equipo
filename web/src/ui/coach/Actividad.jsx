@@ -215,7 +215,7 @@ export function Actividad({ atleta, irA }) {
       {res.cargando && !res.datos ? <Siluetas forma="lista" n={6} texto="Cargando su actividad" /> : vista === 'calendario' && !diaSel ? (
         <p class="peq secundario">Toca un día para ver lo que hizo.</p>
       ) : !grupos.length ? (
-        <div class="panel"><Vacio ilustracion="actividad" icono="historial" titulo={vista === 'calendario' ? `Nada el ${fmtCorta(diaSel)}` : busca ? `Nada con «${busca}»` : `Nada en los últimos ${dias} días`}>{vista === 'calendario' ? 'Elige otro día del calendario.' : busca || filtro !== 'todo' ? 'Prueba con otro filtro o quita la búsqueda.' : 'Cuando entrene, se pese, envíe su check-in o te escriba, aparecerá aquí.'}</Vacio></div>
+        <div class="panel"><Vacio ilustracion="actividad" imagen={vista === 'calendario' ? 'actividad-dia-vacio' : null} icono="historial" titulo={vista === 'calendario' ? `Nada el ${fmtCorta(diaSel)}` : busca ? `Nada con «${busca}»` : `Nada en los últimos ${dias} días`}>{vista === 'calendario' ? 'Elige otro día del calendario.' : busca || filtro !== 'todo' ? 'Prueba con otro filtro o quita la búsqueda.' : 'Cuando entrene, se pese, envíe su check-in o te escriba, aparecerá aquí.'}</Vacio></div>
       ) : (
         <ol class="actividad">
           {grupos.map((g, k) => {

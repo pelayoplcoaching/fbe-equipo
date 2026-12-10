@@ -95,7 +95,7 @@ console.log('\nSonidos (91, 93, 94, 95)');
   const aj = leer('web/src/ui/Ajustes.jsx'), sv = leer('web/src/ui/SonidoVista.jsx'), ps = leer('web/src/ui/PruebaSonido.jsx');
   check(/<OndaSonido k=\{a\.sonidoDescanso\} toque=\{toque\} \/>/.test(aj) && /class="aj-probar-aro"/.test(aj), '(91) el sonido elegido con su onda, que avanza mientras suena, y el anillo de «Probar»');
   check(/<PerfilesSonido perfil=\{perfil\}/.test(aj) && /Imagen id=\{`sonido-perfil-\$\{k\}`\}/.test(sv) && /every\(\(k\) => hayImagen\(`sonido-perfil-\$\{k\}`\)\)/.test(sv) && /: <DibujoPerfil k=\{k\} \/>/.test(sv) && /role="group" aria-label="Cuánto suena la app"/.test(sv), '(93) los perfiles, como tarjetas con su ilustración (solo si están las tres; si no, sus ondas dibujadas)');
-  check((aj.match(/<Volumen id=/g) || []).length === 2 && /alSoltar=\{\(\) => setTimeout\(\(\) => tocarSonido\(\), 30\)\}/.test(aj) && /--d:\$\{d\}/.test(sv), '(94) los volúmenes suenan al soltarlos y marcan el de serie');
+  check((aj.match(/<Volumen id=/g) || []).length === 2 && /alSoltar=\{\(\) => tocarSonido\(\)\}/.test(aj) && /--d:\$\{d\}/.test(sv), '(94) los volúmenes suenan al soltarlos y marcan el de serie');
   check(/class="ps-medidor"/.test(ps) && /if \(n\) setGolpe/.test(ps), '(95) «¿Se oye bien?» con su medidor');
   const css = leer('web/src/sonido.css');
   check(/prefers-reduced-motion: no-preference\) \{\n  \.aj-onda-avance/.test(css) && /prefers-reduced-motion: no-preference\) \{\n  \.aj-probar-aro circle/.test(css) && /prefers-reduced-motion: no-preference\) \{\n  \.ps-barra\.ps-on/.test(css), '(99) con «reducir movimiento», nada se anima');

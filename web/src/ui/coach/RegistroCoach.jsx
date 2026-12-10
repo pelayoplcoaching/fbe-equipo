@@ -56,7 +56,7 @@ export function Registro({ atleta, alCambiar, foco = null, alUsarFoco = null }) 
           </select>
         </div>
       )}
-      {!sesiones.length ? <div class="panel"><Vacio ilustracion="semana" icono="semana" titulo="Todavía no ha registrado nada en este bloque" /></div>
+      {!sesiones.length ? <div class="panel"><Vacio ilustracion="semana" imagen="registro-vacio" icono="semana" titulo="Todavía no ha registrado nada en este bloque" /></div>
         : <ListaRegistro key={bloque.id} atleta={atleta} sesiones={sesiones} completo={completo} ejercicios={ejercicios} comun={comun.datos} recargarDiario={() => comun.recargar(true)}
           foco={foco?.sesionId && sesiones.some((s) => s.id === foco.sesionId) ? foco.sesionId : null} alUsarFoco={alUsarFoco}
           recargar={() => { datos.recargar(true); alCambiar?.(); }} />}

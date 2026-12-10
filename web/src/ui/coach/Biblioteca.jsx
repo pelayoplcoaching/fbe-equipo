@@ -84,7 +84,7 @@ function Ejercicios({ peticion = null }) {
               </button>
             </li>
           ))}
-          {!vista.length && <li><Vacio ilustracion="filtro" titulo="Ningún ejercicio coincide" accion={<button class="btn btn-peq" onClick={() => { setQ(''); setGrupo(null); }}>Ver todos</button>}>Prueba con otro nombre o con otro grupo muscular.</Vacio></li>}
+          {!vista.length && <li><Vacio ilustracion="filtro" imagen="vacio-buscar" titulo="Ningún ejercicio coincide" accion={<button class="btn btn-peq" onClick={() => { setQ(''); setGrupo(null); }}>Ver todos</button>}>Prueba con otro nombre o con otro grupo muscular.</Vacio></li>}
         </ul></div>
       )}
       {editar && <EditarEjercicio ejercicio={editar} todos={todos} porId={porId} alCerrar={(cambio) => { setEditar(null); if (cambio) lista.recargar(true); }} />}
@@ -229,7 +229,7 @@ function Recursos() {
           {hayFaq && <button class="btn btn-peq plano" onClick={() => setDescartadas([...descartadas, ...faltan.map(([t]) => t)])}>No, gracias</button>}
         </div>
       )}
-      {lista.cargando && !lista.datos ? <Cargando /> : !todos.length ? <div class="panel"><Vacio ilustracion="biblioteca" icono="biblioteca" titulo="Sin recursos todavía">Una guía de alimentación, un enlace a un vídeo, cómo medir la cintura…</Vacio></div> : (
+      {lista.cargando && !lista.datos ? <Cargando /> : !todos.length ? <div class="panel"><Vacio ilustracion="biblioteca" imagen="biblioteca-vacio" icono="biblioteca" titulo="Sin recursos todavía">Una guía de alimentación, un enlace a un vídeo, cómo medir la cintura…</Vacio></div> : (
         CATEGORIAS_RECURSO.map(([c, t]) => [c, t, todos.filter((r) => r.categoria === c)]).filter(([, , xs]) => xs.length).map(([c, t, xs]) => (
           <section class="seccion" key={c}>
             <h2>{t}</h2>

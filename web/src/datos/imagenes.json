@@ -9518,5 +9518,82 @@
       "240": "imagenes/sonido/sonido-perfil-equilibrado-240.f0545ecf.webp"
     },
     "color": "#5e4780"
+  },
+  "sonido-perfil-todo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "120": "imagenes/sonido/sonido-perfil-todo-120.d36dfcaa.webp",
+      "240": "imagenes/sonido/sonido-perfil-todo-240.e9184147.webp"
+    },
+    "color": "#503872"
+  },
+  "avisos-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/avisos/avisos-vacio-240.c0a22734.webp",
+      "360": "imagenes/avisos/avisos-vacio-360.daf861b8.webp"
+    },
+    "color": "#32215a"
+  },
+  "plantillas-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/plantillas-vacio-240.55fd1d22.webp",
+      "360": "imagenes/coach/plantillas-vacio-360.04bce389.webp"
+    },
+    "color": "#3d2c60"
+  },
+  "ficha-sin-bloques": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/ficha-sin-bloques-240.257774f9.webp",
+      "360": "imagenes/coach/ficha-sin-bloques-360.678e30a4.webp"
+    },
+    "color": "#37295f"
+  },
+  "registro-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/registro-vacio-240.d22ad4ea.webp",
+      "360": "imagenes/coach/registro-vacio-360.70b96f64.webp"
+    },
+    "color": "#372c5a"
+  },
+  "biblioteca-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/biblioteca-vacio-240.65787b35.webp",
+      "360": "imagenes/coach/biblioteca-vacio-360.c00a8067.webp"
+    },
+    "color": "#2c1f58"
+  },
+  "actividad-dia-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/actividad-dia-vacio-240.222ea193.webp",
+      "360": "imagenes/coach/actividad-dia-vacio-360.918d1b8a.webp"
+    },
+    "color": "#2c1e5c"
   }
 }

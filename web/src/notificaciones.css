@@ -90,6 +90,7 @@
 .ntf-dia h3:not(#n) { position: sticky; top: 0; z-index: 2; background: var(--hoja); padding-block: var(--esp-4); }
 .ntf-vacio:not(#n) { display: grid; justify-items: center; gap: var(--esp-6); padding: var(--esp-20) var(--esp-8); color: var(--texto-3); text-align: center; }
 .ntf-ico28:not(#n) { width: var(--ico-28); height: var(--ico-28); }
+.ntf-vacio-img:not(#n) { width: 100%; max-width: 10rem; height: auto; }
 
 /* (65) La tarjeta de Hoy: tres avisos de ejemplo, uno encima de otro como en la pantalla bloqueada */
 .ntf-tarjeta-ejemplos:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-4); }
