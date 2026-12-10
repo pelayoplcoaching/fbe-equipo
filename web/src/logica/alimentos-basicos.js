@@ -1,11 +1,19 @@
 // (10/12/2026, nutrición, tanda 6, mejora 13) Los alimentos básicos, sin envase (arroz cocido, pechuga, plátano…), para
 // apuntarlos sin escáner. Sus valores por 100 g y el peso de sus raciones son los de la tabla de la USDA (FoodData Central,
-// SR Legacy; de dominio público): están en datos/alimentos-basicos.js, que genera scripts/alimentos-usda.py y se pide solo
-// al abrir el buscador. Aquí, lo que se hace con ellos: buscarlos y darles la forma de un producto, para que la hoja de
+// SR Legacy; de dominio público) y, para los pocos que esa tabla no tiene (jamón serrano, merluza…), los de la francesa
+// (Anses, Ciqual 2025; licencia abierta, citando la fuente): están en datos/alimentos-basicos.js, que genera
+// scripts/alimentos-basicos.py y se pide solo al abrir el buscador. Aquí, lo que se hace con ellos: buscarlos y darles la forma de un producto, para que la hoja de
 // «Sumar un producto» los trate igual (gramos → lo que suman). Funciones puras, probadas en test/alimentos-basicos.test.mjs.
 
 export const MIN_LETRAS_BASICO = 2;
 export const MAX_BASICOS = 8;
+// (10/12/2026, v0.316) De qué tabla sale cada alimento: se dice en su ficha, con su enlace. La de la USDA tiene una
+// página por alimento; la de Ciqual se cita como pide (Anses, el año de la versión) y se enlaza a su web.
+export const TABLAS_BASICOS = {
+  usda: { nombre: 'USDA FoodData Central', url: (id) => `https://fdc.nal.usda.gov/food-details/${id}/nutrients` },
+  ciqual: { nombre: 'la tabla Ciqual (Anses, 2025)', url: () => 'https://ciqual.anses.fr/' },
+};
+const CODIGO_BASICO = /^(usda|ciqual):(\d+)$/;
 
 // Sin tildes y en minúsculas (recorriendo las letras: el build no deja letras raras dentro de una expresión regular)
 export function limpioBasico(t) {
@@ -19,9 +27,10 @@ export function productoBasico(fila) {
   if (!Array.isArray(fila) || fila.length < 8) return null;
   const [fdc, grupo, nombre, kcal, p, c, g, f, racionG = null, racion = null] = fila;
   if (!Number.isFinite(Number(fdc)) || typeof nombre !== 'string' || !nombre) return null;
+  const tabla = fila[11] && TABLAS_BASICOS[fila[11]] ? fila[11] : 'usda';
   return {
-    codigo: `usda:${fdc}`,
-    fdc: Number(fdc),
+    codigo: `${tabla}:${fdc}`,
+    fdc: tabla === 'usda' ? Number(fdc) : null,
     basico: true,
     grupo,
     nombre,
@@ -34,9 +43,18 @@ export function productoBasico(fila) {
     imagen: null,
   };
 }
-export const esBasico = (prod) => !!prod && (prod.basico === true || /^usda:\d+$/.test(String(prod.codigo || '')));
-// Su ficha en la web de la USDA (para quien quiera ver de dónde sale)
-export const urlBasico = (prod) => (esBasico(prod) && Number(prod.fdc || String(prod.codigo).slice(5)) > 0 ? `https://fdc.nal.usda.gov/food-details/${Number(prod.fdc || String(prod.codigo).slice(5))}/nutrients` : null);
+export const esBasico = (prod) => !!prod && (prod.basico === true || CODIGO_BASICO.test(String(prod.codigo || '')));
+// De qué tabla es («usda» o «ciqual»), por su código; null si no es un básico
+export function tablaBasico(prod) {
+  const m = CODIGO_BASICO.exec(String(prod?.codigo || ''));
+  return m && Number(m[2]) > 0 ? m[1] : null;
+}
+// Cómo se llama esa tabla en su ficha, y su enlace (para quien quiera ver de dónde sale)
+export const fuenteBasico = (prod) => TABLAS_BASICOS[tablaBasico(prod)]?.nombre || null;
+export function urlBasico(prod) {
+  const t = tablaBasico(prod);
+  return t ? TABLAS_BASICOS[t].url(Number(String(prod.codigo).split(':')[1])) : null;
+}
 
 // «1 mediano (118 g)»: la ración de un alimento básico, como se enseña en el botón de la cantidad
 export function textoRacionBasico(prod) {
@@ -68,11 +86,11 @@ export function buscarBasicos(filas, texto, max = MAX_BASICOS) {
 
 // La lista entera, revisada (lo que se enseña a Pelayo y lo que comprueban las pruebas): cada fila con sus cifras en orden
 export function filaBasicaValida(fila, grupos) {
-  if (!Array.isArray(fila) || fila.length !== 11) return false;
+  if (!Array.isArray(fila) || !(fila.length === 11 || (fila.length === 12 && fila[11] === 'ciqual'))) return false;
   const [fdc, grupo, nombre, kcal, p, c, g, f, rg, rt, alias] = fila;
   const cifra = (x, max) => typeof x === 'number' && x >= 0 && x <= max;
   return Number.isInteger(fdc) && fdc > 0 && grupos.includes(grupo) && typeof nombre === 'string' && nombre.length >= 3 && nombre.length <= 60
     && Number.isInteger(kcal) && kcal >= 0 && kcal <= 900 && cifra(p, 100) && cifra(c, 100) && cifra(g, 100) && (f === null || cifra(f, 100))
-    && p + c + g <= 100.5 && ((rg === null && rt === null) || (typeof rg === 'number' && rg > 0 && rg <= 1000 && typeof rt === 'string' && rt.length >= 3))
+    && p + c + g <= 100.5 && (fila.length === 11 || (rg === null && rt === null)) && ((rg === null && rt === null) || (typeof rg === 'number' && rg > 0 && rg <= 1000 && typeof rt === 'string' && rt.length >= 3))
     && Array.isArray(alias) && alias.every((a) => typeof a === 'string' && a.length >= 2);
 }

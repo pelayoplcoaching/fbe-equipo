@@ -1,9 +1,12 @@
-// GENERADO por scripts/alimentos-usda.py: no se edita a mano (se cambia scripts/alimentos-usda.tsv y se vuelve a generar).
+// GENERADO por scripts/alimentos-basicos.py: no se edita a mano (se cambia scripts/alimentos-basicos.tsv y se vuelve a generar).
 // Los alimentos basicos, sin envase, del buscador de «Apuntar la nutricion»: sus valores por 100 g y el peso de sus
-// raciones son los de la tabla de la USDA (FoodData Central, SR Legacy, abril de 2018; de dominio publico). El nombre en
-// espanol y que alimento se elige es lo unico nuestro. Cada fila:
-//   [id en FoodData Central, grupo, nombre, kcal, proteina, hidratos, grasa, fibra (g por 100 g), gramos de la racion, racion, otras formas de buscarlo]
+// raciones son los de la tabla de la USDA (FoodData Central, SR Legacy, abril de 2018; de dominio publico), menos los
+// pocos que la USDA no tiene, que son de la tabla francesa (Anses. 2025. Ciqual French food composition table;
+// licencia abierta, CC BY 4.0) y llevan «ciqual» al final de su fila. El nombre en espanol y que alimento se elige es
+// lo unico nuestro. Cada fila:
+//   [id en su tabla, grupo, nombre, kcal, proteina, hidratos, grasa, fibra (g por 100 g), gramos de la racion, racion, otras formas de buscarlo(, tabla)]
 export const FUENTE_BASICOS = { nombre: 'USDA FoodData Central', detalle: 'SR Legacy, abril de 2018', url: 'https://fdc.nal.usda.gov/' };
+export const FUENTES_BASICOS = { usda: FUENTE_BASICOS, ciqual: { nombre: 'Ciqual (Anses)', detalle: 'tabla de 2025', url: 'https://ciqual.anses.fr/', cita: 'Anses. 2025. Ciqual French food composition table', licencia: 'CC BY 4.0', doi: 'https://doi.org/10.5281/zenodo.17550133' } };
 export const GRUPOS_BASICOS = [["cereales", "Cereales, pan y patata"], ["legumbres", "Legumbres"], ["carnes", "Carnes"], ["pescados", "Pescados y marisco"], ["huevos", "Huevos"], ["lacteos", "Lácteos"], ["frutas", "Frutas"], ["verduras", "Verduras"], ["grasas", "Aceite, frutos secos y semillas"], ["otros", "Otros"]];
 export const ALIMENTOS_BASICOS = [
   [168878, "cereales", "Arroz blanco cocido", 130, 2.7, 28.2, 0.3, 0.4, 158, "1 taza", ["arroz hervido"]], // Rice, white, long-grain, regular, enriched, cooked
@@ -55,6 +58,7 @@ export const ALIMENTOS_BASICOS = [
   [168251, "carnes", "Lomo de cerdo en crudo", 127, 22.4, 0.0, 3.4, 0.0, null, null, ["cerdo", "cinta de lomo"]], // Pork, fresh, loin, top loin (chops), boneless, separable lean only, raw
   [174313, "carnes", "Pierna de cordero magra en crudo", 128, 20.6, 0.0, 4.5, 0.0, null, null, ["cordero"]], // Lamb, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4" fat, choice, raw
   [173864, "carnes", "Jamón cocido", 164, 16.6, 3.6, 8.8, 1.3, 28, "1 loncha", ["jamón york", "jamón de york"]], // Ham, sliced, regular (approximately 11% fat)
+  [28845, "carnes", "Jamón serrano", 235, 30.4, 0.8, 12.3, 0.0, null, null, ["jamón curado"], "ciqual"], // Dry-cured ham, Serrano
   [172941, "carnes", "Fiambre de pechuga de pavo", 106, 14.8, 2.2, 3.8, 0.0, 16, "1 loncha", ["pavo en lonchas"]], // Turkey breast, sliced, prepackaged
   [168322, "carnes", "Beicon a la plancha", 468, 33.9, 1.7, 35.1, 0.0, 11.5, "1 loncha", ["bacon", "panceta"]], // Pork, cured, bacon, pre-sliced, cooked, pan-fried
   [175167, "pescados", "Salmón en crudo", 208, 20.4, 0.0, 13.4, 0.0, null, null, []], // Fish, salmon, Atlantic, farmed, raw
@@ -64,6 +68,7 @@ export const ALIMENTOS_BASICOS = [
   [175159, "pescados", "Atún fresco en crudo", 109, 24.4, 0.0, 0.5, 0.0, null, null, []], // Fish, tuna, fresh, yellowfin, raw
   [171955, "pescados", "Bacalao fresco en crudo", 82, 17.8, 0.0, 0.7, 0.0, null, null, []], // Fish, cod, Atlantic, raw
   [171956, "pescados", "Bacalao fresco cocinado", 105, 22.8, 0.0, 0.9, 0.0, null, null, []], // Fish, cod, Atlantic, cooked, dry heat
+  [26044, "pescados", "Merluza en crudo", 83, 17.6, 0.0, 1.4, 0.0, null, null, ["pescadilla"], "ciqual"], // European hake, raw
   [175142, "pescados", "Lubina en crudo", 97, 18.4, 0.0, 2.0, 0.0, null, null, []], // Fish, sea bass, mixed species, raw
   [173717, "pescados", "Trucha en crudo", 141, 19.9, 0.0, 6.2, 0.0, null, null, []], // Fish, trout, rainbow, farmed, raw
   [175119, "pescados", "Caballa en crudo", 205, 18.6, 0.0, 13.9, 0.0, null, null, ["verdel"]], // Fish, mackerel, Atlantic, raw
@@ -84,6 +89,7 @@ export const ALIMENTOS_BASICOS = [
   [171304, "lacteos", "Yogur griego entero", 97, 9.0, 4.0, 5.0, 0.0, null, null, []], // Yogurt, Greek, plain, whole milk
   [170894, "lacteos", "Yogur griego desnatado", 59, 10.2, 3.6, 0.4, 0.0, null, null, ["yogur griego 0"]], // Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)
   [172182, "lacteos", "Queso cottage (2 % de grasa)", 81, 10.4, 4.8, 2.3, 0.0, null, null, ["requesón granulado"]], // Cheese, cottage, lowfat, 2% milkfat
+  [19644, "lacteos", "Queso fresco batido desnatado (0 %)", 48, 7.2, 4.2, 0.0, 0.0, null, null, ["queso batido", "quark"], "ciqual"], // Quark, plain, 0% fat
   [171248, "lacteos", "Ricotta semidesnatada", 138, 11.4, 5.1, 7.9, 0.0, null, null, ["requesón"]], // Cheese, ricotta, part skim milk
   [170845, "lacteos", "Mozzarella", 299, 22.2, 2.4, 22.1, 0.0, null, null, []], // Cheese, mozzarella, whole milk
   [173435, "lacteos", "Queso de cabra tierno", 264, 18.5, 0.0, 21.1, 0.0, null, null, ["rulo de cabra"]], // Cheese, goat, soft type

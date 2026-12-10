@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.316': {
+    // (10/12/2026: los alimentos que la USDA no tiene (jamón serrano, merluza, queso fresco batido) salen de la tabla
+    // francesa Ciqual 2025 (Anses), citada en su ficha; y las dos ilustraciones que faltaban. Migración 130, solo un texto)
+    atleta: [
+      'En «Buscar un alimento» ya están el jamón serrano, la merluza y el queso fresco batido 0 %, con los valores de la tabla francesa Ciqual.',
+    ],
+    coach: [
+      'El buscador de alimentos suma jamón serrano, merluza y queso batido 0 % (tabla Ciqual, Anses). Manchego y Burgos, aún no.',
+    ],
+  },
   '0.315': {
     // (10/12/2026: nutrición, tanda 6, mejora 13. Los alimentos básicos, sin envase, con buscador: 141 alimentos con los
     // valores por 100 g y las raciones de la tabla de la USDA (FoodData Central), que eligió Pelayo. Sin migraciones)

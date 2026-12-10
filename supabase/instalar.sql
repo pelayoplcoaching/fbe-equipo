@@ -3104,7 +3104,7 @@ begin
     return 'sin_canal';
   end if;
   if exists (select 1 from public.notificaciones where usuario_id = v_uid and clave = v_clave) then return 'espera'; end if;
-  perform fbe_privado.notificar(v_uid, 'prueba', 'Notificaciones activadas', 'Así te llegarán los avisos de FBE Atletas.',
+  perform fbe_privado.notificar(v_uid, 'prueba', 'Notificaciones activadas', 'Así te llegarán los avisos de la app.',
     case when exists (select 1 from public.perfiles where id = v_uid and rol = 'coach') then '#cuenta' else '#perfil' end,
     v_clave, now(), now() + interval '1 hour');
   return 'ok';
