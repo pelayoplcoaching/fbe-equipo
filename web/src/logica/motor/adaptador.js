@@ -10,7 +10,10 @@ import { CAMPOS, campos } from './modelos.js';
 const numero = (v) => (v == null || v === '' ? null : Number(v));
 const pautaLimpia = (p) => ({ ...p, series: numero(p.series), reps_min: numero(p.reps_min), reps_max: numero(p.reps_max), carga_sugerida_kg: numero(p.carga_sugerida_kg),
   rpe_objetivo: numero(p.rpe_objetivo), rir_objetivo: numero(p.rir_objetivo), backoff_pct: numero(p.backoff_pct), series_detalle: Array.isArray(p.series_detalle) && p.series_detalle.length ? p.series_detalle : null });
-const serieLimpia = (s) => ({ ...s, numero: numero(s.numero), kg: numero(s.kg), reps: numero(s.reps), rpe: numero(s.rpe), rir: numero(s.rir) });
+// (4/12/2026, capítulo de técnicas avanzadas, puntos 9 y 10, migración 125) una serie con técnica (series.tecnica) fue al
+// límite a propósito: cuenta con su peso y sus repeticiones (lo de más va aparte, en reps_extra, y no se suma), pero su
+// esfuerzo no dice nada de cómo le va con ese peso: se lee como el pautado (ni «se queda corto» ni «se pasa»)
+const serieLimpia = (s) => ({ ...s, numero: numero(s.numero), kg: numero(s.kg), reps: numero(s.reps), rpe: s.tecnica ? null : numero(s.rpe), rir: s.tecnica ? null : numero(s.rir) });
 const deFuerza = (s) => (s.tipo || 'fuerza') === 'fuerza';
 
 // Las pautas de una semana, en orden (sesión y, dentro, su orden), solo de las sesiones de fuerza
@@ -122,14 +125,18 @@ export function seriesDePauta(p) {
 }
 // Lo pautado, lo que hizo y lo propuesto, serie a serie: [{ n, pautado, hizo, propuesta, cambia }] (cada uno, el texto
 // de textoSerieFBE o null). `cambia`: la propuesta de esa serie no es lo que estaba pautado.
-export function seriesEnFilas({ pautada = null, hechas = [], propuesta = null } = {}) {
+// (4/12/2026, capítulo de esfuerzo, punto 19) calibrar: (rpe) → el RPE leído con la calibración del atleta; si cambia, va
+// detrás del que apuntó: «@8 (calibrado, 6)»
+export function seriesEnFilas({ pautada = null, hechas = [], propuesta = null, calibrar = null } = {}) {
   const a = seriesDePauta(pautada), c = seriesDePauta(propuesta);
   const h = Object.fromEntries((hechas || []).filter((s) => s && s.numero != null).map((s) => [Number(s.numero), s]));
   const n = Math.max(a.length, c.length, ...Object.keys(h).map(Number), 0);
   const texto = (x) => (x ? (x.pct != null ? [`\u2212${num(x.pct)} %`, textoSerieFBE({ reps: x.reps, rpe: x.rpe })].filter(Boolean).join(' \u00d7 ') : textoSerieFBE(x)) : null);
   return Array.from({ length: n }, (_, i) => {
     const s = h[i + 1] || null, reserva = s ? enReserva(s) : null;
-    const hizo = s && (s.reps != null || s.kg != null) ? textoSerieFBE({ kg: s.kg, reps: s.reps, rpe: reserva == null ? null : 10 - reserva }) : null;
+    const rpeS = reserva == null ? null : 10 - reserva;
+    const cal = rpeS != null && calibrar ? calibrar(rpeS) : null;
+    const hizo = s && (s.reps != null || s.kg != null) ? `${textoSerieFBE({ kg: s.kg, reps: s.reps, rpe: rpeS })}${cal != null && cal !== rpeS ? ` (calibrado, ${num(cal)})` : ''}` : null;
     const pautado = texto(a[i]), prop = texto(c[i]);
     return { n: i + 1, pautado, hizo, propuesta: prop, cambia: !!propuesta && prop !== pautado };
   });

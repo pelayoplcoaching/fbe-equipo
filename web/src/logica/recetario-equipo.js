@@ -52,14 +52,72 @@ export function buscarRecetas(recetas = [], texto = '') {
 export const FILTROS = [['todas', 'Todas'], ['favoritas', 'Favoritas'], ['rapidas', '15 min o menos'], ['varios_dias', 'Para varios días']];
 export const esRapida = (r) => r?.minutos != null && Number(r.minutos) <= 15;
 export const esParaVariosDias = (r) => /^s[i\u00ed]/i.test(String(libroDe(r).batch || ''));
-export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null, texto = '', favoritas = null } = {}) {
+// (9/12/2026, nutrición: puesta a punto) Las dietas, de un toque: salen de las etiquetas de cada receta («Vegana», «sin gluten»…,
+// sin tildes ni mayúsculas). Una receta vegana es también vegetariana, lleve o no esa etiqueta. Se pueden juntar varias: la
+// receta tiene que cumplirlas todas. Solo se ofrecen las que tiene alguna receta del recetario.
+export const DIETAS = [['vegetariana', 'Vegetariana'], ['vegana', 'Vegana'], ['sin_gluten', 'Sin gluten'], ['sin_lactosa', 'Sin lactosa']];
+const ETIQUETA_DIETA = { vegetariana: ['vegetariana', 'vegetariano'], vegana: ['vegana', 'vegano'], sin_gluten: ['sin gluten'], sin_lactosa: ['sin lactosa'] };
+const etiquetasDe = (r) => (Array.isArray(r?.etiquetas) ? r.etiquetas : []).map(normal);
+export function esDeDieta(r, dieta) {
+  const es = etiquetasDe(r);
+  const tiene = (d) => (ETIQUETA_DIETA[d] || []).some((e) => es.includes(e));
+  return dieta === 'vegetariana' ? tiene('vegetariana') || tiene('vegana') : tiene(dieta);
+}
+export const dietasDe = (recetas = []) => DIETAS.filter(([d]) => recetas.some((r) => esDeDieta(r, d))).map(([d, t]) => [d, t, recetas.filter((r) => esDeDieta(r, d)).length]);
+export const limpiarDietas = (dietas) => (Array.isArray(dietas) ? DIETAS.map(([d]) => d).filter((d) => dietas.includes(d)) : []);
+
+// (9/12/2026, nutrición: unir lo que hay) «No como…»: las palabras que el atleta escribe (champiñones, atún, picante) ocultan las
+// recetas que las llevan en el nombre o en los ingredientes. Se busca la palabra entera, sin tildes, en singular y en plural
+// («nuez» encuentra «nueces»; «gamba», «gambas»). Es un filtro de gustos, no un control de alergias: «frutos secos» no
+// encuentra «almendras». Hasta 12 palabras, guardadas en el móvil.
+export const MAX_NO_COMO = 12;
+export function limpiarNoComo(x) {
+  const lista = Array.isArray(x) ? x : String(x || '').split(/[,;\n]/);
+  // (se guardan como se escriben, en minúsculas y con sus tildes; se comparan sin ellas)
+  const out = [], vistas = new Set();
+  for (const p of lista) { const t = String(p || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 30); const n = normal(t); if (n.length >= 3 && !vistas.has(n)) { vistas.add(n); out.push(t); } }
+  return out.slice(0, MAX_NO_COMO);
+}
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// «nuez» -> nuez, nueces; «gambas» -> gambas, gamba; «pimiento rojo» -> tal cual y con su última palabra en plural o singular
+export function variantesPalabra(palabra) {
+  const w = normal(palabra);
+  if (!w) return [];
+  const v = new Set([w]);
+  if (w.endsWith('ces')) v.add(`${w.slice(0, -3)}z`);
+  else if (w.endsWith('z')) v.add(`${w.slice(0, -1)}ces`);
+  if (w.endsWith('es') && w.length > 4) v.add(w.slice(0, -2));
+  if (w.endsWith('s') && w.length > 3) v.add(w.slice(0, -1));
+  else { v.add(`${w}s`); if (!/[aeiou]$/.test(w) && !w.endsWith('z')) v.add(`${w}es`); }
+  return [...v];
+}
+const reNoComo = (palabras) => { const vs = limpiarNoComo(palabras).flatMap(variantesPalabra); return vs.length ? new RegExp(`(^|[^a-z0-9])(${vs.map(escapar).join('|')})($|[^a-z0-9])`) : null; };
+const dondeIngredientes = (r) => normal([r?.nombre, ...(r?.ingredientes || []).map((i) => i?.nombre)].join(' | '));
+export function llevaAlgo(r, palabras = []) { const re = reNoComo(palabras); return !!re && re.test(dondeIngredientes(r)); }
+export function sinLoQueNoCome(recetas = [], palabras = []) {
+  const re = reNoComo(palabras);
+  return re ? recetas.filter((r) => !re.test(dondeIngredientes(r))) : recetas;
+}
+
+export function filtrarRecetas(recetas = [], { filtro = 'todas', capitulo = null, texto = '', favoritas = null, dietas = [], noComo = [] } = {}) {
   const favs = favoritas instanceof Set ? favoritas : new Set(favoritas || []);
   let xs = buscarRecetas(recetas, texto);
   if (capitulo) xs = xs.filter((r) => capituloDe(r) === capitulo);
+  for (const d of limpiarDietas(dietas)) xs = xs.filter((r) => esDeDieta(r, d));
+  xs = sinLoQueNoCome(xs, noComo);
   if (filtro === 'favoritas') xs = xs.filter((r) => favs.has(r.id));
   else if (filtro === 'rapidas') xs = xs.filter(esRapida);
   else if (filtro === 'varios_dias') xs = xs.filter(esParaVariosDias);
   return xs;
+}
+
+// (9/12/2026) «Recetas con tu ración» (protocolo «Proteína en cada comida»): las que llegan a `g` gramos de proteína por ración,
+// de más a menos. protDe: la proteína de la ración que se ve (la ajustada, si la hay)
+export function recetasConProteina(recetas = [], g = null, protDe = (r) => r?.proteina_g) {
+  const min = Number(g);
+  if (!(min > 0)) return recetas;
+  const de = (r) => { const v = protDe(r); return v == null || v === '' ? null : Number(v); };
+  return recetas.filter((r) => de(r) >= min).sort((a, b) => de(b) - de(a));
 }
 
 // «3 min», «1 h 30 min» o lo que diga el recetario («3 h (incl. reposo)»)

@@ -461,5 +461,2621 @@
       "360": "imagenes/coach/coach-nutricion-360.26138fb0.webp"
     },
     "color": "#44386d"
+  },
+  "protocolos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-240.1c023ed8.webp",
+      "720": "imagenes/protocolos/protocolos-720.fb3b23bd.webp",
+      "1080": "imagenes/protocolos/protocolos-1080.92632741.webp"
+    },
+    "color": "#513468"
+  },
+  "protocolos-manana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-manana-240.6ea10ec7.webp",
+      "720": "imagenes/protocolos/protocolos-manana-720.5602a7ec.webp",
+      "1080": "imagenes/protocolos/protocolos-manana-1080.c7a61852.webp"
+    },
+    "color": "#644886"
+  },
+  "protocolos-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-tarde-240.0d626013.webp",
+      "720": "imagenes/protocolos/protocolos-tarde-720.53604634.webp",
+      "1080": "imagenes/protocolos/protocolos-tarde-1080.e06a0ae1.webp"
+    },
+    "color": "#624275"
+  },
+  "protocolos-noche": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-noche-240.ad33d319.webp",
+      "720": "imagenes/protocolos/protocolos-noche-720.e84a56fc.webp",
+      "1080": "imagenes/protocolos/protocolos-noche-1080.dc0add09.webp"
+    },
+    "color": "#3f2e5b"
+  },
+  "protocolos-luz": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-luz-240.8da46594.webp",
+      "720": "imagenes/protocolos/protocolos-luz-720.1e9bf101.webp",
+      "1080": "imagenes/protocolos/protocolos-luz-1080.eda08b81.webp"
+    },
+    "color": "#3b285c"
+  },
+  "protocolos-sueno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-sueno-240.73a7c7b7.webp",
+      "720": "imagenes/protocolos/protocolos-sueno-720.59f5001b.webp",
+      "1080": "imagenes/protocolos/protocolos-sueno-1080.078bfba2.webp"
+    },
+    "color": "#3e2c71"
+  },
+  "protocolos-estres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-estres-240.a97cfaaf.webp",
+      "720": "imagenes/protocolos/protocolos-estres-720.1fa2b0dd.webp",
+      "1080": "imagenes/protocolos/protocolos-estres-1080.ec874fed.webp"
+    },
+    "color": "#372362"
+  },
+  "protocolos-alimentacion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-alimentacion-240.de697e4d.webp",
+      "720": "imagenes/protocolos/protocolos-alimentacion-720.74f5cfae.webp",
+      "1080": "imagenes/protocolos/protocolos-alimentacion-1080.bb8d80b8.webp"
+    },
+    "color": "#482b5d"
+  },
+  "protocolos-movimiento": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-movimiento-240.a4da6dbe.webp",
+      "720": "imagenes/protocolos/protocolos-movimiento-720.28411b0d.webp",
+      "1080": "imagenes/protocolos/protocolos-movimiento-1080.a681e385.webp"
+    },
+    "color": "#3f2862"
+  },
+  "protocolos-motivacion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-motivacion-240.5b09f4e3.webp",
+      "720": "imagenes/protocolos/protocolos-motivacion-720.54ca6b22.webp",
+      "1080": "imagenes/protocolos/protocolos-motivacion-1080.feac37c9.webp"
+    },
+    "color": "#482b67"
+  },
+  "protocolos-recordatorio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-recordatorio-240.5fc5d1ee.webp",
+      "720": "imagenes/protocolos/protocolos-recordatorio-720.1f88108e.webp",
+      "1080": "imagenes/protocolos/protocolos-recordatorio-1080.124b9c43.webp"
+    },
+    "color": "#4b2f66"
+  },
+  "protocolos-me-sirve": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-me-sirve-240.a4f6a714.webp",
+      "720": "imagenes/protocolos/protocolos-me-sirve-720.81f22fba.webp",
+      "1080": "imagenes/protocolos/protocolos-me-sirve-1080.e95f8448.webp"
+    },
+    "color": "#4f3662"
+  },
+  "protocolos-hecho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-hecho-240.d8689a2e.webp",
+      "720": "imagenes/protocolos/protocolos-hecho-720.4819ca1d.webp",
+      "1080": "imagenes/protocolos/protocolos-hecho-1080.a4d3a4e6.webp"
+    },
+    "color": "#452e5e"
+  },
+  "protocolos-pronto": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolos-pronto-240.56cd9ba4.webp",
+      "720": "imagenes/protocolos/protocolos-pronto-720.fb413cf8.webp",
+      "1080": "imagenes/protocolos/protocolos-pronto-1080.9da52188.webp"
+    },
+    "color": "#432762"
+  },
+  "protocolo-luz-manana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-manana-240.e4f020da.webp",
+      "720": "imagenes/protocolos/protocolo-luz-manana-720.ca19cafc.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-manana-1080.0de8c5a5.webp"
+    },
+    "color": "#5a385f"
+  },
+  "protocolo-luz-sol": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-sol-240.e1618a09.webp",
+      "480": "imagenes/protocolos/protocolo-luz-sol-480.ab4a871a.webp",
+      "720": "imagenes/protocolos/protocolo-luz-sol-720.0669c0c8.webp"
+    },
+    "color": "#59437c"
+  },
+  "protocolo-luz-nublado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-nublado-240.116d1f37.webp",
+      "480": "imagenes/protocolos/protocolo-luz-nublado-480.f6a95ed7.webp",
+      "720": "imagenes/protocolos/protocolo-luz-nublado-720.63e6e3c8.webp"
+    },
+    "color": "#574583"
+  },
+  "protocolo-luz-encapotado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-encapotado-240.079d7439.webp",
+      "480": "imagenes/protocolos/protocolo-luz-encapotado-480.faa7be58.webp",
+      "720": "imagenes/protocolos/protocolo-luz-encapotado-720.887690e1.webp"
+    },
+    "color": "#40336e"
+  },
+  "protocolo-luz-ventana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-ventana-240.67b04e6e.webp",
+      "720": "imagenes/protocolos/protocolo-luz-ventana-720.cab39771.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-ventana-1080.6afaec74.webp"
+    },
+    "color": "#5e4278"
+  },
+  "protocolo-luz-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-reloj-240.62e27b2a.webp",
+      "720": "imagenes/protocolos/protocolo-luz-reloj-720.25d2fc21.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-reloj-1080.8a5551f8.webp"
+    },
+    "color": "#55346b"
+  },
+  "protocolo-luz-paseo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-paseo-240.894970b4.webp",
+      "720": "imagenes/protocolos/protocolo-luz-paseo-720.3a014cd1.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-paseo-1080.331d1193.webp"
+    },
+    "color": "#68416f"
+  },
+  "protocolo-luz-madrugar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-madrugar-240.b7a202ef.webp",
+      "720": "imagenes/protocolos/protocolo-luz-madrugar-720.733ec9dd.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-madrugar-1080.636e4b3f.webp"
+    },
+    "color": "#472c5e"
+  },
+  "protocolo-luz-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-240.5e715ba8.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-720.e12f3045.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-1080.6dd0be0e.webp"
+    },
+    "color": "#4d336a"
+  },
+  "protocolo-luz-tarde-noche": {
+    "proporcion": [
+      4,
+      3
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-noche-240.2b957da3.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-noche-720.b6f3d29a.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-noche-1080.1ccf60c0.webp"
+    },
+    "color": "#563c6b"
+  },
+  "protocolo-luz-tarde-balcon": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-balcon-240.94e058c7.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-balcon-720.2e27845b.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-balcon-1080.197f0d84.webp"
+    },
+    "color": "#422b65"
+  },
+  "protocolo-luz-tarde-invierno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-tarde-invierno-240.afd654ab.webp",
+      "720": "imagenes/protocolos/protocolo-luz-tarde-invierno-720.a5557e4d.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-tarde-invierno-1080.a1bf1fda.webp"
+    },
+    "color": "#4e3875"
+  },
+  "protocolo-luz-atardecer": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-atardecer-240.57e2d6a5.webp",
+      "480": "imagenes/protocolos/protocolo-luz-atardecer-480.8356fcbe.webp",
+      "720": "imagenes/protocolos/protocolo-luz-atardecer-720.c27dfa89.webp"
+    },
+    "color": "#704170"
+  },
+  "protocolo-luz-baja": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-240.24e7b491.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-720.459d258c.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-1080.994aef60.webp"
+    },
+    "color": "#271853"
+  },
+  "protocolo-luz-baja-techo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-techo-240.afb196ae.webp",
+      "480": "imagenes/protocolos/protocolo-luz-baja-techo-480.144b2d41.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-techo-720.24ff0518.webp"
+    },
+    "color": "#4d3f86"
+  },
+  "protocolo-luz-baja-lampara": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-lampara-240.0c900529.webp",
+      "480": "imagenes/protocolos/protocolo-luz-baja-lampara-480.46b36fc7.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-lampara-720.df23a0ca.webp"
+    },
+    "color": "#311e5c"
+  },
+  "protocolo-luz-baja-oscuro": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-oscuro-240.0cff22e6.webp",
+      "480": "imagenes/protocolos/protocolo-luz-baja-oscuro-480.567090da.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-oscuro-720.24b702a8.webp"
+    },
+    "color": "#1e1346"
+  },
+  "protocolo-luz-baja-movil": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-movil-240.93286cce.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-movil-720.b46328d5.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-movil-1080.1231ef51.webp"
+    },
+    "color": "#361f52"
+  },
+  "protocolo-luz-baja-pasillo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-pasillo-240.31b9f1cb.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-pasillo-720.601e7d2f.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-pasillo-1080.42848cbf.webp"
+    },
+    "color": "#2f1a53"
+  },
+  "protocolo-luz-baja-entreno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-luz-baja-entreno-240.39983777.webp",
+      "720": "imagenes/protocolos/protocolo-luz-baja-entreno-720.be38bff9.webp",
+      "1080": "imagenes/protocolos/protocolo-luz-baja-entreno-1080.e68fde8b.webp"
+    },
+    "color": "#331c54"
+  },
+  "protocolo-horario": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-240.a9d73822.webp",
+      "720": "imagenes/protocolos/protocolo-horario-720.e71d2c31.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-1080.731a5c6a.webp"
+    },
+    "color": "#4a3882"
+  },
+  "protocolo-horario-semana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-semana-240.c70864f4.webp",
+      "720": "imagenes/protocolos/protocolo-horario-semana-720.17cbf41b.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-semana-1080.89fa33aa.webp"
+    },
+    "color": "#463667"
+  },
+  "protocolo-horario-alondra-buho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-alondra-buho-240.84eae7ff.webp",
+      "720": "imagenes/protocolos/protocolo-horario-alondra-buho-720.847906bb.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-alondra-buho-1080.4425c1ce.webp"
+    },
+    "color": "#503b6b"
+  },
+  "protocolo-horario-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-reloj-240.c3f9692b.webp",
+      "720": "imagenes/protocolos/protocolo-horario-reloj-720.8ba66aa3.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-reloj-1080.6f309b67.webp"
+    },
+    "color": "#422f60"
+  },
+  "protocolo-horario-paseo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-horario-paseo-240.a7f35b02.webp",
+      "720": "imagenes/protocolos/protocolo-horario-paseo-720.9e2d0b47.webp",
+      "1080": "imagenes/protocolos/protocolo-horario-paseo-1080.55ea7df9.webp"
+    },
+    "color": "#543c6f"
+  },
+  "protocolo-fresco": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-240.56fbc98a.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-720.b6ee3285.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-1080.6567c31e.webp"
+    },
+    "color": "#443875"
+  },
+  "protocolo-fresco-ducha": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-ducha-240.468ce365.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-ducha-720.197aee61.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-ducha-1080.b9188438.webp"
+    },
+    "color": "#684d73"
+  },
+  "protocolo-fresco-pies": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-pies-240.969b5fa3.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-pies-720.82e7c8cf.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-pies-1080.cd2bdf72.webp"
+    },
+    "color": "#3e336c"
+  },
+  "protocolo-fresco-madrugada": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fresco-madrugada-240.0de9ec59.webp",
+      "720": "imagenes/protocolos/protocolo-fresco-madrugada-720.422a51c7.webp",
+      "1080": "imagenes/protocolos/protocolo-fresco-madrugada-1080.ae65af74.webp"
+    },
+    "color": "#41336c"
+  },
+  "protocolo-siesta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-240.3cca05e0.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-720.f17db150.webp",
+      "1080": "imagenes/protocolos/protocolo-siesta-1080.0e144f86.webp"
+    },
+    "color": "#513c66"
+  },
+  "protocolo-siesta-corta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-corta-240.5b724284.webp",
+      "480": "imagenes/protocolos/protocolo-siesta-corta-480.e0a5f4d8.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-corta-720.ace2e33a.webp"
+    },
+    "color": "#5c497e"
+  },
+  "protocolo-siesta-larga": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-larga-240.4958c612.webp",
+      "480": "imagenes/protocolos/protocolo-siesta-larga-480.948a652d.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-larga-720.07b1f56e.webp"
+    },
+    "color": "#5a446a"
+  },
+  "protocolo-siesta-tumbado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-siesta-tumbado-240.212d5c92.webp",
+      "720": "imagenes/protocolos/protocolo-siesta-tumbado-720.4b8932c3.webp",
+      "1080": "imagenes/protocolos/protocolo-siesta-tumbado-1080.557914f8.webp"
+    },
+    "color": "#4f3b71"
+  },
+  "protocolo-descanso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-240.e3495e33.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-720.54205f2b.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-1080.f4346739.webp"
+    },
+    "color": "#533d69"
+  },
+  "protocolo-descanso-respira": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-respira-240.d1583fbf.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-respira-720.ed9cccdd.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-respira-1080.d83e0b1b.webp"
+    },
+    "color": "#3e2e6b"
+  },
+  "protocolo-descanso-cuerpo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-cuerpo-240.54ceccd5.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-cuerpo-720.61ff0222.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-cuerpo-1080.1fb773c6.webp"
+    },
+    "color": "#493370"
+  },
+  "protocolo-descanso-desvelo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-descanso-desvelo-240.5cc81143.webp",
+      "720": "imagenes/protocolos/protocolo-descanso-desvelo-720.eb9c39dd.webp",
+      "1080": "imagenes/protocolos/protocolo-descanso-desvelo-1080.fa6a8c2a.webp"
+    },
+    "color": "#443568"
+  },
+  "protocolo-suplementos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-240.bff5440c.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-720.ea3af90c.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-1080.4fe7f220.webp"
+    },
+    "color": "#593c57"
+  },
+  "protocolo-suplementos-uno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-uno-240.264c74a1.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-uno-720.3d27e224.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-uno-1080.a207211a.webp"
+    },
+    "color": "#40315e"
+  },
+  "protocolo-suplementos-kiwi": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-kiwi-240.fc2c496f.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-kiwi-720.df56a5b1.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-kiwi-1080.aa7f98e9.webp"
+    },
+    "color": "#523b50"
+  },
+  "protocolo-suplementos-receta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suplementos-receta-240.ee53f5bf.webp",
+      "720": "imagenes/protocolos/protocolo-suplementos-receta-720.1c870a55.webp",
+      "1080": "imagenes/protocolos/protocolo-suplementos-receta-1080.0f95a48e.webp"
+    },
+    "color": "#654b6b"
+  },
+  "protocolo-cafe": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-240.a503799b.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-720.93d169d6.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-1080.8304c010.webp"
+    },
+    "color": "#5f4664"
+  },
+  "protocolo-cafe-bebidas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-bebidas-240.f886df82.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-bebidas-720.413e47de.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-bebidas-1080.7ef82b02.webp"
+    },
+    "color": "#63445a"
+  },
+  "protocolo-cafe-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-reloj-240.d8ebbf10.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-reloj-720.9d0b40be.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-reloj-1080.133e4a04.webp"
+    },
+    "color": "#4b335f"
+  },
+  "protocolo-cafe-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cafe-tarde-240.8511fe46.webp",
+      "720": "imagenes/protocolos/protocolo-cafe-tarde-720.5fef166b.webp",
+      "1080": "imagenes/protocolos/protocolo-cafe-tarde-1080.ed048271.webp"
+    },
+    "color": "#5c3e54"
+  },
+  "protocolo-alcohol": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-240.7902abd2.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-720.01cf59f6.webp",
+      "1080": "imagenes/protocolos/protocolo-alcohol-1080.bc69613c.webp"
+    },
+    "color": "#553b56"
+  },
+  "protocolo-alcohol-tranquila": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-tranquila-240.4633dbd6.webp",
+      "480": "imagenes/protocolos/protocolo-alcohol-tranquila-480.c0568d99.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-tranquila-720.685cd64a.webp"
+    },
+    "color": "#543d64"
+  },
+  "protocolo-alcohol-revuelta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-revuelta-240.39258dff.webp",
+      "480": "imagenes/protocolos/protocolo-alcohol-revuelta-480.d7f883f5.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-revuelta-720.6dbd33d6.webp"
+    },
+    "color": "#553c69"
+  },
+  "protocolo-alcohol-agua": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-alcohol-agua-240.24b530eb.webp",
+      "720": "imagenes/protocolos/protocolo-alcohol-agua-720.03f63add.webp",
+      "1080": "imagenes/protocolos/protocolo-alcohol-agua-1080.ce81c442.webp"
+    },
+    "color": "#604157"
+  },
+  "protocolo-pantallas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pantallas-240.b1746b63.webp",
+      "720": "imagenes/protocolos/protocolo-pantallas-720.93dda4df.webp",
+      "1080": "imagenes/protocolos/protocolo-pantallas-1080.ee31dc6f.webp"
+    },
+    "color": "#573a46"
+  },
+  "protocolo-pantallas-despertador": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pantallas-despertador-240.a035afd8.webp",
+      "720": "imagenes/protocolos/protocolo-pantallas-despertador-720.265a1dae.webp",
+      "1080": "imagenes/protocolos/protocolo-pantallas-despertador-1080.30d8a549.webp"
+    },
+    "color": "#64404c"
+  },
+  "protocolo-pantallas-dormitorio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pantallas-dormitorio-240.02232fd6.webp",
+      "720": "imagenes/protocolos/protocolo-pantallas-dormitorio-720.8bd6908b.webp",
+      "1080": "imagenes/protocolos/protocolo-pantallas-dormitorio-1080.9829198b.webp"
+    },
+    "color": "#533b5b"
+  },
+  "protocolo-viaje": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-240.b21afd35.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-720.b3346856.webp",
+      "1080": "imagenes/protocolos/protocolo-viaje-1080.e0cc1f18.webp"
+    },
+    "color": "#5d3d65"
+  },
+  "protocolo-viaje-este": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-este-240.21e4f308.webp",
+      "480": "imagenes/protocolos/protocolo-viaje-este-480.a4df8858.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-este-720.4e4ae1ec.webp"
+    },
+    "color": "#7f5b6b"
+  },
+  "protocolo-viaje-oeste": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-oeste-240.89d82d66.webp",
+      "480": "imagenes/protocolos/protocolo-viaje-oeste-480.ac503151.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-oeste-720.62fea5bf.webp"
+    },
+    "color": "#80585e"
+  },
+  "protocolo-viaje-gafas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-gafas-240.876844b7.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-gafas-720.1c2c3496.webp",
+      "1080": "imagenes/protocolos/protocolo-viaje-gafas-1080.4d353641.webp"
+    },
+    "color": "#734f5b"
+  },
+  "protocolo-viaje-cena": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-viaje-cena-240.bb67bdad.webp",
+      "720": "imagenes/protocolos/protocolo-viaje-cena-720.cc0adb8f.webp",
+      "1080": "imagenes/protocolos/protocolo-viaje-cena-1080.08b64bc6.webp"
+    },
+    "color": "#754c51"
+  },
+  "tecnica-superserie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-superserie-240.0229d848.webp",
+      "720": "imagenes/tecnicas/tecnica-superserie-720.42da447a.webp",
+      "1080": "imagenes/tecnicas/tecnica-superserie-1080.b8dea5cc.webp"
+    },
+    "color": "#36285f"
+  },
+  "tecnica-myo-reps": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-myo-reps-240.299766fc.webp",
+      "720": "imagenes/tecnicas/tecnica-myo-reps-720.2945dc86.webp",
+      "1080": "imagenes/tecnicas/tecnica-myo-reps-1080.78dd2bd9.webp"
+    },
+    "color": "#362861"
+  },
+  "tecnica-serie-descendente": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-serie-descendente-240.5d658afc.webp",
+      "720": "imagenes/tecnicas/tecnica-serie-descendente-720.9cbaebbc.webp",
+      "1080": "imagenes/tecnicas/tecnica-serie-descendente-1080.3f573530.webp"
+    },
+    "color": "#482f75"
+  },
+  "tecnica-parciales": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-parciales-240.e18f0cdd.webp",
+      "720": "imagenes/tecnicas/tecnica-parciales-720.dbbcaa23.webp",
+      "1080": "imagenes/tecnicas/tecnica-parciales-1080.329bef7e.webp"
+    },
+    "color": "#432a76"
+  },
+  "tecnica-impulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-impulso-240.69649056.webp",
+      "720": "imagenes/tecnicas/tecnica-impulso-720.3a4d180e.webp",
+      "1080": "imagenes/tecnicas/tecnica-impulso-1080.799584d7.webp"
+    },
+    "color": "#4c3077"
+  },
+  "tecnica-estiramiento-carga": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-estiramiento-carga-240.7b588f7c.webp",
+      "720": "imagenes/tecnicas/tecnica-estiramiento-carga-720.cb68125c.webp",
+      "1080": "imagenes/tecnicas/tecnica-estiramiento-carga-1080.47eb7330.webp"
+    },
+    "color": "#412d76"
+  },
+  "tecnica-bajada-lenta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/tecnicas/tecnica-bajada-lenta-240.252c76c6.webp",
+      "720": "imagenes/tecnicas/tecnica-bajada-lenta-720.9716a4fd.webp",
+      "1080": "imagenes/tecnicas/tecnica-bajada-lenta-1080.8379ed1b.webp"
+    },
+    "color": "#402b74"
+  },
+  "protocolo-caminar-vivo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-vivo-240.bafa97f1.webp",
+      "480": "imagenes/protocolos/protocolo-caminar-vivo-480.7c380872.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-vivo-720.d99f7f48.webp"
+    },
+    "color": "#715976"
+  },
+  "protocolo-caminar-tranquilo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-tranquilo-240.6a1e828c.webp",
+      "480": "imagenes/protocolos/protocolo-caminar-tranquilo-480.63d4db67.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-tranquilo-720.e81471e1.webp"
+    },
+    "color": "#75577a"
+  },
+  "protocolo-caminar-talones": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-talones-240.6c10ba26.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-talones-720.862dbc1f.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-talones-1080.cfb201d3.webp"
+    },
+    "color": "#624567"
+  },
+  "protocolo-caminar-escaleras": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-escaleras-240.6e7e687c.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-escaleras-720.059c5321.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-escaleras-1080.b673874e.webp"
+    },
+    "color": "#694a6c"
+  },
+  "protocolo-caminar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-240.fafeb428.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-720.41f6d39b.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-1080.a933f444.webp"
+    },
+    "color": "#695368"
+  },
+  "protocolo-caminar-sentado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-sentado-240.13219adb.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-sentado-720.df911921.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-sentado-1080.bad85787.webp"
+    },
+    "color": "#6a4d71"
+  },
+  "protocolo-caminar-comida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-caminar-comida-240.7af5c09b.webp",
+      "720": "imagenes/protocolos/protocolo-caminar-comida-720.96e0ccd8.webp",
+      "1080": "imagenes/protocolos/protocolo-caminar-comida-1080.d638c8a7.webp"
+    },
+    "color": "#694b71"
+  },
+  "consejo-clasico": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/consejo-clasico-240.abfa3e48.webp",
+      "720": "imagenes/protocolos/consejo-clasico-720.596e05cd.webp",
+      "1080": "imagenes/protocolos/consejo-clasico-1080.c62a08f1.webp"
+    },
+    "color": "#513860"
+  },
+  "beneficio-tarde": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-tarde-240.b51038cb.webp",
+      "720": "imagenes/protocolos/beneficio-tarde-720.22d87c24.webp",
+      "1080": "imagenes/protocolos/beneficio-tarde-1080.bc32b7bb.webp"
+    },
+    "color": "#583e67"
+  },
+  "beneficio-animo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-animo-240.8598f573.webp",
+      "720": "imagenes/protocolos/beneficio-animo-720.196d9a2a.webp",
+      "1080": "imagenes/protocolos/beneficio-animo-1080.1dba5a5a.webp"
+    },
+    "color": "#5f4275"
+  },
+  "beneficio-azucar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-azucar-240.dc6a932c.webp",
+      "720": "imagenes/protocolos/beneficio-azucar-720.6a31bb22.webp",
+      "1080": "imagenes/protocolos/beneficio-azucar-1080.4cca1cf2.webp"
+    },
+    "color": "#4c3566"
+  },
+  "beneficio-corazon": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-corazon-240.00e22639.webp",
+      "720": "imagenes/protocolos/beneficio-corazon-720.f1cd650c.webp",
+      "1080": "imagenes/protocolos/beneficio-corazon-1080.c68aa271.webp"
+    },
+    "color": "#4c3671"
+  },
+  "beneficio-sueno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-sueno-240.0754b94d.webp",
+      "720": "imagenes/protocolos/beneficio-sueno-720.06317c9e.webp",
+      "1080": "imagenes/protocolos/beneficio-sueno-1080.803d21fb.webp"
+    },
+    "color": "#46356f"
+  },
+  "beneficio-memoria": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/beneficio-memoria-240.49e3cfa4.webp",
+      "720": "imagenes/protocolos/beneficio-memoria-720.fbbc7afd.webp",
+      "1080": "imagenes/protocolos/beneficio-memoria-1080.5ef76579.webp"
+    },
+    "color": "#443469"
+  },
+  "base-movilidad": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-movilidad-240.392db0b6.webp",
+      "480": "imagenes/protocolos/base-movilidad-480.9603e213.webp",
+      "720": "imagenes/protocolos/base-movilidad-720.70793d82.webp"
+    },
+    "color": "#362a5b"
+  },
+  "base-caminar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-caminar-240.447a5c39.webp",
+      "480": "imagenes/protocolos/base-caminar-480.979a97ff.webp",
+      "720": "imagenes/protocolos/base-caminar-720.e4cb6457.webp"
+    },
+    "color": "#372d58"
+  },
+  "base-cardio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-cardio-240.69ebafc6.webp",
+      "480": "imagenes/protocolos/base-cardio-480.d0ede003.webp",
+      "720": "imagenes/protocolos/base-cardio-720.3d48a324.webp"
+    },
+    "color": "#392b61"
+  },
+  "base-fuerza": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/base-fuerza-240.2cae2ec9.webp",
+      "480": "imagenes/protocolos/base-fuerza-480.b090fb00.webp",
+      "720": "imagenes/protocolos/base-fuerza-720.23122a2c.webp"
+    },
+    "color": "#36295f"
+  },
+  "protocolo-movilidad-tras-sesion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-tras-sesion-240.ab546f50.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-tras-sesion-720.3ad61e98.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-tras-sesion-1080.c0fded87.webp"
+    },
+    "color": "#54306d"
+  },
+  "protocolo-movilidad-bisagra": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-bisagra-240.c32f38d9.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-bisagra-720.9a3448f5.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-bisagra-1080.a95bd7d2.webp"
+    },
+    "color": "#5f3872"
+  },
+  "protocolo-movilidad-hombros": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-hombros-240.f765f130.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-hombros-720.514bd18c.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-hombros-1080.4cf8db84.webp"
+    },
+    "color": "#603772"
+  },
+  "protocolo-movilidad-cadera": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-cadera-240.01f9433b.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-cadera-720.2f0921a9.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-cadera-1080.368237a2.webp"
+    },
+    "color": "#5e366f"
+  },
+  "protocolo-movilidad-sentadilla": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-sentadilla-240.615c354c.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-sentadilla-720.be29cab6.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-sentadilla-1080.3ab486dc.webp"
+    },
+    "color": "#5e3771"
+  },
+  "protocolo-movilidad": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-movilidad-240.c039b452.webp",
+      "720": "imagenes/protocolos/protocolo-movilidad-720.e84458fb.webp",
+      "1080": "imagenes/protocolos/protocolo-movilidad-1080.54326061.webp"
+    },
+    "color": "#623b75"
+  },
+  "protocolo-cardio-pulso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-pulso-240.dd12ceed.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-pulso-720.0b2a492a.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-pulso-1080.1638c0be.webp"
+    },
+    "color": "#4a2b69"
+  },
+  "protocolo-cardio-hablar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-hablar-240.c5d82c53.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-hablar-720.4be23d33.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-hablar-1080.f3e660aa.webp"
+    },
+    "color": "#5e3d71"
+  },
+  "protocolo-cardio-intenso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-intenso-240.008d3029.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-intenso-720.be62a307.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-intenso-1080.862cbe0a.webp"
+    },
+    "color": "#4e2d6a"
+  },
+  "protocolo-cardio-medio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-medio-240.9cb31e67.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-medio-720.d85edbce.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-medio-1080.1b630deb.webp"
+    },
+    "color": "#503067"
+  },
+  "protocolo-cardio-suave": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-suave-240.fd64720c.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-suave-720.711c35c5.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-suave-1080.3dfe38d5.webp"
+    },
+    "color": "#74517f"
+  },
+  "protocolo-cardio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-cardio-240.0a310925.webp",
+      "720": "imagenes/protocolos/protocolo-cardio-720.aab1ba80.webp",
+      "1080": "imagenes/protocolos/protocolo-cardio-1080.85ea7470.webp"
+    },
+    "color": "#6b4b6c"
+  },
+  "protocolo-fuerza-topes": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-topes-240.f3551442.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-topes-720.c94499f0.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-topes-1080.89d3887d.webp"
+    },
+    "color": "#4a2d6a"
+  },
+  "protocolo-fuerza-progresar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-progresar-240.fdf0d857.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-progresar-720.7f3784fa.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-progresar-1080.ec7a4874.webp"
+    },
+    "color": "#45295b"
+  },
+  "protocolo-fuerza-descanso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-descanso-240.97cfebdd.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-descanso-720.b522f838.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-descanso-1080.c9588dd7.webp"
+    },
+    "color": "#492e64"
+  },
+  "protocolo-fuerza-recamara": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-recamara-240.9af0920f.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-recamara-720.19d46e46.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-recamara-1080.a79bf898.webp"
+    },
+    "color": "#4c3066"
+  },
+  "protocolo-fuerza-rampa": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-rampa-240.3cf533e9.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-rampa-720.315cd3eb.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-rampa-1080.ce6833a2.webp"
+    },
+    "color": "#312152"
+  },
+  "protocolo-fuerza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fuerza-240.979620d9.webp",
+      "720": "imagenes/protocolos/protocolo-fuerza-720.83f3ae7e.webp",
+      "1080": "imagenes/protocolos/protocolo-fuerza-1080.84d0f609.webp"
+    },
+    "color": "#402861"
+  },
+  "protocolo-suspiro-caja": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-caja-240.52912d37.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-caja-720.25b925bc.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-caja-1080.6324fec4.webp"
+    },
+    "color": "#3d247a"
+  },
+  "protocolo-suspiro-cinco": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-cinco-240.3c2ef280.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-cinco-720.426501c6.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-cinco-1080.7bf76965.webp"
+    },
+    "color": "#4a2971"
+  },
+  "protocolo-suspiro-momento": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-momento-240.db72c97d.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-momento-720.18e59c4b.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-momento-1080.cfbc2b9a.webp"
+    },
+    "color": "#4d2b67"
+  },
+  "protocolo-suspiro-largo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-largo-240.af202cf7.webp",
+      "480": "imagenes/protocolos/protocolo-suspiro-largo-480.506e6868.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-largo-720.9aa54d06.webp"
+    },
+    "color": "#31186c"
+  },
+  "protocolo-suspiro-dos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-dos-240.3b88a6b3.webp",
+      "480": "imagenes/protocolos/protocolo-suspiro-dos-480.dc29e7df.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-dos-720.97ada576.webp"
+    },
+    "color": "#331b6c"
+  },
+  "protocolo-suspiro": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-suspiro-240.00189d4e.webp",
+      "720": "imagenes/protocolos/protocolo-suspiro-720.adf6995d.webp",
+      "1080": "imagenes/protocolos/protocolo-suspiro-1080.2f057cd1.webp"
+    },
+    "color": "#60367d"
+  },
+  "estres-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-dichos-240.8b66554c.webp",
+      "720": "imagenes/protocolos/estres-dichos-720.005a9f88.webp",
+      "1080": "imagenes/protocolos/estres-dichos-1080.e163cc7a.webp"
+    },
+    "color": "#603872"
+  },
+  "estres-moverte": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-moverte-240.c3d9608c.webp",
+      "720": "imagenes/protocolos/estres-moverte-720.2118d5d8.webp",
+      "1080": "imagenes/protocolos/estres-moverte-1080.5090dfa1.webp"
+    },
+    "color": "#613b72"
+  },
+  "estres-meditar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-meditar-240.cf7f695e.webp",
+      "720": "imagenes/protocolos/estres-meditar-720.5ea19b86.webp",
+      "1080": "imagenes/protocolos/estres-meditar-1080.7dee03ce.webp"
+    },
+    "color": "#653b7f"
+  },
+  "estres-freno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-freno-240.1da58493.webp",
+      "720": "imagenes/protocolos/estres-freno-720.7b600c53.webp",
+      "1080": "imagenes/protocolos/estres-freno-1080.b35629de.webp"
+    },
+    "color": "#3e2270"
+  },
+  "estres-respirar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-respirar-240.b76312db.webp",
+      "720": "imagenes/protocolos/estres-respirar-720.cbd952be.webp",
+      "1080": "imagenes/protocolos/estres-respirar-1080.cc152ff7.webp"
+    },
+    "color": "#3c2373"
+  },
+  "estres-creencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-creencia-240.d40ec524.webp",
+      "720": "imagenes/protocolos/estres-creencia-720.2df71782.webp",
+      "1080": "imagenes/protocolos/estres-creencia-1080.aaca85bf.webp"
+    },
+    "color": "#472976"
+  },
+  "estres-rato": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-rato-240.a02610bf.webp",
+      "720": "imagenes/protocolos/estres-rato-720.34a691a2.webp",
+      "1080": "imagenes/protocolos/estres-rato-1080.15560476.webp"
+    },
+    "color": "#472a6d"
+  },
+  "estres-respiracion": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-respiracion-240.5332d324.webp",
+      "480": "imagenes/protocolos/estres-respiracion-480.7fa352ed.webp",
+      "720": "imagenes/protocolos/estres-respiracion-720.4c5becfd.webp"
+    },
+    "color": "#301d61"
+  },
+  "estres-tomas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-tomas-240.60277af2.webp",
+      "480": "imagenes/protocolos/estres-tomas-480.49ff2703.webp",
+      "720": "imagenes/protocolos/estres-tomas-720.125cb939.webp"
+    },
+    "color": "#2d1d5a"
+  },
+  "estres-sentidos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-sentidos-240.3db10064.webp",
+      "480": "imagenes/protocolos/estres-sentidos-480.1fcd65a0.webp",
+      "720": "imagenes/protocolos/estres-sentidos-720.3a4aa411.webp"
+    },
+    "color": "#291559"
+  },
+  "estres-reloj": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-reloj-240.b0f45b3a.webp",
+      "480": "imagenes/protocolos/estres-reloj-480.5c778f16.webp",
+      "720": "imagenes/protocolos/estres-reloj-720.7bcc8304.webp"
+    },
+    "color": "#291653"
+  },
+  "protocolo-frio-orilla": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-orilla-240.5f88739b.webp",
+      "720": "imagenes/protocolos/protocolo-frio-orilla-720.7c183161.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-orilla-1080.0c06382f.webp"
+    },
+    "color": "#482f76"
+  },
+  "protocolo-frio-pesas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-pesas-240.684a7800.webp",
+      "720": "imagenes/protocolos/protocolo-frio-pesas-720.657f90c8.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-pesas-1080.8dd859b3.webp"
+    },
+    "color": "#301d6b"
+  },
+  "protocolo-frio-ola": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-ola-240.bb311b88.webp",
+      "720": "imagenes/protocolos/protocolo-frio-ola-720.74309910.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-ola-1080.a17f71f8.webp"
+    },
+    "color": "#26175f"
+  },
+  "protocolo-frio-bano": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-bano-240.ff9e29ca.webp",
+      "480": "imagenes/protocolos/protocolo-frio-bano-480.14a4b732.webp",
+      "720": "imagenes/protocolos/protocolo-frio-bano-720.8f10f4e9.webp"
+    },
+    "color": "#31246a"
+  },
+  "protocolo-frio-ducha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-ducha-240.523d36d6.webp",
+      "480": "imagenes/protocolos/protocolo-frio-ducha-480.c834ec52.webp",
+      "720": "imagenes/protocolos/protocolo-frio-ducha-720.041e52b8.webp"
+    },
+    "color": "#2d1a64"
+  },
+  "protocolo-frio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-frio-240.268e41d6.webp",
+      "720": "imagenes/protocolos/protocolo-frio-720.42caf2bf.webp",
+      "1080": "imagenes/protocolos/protocolo-frio-1080.2eac9e14.webp"
+    },
+    "color": "#2f2166"
+  },
+  "protocolo-meditar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-240.1c4f12bc.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-720.3480e1f0.webp",
+      "1080": "imagenes/protocolos/protocolo-meditar-1080.ead6e97a.webp"
+    },
+    "color": "#493076"
+  },
+  "protocolo-meditar-cama": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-cama-240.88c80dde.webp",
+      "480": "imagenes/protocolos/protocolo-meditar-cama-480.ac20788d.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-cama-720.f61acd0e.webp"
+    },
+    "color": "#51357f"
+  },
+  "protocolo-meditar-silla": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-silla-240.a105dee9.webp",
+      "480": "imagenes/protocolos/protocolo-meditar-silla-480.36673e4e.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-silla-720.fa45f9ac.webp"
+    },
+    "color": "#503279"
+  },
+  "protocolo-meditar-vuelve": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-vuelve-240.d05b7cd2.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-vuelve-720.fdb46156.webp",
+      "1080": "imagenes/protocolos/protocolo-meditar-vuelve-1080.fbda1415.webp"
+    },
+    "color": "#2b1768"
+  },
+  "protocolo-meditar-semanas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meditar-semanas-240.cd3e9848.webp",
+      "720": "imagenes/protocolos/protocolo-meditar-semanas-720.3332a3ef.webp",
+      "1080": "imagenes/protocolos/protocolo-meditar-semanas-1080.b8b65759.webp"
+    },
+    "color": "#5c3f7c"
+  },
+  "estres-manana": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-manana-240.b6c6d850.webp",
+      "480": "imagenes/protocolos/estres-manana-480.3f8cbe1b.webp",
+      "720": "imagenes/protocolos/estres-manana-720.e4243a8a.webp"
+    },
+    "color": "#644074"
+  },
+  "estres-noche": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-noche-240.883eb90f.webp",
+      "480": "imagenes/protocolos/estres-noche-480.2f6adf70.webp",
+      "720": "imagenes/protocolos/estres-noche-720.004f4a32.webp"
+    },
+    "color": "#452b63"
+  },
+  "estres-cortisol": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/estres-cortisol-240.641147df.webp",
+      "720": "imagenes/protocolos/estres-cortisol-720.9295838a.webp",
+      "1080": "imagenes/protocolos/estres-cortisol-1080.073c77af.webp"
+    },
+    "color": "#472873"
+  },
+  "alimentacion-plato": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/alimentacion-plato-240.c97f5bdb.webp",
+      "480": "imagenes/protocolos/alimentacion-plato-480.5a175373.webp",
+      "720": "imagenes/protocolos/alimentacion-plato-720.9c1051b6.webp"
+    },
+    "color": "#3a2952"
+  },
+  "alimentacion-plato-entreno": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/alimentacion-plato-entreno-240.3e2e664c.webp",
+      "480": "imagenes/protocolos/alimentacion-plato-entreno-480.5660ebdc.webp",
+      "720": "imagenes/protocolos/alimentacion-plato-entreno-720.109d5ff0.webp"
+    },
+    "color": "#4b355c"
+  },
+  "ali-calorias": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-calorias-240.c4b3b6cc.webp",
+      "720": "imagenes/protocolos/ali-calorias-720.0a0e2f85.webp",
+      "1080": "imagenes/protocolos/ali-calorias-1080.56a34565.webp"
+    },
+    "color": "#301f57"
+  },
+  "ali-proteina": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-proteina-240.83a76481.webp",
+      "720": "imagenes/protocolos/ali-proteina-720.1dcd84e0.webp",
+      "1080": "imagenes/protocolos/ali-proteina-1080.c22f4485.webp"
+    },
+    "color": "#45275e"
+  },
+  "ali-ultraprocesados": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-ultraprocesados-240.d4fecce9.webp",
+      "720": "imagenes/protocolos/ali-ultraprocesados-720.e168f57d.webp",
+      "1080": "imagenes/protocolos/ali-ultraprocesados-1080.c99e7e2a.webp"
+    },
+    "color": "#603664"
+  },
+  "ali-fibra": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-fibra-240.6fbaef9e.webp",
+      "720": "imagenes/protocolos/ali-fibra-720.c08cc945.webp",
+      "1080": "imagenes/protocolos/ali-fibra-1080.11344c5b.webp"
+    },
+    "color": "#4c2e54"
+  },
+  "ali-oliva": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-oliva-240.e57ebbe5.webp",
+      "720": "imagenes/protocolos/ali-oliva-720.2925c5a0.webp",
+      "1080": "imagenes/protocolos/ali-oliva-1080.bb2bae2b.webp"
+    },
+    "color": "#4a2d55"
+  },
+  "ali-cabeza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-cabeza-240.8881f112.webp",
+      "720": "imagenes/protocolos/ali-cabeza-720.cd28c5f2.webp",
+      "1080": "imagenes/protocolos/ali-cabeza-1080.16d28bc4.webp"
+    },
+    "color": "#462a58"
+  },
+  "ali-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/ali-dichos-240.f3758ec3.webp",
+      "720": "imagenes/protocolos/ali-dichos-720.ffbdd475.webp",
+      "1080": "imagenes/protocolos/ali-dichos-1080.2e079f90.webp"
+    },
+    "color": "#4e2a62"
+  },
+  "protocolo-comida-real": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-240.9365afc5.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-720.8ed0a1db.webp",
+      "1080": "imagenes/protocolos/protocolo-comida-real-1080.08efcebc.webp"
+    },
+    "color": "#633a3f"
+  },
+  "protocolo-comida-real-ingrediente": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-ingrediente-240.b619842d.webp",
+      "480": "imagenes/protocolos/protocolo-comida-real-ingrediente-480.f04bd84c.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-ingrediente-720.3f04ae16.webp"
+    },
+    "color": "#623546"
+  },
+  "protocolo-comida-real-envasado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-envasado-240.aa0b42cc.webp",
+      "480": "imagenes/protocolos/protocolo-comida-real-envasado-480.4913d261.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-envasado-720.5e772e18.webp"
+    },
+    "color": "#6d3948"
+  },
+  "protocolo-comida-real-etiqueta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-etiqueta-240.b1dc35cd.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-etiqueta-720.e9e2cc8e.webp",
+      "1080": "imagenes/protocolos/protocolo-comida-real-etiqueta-1080.38091957.webp"
+    },
+    "color": "#633d63"
+  },
+  "protocolo-comida-real-capricho": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-comida-real-capricho-240.0fd5cf32.webp",
+      "720": "imagenes/protocolos/protocolo-comida-real-capricho-720.cfb66b6c.webp",
+      "1080": "imagenes/protocolos/protocolo-comida-real-capricho-1080.55837d06.webp"
+    },
+    "color": "#76484d"
+  },
+  "protocolo-agua": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-240.3919a782.webp",
+      "720": "imagenes/protocolos/protocolo-agua-720.14d1c3f1.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-1080.90a6b263.webp"
+    },
+    "color": "#693e5c"
+  },
+  "protocolo-agua-manana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-manana-240.cb0daa0c.webp",
+      "720": "imagenes/protocolos/protocolo-agua-manana-720.715e91bc.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-manana-1080.6176d9cb.webp"
+    },
+    "color": "#83575c"
+  },
+  "protocolo-agua-botella": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-botella-240.a24d8238.webp",
+      "720": "imagenes/protocolos/protocolo-agua-botella-720.09d09ca0.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-botella-1080.aebff82b.webp"
+    },
+    "color": "#7d5564"
+  },
+  "protocolo-agua-entreno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-entreno-240.b5c0efc4.webp",
+      "720": "imagenes/protocolos/protocolo-agua-entreno-720.69f6a54b.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-entreno-1080.8e64dbaa.webp"
+    },
+    "color": "#573256"
+  },
+  "protocolo-agua-noche": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-agua-noche-240.9e6b766e.webp",
+      "720": "imagenes/protocolos/protocolo-agua-noche-720.b82b1825.webp",
+      "1080": "imagenes/protocolos/protocolo-agua-noche-1080.0e16c218.webp"
+    },
+    "color": "#4e2e44"
+  },
+  "protocolo-proteina": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-240.cfa06072.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-720.e2237981.webp",
+      "1080": "imagenes/protocolos/protocolo-proteina-1080.88e66383.webp"
+    },
+    "color": "#3a2955"
+  },
+  "protocolo-proteina-llena": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-llena-240.1231bbdb.webp",
+      "480": "imagenes/protocolos/protocolo-proteina-llena-480.22d20e98.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-llena-720.5cfe45f4.webp"
+    },
+    "color": "#3a214b"
+  },
+  "protocolo-proteina-parece": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-parece-240.a7cc56ba.webp",
+      "480": "imagenes/protocolos/protocolo-proteina-parece-480.7a9a148a.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-parece-720.6754a039.webp"
+    },
+    "color": "#683d48"
+  },
+  "protocolo-proteina-desayuno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-desayuno-240.0b87b9b7.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-desayuno-720.42f90e02.webp",
+      "1080": "imagenes/protocolos/protocolo-proteina-desayuno-1080.6287f08f.webp"
+    },
+    "color": "#503564"
+  },
+  "protocolo-proteina-orden": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-proteina-orden-240.ffb96539.webp",
+      "720": "imagenes/protocolos/protocolo-proteina-orden-720.58261664.webp",
+      "1080": "imagenes/protocolos/protocolo-proteina-orden-1080.59db54f4.webp"
+    },
+    "color": "#473266"
+  },
+  "protocolo-verdura": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-240.e36fb551.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-720.9160b022.webp",
+      "1080": "imagenes/protocolos/protocolo-verdura-1080.8abc8bbd.webp"
+    },
+    "color": "#6c4235"
+  },
+  "protocolo-verdura-medio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-medio-240.dc845037.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-medio-720.3d812c5b.webp",
+      "1080": "imagenes/protocolos/protocolo-verdura-medio-1080.4b29fa95.webp"
+    },
+    "color": "#693e3e"
+  },
+  "protocolo-verdura-fruta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-fruta-240.8ea90363.webp",
+      "480": "imagenes/protocolos/protocolo-verdura-fruta-480.802d4b4b.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-fruta-720.22bfa704.webp"
+    },
+    "color": "#723a35"
+  },
+  "protocolo-verdura-zumo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-zumo-240.d71fc3c1.webp",
+      "480": "imagenes/protocolos/protocolo-verdura-zumo-480.34a0738f.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-zumo-720.b6b8b92b.webp"
+    },
+    "color": "#794138"
+  },
+  "protocolo-verdura-legumbres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-verdura-legumbres-240.ec6dbb47.webp",
+      "720": "imagenes/protocolos/protocolo-verdura-legumbres-720.b77802c2.webp",
+      "1080": "imagenes/protocolos/protocolo-verdura-legumbres-1080.d190ff9d.webp"
+    },
+    "color": "#6d4044"
+  },
+  "protocolo-oliva": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-240.d8eb42a1.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-720.3b762621.webp",
+      "1080": "imagenes/protocolos/protocolo-oliva-1080.d82f937b.webp"
+    },
+    "color": "#693d3a"
+  },
+  "protocolo-oliva-frutos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-frutos-240.a45f0df7.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-frutos-720.09c452c6.webp",
+      "1080": "imagenes/protocolos/protocolo-oliva-frutos-1080.c098e7ff.webp"
+    },
+    "color": "#6a3f39"
+  },
+  "protocolo-oliva-plancha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-plancha-240.df37aca0.webp",
+      "480": "imagenes/protocolos/protocolo-oliva-plancha-480.9e27b205.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-plancha-720.93c9f78e.webp"
+    },
+    "color": "#633837"
+  },
+  "protocolo-oliva-fritura": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-fritura-240.14fbfa8e.webp",
+      "480": "imagenes/protocolos/protocolo-oliva-fritura-480.14e2341d.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-fritura-720.70d7d679.webp"
+    },
+    "color": "#6e3e3b"
+  },
+  "protocolo-oliva-etiqueta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-oliva-etiqueta-240.9280dcb0.webp",
+      "720": "imagenes/protocolos/protocolo-oliva-etiqueta-720.2ae530fe.webp",
+      "1080": "imagenes/protocolos/protocolo-oliva-etiqueta-1080.7bf93ad8.webp"
+    },
+    "color": "#643742"
+  },
+  "protocolo-pescado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-240.be8d3fe7.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-720.751200c2.webp",
+      "1080": "imagenes/protocolos/protocolo-pescado-1080.597a0706.webp"
+    },
+    "color": "#784441"
+  },
+  "protocolo-pescado-latas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-latas-240.de180f97.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-latas-720.bb3512e7.webp",
+      "1080": "imagenes/protocolos/protocolo-pescado-latas-1080.85cd1289.webp"
+    },
+    "color": "#6e3b3b"
+  },
+  "protocolo-pescado-poco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-poco-240.effc5c90.webp",
+      "480": "imagenes/protocolos/protocolo-pescado-poco-480.13e0e254.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-poco-720.8e597fd0.webp"
+    },
+    "color": "#91646c"
+  },
+  "protocolo-pescado-mucho": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-mucho-240.c3a98379.webp",
+      "480": "imagenes/protocolos/protocolo-pescado-mucho-480.8b22c2a3.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-mucho-720.dbdd35d1.webp"
+    },
+    "color": "#9e5663"
+  },
+  "protocolo-pescado-congelar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-pescado-congelar-240.6188bfe4.webp",
+      "720": "imagenes/protocolos/protocolo-pescado-congelar-720.b1ecebaa.webp",
+      "1080": "imagenes/protocolos/protocolo-pescado-congelar-1080.2d8ebde0.webp"
+    },
+    "color": "#7d5b81"
+  },
+  "protocolo-fermentados": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-240.49bb2039.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-720.2573f1e7.webp",
+      "1080": "imagenes/protocolos/protocolo-fermentados-1080.b2b7ec03.webp"
+    },
+    "color": "#895951"
+  },
+  "protocolo-fermentados-nevera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-nevera-240.5eacb85d.webp",
+      "480": "imagenes/protocolos/protocolo-fermentados-nevera-480.20904ba4.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-nevera-720.47e8b754.webp"
+    },
+    "color": "#94727d"
+  },
+  "protocolo-fermentados-estanteria": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-estanteria-240.b82c4636.webp",
+      "480": "imagenes/protocolos/protocolo-fermentados-estanteria-480.c74b39ea.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-estanteria-720.bae2a1be.webp"
+    },
+    "color": "#7c503e"
+  },
+  "protocolo-fermentados-yogur": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-yogur-240.67839290.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-yogur-720.353df961.webp",
+      "1080": "imagenes/protocolos/protocolo-fermentados-yogur-1080.c3522b4f.webp"
+    },
+    "color": "#8a5d5a"
+  },
+  "protocolo-fermentados-casero": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-fermentados-casero-240.2817c7a3.webp",
+      "720": "imagenes/protocolos/protocolo-fermentados-casero-720.1fcc2909.webp",
+      "1080": "imagenes/protocolos/protocolo-fermentados-casero-1080.07b391eb.webp"
+    },
+    "color": "#8d6350"
+  },
+  "luz-dia-noche": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-dia-noche-240.4fbcfd47.webp",
+      "720": "imagenes/protocolos/luz-dia-noche-720.4b45d74d.webp",
+      "1080": "imagenes/protocolos/luz-dia-noche-1080.0df4d505.webp"
+    },
+    "color": "#51386c"
+  },
+  "luz-cabeza": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-cabeza-240.5ccc8151.webp",
+      "720": "imagenes/protocolos/luz-cabeza-720.958bc00e.webp",
+      "1080": "imagenes/protocolos/luz-cabeza-1080.a34ed8ff.webp"
+    },
+    "color": "#35295d"
+  },
+  "luz-dormir-luz": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-dormir-luz-240.64a27a27.webp",
+      "720": "imagenes/protocolos/luz-dormir-luz-720.34506954.webp",
+      "1080": "imagenes/protocolos/luz-dormir-luz-1080.e5ae348c.webp"
+    },
+    "color": "#321f61"
+  },
+  "luz-lampara": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-lampara-240.faaea602.webp",
+      "720": "imagenes/protocolos/luz-lampara-720.e9f0629c.webp",
+      "1080": "imagenes/protocolos/luz-lampara-1080.332b9ab5.webp"
+    },
+    "color": "#382c60"
+  },
+  "luz-vitamina-d": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-vitamina-d-240.f4b17111.webp",
+      "720": "imagenes/protocolos/luz-vitamina-d-720.2735eb33.webp",
+      "1080": "imagenes/protocolos/luz-vitamina-d-1080.d0397887.webp"
+    },
+    "color": "#432d59"
+  },
+  "luz-crema": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-crema-240.d66984dd.webp",
+      "720": "imagenes/protocolos/luz-crema-720.6ea8aaa2.webp",
+      "1080": "imagenes/protocolos/luz-crema-1080.8fc4b6a8.webp"
+    },
+    "color": "#523a6a"
+  },
+  "luz-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/luz-dichos-240.68faef3d.webp",
+      "720": "imagenes/protocolos/luz-dichos-720.75e7d6f7.webp",
+      "1080": "imagenes/protocolos/luz-dichos-1080.b7a07a27.webp"
+    },
+    "color": "#3f2a63"
+  },
+  "protocolo-sol-piel": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-piel-240.c59b139b.webp",
+      "720": "imagenes/protocolos/protocolo-sol-piel-720.1bda38d5.webp",
+      "1080": "imagenes/protocolos/protocolo-sol-piel-1080.920f1ed8.webp"
+    },
+    "color": "#503e6b"
+  },
+  "protocolo-sol-sombra-larga": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-sombra-larga-240.2f6cb8e7.webp",
+      "480": "imagenes/protocolos/protocolo-sol-sombra-larga-480.ac4f9ff3.webp",
+      "720": "imagenes/protocolos/protocolo-sol-sombra-larga-720.e2fdf178.webp"
+    },
+    "color": "#6b4873"
+  },
+  "protocolo-sol-sombra-corta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-sombra-corta-240.4e0cf856.webp",
+      "480": "imagenes/protocolos/protocolo-sol-sombra-corta-480.3005639f.webp",
+      "720": "imagenes/protocolos/protocolo-sol-sombra-corta-720.5253fcd3.webp"
+    },
+    "color": "#a3849b"
+  },
+  "protocolo-sol-monte": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-monte-240.8e5f889b.webp",
+      "720": "imagenes/protocolos/protocolo-sol-monte-720.91122aea.webp",
+      "1080": "imagenes/protocolos/protocolo-sol-monte-1080.113d6c88.webp"
+    },
+    "color": "#6e558d"
+  },
+  "protocolo-sol-cristal": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-sol-cristal-240.e6f69ae6.webp",
+      "720": "imagenes/protocolos/protocolo-sol-cristal-720.a20f7743.webp",
+      "1080": "imagenes/protocolos/protocolo-sol-cristal-1080.827fadaf.webp"
+    },
+    "color": "#594463"
+  },
+  "mot-aviso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-aviso-240.452dd8b3.webp",
+      "720": "imagenes/protocolos/mot-aviso-720.4772d82e.webp",
+      "1080": "imagenes/protocolos/mot-aviso-1080.43b62807.webp"
+    },
+    "color": "#382568"
+  },
+  "mot-dormir": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-dormir-240.7f8258b4.webp",
+      "720": "imagenes/protocolos/mot-dormir-720.9fac592a.webp",
+      "1080": "imagenes/protocolos/mot-dormir-1080.57796de9.webp"
+    },
+    "color": "#2a1b5f"
+  },
+  "mot-mover": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-mover-240.67156529.webp",
+      "720": "imagenes/protocolos/mot-mover-720.c19821c3.webp",
+      "1080": "imagenes/protocolos/mot-mover-1080.b125135b.webp"
+    },
+    "color": "#625b81"
+  },
+  "mot-examen": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-examen-240.bb8f8cc5.webp",
+      "720": "imagenes/protocolos/mot-examen-720.7263662a.webp",
+      "1080": "imagenes/protocolos/mot-examen-1080.9967e877.webp"
+    },
+    "color": "#4d3b7d"
+  },
+  "mot-plan": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-plan-240.73ca9a03.webp",
+      "720": "imagenes/protocolos/mot-plan-720.dab33209.webp",
+      "1080": "imagenes/protocolos/mot-plan-1080.08368ce8.webp"
+    },
+    "color": "#47326e"
+  },
+  "mot-habito": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-habito-240.b116dfa5.webp",
+      "720": "imagenes/protocolos/mot-habito-720.d01ff7e7.webp",
+      "1080": "imagenes/protocolos/mot-habito-1080.e31bad92.webp"
+    },
+    "color": "#463377"
+  },
+  "mot-dichos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/mot-dichos-240.dad0a1c4.webp",
+      "720": "imagenes/protocolos/mot-dichos-720.d9b2e42c.webp",
+      "1080": "imagenes/protocolos/mot-dichos-1080.a2e0691f.webp"
+    },
+    "color": "#3d266d"
+  },
+  "protocolo-concentracion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-240.e7be3c56.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-720.cf147e6a.webp",
+      "1080": "imagenes/protocolos/protocolo-concentracion-1080.ee969457.webp"
+    },
+    "color": "#382262"
+  },
+  "protocolo-concentracion-movil-cerca": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-movil-cerca-240.881f36d9.webp",
+      "480": "imagenes/protocolos/protocolo-concentracion-movil-cerca-480.305463d3.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-movil-cerca-720.78627ef7.webp"
+    },
+    "color": "#4e347d"
+  },
+  "protocolo-concentracion-movil-fuera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-movil-fuera-240.f1c13e0d.webp",
+      "480": "imagenes/protocolos/protocolo-concentracion-movil-fuera-480.af6b3624.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-movil-fuera-720.c4562698.webp"
+    },
+    "color": "#4b3174"
+  },
+  "protocolo-concentracion-mover": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-mover-240.29e26da5.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-mover-720.f6e0fd4f.webp",
+      "1080": "imagenes/protocolos/protocolo-concentracion-mover-1080.433586bd.webp"
+    },
+    "color": "#50386a"
+  },
+  "protocolo-concentracion-prueba": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-concentracion-prueba-240.cc2789cd.webp",
+      "720": "imagenes/protocolos/protocolo-concentracion-prueba-720.addcd8bb.webp",
+      "1080": "imagenes/protocolos/protocolo-concentracion-prueba-1080.ea2409dc.webp"
+    },
+    "color": "#513375"
+  },
+  "protocolo-meta-plan": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-plan-240.732e79ce.webp",
+      "720": "imagenes/protocolos/protocolo-meta-plan-720.06dca1c2.webp",
+      "1080": "imagenes/protocolos/protocolo-meta-plan-1080.e53b36ad.webp"
+    },
+    "color": "#6b437f"
+  },
+  "protocolo-meta-obstaculo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-obstaculo-240.3f9e783e.webp",
+      "720": "imagenes/protocolos/protocolo-meta-obstaculo-720.1d4c397c.webp",
+      "1080": "imagenes/protocolos/protocolo-meta-obstaculo-1080.9ea57735.webp"
+    },
+    "color": "#46255d"
+  },
+  "protocolo-meta-si": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-si-240.c3ccfd93.webp",
+      "480": "imagenes/protocolos/protocolo-meta-si-480.82621fb4.webp",
+      "720": "imagenes/protocolos/protocolo-meta-si-720.8f621e2a.webp"
+    },
+    "color": "#4a285f"
+  },
+  "protocolo-meta-entonces": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-entonces-240.37208153.webp",
+      "480": "imagenes/protocolos/protocolo-meta-entonces-480.876de5be.webp",
+      "720": "imagenes/protocolos/protocolo-meta-entonces-720.9c251150.webp"
+    },
+    "color": "#512a5e"
+  },
+  "protocolo-meta-libreta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/protocolos/protocolo-meta-libreta-240.9c3118df.webp",
+      "720": "imagenes/protocolos/protocolo-meta-libreta-720.288cbb7d.webp",
+      "1080": "imagenes/protocolos/protocolo-meta-libreta-1080.5e86c00b.webp"
+    },
+    "color": "#603c6d"
   }
 }

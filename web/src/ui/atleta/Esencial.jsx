@@ -37,6 +37,8 @@ const PorqueVuelve = perezoso(() => import('./EsencialEspera.jsx'), 'PorqueVuelv
 const HojaBaja = perezoso(() => import('./EsencialAyuda.jsx'), 'HojaBaja', { mientras: null });
 // (v0.250, 115) el domingo, la comida de la semana a un toque (quien lleva nutrición)
 const ComidaDomingo = perezoso(() => import('./EsencialComidaMas.jsx'), 'ComidaDomingo', { mientras: null });
+// (3/12/2026) «Entrenar con cabeza»: una ficha por semana tras sus lecciones
+const ConceptosSemana = perezoso(() => import('../Conceptos.jsx'), 'ConceptosSemana', { mientras: null });
 
 // ---------- (alta, 28-32) Antes de empezar ----------
 // Un consejo de las guías cada día de la cuenta atrás (textos de las lecciones aprobadas por Pelayo y de la guía)
@@ -899,6 +901,7 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
       {conPlan && <SemanaEsencial recargarPrograma={recargar} abrirSesion={abrirSesion} hechas={(p.actual ? (p.sesiones[p.actual.id] || []) : []).filter((s) => s.completada).length} />}
       {/* (25/11) lo de esta semana (de la 1 a la 8) y, desde la semana 5, sus días (pasar a tres o volver a dos) */}
       {conPlan && <LeccionSemana p={p} />}
+      {conPlan && <ConceptosSemana p={p} esencial />}
       {conPlan && <DiasEsencial p={p} />}
       {/* (v0.246) el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y lo que la app ha hecho por él */}
       {conPlan && <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} />}

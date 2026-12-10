@@ -64,7 +64,7 @@ export function CumplimientoYBloques({ atletaId, diasSemana = null }) {
         <h2>Informes de sus bloques</h2>
         <ListaInformes informes={informes} alAbrir={setAbierto} coach />
       </section>
-      {abierto && <InformeBloque informe={abierto} salud coach alCerrar={() => setAbierto(null)} />}
+      {abierto && <InformeBloque informe={abierto} salud coach atletaId={atletaId} alCerrar={() => setAbierto(null)} />}
     </>
   );
 }

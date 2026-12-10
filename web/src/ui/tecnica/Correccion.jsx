@@ -21,8 +21,11 @@ import { AnalisisVideo } from './Analisis.jsx';
 import { AutoevaluacionCoach, AutoevaluacionAtleta } from './Autoevaluacion.jsx';
 import { RecordatoriosCoach } from './Recordatorios.jsx';
 import { HojaTecnica } from './Frases.jsx';
-import { porQueMejor } from '../../logica/correccion.js';
+import { porQueMejor, fallosTipicos } from '../../logica/correccion.js';
+import { fichaDeEjercicio } from '../../datos/guias.js';
+import { erroresDeFicha } from '../../logica/guias.js';
 import { fmtCorta } from '../../logica/fechas.js';
+import { PREGUNTA_SOBRABAN, OPCIONES_SOBRABAN, puedeOjo, dichoDeSerie, sugerenciaOjo, textoDosCifras, textoSobraban } from '../../logica/ojo-coach.js';
 import { GrabarRevision, puedeGrabarRevision } from './GrabarRevision.jsx';
 import { BotonExportar } from './Exportar.jsx';
 import { AngulosVideo } from './DosAngulos.jsx';
@@ -93,13 +96,18 @@ export function PanelCorreccion({ video, esCoach = false, nombreAtleta = 'Atleta
 
 // ---------------------------------------------------------------- el coach
 function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
-  const { api, aviso } = useApp();
+  const { api, aviso, backend } = useApp();
   const ej = video.ejercicio || null;
   const plantilla = useCarga(() => (ej?.id ? api.plantillaTecnica(ej.id).catch(() => null) : Promise.resolve(null)), [ej?.id]);
   const base = useMemo(() => (revision?.checklist?.puntos?.length ? revision.checklist.puntos
     : (plantilla.datos || checklistSugerido(ej?.nombre || '', ej?.grupos_musculares || [], ej?.tipo || [])).map((t) => ({ t, e: null }))), [revision?.checklist, plantilla.datos, ej?.id]);
   const [puntos, setPuntos] = useState(base);
+  // (5/12/2026, belleza 4.35) el fallo que se acaba de añadir entra con un movimiento corto
+  const [recien, setRecien] = useState(null);
   useEffect(() => { setPuntos(base); }, [base]);
+  // (3/12/2026, técnica 7) los fallos típicos de un toque: los comunes de su patrón y los errores de su ficha
+  const fbe = useCarga(() => (ej?.id ? fichaDeEjercicio({ backend }, ej.id).catch(() => null) : Promise.resolve(null)), [ej?.id]);
+  const fallos = fallosTipicos({ nombre: ej?.nombre, grupos: ej?.grupos_musculares, tipo: ej?.tipo }, fbe.datos ? erroresDeFicha(fbe.datos.ficha).map((e) => e.titulo) : [], puntos.map((p) => p.t), MAX_PUNTOS - puntos.length);
   const [nota, setNota] = useState(revision?.puntuacion ?? null);
   useEffect(() => { setNota(revision?.puntuacion ?? null); }, [revision?.puntuacion]);
   const [marcas, setMarcas] = useState(() => (revision?.tempo?.reps || []).flat());
@@ -107,17 +115,25 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
   const [editarLista, setEditarLista] = useState(false); // false | 'puntos' | 'frases' | 'modelo'
   const [ocupado, setOcupado] = useState(false);
   const primer = (nombreAtleta || 'Atleta').split(' ')[0];
+  // (4/12/2026, capítulo de esfuerzo, punto 18) «¿Cuántas le sobraban?»: lo que ve su coach en la serie del vídeo. Solo si
+  // el vídeo es de una serie con su esfuerzo apuntado y la base tiene la 122. Cuenta para su calibración.
+  const ojoPuede = puedeOjo(video);
+  const ojoGuardado = useCarga(() => (ojoPuede ? import('../../datos/api-referencia.js').then(async (m) => ((await m.hay122(backend)) ? { fila: await m.ojoDe(backend, video.sesion_ejercicio_id, video.serie.numero) } : null)).catch(() => null) : Promise.resolve(null)), [video.id]);
+  const ojoAntes = ojoGuardado.datos?.fila ? Math.min(4, Number(ojoGuardado.datos.fila.real)) : null;
+  const [ojo, setOjo] = useState(null);
+  useEffect(() => { setOjo(ojoAntes); }, [ojoAntes]);
   // (v0.59) lo que nota el atleta (su valoración al enviarlo)
   const auto = useCarga(() => api.autoevaluacion(video.id).catch(() => null), [video.id]);
   const rep = () => reproductorDe(video.id);
   const cambiado = nota !== (revision?.puntuacion ?? null) || JSON.stringify(puntos.filter((p) => p.e)) !== JSON.stringify(revision?.checklist?.puntos || [])
-    || JSON.stringify(repsDeMarcas(marcas).reps) !== JSON.stringify(revision?.tempo?.reps || []);
+    || JSON.stringify(repsDeMarcas(marcas).reps) !== JSON.stringify(revision?.tempo?.reps || []) || (!!ojoGuardado.datos && ojo !== ojoAntes);
   async function guardar() {
     if (ocupado) return;
     setOcupado(true);
     try {
       const { reps } = repsDeMarcas(marcas);
       await api.guardarRevision(video, { puntuacion: nota, checklist: puntos.filter((p) => p.e), tempo: reps.length ? { reps } : null });
+      if (ojoGuardado.datos && ojo !== ojoAntes) { await (await import('../../datos/api-referencia.js')).ponerOjo({ backend }, video, ojo); ojoGuardado.recargar(true); }
       aviso(revision?.corregido_el ? 'Corrección guardada' : `Corrección guardada: a ${primer} le llega un aviso`);
       await alGuardar?.();
     } catch (e) { aviso(e.message, 'error'); } finally { setOcupado(false); }
@@ -125,22 +141,22 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
   const ponerPunto = (i, c) => setPuntos((ps) => ps.map((p, j) => (j === i ? { ...p, ...c } : p)));
   return (
     <section class="correccion panel-pad pila-s" aria-label="Corregir el vídeo">
-      <div class="correccion-cab separa"><h3>Corrección</h3>{revision?.corregido_el ? <span class="chip ok mini">Corregido</span> : null}</div>
+      <div class="correccion-cab separa"><h3 class="fbA4-cab"><Icono n="video" width="18" height="18" />Corrección</h3>{revision?.corregido_el ? <span class="chip ok mini"><Icono n="hecho" />Corregido</span> : null}</div>
       <AutoevaluacionCoach auto={auto.datos} nombreAtleta={nombreAtleta} puntuacion={nota} rpeSerie={video.serie?.rpe ?? null} />
       <div class="campo">
         <span class="etq" id={`nota-${video.id}`}>Nota de técnica</span>
         <div class="segmentos correccion-nota" role="group" aria-labelledby={`nota-${video.id}`}>
           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-pressed={nota === n ? 'true' : 'false'} aria-label={`${n} de 5: ${NOMBRE_PUNTUACION[n]}`} onClick={() => setNota(nota === n ? null : n)}>{n}</button>)}
         </div>
-        <span class="ayuda">{nota ? `${nota}/5: ${NOMBRE_PUNTUACION[nota]}` : 'Sin nota (es opcional).'} {primer} ve cómo evoluciona su nota en cada ejercicio.</span>
+        <span class="ayuda">{nota ? <><b>{nota}/5</b>: {NOMBRE_PUNTUACION[nota]}</> : 'Sin nota (es opcional).'} {primer} ve cómo evoluciona su nota en cada ejercicio.</span>
       </div>
       <div class="campo">
         <div class="separa"><span class="etq">Puntos clave{ej ? ` de ${ej.nombre}` : ''}</span>
-          {ej?.id && <span class="fila-envolver"><button type="button" class="btn-texto mini" onClick={() => setEditarLista('puntos')}><Icono n="editar" /> Cambiar la lista</button>
+          {ej?.id && <span class="fila-envolver fbA4-listas"><button type="button" class="btn-texto mini" onClick={() => setEditarLista('puntos')}><Icono n="editar" /> Cambiar la lista</button>
             <button type="button" class="btn-texto mini" onClick={() => setEditarLista('frases')} aria-haspopup="dialog">Frases y vídeo modelo</button></span>}</div>
         <ul class="lista-puntos">
           {puntos.map((p, i) => (
-            <li key={`${i}-${p.t}`} class={`punto-clave ${p.e || ''}`}>
+            <li key={`${i}-${p.t}`} class={`punto-clave ${p.e || ''}${recien === p.t ? ' fb4-recien' : ''}`}>
               <span class="punto-texto peq">{p.t}{Number.isFinite(p.s) ? <button type="button" class="marca-tiempo num" onClick={() => rep()?.ir(p.s)} aria-label={`Ir al ${textoMomento(p.s, true)} del vídeo`}>{textoMomento(p.s, true)}</button> : null}</span>
               <span class="punto-botones" role="group" aria-label={p.t}>
                 {ESTADOS_PUNTO.map(([k, s, nombre]) => (
@@ -153,8 +169,27 @@ function CorregirVideo({ video, revision, nombreAtleta, alGuardar }) {
           ))}
         </ul>
         <span class="ayuda">Solo van los que marques. El reloj apunta el momento en que está el vídeo (sale como marca en la barra).</span>
+        {fallos.length > 0 && (
+          <div class="fila-envolver fallos-tipicos fb4-fallos" role="group" aria-label="Fallos típicos: añadir a la lista como a corregir">
+            <span class="mini terciario">Fallos típicos:</span>
+            {fallos.map((f) => (
+              <button key={f.t} type="button" class="chip-frase" title={f.de === 'ficha' ? 'Error típico de tu ficha de este ejercicio' : undefined} aria-label={`Añadir a corregir: ${f.t}${f.de === 'ficha' ? ' (error típico de tu ficha)' : ''}`}
+                onClick={() => { const s = Math.round((rep()?.ahora() || 0) * 10) / 10; setRecien(f.t); setPuntos((ps) => (ps.length >= MAX_PUNTOS ? ps : [...ps, { t: f.t, e: 'mal', ...(s > 0 ? { s } : {}) }])); }}>{f.t}</button>
+            ))}
+          </div>
+        )}
       </div>
       <MarcarTempo video={video} marcas={marcas} setMarcas={setMarcas} />
+      {ojoGuardado.datos && (
+        <div class="campo" data-ojo-coach="">
+          <span class="etq" id={`ojo-${video.id}`}>{PREGUNTA_SOBRABAN}</span>
+          <div class="segmentos correccion-nota fb6-ojo" role="group" aria-labelledby={`ojo-${video.id}`}>
+            {OPCIONES_SOBRABAN.map(([n, txt]) => <button key={n} data-sobran={n} data-dicho={dichoDeSerie(video.serie) != null && Math.min(4, Math.round(dichoDeSerie(video.serie))) === n ? '' : undefined} type="button" aria-pressed={ojo === n ? 'true' : 'false'} onClick={() => setOjo(ojo === n ? null : n)}>{txt}</button>)}
+          </div>
+          <span class="ayuda">{primer} apuntó que le sobraban {textoSobraban(dichoDeSerie(video.serie))}. Verá las dos cifras, y la tuya afina cómo lee la app su esfuerzo. Es opcional.</span>
+          {sugerenciaOjo(repsDeMarcas(marcas).reps) && <span class="ayuda fb6-sug" data-ojo-sugerencia="" role="status"><Icono n="reloj" />{sugerenciaOjo(repsDeMarcas(marcas).reps)}</span>}
+        </div>
+      )}
       <div class="fila-envolver">
         <button type="button" class="btn btn-primario" disabled={ocupado || !cambiado} onClick={guardar}><Icono n="hecho" /> {ocupado ? 'Guardando…' : 'Guardar la corrección'}</button>
         <ExportarFotograma video={video} nombreAtleta={primer} />
@@ -187,8 +222,8 @@ export function MarcarTempo({ video, marcas, setMarcas, local = false }) {
       <span class="etq">Tempo por repetición{local ? ' (solo en tu móvil)' : ''}</span>
       <div class="fila-envolver">
         <button type="button" class="btn btn-peq" onClick={marcar}><Icono n="reloj" /> {FASES_TEMPO[fase]} (rep. {reps.length + 1})</button>
-        <button type="button" class="btn btn-peq plano" disabled={!marcas.length} onClick={() => setMarcas(marcas.slice(0, -1))}>Deshacer la marca</button>
-        {marcas.length > 0 && <button type="button" class="btn btn-peq plano" onClick={() => setMarcas([])}>Borrar el tempo</button>}
+        <button type="button" class="btn btn-peq fb4-tempo-b" disabled={!marcas.length} onClick={() => setMarcas(marcas.slice(0, -1))}><Icono n="deshacer" /> Deshacer la marca</button>
+        {marcas.length > 0 && <button type="button" class="btn btn-peq fb4-tempo-b" onClick={() => setMarcas([])}><Icono n="basura" /> Borrar el tempo</button>}
       </div>
       <span class="ayuda" role="status">{aviso || (aMedias.length ? `Repetición ${reps.length + 1}: ${aMedias.length} de 3 marcas.` : 'Para el vídeo en cada momento con los fotogramas y marca.')}</span>
       {tabla.reps.length > 0 && <TablaTempo tabla={tabla} />}
@@ -196,12 +231,15 @@ export function MarcarTempo({ video, marcas, setMarcas, local = false }) {
   );
 }
 export function TablaTempo({ tabla }) {
+  // (5/12/2026, belleza 4.38) una barra bajo cada cifra, a escala con la más larga: el ritmo, de un vistazo
+  const tope = Math.max(0.1, ...tabla.reps.flatMap((r) => [Number(r.bajada) || 0, Number(r.subida) || 0]));
+  const pct = (x) => Math.round(Math.min(100, ((Number(x) || 0) / tope) * 100));
   return (
     <table class="tabla-tempo">
       <caption class="sr">Tempo de cada repetición, en segundos</caption>
       <thead><tr><th scope="col">Rep.</th><th scope="col">Bajada</th><th scope="col">Subida</th></tr></thead>
       <tbody>
-        {tabla.reps.map((r) => <tr key={r.n}><th scope="row" class="num">{r.n}</th><td class="num">{textoSegundos(r.bajada)}</td><td class="num">{textoSegundos(r.subida)}</td></tr>)}
+        {tabla.reps.map((r) => <tr key={r.n}><th scope="row" class="num">{r.n}</th><td class="num fb4-tb" style={{ '--p': `${pct(r.bajada)}%` }}>{textoSegundos(r.bajada)}</td><td class="num fb4-tb fb4-tb-s" style={{ '--p': `${pct(r.subida)}%` }}>{textoSegundos(r.subida)}</td></tr>)}
         {tabla.reps.length > 1 && <tr class="media"><th scope="row">Media</th><td class="num">{textoSegundos(tabla.media.bajada)}</td><td class="num">{textoSegundos(tabla.media.subida)}</td></tr>}
       </tbody>
     </table>
@@ -315,9 +353,26 @@ function ExportarFotograma({ video, nombreAtleta }) {
   );
 }
 
+// (5/12/2026, belleza 6.39) Las dos cifras lado a lado, sobre la escala de 0 a «4 o más» (lo mismo que dice la frase)
+function DosCifras({ dicho, real }) {
+  if (dicho == null || real == null) return null;
+  const pos = (n) => `${Math.min(4, Math.max(0, Number(n))) * 25}%`;
+  return (
+    <div class="fb6-dos" aria-hidden="true">
+      <span class="fb6-dos-c"><b class="num">{String(dicho).replace('.', ',')}</b><small>Tú</small></span>
+      <span class="fb6-dos-esc"><i data-q="tu" style={{ '--x': pos(dicho) }} /><i data-q="coach" style={{ '--x': pos(real) }} /></span>
+      <span class="fb6-dos-c"><b class="num">{textoSobraban(real)}</b><small>Tu coach</small></span>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- el atleta
 function VerCorreccion({ video, revision }) {
   const corr = useCorrecciones(video.id);
+  // (4/12/2026, capítulo de esfuerzo, punto 18) las dos cifras: lo que apuntó él y lo que vio su coach
+  const { backend } = useApp();
+  const ojoVisto = useCarga(() => (puedeOjo(video) ? import('../../datos/api-referencia.js').then((m) => m.ojoDe(backend, video.sesion_ejercicio_id, video.serie.numero)).catch(() => null) : Promise.resolve(null)), [video.id, revision?.corregido_el || null]);
+  const dosCifras = ojoVisto.datos ? textoDosCifras(ojoVisto.datos.dicho, ojoVisto.datos.real) : '';
   const [tempo, setTempo] = useState(false);
   const [marcas, setMarcas] = useState([]);
   const rep = () => reproductorDe(video.id);
@@ -332,10 +387,15 @@ function VerCorreccion({ video, revision }) {
   const paraRepetir = puntosRepetir.length ? puntosRepetir : delCoach.slice(-2).map((c) => (c.texto.length > 120 ? `${c.texto.slice(0, 117)}…` : c.texto));
   return (
     <section class="correccion panel-pad pila-s" aria-label="La corrección de tu coach">
+      {/* las dos cifras, también si su coach solo ha dejado eso (sin nota ni puntos todavía) */}
+      {!r?.corregido_el && dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
+      {!r?.corregido_el && dosCifras && <DosCifras dicho={ojoVisto.datos.dicho} real={ojoVisto.datos.real} />}
       {r?.corregido_el && (
         <>
           <h3>La corrección de tu coach</h3>
           {r.puntuacion != null && <p class="correccion-nota-ver" data-nota={r.puntuacion}><span class="num nota-grande">{r.puntuacion}<span class="terciario">/5</span></span> <span class="peq">Técnica: {NOMBRE_PUNTUACION[r.puntuacion].toLowerCase()}</span></p>}
+          {dosCifras && <p class="peq" data-dos-cifras="">{dosCifras}</p>}
+          {dosCifras && <DosCifras dicho={ojoVisto.datos.dicho} real={ojoVisto.datos.real} />}
           {ps.length > 0 && (
             <>
               <p class="mini secundario">{res.bien} bien{res.mal ? `, ${res.mal} a corregir` : ''}{res.na ? `, ${res.na} no se ven` : ''}</p>

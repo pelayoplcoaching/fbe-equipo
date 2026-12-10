@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, useUnaVez } from '../comunes.jsx';
 import { borradorRevision } from '../../logica/cierre.js';
+import { BloqueEsfuerzo, LucesCoach } from './EsfuerzoSemana.jsx';
+import { textoSinDescarga } from '../../logica/periodo-equipo.js';
 import { sumarDias, fmtConDia } from '../../logica/fechas.js';
 import { num, NOMBRE_ZONA } from '../../logica/calculos.js';
 import { lineasCheckin, pautadoFrenteAHecho, extraParaBorrador, conFrase, sinFrase, insertarFrase, conNombre, textoCorto, TONOS, tonoDe, conTono, proximoLunesALas, citaDe } from '../../logica/revision.js';
@@ -63,9 +65,20 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
         {x.cortos?.length > 0 && (
           <div class="pila-xs">
             <span class="peq secundario">Dónde se quedó corto</span>
-            <ul class="rev-comentarios">{x.cortos.slice(0, 8).map((c) => <li key={c.id}><span><strong>{c.ejercicio}:</strong> {textoCorto(c)}</span><span class="fila-envolver rev-mini-acciones">{alCitar && <button type="button" class="btn-texto mini" onClick={() => alCitar(citaDe.corto(c))}>Citar</button>}{alAjustar && c.ejercicio_id && <button type="button" class="btn-texto mini" onClick={() => alAjustar(c.ejercicio_id)}>Ajustarlo en la semana que viene</button>}</span></li>)}</ul>
+            <ul class="rev-comentarios fb6-cortos">{x.cortos.slice(0, 8).map((c) => <li key={c.id}><span><strong>{c.ejercicio}:</strong> {textoCorto(c)}</span><span class="fila-envolver rev-mini-acciones">{alCitar && <button type="button" class="btn-texto mini" onClick={() => alCitar(citaDe.corto(c))}>Citar</button>}{alAjustar && c.ejercicio_id && <button type="button" class="btn-texto mini" onClick={() => alAjustar(c.ejercicio_id)}>Ajustarlo en la semana que viene</button>}</span></li>)}</ul>
           </div>
         )}
+        {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de la semana: cómo se reparten sus series y, si las hay,
+            las señales de que puede estar quedándose corto. Solo se enseña */}
+        <div class="fb6-lado">
+        <div class="pila-xs fb6-lado-a">
+        <BloqueEsfuerzo e={x.esfuerzo} />
+        {/* (capítulo de periodización, punto 12) el dato, siempre a la vista: «9 semanas sin descarga.» */}
+        {x.sinDescarga >= 1 && <p class="mini secundario" data-rev-sin-descarga=""><span class="fb6-sin-descarga"><Icono n="calendario" />{textoSinDescarga(x.sinDescarga)}</span></p>}
+        </div>
+        {/* (capítulo de distribución y frecuencia, punto 7) sus cuatro luces de esa semana */}
+        {x.lunes && <LucesCoach atletaId={f.atleta_id} nombre={f.nombre} lunes={x.lunes} />}
+        </div>
       </section>
 
       {x.carrera && (

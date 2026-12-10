@@ -1,0 +1,885 @@
+Coach: alta, biblioteca y programa
+  ✓ crea la atleta como invitada
+  ✓ genera su código de invitación
+  ✓ biblioteca con 3 ejercicios
+  ✓ el bloque nace con 4 semanas
+  ✓ la semana 1 trae 2 sesiones vacías
+  ✓ reordenar ejercicios dentro de la sesión
+  ✓ copiar semana con progresión (+2,5 kg; lo que sube de kilos no sube además el esfuerzo: RIR igual)
+  ✓ guardar el bloque como plantilla
+  ✓ la plantilla aparece en la lista
+
+Atleta: activación
+  ✓ antes del código no está vinculada
+  ✓ canjea el código
+  ✓ queda vinculada a su ficha
+  ✓ sin consentimiento todavía
+  ✓ sin consentimiento no guarda el peso
+  ✓ da los consentimientos
+
+Atleta: entrenar
+  ✓ ve su bloque activo y solo la semana publicada
+  ✓ detecta la semana actual
+  ✓ detalle de la sesión con su prescripción
+  ✓ sin historial previo
+  ✓ registrar y corregir series sin duplicar
+  ✓ terminar la sesión
+  ✓ no puede reescribir la prescripción
+  ✓ vuelve a entrar con su contraseña
+  ✓ en la semana 2 ve lo que hizo la última vez (62,5 × 8)
+  ✓ y la carga sugerida ya progresada
+
+Atleta: check-in y progreso
+  ✓ guarda check-in, molestia y peso
+  ✓ reeditar el check-in actualiza y borra la molestia
+  ✓ constancia: el día de hoy entrenado en las 12 semanas (v0.49: sin el mapa, que ya no usa nadie)
+  ✓ e1RM en progreso (81.3 kg)
+  ✓ series de pectoral esta semana: 2
+  ✓ exporta sus datos
+
+Otra atleta no ve nada de Ana
+  ✓ no ve su programa
+  ✓ no ve sus series
+  ✓ no ve la lista de atletas
+
+Coach: resumen
+  ✓ tarjeta: semana 1, 1 de 2 sesiones
+  ✓ tarjeta: peso y motivación del check-in
+  ✓ tarjeta: último registro hoy
+  ✓ el coach ajusta el volumen objetivo de Ana y su progreso lo trae
+  ✓ el volumen objetivo tiene que ser un objeto por músculo
+  ✓ nota privada guardada
+
+Coach: alternativas y variante
+
+Atleta: cambiar por una alternativa
+  ✓ ve la alternativa equivalente del press
+  ✓ ve la variante y los errores comunes
+  ✓ trae la semana y si se le sugiere progresión
+  ✓ la serie cuenta para la alternativa y recuerda lo pautado
+  ✓ historial del press: una sesión, mejor 1RM estimado 81,3 kg
+  ✓ la «última vez» de la alternativa sale de la serie cambiada
+  ✓ marcas previas a la sesión de hoy: sin contar lo que lleva hecho
+  ✓ vitrina de récords con su mejor press
+  ✓ Semana: cada sesión con sus ejercicios, minutos, músculos y patrones (con permisos: lo suyo)
+  ✓ su constancia trae también las semanas completas en total
+  ✓ exporta sus series a CSV
+
+Atleta y coach: comentarios y revisión
+  ✓ guarda sus medidas
+  ✓ apunta una marca de test
+  ✓ sube un vídeo de técnica a su carpeta
+  ✓ puede verlo
+  ✓ cuenta los vídeos enviados de cada ejercicio de la sesión (v0.41)
+  ✓ bandeja: la sesión hecha, con sus series
+  ✓ bandeja: el comentario, el check-in y el vídeo
+  ✓ cuenta lo pendiente por atleta
+  ✓ un comentario del vídeo lleva su dibujo (v0.14)
+  ✓ un dibujo mal formado no se envía
+  ✓ al responder o marcar como revisado, la bandeja queda vacía
+  ✓ el hilo de la sesión tiene las dos partes
+  ✓ el coach exporta todo lo de Ana, con su perfil y consentimientos
+  ✓ copia completa de la base
+  ✓ la atleta tiene dos respuestas sin leer
+  ✓ y las marca como leídas al abrirlas
+  ✓ ve los recursos y su objetivo
+
+v0.4: notas, peso, carga y respuestas guardadas
+  ✓ la nota fijada del press se guarda, se cambia y llega con la sesión
+  ✓ una nota vacía se borra
+  ✓ se pesa a diario (uno por día) y los recibe en orden
+  ✓ Tu día: la sesión, el peso y el check-in (ya enviado) de Ana
+  ✓ primeros pasos: sabe que ya entrenó, se pesó e hizo el check-in
+  ✓ su historial trae las 2 sesiones hechas con series, tonelaje y bloque
+
+v0.6: cómo llega, logros e informe del bloque
+  ✓ guarda cómo llega a la sesión y vuelve con ella
+  ✓ la base rechaza respuestas fuera de rango
+  ✓ logros con sus cuentas reales (2 sesiones, 1 vídeo)
+  ✓ informe de su bloque con cumplimiento
+  ✓ otra cuenta no puede abrir el vídeo de Ana
+  ✓ ni ve su informe ni sus logros
+  ✓ ni puede escribir cómo llega Ana
+  ✓ ni ve los recursos sin estar vinculada
+  ✓ ni su historial de entrenamientos
+  ✓ carga semanal de Ana: RPE de sesión × minutos (la sesión sin duración no cuenta)
+  ✓ el panel trae su último peso y su carga
+  ✓ y su cumplimiento de las últimas semanas
+  ✓ el coach ve cómo llegó a la sesión
+  ✓ el coach guarda una respuesta
+
+v0.7: avisos y plantilla para varios
+  ✓ el coach ve todos sus avisos, también el caducado (para poder borrarlo)
+  ✓ asigna la plantilla a dos atletas a la vez, cada uno con su número de bloque
+  ✓ y el bloque nuevo trae sus semanas, en borrador
+  ✓ Ana ve el aviso general y el suyo (no el caducado)
+  ✓ una cuenta sin ficha no ve ningún aviso
+
+Objetivos de fuerza y actividad (v0.8)
+  ✓ el punto de partida es su mejor 1RM estimado reciente en ese ejercicio
+  ✓ recién puesto: 0 %, con la meta y el 1RM actual
+  ✓ las series de antes de ponerlo no lo dan por conseguido, pero se ve que ya lo permite
+  ✓ Ana ve el mismo progreso automático
+  ✓ y no puede cambiar la marca
+  ✓ la base no acepta marcas de más de 12 repeticiones
+  ✓ al quitarle el ejercicio queda como manual, sin restos de la marca
+  ✓ la actividad recoge sus sesiones hechas
+  ✓ de lo más reciente a lo más antiguo
+  ✓ solo los últimos 45 días
+
+v0.9: errores corregidos en la capa de datos
+  ✓ un bloque pedido para un miércoles empieza el lunes de esa semana
+  ✓ al copiar una plantilla, la nota de cada semana va con ella
+  ✓ duplicar con progresión rellena la semana 2, que estaba vacía, en lugar de añadir una tercera
+  ✓ cambiar el inicio del bloque lo lleva al lunes y mueve todas sus semanas
+  ✓ corregir una serie no cambia la hora en que se hizo
+  ✓ una hora en el futuro se cambia por la de ahora
+  ✓ «la última vez» lleva el día en que hizo la sesión
+  ✓ un atleta con su único bloque planificado y la semana publicada sale en el panel con su semana
+  ✓ dos mensajes seguidos en la misma conversación cuentan como una cosa por revisar
+  ✓ apuntar una medida no borra las que ya había de ese día
+  ✓ la exportación de sus datos lleva los recursos que son solo suyos
+  ✓ una nota que empieza por = sale en el CSV como texto, no como fórmula
+  ✓ tres peticiones del historial a la vez: una sola descarga (y cada una con su copia)
+  ✓ tras borrar una serie, el historial vuelve a pedirse y ya no la trae
+
+v0.10: hábitos, plan de la semana, top + back-off y pose de las fotos
+  ✓ el coach pone dos hábitos (en uno de sí/no no se guarda objetivo ni unidad)
+  ✓ Ana apunta sus pasos (corregir el mismo día lo reemplaza) y lleva 2 días seguidos
+  ✓ y marca la movilidad como hecha
+  ✓ borrar lo de un día lo quita
+  ✓ no se apuntan valores raros ni días que no han llegado
+  ✓ Ana planifica el jueves para una sesión (y su revisión no cambia)
+  ✓ un día fuera de esa semana no se acepta
+  ✓ una foto de progreso se guarda con su pose
+  ✓ duplicar la semana copia la serie top y el back-off (y sube la top)
+  ✓ con top + back-off no se puede dejar en una serie
+  ✓ en el panel, hábitos recién puestos aún no cuentan (hace falta una semana)
+  ✓ la exportación de Ana lleva sus hábitos y lo que ha apuntado
+  ✓ quitar un hábito con días apuntados lo archiva; sin nada apuntado, lo borra
+  ✓ un hábito con días apuntados no pasa de número a sí/no
+  ✓ el objetivo admite dos decimales (2,25 l)
+  ✓ un 0,75 l se guarda como 0,75 (no como 0,8)
+  ✓ una racha de 150 días se cuenta entera (antes se quedaba en 71): 150
+
+v0.11: nutrición
+  ✓ el coach crea el plan (un día de descanso a medias, sin sus kcal, no se guarda)
+  ✓ cada cambio es una versión desde una fecha; el mismo día, se corrige
+  ✓ en «sin contar» no se guardan cifras aunque lleguen
+  ✓ Ana ve su plan vigente, el que viene y lo que lleva hoy
+  ✓ su gasto adaptativo sale de lo comido y del peso (2300 kcal)
+  ✓ hoy va «en curso»; con una versión «sin contar» ya preparada, no se propone ajuste (se calcula sobre la que viene)
+  ✓ borrar lo de un día lo quita
+  ✓ ni días que no han llegado ni cifras imposibles
+  ✓ Ana no puede ponerse un plan
+  ✓ la exportación de Ana lleva sus planes y lo que ha apuntado
+  ✓ el coach puede quitar una versión que aún no ha empezado
+  ✓ sin ella, el ajuste es para su ritmo (Va bien: para bajar un 0,5 % del peso a la semana hacen falta unas 1947 kcal y el plan está en 1931.)
+  ✓ en el panel, quien apunta a diario no tiene aviso de nutrición
+
+Notificaciones (v0.12)
+  ✓ sin guardar nada, las preferencias de entrada (como la base)
+  ✓ Ana guarda las suyas: sin hábitos, a las 20:30 y sin «no molestar»
+  ✓ y cambiarlas otra vez las actualiza (una fila por cuenta)
+  ✓ una hora de la mañana por la tarde no se acepta
+  ✓ sin ningún móvil activado, la de prueba dice que no hay dónde enviarla
+  ✓ activa sus notificaciones en el móvil y en el iPad (volver a activarlas en el mismo no lo duplica)
+  ✓ solo con servicios de push conocidos
+  ✓ ahora, la de prueba sí
+  ✓ y la app pide al servidor que la envíe ya (sin esperar al siguiente minuto)
+  ✓ si el navegador renueva la suscripción, la app la pone al día
+  ✓ y si se quitó desde otro móvil, no la recupera
+  ✓ quita el iPad de la lista
+  ✓ el coach no ve los móviles ni las notificaciones de Ana
+  ✓ al responderle, la app del coach pide enviar ya lo pendiente (una vez por ráfaga)
+  ✓ Ana ve las últimas: la respuesta del coach y la de prueba
+  ✓ su descarga de datos lleva sus notificaciones y preferencias, y sus móviles sin las claves
+  ✓ al cerrar sesión (o desactivarlas) en el móvil, se borra de la base
+
+Cuestionario inicial y check-in a medida (v0.13)
+  ✓ el coach le pide el cuestionario a Ana
+  ✓ Ana ve que se lo pide (y aún no lo tiene hecho)
+  ✓ lo rellena paso a paso: cada paso guarda lo suyo sin borrar lo anterior
+  ✓ al terminar, la base pone la recomendación (con diabetes y ya entrenando: valoración antes de la intensidad vigorosa)
+  ✓ v0.20: marca varios objetivos (el primero, el principal) sin tocar lo demás
+  ✓ Ana no puede darlo por revisado
+  ✓ el panel del coach avisa (sin decir qué enfermedad ni qué medicación)
+  ✓ al revisarlo, el aviso se va
+  ✓ si después cuenta un síntoma, la recomendación cambia y vuelve a estar por revisar
+  ✓ y el panel lo avisa lo primero (con síntomas y entrenando, que pare)
+  ✓ el coach elige qué apartados le pregunta (todos = sin lista; en el orden del check-in y solo los que existen)
+  ✓ crea preguntas (para todos o solo para Ana) y guarda solo lo que va con cada tipo
+  ✓ una pregunta sin texto no se guarda
+  ✓ como mucho 15 preguntas activas solo para un atleta (y 10 para todos)
+  ✓ Ana ve sus preguntas y qué apartados le tocan
+  ✓ y las responde en su check-in
+  ✓ una respuesta fuera de su escala no se guarda
+  ✓ corregir el check-in sin tocar las respuestas las deja como estaban
+  ✓ quitar una pregunta con respuestas la archiva (no se pierden); sin respuestas, se borra
+  ✓ y una archivada se puede recuperar
+  ✓ con respuestas, no cambia de tipo
+  ✓ tras retirar el consentimiento, Ana puede borrar lo de salud de su cuestionario (y el resto se queda)
+  ✓ su descarga de datos lleva el cuestionario y las preguntas que le hacen
+  ✓ Ana no puede crearse preguntas
+  ✓ el coach ve de un vistazo lo que tiene puesto Ana (preguntas, apartados, cuestionario, nutrición)
+  ✓ la copia completa del coach también los lleva
+
+Mensajes y cardio (v0.17)
+  ✓ Ana escribe a su coach fuera de cualquier sesión (la conversación general)
+  ✓ al coach le sale en Revisar como un mensaje
+  ✓ y le contesta en la misma conversación
+  ✓ Ana ve su mensaje y la respuesta en la conversación general (solo mensajes sueltos), y la respuesta cuenta como no leída
+  ✓ una pauta sin minutos ni km no entra
+  ✓ duplicar la semana copia la pauta de cardio
+  ✓ Ana ve la pauta en su sesión
+  ✓ pero no puede cambiarla
+  ✓ ni registrar cardio sin minutos
+  ✓ registra 32 minutos y 5,2 km al terminar
+  ✓ la gráfica de cardio suma lo de esta semana
+  ✓ en la actividad del atleta sale «carrera: 32 min, 5,2 km»
+
+Chat y diario (v0.18)
+  ✓ Ana manda una foto con texto desde el chat
+  ✓ la foto se guarda como adjunto del chat, subida a Storage
+  ✓ un vídeo «para el diario» se guarda como vídeo de técnica, con su miniatura y su duración
+  ✓ el mensaje de la foto cuenta como mensaje del chat (lo marca la base); el del vídeo del diario, como comentario de su vídeo
+  ✓ lo que el coach le ha escrito sin leer se consulta igual que antes
+  ✓ si la miniatura falla al subir, se queda sin ella; otra no se le puede poner
+  ✓ (v0.54) la miniatura que deja de estar registrada: el atleta ya no la ve, y va a la cola de Storage
+  ✓ el chat lo junta todo: los dos con su archivo, y los comentarios de sesiones con el nombre de la sesión
+  ✓ del más antiguo al más reciente
+  ✓ los adjuntos no salen entre sus vídeos y fotos (solo si se piden)
+  ✓ el diario lista sus vídeos y fotos con cuántos comentarios tienen y si el coach ha contestado
+  ✓ destaca un vídeo y le cambia el pie
+  ✓ pero no puede darlo por revisado
+  ✓ el coach ve la conversación de Ana la primera, con lo que tiene sin leer y su último mensaje
+  ✓ y la insignia de Mensajes lo cuenta
+  ✓ en Revisar, el vídeo de técnica sí está por revisar; la foto del chat, no
+  ✓ contesta desde el chat (mensaje general)
+  ✓ el espacio usado se suma por atleta (3 archivos)
+  ✓ Ana ve la respuesta; el vídeo sale una vez (en su primer mensaje)
+  ✓ (033) el coach no pone en un mensaje suyo la foto que subió Ana
+  ✓ la respuesta del coach a la foto es un mensaje del chat que la cita
+  ✓ borrar la foto del chat «desde el diario» no hace nada (ni a sus mensajes)
+  ✓ Ana la elimina para todos: su archivo, a la cola (Storage no le deja borrar lo que ya no tiene fila)
+  ✓ y ya no la ve
+  ✓ su mensaje queda eliminado; la respuesta del coach se queda (sin la foto)
+  ✓ el coach aún la tiene en Storage, hasta que vacía la cola
+  ✓ al abrir la app, la cola se vacía: fuera de Storage
+  ✓ y no queda nada
+  ✓ (un atleta no vacía la cola)
+  ✓ una foto sin texto lleva «Foto» como texto
+  ✓ elimina su mensaje con la foto, y la foto se va con él
+  ✓ pero no puede eliminar los del coach
+  ✓ el coach elimina una foto suya: fuera de Storage al momento
+  ✓ si Storage falla, queda en la cola (y la app lo avisa)
+  ✓ y se reintenta al vaciarla
+
+Foto de perfil y nombre (v0.19)
+  ✓ Ana guarda su foto de perfil
+  ✓ la app no manda una foto que la base rechazaría
+  ✓ su coach aún no tiene foto: el chat enseña el lobo
+  ✓ el coach cambia su nombre (el que ven los atletas); vacío, no
+  ✓ la lista de atletas trae la foto de Ana (y nada en los que no tienen)
+  ✓ y el panel también
+  ✓ y su ficha
+  ✓ Ana ve la foto de su coach
+  ✓ y puede quitar la suya
+
+Registro de errores (v0.21)
+  ✓ un error de Ana le llega al coach con su nombre y la pantalla
+  ✓ y los puede borrar
+
+Control de cobros (v0.24)
+  ✓ el coach guarda lo acordado y apunta cobros (un pendiente no lleva fecha de pago)
+  ✓ «Marcar pagado hoy» con su método
+  ✓ si cambias el precio, lo ya apuntado no cambia
+  ✓ en el panel de atletas, cómo va cada uno con los pagos
+  ✓ en Cuenta, todos de un vistazo (Ana, pagado hasta el 2027-02-02)
+  ✓ van en la copia completa, pero no en la descarga de un atleta (es la que se le da a él)
+  ✓ Ana no los ve: ni en la app ni en su descarga de datos
+  ✓ ni puede apuntarse un pago
+  ✓ solo ve cómo va (v0.25): pagado hasta 2027-02-02, al_dia
+  ✓ el coach borra un cobro apuntado por error
+
+Preparar el mes de golpe (v0.23)
+  ✓ tres semanas nuevas, en borrador
+  ✓ cada una sale de la anterior y la última es de descarga (60 → 62.5 → 65 → 57.5 kg)
+  ✓ una semana vacía que ya era de descarga se rellena como descarga y en borrador (57.5 → 52.5 kg)
+
+Servicio y nivel (v0.22)
+  ✓ al darlo de alta, el coach elige su nivel y que solo le lleva el entrenamiento
+  ✓ sin elegir nada, como siempre: con nutrición y sin nivel
+  ✓ a quien no le lleva la nutrición, el panel no le avisa de nada de nutrición
+  ✓ y en «lo que le pide la app» sabe que no se la lleva (el plan sigue guardado)
+  ✓ Ana lee su ficha (la app oculta su nutrición)
+  ✓ y en «Tu día» no aparece la nutrición
+  ✓ y no puede cambiarse ni el servicio ni el nivel
+
+Recetas, recetario y menú; solo nutrición (v0.26)
+  ✓ el coach crea una receta pegando los ingredientes como texto (uno por línea)
+  ✓ sin nombre no se guarda
+  ✓ asignarla otra vez en una toma donde ya la tiene no la toca (ni su factor ni tu nota)
+  ✓ su biblioteca de recetas, sin la foto grande, con a cuántos atletas se la ha puesto
+  ✓ en su recetario por toma (sin duplicar); el factor se cambia en la asignación
+  ✓ sin elegir sus comidas, las cuatro de siempre
+  ✓ Ana ve su recetario con las recetas
+  ✓ elige que hace tres comidas al día
+  ✓ añade el porridge al lunes: con sus kcal ya con su factor (505 × 1,5)
+  ✓ una receta que no está en su recetario no entra en su menú
+  ✓ su menú de la semana
+  ✓ cambiar las raciones recalcula sus kcal
+  ✓ repite el menú la semana siguiente (sin marcar como comido)
+  ✓ copiarla dos veces no duplica nada
+  ✓ y la vacía
+  ✓ si su coach le ha quitado una receta, la semana se copia igual (esa, como texto)
+  ✓ «Tu día» del lunes le recuerda su menú
+  ✓ no puede cambiarse el factor
+  ✓ en Revisar le sale la receta que Ana pide cambiar, con su nota
+  ✓ y en el panel
+  ✓ la da por resuelta (su favorita sigue)
+  ✓ su descarga de datos lleva su menú, su recetario (con las recetas) y sus comidas
+  ✓ y la copia completa, todo
+  ✓ duplicar una receta (para cambiarle algo a alguien sin tocar la original)
+  ✓ el coach marca la merienda como opcional y pone el curry también para los días sin merienda (×1,25), una sola vez
+  ✓ Ana marca el domingo sin merienda (dos veces no duplica)
+  ✓ al guardar sus comidas, la opcional se queda como la puso su coach
+  ✓ copiar la semana copia también sus días sin merienda
+  ✓ y vaciarla los quita
+  ✓ y lo desmarca
+  ✓ da de alta a quien solo le lleva la nutrición
+  ✓ y no se puede quedar sin nada
+  ✓ en el panel, sin avisos de entrenamiento
+
+Coach: verificación en dos pasos
+  ✓ activa la verificación con su app y la base pasa a exigirla
+  ✓ al volver a entrar, la app sabe que falta el segundo paso
+  ✓ y sin él la base de datos no le da nada
+  ✓ con solo la contraseña no puede dejar de exigirla
+  ✓ un código erróneo no vale
+  ✓ con el código, vuelve a ver a sus atletas
+  ✓ si la desactiva (quitando el último dispositivo con el segundo paso hecho), vuelve a entrar solo con la contraseña
+
+Coach: borrar un atleta con sus archivos
+  ✓ un archivo que la atleta borró solo de la tabla sigue en su carpeta
+  ✓ (v0.54) y en la cola de Storage: el atleta ya no lo ve ni lo borra
+  ✓ antes de la copia, Ana tiene dos tareas (una hecha)
+  ✓ el borrado completo vacía su carpeta de Storage, también lo que no estaba registrado
+  ✓ y su ficha con todo lo demás
+
+Recuperar una atleta borrada desde la copia completa (v0.23)
+  ✓ la página lee la copia y ofrece a sus atletas
+  ✓ el SQL va en una transacción (3 series, 2 bloques, 15 mensajes)
+  ✓ vuelve todo lo suyo, tabla a tabla, tal y como estaba
+  ✓ sin mandar notificaciones de cosas antiguas
+  ✓ y con los disparadores de la app activos de nuevo
+  ✓ con su cuenta: Ana puede volver a entrar
+  ✓ y ve su historial
+  ✓ repetirlo no duplica nada
+  ✓ con una semana vuelta a crear, recupera lo demás (sus pesos) sin fallar y lo dice: 287 de 293 filas
+  ✓ y no mete series sueltas de la semana que ya no está
+  ✓ solo acepta la copia completa del coach (la descarga de un atleta, no)
+
+Borrar semanas de un bloque (v0.27.7)
+  ✓ al borrar la semana 1, las demás suben un puesto y una semana antes
+  ✓ borrando las 3 primeras, la que queda es la semana 1 y empieza con el bloque (antes seguía siendo la 4)
+  ✓ «Renumerar desde la 1» arregla un bloque que se quedó con la semana 4 sola
+  ✓ y la siguiente que se añade es la 2
+
+La última vez de cada ejercicio, para el editor (v0.27.8)
+  ✓ excluye las sesiones que se le pasan (las de la semana que se mira) y lo registrado a partir de una fecha
+
+Pauta serie a serie (v0.28)
+  ✓ el coach guarda cada serie y el resumen de la pauta sale de ella
+  ✓ lo que no vale no se guarda (y lo dice)
+  ✓ «Preparar las siguientes» sube cada serie a su manera
+  ✓ y se puede volver a series iguales
+Variantes de material (v0.30)
+  ✓ encuentra la variante con otro material (una vez por bloque) y propone el ejercicio de ese material; «Mancuernas/Máquina» es a elegir y no cuenta
+  ✓ la cambia en todas las semanas del bloque por el ejercicio que cuadra y sin la variante; lo demás no lo toca
+  ✓ y deja de salir
+  ✓ si la variante dice algo más que el material, se queda
+  ✓ «Quitar la variante» deja el ejercicio y quita la variante
+  ✓ un bloque cerrado no se toca ni sale en la lista
+Subir sin cobertura y reintentar (v0.33)
+  ✓ sin cobertura, el registro se queda (con su ruta) para el siguiente intento
+  ✓ al reintentar con la misma ruta no se duplica, y conserva el día en que se grabó
+  ✓ si el servidor lo rechaza (no es la cobertura), el registro se borra
+  ✓ descartar un envío pendiente borra su registro
+Modo atleta del coach (v0.37)
+  ✓ el coach no tiene ficha de atleta hasta que la crea
+  ✓ el coach crea su ficha vinculada a su cuenta, sin nutrición
+  ✓ crearla otra vez devuelve la misma
+  ✓ miAtleta() devuelve su ficha
+  ✓ su ficha no sale en la lista de atletas
+  ✓ ni en cobros
+  ✓ se programa un bloque como a cualquiera
+  ✓ y lo ve como su programa
+  ✓ al crear su ficha quedan sus consentimientos (una vez)
+  ✓ y se guarda cómo llega a su sesión (sueño, energía, molestias)
+Peso a diario o una vez a la semana (v0.40, migración 026)
+  ✓ de entrada, el peso se pide a diario
+  ✓ a diario, «Tu peso» sale en «Tu día»
+  ✓ el coach lo pasa a una vez a la semana
+  ✓ y entonces no sale en «Tu día» (se lo pide el check-in)
+  ✓ solo a diario o una vez a la semana
+
+La comunidad del equipo (v0.43, migración 027)
+  ✓ sin la migración 027, la comunidad no existe (la pestaña no sale) y no falla
+  ✓ con ella, cerrada de entrada
+  ✓ el coach la abre
+  ✓ el coach publica un aviso fijado
+  ✓ un reto con las fechas en orden
+  ✓ sin entrar, Luis no ve nada (ni nombres)
+  ✓ Ana aún no ha entrado
+  ✓ el nombre, de 2 a 40 letras
+  ✓ Ana entra con su nombre, el texto que aceptó y las normas leídas (v0.44)
+  ✓ sin las normas vigentes le faltan por leer; sin la migración 028 (sin columna), no
+  ✓ sin la migración 028, se entra como en la v0.43 (la función aún no recibe las normas)
+  ✓ ve arriba el aviso del coach, con su nombre
+  ✓ publica con una foto (en su carpeta del bucket «comunidad»)
+  ✓ algo que decir o una foto
+  ✓ Luis ve lo de Ana, con su nombre y su foto (enlace de 5 minutos)
+  ✓ del muro, la app no pide la ficha ni la sesión de nadie
+  ✓ el aviso fijado arriba y luego lo más nuevo
+  ✓ reacciona y cambia de reacción
+  ✓ comentarios de hasta 1000 letras
+  ✓ Ana ve quién ha reaccionado (y cómo) y cuántos comentarios tiene
+  ✓ y el comentario de Luis
+  ✓ comparte con el equipo una sesión terminada, sin los kilos (la tarjeta la hace la base)
+  ✓ y una sesión solo se comparte una vez
+  ✓ la vista previa pone los mismos récords que la base (ninguno)
+  ✓ el coach lo ve en Revisar: qué, de quién y quién avisa
+  ✓ lo oculta y lo da por resuelto
+  ✓ el progreso del reto: solo nombre, foto y recuentos
+  ✓ Ana ya no ve el comentario oculto
+  ✓ el ranking de la semana, solo recuentos (Ana L. 1/2)
+  ✓ Ana elige no salir en el ranking
+  ✓ y Luis ya no la ve ni en el ranking ni en el reto
+  ✓ Ana sale (y deja de ver el muro)
+  ✓ para Luis desaparece lo de Ana, también su foto
+  ✓ al volver, lo suyo vuelve a verse
+  ✓ saliendo con «borrar», se borra lo suyo y su foto de Storage
+  ✓ también para el coach
+  ✓ la copia completa lleva la comunidad
+  ✓ si el autor borra lo avisado, el coach lo sigue viendo en Revisar («borrado por su autor»)
+  ✓ y lo da por resuelto
+  ✓ «Descargar mis datos» lleva todo lo suyo de la comunidad, también lo oculto y tras salir
+  ✓ el coach saca a Luis: no puede volver a entrar
+  ✓ readmitido, vuelve a entrar él
+  ✓ el coach ve quién ha entrado
+  ✓ cerrada, nadie ve el muro
+  ✓ y un atleta no la abre
+
+Las mejoras de la comunidad (v0.47, migración 029)
+  ✓ sin la migración 029, entrar con lo que se comparte ahora dice que falta
+  ✓ Ana vuelve aceptando el texto nuevo (con el de antes, estaría fuera)
+  ✓ una encuesta, con 2 a 4 opciones distintas y el cierre en el futuro
+  ✓ el coach publica una encuesta (las opciones vacías no van) y la fija arriba
+  ✓ un atleta publica una encuesta (053), sin fijarla, y solo una al día
+  ✓ Ana vota, cambia su voto y no vota una opción que no existe
+  ✓ en el muro, los resultados: cuántos, qué %, mi voto y quién ha votado
+  ✓ publica con menciones (sin repetir y sin él mismo, lo deja la base)
+  ✓ el muro trae el nombre de cada mencionado
+  ✓ y los comentarios, también
+  ✓ a quien mencionan le avisa la base (sin el texto)
+  ✓ «Avisos»: avisos y encuestas del coach (aviso,encuesta)
+  ✓ «Lo mío»: solo lo suyo
+  ✓ «Entrenos» y «Logros»
+  ✓ las novedades: lo publicado por los demás desde su última visita (no lo suyo)
+  ✓ individual, hasta 100 sesiones
+  ✓ de equipo, hasta 5000
+  ✓ el reto de equipo trae el total de todos (2) y si lo ha conseguido
+  ✓ los logros por celebrar: los conseguidos sin compartir
+  ✓ un logro se comparte una vez
+  ✓ compartido, ya no se celebra
+  ✓ y sale en el muro, en «Logros»
+  ✓ el resumen de la semana ({"sesiones":2,"semana_completa":0,"miembros":2,"records":0,"retos":4})
+  ✓ las rachas de cada uno (solo desde 1: sin racha no sale nadie)
+  ✓ el perfil de Luis, con sus últimas publicaciones
+  ✓ le manda ánimo (una vez por semana)
+  ✓ a ella misma no
+  ✓ Luis ve quién le ha animado esta semana
+  ✓ el perfil del coach
+  ✓ «Descargar mis datos» lleva sus votos y sus ánimos
+  ✓ la del coach para Luis, también (de los ánimos recibidos, solo cuándo)
+  ✓ la copia completa lleva los votos y los ánimos
+
+Lo que encontró la revisión de seguridad de la 029 (capa de datos)
+  ✓ una sesión fechada en el futuro no se guarda, y lo dice
+  ✓ una fecha pasada, sí
+  ✓ el miembro trae entrado_en (desde la última vez que entró)
+  ✓ votar o cambiar el voto, 30 veces al día como mucho (30)
+  ✓ con la comunidad cerrada, el coach no anima
+  ✓ la descarga que saca el coach no lleva identificadores de otros atletas (ni a quién animó ni a quién mencionó)
+
+Tareas, mensajes programados, tu bloque, tu mes y el negocio (v0.48, migración 030)
+  ✓ sin la migración 030, poner una tarea dice que falta
+  ✓ el coach pone tareas (limpias)
+  ✓ una de vídeo, con su ejercicio
+  ✓ y guarda plantillas
+  ✓ «Tu día» trae la de hoy y no la de pasado mañana
+  ✓ la de otro día no se puede hacer aún
+  ✓ una respuesta larguísima, no
+  ✓ hecha, sale como hecha
+  ✓ el atleta no ve las plantillas ni borra sus tareas
+  ✓ el coach la tiene en Revisar, con su respuesta
+  ✓ revisada, sale de Revisar
+  ✓ sus tareas van en la descarga de sus datos
+  ✓ programar: ni en el pasado, ni a más de 90 días, ni vacío
+  ✓ el coach lo ve en el chat como programado
+  ✓ en la lista de conversaciones no es el último mensaje (se cuenta aparte)
+  ✓ cambia el texto y la hora antes de que salga
+  ✓ Ana no lo ve ni cuenta como sin leer
+  ✓ ni sale en su descarga
+  ✓ tampoco en la que saca el coach para ella
+  ✓ «Enviar ya»: sale en ese momento
+  ✓ ya salido, no se cambia
+  ✓ un aviso programado; el coach lo ve como programado
+  ✓ Ana no lo ve antes de su hora (aunque su móvil vaya adelantado)
+  ✓ quitarle la hora lo publica ya
+  ✓ tu bloque entero: las semanas por publicar salen, sin nada dentro
+  ✓ el resumen de un mes, con sus sesiones y récords
+  ✓ sin consentimiento de salud, sin hábitos ni nutrición
+  ✓ y los últimos meses (los que tienen algo)
+  ✓ «Lo que te dijo tu coach»: lo que nombra el ejercicio (no lo de otro, ni lo programado)
+  ✓ sin repetir lo de la propia sesión
+  ✓ compara dos check-ins (en orden)
+  ✓ el panel de negocio: 12 meses, con la baja de Luis en este mes (la base apunta el día)
+  ✓ un atleta no saca nada del negocio
+
+El chat como WhatsApp (v0.54, migración 032)
+  ✓ responder citando: el mensaje lleva su cita
+  ✓ citar uno de otra conversación, no (lo dice la base)
+  ✓ reaccionar y cambiar la reacción
+  ✓ la conversación trae las reacciones (una por persona)
+  ✓ tocar la misma la quita
+  ✓ solo emojis (ni texto ni espacios)
+  ✓ destacar (dos veces no falla) y la lista de destacados
+  ✓ editar lo propio: «Editado»
+  ✓ no lo del coach, ni en blanco
+  ✓ eliminar para todos
+  ✓ queda «Se eliminó este mensaje», sin cita ni reacciones
+  ✓ la foto, subida
+  ✓ al eliminarla para todos, la foto se va de la base
+  ✓ y su ruta queda en la cola de Storage
+  ✓ el barrido del coach la quita de Storage y de la cola
+  ✓ y su mensaje queda como eliminado
+  ✓ marca su última conexión
+  ✓ y la lee
+  ✓ el coach ve la última conexión de Ana
+  ✓ (Luis aún no ha entrado: nada)
+  ✓ Ana ve la del coach
+  ✓ la oculta: deja de ver la del coach
+  ✓ y el coach la de Ana
+  ✓ fijar y archivar (la lista trae el estado de cada una)
+  ✓ Ana no ve el estado de las conversaciones
+  ✓ su mensaje nuevo la saca de archivadas
+  ✓ «Marcar como no leído»
+  ✓ buscar en los mensajes (sin mayúsculas; 2 letras como mínimo)
+  ✓ lo sin leer se cuenta (lo eliminado, no)
+  ✓ un atleta no busca en los mensajes de nadie
+  ✓ al programado no se reacciona, ni se destaca, ni se cita antes de que salga
+  ✓ el coach cancela un programado (eliminar = cancelar el envío)
+
+El chat, aún más como WhatsApp (v0.55, migración 033)
+  ✓ la app sabe que la base tiene la 033
+  ✓ sin la 033, un mensaje con el id del móvil sale igual (sin él)
+  ✓ fijar dice que falta la 033 (y leer lo fijado o silenciado, nada)
+  ✓ las listas de difusión, también
+  ✓ y la conversación se lee como siempre
+  ✓ reenviar el mismo mensaje (sin respuesta la primera vez) no lo duplica: devuelve el que ya está
+  ✓ la app de Ana descarga lo del coach: entregado (✓✓ gris para él)
+  ✓ Ana manda un PDF: documento del chat, con su nombre saneado aparte y la ruta generada (nunca sale del nombre)
+  ✓ en el chat, un documento; en su diario, no
+  ✓ y lo abre con su enlace firmado
+  ✓ Luis no
+  ✓ el coach fija un mensaje
+  ✓ Ana lo ve, pero ni fija ni desfija
+  ✓ Ana silencia su chat 8 horas
+  ✓ el coach no lo ve
+  ✓ y lo vuelve a activar
+  ✓ el coach crea una lista con Ana y Luis
+  ✓ sin repetir el nombre
+  ✓ difunde un mensaje: a cada uno en su chat
+  ✓ Luis, de baja, se salta (y se dice)
+  ✓ con foto: se sube una vez y cada uno recibe su copia, en su carpeta
+  ✓ Luis ve su copia; la de Ana, no
+  ✓ Luis no ve las listas ni difunde
+  ✓ el coach reenvía un mensaje suyo a Luis
+  ✓ y uno con foto (con su copia)
+  ✓ a Luis le llegan con «Reenviado» (la foto, su copia)
+  ✓ Luis no reenvía
+  ✓ el coach no reenvía lo de un atleta (son datos de salud de otra persona)
+  ✓ (revisión) reenviar: la base lo crea, pero la respuesta se pierde
+  ✓ (revisión) sin cobertura no se retira la copia: el mensaje que ya le llegó a Luis sigue con su foto (no «Se eliminó»)
+  ✓ (revisión) el reintento, con los mismos ids, no lo duplica (y dice que ya está)
+  ✓ (revisión) y no deja copias sueltas
+  ✓ (revisión) un rechazo de la base…
+  ✓ (revisión) …retira la copia que no lleva mensaje
+  ✓ (revisión) difundir: se pierde la respuesta
+  ✓ (revisión) el reintento no la repite y los mensajes siguen con su foto
+  ✓ (revisión) sin copias sueltas
+  ✓ (revisión) difundir rechazada…
+  ✓ (revisión) …retira lo subido
+  ✓ (revisión) un nombre que la base rechaza no dice «falta la migración 033» (new row for relation "listas_difusion" violates check constr)
+  ✓ (revisión) un nombre solo con invisibles no vale
+  ✓ (y sin la tabla, sí lo dice)
+  ✓ el atleta tiene el nombre de su coach para «Info del contacto»
+
+v0.56: notas de voz, encuestas, «escuchado» y reacciones a elegir (migración 034)
+  ✓ la app sabe que la base tiene la 034
+  ✓ sin la 034, una nota de voz dice que falta la migración (y no sube nada)
+  ✓ las encuestas, también
+  ✓ una reacción nueva, también (las seis de siempre, sí)
+  ✓ y la conversación se lee como siempre
+  ✓ Ana manda una nota de voz: audio/webm (sin parámetros), ruta audio-…, 42 s, su onda y «Nota de voz» (sin pie)
+  ✓ la del iPhone (audio/mp4), .m4a
+  ✓ (081) la app sabe que en esta base una nota de voz puede durar dos minutos
+  ✓ una nota de 1:58 se guarda entera, y nunca más de 2:00
+  ✓ sin la 081, el minuto de siempre
+  ✓ y no manda más de lo que esa base acepta (60 s)
+  ✓ si la pregunta falla por la red, el minuto ahora y se vuelve a preguntar después
+  ✓ más de 3 MB o un formato que no es de los de grabar, no
+  ✓ en el chat, una nota de voz (con su onda para dibujarla)
+  ✓ el coach la escucha: escuchada (el micro azul para Ana)
+  ✓ una que no es para él (o no existe), nada (sin error en la pantalla)
+  ✓ el coach reenvía su nota de voz a Luis (su copia, con su duración y su onda)
+  ✓ (revisión) cada ruta, a su bucket: las notas de voz, a «voz»
+  ✓ (revisión) la nota de Ana y la copia para Luis están en «voz» (no en «archivos»)
+  ✓ (revisión) y su enlace firmado sale de «voz»
+  ✓ (la del coach, también en «voz»)
+  ✓ (revisión) eliminada para todos (el coach), se borra de «voz» (y sale de la cola)
+  ✓ la de Ana, no
+  ✓ con «en línea» apagado, escucharla no se apunta
+  ✓ y con él encendido, sí
+  ✓ el coach manda una encuesta (las opciones vacías no cuentan); repetida con el mismo envío, no se duplica
+  ✓ sin dos opciones o sin pregunta, no
+  ✓ Ana la ve en su chat (sin votar)
+  ✓ vota «Jueves» y se ve su voto
+  ✓ el mensaje de una encuesta no se edita
+  ✓ el coach ve qué ha votado
+  ✓ (revisión) una encuesta no se reenvía (lo dice la base)
+  ✓ Luis ni la ve ni vota
+  ✓ una encuesta a una lista: a cada uno, la suya
+  ✓ cualquier emoji (también con tono de piel); texto, no
+  ✓ ir a una fecha: cuántos mensajes hay desde ese día
+  ✓ Ana aceptó la política al activar su cuenta: ya consta como vista la actual
+  ✓ sin nada guardado, no ha visto ninguna
+  ✓ sin la 034: se guarda en este móvil (por cuenta)
+  ✓ y ya no vuelve a salir en este móvil
+  ✓ con la base, cuenta lo del móvil
+  ✓ (y se pasa a la base: en sus otros móviles tampoco sale)
+  ✓ en otro móvil (sin nada guardado), la base dice que ya la vio
+  ✓ una versión «del futuro» o sin formato no se guarda (ni en la base ni en el móvil)
+  ✓ Luis tiene la suya (la marca al cerrar el aviso) y no ve la de Ana
+  ✓ el coach ve en la ficha qué versión ha visto Ana
+
+v0.57: los vídeos de técnica (migración 035)
+  ✓ la app sabe que la base tiene la 035
+  ✓ Ana envía un vídeo con su serie y otro que lo repite
+  ✓ el diario lo trae con su serie («62,5 kg × 5 @8,5») y «Enviado»
+  ✓ si lo abre ella, no cuenta como visto
+  ✓ ni se corrige ni toca las listas del coach
+  ✓ en la bandeja del coach, con su ejercicio y su serie
+  ✓ el coach lo abre: «Visto» (el día)
+  ✓ una nota fuera de 1 a 5, un tempo fuera del vídeo o unos puntos mal formados no se guardan
+  ✓ la corrección: nota, el punto marcado (con su momento) y el tempo
+  ✓ (revisión) abrir otra vez el vídeo no toca la corrección
+  ✓ la lista del coach para ese ejercicio (sin repetidos)
+  ✓ el coach graba su voz sobre el vídeo (una nota de voz en el bucket «voz», desde el 0:01,2)
+  ✓ grabarla otra vez cambia la de antes (que se borra)
+  ✓ una voz de más de 3 MB, o que no es audio, no
+  ✓ el fotograma va al chat de Ana como una foto del coach (con el vídeo del que sale)
+  ✓ (revisión) el fotograma no se puede reenviar a otro atleta
+  ✓ Ana ve «Corregido», la corrección y puede oír la voz
+  ✓ (revisión) Ana ve el día de «Visto» y de «Corregido», nunca la hora (ni lee la tabla con las horas)
+  ✓ (revisión) y su copia de datos lleva la corrección de sus vídeos, con días
+  ✓ no ve las listas del coach ni le quita la voz (la base no le deja: no cambia nada)
+  ✓ «Mi técnica»: sus vídeos de ese ejercicio y su nota
+  ✓ el original, sus repeticiones y el vídeo de un aviso, con todo
+  ✓ Luis no ve nada de eso
+  ✓ lo que se borraría, con de quién es y cuánto ocupa
+  ✓ (revisión) y lo que se borra al confirmar (los que enseña la lista, como mucho 300)
+  ✓ (revisión) la conversación protege al menos 7 días
+  ✓ se borra y la app del coach vacía la cola: el archivo sale de Storage
+  ✓ lo que ocupa todo (para el aviso del panel)
+  ✓ sin la 035, la app lo sabe y no falla al leer
+  ✓ corregir dice «Disponible tras la migración 035»
+  ✓ y un vídeo con su serie se envía igual, sin ella
+  ✓ se corta a media subida: queda la dirección de la subida y lo ya subido (el primer trozo de 6 MB)
+  ✓ con esa dirección sigue por donde iba: no vuelve a subir lo que ya estaba (13 MB en total)
+  ✓ si la dirección ya no vale (caducó), empieza otra subida
+  ✓ (revisión) una dirección de subida de otro servidor no se usa: se empieza otra subida
+  ✓ (revisión) solo valen las direcciones de este servidor de subidas («endpoint/…», sin «..» ni otro servidor)
+
+v0.58: el análisis automático de los vídeos (migración 036)
+  ✓ Ana no guarda el análisis de su vídeo (lo hace en su móvil, sin guardarlo)
+  ✓ la app sabe que la base tiene la 036
+  ✓ uno mal formado, que se sale del vídeo o con los puntos del cuerpo en crudo, no se guarda
+  ✓ el coach lo guarda en la corrección (y cuenta como corregido)
+  ✓ Ana lo ve en su vídeo corregido (la trayectoria, las repeticiones y la pose)
+  ✓ «Mi técnica» tiene su velocidad para la gráfica
+  ✓ y su copia de datos lo lleva
+  ✓ Luis no lo ve
+  ✓ el coach lo quita
+  ✓ sin la 036, la app lo sabe: guardar dice «Disponible tras la migración 036» y la corrección se lee igual
+  ✓ (revisión) sin conexión, la 036 queda «no se sabe» (no «está»), se vuelve a mirar cada vez y guardar enseña el error de verdad
+  ✓ (revisión) y con la red de vuelta, se sabe y se guarda
+
+v0.59: los vídeos de técnica, tanda A (migración 037)
+  ✓ la app sabe que la base tiene la 037
+  ✓ Ana envía un vídeo con su valoración (RPE, lo que nota y una molestia)
+  ✓ sin decir que tiene consentimiento de salud, la app no manda la molestia
+  ✓ y la lee
+  ✓ Ana no fija recordatorios ni guarda frases
+  ✓ en la bandeja del coach, cada vídeo con lo que nota el atleta
+  ✓ el coach no la cambia
+  ✓ 14. se propone fijar lo marcado a corregir del último vídeo corregido, con su momento
+  ✓ el coach los fija (como mucho 3 activos)
+  ✓ un texto largo se corta en 140 (con «…»); lo ya fijado no se vuelve a proponer
+  ✓ sin frases guardadas, ninguna en la base (las sugeridas son de la app)
+  ✓ el coach guarda las sugeridas de su ejercicio (dos veces, sin repetirlas)
+  ✓ las del ejercicio y luego las de todos (con su dibujo); un dibujo mal formado, no
+  ✓ las cambia y las borra
+  ✓ el coach sube su vídeo modelo (y su miniatura) a modelos/<ejercicio>/
+  ✓ solo un vídeo
+  ✓ 15. el coach guarda sus marcas de repetición (en orden y dentro del vídeo)
+  ✓ 18. los tiempos de la cola (mediana 0 h, p90 0 h, 4 esta semana, 3 esperando)
+  ✓ Ana ve sus 2 recordatorios activos (sin horas), con el vídeo corregido
+  ✓ ve el vídeo modelo de su coach (y lo abre con su enlace)
+  ✓ 7. «Comparar con tu mejor»: el de mejor nota de ese ejercicio
+  ✓ las marcas a mano y las frases son del coach
+  ✓ su copia de datos lleva su valoración y sus recordatorios
+  ✓ Luis no ve nada de Ana (el vídeo modelo, sí: es del coach)
+  ✓ la copia completa del coach lleva las cuatro tablas nuevas
+  ✓ borrar un vídeo modelo lo saca de Storage (por la cola)
+  ✓ sin la 037, la app lo sabe: fijar dice «Disponible tras la migración 037», leer no falla y la corrección se lee igual
+  ✓ y un vídeo con valoración sale igual (avisa de que la valoración no se ha guardado)
+  ✓ (v0.73) la vigente: 2026-12.12 con la 037, la 043, la 044 y la 045 (la misma detección); sin la 037, 2026-12
+  ✓ sin la 037: quien no ha visto la 2026-12 la ve y, al cerrarla, la base guarda 2026-12 (lo que admite)
+  ✓ y no vuelve a salir (tampoco en otro móvil)
+  ✓ (la base de la 034 no admite «2026-12.1»: por eso no se manda)
+  ✓ si este móvil ya vio la 2026-12.1, a una base sin la 037 no le manda nada que no admita
+  ✓ con la 037, quien vio la 2026-12 ve el aviso con solo lo nuevo (lo de la 2026-12.1 a la 2026-12.52)
+  ✓ al cerrarlo, la base guarda la 2026-12.52 (con la 043, revisiones de dos cifras; con la 045, la .14 desde la v0.104)
+  ✓ y ya no vuelve a salir (en ningún móvil)
+  ✓ nunca hacia atrás (la base, comparando por partes: ni a la 2026-12.9 ni a la 2026-12)
+  ✓ el coach lo ve en la ficha
+
+v0.60: respuestas en vídeo, dos ángulos y cámara lenta (migración 038)
+  ✓ la app sabe que la base tiene la 038
+  ✓ (11 y 9) Ana envía un vídeo grabado a 120 fps y otro como su otro ángulo (al enviarlo)
+  ✓ la pareja de cada uno (de los dos lados); los ya enlazados no se proponen para otro
+  ✓ ni se enlaza en cadena
+  ✓ (2) Ana responde en el hilo de su vídeo con un vídeo de 12 s (WebM)
+  ✓ de un minuto como mucho, MP4 o WebM y con algo dentro
+  ✓ (1) el coach manda su revisión grabada (2:30): en el hilo, cada respuesta con su vídeo (archivos del chat de siempre)
+  ✓ y van en el hilo del vídeo (no como mensajes sueltos del chat)
+  ✓ (9) el coach guarda el desfase (2 fotogramas) con la corrección, sin contar como corregido
+  ✓ con su otro ángulo, no con otro
+  ✓ Ana lo lee (sin poder cambiarlo)
+  ✓ Ana los desenlaza (desde cualquiera de los dos)
+  ✓ sin la 038, la app lo sabe: responder con vídeo y enlazar dicen «Disponible tras la migración 038», el vídeo sale igual (sin ritmo ni pareja) y la corrección se lee igual
+  ✓ Ana elimina su respuesta en vídeo: su vídeo se va con ella
+  ✓ (L4) si su otro ángulo se ha borrado antes del reintento, el vídeo sale sin el enlace (y la app lo dice)
+  ✓ (H1) borrar a un atleta con una respuesta en vídeo: se borra la fila y después sus archivos de Storage (la cola, vacía)
+
+v0.61: revisar la sesión, el perfil carga–velocidad y el informe del mes (migración 039)
+  ✓ la app sabe que la base tiene la 039
+  ✓ (5) la bandeja trae la sesión de cada vídeo y su orden en ella: los dos de «Pierna» van juntos, en el orden de la sesión
+  ✓ con las series de la sesión (cada ejercicio con lo que hizo) y sin resumen aún
+  ✓ un resumen vacío no sale
+  ✓ (M2) un mensaje del coach que empieza igual no cuenta como resumen
+  ✓ el resumen va al hilo de esa sesión, marcado por la base
+  ✓ y no se manda dos veces (tampoco saltándose la app: lo impide la base)
+  ✓ un solo aviso para toda la sesión, sin el texto
+  ✓ Ana lo ve en su chat, con la sesión de contexto
+  ✓ Ana no puede cambiar la velocidad mínima
+  ✓ el coach pone 0,32 m/s a la sentadilla (y no algo fuera de rango ni con 4 decimales)
+  ✓ la cambia (una por ejercicio)
+  ✓ Ana la lee para sus ejercicios (la del press, la de serie: sin fila)
+  ✓ y lo que hace falta para su perfil (la velocidad mínima y sus series, para el 1RM por repeticiones)
+  ✓ y vuelve a la de serie
+  ✓ (17) el informe de diciembre de 2026 (12 vídeos)
+  ✓ un mes que no existe, no
+  ✓ aún no se lo ha mandado
+  ✓ se lo manda: un mensaje del chat de siempre (una vez por mes)
+  ✓ con un aviso al chat, sin el texto
+  ✓ Ana lo ve como la tarjeta del informe y lo abre: el mismo informe que el coach
+  ✓ sin la 039, la app lo sabe y usa la de serie
+  ✓ y cambiarla dice «Disponible tras la migración 039» (revisar la sesión y el informe funcionan igual)
+
+v0.58.1: el historial del chat por páginas, para el atleta como para el coach
+  ✓ (v0.58.1) la primera página: 400 para los dos (el atleta, sin el programado; lo último que ve, la difusión de hoy)
+  ✓ (v0.58.1) la página anterior (600): el atleta recibe 200 más antiguos, encima de lo que ya tenía, como el coach
+  ✓ (v0.58.1) y la última: hasta el primer mensaje de todos (652 para el atleta, 653 con el programado para el coach)
+  ✓ (v0.58.1) «ir a una fecha» cuenta lo que ve el atleta (sin el programado)
+
+v0.67: «Revisión semanal»
+  ✓ la semana del lunes de hoy, con la 040: cada atleta con sus sesiones, mensajes sin leer, vídeos sin revisar y la revisión sin marcar
+  ✓ marcarla y la nota se guardan por separado (la nota no desmarca la casilla), sin espacios de más
+  ✓ el lunes siguiente empieza sin marcar, con la nota de la semana pasada a la vista
+  ✓ una nota de más de 500 caracteres se rechaza con un aviso claro
+  ✓ (082) la app sabe que está la 082; cada fila trae su estado, lo escrito y el cobro
+  ✓ un atleta se queda «esperando su respuesta»
+  ✓ un estado que no existe, no; y se puede quitar
+  ✓ sin ajustes guardados, nada
+  ✓ los ajustes de la revisión se guardan limpios (frases sin repetir, solo identificadores)
+  ✓ una sola fila por coach: la segunda vez se cambia la misma
+  ✓ sin la 082: la revisión funciona igual, los ajustes se quedan en el aparato y «a medias» avisa de qué falta
+  ✓ el detalle trae la comparación con la semana anterior, lo corto, sus mensajes, sus vídeos y sus fotos
+
+v0.69: la comunidad, primera tanda (041)
+  ✓ la app sabe que la base tiene la 041
+  ✓ Ana ve que Luis acaba de entrar
+  ✓ le da la bienvenida (una vez)
+  ✓ Luis ve quién le ha dado la bienvenida
+  ✓ responde al comentario de Luis y le da 💪 (con quién y si es el suyo)
+  ✓ Luis enciende «Que el equipo vea cuándo estoy entrenando»
+  ✓ «Entrenando ahora» responde (vacío si nadie está entrenando)
+  ✓ compartir una sesión terminada devuelve su publicación
+  ✓ compartir solo devuelve la publicación, y «Deshacer» la borra
+  ✓ sin la 041: los comentarios como antes, sin nuevos ni «entrenando ahora», y lo nuevo dice «Disponible tras la migración 041»
+
+v0.71: la comunidad, tercera tanda (migración 043), con la capa de datos
+  ✓ con la 043: publica una pregunta para el coach y sale en el filtro «Preguntas»
+  ✓ guardar, «Guardados» y buscar, contra la base con sus permisos
+  ✓ la política: con la 037 pero sin la 043, la 2026-12.9 (la más nueva que admite esa base); con la 043, la 044 y la 045 y la 050, la 2026-12.14
+  ✓ sin la 043: el muro como antes (sin buscar ni guardados) y varias fotos dicen «Disponible tras la migración 043»
+
+v0.72: la comunidad, cuarta tanda (migración 044), con la capa de datos
+  ✓ la app sabe que la base tiene la 044
+  ✓ el coach crea un evento con el día y la hora de Madrid (sin plazas: sin límite)
+  ✓ sin título o en el pasado, no
+  ✓ un aviso programado sale en «Programados» del coach, no en su muro
+  ✓ plantillas y el panel (4 semanas)
+  ✓ Ana ve el evento, se apunta y sale entre los que van
+  ✓ Ana no ve lo programado, ni el panel, ni las plantillas
+  ✓ con una palabra filtrada, queda retenida (su autora la ve, con «pendiente de revisión»)
+  ✓ Luis no ve lo retenido; ve que Ana va
+  ✓ el coach lo tiene en «Pendiente de revisión»
+  ✓ el coach la silencia 24 h (lo ve en su perfil y en la lista)
+  ✓ silenciada, Ana no publica (y su fila dice hasta cuándo)
+  ✓ «Publicar ya» lo programado: Ana lo ve; lo aprobado también; y es la atleta de la semana
+  ✓ sin la 044: la política sigue en la 2026-12.10, no hay eventos, panel, plantillas ni atleta de la semana, el muro como antes y programar dice «Disponible tras la migración 044»
+
+v0.73: la comunidad, quinta tanda (migración 045), con la capa de datos
+  ✓ la app sabe que la base tiene la 045
+  ✓ Ana publica un momento (una foto y una línea limpia); sin foto o con más de 140 letras, no
+  ✓ Luis lo ve en la tira de momentos, no en el muro
+  ✓ reacciona con ❤️ al momento y con 🏆 a la publicación (con quién)
+  ✓ una pegatina como comentario (con su texto); un momento no se comenta
+  ✓ el muro sabe que hay reacciones nuevas
+  ✓ el mes en el equipo (del equipo y el suyo) y los hitos
+  ✓ Ana borra su momento
+  ✓ sin la 045: la política sigue en la 2026-12.11, sin momentos, mes del equipo ni hitos, y el muro con las reacciones de siempre
+  ✓ sin la 050: la política sigue en la 2026-12.13; con todo, la vigente
+  ✓ con la 050 de antes, sin la música: la política se queda en la 2026-12.14
+  ✓ sin la 051: la política se queda en la 2026-12.15
+
+Fecha de contratación en Datos (v0.73)
+  ✓ el coach pone el día que contrató el servicio
+  ✓ ni futura, ni vacía, ni con otro formato
+
+778 correctas, 0 fallidas

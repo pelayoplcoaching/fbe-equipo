@@ -10,6 +10,27 @@ export function textoQuePeso(rir) {
   return `El primer día no lo sabe nadie. Empieza con poco, haz doce repeticiones y pregúntate cuántas más habrías podido hacer: si habrías hecho diez más, sube; si ninguna, baja. Buscas el peso con el que te sobren ${meta}.`;
 }
 
+// (3/12/2026, capítulo de técnica) Si ya entrena un ejercicio pariente, el primer peso sale de él: el press de banca con agarre
+// cerrado, un 20 % menos que el press de banca (de un 15 a un 25 %), redondeado hacia abajo a 2,5 kg. Las series: las de su
+// historial ({ ejercicio, fecha, kg, reps }); vale la más pesada del último día que hizo el pariente.
+const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const PARIENTES = [
+  { es: /^press (de )?banca (con )?agarre (cerrado|estrecho)\b/, de: /^press (de )?banca( con barra)?$/, menos: 0.2, nombre: 'press de banca' },
+];
+export const parienteDe = (nombre) => PARIENTES.find((p) => p.es.test(sinTildes(nombre))) || null;
+export function pesoDesdePariente(nombre, series = []) {
+  const par = parienteDe(nombre);
+  if (!par) return null;
+  const suyas = (series || []).filter((x) => par.de.test(sinTildes(x?.ejercicio)) && Number(x.kg) > 0 && Number(x.reps) > 0 && x.fecha);
+  if (!suyas.length) return null;
+  const dia = suyas.reduce((m, x) => (String(x.fecha) > m ? String(x.fecha) : m), '');
+  const kg = Math.max(...suyas.filter((x) => String(x.fecha) === dia).map((x) => Number(x.kg)));
+  const propuesto = Math.floor((kg * (1 - par.menos)) / 2.5) * 2.5;
+  if (!(propuesto > 0)) return null;
+  const f = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+  return { kg: propuesto, de: kg, texto: `Como ya haces ${par.nombre}, empieza con unos ${f(propuesto)} kg: un ${Math.round(par.menos * 100)} % menos que lo último que levantaste en él (${f(kg)} kg). Y ajusta con lo que te sobre.` };
+}
+
 // (43) Tras la primera serie de un ejercicio sin kilos: la regla de la guía. rpe: el que apuntó (te sobran 10 − rpe).
 // Le sobraban muchas (8 o más): que suba; ninguna: que baje. Si no, nada que decir.
 export function consejoPeso(rpe) {

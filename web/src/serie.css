@@ -32,7 +32,7 @@
   position: fixed; z-index: var(--capa-flotante); left: 50%; transform: translateX(-50%); bottom: calc(var(--esp-16) + env(safe-area-inset-bottom, 0px));
   display: inline-flex; align-items: center; gap: var(--esp-6); min-height: 44px; padding: var(--esp-4) var(--esp-14) var(--esp-4) var(--esp-12); border-radius: var(--r-pildora);
   background: var(--vidrio-flota); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); border: var(--filo-fino) solid var(--borde-flota); box-shadow: var(--sombra-flotante);
-  color: var(--sobre-flota); font-size: var(--letra-16); font-weight: 650; font-variant-numeric: tabular-nums; font-stretch: var(--ancho-marcador, 78%);
+  color: var(--sobre-flota); font-size: var(--letra-16); font-weight: 600; font-variant-numeric: tabular-nums; font-stretch: var(--ancho-marcador, 78%);
 }
 .sj-pasado:not(#n):not(#n):not(#n) svg { width: var(--ico-18); height: var(--ico-18); flex: none; opacity: .6; }
 html[data-teclado] .sj-pasado:not(#n):not(#n):not(#n) { display: none; }
@@ -84,11 +84,11 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
   display: grid; gap: var(--esp-10); padding: var(--esp-12); border-radius: var(--r-24);
   background: var(--vidrio-flota); backdrop-filter: var(--vidrio-filtro); -webkit-backdrop-filter: var(--vidrio-filtro); border: var(--filo-fino) solid var(--borde-flota); box-shadow: var(--sombra-flotante); color: var(--sobre-flota);
 }
-.sj-bloqueo-t:not(#n):not(#n):not(#n) { display: flex; align-items: center; justify-content: center; gap: var(--esp-6); margin: 0; font-size: var(--letra-13); font-weight: 650; line-height: 1.2; }
+.sj-bloqueo-t:not(#n):not(#n):not(#n) { display: flex; align-items: center; justify-content: center; gap: var(--esp-6); margin: 0; font-size: var(--letra-13); font-weight: 600; line-height: 1.2; }
 .sj-bloqueo-t:not(#n):not(#n):not(#n) svg { width: var(--ico-16); height: var(--ico-16); flex: none; }
 .sj-via:not(#n):not(#n):not(#n) { --sj-x: 0px; position: relative; display: grid; align-items: center; height: 52px; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--sobre-flota) 12%, transparent); overflow: hidden; }
 .sj-via:not(#n):not(#n):not(#n)::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--sj-x) + 52px); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--sobre-flota) 20%, transparent); pointer-events: none; }
-.sj-via-t:not(#n):not(#n):not(#n) { position: relative; padding: 0 var(--esp-16) 0 56px; text-align: center; font-size: var(--letra-14); font-weight: 560; line-height: 1.2; pointer-events: none; }
+.sj-via-t:not(#n):not(#n):not(#n) { position: relative; padding: 0 var(--esp-16) 0 56px; text-align: center; font-size: var(--letra-14); font-weight: 600; line-height: 1.2; pointer-events: none; }
 .sj-pomo:not(#n):not(#n):not(#n) {
   position: absolute; left: var(--esp-4); top: var(--esp-4); width: 44px; height: 44px; display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 50%;
   background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-flotante); transform: translateX(var(--sj-x)); touch-action: none; cursor: grab;
@@ -132,7 +132,7 @@ html[data-teclado] .sj-toca:not(#n):not(#n):not(#n) { display: none; }
 }
 .sj-tiempo-aro:not(#n):not(#n):not(#n) svg { width: var(--ico-18); height: var(--ico-18); fill: currentColor; }
 .sj-tiempo-n:not(#n):not(#n):not(#n) { font-size: var(--letra-18); font-weight: 700; font-variant-numeric: tabular-nums; font-stretch: var(--ancho-marcador, 78%); }
-.sj-tiempo-n:not(#n):not(#n):not(#n) small { font-size: var(--letra-13); font-weight: 560; color: var(--tinta-2); }
+.sj-tiempo-n:not(#n):not(#n):not(#n) small { font-size: var(--letra-13); font-weight: 600; color: var(--tinta-2); }
 .sj-tiempo-b.sj-tiempo-corre:not(#n):not(#n):not(#n) { border-color: var(--morado); background: var(--acento-a8); }
 .sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) { border-color: var(--ok); }
 .sj-tiempo-b.sj-tiempo-llega:not(#n):not(#n):not(#n) .sj-tiempo-aro { background: var(--ok); color: var(--hoja); }

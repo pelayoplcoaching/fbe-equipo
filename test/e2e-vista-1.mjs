@@ -108,7 +108,14 @@ export async function probarVista1({ navegador, check, base = 'http://localhost:
       await p.evaluate(() => scrollTo(0, 0));
       const aviso = tramo('De tu coach').locator('.aviso-coach').first();
       await aviso.scrollIntoViewIfNeeded();
-      const lineas = await aviso.locator('.aviso-texto').evaluate((e) => Math.round(e.getBoundingClientRect().height / (parseFloat(getComputedStyle(e).lineHeight) || 20)));
+      const lineas = await aviso.locator('.aviso-coach-texto').evaluate((e) => Math.round(e.getBoundingClientRect().height / (parseFloat(getComputedStyle(e).lineHeight) || 20)));
+      // (5/12/2026) el aviso se lee en el color del texto, no en el rojo de las alarmas (salía rojo por una clase compartida)
+      const colores = await aviso.locator('.aviso-coach-texto').evaluate((e) => {
+        const prueba = document.createElement('span'); prueba.style.color = 'var(--alerta)'; e.appendChild(prueba);
+        const rojo = getComputedStyle(prueba).color; prueba.remove();
+        return { texto: getComputedStyle(e).color, rojo };
+      });
+      check(colores.texto !== colores.rojo, `el aviso de su coach, en el color del texto y no en rojo (${colores.texto})`);
       check(lineas <= 4 && (await aviso.locator('.tres-corta').count()) === 0 && (await aviso.getByRole('button', { name: 'Leer más' }).count()) === 0,
         `(257) el aviso de su coach (${lineas} líneas: solo una de más) se lee entero, sin «Leer más»`);
       check(/Para ti|congreso/.test(await aviso.textContent()) && !/De tu coach/.test(await aviso.textContent()), 'bajo el título «De tu coach», el aviso no lo repite');

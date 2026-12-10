@@ -561,6 +561,13 @@ export function semillaDemo(hoy = hoyISO(), { esencial = false } = {}) {
   cuestionario(ana, { objetivo: 'fuerza', objetivos: ['fuerza', 'perder_grasa'], objetivo_detalle: 'Ganar fuerza y bajar unos 3 kg sin perder músculo. Me gustaría llegar a hacer una dominada.', experiencia: '1_3',
     dias_semana: 3, minutos_sesion: 75, lugar: 'gimnasio', material: ['barra', 'rack', 'banco', 'mancuernas', 'poleas', 'maquinas', 'dominadas', 'cardio'], otros_deportes: 'Pádel los domingos',
     activo: true, enfermedad: false, sintomas: [], otras: [], lesiones: [{ zona: 'hombro', limita: 1, nota: 'El derecho, con el press por encima de la cabeza' }],
+    // (3/12/2026) el cuestionario completo de FBE Equipo
+    inicial: { nacimiento: '1994-03-12', sexo: 'm', altura: 166, profesion: 'Arquitecta', trabajo: 'sentado', horario: 'manana', pasos: '5000_7499', sueno: '7', sueno_calidad: 'regular',
+      estres: 'normal', entrena_ahora: 'si', como: ['solo', 'clases'], dias: ['L', 'X', 'V'], hora: 'tarde',
+      series: { sentadilla: { kg: 60, reps: 6 }, banca: { kg: 35, reps: 6 }, muerto: { kg: 80, reps: 5 }, dominadas: { kg: 0, reps: 4, goma: true } },
+      gustan: 'Sentadilla y peso muerto', no_gustan: 'El press por encima de la cabeza (me molesta el hombro)', comidas: '4', suplementos: ['creatina', 'proteina'], forma: 'ninguna',
+      donde_come: 'taper', cocina: 'yo', fuera: '2_3', picoteo: 'a_veces', agua: '1_2' },
+    salud_extra: { familia_cv: 'no', tabaco: 'nunca', alcohol: '1_2', lesiones_pasadas: [{ zona: 'tobillo_pie', anio: 2019, paro: true }], tratando: false },
     resultado: 'sin_valoracion', completado_en: alta(ana), revisado_en: `${sumarDias(ana.fecha_alta, 1)}T10:00:00.000Z` });
   cuestionario(ruben, { objetivo: 'salud', objetivo_detalle: 'Empezar a entrenar fuerza con buena técnica y bajar algo de peso.', experiencia: 'menos_1',
     dias_semana: 3, minutos_sesion: 60, lugar: 'gimnasio_basico', material: ['barra', 'banco', 'mancuernas', 'maquinas', 'poleas'],

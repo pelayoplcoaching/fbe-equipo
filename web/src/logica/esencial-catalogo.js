@@ -1,6 +1,6 @@
 // FBE Esencial (sin coach, tanda 3): el catálogo de rutinas para quien va por su cuenta. Lógica pura y datos: las 63
-// plantillas de la base de Pelayo (su nombre exacto, su imagen, sus días, su familia y su opción, dónde se hace y con
-// qué, desde qué nivel y para quién), sus textos en llano, la criba del principio (quién necesita «Primeras 4 semanas»)
+// plantillas de la base de Pelayo y las 20 de hipertrofia (2/12/2026), cada una con su nombre exacto, su imagen, sus días,
+// su familia y su opción, dónde se hace y con qué, desde qué nivel y para quién; sus textos en llano, la criba del principio (quién necesita «Primeras 4 semanas»)
 // y el algoritmo que, con el cuestionario y «Tus gustos», recomienda dos o tres. Los ejercicios de cada rutina no están
 // aquí: los da la base (esencial_catalogo). Va en su trozo: solo lo cargan las pantallas que lo usan.
 // (este bloque de datos lo escribe un guion a partir de la lista de plantillas de Pelayo del 25/11/2026)
@@ -73,6 +73,29 @@ const FILAS = [
   ["6 días · PPL ×2 · B · Máquinas y mancuernas", "rutina-6d-ppl2-b", 6, "ppl2", "B", "g", [], 3, ["general"]],
   ["6 días · PPL ×2 · C · Énfasis glúteo y pierna", "rutina-6d-ppl2-c", 6, "ppl2", "C", "g", [], 3, ["gluteo"]],
   ["6 días · Arnold (pecho-espalda, hombro-brazos, pierna)", "rutina-6d-arnold", 6, "arnold", null, "g", [], 3, ["torso", "general"]],
+  // (2/12/2026) Las 20 de hipertrofia: sus plantillas van en un SQL aparte (el repositorio es público) y su esfuerzo en FBE
+  // Esencial, con la migración 118. Nivel mínimo, el de su rutina: primer año y exprés, desde unos meses; con experiencia,
+  // un año o más (y con barra); avanzado, cinco años o más.
+  ["2 días · Full body · Hipertrofia, primer año", "rutina-hip-2d-fb-inicio", 2, "hipertrofia", null, "g", [], 1, ["general", "musculo"]],
+  ["2 días · Full body · Hipertrofia exprés", "rutina-hip-2d-fb-expres", 2, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["3 días · Full body · Hipertrofia, primer año", "rutina-hip-3d-fb-inicio", 3, "hipertrofia", null, "g", [], 1, ["general", "musculo"]],
+  ["3 días · Full body · Hipertrofia, con experiencia", "rutina-hip-3d-fb-exp", 3, "hipertrofia", null, "g", ["barra"], 2, ["general", "musculo"]],
+  ["3 días · Full body · Hipertrofia exprés", "rutina-hip-3d-fb-expres", 3, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["4 días · Torso-pierna · Hipertrofia, primer año", "rutina-hip-4d-tp-inicio", 4, "hipertrofia", null, "g", [], 1, ["general", "musculo"]],
+  ["4 días · Torso-pierna · Hipertrofia, con experiencia", "rutina-hip-4d-tp-exp", 4, "hipertrofia", null, "g", ["barra"], 2, ["general", "musculo"]],
+  ["4 días · Torso-pierna · Hipertrofia exprés", "rutina-hip-4d-tp-expres", 4, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["4 días · Full body · Hipertrofia, primer año", "rutina-hip-4d-fb-inicio", 4, "hipertrofia", null, "g", [], 1, ["general", "musculo"]],
+  ["4 días · Full body · Hipertrofia, con experiencia", "rutina-hip-4d-fb-exp", 4, "hipertrofia", null, "g", ["barra"], 2, ["general", "musculo"]],
+  ["4 días · Full body · Hipertrofia exprés", "rutina-hip-4d-fb-expres", 4, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["5 días · Full body · Hipertrofia, avanzado", "rutina-hip-5d-fb-avanzado", 5, "hipertrofia", null, "g", ["barra"], 4, ["general", "musculo"]],
+  ["5 días · Full body · Hipertrofia exprés", "rutina-hip-5d-fb-expres", 5, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["5 días · Torso-pierna + empuje, tirón, pierna · Hipertrofia, con experiencia", "rutina-hip-5d-tp-ppl-exp", 5, "hipertrofia", null, "g", ["barra"], 2, ["general", "musculo"]],
+  ["5 días · Torso-pierna + empuje, tirón, pierna · Hipertrofia exprés", "rutina-hip-5d-tp-ppl-expres", 5, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["6 días · Torso-pierna ×3 · Hipertrofia, con experiencia", "rutina-hip-6d-tp-exp", 6, "hipertrofia", null, "g", ["barra"], 2, ["general", "musculo"]],
+  ["6 días · Torso-pierna ×3 · Hipertrofia exprés", "rutina-hip-6d-tp-expres", 6, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
+  ["6 días · Empuje, tirón, pierna ×2 · Hipertrofia, primer año", "rutina-hip-6d-ppl-inicio", 6, "hipertrofia", null, "g", [], 1, ["general", "musculo"]],
+  ["6 días · Empuje, tirón, pierna ×2 · Hipertrofia, con experiencia", "rutina-hip-6d-ppl-exp", 6, "hipertrofia", null, "g", ["barra"], 2, ["general", "musculo"]],
+  ["6 días · Empuje, tirón, pierna ×2 · Hipertrofia exprés", "rutina-hip-6d-ppl-expres", 6, "hipertrofia", null, "g", [], 1, ["general", "musculo", "poco_tiempo"]],
 ];
 
 // La familia de cada reparto con opciones A, B y C: [título en llano, qué es]
@@ -119,6 +142,29 @@ const SUELTAS = {
   "Torso-pierna + full body": ["Torso, pierna y cuerpo entero", "Torso y pierna dos veces y un quinto día de cuerpo entero para repartir más series en la semana."],
   "Arnold (pecho-espalda, hombro-brazos, pierna)": ["Pecho y espalda, hombro y brazos, y pierna", "El reparto clásico: pecho y espalda, hombro y brazos, y pierna, dos veces por semana."],
 };
+// Las 20 de hipertrofia: nombre exacto → [título en llano («reparto · nivel»), qué es]
+const HIPERTROFIA = {
+  "2 días · Full body · Hipertrofia, primer año": ["Cuerpo entero para ganar músculo · Primer año", "Dos días de cuerpo entero, sobre todo con máquinas, en sesiones de 60-90 minutos: lo básico bien hecho para tu primer año ganando músculo."],
+  "2 días · Full body · Hipertrofia exprés": ["Cuerpo entero para ganar músculo · Exprés: 45-60 minutos", "Dos días de cuerpo entero en 45-60 minutos, con superseries para que te cunda el tiempo: para ganar músculo cuando vas justo de tiempo."],
+  "3 días · Full body · Hipertrofia, primer año": ["Cuerpo entero para ganar músculo · Primer año", "Tres días de cuerpo entero, sobre todo con máquinas, en sesiones de 60-90 minutos: cada músculo, tres veces por semana, en tu primer año ganando músculo."],
+  "3 días · Full body · Hipertrofia, con experiencia": ["Cuerpo entero para ganar músculo · Con experiencia", "Tres días de cuerpo entero con sentadilla, press banca y peso muerto, en sesiones de 60-90 minutos: para seguir ganando músculo cuando ya llevas un tiempo entrenando."],
+  "3 días · Full body · Hipertrofia exprés": ["Cuerpo entero para ganar músculo · Exprés: 45-60 minutos", "Tres días de cuerpo entero en 45-60 minutos, con superseries para que te cunda el tiempo: para ganar músculo cuando vas justo de tiempo."],
+  "4 días · Torso-pierna · Hipertrofia, primer año": ["Torso y pierna para ganar músculo · Primer año", "Dos días de torso y dos de pierna, alternados y sobre todo con máquinas, en sesiones de 60-90 minutos: cada músculo, dos veces por semana, en tu primer año."],
+  "4 días · Torso-pierna · Hipertrofia, con experiencia": ["Torso y pierna para ganar músculo · Con experiencia", "Dos días de torso y dos de pierna con sentadilla, press banca y peso muerto, en sesiones de 60-90 minutos: para seguir ganando músculo cuando ya llevas un tiempo entrenando."],
+  "4 días · Torso-pierna · Hipertrofia exprés": ["Torso y pierna para ganar músculo · Exprés: 45-60 minutos", "Dos días de torso y dos de pierna en 45-60 minutos, con superseries para que te cunda el tiempo: cada músculo, dos veces por semana."],
+  "4 días · Full body · Hipertrofia, primer año": ["Cuerpo entero para ganar músculo · Primer año", "Cuatro días de cuerpo entero, sobre todo con máquinas, en sesiones de 60-90 minutos: el trabajo de la semana repartido en más días, en tu primer año."],
+  "4 días · Full body · Hipertrofia, con experiencia": ["Cuerpo entero para ganar músculo · Con experiencia", "Cuatro días de cuerpo entero con sentadilla, press banca y peso muerto, en sesiones de 60-90 minutos: el trabajo de la semana, más repartido."],
+  "4 días · Full body · Hipertrofia exprés": ["Cuerpo entero para ganar músculo · Exprés: 45-60 minutos", "Cuatro días de cuerpo entero en 45-60 minutos, con superseries: el trabajo de la semana repartido en sesiones cortas."],
+  "5 días · Full body · Hipertrofia, avanzado": ["Cuerpo entero para ganar músculo · Avanzado", "Cinco días de cuerpo entero con sentadilla, press banca y peso muerto, en sesiones de 60-90 minutos: para quien lleva muchos años entrenando y necesita más series repartidas en la semana."],
+  "5 días · Full body · Hipertrofia exprés": ["Cuerpo entero para ganar músculo · Exprés: 45-60 minutos", "Cinco días de cuerpo entero en 45-60 minutos, con superseries: mucho trabajo a la semana en sesiones cortas."],
+  "5 días · Torso-pierna + empuje, tirón, pierna · Hipertrofia, con experiencia": ["Torso, pierna, empuje y tirón para ganar músculo · Con experiencia", "Un día de torso y uno de pierna más pesados y, después, empuje, tirón y pierna con más repeticiones, en sesiones de 60-90 minutos."],
+  "5 días · Torso-pierna + empuje, tirón, pierna · Hipertrofia exprés": ["Torso, pierna, empuje y tirón para ganar músculo · Exprés: 45-60 minutos", "Un día de torso y uno de pierna más pesados y, después, empuje, tirón y pierna con más repeticiones, en 45-60 minutos y con superseries."],
+  "6 días · Torso-pierna ×3 · Hipertrofia, con experiencia": ["Torso y pierna, tres veces, para ganar músculo · Con experiencia", "Torso y pierna tres veces por semana: una vuelta pesada, otra de volumen y otra con muchas repeticiones, en sesiones de 60-90 minutos."],
+  "6 días · Torso-pierna ×3 · Hipertrofia exprés": ["Torso y pierna, tres veces, para ganar músculo · Exprés: 45-60 minutos", "Torso y pierna tres veces por semana: una vuelta pesada, otra de volumen y otra con muchas repeticiones, en 45-60 minutos y con superseries."],
+  "6 días · Empuje, tirón, pierna ×2 · Hipertrofia, primer año": ["Empuje, tirón y pierna, dos veces, para ganar músculo · Primer año", "Empuje, tirón y pierna dos veces por semana, sobre todo con máquinas: la primera vuelta más pesada y la segunda con más repeticiones, en sesiones de 60-90 minutos."],
+  "6 días · Empuje, tirón, pierna ×2 · Hipertrofia, con experiencia": ["Empuje, tirón y pierna, dos veces, para ganar músculo · Con experiencia", "Empuje, tirón y pierna dos veces por semana con sentadilla, press banca y peso muerto: la primera vuelta más pesada y la segunda con más repeticiones, en sesiones de 60-90 minutos."],
+  "6 días · Empuje, tirón, pierna ×2 · Hipertrofia exprés": ["Empuje, tirón y pierna, dos veces, para ganar músculo · Exprés: 45-60 minutos", "Empuje, tirón y pierna dos veces por semana en 45-60 minutos, con superseries: la primera vuelta más pesada y la segunda con más repeticiones."],
+};
 const OPCIONES = {
   A: ['Barra y básicos', 'Con barra: sentadilla, press banca y peso muerto como base. Para quien ya los domina.'],
   B: ['Máquinas y mancuernas', 'Con máquinas, poleas y mancuernas: fácil de aprender y de progresar.'],
@@ -129,7 +175,7 @@ export const NOMBRE_NIVEL = ['Para empezar', 'Desde unos meses entrenando', 'Con
 
 // Cada rutina, con su título y su texto en llano (sin «PHAT» ni «PPL» sin explicar)
 export const RUTINAS = FILAS.map(([nombre, imagen, dias, familia, opcion, donde, material, nivel, para]) => {
-  const [titulo, texto] = SUELTAS[nombre.replace(/^\d d\u00edas \u00b7 /, '')] || FAMILIAS[familia];
+  const [titulo, texto] = HIPERTROFIA[nombre] || SUELTAS[nombre.replace(/^\d d\u00edas \u00b7 /, '')] || FAMILIAS[familia];
   return {
     nombre, imagen, dias, familia, opcion, donde, material, nivel, para,
     titulo: opcion ? `${titulo} · ${OPCIONES[opcion][0]}` : familia === 'novato' ? `Novato, ${dias} días` : titulo,
@@ -144,12 +190,25 @@ export const textoDias = (d) => `${d} días a la semana`;
 export const textoMaterial = (r) => (r.donde === 'g' ? (r.opcion === 'A' || r.material.includes('barra') ? 'Gimnasio con barra y rack' : 'Gimnasio')
   : r.material.includes('dominadas') ? 'Barra de dominadas y paralelas' : r.material.includes('mancuernas') ? 'Mancuernas y banco' : r.material.includes('gomas') ? 'Gomas' : 'Sin material');
 
+// ---------- (4/12/2026, capítulo de distribución y frecuencia, decisión A) El reparto, en el recomendador ----------
+// Cuerpo entero de 4 y 5 días (los mismos músculos en días seguidos): detrás de torso y pierna hasta los tres años de
+// experiencia. A partir de los 60: como mucho 4 días, y por delante las rutinas que dejan un día de descanso entre
+// sesiones (las de 2 y 3 días). Y un aviso en las de 5 y 6 días a quien lleva menos de un año. Es orden y avisos: no se
+// quita ninguna rutina ni se le cambia el nivel.
+export const esCuerpoEnteroLargo = (r) => !!r && r.dias >= 4 && r.dias <= 5 && /^\d d\u00edas \u00b7 Full body( \u00b7 |$)/.test(r.nombre);
+export const DIAS_MAYORES = 4;
+export const AVISO_MUCHOS_DIAS = 'Al empezar, con dos o tres días se progresa muy bien. Deja esta para más adelante.';
+export const AVISO_CUERPO_ENTERO = 'Entrenar todo el cuerpo tantos días pide experiencia. Antes, prueba torso y pierna de cuatro días.';
+export const PORQUE_DESCANSO = 'Con un día de descanso entre sesiones, para recuperarte bien';
+
 // ---------- El algoritmo: dos o tres rutinas recomendadas, cada una con su porqué ----------
 // cuestionario: { experiencia, dias_semana, minutos_sesion, lugar, material, objetivos }; gustos: los de arriba;
 // disponibles: los nombres que hay en el catálogo (null: todos); actual: la que lleva ahora (no se recomienda otra vez);
 // trasPrimeras: acaba «Primeras 4 semanas» (la de novato de sus días va la primera: es su continuación).
 // Devuelve [{ rutina, porque: [frases], nota }] (la primera, la recomendada) y nunca menos de dos.
-export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles = null, actual = null, trasPrimeras = false } = {}) {
+// (3/12/2026, capítulo de selección) incompletas: los nombres de las que no cubren los seis movimientos básicos: para quien
+// empieza bajan en la lista (las de casa, viaje u otro deporte van por su lado)
+export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles = null, actual = null, trasPrimeras = false, incompletas = null } = {}) {
   const n = nivelDe(c.experiencia);
   const gym = enGimnasio(c);
   const mat = Array.isArray(c.material) ? c.material : [];
@@ -159,7 +218,8 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
   const nEfectivo = Math.max(1, n - (g.ahora === 'parado' || g.tecnica === 'no' ? 1 : 0));
   const tope = nEfectivo <= 1 ? 4 : nEfectivo === 2 ? 5 : 6;
   const pedidos = Math.min(Math.max(Math.round(Number(c.dias_semana)) || 3, 2), 6);
-  const dias = Math.min(pedidos, tope);
+  const mayor = g.mayor === 'si';
+  const dias = Math.min(pedidos, mayor ? Math.min(tope, DIAS_MAYORES) : tope);
   const conBarra = gym && g.barra === 'si' && n >= 2 && (!mat.length || mat.includes('barra'));
   // (las de novato son la continuación de «Primeras 4 semanas»: van aparte; las de corredores y de otro deporte, solo a
   // quien corre o lo hace)
@@ -185,6 +245,24 @@ export function recomendar({ cuestionario: c = {}, gustos: g = {}, disponibles =
     if (g.prioridad === 'gluteo' && masTorso) p -= 3;
     if (g.prioridad === 'gluteo' && r.para.includes('gluteo') && !r.opcion && !r.para.includes('especializacion')) p += 2;
     if (r.para.includes('especializacion')) p -= 6;   // (las especializaciones se eligen a mano, para unas semanas)
+    // (capítulo de distribución y frecuencia) cuerpo entero de 4 y 5 días, detrás hasta los tres años de experiencia; y a
+    // partir de los 60, por delante las que dejan un día de descanso entre sesiones (y nada de más de cuatro días)
+    if (esCuerpoEnteroLargo(r) && n < 3) p -= 5;
+    if (mayor) {
+      if (r.dias <= 3) { p += 7; porque.unshift(PORQUE_DESCANSO); }
+      if (r.dias > DIAS_MAYORES) p -= 12;
+      if (esCuerpoEnteroLargo(r)) p -= 6;
+    }
+    if (nEfectivo <= 1 && incompletas?.has?.(r.nombre) && r.donde === 'g' && !r.para.includes('correr') && !r.para.includes('deporte')) p -= 4;
+    // (2/12/2026) las de hipertrofia: para quien quiere ganar músculo (las exprés, si tiene poco tiempo; las de primer año,
+    // no para quien lleva años)
+    if (r.familia === 'hipertrofia') {
+      if (objetivos.includes('musculo')) { p += 3; porque.push('Pensada para ganar músculo, como buscas'); }
+      const min = Number(c.minutos_sesion) || 0;
+      if (r.para.includes('poco_tiempo')) { if (min > 0 && min <= 60) { p += 2; porque.push('Sesiones de 45-60 minutos'); } else p -= 2; }
+      else if (min > 0 && min <= 50) p -= 3;   // (las demás son de 60-90 minutos)
+      if (r.nivel <= 1 && !r.para.includes('poco_tiempo') && n >= 3) p -= 3;
+    }
     if (r.para.includes('iniciacion') && n >= 2) p -= 5;
     if (r.para.includes('iniciacion') && nEfectivo <= 1 && (g.tecnica === 'no' || g.ahora === 'parado')) { p += 3; porque.push('Para volver a coger el hilo sin prisa'); }
     if (Number(c.minutos_sesion) > 0 && Number(c.minutos_sesion) <= 45 && r.familia === 'density') { p += 2; porque.push('Sesiones más cortas, con descansos breves'); }
@@ -228,6 +306,12 @@ export function catalogoPara({ cuestionario: c = {}, gustos: g = {}, disponibles
     if (r.donde === 'c' && r.material.some((m) => !mat.includes(m)) && !gym) avisos.push(`Pide ${textoMaterial(r).toLowerCase()}.`);
     if (r.material.includes('barra') && gym && g.barra === 'no') avisos.push('Va con barra: sentadilla, press banca y peso muerto. Dijiste que aún no los dominas.');
     if (r.para.includes('especializacion')) avisos.push('Es para unas semanas (6-8), no para todo el año.');
+    // (capítulo de distribución y frecuencia) las de 5 y 6 días con menos de un año, y el cuerpo entero de 4 y 5 con menos de tres
+    // (solo en las que su nivel admite: las demás ya llevan el aviso de su nivel)
+    if (r.nivel <= Math.max(1, n)) {
+      if (r.dias >= 5 && n <= 1) avisos.push(AVISO_MUCHOS_DIAS);
+      else if (esCuerpoEnteroLargo(r) && n < 3) avisos.push(AVISO_CUERPO_ENTERO);
+    }
     return { rutina: r, aviso: avisos.length ? avisos.join(' ') : null };
   });
 }
@@ -236,13 +320,17 @@ export function catalogoPara({ cuestionario: c = {}, gustos: g = {}, disponibles
 // (Pelayo, 25/11) La misma rutina, al menos 12 semanas; antes, solo si se estanca (tres semanas sin subir: la app le pone
 // la descarga y le ofrece elegir la siguiente). semanas: las que lleva con ella.
 export const SEMANAS_RUTINA = 12;
-export const ESTANCADOS_PARA_CAMBIAR = 2;   // con dos ejercicios o más tres semanas sin subir, la app propone cambiar
+// (3/12/2026, capítulo de selección: manda el libro) con uno o dos atascados, se cambia ese ejercicio (en su revisión de la
+// semana); la rutina, con tres o más, o si se vuelve a atascar uno que ya cambió (estancado: true)
+export const ESTANCADOS_PARA_CAMBIAR = 3;
 // estancados: cuántos ejercicios llevan tres semanas con la misma pauta; descarga: esta semana es de descarga.
 // puedeCambiar(…): ¿es buen momento? (para pedir o no la confirmación de «cambiar de todos modos»)
-export const buenMomento = ({ semanas = 0, estancados = 0, descarga = false, temporada = false } = {}) => temporada || descarga || estancados >= ESTANCADOS_PARA_CAMBIAR || semanas >= SEMANAS_RUTINA;
+export const buenMomento = ({ semanas = 0, estancados = 0, estancado = false, descarga = false, temporada = false } = {}) => temporada || descarga || estancado || estancados >= ESTANCADOS_PARA_CAMBIAR || semanas >= SEMANAS_RUTINA;
 export function consejoCambio({ semanas = 0, estancado = false, estancados = 0, descarga = false, temporada = false } = {}) {
   if (temporada) return 'Es una rutina de temporada: cuando acabe el viaje o la mala racha, vuelve a la tuya.';
-  if (estancado || estancados >= ESTANCADOS_PARA_CAMBIAR) return `Llevas tres semanas sin subir en ${estancados >= ESTANCADOS_PARA_CAMBIAR ? `${estancados} ejercicios` : 'varios ejercicios'}: buen momento para cambiar de rutina. La primera semana de la nueva hace de descarga: empiezas con margen.`;
+  if (estancados >= ESTANCADOS_PARA_CAMBIAR) return `Llevas tres semanas sin subir en ${estancados} ejercicios: buen momento para cambiar de rutina. La primera semana de la nueva hace de descarga: empiezas con margen.`;
+  // (3/12/2026) estancado: se ha vuelto a atascar un ejercicio que ya había cambiado
+  if (estancado) return 'Llevas tres semanas sin subir en un ejercicio que ya habías cambiado: buen momento para cambiar de rutina. La primera semana de la nueva hace de descarga: empiezas con margen.';
   if (descarga && semanas >= 4) return 'Esta semana es de descarga: si quieres cambiar de rutina, es el mejor momento.';
   if (semanas >= SEMANAS_RUTINA) return `Llevas ${semanas} semanas con esta rutina: ya puedes cambiar si te apetece.`;
   return `Llevas ${semanas === 1 ? 'una semana' : `${semanas} semanas`} con esta rutina. Lo recomendable es mantenerla al menos ${SEMANAS_RUTINA}: los cambios frecuentes frenan el progreso.`;

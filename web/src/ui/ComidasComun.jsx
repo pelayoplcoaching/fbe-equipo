@@ -7,12 +7,16 @@ import { imagenComida, imagenReceta } from '../logica/imagenes.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Reserva, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, copiar, Segmentos, usePorTramos, useApuntar } from './comunes.jsx';
 import { COLOR_MACRO, MacrosDia } from './NutricionComun.jsx';
-import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, listaCompra, textoListaCompra, porSecciones, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada, kcalPorToma } from '../logica/comidas.js';
+import { NOMBRE_TOMA, TOMAS, CLAVES_TOMA, ordenarTomas, macrosDe, textoMacros, textoIngrediente, menuPorDia, totalesDia, diasDeSemana, valeParaDia, textoVariante, tomasDelDia, paraElDia, tomaDeLaHora, factorDeEntrada, kcalPorToma } from '../logica/comidas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
 import { hoyISO, lunesDe, sumarDias, fmtConDia, rangoSemana } from '../logica/fechas.js';
 import { LETRAS_DIA } from '../logica/plan.js';
 import { num } from '../logica/calculos.js';
 import { HojaRellenar } from './RellenarSemana.jsx';
+import { perezoso } from './perezoso.jsx';
+import { hayPeticionDeRellenar } from './pedir-rellenar.js';
+import { leerPreferencia } from './preferencias.js';
+import { tardeDeTaper } from '../logica/compra.js';
 import { Ilustracion, iluDeToma } from './Ilustraciones.jsx';
 import { deslizarHecho } from './deslizar.js';
 import { vibrar } from './hapticos.js';
@@ -23,10 +27,33 @@ const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // La foto de una receta (o un hueco con el icono, si no tiene)
 // (diseño, tanda 21) sin foto, la escena de su toma del día (Ilustraciones.jsx) en vez del icono del plato
 import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera, FotoDeEntrada, PautaFuera, MiniPlato } from './Platos.jsx';
+import { parecidas, textoDiferencia } from '../logica/cambiamela.js';
+import { frecuentesDe, textoVeces, filaRepetida, SEMANAS_FRECUENTES } from '../logica/menu-frecuentes.js';
+import { MAX_PLATOS, normalPlato } from '../logica/mis-platos.js';
+import { limpiarNoComo, llevaAlgo } from '../logica/recetario-equipo.js';
+import { useFotoEquipo } from './fotos-equipo.js';
+import { useFotoCasa } from './fotos-casa.js';
 import { fechaAdmiteFoto } from '../logica/platos.js';
-export function FotoReceta({ receta, grande = false, src = null, toma = null }) {
+// (9/12/2026) La foto de una receta. Si tiene foto de la casa (ui/fotos-casa.js: la misma mesa y la misma luz en todo el
+// recetario), esa; si no (o si no carga), la que tenía: la suya, el plato tipo o la escena de su toma. `sinCasa`: solo la
+// suya (el coach, al editarla, ve la foto que subió)
+export function FotoReceta({ receta, grande = false, src = null, toma = null, espera = false, sinCasa = false }) {
+  const casa = useFotoCasa(sinCasa ? null : receta?.nombre);
+  const suya = <FotoSuya receta={receta} grande={grande} src={src} toma={toma} espera={espera} />;
+  return casa && hayImagen(casa)
+    ? <Imagen id={casa} clase={`receta-foto de-casa ${grande ? 'grande' : ''}`} tamanos={grande ? '(min-width: 640px) 560px, 92vw' : '104px'} alternativa={suya} />
+    : suya;
+}
+// Para el coach, al editar una receta que lleva foto de la casa: cuál se ve en el recetario
+export function AvisoFotoCasa({ nombre }) {
+  return useFotoCasa(nombre) ? <p class="mini terciario" data-foto-casa="">Esta receta lleva foto de la casa: es la que se ve en el recetario y en el menú, en lugar de la que subas aquí.</p> : null;
+}
+function FotoSuya({ receta, grande = false, src = null, toma = null, espera = false }) {
   const foto = src || (grande ? receta?.foto || receta?.foto_mini : receta?.foto_mini);
   if (foto) return <img class={`receta-foto ${grande ? 'grande' : ''}`} src={foto} alt="" loading="lazy" decoding="async" />;
+  // (9/12/2026) su foto está en camino (el recetario del equipo las pide por partes): un hueco neutro, no el dibujo, para que
+  // la lista no mezcle dibujos y fotos mientras cargan
+  if (espera) return <span class={`receta-foto vacia espera ${grande ? 'grande' : ''}`} aria-hidden="true" />;
   // (imágenes, tanda 11) sin foto, el plato tipo que se reconoce por su nombre; si no se reconoce, la escena de su toma
   const escena = <span class={`receta-foto vacia ${grande ? 'grande' : ''} toma-${toma || 'sin'}`} aria-hidden="true"><Ilustracion n={iluDeToma(toma)} clase="receta-escena" /></span>;
   const plato = imagenReceta(receta?.nombre);
@@ -281,8 +308,15 @@ function TotalesDia({ entradas, plan, porToma = null }) {
 
 // El menú de la semana: los días, cada toma con lo que va a comer, los totales frente a su plan, añadir desde su
 // recetario o escribiendo, marcar lo comido, copiar semanas, vaciar y la lista de la compra.
+// (9/12/2026, tanda 4) Desde Hoy, «Proponme la semana»: se deja dicho y Comidas abre «Rellenar la semana» al llegar
+
 export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, alCambiarComidas = null }) {
-  const { api, aviso } = useApp();
+  const { api, backend, aviso, atleta: yo } = useApp();
+  // (10/12/2026, tus platos) lo que come a menudo y no es una receta, guardado con sus cifras (null: esta base no los tiene)
+  const platos = useCarga(() => import('../datos/api-platos.js').then((m) => m.misPlatos(backend, atletaId)).catch(() => null), [atletaId], { recuerdo: `mis-platos:${atletaId}` });
+  const susPlatos = platos.datos || [];
+  const hayPlatos = Array.isArray(platos.datos);
+  const recargarPlatos = () => platos.recargar(true);
   const hoy = hoyISO();
   const [lunes, setLunes] = useState(lunesDe(hoy));
   const [dia, setDia] = useState(hoy);
@@ -290,13 +324,18 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
   const menu = useCarga(() => api.menuSemana(atletaId, lunes), [atletaId, lunes], { recuerdo: `menu:${atletaId}:${lunes}` });
   const op = recetario.opcional;
   const diasSin = useCarga(() => (op ? api.diasSin(atletaId, lunes) : Promise.resolve([])), [atletaId, lunes, op], { recuerdo: `dias-sin:${atletaId}:${lunes}:${op || ''}` });
-  const [hoja, setHoja] = useState(null); // { tipo: 'anadir', toma } | { tipo: 'entrada', e } | { tipo: 'foto', toma, entrada } | { tipo: 'fuera', toma } | 'compra' | 'copiar' | 'receta'
+  const [hoja, setHoja] = useState(null); // 'rellenar' | { tipo: 'anadir', toma } | { tipo: 'entrada', e } | { tipo: 'foto', toma, entrada } | { tipo: 'fuera', toma } | 'compra' | 'copiar' | 'receta'
+  const menuListo = !!menu.datos;
+  useEffect(() => { if (menuListo && !esCoach && hayPeticionDeRellenar()) setHoja('rellenar'); }, [menuListo]);
   // (079) la foto del plato y comer fuera: las miniaturas de la semana, si la base ya las tiene
   const conPlatos = usePlatos();
   const fotos = useCarga(() => (conPlatos ? api.fotosPlatos(atletaId, lunes, sumarDias(lunes, 6)) : Promise.resolve([])), [atletaId, lunes, conPlatos], { recuerdo: `platos:${atletaId}:${lunes}:${conPlatos}` });
   const miniDe = Object.fromEntries((fotos.datos || []).map((f) => [f.entrada_id, f.mini]));
   const [ocupado, una] = useUnaVez();
   const entradas = menu.datos || [];
+  // (tanda 2) ¿hay algo en el menú que convenga dejar hecho de una vez? Y el nombre para la hoja en papel (el suyo)
+  const hayTaper = tardeDeTaper(entradas, [...recetario.recetas, ...(recetario.equipo || [])]).length > 0;
+  const nombrePapel = esCoach ? '' : (yo?.nombre || '');
   const porDia = menuPorDia(entradas, lunes);
   const delDia = porDia[dia] || {};
   const sin = !!op && (diasSin.datos || []).includes(dia);
@@ -365,29 +404,47 @@ export function MenuSemana({ atletaId, recetario, planes = [], esCoach = false, 
         </section>
       )}
       </Reserva>
+      {esCoach && entradas.length > 0 && <CalidadSemana entradas={entradas} recetas={recetario.recetas} />}
       <div class="fila-envolver">
         <button class="btn" onClick={() => setHoja('rellenar')} disabled={menu.cargando && !menu.datos}><Icono n="mas" /> Rellenar la semana</button>
         <button class="btn" onClick={() => setHoja('compra')} disabled={!entradas.length}><Icono n="carrito" /> Lista de la compra</button>
+        {/* (tanda 2) lo que conviene dejar hecho de una vez, si el menú tiene algo así, y la semana en una página */}
+        {hayTaper && <button class="btn" data-menu-taper="" onClick={() => setHoja('taper')}><Icono n="reloj" /> Tarde de táper</button>}
+        <button class="btn plano" data-menu-papel="" onClick={() => setHoja('papel')} disabled={!entradas.length}><Icono n="descargar" /> En papel o PDF</button>
+        {hayPlatos && <button class="btn plano" data-menu-platos="" onClick={() => setHoja('platos')}><Icono n="receta" /> {esCoach ? 'Sus platos' : 'Tus platos'}{susPlatos.length ? ` (${susPlatos.length})` : ''}</button>}
         <button class="btn plano" onClick={() => setHoja('copiar')}><Icono n="copiar" /> Copiar o vaciar</button>
         {alCambiarComidas && <button class="btn plano" onClick={alCambiarComidas}><Icono n="ajustes" /> {recetario.tomas.length} comidas al día</button>}
       </div>
-      {hoja?.tipo === 'anadir' && <HojaAnadir atletaId={atletaId} fecha={dia} toma={hoja.toma} recetario={recetario} sin={sin} alCerrar={() => setHoja(null)} alGuardado={recargar}
+      {hoja?.tipo === 'anadir' && <HojaAnadir atletaId={atletaId} fecha={dia} toma={hoja.toma} recetario={recetario} sin={sin} yaPuesto={delDia[hoja.toma] || []} alCerrar={() => setHoja(null)} alGuardado={recargar}
+        platos={hayPlatos ? susPlatos : null} esCoach={esCoach} alPlatos={recargarPlatos} alGestionar={() => setHoja('platos')}
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(dia, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.toma, entrada: null }) : null}
         alFuera={conPlatos && !esCoach ? () => setHoja({ tipo: 'fuera', toma: hoja.toma }) : null} />}
-      {hoja?.tipo === 'entrada' && <HojaEntrada e={hoja.e} recetario={recetario} esCoach={esCoach} plan={plan} alCerrar={() => setHoja(null)} alCambiar={recargar}
+      {hoja?.tipo === 'entrada' && <HojaEntrada e={hoja.e} recetario={recetario} esCoach={esCoach} plan={plan} alCerrar={() => setHoja(null)} alCambiar={recargar} platos={hayPlatos ? susPlatos : null} alPlatos={recargarPlatos}
+        atletaId={atletaId} sin={!!op && (diasSin.datos || []).includes(hoja.e.fecha)} delDia={entradas.filter((x) => x.fecha === hoja.e.fecha)}
         alFoto={conPlatos && !esCoach && fechaAdmiteFoto(hoja.e.fecha, hoy) ? () => setHoja({ tipo: 'foto', toma: hoja.e.toma, entrada: hoja.e }) : null} />}
       {hoja?.tipo === 'foto' && <HojaFotoPlato atletaId={atletaId} fecha={hoja.entrada?.fecha || dia} toma={hoja.toma} entrada={hoja.entrada} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja?.tipo === 'fuera' && <HojaFuera atletaId={atletaId} fecha={dia} toma={hoja.toma} tomas={recetario.tomas} plan={plan} alCerrar={() => setHoja(null)} alGuardado={recargar} />}
       {hoja === 'rellenar' && <HojaRellenar atletaId={atletaId} lunes={lunes} entradas={entradas} recetario={recetario} diasSin={diasSin.datos || []} planes={planes} esCoach={esCoach} alCerrar={() => setHoja(null)} alGuardado={() => { esperaCae.current = true; setTimeout(() => { esperaCae.current = false; }, 4000); recargar(); }} />}
-      {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} alCerrar={() => setHoja(null)} />}
-      {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
+      {hoja === 'compra' && <HojaCompra entradas={entradas} recetario={recetario} lunes={lunes} esCoach={esCoach} platos={susPlatos} alCerrar={() => setHoja(null)} />}
+      {hoja === 'platos' && <HojaPlatos atletaId={atletaId} platos={susPlatos} esCoach={esCoach} alCerrar={() => setHoja(null)} alCambiar={recargarPlatos} />}
+      {hoja === 'taper' && <HojaTaper entradas={entradas} recetario={recetario} lunes={lunes} esCoach={esCoach} casa={leerPreferencia('fbe-compra-casa', 1)} alCerrar={() => setHoja(null)} />}
+      {hoja === 'papel' && <HojaMenuPapel entradas={entradas} recetario={recetario} lunes={lunes} planes={planes} esCoach={esCoach} nombre={nombrePapel} alCerrar={() => setHoja(null)} />}
+      {hoja === 'copiar' && <HojaCopiar atletaId={atletaId} lunes={lunes} entradas={entradas} esCoach={esCoach} alOtro={() => setHoja('otro')} alCerrar={() => setHoja(null)} alCambiar={recargar} />}
+      {hoja === 'otro' && esCoach && <HojaMenuDeOtro atletaId={atletaId} lunes={lunes} alCerrar={() => setHoja(null)} alTraido={recargar} />}
     </div>
   );
 }
 
 // Añadir a una toma: una receta de su recetario (primero las de esa comida) o lo que escriba
-function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, alGuardado, alFoto = null, alFuera = null }) {
-  const { api, aviso, atleta: yo } = useApp();
+function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, yaPuesto = [], alCerrar, alGuardado, alFoto = null, alFuera = null, platos = null, esCoach = false, alPlatos = null, alGestionar = null }) {
+  const { api, backend, aviso, atleta: yo } = useApp();
+  // (10/12/2026, tus platos) lo escrito se puede quedar guardado como plato, para la proxima vez
+  const [aPlatos, setAPlatos] = useState(false);
+  const yaEsPlato = (t) => !!platos && platos.some((p) => normalPlato(p.nombre) === normalPlato(t));
+  // (9/12/2026, unir lo que hay) «Lo que sueles poner»: lo de ayer en esta comida y lo que más repite, de un toque
+  const previas = useCarga(() => api.menuEntre(atletaId, sumarDias(fecha, -7 * SEMANAS_FRECUENTES), sumarDias(fecha, -1)).catch(() => []), [atletaId, fecha]);
+  const sueles = frecuentesDe(previas.datos || [], toma, { fecha, yaPuesto });
+  const enRecetario = (id) => !!id && (recetario.asignaciones.some((a) => a.receta_id === id) || (recetario.equipo || []).some((r) => r.id === id));
   const suyo = yo?.modalidad === 'por_su_cuenta';   // (FBE Esencial) nadie le pone recetas
   // Solo las que valen para ese día (con o sin su comida opcional), si las hay de los dos tipos (v0.27)
   const delDia = (xs) => paraElDia(xs, !!recetario.opcional && sin);
@@ -408,6 +465,9 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
   const guardar = (datos) => una(async () => {
     try { await api.apuntarMenu(atletaId, { fecha, toma, ...datos }); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }
   });
+  const repetir = (g) => una(async () => {
+    try { await api.repetirMenu(atletaId, filaRepetida(g.e, { fecha, toma, conReceta: enRecetario(g.e.receta_id) })); aviso('Añadido al menú'); alGuardado(); alCerrar(); } catch (e) { aviso(e.message, 'error'); }
+  });
   const fila = (a) => (
     <li key={a.id}>
       <button type="button" class={`respuesta opcion-receta ${elegida?.id === a.id ? 'elegida' : ''}`} aria-pressed={elegida?.id === a.id ? 'true' : 'false'} onClick={() => { setElegida(a); setRaciones(1); }}>
@@ -421,6 +481,23 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
       {/* (079) lo más rápido, arriba: la foto de lo que come o que come fuera */}
       <BotonesPlato alFoto={alFoto} alFuera={alFuera} />
       {recetario.opcional && recetario.asignaciones.some((a) => a.variante) && <p class="mini terciario">{sin ? `Día sin ${NOMBRE_TOMA[recetario.opcional].toLowerCase()}: las opciones un poco más grandes.` : `Día con ${NOMBRE_TOMA[recetario.opcional].toLowerCase()}.`}</p>}
+      {sueles.length > 0 && (
+        <section class="pila-s" aria-labelledby="sueles-t" data-sueles="">
+          <h3 class="etq" id="sueles-t">Lo que sueles poner</h3>
+          <div class="panel"><ul class="lista">
+            {sueles.map((g) => (
+              <li key={g.e.receta_id || g.e.texto}>
+                <button type="button" class="respuesta opcion-frecuente" disabled={ocupado} onClick={() => repetir(g)}>
+                  <span class="pila-xs"><span class="nombre">{g.e.texto}{Number(g.e.raciones) !== 1 ? <span class="terciario num"> ×{num(g.e.raciones, 2)}</span> : ''}</span>
+                    {(g.e.kcal != null || g.e.proteina_g != null) && <span class="mini terciario num">{textoMacros(g.e, true)}</span>}</span>
+                  <span class="chip">{textoVeces(g)}</span>
+                </button>
+              </li>
+            ))}
+          </ul></div>
+        </section>
+      )}
+      {platos && platos.length > 0 && <PlatosAlAnadir platos={platos} atletaId={atletaId} fecha={fecha} toma={toma} yaPuesto={yaPuesto} esCoach={esCoach} alGuardado={alGuardado} alCerrar={alCerrar} alGestionar={alGestionar} />}
       {propias.length > 0 && <><h3 class="etq">De tu recetario para {NOMBRE_TOMA[toma].toLowerCase()}</h3><div class="panel"><ul class="lista">{propias.map(fila)}</ul></div></>}
       {otras.length > 0 && <><h3 class="etq">{propias.length ? 'Otras de tu recetario' : 'De tu recetario'}</h3><div class="panel"><ul class="lista">{otras.map(fila)}</ul></div></>}
       {delEquipo.length > 0 && (verEquipo
@@ -434,13 +511,21 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
           <button class="btn btn-primario" disabled={ocupado} onClick={() => guardar({ asignacion: elegida, raciones })}>Añadir</button>
         </div>
       )}
-      <form class="pila-s" onSubmit={(e) => { e.preventDefault(); guardar({ texto, macros: { kcal, proteina_g: prot } }); }}>
+      <form class="pila-s" onSubmit={(e) => {
+        e.preventDefault();
+        // (si lo pide, se guarda tambien como plato; si eso falla, lo del menu se apunta igual)
+        if (aPlatos && platos && !yaEsPlato(texto)) import('../datos/api-platos.js').then((m) => m.guardarPlato(backend, atletaId, { nombre: texto, kcal, proteina_g: prot })).then(() => alPlatos?.()).catch((err) => aviso(err.message, 'error'));
+        guardar({ texto, macros: { kcal, proteina_g: prot } });
+      }}>
         <h3 class="etq">O escríbelo</h3>
         <input class="entrada" maxLength={120} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Comida fuera, sobras del lunes, un bocadillo…" aria-label="Qué vas a comer" />
         <div class="rejilla-campos">
           <div class="campo"><label for="lib-kcal">Kcal <span class="terciario">(si lo sabes)</span></label><Paso id="lib-kcal" valor={kcal} paso={50} min={0} max={5000} dec={0} etiqueta="kcal" alCambiar={setKcal} /></div>
           <div class="campo"><label for="lib-prot">Proteína (g)</label><Paso id="lib-prot" valor={prot} paso={5} min={0} max={500} dec={0} etiqueta="gramos de proteína" alCambiar={setProt} /></div>
         </div>
+        {platos && platos.length < MAX_PLATOS && texto.trim() && !yaEsPlato(texto) && (
+          <label class="casilla mip-guardar" data-plato-guardar=""><input type="checkbox" checked={aPlatos} onChange={() => setAPlatos(!aPlatos)} /><span>Guardarlo en {esCoach ? 'sus' : 'tus'} platos, para ponerlo otro día de un toque</span></label>
+        )}
         <button class="btn" disabled={ocupado || !texto.trim()}>Añadir lo escrito</button>
       </form>
       {!propias.length && !otras.length && !delEquipo.length && <p class="mini terciario">{suyo ? 'Aún no hay recetas: escribe lo que vas a comer.' : 'Cuando tu coach te ponga recetas, las elegirás de aquí.'}</p>}
@@ -448,12 +533,44 @@ function HojaAnadir({ atletaId, fecha, toma, recetario, sin = false, alCerrar, a
   );
 }
 
-// Algo del menú: cambiar las raciones, verlo, marcarlo y borrarlo
-function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, alFoto = null }) {
+// (9/12/2026, unir lo que hay) Las recetas que se pueden poner en una comida de un día: las de su recetario para esa toma y
+// las del equipo que encajan en ella (ajustadas a esa comida), como en «Añadir»
+function candidatasDe(recetario, toma, sin) {
+  const propias = paraElDia(recetario.porToma[toma] || [], !!recetario.opcional && sin);
+  const vistas = new Set(propias.map((a) => a.receta_id));
+  const delEquipo = (recetario.equipo || []).filter((r) => (r.tomas || []).includes(toma) && !vistas.has(r.id))
+    .map((r) => ({ id: `equipo-${r.id}`, receta_id: r.id, receta: r, toma, factor: recetario.ajusteEquipo?.(r, toma)?.factor || 1, favorita: false }));
+  return [...propias, ...delEquipo];
+}
+
+// (9/12/2026) la foto de una candidata: si es del recetario del equipo, su miniatura se pide al acercarse (fotos-equipo.js)
+function FotoCandidata({ a, toma }) {
+  const { backend, api } = useApp();
+  const deEquipo = String(a.id).startsWith('equipo-');
+  const [verla, foto, estado] = useFotoEquipo(deEquipo ? a.receta_id : null, { backend, uid: api.uid() });
+  return <span class="foto-candidata" ref={verla}><FotoReceta receta={a.receta} toma={toma} src={deEquipo ? foto : null} espera={deEquipo && estado === 'espera'} /></span>;
+}
+
+// Algo del menú: cambiar las raciones, verlo, marcarlo, cambiarlo por otra parecida y borrarlo
+function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, alFoto = null, atletaId = null, sin = false, delDia = [], platos = null, alPlatos = null }) {
   const { api, aviso } = useApp();
   const [raciones, setRaciones] = useState(Number(e.raciones));
   const [ver, setVer] = useState(false);
   const [ocupado, una] = useUnaVez();
+  // (9/12/2026, unir lo que hay) «Cámbiamela»: otras recetas de esa comida con kcal y proteína parecidas, de tres en tres
+  const [cambio, setCambio] = useState(null);   // null | cuántas se enseñan
+  const [noComoPref] = usePreferencia('fbe-no-como', []);
+  const noComo = esCoach ? [] : limpiarNoComo(noComoPref);
+  const otras = !e.hecho && !e.fuera && e.kcal != null
+    ? parecidas(e, candidatasDe(recetario, e.toma, sin).filter((c) => !llevaAlgo(c.receta, noComo)), { excluir: delDia.filter((x) => x.id !== e.id && x.receta_id).map((x) => x.receta_id) }) : [];
+  const cambiarPor = (o) => una(async () => {
+    try {
+      // primero la nueva y después quitar la vieja: si algo falla a medias, no se queda sin comida
+      await api.apuntarMenu(atletaId || e.atleta_id, { fecha: e.fecha, toma: e.toma, asignacion: o.a, raciones: 1, orden: e.orden || 0 });
+      await api.borrarMenu(e.id);
+      aviso(`Cambiada por «${o.a.receta.nombre}»`); alCambiar(); alCerrar();
+    } catch (err) { aviso(err.message, 'error'); alCambiar(); }
+  });
   const asignacion = e.receta_id ? recetario.asignaciones.find((a) => a.receta_id === e.receta_id) : null;
   const a = asignacion ? { ...asignacion, receta: recetario.recetas.find((r) => r.id === e.receta_id) } : null;
   // (055) una del recetario del equipo (que no está en el suyo): su ficha del recetario
@@ -466,6 +583,7 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
       <p class="peq secundario">{NOMBRE_TOMA[e.toma]}, {fmtConDia(e.fecha)}{e.kcal != null ? ` · ${textoMacros(cambiarMacros(e, raciones), true)}` : ''}</p>
       {/* (079) su foto, la pauta de comer fuera y hacerle la foto a lo que ya estaba apuntado */}
       {e.con_foto && <FotoDeEntrada e={e} />}
+      {e.con_foto && esCoach && atletaId && <ContestarPlato e={e} atletaId={atletaId} />}
       {e.fuera && !esCoach && <PautaFuera toma={e.toma} plan={plan} tomas={recetario.tomas} />}
       {e.fuera && esCoach && <p class="peq"><span class="chip chip-fuera"><Icono n="ubicacion" /> Fuera</span> Esta comida la hizo fuera de casa.</p>}
       {alFoto && <button class="btn" disabled={ocupado} onClick={alFoto}><Icono n="camara" /> {e.con_foto ? 'Cambiar la foto' : 'Hacerle la foto al plato'}</button>}
@@ -474,6 +592,25 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
       {raciones !== Number(e.raciones) && <button class="btn btn-primario" disabled={ocupado} onClick={() => hacer(() => api.cambiarMenu(e, { raciones }), 'Raciones cambiadas')}>Guardar las raciones</button>}
       <button class="btn" disabled={ocupado} onClick={() => hacer(() => api.cambiarMenu(e, { hecho: !e.hecho }), e.hecho ? 'Marcada sin comer' : '¡Bien!')}><Icono n="hecho" /> {e.hecho ? 'Marcar como no comida' : 'Ya me la he comido'}</button>
       {(a?.receta || delEquipo) && <button class="btn plano" onClick={() => setVer(true)}><Icono n="receta" /> Ver la receta</button>}
+      {platos && !e.receta_id && platos.length < MAX_PLATOS && <GuardarComoPlato e={e} platos={platos} atletaId={atletaId || e.atleta_id} alGuardado={alPlatos} />}
+      {otras.length > 0 && cambio == null && <button class="btn plano" disabled={ocupado} data-cambiamela="" onClick={() => setCambio(3)}><Icono n="intercambiar" /> Cambiarla por otra parecida</button>}
+      {otras.length > 0 && cambio != null && (
+        <section class="pila-s cambiamela" aria-labelledby="cambiamela-t">
+          <h3 class="etq" id="cambiamela-t">Parecidas para {NOMBRE_TOMA[e.toma].toLowerCase()}</h3>
+          <p class="mini terciario">Las que más se acercan en kcal y en proteína a la que tenías. Toca una y ocupa su sitio.</p>
+          <div class="panel"><ul class="lista">
+            {otras.slice(0, cambio).map((o) => (
+              <li key={o.a.id}>
+                <button type="button" class="respuesta opcion-receta" disabled={ocupado} onClick={() => cambiarPor(o)}>
+                  <FotoCandidata a={o.a} toma={e.toma} />
+                  <span class="pila-xs"><span class="nombre">{o.a.receta.nombre}</span><span class="mini terciario num">{textoMacros(o.m, true)}</span><span class="mini secundario num cambiamela-dif">{textoDiferencia(o)}</span></span>
+                </button>
+              </li>
+            ))}
+          </ul></div>
+          {otras.length > cambio && <button type="button" class="btn btn-peq plano" onClick={() => setCambio(cambio + 3)}>Ver otras tres</button>}
+        </section>
+      )}
       <button class="btn btn-peligro" disabled={ocupado} onClick={() => hacer(() => api.borrarMenu(e.id), 'Quitado del menú')}><Icono n="basura" /> Quitar del menú</button>
     </Hoja>
   );
@@ -483,74 +620,22 @@ const cambiarMacros = (e, raciones) => {
   return { kcal: e.kcal == null ? null : e.kcal * k, proteina_g: e.proteina_g == null ? null : e.proteina_g * k, carbos_g: e.carbos_g == null ? null : e.carbos_g * k, grasa_g: e.grasa_g == null ? null : e.grasa_g * k };
 };
 
-// La lista de la compra de la semana (o desde hoy): los ingredientes sumados por lo que se compra (v0.53.1: aunque
-// cada receta lo escriba a su manera), por secciones del súper, para ir tachando y copiarla. Cada línea dice el
-// total y, si sale de varias recetas, «en 3 recetas» despliega lo de cada una.
-function HojaCompra({ entradas, recetario, lunes, alCerrar }) {
-  const { aviso } = useApp();
-  const hoy = hoyISO();
-  const enCurso = lunes === lunesDe(hoy);
-  const [desde, setDesde] = useState(enCurso ? 'hoy' : 'semana');
-  const xs = desde === 'hoy' ? entradas.filter((e) => e.fecha >= hoy) : entradas;
-  const lista = listaCompra(xs, recetario.recetas, recetario.asignaciones);
-  const [tachados, setTachados] = usePreferencia(`fbe-compra-${lunes}`, []);
-  const [abiertos, setAbiertos] = useState([]);
-  const alternar = (k) => setTachados(tachados.includes(k) ? tachados.filter((x) => x !== k) : [...tachados, k]);
-  const desplegar = (k) => setAbiertos(abiertos.includes(k) ? abiertos.filter((x) => x !== k) : [...abiertos, k]);
-  let n = 0;
-  return (
-    <Hoja titulo="Lista de la compra" alCerrar={alCerrar}>
-      {enCurso && (
-        <div class="segmentos" role="group" aria-label="Qué días">
-          <button type="button" aria-pressed={desde === 'hoy' ? 'true' : 'false'} onClick={() => setDesde('hoy')}>Desde hoy</button>
-          <button type="button" aria-pressed={desde === 'semana' ? 'true' : 'false'} onClick={() => setDesde('semana')}>Toda la semana</button>
-        </div>
-      )}
-      {!lista.items.length && !lista.libres.length ? <p class="peq secundario">No hay comidas en el menú para esos días.</p> : (
-        <>
-          {porSecciones(lista.items).map(({ seccion, items }) => (
-            <div class="compra-seccion" key={seccion}>
-              <h3 class="etq">{seccion}</h3>
-              <ul class="lista-compra">
-                {items.map((i) => {
-                  const k = i.clave;
-                  const id = `compra-detalle-${n++}`;
-                  const abierto = abiertos.includes(k);
-                  const varias = i.recetas.length > 1;
-                  return (
-                    <li key={k} class="compra-item">
-                      <label class="casilla"><input type="checkbox" checked={tachados.includes(k)} onChange={() => alternar(k)} />
-                        <span class={tachados.includes(k) ? 'tachado' : ''}>{i.nombre}{i.texto && <>: <strong class="compra-total">{i.texto}</strong></>}
-                          {!varias && <span class="mini terciario"> · {i.recetas[0]}</span>}</span>
-                      </label>
-                      {varias && (
-                        <button type="button" class="btn-texto compra-recetas" aria-expanded={abierto ? 'true' : 'false'} aria-controls={abierto ? id : undefined}
-                          aria-label={`${i.nombre}: en ${i.recetas.length} recetas`} onClick={() => desplegar(k)}>
-                          en {i.recetas.length} recetas <Icono n={abierto ? 'arriba' : 'abajo'} />
-                        </button>
-                      )}
-                      {varias && abierto && (
-                        <ul id={id} class="compra-detalle">
-                          {i.detalle.map((d) => <li key={d.receta}>{d.receta}{d.texto ? `: ${d.texto}` : ''}</li>)}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-          {lista.libres.length > 0 && <p class="mini terciario">Sin receta (no suman ingredientes): {lista.libres.join(', ')}.</p>}
-          <button class="btn" onClick={async () => aviso((await copiar(textoListaCompra(lista, `Lista de la compra, ${rangoSemana(lunes)}`))) ? 'Lista copiada: pégala donde quieras' : 'No se ha podido copiar')}><Icono n="copiar" /> Copiar la lista</button>
-          <p class="mini terciario">Las cantidades salen de tus recetas y de las raciones que has puesto en el menú, sumadas aunque cada receta lo escriba a su manera (las cucharadas, en ml) y redondeadas para comprar.</p>
-        </>
-      )}
-    </Hoja>
-  );
-}
+// (9/12/2026, tanda 2: la compra y la cocina) la lista de la compra, «Tu tarde de táper» y la semana en papel, en su propio
+// trozo (ui/CompraCocina.jsx): se piden al abrirlas
+const HojaCompra = perezoso(() => import('./CompraCocina.jsx'), 'HojaCompra', { mientras: null });
+const HojaTaper = perezoso(() => import('./CompraCocina.jsx'), 'HojaTaper', { mientras: null });
+const HojaMenuPapel = perezoso(() => import('./CompraCocina.jsx'), 'HojaMenuPapel', { mientras: null });
+// (9/12/2026, tanda 5: para el coach) la semana de un vistazo, contestar a un plato y traer el menú de otro atleta
+const CalidadSemana = perezoso(() => import('./coach/NutricionCoachMas.jsx'), 'CalidadSemana', { mientras: null });
+const ContestarPlato = perezoso(() => import('./coach/NutricionCoachMas.jsx'), 'ContestarPlato', { mientras: null });
+const HojaMenuDeOtro = perezoso(() => import('./coach/NutricionCoachMas.jsx'), 'HojaMenuDeOtro', { mientras: null });
+// (10/12/2026, suelta 9) tus platos: lo que come a menudo y no es una receta, con sus cifras
+const PlatosAlAnadir = perezoso(() => import('./MisPlatos.jsx'), 'PlatosAlAnadir', { mientras: null });
+const GuardarComoPlato = perezoso(() => import('./MisPlatos.jsx'), 'GuardarComoPlato', { mientras: null });
+const HojaPlatos = perezoso(() => import('./MisPlatos.jsx'), 'HojaPlatos', { mientras: null });
 
 // Copiar la semana pasada a esta, esta a la siguiente, o vaciarla
-function HojaCopiar({ atletaId, lunes, entradas, alCerrar, alCambiar }) {
+function HojaCopiar({ atletaId, lunes, entradas, esCoach = false, alOtro = null, alCerrar, alCambiar }) {
   const { api, aviso } = useApp();
   const [vaciar, setVaciar] = useState(false);
   const [ocupado, una] = useUnaVez();
@@ -564,6 +649,7 @@ function HojaCopiar({ atletaId, lunes, entradas, alCerrar, alCambiar }) {
       <button class="btn" disabled={ocupado || !entradas.length} onClick={() => hacer(() => api.copiarMenuSemana(atletaId, lunes, sumarDias(lunes, 7)), (r) => (n(r) ? `${n(r)} comidas copiadas a la semana siguiente` : 'Ya estaban en la semana siguiente'))}>
         <Icono n="duplicar" /> Repetir este menú la semana siguiente
       </button>
+      {esCoach && alOtro && <button class="btn" data-traer-de-otro="" disabled={ocupado} onClick={alOtro}><Icono n="equipo" /> Traer el menú de otro atleta</button>}
       <p class="mini terciario">Lo que ya tengas en la semana de destino se queda; lo copiado llega sin marcar como comido.</p>
       {!vaciar ? <button class="btn plano" disabled={!entradas.length} onClick={() => setVaciar(true)}><Icono n="basura" /> Vaciar esta semana</button> : (
         <div class="panel panel-pad pila-s">

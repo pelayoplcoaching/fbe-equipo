@@ -34,13 +34,15 @@ export async function prepararSemana(api, b, atletaId, { hoy = fechaMadrid() } =
   // (094) con sus alternativas para siempre (por si van por tiempo)
   const ids = unicos([...Object.values(d.pautas || {}).flat().map((x) => x.ejercicio_id), ...Object.values(atleta?.esencial_alternativas || {})]);
   const ejercicios = porId(await api.ejerciciosPorIds(ids));
-  const r = propuestaEsencial({ d, base: paso.base, tipo: paso.tipo, ejercicios, atleta, hoy, extras: await extrasDe(b, atletaId, d, paso.base, hoy),
+  const r = propuestaEsencial({ d, base: paso.base, tipo: paso.tipo, ejercicios, atleta, hoy, extras: await extrasDe(b, atletaId, d, paso.base, hoy, api),
     checkins: [previa?.checkin, esta?.checkin].filter(Boolean), molestias: (esta?.molestias || []).map((m) => ({ ...m, semana_inicio: paso.base.fecha_inicio })) });
   // (098) si ya ha elegido pasar a la siguiente, no se espera a la duda de una posible errata (como al llegar el lunes)
   if (r.preguntas.length && hoy < paso.inicio && !paso.adelantada) return { preguntas: r.preguntas, base: paso.base, inicio: paso.inicio };
   try {
     // (con su id: así también la puede preparar el coach desde su ficha; la base comprueba que el atleta es quien llama)
     const semana = await b.rpc('esencial_semana_siguiente', { p: { base: paso.base.id, inicio: paso.inicio, novato: paso.tipo === 'novato', ...(paso.plantilla && paso.plantilla !== 'Novato 2 días · FBE Esencial' ? { plantilla: paso.plantilla } : {}), nota: r.nota, descarga: r.descarga, sesiones: r.sesiones }, p_atleta: atletaId });
+    // (123, el árbol) la semana ya está creada: lo que el árbol tiene que recordar para la siguiente (si falla, no rompe nada)
+    if (r.arbol && Object.keys(r.arbol).length) await import('./api-arbol.js').then((R) => R.guardarVarios(b, atletaId, r.arbol)).catch(() => {});
     return { semana, tipo: paso.tipo, inicio: paso.inicio };
   } catch (e) { if (falta092(e)) return { falta092: true }; throw e; }
 }
@@ -74,7 +76,7 @@ export async function elegirRutina(b, nombre, atletaId = null) {
 
 // (099) Su rutina, para «Tu rutina»: la que ha elegido (puede ser para después), cuándo, la última que llevó que no era de
 // temporada (para volver a ella) y cuántos ejercicios lleva tres semanas sin subir (con historia: true y tres semanas o
-// más en su bloque). → { con099, elegida, elegidaEn, anterior, estancados }
+// más en su bloque). → { con099, elegida, elegidaEn, anterior, estancados, reatascado }
 export async function rutina(api, b, atletaId, { bloqueId = null, historia = false } = {}) {
   const [at, bloques] = await Promise.all([
     b.select('atletas', { eq: { id: atletaId } }).then((x) => x[0] || null),
@@ -83,15 +85,26 @@ export async function rutina(api, b, atletaId, { bloqueId = null, historia = fal
   const { DE_TEMPORADA, rutinaDe } = await import('../logica/esencial-catalogo.js');
   const deTemporada = (n) => DE_TEMPORADA.includes(rutinaDe(n)?.familia);
   const anterior = [...bloques].sort((x, y) => (y.numero || 0) - (x.numero || 0)).find((x) => x.id !== bloqueId && x.estado !== 'cancelado' && rutinaDe(x.nombre) && !deTemporada(x.nombre) && x.nombre !== 'Primeras 4 semanas')?.nombre || null;
-  let estancados = 0;
+  // (3/12/2026, capítulo de selección) reatascado: uno de los atascados es un ejercicio que ya cambió (una alternativa para
+  // siempre): con eso también toca cambiar de rutina
+  let estancados = 0, reatascado = false;
   if (historia && bloqueId) {
     try {
-      const [{ estancadosDe }, d] = await Promise.all([import('../logica/esencial-motor.js'), api.bloqueCompleto(bloqueId)]);
+      const [{ estancadosIds }, d] = await Promise.all([import('../logica/esencial-motor.js'), api.bloqueCompleto(bloqueId)]);
       const base = [...(d.semanas || [])].filter((w) => w.bloque_id === bloqueId && w.programacion === 'programada').sort((x, y) => y.numero - x.numero)[0];
-      estancados = estancadosDe(d, base);
-    } catch { estancados = 0; }
+      let ids = estancadosIds(d, base);
+      // (123, el árbol) con el árbol, para cambiar de rutina solo cuentan los que ya han llegado a su último peldaño
+      const R = await import('./api-arbol.js');
+      if (await R.hay123(b).catch(() => false)) {
+        const est = await R.estadosArbol(b, atletaId, 'atasco').catch(() => ({}));
+        ids = ids.filter((id) => est[R.claveAtasco(id)]?.peldano === 4);
+      }
+      const cambiados = new Set(Object.values(at?.esencial_alternativas || {}).filter(Boolean).map(String));
+      estancados = ids.length;
+      reatascado = ids.some((id) => cambiados.has(String(id)));
+    } catch { estancados = 0; reatascado = false; }
   }
-  return { con099: !!at && 'esencial_plantilla' in at, elegida: at?.esencial_plantilla ?? null, elegidaEn: at?.esencial_plantilla_en ?? null, anterior, estancados };
+  return { con099: !!at && 'esencial_plantilla' in at, elegida: at?.esencial_plantilla ?? null, elegidaEn: at?.esencial_plantilla_en ?? null, anterior, estancados, reatascado };
 }
 
 // (099, el coach) Una plantilla entra o sale del catálogo de FBE Esencial
@@ -141,14 +154,102 @@ export async function rutinas(b, { hoy = fechaMadrid() } = {}) {
 // 9 o más, la semana siguiente repite la carga. Con todo apagado no lee nada y devuelve null.
 // (v0.257, P: 'molestias_zona') el motor de molestias en la semana: sus lecturas de dolor (de 0 a 10, con la 109) hasta el
 // lunes siguiente a esa semana (o hasta hoy), para lo que no sube por una zona y lo que vuelve tras el ajuste de un día.
-async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid()) {
+async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid(), api = null) {
   const { APAGADO } = await import('../logica/esencial-respuestas.js');
   const on = (k) => !APAGADO.has(k);
-  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial')) return null;
+  // (123, el árbol) con la migración puesta, el orden al atascarse; sin ella, como siempre
+  const arbol = await extrasArbol(b, atletaId, base, on, api, d).catch(() => null);
+  if (arbol) {
+    const resto = await extrasDeSiempre(b, atletaId, d, base, hoy, on);
+    return { ...(resto || {}), arbol };
+  }
+  return extrasDeSiempre(b, atletaId, d, base, hoy, on);
+}
+// Lo que el árbol necesita saber de él: sus peldaños guardados, lo encendido, sus semanas suaves, la semana de su plan y
+// cuánto lleva entrenando
+const MESES_DE = { ninguna: 0, menos_1: 3 };   // (lo que dijo llevar al empezar; de un año en adelante, de sobra)
+// (capítulo de distribución y frecuencia, punto 12) La rutina del escalón siguiente del reparto: un día más, de la familia
+// que toca, con la misma opción (barra, máquinas o glúteo) que la suya si la hay, de su sitio y de su nivel
+async function escalonPara(nombreRutina, dias, cuestionario) {
+  const [{ siguienteEscalon }, C] = await Promise.all([import('../logica/arbol-reparto.js'), import('../logica/esencial-catalogo.js')]);
+  const nivel = C.nivelDe(cuestionario?.experiencia);
+  const e = siguienteEscalon({ dias, disponibles: cuestionario?.dias_semana ?? null, nivel });
+  if (!e) return null;
+  const actual = C.rutinaDe(nombreRutina);
+  const cand = C.RUTINAS.filter((r) => r.familia === e.familia && r.dias === e.dias && r.nivel <= Math.max(1, nivel) && r.donde === (actual?.donde || 'g'));
+  const r = cand.find((x) => x.opcion && x.opcion === actual?.opcion) || cand.find((x) => x.opcion === 'B') || cand[0];
+  return r ? { nombre: r.nombre, dias: r.dias } : null;
+}
+// (capítulo de volumen) ¿come por debajo de su plan? Con comida apuntada tres días o más de esa semana y la mitad o más sin
+// cumplir su plan. Solo se usa para añadir una línea a la tarjeta de «una serie menos»; sin nutrición, no
+async function comePocoDe(b, atletaId, lunes) {
+  try {
+    const fin = new Date(`${lunes}T12:00:00Z`); fin.setUTCDate(fin.getUTCDate() + 6);
+    const xs = (await b.select('registros_nutricion', { eq: { atleta_id: atletaId }, gte: { fecha: lunes }, lte: { fecha: fin.toISOString().slice(0, 10) }, cols: 'fecha,cumplido' })).filter((x) => x.cumplido != null);
+    return xs.length >= 3 && xs.filter((x) => Number(x.cumplido) === 0).length / xs.length >= 0.5;
+  } catch { return false; }
+}
+async function extrasArbol(b, atletaId, base, on, api, d = null) {
+  const R = await import('./api-arbol.js');
+  if (!(await R.hay123(b))) return null;
+  const [estados, bloques, notas, cuestionario] = await Promise.all([
+    R.estadosArbol(b, atletaId),   // (todo lo suyo: el peldaño de cada atasco, la serie de menos, el punto de cada músculo y lo que contestó de su técnica)
+    b.select('bloques', { eq: { atleta_id: atletaId }, cols: 'id,nombre,fecha_inicio,es_plantilla' }).catch(() => []),
+    b.select('esencial_notas', { eq: { atleta_id: atletaId, tipo: 'suave' } }).catch(() => []),
+    api?.cuestionario ? api.cuestionario(atletaId).catch(() => null) : null,
+  ]);
+  const lunes = String(base?.fecha_inicio || '').slice(0, 10);
+  const primero = (bloques || []).filter((x) => !x.es_plantilla && x.fecha_inicio).map((x) => String(x.fecha_inicio).slice(0, 10)).sort()[0] || null;
+  const semanas = primero && lunes ? Math.floor((Date.parse(`${lunes}T12:00:00Z`) - Date.parse(`${primero}T12:00:00Z`)) / (7 * 864e5)) + 2 : null;   // (la de la semana que se prepara)
+  const antes = cuestionario?.experiencia in MESES_DE ? MESES_DE[cuestionario.experiencia] : cuestionario?.experiencia ? 24 : null;
+  return {
+    // (4/12/2026) antes de llamarlo atasco, mirar el esfuerzo: con «La serie de referencia» encendida, los ejercicios con
+    // dudas esperan a su referencia en vez de entrar en el árbol (apagada, sin dudas: el árbol va como siempre)
+    estados, lento: on('arbol_lento'), serie: on('una_serie_mas'), menos: on('una_serie_menos'), experiencia: cuestionario?.experiencia ?? null,
+    comePoco: on('una_serie_menos') && lunes ? await comePocoDe(b, atletaId, lunes) : false,
+    // (capítulo de distribución y frecuencia) si ya no caben más series en sus días: la rutina del escalón siguiente (null:
+    // con sus días y su experiencia, no hay escalón; ese es su techo). Solo hace falta con «una serie más» encendida
+    escalon: on('una_serie_mas') && d && base ? await escalonPara((bloques || []).find((x) => x.id === base.bloque_id)?.nombre || '', (d.sesiones?.[base.id] || []).length, cuestionario).catch(() => null) : null, dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],
+    suaves: (notas || []).map((x) => String(x.desde || '').slice(0, 10)).filter(Boolean),
+    semanaDelPlan: semanas, mesesEntrenando: antes == null ? null : antes + (semanas ? Math.floor(semanas / 4.35) : 0),
+    // (4/12/2026, capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') a quien puede, el segundo peldaño con técnica:
+    // hace falta saber si tiene una molestia abierta (la última semana)
+    tecnica: on('arbol_tecnica') ? { molestia: await molestiaAbierta(b, atletaId, hoyArbol(lunes)).catch(() => false) } : null,
+  };
+}
+// (capítulo de técnicas avanzadas) ¿Tiene una molestia abierta? (lo que ha apuntado en la última semana, con la 109)
+const hoyArbol = (lunes) => (lunes ? new Date(Date.parse(`${lunes}T12:00:00Z`) - 864e5).toISOString().slice(0, 10) : null);
+async function molestiaAbierta(b, atletaId, hoy) {
+  if (!hoy) return false;
+  const A = await import('./api-dolor.js');
+  if (!(await A.hay109(b))) return false;
+  const desde = new Date(Date.parse(`${hoy}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+  return (await A.registros(b, atletaId, desde)).some((x) => Number(x.valor) > 0);
+}
+async function extrasDeSiempre(b, atletaId, d, base, hoy, on) {
+  if (!on('molestia_frena') && !on('suave') && !on('dos_duras') && !on('molestias_zona') && !on('descarga_senales') && !on('vuelta_esencial') && !on('calibracion') && !on('limite_semana') && !on('peso_no_sale') && !on('peso_partida') && !on('sesiones_cortas') && !on('descarga_ofrecida')) return null;
   const extras = {};
+  // (3/12/2026, capítulo de esfuerzo, migración 122, P: 'calibracion') sus series de referencia y su calibración: el motor
+  // lee lo que apuntó con lo que le sobraba de verdad (solo si tiene alguna; sin la 122, ninguna)
+  if (on('calibracion')) {
+    const R = await import('./api-referencia.js');
+    const refs = await R.referencias(b, atletaId).catch(() => []);
+    if (refs.length) {
+      const { calibracionDe } = await import('../logica/calibracion.js');
+      extras.referencia = { referencias: refs.filter((x) => !x.ojo && x.sesion_ejercicio_id), calibracion: calibracionDe(refs.filter((x) => !x.ojo), { hoy }) };
+    }
+  }
   if (on('molestia_frena')) extras.molestiaFrena = true;
   if (on('descarga_senales')) extras.descargaSenales = true;   // (v0.259, D9)
   if (on('vuelta_esencial')) extras.vueltaEsencial = true;     // (v0.260, C2)
+  if (on('limite_semana')) extras.limiteSemana = true;         // (3/12/2026, capítulo de esfuerzo, punto 13)
+  if (on('peso_no_sale')) extras.pesoNoSale = true;            // (4/12/2026, capítulo de carga y repeticiones, punto 7)
+  if (on('peso_partida')) extras.pesoPartida = true;           // (4/12/2026, capítulo de carga y repeticiones, punto 6)
+  // (4/12/2026, capítulo de descansos, punto 12) «Quiero sesiones más cortas»: si lo ha elegido y lo que lleva acortado
+  if (on('sesiones_cortas')) {
+    const estados = await import('./api-arbol.js').then((m) => m.estadosArbol(b, atletaId, 'descanso')).catch(() => ({}));
+    if (Object.keys(estados).length) extras.cortos = { elegido: !!estados['descanso:elegido'], estados };
+  }
   const lunes = String(base?.fecha_inicio || '').slice(0, 10);
   if (on('molestias_zona') && lunes) {
     const A = await import('./api-dolor.js');
@@ -159,7 +260,7 @@ async function extrasDe(b, atletaId, d, base, hoy = fechaMadrid()) {
       extras.zonasDolor = { registros: registros.filter((x) => String(x.fecha).slice(0, 10) <= zhoy), checkins: checkins.filter((x) => String(x.semana_inicio).slice(0, 10) <= lunes), hoy: zhoy };
     }
   }
-  if (on('suave')) {
+  if (on('suave') || on('descarga_ofrecida')) {   // (la descarga ofrecida y aceptada es una semana suave)
     const ns = await b.select('esencial_notas', { eq: { atleta_id: atletaId, tipo: 'suave' } }).catch(() => []);
     if ((ns || []).some((n) => String(n.desde || '').slice(0, 10) === lunes)) extras.conservar = 'suave';
   }
@@ -178,7 +279,7 @@ async function proponer(api, b, atletaId, atleta, d, base, tipo, hoy) {
   ]);
   const ids = unicos([...Object.values(d.pautas || {}).flat().map((x) => x.ejercicio_id), ...Object.values(atleta?.esencial_alternativas || {})]);
   const ejercicios = porId(await api.ejerciciosPorIds(ids));
-  const r = propuestaEsencial({ d, base, tipo, ejercicios, atleta, hoy, extras: await extrasDe(b, atletaId, d, base, hoy),
+  const r = propuestaEsencial({ d, base, tipo, ejercicios, atleta, hoy, extras: await extrasDe(b, atletaId, d, base, hoy, api),
     checkins: [previa?.checkin, esta?.checkin].filter(Boolean), molestias: (esta?.molestias || []).map((m) => ({ ...m, semana_inicio: base.fecha_inicio })) });
   return { r, ejercicios };
 }
@@ -232,7 +333,10 @@ export async function revision(api, b, atletaId, { semanaId = null, sesionId = n
     });
   });
   const ss = dBase.sesiones?.[base.id] || [];
-  return { ...comun, tipo, semana: r.semana, hechas: ss.filter((s) => s.completada).length, total: ss.length, porque };
+  // (4/12/2026, capítulo de distribución y frecuencia, punto 7) las cuatro luces de la semana hecha (no en las de «Primeras
+  // 4 semanas», que van suaves a propósito, ni en una descarga)
+  const luces = tipo === 'siguiente' && r.semana === 'normal' ? await import('./api-luces.js').then((L) => L.lucesDeSemana({ api }, atletaId, dBase, base, ejercicios, atleta, { hoy: '9999-12-31' })).catch(() => null) : null;   // (su semana ya está cerrada, aunque la cerrara antes del domingo)
+  return { ...comun, tipo, semana: r.semana, hechas: ss.filter((s) => s.completada).length, total: ss.length, porque, luces };
 }
 
 // «Tu sesión, en claro»: lo que el motor lee de cada ejercicio de esa sesión (los hechos de su semana, solo los suyos).
@@ -628,3 +732,20 @@ export async function comidaPanel(b) {
   try { return (await b.rpc('esencial_comida_panel', {})) || []; } catch (e) { if (falta104(e)) return null; throw e; }
 }
 
+
+// (4/12/2026, capítulo de periodización, punto 5) «¿Y ahora qué?»: de sus ejercicios, cuántos subieron en las últimas cuatro
+// semanas de su rutina (la mejor serie de la última semana hecha frente a la de cuatro semanas antes) → { suben, total } | null
+export async function subenUltimas(api, b, atletaId, { hoy = fechaMadrid() } = {}) {
+  const prog = await api.programa(atletaId);
+  if (!prog?.bloque) return null;
+  const [{ pautasDeSemana }, d] = await Promise.all([import('../logica/motor/index.js'), api.bloqueCompleto(prog.bloque.id)]);
+  const propias = programadas(d, prog.bloque.id).filter((w) => String(w.fecha_inicio).slice(0, 10) <= hoy && (d.sesiones?.[w.id] || []).some((s) => s.completada));
+  if (propias.length < 5) return null;
+  const ultima = propias[propias.length - 1], antes = propias[propias.length - 5];
+  const de = (w) => { const { pautas } = pautasDeSemana(d, w); return { pautas, series: pautas.flatMap((p) => (d.series?.[p.id] || []).map((s) => ({ ...s, sesion_ejercicio_id: p.id }))) }; };
+  const a = de(antes), n = de(ultima);
+  const ejercicios = porId(await api.ejerciciosPorIds(unicos([...a.pautas, ...n.pautas].map((p) => p.ejercicio_id))));
+  const [{ marcasDeSemana }, { compararMarcas }] = await Promise.all([import('../logica/esencial-alta.js'), import('../logica/esencial-vida.js')]);
+  const r = compararMarcas(marcasDeSemana({ ...a, ejercicios }), marcasDeSemana({ ...n, ejercicios }));
+  return { suben: r.suben, total: r.filas.length };
+}

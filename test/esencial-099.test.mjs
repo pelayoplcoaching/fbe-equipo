@@ -48,7 +48,7 @@ const enCat = (await db.query(`select nombre from bloques where es_plantilla and
 check(enCat.includes(BIB) && enCat.includes('Primeras 4 semanas') && enCat.includes('Novato 2 días · FBE Esencial') && enCat.includes('Novato 3 días · FBE Esencial') && enCat.every((n) => RUTINAS.some((r) => r.nombre === n)),
   `de entrada, en el catálogo: las plantillas de la base que están en la lista de la app (${enCat.length})`);
 const lista = SQL('099_esencial_rutinas.sql');
-check(RUTINAS.every((r) => lista.includes(`'${r.nombre.replace(/'/g, "''")}'`)), 'la lista de la migración son las 63 rutinas de la app, con su nombre exacto');
+check(RUTINAS.filter((r) => r.familia !== 'hipertrofia').every((r) => lista.includes(`'${r.nombre.replace(/'/g, "''")}'`)), 'la lista de la migración son las 63 rutinas de la app, con su nombre exacto (las 20 de hipertrofia van con su SQL aparte)');
 const priv = (await db.query(`select has_function_privilege('anon', 'public.esencial_catalogo()', 'execute') a, has_function_privilege('anon', 'public.esencial_elegir_rutina(text, uuid)', 'execute') e,
   has_function_privilege('authenticated', 'public.esencial_elegir_rutina(text, uuid)', 'execute') u`)).rows[0];
 check(priv.a === false && priv.e === false && priv.u === true, 'sin sesión no se puede llamar a ninguna de las dos');

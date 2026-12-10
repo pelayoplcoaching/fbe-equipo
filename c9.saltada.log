@@ -1,0 +1,22 @@
+Cuándo se propone
+  ✓ una sin hacer de cuatro: su igual de esta semana, por delante de la que tocaba
+  ✓ con su frase y sus dos botones
+  ✓ también si la que faltó fue una de en medio
+Cuándo no
+  ✓ si la que faltó es la primera: ya es la que toca
+  ✓ con dos sin hacer (manda la constancia) o con todas hechas
+  ✓ con la semana ya empezada
+  ✓ con menos de tres sesiones a la semana (una de dos es media semana)
+  ✓ en quien va por microciclos
+  ✓ tras una semana en pausa
+  ✓ en la primera semana de un bloque (no hay semana anterior suya)
+  ✓ si esta semana no hay una sesión igual
+  ✓ en un día de descanso de su plan (se propone el día que entrena)
+  ✓ las carreras no cuentan: van por su lado
+Empezar por ella
+  ✓ sin plan: se le pone hoy
+  ✓ y pasa a ser la de hoy (la propuesta ya no sale)
+  ✓ con plan: se cambian los días (la que tocaba hoy pasa al día de la otra)
+  ✓ y si el día de la otra ya pasó, la que tocaba se queda sin día
+
+17 correctas, 0 fallidas

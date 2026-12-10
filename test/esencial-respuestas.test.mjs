@@ -30,7 +30,7 @@ check(JSON.stringify(salud) === JSON.stringify(['agujetas', 'dolor', 'enfermedad
 check(/para y habla con tu médico/.test(respuestaDe('dolor').r) && /La app no valora el dolor/.test(respuestaDe('dolor').r), 'y «¿Y si me duele algo?» conserva las señales para parar y que la app no valora el dolor');
 
 console.log('\nLo apagado hasta que Pelayo lo vea');
-check(APAGADO.size === 12 && ['molestia_sigue', 'molestia_frena', 'primera_serie', 'descarga_senales', 'sesion_corta', 'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
+check(APAGADO.size === 23 && !APAGADO.has('dias_mas') && encendido('dias_mas') && ['molestia_sigue', 'molestia_frena', 'primera_serie', 'descarga_senales', 'sesion_corta', 'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja', 'referencia', 'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'mas_ligero', 'sesiones_cortas', 'arbol_tecnica', 'descarga_ofrecida', 'temporada_corta'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
   && ['salud_nueva', 'lecciones_momento', 'checkin_responde', 'notas_lunes', 'dia_a_dia', 'enfermo', 'salud_al_dia', 'alarma', 'suave', 'dos_duras', 'variante', 'kilos_partida', 'medico',
     'respuestas_comida', 'comida_fuera', 'hambre', 'me_he_pasado', 'celebracion', 'comida_viaje', 'aviso_peso', 'checkin_comida', 'lecciones_comida', 'salud_comida', 'molestias_zona', 'como_llegas'].every((k) => !APAGADO.has(k) && encendido(k))
   && encendido('otra_cosa'), 'lo apagado (26/11: Pelayo encendió 25; quedan las dos que sustituye el motor de molestias, las tres reglas nuevas del día a día y, v0.260, las siete de la constancia); la vista previa lo enciende');
@@ -52,8 +52,8 @@ console.log('\nNada apunta a una respuesta que no existe');
 const ids = new Set(RESPUESTAS.map((x) => x.id));
 check(DUDAS_EJERCICIO.length === 5 && DUDAS_EJERCICIO.every(([t, id]) => t && ids.has(id)), 'las cinco dudas de cada ejercicio');
 check(Object.values(DUDAS_PANTALLA).every((id) => ids.has(id)) && ['cierre', 'perdida', 'marcas', 'leccion', 'dias'].every((k) => DUDAS_PANTALLA[k]), 'el «¿Dudas?» de cada pantalla');
-check(NECESITAS.length === 16 && NECESITAS.every(([id, t, icono, que]) => id && t && icono && (/^accion:(dias|rutina|plan|directo|viaje|molestia|sitio|ejercicios|objetivo|enfermo|suave|medicacion|herramientas|pruebas)$/.test(que) || (que.startsWith('respuesta:') && ids.has(que.slice(10))))),
-  '«¿Qué necesitas?»: dieciséis cosas (v0.247; v0.254, su medicación y más herramientas; v0.255, sus pruebas), cada una con su respuesta o con lo que abre');
+check(NECESITAS.length === 17 && NECESITAS.every(([id, t, icono, que]) => id && t && icono && (/^accion:(dias|rutina|plan|directo|viaje|molestia|sitio|ejercicios|objetivo|enfermo|suave|temporada|medicacion|herramientas|pruebas)$/.test(que) || (que.startsWith('respuesta:') && ids.has(que.slice(10))))),
+  '«¿Qué necesitas?»: diecisiete cosas (v0.247; v0.254, su medicación y más herramientas; v0.255, sus pruebas; 4/12/2026, la temporada con menos tiempo), cada una con su respuesta o con lo que abre');
 {
   // (v0.247) lo que le sale a cada uno: sin plan, sin la tabla de notas, con todo y con la vista previa
   const de = (o) => necesitasPara(o).map((x) => x[0]).join();

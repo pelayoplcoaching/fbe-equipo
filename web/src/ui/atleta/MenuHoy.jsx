@@ -7,11 +7,17 @@ import { usePlatos, BotonesPlato, HojaFotoPlato, HojaFuera } from '../Platos.jsx
 import { planVigente, objetivoDelDia, fmtKcal } from '../../logica/nutricion.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
+import { imagenComida } from '../../logica/imagenes.js';
+import { CieloHora } from '../Cielo.jsx';
+import { menuAlDia, textoMenuAlDia } from '../../logica/menu-al-dia.js';
+import { useNutricionHoyEstado, EVENTO_APUNTAR_MENU } from './nutricion-hoy-estado.js';
+import { pedirRellenar } from '../pedir-rellenar.js';
 
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.
-export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
-  const { api, atleta, aviso } = useApp();
+export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe = false }) {
+  const { api, backend, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const menu = useCarga(() => (salud ? api.menuSemana(atleta.id, hoy).catch(() => []) : Promise.resolve([])), [atleta.id, salud], { recuerdo: `menu-hoy:${atleta.id}:${hoy}:${!!salud}` });
   // (pulido 2.4) aquí basta con saber qué comidas hace y si tiene recetas: el recetario entero (hasta 1,4 MB) no se baja
@@ -21,9 +27,14 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
   const [plato, setPlato] = useState(null);   // 'foto' | 'fuera'
   // (el plan solo hace falta entero; en compacto, al abrir «Como fuera», para decirle cuánta proteína buscar)
   const pidePlan = !compacto || plato === 'fuera';
-  const planes = useCarga(() => (pidePlan ? api.planesNutricion(atleta.id).catch(() => []) : Promise.resolve([])), [atleta.id, pidePlan], { recuerdo: `planes-menu:${atleta.id}:${pidePlan}` });
+  const planes = useCarga(() => (pidePlan ? api.planesNutricion(atleta.id).then((ps) => import('../../datos/api-pausa.js').then((m) => m.planesConPausa(backend, atleta.id, ps, hoyISO())).catch(() => ps)).catch(() => []) : Promise.resolve([])), [atleta.id, pidePlan], { recuerdo: `planes-menu:${atleta.id}:${pidePlan}` });
   const [ocupado, una] = useUnaVez();
+  // (9/12/2026, tanda 4) quien va por su cuenta y no tiene recetas puestas: la app le propone la semana (Comidas la abre)
+  const proponer = atleta?.modalidad === 'por_su_cuenta' && !!recetario.datos && !recetario.datos.asignaciones.length;
+  // (9/12/2026, unir lo que hay) si su plan cuenta kcal y hoy no está apuntado, lo comido del menú se apunta de un toque
+  const nutricionHoy = useNutricionHoyEstado();
   const deHoy = (menu.datos || []).filter((e) => e.fecha === hoy);
+  const sumaMenu = nutricionHoy?.fecha === hoy && nutricionHoy.cuenta && !nutricionHoy.apuntado ? menuAlDia(deHoy, hoy) : null;
   // (079) sin menú, en compacto salen solo los dos accesos, y solo cuando ya se sabe que hoy no hay nada (mientras carga, nada: Hoy no salta)
   if (compacto && !deHoy.length && !(salud && conPlatos && menu.datos)) return null;
   if (!salud) {
@@ -50,7 +61,10 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
   );
   // (079) en Hoy, sin nada en el menú: solo los dos accesos (la foto de lo que come ya le vale de apunte)
   if (compacto && !deHoy.length) {
-    return <section class="seccion seccion-platos-hoy" aria-labelledby="platos-hoy-t"><div class="seccion-cab"><h2 id="platos-hoy-t">Lo que comes hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>{platos}</section>;
+    return <section class="seccion seccion-platos-hoy" aria-labelledby="platos-hoy-t"><div class="seccion-cab"><h2 id="platos-hoy-t">Lo que comes hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>
+      {/* (9/12/2026, tanda 4) quien va por su cuenta y no tiene recetas puestas: la app le propone la semana */}
+      {proponer && <button type="button" class="btn" data-proponme="" onClick={() => { pedirRellenar(); irA('comidas'); }}><Icono n="receta" /> Proponme la semana</button>}
+      {platos}</section>;
   }
   const t = totalesDia(deHoy);
   const obj = objetivoDelDia(planVigente(planes.datos || [], hoy), true);
@@ -58,13 +72,45 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
   // (pulido 3.9) sin conexión, lo marcado se guarda en el móvil y se envía al volver
   const apuntar = useApuntar();
   const marcar = (e) => { const hecho = !e.hecho; menu.alMomento((xs) => xs.map((x) => (x.id === e.id ? { ...x, hecho } : x)), () => apuntar(atleta.id, 'comida', { id: e.id, hecho }, () => api.cambiarMenu(e, { hecho }))).catch((err) => aviso(err.message, 'error')); };
+  // (análisis 8/12, 11) quien solo lleva nutrición abre Hoy con su tarjeta grande, como quien entrena: la comida de esta
+  // hora (con su dibujo), cuántas lleva y «Ya la he comido»; sin menú, organizarlo. Con los mismos datos que la lista
+  const tarjeta = heroe && (() => {
+    const pend = deHoy.filter((e) => !e.hecho);
+    const hechas = deHoy.filter((e) => e.hecho).length;
+    const tomaH = deEstaHora && deHoy.some((e) => e.toma === deEstaHora && !e.hecho) ? deEstaHora : (pend[0]?.toma || null);
+    const plato = tomaH ? pend.find((e) => e.toma === tomaH) : null;
+    const img = imagenComida(tomaH || tomaAhora);
+    const todo = deHoy.length > 0 && !pend.length;
+    return (
+      <section class="hero-dia hero-nutri" aria-label="Tu comida de ahora">
+        <CieloHora clase="hero-cielo" />
+        {hayImagen(img) && <Imagen key={img} id={img} clase="hero-arte hero-escena-img" tamanos="(min-width: 640px) 480px, 80vw" />}
+        <div class="titular">
+          <div class="contexto"><span>Tu menú de hoy</span>{deHoy.length > 0 && <span class="num">{hechas} de {deHoy.length} hechas</span>}</div>
+          {plato && <span class="chip toca-hoy"><Icono n="reloj" />{tomaH === deEstaHora ? 'Ahora toca' : 'Lo siguiente'}: {NOMBRE_TOMA[tomaH]?.toLowerCase()}</span>}
+          {todo && <span class="chip toca-hoy hecha"><Icono n="hecho" />Todo comido</span>}
+          {(() => { const h = plato ? plato.texto : todo ? 'Hoy, todo hecho' : 'Organiza lo que vas a comer'; return <h2 class={h.length > 20 ? 'amb-h2-estrecho amb-h2-largo' : h.length > 12 ? 'amb-h2-estrecho' : undefined}>{h}</h2>; })()}
+          {plato && plato.kcal != null && <p class="peq secundario num">{textoMacros(plato)}</p>}
+          {!deHoy.length && <p class="peq secundario">Elige qué comes en cada comida del día y ve marcándolo aquí.</p>}
+        </div>
+        <div class="hero-acciones">
+          {plato ? <button class="btn btn-grande btn-hero" onClick={() => marcar(plato)}><Icono n="hecho" /> Ya la he comido</button>
+            : <button class="btn btn-grande btn-hero" data-proponme={!deHoy.length && proponer ? '' : undefined} onClick={() => { if (!deHoy.length && proponer) pedirRellenar(); irA('comidas'); }}><Icono n="calendario" /> {deHoy.length ? 'Ver tu semana' : proponer ? 'Proponme la semana' : 'Organizar mi menú'}</button>}
+          {plato && <button class="btn btn-sobre-hero" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button>}
+        </div>
+      </section>
+    );
+  })();
+  if (tarjeta && !deHoy.length) return <>{tarjeta}{platos}</>;
   return (
+    <>
+    {tarjeta}
     <section class="seccion seccion-menu-hoy">
       <div class="seccion-cab"><h2>Tu menú de hoy</h2><button class="btn-texto" onClick={() => irA('comidas')}><Icono n="calendario" /> Tu semana</button></div>
       {!deHoy.length ? (
-        <button class="panel panel-pad menu-hoy-vacio" onClick={() => irA('comidas')}>
+        <button class="panel panel-pad menu-hoy-vacio" data-proponme={proponer ? '' : undefined} onClick={() => { if (proponer) pedirRellenar(); irA('comidas'); }}>
           <Icono n="receta" />
-          <span class="pila-xs"><strong>Organiza lo que vas a comer</strong><span class="peq secundario">{recetario.datos?.asignaciones.length ? 'Elige de tus recetas para cada comida del día.' : atleta?.modalidad === 'por_su_cuenta' ? 'Elige del recetario o escríbelo tú.' : 'Cuando tu coach te ponga recetas, las elegirás de aquí. También puedes escribirlo.'}</span></span>
+          <span class="pila-xs"><strong>{proponer ? 'Tu menú de la semana, en un toque' : 'Organiza lo que vas a comer'}</strong><span class="peq secundario">{recetario.datos?.asignaciones.length ? 'Elige de tus recetas para cada comida del día.' : proponer ? 'Te propongo la semana con recetas del recetario, a tus calorías. También puedes elegirlas tú.' : atleta?.modalidad === 'por_su_cuenta' ? 'Elige del recetario o escríbelo tú.' : 'Cuando tu coach te ponga recetas, las elegirás de aquí. También puedes escribirlo.'}</span></span>
           <Icono n="derecha" />
         </button>
       ) : (
@@ -86,7 +132,13 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false }) {
           {t.conDatos > 0 && <div class="panel-pad mini secundario num">En el menú: {fmtKcal(t.kcal)} kcal y {num(t.proteina_g, 0)} g de proteína{obj ? <> <span class="terciario">(tu objetivo: {fmtKcal(obj.kcal)} y {num(obj.proteina, 0)} g)</span></> : ''}</div>}
         </div>
       )}
+      {sumaMenu && (
+        <button type="button" class="btn-texto menu-apuntar" data-menu-apuntar="" onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_APUNTAR_MENU))}>
+          <Icono n="nutricion" /> <span>Apuntar el día con tu menú <span class="num terciario">({textoMenuAlDia(sumaMenu)})</span></span>
+        </button>
+      )}
       {platos}
     </section>
+    </>
   );
 }

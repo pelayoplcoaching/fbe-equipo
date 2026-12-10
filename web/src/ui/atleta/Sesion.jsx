@@ -29,7 +29,7 @@ import { tocaSeguimos } from '../../logica/sonido.js';
 import { ponerAccionSerie } from '../pista-descanso.js';
 import { AvisoPruebaSonido } from '../PruebaSonido.jsx';
 import { PasadoDescanso, ALoQueToca, BloqueoPantalla, useMantener, useExplicaEsfuerzo } from './SerieExtras.jsx';
-import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie } from './sesion-comun.jsx';
+import { prepararAudio, celebrar, sonarSerie, sonarFinSesion, usePantallaEncendida, useAhora, problemaSerie, Temporizador, prepararEjercicio, NotaFijada, fijarPrimeraSerie, fijarPorSuCuenta } from './sesion-comun.jsx';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { FilaSerie } from './FilaSerie.jsx';
 import { TarjetaCardio } from './TarjetaCardio.jsx';
@@ -60,9 +60,18 @@ import { planMinimoDe, propuestaPlanMinimo } from '../../logica/constancia.js';
 import { aplicarCorta } from '../../logica/sesion-corta.js';
 import { useUnToque } from './como-llegas-on.js';
 import { esBarra, pauta, textoSerie, num, mmss, e1rm, inicioDeTanda, gruposSuperserie, etiquetasSuperserie, descansoGrupo, trasSerie, recordsDeSesion, NOMBRE_PRIORIDAD, NOMBRE_INTENCION, NOMBRE_GRUPO, NOMBRE_TIPO_SESION,
-  descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada } from '../../logica/calculos.js';
+  descansoEfectivo, resolverDescanso, textoDescanso, DESCANSOS_ATLETA, duracionEstimada, descansoTipo, descansoVuelta } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { consejoPeso } from '../../logica/esencial-primera.js';
+import { TEXTO_PRIMER_DIA, trasSeriePrimerDia, rpeObjetivoDe } from '../../logica/primer-dia.js';
+import { saltoDe } from '../../logica/motor/lectura.js';
+import { conCortos, CLAVE_ELEGIDO } from '../../logica/descanso-corto.js';
+import { enArranqueSuave, conArranqueSuave, TEXTO_ARRANQUE } from '../../logica/arranque-suave.js';
+import { enTemporada, CLAVE_TEMPORADA } from '../../logica/periodo-esencial.js';
+import { lineaEsfuerzo, claveLinea, objetivoDe } from '../../logica/esfuerzo.js';
+import { estadoProgreso, unaMas, claveUnaMas, LINEA_UNA_MAS } from '../../logica/progresar.js';
+import { ChipEstado, PistaProgresar } from './Progresar.jsx';
+import { useReferencia } from './SerieReferencia.jsx';
 import { leerAjustes, aplicarTema } from '../ajustes.js';
 import { leerDescansos, guardarDescanso } from '../descansos.js';
 import { fmtCorta, hoyISO, lunesDe, sumarDias } from '../../logica/fechas.js';
@@ -120,6 +129,9 @@ import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { avisaAlMovil } from '../nativo.js';
+import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
+import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
+import { QueTal } from './QueTal.jsx';
 
 // (belleza 164) el «después» de cada tipo de sesión para el resumen: su lista viaja con la sesión (datos/imagenes-trozos.json),
 // no con el arranque
@@ -129,8 +141,14 @@ anadirImagenes(LISTA_TROZOS);
 const HojaCompartirEquipo = perezoso(() => import('../Comunidad.jsx'), 'HojaCompartirEquipo', { mientras: null });
 // (alta, tanda 3) lo de la primera semana de quien va por su cuenta, en su trozo
 const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPrimeraSesion', { mientras: null });
+const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'TarjetaReferencia', { mientras: null });
+const ResultadoReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'ResultadoReferencia', { mientras: null });
+const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
 const QuePesoPongo = perezoso(() => import('./EsencialSesion.jsx'), 'QuePesoPongo', { mientras: null });
+const PrimerDia = perezoso(() => import('./EsencialSesion.jsx'), 'PrimerDia', { mientras: null });
 const FinPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'FinPrimeraSesion', { mientras: null });
+// (4/12/2026, capítulo de técnicas avanzadas, puntos 6 y 7) el reloj de las myo-reps y del estiramiento y «¿Cuántas de más?»
+const TecnicaMas = perezoso(() => import('./TecnicaGuiada.jsx'), 'TecnicaMas', { mientras: null });
 // (v0.245) FBE Esencial: el «¿Por qué?» y las dudas de cada ejercicio, y al terminar, «¿Cómo ha ido?» y «Tu sesión, en claro»
 const AyudaEjercicio = perezoso(() => import('./EsencialAyuda.jsx'), 'AyudaEjercicio', { mientras: null });
 const TrasLaSesion = perezoso(() => import('./EsencialAyuda.jsx'), 'TrasLaSesion', { mientras: null });
@@ -179,6 +197,13 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   };
   const cambiarRef = useRef(cambiarDescanso);
   cambiarRef.current = cambiarDescanso;
+  // (5/12/2026) los avisos que salen medio segundo después de guardar una serie («Una repetición más…», «Es normal que la
+  // última…») no tapan el de «Deshacer» de un cambio de orden recién hecho («…, para luego»): esperan a que se vaya
+  const ordenAvisado = useRef(0);
+  const avisoTrasSerie = (texto) => setTimeout(function decir() {
+    const falta = ordenAvisado.current + 6300 - Date.now();
+    if (falta > 0) setTimeout(decir, falta); else aviso(texto, 'ok');
+  }, 450);
   useEffect(() => {
     prepararPista();
     // Lo que piden los botones de la pantalla de bloqueo (pausa, ±15 s, saltar), con la sesión abierta: como en la app
@@ -251,6 +276,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // «Cambiar el orden»): solo en este móvil y para esta sesión (la pauta del coach no cambia); null = el del coach
   const [ordenSes, setOrdenSes] = usePreferencia(`fbe-orden-${id}`, null);
   const [ordenando, setOrdenando] = useState(false);
+  // (3/12/2026, capítulo de selección) FBE Esencial: lo que prioriza en «Tus gustos» (glúteo y pierna, torso o sus marcas),
+  // lo primero entre los ejercicios grandes; nunca un aislamiento delante de ellos. Solo antes de empezar y si no ha cambiado
+  // el orden; después, como siempre, lo puede cambiar
+  const prioridad = useCarga(() => (esPorSuCuenta(atleta) && !propio && !ordenSes ? api.cuestionario(atleta.id).then((c) => c?.gustos?.prioridad || null).catch(() => null) : Promise.resolve(null)),
+    [atleta.id], { recuerdo: esPorSuCuenta(atleta) ? `prioridad-gustos:${atleta.id}` : null });
+  useEffect(() => {
+    if (!prioridad.datos || ordenSes || !det.datos?.ejercicios || det.datos.sesion?.completada) return;
+    if (det.datos.ejercicios.some((x) => (x.hechas || []).length) || Object.values(hechas).some((h) => Object.keys(h || {}).length)) return;
+    const o = ordenPorPrioridad(det.datos.ejercicios, prioridad.datos);
+    if (o) setOrdenSes(o);
+  }, [prioridad.datos, det.datos]);
   // Ejercicios elegidos fuera de las alternativas (de la biblioteca) y su «última vez»
   const [extra, setExtra] = useState({ ejercicios: {}, ultimas: {} });
   // Las series añadidas («Añadir serie») de cada ejercicio, guardadas en el móvil mientras dura la sesión (antes vivían en
@@ -258,6 +294,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const [extras, setExtras] = useState(() => leerExtras(id));
   // (054) el esfuerzo de la sesión dicho en un toque al acabar la última serie (antes de «Terminar»): se guarda ya
   const [rpeRapido, setRpeRapido] = useState(null);
+  const [escala, setEscala] = useState(false);
+  // (capítulo de esfuerzo, migración 122) FBE Esencial: la serie de referencia de hoy, si toca
+  const referencia = useReferencia(id, { previa: modo === 'demo' && typeof location !== 'undefined' && /[?&]previa=1(&|$)/.test(location.search) });
   const cambiarExtra = (seId, n) => setExtras((x) => guardarExtras(id, { ...x, [seId]: n }));
   // Notas fijadas del atleta por ejercicio (se cargan con la sesión y se guardan al momento)
   const [notas, setNotas] = useState({});
@@ -358,9 +397,24 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   let previaDemo = false;
   try { previaDemo = modo === 'demo' && /[?&]previa=1(&|$)/.test(location.search); } catch { /* sin location */ }
   fijarPrimeraSerie(esPorSuCuenta(atleta) && !propio && encendido('primera_serie', previaDemo));
+  fijarPorSuCuenta(esPorSuCuenta(atleta) && !propio);
   // (v0.259, D10, P: 'sesion_corta') con 20-30 minutos, «Hacerlo así»: los multiarticulares primero y el resto en superserie
   const cortaOn = esPorSuCuenta(atleta) && !propio && encendido('sesion_corta', previaDemo);
   const [corta, setCorta] = usePreferencia(`fbe-corta-${id}`, null);
+  // (4/12/2026, capítulo de descansos, punto 12, P: 'sesiones_cortas') con «Quiero sesiones más cortas», el descanso
+  // acortado de cada ejercicio (lo guarda el árbol; la pauta no cambia)
+  const cortosOn = esPorSuCuenta(atleta) && !propio && encendido('sesiones_cortas', previaDemo);
+  const cortosEst = useCarga(() => (cortosOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'descanso')).catch(() => ({})) : Promise.resolve({})), [cortosOn, atleta.id]);
+  // (4/12/2026, capítulo de distribución y frecuencia, punto 9) FBE Esencial: el arranque suave de las rutinas de cuerpo entero
+  // de 4 y 5 días (sus dos primeras semanas, «te sobran 3 o más»); se mira el bloque de la semana de esta sesión
+  const bloqueId = esPorSuCuenta(atleta) && !propio ? det.datos?.semana?.bloque_id || null : null;
+  const bloqueSes = useCarga(() => (bloqueId ? backend.select('bloques', { eq: { id: bloqueId }, cols: 'id,nombre,fecha_inicio,es_plantilla' }).then((xs) => xs?.[0] || null).catch(() => null) : Promise.resolve(null)), [bloqueId]);
+  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') la técnica del segundo peldaño del árbol: la
+  // pauta no cambia; la sesión le pone la nota de la técnica las dos semanas que dura
+  const tecArbolOn = esPorSuCuenta(atleta) && !propio && encendido('arbol_tecnica', previaDemo);
+  const atascos = useCarga(() => (tecArbolOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'atasco')).catch(() => ({})) : Promise.resolve(null)), [tecArbolOn, atleta.id]);
+  const tempOn = esPorSuCuenta(atleta) && !propio && encendido('temporada_corta', previaDemo);
+  const periodoEst = useCarga(() => (tempOn ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'periodo')).catch(() => ({})) : Promise.resolve(null)), [tempOn, atleta.id]);
   // (v0.260, C3, P: 'plan_minimo') con el plan mínimo en marcha: lo principal, con 2 series (o, ese día, «Entrenar normal»)
   const pmOn = esPorSuCuenta(atleta) && !propio && encendido('plan_minimo', previaDemo);
   const notasPm = useCarga(() => (pmOn ? import('../../datos/api-constancia.js').then((m) => m.notasConstancia(backend, atleta.id)).catch(() => null) : Promise.resolve(null)), [atleta.id, pmOn], { recuerdo: `constancia-notas:${atleta.id}` });
@@ -473,11 +527,15 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.64 (4): todo lo de la sesión sale de esta lista, en el orden de hoy (la serie que toca, «Ahora toca», la píldora, la
   // pantalla de bloqueo, los tramos y el modo enfoque)
   // (v0.258) con «Hacerlo así» de un día regular o malo, la sesión ajustada (lo ya hecho no desaparece)
-  const enOrdenHoy = aplicarCorta(aplicarOrden(det.datos.ejercicios, ordenSes), cortaOn && !sesion.completada ? corta : null);
+  const suave = !sesion.completada && enArranqueSuave({ bloque: bloqueSes.datos, lunes: semana?.fecha_inicio });
+  const enOrdenHoy = aplicarCorta(conCortos(conTecnicaArbol(conArranqueSuave(aplicarOrden(det.datos.ejercicios, ordenSes), suave), sesion.completada ? null : atascos.datos, semana?.fecha_inicio), cortosEst.datos, !sesion.completada && !!cortosEst.datos?.[CLAVE_ELEGIDO]), cortaOn && !sesion.completada ? corta : null);
   // (27/11) en una semana de vuelta tras un parón, «Regular» no quita otra serie (la nota de la semana dice si lo es)
   const deVuelta = esSemanaDeVuelta(semana?.nota_coach);
   const propDia = unToque && !sesion.completada && prep?.asi === true ? propuestaDelDia(prep, enOrdenHoy, { vuelta: deVuelta }) : null;
-  const planMin = pmOn ? planMinimoDe({ notas: notasPm.datos?.planMinimo || [], hoy: hoyISO() }) : null;
+  // (4/12/2026, capítulo de periodización, punto 7, P: 'temporada_corta') en una temporada con menos tiempo, su plan mínimo
+  const tempo = tempOn ? periodoEst.datos?.[CLAVE_TEMPORADA] || null : null;
+  const planMin = (pmOn ? planMinimoDe({ notas: notasPm.datos?.planMinimo || [], hoy: hoyISO() }) : null)
+    || (tempo && enTemporada(tempo, hoyISO()) ? { desde: String(tempo.desde).slice(0, 10), hasta: String(tempo.hasta).slice(0, 10), semana: 1, temporada: true } : null);
   const propPm = planMin && !pmNormal && !sesion.completada ? propuestaPlanMinimo(enOrdenHoy) : null;
   const ejercicios = conAjusteDolor(aplicarPropuesta(enOrdenHoy, propPm || propDia, hechas), sesion.completada ? null : dolorSes?.ajustes);
   const ejerciciosPorId = { ...det.datos.ejerciciosPorId, ...extra.ejercicios };
@@ -500,12 +558,16 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const actualDe = (e) => (sustitutos[e.id] && ejerciciosPorId[sustitutos[e.id]]) || e.ejercicio;
   // v0.52.2: el descanso que vale para cada pauta: el del coach; si no puso, el que eligió el atleta para el ejercicio
   // que está haciendo; si no, el de por defecto de este móvil (Perfil → Sonido y vibración)
-  const descansoDefecto = leerAjustes().descansoDefecto;
-  const infoDescanso = (x) => descansoEfectivo(x, { propio: descansosPropios[actualDe(x).id] ?? null, defecto: descansoDefecto });
-  const descansoDe = resolverDescanso({ propios: descansosPropios, defecto: descansoDefecto, ejercicioDe: (x) => actualDe(x).id });
+  // (3/12/2026, capítulo de descansos) el de por defecto sale según el ejercicio (1:30, 2:00 o 3:00), salvo que haya elegido
+  // uno fijo en sus ajustes; y entre vueltas de una superserie en la que nadie ha puesto descanso, 0:45 o 1:30
+  const { descansoDefecto: descansoFijo, descansoTipo: segunTipo } = leerAjustes();
+  const defectoDe = (ej) => (segunTipo ? descansoTipo(ej) : descansoFijo);
+  const infoDescanso = (x) => descansoEfectivo(x, { propio: descansosPropios[actualDe(x).id] ?? null, defecto: defectoDe(actualDe(x)) });
+  const descansoDe = resolverDescanso({ propios: descansosPropios, defecto: (x) => defectoDe(actualDe(x)), ejercicioDe: (x) => actualDe(x).id,
+    vuelta: (g) => (segunTipo && g.items.every((x) => infoDescanso(x).origen === 'defecto') ? descansoVuelta(g.items.map(actualDe)) : null) });
   function elegirDescanso(ej, seg) {
     setDescansosPropios(guardarDescanso(atleta.id, ej.id, seg));
-    aviso(seg == null ? `${ej.nombre}: el descanso por defecto (${textoDescanso(descansoDefecto)})` : `Descanso de ${ej.nombre}: ${textoDescanso(seg)}`);
+    aviso(seg == null ? `${ej.nombre}: el descanso por defecto (${textoDescanso(defectoDe(ej))})` : `Descanso de ${ej.nombre}: ${textoDescanso(seg)}`);
   }
 
   const etiquetas = etiquetasSuperserie(ejercicios);
@@ -639,7 +701,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const discoMinimo = discoMinimoValido(discosLugar?.[lugar]) ? Number(discosLugar[lugar]) : DISCO_MINIMO_DEFECTO;
   const teclado = { app: tecladoApp, discoMinimo, lugar,
     alDisco: (d) => { setDiscosLugar({ ...(discosLugar || {}), [lugar]: d }); aviso(`Disco más pequeño ${lugar === 'casa' ? 'en casa' : lugar === 'viaje' ? 'de viaje' : 'en el gimnasio'}: ${num(d, 2)} kg`); },
-    alCalculadora: (kg) => setCalculadora({ kg }) };
+    alCalculadora: (kg) => setCalculadora({ kg }),
+    // (capítulo de esfuerzo) el «?» del teclado del esfuerzo
+    alEscala: () => setEscala(true) };
   // (belleza 530 y 531, v0.298) «A lo que toca»: lleva la vista a la serie que toca (abre su ejercicio si está plegado),
   // sin abrir el teclado, y la deja a la altura del pulgar: en el tercio de abajo de la pantalla, no arriba del todo
   function aLoQueToca() {
@@ -726,7 +790,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     // v0.49: al completar las series pautadas (las de «Añadir serie» no cuentan), la tarjeta se pliega en una línea
     // un momento después, para ver el check
     // (y con una serie añadida sin hacer, tampoco: se pliega cuando están todas las filas)
-    if (!previa && !filasHechas(e, extras[e.id], hechas[e.id]) && filasHechas(e, extras[e.id], { ...hechas[e.id], [numero]: local })) {
+    // (4/12/2026, técnicas avanzadas) con técnica en la última serie no se pliega sola: lo que toca hacer ahora (bajar el
+    // peso, las parciales...) va escrito dentro de la tarjeta, y plegada no se vería
+    if (!previa && !tecnicasDe(e).some((t) => t.ultima) && !filasHechas(e, extras[e.id], hechas[e.id]) && filasHechas(e, extras[e.id], { ...hechas[e.id], [numero]: local })) {
       cancelarPlegado(e.id);
       plegar.current[e.id] = setTimeout(() => { delete plegar.current[e.id]; plegarTarjeta(e); }, 700);
     }
@@ -741,13 +807,64 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     }
     // (a medida, 080) muy por encima del RPE pautado, o una serie de más: lo que su coach le dejó escrito para eso (si
     // la serie es récord, manda el récord). También al corregir el RPE de una serie ya hecha.
-    if (!recordAhora) { const g = fraseGamberrada({ pauta: e, numero, rpe: valores.rpe }); if (g) setTimeout(() => aviso(g, 'ok'), 350); }
+    let dicho = false;
+    if (!recordAhora) { const g = fraseGamberrada({ pauta: e, numero, rpe: valores.rpe }); if (g) { dicho = true; setTimeout(() => aviso(g, 'ok'), 350); } }
+    // (4/12/2026, capítulo de carga y repeticiones, punto 6) el primer día con un ejercicio (sin kilos pautados ni ningún
+    // registro suyo): tras cada serie, con cuánto seguir hasta caer en su zona; y ahí, su peso de partida (una vez por sesión)
+    const primerDia = !previa && !recordAhora && !dicho && !propio && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo && !ultimasDe(e)
+      ? trasSeriePrimerDia({ kg: valores.kg, reps: valores.reps, rpe: valores.rpe }, { rpeObjetivo: rpeObjetivoDe(e), repsMin: e.reps_min ?? null, salto: saltoDe(actualDe(e).nombre, valores.kg),
+        partidaSigue: esPorSuCuenta(atleta) && encendido('peso_partida', previaDemo) }) : null;
+    if (primerDia) {
+      const k = `fbe-partida:${atleta.id}:${id}:${e.id}`;
+      let ya = false;
+      if (primerDia.tipo === 'partida') { try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ } }
+      if (!ya) { dicho = true; setTimeout(() => aviso(primerDia.texto, 'ok'), 450); }
+    }
     // (alta, 43) FBE Esencial: tras la primera serie de un ejercicio sin kilos, la regla de la guía (si le sobraban muchas,
     // que suba; si ninguna, que baje)
-    if (!previa && !recordAhora && numero === 1 && esPorSuCuenta(atleta) && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo) {
+    if (!previa && !recordAhora && !dicho && numero === 1 && esPorSuCuenta(atleta) && e.carga_sugerida_kg == null && !actualDe(e).por_tiempo) {
       const c = consejoPeso(valores.rpe);
-      if (c) setTimeout(() => aviso(c, 'ok'), 450);
+      if (c) { dicho = true; setTimeout(() => aviso(c, 'ok'), 450); }
     }
+    // (3/12/2026, capítulo de esfuerzo) cuánto apretar: como mucho una línea, si no se le ha dicho ya otra cosa. «Es normal
+    // que la última cueste más» y «el límite, mejor en la última serie», una vez por sesión; «en los grandes, deja margen»,
+    // una vez por ejercicio y mes
+    // (capítulo de esfuerzo, migración 122) si era su serie de referencia, se apunta y sale el resultado (y no se le dice nada más)
+    const totalRef = ejerciciosConExtras.find((x) => x.id === e.id)?.series ?? e.series;
+    const esReferencia = !previa && referencia.esLaSuya(e.id, numero, totalRef);
+    if (esReferencia) { dicho = true; referencia.alGuardar(e, numero, valores, hechas[e.id], totalRef); }
+    if (!previa && !recordAhora && !dicho && !propio && valores.rpe !== '' && valores.rpe != null) {
+      const total = ejerciciosConExtras.find((x) => x.id === e.id)?.series ?? e.series;
+      const sube = !!progresionAuto && e.carga_sugerida_kg == null && objetivoDe(e) != null && objetivoDe(e) - Number(valores.rpe) >= 1;
+      const l = lineaEsfuerzo({ pauta: e, ejercicio: actualDe(e), numero, total, rpe: valores.rpe, sube });
+      if (l) {
+        const k = claveLinea(l.clave, { atletaId: atleta.id, sesionId: id, ejercicioId: actualDe(e).id, hoy: hoyISO() });
+        let ya = false;
+        try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
+        if (!ya) { dicho = true; avisoTrasSerie(l.texto); }
+      }
+    }
+    // (3/12/2026, capítulo de sobrecarga progresiva) una repetición más que la semana pasada en esta serie, con el mismo
+    // peso, también es progresar: se le dice una vez por sesión (si no se le ha dicho ya otra cosa)
+    if (!previa && !recordAhora && !dicho && !propio) {
+      const u = ultimasDe(e);
+      const antes = (u?.series || []).find((q) => Number(q.numero) === Number(numero));
+      if (unaMas({ ahora: local, antes, fechaAntes: u?.fecha, hoy: hoyISO() })) {
+        const k = claveUnaMas({ atletaId: atleta.id, sesionId: id });
+        let ya = false;
+        try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
+        if (!ya) avisoTrasSerie(LINEA_UNA_MAS);
+      }
+    }
+    // (3/12/2026, capítulo de descansos) descansar poco se nota en la serie siguiente: se le dice, cada cosa una vez por sesión
+    if (!previa) import('../../logica/descansos.js').then((m) => {
+      const a = m.avisoDescanso({ series: Object.values({ ...hechas[e.id], [numero]: local }), ejercicio: actualDe(e), descanso: infoDescanso(e).seg });
+      if (!a) return;
+      const k = m.claveDescanso({ clave: a.clave, atletaId: atleta.id, sesionId: id });
+      let ya = false;
+      try { ya = !!localStorage.getItem(k); if (!ya) localStorage.setItem(k, '1'); } catch { /* sin almacenamiento: puede repetirse */ }
+      if (!ya) setTimeout(() => aviso(a.texto), 900);
+    }).catch(() => {});
     if (!previa) {
       // Qué toca ahora: en una superserie se pasa al siguiente ejercicio de la ronda sin descanso
       const cuenta = Object.fromEntries(ejercicios.map((x) => [x.id, Object.keys(hechas[x.id] || {}).length]));
@@ -838,6 +955,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       }));
     }
     if (texto) {
+      if (deshacer) ordenAvisado.current = Date.now();
       aviso(texto, 'ok', deshacer ? { texto: 'Deshacer', fn: () => {
         const foto2 = fotoTarjetas();
         setOrdenSes(antes.orden); setProxima(antes.proxima);
@@ -861,10 +979,14 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     const sig = nx && lista.find((x) => x.id === nx.id);
     // La tarjeta que se deja para luego se cierra (si no tiene series): así lo siguiente queda a la vista
     if (!Object.keys(hechas[e.id] || {}).length) setAbiertos((a) => { const n = new Set(a || []); n.delete(e.id); return n; });
-    cambiarOrden(o, { texto: `${actualDe(e).nombre}, para luego${sig ? `. Ahora: ${nombreCon(sig)}` : ''}`, foco: true });
+    // (3/12/2026, capítulo de selección) si es un básico y queda detrás de ejercicios pequeños, se recuerda (no impide nada)
+    const pend = lista.filter((x) => !filasHechas(x, extras[x.id], hechas[x.id])).map((x) => ({ ...x, ejercicio: actualDe(x) }));
+    const grande = basicoTrasPequenos(pend)?.id === e.id;
+    cambiarOrden(o, { texto: `${actualDe(e).nombre}, para luego${sig ? `. Ahora: ${nombreCon(sig)}` : ''}${grande ? `. ${LINEA_ORDEN}` : ''}`, foco: true });
   }
 
   async function quitar(e, numero) {
+    referencia.alQuitar(e.id, numero);
     const previa = hechas[e.id]?.[numero];
     cancelarPlegado(e.id);
     setHechas((h) => { const m = { ...h[e.id] }; delete m[numero]; return { ...h, [e.id]: m }; });
@@ -993,6 +1115,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       ) : preguntarPrep ? <Preparacion inicial={prep} alGuardar={guardarPrep} alSaltar={editandoPrep ? () => setEditandoPrep(false) : () => { setPrepSaltada(true); quitarPrepAntigua(); }} />
         : consejo && !sesion.completada && <ConsejoDia consejo={consejo} prep={prep} eleccion={eleccionCarga} alElegir={(v) => { setEleccionCarga(v); aviso(v === 'subir' ? 'Hoy vas con la carga que toca' : 'Hoy vas con los pesos de la última vez'); }} alCambiar={() => setEditandoPrep(true)} alQuitar={async () => { await guardarPrep(null); setPrepSaltada(true); }} />}
 
+      {/* (capítulo de distribución y frecuencia, punto 9) las dos primeras semanas de una rutina de cuerpo entero de 4 o 5 días */}
+      {suave && ejercicios.length > 0 && <p class="peq secundario fb9-suave" role="note" data-arranque-suave="">{/* (belleza 9.13) en su tarjeta con la franja del acento y su icono */}<Icono n="sol" width="16" height="16" style={{ marginTop: 'var(--esp-2)', color: 'var(--morado)' }} /><span>{TEXTO_ARRANQUE}</span></p>}
       {/* (v0.260, C3) el plan mínimo en marcha: lo principal, con 2 series, o «Entrenar normal» ese día */}
       {planMin && !sesion.completada && ejercicios.length > 0 && (
         <div class={propPm ? 'cns-linea' : 'cns-linea cns-linea-normal'} role="status" data-cns="sesion">
@@ -1045,15 +1169,16 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           const actual = actualDe(e);
           const cambiado = actual.id !== e.ejercicio.id;
           const zonaDur = !sesion.completada && dolorSes?.zonas?.[e.id];
-          const durante = zonaDur && Object.keys(hechas[e.id] || {}).length > 0 ? <DolorDurante key={'durante' + e.id} zona={zonaDur} sesionId={sesion.id} pautaId={e.id} inicio={dolorSes?.antes?.[zonaDur] ?? null} /> : null;
+          const durante = zonaDur && Object.keys(hechas[e.id] || {}).length > 0 ? <DolorDurante key={'durante' + e.id} zona={zonaDur} sesionId={sesion.id} pautaId={e.id} ejercicioId={actual.id} inicio={dolorSes?.antes?.[zonaDur] ?? null} /> : null;
           const tarjeta = (
             <Ejercicio key={e.id} sesionId={sesion.id} esUltimo={e.id === ultimoEj} recienHecho={!!recienTramo && tramos.some((t) => t.id === recienTramo && t.ids.includes(e.id))} e={e} actual={cambiado ? actual : null} ultimas={cambiado ? ultimas[actual.id] || null : e.ultimas}
               foco={semana?.foco} progresionAuto={progresionAuto && !cambiado && !frenar} etiqueta={etiquetas[e.id]} records={records}
+              referencia={cambiado ? null : referencia.de(e.id)} alReferencia={referencia}
               nota={notas[actual.id]} guardarNota={(t) => guardarNota(actual.id, t)}
               coach={det.datos.coach?.[actual.id] || null}
               recordatorios={tecnica037.datos?.recs?.[actual.id] || []} modelos={tecnica037.datos?.modelos?.[actual.id] || []}
-              avisoZona={conocerte.avisoDe(actual)} haceAno={haceAno.datos?.[actual.id] || null}
-              descanso={infoDescanso(e)} descansoPropio={descansosPropios[actual.id] ?? null} descansoDefecto={descansoDefecto} elegirDescanso={(seg) => elegirDescanso(actual, seg)}
+              avisoZona={conocerte.avisoDe(actual)} diaMalo={consejo?.nivel === 'malo'} haceAno={haceAno.datos?.[actual.id] || null}
+              descanso={infoDescanso(e)} descansoPropio={descansosPropios[actual.id] ?? null} descansoDefecto={defectoDe(actual)} elegirDescanso={(seg) => elegirDescanso(actual, seg)}
               lugar={porLugar[e.id] && sustitutos[e.id] === porLugar[e.id] ? lugar : null} deshacerLugar={() => deshacerLugar(e.id)}
               sinMaterial={lugar !== 'gimnasio' && sinAlternativa.includes(e.id) && !cambiado ? lugar : null}
               videos={videos.enviados[e.id] || 0} videosPendientes={videos.pendientes[e.id] || 0} alSubirVideo={() => setRecontarVideos((n) => n + 1)}
@@ -1081,12 +1206,12 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         if (!g.letra) return reloj ? [...tarjetas, reloj] : tarjetas;
         const d = descansoGrupo(g, descansoDe);
         // (tuyo): si el de la ronda no es uno que puso el coach
-        const dTuyo = d && !g.items.some((x) => { const i = infoDescanso(x); return i.origen === 'coach' && i.seg === d; });
+        const dTuyo = d && descansoDe.vuelta(g) == null && !g.items.some((x) => { const i = infoDescanso(x); return i.origen === 'coach' && i.seg === d; });
         return [
           <section class="superserie" key={`ss-${g.items[0].id}`} aria-label={`Superserie ${g.letra}`}>
             <div class="superserie-cab">
               <span class="ss-letra" aria-hidden="true">{g.letra}</span>
-              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? ` y descansa ${mmss(d)}${dTuyo ? ' (tuyo)' : ''} al acabar la ronda` : ' y descansa al acabar la ronda'}.</span>
+              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? <> y descansa <strong class="num">{mmss(d)}</strong>{dTuyo ? ' (tuyo)' : ''} al acabar la ronda</> : ' y descansa al acabar la ronda'}.</span>
             </div>
             {tarjetas}
             {ssPasa && g.items.some((x) => x.id === ssPasa.id) && <i class="sj-ss-luz" key={ssPasa.n} aria-hidden="true" />}
@@ -1134,6 +1259,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           // En una sesión con ejercicios, el temporizador es solo una parte (el «para acabar»): manda el reloj de la sesión
           setIntervalos(null); setMinutosHechos(ejercicios.length ? null : minutos + 5); setTerminando(true);
         }} />}
+      {escala && <HojaEscala alCerrar={() => setEscala(false)} />}
+      {referencia.resultado && <ResultadoReferencia resultado={referencia.resultado} alCerrar={referencia.cerrar} alContestar={referencia.contestar} />}
       {calculadora && <Calculadora inicial={calculadora.kg ? { kg: calculadora.kg, reps: 5, rpe: 8 } : ultimaHecha ? { kg: vista(Number(ultimaHecha.kg)) || (enLibras() ? 135 : 60), reps: ultimaHecha.reps || 5, rpe: ultimaHecha.rpe ? Math.round(ultimaHecha.rpe) : 8 } : {}}
         discos={discosCon(discoMinimo)} alCerrar={() => setCalculadora(false)} />}
       {ordenando && (
@@ -1213,8 +1340,11 @@ function Cronometro({ inicio, minutos, hechas, total, queda = null, alBloquear =
 // (vista 264) tus últimas seis veces en un ejercicio (lo de hoy no cuenta): del historial (guardado en el móvil)
 function LineaEjercicio({ ejercicioId }) {
   const { api, atleta } = useApp();
-  const r = useCarga(() => api.historialEjercicio(atleta.id, ejercicioId).then((x) => lineaUltimas(x?.series || [], { antesDe: hoyISO() })).catch(() => []), [atleta.id, ejercicioId], { recuerdo: `linea-ej:${atleta.id}:${ejercicioId}` });
-  return <LineaUltimas puntos={r.datos} />;
+  // (3/12/2026, capítulo de sobrecarga progresiva) y cómo va: «Subiendo», «Tomando impulso», «Igual» o «Atascado»
+  const r = useCarga(() => api.historialEjercicio(atleta.id, ejercicioId).then((x) => ({ puntos: lineaUltimas(x?.series || [], { antesDe: hoyISO() }), estado: estadoProgreso(x?.series || [], { antesDe: hoyISO(), hoy: hoyISO() }) })).catch(() => null), [atleta.id, ejercicioId], { recuerdo: `linea-estado-ej:${atleta.id}:${ejercicioId}` });
+  if (!r.datos) return null;
+  // (5/12/2026, belleza 7.12) la línea y su estado («Atascado»), juntos en una fila
+  return <div class="fb7-linea"><LineaUltimas puntos={r.datos.puntos} />{r.datos.estado && <p class="estado-ejercicio"><ChipEstado e={r.datos.estado} /></p>}</div>;
 }
 
 // (vista 265) una vez por sesión (se recuerdan las últimas 30, solo su id): devuelve si es la primera vez
@@ -1235,14 +1365,21 @@ function serieDeAntes(ultimas, numero) {
   return { kg: kg && enLibras() ? vista(kg) : kg, reps: Number(x.reps) };
 }
 
-function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
-  descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, haceAno = null,
+function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, referencia = null, alReferencia = null, e, actual, ultimas, foco, progresionAuto, etiqueta, records = {}, hechas, enCola, abierto, siguiente = null, alternar, guardar, quitar, cambiar, nota, guardarNota, videos = 0, videosPendientes = 0, alSubirVideo, coach = null, lugar = null, deshacerLugar, sinMaterial = null, recordatorios = [], modelos = [],
+  descanso = { seg: null, origen: null }, descansoPropio = null, descansoDefecto = null, elegirDescanso, teclado = null, avisarCambio = null, avisoZona = null, diaMalo = false, haceAno = null,
   luego = null, ordenar = null, extra = 0, setExtra = () => {}, seriaRecord = null, ultimaDeSesion = null }) {
   // (belleza 520) la fila que se acaba de añadir con «Añadir serie» (para que nazca de la última)
   const nacida = useRef({ k: 0, t: 0 });
   const { atleta, propio, aviso } = useApp();
   const [hoja, setHoja] = useState(null); // tecnica | cambiar | historial | aproximacion
   const [editandoNota, setEditandoNota] = useState(false);
+  // (2/12/2026) la técnica de la última serie y la superserie, con su ficha
+  const tecnicas = tecnicasDe(e);
+  // (3/12/2026, capítulo de técnicas avanzadas) la de la última serie: guiada al acabarla, y los días que no toca
+  const tecUltima = tecnicas.find((t) => t.ultima) || null;
+  const tecHoyNo = !!tecUltima && sinTecnicaHoy({ foco, diaMalo, molestia: !!avisoZona });
+  const tecGuia = tecUltima && !tecHoyNo && hechas[e.series] ? guiaTecnica(tecUltima.id, { kg: hechas[e.series].kg, textoKg: (x) => pesoTxt(x, 2) }) : null;
+  const [fichaTec, setFichaTec] = useState(null);
   // (FBE Esencial) quien va por su cuenta lee el esfuerzo como en la guía («Te sobran 4-5»); la plancha va por tiempo (y si
   // cambió a una alternativa, cuenta la alternativa)
   const sobran = esPorSuCuenta(atleta);
@@ -1260,6 +1397,17 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
   const quitable = filas > e.series && !hechas[filas] && !enCola[`${e.id}-${filas}`] ? filas : null;
   const activa = Array.from({ length: filas }, (_, i) => i + 1).find((k) => !hechas[k]);
   const { ej, prescripcion, sugerencia, barra, conAproximacion, kgTrabajo, propuesta, top } = prepararEjercicio(e, actual, ultimas, foco, progresionAuto);
+  // (capítulo de carga) «por qué este rango»: una línea en la hoja «Más», si las repeticiones son las del motor para él
+  // (capítulo de descansos) y «por qué este descanso», ahí y en la hoja «Descanso», si lleva el de su tipo de ejercicio
+  const [porQue, setPorQue] = useState(null);
+  const [porQueD, setPorQueD] = useState(null);
+  useEffect(() => {
+    if (hoja !== 'mas' && hoja !== 'descanso') return undefined;
+    let vivo = true;
+    if (hoja === 'mas') import('../../logica/carga.js').then((m) => { if (vivo) setPorQue(m.porQueRango({ ejercicio: ej, pauta: e })); }).catch(() => {});
+    import('../../logica/descansos.js').then((m) => { if (vivo) setPorQueD(m.porQueDescanso(ej, descansoPropio == null ? descanso.seg : null)); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [hoja, ej.id, descanso.seg]);
   // (sonido 2, tanda 5) al abrir un ejercicio en el que la app propone subir carga (y aún sin series), un «ding» que sube
   useEffect(() => { if (abierto && n === 0 && sugerencia?.tipo === 'subir') { sonarFBE('progresion'); setTimeout(() => sonarVozCoach('a_por_record'), 550); } }, [abierto]);
   // v0.63: lo escrito en cada serie (lo lleva el ejercicio, no cada fila: un cambio puede pasar a las siguientes). Las hechas
@@ -1391,7 +1539,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
       </button>
       {abierto && (
         <div class="ejercicio-cuerpo">
-          {siguiente && !ultimas && !Object.keys(hechas).length && <AntesDeEmpezar ej={ej} />}
+          {siguiente && !ultimas && !Object.keys(hechas).length && <AntesDeEmpezar ej={ej} alVerFicha={() => setHoja('ficha-tecnica')} />}
           {/* (personalización 2, tanda 4) la primera vez con este ejercicio: el mensaje de su coach, si lo ha escrito */}
           {!ultimas && !Object.keys(hechas).length && <MensajeCoach momento="primera_vez" ejercicio={ej.nombre} clase="primera-vez-coach" />}
           {/* (a medida, 080) lo que su coach le dejó escrito para este ejercicio (antes de empezarlo) */}
@@ -1404,14 +1552,34 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {esUltimo && Object.keys(hechas).length > 0 && Object.keys(hechas).length === e.series - 1 && <PonTuCancion sesionId={sesionId} himno="ultima" />}
           <NotaFijada nota={nota} alGuardar={guardarNota} editando={editandoNota} alEditar={setEditandoNota} />
           {/* (alta, 42) FBE Esencial: la primera vez, sin kilos pautados, «¿Qué peso pongo?» (el texto de la guía) */}
-          {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} />}
+          {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
+          {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario fb10-primer" data-primer-dia="">{/* (belleza 10.9) en su tarjeta con el disco */}<Icono n="disco" width="18" height="18" style={{ color: 'var(--morado)' }} /><span>{TEXTO_PRIMER_DIA}</span></p>)}
+          {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
           {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
+          {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}
+          {/* (3/12/2026, capítulo de sobrecarga progresiva) antes de su primera serie, como mucho una línea: que hoy sube de
+              peso, o cómo hacer cada repetición */}
+          {sesionId && !Object.keys(hechas).length && !completo && !(referencia && referencia.fase === 'propuesta') && <PistaProgresar ej={ej} pauta={e} kgHoy={actual ? null : (kgTrabajo ?? e.carga_sugerida_kg)} ultimas={ultimas} sesionId={sesionId} />}
           {lugar && <p class="cambio-lugar"><span>Cambiado por tu material. Lo que apuntes queda como {ej.nombre}.</span><button class="btn-texto" onClick={deshacerLugar}><Icono n="reiniciar" /> Deshacer</button></p>}
           {sinMaterial && <p class="cambio-lugar"><span>{sobran ? 'No hay una alternativa marcada que puedas hacer con tu material. Hazlo como puedas o cámbialo tú.' : 'Tu coach no ha marcado una alternativa que puedas hacer con tu material. Hazlo como puedas, cámbialo tú o coméntaselo.'}</span></p>}
           {coach?.lista?.length > 0 && <LoQueTeDijo coach={coach} nombre={ej.nombre} />}
-          {(e.notas_coach || e.prioridad === 'muy_baja' || planchaConPeso) && (
+          {(e.notas_coach || e.prioridad === 'muy_baja' || planchaConPeso || tecnicas.length > 0) && (
             <div class="ejercicio-extra">
               {e.notas_coach && <p><strong>Nota: </strong><TextoConEnlaces texto={e.notas_coach} como="span" /></p>}
+              {tecnicas.length > 0 && (
+                <p class="fila-envolver tec-fila">
+                  {tecnicas.map((t) => (
+                    <button key={t.id} type="button" class="chip tec-chip" data-tec={t.id} onClick={() => setFichaTec(t)} aria-label={`Qué es: ${t.nombre}`}>
+                      {/* (5/12/2026, belleza 12.5) el rayo de la técnica: el icono «info» no existe y no se veía nada */}
+                      <Icono n="rayo" width={14} height={14} />{t.ultima ? `Última serie: ${t.nombre.toLocaleLowerCase('es')}` : t.nombre}
+                    </button>
+                  ))}
+                </p>
+              )}
+              {tecHoyNo && <p class="fb12-hoyno" data-tecnica-hoy-no>{LINEA_SIN_TECNICA}</p>}
+              {tecGuia && <p role="status" class="fb12-guia" data-tec={tecUltima.id} data-tecnica-guia><strong>{tecGuia}</strong></p>}
+              {/* (4/12/2026, capítulo de técnicas avanzadas, puntos 6 y 7) el reloj de la pausa y «¿Cuántas de más?» (con la 125) */}
+              {tecGuia && SE_APUNTA.includes(tecUltima.id) && <TecnicaMas tecnica={tecUltima.id} pautaId={e.id} numero={e.series} serie={hechas[e.series]} />}
               {planchaConPeso && <p><strong>Con peso: </strong>un disco en la parte alta de la espalda (que te lo coloque alguien) o un chaleco con lastre. Si no puedes, hazla más difícil, con los codos más adelantados o un pie en el aire, y apunta 0 kg.</p>}
               {e.prioridad === 'muy_baja' && <p>Si vas justo de tiempo, este es el que puedes saltarte.</p>}
             </div>
@@ -1419,7 +1587,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {ultimas && (
             <p class="ultima-vez">
               La última vez ({fmtCorta(ultimas.fecha)}):{' '}
-              {ultimas.series.map((s, i) => <span key={i}>{i ? ', ' : ''}<span class="uv-serie"><span class="num">{textoSerie({ ...s, rpe: null })}</span>{s.rpe ? `\u00a0@${num(s.rpe)}` : ''}</span></span>)}
+              {ultimas.series.map((s, i) => <span key={i}>{i ? ', ' : ''}<span class="uv-serie"><span class="num">{textoSerie({ ...s, rpe: null })}</span>{s.rpe ? <span class="fb7-uv-rpe" style={{ '--esf': 'var(--esf-' + Math.min(10, Math.max(6, Math.floor(Number(s.rpe)))) + ')' }}>{`\u00a0@${num(s.rpe)}`}</span> : ''}{masDe(s) ? ` (${masDe(s)})` : ''}</span></span>)}
             </p>
           )}
           {/* (vista 264) y, junto a ella, tu línea: tus últimas seis veces (1RM estimado) */}
@@ -1429,7 +1597,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
           {haceAno && <HaceUnAno ultimas={haceAno} />}
           {ultimas && !completo && elegirDescanso && !etiqueta && <CostumbreDescanso ej={ej} ultimas={ultimas} descanso={descanso} elegir={elegirDescanso} />}
           {/* Se queda hasta acabar el ejercicio: si desapareciera tras la primera serie, las filas subirían bajo el dedo */}
-          {sugerencia && n < e.series && <p class={`sugerencia ${sugerencia.tipo}`}><Icono n={sugerencia.tipo === 'subir' ? 'arriba' : 'reiniciar'} />{sugerencia.texto}</p>}
+          {sugerencia && n < e.series && <p class={`sugerencia ${sugerencia.tipo}`}><Icono n={sugerencia.tipo === 'mantener' ? 'reiniciar' : 'arriba'} />{sugerencia.texto}</p>}
           {/* v0.63 (3): la primera vez, en el móvil (con el dedo), cómo marcar sin apuntar y cómo abrir el teclado */}
           {siguiente && !completo && tactil() && <Pista id="deslizar-serie" icono="hecho">Desliza una serie a la derecha para marcarla como hecha (lo mismo que ✓: con lo que hayas escrito o, si no, con lo que te propone).{teclado?.app ? ' Mantenla pulsada para abrir el teclado en los kilos.' : ''}</Pista>}
           <div class="series-cab zd-cab" aria-hidden="true"><span>Serie</span><span>{enLibras() ? 'Lb' : 'Kg'}</span><span>{porTiempo ? 'Seg' : 'Reps'}</span><span>Esfuerzo</span><span /></div>
@@ -1455,9 +1623,10 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
                   const escrito = aNum((borr[k] || VACIA).kg);
                   const otro = escrito != null && Math.abs(escrito - Number(prop.kg)) > 1e-9;
                   return (
-                    <p class="backoff-nota ajuste-nota" role="status">
+                    <p class="backoff-nota ajuste-nota fb10-ajuste" data-sentido={prop.ajuste.sentido} role="status">
                       <Icono n={prop.ajuste.sentido === 'bajar' ? 'abajo' : 'arriba'} />
-                      <span>{textoAjuste(prop.ajuste, pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2))}.</span>
+                      {/* (belleza 10.2) los kilos nuevos, en negrita (mismo texto) */}
+                      <span>{(() => { const kgT = pesoTxt(propuesta(k, hechas)?.kg ?? prop.ajuste.kg, 2); const t = textoAjuste(prop.ajuste, kgT); const i = kgT ? t.indexOf(kgT) : -1; return i < 0 ? t : <>{t.slice(0, i)}<strong>{kgT}</strong>{t.slice(i + kgT.length)}</>; })()}.</span>
                       {otro && <button type="button" class="btn btn-peq" onClick={() => cambiarBorr(k, 'kg', fmtV(prop.kg, 2))}>Usar {fmtV(prop.kg, 2)}</button>}
                     </p>
                   );
@@ -1478,6 +1647,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
             <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
           </div>
+          {/* (3/12/2026, capítulo de selección) FBE Esencial: al acabarlo, una vez, «¿Qué tal este ejercicio?» (si no es básico) */}
+          {completo && <QueTal e={e} ej={ej} sesionId={sesionId} />}
           <div class="acciones-ej">
             {!propio && !sobran && <SubirArchivo atletaId={atleta.id} sesionEjercicioId={e.id} ejercicioId={ej.id} titulo={`Vídeo: ${ej.nombre}`} etiqueta={videos + videosPendientes > 0 ? 'Enviar otro vídeo' : undefined} alSubir={alSubirVideo}
               ejercicio={ej} series={Array.from({ length: filas }, (_, i) => i + 1).map((k) => ({ numero: k, texto: hechas[k] ? textoSerieVideo(hechas[k]) : null, rpe: hechas[k]?.rpe != null && Number(hechas[k].rpe) > 0 ? Number(hechas[k].rpe) : null }))}
@@ -1489,6 +1660,9 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
       )}
       {hoja === 'mas' && (
         <Hoja titulo={ej.nombre} alCerrar={() => setHoja(null)}>
+          {/* (5/12/2026, belleza 10.13 y 10.14) el rango y el descanso, cada uno en su tarjeta con su icono */}
+          {porQue && <p class="peq secundario fb10-porque" data-porque-rango><Icono n="regla" /><span>{porQue}{e.reps_min != null && e.reps_max != null && Number(e.reps_max) <= 20 && <span class="fb10-regla" aria-hidden="true" style={{ '--a': (Math.max(0, Number(e.reps_min) - 1) * 5) + '%', '--b': (Number(e.reps_max) * 5) + '%' }} />}</span></p>}
+          {porQueD && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porQueD}</span></p>}
           <ul class="lista hoja-acciones">
             {herramientas.map((h) => (
               <li key={h.id} data-h={h.id}>
@@ -1507,10 +1681,23 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, e, 
         </Hoja>
       )}
       {hoja === 'tecnica' && <Tecnica ej={ej} alCerrar={() => setHoja(null)} />}
-      {hoja === 'descanso' && <ElegirDescanso nombre={ej.nombre} propio={descansoPropio} defecto={descansoDefecto}
+      {fichaTec && (
+        <Hoja titulo={fichaTec.nombre} alCerrar={() => setFichaTec(null)}>
+          <div class="pila tec-ficha" data-tec={fichaTec.id}>
+            {/* (5/12/2026, belleza 12.1 y 12.2) la imagen en franja panorámica (antes, tan alta que el texto quedaba fuera de la
+                pantalla) y «Solo en la última serie», como chip con su icono */}
+            {hayImagen(fichaTec.imagen) && <span class="fb12-img"><Imagen id={fichaTec.imagen} clase="tec-img" tamanos="(min-width: 720px) 640px, 100vw" /></span>}
+            {fichaTec.ultima && <p class="peq secundario fb12-ultima"><Icono n="diana" />{LINEA_ULTIMA}</p>}
+            <p>{fichaTec.texto}</p>
+          </div>
+        </Hoja>
+      )}
+      {hoja === 'descanso' && <ElegirDescanso nombre={ej.nombre} propio={descansoPropio} defecto={descansoDefecto} porque={porQueD}
         alElegir={(seg) => { elegirDescanso(seg); setHoja(null); }} alCerrar={() => setHoja(null)} />}
       {hoja === 'cambiar' && <Cambiar e={e} actual={ej} sesionId={sesionId} alCerrar={() => setHoja(null)} alElegir={(x, o) => { cambiar(x, o); setHoja(null); }} />}
       {hoja === 'historial' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="historial" alCerrar={() => setHoja(null)} />}
+      {/* (3/12/2026, técnica 1) desde «Es nuevo para ti»: su ficha, en «Técnica» */}
+      {hoja === 'ficha-tecnica' && <HistorialEjercicio atletaId={atleta.id} ejercicio={ej} inicial="tecnica" alCerrar={() => setHoja(null)} />}
       {hoja === 'tempo' && <Metronomo tempo={tempo} nombre={ej.nombre} reps={e.reps_max ?? e.reps_min ?? 8} alCerrar={() => setHoja(null)} />}
       {hoja === 'aproximacion' && <Aproximacion nombre={ej.nombre} kg={kgTrabajo} reps={e.reps_max ?? e.reps_min ?? 5} conBarra={barra} alCerrar={() => setHoja(null)} />}
     </article>
@@ -1587,13 +1774,13 @@ function Tecnica({ ej, alCerrar }) {
 // Cambiar el ejercicio por una alternativa equivalente (las que marca el coach en la biblioteca)
 // v0.52.2: el descanso de un ejercicio en el que el coach no ha puesto uno (se guarda en este móvil, para ese
 // ejercicio en todas las sesiones). Elegir uno lo guarda y cierra, como «Cambiar».
-function ElegirDescanso({ nombre, propio, defecto, alElegir, alCerrar }) {
+function ElegirDescanso({ nombre, propio, defecto, porque = null, alElegir, alCerrar }) {
   const { atleta } = useApp();
   const tuyo = DESCANSOS_ATLETA.includes(propio) ? propio : null;
   const Opcion = ({ valor, texto, nota = null }) => {
     const elegida = valor === tuyo;
     return (
-      <button type="button" class={elegida ? 'elegida' : ''} aria-pressed={elegida ? 'true' : 'false'} onClick={() => alElegir(valor)}>
+      <button type="button" class={elegida ? 'elegida' : ''} data-op={valor === null ? 'defecto' : !valor ? 'sin' : undefined} aria-pressed={elegida ? 'true' : 'false'} onClick={() => alElegir(valor)}>
         <span class="separa"><span style="font-weight:600">{texto}</span>{elegida && <Icono n="hecho" />}</span>
         {nota && <span class="mini terciario">{nota}</span>}
       </button>
@@ -1603,8 +1790,10 @@ function ElegirDescanso({ nombre, propio, defecto, alElegir, alCerrar }) {
     <Hoja titulo="Descanso" alCerrar={alCerrar}>
       <Imagen id="descanso" clase="franja-ilu franja-hoja franja-descanso" tamanos="(min-width: 640px) 560px, 92vw" />
       <p class="peq secundario">{esPorSuCuenta(atleta) ? `${nombre} no lleva descanso pautado.` : `Tu coach no te ha puesto descanso en ${nombre}.`} El que elijas arranca solo al marcar cada serie, en todas tus sesiones, y se guarda en este móvil.</p>
-      <div class="lista-elegir lista-descansos" role="group" aria-label={`Descanso de ${nombre}`}>
-        <Opcion valor={null} texto="Usar el de por defecto" nota={`Ahora, ${textoDescanso(defecto)}. Se cambia en Perfil, en «Sonido y vibración».`} />
+      {porque && <p class="peq secundario fb10-porque" data-porque-descanso><Icono n="reloj" /><span>{porque}</span></p>}
+      {/* (5/12/2026, belleza 11.1 a 11.5) las opciones como teclas en dos columnas; la de por defecto y «sin descanso», a lo ancho */}
+      <div class="lista-elegir lista-descansos fb11-desc" role="group" aria-label={`Descanso de ${nombre}`}>
+        <Opcion valor={null} texto="Usar el de por defecto" nota={<>{/* (belleza 11.2) el tiempo, en negrita (mismo texto) */}Ahora, <b>{textoDescanso(defecto)}</b>. Se cambia en Perfil, en «Sonido y vibración».</>} />
         {DESCANSOS_ATLETA.map((s) => <Opcion key={s} valor={s} texto={s ? mmss(s) : 'Sin descanso automático'} />)}
       </div>
     </Hoja>
@@ -1638,7 +1827,8 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
   const principal = e.ejercicio.grupos_musculares?.[0];
   // (perfil, tanda 4) los que prefiere evitar no salen entre las alternativas (se dice cuántos y cuáles)
   const evitados = mapaEvitados(usePersonal().datos);
-  const alternativas = apartarEvitados(ordenarAlternativas(e.alternativas, elegidaAntes), evitados);
+  // (3/12/2026, capítulo de selección) las del mismo movimiento primero; la que eligió otras veces, delante de todo
+  const alternativas = apartarEvitados(ordenarAlternativas(porMovimiento(e.ejercicio, e.alternativas), elegidaAntes), evitados);
   const delGrupo = apartarEvitados((biblioteca.datos || []).filter((x) => x.activo !== false && x.grupos_musculares?.[0] === principal && x.id !== e.ejercicio.id && !e.alternativas.some((a) => a.id === x.id)), evitados).quedan;
   // (YouTube) cada variante lleva su propio vídeo: se dice cuál lo tiene y se puede ver antes de elegirla
   const [verVideo, setVerVideo] = useState(null);
@@ -1671,11 +1861,11 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
         <Opcion x={e.ejercicio} nota="El que tienes pautado" />
         {/* (personalización 3, tanda 5) la que eligió la última vez, delante */}
         {alternativas.quedan.map((x) => <Opcion x={x} key={x.id} nota={x.id === elegidaAntes ? 'La que elegiste la última vez' : null} />)}
-        {!e.alternativas.length && <div class="panel-pad peq secundario">{suyo ? 'Este ejercicio no tiene alternativas marcadas.' : 'Tu coach no ha marcado alternativas para este ejercicio.'}</div>}
+        {!e.alternativas.length && <div class="panel-pad peq secundario fbA5-sin"><Icono n="pregunta" width="16" height="16" style={{ flex: 'none', marginTop: '2px' }} /><span>{suyo ? 'Este ejercicio no tiene alternativas marcadas.' : 'Tu coach no ha marcado alternativas para este ejercicio.'}</span></div>}
       </div>
       {alternativas.apartados.length > 0 && <p class="mini terciario alternativas-evitadas">Sin {alternativas.apartados.map((x) => `${x.nombre} (${textoMotivo(x.motivo).toLowerCase()})`).join(', ')}: lo prefieres evitar. Se cambia en tu perfil.</p>}
       {!otros ? (
-        principal && <button class="btn-texto" onClick={() => setOtros(true)}><Icono n="buscar" /> Ver otros de {NOMBRE_GRUPO[principal]?.toLowerCase()}</button>
+        principal && <button class="btn btn-ancho fbA5-otros" onClick={() => setOtros(true)}><Icono n="buscar" /> Ver otros de {NOMBRE_GRUPO[principal]?.toLowerCase()}</button>
       ) : biblioteca.cargando ? <Cargando /> : delGrupo.length > 0 && (
         <div class="pila-s">
           <span class="peq secundario">Otros ejercicios de {NOMBRE_GRUPO[principal]?.toLowerCase()} {esPorSuCuenta(atleta) ? '' : '(coméntaselo a tu coach)'}</span>

@@ -10,7 +10,7 @@ import { saltoDe, SIN_DATOS } from './lectura.js';
 import { REGLAS_FBE } from './reglas.js';
 
 const dos = (x) => Math.round(x * 100) / 100;
-export const NOMBRE_DESCARGA = { fbe: 'FBE', ligera: 'ligera', volumen: 'de volumen', intensidad: 'de intensidad', tecnica: 'de técnica' };
+export const NOMBRE_DESCARGA = { fbe: 'FBE', ligera: 'ligera', volumen: 'de volumen', intensidad: 'de intensidad', tecnica: 'de técnica', aire: 'a su aire' };
 
 // «¿Cómo llegas hoy?» en el nivel más bajo
 export const esMalDia = (sesion) => consejoPreparacion(sesion?.preparacion)?.nivel === 'malo';
@@ -81,6 +81,13 @@ export function aplicarDescarga(pauta, { tipo = 'ligera', nombre = '', kgBase = 
   if (tipo === 'volumen') return recortar(base, { factor: 0.5, rpeMenos: 1 }, nombre, reglas);
   if (tipo === 'intensidad') return recortar(base, { kgPct: d.intensidadPct, rpeMenos: 2 }, nombre, reglas);
   if (tipo === 'tecnica') return recortar(base, { kgPct: d.tecnicaPct, quitar: 1, rpeMax: 6 }, nombre, reglas);
+  // (4/12/2026, capítulo de periodización, punto 13) a su aire: una serie menos (dos si tenía cinco o más), RPE 7 como mucho
+  // (que le sobren tres o cuatro) y sin kilos pautados: el peso lo elige el atleta
+  if (tipo === 'aire') {
+    const series = Number(pauta.series) || (Array.isArray(pauta.series_detalle) ? pauta.series_detalle.length : 0);
+    const f = recortar({ ...pauta, series_detalle: null }, { quitar: series >= 5 ? 2 : 1, rpeFijo: 7 }, nombre, reglas);
+    return { ...f, carga_sugerida_kg: null, series_detalle: null };
+  }
   return campos(progresarPauta(campos(base), undefined, { nombre, descarga: true }));
 }
 export function motivoDescarga(tipo, reglas = REGLAS_FBE, { prioridad = null, nivel = null } = {}) {
@@ -96,6 +103,7 @@ export function motivoDescarga(tipo, reglas = REGLAS_FBE, { prioridad = null, ni
     volumen: 'Descarga de volumen: la mitad de las series, mismos kilos y RPE −1',
     intensidad: `Descarga de intensidad: mismas series, −${num(d.intensidadPct)} % de kilos y RPE −2`,
     tecnica: `Descarga de técnica: una serie menos, −${num(d.tecnicaPct)} % de kilos y RPE máximo 6`,
+    aire: 'Descarga a su aire: una serie menos, RPE 6-7 y el peso lo elige el atleta',
   }[tipo] || 'Descarga';
 }
 

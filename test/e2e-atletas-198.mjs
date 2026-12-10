@@ -79,7 +79,8 @@ export async function probarAtletas198({ navegador, check, base = 'http://localh
     await p.getByLabel('Ordenar la lista por').selectOption('urgencia');
 
     // Columnas
-    await p.getByRole('button', { name: 'Columnas' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Columnas' }).click();
     const hc = p.getByRole('dialog', { name: 'Columnas de la lista' });
     await hc.getByRole('checkbox', { name: 'Tu nota' }).check();
     await hc.getByRole('checkbox', { name: 'Semana que viene' }).check();
@@ -130,7 +131,8 @@ export async function probarAtletas198({ navegador, check, base = 'http://localh
     check(await hasta(async () => (await filas().count()) === 1 && /«Preboda»/.test(await p.locator('.filtros-activos').textContent())), 'filtrar por tu etiqueta, con el resumen a la vista');
 
     // Vistas guardadas
-    await p.getByRole('button', { name: 'Tus vistas' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Tus vistas' }).click();
     const hv = p.getByRole('dialog', { name: 'Tus vistas' });
     await hv.getByLabel('Nombre de la vista').fill('Preboda');
     await hv.getByRole('button', { name: 'Guardar esta vista' }).click();

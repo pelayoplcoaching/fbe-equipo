@@ -16,7 +16,7 @@
    cifra encima y su semana debajo */
 .mini-grafica.amb-mg { width: 100%; height: auto; }
 .amb-mg .amb-mg-n { font-size: var(--letra-11-5); font-weight: 700; fill: var(--tinta-2); font-variant-numeric: tabular-nums; }
-.amb-mg .amb-mg-e { font-size: var(--letra-10-5); font-weight: 560; fill: var(--tinta-3); }
+.amb-mg .amb-mg-e { font-size: var(--letra-10-5); font-weight: 600; fill: var(--tinta-3); }
 .amb-mg .amb-mg-e-si { font-weight: 700; fill: var(--tinta-2); }
 @media (forced-colors: active) {
   .mini-grafica.amb-mg rect { fill: GrayText; }

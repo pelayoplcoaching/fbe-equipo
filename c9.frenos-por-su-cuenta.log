@@ -1,0 +1,40 @@
+Freno 1: si movió menos kilos de los pautados, se parte de lo que hizo
+  ✓ con seguimiento, igual que siempre: repite lo pautado
+  ✓ por su cuenta: «igual» es lo que hizo (8 × 80), no lo pautado (8 × 100), y se dice
+  ✓ sin RPE apuntado y con seguimiento, la pauta escrita se queda como estaba (80 kg)
+  ✓ por su cuenta, la misma semana sale con los kilos que movió (70 kg)
+  ✓ sin el modo, desdeLoHecho devuelve la pauta tal cual
+  ✓ con el modo, cada serie baja a lo que movió en ella (las que cumplió, igual)
+  ✓ otros modelos: con la semana a medias, por su cuenta parte de los 90 kg que movió
+  ✓ solo repeticiones: la carga es la que movió (15 kg), no la pautada
+Freno 2: si lo apuntado parece una errata, se pregunta antes de proponer
+  ✓ con seguimiento, como siempre: la descarta, propone y te avisa
+  ✓ por su cuenta: no propone; deja la pregunta para el atleta (serie 2, 6 kg)
+  ✓ la semana dice cuántas preguntas esperan respuesta
+  ✓ si el atleta lo confirma, se usa: la serie 2 parte de sus 6 kg
+  ✓ si lo corrige, ya no hay errata y se propone con normalidad
+Freno 3: nunca por debajo del mínimo del rango, tampoco en la serie pesada
+  ✓ con seguimiento, la serie pesada del hip thrust sube y baja de 8 (como hasta ahora)
+  ✓ por su cuenta: con el salto no llegaría a 8, así que suma una repetición (9 × 120)
+  ✓ en el tope sí sube, y como mucho vuelve al mínimo del rango
+  ✓ a RPE 10 sin llegar a lo pautado: con seguimiento, una menos (5); por su cuenta, se queda en el mínimo (6)
+  ✓ si quitar una repetición no baja del mínimo, se quita igual que con seguimiento
+  ✓ donde no bajaba del mínimo, la propuesta es la misma que con seguimiento
+Freno 4: dos semanas por debajo del rango sin avanzar, baja un salto
+  ✓ con seguimiento, se queda igual
+  ✓ por su cuenta: baja un salto (47,5 kg) y vuelve al mínimo del rango (8)
+  ✓ la primera semana por debajo todavía no baja
+  ✓ si va sumando repeticiones (RPE 8), avanza: no se baja
+  ✓ si lo pautado ya iba por debajo del rango a propósito (5 repeticiones), ese es su mínimo: no baja
+  ✓ sin kilos que bajar (peso corporal), avisa de que toca una variante más fácil
+Red de seguridad: nunca más de un salto sobre lo que hizo
+  ✓ back-off por encima de lo que movió: se queda en un salto más (82,5 kg)
+  ✓ si la fila no sube, se queda en lo que movió
+  ✓ si ya cumple, no toca nada
+  ✓ los frenos tienen su texto para el coach
+Con seguimiento no cambia nada
+  ✓ cualquier modalidad que no sea «por_su_cuenta» da exactamente la misma propuesta
+  ✓ y por su cuenta los frenos actúan en la semana entera
+  ✓ semana a medias por su cuenta: se repite desde lo que movió
+
+32 comprobaciones correctas, 0 fallos

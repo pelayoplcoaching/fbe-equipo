@@ -54,7 +54,16 @@ export const GUIAS_DEMO = [
         ['Túmbate con **cinco apoyos**: cabeza, hombros, glúteo y los dos pies.', 'Agarra la barra algo más ancho que los hombros, con las muñecas rectas.', 'Baja con control hasta rozar el pecho, con los **codos a media altura**.', 'Empuja hasta estirar los brazos sin despegar los hombros del banco.', 'Si no sale una repetición, deja la barra en los seguros.'],
         ['**Codos en cruz**: carga el hombro. Llévalos a media altura.', '**Rebotar la barra** en el pecho: pierdes el control de la bajada.', '**Despegar el glúteo** del banco al empujar.'],
         ['Empieza con mancuernas o en máquina para aprender el gesto.', 'Barra con cargas medias, de 5 a 10 repeticiones.', 'Bajada lenta de tres segundos o una pausa en el pecho.'],
-        'Casi siempre, si el hombro está bien y la técnica está aprendida.', 'Con molestias de hombro al empujar: mejor mancuernas o máquina.', TABLA_BASE) },
+        'Casi siempre, si el hombro está bien y la técnica está aprendida.', 'Con molestias de hombro al empujar: mejor mancuernas o máquina.', TABLA_BASE),
+        // (3/12/2026, capítulo de técnica) los detalles por objetivo y «Si te molesta» por zona, para ver la ficha en la demo
+        extra: {
+          detalles: ['Saca el pecho antes de descolgar la barra y no lo pierdas en toda la serie.',
+            { texto: 'Series cortas con descansos largos: la última repetición, igual que la primera.', objetivo: 'fuerza' },
+            { texto: 'Baja en dos o tres segundos y roza el pecho en cada repetición.', objetivo: 'musculo' }],
+          si_molesta: [{ texto: 'Apoya la barra en el talón de la mano, no en los dedos.', zona: 'muneca_mano' },
+            { texto: 'Cierra un poco los codos y baja la barra un par de dedos más abajo.', zona: 'hombro' }],
+          respira: 'aguantar',
+        } },
       { orden: 2, nombre: 'Press inclinado con mancuernas', enlaces: ['Press inclinado con mancuernas'], ficha: ficha('PRESS INCLINADO · MANCUERNAS',
         'El complemento del press plano: más recorrido y cada brazo trabaja por su cuenta.', 'Empuje inclinado bilateral', 'Pectoral (parte alta), deltoides anterior', 'Tríceps',
         ['Pon el banco a **unos 30 grados**.', 'Sube las mancuernas con ayuda de las rodillas.', 'Baja hasta notar el pecho estirado, sin perder la postura.', 'Empuja hacia arriba y ligeramente hacia dentro.', 'Deja las mancuernas en el suelo con control al acabar.'],
@@ -193,8 +202,8 @@ export function sembrarGuias(db, { uuid, ahoraISO }) {
   for (const { fichas, ...g } of GUIAS_DEMO) {
     const guia = { id: uuid(), ...g, publicada: true, creada_en: ahoraISO, actualizada_en: ahoraISO };
     db.guias.push(guia);
-    for (const { enlaces = [], ...f } of fichas) {
-      const fila = { id: uuid(), guia_id: guia.id, ...f, actualizada_en: ahoraISO };
+    for (const { enlaces = [], extra = null, ...f } of fichas) {
+      const fila = { id: uuid(), guia_id: guia.id, ...f, ...(extra ? { ficha: { ...f.ficha, ...extra } } : {}), actualizada_en: ahoraISO };
       db.fichas_ejercicio.push(fila);
       for (const nombre of enlaces) {
         const e = (db.ejercicios || []).find((x) => x.nombre === nombre);

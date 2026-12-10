@@ -1,0 +1,46 @@
+La migración 065 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+Los puntos de la semana
+  ✓ se queda el mayor de cada cifra (lo manda la app, puede repetirse)
+  ✓ solo esta semana o la pasada (y en lunes)
+  ✓ la pasada sí (si se quedó sin subir)
+  ✓ cifras razonables
+  ✓ a mano, no (solo con la función)
+  ✓ otro atleta no ve lo de Ana
+  ✓ el coach no suma
+La liga
+  ✓ la liga: los de la comunidad por puntos, con el nombre de allí; quien no quiere salir no sale; quien no está en la comunidad (Eva), tampoco
+  ✓ la gente a la que retar: dentro y en el ranking, sin mí
+  ✓ el total del equipo sin lo de quien no sale (con menos de tres así, se sabría lo suyo)
+  ✓ quien no sale se ve a sí mismo, y no reta
+  ✓ fuera de la comunidad, nada
+  ✓ el coach ve la liga (sin los que no quieren salir)
+Los duelos
+  ✓ Ana reta a Bea
+  ✓ a Bea le llega el aviso (con el nombre de la comunidad)
+  ✓ uno vivo entre los mismos dos
+  ✓ no se reta a quien no sale en el ranking, a quien no está en la comunidad ni a uno mismo
+  ✓ se contesta una vez
+  ✓ Ana ve su duelo: sus aciertos; los de Bea, aún no
+  ✓ Bea no ve los aciertos de Ana hasta contestar (sí que ya contestó)
+  ✓ ni leyendo la tabla: los duelos solo se ven con su función (revisión)
+  ✓ al contestar, los dos resultados
+  ✓ de 0 a 5
+  ✓ los demás ni lo ven ni lo tocan
+  ✓ a mano, no
+  ✓ quien está silenciado no reta
+  ✓ caducado (una semana), ya no se contesta y cuenta como acabado
+Las audio-píldoras
+  ✓ el coach pone un audio en una novedad (ruta y segundos)
+  ✓ la ruta, en su carpeta; hasta cinco minutos; con sus segundos
+  ✓ el atleta oye el de una novedad publicada; otro, no
+  ✓ al quitar el audio, el archivo va a la cola de Storage
+  ✓ en un bucket privado
+El dominio del equipo
+  ✓ para el coach: cuántos lo han visto, su caja media y cuántos lo dominan (nunca quién)
+  ✓ quién participa cada semana (las seis últimas), en cuentas
+  ✓ solo el coach
+  ✓ sin sesión, nada
+  ✓ la 065 queda apuntada
+
+38 comprobaciones correctas, 0 fallos

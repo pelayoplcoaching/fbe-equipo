@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Capa } from '../comunes.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
-import { imagenPrimerosPasos } from '../../logica/imagenes.js';
+import { imagenPrimerosPasos, imagenComida } from '../../logica/imagenes.js';
 import { soloBotones } from '../ajustes.js';
 import { vibrar } from '../hapticos.js';
 import { lanzarConfeti } from '../confeti.js';
@@ -67,8 +67,19 @@ const DIBUJOS = {
 export function Bienvenida(props) { return <Capa><BienvenidaPantalla {...props} /></Capa>; }
 // (FBE Esencial) suyo: va por su cuenta: sin conversación con su coach; su plan lo prepara la app (su bienvenida propia,
 // con su lunes y los avisos, va en Esencial.jsx y usa estas mismas pantallas)
-function BienvenidaPantalla({ nombre, alTerminar, suyo = false }) {
+function BienvenidaPantalla({ nombre, alTerminar, suyo = false, nutricion = false }) {
   const ios = esIosNavegador();
+  const foto = (toma) => (hayImagen(imagenComida(toma)) ? <Imagen id={imagenComida(toma)} clase="bienvenida-foto" tamanos="(min-width: 500px) 460px, 100vw" prioridad /> : 'programa');
+  const instalar = { dibujo: 'instalar', instalar: true, titulo: 'Tenla a mano', texto: ios ? 'En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Se abrirá como una app.' : 'En Chrome, toca el menú ⋮ y luego «Instalar aplicación». Se abrirá como una app.' };
+  // (análisis 8/12) quien solo lleva nutrición: su menú, cómo apuntar lo que come y su coach (sin series ni ejercicios)
+  if (nutricion) {
+    return <Pantallas pantallas={[
+      { dibujo: foto('desayuno'), titulo: `Hola, ${nombre}`, texto: 'Aquí tienes tu nutrición: tu menú de cada día, tus recetas y la lista de la compra.' },
+      { dibujo: foto('comida'), titulo: 'Marca lo que comes', texto: 'En Hoy, toca cada comida al hacerla. Si comes fuera o prefieres hacerle una foto al plato, también vale.' },
+      { dibujo: 'coach', titulo: 'Habla con tu coach', texto: 'Cada check-in tiene su conversación. Cuéntale cambios, dudas o cómo te sienta el plan.' },
+      instalar,
+    ]} alTerminar={alTerminar} />;
+  }
   const pantallas = [
     suyo ? { dibujo: 'programa', titulo: `Hola, ${nombre}`, texto: 'Aquí tendrás tu plan: cada sesión con sus ejercicios y sus series. Lo primero, tu cuestionario: con él, la app te lo prepara.' }
       : { dibujo: 'programa', titulo: `Hola, ${nombre}`, texto: 'Aquí tienes tu programa: cada sesión con sus ejercicios, series y cargas. El disco de color marca la prioridad de cada ejercicio.' },

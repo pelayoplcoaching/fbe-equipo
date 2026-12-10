@@ -25,6 +25,15 @@
 .dmu-nombre:not(#n) { min-width: 0; overflow-wrap: anywhere; }
 .dmu-v:not(#n) { flex: none; color: var(--tinta-2); font-weight: 600; }
 .dmu-carga:not(#n) { display: block; height: var(--esp-40); border-radius: var(--r-10); background: var(--hoja); }
+/* (capitulo de volumen) Tus series de un musculo esta semana: la franja, donde cae y las lineas de lo que conto */
+.dmu-ilu:not(#n) { aspect-ratio: 4 / 1; border-radius: var(--r-10); }
+.dmu-donde:not(#n) { gap: var(--esp-4) var(--esp-8); align-items: center; }
+.dmu-chip:not(#n) { min-height: 22px; font-size: var(--letra-13); font-weight: 600; }
+.dmu-chip:not(#n).dmu-dentro { background: var(--ok-suave); border-color: transparent; color: var(--ok); }
+.dmu-chip:not(#n).dmu-alto { background: var(--aviso-suave); border-color: transparent; color: var(--aviso); }
+.dmu-brazos:not(#n) { margin: 0; font-weight: 600; }
+.dmu-contaron:not(#n), .dmu-pie:not(#n), .dmu-mismo-dia:not(#n) { margin: 0; }
+.dmu-lejos:not(#n) { white-space: nowrap; }
 
 /* --- 263. La huella de una sesion: una fila de puntos por ejercicio (uno por serie, con el color de su esfuerzo) --- */
 .hue-raiz:not(#n) { display: grid; gap: var(--esp-4); min-width: 0; }
@@ -56,6 +65,12 @@
 .lul-t:not(#n) { font-size: var(--letra-13); color: var(--tinta-2); }
 .lul-sube:not(#n) .lul-t strong { color: var(--ok); }
 
+/* --- (3/12/2026, capitulo de sobrecarga progresiva) Como vas en un ejercicio y la linea de antes de empezarlo --- */
+.estado-ejercicio:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); margin: 0; color: var(--tinta-2); }
+.pista-progresar:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-8); margin: 0; font-size: var(--letra-14); color: var(--tinta-2); }
+.pista-progresar:not(#n) > svg { flex: none; width: var(--ico-16, 16px); height: var(--ico-16, 16px); margin-top: var(--esp-2); color: var(--morado); }
+.pista-progresar:not(#n) strong { color: var(--tinta); }
+
 /* --- 265. Superar a la ultima: lo dice la cabecera, con un destello, una vez --- */
 .sup-aviso:not(#n) { position: fixed; top: calc(env(safe-area-inset-top, 0px) + var(--esp-48) + var(--esp-16)); left: 50%; z-index: var(--capa-flotante); display: flex; align-items: center; gap: var(--esp-8); width: max-content; max-width: calc(100vw - var(--esp-32)); margin: 0; padding: var(--esp-8) var(--esp-14); overflow: hidden; border-radius: var(--r-pildora); background: var(--tinta-noche); color: var(--blanco); box-shadow: var(--sombra-flotante); font-size: var(--letra-14); font-weight: 600; transform: translateX(-50%); }
 .sup-i:not(#n):not(#n):not(#n) { flex: none; width: var(--ico-18); height: var(--ico-18); color: var(--oro-claro); }
@@ -72,7 +87,7 @@
 .csm-x:not(#n) { margin: calc(var(--esp-6) * -1) calc(var(--esp-8) * -1) 0 0; }
 .csm-tabla:not(#n) { width: 100%; border-collapse: collapse; font-size: var(--letra-15); }
 .csm-tabla:not(#n) th { padding: var(--esp-8) 0; font-weight: 500; text-align: left; color: var(--tinta-2); }
-.csm-tabla:not(#n) td { padding: var(--esp-8) 0 var(--esp-8) var(--esp-10); text-align: right; font-weight: 650; }
+.csm-tabla:not(#n) td { padding: var(--esp-8) 0 var(--esp-8) var(--esp-10); text-align: right; font-weight: 600; }
 .csm-tabla:not(#n) tr + tr > * { border-top: var(--filo-fino) solid var(--linea); }
 .csm-dif:not(#n) { min-width: var(--esp-48); color: var(--tinta-3); }
 .csm-sube:not(#n) .csm-dif { color: var(--ok); }
@@ -112,7 +127,7 @@
 
 /* --- 273. Al acabar una guia: "Guia leida" y la siguiente asoma debajo --- */
 .lec-fin:not(#n) { display: grid; gap: var(--esp-14); margin-top: var(--esp-10); padding-top: var(--esp-16); border-top: var(--filo-fino) solid var(--linea); }
-.lec-leida:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); justify-self: start; margin: 0; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-14); font-weight: 650; }
+.lec-leida:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); justify-self: start; margin: 0; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-14); font-weight: 600; }
 .lec-leida-i:not(#n):not(#n):not(#n) { width: var(--ico-18); height: var(--ico-18); }
 .lec-leida[data-si]:not(#n) { background: var(--ok-suave, var(--hoja-2)); color: var(--ok); }
 .lec-chip-i:not(#n):not(#n):not(#n) { width: var(--ico-14); height: var(--ico-14); }
@@ -132,12 +147,12 @@
 .clc-mes:not(#n) { text-align: center; font-size: var(--letra-15); }
 .clc-mes:not(#n)::first-letter { text-transform: uppercase; }
 .clc-sem:not(#n), .clc-dias:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.clc-sem:not(#n) > span { padding: var(--esp-4) 0; text-align: center; font-size: var(--letra-11-5); font-weight: 650; color: var(--tinta-3); }
+.clc-sem:not(#n) > span { padding: var(--esp-4) 0; text-align: center; font-size: var(--letra-11-5); font-weight: 600; color: var(--tinta-3); }
 .clc-dias:not(#n) { row-gap: var(--esp-2); }
 .clc-d:not(#n) { position: relative; display: grid; place-items: center; min-height: var(--esp-40); margin: 0; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; font-size: var(--letra-15); cursor: pointer; }
 .clc-d:not(#n) > span { display: grid; place-items: center; width: calc(var(--esp-32) + var(--esp-4)); height: calc(var(--esp-32) + var(--esp-4)); border-radius: 50%; }
 .clc-d:not(#n):disabled { color: var(--tinta-3); cursor: default; }
-.clc-d.clc-hoy:not(#n) > span { box-shadow: var(--anillo-acento); font-weight: 750; color: var(--morado); }
+.clc-d.clc-hoy:not(#n) > span { box-shadow: var(--anillo-acento); font-weight: 700; color: var(--morado); }
 .clc-d.clc-en:not(#n) { background: var(--acento-a12); }
 .clc-d.clc-ini:not(#n) { border-radius: var(--r-pildora) 0 0 var(--r-pildora); }
 .clc-d.clc-fin:not(#n) { border-radius: 0 var(--r-pildora) var(--r-pildora) 0; }

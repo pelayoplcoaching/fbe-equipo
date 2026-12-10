@@ -67,7 +67,7 @@ check(/\.grafica \.punto\.record \{ fill: var\(--oro-300\); stroke: var\(--oro\)
 
 console.log('\nCada pieza, en su sitio');
 const prog = src('ui/atleta/Progreso.jsx'), ses = src('ui/atleta/Sesion.jsx'), sem = src('ui/atleta/Semana.jsx'), api = src('datos/api.js');
-check(/class="mmt-raiz"/.test(prog) && /data-g=\{g\}/.test(src('ui/MapaMuscular.jsx')) && /<DetalleMusculo g=\{musc\.g\}/.test(prog), '(260) el mapa se toca y, debajo, sus series y con qué ejercicios');
+check(/class="mmt-raiz"/.test(prog) && /data-g=\{g\}/.test(src('ui/MapaMuscular.jsx')) && /musc\?\.desde === 'mapa' && detalle\(musc\.g,/.test(prog), '(260) el mapa se toca y, debajo, sus series y con qué ejercicios');
 check(/class=\{`barra-fila mmt-fila vol-\$\{estado\}`\} aria-expanded=/.test(prog) && /<DetalleMusculo g=\{g\}/.test(prog), '(268) cada barra es un botón que abre sus ejercicios');
 check(/previo=\{previoF\} textoPrevio=\{PREVIO\[rFuerzaV\]\}/.test(prog), '(261) en la fuerza, la línea gris del periodo anterior (como en el peso y el tonelaje)');
 check(/huella: \[\.\.\.ss\.reduce/.test(api) && /<Huella filas=\{leerHuella\(e\.huella\)\} \/>/.test(sem) && /<Huella filas=\{resumen\.huella\} nombres \/>/.test(ses), '(263) la huella, en «Tus entrenamientos» y en el resumen de la sesión');

@@ -187,7 +187,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
    color de la tarjeta para que no las pise la línea («8,5 t», «72,6 cm»). */
 .grafica .eje { stroke: var(--linea); stroke-width: 1; stroke-dasharray: 2 4; stroke-linecap: round; }
 .grafica .linea, .grafica-peso .linea { stroke-width: 2.5; }
-.grafica text { font-size: 11px; fill: var(--tinta-3); font-weight: 560; }
+.grafica text { font-size: 11px; fill: var(--tinta-3); font-weight: 600; }
 .grafica text.valor, .grafica-cardio text.v { paint-order: stroke fill; stroke: var(--hoja); stroke-width: 4px; stroke-linejoin: round; }
 .grafica text.valor { font-size: 12px; font-weight: 700; fill: var(--tinta); }
 .grafica .punto { stroke-width: 2.25; }
@@ -201,7 +201,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 .tab-mas[aria-current="page"] .tab-ico svg path { fill: none; }
 /* La hoja de «Más»: filas grandes; la sección en la que estás, en morado */
 .hoja-mas .fila-ios-nav { min-height: 3.75rem; }
-.hoja-mas .fila-ios-titulo { font-size: var(--letra-16); font-weight: 650; }
+.hoja-mas .fila-ios-titulo { font-size: var(--letra-16); font-weight: 600; }
 .hoja-mas .mas-actual .fila-ios-titulo { color: var(--morado); }
 .hoja-mas .mas-actual .ios-ico { background: var(--morado); color: var(--sobre-morado); }
 
@@ -238,7 +238,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 .plegable-hoy[open] > summary .plegable-flecha { transform: rotate(180deg); }
 .plegable-hoy[open] > summary { min-height: 2.75rem; padding: 0 var(--esp-4) 0 var(--esp-2); margin-bottom: var(--esp-8); background: none; box-shadow: none; border-radius: var(--r-10); grid-template-columns: minmax(0, 1fr) auto; }
 .plegable-hoy[open] > summary .ios-ico, .plegable-hoy[open] > summary .mini { display: none; }
-.plegable-hoy[open] > summary h2 { font-size: var(--tipo-titular); line-height: var(--tipo-titular-lh); font-weight: 750; font-stretch: 112%; letter-spacing: var(--tipo-titular-tr); }
+.plegable-hoy[open] > summary h2 { font-size: var(--tipo-titular); line-height: var(--tipo-titular-lh); font-weight: 700; font-stretch: 112%; letter-spacing: var(--tipo-titular-tr); }
 .plegable-cuerpo > .seccion > h2, .plegable-cuerpo > .seccion > .seccion-cab > h2 { display: none; }
 .plegable-cuerpo > .seccion > .seccion-cab { justify-content: flex-end; margin-top: -6px; }
 .plegable-cuerpo > .seccion > .seccion-cab:not(:has(> :not(h2))) { display: none; }
@@ -290,7 +290,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 /* Al pie de una tarjeta («Tu día»): con el margen de la tarjeta y su raya */
 .panel > .pista { padding: var(--esp-10) var(--esp-12) var(--esp-10) var(--esp-16); border-top: var(--filo-fino) solid var(--linea); }
 .pista p.corta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.pista-mas { display: block; min-height: 28px; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; border: 0; background: none; font: inherit; font-weight: 650; color: var(--morado); cursor: pointer; }
+.pista-mas { display: block; min-height: 28px; padding: var(--esp-2) var(--esp-8) var(--esp-2) 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--morado); cursor: pointer; }
 .pista-cerrar { position: relative; display: grid; place-items: center; width: 40px; height: 40px; margin: -10px -8px -10px -4px; border: 0; border-radius: var(--r-s); background: none; color: var(--tinta-3); cursor: pointer; }
 .pista-cerrar svg { width: var(--ico-16); height: var(--ico-16); color: inherit; stroke-width: 2; }
 .pista-cerrar:hover { color: var(--tinta); background: var(--hoja-2); }
@@ -306,7 +306,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 .ficha-todas:hover, .ficha-todas[aria-expanded="true"] { color: var(--morado); }
 @media (min-width: 900px) { .pestanas-atleta button { padding-inline: var(--esp-8); } }
 .rejilla-secciones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); }
-.rejilla-secciones button { display: grid; justify-items: center; align-content: center; gap: var(--esp-8); width: 100%; min-height: 5.5rem; padding: var(--esp-10) var(--esp-6); border: 0; box-shadow: var(--anillo); border-radius: var(--r-s); background: var(--hoja-2); font: inherit; font-size: var(--letra-13); font-weight: 650; line-height: 1.2; color: var(--tinta); text-align: center; cursor: pointer; }
+.rejilla-secciones button { display: grid; justify-items: center; align-content: center; gap: var(--esp-8); width: 100%; min-height: 5.5rem; padding: var(--esp-10) var(--esp-6); border: 0; box-shadow: var(--anillo); border-radius: var(--r-s); background: var(--hoja-2); font: inherit; font-size: var(--letra-13); font-weight: 600; line-height: 1.2; color: var(--tinta); text-align: center; cursor: pointer; }
 .rejilla-secciones button:active { transform: scale(.97); }
 .rejilla-secciones button.actual { background: var(--morado-suave); color: var(--morado); box-shadow: none; }
 .rejilla-secciones button.actual .ios-ico { background: var(--morado); color: var(--sobre-morado); }
@@ -508,12 +508,12 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 .plegable-eq[hidden] { display: none; }
 .plegable-eq { flex: 0 1 auto; min-width: 0; }
 .plegable-eq[open] { flex: 1 1 100%; order: 2; }
-.plegable-eq > summary { display: inline-flex; align-items: center; gap: var(--esp-6); max-width: 100%; min-height: 40px; padding: 0 var(--esp-10) 0 var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo); font-size: var(--letra-14); font-weight: 650; color: var(--tinta); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.plegable-eq > summary { display: inline-flex; align-items: center; gap: var(--esp-6); max-width: 100%; min-height: 40px; padding: 0 var(--esp-10) 0 var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo); font-size: var(--letra-14); font-weight: 600; color: var(--tinta); cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 .plegable-eq > summary::-webkit-details-marker { display: none; }
 .plegable-eq > summary:active { transform: scale(.97); }
 .plegable-eq-ico { width: 17px; height: 17px; flex: none; color: var(--morado); }
 .plegable-eq-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plegable-eq-n { min-width: 20px; height: 20px; padding: 0 var(--esp-6); display: inline-grid; place-items: center; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-size: var(--letra-12); font-weight: 750; }
+.plegable-eq-n { min-width: 20px; height: 20px; padding: 0 var(--esp-6); display: inline-grid; place-items: center; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-size: var(--letra-12); font-weight: 700; }
 .plegable-eq-flecha { width: 16px; height: 16px; flex: none; color: var(--tinta-3); transition: transform var(--mov-breve) ease; }
 .plegable-eq:not([open]) > summary .plegable-eq-flecha { display: none; }
 .plegable-eq:not([open]) > summary { padding-inline: var(--esp-10); gap: var(--esp-4); font-size: var(--letra-13); }
@@ -598,7 +598,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 .revision-acciones .btn[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--hoja); }
 .revision-acciones .btn:disabled { opacity: var(--op-deshabilitado); }
 .revision-progreso strong { font-size: var(--letra-15); line-height: 1.35; font-weight: 700; text-wrap: pretty; }
-.revision-progreso details > summary { display: inline-flex; align-items: center; gap: var(--esp-6); min-height: 32px; cursor: pointer; list-style: none; color: var(--morado); font-weight: 650; border-radius: var(--r-xs); }
+.revision-progreso details > summary { display: inline-flex; align-items: center; gap: var(--esp-6); min-height: 32px; cursor: pointer; list-style: none; color: var(--morado); font-weight: 600; border-radius: var(--r-xs); }
 .revision-progreso details > summary::-webkit-details-marker { display: none; }
 .revision-progreso details > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 var(--esp-2); border-right: var(--filo-fuerte) solid currentColor; border-bottom: var(--filo-fuerte) solid currentColor; transform: rotate(45deg); transition: transform var(--mov-breve) ease; }
 .revision-progreso details[open] > summary::after { transform: rotate(-135deg); margin-top: var(--esp-4); }
@@ -625,7 +625,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
   .tabla-pauta tbody { display: block; }
   .tabla-pauta tr[data-fila] { position: relative; display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); row-gap: var(--esp-10); align-items: end; margin-inline: -3px; padding: var(--esp-12) 0 var(--esp-14); border-top: var(--filo-fino) solid var(--linea); }
   .tabla-pauta tbody td { display: block; min-width: 0; padding: 0 var(--esp-4); border-top: 0; vertical-align: baseline; }
-  .tabla-pauta tbody td::before { display: block; margin: 0 0 var(--esp-4) var(--esp-2); font-size: var(--letra-11); line-height: 1.2; font-weight: 650; color: var(--tinta-3); white-space: nowrap; }
+  .tabla-pauta tbody td::before { display: block; margin: 0 0 var(--esp-4) var(--esp-2); font-size: var(--letra-11); line-height: 1.2; font-weight: 600; color: var(--tinta-3); white-space: nowrap; }
   .tabla-pauta tr[data-fila] > td:nth-child(n+4):not(:nth-last-child(-n+2))::before { margin-left: 0; text-align: center; }
   /* 1.ª fila: el ejercicio, de lado a lado, con sus opciones debajo (ya no salen de la celda) */
   .tabla-pauta td.col-ejercicio { order: 1; grid-column: 1 / -1; min-width: 0; white-space: normal; --sale: 0px; }
@@ -672,7 +672,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 .bienvenida-puntos span { background: rgba(255, 255, 255, .28); }
 .bienvenida-puntos span.actual { background: var(--oro-200); }
 .bienvenida-pie .btn { border-color: rgba(255, 255, 255, .3); background: none; color: var(--blanco); box-shadow: none; }
-.bienvenida-pie .btn-primario { background: var(--blanco); border-color: var(--blanco); color: var(--marca-900); font-weight: 750; }
+.bienvenida-pie .btn-primario { background: var(--blanco); border-color: var(--blanco); color: var(--marca-900); font-weight: 700; }
 .bienvenida-pie .btn-primario:hover { background: var(--marca-100); border-color: var(--marca-100); }
 .bienvenida :focus-visible { outline-color: var(--marca-300); }
 
@@ -1104,7 +1104,7 @@ img.img-llega { opacity: 0; }
 .informe-cifras dd, .cifras-plan dd { font-size: var(--cifra-s); line-height: 1.1; }
 .anillo-macro-v { font-size: var(--cifra-s); }
 .entreno-dia b { font-size: var(--letra-20); }
-.cifra .u, .resumen-num .u, .hero-cifras dd .u { font-size: var(--letra-13); font-weight: 650; }
+.cifra .u, .resumen-num .u, .hero-cifras dd .u { font-size: var(--letra-13); font-weight: 600; }
 
 /* ── 49 · Gráficas que responden al dedo (tanda 18) ───────────────────────────────────────────────────────────────────
    Al arrastrar por una gráfica (comunes.jsx: useRaspado) ya salía el globo con el valor. Ahora, además: una guía
@@ -1233,7 +1233,7 @@ img.img-llega { opacity: 0; }
    mismo sitio y con el mismo tamaño: el texto se vuelve transparente, no desaparece, así nada se mueve. Sin
    «reducir movimiento», la marca llega con un rebote corto. Va en ::before (libre en cuanto se quita data-guardando);
    el ::after de los botones es la zona de toque de pulido.css y no se toca. (Sobre estilos.css 232 .btn-primario) */
-.btn-primario:not(:disabled) { box-shadow: var(--brillo), 0 6px 16px -8px var(--acento-a70); }
+.btn-primario:not(:disabled) { box-shadow: var(--brillo), var(--sombra-accion); }
 .btn-primario:not(:disabled):active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 2px 8px -6px var(--acento-a70); }
 button[data-hecho] { position: relative; -webkit-text-fill-color: transparent; }
 button[data-hecho] > * { visibility: hidden; }
@@ -1879,7 +1879,7 @@ img.post-foto, img.receta-foto, .tira-fotos img, .galeria img, .galeria-pista im
 
 /* ── 110 · La marca de arriba como icono de app (tanda 26) ────────────────────────────────────────────────────────────
    El lobo de la cabecera de Hoy se apoya con una sombra de su color, como un icono en la pantalla de inicio. */
-.cabecera .marca img, .cabecera .marca svg { border-radius: var(--r-xs); box-shadow: 0 4px 10px -4px var(--acento-a70), 0 0 0 1px var(--acento-a16); }
+.cabecera .marca img, .cabecera .marca svg { border-radius: var(--r-xs); box-shadow: var(--sombra-accion), 0 0 0 1px var(--acento-a16); }
 
 /* ── 111 · Pictogramas de ejercicio con volumen (tanda 26) ────────────────────────────────────────────────────────────
    Las casillas de los pictogramas (la sesión, la semana, la ficha) eran planas: ahora un degradado suave hacia abajo y
@@ -2119,7 +2119,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
    En los campos con «+» y «−» (el peso, los hábitos, el check-in…), los botones son discos suaves del acento dentro
    de la caja, en vez de signos grises sueltos. */
 .paso { padding-inline: var(--esp-6); grid-template-columns: 38px minmax(0, 1fr) 38px; }
-.paso > button { width: 38px; height: 38px; align-self: center; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 650; transition: background-color var(--mov-rapido) var(--curva-casa), transform var(--mov-rapido) var(--curva-casa); }
+.paso > button { width: 38px; height: 38px; align-self: center; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 600; transition: background-color var(--mov-rapido) var(--curva-casa), transform var(--mov-rapido) var(--curva-casa); }
 .paso > button:active { background: color-mix(in srgb, var(--morado) 22%, var(--hoja)); }
 .paso > button:disabled { opacity: var(--op-deshabilitado); }
 
@@ -2168,7 +2168,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 
 /* ── 149 · La fecha de Hoy en una pastilla (tanda 29) ─────────────────────────────────────────────────────────────────
    En la cabecera de Hoy, la fecha («dom 8 nov») va en una pastilla suave junto al avatar. */
-.cabecera > .titulo + .sub { padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--hoja) 70%, transparent); box-shadow: var(--anillo); font-weight: 650; color: var(--tinta-2); }
+.cabecera > .titulo + .sub { padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--hoja) 70%, transparent); box-shadow: var(--anillo); font-weight: 600; color: var(--tinta-2); }
 
 /* ── 150 · Casillas redondas como en Recordatorios (tanda 29) ─────────────────────────────────────────────────────────
    Las casillas de marcar (lista de la compra, consentimientos, «elige varias»…) son círculos con filo que se llenan de
@@ -2231,7 +2231,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
    1), como los anillos de Apple Fitness; acabado, un disco verde con su ✓. El aro se dibuja con una máscara (vale con
    cualquier fondo) y avanza con transición (--aro-f, registrada). */
 @property --aro-f { syntax: "<number>"; inherits: false; initial-value: 0; }
-.ejercicio-cab .progreso-series { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: var(--letra-12); font-weight: 750; letter-spacing: -.02em; color: var(--tinta-2); }
+.ejercicio-cab .progreso-series { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: var(--letra-12); font-weight: 700; letter-spacing: -.02em; color: var(--tinta-2); }
 .ejercicio-cab .progreso-series::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; --aro-f: var(--f, 0);
   background: conic-gradient(var(--morado) calc(var(--aro-f) * 1turn), color-mix(in srgb, var(--tinta) 11%, transparent) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), var(--negro) calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), var(--negro) calc(100% - 3px)); }
@@ -2495,7 +2495,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 .teclado-serie { background: color-mix(in srgb, var(--hoja-2) 84%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border-top-color: color-mix(in srgb, var(--tinta) 8%, transparent); }
 .teclado-serie .tecla { border-color: transparent; box-shadow: 0 1px 0 color-mix(in srgb, var(--tinta) 24%, transparent), 0 0 0 .5px color-mix(in srgb, var(--tinta) 5%, transparent); }
 .teclado-serie .tecla-paso, .teclado-serie .tecla-siguiente { box-shadow: none; }
-.teclado-serie .tecla-siguiente { background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 85%, var(--blanco)), var(--morado)); box-shadow: 0 8px 18px -10px var(--acento-a85), var(--brillo); }
+.teclado-serie .tecla-siguiente { background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 85%, var(--blanco)), var(--morado)); box-shadow: var(--sombra-accion), var(--brillo); }
 .teclado-serie .tecla-siguiente.es-hecha { background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--ok) 86%, var(--blanco)), var(--ok)); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--ok) 80%, transparent), var(--brillo); }
 .teclado-serie .teclado-icono { border-color: transparent; box-shadow: 0 1px 0 color-mix(in srgb, var(--tinta) 20%, transparent); }
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -2511,7 +2511,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 .paso-grande button:disabled { background: color-mix(in srgb, var(--tinta) 6%, var(--hoja)); color: var(--tinta-3); }
 .paso-grande input { border-color: transparent; box-shadow: var(--sombra-tarjeta); }
 .chip-serie { border-color: transparent; background: color-mix(in srgb, var(--tinta) 6%, var(--hoja)); }
-.chip-serie.actual { border: var(--filo-fino) solid transparent; background: var(--morado); color: var(--sobre-morado); box-shadow: 0 6px 14px -8px var(--acento-a70); }
+.chip-serie.actual { border: var(--filo-fino) solid transparent; background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-accion); }
 .chip-serie.hecha:not(.actual) { background: var(--ok-suave); color: var(--ok); }
 .enfoque-cuerpo .sugerencia { grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-14); background: var(--morado-suave); line-height: 1.35; }
 .enfoque-cuerpo .sugerencia svg { width: 30px; height: 30px; margin: 0; padding: var(--esp-6); border-radius: 50%; background: var(--hoja); color: var(--morado); stroke-width: 2.2; }
@@ -2603,7 +2603,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 /* ── 189 · «Cambiar el orden» más claro (tanda 32) ────────────────────────────────────────────────────────────────────
    El puesto de cada ejercicio va en un disco suave del acento (lleno mientras lo llevas) y el asa, más visible. */
 .ord-fila { grid-template-columns: 36px 26px minmax(0, 1fr) auto; gap: var(--esp-8); }
-.ord-pos { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-size: var(--letra-13); font-weight: 750; }
+.ord-pos { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-size: var(--letra-13); font-weight: 700; }
 .ord-fila.levantada .ord-pos { background: var(--morado); color: var(--sobre-morado); }
 .ord-asa { color: var(--tinta-2); }
 .ord-asa svg { stroke-width: 3.4; }
@@ -2699,7 +2699,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 /* ── 202 · La cuenta de series de arriba rueda (tanda 33) ─────────────────────────────────────────────────────────────
    Las series hechas bajo el cronómetro (Sesion.jsx: Odometro) ruedan como un cuentakilómetros al marcar una serie, y
    la cifra va en la tinta. */
-.sesion-cab-num .odometro { font-weight: 750; color: var(--tinta); }
+.sesion-cab-num .odometro { font-weight: 700; color: var(--tinta); }
 
 /* ── 203 · El consejo del día con su icono y su color (tanda 33) ──────────────────────────────────────────────────────
    Tras «¿Cómo llegas hoy?», el consejo va en una tarjeta de su color (verde «bien», ámbar «flojo», rojo «malo») con el
@@ -2761,7 +2761,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 /* ── 210 · El aro también en «Lo que vas a hacer» de Hoy (tanda 33) ───────────────────────────────────────────────────
    El «1/3» de cada ejercicio empezado en la lista de Hoy va en el aro de la sesión (bloque 156; Hoy.jsx: --f) y, acabado,
    en el disco verde. */
-.ej-fila .estado-series { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: var(--letra-11); font-weight: 750; letter-spacing: -.02em; color: var(--tinta-2); }
+.ej-fila .estado-series { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: var(--letra-11); font-weight: 700; letter-spacing: -.02em; color: var(--tinta-2); }
 .ej-fila .estado-series::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--morado) calc(var(--f, 0) * 1turn), color-mix(in srgb, var(--tinta) 11%, transparent) 0);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), var(--negro) calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), var(--negro) calc(100% - 3px)); }
 .ej-fila .estado-series.hecho { background: var(--ok); color: var(--hoja); }
@@ -2849,7 +2849,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 /* ── 218 · La semana del bloque en una pastilla con su barrita (tanda 34) ─────────────────────────────────────────────
    «S4/6» en la tabla y en las tarjetas del móvil (Panel.jsx: semana-pill, --f = semana / total) va en una pastilla
    lavanda con una barrita de lo que va del bloque. */
-.semana-pill { display: inline-flex; flex-direction: column; gap: var(--esp-4); padding: var(--esp-2) var(--esp-8) var(--esp-4); border-radius: var(--r-xs); background: var(--morado-suave); color: var(--tinta); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.semana-pill { display: inline-flex; flex-direction: column; gap: var(--esp-4); padding: var(--esp-2) var(--esp-8) var(--esp-4); border-radius: var(--r-xs); background: var(--morado-suave); color: var(--tinta); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
 .semana-pill::after { content: ""; height: 3px; border-radius: var(--r-2); background: linear-gradient(var(--oklab,) 90deg, var(--morado) calc(var(--f, 0) * 100%), var(--acento-a16) 0); }
 @media (forced-colors: active) { .semana-pill { border: var(--filo-fino) solid CanvasText; } .semana-pill::after { background: CanvasText; } }
 
@@ -2908,7 +2908,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 
 /* ── 224 · Los grupos de Revisar con el contador en un disco del acento (tanda 34) ────────────────────────────────────
    El número de pendientes de cada atleta, con el brillo del acento de la sesión que toca (bloque 164). */
-.grupo-revisar-n { background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--morado) 78%, var(--blanco)), var(--morado)); box-shadow: 0 5px 12px -6px var(--acento-a85), var(--brillo); }
+.grupo-revisar-n { background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--morado) 78%, var(--blanco)), var(--morado)); box-shadow: var(--sombra-accion), var(--brillo); }
 
 /* ── 225 · El avance de la Revisión semanal con brillo (tanda 35) ─────────────────────────────────────────────────────
    La barra de «N de M revisados», más gruesa, con degradado verde y brillo. */
@@ -3176,7 +3176,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    El aro de los momentos por ver, en el degradado de la marca (acento, rosa y naranja, como las historias) en vez del
    arcoíris; «Tu momento», con el + blanco en un disco del acento con brillo. */
 .tm-item:not(.tm-nuevo):not(.retenido) .tm-circulo { background: var(--aro-amanecer); box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--rosa-500) 60%, transparent); }
-.tm-nuevo .tm-circulo { border: 0; padding: var(--esp-4); background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--morado) 70%, var(--blanco)), var(--morado)); box-shadow: 0 8px 18px -9px var(--acento-a85), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.tm-nuevo .tm-circulo { border: 0; padding: var(--esp-4); background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--morado) 70%, var(--blanco)), var(--morado)); box-shadow: var(--sombra-accion), inset 0 1px 0 rgba(255, 255, 255, .3); }
 .tm-nuevo .tm-circulo > svg { color: var(--sobre-morado); width: var(--ico-26); height: var(--ico-26); }
 @media (forced-colors: active) { .tm-circulo { background: CanvasText !important; } .tm-nuevo .tm-circulo > svg { color: Canvas; } }
 
@@ -3223,7 +3223,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 /* ── 255 · Reacciones que se llenan de luz (tanda 37) ─────────────────────────────────────────────────────────────────
    La tuya, con degradado del acento suave, filo del acento y un brillo debajo (el salto del emoji ya estaba, bloque
    59); al pasar el ratón o el dedo, la pastilla se levanta un poco. */
-.reaccion[aria-pressed="true"] { background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 8%, var(--hoja)), var(--morado-suave)); border-color: var(--acento-a70); box-shadow: 0 4px 12px -6px var(--acento-a85); }
+.reaccion[aria-pressed="true"] { background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 8%, var(--hoja)), var(--morado-suave)); border-color: var(--acento-a70); box-shadow: var(--sombra-accion); }
 .reaccion[aria-pressed="true"] .num { color: var(--tinta); }
 @media (hover: hover) { .reaccion:not(:disabled):hover { border-color: color-mix(in srgb, var(--morado) 45%, var(--linea)); } }
 
@@ -3240,9 +3240,9 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    y con su porcentaje en negrita; tu voto, con el ✓ blanco en un disco del acento. */
 .encuesta-opcion .eo-barra { background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--morado) 8%, var(--hoja)), var(--morado-suave)); }
 .encuesta-opcion.gana .eo-barra { background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--morado) 16%, var(--hoja)), color-mix(in srgb, var(--morado) 22%, var(--hoja))); }
-.encuesta-opcion.gana .eo-pct { font-weight: 750; }
+.encuesta-opcion.gana .eo-pct { font-weight: 700; }
 .encuesta-opcion.mia .eo-texto svg { width: var(--ico-18); height: var(--ico-18); padding: var(--esp-4); border-radius: 50%; background: var(--morado); color: var(--sobre-morado); }
-.encuesta-opcion.mia { box-shadow: var(--anillo-acento-fino), 0 6px 14px -10px var(--acento-a85); }
+.encuesta-opcion.mia { box-shadow: var(--anillo-acento-fino), var(--sombra-accion); }
 
 /* ── 258 · Los eventos con su hoja de calendario (tanda 37) ───────────────────────────────────────────────────────────
    La fecha como la del calendario del iPhone: el mes en una franja roja y el día grande en la hoja blanca. Al
@@ -3285,7 +3285,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .barra-equipo span { background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--morado) 55%, var(--blanco)), var(--morado)); box-shadow: 0 0 8px var(--acento-a45); }
 .barra-equipo span.lleno { background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--ok) 65%, var(--blanco)), var(--ok)); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 45%, transparent); }
 .fila-progreso.yo { margin-inline: -10px; padding-inline: var(--esp-10); border-radius: var(--r-s); background: color-mix(in srgb, var(--morado) 8%, var(--hoja)); }
-.fila-progreso:has(.barra-equipo span.lleno) > .num { color: color-mix(in srgb, var(--ok) 72%, var(--tinta)); font-weight: 750; }
+.fila-progreso:has(.barra-equipo span.lleno) > .num { color: color-mix(in srgb, var(--ok) 72%, var(--tinta)); font-weight: 700; }
 @media (forced-colors: active) { .barra-equipo span, .barra-equipo span.lleno { background: CanvasText; } .fila-progreso.yo { border: var(--filo-fino) solid CanvasText; } }
 
 /* ── 263 · El podio de oro, plata y bronce (tanda 37) ─────────────────────────────────────────────────────────────────
@@ -3321,7 +3321,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .marcador-equipos .me-equipo { position: relative; background: linear-gradient(var(--oklab,) 135deg, color-mix(in srgb, var(--me) 10%, var(--hoja-2)), var(--hoja-2) 60%); }
 .marcador-equipos .me-equipo .barra-equipo span, .marcador-equipos .me-1 .barra-equipo span:not(.lleno) { background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--me) 62%, var(--blanco)), var(--me)); box-shadow: 0 0 10px color-mix(in srgb, var(--me) 50%, transparent); }
 .marcador-equipos .me-equipo.mio { box-shadow: inset 0 0 0 2px var(--me); }
-.marcador-equipos .me-equipo + .me-equipo::before { content: "VS"; position: absolute; top: -17px; left: 50%; z-index: 1; width: 30px; height: 30px; margin-left: -15px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--hoja); font-size: var(--letra-11); font-weight: 850; letter-spacing: .02em; box-shadow: var(--halo-ancho); }
+.marcador-equipos .me-equipo + .me-equipo::before { content: "VS"; position: absolute; top: -17px; left: 50%; z-index: 1; width: 30px; height: 30px; margin-left: -15px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--hoja); font-size: var(--letra-11); font-weight: 800; letter-spacing: .02em; box-shadow: var(--halo-ancho); }
 @media (forced-colors: active) { .marcador-equipos .me-equipo { background: Canvas; } .marcador-equipos .me-equipo .barra-equipo span { background: CanvasText; } .marcador-equipos .me-equipo + .me-equipo::before { border: var(--filo-fino) solid CanvasText; } }
 
 /* ── 266 · Los retos de todo el equipo con más empaque (tanda 38) ─────────────────────────────────────────────────────
@@ -3349,7 +3349,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    Celebracion.jsx: --f en cada hito (lo que lleva sobre la meta). El círculo vacío se convierte en un aro del acento que
    se llena hasta donde va; los conseguidos, con su medalla y el texto en verde. */
 .hitos-lista li:not(.hecho) .he-ico { width: 18px; height: 18px; flex: none; color: transparent; overflow: hidden; border-radius: 50%; background: conic-gradient(var(--morado) calc(var(--f, 0) * 1turn), color-mix(in srgb, var(--morado) 16%, var(--linea)) 0); -webkit-mask: radial-gradient(circle, transparent 5.5px, var(--negro) 6px); mask: radial-gradient(circle, transparent 5.5px, var(--negro) 6px); }
-.hitos-lista li.hecho .he-texto { color: color-mix(in srgb, var(--ok) 72%, var(--tinta)); font-weight: 650; }
+.hitos-lista li.hecho .he-texto { color: color-mix(in srgb, var(--ok) 72%, var(--tinta)); font-weight: 600; }
 @media (forced-colors: active) { .hitos-lista li:not(.hecho) .he-ico { background: CanvasText; } }
 
 /* ── 270 · Las filas del ranking (tanda 38) ───────────────────────────────────────────────────────────────────────────
@@ -3393,7 +3393,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    Las insignias y los retos conseguidos del perfil, en pastillas doradas con el emoji en un disco con relieve. **Y un
    fallo de antes**: la insignia del perfil heredaba la posición absoluta del globo de la barra (`.insignia`, estilos.css
    600 y 2516) y salía flotando arriba a la derecha de la hoja, fuera de su lista; ahora va en su sitio. */
-.chip.insignia { display: inline-flex; flex-direction: row; align-items: center; place-items: center; position: static; top: auto; right: auto; height: auto; min-width: 0; min-height: 30px; padding: 0 var(--esp-10); border-radius: var(--r-pildora); font-size: var(--letra-13); font-weight: 650; }
+.chip.insignia { display: inline-flex; flex-direction: row; align-items: center; place-items: center; position: static; top: auto; right: auto; height: auto; min-width: 0; min-height: 30px; padding: 0 var(--esp-10); border-radius: var(--r-pildora); font-size: var(--letra-13); font-weight: 600; }
 .chip.insignia, .pe-retos .chip.aviso { background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--oro-suave) 60%, var(--hoja)), var(--oro-suave)); border-color: color-mix(in srgb, var(--oro) 30%, transparent); color: var(--oro-texto); box-shadow: 0 3px 8px -5px color-mix(in srgb, var(--ambar-500) 60%, transparent); }
 .chip.insignia > span:first-child { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--blanco), color-mix(in srgb, var(--oro-suave) 80%, var(--oro)) 75%); box-shadow: inset 0 -1px 2px color-mix(in srgb, var(--ambar-600) 35%, transparent); font-size: var(--letra-13); }
 .pe-retos .chip.aviso svg { color: var(--oro); }
@@ -3422,9 +3422,9 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .compositor[data-tema="tecnica"] { --ct: var(--t-tarea); }
 .compositor[data-tema="logros"] { --ct: var(--ambar-500); }
 .compositor[data-tema="pregunta"] { --ct: var(--t-cuestionario); }
-.compositor-tema select { border-color: color-mix(in srgb, var(--ct) 45%, var(--linea)); background-color: color-mix(in srgb, var(--ct) 8%, var(--hoja)); color: var(--tinta); font-weight: 650; }
+.compositor-tema select { border-color: color-mix(in srgb, var(--ct) 45%, var(--linea)); background-color: color-mix(in srgb, var(--ct) 8%, var(--hoja)); color: var(--tinta); font-weight: 600; }
 .compositor-pie > .fila-envolver .btn.plano svg { color: var(--verde-500); }
-.compositor-enviar .btn-primario:not(:disabled) { box-shadow: 0 8px 18px -8px var(--acento-a85), var(--brillo); }
+.compositor-enviar .btn-primario:not(:disabled) { box-shadow: var(--sombra-accion), var(--brillo); }
 
 /* ── 278 · Las pegatinas con un saltito (tanda 38) ────────────────────────────────────────────────────────────────────
    En los comentarios, algo más grandes (96 px) y entran con un salto y un giro pequeño. */
@@ -3461,7 +3461,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 /* ── 281 · Las normas al entrar (tanda 39) ────────────────────────────────────────────────────────────────────────────
    «Sin leer» en una pastilla ámbar con su reloj, «Normas leídas» en una pastilla verde, y «Sí, quiero entrar» con luz en
    cuanto se puede (con las normas leídas y el nombre puesto). */
-.normas-entrada .separa > span.terciario { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--aviso) 14%, var(--hoja)); color: color-mix(in srgb, var(--aviso) 70%, var(--tinta)); font-weight: 650; }
+.normas-entrada .separa > span.terciario { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--aviso) 14%, var(--hoja)); color: color-mix(in srgb, var(--aviso) 70%, var(--tinta)); font-weight: 600; }
 .normas-entrada .separa > span.terciario::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--ico-reloj) center / contain no-repeat; mask: var(--ico-reloj) center / contain no-repeat; }
 .normas-leidas { padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--ok-suave); color: color-mix(in srgb, var(--ok) 72%, var(--tinta)); }
 .entrar-equipo form .btn-primario.btn-grande:not(:disabled) { box-shadow: 0 12px 26px -12px var(--acento-a85), var(--brillo); }
@@ -3472,7 +3472,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    «Elegir una foto» pasa a un recuadro grande y punteado del acento, con la cámara blanca en un disco, como al subir una
    foto en las apps de fotos. */
 .nuevo-momento > .btn.btn-grande:not(.btn-primario) { flex-direction: column; gap: var(--esp-10); min-height: 150px; border: var(--filo-fuerte) dashed color-mix(in srgb, var(--morado) 45%, var(--linea)); border-radius: var(--r); background: color-mix(in srgb, var(--morado) 4%, var(--hoja)); color: var(--tinta); }
-.nuevo-momento > .btn.btn-grande:not(.btn-primario) > svg { width: 48px; height: 48px; padding: var(--esp-12); border-radius: 50%; background: var(--morado); color: var(--sobre-morado); box-shadow: 0 8px 18px -8px var(--acento-a85); }
+.nuevo-momento > .btn.btn-grande:not(.btn-primario) > svg { width: 48px; height: 48px; padding: var(--esp-12); border-radius: 50%; background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-accion); }
 @media (hover: hover) { .nuevo-momento > .btn.btn-grande:not(.btn-primario):hover { background: color-mix(in srgb, var(--morado) 8%, var(--hoja)); } }
 @media (forced-colors: active) { .nuevo-momento > .btn.btn-grande:not(.btn-primario) > svg { background: Canvas; color: CanvasText; border: var(--filo-fino) solid CanvasText; } }
 
@@ -3522,8 +3522,8 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    acento (los paréntesis siguen ahí para el lector de pantalla) y el emoji algo más grande. */
 .lista-quien { display: grid; gap: var(--esp-8); }
 .lista-quien > li { border: 0; border-radius: var(--r-14); background: var(--hoja-2); }
-.lista-quien .lq-cab { display: flex; align-items: center; gap: var(--esp-8); font-weight: 650; }
-.lista-quien .lq-n { margin-left: auto; min-width: 26px; padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-13); font-weight: 750; text-align: center; font-variant-numeric: tabular-nums; }
+.lista-quien .lq-cab { display: flex; align-items: center; gap: var(--esp-8); font-weight: 600; }
+.lista-quien .lq-n { margin-left: auto; min-width: 26px; padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-13); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 .lista-quien .lq-emoji { font-size: var(--letra-20); }
 @media (forced-colors: active) { .lista-quien > li { border: var(--filo-fino) solid CanvasText; } .lista-quien .lq-n { border: var(--filo-fino) solid CanvasText; } }
 
@@ -3532,7 +3532,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    chincheta que se rellena al marcarlo. */
 .compositor .encuesta-campo { counter-increment: opcion-encuesta; }
 .compositor .pila-s:has(> .encuesta-campo) { counter-reset: opcion-encuesta; }
-.compositor .encuesta-campo-fila::before { content: counter(opcion-encuesta); flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--morado-suave); color: var(--tinta); font-size: var(--letra-13); font-weight: 750; }
+.compositor .encuesta-campo-fila::before { content: counter(opcion-encuesta); flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--morado-suave); color: var(--tinta); font-size: var(--letra-13); font-weight: 700; }
 .compositor-pie .casilla.casilla-peq { padding: var(--esp-4) var(--esp-12) var(--esp-4) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); box-shadow: var(--anillo-suave); }
 .compositor-pie .casilla.casilla-peq:has(input:checked) { background: var(--morado-suave); box-shadow: inset 0 0 0 1px var(--acento-a45); }
 
@@ -3544,7 +3544,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .pc-cifras > div:nth-child(1) { --pcc: var(--morado); --pci: var(--ico-personas); }
 .pc-cifras > div:nth-child(2) { --pcc: var(--alerta); --pci: var(--ico-bandera); }
 .pc-cifras > div:nth-child(3) { --pcc: var(--aviso); --pci: var(--ico-reloj); }
-.pc-tabla :is(th, td):last-child { background: var(--acento-a8); color: var(--tinta); font-weight: 750; }
+.pc-tabla :is(th, td):last-child { background: var(--acento-a8); color: var(--tinta); font-weight: 700; }
 .pc-tabla thead th:last-child { border-radius: var(--r-xs) var(--r-xs) 0 0; }
 @media (forced-colors: active) { .pc-cifras > div { background: Canvas; border: var(--filo-fino) solid CanvasText; } .pc-cifras > div::after { background: CanvasText; } }
 
@@ -3582,7 +3582,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    racha todavía. Se quitan llama y baño en esa hoja, y su «Invitar» lleva brillo. */
 .cp-invitar .cp-fila { background: none; margin-inline: 0; padding-inline: 0; }
 .cp-invitar .cp-fila::before, .cp-invitar .cp-fila::after { content: none; }
-.cp-invitar .cp-fila .btn-primario { box-shadow: 0 6px 14px -8px var(--acento-a85); }
+.cp-invitar .cp-fila .btn-primario { box-shadow: var(--sombra-accion); }
 
 /* ══ Tanda 40 (9/11): la técnica en vídeo ═════════════════════════════════════════════════════════════════════════════
    La parte que menos mimo tenía: el reproductor de técnica (Revisar, el diario, Mi técnica), la corrección del coach,
@@ -3662,7 +3662,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .correccion-nota:has(> :nth-child(5)[aria-pressed="true"]) { --seg-activo: var(--nota-5); --seg-sombra: 0 6px 14px -6px color-mix(in srgb, var(--nota-5) 85%, transparent); }
 .correccion-nota-ver[data-nota] .nota-grande { padding: var(--esp-2) var(--esp-12); border-radius: var(--r-14); color: var(--nota); background: color-mix(in srgb, var(--nota) 13%, var(--hoja)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--nota) 35%, transparent); }
 .correccion-nota-ver[data-nota] .nota-grande .terciario { color: inherit; }
-.chip.tecnica-nota[data-nota], .chip.tecnica-ultima[data-nota] { background: color-mix(in srgb, var(--nota) 14%, var(--hoja)); color: color-mix(in srgb, var(--nota) 72%, var(--tinta)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nota) 30%, transparent); font-weight: 750; }
+.chip.tecnica-nota[data-nota], .chip.tecnica-ultima[data-nota] { background: color-mix(in srgb, var(--nota) 14%, var(--hoja)); color: color-mix(in srgb, var(--nota) 72%, var(--tinta)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nota) 30%, transparent); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
   .correccion-nota > button[aria-pressed="true"] { animation: nota-elegida var(--mov-medio) var(--curva-rebote); }
 }
@@ -3704,7 +3704,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    con el icono en un disco de su color (cian, rojo, verde, ámbar). Iconos en pseudoelementos absolutos. «Guardar la
    corrección» con luz cuando hay algo que guardar. */
 .correccion > :is(.tempo-marcar, .grabar-la-revision, .voz-video, .recordatorios-coach) { padding: var(--esp-12); border-radius: var(--r-14); background: var(--hoja-2); }
-.correccion > :is(.tempo-marcar, .grabar-la-revision, .voz-video, .recordatorios-coach) > .etq { position: relative; display: flex; align-items: center; min-height: 28px; padding-left: 38px; font-weight: 750; }
+.correccion > :is(.tempo-marcar, .grabar-la-revision, .voz-video, .recordatorios-coach) > .etq { position: relative; display: flex; align-items: center; min-height: 28px; padding-left: 38px; font-weight: 700; }
 .correccion > :is(.tempo-marcar, .grabar-la-revision, .voz-video, .recordatorios-coach) > .etq::before { content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; background: var(--c); box-shadow: 0 4px 10px -4px var(--c); }
 .correccion > :is(.tempo-marcar, .grabar-la-revision, .voz-video, .recordatorios-coach) > .etq::after { content: ""; position: absolute; left: 6px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--blanco); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 .correccion > .tempo-marcar { --c: var(--cat-cielo); --i: var(--ico-reloj); }
@@ -3732,7 +3732,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .autoevaluacion-coach .cita { font-size: var(--letra-16); color: var(--tinta); }
 .chip.auto-rpe[data-rpe="5"] { --esf: var(--esf-5); } .chip.auto-rpe[data-rpe="6"] { --esf: var(--esf-6); } .chip.auto-rpe[data-rpe="7"] { --esf: var(--esf-7); }
 .chip.auto-rpe[data-rpe="8"] { --esf: var(--esf-8); } .chip.auto-rpe[data-rpe="9"] { --esf: var(--esf-9); } .chip.auto-rpe[data-rpe="10"] { --esf: var(--esf-10); }
-.chip.auto-rpe { background: color-mix(in srgb, var(--esf, var(--morado)) 14%, var(--hoja)); color: var(--tinta); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--esf, var(--morado)) 40%, transparent); font-weight: 750; }
+.chip.auto-rpe { background: color-mix(in srgb, var(--esf, var(--morado)) 14%, var(--hoja)); color: var(--tinta); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--esf, var(--morado)) 40%, transparent); font-weight: 700; }
 .chip.auto-rpe::before { content: ""; width: 7px; height: 7px; margin-right: var(--esp-6); border-radius: 50%; background: var(--esf, var(--morado)); }
 
 /* ── 305 · La revisión seguida con su avance (tanda 40) ───────────────────────────────────────────────────────────────
@@ -3764,7 +3764,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 /* ── 307 · Elegir dos para comparar (tanda 40) ────────────────────────────────────────────────────────────────────────
    El botón de elegir, un disco; elegido, lleno del acento. «Comparar los dos», con luz cuando ya hay dos. */
 .tecnica-elegir { width: 42px; height: 42px; min-width: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-.tecnica-elegir[aria-pressed="true"] { background: var(--morado); color: var(--sobre-morado); box-shadow: 0 5px 12px -5px var(--acento-a85); }
+.tecnica-elegir[aria-pressed="true"] { background: var(--morado); color: var(--sobre-morado); box-shadow: var(--sombra-accion); }
 .mi-tecnica .btn-primario:not(:disabled) { box-shadow: var(--sombra-accion); }
 
 /* ── 308 · El informe del mes (tanda 40) ──────────────────────────────────────────────────────────────────────────────
@@ -3853,7 +3853,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .tabla-nutricion th, .tabla-nutricion td { padding: var(--esp-8) var(--esp-4); }
 .tabla-nutricion tbody tr > :first-child { border-radius: var(--r-xs) 0 0 var(--r-xs); } .tabla-nutricion tbody tr > :last-child { border-radius: 0 var(--r-xs) var(--r-xs) 0; }
 .tabla-nutricion td .terciario { font-size: var(--letra-12); }
-.tabla-nutricion tbody td:last-child { font-weight: 750; color: var(--ok); }
+.tabla-nutricion tbody td:last-child { font-weight: 700; color: var(--ok); }
 .tira-cumplido i { border-radius: var(--r-6); }
 .tira-cumplido i.si { box-shadow: 0 3px 8px -4px var(--ok); }
 
@@ -3885,7 +3885,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 /* ── 318 · El cambio de cada cifra, con su sentido (tanda 41) ─────────────────────────────────────────────────────────
    El cambio frente a la semana anterior en una pastilla: verde si es a mejor (más pasos, más sueño, más HRV, menos
    pulso), ámbar si es a peor; el peso, neutro (depende del objetivo). */
-.salud-movil .salud-dif { padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 750; }
+.salud-movil .salud-dif { padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 700; }
 .salud-movil .salud-cifra[data-tend="mejor"] .salud-dif { background: var(--ok-suave); color: var(--ok); }
 .salud-movil .salud-cifra[data-tend="peor"] .salud-dif { background: var(--aviso-suave); color: var(--aviso); }
 
@@ -3898,9 +3898,9 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .tabla-comparar thead th { padding-block: var(--esp-10); }
 .tabla-comparar thead th:nth-child(2), .tabla-comparar thead th:nth-child(3) { color: var(--tinta-2); }
 .tabla-comparar thead th:nth-child(3) { color: var(--morado); }
-.tabla-comparar .dif { display: block; width: fit-content; margin-top: var(--esp-4); padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); font-weight: 750; }
+.tabla-comparar .dif { display: block; width: fit-content; margin-top: var(--esp-4); padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); font-weight: 700; }
 .tabla-comparar .dif.cambia { background: var(--morado-suave); color: var(--tinta); }
-.comparar-elegir label { font-weight: 750; }
+.comparar-elegir label { font-weight: 700; }
 .comparar-lado figure { padding: var(--esp-6); border-radius: var(--r-14); background: var(--hoja-2); }
 .comparar-lado img { border-radius: var(--r-10); }
 
@@ -4033,7 +4033,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 .tarjeta-musica .tarjeta-musica-portada { grid-area: 1 / 1; width: 64px; height: 64px; border-radius: var(--r-s); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--neutro-950) 70%, transparent), 0 0 0 1px rgba(255, 255, 255, .08) inset; z-index: 1; }
 .tarjeta-musica .tarjeta-musica-portada.sin { background: linear-gradient(var(--oklab,) 150deg, color-mix(in srgb, var(--morado) 70%, var(--blanco)), var(--morado)); color: var(--sobre-morado); }
 .tarjeta-musica .tarjeta-musica-cab > .pila-xs { grid-column: 2; grid-row: 1; }
-.tarjeta-musica .tarjeta-musica-cab .mini.terciario { justify-self: start; width: fit-content; padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-weight: 650; }
+.tarjeta-musica .tarjeta-musica-cab .mini.terciario { justify-self: start; width: fit-content; padding: 1px var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-weight: 600; }
 .tarjeta-musica .tarjeta-musica-titulo { font-size: var(--letra-17); }
 @media (prefers-reduced-motion: no-preference) {
   .tarjeta-musica .tarjeta-musica-cab::before { animation: vinilo-asoma var(--mov-lento) var(--curva-llega) both; }
@@ -4051,7 +4051,7 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
 
 /* ── 332 · «Empezar con esta música» (tanda 42) ───────────────────────────────────────────────────────────────────────
    Botón con luz y un pequeño ecualizador de tres barras que baila (quieto con «reducir movimiento»). */
-.musica-sesion .empezar-musica { position: relative; min-height: 50px; font-weight: 750; border-color: color-mix(in srgb, var(--morado) 30%, var(--linea)); background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 8%, var(--hoja)), var(--hoja)); box-shadow: 0 10px 22px -14px var(--acento-a85); }
+.musica-sesion .empezar-musica { position: relative; min-height: 50px; font-weight: 700; border-color: color-mix(in srgb, var(--morado) 30%, var(--linea)); background: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--morado) 8%, var(--hoja)), var(--hoja)); box-shadow: 0 10px 22px -14px var(--acento-a85); }
 .musica-sesion .empezar-musica::before { content: ""; flex: none; width: 16px; height: 14px; order: 3; margin-left: var(--esp-4);
   background: linear-gradient(var(--morado), var(--morado)) 0 100% / 4px 60% no-repeat, linear-gradient(var(--morado), var(--morado)) 6px 100% / 4px 100% no-repeat, linear-gradient(var(--morado), var(--morado)) 12px 100% / 4px 40% no-repeat; }
 @media (prefers-reduced-motion: no-preference) {
@@ -4456,7 +4456,7 @@ body > .tirar.lista { box-shadow: var(--sombra-flotante), 0 0 0 1px rgba(255, 25
    Las ya contestadas, en una línea (se tocan para cambiarlas); la que toca entra desde la derecha.
    (al integrarla, v0.146: sin opacity al entrar, que el texto nunca entra fundido; la barra de empezar sube desde abajo) */
 .prep-hechas { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
-.prep-hecha { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 32px; border: 0; cursor: pointer; font: inherit; font-size: var(--letra-13); font-weight: 650; }
+.prep-hecha { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 32px; border: 0; cursor: pointer; font: inherit; font-size: var(--letra-13); font-weight: 600; }
 .prep-hecha svg { width: var(--ico-14); height: var(--ico-14); color: var(--ok); stroke-width: 2; }
 .prep-paso { font-weight: 500; }
 .prep-de { font-weight: 500; opacity: .7; }

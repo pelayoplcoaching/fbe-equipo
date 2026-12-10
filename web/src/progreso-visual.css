@@ -13,10 +13,10 @@
 /* Las franjas de los bloques, detras de todo */
 .grafica .franja.par { fill: var(--acento-a8); }
 .grafica .franja.impar { fill: color-mix(in srgb, var(--tinta) 4%, transparent); }
-.grafica text.franja-etq { font-size: var(--letra-10); font-weight: 750; fill: var(--tinta-3); }
+.grafica text.franja-etq { font-size: var(--letra-10); font-weight: 700; fill: var(--tinta-3); }
 /* La meta y la prevision */
 .grafica .meta { stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.grafica text.meta-etq { font-size: var(--letra-11); font-weight: 750; fill: var(--ok); paint-order: stroke fill; stroke: var(--hoja); stroke-width: 4px; stroke-linejoin: round; }
+.grafica text.meta-etq { font-size: var(--letra-11); font-weight: 700; fill: var(--ok); paint-order: stroke fill; stroke: var(--hoja); stroke-width: 4px; stroke-linejoin: round; }
 .grafica .prevision { stroke: var(--ok); stroke-width: 2.25; stroke-dasharray: 0.5 5; stroke-linecap: round; fill: none; }
 .grafica .meta-bandera { fill: var(--ok-suave); stroke: var(--ok); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 /* Los tests y competiciones: un rombo dorado */
@@ -67,12 +67,12 @@
 .cc-lado.izq .cc-etq { right: 0; justify-items: end; text-align: right; }
 .cc-lado.der .cc-etq { left: 0; }
 .cc-etq.elegida { border-color: var(--pv-cuerpo); outline: var(--filo-fino) solid var(--pv-cuerpo); outline-offset: 0; background: var(--pv-cuerpo-suave); }
-.cc-nombre { font-size: var(--letra-11-5); font-weight: 650; color: var(--tinta-2); }
+.cc-nombre { font-size: var(--letra-11-5); font-weight: 600; color: var(--tinta-2); }
 .cc-l2 { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--esp-4); }
 .cc-lado.izq .cc-l2 { justify-content: flex-end; }
 .cc-valor { font-size: var(--letra-14); font-weight: 800; line-height: 1.15; }
-.cc-valor small { font-size: var(--letra-11); font-weight: 650; color: var(--tinta-2); }
-.cc-cambio { display: inline-flex; align-items: center; gap: 1px; font-size: var(--letra-11-5); font-weight: 750; }
+.cc-valor small { font-size: var(--letra-11); font-weight: 600; color: var(--tinta-2); }
+.cc-cambio { display: inline-flex; align-items: center; gap: 1px; font-size: var(--letra-11-5); font-weight: 700; }
 .cc-cambio svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.5; }
 .cc-etq.baja .cc-cambio { color: var(--pv-baja); }
 .cc-etq.sube .cc-cambio { color: var(--pv-sube); }
@@ -83,10 +83,13 @@
 /* ---------------------------------------------------------------- series por musculo: la semana en curso, rayada */
 .barra-fila.vol-curso .relleno { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--morado) 55%, var(--hoja)) 0 4px, color-mix(in srgb, var(--morado) 30%, var(--hoja)) 4px 8px); }
 @media (forced-colors: active) { .barra-fila.vol-curso .relleno { background: Highlight; } }
+/* (capitulo de volumen) en biceps y triceps la barra son las series directas; mas claro, lo que llega de otros ejercicios */
+.barra-fila .relleno-ind:not(#n) { background: color-mix(in srgb, var(--tinta-3) 34%, var(--hoja-2)); }
+@media (forced-colors: active) { .barra-fila .relleno-ind:not(#n) { background: GrayText; } }
 
 /* ---------------------------------------------------------------- la vitrina: minilinea y lo que subio */
 .trofeo-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-6); margin-top: var(--esp-4); min-width: 0; }
-.trofeo-subida { display: inline-flex; align-items: center; gap: 1px; padding: 1px var(--esp-6); border-radius: var(--r-pildora); background: var(--ok-suave); color: var(--ok); font-size: var(--letra-11-5); font-weight: 750; white-space: nowrap; }
+.trofeo-subida { display: inline-flex; align-items: center; gap: 1px; padding: 1px var(--esp-6); border-radius: var(--r-pildora); background: var(--ok-suave); color: var(--ok); font-size: var(--letra-11-5); font-weight: 700; white-space: nowrap; }
 .trofeo-subida svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.5; }
 .trofeo-linea { margin-left: auto; }
 .trofeo-tarjeta.reciente .trofeo-linea polyline { stroke: var(--oro); }
@@ -96,13 +99,13 @@
 .marcas-rejilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--esp-10); }
 .marca-tarjeta { width: 100%; height: 100%; display: grid; align-content: start; gap: var(--esp-4); padding: var(--esp-12) var(--esp-14); border: var(--filo-fino) solid var(--linea); border-radius: var(--r); background: var(--hoja); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra); }
 .marca-tarjeta:hover { background: var(--hoja-2); }
-.marca-sello { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); font-size: var(--letra-11-5); font-weight: 750; background: var(--hoja-2); color: var(--tinta-2); }
+.marca-sello { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); font-size: var(--letra-11-5); font-weight: 700; background: var(--hoja-2); color: var(--tinta-2); }
 .marca-sello svg { width: var(--ico-12); height: var(--ico-12); }
 .marca-tarjeta.competicion .marca-sello { background: var(--oro-suave); color: var(--oro); }
 .marca-tarjeta.test .marca-sello { background: var(--morado-suave); color: var(--morado); }
-.marca-nombre { font-weight: 650; font-size: var(--letra-14); overflow-wrap: anywhere; }
+.marca-nombre { font-weight: 600; font-size: var(--letra-14); overflow-wrap: anywhere; }
 .marca-valor { margin: 0; font-size: var(--letra-20); font-weight: 800; line-height: 1.1; }
-.marca-valor small { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-2); }
+.marca-valor small { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-2); }
 @media (prefers-reduced-motion: no-preference) { .marca-tarjeta { transition: background-color var(--mov-breve); } }
 
 /* ---------------------------------------------------------------- la cifra de tu objetivo: su camino */
@@ -112,7 +115,7 @@
 .camino-lleno { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--morado) 45%, var(--hoja)), var(--morado)); }
 .camino-ahora { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--hoja); border: var(--filo-marca) solid var(--morado); }
 .camino-extremos { display: flex; justify-content: space-between; gap: var(--esp-8); color: var(--tinta-2); }
-.camino-meta { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--ok); font-weight: 750; }
+.camino-meta { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--ok); font-weight: 700; }
 .camino-meta svg { width: var(--ico-12); height: var(--ico-12); }
 
 /* ---------------------------------------------------------------- objetivos: icono y donde deberias ir hoy */
@@ -130,14 +133,14 @@
 /* ---------------------------------------------------------------- el bloque, en aros */
 .bloque-aros { list-style: none; margin: 0; padding: var(--esp-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--esp-10); }
 .bloque-aros li { display: grid; justify-items: center; gap: var(--esp-4); color: var(--tinta-2); }
-.bloque-aros li.actual { color: var(--tinta); font-weight: 750; }
+.bloque-aros li.actual { color: var(--tinta); font-weight: 700; }
 .bloque-aros li.actual .sello-semana { box-shadow: var(--anillo-acento); }
 
 /* ---------------------------------------------------------------- Seguimiento: el indice que se queda arriba */
 .indice-seg { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--cab-pegada, 3.875rem) + var(--esp-6)); z-index: 3; margin-inline: calc(var(--esp-4) * -1); }
 .indice-seg-tira { display: flex; gap: var(--esp-6); overflow-x: auto; padding: var(--esp-6); border-radius: var(--r-pildora); background: var(--vidrio-hoja, var(--hoja)); box-shadow: var(--sombra), var(--anillo-suave); scrollbar-width: none; }
 .indice-seg-tira::-webkit-scrollbar { display: none; }
-.indice-seg-tira button { flex: none; min-height: 34px; padding: 0 var(--esp-12); border-radius: var(--r-pildora); border: 0; background: transparent; color: var(--tinta-2); font: inherit; font-size: var(--letra-13-5); font-weight: 650; cursor: pointer; white-space: nowrap; }
+.indice-seg-tira button { flex: none; min-height: 34px; padding: 0 var(--esp-12); border-radius: var(--r-pildora); border: 0; background: transparent; color: var(--tinta-2); font: inherit; font-size: var(--letra-13-5); font-weight: 600; cursor: pointer; white-space: nowrap; }
 .indice-seg-tira button[aria-current="true"] { background: var(--tinta); color: var(--tiza); }
 .indice-seg-tira button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 .seg-apartado { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--cab-pegada, 3.875rem) + var(--esp-48) + var(--esp-16)); }
@@ -147,14 +150,14 @@
 /* ---------------------------------------------------------------- check-ins: tendencias y casillas en color */
 .tendencias-checkin { list-style: none; margin: 0 0 var(--esp-10); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--esp-8); }
 .tendencia { display: grid; gap: var(--esp-2); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja); box-shadow: var(--anillo-suave); min-width: 0; }
-.tendencia-nombre { color: var(--tinta-2); font-weight: 650; }
+.tendencia-nombre { color: var(--tinta-2); font-weight: 600; }
 .tendencia-valor { display: inline-flex; align-items: center; gap: var(--esp-2); font-size: var(--letra-17); font-weight: 800; }
 .tendencia-valor svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2.5; }
 .tendencia.sube .tendencia-valor svg { color: var(--ok); }
 .tendencia.baja .tendencia-valor svg { color: var(--aviso); }
 .tabla-checkins td.nivel-bien { background: color-mix(in srgb, var(--ok-suave) 45%, transparent); }
 .tabla-checkins td.nivel-regular { background: color-mix(in srgb, var(--aviso-suave) 80%, transparent); }
-.tabla-checkins td.nivel-mal { background: color-mix(in srgb, var(--alerta-suave) 85%, transparent); color: var(--tinta); font-weight: 650; }
+.tabla-checkins td.nivel-mal { background: color-mix(in srgb, var(--alerta-suave) 85%, transparent); color: var(--tinta); font-weight: 600; }
 .tabla-clic.tabla-checkins tbody tr:hover td.nivel-bien { background: var(--ok-suave); }
 .tabla-clic.tabla-checkins tbody tr:hover td.nivel-regular { background: var(--aviso-suave); }
 .tabla-clic.tabla-checkins tbody tr:hover td.nivel-mal { background: var(--alerta-suave); }
@@ -164,8 +167,8 @@
   .tabla-checkins, .tabla-checkins tbody { display: block; }
   .tabla-checkins tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-4); padding: var(--esp-10) var(--esp-12); border-bottom: var(--filo-fino) solid var(--linea); }
   .tabla-checkins td { display: grid; gap: 1px; padding: var(--esp-4) var(--esp-8); border: 0; border-radius: var(--r-6); min-width: 0; overflow-wrap: anywhere; }
-  .tabla-checkins td[data-etq]::before { content: attr(data-etq); font-size: var(--letra-11); font-weight: 650; color: var(--tinta-3); }
-  .tabla-checkins td.ck-semana { grid-column: 1; font-weight: 750; padding-inline: 0; }
+  .tabla-checkins td[data-etq]::before { content: attr(data-etq); font-size: var(--letra-11); font-weight: 600; color: var(--tinta-3); }
+  .tabla-checkins td.ck-semana { grid-column: 1; font-weight: 700; padding-inline: 0; }
   .tabla-checkins td.ck-semana::before { content: none; }
   .tabla-checkins td.ck-estado { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
   .tabla-checkins td[data-etq="Molestias"] { grid-column: 1 / -1; }

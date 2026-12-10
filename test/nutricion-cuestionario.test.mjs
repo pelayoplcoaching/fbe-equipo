@@ -120,7 +120,7 @@ console.log('\nLa privacidad (2026-12.43, solo con la 105)');
 const legal = await import('../web/src/legal.js');
 const PN = await import('../web/src/logica/privacidad-novedades.js');
 const sec = legal.PRIVACIDAD.find((x) => x[0] === 'FBE Esencial con nutrición: tu cuestionario de nutrición')?.[1] || '';
-check(legal.VERSION_LEGAL_SIN_107 === '2026-12.43' && legal.VERSION_LEGAL_SIN_105 === '2026-12.42' && PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.43' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260
+check(legal.VERSION_LEGAL_SIN_107 === '2026-12.43' && legal.VERSION_LEGAL_SIN_105 === '2026-12.42' && PN.NOVEDADES_PRIVACIDAD[10][3] === '2026-12.43' && PN.NOVEDADES_PRIVACIDAD[10][2].length <= 260
   && PN.novedadesDesde('2026-12.42', '2026-12.43').length === 1, 'la versión 2026-12.43 (sin la 105, la 2026-12.42; v0.254: la de antes de la 107) y su novedad, corta');
 check(/tu cintura/.test(sec) && /año de nacimiento/.test(sec) && /cada 4 semanas/.test(sec) && /1\.500 kcal en mujeres/.test(sec) && /25 %/.test(sec) && /consentimiento/.test(sec)
   && /cinco preguntas/.test(sec) && /Descargar mis datos/.test(sec), 'su sección cuenta lo que se guarda, la revisión de cada 4 semanas con sus límites y las preguntas de salud (con el consentimiento)');

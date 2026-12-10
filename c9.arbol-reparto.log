@@ -1,0 +1,18 @@
+Separar los días antes de quitar una serie
+  ✓ dos sesiones en días seguidos con un ejercicio grande de ese músculo
+  ✓ con un día entre medias, o si el músculo no se repite, nada (las que no tienen día no cuentan)
+  ✓ si toca, la tarjeta esta semana
+  ✓ al volver a calcular, igual; la segunda semana, espera
+  ✓ a las dos semanas ya no se repite (lo siguiente es la serie de menos); a las doce se olvida
+  ✓ la frase aprobada
+A qué día va la serie de más
+  ✓ al día en que ese músculo tiene menos series (a igualdad, el primero)
+  ✓ nunca a una sesión que con ella pase de 10; si no cabe en ninguna, a ninguna
+El escalón siguiente del reparto
+  ✓ cuerpo entero de 2 y de 3, torso y pierna de 4, 5 días y 6 días
+  ✓ un día más cada vez
+  ✓ nunca más días de los que tiene, ni por encima del tope de su experiencia
+  ✓ las dos frases aprobadas
+  ✓ las claves caben en la tabla del árbol
+
+13 correctas, 0 fallidas

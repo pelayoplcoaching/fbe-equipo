@@ -1,0 +1,44 @@
+Lo que no se sabe hacer igual que la base, se deja a la base
+  ✓ ordenar por un texto (la base ordena con su intercalación): a la base
+  ✓ una fecha con hora sin zona: a la base
+  ✓ una columna que no existe (la base daría error): a la base
+  ✓ mayor que un texto: a la base
+  ✓ una columna de fecha con una fecha y hora: a la base (la base convierte)
+  ✓ otros filtros o columnas relacionadas: ni se intenta
+  ✓ una tabla que no está en la lista: como siempre
+  ✓ bajando, los vacíos al final, como la base ([{"id":"b","kg":70},{"id":"a","kg":null}])
+  ✓ fecha y hora desde un día: como instantes (la medianoche en UTC, como la base)
+  ✓ la lectura de todo el ámbito se reconoce (con orden, sí; con límite, no)
+  ✓ las pedidas por su identificador
+  ✓ las sesiones de una semana están dentro de las de tres
+  ✓ las series nunca se piden enteras por esto (pueden ser miles)
+
+Contra el esquema real: lo derivado sale igual que de la base
+  ✓ pesos {"eq":["atleta_id"],"order":[["fecha","desc"]],"limit":1}: 1 filas
+  ✓ pesos {"eq":["atleta_id"],"cols":"fecha"}: 40 filas
+  ✓ pesos {"eq":["atleta_id","fecha"],"cols":"id","limit":1}: 1 filas
+  ✓ pesos {"eq":["atleta_id"],"gte":{"fecha":"2026-09-24"},"order":[["fecha","asc"]]}: 28 filas
+  ✓ pesos {"eq":["atleta_id"],"gte":{"fecha":"2026-09-10"},"lte":{"fecha":"2026-10-01"},"order":[["kg","desc"],["fecha","asc"]]}: 11 filas
+  ✓ pesos {"eq":["atleta_id","kg"],"order":[["fecha","asc"]]}: 6 filas
+  ✓ checkins {"eq":["atleta_id","semana_inicio"]}: 1 filas
+  ✓ checkins {"eq":["atleta_id"],"cols":"id","limit":1}: 1 filas
+  ✓ checkins {"eq":["atleta_id"],"nulo":["energia"],"cols":"id,semana_inicio","order":[["semana_inicio","asc"]]}: 2 filas
+  ✓ checkins {"eq":["atleta_id"],"nonulo":["energia"],"order":[["energia","desc"],["semana_inicio","desc"]]}: 4 filas
+  ✓ bloques {"eq":["atleta_id","es_plantilla"],"cols":"id"}: 1 filas
+  ✓ semanas {"eq":["bloque_id"],"order":[["numero","asc"]]}: 4 filas
+  ✓ semanas {"in":["bloque_id"],"gte":{"fecha_inicio":"2026-09-14"},"cols":"id,numero"}: 3 filas
+  ✓ semanas {"eq":["bloque_id"],"neq":{"numero":2},"cols":"id,numero","order":[["numero","desc"]]}: 3 filas
+  ✓ sesiones {"in":["semana_id"],"eq":["completada"],"order":[["fecha_realizada","desc"]],"cols":"id,fecha_realizada"}: 2 filas
+  ✓ sesiones {"in":["semana_id"],"gte":{"fecha_realizada":"2026-09-12"},"cols":"id"}: 0 filas
+  ✓ checkins {"eq":["atleta_id"],"gte":{"creado_en":"2026-09-15T12:00:00Z"},"lte":{"creado_en":"2026-10-05T00:00:00+00:00"},"order":[["creado_en","asc"]],"cols":"id,creado_en"}: 2 filas
+  ✓ checkins {"eq":["atleta_id"],"gte":{"creado_en":"2026-09-22"},"order":[["creado_en","desc"]],"cols":"id"}: 4 filas
+  ✓ sesiones {"in":["semana_id"],"nulo":["fecha_realizada"],"cols":"id"}: 1 filas
+
+Con la app: lo de un mismo ámbito, una sola consulta
+  ✓ api.pesos con dos ventanas (8 y 40)
+  ✓ las pesadas, una sola consulta a la base (1)
+
+Sin conexión, ningún error sin recoger
+  ✓ cada lectura falla para quien la pidió y ninguna queda sin recoger
+
+35 correctas, 0 fallidas

@@ -3,6 +3,7 @@
 // (R32), las bajadas seguidas (R33), quién no tiene revisión (R36) y los textos de cada revisión guardada
 // (nutricion_revisiones). Lógica pura: la cargan solo las pantallas de la revisión (ui/atleta/NutricionRevision.jsx).
 // Probado en test/nutricion-revision.test.mjs.
+import { pausaReciente } from './pausa-dieta.js';
 import { sumarDias, lunesDe, diasEntre, fmtConDia } from './fechas.js';
 import { e1rmPorSemana, signo } from './calculos.js';
 import { fmtKcal } from './nutricion.js';
@@ -77,14 +78,20 @@ export function datosParaRevision({ r, perfil = null, medidas = [], revisiones =
     registros: r.registros || [], pesos, cinturas, fuerzaCae: objetivo === 'perder' ? fuerzaCae(series, hoy) : false,
     bajadasSeguidas: bajadasSeguidas(revisiones, r.planes || [], hoy), pocosHidratos: !!perfil?.pocos_hidratos, bebidasSemana: n(perfil?.bebidas_semana) || 0,
     ultima: ultimaRevision(revisiones), hoy,
+    // (9/12/2026) ¿hizo una pausa de dieta en estas 4 semanas? (logica/pausa-dieta.js; el plan la lleva a cuestas)
+    pausaReciente: pausaReciente(r.plan?.pausa, hoy),
   };
 }
+export const PORQUE_TRAS_PAUSA = 'Has hecho una pausa de dieta estas semanas y esos días comiste lo que gastas: tu peso de esos días no cuenta. Seguimos igual.';
 // La revisión de hoy (o null si aún no toca o no la hay): lo que manda la app a la base
 export function revisionDeHoy(entrada) {
   if (!entrada) return null;
   const res = revisionNutricion(entrada);
   if (!res || res.tipo === 'esperar') return null;
   if ((res.tipo === 'baja' || res.tipo === 'sube') && !res.nuevo) return null;
+  // (pausa de dieta) en la pausa comió a mantenimiento a propósito: que el peso no haya bajado esos días no es motivo para
+  // bajar las kcal. Se queda como está hasta la revisión siguiente
+  if (entrada.pausaReciente && res.tipo === 'baja') return { ...res, tipo: 'bien', delta: 0, nuevo: null, porque: PORQUE_TRAS_PAUSA };
   return res;
 }
 

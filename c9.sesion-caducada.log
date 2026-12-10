@@ -1,0 +1,27 @@
+Sesión caducada: la regla
+  ✓ el «JWT expired» de la base (PGRST301) es sesión caducada
+  ✓ y el de los archivos (Storage), también
+  ✓ un permiso denegado, la falta de cobertura o nada no lo son
+  ✓ si caduca, se renueva una vez y se repite una vez
+  ✓ si vuelve a fallar, no se repite más (el error de la segunda vez)
+  ✓ si no se puede renovar (o la renovación falla), no se repite: el error de siempre
+  ✓ con otro error o sin error, ni se renueva ni se repite
+
+Sesión caducada: el adaptador de Supabase
+  ✓ tres consultas a la vez con la sesión caducada: se renueva y las tres salen bien
+  ✓ una sola renovación para las tres (1)
+  ✓ cada una se repite una sola vez, ya con el permiso nuevo
+  ✓ una escritura con la sesión caducada se hace una sola vez, tras renovar
+  ✓ si ni así vale, un aviso claro («La sesión había caducado y no se ha podido renovar. Vuelve a intentarlo.») tras un solo reintento
+
+El servidor no puede ahora (v0.210)
+  ✓ pasarela: como sin cobertura, con un aviso claro («El servidor no responde ahora. Prueba en un momento.»)
+  ✓ kong: como sin cobertura, con un aviso claro («El servidor no responde ahora. Prueba en un momento.»)
+  ✓ sin_base: como sin cobertura, con un aviso claro («El servidor no responde ahora. Prueba en un momento.»)
+  ✓ muchas: como sin cobertura, con un aviso claro («El servidor no responde ahora. Prueba en un momento.»)
+  ✓ una serie apuntada con la pasarela caída se queda en la cola para luego
+  ✓ regla: un error de la base sigue siendo un error («Algún valor está fuera de rango.»)
+  ✓ tiempo: un error de la base sigue siendo un error («canceling statement due to statement timeout»)
+  ✓ permiso: un error de la base sigue siendo un error («No tienes permiso para hacer eso.»)
+
+20 correctas, 0 fallidas

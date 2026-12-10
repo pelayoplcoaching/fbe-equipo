@@ -92,6 +92,29 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     const rapidas = await p.locator('.recetario-equipo .tarjeta-equipo').count();
     check(rapidas > 0 && rapidas < 10, `el filtro «15 min o menos» (${rapidas})`);
     await p.getByRole('button', { name: 'Todas', exact: true }).click();
+    // (9/12/2026, nutrición: puesta a punto) las fotos llegan por partes (cada tarjeta, la suya) y las dietas, de un toque
+    const aLaVista = () => p.evaluate(() => { const t = [...document.querySelectorAll('.recetario-equipo .tarjeta-equipo')].filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; });
+      return { n: t.length, conFoto: t.filter((x) => x.querySelector('img.receta-foto')).length, esperando: t.filter((x) => x.querySelector('.receta-foto.espera')).length }; });
+    let v = await aLaVista();
+    for (let i = 0; i < 80 && (v.esperando > 0 || v.conFoto < v.n); i++) { await p.waitForTimeout(100); v = await aLaVista(); }
+    check(v.n > 0 && v.conFoto === v.n && v.esperando === 0, `las recetas que se ven enseñan su foto al llegar, sin huecos a medias (${v.conFoto} de ${v.n})`);
+    await p.locator('.recetario-equipo .tarjeta-equipo').last().scrollIntoViewIfNeeded();
+    let u = await aLaVista();
+    for (let i = 0; i < 80 && (u.esperando > 0 || u.conFoto < u.n); i++) { await p.waitForTimeout(100); u = await aLaVista(); }
+    check(u.n > 0 && u.conFoto === u.n && u.esperando === 0, `y al bajar, llegan las de abajo (${u.conFoto} de ${u.n})`);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    const dietas = await p.locator('.dietas-equipo button').allTextContents();
+    check(dietas.length >= 2 && dietas.every((t) => /\d+$/.test(t.trim())), `las dietas del recetario, con cuántas recetas hay de cada una (${dietas.map((t) => t.trim()).join(', ')})`);
+    await p.locator('.dietas-equipo button[data-dieta="vegetariana"]').click();
+    const vegetarianas = await p.locator('.recetario-equipo .tarjeta-equipo').count();
+    await p.locator('.dietas-equipo button[data-dieta="sin_gluten"]').click();
+    const lasDos = await p.locator('.recetario-equipo .tarjeta-equipo').count();
+    check(vegetarianas > 0 && vegetarianas < 10 && lasDos <= vegetarianas && await p.locator('.dietas-equipo button[aria-pressed="true"]').count() === 2,
+      `«Vegetariana» deja las suyas (${vegetarianas}) y con «Sin gluten» además, las que cumplen las dos (${lasDos})`);
+    await revisar(p, 'dietas');
+    await p.locator('.dietas-equipo button[data-dieta="vegetariana"]').click();
+    await p.locator('.dietas-equipo button[data-dieta="sin_gluten"]').click();
+    check(await hay(p, p.locator('.recetario-equipo .tarjeta-equipo'), 10), 'al quitarlas, vuelven todas');
     // La ficha
     await p.locator('.recetario-equipo .tarjeta-equipo', { hasText: 'Tostadas con huevo y aguacate' }).click();
     await ficha(p).waitFor();
@@ -176,6 +199,31 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     check(await hay(p, p.locator('.rejilla-recetas .chip', { hasText: 'Todo el equipo' }), 9), 'la quita del equipo: quedan nueve');
     await p.getByRole('button', { name: /Para todo el equipo \(9\)/ }).click();
     check(await hay(p, p.locator('.rejilla-recetas .tarjeta-receta'), 9), 'y puede ver solo las del equipo');
+    // (9/12/2026) las fotos de la casa: la receta que se llama como una que ya tiene la suya la enseña (aquí, cambiándole el
+    // nombre a una de la demo), y el coach lo ve al editarla
+    await p.locator('.rejilla-recetas .tarjeta-receta', { hasText: 'Tostadas con huevo y aguacate' }).click();
+    await editar.locator('#rec-nombre').waitFor();
+    check(await editar.locator('[data-foto-casa]').count() === 0, 'una receta sin foto de la casa no lleva el aviso');
+    await editar.locator('#rec-nombre').fill('Frittata de brócoli y feta');
+    await editar.locator('[data-foto-casa]').waitFor();
+    check(await editar.locator('.foto-receta-editar img.de-casa').count() === 0, 'con el nombre de una que la tiene, avisa de que lleva foto de la casa (y en el formulario sigue viendo la que subió)');
+    await revisar(p, 'coach-foto-casa');
+    await editar.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await editar.waitFor({ state: 'detached' });
+    const tarjetaCasa = p.locator('.rejilla-recetas .tarjeta-receta', { hasText: 'Frittata de brócoli y feta' });
+    await tarjetaCasa.locator('img.receta-foto.de-casa[data-imagen="casa-f001"]').waitFor();
+    const caja = await tarjetaCasa.evaluate(async (t) => { const i = t.querySelector('img.de-casa'); await i.decode?.().catch(() => {}); const r = i.getBoundingClientRect(), rt = t.getBoundingClientRect(); return { ancho: Math.round(r.width), alto: Math.round(r.height), tarjeta: Math.round(rt.height), natural: i.naturalWidth }; });
+    check(caja.natural > 0 && caja.alto <= caja.tarjeta + 1 && caja.ancho > 60, `en su biblioteca, la tarjeta enseña la foto de la casa, a su tamaño (${JSON.stringify(caja)})`);
+    await p.getByRole('button', { name: /Recetario del equipo/ }).click();
+    await hoja.locator('.tarjeta-equipo').first().waitFor();
+    const enEquipo = hoja.locator('.tarjeta-equipo', { hasText: 'Frittata de brócoli y feta' });
+    await enEquipo.scrollIntoViewIfNeeded();
+    await enEquipo.locator('img.receta-foto.de-casa').waitFor();
+    await enEquipo.click();
+    await ficha(p).locator('img.receta-foto.grande.de-casa').waitFor();
+    const grande = await ficha(p).locator('img.receta-foto.grande.de-casa').evaluate(async (i) => { await i.decode?.().catch(() => {}); const r = i.getBoundingClientRect(); return { ancho: Math.round(r.width), alto: Math.round(r.height), natural: i.naturalWidth }; });
+    check(grande.natural > 0 && grande.alto > 100 && grande.alto <= 321 && grande.ancho > grande.alto, `y en el recetario del equipo, en la tarjeta y en grande en su ficha (${JSON.stringify(grande)})`);
+    await revisar(p, 'ficha-foto-casa');
   } catch (e) {
     check(false, `El recetario del equipo, del coach: ${e.message.split('\n')[0]}`);
   } finally { await ctx.close(); }

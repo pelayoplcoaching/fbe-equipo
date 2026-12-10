@@ -15,6 +15,7 @@ import { pesoNum, etiquetaPeso } from '../../logica/unidades.js';
 import { textoManual } from '../../logica/respeto.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
 import { esPorSuCuenta, quienLee } from '../../logica/esencial.js';
+import { tipoDe, LINEA_NO_NOTO_BASICO } from '../../logica/seleccion.js';
 import { diaUnoYHoy, marcasPorReps, ejerciciosConMarcas, correccionesPorEjercicio, completarPerfil, historiaBloques, palmares, logrosSecretos, equivalenciaDelDia, delAnio, resumenTrimestre, MOTIVOS_EVITAR, textoMotivo, alternarEvitado, materialDe, TIPOS_GUARDADO, guardadosJuntos, descansoYPasos, textoHoras, ATAJOS_PERFIL, atajosValidos, alternarAtajo, privacidadDeUnVistazo, aCSV, CSV_SESIONES, CSV_SERIES, CSV_PESOS, CSV_MEDIDAS } from '../../logica/perfil-mas.js';
 import { descargar } from '../comunes.jsx';
 import { sumarDias } from '../../logica/fechas.js';
@@ -428,6 +429,8 @@ function HojaEvitados({ inicial, alCerrar, alGuardar }) {
         ) : (
           <div class="panel panel-pad pila-s evitar-motivo">
             <strong>¿Por qué prefieres evitar {elegido.nombre}?</strong>
+            {/* (3/12/2026, capítulo de selección) en un ejercicio grande, no notarlo es normal */}
+            {tipoDe(elegido) === 'basico' && <p class="peq secundario">{LINEA_NO_NOTO_BASICO}</p>}
             <div class="fila-envolver" role="group" aria-label={`Motivo para evitar ${elegido.nombre}`}>
               {MOTIVOS_EVITAR.map(([k, t]) => <button key={k} type="button" class="btn btn-peq" onClick={() => { setLista(alternarEvitado(lista, elegido.id, k)); setElegido(null); }}>{t}</button>)}
             </div>

@@ -39,18 +39,22 @@ export const PRIMERAS_4 = {
 // la semana 4. Tres series en los cuatro primeros, te sobran 2 y descanso de 90 s; la plancha, 2 × 40-50 s (la semana 4
 // acabó en 35-45). Foco de adaptación, como la full body de dos días de máquinas y mancuernas (la B).
 export const NOMBRE_NOVATO_2 = 'Novato 2 días · FBE Esencial';
+// (3/12/2026, capítulo de selección, migración 121) Los seis movimientos básicos: el día 2 cambia el press de pecho por
+// press de hombros en máquina y el jalón por remo en máquina (en el de tres días, las flexiones por el press de hombros).
+// El press de hombros es el de la biblioteca, con su nombre.
+export const PRESS_HOMBROS = 'Press militar en máquina/inverso';
+const DIA_2_NOVATO_2 = { 'Press de pecho en máquina': [PRESS_HOMBROS, 'El día 2, en lugar del press de pecho.'], 'Jalón al pecho': ['Remo en máquina', 'El día 2, en lugar del jalón.'] };
 export const NOVATO_2 = {
   nombre: NOMBRE_NOVATO_2,
   objetivo: 'Ganar fuerza con los cinco ejercicios',
-  descripcion: 'Desde la semana 5: los mismos cinco ejercicios, dos días por semana que no vayan seguidos. Cada semana, la app te prepara la siguiente a partir de lo que apuntas, con las reglas de progresión de Pelayo.',
+  descripcion: 'Desde la semana 5: dos días por semana que no vayan seguidos. El día 1, los cinco ejercicios de siempre; el día 2, press de hombros y remo en lugar del press de pecho y el jalón, para trabajar los seis movimientos básicos. Cada semana, la app te prepara la siguiente a partir de lo que apuntas, con las reglas de progresión de Pelayo.',
   foco: 'adaptacion',
-  sesiones: PRIMERAS_4.sesiones,
-  ejercicios: PRIMERAS_4.ejercicios,
-  semanas: [
-    { numero: 1, series: [3, 3, 3, 3, 2], rir: 2, descanso: 90, plancha: [40, 50],
-      nota: 'Tu plan desde ahora: los mismos cinco ejercicios, tres series en los cuatro primeros. Empiezas con los kilos de tus marcas; cada semana, la app te prepara la siguiente con lo que apuntas.' },
+  nota: 'Tu plan desde ahora: tres series en los cuatro primeros ejercicios. El día 1, los cinco de siempre, con los kilos de tus marcas; el día 2, press de hombros y remo en lugar del press de pecho y el jalón: busca el peso con el que te sobren 2. Cada semana, la app te prepara la siguiente con lo que apuntas.',
+  sesiones: [
+    { nombre: 'Día 1', ejercicios: PRIMERAS_4.ejercicios.map((e) => ({ nombre: e.nombre, porTiempo: !!e.porTiempo, nota: e.nota })) },
+    { nombre: 'Día 2', ejercicios: PRIMERAS_4.ejercicios.map((e) => (DIA_2_NOVATO_2[e.nombre] ? { nombre: DIA_2_NOVATO_2[e.nombre][0], nota: DIA_2_NOVATO_2[e.nombre][1] } : { nombre: e.nombre, porTiempo: !!e.porTiempo, nota: e.nota })) },
   ],
-  reps: [10, 12],
+  series: [3, 3, 3, 3, 2], rir: 2, descanso: 90, plancha: [40, 50], reps: [10, 12],
 };
 
 // ---------- Si lo pide desde la semana 5: «Novato 3 días · FBE Esencial» (Pelayo, 25/11: «crea la plantilla de novato de
@@ -72,7 +76,7 @@ export const NOVATO_3 = {
     { nombre: 'Día 2', ejercicios: [
       { nombre: 'Sentadilla a un banco', nota: 'El día 2, en lugar de la prensa.' },
       { nombre: 'Puente de glúteo', nota: 'El día 2, en lugar del peso muerto rumano.' },
-      { nombre: 'Flexiones', nota: 'El día 2, en lugar del press. Con más o menos inclinación según tu nivel.' },
+      { nombre: PRESS_HOMBROS, nota: 'El día 2, en lugar de las flexiones.' },
       { nombre: 'Remo en máquina', nota: 'El día 2, en lugar del jalón.' },
       { nombre: 'Curl de bíceps con mancuernas', nota: 'El día 2, en lugar de la plancha.' },
     ] },
@@ -80,7 +84,12 @@ export const NOVATO_3 = {
   ],
   series: [3, 3, 3, 3, 2], rir: 2, descanso: 90, plancha: [40, 50], reps: [10, 12],
 };
-// Sus filas, como las de filasPrimeras4 (una semana)
+// (4/12/2026, capítulo de descansos, punto 5, decisión B) En las de novato (no en «Primeras 4 semanas»): 2:00 en los de
+// varios músculos (prensa, press, jalón, remo, peso muerto rumano, sentadilla) y 1:30 en el resto. Las filas de abajo siguen
+// siendo las de las migraciones 092, 096 y 121 (90 s); en la base, lo cambia descansos-novato.sql (solo en las plantillas: lo
+// ya asignado no cambia), y en la demo, semilla-esencial.js
+export const descansoNovato = (nombre, porTiempo = false) => (!porTiempo && /prensa|press|jal[o\u00f3]n|remo|peso muerto|sentadilla/i.test(String(nombre || '')) ? 120 : 90);
+// Sus filas, como las de filasPrimeras4 (una semana). Vale para las dos de novato: filasNovato3(NOVATO_2)
 export function filasNovato3(p = NOVATO_3) {
   return [{
     numero: 1, nota: p.nota, marcas: false,

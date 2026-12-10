@@ -82,7 +82,7 @@ export const RESPUESTAS = [
   { id: 'como-sube', cat: 'progresar', q: '¿Cómo decide la app si subo de peso?',
     r: 'Con lo que apuntas: si cumples en todas las series, te pide un poco más, una repetición o un poco de peso. Si alguna serie no llega, repite. Y si un dato parece mal apuntado, te pregunta antes de decidir. Por eso hay que apuntar: sin registro, la progresión es una opinión.' },
   { id: 'estancado', cat: 'progresar', q: 'Llevo semanas con el mismo peso',
-    r: 'Pasa, y no es un fracaso. Si un ejercicio lleva tres semanas igual, la app le baja un 10 % para que vuelvas a sumar repeticiones y a subir. Si te pasa en dos o más ejercicios a la vez, te propone cambiar de rutina.' },
+    r: 'Pasa, y no es un fracaso. Si un ejercicio lleva tres semanas igual, la app le baja un 10 % para que vuelvas a sumar repeticiones y a subir, y en tu revisión de la semana te propone cambiarlo por otro del mismo movimiento. Si te pasa en tres o más a la vez, o con uno que ya cambiaste, te propone cambiar de rutina.' },
   { id: 'descarga', cat: 'progresar', q: '¿Qué es una semana de descarga?',
     r: 'Una semana con menos carga o menos series, para recuperar. No es para apretar: quédate lejos del fallo en todo. Después retomas donde lo dejaste.' },
   { id: 'marcas', cat: 'progresar', q: '¿Qué son mis marcas?',
@@ -163,7 +163,43 @@ export const APAGADO = new Set([
   // (v0.260, la constancia) el aviso suave cuando se le pasan dos sesiones (C1), la vuelta con la escala de Pelayo (C2), el
   // plan mínimo (C3), los avisos de constancia del móvil (C4, con la migración 111), su plan B (C5), la revisión de la
   // semana 6 (C7) y lo de antes de la baja (C9)
-  'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja']);
+  'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja',
+  // (3/12/2026, capítulo de esfuerzo, migración 122) la serie de referencia que propone la app (una serie hasta el límite
+  // en una máquina): apagada hasta que Pelayo la pruebe en su cuenta y la encienda
+  'referencia',
+  // (3/12/2026, capítulo de esfuerzo, punto 13) con muchas series al límite, la semana siguiente no sube en esos ejercicios
+  'limite_semana',
+  // (3/12/2026, capítulo de sobrecarga progresiva, migración 123) el segundo peldaño del árbol: una serie más en un
+  // ejercicio atascado. Es lo único en que la app le pone más trabajo a alguien: apagado hasta que Pelayo lo encienda
+  'una_serie_mas',
+  // (4/12/2026, capítulo de volumen, decisión B) atascado y sin recuperarse: una serie menos en ese ejercicio durante dos
+  // semanas. Con «una serie más», lo único en que la app cambia la cantidad de trabajo de alguien: apagado hasta que Pelayo
+  // lo encienda
+  'una_serie_menos',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 7, decisión C) el peso nuevo que no sale: la semana siguiente vuelve
+  // al peso anterior. Cambia su carga sin que nadie la mire: apagado hasta que Pelayo lo encienda
+  'peso_no_sale',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 6) tras el primer día con un ejercicio, la semana siguiente empieza
+  // con su peso de partida. Cambia su carga: apagado hasta que Pelayo lo encienda
+  'peso_partida',
+  // (4/12/2026, capítulo de carga y repeticiones, punto 9) con una zona en ámbar o rojo, la opción «más ligero y con más
+  // repeticiones» en lo que la carga mucho (la elige el atleta). Apagado hasta que Pelayo lo pruebe
+  'mas_ligero',
+  // (4/12/2026, capítulo de descansos entre series, puntos 12 y 13, decisión D) «Quiero sesiones más cortas»: 15 s menos de
+  // descanso cada semana en máquinas y pequeños (lo elige el atleta). Apagado hasta que Pelayo lo pruebe
+  'sesiones_cortas',
+  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, decisión C) atascado en una máquina o un ejercicio pequeño, a quien
+  // lleva más de un año y más de 24 semanas en el plan: el segundo peldaño, una técnica en la última serie dos semanas en vez
+  // de una serie más. Cambia su entrenamiento: apagado hasta que Pelayo lo encienda
+  'arbol_tecnica',
+  // (4/12/2026, capítulo de periodización, punto 4, decisión A) a las ocho semanas seguidas apretando, la app le ofrece una
+  // semana suave (decide él; nunca en su primer año). Apagado hasta que Pelayo lo encienda
+  'descarga_ofrecida',
+  // (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»: de una fecha a otra, su plan
+  // mínimo sin pedirlo cada lunes. Cambia su entrenamiento: apagado hasta que Pelayo lo pruebe
+  'temporada_corta']);
+// (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa ('dias_mas') nacieron
+// apagados; encendidos para todos el 9/12/2026 con el visto bueno de Pelayo a la tanda de FBE Esencial de la nutrición
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
 export const enTema = (x, cat) => x.cat === cat || (x.tambien || []).includes(cat);
 // (v0.249, 92) «¿Por qué te vas?»: los motivos (de una lista: así no entra nada de salud; «Otro» deja una frase)
@@ -262,6 +298,8 @@ export const NECESITAS = [
   ['dias', 'Cambiar mis días', 'calendario', 'accion:dias', 'plan'],
   ['rutina', 'Cambiar de rutina', 'plantillas', 'accion:rutina', 'plan'],
   ['suave', 'Necesito una semana suave', 'pausa', 'accion:suave', 'suave'],
+  // (4/12/2026, capítulo de periodización, punto 7, P: 'temporada_corta') unas fechas con su plan mínimo, sin pedirlo cada lunes
+  ['temporada', 'Viene una temporada con menos tiempo', 'reloj', 'accion:temporada', 'temporada_corta'],
   ['objetivo', 'Ponerme un objetivo', 'diana', 'accion:objetivo', 'notas'],
   ['plan', 'Entender mi plan', 'biblioteca', 'accion:plan', 'plan'],
   // (v0.255) sus pruebas (silla, equilibrio, cintura y altura…): solo con la 108, que es donde se guardan

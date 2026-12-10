@@ -103,7 +103,7 @@ html.hay-a-mano .contenido { padding-block-end: calc(var(--tabs-hueco) + 3.5rem 
 .amb-nota.amb-nota { display: grid; gap: var(--esp-2); justify-items: start; min-width: 0; }
 .amb-nota-corta.amb-nota-corta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .amb-leer.amb-leer {
-  min-height: 2.75rem; margin-block: calc(-1 * var(--esp-6)) calc(-1 * var(--esp-8)); padding: 0 var(--esp-2); border: 0; background: none; color: var(--acento-200); font: inherit; font-weight: 650;
+  min-height: 2.75rem; margin-block: calc(-1 * var(--esp-6)) calc(-1 * var(--esp-8)); padding: 0 var(--esp-2); border: 0; background: none; color: var(--acento-200); font: inherit; font-weight: 600;
   text-decoration: underline; text-underline-offset: var(--esp-4); cursor: pointer; border-radius: var(--r-6);
 }
 .amb-leer.amb-leer:focus-visible { outline: var(--filo-marca) solid var(--blanco); outline-offset: var(--esp-2); }

@@ -70,13 +70,15 @@ export async function probarAtletas199({ navegador, check, base = 'http://localh
     // Tus avisos
     const atencion = async () => Number(((await p.getByRole('button', { name: /^Necesitan atención/ }).textContent()) || '').match(/\d+/)?.[0] || 0);
     const a0 = await atencion();
-    await p.getByRole('button', { name: 'Tus avisos' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Tus avisos' }).click();
     const hu = p.getByRole('dialog', { name: 'Tus avisos' });
     await hu.getByLabel('Desde cuántos días sin registrar series').fill('2');
     await hu.getByLabel('Que la falta de check-in cuente como atención').check();
     await hu.getByRole('button', { name: 'Guardar mis avisos' }).click();
     check(await hasta(async () => (await atencion()) >= a0), `tus avisos cambian quién necesita atención (${a0} → ${await atencion()})`);
-    await p.getByRole('button', { name: 'Tus avisos' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Tus avisos' }).click();
     check((await hu.getByLabel('Desde cuántos días sin registrar series').inputValue()) === '2', 'y se guardan');
     await hu.getByRole('button', { name: 'Los de siempre' }).click();
     await hu.getByRole('button', { name: 'Guardar mis avisos' }).click();
@@ -108,7 +110,8 @@ export async function probarAtletas199({ navegador, check, base = 'http://localh
     await p.getByLabel('Ordenar la lista por').selectOption('urgencia');
 
     // Columnas nuevas y medias
-    await p.getByRole('button', { name: 'Columnas' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Columnas' }).click();
     const hc = p.getByRole('dialog', { name: 'Columnas de la lista' });
     for (const c of ['Hoy toca', 'Último contacto', 'Próximo hito', 'Progreso', 'Recordatorio']) await hc.getByRole('checkbox', { name: c }).check();
     await cerrarHoja(hc);
@@ -151,7 +154,8 @@ export async function probarAtletas199({ navegador, check, base = 'http://localh
     await p.getByRole('button', { name: 'Dejar de elegir' }).click().catch(() => {});
 
     // Exportar
-    const [descarga] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.getByRole('button', { name: 'Exportar' }).click()]);
+    await p.getByRole('button', { name: 'Más de la lista' }).click();
+    const [descarga] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Exportar' }).click()]);
     const ruta = await descarga.path();
     const csv = readFileSync(ruta, 'utf8');
     check(/^atletas-\d{4}-\d{2}-\d{2}\.csv$/.test(descarga.suggestedFilename()) && csv.includes('Atleta;Etiquetas') && csv.split('\n').length > 3, `exportar la lista en CSV (${descarga.suggestedFilename()})`);
@@ -165,14 +169,16 @@ export async function probarAtletas199({ navegador, check, base = 'http://localh
     await p.getByRole('button', { name: 'Tablero' }).click();
 
     // Panel al lado
-    await p.getByRole('button', { name: 'Panel al lado' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Panel al lado' }).click();
     check(await hasta(async () => (await p.locator('aside.aside-atleta').count()) === 1), 'el panel de al lado');
     const otra = p.locator('.lista-lateral .tarjeta-atleta').nth(1);
     const suNombre = (await otra.locator('strong').textContent()).trim();
     await otra.click();
     check(await hasta(async () => (await p.locator('aside.aside-atleta .aside-cab strong').textContent()) === suNombre), `tocar a otro lo enseña al lado (${suNombre})`);
     await revisar('lateral');
-    await p.getByRole('button', { name: 'Panel al lado' }).click();
+    // (análisis 8/12, 13) ya va dentro de «Más»
+    await p.getByRole('button', { name: 'Más de la lista' }).click(); await p.getByRole('dialog', { name: 'Más de la lista' }).getByRole('button', { name: 'Panel al lado' }).click();
 
     // Reenviar el código
     await p.getByRole('button', { name: /^Sin activar/ }).click();

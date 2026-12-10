@@ -17,6 +17,7 @@ import { fichaDeEjercicio } from '../datos/guias.js';
 import { fichaConContenido } from '../logica/guias.js';
 import { VideoYoutube } from './YouTube.jsx';
 import { esYoutube } from '../logica/youtube.js';
+import { queTrabaja } from '../logica/seleccion.js';
 
 // Ficha de un ejercicio (como en Strong o Hevy): gráficas por semana con rango, récords de 1 a 12
 // repeticiones (real frente a estimado), historial completo y la técnica si la hay.
@@ -62,6 +63,7 @@ export function FichaEjercicio({ atletaId, ejercicio, alCerrar, inicial = 'grafi
           <p class="mini secundario">La posición clave del ejercicio. Para la técnica completa, el vídeo{ejercicio.video_url ? ' de la pestaña Técnica' : sinCoach ? ' del ejercicio' : ' de tu coach'}.</p>
         </Hoja>
       )}
+      <QueTrabaja ejercicio={ejercicio} />
       <Pestanas opciones={pestanas} valor={vista} alCambiar={setVista} etiqueta="Ficha del ejercicio" clase="pestanas-ficha" idBase="fej" />
       <div class="pestana-panel" role="tabpanel" id="fej-panel" aria-labelledby={`fej-${vista}`} key={vista}>
         {vista === 'tecnica' ? <Tecnica ejercicio={ejercicio} modelos={modelos.datos || []} fbe={conFicha ? fbe.datos : null} />
@@ -72,6 +74,19 @@ export function FichaEjercicio({ atletaId, ejercicio, alCerrar, inicial = 'grafi
                   : <Historial d={d} />}
       </div>
     </Hoja>
+  );
+}
+
+// (3/12/2026, capítulo de selección) «Qué trabaja»: su movimiento con los músculos principales y su tipo en llano, solos
+// del nombre y de los grupos y el tipo de la biblioteca (logica/seleccion.js). Sin nada que decir, no sale.
+function QueTrabaja({ ejercicio }) {
+  const { movimiento, tipo } = queTrabaja(ejercicio);
+  if (!movimiento && !tipo) return null;
+  return (
+    <div class="pila-s">
+      {movimiento && <p class="peq"><strong>Qué trabaja.</strong> {movimiento}</p>}
+      {tipo && <p class="peq secundario">{tipo}</p>}
+    </div>
   );
 }
 

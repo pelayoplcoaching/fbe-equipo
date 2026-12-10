@@ -131,7 +131,13 @@ console.log('\nLa lista y la carpeta');
 {
   // (con las de las rutinas de FBE Esencial, que llevan su propia lista: datos/imagenes-rutinas.json)
   const lista = { ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes.json'), 'utf8')), ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-rutinas.json'), 'utf8')),
-    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-esencial.json'), 'utf8')), ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-trozos.json'), 'utf8')) };
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-esencial.json'), 'utf8')), ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-trozos.json'), 'utf8')),
+    // (3/12/2026) las de «Entrenar con cabeza», con su trozo
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-conceptos.json'), 'utf8')),
+    // (3/12/2026) las de los pasos del cuestionario, con su hoja
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8')),
+    // (9/12/2026) las fotos de la casa del recetario, con su trozo
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-casa.json'), 'utf8')) };
   const enLista = Object.values(lista).flatMap((x) => Object.values(x.archivos));
   const listar = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? listar(join(d, f)) : [join(d, f)])) : []);
   const enCarpeta = listar(join(raiz, 'web/imagenes')).map((f) => f.slice(join(raiz, 'web').length + 1));
@@ -198,10 +204,12 @@ console.log('Tandas V y W: el mito de la semana y el cuestionario inicial');
 {
   const L = JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes.json'), 'utf8'));
   check(L[IMAGEN_MITO]?.proporcion?.join(':') === '3:1', 'el mito de la semana, una franja 3:1');
-  const pasos = ['objetivo', 'tiempo', 'lugar', 'salud', 'lesiones'];
-  check(pasos.every((c) => L[imagenPasoCuestionario(c)]?.proporcion?.join(':') === '3:1'), 'los cinco pasos del cuestionario, cada uno con su franja 3:1');
+  const pasos = ['objetivo', 'tiempo', 'lugar', 'salud', 'lesiones', 'tu', 'fuerza', 'medidas', 'comida'];
+  const LC = JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8'));
+  check(pasos.every((c) => LC[imagenPasoCuestionario(c)]?.proporcion?.join(':') === '3:1') && !Object.keys(L).some((k) => k.startsWith('cuestionario-')), 'los nueve pasos del cuestionario (los cuatro de FBE Equipo, desde el 3/12/2026), cada uno con su franja 3:1, en su propia lista (con la hoja)');
   check(imagenPasoCuestionario('otro') === null && imagenPasoCuestionario(undefined) === null, 'un paso desconocido, sin dibujo');
-  const cu = readFileSync(join(raiz, 'web/src/ui/atleta/Cuestionario.jsx'), 'utf8');
+  // (3/12/2026) los pasos, en logica/cuestionario-inicial.js (los cinco de siempre y los nueve de FBE Equipo)
+  const cu = readFileSync(join(raiz, 'web/src/ui/atleta/Cuestionario.jsx'), 'utf8') + readFileSync(join(raiz, 'web/src/logica/cuestionario-inicial.js'), 'utf8');
   check(pasos.every((c) => cu.includes(`['${c}',`)), 'las claves coinciden con los pasos del cuestionario');
 }
 
@@ -327,7 +335,7 @@ console.log('\nSuplementos y material');
   const { imagenSuplemento, imagenMaterial, tiraGuia } = await import('../web/src/logica/imagenes.js');
   const { SUPLEMENTOS_FBE } = await import('../web/src/logica/suplementos.js');
   const { MATERIAL_PERFIL } = await import('../web/src/logica/material.js');
-  check(SUPLEMENTOS_FBE.length === 8 && SUPLEMENTOS_FBE.every((s) => fuenteImagen(imagenSuplemento(s))), 'los ocho suplementos de la lista de FBE tienen su dibujo');
+  check(SUPLEMENTOS_FBE.filter((s) => !['multivitaminico', 'melatonina'].includes(s.clave)).every((s) => fuenteImagen(imagenSuplemento(s))) && SUPLEMENTOS_FBE.length === 10, 'los ocho suplementos de siempre de la lista de FBE tienen su dibujo (el multivitamínico y la melatonina, del 4/12/2026, aún no)');
   check(imagenSuplemento({ clave: null, nombre: 'Creatina' }) === null && imagenSuplemento(null) === null, 'el que el atleta escribe con sus palabras, ninguno');
   const con = MATERIAL_PERFIL.filter(([k]) => imagenMaterial(k));
   check(con.length === 6 && con.every(([k]) => fuenteImagen(imagenMaterial(k))) && imagenMaterial('poleas') === null, 'seis materiales del perfil con dibujo; el resto, sin él');

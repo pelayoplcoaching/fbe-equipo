@@ -1,0 +1,15 @@
+Las reglas
+  ✓ estancado: tres semanas con la misma pauta y el motor vuelve a proponer lo mismo (con dos, o si algo cambió, no)
+  ✓ la bajada: un 10 % al salto más cercano del ejercicio, como poco un salto y, en un empate, el menor (85 → 77,5; 16 → 13,5; 40 → 35; 37,5 → 35)
+  ✓ en la plancha: 5 s menos (no por debajo de 20-30) o, con peso, 2,5 kg menos
+  ✓ la plancha, como mucho 20 kg: de 17,5 a 20 y, con 20, se queda
+  ✓ en el tope (20 kg y 50 s en todas), la nota le propone la versión difícil
+  ✓ pedir otros días: la semana siguiente, «cambio» a la otra plantilla de novato
+
+En la demo: Tomás se estanca
+  ✓ la prensa se repite tres semanas y a la cuarta baja (85 → 85 → 85 → 85 → 85 → 85 → 77.5 kg)
+  ✓ un 10 % al salto: de 85 a 77.5 kg
+  ✓ y la nota lo cuenta («En prensa de piernas (de 85 a 77,5 kg), peso muerto rumano con mancuernas (de 16 a 13,5 kg), press de pecho en máquina (de 35 a 32,5 kg) y jalón al pecho (de 40»)
+  ✓ después no vuelve a bajar enseguida (hacen falta otras tres semanas igual)
+
+10 comprobaciones correctas, 0 fallos

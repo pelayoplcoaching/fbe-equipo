@@ -154,8 +154,10 @@ for (let k = 0; k < 4; k++) {
   desfase += 7 * 864e5;
 }
 const [s5, s6, s7] = vistas;
-check(s5.prep === 'novato' && s5.rev.tipo === 'novato' && s5.rev.numero === 5 && s5.v.titulo === 'Tu plan desde hoy sale de tus marcas' && s5.v.otras.length >= 5 && s5.v.otras.every((f) => f.clase === 'marca'),
-  `la semana 5: tipo «novato», con cada ejercicio saliendo de sus marcas («${s5.v.otras[0]?.texto}»)`);
+check(s5.prep === 'novato' && s5.rev.tipo === 'novato' && s5.rev.numero === 5 && s5.v.titulo === 'Tu plan desde hoy sale de tus marcas' && s5.v.otras.filter((f) => f.clase === 'marca').length >= 5
+  // (3/12/2026, migración 121) el press de hombros y el remo del día 2 no estaban en la semana de marcas: salen como nuevos
+  && s5.v.otras.filter((f) => f.clase !== 'marca').map((f) => `${f.nombre}|${f.clase}|${f.corto}`).join(' ; ') === 'Press militar en máquina/inverso|cambio|Nuevo ; Remo en máquina|cambio|Nuevo',
+  `la semana 5: tipo «novato», con cada ejercicio saliendo de sus marcas («${s5.v.otras[0]?.texto}») y los dos nuevos del día 2, sin kilos («${s5.v.otras.find((f) => f.clase === 'cambio')?.texto}»)`);
 check(s5.rev.porque.every((f) => !f.sin_motivo) && s5.rev.porque.every((f) => { const p = s5.pautas.find((e) => e.id === f.pauta_id); return p && (f.por_tiempo || (f.despues.kg ?? null) === (p.carga_sugerida_kg == null ? null : Number(p.carga_sugerida_kg))); }),
   'y lo que cuenta de cada ejercicio son los kilos que tiene delante');
 check(s6.rev.tipo === 'siguiente' && s6.rev.numero === 6 && s6.rev.hechas === 2 && s6.rev.total === 2 && s6.v.sube.length >= 3 && /Subes de peso en \d/.test(s6.v.titulo) && s6.v.hiciste.startsWith('Hiciste tus 2 sesiones'),

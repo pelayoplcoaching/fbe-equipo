@@ -1,0 +1,30 @@
+La migración
+  ✓ la base tiene la 116
+  ✓ la app puede saber que está la 116
+
+La puesta de sol en Madrid (la misma que en la app)
+  ✓ 2026-12-21: 17:51 (hacia las 17:53; en la app, 17:51)
+  ✓ 2027-06-21: 21:48 (hacia las 21:48; en la app, 21:48)
+  ✓ 2027-03-20: 19:26 (hacia las 19:29; en la app, 19:26)
+  ✓ 2026-12-01: 17:50 (hacia las 17:50; en la app, 17:50)
+  ✓ y el amanecer, igual en la base y en la app (08:34)
+
+Activarlo
+  ✓ Ana activa la luz por la tarde a las 18:30, sin pasar de antes de la puesta de sol
+  ✓ esperar al amanecer y no pasar del atardecer a la vez, no
+  ✓ la de la mañana, como antes (con sus cuatro datos)
+  ✓ y lo ve en lo suyo
+
+El recordatorio
+  ✓ en invierno, a las 17:00 aún no (lo tiene a las 18:30)
+  ✓ llega antes, media hora antes de la puesta de sol (hacia las 17:23), cuando aún hay luz
+  ✓ con su título
+  ✓ y a las 18:30 ya no llega otro
+  ✓ en verano, a su hora (18:30)
+  ✓ hecho hoy: no hace falta recordárselo
+
+Repetir la migración
+  ✓ se puede repetir sin perder nada
+  ✓ y activar sigue funcionando
+
+19 correctas, 0 fallidas

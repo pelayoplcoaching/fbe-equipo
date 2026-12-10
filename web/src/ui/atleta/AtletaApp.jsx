@@ -9,11 +9,13 @@ import { useAtras, ponerRuta } from '../atras.js';
 import { Hoy, precargarHoy } from './Hoy.jsx';
 import { recetarioEquipo, hayRecetarioEquipo } from '../../datos/recetario-equipo.js';
 import { hayGuias } from '../../datos/guias.js';
-import { leerVistoEquipo } from '../comunidad-local.js';
+import { leerVistoEquipo, apuntarIrAPost } from '../comunidad-local.js';
 import { perezoso, precargarEnReposo } from '../perezoso.jsx';
 import { HojaCompartir } from '../compartir-perezoso.jsx';
 import { conEntrenamiento, conNutricion } from '../../logica/nivel.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
+import { verProtocolos } from '../../logica/protocolos-ver.js';
+import { apuntarProtocolo } from '../protocolos-ir.js';
 import { diasSemanaValido } from '../../logica/semana-natural.js';
 import { TextoPrivacidad } from '../Acceso.jsx';
 import { AvisoPrivacidad } from '../AvisoPrivacidad.jsx';
@@ -31,7 +33,7 @@ import { tareasDelDia } from '../../logica/tareas.js';
 import { ActividadSesion, useEnCurso, comprobarEnCurso } from './EnCurso.jsx';
 import { estadoActividad } from '../../logica/actividad.js';
 import { leerEnlaceVideo } from '../../logica/tecnica.js';
-import { repartirPestanas, PREFERIDAS_ATLETA } from '../../logica/pestanas.js';
+import { repartirPestanas, PREFERIDAS_ATLETA, MAX_BARRA } from '../../logica/pestanas.js';
 import { useEstrecha, BotonMas, HojaMas } from '../BarraMas.jsx';
 import { leerAjustes, EVENTO_AJUSTES } from '../ajustes.js';
 import { fijarUnidadPeso } from '../../logica/unidades.js';
@@ -54,10 +56,12 @@ const Perfil = perezoso(() => import('./Perfil.jsx'), 'Perfil');
 const Comidas = perezoso(() => import('./Comidas.jsx'), 'Comidas');
 const Recetas = perezoso(() => import('./Comidas.jsx'), 'Recetas');
 const Aprende = perezoso(() => import('../Guias.jsx'), 'Aprende');
+// (protocolos, 1/12/2026) los protocolos FBE: se ve con algún protocolo (logica/protocolos.js); de momento, solo en la demo con #protocolos
+const Protocolos = perezoso(() => import('../Protocolos.jsx'), 'Protocolos');
 const VideoEnlazado = perezoso(() => import('../tecnica/MiTecnica.jsx'), 'VideoEnlazado', { mientras: null });
 // (tacto 245) Precarga al bajar el dedo: la pantalla que se va a abrir empieza a pedirse al tocar, no al soltar (en reposo
 // ya se piden todas por detrás; esto cubre los primeros segundos y el móvil lento)
-const PANTALLA = { semana: Semana, progreso: Progreso, mensajes: Mensajes, perfil: Perfil, comidas: Comidas, recetas: Recetas, aprende: Aprende, equipo: Equipo, checkin: Checkin };
+const PANTALLA = { semana: Semana, progreso: Progreso, mensajes: Mensajes, perfil: Perfil, comidas: Comidas, recetas: Recetas, aprende: Aprende, protocolos: Protocolos, equipo: Equipo, checkin: Checkin };
 const alBajarElDedo = (e) => { if (e.target.closest?.('[data-atajo="empezar"], [data-asoma^="sesion:"]')) Sesion.precargar(); };
 
 // Perfil solo está en la barra en pantallas anchas; en el móvil se abre desde el avatar de arriba (como en cualquier app).
@@ -67,17 +71,19 @@ const alBajarElDedo = (e) => { if (e.target.closest?.('[data-atajo="empezar"], [
 const TIRAR = ['hoy', 'semana', 'progreso', 'comidas', 'equipo'];
 const TODAS = [
   ['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['comidas', 'Comidas', 'receta'], ['recetas', 'Recetas', 'receta'], ['checkin', 'Check-in', 'checkin'],
-  ['progreso', 'Progreso', 'progreso'], ['mensajes', 'Mensajes', 'mensaje'], ['equipo', 'Equipo', 'equipo'], ['aprende', 'Aprende', 'biblioteca'], ['perfil', 'Perfil', 'perfil'],
+  ['progreso', 'Progreso', 'progreso'], ['mensajes', 'Mensajes', 'mensaje'], ['equipo', 'Equipo', 'equipo'], ['aprende', 'Aprende', 'biblioteca'], ['protocolos', 'Protocolos', 'sol'], ['perfil', 'Perfil', 'perfil'],
 ];
 // (055) «Recetas»: el recetario del equipo, para quien no tiene Comidas (ahí va dentro) y solo si hay recetas
 // (057) «Aprende»: las guías del coach, solo si hay alguna (también para quien solo lleva la nutrición: hay guías de comer)
 // (FBE Esencial) quien va por su cuenta no tiene chat con el coach: sin «Mensajes»
-export const pestanasAtleta = (atleta, { equipo = false, recetas = false, aprende = false } = {}) => TODAS.filter(([t]) => (t !== 'mensajes' || !esPorSuCuenta(atleta)) && (t !== 'semana' || conEntrenamiento(atleta)) && (t !== 'comidas' || conNutricion(atleta))
-  && (t !== 'recetas' || (recetas && !conNutricion(atleta))) && (t !== 'aprende' || aprende)
+export const pestanasAtleta = (atleta, { equipo = false, recetas = false, aprende = false, protocolos = false } = {}) => TODAS.filter(([t]) => (t !== 'mensajes' || !esPorSuCuenta(atleta)) && (t !== 'semana' || conEntrenamiento(atleta)) && (t !== 'comidas' || conNutricion(atleta))
+  && (t !== 'recetas' || (recetas && !conNutricion(atleta))) && (t !== 'aprende' || aprende) && (t !== 'protocolos' || protocolos)
   && (t !== 'equipo' || (equipo && atleta?.estado !== 'baja')));
 // Modo atleta del coach (v0.37): solo el entrenamiento (sin check-in, mensajes, perfil ni nutrición, que son cosas
 // entre atleta y coach), y una pestaña para volver a la vista de coach
-const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso']];
+// (protocolos FBE, 1/12/2026) el coach en modo atleta también tiene sus protocolos, para verlos y aplicarlos (lo pidió Pelayo)
+// (3/12/2026) y «Aprende», para que el coach vea las guías y las fichas como las ven sus atletas (si hay guías publicadas)
+const PESTANAS_PROPIO = [['hoy', 'Hoy', 'hoy'], ['semana', 'Semana', 'semana'], ['progreso', 'Progreso', 'progreso'], ['aprende', 'Aprende', 'biblioteca'], ['protocolos', 'Protocolos', 'sol']];
 
 // (belleza 484, v0.295) si se abre sin ir a ningún sitio (sin dirección: así abre la app instalada; o en la misma pestaña
 // que se dejó: el navegador la recuerda) antes de 15 minutos de haberla dejado, donde estabas. vuelta: donde se deja
@@ -97,6 +103,11 @@ function tabInicial(tabs, vuelta = null, de = '') {
   if (k) { try { sessionStorage.setItem('fbe-hoy-aviso', k[1]); } catch { /* sin almacenamiento */ } }
   // (v0.57) el vídeo de un aviso (#videos/<id>@<s>) se abre sobre Progreso
   if (leerEnlaceVideo(`#${h}`) && tabs.some(([t]) => t === 'progreso')) return 'progreso';
+  // (114) una publicación del equipo (#equipo/<id>, un enlace o un aviso): se apunta para el muro y se va a Equipo (si aún no se sabe
+  // si está abierta, en cuanto se sepa: más abajo)
+  if (apuntarIrAPost(`#${h}`)) return tabs.some(([t]) => t === 'equipo') ? 'equipo' : 'hoy';
+  // (protocolos, 24) un enlace directo a un protocolo (#protocolo/<id>): se apunta y se va a Protocolos
+  if (h.startsWith('protocolo/') && tabs.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); return 'protocolos'; }
   // (visual 3) #ajustes: Perfil, en su vista de ajustes
   if (h === 'ajustes' && tabs.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); return 'perfil'; }
   return tabs.some(([t]) => t === h) ? h : 'hoy';   // (también «#hoy/<aviso>», v0.245: lo lee FBE Esencial en Hoy)
@@ -141,8 +152,10 @@ export function AtletaApp() {
   // (055) ¿hay recetario del equipo? Solo hace falta saberlo para quien no lleva la nutrición (su pestaña «Recetas»)
   const { backend } = useApp();
   const hayRecetas = useCarga(() => (propio || conNutricion(atleta) ? Promise.resolve(false) : hayRecetarioEquipo({ backend }).catch(() => false)), [atleta.id], { recuerdo: `hay-recetario-equipo:${atleta.id}` });
-  const hayAprende = useCarga(() => (propio ? Promise.resolve(false) : hayGuias({ backend }).catch(() => false)), [atleta.id], { recuerdo: `hay-guias:${atleta.id}` });
-  const TABS = propio ? PESTANAS_PROPIO : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos });
+  const hayAprende = useCarga(() => hayGuias({ backend }).catch(() => false), [atleta.id], { recuerdo: `hay-guias:${atleta.id}` });
+  const [conProtocolos] = useState(() => verProtocolos({ demo: backend.modo === 'demo', hash: typeof location !== 'undefined' ? location.hash : '',
+    guardar: (k, v) => localStorage.setItem(k, v), leer: (k) => localStorage.getItem(k) }));
+  const TABS = propio ? PESTANAS_PROPIO.filter(([t]) => (t !== 'protocolos' || conProtocolos) && (t !== 'aprende' || !!hayAprende.datos)) : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
   const tabsRef = useRef(TABS);
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');
@@ -177,7 +190,7 @@ export function AtletaApp() {
   // Si el coach cambia su servicio (o cierra la comunidad) con la app abierta y la pestaña ya no está, a Hoy; si
   // se abrió la app en #equipo (una notificación), se va ahí en cuanto se sabe que está abierta
   useEffect(() => {
-    if (equipo && inicial.current === 'equipo') { inicial.current = ''; setTab('equipo'); return; }
+    if (equipo && (inicial.current === 'equipo' || inicial.current.startsWith('equipo/'))) { inicial.current = ''; setTab('equipo'); return; }
     // (055) y en #recetas, en cuanto se sabe que hay recetario del equipo
     if (hayRecetas.datos && inicial.current === 'recetas') { inicial.current = ''; setTab('recetas'); return; }
     if (!comunidad.cargando && !TABS.some(([t]) => t === tab)) setTab('hoy');
@@ -269,6 +282,10 @@ export function AtletaApp() {
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }
+      // (protocolos, 24) un enlace directo a un protocolo (del chat o de fuera): a su ficha, y la dirección vuelve a «#protocolos»
+      if (h.startsWith('protocolo/') && tabsRef.current.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); setTab('protocolos'); ponerRuta('#protocolos'); return; }
+      // (114) una publicación del equipo: a Equipo, y la dirección vuelve a «#equipo» (así el siguiente enlace también llega)
+      if (apuntarIrAPost(location.hash)) { if (tabsRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
       if (tabsRef.current.some(([t]) => t === h)) { setTab(h); noLeidos.recargar(true); }
       else if (h.startsWith('hoy/')) setTab('hoy');
     };
@@ -340,7 +357,8 @@ export function AtletaApp() {
 function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSesion, releer, salud, tab, dia, TABS, checkinPendiente, respuestasSueltas, mensajesSinLeer, nuevasEquipo, irAPestana, salirModoAtleta, insignia, atletaId }) {
   // En el móvil la barra tiene cinco huecos: las cuatro de cada día y «Más» con el resto (en pantallas anchas caben todas)
   const estrecha = useEstrecha();
-  const reparto = repartirPestanas(TABS, PREFERIDAS_ATLETA, { estrecha });
+  // (3/12/2026) en el modo atleta del coach, un hueco es para «Entrenador»: con Aprende y Protocolos, los dos van en «Más»
+  const reparto = repartirPestanas(TABS, PREFERIDAS_ATLETA, { estrecha, max: propio ? MAX_BARRA - 1 : MAX_BARRA });
   const [verMas, setVerMas] = useState(false);
   // (tacto 243) el buscador único, desde «Más»
   const [buscando, setBuscando] = useState(false);
@@ -394,6 +412,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
             {tab === 'comidas' && <Comidas {...compartido} />}
             {tab === 'recetas' && <Recetas />}
             {tab === 'aprende' && <Aprende />}
+            {tab === 'protocolos' && <Protocolos salud={salud} pestanas={TABS.map(([t]) => t)} irA={irAPestana} />}
             {tab === 'checkin' && <Checkin {...compartido} />}
             {tab === 'progreso' && <Progreso {...compartido} />}
             {tab === 'mensajes' && <Mensajes {...compartido} />}
@@ -404,6 +423,8 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
           <nav class="tabs tabs-flota" aria-label="Secciones">
             <div ref={barra} class={`tabs-in ${reparto.barra.filter(([t]) => t !== 'perfil').length >= 7 ? 'tabs-muchas' : ''}`}>
               <span class="tabs-pildora" aria-hidden="true" />
+              {/* (análisis 8/12, 17) en el ordenador, la barra es el menú de la izquierda y lleva arriba la marca (como el del coach) */}
+              <Marca nombre={nombreApp} />
               {reparto.barra.map(([id, texto, icono]) => (
                 <button key={id} data-tab={id} class={`tab ${id === 'perfil' ? 'tab-perfil' : ''}`} aria-current={tab === id ? 'page' : undefined} onPointerDown={() => PANTALLA[id]?.precargar()} onClick={() => irAPestana(id)}>
                   <span class={`tab-ico ${(id === 'checkin' && checkinPendiente) || (id === 'hoy' && respuestasSueltas) ? 'punto' : ''}`}>
@@ -427,7 +448,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
           {verMas && reparto.mas.length > 0 && (
             <HojaMas pestanas={reparto.mas} actual={tab} alCerrar={() => setVerMas(false)} alElegir={(id) => { setVerMas(false); irAPestana(id); }}
               alBuscar={() => { setVerMas(false); setBuscando(true); }}
-              detalles={{ comidas: 'Tu menú de la semana y tus recetas', recetas: 'Recetas para todos, con sus cantidades y sus pasos', aprende: 'Guías por grupo muscular y la técnica de cada ejercicio', checkin: 'Tu repaso de la semana, en un minuto', equipo: 'El muro de los atletas de FBE', perfil: 'Tu cuenta y los ajustes de este móvil' }}
+              detalles={{ comidas: 'Tu menú de la semana y tus recetas', recetas: 'Recetas para todos, con sus cantidades y sus pasos', aprende: 'Guías por grupo muscular y la técnica de cada ejercicio', protocolos: 'Sueño, luz, estrés y más: hábitos con evidencia', checkin: 'Tu repaso de la semana, en un minuto', equipo: 'El muro de los atletas de FBE', perfil: 'Tu cuenta y los ajustes de este móvil' }}
               valores={{
                 checkin: checkinPendiente ? <span class="chip aviso">Pendiente</span> : null,
                 equipo: nuevasEnMas ? <span class="chip morado num">{nuevasEnMas > 99 ? '99+' : nuevasEnMas} {nuevasEnMas === 1 ? 'nueva' : 'nuevas'}</span> : null,

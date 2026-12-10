@@ -1,0 +1,42 @@
+1. Fotos de perfil ligeras
+  ✓ sin miniatura, la foto se guarda como siempre
+  ✓ con miniatura, «foto» lleva la miniatura y «foto_grande» la de siempre
+  ✓ y la suya en grande es la de siempre
+  ✓ una miniatura que no es una imagen no se guarda
+  ✓ la lista de atletas, Revisar y las conversaciones ya no vuelven a pedir las fotos (perfiles: 1 → 1 lecturas)
+  ✓ ni la ficha de un atleta
+  ✓ el coach ve qué fotos van aún enteras (la de Ana; la de Rubén ya es ligera)
+  ✓ aligerada, ya no queda ninguna
+  ✓ y la lista se pone al día con la miniatura (un perfil cambiado desde aquí invalida lo recordado)
+  ✓ el coach sigue pudiendo verla en grande
+  ✓ una «miniatura» del tamaño de la grande no se acepta
+  ✓ al quitar la foto se quitan las dos
+  ✓ sin la migración 047, la foto se guarda como siempre (la de siempre en «foto»)
+  ✓ y se puede quitar
+  ✓ y la app sabe que no hay nada que aligerar (no toca ninguna foto)
+  ✓ el atleta pide la foto de su coach una vez (y es la miniatura)
+  ✓ y al ampliarla, la grande
+  ✓ la gente del equipo (con sus fotos) no se pide en cada pantalla del muro (4 personas, 1 llamadas en total)
+  ✓ si escribe alguien que no estaba entre los recordados, se vuelven a pedir (una vez: si sigue sin estar, ya no)
+  ✓ al cambiar de cuenta, lo recordado no vale
+
+2. Lecturas idénticas, compartidas
+  ✓ tres piezas que piden lo mismo a la vez hacen una sola consulta
+  ✓ y cada una recibe sus propias filas (cambiar las de una no toca las de otra)
+  ✓ pedirlo otra vez enseguida tampoco repite la consulta
+  ✓ el panel, la bandeja y las conversaciones a la vez: 40 consultas
+  ✓ tras escribir algo desde la app se vuelve a leer: nunca se enseña lo de antes del cambio
+  ✓ y también si la escritura va directa al backend
+  ✓ un cambio en la sesión (entrar, salir, el segundo paso) tampoco deja nada compartido
+  ✓ una consulta que falla no se queda guardada: la siguiente se vuelve a pedir
+  ✓ el latido de presencia no invalida nada; cambiar «en línea», sí
+3. El recetario, ligero
+  ✓ «Tu menú de hoy» sabe qué comidas hace y cuántas recetas tiene (4) igual que el recetario entero
+  ✓ y sin pedir una sola receta
+  ✓ el recetario entero trae sus recetas con miniatura (4 de 4)
+  ✓ la segunda vez solo se piden las recetas, sin miniaturas (1 lectura en vez de 2), y salen con las recordadas
+  ✓ al cambiar la foto de una receta se vuelve a pedir solo la suya
+  ✓ si las miniaturas no llegan, el recetario sale sin fotos y a la siguiente se vuelven a pedir
+  ✓ la biblioteca del coach también (10 recetas)
+
+36 comprobaciones correctas, 0 fallos

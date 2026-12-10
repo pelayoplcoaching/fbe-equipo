@@ -58,10 +58,11 @@ export async function probarGuias({ navegador, check, base = 'http://localhost:4
     if (axe.length) errores.push(`${paso}: accesibilidad: ${axe.join(' || ')}`);
     if (capturas) await p.screenshot({ path: `${capturas}/guias-${paso}.png` });
   }
-  const leer = async (p, anchoMin) => {
+  const leer = async (p, anchoMin, { suyo = null } = {}) => {
     await irASeccion(p, 'Aprende');
     await p.locator('.tarjeta-guia').first().waitFor();
-    check(await p.locator('.tarjeta-guia').count() === 11 && await p.locator('.estante').count() === 6 && /2 ejercicios/.test(await p.locator('.tarjeta-guia', { hasText: 'Pectoral' }).textContent()) && !/ejercicio/.test(await p.locator('.tarjeta-guia', { hasText: 'Tipos de rutina' }).textContent()),
+    // (3/12/2026) Sin contar la estantería de «Entrenar con cabeza» (la suya, en e2e-conceptos.mjs)
+    check(await p.locator('.estante:not([data-estante="cabeza-fbe"]) .tarjeta-guia').count() === 11 && await p.locator('.estante:not([data-estante="cabeza-fbe"])').count() === 6 && /2 ejercicios/.test(await p.locator('.tarjeta-guia', { hasText: 'Pectoral' }).textContent()) && !/ejercicio/.test(await p.locator('.tarjeta-guia', { hasText: 'Tipos de rutina' }).textContent()),
       `«Aprende»: las guías en sus estanterías, con cuántos ejercicios tiene cada una (${anchoMin} px)`);
     await revisar(p, `lista-${anchoMin}`);
     await p.locator('.tarjeta-guia', { hasText: 'Pectoral' }).click();
@@ -75,6 +76,13 @@ export async function probarGuias({ navegador, check, base = 'http://localhost:4
     await hoja.locator('.ficha-fbe').waitFor();
     check(await hoja.locator('.pasos-guia li').count() === 5 && await hoja.locator('.errores-guia li').count() === 3 && await hoja.locator('.niveles-guia > div').count() === 3
       && await hoja.locator('.tabla-guia tbody tr').count() === 3 && await hoja.getByText('Sí, cuando').count() === 1 && await hoja.getByText('No, cuando').count() === 1, 'la ficha de un ejercicio: cinco pasos, tres errores, tres niveles, cuándo sí y cuándo no, y la tabla por objetivo');
+    // (3/12/2026, capítulo de técnica) los detalles por objetivo y «Si te molesta» por zona; con su cuestionario, lo suyo primero
+    await hoja.locator('.ficha-detalles li').first().waitFor();
+    const detalle0 = (await hoja.locator('.ficha-detalles li').first().textContent()).trim(), molesta0 = (await hoja.locator('.ficha-molesta li').first().textContent()).trim();
+    check(await hoja.locator('.ficha-detalles li').count() === 3 && await hoja.locator('.ficha-molesta li').count() === 2
+      && (suyo ? detalle0.startsWith(`Si buscas ${suyo.objetivo} (tu objetivo):`) && molesta0.startsWith(`Por tu ${suyo.zona}:`) && await hoja.locator('.lineas-ficha li[data-tuyo], .lineas-ficha li[data-tuya]').count() === 2
+        : await hoja.locator('.lineas-ficha li[data-tuyo], .lineas-ficha li[data-tuya]').count() === 0),
+      suyo ? `«Detalles que marcan la diferencia» empieza por su objetivo y «Si te molesta», por su ${suyo.zona}` : '«Detalles que marcan la diferencia» y «Si te molesta», sin marcar nada sin cuestionario que lo diga');
     await revisar(p, `ficha-${anchoMin}`);
     await p.keyboard.press('Escape');
     await hoja.waitFor({ state: 'detached' });
@@ -87,7 +95,7 @@ export async function probarGuias({ navegador, check, base = 'http://localhost:4
   try {
     await entrar(p, 'Ana López');
     check(await haySeccion(p, 'Aprende'), 'quien entrena tiene «Aprende»');
-    await leer(p, 390);
+    await leer(p, 390, { suyo: { objetivo: 'fuerza', zona: 'hombro' } });
     await p.getByRole('searchbox', { name: 'Buscar un ejercicio o un tema en las guías' }).fill('sentadilla');
     check(await hay(p, p.locator('.aprende .fila-ficha'), 1) && /Cuádriceps/.test(await p.locator('.aprende .fila-ficha').textContent()), 'el buscador encuentra un ejercicio de cualquier guía y dice de cuál es');
     await p.getByRole('searchbox', { name: 'Buscar un ejercicio o un tema en las guías' }).fill('zzz');
@@ -169,7 +177,7 @@ export async function probarGuias({ navegador, check, base = 'http://localhost:4
     await irASeccion(p, 'Biblioteca');
     await p.getByRole('tab', { name: 'Guías' }).click();
     await p.locator('.tarjeta-guia').first().waitFor();
-    check(await p.locator('.tarjeta-guia').count() === 11 && /3 ejercicios enlazados/.test(await p.locator('#bib-panel').textContent()), 'el coach ve sus guías en Biblioteca y cuántos ejercicios llevan ficha');
+    check(await p.locator('.estante:not([data-estante="cabeza-fbe"]) .tarjeta-guia').count() === 11 && /3 ejercicios enlazados/.test(await p.locator('#bib-panel').textContent()), 'el coach ve sus guías en Biblioteca y cuántos ejercicios llevan ficha');
     await revisar(p, 'coach');
     await p.locator('.tarjeta-guia', { hasText: 'Cuádriceps' }).click();
     const hoja = p.getByRole('dialog', { name: 'Cuádriceps' });

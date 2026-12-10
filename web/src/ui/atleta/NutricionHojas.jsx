@@ -1,18 +1,20 @@
 // (v0.208, rendimiento) Las hojas de la nutrición de Hoy (apuntar el día y tu plan), aparte de la tarjeta: solo se cargan al
 // abrirlas.
 import { Imagen } from '../Imagen.jsx';
-import { useState } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Paso, Segmentos, usePreferencia } from '../comunes.jsx';
 import { TarjetaPlan, GraficaIngesta, GraficaProteina, NOMBRE_ESTADO_DIA, MacrosDia } from '../NutricionComun.jsx';
 import { fmtKcal, kcalDeMacros, objetivoDelDia, planVigente, NOMBRE_CUMPLIDO } from '../../logica/nutricion.js';
 import { hoyISO, sumarDias, fmtConDia, lunesDe, diasEntre } from '../../logica/fechas.js';
 import { LETRAS_DIA } from '../../logica/plan.js';
 import { num, signo } from '../../logica/calculos.js';
+import { menuAlDia, aplicarMenuAlDia, esLoDelMenu, textoMenuAlDia, notaMenuAlDia } from '../../logica/menu-al-dia.js';
 import { SumarProducto } from './Productos.jsx';
 import { sumarAlDia, totalSumado, textoSumado } from '../../logica/alimentos.js';
 import { SiCasiNo } from './Nutricion.jsx';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { perezoso } from '../perezoso.jsx';
+import { TEXTO_MARGEN, mediaSemana, textoMedia } from '../../logica/margen.js';   // (capítulo de nutrición, punto 4)
 // (FBE Esencial, 093) rehacer el plan de comida (su trozo)
 // (v0.252) rehacerlo: con la 105, el cuestionario de nutrición; sin ella, la hoja de la 093 (EsencialComida.jsx decide)
 const HojaRehacerComida = perezoso(() => import('./EsencialComida.jsx'), 'HojaRehacerComida', { mientras: null });
@@ -20,7 +22,8 @@ const HojaRehacerComida = perezoso(() => import('./EsencialComida.jsx'), 'HojaRe
 const HistorialRevisiones = perezoso(() => import('./NutricionRevision.jsx'), 'HistorialRevisiones', { mientras: null });
 
 // Apuntar un día (hoy o uno de esta semana): los totales, o sí/casi/no si va sin contar
-export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
+// (9/12/2026) conMenu: abrirla con lo comido de su menú ya puesto (desde «Apuntar el día con tu menú», en Hoy)
+export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null, conMenu = false }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const [dia, setDia] = useState(diaInicial || hoy);
@@ -30,7 +33,8 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   const plan = planVigente(r.planes, dia);
-  const obj = objetivoDelDia(plan, r.entrenos.has(dia));
+  const obj = objetivoDelDia(plan, r.entrenos.has(dia), dia);
+  const lineaMedia = textoMedia(mediaSemana({ registros: r.registros, planes: r.planes, entrenos: r.entrenos, dia }));
   const macros = plan?.modo === 'macros';
   const sinContar = !plan || plan.modo === 'sin_contar';
   // (escáner) lo sumado con productos en esta hoja: se puede quitar; al quitar el último, vuelve lo que había antes
@@ -38,7 +42,16 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
   const [sumados, setSumados] = useState([]);
   const [antes, setAntes] = useState(null);
   const camposVisibles = ['kcal', 'proteina_g', ...(macros ? ['carbos_g', 'grasa_g'] : []), ...(plan?.fibra_g != null ? ['fibra_g'] : [])];
-  const elegirDia = (iso) => { setDia(iso); setF(vacio(delDia(iso))); setError(null); setSumados([]); setAntes(null); setProducto(false); };
+  // (9/12/2026, unir lo que hay) el menú apunta solo: lo que ha marcado como comido en su menú ese día, con sus kcal y sus
+  // macros, se pone de un toque («Usar lo de tu menú»); no se guarda hasta que él lo guarde, y lo puede corregir antes
+  const lunesDia = lunesDe(dia);
+  const menu = useCarga(() => (sinContar ? Promise.resolve([]) : api.menuSemana(atleta.id, lunesDia).catch(() => [])), [atleta.id, lunesDia, sinContar]);
+  const delMenu = sinContar ? null : menuAlDia(menu.datos || [], dia);
+  const [puestoMenu, setPuestoMenu] = useState(false);
+  const usarMenu = () => { setSumados([]); setAntes(null); setF((y) => aplicarMenuAlDia(y, delMenu, camposVisibles)); setPuestoMenu(true); };
+  const pedido = useRef(conMenu);
+  useEffect(() => { if (pedido.current && delMenu) { pedido.current = false; usarMenu(); } }, [!!delMenu]);
+  const elegirDia = (iso) => { setDia(iso); setF(vacio(delDia(iso))); setError(null); setSumados([]); setAntes(null); setProducto(false); setPuestoMenu(false); pedido.current = false; };
   const alSumar = (x) => {
     if (!sumados.length) setAntes(f);
     setF((y) => sumarAlDia(y, x.m, camposVisibles, 1));
@@ -97,7 +110,16 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
         <SumarProducto alSumar={alSumar} alVolver={() => setProducto(false)} />
       ) : (
         <>
-          {ayer && !delDia(dia) && ayer.kcal != null && !sumados.length && (
+          {delMenu && !esLoDelMenu(f, delMenu, camposVisibles) && (
+            <div class="nut-menu" data-menu-al-dia="">
+              <button type="button" class="btn btn-peq" disabled={ocupado} onClick={usarMenu}><Icono n="calendario" /> Usar lo de tu menú</button>
+              <span class="mini secundario num">{textoMenuAlDia(delMenu, macros)}</span>
+            </div>
+          )}
+          {delMenu && puestoMenu && esLoDelMenu(f, delMenu, camposVisibles) && (
+            <p class="mini secundario nut-menu-puesto" role="status" data-menu-puesto=""><Icono n="hecho" /> <span>Puesto lo de tu menú ({textoMenuAlDia(delMenu, macros)}). {notaMenuAlDia(delMenu)} Corrige lo que haga falta y guarda.</span></p>
+          )}
+          {ayer && !delDia(dia) && ayer.kcal != null && !sumados.length && !puestoMenu && (
             <button class="btn btn-peq plano" onClick={() => setF(vacio({ ...ayer, nota: '' }))}><Icono n="copiar" /> Copiar lo del día anterior ({fmtKcal(ayer.kcal)} kcal)</button>
           )}
           <div class="rejilla-campos">
@@ -110,6 +132,13 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null }) {
             {macros && <div class="campo"><label for="nut-grasa">Grasa (g)</label><Paso id="nut-grasa" valor={f.grasa_g} paso={5} min={0} max={1000} dec={0} etiqueta="gramos de grasa" alCambiar={(v) => cambiar({ grasa_g: v })} /></div>}
             {plan?.fibra_g != null && <div class="campo"><label for="nut-fibra">Fibra (g)</label><Paso id="nut-fibra" valor={f.fibra_g} paso={1} min={0} max={300} dec={0} etiqueta="gramos de fibra" alCambiar={(v) => cambiar({ fibra_g: v })} /></div>}
           </div>
+          {/* (capítulo de nutrición, punto 4) el margen, a la vista: qué es clavarlo y la media de la semana, que es la que manda */}
+          {obj && (
+            <p class="mini terciario pila-xs" data-margen="">
+              <span>{TEXTO_MARGEN}</span>
+              {lineaMedia && <span data-margen-media="">{lineaMedia}</span>}
+            </p>
+          )}
           {/* (escáner) para quien no cuenta con otra app: el código de barras de lo que ha comido suma a los totales */}
           <button type="button" class="btn btn-peq plano sumar-producto-btn" disabled={ocupado} onClick={() => setProducto(true)}><Icono n="camara" /> Sumar un producto (código de barras)</button>
           {sumados.length > 0 && (

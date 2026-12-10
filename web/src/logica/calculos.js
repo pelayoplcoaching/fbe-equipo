@@ -311,6 +311,15 @@ export function etiquetasSuperserie(ejercicios) {
 export const DESCANSOS_ATLETA = [0, 60, 90, 120, 150, 180, 240, 300];
 export const DESCANSO_DEFECTO = 120;
 export const descansoValido = (s) => typeof s === 'number' && DESCANSOS_ATLETA.includes(s);
+// (3/12/2026, capítulo de descansos) Si nadie ha puesto descanso, sale según el ejercicio (lo que ya ponía el editor al
+// añadirlo): 1:30 en los pequeños, 2:00 en máquinas y ejercicios de varios músculos y 3:00 en los grandes con barra.
+// Entre vueltas de una superserie, como cada músculo descansa mientras trabaja el otro: 0:45 con dos pequeños, 1:30 si no.
+export const DESCANSO_TIPO = { basico: 180, multiarticular: 120, aislamiento: 90 };
+export const tipoDescanso = (ej) => { const t = Array.isArray(ej?.tipo) ? ej.tipo : []; return t.includes('basico') ? 'basico' : t[0] === 'aislamiento' ? 'aislamiento' : 'multiarticular'; };
+export const descansoTipo = (ej) => DESCANSO_TIPO[tipoDescanso(ej)];
+export const descansoVuelta = (ejs) => ((ejs || []).every((e) => tipoDescanso(e) === 'aislamiento') ? 45 : 90);
+// Y el descanso que la app aprende de él nunca baja de aquí (hacia arriba, sin límite)
+export const SUELO_DESCANSO = { basico: 120, multiarticular: 90, aislamiento: 60 };
 // El descanso que vale para una pauta y de dónde sale: { seg (null = sin temporizador), origen }.
 // Manda el del coach (también su «Sin descanso», 0); si no lo hay, el que eligió el atleta para ese ejercicio
 // (propio); si no, el de por defecto. Un valor que no es de la lista se ignora.
@@ -323,12 +332,16 @@ export function descansoEfectivo(e, { propio = null, defecto = null } = {}) {
 }
 // Un resolvedor para trasSerie y descansoGrupo: pauta → segundos (o null). propios: ejercicio_id → segundos;
 // ejercicioDe: el ejercicio de la pauta (el que se está haciendo, si se cambió por una alternativa)
-export function resolverDescanso({ propios = {}, defecto = null, ejercicioDe = (x) => x.ejercicio_id } = {}) {
-  return (x) => {
+// (capítulo de descansos) defecto puede ser una función (pauta → segundos: el de su tipo de ejercicio) y vuelta, el
+// descanso entre vueltas de una superserie en la que nadie ha puesto descanso (grupo → segundos | null)
+export function resolverDescanso({ propios = {}, defecto = null, ejercicioDe = (x) => x.ejercicio_id, vuelta = null } = {}) {
+  const f = (x) => {
     const k = ejercicioDe(x);
     const propio = propios && k != null && Object.prototype.hasOwnProperty.call(propios, k) ? propios[k] : null;
-    return descansoEfectivo(x, { propio, defecto }).seg;
+    return descansoEfectivo(x, { propio, defecto: typeof defecto === 'function' ? defecto(x) : defecto }).seg;
   };
+  f.vuelta = vuelta;
+  return f;
 }
 // Lo guardado en el móvil, saneado: solo ejercicios con un descanso de la lista
 export function limpiarDescansos(m) {
@@ -344,6 +357,8 @@ const descansoDelCoach = (x) => Number(x.descanso_seg) || null;
 
 // Descanso tras una ronda: el mayor de los del grupo (con el resolvedor, el que vale para cada uno)
 export function descansoGrupo(g, descansoDe = descansoDelCoach) {
+  const v = descansoDe.vuelta ? descansoDe.vuelta(g) : null;
+  if (v != null) return v || null;
   return Math.max(0, ...g.items.map((x) => Number(descansoDe(x)) || 0)) || null;
 }
 
@@ -581,9 +596,11 @@ export function cambioCarga(lista) {
 export function duracionEstimada(ejercicios, pendientes = null) {
   const n = (e) => (pendientes ? Math.max(0, pendientes[e.id] ?? 0) : e.series);
   const seg = gruposSuperserie(ejercicios).reduce((t, g) => {
-    if (!g.letra) return t + g.items.reduce((u, e) => u + n(e) * (40 + (e.descanso_seg || 90)), 0);
+    // (capítulo de descansos) donde no hay descanso puesto, el de su tipo de ejercicio (si se sabe); en una superserie, el de entre vueltas
+    const tipo = (e) => Array.isArray(e.ejercicio?.tipo);
+    if (!g.letra) return t + g.items.reduce((u, e) => u + n(e) * (40 + (e.descanso_seg || (tipo(e) ? descansoTipo(e.ejercicio) : 90))), 0);
     const rondas = Math.max(0, ...g.items.map(n));
-    return t + g.items.reduce((u, e) => u + n(e) * 40, 0) + rondas * (descansoGrupo(g) || 90);
+    return t + g.items.reduce((u, e) => u + n(e) * 40, 0) + rondas * (descansoGrupo(g) || (g.items.every(tipo) ? descansoVuelta(g.items.map((e) => e.ejercicio)) : 90));
   }, 0);
   return Math.round(seg / 60 / 5) * 5;
 }

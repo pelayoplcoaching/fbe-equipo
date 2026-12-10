@@ -790,5 +790,257 @@
       "1080": "imagenes/rutina/rutina-6d-ppl2-c-1080.9a883a65.webp"
     },
     "color": "#3e2e67"
+  },
+  "rutina-hip-4d-tp-inicio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-tp-inicio-240.54ef61d8.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-tp-inicio-720.b6eebdae.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-tp-inicio-1080.49930cc9.webp"
+    },
+    "color": "#684880"
+  },
+  "rutina-hip-3d-fb-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-3d-fb-expres-240.fbd16b7b.webp",
+      "720": "imagenes/rutina/rutina-hip-3d-fb-expres-720.83d123ae.webp",
+      "1080": "imagenes/rutina/rutina-hip-3d-fb-expres-1080.76f51d32.webp"
+    },
+    "color": "#4d3478"
+  },
+  "rutina-hip-3d-fb-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-3d-fb-exp-240.d0898077.webp",
+      "720": "imagenes/rutina/rutina-hip-3d-fb-exp-720.74bb6412.webp",
+      "1080": "imagenes/rutina/rutina-hip-3d-fb-exp-1080.03ac6ae0.webp"
+    },
+    "color": "#593c73"
+  },
+  "rutina-hip-3d-fb-inicio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-3d-fb-inicio-240.dda69aa6.webp",
+      "720": "imagenes/rutina/rutina-hip-3d-fb-inicio-720.1f05ba3b.webp",
+      "1080": "imagenes/rutina/rutina-hip-3d-fb-inicio-1080.2ee26a49.webp"
+    },
+    "color": "#644280"
+  },
+  "rutina-hip-2d-fb-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-2d-fb-expres-240.196970aa.webp",
+      "720": "imagenes/rutina/rutina-hip-2d-fb-expres-720.6a5f0b05.webp",
+      "1080": "imagenes/rutina/rutina-hip-2d-fb-expres-1080.33c74b69.webp"
+    },
+    "color": "#4b3274"
+  },
+  "rutina-hip-2d-fb-inicio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-2d-fb-inicio-240.ee986ce4.webp",
+      "720": "imagenes/rutina/rutina-hip-2d-fb-inicio-720.73ea2d7f.webp",
+      "1080": "imagenes/rutina/rutina-hip-2d-fb-inicio-1080.f714f0c3.webp"
+    },
+    "color": "#583d74"
+  },
+  "rutina-hip-6d-ppl-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-6d-ppl-expres-240.e0ece0ce.webp",
+      "720": "imagenes/rutina/rutina-hip-6d-ppl-expres-720.ea7ca953.webp",
+      "1080": "imagenes/rutina/rutina-hip-6d-ppl-expres-1080.338440b2.webp"
+    },
+    "color": "#4c3276"
+  },
+  "rutina-hip-6d-ppl-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-6d-ppl-exp-240.dc5983e0.webp",
+      "720": "imagenes/rutina/rutina-hip-6d-ppl-exp-720.53e44efb.webp",
+      "1080": "imagenes/rutina/rutina-hip-6d-ppl-exp-1080.fa4516e0.webp"
+    },
+    "color": "#51366c"
+  },
+  "rutina-hip-6d-ppl-inicio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-6d-ppl-inicio-240.ecdc7cfb.webp",
+      "720": "imagenes/rutina/rutina-hip-6d-ppl-inicio-720.72136686.webp",
+      "1080": "imagenes/rutina/rutina-hip-6d-ppl-inicio-1080.5e07a8ab.webp"
+    },
+    "color": "#624773"
+  },
+  "rutina-hip-6d-tp-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-6d-tp-expres-240.aa0ee773.webp",
+      "720": "imagenes/rutina/rutina-hip-6d-tp-expres-720.115c2142.webp",
+      "1080": "imagenes/rutina/rutina-hip-6d-tp-expres-1080.f44a6929.webp"
+    },
+    "color": "#4e3375"
+  },
+  "rutina-hip-6d-tp-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-6d-tp-exp-240.9e47609b.webp",
+      "720": "imagenes/rutina/rutina-hip-6d-tp-exp-720.0fafa5a4.webp",
+      "1080": "imagenes/rutina/rutina-hip-6d-tp-exp-1080.035dc1d9.webp"
+    },
+    "color": "#4f3769"
+  },
+  "rutina-hip-5d-tp-ppl-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-5d-tp-ppl-expres-240.51ed6091.webp",
+      "720": "imagenes/rutina/rutina-hip-5d-tp-ppl-expres-720.5da4a3bb.webp",
+      "1080": "imagenes/rutina/rutina-hip-5d-tp-ppl-expres-1080.27e6eace.webp"
+    },
+    "color": "#493173"
+  },
+  "rutina-hip-5d-tp-ppl-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-5d-tp-ppl-exp-240.86b96c47.webp",
+      "720": "imagenes/rutina/rutina-hip-5d-tp-ppl-exp-720.ad91087b.webp",
+      "1080": "imagenes/rutina/rutina-hip-5d-tp-ppl-exp-1080.22592d05.webp"
+    },
+    "color": "#4b346d"
+  },
+  "rutina-hip-5d-fb-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-5d-fb-expres-240.c45acf0d.webp",
+      "720": "imagenes/rutina/rutina-hip-5d-fb-expres-720.6f804e4b.webp",
+      "1080": "imagenes/rutina/rutina-hip-5d-fb-expres-1080.64849186.webp"
+    },
+    "color": "#422e6b"
+  },
+  "rutina-hip-5d-fb-avanzado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-5d-fb-avanzado-240.9164417b.webp",
+      "720": "imagenes/rutina/rutina-hip-5d-fb-avanzado-720.6384b736.webp",
+      "1080": "imagenes/rutina/rutina-hip-5d-fb-avanzado-1080.d3461f47.webp"
+    },
+    "color": "#432e63"
+  },
+  "rutina-hip-4d-fb-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-fb-expres-240.a047f092.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-fb-expres-720.96d2cebd.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-fb-expres-1080.0d41da1e.webp"
+    },
+    "color": "#412e69"
+  },
+  "rutina-hip-4d-fb-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-fb-exp-240.f22365e6.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-fb-exp-720.849022a4.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-fb-exp-1080.e296bd8a.webp"
+    },
+    "color": "#3c2e68"
+  },
+  "rutina-hip-4d-fb-inicio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-fb-inicio-240.c77aa715.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-fb-inicio-720.af18374d.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-fb-inicio-1080.0f6afcd4.webp"
+    },
+    "color": "#4f3d7c"
+  },
+  "rutina-hip-4d-tp-expres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-tp-expres-240.5c062eef.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-tp-expres-720.317ac86c.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-tp-expres-1080.e67e6677.webp"
+    },
+    "color": "#412f69"
+  },
+  "rutinas-hipertrofia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutinas-hipertrofia-240.234510ed.webp",
+      "720": "imagenes/rutina/rutinas-hipertrofia-720.6db34845.webp",
+      "1080": "imagenes/rutina/rutinas-hipertrofia-1080.3869d5d2.webp"
+    },
+    "color": "#392c5e"
+  },
+  "rutina-hip-4d-tp-exp": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/rutina/rutina-hip-4d-tp-exp-240.24c07690.webp",
+      "720": "imagenes/rutina/rutina-hip-4d-tp-exp-720.38685381.webp",
+      "1080": "imagenes/rutina/rutina-hip-4d-tp-exp-1080.dfcc100e.webp"
+    },
+    "color": "#45366b"
   }
 }

@@ -31,9 +31,10 @@ console.log('Valores de partida de un ejercicio nuevo');
 const basico = { nombre: 'Sentadilla', tipo: ['basico'] }, multi = { nombre: 'Remo en polea', tipo: ['multiarticular'] }, aisla = { nombre: 'Curl de bíceps', tipo: ['aislamiento'] }, hip = { nombre: 'Hip thrust con barra', tipo: ['basico'] };
 check(tipoDe(basico) === 'basico' && tipoDe(multi) === 'multiarticular' && tipoDe(aisla) === 'aislamiento' && tipoDe({}) === 'multiarticular', 'el tipo sale de la biblioteca (sin tipo, multiarticular)');
 const R = resolverReglas({});
-check(igual(basePauta(basico, R), { prioridad: 'media', series: 3, reps_min: 6, reps_max: 10, descanso_seg: 180 }), 'un básico: 3 × 6–10 y 3 min');
-check(igual(basePauta(multi, R), { prioridad: 'media', series: 3, reps_min: 8, reps_max: 12, descanso_seg: 120 }), 'un multiarticular: 3 × 8–12 y 2 min');
-check(igual(basePauta(aisla, R), { prioridad: 'media', series: 3, reps_min: 10, reps_max: 15, descanso_seg: 90 }), 'un aislamiento: 3 × 10–15 y 1:30');
+check(igual(basePauta(basico, R), { prioridad: 'media', series: 3, reps_min: 6, reps_max: 10, descanso_seg: 180, rir_objetivo: 2 }), 'un básico: 3 × 6–10, 3 min y RIR 2');
+check(igual(basePauta(multi, R), { prioridad: 'media', series: 3, reps_min: 8, reps_max: 12, descanso_seg: 120, rir_objetivo: 1.5 }), 'un multiarticular: 3 × 8–12, 2 min y RIR 1,5');
+check(igual(basePauta(aisla, R), { prioridad: 'media', series: 3, reps_min: 10, reps_max: 15, descanso_seg: 90, rir_objetivo: 1 }), 'un aislamiento: 3 × 10–15, 1:30 y RIR 1');
+check(!('rir_objetivo' in basePauta({ nombre: 'Raro' }, R)) && !('rir_objetivo' in basePauta({ nombre: 'Plancha', tipo: ['aislamiento'], por_tiempo: true }, R)), 'sin tipo en la biblioteca o por tiempo, el esfuerzo de siempre (lo pone la base: RIR 2)');
 check(basePauta(hip, R).reps_min === 8 && basePauta(hip, R).reps_max === 12, 'el hip thrust, de 8 a 12 aunque sea básico');
 check(igual(Object.keys(DESCANSO_TIPO), ['basico', 'multiarticular', 'aislamiento']), 'un descanso por tipo');
 
@@ -86,7 +87,7 @@ const lib = (await api.biblioteca()).slice(0, 2);
 const nuevas = await api.nuevasPautas(ses.id, lib.map((e) => ({ ejercicio_id: e.id, ...basePauta(e, R) })));
 dd = await api.bloqueCompleto(bloque.id);
 const fin = dd.pautas[ses.id].slice(-2);
-check(nuevas.length === 2 && igual(fin.map((p) => p.ejercicio_id), lib.map((e) => e.id)) && fin[0].orden < fin[1].orden && fin[0].series === 3 && fin[0].reps_min === basePauta(lib[0], R).reps_min && fin[0].descanso_seg === basePauta(lib[0], R).descanso_seg && fin[0].rir_objetivo === 2, 'nuevasPautas: varios de una vez, al final, en orden y con sus valores de partida');
+check(nuevas.length === 2 && igual(fin.map((p) => p.ejercicio_id), lib.map((e) => e.id)) && fin[0].orden < fin[1].orden && fin[0].series === 3 && fin[0].reps_min === basePauta(lib[0], R).reps_min && fin[0].descanso_seg === basePauta(lib[0], R).descanso_seg && fin[0].rir_objetivo === (basePauta(lib[0], R).rir_objetivo ?? 2), 'nuevasPautas: varios de una vez, al final, en orden y con sus valores de partida (el esfuerzo, el de su tipo)');
 for (const n of nuevas) await api.borrar('sesion_ejercicios', n.id);
 check((await api.nuevasPautas(ses.id, [])).length === 0, 'sin lista, no hace nada');
 // copiar sesión

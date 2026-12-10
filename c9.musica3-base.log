@@ -1,0 +1,59 @@
+La migración 072 (PGlite)
+  ✓ esquema y migraciones aplicados, también al repetirlas
+
+1. Sus listas con etiqueta y sus himnos
+  ✓ guarda sus listas con etiqueta y su himno de la última serie
+  ✓ y salen en lo suyo (personal_mio)
+  ✓ guardar un himno no toca sus listas
+  ✓ enlaces de otros sitios, etiquetas raras o más de 12 listas, no
+  ✓ el coach no guarda lo del atleta
+  ✓ el coach ve sus himnos y sus listas
+
+2. La música de cada sesión y lo que más abre
+  ✓ cada sesión suya, con la última música que abrió (en la de otro, nada)
+  ✓ lo que más abre este mes (la de la sesión ajena se cuenta en su mes, lo que no es música, no)
+  ✓ otro atleta no ve la música de Ana
+  ✓ las tablas no se leen directamente
+  ✓ de baja, no se cuenta
+
+3. La música del coach
+  ✓ las claves nuevas: fases, test y pódcast
+  ✓ una clave rara o un enlace que no es de música, no
+  ✓ el atleta las recibe con lo general
+  ✓ la música del bloque y de su sesión viaja al copiarlos (lo que no tiene, nada)
+  ✓ copiar música es del coach
+  ✓ la biblioteca: un enlace, una ficha (al repetirlo, se actualiza)
+  ✓ las etiquetas, limpias y sin repetir
+  ✓ bpm imposibles, energía que no es número o enlaces de otro sitio, no
+  ✓ la biblioteca es solo del coach
+  ✓ qué música funciona: solo sus listas (las del atleta, no)
+  ✓ y las sesiones hechas del equipo con música (aquí, ninguna hecha)
+  ✓ eso lo ve solo el coach
+
+4. Con el equipo
+  ✓ comparte su canción en «Lo que suena»
+  ✓ (revisión) con la comunidad cerrada, ni se ve ni se comparte
+  ✓ (revisión) la de quien está de baja no sale
+  ✓ los demás de dentro la ven, con su nombre de la comunidad
+  ✓ quien no está en la comunidad, ni la ve ni comparte
+  ✓ el coach la ve
+  ✓ silenciado, no comparte
+  ✓ sin reto este mes, ni reto ni propuestas
+  ✓ el tema y el mes, con su forma
+  ✓ el tema lo pone el coach
+  ✓ a la suya no se vota
+  ✓ el reto: el tema, las propuestas con sus votos y su voto
+  ✓ puede quitar su voto
+  ✓ si quita la suya, sale del reto (y sus votos con ella)
+  ✓ (sus votos, borrados)
+  ✓ al salir de la comunidad, su canción, su propuesta y su voto se borran
+  ✓ su compañero de racha ve la lista que comparten
+  ✓ nadie más la ve ni la cambia
+  ✓ solo enlaces de música
+
+5. La copia del coach y los permisos
+  ✓ la copia completa lleva las tablas nuevas
+  ✓ sin sesión no se puede llamar a ninguna
+  ✓ las de dentro (fbe_privado), cerradas
+
+46 comprobaciones correctas, 0 fallos

@@ -1,0 +1,36 @@
+Toda tabla tiene sitio: en la copia, en la copia privada o fuera con su motivo
+  ✓ se leen 168 tablas de 122 archivos y 21 de la copia privada (115_protocolos.sql)
+  ✓ cada tabla de la copia privada va con su nombre
+  ✓ ninguna tabla sin decir si va en la copia
+  ✓ y todos los nombres de las listas son tablas de verdad
+  ✓ lo de fuera, fuera de verdad y cada una con su motivo
+  ✓ sin repetidas, y las opcionales son de la copia
+  ✓ la demo da la misma copia privada que la base
+  ✓ dentro, lo que faltaba (tus ajustes, las encuestas del chat); fuera, los registros técnicos y el rincón de ánimo de cada atleta (solo lo ve él)
+
+Por qué migración va la base
+  ✓ la app espera la última migración del repositorio (123; la última es la 123_esencial_arbol.sql): al añadir una, súbelo en web/src/datos/migracion.js
+  ✓ los números que no existen (52) son los de HUECOS_MIGRACIONES: «las que faltan» no los cuenta
+  ✓ con la base en la 085, faltan la 086 y la 087 (y nunca la 052, que no existe)
+  ✓ al día, ninguna; si la base no lo sabe decir, al menos la última
+
+Contra el esquema real
+  ✓ preparadas sus filas en 22 tablas
+  ✓ la copia trae las 128 tablas (y ninguna falla por permisos)
+  ✓ con lo que faltaba (tus ajustes de «A quién escribir»), la privada entera y sin el rincón de ánimo de Ana
+  ✓ Cuenta no avisa de nada con la base al día (va por la 123)
+  ✓ con la base en la 085, avisa de la 086 a la 123 (["086","087","088","089","090","091","092","093","094","095","096","097","098","099","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123"])
+  ✓ sin la 087 (la base no lo sabe decir), avisa de que falta al menos la 123
+  ✓ a un atleta no le dice nada (la función es solo del coach)
+
+Recuperar un atleta: también lo de las versiones nuevas
+  ✓ antes, Ana tiene algo en cada una
+  ✓ todo lo que recupera el script viene en la copia
+  ✓ el SQL las lleva todas (ninguna fuera)
+  ✓ vuelve todo, tabla a tabla, tal y como estaba
+  ✓ y la comprobación cuadra (31 de 31 filas)
+  ✓ repetirlo no duplica nada
+  ✓ sus recordatorios de técnica vuelven (sin el vídeo, que no está en la copia)
+  ✓ con una copia sin la parte privada, recupera lo demás (lo privado no viene)
+
+27 correctas, 0 fallidas

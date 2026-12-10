@@ -13,7 +13,7 @@
 //     atleta: { porSerie: { rpeSube: 8.5, rangos: { basico: [5, 8] }, bajaAlSubir: 2 }, topSet: { rango: [1, 8], rpeSube: 8.5 }, descarga: { cuando: 'manual' } },
 //     porEjercicio: { '<id del ejercicio>': { modelo: 'doble', porSerie: { rango: [12, 20], rpeSube: 8 }, salto: { tipo: 'kg', valor: 1 } } } }
 // Aquí solo entra lo que la pantalla sabe editar: lo demás se descarta al leer, igual que un valor fuera de rango.
-import { limpiarReglas, PERFILES, MODELOS_DISPONIBLES, NOMBRE_MODELO, REGLAS_FBE } from './reglas.js';
+import { limpiarReglas, TIPOS_DESCARGA, PERFILES, MODELOS_DISPONIBLES, NOMBRE_MODELO, REGLAS_FBE } from './reglas.js';
 import { num } from '../calculos.js';
 
 export const VERSION_GUARDADAS = 1;
@@ -127,12 +127,12 @@ const rangoDeTexto = (min, max) => {
 export function reglasDeAtleta(g) {
   const p = g?.atleta?.porSerie || {};
   return { perfil: g?.perfil || null, rpeSube: p.rpeSube ?? null, rangos: Object.fromEntries(TIPOS_RANGO.map(([t]) => [t, p.rangos?.[t] || null])),
-    bajaAlSubir: p.bajaAlSubir ?? null, rangoTop: g?.atleta?.topSet?.rango || null, rpeSubeTop: g?.atleta?.topSet?.rpeSube ?? null, sinDescarga: g?.atleta?.descarga?.cuando === 'manual', mancuernas: g?.atleta?.salto?.mancuernas ?? null };
+    bajaAlSubir: p.bajaAlSubir ?? null, rangoTop: g?.atleta?.topSet?.rango || null, rpeSubeTop: g?.atleta?.topSet?.rpeSube ?? null, sinDescarga: g?.atleta?.descarga?.cuando === 'manual', tipoDescarga: g?.atleta?.descarga?.tipo ?? null, mancuernas: g?.atleta?.salto?.mancuernas ?? null };
 }
 
 // Pone las reglas del atleta a partir del formulario. rangos: { basico: ['5', '8'], … } con textos (vacío = el de siempre).
 // Devuelve { guardadas } o { errores: ['Básicos: …'] }.
-export function conReglasDeAtleta(g, { perfil = null, rpeSube = null, rangos = {}, bajaAlSubir = null, rangoTop = [], rpeSubeTop = null, sinDescarga = false, mancuernas = null } = {}) {
+export function conReglasDeAtleta(g, { perfil = null, rpeSube = null, rangos = {}, bajaAlSubir = null, rangoTop = [], rpeSubeTop = null, sinDescarga = false, tipoDescarga = null, mancuernas = null } = {}) {
   const errores = [], rs = {};
   for (const [t, nombre] of TIPOS_RANGO) {
     const r = rangoDeTexto(rangos[t]?.[0], rangos[t]?.[1]);
@@ -150,10 +150,13 @@ export function conReglasDeAtleta(g, { perfil = null, rpeSube = null, rangos = {
   if (rpeTop != null && !VALORES_RPE_SUBE.includes(rpeTop)) errores.push('El RPE de la serie top tiene que ser uno de la lista');
   const man = mancuernas == null || mancuernas === '' ? null : Number(mancuernas);
   if (man != null && !VALORES_MANCUERNAS.includes(man)) errores.push('Las mancuernas suben de 2,5, de 2 o de 1 kg');
+  // (4/12/2026, capítulo de periodización, punto 13) el tipo de descarga de este atleta (vacío: el de siempre)
+  const tipoD = tipoDescarga || null;
+  if (tipoD && !TIPOS_DESCARGA.includes(tipoD)) errores.push('Ese tipo de descarga no existe');
   if (errores.length) return { errores };
   const porSerie = { ...(rpe != null ? { rpeSube: rpe } : {}), ...(Object.keys(rs).length ? { rangos: rs } : {}), ...(baja != null ? { bajaAlSubir: baja } : {}) };
   const topSet = { ...(rt.rango ? { rango: rt.rango } : {}), ...(rpeTop != null ? { rpeSube: rpeTop } : {}) };
-  const atleta = { ...(Object.keys(porSerie).length ? { porSerie } : {}), ...(Object.keys(topSet).length ? { topSet } : {}), ...(sinDescarga ? { descarga: { cuando: 'manual' } } : {}), ...(man != null ? { salto: { mancuernas: man } } : {}) };
+  const atleta = { ...(Object.keys(porSerie).length ? { porSerie } : {}), ...(Object.keys(topSet).length ? { topSet } : {}), ...(sinDescarga || tipoD ? { descarga: { ...(sinDescarga ? { cuando: 'manual' } : {}), ...(tipoD ? { tipo: tipoD } : {}) } } : {}), ...(man != null ? { salto: { mancuernas: man } } : {}) };
   return { guardadas: { perfil: perfil || null, atleta, porEjercicio: { ...(g?.porEjercicio || {}) } } };
 }
 

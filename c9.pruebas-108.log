@@ -1,0 +1,57 @@
+La 108
+  ✓ sin sesión, nada; las pruebas, con RLS; la base queda en la 108
+
+Guardar sus pruebas (guardar_prueba)
+  ✓ la app ve que está la 108
+  ✓ Ana guarda la silla: 13 veces, con su edad y su sexo, con la fecha de hoy
+  ✓ el equilibrio: conseguido al segundo intento (10 s, con sus intentos)
+  ✓ si la repite el mismo día, se queda la última (una por prueba y día)
+  ✓ cintura y altura: el índice (0,52), con las dos medidas
+  ✓ la prensión: el mejor de sus tres intentos
+  ✓ el SPPB: 9 de 12, con sus tres partes
+  ✓ y las lee: cinco, con su valor como número
+  ✓ de la más reciente a la más antigua
+
+Quién las ve y quién las escribe
+  ✓ a mano, Ana no las escribe (solo con guardar_prueba)
+  ✓ Berta no ve las de Ana
+  ✓ ni las puede guardar por ella
+  ✓ sin su consentimiento de salud, Carla no puede guardarlas
+  ✓ el coach las ve
+  ✓ y puede guardar una por un atleta (con su consentimiento)
+
+Borrarlas
+  ✓ Berta no puede borrar las de Ana
+  ✓ Ana borra una suya
+  ✓ y todas
+  ✓ también sin consentimiento (Carla borra las suyas)
+
+Sus límites
+  ✓ una prueba que no existe: no
+  ✓ la silla, más de 60: no
+  ✓ la silla, media vez: no
+  ✓ un valor que no es un número: no
+  ✓ una edad de menos de 18: no
+  ✓ una edad con decimales: no
+  ✓ un sexo que no es hombre o mujer: no
+  ✓ el equilibrio, 10 s sin haberlo conseguido: no
+  ✓ sin conseguirlo, con menos de tres intentos: no
+  ✓ sin conseguirlo, un valor que no es el mejor: no
+  ✓ más de tres intentos: no
+  ✓ un intento de más de 10 s: no
+  ✓ cintura sin altura: no
+  ✓ un índice que no cuadra con las medidas: no
+  ✓ una altura de menos de 100 cm: no
+  ✓ la prensión, un valor que no es el mejor: no
+  ✓ la prensión, 200 kg o más: no
+  ✓ la prensión, 0: no
+  ✓ el SPPB sin una de sus partes: no
+  ✓ el SPPB, un total que no es la suma: no
+  ✓ el SPPB, una parte de más de 4: no
+  ✓ en la silla, el detalle no se guarda; sin edad ni sexo, también vale
+  ✓ la cintura se redondea a dos decimales y su detalle, solo con las dos medidas
+
+Si se borra el atleta, se borran sus pruebas
+  ✓ sin rastro
+
+44 correctas, 0 fallidas

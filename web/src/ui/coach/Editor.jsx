@@ -1,13 +1,28 @@
+import { movimientoDe, nombreMovimiento, textoTeFalta, faltanEnSemana } from '../../logica/seleccion.js';
 import { AyudaFicha } from '../Guias.jsx';
 import { enlacesFichas, todasLasFichas } from '../../datos/guias.js';
 import { lunesDe as lunesDeGuias, sumarDias as sumarDiasGuias, hoyISO as hoyGuias } from '../../logica/fechas.js';
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Siluetas, useApp, useCarga, Icono, Disco, Cargando, ErrorCaja, Hoja, Paso, Segmentos } from '../comunes.jsx';
 import { FOCOS, INTENCIONES, PRIORIDADES, NOMBRE_GRUPO, GRUPOS, TIPOS_SESION, LETRAS_SUPERSERIE, etiquetasSuperserie, seriesPautadasPorGrupo, desglosePautadoPorGrupo, rangoVolumen, estadoVolumen, num, mmss, tieneDetalle, detalleDesdePauta, pauta as pautaAtleta, duracionEstimada } from '../../logica/calculos.js';
+import { rangoVolumenNivel, estadoMusculo, pautadoPorGrupo, SOLO_DIRECTAS, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
+import { useNivelVolumen } from './nivel-volumen.js';
+import { EspecializarSemana } from './Especializar.jsx';
+import { topesEspeciales } from '../../logica/especializar.js';
+import { repartoPautado, resumenReparto, textoReparto, tablaReparto } from '../../logica/reparto.js';
+import { ConCifras, LeyendaReps } from '../cifras.jsx';
+import { repartoRepeticiones, textoRepartoReps, avisosRepartoReps, lecturaCarga, cargaDePauta } from '../../logica/reps-coach.js';
 import { rangoSemana, lunesDe, fmtCorta, fmtConDia, sumarDias } from '../../logica/fechas.js';
 import { sugerirCargas } from '../../logica/sugerencias.js';
 import { leerTempo, explicarTempo } from '../../logica/tempo.js';
+import { TECNICAS, tecnicaDeNota, ponerTecnica } from '../../logica/tecnicas.js';
+import { escaleraDe, textoEscalera } from '../../logica/esfuerzo-editor.js';
+import { pideReferencia, ponerReferencia, BOTON_PEDIR_REFERENCIA, BOTON_QUITAR_REFERENCIA } from '../../logica/referencia-coach.js';
+import { valeParaReferencia } from '../../logica/calibracion.js';
 import { NOMBRE_NIVEL, AYUDA_NIVEL, modoCarga, columnasEditor } from '../../logica/nivel.js';
+import { OndularSemana } from './OndularSemana.jsx';
+import { PROGRESIONES, ROTULO_AVANZADOS, CASILLA_DESCARGA, progresionDe, pautaSiguiente, OPCIONES_DE } from '../../logica/bloque-toque.js';
 import { progresarPauta } from '../../logica/progresion.js';
 import { revisarVariante, equivalentes } from '../../logica/variantes.js';
 import { MODALIDADES, limpiarCardio, textoCardio, palabrasEsfuerzo } from '../../logica/cardio.js';
@@ -24,6 +39,12 @@ import { PlanCarreraSemana, CamposCarreraPauta } from './CarreraCoach.jsx';
 import { esPiernaPesada, diaDeFecha } from '../../logica/carrera-avisos.js';
 import { zonasDe } from '../../logica/carrera.js';
 import { mapaEvitados, textoMotivo } from '../../logica/perfil-mas.js';
+import { objetivosDe } from '../../logica/cuestionario.js';
+import { COLOR_MUSCULO } from '../../logica/color-musculo.js';
+// (5/12/2026, belleza 6) el color de un esfuerzo, en el propio elemento: --esf con su paso de la escala (de 6 a 10). Va aquí
+// y no en un módulo compartido (partía el código en otro trozo); sin plantilla de texto, que el reparto de estilos lee como
+// el principio de una clase
+const estiloEsf = (n) => { const r = Math.floor(Number(n)); return n == null || n === '' || !(r >= 5) ? undefined : { '--esf': 'var(--esf-' + Math.min(10, Math.max(6, r)) + ')' }; };
 
 const DESCANSOS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
 const ESTADOS_BLOQUE = [['planificado', 'Planificado'], ['activo', 'Activo'], ['ajustado', 'Ajustado'], ['finalizado', 'Finalizado'], ['cancelado', 'Cancelado']];
@@ -32,7 +53,7 @@ const normal = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/
 const nulo = (v) => (v === '' || v === undefined ? null : v);
 
 // Editor de un bloque (de un atleta o plantilla): semanas, sesiones y prescripción, con guardado al salir de cada campo.
-export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBloque, volumenObjetivo = null, nivel = null, carreraDe = null, alEntrar = null, ejercicioFoco = null }) {
+export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBloque, volumenObjetivo = null, nivel = null, modalidad = null, carreraDe = null, alEntrar = null, ejercicioFoco = null, nombreAtleta = null }) {
   const { api, aviso } = useApp();
   const carga = useCarga(() => api.bloqueCompleto(bloqueId), [bloqueId]);
   // (v0.133) Con la carrera encendida: sus zonas (para las partes) y el plan de la semana que se edita
@@ -92,6 +113,13 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   // Lo que hizo el atleta la última vez en cada ejercicio de esta semana (antes de ella: en la semana anterior o en
   // otro bloque), para pautar la siguiente con sus kilos y RPE a la vista
   const atletaId = d && !d.bloque.es_plantilla ? d.bloque.atleta_id : null;
+  // (capítulo de volumen) su nivel para los rangos de series por músculo (null en una plantilla: el rango general)
+  const nivelVolSuyo = useNivelVolumen(atletaId ? { id: atletaId, nivel, modalidad } : null);
+  // (capítulo de volumen, punto 11) una plantilla del catálogo de FBE Esencial: los rangos del nivel al que va esa rutina
+  // (en sus chips y en «Antes de publicar»: así avisa si una rutina se sale). Las demás plantillas, el rango general
+  const nombrePlantilla = d?.bloque?.es_plantilla ? d.bloque.nombre || null : null;
+  const nivelCatalogo = useCarga(() => (nombrePlantilla ? Promise.all([import('../../logica/esencial-catalogo.js'), import('../../logica/catalogo-volumen.js')]).then(([C, V]) => { const r = C.rutinaDe(nombrePlantilla); return r ? V.nivelDeRutina(r.nivel) : null; }).catch(() => null) : Promise.resolve(null)), [nombrePlantilla]);
+  const nivelVol = atletaId ? nivelVolSuyo : nivelCatalogo.datos || null;
   const sesionesSemana = d && semanaId ? d.sesiones[semanaId] || [] : [];
   // Hasta el final de la semana que se mira (para no enseñar como «última vez» algo de semanas posteriores)
   const fechaSemana = d && semanaId ? d.semanas.find((w) => w.id === semanaId)?.fecha_inicio : null;
@@ -110,6 +138,22 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   // v0.48: las notas fijadas del atleta en cada ejercicio («asiento en el 4»), para verlas junto a su pauta
   const notasAtleta = useCarga(() => (atletaId ? api.notasEjercicio(atletaId).catch(() => ({})) : Promise.resolve({})), [atletaId]);
   // (perfil, tanda 4) lo que el atleta prefiere evitar: un aviso junto a la pauta y al elegir (no cambia nada)
+  // (capítulo de técnicas avanzadas) su experiencia, para avisar de una técnica en quien lleva menos de un año
+  const cuestAtleta = useCarga(() => (atletaId && api.cuestionario ? api.cuestionario(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  // (capítulo de periodización, punto 14) los ejercicios de sus objetivos en curso, para «lo importante, primero»
+  const objsAtleta = useCarga(() => (atletaId ? backend.select('objetivos', { eq: { atleta_id: atletaId }, cols: 'ejercicio_id,estado' }).then((xs) => (xs || []).filter((o) => o.ejercicio_id && !['completado', 'descartado'].includes(o.estado)).map((o) => o.ejercicio_id)).catch(() => []) : Promise.resolve([])), [atletaId]);
+  // (4/12/2026, capítulo de esfuerzo, punto 20) «Pedir serie de referencia»: solo con la 122; true | false (no debe
+  // hacerlas, por su cuestionario o porque se lo quitaste en su ficha) | null (sin la 122 o en una plantilla: no sale)
+  const puedeRef = useCarga(() => (atletaId ? import('../../datos/api-referencia.js').then((m) => m.puedeHacerlas({ api, backend }, atletaId)).catch(() => null) : Promise.resolve(null)), [atletaId]);
+  // (4/12/2026, capítulo de volumen, punto 16) «Especializar un músculo»: las que tiene apuntadas ([]; null sin la tabla
+  // del árbol o en una plantilla: no sale)
+  const [versionEsp, setVersionEsp] = useState(0);
+  const especial = useCarga(() => (atletaId ? import('../../datos/api-especializar.js').then(async (m) => ((await m.sePuede(backend)) ? m.deAtleta(backend, atletaId) : null)).catch(() => null) : Promise.resolve(null)), [atletaId, versionEsp]);
+  const pedirReferencia = (p) => {
+    const ya = pideReferencia(p.notas_coach);
+    if (!ya && puedeRef.datos === false) { aviso('No debe hacer series de referencia, por lo que marcó en su cuestionario. Si quieres pedírsela, actívalo antes en su ficha.'); return; }
+    guardar('sesion_ejercicios', p.id, { notas_coach: ponerReferencia(p.notas_coach, !ya) });
+  };
   const evitadosAtleta = useCarga(() => (atletaId && api.personalAtletas ? api.personalAtletas().then((l) => mapaEvitados((l || []).find((x) => x.atleta_id === atletaId))).catch(() => ({})) : Promise.resolve({})), [atletaId]);
 
   // (v0.184) sus reglas guardadas: de ellas salen el salto de kilos de los botones + y − y el rango de un ejercicio nuevo
@@ -119,6 +163,9 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     const memo = {};
     return (ejercicioId) => (memo[ejercicioId] ||= resolverReglas({ fbe: suyas.reglas?.fbe, nivel, perfil: suyas.perfil, atleta: suyas.reglas?.atleta, bloque: suyas.reglas?.bloque, ejercicio: suyas.reglas?.porEjercicio?.[ejercicioId] }));
   }, [fichaReglas.datos, nivel]);
+  // (capítulo de carga y repeticiones, punto 12) con el perfil «Fuerza» en sus reglas, el reparto por repeticiones se mira
+  // con los números de fuerza
+  const perfilFuerza = useMemo(() => paraElMotor(leerGuardadas(fichaReglas.datos)).perfil === 'intermedio_fuerza', [fichaReglas.datos]);
   dRef.current = d;
   // (v0.185) los minutos por sesión que dijo tener en su cuestionario, para avisar si una sesión se pasa
   const cuestionario = useCarga(() => (atletaId ? api.cuestionario(atletaId).catch(() => null) : Promise.resolve(null)), [atletaId]);
@@ -213,7 +260,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       await api.actualizar(tabla, id, cambios);
       if (antes) apilarNuevo({ tipo: 'campo', tabla, id, antes, etiqueta: etiquetaCambio(tabla, cambios, tabla === 'sesion_ejercicios' ? nombreDe(id) : '') });
       // (v0.185) las notas que escribes se recuerdan en este dispositivo, para ofrecértelas después
-      if (tabla === 'sesion_ejercicios' && cambios.notas_coach) setNotasMias((x) => { const n = conNota(x, cambios.notas_coach); try { localStorage.setItem('fbe-editor-notas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
+      if (tabla === 'sesion_ejercicios' && ponerReferencia(ponerTecnica(cambios.notas_coach, null), false)) setNotasMias((x) => { const n = conNota(x, ponerReferencia(ponerTecnica(cambios.notas_coach, null), false)); /* (la frase de la técnica no es una nota suya: no va a sus frecuentes) */ try { localStorage.setItem('fbe-editor-notas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
       setD((x) => parchear(x, tabla, id, cambios));
       setEstado('Guardado');
       if (tabla === 'bloques') alCambiarBloque?.(); // el nombre o el estado salen en el selector de bloques
@@ -371,11 +418,21 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     const contrario = await aplicarPaso(paso, 'Rehecho');
     if (contrario) setPila((x) => apilar(x, contrario));
   }
+  // (4/12/2026, capítulo de sobrecarga progresiva) los ejercicios de cada semana anterior del bloque, de la más reciente a la
+  // más antigua (para avisar de un ejercicio que se cambia con menos de cuatro semanas)
+  const semanasAntesDe = (w) => [...(dRef.current.semanas || [])].filter((x) => (x.numero ?? 0) < (w.numero ?? 0)).sort((a, b) => (b.numero ?? 0) - (a.numero ?? 0))
+    .map((x) => (dRef.current.sesiones[x.id] || []).flatMap((s) => (dRef.current.pautas[s.id] || []).map((p) => p.ejercicio_id).filter(Boolean)));
   // (v0.185) Publicar: antes, lo que parece un despiste (se puede publicar igual)
   function pedirPublicar(w, sesionesW, activar) {
     const avisos = revisarSemana({ sesiones: sesionesW, pautas: dRef.current.pautas, previas, nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])), foco: w.foco,
       evitados: evitadosAtleta.datos || {}, grupos: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, (e.grupos_musculares || []).slice(0, 1)])), nombresGrupo: NOMBRE_GRUPO,
-      anteriores: w.id === semana?.id && !bloque.es_plantilla ? sesionesAnt.flatMap((x) => dRef.current.pautas[x.id] || []) : [] });
+      anteriores: w.id === semana?.id && !bloque.es_plantilla ? sesionesAnt.flatMap((x) => dRef.current.pautas[x.id] || []) : [],
+      ejercicios: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e])), experiencia: cuestAtleta.datos?.experiencia ?? null,
+      atleta: bloque.es_plantilla ? null : String(nombreAtleta || '').trim().split(/\s+/)[0] || null,
+      semanasAntes: bloque.es_plantilla ? [] : semanasAntesDe(w),
+      nivelVolumen: nivelVol, volumenObjetivo: bloque.es_plantilla ? null : volumenObjetivo, focoAnterior: w.id === semana?.id ? anterior?.foco ?? null : null,
+      especiales: bloque.es_plantilla ? null : topesEspeciales(especial.datos || [], w.fecha_inicio || lunesDeGuias(hoyGuias())), objetivos: bloque.es_plantilla ? null : objsAtleta.datos || [],
+      metas: bloque.es_plantilla ? null : objetivosDe(cuestAtleta.datos) });
     if (avisos.length) { setRevisar({ semana: w, avisos, activar }); return; }
     publicar(w, activar);
   }
@@ -524,7 +581,11 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         alCambiarPlan={() => carrera.recargar(true)}
         fuerza={sesiones.filter((x) => x.tipo !== 'cardio' && x.dia_previsto).map((x) => ({ dia: diaDeFecha(x.dia_previsto), nombre: x.nombre,
           pierna: esPiernaPesada((d.pautas[x.id] || []).map((p) => ({ series: p.series, grupos_musculares: ejercicios[p.ejercicio_id]?.grupos_musculares || [] }))) }))} />}
-      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} />}
+      {semana && <VolumenSemana pautas={sesiones.flatMap((s) => d.pautas[s.id] || [])} ejercicios={ejercicios} objetivo={bloque.es_plantilla ? null : volumenObjetivo} nivelVol={nivelVol} sesiones={sesiones} porSesion={d.pautas} deRutina={!atletaId && !!nivelVol} fuerza={perfilFuerza}
+        especializar={atletaId && especial.datos ? { atletaId, nombre: nombreAtleta, lista: especial.datos, lunesSemana: semana.fecha_inicio || null, alCambiar: () => setVersionEsp((v) => v + 1) } : null} />}
+      {/* (4/12/2026, capítulo de periodización, punto 15) un ejercicio que se repite: «Pesado, medio y ligero» y la variante */}
+      {semana && !bloque.es_plantilla && <OndularSemana sesiones={sesiones} porSesion={d.pautas} ejercicios={ejercicios} biblioteca={biblioteca.datos || []}
+        alAplicar={async (cambios) => { for (const c of cambios) await guardar('sesion_ejercicios', c.id, { reps_min: c.reps_min, reps_max: c.reps_max }); }} />}
       {semana && anterior && !bloque.es_plantilla && <CambiosSemana anterior={anterior} cambios={cambiosDeSemana({ actuales: sesiones.flatMap((x) => d.pautas[x.id] || []), previas, anteriores: sesionesAnt.flatMap((x) => d.pautas[x.id] || []), nombres: Object.fromEntries(Object.values(ejercicios).map((e) => [e.id, e.nombre])) })} />}
       {semana && nivel && !bloque.es_plantilla && (
         <p class="peq secundario aviso-nivel"><Icono n="diana" /><span><strong>Nivel {NOMBRE_NIVEL[nivel].toLowerCase()}:</strong> {AYUDA_NIVEL[nivel].charAt(0).toLowerCase() + AYUDA_NIVEL[nivel].slice(1)}.
@@ -532,7 +593,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       )}
 
       {semana && sesiones.map((s, iSesion) => (
-        <EditorSesion key={`${s.id}-${version}`} sesion={s} indice={iSesion} total={sesiones.length} plegado={plegado} plegar={plegar}
+        <EditorSesion key={`${s.id}-${version}`} sesion={s} indice={iSesion} total={sesiones.length} plegado={plegado} plegar={plegar} pedirReferencia={puedeRef.datos != null ? pedirReferencia : null}
           semanas={d.semanas} semanaId={semana.id} reglasDe={reglasDe} aplicarPauta={aplicarPauta} quitarPauta={quitarPauta}
           ordenarPautas={(ids, antes) => ordenar('pautas', s.id, ids, antes)}
           moverSesion={(a) => { const antes = sesiones.map((x) => x.id); ordenar('sesiones', semana.id, reordenar(antes, iSesion, a), antes); }}
@@ -593,7 +654,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
         <Hoja titulo={`Antes de publicar la semana ${revisar.semana.numero}`} alCerrar={() => setRevisar(null)} ancho={560}>
           <p class="peq secundario">Esto me ha parecido un despiste. Si está bien así, publícala igual.</p>
           <ul class="lista-avisos">
-            {revisar.avisos.map((a, k) => <li key={k}><Icono n="alerta" /><span>{a.sesion && <strong>{a.sesion}: </strong>}{a.texto}</span></li>)}
+            {revisar.avisos.map((a, k) => <li key={k}><Icono n="alerta" /><span>{a.sesion && <strong>{a.sesion}: </strong>}{(() => { /* (belleza 7.41, 10.35, 11.37 y 12.28) el ejercicio o el músculo del aviso, en negrita (mismo texto) */ const t = String(a.texto || ''), i = t.indexOf(': '); const g = i > 0 ? Object.keys(NOMBRE_GRUPO).find((k) => NOMBRE_GRUPO[k] === t.slice(0, i)) : null; return i > 0 && i < 60 ? <>{g && COLOR_MUSCULO[g] && <i class="fbA8-p" style={{ background: COLOR_MUSCULO[g] }} />}<b>{t.slice(0, i)}</b>{t.slice(i)}</> : t; })()}</span></li>)}
           </ul>
           <div class="fila-envolver">
             <button class="btn" onClick={() => setRevisar(null)}>Volver al editor</button>
@@ -626,7 +687,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
       )}
       {fbe && d.semanas.some((w) => w.id === fbe.base) && d.semanas.some((w) => w.id === fbe.destino) && (
         <ProgramarFBE d={d} base={d.semanas.find((w) => w.id === fbe.base)} destino={d.semanas.find((w) => w.id === fbe.destino)} ejercicios={ejercicios}
-          atleta={{ id: atletaId, nivel, volumen_objetivo: volumenObjetivo }} fijos={fijos} alCerrar={() => setFbe(null)}
+          atleta={{ id: atletaId, nivel, volumen_objetivo: volumenObjetivo }} nivelVol={nivelVol} fijos={fijos} alCerrar={() => setFbe(null)}
           alAplicar={async (lista, extra = {}) => {
             const w = d.semanas.find((x) => x.id === fbe.destino);
             setFbe(null);
@@ -645,7 +706,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
           aviso(nuevas.length === 1 ? `Semana ${nuevas[0].numero} preparada, en borrador` : `Semanas ${nuevas.map((w) => w.numero).join(', ')} preparadas, en borrador: revísalas y publícalas`);
         }
       }} />}
-      {elegir && <ElegirEjercicio biblioteca={biblioteca} conOrden usos={usosEnBloque(d)} evitados={evitadosAtleta.datos || {}} alCerrar={() => setElegir(null)} alElegir={async (ej) => {
+      {elegir && <ElegirEjercicio biblioteca={biblioteca} conOrden usos={usosEnBloque(d)} evitados={evitadosAtleta.datos || {}}
+        faltan={faltanEnSemana(sesiones.flatMap((x) => d.pautas[x.id] || []).map((p) => ejercicios[p.ejercicio_id]).filter(Boolean))} alCerrar={() => setElegir(null)} alElegir={async (ej) => {
         const { sesionId, pautaId } = elegir;
         setElegir(null);
         const ev = (evitadosAtleta.datos || {})[ej.id];
@@ -810,7 +872,7 @@ function HistorialEjercicio({ atletaId, pauta, nombre, pautadas, alCerrar }) {
               <li key={k}>
                 <span class="historial-fecha"><strong>{x.fecha ? fmtConDia(x.fecha) : 'Sin fecha'}</strong>{x.record && <span class="mini marca-buscador">mejor marca</span>}</span>
                 {v && <span class="mini secundario num">Pautado: {[v.series, v.esfuerzo, v.carga].filter(Boolean).join(' · ')}</span>}
-                <span class="peq num">{x.series.map(textoSerieHecha).join('  ·  ')}</span>
+                <span class="peq num">{x.series.map((s, i) => <Fragment key={i}>{i ? '  ·  ' : ''}<span class="fb6-hs" data-esf={esfDe(s)} style={estiloEsf(esfDe(s))}>{textoSerieHecha(s)}</span></Fragment>)}</span>
                 {x.mejor != null && <span class="mini secundario num">1RM estimado: {num(x.mejor, 1)} kg</span>}
               </li>
             );
@@ -971,9 +1033,10 @@ function CargasSugeridas({ filas, sesiones, semana, anterior, alCerrar, alAplica
 // Nota del coach para un ejercicio: el campo aparece al pedirlo (o si ya hay nota), para no alargar la tabla
 function NotaPauta({ valor, alGuardar, lista = null }) {
   const [abierta, setAbierta] = useState(!!valor);
-  if (!abierta) return <button type="button" class="btn-texto mini nota-pauta" onClick={() => setAbierta(true)}><Icono n="mas" width="14" height="14" /> Nota para el atleta</button>;
+  // (si la nota llega de fuera, por el selector de técnica, se enseña y se pone al día: key)
+  if (!abierta && !valor) return <button type="button" class="btn-texto mini nota-pauta" onClick={() => setAbierta(true)}><Icono n="mas" width="14" height="14" /> Nota para el atleta</button>;
   return (
-    <input class="variante" aria-label="Nota para el atleta" placeholder="Nota para el atleta" list={lista || undefined} defaultValue={valor || ''} autoFocus={!valor}
+    <input class="variante" key={valor || ''} aria-label="Nota para el atleta" placeholder="Nota para el atleta" list={lista || undefined} defaultValue={valor || ''} autoFocus={!valor}
       onChange={(e) => alGuardar(nulo(e.currentTarget.value.trim()))} onBlur={(e) => { if (!e.currentTarget.value.trim()) setAbierta(false); }} />
   );
 }
@@ -1000,27 +1063,32 @@ function CampoTempo({ valor, alGuardar }) {
 }
 
 // Series pautadas por músculo en la semana que se edita, frente al rango objetivo del atleta
-function VolumenSemana({ pautas, ejercicios, objetivo }) {
+// (capítulo de volumen) con atleta, frente al rango de su nivel (lo que le hayas puesto tú manda) y, en los brazos,
+// con las series directas; en una plantilla (sin atleta), frente al rango general de siempre
+function VolumenSemana({ pautas, ejercicios, objetivo, nivelVol = null, sesiones = [], porSesion = {}, especializar = null, deRutina = false, fuerza = false }) {
+  const atleta = !!nivelVol;
+  const pg = atleta ? pautadoPorGrupo(pautas, ejercicios) : null;
   const cuenta = seriesPautadasPorGrupo(pautas, ejercicios);
   const desglose = desglosePautadoPorGrupo(pautas, ejercicios);
   const grupos = GRUPOS.filter(([g]) => cuenta[g]);
   if (!grupos.length) return null;
   return (
     <div class="panel panel-pad pila-s">
-      <span class="peq secundario">Series semanales pautadas por músculo{objetivo ? ' (frente al rango de este atleta)' : ' (frente al rango general, 10–20; antebrazo, aductores y lumbares, 0–20)'}</span>
+      <span class="peq secundario">Series semanales pautadas por músculo{atleta ? ` (frente al rango ${deRutina ? 'del nivel al que va esta rutina' : 'de su nivel'}, ${NOMBRE_NIVEL_VOLUMEN[nivelVol]}${objetivo ? ', y a los que le has puesto tú' : ''}; en bíceps y tríceps cuentan las directas)` : objetivo ? ' (frente al rango de este atleta)' : ' (frente al rango general, 10–20; antebrazo, aductores y lumbares, 0–20)'}</span>
       <div class="vol-chips">
         {grupos.map(([g, n]) => {
-          const r = rangoVolumen(objetivo, g);
-          const est = estadoVolumen(cuenta[g], r);
+          const r = atleta ? rangoVolumenNivel(objetivo, g, nivelVol) : rangoVolumen(objetivo, g);
+          const est = atleta ? estadoMusculo(g, pg[g], r, nivelVol) : estadoVolumen(cuenta[g], r);
+          const brazo = !!atleta && SOLO_DIRECTAS.includes(g);
           return (
-            <span key={g} data-g={g} class={`vol-chip vol-${est}`} title={est === 'bajo' ? 'Por debajo del rango' : est === 'alto' ? 'Por encima del rango' : 'Dentro del rango'}>
-              {n} <strong>{num(cuenta[g])}</strong><span class="mini">{r[0]}–{r[1]}</span>
+            <span key={g} data-g={g} class={`vol-chip vol-${est}`} title={`${est === 'bajo' ? 'Por debajo del rango' : est === 'alto' ? 'Por encima del rango' : 'Dentro del rango'}${brazo ? `: ${num(pg[g]?.directas || 0)} directas y ${num(pg[g]?.indirectas || 0)} que le llegan de otros ejercicios` : ''}`}>
+              {n} <strong>{brazo ? `${num(pg[g]?.directas || 0)} + ${num(pg[g]?.indirectas || 0)}` : num(cuenta[g])}</strong><span class="mini">{r[0]}–{r[1]}</span>
             </span>
           );
         })}
       </div>
       <details class="vol-desglose">
-        <summary class="mini terciario">De dónde sale cada número</summary>
+        <summary class="mini terciario">{/* (belleza 8.31) con su icono */}<Icono n="pregunta" width="14" height="14" style={{ verticalAlign: '-2px', marginRight: 'var(--esp-4)' }} />De dónde sale cada número</summary>
         <ul class="mini">
           {grupos.map(([g, n]) => (
             <li key={g}><strong>{n} {num(cuenta[g])}:</strong> {desglose[g].map((x) => (x.principal ? `${x.nombre} ${num(x.series)}` : `${x.nombre} ${num(x.series)} × ½`)).join(' · ')}</li>
@@ -1028,7 +1096,57 @@ function VolumenSemana({ pautas, ejercicios, objetivo }) {
         </ul>
         <p class="mini terciario">Cada ejercicio cuenta entero en su músculo principal (el primero de sus grupos en la biblioteca) y a medias en los demás. Si uno cuenta donde no debe, cámbiale el principal en Biblioteca.</p>
       </details>
+      {especializar && <EspecializarSemana {...especializar} pautas={pautas} ejercicios={ejercicios} />}
+      <RepartoSemana sesiones={sesiones} pautas={porSesion} ejercicios={ejercicios} />
+      <RepsSemana pautas={pautas} ejercicios={ejercicios} fuerza={fuerza} />
     </div>
+  );
+}
+
+// (capítulo de carga y repeticiones, punto 12) «Por repeticiones»: qué parte de las series de la semana va de 1 a 5, de 6 a
+// 15 y de más de 15, y un aviso si se va claramente de lo habitual para su perfil (decisión E: nunca bloquea)
+function RepsSemana({ pautas, ejercicios, fuerza = false }) {
+  const r = repartoRepeticiones({ pautas, ejercicios });
+  if (!r) return null;
+  const avisos = avisosRepartoReps(r, { fuerza });
+  return (
+    <div class="pila-xs" data-reps-reparto="">
+      <span class="mini terciario"><LeyendaReps texto={textoRepartoReps(r)} /></span>
+      {/* (5/12/2026, belleza 10.27) la misma cuenta en una barra de tres tramos (los colores, en capitulos.css) */}
+      <span class="fb10-reps" aria-hidden="true">{[['bajas', r.pct.bajas], ['medias', r.pct.medias], ['altas', r.pct.altas]].filter(([, p]) => p > 0).map(([k, p]) => <i key={k} data-k={k} style={{ flexGrow: p }} />)}</span>
+      {avisos.map((a) => <p key={a.clave} class="mini"><span class="chip aviso">{a.texto}</span></p>)}
+    </div>
+  );
+}
+
+// (capítulo de distribución y frecuencia) «Cómo queda repartido»: las series directas de cada músculo en cada sesión y las
+// veces por semana que le toca. En ámbar, más de 10 en un día (más de 6, si lo entrena tres días o más). Solo se enseña.
+function RepartoSemana({ sesiones, pautas, ejercicios }) {
+  const fuerza = (sesiones || []).filter((s) => (pautas?.[s.id] || []).length);
+  const reparto = repartoPautado({ sesiones: fuerza, pautas, ejercicios });
+  const filas = tablaReparto(reparto);
+  if (!filas.length || fuerza.length < 2) return null;
+  const resumen = textoReparto(resumenReparto(reparto));
+  return (
+    <details class="vol-desglose rpt-raiz">
+      <summary class="mini terciario fb9-rep"><Icono n="calendario" />Cómo queda repartido{resumen ? <>: <ConCifras texto={`${resumen.charAt(0).toLowerCase()}${resumen.slice(1)}`} /></> : ''}</summary>
+      <div class="rev-tabla-env" tabIndex={0} role="region" aria-label="Cómo queda repartido: series de cada músculo en cada sesión">
+        <table class="rev-tabla rpt-tabla">
+          <caption class="sr">Series directas de cada músculo en cada sesión</caption>
+          <thead><tr><th scope="col">Músculo</th>{reparto.sesiones.map((s, i) => <th scope="col" key={s.id} class="num" title={s.nombre}>{s.nombre || `Sesión ${i + 1}`}</th>)}<th scope="col" class="num">Veces</th></tr></thead>
+          <tbody>
+            {filas.map((f) => (
+              <tr key={f.grupo} data-g={f.grupo} style={COLOR_MUSCULO[f.grupo] ? { '--g': COLOR_MUSCULO[f.grupo] } : undefined}>
+                <th scope="row" class="fb9-g">{f.nombre}</th>
+                {f.celdas.map((c) => <td key={c.sesionId} class={`num${c.pasa ? ' rpt-pasa' : ''}`}>{c.n ? num(c.n) : <span class="terciario" aria-hidden="true">·</span>}{c.pasa && <span class="sr"> (muchas para un día)</span>}</td>)}
+                <td class="num">{f.veces}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mini terciario">Series directas de cada músculo en cada sesión (las de su músculo principal). En ámbar, más de 10 en un día; más de 6, si lo entrena tres días o más.</p>
+    </details>
   );
 }
 
@@ -1116,8 +1234,11 @@ function Pasos({ paso, menos, mas, alCambiar, decimales = 2, children }) {
   );
 }
 
-function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5 }) {
+function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5, ejercicio = null }) {
   const d = pauta.series_detalle;
+  // (4/12/2026, capítulo de esfuerzo) «Esfuerzo en escalera»: el RPE de cada serie, según el tipo de ejercicio
+  const esc = escaleraDe(ejercicio, d.length);
+  const escLimite = escaleraDe(ejercicio, d.length, { limite: true });
   const [rev, setRev] = useState(0); // al igualar las series, las casillas se vuelven a pintar
   // Lo último escrito, aunque aún no haya vuelto de guardarse (dos cambios seguidos no se pisan)
   const ultimo = useRef(d);
@@ -1134,6 +1255,7 @@ function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5 }) {
     if (v != null && Number.isNaN(v)) return;
     guardar(ultimo.current.map((x, k) => (k === i ? { ...x, [campo]: v } : x)));
   };
+  const ponerEsfuerzo = async (lista) => { await guardar(ultimo.current.map((x, k) => ({ ...x, rpe: lista[k] ?? x.rpe ?? null }))); setRev((v) => v + 1); };
   const hecha = Object.fromEntries(hechas.map((x) => [x.numero, x]));
   return (
     <div class="detalle-series" role="group" aria-label="Series una a una">
@@ -1148,7 +1270,7 @@ function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5 }) {
           <Pasos paso={salto} menos={`Menos kilos en la serie ${i + 1}`} mas={`Más kilos en la serie ${i + 1}`} alCambiar={(v) => cambiar(i, 'kg', String(v))}>
             <input class="n" data-celda="kg" enterKeyHint="next" inputMode="decimal" aria-label={`Kilos de la serie ${i + 1}`} defaultValue={x.kg == null ? '' : num(x.kg, 2)} onChange={(e) => cambiar(i, 'kg', e.currentTarget.value)} />
           </Pasos>
-          <input class="n" data-celda="rpe" enterKeyHint="next" inputMode="decimal" aria-label={`RPE de la serie ${i + 1}`} defaultValue={x.rpe == null ? '' : num(x.rpe, 1)} onChange={(e) => cambiar(i, 'rpe', e.currentTarget.value)} />
+          <input class="n" data-celda="rpe" data-esf={x.rpe == null ? undefined : Math.floor(Number(x.rpe))} style={estiloEsf(x.rpe)} enterKeyHint="next" inputMode="decimal" aria-label={`RPE de la serie ${i + 1}`} defaultValue={x.rpe == null ? '' : num(x.rpe, 1)} onChange={(e) => cambiar(i, 'rpe', e.currentTarget.value)} />
           <button class="btn btn-icono plano" aria-label={`Quitar la serie ${i + 1}`} disabled={d.length <= 1} onClick={() => guardar(ultimo.current.filter((_, k) => k !== i))}><Icono n="cerrar" /></button>
           {hecha[i + 1] && <span class="mini hecho-semana detalle-hecha">Hecho: {textoSerieHecha(hecha[i + 1])}</span>}
         </div>
@@ -1156,10 +1278,16 @@ function DetalleSeries({ pauta, hechas = [], alGuardar, salto = () => 2.5 }) {
       <div class="fila-envolver detalle-acciones">
         <button class="btn-texto mini" disabled={d.length >= 20} onClick={() => guardar([...ultimo.current, { ...ultimo.current[ultimo.current.length - 1] }])}><Icono n="mas" /> Serie</button>
         {d.length > 1 && <button class="btn-texto mini" title="Las demás series quedan con las repeticiones, los kilos y el RPE de la primera" onClick={async () => { await guardar(igualarSeries(ultimo.current)); setRev((v) => v + 1); }}><Icono n="copiar" /> Copiar la serie 1 a las demás</button>}
+        {esc && <button class="btn-texto mini" data-escalera="" title="Pone el RPE de cada serie: las primeras con más margen y la última, la más exigente" onClick={() => ponerEsfuerzo(esc)}><svg class="fb6-peldanos" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h5v-5h5v-5h5V5h3" /></svg> Esfuerzo en escalera ({textoEscalera(esc)})</button>}
+        {esc && escLimite && textoEscalera(escLimite) !== textoEscalera(esc) && <button class="btn-texto mini" data-escalera="limite" title="Igual, con la última serie al límite" onClick={() => ponerEsfuerzo(escLimite)}>Con la última a 10 ({textoEscalera(escLimite)})</button>}
       </div>
     </div>
   );
 }
+
+// (5/12/2026, belleza 6.21 y 6.48) el esfuerzo entero de una serie hecha (RPE o 10 − RIR), para su color; sin él, nada
+const esfDe = (h) => { const r = h?.rpe != null ? Number(h.rpe) : h?.rir != null ? 10 - Number(h.rir) : null; return r != null && Number.isFinite(r) && r >= 5 ? Math.min(10, Math.floor(r)) : undefined; };
+const esfDeHecha = (hechas = [], n) => esfDe((hechas || []).find((h) => Number(h.numero) === Number(n)));
 
 // «25×10 @8», «12 reps @7» (sin kilos) o «25×10» (sin RPE)
 // (v0.181) siempre con unidades: «60 kg × 8 reps @8»
@@ -1185,7 +1313,7 @@ function TablaSemanaAnterior({ previa, pauta, numero, nombre, aplicar = null }) 
             <tr key={x.n}>
               <th scope="row">{x.n}</th>
               <td class="secundario">{x.pautado || '–'}</td>
-              <td class="hizo">{x.hizo || 'sin hacer'}</td>
+              <td class="hizo fb6-hizo" data-esf={esfDeHecha(previa.hechas, x.n)} style={estiloEsf(esfDeHecha(previa.hechas, x.n))}>{x.hizo || 'sin hacer'}</td>
               <td class={x.cambia ? 'cambia' : ''}>{x.propuesta || '–'}</td>
             </tr>
           ))}
@@ -1196,7 +1324,7 @@ function TablaSemanaAnterior({ previa, pauta, numero, nombre, aplicar = null }) 
   );
 }
 
-function EditorSesion({ sesion, pautas, series, ejercicios, guardar, guardarDetalle, estructura, elegir, borrar, corregirVariante, nivel = null, ultimas = {}, previas = {}, numeroSemana = null, notasAtleta = {}, evitados = {}, fbe = null, conCarrera = false, zonasCarrera = null,
+function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercicios, guardar, guardarDetalle, estructura, elegir, borrar, corregirVariante, nivel = null, ultimas = {}, previas = {}, numeroSemana = null, notasAtleta = {}, evitados = {}, fbe = null, conCarrera = false, zonasCarrera = null,
   indice = 0, total = 1, plegado = new Set(), plegar = () => {}, semanas = [], semanaId = null, reglasDe = () => undefined, aplicarPauta = null, quitarPauta = null, ordenarPautas = null, moverSesion = null, copiarSesion = null, duplicarPauta = null,
   sesionesSemana = [], haySiguientes = false, conHistorial = false, minutosSesion = null, notasLista = null, menuSesion = null, masEjercicio = null,
   previaSesion = null, numeroAnterior = null, comentarios = {}, privadas = null, guardarPrivada = null, rms = {}, sinGuardar = [] }) {
@@ -1329,6 +1457,17 @@ function EditorSesion({ sesion, pautas, series, ejercicios, guardar, guardarDeta
                       </select>
                     )}
                     <AvisoVariante pauta={p} ejercicio={ejercicios[p.ejercicio_id]} lista={lista} corregir={corregirVariante} />
+                    {/* (3/12/2026, capítulo de técnicas avanzadas) la técnica de la última serie, elegida: escribe la nota que la sesión ya sabe leer */}
+                    <select class="equivalentes fb12-sel" data-con={tecnicaDeNota(p.notas_coach) ? '' : undefined} data-tecnica aria-label={`Técnica en la última serie de ${ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}`} value={tecnicaDeNota(p.notas_coach)?.id || ''}
+                      onChange={(e) => guardar('sesion_ejercicios', p.id, { notas_coach: ponerTecnica(p.notas_coach, e.currentTarget.value || null) })}>
+                      <option value="">Sin técnica en la última serie</option>
+                      {TECNICAS.filter((t) => t.ultima).map((t) => <option key={t.id} value={t.id}>Última serie: {t.nombre.toLocaleLowerCase('es')}</option>)}
+                    </select>
+                    {pedirReferencia && valeParaReferencia(ejercicios[p.ejercicio_id]) && (
+                      // (en su propia línea: con «mini» en el botón, la regla que estira los «.mini» de esta celda lo sacaba de la tabla en pantalla ancha)
+                      <div class="mini"><button type="button" class="btn-texto fb6-pedir" data-pedir-referencia="" aria-pressed={pideReferencia(p.notas_coach) ? 'true' : 'false'} title="En la última serie de este ejercicio, hasta el límite: sirve para saber cuánto le sobra de verdad. Lo ve en su sesión y el resultado te llega a la revisión"
+                        onClick={() => pedirReferencia(p)}><Icono n="diana" /> {pideReferencia(p.notas_coach) ? BOTON_QUITAR_REFERENCIA : BOTON_PEDIR_REFERENCIA}</button></div>
+                    )}
                     <NotaPauta valor={p.notas_coach} lista={notasLista} alGuardar={(v) => guardar('sesion_ejercicios', p.id, { notas_coach: v })} />
                     {guardarPrivada && p.ejercicio_id && <label class="nota-solo-coach" title="Solo la ves tú. Va con el ejercicio: sale en todas las semanas en las que este atleta lo tenga">
                       <Icono n="candado" /><span class="sr">Nota solo para ti sobre {ejercicios[p.ejercicio_id]?.nombre || 'este ejercicio'}</span>
@@ -1338,9 +1477,12 @@ function EditorSesion({ sesion, pautas, series, ejercicios, guardar, guardarDeta
                     {(() => {
                       // (v0.186) en los básicos, qué parte de su mejor 1RM estimado son los kilos pautados
                       const r = (ejercicios[p.ejercicio_id]?.tipo || []).includes('basico') ? pctDeRm(kilosDe(p), rms[p.ejercicio_id]) : null;
-                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg)</span></div> : null;
+                      // (capítulo de carga y repeticiones, punto 13) y, si lleva RPE, las repeticiones que le corresponden y si no cuadra
+                      const lc = r ? lecturaCarga(cargaDePauta(p) || {}, rms[p.ejercicio_id]) : null;
+                      return r ? <div class="mini pct-rm num" title="Su mejor 1RM estimado sale de todo su historial (kilos, repeticiones y esfuerzo de cada serie)"><span class="terciario">{num(kilosDe(p), 2)} kg son el </span><strong>{r.pct} %</strong><span class="terciario"> de su mejor 1RM estimado ({num(r.mejor, 1)} kg).</span><span class="fb6-pct" aria-hidden="true" style={{ '--p': `${Math.max(0, Math.min(100, r.pct))}%` }} />{lc && <span class="terciario" data-reps-rpe=""> {(() => { /* (belleza 10.30) la cifra de repeticiones, en negrita (mismo texto) */ const t = lc.texto, c = ' ' + lc.reps + ' ', i = t.lastIndexOf(c); return i < 0 ? t : <>{t.slice(0, i + 1)}<b>{lc.reps}</b>{t.slice(i + c.length - 1)}</>; })()}</span>}
+                        {lc?.noCuadra && <span class="chip aviso fb6-nocuadra" data-no-cuadra=""><Icono n="alerta" />{lc.noCuadra}</span>}</div> : null;
                     })()}
-                    {tieneDetalle(p) && <DetalleSeries pauta={p} hechas={series[p.id] || []} alGuardar={(d) => guardarDetalle(p.id, d)} salto={saltoDePauta(p)} />}
+                    {tieneDetalle(p) && <DetalleSeries pauta={p} hechas={series[p.id] || []} alGuardar={(d) => guardarDetalle(p.id, d)} salto={saltoDePauta(p)} ejercicio={ejercicios[p.ejercicio_id] || null} />}
                     {evitados[p.ejercicio_id] && <div class="mini aviso-evitado" role="note"><Icono n="alerta" /><span>Prefiere evitarlo: {textoMotivo(evitados[p.ejercicio_id]).toLowerCase()}. Es solo un aviso.</span></div>}
                     {notasAtleta[p.ejercicio_id] && <div class="mini nota-atleta-coach" title="Su nota fijada en este ejercicio (la escribe el atleta en su sesión)"><Icono n="chincheta" /><span><span class="terciario">Su nota: </span>{notasAtleta[p.ejercicio_id].texto}</span></div>}
                     {previas[p.id]?.hechas.length > 0 && <TablaSemanaAnterior previa={previas[p.id]} pauta={p} numero={numeroSemana} nombre={ejercicios[p.ejercicio_id]?.nombre || 'Ejercicio'} aplicar={aplicarPauta ? (c, etiqueta) => aplicarPauta(p.id, c, etiqueta) : null} />}
@@ -1442,6 +1584,8 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
   const [rir, setRir] = useState(0);
   const [reps, setReps] = useState(0);
   const [descarga, setDescarga] = useState(false);
+  // (4/12/2026, capítulo de periodización, punto 10) el bloque de un toque: una progresión del capítulo (o a mano, como siempre)
+  const [tipo, setTipo] = useState(null);
   const opciones = { kg: modoKg === 'fijo' ? kgFijo : modoKg, rpe, rir, reps };
   // Cómo quedaría, semana a semana, un ejercicio con kg y uno con RPE (o RIR)
   const ejemplo = (p, texto) => {
@@ -1449,47 +1593,66 @@ function Duplicar({ semana, pautas = [], ejercicios = {}, fijos = new Set(), alC
     const nombre = ejercicios[p.ejercicio_id]?.nombre || 'Ejercicio';
     const pasos = [];
     let x = p;
-    for (let i = 1; i <= n; i++) { x = progresarPauta(x, opciones, { nombre, descarga: descarga && i === n }); pasos.push(texto(x)); }
+    for (let i = 1; i <= n; i++) { x = tipo ? pautaSiguiente(x, { tipo, paso: i, ejercicio: ejercicios[p.ejercicio_id] || {}, descarga: descarga && i === n }) : progresarPauta(x, opciones, { nombre, descarga: descarga && i === n }); pasos.push(texto(x)); }
     return <li key={p.id}><strong>{nombre}</strong>: {texto(p)} → {pasos.join(' → ')}{descarga ? ' (descarga)' : ''}</li>;
   };
   const kgTxt = (x) => `${num(x.carga_sugerida_kg, 2)} kg${x.rpe_objetivo != null ? ` @${num(x.rpe_objetivo)}` : x.rir_objetivo != null ? ` RIR ${num(x.rir_objetivo)}` : ''}`;
   const esfTxt = (x) => (x.rpe_objetivo != null ? `RPE ${num(x.rpe_objetivo)}` : `RIR ${num(x.rir_objetivo)}`);
   const conEsfuerzo = conRpe.find((p) => p.carga_sugerida_kg == null) || conRpe[0] || conRir.find((p) => p.carga_sugerida_kg == null) || conRir[0];
+  // con una progresión: series, repeticiones y kilos de cada semana
+  const repsTxt = (x) => (x.reps_min != null && x.reps_max != null && x.reps_min !== x.reps_max ? `${x.reps_min}-${x.reps_max}` : `${x.reps_max ?? x.reps_min ?? '–'}`);
+  const tipoTxt = (x) => `${x.series ?? '–'} × ${repsTxt(x)}${x.carga_sugerida_kg != null ? ` × ${num(x.carga_sugerida_kg, 2)} kg` : ''}${x.rpe_objetivo != null ? ` @${num(x.rpe_objetivo)}` : x.rir_objetivo != null ? ` RIR ${num(x.rir_objetivo)}` : ''}`;
+  const delTipo = tipo ? (pautas.find((p) => !fijos.has(p.ejercicio_id) && (tipo !== 'serie' || !(ejercicios[p.ejercicio_id]?.tipo || []).includes('basico')) && p.carga_sugerida_kg != null) || pautas.find((p) => !fijos.has(p.ejercicio_id))) : null;
+  const chip = (x) => <button key={x.id} type="button" aria-pressed={tipo === x.id ? 'true' : 'false'} title={x.que} onClick={() => setTipo(tipo === x.id ? null : x.id)} data-progresion={x.id}>{x.nombre}</button>;
   return (
     <Hoja titulo={`Preparar desde la semana ${semana.numero}`} alCerrar={alCerrar}>
       <p class="secundario">Crea las semanas siguientes en borrador, cada una a partir de la anterior con estos cambios. Rellena las semanas vacías que vienen detrás (una que ya sea de descarga se prepara como descarga); si la siguiente ya tiene sesiones, se añaden al final del bloque.</p>
+      <div class="campo" data-bloque-toque="">
+        <span class="etq">Progresión</span>
+        <div class="selector-chips" role="group" aria-label="Progresión">
+          <button type="button" aria-pressed={!tipo ? 'true' : 'false'} onClick={() => setTipo(null)}>A mano</button>
+          {PROGRESIONES.filter((x) => !x.avanzados).map(chip)}
+        </div>
+        <span class="peq terciario">{ROTULO_AVANZADOS}</span>
+        <div class="selector-chips" role="group" aria-label={ROTULO_AVANZADOS}>{PROGRESIONES.filter((x) => x.avanzados).map(chip)}</div>
+        {tipo && <span class="ayuda">{progresionDe(tipo)?.que}</span>}
+      </div>
       <div class="campo"><span class="etq">Cuántas semanas</span><Segmentos etiqueta="Cuántas semanas" valor={n} alCambiar={(v) => v && setN(v)} opciones={[[1, '1'], [2, '2'], [3, '3 (el mes)'], [4, '4']]} /></div>
-      {conKg.length > 0 && (
+      {!tipo && conKg.length > 0 && (
         <div class="campo"><span class="etq">Kilos ({cuantos(conKg.length)} con carga)</span>
           <Segmentos etiqueta="Kilos" valor={modoKg} alCambiar={(v) => v && setModoKg(v)} opciones={[['salto', 'Un salto por semana', '2,5 kg en barra, 2 kg en mancuernas, 2,5 o 5 kg en máquinas'], ['igual', 'Igual'], ['fijo', 'Otra cantidad']]} />
           {modoKg === 'fijo' && <Paso id="dup-kg" valor={kgFijo} paso={0.5} min={-20} max={20} dec={2} etiqueta="kilos a sumar cada semana" alCambiar={(v) => setKgFijo(v ?? 0)} />}
           <span class="ayuda">{modoKg === 'salto' ? 'El salto de cada ejercicio: 2,5 kg en barra, 2 kg en mancuernas, 2,5 o 5 kg en máquinas y poleas. Su RPE o RIR se queda igual.' : modoKg === 'fijo' ? 'Los mismos kilos en todos, cada semana. Su RPE o RIR se queda igual.' : 'Los kilos se quedan como están.'}</span></div>
       )}
-      {conRpe.length > 0 && (
+      {!tipo && conRpe.length > 0 && (
         <div class="campo"><span class="etq">RPE objetivo ({cuantos(conRpe.length)} a RPE)</span>
           <Segmentos etiqueta="RPE objetivo" valor={rpe} alCambiar={(v) => setRpe(v ?? 0)} opciones={[[0, 'Igual'], [0.5, '+0,5 por semana'], [1, '+1 por semana']]} />
           <span class="ayuda">Nunca pasa de 10.</span></div>
       )}
-      {conRir.length > 0 && (
+      {!tipo && conRir.length > 0 && (
         <div class="campo"><span class="etq">RIR objetivo ({cuantos(conRir.length)} a RIR)</span>
           <Segmentos etiqueta="RIR" valor={rir} alCambiar={(v) => setRir(v ?? 0)} opciones={[[-1, '−1 (más duro)'], [0, 'Igual'], [1, '+1 (más suave)']]} /></div>
       )}
-      <div class="campo"><span class="etq">Repeticiones</span><Segmentos etiqueta="Repeticiones" valor={reps} alCambiar={(v) => setReps(v ?? 0)} opciones={[[-2, '−2'], [-1, '−1'], [0, 'Igual'], [1, '+1'], [2, '+2']]} /></div>
+      {!tipo && <div class="campo"><span class="etq">Repeticiones</span><Segmentos etiqueta="Repeticiones" valor={reps} alCambiar={(v) => setReps(v ?? 0)} opciones={[[-2, '−2'], [-1, '−1'], [0, 'Igual'], [1, '+1'], [2, '+2']]} /></div>}
       <label class="casilla"><input type="checkbox" checked={descarga} onChange={(e) => setDescarga(e.currentTarget.checked)} />
-        <span>{n === 1 ? 'Que sea de descarga' : `La última (la ${n}.ª), de descarga`}<br /><span class="peq terciario">Sobre la semana anterior: un 10 % menos de kilos, una serie menos por ejercicio, RPE objetivo 1 punto menos y RIR 1 más. Las repeticiones, igual.</span></span></label>
-      {(conKg.length > 0 || conEsfuerzo) && (
+        <span>{tipo ? CASILLA_DESCARGA : n === 1 ? 'Que sea de descarga' : `La última (la ${n}.ª), de descarga`}<br /><span class="peq terciario">Sobre la semana anterior: un 10 % menos de kilos, una serie menos por ejercicio, RPE objetivo 1 punto menos y RIR 1 más. Las repeticiones, igual.</span></span></label>
+      {/* (5/12/2026, belleza 13.23) las semanas que salen, como línea de tramos (la de descarga, en verde) */}
+      {n > 1 && <i class="fbB13-tira fbB13-prep" aria-hidden="true">{Array.from({ length: n }, (_, i) => <b key={i} data-e="h" data-d={descarga && i === n - 1 ? '' : undefined} />)}</i>}
+      {(conKg.length > 0 || conEsfuerzo || delTipo) && (
         <div class="pila-xs">
           <span class="peq">Así quedaría</span>
-          <ul class="lista-ejemplo peq secundario">{ejemplo(conKg[0], kgTxt)}{conEsfuerzo && conEsfuerzo !== conKg[0] && ejemplo(conEsfuerzo, esfTxt)}</ul>
+          <ul class="lista-ejemplo peq secundario">{tipo ? ejemplo(delTipo, tipoTxt) : <>{ejemplo(conKg[0], kgTxt)}{conEsfuerzo && conEsfuerzo !== conKg[0] && ejemplo(conEsfuerzo, esfTxt)}</>}</ul>
         </div>
       )}
       {nFijos > 0 && <p class="mini terciario"><Icono n="candado" width="14" height="14" /> {nFijos === 1 ? '1 ejercicio con candado pasa' : `${nFijos} ejercicios con candado pasan`} tal cual, sin estos cambios.</p>}
-      <button class="btn btn-primario btn-grande" onClick={() => alHacer({ n, ...opciones, descargaUltima: descarga })}><Icono n="duplicar" /> {n === 1 ? 'Preparar la semana siguiente' : `Preparar ${n} semanas`}</button>
+      <button class="btn btn-primario btn-grande" onClick={() => alHacer({ n, ...(tipo ? { ...(OPCIONES_DE[tipo] || {}), tipo } : opciones), descargaUltima: descarga })}><Icono n="duplicar" /> {n === 1 ? 'Preparar la semana siguiente' : `Preparar ${n} semanas`}</button>
     </Hoja>
   );
 }
 
-export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {}, varios = false, alElegirVarios = null, conOrden = false, usos = {} }) {
+// (3/12/2026, capítulo de selección) faltan: los movimientos básicos que no tiene la semana; sin buscar ni filtrar, los de
+// ese movimiento salen arriba, con «Te falta un…». Cada ejercicio dice su movimiento.
+export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {}, varios = false, alElegirVarios = null, conOrden = false, usos = {}, faltan = [] }) {
   const { api, aviso } = useApp();
   const [marcados, setMarcados] = useState([]); // (v0.184) varios de una vez: los marcados, en el orden en que se marcan
   const [q, setQ] = useState('');
@@ -1503,7 +1666,9 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
     .filter((e) => !q || normal(e.nombre).includes(normal(q)));
   const ordenada = conOrden ? ordenBuscador(filtrada, { recientes, usos }) : filtrada.map((e) => ({ ejercicio: e, marca: null }));
   const marcaDe = Object.fromEntries(ordenada.map((x) => [x.ejercicio.id, x.marca]));
-  const lista = ordenada.map((x) => x.ejercicio);
+  const falta = !q.trim() && !grupo ? (faltan || []).filter(Boolean) : [];
+  const puesto = (e) => { const i = falta.indexOf(movimientoDe(e)); return i < 0 ? falta.length : i; };
+  const lista = ordenada.map((x, i) => ({ e: x.ejercicio, i, p: puesto(x.ejercicio) })).sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.e);
   return (
     <Hoja titulo="Elegir ejercicio" alCerrar={alCerrar} ancho={640}>
       <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" aria-label="Buscar ejercicio" placeholder="Buscar en tu biblioteca" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></div>
@@ -1511,6 +1676,7 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
         <button aria-pressed={!grupo ? 'true' : 'false'} onClick={() => setGrupo(null)}>Todos</button>
         {GRUPOS.map(([g, n]) => <button key={g} aria-pressed={grupo === g ? 'true' : 'false'} onClick={() => setGrupo(g)}>{n}</button>)}
       </div>
+      {falta.length > 0 && <p class="peq secundario">{falta.map(textoTeFalta).join('. ')}.</p>}
       {biblioteca.cargando ? <Cargando /> : (
         <div class="lista-elegir">
           {lista.slice(0, 80).map((e) => (
@@ -1519,7 +1685,7 @@ export function ElegirEjercicio({ biblioteca, alCerrar, alElegir, evitados = {},
               onChange={() => setMarcados((m) => (m.some((x) => x.id === e.id) ? m.filter((x) => x.id !== e.id) : m.length >= 20 ? m : [...m, e]))} />}
             <button data-g={(e.grupos_musculares || [])[0] || undefined} onClick={() => { recordar([e]); alElegir(e); }}>
               <span style="font-weight:600">{e.nombre}{marcaDe[e.id] && <span class="mini marca-buscador">{marcaDe[e.id] === 'reciente' ? 'reciente' : 'en este bloque'}</span>}</span>
-              <span class="mini terciario">{(e.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ') || 'Sin grupo'}{(e.tipo || []).includes('basico') ? '; básico' : ''}{e.rango_reps ? `; ${e.rango_reps.toLowerCase()}` : ''}{e.video_url ? '; con vídeo' : ''}</span>
+              <span class="mini terciario">{(e.grupos_musculares || []).map((g) => NOMBRE_GRUPO[g]).join(', ') || 'Sin grupo'}{movimientoDe(e) ? `; ${nombreMovimiento(movimientoDe(e))}` : ''}{(e.tipo || []).includes('basico') ? '; básico' : ''}{e.rango_reps ? `; ${e.rango_reps.toLowerCase()}` : ''}{e.video_url ? '; con vídeo' : ''}</span>
               {evitados[e.id] && <span class="mini aviso-evitado"><Icono n="alerta" />Lo prefiere evitar ({textoMotivo(evitados[e.id]).toLowerCase()})</span>}
             </button>
             </div>

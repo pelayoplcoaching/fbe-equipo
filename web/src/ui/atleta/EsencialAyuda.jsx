@@ -17,6 +17,16 @@ import { nombreDias, diasDeSemana } from '../../logica/esencial-dias.js';
 import { revisionDe, explicar, enClaro, resumenEnClaro, COMO_HA_IDO, respuestaComoHaIdo, loDeHoy, pesoEnContexto } from '../../logica/esencial-porque.js';
 import { CATEGORIAS, MOTIVOS_BAJA, enTema, leccionMomento, respuestas, buscarRespuestas, PALABRAS, DUDAS_EJERCICIO, necesitasPara, DUDAS_PANTALLA, AVISO_ABRE, caminoDe, PLAN_EXPLICADO, LECCIONES_MOMENTO, momentoDe, encendido, checkinResponde, conDirecto, necesitasALaVista, contarUso } from '../../logica/esencial-respuestas.js';
 import { hitoDe } from '../../logica/esencial-cerca.js';
+import { progresionesDeSemana, destinoEntre, claveAhoraNo, ahoraNoVigente } from '../../logica/progresiones.js';
+import { atascosDeSemana, textoAtasco, alternativaAtasco, claveAtascoNo } from '../../logica/seleccion.js';
+import { pasosDeSemana, claveVale, enLento, TITULO_PASO, BOTONES_PASO, NOTA_LENTO } from '../../logica/arbol.js';
+import { TITULO_LUCES, ORDEN_LUCES, NOMBRE_LUZ } from '../../logica/luces.js';
+import { BOTONES_VOLUMEN, BOTONES_TECNICA, DICHO_DEJAR, DICHO_SABE, claveMenos, claveTecnica, dejarComoEsta } from '../../logica/arbol-volumen.js';
+import { cargaDe } from '../../logica/zonas-ejercicio.js';
+import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
+// (5/12/2026, belleza 4.44) las figuras de los dos ejercicios del siguiente paso
+import { imagenEjercicio } from '../../logica/imagenes.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): «¿Qué necesitas?», Respuestas, «Tu plan, explicado» y «Tu suscripción»
@@ -26,6 +36,8 @@ import { conNutricion } from '../../logica/nivel.js';
 import { planVigente } from '../../logica/nutricion.js';
 import { necesitasComida, respuestasComida, checkinComida } from '../../logica/esencial-comida.js';
 
+// (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»
+const HojaTemporada = perezoso(() => import('./EsencialPeriodo.jsx'), 'HojaTemporada', { mientras: null });
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
 const ComidaRevision = perezoso(() => import('./EsencialComidaMas.jsx'), 'ComidaRevision', { mientras: null });
@@ -336,8 +348,10 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
               <span class="mini terciario">Semana del {fechaLarga(r.inicio).replace(/^lunes /, '')}</span>
               <h3 class="ayu-rev-t">{v.titulo}</h3>
               {v.hiciste && r.tipo !== 'primera' && <p class="peq secundario">La semana pasada: {v.hiciste.charAt(0).toLowerCase()}{v.hiciste.slice(1)}</p>}
+              {v.limite && <p class="peq secundario" data-rev-limite>{v.limite}</p>}
             </header>
             {r.tipo === 'primera' && <p class="peq">Es tu primera semana con esta rutina, así que no hay semana anterior con la que comparar. Los kilos que veas puestos salen de lo último que hiciste en ese ejercicio; donde no haya, busca tu peso como el primer día. La semana que viene, aquí tendrás qué cambia y por qué.</p>}
+            {r.luces && <Luces r={r.luces} />}
             {momento && <aside class="ayu-momento"><strong class="peq">{momento[0]}</strong><span class="peq">{momento[1]}</span></aside>}
             {GRUPOS.map(([g, titulo, icono]) => v[g].length > 0 && (
               <section key={g} class="ayu-grupo" data-g={g} aria-label={g === 'otras' ? tituloOtras(r) : titulo}>
@@ -353,6 +367,8 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
                 </ul>
               </section>
             ))}
+            {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <SiguientePaso filas={r.porque || []} />}
+            {r.tipo !== 'primera' && (!(r.anteriores || []).length || r.anteriores[0].id === r.id) && <Atascos filas={r.porque || []} inicio={r.inicio || ''} />}
             <aside class="ayu-foco" aria-label="Una sola cosa en la que fijarte">
               <span class="ayu-foco-i"><Icono n="diana" width="18" height="18" /></span>
               <span class="pila-xs"><strong class="peq">Esta semana, una sola cosa</strong><span class="peq">{v.foco}</span></span>
@@ -375,6 +391,232 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
         {!v && conNutricion(atleta) && !d.cargando && <ComidaRevision />}
       </div>
     </Hoja>
+  );
+}
+
+// ---------- (3/12/2026, motor 4) «Tu siguiente paso»: lo que ya pide un ejercicio más difícil (o uno más fácil) ----------
+// Lo propone con lo que hizo la semana (logica/progresiones.js): «Cambiar» lo deja cambiado para siempre si el destino es
+// una de sus alternativas (como «Cambiar un ejercicio»); si no, puede probarlo en la sesión con «Cambiar». «Ahora no» lo
+// calla cuatro semanas en este móvil. La app nunca lo cambia sola.
+function SiguientePaso({ filas = [] }) {
+  const { api, atleta, aviso } = useApp();
+  const hoy = hoyISO();
+  const [callados, setCallados] = useState({});
+  const [hechos, setHechos] = useState({});
+  const [ocupado, una] = useUnaVez();
+  const todas = progresionesDeSemana(filas).filter((p) => !callados[p.ejercicio_id + p.clave] && !ahoraNoVigente(leer(claveAhoraNo(atleta.id, p.ejercicio_id, p.clave)), hoy));
+  const ids = todas.map((p) => p.ejercicio_id).join();
+  const alts = useCarga(async () => {
+    if (!todas.length) return {};
+    const ejs = await api.ejerciciosPorIds(todas.map((p) => p.ejercicio_id)).catch(() => []);
+    const altIds = [...new Set((ejs || []).flatMap((e) => e.alternativas || []))];
+    const lista = altIds.length ? await api.ejerciciosPorIds(altIds).catch(() => []) : [];
+    const porId = Object.fromEntries((lista || []).map((x) => [x.id, x]));
+    return Object.fromEntries((ejs || []).map((e) => [e.id, (e.alternativas || []).map((id) => porId[id]).filter(Boolean)]));
+  }, [ids]);
+  if (!todas.length) return null;
+  const callar = (p) => { guardar(claveAhoraNo(atleta.id, p.ejercicio_id, p.clave), hoy); setCallados((x) => ({ ...x, [p.ejercicio_id + p.clave]: true })); };
+  const cambiar = (p, alt) => una(async () => {
+    try {
+      await api.esencialAlternativa(p.ejercicio_id, alt.id);
+      setHechos((x) => ({ ...x, [p.ejercicio_id + p.clave]: alt.nombre }));
+      aviso(`Hecho: tus próximas sesiones ya vienen con ${alt.nombre.toLowerCase()}`, 'ok');
+    } catch (e) { aviso(e.message, 'error'); }
+  });
+  return (
+    <section class="ayu-grupo fb7-paso" data-g="sube" aria-label="Tu siguiente paso">
+      <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="sube"><Icono n="arriba" width="18" height="18" /></span>Tu siguiente paso</h4>
+      <ul class="ayu-filas">
+        {todas.map((p) => {
+          const k = p.ejercicio_id + p.clave;
+          const alt = destinoEntre(p, alts.datos?.[p.ejercicio_id] || []);
+          return (
+            <li key={k} class="ayu-fila ayu-paso-fila">
+              <span class="ayu-fila-n">{p.nombre}</span>
+              {/* (belleza 4.44) el de ahora y el siguiente, con sus figuras y una flecha */}
+              {alt && !hechos[k] && (
+                <span class="fb4-paso-de-a" aria-hidden="true">
+                  <span class="fb4-paso-ej">{hayImagen(imagenEjercicio({ id: p.ejercicio_id, nombre: p.nombre })) ? <Imagen id={imagenEjercicio({ id: p.ejercicio_id, nombre: p.nombre })} clase="fb4-paso-fig" tamanos="3.5rem" /> : <span class="fb4-paso-fig vacia"><Icono n="pasos" /></span>}<span class="mini">{p.nombre}</span></span>
+                  <Icono n="derecha" class="fb4-paso-flecha" />
+                  <span class="fb4-paso-ej">{hayImagen(imagenEjercicio(alt)) ? <Imagen id={imagenEjercicio(alt)} clase="fb4-paso-fig" tamanos="3.5rem" /> : <span class="fb4-paso-fig vacia"><Icono n="pasos" /></span>}<span class="mini">{alt.nombre}</span></span>
+                </span>
+              )}
+              <span class="ayu-fila-x peq secundario">{p.texto}</span>
+              {hechos[k]
+                ? <span class="peq" role="status">{`Cambiado por ${hechos[k].toLowerCase()}.`}</span>
+                : (
+                  <span class="fila-envolver ayu-paso-b">
+                    {alt
+                      ? <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => cambiar(p, alt)}><Icono n="intercambiar" />{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                      : !alts.cargando && <span class="mini terciario fb7-probar"><Icono n="intercambiar" />Puedes probarlo en tu próxima sesión desde «Cambiar».</span>}
+                    <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(p)}>Ahora no</button>
+                  </span>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ---------- (4/12/2026, capítulo de distribución y frecuencia, punto 7) «Tu semana, en cuatro luces» ----------
+// Constancia, recuperación, esfuerzo y series de la semana hecha: verdes o ámbar (no hay rojo, ni nota), y una sola frase:
+// lo primero que arreglar. El color nunca va solo: cada luz dice «bien» o «a mejorar» a quien no ve el color.
+const ICONO_LUZ_AT = { constancia: 'calendario', recuperacion: 'sueno', esfuerzo: 'rayo', series: 'ordenar' };
+function Luces({ r }) {
+  return (
+    <section class="ayu-grupo ayu-luces" aria-label={TITULO_LUCES} data-luces={ORDEN_LUCES.map((k) => r.luces[k][0]).join('')}>
+      <h4 class="ayu-grupo-t">{TITULO_LUCES}</h4>
+      {/* (5/12/2026, belleza 9.24) con el mismo icono que las del coach, y las que tocan arreglar, primero */}
+      <p class="fila-envolver fb9-luces">
+        {ORDEN_LUCES.map((k) => <span key={k} class={`chip ${r.luces[k] === 'verde' ? 'ok' : 'aviso'}`} data-luz={k}><Icono n={ICONO_LUZ_AT[k]} />{NOMBRE_LUZ[k]}<span class="sr">: {r.luces[k] === 'verde' ? 'bien' : 'a mejorar'}</span></span>)}
+      </p>
+      <p class="peq" data-luces-frase="">{r.frase}</p>
+    </section>
+  );
+}
+
+// ---------- (3/12/2026, migración 123, el árbol) Al atascarse: primero su siguiente paso; el cambio, al final ----------
+// Con el árbol, un ejercicio atascado no va directo a la bajada ni al cambio: dos semanas bajando despacio, después (si
+// está encendido) dos con una serie más, la bajada del 10 % y, por último, cambiarlo. Aquí, la tarjeta del paso que empieza
+// esta semana, con sus dos salidas: «Vale» (visto) y «Prefiero cambiarlo» (le ofrece ya el cambio, como al final).
+// (4/12/2026, capítulo de volumen) Antes de bajar más despacio, la pregunta («¿lo haces igual cada semana?»): «Sí, siempre
+// igual» se guarda y esa semana ya no baja más despacio (la siguiente, el paso que toque); «No siempre», se guarda y sigue
+// con su tarjeta. Y la de «una serie menos» lleva «Prefiero dejarlo como está»: vuelve a sus series la semana siguiente.
+function Atascos({ filas = [], inicio = '' }) {
+  const { atleta, backend, aviso } = useApp();
+  const [vale, setVale] = useState({});
+  const [quiere, setQuiere] = useState([]);
+  const [dicho, setDicho] = useState({});     // id → 'si' | 'no' (lo que acaba de contestar a la pregunta)
+  const [fuera, setFuera] = useState([]);     // los que ha dejado como estaban
+  const [ocupado, una] = useUnaVez();
+  const pasos = pasosDeSemana(filas).filter((x) => !quiere.includes(x.ejercicio_id) && !fuera.includes(x.ejercicio_id));
+  const visto = (x) => !!vale[x.ejercicio_id] || (!!inicio && leer(claveVale(atleta.id, x.ejercicio_id)) === inicio);
+  const ok = (x) => { guardar(claveVale(atleta.id, x.ejercicio_id), inicio); setVale((v) => ({ ...v, [x.ejercicio_id]: true })); };
+  const contestar = (x, si) => una(async () => {
+    try {
+      const R = await import('../../datos/api-arbol.js');
+      await R.guardarArbol(backend, atleta.id, claveTecnica(x.ejercicio_id), { si, fecha: inicio || hoyISO() });
+      if (si) {
+        const e = (await R.estadosArbol(backend, atleta.id, 'atasco'))[R.claveAtasco(x.ejercicio_id)];
+        if (e) await R.guardarArbol(backend, atleta.id, R.claveAtasco(x.ejercicio_id), { ...e, sabe: true });
+      }
+      setDicho((d) => ({ ...d, [x.ejercicio_id]: si ? 'si' : 'no' }));
+    } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
+  });
+  const dejar = (x) => una(async () => {
+    try {
+      const R = await import('../../datos/api-arbol.js');
+      const e = (await R.estadosArbol(backend, atleta.id, 'menos'))[claveMenos(x.ejercicio_id)];
+      await R.guardarArbol(backend, atleta.id, claveMenos(x.ejercicio_id), dejarComoEsta(e, inicio || hoyISO()));
+      setFuera((f) => [...f, x.ejercicio_id]);
+      aviso(DICHO_DEJAR);
+    } catch (e) { aviso(e?.message || 'No se ha podido guardar', 'error'); }
+  });
+  return (
+    <>
+      {pasos.map((x) => {
+        const pregunta = x.pregunta && !dicho[x.ejercicio_id] ? x.pregunta : null;
+        // (5/12/2026, belleza 7.18) «fb7-paso» y no «ayu-paso»: esa es la de los pasos de «Tu camino» (una columna de 28 px
+        // para el círculo), y aquí montaba el título encima del texto y partía el nombre palabra a palabra
+        return (
+          <section key={x.ejercicio_id} class="ayu-grupo fb7-paso" data-g="igual" data-visto={!pregunta && dicho[x.ejercicio_id] !== 'si' && visto(x) ? '' : undefined} aria-label={TITULO_PASO(x.nombre)} data-paso={x.paso}>
+            <h4 class="ayu-grupo-t"><span class="ayu-grupo-i" data-g="igual"><Icono n="reiniciar" width="18" height="18" /></span>{TITULO_PASO(x.nombre)}</h4>
+            {pregunta ? (
+              <>
+                <p class="peq" data-paso-pregunta="">{pregunta}</p>
+                {/* (7/12/2026, belleza) con su clave: si no, al contestar, «Prefiero cambiarlo» heredaba el botón de «No
+                    siempre» con su ✓ de recién pulsado y salía un momento como un ✓ suelto, sin texto */}
+                <span key="pregunta" class="fila-envolver ayu-paso-b">
+                  <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => contestar(x, true)}>{BOTONES_TECNICA[0]}</button>
+                  <button type="button" class="btn btn-peq" disabled={ocupado} onClick={() => contestar(x, false)}>{BOTONES_TECNICA[1]}</button>
+                </span>
+              </>
+            ) : dicho[x.ejercicio_id] === 'si' ? <p class="peq" data-paso-sabe="">{DICHO_SABE}</p> : (
+              <>
+                {/* (capítulo de técnicas avanzadas, punto 12) la técnica en la última serie, con su dibujo */}
+                {x.paso === 'tecnica' && <Arte id="esencial-tecnica-ultima" />}
+                <p class="peq">{x.texto}</p>
+                {!visto(x) && (
+                  <span key="paso" class="fila-envolver ayu-paso-b">
+                    <button type="button" class="btn btn-peq" onClick={() => ok(x)}>{x.dejable ? BOTONES_VOLUMEN[0] : BOTONES_PASO[0]}</button>
+                    {x.cambiable && <button type="button" class="btn btn-peq btn-texto" onClick={() => setQuiere((q) => [...q, x.ejercicio_id])}>{BOTONES_PASO[1]}</button>}
+                    {x.dejable && <button type="button" class="btn btn-peq btn-texto" disabled={ocupado} onClick={() => dejar(x)}>{BOTONES_VOLUMEN[1]}</button>}
+                  </span>
+                )}
+              </>
+            )}
+          </section>
+        );
+      })}
+      <AtascoUno filas={filas} tambien={quiere} />
+    </>
+  );
+}
+
+// ---------- (3/12/2026, capítulo de selección) Un ejercicio atascado: cambiar ese, no la rutina ----------
+// Con uno o dos atascados tres semanas, propone cambiar cada uno por otro del mismo movimiento (de sus alternativas, que no
+// evite y que menos cargue sus zonas de lesión). Con tres o más, o si se atasca uno ya cambiado, nada aquí: lo que toca es
+// cambiar de rutina (lo dice «Tu rutina»). «Cambiar» lo deja cambiado para siempre, como «Cambiar un ejercicio»; «Ahora
+// no» lo calla cuatro semanas. La app nunca lo cambia sola.
+function AtascoUno({ filas = [], tambien = [] }) {
+  const { api, atleta, aviso } = useApp();
+  const hoy = hoyISO();
+  const [callados, setCallados] = useState({});
+  const [hechos, setHechos] = useState({});
+  const [ocupado, una] = useUnaVez();
+  const conPaso = progresionesDeSemana(filas).map((p) => p.ejercicio_id);
+  const { cambiar: todos } = atascosDeSemana(filas, atleta?.esencial_alternativas || {}, conPaso, tambien);
+  // (lo que ha pedido él con «Prefiero cambiarlo» sale aunque antes dijera «Ahora no»)
+  const lista = todos.filter((x) => !callados[x.ejercicio_id] && (tambien.includes(x.ejercicio_id) || !ahoraNoVigente(leer(claveAtascoNo(atleta.id, x.ejercicio_id)), hoy)));
+  const ids = lista.map((x) => x.ejercicio_id).join();
+  const alts = useCarga(async () => {
+    if (!lista.length) return {};
+    const [ejs, personal, cuestionario] = await Promise.all([
+      api.ejerciciosPorIds(lista.map((x) => x.ejercicio_id)).catch(() => []),
+      api.personal().catch(() => null),
+      api.cuestionario(atleta.id).catch(() => null),
+    ]);
+    const altIds = [...new Set((ejs || []).flatMap((e) => e.alternativas || []))];
+    const porId = Object.fromEntries(((altIds.length ? await api.ejerciciosPorIds(altIds).catch(() => []) : []) || []).map((x) => [x.id, x]));
+    const evitados = Object.fromEntries((personal?.evitados || []).map((x) => [x.ejercicio_id, true]));
+    const zonas = zonasDeCuestionario(cuestionario);
+    const carga = (a) => Math.max(0, ...zonas.map((z) => cargaDe(z, a)));
+    return Object.fromEntries((ejs || []).map((e) => [e.id, alternativaAtasco(e, (e.alternativas || []).map((id) => porId[id]).filter(Boolean), { evitados, carga })]));
+  }, [ids]);
+  const conAlternativa = lista.filter((x) => alts.datos?.[x.ejercicio_id] || hechos[x.ejercicio_id] || (alts.datos && tambien.includes(x.ejercicio_id)));
+  if (!conAlternativa.length) return null;
+  const callar = (x) => { guardar(claveAtascoNo(atleta.id, x.ejercicio_id), hoy); setCallados((c) => ({ ...c, [x.ejercicio_id]: true })); };
+  const cambiar = (x, alt) => una(async () => {
+    try {
+      await api.esencialAlternativa(x.ejercicio_id, alt.id);
+      setHechos((h) => ({ ...h, [x.ejercicio_id]: alt.nombre }));
+      aviso(`Hecho: tus próximas sesiones ya vienen con ${alt.nombre.toLowerCase()}`, 'ok');
+    } catch (e) { aviso(e.message, 'error'); }
+  });
+  return (
+    <section class="ayu-grupo fb7-paso" data-g="cambio" aria-label="Un ejercicio atascado">
+      <Arte id="esencial-cambiar-uno" />
+      <ul class="ayu-filas">
+        {conAlternativa.map((x) => {
+          const alt = alts.datos?.[x.ejercicio_id];
+          return (
+            <li key={x.ejercicio_id} class="ayu-fila ayu-paso-fila">
+              <span class="ayu-fila-x peq">{textoAtasco(x.nombre)}</span>
+              {hechos[x.ejercicio_id]
+                ? <span class="peq" role="status">{`Cambiado por ${hechos[x.ejercicio_id].toLowerCase()}.`}</span>
+                : !alt ? <span class="mini terciario fb7-probar"><Icono n="intercambiar" />Puedes probarlo en tu próxima sesión desde «Cambiar».</span> : (
+                  <span class="fila-envolver ayu-paso-b">
+                    <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} onClick={() => cambiar(x, alt)}><Icono n="intercambiar" />{`Cambiar por ${alt.nombre.toLowerCase()}`}</button>
+                    <button type="button" class="btn btn-peq btn-texto" onClick={() => callar(x)}>Ahora no</button>
+                  </span>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -427,6 +669,7 @@ function HistoriaRevisionPantalla({ semanaId = null, n = null, alEntera, alCerra
         <span class="historia-etq">{semana ? `Tu revisión · semana ${semana}` : 'Tu revisión de la semana'}</span>
         <h2>Lo que hiciste</h2>
         <p class="historia-texto">{v.hiciste || 'La semana pasada no apuntaste sesiones: esta semana, lo de tu plan, sin prisa.'}</p>
+        {v.limite && <p class="historia-texto" data-rev-limite>{v.limite}</p>}
       </>
     ) },
     { id: 'cambia', render: () => (
@@ -524,8 +767,18 @@ export function TarjetaRevision({ p, abrir = false }) {
 
 // ---------- (2 y 5) En cada ejercicio de la sesión: «¿Por qué?» y «Dudas» ----------
 // pauta: la fila del ejercicio en la sesión ({ id, carga_sugerida_kg, … }); sesionId: la sesión
+// (123, el árbol) lo que el árbol recuerda de sus atascos: se pide una vez (y se renueva a los diez minutos), no por ejercicio
+let ARBOL_SUYO = null;
+const atascosSuyos = (backend, atletaId) => {
+  if (!ARBOL_SUYO || ARBOL_SUYO.id !== atletaId || Date.now() - ARBOL_SUYO.t > 6e5) {
+    ARBOL_SUYO = { id: atletaId, t: Date.now(), p: import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atletaId, 'atasco')).catch(() => ({})) };
+  }
+  return ARBOL_SUYO.p;
+};
 export function AyudaEjercicio({ pauta, sesionId }) {
   const { api, backend, atleta } = useApp();
+  const arbol = useCarga(() => atascosSuyos(backend, atleta.id), [atleta.id]);
+  const lento = enLento(arbol.datos?.[`atasco:${pauta?.ejercicio_id}`], hoyISO());
   const [ver, setVer] = useState(null);   // 'porque' | 'dudas'
   const [duda, setDuda] = useState(null);
   const [centro, setCentro] = useState(null);
@@ -535,10 +788,12 @@ export function AyudaEjercicio({ pauta, sesionId }) {
   const todas = respuestas();
   return (
     <div class="ayu-ej">
-      <div class="ayu-ej-b">
+      {lento && <p class="ayu-ej-x peq fb7-lento" data-arbol-lento><Icono n="reloj" /><span>{NOTA_LENTO}</span></p>}
+      <div class="ayu-ej-b fb7-ej-b">
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'porque' ? 'true' : 'false'} onClick={() => setVer(ver === 'porque' ? null : 'porque')}><Icono n="pregunta" /> ¿Por qué esto?</button>
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'dudas' ? 'true' : 'false'} onClick={() => setVer(ver === 'dudas' ? null : 'dudas')}><Icono n="mensaje" /> Dudas</button>
       </div>
+      {ver === 'porque' && h?.frenos?.includes('peso_no_sale') && <Arte id="esencial-peso-anterior" />}
       {ver === 'porque' && (
         <p class="ayu-ej-x peq" role="status">
           {rev.cargando && !rev.datos ? 'Un momento…'
@@ -726,6 +981,7 @@ export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
       {hoja?.tipo === 'objetivo' && <AbrirObjetivo alCerrar={cerrar} />}
       {hoja?.tipo === 'enfermo' && <HojaEnfermo alCerrar={cerrar} alAccion={accion} />}
       {hoja?.tipo === 'suave' && <AbrirSuave alCerrar={cerrar} />}
+      {hoja?.tipo === 'temporada' && <HojaTemporada alCerrar={cerrar} alGuardar={() => recargarPrograma?.()} />}
       {hoja?.tipo === 'comida' && <HojaComida que={hoja.id} alCerrar={cerrar} />}
       {hoja?.tipo === 'herramientas' && <HojaHerramientas cuestionario={cuestionario} alCerrar={cerrar} alMedicacion={() => setHoja({ tipo: 'medicacion' })} />}
       {hoja?.tipo === 'medicacion' && <HojaMedicacion cuestionario={cuestionario} alCerrar={cerrar} />}

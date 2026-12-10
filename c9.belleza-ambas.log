@@ -1,0 +1,126 @@
+Cada app con su nombre (A1) y la rutina sin «· FBE Esencial» (A13)
+  ✓ las dos de novato, sin «· FBE Esencial»
+  ✓ las demás, igual (también las que llevan puntos en medio)
+  ✓ la cabecera de Hoy y el consentimiento dicen «FBE Esencial» a quien va por su cuenta (los demás, «FBE Equipo»)
+  ✓ en Hoy, Semana y «Entender mi plan», con el nombre corto
+
+La barra flotante (A2 a A5) y la tarjeta grande (A14 a A17)
+  ✓ la barra del atleta flota (la del coach, no) y avisa a <html> para dejar su hueco
+  ✓ «Tu sesión», apoyada en la barra, deja su hueco al final de Hoy mientras se ve
+  ✓ la nota de la semana, en tres líneas con «Leer más» si es larga
+  ✓ «5 ejercicios» y «unos 30 min», con su icono
+  ✓ la racha, con la cifra aparte y el mismo texto
+
+La hoja de estilos (ambas-a.css)
+  ✓ solo ASCII (también los comentarios)
+  ✓ se carga después de lo de cada parte y antes de color-capa.css
+  ✓ los colores, siempre por su nombre (sin valores sueltos)
+  ✓ la barra solo se encoge si se puede (y nunca con «reducir movimiento»)
+  ✓ con «reducir transparencia» o «más contraste», la barra y «Tu sesión» van en sólido
+  ✓ sin «:has()» que mire la página entera: el hueco de abajo sale de las marcas de <html>
+
+Tanda B (v0.262): el entrenamiento y tus datos
+  ✓ ambas-b.css: solo ASCII y los colores por su nombre
+  ✓ y se carga detrás de la tanda A, antes de color-capa.css
+  ✓ B52: «Tu primera sesión», en tres fichas que se deslizan, también con el teclado (y las máquinas, en una fila con su miniatura)
+  ✓ la miniatura cuadrada, con su estilo esa-* (va con su trozo)
+  ✓ B90: los aros vacíos, con su marca de salida y las sesiones en el centro
+  ✓ B92 y B83: las cuatro cifras en tinta y el dibujo de tu objetivo a la izquierda del título
+  ✓ las pistas cortas, sin cortes con guion
+
+Tanda C (v0.263): acabado y para todos
+  ✓ ambas-c.css: solo ASCII, los colores por su nombre y detrás de la tanda B
+  ✓ C140: la tarjeta de compartir lleva la marca de su app (FBE Esencial a quien va por su cuenta)
+  ✓ C146: el vistazo del check-in, en fichas con su icono
+  ✓ C144: los atajos del perfil, cada uno con su color
+  ✓ C110 y C129: la X de las hojas con 44 px y las etiquetas de Recetas pegadas arriba
+
+Segunda vuelta (v0.264): lo que quedaba de B y C
+  ✓ ambas-d.css: solo ASCII, los colores por su nombre y detrás de la tanda C
+  ✓ B81 y B88: la línea de tu objetivo y la de los destacados, a todo el ancho, con su área y el punto de ahora
+  ✓ B89: los récords, con la cifra encima de cada barra, su semana debajo y la de ahora en dorado
+  ✓ B88: las barras, del color de su tarjeta (y sin la línea vieja de 132 px)
+  ✓ C116: la cabecera de las hojas sin banda blanca arriba del todo; con su fondo al bajar
+  ✓ B87: la cifra del último punto no se cruza con la línea (debajo si el anterior quedó más alto)
+  ✓ el rango de las gráficas a todo el ancho y el sello de «Tus semanas» dentro de su tarjeta
+  ✓ A13 (repaso): «Tus bloques» y su informe, sin «· FBE Esencial» para el atleta (el coach lo ve entero)
+  ✓ «Tu rutina»: la fecha como texto (no como marcador) y el punto pegado a lo de antes
+  ✓ C127: «Tu sesión, en claro» con la flecha de la app
+  ✓ C147: el check-in, con las preguntas hechas en verde y la de ahora en morado
+  ✓ B54: «¿Se oye bien el sonido?» en una línea, con la X de las pistas (el lector oye «Ahora no»)
+  ✓ B51 y B55: el «Ahora no» de «¿Cómo llegas hoy?» en una línea y las caras con su color
+  ✓ C148 (en parte): la pestaña del navegador con el nombre de su app
+  ✓ los atajos del perfil: a quien va por su cuenta no le sale «Mensajes» (en su lugar, «Tu semana»)
+
+Tercera vuelta (v0.265): letra grande, oscuro e interruptores
+  ✓ ambas-e.css: solo ASCII, los colores por su nombre y detrás de la segunda vuelta
+  ✓ los iconos de los botones dentro de las notas, del color de su botón (antes, morado sobre morado en «Hacer «Día 1»»)
+  ✓ C108: con la letra grande, las pestañas de Progreso no se pisan y la cifra de tu objetivo lleva su texto al lado
+  ✓ B82: el camino a tu meta, dicho con palabras
+  ✓ C106: en oscuro, las ilustraciones con su filo de luz (en el oscuro del sistema y en el elegido)
+  ✓ C132: los interruptores con su forma (aro apagado, raya encendido), en su fondo y sin pseudo-elementos nuevos
+  ✓ el tema, cada opción con su icono encima de su nombre
+  ✓ C124: los avisos de un momento con su icono (✓; el error y el récord, con el suyo)
+
+Cuarta vuelta (v0.266): lo que quedaba de las tandas B y C
+  ✓ ambas-f.css: solo ASCII, los colores por su nombre y detrás de la tercera vuelta
+  ✓ B96: tus marcas, cada una en su ficha con la cifra grande (sin partirse) y el ejercicio debajo
+  ✓ B80: la semana que viene, en gris mientras no está, con quién la prepara (la app o tu coach)
+  ✓ B100: «¿Has seguido tu plan?», las tres opciones en cápsula y con su icono (la forma además del color), en las dos apps
+
+151-200, primera vuelta (v0.267): la sesión y el final
+  ✓ ambas-g.css: solo ASCII, los colores por su nombre y detrás de la cuarta vuelta
+  ✓ 151: lo que te queda junto al crono, con la misma cuenta que el modo enfoque (y nada si ya no quedan series)
+  ✓ 159: el calentamiento, con una casilla por paso; con todos, se pliega y dice «Calentamiento hecho» (en esta pestaña, solo los números de los pasos)
+  ✓ 162: con menos tonelaje que la última vez, lo que has hecho («3200 kg de tonelaje hoy») y las dos cifras para el paréntesis
+  ✓ 162: y sin la flecha azul de bajada (un ✓ y el color de siempre)
+  ✓ 164: el final de cada sesión, por familia (dos en las de fuerza, siempre la misma para cada sesión) y por modalidad de cardio
+  ✓ 164: si el final aún no está, el resumen sigue con la portada (y los nombres van enteros, sin «fin-» armado a trozos)
+  ✓ 166: tras cerrar una sesión, la siguiente de la semana con su día (sin contar la recién hecha), o que era la última
+  ✓ 166: y sale bajo «Volver a hoy» como en Hoy («mañana», «el jueves»), con el programa que ya tiene la app (sin pedir nada más)
+  ✓ 152: en el descanso, «Siguiente ejercicio» con su miniatura (la pauta ya iba debajo)
+  ✓ 152: la miniatura solo cuando lo que viene es otro ejercicio
+  ✓ 195 (preparado): los vacíos de las dos apps y los del panel, con el hueco de su imagen nueva (mientras no llega, el dibujo de siempre)
+  ✓ 193: «Hay una versión nueva» con el nombre de su app, y el hueco de la ilustración del error al abrir
+
+151-200, segunda vuelta (v0.268): Hoy, Semana y Progreso
+  ✓ ambas-h.css: solo ASCII, los colores por su nombre y detrás de la primera vuelta de 151-200
+  ✓ 168: «Tu día» como línea de tiempo (los discos unidos por un hilo, sin las rayas entre filas)
+  ✓ 179: cada semana con el color de su constancia en el borde (completa, a medias, sin sesiones)
+  ✓ 180: «Tus meses» con su paisaje a sangre (y aparte de TuMes.jsx, que sale al abrir, para que sus estilos vayan con su trozo)
+  ✓ 183: en la tira de la semana, los días de descanso con su aro (solo con todos los días puestos)
+  ✓ 178: las 8 semanas acabadas de cada cifra, de la más antigua a la última (sin la de ahora ni las de hace más de 8)
+  ✓ 178: detrás de cada cifra, sus barritas (siempre en el sitio de 8, pegadas a la derecha; la última, en su color)
+  ✓ 186 y B99: en las tarjetas de recetas, la proteína en su pastilla (y fuera de la línea de macros)
+
+151-200, tercera vuelta (v0.269): el mapa de músculos, el vaso de proteína, el carné y los vacíos con imagen
+  ✓ ambas-i.css: solo ASCII, los colores por su nombre y detrás de la segunda vuelta de 151-200
+  ✓ 163: el mapa de músculos con relieve (cada parte con su degradado, con ids propios de cada mapa; en oscuro, más suave; el de récords, en dorado)
+  ✓ 187: la proteína del día como un vaso que se llena (el resto de macros, con su aro)
+  ✓ 187: el nivel del vaso, de abajo (nada) a arriba (el objetivo), con los lados del vaso
+  ✓ 192: en iPhone, el carné se mueve al inclinar el móvil solo si lo pides con su botón (y nunca con «reducir movimiento»)
+  ✓ 195: los vacíos con su imagen nueva (cuadrada, en 240 y 360, con su color mientras carga y sus archivos)
+  ✓ 195: cada imagen nueva, en su vacío (las diez del bloque 1)
+  ✓ 189: las ocho portadas ilustradas, en la lista que viaja con el perfil (no en la del arranque), y sin repetir el nombre de un color
+  ✓ 189: tu foto manda; si no, la ilustración elegida (sobre la imagen de tu coach); los id, enteros (sin armar a trozos)
+  ✓ 164: los finales de cada tipo de sesión (dos por cada familia de fuerza, que se alternan) y de cada modalidad de cardio, en 16:9 como las portadas
+  ✓ 164: la sesión trae la lista de sus finales (sin ella, el resumen sigue con la portada)
+  ✓ 185: la semana que viene, de un vistazo (el foco si cambia, cuántas sesiones y las nuevas)
+  ✓ 185: en Semana, la ficha en gris de la que viene, ya publicada, que se toca para verla
+  ✓ 177: el informe del bloque con este bloque y el anterior en dos columnas (sin el peso corporal)
+
+151-200, cuarta vuelta (v0.270): el podio de un récord y tocar un punto de una gráfica
+  ✓ ambas-j.css: solo ASCII, los colores por su nombre y detrás de la tercera vuelta de 151-200
+  ✓ 176: el podio, con las tres últimas marcas del récord (cada una supera a la anterior), la mejor primero
+  ✓ 176: en la hoja de un récord, el podio con las medallas de la app (en la lista, de la mejor a la tercera; a la vista, la plata a la izquierda)
+  ✓ 181: tocar un punto de una gráfica semanal deja su botón «Ver la semana del…» (con Intro desde el teclado) y abre la historia de esa semana
+  ✓ 161: las cifras de la primera tarjeta de la historia, como las del resumen (fuerza o cardio)
+  ✓ 161: el final como historia de tres tarjetas (lo hecho, los récords si los hay y los músculos), detrás de la escena y solo cuando esta sale; con la ✕ o «Ver el resumen», al resumen
+  ✓ 161, 175 y el panel: sus imágenes, en la lista que viaja con sus pantallas (no en la del arranque)
+  ✓ 193: las de los avisos, en la lista del arranque (salen nada más abrir); la del error, en 16:9 como la de sin conexión
+  ✓ el panel de coach trae la lista de sus vacíos ilustrados (Revisar, la ficha, nutrición y hábitos)
+  ✓ 193: la versión nueva con sus zapatillas en el círculo de la píldora, «Ponla en tu pantalla de inicio» con el móvil en la mesilla y el error al abrir con su barra
+  ✓ 175 y 161 con sus imágenes: en pantallas anchas la cabecera lleva la escena entera a la derecha; en la tarjeta de los músculos la luz se funde arriba, donde va el texto
+  ✓ las 52 imágenes de 151-200, todas en su sitio
+
+101 comprobaciones correctas, 0 fallos

@@ -79,7 +79,7 @@
 .lista-records.escalera { display: flex; align-items: flex-end; gap: var(--esp-4); min-height: 190px; min-width: min-content; padding: var(--esp-8) var(--esp-4) 0; }
 .lista-records.escalera li { flex: 1 0 64px; max-width: 120px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; justify-items: stretch; align-items: stretch; gap: var(--esp-4); padding: 0; border: 0; height: calc(60px + 120px * var(--alto)); }
 .lista-records.escalera li + li { border-top: 0; }
-.escalon-cifra { font-size: var(--letra-12); font-weight: 750; color: var(--tinta); text-align: center; line-height: 1.15; white-space: nowrap; }
+.escalon-cifra { font-size: var(--letra-12); font-weight: 700; color: var(--tinta); text-align: center; line-height: 1.15; white-space: nowrap; }
 .escalon { width: 100%; border-radius: var(--r-6) var(--r-6) var(--r-2) var(--r-2); background: color-mix(in srgb, var(--morado) 22%, var(--hoja)); display: grid; place-items: start center; padding-top: var(--esp-6); color: var(--neutro-950); }
 .escalera li.ultima .escalon { background: var(--grad-record); }
 .escalon svg { width: var(--ico-18); height: var(--ico-18); stroke-width: 2; }
@@ -95,7 +95,7 @@
 /* ---------------------------------------------------------------- 9. la proxima medalla */
 .logro.proxima { background: var(--pv2-oro-fondo); box-shadow: var(--anillo-suave); }
 .logro.proxima .medalla-metal { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--oro-400) 55%, transparent)); }
-.logro-falta { font-size: var(--letra-11); font-weight: 750; color: var(--pv2-oro-texto); }
+.logro-falta { font-size: var(--letra-11); font-weight: 700; color: var(--pv2-oro-texto); }
 
 /* ---------------------------------------------------------------- 10. el trofeo nuevo destella una vez */
 .trofeo-tarjeta.destella::after { content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -111,7 +111,7 @@
 .diario-kg svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.25; }
 .fotos-cambios { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: var(--esp-8); }
 .fotos-cambios li { display: grid; gap: var(--esp-2); padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10); background: var(--hoja-2); }
-.fotos-cambios b { font-size: var(--letra-16); font-weight: 750; }
+.fotos-cambios b { font-size: var(--letra-16); font-weight: 700; }
 .fotos-cambios li.baja b { color: var(--pv-baja); }
 .fotos-cambios li.sube b { color: var(--pv-sube); }
 
@@ -125,7 +125,7 @@
 .grafica-proteina .barra-proteina.elegida { stroke: var(--tinta); stroke-width: 1.5; }
 
 /* ---------------------------------------------------------------- 14. tu bloque frente al anterior */
-.frente-anterior { display: inline-flex; align-items: center; gap: var(--esp-2); font-size: var(--letra-11); font-weight: 650; color: var(--tinta-3); }
+.frente-anterior { display: inline-flex; align-items: center; gap: var(--esp-2); font-size: var(--letra-11); font-weight: 600; color: var(--tinta-3); }
 .frente-anterior svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.5; }
 .frente-anterior.sube { color: var(--ok); }
 .frente-anterior.baja { color: var(--aviso); }
@@ -166,7 +166,7 @@ button.serie-ficha { min-height: 24px; }
 .medidor-sesion.esf-medio .medidor-lleno { stroke: var(--ok); }
 .medidor-sesion.esf-duro .medidor-lleno { stroke: var(--aviso); }
 .medidor-sesion.esf-sin .medidor-lleno { stroke: var(--tinta-3); }
-.medidor-sesion text { font-size: var(--letra-12); font-weight: 750; fill: var(--tinta); }
+.medidor-sesion text { font-size: var(--letra-12); font-weight: 700; fill: var(--tinta); }
 
 /* ---------------------------------------------------------------- 18 y 19. la actividad: records juntos y cada semana */
 .actividad-semana { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-2) var(--esp-10); margin: var(--esp-8) 0 var(--esp-4); padding: var(--esp-8) var(--esp-12);

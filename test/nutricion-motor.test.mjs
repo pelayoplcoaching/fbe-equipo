@@ -29,14 +29,14 @@ check(M.pesoDeReferencia({ peso: 100, altura: 170 }).motivo === 'imc' && M.pesoD
 const pr45 = M.proteinaDelPlan({ objetivo: 'perder', edad: 45, pesoRef: 68.1 }), pr30 = M.proteinaDelPlan({ objetivo: 'perder', edad: 30, pesoRef: 68.1 });
 check(pr45.gkg === 2.25 && igual(pr45.rango, [2.1, 2.4]) && pr45.g === 155 && pr45.mayor && pr30.gkg === 2.1 && pr30.g === 145,
   'perder: 1,8-2,4 g/kg, el centro (2,1); con 40 años o más, la mitad alta (2,1-2,4) y su centro (2,25)');
-check(M.proteinaDelPlan({ objetivo: 'mantener', edad: 30, pesoRef: 80 }).gkg === 1.5 && M.proteinaDelPlan({ objetivo: 'ganar', edad: 30, pesoRef: 80 }).gkg === 1.9 && M.proteinaDelPlan({ objetivo: 'x', edad: 30, pesoRef: 80 }) === null,
-  'mantener 1,4-1,6 (1,5) y ganar 1,6-2,2 (1,9): los rangos de la calculadora');
+check(M.proteinaDelPlan({ objetivo: 'mantener', edad: 30, pesoRef: 80 }).gkg === 1.8 && M.proteinaDelPlan({ objetivo: 'ganar', edad: 30, pesoRef: 80 }).gkg === 1.9 && M.proteinaDelPlan({ objetivo: 'x', edad: 30, pesoRef: 80 }) === null,
+  'mantener 1,6-2,0 (1,8; decisión E del capítulo de nutrición, 127) y ganar 1,6-2,2 (1,9)');
 
 console.log('\nEl ritmo, las kcal y los suelos (R11 a R16; la 14 de Pelayo)');
 check(M.ritmoDe({ objetivo: 'perder' }) === -0.5 && M.ritmoDe({ objetivo: 'perder', ritmo: -0.75 }) === -0.75 && M.ritmoDe({ objetivo: 'perder', ritmo: -1, imc: 29 }) === -0.5 && M.ritmoDe({ objetivo: 'perder', ritmo: -1, imc: 31 }) === -1,
   'perder: −0,25, −0,5 (de serie) o −0,75; −1 solo con IMC por encima de 30');
-check(M.ritmoDe({ objetivo: 'ganar', experiencia: 'novato' }) === 0.5 && M.ritmoDe({ objetivo: 'ganar', experiencia: 'avanzado' }) === 0.1 && M.ritmoDe({ objetivo: 'ganar' }) === 0.25 && M.ritmoDe({ objetivo: 'mantener' }) === 0,
-  'ganar por experiencia (+0,5, +0,25, +0,1) y mantener 0');
+check(M.ritmoDe({ objetivo: 'ganar', experiencia: 'novato' }) === 0.35 && M.ritmoDe({ objetivo: 'ganar', experiencia: 'avanzado' }) === 0.1 && M.ritmoDe({ objetivo: 'ganar' }) === 0.25 && M.ritmoDe({ objetivo: 'mantener' }) === 0,
+  'ganar por experiencia (+0,35, decisión D del capítulo de nutrición, 127; +0,25, +0,1) y mantener 0');
 check(igual(M.kcalObjetivo({ objetivo: 'perder', ritmo: -0.5, peso: 75, mant: 2160, sexo: 'mujer' }), { kcal: 1750, kcalRitmo: 1748, limite: null, suelo: 1500 }), 'perder −0,5 %: 2160 − 0,005 × 75 × 1100 = 1750');
 check(M.kcalObjetivo({ objetivo: 'perder', ritmo: -0.5, peso: 62, mant: 1620, sexo: 'mujer' }).kcal === 1500 && M.kcalObjetivo({ objetivo: 'perder', ritmo: -0.5, peso: 62, mant: 1620, sexo: 'mujer' }).limite === 'suelo',
   'mujer con 1620 de gasto: el ritmo pediría 1300 → el suelo de 1500');

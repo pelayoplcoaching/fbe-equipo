@@ -71,7 +71,7 @@
 .e200-lobo { width: min(8.5rem, 38vw); height: auto; overflow: visible; }
 .e200-trazo { stroke: var(--acento-200); stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
 .e200-lleno { fill: var(--blanco); }
-.e200-cifra { display: flex; gap: var(--esp-2); margin: 0; font-size: calc(var(--letra-24) * 3.6); font-weight: 900; font-stretch: var(--ancho-expandido); line-height: .95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.e200-cifra { display: flex; gap: var(--esp-2); margin: 0; font-size: calc(var(--letra-24) * 3.6); font-weight: 800; font-stretch: var(--ancho-expandido); line-height: .95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .e200-cifra span { display: inline-block; background: linear-gradient(var(--oklab,) 180deg, var(--blanco) 30%, var(--acento-200)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--blanco); }
 .escena-200 h1 { margin: 0; font-size: var(--tipo-titulo); font-stretch: var(--ancho-titulo); font-weight: 800; line-height: 1.12; text-wrap: balance; color: var(--blanco); }
 .e200-texto { margin: 0; font-size: var(--letra-16); line-height: 1.5; color: color-mix(in srgb, var(--blanco) 84%, var(--acento-200)); text-wrap: pretty; }
@@ -206,7 +206,7 @@
 /* -- 16 - El estreno de un bloque: el nombre se escribe solo (con un recorte, nunca con transparencia) ----------------- */
 .estreno-bloque { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-8); margin: var(--esp-2) 0 0; color: var(--sobre-hero); }
 .estreno-sello { padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--oro-200) 24%, transparent); color: var(--oro-100); font-size: var(--letra-12); font-weight: 800; letter-spacing: .04em; }
-.estreno-nombre { font-size: var(--letra-17); font-weight: 750; font-stretch: var(--ancho-titulo); }
+.estreno-nombre { font-size: var(--letra-17); font-weight: 700; font-stretch: var(--ancho-titulo); }
 @media (prefers-reduced-motion: no-preference) {
   .estreno-nombre { animation: estreno-escribe 1.3s steps(24, end) .35s backwards; }
   .estreno-sello { animation: estreno-sello .5s var(--curva-rebote) .1s backwards; }

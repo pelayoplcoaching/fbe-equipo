@@ -6,6 +6,7 @@ import { VERSION_LEGAL } from '../../legal-version.js';
 import { textoPrivacidadVista } from '../../logica/privacidad.js';
 import { useEffect, useState } from 'preact/hooks';
 import { CumplimientoYBloques } from './Cumplimiento.jsx';
+import { PlanAnual } from './PlanAnual.jsx';   // (capítulo de periodización, entrega 3: el plan del año, con la 126)
 import { Actividad } from './Actividad.jsx';
 import { Registro } from './RegistroCoach.jsx';
 import { SeccionesFicha } from './SeccionesFicha.jsx';
@@ -22,12 +23,17 @@ import { Chat } from '../Chat.jsx';
 import { Diario } from '../Diario.jsx';
 import { MiTecnica } from '../tecnica/MiTecnica.jsx';
 import { VerArchivo } from '../Archivos.jsx';
-import { num, signo, ESCALAS, NOMBRE_ZONA, ESTADOS_OBJETIVO, NOMBRE_ESTADO_OBJETIVO, GRUPOS, rangoVolumen, limpiarObjetivo, VOLUMEN_DEFECTO } from '../../logica/calculos.js';
+import { num, signo, ESCALAS, NOMBRE_ZONA, ESTADOS_OBJETIVO, NOMBRE_ESTADO_OBJETIVO, GRUPOS } from '../../logica/calculos.js';
+import { rangoVolumenNivel, rangoNivel, limpiarObjetivoNivel, NOMBRE_NIVEL_VOLUMEN } from '../../logica/volumen.js';
+import { useNivelVolumen } from './nivel-volumen.js';
+import { EspecialesFicha } from './Especializar.jsx';
+import { EsfuerzoSemanaFicha } from './EsfuerzoSemana.jsx';
 import { fmtConDia, fmtCorta, hoyISO, lunesDe, sumarDias, rangoSemana, aISO, hace } from '../../logica/fechas.js';
 import { escribirPendiente, MAX_PENDIENTE } from '../../logica/radar/pendientes.js';
 import { pendienteHecho, contactoDeAtleta } from '../../datos/radar.js';
 import { HabitosCoach } from './HabitosCoach.jsx';
 import { SuplementosCoach } from './SuplementosCoach.jsx';
+import { ProtocolosCoach } from './ProtocolosCoach.jsx';
 import { PausaCoach } from '../Pausas.jsx';
 import { CuestionarioCoach, CheckinAMedida, ParaProgramar, LoQueUsa, EsencialCoach } from './CuestionarioCoach.jsx';
 import { respuestasDe } from '../../logica/preguntas.js';
@@ -180,6 +186,7 @@ function Programa({ atleta }) {
   return (
     <div class="pila">
       <Reserva id="ficha-para-programar"><ParaProgramar atleta={atleta} /></Reserva>
+      <PlanAnual atleta={atleta} bloques={lista} alNuevoBloque={(fase) => setNuevo({ fase })} />
       <div class="separa" style="flex-wrap:wrap">
         {lista.length > 0 && (
           <select class="selector" style="max-width:420px" aria-label="Bloque" value={bloqueId || ''} onChange={(e) => setBloqueId(e.currentTarget.value)}>
@@ -192,14 +199,14 @@ function Programa({ atleta }) {
         <div class="panel"><Vacio ilustracion="plantillas" titulo="Sin bloques todavía" accion={<button class="btn btn-primario" onClick={() => setNuevo(true)}>Crear su primer bloque</button>}>
           Crea un bloque desde una plantilla o desde cero. El atleta verá las semanas que publiques.
         </Vacio></div>
-      ) : bloqueId && <EditorBloque key={bloqueId} bloqueId={bloqueId} volumenObjetivo={atleta.volumen_objetivo} nivel={atleta.nivel || null} carreraDe={conCarrera(atleta) ? atleta.id : null} alBorrar={() => { setBloqueId(null); bloques.recargar(true); }} alCambiarBloque={() => bloques.recargar(true)} />}
-      {nuevo && <NuevoBloque atleta={atleta} bloques={lista} alCerrar={(id) => { setNuevo(false); if (id) { setBloqueId(id); bloques.recargar(true); } }} />}
+      ) : bloqueId && <EditorBloque key={bloqueId} bloqueId={bloqueId} volumenObjetivo={atleta.volumen_objetivo} nivel={atleta.nivel || null} modalidad={atleta.modalidad || null} carreraDe={conCarrera(atleta) ? atleta.id : null} nombreAtleta={atleta.nombre || null} alBorrar={() => { setBloqueId(null); bloques.recargar(true); }} alCambiarBloque={() => bloques.recargar(true)} />}
+      {nuevo && <NuevoBloque atleta={atleta} bloques={lista} fase={nuevo?.fase || null} alCerrar={(id) => { setNuevo(false); if (id) { setBloqueId(id); bloques.recargar(true); } }} />}
     </div>
   );
 }
 
-function NuevoBloque({ atleta, bloques, alCerrar }) {
-  const { api, aviso } = useApp();
+function NuevoBloque({ atleta, bloques, alCerrar, fase = null }) {
+  const { api, backend, aviso } = useApp();
   const plantillas = useCarga(() => api.plantillas(), []);
   const lunesSiguiente = sumarDias(lunesDe(hoyISO()), 7);
   const [origen, setOrigen] = useState(bloques.length ? 'copia' : 'plantilla');
@@ -215,6 +222,8 @@ function NuevoBloque({ atleta, bloques, alCerrar }) {
       let b;
       if (origen === 'vacio') b = await api.nuevoBloque(atleta.id, { nombre: f.nombre || 'Nuevo bloque', fecha_inicio: f.fecha, semanas: Number(f.semanas), sesionesPorSemana: Number(f.sesiones) });
       else b = await api.copiarBloque(origen === 'plantilla' ? f.plantilla : f.copia, { atleta_id: atleta.id, fecha_inicio: f.fecha, nombre: f.nombre || null });
+      // (plan del año) desde «Nuevo bloque» de su fase, el bloque cuelga de ella
+      if (fase && b?.id) await import('../../datos/api-plan.js').then((m) => m.colgarBloque(backend, b.id, fase)).catch(() => null);
       aviso('Bloque creado como borrador: publica cada semana cuando esté lista');
       alCerrar(b.id);
     } catch (err) { aviso(err.message, 'error'); setOcupado(false); }
@@ -300,9 +309,11 @@ function CargaEntreno({ atletaId }) {
 }
 
 // Rango de series semanales por músculo para este atleta (lo ve en su progreso y tú en el editor)
+// (capítulo de volumen) El punto de partida es el rango de su nivel, músculo a músculo; lo que le pongas tú manda
 function VolumenObjetivo({ atleta, alGuardar }) {
   const { api, aviso } = useApp();
-  const inicial = () => Object.fromEntries(GRUPOS.map(([g]) => [g, rangoVolumen(atleta.volumen_objetivo, g).map(String)]));
+  const nivelVol = useNivelVolumen(atleta);
+  const inicial = () => Object.fromEntries(GRUPOS.map(([g]) => [g, rangoVolumenNivel(atleta.volumen_objetivo, g, nivelVol).map(String)]));
   const [obj, setObj] = useState(inicial);
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -321,13 +332,15 @@ function VolumenObjetivo({ atleta, alGuardar }) {
     <section class="seccion">
       <div class="seccion-cab">
         <h2>Volumen objetivo</h2>
-        <button class="btn-texto" aria-expanded={abierto ? 'true' : 'false'} onClick={() => { setObj(inicial()); setAbierto(!abierto); }}>{abierto ? 'Cerrar' : 'Ajustar'}</button>
+        <button class="btn-texto" style="display:inline-flex;align-items:center;gap:var(--esp-6)" aria-expanded={abierto ? 'true' : 'false'} onClick={() => { setObj(inicial()); setAbierto(!abierto); }}>{/* (belleza 8.27) con su icono */}<Icono n={abierto ? 'cerrar' : 'ajustes'} width="16" height="16" />{abierto ? 'Cerrar' : 'Ajustar'}</button>
       </div>
       {!abierto ? (
         <p class="peq secundario">{propios.length
-          ? `Rangos propios en ${propios.map((g) => GRUPOS.find(([x]) => x === g)?.[1].toLowerCase()).filter(Boolean).join(', ')}; el resto, ${VOLUMEN_DEFECTO[0]} a ${VOLUMEN_DEFECTO[1]} series semanales (antebrazo, aductores y lumbares, sin mínimo).`
-          : `Rango general: de ${VOLUMEN_DEFECTO[0]} a ${VOLUMEN_DEFECTO[1]} series semanales por músculo (antebrazo, aductores y lumbares, sin mínimo: hasta ${VOLUMEN_DEFECTO[1]}).`}</p>
-      ) : (
+          ? `Rangos propios en ${propios.map((g) => GRUPOS.find(([x]) => x === g)?.[1].toLowerCase()).filter(Boolean).join(', ')}; el resto, los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}).`
+          : `Los de su nivel (${NOMBRE_NIVEL_VOLUMEN[nivelVol]}): por ejemplo, espalda de ${rangoNivel('espalda', nivelVol).join(' a ')} series semanales, pectoral de ${rangoNivel('pectoral', nivelVol).join(' a ')} y bíceps de ${rangoNivel('biceps', nivelVol).join(' a ')} directas.`}</p>
+      ) : null}
+      {!abierto && <EspecialesFicha atleta={atleta} />}
+      {!abierto ? null : (
         <div class="panel panel-pad pila">
           <span class="peq secundario">Mínimo y máximo de series semanales por músculo</span>
           <div class="rejilla-volumen">
@@ -341,10 +354,10 @@ function VolumenObjetivo({ atleta, alGuardar }) {
             ))}
           </div>
           <div class="fila-envolver">
-            <button class="btn btn-primario" disabled={ocupado} onClick={() => guardar(limpiarObjetivo(Object.fromEntries(Object.entries(obj).map(([g, r]) => [g, r.map(Number)]))))}>Guardar</button>
-            {propios.length > 0 && <button class="btn" disabled={ocupado} onClick={() => guardar(null)}>Volver al general</button>}
+            <button class="btn btn-primario" disabled={ocupado} onClick={() => guardar(limpiarObjetivoNivel(Object.fromEntries(Object.entries(obj).map(([g, r]) => [g, r.map(Number)])), nivelVol))}>Guardar</button>
+            {propios.length > 0 && <button class="btn" disabled={ocupado} onClick={() => guardar(null)}>Volver a los de su nivel</button>}
           </div>
-          <p class="mini terciario">Series semanales por músculo: el principal de cada ejercicio cuenta 1 y los secundarios, media. Un rango vacío o al revés (mínimo mayor que máximo) se ignora. El atleta ve la franja en su progreso y tú, en el editor del programa.</p>
+          <p class="mini terciario">Series semanales por músculo: el principal de cada ejercicio cuenta 1 y los secundarios, media. En bíceps y tríceps, el rango es de series directas (ejercicios solo de brazo). Lo que dejes igual que el rango de su nivel no se guarda como propio. Un rango vacío o al revés (mínimo mayor que máximo) se ignora. El atleta ve la franja en su progreso y tú, en el editor del programa.</p>
         </div>
       )}
     </section>
@@ -389,8 +402,12 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
       <div id="seg-a-habitos" class="seg-apartado"><Reserva id="seg-habitos"><HabitosCoach atleta={atleta} /></Reserva></div>
       {/* (v0.174, 077) lo que toma: lo pauta el coach o lo añade el atleta */}
       <SuplementosCoach atleta={atleta} />
+      {/* (115) los protocolos FBE que tiene activados (solo para mirar) */}
+      <ProtocolosCoach atleta={atleta} />
       <div id="seg-a-progreso" class="seg-apartado"><Reserva id="seg-progreso"><VistaProgreso key={versionVol} atletaId={atleta.id} esCoach entrenamiento={entrena} /></Reserva></div>
       {entrena && <div id="seg-a-carga" class="seg-apartado"><Reserva id="seg-carga"><CargaEntreno atletaId={atleta.id} /></Reserva></div>}
+      {/* (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de su semana en curso: reparto, calibración, señales y referencias */}
+      {entrena && <Reserva id="seg-esfuerzo"><EsfuerzoSemanaFicha atleta={atleta} /></Reserva>}
       {conEntrenamiento(atleta) && <Reserva id="seg-volumen"><VolumenObjetivo atleta={atleta} alGuardar={() => { setVersionVol((v) => v + 1); recargarFicha?.(); }} /></Reserva>}
       <Reserva id="seg-checkin" cargando={preguntas.cargando && !preguntas.datos}><CheckinAMedida atleta={atleta} preguntas={preguntas} checkins={lista} recargarFicha={recargarFicha} /></Reserva>
       <section class="seccion seg-apartado" id="seg-a-checkins">

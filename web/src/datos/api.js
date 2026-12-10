@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -223,6 +223,10 @@ export const COLS_POST_113 = ',editado_en,foto_alt,video_id,video_titulo,audio_r
 // (113) Lo de los botones nuevos de Equipo va aparte (datos/api-medida.js, lo usa la pantalla con medida(api, backend)): aquí solo se
 // pide al publicar o comentar con una nota de voz, la frase de las fotos o un vídeo del canal
 const medida113 = async (api, b) => (await import('./api-medida.js')).medida(api, b);
+// (114) la segunda tanda: lo de sus botones va en datos/api-comunidad114.js (aquí solo se pide con la pantalla Equipo abierta, que ya
+// lo trae: lo destacado y las cuentas de las encuestas anónimas del muro, las reacciones de los comentarios y comentar con una foto)
+export const COLS_POST_114 = ',comentario_fijado,destacada_hasta,receta_id';
+const c114 = async (api, b) => (await import('./api-comunidad114.js')).comunidad114(api, b);
 const falta053 = (e) => {
   const m = `${e?.message || ''} ${e?.details || ''} ${e?.hint || ''}`;
   if (/comunidad_(social_ajustes|cumples|duelo[a-z_]*|intencion[a-z_]*|apadrinar|padrino[a-z_]*|votar_companero|companero_semana|huella|sin_entrenar)|cita_post_id|creado_por|cumple_equipo|ver_ausencia/.test(m)
@@ -510,7 +514,7 @@ export const FOTO_MINI_MAX = 16000;
 // (v0.160) las de la 072 que solo leen: musica_de_sesiones, musica_mas_abierta, musica_biblioteca, musica_coach_uso, comunidad_canciones,
 // comunidad_reto_musical y comunidad_listas_companeros (si contaran como escritura, lo recordado de Hoy se olvidaría)
 // (073) animo_mios y portada_de solo leen
-const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
+const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos caducadas no cambia nada de lo que se ve: no vacía lo recordado */, 'marcar_entregados' /* (v0.208) los «entregado» de los mensajes que te han llegado: en este móvil no cambia nada de lo que se ve (al abrir, vaciaba lo recordado) */, 'suplementos_de', 'protocolos_de', 'protocolos_115', 'protocolos_117', 'protocolos_128', 'protocolos_equipo' /* (115, 117, 128) los protocolos FBE: solo consultan */, 'objetivos_propuestas_mias', 'objetivos_propuestas_pendientes', 'animo_mios', 'portada_de', 'musica_mia', 'musica_de_sesiones', 'musica_mas_abierta', 'musica_biblioteca', 'musica_coach_uso', 'comunidad_canciones', 'comunidad_reto_musical', 'comunidad_listas_companeros', 'mi_cobro', 'agenda_lista', 'comunidad_afines', 'nombre_coach', 'foto_coach', 'recordatorios_activos', 'videos_modelo_de', 'video_correcciones', 'umbrales_velocidad_de',
   'storage_pendiente', 'storage_pendiente_cubos', 'chat_buscar', 'chat_privado_disponible', 'bloque_semanas', 'registrar_error', 'presencia_marcar',
   'comunidad_version', 'comunidad_nuevos', 'comunidad_companeros', 'comunidad_buscar', 'comunidad_panel', 'comunidad_personas', 'comunidad_perfil', 'comunidad_ranking',
   'comunidad_rachas', 'comunidad_insignias', 'comunidad_hitos', 'comunidad_mis_datos', 'comunidad_mes_equipo', 'comunidad_resumen_semana', 'comunidad_retos_totales',
@@ -526,7 +530,12 @@ const RPC_DE_CONSULTA = new Set(['platos_limpiar' /* (079) la limpieza de fotos 
   'apuntes_liga', 'apuntes_duelos_mios', 'apuntes_dominio_equipo', 'apuntes_participacion',
   // (113) lo de la comunidad a tu medida que solo se lee; y comunidad_visto, que apunta qué avisos del coach se han visto (no cambia
   // nada de lo que se ve: si contara como escritura, cada vez que se abre Equipo se olvidaría lo recordado)
-  'comunidad_113', 'comunidad_mis_bloqueos', 'comunidad_vistos', 'comunidad_participacion', 'comunidad_mis_datos_113', 'comunidad_visto']);
+  'comunidad_113', 'comunidad_mis_bloqueos', 'comunidad_vistos', 'comunidad_participacion', 'comunidad_mis_datos_113', 'comunidad_visto',
+  // (114) las de la segunda tanda que solo leen
+  'comunidad_114', 'comunidad_mis_datos_114', 'comunidad_encuesta_cuentas', 'comunidad_amitambien_cuentas',
+  // (120) la pregunta de si está la 120 (¿vale «tension_alta»?) solo comprueba: si contara como escritura, lo recordado de
+  // Hoy (los diales) se olvidaría al abrir la app y, al volver, se moverían (como pasó con la 066, v0.155)
+  'cuestionario_otras_validas']);
 // ¿Esta llamada al backend cambia algo? Todo lo que no es leer, salvo las funciones de consulta (y el latido de
 // presencia, que se manda cada minuto y no cambia nada que se enseñe; cambiar si se me ve en línea, sí cuenta)
 // (v0.155) la pregunta de si está la 066 (personal_ajustes_guardar sin datos: contesta «Faltan los datos» sin escribir
@@ -971,6 +980,21 @@ export function crearApi(backend, opciones = {}) {
   const callar = (p) => { Promise.resolve(p).catch(() => {}); return p; };
   const comentariosDelCoach = (atletaId) => b.select('comentarios', { eq: { atleta_id: atletaId, autor: 'coach' }, order: [['creado_en', 'desc']], limit: 300, cols: 'id,texto,creado_en,sesion_id,archivo_id,enviar_en' });
 
+  // (113 y 114) ¿Está esa migración de la comunidad? Su función contesta true; si no está, false; si falla la red, null (y se vuelve
+  // a preguntar la próxima vez). Una pregunta por api (api._v113, api._v114)
+  const sondaComunidad = (n) => {
+    const k = `_v${n}`;
+    if (!api[k]) {
+      const pr = (async () => {
+        try { return (await b.rpc(`comunidad_${n}`, {})) === true; } catch (e) {
+          return /comunidad_11[34]|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(`${e?.message || ''} ${e?.code || ''}`) ? false : null;
+        }
+      })();
+      api[k] = pr;
+      pr.then((x) => { if (x == null && api[k] === pr) api[k] = null; });
+    }
+    return api[k];
+  };
   const api = {
     backend: b,
     uid,
@@ -1244,7 +1268,12 @@ export function crearApi(backend, opciones = {}) {
         if (m.mancuernas_kg != null && m.mancuernas_kg !== '') limpio.material.mancuernas_kg = Number(m.mancuernas_kg);
       }
       try {
-        const r = await b.rpc('personal_perfil4_guardar', { p_datos: limpio });
+        let r;
+        try { r = await b.rpc('personal_perfil4_guardar', { p_datos: limpio }); } catch (e) {
+          // (3/12/2026) sin la 121, la base no conoce «No lo noto»: se guarda como «No me gusta»
+          if (!/con su motivo/i.test(`${e?.message || ''}`) || !(limpio.evitados || []).some((x) => x.motivo === 'no_noto')) throw e;
+          r = await b.rpc('personal_perfil4_guardar', { p_datos: { ...limpio, evitados: limpio.evitados.map((x) => (x.motivo === 'no_noto' ? { ...x, motivo: 'gusto' } : x)) } });
+        }
         personalMemo = { k: uid(), t: Date.now(), p: Promise.resolve(r || null) };
         personalAtletasMemo = null;
         try { globalThis.dispatchEvent?.(new Event('fbe-personal')); } catch { /* */ }
@@ -1365,20 +1394,9 @@ export function crearApi(backend, opciones = {}) {
       return api._v053;
     },
     // (113) ¿Está la 113 (la comunidad a tu medida)? true / false / null (no se sabe: un corte). Sonda: comunidad_113(), que no hace nada
-    async comunidad113() {
-      if (!api._v113) {
-        const pr = (async () => {
-          try { return (await b.rpc('comunidad_113', {})) === true; } catch (e) {
-            const m = `${e?.message || ''} ${e?.code || ''}`;
-            if (/comunidad_113|schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883/i.test(m)) return false;
-            return null;
-          }
-        })();
-        api._v113 = pr;
-        pr.then((x) => { if (x == null && api._v113 === pr) api._v113 = null; });
-      }
-      return api._v113;
-    },
+    async comunidad113() { return sondaComunidad(113); },
+    // (114) ¿Está la 114 (la segunda tanda de la comunidad)? Como la de la 113
+    async comunidad114() { return sondaComunidad(114); },
     // Mis ajustes sociales: { cumple, ausencia } → { cumple_equipo, ver_ausencia }
     async ajustesSociales({ cumple = null, ausencia = null } = {}) {
       return b.rpc('comunidad_social_ajustes', { p_cumple: cumple, p_ausencia: ausencia }).catch(falta053);
@@ -1445,6 +1463,34 @@ export function crearApi(backend, opciones = {}) {
         pr.then((x) => { if (x == null && api._v055 === pr) api._v055 = null; });
       }
       return api._v055;
+    },
+    // (3/12/2026) ¿Está la 119 (el cuestionario completo de FBE Equipo y lo leído de «Entrenar con cabeza»)? Sonda:
+    // conceptos_leidos (cada uno lee las suyas; el coach, todas)
+    async equipo119() {
+      if (!api._v119) {
+        const pr = b.select('conceptos_leidos', { cols: 'concepto', limit: 1 }).then(() => true).catch((e) => {
+          const m = `${e?.message || ''} ${e?.code || ''}`;
+          if (/permission|permiso|42501/i.test(m)) return null;
+          return /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42P01/i.test(m) ? false : null;
+        });
+        api._v119 = pr;
+        pr.then((x) => { if (x == null && api._v119 === pr) api._v119 = null; });
+      }
+      return api._v119;
+    },
+    // (3/12/2026) ¿Está la 120 («Tengo la tensión alta» en las preguntas de salud)? Sonda: cuestionario_otras_validas, que
+    // puede llamar cualquiera con sesión
+    async tension120() {
+      if (!api._v120) {
+        const pr = b.rpc('cuestionario_otras_validas', { p_otras: ['tension_alta'] }).then((r) => r === true).catch((e) => {
+          const m = `${e?.message || ''} ${e?.code || ''}`;
+          if (/permission|permiso|42501/i.test(m)) return null;
+          return /schema cache|does not exist|no existe|could not find|PGRST20[0-9]|42883|42P01/i.test(m) ? false : null;
+        });
+        api._v120 = pr;
+        pr.then((x) => { if (x == null && api._v120 === pr) api._v120 = null; });
+      }
+      return api._v120;
     },
     // ------------------------------------------------------------ la carrera (v0.133, migración 056)
     // ¿Está la 056? true / false / null (no se sabe). Sonda: carrera_recetas (el atleta la lee vacía, sin error)
@@ -2072,7 +2118,20 @@ export function crearApi(backend, opciones = {}) {
       // (v0.256) tus molestias (109, en su trozo): con la 108 pero sin la 109, la 2026-12.45
       if (!(await import('./api-dolor.js').then((m) => m.hay109(b)).catch(() => false))) return VERSION_LEGAL_SIN_109;
       // (113) la comunidad a tu medida: con la 109 pero sin la 113, la 2026-12.46
-      return (await api.comunidad113().catch(() => null)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_113;
+      if ((await api.comunidad113().catch(() => null)) !== true) return VERSION_LEGAL_SIN_113;
+      // (114) la segunda tanda de la comunidad: con la 113 pero sin la 114, la 2026-12.47
+      if ((await api.comunidad114().catch(() => null)) !== true) return VERSION_LEGAL_SIN_114;
+      // (115) los protocolos FBE (en su trozo): con la 114 pero sin la 115, la 2026-12.48
+      const ap = await import('./api-protocolos.js').catch(() => null);
+      if (!(await ap?.hay115(b).catch(() => false))) return VERSION_LEGAL_SIN_115;
+      // (117) la pausa, los días y la nota de los protocolos: con la 115 pero sin la 117, la 2026-12.49
+      if (!(await ap.hay117(b).catch(() => false))) return VERSION_LEGAL_SIN_117;
+      // (119) el cuestionario completo de FBE Equipo: con la 117 pero sin la 119, la 2026-12.50
+      if ((await api.equipo119().catch(() => null)) !== true) return VERSION_LEGAL_SIN_119;
+      // (120) «Tengo la tensión alta»: con la 119 pero sin la 120, la 2026-12.51
+      if ((await api.tension120().catch(() => null)) !== true) return VERSION_LEGAL_SIN_120;
+      // (128) el tipo y los minutos del cardio de los protocolos: con la 120 pero sin la 128, la 2026-12.52
+      return (await ap.hay128(b).catch(() => false)) ? VERSION_LEGAL : VERSION_LEGAL_SIN_128;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
     async integraciones051() {
@@ -2144,16 +2203,17 @@ export function crearApi(backend, opciones = {}) {
         dia_checkin: v.dia_checkin, silencio_desde: v.silencio_desde || null, silencio_hasta: v.silencio_hasta || null, email: v.email,
       };
       if (!preferenciasValidas(fila)) throw new Error('Revisa las horas: la de la mañana, de 5:00 a 12:00; la de la tarde, de 12:00 a 23:30; y el «no molestar», con principio y final distintos.');
-      // (064) sin la migración, la base aún no conoce el aviso «repaso»: se guarda lo demás
-      const filas = await b.upsert('preferencias_notificaciones', fila, 'usuario_id').catch((e) => {
-        if (!/preferencias_notificaciones_validas|23514/.test(`${e?.message || ''} ${e?.code || ''}`) || !(fila.desactivados || []).some((t) => t === 'repaso' || t === 'suplementos')) throw e;
-        // (revisión) primero sin «suplementos» (base sin la 077); solo si sigue sin valer, también sin «repaso» (sin la 064)
-        const sin = (ts) => ({ ...fila, desactivados: fila.desactivados.filter((t) => !ts.includes(t)) });
-        return b.upsert('preferencias_notificaciones', sin(['suplementos']), 'usuario_id').catch((e2) => {
-          if (!/preferencias_notificaciones_validas|23514/.test(`${e2?.message || ''} ${e2?.code || ''}`)) throw e2;
-          return b.upsert('preferencias_notificaciones', sin(['suplementos', 'repaso']), 'usuario_id');
-        });
-      });
+      // (064, 077, 115) sin esas migraciones, la base aún no conoce los avisos «repaso», «suplementos» o «protocolos»: se guarda
+      // lo demás (primero sin el más nuevo; solo si sigue sin valer, también sin el anterior)
+      const NUEVOS = ['protocolos', 'suplementos', 'repaso'];
+      let filas, quitar = [];
+      for (;;) {
+        try { filas = await b.upsert('preferencias_notificaciones', { ...fila, desactivados: fila.desactivados.filter((t) => !quitar.includes(t)) }, 'usuario_id'); break; } catch (e) {
+          const t = NUEVOS.find((x) => !quitar.includes(x) && (quitar.length || fila.desactivados.some((y) => NUEVOS.includes(y))));
+          if (!t || !/preferencias_notificaciones_validas|23514/.test(`${e?.message || ''} ${e?.code || ''}`)) throw e;
+          quitar = [...quitar, t];
+        }
+      }
       return conDefecto(filas[0]);
     },
     async suscripcionesPush() {
@@ -2502,7 +2562,7 @@ export function crearApi(backend, opciones = {}) {
     async resumenNutricion(atletaId, hoy = hoyISO(), { entrenaHoy = null } = {}) {
       // 12 semanas: las 8 de la gráfica del gasto, cada una con sus 28 días detrás
       const desde = sumarDias(lunesDe(hoy), -84);
-      const [planes, registros, pesos, entrenos] = await Promise.all([
+      const [planes0, registros, pesos, entrenos] = await Promise.all([
         api.planesNutricion(atletaId),
         api.registrosNutricion(atletaId, desde),
         b.select('pesos', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, order: [['fecha', 'asc']] }).catch(() => []),
@@ -2510,11 +2570,15 @@ export function crearApi(backend, opciones = {}) {
       ]);
       if (entrenaHoy === true) entrenos.add(hoy);
       if (entrenaHoy === false) entrenos.delete(hoy);
+      // (capítulo de nutrición, punto 5) con un plan para perder, los días de más que eligió (o le puso su coach)
+      const planes1 = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
+      // (9/12/2026) y su pausa de dieta, si la está haciendo o la hizo: esos días tocaba su mantenimiento
+      const planes = planVigente(planes1, hoy)?.fase === 'perder' ? await import('./api-pausa.js').then((m) => m.planesConPausa(b, atletaId, planes1, hoy)).catch(() => planes1) : planes1;
       const plan = planVigente(planes, hoy);
       const siguiente = planSiguiente(planes, hoy);
       const datos = { registros, pesos };
       // Las kcal que tocaban cada día (para descartar del gasto los días que parecen a medias)
-      const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f))?.kcal ?? null;
+      const objetivoDe = (f) => objetivoDelDia(planVigente(planes, f), entrenos.has(f), f)?.kcal ?? null;
       const gasto = gastoAdaptativo(datos, hoy, { objetivoDe });
       const tend = tendenciaPeso(pesos);
       const pesoKg = tend.length ? tend[tend.length - 1].tendencia : null;
@@ -2527,7 +2591,7 @@ export function crearApi(backend, opciones = {}) {
       return {
         planes, plan, siguiente, registros, pesos, entrenos,
         hoy: registros.find((r) => r.fecha === hoy) || null,
-        objetivoHoy: objetivoDelDia(plan, entrenos.has(hoy)),
+        objetivoHoy: objetivoDelDia(plan, entrenos.has(hoy), hoy),
         semana: semanaNutricion({ registros, planes, entrenos }, lunes, hoy),
         anteriores: [1, 2, 3].map((i) => semanaNutricion({ registros, planes, entrenos }, sumarDias(lunes, -7 * i), hoy)),
         gasto, gastoSemanas: gastoPorSemanas(datos, hoy, 8, { objetivoDe }),
@@ -2638,6 +2702,16 @@ export function crearApi(backend, opciones = {}) {
     // El menú de una semana (de lunes a domingo)
     async menuSemana(atletaId, lunes) {
       return b.select('menu_comidas', { eq: { atleta_id: atletaId }, gte: { fecha: lunes }, lte: { fecha: sumarDias(lunes, 6) }, order: [['fecha', 'asc'], ['orden', 'asc']] }).catch(falta022);
+    },
+    // (9/12/2026, nutrición: unir lo que hay) su menú entre dos fechas (para «Lo que sueles poner») y volver a poner algo de entonces
+    async menuEntre(atletaId, desde, hasta) {
+      return b.select('menu_comidas', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, lte: { fecha: hasta }, cols: 'fecha,toma,receta_id,texto,raciones,kcal,proteina_g,carbos_g,grasa_g,fuera,con_foto', order: [['fecha', 'asc']] })
+        // (sin la 079, la base no tiene «fuera» ni «con_foto»)
+        .catch(() => b.select('menu_comidas', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, lte: { fecha: hasta }, cols: 'fecha,toma,receta_id,texto,raciones,kcal,proteina_g,carbos_g,grasa_g', order: [['fecha', 'asc']] }).catch(falta022));
+    },
+    async repetirMenu(atletaId, fila) {
+      if (!fila?.texto || !fila.fecha || !fila.toma) throw new Error('No se ha podido repetir esa comida.');
+      return (await b.insert('menu_comidas', [{ ...fila, atleta_id: atletaId }]).catch(falta022))[0];
     },
     // Los días de una semana en que no hace su comida opcional (v0.27): ['2026-11-03', …]. Sin la 023, ninguno
     async diasSin(atletaId, lunes) {
@@ -2911,10 +2985,25 @@ export function crearApi(backend, opciones = {}) {
     // Guarda lo que venga (se puede ir paso a paso); completar lo da por terminado (la fecha la pone la base)
     async guardarCuestionario(atletaId, datos, { completar = false } = {}) {
       const fila = { atleta_id: atletaId, ...limpiarCuestionario(datos) };
+      // (3/12/2026) lo nuevo del cuestionario completo de FBE Equipo (su limpieza se carga solo al guardarlo)
+      if ('inicial' in datos || 'salud_extra' in datos) {
+        const ci = await import('../logica/cuestionario-inicial.js');
+        if ('inicial' in datos) fila.inicial = ci.limpiarInicial(datos.inicial);
+        if ('salud_extra' in datos) fila.salud_extra = ci.limpiarSaludExtra(datos.salud_extra);
+      }
       if (completar) fila.completado_en = new Date().toISOString();
       try {
         return (await b.upsert('cuestionarios', [fila], 'atleta_id'))[0];
       } catch (e) {
+        // (120) Una base sin la 120 no admite «Tengo la tensión alta» (la app no la pregunta sin ella): se guarda lo demás
+        if (Array.isArray(fila.otras) && fila.otras.includes('tension_alta') && /cuestionarios_valido/.test(String(e?.message || ''))) {
+          return api.guardarCuestionario(atletaId, { ...datos, otras: fila.otras.filter((o) => o !== 'tension_alta') }, { completar });
+        }
+        // (119) Una base sin la 119 aún no tiene lo nuevo del cuestionario completo: se guarda lo demás (y lo nuevo, nada)
+        if (('inicial' in fila || 'salud_extra' in fila) && /inicial|salud_extra/.test(String(e?.message || ''))) {
+          const { inicial, salud_extra: se, ...sin } = fila;
+          return (await b.upsert('cuestionarios', [sin], 'atleta_id'))[0];
+        }
         // Una base sin la migración 016 aún no tiene «objetivos»: se guarda el principal, como antes
         // (y una sin la 099, «gustos»: se guarda lo demás)
         if ('gustos' in fila && /gustos/.test(String(e?.message || ''))) { const { gustos, ...sin } = fila; return (await b.upsert('cuestionarios', [sin], 'atleta_id'))[0]; }
@@ -2923,6 +3012,10 @@ export function crearApi(backend, opciones = {}) {
         return (await b.upsert('cuestionarios', [sinLista], 'atleta_id'))[0];
       }
     },
+    // (3/12/2026, 119) la ficha inicial y lo leído de «Entrenar con cabeza», en datos/api-equipo.js (se carga al usarlo)
+    async medidasDePartida(atletaId, fecha = null) { return (await import('./api-equipo.js')).medidasDePartida(b, atletaId, fecha); },
+    async conceptosLeidos(atletaId) { return (await import('./api-equipo.js')).conceptosLeidos(b, atletaId); },
+    async marcarConcepto(atletaId, concepto, leido = true) { return (await import('./api-equipo.js')).marcarConcepto(b, atletaId, concepto, leido); },
     // El coach le pide que lo rellene (o que lo actualice): le llega un aviso y lo ve en Hoy
     async pedirCuestionario(atletaId) {
       return (await b.upsert('cuestionarios', [{ atleta_id: atletaId, pedido_en: new Date().toISOString() }], 'atleta_id'))[0];
@@ -2935,7 +3028,12 @@ export function crearApi(backend, opciones = {}) {
     },
     // Borra solo lo de salud (también sin consentimiento: por ejemplo, después de retirarlo)
     async borrarSaludCuestionario(atletaId) {
-      const fila = (await b.update('cuestionarios', { ...SIN_SALUD }, { eq: { atleta_id: atletaId } }))[0] || null;
+      const fila = (await b.update('cuestionarios', { ...SIN_SALUD }, { eq: { atleta_id: atletaId } }).catch((e) => {
+        // (sin la 119, no hay salud_extra que borrar)
+        if (!/salud_extra/.test(String(e?.message || ''))) throw e;
+        const { salud_extra: _, ...sin } = SIN_SALUD;
+        return b.update('cuestionarios', sin, { eq: { atleta_id: atletaId } });
+      }))[0] || null;
       // (v0.254, 107) y su lista de medicación confirmada (sin la 107, no hay nada que borrar)
       await b.delete('medicacion_atleta', { eq: { atleta_id: atletaId } }).catch(() => null);
       return fila;
@@ -3133,12 +3231,15 @@ export function crearApi(backend, opciones = {}) {
         semanas.length ? b.select('sesiones', { in: { semana_id: semanas.map((x) => x.id) }, eq: { completada: true }, cols: 'id', limit: 1 }) : [],
         b.select('pesos', { eq: { atleta_id: atletaId }, cols: 'id', limit: 1 }),
         b.select('checkins', { eq: { atleta_id: atletaId }, cols: 'id', limit: 1 }),
-        b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'id,completado_en', limit: 1 }).catch(() => []),
+        b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'id,completado_en,salud_extra', limit: 1 }).catch(() => b.select('cuestionarios', { eq: { atleta_id: atletaId }, cols: 'id,completado_en', limit: 1 })).catch(() => []),
         esencial ? b.select('suscripciones_push', { eq: { usuario_id: uid() }, cols: 'id', limit: 1 }).catch(() => []) : [],
         esencial ? b.select('preferencias_notificaciones', { eq: { usuario_id: uid() }, cols: 'email', limit: 1 }).catch(() => []) : [],
         esencial ? b.select('planes_nutricion', { eq: { atleta_id: atletaId }, cols: 'id', limit: 1 }).catch(() => []) : [],
       ]);
-      return { sesion: ses.length > 0, peso: pes.length > 0, checkin: ck.length > 0, cuestionario: !!cu[0]?.completado_en,
+      // (3/12/2026) Si al rellenar el cuestionario no tenía cinta: ¿ya ha apuntado su cintura?
+      const sinCinta = !esencial && !!cu[0]?.salud_extra?.sin_cinta
+        && !(await b.select('medidas', { eq: { atleta_id: atletaId }, nonulo: ['cintura_cm'], cols: 'id', limit: 1 }).catch(() => [])).length;
+      return { sesion: ses.length > 0, peso: pes.length > 0, checkin: ck.length > 0, cuestionario: !!cu[0]?.completado_en, sinCinta,
         ...(esencial ? { avisos: subs.length > 0 || !!prefs[0]?.email, comida: comida.length > 0 } : {}) };
     },
     // (alta, 28) Ejercicios de la biblioteca por su nombre (la semana 1 de la guía antes de tener plan: su vídeo y su técnica)
@@ -5065,15 +5166,21 @@ export function crearApi(backend, opciones = {}) {
       let ck = ck0, deEsta = !!ck0?.checkin;
       if (!deEsta) { ck = await api.checkin(atletaId, sumarDias(lunes, -7)).catch(() => null); }
       const fin = sumarDias(lunes, 6);
-      const semanas = bloques.length ? await b.select('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,fecha_inicio,programacion,numero' }).catch(() => []) : [];
+      const semanas = bloques.length ? await b.select('semanas', { in: { bloque_id: bloques.map((x) => x.id) }, cols: 'id,bloque_id,fecha_inicio,programacion,numero,foco' }).catch(() => []) : [];
       const todas = semanas.length ? await b.select('sesiones', { in: { semana_id: semanas.map((w) => w.id) }, cols: 'id,semana_id,nombre,tipo,orden,completada,fecha_realizada,duracion_min,rpe_sesion,nota_atleta,cardio_hecho' }).catch(() => []) : [];
       const deLaSemana = new Set(semanas.filter((w) => w.programacion === 'programada' && w.fecha_inicio && lunesDe(w.fecha_inicio) === lunes).map((w) => w.id));
+      // (4/12/2026, capítulo de periodización, punto 12) las semanas seguidas sin descarga de su bloque, hasta esta
+      const baseSem = semanas.find((w) => deLaSemana.has(w.id)) || null;
+      const sinDescargaP = baseSem ? import('../logica/periodo-equipo.js').then((m) => m.semanasSinDescarga({ semanas: semanas.filter((w) => w.bloque_id === baseSem.bloque_id), sesiones: agrupar(todas, 'semana_id') }, baseSem)).catch(() => null) : Promise.resolve(null);
       const cuenta = {};
       for (const x of series) if (x.sesion_id && Number(x.reps) > 0) cuenta[x.sesion_id] = (cuenta[x.sesion_id] || 0) + 1;
       const hechas = todas.filter((x) => x.completada && x.fecha_realizada && x.fecha_realizada >= lunes && x.fecha_realizada <= fin);
       const pendientes = todas.filter((x) => !x.completada && deLaSemana.has(x.semana_id));
       // (v0.192) las pautas de las sesiones hechas (para ver dónde se quedó corto), sus mensajes sin leer, sus vídeos sin
       // revisar, cuántas fotos de progreso ha subido (no se cargan aquí) y, si corre, lo previsto de carrera
+      // (su esfuerzo de la semana: se va pidiendo a la vez que lo demás)
+      const esfuerzoP = import('./api-esfuerzo.js').then((m) => m.preparar(b, atletaId));
+      esfuerzoP.catch(() => {});
       const [pautasSem, sinLeer, videos, fotos, atleta] = await Promise.all([
         hechas.length ? b.select('sesion_ejercicios', { in: { sesion_id: hechas.map((x) => x.id) }, cols: 'id,sesion_id,series,reps_min,reps_max' }).catch(() => []) : [],
         b.select('comentarios', { eq: { atleta_id: atletaId, autor: 'atleta' }, nulo: ['leido_en'], order: [['creado_en', 'asc']], limit: 30 }).then((xs) => xs.filter((c) => !c.eliminado_en)).catch(() => []),
@@ -5095,6 +5202,9 @@ export function crearApi(backend, opciones = {}) {
         sesiones, progreso: progresoSemana(series, lunes), comentarios: comentariosSemana(sesiones, series, lunes), resumen,
         // (v0.192)
         comparacion: compararSemanas(series, lunes), cortos: quedoCorto(series, pautasSem, lunes),
+        // (4/12/2026, capítulo de esfuerzo, punto 19) su esfuerzo de la semana (datos/api-esfuerzo.js, fuera del arranque)
+        esfuerzo: await esfuerzoP.then((f) => f(series, lunes, atleta?.nombre)).catch(() => null),
+        sinDescarga: await sinDescargaP,
         mensajes: sinLeer.filter((c) => String(c.texto || '').trim() || c.archivo_id).map((c) => ({ id: c.id, texto: String(c.texto || '').trim(), adjunto: !!c.archivo_id, creado_en: c.creado_en })),
         videos: videos.map((v) => ({ id: v.id, poster_ruta: v.poster_ruta || null, ejercicio: ejDeVideo[v.ejercicio_id]?.nombre || null, fecha: v.fecha || null, duracion_seg: v.duracion_seg ?? null, nota_atleta: v.nota_atleta || '' })),
         fotos, carrera: atleta?.carrera ? carreraDeLaSemana(sesiones, planCarrera) : null,
@@ -5204,7 +5314,7 @@ export function crearApi(backend, opciones = {}) {
     },
     // (v0.195) Revisar: los récords y lo que bajó de cada sesión por revisar (con su historial). { sesion_id: { records, bajas } }
     async marcasSesiones(sesiones) {
-      const { marcasSesion, principalSesion } = await logicaRevisar();
+      const { marcasSesion, principalSesion, pasosSesion, atascosSesion } = await logicaRevisar();
       const xs = (sesiones || []).filter((s) => s?.id && (s.atleta?.id || s.atleta_id));
       const porAtleta = agrupar(xs.map((s) => ({ ...s, _a: s.atleta?.id || s.atleta_id })), '_a');
       const out = {};
@@ -5212,7 +5322,13 @@ export function crearApi(backend, opciones = {}) {
       await deNEnN(Object.entries(porAtleta), 4, async ([atletaId, lista]) => {
         const series = await api.historial(atletaId).catch(() => null);
         if (!series) return;
-        for (const s of lista) out[s.id] = { ...marcasSesion(series, s), principal: principalSesion(series, s), volumen: s.fecha_realizada ? seriesPorGrupo(series, lunesDe(s.fecha_realizada)) : null };
+        // (3/12/2026, motor 4) y el siguiente paso de lo que lo pide (la plancha que ya aguanta, la goblet que no da para más…)
+        // (3/12/2026, capítulo de selección) y lo que lleva tres semanas sin mejorar
+        for (const s of lista) {
+          const pasos = pasosSesion(series, s);
+          out[s.id] = { ...marcasSesion(series, s), principal: principalSesion(series, s), pasos, atascos: atascosSesion(series, s).filter((x) => !pasos.some((p) => p.ejercicio_id === x.ejercicio_id)),
+            volumen: s.fecha_realizada ? seriesPorGrupo(series, lunesDe(s.fecha_realizada)) : null };
+        }
       });
       return out;
     },
@@ -6322,7 +6438,8 @@ export function crearApi(backend, opciones = {}) {
     // v0.71 (043): cada publicación con su tema, sus fotos (varias), su mejor respuesta y si la he guardado; los filtros de
     // los temas, «Guardados» y una búsqueda (buscar: por el texto y el nombre, en la base, con la misma paginación). Sin la
     // 043, como antes (con043: false).
-    async muro({ limite = 20, antes = null, filtro = 'todo', buscar = '' } = {}) {
+    // (114) id: solo esa publicación (la de un enlace o un aviso), con todo lo suyo
+    async muro({ limite = 20, antes = null, filtro = 'todo', buscar = '', id = null } = {}) {
       const yo = uid();
       const con043 = (await api.comunidad043()) === true;
       // (v0.72, 044) con la publicación programada y la retenida; al coach, lo programado no le sale en el muro (sale en
@@ -6334,16 +6451,18 @@ export function crearApi(backend, opciones = {}) {
       const con053 = con045 && (await api.comunidad053()) === true;
       // (113) editado, la frase de las fotos, el vídeo del canal, la nota de voz de una pregunta y si está fijada en el perfil
       const con113 = con053 && (await api.comunidad113()) === true;
-      const cols = con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
+      // (114) el comentario fijado, lo destacado y la receta compartida
+      const con114 = con113 && (await api.comunidad114()) === true;
+      const cols = con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
       const tope = con044 ? new Date(Date.now() + 20000).toISOString() : null;
-      let f = filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
-      if (con043 && filtro === 'guardados') {
+      let f = id ? { eq: { id } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
+      if (!id && con043 && filtro === 'guardados') {
         const g = await b.select('comunidad_guardados', { eq: { perfil_id: yo }, cols: 'post_id' }).catch(() => []);
         f = { in: { id: g.map((x) => x.post_id) } };
       }
       // (v0.73, 045) los momentos de 24 horas van en su tira, no en el muro
       f = { ...f, neq: { ...(f.neq || {}), tipo: 'momento' } };
-      const busca = con043 && busquedaValida(buscar);
+      const busca = !id && con043 && busquedaValida(buscar);
       let fijadas, sueltas, personas, hayMas;
       if (busca) {
         // (la base da los que coinciden, de limite en limite; después se leen como siempre, con el filtro encima)
@@ -6367,7 +6486,9 @@ export function crearApi(backend, opciones = {}) {
       if ([...(fijadas || []), ...(sueltas || [])].some((x) => x.autor_id && !personas[x.autor_id])) personas = await api.personasComunidad({ con: [...(fijadas || []), ...(sueltas || [])].map((x) => x.autor_id) });
       const resto = busca ? sueltas : sueltas.filter((x) => !antes || x.creado_en < antes);
       if (!busca) hayMas = resto.length > limite;
-      const posts = [...fijadas, ...resto.slice(0, limite)];
+      // (114) lo que el coach ha destacado hoy, arriba (en «Todo», sin búsqueda)
+      const lista = [...fijadas, ...resto.slice(0, limite)];
+      const posts = con114 && !id && !antes && !busca && filtro === 'todo' ? await (await c114(api, b)).conDestacada(lista, cols) : lista;
       const ids = posts.map((x) => x.id);
       const encuestas = posts.filter((x) => x.tipo === 'encuesta').map((x) => x.id);
       const [reacciones, comentarios, votos, guardados, seguidas] = ids.length ? await Promise.all([
@@ -6383,6 +6504,9 @@ export function crearApi(backend, opciones = {}) {
       const V = agrupar(votos, 'post_id');
       const G = new Set(guardados.map((x) => x.post_id));
       const S = Object.fromEntries((seguidas || []).map((x) => [x.post_id, !!x.sigue]));
+      // (114) de las encuestas anónimas, cada uno solo ve su voto: los números, aparte
+      const anonimas = con114 ? posts.filter((x) => x.tipo === 'encuesta' && x.encuesta?.anonima).map((x) => x.id) : [];
+      const cuentas = anonimas.length ? await (await c114(api, b)).cuentasEncuestas(anonimas).catch(() => ({})) : {};
       const autorDe = (id) => personas[id] || { nombre: 'Alguien del equipo', foto: null, coach: false };
       // (053) las publicaciones citadas (si ya no se ven, la cita sale como «ya no está»)
       const citadas = {};
@@ -6399,6 +6523,7 @@ export function crearApi(backend, opciones = {}) {
         con045,
         con053,
         con113,
+        con114,
         posts: posts.filter((x) => !(x.publicar_en && Date.parse(x.publicar_en) > Date.now() + 20000) && x.tipo !== 'momento').map((x) => {
           const rs = R[x.id] || [];
           const porTipo = {};
@@ -6406,12 +6531,12 @@ export function crearApi(backend, opciones = {}) {
           const mejor = x.mejor_comentario ? (C[x.id] || []).find((c) => c.id === x.mejor_comentario) : null;
           return {
             ...x, autor: autorDe(x.autor_id), mio: x.autor_id === yo, reacciones: porTipo, miReaccion: rs.find((r) => r.autor_id === yo)?.tipo || null, comentarios: (C[x.id] || []).length,
-            mencionados: mencionadosDe(x.menciones, personas), con043, con044, con045, con053, con113, fotos: fotosDe(x), guardado: G.has(x.id), retenida: !!x.retenida,
+            mencionados: mencionadosDe(x.menciones, personas), con043, con044, con045, con053, con113, con114, fotos: fotosDe(x), guardado: G.has(x.id), retenida: !!x.retenida,
             // (113) si la sigo (true), la he dejado de seguir (false) o como al principio (null)
             sigo: x.id in S ? S[x.id] : null,
             // (la mejor respuesta, si se ve; en una pregunta, si es del coach: «Respondida por el coach»)
             mejor_comentario: mejor ? mejor.id : null, respondidaCoach: !!mejor && x.tema === 'pregunta' && !!personas[mejor.autor_id]?.coach,
-            ...(x.tipo === 'encuesta' ? { resultados: resultadosEncuesta(x.encuesta, V[x.id] || [], yo, (id) => autorDe(id).nombre) } : {}),
+            ...(x.tipo === 'encuesta' ? { resultados: resultadosEncuesta(x.encuesta, V[x.id] || [], yo, (id) => autorDe(id).nombre, cuentas[x.id] || null) } : {}),
             ...(x.cita_post_id ? { cita: citadas[x.cita_post_id] || { id: x.cita_post_id, borrada: true } } : {}),
           };
         }),
@@ -6435,7 +6560,8 @@ export function crearApi(backend, opciones = {}) {
     // v0.72 (044): el coach puede programarlo (publicarEn: ISO; hasta entonces solo lo ve él)
     // (113) alt: la frase que describe las fotos; video: { id, titulo } de un vídeo del canal (el coach, en un aviso); voz: { blob,
     // segundos } una nota de voz en una pregunta al coach (se registra y después se sube, como las fotos)
-    async publicarEnComunidad({ texto = '', foto = null, fotos = [], tema = null, fijada = false, menciones = [], encuesta = null, publicarEn = null, citaPostId = null, alt = null, video = null, voz = null } = {}) {
+    // (belleza 41, segunda tanda) alSubir(hechas, total): cómo va la subida de las fotos (para su barra)
+    async publicarEnComunidad({ texto = '', foto = null, fotos = [], tema = null, fijada = false, menciones = [], encuesta = null, publicarEn = null, citaPostId = null, alt = null, video = null, voz = null, alSubir = null } = {}) {
       const yo = await api.perfil();
       const coach = yo?.rol === 'coach';
       const m = { menciones: [...new Set(menciones || [])].slice(0, MAX_MENCIONES) };
@@ -6451,6 +6577,7 @@ export function crearApi(backend, opciones = {}) {
         if (!coach && (await api.comunidad053()) !== true) throw new Error(`Las encuestas de los atletas: ${AVISO_053.toLowerCase()}.`);
         const e = limpiarEncuesta(encuesta);
         if (e.error) throw new Error(e.error);
+        if ((e.encuesta.anonima || e.encuesta.varias) && (await api.comunidad114()) !== true) throw new Error('Las encuestas anónimas o de varias respuestas: falta poner al día la base (migración 114).');
         return (await b.insert('comunidad_posts', [{ tipo: 'encuesta', texto: e.pregunta, encuesta: e.encuesta, ...(coach && fijada ? { fijada: true } : {}), ...m, ...prog }]).catch(prog.publicar_en ? falta044 : coach ? falta029 : falta053))[0];
       }
       // (053) citar otra publicación: con texto, sin fotos
@@ -6478,7 +6605,8 @@ export function crearApi(backend, opciones = {}) {
       if (blobs.length) {
         const subidas = [];
         try {
-          for (let i = 0; i < blobs.length; i++) { await b.storage.subir(rutas[i], blobs[i], 'image/jpeg', { bucket: 'comunidad' }); subidas.push(rutas[i]); }
+          alSubir?.(0, blobs.length);
+          for (let i = 0; i < blobs.length; i++) { await b.storage.subir(rutas[i], blobs[i], 'image/jpeg', { bucket: 'comunidad' }); subidas.push(rutas[i]); alSubir?.(i + 1, blobs.length); }
         } catch (e) {
           await b.delete('comunidad_posts', { eq: { id: post.id } }).catch(() => {});
           if (subidas.length) await b.storage.borrar(subidas, 'comunidad').catch(() => {});
@@ -6517,31 +6645,38 @@ export function crearApi(backend, opciones = {}) {
       const con045 = con044 && (await api.comunidad045()) === true;
       // (113) y su nota de voz
       const con113 = con045 && (await api.comunidad113()) === true;
+      // (114) y si está editado, su foto y las cuatro reacciones
+      const con114 = con113 && (await api.comunidad114()) === true;
       const [filas041, personas] = await Promise.all([
-        b.select('comunidad_comentarios', { eq: { post_id: postId }, order: [['creado_en', 'asc']], cols: `${COLS},responde_a${con044 ? ',retenido' : ''}${con045 ? ',pegatina' : ''}${con113 ? ',audio_ruta,audio_seg' : ''}` }).catch(() => null),
+        b.select('comunidad_comentarios', { eq: { post_id: postId }, order: [['creado_en', 'asc']], cols: `${COLS},responde_a${con044 ? ',retenido' : ''}${con045 ? ',pegatina' : ''}${con113 ? ',audio_ruta,audio_seg' : ''}${con114 ? ',editado_en,foto_ruta' : ''}` }).catch(() => null),
         api.personasComunidad(),
       ]);
       const con041 = !!filas041;
       const filas = filas041 || await b.select('comunidad_comentarios', { eq: { post_id: postId }, order: [['creado_en', 'asc']], cols: COLS }).catch(falta029);
       const yo = uid();
       const ids = filas.map((c) => c.id);
-      const reac = con041 && ids.length ? await b.select('comunidad_comentario_reacciones', { in: { comentario_id: ids }, cols: 'comentario_id,autor_id' }).catch(() => []) : [];
+      const reac = con041 && ids.length ? await b.select('comunidad_comentario_reacciones', { in: { comentario_id: ids }, cols: `comentario_id,autor_id${con114 ? ',tipo' : ''}` }).catch(() => []) : [];
+      const r114 = con114 ? await c114(api, b) : null;
       const R = agrupar(reac, 'comentario_id');
       const nombre = (id) => personas[id]?.nombre || 'Alguien del equipo';
       return filas.map((c) => ({
         ...c, responde_a: c.responde_a || null, con041, retenido: !!c.retenido, pegatina: c.pegatina || null, con045, con113, audio_ruta: c.audio_ruta || null, audio_seg: c.audio_seg || null,
         autor: personas[c.autor_id] || { nombre: 'Alguien del equipo', foto: null, coach: false }, mio: c.autor_id === yo, mencionados: mencionadosDe(c.menciones, personas),
-        fuerza: (R[c.id] || []).map((r) => nombre(r.autor_id)), miFuerza: (R[c.id] || []).some((r) => r.autor_id === yo),
+        fuerza: (R[c.id] || []).filter((r) => (r.tipo || 'fuerza') === 'fuerza').map((r) => nombre(r.autor_id)), miFuerza: (R[c.id] || []).some((r) => r.autor_id === yo && (r.tipo || 'fuerza') === 'fuerza'),
+        con114, editado_en: c.editado_en || null, foto_ruta: c.foto_ruta || null,
+        ...(r114 ? r114.reaccionesComentario(R[c.id] || [], yo, nombre) : {}),
       }));
     },
     // respondeA (v0.69, 041): el comentario al que responde (la base lo cuelga del primero si es una respuesta)
     // (113) voz: { blob, segundos } una nota de voz de hasta un minuto (con o sin texto): primero se registra el comentario y después
     // se sube el audio (Storage solo acepta los ya registrados); si la subida falla, el comentario se quita
-    async comentarEnComunidad(postId, texto, menciones = [], respondeA = null, voz = null) {
+    // (114) foto: un Blob JPEG (ya reducido): como la nota de voz, se registra el comentario y después se sube (datos/api-comunidad114.js)
+    async comentarEnComunidad(postId, texto, menciones = [], respondeA = null, voz = null, foto = null) {
       const t = String(texto || '').trim();
-      if (!t && !voz) throw new Error('Escribe el comentario.');
+      if (!t && !voz && !foto) throw new Error('Escribe el comentario.');
       if (t.length > MAX_COMENTARIO) throw new Error(`Hasta ${MAX_COMENTARIO} letras.`);
       const m = [...new Set(menciones || [])].slice(0, MAX_MENCIONES);
+      if (foto && !voz) return (await c114(api, b)).comentarConFoto(postId, t, m, respondeA, foto);
       const audio = voz ? await (await medida113(api, b)).rutaVozComunidad(voz) : null;
       const [fila] = await b.insert('comunidad_comentarios', [{ post_id: postId, texto: t || (audio ? 'Nota de voz' : t), ...(m.length ? { menciones: m } : {}), ...(respondeA ? { responde_a: respondeA } : {}),
         ...(audio ? { audio_ruta: audio.ruta, audio_seg: audio.seg } : {}) }])
@@ -6563,9 +6698,10 @@ export function crearApi(backend, opciones = {}) {
       return b.rpc('comunidad_votar', { p_post: postId, p_opcion: Number(opcion) }).catch(falta029);
     },
     // (113) con su nota de voz, si la lleva (se borra de Storage después del comentario: antes, la base no deja)
-    async borrarComentarioComunidad(id, audioRuta = null) {
+    async borrarComentarioComunidad(id, audioRuta = null, fotoRuta = null) {
       const r = await b.delete('comunidad_comentarios', { eq: { id } });
-      if (audioRuta) await b.storage.borrar([audioRuta], 'comunidad').catch(() => {});
+      const rutas = [audioRuta, fotoRuta].filter(Boolean);
+      if (rutas.length) await b.storage.borrar(rutas, 'comunidad').catch(() => {});
       return r;
     },
     async ocultarComentarioComunidad(id, oculto = true) {
@@ -6615,7 +6751,8 @@ export function crearApi(backend, opciones = {}) {
       const fila = (await b.update('comunidad_reportes', { resuelto_en: new Date().toISOString() }, { eq: { id } }))[0] || null;
       let copias = [...new Set([fila?.copia_foto, ...(fila?.copia_fotos || [])].filter(Boolean))];
       // (v0.73, revisión) no la que guarda otro aviso abierto (dos avisos de un mismo momento: se borra al resolver el último)
-      if (copias.length && !fila.post_id) {
+      // (114) ni el de un comentario con foto que ya se ha borrado (su publicación sigue, pero la foto ya no la usa nadie)
+      if (copias.length && (!fila.post_id || (fila.de_comentario && !fila.comentario_id))) {
         const abiertos = await b.select('comunidad_reportes', { nulo: ['resuelto_en'], cols: 'id,copia_foto,copia_fotos' }).catch(() => null);
         copias = abiertos ? copias.filter((r) => !abiertos.some((k) => k.id !== id && (k.copia_foto === r || (k.copia_fotos || []).includes(r)))) : [];
         if (copias.length) await b.storage.borrar(copias, 'comunidad').catch(() => {});
@@ -6931,10 +7068,11 @@ export function crearApi(backend, opciones = {}) {
     },
     // Los eventos de la última semana y los que vienen (los cancelados también: salen como tales), cada uno con quién va (los
     // nombres, como en las reacciones: de quien se ve), cuántos no van y mi respuesta (true, false o null). null sin la 044.
-    async eventosComunidad() {
+    // (114) desde: otra fecha de inicio (ISO; el calendario del equipo lee el mes entero)
+    async eventosComunidad({ desde = null } = {}) {
       let eventos;
       try {
-        eventos = await b.select('comunidad_eventos', { gte: { empieza_en: new Date(Date.now() - 7 * 864e5).toISOString() }, order: [['empieza_en', 'asc']] });
+        eventos = await b.select('comunidad_eventos', { gte: { empieza_en: desde || new Date(Date.now() - 7 * 864e5).toISOString() }, order: [['empieza_en', 'asc']] });
       } catch { return null; }
       if (!eventos.length) return [];
       const yo = uid();
@@ -7166,6 +7304,8 @@ export function crearApi(backend, opciones = {}) {
       out.pausas = await api.pausas(atletaId).catch(() => []);
       // (v0.174, 077) sus suplementos (también los archivados) y los días que los tomó
       out.suplementos = (await api.suplementos(perfilId && perfilId === uid() ? null : atletaId, { desde: '2000-01-01', todos: true }).catch(() => null)) || null;
+      // (115) los protocolos FBE que activó (también los que quitó) y los días que los marcó
+      out.protocolos = (await b.rpc('protocolos_de', { p_atleta: perfilId && perfilId === uid() ? null : atletaId, p_desde: '2000-01-01', p_todos: true }).catch(() => null)) || null;
       // (072) la música que abrió en cada sesión y lo que más abre (desde siempre)
       out.musica_abierta = (await api.musicaMasAbierta('2000-01', '2100-12', perfilId && perfilId === uid() ? null : atletaId, 2000).catch(() => [])) || [];
       // (v0.160, 072) la música de cada sesión y las aperturas por mes; y, si es suya, la lista que comparte con sus parejas de racha
@@ -7225,6 +7365,9 @@ export function crearApi(backend, opciones = {}) {
         // (113) y lo de la comunidad a tu medida: a quién has bloqueado, lo que sigues y los avisos del coach que has visto
         const extra = out.comunidad ? await b.rpc('comunidad_mis_datos_113', {}).catch(() => null) : null;
         if (extra) out.comunidad = { ...out.comunidad, ...extra };
+        // (114) y lo que ocultas, a quién silencias, tus «A mí también», tus listas de espera y tus retos propuestos
+        const extra114 = out.comunidad ? await b.rpc('comunidad_mis_datos_114', {}).catch(() => null) : null;
+        if (extra114) out.comunidad = { ...out.comunidad, ...extra114 };
       }
       else {
         const [miembro, publicaciones, comentarios, reacciones, votos, animos] = await Promise.all(['comunidad_miembros', 'comunidad_posts', 'comunidad_comentarios', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos']
@@ -7880,6 +8023,9 @@ export function crearApi(backend, opciones = {}) {
     async plantillas() {
       return b.select('bloques', { eq: { es_plantilla: true }, order: [['nombre', 'asc']] });
     },
+    // (3/12/2026, capítulo de selección) Los movimientos básicos que le faltan a cada plantilla (en api-equipo.js, fuera del arranque)
+    async faltanEnPlantillas(ids = []) { return (await import('./api-equipo.js')).faltanEnPlantillas(api, b, ids); },
+    async resumenDePlantillas(ids = []) { return (await import('./api-equipo.js')).resumenDePlantillas(api, b, ids); },
     // (pulido 3.5) La biblioteca de ejercicios (unos 385 kB con sus instrucciones) se guarda en el dispositivo y solo
     // se vuelve a bajar cuando cambia: con la migración 048, la base da una huella de su contenido (una respuesta de
     // unas letras) y, si es la de lo guardado, no se baja nada. Sin la migración, se baja entera como hasta ahora.
@@ -8018,7 +8164,11 @@ export function crearApi(backend, opciones = {}) {
       // El nombre de cada ejercicio, para el salto de carga (barra, mancuernas, máquina)
       const todas = sesiones.length ? await b.select('sesion_ejercicios', { in: { sesion_id: sesiones.map((x) => x.id) }, cols: 'ejercicio_id' }) : [];
       const ids = unicos(todas.map((x) => x.ejercicio_id));
-      const nombres = ids.length ? Object.fromEntries((await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre' })).map((e) => [e.id, e.nombre])) : {};
+      const ejsCopia = ids.length ? Object.fromEntries((await b.select('ejercicios', { in: { id: ids }, cols: 'id,nombre,tipo' })).map((e) => [e.id, e])) : {};
+      const nombres = Object.fromEntries(Object.values(ejsCopia).map((e) => [e.id, e.nombre]));
+      // (4/12/2026, capítulo de periodización, punto 10) con una de las progresiones del bloque de un toque, la suya
+      const tipoProg = progresion.tipo || null;
+      const { pautaSiguiente } = tipoProg ? await import('../logica/bloque-toque.js') : {};
       const paresMusica = [];  // (072) la música de cada sesión, con ella
       for (const s of sesiones) {
         if (sinCarrera && esCarrera(s)) continue;
@@ -8030,7 +8180,8 @@ export function crearApi(backend, opciones = {}) {
           // (series_detalle solo si la base lo tiene: sin la 024, la fila no trae la columna y no se manda)
           const campos = Object.fromEntries(CAMPOS_SE.filter((c) => c !== 'series_detalle' || c in p).map((c) => [c, p[c] ?? null]));
           // (v0.186) los ejercicios con candado pasan tal cual: ni progresan ni se descargan
-          const f = fijos.has(p.ejercicio_id) ? campos : progresarPauta(campos, opciones, { nombre: nombres[p.ejercicio_id] || '', descarga });
+          const f = fijos.has(p.ejercicio_id) ? campos : tipoProg ? pautaSiguiente(campos, { tipo: tipoProg, paso: progresion.paso || 1, ejercicio: ejsCopia[p.ejercicio_id] || {}, descarga })
+            : progresarPauta(campos, opciones, { nombre: nombres[p.ejercicio_id] || '', descarga });
           f.sesion_id = copiaSesion.id;
           return f;
         }));
@@ -8064,13 +8215,14 @@ export function crearApi(backend, opciones = {}) {
       });
     },
     // Preparar varias semanas de un golpe (el mes): cada una sale de la anterior con su progresión, en borrador.
-    // opciones: { n: 1-4, kg, rpe, rir, reps, descargaUltima }. Devuelve las semanas nuevas, en orden.
+    // opciones: { n: 1-4, kg, rpe, rir, reps, descargaUltima, tipo (una progresión del bloque de un toque) }. Devuelve las
+    // semanas nuevas, en orden.
     async prepararSemanas(semanaId, { n = 1, descargaUltima = false, ...progresion } = {}) {
       const total = Math.max(1, Math.min(4, Math.round(Number(n) || 1)));
       const nuevas = [];
       let origen = semanaId;
       for (let i = 1; i <= total; i++) {
-        const nueva = await api.duplicarSemana(origen, { ...progresion, descarga: descargaUltima && i === total });
+        const nueva = await api.duplicarSemana(origen, { ...progresion, paso: i, descarga: descargaUltima && i === total });
         nuevas.push(nueva);
         origen = nueva.id;
       }

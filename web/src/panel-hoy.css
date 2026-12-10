@@ -11,7 +11,7 @@
 
 /* Lo que has ocultado: plegado al final, como una fila mas */
 .ocultas-hoy { margin-top: var(--esp-4); }
-.ocultas-hoy > summary { display: flex; align-items: center; gap: var(--esp-10); min-height: 44px; padding: var(--esp-8) var(--esp-14); border-radius: var(--r); color: var(--tinta-2); font-size: var(--tipo-pie); font-weight: 650; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.ocultas-hoy > summary { display: flex; align-items: center; gap: var(--esp-10); min-height: 44px; padding: var(--esp-8) var(--esp-14); border-radius: var(--r); color: var(--tinta-2); font-size: var(--tipo-pie); font-weight: 600; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 .ocultas-hoy > summary::-webkit-details-marker { display: none; }
 .ocultas-hoy > summary svg { width: var(--ico-18); height: var(--ico-18); flex: none; }
 .ocultas-hoy > summary .plegable-flecha { margin-left: auto; }
@@ -28,6 +28,6 @@
 /* (v0.141) Tu reloj, de un vistazo: hoy frente a tu media */
 .tabla-reloj { width: 100%; border-collapse: collapse; font-size: var(--tipo-pie); }
 .tabla-reloj th, .tabla-reloj td { padding: var(--esp-8) var(--esp-6); border-bottom: var(--filo-fino) solid var(--linea); text-align: right; }
-.tabla-reloj th[scope="row"], .tabla-reloj thead th:first-child { text-align: left; font-weight: 650; }
+.tabla-reloj th[scope="row"], .tabla-reloj thead th:first-child { text-align: left; font-weight: 600; }
 .tabla-reloj thead th { font-size: var(--letra-12); color: var(--tinta-2); font-weight: 700; }
 .tabla-reloj tbody tr:last-child > * { border-bottom: 0; }

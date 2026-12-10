@@ -16,6 +16,11 @@ import * as S from '../../logica/dolor-sesion.js';
 import { MOLESTIA_SIGUE } from '../../logica/esencial-vida.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { hoyISO, sumarDias } from '../../logica/fechas.js';
+import { siMolestaDe } from '../../logica/ficha-extras.js';
+import { fichaDeEjercicio } from '../../datos/guias.js';
+// (5/12/2026, belleza 4.47) la zona, dibujada en el mapa pequeño, junto al «Si te molesta» de su ficha
+const MapaMuscular = perezoso(() => import('../MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
+import { ZONA_GRUPO } from '../../logica/musculos-texto.js';
 
 // (la escala y la leyenda, del trozo de «Me duele algo», perezosas: importarlas tal cual las sacaría a un trozo compartido
 // y sus estilos irían al común)
@@ -71,8 +76,10 @@ async function apuntar(backend, lectura) {
 // empezar; alCambiarVarios({ pauta: id | null }, ejercicios) pone o quita su alternativa (M7)
 export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPorId = {}, sustitutos = {}, hechas = {}, alEstado, alCambiarVarios }) {
   const previa = usePrevia();
-  const { api, backend, aviso } = useApp();
+  const { api, backend, aviso, atleta } = useApp();
   const on = encendido('molestias_zona', previa);
+  // (4/12/2026, capítulo de carga y repeticiones, punto 9, P: 'mas_ligero') la opción «más ligero y más repeticiones»
+  const ligeroOn = on && encendido('mas_ligero', previa);
   const d = useDolor(0);
   const hoy = hoyISO();
   const { ps, ejs } = enMotor(pautas);
@@ -99,7 +106,15 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
   const [error, setError] = useState(null);
 
   // A la sesión: qué pautas van ajustadas (M5) y tras cuáles se pregunta durante (M4)
+  // (capítulo de carga y repeticiones, punto 9) lo que eligió hoy (en este móvil) o, si no ha dicho nada hoy, lo de la
+  // última vez con esa zona (esencial_arbol)
+  const ligeros = ligeroOn ? S.ligerosEnSesion({ pautas: ps, ejercicios: conTodos, estado }).filter((x) => !sustitutos?.[x.pauta_id]) : [];
+  const kLigero = `fbe-ligero:${sesion?.id}`;
+  const [hoyLigero, setHoyLigero] = useState(() => { try { return JSON.parse(leer(kLigero) || '{}'); } catch { return {}; } });
+  const recordados = useCarga(() => (ligeros.length && atleta?.id ? import('../../datos/api-arbol.js').then((m) => m.estadosArbol(backend, atleta.id, 'ligero')).catch(() => ({})) : Promise.resolve({})), [ligeros.length, atleta?.id]);
+  const conLigero = (x) => (x.pauta_id in hoyLigero ? !!hoyLigero[x.pauta_id] : !!recordados.datos?.[S.claveLigero(x.ejercicio_id)]);
   const parches = {};
+  for (const x of ligeros) if (conLigero(x)) { const p = ps.find((y) => y.id === x.pauta_id); if (p) parches[x.pauta_id] = S.pautaMasLigera(p); }
   for (const a of ajustes) for (const pid of a.pautas) { const p = ps.find((x) => x.id === pid); if (p && !parches[pid]) { const c = S.conAjuste(p); parches[pid] = { series: c.series, carga_sugerida_kg: c.carga_sugerida_kg, series_detalle: c.series_detalle }; } }
   const porPauta = {};
   for (const z of zonas) for (const pid of z.pautas) porPauta[pid] ||= z.zona;
@@ -123,6 +138,13 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
   }, [claveRojo, on]);
 
   if (!on || !d.datos?.hay || (!zonas.length && !rojo.length && !ajustes.length)) return null;
+  const cambiarLigero = (x) => {
+    const si = !conLigero(x);
+    const nuevo = { ...hoyLigero, [x.pauta_id]: si };
+    setHoyLigero(nuevo);
+    guardar(kLigero, JSON.stringify(nuevo));
+    if (atleta?.id) import('../../datos/api-arbol.js').then((m) => m.guardarArbol(backend, atleta.id, S.claveLigero(x.ejercicio_id), si ? { desde: hoy, zona: x.zona } : null)).catch(() => {});
+  };
   const elegir = async (zona, n) => {
     setDichos((x) => ({ ...x, [zona]: n }));
     setError(await apuntar(backend, { zona, valor: n, momento: 'antes', sesion_id: sesion.id }));
@@ -157,9 +179,23 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
                     ? <>{puesta ? `${x.nombre}: hoy, ${x.alternativa.nombre.toLowerCase()}, que la carga menos. Empieza ligero.` : `${x.nombre}: su alternativa que menos la carga es ${x.alternativa.nombre.toLowerCase()}.`}{' '}
                       <button type="button" class="btn-texto mini" onClick={() => alCambiarVarios?.({ [x.pauta_id]: puesta ? null : x.alternativa.id }, puesta ? [] : [x.alternativa])}>{puesta ? 'Volver al de tu plan' : 'Ponerla'}</button></>
                     : `${x.nombre}: ninguna de sus alternativas la carga menos. Hoy, sin subir; si pasa de 4, déjalo.`}
+                  <AjusteDeFicha ejercicioId={x.ejercicio_id} zona={x.zona} nombre={x.nombre} />
                 </li>
               );
             })}
+          </ul>
+        </div>
+      )}
+      {ligeros.length > 0 && (
+        <div class="dse-rojo pila-xs" data-mas-ligero="">
+          <Arte id="esencial-mas-ligero" />
+          <p class="peq">{S.TEXTO_MAS_LIGERO}</p>
+          <ul class="lista-puntos dse-lista">
+            {ligeros.map((x) => (
+              <li key={'ligero' + x.pauta_id} class="peq">{x.nombre}{conLigero(x) ? ': hoy, de 15 a 20 con menos peso.' : '.'}{' '}
+                <button type="button" class="btn-texto mini" aria-pressed={conLigero(x) ? 'true' : 'false'} onClick={() => cambiarLigero(x)}>{conLigero(x) ? S.BOTON_COMO_ESTABA : S.BOTON_MAS_LIGERO}</button>
+              </li>
+            ))}
           </ul>
         </div>
       )}
@@ -168,13 +204,26 @@ export function DolorEnSesion({ sesion, semana = null, pautas = [], ejerciciosPo
   );
 }
 
+// (3/12/2026, motor 2) En rojo, junto a la alternativa: el «Si te molesta» de la ficha del ejercicio de su plan para esa
+// zona, para quien prefiera seguir con él (si la ficha no lo tiene, nada)
+function AjusteDeFicha({ ejercicioId, zona, nombre }) {
+  const { backend } = useApp();
+  const f = useCarga(() => (ejercicioId ? fichaDeEjercicio({ backend }, ejercicioId).catch(() => null) : Promise.resolve(null)), [ejercicioId]);
+  const linea = f.datos ? siMolestaDe(f.datos.ficha, zona) : null;
+  return linea ? <span class="mini secundario dse-ajuste-ficha">{` Si prefieres seguir con ${nombre.toLowerCase()}: ${linea}`}</span> : null;
+}
+
 // ---------- Durante: tras la primera serie de un ejercicio que carga esa zona (M4) ----------
 // inicio: cómo estaba esa zona al empezar la sesión (lo que apuntó antes; sin eso, no se mira si va subiendo)
-export function DolorDurante({ zona, sesionId, pautaId, inicio = null }) {
+// (3/12/2026, motor 2) ejercicioId: el que está haciendo; si pasa de 4 o va a más, antes de cambiarlo, el «Si te molesta»
+// de su ficha para esa zona (si lo tiene)
+export function DolorDurante({ zona, sesionId, pautaId, inicio = null, ejercicioId = null }) {
   const { backend } = useApp();
   const [v, setV] = useState(null);
   const [error, setError] = useState(null);
-  const regla = v != null ? S.reglaDurante({ valor: v, inicio, zona }) : null;
+  const necesita = v != null && S.reglaDurante({ valor: v, inicio, zona })?.nivel === 'baja';
+  const ficha = useCarga(() => (necesita && ejercicioId ? fichaDeEjercicio({ backend }, ejercicioId).catch(() => null) : Promise.resolve(null)), [necesita, ejercicioId]);
+  const regla = v != null ? S.reglaDurante({ valor: v, inicio, zona, ajuste: ficha.datos ? siMolestaDe(ficha.datos.ficha, zona) : null }) : null;
   const elegir = async (n) => {
     setV(n);
     setError(await apuntar(backend, { zona, valor: n, momento: 'durante', sesion_id: sesionId }));
@@ -183,7 +232,9 @@ export function DolorDurante({ zona, sesionId, pautaId, inicio = null }) {
     <div class="dse-durante pila-xs" role="group" aria-labelledby={`dse-dur-${pautaId}`}>
       <span class="peq" id={`dse-dur-${pautaId}`}>{`¿Cómo va ${S.tuZona(zona)} con este ejercicio?`}</span>
       <EscalaDolor etiqueta={`${may(S.tuZona(zona))} con este ejercicio, de 0 a 10`} valor={v} alCambiar={elegir} />
-      <ReglaCaja regla={regla} />
+      {regla?.ajuste && ZONA_GRUPO[zona] ? (
+        <div class="fb4-dolor-ficha"><span class="fb4-dz-mapa" aria-hidden="true"><MapaMuscular series={{ [ZONA_GRUPO[zona]]: 15 }} leyenda={false} rotulos={false} etiqueta={S.tuZona(zona)} /></span><ReglaCaja regla={regla} /></div>
+      ) : <ReglaCaja regla={regla} />}
       {error && <p class="mini error" role="alert">{error}</p>}
     </div>
   );

@@ -5,6 +5,7 @@ import { hoyISO, sumarDias as sumar, diasEntre as diasEntreIso, lunesDe, fechaMa
 import { textoVisible } from '../logica/texto.js';
 import { resumenCobros } from '../logica/cobros.js';
 import { resultadoCribado } from '../logica/cuestionario.js';
+import { inicialValido, saludExtraValida } from '../logica/cuestionario-inicial.js';
 import { plantillaEsencial } from '../logica/esencial-alta.js';
 import { copiarPlantillaEsencial, semanaSiguienteEsencial, planComidaEsencialDemo, ajusteComidaEsencialDemo, planMotorDemo, revisionNutricionDemo, pruebaDemo, alternativaEsencialDemo, cambiarDiasEsencialDemo, cerrarSemanaEsencialDemo, elegirRutinaEsencialDemo, rehacerSinEmpezarDemo, catalogoEsencialDemo, dolorDemo, molestiaValidaDemo } from './semilla-esencial.js';
 import { respuestaValida } from '../logica/preguntas.js';
@@ -49,11 +50,11 @@ const DEFECTOS = {
   invitaciones: () => ({ creada_en: ahora(), usada_en: null }),
   consentimientos: () => ({ aceptado_en: ahora(), revocado_en: null }),
   ejercicios: () => ({ grupos_musculares: [], activo: true, variante: null, video_url: null, instrucciones: null, errores: null, alternativas: [], tipo: [], rango_reps: null, creado_en: ahora() }),
-  bloques: () => ({ es_plantilla: false, estado: 'planificado', atleta_id: null, numero: null, foco: null, objetivo: null, objetivo_logrado: null, descripcion: null, fecha_inicio: null, fecha_fin: null, creado_en: ahora() }),
+  bloques: () => ({ es_plantilla: false, estado: 'planificado', atleta_id: null, numero: null, foco: null, objetivo: null, objetivo_logrado: null, descripcion: null, fecha_inicio: null, fecha_fin: null, fase_id: null, creado_en: ahora() }),
   semanas: () => ({ programacion: 'no_iniciada', foco: null, fecha_inicio: null, nota_coach: null, propuesta_motor: null }),
   sesiones: () => ({ tipo: 'fuerza', completada: false, intencion: null, dinamica: null, fecha_realizada: null, nota_atleta: null, duracion_min: null, rpe_sesion: null, revisada_en: null, preparacion: null, dia_previsto: null, cardio: null, cardio_hecho: null }),
   sesion_ejercicios: () => ({ prioridad: 'media', superserie: null, reps_min: null, reps_max: null, rir_objetivo: null, rpe_objetivo: null, carga_sugerida_kg: null, descanso_seg: null, tempo: null, notas_coach: null, variante: null, backoff_pct: null, series_detalle: null }),
-  series: () => ({ registrada_en: ahora(), kg: null, reps: null, rpe: null, rir: null, nota: null, sustituto_id: null }),
+  series: () => ({ registrada_en: ahora(), kg: null, reps: null, rpe: null, rir: null, nota: null, sustituto_id: null, tecnica: null, reps_extra: null }),   // (125) la técnica y lo de más
   pesos: () => ({ fecha: hoyISO(), notas: null }),
   checkins: () => ({ creado_en: ahora(), revisado_en: null, respuestas: null }),
   molestias: () => ({ notas: null }),
@@ -107,7 +108,7 @@ const DEFECTOS = {
   suscripciones_push: () => ({ dispositivo: null, creada_en: ahora(), usada_en: null, fallos: 0, ultimo_error: null }),
   cuestionarios: () => ({ objetivo: null, objetivos: null, objetivo_detalle: null, experiencia: null, dias_semana: null, minutos_sesion: null, lugar: null, material: [],
     otros_deportes: null, activo: null, enfermedad: null, enfermedad_detalle: null, sintomas: null, otras: null, medicacion_detalle: null,
-    lesiones: null, alergias: null, resultado: null, completado_en: null, pedido_en: null, revisado_en: null, creado_en: ahora(), actualizado_en: ahora() }),
+    lesiones: null, alergias: null, inicial: null, salud_extra: null, resultado: null, completado_en: null, pedido_en: null, revisado_en: null, creado_en: ahora(), actualizado_en: ahora() }),
   cobros_atletas: () => ({ servicio: null, precio_mes: null, ciclo: 'mensual', desde: null, nota: null, actualizado_en: ahora() }),
   pagos: () => ({ estado: 'pendiente', fecha_pago: null, metodo: null, nota: null, creado_en: ahora() }),
   // Migración 022: recetas, recetario de cada atleta, sus comidas del día y su menú
@@ -118,6 +119,15 @@ const DEFECTOS = {
   ejercicios_fichas: () => ({ creado_en: ahora() }),
   // Migración 055: las recetas del equipo que cada atleta se guarda
   recetas_favoritas: () => ({ creada_en: ahora() }),
+  conceptos_leidos: () => ({ leido_en: ahora() }),
+  // Migración 122: las series de referencia y quién puede hacerlas
+  series_referencia: () => ({ sesion_ejercicio_id: null, numero: null, fecha: new Date().toISOString().slice(0, 10), origen: 'app', subir: null, creado_en: ahora() }),
+  referencia_permisos: () => ({ puesto_en: ahora() }),
+  // Migración 123: lo que el árbol de FBE Esencial recuerda de cada atleta (una fila por atleta y clave)
+  esencial_arbol: () => ({ valor: {}, actualizado_en: ahora() }),
+  // Migración 126: el plan del año de FBE Equipo (sus fases y su fecha clave)
+  plan_fases: () => ({ nota: null, creada_en: ahora() }),
+  plan_fecha_clave: () => ({ actualizado_en: ahora() }),
   recetas_atleta: () => ({ factor: 1, orden: 0, nota: null, favorita: false, cambio_pedido_en: null, cambio_nota: null, creada_en: ahora() }),
   comidas_atleta: () => ({ tomas: ['desayuno', 'comida', 'merienda', 'cena'], opcional: null, actualizado_en: ahora() }),
   // Migración 023: los días sin su comida opcional
@@ -127,8 +137,10 @@ const DEFECTOS = {
   atletas_imagenes: () => ({ actualizada_en: ahora() }),   // (080) «A su medida»: las imágenes propias de un atleta
   preguntas_checkin: () => ({ atleta_id: null, tipo: 'escala', unidad: null, ayuda: null, etiqueta_min: null, etiqueta_max: null, orden: 0, activa: true, creado_en: ahora() }),
   // Migración 027: la comunidad del equipo
-  comunidad_posts: () => ({ tipo: 'post', texto: null, foto_ruta: null, sesion_id: null, resumen: null, fijada: false, oculta: false, atleta_id: null, creado_en: ahora(), menciones: [], encuesta: null, reto_id: null, tema: null, fotos: null, mejor_comentario: null, publicar_en: null, retenida: false, editado_en: null, foto_alt: null, video_id: null, video_titulo: null, audio_ruta: null, audio_seg: null, fijada_perfil_en: null }),
-  comunidad_comentarios: () => ({ oculto: false, atleta_id: null, creado_en: ahora(), menciones: [], responde_a: null, retenido: false, pegatina: null, audio_ruta: null, audio_seg: null }),
+  comunidad_posts: () => ({ tipo: 'post', texto: null, foto_ruta: null, sesion_id: null, resumen: null, fijada: false, oculta: false, atleta_id: null, creado_en: ahora(), menciones: [], encuesta: null, reto_id: null, tema: null, fotos: null, mejor_comentario: null, publicar_en: null, retenida: false, editado_en: null, foto_alt: null, video_id: null, video_titulo: null, audio_ruta: null, audio_seg: null, fijada_perfil_en: null,
+    // (114) el comentario fijado, lo destacado y la receta compartida
+    comentario_fijado: null, destacada_hasta: null, receta_id: null }),
+  comunidad_comentarios: () => ({ oculto: false, atleta_id: null, creado_en: ahora(), menciones: [], responde_a: null, retenido: false, pegatina: null, audio_ruta: null, audio_seg: null, editado_en: null, foto_ruta: null }),
   // (044) eventos, plantillas y el atleta de la semana
   comunidad_eventos: () => ({ descripcion: null, plazas: null, cancelado_en: null, creado_en: ahora(), actualizado_en: ahora(), creado_por: null }),
   comunidad_plantillas: () => ({ creado_en: ahora() }),
@@ -156,15 +168,15 @@ const CASCADA = {
     ['marcas', 'atleta_id'], ['objetivos', 'atleta_id'], ['archivos', 'atleta_id'], ['comentarios', 'atleta_id'], ['recursos', 'atleta_id'],
     ['notas_ejercicio', 'atleta_id'], ['avisos', 'atleta_id'], ['habitos', 'atleta_id'], ['registros_habito', 'atleta_id'],
     ['planes_nutricion', 'atleta_id'], ['registros_nutricion', 'atleta_id'], ['cuestionarios', 'atleta_id'], ['preguntas_checkin', 'atleta_id'],
-    ['cobros_atletas', 'atleta_id'], ['agenda_vida', 'atleta_id'], ['objetivos_propuestos', 'atleta_id'], ['objetivos_rondas', 'atleta_id'], ['suplementos', 'atleta_id'], ['suplementos_tomas', 'atleta_id'], ['pausas', 'atleta_id'], ['menu_fotos', 'atleta_id'], ['atletas_imagenes', 'atleta_id'], ['musica_sesion', 'atleta_id'], ['musica_aperturas_lista', 'atleta_id'], ['pagos', 'atleta_id'], ['recetas_atleta', 'atleta_id'], ['comidas_atleta', 'atleta_id'], ['menu_comidas', 'atleta_id'], ['menu_dias', 'atleta_id'], ['recetas_favoritas', 'atleta_id'], ['videos_vistos', 'atleta_id'], ['travesia_semanas', 'atleta_id'], ['apuntes_vistos', 'atleta_id'], ['travesia_envios', 'atleta_id'], ['travesia_perfil', 'atleta_id'], ['travesia_dia', 'atleta_id'], ['travesia_aullidos', 'atleta_id'], ['travesia_aullidos', 'para_atleta_id'], ['travesia_liga', 'atleta_id'], ['apuntes_semanas', 'atleta_id'],
+    ['cobros_atletas', 'atleta_id'], ['agenda_vida', 'atleta_id'], ['objetivos_propuestos', 'atleta_id'], ['objetivos_rondas', 'atleta_id'], ['suplementos', 'atleta_id'], ['suplementos_tomas', 'atleta_id'], ['protocolos_atleta', 'atleta_id'], ['protocolos_hechos', 'atleta_id'], ['pausas', 'atleta_id'], ['menu_fotos', 'atleta_id'], ['atletas_imagenes', 'atleta_id'], ['musica_sesion', 'atleta_id'], ['musica_aperturas_lista', 'atleta_id'], ['pagos', 'atleta_id'], ['recetas_atleta', 'atleta_id'], ['comidas_atleta', 'atleta_id'], ['menu_comidas', 'atleta_id'], ['menu_dias', 'atleta_id'], ['recetas_favoritas', 'atleta_id'], ['videos_vistos', 'atleta_id'], ['travesia_semanas', 'atleta_id'], ['apuntes_vistos', 'atleta_id'], ['travesia_envios', 'atleta_id'], ['travesia_perfil', 'atleta_id'], ['travesia_dia', 'atleta_id'], ['travesia_aullidos', 'atleta_id'], ['travesia_aullidos', 'para_atleta_id'], ['travesia_liga', 'atleta_id'], ['apuntes_semanas', 'atleta_id'],
     ['comunidad_miembros', 'atleta_id'], ['comunidad_posts', 'atleta_id'], ['comunidad_comentarios', 'atleta_id'], ['comunidad_reacciones', 'atleta_id'],
     ['comunidad_votos', 'atleta_id'], ['comunidad_animos', 'atleta_id'], ['comunidad_animos', 'para_atleta_id'],
     ['comunidad_comentario_reacciones', 'atleta_id'], ['comunidad_bienvenidas', 'atleta_id'], ['comunidad_bienvenidas', 'para_atleta_id'],
-    ['comunidad_companeros', 'de_atleta_id'], ['comunidad_companeros', 'para_atleta_id'], ['comunidad_reto_equipos', 'atleta_id'], ['comunidad_evento_asistentes', 'atleta_id'], ['comunidad_destacados', 'atleta_id'], ['tareas', 'atleta_id'], ['conversacion_estado', 'atleta_id'],
+    ['comunidad_companeros', 'de_atleta_id'], ['comunidad_companeros', 'para_atleta_id'], ['comunidad_reto_equipos', 'atleta_id'], ['comunidad_evento_asistentes', 'atleta_id'], ['comunidad_destacados', 'atleta_id'], ['comunidad_evento_espera', 'atleta_id'], ['comunidad_retos_propuestas', 'atleta_id'], ['comunidad_amitambien', 'atleta_id'], ['tareas', 'atleta_id'], ['conversacion_estado', 'atleta_id'],
     ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
     ['recordatorios_tecnica', 'atleta_id'], ['video_autoevaluacion', 'atleta_id'], ['revisiones_semanales', 'atleta_id'],
     ['integraciones', 'atleta_id'], ['salud_diaria', 'atleta_id'], ['contacto_atleta', 'atleta_id'], ['salud_copias', 'atleta_id'],
-    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id']],
+    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id']],
   // Como la 035: la corrección se va con su vídeo; la lista de puntos clave, con su ejercicio
   archivos: [['video_revisiones', 'archivo_id'], ['video_autoevaluacion', 'archivo_id']],
   guias: [['fichas_ejercicio', 'guia_id']],
@@ -176,12 +188,12 @@ const CASCADA = {
   encuestas_chat: [['encuesta_votos', 'encuesta_id']],
   listas_difusion: [['listas_difusion_miembros', 'lista_id']],
   // (043: lo guardado y la pregunta frecuente se van con su publicación)
-  comunidad_posts: [['comunidad_comentarios', 'post_id'], ['comunidad_reacciones', 'post_id'], ['comunidad_votos', 'post_id'], ['comunidad_guardados', 'post_id'], ['comunidad_preguntas', 'post_id'], ['comunidad_seguimientos', 'post_id'], ['comunidad_lecturas', 'post_id']],
+  comunidad_posts: [['comunidad_comentarios', 'post_id'], ['comunidad_reacciones', 'post_id'], ['comunidad_votos', 'post_id'], ['comunidad_guardados', 'post_id'], ['comunidad_preguntas', 'post_id'], ['comunidad_seguimientos', 'post_id'], ['comunidad_lecturas', 'post_id'], ['comunidad_amitambien', 'post_id']],
   // Como la 041: los 💪 se van con su comentario
   comunidad_comentarios: [['comunidad_comentario_reacciones', 'comentario_id']],
   // Como la 042: el reparto de un reto por equipos se va con el reto
   comunidad_retos: [['comunidad_reto_equipos', 'reto_id']],
-  comunidad_eventos: [['comunidad_evento_asistentes', 'evento_id']],
+  comunidad_eventos: [['comunidad_evento_asistentes', 'evento_id'], ['comunidad_evento_espera', 'evento_id']],
   recetas: [['recetas_atleta', 'receta_id'], ['recetas_favoritas', 'receta_id']],
   habitos: [['registros_habito', 'habito_id']],
   menu_comidas: [['menu_fotos', 'entrada_id']],   // (079) la foto se va con su comida
@@ -191,7 +203,7 @@ const CASCADA = {
   sesion_ejercicios: [['series', 'sesion_ejercicio_id']],
 };
 // Al borrar estas filas, los comentarios se quedan sin el enlace (on delete set null)
-const ANULAR = { objetivos: [['objetivos_propuestos', 'objetivo_id']], comentarios: [['comentarios', 'responde_a']], comunidad_retos: [['comunidad_posts', 'reto_id']], sesiones: [['comunidad_posts', 'sesion_id'], ['dolor_registros', 'sesion_id']], comunidad_posts: [['comunidad_reportes', 'post_id']], comunidad_comentarios: [['comunidad_reportes', 'comentario_id'], ['comunidad_comentarios', 'responde_a'], ['comunidad_posts', 'mejor_comentario'], ['comunidad_preguntas', 'comentario_id']], recetas: [['menu_comidas', 'receta_id']], checkins: [['comentarios', 'checkin_id']], archivos: [['comentarios', 'archivo_id'], ['tareas', 'archivo_id'], ['archivos', 'repite_de'], ['video_revisiones', 'voz_archivo_id'], ['recordatorios_tecnica', 'archivo_id'], ['comentarios', 'video_respuesta_id'], ['archivos', 'angulo_de']], ejercicios: [['objetivos', 'ejercicio_id'], ['objetivos_propuestos', 'ejercicio_id'], ['tareas', 'ejercicio_id'], ['tareas_plantillas', 'ejercicio_id']], sesion_ejercicios: [['archivos', 'sesion_ejercicio_id'], ['novedades', 'ejercicio_id']] };
+const ANULAR = { plan_fases: [['bloques', 'fase_id']], objetivos: [['objetivos_propuestos', 'objetivo_id']], comentarios: [['comentarios', 'responde_a']], comunidad_retos: [['comunidad_posts', 'reto_id'], ['comunidad_retos_propuestas', 'reto_id']], sesiones: [['comunidad_posts', 'sesion_id'], ['dolor_registros', 'sesion_id']], comunidad_posts: [['comunidad_reportes', 'post_id']], comunidad_comentarios: [['comunidad_reportes', 'comentario_id'], ['comunidad_comentarios', 'responde_a'], ['comunidad_posts', 'mejor_comentario'], ['comunidad_preguntas', 'comentario_id'], ['comunidad_posts', 'comentario_fijado']], recetas: [['menu_comidas', 'receta_id'], ['comunidad_posts', 'receta_id']], checkins: [['comentarios', 'checkin_id']], archivos: [['comentarios', 'archivo_id'], ['tareas', 'archivo_id'], ['archivos', 'repite_de'], ['video_revisiones', 'voz_archivo_id'], ['recordatorios_tecnica', 'archivo_id'], ['comentarios', 'video_respuesta_id'], ['archivos', 'angulo_de']], ejercicios: [['objetivos', 'ejercicio_id'], ['objetivos_propuestos', 'ejercicio_id'], ['tareas', 'ejercicio_id'], ['tareas_plantillas', 'ejercicio_id']], sesion_ejercicios: [['archivos', 'sesion_ejercicio_id'], ['novedades', 'ejercicio_id']] };
 
 const cumple = (fila, f = {}) => {
   for (const [k, v] of Object.entries(f.eq || {})) if ((fila[k] ?? null) !== v) return false;
@@ -206,7 +218,7 @@ const cumple = (fila, f = {}) => {
 
 const copia = (x) => JSON.parse(JSON.stringify(x));
 // Tablas con una fila por atleta y sin «id» (su clave es atleta_id)
-const SIN_ID = ['comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
+const SIN_ID = ['conceptos_leidos', 'referencia_permisos', 'esencial_arbol', 'plan_fecha_clave', 'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_amitambien', 'menu_fotos', 'atletas_imagenes', 'videos_vistos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'youtube_canal', 'cobros_atletas', 'comidas_atleta', 'menu_dias', 'recetas_favoritas', 'ejercicios_fichas', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_evento_asistentes', 'apuntes_semanas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'presencia', 'chat_cupos', 'storage_por_borrar',
   'conversacion_fijado', 'chat_silencios', 'listas_difusion_miembros', 'encuesta_votos', 'privacidad_vista', 'video_revisiones', 'tecnica_plantillas', 'video_autoevaluacion', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'carrera_atleta', 'carrera_semanas', 'portadas'];
 // Como la 032: los seis emojis del chat, y cuánto se puede hacer por hora (el coach no tiene cupo)
@@ -279,7 +291,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const buscar = (t, id) => tabla(t).find((x) => x.id === id);
   const miPerfil = () => tabla('perfiles').find((p) => p.id === sesion?.user.id);
   const deBaja = () => !esCoach() && tabla('atletas').some((a) => a.perfil_id === sesion?.user.id && a.estado === 'baja');
-  const ESCRIBE_ATLETA = ['series', 'pesos', 'checkins', 'molestias', 'medidas', 'marcas', 'comentarios', 'archivos', 'sesiones', 'notas_ejercicio', 'registros_habito', 'registros_nutricion', 'cuestionarios', 'menu_comidas', 'comidas_atleta', 'recetas_atleta', 'menu_dias', 'recetas_favoritas', 'comunidad_posts', 'comunidad_comentarios'];
+  const ESCRIBE_ATLETA = ['series', 'pesos', 'checkins', 'molestias', 'medidas', 'marcas', 'comentarios', 'archivos', 'sesiones', 'notas_ejercicio', 'registros_habito', 'registros_nutricion', 'cuestionarios', 'menu_comidas', 'comidas_atleta', 'recetas_atleta', 'menu_dias', 'recetas_favoritas', 'comunidad_posts', 'comunidad_comentarios', 'conceptos_leidos', 'series_referencia'];
   const comprobarAlta = (t) => {
     if (ESCRIBE_ATLETA.includes(t) && deBaja()) throw new Error('Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada');
   };
@@ -308,6 +320,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     && (x.tipo !== 'momento' || Date.parse(x.creado_en) > Date.now() - HORAS_MOMENTO * 3600e3)
     // (revisión) un aniversario, los demás solo mientras su autor sale en el ranking
     && (x.tipo !== 'aniversario' || x.autor_id === sesion?.user.id || !tabla('comunidad_miembros').some((m) => m.perfil_id === x.autor_id && m.sin_ranking));
+  const encuestaAnonima = (id) => buscar('comunidad_posts', id)?.encuesta?.anonima === true;
   const postVisible = (id) => { const x = buscar('comunidad_posts', id); return !!x && (esCoach() || (postALaVista(x) && soyMiembro() && autorVisible(x.autor_id))); };
   const comentarioALaVista = (k) => !k.oculto && (!k.retenido || k.autor_id === sesion?.user.id);
   const comentarioEquipoVisible = (id) => { const k = buscar('comunidad_comentarios', id); return !!k && (esCoach() || (comentarioALaVista(k) && soyMiembro() && autorVisible(k.autor_id) && postVisible(k.post_id))); };
@@ -319,6 +332,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_bloqueos: (x) => x.quien === sesion?.user.id,
     comunidad_seguimientos: (x) => x.perfil_id === sesion?.user.id,
     comunidad_lecturas: () => false,
+    // (114) a quién he silenciado y mis «A mí también», solo lo mío; quién espera en una quedada, como quién va; los retos propuestos,
+    // el coach y quien los propone
+    comunidad_silenciados: (x) => x.quien === sesion?.user.id,
+    comunidad_amitambien: (x) => x.perfil_id === sesion?.user.id,
+    comunidad_evento_espera: (x) => esCoach() || (soyMiembro() && autorVisible(x.perfil_id)),
+    comunidad_retos_propuestas: (x) => esCoach() || x.perfil_id === sesion?.user.id,
     comunidad_posts: (x) => esCoach() || (postALaVista(x) && soyMiembro() && autorVisible(x.autor_id)),
     comunidad_comentarios: (x) => esCoach() || (comentarioALaVista(x) && soyMiembro() && autorVisible(x.autor_id) && postVisible(x.post_id)),
     comunidad_reacciones: (x) => esCoach() || (soyMiembro() && autorVisible(x.autor_id) && postVisible(x.post_id)),
@@ -326,7 +345,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_retos: () => esCoach() || soyMiembro(),
     comunidad_cupos: () => false,
     // Como la 029: los votos, como las reacciones; los ánimos, los que uno manda y los que recibe
-    comunidad_votos: (x) => esCoach() || (soyMiembro() && autorVisible(x.autor_id) && postVisible(x.post_id)),
+    // (114) de una encuesta anónima, cada uno solo ve su voto (tampoco el coach los de los demás)
+    comunidad_votos: (x) => (x.autor_id === sesion?.user.id || !encuestaAnonima(x.post_id)) && (esCoach() || (soyMiembro() && autorVisible(x.autor_id) && postVisible(x.post_id))),
     comunidad_animos: (x) => esCoach() || (soyMiembro() && ((x.para === sesion?.user.id && autorVisible(x.de)) || (x.de === sesion?.user.id && autorVisible(x.para)))),
     // Como la 041: los 💪 a comentarios, como las reacciones (del comentario que se ve); las bienvenidas, como los ánimos
     comunidad_comentario_reacciones: (x) => esCoach() || (soyMiembro() && autorVisible(x.autor_id) && comentarioEquipoVisible(x.comentario_id)),
@@ -440,6 +460,15 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     ejercicios_fichas: (x) => esCoach() || (!!miAtletaId() && tabla('fichas_ejercicio').some((f) => f.id === x.ficha_id && tabla('guias').some((g) => g.id === f.guia_id && g.publicada))),
     // Como la 055: las recetas del equipo que se guarda cada atleta (él las suyas; el coach, todas)
     recetas_favoritas: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    conceptos_leidos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    // Como la 122: cada atleta, las suyas; el coach, todas
+    series_referencia: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    referencia_permisos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    // Como la 123: cada atleta, lo suyo; el coach, todo
+    esencial_arbol: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    // Como la 126: las fases, solo el coach (el atleta las ve sin notas con plan_anual_mio); la fecha clave, también él
+    plan_fases: () => esCoach(),
+    plan_fecha_clave: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     // Como la 059: el canal, los atletas si está activo; lo visto, cada atleta lo suyo y el coach todo
     youtube_canal: (x) => esCoach() || (!!miAtletaId() && x.activo !== false),
     videos_vistos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
@@ -529,12 +558,14 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const portadaVisible = (ruta) => tabla('portadas').some((p) => p.ruta === ruta && (p.perfil_id === sesion?.user.id || esCoach() || (enComunidad(p.perfil_id) && enComunidad(sesion?.user.id))));
   // (113) y las notas de voz (de una pregunta o de un comentario), que van en el mismo bucket
   const usaRuta = (x, ruta) => usaFoto(x, ruta) || x.audio_ruta === ruta;
+  // (114) y las fotos de los comentarios
+  const usaRutaK = (k, ruta) => k.audio_ruta === ruta || (k.foto_ruta != null && k.foto_ruta === ruta);
   const fotoVisible = (ruta) => esCoach() || (!!miAtletaId() && ruta.split('/')[0] === miAtletaId()) || tabla('comunidad_posts').some((x) => usaRuta(x, ruta) && postVisible(x.id))
-    || tabla('comunidad_comentarios').some((k) => k.audio_ruta === ruta && comentarioEquipoVisible(k.id));
+    || tabla('comunidad_comentarios').some((k) => usaRutaK(k, ruta) && comentarioEquipoVisible(k.id));
   const fotoRegistrada = (ruta) => veComunidad() && (tabla('comunidad_posts').some((x) => usaRuta(x, ruta) && x.autor_id === sesion?.user.id && !x.oculta && Date.parse(x.creado_en) > Date.now() - 15 * 60000)
-    || tabla('comunidad_comentarios').some((k) => k.audio_ruta === ruta && k.autor_id === sesion?.user.id && !k.oculto && Date.parse(k.creado_en) > Date.now() - 15 * 60000));
+    || tabla('comunidad_comentarios').some((k) => usaRutaK(k, ruta) && k.autor_id === sesion?.user.id && !k.oculto && Date.parse(k.creado_en) > Date.now() - 15 * 60000));
   const fotoBorrable = (ruta) => !!miAtletaId() && ruta.split('/')[0] === miAtletaId() && !tabla('comunidad_posts').some((x) => usaRuta(x, ruta))
-    && !tabla('comunidad_comentarios').some((k) => k.audio_ruta === ruta) && !tabla('comunidad_reportes').some((r) => usaCopia(r, ruta) && !r.resuelto_en);
+    && !tabla('comunidad_comentarios').some((k) => usaRutaK(k, ruta)) && !tabla('comunidad_reportes').some((r) => usaCopia(r, ruta) && !r.resuelto_en);
   // (043, revisión) el aviso al coach guarda todas las fotos de lo avisado (copia_fotos) hasta que se resuelve
   function usaCopia(r, ruta) { return r.copia_foto === ruta || (Array.isArray(r.copia_fotos) && r.copia_fotos.includes(ruta)); }
   const sinPermiso = () => new Error('new row violates row-level security policy');
@@ -570,7 +601,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       const cierre = e.cierre ? Date.parse(e.cierre) : null;
       if (e.cierre && !Number.isFinite(cierre)) throw new Error('El cierre de la encuesta no es una fecha válida');
       if (cierre != null && cierre <= Date.now() + 5 * 60000) throw new Error('El cierre de la encuesta, más adelante (o sin cierre)');
-      return { opciones: e.opciones.map((o) => String(o ?? '').trim()), cierre: cierre != null ? new Date(cierre).toISOString() : null };
+      return { opciones: e.opciones.map((o) => String(o ?? '').trim()), cierre: cierre != null ? new Date(cierre).toISOString() : null,
+        // (114) anónima y de varias respuestas
+        ...(e.anonima === true ? { anonima: true } : {}), ...(e.varias === true ? { varias: true } : {}) };
     };
     if (esCoach()) {
       f.atleta_id = null;
@@ -614,7 +647,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     // (revisión) una foto, en una sola publicación (aunque la otra esté oculta) y no la de un aviso abierto al coach
     const rutas = [f.foto_ruta, ...(Array.isArray(f.fotos) ? f.fotos : [])].filter(Boolean);
     // (045, revisión) ni la de un momento caducado que espera a borrarse de Storage
-    if (rutas.some((r) => tabla('comunidad_posts').some((x) => x.id !== f.id && usaFoto(x, r)) || tabla('comunidad_reportes').some((k) => !k.resuelto_en && usaCopia(k, r))
+    if (rutas.some((r) => tabla('comunidad_posts').some((x) => x.id !== f.id && usaFoto(x, r)) || tabla('comunidad_comentarios').some((k) => k.foto_ruta === r) || tabla('comunidad_reportes').some((k) => !k.resuelto_en && usaCopia(k, r))
       || tabla('storage_por_borrar').some((x) => x.bucket === 'comunidad' && x.ruta === r))) throw new Error('Esa foto ya está en otra publicación');
     // Como la 044 (comunidad_post_programar): lo programado, un aviso o una encuesta del coach de 30 s a 90 días vista; sale con la
     // fecha de su hora y sin menciones
@@ -637,6 +670,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   // en una pregunta y de su carpeta (y si no hay texto, el suyo); sin editar ni fijar en el perfil al publicar
   function prepararPost113(f) {
     f.editado_en = null; f.fijada_perfil_en = null;
+    // (114, comunidad_post_114) nada se publica ya destacado ni con un comentario fijado; una receta, solo con su función
+    f.destacada_hasta = null; f.comentario_fijado = null;
+    if (f.tipo !== 'receta') f.receta_id = null;
     if (f.tipo !== 'aviso' || f.atleta_id) { f.video_id = null; f.video_titulo = null; }
     if (f.video_id != null && (!/^[A-Za-z0-9_-]{11}$/.test(String(f.video_id)) || !textoCorto(f.video_titulo, 200) || !String(f.video_titulo || '').trim())) throw new Error('Ese vídeo no se puede compartir');
     const conFotos = !!f.foto_ruta || (Array.isArray(f.fotos) && f.fotos.length > 0);
@@ -713,6 +749,17 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (!(Number(f.audio_seg) >= 1 && Number(f.audio_seg) <= 60)) throw new Error('La nota de voz, hasta un minuto');
       if (!String(f.texto || '').trim()) f.texto = 'Nota de voz';
     } else f.audio_seg = null;
+    // (114) una foto, de su carpeta y en un solo sitio, sola (sin pegatina ni nota de voz); sin texto, «Foto». Nunca «editado» al comentar
+    f.editado_en = null;
+    if (f.foto_ruta != null) {
+      if (f.pegatina != null || f.audio_ruta != null) throw new Error('Una foto, una pegatina o una nota de voz: una sola cosa');
+      if (String(f.foto_ruta).split('/')[0] !== String(f.atleta_id || 'coach')) throw new Error('La foto no va en su sitio');
+      if (!/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|coach)\/[A-Za-z0-9]{8,40}\.jpg$/.test(String(f.foto_ruta))) throw new Error('violates check constraint "comunidad_comentarios_foto_valida"');
+      const r = f.foto_ruta;
+      if (tabla('comunidad_posts').some((x) => usaFoto(x, r)) || tabla('comunidad_comentarios').some((k) => k.foto_ruta === r) || tabla('comunidad_reportes').some((k) => !k.resuelto_en && usaCopia(k, r))
+        || tabla('storage_por_borrar').some((x) => x.bucket === 'comunidad' && x.ruta === r)) throw new Error('Esa foto ya está en otra publicación');
+      if (!String(f.texto || '').trim()) f.texto = 'Foto';
+    } else f.foto_ruta = null;
     f.retenido = moderarEntrada(uid, false, f.texto); // (044)
     // Como la 041: una respuesta, a un comentario de la misma publicación que se ve; a una respuesta, cuelga del mismo
     if (f.responde_a) {
@@ -906,6 +953,28 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     if (t === 'ejercicios_fichas') {
       if (!buscar('ejercicios', f.ejercicio_id) || !buscar('fichas_ejercicio', f.ficha_id)) throw new Error('insert or update on table "ejercicios_fichas" violates foreign key constraint');
       if (tabla('ejercicios_fichas').some((x) => x.ejercicio_id === f.ejercicio_id)) throw new Error('duplicate key value violates unique constraint "ejercicios_fichas_pkey"');
+    }
+    // Como la 122: la serie de referencia la apunta su atleta (origen app) o su coach (lo que vio en un vídeo)
+    if (t === 'series_referencia') {
+      const n = (v, a, z) => Number.isFinite(Number(v)) && Number(v) >= a && Number(v) <= z;
+      if (!(esCoach() || (!!miAtletaId() && f.atleta_id === miAtletaId() && (f.origen ?? 'app') === 'app'))) throw sinPermiso();
+      if (!buscar('atletas', f.atleta_id) || !buscar('ejercicios', f.ejercicio_id) || !n(f.usuales, 1, 100) || !n(f.hechas, 1, 200) || !n(f.dicho, 0, 10) || !n(f.real, 0, 100) || !['app', 'coach'].includes(f.origen ?? 'app')) throw new Error('new row for relation "series_referencia" violates check constraint');
+      if ((f.origen ?? 'app') === 'app' && f.sesion_ejercicio_id && tabla(t).some((x) => x.origen === 'app' && x.sesion_ejercicio_id === f.sesion_ejercicio_id && x.numero === f.numero)) throw new Error('duplicate key value violates unique constraint "series_referencia_serie"');
+    }
+    if (t === 'referencia_permisos') {
+      if (!esCoach()) throw sinPermiso();
+      if (tabla(t).some((x) => x.atleta_id === f.atleta_id)) throw new Error('duplicate key value violates unique constraint "referencia_permisos_pkey"');
+    }
+    // Como la 123: lo del árbol lo guarda su atleta (o su coach); una fila por atleta y clave
+    if (t === 'esencial_arbol') {
+      if (!(esCoach() || (!!miAtletaId() && f.atleta_id === miAtletaId()))) throw sinPermiso();
+      if (!buscar('atletas', f.atleta_id) || !/^[a-z_]{2,24}:[A-Za-z0-9_-]{1,64}$/.test(String(f.clave || '')) || (f.valor != null && (typeof f.valor !== 'object' || Array.isArray(f.valor) || JSON.stringify(f.valor).length > 4000))) throw new Error('new row for relation "esencial_arbol" violates check constraint');
+      if (tabla(t).some((x) => x.atleta_id === f.atleta_id && x.clave === f.clave)) throw new Error('duplicate key value violates unique constraint "esencial_arbol_pkey"');
+    }
+    // Como la 119: lo leído de «Entrenar con cabeza» lo marca su atleta (una vez cada ficha)
+    if (t === 'conceptos_leidos') {
+      if (esCoach() || !miAtletaId() || f.atleta_id !== miAtletaId() || !/^[a-z0-9-]{1,40}$/.test(String(f.concepto || ''))) throw sinPermiso();
+      if (tabla('conceptos_leidos').some((x) => x.atleta_id === f.atleta_id && x.concepto === f.concepto)) throw new Error('duplicate key value violates unique constraint "conceptos_leidos_pkey"');
     }
     // Como la 055: el atleta se guarda recetas del equipo (solo él, solo las del equipo y una vez cada una)
     if (t === 'recetas_favoritas') {
@@ -1105,7 +1174,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   // Como la migración 011: un valor de salud nuevo pide el consentimiento (dejarlo igual o borrarlo, no); la
   // recomendación la pone la base; la revisión y la petición, solo el coach y con la hora de la base; si cambia
   // lo de salud, vuelve a estar por revisar; la fecha de completado, la de ahora (y no la cambia el coach)
-  const SALUD_CUESTIONARIO = ['activo', 'enfermedad', 'enfermedad_detalle', 'sintomas', 'otras', 'medicacion_detalle', 'lesiones', 'alergias'];
+  const SALUD_CUESTIONARIO = ['activo', 'enfermedad', 'enfermedad_detalle', 'sintomas', 'otras', 'medicacion_detalle', 'lesiones', 'alergias', 'salud_extra'];
   // Como la migración 016: «objetivos» y «objetivo» (el principal) siempre de acuerdo
   function armonizarObjetivos(nueva, antes) {
     const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -1205,7 +1274,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const textoCorto = (v, max) => v == null || (String(v).length >= 1 && String(v).length <= max && textoVisible(v));
   const TOMAS = ['desayuno', 'media_manana', 'comida', 'merienda', 'cena', 'recena'];
   // Como public.comunidad_encuesta_valida (029): de 2 a 4 opciones distintas, de 1 a 80 letras, y el cierre
-  const encuestaValida = (e) => !!e && typeof e === 'object' && !Array.isArray(e) && Object.keys(e).every((k) => ['opciones', 'cierre'].includes(k))
+  // (114: y «anonima» y «varias», solo si son true)
+  const encuestaValida = (e) => !!e && typeof e === 'object' && !Array.isArray(e) && Object.keys(e).every((k) => ['opciones', 'cierre', 'anonima', 'varias'].includes(k))
+    && (e.anonima === undefined || e.anonima === true) && (e.varias === undefined || e.varias === true)
     && Array.isArray(e.opciones) && e.opciones.length >= 2 && e.opciones.length <= 4 && e.opciones.every((o) => typeof o === 'string' && textoCorto(o, 80) && o != null)
     && new Set(e.opciones.map((o) => o.trim().toLowerCase())).size === e.opciones.length && (e.cierre == null || typeof e.cierre === 'string');
   // Como public.comunidad_equipos_validos (042): dos nombres distintos, de 1 a 30 letras, sin espacios sobrantes
@@ -1223,9 +1294,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     tareas_plantillas: (f) => tareaValida(f) && entre(n(f.orden), 0, 999),
     // Migración 027: la comunidad
     // (029: logros, encuestas y menciones)
-    comunidad_posts: (f) => ['aviso', 'post', 'entreno', 'logro', 'encuesta', 'momento', 'aniversario'].includes(f.tipo) && textoCorto(f.texto, 2000) && (!['aviso', 'encuesta'].includes(f.tipo) || f.texto != null)
+    // (114: y las recetas compartidas, con su resumen; lo destacado, solo de un atleta)
+    comunidad_posts: (f) => ['aviso', 'post', 'entreno', 'logro', 'encuesta', 'momento', 'aniversario', 'receta'].includes(f.tipo) && textoCorto(f.texto, 2000) && (!['aviso', 'encuesta'].includes(f.tipo) || f.texto != null)
       && (f.tipo !== 'encuesta' || String(f.texto).length <= 300)
-      && (f.tipo !== 'post' || f.texto != null || f.foto_ruta != null) && ['entreno', 'logro', 'aniversario'].includes(f.tipo) === (f.resumen != null) && (!f.fijada || ['aviso', 'encuesta'].includes(f.tipo))
+      && (f.tipo !== 'post' || f.texto != null || f.foto_ruta != null) && ['entreno', 'logro', 'aniversario', 'receta'].includes(f.tipo) === (f.resumen != null) && (!f.fijada || ['aviso', 'encuesta'].includes(f.tipo))
+      && (f.tipo === 'receta' || f.receta_id == null) && (f.destacada_hasta == null || (f.atleta_id != null && ['post', 'entreno', 'logro', 'receta'].includes(f.tipo)))
       && (f.tipo === 'logro' || f.reto_id == null) && (['post', 'aviso', 'momento'].includes(f.tipo) || f.foto_ruta == null)
       // (045: un momento, con su foto y hasta 140; un aniversario, sin texto ni foto)
       && (f.tipo !== 'momento' || (f.foto_ruta != null && f.fotos == null && (f.texto == null || String(f.texto).length <= 140) && f.publicar_en == null && !(f.menciones || []).length && f.tema == null))
@@ -1239,7 +1312,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     comunidad_eventos: (f) => !eventoValido(f) && f.empieza_en != null,
     comunidad_plantillas: (f) => f.texto != null && textoCorto(f.texto, 2000),
     comunidad_preguntas: (f) => f.pregunta != null && textoCorto(f.pregunta, 2000) && f.respuesta != null && textoCorto(f.respuesta, 2000),
-    comunidad_comentarios: (f) => f.texto != null && textoCorto(f.texto, 1000) && Array.isArray(f.menciones) && f.menciones.length <= 5 && (f.pegatina == null || pegatinaValida(f.pegatina)),
+    comunidad_comentarios: (f) => f.texto != null && textoCorto(f.texto, 1000) && Array.isArray(f.menciones) && f.menciones.length <= 5 && (f.pegatina == null || pegatinaValida(f.pegatina))
+      && (f.foto_ruta == null || /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|coach)\/[A-Za-z0-9]{8,40}\.jpg$/.test(String(f.foto_ruta))),
     comunidad_retos: (f) => textoCorto(f.titulo, 80) && f.titulo != null && textoCorto(f.descripcion, 500) && esFecha(f.desde) && esFecha(f.hasta) && f.hasta >= f.desde
       && diasEntreIso(f.desde, f.hasta) <= 366 && ['individual', 'equipo', 'equipos'].includes(f.modo ?? 'individual') && ['sesiones', 'cardio', 'semanas'].includes(f.medida ?? 'sesiones')
       && Number.isInteger(n(f.objetivo)) && entre(n(f.objetivo), 1, retoMaximo(f.modo ?? 'individual', f.medida ?? 'sesiones'))
@@ -1296,6 +1370,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       && (f.umbral == null || (Array.isArray(f.umbral) && f.umbral.length >= 1 && f.umbral.length <= 2 && f.umbral.every((x) => x >= 120 && x <= 900)))
       && (f.fases == null || fasesValidas(f.fases)) && (f.plan_inicio == null || new Date(`${f.plan_inicio}T12:00:00Z`).getUTCDay() === 1)
       && (f.test_tipo == null || ['friel30', 'campo', 'laboratorio', 'estimado'].includes(f.test_tipo)),
+    // Como la 126
+    plan_fases: (f) => ['musculo', 'fuerza', 'definicion', 'mantenimiento', 'prueba', 'transicion', 'especializacion', 'otra'].includes(f.tipo)
+      && String(f.nombre || '').trim().length >= 1 && String(f.nombre).trim().length <= 60 && esFecha(f.desde) && esFecha(f.hasta) && f.hasta >= f.desde
+      && (Date.parse(`${f.hasta}T12:00:00Z`) - Date.parse(`${f.desde}T12:00:00Z`)) / 864e5 <= 371 && (f.nota == null || String(f.nota).length <= 600),
+    plan_fecha_clave: (f) => esFecha(f.fecha) && String(f.que || '').trim().length >= 1 && String(f.que).trim().length <= 60,
     carrera_eventos: (f) => !!String(f.nombre || '').trim() && String(f.nombre).length <= 80 && !!f.fecha && ['A', 'B', 'C'].includes(f.prioridad) && ['va', 'entreno', 'no', 'pendiente'].includes(f.decision)
       && (f.distancia_km == null || (n(f.distancia_km) > 0 && n(f.distancia_km) <= 400)),
     carrera_semanas: (f) => new Date(`${f.lunes}T12:00:00Z`).getUTCDay() === 1 && semanaPlanValida(f) && (f.ab == null || ['A', 'B'].includes(f.ab))
@@ -1397,7 +1476,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     preferencias_notificaciones: (f) => {
       const hora = (h) => /^\d\d:\d\d(:00)?$/.test(String(h ?? ''));
       const h5 = (h) => String(h).slice(0, 5);
-      const tipos = ['respuesta', 'semana', 'aviso', 'sesion_hoy', 'checkin', 'habitos', 'nutricion', 'cuestionario', 'mensaje', 'checkin_recibido', 'video_recibido', 'sesion_hecha', 'cuestionario_recibido', 'descanso', 'comunidad', 'tarea', 'tarea_hecha', 'repaso', 'suplementos'];
+      const tipos = ['respuesta', 'semana', 'aviso', 'sesion_hoy', 'checkin', 'habitos', 'nutricion', 'cuestionario', 'mensaje', 'checkin_recibido', 'video_recibido', 'sesion_hecha', 'cuestionario_recibido', 'descanso', 'comunidad', 'tarea', 'tarea_hecha', 'repaso', 'suplementos', 'protocolos'];
       return Array.isArray(f.desactivados) && f.desactivados.every((t) => tipos.includes(t))
         && hora(f.hora_manana) && h5(f.hora_manana) >= '05:00' && h5(f.hora_manana) <= '12:00'
         && hora(f.hora_tarde) && h5(f.hora_tarde) >= '12:00' && h5(f.hora_tarde) <= '23:30'
@@ -1424,7 +1503,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         && todos(f.material, ['barra', 'rack', 'banco', 'mancuernas', 'kettlebells', 'poleas', 'maquinas', 'gomas', 'dominadas', 'cardio'])
         && txt(f.otros_deportes, 200) && txt(f.enfermedad_detalle, 300) && txt(f.medicacion_detalle, 300) && txt(f.alergias, 300)
         && todos(f.sintomas, ['dolor_pecho', 'falta_aire', 'mareo', 'palpitaciones', 'tobillos', 'claudicacion', 'soplo', 'fatiga', 'ortopnea'])
-        && todos(f.otras, ['embarazo', 'posparto', 'cirugia', 'medicacion', 'limitacion_medica']) && lesiones;
+        && todos(f.otras, ['embarazo', 'posparto', 'cirugia', 'medicacion', 'limitacion_medica', 'tension_alta']) && lesiones   // (120) con la tensión alta
+        // (119) lo nuevo del cuestionario completo de FBE Equipo
+        && inicialValido(f.inicial) && saludExtraValida(f.salud_extra);
     },
     preguntas_checkin: (f) => {
       const txt = (v, max) => v == null || (String(v).length <= max && textoVisible(v));
@@ -1480,7 +1561,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const libroValido = (l) => l == null || (typeof l === 'object' && !Array.isArray(l) && Object.entries(l).every(([k, v]) => CLAVES_LIBRO.includes(k)
     && (k === 'medidas' ? Array.isArray(v) && v.length <= 40 && v.every((m) => m === null || (typeof m === 'string' && m.trim().length >= 1 && m.length <= 60))
       : typeof v === 'string' && v.trim().length >= 1 && v.length <= (['descripcion', 'nota', 'encaje'].includes(k) ? 1200 : 80))));
-  const soloCoach = (t) => { if (['esencial_ajustes', 'esencial_contactos', 'nutricion_perfiles', 'nutricion_revisiones', 'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'pausas', 'novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'youtube_canal', 'videos_vistos'].includes(t) && !esCoach()) throw new Error('new row violates row-level security policy'); };
+  const soloCoach = (t) => { if (['plan_fases', 'plan_fecha_clave', 'esencial_ajustes', 'esencial_contactos', 'nutricion_perfiles', 'nutricion_revisiones', 'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'pausas', 'novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'youtube_canal', 'videos_vistos'].includes(t) && !esCoach()) throw new Error('new row violates row-level security policy'); };
   // Como la 035 (archivo_enlaces): la serie, de un ejercicio de una sesión de ese atleta; la repetición, de un vídeo suyo
   // (si el coach lo pasa a otro atleta, la serie y la repetición que no son de ese atleta se quitan)
   function comprobarEnlaces(f, antes = null) {
@@ -1781,10 +1862,12 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (!['tiempo', 'precio', 'seguimiento', 'app', 'resultados', 'otro'].includes(fila.motivo)) throw new Error('new row violates check constraint "esencial_bajas_validas"');
     }
     // (060) la travesía y los apuntes vistos, solo con sumar_travesia() y apuntar_apunte(); los envíos, nadie
-    if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'atajos_coach', 'contacto_atleta', 'reloj', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+    if (['presencia', 'chat_cupos', 'encuestas_chat', 'encuesta_votos', 'personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'atajos_coach', 'contacto_atleta', 'reloj', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
     // Como la 027: entrar, reaccionar y avisar al coach van por sus funciones; los retos, solo el coach
     if (['comunidad_ajustes', 'comunidad_miembros', 'comunidad_reacciones', 'comunidad_reportes', 'comunidad_cupos', 'comunidad_votos', 'comunidad_animos', 'comunidad_comentario_reacciones', 'comunidad_bienvenidas', 'comunidad_companeros', 'comunidad_reto_equipos', 'comunidad_guardados', 'comunidad_preguntas',
-      'comunidad_evento_asistentes', 'comunidad_destacados', 'comunidad_moderacion'].includes(t)) throw sinPermiso();
+      'comunidad_evento_asistentes', 'comunidad_destacados', 'comunidad_moderacion',
+      // (113 y 114) lo de la comunidad a tu medida y la segunda tanda, solo por sus funciones
+      'comunidad_bloqueos', 'comunidad_seguimientos', 'comunidad_lecturas', 'comunidad_silenciados', 'comunidad_evento_espera', 'comunidad_retos_propuestas', 'comunidad_amitambien'].includes(t)) throw sinPermiso();
     if (['comunidad_retos', 'comunidad_plantillas'].includes(t) && !esCoach()) throw sinPermiso();
     // (053) una quedada la propone también un atleta de dentro (como él mismo); lo demás de la tanda social va por funciones
     if (t === 'comunidad_eventos' && !esCoach() && !(soyMiembro() && comunidadActiva() && fila.creado_por === sesion?.user.id)) throw sinPermiso();
@@ -2611,7 +2694,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       case 'comunidad_avisos_modo': {
         if (!uid || !soyMiembro()) throw new Error('Para cambiar tus avisos tienes que estar en la comunidad');
-        if (!['todo', 'menciones', 'nada'].includes(args.p_modo)) throw new Error('Esa opción no existe');
+        if (!['todo', 'menciones', 'resumen', 'nada'].includes(args.p_modo)) throw new Error('Esa opción no existe'); // (114: y el resumen diario)
         miMiembro().avisos = args.p_modo;
         if (args.p_modo === 'nada') quitarPendientes();
         return args.p_modo;
@@ -2680,12 +2763,225 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       default: return undefined;
     }
   }
+  // Como la migración 114: lo que cada uno oculta, silenciar, editar un comentario, sus reacciones, el fijado, las cuentas de las
+  // encuestas anónimas, la lista de espera, los retos propuestos, «A mí también», destacar, compartir una receta y lo nuevo para
+  // «Descargar mis datos». (Los avisos, el resumen diario y los enlaces a la publicación son de la base: la demo no manda avisos)
+  const vanAlEvento = (id) => tabla('comunidad_evento_asistentes').filter((a) => a.evento_id === id && a.va && esMiembro(a.perfil_id)).length;
+  const esperanEvento = (id) => tabla('comunidad_evento_espera').filter((w) => w.evento_id === id && esMiembro(w.perfil_id))
+    .sort((a, b2) => String(a.creado_en).localeCompare(String(b2.creado_en)) || String(a.perfil_id).localeCompare(String(b2.perfil_id)));
+  // Si hay plaza y alguien espera, entra el primero de la lista (como fbe_privado.comunidad_evento_promover)
+  function promoverEspera(id) {
+    const e = buscar('comunidad_eventos', id);
+    if (!e || e.cancelado_en || Date.parse(e.empieza_en) <= Date.now()) return 0;
+    let n = 0;
+    for (;;) {
+      if (e.plazas != null && vanAlEvento(e.id) >= e.plazas) break;
+      const w = esperanEvento(e.id)[0];
+      if (!w) break;
+      db.comunidad_evento_espera = tabla('comunidad_evento_espera').filter((x) => x !== w);
+      const a = tabla('comunidad_evento_asistentes').find((x) => x.evento_id === e.id && x.perfil_id === w.perfil_id);
+      if (a) Object.assign(a, { va: true, creado_en: ahora() });
+      else tabla('comunidad_evento_asistentes').push({ evento_id: e.id, perfil_id: w.perfil_id, atleta_id: w.atleta_id ?? null, va: true, creado_en: ahora() });
+      n++;
+    }
+    return n;
+  }
+  function rpc114(nombre, args, uid, coach, yo) {
+    const miMiembro = () => tabla('comunidad_miembros').find((m) => m.perfil_id === uid && !m.salido_en);
+    const nombreMiembro = (pid) => tabla('comunidad_miembros').filter((m) => m.perfil_id === pid).sort((a, b2) => String(b2.creado_en).localeCompare(String(a.creado_en)))[0]?.nombre || null;
+    const visibles = (lista) => [...new Set(lista || [])].length > 100 ? [] : [...new Set(lista || [])];
+    switch (nombre) {
+      case 'comunidad_114': return true;
+      case 'comunidad_mis_filtros': {
+        if (!uid || !soyMiembro()) throw new Error('No estás en la comunidad');
+        const limpia = (l, f = (x) => x) => (l == null ? null : [...new Set(l.filter((x) => x != null).map(f).filter((x) => x !== ''))].sort());
+        const temas = limpia(args.p_temas);
+        const palabras = limpia(args.p_palabras, (x) => String(x).replace(/\s+/g, ' ').trim().toLowerCase());
+        const tarjetas = limpia(args.p_tarjetas);
+        const ok = (temas || []).length <= 5 && (palabras || []).length <= 30 && (tarjetas || []).length <= 30
+          && (temas || []).every((t) => t !== 'avisos' && TEMAS.some(([k]) => k === t))
+          && (palabras || []).every((w) => w.length >= 2 && w.length <= 40 && textoVisible(w))
+          && (tarjetas || []).every((k) => /^[a-z][a-z_]{1,29}$/.test(k));
+        if (!ok) throw new Error('Hasta 5 temas, 30 palabras (de 2 a 40 letras) y 30 tarjetas');
+        const m = miMiembro();
+        if (!m) throw new Error('No estás en la comunidad');
+        if (temas) m.temas_ocultos = temas;
+        if (palabras) m.palabras_silenciadas = palabras;
+        if (tarjetas) m.tarjetas_ocultas = tarjetas;
+        return { temas_ocultos: m.temas_ocultos || [], palabras_silenciadas: m.palabras_silenciadas || [], tarjetas_ocultas: m.tarjetas_ocultas || [] };
+      }
+      case 'comunidad_silenciar_persona': {
+        const p = args.p_perfil;
+        if (!uid || !soyMiembro()) throw new Error('Para silenciar tienes que estar en la comunidad');
+        if (!p || p === uid) throw new Error('A ti no te puedes silenciar');
+        if (perfilDe(p)?.rol === 'coach') throw new Error('Al coach no se le silencia: sus avisos son para todo el equipo');
+        if (args.p_silenciar) {
+          if (!dentroTodos().some((m) => m.perfil_id === p)) throw new Error('Esa persona ya no está en el equipo');
+          if (tabla('comunidad_silenciados').filter((k) => k.quien === uid).length >= 200) throw new Error('Como mucho 200 personas silenciadas');
+          if (!tabla('comunidad_silenciados').some((k) => k.quien === uid && k.a_quien === p)) tabla('comunidad_silenciados').push({ quien: uid, a_quien: p, creado_en: ahora() });
+        } else db.comunidad_silenciados = tabla('comunidad_silenciados').filter((k) => !(k.quien === uid && k.a_quien === p));
+        return !!args.p_silenciar;
+      }
+      case 'comunidad_editar_comentario': {
+        if (!uid || !veComunidad()) throw new Error('Para editar tienes que estar en la comunidad');
+        const k = buscar('comunidad_comentarios', args.p_comentario);
+        if (!k || k.autor_id !== uid) throw new Error('Solo puedes editar lo tuyo');
+        if (k.oculto) throw new Error('Ese comentario ya no está');
+        if (k.pegatina != null || k.audio_ruta != null) throw new Error('Una pegatina o una nota de voz no se editan');
+        if (Date.parse(k.creado_en) < Date.now() - 15 * 60000) throw new Error('Se puede editar durante los 15 minutos después de comentar');
+        let t = String(args.p_texto ?? '').trim() || null;
+        if (!t && !k.foto_ruta) throw new Error('Escribe algo');
+        if (!t) t = 'Foto';
+        if (t.length > 1000) throw new Error('Hasta 1.000 letras');
+        const retener = !coach && moderarEntrada(uid, false, t);
+        Object.assign(k, { texto: t, menciones: limpiarMenciones(args.p_menciones, uid), editado_en: ahora(), retenido: !!k.retenido || retener });
+        return k.editado_en;
+      }
+      case 'comunidad_reaccionar_comentario': {
+        if (args.p_tipo === undefined) return undefined; // la de siempre (💪, como la 041)
+        if (!uid || !veComunidad()) throw new Error('Para reaccionar tienes que estar en la comunidad');
+        if (!['fuerza', 'fuego', 'aplauso', 'corazon'].includes(args.p_tipo)) throw new Error('Esa reacción no existe');
+        if (!comentarioEquipoVisible(args.p_comentario)) throw new Error('Ese comentario ya no está');
+        const ya = tabla('comunidad_comentario_reacciones').find((x) => x.comentario_id === args.p_comentario && x.autor_id === uid);
+        if (ya && (ya.tipo || 'fuerza') === args.p_tipo) { db.comunidad_comentario_reacciones = tabla('comunidad_comentario_reacciones').filter((x) => x !== ya); return null; }
+        if (ya) Object.assign(ya, { tipo: args.p_tipo, creado_en: ahora() });
+        else tabla('comunidad_comentario_reacciones').push({ comentario_id: args.p_comentario, autor_id: uid, atleta_id: coach ? null : yo?.id || null, tipo: args.p_tipo, creado_en: ahora() });
+        return args.p_tipo;
+      }
+      case 'comunidad_fijar_comentario': {
+        if (!uid) throw new Error('Necesitas iniciar sesión');
+        const x = buscar('comunidad_posts', args.p_post);
+        if (!x || !postVisible(x.id)) throw new Error('Esa publicación ya no está');
+        if (!(coach || (x.autor_id === uid && soyMiembro()))) throw new Error('El comentario fijado lo elige quien ha publicado (o el coach)');
+        const c = args.p_comentario ? buscar('comunidad_comentarios', args.p_comentario) : null;
+        if (args.p_comentario && (!c || c.post_id !== x.id || c.oculto || c.retenido || !comentarioEquipoVisible(c.id))) throw new Error('Ese comentario ya no está');
+        x.comentario_fijado = args.p_comentario || null;
+        return x.comentario_fijado;
+      }
+      case 'comunidad_encuesta_cuentas': {
+        if (!uid || !veComunidad()) return [];
+        const out = [];
+        for (const id of visibles(args.p_posts)) {
+          const x = buscar('comunidad_posts', id);
+          if (!x || x.tipo !== 'encuesta' || !postVisible(id)) continue;
+          const vs = tabla('comunidad_votos').filter((v) => v.post_id === id && autorVisible(v.autor_id));
+          const personas = new Set(vs.map((v) => v.autor_id)).size;
+          const por = {};
+          for (const v of vs) por[v.opcion] = (por[v.opcion] || 0) + 1;
+          for (const [op, n] of Object.entries(por)) out.push({ post_id: id, opcion: Number(op), votos: n, personas });
+        }
+        return out;
+      }
+      case 'comunidad_evento_esperar': {
+        if (!uid || !soyMiembro()) throw new Error('Para apuntarte tienes que estar en la comunidad');
+        const e = buscar('comunidad_eventos', args.p_evento);
+        if (!e) throw new Error('Ese evento ya no está');
+        if (!args.p_esperar) { db.comunidad_evento_espera = tabla('comunidad_evento_espera').filter((w) => !(w.evento_id === e.id && w.perfil_id === uid)); return null; }
+        if (e.cancelado_en) throw new Error('Ese evento está cancelado');
+        if (Date.parse(e.empieza_en) <= Date.now()) throw new Error('Ese evento ya ha empezado');
+        if (tabla('comunidad_evento_asistentes').some((a) => a.evento_id === e.id && a.perfil_id === uid && a.va)) throw new Error('Ya vas');
+        if (e.plazas == null || vanAlEvento(e.id) < e.plazas) throw new Error('Aún quedan plazas: apúntate sin esperar');
+        if (tabla('comunidad_evento_espera').filter((w) => w.evento_id === e.id).length >= 100) throw new Error('La lista de espera está llena');
+        if (!tabla('comunidad_evento_espera').some((w) => w.evento_id === e.id && w.perfil_id === uid)) tabla('comunidad_evento_espera').push({ evento_id: e.id, perfil_id: uid, atleta_id: yo?.id || null, creado_en: ahora() });
+        return esperanEvento(e.id).findIndex((w) => w.perfil_id === uid) + 1;
+      }
+      case 'comunidad_reto_proponer': {
+        if (!uid || !soyMiembro()) throw new Error('Para proponer un reto tienes que estar en la comunidad');
+        const titulo = String(args.p_titulo ?? '').replace(/\s+/g, ' ').trim() || null;
+        const desc = String(args.p_descripcion ?? '').trim() || null;
+        if (!titulo) throw new Error('Ponle un título al reto');
+        if (titulo.length > 80) throw new Error('El título, hasta 80 letras');
+        if (desc && desc.length > 500) throw new Error('La explicación, hasta 500 letras');
+        const o = Number(args.p_objetivo ?? 8), d = Number(args.p_dias ?? 14);
+        if (!Number.isInteger(o) || o < 1 || o > 100) throw new Error('El objetivo, de 1 a 100 sesiones');
+        if (!Number.isInteger(d) || d < 3 || d > 90) throw new Error('De 3 a 90 días');
+        const mias = tabla('comunidad_retos_propuestas').filter((r) => r.perfil_id === uid);
+        if (mias.some((r) => r.estado === 'pendiente')) throw new Error('Ya tienes una propuesta esperando a tu coach');
+        if (mias.filter((r) => Date.parse(r.creado_en) > Date.now() - 30 * 864e5).length >= 3) throw new Error('Como mucho tres propuestas al mes');
+        if (moderarEntrada(uid, false, [titulo, desc].filter(Boolean).join(' '))) throw new Error('Revisa las palabras de tu propuesta');
+        if (!textoVisible(titulo) || (desc && !textoVisible(desc))) throw new Error('violates check constraint "comunidad_retos_propuestas_validas"');
+        const r = { id: uuid(), perfil_id: uid, atleta_id: yo?.id || null, titulo, descripcion: desc, objetivo: o, dias: d, estado: 'pendiente', reto_id: null, creado_en: ahora(), resuelta_en: null };
+        tabla('comunidad_retos_propuestas').push(r);
+        return r.id;
+      }
+      case 'comunidad_reto_propuesta_retirar':
+        db.comunidad_retos_propuestas = tabla('comunidad_retos_propuestas').filter((r) => !(r.id === args.p_id && r.perfil_id === uid && r.estado === 'pendiente'));
+        return null;
+      case 'comunidad_reto_propuesta_resolver': {
+        if (!coach) throw new Error('Las propuestas las resuelve el coach');
+        const x = buscar('comunidad_retos_propuestas', args.p_id);
+        if (!x) throw new Error('Esa propuesta ya no está');
+        if (x.estado !== 'pendiente') return x.estado;
+        if (args.p_reto && !buscar('comunidad_retos', args.p_reto)) throw new Error('Ese reto no existe');
+        Object.assign(x, { estado: args.p_reto ? 'aprobada' : 'descartada', reto_id: args.p_reto || null, resuelta_en: ahora() });
+        return x.estado;
+      }
+      case 'comunidad_amitambien': {
+        if (!uid || !soyMiembro()) throw new Error('Para esto tienes que estar en la comunidad');
+        const x = buscar('comunidad_posts', args.p_post);
+        if (!x || !postVisible(x.id) || x.tema !== 'pregunta') throw new Error('Esa pregunta ya no está');
+        if (x.autor_id === uid) throw new Error('Es tu pregunta');
+        if (args.p_si) { if (!tabla('comunidad_amitambien').some((a) => a.post_id === x.id && a.perfil_id === uid)) tabla('comunidad_amitambien').push({ post_id: x.id, perfil_id: uid, atleta_id: yo?.id || null, creado_en: ahora() }); }
+        else db.comunidad_amitambien = tabla('comunidad_amitambien').filter((a) => !(a.post_id === x.id && a.perfil_id === uid));
+        return tabla('comunidad_amitambien').filter((a) => a.post_id === x.id && autorVisible(a.perfil_id)).length;
+      }
+      case 'comunidad_amitambien_cuentas': {
+        if (!uid || !veComunidad()) return [];
+        return visibles(args.p_posts).filter((id) => postVisible(id)).map((id) => {
+          const as = tabla('comunidad_amitambien').filter((a) => a.post_id === id && autorVisible(a.perfil_id));
+          return as.length ? { post_id: id, n: as.length, mio: as.some((a) => a.perfil_id === uid) } : null;
+        }).filter(Boolean);
+      }
+      case 'comunidad_destacar_post': {
+        if (!coach) throw new Error('Destacar es cosa del coach');
+        const x = buscar('comunidad_posts', args.p_post);
+        if (!x || x.oculta) throw new Error('Esa publicación ya no está');
+        const hasta = args.p_destacar ? new Date(Date.now() + 864e5).toISOString() : null;
+        if (hasta) {
+          if (!x.atleta_id || !['post', 'entreno', 'logro', 'receta'].includes(x.tipo)) throw new Error('Se destaca la publicación de un atleta');
+          if (x.retenida) throw new Error('Primero apruébala');
+          for (const k of tabla('comunidad_posts')) if (k.destacada_hasta != null && k.id !== x.id) k.destacada_hasta = null;
+        }
+        x.destacada_hasta = hasta;
+        return hasta;
+      }
+      case 'comunidad_compartir_receta': {
+        if (!uid || !soyMiembro()) throw new Error('Para compartir tienes que estar en la comunidad');
+        const r = tabla('recetas').find((k) => k.id === args.p_receta && k.para_todos);
+        if (!r) throw new Error('Esa receta no está en el recetario del equipo');
+        const texto = String(args.p_texto ?? '').trim() || null;
+        if (texto && texto.length > 2000) throw new Error('Hasta 2.000 letras');
+        const resumen = Object.fromEntries(Object.entries({ nombre: r.nombre, kcal: r.kcal, proteina_g: r.proteina_g, carbos_g: r.carbos_g, grasa_g: r.grasa_g, minutos: r.minutos, raciones: r.raciones }).filter(([, v]) => v != null));
+        // (como al publicar: el tema que pone la base, «Charla», y el cupo de publicaciones)
+        const post = { ...DEFECTOS.comunidad_posts(), id: uuid(), tipo: 'receta', tema: 'charla', autor_id: uid, atleta_id: yo?.id || null, texto, receta_id: r.id, resumen, retenida: !!texto && moderarEntrada(uid, true, texto) };
+        comprobarChecks('comunidad_posts', post);
+        gastarCupo('post');
+        tabla('comunidad_posts').push(post);
+        return post.id;
+      }
+      case 'comunidad_mis_datos_114': {
+        if (!uid) return null;
+        const m = tabla('comunidad_miembros').filter((k) => k.perfil_id === uid).sort((a, b2) => String(b2.creado_en).localeCompare(String(a.creado_en)))[0];
+        const orden = (l) => l.sort((a, b2) => String(a.creado_en).localeCompare(String(b2.creado_en)));
+        return {
+          lo_que_ocultas: m ? { temas: m.temas_ocultos || [], palabras: m.palabras_silenciadas || [], tarjetas: m.tarjetas_ocultas || [] } : null,
+          silenciados: orden(tabla('comunidad_silenciados').filter((k) => k.quien === uid)).map((k) => ({ a: nombreMiembro(k.a_quien) || 'Alguien del equipo', desde: k.creado_en })),
+          a_mi_tambien: orden(tabla('comunidad_amitambien').filter((a) => a.perfil_id === uid)).map((a) => ({ post_id: a.post_id, desde: a.creado_en })),
+          listas_de_espera: orden(tabla('comunidad_evento_espera').filter((w) => w.perfil_id === uid)).map((w) => ({ evento_id: w.evento_id, desde: w.creado_en })),
+          retos_propuestos: orden(tabla('comunidad_retos_propuestas').filter((r) => r.perfil_id === uid)).map((r) => ({ titulo: r.titulo, descripcion: r.descripcion, objetivo: r.objetivo, dias: r.dias, estado: r.estado, creado_en: r.creado_en })),
+        };
+      }
+      default: return undefined;
+    }
+  }
   function rpcComunidad(nombre, args, uid, perfil) {
     const yo = tabla('atletas').find((a) => a.perfil_id === uid);
     const coach = perfil?.rol === 'coach';
     // (113) ni ánimo, ni bienvenida, ni invitaciones, duelos o padrinos entre dos que se han bloqueado; y lo de la comunidad a tu medida
     const conQuien = { comunidad_animar: 'p_perfil', comunidad_dar_bienvenida: 'p_perfil', comunidad_invitar_companero: 'p_perfil', comunidad_duelo_proponer: 'p_para', comunidad_apadrinar: 'p_nuevo' }[nombre];
     if (conQuien && hayBloqueo(uid, args?.[conQuien])) throw new Error('Con esta persona no se puede');
+    const r114 = rpc114(nombre, args || {}, uid, coach, yo);
+    if (r114 !== undefined) return r114;
     const r113 = rpc113(nombre, args || {}, uid, coach, yo);
     if (r113 !== undefined) return r113;
     if (nombre === 'comunidad_unirme') {
@@ -2707,7 +3003,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (m) Object.assign(m, { busca_companero: false, perfil_id: uid, nombre: v, version: args.p_version, aceptado_en: ahora(), salido_en: null, nombre_cambiado_en: null, ...normas, entrado_en: m.salido_en ? ahora() : (m.entrado_en || m.creado_en) });
       else tabla('comunidad_miembros').push({ atleta_id: yo.id, perfil_id: uid, nombre: v, version: args.p_version, aceptado_en: ahora(), salido_en: null, sin_ranking: false, bloqueado: false, nombre_cambiado_en: null, creado_en: ahora(), entrado_en: ahora(), ver_entrenando: false, cardio_en_retos: false, ...normas,
         // (113) como los valores por defecto de sus columnas
-        pausa_hasta: null, avisos: 'todo', normas_equipo_leidas_en: null, ultima_visita: null });
+        pausa_hasta: null, avisos: 'todo', normas_equipo_leidas_en: null, ultima_visita: null,
+        // (114) lo que cada uno oculta
+        temas_ocultos: [], palabras_silenciadas: [], tarjetas_ocultas: [] });
       return null;
     }
     if (nombre === 'comunidad_salir') {
@@ -2719,6 +3017,9 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       db.comunidad_intenciones = tabla('comunidad_intenciones').filter((x) => x.perfil_id !== uid);
       db.comunidad_duelos = tabla('comunidad_duelos').filter((x) => !((x.de === uid || x.para === uid) && sumar(x.semana, 6) >= hoy053));
       for (const x of tabla('comunidad_padrinos')) if ((x.nuevo === uid || x.padrino === uid) && x.hasta >= hoy053 && !x.terminado_en) x.terminado_en = ahora();
+      // (114) las listas de espera y las propuestas de reto pendientes
+      db.comunidad_evento_espera = tabla('comunidad_evento_espera').filter((x) => x.perfil_id !== uid);
+      db.comunidad_retos_propuestas = tabla('comunidad_retos_propuestas').filter((x) => !(x.perfil_id === uid && x.estado === 'pendiente'));
       let fotos = [];
       if (args.p_borrar && !coach) {
         db.comunidad_duelos = tabla('comunidad_duelos').filter((x) => x.de !== uid && x.para !== uid);
@@ -2728,14 +3029,20 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         // (043: también las de varias fotos, y lo que ha guardado)
         fotos = [...new Set(tabla('comunidad_posts').filter((x) => x.autor_id === uid).flatMap((x) => (Array.isArray(x.fotos) && x.fotos.length ? x.fotos : [x.foto_ruta]))
           // (113) y sus notas de voz (de sus preguntas y sus comentarios), del mismo bucket
-          .concat(tabla('comunidad_posts').filter((x) => x.autor_id === uid).map((x) => x.audio_ruta), tabla('comunidad_comentarios').filter((k) => k.autor_id === uid).map((k) => k.audio_ruta))
+          .concat(tabla('comunidad_posts').filter((x) => x.autor_id === uid).map((x) => x.audio_ruta), tabla('comunidad_comentarios').filter((k) => k.autor_id === uid).flatMap((k) => [k.audio_ruta, k.foto_ruta]))
           .filter((r) => r && !tabla('comunidad_reportes').some((k) => usaCopia(k, r) && !k.resuelto_en)))];
         // (113) sus bloqueos, lo que seguía y los avisos del coach que vio
         db.comunidad_bloqueos = tabla('comunidad_bloqueos').filter((x) => x.quien !== uid);
         db.comunidad_seguimientos = tabla('comunidad_seguimientos').filter((x) => x.perfil_id !== uid);
         db.comunidad_lecturas = tabla('comunidad_lecturas').filter((x) => x.perfil_id !== uid);
+        // (114) a quién silenció, sus «A mí también» y sus propuestas de reto
+        db.comunidad_silenciados = tabla('comunidad_silenciados').filter((x) => x.quien !== uid);
+        db.comunidad_amitambien = tabla('comunidad_amitambien').filter((x) => x.perfil_id !== uid);
+        db.comunidad_retos_propuestas = tabla('comunidad_retos_propuestas').filter((x) => x.perfil_id !== uid);
         db.comunidad_guardados = tabla('comunidad_guardados').filter((x) => x.perfil_id !== uid);
+        const iba114 = [...new Set(tabla('comunidad_evento_asistentes').filter((x) => x.perfil_id === uid && x.va).map((x) => x.evento_id))];
         db.comunidad_evento_asistentes = tabla('comunidad_evento_asistentes').filter((x) => x.perfil_id !== uid); // (044)
+        for (const id of iba114) promoverEspera(id); // (114) sus plazas, para quien espera
         db.comunidad_reacciones = tabla('comunidad_reacciones').filter((x) => x.autor_id !== uid);
         // (029) también sus votos y los ánimos que ha mandado
         db.comunidad_votos = tabla('comunidad_votos').filter((x) => x.autor_id !== uid);
@@ -2823,8 +3130,10 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       const r = {
         id: uuid(), post_id: x.id, comentario_id: c?.id || null, autor_id: uid, motivo, creado_en: ahora(), resuelto_en: null, de_comentario: !!c,
         copia_tipo: c ? 'comentario' : x.tipo, copia_texto: c ? c.texto : x.tipo === 'entreno' ? ['Entreno compartido', x.resumen?.nombre, x.texto].filter(Boolean).join(': ')
-          : x.tipo === 'logro' ? ['Logro', x.resumen?.titulo, x.texto].filter(Boolean).join(': ') : x.texto,
-        copia_foto: c ? null : x.foto_ruta, copia_fotos: c ? null : x.fotos || null, copia_autor_id: de.autor_id, copia_autor_nombre: nombreDe(de.autor_id), copia_atleta_id: de.atleta_id, copia_creado_en: de.creado_en,
+          : x.tipo === 'logro' ? ['Logro', x.resumen?.titulo, x.texto].filter(Boolean).join(': ')
+            // (114) una receta compartida, con su nombre; un comentario con foto guarda su foto
+            : x.tipo === 'receta' ? ['Receta', x.resumen?.nombre, x.texto].filter(Boolean).join(': ') : x.texto,
+        copia_foto: c ? c.foto_ruta || null : x.foto_ruta, copia_fotos: c ? null : x.fotos || null, copia_autor_id: de.autor_id, copia_autor_nombre: nombreDe(de.autor_id), copia_atleta_id: de.atleta_id, copia_creado_en: de.creado_en,
       };
       tabla('comunidad_reportes').push(r);
       return r.id;
@@ -3051,9 +3360,13 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (e.cancelado_en) throw new Error('Ese evento está cancelado');
       if (Date.parse(e.empieza_en) <= Date.now()) throw new Error('Ese evento ya ha empezado');
       const resto = tabla('comunidad_evento_asistentes').filter((x) => !(x.evento_id === e.id && x.perfil_id === uid));
-      if (args.p_va == null) { db.comunidad_evento_asistentes = resto; return null; }
+      // (114) quien deja su plaza la pasa al primero de la lista de espera; quien se apunta deja de esperar
+      const iba = tabla('comunidad_evento_asistentes').some((x) => x.evento_id === e.id && x.perfil_id === uid && x.va);
+      if (args.p_va == null) { db.comunidad_evento_asistentes = resto; if (iba) promoverEspera(e.id); return null; }
       if (args.p_va && e.plazas != null && resto.filter((x) => x.evento_id === e.id && x.va && esMiembro(x.perfil_id)).length >= e.plazas) throw new Error('No quedan plazas');
       db.comunidad_evento_asistentes = [...resto, { evento_id: e.id, perfil_id: uid, atleta_id: yo?.id || null, va: !!args.p_va, creado_en: ahora() }];
+      if (args.p_va) db.comunidad_evento_espera = tabla('comunidad_evento_espera').filter((x) => !(x.evento_id === e.id && x.perfil_id === uid));
+      else if (iba) promoverEspera(e.id);
       return !!args.p_va;
     }
     if (nombre === 'comunidad_programado_cambiar') {
@@ -3251,6 +3564,14 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       const op = args.p_opcion;
       if (!Number.isInteger(op) || op < 0 || op >= x.encuesta.opciones.length) throw new Error('Esa opción no existe');
       if (x.encuesta.cierre && Date.parse(x.encuesta.cierre) <= Date.now()) throw new Error('La encuesta ya está cerrada');
+      // (114) en una de varias respuestas, cada opción se marca o se desmarca (devuelve la que queda marcada, o null)
+      if (x.encuesta.varias === true) {
+        const marcada = tabla('comunidad_votos').find((v) => v.post_id === x.id && v.autor_id === uid && v.opcion === op);
+        if (marcada) { db.comunidad_votos = tabla('comunidad_votos').filter((v) => v !== marcada); return null; }
+        gastarCupo('voto');
+        tabla('comunidad_votos').push({ post_id: x.id, autor_id: uid, atleta_id: yo?.id || null, opcion: op, creado_en: ahora() });
+        return op;
+      }
       const ya = tabla('comunidad_votos').find((v) => v.post_id === x.id && v.autor_id === uid);
       if (ya?.opcion === op) return op;
       gastarCupo('voto');
@@ -3281,7 +3602,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (!comentarioEquipoVisible(args.p_comentario)) throw new Error('Ese comentario ya no está');
       const ya = tabla('comunidad_comentario_reacciones').find((x) => x.comentario_id === args.p_comentario && x.autor_id === uid);
       if (ya) { db.comunidad_comentario_reacciones = tabla('comunidad_comentario_reacciones').filter((x) => x !== ya); return false; }
-      tabla('comunidad_comentario_reacciones').push({ comentario_id: args.p_comentario, autor_id: uid, atleta_id: coach ? null : yo?.id || null, creado_en: ahora() });
+      tabla('comunidad_comentario_reacciones').push({ comentario_id: args.p_comentario, autor_id: uid, atleta_id: coach ? null : yo?.id || null, tipo: 'fuerza', creado_en: ahora() });
       return true;
     }
     if (nombre === 'comunidad_nuevos') {
@@ -3699,7 +4020,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async select(t, f = {}) {
       // (076) las propuestas de objetivo y las rondas, solo por sus funciones (ni leerlas)
-      if (['objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas'].includes(t)) throw sinPermisoTabla(t);
+      if (['objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos'].includes(t)) throw sinPermisoTabla(t);
       // (078) las pausas: el coach, todas; el atleta, las suyas
       if (t === 'pausas' && !esCoach()) return copia(tabla('pausas').filter((x) => x.atleta_id === miAtletaId() && cumple(x, f)));
       // (079) las fotos de los platos: 30 días; el coach, todas; el atleta, las suyas
@@ -3759,6 +4080,23 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async update(t, cambios, f) {
       sinRedDemo();
+      // Como la 123: lo del árbol, cada atleta lo suyo; el coach, todo
+      if (t === 'esencial_arbol') {
+        if (!esCoach()) comprobarAlta(t);
+        const filas = tabla(t).filter((x) => cumple(x, f) && (esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId())));
+        for (const x of filas) Object.assign(x, copia(cambios), { actualizado_en: ahora() });
+        persistirYa();
+        return copia(filas);
+      }
+      // Como la 122: el atleta cambia las suyas (las de origen app: «Subir» / «Ahora no»); el coach, todas. El permiso, solo el coach
+      if (t === 'series_referencia' || t === 'referencia_permisos') {
+        if (t === 'referencia_permisos' && !esCoach()) return [];
+        if (!esCoach()) comprobarAlta(t);
+        const filas = tabla(t).filter((x) => cumple(x, f) && (esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId() && x.origen === 'app')));
+        for (const x of filas) Object.assign(x, copia(cambios), t === 'referencia_permisos' ? { puesto_en: ahora() } : {});
+        persistirYa();
+        return copia(filas);
+      }
       if (t === 'esencial_ajustes') {
         if (!esCoach()) return [];
         const res = tabla(t).filter((x) => cumple(x, f)).map((x) => { const antes = { ...x }; Object.assign(x, copia(cambios), { actualizado_en: ahora(), actualizado_por: sesion?.user.id || null }); registrarAjuste(antes, x); return x; });
@@ -3767,7 +4105,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       if (t === 'pausas' && !esCoach()) return [];   // (078) las pausas, solo el coach
       if (t === 'menu_fotos' || t === 'atletas_imagenes') throw sinPermisoTabla(t);   // (079, 080)
-      if (t === 'recetas_favoritas') throw sinPermisoTabla(t);   // (055) se pone o se quita, no se cambia
+      if (t === 'recetas_favoritas' || t === 'conceptos_leidos') throw sinPermisoTabla(t);   // (055, 119) se pone o se quita, no se cambia
       // (051, como su trigger) al retirar el consentimiento de datos de salud, Salud del iPhone se desconecta y lo que
       // llegó de ahí se borra (lo que escribió él se queda)
       if (t === 'consentimientos' && cambios?.revocado_en) {
@@ -3822,7 +4160,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       // Como la 032: de una reacción, solo el emoji de la propia (en un mensaje en que aún se puede reaccionar); el estado
       // de las conversaciones, el coach; la presencia (solo con su función), los destacados y los cupos no se cambian
-      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
       if (t === 'comentario_reacciones') {
         if (Object.keys(cambios).some((k) => k !== 'emoji')) throw new Error('De una reacción solo se cambia el emoji');
         if (!emojiValido(cambios.emoji)) throw new Error('Algún valor está fuera de rango.');
@@ -3869,7 +4207,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         if (t === 'comunidad_eventos') {
           const filas = tabla(t).filter((fila) => cumple(fila, f) && (esCoach() || fila.creado_por === sesion?.user.id));
           const nuevas = filas.map((fila) => { const m = { ...fila, ...copia(cambios) }; prepararEvento(m, fila); comprobarChecks(t, m); return [fila, m]; });
-          for (const [fila, m] of nuevas) Object.assign(fila, m);
+          for (const [fila, m] of nuevas) {
+            const masPlazas = m.plazas !== fila.plazas;
+            Object.assign(fila, m);
+            if (masPlazas) promoverEspera(fila.id); // (114) con más plazas, entra quien espera
+          }
           persistirYa();
           return copia(filas);
         }
@@ -3976,6 +4318,31 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async upsert(t, filas, onConflict) {
       sinRedDemo();
+      // Como la 123: lo del árbol, una fila por atleta y clave (la suya, o cualquiera el coach)
+      if (t === 'esencial_arbol') {
+        const res = (Array.isArray(filas) ? filas : [filas]).map((fila) => {
+          const x = tabla(t).find((y) => y.atleta_id === fila.atleta_id && y.clave === fila.clave);
+          if (!x) return insertar(t, fila);
+          if (!(esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()))) throw sinPermiso();
+          comprobarAlta(t);
+          Object.assign(x, { valor: copia(fila.valor ?? {}), actualizado_en: ahora() });
+          return x;
+        });
+        persistirYa();
+        return copia(res);
+      }
+      // Como la 122: el permiso lo pone (o lo cambia) el coach
+      if (t === 'referencia_permisos') {
+        if (!esCoach()) throw sinPermiso();
+        const res = (Array.isArray(filas) ? filas : [filas]).map((fila) => {
+          const x = tabla(t).find((y) => y.atleta_id === fila.atleta_id);
+          if (!x) return insertar(t, fila);
+          Object.assign(x, { permitido: !!fila.permitido, puesto_en: ahora() });
+          return x;
+        });
+        persistirYa();
+        return copia(res);
+      }
       if (t === 'menu_fotos' || t === 'atletas_imagenes') throw sinPermisoTabla(t);   // (079, 080)
       soloCoach(t);
       // Como la 037: la valoración del atleta (una por vídeo)
@@ -4050,7 +4417,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return copia(res);
       }
-      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
+      if (['presencia', 'chat_cupos', 'comentario_destacados', 'encuestas_chat', 'encuesta_votos', 'travesia_semanas', 'apuntes_vistos', 'travesia_envios', 'travesia_perfil', 'travesia_dia', 'travesia_aullidos', 'travesia_liga', 'travesia_reto_equipo', 'travesia_fiesta', 'voces_coach', 'apuntes_semanas', 'apuntes_duelos', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'animo_fijados', 'portadas'].includes(t)) throw sinPermisoTabla(t);
       // Como la 034: la versión vista (con el usuario que sea, la base la pone a tu nombre: es la tuya la que cambia)
       if (t === 'privacidad_vista') {
         const res = (Array.isArray(filas) ? filas : [filas]).map((f) => {
@@ -4119,6 +4486,21 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     },
     async delete(t, f) {
       sinRedDemo();
+      // Como la 123: lo del árbol, cada atleta lo suyo; el coach, todo
+      if (t === 'esencial_arbol') {
+        if (!esCoach()) comprobarAlta(t);
+        db[t] = tabla(t).filter((x) => !(cumple(x, f) && (esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()))));
+        persistirYa();
+        return [];
+      }
+      // Como la 122: el atleta quita las suyas (origen app); el coach, cualquiera. El permiso, solo el coach
+      if (t === 'series_referencia' || t === 'referencia_permisos') {
+        if (t === 'referencia_permisos' && !esCoach()) return [];
+        if (!esCoach()) comprobarAlta(t);
+        db[t] = tabla(t).filter((x) => !(cumple(x, f) && (esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId() && x.origen === 'app'))));
+        persistirYa();
+        return [];
+      }
       if (t === 'esencial_ajustes') {
         if (!esCoach()) return [];
         for (const x of tabla(t).filter((y) => cumple(y, f))) registrarAjuste({ ...x }, null);
@@ -4143,6 +4525,14 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         return [];
       }
       if (['novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'recetas_atleta', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas'].includes(t) && !esCoach()) return [];
+      // Como la 119: lo leído lo desmarca su atleta (el coach solo lo ve)
+      if (t === 'conceptos_leidos') {
+        if (esCoach() || !miAtletaId()) return [];
+        comprobarAlta(t);
+        db[t] = tabla(t).filter((x) => !(cumple(x, f) && x.atleta_id === miAtletaId()));
+        persistirYa();
+        return [];
+      }
       // Como la 055: la receta guardada la quita su atleta (el coach solo las ve)
       if (t === 'recetas_favoritas') {
         if (esCoach() || !miAtletaId()) return [];
@@ -4294,6 +4684,15 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (094) FBE Esencial: la alternativa para siempre (como en la base)
       // (099) FBE Esencial: el catálogo de rutinas y elegir una, como en la base
       // (migración 100) las dudas del directo que Pelayo ha contestado y hecho públicas, sin quién preguntó
+      // (126) el plan del año del atleta que llama: sus fases (sin las notas del coach) y su fecha clave
+      if (nombre === 'plan_anual_mio') {
+        const yo = miAtletaId();
+        const fases = tabla('plan_fases').filter((f) => yo && f.atleta_id === yo)
+          .sort((a, b) => String(a.desde).localeCompare(String(b.desde)) || String(a.creada_en).localeCompare(String(b.creada_en)))
+          .map(({ id, tipo, nombre: n, desde, hasta }) => ({ id, tipo, nombre: n, desde, hasta }));
+        const c = tabla('plan_fecha_clave').find((x) => yo && x.atleta_id === yo);
+        return copia({ fases, clave: c ? { fecha: c.fecha, que: c.que } : null });
+      }
       if (nombre === 'esencial_respuestas_publicas') {
         const yo = tabla('atletas').find((x) => x.id === miAtletaId());
         if (!esCoach() && yo?.modalidad !== 'por_su_cuenta') return [];
@@ -4619,6 +5018,103 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return null;
       }
+      // (115, 116, 117 y 128) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
+      if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
+      if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo|cardio)$/.test(nombre)) {
+        const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
+        const hoyP = fMadrid();
+        const pJson = (x) => ({ protocolo: x.protocolo, nombre: x.nombre, aviso_hora: x.aviso_hora ?? null, tras_amanecer: !!x.tras_amanecer, antes_atardecer: !!x.antes_atardecer, activo: x.activo, desde: x.desde, creado_en: x.creado_en,
+          pausa_desde: x.pausa_desde ?? null, pausa_hasta: x.pausa_hasta ?? null, aviso_dias: x.aviso_dias ?? null });
+        const hJson = (h, conNota = true) => ({ protocolo: h.protocolo, fecha: h.fecha, ...(conNota && h.nota ? { nota: h.nota } : {}), ...(conNota && h.tipo ? { tipo: h.tipo, minutos: h.minutos } : {}) });
+        // (117) el equipo, para el coach: los que no están de baja y tienen alguno activado (sin las notas)
+        if (nombre === 'protocolos_equipo') {
+          if (!esCoach()) throw Object.assign(new Error('Solo el coach'), { code: '42501' });
+          const desdeE = sumar(hoyP, -35);
+          return tabla('atletas').filter((at) => at.estado !== 'baja' && tabla('protocolos_atleta').some((x) => x.atleta_id === at.id && x.activo))
+            .sort((x, y) => String(x.nombre).localeCompare(String(y.nombre)))
+            .map((at) => ({ atleta_id: at.id, nombre: at.nombre,
+              protocolos: tabla('protocolos_atleta').filter((x) => x.atleta_id === at.id && x.activo).sort((x, y) => String(x.creado_en).localeCompare(String(y.creado_en)) || x.protocolo.localeCompare(y.protocolo)).map(pJson),
+              hechos: tabla('protocolos_hechos').filter((h) => h.atleta_id === at.id && h.fecha >= desdeE).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)).map((h) => hJson(h, false)) }));
+        }
+        if (nombre === 'protocolos_de') {
+          let a;
+          if (esCoach()) { a = args?.p_atleta; if (!a || !tabla('atletas').some((x) => x.id === a)) throw Object.assign(new Error('Ese atleta no existe'), { code: '22023' }); }
+          else { a = miAtletaId(); if (!a) throw Object.assign(new Error('Solo el atleta o su coach'), { code: '42501' }); }
+          const desde = args?.p_desde || sumar(hoyP, -35);
+          return { protocolos: tabla('protocolos_atleta').filter((x) => x.atleta_id === a && (x.activo || args?.p_todos === true)).sort((x, y) => String(x.creado_en).localeCompare(String(y.creado_en)) || x.protocolo.localeCompare(y.protocolo)).map(pJson),
+            hechos: tabla('protocolos_hechos').filter((h) => h.atleta_id === a && h.fecha >= desde).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.protocolo.localeCompare(y.protocolo)).map((h) => hJson(h)) };
+        }
+        const a = miAtletaId();
+        if (!a) throw Object.assign(new Error('Los protocolos los activa y los marca cada atleta'), { code: '42501' });
+        if (deBaja()) throw new Error(BAJA);
+        const l = tabla('protocolos_atleta'), id = args?.p_protocolo;
+        if (nombre === 'protocolo_activar') {
+          const nom = limpioVisible(args?.p_nombre, true), h = args?.p_hora ?? null;
+          if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{1,40}$/.test(id) || !nom || nom.length > 60) throw Object.assign(new Error('Ese protocolo no existe'), { code: '22023' });
+          if (h != null && (typeof h !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) throw Object.assign(new Error('Esa hora no vale'), { code: '22023' });
+          if (h != null && (h < '05:00' || h > '23:30')) throw Object.assign(new Error('La hora del recordatorio, entre las 5:00 y las 23:30'), { code: '22023' });
+          // (116) el recordatorio que espera al amanecer o el que no pasa de antes de la puesta de sol, uno u otro
+          if (args?.p_amanecer === true && args?.p_atardecer === true) throw Object.assign(new Error('Esa hora no vale'), { code: '22023' });
+          const x = l.find((r) => r.atleta_id === a && r.protocolo === id);
+          if (!x?.activo && l.filter((r) => r.atleta_id === a && r.activo).length >= 3) throw Object.assign(new Error('Como mucho, 3 protocolos a la vez: quita alguno antes'), { code: '22023' });
+          if (x) Object.assign(x, { nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, antes_atardecer: args?.p_atardecer === true, desde: x.activo ? x.desde : hoyP, activo: true });
+          else l.push({ atleta_id: a, protocolo: id, nombre: nom, aviso_hora: h, tras_amanecer: args?.p_amanecer === true, antes_atardecer: args?.p_atardecer === true, activo: true, desde: hoyP, creado_en: ahora() });
+          persistirYa();
+          return pJson(l.find((r) => r.atleta_id === a && r.protocolo === id));
+        }
+        const x = l.find((r) => r.atleta_id === a && r.protocolo === id);
+        if (nombre === 'protocolo_quitar') { if (x) { Object.assign(x, { activo: false, aviso_hora: null, pausa_desde: null, pausa_hasta: null, aviso_dias: null }); persistirYa(); } return null; }
+        // (117) la nota de un día marcado (de la última semana)
+        if (nombre === 'protocolo_nota') {
+          const fn = args?.p_fecha, nota = limpioVisible(args?.p_nota, true) || null;
+          if (!fn || fn > hoyP || fn < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se anota lo de esta última semana'), { code: '22023' });
+          if (nota && nota.length > 280) throw Object.assign(new Error('La nota, como mucho 280 letras'), { code: '22023' });
+          const h = tabla('protocolos_hechos').find((r) => r.atleta_id === a && r.protocolo === id && r.fecha === fn);
+          if (!h) throw Object.assign(new Error('Márcalo primero; luego le pones la nota'), { code: '22023' });
+          h.nota = nota; persistirYa(); return null;
+        }
+        // (128) el tipo y los minutos del cardio de un día: lo marca (si no lo estaba) o se los quita
+        if (nombre === 'protocolo_cardio') {
+          if (id !== 'cardio') throw Object.assign(new Error('El tipo y los minutos son solo del cardio'), { code: '22023' });
+          if (!x?.activo) throw Object.assign(new Error('Ese protocolo no lo tienes activado'), { code: '22023' });
+          const fc = args?.p_fecha || hoyP, tipo = args?.p_tipo || null, min = args?.p_minutos ?? null;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(fc) || fc > hoyP || fc < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se marca lo de esta última semana'), { code: '22023' });
+          if ((tipo == null) !== (min == null)) throw Object.assign(new Error('Elige el tipo y los minutos'), { code: '22023' });
+          if (tipo != null && !['suave', 'media', 'intensa'].includes(tipo)) throw Object.assign(new Error('Ese tipo no vale: suave, media o intensa'), { code: '22023' });
+          if (min != null && !(Number.isInteger(min) && min >= 1 && min <= 300)) throw Object.assign(new Error('Los minutos, de 1 a 300'), { code: '22023' });
+          const hs = tabla('protocolos_hechos');
+          let h = hs.find((r) => r.atleta_id === a && r.protocolo === id && r.fecha === fc);
+          if (!h) { h = { atleta_id: a, protocolo: id, fecha: fc, creado_en: ahora() }; hs.push(h); }
+          if (tipo) Object.assign(h, { tipo, minutos: min }); else { delete h.tipo; delete h.minutos; }
+          persistirYa(); return hJson(h);
+        }
+        if (!x?.activo) throw Object.assign(new Error('Ese protocolo no lo tienes activado'), { code: '22023' });
+        // (117) pausarlo hasta un día (como mucho 60) o reanudarlo; y qué días le llega el recordatorio
+        if (nombre === 'protocolo_pausar') {
+          const hasta = args?.p_hasta ?? null;
+          if (hasta == null) {
+            if (x.pausa_desde && x.pausa_desde >= hoyP) Object.assign(x, { pausa_desde: null, pausa_hasta: null });
+            else if (x.pausa_desde && x.pausa_desde < hoyP && x.pausa_hasta >= hoyP) x.pausa_hasta = sumar(hoyP, -1);
+          } else {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta < hoyP || hasta > sumar(hoyP, 60)) throw Object.assign(new Error('Como mucho, una pausa de 60 días'), { code: '22023' });
+            const enPausa = x.pausa_desde && hoyP >= x.pausa_desde && hoyP <= x.pausa_hasta;
+            Object.assign(x, { pausa_desde: enPausa ? x.pausa_desde : hoyP, pausa_hasta: hasta });
+          }
+          persistirYa(); return pJson(x);
+        }
+        if (nombre === 'protocolo_dias') {
+          let d = args?.p_dias == null ? null : [...new Set(args.p_dias.map(Number))].sort((m, n) => m - n);
+          if (d && (!d.length || d.some((n) => !Number.isInteger(n) || n < 1 || n > 7))) throw Object.assign(new Error('Elige al menos un día'), { code: '22023' });
+          if (d && d.length === 7) d = null;
+          x.aviso_dias = d; persistirYa(); return pJson(x);
+        }
+        const f = args?.p_fecha || hoyP;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f > hoyP || f < sumar(hoyP, -6)) throw Object.assign(new Error('Solo se marca lo de esta última semana'), { code: '22023' });
+        const hs = tabla('protocolos_hechos'), i = hs.findIndex((r) => r.atleta_id === a && r.protocolo === id && r.fecha === f);
+        if (args?.p_hecho === false) { if (i >= 0) hs.splice(i, 1); } else if (i < 0) hs.push({ atleta_id: a, protocolo: id, fecha: f, creado_en: ahora() });
+        persistirYa();
+        return null;
+      }
       // (076) los objetivos que propone el atleta: todo por funciones (como la base)
       if (/^objetivos?_propuestas?_|^objetivos_proponer$/.test(nombre)) {
         const saludDe = (a) => { const at = tabla('atletas').find((x) => x.id === a); return tabla('consentimientos').some((x) => at && x.perfil_id === at.perfil_id && x.tipo === 'datos_salud' && !x.revocado_en); };
@@ -4875,7 +5371,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const evitados = 'evitados' in d ? d.evitados : fila?.evitados || [];
         const material = 'material' in d ? d.material : fila?.material || {};
         if (!Array.isArray(evitados) || evitados.length > 60) throw new Error('Como mucho 60 ejercicios que evitar');
-        if (evitados.some((x) => !x || typeof x !== 'object' || Object.keys(x).length !== 2 || !['gusto', 'molestia', 'material'].includes(x.motivo) || typeof x.ejercicio_id !== 'string')) throw new Error('Cada ejercicio, con su motivo (no me gusta, me molesta o no tengo el material)');
+        if (evitados.some((x) => !x || typeof x !== 'object' || Object.keys(x).length !== 2 || !['gusto', 'molestia', 'material', 'no_noto'].includes(x.motivo) || typeof x.ejercicio_id !== 'string')) throw new Error('Cada ejercicio, con su motivo (no me gusta, me molesta, no tengo el material o no lo noto)');
         if (evitados.some((x) => !buscar('ejercicios', x.ejercicio_id)) || new Set(evitados.map((x) => x.ejercicio_id)).size !== evitados.length) throw new Error('Algún ejercicio no está en la biblioteca (o está repetido)');
         const claves = MATERIAL_PERFIL.map(([k]) => k);
         const matOk = material && typeof material === 'object' && !Array.isArray(material) && Object.keys(material).every((k) => ['casa', 'viaje', 'mancuernas_kg'].includes(k))
@@ -5228,7 +5724,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (nombre === 'contacto_mio') return tabla('contacto_atleta').find((x) => x.atleta_id === miAtletaId())?.telefono || null;
       if (nombre === 'copia_privada') {
         if (!esCoach()) throw new Error('Solo el coach');
-        return Object.fromEntries(['personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'salud_copias', 'atajos_coach', 'contacto_atleta', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'pausas', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'portadas'].map((t) => [t, copia(tabla(t))]));
+        return Object.fromEntries(['personal_atleta', 'mensajes_coach', 'musica_coach', 'integraciones', 'salud_diaria', 'salud_copias', 'atajos_coach', 'contacto_atleta', 'agenda_vida', 'objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'pausas', 'protocolos_atleta', 'protocolos_hechos', 'musica_sesion', 'musica_aperturas_lista', 'musica_biblioteca', 'musica_retos', 'portadas'].map((t) => [t, copia(tabla(t))]));
       }
       // (087) por qué migración va la base: esta, al día
       if (nombre === 'migracion_actual') {
@@ -5331,6 +5827,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         let h = 5381; for (const ch of JSON.stringify(filas)) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;   // (un resumen cualquiera de su contenido)
         return `${filas.length}:${h.toString(16)}`;
       }
+      // (120) lo que admite «otras» del cuestionario (la app la llama para saber si la base tiene la 120)
+      if (nombre === 'cuestionario_otras_validas') return args?.p_otras == null || (Array.isArray(args.p_otras) && args.p_otras.every((o) => ['embarazo', 'posparto', 'cirugia', 'medicacion', 'limitacion_medica', 'tension_alta'].includes(o)));
       if (nombre === 'ultimas_series') {
         const ids = new Set(args?.p_atletas || []);
         const ult = new Map();

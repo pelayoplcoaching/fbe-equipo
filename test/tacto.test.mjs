@@ -14,7 +14,7 @@ import { ASOMA_MS, ASOMA_QUIETO, ASOMA_ABRE, asomaSesion, asomaEjercicio, asomaR
 import { PELLIZCO, PELLIZCO_MS, partesPunto, puntoEn, cambioTramo, rangoAlPellizcar } from '../web/src/logica/grafica-dedos.js';
 import { NOMBRES_COMPARTIDOS, paresValidos } from '../web/src/logica/vistas.js';
 import { llano, puntosDe, buscarTodo, ejerciciosDeHistorial, AJUSTES_BUSCABLES } from '../web/src/logica/buscar-todo.js';
-import { conIndice, indiceEn, cortoDe } from '../web/src/logica/indice-lateral.js';
+import { conIndice, indiceEn, cortoDe, cortosDe } from '../web/src/logica/indice-lateral.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -197,7 +197,7 @@ check(/r\.toggleAttribute\('data-zurdo', a\.zurdo === true\)/.test(src('ui/ajust
 console.log('\nLo que tocas viaja (212-220)');
 check(NOMBRES_COMPARTIDOS.includes('vt-viaje') && paresValidos([{ nombre: 'vt-viaje', desde: {}, hasta: '.x' }]).length === 1, 'un nombre compartido para todos los viajes (vt-viaje), en la lista de los que se pueden usar');
 const piezas2 = src('ui/atleta/ProgresoPiezas2.jsx'), tuSemana = src('ui/atleta/TuSemana.jsx'), logrosJsx = src('ui/Logros.jsx'), heroe = src('ui/MedallaHeroe.jsx'), diales = src('ui/atleta/Diales.jsx');
-check(/const abrir = \(r, tarjeta\) => conTransicion\(\(\) => setAbierta\(r\), 'morph', \[\{ nombre: 'vt-viaje', desde: tarjeta\?\.querySelector\('\.receta-foto'\), hasta: '\.receta-equipo \.receta-foto\.grande' \}\]\)/.test(recetario)
+check(/const abrir = \(r, tarjeta\) => conTransicion\(\(\) => setAbierta\(\{ \.\.\.r, foto_mini: fotoEquipo\(r\.id\) \|\| r\.foto_mini \|\| null \}\), 'morph', \[\{ nombre: 'vt-viaje', desde: tarjeta\?\.querySelector\('\.receta-foto'\), hasta: '\.receta-equipo \.receta-foto\.grande' \}\]\)/.test(recetario)
   && /hasta: `\[data-receta="\$\{id\}"\] \.receta-foto` \}\]\); \};/.test(recetario), '(212) la foto de la receta crece hasta la cabecera y vuelve a su tarjeta al cerrar');
 check(/desde: origen\.current, hasta: '\.grafica-grande \.grafica-caja'/.test(piezas2) && /hasta: '\[data-vuelve\]'/.test(piezas2)
   && /\.grafica-grande:not\(#n\) \.grafica-caja\.trazada :is\(\.linea\[pathLength\], \.area-deg, \.punto, \.pesada, text\.valor\) \{ animation: none; \}/.test(src('tacto-b.css')),
@@ -262,7 +262,7 @@ check(/if \(g \|\| e\.button > 0 \|\| e\.pointerType === 'mouse'(?: \|\| soloBot
 check(!/entreno-nombre|ss-etq|\.chip/.test(asomarJsx) && /nodo\.setAttribute\('aria-hidden', 'true'\)/.test(asomarJsx) && /const quitarAsomar = instalarAsomar\(leer\);/.test(barra) && /api: apiG, atleta: atletaG \};/.test(atletaApp),
   'llega con los gestos de la barra (nada en el arranque), no nombra clases de otras pantallas y no estorba al lector de pantalla');
 check(/data-asoma=\{`sesion:\$\{sesion\.id\}`\}/.test(hoy) && /data-asoma=\{`ejercicio:\$\{e\.ejercicio_id\}`\}/.test(hoy) && /data-asoma=\{`ejercicio:\$\{e\.ejercicio_id\}`\}/.test(src('ui/atleta/Portada.jsx'))
-  && /data-asoma=\{`sesion:\$\{e\.id\}`\} data-asoma-t=\{e\.nombre\}/.test(src('ui/atleta/Semana.jsx')) && /data-asoma="rotulo"/.test(logrosJsx) && /data-asoma="suyo" ref=\{\(el\) => \{ if \(el\) el\.__asoma = \(\) => \(\{ titulo: r\.nombre/.test(recetario),
+  && /data-asoma=\{`sesion:\$\{e\.id\}`\} data-asoma-t=\{e\.nombre\}/.test(src('ui/atleta/Semana.jsx')) && /data-asoma="rotulo"/.test(logrosJsx) && /data-asoma="suyo" ref=\{\(el\) => \{ verla\.current = el; if \(el\) el\.__asoma = \(\) => \(\{ titulo: r\.nombre/.test(recetario),
   'se asoman las sesiones (Semana y «Tus entrenamientos»), los ejercicios de «Lo que vas a hacer», las recetas y las medallas');
 
 console.log('\nLa semana y las gráficas, con las manos (229-235)');
@@ -314,14 +314,14 @@ check(/useState\(\(\) => tomarBusqueda\('aprende'\)\)/.test(src('ui/Guias.jsx'))
 
 console.log('\nÍndice lateral (242), volver donde estabas (244) y esperas (245-248)');
 check(conIndice(3, 2000, 844) && !conIndice(2, 5000, 844) && !conIndice(5, 1500, 844) && !conIndice(5, 5000, 0) && indiceEn(0, 100, 4) === 0 && indiceEn(26, 100, 4) === 1 && indiceEn(99, 100, 4) === 3 && indiceEn(-20, 100, 4) === 0 && indiceEn(500, 100, 4) === 3
-  && indiceEn(10, 0, 4) === 0 && cortoDe('Desayunos') === 'Des' && cortoDe('noviembre de 2026') === 'Nov' && cortoDe('') === '', 'el índice sale con tres capítulos o más y más de dos pantallas; el dedo elige el suyo sin salirse; se lee con tres letras');
+  && indiceEn(10, 0, 4) === 0 && cortoDe('Desayunos') === 'Des' && cortosDe(['Entrenar con cabeza', 'Empieza aquí', 'Entrenamiento', 'Comidas']).join() === 'Cab,Emp,Ent,Com' && cortosDe(['Cenas', 'Cenas']).join() === 'Cen,Cen' && cortoDe('noviembre de 2026') === 'Nov' && cortoDe('') === '', 'el índice sale con tres capítulos o más y más de dos pantallas; el dedo elige el suyo sin salirse; se lee con tres letras');
 const indice = src('ui/IndiceLateral.jsx');
 check(/aria-hidden="true" data-sin-deslizar=""/.test(indice) && /scrollIntoView\(\{ block: 'start', behavior: 'instant' \}\)/.test(indice) && /if \(k === st\.k\) return;/.test(indice) && /vibrar\('toque'\);/.test(indice)
-  && /<IndiceLateral items=\{grupos\.map\(\(c\) => \(\{ id: `cap-\$\{c\.capitulo\}`, texto: c\.capitulo \}\)\)\} \/>/.test(recetario) && /<IndiceLateral items=\{estantes\.map\(\(e\) => \(\{ id: `est-\$\{e\.id\}`, texto: e\.nombre \}\)\)\} \/>/.test(src('ui/Guias.jsx'))
+  && /<IndiceLateral items=\{grupos\.map\(\(c\) => \(\{ id: `cap-\$\{c\.capitulo\}`, texto: c\.capitulo \}\)\)\} \/>/.test(recetario) && /<IndiceLateral items=\{\[\{ id: 'est-cabeza-fbe', texto: 'Entrenar con cabeza' \}, \.\.\.estantes\.map\(\(e\) => \(\{ id: `est-\$\{e\.id\}`, texto: e\.nombre \}\)\)\]\} \/>/.test(src('ui/Guias.jsx'))
   && /\{meses\.length >= 3 && <IndiceLateral items=/.test(src('ui/atleta/Semana.jsx')), 'una tira en el borde (de adorno para el lector de pantalla): un toque por capítulo y salta a su título; en Recetas, Aprende y «Tus entrenamientos»');
 check(/import\('\.\/barra-gestos\.jsx'\)\.then\(\(m\) => m\.marcarVuelta\(`\[data-asoma="sesion:\$\{id\}"\]`\)\)/.test(atletaApp) && /export function marcarVuelta\(selector\) \{/.test(barra) && /easing: sinMovimiento\(\) \? 'steps\(1, end\)' : 'ease-out'/.test(barra),
   '(244) al volver de una sesión, su fila se marca un instante (el sitio ya se guardaba: ui/posiciones.js); con «reducir movimiento», sin fundido');
-check(/const PANTALLA = \{ semana: Semana, progreso: Progreso, mensajes: Mensajes, perfil: Perfil, comidas: Comidas, recetas: Recetas, aprende: Aprende, equipo: Equipo, checkin: Checkin \};/.test(atletaApp) && /onPointerDown=\{\(\) => PANTALLA\[id\]\?\.precargar\(\)\}/.test(atletaApp)
+check(/const PANTALLA = \{ semana: Semana, progreso: Progreso, mensajes: Mensajes, perfil: Perfil, comidas: Comidas, recetas: Recetas, aprende: Aprende, protocolos: Protocolos, equipo: Equipo, checkin: Checkin \};/.test(atletaApp) && /onPointerDown=\{\(\) => PANTALLA\[id\]\?\.precargar\(\)\}/.test(atletaApp)
   && /if \(e\.target\.closest\?\.\('\[data-atajo="empezar"\], \[data-asoma\^="sesion:"\]'\)\) Sesion\.precargar\(\);/.test(atletaApp), '(245) al bajar el dedo sobre una pestaña, «Empezar» o una sesión, su pantalla ya se está pidiendo');
 check(/\.siluetas \{ animation: sil-aparece \.25s ease-out \.2s both; \}/.test(src('estilos.css')), '(246) el esqueleto no sale si los datos llegan en menos de 0,2 s (y entra fundiéndose: no da un destello)');
 

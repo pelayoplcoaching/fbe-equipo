@@ -16,6 +16,7 @@ import {
 } from '../logica/comunidad-medida.js';
 import { fmtProgramado } from '../logica/fechas.js';
 import { leerBorrador, guardarBorrador, olvidarBorrador } from './comunidad-borradores.js';
+import { modosConResumen } from '../logica/comunidad114.js';
 import { medida } from '../datos/api-medida.js';
 import { sinMovimiento } from './transiciones.js';
 
@@ -151,16 +152,18 @@ export function AjustesAvisosEquipo({ miembro, alCambiar }) {
   const modo = modoAvisos(miembro);
   const pausa = enPausa(miembro);
   const prefs = useCarga(() => api.preferenciasNotificaciones().catch(() => null), []);
+  // (114) y el resumen diario, si la base lo tiene
+  const con114 = useCarga(() => api.comunidad114().catch(() => false), []).datos === true;
   const hacer = (fn, texto) => una(async () => { try { await fn(); aviso(texto); await alCambiar?.(); } catch (e) { aviso(e.message, 'error'); } });
   const p = prefs.datos;
   return (
     <section class="pila-s avisos-equipo" aria-labelledby="eq-avisos-t">
       <h3 id="eq-avisos-t" class="pe-sub">Avisos del equipo</h3>
       <div class="panel" role="radiogroup" aria-labelledby="eq-avisos-t"><ul class="lista">
-        {MODOS_AVISOS.map(([k, t, ayuda]) => (
+        {modosConResumen(MODOS_AVISOS, con114).map(([k, t, ayuda]) => (
           <li key={k}>
             <label class="panel-pad fila opcion-aviso">
-              <input type="radio" name="eq-avisos" checked={modo === k} disabled={ocupado} onChange={() => hacer(() => medidas.avisosComunidad(k), k === 'nada' ? 'No te llegarán avisos del equipo' : 'Guardado')} />
+              <input type="radio" name="eq-avisos" checked={modo === k} disabled={ocupado} onChange={() => hacer(() => medidas.avisosComunidad(k), k === 'nada' ? 'No te llegarán avisos del equipo' : k === 'resumen' ? 'Te llegará un resumen por la tarde' : 'Guardado')} />
               <span class="pila-xs"><strong class="peq">{t}</strong><span class="mini terciario">{ayuda.replace('tu coach', tc)}</span></span>
             </label>
           </li>

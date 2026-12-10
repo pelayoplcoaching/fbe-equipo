@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { crearPglite, crearBackendPglite } from './backend-pglite.mjs';
 import { crearApi } from '../web/src/datos/api.js';
 import { hoyISO, sumarDias, lunesDe, fechaMadrid } from '../web/src/logica/fechas.js';
-import { filasPrimeras4, NOVATO_2 } from '../web/src/logica/esencial-plantilla.js';
+import { filasNovato3, NOVATO_2 } from '../web/src/logica/esencial-plantilla.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -37,7 +37,9 @@ console.log('La plantilla «Novato 2 días · FBE Esencial», igual que la de la
 const pl = await q(`select * from bloques where es_plantilla and nombre = 'Novato 2 días · FBE Esencial'`);
 const pautasPl = await q(`select s.orden sesion, p.orden, e.nombre ejercicio, p.prioridad, p.series, p.reps_min, p.reps_max, p.rir_objetivo, p.descanso_seg, p.notas_coach
   from semanas w join sesiones s on s.semana_id = w.id join sesion_ejercicios p on p.sesion_id = s.id join ejercicios e on e.id = p.ejercicio_id where w.bloque_id = $1 order by s.orden, p.orden`, [pl[0]?.id]);
-const esperado = filasPrimeras4(NOVATO_2)[0].sesiones.flatMap((s) => s.ejercicios.map((e) => [s.orden, e.orden, e.nombre, e.prioridad, e.series, e.reps_min, e.reps_max, e.rir_objetivo, e.descanso_seg, e.notas_coach].join('|')));
+// (la 092 la crea con los dos días iguales, como el día 1 de NOVATO_2; el día 2 lo cambia la 121: seleccion-121.test.mjs)
+const dia1 = filasNovato3(NOVATO_2)[0].sesiones[0].ejercicios;
+const esperado = [1, 2].flatMap((orden) => dia1.map((e) => [orden, e.orden, e.nombre, e.prioridad, e.series, e.reps_min, e.reps_max, e.rir_objetivo, e.descanso_seg, e.notas_coach].join('|')));
 check(pl.length === 1 && pautasPl.map((x) => [x.sesion, x.orden, x.ejercicio, x.prioridad, x.series, x.reps_min, x.reps_max, x.rir_objetivo == null ? null : Number(x.rir_objetivo), x.descanso_seg, x.notas_coach].join('|')).join('\n') === esperado.join('\n'),
   `una semana, dos días, cada pauta igual que NOVATO_2 (${pautasPl.length} de ${esperado.length})`);
 await db.exec('reset role;');

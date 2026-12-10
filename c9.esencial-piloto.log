@@ -1,0 +1,35 @@
+Las filas
+  ✓ al día: su semana, «Hace 2 días», en verde
+  ✓ a los 7 días sin entrenar, ámbar; a los 10, rojo
+  ✓ con un aviso de alerta (dolor), rojo
+  ✓ un aviso suave no cuenta
+  ✓ antes de empezar y sin entrenar
+  ✓ con nutrición; «Entrenó hoy»
+  ✓ sin haber entrenado nunca: en su semana 1, en verde; en la 2 o después, ámbar
+
+Las cifras
+  ✓ cuatro por su cuenta (el de seguimiento no cuenta): siguen 3, uno de baja, 2 con plan y 1 ha entrenado esta semana
+  ✓ quien aún no ha activado su cuenta, aparte: «Sin activar su cuenta» (no cuenta entre los cuatro)
+  ✓ las series pautadas hechas en esas 4 semanas: 33 de 48 (69 %)
+  ✓ sesiones apuntadas de las pautadas en 4 semanas: 11 de 16 (69 %), por debajo del listón (75 %)
+  ✓ la encuesta: mandada a 2 de los suyos y contestada por 1
+  ✓ la de la semana 12, aparte: mandada a 1 y sin contestar (la de la semana 6 sigue con 2 y 1)
+  ✓ las dos caben en una tarea y tienen títulos distintos (las respuestas se reconocen por él)
+  ✓ la encuesta cabe en una tarea (título 120, detalle 600): recomendación del 0 al 10, qué ayuda y si pagaría el precio normal
+
+En la demo: Pelayo manda la encuesta e Inés contesta
+  ✓ la demo: 7 por su cuenta, 5 con plan (con Lucía y Andrés, en la espera, desde la v0.248, y Carmen, desde la v0.250)
+  ✓ mandada a los siete: una tarea de texto con las preguntas
+  ✓ Inés contesta: 1 de 7 contestadas, y Pelayo lee su respuesta
+  ✓ (fin)
+
+El alta (097)
+  ✓ el embudo, sin los de baja ni los de seguimiento (4 → 2 → 2 → 1 → 1)
+  ✓ el visto bueno de Berta por confirmar; Berta, sin ningún aviso; la mitad tarda 28 días o menos de la invitación a su primera sesión
+  ✓ sin activar: Carmen primero (empieza en 4 días: urgente) y Dani (empieza en febrero; su código ya no vale)
+  ✓ sin la 097, al menos los nombres
+  ✓ sus avisos, en palabras
+  ✓ su semana 1 sin empezar: desde el jueves y hasta el domingo, si no ha hecho ninguna sesión
+  ✓ en su fila: ámbar, «Semana 1 sin empezar» y sus avisos
+
+26 comprobaciones correctas, 0 fallos

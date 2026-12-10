@@ -96,8 +96,9 @@ check(s9?.bloque === 'Novato 3 días · FBE Esencial' && s9.prep === 'cambio' &&
 check(s9?.ej['Prensa de piernas']?.kg === s8?.ej['Prensa de piernas']?.kg && s9.ej['Prensa de piernas'].series === 3 && s9.ej['Prensa de piernas'].min === 10 && s9.ej['Prensa de piernas'].max === 12,
   `el día 1, con los kilos que llevaba (prensa ${s9?.ej['Prensa de piernas']?.kg} kg) y la plantilla: 3 × 10-12`);
 check(plancha(s9)?.kg === plancha(s8)?.kg && plancha(s9)?.max === plancha(s8)?.max, `la plancha sigue donde iba (${plancha(s9)?.min}-${plancha(s9)?.max} s${plancha(s9)?.kg ? ` +${plancha(s9).kg} kg` : ''})`);
-check(Object.keys(s9?.dia2 || {}).join(', ') === 'Sentadilla a un banco, Puente de glúteo, Flexiones, Remo en máquina, Curl de bíceps con mancuernas' && Object.values(s9.dia2).every((e) => e.kg == null),
-  'el día 2, sus alternativas, sin kilos (busca el peso con el que te sobren 2)');
+check(Object.keys(s9?.dia2 || {}).join(', ') === 'Sentadilla a un banco, Puente de glúteo, Press militar en máquina/inverso, Remo en máquina, Curl de bíceps con mancuernas' && ['Sentadilla a un banco', 'Puente de glúteo', 'Curl de bíceps con mancuernas'].every((n) => s9.dia2[n].kg == null)
+  && ['Press militar en máquina/inverso', 'Remo en máquina'].every((n) => s9.dia2[n].kg != null && s9.dia2[n].kg >= s8.dia2[n].kg && s9.dia2[n].kg - s8.dia2[n].kg <= 2.5),
+  `el día 2: lo nuevo, sin kilos (busca el peso con el que te sobren 2); el press de hombros y el remo, que ya hacía en su día 2, con los que llevaba (${s8?.dia2?.['Remo en máquina']?.kg} → ${s9?.dia2?.['Remo en máquina']?.kg} kg)`);
 check(/tres días/.test(s9?.nota || ''), 'con la nota de la plantilla');
 const s10 = semanas[9];
 check(s10?.bloque === 'Novato 3 días · FBE Esencial' && s10.prep === 'siguiente' && s10.sesiones === 3 && s10.ej['Prensa de piernas'].kg >= s9.ej['Prensa de piernas'].kg, 'y después, cada semana, la de tres días progresa como la de dos');

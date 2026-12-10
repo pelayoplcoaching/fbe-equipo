@@ -23,3 +23,102 @@
 .sumados { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-4); }
 .sumados li { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); }
 .sumados .btn-icono { flex: none; }
+/* (9/12/2026, nutricion: unir lo que hay) El menu apunta solo: «Usar lo de tu menu» en la hoja de apuntar el dia, lo que
+   se ha puesto, y el acceso desde «Tu menu de hoy» */
+.nut-menu:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10);
+  background: var(--acento-a8); }
+.nut-menu-puesto:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; margin: 0; }
+.nut-menu-puesto:not(#n) svg { width: var(--ico-16); height: var(--ico-16); color: var(--ok); margin-top: var(--esp-2); }
+.menu-apuntar:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-align: left; }
+/* (9/12/2026, nutricion: unir lo que hay) «Cambiamela»: lo que cambia cada receta parecida frente a la que tenias */
+.cambiamela-dif:not(#n) { color: var(--morado); font-weight: 600; }
+/* la foto de una candidata: su caja (la miniatura del equipo se pide al verla) y el plato tipo, a su alto (trae alto de fabrica) */
+.foto-candidata:not(#n) { display: block; width: 56px; }
+.opcion-receta .receta-foto.plato-tipo:not(#n) { height: auto; }
+/* (9/12/2026, nutricion: unir lo que hay) «Lo que sueles poner», al anadir a una comida del menu */
+.opcion-frecuente:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); text-align: left; }
+/* (9/12/2026, nutricion, tanda 4) Tus alimentos: la lista por grupos; cada alimento, una pastilla de tres estados */
+.alim-cuenta:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6) var(--esp-16); margin: 0; }
+.alim-cuenta:not(#n) > span { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.alim-cuenta:not(#n) svg { width: var(--ico-16); height: var(--ico-16); }
+.alim-cuenta:not(#n) [data-alim-si] svg { color: var(--ok); }
+.alim-cuenta:not(#n) [data-alim-no] svg { color: var(--alerta); }
+.alim-grupo-cab:not(#n) { display: flex; align-items: center; gap: var(--esp-10); }
+.alim-grupo-cab:not(#n) > h3 { margin: 0; }
+.alim-chips:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-8); }
+.alim-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 40px; padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--borde); background: var(--hoja); color: var(--tinta); font-size: var(--letra-14); line-height: 1.2; text-align: left; }
+.alim-chip:not(#n) svg { width: var(--ico-16); height: var(--ico-16); flex: none; stroke-width: 2.5; }
+.alim-chip[data-estado="si"]:not(#n) { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--hoja)); font-weight: 600; }
+.alim-chip[data-estado="si"]:not(#n) svg { color: var(--ok); }
+.alim-chip[data-estado="no"]:not(#n) { border-color: var(--alerta); background: color-mix(in srgb, var(--alerta) 10%, var(--hoja)); color: var(--tinta-2); }
+.alim-chip[data-estado="no"]:not(#n) > span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--alerta) 70%, transparent); }
+.alim-chip[data-estado="no"]:not(#n) svg { color: var(--alerta); }
+@media (hover: hover) { .alim-chip:not(#n):hover { border-color: var(--tinta-3); } }
+/* ---------- (nutricion, tanda 2) La compra y la cocina: la lista por dias y para la casa, lo que siempre hay, lo anadido a mano, la tarde de taper y la semana en papel ---------- */
+.compra-chip:not(#n) { min-height: 44px; }
+.compra-dias:not(#n) { margin-bottom: var(--esp-4); }
+.compra-casa:not(#n) { align-items: center; gap: var(--esp-8); }
+.compra-casa:not(#n) > span { min-width: 0; }
+.compra-quedan:not(#n) { margin: 0; font-weight: 600; }
+.compra-anadir:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-8); align-items: center; margin-top: var(--esp-4); }
+.compra-anadir:not(#n) input { min-height: 44px; min-width: 0; }
+.compra-tengo:not(#n) { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-4); }
+.compra-tengo:not(#n) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); min-height: 44px; cursor: pointer; list-style: none; font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.compra-tengo:not(#n) > summary::-webkit-details-marker { display: none; }
+.compra-tengo:not(#n) > summary svg { flex: none; width: var(--ico-16); height: var(--ico-16); transition: transform var(--mov-rapido); }
+.compra-tengo[open]:not(#n) > summary svg { transform: rotate(180deg); }
+.compra-acciones:not(#n) { margin-top: var(--esp-4); }
+.receta-casa:not(#n) { min-height: 44px; align-items: center; }
+.taper-lista:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
+.taper-item:not(#n) { border-bottom: var(--filo-fino) solid var(--linea); }
+.taper-item:not(#n):last-child { border-bottom: 0; }
+.taper-item:not(#n) > label { min-height: 44px; align-items: flex-start; padding: var(--esp-10) 0; }
+.taper-item:not(#n) > label > input { margin-top: var(--esp-2); }
+.menu-papel:not(#n) { display: grid; gap: var(--esp-8); padding: var(--esp-14); border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); background: var(--hoja); }
+.menu-papel:not(#n) h3, .menu-papel:not(#n) p { margin: 0; }
+.menu-papel-tabla:not(#n) th { width: 32%; font-weight: 600; }
+.menu-papel-tabla:not(#n) td p + p { margin-top: var(--esp-4); }
+.menu-papel-total:not(#n) { display: block; font-weight: 400; color: var(--tinta-2); }
+.menu-papel-lista:not(#n) { display: grid; gap: var(--esp-6); margin-top: var(--esp-8); }
+.papel-imprimir:not(#n) { display: none; }
+/* ---------- (nutricion, tanda 5) Para el coach: la nutricion del equipo, la calidad de la semana y contestar a un plato ---------- */
+.nutri-equipo:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
+.nutri-equipo:not(#n) > li { border-bottom: var(--filo-fino) solid var(--linea); }
+.nutri-equipo:not(#n) > li:last-child { border-bottom: 0; }
+.nutri-eq-fila:not(#n) { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-10); align-items: center; min-height: 56px; padding: var(--esp-10) var(--esp-2); border: 0; background: none; color: inherit; text-align: left; border-radius: var(--r-10); }
+.nutri-eq-fila:not(#n) > svg { width: var(--ico-16); height: var(--ico-16); color: var(--tinta-3); }
+.nutri-eq-fila:not(#n):focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.nutri-eq-cab:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-8); }
+.nutri-eq-datos:not(#n) { min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) { .nutri-eq-fila:not(#n):hover { background: var(--fila-hover); } }
+.nutri-eq-fila[aria-pressed="true"]:not(#n) { background: color-mix(in srgb, var(--morado) 8%, var(--hoja)); }
+.nutri-eq-fila[aria-pressed="true"]:not(#n) > svg { color: var(--morado); }
+.calidad-lista:not(#n) { margin: 0; display: grid; gap: var(--esp-4); }
+.calidad-lista:not(#n) > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--esp-8); align-items: baseline; }
+.calidad-lista:not(#n) dt { font-size: var(--letra-13); font-weight: 600; color: var(--tinta-2); }
+.calidad-lista:not(#n) dd { margin: 0; font-size: var(--letra-14); }
+.contestar-plato:not(#n) { border-top: var(--filo-fino) solid var(--linea); padding-top: var(--esp-10); }
+.pegar-receta:not(#n) { border: var(--filo-fino) dashed var(--borde); border-radius: var(--r-10); padding: 0 var(--esp-12); }
+.pegar-receta:not(#n) > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+.pegar-receta:not(#n) > summary::-webkit-details-marker { display: none; }
+.pegar-receta:not(#n) > summary > span { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.pegar-receta:not(#n) > summary svg { width: var(--ico-16); height: var(--ico-16); }
+.pegar-receta[open]:not(#n) { padding-bottom: var(--esp-12); }
+.pegar-receta:not(#n) textarea { width: 100%; min-height: 8rem; }
+@media (prefers-reduced-motion: reduce) { .compra-tengo:not(#n) > summary svg { transition: none; } }
+@media print {
+  html[data-imprimir-papel] body > *:not(.papel-imprimir) { display: none !important; }
+  html[data-imprimir-papel] .papel-imprimir:not(#n) { display: block; }
+  html[data-imprimir-papel] .papel-imprimir .menu-papel:not(#n) { border: 0; padding: 0; background: var(--blanco); color: var(--negro); }
+}
+/* la pausa de dieta, en su tarjeta: la cifra de las dos semanas, en su linea */
+.nut-pausa-cifras:not(#n) { display: block; }
+/* (9/12/2026) las tarjetas de Dias de mas y de la pausa van sin icono: su contenido ocupa las dos columnas de la nota (si no, se quedaba en la del icono, de 22 px) */
+.vid-dias-mas:not(#n) > div { grid-column: 1 / -1; min-width: 0; }
+
+/* (10/12/2026, nutricion, suelta 9) tus platos: la fila de cada plato (su nombre y sus cifras, y a la derecha el mas o la flecha), la casilla de guardarlo en tus platos y lo que llevan, en la lista de la compra */
+.mip-opcion:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); text-align: left; }
+.mip-opcion:not(#n) > svg { width: var(--ico-16); height: var(--ico-16); color: var(--tinta-2); }
+.mip-guardar:not(#n) { min-height: 44px; align-items: center; }
+.mip-error:not(#n) { margin: 0; color: var(--alerta); }
+.mip-compra-plato:not(#n) > p { margin: var(--esp-8) 0 0; }

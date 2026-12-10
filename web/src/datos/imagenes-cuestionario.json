@@ -1,0 +1,110 @@
+{
+  "cuestionario-lesiones": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-lesiones-480.49a355c7.webp",
+      "720": "imagenes/cuestionario/cuestionario-lesiones-720.5a50a4e8.webp",
+      "1080": "imagenes/cuestionario/cuestionario-lesiones-1080.c0940a6c.webp"
+    },
+    "color": "#4a326f"
+  },
+  "cuestionario-lugar": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-lugar-480.fd7934e1.webp",
+      "720": "imagenes/cuestionario/cuestionario-lugar-720.163ace18.webp",
+      "1080": "imagenes/cuestionario/cuestionario-lugar-1080.4f08210f.webp"
+    },
+    "color": "#442e6c"
+  },
+  "cuestionario-objetivo": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-objetivo-480.3ff1518f.webp",
+      "720": "imagenes/cuestionario/cuestionario-objetivo-720.c0e86f8b.webp",
+      "1080": "imagenes/cuestionario/cuestionario-objetivo-1080.76d5488e.webp"
+    },
+    "color": "#473072"
+  },
+  "cuestionario-salud": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-salud-480.9a25646e.webp",
+      "720": "imagenes/cuestionario/cuestionario-salud-720.9180a27b.webp",
+      "1080": "imagenes/cuestionario/cuestionario-salud-1080.2c76d92f.webp"
+    },
+    "color": "#553f72"
+  },
+  "cuestionario-tiempo": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-tiempo-480.14fe1235.webp",
+      "720": "imagenes/cuestionario/cuestionario-tiempo-720.4edbc7fd.webp",
+      "1080": "imagenes/cuestionario/cuestionario-tiempo-1080.03ccc042.webp"
+    },
+    "color": "#4f3778"
+  },
+  "cuestionario-comida": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-comida-480.0248b9ad.webp",
+      "720": "imagenes/cuestionario/cuestionario-comida-720.37f54739.webp",
+      "1080": "imagenes/cuestionario/cuestionario-comida-1080.95e91df2.webp"
+    },
+    "color": "#604d83"
+  },
+  "cuestionario-medidas": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-medidas-480.9f9a88ab.webp",
+      "720": "imagenes/cuestionario/cuestionario-medidas-720.4add9003.webp",
+      "1080": "imagenes/cuestionario/cuestionario-medidas-1080.523033f8.webp"
+    },
+    "color": "#75537f"
+  },
+  "cuestionario-fuerza": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-fuerza-480.fd6ad7de.webp",
+      "720": "imagenes/cuestionario/cuestionario-fuerza-720.ba4afec1.webp",
+      "1080": "imagenes/cuestionario/cuestionario-fuerza-1080.850b695a.webp"
+    },
+    "color": "#473469"
+  },
+  "cuestionario-tu": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "480": "imagenes/cuestionario/cuestionario-tu-480.26463f89.webp",
+      "720": "imagenes/cuestionario/cuestionario-tu-720.372d251b.webp",
+      "1080": "imagenes/cuestionario/cuestionario-tu-1080.0f7c32c5.webp"
+    },
+    "color": "#4f3b73"
+  }
+}

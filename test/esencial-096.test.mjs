@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { crearPglite, crearBackendPglite } from './backend-pglite.mjs';
 import { crearApi } from '../web/src/datos/api.js';
 import { hoyISO, sumarDias, lunesDe, fechaMadrid } from '../web/src/logica/fechas.js';
-import { filasNovato3, NOMBRE_NOVATO_3 } from '../web/src/logica/esencial-plantilla.js';
+import { filasNovato3, NOMBRE_NOVATO_3, PRESS_HOMBROS } from '../web/src/logica/esencial-plantilla.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -35,7 +35,9 @@ await db.exec(superusuario);
 const filas = (await db.query(`select s.orden so, s.nombre sn, x.orden xo, e.nombre ej, x.series, x.reps_min, x.reps_max, x.rir_objetivo rir, x.descanso_seg d, x.prioridad, x.notas_coach nota
   from bloques b join semanas w on w.bloque_id = b.id join sesiones s on s.semana_id = w.id join sesion_ejercicios x on x.sesion_id = s.id join ejercicios e on e.id = x.ejercicio_id
   where b.es_plantilla and b.nombre = $1 order by s.orden, x.orden`, [NOMBRE_NOVATO_3])).rows;
-const js = filasNovato3()[0].sesiones.flatMap((s) => s.ejercicios.map((e) => ({ so: s.orden, sn: s.nombre, xo: e.orden, ej: e.nombre, series: e.series, reps_min: e.reps_min, reps_max: e.reps_max,
+// (la 096 la crea con las flexiones en el día 2; la 121 las cambia por el press de hombros: seleccion-121.test.mjs)
+const como096 = (e) => (e.nombre === PRESS_HOMBROS ? { ...e, nombre: 'Flexiones', notas_coach: 'El día 2, en lugar del press. Con más o menos inclinación según tu nivel.' } : e);
+const js = filasNovato3()[0].sesiones.flatMap((s) => s.ejercicios.map(como096).map((e) => ({ so: s.orden, sn: s.nombre, xo: e.orden, ej: e.nombre, series: e.series, reps_min: e.reps_min, reps_max: e.reps_max,
   rir: e.rir_objetivo, d: e.descanso_seg, prioridad: e.prioridad, nota: e.notas_coach })));
 const igual = filas.length === js.length && filas.every((f, i) => Object.keys(js[i]).every((k) => String(f[k] ?? '') === String(js[i][k] ?? '') || Number(f[k]) === Number(js[i][k])));
 check(igual && filas.length === 15, `tres días de cinco ejercicios, igual que NOVATO_3 de la app (${filas.length} filas)`);

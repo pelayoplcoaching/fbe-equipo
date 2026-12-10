@@ -1,0 +1,39 @@
+La configuración
+  ✓ con los tres secretos: la app de FBE Equipo, por el servicio de producción (TestFlight y App Store)
+  ✓ sin alguno de los tres, no hay avisos al iPhone
+  ✓ y se puede cambiar el entorno (Xcode) o la app
+  ✓ reconoce los iPhone por su «apns:» y su token en hexadecimal
+El JWT de proveedor (ES256 con la clave .p8)
+  ✓ cabecera con el id de la clave; dentro, el Team ID y la hora
+  ✓ firmado con la clave .p8 (se comprueba con su clave pública)
+  ✓ se reutiliza hasta los 50 minutos y luego se renueva (Apple pide entre 20 y 60)
+  ✓ vale también la clave pegada con «\n» en vez de saltos de línea
+Lo que se manda a Apple y qué se hace con cada respuesta
+  ✓ al servicio de producción de Apple, con el token del iPhone
+  ✓ con el JWT, la app, tipo aviso, prioridad alta y hasta cuándo guardarlo
+  ✓ el aviso: título, texto, sonido, agrupado por tipo y la pantalla que abre al tocarlo
+  ✓ sin texto, solo el título; sin colapso si no se pide
+  ✓ un recordatorio sustituye al anterior del mismo tipo (y sin prioridad alta si no es urgente)
+  ✓ con APNS_ENTORNO=desarrollo, al servicio de pruebas
+  ✓ si el iPhone ya no tiene la app (410) o el token no vale (BadDeviceToken), se da por caducado
+  ✓ si fallan nuestras claves (403) o la app (BadTopic), es un fallo nuestro: el iPhone no se borra
+  ✓ si Apple pide esperar, se reintenta luego
+  ✓ un token raro ni se intenta
+Con los navegadores, en la misma pasada (envio.js)
+  ✓ el mismo aviso va al navegador (Web Push) y al iPhone (APNs)
+  ✓ y queda como enviado
+  ✓ el iPhone que ya no tiene la app se borra; el bueno, no
+  ✓ sin las claves de Apple, a los iPhone no se manda nada y sus tokens se quedan
+La migración 112 en la base (PGlite)
+  ✓ se aplica dos veces seguidas sin romper nada (sobre la 111)
+  ✓ un iPhone se apunta con «apns:» y su token (en minúsculas), sin claves de navegador
+  ✓ si en ese iPhone entra otra cuenta, el token pasa a ella (nadie recibe lo de otro)
+  ✓ si Apple le cambia el token, el viejo se quita
+  ✓ un token raro no entra
+  ✓ una cuenta sin ficha no puede activar avisos
+  ✓ el coach, sí
+  ✓ la base sigue sin aceptar otras direcciones, ni un iPhone con claves de navegador, ni un navegador sin ellas
+  ✓ «Enviarme una de prueba» funciona con solo un iPhone
+  ✓ y la cola se la da a la función con su token, para mandarla por Apple
+
+32 correctas, 0 fallidas

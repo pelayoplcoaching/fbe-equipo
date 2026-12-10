@@ -1,0 +1,40 @@
+Desfases y horas
+  ✓ cuánto va cada zona por delante de UTC (con su horario de verano)
+  ✓ una zona que no existe, nada (sin romper)
+  ✓ la hora en cada sitio
+  ✓ mover una hora, dando la vuelta al día
+  ✓ las horas sin el cero de delante
+  ✓ el nombre del sitio (en español si lo sabe)
+  ✓ el desfase en palabras
+¿De viaje?
+  ✓ en Ciudad de México en noviembre: 7 h menos (12:40 allí, 19:40 en España)
+  ✓ Nueva York: 6 h, salvo las semanas de marzo en que EE. UU. cambia de hora antes (5 h)
+  ✓ en París (misma hora) o en casa, no es viaje
+  ✓ Canarias es casa (aunque vaya una hora menos); Lisboa, viaje
+  ✓ «Vivo aquí» lo deja de contar como viaje; sin zona o con una rara, tampoco
+Las notificaciones de noche
+  ✓ a qué hora de aquí llega lo de España (8:30 → 1:30 en México; 21:00 → 2:30 en la India)
+  ✓ el «no molestar» para la noche de México (23:00–7:00 allí), en hora de España: de 6:00 a 14:00
+  ✓ y la base lo acepta (también con desfases de media hora)
+  ✓ en México: la de la sesión no cabe de día (en España sale de 5:00 a 12:00, allí de noche): se apaga; las de la tarde, al borde (23:30 → 16:30 allí)
+  ✓ lo dice en palabras, y la base lo acepta
+  ✓ en la India: la de la sesión, lo antes que se puede (5:00 → 10:30 allí); la tarde, a sus 21:00 de allí
+  ✓ en Lisboa: todo una hora más tarde en España (a su hora de siempre, allí)
+  ✓ lo que ya tenía apagado ni se toca ni se vuelve a apagar
+  ✓ si ya lo tiene (contando desde las de casa), no se lo vuelve a ofrecer
+  ✓ si en el mismo viaje cambia de zona (de México a la India), se ajusta desde las de casa: la de la sesión vuelve
+  ✓ al volver, como estaban (y lo que apagó por su cuenta durante el viaje, se queda apagado)
+  ✓ si no tenía «no molestar», vuelve sin él
+  ✓ si ya lo tiene, no se lo vuelve a ofrecer
+El día del atleta, el del móvil
+  ✓ «¿Cómo llegas hoy?» marcado hoy: con el día del móvil (como las series de hoy)
+  ✓ en la sesión, «saltar la pregunta» vale el día del móvil
+  ✓ la bienvenida (una vez al día, «buenos días» y la fecha), con la hora del móvil
+  ✓ el mapa de constancia y tu actividad, con el día del móvil (como la fecha de las sesiones hechas)
+  ✓ lo que se compara con la base (la revisión del coach, lo programado) sigue con la hora de España
+En la pantalla
+  ✓ en Hoy, el aviso de viaje; lo de antes se guarda una sola vez para poder volver
+  ✓ en «¿Dónde entrenas hoy?», de viaje, el material de viaje a un toque
+  ✓ su hoja de estilos: ASCII, solo tokens, y se carga
+
+33 comprobaciones bien, 0 mal

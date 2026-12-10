@@ -12,7 +12,9 @@ const TABLAS_COMUNIDAD = ['comunidad_ajustes', 'comunidad_miembros', 'comunidad_
   // (social, 053): duelos, intenciones, padrinos y los votos al compañero de la semana (el coach las lee enteras)
   'comunidad_duelos', 'comunidad_intenciones', 'comunidad_padrinos', 'comunidad_votos_semana',
   // (v0.209, 043) las publicaciones guardadas (las tuyas: las de cada atleta solo las ve él)
-  'comunidad_guardados'];
+  'comunidad_guardados',
+  // (114) las listas de espera de las quedadas y las propuestas de reto (el coach las lee enteras)
+  'comunidad_evento_espera', 'comunidad_retos_propuestas'];
 // (v0.133, 056) lo de carrera; (v0.228, 089) y la mañana siguiente
 const TABLAS_CARRERA = ['carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_mananas'];
 // (059) lo de YouTube: el canal del coach y lo que ve cada atleta
@@ -37,11 +39,23 @@ const TABLAS_ESENCIAL = ['esencial_notas', 'esencial_ajustes', 'esencial_ajustes
   // (109) sus molestias de fuera del check-in
   'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros'];
 
+// (119) lo leído de «Entrenar con cabeza»
+const TABLAS_119 = ['conceptos_leidos'];
+
+// (122) las series de referencia de cada atleta y el permiso que le pones a mano
+const TABLAS_122 = ['series_referencia', 'referencia_permisos'];
+
+// (123) lo que el árbol de FBE Esencial recuerda de cada atleta
+const TABLAS_123 = ['esencial_arbol'];
+
+// (126) el plan del año de cada atleta: sus fases y su fecha clave
+const TABLAS_126 = ['plan_fases', 'plan_fecha_clave'];
+
 // Las que puede no tener aún una base (cobros, 020; comidas, 022; comunidad, 027; tareas, 030; el chat, 032; los
 // vídeos, 035; la revisión semanal, 040…): sin ellas, la copia sale igual
 export const TABLAS_OPCIONALES = ['cobros_atletas', 'pagos', 'recetas', 'recetas_atleta', 'comidas_atleta', 'menu_comidas', 'menu_dias', 'recetas_favoritas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', ...TABLAS_COMUNIDAD, 'tareas', 'tareas_plantillas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'video_revisiones', 'tecnica_plantillas',
-  'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'revisiones_semanales', ...TABLAS_CARRERA, ...TABLAS_YOUTUBE, ...TABLAS_DESCANSOS, ...TABLAS_SONIDO, ...TABLAS_209, ...TABLAS_ESENCIAL];
+  'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'revisiones_semanales', ...TABLAS_CARRERA, ...TABLAS_YOUTUBE, ...TABLAS_DESCANSOS, ...TABLAS_SONIDO, ...TABLAS_209, ...TABLAS_ESENCIAL, ...TABLAS_119, ...TABLAS_122, ...TABLAS_123, ...TABLAS_126];
 
 // Tablas de una copia completa (todo lo que el coach puede leer, menos lo de FUERA_DE_COPIA)
 export const TABLAS_COPIA = ['perfiles', 'atletas', 'invitaciones', 'consentimientos', 'ejercicios', 'bloques', 'semanas', 'sesiones',
@@ -69,4 +83,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   comunidad_bloqueos: 'a quién ha bloqueado cada atleta en el equipo: solo lo sabe él, ni siquiera su coach',
   comunidad_seguimientos: 'qué publicaciones sigue o ha dejado de seguir cada uno: sin ello, los avisos vuelven a ser los de siempre',
   comunidad_lecturas: 'quién ha visto cada aviso del coach: solo sirve para contarlos (y el coach solo ve los números)',
+  // (114) la segunda tanda
+  comunidad_silenciados: 'a quién ha silenciado cada atleta en el muro: solo lo sabe él, ni siquiera su coach',
+  comunidad_amitambien: 'quién ha marcado «A mí también» en cada pregunta: solo sirve para contarlas (el coach ve cuántas)',
 });

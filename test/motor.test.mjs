@@ -713,7 +713,7 @@ console.log('\nReglas guardadas por atleta');
   check(leerGuardadas({ perfil: 'novato' }).perfil === null && leerGuardadas({ perfil: 'inventado' }).descartado.includes('perfil'), 'los perfiles de nivel no se eligen a mano: salen solos del nivel');
   const guardado = paraGuardar(g);
   check(guardado.v === 1 && igual(leerGuardadas(guardado), { ...g, descartado: [] }) && igual(Object.keys(guardado), ['v', 'perfil', 'atleta', 'porEjercicio']) && igual(Object.keys(paraGuardar({ perfil: 'casa' })), ['v', 'perfil']), 'lo que se guarda vuelve igual al leerlo, sin claves vacías');
-  check(igual(reglasDeAtleta(g), { perfil: 'intermedio_fuerza', rpeSube: 8.5, rangos: { basico: [5, 8], multiarticular: null, aislamiento: null }, bajaAlSubir: null, rangoTop: null, rpeSubeTop: null, sinDescarga: false, mancuernas: null }) && igual(reglaDeEjercicio(g, 'x'), { modelo: 'doble', rango: [12, 20], salto: 1, rpeSube: 8 })
+  check(igual(reglasDeAtleta(g), { perfil: 'intermedio_fuerza', rpeSube: 8.5, rangos: { basico: [5, 8], multiarticular: null, aislamiento: null }, bajaAlSubir: null, rangoTop: null, rpeSubeTop: null, sinDescarga: false, tipoDescarga: null, mancuernas: null }) && igual(reglaDeEjercicio(g, 'x'), { modelo: 'doble', rango: [12, 20], salto: 1, rpeSube: 8 })
     && igual(reglaDeEjercicio(g, 'nada'), { modelo: null, rango: null, salto: null, rpeSube: null }) && tieneRegla(g, 'x') && !tieneRegla(g, 'y'), 'las reglas tal como se editan, del atleta y de un ejercicio');
   check(resumenGuardadas(g) === 'Perfil Fuerza · suma repeticiones hasta RPE 8,5 · básicos 5–8 · 1 ejercicio con regla propia' && resumenGuardadas(vacias) === 'Las de partida para su nivel'
     && resumenRegla(g, 'x') === 'Doble progresión · 12–20 repeticiones · sube de 1 kg en 1 kg · suma repeticiones hasta RPE 8' && resumenRegla(g, 'nada') === '' && resumenGuardadas(leerGuardadas({ atleta: { porSerie: { rpeSube: 8 } } })) === 'Suma repeticiones hasta RPE 8',
@@ -739,7 +739,7 @@ console.log('\nReglas guardadas por atleta');
     const n1 = conReglasDeAtleta(vacias, { bajaAlSubir: '2', rangoTop: ['1', '8'], rpeSubeTop: '8.5', sinDescarga: true });
     check(igual(n1.guardadas.atleta, { porSerie: { bajaAlSubir: 2 }, topSet: { rango: [1, 8], rpeSube: 8.5 }, descarga: { cuando: 'manual' } }), 'al subir de kilos, la serie top y «sin descarga por señales» se guardan en la capa del atleta');
     const vuelta = leerGuardadas(paraGuardar(n1.guardadas));
-    check(igual(vuelta.atleta, n1.guardadas.atleta) && vuelta.descartado.length === 0 && igual(reglasDeAtleta(vuelta), { perfil: null, rpeSube: null, rangos: { basico: null, multiarticular: null, aislamiento: null }, bajaAlSubir: 2, rangoTop: [1, 8], rpeSubeTop: 8.5, sinDescarga: true, mancuernas: null }), 'y se leen igual al volver de la base');
+    check(igual(vuelta.atleta, n1.guardadas.atleta) && vuelta.descartado.length === 0 && igual(reglasDeAtleta(vuelta), { perfil: null, rpeSube: null, rangos: { basico: null, multiarticular: null, aislamiento: null }, bajaAlSubir: 2, rangoTop: [1, 8], rpeSubeTop: 8.5, sinDescarga: true, tipoDescarga: null, mancuernas: null }), 'y se leen igual al volver de la base');
     // (v0.181) las mancuernas de su gimnasio
     const n2 = conReglasDeAtleta(vacias, { mancuernas: '2' });
     check(igual(n2.guardadas.atleta, { salto: { mancuernas: 2 } }) && igual(leerGuardadas(paraGuardar(n2.guardadas)).atleta, { salto: { mancuernas: 2 } }) && reglasDeAtleta(n2.guardadas).mancuernas === 2
@@ -1040,7 +1040,8 @@ console.log('\nMil semanas al azar');
 {
   const RN = resolverReglasHoy({});
   const banca = { nombre: 'Press banca', tipo: ['basico'], grupos_musculares: ['pectoral'] }, hip = { nombre: 'Hip thrust', tipo: ['basico'], grupos_musculares: ['gluteo'] };
-  const jalon = { nombre: 'Jalón al pecho', tipo: ['multiarticular'], grupos_musculares: ['espalda'] }, prensa = { nombre: 'Prensa', tipo: ['multiarticular'], grupos_musculares: ['cuadriceps'] };
+  // (capítulo de carga) el jalón tiene ahora su rango (10-15): el multiarticular «del resto» de estas pruebas es un remo
+  const jalon = { nombre: 'Remo en polea baja', tipo: ['multiarticular'], grupos_musculares: ['espalda'] }, prensa = { nombre: 'Prensa', tipo: ['multiarticular'], grupos_musculares: ['cuadriceps'] };
   const lat = { nombre: 'Elevaciones laterales con mancuernas', tipo: ['aislamiento'], grupos_musculares: ['deltoides'] };
   const run = (ej, pauta, series, extra = {}) => porSerie(leerEjercicio({ pauta, series, nombre: ej.nombre, reglas: extra.reglas || RN }), pauta, { nombre: ej.nombre, reglas: extra.reglas || RN, ejercicio: ej, nivel: extra.nivel ?? 'intermedio', ...extra });
   const f = (r) => r.propuesta.series_detalle ? r.propuesta.series_detalle.map((x) => `${x.reps}×${x.kg ?? '-'}`).join(' ') : 'igual';

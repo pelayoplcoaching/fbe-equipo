@@ -1,0 +1,68 @@
+Formatos, plantillas y pegatinas
+  ✓ publicación (4:5), historia (9:16), cuadrado y (belleza 310) fondo de pantalla; lo raro, publicación
+  ✓ la plantilla «Póster» y las seis paletas
+  ✓ las pegatinas del equipo, y ninguna
+
+Los @
+  ✓ sin la arroba al guardar, con ella al enseñar
+  ✓ lo que Instagram no admite, no
+  ✓ el @ del equipo, de config.js (y si no vale, ninguno)
+
+El texto
+  ✓ las cifras en una línea
+  ✓ el pie de foto: la frase, los récords, los @ y las etiquetas
+  ✓ sin @, la firma de siempre
+  ✓ una sesión de cardio
+  ✓ un récord
+  ✓ la racha
+  ✓ el resumen para el grupo: cifras, récords y las mejores series (los ejercicios con récord no se repiten)
+  ✓ sin kilos, solo los nombres
+
+Las tarjetas de logro
+  ✓ un récord de la vitrina: la serie, lo que sube desde el anterior y desde el primero
+  ✓ sin carga, las repeticiones; sin historia, solo la cifra
+  ✓ un récord del resumen de la sesión
+  ✓ de repeticiones y de kilos a esas repeticiones
+  ✓ la racha
+  ✓ la semana completa
+  ✓ la semana del equipo (solo recuentos)
+  ✓ un entreno del muro, para fuera
+  ✓ sin kilos en el muro, sin kilos fuera
+  ✓ un reto conseguido
+  ✓ un aniversario
+  ✓ las cifras del cardio
+  ✓ el nombre del archivo
+
+(Tanda 2) paletas, frase, tonos y texto alternativo
+  ✓ la frase propia, limpia y hasta 70
+  ✓ los hashtags del equipo (de config.js) o los de FBE
+  ✓ con chispa o con humor, una línea más; sobrio, no
+  ✓ el remate no cambia entre dos llamadas; la frase propia va en el texto
+  ✓ el texto alternativo
+
+(Tanda 2) antes y ahora, el plan de la semana, el reto y lo compartido
+  ✓ antes y ahora, con la gráfica
+  ✓ con un solo punto, nada
+  ✓ el plan: un día por fila (la hecha, en su día real), los libres y lo sin día
+  ✓ el reto en marcha, solo recuentos
+  ✓ de equipo, el último día
+  ✓ lo compartido: qué y cómo, sin la foto (con tu foto pasa a mínima)
+  ✓ la misma tarjeta otra vez la sustituye
+  ✓ como mucho 12, la última primero
+
+El recordatorio de Hoy
+  ✓ el récord de ayer (o de hoy)
+  ✓ varios récords
+  ✓ ya compartido, quitado, de hace más de 3 días o sin récords: nada
+  ✓ v0.187: plantillas «Lista» y «Récord»
+  ✓ se recuerda la plantilla (no «Con tu foto»; «Récord», solo con récord)
+  ✓ 35 fondos (los 5 de siempre y 30 nuevos), cada uno con su nombre y su grupo
+  ✓ el fondo elegido: automático, sin dibujo o uno de la lista
+  ✓ solo se ofrecen los fondos que tienen imagen, con los de la tarjeta delante
+  ✓ un fondo que aún no tiene imagen (o no es de la lista) cae en el de la tarjeta
+  ✓ cada logro trae su fondo (y, si su imagen no está, el siguiente o ninguno)
+  ✓ el grupo de fondos de cada tarjeta
+  ✓ «Sorpréndeme»: otra plantilla (nunca «Con tu foto»), otra paleta oscura y otro fondo
+  ✓ sin fondos que elegir, se queda en automático
+
+53 comprobaciones correctas, 0 fallos

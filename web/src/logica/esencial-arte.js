@@ -37,6 +37,8 @@ export const ARTE_COMIDA = {
 };
 
 // Todas (para comprobar que lo que se usa existe y que la lista de archivos no trae nada de más)
+// (9/12/2026) Una por grupo de alimentos (los de logica/tus-alimentos.js), junto al titulo de cada grupo
+export const ARTE_GRUPOS_ALIMENTOS = ['carne', 'pescado', 'huevos-lacteos', 'legumbres', 'cereales', 'verduras', 'frutas', 'grasas'].map((g) => `esencial-grupo-${g}`);
 export const ARTE = [
   ...Object.values(ARTE_HERO), 'esencial-hoy-empiezas',
   'esencial-bienvenida-plan', 'esencial-bienvenida-lunes', 'esencial-bienvenida-serie', 'esencial-bienvenida-avisos',
@@ -46,6 +48,8 @@ export const ARTE = [
   'esencial-primera-sesion', 'esencial-que-peso', 'esencial-te-sobran', 'esencial-ajustar-maquina', 'esencial-fin-primera',
   'esencial-preguntas', 'esencial-molestia', 'esencial-checkin-enviado', 'esencial-equipo',
   'esencial-nutri-preparar', ...Object.values(ARTE_NUTRI), 'esencial-nutri-excluido',
+  // (9/12/2026, nutricion, tanda 4) «Tus alimentos» (la franja y una por grupo, en miniatura) y la propuesta de menu
+  'esencial-nutri-alimentos', ...ARTE_GRUPOS_ALIMENTOS, 'esencial-nutri-menu', 'esencial-nutri-pausa',
   'esencial-nutri-va-bien', 'esencial-nutri-ajuste', 'esencial-nutri-simplificar', 'esencial-nutri-revision',
   'esencial-comida-semana', ...Object.values(ARTE_COMIDA), 'esencial-comida-viaje',
   // (v0.253) F3 · «¿Qué necesitas?», Respuestas y las hojas que abren (las de «Me duele algo», «He faltado» y «Cambiar de
@@ -75,4 +79,20 @@ export const ARTE = [
   // (v0.257) G3 · «Tu medicación y el ejercicio», según cómo va: sin escribirla (Pauta Activa), su lista por confirmar y ya
   // guardada (EsencialHerramientas.jsx)
   'esencial-med-pauta-activa', 'esencial-med-lista', 'esencial-med-revisa',
+  // (3/12/2026, capítulo de selección) un ejercicio atascado: cambiar ese, no la rutina (su revisión de la semana)
+  'esencial-cambiar-uno',
+  // (3/12/2026, capítulo de esfuerzo) la serie de referencia: la tarjeta en su ejercicio y el resultado (SerieReferencia.jsx)
+  'esencial-serie-referencia', 'esencial-referencia-resultado',
+  // (4/12/2026, capítulo de carga y repeticiones) el primer día con un ejercicio (EsencialSesion.jsx), el peso nuevo que no sale
+  // (su «¿Por qué?», EsencialAyuda.jsx) y «más ligero y con más repeticiones» con una molestia (EsencialDolorSesion.jsx)
+  'esencial-primer-dia-peso', 'esencial-peso-anterior', 'esencial-mas-ligero',
+  // (4/12/2026, capítulo de descansos) «Quiero sesiones más cortas» (al ofrecerla y ya puesta, EsencialCortas.jsx) y la sesión
+  // corta en superserie («¿Cuánto tiempo tienes hoy?», SesionTuya.jsx)
+  'esencial-sesiones-cortas', 'esencial-espera-reloj', 'esencial-superserie',
+  // (4/12/2026, capítulo de técnicas avanzadas) la técnica en la última serie, segundo peldaño del árbol (EsencialAyuda.jsx)
+  'esencial-tecnica-ultima',
+  // (4/12/2026, capítulo de periodización) la descarga ofrecida (en Hoy) y la temporada con menos tiempo (EsencialPeriodo.jsx)
+  'esencial-descarga-ofrecida', 'esencial-temporada-corta',
+  // (4/12/2026, capítulo de nutrición, cardio y suplementos) los días de más, bajo «Nutrición de hoy» (EsencialDiasMas.jsx)
+  'esencial-dias-de-mas',
 ];

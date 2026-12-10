@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { vibrar } from './hapticos.js';
 import { soloBotones } from './ajustes.js';
-import { conIndice, indiceEn, cortoDe } from '../logica/indice-lateral.js';
+import { conIndice, indiceEn, cortosDe } from '../logica/indice-lateral.js';
 
 // items: [{ id: el del título al que salta, texto: su nombre }]
 export function IndiceLateral({ items }) {
@@ -36,7 +36,7 @@ export function IndiceLateral({ items }) {
   return (
     <div class="ind-raiz" ref={raiz} aria-hidden="true" data-sin-deslizar="" data-coge={activo != null ? '' : undefined}
       onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={sube}>
-      {items.map((it, k) => <span key={it.id} class={`ind-letra${k === activo ? ' ind-activa' : ''}`}>{cortoDe(it.texto)}</span>)}
+      {cortosDe(items.map((it) => it.texto)).map((c, k) => <span key={items[k].id} class={`ind-letra${k === activo ? ' ind-activa' : ''}`}>{c}</span>)}
       {activo != null && <span class="ind-globo" style={{ top: `${((activo + 0.5) / items.length) * 100}%` }}>{items[activo].texto}</span>}
     </div>
   );

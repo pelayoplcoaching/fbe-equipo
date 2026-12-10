@@ -98,13 +98,17 @@ export function descansoReal(series = []) {
   const mediana = huecos.length % 2 ? huecos[(huecos.length - 1) / 2] : (huecos[huecos.length / 2 - 1] + huecos[huecos.length / 2]) / 2;
   return Math.max(30, Math.round((mediana - 30) / 15) * 15);
 }
-export function propuestaDescanso({ series = [], actual = null, delCoach = false, rechazada = false } = {}) {
+// (3/12/2026, capítulo de descansos) suelo: el mínimo para ese tipo de ejercicio (1:00, 1:30 o 2:00). Si descansa menos,
+// lo que se le propone es el suelo (y la tarjeta se lo explica), nunca menos.
+export function propuestaDescanso({ series = [], actual = null, delCoach = false, rechazada = false, suelo = null } = {}) {
   if (delCoach || rechazada) return null;
   const real = descansoReal(series);
   if (!real) return null;
-  if (actual != null && Math.abs(real - actual) < 30) return null;
-  return real;
+  const seg = suelo && real < suelo ? suelo : real;
+  if (actual != null && Math.abs(seg - actual) < 30) return null;
+  return seg;
 }
+export const textoSuelo = (ejercicio, seg) => `Sueles descansar menos de lo que tienes puesto en ${String(ejercicio || '').toLocaleLowerCase('es')}. ¿Lo dejamos en ${seg}? Por debajo, la siguiente serie suele salir peor.`;
 
 // ---------- 14. Hoy, por cómo estás ----------
 // sueno_min: lo que llega de Salud (anoche); prep: lo que contestó en «¿Cómo llegas hoy?» ({ sueno, energia, molestias },

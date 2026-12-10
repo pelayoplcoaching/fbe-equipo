@@ -173,7 +173,9 @@ function cifraDe(o, { progreso, constancia, salud, hoy }) {
     if (!constancia) return null;
     const r = constancia.racha || 0, n = constancia.semanasCompletas || 0;
     return { titulo: 'Salud y bienestar', etiqueta: 'Tu constancia', cifra: String(r), unidad: r === 1 ? 'semana completa' : 'semanas completas seguidas',
-      detalle: `${n} ${n === 1 ? 'semana completa' : 'semanas completas'} en total`, sube: r > 0 ? true : null };
+      detalle: `${n} ${n === 1 ? 'semana completa' : 'semanas completas'} en total`, sube: r > 0 ? true : null,
+      // (análisis 8/12, 12) sin ninguna semana completa todavía: la tarjeta lo dice con palabras, no con dos ceros
+      primera: r === 0 && n === 0 };
   }
   return null;
 }

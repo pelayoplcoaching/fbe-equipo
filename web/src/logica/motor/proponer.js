@@ -15,6 +15,7 @@ import { resolverReglas, fusionar, modeloDe, esBasico, NOMBRE_MODELO } from './r
 import { leerEjercicio, tendencia, saltoDe, textoHecho, SIN_DATOS } from './lectura.js';
 import { MODELO, CAMPOS, campos, falloLineal, rangoDe, desdeLoHecho, unSaltoComoMucho, FRENO_POR_SU_CUENTA } from './modelos.js';
 import { compararVolumen } from './volumen.js';
+import { ordenarPorFoco } from '../periodo-equipo.js';
 import { senalesDescarga, aplicarDescarga, motivoDescarga, tramoVuelta, aplicarVuelta, motivoVuelta, aplicarMantenimiento, esMalDia, NOMBRE_DESCARGA } from './semana.js';
 
 const RANGO_PRIORIDAD = { alta: 0, media: 1, baja: 2, muy_baja: 3 };
@@ -154,6 +155,8 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
         peaking: pico, topSet: modelo === 'top_set' || (modelo === 'por_serie' && R.topSet.detectar && esBasico(ej)), ...(porSuCuenta ? { porSuCuenta } : {}) });
       if (retoma) { r = { ...r, motivo: `Tras la descarga, sigue desde la última semana normal. ${r.motivo}` }; frenos.push({ id: 'tras_descarga', texto: 'Tras una descarga' }); }
       if (pendiente) r = { ...r, avisos: [...r.avisos, `El modelo «${NOMBRE_MODELO[pedido]}» aún no está disponible: se usa «${NOMBRE_MODELO[modelo]}»`] };
+      // (4/12/2026, capítulo de periodización, punto 11) una semana de volumen o de intensidad: ordena la principal y la alternativa
+      if (modo === 'normal' && !pico && !porSuCuenta) r = ordenarPorFoco(r, contexto.focoSiguiente, pautaBase);   // (solo FBE Equipo)
       // (por su cuenta) los frenos del modelo que han actuado, a la vista del coach
       if (r.frenos?.length) frenos.push(...r.frenos);
       const volver = () => r.alternativas.find((a) => a.id === 'mantener')?.propuesta || campos(pautaBase);
@@ -227,7 +230,10 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
 
   // ---- descarga ----
   // (con descarga.cuando = 'manual' no se miran las señales: solo hay descarga si el coach pone ese foco)
-  const senales = modo === 'normal' && !retoma && generales.descarga.cuando !== 'manual' ? senalesDescarga({ filas: filas.map((f) => ({ prioridad: f.prioridad, tendencia: f.tendencia, lectura: f._l })), checkins: contexto.checkins || [], carga: contexto.carga || null, sesiones, reglas: generales }) : [];
+  // (4/12/2026, capítulo de periodización, punto 12) las señales de fatiga se miran siempre (para el aviso «N semanas sin
+  // descarga»); solo proponen descarga si no es «manual»
+  const fatiga = modo === 'normal' && !retoma ? senalesDescarga({ filas: filas.map((f) => ({ prioridad: f.prioridad, tendencia: f.tendencia, lectura: f._l })), checkins: contexto.checkins || [], carga: contexto.carga || null, sesiones, reglas: generales }) : [];
+  const senales = generales.descarga.cuando !== 'manual' ? fatiga : [];
   const d = generales.descarga;
   const programada = modo === 'normal' && !retoma && (d.cuando === 'programada' || d.cuando === 'mixta') && contexto.semanasDesdeDescarga != null && contexto.semanasDesdeDescarga >= d.cadaSemanas - 1;
   const pedida = modo === 'normal' && contexto.focoSiguiente === 'descarga';
@@ -270,7 +276,7 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
       avisos: zonasSueltas.map((m) => ({ tipo: 'molestia', zona: m.zona, intensidad: Number(m.intensidad), texto: `Molestia ${NIVEL_MOLESTIA[Number(m.intensidad)] || ''} en ${(NOMBRE_ZONA[m.zona] || m.zona).toLowerCase()}: ${m.zona === 'aductor' ? 'esta semana no lleva ejercicios de aductores' : 'no se puede asignar a ejercicios concretos'}` })),
     },
     descarga: {
-      senales, propuesta: !esDescarga && senales.length >= 1, recomendada: !esDescarga && senales.length >= 2,
+      senales, fatiga, propuesta: !esDescarga && senales.length >= 1, recomendada: !esDescarga && senales.length >= 2,
       tipo: NOMBRE_DESCARGA[d.tipo] ? d.tipo : 'ligera',
       filas: esDescarga ? null : propuestaDescarga,
       ...(!esDescarga && propuestaDescarga ? { volumen: volumenDe(propuestaDescarga, 'descarga') } : {}),

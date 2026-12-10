@@ -164,6 +164,8 @@ function descansoEfectivo(e, { propio = null, defecto = null } = {}) {
 }
 var descansoDelCoach = (x) => Number(x.descanso_seg) || null;
 function descansoGrupo(g, descansoDe = descansoDelCoach) {
+  const v = descansoDe.vuelta ? descansoDe.vuelta(g) : null;
+  if (v != null) return v || null;
   return Math.max(0, ...g.items.map((x) => Number(descansoDe(x)) || 0)) || null;
 }
 function trasSerie(ejercicios, hechas, eid, descansoDe = descansoDelCoach) {

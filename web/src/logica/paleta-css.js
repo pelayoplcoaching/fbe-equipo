@@ -111,13 +111,13 @@ ${sangrar(sangrar(bloque(':root', [...p3Comun, ...p3('claro')])))}${sangrar(sang
 }
 
 // ---------- sistema.css: las escalas de lo que no es color (color y diseño, tanda 3) ----------
-import { RADIOS, PILDORA, LETRAS, nombreLetra, OP_DESHABILITADO, CAPAS, TIEMPOS, TIEMPOS_NUEVOS, FILOS, SOMBRAS, AMBITOS, FILAS, ESPACIOS, ICONOS_TAM } from './sistema.js';
+import { RADIOS, PILDORA, LETRAS, nombreLetra, valorLetra, OP_DESHABILITADO, CAPAS, TIEMPOS, TIEMPOS_NUEVOS, FILOS, SOMBRAS, AMBITOS, FILAS, ESPACIOS, ICONOS_TAM } from './sistema.js';
 
 export function cssSistema() {
   const num = (v) => String(v).replace(/^0\./, '.');
   const raiz = [
     `${RADIOS.map((v) => `--r-${v}: ${v}px;`).join(' ')} --r-pildora: ${PILDORA}px;`,
-    LETRAS.map((v) => `--${nombreLetra(v)}: ${v / 16}rem;`).join(' '),
+    LETRAS.map((v) => `--${nombreLetra(v)}: ${valorLetra(v) / 16}rem;`).join(' '),
     `--op-deshabilitado: ${num(OP_DESHABILITADO)};`,
     Object.entries(CAPAS).map(([k, v]) => `--capa-${k}: ${v};`).join(' '),
     TIEMPOS_NUEVOS.map((k) => `--mov-${k}: ${num(TIEMPOS[k])}s;`).join(' '),

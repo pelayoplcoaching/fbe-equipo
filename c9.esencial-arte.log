@@ -1,0 +1,21 @@
+El catálogo
+  ✓ 117 huecos, sin repetir (los tres del capítulo de carga, el de cambiar un ejercicio atascado y los dos de la serie de referencia, del 3/12/2026; 40 ilustraciones, la de «Elige tu rutina», que es la del poste de señales de sus rutinas, y (v0.253) las 10 del plan de comida, 4 de la revisión de 4 semanas, las 8 de la comida acompañada, las 12 de «¿Qué necesitas?», las 7 de antes de tu lunes, las 3 de tu revisión y tu trimestre y, v0.254, las agujetas, la vuelta, más herramientas y tu medicación, v0.255, las 13 de «Tus pruebas», v0.256, 3 del dolor, y v0.257, 3 más del dolor y 3 de tu medicación): 117
+  ✓ la tarjeta grande de antes de empezar: cada uno de sus siete estados tiene su ilustración
+  ✓ cada una de las ocho lecciones tiene la suya (y fuera de ellas, ninguna)
+  ✓ el cierre de la semana: la pregunta, lista, en pausa y repetida
+  ✓ (v0.253) cada paso del cuestionario de nutrición tiene la suya
+  ✓ (v0.253) y cada tipo de revisión de 4 semanas
+  ✓ (v0.253) y cada hoja de comida de «¿Qué necesitas?»
+  ✓ «Semana N hecha»: la primera, cada cuatro y cada doce
+
+Lo que usan las pantallas
+  ✓ cada ilustración escrita en una pantalla está en el catálogo (80 escritas tal cual)
+  ✓ y cada ilustración del catálogo tiene su sitio en la app
+
+La lista de archivos
+  ✓ no trae nada que no esté en el catálogo (117 de 117 colocadas)
+  ✓ cada una, con sus tres anchos, y los archivos están
+  ✓ y en su carpeta no hay archivos sueltos (de una versión anterior de una imagen)
+  ✓ sus estilos: solo ASCII y solo clases esa-*
+
+14 correctas, 0 fallidas

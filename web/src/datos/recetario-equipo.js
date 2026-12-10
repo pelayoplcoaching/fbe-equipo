@@ -35,6 +35,17 @@ export async function fotosRecetarioEquipo({ backend }) {
   } catch { return {}; }
 }
 
+// (9/12/2026, nutrición: puesta a punto) Las miniaturas de unas recetas del equipo, por partes: { id: foto_mini | null } con
+// todas las pedidas (null: no tiene foto). Las 545 de una vez pesaban unos 7,5 MB y, mientras llegaban, la lista enseñaba
+// dibujos; ahora cada tarjeta pide la suya al acercarse (ui/fotos-equipo.js). Si falla, lanza: quien la pide decide.
+export async function fotosDeRecetas({ backend }, ids = []) {
+  const pedidas = [...new Set((ids || []).filter(Boolean))];
+  if (!pedidas.length) return {};
+  const fotos = await backend.select('recetas', { eq: { para_todos: true }, in: { id: pedidas }, cols: 'id,foto_mini' });
+  const F = Object.fromEntries(fotos.map((x) => [x.id, x.foto_mini || null]));
+  return Object.fromEntries(pedidas.map((id) => [id, F[id] ?? null]));
+}
+
 // El atleta se guarda (o deja de guardar) una receta del equipo
 export async function guardarFavoritaEquipo({ backend }, atletaId, recetaId, favorita) {
   if (!favorita) return backend.delete('recetas_favoritas', { eq: { atleta_id: atletaId, receta_id: recetaId } });

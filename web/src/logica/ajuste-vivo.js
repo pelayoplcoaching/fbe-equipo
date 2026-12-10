@@ -99,6 +99,71 @@ export function ajustePrimeraSerie({ primera, objetivo = {}, reps = null, nombre
   return { kg: nuevo, reps: r, de: kg, rpeHecho, rpeObjetivo: obj, pauta, sentido: nuevo < kg ? 'bajar' : 'subir', primera: true };
 }
 
+// ---------- (3/12/2026, capítulo de carga y repeticiones; aprobado por Pelayo a las 21:52) ----------
+// Tres casos que el ajuste de arriba dejaba sin respuesta. Los tres, como él: nunca si el coach fijó los kilos de esa serie,
+// nunca sin carga y nunca en los ejercicios por tiempo. Y con cargas ligeras, donde un salto pesa más de un 10 % (una
+// mancuerna de 8 kg), no se toca el peso: ahí se corrige con repeticiones, como hace el motor entre semanas.
+export const CARGA = { largaDesde: 13, largaHasta: 30, largaPct: 0.05, cortoPor: 2, cortoMin: 0.05, cortoMax: 0.10, cortoRpe: 9, ligeroDesde: 31 };
+const cabe = (kg, paso) => paso <= kg * TOPE_CAMBIO + 1e-9;
+const forma = (a, objetivo) => {
+  const obj = rpeObjetivo(objetivo);
+  return { ...a, rpeObjetivo: obj, pauta: obj == null ? null : numero(objetivo.rpe) != null ? `RPE ${coma(obj)}` : `RIR ${coma(numero(objetivo.rir))}` };
+};
+
+// (punto 3) Series largas, de 13 a 30 repeticiones, donde la fórmula deja de valer: con 1 punto o más por encima de lo
+// pautado, un 5 % menos (al menos un salto); con 1 punto o más por debajo, un salto más (si se puede subir).
+export function ajusteLargo({ previa, objetivo = {}, reps = null, nombre = '', kgFijado = false, subir = true, porTiempo = false } = {}) {
+  if (kgFijado || porTiempo || !previa) return null;
+  const kg = numero(previa.kg), hechas = numero(previa.reps), rpeHecho = numero(previa.rpe), obj = rpeObjetivo(objetivo);
+  if (!(kg > 0) || !(hechas >= CARGA.largaDesde && hechas <= CARGA.largaHasta) || rpeHecho == null || rpeHecho < 5 || obj == null) return null;
+  const dif = rpeHecho - obj;
+  if (Math.abs(dif) < MARGEN_RPE - 1e-9 || (dif < 0 && !subir)) return null;
+  const paso = incrementoCarga(nombre, kg);
+  if (!cabe(kg, paso)) return null;
+  const saltos = dif > 0 ? Math.max(1, Math.round((kg * CARGA.largaPct) / paso)) : 1;
+  const nuevo = Math.round((dif > 0 ? kg - saltos * paso : kg + paso) * 100) / 100;
+  if (!(nuevo > 0) || nuevo < kg * (1 - TOPE_CAMBIO) - 1e-9) return null;
+  return forma({ kg: nuevo, reps: Math.round(numero(reps) ?? hechas), de: kg, rpeHecho, sentido: dif > 0 ? 'bajar' : 'subir' }, objetivo);
+}
+
+// (punto 4) Se quedó 2 o más repeticiones por debajo del mínimo (y no porque parase pronto: sin esfuerzo apuntado o a RPE 9
+// o más): entre un 5 y un 10 % menos para la siguiente, y más descanso. minimo: el suelo del rango (o las de esa serie).
+export function ajusteCorto({ previa, minimo = null, objetivo = {}, nombre = '', kgFijado = false, porTiempo = false } = {}) {
+  if (kgFijado || porTiempo || !previa) return null;
+  const kg = numero(previa.kg), hechas = numero(previa.reps), rpeHecho = numero(previa.rpe), min = numero(minimo);
+  if (!(kg > 0) || !(hechas >= 1) || min == null || min - hechas < CARGA.cortoPor) return null;
+  if (rpeHecho != null && rpeHecho < CARGA.cortoRpe) return null;
+  const paso = incrementoCarga(nombre, kg);
+  // el múltiplo del salto entre un 5 y un 10 % menos más cercano a la mitad (7,5 %); si no hay ninguno, un salto si cabe
+  let nuevo = Math.round((kg * (1 - (CARGA.cortoMin + CARGA.cortoMax) / 2)) / paso) * paso;
+  if (nuevo > kg * (1 - CARGA.cortoMin) + 1e-9) nuevo -= paso;
+  if (nuevo < kg * (1 - CARGA.cortoMax) - 1e-9) nuevo += paso;
+  if (nuevo >= kg - 1e-9) nuevo = kg - paso;
+  nuevo = Math.round(nuevo * 100) / 100;
+  if (!(nuevo > 0) || nuevo < kg * (1 - CARGA.cortoMax) - 1e-9) return null;
+  return forma({ kg: nuevo, reps: Math.round(min), de: kg, rpeHecho, sentido: 'bajar', corto: Math.round(min - hechas) }, objetivo);
+}
+
+// (punto 5) Más de 30 repeticiones: ese peso se ha quedado corto. Sube un 10 % (al menos un salto) y vuelve al rango.
+export function ajusteLigero({ previa, reps = null, objetivo = {}, nombre = '', kgFijado = false, subir = true, porTiempo = false } = {}) {
+  if (kgFijado || porTiempo || !subir || !previa) return null;
+  const kg = numero(previa.kg), hechas = numero(previa.reps);
+  if (!(kg > 0) || !(hechas >= CARGA.ligeroDesde)) return null;
+  const paso = incrementoCarga(nombre, kg);
+  const nuevo = Math.round((kg + Math.max(1, Math.floor((kg * TOPE_CAMBIO) / paso + 1e-9)) * paso) * 100) / 100;
+  const r = Math.round(numero(reps) ?? 0) || null;
+  return forma({ kg: nuevo, reps: r && r < CARGA.ligeroDesde ? r : null, de: kg, rpeHecho: numero(previa.rpe), sentido: 'subir', ligero: true }, objetivo);
+}
+
+// Los tres, en su orden (lo que no resolvió el ajuste de siempre). kgFijadoCoach: si esos kilos los puso un coach; en FBE
+// Esencial los pone la app, y ahí quedarse corto o pasar de 30 sí corrigen el peso (las series largas, como el ajuste de siempre)
+export const ajusteCarga = (o = {}) => {
+  const coach = o.kgFijadoCoach ?? o.kgFijado ?? false;
+  return ajusteLigero({ ...o, kgFijado: coach }) || ajusteLargo(o) || ajusteCorto({ ...o, kgFijado: coach });
+};
+// Una serie de más de 30 repeticiones no cuenta para el volumen de la semana (salvo las que van por tiempo)
+export const demasiadoLigera = (serie, { porTiempo = false } = {}) => !porTiempo && Number(serie?.reps) >= CARGA.ligeroDesde;
+
 // Las repeticiones que se proponen para la serie siguiente: las de la anterior, dentro del rango pautado
 export function repsSiguiente(previaReps, { reps_min = null, reps_max = null } = {}) {
   const r = numero(previaReps);
@@ -113,6 +178,9 @@ export function repsSiguiente(previaReps, { reps_min = null, reps_max = null } =
 export function textoAjuste(a, carga = null) {
   if (!a) return '';
   const destino = carga ?? `${coma(a.kg)} kg`;
+  // (capítulo de carga) quedarse corto y el peso que se ha quedado ligero
+  if (a.corto) return `Te has quedado ${a.corto} por debajo de tu rango: baja a ${destino} en la siguiente y date entre 3 y 5 minutos`;
+  if (a.ligero) return `Más de 30 repeticiones: este peso se te ha quedado corto. Sube a ${destino} y vuelve a tu rango`;
   // (D6) la de la primera serie: cuántas le sobraron frente a lo pautado
   if (a.primera) {
     const dif = Math.round((a.rpeObjetivo - a.rpeHecho) * 10) / 10;

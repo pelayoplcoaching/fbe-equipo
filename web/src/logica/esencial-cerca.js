@@ -45,7 +45,8 @@ export function saludoDe({ hoy, actual = null, semanas = [], sesiones = {} } = {
   } else if (!pendientes.length) { tipo = 'completa'; texto = 'Semana hecha. Hasta el lunes, descansar también es entrenar.'; }
   else if (hechas.some((s) => s.fecha === ayer)) { tipo = 'despues'; texto = 'Ayer entrenaste: hoy toca descansar. Si notas agujetas, son normales y se pasan antes moviéndote.'; }
   else if (tocaManana) { tipo = 'vispera'; texto = `Mañana toca «${tocaManana.nombre}». Deja la bolsa preparada esta noche: es media sesión hecha.`; }
-  else if (!conDias) { tipo = 'libre'; texto = `Esta semana te ${cuantas(pendientes.length, 'queda una sesión', 'quedan % sesiones')}. Elige el día, mejor sin que vayan seguidas.`; }
+  // (análisis 8/12, 9) sin repetir cuántas le quedan: ya lo dicen la tarjeta de arriba y su anillo
+  else if (!conDias) { tipo = 'libre'; texto = pendientes.length === 1 ? 'Elige el día de la sesión que te queda.' : 'Elige el día de cada sesión, mejor sin que vayan seguidas.'; }
   else { tipo = 'descanso'; texto = 'Hoy descansas. El descanso es parte del plan, no un hueco.'; }
   // Lo de la semana pasada, sin castigo (solo de lunes a miércoles, para no repetirlo toda la semana)
   const previa = [...semanas].filter((w) => w.fecha_inicio && d10(w.fecha_inicio) < d10(actual.fecha_inicio) && (sesiones[w.id] || []).length)

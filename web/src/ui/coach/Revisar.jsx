@@ -37,6 +37,9 @@ import { AudiosSinEscuchar } from './RevisionTodo.jsx';
 import { Linea } from './RevisionProgreso.jsx';
 import { textoCardio } from '../../logica/cardio.js';
 import { HojaProgramar } from './RevisionTodo.jsx';
+import { perezoso } from '../perezoso.jsx';
+// (protocolos, 39-40) quién lleva 5 días sin marcar uno y la vista por protocolo: se carga aparte (migración 117)
+const ProtocolosRevisar = perezoso(() => import('./ProtocolosRevisar.jsx'), 'ProtocolosRevisar', { mientras: null });
 
 // «Deshacer» en el aviso: vuelve a dejarlo pendiente
 // (los botones cuya acción tiene «Deshacer» llevan data-deshacer: solo esos se pueden pulsar deslizando la tarjeta)
@@ -525,6 +528,7 @@ export function Revisar({ bandeja, abrirAtleta }) {
           </button>
         )}
         {filtro === 'todo' && <Reserva id="revisar-variantes"><VariantesPorRevisar abrirAtleta={abrirAtleta} /></Reserva>}
+        {filtro === 'todo' && !verPospuestas && <ProtocolosRevisar abrirAtleta={abrirAtleta} />}
         {/* v0.57: los vídeos por revisar, uno detrás de otro */}
         {conVideos && (filtro === 'todo' || filtro === 'videos') && (
           <button type="button" class="btn btn-peq revisar-seguidos" onClick={() => setSeguidos(true)} aria-haspopup="dialog">
@@ -887,6 +891,14 @@ function TarjetaSesion({ s, recargar, quitar, abrirAtleta }) {
       </div>
       {pauta && <p class="mini secundario revisar-cardio"><span>Pautado: {pauta}</span>{cardioHechoValido(s.cardio_hecho) && <span> · Hecho: {textoCardioHecho(s.cardio_hecho)}</span>}</p>}
       <MarcasSesion m={m} />
+      {/* (3/12/2026, motor 4) el siguiente paso de lo que lo pide: solo lo dice, el coach decide */}
+      {((m?.pasos || []).length > 0 || (m?.atascos || []).length > 0) && (
+        <ul class="lista-puntos revisar-pasos">
+          {(m.pasos || []).map((p) => <li key={p.ejercicio_id + p.clave} class="peq"><Icono n={p.clave.startsWith('dominadas-con') || p.clave.startsWith('piernas') ? 'abajo' : 'arriba'} width="16" height="16" /> {p.texto}</li>)}
+          {/* (3/12/2026, capítulo de selección) tres semanas sin mejorar: la idea de cambiar ese, no la sesión entera */}
+          {(m.atascos || []).map((x) => <li key={`atasco-${x.ejercicio_id}`} class="peq"><Icono n="reiniciar" width="16" height="16" /> {x.texto}</li>)}
+        </ul>
+      )}
       {s.preparacion && <ChipLlegada preparacion={s.preparacion} soloAvisos />}
       {s.nota_atleta && <p class="cita">«{s.nota_atleta}»</p>}
       {s.series.pautadas > 0 && <button type="button" class="btn-texto mini revisar-ver-series" aria-expanded={detalle ? 'true' : 'false'} onClick={() => setDetalle(!detalle)}><Icono n={detalle ? 'arriba' : 'abajo'} /> {detalle ? 'Ocultar las series' : 'Ver serie a serie'}</button>}

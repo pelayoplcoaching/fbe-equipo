@@ -30,7 +30,7 @@
 .alta-tres li::marker { color: var(--acento-200); font-weight: 800; }
 .alta-tres strong { color: var(--sobre-hero); }
 .alta-avisos { justify-items: center; }
-.alta-hecho { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; color: var(--ok); font-weight: 650; }
+.alta-hecho { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; color: var(--ok); font-weight: 600; }
 .alta-hecho svg { width: var(--esp-18); height: var(--esp-18); }
 
 /* Panel del coach: el embudo del alta y quien falta */
@@ -61,7 +61,7 @@
 .alta-mat { width: var(--esp-20); height: var(--esp-20); flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .alta-que-hacer strong { color: var(--tinta); }
 .alta-pasos-vb { margin: 0; padding-left: var(--esp-22); display: grid; gap: var(--esp-6); color: var(--tinta-2); }
-.alta-pasos-vb a { color: var(--morado); font-weight: 650; }
+.alta-pasos-vb a { color: var(--morado); font-weight: 600; }
 
 /* El camino del piloto, de un vistazo: tres tramos en fila */
 .alta-camino {
@@ -102,9 +102,9 @@
 .alta-fin-primera { border-left: var(--filo-marca) solid var(--ok); }
 .alta-fin-primera strong { display: inline-flex; align-items: center; gap: var(--esp-6); }
 .alta-fin-primera strong svg { flex: none; width: var(--ico-20); height: var(--ico-20); color: var(--ok); }
-.alta-faq-p summary { cursor: pointer; font-weight: 650; color: var(--tinta); padding-block: var(--esp-6); }
+.alta-faq-p summary { cursor: pointer; font-weight: 600; color: var(--tinta); padding-block: var(--esp-6); }
 .alta-faq-p p { margin: 0 0 var(--esp-8); }
-.alta-faq-p a, .alta-contacto a { color: var(--morado); font-weight: 650; }
+.alta-faq-p a, .alta-contacto a { color: var(--morado); font-weight: 600; }
 .alta-contacto { display: flex; align-items: flex-start; gap: var(--esp-6); margin: var(--esp-6) 0 0; color: var(--tinta-2); }
 .alta-contacto svg { flex: none; width: var(--esp-18); height: var(--esp-18); }
 .alta-contacto > span { min-width: 0; overflow-wrap: anywhere; }
@@ -119,7 +119,7 @@
 .sinco-dolor > p > svg { color: var(--aviso); }
 .sinco-dolor.grave > p > svg { color: var(--alerta); }
 .sinco-dolor-pasos { margin: 0; padding-left: var(--esp-18); display: grid; gap: var(--esp-6); }
-.sinco-dolor a { color: var(--morado); font-weight: 650; }
+.sinco-dolor a { color: var(--morado); font-weight: 600; }
 .sinco-tras .sinco-dolor { margin-top: var(--esp-10); }
 /* (sin coach, tanda 2) el cierre de la semana en Hoy: que hace cada opcion y "Esta semana no puedo" */
 .cierre-que { margin: 0; padding-left: var(--esp-18); display: grid; gap: var(--esp-4); color: var(--tinta-2); }

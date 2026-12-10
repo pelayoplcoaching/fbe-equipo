@@ -245,7 +245,9 @@ export function resumenTrimestre(entrenos = [], series = [], hoy) {
 // (T3) Lo que evita, su material y sus guardados
 // =====================================================================
 // 7. Los motivos para evitar un ejercicio (los mismos que admite la base, 073)
-export const MOTIVOS_EVITAR = [['gusto', 'No me gusta'], ['molestia', 'Me molesta'], ['material', 'No tengo el material']];
+// (3/12/2026, capítulo de selección, migración 121) «No lo noto»: fuera de los ejercicios grandes, entre dos parecidos, mejor
+// el que se nota y gusta
+export const MOTIVOS_EVITAR = [['gusto', 'No me gusta'], ['molestia', 'Me molesta'], ['material', 'No tengo el material'], ['no_noto', 'No lo noto']];
 const NOMBRE_MOTIVO = Object.fromEntries(MOTIVOS_EVITAR);
 export const textoMotivo = (m) => NOMBRE_MOTIVO[m] || '';
 // { ejercicio_id → motivo } de lo suyo (o de lo de un atleta, para el coach)

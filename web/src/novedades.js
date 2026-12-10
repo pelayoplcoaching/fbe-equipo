@@ -6,6 +6,80 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.312': {
+    // (10/12/2026: nutrición, «Tus platos». Lo que el atleta come a menudo y no es una receta, guardado con su nombre y sus
+    // cifras: de un toque al menú, y lo que lleva, en la lista de la compra. Sin migraciones: va en el árbol, 123)
+    atleta: [
+      'En Comidas, «Tus platos»: guarda lo que comes a menudo (tu desayuno de siempre) con sus cifras y ponlo en el menú de un toque.',
+      'Si le apuntas lo que lleva, sale en la lista de la compra las semanas en que está en tu menú.',
+    ],
+    coach: [
+      'Cada atleta puede guardar «Tus platos» (lo que come a menudo, con sus cifras); en su menú los ves y los puedes poner tú también.',
+    ],
+  },
+  '0.311': {
+    // (10/12/2026: nutrición, tanda 5, para el coach. «Nutrición del equipo», la semana de un vistazo, contestar a la foto
+    // de un plato, traer el menú de otro atleta y crear una receta pegando su texto. Sin migraciones)
+    atleta: [],
+    coach: [
+      '«Nutrición del equipo» (en Atletas, «Más»): quién no tiene plan, quién pide un cambio, quién apunta poco y quién no se pesa.',
+      'En el menú de cada atleta: «La semana, de un vistazo», contestar a la foto de un plato y «Traer el menú de otro atleta», a sus kcal.',
+      'En «Nueva receta», pega el texto de la receta y se rellenan los campos.',
+    ],
+  },
+  '0.310': {
+    // (10/12/2026: nutrición, tanda 2, la compra y la cocina. La lista de la compra por días y para la casa, con lo que
+    // siempre hay y lo añadido a mano; «Tu tarde de táper»; la semana en papel o PDF; y cocinar para más de uno. Lo que
+    // elige el atleta se guarda en su móvil. Sin migraciones)
+    atleta: [
+      'La lista de la compra: elige los días y para cuántos compras, quita lo que siempre tienes en casa, añade cosas a mano y compártela.',
+      '«Tarde de táper»: lo que conviene dejar hecho de una vez con tu menú, empezando por lo que más tarda.',
+      'Tu semana «En papel o PDF», para la nevera o para quien cocina; y en la receta, «Las demás son para otros de casa».',
+    ],
+    coach: [
+      'La compra y la cocina: lista por días y para la casa, «Tarde de táper» y la semana en papel o PDF (también desde el menú de cada atleta).',
+    ],
+  },
+  '0.309': {
+    // (9/12/2026: nutrición, tanda 4, FBE Esencial. Visto bueno de Pelayo a las tandas el 9/12. «Tus alimentos», la propuesta
+    // de menú con el recetario del equipo, la pausa de dieta —regla R17— y «Días de más», encendido. Sin migraciones: lo
+    // elegido se guarda en el árbol, 123)
+    atleta: [
+      'En el recetario, «Tus alimentos»: marca lo que te gusta y lo que no comes, y dejas de ver las recetas con lo que no comes.',
+      'FBE Esencial: «Proponme la semana» te prepara el menú con el recetario, ajustado a tus calorías y a tus alimentos.',
+      'FBE Esencial: «Días de más» para repartir tus hidratos y, tras 12 semanas perdiendo grasa, una pausa de dos semanas.',
+    ],
+    coach: [
+      'FBE Esencial: la app propone el menú de la semana con el recetario del equipo, con los alimentos de cada persona.',
+      'FBE Esencial: «Días de más», encendido; y la pausa de dieta (2 semanas a mantenimiento tras 12 en déficit; nunca con TCA).',
+    ],
+  },
+  '0.308': {
+    // (9/12/2026: las fotos de la casa del recetario. Pelayo eligió la foto realista y las mandó en once tandas el mismo día:
+    // las 545 del recetario del equipo. La receta que no tenga la suya sigue con la que tenía)
+    atleta: [
+      'El recetario estrena fotos propias: sus 545 platos, fotografiados con la misma mesa y la misma luz.',
+      'En el recetario, «Quitar los filtros» quita también las dietas.',
+    ],
+    coach: [
+      'Recetario: las fotos de la casa van unidas a cada receta por su nombre; si la renombras, vuelve la foto que subiste.',
+      'Al editar una receta ves la foto que subiste y un aviso si en el recetario sale la de la casa.',
+    ],
+  },
+  '0.307': {
+    // (9/12/2026: Protocolos, completo —Alimentación, Luz y Motivación cierran sus seis bloques—, y la vuelta a la nutrición,
+    // tandas 0 y 1: las fotos del recetario por partes, las dietas, el menú que apunta solo, «Cámbiamela», «Lo que sueles
+    // poner» y «No como…». Pelayo, 9/12, 17:13: «puedes publicar en novedades todo lo que consideres»)
+    atleta: [
+      'Protocolos ya está completo: 29 hábitos de sueño, luz, estrés, movimiento, alimentación y concentración, con recordatorio.',
+      'En Comidas, «Usar lo de tu menú» apunta el día con lo que has marcado como comido, y cada comida se puede cambiar por otra parecida.',
+      'El recetario se filtra por dieta, oculta lo que no comes y sus fotos llegan antes.',
+    ],
+    coach: [
+      'Protocolos, completo: seis bloques y 29 protocolos; en la ficha de cada atleta ves los que tiene activos.',
+      'Nutrición: el atleta apunta el día con su menú, cambia una comida por otra parecida y filtra el recetario por dieta.',
+    ],
+  },
   '0.306': {
     // («Borrar mi cuenta»: la solicitud le llega a Pelayo y la cierra él; migración 112)
     atleta: ['En Perfil → Cuenta, «Borrar mi cuenta»: pides que borren tu cuenta y tus datos, y puedes anularlo mientras no esté hecho.'],

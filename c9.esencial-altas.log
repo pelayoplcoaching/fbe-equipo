@@ -1,0 +1,35 @@
+La lista, escrita a mano
+  ✓ cuatro líneas (la vacía no cuenta), las cuatro bien
+  ✓ con coma: Ana López, ana@correo.com, entrenamiento
+  ✓ con punto y coma y «nutrición»: con nutrición, el correo en minúsculas
+  ✓ sin separadores: el nombre sin la palabra «nutrición» y el correo sin el punto final
+  ✓ con tabuladores (de una hoja de cálculo), «Entrenamiento» no es el nombre
+
+Copiada de Stripe
+  ✓ clientes: sin la cabecera; el id, la fecha y lo vacío no son el nombre; «Vera, Carlos» entre comillas, entero
+  ✓ suscripciones: el producto dice el nivel (con nutrición o no) y no es el nombre; el estado, el precio y la moneda tampoco
+
+Lo que no vale
+  ✓ sin correo, o solo con el correo: no se da de alta
+  ✓ el mismo correo dos veces: la segunda, «Repetido en la lista»
+  ✓ quien ya tiene ficha con ese correo: «Ya tiene ficha (Pepe Ruiz)» (sin mirar mayúsculas)
+  ✓ como mucho 60 de una vez
+
+El mensaje y el correo
+  ✓ FBE Esencial: su nombre, su código y «que empieza el lunes 11 de enero»
+  ✓ sin lunes, sin la fecha; sin código, nada
+  ✓ con seguimiento: el enlace con el código puesto y, por si acaso, el código para escribirlo (14 días)
+  ✓ FBE Esencial: el enlace lleva el código y que es de FBE Esencial
+  ✓ y hasta cuándo vale su código: «hasta el lunes 18 de enero»
+  ✓ el enlace: sin lo que llevara detrás la dirección y con el código escapado; sin código, nada
+  ✓ cuánto vale el código: en FBE Esencial, hasta una semana después de su lunes (el 15/12 para el 11/1, 34 días; como poco 14 y como mucho 60); con seguimiento o sin lunes, 14
+  ✓ el correo ya escrito (asunto y mensaje, sin espacios en el enlace); sin correo válido, nada
+  ✓ la lista de códigos, para pegarla en una hoja (sin quien no se creó)
+
+En la demo: Pelayo da de alta a tres de una vez
+  ✓ tres fichas de FBE Esencial que empiezan el 11 de enero, cada una con su código
+  ✓ y sus códigos valen hasta una semana después de su lunes (45 días desde hoy), no los 14 de siempre
+  ✓ Diego, con nutrición; Nuria, solo entrenamiento
+  ✓ pegar la misma lista otra vez no los duplica
+
+24 comprobaciones correctas, 0 fallos

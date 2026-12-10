@@ -408,7 +408,8 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     check(!(await p.locator('.mensaje-coach').count()) && /Un toque\. La app te propone cómo hacer la sesión de hoy/.test(await p.locator('.cll-caja').first().textContent().catch(() => ''))
       && !/Tu coach lo verá/.test(await p.locator('.cll-caja').first().textContent().catch(() => '')),
       'sin mensajes de «Tu coach» («Primera vez con…, luego me cuentas») y «¿Cómo llegas hoy?» de un toque, sin «Tu coach lo verá»');
-    const qp = p.locator('.alta-que-peso').first();
+    // (capítulo de carga y repeticiones) encima va la tarjeta del primer día, con la misma clase: «¿Qué peso pongo?» es la otra
+    const qp = p.locator('.alta-que-peso:not([data-primer-dia])').first();
     await qp.getByRole('button', { name: /Qué peso pongo/ }).click();
     check(/El primer día no lo sabe nadie/.test(await qp.textContent()) && /cuatro o cinco/.test(await qp.textContent()), '«¿Qué peso pongo?», junto al ejercicio sin kilos: el texto de la guía (que te sobren cuatro o cinco)');
     await desborda(p, 'la primera sesión de Inés');
@@ -530,8 +531,11 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await heroC.waitFor({ timeout: 15000 }).catch(() => {});
     const tHero = await heroC.textContent().catch(() => '');
     check(/Empiezas el lunes/.test(tHero) && /Semanas 1 a 4/.test(tHero) && /Desde la 5/.test(tHero) && /Para hoy:/.test(tHero), 'Clara, antes de su lunes: «Empiezas el lunes…», su camino (semanas 1 a 4, marcas, desde la 5) y un consejo para hoy');
-    const pasosC = await p.locator('.primeros-pasos').textContent().catch(() => '');
-    check(/Activa los avisos/.test(pasosC) && /Elige tus días/.test(pasosC) && !/Escribe tu porqué/.test(pasosC), 'sus primeros pasos, los de FBE Esencial (avisos, sus días…), sin los de siempre');
+    // (análisis 8/12, 10) antes de su lunes, la tarjeta «Empiezas el lunes» va la primera y lo que le falta, en una sola lista
+    // (la de «Hasta tu lunes», con los avisos y sus días): sin «Primeros pasos», que lo repetía
+    const listaC = await p.locator('.lun-lista').textContent().catch(() => '');
+    const heroPrimero = await p.evaluate(() => { const h = document.querySelector('section.hero-espera'); const b = document.querySelector('.bienvenida-esencial, section[aria-label*="bienvenida" i]'); return !!h && (!b || !!(h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+    check(/avisos/i.test(listaC) && /días/i.test(listaC) && (await p.locator('.primeros-pasos').count()) === 0 && heroPrimero, 'antes de su lunes: la tarjeta del lunes, lo primero, y una sola lista de lo que le falta (avisos, sus días…), sin «Primeros pasos»');
     await p.locator('.alta-tus-dias').getByRole('button', { name: 'Elegir mis días' }).click();
     const hd2 = p.locator('[aria-modal="true"]').last();
     check(/Entrenas lunes y jueves/.test(await hd2.textContent()), 'elegir sus días: de entrada, lunes y jueves (no van seguidos)');
@@ -941,6 +945,11 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const tf = await hoja.textContent();
     check(/Para quién/.test(tf) && /Cuánto dura/.test(tf) && /Qué hace falta/.test(tf) && (await hoja.locator('.rut-dia').count()) >= 2 && (await hoja.locator('.rut-dia[open] .rut-ej').count()) >= 3,
       'la ficha: para quién, cuánto dura, qué hace falta y sus días con sus ejercicios');
+    // (capítulo de distribución y frecuencia) «Cómo reparte», calculado de sus ejercicios
+    const reparte = hoja.locator('.rut-reparto .rut-dato-v');
+    await reparte.waitFor({ timeout: 8000 }).catch(() => {});
+    const tr = (await reparte.textContent().catch(() => '')) || '';
+    check(/^Cada músculo, (\d+ (vez|veces)|de \d+ a \d+ veces) por semana\. Como mucho, \d+ series? de un músculo en un día\.$/.test(tr.trim()), `y cómo reparte el trabajo: «${tr.trim()}»`);
     await desborda(p, 'la ficha de una rutina');
     await hoja.getByRole('button', { name: 'Volver' }).click();
     await hoja.getByRole('button', { name: /Ver todo el catálogo/ }).click();
@@ -1157,11 +1166,12 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const tNota = (await p.locator('.cer-nota').first().textContent().catch(() => '')) || '';
     check((await p.locator('.cer-nota').count()) === 1 && /Pelayo · semana \d+/.test(tNota) && !/borrador/.test(tNota) && (await p.locator('.cer-dia').count()) === 0,
       'la nota de Pelayo de su semana (encendida, sin «borrador»), y sin el día a día (es de sus cuatro primeras semanas)');
-    check(conSaludo && (enVuelta ? /Llevas \d+ días sin entrenar/.test(tSaludo) : /Hoy toca|Mañana toca|te quedan? |Hoy descansas|Ayer entrenaste|Semana hecha/.test(tSaludo)) && !/coach/i.test(tSaludo),
+    check(conSaludo && (enVuelta ? /Llevas \d+ días sin entrenar/.test(tSaludo) : /Hoy toca|Mañana toca|Elige el día|Hoy descansas|Ayer entrenaste|Semana hecha/.test(tSaludo)) && !/coach/i.test(tSaludo),
       `arriba en Hoy, el saludo del día (o, desde el jueves, «Llevas N días sin entrenar») («${tSaludo.replace(/\s+/g, ' ').trim().slice(0, 60)}…»)`);
     const reto = p.locator('.cer-reto');
     await reto.scrollIntoViewIfNeeded().catch(() => {});
-    check(/Reto de la semana: tus 2 sesiones\. Llevas 0\./.test(await reto.textContent().catch(() => '')) && /0\/2/.test(await reto.textContent().catch(() => '')), 'el reto de la semana: sus dos sesiones (con menos de cinco personas, sin cifras de los demás)');
+    // (análisis 8/12, 9) con menos de cinco personas y sin conseguir, el reto no sale: repetiría lo de la tarjeta de arriba
+    check((await reto.count()) === 0, 'el reto de la semana no repite las sesiones que le quedan (con menos de cinco personas y sin conseguir, no sale)');
     const vamos = p.locator('.cer-vamos');
     const conVamos = await vamos.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     check(conVamos && /Un mes ya\. ¿Cómo vamos\?/.test(await vamos.textContent()) && (await vamos.locator('.cer-n').count()) === 10, 'en su semana 5, «Un mes ya. ¿Cómo vamos?», del 1 al 10');
@@ -1380,17 +1390,21 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       const enApp = prv.locator('details.prv-enapp .prv-item');   // (plegado: por CSS, que cuenta también lo que no se ve)
       const nApagadas = await apagadas.filter({ has: p.locator('input[role="switch"]') }).count();
       const nEnApp = await enApp.count();
-      check(nApagadas === 12 && /12 cosas apagadas/.test(await prv.locator('summary.prv-cab').textContent()) && nEnApp === 25 && !(await enApp.locator('input[role="switch"]').count()),
-        `«Por revisar»: las 12 cosas apagadas (v0.260: con las siete de la constancia), cada una con su interruptor (${nApagadas}), y las 25 encendidas en la app, aparte y sin interruptor (${nEnApp})`);
+      // (3/12/2026) cuántas hay de cada, de la lista de la app: cada regla nueva que sale apagada o encendida las cambia
+      const { REVISAR: LISTA_REV } = await import('../web/src/logica/esencial-ajustes.js');
+      const { APAGADO: LISTA_APAG } = await import('../web/src/logica/esencial-respuestas.js');
+      const NA = LISTA_APAG.size, NE = LISTA_REV.filter((x) => !LISTA_APAG.has(x.clave)).length;
+      check(nApagadas === NA && new RegExp(`${NA} cosas apagadas`).test(await prv.locator('summary.prv-cab').textContent()) && nEnApp === NE && !(await enApp.locator('input[role="switch"]').count()),
+        `«Por revisar»: las ${NA} cosas apagadas, cada una con su interruptor (${nApagadas}), y las ${NE} encendidas en la app, aparte y sin interruptor (${nEnApp})`);
       const sigue = apagadas.filter({ hasText: 'El seguimiento de una molestia' });
       await sigue.locator('input[role="switch"]').check();
-      const encendida = await p.waitForFunction(() => /11 cosas apagadas/.test(document.querySelector('details.prv-caja > summary')?.textContent || ''), null, { timeout: 10000 }).then(() => true).catch(() => false);
+      const encendida = await p.waitForFunction((n) => new RegExp(`${n} cosas apagadas`).test(document.querySelector('details.prv-caja > summary')?.textContent || ''), NA - 1, { timeout: 10000 }).then(() => true).catch(() => false);
       const reg = prv.locator('[aria-labelledby="prv-reg-t"]');
       const conReg = await reg.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
-      check(encendida && conReg && /Encendiste El seguimiento de una molestia/.test(await reg.textContent()), 'al encender «El seguimiento de una molestia»: 11 apagadas y, en «Lo que has cambiado», «Encendiste El seguimiento de una molestia»');
+      check(encendida && conReg && /Encendiste El seguimiento de una molestia/.test(await reg.textContent()), `al encender «El seguimiento de una molestia»: ${NA - 1} apagadas y, en «Lo que has cambiado», «Encendiste El seguimiento de una molestia»`);
       if (conReg) {
         await reg.getByRole('button', { name: /Deshacer/ }).click();
-        const deshecho = await p.waitForFunction(() => /12 cosas apagadas/.test(document.querySelector('details.prv-caja > summary')?.textContent || ''), null, { timeout: 10000 }).then(() => true).catch(() => false);
+        const deshecho = await p.waitForFunction((n) => new RegExp(`${n} cosas apagadas`).test(document.querySelector('details.prv-caja > summary')?.textContent || ''), NA, { timeout: 10000 }).then(() => true).catch(() => false);
         check(deshecho && !(await sigue.locator('input[role="switch"]').isChecked()) && /Quitaste lo tuyo de El seguimiento de una molestia/.test(await reg.textContent()), '«Deshacer»: vuelve a estar apagada (y queda apuntado)');
       }
       // sus textos: escribe la nota del lunes de la semana 1 (encendida en la app: la verían todos) y vuelve a la de la app
@@ -1528,7 +1542,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       await modal().getByRole('button', { name: 'Ver mis ejercicios' }).click();
       const filas = p.locator('.vid-ejercicios .vid-fila');
       const conFilas = await filas.first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
-      check(conFilas && (await filas.count()) === 5 && /Va por tiempo: se cambia en cada sesión/.test(await p.locator('.vid-ejercicios').textContent()), 'he cambiado de gimnasio: los cinco ejercicios de su semana (la plancha, que va por tiempo, se cambia en la sesión)');
+      check(conFilas && (await filas.count()) === 7 && /Va por tiempo: se cambia en cada sesión/.test(await p.locator('.vid-ejercicios').textContent()), `he cambiado de gimnasio: los siete ejercicios de su semana (los cinco del día 1, y el press de hombros y el remo del día 2; la plancha, que va por tiempo, se cambia en la sesión): ${await filas.count()}`);
       if (conFilas) {
         const fila = filas.filter({ hasText: 'Peso muerto rumano' });
         await fila.getByRole('button', { name: 'Cambiar' }).click();

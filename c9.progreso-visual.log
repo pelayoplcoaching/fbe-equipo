@@ -1,0 +1,61 @@
+Las gráficas, con fechas de verdad
+  ✓ reconoce una serie con fechas (y no la que no lo es)
+  ✓ un parón de 4 semanas entre semanas seguidas es un hueco (del 21 sep al 19 oct)
+  ✓ semanas seguidas: ningún hueco
+  ✓ medidas cada 4 semanas: lo normal no es un hueco
+  ✓ con dos puntos no hay «lo normal»: ningún hueco
+  ✓ sin meta (o con la meta ya pasada), el eje acaba en el último punto
+  ✓ con la meta cerca, el eje llega hasta ella
+  ✓ con la meta muy lejos, como mucho la mitad del tramo que se ve
+  ✓ la previsión llega a la meta si cabe en el eje
+  ✓ si no cabe, hasta el final del eje con el valor que tocaría ese día
+  ✓ una meta con fecha pasada no se dibuja
+  ✓ las franjas de los bloques que caen en el eje (sin el cancelado ni el que aún no ha empezado)
+  ✓ cada una recortada al eje; sin fecha de fin, hasta el día antes del siguiente
+  ✓ con un solo bloque dentro, ninguna (no dice nada)
+
+La meta de un objetivo y el ritmo del peso
+  ✓ la meta del objetivo de ese ejercicio, con su previsión
+  ✓ un objetivo ya conseguido (o de otro ejercicio) no se dibuja
+  ✓ la meta de peso corporal
+  ✓ si la tendencia ya está en ella, no hay meta que dibujar
+  ✓ bajando hacia 61 kg va hacia la meta; subiendo, en contra
+  ✓ con el ritmo casi a cero, o sin objetivo de peso, neutro
+
+Tu cuerpo en cifras
+  ✓ cada medida con su último valor y su cambio desde la primera (y sin las que no tienen datos)
+  ✓ las etiquetas de un lado no se pisan (22, 48, 74 %)
+  ✓ ni se salen por abajo (37, 63, 89 %)
+  ✓ una sola etiqueta va a la altura de su medida
+
+Los check-ins en color y sus tendencias
+  ✓ el sueño por tramos
+  ✓ las escalas de 1 a 5
+  ✓ los pasos
+  ✓ las molestias (ninguna no se colorea)
+  ✓ las horas de sueño de cada tramo, para dibujarlas
+  ✓ la adherencia media de las comidas que contestó
+  ✓ en orden de semanas, aunque lleguen desordenados
+  ✓ los pasos suben; la motivación, de 3 a 5
+  ✓ con un solo check-in, ninguna tendencia
+
+La zona de la carga
+  ✓ de la mitad a vez y media de su media (los umbrales del aviso)
+  ✓ lo que se sale (y una semana sin carga no cuenta)
+
+Lo que subió cada récord (la vitrina)
+  ✓ el último récord de 1RM estimado, con lo que había antes
+  ✓ con una sola sesión no hay récord, ni subida
+
+En su sitio
+  ✓ progreso-visual.css, solo ASCII
+  ✓ sus colores tienen versión oscura (de serie y elegida)
+  ✓ sin colores sueltos: todo con tokens
+  ✓ nada entra o se apaga con opacity
+  ✓ las transiciones, solo sin «reducir movimiento»
+  ✓ la hoja se carga
+  ✓ la gráfica fantasma, el globo dorado y los tramos discontinuos
+  ✓ Progreso usa la figura de medidas, los aros del bloque, la semana en curso y las marcas en el 1RM
+  ✓ la ficha usa el índice, las tendencias, los check-ins en color y la zona de la carga
+
+46 comprobaciones correctas, 0 fallos

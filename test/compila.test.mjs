@@ -72,6 +72,62 @@ import { readFileSync } from 'node:fs';
 // la tarjeta del aniversario de ui/Celebracion.jsx, y por ella se cargaban al abrir el resto de «momentos y celebración» (las
 // reacciones, las pegatinas, los momentos, los hitos, «<Mes> en el equipo»): ahora van en ui/CelebracionEquipo.jsx, con la
 // pantalla Equipo, y sus estilos con su trozo. Estilos, igual: 929)
+// (comunidad, segunda tanda, migración 114: código a 1776 KB y 607 comprimido, a propósito. Lo de sus botones va con la pantalla
+// Equipo (datos/api-comunidad114.js, logica/comunidad114.js, ui/ComunidadTanda2.jsx), y también lo de la 114 que api.js solo usa con
+// Equipo abierto (lo destacado, las reacciones de los comentarios, comentar con una foto). En el arranque quedan: en datos/api.js, la
+// sonda (una sola para la 113 y la 114), las columnas nuevas del muro y de los comentarios, el muro de una sola publicación (la de un
+// enlace o un aviso), la barra de la subida de fotos y las cuentas de las encuestas anónimas (también en Perfil > Guardados); en
+// logica/comunidad.js, las encuestas anónimas y de varias; en ui/comunidad-local.js y en la app, apuntar la publicación de un enlace
+// (#equipo/<id>) al abrir; y las dos tablas nuevas de la copia. Unos 2,6 KB, 1,5 comprimidos. Estilos, igual: 929. Las reglas nuevas
+// van con su trozo y no devuelven al común reglas de otras pantallas: los iconos llevan su clase (ieq-*, con dos :not(#n): una regla
+// «.algo svg», o una clase que solo llega por un componente, choca con las de cualquier pantalla) y las caras se miden por su caja)
+// (protocolos FBE, migración 115: código a 1777 KB y 607 comprimido, a propósito. La pantalla, su catálogo, sus botones
+// (datos/api-protocolos.js), la tarjeta de Hoy y lo del coach van aparte; en el arranque quedan: la pestaña y si se ve
+// (logica/protocolos-ver.js, en la app), la tarjeta de Hoy pedida con perezoso, el aviso «Tus protocolos» en Ajustes →
+// Avisos, sus dos funciones de consulta en la lista de las que no vacían lo recordado, guardar las preferencias sin
+// «protocolos» en una base sin la 115 (ahora en un bucle, para los tres avisos nuevos) y sus datos en «Descargar mis
+// datos». Unos 0,9 KB, 0,1 comprimidos. Estilos, igual: 929; las reglas nuevas llevan :not(#n) y van con su trozo)
+// (protocolos, otras 20 + 100 mejoras y migración 117: código a 1778 KB y 608 comprimido, a propósito. Todo lo de la pantalla,
+// la tarjeta de Hoy, la ficha del coach y Revisar va en sus trozos; en el arranque quedan: la versión de la política con o sin
+// la 117 y sus dos funciones de consulta (datos/api.js), el enlace directo #protocolo/<id> (al abrir la app y con ella
+// abierta) y abrir dentro de la app ese enlace cuando llega por el chat. Unos 1,4 KB, 0,4 comprimidos. Estilos, igual: 929)
+// (FBE Equipo, cuestionario completo y «Entrenar con cabeza», migración 119: código a 1780 KB y 608 comprimido, a propósito.
+// Los pasos nuevos, la ficha del coach, las 14 fichas, sus imágenes y lo leído van en sus trozos (y la limpieza de lo nuevo
+// del cuestionario se carga al guardarlo); en el arranque quedan: la versión de la política con o sin la 119 y su consulta,
+// guardar el cuestionario y borrar lo de salud en una base sin la 119, el paso «Mide tu cintura» de los primeros pasos y la
+// tarjeta de Hoy por cargar. Unos 2 KB, menos de 0,1 comprimidos. Estilos, igual: 929)
+// (3/12/2026, capítulo de técnica: código a 1781 KB y 609 comprimido, a propósito: las seis figuras de ejercicio nuevas
+// —cuello, encogimientos y elevación de rodillas— van en la lista de las ilustraciones, que se espera al abrir (las de los
+// ejercicios salen en Hoy, la sesión y las guías), y la ficha lee dos campos más, los detalles y «Si te molesta». Lo que
+// hace con ellos, la ficha nueva de Aprende y el aviso, en sus trozos)
+// (y 1783 KB con la migración 120: la versión de la política con o sin la 120 y su sonda, «Tengo la tensión alta» en las
+// preguntas de salud y guardarlas en una base sin la 120. Estilos a 930: los botones de frase (.chip-frase) los usa ahora
+// también la corrección de vídeos y pasan a los comunes; comprimido, igual)
+// (y 1784 KB, 610 comprimido, el 3/12/2026, con el capítulo de descansos: el descanso según el tipo de ejercicio y el de
+// entre vueltas de una superserie van en la sesión y en los ajustes, que se abren al arrancar; las frases, la ficha 21 y
+// los avisos, fuera)
+// (y el 4/12/2026: en Semana, las dos líneas del reparto llevan su hueco guardado para que la pantalla no se mueva al
+// cargar; cabe en el mismo tope)
+// (y los estilos, 931 KB y 165 comprimido, el 4/12/2026, con el capítulo de distribución y frecuencia: no hay estilos
+// nuevos, pero unas diez reglas que iban con su pantalla (unos 900 bytes: la escalera de marcas, el radar, la revisión)
+// pasan a las comunes porque su código se reparte ahora en más trozos)
+// (y 1785 KB, el 4/12/2026, con el mismo capítulo: «Empezar por la sesión que se saltó» va en Hoy, que se abre al
+// arrancar, y tiene que pintarse a la primera para que la pantalla no se mueva; unos 800 bytes. Comprimido, igual)
+// (y 1786 KB, el 4/12/2026: con lo de Esfuerzo, Sobrecarga y Volumen ya publicado, lo de este capítulo queda 150 bytes por
+// encima de 1785. Comprimido, igual)
+// (y 1787 KB, 611 comprimido, el 4/12/2026, con el capítulo de periodización: «Dónde estás» («Semana 5 de 8 · Volumen ·
+// descarga en la semana 8») sustituye a la semana y el foco en la tarjeta de Hoy, que se pinta al abrir; unos 1.000 bytes.
+// Lo de carga, descansos y técnicas avanzadas va todo en sus trozos)
+// (y 1790 KB, 612 comprimido, y 933 de estilos, el 4/12/2026, con el capítulo de nutrición, cardio y suplementos: el
+// catálogo de suplementos crece (los niveles de cada uno y dos nuevos, unos 1.300 bytes) y lo usa la tarjeta de
+// suplementos de Hoy, que se pinta al abrir; los días de más cambian el objetivo de cada día en el resumen de nutrición
+// (unos 800) y el aviso de intervalos va con el cardio (unos 500). Los estilos, las fases del plan del año en la revisión)
+// (y 1791 KB, el 5/12/2026, con la belleza por capítulos: el mapa muscular sin rótulos para las fichas y el estado de cada
+// punto en la barra de tiempo del vídeo van en código que se carga al abrir, y el reparto de trozos cambia un poco al
+// cargar el mapa aparte; unos 300 bytes. Comprimido, igual)
+// (5/12/2026, tres rondas más de belleza por capítulos) Pelayo sube el tope de lo que se descarga al abrir «hasta 10 KB»
+// (comprimido) para que Hoy, la sesión, Nutrición y la tarjeta de suplementos lleven sus mejoras: 5 KB para el código
+// (612 → 617) y 5 KB para los estilos (165 → 170); sin comprimir, lo que eso da de sí (1791 → 1806 y 933 → 963).
 // (app de iPhone, rama app-ios: código a 611 comprimido: ui/nativo.js, lo que hace que la web sepa que va dentro de la app
 // y se porte como instalada, y el paso de la vibración a la nativa, tienen que estar desde el primer instante; lo demás
 // de la app de iPhone va en su trozo. Revisar al unirla a main)
@@ -81,9 +137,11 @@ import { readFileSync } from 'node:fs';
 // que programa los avisos van en sus trozos. Comprimido sigue en 611)
 // (rama app-ios con la main del 30/11/2026, la belleza de la comunidad: 1776 KB y 606 comprimido. Es lo de main, 1773 y 605,
 // más lo de la app de iPhone que tiene que estar al abrir; los 1793 y 611 de antes eran con la main de la 113, más pesada)
+// (10/12/2026, rama app-ios con la main de la v0.312: el tope de main, 1806 y 617, mas lo de la app de iPhone que tiene que
+// estar al abrir, que venian siendo 3 KB y 1 comprimido)
 const PRESUPUESTO = {
-  js: { crudo: 1776, gz: 606 },
-  css: { crudo: 929, gz: 164 },
+  js: { crudo: 1810, gz: 618 },
+  css: { crudo: 963, gz: 170 },
 };
 
 let ok = 0, fallos = 0;

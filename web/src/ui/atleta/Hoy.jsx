@@ -24,6 +24,7 @@ import { Bienvenida, PrimerosPasos, PrimeraSesion } from './Bienvenida.jsx';
 import { AvisoLogros } from '../Logros.jsx';
 import { AvisosCoach } from '../Avisos.jsx';
 import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
+import { dondeEstas } from '../../logica/donde-estas.js';
 import { NOMBRE_GRUPO, pauta, NOMBRE_FOCO, NOMBRE_INTENCION, NOMBRE_PRIORIDAD, NOMBRE_TIPO_SESION, etiquetasSuperserie, duracionEstimada, tendenciaPeso, ritmoPeso, estadoPeso, num, signo } from '../../logica/calculos.js';
 import { esPorSuCuenta, sinTuCoach, CORREO_CONTACTO, nombreBloque, NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
 import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord, FranjaSaludo } from '../Bienvenida.jsx';
@@ -33,6 +34,7 @@ import { sinMovimiento } from '../transiciones.js';
 import { LOBO } from '../marca-lobo.js';
 import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe } from '../../logica/fechas.js';
 import { queToca, diaPrevistoValido, cuandoDia } from '../../logica/plan.js';
+import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE_HOY } from '../../logica/saltada.js';
 import { PlanSemana } from './Plan.jsx';
 import { HabitosHoy } from './Habitos.jsx';
 import { TarjetaNotificaciones } from '../Notificaciones.jsx';
@@ -42,7 +44,7 @@ import { conCarrera } from '../../logica/carrera.js';
 import { tonoDia } from '../../logica/paleta.js';
 import { CarreraHoy, TuCarrera } from './Carrera.jsx';
 import { MenuHoy } from './MenuHoy.jsx';
-import { planVigente } from '../../logica/nutricion.js';
+import { planVigente, planParaPeso } from '../../logica/nutricion.js';
 import { ajuste } from '../ajustes.js';
 import { AvisoCobro } from './Cobro.jsx';
 import { TarjetaCuestionario } from './CuestionarioTarjeta.jsx';
@@ -84,6 +86,8 @@ const HeroEsencial = perezoso(() => import('./Esencial.jsx'), 'HeroEsencial', { 
 const BienvenidaInicioEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaInicioEsencial', { mientras: null });
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
 const HojaAvisosEsencial = perezoso(() => import('./Esencial.jsx'), 'HojaAvisosEsencial', { mientras: null });
+// (3/12/2026) «Entrenar con cabeza»: lo de esta semana (las 8 primeras) y, para quien ya estaba, el aviso de Aprende
+const ConceptosHoy = perezoso(() => import('../Conceptos.jsx'), 'ConceptosHoy', { mientras: null });
 // (v0.245) todo lo suyo de Hoy (sus tarjetas, en su orden), en una pieza: lo que se le añada no pesa al abrir la app
 const HoyEsencial = perezoso(() => import('./Esencial.jsx'), 'HoyEsencial', { mientras: null });
 
@@ -96,6 +100,10 @@ const ReglaPeso = perezoso(() => import('../Regla.jsx'), 'Regla', { mientras: nu
 const HojaBloque = perezoso(() => import('./TuBloque.jsx'), 'HojaBloque', { mientras: null });
 const OrdenarHoy = perezoso(() => import('./OrdenarHoy.jsx'), 'OrdenarHoy', { mientras: null });
 const HojaCuestionario = perezoso(() => import('./Cuestionario.jsx'), 'HojaCuestionario', { mientras: null });
+// (115) los protocolos FBE que tiene activados, para marcarlos (sin ninguno, nada)
+const TarjetaProtocolos = perezoso(() => import('../TarjetaProtocolos.jsx'), 'TarjetaProtocolos', { mientras: null });
+// (8/12/2026) los lunes, «Tu semana base» de la semana pasada en una línea (Movimiento y entrenamiento, en Protocolos)
+const LineaSemanaBase = perezoso(() => import('../SemanaBase.jsx'), 'LineaSemanaBase', { mientras: null });
 export const precargarHoy = [Hilo, HojaTarea, HojaBloque, OrdenarHoy, HojaCuestionario];
 
 // Minutos aproximados: cada serie ~40 s de trabajo más su descanso
@@ -154,6 +162,8 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       ayuda: ios ? 'En Safari, toca Compartir y luego «Añadir a pantalla de inicio».' : 'En Chrome, toca el menú ⋮ y luego «Instalar aplicación».' },
     // (FBE Esencial: antes de su lunes, la sesión no se empieza desde aquí)
     ...(entrena ? [{ id: 'sesion', texto: 'Haz tu primera sesión', hecho: hechos.datos.sesion, etiqueta: 'Empezar', accion: siguienteId && !(porSuCuenta && p?.bloque?.fecha_inicio > hoyISO()) ? () => abrirSesion(siguienteId) : null }] : []),
+    // (3/12/2026) si al rellenar el cuestionario no tenía cinta, le queda medirse la cintura
+    ...(salud && hechos.datos.sinCinta ? [{ id: 'cintura', texto: 'Mide tu cintura', hecho: false, etiqueta: 'Apuntar', accion: () => setVerCuestionario('medidas') }] : []),
     ...(salud ? [
       { id: 'peso', texto: 'Apunta tu peso', hecho: hechos.datos.peso, etiqueta: 'Apuntar', accion: () => { abrirPlegableHoy('peso'); const el = document.querySelector('.peso-hoy button'); el?.scrollIntoView({ block: 'center' }); el?.click(); } },
       { id: 'checkin', texto: 'Envía tu primer check-in', hecho: hechos.datos.checkin, etiqueta: 'Ir', accion: () => irA('checkin') },
@@ -185,6 +195,9 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   const nuevo = !atleta.fecha_alta || diasEntre(atleta.fecha_alta, hoyISO()) <= 30;
   // En el modo atleta del coach no hay bienvenida, primeros pasos, avisos, cuestionario ni respuestas: es él
   const verPasos = !propio && misPasos && nuevo && !pasosOcultos && misPasos.some((x) => !x.hecho);
+  // (análisis 8/12, 10) FBE Esencial antes de su lunes: la tarjeta «Empiezas el lunes» va lo primero; la bienvenida, debajo; y
+  // una sola lista de lo que le falta (la de «Hasta tu lunes»): sin «Primeros pasos», que repetía los avisos y los días
+  const esperaEsencial = porSuCuenta && !propio && atleta.estado !== 'baja' && !!p?.bloque?.fecha_inicio && p.bloque.fecha_inicio > hoyISO();
   const verBienvenida = !propio && hechos.datos && (!entrena || !hechos.datos.sesion) && !bienvenidaVista;
 
   return (
@@ -209,11 +222,13 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       {atleta.estado === 'baja' && (
         <div class="nota-coach"><Icono n="alerta" /><div>Tu cuenta está de baja: puedes ver tu historial y descargar tus datos desde Perfil, pero ya no se guarda nada nuevo. {porSuCuenta ? `Si quieres volver, escribe a ${CORREO_CONTACTO}.` : 'Si quieres volver, escribe a tu coach.'}</div></div>
       )}
-      {verPasos && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
-      {verPasos ? <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
-      {!propio && (verPasos || (!p && !cargando) || !entrena) && <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>}
+      {verPasos && !esperaEsencial && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
+      {verPasos && !esperaEsencial ? <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
+      {/* (análisis 8/12, 11) quien solo lleva nutrición los tiene debajo de su tarjeta grande (ContenidoNutricion), como quien entrena */}
+      {!propio && ((verPasos && !esperaEsencial) || (entrena && !p && !cargando)) && <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>}
       {!entrena ? (
         <ContenidoNutricion irA={irA} checkinSemana={checkinSemana} salud={salud} recargarConsentimientos={recargarConsentimientos}
+          deCoach={!propio && !verPasos ? <Reserva id="hoy-avisos"><AvisosCoach /></Reserva> : null}
           sinBienvenida={propio || !hechos.datos || verBienvenida}
           entre={(
             <>
@@ -221,6 +236,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
               {!propio && <Reserva id="hoy-mes"><TarjetaMes salud={salud} /></Reserva>}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
+              {!verPasos && !verBienvenida && <TarjetaProtocolos irA={irA} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
               {!verPasos && <TarjetaNotificaciones />}
@@ -230,11 +246,12 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
         <Contenido p={p} atleta={atleta} abrirSesion={abrirSesion} irA={irA} checkinSemana={checkinSemana} salud={salud} noLeidos={noLeidos} recargar={() => recargar(true)}
           sinBienvenida={propio || !hechos.datos || verBienvenida} alVerPrimera={verPrimera ? () => setVerPrimera(false) : null}
           esencial={porSuCuenta && !propio && atleta.estado !== 'baja' ? { cuestionario: cuestionario.datos, abrirCuestionario: (desde = null) => setVerCuestionario(desde || true) } : null}
+          trasHeroe={esperaEsencial && verPasos ? <BienvenidaEsencial bloque={p?.bloque} /> : null}
           tuDia={<>{!verPasos && atleta.estado !== 'baja' && <Reserva id="hoy-tu-dia"><TuDia p={p} salud={salud} checkinSemana={checkinSemana} abrirSesion={abrirSesion} irA={irA} abrirCuestionario={() => setVerCuestionario(true)} version={cuestionario.datos?.actualizado_en} recargarConsentimientos={recargarConsentimientos} /></Reserva>}</>}
           deCoach={(
             <>
               {noLeidos.some((c) => !api.esMensaje(c)) && <Respuestas noLeidos={noLeidos.filter((c) => !api.esMensaje(c))} programa={p} releer={releer} abrirSesion={abrirSesion} />}
-              {!verPasos && !propio && <AvisosCoach enTramo />}
+              {(!verPasos || esperaEsencial) && !propio && <AvisosCoach enTramo />}
             </>
           )}
           entre={(
@@ -250,7 +267,10 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
               {!verPasos && !propio && <TarjetaVida sesiones={p.actual ? (p.sesiones[p.actual.id] || []) : []} />}
 {/* (vista 258) «Tu día» ya no va aquí: sube, justo debajo de los diales (tuDia) */}
               {pendiente(cuestionario.datos) && !(verPasos && !hechos.datos?.cuestionario) && <TarjetaCuestionario cuestionario={cuestionario.datos} abrir={() => setVerCuestionario(true)} />}
+              {!propio && !porSuCuenta && !verBienvenida && atleta.estado !== 'baja' && <ConceptosHoy p={p} irA={irA} />}
               {!verPasos && !propio && !verBienvenida && <TarjetaSuplementos estado={suplementos} />}
+              {!verPasos && !verBienvenida && <TarjetaProtocolos irA={irA} />}
+              {!verPasos && !verBienvenida && !esperaEsencial && atleta.estado !== 'baja' && new Date(`${hoyISO()}T12:00:00Z`).getUTCDay() === 1 && <LineaSemanaBase irA={irA} salud={salud} />}
               {!verPasos && !propio && !verBienvenida && !porSuCuenta && <TarjetaObjetivos estado={objetivosTuyos} programa={p} salud={salud} />}
               {!verPasos && !propio && hechos.datos?.sesion && <TarjetaNotificaciones />}
             </>
@@ -261,12 +281,12 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
     {/* (alta, 11) quien va por su cuenta, su bienvenida propia: cómo funciona, hasta su lunes, los avisos e instalarla */}
     {verBienvenida && (porSuCuenta
       ? <BienvenidaInicioEsencial nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => setBienvenidaVista(true)} />
-      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} alTerminar={() => { setBienvenidaVista(true); if (pidePrimera()) setVerPrimera(true); }} />)}
+      : <Bienvenida nombre={(perfil?.nombre || atleta.nombre || '').split(' ')[0]} nutricion={!entrena} alTerminar={() => { setBienvenidaVista(true); if (pidePrimera()) setVerPrimera(true); }} />)}
     {verAvisos && <HojaAvisosEsencial alCerrar={() => { setVerAvisos(false); hechos.recargar(true); }} />}
     {verDias && <HojaTusDias p={p} cuestionario={cuestionario.datos} alCerrar={() => setVerDias(false)} alGuardar={() => { hechos.recargar(true); recargar(true); }} />}
     {verCuestionario && (
       <HojaCuestionario inicial={cuestionario.datos} salud={salud} darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }}
-        desde={verCuestionario === 'salud' ? 'salud' : null}
+        desde={['salud', 'medidas'].includes(verCuestionario) ? verCuestionario : null}
         alCerrar={() => setVerCuestionario(false)} alGuardar={() => { cuestionario.recargar(true); hechos.recargar(true); }} />
     )}
     <AvisoLogros salud={salud} irA={irA} pausado={!hechos.datos || verBienvenida} />
@@ -291,6 +311,8 @@ function FilaManana({ sesion, abrir }) {
 
 // «Tu día»: lo que toca hoy, en una lista corta. Tocar una fila lleva a esa parte de la pantalla (o abre la sesión).
 const ICONO_DIA = { sesion: 'hoy', habitos: 'llama', nutricion: 'nutricion', menu: 'receta', peso: 'bascula', checkin: 'checkin', cuestionario: 'pregunta' };
+// (análisis 8/12, 2) cada fila con su dibujo: la cámara (tarea de foto de progreso) no tiene ilustración y la foto sí
+const iconoFila = (x) => { const n = x.icono || ICONO_DIA[x.id] || 'hoy'; return n === 'camara' ? 'imagen' : n; };
 function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, version, recargarConsentimientos }) {
   const { api, atleta } = useApp();
   // v0.48: la tarea del coach abierta
@@ -403,7 +425,7 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
         {items.map((x) => (
           <li key={x.id} data-id={x.id}>
             <button class={`fila-dia ${x.estado}${Date.now() - (recien.current[x.id] || 0) < 1500 ? ' recien' : ''}`} data-tipo={x.accion === 'tarea' ? 'tarea' : x.id} onClick={() => ir(x)}>
-              <span class={`dia-marca${x.estado !== 'hecho' && hayImagen(imagenIcono(x.icono || ICONO_DIA[x.id] || 'hoy')) ? ' con-img' : ''}`} aria-hidden="true">{x.estado === 'hecho' ? <Icono n="hecho" /> : <><Icono n={x.icono || ICONO_DIA[x.id] || 'hoy'} /><CapaIcono n={x.icono || ICONO_DIA[x.id] || 'hoy'} /></>}</span>
+              <span class={`dia-marca${x.estado !== 'hecho' && hayImagen(imagenIcono(iconoFila(x))) ? ' con-img' : ''}`} aria-hidden="true">{x.estado === 'hecho' ? <Icono n="hecho" /> : <><Icono n={iconoFila(x)} /><CapaIcono n={iconoFila(x)} /></>}</span>
               <span class="pila-xs"><span class={x.estado === 'hecho' ? 'tachado' : ''}>{x.texto}</span><span class="mini terciario">{sinTuCoach(x.detalle, atleta)}</span></span>
               <span class="sr">{x.estado === 'hecho' ? 'hecho' : x.estado === 'toca' ? 'pendiente' : ''}</span>
               {x.estado === 'toca' && <span class="punto-dia" aria-hidden="true" />}
@@ -567,7 +589,7 @@ function AvisoInstalar() {
 }
 
 // Hoy de quien solo lleva la nutrición (v0.26): su menú de hoy, su nutrición, hábitos y peso
-function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos, entre = null, sinBienvenida = false }) {
+function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos, entre = null, sinBienvenida = false, deCoach = null }) {
   const { api, atleta, propio } = useApp();
   const checkinHecho = !!checkinSemana.datos?.checkin;
   // (diseño, tanda 14) la bienvenida del día también para quien solo lleva nutrición: su menú de hoy, las comidas hechas
@@ -585,7 +607,8 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   return (
     <>
       {verDia && <BienvenidaDia nombre={atleta.nombre} atletaId={atleta.id} datos={{ estado: 'nutricion' }} paraPanel={panelDia} ajustarAnimo={(t) => sinTuCoach(t, atleta)} alCerrar={cerrarDia} marca={esPorSuCuenta(atleta) ? 'FBE Esencial' : 'FBE Equipo'} />}
-      <Reserva id="hoy-menu"><MenuHoy irA={irA} salud={salud} darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }} /></Reserva>
+      <Reserva id="hoy-menu"><MenuHoy irA={irA} salud={salud} heroe darConsentimiento={async () => { await api.darConsentimientos(['datos_salud']); recargarConsentimientos?.(); }} /></Reserva>
+      {deCoach}
       {/* (YouTube) un directo de tu coach: desde el día antes y, a su hora, para verlo aquí (en FBE Esencial, solo con «El directo de dudas» encendido: lo pone HoyEsencial) */}
       {!propio && !esPorSuCuenta(atleta) && <DirectoHoy />}
       {entre}
@@ -602,7 +625,7 @@ function ContenidoNutricion({ irA, checkinSemana, salud, recargarConsentimientos
   );
 }
 
-function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos, recargar, entre, tuDia = null, deCoach = null, sinBienvenida = false, esencial = null, alVerPrimera = null }) {
+function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos, recargar, entre, tuDia = null, deCoach = null, sinBienvenida = false, esencial = null, alVerPrimera = null, trasHeroe = null }) {
   const { api, propio, cola } = useApp();
   const constancia = useCarga(() => api.constancia(atleta.id).catch(() => null), [atleta.id, p], { recuerdo: `constancia:${atleta.id}` });
   // v0.68: la bienvenida del día (la primera vez que abre la app hoy; nunca con una sesión a medias ni en el modo atleta del coach)
@@ -646,6 +669,8 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   // (diseño, tanda 20) La semana completa se celebra una vez: confeti la primera vez que Hoy la enseña (y la tarjeta
   // lo recuerda, por atleta y semana), no cada vez que se vuelve. Con «reducir movimiento», el confeti no sale.
   const [semanaCelebrada, setSemanaCelebrada] = usePreferencia('fbe-semana-celebrada', null);
+  // (capítulo de distribución, punto 6) «Empezar por la que se saltó», contestada esta semana
+  const [saltadaVista, setSaltadaVista] = usePreferencia('fbe-saltada-vista', null);
   // (diseño, tanda 47) se vuelve del resumen de la sesión recién terminada («Volver a hoy»): la tarjeta lo celebra una vez
   const recienHecha = useRef(null);
   // (vista 285) con el móvil inclinado (si se puede: inclinacion.js), el cielo y la escena se mueven distinto
@@ -676,6 +701,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       <>
         {esencial ? <HeroEsencial p={p} cuestionario={esencial.cuestionario} abrirCuestionario={esencial.abrirCuestionario} recargarPrograma={recargar} irA={irA} />
           : <HeroEspera bloque={p.bloque} notion={urlSegura(atleta.notion_url)} irA={irA} propio={propio} />}
+        {trasHeroe}
         {/* (vista 258) como con semana: «Tu día» y, debajo, lo de tu coach (sus respuestas, sus avisos y su directo) */}
         {tuDia}
         <Reserva id="hoy-de-coach">
@@ -695,6 +721,15 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
   const enSemana = !!semana.fecha_inicio && semana.fecha_inicio <= hoy && hoy <= sumarDias(semana.fecha_inicio, 6);
   const descanso = e.tipo === 'descanso';
   const previsto = siguiente && diaPrevistoValido(siguiente, semana);
+  // (capítulo de distribución, punto 6) la sesión que se quedó sin hacer la semana pasada: se propone empezar por ella
+  // (una vez por semana; si acepta, se le pone hoy como día previsto y el plan de siempre hace el resto)
+  const saltada = e.tipo === 'entreno' && enSemana && !propio && saltadaVista !== semana.id
+    ? sesionSaltada({ semanas: p.semanas || [], sesiones: p.sesiones || {}, actual: semana, hoy, microciclos: !!dias, cuenta: (s) => !esCarrera(s) }) : null;
+  const empezarPorSaltada = async () => {
+    for (const c of cambiosSaltada(saltada, semana, hoy)) await cola.enviar({ tipo: 'sesion', datos: { id: c.id, cambios: { dia_previsto: c.dia_previsto } }, atletaId: atleta.id });
+    setSaltadaVista(semana.id);
+    recargar();
+  };
   const hechas = sesiones.filter((s) => s.completada).length;
   const cardioCal = carril ? null : cardioDelCalendario(p, hoy);
   const proximaCarrera = carreras.find((x) => !x.sesion.completada && x.sesion.dia_previsto === hoy) || carreras.find((x) => !x.sesion.completada && (!x.sesion.dia_previsto || x.sesion.dia_previsto >= hoy)) || null;
@@ -854,8 +889,12 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
         <div class="titular">
           <div class="contexto">
             <span>Bloque {p.bloque.numero}: {nombreBloque(p.bloque.nombre)}</span>
-            <span>Semana {semana.numero}</span>
-            {semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}
+            {/* (4/12/2026, capítulo de periodización, punto 3) «Dónde estás»: la semana de cuántas, el foco y cuándo llega la descarga */}
+            {(() => { const d = dondeEstas({ semana, semanas: p.semanas, bloque: dias ? null : p.bloque, esencial: esPorSuCuenta(atleta), primeras: p.bloque.nombre === NOMBRE_PRIMERAS_4 });
+              // (5/12/2026, belleza 13.1, 13.3 y 13.4) y la tira de sus semanas: las pasadas, la de ahora y, en verde, la de descarga
+              const m = d && /^Semana (\d+) de (\d+)/.exec(d), n = m ? Number(m[1]) : 0, t = m ? Number(m[2]) : 0;
+              const tira = t >= 2 && t <= 16 ? <i class="fbA13-tira" aria-hidden="true">{Array.from({ length: t }, (_, i) => <b key={i} data-e={i + 1 < n ? 'h' : i + 1 === n ? 'a' : undefined} data-d={(p.semanas || []).some((w) => Number(w.numero) === i + 1 && w.foco === 'descarga') ? '' : undefined} />)}</i> : null;
+              return d ? <><span data-donde-estas="">{d}</span>{tira}</> : <><span>Semana {semana.numero}</span>{semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}</>; })()}
           </div>
           {/* (054) el objetivo del bloque, a la vista cada día */}
           {p.bloque.objetivo && <p class="hero-objetivo"><Icono n="bandera" /> {p.bloque.objetivo}</p>}
@@ -872,6 +911,16 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
           {/* (belleza A16) un nombre de sesión largo se estrecha un punto (la Archivo tiene eje de anchura) antes de partirse */}
           <h2 class={e.tipo === 'entreno' && siguiente ? (siguiente.nombre.length > 20 ? 'amb-h2-estrecho amb-h2-largo' : siguiente.nombre.length > 12 ? 'amb-h2-estrecho' : undefined) : undefined}>{e.tipo === 'descanso' ? 'Hoy descansas' : e.tipo === 'hecha' ? '¡Sesión hecha!' : e.tipo === 'semana' ? (dias && natural && !natural.completa ? '¡Todo hecho!' : '¡Semana completa!') : siguiente ? siguiente.nombre : 'Semana completada'}</h2>
           {e.tipo === 'entreno' && !toca.hoy && previsto && <p class="peq secundario">{previsto > hoy ? `Prevista para ${cuandoDia(previsto, hoy)}.` : `La tenías prevista ${cuandoDia(previsto, hoy)}.`}</p>}
+          {saltada && (
+            <div class="pila-xs" data-saltada="">
+              {/* (5/12/2026, belleza 9.6 y 9.7) con el calendario, y «Empezar por ella» como el botón principal */}
+              <p class="peq secundario fbA9-salt"><Icono n="calendario" width="16" height="16" /><span>{textoSaltada(saltada)}</span></p>
+              <div class="hero-acciones">
+                <button type="button" class="btn btn-peq btn-sobre-hero fbA9-prim" onClick={empezarPorSaltada}>{BOTON_SALTADA}</button>
+                <button type="button" class="btn btn-peq btn-sobre-hero" onClick={() => setSaltadaVista(semana.id)}>{BOTON_LA_DE_HOY}</button>
+              </div>
+            </div>
+          )}
           {e.tipo === 'semana' && !dias && <p class="peq secundario">Has hecho las {hechas} sesiones de esta semana.</p>}
           {e.tipo === 'semana' && dias && (
             <p class="peq secundario">
@@ -900,7 +949,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
                 {det.cargando && !det.datos && !cardioValido(siguiente.cardio) && <span aria-hidden="true">&nbsp;</span>}
                 {cardioValido(siguiente.cardio) && <span><b>{textoCardio(siguiente.cardio)}</b></span>}
                 {ejercicios.length > 0 && <><span><Icono n="hoy" /><span><b>{ejercicios.length}</b> ejercicios</span></span><span><Icono n="reloj" /><span>unos <b>{duracionEstimada(ejercicios)}</b> min</span></span></>}
-                {empezada && <span><b>{ejercicios.reduce((n, x) => n + x.hechas.length, 0)}</b> series ya hechas</span>}
+                {empezada && <span><Icono n="hecho" /><span><b>{ejercicios.reduce((n, x) => n + x.hechas.length, 0)}</b> series ya hechas</span></span>}
               </div>
             )}
             <div class="hero-acciones">
@@ -1141,11 +1190,11 @@ function SemanaPasada({ salud }) {
 
 // Peso de hoy en un toque y la tendencia de las últimas semanas
 function PesoHoy({ irA }) {
-  const { api, atleta, aviso } = useApp();
+  const { api, backend, atleta, aviso } = useApp();
   const apuntar = useApuntar();
   const pesos = useCarga(() => api.pesos(atleta.id, 60).catch(() => []), [atleta.id], { recuerdo: `pesos-hoy:${atleta.id}` });
   const nutri = conNutricion(atleta);
-  const planes = useCarga(() => (nutri ? api.planesNutricion(atleta.id).catch(() => []) : Promise.resolve([])), [atleta.id, nutri], { recuerdo: `planes-hoy:${atleta.id}:${nutri}` });
+  const planes = useCarga(() => (nutri ? api.planesNutricion(atleta.id).then((ps) => import('../../datos/api-pausa.js').then((m) => m.planesConPausa(backend, atleta.id, ps, hoyISO())).catch(() => ps)).catch(() => []) : Promise.resolve([])), [atleta.id, nutri], { recuerdo: `planes-hoy:${atleta.id}:${nutri}` });
   const [abierto, setAbierto] = useState(false);
   // La cifra, solo para quien la quiere ver (Ajustes): de serie, cómo va respecto a su objetivo, sin números
   const conCifra = !!ajuste('pesoCifra');
@@ -1154,7 +1203,8 @@ function PesoHoy({ irA }) {
   const hoy = hoyISO();
   const deHoy = ult?.fecha === hoy ? ult : null;
   const ritmo = ritmoPeso(serie);
-  const e = estadoPeso(ritmo, planVigente(planes.datos || [], hoy), ult ? diasEntre(ult.fecha, hoy) : 0);
+  // (9/12/2026, pausa de dieta) en la pausa se busca mantener: la tendencia se lee contra eso
+  const e = estadoPeso(ritmo, planParaPeso(planVigente(planes.datos || [], hoy)), ult ? diasEntre(ult.fecha, hoy) : 0);
   return (
     <section class="seccion">
       <div class="seccion-cab"><h2>Tu peso</h2>{serie.length > 1 && <button class="btn-texto" onClick={() => { pedirSubProgreso('cuerpo'); irA('progreso'); }}>Ver la gráfica</button>}</div>
@@ -1302,7 +1352,7 @@ function ResumenSemana({ hechas, total, racha, abrirRacha = null, objetivo = nul
   return (
     <div class="semana-resumen sin-anillo">
       <div class="pila-xs">
-        <strong>{quedan ? `Te ${quedan === 1 ? 'queda 1 sesión' : `quedan ${quedan} sesiones`}` : 'Semana completa'}</strong>
+        <strong>{quedan ? `Te ${quedan === 1 ? 'queda 1 sesión' : `quedan ${quedan} sesiones`}` : 'Semana completa'}{/* (belleza 9.9) un punto por sesión de la semana: llenos, las hechas */}{total > 0 && total <= 7 && <span class="fbA9-puntos" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} data-h={i < hechas ? '' : undefined} />)}</span>}</strong>
         {/* (pulido 2.3) la racha llega después (con la constancia): su línea ya tiene sitio */}
         <Reserva id="hoy-racha" liso cargando={cargando}>
         {racha > 0 ? (

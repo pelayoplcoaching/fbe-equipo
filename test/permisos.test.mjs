@@ -1797,8 +1797,9 @@ console.log('\nLa comunidad del equipo (migración 027)');
   const [cAna] = await q(`insert into comunidad_comentarios (post_id, texto, autor_id) values ($1, '¡Bien hecho!', $2) returning *`, [pLuis.id, luis]);
   check(cAna.autor_id === ana && cAna.atleta_id === aAna.id, 'comenta a su nombre');
   let nl = await notis(`usuario_id = $1 and tipo = 'comunidad'`, [luis]);
-  check(nl.length === 1 && nl[0].titulo === 'Ana L. ha reaccionado a tu publicación' && nl[0].url === '#equipo' && !nl[0].cuerpo.includes('Bien hecho'),
-    'a Luis le llega una sola por su publicación (reacción y comentario en la misma hora), sin el texto');
+  // (114) el aviso lleva a su publicación (#equipo/<publicación>)
+  check(nl.length === 1 && nl[0].titulo === 'Ana L. ha reaccionado a tu publicación' && nl[0].url === `#equipo/${pLuis.id}` && !nl[0].cuerpo.includes('Bien hecho'),
+    'a Luis le llega una sola por su publicación (reacción y comentario en la misma hora), sin el texto, y lleva a ella');
   await como(luis);
   await q(`select comunidad_reaccionar($1, 'fuerza')`, [pLuis.id]);
   check((await notis(`usuario_id = $1 and tipo = 'comunidad'`, [luis])).length === 1, 'lo suyo en lo suyo no le avisa');
@@ -1930,8 +1931,8 @@ console.log('\nLa comunidad del equipo (migración 027)');
   // Avisos del coach a todos (con sus preferencias)
   const [aviso2] = await q(`insert into comunidad_posts (tipo, texto) values ('aviso', 'Mañana no hay sesión en el gimnasio') returning id`);
   nl = await notis(`clave = $1`, ['comunidad_aviso:' + aviso2.id]);
-  check(nl.some((x) => x.usuario_id === luis) && !nl.some((x) => x.usuario_id === pelayo) && nl.every((x) => x.titulo === 'Pelayo ha publicado un aviso en el equipo' && x.url === '#equipo' && !x.cuerpo.includes('gimnasio')),
-    'un aviso del coach llega a los miembros (no a él), sin su texto');
+  check(nl.some((x) => x.usuario_id === luis) && !nl.some((x) => x.usuario_id === pelayo) && nl.every((x) => x.titulo === 'Pelayo ha publicado un aviso en el equipo' && x.url === `#equipo/${aviso2.id}` && !x.cuerpo.includes('gimnasio')),
+    'un aviso del coach llega a los miembros (no a él), sin su texto, y lleva a él');
   await su();
   await q(`update preferencias_notificaciones set desactivados = '{comunidad}' where usuario_id = $1`, [luis]);
   await como(pelayo, 'aal2');
@@ -5977,7 +5978,7 @@ console.log('\nLa comunidad, tercera tanda: temas, preguntas al coach, varias fo
   const [aCoachP] = await q(`insert into comunidad_posts (tipo, texto, tema) values ('aviso', 'Pregunta 043', 'pregunta') returning id, tema`);
   check(aCoach.tema === 'avisos' && aCoachT.tema === 'tecnica' && aCoachP.tema === 'avisos', 'el aviso del coach, «Avisos» de entrada (o técnica, logros o charla; una pregunta, no)');
   await su();
-  check(await n(`select count(*)::int n from notificaciones where usuario_id = $1 and titulo = 'Ana L. te ha hecho una pregunta en el equipo' and url = '#equipo' and clave = $2`, [pelayo, `comunidad:${pPreg.id}:pregunta`]) === 1
+  check(await n(`select count(*)::int n from notificaciones where usuario_id = $1 and titulo = 'Ana L. te ha hecho una pregunta en el equipo' and url = $3 and clave = $2`, [pelayo, `comunidad:${pPreg.id}:pregunta`, `#equipo/${pPreg.id}`]) === 1
     && await n(`select count(*)::int n from notificaciones where clave like '%:pregunta'`) === 1, 'al coach le llega «Ana L. te ha hecho una pregunta en el equipo» (sin el texto; solo por la pregunta)');
   check(await n(`select count(*)::int n from comunidad_posts where tema is null and tipo <> 'entreno'`) === 0, 'las publicaciones de antes de la 043 quedan con su tema');
 

@@ -12,6 +12,8 @@ import { nombreBloque } from '../logica/esencial.js';
 import { perezoso } from './perezoso.jsx';
 
 const FrenteBloques = perezoso(() => import('./InformeFrente.jsx'), 'FrenteBloques', { mientras: null });
+// (capítulo de periodización, punto 16) lo que añade el cierre de un bloque, para el coach (en su trozo: no viaja al abrir)
+const CierreBloque = perezoso(() => import('./coach/CierreBloque.jsx'), 'CierreBloque', { mientras: null });
 
 // Informe de un bloque: lo que se hizo de lo pautado, cómo subió la fuerza estimada de los ejercicios
 // principales, semana a semana, músculos, récords y (con consentimiento) el peso. Lo ven el atleta y el coach.
@@ -99,7 +101,7 @@ function Semanas({ semanas }) {
   );
 }
 
-export function InformeBloque({ informe: r, salud = false, coach = false, alCerrar }) {
+export function InformeBloque({ informe: r, salud = false, coach = false, atletaId = null, alCerrar }) {
   const sinCoach = useSinCoach();
   const [compartir, setCompartir] = useState(false);
   const c = r.cumplimiento;
@@ -154,6 +156,10 @@ export function InformeBloque({ informe: r, salud = false, coach = false, alCerr
             <p class="mini terciario">1RM estimado con la mejor serie de cada semana{r.principales.some((p) => !p.conEsfuerzo) ? '; donde no se apuntó el RPE, se supone al fallo y solo sirve para comparar ese ejercicio consigo mismo' : ''}.</p>
           </section>
         )}
+
+        {/* (capítulo de periodización, punto 16) al acabar, para el coach: sus obligatorios de la primera semana a la
+            última y, con plan del año, qué fase toca */}
+        {coach && r.terminado && <CierreBloque r={r} atletaId={atletaId} />}
 
         <section class="pila-s">
           <h3>Semana a semana</h3>

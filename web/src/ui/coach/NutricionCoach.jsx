@@ -6,6 +6,8 @@ import { TarjetaPlan, GraficaIngesta, GraficaProteina, textoPlan, textoRitmoCort
 import { MODOS_NUTRICION, FASES_NUTRICION, NIVELES_ACTIVIDAD, fmtKcal, kcalDeMacros, planInicial, proteinaPorKg, textoRitmo } from '../../logica/nutricion.js';
 import { hoyISO, lunesDe, sumarDias, fmtConDia } from '../../logica/fechas.js';
 import { num, signo } from '../../logica/calculos.js';
+import { perezoso } from '../perezoso.jsx';
+const DiasDeMasCoach = perezoso(() => import('../atleta/EsencialDiasMas.jsx'), 'DiasDeMasCoach', { mientras: null });
 
 const RITMOS = {
   perder: [[-0.25, '−0,25'], [-0.5, '−0,5'], [-0.75, '−0,75'], [-1, '−1']],
@@ -53,6 +55,8 @@ export function NutricionCoach({ atleta }) {
         <TarjetaPlan plan={plan} siguiente={r.siguiente} diasEntreno={r.diasEntreno}
           acciones={<button class="btn btn-peq" onClick={() => abrir()}><Icono n="editar" /> Cambiar</button>} />
       )}
+      {/* (4/12/2026, capítulo de nutrición, punto 5) los días de más, con el mismo cálculo que en FBE Esencial */}
+      {plan && <DiasDeMasCoach atleta={atleta} r={r} alCambiar={() => res.recargar(true)} />}
 
       {/* v0.50: su día de hoy, como lo ve él: la barra de kcal y los anillos de macros */}
       {plan && conCifras && r.objetivoHoy && (

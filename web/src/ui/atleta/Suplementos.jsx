@@ -4,13 +4,16 @@
 import { useState } from 'preact/hooks';
 import { esPorSuCuenta } from '../../logica/esencial.js';
 import { useApp, useCarga, Hoja, Icono, IcoIos, useUnaVez } from '../comunes.jsx';
-import { suplementosDeHoy, detalleSuplemento, porAnadir, constanciaSuplemento, MOMENTOS, MAX_SUPLEMENTOS, MAX_NOMBRE, MAX_DOSIS, HORA_MIN, HORA_MAX, horaValida } from '../../logica/suplementos.js';
+import { suplementosDeHoy, detalleSuplemento, porAnadir, porNiveles, constanciaSuplemento, MOMENTOS, MAX_SUPLEMENTOS, MAX_NOMBRE, MAX_DOSIS, HORA_MIN, HORA_MAX, horaValida } from '../../logica/suplementos.js';
 import { fechaMadrid } from '../../logica/fechas.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenSuplemento } from '../../logica/imagenes.js';
 
 // (imágenes, tanda 11) el dibujo del suplemento, si es de la lista de FBE
-const Dibujo = ({ s }) => (hayImagen(imagenSuplemento(s)) ? <Imagen id={imagenSuplemento(s)} clase="supl-img" tamanos="40px" /> : null);
+// (5/12/2026, belleza ronda B) el que no tiene dibujo (los de texto libre y alguno de la lista), con su inicial en una
+// ficha del mismo tamaño: todas las filas quedan alineadas
+export const Dibujo = ({ s }) => (hayImagen(imagenSuplemento(s)) ? <Imagen id={imagenSuplemento(s)} clase="supl-img" tamanos="40px" />
+  : <span class="supl-img fbB14-sin" aria-hidden="true">{String(s?.nombre || '').trim().charAt(0).toUpperCase()}</span>);
 
 // Sus suplementos y lo que ha marcado (null sin la 077 o en el modo atleta del coach: no se ofrece nada)
 export function useSuplementos() {
@@ -49,7 +52,7 @@ export function TarjetaSuplementos({ estado }) {
               </li>
             ))}
           </ul>
-          <button class="btn-texto peq" style="justify-self:start" onClick={() => setAbierta(true)}>Añadir, quitar o poner un aviso</button>
+          <button class="btn-texto peq fbA14-mas" style="justify-self:start" onClick={() => setAbierta(true)}><Icono n="editar" width="16" height="16" />Añadir, quitar o poner un aviso</button>
         </section>
       )}
       {abierta && <HojaSuplementos estado={estado} alCerrar={() => setAbierta(false)} />}
@@ -118,10 +121,12 @@ export function HojaSuplementos({ estado, alCerrar }) {
                 <li key={s.id} class="panel-pad pila-s">
                   <div class="separa">
                     <span class="fila supl-con-img"><Dibujo s={s} /><span class="pila-xs"><strong>{s.nombre}</strong>
-                      <span class="mini secundario">{[detalleSuplemento(s), s.origen === 'coach' ? (esPorSuCuenta(atleta) ? 'Te lo ha puesto Pelayo' : 'Te lo ha pautado tu coach') : null].filter(Boolean).join('. ')}</span>
+                      {/* (5/12/2026, belleza 14.5) quién lo ha puesto, como chip (mismo texto) */}
+                      {detalleSuplemento(s) && <span class="mini secundario">{detalleSuplemento(s)}</span>}
+                      {s.origen === 'coach' && <span class="chip fbA14-de"><Icono n="hecho" />{esPorSuCuenta(atleta) ? 'Te lo ha puesto Pelayo' : 'Te lo ha pautado tu coach'}</span>}
                       {c.de > 0 && <span class="mini terciario num">{c.tomados} de {c.de} días{c.racha > 1 ? `, ${c.racha} seguidos` : ''}</span>}</span></span>
                     {s.origen === 'atleta' && (
-                      <span class="fila">
+                      <span class="fila fbA14-acc">
                         <button class="btn btn-icono plano" aria-label={`Cambiar ${s.nombre}`} onClick={() => { setError(null); setF({ id: s.id, clave: s.clave, nombre: s.nombre, dosis: s.dosis || '', momento: s.momento }); }}><Icono n="editar" /></button>
                         <button class="btn btn-icono plano" aria-label={`Quitar ${s.nombre}`} disabled={ocupado} onClick={() => hacer(() => api.quitarSuplemento(s.id), 'Quitado de tu lista')}><Icono n="basura" /></button>
                       </span>
@@ -143,14 +148,21 @@ export function HojaSuplementos({ estado, alCerrar }) {
         {lleno ? <p class="peq secundario">Tienes {MAX_SUPLEMENTOS}, el máximo: quita alguno para añadir otro.</p> : (
           <div class="pila-s">
             <span class="etq" id="su-lista">Añadir de la lista de FBE</span>
-            <div class="opciones opciones-suplemento" role="group" aria-labelledby="su-lista">
-              {porAnadir(activos).map((x) => (
-                <button type="button" key={x.clave} disabled={ocupado} onClick={() => hacer(() => api.guardarSuplemento(null, x), `${x.nombre}, en tu lista`)}>
-                  <Dibujo s={x} />
-                  <span class="pila-xs"><span>{x.nombre}</span><span class="mini secundario">{x.dosis}</span></span>
-                </button>
-              ))}
-            </div>
+            {/* (capítulo de nutrición, punto 3) por niveles, cada uno con su línea de para qué sirve y cuándo no hace falta */}
+            {porNiveles(porAnadir(activos)).map(([n, rotulo, xs]) => (
+              <div key={n || 'resto'} class="pila-xs fbA14-niv" data-supl-nivel={n || ''}>
+                {/* (5/12/2026, belleza 14.2) en el móvil, una tarjeta por fila: el texto a todo el ancho (antes, en una columna estrecha) */}
+                {rotulo && <span class="peq" id={`su-nivel-${n}`}><strong>{rotulo}</strong></span>}
+                <div class="opciones opciones-suplemento fb14-supl" role="group" aria-labelledby={rotulo ? `su-nivel-${n}` : 'su-lista'}>
+                  {xs.map((x) => (
+                    <button type="button" key={x.clave} disabled={ocupado} onClick={() => hacer(() => api.guardarSuplemento(null, x), `${x.nombre}, en tu lista`)}>
+                      <Dibujo s={x} />
+                      <span class="pila-xs"><span>{x.nombre}</span><span class="mini secundario">{x.nota || x.dosis}</span></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
             <button class="btn btn-peq" style="justify-self:start" onClick={() => { setError(null); setF({ ...NUEVO }); }}><Icono n="mas" /> Añadir otro</button>
             <p class="mini terciario">{esPorSuCuenta(atleta) ? 'Las dosis son las habituales en adultos sanos: ante la duda, consúltalo con tu médico o tu farmacéutico.' : 'Las dosis son las habituales en adultos sanos: tu coach te dirá la tuya.'} Solo suplementos, no medicación.</p>
           </div>

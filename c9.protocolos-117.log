@@ -1,0 +1,44 @@
+La migración
+  ✓ la base tiene la 117
+  ✓ la app puede saber que está la 117
+
+(36) Pausarlo
+  ✓ Ana lo pausa una semana: desde hoy hasta dentro de 7 días
+  ✓ como mucho, 60 días
+  ✓ solo uno que tenga activado
+  ✓ y lo ve en lo suyo (sin días elegidos: todos)
+  ✓ reanudarlo el mismo día borra la pausa
+
+(37) Qué días le llega
+  ✓ solo entre semana (ordenados y sin repetir)
+  ✓ un día que no existe, no
+  ✓ los siete es lo mismo que todos
+
+El recordatorio
+  ✓ un lunes, a su hora, llega
+  ✓ un sábado (no lo eligió), no
+  ✓ durante la pausa no llega; al acabar, otra vez
+
+(38) La nota al marcarlo
+  ✓ la nota se guarda limpia
+  ✓ solo en un día marcado
+  ✓ solo lo de la última semana
+  ✓ como mucho 280 letras
+  ✓ el coach la ve en la ficha de Ana
+  ✓ vacía, se borra
+  ✓ Beto no toca la de Ana
+
+(39, 40) El equipo, para el coach
+  ✓ los dos con sus protocolos activados y lo marcado de las 5 últimas semanas
+  ✓ sin las notas (esas, en la ficha de cada uno)
+  ✓ los que están de baja, no
+  ✓ un atleta no puede verlo
+
+Quitarlo
+  ✓ al quitarlo y volver a activarlo, empieza sin pausa ni días
+
+Repetir la migración
+  ✓ se puede repetir sin perder nada
+  ✓ la copia completa del coach lleva las columnas nuevas
+
+27 correctas, 0 fallidas

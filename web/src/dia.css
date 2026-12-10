@@ -18,7 +18,7 @@
 .kd-manana-arte:not(#n):not(#n):not(#n) .tenue { stroke: var(--neutro-500); }
 .kd-manana-arte:not(#n):not(#n):not(#n) .relleno-punto.tenue { fill: var(--neutro-500); stroke: none; }
 .kd-manana-t:not(#n):not(#n):not(#n) { position: relative; flex: 1; min-width: 0; display: grid; gap: var(--esp-2); }
-.kd-manana-e:not(#n):not(#n):not(#n) { font-size: var(--letra-12); font-weight: 650; color: var(--marca-300); }
+.kd-manana-e:not(#n):not(#n):not(#n) { font-size: var(--letra-12); font-weight: 600; color: var(--marca-300); }
 .kd-manana-t:not(#n):not(#n):not(#n) strong { font-size: var(--letra-16); font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kd-manana:not(#n):not(#n):not(#n) > svg:last-child { position: relative; flex: none; width: var(--ico-18); height: var(--ico-18); opacity: .7; }
 @media (forced-colors: active) { .kd-manana:not(#n):not(#n):not(#n) { border: var(--filo-fino) solid CanvasText; } .kd-manana-arte:not(#n):not(#n):not(#n) { display: none; } }
@@ -47,7 +47,7 @@
 .kd-tomas:not(#n):not(#n):not(#n) li { display: flex; align-items: baseline; gap: var(--esp-6); min-width: 0; counter-increment: kd-toma; color: var(--tinta-2); }
 .kd-tomas:not(#n):not(#n):not(#n) li::before { content: counter(kd-toma); flex: none; width: var(--ico-16); height: var(--ico-16); border-radius: 50%; background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-10); font-weight: 700; line-height: var(--ico-16); text-align: center; align-self: center; }
 .kd-tomas:not(#n):not(#n):not(#n) li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kd-tomas:not(#n):not(#n):not(#n) li b { flex: none; color: var(--tinta); font-weight: 650; }
+.kd-tomas:not(#n):not(#n):not(#n) li b { flex: none; color: var(--tinta); font-weight: 600; }
 @media (forced-colors: active) { .kd-corte:not(#n):not(#n):not(#n) { background: Canvas; } }
 
 /* (585, v0.303) El hueco sin comida: un plato vacio dibujado junto a "Nada todavia" */

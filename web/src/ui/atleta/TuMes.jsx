@@ -27,7 +27,7 @@ export function TarjetaMes({ salud }) {
   const res = r.datos;
   if (!res || res.vacio || (visto === mes && !abierta)) return null;
   const linea = res.conEntreno ? `${res.sesiones.hechas} ${res.sesiones.hechas === 1 ? 'sesión' : 'sesiones'}, ${res.dias} ${res.dias === 1 ? 'día' : 'días'} entrenando${res.records.length ? `, ${res.records.length} ${res.records.length === 1 ? 'récord' : 'récords'}` : ''}`
-    : res.nutricion?.dias ? `${res.nutricion.dias} días de nutrición apuntados` : 'Tus hábitos del mes';
+    : res.nutricion?.dias ? `${res.nutricion.dias} ${res.nutricion.dias === 1 ? 'día de nutrición apuntado' : 'días de nutrición apuntados'}` : 'Tus hábitos del mes';
   return (
     <>
       <section class="tarjeta-semana tarjeta-mes" aria-label={`Tu ${nombreMes(mes)}`}>

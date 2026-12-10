@@ -1,0 +1,148 @@
+Los apuntes de la ficha de un ejercicio
+  ✓ una clave por paso y un error típico por error
+  ✓ la clave: el paso, sin asteriscos, con el nombre del ejercicio de la sesión; sin vuelta
+  ✓ el error: delante su título; detrás, por qué y cómo se corrige (empezando en mayúscula)
+  ✓ si el título sigue la frase, detrás va la frase entera
+  ✓ un error sin explicación no tiene vuelta
+  ✓ sin ficha (o sin su id), ninguno
+  ✓ un paso larguísimo se corta en una frase entera (407 letras)
+Los apuntes de las guías
+  ✓ las ideas clave de las guías publicadas (las de un borrador, no)
+  ✓ los mitos: delante el mito; detrás, lo que se sabe (sus párrafos)
+  ✓ sin guías o sin contenido, ninguno
+  ✓ en la demo salen 8 ideas y 3 mitos, sin repetir
+  ✓ y de sus fichas de técnica, 24 claves y errores
+Lo visto, en el móvil
+  ✓ verlo dos veces el mismo día cuenta una
+  ✓ otro día, otra vez; y si le dio la vuelta, si lo sabía
+  ✓ pasar de largo no borra que no lo sabía
+  ✓ hasta que dice que ya lo sabe
+  ✓ no cambia lo que se le pasa; sin id o sin día, nada
+  ✓ lo guardado ilegible se sanea
+  ✓ como mucho 600: los más antiguos, fuera
+  ✓ y sin nada guardado, vacío
+Cuál toca
+  ✓ el primero del descanso, una clave del ejercicio del que descansa
+  ✓ el segundo, uno general (uno sí, uno no: no todo es técnica)
+  ✓ y el tercero, otra vez del ejercicio
+  ✓ si solo hay de un tipo, de ese
+  ✓ uno que no sabía ayer vuelve hoy, antes que ninguno nuevo
+  ✓ pero no el mismo día
+  ✓ y si hoy ya lo sabe, a por los nuevos
+  ✓ con todos vistos, el que hace más que no ve
+  ✓ sin ninguno (o todos ya pasados en esta tanda), null
+  ✓ el apunte del día: uno general, el mismo todo el día y otro al siguiente
+La tarjeta y el repaso
+  ✓ cuántos ha visto, cuántos en los últimos 7 días y cuántos tiene por repasar
+  ✓ sin nada, ceros
+  ✓ (tanda A) y cuántos le tocan hoy según el repaso espaciado (el leído hace días y el que no sabía)
+  ✓ (tanda A) el repaso: primero los que tocan hoy (el más atrasado antes) y, después, los vistos esta semana
+  ✓ «1 apunte», «3 apuntes»
+(tanda 2) Lo tuyo: correcciones, números, clip y músculo
+  ✓ lo que le corrigió su coach en este ejercicio (los activos, de este ejercicio)
+  ✓ sin ejercicio o sin recordatorios, nada
+  ✓ sus números: lo que le toca y lo de la última vez
+  ✓ sin última vez, la marca de salida; sin nada, no hay apunte
+  ✓ el clip, solo si el vídeo del ejercicio es de YouTube
+  ✓ qué deberías notar: los músculos de la ficha y su grupo (para la estatua)
+  ✓ sin músculos en la ficha, no hay apunte
+  ✓ la pregunta del músculo: tres opciones, la buena y dos que no trabajan (Bíceps / Pectoral mayor / Trapecio)
+  ✓ la de las repeticiones, con las de los otros objetivos (¿Cuántas repeticiones para resistencia? 6-12 / 12-20 / 3-6)
+  ✓ siempre en el mismo orden para la misma ficha
+  ✓ sin datos para preguntar, ninguna
+  ✓ el del músculo y las preguntas se pueden apuntar en la base (la 060 admite su clave)
+(tanda 2) Dudas, glosario y vídeo de la guía
+  ✓ las dudas frecuentes de la app, como apuntes (15)
+  ✓ el glosario: 10 palabras del oficio
+  ✓ las palabras del glosario que salen en un texto (enteras, sin tildes ni mayúsculas)
+  ✓ el vídeo de una guía, si es de YouTube
+  ✓ las guías que vienen a cuento: descarga, ha dormido mal, va sin energía
+(tanda 2) Cuál toca, con lo nuevo
+  ✓ lo primero del descanso, lo suyo: lo que le corrigió su coach y sus números; después, lo demás
+  ✓ si ha dormido mal, de las guías sale primero la del sueño
+  ✓ a quien empieza, el glosario antes que las ideas
+  ✓ con todo visto, vuelve lo que hace más que no ve
+  ✓ si solo hay lo suyo, sale igualmente
+(tanda 2) Guardar para luego y el reto de la siguiente serie
+  ✓ guardar un apunte para luego, y quitarlo
+  ✓ ver, subir o apuntar no pierde lo guardado
+  ✓ «Lo pruebo en la siguiente serie»: se lleva la clave como reto
+  ✓ el reto es de hoy; contestado (o al día siguiente) ya no está
+  ✓ lo guardado ilegible se sanea
+(tanda 4) Los apuntes sueltos del coach
+  ✓ con tipo «apunte» sale como «De tu coach» (con su ejercicio, si lo lleva); lo demás, novedad
+  ✓ en el descanso de otro ejercicio, el apunte de press banca no sale
+  ✓ el apunte del coach para ese ejercicio, lo primero de lo suyo
+  ✓ y el suelto general, delante de las ideas
+  ✓ la novedad de la semana sigue siendo solo la novedad
+(tanda 4) La racha de aprendizaje y la medalla
+  ✓ tres semanas seguidas aprendiendo algo (aunque repase el mismo apunte); aguanta la semana siguiente
+  ✓ sin nada reciente, no hay racha
+  ✓ lo de la base también cuenta
+  ✓ la medalla: con 41 apuntes, «Aplicado»; faltan 59 para «Estudioso»
+  ✓ sin apuntes, sin medalla: faltan 10 para la primera
+  ✓ lo ilegible se sanea
+(tanda 4) Los cursos
+  ✓ un curso por guía con dos lecciones o más (siete como mucho)
+  ✓ en la guía de mitos, los mitos son sus lecciones
+  ✓ cómo lo lleva y las lecciones que le quedan, en orden
+  ✓ el curso de la semana cambia cada semana
+  ✓ si elige uno, es el suyo hasta que lo acaba
+  ✓ en el descanso, las lecciones de su curso van delante y en orden
+  ✓ acabado, pasa al siguiente
+  ✓ con todos hechos (o sin cursos), ninguno
+(tanda 4) El examen
+  ✓ hay examen cuando ha visto una docena de apuntes
+  ✓ ocho preguntas, cada una con su respuesta buena
+  ✓ del glosario («¿Qué es…?», tres definiciones) y de «¿Verdad o mito?»
+  ✓ lo que no sabía entra seguro (y un mito es «Mito»)
+  ✓ el mismo día, el mismo examen; otro día, otro
+  ✓ sin material para cuatro preguntas, no hay examen
+  ✓ el examen queda apuntado (uno por día: el último)
+  ✓ la nota, en palabras
+(tanda 4) Para el coach: lo que más se falla y mandar un apunte
+  ✓ los que más atletas no sabían, de más a menos (con uno solo no sale: se sabría quién; lo que no se sabe nombrar, fuera)
+  ✓ solo cuentas: ningún nombre de atleta
+  ✓ el mensaje con el que se manda un apunte
+(apuntes bellos) El arte, en números y en palabras
+  ✓ cada tipo de apunte, con su tono y su sello (y uno desconocido, como una idea)
+  ✓ el rotulador subraya la palabra más larga del título
+  ✓ si empatan, la primera; las frases entre comillas, las preguntas y los títulos sin palabras largas, sin rotulador
+  ✓ las palabras de relleno no se subrayan
+  ✓ las palabras del glosario se encuentran dentro del texto (sin mirar mayúsculas), y juntos los trozos dan el texto tal cual
+  ✓ solo como palabra entera, y sin mirar las tildes
+  ✓ cada término, solo la primera vez
+  ✓ la semana de aprendizaje: de lunes a domingo, encendidos los días que aprendió algo
+  ✓ sin nada, todos apagados
+  ✓ el metal de cada medalla
+  ✓ se sabe cuándo se estrena una medalla (con el décimo apunte, la primera)
+  ✓ deslizar: hace falta moverla de lado (80 px o un cuarto del ancho) y más de lado que de arriba abajo
+  ✓ mientras se arrastra, gira un poco y asoma lo que hará al soltar
+  ✓ la nota del examen: el aro se llena con los aciertos y, de notable para arriba, confeti
+  ✓ la cuenta del descanso como barra, con los diez últimos segundos aparte
+  ✓ un punto por apunte del rato (hasta doce)
+(tanda A) El repaso espaciado, recordar antes de leer y por qué no es esa
+  ✓ las cajas: mañana, a los 3, 7, 16 y 35 días, y a los dos meses
+  ✓ lo nuevo entra en la caja 0 (mañana); «Bien» sube una; «Fácil», dos
+  ✓ «Otra vez» vuelve a la 0 (mañana); la caja 5 es la última
+  ✓ leerlo otra vez sin contestar no lo mueve
+  ✓ visto hoy, toca mañana
+  ✓ recordado «Bien»: caja 1, en tres días (y cuenta como sabido)
+  ✓ «No lo sabía» es «Otra vez»; y se cuentan los que tocan cada día
+  ✓ lo ilegible del repaso se descarta
+  ✓ lo de antes de esta tanda (sin fecha): toca si no lo sabía
+  ✓ el repaso que viene de la base (otro móvil) se junta con lo del móvil
+  ✓ cuándo vuelve, en palabras
+  ✓ en el descanso, de cada tres apuntes, uno de los que tocan repasar
+  ✓ recordar antes de leer: solo lo que ya vio y le toca (el glosario, con «¿Qué es…?»)
+  ✓ la clave pregunta por su ejercicio; los mitos van a su manera; en «Repasar», todo lo recordable
+  ✓ por qué no es esa: en el glosario, de qué término es la definición que eligió
+  ✓ y la que escribió el coach, si la hay
+  ✓ las preguntas del coach salen como preguntas («Pregunta de tu coach»), con el porqué de las malas; las mal hechas, no
+  ✓ en otro ejercicio, la del press no sale; la general va delante de las ideas, como los apuntes del coach
+  ✓ con red: carga y guarda las guías recortadas a lo que usan los apuntes (los mitos, enteros)
+  ✓ sin red: lo guardado, y avisa
+  ✓ sin red y sin nada guardado: el error de siempre
+  ✓ de los ejercicios, solo los 30 últimos; las guías se quedan
+
+130 comprobaciones correctas, 0 fallos

@@ -2,7 +2,7 @@ import { trozosCerrados, avatarDe } from '../logica/paleta.js';
 import { createContext, Component, render as pintarEn, h } from 'preact';
 import { reportarError } from '../registro-errores.js';
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { escalaGrafica, puntoMasCercano, indicesRecord, trazoSuave, sonFechas, huecosSerie, finDominio, puntoPrevision, franjasBloques } from '../logica/visual.js';
+import { escalaGrafica, puntoMasCercano, indicesRecord, trazoSuave, trazoConTramos, sonFechas, huecosSerie, finDominio, puntoPrevision, franjasBloques } from '../logica/visual.js';
 import { num, leerNumero } from '../logica/calculos.js';
 import { LOBO, LOBO_ESENCIAL } from './marca-lobo.js';
 import { LOBO_CAJA, loboD } from './lobo-trazo.js';
@@ -1543,8 +1543,6 @@ export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, ra
   if (!n) return null;
   // (diseño, tanda 15) en curva suave que pasa por cada punto (logica/visual.js: trazoSuave)
   const d = trazoSuave(puntos.map((p, i) => [X(i), Y(p.y)]));
-  const area = `${d} L${X(n - 1).toFixed(1)} ${H - abj} L${X(0).toFixed(1)} ${H - abj}Z`;
-  morph.finales.current = { linea: d, area };
   // (v0.204) sin pisarse: si dos fechas caen muy juntas (el eje empieza antes, en un test), solo la de más a la derecha
   const etiquetasX = (n <= 2 ? puntos.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1]).filter((i, k, a) => k === a.length - 1 || X(a[k + 1]) - X(i) >= 46);
   const ultimo = puntos[n - 1];
@@ -1552,6 +1550,9 @@ export function Grafica({ puntos, unidad = '', alto = 150, dec = 1, etiqueta, ra
   const enCursoOk = enCurso && n >= 2;
   const huecos = conFechas ? huecosSerie(fx) : [];
   const tramos = [...new Set([...huecos, ...(enCursoOk ? [n - 1] : [])])];
+  // (7/12/2026, belleza) el relleno, recto en los tramos a rayas como la línea (logica/visual.js: trazoConTramos)
+  const area = `${trazoConTramos(d, tramos, puntos.map((p, i) => [X(i), Y(p.y)]))} L${X(n - 1).toFixed(1)} ${H - abj} L${X(0).toFixed(1)} ${H - abj}Z`;
+  morph.finales.current = { linea: d, area };
   const franjas = conFechas && bloques?.length ? franjasBloques(bloques, ini, fin, fin) : [];
   const prev = conMeta && conFechas && conMeta.hasta ? puntoPrevision({ x: dN, y: ultimo.y }, { x: conMeta.hasta, y: conMeta.y }, fin) : null;
   const conU = (v) => `${num(v, dec)}${unidad ? ` ${unidad}` : ''}`;

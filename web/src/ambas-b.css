@@ -19,7 +19,7 @@
 .amb-ficha-ico svg { width: var(--ico-32); height: var(--ico-32); stroke-width: 2.4; }
 .amb-ficha-n {
   display: grid; place-items: center; width: var(--esp-24); height: var(--esp-24); border-radius: 50%;
-  background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-12-5); font-weight: 750; font-variant-numeric: tabular-nums;
+  background: var(--morado); color: var(--sobre-morado); font-size: var(--letra-12-5); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .amb-ficha-t { min-width: 0; font-size: var(--letra-14); line-height: 1.4; text-wrap: pretty; }
 .amb-guia-maq { display: flex; align-items: center; gap: var(--esp-12); }
@@ -42,7 +42,7 @@
 .tramos.tramos a.completo .tramo-lleno { background: linear-gradient(var(--oklab,) 90deg, color-mix(in srgb, var(--ok) 65%, var(--blanco)), var(--ok)); }
 
 /* -- B64 - La sugerencia de carga, sin negrita entera: se lee como una frase */
-.ejercicio-cuerpo .sugerencia.sugerencia { font-weight: 560; }
+.ejercicio-cuerpo .sugerencia.sugerencia { font-weight: 600; }
 
 /* -- B66 - La serie que toca, con un filo de luz a la izquierda */
 .serie.activa.activa { background-image: linear-gradient(var(--oklab,) 90deg, var(--morado) 0 var(--filo-marca), transparent var(--filo-marca)); }

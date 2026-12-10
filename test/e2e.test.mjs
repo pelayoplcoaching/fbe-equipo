@@ -625,6 +625,8 @@ if (parte(PRINCIPAL)) try {
   check(Number(await hojaPlanN.locator('#pn-prot').inputValue()) > 0 && Number(await hojaPlanN.locator('#pn-carb').inputValue()) > 0, 'la calculadora (Mifflin-St Jeor) rellena kcal y macros de partida');
   await hojaPlanN.getByRole('button', { name: 'Crear el plan' }).click();
   await p.locator('.toast', { hasText: 'Plan de nutrición creado' }).waitFor();
+  // (8/12/2026) el aviso sale antes de que se pinte la tarjeta: se espera a ella (con la máquina cargada fallaba a veces)
+  await p.locator('.tarjeta-plan', { hasText: 'Perder grasa' }).first().waitFor({ timeout: 8000 }).catch(() => {});
   check(await p.locator('.tarjeta-plan').count() === 1 && (await p.locator('.tarjeta-plan').textContent()).includes('Perder grasa'), 'crea el plan de nutrición de Lucía');
   await p.getByRole('tab', { name: 'Datos' }).click();
   await p.getByRole('button', { name: 'Volver a atletas' }).click();
@@ -1063,14 +1065,15 @@ if (parte(PRINCIPAL)) try {
   await saltarSiHay();
   const militar = p.locator('.ejercicio').nth(2);
   await abrirEjercicio(militar);
-  check((await militar.locator('.ejercicio-cab .nombre').textContent()).includes('Press militar') && /descanso 2:00 \(tuyo\)/.test(await militar.locator('.pauta').textContent()),
-    `sin descanso del coach, la pauta dice el de por defecto: «${(await militar.locator('.pauta').textContent()).trim()}»`);
+  check((await militar.locator('.ejercicio-cab .nombre').textContent()).includes('Press militar') && /descanso 3:00 \(tuyo\)/.test(await militar.locator('.pauta').textContent()),
+    // (capítulo de descansos) el de por defecto es ahora el de su tipo: un básico, 3:00
+    `sin descanso del coach, la pauta dice el de por defecto (el de su tipo): «${(await militar.locator('.pauta').textContent()).trim()}»`);
   await militar.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
   const relojM = p.locator('.temporizador');
   await relojM.locator('.de').waitFor();
-  check((await relojM.locator('.de').textContent()) === 'de 2:00' && /^(2:00|1:5\d)$/.test(await relojM.locator('.cuenta').textContent()) && /^Ahora toca: Press militar[^,]*, serie 2 de \d/.test(await relojM.locator('.ahora-toca').getAttribute('aria-label'))
+  check((await relojM.locator('.de').textContent()) === 'de 3:00' && /^(3:00|2:5\d)$/.test(await relojM.locator('.cuenta').textContent()) && /^Ahora toca: Press militar[^,]*, serie 2 de \d/.test(await relojM.locator('.ahora-toca').getAttribute('aria-label'))
     && await p.evaluate(() => document.querySelectorAll('.ejercicio')[2].nextElementSibling?.classList.contains('temporizador')),
-    'al marcar una serie de un ejercicio sin descanso del coach, arranca el de por defecto (2:00), debajo de él');
+    'al marcar una serie de un ejercicio sin descanso del coach, arranca el de por defecto (3:00, el de un básico), debajo de él');
   await p.getByRole('button', { name: 'Saltar' }).click();
   await hay(relojM, 0);
   // «Más» → Descanso: lo elige el atleta para este ejercicio (en todas sus sesiones)
@@ -1078,13 +1081,13 @@ if (parte(PRINCIPAL)) try {
   const hojaMasM = p.getByRole('dialog', { name: 'Press militar con barra' });
   await hojaMasM.locator('.hoja-acciones').waitFor();
   const filaDescM = hojaMasM.getByRole('button', { name: 'Descanso', exact: true });
-  check(await filaDescM.count() === 1 && (await filaDescM.textContent()).includes('Por defecto: 2:00') && await hojaMasM.locator('.accion-fija').count() === 0, 'en «Más», «Descanso: Por defecto: 2:00», que se puede cambiar');
+  check(await filaDescM.count() === 1 && (await filaDescM.textContent()).includes('Por defecto: 3:00') && await hojaMasM.locator('.accion-fija').count() === 0, 'en «Más», «Descanso: Por defecto: 3:00», que se puede cambiar');
   await filaDescM.click();
   const hojaD = p.getByRole('dialog', { name: 'Descanso', exact: true });
   await hojaD.locator('.lista-descansos').waitFor();
   const opcionesD = await hojaD.locator('.lista-descansos button').evaluateAll((xs) => xs.map((x) => [x.querySelector('span span').textContent, x.getAttribute('aria-pressed'), Math.round(x.getBoundingClientRect().height)]));
   check(opcionesD.map(([t]) => t).join('|') === 'Usar el de por defecto|Sin descanso automático|1:00|1:30|2:00|2:30|3:00|4:00|5:00' && opcionesD[0][1] === 'true' && opcionesD.slice(1).every(([, x]) => x === 'false') && opcionesD.every(([, , h]) => h >= 44)
-    && (await hojaD.textContent()).includes('Ahora, 2:00'), `elige entre el de por defecto (marcado), sin descanso automático y de 1:00 a 5:00, en filas de 44 px o más ${JSON.stringify(opcionesD)}`);
+    && (await hojaD.textContent()).includes('Ahora, 3:00'), `elige entre el de por defecto (marcado), sin descanso automático y de 1:00 a 5:00, en filas de 44 px o más ${JSON.stringify(opcionesD)}`);
   await revisar('descanso-elegir');
   await p.setViewportSize({ width: 360, height: 780 });
   await p.emulateMedia({ colorScheme: 'dark' });
@@ -1125,7 +1128,7 @@ if (parte(PRINCIPAL)) try {
   await hojaSonD.waitFor();
   const selDesc = hojaSonD.getByLabel('Descanso si tu coach no lo pone');
   const opcionesSel = await selDesc.locator('option').allTextContents();
-  check(await selDesc.inputValue() === '120' && opcionesSel.join('|') === 'Sin descanso automático|1:00|1:30|2:00|2:30|3:00|4:00|5:00', `en «Sonido y vibración», «Descanso si tu coach no lo pone»: 2:00 de serie (${opcionesSel.join(', ')})`);
+  check(await selDesc.inputValue() === 'tipo' && opcionesSel.join('|') === 'Según el ejercicio|Sin descanso automático|1:00|1:30|2:00|2:30|3:00|4:00|5:00', `en «Sonido y vibración», «Descanso si tu coach no lo pone»: «Según el ejercicio» de serie (${opcionesSel.join(', ')})`);
   await revisar('ajustes-descanso');
   await selDesc.selectOption({ label: 'Sin descanso automático' });
   check(await p.evaluate(() => JSON.parse(localStorage.getItem('fbe-ajustes')).descansoDefecto) === 0, 'elige «Sin descanso automático» (se recuerda en el móvil)');
@@ -2358,6 +2361,8 @@ if (parte(PRINCIPAL)) try {
   check((await hojaCambio.locator('#pn-motivo').inputValue()).startsWith('Ajuste: gastas'), 'el ajuste sugerido abre el plan ya cambiado, con el motivo escrito para Ana');
   await hojaCambio.getByRole('button', { name: /^Guardar/ }).click();
   await p.locator('.toast', { hasText: /Plan guardado/ }).waitFor();
+  // (el aviso sale antes de volver a leer el resumen, que con un plan para perder mira también sus días de más: se espera a la lista)
+  if (new Date().getDay() !== 1) await p.locator('.version-plan', { hasText: '(próximo)' }).first().waitFor({ timeout: 8000 }).catch(() => {});
   check(new Date().getDay() === 1 || await p.locator('.version-plan', { hasText: '(próximo)' }).count() === 1, 'y se guarda como una versión nueva que empieza el lunes');
 
   // v0.12: notificaciones (en la demo no se envían, pero se eligen igual)
@@ -2394,7 +2399,7 @@ if (parte(PRINCIPAL)) try {
   await p.keyboard.press('Escape');
   await hojaNoti.waitFor({ state: 'detached' });
   const resumenNoti = await p.locator('.fila-notificaciones .resumen-noti').textContent();
-  check(/Respuestas, semana, avisos, peticiones, tareas, descansos, equipo y 5 recordatorios/.test(resumenNoti), `y en Perfil se ve lo que tiene activado («${resumenNoti}»)`);
+  check(/Respuestas, semana, avisos, peticiones, tareas, descansos, equipo y 6 recordatorios/.test(resumenNoti), `y en Perfil se ve lo que tiene activado («${resumenNoti}»)`);
 
   // v0.13: cuestionario inicial y check-in a medida
   console.log('\nCuestionario y check-in a medida');
@@ -2402,7 +2407,7 @@ if (parte(PRINCIPAL)) try {
   await p.getByRole('tab', { name: 'Tú', exact: true }).click();
   await p.getByRole('button', { name: 'Revisar' }).first().click();
   const hojaCu = p.getByRole('dialog', { name: 'Tu cuestionario inicial' });
-  await hojaCu.getByText('Paso 1 de 5').waitFor();
+  await hojaCu.getByText('Paso 1 de 9').waitFor();
   check(await hojaCu.getByRole('button', { name: 'Ganar fuerza' }).getAttribute('aria-pressed') === 'true', 'Ana abre su cuestionario desde Perfil, con lo que ya contestó');
   await revisar('cuestionario-objetivo');
   check(await hojaCu.getByRole('button', { name: /Perder grasa/ }).getAttribute('aria-pressed') === 'true' && await hojaCu.locator('.objetivo-principal').count() === 1,
@@ -2411,15 +2416,34 @@ if (parte(PRINCIPAL)) try {
   await hojaCu.getByRole('button', { name: /Ganar músculo/ }).click();
   check(await hojaCu.locator('[aria-pressed="true"]', { hasText: 'Perder grasa' }).locator('.objetivo-principal').count() === 1,
     'quita uno y añade otro: el principal pasa a ser el primero que queda (perder grasa)');
+  // (3/12/2026) el completo de FBE Equipo: tú (con lo suyo ya relleno), experiencia, dónde y su fuerza ahora, antes de la salud
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 2 de 9').waitFor();
+  check(await hojaCu.locator('#cu-alt').inputValue() === '166' && await hojaCu.getByRole('button', { name: 'Mujer' }).getAttribute('aria-pressed') === 'true', '(cuestionario completo) «Tú», con su altura y su sexo ya rellenos');
+  await revisar('cuestionario-tu');
   for (let i = 0; i < 3; i++) { await hojaCu.getByRole('button', { name: 'Siguiente' }).click(); await p.waitForTimeout(150); }
-  await hojaCu.getByText('Paso 4 de 5').waitFor();
+  await hojaCu.getByText('Paso 5 de 9').waitFor();
+  check(await hojaCu.getByRole('textbox', { name: 'Sentadilla: kilos' }).inputValue() === '60', '«Tu fuerza ahora», con sus series de partida');
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 6 de 9').waitFor();
   await revisar('cuestionario-salud');
   await hojaCu.locator('.casilla', { hasText: 'Mareos' }).click();
   check(await hojaCu.getByText(/llama al 112/).isVisible(), 'si marca un síntoma, la app le dice al momento qué hacer si es urgente');
   await hojaCu.locator('.casilla', { hasText: 'Mareos' }).click();
   await hojaCu.locator('.lista-marcar').first().locator('.casilla.ninguna').click();
   await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
-  await hojaCu.getByText('Paso 5 de 5').waitFor();
+  await hojaCu.getByText('Paso 7 de 9').waitFor();
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 8 de 9').waitFor();
+  await hojaCu.locator('#cu-peso').fill('');
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  check(/Pon tu peso de hoy/.test(await hojaCu.locator('[role=alert]').textContent()), 'las medidas de partida piden el peso');
+  await hojaCu.locator('#cu-peso').fill('61,5');
+  await hojaCu.locator('#cu-cin').fill('72');
+  await revisar('cuestionario-medidas');
+  await hojaCu.getByRole('button', { name: 'Siguiente' }).click();
+  await hojaCu.getByText('Paso 9 de 9').waitFor();
+  check(await hojaCu.getByRole('group', { name: 'Comidas al día' }).count() === 1, 'y el último, su alimentación');
   await hojaCu.getByRole('button', { name: 'Enviar a tu coach' }).click();
   const hojaFin = p.getByRole('dialog', { name: 'Cuestionario enviado' });
   await hojaFin.waitFor();
@@ -2464,8 +2488,13 @@ if (parte(PRINCIPAL)) try {
   check(await p.getByRole('group', { name: 'Su peso' }).getByRole('button', { name: 'Una vez a la semana', pressed: true }).count() === 1, 'el coach le pide el peso a Ana una vez a la semana, en el check-in');
   await revisar('su-checkin');
   await p.getByRole('tab', { name: 'Datos' }).click();
-  await p.locator('.cuestionario-coach .datos-cuest').waitFor();
+  await p.locator('.cuestionario-coach .datos-cuest').first().waitFor();
   check((await p.locator('.cuestionario-coach').textContent()).includes('Perder grasa y ganar músculo'), 'en Datos ve su cuestionario actualizado (con sus dos objetivos)');
+  {
+    const t = await p.locator('.cuestionario-coach').textContent();
+    check(/Lo básico/.test(t) && /Peso de partida61,5 kg/.test(t) && /Cintura de partida72 cm/.test(t) && /Plantillas que encajan/.test(t) && /Días que le vienen bienlunes, miércoles, viernes/.test(t),
+      '(ficha inicial) lo básico con su peso y su cintura de partida, sus días y las plantillas que encajan');
+  }
   await revisar('cuestionario-coach');
   await p.locator('.cuestionario-coach').getByRole('button', { name: 'Pedir que lo actualice' }).click();
   await p.locator('.toast', { hasText: 'Le has pedido a Ana que lo actualice' }).waitFor();
@@ -3089,7 +3118,16 @@ if (parte(PRINCIPAL)) try {
   const banda = p.locator('.banda-modo-atleta');
   await banda.waitFor();
   const tabsYo = (await p.locator('nav.tabs .tab').allTextContents()).map((t) => t.trim());
-  check(JSON.stringify(tabsYo) === JSON.stringify(['Hoy', 'Semana', 'Progreso', 'Entrenador']), `en su modo atleta solo hay entrenamiento: ${tabsYo.join(', ')}`);
+  // (3/12/2026) y «Aprende», como la ven sus atletas: con Protocolos, detrás de «Más» (en el móvil, un hueco es para «Entrenador»)
+  check(JSON.stringify(tabsYo) === JSON.stringify(['Hoy', 'Semana', 'Progreso', 'Más', 'Entrenador']) && await haySeccion(p, 'Aprende') && await haySeccion(p, 'Protocolos'),
+    `en su modo atleta, su entrenamiento y, en «Más», Aprende y sus protocolos: ${tabsYo.join(', ')}`);
+  await irASeccion(p, 'Aprende');
+  await p.getByRole('heading', { name: 'Aprende', level: 1 }).waitFor({ timeout: 15000 });
+  await p.locator('section.estante').first().waitFor({ timeout: 15000 });
+  check(await p.locator('section.estante[data-estante="cabeza-fbe"] .tarjeta-guia').count() >= 16 && await p.locator('.banda-modo-atleta').count() === 1, 'en su modo atleta, Aprende como la ven sus atletas: las guías y «Entrenar con cabeza»');
+  await revisar('modo-atleta-aprende');
+  await irASeccion(p, 'Hoy');
+  await banda.waitFor();
   check(await p.getByRole('button', { name: /check-in/i }).count() === 0 && await p.locator('.avatar-cabecera, .tab-perfil').count() === 0, 'sin check-in ni perfil');
   await revisar('modo-atleta-hoy');
   await banda.getByRole('button', { name: 'Programarlo' }).click();
@@ -3267,7 +3305,7 @@ if (parte(PRINCIPAL)) try {
   const hojaCom = p.getByRole('dialog', { name: 'Comentarios' });
   await hojaCom.locator('.comentario-equipo').first().waitFor();
   await hojaCom.getByLabel('Tu comentario').fill('¡Enhorabuena, Rubén!');
-  await hojaCom.getByRole('button', { name: 'Comentar' }).click();
+  await hojaCom.getByRole('button', { name: 'Comentar', exact: true }).click();
   await hojaCom.locator('.comentario-equipo', { hasText: 'Enhorabuena, Rubén' }).waitFor();
   check(await hojaCom.locator('.comentario-equipo').count() === 3, 'comenta en el entreno de Rubén (con los dos que había)');
   await revisar('equipo-comentarios');
@@ -3489,7 +3527,8 @@ if (parte(PRINCIPAL)) try {
   await irASeccion(p, 'Equipo');
   await p.locator('.post').first().waitFor();
   await p.locator('.muro-separa.nuevo').waitFor();
-  check(await p.locator('.muro-separa.nuevo + .post', { hasText: '¿Qué os parece entrenar juntos' }).count() === 1, '«Nuevo» antes de lo publicado desde su última visita');
+  // (114, belleza 1) entre «Nuevo» y la publicación puede ir el separador del día («Hoy»)
+  check(await p.locator('.muro-separa.nuevo + .post, .muro-separa.nuevo + .muro-dia + .post', { hasText: '¿Qué os parece entrenar juntos' }).count() === 1, '«Nuevo» antes de lo publicado desde su última visita');
   await revisar('equipo-novedades');
   check(!(await p.locator('.muro').textContent()).includes('Vuelvo después de dos semanas'), 'y los atletas ya no la ven');
   await p.locator('.tab', { hasText: 'Hoy' }).click();
@@ -4373,7 +4412,7 @@ if (parte(PRINCIPAL)) try {
     `con 3 días por semana, el dial de Constancia de Iván marca «${hechasIvan}/3» (de lunes a domingo)`);
   const microIvan = Math.floor((14 + hechasIvan) / 4) + 1;
   const heroIvan = await p.locator('.hero-dia').textContent();
-  check(Number(((await p.locator('.hero-dia .contexto span').allTextContents()).find((t) => /^Semana \d+$/.test(t.trim())) || '').replace(/\D/g, '')) === microIvan, `Hoy le enseña su microciclo (el ${microIvan}.º, el que le toca), no la semana 6 de las fechas`);
+  check(Number((((await p.locator('.hero-dia .contexto span').allTextContents()).find((t) => /^Semana \d+/.test(t.trim())) || '').match(/^Semana (\d+)/) || [])[1]) === microIvan, `Hoy le enseña su microciclo (el ${microIvan}.º, el que le toca), no la semana 6 de las fechas`);
   if (hechasIvan === 3) check(/Semana hecha: 3 de 3\. La siguiente, .+, cuando te toque\./.test(heroIvan) && /Semana completa/.test(await p.locator('.semana-resumen').textContent()), 'con las 3 hechas: «Semana hecha: 3 de 3. La siguiente, …, cuando te toque.»');
   else check((await p.locator('.semana-resumen').textContent()).includes(3 - hechasIvan === 1 ? 'Te queda 1 sesión' : `Te quedan ${3 - hechasIvan} sesiones`) && /Empezar sesión|Continuar sesión/.test(heroIvan),
     `«Te ${3 - hechasIvan === 1 ? 'queda 1 sesión' : `quedan ${3 - hechasIvan} sesiones`}» para llegar a 3, y la siguiente de su microciclo para empezar`);
@@ -5632,6 +5671,15 @@ if (parte(PRINCIPAL)) try {
   for (let i = 0; i < 6; i++) await vidA.getByRole('button', { name: 'Fotograma siguiente' }).click();
   await puntos.nth(1).getByRole('button', { name: 'Marcar este momento del vídeo' }).click();
   check((await puntos.nth(1).locator('.marca-tiempo').textContent()) === '0:00,2', 'un punto «a corregir» con su momento (el del vídeo)');
+  // (3/12/2026, técnica 7) los fallos típicos de un toque: se añaden a la lista como «a corregir» (aquí se desmarca después,
+  // para no cambiar lo que se guarda)
+  const fallo = panel.locator('.fallos-tipicos .chip-frase', { hasText: 'Sin rebote: baja controlando' });
+  check(await panel.locator('.fallos-tipicos .chip-frase').count() >= 3 && await fallo.count() === 1 && await panel.locator('.fallos-tipicos .chip-frase', { hasText: /^Muñecas rectas$/ }).count() === 0,
+    'fallos típicos de un toque según el ejercicio (en la sentadilla, sin los de muñecas)');
+  await fallo.click();
+  check(await puntos.count() === 6 && (await puntos.last().textContent()).includes('Sin rebote') && /\bmal\b/.test(await puntos.last().getAttribute('class')) && await fallo.count() === 0,
+    'al tocarlo, se suma a la lista como «a corregir» y deja de ofrecerse');
+  await puntos.last().getByRole('button', { name: 'A corregir', exact: true }).click();
   // El tempo: tres marcas (bajada, abajo y arriba), avanzando fotograma a fotograma
   await panel.getByRole('button', { name: /Empieza la bajada/ }).click();
   for (let i = 0; i < 9; i++) await vidA.getByRole('button', { name: 'Fotograma siguiente' }).click();
@@ -7285,6 +7333,277 @@ if (parte('comunidad a tu medida (113)')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ la comunidad a tu medida (113):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+
+// (114) La segunda tanda de la comunidad: el enlace a una publicación, silenciar, lo que cada uno elige no ver, los comentarios
+// (editar, reacciones, fijar), proponer un reto, el calendario, destacar y las de belleza que se pueden comprobar sin mirar
+if (parte('comunidad, segunda tanda (114)')) try {
+  const { probarComunidad114 } = await import('./e2e-comunidad-114.mjs');
+  await probarComunidad114({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la comunidad, segunda tanda (114):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+
+// (115) Los protocolos FBE: las secciones, la ficha del primero (luz natural por la mañana), activarlo con su recordatorio,
+// marcarlo (en la ficha y en Hoy), cambiar el recordatorio y lo que ve el coach en la ficha
+if (parte('protocolos FBE (115)')) try {
+  const { probarProtocolos } = await import('./e2e-protocolos.mjs');
+  await probarProtocolos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los protocolos FBE (115):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, 119) «Entrenar con cabeza»: el aviso de Hoy, la estantería de Aprende, la ficha y lo leído, y lo que ve el coach
+if (parte('Entrenar con cabeza (119)')) try {
+  const { probarConceptos } = await import('./e2e-conceptos.mjs');
+  await probarConceptos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ «Entrenar con cabeza» (119):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de esfuerzo) «Cuánto apretar» en la sesión: la escala a mano en el teclado del esfuerzo (también en
+// el modo enfoque) y las tres líneas al apuntar una serie
+if (parte('cuánto apretar, en la sesión')) try {
+  const { probarEsfuerzo } = await import('./e2e-esfuerzo.mjs');
+  await probarEsfuerzo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cuánto apretar, en la sesión:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de esfuerzo, migración 122) La serie de referencia en la sesión de FBE Esencial (con la vista previa
+// de lo apagado): la tarjeta, el recordatorio, el resultado y lo que ve su coach
+if (parte('la serie de referencia (122)')) try {
+  const { probarReferencia } = await import('./e2e-referencia.mjs');
+  await probarReferencia({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la serie de referencia (122):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de sobrecarga progresiva) «¿Estoy progresando?»: el estado de cada ejercicio (en la sesión y en
+// Progreso), la línea de antes de empezar, «una repetición más» y la ficha «Cómo progresar»
+if (parte('¿estoy progresando?')) try {
+  const { probarProgresar } = await import('./e2e-progresar.mjs');
+  await probarProgresar({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ ¿estoy progresando?:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de volumen) «Cuánto entrenar»: las series que cuentan, el rango de su nivel en Progreso, los brazos
+// con las directas aparte, la ficha de Aprende y «Volumen objetivo» en la ficha del coach
+if (parte('cuánto entrenar')) try {
+  const { probarVolumen } = await import('./e2e-volumen.mjs');
+  await probarVolumen({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cuánto entrenar:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+// (3/12/2026, capítulo de distribución y frecuencia) «Cómo repartir la semana»: la ficha de Aprende, el plan de la semana
+// mirando los músculos, los días de la hoja del músculo y «Cómo queda repartido» en el editor del coach
+if (parte('cómo repartir la semana')) try {
+  const { probarReparto } = await import('./e2e-reparto.mjs');
+  await probarReparto({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cómo repartir la semana:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, capítulo de carga y repeticiones) «Por qué este rango» en la hoja de un ejercicio y, al quedarse corto en una
+// serie, la app baja el peso de la siguiente (la ficha 20 va con «Entrenar con cabeza»)
+if (parte('qué peso y cuántas repeticiones')) try {
+  const { probarCarga } = await import('./e2e-carga.mjs');
+  await probarCarga({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ qué peso y cuántas repeticiones:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, capítulo de descansos entre series) El descanso según el ejercicio, su porqué y «Espera al reloj»
+if (parte('cuánto descansar entre series')) try {
+  const { probarDescansoSeries } = await import('./e2e-descanso-series.mjs');
+  await probarDescansoSeries({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ cuánto descansar entre series:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, migración 123) El árbol de FBE Esencial: varias semanas iguales (con el reloj del navegador), «El siguiente
+// paso en…» en su revisión y la nota de bajar despacio en la sesión
+if (parte('el árbol al atascarse')) try {
+  const { probarArbol } = await import('./e2e-arbol.mjs');
+  await probarArbol({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el árbol al atascarse:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (3/12/2026, capítulo de técnicas avanzadas) El selector de técnica del editor, su aviso al publicar y la técnica guiada
+if (parte('técnicas avanzadas')) try {
+  const { probarAvanzadas } = await import('./e2e-avanzadas.mjs');
+  await probarAvanzadas({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ técnicas avanzadas:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, entrega de FBE Equipo) el esfuerzo en el editor: «Esfuerzo en escalera» serie a serie
+// y, al publicar, el aviso del básico con todas las series a 9 o más
+if (parte('el esfuerzo en el editor')) try {
+  const { probarEsfuerzoEditor } = await import('./e2e-esfuerzo-editor.mjs');
+  await probarEsfuerzoEditor({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el esfuerzo en el editor:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, punto 19) el esfuerzo de la semana de un atleta, en la revisión semanal del coach
+if (parte('el esfuerzo de la semana en Revisar')) try {
+  const { probarEsfuerzoRevision } = await import('./e2e-esfuerzo-revision.mjs');
+  await probarEsfuerzoRevision({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el esfuerzo de la semana en Revisar:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, punto 18) «¿Cuántas le sobraban?» al corregir un vídeo, y las dos cifras para el atleta
+if (parte('tu ojo al corregir un vídeo')) try {
+  const { probarOjoCoach } = await import('./e2e-ojo-coach.mjs');
+  await probarOjoCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ tu ojo al corregir un vídeo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de esfuerzo, punto 20) «Pedir serie de referencia»: el editor, la sesión del atleta y la revisión
+if (parte('pedir serie de referencia')) try {
+  const { probarReferenciaCoach } = await import('./e2e-referencia-coach.mjs');
+  await probarReferenciaCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ pedir serie de referencia:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de sobrecarga progresiva, FBE Equipo) el árbol a un toque en «Programar según FBE» y los avisos de
+// progresión de «Antes de publicar»
+if (parte('sobrecarga progresiva en FBE Equipo')) try {
+  const { probarSobrecargaEquipo } = await import('./e2e-sobrecarga-equipo.mjs');
+  await probarSobrecargaEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ sobrecarga progresiva en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de volumen, FBE Equipo) «Especializar un músculo», los avisos de volumen de «Antes de publicar» y el
+// informe de las rutinas del catálogo
+if (parte('volumen en FBE Equipo')) try {
+  const { probarVolumenEquipo } = await import('./e2e-volumen-equipo.mjs');
+  await probarVolumenEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ volumen en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de distribución y frecuencia, lo que quedaba) la sesión que se saltó la primera en Hoy, las cuatro
+// luces en la ficha del atleta y el reparto de las plantillas
+if (parte('distribución y frecuencia, el resto')) try {
+  const { probarFrecuencia } = await import('./e2e-frecuencia.mjs');
+  await probarFrecuencia({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ distribución y frecuencia, el resto:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de carga y repeticiones, FBE Equipo) «Por repeticiones» en el editor, el aviso de 1 a 2 repeticiones
+// al publicar y el reparto por repeticiones en el informe del catálogo
+if (parte('carga y repeticiones en FBE Equipo')) try {
+  const { probarCargaEquipo } = await import('./e2e-carga-equipo.mjs');
+  await probarCargaEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ carga y repeticiones en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de descansos entre series, FBE Equipo) el aviso de la superserie al publicar
+if (parte('descansos entre series en FBE Equipo')) try {
+  const { probarDescansosEquipo } = await import('./e2e-descansos-equipo.mjs');
+  await probarDescansosEquipo({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ descansos entre series en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 1) «Dónde estás» en Hoy (FBE Equipo y FBE Esencial) y la ficha 23
+if (parte('periodización: dónde estás')) try {
+  const { probarPeriodizacion } = await import('./e2e-periodizacion.mjs');
+  await probarPeriodizacion({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización: dónde estás:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 2) el bloque de un toque y «N semanas sin descarga»
+if (parte('periodización en FBE Equipo')) try {
+  const { probarPeriodizacion2 } = await import('./e2e-periodizacion-2.mjs');
+  await probarPeriodizacion2({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización en FBE Equipo:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (4/12/2026, capítulo de periodización, entrega 4) la temporada con menos tiempo en FBE Esencial (vista previa)
+if (parte('periodización en FBE Esencial')) try {
+  const { probarPeriodizacionEsencial } = await import('./e2e-periodizacion-esencial.mjs');
+  await probarPeriodizacionEsencial({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ periodización en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (9/12/2026, v0.307) nutrición, la vuelta: el menú al día, cambiar una comida por otra parecida, lo que sueles poner y lo que no comes
+if (parte('nutrición: la vuelta (v0.307)')) try {
+  const { probarNutricionVuelta } = await import('./e2e-nutricion-vuelta.mjs');
+  await probarNutricionVuelta({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: la vuelta:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (9/12/2026, v0.309) nutrición en FBE Esencial: la pausa de dieta, «Días de más», «Tus alimentos» y «Proponme la semana»
+if (parte('nutrición en FBE Esencial (v0.309)')) try {
+  const { probarNutricionEsencial } = await import('./e2e-nutricion-esencial.mjs');
+  await probarNutricionEsencial({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición en FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (9/12/2026, v0.310) nutrición, la compra y la cocina: la lista por días y para la casa, la tarde de táper, la semana en papel y cocinar para más de uno
+if (parte('nutrición: la compra y la cocina (v0.310)')) try {
+  const { probarNutricionCompra } = await import('./e2e-nutricion-compra.mjs');
+  await probarNutricionCompra({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: la compra y la cocina:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (9/12/2026, v0.311) nutrición para el coach: la nutrición del equipo, la semana de un vistazo, contestar a un plato y traer el menú de otro atleta
+if (parte('nutrición: para el coach (v0.311)')) try {
+  const { probarNutricionCoach } = await import('./e2e-nutricion-coach.mjs');
+  await probarNutricionCoach({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: para el coach:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (10/12/2026, v0.312) nutrición, «Tus platos»: lo que come a menudo y no es una receta, con sus cifras, de un toque al menú y en la lista de la compra
+if (parte('nutrición: tus platos (v0.312)')) try {
+  const { probarMisPlatos } = await import('./e2e-mis-platos.mjs');
+  await probarMisPlatos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: tus platos:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

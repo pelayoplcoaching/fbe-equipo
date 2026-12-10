@@ -28,10 +28,12 @@ export function TextoConEnlaces({ texto, como = 'p', clase = '', conVista = true
 // enlaces y sus vistas de YouTube. Se pinta con etiquetas (strong, em, s, code, a), nunca como HTML. resaltar: lo que se
 // busca en el chat (se marca donde coincide, con <mark>).
 // fin (v0.55): lo que va al final del párrafo (el hueco para la hora y los ✓ de la burbuja, como WhatsApp)
+// (protocolos, 23-24) un enlace a esta misma app con «#protocolo/<id>» (lo manda el coach): se abre dentro, sin pestaña nueva
+const enlaceInterno = (v) => { const [a, h] = v.split('#'); return h?.startsWith('protocolo/') && a.startsWith(location.origin) ? `#${h}` : null; };
 export function TextoChat({ id = null, texto, clase = '', resaltar: consulta = '', conVista = true, fin = null }) {
   const tokens = tokensDeMensaje(id, texto);
   const enlaces = [];
-  const juntar = (ts) => { for (const x of ts) { if (x.t === 'enlace') enlaces.push(x); else if (x.hijos) juntar(x.hijos); } };
+  const juntar = (ts) => { for (const x of ts) { if (x.t === 'enlace') { if (!enlaceInterno(x.v)) enlaces.push(x); } else if (x.hijos) juntar(x.hijos); } };
   juntar(tokens);
   // (v0.56) con el «ahorro de datos» del móvil, sin miniaturas de YouTube (no se pide nada a Google): una tarjeta, como
   // los demás enlaces; de los que no son de YouTube, la tarjeta del primero, con su dominio (sin pedir nada a esa web)
@@ -44,6 +46,7 @@ export function TextoChat({ id = null, texto, clase = '', resaltar: consulta = '
     const k = `${base}-${i}`;
     if (x.t === 'texto') return <Fragment key={k}>{hoja(x.v, k)}</Fragment>;
     if (x.t === 'mono') return <code key={k} class="chat-mono">{hoja(x.v, k)}</code>;
+    if (x.t === 'enlace' && enlaceInterno(x.v)) return <a key={k} href={enlaceInterno(x.v)} class="enlace-texto">Abrir el protocolo en la app</a>;
     if (x.t === 'enlace') return <a key={k} href={x.v} target="_blank" rel="noopener noreferrer" class="enlace-texto">{x.v.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}{x.v.length > 70 ? '…' : ''}</a>;
     const Et = x.t === 'negrita' ? 'strong' : x.t === 'cursiva' ? 'em' : 's';
     return <Et key={k}>{pintar(x.hijos, k)}</Et>;

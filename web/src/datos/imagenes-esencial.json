@@ -1330,5 +1330,281 @@
       "1080": "imagenes/esencial/esencial-med-revisa-1080.976fd5e7.webp"
     },
     "color": "#4a3970"
+  },
+  "esencial-cambiar-uno": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-cambiar-uno-240.d7d967fe.webp",
+      "720": "imagenes/esencial/esencial-cambiar-uno-720.b4472fb1.webp",
+      "1080": "imagenes/esencial/esencial-cambiar-uno-1080.6ecfde9c.webp"
+    },
+    "color": "#3b2e65"
+  },
+  "esencial-referencia-resultado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-referencia-resultado-240.81fd7e12.webp",
+      "720": "imagenes/esencial/esencial-referencia-resultado-720.02897f5f.webp",
+      "1080": "imagenes/esencial/esencial-referencia-resultado-1080.f3d66223.webp"
+    },
+    "color": "#3f356a"
+  },
+  "esencial-serie-referencia": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-serie-referencia-240.211da4a4.webp",
+      "720": "imagenes/esencial/esencial-serie-referencia-720.f00c9c1d.webp",
+      "1080": "imagenes/esencial/esencial-serie-referencia-1080.823ca069.webp"
+    },
+    "color": "#513866"
+  },
+  "esencial-primer-dia-peso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-primer-dia-peso-240.3923935d.webp",
+      "720": "imagenes/esencial/esencial-primer-dia-peso-720.4f38dadf.webp",
+      "1080": "imagenes/esencial/esencial-primer-dia-peso-1080.7d0ad90c.webp"
+    },
+    "color": "#3f2f74"
+  },
+  "esencial-peso-anterior": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-peso-anterior-240.35c3b09e.webp",
+      "720": "imagenes/esencial/esencial-peso-anterior-720.dae53a79.webp",
+      "1080": "imagenes/esencial/esencial-peso-anterior-1080.1b5a883f.webp"
+    },
+    "color": "#432f70"
+  },
+  "esencial-mas-ligero": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-mas-ligero-240.04a9560e.webp",
+      "720": "imagenes/esencial/esencial-mas-ligero-720.73f03175.webp",
+      "1080": "imagenes/esencial/esencial-mas-ligero-1080.a147d872.webp"
+    },
+    "color": "#49357c"
+  },
+  "esencial-sesiones-cortas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-sesiones-cortas-240.d769989a.webp",
+      "720": "imagenes/esencial/esencial-sesiones-cortas-720.6b6e7e90.webp",
+      "1080": "imagenes/esencial/esencial-sesiones-cortas-1080.7168dd3d.webp"
+    },
+    "color": "#3f2f64"
+  },
+  "esencial-superserie": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-superserie-240.ea49f390.webp",
+      "720": "imagenes/esencial/esencial-superserie-720.2d7bc701.webp",
+      "1080": "imagenes/esencial/esencial-superserie-1080.421e2b3c.webp"
+    },
+    "color": "#463372"
+  },
+  "esencial-espera-reloj": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-espera-reloj-240.5e8e6cdb.webp",
+      "720": "imagenes/esencial/esencial-espera-reloj-720.5f090794.webp",
+      "1080": "imagenes/esencial/esencial-espera-reloj-1080.b6ab3a82.webp"
+    },
+    "color": "#41316c"
+  },
+  "esencial-tecnica-ultima": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-tecnica-ultima-240.9d0252ad.webp",
+      "720": "imagenes/esencial/esencial-tecnica-ultima-720.f7b0eb4d.webp",
+      "1080": "imagenes/esencial/esencial-tecnica-ultima-1080.920ef4e5.webp"
+    },
+    "color": "#422d70"
+  },
+  "esencial-descarga-ofrecida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-descarga-ofrecida-240.777a4fcc.webp",
+      "720": "imagenes/esencial/esencial-descarga-ofrecida-720.76630b71.webp",
+      "1080": "imagenes/esencial/esencial-descarga-ofrecida-1080.668969c2.webp"
+    },
+    "color": "#422f6e"
+  },
+  "esencial-temporada-corta": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-temporada-corta-240.9449a0d2.webp",
+      "720": "imagenes/esencial/esencial-temporada-corta-720.9b205e0d.webp",
+      "1080": "imagenes/esencial/esencial-temporada-corta-1080.14b85ff4.webp"
+    },
+    "color": "#50376d"
+  },
+  "esencial-dias-de-mas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-dias-de-mas-240.c14d7d93.webp",
+      "720": "imagenes/esencial/esencial-dias-de-mas-720.48095527.webp",
+      "1080": "imagenes/esencial/esencial-dias-de-mas-1080.8f811992.webp"
+    },
+    "color": "#493274"
+  },
+  "esencial-grupo-carne": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-carne-240.502f1124.webp",
+      "720": "imagenes/esencial/esencial-grupo-carne-720.6cac2b3a.webp",
+      "1080": "imagenes/esencial/esencial-grupo-carne-1080.e3c99919.webp"
+    },
+    "color": "#3e2a68"
+  },
+  "esencial-grupo-cereales": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-cereales-240.e26603a5.webp",
+      "720": "imagenes/esencial/esencial-grupo-cereales-720.7bed120d.webp",
+      "1080": "imagenes/esencial/esencial-grupo-cereales-1080.7e36b4fa.webp"
+    },
+    "color": "#443468"
+  },
+  "esencial-grupo-frutas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-frutas-240.0a4b25f7.webp",
+      "720": "imagenes/esencial/esencial-grupo-frutas-720.31f5e1d5.webp",
+      "1080": "imagenes/esencial/esencial-grupo-frutas-1080.d08b0c66.webp"
+    },
+    "color": "#3d2f61"
+  },
+  "esencial-grupo-grasas": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-grasas-240.336ba098.webp",
+      "720": "imagenes/esencial/esencial-grupo-grasas-720.74aeea85.webp",
+      "1080": "imagenes/esencial/esencial-grupo-grasas-1080.4a857b3c.webp"
+    },
+    "color": "#3b2969"
+  },
+  "esencial-grupo-huevos-lacteos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-huevos-lacteos-240.8b26446b.webp",
+      "720": "imagenes/esencial/esencial-grupo-huevos-lacteos-720.c29a2354.webp",
+      "1080": "imagenes/esencial/esencial-grupo-huevos-lacteos-1080.4589f642.webp"
+    },
+    "color": "#433467"
+  },
+  "esencial-grupo-legumbres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-legumbres-240.77f7b2cd.webp",
+      "720": "imagenes/esencial/esencial-grupo-legumbres-720.f883b0f9.webp",
+      "1080": "imagenes/esencial/esencial-grupo-legumbres-1080.207d87d4.webp"
+    },
+    "color": "#3f2e67"
+  },
+  "esencial-grupo-pescado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-pescado-240.56c03b23.webp",
+      "720": "imagenes/esencial/esencial-grupo-pescado-720.ea4ceb2f.webp",
+      "1080": "imagenes/esencial/esencial-grupo-pescado-1080.395569d4.webp"
+    },
+    "color": "#3e2d64"
+  },
+  "esencial-grupo-verduras": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-verduras-240.3c9b56f6.webp",
+      "720": "imagenes/esencial/esencial-grupo-verduras-720.2580f2c5.webp",
+      "1080": "imagenes/esencial/esencial-grupo-verduras-1080.38dd563f.webp"
+    },
+    "color": "#39286a"
+  },
+  "esencial-nutri-alimentos": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-nutri-alimentos-240.cf0a1ca5.webp",
+      "720": "imagenes/esencial/esencial-nutri-alimentos-720.dd6f5559.webp",
+      "1080": "imagenes/esencial/esencial-nutri-alimentos-1080.0a1716f9.webp"
+    },
+    "color": "#442f6f"
+  },
+  "esencial-nutri-menu": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-nutri-menu-240.65630469.webp",
+      "720": "imagenes/esencial/esencial-nutri-menu-720.f07498a7.webp",
+      "1080": "imagenes/esencial/esencial-nutri-menu-1080.d1022719.webp"
+    },
+    "color": "#403466"
   }
 }

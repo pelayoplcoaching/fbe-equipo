@@ -122,8 +122,15 @@ export function CifraObjetivo({ progreso, constancia, salud, objetivos = [] }) {
       {hayImagenObj(imagenObjetivo(objetivosDe(cuestionario.datos)[0])) && <ImagenObj id={imagenObjetivo(objetivosDe(cuestionario.datos)[0])} clase="cifra-objetivo-img" tamanos="56px" />}
       <span class="t-sobre" id="cifra-objetivo-t">Tu objetivo: {c.titulo.toLowerCase()}</span>
       <span class="peq secundario">{c.etiqueta}</span>
-      <p class="cifra-objetivo-v"><span class="num">{c.cifra}</span> <small>{c.unidad}</small></p>
-      <span class={`chip ${c.sube === true ? 'ok' : c.sube === false ? 'aviso' : 'morado'} cifra-objetivo-cambio`}>{c.sube === true && <Icono n="arriba" />}{c.sube === false && <Icono n="abajo" />}{c.detalle}</span>
+      {c.primera ? (
+        // (análisis 8/12, 12) aún sin semanas completas: qué saldrá aquí, en lugar de «0» y «0 en total»
+        <p class="cifra-objetivo-primera"><strong>Tu primera semana completa saldrá aquí</strong><span class="peq secundario">Cuenta cuando haces todas las sesiones de una semana.</span></p>
+      ) : (
+        <>
+          <p class="cifra-objetivo-v"><span class="num">{c.cifra}</span> <small>{c.unidad}</small></p>
+          <span class={`chip ${c.sube === true ? 'ok' : c.sube === false ? 'aviso' : 'morado'} cifra-objetivo-cambio`}>{c.sube === true && <Icono n="arriba" />}{c.sube === false && <Icono n="abajo" />}{c.detalle}</span>
+        </>
+      )}
       {/* (belleza B81) a todo el ancho, con su área y el punto de hoy */}
       <LineaAncha valores={c.serie} clase="mini-linea cifra-objetivo-linea" />
       {(() => { const m = c.peso ? metaPeso(objetivos) : c.ejercicioId ? metaFuerza(objetivos, c.ejercicioId) : null; return m ? <CaminoObjetivo o={m.objetivo} peso={!!c.peso} /> : null; })()}

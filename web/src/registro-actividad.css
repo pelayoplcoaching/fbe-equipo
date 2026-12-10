@@ -6,7 +6,7 @@
 .registro-bloque { max-width: 420px; }
 .registro-filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-8) var(--esp-12); }
 .registro-filtros .selector-chips { min-width: 0; }
-.registro-titulo { margin: 0; font-size: var(--letra-16); font-weight: 750; line-height: 1.25; }
+.registro-titulo { margin: 0; font-size: var(--letra-16); font-weight: 700; line-height: 1.25; }
 .registro-titulo:focus { outline: none; }
 .registro-sesion.enfocada { box-shadow: var(--anillo-acento); }
 .registro-cifras { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-14); margin: 0; }
@@ -16,10 +16,10 @@
 .registro-ej { display: grid; gap: var(--esp-6); padding: var(--esp-12) 0; border-top: var(--filo-fino) solid var(--linea); }
 .registro-ej.saltado .registro-ej-nombre { color: var(--tinta-2); }
 .registro-ej-cab { display: flex; align-items: center; gap: var(--esp-8); flex-wrap: wrap; }
-.registro-ej-nombre { display: grid; gap: var(--esp-2); font-weight: 650; flex: 1 1 12rem; min-width: 0; }
+.registro-ej-nombre { display: grid; gap: var(--esp-2); font-weight: 600; flex: 1 1 12rem; min-width: 0; }
 .registro-ej-nombre .cambio { font-weight: 500; }
 .registro-serie { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-4) var(--esp-8); }
-.registro-etq { flex: 0 0 4.5rem; font-size: var(--letra-12); font-weight: 650; color: var(--tinta-3); }
+.registro-etq { flex: 0 0 4.5rem; font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
 .serie-hueco { display: inline-flex; align-items: center; justify-content: center; min-width: 3.2rem; padding: var(--esp-2) var(--esp-6); border-radius: var(--r-6);
   border: var(--filo-fino) dashed var(--aviso); color: var(--aviso); font-weight: 700; }
 .serie-ficha.con-nota svg:last-of-type { width: var(--ico-12); height: var(--ico-12); }
@@ -31,7 +31,7 @@
 .registro-meta svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.5; }
 .registro-antes.sube svg { color: var(--ok); }
 .registro-antes.baja svg { color: var(--aviso); }
-.registro-meta .desc-fuera { color: var(--aviso); font-weight: 650; }
+.registro-meta .desc-fuera { color: var(--aviso); font-weight: 600; }
 .registro-ej-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-14); }
 .registro-proxima { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); }
 .registro-proxima .btn-peq { min-width: 3rem; font-variant-numeric: tabular-nums; }
@@ -54,7 +54,7 @@
 .actividad-cabecera { display: grid; gap: var(--esp-12); }
 .act-cifras { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-10) var(--esp-14); }
 .act-cifras div { display: grid; gap: var(--esp-2); min-width: 0; }
-.act-cifras dt { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-3); }
+.act-cifras dt { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
 .act-cifras dd { margin: 0; font-size: var(--letra-15); font-weight: 700; color: var(--tinta); }
 @media (min-width: 620px) { .act-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* (las clases del mapa llevan am-: .record ya es otra cosa en estilos.css) */
@@ -70,7 +70,7 @@
 .actividad-hora { margin-left: var(--esp-6); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
 .chip-nuevo { min-height: 0; padding: 0 var(--esp-6); margin-left: var(--esp-6); font-size: var(--letra-11); }
 .actividad .lista > li.nuevo { border-left: var(--filo-fuerte) solid var(--morado); }
-.actividad-visto { display: flex; align-items: center; gap: var(--esp-10); padding: var(--esp-6) var(--esp-14); font-size: var(--letra-12); font-weight: 650; color: var(--morado); }
+.actividad-visto { display: flex; align-items: center; gap: var(--esp-10); padding: var(--esp-6) var(--esp-14); font-size: var(--letra-12); font-weight: 600; color: var(--morado); }
 .actividad-visto::before, .actividad-visto::after { content: ""; flex: 1; border-top: var(--filo-fino) dashed var(--morado); }
 .lista > li:has(> .actividad-acciones) { display: grid; }
 .actividad-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-10); margin: calc(-1 * var(--esp-4)) var(--esp-14) var(--esp-10) var(--ra-sangria); }
@@ -81,7 +81,7 @@
 .kudos-frases .chip { white-space: normal; text-align: left; cursor: pointer; }
 .actividad-series { list-style: none; margin: 0 var(--esp-14) var(--esp-12) var(--ra-sangria); padding: var(--esp-10) var(--esp-12); display: grid; gap: var(--esp-8); border-radius: var(--r-10); background: var(--hoja-2); }
 .actividad-series li { display: grid; gap: var(--esp-4); }
-.actividad-series-nombre { font-weight: 650; font-size: var(--letra-14); }
+.actividad-series-nombre { font-weight: 600; font-size: var(--letra-14); }
 .actividad-respuesta { margin: 0 var(--esp-14) var(--esp-12) var(--ra-sangria); }
 .actividad-respuesta .btn { justify-self: start; }
 @media (max-width: 420px) {
@@ -106,12 +106,12 @@ button.serie-ficha[aria-pressed="true"] { box-shadow: var(--anillo-acento); }
 .registro-semana { display: grid; gap: var(--esp-10); }
 .registro-semana-cifras { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-10) var(--esp-14); }
 .registro-semana-cifras div { display: grid; gap: var(--esp-2); min-width: 0; }
-.registro-semana-cifras dt { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-3); }
+.registro-semana-cifras dt { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
 .registro-semana-cifras dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-2) var(--esp-6); font-size: var(--letra-15); font-weight: 700; color: var(--tinta); }
 @media (min-width: 620px) { .registro-semana-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .registro-semana-tit { display: grid; gap: var(--esp-2); }
 .registro-por-ejercicio th[scope="row"] { position: sticky; left: 0; z-index: 1; width: 11rem; min-width: 9rem; white-space: normal; background: var(--hoja); }
-.registro-por-ejercicio .pe-nombre { display: block; font-size: var(--letra-14); font-weight: 650; line-height: 1.3; color: var(--tinta); }
+.registro-por-ejercicio .pe-nombre { display: block; font-size: var(--letra-14); font-weight: 600; line-height: 1.3; color: var(--tinta); }
 .registro-por-ejercicio .pe-celda { white-space: nowrap; }
 .registro-por-ejercicio .pe-celda svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.5; vertical-align: middle; }
 .registro-por-ejercicio .pe-celda.sube svg { color: var(--ok); }
@@ -123,14 +123,14 @@ button.serie-ficha[aria-pressed="true"] { box-shadow: var(--anillo-acento); }
 
 /* ---------------------------------------------------------------- Actividad */
 .act-ritmo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-4) var(--esp-14); margin: 0; }
-.act-ritmo-etq { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-3); }
+.act-ritmo-etq { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
 .act-flecha { display: inline-flex; vertical-align: middle; }
 .act-flecha svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.5; }
 .act-flecha.sube { color: var(--ok); }
 .act-flecha.baja { color: var(--aviso); }
 .actividad-mirar { overflow: hidden; border-left: var(--filo-fuerte) solid var(--aviso); }
 .actividad-mirar-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); padding: var(--esp-12) var(--esp-14) var(--esp-4); }
-.actividad-mirar-titulo { margin: 0; display: inline-flex; align-items: center; gap: var(--esp-6); font-size: var(--letra-15); font-weight: 750; }
+.actividad-mirar-titulo { margin: 0; display: inline-flex; align-items: center; gap: var(--esp-6); font-size: var(--letra-15); font-weight: 700; }
 .actividad-mirar-titulo svg { width: var(--ico-16); height: var(--ico-16); color: var(--aviso); }
 .mirar-item { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-10); align-items: center; padding: var(--esp-10) var(--esp-14); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .actividad-fila { display: flex; align-items: center; gap: var(--esp-6); }
@@ -173,19 +173,19 @@ button.actividad-semana[aria-expanded="true"] > svg { transform: rotate(180deg);
 .actividad-semana-detalle .btn { justify-self: start; }
 .act-semana-cifras { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8) var(--esp-14); }
 .act-semana-cifras div { display: grid; gap: var(--esp-2); min-width: 0; }
-.act-semana-cifras dt { font-size: var(--letra-12); font-weight: 650; color: var(--tinta-3); }
+.act-semana-cifras dt { font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
 .act-semana-cifras dd { margin: 0; font-weight: 700; color: var(--tinta); }
 @media (min-width: 620px) { .act-semana-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .act-cal-mes { font-size: var(--letra-15); }
 .act-cal-rejilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-4); }
-.act-cal-dsem { text-align: center; font-size: var(--letra-11); font-weight: 650; color: var(--tinta-3); }
+.act-cal-dsem { text-align: center; font-size: var(--letra-11); font-weight: 600; color: var(--tinta-3); }
 .act-cal-dia { min-width: 0; max-width: 100%; aspect-ratio: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; padding: var(--esp-4) var(--esp-2);
   border: var(--filo-fino) solid var(--linea); border-radius: var(--r-10); background: var(--hoja); color: var(--tinta); font: inherit; cursor: pointer; }
 .act-cal-dia.con-sesion { background: var(--morado-suave); border-color: transparent; }
 .act-cal-dia.hoy { border-color: var(--tinta-3); }
 .act-cal-dia[aria-pressed="true"] { border-color: var(--morado); box-shadow: var(--anillo-acento); }
 .act-cal-dia:disabled { background: none; border-style: dashed; color: var(--tinta-3); cursor: default; }
-.act-cal-n { font-size: var(--letra-13); font-weight: 650; }
+.act-cal-n { font-size: var(--letra-13); font-weight: 600; }
 .act-cal-marcas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--esp-2); min-height: var(--esp-6); }
 .act-cal-marcas i, .act-cal-leyenda i { display: inline-block; width: var(--esp-6); height: var(--esp-6); border-radius: 50%; background: var(--tinta-3); }
 .act-cal-leyenda { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-12); margin: 0; }

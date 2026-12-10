@@ -24,13 +24,16 @@ import { discosCon } from '../../logica/teclado.js';
 import { Travesia } from './TravesiaTarjeta.jsx';
 import { Apuntes } from './ApuntesTarjeta.jsx';
 import { pesoNum, etiquetaPeso, vista, redondearCarga, enLibras } from '../../logica/unidades.js';
-import { ajusteEnVivo, ajustePrimeraSerie, repsSiguiente } from '../../logica/ajuste-vivo.js';
+import { ajusteEnVivo, ajustePrimeraSerie, repsSiguiente, ajusteCarga } from '../../logica/ajuste-vivo.js';
 import { Cartel, LuzBorde, useTumbado, useForma } from './DescansoGrande.jsx';
 import { formaPastilla } from '../../logica/descanso-vista.js';
 // (v0.259, D6, P: 'primera_serie') FBE Esencial: la segunda serie sale de cómo fue la primera (ajustePrimeraSerie). Lo pone
 // la sesión al pintarse (quien va por su cuenta, con la clave encendida); vale para todo lo de esa sesión (tarjetas y enfoque).
 let PRIMERA = false;
 export const fijarPrimeraSerie = (v) => { PRIMERA = !!v; };
+// (capítulo de carga) quien va por su cuenta: sus kilos los pone la app, no un coach (lo pone la sesión, como lo de arriba)
+let SUYO = false;
+export const fijarPorSuCuenta = (v) => { SUYO = !!v; };
 
 // Piezas compartidas por la sesión (lista) y el modo enfoque
 
@@ -168,6 +171,8 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   const [fuera, setFuera] = useState(false);
   const conPildora = !clase.includes('en-enfoque');
   useMarcaPagina('hay-descanso', conPildora && fuera);
+  // (5/12/2026, belleza 6.47) con el reloj grande a la vista, los avisos suben arriba y dejan ver la cuenta atrás
+  useMarcaPagina('fb6-reloj-visto', conPildora && !fuera && quedan > 0);
   useEffect(() => {
     const el = caja.current?.querySelector('.reloj-descanso');
     if (!conPildora || !el || typeof IntersectionObserver === 'undefined') return undefined;
@@ -321,6 +326,8 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <DegradadoAro id="aro-descanso" gira />
           <circle class="carril" cx="100" cy="100" r={R} />
+          {/* (5/12/2026, belleza 11.10) una marca por minuto en la esfera (de 2 a 10 minutos) */}
+          {quedan > 0 && total >= 120 && total <= 600 && total % 60 === 0 && <circle class="fbA11-marcas" cx="100" cy="100" r={R - 13} pathLength={total / 60} stroke-dasharray=".022 .978" stroke-dashoffset=".011" transform="rotate(-90 100 100)" />}
           {/* (diseño, tanda 44) la punta del arco, con luz, mientras corre; una onda en cada uno de los tres últimos segundos;
               y, al terminar, el aro se cierra de un trazo, salen los rayos y dos ondas (el lobo llama) */}
           <ArcoDescanso q={quedan} frac={frac} R={R} C={C} />
@@ -448,7 +455,9 @@ export function prepararEjercicio(e, actual, ultimas, foco, progresionAuto) {
       const obj = { rpe: o.rpe ?? prescripcion.rpe_objetivo, rir: prescripcion.rir_objetivo };
       const a1 = PRIMERA && k === 2 && previa && o.kg == null ? ajustePrimeraSerie({ primera: previa, objetivo: obj, reps: o.reps ?? previa.reps, nombre: ej.nombre }) : null;
       const aj = (a1 && (a1.sentido === 'bajar' || progresionAuto) ? a1 : null)
-        || (previa && o.kg == null && !(PRIMERA && k === 2) ? ajusteEnVivo({ previa, objetivo: obj, reps: o.reps ?? previa.reps, nombre: ej.nombre, subir: !!progresionAuto }) : null);
+        || (previa && o.kg == null && !(PRIMERA && k === 2) ? ajusteEnVivo({ previa, objetivo: obj, reps: o.reps ?? previa.reps, nombre: ej.nombre, subir: !!progresionAuto }) : null)
+        // (capítulo de carga) lo que el ajuste de siempre no resuelve: series largas, quedarse corto y más de 30
+        || (previa && (o.kg == null || SUYO) ? ajusteCarga({ previa, objetivo: obj, reps: o.reps ?? previa.reps, minimo: o.reps ?? prescripcion.reps_min, nombre: ej.nombre, kgFijado: o.kg != null, kgFijadoCoach: false, subir: !!progresionAuto, porTiempo: !!ej.por_tiempo }) : null);
       return { kg: aj ? aj.kg : o.kg ?? base.kg, reps: o.reps ?? base.reps, rpe: o.rpe ?? null, objetivo: o, ...(aj ? { ajuste: aj } : {}) };
     }
     if (previa) {
@@ -457,8 +466,9 @@ export function prepararEjercicio(e, actual, ultimas, foco, progresionAuto) {
       const obj = { rpe: prescripcion.rpe_objetivo, rir: prescripcion.rir_objetivo };
       const a1 = PRIMERA && k === 2 ? ajustePrimeraSerie({ primera: previa, objetivo: obj, reps, nombre: ej.nombre }) : null;
       const aj = (a1 && (a1.sentido === 'bajar' || progresionAuto) ? a1 : null)
-        || (PRIMERA && k === 2 ? null : ajusteEnVivo({ previa, objetivo: obj, reps, nombre: ej.nombre, kgFijado: prescripcion.carga_sugerida_kg != null, subir: !!progresionAuto }));
-      return aj ? { kg: aj.kg, reps: aj.reps, ajuste: aj } : { kg: previa.kg, reps: previa.reps };
+        || (PRIMERA && k === 2 ? null : ajusteEnVivo({ previa, objetivo: obj, reps, nombre: ej.nombre, kgFijado: prescripcion.carga_sugerida_kg != null, subir: !!progresionAuto }))
+        || ajusteCarga({ previa, objetivo: obj, reps, minimo: prescripcion.reps_min, nombre: ej.nombre, kgFijado: prescripcion.carga_sugerida_kg != null, kgFijadoCoach: prescripcion.carga_sugerida_kg != null && !SUYO, subir: !!progresionAuto, porTiempo: !!ej.por_tiempo });
+      return aj ? { kg: aj.kg, reps: aj.reps ?? reps, ajuste: aj } : { kg: previa.kg, reps: previa.reps };
     }
     return propuestaSerie(prescripcion, ultimas?.series, k, { sugerencia, pautaAnterior: ultimas?.pauta });
   };

@@ -32,8 +32,9 @@ export function AvisosCoach({ enTramo = false }) {
           <img class="aviso-lobo" src={LOBO} alt="" width="36" height="36" aria-hidden="true" />
           <div class="pila-xs">
             {enTramo ? a.atleta_id && <span class="mini aviso-de">Para ti</span> : <span class="mini aviso-de">De {de}{a.atleta_id ? ', para ti' : ''}</span>}
-            {/* (vista 257) como mucho tres líneas, con «Leer más» (si lleva un vídeo, entero: el vídeo se ve debajo) */}
-            {/youtu\.?be/i.test(a.texto) ? <TextoConEnlaces texto={a.texto} /> : <TresLineas como="div" clase="aviso-texto"><TextoConEnlaces texto={a.texto} como="span" /></TresLineas>}
+            {/* (vista 257) como mucho tres líneas, con «Leer más» (si lleva un vídeo, entero: el vídeo se ve debajo).
+                (5/12/2026) su clase no es `aviso-texto`: esa es la de los avisos rojos de la carrera y lo pintaba en rojo */}
+            {/youtu\.?be/i.test(a.texto) ? <TextoConEnlaces texto={a.texto} /> : <TresLineas como="div" clase="aviso-coach-texto"><TextoConEnlaces texto={a.texto} como="span" /></TresLineas>}
             {a.hasta && <span class="mini terciario">{textoVigencia(a)}</span>}
           </div>
           <button class="btn btn-icono plano amb-aviso-x" onClick={() => setCerrados([...cerrados, a.id].slice(-50))} aria-label="Ocultar el aviso"><Icono n="cerrar" /></button>

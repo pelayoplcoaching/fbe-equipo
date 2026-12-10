@@ -65,7 +65,7 @@
 .rad-mias-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-6); }
 .rad-mia-btn { display: grid; gap: var(--esp-2); width: 100%; text-align: left; padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10); border: var(--filo-fino) solid var(--linea); background: var(--hoja); color: var(--tinta); font: inherit; cursor: pointer; min-width: 0; }
 .rad-mia-btn:hover { border-color: var(--morado); }
-.rad-mias-titulo { display: flex; align-items: center; gap: var(--esp-6); flex-wrap: wrap; font-weight: 650; font-size: var(--letra-14); }
+.rad-mias-titulo { display: flex; align-items: center; gap: var(--esp-6); flex-wrap: wrap; font-weight: 600; font-size: var(--letra-14); }
 .rad-guardar { align-items: center; gap: var(--esp-8); }
 .rad-guardar input[type="text"] { flex: 1 1 180px; min-width: 0; }
 

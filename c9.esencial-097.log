@@ -1,0 +1,44 @@
+crear_recordatorios de la 097: la de la 095 con cuatro bloques más
+  ✓ empieza exactamente como la de la 095 y añade sus cuatro bloques al final, cada uno a prueba de fallos
+  ✓ la base de prueba tiene la 097
+  ✓ el panel del coach: los cuatro de FBE Esencial (Lucas no), invitados, con su código vigente y su lunes, sin cuenta aún
+
+Por qué no vale un código
+  ✓ el de Ana vale (y se sabe que es de FBE Esencial)
+  ✓ el de Lucas también, y no es de FBE Esencial
+  ✓ mirar uno que vale no cuenta como intento
+  ✓ uno inventado: «no existe»
+  ✓ el viejo de Elena, «hay uno más nuevo»; el nuevo, vale
+  ✓ el de Dani, pasada su fecha: «caducado»
+  ✓ con 5 fallidos en una hora, «demasiados» (también para un código que vale) y el canje tampoco deja
+  ✓ sin sesión no se puede preguntar por un código
+  ✓ ninguna de las dos funciones nuevas se puede ejecutar sin sesión
+  ✓ con su cuenta ya vinculada, «vinculada»
+  ✓ para otra cuenta, el de Ana ya es «ya usado»
+  ✓ el panel del alta, solo el coach
+
+El alta de cada uno, para el panel
+  ✓ de Ana: cuándo activó su cuenta, avisos por correo (no en el móvil), su cuestionario limpio y su plan desde su lunes; aún sin entrenar
+  ✓ sus planes empiezan su lunes
+
+Si llega tarde
+  ✓ pasado su lunes: este lunes de lunes a miércoles y, desde el jueves, el siguiente (hoy, 2026-12-07)
+  ✓ con su lunes esta semana, igual: este lunes hasta el miércoles; desde el jueves, el siguiente (2026-12-07)
+
+Los avisos de empezar
+  ✓ la víspera a las 20:00, aún no (va a su hora de la tarde, las 21:00)
+  ✓ la víspera, a su hora: «Mañana empiezas» a Ana y a Berta (a Lucas, no) (Ana,Berta)
+  ✓ y no se repite
+  ✓ su lunes, a su hora de la mañana: «Hoy empiezas» a Ana (Ana)
+  ✓ a Berta le llega «Hoy toca» (planificó ese día) y no también «Hoy empiezas»
+  ✓ el miércoles, aún no
+  ✓ el jueves de su semana 1, a quien no ha hecho ninguna sesión: «¿Empezamos?» a Ana (Ana)
+  ✓ la víspera de su semana 5 (otro bloque), nada: solo se empieza una vez
+
+Al coach, los vistos buenos sin confirmar
+  ✓ con 2 días, aún no
+  ✓ a las 9:30, aún no (por la mañana, de 10 a 12)
+  ✓ con 4 días, al coach: «Un visto bueno espera tu confirmación», a Atletas (De FBE Esencial; el más antiguo, desde el 30/11. Los tienes en Atletas.)
+  ✓ uno al día
+
+31 comprobaciones correctas, 0 fallos

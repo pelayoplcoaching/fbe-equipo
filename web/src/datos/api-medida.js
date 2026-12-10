@@ -66,7 +66,7 @@ function crear(api, b) {
     async pausarComunidad(dias) {
       return b.rpc('comunidad_pausar', { p_dias: dias == null ? null : Math.round(Number(dias)) }).catch(falta113);
     },
-    // Qué avisos de la comunidad te llegan: 'todo', 'menciones' o 'nada'
+    // Qué avisos de la comunidad te llegan: 'todo', 'menciones', 'resumen' (con la 114) o 'nada'
     async avisosComunidad(modo) {
       return b.rpc('comunidad_avisos_modo', { p_modo: modo }).catch(falta113);
     },

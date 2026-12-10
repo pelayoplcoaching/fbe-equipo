@@ -76,7 +76,7 @@ export async function probarComunidadViva({ navegador, check, base = 'http://loc
       const sinVotar = await enc.locator('.eo-barra').count();
       await enc.locator('button.encuesta-opcion').first().click();
       await enc.locator('.eo-barra').first().waitFor();
-      const a = await animadas(p, '.encuesta .eo-barra, .encuesta .eo-texto svg');
+      const a = await animadas(p, '.encuesta .eo-barra, .encuesta .eo-texto svg, .encuesta .eo-texto > .avatar');
       await quietas(p, '.encuesta *');
       const barras = await enc.locator('.eo-barra').evaluateAll((els) => els.map((e) => { const pct = Number(e.style.getPropertyValue('--pct')); const r = e.getBoundingClientRect(), c = e.parentElement.getBoundingClientRect(); return Math.abs(r.width / c.width - pct) < 0.02 && e.offsetWidth >= c.width - 4; }));
       check(sinVotar === 0 && a.some((x) => x.startsWith('cv-barra-crece')) && a.some((x) => x.startsWith('cv-golpe')) && barras.length >= 2 && barras.every(Boolean),

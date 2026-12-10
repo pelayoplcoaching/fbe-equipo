@@ -179,6 +179,10 @@ export function palabrasEsfuerzo(e) {
   return 'muy fuerte: no puedes hablar';
 }
 
+// (8/12/2026, semana base y protocolo de cardio) Vigoroso: la pauta a esfuerzo 7 o más (o zona 4-5) o su esfuerzo de la
+// sesión de 7 o más
+export const esVigoroso = (s) => Number(s?.cardio?.esfuerzo) >= 7 || Number(s?.cardio?.zona) >= 4 || Number(s?.rpe_sesion) >= 7;
+
 // Lo hecho de cardio en una sesión: su registro o, en una sesión de cardio de antes de la v0.17 (sin registro),
 // su duración; null si no hay cardio. La misma regla en Progreso, «Tu semana» y el informe.
 export function cardioHechoDe(s) {
@@ -202,4 +206,20 @@ export function cardioPorSemana(sesiones, lunes) {
     }
     return { lunes: l, minutos, km: Math.round(km * 10) / 10, sesiones: n };
   });
+}
+
+// (4/12/2026, capítulo de nutrición, cardio y suplementos, punto 7; frase aprobada por Pelayo a las 11:08) Un solo aviso de
+// cardio en «Antes de publicar»: con un objetivo de ganar músculo o fuerza, más de dos sesiones de intervalos en la semana.
+// Una sesión es de intervalos si su pauta es de calidad, tiene un bloque de repeticiones, va a zona 4 o 5 o a esfuerzo 8 o más.
+export const INTERVALOS_TOPE = 2;
+export function esIntervalos(c) {
+  if (!c || typeof c !== 'object') return false;
+  return c.tipo === 'calidad' || (Array.isArray(c.partes) && c.partes.some((p) => p?.fase === 'bloque' && Number(p.reps) >= 2))
+    || Number(c.zona) >= 4 || Number(c.esfuerzo) >= 8;
+}
+// sesiones: las de la semana ([{ tipo, cardio }]); objetivos: los de su cuestionario → la frase | null
+export function avisoIntervalos({ sesiones = [], objetivos = [] } = {}) {
+  if (!(objetivos || []).some((o) => o === 'musculo' || o === 'fuerza')) return null;
+  const n = (sesiones || []).filter((s) => esIntervalos(s?.cardio)).length;
+  return n > INTERVALOS_TOPE ? `${n} sesiones de intervalos esta semana y su objetivo es ganar músculo: con una o dos basta.` : null;
 }

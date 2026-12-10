@@ -1,6 +1,6 @@
 // FBE Esencial, el alta (tandas 2 y 3, lógica pura): sus días de entreno (logica/esencial-dias.js) y lo de la primera semana.
 import { nombreDias, seguidos, PROPUESTA_DIAS, diaDeSemana, diasDeSemana, planDias, leerDias, guardarDias } from '../web/src/logica/esencial-dias.js';
-import { textoQuePeso, consejoPeso, textoSiguiente, textoConsejo, TEXTO_AGUJETAS } from '../web/src/logica/esencial-primera.js';
+import { textoQuePeso, consejoPeso, textoSiguiente, textoConsejo, TEXTO_AGUJETAS, parienteDe, pesoDesdePariente } from '../web/src/logica/esencial-primera.js';
 import { consejoPreparacion } from '../web/src/logica/preparacion.js';
 
 let ok = 0, fallos = 0;
@@ -45,6 +45,14 @@ console.log('\nSu primera semana (tanda 3)');
 check(/El primer día no lo sabe nadie/.test(textoQuePeso(4.5)) && /te sobren cuatro o cinco\.$/.test(textoQuePeso(4.5)) && /te sobren tres\.$/.test(textoQuePeso(3)),
   '«¿Qué peso pongo?»: lo que le tienen que sobrar, en letra (4,5 → «cuatro o cinco»; 3 → «tres»)');
 check(/cuatro o cinco\.$/.test(textoQuePeso(null)) && /cuatro o cinco\.$/.test(textoQuePeso(7)), 'sin dato (o uno raro), lo de la guía: cuatro o cinco');
+// (3/12/2026, capítulo de técnica) el primer peso del press cerrado, un 20 % menos que su press de banca
+const hb = [{ ejercicio: 'Press banca', fecha: '2026-11-20', kg: 80, reps: 5 }, { ejercicio: 'Press banca', fecha: '2026-11-27', kg: 72.5, reps: 6 }, { ejercicio: 'Press banca', fecha: '2026-11-27', kg: 70, reps: 8 },
+  { ejercicio: 'Press banca', fecha: '2026-12-01', kg: 0, reps: 10 }, { ejercicio: 'Press inclinado con mancuernas', fecha: '2026-12-02', kg: 30, reps: 10 }];
+const pp = pesoDesdePariente('Press banca agarre cerrado', hb);
+check(pp && pp.kg === 57.5 && pp.de === 72.5 && /unos 57,5 kg: un 20 % menos que lo último que levantaste en él \(72,5 kg\)/.test(pp.texto),
+  'press cerrado: un 20 % menos que la serie más pesada del último día de press de banca, redondeado hacia abajo a 2,5 kg');
+check(!!parienteDe('Press de banca con agarre cerrado') && !parienteDe('Press banca') && pesoDesdePariente('Press banca', hb) === null && pesoDesdePariente('Press banca agarre cerrado', []) === null
+  && pesoDesdePariente('Press banca agarre cerrado', [{ ejercicio: 'Press banca', fecha: '2026-11-20', kg: 2.5, reps: 5 }]) === null, 'solo para el press cerrado y si ha hecho press de banca con kilos');
 check(/sube/.test(consejoPeso(1)) && /sube/.test(consejoPeso(2)) && consejoPeso(3) === null && consejoPeso(6) === null && consejoPeso(9) === null && /baja/.test(consejoPeso(10)),
   'tras su primera serie: le sobraban 8 o más → que suba; ninguna → que baje; si no, nada');
 check(consejoPeso(null) === null && consejoPeso('') === null && consejoPeso('x') === null, 'sin esfuerzo apuntado, nada');

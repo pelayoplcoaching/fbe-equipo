@@ -42,6 +42,15 @@ begin
   end if;
 end $$;
 
+-- (migración 114) el resumen diario de la comunidad, cada hora (solo sale de 20:00 a 21:00, hora de Madrid). La 114 ya lo
+-- programa si la base tiene pg_cron; esto es por si se ejecutó antes. Para pararlo: select cron.unschedule('fbe-resumen-comunidad');
+do $$
+begin
+  if to_regprocedure('fbe_privado.comunidad_mandar_resumenes(timestamptz)') is not null then
+    perform cron.schedule('fbe-resumen-comunidad', '3 * * * *', 'select fbe_privado.comunidad_mandar_resumenes()');
+  end if;
+end $$;
+
 -- Para comprobar que va: las últimas ejecuciones y lo que respondió la función
 -- select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
 -- select status_code, content from net._http_response order by created desc limit 5;

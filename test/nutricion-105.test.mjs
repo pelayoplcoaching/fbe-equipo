@@ -21,9 +21,20 @@ const falla = async (fn) => { try { await fn(); return null; } catch (e) { retur
 const superusuario = `reset role; select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claims', '', false);`;
 const hoy = hoyISO(), lunes = lunesDe(hoy);
 await db.exec('reset role;');
+const despues105 = (await db.query('select numero from fbe_migraciones where numero > 105 order by numero')).rows.map((x) => Number(x.numero));
 await db.exec('delete from fbe_migraciones where numero > 105;');
 await db.exec(SQL('105_nutricion_motor.sql'));
 await db.exec(SQL('105_nutricion_motor.sql'));   // (se puede repetir)
+// (127) las de después vuelven a la lista y la 127 vuelve a poner su cálculo (con las cifras de las decisiones D y E del
+// capítulo de nutrición): es la única que cambia lo que la 105 acaba de redefinir
+if (despues105.length) await db.exec(`insert into fbe_migraciones (numero) values ${despues105.map((n) => `(${n})`).join(', ')} on conflict do nothing`);
+// (128, 8/12/2026) la 127 no se deja repetir si la base ya tiene una posterior: se quitan un momento de la lista y vuelven
+if (despues105.includes(127)) {
+  const despues127 = despues105.filter((n) => n > 127);
+  await db.exec('delete from fbe_migraciones where numero > 127;');
+  await db.exec(SQL('127_nutricion_cifras.sql'));
+  if (despues127.length) await db.exec(`insert into fbe_migraciones (numero) values ${despues127.map((n) => `(${n})`).join(', ')} on conflict do nothing`);
+}
 
 console.log('La 105');
 await db.exec(superusuario);
@@ -31,7 +42,7 @@ const priv = (await db.query(`select has_function_privilege('anon', 'public.nutr
   has_function_privilege('anon', 'public.nutricion_revision(jsonb, uuid)', 'execute') a2, has_function_privilege('anon', 'public.nutricion_salud_valida(jsonb)', 'execute') a3,
   has_function_privilege('authenticated', 'public.nutricion_plan_motor(jsonb, uuid)', 'execute') u1, has_function_privilege('authenticated', 'public.nutricion_salud_valida(jsonb)', 'execute') u3,
   has_function_privilege('authenticated', 'fbe_privado.nutricion_plan_calcular(jsonb)', 'execute') u4, (select max(numero) from fbe_migraciones) n`)).rows[0];
-check(!priv.a1 && !priv.a2 && !priv.a3 && priv.u1 && priv.u3 && !priv.u4 && Number(priv.n) === 105, 'sin sesión, nada; el cálculo, solo por dentro; la base queda en la 105');
+check(!priv.a1 && !priv.a2 && !priv.a3 && priv.u1 && priv.u3 && !priv.u4 && Number(priv.n) === Math.max(105, ...despues105), 'sin sesión, nada; el cálculo, solo por dentro; la base queda en la última migración (la 105 o la que hubiera después)');
 
 console.log('\nEl cálculo de la base es el de la app (planMotor)');
 {

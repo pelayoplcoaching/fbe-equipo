@@ -29,6 +29,10 @@ import { CorredoresPanel } from './CarreraCoach.jsx';
 import { EsencialPanel } from './EsencialPanel.jsx';
 import { HojaAltasEsencial } from './EsencialAltas.jsx';
 import { mensajeInvitacion } from '../../logica/esencial-altas.js';
+import { perezoso } from '../perezoso.jsx';
+
+// (nutrición, tanda 5) «Nutrición del equipo», en su propio trozo: se pide al abrirla
+const HojaNutricionEquipo = perezoso(() => import('./NutricionEquipo.jsx'), 'HojaNutricionEquipo', { mientras: null });
 import { esPorSuCuenta, diasInvitacion } from '../../logica/esencial.js';
 import { TITULO_COLUMNA, ORDENES, AGRUPAR, CONTADORES, NOMBRE_MARCA, FILTROS_VACIOS, limpiarFiltros, cumpleEstado, cumpleFiltros, coincide, contar, ordenar, agrupar, dirInicial,
   etiquetasUsadas, etiquetasDe, fijado as fijadoDe, sinLeerDe, textoFiltros, conEtiqueta, proximaDe, TEXTO_PROXIMA_CORTO, checkinAlDia, diasSinEntrenar,
@@ -330,17 +334,12 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
             {AGRUPAR.map(([k, t]) => <option key={k} value={k}>{k ? `Agrupar: ${t.toLowerCase()}` : t}</option>)}
           </select>
           <button type="button" class="btn btn-peq" aria-pressed={nFiltros ? 'true' : 'false'} onClick={() => setHoja('filtros')}><Icono n="opciones" /> Filtros{nFiltros ? ` (${nFiltros})` : ''}</button>
-          {!estrecha && <button type="button" class="btn btn-peq" onClick={() => setHoja('columnas')}><Icono n="vista" /> Columnas</button>}
+          {/* (análisis 8/12, 13) en la fila, solo lo de cada día; lo que se usa de vez en cuando (columnas, vistas, panel al
+              lado, avisos, colores, exportar y teclas), dentro de «Más», también en el ordenador (antes, tres filas de botones) */}
           <button type="button" class="btn btn-peq" aria-pressed={aj.compacta ? 'true' : 'false'} onClick={() => ponerAjustes({ compacta: !aj.compacta })}>Vista compacta</button>
           <button type="button" class="btn btn-peq" aria-pressed={elegir ? 'true' : 'false'} onClick={() => setElegir(!elegir)}><Icono n="seleccionar" /> Elegir varios</button>
-          <button type="button" class="btn btn-peq" onClick={() => setHoja('vistas')}><Icono n="guardar" /> Tus vistas</button>
           <button type="button" class="btn btn-peq" aria-pressed={aj.tablero ? 'true' : 'false'} onClick={() => ponerAjustes({ tablero: !aj.tablero })}><Icono n="plantillas" /> Tablero</button>
-          {!muyEstrecha && <button type="button" class="btn btn-peq" aria-pressed={aj.lateral ? 'true' : 'false'} onClick={() => ponerAjustes({ lateral: !aj.lateral })}><Icono n="vista" /> Panel al lado</button>}
-          {!estrecha && <button type="button" class="btn btn-peq" onClick={() => setHoja('avisos')}><Icono n="alerta" /> Tus avisos</button>}
-          {!estrecha && <button type="button" class="btn btn-peq" onClick={exportar}><Icono n="descargar" /> Exportar</button>}
-          {!estrecha && usadas.length > 0 && <button type="button" class="btn btn-peq" onClick={() => setHoja('colores')}><Icono n="paleta" /> Colores</button>}
-          {!estrecha && <button type="button" class="btn btn-peq btn-icono-texto" onClick={() => setHoja('teclas')} aria-label="Teclas de la lista"><Icono n="teclado" /></button>}
-          {estrecha && <button type="button" class="btn btn-peq" onClick={() => setHoja('mas')} aria-label="Más de la lista"><Icono n="ajustes" /> Más</button>}
+          <button type="button" class="btn btn-peq" onClick={() => setHoja('mas')} aria-label="Más de la lista"><Icono n="ajustes" /> Más</button>
         </div>
       </div>
       {(aj.vistas || []).length > 0 && (
@@ -470,13 +469,20 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
         alCambio={() => res.recargar(true)} />}
       {hoja === 'avisos' && <HojaUmbrales umbrales={aj.umbrales} alCambiar={(u) => ponerAjustes({ umbrales: u })} alCerrar={() => setHoja(null)} />}
       {hoja === 'tarjeta' && <HojaTarjeta tarjeta={aj.tarjeta} alCambiar={(t) => ponerAjustes({ tarjeta: t })} alCerrar={() => setHoja(null)} />}
+      {hoja === 'nutri' && <HojaNutricionEquipo filas={datos || []} abrir={abrir} alCerrar={() => setHoja(null)} />}
       {hoja === 'mas' && (
         <Hoja titulo="Más de la lista" alCerrar={() => setHoja(null)} ancho={460}>
           <div class="pila-s">
-            <button type="button" class="btn" onClick={() => setHoja('tarjeta')}><Icono n="vista" /> Datos de las tarjetas</button>
+            {!estrecha && <button type="button" class="btn" onClick={() => setHoja('columnas')}><Icono n="vista" /> Columnas</button>}
+            {estrecha && <button type="button" class="btn" onClick={() => setHoja('tarjeta')}><Icono n="vista" /> Datos de las tarjetas</button>}
+            <button type="button" class="btn" onClick={() => setHoja('vistas')}><Icono n="guardar" /> Tus vistas</button>
+            {!muyEstrecha && <button type="button" class="btn" aria-pressed={aj.lateral ? 'true' : 'false'} onClick={() => { setHoja(null); ponerAjustes({ lateral: !aj.lateral }); }}><Icono n="vista" /> Panel al lado</button>}
+            {/* (9/12/2026, nutrición, tanda 5) la nutrición de todos, en una pantalla */}
+            <button type="button" class="btn" data-nutri-equipo-abrir="" onClick={() => setHoja('nutri')}><Icono n="nutricion" /> Nutrición del equipo</button>
             <button type="button" class="btn" onClick={() => setHoja('avisos')}><Icono n="alerta" /> Tus avisos</button>
             {usadas.length > 0 && <button type="button" class="btn" onClick={() => setHoja('colores')}><Icono n="paleta" /> Colores de tus etiquetas</button>}
             <button type="button" class="btn" onClick={() => { setHoja(null); exportar(); }}><Icono n="descargar" /> Exportar la lista</button>
+            {!estrecha && <button type="button" class="btn" onClick={() => setHoja('teclas')}><Icono n="teclado" /> Teclas de la lista</button>}
           </div>
         </Hoja>
       )}

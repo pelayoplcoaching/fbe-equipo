@@ -59,6 +59,13 @@ export function explicar(h) {
     if (h.por_tiempo || !(a.kg > 0) || d.kg == null) return con('baja', 'Baja un poco', 'Baja un poco: llevabas tres semanas igual. Con algo menos vuelves a sumar y a subir.');
     return con('baja', `Baja a ${kilos(d.kg)}`, `Bajas de ${kilos(a.kg)} a ${kilos(d.kg)}: llevabas tres semanas con el mismo peso y las mismas repeticiones. Con un poco menos vuelves a sumar repeticiones y a subir.`);
   }
+  // (4/12/2026, capítulo de carga y repeticiones, punto 6, P: 'peso_partida') tras el primer día, su peso de partida
+  if (h.frenos?.includes('peso_partida') && h.peso_partida) return con('marca', `Empiezas con ${kilos(h.peso_partida.kg)}`, h.peso_partida.texto);
+  // (4/12/2026, capítulo de carga y repeticiones, punto 7, P: 'peso_no_sale') el peso nuevo no salió: vuelve al anterior
+  if (h.frenos?.includes('peso_no_sale') && h.peso_no_sale) {
+    const x = h.peso_no_sale;
+    return con('baja', `Vuelve a ${kilos(x.kg)}`, `Con ${kilos(x.de)} la primera serie ${x.motivo === 'limite' ? 'salió al límite' : 'se quedó corta'}. Esta semana vuelves a ${kilos(x.kg)} y buscas una repetición más; cuando la tengas, subimos otra vez.`);
+  }
   // (v0.247, P: apagado) pidió la semana suave, o venía de dos sesiones muy duras: se repite la carga
   if (h.frenos?.includes('suave')) return con('igual', 'Se repite', 'La semana pasada la pediste suave: esta repites la carga de antes, sin subir ni bajar.');
   if (h.frenos?.includes('dos_duras')) return con('igual', 'Se repite', 'Tus dos últimas sesiones fueron muy duras (9 o 10): esta semana repites la carga, sin subir, para recuperarte.');
@@ -82,8 +89,13 @@ export function explicar(h) {
   }
   const mas = d.kg != null && a.kg != null && Number(d.kg) > Number(a.kg);
   const menos = d.kg != null && a.kg != null && Number(d.kg) < Number(a.kg);
+  // (3/12/2026, capítulo de esfuerzo) hizo su serie de referencia en este ejercicio: lo que decía y lo que le sobraba de verdad
+  const ref = h.referencia && Number.isFinite(h.referencia.real) && Number.isFinite(h.referencia.dicho) ? h.referencia : null;
+  const n05 = (x) => String(Math.round(x * 2) / 2).replace('.', ',');
+  if (ref && ref.real - ref.dicho <= -2 && h.tipo !== 'subir' && !menos) return con('igual', 'Se queda igual', `Vas más justo de lo que apuntas. Esta semana no subimos en ${String(h.nombre || 'este ejercicio').toLowerCase()}.`);
   if (h.tipo === 'subir') {
-    const porque = SUBE.includes(h.diagnostico) && hizo ? `hiciste ${hizo} y cumpliste en todas tus series` : hizo ? `hiciste ${hizo}` : 'lo que apuntaste da para un salto más';
+    const deRef = ref && ref.real - ref.dicho >= 2 ? `en tu serie de referencia te sobraban ${n05(ref.real)}, no ${n05(ref.dicho)}` : null;
+    const porque = deRef || (SUBE.includes(h.diagnostico) && hizo ? `hiciste ${hizo} y cumpliste en todas tus series` : hizo ? `hiciste ${hizo}` : 'lo que apuntaste da para un salto más');
     const tope = Math.max(0, ...(h.hecho || []).map((x) => x.reps));
     const objetivo = d.max != null && Number(d.max) < tope ? ` Con más peso, el objetivo de esta semana baja a ${rango(d)} repeticiones.` : ' Con más peso es normal que cueste un poco más: no hace falta ir al límite.';
     if (mas) return con('sube', `Sube a ${kilos(d.kg)}`, `Subes de ${kilos(a.kg)} a ${kilos(d.kg)}: ${porque}.${objetivo}`);
@@ -107,6 +119,8 @@ export function explicar(h) {
   // Se queda igual: por qué
   const peso = d.kg != null && d.kg > 0 ? ` ${kilos(d.kg)}` : '';
   const bajo = menos ? ` La app parte de lo que moviste de verdad (${kilos(d.kg)}), no de lo que tenías puesto.` : '';
+  // (capítulo de esfuerzo, punto 13) no sube por las series que llevó al límite
+  if (h.frenos?.includes('limite_semana')) return con('igual', 'Se queda igual', 'La semana pasada llevaste muchas series al límite: esta no subo aquí, para que recuperes.');
   if (h.frenos?.includes('tope_semana')) return con('igual', 'Se queda igual', 'Tocaba una serie más, pero la semana ya llega a su tope de series: se queda igual.');
   if (h.frenos?.includes('molestia')) return con('igual', 'Se queda igual', 'Tocaba subir, pero hay una molestia apuntada en esa zona: con una molestia, la app no sube.');
   if (h.frenos?.includes('checkin_bajo')) return con('igual', 'Se queda igual', 'Tocaba una serie más, pero tu check-in venía bajo de energía o de recuperación: esta semana no se añade.');
@@ -165,6 +179,27 @@ export function focoDe({ tipo = 'siguiente', semana = 'normal', porque = [] } = 
   return FOCOS.igual;
 }
 
+// (3/12/2026, capítulo de esfuerzo, punto 12; frase aprobada por Pelayo a las 15:03) «Series cerca del límite»: de las series
+// con el esfuerzo apuntado, cuántas acabaron con tres o menos de margen (7 o más). Si son menos de la mitad, dónde se quedó
+// lejos (los ejercicios con la mitad o más de sus series lejos; como mucho tres). Sin series con esfuerzo, nada.
+export const CERCA_DESDE = 7;
+export function seriesCercaDelLimite(porque = []) {
+  let cerca = 0, total = 0;
+  const lejos = new Map();
+  for (const h of porque || []) {
+    if (!h || h.por_tiempo) continue;
+    const con = (h.hecho || []).filter((x) => x && x.rpe != null && Number(x.rpe) > 0);
+    if (!con.length) continue;
+    const c = con.filter((x) => Number(x.rpe) >= CERCA_DESDE).length;
+    cerca += c; total += con.length;
+    const k = String(h.nombre || '').toLowerCase();
+    if (k) { const y = lejos.get(k) || [0, 0]; lejos.set(k, [y[0] + con.length - c, y[1] + con.length]); }
+  }
+  if (!total) return null;
+  const donde = cerca * 2 < total ? [...lejos.entries()].filter(([, [l, t]]) => l * 2 >= t).sort((a, b) => b[1][0] - a[1][0]).slice(0, 3).map(([k]) => k) : [];
+  return { cerca, total, donde, texto: `Series cerca del límite: ${cerca} de ${total}.${donde.length ? ` En ${unir(donde)} te quedaste lejos: la semana que viene, aprieta un poco más ahí.` : ''}` };
+}
+
 // numero: la semana nueva; tipo: 'novato' | 'siguiente'; hechas y total: las sesiones de la semana hecha; porque: sus
 // hechos; nota: la nota de la semana nueva. → { titulo, hiciste, sube, igual, baja, otras, foco, nota }
 export function revisionDe({ numero = null, tipo = 'siguiente', semana = 'normal', hechas = 0, total = 0, porque = [], nota = null } = {}) {
@@ -188,7 +223,9 @@ export function revisionDe({ numero = null, tipo = 'siguiente', semana = 'normal
   const hiciste = total > 0
     ? `${hechas >= total ? (total === 1 ? 'Hiciste tu sesión' : `Hiciste tus ${total} sesiones`) : hechas === 0 ? `No hiciste ninguna de tus ${total} sesiones` : `Hiciste ${hechas} de tus ${total} sesiones`}${pautadas > 0 && hechas > 0 ? ` y apuntaste ${series} de ${pautadas} series` : ''}.`
     : null;
-  return { numero, tipo, semana, titulo, hiciste, sube, igual, baja, otras, foco: focoDe({ tipo, semana, porque }), nota: nota || null };
+  // (capítulo de esfuerzo, punto 12) solo en una semana normal de quien ya progresa con el motor (los que empiezan van lejos a propósito)
+  const limite = tipo === 'siguiente' && semana === 'normal' ? seriesCercaDelLimite(porque)?.texto || null : null;
+  return { numero, tipo, semana, titulo, hiciste, limite, sube, igual, baja, otras, foco: focoDe({ tipo, semana, porque }), nota: nota || null };
 }
 
 // El hecho de un ejercicio de la semana nueva: el de su día (por orden) y, si no, el de ese ejercicio en cualquier día

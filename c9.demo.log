@@ -1,0 +1,619 @@
+Coach en la demo
+  ✓ entra como coach
+  ✓ 7 atletas en el panel (con Lucía, solo nutrición, Sergio, de baja desde hace dos meses: v0.48, e Iván, por microciclos: v0.53)
+  ✓ Lucía, solo nutrición: sin avisos de entrenamiento
+  ✓ Lucía pide cambiar una receta (aviso en el panel)
+     Ana López      S4/6 2/3 61.7 (0.4) | Programa la semana 5
+     Carlos Vera    S5/8 0/4 78.8 (0) | 15 días sin registrar series · Solo el 75 % de lo pautado (4 sem.) · Sin check-in la semana pasada
+     Iván Prieto    S6/8 2/3 81.9 (0.1) | Programa la semana 7 · Sin check-in la semana pasada
+     Lucía Ferrer   — 0/0 69.1 (-0.6) | Pide cambiar una receta
+     Rubén Martín   S3/4 2/3 83.7 (0.1) | Dolor moderado: zona lumbar · Programa la semana 4 · Hábitos: 0 % la última semana · Nutrición: 1 día apuntado en los últimos 7 · Peso a −0,1 %/sem (objetivo −0,5) · Cuestionario: revisa lo de salud
+     Marta Gil      — 0/0  | Aún no ha activado su cuenta
+     Sergio Ruiz    — 0/0  | 
+  ✓ Carlos aparece sin entrenar
+  ✓ el coach guarda su canal de YouTube en la demo (una sola fila)
+  ✓ cada atleta trae sus minigráficas (Ana: 8 semanas de peso, 0/0 0/0 3/3 3/3 3/3 2/3)
+  ✓ Carlos, sin entrenar, en rojo; quien está de baja, en gris
+  ✓ el resumen de un solo atleta es el mismo que en el panel
+  ✓ Rubén aparece con molestia moderada
+  ✓ Marta está pendiente de activar
+  ✓ 2 plantillas
+  ✓ bandeja: el comentario de Rubén sin leer
+  ✓ bandeja: 3 sesiones y 2 check-ins por revisar
+  ✓ v0.50: el vídeo de Ana en la bandeja trae su miniatura y su duración
+  ✓ las 15 preguntas frecuentes de la app (también cómo escribir al coach, cómo apuntar el cardio y el peso anterior)
+
+Atleta en la demo
+  ✓ Ana ve 4 semanas programadas y está en la 4
+  ✓ lleva sesiones hechas esta semana
+  ✓ ve lo que hizo la última vez en Press inclinado con mancuernas
+  ✓ progreso: 11 ejercicios con e1RM y 27 pesos (casi a diario el último mes)
+  ✓ check-in con sus últimos pesos
+  ✓ tiene dos respuestas del coach sin leer: una en una sesión y un mensaje general (v0.17)
+  ✓ su conversación general con el coach tiene su pregunta y la respuesta
+  ✓ Carlos: cardio por semana, 3 semanas con rodaje
+  ✓ su rodaje semanal lleva la pauta del coach
+  ✓ medidas, objetivos y marcas
+  ✓ en la demo el autor también lo decide quién escribe
+
+v0.3 en la demo
+  ✓ Semana en la demo: cada sesión con sus minutos, músculos y pictogramas
+  ✓ Pierna A trae una superserie (leg curl y gemelo)
+  ✓ racha de semanas completas (3) y calendario de 12 semanas
+  ✓ sesionesHechas desde una fecha: las mismas 11 sesiones, con sus series y tonelaje, sin cargar el historial entero
+  ✓ y las de un nombre (Pierna A), las más recientes primero y como mucho las pedidas
+  ✓ vitrina de récords con récords recientes
+  ✓ volumen objetivo propio de Ana
+  ✓ si borra el check-in, la respuesta del coach se queda
+  ✓ de baja no puede añadir nada
+
+v0.4 en la demo
+  ✓ Ana tiene tres notas fijadas
+  ✓ el coach tiene cinco respuestas guardadas de ejemplo
+  ✓ carga semanal de Ana con comparación
+  ✓ ritmo de peso de Ana (-0.16 kg/semana)
+
+v0.5 en la demo
+  ✓ historial de Ana: 11 entrenamientos, del más reciente al más antiguo
+  ✓ con sus series y los récords de cada sesión
+  ✓ Tu semana: 3 semanas ya cerradas, de la más reciente a la más antigua
+  ✓ cada semana con sesiones, tonelaje, series y su músculo más trabajado
+  ✓ y la tendencia de su peso (-0.23 kg)
+  ✓ Tu día de Ana: sesion (toca), tarea-9783a982-7202-4cad-9385-be8395386b7b (toca), habitos (toca), nutricion (hecho), menu (luego), peso (hecho), checkin (toca)
+  ✓ Ana ya ha dado todos los primeros pasos
+
+v0.6 en la demo
+  ✓ Ana tiene 10 discos de 28
+  ✓ el dial de carga lee 11 sesiones terminadas, solo con las columnas que necesita (también con los bloques del programa)
+  ✓ informe de su bloque con la fuerza estimada de sus ejercicios principales
+  ✓ Hoy: con «reciente», lo mismo de siempre si hay un bloque acabado hace poco (0) y, si no, nada
+  ✓ sin ninguno, no pide el historial, ni las sesiones, ni las pautas, ni los pesos (pidió: nada nuevo; sin «reciente» sí lo pide: true)
+  ✓ con un bloque acabado hace 3 días, lo mismo de siempre (1 informes)
+  ✓ y si ese ya lo vio, no se pide nada (si no hay otro)
+  ✓ sus sesiones traen cómo llegó
+  ✓ Carlos: 75 % de lo pautado y aviso en el panel
+  ✓ Ana cumple casi todo
+  ✓ en Revisar, la última sesión de Rubén dice que llegó con molestias
+  ✓ sin consentimiento de salud, la demo tampoco la guarda
+  ✓ pero sí reenviar lo que había o vaciarla, como en la base
+  ✓ y exige la misma forma que la base (tres respuestas, nada más)
+
+v0.7 en la demo
+  ✓ Ana ve el aviso general del coach
+  ✓ la demo trae tres vídeos de técnica de ejemplo (uno destacado) que se pueden ver
+  ✓ su diario: 3 vídeos con su ejercicio y 3 fotos, sin los adjuntos del chat
+  ✓ su chat junta la foto del hotel y los comentarios de las sesiones
+  ✓ la foto del chat cuenta como mensaje (insignia de Mensajes); el comentario de una sesión, como respuesta en Hoy
+  ✓ en la demo, el mensaje de un adjunto nace marcado como en la base real
+  ✓ (v0.54) borrar desde archivos la foto del chat con su mensaje no hace nada: va por «eliminar para todos»
+  ✓ y eliminándola para todos, la foto se va
+  ✓ Rubén tiene dos vídeos (para «Comparar dos»)
+  ✓ la corrección de Rubén lleva momentos del vídeo
+  ✓ el aviso personal de Rubén no le llega a Ana
+
+v0.8 en la demo: objetivos que avanzan solos, fotos, actividad y tempo
+  ✓ press banca de Ana: 77 % con previsión
+  ✓ sentadilla de Ana: 43 %, por detrás
+  ✓ el objetivo de peso sigue siendo manual
+  ✓ Ana tiene 3 fotos de progreso de ejemplo para el antes y después
+  ✓ su actividad mezcla sesiones, récords, check-ins, pesos y mensajes
+  ✓ el peso muerto rumano lleva tempo 3-1-1 para el metrónomo
+  ✓ la demo tampoco acepta marcas de más de 12 repeticiones
+  ✓ y sin ejercicio se limpia la marca, como en Supabase
+
+v0.9 en la demo: rechaza lo mismo que la base
+  ✓ más de 20 series en una pauta: la demo lo rechaza, como Supabase
+  ✓ un rango de repeticiones al revés, también
+  ✓ «Mixto» no vale como foco de una semana
+  ✓ lo que sí vale se guarda
+
+v0.10 en la demo
+  ✓ Rubén apenas apunta sus pasos: el panel lo avisa
+  ✓ Ana los lleva bien: sin aviso
+  ✓ Ana tiene 4 hábitos y hoy lleva 5.400 pasos
+  ✓ según su plan, hoy toca Torso B
+  ✓ y su primer ejercicio va con serie top y back-off al −10 %
+  ✓ un día fuera de la semana: la demo lo rechaza, como Supabase
+  ✓ en un hábito de sí/no, solo 0 o 1
+  ✓ sus fotos de ejemplo son de frente
+  ✓ un back-off de más del 50 %, rechazado
+  ✓ la plantilla de torso-pierna trae la sentadilla con top + back-off
+  ✓ un hábito con días apuntados no cambia de tipo ni de atleta
+  ✓ si el coach pasa una sesión a otra semana, pierde el día previsto (en vez de fallar)
+
+v0.11 en la demo
+  ✓ Ana tiene su plan de kcal y macros, con días de descanso, y un ajuste de hace dos semanas
+  ✓ hoy lleva desayuno y comida (y hoy entrena: objetivo de día de entreno)
+  ✓ su gasto estimado (1970 ± 60 kcal) y lo que toca para su ritmo
+  ✓ la demo rechaza lo mismo que la base: cifras imposibles y días que no han llegado
+  ✓ al completar el día, queda «en objetivo»
+  ✓ Rubén va «sin contar», con pautas
+  ✓ y apenas apunta: el panel lo avisa
+  ✓ un plan para bajar con ritmo positivo, rechazado
+  ✓ un plan no se pasa a otro atleta
+  ✓ el coach le pasa a «kcal y proteína» desde hoy (nueva versión)
+  ✓ como la base: kcal que no cuadran con los macros, mantener con ritmo y pautas invisibles, rechazados
+  ✓ y las cifras con más decimales de los que guarda la base
+
+Notificaciones en la demo
+  ✓ Ana tiene tres notificaciones de ejemplo, la más reciente primero
+  ✓ guarda sus preferencias
+  ✓ y rechaza lo mismo que la base (horas fuera de rango, tipos inventados)
+  ✓ en la demo no hay móviles a los que enviar (y se dice)
+  ✓ el coach tiene las suyas: de entrada, sin las sesiones terminadas
+
+v0.13 en la demo: cuestionario y check-in a medida
+  ✓ el panel avisa de que Rubén ha contado algo de salud por revisar (la medicación); lo de Ana ya está revisado
+  ✓ su cuestionario: sin valoración médica previa, con medicación y la lumbar
+  ✓ al revisarlo, el aviso se va
+  ✓ Rubén tiene la pregunta de todos y dos suyas, y no le pregunta ni medidas ni reloj
+  ✓ sus check-ins traen sus respuestas
+  ✓ como la base: una pregunta con respuestas no se borra, se archiva
+  ✓ Carlos aún no tiene cuestionario
+  ✓ y el coach se lo pide
+  ✓ con la hora de la base, no la del móvil
+  ✓ Ana tiene el suyo hecho
+  ✓ y la demo rechaza lo mismo que la base
+  ✓ si lo actualiza, se recalcula y vuelve a estar por revisar
+  ✓ a Ana solo le llega la pregunta para todos
+  ✓ no acepta una respuesta fuera de escala ni a una pregunta de otro
+  ✓ responde en su check-in
+
+Verificación en dos pasos en la demo
+  ✓ sin el segundo paso, el coach no ve datos
+  ✓ con el código 123456, sí
+
+Foto de perfil en la demo (v0.19)
+  ✓ la demo guarda la foto y rechaza lo mismo que la base
+  ✓ y la foto sale donde toca
+
+Activación con código en la demo
+  ✓ Marta canjea su código
+  ✓ queda vinculada a su ficha
+  ✓ en la demo, Carlos ve que tiene un pago retrasado (190 €), como en la base
+  ✓ y no ve la lista de sus cobros
+  ✓ en la demo, Lucía no puede crear recetas, como en la base
+  ✓ ve su recetario, pero no se cambia el factor
+  ✓ copiar su semana dos veces no duplica
+  ✓ Lucía no merienda algunos días: la demo trae sus recetas para esos días y el domingo marcado
+  ✓ y, como en la base, no cambia cuál es la opcional ni para qué días es cada receta
+  ✓ sin su consentimiento de salud, ni el coach le apunta el menú (como en la base)
+
+La comunidad del equipo en la demo (v0.43)
+  ✓ la comunidad está abierta y Ana aún no ha entrado (la demo enseña la entrada)
+  ✓ sin entrar, no ve nada (como en la base)
+  ✓ como en la base, sin las normas no se entra (v0.44)
+  ✓ Ana entra con las normas leídas
+  ✓ dentro: arriba, el aviso fijado del coach
+  ✓ los de la demo ya tienen leídas las normas vigentes: los ve a todos (con el coach)
+  ✓ el entreno compartido de Rubén, con reacciones y comentarios
+  ✓ y las publicaciones de Carlos, Lucía y Rubén, la encuesta del coach y el logro de Carlos (v0.47; v0.71: un truco de técnica y una pregunta al coach)
+  ✓ Carlos ha compartido hoy su último entreno (sin kilos): es el único con el aro de «hoy»
+  ✓ un reto con el progreso de los cuatro (Ana L. 5, Rubén M. 5, Carlos V. 0, Lucía F. 0)
+  ✓ Ana acaba de entrar: los retos que acabaron antes no los celebra
+  ✓ el ranking de la semana (sin Lucía, que solo lleva nutrición): Rubén M. 2/3, Carlos V. 0/4, Ana L. 2/3
+  ✓ publica a su nombre
+  ✓ como en la base: ni avisos del coach ni reacciones a mano
+  ✓ reacciona y, al tocar otra vez, la quita
+  ✓ comparte un entreno sin los kilos y otro con ellos (la tarjeta, de lo registrado)
+  ✓ una sesión, una vez
+  ✓ Rubén ve lo de Ana
+  ✓ el coach ve el aviso en Revisar
+  ✓ lo oculta (él lo sigue viendo, marcado) y queda resuelto
+  ✓ los atletas ya no lo ven
+  ✓ si Ana sale, para Rubén desaparece todo lo suyo
+  ✓ de baja, fuera al momento
+  ✓ el coach saca a Carlos y no puede volver a entrar
+  ✓ ni el nombre del coach ni uno repetido, y las publicaciones no se cambian a mano
+  ✓ cerrada, nadie ve el muro
+
+Las mejoras de la comunidad en la demo (v0.47, como la 029)
+  ✓ los de la demo ya han aceptado el texto nuevo (comunidad-2026-11-b)
+  ✓ los retos de la demo, uno de equipo en marcha (Reto de constancia: 8 sesiones individual · Entre todos: 40 sesiones equipo · Rojos contra azules: 15 sesiones equipos · Mes de cardio: 400 minutos entre todos equipo · Semana de arranque: 3 sesiones individual · Tres semanas en marcha: 4 sesiones individual)
+  ✓ como en la base: individual hasta 100, de equipo hasta 5000
+  ✓ una encuesta, con 2 a 4 opciones distintas (también a mano)
+  ✓ el coach ve el resumen de la semana ({"sesiones":2,"semana_completa":0,"miembros":3,"records":1,"retos":5})
+  ✓ la racha de Rubén (2)
+  ✓ a Rubén le han animado Carlos y el coach esta semana
+  ✓ Rubén tiene un logro por celebrar (y el que acabó antes de entrar no cuenta)
+  ✓ lo comparte una vez (y ya no se celebra)
+  ✓ uno sin conseguir, no
+  ✓ «Logros»: el suyo y el de Carlos
+  ✓ y los demás filtros
+  ✓ la encuesta del coach, con sus votos (Rubén ya votó)
+  ✓ cambia su voto; una opción que no existe o un voto a mano, no
+  ✓ los resultados se ponen al día
+  ✓ de las menciones queda solo quien está dentro (ni él mismo, ni repetidas)
+  ✓ la mención de Carlos a Lucía, en su comentario
+  ✓ el perfil de Carlos: su reto conseguido y sus publicaciones
+  ✓ anima a Carlos una vez por semana (a sí mismo o a mano, no)
+  ✓ Carlos sigue viendo su perfil completo (su reto conseguido)
+  ✓ sin ranking, Rubén no ve la racha ni los retos de Carlos
+  ✓ ni cuenta en el reto de equipo ni en el resumen de la semana
+  ✓ el coach sí
+  ✓ el coach no vota
+  ✓ «Descargar mis datos» lleva sus votos y sus ánimos
+  ✓ si Rubén sale, su voto deja de contar
+  ✓ saliendo con «borrar», se borran sus votos y sus ánimos (mandados y recibidos)
+
+Lo que encontró la revisión de seguridad de la 029, en la demo
+  ✓ como en la base: el atleta no fecha una sesión después de mañana
+  ✓ tres sesiones fechadas hoy cuentan dos (2)
+  ✓ las sesiones de un bloque cancelado no cuentan (Rubén M.: 7 → 0)
+  ✓ y vuelven a contar si el bloque deja de estar cancelado
+  ✓ las rachas, solo desde 1 (Lucía, sin racha, no sale)
+  ✓ con la comunidad cerrada, el coach no anima
+  ✓ votar o cambiar el voto, 30 veces al día (repetir el mismo no cuenta): 30
+  ✓ Rubén tiene su logro por celebrar
+  ✓ si sale y vuelve, el reto que acabó antes de volver ya no cuenta
+  ✓ Lucía sale y borra: también los ánimos que recibió
+  ✓ «mis datos»: a quien ya no está, «Alguien del equipo» (sin identificador); de sus menciones, cuántas
+
+v0.48 en la demo: tareas, programados, dónde entrenas, tu bloque, tu mes y el negocio
+  ✓ Ana tiene una tarea de fotos para hoy y otra ya contestada
+  ✓ la de fotos le sale en «Tu día»
+  ✓ no se pone tareas (como en la base)
+  ✓ la de fotos no se marca sin su foto
+  ✓ con una foto de progreso suya, sí
+  ✓ y lo puede deshacer
+  ✓ «Lo que te dijo tu coach» en las dominadas de su próxima sesión
+  ✓ en casa: 3 cambios por las alternativas del coach y 2 sin alternativa (se avisa)
+  ✓ el mensaje programado para mañana no lo ve aún
+  ✓ ni el aviso programado para el lunes
+  ✓ su bloque entero: las semanas hechas, la actual y las por publicar (sin nada dentro), con los obligatorios
+  ✓ su mes pasado: 10 sesiones de 9 y 15 récords
+  ✓ del bloque de otro, nada
+  ✓ el atleta no programa mensajes
+  ✓ Rubén tiene un vídeo atrasado (sin agobiar: «Desde …»)
+  ✓ la de medidas, para dentro de tres días, aún no
+  ✓ ni marca las de Ana
+  ✓ el coach ve el mensaje y el aviso programados
+  ✓ en Revisar, la tarea que contestó Ana
+  ✓ 3 plantillas de tareas
+  ✓ como mucho 30 plantillas (como en la base)
+  ✓ el panel de negocio: 5 activos, 1 baja (Sergio) y 2 renovaciones en 30 días
+  ✓ dar de baja apunta el día (como la base)
+  ✓ y volver de alta lo quita
+  ✓ «Enviar ya»: Ana lo ve al momento
+  ✓ ya salido, no se cambia
+  ✓ comparar el primer y el último check-in de Ana, con su peso
+  ✓ un aviso que ya ha salido no se puede volver a programar (como la base)
+  ✓ uno que aún no ha salido, sí se cambia
+  ✓ Ana no ve la notificación pendiente del mensaje programado (ni su hora ni su clave)
+  ✓ ni puede marcar leído un mensaje que aún no ha salido
+  ✓ ni ve los mensajes de Rubén
+  ✓ no cambia avisos ni su ficha (ni su estado ni su baja)
+  ✓ la tarea de un vídeo del press no vale con un vídeo de remo
+  ✓ y un mismo vídeo no sirve para dos tareas
+  ✓ si borra el vídeo antes de que la revises, la tarea vuelve a pendiente
+
+Retos de la comunidad, cualquier día de la semana
+  ✓ lunes 2026-11-02: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+  ✓ martes 2026-11-03: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+  ✓ miércoles 2026-11-04: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+  ✓ jueves 2026-11-05: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+  ✓ viernes 2026-11-06: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+  ✓ sábado 2026-11-07: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+  ✓ domingo 2026-11-08: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (7 → 1) y nadie pasa de 2 sesiones en un día (1)
+  ✓ martes 2026-12-01: la sesión de hoy suma (5 → 6), un bloque cancelado resta lo suyo (6 → 0) y nadie pasa de 2 sesiones en un día (1)
+
+Días de entreno por semana en la demo (v0.53, como la 031)
+  ✓ en el panel, Iván (3 días por semana): 2/3 esta semana, no de 4
+  ✓ su minigráfica, por semanas naturales con su objetivo (3/3 3/3 2/3 3/3 3/3 2/3)
+  ✓ su cumplimiento de 4 semanas: 11 de 12 sesiones de su objetivo y el 92 % de las series (sin aviso)
+  ✓ el resto, sin objetivo (todo como antes)
+  ✓ Hoy le enseña su microciclo (el 5.º, con lo que le queda), no el de las fechas (el 6.º)
+  ✓ su constancia: 2/3 esta semana; cada semana natural, con objetivo 3
+  ✓ racha de 2 semanas completas seguidas (la de hace 3 se quedó en 2) y 4 en total
+  ✓ «Tu semana»: la pasada, 3 de 3, completa
+  ✓ el logro «Semanas completas», con su objetivo (las seguidas como mucho)
+  ✓ Iván no puede cambiarse el objetivo (como la base)
+  ✓ le quedan sesiones de su bloque
+  ✓ fuera de 1 a 7, no (como la base)
+  ✓ el coach le pone 3 a Rubén: su panel y su constancia pasan a su semana natural (esta semana, 2 de 3)
+  ✓ y al volver a «Automático», todo exactamente como antes (panel, constancia, logros y «Tu semana»)
+  ✓ la racha de Rubén, la misma que con la cuenta de antes (2)
+  ✓ sin la migración 031, guardar los días por semana dice que falta
+
+El chat como WhatsApp en la demo (v0.54): las mismas reglas que la 032
+  ✓ Ana responde citando
+  ✓ no cita lo de Rubén ni el programado (que aún no ve)
+  ✓ desde el chat no cita uno de una sesión (mismo hilo)
+  ✓ en el hilo de la sesión, sí
+  ✓ reaccionar, cambiar y quitar
+  ✓ no a lo de Rubén, ni al programado, ni con algo que no es un emoji
+  ✓ (034) cualquier emoji, también con tono de piel
+  ✓ la reacción va a su nombre aunque mande otro
+  ✓ destacar (no el programado)
+  ✓ edita lo suyo (no lo del coach)
+  ✓ «eliminado» y la cita no se tocan a mano
+  ✓ no borra a mano lo suyo
+  ✓ lo elimina para todos
+  ✓ no elimina lo del coach
+  ✓ el coach no ve los destacados de Ana
+  ✓ ni el texto de lo que Ana eliminó
+  ✓ ni lo encuentra al buscar
+  ✓ como mucho 3 fijadas
+  ✓ archivada, no se fija
+  ✓ Ana no ve ni toca el estado de las conversaciones
+  ✓ un mensaje nuevo de Ana la saca de archivadas
+  ✓ el coach ve la última conexión de Ana (Rubén no ha entrado)
+  ✓ la presencia no se escribe a mano
+  ✓ Rubén no ve la de Ana; sí la del coach
+  ✓ Ana la oculta y deja de ver la del coach
+  ✓ el coach ya no ve la de Ana; y cancela su programado
+  ✓ el canal de «escribiendo…» de la demo (sin BroadcastChannel, nada)
+
+Lo que encontró la revisión de seguridad de la 032, también en la demo
+  ✓ Ana ve su foto del chat
+  ✓ (033) el coach no pone en un mensaje suyo la foto que subió Ana
+  ✓ M2: Ana no borra desde archivos una foto del chat con mensajes (ni se lleva el del coach)
+  ✓ ni la borra de Storage a mano
+  ✓ M1: la elimina para todos y deja de verla al momento (queda en la cola)
+  ✓ la respuesta del coach se queda
+  ✓ Ana no ve la cola
+  ✓ el coach la vacía al abrir la app
+  ✓ y ya no está en Storage
+  ✓ el coach borra el adjunto: el mensaje queda «Se eliminó este mensaje»
+  ✓ L2: de baja, Ana no reacciona, ni destaca, ni edita
+  ✓ el leído lo pone la base (no la hora que mande el móvil)
+  ✓ y no vuelve a «no leído»
+  ✓ L3: oculta, su leído se guarda solo con el día (medianoche de Madrid)
+  ✓ y no hay canal: ni «en línea» ni «escribiendo…»
+  ✓ un mensaje no cambia de sesión al editarlo
+  ✓ ya no hay api.borrarMensaje
+
+El chat, aún más como WhatsApp, en la demo (v0.55): las mismas reglas que la 033
+  ✓ la demo tiene todo lo de la 033
+  ✓ el mismo id del móvil, una sola vez
+  ✓ Ana no pone «Reenviado» ni «entregado» a mano (y su id no choca con el del coach)
+  ✓ ni los cambia después
+  ✓ la app de Ana descarga lo del coach: entregado (lo suyo, no)
+  ✓ Ana manda un PDF (nombre saneado, ruta generada, como mensaje del chat)
+  ✓ un documento: PDF, hasta 20 MB y con un nombre sin barras ni «..»
+  ✓ Ana no lo borra a mano (ni de Storage ni de archivos)
+  ✓ Rubén no ve el PDF de Ana
+  ✓ el coach fija; Ana lo ve pero no fija
+  ✓ Rubén no ve lo fijado de Ana
+  ✓ ni uno programado ni uno de otra conversación
+  ✓ eliminado para todos, se desfija
+  ✓ Ana silencia el suyo (el de otro, no)
+  ✓ el coach no ve que Ana lo ha silenciado
+  ✓ el coach silencia a Ana «siempre»
+  ✓ (Ana solo ve el suyo)
+  ✓ difundir: Ana y Rubén, cada uno en su chat; Sergio (de baja), no
+  ✓ con foto, cada uno con su copia
+  ✓ Rubén ve su copia (en su carpeta)
+  ✓ y no la de Ana
+  ✓ Rubén no ve las listas, ni difunde, ni reenvía
+  ✓ el coach reenvía (Sergio, de baja, se salta)
+  ✓ a Rubén le llega con «Reenviado»
+  ✓ el coach no reenvía lo de un atleta
+  ✓ sin repetir el nombre de una lista
+  ✓ (revisión) la foto de Ana queda como suya, y no se cambia
+  ✓ (revisión) el coach no la pone en un mensaje suyo (ni se la apunta)
+  ✓ (revisión) la copia para reenviar, del coach (no una que subió Rubén)
+  ✓ (revisión) sin «en línea», abrir la app no marca entregado
+  ✓ (revisión) al leerlo, entregado (nunca antes de escribirse)
+  ✓ (revisión) el nombre de un PDF: acaba en .pdf y sin invisibles, marcas de dirección ni comillas
+  ✓ sin conexión, un mensaje no sale (como en el de verdad)
+  ✓ el nombre del coach para «Info del contacto»
+
+Notas de voz, encuestas, «escuchado» y reacciones a elegir en la demo (v0.56): las mismas reglas que la 034
+  ✓ la demo tiene todo lo de la 034
+  ✓ Ana registra una nota de voz, de hasta dos minutos (como la 081: voz_limite_seg = 120)
+  ✓ de 1 a 61 s, hasta 3 MB, de los formatos de grabar, con su ruta y una onda de 8 a 64 barras (como la base)
+  ✓ Ana manda una por el chat («Nota de voz», como adjunto del chat)
+  ✓ Ana no la borra a mano (ni de Storage ni de archivos)
+  ✓ nadie pone «escuchado» a mano
+  ✓ el coach no pone la de Ana en un mensaje suyo
+  ✓ el coach la escucha: escuchada
+  ✓ Rubén ni la ve ni la marca
+  ✓ con «en línea» apagado, Ana la escucha y no se apunta
+  ✓ con él encendido, sí
+  ✓ como mucho 60 al día (el atleta)
+  ✓ el coach manda una encuesta a Ana
+  ✓ no se crea a mano; las opciones, sin repetir
+  ✓ Ana vota (una sola, y de las que hay)
+  ✓ ni vota a mano, ni se edita el mensaje de la encuesta
+  ✓ Rubén no ve la de Ana, ni su voto, ni vota en ella
+  ✓ el coach ve el voto (y no vota)
+  ✓ eliminado el mensaje, la encuesta y su voto se van
+  ✓ cualquier emoji como reacción; texto, no
+  ✓ en la demo, la subida va por pasos (el progreso) y «Cancelar» la para y retira su registro
+  ✓ (revisión) una nota de voz no va a «archivos»; a «voz», sí
+  ✓ (revisión) a «voz», solo lo registrado y en audio
+  ✓ (revisión) y su enlace sale de «voz»
+  ✓ (revisión) la cola de Storage, con el bucket de cada ruta (el coach)
+  ✓ (solo el coach)
+  ✓ (revisión) al eliminarla, su ruta espera en la cola con el bucket «voz»
+  ✓ (revisión) una ruta que espera en la cola no se vuelve a registrar (tampoco el coach)
+  ✓ (revisión) una encuesta no se reenvía (como la base)
+  ✓ (revisión) un voto a la opción 40000, rechazado con el aviso de siempre
+  ✓ (revisión) teclas y banderas de etiquetas, sí; etiquetas sueltas, no
+  ✓ en la demo, todos han visto ya la política actual (no sale al entrar)
+  ✓ nunca hacia atrás
+  ✓ ni una de dentro de años ni sin formato
+  ✓ Rubén ni ve ni cambia la de Ana (con su usuario, solo la suya)
+  ✓ el coach la ve en la ficha
+
+Los vídeos de técnica en la demo (v0.57): las mismas reglas que la 035
+  ✓ la demo tiene todo lo de la 035
+  ✓ el vídeo de Ana por revisar, con su serie («kg × reps @RPE») y «Enviado»
+  ✓ Rubén tiene un vídeo corregido (nota, puntos y tempo) y otro con nota, para su gráfica
+  ✓ y el coach tiene su lista de puntos clave de la sentadilla
+  ✓ «Mi técnica» de Rubén: dos notas en la gráfica
+  ✓ Ana ni se corrige, ni se marca «Visto», ni ve ni escribe las listas, ni limpia
+  ✓ y solo ve las correcciones de sus vídeos, con el día de «Visto» y de «Corregido» (nunca la hora, ni la tabla)
+  ✓ la serie, de su sesión (no una de Rubén ni la 31); repetir, un vídeo suyo
+  ✓ repite su vídeo; luego no cambia la serie ni lo que repite
+  ✓ el coach lo abre: «Visto» con el día de hoy
+  ✓ con las mismas reglas: nota, tempo dentro del vídeo, puntos con su forma
+  ✓ (revisión) abrirlo otra vez no cambia la fila
+  ✓ «Visto» y «Corregido» los pone la «base» (no se fechan a mano) y la corrección es de Ana
+  ✓ la voz, una nota de voz del coach (no una de Ana)
+  ✓ el coach pone su voz; otra la cambia (y la de antes se borra)
+  ✓ Ana no borra la voz de su coach
+  ✓ (revisión) la voz del vídeo no se pone en un mensaje
+  ✓ (revisión) ni una nota de voz del chat se usa como voz del vídeo
+  ✓ (revisión) el fotograma lleva de qué vídeo sale, y no se quita
+  ✓ (revisión) no se reenvía a Rubén, ni se hace pasar por un fotograma de otro atleta
+  ✓ (revisión) un atleta no marca fotogramas
+  ✓ (revisión) un día del futuro se queda en mañana, y cuándo llegó no se pone a mano
+  ✓ la limpieza enseña lo viejo (nunca lo reciente ni lo destacado)
+  ✓ (revisión) ni uno con el día puesto atrás a mano (llegó hoy), ni uno que aún espera en la cola, y la conversación protege al menos 7 días
+  ✓ y borra solo lo que sigue cumpliéndolo
+  ✓ los dibujos nuevos, con su forma (un texto sin texto, no)
+  ✓ al borrarlo, su corrección y la voz se van (y la repetición queda suelta)
+  ✓ (revisión) al pasarlo a Rubén, su corrección va con él, sin la voz (era de Ana), y la repetición de Ana queda suelta
+  ✓ (revisión) y Ana ya no la ve
+  ✓ sin cobertura a media subida, sigue después por donde iba (40 % → 40 %)
+
+v0.58: el análisis automático de los vídeos (como la 036)
+  ✓ la demo trae el vídeo de la barra de Carlos (WebM, ya revisado: no espera en la bandeja)
+  ✓ y la demo tiene lo de la 036
+  ✓ la demo acepta los bien formados y rechaza los 58 mal formados, como analisis_valido()
+  ✓ y lo que se sale del vídeo (6 s, con 1 s de margen)
+  ✓ el coach lo guarda en la demo: cuenta como corrección
+  ✓ Carlos lo lee con video_correcciones() (sin horas) y no lo puede guardar ni leer la tabla
+  ✓ Ana no ve el de Carlos
+  ✓ borrar un vídeo de la demo no suelta el blob del ejemplo que comparte con otro (el que se está viendo sigue cargando)
+
+v0.59: los vídeos de técnica, tanda A, en la demo (las mismas reglas que la 037)
+  ✓ la demo tiene lo de la 037
+  ✓ la bandeja del coach trae lo que nota Ana de su vídeo (RPE 8,5, sin molestias)
+  ✓ y el vídeo modelo de la sentadilla (con su enlace)
+  ✓ el coach fija hasta 3 (sin espacios de más)
+  ✓ con las mismas reglas: su vídeo, de ese atleta; un momento, con su vídeo; hasta 140; no cambia de atleta
+  ✓ Ana ve sus 3 (sin horas, con el vídeo corregido), nunca la tabla, y no los escribe
+  ✓ Ana envía un vídeo con su valoración (con una molestia en la rodilla)
+  ✓ con las mismas reglas que la base
+  ✓ sin consentimiento de datos de salud, la molestia no se guarda (el esfuerzo, sí)
+  ✓ Rubén no ve la valoración ni los recordatorios de Ana
+  ✓ el coach la lee pero no la cambia
+  ✓ revisado el vídeo, Ana ya no la cambia
+  ✓ Ana no tiene frases ni sube vídeos modelo
+  ✓ ve el modelo, pero no sube a modelos/
+  ✓ el coach guarda sus frases (y no una con un dibujo mal formado)
+  ✓ y sube otro vídeo modelo
+  ✓ borrarlo lo quita (y a la cola de Storage, que vacía el coach)
+  ✓ las marcas de repetición a mano, en orden y dentro del vídeo
+  ✓ los tiempos de la cola en la demo (2 esperando, 2 revisados esta semana)
+  ✓ «Comparar con su mejor»: el de mejor nota de Ana en la sentadilla
+  ✓ pasado el vídeo a Rubén, Ana ya no ve su hilo, su valoración ni el recordatorio enlazado
+  ✓ lo del coach (y el recordatorio) pasa a Rubén; lo de Ana se borra
+  ✓ (M1) del vídeo, ni el pie de Ana, ni su estrella, ni la serie de su sesión pasan a Rubén (como la 037)
+  ✓ (L4) el mismo error para el vídeo de Rubén, un id que no existe y algo que no es un vídeo de técnica
+  ✓ (L1) 30 cambios pasan y el 31.º no; guardar lo mismo no cuenta (30)
+  ✓ (M2) en la demo (que tiene la 037, la 043, la 044, la 045 y la 050), la 2026-12.16 (v0.110); nunca hacia atrás, comparando por partes (.12 va después de .11 y de .9)
+  ✓ (M2) solo con su formato (revisión de 1 a 99) y de un mes que ya existe
+
+v0.60: respuestas en vídeo, dos ángulos y cámara lenta en la demo (las mismas reglas que la 038)
+  ✓ la demo tiene lo de la 038
+  ✓ (11 y 9) el ritmo de la cámara lenta y el otro ángulo, al enviarlo
+  ✓ como mucho una pareja (ni un tercero, ni en cadena, ni consigo); el ritmo no se cambia
+  ✓ (2) Ana responde con la cámara de delante (y no más de un minuto)
+  ✓ la demo comprueba lo mismo que la base (duración, el hilo de un vídeo, una vez)
+  ✓ ni se cambia, ni Ana borra el vídeo de su mensaje
+  ✓ (1) el coach manda su revisión grabada (2:50); el hilo trae los dos vídeos
+  ✓ (9) el desfase con la corrección (no cuenta como corregido), solo con su pareja y de −2 a +2 s
+  ✓ Ana elimina su respuesta: su vídeo se va con ella
+  ✓ pasar el vídeo a otro atleta borra sus respuestas en vídeo y lo desenlaza (y quita el desfase)
+  ✓ (M2) un vídeo de respuesta que no está en Storage no vale
+  ✓ (L3) al desenlazar dos ángulos, el desfase guardado se quita
+  ✓ (L5) el coach elimina su respuesta en vídeo: se le devuelve su ruta y su archivo se va
+  ✓ (L5) si el coach borra el archivo de una respuesta, su mensaje queda como eliminado
+  ✓ y borrar un vídeo, sus respuestas en vídeo
+
+v0.58.1: el historial del chat por páginas en la demo
+  ✓ (v0.58.1) la atleta, de página en página: 400, 600 (los 200 anteriores encima) y hasta el primero (656)
+  ✓ (v0.58.1) lo mismo que ve el coach (sin lo programado), hasta el primer mensaje
+
+v0.61: revisar la sesión, la velocidad mínima y el informe del mes en la demo (las mismas reglas que la 039)
+  ✓ la demo tiene lo de la 039
+  ✓ una sesión de Ana con dos ejercicios hechos
+  ✓ Ana no escribe la velocidad mínima (como la 039)
+  ✓ (5) en la bandeja, juntos y en el orden de la sesión
+  ✓ con las series de la sesión
+  ✓ (M2) un mensaje que empieza igual no es un resumen (como la 039)
+  ✓ el resumen, en el hilo de la sesión, marcado y una vez (la demo lo impide como la base)
+  ✓ la marca no se cambia después
+  ✓ Ana no escribe un «resumen»
+  ✓ eliminado para todos, deja de contar: la sesión admite otro
+  ✓ el coach la escribe; la demo rechaza lo mismo que la base (rango, decimales, cambiar de ejercicio)
+  ✓ Ana la lee con su función (no la tabla), como mucho 200 de una vez
+  ✓ y la quita
+  ✓ (17) el informe, como una tarjeta del chat (una vez por mes)
+  ✓ Ana lo ve en su chat y lo abre
+
+v0.69: la comunidad, primera tanda (las mismas reglas de la 041 en la demo)
+  ✓ Carlos ve que Lucía acaba de entrar (la demo tiene la 041)
+  ✓ le da la bienvenida una vez; ni a sí mismo ni a mano
+  ✓ Lucía no se ve a sí misma; ve quién le ha dado la bienvenida
+  ✓ el comentario de Rubén en su publicación ya tiene el 💪 del coach
+  ✓ responder a un comentario de otra publicación, no (como la base)
+  ✓ responde a Rubén; a una respuesta, cuelga del mismo comentario
+  ✓ 💪 a un comentario: otra vez lo quita
+  ✓ los 💪 no se escriben a mano
+  ✓ nadie entrenando: Rubén lo ha encendido, pero no ha apuntado nada en los últimos 20 minutos
+  ✓ Rubén apunta una serie: Carlos le ve «entrenando ahora» (solo su nombre y su foto)
+  ✓ al apagarlo, ya no sale
+  ✓ «Descargar mis datos» lleva sus bienvenidas y sus 💪 a comentarios
+
+v0.70: la comunidad, segunda tanda (las mismas reglas de la 042 en la demo)
+  ✓ Rubén y Carlos son compañeros de racha en la demo (con su racha y cómo va la semana de cada uno)
+  ✓ invita a Lucía (una vez; ni a sí mismo ni a mano)
+  ✓ Lucía la ve y acepta
+  ✓ un reto por equipos (Lucía en Azules) y uno de cardio que solo cuenta a quien cuenta sus minutos (Carlos)
+  ✓ sus insignias (diez con las sociales de la 053; con la de la primera publicación)
+  ✓ de quien no sale en el ranking, ni insignias ni parejas para los demás (las suyas con él, sí)
+  ✓ el coach: sesiones recientes de cada uno y el reparto de los equipos
+
+v0.71: la comunidad, tercera tanda (las mismas reglas de la 043 en la demo)
+  ✓ la demo tiene la 043: cada publicación con su tema (los entrenos, sin), un truco de técnica y una pregunta ya respondida por el coach
+  ✓ los filtros de los temas (preguntas, técnica, avisos —también la encuesta— y logros), en la propia consulta
+  ✓ un atleta no publica con «Avisos»
+  ✓ Lucía pregunta al coach y publica dos fotos (la primera es foto_ruta)
+  ✓ como mucho 4, y todas en su carpeta
+  ✓ guarda el truco de Rubén: sale en «Guardados» (y no se escribe a mano)
+  ✓ buscar por el texto o el nombre (sin mayúsculas ni tildes), también dentro de un filtro; con una letra, no busca
+  ✓ en su publicación, la mejor respuesta era la de Rubén; Lucía la cambia por la de Carlos
+  ✓ Carlos no la toca ni ve lo que ha guardado Lucía; ve la pregunta del equipo que guardó el coach
+  ✓ el coach: solo preguntas para el coach (y tampoco ve lo guardado)
+  ✓ guarda la de Lucía como pregunta frecuente (retocada): su respuesta queda como «Respuesta del coach»
+  ✓ (revisión) una foto, en una sola publicación
+  ✓ «Descargar mis datos» lleva lo guardado y las preguntas frecuentes de sus preguntas
+  ✓ al salir borrando lo suyo, su pregunta frecuente se va; las dos fotos de lo avisado se quedan (el coach las ve en Revisar) hasta resolver el aviso
+
+v0.72: la comunidad, cuarta tanda (las mismas reglas de la 044 en la demo)
+  ✓ la demo tiene la 044: lo programado no se ve hasta su hora (ni buscándolo); lo que ya ha salido, sí
+  ✓ una quedada del coach: Rubén va y Carlos no (12 plazas)
+  ✓ Lucía se apunta y se quita (no a mano); no crea eventos
+  ✓ ni el panel, ni las plantillas, ni silenciar
+  ✓ el coach crea otro (con un enlace) y no en el pasado
+  ✓ el coach lo ve en «Programados» (no en el muro)
+  ✓ hasta 30 plantillas
+  ✓ el panel: recuentos, quién no ha entrado (Ana) y los más activos
+  ✓ con la plaza ocupada por Rubén, Carlos no se apunta
+  ✓ quien no sale en el ranking no puede ser el atleta de la semana
+  ✓ Carlos, silenciado 7 días: lee y reacciona, pero no publica ni comenta
+  ✓ ve a Lucía como atleta de la semana y el evento cancelado
+  ✓ Lucía: con una palabra filtrada, retenida; con el modo lento, no publica otra seguida; su comentario también se retiene; al evento cancelado no se apunta
+  ✓ Rubén no ve lo retenido
+  ✓ el coach tiene los dos en «Pendiente de revisión»
+  ✓ aprobados: ya los ve Rubén
+  ✓ «Descargar mis datos» lleva sus respuestas a los eventos y cuándo fue atleta de la semana
+  ✓ al salir borrando lo suyo, sus respuestas se van; y el atleta de la semana deja de verse
+
+v0.73: la comunidad, quinta tanda (las mismas reglas de la 045 en la demo)
+  ✓ el día de su aniversario, la demo pone en el muro, una vez, «Lucía F. cumple … en FBE» (como crear_recordatorios)
+  ✓ los momentos: el de hace una hora, en su tira (no en el muro, ni se comenta); el de hace 25 horas, ya no
+  ✓ el caducado se borra y su foto va a la cola de Storage del bucket «comunidad» (la vacía el coach)
+  ✓ Rubén felicita a Lucía: 🏆 y la pegatina «Constancia» (una reacción que no existe, no)
+  ✓ si Lucía lo borra, no vuelve a salir
+  ✓ su momento con una palabra filtrada queda retenido (ella lo ve primero, pendiente)
+  ✓ Rubén no lo ve
+  ✓ el mes en el equipo (del equipo y el de Rubén) y los hitos
+  ✓ con «No salir en el ranking», lo suyo no cuenta en el equipo ni en los hitos (lo suyo lo sigue viendo)
+
+537 correctas, 0 fallidas

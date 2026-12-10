@@ -3,10 +3,15 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Icono, useApp, useCarga } from '../comunes.jsx';
 import { num, NOMBRE_GRUPO } from '../../logica/calculos.js';
+import { COLOR_MUSCULO } from '../../logica/color-musculo.js';
 import { pesoTxt, difVista, etiquetaPeso } from '../../logica/unidades.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { sinMovimiento } from '../transiciones.js';
 import { ejerciciosDeGrupo, textoHuella, tendenciaLinea, compararSemanas } from '../../logica/datos-vista.js';
+import { ejerciciosDelMusculo, tituloHoja, lineaContaron, lineaBrazos, TEXTO_ESTADO, TEXTO_ESTADO_COACH, PIE_HOJA, PIE_HOJA_COACH, SOLO_DIRECTAS } from '../../logica/volumen.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
+import '../conceptos-imagenes.js';
+import { diasDelMusculo, lineaDias, lineaMismoDia } from '../../logica/reparto.js';
 
 // ---------- (263) la huella de una sesión: una fila de puntos por ejercicio, uno por serie ----------
 // filas: [{ nombre?, puntos: [{ t, rec }], mas }]. Con nombres (el resumen), cada fila dice su ejercicio; sin ellos («Tus
@@ -68,10 +73,16 @@ export function LineaUltimas({ puntos }) {
 
 // ---------- (260 y 268) lo que sumó un músculo esa semana ----------
 // g: el músculo; lunes: el de esa semana; total: sus series (las de la gráfica); cuando: «esta semana» o «la semana
-// pasada»; alCerrar: quitarlo
-export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar }) {
+// pasada»; alCerrar: quitarlo.
+// (capítulo de volumen) Con vol (lo de datos/api-volumen.js): «Tus series de {músculo} esta semana»: las que contaron, las
+// que se quedaron lejos, en los brazos las directas aparte, y dónde cae para su nivel. v: lo de ese músculo esa semana
+// ({ total, directas, indirectas, lejos }); rango: el suyo; estado: 'bajo' | 'dentro' | 'alto' | 'curso'; coach: lo lee su coach
+const IMAGEN_SEMANA = 'concepto-volumen-semana';
+const ICONO_DONDE = { bajo: 'abajo', dentro: 'hecho', alto: 'alerta', curso: 'reloj' };
+export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar, vol = null, v = null, rango = null, estado = null, coach = false }) {
   const { api } = useApp();
-  const r = useCarga(() => api.historial(atletaId).then((ss) => ejerciciosDeGrupo(ss, lunes, g)).catch(() => []), [atletaId, lunes, g]);
+  // (capítulo de distribución) con vol, además, en cuántos días hizo sus series directas y cuántas el mismo día
+  const r = useCarga(() => api.historial(atletaId).then((ss) => (vol ? Object.assign(ejerciciosDelMusculo(ss, lunes, g, vol), { reparto: diasDelMusculo(ss, lunes, g, vol) }) : ejerciciosDeGrupo(ss, lunes, g))).catch(() => []), [atletaId, lunes, g, !!vol]);
   const caja = useRef(null);
   // (aparece desde donde se tocó: el músculo o su barra; sin movimiento, tal cual)
   useLayoutEffect(() => {
@@ -79,25 +90,52 @@ export function DetalleMusculo({ g, lunes, total, cuando, atletaId, alCerrar }) 
     if (!el?.animate || sinMovimiento()) return;
     try { el.animate([{ transform: 'translateY(-6px) scale(.98)', clipPath: 'inset(0 0 100% 0 round 14px)' }, { transform: 'none', clipPath: 'inset(0 0 0 0 round 14px)' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } catch { /* */ }
   }, [g]);
+  // (belleza 8.14) que se vea entero, también su final, por encima de la barra de pestañas (scroll-margin en capitulos.css)
+  useLayoutEffect(() => { try { caja.current?.scrollIntoView?.({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* */ } }, [g]);
   const lista = r.datos || [];
+  const nombre = NOMBRE_GRUPO[g] || g;
+  const brazo = !!vol && SOLO_DIRECTAS.includes(g);
+  const contaron = vol && v ? lineaContaron(v, { coach }) : null;
+  const brazos = vol && v ? lineaBrazos(g, v, { coach }) : null;
+  const enDias = vol ? lineaDias(r.datos?.reparto?.dias || 0) : null;
+  const mismoDia = vol && r.datos?.reparto ? lineaMismoDia(r.datos.reparto) : null;
+  const dondeCae = !vol || !estado ? null : estado === 'curso' ? 'Semana en curso' : (coach ? TEXTO_ESTADO_COACH : TEXTO_ESTADO)[estado];
   return (
-    <div class="dmu-raiz" ref={caja} role="region" aria-label={`${NOMBRE_GRUPO[g] || g}: los ejercicios de ${cuando}`}>
+    <div class={`dmu-raiz fb8-det${vol ? ' dmu-vol' : ''}`} style={COLOR_MUSCULO[g] ? { '--g': COLOR_MUSCULO[g] } : undefined} ref={caja} role="region" aria-label={vol ? tituloHoja(g, cuando, { coach }) : `${nombre}: los ejercicios de ${cuando}`}>
+      {vol && hayImagen(IMAGEN_SEMANA) && <Imagen id={IMAGEN_SEMANA} clase="franja-ilu dmu-ilu" tamanos="(min-width: 720px) 640px, 100vw" />}
       <div class="dmu-cab">
-        <span class="pila-xs"><strong>{NOMBRE_GRUPO[g] || g}</strong><span class="peq secundario num">{num(total)} {total === 1 ? 'serie' : 'series'} {cuando}</span></span>
+        {vol ? (
+          <span class="pila-xs">
+            <strong class="fb8-tit">{tituloHoja(g, cuando, { coach })}</strong>
+            <span class="fila-envolver dmu-donde">
+              <span class="peq secundario num">{/* (belleza 8.8) las cifras, en negrita (mismo texto) */}<b>{num(total)}</b> {total === 1 ? 'serie' : 'series'}{rango ? <> · de <b>{rango[0]}</b> a <b>{rango[1]}</b>{brazo ? ' directas' : ''}</> : ''}</span>
+              {enDias && <span class="peq secundario dmu-dias fb9-dias"><Icono n="calendario" />{enDias}</span>}
+              {dondeCae && <span class={`chip dmu-chip dmu-${estado}`}>{ICONO_DONDE[estado] && <Icono n={ICONO_DONDE[estado]} />}{dondeCae}</span>}
+            </span>
+          </span>
+        ) : <span class="pila-xs"><strong>{nombre}</strong><span class="peq secundario num">{num(total)} {total === 1 ? 'serie' : 'series'} {cuando}</span></span>}
         <button type="button" class="btn btn-icono plano dmu-x" onClick={alCerrar} aria-label="Cerrar"><Icono n="cerrar" /></button>
       </div>
+      {brazos && <p class="peq dmu-brazos">{brazos}</p>}
       {r.cargando && !r.datos ? <span class="dmu-carga" aria-hidden="true" />
-        : !lista.length ? <p class="peq secundario">Esa semana no hay series de {(NOMBRE_GRUPO[g] || g).toLocaleLowerCase('es')}.</p> : (
+        : !lista.length ? <p class="peq secundario">Esa semana no hay series de {nombre.toLocaleLowerCase('es')}.</p> : (
           <ul class="dmu-lista">
-            {lista.map((x) => (
-              <li key={x.id || x.nombre} class="dmu-fila">
-                <span class="dmu-nombre">{x.nombre}</span>
-                <span class="dmu-v num">{x.principal ? `${x.series} ${x.series === 1 ? 'serie' : 'series'}` : `${x.series} × ½ = ${num(x.cuenta)}`}</span>
-              </li>
-            ))}
+            {lista.map((x) => {
+              const n = vol ? x.cuentan : x.series;
+              return (
+                <li key={x.id || x.nombre} class={x.principal ? 'dmu-fila' : 'dmu-fila fb8-ind'}>
+                  <span class="dmu-nombre">{x.nombre}{vol && x.lejos > 0 && <span class="mini terciario dmu-lejos"> · {x.lejos} {x.lejos === 1 ? 'se quedó lejos' : 'se quedaron lejos'}</span>}</span>
+                  <span class="dmu-v num">{x.principal ? `${n} ${n === 1 ? 'serie' : 'series'}` : `${n} × ½ = ${num(x.cuenta)}`}</span>
+                </li>
+              );
+            })}
           </ul>
         )}
-      {lista.some((x) => !x.principal) && <p class="mini terciario">Las series de un ejercicio en el que {(NOMBRE_GRUPO[g] || g).toLocaleLowerCase('es')} ayuda (sin ser el principal) cuentan media.</p>}
+      {mismoDia && <p class="peq secundario dmu-mismo-dia">{mismoDia}</p>}
+      {contaron && <p class="peq secundario dmu-contaron">{contaron}</p>}
+      {/* (belleza 8.13) las notas de cómo se cuenta, con su icono */}
+      {lista.some((x) => !x.principal) && <p class="mini terciario fb8-nota-c"><Icono n="pregunta" width="14" height="14" style={{ flex: 'none', marginTop: '2px' }} /><span>Las series de un ejercicio en el que {nombre.toLocaleLowerCase('es')} ayuda (sin ser el principal) cuentan media.</span></p>}
+      {vol && <p class="mini terciario dmu-pie fb8-nota-c"><Icono n="pregunta" width="14" height="14" style={{ flex: 'none', marginTop: '2px' }} /><span>{coach ? PIE_HOJA_COACH : PIE_HOJA}</span></p>}
     </div>
   );
 }
