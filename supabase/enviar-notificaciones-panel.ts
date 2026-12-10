@@ -144,8 +144,30 @@ async function jwtApns(cfg, ahora = Date.now()) {
 var olvidarJwtApns = () => {
   guardado = null;
 };
+var GRUPO_APNS = {
+  respuesta: "coach",
+  semana: "coach",
+  aviso: "coach",
+  cuestionario: "coach",
+  tarea: "coach",
+  sesion_hoy: "entreno",
+  descanso: "entreno",
+  checkin: "recordatorios",
+  habitos: "recordatorios",
+  nutricion: "recordatorios",
+  suplementos: "recordatorios",
+  protocolos: "recordatorios",
+  repaso: "recordatorios",
+  comunidad: "equipo",
+  mensaje: "atletas",
+  checkin_recibido: "atletas",
+  video_recibido: "atletas",
+  sesion_hecha: "atletas",
+  cuestionario_recibido: "atletas",
+  tarea_hecha: "atletas"
+};
 function cuerpoApns(n) {
-  return { aps: { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": String(n.tipo || "fbe") }, url: n.url || "#hoy", id: n.id };
+  return { aps: { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" }, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null };
 }
 var CADUCADA_400 = /* @__PURE__ */ new Set(["BadDeviceToken", "DeviceTokenNotForTopic"]);
 var NUESTRAS_400 = /* @__PURE__ */ new Set(["BadTopic", "MissingTopic", "TopicDisallowed", "InvalidPushType", "BadExpirationDate", "BadPriority", "BadCollapseId", "PayloadEmpty"]);
@@ -283,7 +305,7 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
       continue;
     }
     const recordatorio = DE_UNA_EN_UNA.has(n.tipo);
-    const mensaje = JSON.stringify({ id: n.id, titulo: n.titulo, cuerpo: n.cuerpo || "", url: n.url, etiqueta: recordatorio ? n.tipo : n.id, repetir: recordatorio });
+    const mensaje = JSON.stringify({ id: n.id, tipo: n.tipo, titulo: n.titulo, cuerpo: n.cuerpo || "", url: n.url, etiqueta: recordatorio ? n.tipo : n.id, repetir: recordatorio });
     const ttl = Math.max(60, Math.min(2 * 86400, (new Date(n.caduca_en) - Date.now()) / 1e3));
     let llegada = false;
     let repetir = false;

@@ -2254,7 +2254,7 @@ export function crearApi(backend, opciones = {}) {
       try { await b.rpc('cancelar_descanso', {}); } catch { /* sin aviso que anular */ }
     },
     async ultimasNotificaciones(n = 10) {
-      return b.select('notificaciones', { eq: { usuario_id: uid() }, cols: 'id,tipo,titulo,cuerpo,creado_en,enviar_desde,estado,canal,enviada_en,error', order: [['creado_en', 'desc']], limit: n });
+      return b.select('notificaciones', { eq: { usuario_id: uid() }, cols: 'id,tipo,titulo,cuerpo,url,creado_en,enviar_desde,estado,canal,enviada_en,error', order: [['creado_en', 'desc']], limit: n });
     },
 
     // ------------------------------------------------------------ atleta: programa

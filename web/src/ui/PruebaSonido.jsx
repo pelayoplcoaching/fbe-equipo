@@ -14,9 +14,11 @@ export function PruebaSonido({ alCerrar }) {
   const { aviso } = useApp();
   const [paso, setPaso] = useState(0);
   const [suena, setSuena] = useState(null);
+  // (sonido 95) el medidor: sube con cada sonido de la prueba (golpe) hasta el volumen de la app
+  const [golpe, setGolpe] = useState(0);
   const [a, setA] = useState(leerAjustes);
   const poner = (o) => { const n = { ...leerAjustes(), ...o }; guardarAjustes(n); setA(n); };
-  const tocar = () => { contexto(); sonarTanda(TANDA.map(([k, d, n]) => [k, d, n]), { cada: 600, alSonar: setSuena }); };
+  const tocar = () => { contexto(); sonarTanda(TANDA.map(([k, d, n]) => [k, d, n]), { cada: 600, alSonar: (n) => { setSuena(n); if (n) setGolpe((g) => g + 1); } }); };
   const volumen = Math.round((Number(a.volumen) || 1) * 100);
   const terminar = (o = {}) => { poner({ ...o, pruebaSonido: true }); aviso('Sonido listo. Puedes cambiarlo en Perfil → Sonido y vibración'); alCerrar(); };
   return (
@@ -25,6 +27,7 @@ export function PruebaSonido({ alCerrar }) {
         <div class="pila prueba-sonido">
           <p>Sube el volumen del móvil a tu gusto y toca «Escuchar». Son unos segundos: una serie, la cuenta atrás y el final del descanso.</p>
           <button type="button" class="btn btn-primario" onClick={tocar}><Icono n="altavoz" /> Escuchar</button>
+          <div class="ps-medidor" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={`${golpe}-${i}`} style={`--i:${i}`} class={`ps-barra${golpe && i < Math.round((12 * volumen) / 100) ? (i >= 10 ? ' on alto' : ' on') : ''}`} />)}</div>
           {suena && <p class="peq secundario" role="status">Suena: {suena}</p>}
           <p class="peq terciario num">Volumen de la app: {volumen} %</p>
           <div class="fila-envolver">

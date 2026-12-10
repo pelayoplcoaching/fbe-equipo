@@ -115,9 +115,18 @@ async function guardarCoach() {
 }
 self.addEventListener('message', (e) => {
   if (e.data === 'activar') self.skipWaiting();
+  // (avisos 57) al abrir la pantalla a la que lleva un aviso, se quita de la pantalla bloqueada (lo pide la pagina)
+  if (e.data && e.data.tipo === 'quitar-avisos' && typeof e.data.url === 'string') e.waitUntil(quitarAvisos(e.data.url).catch(() => {}));
   if (e.data === 'guardar-demo' && DEMO.length) e.waitUntil(guardarDemo().catch(() => {}));
   if (e.data === 'guardar-coach' && COACH.length) e.waitUntil(guardarCoach().catch(() => {}));
 });
+
+// (avisos 57) Los avisos abiertos que llevan a ese destino (la misma direccion que se guarda al mostrarlos)
+async function quitarAvisos(destino) {
+  if (!/^#[a-z]+(\/[0-9a-z@.-]+)?$/.test(destino) || typeof self.registration.getNotifications !== 'function') return;
+  const url = new URL('./' + destino, self.registration.scope).href;
+  for (const n of await self.registration.getNotifications()) if (n.data && n.data.url === url) n.close();
+}
 
 // (v0.207) La versión anterior se guarda unos días: quien tenga la app abierta con ella (el móvil sin cerrarla, sin
 // cobertura) aún puede abrir sus pantallas, cuyos trozos ya no están en el servidor (llevan su huella en el nombre). Cada

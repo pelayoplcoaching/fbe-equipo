@@ -315,6 +315,19 @@ export function App({ backend, api, cola }) {
     return () => { document.removeEventListener('visibilitychange', mandar); removeEventListener('fbe-peso', peso); };
   }, [atletaId]);
 
+  // (avisos 57) al abrir la pantalla a la que lleva un aviso, se va de la pantalla bloqueada (ui/quitar-avisos.js, aparte)
+  useEffect(() => {
+    if (!dentro) return undefined;
+    const limpiar = () => {
+      if (document.visibilityState !== 'visible' || !/^#(mensajes|semana|checkin|equipo|revisar|progreso|videos|atletas)\b/.test(location.hash)) return;
+      import('./quitar-avisos.js').then((m) => m.quitarAvisos(m.destinoQueLimpia(location.hash))).catch(() => {});
+    };
+    limpiar();
+    addEventListener('hashchange', limpiar);
+    document.addEventListener('visibilitychange', limpiar);
+    return () => { removeEventListener('hashchange', limpiar); document.removeEventListener('visibilitychange', limpiar); };
+  }, [dentro]);
+
   const ctx = {
     api, backend, cola, aviso, enLinea, pendientes,
     modo: backend.modo,

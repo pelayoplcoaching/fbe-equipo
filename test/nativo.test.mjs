@@ -265,7 +265,7 @@ console.log('Cómo va enchufado');
 console.log('Salud, entrenos y avisos, enchufados');
 {
   const conex = leer('web/src/ui/atleta/Conexiones.jsx'), app = leer('web/src/ui/App.jsx'), push = leer('web/src/datos/push.js'), api = leer('web/src/datos/api.js');
-  const sesion = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx'), encurso = leer('web/src/ui/atleta/EnCurso.jsx'), noti = leer('web/src/ui/Notificaciones.jsx');
+  const sesion = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx'), encurso = leer('web/src/ui/atleta/EnCurso.jsx'), noti = leer('web/src/ui/NotificacionesHoja.jsx');
   const sn = leer('web/src/ui/salud-nativa.js');
   const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
   check(conex.includes("if (esApp()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
@@ -279,7 +279,9 @@ console.log('Salud, entrenos y avisos, enchufados');
     'el aviso del final del descanso, en la app, es un aviso del propio móvil');
   check(sesion.includes('api?.programarDescanso && avisaAlMovil()') && comun.includes('const conAvisoAlMovil = avisaAlMovil;') && encurso.includes('&& avisaAlMovil()) api?.cancelarDescanso'),
     'y lo programan y lo anulan los mismos sitios que en la web');
-  check(noti.includes("bloqueado: esApp() ? 'Las has desactivado para la app: actívalas en Ajustes del iPhone"), 'si se quitaron en el iPhone, la hoja dice dónde volver a darlas (no habla del navegador)');
+  // (avisos 76) con los pasos dibujados: Ajustes del iPhone → Notificaciones → FBE Equipo
+  check(noti.includes("bloqueado: esApp() ? 'Las has desactivado para la app.") && /\['ajustes', 'Abre Ajustes del iPhone'\], \['campana', 'Notificaciones'\], \['movil', 'FBE Equipo'\]/.test(noti),
+    'si se quitaron en el iPhone, la hoja dice dónde volver a darlas, con los pasos dibujados (no habla del navegador)');
   check(leer('web/src/ui/pista-descanso.js').includes('export function plataformaPistaAqui() {\n  if (esApp()) return null;'),
     'en la app no sale «Avisar aunque bloquees el móvil» (la pista de audio): ya avisa el propio iPhone');
   const swift = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), vc = leer('nativa/ios/App/App/ViewController.swift'), escena = leer('nativa/ios/App/App/SceneDelegate.swift');

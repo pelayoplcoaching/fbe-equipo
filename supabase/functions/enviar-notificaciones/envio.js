@@ -124,7 +124,7 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
   for (const n of notis) {
     if (sinTiempo()) { res.reintentar.push({ id: n.id, error: 'Sin tiempo en esta pasada', esperar: 0 }); continue; }
     const recordatorio = DE_UNA_EN_UNA.has(n.tipo);
-    const mensaje = JSON.stringify({ id: n.id, titulo: n.titulo, cuerpo: n.cuerpo || '', url: n.url, etiqueta: recordatorio ? n.tipo : n.id, repetir: recordatorio });
+    const mensaje = JSON.stringify({ id: n.id, tipo: n.tipo, titulo: n.titulo, cuerpo: n.cuerpo || '', url: n.url, etiqueta: recordatorio ? n.tipo : n.id, repetir: recordatorio });
     const ttl = Math.max(60, Math.min(2 * 86400, (new Date(n.caduca_en) - Date.now()) / 1000));
     let llegada = false;
     let repetir = false;

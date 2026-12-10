@@ -9,6 +9,8 @@ import { avisosRevision, avisosPanel, partirPausados, ordenarRevision, ORDENES, 
 import { ChatRevision, ChatRapido, VideosRevision, ProgramarRevision, HojaProgramar, CierreRevision, olvidarBandeja } from './RevisionTodo.jsx';
 import { mensajeParaAlerta } from '../../logica/cierre.js';
 import { ProgresoRevision, Semaforo } from './RevisionProgreso.jsx';
+import { IcoSalud } from '../salud-graficas.jsx';
+import { datoSalud, cifraSalud, lecturaSalud } from '../../logica/salud-vista.js';
 import { ChispaSesiones } from './Panel.jsx';
 import { Dictar } from '../Dictar.jsx';
 import { DetalleRevision, HojaBorrador, HojaLote, SemanaPasada, prefRevision, guardarPref, olvidarDetalle } from './RevisionDetalle.jsx';
@@ -339,6 +341,7 @@ function FilaRevision({ f, con040, guardar, abrirAtleta, lunes = null, platos = 
           <span class="peq secundario">{f.servicio === 'nutricion' ? 'Solo nutrición' : total ? `${completadas} de ${total} sesiones esta semana` : completadas ? `${completadas} sesiones esta semana` : 'Sin sesiones esta semana'}{f.peso?.kg != null ? ` · ${String(f.peso.kg).replace('.', ',')} kg${f.peso.cambio ? ` (${f.peso.cambio > 0 ? '+' : ''}${String(f.peso.cambio).replace('.', ',')})` : ''}` : ''}</span>
           {punto && <span class="peq secundario rev-punto">{punto}{f.bloque?.objetivo ? ` · Objetivo: ${f.bloque.objetivo}` : ''}</span>}
           {f.chispa && f.servicio !== 'nutricion' && <ChispaSesiones semanas={f.chispa} />}
+          {f.progreso?.descanso && <SaludRevision descanso={f.progreso.descanso} />}
           {total > 0 && <span class="barra-sesiones" aria-hidden="true"><span style={{ width: `${Math.min(100, Math.round((completadas / total) * 100))}%` }} /></span>}
         </div>
         {con040 && (
@@ -409,5 +412,29 @@ function FilaRevision({ f, con040, guardar, abrirAtleta, lunes = null, platos = 
         lado={ancha && lunes ? <><button type="button" class="btn-texto mini" onClick={() => abrirAtleta(f.atleta_id, 'programa', null)}>Abrir en su ficha</button>{f.nota && <p class="peq rev-tu-nota"><span><strong>Tu nota:</strong> {f.nota}</span></p>}<DetalleRevision f={f} lunes={lunes} abrirAtleta={abrirAtleta} compacto /></> : <button type="button" class="btn-texto mini" onClick={() => abrirAtleta(f.atleta_id, 'programa', null)}>Abrir en su ficha</button>} />}
       {hoja === 'tarea' && <HojaNuevaTarea atleta={{ id: f.atleta_id, nombre: f.nombre }} alCerrar={() => setHoja(null)} />}
     </li>
+  );
+}
+
+// (salud 43) En la fila de cada atleta de la revisión semanal: su semana de Salud con el icono de cada dato (la media que
+// ya calcula la revisión, logica/progreso-revision.js). Solo si el sueño o los pasos vienen del iPhone.
+function SaludRevision({ descanso }) {
+  if (!descanso) return null;
+  const xs = [
+    descanso.sueno?.fuente === 'salud' && descanso.sueno.esta != null ? ['sueno_min', Math.round(descanso.sueno.esta * 60)] : null,
+    descanso.pasos?.fuente === 'salud' && descanso.pasos.esta != null ? ['pasos', descanso.pasos.esta] : null,
+    descanso.fc?.esta != null ? ['fc_reposo', descanso.fc.esta] : null,
+    descanso.hrv?.esta != null ? ['hrv', descanso.hrv.esta] : null,
+  ].filter(Boolean);
+  if (!xs.some(([k]) => k === 'sueno_min' || k === 'pasos')) return null;
+  return (
+    <ul class="sld-rev" aria-label="Su semana, desde Salud del iPhone">
+      {xs.map(([k, v]) => (
+        <li key={k}>
+          <IcoSalud k={k} />
+          <span aria-hidden="true"><span class="num">{cifraSalud(k, v)}</span>{(k === 'fc_reposo' || k === 'hrv') && <span class="sld-rev-u"> {datoSalud(k).unidad}</span>}</span>
+          <span class="sr">{datoSalud(k).nombre}: {lecturaSalud(k, v)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

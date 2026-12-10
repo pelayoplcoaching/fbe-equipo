@@ -9460,5 +9460,63 @@
       "512": "imagenes/ejercicio/abd-plancha-palanca-larga-512.dfbafa7d.webp"
     },
     "color": "#372661"
+  },
+  "salud-vacio-conectar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/salud/salud-vacio-conectar-240.785b9a9e.webp",
+      "480": "imagenes/salud/salud-vacio-conectar-480.05619204.webp",
+      "720": "imagenes/salud/salud-vacio-conectar-720.4b83396b.webp"
+    },
+    "color": "#22174f"
+  },
+  "salud-vacio-datos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/salud/salud-vacio-datos-240.29fda745.webp",
+      "480": "imagenes/salud/salud-vacio-datos-480.9fcbff31.webp",
+      "720": "imagenes/salud/salud-vacio-datos-720.b9a4cfea.webp"
+    },
+    "color": "#443275"
+  },
+  "salud-vacio-permiso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/salud/salud-vacio-permiso-240.d9dd79a1.webp",
+      "480": "imagenes/salud/salud-vacio-permiso-480.bc261c53.webp",
+      "720": "imagenes/salud/salud-vacio-permiso-720.6a143722.webp"
+    },
+    "color": "#433278"
+  },
+  "sonido-perfil-justo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "120": "imagenes/sonido/sonido-perfil-justo-120.46b39360.webp",
+      "240": "imagenes/sonido/sonido-perfil-justo-240.b5bd58ea.webp"
+    },
+    "color": "#4c347e"
+  },
+  "sonido-perfil-equilibrado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "120": "imagenes/sonido/sonido-perfil-equilibrado-120.e59a51f1.webp",
+      "240": "imagenes/sonido/sonido-perfil-equilibrado-240.f0545ecf.webp"
+    },
+    "color": "#5e4780"
   }
 }

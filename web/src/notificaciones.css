@@ -1,0 +1,108 @@
+/* ==========================================================================================================
+   Notificaciones (avisos 1, el documento «Salud, notificaciones y sonidos»): los grupos con su icono y su color (71), el
+   ejemplo de cada tipo y la pantalla bloqueada de muestra (72, 78, 81), la esfera del «no molestar» (73, 74), la campana
+   que suena una vez al activarlas (75), los pasos para desbloquearlas (76), los moviles (77), «Tus avisos» con sus
+   puntos de nuevo (62, 83, 84) y la tarjeta de Hoy con sus tres ejemplos (65). Nada se mueve sin parar; lo que entra una
+   vez se apaga con «reducir movimiento». Solo medidas de la casa (logica/sistema.js). Prefijo ntf-.
+   ========================================================================================================== */
+
+/* (71) Un color por grupo: cada uno lleva su --ng en linea (colorGrupo, NotificacionesHoja.jsx), con los colores de
+   siempre (el acento, el de hecho, el de aviso y el turquesa de la HRV), que ya cambian solos en oscuro */
+
+/* (71) El titulo de cada grupo, con su cuadrito de color */
+.ntf-grupo-t:not(#n) { display: flex; align-items: center; gap: var(--esp-8); }
+.ntf-grupo-ico:not(#n), .ntf-aviso-ico:not(#n) { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: var(--r-6); color: var(--ng, var(--morado)); background: color-mix(in srgb, var(--ng, var(--morado)) 14%, transparent); }
+.ntf-ico16:not(#n) { width: var(--ico-16); height: var(--ico-16); }
+
+/* (81) Cada tipo: el nombre, para que es y su ejemplo; «Ver» y el interruptor a la derecha */
+.ntf-tipo:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--esp-8); }
+.ntf-tipo-txt:not(#n) { display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.ntf-ejemplo:not(#n) { color: var(--texto-3); overflow-wrap: anywhere; }
+.ntf-ver:not(#n) { color: var(--texto-3); }
+.ntf-ver[aria-expanded="true"]:not(#n) { color: var(--morado); background: var(--acento-a12); }
+.ntf-tipo-maqueta:not(#n) { grid-column: 1 / -1; padding-top: var(--esp-10); }
+
+/* (72, 78) La pantalla bloqueada de muestra: la hora grande y el aviso de cristal */
+.ntf-maqueta:not(#n) { margin: 0; display: grid; justify-items: center; gap: var(--esp-6); }
+.ntf-maqueta-pantalla:not(#n) { width: 100%; max-width: 20rem; display: grid; justify-items: center; gap: var(--esp-12); padding: var(--esp-16) var(--esp-10) var(--esp-14); border-radius: var(--r-24);
+  background: radial-gradient(120% 90% at 30% 0%, color-mix(in srgb, var(--morado) 55%, var(--tinta)), var(--tinta) 72%); color: var(--hoja); box-shadow: var(--anillo); }
+.ntf-maqueta-reloj:not(#n) { font-size: var(--letra-24); font-weight: 600; letter-spacing: -0.01em; opacity: .9; }
+.ntf-maqueta-aviso:not(#n) { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-16); text-align: left;
+  background: color-mix(in srgb, var(--hoja) 85%, transparent); color: var(--tinta); }
+.ntf-maqueta-icono:not(#n) { width: 2.25rem; height: 2.25rem; border-radius: var(--r-10); }
+.ntf-maqueta-txt:not(#n) { display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; font-size: var(--letra-13); line-height: 1.3; }
+.ntf-maqueta-cab:not(#n) { display: flex; justify-content: space-between; gap: var(--esp-8); font-size: var(--letra-11); opacity: .7; }
+.ntf-maqueta-cab b:not(#n) { font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.ntf-maqueta-titulo:not(#n) { font-weight: 600; overflow-wrap: anywhere; }
+.ntf-maqueta-cuerpo:not(#n) { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .ntf-maqueta-aviso:not(#n) { animation: ntf-baja .42s var(--curva-salida, ease-out) both; }
+}
+@keyframes ntf-baja { from { transform: translateY(-10px); opacity: 0; } }
+
+/* (75) La campana, al activarlas: un vaiven y para */
+.ntf-campana:not(#n) { display: inline-grid; color: var(--ok-solido); transform-origin: 50% 10%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ntf-campana-suena:not(#n) { animation: ntf-tilin .9s var(--curva-salida, ease-out) 1 both; }
+}
+@keyframes ntf-tilin { 0% { transform: rotate(0); } 15% { transform: rotate(16deg); } 35% { transform: rotate(-13deg); } 55% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+
+/* (76) Los pasos para volver a darles permiso, dibujados uno debajo de otro y unidos por una linea */
+.ntf-pasos:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-10); counter-reset: ntf-paso; }
+.ntf-pasos li:not(#n) { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--esp-10); font-size: var(--letra-14); counter-increment: ntf-paso; }
+.ntf-pasos li:not(:last-child):not(#n)::after { content: ""; position: absolute; left: calc(1rem - 1px); top: 2.1rem; height: calc(100% - 1.6rem); border-left: var(--filo-fuerte) dotted var(--linea); }
+.ntf-paso-ico:not(#n) { position: relative; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-10); background: var(--hoja-2); color: var(--morado); box-shadow: var(--anillo); }
+.ntf-ico18:not(#n) { width: var(--ico-18); height: var(--ico-18); }
+.ntf-paso-ico:not(#n)::before { content: counter(ntf-paso); position: absolute; top: -0.4rem; right: -0.4rem; min-width: 1rem; height: 1rem; padding: 0 var(--esp-2); border-radius: var(--r-pildora); background: var(--morado); color: var(--hoja); font-size: var(--letra-10); font-weight: 700; line-height: 1rem; text-align: center; }
+
+/* (73, 74) La esfera del «no molestar»: 24 horas, el arco de la noche y sus dos extremos, que se arrastran */
+.ntf-esfera:not(#n) { margin: 0; display: grid; justify-items: center; gap: var(--esp-6); }
+.ntf-esfera-svg:not(#n) { width: 100%; max-width: 12rem; height: auto; touch-action: none; overflow: visible; }
+.ntf-esfera-pista:not(#n) { fill: none; stroke: var(--linea); stroke-width: 8; }
+.ntf-esfera-noche:not(#n) { fill: none; stroke: var(--morado); stroke-width: 8; stroke-linecap: round; }
+.ntf-esfera-tic:not(#n) { stroke: var(--texto-3); stroke-width: 1; opacity: .5; }
+.ntf-esfera-num:not(#n) { fill: var(--texto-3); }
+.ntf-esfera-centro:not(#n) { fill: var(--texto); font-weight: 600; }
+.ntf-esfera-asa:not(#n) { fill: var(--hoja); stroke: var(--morado); stroke-width: 3; cursor: grab; }
+.ntf-esfera-asa-viva:not(#n) { fill: var(--morado); cursor: grabbing; }
+.ntf-esfera-marca circle:not(#n) { stroke: var(--hoja); stroke-width: 1.5; }
+.ntf-esfera-manana circle:not(#n) { fill: var(--aviso-solido); }
+.ntf-esfera-tarde circle:not(#n) { fill: var(--ok-solido); }
+
+/* (77) Los moviles: su icono, y «Este movil» delante y marcado */
+.ntf-movil:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); }
+.ntf-movil-ico:not(#n) { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-10); background: var(--hoja-2); color: var(--texto-2); }
+.ntf-movil[data-este] .ntf-movil-ico:not(#n) { background: var(--acento-a12); color: var(--morado); }
+.ntf-movil-txt:not(#n) { min-width: 0; overflow-wrap: anywhere; }
+
+/* (62, 83, 84) «Tus avisos»: por dias, con su icono, y un punto en los nuevos (el mismo punto que en el resto de la app) */
+.ntf-ultima:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--esp-10); }
+.ntf-aviso-txt:not(#n) { display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; overflow-wrap: anywhere; }
+.ntf-avisos > li:not(#n) { padding: 0; }
+.ntf-aviso:not(#n) { appearance: none; width: 100%; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--esp-10); padding: var(--esp-12) var(--esp-14); min-height: 2.75rem; }
+.ntf-aviso:hover:not(#n) { background: var(--fila-hover); }
+.ntf-aviso:focus-visible:not(#n) { outline: 2px solid var(--foco); outline-offset: -2px; }
+.ntf-aviso-titulo:not(#n) { font-weight: 500; }
+.ntf-aviso[data-nuevo] .ntf-aviso-titulo:not(#n) { font-weight: 700; }
+.ntf-aviso-hora:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); white-space: nowrap; padding-top: var(--esp-2); }
+.ntf-aviso[data-nuevo] .ntf-aviso-hora:not(#n)::after { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--morado); }
+.ntf-dia h3:not(#n) { position: sticky; top: 0; z-index: 2; background: var(--hoja); padding-block: var(--esp-4); }
+.ntf-vacio:not(#n) { display: grid; justify-items: center; gap: var(--esp-6); padding: var(--esp-20) var(--esp-8); color: var(--texto-3); text-align: center; }
+.ntf-ico28:not(#n) { width: var(--ico-28); height: var(--ico-28); }
+
+/* (65) La tarjeta de Hoy: tres avisos de ejemplo, uno encima de otro como en la pantalla bloqueada */
+.ntf-tarjeta-ejemplos:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-4); }
+.ntf-tarjeta-ejemplos li:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: center; padding: var(--esp-6) var(--esp-10); border-radius: var(--r-10); background: var(--hoja-2); font-size: var(--letra-13); }
+.ntf-tarjeta-ejemplos li:nth-child(2):not(#n) { margin-inline: var(--esp-4); opacity: .85; }
+.ntf-tarjeta-ejemplos li:nth-child(3):not(#n) { margin-inline: var(--esp-8); opacity: .7; }
+.ntf-tarjeta-ejemplos img:not(#n) { width: 1.25rem; height: 1.25rem; border-radius: var(--r-4); }
+.ntf-tarjeta-ejemplos span:not(#n) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Pantallas estrechas y letra muy grande: el ejemplo y «Ver» bajan de linea */
+@media (max-width: 380px) {
+  .ntf-movil:not(#n) { grid-template-columns: auto minmax(0, 1fr); }
+  .ntf-movil > .btn:not(#n) { grid-column: 2; justify-self: start; }
+}
+:root[data-letra="muy-grande"] .ntf-tipo:not(#n) { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-letra="muy-grande"] .ntf-ver:not(#n) { grid-row: 2; justify-self: start; }

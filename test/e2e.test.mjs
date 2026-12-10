@@ -7683,6 +7683,16 @@ if (parte('la Salud del iPhone (Salud 1)')) try {
   console.log('  ✗ la Salud del iPhone:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (10/12/2026, avisos 1) notificaciones y sonidos: los grupos y la vista previa de cada aviso, la esfera del «no molestar»,
+// «Tus avisos», los avisos que se quitan solos, los perfiles de sonido, la onda y el medidor; y Salud en la revisión semanal
+if (parte('notificaciones y sonidos (avisos 1)')) try {
+  const { probarAvisos1 } = await import('./e2e-avisos1.mjs');
+  await probarAvisos1({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ notificaciones y sonidos:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

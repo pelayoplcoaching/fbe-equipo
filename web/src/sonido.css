@@ -1,6 +1,5 @@
 /* (sonido, tanda 1) La hoja "Sonido y vibracion": los perfiles, "Escuchar todos" y el volumen de cada apartado */
 .aj-perfil-sonido { margin-bottom: var(--esp-12); }
-.aj-perfil-sonido .segmentos { width: 100%; }
 .aj-escuchar { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-6); }
 .aj-apartados { display: grid; gap: var(--esp-6); margin: var(--esp-10) 0 0; padding: 0; border: 0; min-width: 0; }
 .aj-apartados legend { padding: 0; margin-bottom: var(--esp-2); }
@@ -26,3 +25,60 @@
 .aj-horario { display: flex; align-items: center; gap: var(--esp-8); flex-wrap: wrap; }
 .aj-horario input { width: auto; }
 .escuchar-progreso { display: inline-flex; align-items: center; gap: var(--esp-6); }
+
+/* ==========================================================================================================
+   (sonidos 91, 93, 94 y 95; avisos 1) La onda de cada sonido del descanso con su avance mientras suena y el anillo del
+   boton «Probar», los perfiles como tarjetas, la marca del volumen de serie y el medidor de «¿Se oye bien?». Todo se mueve
+   una vez, al tocar; con «reducir movimiento», nada (el anillo y la onda no avanzan, el medidor marca el nivel quieto).
+   ========================================================================================================== */
+.aj-onda:not(#n) { position: relative; height: 2rem; margin-top: var(--esp-6); }
+.aj-onda-base:not(#n), .aj-onda-avance:not(#n) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aj-onda-base:not(#n) { fill: var(--texto-3); opacity: .35; }
+.aj-onda-avance:not(#n) { fill: var(--morado); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .aj-onda-avance:not(#n) { animation: aj-avanza var(--dur, 1s) linear forwards; }
+}
+@keyframes aj-avanza { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 88% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+.aj-probar-aro:not(#n) { width: var(--ico-16); height: var(--ico-16); transform: rotate(-90deg); }
+.aj-probar-aro circle:not(#n) { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .aj-probar-aro circle:not(#n) { animation: aj-aro var(--dur, 1s) linear both; }
+}
+@keyframes aj-aro { from { stroke-dashoffset: 100; } }
+
+/* (93) Los tres perfiles, como tarjetas con su ilustracion (o sus ondas dibujadas) */
+.aj-perfiles:not(#n) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); }
+.aj-perfil-tarjeta:not(#n) { appearance: none; margin: 0; border: 0; font: inherit; color: inherit; text-align: center; cursor: pointer; min-width: 0;
+  display: grid; justify-items: center; align-content: start; gap: var(--esp-4); padding: var(--esp-10) var(--esp-6); border-radius: var(--r-14); background: var(--hoja-2); box-shadow: var(--anillo); }
+.aj-perfil-tarjeta[aria-pressed="true"]:not(#n) { background: var(--acento-a12); box-shadow: var(--anillo-acento); }
+.aj-perfil-tarjeta:focus-visible:not(#n) { outline: 2px solid var(--foco); outline-offset: 2px; }
+.aj-perfil-arte:not(#n) { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: var(--r-10); overflow: hidden; background: var(--hoja); }
+.aj-perfil-img:not(#n) { width: 100%; height: 100%; object-fit: cover; }
+.aj-perfil-dibujo:not(#n) { width: 2.5rem; height: auto; fill: none; stroke: var(--morado); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aj-perfil-altavoz:not(#n) { fill: var(--acento-a22); }
+.aj-perfil-nombre:not(#n) { font-weight: 600; font-size: var(--letra-13); line-height: 1.2; }
+.aj-perfil-ayuda:not(#n) { font-size: var(--letra-11); line-height: 1.3; color: var(--texto-3); overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  .aj-perfiles:not(#n) { grid-template-columns: minmax(0, 1fr); }
+  .aj-perfil-tarjeta:not(#n) { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; column-gap: var(--esp-10); }
+  .aj-perfil-arte:not(#n) { grid-row: span 2; }
+}
+:root[data-letra="muy-grande"] .aj-perfiles:not(#n) { grid-template-columns: minmax(0, 1fr); }
+:root[data-letra="muy-grande"] .aj-perfil-tarjeta:not(#n) { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; column-gap: var(--esp-10); }
+:root[data-letra="muy-grande"] .aj-perfil-arte:not(#n) { grid-row: span 2; }
+
+/* (94) La marca del volumen de serie, debajo del deslizador (en el centro del tirador en esa posicion) */
+.aj-rango:not(#n) { position: relative; display: block; width: 100%; padding-bottom: var(--esp-4); }
+.aj-rango > input:not(#n) { width: 100%; margin: 0; }
+.aj-rango:not(#n)::after { content: ""; position: absolute; bottom: 0; left: calc((100% - 1.25rem) * var(--d, 1) + .625rem - 1px); width: 2px; height: .375rem; border-radius: var(--r-2); background: var(--texto-3); pointer-events: none; }
+.aj-apartado > .aj-rango:not(#n) { grid-area: barra; }
+
+/* (95) El medidor de «¿Se oye bien?»: sube con cada sonido de la prueba hasta el volumen de la app y baja */
+.ps-medidor:not(#n) { display: flex; align-items: flex-end; gap: var(--esp-2); height: 2.5rem; max-width: 16rem; }
+.ps-barra:not(#n) { flex: 1; height: 100%; border-radius: var(--r-2); background: var(--linea); transform-origin: 50% 100%; transform: scaleY(.15); }
+.ps-barra.on:not(#n) { background: var(--ok-solido); transform: scaleY(1); }
+.ps-barra.on.alto:not(#n) { background: var(--aviso-solido); }
+@media (prefers-reduced-motion: no-preference) {
+  .ps-barra.on:not(#n) { animation: ps-golpe .6s var(--curva-salida, ease-out) both; animation-delay: calc(var(--i, 0) * 15ms); }
+}
+@keyframes ps-golpe { 0% { transform: scaleY(.15); } 25% { transform: scaleY(1); } 100% { transform: scaleY(.15); } }

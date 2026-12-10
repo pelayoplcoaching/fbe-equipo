@@ -197,3 +197,8 @@
 .sld-cal-ley i:not(#n) { width: .375rem; height: .375rem; border-radius: 50%; background: var(--sc); }
 .sld-puntos:not(#n) { display: inline-flex; gap: var(--esp-2); min-height: .3rem; }
 .sld-puntos i:not(#n) { width: .3rem; height: .3rem; border-radius: 50%; background: var(--sc); }
+
+/* (43) En la fila de cada atleta de la revision semanal: los cuatro datos de su semana, con su icono */
+.sld-rev:not(#n) { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-10); font-size: var(--letra-12); color: var(--texto-2); }
+.sld-rev li:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); white-space: nowrap; }
+.sld-rev-u:not(#n) { color: var(--texto-3); font-size: var(--letra-11); }

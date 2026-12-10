@@ -6,6 +6,18 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.319': {
+    // (10/12/2026: notificaciones y sonidos, tanda 1, y Salud en la revisión semanal. Sin migraciones; la agrupación por
+    // hilos en el iPhone necesita volver a desplegar enviar-notificaciones)
+    atleta: [
+      'En Notificaciones, los avisos van por grupos y cada uno trae su ejemplo: toca el ojo para ver cómo te llega.',
+      'El «no molestar» es una esfera que se arrastra, y «Tus avisos» guarda los de los últimos 30 días.',
+      'En Sonido y vibración, los perfiles van en tarjetas y el sonido del descanso enseña su onda mientras suena.',
+    ],
+    coach: [
+      'En la revisión semanal, quien tiene Salud del iPhone enseña en su fila su sueño, pasos, pulso y HRV de la semana.',
+    ],
+  },
   '0.318': {
     // (10/12/2026: Salud, tanda 1, con los textos aprobados por Pelayo a las 20:06. Sin migraciones; solo se ve en la app de
     // iPhone con Salud conectada)

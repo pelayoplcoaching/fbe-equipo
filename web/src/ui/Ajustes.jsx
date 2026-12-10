@@ -9,6 +9,7 @@ import { hoyISO, diasEntre } from '../logica/fechas.js';
 import { prepararAudio, pitar, sonarSerie, SONIDOS_DESCANSO } from './atleta/sesion-comun.jsx';
 import { hayVoz, hablar, vocesEspanol } from './voz.js';
 import { PruebaSonido } from './PruebaSonido.jsx';
+import { OndaSonido, PerfilesSonido, Volumen, duracionSonido } from './SonidoVista.jsx';
 import { sonarFBE, sonarTanda, empezarPaisaje } from './sonido.js';
 import { APARTADOS, PERFILES, perfilDe, ESCUCHAR } from '../logica/sonido.js';
 import { plataformaPistaAqui, prepararPista, probarPista, frasesDelCoach, pararPista, descansoSonando } from './pista-descanso.js';
@@ -198,17 +199,22 @@ function HojaSonido({ a, cambiar, cambiarVarios, alCerrar }) {
   }, []);
   const probarApartado = (k) => { prepararAudio(); sonarFBE({ entreno: 'serie', juego: 'cuenta', chat: 'recibido', avisos: 'animo' }[k], k === 'juego' ? { segundo: 1 } : { n: 2, total: 4 }, { forzar: true }); };
   const nombreSonido = (k) => (SONIDOS_DESCANSO.find(([v]) => v === k) || [])[1] || k;
-  // Suena el que se ve elegido (no el guardado: por si este navegador no deja guardar) y lo dice
-  const probar = (k = a.sonidoDescanso) => { prepararAudio(); pitar(k); aviso(`Suena: ${nombreSonido(k)}`); };
+  // Suena el que se ve elegido (no el guardado: por si este navegador no deja guardar) y lo dice. (sonido 91) Su onda avanza
+  // mientras suena y el botón lleva un anillo que se llena con lo que dura
+  const [toque, setToque] = useState(0);
+  const [dura, setDura] = useState(1);
+  const tocarSonido = (k = a.sonidoDescanso) => { prepararAudio(); pitar(k); setToque((t) => t + 1); duracionSonido(k).then(setDura).catch(() => {}); };
+  const probar = (k = a.sonidoDescanso) => { tocarSonido(k); aviso(`Suena: ${nombreSonido(k)}`); };
   const plataforma = plataformaPistaAqui();
   return (
     <Hoja titulo="Sonido y vibración" alCerrar={alCerrar}>
       {/* (sonido, tanda 1) tres perfiles de un toque */}
       <div class="panel panel-pad pila-s aj-perfil-sonido">
         <span id="aj-perfil-t">Cuánto suena la app</span>
-        <Segmentos etiqueta="Cuánto suena la app" valor={perfil} opciones={Object.entries(PERFILES).map(([k, p]) => [k, p.nombre, p.ayuda])}
-          alCambiar={(v) => { if (!v) return; cambiarVarios(PERFILES[v].ajustes); prepararAudio(); sonarFBE('ui', {}, { forzar: true }); aviso(`${PERFILES[v].nombre}: ${PERFILES[v].ayuda.toLowerCase()}`); }} />
-        <span class="peq terciario">{perfil ? PERFILES[perfil].ayuda : 'A tu manera: lo has elegido tú, uno a uno, aquí abajo'}.</span>
+        {/* (sonido 93) como tarjetas, con su ilustración */}
+        <PerfilesSonido perfil={perfil}
+          alElegir={(v) => { cambiarVarios(PERFILES[v].ajustes); prepararAudio(); sonarFBE('ui', {}, { forzar: true }); aviso(`${PERFILES[v].nombre}: ${PERFILES[v].ayuda.toLowerCase()}`); }} />
+        {!perfil && <span class="peq terciario">A tu manera: lo has elegido tú, uno a uno, aquí abajo.</span>}
         <button type="button" class="btn btn-peq aj-escuchar" onClick={escucharTodos} aria-pressed={oyendo ? 'true' : 'false'}><Icono n="altavoz" />{oyendo ? 'Parar' : 'Escuchar todos'}</button>
         {oyendo && <span class="peq secundario" role="status">Suena: {oyendo}</span>}
         <button type="button" class="btn btn-peq plano" style="justify-self:start" onClick={() => setPrueba(true)}><Icono n="altavoz" /> Prueba de sonido</button>
@@ -236,10 +242,14 @@ function HojaSonido({ a, cambiar, cambiarVarios, alCerrar }) {
                 <select id="aj-sonido-descanso" class="selector" style="flex:1;min-width:11rem" value={a.sonidoDescanso} onChange={(e) => { const v = e.currentTarget.value; cambiar('sonidoDescanso', v); probar(v); }}>
                   {SONIDOS_DESCANSO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                 </select>
-                <button class="btn btn-peq" onClick={() => probar()}><Icono n="altavoz" /> Probar</button>
+                <button class="btn btn-peq aj-probar" onClick={() => probar()} style={`--dur:${dura}s`}>
+                  {toque > 0 ? <svg key={toque} class="aj-probar-aro" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" pathLength="100" /></svg> : <Icono n="altavoz" />} Probar
+                </button>
               </div>
+              <OndaSonido k={a.sonidoDescanso} toque={toque} />
               <label for="aj-volumen" class="separa"><span>Volumen</span><span class="peq terciario num">{Math.round((Number(a.volumen) || 1) * 100)} %</span></label>
-              <input id="aj-volumen" type="range" min="0.1" max="1" step="0.1" value={a.volumen} onChange={(e) => cambiar('volumen', Number(e.currentTarget.value))} />
+              {/* (sonido 94) suena al soltarlo y marca el de serie */}
+              <Volumen id="aj-volumen" min={0.1} max={1} valor={a.volumen} alCambiar={(v) => cambiar('volumen', v)} alSoltar={() => setTimeout(() => tocarSonido(), 30)} />
               <span class="peq terciario">«FBE» es el motivo de la app; los demás, los de FBE Timer. Si se oye bajo, sube también el volumen del móvil.</span>
               {/* (sonido, tanda 1) el volumen de cada apartado (por debajo del general) */}
               <fieldset class="aj-apartados">
@@ -247,7 +257,7 @@ function HojaSonido({ a, cambiar, cambiarVarios, alCerrar }) {
                 {APARTADOS.map(([k, t]) => (
                   <div key={k} class="aj-apartado">
                     <label for={`aj-vol-${k}`}><span>{t}</span><span class="peq terciario num">{Math.round((a.volumenes?.[k] ?? 1) * 100)} %</span></label>
-                    <input id={`aj-vol-${k}`} type="range" min="0" max="1" step="0.1" value={a.volumenes?.[k] ?? 1} onChange={(e) => cambiar('volumenes', { ...a.volumenes, [k]: Number(e.currentTarget.value) })} />
+                    <Volumen id={`aj-vol-${k}`} valor={a.volumenes?.[k] ?? 1} alCambiar={(v) => cambiar('volumenes', { ...a.volumenes, [k]: v })} alSoltar={() => setTimeout(() => probarApartado(k), 30)} />
                     <button type="button" class="btn btn-peq btn-icono plano" onClick={() => probarApartado(k)} aria-label={`Probar: ${t}`}><Icono n="altavoz" /></button>
                   </div>
                 ))}

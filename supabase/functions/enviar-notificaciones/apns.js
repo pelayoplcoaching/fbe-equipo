@@ -46,9 +46,19 @@ export async function jwtApns(cfg, ahora = Date.now()) {
 }
 export const olvidarJwtApns = () => { guardado = null; };
 
-// Lo que lleva el aviso: el título y el texto, con sonido, agrupados por tipo; «url», la pantalla que abre al tocarlo
+// (avisos 59) Los hilos del iPhone: lo del coach junto, el entreno junto, los recordatorios juntos y el equipo junto (los
+// mismos grupos que la hoja de Notificaciones, web/src/logica/avisos-grupos.js; la prueba comprueba que coinciden)
+export const GRUPO_APNS = {
+  respuesta: 'coach', semana: 'coach', aviso: 'coach', cuestionario: 'coach', tarea: 'coach',
+  sesion_hoy: 'entreno', descanso: 'entreno',
+  checkin: 'recordatorios', habitos: 'recordatorios', nutricion: 'recordatorios', suplementos: 'recordatorios', protocolos: 'recordatorios', repaso: 'recordatorios',
+  comunidad: 'equipo',
+  mensaje: 'atletas', checkin_recibido: 'atletas', video_recibido: 'atletas', sesion_hecha: 'atletas', cuestionario_recibido: 'atletas', tarea_hecha: 'atletas',
+};
+// Lo que lleva el aviso: el título y el texto, con sonido, en el hilo de su grupo; «url», la pantalla que abre al tocarlo
+// (y la que, al abrirla, lo quita de la pantalla bloqueada); «tipo», el suyo
 export function cuerpoApns(n) {
-  return { aps: { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': String(n.tipo || 'fbe') }, url: n.url || '#hoy', id: n.id };
+  return { aps: { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' }, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null };
 }
 
 const CADUCADA_400 = new Set(['BadDeviceToken', 'DeviceTokenNotForTopic']);

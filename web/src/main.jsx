@@ -8,6 +8,8 @@ import './diseno.css';
 import './pulido.css';
 // (salud 1) pronto en la cascada: sus reglas comunes no obligan a dejar en el común las de cada pantalla que van detrás
 import './salud.css';
+// (avisos 1) igual: la hoja de Notificaciones, la tarjeta de Hoy y «Tus avisos»
+import './notificaciones.css';
 import './imagenes.css';
 import './personal.css';
 import './perfil.css';

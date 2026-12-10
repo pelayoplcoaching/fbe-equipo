@@ -57,8 +57,8 @@ console.log('Lo que se manda a Apple y qué se hace con cada respuesta');
   check(r.ok && r.estado === 200 && url === `https://api.push.apple.com/3/device/${token}` && op.method === 'POST', 'al servicio de producción de Apple, con el token del iPhone');
   check(op.headers.authorization.startsWith('bearer ') && op.headers['apns-topic'] === 'com.fuerzabasadaenevidencia.equipo' && op.headers['apns-push-type'] === 'alert' && op.headers['apns-priority'] === '10' && op.headers['apns-expiration'] === String(ahora / 1000 + 3600),
     'con el JWT, la app, tipo aviso, prioridad alta y hasta cuándo guardarlo');
-  check(cuerpo.aps.alert.title === 'Pelayo te ha respondido' && cuerpo.aps.alert.body === 'Sentadilla: bien la profundidad' && cuerpo.aps.sound === 'default' && cuerpo.aps['thread-id'] === 'respuesta' && cuerpo.url === '#mensajes',
-    'el aviso: título, texto, sonido, agrupado por tipo y la pantalla que abre al tocarlo');
+  check(cuerpo.aps.alert.title === 'Pelayo te ha respondido' && cuerpo.aps.alert.body === 'Sentadilla: bien la profundidad' && cuerpo.aps.sound === 'default' && cuerpo.aps['thread-id'] === 'coach' && cuerpo.tipo === 'respuesta' && cuerpo.url === '#mensajes',
+    'el aviso: título, texto, sonido, en el hilo de su grupo (avisos 59), su tipo y la pantalla que abre al tocarlo');
   check(JSON.stringify(cuerpoApns({ titulo: 'x' }).aps.alert) === '{"title":"x","body":""}' && !('apns-collapse-id' in op.headers), 'sin texto, solo el título; sin colapso si no se pide');
   await enviarApns({ endpoint: `apns:${token}` }, { ...n, tipo: 'checkin' }, cfg, { urgente: false, colapso: 'checkin', fetch: f, ahora });
   check(peticiones[1].op.headers['apns-collapse-id'] === 'checkin' && peticiones[1].op.headers['apns-priority'] === '5', 'un recordatorio sustituye al anterior del mismo tipo (y sin prioridad alta si no es urgente)');

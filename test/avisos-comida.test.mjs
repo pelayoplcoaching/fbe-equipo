@@ -72,7 +72,7 @@ console.log('\nContra la base (la de la demo)');
 
 console.log('\nEnchufado en la app');
 {
-  const not = src('ui/Notificaciones.jsx'), ui = src('ui/AvisosComida.jsx'), api = src('datos/api-avisos-comida.js'), css = src('productos.css'), mem = src('datos/backend-memoria.js');
+  const not = src('ui/NotificacionesHoja.jsx'), ui = src('ui/AvisosComida.jsx'), api = src('datos/api-avisos-comida.js'), css = src('productos.css'), mem = src('datos/backend-memoria.js');
   const sql = readFileSync(new URL('../supabase/migraciones/129_nutricion_avisos.sql', import.meta.url), 'utf8');
   check(/perezoso\(\(\) => import\('\.\/AvisosComida\.jsx'\), 'AvisosComida'/.test(not) && /\{!coach && atleta && conNut && quiere\('nutricion'\) && <AvisosComida atleta=\{atleta\} \/>\}/.test(not),
     'en Ajustes → Avisos, para quien lleva la nutrición y tiene «Nutrición» encendido, en su propio trozo');

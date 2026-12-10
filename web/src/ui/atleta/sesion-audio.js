@@ -52,6 +52,8 @@ function cargar(k) {
 }
 // (top, tanda 3) el contexto de audio ya preparado (o null): para la música del juego, que suena por el mismo
 export const contextoAudio = () => audio;
+// (sonido 91) el sonido ya decodificado de uno de los del descanso (o null si no tiene archivo), para dibujar su onda
+export const bufferDe = (k) => { try { audio ||= contexto(); } catch { /* */ } return cargar(k); };
 export function prepararAudio() {
   // (v0.62: no mientras suena la pista de «Avisar aunque bloquees el móvil», que va en «playback»: la cortaría)
   try { if (navigator.audioSession && !pistaActiva()) navigator.audioSession.type = 'ambient'; } catch { /* solo Safari */ }
