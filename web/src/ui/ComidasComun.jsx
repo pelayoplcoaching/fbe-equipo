@@ -584,7 +584,7 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
       {/* (079) su foto, la pauta de comer fuera y hacerle la foto a lo que ya estaba apuntado */}
       {e.con_foto && <FotoDeEntrada e={e} />}
       {e.con_foto && esCoach && atletaId && <ContestarPlato e={e} atletaId={atletaId} />}
-      {e.fuera && !esCoach && <PautaFuera toma={e.toma} plan={plan} tomas={recetario.tomas} />}
+      {e.fuera && !esCoach && <PautaFuera toma={e.toma} plan={plan} tomas={recetario.tomas} texto={e.texto} />}
       {e.fuera && esCoach && <p class="peq"><span class="chip chip-fuera"><Icono n="ubicacion" /> Fuera</span> Esta comida la hizo fuera de casa.</p>}
       {alFoto && <button class="btn" disabled={ocupado} onClick={alFoto}><Icono n="camara" /> {e.con_foto ? 'Cambiar la foto' : 'Hacerle la foto al plato'}</button>}
       {e.con_foto && <button class="btn plano" disabled={ocupado} onClick={() => hacer(() => api.quitarFotoPlato(e.id), 'Foto quitada')}><Icono n="basura" /> Quitar la foto</button>}

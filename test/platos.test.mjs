@@ -24,6 +24,30 @@ check(P.proteinaPorComida(150, ['desayuno', 'comida', 'cena']) === 50 && P.prote
   check(c.puntos.length === 5 && /unos 40 g/.test(c.puntos[0]) && d.puntos.length === 4 && !/ g\./.test(d.puntos[0]) && /palma de tu mano/.test(s.puntos[0]) && c.titulo !== d.titulo
     && [...c.puntos, ...d.puntos, ...s.puntos].every((x) => x.length <= 170), 'la pauta de comer fuera: corta, con su proteína si tiene plan, distinta para el desayuno y la merienda');
 }
+const pautaDeSitioNula = (f) => f('chino') === null && f(null) === null;
+{
+  // (10/12/2026, suelta 11) por tipo de sitio: la misma pauta, con lo que hay en cada carta. Apagado hasta el visto bueno de Pelayo
+  const general = P.pautaFuera({ toma: 'comida', proteina: 40 });
+  const { pautaDeSitio: deSitio } = await import('../web/src/logica/fuera-sitios.js');
+  const todos = P.SITIOS_FUERA.map(([id]) => P.pautaFuera({ toma: 'cena', proteina: 40, sitio: id, deSitio }));
+  check(P.SITIOS_FUERA.length === 5 && todos.every((x, i) => x.sitio === P.SITIOS_FUERA[i][0] && x.puntos.length === 5 && /unos 40 g\.$/.test(x.puntos[0]) && x.puntos[4] === general.puntos[4]
+    && /elige uno, no los tres/.test(x.puntos[3]) && x.titulo !== general.titulo && x.puntos.every((t) => t.length <= 170)) && new Set(todos.map((x) => x.titulo)).size === 5,
+    'cinco tipos de sitio: cinco puntos cortos, la proteína primero (con sus gramos), «elige uno, no los tres» y el mismo cierre');
+  check(/palma de tu mano/.test(P.pautaFuera({ toma: 'comida', sitio: 'italiano', deSitio }).puntos[0]) && !/\d/.test(todos.map((x) => x.puntos.slice(1).join(' ')).join(' ')),
+    'sin plan, la medida de la mano; y ni una cifra nueva (los únicos números son sus gramos de proteína)');
+  check(P.pautaFuera({ toma: 'desayuno', sitio: 'italiano', deSitio }).titulo === P.pautaFuera({ toma: 'desayuno' }).titulo && P.pautaFuera({ toma: 'comida', sitio: 'chino', deSitio }).titulo === general.titulo
+    && P.pautaFuera({ toma: 'comida', sitio: 'italiano' }).titulo === general.titulo && pautaDeSitioNula(deSitio)
+    && P.pautaFuera({ toma: 'comida', sitio: null }).puntos.length === 5 && P.esComidaPrincipal('cena') && !P.esComidaPrincipal('merienda'),
+    'en el desayuno y la merienda, con un sitio que no está en la lista o mientras llegan sus textos, la pauta de siempre');
+  check(P.sitioDeTexto('Italiano') === 'italiano' && P.sitioDeTexto('  JAPONES con Marta') === 'japones' && P.sitioDeTexto('Menú del día, en el trabajo') === 'menu' && P.sitioDeTexto('tapas y raciones') === 'tapas'
+    && P.sitioDeTexto('Cena con amigos') === null && P.sitioDeTexto('Comida fuera') === null && P.sitioDeTexto('') === null && P.sitioDeTexto('Italianos') === null
+    && P.nombreDeSitio('rapida') === 'Hamburguesa o bocadillo' && P.nombreDeSitio('x') === null, 'al abrirla después, el sitio sale de lo que quedó escrito');
+  const ui = readFileSync(new URL('../web/src/ui/Platos.jsx', import.meta.url), 'utf8'), logica = readFileSync(new URL('../web/src/logica/platos.js', import.meta.url), 'utf8');
+  check(P.FUERA_POR_SITIO === false && /const conSitios = FUERA_POR_SITIO && esComidaPrincipal\(laToma\)/.test(ui) && /const elSitio = FUERA_POR_SITIO \? \(sitio \|\| sitioDeTexto\(texto\)\) : null/.test(ui),
+    'apagado: hasta que Pelayo apruebe los textos, la pantalla no cambia');
+  check(/import\('\.\.\/logica\/fuera-sitios\.js'\)/.test(ui) && !/fuera-sitios/.test(ui.split('\n').filter((l) => /^import /.test(l)).join('\n')) && !/De segundo, la prote/.test(logica),
+    'sus textos van en su propio trozo: no pesan al abrir la app');
+}
 check(Object.keys(P.fotosPorDia([{ fecha: '2026-11-16', entrada_id: 'a' }, { fecha: '2026-11-16', entrada_id: 'b' }, { fecha: '2026-11-17', entrada_id: 'c' }])).length === 2, 'las fotos de la semana, por días');
 {
   const copia = copiarMenu([{ fecha: '2026-11-16', toma: 'comida', texto: 'Arroz', raciones: 1 }, { fecha: '2026-11-16', toma: 'cena', texto: 'Foto del plato', raciones: 1, con_foto: true }, { fecha: '2026-11-17', toma: 'cena', texto: 'Comida fuera', raciones: 1, fuera: true },

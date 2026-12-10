@@ -37,10 +37,31 @@ export function proteinaPorComida(proteinaDia, tomas = []) {
   return Math.min(60, Math.max(20, Math.round(p / n / 5) * 5));
 }
 
-// La pauta corta de comer fuera, según la comida del día. proteina: gramos a buscar (o null, sin plan)
+// (10/12/2026, nutrición, suelta 11) Comer fuera, por tipo de sitio: la misma pauta de siempre (primero la proteína, algo de
+// verdura, el hidrato a ojo y uno de los tres caprichos), dicha con lo que hay en cada carta. No añade cifras ni reglas:
+// solo ejemplos de qué pedir. APAGADO hasta que Pelayo apruebe los textos (son suyos): con false, todo sigue como estaba.
+// Aquí, lo que hace falta al abrir (los cinco nombres y reconocerlos); los textos, en logica/fuera-sitios.js.
+export const FUERA_POR_SITIO = false;
+export const SITIOS_FUERA = [['menu', 'Menú del día'], ['italiano', 'Italiano'], ['japones', 'Japonés'], ['tapas', 'Tapas y raciones'], ['rapida', 'Hamburguesa o bocadillo']];
+// El tipo de sitio que dice lo escrito al apuntarla («Italiano», «japonés con Marta»): su id, o null
+const sinTildes = (t) => { let o = ''; for (const ch of String(t || '').normalize('NFD')) { const c = ch.codePointAt(0); if (c < 0x300 || c > 0x36f) o += ch; } return o.toLowerCase().replace(/\s+/g, ' ').trim(); };
+export function sitioDeTexto(texto) {
+  const t = sinTildes(texto);
+  if (!t) return null;
+  for (const [id, nombre] of SITIOS_FUERA) { const n = sinTildes(nombre); if (t === n || t.startsWith(`${n} `) || t.startsWith(`${n},`)) return id; }
+  return null;
+}
+export const nombreDeSitio = (id) => (SITIOS_FUERA.find(([x]) => x === id) || [])[1] || null;
+
+// La pauta corta de comer fuera, según la comida del día. proteina: gramos a buscar (o null, sin plan).
+// sitio (solo en las comidas principales): el tipo de sitio, para decirla con lo que hay en su carta (con deSitio)
 const LIGERAS = ['desayuno', 'media_manana', 'merienda', 'recena'];
-export function pautaFuera({ toma = 'comida', proteina = null } = {}) {
+export const esComidaPrincipal = (toma) => !LIGERAS.includes(toma);
+export function pautaFuera({ toma = 'comida', proteina = null, sitio = null, deSitio = null } = {}) {
   const g = proteina ? ` Busca unos ${proteina} g.` : '';
+  // (por tipo de sitio: sus textos van aparte, logica/fuera-sitios.js, y se piden al elegir uno; deSitio es su pautaDeSitio)
+  const suya = sitio && deSitio && !LIGERAS.includes(toma) ? deSitio(sitio, g) : null;
+  if (suya) return { ...suya, sitio };
   if (LIGERAS.includes(toma)) {
     return {
       titulo: 'Fuera de casa, sin complicarte',

@@ -3,10 +3,10 @@
 //  - HojaFuera: come fuera de casa; le sale una pauta corta y la comida cuenta como hecha.
 //  - FotoDeEntrada y PautaFuera: lo que se ve al abrir esa comida del menú.
 //  - HojaPlatosSemana: las fotos de la semana de un atleta, para la revisión semanal del coach.
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Hoja, Icono, Segmentos, ErrorCaja } from './comunes.jsx';
 import { NOMBRE_TOMA, ordenarTomas } from '../logica/comidas.js';
-import { pautaFuera, proteinaPorComida, fotosPorDia, DIAS_FOTO, TEXTO_FOTO } from '../logica/platos.js';
+import { pautaFuera, proteinaPorComida, fotosPorDia, DIAS_FOTO, TEXTO_FOTO, FUERA_POR_SITIO, SITIOS_FUERA, sitioDeTexto, nombreDeSitio, esComidaPrincipal } from '../logica/platos.js';
 import { objetivoDelDia } from '../logica/nutricion.js';
 import { fmtConDia, sumarDias, hoyISO } from '../logica/fechas.js';
 import { prepararPlato } from './plato-foto.js';
@@ -85,8 +85,13 @@ export function HojaFotoPlato({ atletaId, fecha, toma = null, tomas = [], entrad
 }
 
 // La pauta corta de comer fuera (en la hoja de apuntarla y al abrir esa comida)
-export function PautaFuera({ toma, plan = null, tomas = [] }) {
-  const p = pautaFuera({ toma, proteina: proteinaPorComida(objetivoDelDia(plan, true)?.proteina, tomas) });
+// (suelta 11, apagada hasta el visto bueno de los textos) sitio: el tipo de sitio elegido; texto: lo escrito al apuntarla
+export function PautaFuera({ toma, plan = null, tomas = [], sitio = null, texto = null }) {
+  const elSitio = FUERA_POR_SITIO ? (sitio || sitioDeTexto(texto)) : null;
+  // (sus textos van en su trozo: se piden la primera vez que hay un sitio; mientras, la pauta de siempre)
+  const [deSitio, setDeSitio] = useState(null);
+  useEffect(() => { if (elSitio && !deSitio) import('../logica/fuera-sitios.js').then((m) => setDeSitio(() => m.pautaDeSitio)).catch(() => {}); }, [elSitio]);
+  const p = pautaFuera({ toma, proteina: proteinaPorComida(objetivoDelDia(plan, true)?.proteina, tomas), sitio: elSitio, deSitio });
   return (
     <section class="panel panel-pad pila-s pauta-fuera" aria-labelledby="pauta-fuera-t">
       <h3 id="pauta-fuera-t" class="h-panel">{p.titulo}</h3>
@@ -101,12 +106,15 @@ export function HojaFuera({ atletaId, fecha, toma = null, tomas = [], plan = nul
   const opciones = ordenarTomas(tomas.length ? tomas : [toma || 'comida']);
   const [laToma, setLaToma] = useState(opciones.includes(toma) ? toma : opciones[0]);
   const [texto, setTexto] = useState('');
+  // (suelta 11) el tipo de sitio, solo en las comidas principales; si no escribe nada, queda apuntado con su nombre
+  const [sitio, setSitio] = useState(null);
+  const conSitios = FUERA_POR_SITIO && esComidaPrincipal(laToma);
   const [ocupado, una] = useUnaVez();
   // Un día que aún no ha llegado se apunta sin hacer (la marcará ese día)
   const futura = fecha > hoyISO();
   const guardar = () => una(async () => {
     try {
-      await api.apuntarFuera(atletaId, { fecha, toma: laToma, texto, hecho: !futura });
+      await api.apuntarFuera(atletaId, { fecha, toma: laToma, texto: texto.trim() || (conSitios && nombreDeSitio(sitio)) || '', hecho: !futura });
       aviso(futura ? 'Apuntada en tu menú' : 'Apuntada: cuenta como hecha', 'ok');
       alGuardado?.(); alCerrar();
     } catch (e) { aviso(e.message, 'error'); }
@@ -115,7 +123,8 @@ export function HojaFuera({ atletaId, fecha, toma = null, tomas = [], plan = nul
     <Hoja titulo="Como fuera" alCerrar={alCerrar}>
       <div class="pila">
         {opciones.length > 1 && <Segmentos etiqueta="Qué comida es" clase="plato-tomas" opciones={opciones.map((t) => [t, NOMBRE_TOMA[t]])} valor={laToma} alCambiar={(v) => v && setLaToma(v)} />}
-        <PautaFuera toma={laToma} plan={plan} tomas={tomas} />
+        {conSitios && <Segmentos etiqueta="Qué tipo de sitio es" clase="plato-tomas plato-sitios" opciones={SITIOS_FUERA} valor={sitio} alCambiar={(v) => setSitio(v || null)} />}
+        <PautaFuera toma={laToma} plan={plan} tomas={tomas} sitio={conSitios ? sitio : null} />
         <label class="campo"><span class="etq">Dónde o qué <span class="terciario">(si quieres)</span></span>
           <input class="entrada" maxLength={120} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Cena con amigos, menú del día, boda…" /></label>
         <button type="button" class="btn btn-primario" disabled={ocupado} onClick={guardar}><Icono n="hecho" /> {futura ? 'Apuntarla en el menú' : 'Apuntarla como hecha'}</button>
