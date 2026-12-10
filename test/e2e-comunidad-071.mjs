@@ -227,12 +227,13 @@ export async function probarComunidad071({ navegador, check, base = 'http://loca
     await suya.getByRole('button', { name: /comentario/ }).click();
     const hojaL = p.getByRole('dialog', { name: 'Comentarios' });
     await hojaL.locator('.comentario-equipo').first().waitFor();
-    const primero = () => hojaL.locator('ul.comentarios-equipo > li').first();
+    // (10/12/2026) el primer comentario, no la primera fila: si los comentarios son de días distintos (entre las 3 y las 4
+    // de la madrugada, los dos de la demo caen uno a cada lado de la medianoche), la lista empieza por el rótulo del día
+    const primero = () => hojaL.locator('ul.comentarios-equipo > li.comentario-equipo').first();
     check(/Rubén M\./.test(await primero().textContent()) && /Mejor respuesta/.test(await primero().locator('.insignia-mejor').textContent()), 'en su publicación, la mejor respuesta (la de Rubén) sale primero, con su distintivo');
     await hojaL.getByRole('button', { name: 'Marcar el comentario de Carlos V. como mejor respuesta' }).click();
     await toast('Marcada como mejor respuesta');
-    await hojaL.locator('ul.comentarios-equipo > li:first-child .insignia-mejor').waitFor();
-    await p.waitForFunction(() => /Carlos V\./.test(document.querySelector('[role=dialog] ul.comentarios-equipo > li')?.textContent || ''));
+    await p.waitForFunction(() => { const li = document.querySelector('[role=dialog] ul.comentarios-equipo > li.comentario-equipo'); return !!li && /Carlos V\./.test(li.textContent || '') && !!li.querySelector('.insignia-mejor'); });
     check(await hojaL.locator('.insignia-mejor').count() === 1, 'Lucía elige la de Carlos: ahora sale primero (y solo hay una)');
     await revisar('mejor-respuesta-071-360-oscuro');
     await hojaL.getByRole('button', { name: 'Cerrar', exact: true }).click();
