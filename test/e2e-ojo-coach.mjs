@@ -25,10 +25,21 @@ export async function probarOjoCoach({ navegador, check, base = 'http://localhos
     if (ancho > vista) errores.push(`${paso}: la página se desborda en horizontal (${ancho} > ${vista})`);
     // (7/12/2026) hasta 4 s: en GitHub, con la máquina cargada, la hoja seguía abriéndose a los 1,5 s y axe medía el contraste
     // de las horas de Progreso a través del velo a medio poner (falló una vez el 6/12: .rep-reloj > .terciario)
-    await p.evaluate(() => Promise.race([
-      Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))),
-      new Promise((r) => setTimeout(r, 4000)),
-    ]));
+    // (10/12/2026) y en bucle, hasta que la pantalla lleve tres miradas quieta: al abrir el vídeo van dos movimientos
+    // seguidos (el viaje de la miniatura y, al acabar, la hoja que sube con su velo). Con una sola mirada se esperaba al
+    // primero y axe medía el contraste a media subida de la hoja (falló dos veces seguidas en GitHub el 10/12)
+    await p.evaluate(async () => {
+      const vivas = () => document.getAnimations().filter((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+      const tope = Date.now() + 8000;
+      let quietas = 0;
+      while (Date.now() < tope && quietas < 3) {
+        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 120)));
+        const v = vivas();
+        if (!v.length) { quietas++; continue; }
+        quietas = 0;
+        await Promise.race([Promise.all(v.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 2000))]);
+      }
+    });
     if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
     const axe = await p.evaluate(async () => (await window.axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
