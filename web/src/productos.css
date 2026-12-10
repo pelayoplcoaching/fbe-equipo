@@ -113,6 +113,12 @@
 }
 /* la pausa de dieta, en su tarjeta: la cifra de las dos semanas, en su linea */
 .nut-pausa-cifras:not(#n) { display: block; }
-/* (9/12/2026) las tarjetas de «Dias de mas» y de la pausa van sin icono: su contenido ocupa las dos columnas de la nota (si no, se quedaba en la del icono, de 22 px) */
+/* (9/12/2026) las tarjetas de Dias de mas y de la pausa van sin icono: su contenido ocupa las dos columnas de la nota (si no, se quedaba en la del icono, de 22 px) */
 .vid-dias-mas:not(#n) > div { grid-column: 1 / -1; min-width: 0; }
 
+/* (10/12/2026, nutricion, suelta 9) tus platos: la fila de cada plato (su nombre y sus cifras, y a la derecha el mas o la flecha), la casilla de guardarlo en tus platos y lo que llevan, en la lista de la compra */
+.mip-opcion:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--esp-10); text-align: left; }
+.mip-opcion:not(#n) > svg { width: var(--ico-16); height: var(--ico-16); color: var(--tinta-2); }
+.mip-guardar:not(#n) { min-height: 44px; align-items: center; }
+.mip-error:not(#n) { margin: 0; color: var(--alerta); }
+.mip-compra-plato:not(#n) > p { margin: var(--esp-8) 0 0; }

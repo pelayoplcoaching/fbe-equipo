@@ -77,20 +77,24 @@ export function listaDeLaCasa({ entradas = [], recetas = [], asignaciones = [], 
 }
 // En texto, para compartirla: lo que hay que comprar por secciones (lo ya tachado, marcado), lo anadido a mano y lo que
 // no sale de recetas. Lo que siempre tiene en casa no va.
-export function textoParaCompartir({ comprar = [], libres = [], mano = [] } = {}, { titulo = 'Lista de la compra', tachados = [], casa = 1 } = {}) {
+export function textoParaCompartir({ comprar = [], libres = [], mano = [] } = {}, { titulo = 'Lista de la compra', tachados = [], casa = 1, platos = [] } = {}) {
   const hecho = new Set(tachados);
   const marca = (k) => (hecho.has(k) ? '☑' : '☐');
   const lineas = [casa > 1 ? `${titulo} (para ${casa})` : titulo];
   for (const { seccion, items } of porSecciones(comprar)) { lineas.push('', `${seccion}:`); for (const i of items) lineas.push(`${marca(i.clave)} ${lineaCompra(i)}`); }
   if (mano.length) { lineas.push('', 'Además:'); for (const t of mano) lineas.push(`${marca(`mano:${t}`)} ${t}`); }
+  // (10/12/2026, tus platos) lo que llevan sus platos de esos dias, tal cual lo escribio
+  for (const g of platos) { lineas.push('', `${g.plato.nombre}${g.veces > 1 ? ` (${g.veces} veces)` : ''}:`); for (const l of g.lineas) lineas.push(`${marca(clavePlatoCompra(g.plato.id, l))} ${l}`); }
   if (libres.length) { lineas.push('', 'Sin receta:'); for (const t of libres) lineas.push(`☐ ${t}`); }
   return lineas.join('\n');
 }
 // «12 cosas por comprar» / «Todo comprado»
-export function textoPendiente({ comprar = [], mano = [] } = {}, tachados = []) {
+export const clavePlatoCompra = (id, linea) => `plato:${id}:${linea}`;
+export function textoPendiente({ comprar = [], mano = [] } = {}, tachados = [], platos = []) {
   const hecho = new Set(tachados);
-  const total = comprar.length + mano.length;
-  const quedan = comprar.filter((i) => !hecho.has(i.clave)).length + mano.filter((t) => !hecho.has(`mano:${t}`)).length;
+  const dePlatos = platos.flatMap((g) => g.lineas.map((l) => clavePlatoCompra(g.plato.id, l)));
+  const total = comprar.length + mano.length + dePlatos.length;
+  const quedan = comprar.filter((i) => !hecho.has(i.clave)).length + mano.filter((t) => !hecho.has(`mano:${t}`)).length + dePlatos.filter((k) => !hecho.has(k)).length;
   if (!total) return '';
   return quedan === 0 ? 'Todo comprado' : quedan === 1 ? '1 cosa por comprar' : `${quedan} cosas por comprar`;
 }

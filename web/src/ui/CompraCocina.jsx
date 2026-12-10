@@ -12,7 +12,8 @@ import { hoyISO, desdeISO, fmtConDia, rangoSemana } from '../logica/fechas.js';
 import { planVigente, objetivoDelDia, fmtKcal } from '../logica/nutricion.js';
 import { num } from '../logica/calculos.js';
 import { CLAVE_TENGO, CLAVE_CASA, claveMano, MAX_CASA, LARGO_MANO, diasConMenu, diasDeSerie, deLosDias, limpiarCasa, limpiarTengo, alternarTengo, limpiarMano, anadirAMano, quitarDeMano,
-  listaDeLaCasa, textoParaCompartir, textoPendiente, tardeDeTaper, textoVecesTaper, porQueTaper, menuEnPapel } from '../logica/compra.js';
+  listaDeLaCasa, textoParaCompartir, textoPendiente, tardeDeTaper, textoVecesTaper, porQueTaper, menuEnPapel, clavePlatoCompra } from '../logica/compra.js';
+import { platosEnElMenu, normalPlato } from '../logica/mis-platos.js';
 
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const diaCorto = (iso) => { const d = desdeISO(iso); return `${DIA[d.getDay()]} ${d.getDate()}`; };
@@ -34,7 +35,7 @@ function DiasDeLista({ conMenu, dias, alCambiar }) {
   );
 }
 
-export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerrar }) {
+export function HojaCompra({ entradas, recetario, lunes, esCoach = false, platos = [], alCerrar }) {
   const { aviso } = useApp();
   const hoy = hoyISO();
   const conMenu = diasConMenu(entradas, lunes);
@@ -52,7 +53,11 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerr
   const desplegar = (k) => setAbiertos(abiertos.includes(k) ? abiertos.filter((x) => x !== k) : [...abiertos, k]);
   const anadir = (ev) => { ev?.preventDefault?.(); if (!nuevo.trim()) return; setMano(anadirAMano(mano, nuevo)); setNuevo(''); };
   const titulo = `Lista de la compra, ${dias.length === conMenu.length ? rangoSemana(lunes) : enFrase(dias.map(diaCorto))}`;
-  const texto = () => textoParaCompartir(lista, { titulo, tachados, casa });
+  // (10/12/2026, tus platos) lo que llevan sus platos de esos dias (los que tienen «Que lleva»); lo demas escrito, «sin receta»
+  const dePlatos = platosEnElMenu(deLosDias(entradas, dias), platos);
+  const conLineas = new Set(dePlatos.map((g) => normalPlato(g.plato.nombre)));
+  const libres = lista.libres.filter((t) => !conLineas.has(normalPlato(t)));
+  const texto = () => textoParaCompartir({ ...lista, libres }, { titulo, tachados, casa, platos: dePlatos });
   const compartir = async () => {
     try { await navigator.share({ title: 'Lista de la compra', text: texto() }); } catch (e) {
       // (si cierra la hoja de compartir no pasa nada; si el movil no deja, se copia)
@@ -60,7 +65,7 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerr
     }
   };
   const paraTaper = tardeDeTaper(deLosDias(entradas, dias), [...recetario.recetas, ...(recetario.equipo || [])], { casa });
-  const quedan = textoPendiente(lista, tachados);
+  const quedan = textoPendiente(lista, tachados, dePlatos);
   const vacia = !lista.items.length && !lista.libres.length && !mano.length;
   let n = 0;
   return (
@@ -130,7 +135,24 @@ export function HojaCompra({ entradas, recetario, lunes, esCoach = false, alCerr
               </form>
             </div>
           )}
-          {lista.libres.length > 0 && <p class="mini terciario">Sin receta (no suman ingredientes): {lista.libres.join(', ')}.</p>}
+          {dePlatos.length > 0 && (
+            <div class="compra-seccion mip-compra" data-compra-platos="">
+              <h3 class="etq">{esCoach ? 'De sus platos' : 'De tus platos'}</h3>
+              {dePlatos.map((g) => (
+                <div key={g.plato.id} class="mip-compra-plato">
+                  <p class="mini secundario"><strong>{g.plato.nombre}</strong>{g.veces > 1 ? <span class="num"> · {g.veces} veces</span> : ''}</p>
+                  <ul class="lista-compra">
+                    {g.lineas.map((l) => {
+                      const k = clavePlatoCompra(g.plato.id, l);
+                      return <li key={k} class="compra-item"><label class="casilla"><input type="checkbox" checked={tachados.includes(k)} onChange={() => alternar(k)} /><span class={tachados.includes(k) ? 'tachado' : ''}>{l}</span></label></li>;
+                    })}
+                  </ul>
+                </div>
+              ))}
+              <p class="mini terciario">{'Las cantidades son las de una vez, como las escribiste: no se suman con las de las recetas.'}</p>
+            </div>
+          )}
+          {libres.length > 0 && <p class="mini terciario">Sin receta (no suman ingredientes): {libres.join(', ')}.</p>}
           {!esCoach && lista.items.length > 0 && (
             <details class="compra-tengo" data-compra-tengo="">
               <summary><span>Lo que siempre tienes en casa{lista.enCasa.length ? ` (${lista.enCasa.length})` : ''}</span><Icono n="abajo" /></summary>

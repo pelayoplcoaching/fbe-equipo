@@ -6,13 +6,24 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.312': {
+    // (10/12/2026: nutrición, «Tus platos». Lo que el atleta come a menudo y no es una receta, guardado con su nombre y sus
+    // cifras: de un toque al menú, y lo que lleva, en la lista de la compra. Sin migraciones: va en el árbol, 123)
+    atleta: [
+      'En Comidas, «Tus platos»: guarda lo que comes a menudo (tu desayuno de siempre) con sus cifras y ponlo en el menú de un toque.',
+      'Si le apuntas lo que lleva, sale en la lista de la compra las semanas en que está en tu menú.',
+    ],
+    coach: [
+      'Cada atleta puede guardar «Tus platos» (lo que come a menudo, con sus cifras); en su menú los ves y los puedes poner tú también.',
+    ],
+  },
   '0.311': {
     // (10/12/2026: nutrición, tanda 5, para el coach. «Nutrición del equipo», la semana de un vistazo, contestar a la foto
     // de un plato, traer el menú de otro atleta y crear una receta pegando su texto. Sin migraciones)
     atleta: [],
     coach: [
       '«Nutrición del equipo» (en Atletas, «Más»): quién no tiene plan, quién pide un cambio, quién apunta poco y quién no se pesa.',
-      'En el menú de cada atleta: «La semana, de un vistazo», contestar a la foto de un plato y «Traer el menú de otro atleta», ajustado a sus kcal.',
+      'En el menú de cada atleta: «La semana, de un vistazo», contestar a la foto de un plato y «Traer el menú de otro atleta», a sus kcal.',
       'En «Nueva receta», pega el texto de la receta y se rellenan los campos.',
     ],
   },

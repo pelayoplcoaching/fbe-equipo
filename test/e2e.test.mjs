@@ -7597,6 +7597,15 @@ if (parte('nutrición: para el coach (v0.311)')) try {
   console.log('  ✗ nutrición: para el coach:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (10/12/2026, v0.312) nutrición, «Tus platos»: lo que come a menudo y no es una receta, con sus cifras, de un toque al menú y en la lista de la compra
+if (parte('nutrición: tus platos (v0.312)')) try {
+  const { probarMisPlatos } = await import('./e2e-mis-platos.mjs');
+  await probarMisPlatos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: tus platos:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
