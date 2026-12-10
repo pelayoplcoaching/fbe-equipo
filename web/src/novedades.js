@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.313': {
+    // (10/12/2026: nutrición, tres retoques de lo que se ve cada día, del repaso visual. Solo diseño: ni textos ni cifras)
+    atleta: [
+      'En Comidas, cada receta de tu menú enseña su foto en pequeño, y los botones de debajo quedan ordenados en dos columnas.',
+      'En la lista de la compra, la receta de cada cosa va en su línea: se lee mejor.',
+    ],
+    coach: [
+      'En el menú de cada atleta, las recetas enseñan su foto en pequeño.',
+    ],
+  },
   '0.312': {
     // (10/12/2026: nutrición, «Tus platos». Lo que el atleta come a menudo y no es una receta, guardado con su nombre y sus
     // cifras: de un toque al menú, y lo que lleva, en la lista de la compra. Sin migraciones: va en el árbol, 123)
