@@ -138,7 +138,7 @@ import { readFileSync } from 'node:fs';
 // (rama app-ios con la main del 30/11/2026, la belleza de la comunidad: 1776 KB y 606 comprimido. Es lo de main, 1773 y 605,
 // más lo de la app de iPhone que tiene que estar al abrir; los 1793 y 611 de antes eran con la main de la 113, más pesada)
 // (10/12/2026, rama app-ios con la main de la v0.312: el tope de main, 1806 y 617, mas lo de la app de iPhone que tiene que
-// estar al abrir. Medido: 1801 KB y 618 comprimido; la main sola, 1798 y 616)
+// estar al abrir. Medido: 1801 KB y 618 comprimido; la main sola, 1799 y 617)
 const PRESUPUESTO = {
   js: { crudo: 1810, gz: 618 },
   css: { crudo: 963, gz: 170 },
