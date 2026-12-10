@@ -122,6 +122,23 @@
 .mip-guardar:not(#n) { min-height: 44px; align-items: center; }
 .mip-error:not(#n) { margin: 0; color: var(--alerta); }
 .mip-compra-plato:not(#n) > p { margin: var(--esp-8) 0 0; }
+
+/* (10/12/2026, belleza de nutricion) tres retoques de lo que se ve cada dia:
+   1) en el menu del dia, la receta ensena su miniatura a la derecha (su foto de la casa o su plato tipo; el mismo hueco que la foto de su plato);
+   2) los botones de debajo del menu, en una rejilla de dos columnas, alineados;
+   3) en la lista de la compra, la receta de cada cosa baja a su linea (antes se partia a media frase) */
+div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1fr) 44px; }
+.entrada-mini-casa:not(#n) { width: 44px; height: 44px; border-radius: var(--r-xs); object-fit: cover; background: var(--color-imagen, var(--hoja-2)); }
+[class~="hecha"] > .entrada-mini-casa:not(#n) { opacity: .62; }
+@media (max-width: 639px) {
+  .menu-acciones:not(#n) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); }
+  .menu-acciones:not(#n) > button { width: 100%; min-width: 0; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.2; padding-left: var(--esp-12); padding-right: var(--esp-12); }
+  .menu-acciones:not(#n) > button[class~="plano"] { border-color: var(--linea); }
+  .menu-acciones:not(#n) > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.compra-de:not(#n) { display: block; }
+.compra-pt:not(#n) { display: none; }
+@media (prefers-reduced-motion: no-preference) { .entrada-mini-casa:not(#n) { transition: opacity var(--mov-rapido); } }
 /* (10/12/2026, nutricion, suelta 10) los recordatorios de las comidas y de pesarse, en Ajustes -> Avisos: cada fila con su nombre, su hora (si esta encendido) y su interruptor; y los dias de pesarse, siete botones redondos */
 .avc-fila:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--esp-10); min-height: 56px; }
 .avc-fila:not(#n) > input[type="time"] { min-width: 6.5em; }

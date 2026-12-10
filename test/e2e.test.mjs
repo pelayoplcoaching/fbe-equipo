@@ -7611,8 +7611,8 @@ if (parte('nutrición: tus platos (v0.312)')) try {
   console.log('  ✗ nutrición: tus platos:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
-// (10/12/2026, v0.313, migración 129) nutrición, los recordatorios que enciende cada atleta: sus comidas a su hora y pesarse
-if (parte('nutrición: los recordatorios (v0.313)')) try {
+// (10/12/2026, v0.314, migración 129) nutrición, los recordatorios que enciende cada atleta: sus comidas a su hora y pesarse
+if (parte('nutrición: los recordatorios (v0.314)')) try {
   const { probarAvisosComida } = await import('./e2e-avisos-comida.mjs');
   await probarAvisosComida({ navegador, check });
 } catch (e) {

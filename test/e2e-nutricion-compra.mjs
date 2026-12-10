@@ -92,7 +92,23 @@ export async function probarNutricionCompra({ navegador, check, base = 'http://l
   try {
     await entrar(p, 'Lucía');
     console.log('  La lista de la compra');
+    // (10/12/2026, belleza) antes de abrirla: en el menú del día, la miniatura de cada receta y los botones en rejilla
+    await irASeccion(p, 'Comidas');
+    await p.locator('.menu-semana .entrada-menu').first().waitFor({ timeout: 20000 });
+    await hasta(p, async () => (await p.locator('.entrada-menu > img.entrada-mini-casa').count()) > 0, 10000);
+    const bella = await p.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const filas = [...document.querySelectorAll('.entrada-menu')].filter((f) => f.querySelector(':scope > img.entrada-mini-casa'));
+      const minis = filas.map((f) => { const m = f.querySelector(':scope > img.entrada-mini-casa').getBoundingClientRect(); const t = f.querySelector('.entrada-texto').getBoundingClientRect(); return Math.round(m.width) === 44 && Math.round(m.height) === 44 && m.left >= t.right - 0.5 && m.right <= w; });
+      const bot = [...document.querySelectorAll('.menu-acciones > .btn')].map((x) => x.getBoundingClientRect());
+      const columnas = new Set(bot.map((r) => Math.round(r.left))).size;
+      return { filas: filas.length, minis: minis.every(Boolean), n: bot.length, columnas, bajos: bot.filter((r) => r.height < 43.5).length, fuera: bot.filter((r) => r.right > w + 0.5 || r.left < -0.5).length };
+    });
+    check(bella.filas > 0 && bella.minis, `en el menú del día, la miniatura de la receta a la derecha (${bella.filas} filas, 44 px, sin pisar el texto)`);
+    check(bella.n >= 4 && bella.columnas === 2 && !bella.bajos && !bella.fuera, `los botones de debajo del menú, en dos columnas (${bella.n} botones, de 44 px o más, sin salirse)`);
     const h = await abrirLista(p);
+    const deReceta = await h.evaluate((el) => [...el.querySelectorAll('.compra-item .compra-de')].slice(0, 6).map((x) => { const r = x.getBoundingClientRect(); const c = x.closest('.casilla').querySelector('strong, span').getBoundingClientRect(); return r.height > 0 && r.height < 30 && r.top >= c.top + 8; }));
+    check(deReceta.length > 0 && deReceta.every(Boolean), `en la lista, la receta de cada cosa va en su línea, sin partirse (${deReceta.length} miradas)`);
     const dias = h.locator('[data-dia]');
     const nDias = await dias.count();
     const puestos = await h.locator('[data-dia][aria-pressed="true"]').count();

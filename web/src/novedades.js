@@ -6,7 +6,7 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
-  '0.313': {
+  '0.314': {
     // (10/12/2026: nutrición, los recordatorios que enciende cada atleta —sus comidas a su hora y pesarse—, con la
     // migración 129. Comer fuera por tipo de sitio va dentro, apagado hasta que Pelayo apruebe sus textos)
     atleta: [
@@ -14,6 +14,16 @@ export const NOVEDADES = {
     ],
     coach: [
       'Cada atleta puede encender avisos a la hora de sus comidas (con lo que tiene en el menú) y para pesarse. Necesita la migración 129.',
+    ],
+  },
+  '0.313': {
+    // (10/12/2026: nutrición, tres retoques de lo que se ve cada día, del repaso visual. Solo diseño: ni textos ni cifras)
+    atleta: [
+      'En Comidas, cada receta de tu menú enseña su foto en pequeño, y los botones de debajo quedan ordenados en dos columnas.',
+      'En la lista de la compra, la receta de cada cosa va en su línea: se lee mejor.',
+    ],
+    coach: [
+      'En el menú de cada atleta, las recetas enseñan su foto en pequeño.',
     ],
   },
   '0.312': {

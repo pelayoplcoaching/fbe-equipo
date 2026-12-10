@@ -1,4 +1,4 @@
-// (10/12/2026, v0.313, migración 129) Nutrición, suelta 10: los recordatorios que enciende cada atleta. En la demo, con Lucía
+// (10/12/2026, v0.314, migración 129) Nutrición, suelta 10: los recordatorios que enciende cada atleta. En la demo, con Lucía
 // (solo nutrición; para la prueba, con «no» en el antecedente de TCA de su cuestionario) y con Ana (que no lo ha contestado):
 //   · en Ajustes → Avisos, «Tus comidas, a su hora»: encender el de una comida, cambiarle la hora y apagarlo;
 //   · «Pesarte»: los días y la hora; solo se ofrece a quien consta que no tiene antecedente de TCA;
