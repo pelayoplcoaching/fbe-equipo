@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-# Genera web/src/datos/alimentos-basicos.js a partir de dos tablas oficiales y de la seleccion de scripts/alimentos-basicos.tsv:
+# Genera web/src/datos/alimentos-basicos.js a partir de tres tablas oficiales y de la seleccion de scripts/alimentos-basicos.tsv:
 #   - la de la USDA (FoodData Central, SR Legacy, abril de 2018; de dominio publico): casi todos;
 #   - la francesa Ciqual 2025 (Anses; licencia abierta, CC BY 4.0, citando la fuente): los pocos que la USDA no tiene
-#     (jamon serrano, merluza...). En la seleccion su id va como «ciqual:<alim_code>».
+#     (jamon serrano, merluza...). En la seleccion su id va como «ciqual:<alim_code>»;
+#   - la espanola BEDCA (AESAN/BEDCA, Base de Datos Espanola de Composicion de Alimentos): los dos quesos que no estan en
+#     ninguna de las otras (manchego y fresco de Burgos), como «bedca:<f_id>». Sus condiciones piden autorizacion expresa
+#     para el uso comercial; Pelayo decidio el 10/12/2026 ponerlos citando la fuente, sin pedirla.
 # Aqui no se escribe ninguna cifra a mano: los valores por 100 g y el peso de cada racion se leen de los archivos oficiales,
 # y el guion se para si una racion de la seleccion no esta entre las que da la USDA para ese alimento (Ciqual no da
-# raciones: sus alimentos van sin ella) o si a un alimento le falta un valor (el guion «-» de Ciqual no es un cero).
+# raciones, ni BEDCA: sus alimentos van sin ella) o si a un alimento le falta un valor (el guion «-» de Ciqual no es un cero).
 #
 #   1. Descargar y descomprimir https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip
 #   2. Descargar «Table Ciqual 2025_ENG_2025_11_03.xlsx» de https://doi.org/10.5281/zenodo.17550133
 #      (md5 a953e8c473d8cee24a32f89a48fbd54d; hace falta openpyxl para leerlo)
-#   3. python3 scripts/alimentos-basicos.py <ruta del .json de la USDA> <ruta del .xlsx de Ciqual>
+#   3. Guardar en una carpeta la respuesta de BEDCA para cada uno de sus alimentos, como bedca-<f_id>.xml: es lo que
+#      devuelve https://www.bedca.net/bdpub/procquery.php (POST, Content-Type: text/xml) a la misma consulta que hace su
+#      web al abrir un alimento (PREGUNTA_BEDCA, abajo, con su f_id).
+#   4. python3 scripts/alimentos-basicos.py <ruta del .json de la USDA> <ruta del .xlsx de Ciqual> <carpeta de BEDCA>
 import json, sys, os
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -62,11 +68,46 @@ def leer_ciqual(ruta):
         por_id[int(float(f[cod]))] = {'d': re.sub(r'\s+', ' ', str(f[nom])).strip(), 'nu': {k: v for k, v in nu.items() if v is not None}, 'raciones': []}
     return por_id
 
+# BEDCA da la energia en kJ y su web la ensena tambien en kcal multiplicando por 0,24 (foodresponse2.xsl): aqui se hace
+# igual, para que salga la misma cifra que ve quien abre el alimento en bedca.net. Lo demas, tal como viene (g por 100 g).
+PREGUNTA_BEDCA = ('<?xml version="1.0" encoding="utf-8"?><foodquery><type level="2"/><selection>'
+                  + ''.join(f'<atribute name="{a}"/>' for a in ('f_id', 'f_ori_name', 'f_eng_name', 'f_origen', 'edible_portion', 'c_id', 'c_ori_name', 'c_eng_name', 'eur_name',
+                                                                 'componentgroup_id', 'best_location', 'v_unit', 'moex', 'value_type', 'vt_descripcion', 'ref_id', 'citation'))
+                  + '</selection><condition><cond1><atribute1 name="f_id"/></cond1><relation type="EQUAL"/><cond3>{f_id}</cond3></condition>'
+                  '<condition><cond1><atribute1 name="publico"/></cond1><relation type="EQUAL"/><cond3>1</cond3></condition>'
+                  '<order ordtype="ASC"><atribute3 name="componentgroup_id"/></order></foodquery>')
+BEDCA = {'ENERC': 'kcal', 'PROT': 'p', 'CHO': 'c', 'FAT': 'g', 'FIBT': 'f'}
+KJ_A_KCAL_BEDCA = 0.24
+
+def leer_bedca(carpeta):
+    import re, glob
+    por_id = {}
+    campo = lambda k, t: (re.search(r'<%s>(.*?)</%s>' % (k, k), t, re.S) or [None, ''])[1].strip()
+    for ruta in sorted(glob.glob(os.path.join(carpeta, 'bedca-*.xml'))):
+        t = open(ruta, encoding='utf-8').read()
+        fid, nu = campo('f_id', t), {}
+        for m in re.finditer(r'<foodvalue>(.*?)</foodvalue>', t, re.S):
+            v, que, ud = m.group(1), campo('eur_name', m.group(1)), campo('v_unit', m.group(1))
+            if que not in BEDCA or campo('best_location', v) == '':
+                continue
+            x = float(campo('best_location', v))
+            if que == 'ENERC':
+                if ud not in ('kJ', 'kcal'):
+                    sys.exit(f'{ruta}: la energia viene en «{ud}»')
+                x = x * KJ_A_KCAL_BEDCA if ud == 'kJ' else x
+            elif ud != 'g':
+                sys.exit(f'{ruta}: {que} viene en «{ud}», no en gramos')
+            nu[BEDCA[que]] = x
+        if not fid.isdigit() or os.path.basename(ruta) != f'bedca-{fid}.xml':
+            sys.exit(f'{ruta}: no es la respuesta de BEDCA para ese alimento')
+        por_id[int(fid)] = {'d': campo('f_ori_name', t), 'nu': nu, 'raciones': []}
+    return por_id
+
 def main():
-    if len(sys.argv) < 3:
-        sys.exit('Uso: python3 scripts/alimentos-basicos.py <FoodData_Central_sr_legacy_food_json_2018-04.json> <Table Ciqual 2025_ENG_2025_11_03.xlsx>')
-    tablas = {'usda': leer_usda(sys.argv[1]), 'ciqual': leer_ciqual(sys.argv[2])}
-    dice = {'usda': 'la USDA', 'ciqual': 'Ciqual'}
+    if len(sys.argv) < 4:
+        sys.exit('Uso: python3 scripts/alimentos-basicos.py <FoodData_Central_sr_legacy_food_json_2018-04.json> <Table Ciqual 2025_ENG_2025_11_03.xlsx> <carpeta con bedca-<f_id>.xml>')
+    tablas = {'usda': leer_usda(sys.argv[1]), 'ciqual': leer_ciqual(sys.argv[2]), 'bedca': leer_bedca(sys.argv[3])}
+    dice = {'usda': 'la USDA', 'ciqual': 'Ciqual', 'bedca': 'BEDCA'}
     grupos = {g for g, _ in GRUPOS}
     filas, vistos, nombres = [], set(), set()
     for n, linea in enumerate(open(os.path.join(AQUI, 'alimentos-basicos.tsv'), encoding='utf-8'), 1):
@@ -80,7 +121,7 @@ def main():
         fuente, _, num = c[0].strip().rpartition(':')
         fuente = fuente or 'usda'
         if fuente not in tablas or not num.isdigit():
-            sys.exit(f'linea {n}: el id tiene que ser un numero de la USDA o «ciqual:<numero>» ({c[0]})')
+            sys.exit(f'linea {n}: el id tiene que ser un numero de la USDA, «ciqual:<numero>» o «bedca:<numero>» ({c[0]})')
         fid, grupo, nombre, alias, rg, rt = int(num), c[1], c[2].strip(), c[3].strip(), c[4].strip(), c[5].strip()
         a = tablas[fuente].get(fid)
         if not a:
@@ -109,11 +150,12 @@ def main():
         '// Los alimentos basicos, sin envase, del buscador de «Apuntar la nutricion»: sus valores por 100 g y el peso de sus',
         '// raciones son los de la tabla de la USDA (FoodData Central, SR Legacy, abril de 2018; de dominio publico), menos los',
         '// pocos que la USDA no tiene, que son de la tabla francesa (Anses. 2025. Ciqual French food composition table;',
-        '// licencia abierta, CC BY 4.0) y llevan «ciqual» al final de su fila. El nombre en espanol y que alimento se elige es',
-        '// lo unico nuestro. Cada fila:',
+        '// licencia abierta, CC BY 4.0) y llevan «ciqual» al final de su fila, y dos quesos de la espanola (AESAN/BEDCA Base de',
+        '// Datos Espanola de Composicion de Alimentos), que llevan «bedca». El nombre en espanol y que alimento se elige es lo',
+        '// unico nuestro. Cada fila:',
         '//   [id en su tabla, grupo, nombre, kcal, proteina, hidratos, grasa, fibra (g por 100 g), gramos de la racion, racion, otras formas de buscarlo(, tabla)]',
         "export const FUENTE_BASICOS = { nombre: 'USDA FoodData Central', detalle: 'SR Legacy, abril de 2018', url: 'https://fdc.nal.usda.gov/' };",
-        "export const FUENTES_BASICOS = { usda: FUENTE_BASICOS, ciqual: { nombre: 'Ciqual (Anses)', detalle: 'tabla de 2025', url: 'https://ciqual.anses.fr/', cita: 'Anses. 2025. Ciqual French food composition table', licencia: 'CC BY 4.0', doi: 'https://doi.org/10.5281/zenodo.17550133' } };",
+        "export const FUENTES_BASICOS = { usda: FUENTE_BASICOS, ciqual: { nombre: 'Ciqual (Anses)', detalle: 'tabla de 2025', url: 'https://ciqual.anses.fr/', cita: 'Anses. 2025. Ciqual French food composition table', licencia: 'CC BY 4.0', doi: 'https://doi.org/10.5281/zenodo.17550133' }, bedca: { nombre: 'BEDCA (AESAN)', detalle: 'Base de Datos Española de Composición de Alimentos', url: 'https://www.bedca.net/', cita: 'AESAN/BEDCA Base de Datos Española de Composición de Alimentos v1.0 (2010)' } };",
         'export const GRUPOS_BASICOS = ' + json.dumps([list(g) for g in GRUPOS], ensure_ascii=False) + ';',
         'export const ALIMENTOS_BASICOS = [',
     ]
@@ -122,6 +164,6 @@ def main():
     lineas.append('];')
     destino = os.path.join(AQUI, '..', 'web', 'src', 'datos', 'alimentos-basicos.js')
     open(destino, 'w', encoding='utf-8').write('\n'.join(lineas) + '\n')
-    print(f'{len(filas)} alimentos en web/src/datos/alimentos-basicos.js ({sum(1 for f, _ in filas if len(f) == 12)} de Ciqual)')
+    print(f'{len(filas)} alimentos en web/src/datos/alimentos-basicos.js ({sum(1 for f, _ in filas if len(f) == 12 and f[11] == 'ciqual')} de Ciqual, {sum(1 for f, _ in filas if len(f) == 12 and f[11] == 'bedca')} de BEDCA)')
 
 main()
