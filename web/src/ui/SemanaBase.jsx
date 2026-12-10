@@ -35,7 +35,7 @@ export function PiezasSemanaBase({ base, compacta = false }) {
             {p.nota && !compacta && <span class="mini terciario smb-pieza-nota">{p.nota}</span>}
           </span>
           {!p.sinApuntar && <span class="smb-barra" style={`--f:${p.progreso}`} aria-hidden="true" />}
-          {p.completa && <span class="smb-ok" aria-label="Completa"><Icono n="hecho" style={ico(14)} /></span>}
+          {p.completa && <span class="smb-ok" role="img" aria-label="Completa"><Icono n="hecho" style={ico(14)} /></span>}
         </li>
       ))}
     </ul>

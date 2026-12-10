@@ -169,13 +169,18 @@ export async function probarVista5({ navegador, check, base = 'http://localhost:
     try {
       await entrar('/?demo', /Carlos/);
       await p.locator('nav.tabs').waitFor({ timeout: 30000 });
+      // (10/12/2026) la hoja de una medalla nueva (según el día, a Carlos le sale una) pide su historial entero y puede salir
+      // tarde, encima de la barra: se espera a que salga y se cierra antes de ir a Recetas; y si no se ha llegado, se vuelve a ir
+      for (let i = 0; i < 3; i++) { await p.waitForTimeout(1200); await cerrarDialogos(); }
       await irASeccion(p, 'Recetas');
       await p.waitForTimeout(1200);
       await cerrarDialogos();
-      const foto = p.locator('img.receta-foto').first();
-      const hayFoto = await foto.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
-      const filtro = hayFoto ? await foto.evaluate((e) => getComputedStyle(e).filter) : '';
-      check(hayFoto && /brightness\(0\.88\)/.test(filtro), `(287) en oscuro, las fotos de los platos bajan un punto de luz (${filtro || 'sin foto'})`);
+      if (!(await p.locator('.recetario-equipo').count())) { await irASeccion(p, 'Recetas').catch(() => {}); await p.waitForTimeout(1200); await cerrarDialogos(); }
+      const fotos = p.locator('img.receta-foto:visible');
+      const hayFoto = await hasta(async () => (await fotos.count()) > 0, 15000);
+      const filtro = hayFoto ? await fotos.first().evaluate((e) => getComputedStyle(e).filter) : '';
+      const queHay = hayFoto ? '' : await p.evaluate(() => { const xs = [...document.querySelectorAll('.receta-foto')]; return `sin foto: ${xs.length} huecos, ${xs.filter((e) => e.tagName === 'IMG').length} imágenes, ${xs.filter((e) => e.classList.contains('espera')).length} en espera, ${document.querySelectorAll('.tarjeta-equipo').length} tarjetas, ${document.querySelector('[role=dialog]') ? `con la hoja «${document.querySelector('[role=dialog]').getAttribute('aria-label') || document.querySelector('[role=dialog] h2')?.textContent || '?'}»` : 'sin hoja abierta'}, en «${document.querySelector('h1')?.textContent || '?'}»`; }).catch(() => 'sin foto');
+      check(hayFoto && /brightness\(0\.88\)/.test(filtro), `(287) en oscuro, las fotos de los platos bajan un punto de luz (${filtro || queHay})`);
     } finally { await ctx.close(); }
   }
 
