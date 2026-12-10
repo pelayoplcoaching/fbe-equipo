@@ -760,6 +760,9 @@ if (parte(PRINCIPAL)) try {
   await revisar('nutricion');
   await hojaNut.getByRole('button', { name: 'Guardar' }).click();
   await hojaNut.waitFor({ state: 'detached' });
+  // (10/12/2026) el resumen del día se vuelve a pedir al guardar (con los días de más y la pausa de dieta de quien pierde grasa,
+  // que van en sus trozos): el anillo cambia un instante después de cerrarse la hoja
+  await p.waitForFunction(() => (document.querySelector('button.nutricion-hoy')?.getAttribute('aria-label') || '').includes('1850 de'), null, { timeout: 8000 }).catch(() => {});
   check((await tarjetaNut.getAttribute('aria-label')).includes('1850 de'), 'apunta lo que ha comido hoy («1.850» kcal) y el anillo de Hoy lo refleja');
   await p.getByRole('button', { name: 'Tu plan de nutrición' }).click();
   const hojaTuPlan = p.getByRole('dialog', { name: 'Tu plan de nutrición' });
@@ -3080,7 +3083,9 @@ if (parte(PRINCIPAL)) try {
   await p.getByRole('button', { name: 'Añadir a comida' }).click();
   const hojaSin = p.getByRole('dialog', { name: /^Comida, / });
   await hojaSin.waitFor();
-  const curris = await hojaSin.getByRole('button', { name: /Pollo al curry/ }).allTextContents();
+  // (10/12/2026) solo entre las recetas: «Lo que sueles poner» también puede traer el curry (según el día de la semana, en la
+  // demo lo comió ayer), y esa fila es de su menú, no una opción del recetario
+  const curris = await hojaSin.locator('button.opcion-receta', { hasText: 'Pollo al curry' }).allTextContents();
   check((await hojaSin.textContent()).includes('Día sin merienda') && curris.length === 1 && /656|656,3|656 kcal|kcal/.test(curris[0]),
     `al añadir la comida, las opciones de los días sin merienda (el curry, una vez y en grande: «${(curris[0] || '').slice(0, 60)}»)`);
   await revisar('sin-merienda-anadir');

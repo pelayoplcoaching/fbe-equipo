@@ -494,6 +494,8 @@
 .prot-dia:not(#n) { aspect-ratio: auto; min-height: var(--esp-48); grid-template-rows: auto auto; align-content: center; gap: 0; border-radius: var(--r-pildora); }
 .prot-dia-l:not(#n) { font-size: var(--letra-12); font-weight: 700; line-height: 1.1; }
 .prot-dia-n:not(#n) { font-size: var(--letra-10); font-weight: 600; line-height: 1.1; opacity: .8; font-variant-numeric: tabular-nums; }
+/* (10/12/2026) hoy sin marcar: el numero va en morado sobre la hoja, y al 80 % no llegaba al contraste (lo vio la prueba de accesibilidad): entero */
+.prot-dia:not(#n)[data-hoy]:not([data-marcado]) > .prot-dia-n { opacity: 1; }
 .prot-dia:not(#n)[data-pausa]:not([data-marcado]) { border-style: dashed; background: transparent; color: var(--tinta-3); }
 /* 94 Un confeti pequeno al completar la semana */
 .prot-confeti:not(#n) { position: relative; display: block; height: 0; pointer-events: none; }
