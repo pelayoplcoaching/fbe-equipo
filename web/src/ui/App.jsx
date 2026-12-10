@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { Ilustracion } from './Ilustraciones.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
-import { esPorSuCuenta } from '../logica/esencial.js';
+import { esPorSuCuenta, soloEnLaWeb, AVISO_SOLO_WEB } from '../logica/esencial.js';
 import { apuntarApp, appDe, olvidarPortada, caeLaNoche } from './app-movil.js';
 import { apuntarQuien, olvidarQuien } from './quien-entro.js';
 import { olvidarDonde } from './donde.js';
@@ -265,10 +265,12 @@ export function App({ backend, api, cola }) {
   // El coach en modo atleta (v0.37): la app de atleta con su propia ficha
   const enModoAtleta = estado.fase === 'coach' && modoAtleta && !!estado.propio;
   // La cola solo envía lo del atleta con la sesión abierta
-  const atletaId = estado.fase === 'atleta' ? estado.atleta?.id : enModoAtleta ? estado.propio.id : null;
+  // (app de iPhone, 10/12/2026) con una cuenta de FBE Esencial, la app de iPhone solo enseña un aviso: ni su ficha, ni Salud, ni avisos
+  const soloWeb = estado.fase === 'atleta' && soloEnLaWeb(estado.atleta, esApp());
+  const atletaId = soloWeb ? null : estado.fase === 'atleta' ? estado.atleta?.id : enModoAtleta ? estado.propio.id : null;
   useEffect(() => { cola.fijarAtleta(atletaId); }, [atletaId]);
   // Con la sesión dentro, si este móvil tiene las notificaciones activadas, la base se queda con su suscripción al día
-  const dentro = estado.fase === 'atleta' || estado.fase === 'coach';
+  const dentro = !soloWeb && (estado.fase === 'atleta' || estado.fase === 'coach');
   useEffect(() => { if (dentro) sincronizarPush(api, backend.modo); }, [dentro, ultimoUid.current]);
   // v0.54: la última conexión («últ. vez hoy a las 18:42»), como mucho una vez por minuto mientras la app está a la
   // vista. Con «Mostrar cuándo estoy en línea» apagado, la base no la guarda (presencia_marcar no escribe nada).
@@ -337,6 +339,7 @@ export function App({ backend, api, cola }) {
   // (belleza 357 y 362, v0.288) qué app es en este móvil, para que la próxima vez la portada y el nombre al instalarla sean los suyos
   useEffect(() => {
     if (estado.fase !== 'atleta' && estado.fase !== 'coach') return;
+    if (soloWeb) return;  // (app de iPhone) con una cuenta de FBE Esencial la app no se viste de FBE Esencial ni lo recuerda
     apuntarApp(appDe(estado.fase === 'atleta' && esPorSuCuenta(estado.atleta)), { recordar: backend.modo !== 'demo' });
     // (belleza 455 y 464, v0.294) y quién ha entrado (su email y su nombre de pila), por si la sesión se acaba sin «Cerrar sesión»
     if (backend.modo !== 'demo') apuntarQuien(backend.auth.sesion()?.user.email, estado.perfil?.nombre);
@@ -369,6 +372,14 @@ export function App({ backend, api, cola }) {
     </div></div>
   );
   else if (estado.fase === 'coach') vista = enModoAtleta ? <Ctx.Provider value={ctxAtleta}><AtletaApp key="modo-atleta" /></Ctx.Provider> : <CoachApp />;
+  else if (soloWeb) vista = (
+    <div class="acceso"><div class="acceso-caja pila" data-solo-web="">
+      <h1 class="peq">{AVISO_SOLO_WEB.titulo}</h1>
+      <p class="secundario">{AVISO_SOLO_WEB.texto}</p>
+      <p class="mini terciario">{AVISO_SOLO_WEB.nota}</p>
+      <button class="btn" onClick={ctx.salir}>Cerrar sesión</button>
+    </div></div>
+  );
   else if (estado.fase === 'atleta') vista = <AtletaApp />;
   else vista = (
     <div class="acceso"><div class="acceso-caja acceso-paso">
@@ -400,7 +411,7 @@ export function App({ backend, api, cola }) {
         </div></div></main>
       )}>
         <Petardo donde="app" />
-        {estado.fase === 'coach' || estado.fase === 'atleta' ? vista : <main>{vista}</main>}
+        {estado.fase === 'coach' || (estado.fase === 'atleta' && !soloWeb) ? vista : <main>{vista}</main>}
       </Salvavidas>
       {/* (belleza 193) con el nombre de su app (antes decía siempre «FBE Equipo») */}
       <AvisoVersion nombre={estado.fase === 'atleta' && esPorSuCuenta(estado.atleta) ? 'FBE Esencial' : 'FBE Equipo'} />

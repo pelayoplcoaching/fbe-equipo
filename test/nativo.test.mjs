@@ -304,5 +304,24 @@ console.log('Salud, entrenos y avisos, enchufados');
     'con el permiso de Salud (HealthKit) y el manifiesto de privacidad: sin rastreo, y los datos que la app guarda');
 }
 
+console.log('La app de iPhone, solo para FBE Equipo de momento (10/12/2026)');
+{
+  const { soloEnLaWeb, AVISO_SOLO_WEB, MODALIDAD_POR_SU_CUENTA } = await import('../web/src/logica/esencial.js');
+  const esencial = { id: 'a', modalidad: MODALIDAD_POR_SU_CUENTA }, equipo = { id: 'b', modalidad: 'asesoria' };
+  check(soloEnLaWeb(esencial, true) === true && soloEnLaWeb(esencial, false) === false && soloEnLaWeb(equipo, true) === false && soloEnLaWeb(null, true) === false && soloEnLaWeb({ id: 'c' }, true) === false,
+    'solo se queda fuera una cuenta de FBE Esencial y solo en la app de iPhone: en la web no cambia nada, y los atletas de la asesoría entran como siempre');
+  const frases = Object.values(AVISO_SOLO_WEB).join(' ');
+  check(Object.keys(AVISO_SOLO_WEB).join() === 'titulo,texto,nota' && !/€|precio|pag[oa]|compr|suscri|contrat|renov|tarifa|https?:|www\.|\.com/i.test(frases) && /app web/.test(frases),
+    `su aviso no habla de dinero ni lleva enlaces: «${AVISO_SOLO_WEB.titulo}»`);
+  const app = leer('web/src/ui/App.jsx');
+  const bloque = (/else if \(soloWeb\) vista = \(([\s\S]*?)\n  \);/.exec(app) || [])[1] || '';
+  check(/const soloWeb = estado\.fase === 'atleta' && soloEnLaWeb\(estado\.atleta, esApp\(\)\);/.test(app) && /const atletaId = soloWeb \? null :/.test(app) && /const dentro = !soloWeb && /.test(app)
+    && app.indexOf('else if (soloWeb) vista = (') < app.indexOf("else if (estado.fase === 'atleta') vista = <AtletaApp />;") && app.indexOf('else if (soloWeb) vista = (') > 0,
+    'App.jsx: con esa cuenta no se abre su ficha ni se manda nada a Salud ni se apunta el móvil para avisos');
+  check(/data-solo-web=""/.test(bloque) && /AVISO_SOLO_WEB\.titulo/.test(bloque) && /onClick=\{ctx\.salir\}>Cerrar sesión</.test(bloque) && !/<a\b|href|window\.open/.test(bloque),
+    'la pantalla solo tiene el aviso y «Cerrar sesión»: ningún enlace');
+  check(/if \(soloWeb\) return;[^\n]*\n\s*apuntarApp\(appDe\(/.test(app), 'y la app de iPhone no se viste de FBE Esencial (ni lo recuerda para la pantalla de entrada)');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

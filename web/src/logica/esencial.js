@@ -11,6 +11,16 @@ const num = (v, dec = 1) => {
 
 export const MODALIDAD_POR_SU_CUENTA = 'por_su_cuenta';
 export const esPorSuCuenta = (atleta) => atleta?.modalidad === MODALIDAD_POR_SU_CUENTA;
+// (app de iPhone, 10/12/2026; decisión de Pelayo: «el pago no va a ser dentro de la app de iPhone» y «vamos con el 1») La app
+// del App Store es, de momento, solo para FBE Equipo (la asesoría 1 a 1, que Apple deja cobrar fuera: norma 3.1.3(d)). FBE
+// Esencial se paga en la web y se usa desde la app web: quien entra en la app de iPhone con una cuenta de FBE Esencial ve
+// un aviso, sin precios ni enlaces (App.jsx), y nada más de la app. En la web no cambia nada.
+export const soloEnLaWeb = (atleta, enLaApp) => !!enLaApp && esPorSuCuenta(atleta);
+export const AVISO_SOLO_WEB = {
+  titulo: 'FBE Esencial se usa desde la app web',
+  texto: 'Tu cuenta es de FBE Esencial. De momento se usa desde la app web, la que ya tienes en tu móvil: ahí sigue todo lo tuyo, como siempre.',
+  nota: 'Esta app es para los atletas de la asesoría.',
+};
 // Quién ve lo del atleta además de él: «tu coach» o, para quien va por su cuenta (no tiene coach), Pelayo
 export const quienLee = (atleta) => (esPorSuCuenta(atleta) ? 'Pelayo' : 'tu coach');
 // (belleza A13) el nombre de la rutina sin «· FBE Esencial» donde ya se sabe que es FBE Esencial (Hoy, Semana, Perfil): el
