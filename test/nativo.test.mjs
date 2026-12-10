@@ -323,5 +323,26 @@ console.log('La app de iPhone, solo para FBE Equipo de momento (10/12/2026)');
   check(/if \(soloWeb\) return;[^\n]*\n\s*apuntarApp\(appDe\(/.test(app), 'y la app de iPhone no se viste de FBE Esencial (ni lo recuerda para la pantalla de entrada)');
 }
 
+console.log('El aviso del App Store, preparado y apagado (10/12/2026)');
+{
+  const A = await import('../web/src/logica/app-store.js');
+  const bueno = 'https://apps.apple.com/es/app/fbe-equipo/id6754321098';
+  check(A.APP_STORE === null || A.enlaceValido(A.APP_STORE), `apagado mientras no haya enlace (ahora: ${A.APP_STORE === null ? 'apagado' : A.APP_STORE})`);
+  check(A.enlaceValido(bueno) && A.enlaceValido('https://apps.apple.com/app/id6754321098') && !A.enlaceValido('http://apps.apple.com/app/id6754321098')
+    && !A.enlaceValido('https://apps.apple.com.ejemplo.com/app/id6754321098') && !A.enlaceValido('https://ejemplo.com/id6754321098') && !A.enlaceValido('javascript:alert(1)') && !A.enlaceValido(null),
+    'solo vale un enlace https del App Store con su número de app');
+  const equipo = { id: 'a', modalidad: 'asesoria' }, esencial = { id: 'b', modalidad: 'por_su_cuenta' };
+  const o = (x) => A.ofrecerAppStore({ enlace: bueno, ios: true, enLaApp: false, atleta: equipo, propio: false, ...x });
+  check(o({}) && !o({ enlace: null }) && !o({ ios: false }) && !o({ enLaApp: true }) && !o({ atleta: esencial }) && !o({ propio: true }) && !o({ atleta: null }),
+    'se ofrece solo a un atleta de la asesoría, en un iPhone o iPad, fuera de la app y con el enlace puesto (no a FBE Esencial, ni al coach en su ficha)');
+  const textos = Object.values(A.AVISO_APP_STORE).join(' ') + ' ' + Object.values(A.PASO_APP_STORE).join(' ');
+  check(!/€|precio|grat|pag[oa]|compr|suscri|contrat|https?:/i.test(textos) && /App Store/.test(A.AVISO_APP_STORE.titulo), `sus textos no hablan de dinero: «${A.AVISO_APP_STORE.titulo}»`);
+  const hoy = leer('web/src/ui/atleta/Hoy.jsx'), tarjeta = leer('web/src/ui/atleta/AvisoAppStore.jsx');
+  check(/perezoso\(\(\) => import\('\.\/AvisoAppStore\.jsx'\)/.test(hoy) && /ofrecerAppStore\(\{ enlace: appStore, ios: esIOS\(\), enLaApp: dentroDeLaApp\(\), atleta, propio \}\)/.test(hoy)
+    && /conAppStore\s*\?\s*\{ id: 'instalar', texto: PASO_APP_STORE\.texto/.test(hoy) && /usePreferencia\('fbe-aviso-appstore', false\)/.test(hoy),
+    'Hoy: el primer paso pasa a «Descárgala del App Store» y la tarjeta va en su trozo (se cierra con «Ahora no» o al pulsar)');
+  check(/href=\{enlace\} target="_blank" rel="noopener noreferrer" onClick=\{alCerrar\}/.test(tarjeta) && /data-aviso-appstore=""/.test(tarjeta), 'la tarjeta abre el App Store fuera de la app');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

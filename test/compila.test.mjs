@@ -139,8 +139,11 @@ import { readFileSync } from 'node:fs';
 // más lo de la app de iPhone que tiene que estar al abrir; los 1793 y 611 de antes eran con la main de la 113, más pesada)
 // (10/12/2026, rama app-ios con la main de la v0.312: el tope de main, 1806 y 617, mas lo de la app de iPhone que tiene que
 // estar al abrir. Medido: 1801 KB y 618 comprimido; la main sola, 1799 y 617)
+// (10/12/2026, la app de iPhone ya unida a main: 1803 KB y 618 comprimido, con 57 bytes libres. El aviso del App Store
+// (logica/app-store.js) decide en Hoy si se ofrece y cambia el primer paso «Ponla en tu pantalla de inicio» por
+// «Descárgala del App Store»: eso tiene que estar al abrir; la tarjeta va en su trozo. 700 bytes comprimidos: 619)
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 618 },
+  js: { crudo: 1810, gz: 619 },
   css: { crudo: 963, gz: 170 },
 };
 

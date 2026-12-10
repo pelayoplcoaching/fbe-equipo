@@ -38,6 +38,9 @@ import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE
 import { PlanSemana } from './Plan.jsx';
 import { HabitosHoy } from './Habitos.jsx';
 import { TarjetaNotificaciones } from '../Notificaciones.jsx';
+import { enlaceAppStore, ofrecerAppStore, PASO_APP_STORE } from '../../logica/app-store.js';
+import { esApp as dentroDeLaApp } from '../nativo.js';
+import { esIOS } from '../pulido.js';
 import { NutricionHoy, ComidaEsencialPendiente } from './Nutricion.jsx';
 import { conNutricion, conEntrenamiento } from '../../logica/nivel.js';
 import { conCarrera } from '../../logica/carrera.js';
@@ -79,6 +82,8 @@ import { AvisoViaje } from './Viaje.jsx';
 import { semanasObjetivo, semanaEnCurso, cardioDelCalendario, esCarrera, carrerasDeLaSemana } from '../../logica/semana-natural.js';
 import { sesionConCola, CLAVES_COPIA } from '../../logica/sin-red.js';
 import { perezoso } from '../perezoso.jsx';
+// (10/12/2026) el aviso del App Store va en su trozo: casi nadie lo ve, y solo cuando se encienda (logica/app-store.js)
+const AvisoAppStore = perezoso(() => import('./AvisoAppStore.jsx'), 'AvisoAppStore', { mientras: null });
 import { seguirInclinacion } from '../inclinacion.js';
 // (FBE Esencial) lo de quien va por su cuenta, en su propio trozo: el resto de atletas no lo descarga
 const BienvenidaEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaEsencial', { mientras: null });
@@ -150,6 +155,10 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   const pidePrimera = () => { try { return !navigator.webdriver || localStorage.getItem('fbe-probar-primera') === '1'; } catch { return true; } };
   const [pasosOcultos, setPasosOcultos] = usePreferencia('fbe-primeros-pasos-oculto', false);
   const [instalada, setInstalada] = usePreferencia('fbe-instalada', false);
+  // (10/12/2026) con el enlace del App Store puesto (logica/app-store.js), en un iPhone y fuera de la app, el paso es descargarla
+  const [appStoreVisto, setAppStoreVisto] = usePreferencia('fbe-aviso-appstore', false);
+  const appStore = enlaceAppStore();
+  const conAppStore = ofrecerAppStore({ enlace: appStore, ios: esIOS(), enLaApp: dentroDeLaApp(), atleta, propio });
   const [faqVista, setFaqVista] = usePreferencia('fbe-faq-vista', false);
   const esApp = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone);
   const siguienteId = p?.actual ? (p.sesiones[p.actual.id] || []).find((x) => !x.completada && !(p.carril && esCarrera(x)))?.id : null;
@@ -158,8 +167,10 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   const pasos = hechos.datos ? [
     { id: 'cuenta', texto: 'Activa tu cuenta', hecho: true },
     { id: 'cuestionario', texto: 'Rellena tu cuestionario inicial', hecho: hechos.datos.cuestionario, etiqueta: 'Empezar', accion: () => setVerCuestionario(true) },
-    { id: 'instalar', texto: 'Ponla en tu pantalla de inicio', hecho: esApp || instalada, etiqueta: 'Ya la tengo', accion: () => setInstalada(true),
-      ayuda: ios ? 'En Safari, toca Compartir y luego «Añadir a pantalla de inicio».' : 'En Chrome, toca el menú ⋮ y luego «Instalar aplicación».' },
+    conAppStore
+      ? { id: 'instalar', texto: PASO_APP_STORE.texto, hecho: appStoreVisto, etiqueta: PASO_APP_STORE.boton, accion: () => { try { window.open(appStore, '_blank', 'noopener'); } catch { /* */ } setAppStoreVisto(true); } }
+      : { id: 'instalar', texto: 'Ponla en tu pantalla de inicio', hecho: esApp || instalada, etiqueta: 'Ya la tengo', accion: () => setInstalada(true),
+        ayuda: ios ? 'En Safari, toca Compartir y luego «Añadir a pantalla de inicio».' : 'En Chrome, toca el menú ⋮ y luego «Instalar aplicación».' },
     // (FBE Esencial: antes de su lunes, la sesión no se empieza desde aquí)
     ...(entrena ? [{ id: 'sesion', texto: 'Haz tu primera sesión', hecho: hechos.datos.sesion, etiqueta: 'Empezar', accion: siguienteId && !(porSuCuenta && p?.bloque?.fecha_inicio > hoyISO()) ? () => abrirSesion(siguienteId) : null }] : []),
     // (3/12/2026) si al rellenar el cuestionario no tenía cinta, le queda medirse la cintura
@@ -559,9 +570,14 @@ function ArchivoDe({ id }) {
 
 // Aviso para instalar la app en el móvil (solo fuera de la demo y si aún no está instalada)
 function AvisoInstalar() {
-  const { modo } = useApp();
+  const { modo, atleta, propio } = useApp();
   const [cerrado, setCerrado] = usePreferencia('fbe-aviso-instalar', false);
+  const [appStoreVisto, setAppStoreVisto] = usePreferencia('fbe-aviso-appstore', false);
   const [ver, setVer] = useState(false);
+  // (10/12/2026) en un iPhone, con la app ya en el App Store: invitar a descargarla (también a quien ya tiene la web en la
+  // pantalla de inicio, que es a quien más le sirve). Sale también en la demo, para verlo
+  const enlace = enlaceAppStore();
+  if (!appStoreVisto && ofrecerAppStore({ enlace, ios: esIOS(), enLaApp: dentroDeLaApp(), atleta, propio })) return <AvisoAppStore enlace={enlace} alCerrar={() => setAppStoreVisto(true)} />;
   const instalada = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone);
   if (modo === 'demo' || cerrado || instalada) return null;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);

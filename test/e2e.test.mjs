@@ -7664,6 +7664,15 @@ if (parte('nutrición: los recordatorios (v0.314)')) try {
   console.log('  ✗ nutrición: los recordatorios:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (10/12/2026) el aviso del App Store, preparado y apagado (logica/app-store.js): la prueba lo enciende solo en su navegador
+if (parte('el aviso del App Store (preparado)')) try {
+  const { probarAppStore } = await import('./e2e-app-store.mjs');
+  await probarAppStore({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el aviso del App Store:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
