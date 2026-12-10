@@ -3044,7 +3044,10 @@ export function crearApi(backend, opciones = {}) {
       return b.select('pesos', { eq: { atleta_id: atletaId }, gte: { fecha: sumarDias(hoyISO(), -dias) }, order: [['fecha', 'asc']] });
     },
     async guardarPeso(atletaId, fecha, kg) {
-      return (await b.upsert('pesos', [{ atleta_id: atletaId, fecha, kg: Number(kg) }], 'atleta_id,fecha'))[0];
+      const r = (await b.upsert('pesos', [{ atleta_id: atletaId, fecha, kg: Number(kg) }], 'atleta_id,fecha'))[0];
+      // (salud 11) en la app de iPhone, también a Salud (App.jsx lo escucha)
+      try { globalThis.dispatchEvent?.(new CustomEvent('fbe-peso', { detail: { atletaId, fecha, kg: Number(kg) } })); } catch { /* */ }
+      return r;
     },
     async medidas(atletaId) {
       return b.select('medidas', { eq: { atleta_id: atletaId }, order: [['fecha', 'asc']] });

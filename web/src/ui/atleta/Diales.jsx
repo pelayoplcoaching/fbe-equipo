@@ -4,7 +4,7 @@
 // llegas» es dato de salud y solo sale con su consentimiento.
 import { leerAjustes } from '../ajustes.js';
 import { conTransicion } from '../transiciones.js';
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, DegradadoAro } from '../comunes.jsx';
 import { perezoso, precargarEnReposo } from '../perezoso.jsx';
 import { prepMarcadas, marcarPrepHoy } from './prep-hoy.js';
@@ -64,6 +64,9 @@ export function Diales({ sesiones = [], semana = null, siguiente = null, previst
   const m = objetivo ? dialComida(objetivo, (comida.datos[1] || []).find((r) => r.fecha === hoy) || null) : null;
   const diasSalud = pasosDatos.datos?.conectada ? pasosDatos.datos.dias || [] : [];
   const ps = verPasos ? dialPasos(diasSalud, hoy) : null;
+  // (salud 32) el dial de pasos, al cerrarse por primera vez en el día, con un destello (una vez)
+  const destello = useRef(null);
+  if (destello.current == null && ps?.valor >= 1) { try { destello.current = localStorage.getItem('fbe-pasos-destello') !== hoy; localStorage.setItem('fbe-pasos-destello', hoy); } catch { destello.current = false; } }
   const su = verSueno ? dialSueno(diasSalud, hoy) : null;
   const carga = useCarga(() => api.cargaHoy(atleta.id, { bloques, hoy }).catch(() => null), [atleta.id, hoy, sesiones.filter((s) => s.completada).length], { recuerdo: `carga-hoy:${atleta.id}:${hoy}` });
   const c = natural ? dialConstancia(sesiones, natural.semana) : dialConstancia(sesiones);
@@ -138,7 +141,7 @@ export function Diales({ sesiones = [], semana = null, siguiente = null, previst
       )}
       {espera.pasos && <DialEsperando nombre="Pasos" />}
       {ver.pasos && ps && (
-        <button type="button" class="dial" data-estado={ps.estado} onClick={(ev) => abrir('pasos', ev)}
+        <button type="button" class="dial" data-estado={ps.estado} data-destello={destello.current ? '' : undefined} onClick={(ev) => abrir('pasos', ev)}
           aria-label={`Pasos: ${ps.pasos} hoy${ps.media ? `, tu media es de ${ps.media}` : ''}. Ver el detalle`}>
           {esf.pasos()}
           <span class="dial-nombre">Pasos</span>

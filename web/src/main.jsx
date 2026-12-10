@@ -6,6 +6,8 @@ import './sistema.css';
 import './estilos.css';
 import './diseno.css';
 import './pulido.css';
+// (salud 1) pronto en la cascada: sus reglas comunes no obligan a dejar en el común las de cada pantalla que van detrás
+import './salud.css';
 import './imagenes.css';
 import './personal.css';
 import './perfil.css';

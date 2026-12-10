@@ -8,7 +8,9 @@ import { useTrato } from '../trato.js';
 import { fraseUltimaVez, propuestaDescanso, descansoReal, textoSuelo, avisoZona, hoyPorComoEstas, mejorMomento, momentoZona, ZONAS_AVISO } from '../../logica/conocerte.js';
 import { mensajeDe } from '../../logica/personal.js';
 import { SUELO_DESCANSO, tipoDescanso } from '../../logica/calculos.js';
-import { hoyISO } from '../../logica/fechas.js';
+import { hoyISO, sumarDias } from '../../logica/fechas.js';
+import { comoLlegasHoy } from '../../logica/salud-vista.js';
+import { MedidorLuna } from '../salud-graficas.jsx';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { vibrar } from '../hapticos.js';
 import { Imagen } from '../Imagen.jsx';
@@ -58,17 +60,37 @@ export function CostumbreDescanso({ ej, ultimas, descanso, elegir }) {
   );
 }
 
-// En la portada: «Hoy, por cómo estás» (lo que llega de Salud y lo que contestó en «¿Cómo llegas hoy?»)
+// En la portada: «Hoy, por cómo estás» (lo que llega de Salud y lo que contestó en «¿Cómo llegas hoy?»).
+// (salud 7 y 31) Con Salud del iPhone, además, tres medidores de media luna (el sueño de anoche, la HRV y el pulso en
+// reposo frente a su media de las 4 semanas anteriores, con los mismos umbrales que la revisión semanal) y una frase.
+// Solo informa: en FBE Equipo nunca cambia la sesión.
 export function HoyComoEstas({ salud, prep }) {
   const { api, atleta, propio } = useApp();
   const trato = useTrato();
   const hoy = hoyISO();
-  const s = useCarga(() => (salud && !propio ? api.saludDiaria(atleta.id, hoy, hoy).catch(() => null) : Promise.resolve(null)), [salud, atleta?.id]);
+  const s = useCarga(() => (salud && !propio ? api.saludDiaria(atleta.id, sumarDias(hoy, -30), hoy).catch(() => null) : Promise.resolve(null)), [salud, atleta?.id]);
   if (!salud || propio) return null;
-  const sueno = (s.datos?.dias || []).find((x) => x.fecha === hoy)?.sueno_min ?? null;
+  const dias = s.datos?.dias || [];
+  const sueno = dias.find((x) => x.fecha === hoy)?.sueno_min ?? null;
   const c = hoyPorComoEstas({ suenoMin: sueno, prep: prep || null }, trato);
-  if (!c) return null;
-  return <p class={`hoy-como-estas nivel-${c.nivel}`}><Imagen id="como-estas" clase="ico-ilu" tamanos="44px" alternativa={<Icono n="sueno" />} /><span><strong>Hoy, por cómo estás. </strong>{sinTuCoach(c.texto, atleta)}</span></p>;
+  const l = dias.length ? comoLlegasHoy(dias, hoy) : null;
+  const medidores = l && [l.sueno, l.hrv, l.fc].filter(Boolean).length >= 2;
+  if (!c && !medidores) return null;
+  return (
+    <div class="hoy-como-estas-salud">
+      {c && <p class={`hoy-como-estas nivel-${c.nivel}`}><Imagen id="como-estas" clase="ico-ilu" tamanos="44px" alternativa={<Icono n="sueno" />} /><span><strong>Hoy, por cómo estás. </strong>{sinTuCoach(c.texto, atleta)}</span></p>}
+      {medidores && (
+        <>
+          <div class="sld-lunas" role="group" aria-label="Cómo llegas hoy, desde Salud del iPhone">
+            <MedidorLuna k="sueno_min" dato={l.sueno} titulo="Sueño" />
+            <MedidorLuna k="hrv" dato={l.hrv} titulo="HRV" />
+            <MedidorLuna k="fc_reposo" dato={l.fc} titulo="Pulso" />
+          </div>
+          {l.frase && <p class="hoy-como-estas-frase" data-nivel={l.frase.nivel}>{sinTuCoach(l.frase.texto, atleta)}</p>}
+        </>
+      )}
+    </div>
+  );
 }
 
 // En el perfil: sus momentos buenos, y proponérselo a su coach (con un mensaje, si quiere)

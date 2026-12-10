@@ -6,6 +6,18 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.318': {
+    // (10/12/2026: Salud, tanda 1, con los textos aprobados por Pelayo a las 20:06. Sin migraciones; solo se ve en la app de
+    // iPhone con Salud conectada)
+    atleta: [
+      'En la app de iPhone, «Cómo llegas hoy» compara tu sueño, tu pulso en reposo y tu variabilidad con tu rango de las últimas 4 semanas.',
+      'En Progreso ves tu sueño, tus pasos, tu pulso y tu variabilidad de Salud por semanas y por meses, con tu rango habitual sombreado.',
+      'Puedes pausar la conexión con Salud y apuntar cada sesión sola al terminar; el peso que apuntas se guarda también en Salud.',
+    ],
+    coach: [
+      'En la ficha del atleta, lo que llega de su iPhone sale en tarjetas con la gráfica de sus 7 días y el cambio frente a los 7 anteriores.',
+    ],
+  },
   '0.317': {
     // (10/12/2026: el queso manchego y el fresco de Burgos, de la tabla española BEDCA, citada en su ficha; decisión de
     // Pelayo. Sin migraciones)

@@ -13,6 +13,9 @@ import { pedirSubProgreso } from '../atleta/sub-progreso.js';
 import { ATAJO_RELOJ } from '../../logica/reloj.js';
 import { num } from '../../logica/calculos.js';
 import { miles } from '../../logica/celebracion.js';
+import { hoyISO } from '../../logica/fechas.js';
+import { serieDias } from '../../logica/salud-vista.js';
+import { TarjetaSalud } from '../salud-graficas.jsx';
 
 // Los teléfonos de todos ({ atleta_id: teléfono }; sin la 051, null). Se piden una vez por pantalla.
 export function useContactos(deps = []) {
@@ -84,14 +87,19 @@ export function SaludDelMovil({ atleta }) {
   if (!d || (!d.conectada && !d.dias?.length)) return null;
   const r = resumenSalud(d.dias || []);
   const u = r.ultimos, a = r.anteriores;
-  const cifra = (k, texto, unidad, dec = 0) => (u[k] == null ? null : (
-    <div class="salud-cifra" key={k} data-k={k} data-tend={a[k] == null || k === 'peso_kg' || Math.abs(u[k] - a[k]) < (dec ? 0.05 : 0.5) ? undefined : ((u[k] > a[k]) === (k !== 'fc_reposo') ? 'mejor' : 'peor')}>
-      <dt>{texto}</dt>
-      <dd><span class="num">{k === 'sueno_min' ? textoSueno(u[k]) : k === 'pasos' ? miles(u[k]) : num(u[k], dec)}</span>{unidad && <span class="u"> {unidad}</span>}
-        {a[k] != null && Math.abs(u[k] - a[k]) >= (dec ? 0.05 : 0.5) && <span class="salud-dif peq">{k === 'sueno_min' ? `${u[k] >= a[k] ? '+' : '−'}${Math.abs(Math.round(u[k] - a[k]))} min` : `${u[k] >= a[k] ? '+' : '−'}${num(Math.abs(u[k] - a[k]), dec)}`}</span>}
-      </dd>
-    </div>
-  ));
+  const hoy = hoyISO();
+  // (salud 42) cuatro tarjetas: la media de 7 días, el cambio frente a los 7 anteriores (en gris: subir o bajar no es
+  // bueno ni malo de por sí) y la minigráfica de los 7 días
+  const tarjeta = (k) => {
+    if (u[k] == null) return null;
+    const dec = 0;
+    const dif = a[k] == null ? null : u[k] - a[k];
+    const nota = dif == null || Math.abs(dif) < (dec ? 0.05 : 0.5) ? null : k === 'sueno_min' ? `${dif >= 0 ? '+' : '−'}${Math.abs(Math.round(dif))} min` : k === 'pasos' ? `${dif >= 0 ? '+' : '−'}${miles(Math.abs(dif))}` : `${dif >= 0 ? '+' : '−'}${num(Math.abs(dif), dec)}`;
+    return (
+      <TarjetaSalud key={k} k={k} v={u[k]} serie={serieDias(d.dias || [], k, hoy, 7)}
+        nota={nota && <span class="sld-flecha" aria-label={`${dif >= 0 ? 'Sube' : 'Baja'} ${nota.replace('−', '')} frente a los 7 días anteriores`}><Icono n={dif >= 0 ? 'arriba' : 'abajo'} class="sld-flecha-ico" />{nota}</span>} />
+    );
+  };
   return (
     <section class="seccion salud-movil">
       <h2>Desde su iPhone</h2>
@@ -99,11 +107,11 @@ export function SaludDelMovil({ atleta }) {
         <Imagen id="integraciones" clase="franja-ilu franja-pegada franja-integraciones" tamanos="(min-width: 640px) 560px, 100vw" />
         <p class="peq secundario">{d.conectada ? `Salud del iPhone conectada · último envío ${haceDias(d.ultimo) || 'aún ninguno'}` : 'Ya no está conectada (se ve lo que llegó)'}. Media de los 7 últimos días; al lado, el cambio frente a los 7 anteriores.</p>
         {u.dias ? (
-          <dl class="salud-cifras">
-            {cifra('pasos', 'Pasos', '')}
-            {cifra('sueno_min', 'Sueño', '')}
-            {cifra('fc_reposo', 'Pulso en reposo', 'lpm')}
-            {cifra('hrv', 'HRV', 'ms')}
+          <dl class="sld-tarjetas">
+            {tarjeta('sueno_min')}
+            {tarjeta('pasos')}
+            {tarjeta('fc_reposo')}
+            {tarjeta('hrv')}
           </dl>
         ) : <p class="peq">Esta semana no ha llegado nada.</p>}
         {d.dias?.length > 0 && <button class="btn-texto" aria-expanded={ver ? 'true' : 'false'} onClick={() => setVer(!ver)}><Icono n={ver ? 'arriba' : 'abajo'} /> {ver ? 'Ocultar' : 'Ver'} día a día</button>}

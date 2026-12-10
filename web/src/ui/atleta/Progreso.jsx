@@ -52,6 +52,7 @@ import { anadirImagenes } from '../../logica/imagenes.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
 import { seguirInclinacion } from '../inclinacion.js';
 import { COLOR_MUSCULO } from '../../logica/color-musculo.js';
+import { SaludProgreso } from './SaludProgreso.jsx';
 
 // (belleza 175) las cabeceras ilustradas de las pestañas: su lista viaja con Progreso (datos/imagenes-trozos.json)
 anadirImagenes(LISTA_TROZOS);
@@ -999,6 +1000,8 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
         <Grupo g="logros">{entrena && <Logros salud={salud} />}</Grupo>
         <VistaProgreso atletaId={atleta.id} programa={programa.datos} constanciaDada={constancia} progresoDado={progreso} entrenamiento={entrena} irA={irA} salud={salud} objetivosDados={objetivos} />
         <Grupo g="cuerpo">
+          {/* (salud 8) su descanso y su actividad, desde Salud del iPhone */}
+          {salud && !propio && <SaludProgreso />}
           {salud && <HabitosMes />}
           {salud && conNutricion(atleta) && <NutricionProgreso />}
           {/* (conexiones del coach) el coach no tiene Perfil en su modo atleta: su Salud del iPhone y su calendario, aquí */}

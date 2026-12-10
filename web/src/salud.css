@@ -1,0 +1,199 @@
+/* ==========================================================================================================
+   Salud del iPhone (salud 1, claude/salud-avisos-estado.md): un color por dato en toda la app (28), la minigrafica
+   con su banda y sus huecos (22, 23, 30), el medidor de media luna (31), la grafica por semanas o meses (8, 34, 46),
+   la hoja «Salud del iPhone» (21-27) y lo de Hoy, Progreso, el check-in, la ficha y el informe. Nada se mueve sin
+   parar; lo que entra una vez se apaga con «reducir movimiento». Solo medidas de la casa
+   (logica/sistema.js). Prefijo sld-.
+   ========================================================================================================== */
+
+/* (28) Los cuatro colores: sueno en indigo, pulso en coral, pasos en ambar y HRV en turquesa (claro, oscuro y negro) */
+:root { --salud-sueno: var(--azul-700); --salud-pasos: var(--ambar-700); --salud-pulso: var(--rojo-600); --salud-hrv: var(--turquesa-700); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --salud-sueno: var(--azul-300); --salud-pasos: var(--ambar-300); --salud-pulso: var(--rojo-300); --salud-hrv: var(--turquesa-300); }
+}
+:root[data-theme="dark"] { --salud-sueno: var(--azul-300); --salud-pasos: var(--ambar-300); --salud-pulso: var(--rojo-300); --salud-hrv: var(--turquesa-300); }
+/* cada elemento lleva su --sc en linea (scSalud, ui/salud-graficas.jsx) */
+
+.sld-ico:not(#n) { width: 1.1em; height: 1.1em; flex: none; color: var(--sc, currentColor); vertical-align: -0.18em; }
+
+/* (22, 23, 30) La minigrafica: banda suave detras, la linea del color del dato, los huecos discontinuos */
+.sld-mini:not(#n) { display: block; width: 100%; height: 2rem; overflow: visible; }
+.sld-banda:not(#n) { fill: color-mix(in srgb, var(--sc, var(--dato)) 14%, transparent); }
+.sld-linea:not(#n) { fill: none; stroke: var(--sc, var(--dato)); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.sld-hueco:not(#n) { stroke: var(--texto-3); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; opacity: .55; }
+.sld-punto:not(#n), .sld-ultimo-aro:not(#n), .sld-ultimo:not(#n) { stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sld-punto:not(#n) { stroke: var(--sc, var(--dato)); stroke-width: 4; }
+.sld-punto-sel:not(#n) { stroke-width: 7; }
+.sld-ultimo-aro:not(#n) { stroke: var(--sc, var(--dato)); stroke-width: 7; }
+.sld-ultimo:not(#n) { stroke: var(--hoja); stroke-width: 3; }
+
+/* (31) El medidor de media luna */
+.sld-lunas:not(#n) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-8); margin: 0; }
+.sld-luna:not(#n) { margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.sld-luna > svg:not(#n) { width: 100%; max-width: 7.5rem; height: auto; overflow: visible; }
+.sld-luna-fondo:not(#n), .sld-luna-banda:not(#n), .sld-luna-valor:not(#n) { fill: none; stroke-width: 7; stroke-linecap: round; }
+.sld-luna-fondo:not(#n) { stroke: var(--linea); }
+.sld-luna-banda:not(#n) { stroke: color-mix(in srgb, var(--sc) 30%, transparent); }
+.sld-luna-valor:not(#n) { stroke: var(--sc); }
+.sld-luna-aguja:not(#n) { stroke: var(--texto); stroke-width: 2.4; stroke-linecap: round; }
+.sld-luna-eje:not(#n) { fill: var(--texto); }
+.sld-luna figcaption:not(#n) { display: flex; flex-direction: column; align-items: center; gap: var(--esp-2); min-width: 0; }
+.sld-luna-t:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); font-size: var(--letra-12); color: var(--texto-2); }
+.sld-luna b:not(#n) { font-size: var(--letra-17); line-height: 1.1; font-variant-numeric: tabular-nums; font-stretch: 78%; }
+.sld-luna[data-estado="bajo"] .sld-luna-t:not(#n), .sld-luna[data-estado="alto"] .sld-luna-t:not(#n), .sld-luna[data-estado="poco"] .sld-luna-t:not(#n) { color: var(--texto); font-weight: 600; }
+.hoy-como-estas-salud:not(#n) { display: grid; gap: var(--esp-8); }
+.hoy-como-estas-frase:not(#n) { margin: 0; font-size: var(--letra-14); color: var(--texto-2); text-wrap: pretty; }
+.hoy-como-estas-frase[data-nivel="regular"]:not(#n) { color: var(--texto); }
+
+/* (29) Unidades pequenas, cifras de marcador */
+.sld-cifra:not(#n) { font-stretch: 78%; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sld-cifra .u:not(#n), .sld-luna .u:not(#n), .sld-graf .u:not(#n) { font-size: .62em; font-weight: 500; color: var(--texto-2); letter-spacing: 0; }
+
+/* (8, 34, 46) La grafica por semanas o meses */
+.sld-graficas:not(#n) { display: grid; gap: var(--esp-20); }
+.sld-graf:not(#n) { display: grid; gap: var(--esp-6); min-width: 0; }
+.sld-graf-cab:not(#n) { display: flex; justify-content: space-between; align-items: baseline; gap: var(--esp-8); flex-wrap: wrap; }
+.sld-graf-t:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); font-weight: 600; }
+.sld-graf-lectura:not(#n) { min-height: 1.4em; text-align: right; }
+.sld-graf-lectura b:not(#n) { font-stretch: 78%; font-size: var(--letra-18); font-variant-numeric: tabular-nums; }
+.sld-graf-lienzo:not(#n) { position: relative; }
+.sld-graf-lienzo svg:not(#n) { display: block; width: 100%; height: 6.75rem; overflow: visible; }
+.sld-barra:not(#n) { fill: color-mix(in srgb, var(--sc) 62%, transparent); transition: fill var(--mov-breve) var(--curva-salida, ease); }
+.sld-barra[data-sel]:not(#n) { fill: var(--sc); }
+.sld-graf-botones:not(#n) { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.sld-graf-b:not(#n) { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 2.75rem; border-radius: var(--r-6); cursor: pointer; }
+.sld-graf-b:disabled:not(#n) { cursor: default; }
+.sld-graf-b:focus-visible:not(#n) { outline: 2px solid var(--foco); outline-offset: -2px; }
+.sld-graf-ejes:not(#n) { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); text-align: center; white-space: nowrap; overflow: hidden; }
+.sld-graf-tabla:not(#n) { justify-self: start; }
+.sld-modo:not(#n) { justify-self: start; }
+
+/* (21-27) La hoja «Salud del iPhone» */
+.sld-cab:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-12); }
+.sld-cab-txt:not(#n) { display: grid; gap: var(--esp-4); min-width: 0; }
+.sld-cab-corazon:not(#n) { width: 2.75rem; height: 2.75rem; flex: none; border-radius: var(--r-14); display: grid; place-items: center; color: var(--salud-pulso); background: color-mix(in srgb, var(--salud-pulso) 12%, var(--hoja)); }
+.sld-cab-corazon .sld-ico:not(#n) { width: 1.625rem; height: 1.625rem; }
+.sld-estado:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); font-size: var(--letra-14); font-weight: 600; color: var(--texto); }
+.sld-estado:not(#n)::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--texto-3); flex: none; }
+.sld-estado[data-on]:not(#n)::before { background: var(--ok-solido); outline: 3px solid color-mix(in srgb, var(--ok-solido) 22%, transparent); }
+.sld-estado[data-pausa]:not(#n)::before { background: var(--aviso-solido); }
+.sld-filas:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
+.sld-fila:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(4.5rem, 34%); align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-2); border-bottom: var(--filo-fino) solid var(--linea); }
+.sld-fila:last-child:not(#n) { border-bottom: 0; }
+.sld-fila-ico:not(#n) { width: 2.125rem; height: 2.125rem; border-radius: var(--r-10); display: grid; place-items: center; background: color-mix(in srgb, var(--sc) 12%, transparent); }
+.sld-fila-ico .sld-ico:not(#n) { width: 1.25rem; height: 1.25rem; }
+.sld-fila-txt:not(#n) { display: grid; gap: var(--esp-2); min-width: 0; }
+.sld-fila-nombre:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.sld-fila-txt b:not(#n) { font-weight: 600; }
+.sld-fila-txt .sld-cifra:not(#n) { font-size: var(--letra-18); }
+.sld-fila[data-falta] .sld-fila-txt b:not(#n) { color: var(--texto-2); }
+.sld-origen:not(#n) { font-size: var(--letra-12); color: var(--texto-3); overflow-wrap: anywhere; }
+.sld-mandar-anillo:not(#n) { width: 1.125rem; height: 1.125rem; flex: none; }
+.sld-mandar-anillo circle:not(#n) { fill: none; stroke: currentColor; stroke-width: 2.4; }
+.sld-mandar-anillo .sld-mandar-pista:not(#n) { opacity: .25; }
+.sld-mandar-anillo .sld-mandar-gira:not(#n) { stroke-dasharray: 57; stroke-dashoffset: 57; transform: rotate(-90deg); transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) { .sld-mandar[data-ocupado] .sld-mandar-gira:not(#n) { animation: sld-llena 2.4s var(--curva-salida, ease-out) forwards; } }
+@keyframes sld-llena { to { stroke-dashoffset: 6; } }
+.sld-ve:not(#n) { margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); font-size: var(--letra-14); color: var(--texto-2); text-wrap: pretty; }
+.sld-vacio:not(#n) { display: grid; justify-items: center; text-align: center; gap: var(--esp-6); padding: var(--esp-8) var(--esp-4); }
+.sld-vacio-img:not(#n) { width: 100%; max-width: 13.75rem; height: auto; }
+.sld-info:not(#n) { appearance: none; border: 0; background: none; padding: 0; margin: 0; color: var(--texto-3); cursor: pointer; border-radius: 50%; min-width: 1.75rem; min-height: 1.75rem; display: inline-grid; place-items: center; }
+.sld-info svg:not(#n) { width: var(--ico-16); height: var(--ico-16); }
+.sld-info:focus-visible:not(#n) { outline: 2px solid var(--foco); }
+.sld-fila .sld-explica:not(#n) { grid-column: 1 / -1; }
+.sld-explica:not(#n) { margin: 0; font-size: var(--letra-14); color: var(--texto-2); padding: var(--esp-8) var(--esp-10); border-left: var(--filo-marca) solid var(--sc, var(--dato)); background: color-mix(in srgb, var(--sc, var(--dato)) 6%, transparent); border-radius: 0 var(--r-6) var(--r-6) 0; text-wrap: pretty; }
+
+/* (25) La primera vez, los dias llegando uno a uno (una sola vez) */
+@media (prefers-reduced-motion: no-preference) {
+  .sld-recien .sld-mini .sld-linea:not(#n) { stroke-dasharray: 220; stroke-dashoffset: 220; animation: sld-dibuja 1.1s var(--curva-salida, ease-out) forwards; }
+  .sld-recien .sld-fila:nth-child(2) .sld-linea:not(#n) { animation-delay: .12s; }
+  .sld-recien .sld-fila:nth-child(3) .sld-linea:not(#n) { animation-delay: .24s; }
+  .sld-recien .sld-fila:nth-child(4) .sld-linea:not(#n) { animation-delay: .36s; }
+}
+@keyframes sld-dibuja { to { stroke-dashoffset: 0; } }
+
+/* (39) «Apuntado en Salud»: el check que se dibuja y el corazon al lado */
+.resumen-salud-hecho:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.resumen-salud-hecho .sld-ico:not(#n) { color: var(--salud-pulso); }
+@media (prefers-reduced-motion: no-preference) {
+  .resumen-salud-hecho[data-recien] > svg:first-child path:not(#n) { stroke-dasharray: 30; stroke-dashoffset: 30; animation: sld-dibuja .5s var(--curva-salida, ease-out) forwards; }
+}
+
+/* (32) El dial de pasos, al cerrarse por primera vez en el dia, con un destello (una vez) */
+@media (prefers-reduced-motion: no-preference) {
+  .dial[data-destello] .dial-esfera:not(#n)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: var(--filo-fuerte) solid var(--salud-pasos); pointer-events: none; animation: sld-destello 1.2s var(--curva-salida, ease-out) forwards; }
+}
+@keyframes sld-destello { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.32); opacity: 0; } }
+
+/* (41) El check-in: «Desde Salud» con su minigrafica */
+.sld-chip:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); font-size: var(--letra-12); background: color-mix(in srgb, var(--salud-pulso) 9%, transparent); color: var(--texto-2); }
+.sld-chip .sld-ico:not(#n) { color: var(--salud-pulso); width: .95em; height: .95em; }
+.sld-checkin:not(#n) { display: flex; align-items: center; gap: var(--esp-8); flex-wrap: wrap; }
+.sld-checkin-mini:not(#n) { width: 5.25rem; flex: none; }
+.sld-checkin-mini .sld-mini:not(#n) { height: 1.5rem; }
+
+/* (42) «Desde su iPhone»: cuatro tarjetas con la media, la flecha y la minigrafica (flechas en gris) */
+.sld-tarjetas:not(#n) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); margin: 0; }
+.sld-tarjeta:not(#n) { margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); box-shadow: var(--anillo-suave); display: grid; gap: var(--esp-4); min-width: 0; }
+.sld-tarjeta dt:not(#n) { display: flex; align-items: center; gap: var(--esp-6); font-size: var(--letra-12); color: var(--texto-2); }
+.sld-tarjeta dd:not(#n) { margin: 0; display: flex; align-items: baseline; gap: var(--esp-6); flex-wrap: wrap; }
+.sld-tarjeta .sld-cifra:not(#n) { font-size: var(--letra-22); }
+.sld-flecha:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-2); font-size: var(--letra-12); color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.sld-flecha .sld-flecha-ico:not(#n) { width: var(--ico-12); height: var(--ico-12); }
+
+/* (44) El informe para el medico */
+.inf-salud:not(#n) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); }
+.inf-salud .sld-tarjeta:not(#n) { background: transparent; }
+@media print {
+  .sld-graf-tabla:not(#n), .sld-graf-botones:not(#n), .sld-info:not(#n) { display: none !important; }
+  .sld-tarjeta:not(#n) { break-inside: avoid; }
+  .sld-mini .sld-linea:not(#n), .sld-graf .sld-linea:not(#n) { stroke: #333; }
+  .sld-banda:not(#n) { fill: #eee; }
+}
+
+/* (47) 360 px y letra muy grande: las filas pasan a dos lineas sin cortar */
+@media (max-width: 380px) {
+  .sld-fila:not(#n) { grid-template-columns: auto minmax(0, 1fr); }
+  .sld-fila .sld-mini:not(#n) { grid-column: 1 / -1; }
+  .sld-lunas:not(#n) { gap: var(--esp-4); }
+}
+:root[data-letra="muy-grande"] .sld-tarjetas:not(#n), :root[data-letra="muy-grande"] .inf-salud:not(#n) { grid-template-columns: minmax(0, 1fr); }
+:root[data-letra="muy-grande"] .sld-fila:not(#n) { grid-template-columns: auto minmax(0, 1fr); }
+:root[data-letra="muy-grande"] .sld-fila .sld-mini:not(#n) { grid-column: 1 / -1; }
+
+/* Alto contraste: bandas y huecos mas marcados */
+:root[data-contraste="alto"] .sld-banda:not(#n) { fill: color-mix(in srgb, var(--sc, var(--dato)) 26%, transparent); }
+:root[data-contraste="alto"] .sld-hueco:not(#n) { opacity: 1; }
+
+/* (8, 35) Su Salud en Progreso: cada dato una fila que se toca; la grafica crece desde ella (solo el dibujo, el texto no) */
+.sld-pfilas:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; }
+.sld-fila-prog:not(#n) { list-style: none; border-bottom: var(--filo-fino) solid var(--linea); }
+.sld-fila-prog:last-child:not(#n) { border-bottom: 0; }
+.sld-pfila:not(#n) { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(4.5rem, 30%) auto; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-2); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--r-10); }
+.sld-pfila:focus-visible:not(#n) { outline: 2px solid var(--foco); outline-offset: 2px; }
+.sld-pfila-ico:not(#n) { width: 2.125rem; height: 2.125rem; border-radius: var(--r-10); display: grid; place-items: center; background: color-mix(in srgb, var(--sc) 12%, transparent); }
+.sld-pfila-ico .sld-ico:not(#n) { width: 1.25rem; height: 1.25rem; }
+.sld-pfila-txt:not(#n) { display: grid; gap: var(--esp-2); min-width: 0; }
+.sld-pfila-txt b:not(#n) { font-weight: 600; }
+.sld-pfila-txt .sld-cifra:not(#n) { font-size: var(--letra-18); }
+.sld-pfila-flecha:not(#n) { width: var(--ico-18); height: var(--ico-18); color: var(--texto-3); }
+.sld-crece:not(#n) { padding: 0 var(--esp-2) var(--esp-12); }
+@media (prefers-reduced-motion: no-preference) {
+  .sld-crece .sld-graf-lienzo svg:not(#n) { transform-origin: 50% 100%; animation: sld-crece .42s var(--curva-salida, ease-out) both; }
+}
+@keyframes sld-crece { from { transform: scaleY(.15); } to { transform: none; } }
+@media (max-width: 380px) { .sld-pfila:not(#n) { grid-template-columns: auto minmax(0, 1fr) auto; } .sld-pfila .sld-mini:not(#n) { grid-column: 1 / -1; grid-row: 2; } }
+:root[data-letra="muy-grande"] .sld-pfila:not(#n) { grid-template-columns: auto minmax(0, 1fr) auto; }
+:root[data-letra="muy-grande"] .sld-pfila .sld-mini:not(#n) { grid-column: 1 / -1; grid-row: 2; }
+
+/* (36) El mes, con un puntito por dia y dato */
+.sld-cal:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-4); }
+.sld-cal-cab:not(#n) { text-align: center; font-size: var(--letra-11); color: var(--texto-3); }
+.sld-cal-dia:not(#n) { display: grid; justify-items: center; gap: var(--esp-2); padding: var(--esp-4) 0; border-radius: var(--r-6); font-size: var(--letra-12); color: var(--texto-2); min-height: 2.25rem; }
+.sld-cal-dia[data-hoy]:not(#n) { background: var(--hoja-2); color: var(--texto); font-weight: 600; box-shadow: var(--anillo); }
+.sld-cal-dia[data-futuro]:not(#n) { opacity: .45; }
+.sld-cal-ley:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-12); margin: 0; }
+.sld-cal-ley span:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.sld-cal-ley i:not(#n) { width: .375rem; height: .375rem; border-radius: 50%; background: var(--sc); }
+.sld-puntos:not(#n) { display: inline-flex; gap: var(--esp-2); min-height: .3rem; }
+.sld-puntos i:not(#n) { width: .3rem; height: .3rem; border-radius: 50%; background: var(--sc); }

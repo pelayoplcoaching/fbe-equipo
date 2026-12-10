@@ -307,9 +307,12 @@ export function App({ backend, api, cola }) {
   useEffect(() => {
     if (!atletaId || backend.modo === 'demo' || !esApp()) return undefined;
     const mandar = () => { if (document.visibilityState === 'visible') import('./salud-nativa.js').then((m) => m.sincronizarSiToca(api, atletaId)).catch(() => {}); };
+    // (salud 11) y el peso que apunta, también en Salud
+    const peso = (e) => { if (e.detail?.atletaId === atletaId) import('./salud-nativa.js').then((m) => m.pesoASalud(atletaId, e.detail.fecha, e.detail.kg)).catch(() => {}); };
     mandar();
     document.addEventListener('visibilitychange', mandar);
-    return () => document.removeEventListener('visibilitychange', mandar);
+    addEventListener('fbe-peso', peso);
+    return () => { document.removeEventListener('visibilitychange', mandar); removeEventListener('fbe-peso', peso); };
   }, [atletaId]);
 
   const ctx = {

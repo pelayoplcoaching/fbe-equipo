@@ -7673,6 +7673,16 @@ if (parte('el aviso del App Store (preparado)')) try {
   console.log('  ✗ el aviso del App Store:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (10/12/2026, Salud 1) la Salud del iPhone: Cómo llegas hoy con sus medidores, la pantalla de Salud, la Salud en Progreso,
+// en el check-in, en el informe para el médico y en la ficha del coach
+if (parte('la Salud del iPhone (Salud 1)')) try {
+  const { probarSalud1 } = await import('./e2e-salud1.mjs');
+  await probarSalud1({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la Salud del iPhone:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

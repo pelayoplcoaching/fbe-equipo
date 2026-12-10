@@ -4,6 +4,8 @@
 import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, useSinCoach } from '../comunes.jsx';
 import { FEEDBACK, MOTIVA, OCULTABLES, limpiarOcultar, patronCiclo, informeSalud } from '../../logica/respeto.js';
+import { DATOS_SALUD, mediasInforme, porSemanas } from '../../logica/salud-vista.js';
+import { TarjetaSalud } from '../salud-graficas.jsx';
 import { leerAjustes, guardarAjustes } from '../ajustes.js';
 import { hoyISO, sumarDias, fmtCorta, lunesDe } from '../../logica/fechas.js';
 import { NOMBRE_ZONA } from '../../logica/calculos.js';
@@ -126,6 +128,26 @@ export function PatronCiclo({ entrenos, salud }) {
 }
 
 // ---------- Su informe para el médico o el fisio ----------
+// (salud 17 y 44) De Salud del iPhone: la media de cada dato en esas semanas, con los días que han llegado, y su
+// minigráfica por semanas. En la hoja impresa sale igual (salud.css, @media print).
+function InformeSalud({ dias = [], desde, hasta }) {
+  const m = mediasInforme(dias, desde, hasta);
+  const ks = DATOS_SALUD.filter((d) => m[d.k]);
+  if (!ks.length) return null;
+  const semanas = Math.max(1, Math.round((Date.parse(`${hasta}T12:00:00Z`) - Date.parse(`${desde}T12:00:00Z`)) / (7 * 864e5)) + 1);
+  return (
+    <section class="pila-s" aria-label="Desde Salud del iPhone">
+      <h4 class="peq">Desde Salud del iPhone</h4>
+      <dl class="inf-salud">
+        {ks.map((d) => (
+          <TarjetaSalud key={d.k} k={d.k} v={m[d.k].media} serie={porSemanas(dias, d.k, hasta, semanas)}
+            nota={<span class="mini terciario">de media · {m[d.k].dias} {m[d.k].dias === 1 ? 'día' : 'días'}</span>} />
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export function BotonInforme({ salud }) {
   const [abierto, setAbierto] = useState(false);
   return (
@@ -166,7 +188,9 @@ function HojaInforme({ salud, alCerrar }) {
             <thead><tr><th>Semana</th><th>Sesiones</th><th>Minutos</th><th>Esfuerzo (RPE)</th>{salud && <th>Molestias</th>}</tr></thead>
             <tbody>{r.semanas.map((s) => <tr key={s.lunes}><td>{fmtCorta(s.lunes)}</td><td>{s.sesiones}</td><td>{s.minutos || '—'}</td><td>{s.rpe != null ? String(s.rpe).replace('.', ',') : '—'}</td>{salud && <td>{s.molestias.length ? s.molestias.map((m) => `${nombreZona(m.zona)} (${['', 'leve', 'moderada', 'grave'][m.intensidad] || m.intensidad})`).join(', ') : '—'}</td>}</tr>)}</tbody>
           </table>
-          <p class="mini secundario">Datos que ha apuntado el atleta en la app. No es un informe clínico.</p>
+          {/* (salud 17 y 44) lo de Salud del iPhone de esas semanas: medias y su gráfica por semanas */}
+          {salud && <InformeSalud dias={sueno} desde={r.desde} hasta={r.hasta} />}
+          <p class="mini secundario">Datos que ha apuntado el atleta en la app{sueno.length ? ' y que llegan de Salud del iPhone' : ''}. No es un informe clínico.</p>
         </article>
         <p class="peq secundario">Se genera en tu móvil y no se manda a nadie: guárdalo en PDF o imprímelo para llevarlo a consulta.</p>
         <button type="button" class="btn btn-primario" onClick={imprimir}><Icono n="descargar" /> Guardar en PDF o imprimir</button>
