@@ -15,7 +15,8 @@ import { num } from '../logica/calculos.js';
 import { HojaRellenar } from './RellenarSemana.jsx';
 import { perezoso } from './perezoso.jsx';
 import { hayPeticionDeRellenar } from './pedir-rellenar.js';
-import { leerPreferencia } from './preferencias.js';
+import { leerPreferencia, guardarPreferencia } from './preferencias.js';
+import { macrosDia } from '../logica/diseno.js';
 import { tardeDeTaper } from '../logica/compra.js';
 import { Ilustracion, iluDeToma } from './Ilustraciones.jsx';
 import { deslizarHecho } from './deslizar.js';
@@ -300,15 +301,33 @@ function BarraPorTomas({ barra, escala, texto, tramos }) {
 function TotalesDia({ entradas, plan, porToma = null }) {
   const t = totalesDia(entradas);
   const obj = objetivoDelDia(plan, true);
+  // (10/12/2026, belleza) los totales del día, plegados en una línea (lo que lleva el menú frente a su plan); al tocarla, la
+  // barra y los medidores de siempre. Se recuerda cómo lo dejó, en este navegador
+  const [abierto, setAbierto] = useState(() => leerPreferencia('fbe-menu-totales', 0) === 1);
   if (!t.total) return null;
   if (!t.conDatos) return <p class="mini terciario">Sin kcal apuntadas en las comidas de este día.</p>;
   if (!obj) return <p class="peq secundario num">En el menú: {textoMacros(t)}</p>;
+  const m = macrosDia(t, obj);
+  const alternar = () => { const v = !abierto; setAbierto(v); guardarPreferencia('fbe-menu-totales', v ? 1 : 0); };
   return (
     <div class="pila-xs totales-menu">
-      {/* v0.50: el mismo día que en Hoy: la barra de kcal y los anillos de macros */}
-      <MacrosDia reg={t} obj={obj} titulo="En el menú de este día" gira
-        envolver={porToma && porToma.length > 1 ? (barra, m) => <BarraPorTomas barra={barra} tramos={porToma} {...m} /> : null} />
-      {plan?.kcal_descanso != null && <span class="mini terciario">Objetivo de día de entreno; los de descanso, {fmtKcal(plan.kcal_descanso)} kcal.</span>}
+      {m && (
+        <button type="button" class="totales-linea" data-totales-ver="" aria-expanded={abierto ? 'true' : 'false'} aria-controls={abierto ? 'totales-dia' : undefined} onClick={alternar}>
+          <span class="totales-textos">
+            <span class="totales-kcal num"><b>{fmtKcal(m.kcal.valor)}</b> de {fmtKcal(m.kcal.objetivo)} kcal</span>
+            <span class="totales-macros mini num">{m.macros.map((x) => `${x.nombre[0]} ${x.valor == null ? '—' : Math.round(x.valor)}`).join(' · ')}</span>
+          </span>
+          <Icono n={abierto ? 'arriba' : 'abajo'} />
+        </button>
+      )}
+      {(abierto || !m) && (
+        <div id="totales-dia" class="pila-xs">
+          {/* v0.50: el mismo día que en Hoy: la barra de kcal y los anillos de macros */}
+          <MacrosDia reg={t} obj={obj} titulo="En el menú de este día" gira
+            envolver={porToma && porToma.length > 1 ? (barra, m) => <BarraPorTomas barra={barra} tramos={porToma} {...m} /> : null} />
+          {plan?.kcal_descanso != null && <span class="mini terciario">Objetivo de día de entreno; los de descanso, {fmtKcal(plan.kcal_descanso)} kcal.</span>}
+        </div>
+      )}
       {t.conDatos < t.total && <span class="mini terciario">{t.total - t.conDatos === 1 ? 'Una comida' : `${t.total - t.conDatos} comidas`} sin kcal no cuentan.</span>}
     </div>
   );
@@ -593,7 +612,7 @@ function HojaEntrada({ e, recetario, esCoach, plan = null, alCerrar, alCambiar, 
       {/* (079) su foto, la pauta de comer fuera y hacerle la foto a lo que ya estaba apuntado */}
       {e.con_foto && <FotoDeEntrada e={e} />}
       {e.con_foto && esCoach && atletaId && <ContestarPlato e={e} atletaId={atletaId} />}
-      {e.fuera && !esCoach && <PautaFuera toma={e.toma} plan={plan} tomas={recetario.tomas} />}
+      {e.fuera && !esCoach && <PautaFuera toma={e.toma} plan={plan} tomas={recetario.tomas} texto={e.texto} />}
       {e.fuera && esCoach && <p class="peq"><span class="chip chip-fuera"><Icono n="ubicacion" /> Fuera</span> Esta comida la hizo fuera de casa.</p>}
       {alFoto && <button class="btn" disabled={ocupado} onClick={alFoto}><Icono n="camara" /> {e.con_foto ? 'Cambiar la foto' : 'Hacerle la foto al plato'}</button>}
       {e.con_foto && <button class="btn plano" disabled={ocupado} onClick={() => hacer(() => api.quitarFotoPlato(e.id), 'Foto quitada')}><Icono n="basura" /> Quitar la foto</button>}

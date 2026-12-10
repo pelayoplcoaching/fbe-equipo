@@ -5018,6 +5018,15 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return null;
       }
+      // (129) los recordatorios de nutricion que enciende cada atleta: la base los tiene, y el de pesarse solo se ofrece a quien
+      // contesto que no tiene antecedente de TCA (y sin el SCOFF positivo), como en la migracion
+      if (nombre === 'nutricion_avisos_129') return true;
+      if (nombre === 'nutricion_aviso_peso') {
+        const quien = args?.p_atleta || miAtletaId();
+        if (!quien || !(esCoach() || quien === miAtletaId())) return false;
+        const c = tabla('cuestionarios').find((x) => x.atleta_id === quien);
+        return !!c && c.tca === false && Object.values(c.nutricion_salud?.scoff || {}).filter((v) => v === true).length < 2;
+      }
       // (115, 116, 117 y 128) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
       if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
       if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo|cardio)$/.test(nombre)) {

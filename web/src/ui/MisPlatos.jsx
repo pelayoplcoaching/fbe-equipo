@@ -72,7 +72,7 @@ export function HojaPlatos({ atletaId, platos = [], esCoach = false, alCerrar, a
               </li>
             ))}
           </ul></div>
-        ) : <div class="panel"><Vacio icono="receta" titulo="Aún no hay ninguno">Guarda el primero: ponle nombre y, si las sabes, sus cifras.</Vacio></div>}
+        ) : <div class="panel"><Vacio icono="receta" imagen="vacio-platos" titulo="Aún no hay ninguno">Guarda el primero: ponle nombre y, si las sabes, sus cifras.</Vacio></div>}
         {platos.length < MAX_PLATOS
           ? <button type="button" class="btn btn-primario" data-plato-nuevo="" onClick={() => setAbierto('nuevo')}><Icono n="mas" /> Nuevo plato</button>
           : <p class="mini terciario">Has llegado a los {MAX_PLATOS} platos: quita alguno que ya no uses para guardar otro.</p>}

@@ -1,0 +1,71 @@
+// (10/12/2026, nutrición, tanda 6, mejora 13) Los alimentos básicos, sin envase, del buscador de «Apuntar la nutrición»:
+// la lista (generada de la tabla de la USDA por scripts/alimentos-usda.py), la búsqueda y la forma de producto.
+import { readFileSync } from 'node:fs';
+import * as B from '../web/src/logica/alimentos-basicos.js';
+import { ALIMENTOS_BASICOS as L, GRUPOS_BASICOS as G, FUENTE_BASICOS as F } from '../web/src/datos/alimentos-basicos.js';
+import { macrosDeCantidad, cantidadInicial, textoPor100, conReciente, recientesValidos } from '../web/src/logica/alimentos.js';
+
+let bien = 0, mal = 0;
+const check = (c, t) => { if (c) { bien++; console.log(`  ✓ ${t}`); } else { mal++; console.log(`  ✗ ${t}`); } };
+const lee = (r) => readFileSync(new URL(`../${r}`, import.meta.url), 'utf8');
+
+console.log('La lista');
+{
+  const grupos = G.map((g) => g[0]);
+  const malas = L.filter((f) => !B.filaBasicaValida(f, grupos));
+  check(L.length >= 120 && L.length <= 200 && malas.length === 0, `${L.length} alimentos, cada uno con su id de la USDA, su grupo, su nombre y sus cifras por 100 g en orden${malas.length ? `: ${malas.slice(0, 3).map((f) => f?.[2]).join(', ')}` : ''}`);
+  check(new Set(L.map((f) => f[0])).size === L.length && new Set(L.map((f) => B.limpioBasico(f[2]))).size === L.length, 'sin alimentos ni nombres repetidos');
+  check(grupos.length === 10 && grupos.every((g) => L.some((f) => f[1] === g)) && G.every((g) => g[1].length > 3), `diez grupos, todos con algo (${G.map((g) => `${g[1]} ${L.filter((f) => f[1] === g[0]).length}`).join(' · ')})`);
+  check(F.nombre === 'USDA FoodData Central' && /^https:\/\/fdc\.nal\.usda\.gov\//.test(F.url) && /GENERADO por scripts\/alimentos-usda\.py/.test(lee('web/src/datos/alimentos-basicos.js')), 'la fuente va dicha (USDA FoodData Central) y el archivo es generado, no escrito a mano');
+  // la selección y la lista dicen lo mismo: los mismos id, en el mismo orden, con el mismo nombre y la misma ración
+  const tsv = lee('scripts/alimentos-usda.tsv').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t'));
+  check(tsv.length === L.length && tsv.every((c, i) => Number(c[0]) === L[i][0] && c[1] === L[i][1] && c[2].trim() === L[i][2] && (c[4] ? Number(c[4]) === L[i][8] && c[5].trim() === L[i][9] : L[i][8] === null && L[i][9] === null)),
+    'la lista sale de la selección (scripts/alimentos-usda.tsv): mismos alimentos, nombres y raciones');
+  const guion = lee('scripts/alimentos-usda.py');
+  check(/no es una racion que de la USDA/.test(guion) && /le falta algun valor en la USDA/.test(guion) && !/kcal\s*=\s*\d/.test(guion), 'el guion que la genera no lleva cifras: las lee de la tabla y se para si una ración no es de la USDA');
+  // sin marcas ni nombres propios en lo que se ve
+  check(!L.some((f) => /ralston|kellogg|nestle|danone|hacendado|bimbo/i.test(f[2])), 'los nombres, sin marcas');
+}
+
+console.log('La forma de producto');
+{
+  const fila = L.find((f) => f[2] === 'Plátano');
+  const p = B.productoBasico(fila);
+  check(!!p && p.codigo === `usda:${fila[0]}` && p.basico === true && p.unidad === 'g' && p.nombre === 'Plátano' && p.por100.kcal === fila[3] && p.por100.proteina_g === fila[4] && p.por100.carbos_g === fila[5] && p.por100.grasa_g === fila[6] && p.imagen === null,
+    'una fila pasa a tener la forma de un producto del escáner, con sus cifras por 100 g');
+  const m = macrosDeCantidad(p, p.racion_g);
+  check(p.racion_g === fila[8] && cantidadInicial(p) === fila[8] && m.kcal === Math.round(fila[3] * fila[8] / 100) && B.textoRacionBasico(p) === `${fila[9]} (${fila[8]} g)` && /^Por 100 g: \d+ kcal · P /.test(textoPor100(p)),
+    `con su ración de la USDA («${B.textoRacionBasico(p)}»: ${m.kcal} kcal), y la hoja le propone esa cantidad`);
+  const sin = B.productoBasico(L.find((f) => f[8] === null));
+  check(sin.racion_g === null && cantidadInicial(sin) === 100 && B.textoRacionBasico(sin) === '', 'el que no tiene ración empieza en 100 g');
+  check(B.esBasico(p) && !B.esBasico({ codigo: '2000000000039', por100: {} }) && B.urlBasico(p) === `https://fdc.nal.usda.gov/food-details/${fila[0]}/nutrients` && B.urlBasico({ codigo: '84' }) === null, 'se distingue de un producto envasado, y enlaza a su ficha en la USDA');
+  const rec = recientesValidos(JSON.parse(JSON.stringify(conReciente([], p, 150))));
+  check(rec.length === 1 && rec[0].ultima_g === 150 && B.esBasico(rec[0]) && B.urlBasico(rec[0]) === B.urlBasico(p), 'queda entre los últimos sumados, con su última cantidad, y sigue siendo un básico al volver a abrir la app');
+  check(B.productoBasico(null) === null && B.productoBasico([1, 'x']) === null && B.productoBasico(['x', 'frutas', '', 1, 1, 1, 1, 1]) === null, 'una fila rota no da producto');
+}
+
+console.log('La búsqueda');
+{
+  const n = (t, max) => B.buscarBasicos(L, t, max).map((p) => p.nombre);
+  check(n('').length === 0 && n('a').length === 0 && n('   ').length === 0 && B.buscarBasicos(null, 'arroz').length === 0, 'con menos de dos letras (o sin lista), nada');
+  check(n('platano')[0] === 'Plátano' && n('PLÁTANO')[0] === 'Plátano' && n('banana')[0] === 'Plátano', 'sin tildes ni mayúsculas, y por sus otros nombres («banana»)');
+  const arroz = n('arroz');
+  check(arroz.length >= 4 && arroz.every((x) => /^Arroz/.test(x)) && arroz[0] === 'Arroz blanco cocido', `«arroz»: primero los que empiezan así, en el orden de la lista (${arroz.join(', ')})`);
+  const pollo = n('pollo');
+  check(pollo.length >= 4 && pollo.every((x) => /pollo/i.test(x)), `«pollo» saca la pechuga y el muslo (${pollo.join(', ')})`);
+  check(n('pechuga plancha').join() === 'Pechuga de pollo a la plancha' && n('arroz integral cocido').join() === 'Arroz integral cocido', 'varias palabras: tienen que estar todas');
+  check(n('yog').length === 4 && n('yogur griego').length === 2, 'por el principio de una palabra («yog»)');
+  check(n('xyzzy').length === 0 && n('arroz', 2).length === 2 && B.buscarBasicos(L, 'a', 5).length === 0 && n('de').length <= B.MAX_BASICOS, 'lo que no está no sale, y como mucho los que se piden');
+  check(B.limpioBasico('  Jamón  COCIDO (10 %) ') === 'jamon cocido 10 %' && B.limpioBasico(null) === '', 'el texto se limpia igual en la lista y en lo escrito');
+}
+
+console.log('En la pantalla');
+{
+  const ui = lee('web/src/ui/atleta/Productos.jsx'), hoja = lee('web/src/ui/atleta/NutricionHojas.jsx');
+  check(/import\('\.\.\/\.\.\/datos\/alimentos-basicos\.js'\)/.test(ui) && !/from '\.\.\/\.\.\/datos\/alimentos-basicos\.js'/.test(ui), 'la lista se pide al abrir el buscador (no viaja al abrir la app)');
+  check(/data-basicos=""/.test(ui) && /Alimentos básicos/.test(ui) && /data-basico-fuente=""/.test(ui) && /USDA FoodData Central/.test(ui) && /urlBasico\(producto\)/.test(ui), 'los básicos salen en su sección al escribir, y su ficha dice de dónde son los valores');
+  check(/data-sumar-alimento=""/.test(hoja) && /Buscar un alimento/.test(hoja) && /inicio=\{producto === 'buscar' \? 'buscar' : 'inicio'\}/.test(hoja) && /Sumar un producto \(código de barras\)/.test(hoja), 'en «Apuntar la nutrición», «Buscar un alimento» junto al escáner');
+}
+
+console.log(`\n${bien} correctas, ${mal} fallidas`);
+process.exit(mal ? 1 : 0);

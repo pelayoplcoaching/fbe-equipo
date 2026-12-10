@@ -102,6 +102,17 @@ export async function probarPlatos({ navegador, check, base = 'http://localhost:
     await p.waitForTimeout(700); // la hoja aun esta entrando
     await axeEn(p, '[role=dialog]', errores, 'como fuera');
     await foto('platos-3-fuera');
+    // (10/12/2026, suelta 11) por tipo de sitio: los cinco, y al elegir uno la misma pauta dicha con lo que hay en su carta
+    const sitios = d.locator('.plato-sitios button');
+    const nSitios = await sitios.count();
+    await d.locator('.plato-sitios').getByRole('button', { name: 'Italiano', exact: true }).click();
+    await d.locator('.pauta-fuera', { hasText: 'En un italiano, sin salirte del plan' }).waitFor({ timeout: 8000 });
+    const pautaIt = await d.locator('.pauta-fuera').textContent();
+    const sitiosMal = await d.evaluate((el) => { const r = el.getBoundingClientRect(); return [...el.querySelectorAll('.plato-sitios button')].filter((x) => { const b = x.getBoundingClientRect(); return b.height < 43.5 || b.right > r.right + 0.5 || b.left < r.left - 0.5; }).length; });
+    check(nSitios === 5 && await d.locator('.pauta-fuera-lista li').count() === 5 && /La pasta y la pizza ya son el hidrato/.test(pautaIt) && /Busca unos \d+ g\./.test(pautaIt) && /una comida no cambia la semana/.test(pautaIt) && sitiosMal === 0,
+      'comer fuera, por tipo de sitio: cinco para elegir y, en un italiano, la pauta con lo que hay en su carta (sus gramos y el mismo cierre)');
+    await axeEn(p, '[role=dialog]', errores, 'como fuera, en un italiano');
+    await foto('platos-3b-fuera-italiano');
     await d.locator('input.entrada').fill('Cena con amigos');
     await d.getByRole('button', { name: 'Apuntarla como hecha' }).click();
     await d.waitFor({ state: 'hidden', timeout: 8000 });

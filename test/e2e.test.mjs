@@ -786,6 +786,25 @@ if (parte(PRINCIPAL)) try {
   // (el campo se repinta tras el cambio, en su efecto: se espera a que lo muestre)
   await p.waitForFunction((v) => (document.querySelector('#nut-kcal')?.value || '').replace(/\D/g, '') === String(v), kcalAntes, { timeout: 4000 }).catch(() => {});
   check(Number((await hojaNut.locator('#nut-kcal').inputValue()).replace(/\D/g, '')) === kcalAntes, 'al quitarlo vuelve lo que había');
+  // (10/12/2026, v0.315) un alimento básico, sin envase, por su nombre: sus valores son los de la tabla de la USDA
+  await hojaNut.locator('[data-sumar-alimento]').click();
+  await hojaNut.locator('#prod-buscar').fill('platano');
+  const basico = hojaNut.locator('[data-basicos] .fila-producto', { hasText: 'Plátano' }).first();
+  await basico.waitFor({ timeout: 8000 });
+  check(await hojaNut.locator('[data-basicos] .fila-producto').count() >= 1 && /Por 100 g: 89 kcal/.test(await basico.textContent()), 'al escribir «platano» (sin tilde) sale entre los alimentos básicos, con sus cifras por 100 g');
+  await basico.click();
+  await hojaNut.locator('[data-basico-fuente]').waitFor();
+  const fichaBasico = (await hojaNut.textContent()).replace(/\s+/g, ' ');
+  check(fichaBasico.includes('Suma 118 g · 105 kcal') && await hojaNut.getByRole('button', { name: '1 mediano (118 g)' }).getAttribute('aria-pressed') === 'true'
+    && /USDA FoodData Central/.test(await hojaNut.locator('[data-basico-fuente]').textContent()) && /^https:\/\/fdc\.nal\.usda\.gov\/food-details\/\d+\/nutrients$/.test(await hojaNut.locator('[data-basico-fuente] a').getAttribute('href')),
+    'su ficha propone la ración de la tabla (1 mediano, 118 g: 105 kcal) y dice de dónde salen los valores');
+  await revisar('nutricion-alimento-basico');
+  await hojaNut.getByRole('button', { name: 'Sumar a lo del día' }).click();
+  await hojaNut.locator('#nut-kcal').waitFor();
+  check(Number((await hojaNut.locator('#nut-kcal').inputValue()).replace(/\D/g, '')) === kcalAntes + 105, 'y sus 105 kcal se suman a las del día');
+  await hojaNut.getByRole('button', { name: 'Quitar Plátano' }).click();
+  await p.waitForFunction((v) => (document.querySelector('#nut-kcal')?.value || '').replace(/\D/g, '') === String(v), kcalAntes, { timeout: 4000 }).catch(() => {});
+  check(Number((await hojaNut.locator('#nut-kcal').inputValue()).replace(/\D/g, '')) === kcalAntes, 'al quitarlo vuelve lo que había');
   await p.keyboard.press('Escape');
   await hojaNut.waitFor({ state: 'detached' });
 
@@ -7609,6 +7628,15 @@ if (parte('nutrición: tus platos (v0.312)')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ nutrición: tus platos:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (10/12/2026, v0.314, migración 129) nutrición, los recordatorios que enciende cada atleta: sus comidas a su hora y pesarse
+if (parte('nutrición: los recordatorios (v0.314)')) try {
+  const { probarAvisosComida } = await import('./e2e-avisos-comida.mjs');
+  await probarAvisosComida({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ nutrición: los recordatorios:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

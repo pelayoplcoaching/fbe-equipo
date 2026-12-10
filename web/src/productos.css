@@ -139,3 +139,25 @@ div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1f
 .compra-de:not(#n) { display: block; }
 .compra-pt:not(#n) { display: none; }
 @media (prefers-reduced-motion: no-preference) { .entrada-mini-casa:not(#n) { transition: opacity var(--mov-rapido); } }
+/* (10/12/2026, nutricion, suelta 10) los recordatorios de las comidas y de pesarse, en Ajustes -> Avisos: cada fila con su nombre, su hora (si esta encendido) y su interruptor; y los dias de pesarse, siete botones redondos */
+.avc-fila:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--esp-10); min-height: 56px; }
+.avc-fila:not(#n) > input[type="time"] { min-width: 6.5em; }
+.avc-dias:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-6); justify-items: center; }
+.avc-dia:not(#n) { width: 44px; max-width: 100%; height: 44px; border-radius: var(--r-pildora); border: var(--filo-fino) solid var(--borde); background: transparent; color: var(--tinta-2); font: inherit; font-weight: 600; cursor: pointer; transition: background-color var(--mov-rapido), color var(--mov-rapido), border-color var(--mov-rapido); }
+.avc-dia[aria-pressed="true"]:not(#n) { background: var(--morado); border-color: var(--morado); color: var(--sobre-morado); }
+@media (prefers-reduced-motion: reduce) { .avc-dia:not(#n) { transition: none; } }
+/* (10/12/2026, comer fuera por tipo de sitio) los cinco sitios, en filas que se parten: cada uno a su ancho, sin apretarse ni salirse de la hoja */
+.plato-sitios:not(#n) { display: flex; flex-wrap: wrap; }
+.plato-sitios:not(#n) > button { flex: 1 1 auto; min-height: 44px; white-space: nowrap; }
+/* (10/12/2026, belleza) los totales del dia del menu, plegados en una linea que se toca: las kcal frente al plan, los macros y la flecha (en un movil estrecho, los macros bajan a una segunda linea; la flecha no se mueve) */
+.totales-linea:not(#n) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--esp-6); width: 100%; min-height: 44px; padding: var(--esp-6) var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-s); background: var(--hoja-2); color: var(--tinta); text-align: left; font-family: inherit; font-weight: 500; letter-spacing: 0; }
+.totales-textos:not(#n) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--esp-8); row-gap: 0; min-width: 0; }
+.totales-kcal:not(#n) { font-size: var(--letra-14); font-weight: 500; white-space: nowrap; }
+.totales-kcal:not(#n) > b { font-weight: 700; }
+.totales-macros:not(#n) { color: var(--tinta-2); white-space: nowrap; }
+.totales-linea:not(#n) > svg { width: var(--ico-16); height: var(--ico-16); color: var(--tinta-2); }
+/* (10/12/2026, belleza) en el recetario, los filtros y las dietas en una sola fila que se desliza, con un filo entre los dos grupos */
+.rce-filtros:not(#n) { display: flex; align-items: center; gap: var(--esp-10); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--esp-2) var(--esp-2) var(--esp-4); margin: 0 calc(-1 * var(--esp-2)); }
+.rce-filtros:not(#n)::-webkit-scrollbar { display: none; }
+.rce-filtros:not(#n) > div { flex: none; overflow: visible; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; animation: none; }
+.rce-filtros:not(#n) > div + div { padding-left: var(--esp-10); border-left: var(--filo-fino) solid var(--linea); }

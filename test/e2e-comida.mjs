@@ -32,7 +32,15 @@ export async function probarComida({ navegador, check, base = 'http://localhost:
   {
     const { ctx, p, errores } = await abrir();
     await irASeccion(p, 'Comidas');
+    // (10/12/2026, belleza) los totales del día llegan plegados en una línea; al tocarla, la barra y los medidores
+    const linea = p.locator('.menu-semana [data-totales-ver]');
+    await linea.waitFor({ timeout: 20000 });
+    const plegada = await linea.evaluate((b) => { const r = b.getBoundingClientRect(), w = document.documentElement.clientWidth; return { exp: b.getAttribute('aria-expanded'), texto: b.textContent.replace(/\s+/g, ' ').trim(), alto: Math.round(r.height), cabe: r.left >= 0 && r.right <= w, barras: document.querySelectorAll('.menu-semana .kcal-barra').length }; });
+    check(plegada.exp === 'false' && /^[\d.]+ de [\d.]+ kcal ?P \d+/.test(plegada.texto) && plegada.alto >= 44 && plegada.alto <= 60 && plegada.cabe && plegada.barras === 0,
+      `los totales del día, plegados en una línea que se toca: las kcal frente al plan y los macros («${plegada.texto}», ${plegada.alto} px)`);
+    await linea.click();
     await p.locator('.menu-semana .kcal-barra').waitFor({ timeout: 20000 });
+    check(await linea.getAttribute('aria-expanded') === 'true' && await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('fbe-menu-totales')) === 1; } catch { return false; } }), 'al tocarla salen la barra y los medidores, y se recuerda abierta');
     const barra = p.locator('.menu-semana .kd-barra');
     const antes = await p.evaluate(() => { const b = document.querySelector('.menu-semana .kd-barra'), k = document.querySelector('.menu-semana .kcal-barra'), o = document.querySelector('.menu-semana .kcal-dia-obj'); const r = b?.getBoundingClientRect(), rk = k?.getBoundingClientRect(), ro = o?.getBoundingClientRect(); return { n: document.querySelectorAll('.menu-semana .kd-barra').length, exp: b?.getAttribute('aria-expanded'), nombre: b?.getAttribute('aria-label') || '', alto: r ? Math.round(r.height) : 0, barra: rk ? Math.round(rk.height) : 0, hueco: rk && ro ? Math.round(ro.top - rk.bottom) : null, cortes: document.querySelectorAll('.kd-corte').length, lista: document.querySelectorAll('.kd-tomas').length }; });
     check(antes.n === 1 && antes.exp === 'false' && /^Kcal: .+\. Ver por comidas$/.test(antes.nombre) && antes.alto >= 44 && antes.barra === 12 && antes.cortes === 0 && antes.lista === 0 && antes.hueco != null && antes.hueco >= 0 && antes.hueco <= 12,

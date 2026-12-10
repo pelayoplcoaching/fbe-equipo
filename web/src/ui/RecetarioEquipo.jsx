@@ -131,6 +131,8 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       <div class="pila-s">
         <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" maxLength={60} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
           placeholder="Buscar por nombre o ingrediente" aria-label="Buscar en el recetario" /></div>
+        {/* (10/12/2026, belleza) los filtros y las dietas, en una sola fila que se desliza */}
+        <div class="rce-filtros">
         <div class="selector-chips" role="group" aria-label="Filtrar las recetas">
           {filtros.map(([f, t]) => <button type="button" key={f} aria-pressed={elFiltro === f ? 'true' : 'false'} onClick={() => setFiltro(f)}>{f === 'favoritas' ? `${t}${favoritas.size ? ` (${favoritas.size})` : ''}` : t}</button>)}
         </div>
@@ -139,6 +141,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
             {lasDietas.map(([d, t, n]) => <button type="button" key={d} data-dieta={d} aria-pressed={dietas.includes(d) ? 'true' : 'false'} onClick={() => cambiarDieta(d)}>{t} <span class="num terciario">{n}</span></button>)}
           </div>
         )}
+        </div>
         {!esCoach && atletaId && alimentos.datos && (
           <button type="button" class="btn-texto no-como-btn" data-tus-alimentos="" onClick={() => setEditaAlimentos(true)}>
             <Icono n="receta" /> <span>{textoAlimentos(alimentos.datos) ? `Tus alimentos: ${textoAlimentos(alimentos.datos)}` : 'Tus alimentos: lo que te gusta y lo que no comes'}</span>
