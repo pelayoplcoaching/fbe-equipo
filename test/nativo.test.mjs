@@ -234,8 +234,10 @@ console.log('Subir a TestFlight (.github/workflows/ios-testflight.yml)');
   const wf = leer('.github/workflows/ios-testflight.yml'), ex = leer('nativa/exportar-testflight.plist'), pk = JSON.parse(leer('nativa/package.json'));
   check(['APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY'].every((v) => wf.includes(`secrets.${v}`)) && wf.includes('-allowProvisioningUpdates') && wf.includes('CODE_SIGN_STYLE=Automatic') && wf.includes('rm -rf "$RUNNER_TEMP/asc"'),
     'firma automática con la clave de API (de los secretos), y la clave se borra al acabar');
-  check(ex.includes('<string>app-store-connect</string>') && ex.includes('<string>upload</string>') && /^\d+\.\d+\.\d+$/.test(pk.version) && wf.includes('CURRENT_PROJECT_VERSION="${{ github.run_number }}"'),
-    'se sube directa a App Store Connect, con la versión de la tienda y un número de compilación nuevo cada vez');
+  // (10/12/2026) en dos pasos: se exporta el .ipa (Xcode lo firma para distribuir), se mira quién lo firma y se sube con altool
+  check(ex.includes('<string>app-store-connect</string>') && ex.includes('<string>export</string>') && !ex.includes('<string>upload</string>') && /^\d+\.\d+\.\d+$/.test(pk.version) && wf.includes('CURRENT_PROJECT_VERSION="${{ github.run_number }}"')
+    && wf.includes('xcrun altool --upload-app') && /Authority=\(Apple Distribution\|iPhone Distribution\)/.test(wf) && wf.includes('"$HOME/.appstoreconnect/private_keys"'),
+    'se exporta firmada para distribuir (y se comprueba), y se sube a App Store Connect con la versión de la tienda y un número de compilación nuevo cada vez');
 }
 
 console.log('Cómo va enchufado');
