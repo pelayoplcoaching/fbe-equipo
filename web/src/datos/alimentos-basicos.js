@@ -2,11 +2,12 @@
 // Los alimentos basicos, sin envase, del buscador de «Apuntar la nutricion»: sus valores por 100 g y el peso de sus
 // raciones son los de la tabla de la USDA (FoodData Central, SR Legacy, abril de 2018; de dominio publico), menos los
 // pocos que la USDA no tiene, que son de la tabla francesa (Anses. 2025. Ciqual French food composition table;
-// licencia abierta, CC BY 4.0) y llevan «ciqual» al final de su fila. El nombre en espanol y que alimento se elige es
-// lo unico nuestro. Cada fila:
+// licencia abierta, CC BY 4.0) y llevan «ciqual» al final de su fila, y dos quesos de la espanola (AESAN/BEDCA Base de
+// Datos Espanola de Composicion de Alimentos), que llevan «bedca». El nombre en espanol y que alimento se elige es lo
+// unico nuestro. Cada fila:
 //   [id en su tabla, grupo, nombre, kcal, proteina, hidratos, grasa, fibra (g por 100 g), gramos de la racion, racion, otras formas de buscarlo(, tabla)]
 export const FUENTE_BASICOS = { nombre: 'USDA FoodData Central', detalle: 'SR Legacy, abril de 2018', url: 'https://fdc.nal.usda.gov/' };
-export const FUENTES_BASICOS = { usda: FUENTE_BASICOS, ciqual: { nombre: 'Ciqual (Anses)', detalle: 'tabla de 2025', url: 'https://ciqual.anses.fr/', cita: 'Anses. 2025. Ciqual French food composition table', licencia: 'CC BY 4.0', doi: 'https://doi.org/10.5281/zenodo.17550133' } };
+export const FUENTES_BASICOS = { usda: FUENTE_BASICOS, ciqual: { nombre: 'Ciqual (Anses)', detalle: 'tabla de 2025', url: 'https://ciqual.anses.fr/', cita: 'Anses. 2025. Ciqual French food composition table', licencia: 'CC BY 4.0', doi: 'https://doi.org/10.5281/zenodo.17550133' }, bedca: { nombre: 'BEDCA (AESAN)', detalle: 'Base de Datos Española de Composición de Alimentos', url: 'https://www.bedca.net/', cita: 'AESAN/BEDCA Base de Datos Española de Composición de Alimentos v1.0 (2010)' } };
 export const GRUPOS_BASICOS = [["cereales", "Cereales, pan y patata"], ["legumbres", "Legumbres"], ["carnes", "Carnes"], ["pescados", "Pescados y marisco"], ["huevos", "Huevos"], ["lacteos", "Lácteos"], ["frutas", "Frutas"], ["verduras", "Verduras"], ["grasas", "Aceite, frutos secos y semillas"], ["otros", "Otros"]];
 export const ALIMENTOS_BASICOS = [
   [168878, "cereales", "Arroz blanco cocido", 130, 2.7, 28.2, 0.3, 0.4, 158, "1 taza", ["arroz hervido"]], // Rice, white, long-grain, regular, enriched, cooked
@@ -90,9 +91,11 @@ export const ALIMENTOS_BASICOS = [
   [170894, "lacteos", "Yogur griego desnatado", 59, 10.2, 3.6, 0.4, 0.0, null, null, ["yogur griego 0"]], // Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)
   [172182, "lacteos", "Queso cottage (2 % de grasa)", 81, 10.4, 4.8, 2.3, 0.0, null, null, ["requesón granulado"]], // Cheese, cottage, lowfat, 2% milkfat
   [19644, "lacteos", "Queso fresco batido desnatado (0 %)", 48, 7.2, 4.2, 0.0, 0.0, null, null, ["queso batido", "quark"], "ciqual"], // Quark, plain, 0% fat
+  [2507, "lacteos", "Queso fresco de Burgos", 198, 12.4, 2.5, 15.4, 0.0, null, null, ["queso de burgos"], "bedca"], // Queso fresco de burgos
   [171248, "lacteos", "Ricotta semidesnatada", 138, 11.4, 5.1, 7.9, 0.0, null, null, ["requesón"]], // Cheese, ricotta, part skim milk
   [170845, "lacteos", "Mozzarella", 299, 22.2, 2.4, 22.1, 0.0, null, null, []], // Cheese, mozzarella, whole milk
   [173435, "lacteos", "Queso de cabra tierno", 264, 18.5, 0.0, 21.1, 0.0, null, null, ["rulo de cabra"]], // Cheese, goat, soft type
+  [2508, "lacteos", "Queso manchego", 389, 28.8, 0.5, 30.4, 0.0, null, null, ["queso de oveja curado"], "bedca"], // Queso manchego
   [170848, "lacteos", "Queso parmesano", 392, 35.8, 3.2, 25.0, 0.0, null, null, []], // Cheese, parmesan, hard
   [171251, "lacteos", "Queso emmental", 393, 27.0, 1.4, 31.0, 0.0, null, null, ["queso suizo"]], // Cheese, swiss
   [170899, "lacteos", "Queso cheddar", 410, 24.2, 2.1, 33.8, 0.0, 28, "1 loncha", []], // Cheese, cheddar, sharp, sliced

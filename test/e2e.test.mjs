@@ -809,6 +809,16 @@ if (parte(PRINCIPAL)) try {
   check(/Jamón serrano/.test(await hojaNut.textContent()) && /la tabla Ciqual \(Anses, 2025\)/.test(await hojaNut.locator('[data-basico-fuente]').textContent()) && await hojaNut.locator('[data-basico-fuente] a').getAttribute('href') === 'https://ciqual.anses.fr/'
     && await hojaNut.getByRole('button', { name: '100 g', exact: true }).getAttribute('aria-pressed') === 'true',
     'el jamón serrano, que la USDA no tiene, sale de la tabla francesa: su ficha lo dice, y empieza en 100 g (esa tabla no da raciones)');
+  // (10/12/2026, v0.317) y el queso manchego, de la tabla española
+  await hojaNut.getByRole('button', { name: 'Otro alimento' }).click();
+  await hojaNut.locator('#prod-buscar').fill('manchego');
+  const manchego = hojaNut.locator('[data-basicos] .fila-producto', { hasText: 'Queso manchego' }).first();
+  await manchego.waitFor({ timeout: 8000 });
+  check(/Por 100 g: 389 kcal/.test(await manchego.textContent()), 'al escribir «manchego» sale el queso manchego, con sus cifras por 100 g');
+  await manchego.click();
+  await hojaNut.locator('[data-basico-fuente]').waitFor();
+  check(/la tabla española BEDCA \(AESAN\)/.test(await hojaNut.locator('[data-basico-fuente]').textContent()) && await hojaNut.locator('[data-basico-fuente] a').getAttribute('href') === 'https://www.bedca.net/',
+    'y su ficha dice que es de la tabla española (BEDCA), con su enlace');
   await hojaNut.getByRole('button', { name: 'Otro alimento' }).click();
   await hojaNut.locator('#prod-buscar').fill('platano');
   await basico.waitFor({ timeout: 8000 });

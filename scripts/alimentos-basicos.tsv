@@ -1,9 +1,10 @@
 # Los alimentos básicos del buscador de «Apuntar la nutrición» (10/12/2026). Una línea por alimento:
 #   id | grupo | nombre | otras formas de buscarlo (con comas) | gramos de la ración | cómo se llama la ración
 # El id es el de FoodData Central (USDA, SR Legacy) o, para los pocos que la USDA no tiene, «ciqual:<alim_code>» de la tabla
-# francesa (Anses, Ciqual 2025). Los valores por 100 g y el peso de cada ración salen de esas tablas
-# (scripts/alimentos-basicos.py los lee de sus archivos y comprueba que esos gramos son una ración que da la USDA; los de
-# Ciqual van sin ración, porque esa tabla no las da); aquí solo se elige qué alimento y cómo se llama en español.
+# francesa (Anses, Ciqual 2025) o «bedca:<f_id>» de la española (AESAN/BEDCA). Los valores por 100 g y el peso de cada
+# ración salen de esas tablas (scripts/alimentos-basicos.py los lee de sus archivos y comprueba que esos gramos son una
+# ración que da la USDA; los de Ciqual y BEDCA van sin ración, porque esas tablas no las dan); aquí solo se elige qué
+# alimento y cómo se llama en español.
 168878	cereales	Arroz blanco cocido	arroz hervido	158	1 taza
 168877	cereales	Arroz blanco en crudo	arroz seco
 169704	cereales	Arroz integral cocido		202	1 taza
@@ -85,9 +86,11 @@ ciqual:26044	pescados	Merluza en crudo	pescadilla
 170894	lacteos	Yogur griego desnatado	yogur griego 0
 172182	lacteos	Queso cottage (2 % de grasa)	requesón granulado
 ciqual:19644	lacteos	Queso fresco batido desnatado (0 %)	queso batido, quark
+bedca:2507	lacteos	Queso fresco de Burgos	queso de burgos
 171248	lacteos	Ricotta semidesnatada	requesón
 170845	lacteos	Mozzarella
 173435	lacteos	Queso de cabra tierno	rulo de cabra
+bedca:2508	lacteos	Queso manchego	queso de oveja curado
 170848	lacteos	Queso parmesano
 171251	lacteos	Queso emmental	queso suizo
 170899	lacteos	Queso cheddar		28	1 loncha

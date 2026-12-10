@@ -1,7 +1,8 @@
 // (10/12/2026, nutrición, tanda 6, mejora 13) Los alimentos básicos, sin envase (arroz cocido, pechuga, plátano…), para
 // apuntarlos sin escáner. Sus valores por 100 g y el peso de sus raciones son los de la tabla de la USDA (FoodData Central,
 // SR Legacy; de dominio público) y, para los pocos que esa tabla no tiene (jamón serrano, merluza…), los de la francesa
-// (Anses, Ciqual 2025; licencia abierta, citando la fuente): están en datos/alimentos-basicos.js, que genera
+// (Anses, Ciqual 2025; licencia abierta, citando la fuente) o, para el queso manchego y el de Burgos, los de la española
+// (AESAN/BEDCA; decisión de Pelayo del 10/12/2026): están en datos/alimentos-basicos.js, que genera
 // scripts/alimentos-basicos.py y se pide solo al abrir el buscador. Aquí, lo que se hace con ellos: buscarlos y darles la forma de un producto, para que la hoja de
 // «Sumar un producto» los trate igual (gramos → lo que suman). Funciones puras, probadas en test/alimentos-basicos.test.mjs.
 
@@ -12,8 +13,9 @@ export const MAX_BASICOS = 8;
 export const TABLAS_BASICOS = {
   usda: { nombre: 'USDA FoodData Central', url: (id) => `https://fdc.nal.usda.gov/food-details/${id}/nutrients` },
   ciqual: { nombre: 'la tabla Ciqual (Anses, 2025)', url: () => 'https://ciqual.anses.fr/' },
+  bedca: { nombre: 'la tabla española BEDCA (AESAN)', url: () => 'https://www.bedca.net/' },
 };
-const CODIGO_BASICO = /^(usda|ciqual):(\d+)$/;
+const CODIGO_BASICO = /^(usda|ciqual|bedca):(\d+)$/;
 
 // Sin tildes y en minúsculas (recorriendo las letras: el build no deja letras raras dentro de una expresión regular)
 export function limpioBasico(t) {
@@ -44,7 +46,7 @@ export function productoBasico(fila) {
   };
 }
 export const esBasico = (prod) => !!prod && (prod.basico === true || CODIGO_BASICO.test(String(prod.codigo || '')));
-// De qué tabla es («usda» o «ciqual»), por su código; null si no es un básico
+// De qué tabla es («usda», «ciqual» o «bedca»), por su código; null si no es un básico
 export function tablaBasico(prod) {
   const m = CODIGO_BASICO.exec(String(prod?.codigo || ''));
   return m && Number(m[2]) > 0 ? m[1] : null;
@@ -86,7 +88,7 @@ export function buscarBasicos(filas, texto, max = MAX_BASICOS) {
 
 // La lista entera, revisada (lo que se enseña a Pelayo y lo que comprueban las pruebas): cada fila con sus cifras en orden
 export function filaBasicaValida(fila, grupos) {
-  if (!Array.isArray(fila) || !(fila.length === 11 || (fila.length === 12 && fila[11] === 'ciqual'))) return false;
+  if (!Array.isArray(fila) || !(fila.length === 11 || (fila.length === 12 && (fila[11] === 'ciqual' || fila[11] === 'bedca')))) return false;
   const [fdc, grupo, nombre, kcal, p, c, g, f, rg, rt, alias] = fila;
   const cifra = (x, max) => typeof x === 'number' && x >= 0 && x <= max;
   return Number.isInteger(fdc) && fdc > 0 && grupos.includes(grupo) && typeof nombre === 'string' && nombre.length >= 3 && nombre.length <= 60
