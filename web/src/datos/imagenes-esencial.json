@@ -1606,5 +1606,17 @@
       "1080": "imagenes/esencial/esencial-nutri-menu-1080.d1022719.webp"
     },
     "color": "#403466"
+  },
+  "esencial-nutri-pausa": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-nutri-pausa-240.6165c9ce.webp",
+      "720": "imagenes/esencial/esencial-nutri-pausa-720.f5c5d659.webp",
+      "1080": "imagenes/esencial/esencial-nutri-pausa-1080.81a15e56.webp"
+    },
+    "color": "#3b2e6a"
   }
 }

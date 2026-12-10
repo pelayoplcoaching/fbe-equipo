@@ -523,6 +523,15 @@ console.log('\nNotificaciones (v0.12)');
   await b.auth.entrar('ana@test', 'contraseña-ana-1');
   const ult = await api.ultimasNotificaciones();
   check(ult[0]?.titulo === 'Pelayo te ha respondido' && ult[0].cuerpo === 'En Torso A' && ult.some((x) => x.titulo === 'Notificaciones activadas'), 'Ana ve las últimas: la respuesta del coach y la de prueba');
+  // (10/12/2026, migración 130) el aviso de prueba ya no lleva el nombre viejo de la app, ni en la migración ni en la instalación entera
+  {
+    const { readFileSync: leeSql } = await import('node:fs');
+    const m130 = leeSql(new URL('../supabase/migraciones/130_aviso_prueba.sql', import.meta.url), 'utf8'), todo = leeSql(new URL('../supabase/instalar.sql', import.meta.url), 'utf8');
+    const fn = (t) => (/create or replace function public\.probar_notificacion\(\)[\s\S]*?end \$\$;/.exec(t.slice(t.lastIndexOf('create or replace function public.probar_notificacion()'))) || [''])[0];
+    check(fn(m130).length > 400 && fn(m130) === fn(todo) && /'Así te llegarán los avisos de la app\.'/.test(fn(m130)) && !/FBE Atletas/.test(fn(todo)) && !/^\s*(drop|alter|delete|update|truncate|create)\b/im.test(m130.replace(/^--.*$/gm, '').replace(fn(m130), '')) && /values \(130\)/.test(m130) && /where numero = 129\)/.test(m130)
+      && ult.find((x) => x.titulo === 'Notificaciones activadas')?.cuerpo === 'Así te llegarán los avisos de la app.',
+      'el aviso de prueba dice «los avisos de la app» (migración 130: solo vuelve a crear esa función, igual que en la instalación entera, y repasa los permisos de siempre)');
+  }
   const exp = await api.exportar(ana.id);
   check(exp.notificaciones.length === ult.length && exp.preferencias_notificaciones[0].hora_tarde.startsWith('20:45')
     && exp.suscripciones_push.length === 1 && !('p256dh' in exp.suscripciones_push[0]) && !('endpoint' in exp.suscripciones_push[0]),

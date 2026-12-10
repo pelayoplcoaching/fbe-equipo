@@ -1,7 +1,9 @@
 # Los alimentos básicos del buscador de «Apuntar la nutrición» (10/12/2026). Una línea por alimento:
-#   id de FoodData Central (SR Legacy) | grupo | nombre | otras formas de buscarlo (con comas) | gramos de la ración | cómo se llama la ración
-# Los valores por 100 g y el peso de cada ración salen de la tabla de la USDA (scripts/alimentos-usda.py los lee de su
-# archivo y comprueba que esos gramos son una ración que ella da); aquí solo se elige qué alimento y cómo se llama en español.
+#   id | grupo | nombre | otras formas de buscarlo (con comas) | gramos de la ración | cómo se llama la ración
+# El id es el de FoodData Central (USDA, SR Legacy) o, para los pocos que la USDA no tiene, «ciqual:<alim_code>» de la tabla
+# francesa (Anses, Ciqual 2025). Los valores por 100 g y el peso de cada ración salen de esas tablas
+# (scripts/alimentos-basicos.py los lee de sus archivos y comprueba que esos gramos son una ración que da la USDA; los de
+# Ciqual van sin ración, porque esa tabla no las da); aquí solo se elige qué alimento y cómo se llama en español.
 168878	cereales	Arroz blanco cocido	arroz hervido	158	1 taza
 168877	cereales	Arroz blanco en crudo	arroz seco
 169704	cereales	Arroz integral cocido		202	1 taza
@@ -51,6 +53,7 @@
 168251	carnes	Lomo de cerdo en crudo	cerdo, cinta de lomo
 174313	carnes	Pierna de cordero magra en crudo	cordero
 173864	carnes	Jamón cocido	jamón york, jamón de york	28	1 loncha
+ciqual:28845	carnes	Jamón serrano	jamón curado
 172941	carnes	Fiambre de pechuga de pavo	pavo en lonchas	16	1 loncha
 168322	carnes	Beicon a la plancha	bacon, panceta	11.5	1 loncha
 175167	pescados	Salmón en crudo
@@ -60,6 +63,7 @@
 175159	pescados	Atún fresco en crudo
 171955	pescados	Bacalao fresco en crudo
 171956	pescados	Bacalao fresco cocinado
+ciqual:26044	pescados	Merluza en crudo	pescadilla
 175142	pescados	Lubina en crudo
 173717	pescados	Trucha en crudo
 175119	pescados	Caballa en crudo	verdel
@@ -80,6 +84,7 @@
 171304	lacteos	Yogur griego entero
 170894	lacteos	Yogur griego desnatado	yogur griego 0
 172182	lacteos	Queso cottage (2 % de grasa)	requesón granulado
+ciqual:19644	lacteos	Queso fresco batido desnatado (0 %)	queso batido, quark
 171248	lacteos	Ricotta semidesnatada	requesón
 170845	lacteos	Mozzarella
 173435	lacteos	Queso de cabra tierno	rulo de cabra

@@ -1,8 +1,9 @@
 // (10/12/2026, nutrición, tanda 6, mejora 13) Los alimentos básicos, sin envase, del buscador de «Apuntar la nutrición»:
-// la lista (generada de la tabla de la USDA por scripts/alimentos-usda.py), la búsqueda y la forma de producto.
+// la lista (generada de la tabla de la USDA y, lo que ella no tiene, de la francesa Ciqual, por scripts/alimentos-basicos.py),
+// la búsqueda y la forma de producto.
 import { readFileSync } from 'node:fs';
 import * as B from '../web/src/logica/alimentos-basicos.js';
-import { ALIMENTOS_BASICOS as L, GRUPOS_BASICOS as G, FUENTE_BASICOS as F } from '../web/src/datos/alimentos-basicos.js';
+import { ALIMENTOS_BASICOS as L, GRUPOS_BASICOS as G, FUENTE_BASICOS as F, FUENTES_BASICOS as FF } from '../web/src/datos/alimentos-basicos.js';
 import { macrosDeCantidad, cantidadInicial, textoPor100, conReciente, recientesValidos } from '../web/src/logica/alimentos.js';
 
 let bien = 0, mal = 0;
@@ -13,16 +14,23 @@ console.log('La lista');
 {
   const grupos = G.map((g) => g[0]);
   const malas = L.filter((f) => !B.filaBasicaValida(f, grupos));
-  check(L.length >= 120 && L.length <= 200 && malas.length === 0, `${L.length} alimentos, cada uno con su id de la USDA, su grupo, su nombre y sus cifras por 100 g en orden${malas.length ? `: ${malas.slice(0, 3).map((f) => f?.[2]).join(', ')}` : ''}`);
-  check(new Set(L.map((f) => f[0])).size === L.length && new Set(L.map((f) => B.limpioBasico(f[2]))).size === L.length, 'sin alimentos ni nombres repetidos');
+  check(L.length >= 120 && L.length <= 200 && malas.length === 0, `${L.length} alimentos, cada uno con el id de su tabla, su grupo, su nombre y sus cifras por 100 g en orden${malas.length ? `: ${malas.slice(0, 3).map((f) => f?.[2]).join(', ')}` : ''}`);
+  check(new Set(L.map((f) => `${f[11] || 'usda'}:${f[0]}`)).size === L.length && new Set(L.map((f) => B.limpioBasico(f[2]))).size === L.length, 'sin alimentos ni nombres repetidos');
   check(grupos.length === 10 && grupos.every((g) => L.some((f) => f[1] === g)) && G.every((g) => g[1].length > 3), `diez grupos, todos con algo (${G.map((g) => `${g[1]} ${L.filter((f) => f[1] === g[0]).length}`).join(' · ')})`);
-  check(F.nombre === 'USDA FoodData Central' && /^https:\/\/fdc\.nal\.usda\.gov\//.test(F.url) && /GENERADO por scripts\/alimentos-usda\.py/.test(lee('web/src/datos/alimentos-basicos.js')), 'la fuente va dicha (USDA FoodData Central) y el archivo es generado, no escrito a mano');
+  check(F.nombre === 'USDA FoodData Central' && /^https:\/\/fdc\.nal\.usda\.gov\//.test(F.url) && /GENERADO por scripts\/alimentos-basicos\.py/.test(lee('web/src/datos/alimentos-basicos.js')), 'la fuente va dicha (USDA FoodData Central) y el archivo es generado, no escrito a mano');
   // la selección y la lista dicen lo mismo: los mismos id, en el mismo orden, con el mismo nombre y la misma ración
-  const tsv = lee('scripts/alimentos-usda.tsv').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t'));
-  check(tsv.length === L.length && tsv.every((c, i) => Number(c[0]) === L[i][0] && c[1] === L[i][1] && c[2].trim() === L[i][2] && (c[4] ? Number(c[4]) === L[i][8] && c[5].trim() === L[i][9] : L[i][8] === null && L[i][9] === null)),
-    'la lista sale de la selección (scripts/alimentos-usda.tsv): mismos alimentos, nombres y raciones');
-  const guion = lee('scripts/alimentos-usda.py');
-  check(/no es una racion que de la USDA/.test(guion) && /le falta algun valor en la USDA/.test(guion) && !/kcal\s*=\s*\d/.test(guion), 'el guion que la genera no lleva cifras: las lee de la tabla y se para si una ración no es de la USDA');
+  const tsv = lee('scripts/alimentos-basicos.tsv').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t'));
+  check(tsv.length === L.length && tsv.every((c, i) => c[0] === (L[i][11] ? `${L[i][11]}:${L[i][0]}` : String(L[i][0])) && c[1] === L[i][1] && c[2].trim() === L[i][2] && (c[4] ? Number(c[4]) === L[i][8] && c[5].trim() === L[i][9] : L[i][8] === null && L[i][9] === null)),
+    'la lista sale de la selección (scripts/alimentos-basicos.tsv): mismos alimentos, de la misma tabla, con sus nombres y raciones');
+  const guion = lee('scripts/alimentos-basicos.py');
+  check(/no es una racion que de la USDA/.test(guion) && /le falta algun valor en \{dice\[fuente\]\}/.test(guion) && /no da raciones/.test(guion) && !/kcal\s*=\s*\d/.test(guion), 'el guion que la genera no lleva cifras: las lee de la tabla y se para si una ración no es de la USDA');
+  // (v0.316) lo que la USDA no tiene sale de la tabla francesa, y se dice: pocos, sin ración (esa tabla no las da), citados como pide
+  const fr = L.filter((f) => f[11] === 'ciqual');
+  check(fr.length >= 2 && fr.length <= 12 && fr.every((f) => f[8] === null && f[9] === null) && ['Jamón serrano', 'Merluza en crudo'].every((n) => fr.some((f) => f[2] === n))
+    && FF.usda === F && FF.ciqual.cita === 'Anses. 2025. Ciqual French food composition table' && FF.ciqual.licencia === 'CC BY 4.0' && /zenodo\.17550133$/.test(FF.ciqual.doi)
+    && /zenodo\.17550133/.test(guion) && /def cifra_ciqual/.test(guion),
+    `${fr.length} alimentos que la USDA no tiene salen de la tabla Ciqual (${fr.map((f) => f[2]).join(', ')}), sin ración y con su cita`);
+  check(!L.some((f) => /manchego|burgos/i.test(`${f[2]} ${f[10].join(' ')}`)), 'el manchego y el queso de Burgos no están en ninguna de las dos tablas: no se ponen con las cifras de otro queso');
   // sin marcas ni nombres propios en lo que se ve
   check(!L.some((f) => /ralston|kellogg|nestle|danone|hacendado|bimbo/i.test(f[2])), 'los nombres, sin marcas');
 }
@@ -41,6 +49,16 @@ console.log('La forma de producto');
   check(B.esBasico(p) && !B.esBasico({ codigo: '2000000000039', por100: {} }) && B.urlBasico(p) === `https://fdc.nal.usda.gov/food-details/${fila[0]}/nutrients` && B.urlBasico({ codigo: '84' }) === null, 'se distingue de un producto envasado, y enlaza a su ficha en la USDA');
   const rec = recientesValidos(JSON.parse(JSON.stringify(conReciente([], p, 150))));
   check(rec.length === 1 && rec[0].ultima_g === 150 && B.esBasico(rec[0]) && B.urlBasico(rec[0]) === B.urlBasico(p), 'queda entre los últimos sumados, con su última cantidad, y sigue siendo un básico al volver a abrir la app');
+  // (v0.316) uno de la tabla francesa: su código y su ficha dicen de dónde es, y sigue siéndolo al volver a abrir la app
+  const fr = B.productoBasico(L.find((f) => f[2] === 'Jamón serrano'));
+  const recFr = recientesValidos(JSON.parse(JSON.stringify(conReciente([], fr, 40))));
+  check(fr.codigo === 'ciqual:28845' && fr.fdc === null && B.esBasico(fr) && B.tablaBasico(fr) === 'ciqual' && B.fuenteBasico(fr) === 'la tabla Ciqual (Anses, 2025)' && B.urlBasico(fr) === 'https://ciqual.anses.fr/'
+    && fr.racion_g === null && cantidadInicial(fr) === 100 && B.tablaBasico(recFr[0]) === 'ciqual' && B.fuenteBasico(recFr[0]) === B.fuenteBasico(fr),
+    'el jamón serrano es de la tabla francesa: su ficha lo dice y enlaza a ella');
+  check(B.tablaBasico(p) === 'usda' && B.fuenteBasico(p) === 'USDA FoodData Central' && B.tablaBasico({ codigo: 'bedca:12' }) === null && B.fuenteBasico({ codigo: '84' }) === null && B.urlBasico({ codigo: 'ciqual:0' }) === null,
+    'los demás siguen siendo de la USDA, y un código de otra cosa no tiene tabla');
+  check(B.filaBasicaValida([1, 'carnes', 'Prueba', 100, 10, 0, 5, 0, null, null, [], 'ciqual'], ['carnes']) && !B.filaBasicaValida([1, 'carnes', 'Prueba', 100, 10, 0, 5, 0, null, null, [], 'otra'], ['carnes'])
+    && !B.filaBasicaValida([1, 'carnes', 'Prueba', 100, 10, 0, 5, 0, 30, '1 loncha', [], 'ciqual'], ['carnes']), 'una fila de otra tabla que no sea esas dos, o de la francesa con ración, no vale');
   check(B.productoBasico(null) === null && B.productoBasico([1, 'x']) === null && B.productoBasico(['x', 'frutas', '', 1, 1, 1, 1, 1]) === null, 'una fila rota no da producto');
 }
 
@@ -55,6 +73,8 @@ console.log('La búsqueda');
   check(pollo.length >= 4 && pollo.every((x) => /pollo/i.test(x)), `«pollo» saca la pechuga y el muslo (${pollo.join(', ')})`);
   check(n('pechuga plancha').join() === 'Pechuga de pollo a la plancha' && n('arroz integral cocido').join() === 'Arroz integral cocido', 'varias palabras: tienen que estar todas');
   check(n('yog').length === 4 && n('yogur griego').length === 2, 'por el principio de una palabra («yog»)');
+  check(n('serrano')[0] === 'Jamón serrano' && n('jamon curado')[0] === 'Jamón serrano' && n('merluza')[0] === 'Merluza en crudo' && n('queso batido')[0] === 'Queso fresco batido desnatado (0 %)' && n('manchego').length === 0,
+    'los de la tabla francesa se buscan igual («serrano», «merluza», «queso batido»); el manchego no sale');
   check(n('xyzzy').length === 0 && n('arroz', 2).length === 2 && B.buscarBasicos(L, 'a', 5).length === 0 && n('de').length <= B.MAX_BASICOS, 'lo que no está no sale, y como mucho los que se piden');
   check(B.limpioBasico('  Jamón  COCIDO (10 %) ') === 'jamon cocido 10 %' && B.limpioBasico(null) === '', 'el texto se limpia igual en la lista y en lo escrito');
 }
@@ -63,7 +83,7 @@ console.log('En la pantalla');
 {
   const ui = lee('web/src/ui/atleta/Productos.jsx'), hoja = lee('web/src/ui/atleta/NutricionHojas.jsx');
   check(/import\('\.\.\/\.\.\/datos\/alimentos-basicos\.js'\)/.test(ui) && !/from '\.\.\/\.\.\/datos\/alimentos-basicos\.js'/.test(ui), 'la lista se pide al abrir el buscador (no viaja al abrir la app)');
-  check(/data-basicos=""/.test(ui) && /Alimentos básicos/.test(ui) && /data-basico-fuente=""/.test(ui) && /USDA FoodData Central/.test(ui) && /urlBasico\(producto\)/.test(ui), 'los básicos salen en su sección al escribir, y su ficha dice de dónde son los valores');
+  check(/data-basicos=""/.test(ui) && /Alimentos básicos/.test(ui) && /data-basico-fuente=""/.test(ui) && /Valores medios de <a href=\{urlBasico\(producto\)\}[^>]*>\{fuenteBasico\(producto\)\}<\/a>/.test(ui), 'los básicos salen en su sección al escribir, y su ficha dice de dónde son los valores');
   check(/data-sumar-alimento=""/.test(hoja) && /Buscar un alimento/.test(hoja) && /inicio=\{producto === 'buscar' \? 'buscar' : 'inicio'\}/.test(hoja) && /Sumar un producto \(código de barras\)/.test(hoja), 'en «Apuntar la nutrición», «Buscar un alimento» junto al escáner');
 }
 

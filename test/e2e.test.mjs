@@ -799,6 +799,21 @@ if (parte(PRINCIPAL)) try {
     && /USDA FoodData Central/.test(await hojaNut.locator('[data-basico-fuente]').textContent()) && /^https:\/\/fdc\.nal\.usda\.gov\/food-details\/\d+\/nutrients$/.test(await hojaNut.locator('[data-basico-fuente] a').getAttribute('href')),
     'su ficha propone la ración de la tabla (1 mediano, 118 g: 105 kcal) y dice de dónde salen los valores');
   await revisar('nutricion-alimento-basico');
+  // (10/12/2026, v0.316) lo que la USDA no tiene (el jamón serrano) sale de la tabla francesa, y su ficha lo dice
+  await hojaNut.getByRole('button', { name: 'Otro alimento' }).click();
+  await hojaNut.locator('#prod-buscar').fill('serrano');
+  const serrano = hojaNut.locator('[data-basicos] .fila-producto', { hasText: 'Jamón serrano' }).first();
+  await serrano.waitFor({ timeout: 8000 });
+  await serrano.click();
+  await hojaNut.locator('[data-basico-fuente]').waitFor();
+  check(/Jamón serrano/.test(await hojaNut.textContent()) && /la tabla Ciqual \(Anses, 2025\)/.test(await hojaNut.locator('[data-basico-fuente]').textContent()) && await hojaNut.locator('[data-basico-fuente] a').getAttribute('href') === 'https://ciqual.anses.fr/'
+    && await hojaNut.getByRole('button', { name: '100 g', exact: true }).getAttribute('aria-pressed') === 'true',
+    'el jamón serrano, que la USDA no tiene, sale de la tabla francesa: su ficha lo dice, y empieza en 100 g (esa tabla no da raciones)');
+  await hojaNut.getByRole('button', { name: 'Otro alimento' }).click();
+  await hojaNut.locator('#prod-buscar').fill('platano');
+  await basico.waitFor({ timeout: 8000 });
+  await basico.click();
+  await hojaNut.locator('[data-basico-fuente]').waitFor();
   await hojaNut.getByRole('button', { name: 'Sumar a lo del día' }).click();
   await hojaNut.locator('#nut-kcal').waitFor();
   check(Number((await hojaNut.locator('#nut-kcal').inputValue()).replace(/\D/g, '')) === kcalAntes + 105, 'y sus 105 kcal se suman a las del día');

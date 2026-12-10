@@ -9136,6 +9136,17 @@
     },
     "color": "#5b456b"
   },
+  "vacio-platos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-platos-240.27d87128.webp",
+      "360": "imagenes/vacio/vacio-platos-360.447c0b82.webp"
+    },
+    "color": "#473a70"
+  },
   "estado-error": {
     "proporcion": [
       16,

@@ -13,7 +13,7 @@ import { productoPorCodigo, buscarProductos } from '../../datos/productos.js';
 import { codigoValido, limpiarCodigo, macrosDeCantidad, cantidadInicial, textoPor100, textoSumado, conReciente, recientesValidos, MAX_GRAMOS } from '../../logica/alimentos.js';
 // (10/12/2026) los alimentos básicos, sin envase (arroz cocido, pechuga, plátano…), con los valores de la USDA: se buscan al
 // escribir, sin red; su lista se pide al abrir el buscador
-import { buscarBasicos, esBasico, urlBasico, textoRacionBasico, MIN_LETRAS_BASICO } from '../../logica/alimentos-basicos.js';
+import { buscarBasicos, esBasico, urlBasico, fuenteBasico, textoRacionBasico, MIN_LETRAS_BASICO } from '../../logica/alimentos-basicos.js';
 
 const claveRecientes = (id) => `fbe-productos-recientes:${id || 'yo'}`;
 
@@ -103,7 +103,7 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
         {m && <p class="peq" aria-live="polite">Suma <strong>{textoSumado(m, gramos, u)}</strong>{m.carbos_g != null ? ` · H ${String(m.carbos_g).replace('.', ',')} · G ${String(m.grasa_g ?? 0).replace('.', ',')}` : ''}</p>}
         <button type="button" class="btn btn-primario" disabled={!m} onClick={sumar}><Icono n="mas" /> Sumar a lo del día</button>
         {esBasico(producto)
-          ? <p class="mini terciario" data-basico-fuente="">Valores medios de <a href={urlBasico(producto)} target="_blank" rel="noopener noreferrer">USDA FoodData Central</a>: lo tuyo puede variar un poco según la pieza y cómo lo cocines.</p>
+          ? <p class="mini terciario" data-basico-fuente="">Valores medios de <a href={urlBasico(producto)} target="_blank" rel="noopener noreferrer">{fuenteBasico(producto)}</a>: lo tuyo puede variar un poco según la pieza y cómo lo cocines.</p>
           : <p class="mini terciario">Datos de <a href={`https://world.openfoodfacts.org/product/${producto.codigo}`} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, una base abierta: revisa que cuadren con la etiqueta.</p>}
       </div>
     );
