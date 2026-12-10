@@ -48,7 +48,7 @@ const linea = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).jo
 // La cifra de un dato con su unidad pequeña («7 h 32 min», «54 lpm»)
 export function CifraSalud({ k, v, clase = '' }) {
   const d = datoSalud(k);
-  return <span class={`sld-cifra num ${clase}`}>{cifraSalud(k, v)}{v != null && d?.unidad && k !== 'pasos' && <span class="u"> {d.unidad}</span>}</span>;
+  return <span class={`sld-cifra num ${clase}`}>{cifraSalud(k, v)}{v != null && d?.unidad && k !== 'pasos' && <span class="sld-u"> {d.unidad}</span>}</span>;
 }
 
 // Una tarjeta de dato (la ficha del coach y el informe para el médico): nombre, cifra, una nota y su minigráfica
@@ -114,7 +114,7 @@ export function MedidorLuna({ k, dato, titulo }) {
       </svg>
       <figcaption>
         <span class="sld-luna-t"><IcoSalud k={k} />{titulo || d?.corto}</span>
-        <b class="num">{cifraSalud(k, v)}{d?.unidad && k !== 'pasos' && <span class="u"> {d.unidad}</span>}</b>
+        <b class="num">{cifraSalud(k, v)}{d?.unidad && k !== 'pasos' && <span class="sld-u"> {d.unidad}</span>}</b>
         {dato.cual === 'ayer' && <span class="mini terciario">de ayer</span>}
       </figcaption>
     </figure>
@@ -147,7 +147,7 @@ export function GraficaSalud({ k, puntos = [], base = null, titulo }) {
       <div class="sld-graf-cab">
         <span class="sld-graf-t"><IcoSalud k={k} />{titulo || d?.nombre}</span>
         <span class="sld-graf-lectura" aria-live="polite">
-          {elegido && <><b class="num">{cifraSalud(k, elegido.v)}{d?.unidad && k !== 'pasos' && <span class="u"> {d.unidad}</span>}</b><span class="mini terciario"> · {etiquetaLarga(elegido)}</span></>}
+          {elegido && <><b class="num">{cifraSalud(k, elegido.v)}{d?.unidad && k !== 'pasos' && <span class="sld-u"> {d.unidad}</span>}</b><span class="mini terciario"> · {etiquetaLarga(elegido)}</span></>}
         </span>
       </div>
       {!tabla ? (
