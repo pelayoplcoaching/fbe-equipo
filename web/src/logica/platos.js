@@ -39,9 +39,9 @@ export function proteinaPorComida(proteinaDia, tomas = []) {
 
 // (10/12/2026, nutrición, suelta 11) Comer fuera, por tipo de sitio: la misma pauta de siempre (primero la proteína, algo de
 // verdura, el hidrato a ojo y uno de los tres caprichos), dicha con lo que hay en cada carta. No añade cifras ni reglas:
-// solo ejemplos de qué pedir. APAGADO hasta que Pelayo apruebe los textos (son suyos): con false, todo sigue como estaba.
-// Aquí, lo que hace falta al abrir (los cinco nombres y reconocerlos); los textos, en logica/fuera-sitios.js.
-export const FUERA_POR_SITIO = false;
+// solo ejemplos de qué pedir. Encendido el 10/12/2026: Pelayo aprobó los cinco textos tal cual (con false, todo vuelve a
+// como estaba). Aquí, lo que hace falta al abrir (los cinco nombres y reconocerlos); los textos, en logica/fuera-sitios.js.
+export const FUERA_POR_SITIO = true;
 export const SITIOS_FUERA = [['menu', 'Menú del día'], ['italiano', 'Italiano'], ['japones', 'Japonés'], ['tapas', 'Tapas y raciones'], ['rapida', 'Hamburguesa o bocadillo']];
 // El tipo de sitio que dice lo escrito al apuntarla («Italiano», «japonés con Marta»): su id, o null
 const sinTildes = (t) => { let o = ''; for (const ch of String(t || '').normalize('NFD')) { const c = ch.codePointAt(0); if (c < 0x300 || c > 0x36f) o += ch; } return o.toLowerCase().replace(/\s+/g, ' ').trim(); };

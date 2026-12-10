@@ -1,7 +1,7 @@
 // (10/12/2026, nutrición, suelta 11) Comer fuera, por tipo de sitio: los textos. La misma pauta de logica/platos.js (primero
 // la proteína, algo de verdura, el hidrato a ojo y uno de los tres caprichos), dicha con lo que hay en cada carta. No añade
-// cifras ni reglas: solo ejemplos de qué pedir. Va en su propio trozo (se pide al elegir un sitio). APAGADO hasta que Pelayo
-// apruebe estos textos (FUERA_POR_SITIO, en logica/platos.js).
+// cifras ni reglas: solo ejemplos de qué pedir. Va en su propio trozo (se pide al elegir un sitio). Textos aprobados por
+// Pelayo el 10/12/2026 (el interruptor, FUERA_POR_SITIO, en logica/platos.js).
 const CIERRE_FUERA = 'Come sin prisa y para cuando estés bien. En la siguiente comida sigues con tu plan tal cual: una comida no cambia la semana.';
 const PALMA = ' Una ración como la palma de tu mano, o algo más.';
 // g: « Busca unos 40 g.» o la medida de la mano, como en la pauta general

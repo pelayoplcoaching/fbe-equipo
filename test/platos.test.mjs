@@ -43,8 +43,8 @@ const pautaDeSitioNula = (f) => f('chino') === null && f(null) === null;
     && P.sitioDeTexto('Cena con amigos') === null && P.sitioDeTexto('Comida fuera') === null && P.sitioDeTexto('') === null && P.sitioDeTexto('Italianos') === null
     && P.nombreDeSitio('rapida') === 'Hamburguesa o bocadillo' && P.nombreDeSitio('x') === null, 'al abrirla después, el sitio sale de lo que quedó escrito');
   const ui = readFileSync(new URL('../web/src/ui/Platos.jsx', import.meta.url), 'utf8'), logica = readFileSync(new URL('../web/src/logica/platos.js', import.meta.url), 'utf8');
-  check(P.FUERA_POR_SITIO === false && /const conSitios = FUERA_POR_SITIO && esComidaPrincipal\(laToma\)/.test(ui) && /const elSitio = FUERA_POR_SITIO \? \(sitio \|\| sitioDeTexto\(texto\)\) : null/.test(ui),
-    'apagado: hasta que Pelayo apruebe los textos, la pantalla no cambia');
+  check(P.FUERA_POR_SITIO === true && /const conSitios = FUERA_POR_SITIO && esComidaPrincipal\(laToma\)/.test(ui) && /const elSitio = FUERA_POR_SITIO \? \(sitio \|\| sitioDeTexto\(texto\)\) : null/.test(ui),
+    'encendido (Pelayo aprobó los textos el 10/12/2026), y con un solo interruptor para apagarlo');
   check(/import\('\.\.\/logica\/fuera-sitios\.js'\)/.test(ui) && !/fuera-sitios/.test(ui.split('\n').filter((l) => /^import /.test(l)).join('\n')) && !/De segundo, la prote/.test(logica),
     'sus textos van en su propio trozo: no pesan al abrir la app');
 }

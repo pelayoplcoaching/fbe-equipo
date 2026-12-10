@@ -24,6 +24,8 @@ export async function probarToque({ navegador, check, base = 'http://localhost:4
   {
     const { ctx, p, errores } = await abrir();
     await irASeccion(p, 'Comidas');
+    // (10/12/2026) los totales del día llegan plegados: se abren para ver los medidores
+    await p.locator('.menu-semana [data-totales-ver]').click({ timeout: 20000 });
     await p.locator('.menu-semana .kd-gira').first().waitFor({ timeout: 20000 });
     await p.waitForTimeout(500);
     const leer = () => p.evaluate(() => [...document.querySelectorAll('.menu-semana .anillo-macro')].map((li) => ({ pulsado: li.querySelector('.kd-gira')?.getAttribute('aria-pressed'), nombre: li.querySelector('[role=img]').getAttribute('aria-label'), v: li.querySelector('.anillo-macro-v').textContent, pie: li.querySelector('.anillo-macro-obj').textContent, alto: Math.round(li.getBoundingClientRect().height), boton: Math.round(li.querySelector('.kd-gira')?.getBoundingClientRect().height || 0) })));

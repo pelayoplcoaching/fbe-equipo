@@ -7,13 +7,17 @@
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
   '0.314': {
-    // (10/12/2026: nutrición, los recordatorios que enciende cada atleta —sus comidas a su hora y pesarse—, con la
-    // migración 129. Comer fuera por tipo de sitio va dentro, apagado hasta que Pelayo apruebe sus textos)
+    // (10/12/2026: nutrición. Los recordatorios que enciende cada atleta —sus comidas a su hora y pesarse—, con la migración
+    // 129; comer fuera por tipo de sitio, encendido (Pelayo aprobó los textos); y lo que quedaba de la tanda de belleza: los
+    // totales del día en una línea y los filtros del recetario en una fila)
     atleta: [
       'En Ajustes → Avisos, «Tus comidas, a su hora»: un aviso a la hora que elijas con lo que tienes ese día en el menú.',
+      'En «Como fuera», elige el tipo de sitio (menú del día, italiano, japonés, tapas…) y te dice qué pedir sin salirte del plan.',
+      'En Comidas, los totales del día van en una línea: tócala para ver la barra y los medidores.',
     ],
     coach: [
-      'Cada atleta puede encender avisos a la hora de sus comidas (con lo que tiene en el menú) y para pesarse. Necesita la migración 129.',
+      'Cada atleta puede encender avisos a la hora de sus comidas y para pesarse (este, nunca a quien tenga antecedente de TCA).',
+      '«Como fuera» da la pauta por tipo de sitio: menú del día, italiano, japonés, tapas y hamburguesa o bocadillo.',
     ],
   },
   '0.313': {
