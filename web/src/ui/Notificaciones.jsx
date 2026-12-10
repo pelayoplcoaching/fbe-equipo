@@ -4,10 +4,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Cargando, FilaIos } from './comunes.jsx';
 import { Interruptor } from './Interruptor.jsx';
+import { perezoso } from './perezoso.jsx';
 import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
 import { tiposAtleta, TIPOS_COACH, DIAS_CHECKIN, ESTADO_NOTIFICACION, RECORDATORIOS, momentoNotificacion } from '../logica/notificaciones.js';
 import { estadoPush, activarPush, desactivarPush, suscripcionActual, conEmail, EVENTO_PUSH } from '../datos/push.js';
+
+// (10/12/2026, migración 129) los recordatorios de nutrición que enciende cada uno (sus comidas a su hora y pesarse), en su trozo
+const AvisosComida = perezoso(() => import('./AvisosComida.jsx'), 'AvisosComida', { mientras: null });
 
 const textoEstado = (coach, suyo = false) => ({
   demo: 'En la demo no se envían a ningún móvil: aquí ves cómo se eligen.',
@@ -215,6 +219,8 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
                 <p class="mini terciario">Solo si aún te falta algo. Llegan a la hora que elijas (el «no molestar» no los retrasa).</p>
               </section>
             )}
+
+            {!coach && atleta && conNut && quiere('nutricion') && <AvisosComida atleta={atleta} />}
 
             <section class="pila-s">
               <h3 class="sub-seccion">No molestar</h3>
