@@ -47,7 +47,7 @@
 
 /* (29) Unidades pequenas, cifras de marcador */
 .sld-cifra:not(#n) { font-stretch: 78%; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.sld-cifra .u:not(#n), .sld-luna .u:not(#n), .sld-graf .u:not(#n) { font-size: .62em; font-weight: 500; color: var(--texto-2); letter-spacing: 0; }
+.sld-u:not(#n) { font-size: .62em; font-weight: 500; color: var(--texto-2); letter-spacing: 0; }
 
 /* (8, 34, 46) La grafica por semanas o meses */
 .sld-graficas:not(#n) { display: grid; gap: var(--esp-20); }
@@ -147,8 +147,8 @@
 @media print {
   .sld-graf-tabla:not(#n), .sld-graf-botones:not(#n), .sld-info:not(#n) { display: none !important; }
   .sld-tarjeta:not(#n) { break-inside: avoid; }
-  .sld-mini .sld-linea:not(#n), .sld-graf .sld-linea:not(#n) { stroke: #333; }
-  .sld-banda:not(#n) { fill: #eee; }
+  .sld-mini .sld-linea:not(#n), .sld-graf .sld-linea:not(#n) { stroke: var(--tinta); }
+  .sld-banda:not(#n) { fill: var(--hoja-2); }
 }
 
 /* (47) 360 px y letra muy grande: las filas pasan a dos lineas sin cortar */

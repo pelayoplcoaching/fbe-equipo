@@ -356,11 +356,11 @@ detalle-series: diseno.css estilos.css
 dia: diseno.css estilos.css pulido.css revision.css
 dia-marca: diseno.css estilos.css imagenes.css
 dia-pictos: diseno.css estilos.css
-dial: belleza-a.css capitulos.css diseno.css estilos.css panel-hoy.css pulido.css
+dial: belleza-a.css capitulos.css diseno.css estilos.css panel-hoy.css pulido.css salud.css
 dial-aguja: diseno.css estilos.css
 dial-arco: diseno.css estilos.css
 dial-centro: diseno.css estilos.css
-dial-esfera: diseno.css estilos.css
+dial-esfera: diseno.css estilos.css salud.css
 dial-estado: estilos.css panel-hoy.css
 dial-pista: diseno.css estilos.css
 diales: belleza-a.css capitulos.css diseno.css estilos.css panel-hoy.css
