@@ -1,0 +1,145 @@
+# Los alimentos básicos del buscador de «Apuntar la nutrición» (10/12/2026). Una línea por alimento:
+#   id de FoodData Central (SR Legacy) | grupo | nombre | otras formas de buscarlo (con comas) | gramos de la ración | cómo se llama la ración
+# Los valores por 100 g y el peso de cada ración salen de la tabla de la USDA (scripts/alimentos-usda.py los lee de su
+# archivo y comprueba que esos gramos son una ración que ella da); aquí solo se elige qué alimento y cómo se llama en español.
+168878	cereales	Arroz blanco cocido	arroz hervido	158	1 taza
+168877	cereales	Arroz blanco en crudo	arroz seco
+169704	cereales	Arroz integral cocido		202	1 taza
+169703	cereales	Arroz integral en crudo
+169737	cereales	Pasta cocida	espaguetis, macarrones, fideos	124	1 taza de espaguetis
+169736	cereales	Pasta en crudo	espaguetis, macarrones, pasta seca
+172675	cereales	Pan blanco (barra)	baguette, pan de barra
+174924	cereales	Pan de molde blanco	pan de sándwich, sandwich	29	1 rebanada
+172688	cereales	Pan de molde integral	pan integral	32	1 rebanada
+168013	cereales	Pan multicereales	pan de cereales, pan de semillas	26	1 rebanada
+172684	cereales	Pan de centeno		25	1 rebanada fina
+173904	cereales	Copos de avena	avena	81	1 taza
+170440	cereales	Patata cocida	papa, patata hervida	167	1 mediana
+170033	cereales	Patata asada	papa asada	156	1 patata
+170026	cereales	Patata en crudo	papa	213	1 mediana
+168483	cereales	Boniato asado	batata, camote	114	1 mediano
+168484	cereales	Boniato cocido	batata, camote	151	1 mediano
+168917	cereales	Quinoa cocida	quinua	185	1 taza
+168874	cereales	Quinoa en crudo	quinua
+169700	cereales	Cuscús cocido	cous cous	157	1 taza
+167535	cereales	Tortilla de trigo	wrap, fajita	49	1 tortilla
+169214	cereales	Maíz dulce en lata, escurrido	maiz
+168894	cereales	Harina de trigo
+172421	legumbres	Lentejas cocidas		198	1 taza
+173757	legumbres	Garbanzos cocidos		164	1 taza
+173800	legumbres	Garbanzos de bote, escurridos	garbanzos en conserva
+175203	legumbres	Alubias blancas cocidas	judías blancas, habichuelas, fabes	179	1 taza
+175194	legumbres	Alubias rojas cocidas	judías rojas, frijoles	177	1 taza
+173735	legumbres	Alubias negras cocidas	judías negras, frijoles negros	172	1 taza
+170017	legumbres	Guisantes cocidos	chícharos	80	media taza
+168411	legumbres	Edamame	soja verde	155	1 taza
+172475	legumbres	Tofu firme
+174289	legumbres	Hummus		15	1 cucharada
+171077	carnes	Pechuga de pollo en crudo	pollo
+171534	carnes	Pechuga de pollo a la plancha	pollo
+173627	carnes	Muslo de pollo en crudo, sin piel	contramuslo, pollo	149	1 muslo
+172388	carnes	Muslo de pollo asado, sin piel	contramuslo, pollo	116	1 muslo
+171098	carnes	Pechuga de pavo en crudo	pavo
+171496	carnes	Pechuga de pavo asada	pavo
+172850	carnes	Carne picada de pavo en crudo	pavo picado
+174030	carnes	Carne picada de ternera (10 % de grasa) en crudo	ternera picada, hamburguesa
+171793	carnes	Carne picada de ternera (10 % de grasa) a la plancha	hamburguesa		
+172173	carnes	Filete de ternera magro en crudo	ternera, vacuno
+168634	carnes	Filete de ternera magro a la plancha	ternera, vacuno
+168249	carnes	Solomillo de cerdo en crudo	cerdo
+168250	carnes	Solomillo de cerdo asado	cerdo
+168251	carnes	Lomo de cerdo en crudo	cerdo, cinta de lomo
+174313	carnes	Pierna de cordero magra en crudo	cordero
+173864	carnes	Jamón cocido	jamón york, jamón de york	28	1 loncha
+172941	carnes	Fiambre de pechuga de pavo	pavo en lonchas	16	1 loncha
+168322	carnes	Beicon a la plancha	bacon, panceta	11.5	1 loncha
+175167	pescados	Salmón en crudo
+175168	pescados	Salmón cocinado	salmón a la plancha, salmón al horno
+173709	pescados	Atún al natural (lata, escurrido)	atún en conserva
+173708	pescados	Atún en aceite (lata, escurrido)	atún en conserva
+175159	pescados	Atún fresco en crudo
+171955	pescados	Bacalao fresco en crudo
+171956	pescados	Bacalao fresco cocinado
+175142	pescados	Lubina en crudo
+173717	pescados	Trucha en crudo
+175119	pescados	Caballa en crudo	verdel
+175139	pescados	Sardinas en aceite (lata, escurridas)	sardinillas	92	1 lata
+171971	pescados	Gambas cocidas	langostinos
+174249	pescados	Pulpo cocido
+174223	pescados	Calamar en crudo	sepia, chipirón
+174217	pescados	Mejillones cocidos
+171287	huevos	Huevo entero	huevos	50	1 huevo
+173424	huevos	Huevo cocido	huevo duro	50	1 huevo
+172183	huevos	Clara de huevo	claras	33	1 clara
+172184	huevos	Yema de huevo		17	1 yema
+171265	lacteos	Leche entera		244	1 taza
+171267	lacteos	Leche semidesnatada		244	1 taza
+171269	lacteos	Leche desnatada		245	1 taza
+171284	lacteos	Yogur natural entero
+170886	lacteos	Yogur natural semidesnatado
+171304	lacteos	Yogur griego entero
+170894	lacteos	Yogur griego desnatado	yogur griego 0
+172182	lacteos	Queso cottage (2 % de grasa)	requesón granulado
+171248	lacteos	Ricotta semidesnatada	requesón
+170845	lacteos	Mozzarella
+173435	lacteos	Queso de cabra tierno	rulo de cabra
+170848	lacteos	Queso parmesano
+171251	lacteos	Queso emmental	queso suizo
+170899	lacteos	Queso cheddar		28	1 loncha
+173410	lacteos	Mantequilla		14.2	1 cucharada
+172446	lacteos	Bebida de soja	leche de soja	243	1 taza
+173944	frutas	Plátano	banana	118	1 mediano
+171688	frutas	Manzana		182	1 mediana
+169097	frutas	Naranja		131	1 naranja
+169098	frutas	Zumo de naranja natural	jugo de naranja	86	el de 1 naranja
+169105	frutas	Mandarina	clementina	88	1 mediana
+167762	frutas	Fresas	fresones	12	1 mediana
+171711	frutas	Arándanos		148	1 taza
+174683	frutas	Uvas		49	10 uvas
+169118	frutas	Pera		178	1 mediana
+169928	frutas	Melocotón	durazno	150	1 mediano
+168153	frutas	Kiwi		69	1 kiwi
+169124	frutas	Piña	ananá	84	1 rodaja
+167765	frutas	Sandía		152	1 taza en dados
+169092	frutas	Melón cantalupo	melón
+169910	frutas	Mango		336	1 mango (sin piel ni hueso)
+171705	frutas	Aguacate	palta	201	1 aguacate (sin piel ni hueso)
+168191	frutas	Dátiles		24	1 dátil
+168165	frutas	Pasas	uvas pasas
+170457	verduras	Tomate	jitomate	123	1 mediano
+169247	verduras	Lechuga romana		47	1 taza
+169248	verduras	Lechuga iceberg		57	1 taza
+168462	verduras	Espinacas		30	1 taza
+170379	verduras	Brócoli en crudo	brécol
+169967	verduras	Brócoli cocido	brécol
+170393	verduras	Zanahoria		61	1 mediana
+170108	verduras	Pimiento rojo	morrón	119	1 mediano
+170000	verduras	Cebolla		110	1 mediana
+169291	verduras	Calabacín	zucchini	196	1 mediano
+169228	verduras	Berenjena
+169251	verduras	Champiñones	setas	18	1 mediano
+168409	verduras	Pepino		301	1 pepino
+169141	verduras	Judías verdes cocidas	ejotes, vainas	125	1 taza
+169986	verduras	Coliflor
+168389	verduras	Espárragos verdes
+168448	verduras	Calabaza
+171413	grasas	Aceite de oliva		13.5	1 cucharada
+170567	grasas	Almendras		28.35	23 almendras
+170187	grasas	Nueces		28.35	14 mitades
+173806	grasas	Cacahuetes tostados	maní, cacahuates
+172470	grasas	Crema de cacahuete	mantequilla de cacahuete	32	2 cucharadas
+168588	grasas	Crema de almendras	mantequilla de almendras	16	1 cucharada
+170162	grasas	Anacardos
+170184	grasas	Pistachos		28.35	49 pistachos
+170581	grasas	Avellanas		14	10 avellanas
+170554	grasas	Semillas de chía
+169414	grasas	Semillas de lino	linaza	7	1 cucharada (molidas)
+170562	grasas	Pipas de girasol peladas	semillas de girasol
+169094	grasas	Aceitunas negras	olivas	4.4	1 grande
+170273	otros	Chocolate negro (70-85 % de cacao)
+169593	otros	Cacao puro en polvo		5.4	1 cucharada
+169640	otros	Miel		21	1 cucharada
+169655	otros	Azúcar
+169641	otros	Mermelada		20	1 cucharada
+168746	otros	Cerveza
+173190	otros	Vino tinto		147	1 copa

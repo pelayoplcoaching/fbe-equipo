@@ -11,13 +11,16 @@ import { Imagen } from '../Imagen.jsx';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { productoPorCodigo, buscarProductos } from '../../datos/productos.js';
 import { codigoValido, limpiarCodigo, macrosDeCantidad, cantidadInicial, textoPor100, textoSumado, conReciente, recientesValidos, MAX_GRAMOS } from '../../logica/alimentos.js';
+// (10/12/2026) los alimentos básicos, sin envase (arroz cocido, pechuga, plátano…), con los valores de la USDA: se buscan al
+// escribir, sin red; su lista se pide al abrir el buscador
+import { buscarBasicos, esBasico, urlBasico, textoRacionBasico, MIN_LETRAS_BASICO } from '../../logica/alimentos-basicos.js';
 
 const claveRecientes = (id) => `fbe-productos-recientes:${id || 'yo'}`;
 
 // alSumar({ nombre, gramos, unidad, m }): lo que suma (la hoja lo añade a los campos que se ven); alVolver: a los totales
-export function SumarProducto({ alSumar, alVolver }) {
+export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
   const { backend, atleta } = useApp();
-  const [vista, setVista] = useState('inicio'); // inicio | escanear | buscar | producto
+  const [vista, setVista] = useState(inicio === 'buscar' ? 'buscar' : 'inicio'); // inicio | escanear | buscar | producto
   const [codigo, setCodigo] = useState('');
   const [texto, setTexto] = useState('');
   const [resultados, setResultados] = useState(null);
@@ -26,6 +29,15 @@ export function SumarProducto({ alSumar, alVolver }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   const [recientes, setRecientes] = useState(() => recientesValidos(leerPreferencia(claveRecientes(atleta?.id), [])));
+  // la lista de los básicos llega aparte, la primera vez que se abre el buscador (si no llega, se busca solo en Open Food Facts)
+  const [basicos, setBasicos] = useState(null);
+  useEffect(() => {
+    if (vista !== 'buscar' || basicos) return undefined;
+    let vivo = true;
+    import('../../datos/alimentos-basicos.js').then((m) => { if (vivo) setBasicos(m.ALIMENTOS_BASICOS); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [vista, basicos]);
+  const hallados = vista === 'buscar' && basicos ? buscarBasicos(basicos, texto) : [];
 
   const abrir = (p, g = null) => { setProducto(p); setGramos(g ?? cantidadInicial(p)); setVista('producto'); setError(null); };
   const porCodigo = async (c) => {
@@ -66,13 +78,13 @@ export function SumarProducto({ alSumar, alVolver }) {
   if (vista === 'producto' && producto) {
     const u = producto.unidad;
     const opciones = [
-      producto.racion_g && [producto.racion_g, `1 ración (${producto.racion_g} ${u})`],
+      producto.racion_g && [producto.racion_g, esBasico(producto) ? textoRacionBasico(producto) : `1 ración (${producto.racion_g} ${u})`],
       [100, `100 ${u}`],
       producto.ultima_g && producto.ultima_g !== producto.racion_g && producto.ultima_g !== 100 && [producto.ultima_g, `Lo de la otra vez (${producto.ultima_g} ${u})`],
     ].filter(Boolean);
     return (
       <div class="producto-vista pila-s">
-        <button type="button" class="btn-texto" style="justify-self:start" onClick={() => setVista(resultados ? 'buscar' : 'inicio')}><Icono n="atras" /> Otro producto</button>
+        <button type="button" class="btn-texto" style="justify-self:start" onClick={() => setVista(resultados || esBasico(producto) || inicio === 'buscar' ? 'buscar' : 'inicio')}><Icono n="atras" /> {esBasico(producto) ? 'Otro alimento' : 'Otro producto'}</button>
         <div class="producto-cab">
           {producto.imagen ? <img class="producto-foto" src={producto.imagen} alt="" width="56" height="56" loading="lazy" referrerpolicy="no-referrer" /> : <span class="producto-foto producto-foto-vacia" aria-hidden="true"><Icono n="carrito" /></span>}
           <div class="pila-xs">
@@ -90,7 +102,9 @@ export function SumarProducto({ alSumar, alVolver }) {
         </div>
         {m && <p class="peq" aria-live="polite">Suma <strong>{textoSumado(m, gramos, u)}</strong>{m.carbos_g != null ? ` · H ${String(m.carbos_g).replace('.', ',')} · G ${String(m.grasa_g ?? 0).replace('.', ',')}` : ''}</p>}
         <button type="button" class="btn btn-primario" disabled={!m} onClick={sumar}><Icono n="mas" /> Sumar a lo del día</button>
-        <p class="mini terciario">Datos de <a href={`https://world.openfoodfacts.org/product/${producto.codigo}`} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, una base abierta: revisa que cuadren con la etiqueta.</p>
+        {esBasico(producto)
+          ? <p class="mini terciario" data-basico-fuente="">Valores medios de <a href={urlBasico(producto)} target="_blank" rel="noopener noreferrer">USDA FoodData Central</a>: lo tuyo puede variar un poco según la pieza y cómo lo cocines.</p>
+          : <p class="mini terciario">Datos de <a href={`https://world.openfoodfacts.org/product/${producto.codigo}`} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, una base abierta: revisa que cuadren con la etiqueta.</p>}
       </div>
     );
   }
@@ -98,16 +112,27 @@ export function SumarProducto({ alSumar, alVolver }) {
   if (vista === 'buscar') {
     return (
       <div class="pila-s">
-        <button type="button" class="btn-texto" style="justify-self:start" onClick={() => { setVista('inicio'); setResultados(null); setError(null); }}><Icono n="atras" /> Volver</button>
+        <button type="button" class="btn-texto" style="justify-self:start" onClick={() => { if (inicio === 'buscar') { alVolver(); return; } setVista('inicio'); setResultados(null); setError(null); }}><Icono n="atras" /> {inicio === 'buscar' ? 'Volver a los totales' : 'Volver'}</button>
         <form class="fila" onSubmit={buscar} role="search">
-          <label class="sr" for="prod-buscar">Buscar un producto por su nombre</label>
-          <input id="prod-buscar" class="entrada" type="search" enterkeyhint="search" maxLength={80} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Yogur griego, pan integral…" autoFocus />
+          <label class="sr" for="prod-buscar">Buscar un alimento o un producto por su nombre</label>
+          <input id="prod-buscar" class="entrada" type="search" enterkeyhint="search" maxLength={80} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Arroz cocido, plátano, yogur griego…" autoFocus />
           <button type="submit" class="btn" disabled={ocupado}><Icono n="buscar" /> Buscar</button>
         </form>
         {error && <div class="error" role="alert">{error}</div>}
+        {/* (10/12/2026) los básicos, sin envase, salen al escribir; los envasados, al pulsar «Buscar» (Open Food Facts) */}
+        {hallados.length > 0 && (
+          <section class="pila-xs" aria-labelledby="prod-basicos-t" data-basicos="">
+            <h3 class="etq" id="prod-basicos-t">Alimentos básicos</h3>
+            <ul class="lista-productos">
+              {hallados.map((p) => <li key={p.codigo}><FilaProducto p={p} alTocar={() => abrir(p)} /></li>)}
+            </ul>
+          </section>
+        )}
+        {basicos && texto.trim().length >= MIN_LETRAS_BASICO && !hallados.length && !resultados && !ocupado && <p class="mini terciario">No está entre los alimentos básicos. Pulsa «Buscar» para mirar en los productos envasados.</p>}
+        {hallados.length > 0 && !resultados && !ocupado && <p class="mini terciario">¿Es un producto de supermercado? Pulsa «Buscar» y lo miramos en Open Food Facts.</p>}
         {ocupado && <p class="peq secundario" role="status">Buscando en Open Food Facts…</p>}
         {resultados && !ocupado && (resultados.length ? (
-          <ul class="lista-productos" aria-label="Productos encontrados">
+          <ul class="lista-productos" aria-label="Productos envasados encontrados">
             {resultados.map((p, i) => <li key={p.codigo || i}><FilaProducto p={p} alTocar={() => abrir(p)} /></li>)}
           </ul>
         ) : <p class="peq secundario">No sale nada con ese nombre. Prueba con menos palabras o escanea el código.</p>)}

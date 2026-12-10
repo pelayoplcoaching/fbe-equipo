@@ -107,7 +107,7 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null, conMe
           <SiCasiNo valor={f.cumplido} ocupado={ocupado} alElegir={(v) => guardar({ cumplido: v, nota: f.nota })} />
         </>
       ) : producto ? (
-        <SumarProducto alSumar={alSumar} alVolver={() => setProducto(false)} />
+        <SumarProducto alSumar={alSumar} alVolver={() => setProducto(false)} inicio={producto === 'buscar' ? 'buscar' : 'inicio'} />
       ) : (
         <>
           {delMenu && !esLoDelMenu(f, delMenu, camposVisibles) && (
@@ -140,7 +140,11 @@ export function HojaNutricion({ r, alCerrar, alGuardar, diaInicial = null, conMe
             </p>
           )}
           {/* (escáner) para quien no cuenta con otra app: el código de barras de lo que ha comido suma a los totales */}
-          <button type="button" class="btn btn-peq plano sumar-producto-btn" disabled={ocupado} onClick={() => setProducto(true)}><Icono n="camara" /> Sumar un producto (código de barras)</button>
+          {/* (10/12/2026) y lo que no lleva envase (arroz cocido, pechuga, plátano…): se busca por su nombre, con sus gramos */}
+          <div class="fila-envolver sumar-al-dia">
+            <button type="button" class="btn btn-peq plano" data-sumar-alimento="" disabled={ocupado} onClick={() => setProducto('buscar')}><Icono n="buscar" /> Buscar un alimento</button>
+            <button type="button" class="btn btn-peq plano sumar-producto-btn" disabled={ocupado} onClick={() => setProducto(true)}><Icono n="camara" /> Sumar un producto (código de barras)</button>
+          </div>
           {sumados.length > 0 && (
             <section class="pila-xs" aria-labelledby="nut-sumados-t">
               <h3 class="etq" id="nut-sumados-t">Sumado con productos: {totalSumado(sumados).kcal} kcal</h3>

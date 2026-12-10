@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.315': {
+    // (10/12/2026: nutrición, tanda 6, mejora 13. Los alimentos básicos, sin envase, con buscador: 141 alimentos con los
+    // valores por 100 g y las raciones de la tabla de la USDA (FoodData Central), que eligió Pelayo. Sin migraciones)
+    atleta: [
+      'Al apuntar tu nutrición, «Buscar un alimento»: arroz cocido, pechuga, plátano… Escribe su nombre, pon los gramos y se suma.',
+      'Son 141 alimentos sin envase, con los valores de la tabla de la USDA. Los envasados siguen con el escáner.',
+    ],
+    coach: [
+      'Tus atletas pueden sumar alimentos sin envase por su nombre (141, con los valores de la USDA) al apuntar la nutrición.',
+    ],
+  },
   '0.314': {
     // (10/12/2026: nutrición. Los recordatorios que enciende cada atleta —sus comidas a su hora y pesarse—, con la migración
     // 129; comer fuera por tipo de sitio, encendido (Pelayo aprobó los textos); y lo que quedaba de la tanda de belleza: los
