@@ -224,6 +224,12 @@ console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scr
   const build = leer('scripts/build.mjs'), cfg = JSON.parse(leer('nativa/capacitor.config.json')), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
   check(build.includes('writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));') && cfg.plugins?.CapacitorUpdater?.autoUpdate === false && pkg.dependencies['@capgo/capacitor-updater'] === '8.54.2' && spm.includes('CapgoCapacitorUpdater'),
     'el manifiesto sale con cada publicación, y el plugin va en modo propio (sin su servicio)');
+  // (11/12/2026) Dentro de la app la página es capacitor://localhost: 'self' no es la web publicada, y sin su dirección en
+  // connect-src el navegador bloqueaba la lectura del manifiesto (la app nunca veía la versión nueva).
+  const { WEB_APP } = await import('../web/src/logica/version-nativa.js');
+  const csp = (/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(leer('web/index.html')) || [])[1] || '';
+  const conectar = (/connect-src ([^;]+)/.exec(csp) || [])[1]?.split(/\s+/) || [];
+  check(conectar.includes(new URL(WEB_APP).origin), 'la regla de seguridad de la página deja leer el manifiesto publicado desde la app (connect-src con la dirección de la web)');
   let m = null; try { m = JSON.parse(leer('dist/app/manifiesto.json')); } catch { /* sin compilar */ }
   check(!m || (m.archivos.some((x) => x.file_name === 'index.html') && m.archivos.some((x) => x.file_name === 'config.js') && !m.archivos.some((x) => x.file_name.startsWith('app/') || x.file_name.startsWith('.') || x.file_name === 'sw.js' && false) && m.archivos.every((x) => /^[0-9a-f]{64}$/.test(x.file_hash))),
     'con todos los archivos de la web (index.html y config.js incluidos) y su huella sha256');
