@@ -153,7 +153,7 @@ console.log('\n8 · El final del descanso como una alarma (iOS 26)');
 {
   const a = leer('nativa/ios/App/Compartido/Alarma.swift'), info = leer('nativa/ios/App/App/Info.plist'), pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
   check(a.includes('AlarmManager.shared') && a.includes('#available(iOS 26.0, *)') && a.includes('canImport(AlarmKit)'), 'AlarmKit, solo en iOS 26 (en los de antes, el aviso de siempre)');
-  check(info.includes('NSAlarmKitUsageDescription') && (pbx.match(/-weak_framework/g) || []).length === 4, 'pide permiso y no rompe la app en iPhones de antes');
+  check(info.includes('NSAlarmKitUsageDescription') && (pbx.match(/\tAlarmKit,/g) || []).length === 4, 'pide permiso y no rompe la app en iPhones de antes');
   check(leer('nativa/ios/App/Compartido/Descanso.swift').includes('AlarmaDescanso.hayUna()') && leer('nativa/ios/App/Compartido/Descanso.swift').includes('AlarmaDescanso.cancelar()'), '«+30 s» y «Saltar» en la pantalla bloqueada mueven o quitan la alarma');
   const av = leer('web/src/datos/avisos-app.js');
   check(av.includes("alarmaProgramar({ fin: t + 1000") && /cancelarDescanso\(\) \{[\s\S]*alarmaCancelar/.test(av), 'la sesión la programa (un segundo después, como el aviso) y la quita');
@@ -201,6 +201,25 @@ console.log('\n9 · La sesión entera en la pantalla bloqueada y la isla dinámi
   check(d.includes('var modo: String? = nil') && d.includes('var enSerie: Bool { modo == "serie" }') && sw.includes('if ctx.state.enSerie { SesionBloqueada'), 'el iPhone pinta la sesión entre descansos (y el descanso como siempre)');
   check(sw.includes('Text(estado.inicio, style: .timer)') && !/peso corporal|kg de peso/i.test(sw), 'el reloj de la sesión cuenta hacia arriba; nada de salud');
   check(leer('web/src/ui/atleta/Sesion.jsx').includes('m.seguirSesion(atleta.id)') && leer('web/src/ui/atleta/Sesion.jsx').includes('desde: Number.isFinite(inicio) ? inicio : null'), 'la sesión lo enciende y guarda cuándo empezó');
+}
+
+console.log('\n10 · La comida: escáner de Apple, leer la etiqueta y con tus palabras');
+{
+  const { etiquetaDeTexto } = await import('../web/src/logica/etiqueta.js');
+  const avena = etiquetaDeTexto(['INFORMACIÓN NUTRICIONAL', 'Por 100 g  Por ración (40 g)', 'Valor energético  1559 kJ / 372 kcal  624 kJ / 149 kcal', 'Grasas  7,0 g  2,8 g', 'de las cuales saturadas  1,2 g  0,5 g', 'Hidratos de carbono  58,7 g  23,5 g', 'de los cuales azúcares  1,0 g  0,4 g', 'Fibra alimentaria  10 g  4,0 g', 'Proteínas  13,5 g  5,4 g', 'Sal  0,01 g  0 g']);
+  check(avena && avena.por100.kcal === 372 && avena.por100.proteina_g === 13.5 && avena.por100.carbos_g === 58.7 && avena.por100.grasa_g === 7 && avena.por100.fibra_g === 10 && !avena.dudoso, 'una etiqueta de la UE: la columna de 100 g (sin las «de las cuales» ni la ración)');
+  const partida = etiquetaDeTexto(['Valor energético', '62 kcal', 'Grasas', '1,5 g', 'Saturadas', '1,0 g', 'Hidratos de carbono', '7,1 g', 'Azúcares', '7,1 g', 'Proteínas', '4,8 g']);
+  check(partida?.por100.kcal === 62 && partida.por100.grasa_g === 1.5 && partida.por100.carbos_g === 7.1 && partida.por100.proteina_g === 4.8, 'con la tabla leída en dos columnas (cada valor en la línea de abajo)');
+  check(etiquetaDeTexto(['Energy 1680kJ/400kcal', 'Fat 9.5g', 'of which saturates 2g', 'Carbohydrate 60g', 'Protein 15g'])?.por100.grasa_g === 9.5, 'en inglés');
+  check(etiquetaDeTexto(['Por 100 ml', 'Valor energético 192 kJ / 46 kcal', 'Proteínas 1,0 g'])?.unidad === 'ml' && etiquetaDeTexto(['Energía 418 kJ', 'Proteínas 20 g'])?.por100.kcal === 100, 'las bebidas, por 100 ml; solo con kJ, pasa a kcal');
+  check(etiquetaDeTexto(['Ingredientes: agua, sal']) === null && etiquetaDeTexto([]) === null, 'sin energía o sin proteínas, nada (se busca por nombre)');
+  check(etiquetaDeTexto(['Valor energético 100 kcal', 'Proteínas 80 g', 'Grasas 50 g', 'Hidratos de carbono 20 g'])?.dudoso === true, 'si las cuentas no cuadran, avisa antes de sumar');
+  const pr = leer('web/src/ui/atleta/Productos.jsx'), cm = leer('nativa/ios/App/App/Comida.swift');
+  check(pr.includes('P.escanearCodigo()') && cm.includes('DataScannerViewController') && cm.includes('.ean13, .ean8, .upce'), 'en la app, el escáner de códigos de Apple (en la web, el de siempre)');
+  check(pr.includes('leerEtiqueta?.()') && cm.includes('VNDocumentCameraViewController') && cm.includes('VNRecognizeTextRequest') && cm.includes('"es-ES", "en-US"'), 'la etiqueta: el escáner de documentos y el texto leído en el propio iPhone');
+  check(pr.includes("nativa?.ia === 'si'") && cm.includes('LanguageModelSession') && cm.includes('@Generable') && cm.includes('.appleIntelligenceNotEnabled'), 'con tus palabras: el modelo de Apple Intelligence del iPhone, solo si lo hay');
+  check(pr.includes('buscarBasicos(filas, a.nombre, 1)[0]') && pr.includes('macrosDeCantidad(x.p, x.gramos)'), 'lo entendido se busca en los alimentos básicos (con sus valores) y los gramos se pueden cambiar');
+  check((leer('nativa/ios/App/App.xcodeproj/project.pbxproj').match(/FoundationModels/g) || []).length === 2, 'sin romper la app en iPhones de antes');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

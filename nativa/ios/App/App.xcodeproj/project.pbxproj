@@ -38,6 +38,7 @@
 		FBE56381776DC9333733A283 /* AvisosRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5910C9E894217156526D1 /* AvisosRouter.swift */; };
 		FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE552235572E6C51D409579 /* Alarma.swift */; };
 		FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE552235572E6C51D409579 /* Alarma.swift */; };
+		FBE5B74FB63258891F043B36 /* Comida.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE55EFA2C732D90E1B122A5 /* Comida.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,6 +99,7 @@
 		FBE529A1BC704ED1D3A5563E /* Atajos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atajos.swift; sourceTree = "<group>"; };
 		FBE5910C9E894217156526D1 /* AvisosRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisosRouter.swift; sourceTree = "<group>"; };
 		FBE552235572E6C51D409579 /* Alarma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarma.swift; sourceTree = "<group>"; };
+		FBE55EFA2C732D90E1B122A5 /* Comida.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comida.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -142,6 +144,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE55EFA2C732D90E1B122A5 /* Comida.swift */,
 				FBE5910C9E894217156526D1 /* AvisosRouter.swift */,
 				FBE529A1BC704ED1D3A5563E /* Atajos.swift */,
 				FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */,
@@ -302,6 +305,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5B74FB63258891F043B36 /* Comida.swift in Sources */,
 				FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */,
 				FBE56381776DC9333733A283 /* AvisosRouter.swift in Sources */,
 				FBE5BE7C131FB9605B6BB3CF /* Atajos.swift in Sources */,
@@ -487,6 +491,8 @@
 					"$(inherited)",
 					"-weak_framework",
 					AlarmKit,
+					"-weak_framework",
+					FoundationModels,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -515,6 +521,8 @@
 					"$(inherited)",
 					"-weak_framework",
 					AlarmKit,
+					"-weak_framework",
+					FoundationModels,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

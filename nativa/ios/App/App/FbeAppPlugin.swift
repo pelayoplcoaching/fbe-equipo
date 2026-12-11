@@ -22,7 +22,11 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "alarmaEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "alarmaPedir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "alarmaProgramar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "alarmaCancelar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "alarmaCancelar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comidaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "escanearCodigo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "leerEtiqueta", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "entenderComida", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -59,6 +63,35 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func borrarIndice(_ call: CAPPluginCall) {
         CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio]) { _ in call.resolve() }
+    }
+
+    // MARK: la comida (Comida.swift)
+
+    /// Qué se puede en este iPhone: el escáner de códigos, el de etiquetas y Apple Intelligence ("si", "no", "apagado", "preparando")
+    @objc func comidaEstado(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["codigo": ComidaNativa.escanerDisponible, "etiqueta": ComidaNativa.documentosDisponible, "ia": ComidaNativa.estadoIA()])
+        }
+    }
+    @objc func escanearCodigo(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else { call.resolve(["codigo": NSNull()]); return }
+            ComidaNativa.escanearCodigo(desde: vc) { c in call.resolve(["codigo": c ?? NSNull()]) }
+        }
+    }
+    @objc func leerEtiqueta(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else { call.resolve(["cancelado": true]); return }
+            ComidaNativa.leerEtiqueta(desde: vc) { l in
+                if let l { call.resolve(["lineas": l]) } else { call.resolve(["cancelado": true]) }
+            }
+        }
+    }
+    @objc func entenderComida(_ call: CAPPluginCall) {
+        let texto = call.getString("texto") ?? ""
+        Task {
+            if let a = await ComidaNativa.entender(texto) { call.resolve(["alimentos": a]) } else { call.resolve(["alimentos": NSNull()]) }
+        }
     }
 
     // MARK: el final del descanso como una alarma (Alarma.swift)

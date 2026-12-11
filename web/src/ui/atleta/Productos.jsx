@@ -14,6 +14,7 @@ import { codigoValido, limpiarCodigo, macrosDeCantidad, cantidadInicial, textoPo
 // (10/12/2026) los alimentos básicos, sin envase (arroz cocido, pechuga, plátano…), con los valores de la USDA: se buscan al
 // escribir, sin red; su lista se pide al abrir el buscador
 import { buscarBasicos, esBasico, urlBasico, fuenteBasico, textoRacionBasico, MIN_LETRAS_BASICO } from '../../logica/alimentos-basicos.js';
+import { esApp, pluginNativo } from '../nativo.js';
 
 const claveRecientes = (id) => `fbe-productos-recientes:${id || 'yo'}`;
 
@@ -38,6 +39,55 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
     return () => { vivo = false; };
   }, [vista, basicos]);
   const hallados = vista === 'buscar' && basicos ? buscarBasicos(basicos, texto) : [];
+  // (mejoras nativas, 11/12/2026) En la app de iPhone: el escáner de códigos de Apple, leer la etiqueta con la cámara y,
+  // con Apple Intelligence, decirlo con tus palabras (nativa/ios/App/App/Comida.swift). { codigo, etiqueta, ia }
+  const [nativa, setNativa] = useState(null);
+  useEffect(() => {
+    if (!esApp()) return undefined;
+    let vivo = true;
+    Promise.resolve(pluginNativo('FbeApp')?.comidaEstado?.()).then((r) => { if (vivo && r) setNativa(r); }).catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+  const escanear = async () => {
+    setError(null);
+    const P = pluginNativo('FbeApp');
+    if (!nativa?.codigo || !P?.escanearCodigo) { setVista('escanear'); return; }
+    const r = await Promise.resolve(P.escanearCodigo()).catch(() => null);
+    if (r?.codigo) { setCodigo(r.codigo); porCodigo(r.codigo); }
+  };
+  const leerEtiqueta = async () => {
+    setError(null);
+    const r = await Promise.resolve(pluginNativo('FbeApp')?.leerEtiqueta?.()).catch(() => null);
+    if (!r || r.cancelado) return;
+    const { etiquetaDeTexto } = await import('../../logica/etiqueta.js');
+    const p = etiquetaDeTexto(r.lineas);
+    if (p) abrir(p, 100);
+    else setError('No he podido leer los valores de la etiqueta. Prueba con la tabla de frente, recta y con buena luz, o busca el producto por su nombre.');
+  };
+  const [frase, setFrase] = useState('');
+  const [entendidos, setEntendidos] = useState(null); // [{ nombre, gramos, p }]
+  const entender = async (e) => {
+    e?.preventDefault?.();
+    if (frase.trim().length < 3) { setError('Escribe lo que has comido.'); return; }
+    setOcupado(true); setError(null); setEntendidos(null);
+    try {
+      const r = await pluginNativo('FbeApp')?.entenderComida?.({ texto: frase.trim() });
+      const lista = Array.isArray(r?.alimentos) ? r.alimentos.filter((a) => a && a.nombre && Number(a.gramos) > 0) : [];
+      if (!lista.length) setError('No lo he entendido. Prueba con algo como «200 g de pollo con arroz y un plátano».');
+      else {
+        const filas = basicos || (await import('../../datos/alimentos-basicos.js')).ALIMENTOS_BASICOS;
+        if (!basicos) setBasicos(filas);
+        setEntendidos(lista.map((a, i) => ({ k: i, nombre: String(a.nombre), gramos: Math.min(MAX_GRAMOS, Math.round(Number(a.gramos))), p: buscarBasicos(filas, a.nombre, 1)[0] || null })));
+      }
+    } catch { setError('No lo he entendido. Prueba otra vez.'); }
+    setOcupado(false);
+  };
+  const sumarEntendidos = () => {
+    for (const x of entendidos || []) {
+      const mm = x.p ? macrosDeCantidad(x.p, x.gramos) : null;
+      if (mm) alSumar({ nombre: x.p.nombre, gramos: x.gramos, unidad: x.p.unidad, m: mm });
+    }
+  };
 
   const abrir = (p, g = null) => { setProducto(p); setGramos(g ?? cantidadInicial(p)); setVista('producto'); setError(null); };
   const porCodigo = async (c) => {
@@ -102,9 +152,43 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
         </div>
         {m && <p class="peq" aria-live="polite">Suma <strong>{textoSumado(m, gramos, u)}</strong>{m.carbos_g != null ? ` · H ${String(m.carbos_g).replace('.', ',')} · G ${String(m.grasa_g ?? 0).replace('.', ',')}` : ''}</p>}
         <button type="button" class="btn btn-primario" disabled={!m} onClick={sumar}><Icono n="mas" /> Sumar a lo del día</button>
-        {esBasico(producto)
+        {producto.etiqueta && producto.dudoso && <span class="mini nota-coach" role="note"><Icono n="alerta" /><span>Las cuentas de la etiqueta no me cuadran: revisa los valores antes de sumar.</span></span>}
+        {producto.etiqueta ? <p class="mini terciario" data-etiqueta-fuente="">Valores leídos de la etiqueta en tu iPhone (por 100 {u}): revisa que cuadren con el envase.</p> : esBasico(producto)
           ? <p class="mini terciario" data-basico-fuente="">Valores medios de <a href={urlBasico(producto)} target="_blank" rel="noopener noreferrer">{fuenteBasico(producto)}</a>: lo tuyo puede variar un poco según la pieza y cómo lo cocines.</p>
           : <p class="mini terciario">Datos de <a href={`https://world.openfoodfacts.org/product/${producto.codigo}`} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, una base abierta: revisa que cuadren con la etiqueta.</p>}
+      </div>
+    );
+  }
+
+  if (vista === 'palabras') {
+    const conValores = (entendidos || []).filter((x) => x.p && macrosDeCantidad(x.p, x.gramos));
+    return (
+      <div class="pila-s" data-vista-palabras="">
+        <button type="button" class="btn-texto" style="justify-self:start" onClick={() => { setVista('inicio'); setEntendidos(null); setError(null); }}><Icono n="atras" /> Volver</button>
+        <form class="pila-xs" onSubmit={entender}>
+          <label for="prod-frase">¿Qué has comido?</label>
+          <textarea id="prod-frase" class="entrada" rows={3} maxLength={400} value={frase} onInput={(e) => setFrase(e.currentTarget.value)} placeholder="200 g de pollo con arroz y un plátano" autoFocus />
+          <button type="submit" class="btn btn-primario" style="justify-self:start" disabled={ocupado}><Icono n="texto" /> {ocupado ? 'Pensando…' : 'Entenderlo'}</button>
+        </form>
+        {error && <div class="error" role="alert">{error}</div>}
+        {entendidos && (
+          <section class="pila-xs" aria-labelledby="prod-entendido-t">
+            <h3 class="etq" id="prod-entendido-t">Lo que he entendido</h3>
+            <ul class="lista-productos">
+              {entendidos.map((x) => (
+                <li key={x.k} class="fila palabras-fila">
+                  <div class="pila-xs" style="flex:1;min-width:0">
+                    <strong>{x.p ? x.p.nombre : x.nombre}</strong>
+                    <span class="mini terciario">{x.p ? textoPor100(x.p) : 'No lo encuentro entre los alimentos básicos: búscalo por su nombre.'}</span>
+                  </div>
+                  {x.p && <Paso id={`prod-g-${x.k}`} valor={x.gramos} paso={10} min={1} max={MAX_GRAMOS} dec={0} etiqueta="gramos" alCambiar={(g) => setEntendidos((l) => l.map((y) => (y.k === x.k ? { ...y, gramos: g } : y)))} />}
+                </li>
+              ))}
+            </ul>
+            <p class="mini terciario">Los gramos de lo que no dices con número son aproximados: cámbialos si no cuadran. Lo ha entendido tu iPhone, sin enviar nada.</p>
+            <button type="button" class="btn btn-primario" style="justify-self:start" disabled={!conValores.length} onClick={sumarEntendidos}><Icono n="mas" /> Sumar {conValores.length === 1 ? 'esto' : `estos ${conValores.length}`} a lo del día</button>
+          </section>
+        )}
       </div>
     );
   }
@@ -145,8 +229,10 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       <button type="button" class="btn-texto" style="justify-self:start" onClick={alVolver}><Icono n="atras" /> Volver a los totales</button>
       <Imagen id="escaner" clase="franja-ilu franja-hoja franja-escaner" tamanos="(min-width: 640px) 560px, 92vw" />
       <div class="fila-envolver">
-        <button type="button" class="btn btn-primario" disabled={ocupado} onClick={() => { setError(null); setVista('escanear'); }}><Icono n="camara" /> Escanear el código</button>
+        <button type="button" class="btn btn-primario" disabled={ocupado} onClick={escanear}><Icono n="camara" /> Escanear el código</button>
         <button type="button" class="btn" disabled={ocupado} onClick={() => { setError(null); setVista('buscar'); }}><Icono n="buscar" /> Buscar por nombre</button>
+        {nativa?.etiqueta && <button type="button" class="btn" disabled={ocupado} onClick={leerEtiqueta} data-etiqueta=""><Icono n="documento" /> Leer la etiqueta</button>}
+        {nativa?.ia === 'si' && <button type="button" class="btn" disabled={ocupado} onClick={() => { setError(null); setVista('palabras'); }} data-palabras=""><Icono n="texto" /> Con tus palabras</button>}
       </div>
       <form class="fila" onSubmit={(e) => { e.preventDefault(); porCodigo(codigo); }}>
         <label class="sr" for="prod-codigo">Código de barras</label>
