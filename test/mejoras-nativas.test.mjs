@@ -217,7 +217,7 @@ console.log('\n10 · La comida: escáner de Apple, leer la etiqueta y con tus pa
   const pr = leer('web/src/ui/atleta/Productos.jsx'), cm = leer('nativa/ios/App/App/Comida.swift');
   check(pr.includes('P.escanearCodigo()') && cm.includes('DataScannerViewController') && cm.includes('.ean13, .ean8, .upce'), 'en la app, el escáner de códigos de Apple (en la web, el de siempre)');
   check(pr.includes('leerEtiqueta?.()') && cm.includes('VNDocumentCameraViewController') && cm.includes('VNRecognizeTextRequest') && cm.includes('"es-ES", "en-US"'), 'la etiqueta: el escáner de documentos y el texto leído en el propio iPhone');
-  check(pr.includes("nativa?.ia === 'si'") && cm.includes('LanguageModelSession') && cm.includes('@Generable') && cm.includes('.appleIntelligenceNotEnabled'), 'con tus palabras: el modelo de Apple Intelligence del iPhone, solo si lo hay');
+  check(pr.includes("nativa?.ia === 'si'") && cm.includes('LanguageModelSession') && cm.includes('func leerLineas') && cm.includes('.appleIntelligenceNotEnabled'), 'con tus palabras: el modelo de Apple Intelligence del iPhone, solo si lo hay');
   check(pr.includes('buscarBasicos(filas, a.nombre, 1)[0]') && pr.includes('macrosDeCantidad(x.p, x.gramos)'), 'lo entendido se busca en los alimentos básicos (con sus valores) y los gramos se pueden cambiar');
   check((leer('nativa/ios/App/App.xcodeproj/project.pbxproj').match(/FoundationModels/g) || []).length === 2, 'sin romper la app en iPhones de antes');
 }
@@ -229,6 +229,33 @@ console.log('\n11 · El pulso de una banda de pecho en la sesión');
   check(info.includes('NSBluetoothAlwaysUsageDescription') && leer('nativa/ios/App/App/PrivacyInfo.xcprivacy').includes('NSPrivacyAccessedAPICategoryUserDefaults'), 'pide el Bluetooth y declara lo que guarda (solo qué banda es)');
   check(ps.includes("addListener('pulso'") && ps.includes('pulsoUltima') && ps.includes('no se guarda') && leer('web/src/ui/atleta/Sesion.jsx').includes('<PulsoSesion />'), 'en la cabecera de la sesión; la de siempre se conecta sola; no se guarda');
   check(!/pulsoGuardar|guardarPulso/.test(ps), 'no se manda a ningún sitio');
+}
+
+console.log('\n12 · Los widgets al día sin abrir la app (pasada la medianoche)');
+{
+  const W = await import('../web/src/logica/widgets.js');
+  const m = W.piezaManana({ fecha: '2026-12-12', tipo: 'entreno', nombre: 'Torso B', semanaN: 3, bloque: 'Fuerza base', semana: { diasHechos: ['2026-12-08'], diasPrevistos: ['2026-12-12'], hechas: 2, total: 4, racha: null } });
+  check(m.fecha === '2026-12-12' && m.hoy.titulo === 'Torso B' && m.hoy.dia === 'sábado 12' && m.semana.dias.some((d) => d.e === 'hoy'), 'mañana: la sesión que toca y la semana con mañana como hoy');
+  check(W.piezaManana({ fecha: 'x', tipo: 'entreno', nombre: 'A' }) === null && W.piezaManana({ fecha: '2026-12-12', tipo: 'sin' }) === null, 'sin fecha o sin nada que enseñar, nada');
+  const s = W.piezaSuplementos([{ id: 'a', nombre: 'Creatina', tomado: true }]);
+  const p = W.piezaProtocolos([{ p: { id: 'luz', titulo: 'Luz' }, st: {}, hecho: true }, { p: { id: 'sem', titulo: 'Dos veces' }, st: {}, hecho: false, listo: true }]);
+  const d = W.datosWidgets({ s, p, manana: m }, { fecha: '2026-12-11' });
+  check(d.manana.falta.length === 3 && !d.manana.falta[0].hecho && !d.manana.falta[1].hecho && d.manana.falta[2].hecho, 'lo de hoy, mañana sin marcar (lo ya cumplido de la semana, como está)');
+  const sw = leer('nativa/ios/App/Compartido/WidgetsDatos.swift'), pv = leer('nativa/ios/App/FBEWidgets/Proveedor.swift'), hoy = leer('web/src/ui/atleta/Hoy.jsx');
+  check(sw.includes('func alDia(_ hoy: String) -> DatosWidgets') && sw.includes('.alDia(hoy)') && pv.includes('AlmacenWidgets.datos(FechaMadrid.dia(medianoche.addingTimeInterval(1)))'), 'a medianoche el widget pasa a lo de mañana (y lo marcado desde el widget, también)');
+  check(sw.includes('d.menu = nil') && sw.includes('d.llegas = nil'), 'sin el menú ni «Cómo llegas» (dependen del día)');
+  check(hoy.includes("usePiezaWidget('manana'") && hoy.includes('!dias &&') && hoy.includes('racha: null'), 'solo si mañana sigue en esta semana del plan; sin la racha');
+}
+
+console.log('\n13 · Los mensajes del coach, con su foto en el aviso');
+{
+  const { cuerpoApns } = await import('../supabase/functions/enviar-notificaciones/apns.js');
+  check(cuerpoApns({ tipo: 'respuesta', url: '#mensajes', titulo: 'Pelayo te ha escrito' }).aps['mutable-content'] === 1 && !('mutable-content' in cuerpoApns({ tipo: 'suplementos', titulo: 'x' }).aps), 'solo los mensajes pasan por la extensión (mutable-content)');
+  const ns = leer('nativa/ios/App/FBEAvisos/NotificationService.swift'), info = leer('nativa/ios/App/FBEAvisos/Info.plist'), pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+  check(ns.includes('UNNotificationServiceExtension') && ns.includes('serviceExtensionTimeWillExpire') && ns.includes('AlmacenWidgets.remitente()'), 'la extensión pone la foto que dejó la app (y si tarda, sale como llegó)');
+  check(info.includes('com.apple.usernotifications.service') && info.includes('<key>FBEComunicacion</key>\n\t<false/>') && ns.includes('INSendMessageIntent'), 'como en las apps de mensajes cuando se active «Avisos de comunicación»; hasta entonces, la foto pequeña a la derecha');
+  check(pbx.includes('FBEAvisos.appex in Embed Foundation Extensions') && pbx.includes('PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.avisos;') && leer('.github/workflows/ios-testflight.yml').includes('com.fuerzabasadaenevidencia.equipo.avisos'), 'va dentro de la app, con su identificador y su perfil');
+  check(leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('borrar(cuentaRemitente)') && leer('web/src/ui/atleta/AtletaApp.jsx').includes('m.guardarRemitente({ foto, nombre })'), 'la app la deja al abrirse y se borra al cerrar sesión');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

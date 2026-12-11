@@ -22,7 +22,7 @@ let ultimoJson = null;
 // Cada pieza, de lo que deja su pantalla a lo que enseña su widget
 const CONVERTIR = {
   hoy: (L, e) => L.piezaHoy(e), semana: (L, e) => L.piezaSemana(e), s: (L, e) => L.piezaSuplementos(e), p: (L, e) => L.piezaProtocolos(e),
-  menu: (L, e) => L.piezaMenu(e), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
+  menu: (L, e) => L.piezaMenu(e), manana: (L, e) => L.piezaManana(e), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
 async function mandar() {
@@ -117,6 +117,17 @@ export function descansoFuera() {
   if (sesionDe() && ponerSesionViva()) return;
   enVivo = false;
   Promise.resolve(W()?.descansoTerminar?.()).catch(() => {});
+}
+
+// ---------------------------------------------------------------- quién escribe, en los avisos
+// (mejoras nativas) El nombre y la foto del coach, para que sus mensajes lleguen con su foto (nativa/ios/App/FBEAvisos).
+// foto: la de la base (data:image/…;base64,…), pequeña
+export function guardarRemitente({ nombre = null, foto = null } = {}) {
+  const P = W();
+  if (!P?.guardarRemitente) return;
+  const m = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(foto || ''));
+  const base64 = m && m[2].length < 250000 ? m[2] : undefined;
+  Promise.resolve(P.guardarRemitente({ nombre: nombre ? String(nombre).slice(0, 40) : undefined, foto: base64 })).catch(() => {});
 }
 
 // ---------------------------------------------------------------- la sesión entera en vivo

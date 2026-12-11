@@ -73,18 +73,18 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Qué se puede en este iPhone: el escáner de códigos, el de etiquetas y Apple Intelligence ("si", "no", "apagado", "preparando")
     @objc func comidaEstado(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
+        Task { @MainActor in
             call.resolve(["codigo": ComidaNativa.escanerDisponible, "etiqueta": ComidaNativa.documentosDisponible, "ia": ComidaNativa.estadoIA()])
         }
     }
     @objc func escanearCodigo(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
+        Task { @MainActor in
             guard let vc = self.bridge?.viewController else { call.resolve(["codigo": NSNull()]); return }
             ComidaNativa.escanearCodigo(desde: vc) { c in call.resolve(["codigo": c ?? NSNull()]) }
         }
     }
     @objc func leerEtiqueta(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
+        Task { @MainActor in
             guard let vc = self.bridge?.viewController else { call.resolve(["cancelado": true]); return }
             ComidaNativa.leerEtiqueta(desde: vc) { l in
                 if let l { call.resolve(["lineas": l]) } else { call.resolve(["cancelado": true]) }

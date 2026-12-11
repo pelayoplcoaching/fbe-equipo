@@ -23,6 +23,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "descansoEmpezar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoTerminar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise)
     ]
 
@@ -58,6 +59,13 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             ["tipo": m.tipo, "id": m.id, "hecho": m.hecho, "fecha": m.fecha, "t": m.t]
         }
         call.resolve(["marcas": marcas])
+    }
+
+    /// (mejoras nativas) El nombre y la foto del coach, para los avisos de sus mensajes (FBEAvisos). foto: base64 (JPEG o PNG)
+    @objc func guardarRemitente(_ call: CAPPluginCall) {
+        let foto = call.getString("foto").flatMap { Data(base64Encoded: $0, options: .ignoreUnknownCharacters) }
+        let ok = AlmacenWidgets.guardarRemitente(.init(nombre: call.getString("nombre").map { String($0.prefix(40)) }, foto: foto))
+        call.resolve(["ok": ok])
     }
 
     @objc func borrar(_ call: CAPPluginCall) {

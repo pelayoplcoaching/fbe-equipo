@@ -18,6 +18,31 @@ struct DatosWidgets: Codable {
     var llegas: Llegas?
     var menu: Menu?
     var coach: Coach?
+    /// (mejoras nativas, 11/12/2026) Lo de mañana, para pasada la medianoche si la app no se ha abierto (alDia)
+    var manana: Manana? = nil
+
+    struct Manana: Codable {
+        var fecha: String
+        var hoy: Hoy?
+        var semana: Semana?
+        var falta: [Cosa]?
+    }
+
+    /// Lo que vale para el día `hoy`: estos datos si son de hoy; si son de ayer y traen lo de mañana, eso (la sesión que
+    /// toca, la semana y lo de hoy sin marcar; sin el menú ni Cómo llegas, que dependen del día); si no, tal cual (y cada
+    /// widget dice «abre la app»)
+    func alDia(_ hoy: String) -> DatosWidgets {
+        guard fecha != hoy, let m = manana, m.fecha == hoy else { return self }
+        var d = self
+        d.fecha = m.fecha
+        d.hoy = m.hoy
+        d.semana = m.semana
+        d.falta = m.falta
+        d.menu = nil
+        d.llegas = nil
+        d.manana = nil
+        return d
+    }
 
     struct Hoy: Codable {
         /// «jueves 10»
@@ -168,9 +193,10 @@ enum AlmacenWidgets {
 
     // MARK: lo que manda la web
 
-    static func datos() -> DatosWidgets? {
+    /// Lo guardado, ya puesto al día (alDia: pasada la medianoche, lo de mañana que dejó la app)
+    static func datos(_ hoy: String = FechaMadrid.dia()) -> DatosWidgets? {
         guard let d = leer(cuentaDatos) else { return nil }
-        return try? JSONDecoder().decode(DatosWidgets.self, from: d)
+        return (try? JSONDecoder().decode(DatosWidgets.self, from: d))?.alDia(hoy)
     }
 
     @discardableResult
@@ -183,6 +209,25 @@ enum AlmacenWidgets {
     static func borrarTodo() {
         borrar(cuentaDatos)
         borrar(cuentaCola)
+        borrar(cuentaRemitente)
+    }
+
+    // MARK: (mejoras nativas) quién escribe, para los avisos de mensajes (FBEAvisos/NotificationService.swift)
+
+    private static let cuentaRemitente = "remitente"
+    struct Remitente: Codable {
+        var nombre: String?
+        /// La foto, pequeña (JPEG o PNG)
+        var foto: Data?
+    }
+    static func remitente() -> Remitente? {
+        guard let d = leer(cuentaRemitente) else { return nil }
+        return try? JSONDecoder().decode(Remitente.self, from: d)
+    }
+    @discardableResult
+    static func guardarRemitente(_ r: Remitente) -> Bool {
+        guard let d = try? JSONEncoder().encode(r), d.count < 200_000 else { return false }
+        return escribir(cuentaRemitente, d)
     }
 
     // MARK: lo marcado desde los widgets

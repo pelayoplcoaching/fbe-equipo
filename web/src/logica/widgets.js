@@ -63,7 +63,17 @@ export function piezaSuplementos(lista = []) {
 }
 export function piezaProtocolos(lista = []) {
   return (lista || []).filter((x) => x?.p?.id && x.p.id !== 'cardio' && !x.st?.planHoy)
-    .map((x) => ({ id: `p:${x.p.id}`, txt: corta(x.p.titulo || x.p.nombre || x.p.id, 30), hecho: !!(x.hecho || x.listo), h: horaAviso(x.aviso), t: String(x.nombre || x.p.titulo || x.p.id).slice(0, 60) }));
+    .map((x) => ({ id: `p:${x.p.id}`, txt: corta(x.p.titulo || x.p.nombre || x.p.id, 30), hecho: !!(x.hecho || x.listo), h: horaAviso(x.aviso), t: String(x.nombre || x.p.titulo || x.p.id).slice(0, 60), ...(x.listo && !x.hecho ? { sem: true } : {}) }));
+}
+
+// (mejoras nativas, 11/12/2026) 9 · «Mañana»: lo que enseñan los widgets pasada la medianoche si la app no se ha abierto
+// (WidgetsDatos.swift, alDia): la sesión que toca mañana y la semana con mañana como hoy. Solo si mañana sigue en la misma
+// semana del plan (si no, no se sabe y los widgets dicen «abre la app»). tipo: el de estadoHoy para mañana
+export function piezaManana({ fecha, tipo, nombre = null, semanaN = null, bloque = null, semana = null } = {}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ''))) return null;
+  const hoy = piezaHoy({ hoy: fecha, tipo, nombre, semanaN, bloque });
+  const sem = semana ? piezaSemana({ ...semana, hoy: fecha }) : null;
+  return hoy || sem ? { fecha, hoy, semana: sem } : null;
 }
 
 // 5 · «Menú de hoy»: la comida que toca (la de esta hora con algo sin comer, o la siguiente), su proteína y lo que llevas
@@ -128,6 +138,8 @@ export function datosWidgets(piezas = {}, { fecha, ahora = new Date() } = {}) {
   if (piezas.semana) d.semana = piezas.semana;
   if (piezas.llegas) d.llegas = piezas.llegas;
   if (piezas.menu) d.menu = piezas.menu;
+  // lo de mañana: lo de hoy sin marcar (lo ya cumplido de la semana, como está)
+  if (piezas.manana) d.manana = { ...piezas.manana, falta: falta.length ? falta.map((x) => ({ ...x, hecho: !!x.sem })) : undefined };
   return d;
 }
 

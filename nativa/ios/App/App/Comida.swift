@@ -16,6 +16,7 @@ enum ComidaNativa {
 
     // MARK: código de barras
 
+    @MainActor
     static var escanerDisponible: Bool {
         if #available(iOS 16.0, *) { return DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
         return false
@@ -36,12 +37,13 @@ enum ComidaNativa {
         escaner.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { _ in control.terminar(nil) })
         nav.modalPresentationStyle = .fullScreen
         control.nav = nav
-        objc_setAssociatedObject(nav, &ControlEscaner.clave, control, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(nav, &claveControl, control, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         vc.present(nav, animated: true) { try? escaner.startScanning() }
     }
 
     // MARK: la etiqueta
 
+    @MainActor
     static var documentosDisponible: Bool { VNDocumentCameraViewController.isSupported }
 
     /// Abre el escáner de documentos; `listo` recibe las líneas leídas (de arriba abajo), o nil si se cancela
@@ -51,7 +53,7 @@ enum ComidaNativa {
         let camara = VNDocumentCameraViewController()
         let control = ControlDocumento(listo: listo)
         camara.delegate = control
-        objc_setAssociatedObject(camara, &ControlDocumento.clave, control, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(camara, &claveControl, control, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         vc.present(camara, animated: true)
     }
 
@@ -98,52 +100,48 @@ enum ComidaNativa {
         return "no"
     }
 
-    /// [{nombre, gramos}] de lo dicho, o nil si no se puede
+    /// [{nombre, gramos}] de lo dicho, o nil si no se puede. El modelo contesta una línea por alimento, «nombre | gramos»
     static func entender(_ texto: String) async -> [[String: Any]]? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             guard case .available = SystemLanguageModel.default.availability else { return nil }
             let sesion = LanguageModelSession(instructions: """
-                Eres un ayudante que apunta comidas. Del texto del usuario, saca cada alimento que dice haber comido, con \
-                su nombre corto en español y en singular (por ejemplo «pechuga de pollo», «arroz blanco cocido», «plátano») \
-                y los gramos. Si dice los gramos, usa esos. Si dice una cantidad casera (una pieza, un plato, una taza, una \
-                cucharada), pon los gramos aproximados de esa cantidad. No inventes alimentos que no diga.
+                Eres un ayudante que apunta comidas. Del texto del usuario, saca cada alimento que dice haber comido. \
+                Contesta solo con una línea por alimento, con este formato exacto: nombre | gramos. El nombre, corto, en \
+                español y en singular (por ejemplo «pechuga de pollo», «arroz blanco cocido», «plátano»). Los gramos, un \
+                número entero: si dice los gramos, esos; si dice una cantidad casera (una pieza, un plato, una taza, una \
+                cucharada), los gramos aproximados de esa cantidad. No inventes alimentos que no diga. Nada más.
                 """)
             do {
-                let r = try await sesion.respond(to: String(texto.prefix(400)), generating: ComidaDicha.self)
-                return r.content.alimentos.prefix(12).compactMap { a in
-                    let n = a.nombre.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !n.isEmpty, a.gramos > 0, a.gramos <= 3000 else { return nil }
-                    return ["nombre": String(n.prefix(60)), "gramos": a.gramos]
-                }
+                let r = try await sesion.respond(to: String(texto.prefix(400)))
+                return Self.leerLineas(r.content)
             } catch { return nil }
         }
         #endif
         return nil
     }
+
+    /// «pechuga de pollo | 200» → ["nombre": "pechuga de pollo", "gramos": 200] (lo que no tenga esa forma, fuera)
+    static func leerLineas(_ t: String) -> [[String: Any]] {
+        var salida: [[String: Any]] = []
+        for linea in t.split(whereSeparator: \.isNewline) {
+            let partes = linea.split(separator: "|", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "-•*·«»\""))) }
+            guard partes.count == 2, !partes[0].isEmpty else { continue }
+            let cifras = partes[1].prefix { $0.isNumber }
+            guard let g = Int(cifras), g > 0, g <= 3000 else { continue }
+            salida.append(["nombre": String(partes[0].prefix(60)), "gramos": g])
+            if salida.count >= 12 { break }
+        }
+        return salida
+    }
 }
 
-#if canImport(FoundationModels)
-@available(iOS 26.0, *)
-@Generable
-struct ComidaDicha {
-    @Guide(description: "Cada alimento que el usuario dice haber comido")
-    var alimentos: [AlimentoDicho]
-}
-
-@available(iOS 26.0, *)
-@Generable
-struct AlimentoDicho {
-    @Guide(description: "Nombre corto del alimento, en español y en singular, sin la cantidad")
-    var nombre: String
-    @Guide(description: "Gramos (o mililitros) de ese alimento: los que dice o, si da una cantidad casera, los aproximados")
-    var gramos: Int
-}
-#endif
+/// (el escáner guarda su delegado mientras está abierto)
+private var claveControl = 0
 
 @available(iOS 16.0, *)
+@MainActor
 private final class ControlEscaner: NSObject, DataScannerViewControllerDelegate {
-    static var clave = 0
     let listo: (String?) -> Void
     weak var nav: UINavigationController?
     private var hecho = false
@@ -170,8 +168,8 @@ private final class ControlEscaner: NSObject, DataScannerViewControllerDelegate 
     }
 }
 
+@MainActor
 private final class ControlDocumento: NSObject, VNDocumentCameraViewControllerDelegate {
-    static var clave = 0
     let listo: ([String]?) -> Void
     init(listo: @escaping ([String]?) -> Void) { self.listo = listo }
 

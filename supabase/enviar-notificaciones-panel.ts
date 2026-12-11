@@ -178,6 +178,7 @@ function cuerpoApns(n) {
   const aps = { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" };
   const cat = categoriaApns(n);
   if (cat) aps.category = cat;
+  if (cat === "fbe-mensaje") aps["mutable-content"] = 1;
   return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null };
 }
 var CADUCADA_400 = /* @__PURE__ */ new Set(["BadDeviceToken", "DeviceTokenNotForTopic"]);

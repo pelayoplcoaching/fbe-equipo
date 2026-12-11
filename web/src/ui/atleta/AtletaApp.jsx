@@ -254,6 +254,12 @@ export function AtletaApp() {
   }, []);
   // v0.48: el acceso directo «Empezar la sesión de hoy» (?accion=sesion): en cuanto está el programa, a la sesión que toca
   const accion = useRef(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('accion') : null);
+  // (mejoras nativas) los mensajes del coach llegan con su foto y su nombre (la extensión de avisos del iPhone)
+  useEffect(() => {
+    if (!esApp() || propio) return;
+    Promise.all([api.fotoCoach?.().catch(() => null), api.nombreCoach?.().catch(() => null)])
+      .then(([foto, nombre]) => import('../widgets-app.js').then((m) => m.guardarRemitente({ foto, nombre }))).catch(() => {});
+  }, [atleta?.id]);
   // (mejoras nativas) lo mismo desde la app de iPhone: «Empieza mi sesión» (Siri, Atajos) y «Empezar» en el aviso de la sesión
   const [pideSesion, setPideSesion] = useState(0);
   useEffect(() => {

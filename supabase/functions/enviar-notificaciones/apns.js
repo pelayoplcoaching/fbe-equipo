@@ -72,6 +72,8 @@ export function cuerpoApns(n) {
   const aps = { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' };
   const cat = categoriaApns(n);
   if (cat) aps.category = cat;
+  // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos)
+  if (cat === 'fbe-mensaje') aps['mutable-content'] = 1;
   return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null };
 }
 

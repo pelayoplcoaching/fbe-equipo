@@ -46,7 +46,9 @@ struct ProveedorFBE: TimelineProvider {
         let ahora = Date()
         let d = AlmacenWidgets.datos()
         let medianoche = FechaMadrid.proximaMedianoche(ahora)
-        let entradas = [EntradaFBE(date: ahora, datos: d), EntradaFBE(date: medianoche.addingTimeInterval(1), datos: d)]
+        // (mejoras nativas) a medianoche, lo de mañana que dejó la app (si lo dejó): la sesión que toca, la semana y lo de hoy
+        let manana = AlmacenWidgets.datos(FechaMadrid.dia(medianoche.addingTimeInterval(1)))
+        let entradas = [EntradaFBE(date: ahora, datos: d), EntradaFBE(date: medianoche.addingTimeInterval(1), datos: manana)]
         completion(Timeline(entries: entradas, policy: .after(medianoche.addingTimeInterval(60))))
     }
 }

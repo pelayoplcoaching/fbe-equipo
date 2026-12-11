@@ -90,7 +90,7 @@ jobs:
           F="$RUNNER_TEMP/firma"; mkdir -p "$F"
           /usr/bin/openssl req -new -newkey rsa:2048 -nodes -keyout "$F/dist.key" -out "$F/dist.csr" -subj "/CN=FBE Equipo CI/C=ES" 2>/dev/null
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" CSR_PATH="$F/dist.csr" CERT_PATH="$F/dist.cer" SALIDA="$F/firma.json" \
-            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets" CAPACIDADES="ASSOCIATED_DOMAINS" \
+            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets,com.fuerzabasadaenevidencia.equipo.avisos" CAPACIDADES="ASSOCIATED_DOMAINS" \
             NOMBRE_PERFIL="FBE Equipo CI ${{ github.run_number }}" node nativa/firma/asc.mjs preparar
           /usr/bin/openssl x509 -inform DER -in "$F/dist.cer" -out "$F/dist.pem"
           PW="$(uuidgen)"
