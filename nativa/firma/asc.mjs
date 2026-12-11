@@ -83,7 +83,7 @@ async function preparar() {
     if (id === bundle) {
       const quiere = String(E.CAPACIDADES || '').split(',').map((x) => x.trim()).filter(Boolean);
       if (quiere.length) {
-        const tiene = new Set(((await api('GET', `/bundleIds/${b.id}/bundleIdCapabilities?limit=50`)).data || []).map((c) => c.attributes?.capabilityType));
+        const tiene = new Set(((await api('GET', `/bundleIds/${b.id}/bundleIdCapabilities`)).data || []).map((c) => c.attributes?.capabilityType));
         for (const c of quiere.filter((x) => !tiene.has(x))) {
           await api('POST', '/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: c }, relationships: { bundleId: { data: { type: 'bundleIds', id: b.id } } } } });
           console.log(`capacidad activada: ${c}`);
