@@ -221,6 +221,14 @@ console.log('Actualizar sin pasar por Apple (opción A; ui/app-arranque.js y scr
   check(await aa.buscarActualizacion({ U: U('v1'), traer: man('v2') }) === 'preparada' && hechos[0][0] === 'bajar' && hechos[0][1].version === 'v2' && hechos[0][1].manifest.length === 1 && hechos[1][0] === 'siguiente' && hechos[1][1].id === 'b1',
     'si hay otra, baja con el manifiesto (solo lo que ha cambiado) y la deja para la próxima vez que se abra');
   check(versionMayor('0.306.0', '0.305.9') && !versionMayor('0.305.0', '0.305.0'), 'y compara versiones');
+  hechos.length = 0;
+  const conApp = (v, app) => man(v, app === undefined ? {} : { app });
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: conApp('v2'), esta: '0.319.2' }) === 'mas-vieja' && !hechos.length, 'una web publicada sin su versión (de antes de este aviso) no se baja');
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: conApp('v2', '0.319.1'), esta: '0.319.2' }) === 'mas-vieja' && !hechos.length, 'ni una más vieja que la que trae la app (nunca hacia atrás)');
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: conApp('v2', '0.319.2'), esta: '0.319.2' }) === 'preparada' && hechos[0][0] === 'bajar', 'la misma versión compilada aparte, sí');
+  hechos.length = 0;
+  check(await aa.buscarActualizacion({ U: U('v1'), traer: conApp('v2', '0.320.0'), esta: '0.319.2' }) === 'preparada' && hechos[0][0] === 'bajar', 'y una más nueva, también');
+  check(leer('scripts/build.mjs').includes('const manifiesto = { version, app, nativoMin: NATIVO'), 'el manifiesto lleva la versión de package.json («app»)');
   const build = leer('scripts/build.mjs'), cfg = JSON.parse(leer('nativa/capacitor.config.json')), pkg = JSON.parse(leer('nativa/package.json')), spm = leer('nativa/ios/App/CapApp-SPM/Package.swift');
   check(build.includes('writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));') && cfg.plugins?.CapacitorUpdater?.autoUpdate === false && pkg.dependencies['@capgo/capacitor-updater'] === '8.54.2' && spm.includes('CapgoCapacitorUpdater'),
     'el manifiesto sale con cada publicación, y el plugin va en modo propio (sin su servicio)');

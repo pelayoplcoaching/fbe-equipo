@@ -140,8 +140,10 @@ export async function probarMisPlatos({ navegador, check, base = 'http://localho
     await revisar(p, 'anadir');
     await sec.locator('[data-plato]').first().click();
     await ha.waitFor({ state: 'detached' });
-    const puesta = p.locator('.entrada-menu', { hasText: 'Avena con plátano' }).first();
-    check(await hasta(p, async () => (await p.locator('.entrada-menu').count()) === antes + 1 && /450 kcal/.test(limpio(await puesta.textContent()))), 'de un toque, al menú con sus cifras');
+    // (con la A mayúscula: hay días en que el menú de muestra trae «Porridge de avena con plátano» a la vista)
+    const puesta = p.locator('.entrada-menu', { hasText: /Avena con plátano/ }).first();
+    const puestaBien = await hasta(p, async () => (await p.locator('.entrada-menu').count()) === antes + 1 && /450 kcal/.test(limpio(await puesta.textContent())));
+    check(puestaBien, `de un toque, al menú con sus cifras${puestaBien ? '' : ` (${antes} → ${await p.locator('.entrada-menu').count()}; ${limpio(await puesta.textContent().catch(() => '')).slice(0, 120)})`}`);
     ({ h: ha, toma } = await abrirAnadir(p, 0));
     await ha.locator('[data-mis-platos]').waitFor({ timeout: 10000 });
     check(/ya están en esta comida/.test(limpio(await ha.locator('[data-mis-platos]').textContent())) && (await ha.locator('[data-mis-platos] [data-plato]').count()) === 0, 'y ya no se ofrece en esa comida');

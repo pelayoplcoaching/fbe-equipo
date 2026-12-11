@@ -274,7 +274,9 @@ ${marcadoPortada}
   // los que han cambiado (logica/version-nativa.js). Va fuera de lo que guarda el service worker (se escribe al final).
   // (la lista se vuelve a leer aquí: sw.js, config.js y arranque.js se escriben después de la de arriba)
   const todos = listar(salida).map((f) => relative(salida, f).split(sep).join('/')).filter((f) => !f.endsWith('.map') && !f.startsWith('app/') && f !== 'CNAME' && !f.split('/').some((p) => p.startsWith('.')));
-  const manifiesto = { version, nativoMin: NATIVO, archivos: todos.map((f) => ({ file_name: f, file_hash: createHash('sha256').update(readFileSync(join(salida, f))).digest('hex'), download_url: WEB_APP + f.split('/').map(encodeURIComponent).join('/') })) };
+  // (11/12/2026) «app»: la versión de package.json, para que la app no baje nunca una web más vieja que la suya
+  const app = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  const manifiesto = { version, app, nativoMin: NATIVO, archivos: todos.map((f) => ({ file_name: f, file_hash: createHash('sha256').update(readFileSync(join(salida, f))).digest('hex'), download_url: WEB_APP + f.split('/').map(encodeURIComponent).join('/') })) };
   mkdirSync(join(salida, 'app'), { recursive: true });
   writeFileSync(join(salida, MANIFIESTO_APP), JSON.stringify(manifiesto));
   console.log(`  (app de iPhone: manifiesto con ${todos.length} archivos)`);

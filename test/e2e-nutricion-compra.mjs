@@ -154,8 +154,9 @@ export async function probarNutricionCompra({ navegador, check, base = 'http://l
     // compartirla
     await h.locator('[data-compra-compartir]').click();
     const compartido = await p.evaluate(() => window.__compartido || null);
-    check(!!compartido && /^Lista de la compra, /.test(compartido.text) && /Además:\n☑ Café\n☐ papel de cocina/.test(compartido.text) && !compartido.text.includes(`${nombre}:`) && (compartido.text.match(/☐/g) || []).length === n0,
-      'Compartir: la lista en texto, por secciones, con lo tachado marcado, lo añadido al final y sin lo que siempre tiene');
+    // (las comidas sin receta van al final, para acordarse, y no cuentan como cosas por comprar: salen según el día)
+    check(!!compartido && /^Lista de la compra, /.test(compartido.text) && /Además:\n☑ Café\n☐ papel de cocina/.test(compartido.text) && !compartido.text.includes(`${nombre}:`) && (compartido.text.split('\n\nSin receta:')[0].match(/☐/g) || []).length === n0,
+      `Compartir: la lista en texto, por secciones, con lo tachado marcado, lo añadido al final y sin lo que siempre tiene (${n0} por comprar; ${(compartido?.text || 'nada').replace(/\n/g, ' / ').slice(-500)})`);
     await revisar(p, 'lista-llena');
 
     console.log('  Tu tarde de táper');

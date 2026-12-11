@@ -184,7 +184,9 @@ export async function probarNutricionCoach({ navegador, check, base = 'http://lo
     await hasta(p, async () => /Se traen? \d+ comidas?/.test(await previa.textContent()), 15000);
     const tPrev = limpio(await previa.textContent());
     const nTraer = numero((tPrev.match(/Se traen? (\d+)/) || [])[1]);
-    check(nTraer > 3 && nTraer < 20 && /del menú de Lucía/.test(tPrev) && /(ajustadas de [\d.]+ a [\d.]+ kcal|tal cual|sin ajustar)/.test(tPrev) && /Traerlo/.test(tPrev) && /Cancelar/.test(tPrev), `antes de traerlo, lo que va a pasar (${tPrev.slice(0, 170)})`);
+    // (cuántas se traen depende del día: las de Lucía que caen en comidas vacías de Ana; nunca más de las que tiene Lucía)
+    const nLucia = numero((otros.find((t) => /Lucía Ferrer/.test(t)) || '').match(/(\d+) comidas esta semana/)?.[1]);
+    check(nTraer > 3 && nTraer <= nLucia && /del menú de Lucía/.test(tPrev) && /(ajustadas de [\d.]+ a [\d.]+ kcal|tal cual|sin ajustar)/.test(tPrev) && /Traerlo/.test(tPrev) && /Cancelar/.test(tPrev), `antes de traerlo, lo que va a pasar (${tPrev.slice(0, 170)})`);
     await previa.scrollIntoViewIfNeeded();
     await revisar(p, 'otro-previa');
     await previa.getByRole('button', { name: 'Traerlo', exact: true }).click();

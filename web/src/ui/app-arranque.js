@@ -10,7 +10,10 @@
 //     cambiado y la usa la vez siguiente que se abra. Si una web nueva no arrancara, el plugin vuelve sola a la anterior
 //     (por eso aquí se avisa de que la app ha arrancado bien: notifyAppReady). logica/version-nativa.js lo explica.
 import { pluginNativo } from './nativo.js';
-import { NATIVO, WEB_APP, MANIFIESTO_APP } from '../logica/version-nativa.js';
+import { NATIVO, WEB_APP, MANIFIESTO_APP, versionMayor } from '../logica/version-nativa.js';
+
+// La versión de esta web (package.json, al compilar)
+const ESTA = typeof __APP_VERSION__ !== 'undefined' ? String(__APP_VERSION__) : '';
 
 // ---------------------------------------------------------------- descargar y compartir
 const aBase64 = async (blob) => {
@@ -98,12 +101,17 @@ async function versionActual(U) {
   if (v && v !== 'builtin') return v;
   return (await fetch(MANIFIESTO_APP).then((r) => r.json()).catch(() => null))?.version || null;
 }
-// Devuelve qué ha hecho: 'al-dia', 'no-vale' (pide una app más nueva), 'preparada' (se usará la próxima vez) o null
-export async function buscarActualizacion({ U = pluginNativo('CapacitorUpdater'), traer = fetch } = {}) {
+// Devuelve qué ha hecho: 'al-dia', 'no-vale' (pide una app más nueva), 'mas-vieja' (la publicada es anterior a esta),
+// 'preparada' (se usará la próxima vez) o null
+export async function buscarActualizacion({ U = pluginNativo('CapacitorUpdater'), traer = fetch, esta = ESTA } = {}) {
   if (!U) return null;
   const m = await traer(WEB_APP + MANIFIESTO_APP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!m?.version || !Array.isArray(m.archivos) || !m.archivos.length) return null;
   if (Number(m.nativoMin || 0) > NATIVO) return 'no-vale';
+  // (11/12/2026) Nunca hacia atrás: si la app trae una web más nueva que la publicada (se compiló antes de publicar), o la
+  // publicada es de antes de este aviso (sin «app»), no se baja: volver a ella quitaría arreglos (así se perdía el de la
+  // regla de seguridad que deja leer este manifiesto, y la app ya no se actualizaba)
+  if (esta && (!m.app || versionMayor(esta, m.app))) return 'mas-vieja';
   if (m.version === await versionActual(U)) return 'al-dia';
   const lista = (await Promise.resolve(U.list()).catch(() => null))?.bundles || [];
   const ya = lista.find((b) => b.version === m.version && b.status !== 'error');
