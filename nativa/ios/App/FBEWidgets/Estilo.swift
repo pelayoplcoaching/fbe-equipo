@@ -86,6 +86,7 @@ struct CapaFondo: View {
 /// En el iPhone valen nil y false y manda el sistema.
 private struct ClaveFamiliaPrueba: EnvironmentKey { static let defaultValue: WidgetFamily? = nil }
 private struct ClaveEnCaptura: EnvironmentKey { static let defaultValue = false }
+private struct ClaveModoPrueba: EnvironmentKey { static let defaultValue: WidgetRenderingMode? = nil }
 extension EnvironmentValues {
     var familiaPrueba: WidgetFamily? {
         get { self[ClaveFamiliaPrueba.self] }
@@ -95,6 +96,42 @@ extension EnvironmentValues {
         get { self[ClaveEnCaptura.self] }
         set { self[ClaveEnCaptura.self] = newValue }
     }
+    /// Solo para las capturas: el modo de la pantalla de inicio tintada o transparente (iOS 18 y 26)
+    var modoPrueba: WidgetRenderingMode? {
+        get { self[ClaveModoPrueba.self] }
+        set { self[ClaveModoPrueba.self] = newValue }
+    }
+}
+
+// (Mejoras visuales 2, 11/12) Si el widget se pinta a todo color («pleno»). Con los iconos tintados o transparentes
+// (iOS 18 y 26) el sistema lo pinta todo de un color: lo que va encima de un relleno (el texto de un botón, el check de
+// un círculo, unas iniciales) se perdería, así que en esos modos los botones van con borde y los checks y las
+// iniciales, recortados. Cada pieza lo lee con widgetRenderingMode (y modoPrueba en las capturas).
+
+/// El logo de la app, muy pequeño (arriba a la derecha de cada widget): el icono a todo color; con los iconos tintados
+/// y en la pantalla bloqueada, el lobo blanco solo, que toma el color del sistema
+struct LogoFBE: View {
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    var tam: CGFloat = 16
+    var body: some View {
+        Group {
+            if pleno, let i = LogoDatos.imagenIcono {
+                Image(uiImage: i).resizable().interpolation(.high).antialiased(true)
+                    .frame(width: tam, height: tam)
+                    .clipShape(RoundedRectangle(cornerRadius: tam * 0.27, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: tam * 0.27, style: .continuous).strokeBorder(Color.white.opacity(0.22), lineWidth: 0.5))
+                    .shadow(color: Paleta.nocheHonda.opacity(0.35), radius: 1.5, x: 0, y: 1)
+            } else if let l = LogoDatos.imagenLobo {
+                Image(uiImage: l).renderingMode(.template).resizable().interpolation(.high)
+                    .frame(width: tam, height: tam)
+                    .widgetAccentable()
+            }
+        }
+        .unredacted()
+        .accessibilityHidden(true)
+    }
 }
 
 /// La cabecera pequeña de cada widget: su icono y «Hoy», «Lo de hoy»…; a la derecha, un dato corto
@@ -103,6 +140,7 @@ struct Cabecera: View {
     let texto: String
     var icono: String? = nil
     var derecha: String? = nil
+    var logo = true
     var body: some View {
         HStack(alignment: .center, spacing: 5) {
             if let i = icono {
@@ -111,7 +149,9 @@ struct Cabecera: View {
             Text(texto).font(.etiqueta(13)).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1)
             Spacer(minLength: 4)
             if let d = derecha { Text(d).font(.etiqueta(12)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1) }
+            if logo { LogoFBE().padding(.leading, derecha == nil ? 0 : 2) }
         }
+        .frame(height: 16)
     }
 }
 
@@ -141,21 +181,41 @@ struct Pildora: View {
     var ancho = false
     /// Alto fijo (los dos botones del descanso, iguales)
     var alto: CGFloat? = nil
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icono).font(.system(size: 11, weight: .heavy))
-            Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1)
+        if pleno {
+            HStack(spacing: 6) {
+                // El icono en su círculo oscuro, como el botón de reproducir de un reproductor
+                ZStack {
+                    Circle().fill(Paleta.noche.opacity(0.88))
+                    Image(systemName: icono).font(.system(size: 8.5, weight: .heavy)).foregroundStyle(color)
+                }
+                .frame(width: 18, height: 18)
+                Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1)
+            }
+            .foregroundStyle(Paleta.noche)
+            .frame(maxWidth: ancho ? .infinity : nil)
+            .padding(.leading, 6).padding(.trailing, 13).padding(.vertical, alto == nil ? 5 : 0)
+            .frame(height: alto)
+            .background(
+                Capsule().fill(LinearGradient(colors: [color, hondo], startPoint: .top, endPoint: .bottom))
+                    .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.32), .clear], startPoint: .top, endPoint: .center)))
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 0.5))
+                    .shadow(color: hondo.opacity(0.4), radius: 6, x: 0, y: 2)
+            )
+        } else {
+            HStack(spacing: 6) {
+                Image(systemName: icono).font(.system(size: 11, weight: .heavy))
+                Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1)
+            }
+            .frame(maxWidth: ancho ? .infinity : nil)
+            .padding(.horizontal, 13).padding(.vertical, alto == nil ? 7 : 0)
+            .frame(height: alto)
+            .background(Capsule().strokeBorder(lineWidth: 1.5))
+            .widgetAccentable()
         }
-        .foregroundStyle(Paleta.noche)
-        .frame(maxWidth: ancho ? .infinity : nil)
-        .padding(.horizontal, 13).padding(.vertical, alto == nil ? 7 : 0)
-        .frame(height: alto)
-        .background(
-            Capsule().fill(LinearGradient(colors: [color, hondo], startPoint: .top, endPoint: .bottom))
-                .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.30), .clear], startPoint: .top, endPoint: .center)))
-                .shadow(color: hondo.opacity(0.35), radius: 5, x: 0, y: 2)
-        )
-        .widgetAccentable()
     }
 }
 
@@ -179,9 +239,14 @@ struct Barra: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Paleta.ficha(esquema))
                 if valor > 0 {
+                    let w = max(alto, g.size.width * min(valor, 1))
                     Capsule().fill(LinearGradient(colors: colores, startPoint: .leading, endPoint: .trailing))
-                        .frame(width: max(alto, g.size.width * min(valor, 1)))
+                        .frame(width: w)
                         .widgetAccentable()
+                    // El remate: un punto de luz al final
+                    Circle().fill(Color.white.opacity(0.85)).frame(width: alto, height: alto)
+                        .shadow(color: (colores.last ?? Paleta.verde).opacity(0.9), radius: 3)
+                        .offset(x: w - alto)
                 }
             }
         }
@@ -195,9 +260,21 @@ struct Aro: View {
     let valor: Double
     var grosor: CGFloat = 6
     var colores: [Color] = [Paleta.verde, Paleta.turquesa]
+    /// Cuatro marcas finas en la pista (los cuartos)
+    var marcas = false
+    /// Un punto de luz al final del arco
+    var remate = true
     var body: some View {
         ZStack {
             Circle().stroke(Paleta.ficha(esquema), lineWidth: grosor)
+            if marcas {
+                ForEach(0..<4, id: \.self) { k in
+                    Capsule().fill(Paleta.secundaria(esquema).opacity(0.5)).frame(width: 1.2, height: grosor * 0.7)
+                        .offset(y: -grosor * 0.35)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .rotationEffect(.degrees(Double(k) * 90))
+                }
+            }
             Circle()
                 .trim(from: 0, to: max(0.001, min(valor, 1)))
                 .stroke(LinearGradient(colors: colores, startPoint: .topLeading, endPoint: .bottomTrailing),
@@ -205,6 +282,16 @@ struct Aro: View {
                 .rotationEffect(.degrees(-90))
                 .opacity(valor > 0 ? 1 : 0)
                 .widgetAccentable()
+            if remate && valor > 0.02 {
+                GeometryReader { g in
+                    let r = min(g.size.width, g.size.height) / 2
+                    let a = 2 * Double.pi * min(valor, 1)
+                    Circle().fill(Color.white.opacity(0.9))
+                        .frame(width: grosor * 0.62, height: grosor * 0.62)
+                        .shadow(color: (colores.last ?? Paleta.verde).opacity(0.9), radius: 3)
+                        .position(x: g.size.width / 2 + r * CGFloat(sin(a)), y: g.size.height / 2 - r * CGFloat(cos(a)))
+                }
+            }
         }
         .padding(grosor / 2)
     }
@@ -213,12 +300,20 @@ struct Aro: View {
 /// El icono de cada casilla de «Lo de hoy»: cápsula para los suplementos, hoja para los protocolos (el destello, tan
 /// pequeño, parecía un «+»)
 func iconoCosa(_ id: String) -> String { id.hasPrefix("s:") ? "pills.fill" : "leaf.fill" }
+/// Y su color: celeste los suplementos, turquesa los protocolos
+func colorCosa(_ id: String, _ esquema: ColorScheme) -> Color {
+    id.hasPrefix("s:") ? Paleta.celesteTexto(esquema) : (esquema == .dark ? Paleta.turquesa : Color(red: 0x16 / 255, green: 0x8F / 255, blue: 0x84 / 255))
+}
 
 /// Los siete días de la semana: oro el de hoy (con halo; en tintado, con borde), verde lo hecho (los días hechos
 /// seguidos, unidos por una línea), borde punteado lo programado y un punto pequeño los días ya pasados sin sesión
 struct TiraSemana: View {
     @Environment(\.colorScheme) private var esquema
-    @Environment(\.widgetRenderingMode) private var modo
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    /// Sin las letras (el pequeño de «Tu semana»)
+    var letras = true
     let dias: [DatosWidgets.Dia]
     var alto: CGFloat = 26
     private var iHoy: Int? { dias.firstIndex { $0.e == "hoy" } }
@@ -236,9 +331,11 @@ struct TiraSemana: View {
                         circulo(i, d)
                     }
                     .frame(height: alto)
-                    Text(d.l)
-                        .font(.system(size: 10, weight: d.e == "hoy" ? .heavy : .semibold))
-                        .foregroundStyle(d.e == "hoy" ? Paleta.hoy(esquema) : Paleta.secundaria(esquema))
+                    if letras {
+                        Text(d.l)
+                            .font(.system(size: 10, weight: d.e == "hoy" ? .heavy : .semibold))
+                            .foregroundStyle(d.e == "hoy" ? Paleta.hoy(esquema) : Paleta.secundaria(esquema))
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -250,15 +347,14 @@ struct TiraSemana: View {
     @ViewBuilder private func circulo(_ i: Int, _ d: DatosWidgets.Dia) -> some View {
         switch d.e {
         case "hecho":
-            ZStack {
-                Circle().fill(LinearGradient(colors: [Paleta.verde, Paleta.verdeHondo], startPoint: .top, endPoint: .bottom))
-                Image(systemName: "checkmark").font(.system(size: alto * 0.40, weight: .heavy)).foregroundStyle(Paleta.noche)
-            }
-            .frame(width: alto, height: alto)
-            .widgetAccentable()
+            // El check va recortado en el círculo (se ve igual en tintado y transparente)
+            Image(systemName: "checkmark.circle.fill").resizable()
+                .foregroundStyle(LinearGradient(colors: [Paleta.verde, Paleta.verdeHondo], startPoint: .top, endPoint: .bottom))
+                .frame(width: alto, height: alto)
+                .widgetAccentable()
         case "hoy":
             ZStack {
-                if modo == .fullColor {
+                if pleno {
                     Circle().fill(Paleta.hoy(esquema)).shadow(color: Paleta.hoy(esquema).opacity(0.55), radius: 5)
                     Circle().fill(Color.white.opacity(0.9)).frame(width: alto * 0.24, height: alto * 0.24)
                 } else {
@@ -279,6 +375,59 @@ struct TiraSemana: View {
                 Circle().fill(Paleta.secundaria(esquema).opacity(0.12)).frame(width: alto, height: alto)
             }
         }
+    }
+}
+
+/// Un día de la semana en la pantalla bloqueada (un solo color): lleno si está hecho, con aro el de hoy, punteado si está
+/// programado y tenue si no
+@ViewBuilder func puntoDia(_ estado: String, tam: CGFloat) -> some View {
+    switch estado {
+    case "hecho": Circle().fill(Color.primary).frame(width: tam, height: tam)
+    case "hoy": Circle().strokeBorder(Color.primary, lineWidth: max(1.4, tam * 0.2)).frame(width: tam, height: tam)
+    case "prog": Circle().strokeBorder(Color.primary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [tam * 0.2, tam * 0.17])).frame(width: tam, height: tam)
+    default: Circle().fill(Color.primary.opacity(0.25)).frame(width: tam, height: tam)
+    }
+}
+
+/// Las cifras con sus unidades: «7 h 32 min», «78 g» (cifras grandes, unidades pequeñas)
+func cifrasYUnidades<A: ShapeStyle, B: ShapeStyle>(_ s: String, grande: CGFloat, chica: CGFloat, cifra: A, unidad: B) -> Text {
+    var t = Text("")
+    for (i, parte) in s.split(separator: " ").enumerated() {
+        let esCifra = parte.first?.isNumber == true
+        // «78g» pegado: la cifra y la unidad por separado
+        if esCifra, let corte = parte.firstIndex(where: { !$0.isNumber && $0 != "," && $0 != "." }) {
+            t = t + Text((i > 0 ? " " : "") + parte[..<corte]).font(.cifra(grande)).foregroundStyle(cifra)
+                + Text(String(parte[corte...])).font(.cifra(chica)).foregroundStyle(unidad)
+        } else {
+            t = t + Text((i > 0 ? " " : "") + parte).font(esCifra ? .cifra(grande) : .cifra(chica)).foregroundStyle(esCifra ? cifra : unidad)
+        }
+    }
+    return t
+}
+
+/// Confeti quieto (puntos y rayitas de colores) para cuando está todo hecho
+struct Confeti: View {
+    private static let piezas: [(x: CGFloat, y: CGFloat, r: Double, c: Int, raya: Bool)] = [
+        (0.08, 0.10, 20, 0, false), (0.22, 0.04, -30, 1, true), (0.36, 0.13, 45, 2, false), (0.50, 0.05, 10, 0, true),
+        (0.63, 0.12, -50, 1, false), (0.74, 0.03, 30, 2, true), (0.86, 0.14, -15, 0, false), (0.95, 0.06, 60, 1, true),
+        (0.15, 0.20, -40, 2, true), (0.44, 0.22, 25, 1, false), (0.70, 0.21, -25, 0, true), (0.92, 0.24, 15, 2, false),
+    ]
+    private let colores = [Paleta.verde, Paleta.oro, Paleta.lila]
+    /// Para repartirlo por todo el alto (Lo de hoy) en vez de solo arriba
+    var escalaY: CGFloat = 1
+    var body: some View {
+        GeometryReader { g in
+            ForEach(Array(Self.piezas.enumerated()), id: \.offset) { _, p in
+                Group {
+                    if p.raya { Capsule().frame(width: 7, height: 2.5) } else { Circle().frame(width: 4, height: 4) }
+                }
+                .foregroundStyle(colores[p.c].opacity(0.7))
+                .rotationEffect(.degrees(p.r))
+                .position(x: g.size.width * p.x, y: g.size.height * min(0.96, p.y * escalaY))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

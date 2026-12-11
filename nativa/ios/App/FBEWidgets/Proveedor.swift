@@ -5,18 +5,37 @@ import SwiftUI
 struct EntradaFBE: TimelineEntry {
     let date: Date
     let datos: DatosWidgets?
+    /// (Mejoras visuales 2) La entrada de espera del sistema (mientras carga): se pinta en siluetas, no con la muestra
+    var marcador = false
     /// Los datos son del día en que se pinta (si no, cada widget enseña su estado «abre la app»)
     var deHoy: Bool { datos?.fecha == FechaMadrid.dia(date) }
     /// Hay datos de coach (el coach que entrena con su ficha lleva también los de atleta)
     var esCoach: Bool { datos?.coach != nil || datos?.rol == "coach" }
     /// Lo que dicen los widgets de atleta sin datos de hoy: al coach, que lo suyo sale con su modo atleta
     var textoSinDatos: String { esCoach ? Textos.modoAtleta : Textos.abreLaApp }
+
+    /// En el montón inteligente (Smart Stack) sube solo cuando hay algo pendiente hoy: la sesión, lo de hoy sin marcar,
+    /// la comida que toca o, al coach, lo que espera revisión
+    var relevance: TimelineEntryRelevance? {
+        guard deHoy, let d = datos else { return TimelineEntryRelevance(score: 0) }
+        var p: Float = 5
+        if d.hoy?.estado == "entreno" { p += 50 }
+        if (d.falta ?? []).contains(where: { !$0.hecho }) { p += 20 }
+        if d.menu?.plato != nil && d.menu?.comido != true { p += 10 }
+        if (d.coach?.revisar?.total ?? 0) > 0 { p += 30 }
+        return TimelineEntryRelevance(score: p)
+    }
+}
+
+extension View {
+    /// Mientras el sistema carga el widget, siluetas en vez de datos de ejemplo
+    func siluetas(_ e: EntradaFBE) -> some View { redacted(reason: e.marcador ? .placeholder : []) }
 }
 
 /// El mismo proveedor para todos: lee lo guardado (AlmacenWidgets) y pide otra lectura a medianoche, que es cuando lo
 /// de hoy deja de valer. La app pide además recargar cada vez que manda datos nuevos.
 struct ProveedorFBE: TimelineProvider {
-    func placeholder(in context: Context) -> EntradaFBE { EntradaFBE(date: Date(), datos: Muestra.atleta) }
+    func placeholder(in context: Context) -> EntradaFBE { EntradaFBE(date: Date(), datos: Muestra.atleta, marcador: true) }
 
     func getSnapshot(in context: Context, completion: @escaping (EntradaFBE) -> Void) {
         // En la galería de widgets, siempre la muestra: es para ver cómo es (lo de verdad sale al ponerlo)
@@ -63,7 +82,7 @@ enum Muestra {
 
 /// Para los widgets del coach, la muestra del coach en la galería
 struct ProveedorCoach: TimelineProvider {
-    func placeholder(in context: Context) -> EntradaFBE { EntradaFBE(date: Date(), datos: Muestra.coach) }
+    func placeholder(in context: Context) -> EntradaFBE { EntradaFBE(date: Date(), datos: Muestra.coach, marcador: true) }
     func getSnapshot(in context: Context, completion: @escaping (EntradaFBE) -> Void) {
         completion(EntradaFBE(date: Date(), datos: context.isPreview ? Muestra.coach : AlmacenWidgets.datos()))
     }

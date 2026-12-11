@@ -7,7 +7,7 @@ struct PorRevisarWidget: Widget {
     let kind = "fbe.porrevisar"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorCoach()) { e in
-            PorRevisarVista(e: e).fondoFBE()
+            PorRevisarVista(e: e).fondoFBE().siluetas(e)
         }
         .configurationDisplayName("Por revisar")
         .description("Para el coach: sesiones, check-in y vídeos que esperan tu revisión.")
@@ -20,6 +20,9 @@ struct PorRevisarVista: View {
     @Environment(\.familiaPrueba) private var familiaPrueba
     private var familia: WidgetFamily { familiaPrueba ?? familiaSistema }
     @Environment(\.colorScheme) private var esquema
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
     let e: EntradaFBE
 
     var body: some View {
@@ -53,14 +56,16 @@ struct PorRevisarVista: View {
         ]
     }
 
+    /// La cifra grande, en degradado y con un halo suave
     private func numero(_ n: Int, _ tam: CGFloat) -> some View {
         Text("\(n)").font(.cifra(tam))
             .foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado],
                                             startPoint: .top, endPoint: .bottom))
+            .shadow(color: Paleta.lila.opacity(esquema == .dark ? 0.45 : 0.2), radius: 8)
             .contentTransition(.numericText(value: Double(n)))
     }
 
-    /// Pequeño: la cifra y, debajo, una línea por tipo (sin partir «check-in»)
+    /// Pequeño: la cifra, la barra del reparto y una línea por tipo (sin partir «check-in»)
     private func pequeno(_ r: DatosWidgets.Revisar) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Cabecera(texto: "Por revisar", icono: Iconos.revisar)
@@ -69,7 +74,8 @@ struct PorRevisarVista: View {
                 SelloHecho(tam: 24)
                 Spacer(minLength: 0)
             } else {
-                numero(r.total, 40)
+                numero(r.total, 38)
+                reparto(r, alto: 4).padding(.bottom, 4)
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(tipos(r).filter { $0.n > 0 }) { t in
                         HStack(spacing: 5) {
@@ -84,18 +90,18 @@ struct PorRevisarVista: View {
     }
 
     /// El reparto en una barra de tres colores
-    private func reparto(_ r: DatosWidgets.Revisar) -> some View {
+    private func reparto(_ r: DatosWidgets.Revisar, alto: CGFloat = 6) -> some View {
         let ts = tipos(r).filter { $0.n > 0 }
         let total = max(ts.reduce(0) { $0 + $1.n }, 1)
         return GeometryReader { g in
             HStack(spacing: 2) {
                 ForEach(ts) { t in
                     Capsule().fill(t.color)
-                        .frame(width: max(4, (g.size.width - CGFloat(ts.count - 1) * 2) * CGFloat(t.n) / CGFloat(total)))
+                        .frame(width: max(alto, (g.size.width - CGFloat(ts.count - 1) * 2) * CGFloat(t.n) / CGFloat(total)))
                 }
             }
         }
-        .frame(height: 6)
+        .frame(height: alto)
         .widgetAccentable()
     }
 
@@ -109,56 +115,55 @@ struct PorRevisarVista: View {
             Text(t.nombre).font(.system(size: 12.5, weight: .medium)).foregroundStyle(t.n > 0 ? Paleta.tinta(esquema) : Paleta.secundaria(esquema))
                 .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
-            Text("\(t.n)").font(.cifra(15))
-                .foregroundStyle(t.n > 0 ? Paleta.noche : Paleta.secundaria(esquema))
-                .padding(.horizontal, 8).padding(.vertical, 1)
-                .background(Capsule().fill(t.n > 0 ? t.color : Paleta.ficha(esquema)))
-                .contentTransition(.numericText(value: Double(t.n)))
+            cuenta(t)
         }
         .opacity(t.n > 0 ? 1 : 0.6)
     }
 
-    @ViewBuilder private func mediano(_ r: DatosWidgets.Revisar) -> some View {
-        if r.total == 0 {
-            // Nada que revisar: el sello solo, en medio (sin las tres filas a cero)
-            VStack(alignment: .leading, spacing: 4) {
-                Cabecera(texto: "Por revisar", icono: Iconos.revisar)
-                Spacer(minLength: 0)
-                HStack { Spacer(); SelloHecho(tam: 30); Spacer() }
-                Spacer(minLength: 0)
-            }
+    /// La cifra de cada tipo en una cápsula de su color (con los iconos tintados, con borde: si no, no se leería)
+    @ViewBuilder private func cuenta(_ t: Tipo) -> some View {
+        let txt = Text("\(t.n)").font(.cifra(15)).contentTransition(.numericText(value: Double(t.n)))
+        if pleno {
+            txt.foregroundStyle(t.n > 0 ? Paleta.noche : Paleta.secundaria(esquema))
+                .padding(.horizontal, 8).padding(.vertical, 1)
+                .background(Capsule().fill(t.n > 0 ? t.color : Paleta.ficha(esquema)))
         } else {
-            medianoConCifras(r)
+            txt.padding(.horizontal, 8).padding(.vertical, 1)
+                .background(Capsule().strokeBorder(lineWidth: 1.2))
         }
     }
 
-    private func medianoConCifras(_ r: DatosWidgets.Revisar) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Cabecera(texto: "Por revisar", icono: Iconos.revisar)
-                if r.total == 0 {
-                    Spacer(minLength: 0)
-                    SelloHecho(tam: 26)
-                    Spacer(minLength: 0)
-                } else {
-                    numero(r.total, 44)
-                    reparto(r)
-                    Spacer(minLength: 0)
-                    if let h = r.semanalHechas, let t = r.semanalTotal, t > 0 {
-                        Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(2)
+    @ViewBuilder private func mediano(_ r: DatosWidgets.Revisar) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            // La cabecera a todo el ancho, con el logo a la derecha
+            Cabecera(texto: "Por revisar", icono: Iconos.revisar)
+            if r.total == 0 {
+                // Nada que revisar: el sello solo, en medio (sin las tres filas a cero)
+                Spacer(minLength: 0)
+                HStack { Spacer(); SelloHecho(tam: 30); Spacer() }
+                Spacer(minLength: 0)
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        numero(r.total, 44)
+                        reparto(r)
+                        Spacer(minLength: 0)
+                        if let h = r.semanalHechas, let t = r.semanalTotal, t > 0 {
+                            Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(2)
+                            Barra(valor: Double(h) / Double(t), alto: 3)
+                        }
                     }
+                    // La columna de la cifra, estrecha: así caben «Vídeos de técnica» y su cifra a la derecha
+                    .frame(width: 104, alignment: .topLeading)
+                    .frame(maxHeight: .infinity, alignment: .topLeading)
+                    Rectangle().fill(Paleta.linea(esquema)).frame(width: 1)
+                    VStack(spacing: 7) {
+                        ForEach(tipos(r)) { t in fila(t) }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
             }
-            // La columna de la cifra, estrecha: así caben «Vídeos de técnica» y su cifra a la derecha
-            .frame(width: 104, alignment: .topLeading)
-            .frame(maxHeight: .infinity, alignment: .topLeading)
-            Rectangle().fill(Paleta.linea(esquema)).frame(width: 1)
-            VStack(spacing: 8) {
-                Spacer(minLength: 0)
-                ForEach(tipos(r)) { t in fila(t) }
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity)
         }
     }
 }
@@ -169,7 +174,7 @@ struct EscribirWidget: Widget {
     let kind = "fbe.escribir"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorCoach()) { e in
-            EscribirVista(e: e).fondoFBE()
+            EscribirVista(e: e).fondoFBE().siluetas(e)
         }
         .configurationDisplayName("A quién escribir")
         .description("Para el coach: los atletas a los que conviene escribir hoy. Toca uno para abrir su chat.")
@@ -179,19 +184,32 @@ struct EscribirWidget: Widget {
 
 struct EscribirVista: View {
     @Environment(\.colorScheme) private var esquema
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
     let e: EntradaFBE
     var body: some View {
         Group {
             if !e.esCoach {
                 SinDatos(titulo: "A quién escribir", icono: Iconos.escribir, texto: Textos.soloCoach)
             } else if let l = e.datos?.coach?.escribir, e.deHoy {
-                VStack(alignment: .leading, spacing: 5) {
+                let gente = Array(l.prefix(3))
+                VStack(alignment: .leading, spacing: gente.count < 3 ? 9 : 5) {
                     Cabecera(texto: "A quién escribir", icono: Iconos.escribir)
-                    if l.isEmpty {
+                    if gente.isEmpty {
                         Spacer(minLength: 0)
                         HStack { Spacer(); SelloHecho(tam: 28); Spacer() }
                     }
-                    ForEach(l.prefix(3)) { p in fila(p) }
+                    ForEach(Array(gente.enumerated()), id: \.offset) { i, p in
+                        fila(p)
+                            .overlay(alignment: .bottom) {
+                                // Una línea fina entre persona y persona
+                                if i < gente.count - 1 {
+                                    Rectangle().fill(Paleta.linea(esquema)).frame(height: 0.5).padding(.leading, 37)
+                                        .offset(y: gente.count < 3 ? 5 : 3)
+                                }
+                            }
+                    }
                     Spacer(minLength: 0)
                 }
                 .widgetURL(Enlace.url("atletas"))
@@ -202,7 +220,7 @@ struct EscribirVista: View {
     }
 
     /// Cada persona: su avatar (un color propio; aro de oro si es su cumpleaños), su nombre y, debajo, el motivo con su
-    /// icono; a la derecha, el bocadillo que abre su chat
+    /// icono; a la derecha, el bocadillo que abre su chat. Con el iPhone bloqueado, el nombre y el motivo se ocultan.
     private func fila(_ p: DatosWidgets.Persona) -> some View {
         Link(destination: Enlace.url("mensajes/\(p.id)")) {
             HStack(spacing: 9) {
@@ -215,8 +233,14 @@ struct EscribirVista: View {
                     }
                     .foregroundStyle(colorMotivo(p.motivo))
                 }
+                .privacySensitive()
                 Spacer(minLength: 4)
-                Image(systemName: "bubble.left.fill").font(.system(size: 11)).foregroundStyle(Paleta.lila.opacity(0.75)).widgetAccentable()
+                ZStack {
+                    Circle().fill(Paleta.lila.opacity(0.16))
+                    Image(systemName: "bubble.left.fill").font(.system(size: 10)).foregroundStyle(Paleta.lila)
+                }
+                .frame(width: 22, height: 22)
+                .widgetAccentable()
             }
         }
     }
@@ -234,14 +258,28 @@ struct EscribirVista: View {
         return Self.tonos[n % Self.tonos.count]
     }
 
-    private func avatar(_ p: DatosWidgets.Persona) -> some View {
+    /// El avatar: su color con un brillo arriba y un aro fino; con los iconos tintados, las iniciales recortadas
+    @ViewBuilder private func avatar(_ p: DatosWidgets.Persona) -> some View {
         let c = tono(p.id)
         let cumple = p.motivo.lowercased().contains("cumple")
-        return Text(p.ini).font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.blanco)
-            .frame(width: 28, height: 28)
-            .background(Circle().fill(LinearGradient(colors: [c.opacity(0.85), c], startPoint: .top, endPoint: .bottom)))
-            .overlay(Circle().strokeBorder(cumple ? Paleta.oro : Color.clear, lineWidth: 2).padding(-3))
-            .widgetAccentable()
+        let fondo = Circle().fill(LinearGradient(colors: [c.opacity(0.85), c], startPoint: .top, endPoint: .bottom))
+        Group {
+            if pleno {
+                Text(p.ini).font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.blanco)
+                    .frame(width: 28, height: 28)
+                    .background(fondo.overlay(Circle().fill(LinearGradient(colors: [Color.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5))
+            } else {
+                ZStack {
+                    fondo
+                    Text(p.ini).font(.system(size: 11, weight: .bold)).blendMode(.destinationOut)
+                }
+                .compositingGroup()
+                .frame(width: 28, height: 28)
+            }
+        }
+        .overlay(Circle().strokeBorder(cumple ? Paleta.oro : Color.clear, lineWidth: 2).padding(-3))
+        .widgetAccentable()
     }
 
     private func iconoMotivo(_ motivo: String) -> String {

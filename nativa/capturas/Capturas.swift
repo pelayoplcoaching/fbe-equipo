@@ -36,6 +36,8 @@ private func esAccesorio(_ f: WidgetFamily) -> Bool { [.accessoryRectangular, .a
 private struct Marco: View {
     let c: Celda
     let esquema: ColorScheme
+    /// Pantalla de inicio tintada o transparente: sin fondo y en modo acentuado (luego se pasa todo a blanco)
+    var tintado = false
     var body: some View {
         let t = tam(c.familia)
         VStack(alignment: .leading, spacing: 4) {
@@ -43,6 +45,12 @@ private struct Marco: View {
             if c.familia == .systemExtraLarge {
                 // Libre: la vista tal cual (el descanso en vivo y la isla, que no son widgets de la pantalla de inicio)
                 c.vista
+            } else if tintado {
+                let t = tam(c.familia)
+                c.vista.padding(16).frame(width: t.width, height: t.height)
+                    .containerShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .environment(\.colorScheme, .dark)
+                    .environment(\.modoPrueba, .accented)
             } else if esAccesorio(c.familia) {
                 c.vista
                     .foregroundStyle(.white)
@@ -69,14 +77,15 @@ private struct Hoja: View {
     let titulo: String
     let celdas: [Celda]
     var conClaro = true
+    var tintado = false
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(titulo).font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
             fila(.dark)
-            if conClaro { fila(.light).padding(10).background(RoundedRectangle(cornerRadius: 26).fill(papel)) }
+            if conClaro && !tintado { fila(.light).padding(10).background(RoundedRectangle(cornerRadius: 26).fill(papel)) }
         }
         .padding(20)
-        .background(gris)
+        .background(tintado ? Color.clear : gris)
     }
     private func fila(_ e: ColorScheme) -> some View {
         // Hasta 4 por fila
@@ -84,7 +93,7 @@ private struct Hoja: View {
         return VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(filas.enumerated()), id: \.offset) { _, f in
                 HStack(alignment: .top, spacing: 14) {
-                    ForEach(f) { c in Marco(c: c, esquema: e) }
+                    ForEach(f) { c in Marco(c: c, esquema: e, tintado: tintado) }
                 }
             }
         }
@@ -151,6 +160,7 @@ private func hojas() -> [(String, AnyView)] {
     let muchos = coach { $0.coach?.revisar = .init(total: 16, sesiones: 4, checkin: 1, videos: 11, semanalHechas: nil, semanalTotal: nil) }
     let nadie = coach { $0.coach?.escribir = [] }
     let deAtleta = atleta()
+    let pocas = atleta { d in d.falta = Array((d.falta ?? []).suffix(3)) }
     let completa = atleta { $0.semana = .init(dias: [.init(l: "L", e: "hecho"), .init(l: "M", e: "hecho"), .init(l: "X", e: "no"), .init(l: "J", e: "hecho"), .init(l: "V", e: "hecho"), .init(l: "S", e: "no"), .init(l: "D", e: "no")], hechas: 4, total: 4, racha: 1) }
 
     let ahora = Date()
@@ -178,13 +188,16 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano", .systemMedium, LoDeHoyVista(e: atleta())),
             c("todo hecho", .systemMedium, LoDeHoyVista(e: todo), tinte: LoDeHoyVista.tinte(todo)),
             c("textos largos", .systemMedium, LoDeHoyVista(e: largo)),
+            c("tres casillas", .systemMedium, LoDeHoyVista(e: pocas)),
             c("sin datos", .systemMedium, LoDeHoyVista(e: vacio)),
         ]))),
         ("3-semana", AnyView(Hoja(titulo: "Tu semana", celdas: [
+            c("pequeño", .systemSmall, SemanaVista(e: atleta())),
             c("mediano", .systemMedium, SemanaVista(e: atleta())),
             c("semana completa", .systemMedium, SemanaVista(e: completa)),
             c("sin datos", .systemMedium, SemanaVista(e: vacio)),
             c("circular", .accessoryCircular, SemanaVista(e: atleta())),
+            c("rectangular", .accessoryRectangular, SemanaVista(e: atleta())),
             c("en línea", .accessoryInline, SemanaVista(e: atleta())),
         ]))),
         ("4-llegas", AnyView(Hoja(titulo: "Cómo llegas hoy", celdas: [
@@ -192,6 +205,7 @@ private func hojas() -> [(String, AnyView)] {
             c("medio", .systemSmall, LlegasVista(e: medio), tinte: LlegasVista.tinte(medio)),
             c("bajo", .systemSmall, LlegasVista(e: bajo), tinte: LlegasVista.tinte(bajo)),
             c("sin datos", .systemSmall, LlegasVista(e: vacio)),
+            c("mediano", .systemMedium, LlegasVista(e: medio), tinte: LlegasVista.tinte(medio)),
         ]))),
         ("5-menu", AnyView(Hoja(titulo: "Menú de hoy", celdas: [
             c("por comer", .systemMedium, MenuVista(e: atleta())),
@@ -213,6 +227,17 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano", .systemMedium, PorRevisarVista(e: soloCoach)),
             c("mediano · nada", .systemMedium, PorRevisarVista(e: cero)),
         ]))),
+        ("9-tintado", AnyView(Hoja(titulo: "Iconos tintados o transparentes (iOS 18 y 26)", celdas: [
+            c("Hoy", .systemSmall, HoyVista(e: atleta())),
+            c("Hoy · hecha", .systemSmall, HoyVista(e: hecha)),
+            c("Tu semana", .systemSmall, SemanaVista(e: atleta())),
+            c("Cómo llegas", .systemSmall, LlegasVista(e: atleta())),
+            c("Hoy", .systemMedium, HoyVista(e: atleta())),
+            c("Lo de hoy", .systemMedium, LoDeHoyVista(e: atleta())),
+            c("Menú", .systemMedium, MenuVista(e: atleta())),
+            c("Por revisar", .systemMedium, PorRevisarVista(e: soloCoach)),
+            c("A quién escribir", .systemMedium, EscribirVista(e: soloCoach)),
+        ], tintado: true))),
         ("8-escribir", AnyView(Hoja(titulo: "A quién escribir", celdas: [
             c("mediano", .systemMedium, EscribirVista(e: soloCoach)),
             c("nadie hoy", .systemMedium, EscribirVista(e: nadie)),

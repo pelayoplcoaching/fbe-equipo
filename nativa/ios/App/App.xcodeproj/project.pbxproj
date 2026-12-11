@@ -32,6 +32,7 @@
 		FBE5A1D10000000000000014 /* DescansoVivo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000013 /* DescansoVivo.swift */; };
 		FBE5A1D10000000000000018 /* FbeWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */; };
 		FBE5A1D1000000000000001A /* FBEWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000019 /* FBEWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FBE5A1D10000000000000028 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000027 /* Logo.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +88,7 @@
 		FBE5A1D10000000000000016 /* FBEWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FBEWidgets.entitlements; sourceTree = "<group>"; };
 		FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FbeWidgetsPlugin.swift; sourceTree = "<group>"; };
 		FBE5A1D10000000000000019 /* FBEWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBEWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBE5A1D10000000000000027 /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -168,6 +170,7 @@
 				FBE5A1D1000000000000000F /* AtletaWidgets.swift */,
 				FBE5A1D10000000000000011 /* CoachWidgets.swift */,
 				FBE5A1D10000000000000013 /* DescansoVivo.swift */,
+				FBE5A1D10000000000000027 /* Logo.swift */,
 				FBE5A1D10000000000000015 /* Info.plist */,
 				FBE5A1D10000000000000016 /* FBEWidgets.entitlements */,
 			);
@@ -309,6 +312,7 @@
 				FBE5A1D10000000000000010 /* AtletaWidgets.swift in Sources */,
 				FBE5A1D10000000000000012 /* CoachWidgets.swift in Sources */,
 				FBE5A1D10000000000000014 /* DescansoVivo.swift in Sources */,
+				FBE5A1D10000000000000028 /* Logo.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

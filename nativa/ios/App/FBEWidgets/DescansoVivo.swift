@@ -17,7 +17,7 @@ struct DescansoVivo: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { IslaAnillo(estado: ctx.state) }
                 DynamicIslandExpandedRegion(.trailing) { IslaCuenta(estado: ctx.state) }
-                DynamicIslandExpandedRegion(.center) { EtiquetaDescanso() }
+                DynamicIslandExpandedRegion(.center) { EtiquetaDescanso(logo: true) }
                 DynamicIslandExpandedRegion(.bottom) { IslaAbajo(estado: ctx.state) }
             } compactLeading: {
                 AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
@@ -69,12 +69,58 @@ struct AnilloLuna: View {
 }
 
 struct EtiquetaDescanso: View {
+    /// En la isla, el logo delante
+    var logo = false
     var body: some View {
         HStack(spacing: 4) {
+            if logo { LogoFBE(tam: 14).padding(.trailing, 2) }
             Image(systemName: "timer").font(.system(size: 11, weight: .bold))
             Text("Descanso").font(.etiqueta(13))
         }
         .foregroundStyle(Paleta.lavanda)
+    }
+}
+
+/// La barra fina que se va vaciando con el descanso (la mueve el sistema; en las capturas, quieta)
+struct BarraDescanso: View {
+    @Environment(\.enCaptura) private var enCaptura
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        Group {
+            if enCaptura {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.10))
+                        Capsule().fill(LinearGradient(colors: [Paleta.lila, Paleta.morado], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * 0.58)
+                    }
+                }
+            } else {
+                ProgressView(timerInterval: estado.inicio...estado.fin, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .progressViewStyle(.linear)
+                    .tint(Paleta.lila)
+            }
+        }
+        .frame(height: 3)
+    }
+}
+
+/// «Serie 3 de 4» en puntos: los hechos en oro y el resto tenues
+struct PuntosSerie: View {
+    let serie: String?
+    private var cifras: (Int, Int)? {
+        guard let s = serie else { return nil }
+        let n = s.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+        guard n.count >= 2, n[1] > 0, n[1] <= 12, n[0] <= n[1] else { return nil }
+        return (n[0], n[1])
+    }
+    var body: some View {
+        if let c = cifras {
+            HStack(spacing: 3) {
+                ForEach(0..<c.1, id: \.self) { k in
+                    Circle().fill(k < c.0 ? Paleta.oro : Color.white.opacity(0.18)).frame(width: 6, height: 6)
+                }
+            }
+        }
     }
 }
 
@@ -85,6 +131,7 @@ struct Cuenta: View {
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
             .font(.cifra(tam)).monospacedDigit().foregroundStyle(Paleta.blanco)
             .multilineTextAlignment(.trailing)
+            .shadow(color: Paleta.lila.opacity(0.55), radius: 8)
     }
 }
 
@@ -115,6 +162,7 @@ struct IslaAbajo: View {
         VStack(spacing: 8) {
             if let a = lineaAhora(estado) { a.lineLimit(1) }
             Botones()
+            BarraDescanso(estado: estado).padding(.horizontal, 6)
         }
     }
 }
@@ -126,7 +174,8 @@ struct Botones: View {
             Button(intent: DescansoMas30()) {
                 Text("+30 s").font(.etiqueta(14)).foregroundStyle(Paleta.blanco)
                     .frame(maxWidth: .infinity).frame(height: 34)
-                    .background(Capsule().fill(Paleta.tarjeta).overlay(Capsule().strokeBorder(Paleta.lila.opacity(0.4), lineWidth: 1)))
+                    .background(Capsule().fill(LinearGradient(colors: [Paleta.tarjeta, Paleta.noche], startPoint: .top, endPoint: .bottom))
+                        .overlay(Capsule().strokeBorder(Paleta.lila.opacity(0.45), lineWidth: 1)))
             }
             .buttonStyle(EstiloPulsar())
             Button(intent: DescansoSaltar()) {
@@ -141,20 +190,32 @@ struct Botones: View {
 struct DescansoBloqueada: View {
     let estado: DescansoAtributos.ContentState
     var body: some View {
-        HStack(spacing: 14) {
-            AnilloLuna(estado: estado, luna: 17, fondo: true)
-                .frame(width: 62, height: 62)
-                .shadow(color: Paleta.lila.opacity(0.4), radius: 10)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
-                    EtiquetaDescanso()
-                    Spacer()
-                    Cuenta(estado: estado, tam: 34).frame(maxWidth: 104, alignment: .trailing)
+        VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                // El anillo con la luna y, debajo, el logo
+                VStack(spacing: 8) {
+                    AnilloLuna(estado: estado, luna: 17, fondo: true)
+                        .frame(width: 62, height: 62)
+                        .shadow(color: Paleta.lila.opacity(0.4), radius: 10)
+                    LogoFBE(tam: 14)
                 }
-                if let s = estado.serie { Ficha(texto: s, icono: "repeat") }
-                if let a = lineaAhora(estado) { a.lineLimit(1) }
-                Botones().padding(.top, 4)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        EtiquetaDescanso()
+                        Spacer()
+                        Cuenta(estado: estado, tam: 34).frame(maxWidth: 104, alignment: .trailing)
+                    }
+                    if let s = estado.serie {
+                        HStack(spacing: 7) {
+                            Ficha(texto: s, icono: "repeat")
+                            PuntosSerie(serie: s)
+                        }
+                    }
+                    if let a = lineaAhora(estado) { a.lineLimit(1) }
+                    Botones().padding(.top, 4)
+                }
             }
+            BarraDescanso(estado: estado)
         }
         .padding(14)
         .background(

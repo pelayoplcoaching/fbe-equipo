@@ -10,7 +10,7 @@ SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 W=ios/App/FBEWidgets
 C=ios/App/Compartido
 xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios17.0-simulator -sdk "$SDK" \
-  "$W/Estilo.swift" "$W/HoyWidget.swift" "$W/AtletaWidgets.swift" "$W/CoachWidgets.swift" "$W/DescansoVivo.swift" "$W/Proveedor.swift" \
+  "$W/Estilo.swift" "$W/HoyWidget.swift" "$W/AtletaWidgets.swift" "$W/CoachWidgets.swift" "$W/DescansoVivo.swift" "$W/Proveedor.swift" "$W/Logo.swift" \
   "$C/WidgetsDatos.swift" "$C/Descanso.swift" capturas/Capturas.swift -o "$bin"
 udid="$(xcrun simctl list devices available -j | python3 -c '
 import json, sys

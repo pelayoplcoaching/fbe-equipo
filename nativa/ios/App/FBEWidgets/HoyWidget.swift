@@ -8,7 +8,7 @@ struct HoyWidget: Widget {
     let kind = "fbe.hoy"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorFBE()) { e in
-            HoyVista(e: e).fondoFBE()
+            HoyVista(e: e).fondoFBE().siluetas(e)
         }
         .configurationDisplayName("Hoy")
         .description("Tu sesión de hoy y lo que te falta.")
@@ -67,6 +67,14 @@ struct HoyVista: View {
         .contentTransition(.opacity)
     }
 
+    /// Pequeño y mediano: si el título cabe en una línea, más grande; si no, en dos
+    private var tituloAjustado: some View {
+        ViewThatFits(in: .horizontal) {
+            titulo(22, lineas: 1).fixedSize(horizontal: true, vertical: false)
+            titulo(19)
+        }
+    }
+
     private func boton(ancho: Bool = false) -> some View {
         Pildora(texto: hecha ? "Hecha" : Textos.empezar, icono: hecha ? "checkmark" : "play.fill",
                 color: hecha ? Paleta.verde : Paleta.oro, hondo: hecha ? Paleta.verdeHondo : Paleta.oroHondo, ancho: ancho)
@@ -85,30 +93,47 @@ struct HoyVista: View {
             if sinSesion { lunaDescanso }
             VStack(alignment: .leading, spacing: 4) {
                 Cabecera(texto: "Hoy", icono: Iconos.hoy, derecha: diaCorto)
-                Spacer(minLength: 0)
-                titulo(20)
-                if let d = hoy.detalle { Text(d).font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(2) }
-                Spacer(minLength: 4)
-                if !sinSesion { boton(ancho: true) }
+                cuerpo
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+    }
+
+    /// La sesión (título, detalle y botón), sin la cabecera
+    private var cuerpo: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Spacer(minLength: 0)
+            tituloAjustado
+            if let d = hoy.detalle { Text(d).font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(2) }
+            Spacer(minLength: 4)
+            if !sinSesion { boton(ancho: true) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var lista: [DatosWidgets.Cosa] { e.datos?.falta ?? [] }
     private var pendientes: [DatosWidgets.Cosa] { lista.filter { !$0.hecho } }
 
     private var mediano: some View {
-        HStack(alignment: .top, spacing: 12) {
-            pequeno
-            if !lista.isEmpty { tarjetaFalta }
+        VStack(alignment: .leading, spacing: 6) {
+            Cabecera(texto: "Hoy", icono: Iconos.hoy, derecha: diaCorto)
+            HStack(alignment: .top, spacing: 12) {
+                ZStack(alignment: .bottomTrailing) {
+                    if sinSesion { lunaDescanso }
+                    cuerpo
+                }
+                if !lista.isEmpty {
+                    // Tocar «Te falta» abre Hoy (lo de hoy); el resto del widget, la sesión
+                    Link(destination: Enlace.url("hoy")) { tarjetaFalta }
+                }
+            }
         }
     }
 
     /// «Te falta», en su tarjeta: cuántas llevas, la barra y lo que queda (con el icono de su tipo)
     private var tarjetaFalta: some View {
         let hechas = lista.filter(\.hecho).count
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline) {
                 Text(Textos.teFalta).font(.etiqueta(12)).foregroundStyle(Paleta.secundaria(esquema))
                 Spacer(minLength: 2)
@@ -124,8 +149,8 @@ struct HoyVista: View {
                 ForEach(pendientes.prefix(3)) { c in
                     HStack(spacing: 6) {
                         ZStack {
-                            Circle().strokeBorder(Paleta.lavanda.opacity(0.85), lineWidth: 1.4)
-                            Image(systemName: iconoCosa(c.id)).font(.system(size: 7.5, weight: .bold)).foregroundStyle(Paleta.lavanda)
+                            Circle().strokeBorder(colorCosa(c.id, esquema).opacity(0.9), lineWidth: 1.4)
+                            Image(systemName: iconoCosa(c.id)).font(.system(size: 7.5, weight: .bold)).foregroundStyle(colorCosa(c.id, esquema))
                         }
                         .frame(width: 16, height: 16)
                         Text(c.txt).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
@@ -134,7 +159,7 @@ struct HoyVista: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(10)
+        .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
         .invalidatableContent()
@@ -152,6 +177,7 @@ struct HoyVista: View {
         let l = s.lowercased()
         if l.contains("min") { return "clock" }
         if l.contains("ejercicio") { return "list.bullet" }
+        if l.contains("mañana") { return "arrow.right" }
         return nil
     }
 
@@ -185,11 +211,11 @@ struct HoyVista: View {
 
     /// Los ejercicios de hoy, numerados, con la pauta en su ficha
     private func tarjetaEjercicios(_ ej: [DatosWidgets.Ejercicio]) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             ForEach(Array(ej.prefix(4).enumerated()), id: \.offset) { i, x in
+                if i > 0 { Rectangle().fill(Paleta.linea(esquema)).frame(height: 0.5).padding(.leading, 26) }
                 HStack(spacing: 8) {
-                    Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(Paleta.secundaria(esquema))
-                        .frame(width: 18, height: 18).background(Circle().fill(Paleta.ficha(esquema)))
+                    numeroEjercicio(i)
                     Text(x.n).font(.system(size: 14, weight: .medium)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
                     Spacer(minLength: 4)
                     if let p = x.p {
@@ -208,6 +234,19 @@ struct HoyVista: View {
         }
         .padding(9)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
+    }
+
+    /// El número de cada ejercicio: el primero en oro (por dónde empezar); con la sesión hecha, checks verdes
+    @ViewBuilder private func numeroEjercicio(_ i: Int) -> some View {
+        if hecha {
+            Image(systemName: "checkmark.circle.fill").resizable().foregroundStyle(Paleta.verde).frame(width: 18, height: 18).widgetAccentable()
+        } else if i == 0 {
+            Text("1").font(.system(size: 10, weight: .heavy)).foregroundStyle(Paleta.noche)
+                .frame(width: 18, height: 18).background(Circle().fill(Paleta.oro)).widgetAccentable()
+        } else {
+            Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(Paleta.secundaria(esquema))
+                .frame(width: 18, height: 18).background(Circle().fill(Paleta.ficha(esquema)))
+        }
     }
 
     /// La semana, en su tarjeta: cuántas llevas, la racha y los siete días
@@ -236,8 +275,10 @@ struct HoyVista: View {
     private var bloqueada: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: Iconos.hoy).font(.system(size: 11, weight: .semibold))
+                Image(systemName: e.deHoy && hecha ? "checkmark.seal.fill" : Iconos.hoy).font(.system(size: 11, weight: .semibold))
                 Text("Hoy").font(.etiqueta(12))
+                Spacer(minLength: 2)
+                LogoFBE(tam: 12)
             }
             .widgetAccentable()
             if e.deHoy, let h = e.datos?.hoy, let t = h.titulo {
