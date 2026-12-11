@@ -7693,6 +7693,16 @@ if (parte('notificaciones y sonidos (avisos 1)')) try {
   console.log('  ✗ notificaciones y sonidos:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (11/12/2026, widgets) lo que llega a los widgets de la app de iPhone (simulada): Hoy, la semana, lo marcado desde un
+// widget, los enlaces y «Por revisar» del coach; y en el navegador, nada
+if (parte('widgets de la app de iPhone')) try {
+  const { probarWidgets } = await import('./e2e-widgets.mjs');
+  await probarWidgets({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ los widgets:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
