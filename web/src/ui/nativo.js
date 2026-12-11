@@ -62,3 +62,12 @@ export function useWidgetsDe({ uid, api = null, backend = null, marcas = false }
 export function olvidarWidgetsApp() {
   if (esApp()) import('./widgets-app.js').then((m) => m.olvidarWidgets()).catch(() => {});
 }
+
+// (mejoras nativas, 11/12/2026) Mientras sube algo, si se bloquea el móvil, que iOS deje un rato más a la app para terminar
+// (FbeApp.fondoEmpezar). Devuelve la función que lo suelta. En el navegador, o sin el plugin, no hace nada.
+export function tareaEnFondo() {
+  const P = pluginNativo('FbeApp');
+  if (!P?.fondoEmpezar) return () => {};
+  const id = Promise.resolve(P.fondoEmpezar()).then((r) => (r?.id ?? null)).catch(() => null);
+  return () => { id.then((x) => { if (x != null) Promise.resolve(P.fondoTerminar({ id: x })).catch(() => {}); }).catch(() => {}); };
+}

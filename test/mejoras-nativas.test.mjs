@@ -258,5 +258,19 @@ console.log('\n13 · Los mensajes del coach, con su foto en el aviso');
   check(leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('borrar(cuentaRemitente)') && leer('web/src/ui/atleta/AtletaApp.jsx').includes('m.guardarRemitente({ foto, nombre })'), 'la app la deja al abrirse y se borra al cerrar sesión');
 }
 
+console.log('\n14 · Subir con la app de fondo');
+{
+  const llam = [];
+  plugins.FbeApp.fondoEmpezar = async () => { llam.push('empieza'); return { id: 7 }; };
+  plugins.FbeApp.fondoTerminar = async ({ id }) => { llam.push(`termina ${id}`); };
+  const { tareaEnFondo } = await import('../web/src/ui/nativo.js');
+  const soltar = tareaEnFondo();
+  soltar();
+  await new Promise((r) => setTimeout(r, 10));
+  check(llam.join() === 'empieza,termina 7', 'pide un rato más a iOS y lo suelta al acabar');
+  const bs = leer('web/src/datos/backend-supabase.js');
+  check(bs.includes('const soltar = tareaEnFondo();') && bs.includes('finally { soltar(); }') && leer('nativa/ios/App/App/FbeAppPlugin.swift').includes('beginBackgroundTask(withName: "Subida")'), 'todas las subidas (fotos, vídeos, voz) lo piden');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

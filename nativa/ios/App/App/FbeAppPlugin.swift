@@ -30,7 +30,9 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pulsoBuscar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pulsoConectar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pulsoUltima", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pulsoSoltar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pulsoSoltar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fondoEmpezar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fondoTerminar", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -114,6 +116,31 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func pulsoSoltar(_ call: CAPPluginCall) {
         PulsoBLE.shared.soltar(olvidar: call.getBool("olvidar") ?? false)
         call.resolve()
+    }
+
+    // MARK: subir con la app de fondo
+    // (mejoras nativas) Mientras sube un vídeo o una foto, si se bloquea el móvil o se cambia de app, iOS deja a la app un
+    // rato más (unos segundos, lo que dé el sistema) para que termine; si aun así se corta, la subida sigue por donde iba al
+    // volver (TUS, datos/backend-supabase.js)
+
+    private var tareas: [Int: UIBackgroundTaskIdentifier] = [:]
+    @objc func fondoEmpezar(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            var id = UIBackgroundTaskIdentifier.invalid
+            id = UIApplication.shared.beginBackgroundTask(withName: "Subida") { [weak self] in
+                self?.tareas.removeValue(forKey: id.rawValue)
+                UIApplication.shared.endBackgroundTask(id)
+            }
+            if id != .invalid { self.tareas[id.rawValue] = id }
+            call.resolve(["id": id == .invalid ? NSNull() : id.rawValue])
+        }
+    }
+    @objc func fondoTerminar(_ call: CAPPluginCall) {
+        let n = call.getInt("id") ?? -1
+        DispatchQueue.main.async {
+            if let id = self.tareas.removeValue(forKey: n) { UIApplication.shared.endBackgroundTask(id) }
+            call.resolve()
+        }
     }
 
     // MARK: el final del descanso como una alarma (Alarma.swift)
