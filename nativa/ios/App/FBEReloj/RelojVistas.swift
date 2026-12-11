@@ -76,19 +76,20 @@ struct SesionReloj: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 if let s = vivo.sesion { Text(s.uppercased()).font(.caption2).foregroundStyle(ColorReloj.lila).lineLimit(1) }
                 if let e = vivo.ejercicio ?? vivo.ahora { Text(e).font(.headline).lineLimit(2) }
                 if vivo.modo == "descanso", let fin = vivo.fin, fin > Date() {
+                    // La cuenta atrás y los botones, a la vista sin bajar; lo de luego, debajo y más pequeño
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Descanso").font(.caption).foregroundStyle(.secondary)
+                        Text("Descanso").font(.caption2).foregroundStyle(.secondary)
                         Text(timerInterval: Date()...fin, countsDown: true)
                             .font(.system(size: 40, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(ColorReloj.oro)
                     }
-                    if let siguiente = vivo.serie { Text("Luego: \(siguiente)").font(.caption).foregroundStyle(.secondary).lineLimit(2) }
                     BotonesDescanso()
+                    if let siguiente = vivo.serie { Text("Luego: \(siguiente)").font(.caption2).foregroundStyle(.secondary).lineLimit(2) }
                 } else if let serie = vivo.serie {
                     Text(serie).font(.title3).foregroundStyle(ColorReloj.oro).lineLimit(2)
                 }
@@ -104,6 +105,7 @@ struct SesionReloj: View {
             .padding(.horizontal, 4)
         }
         .navigationTitle("Sesión")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
