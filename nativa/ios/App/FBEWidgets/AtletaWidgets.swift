@@ -74,7 +74,6 @@ struct LoDeHoyVista: View {
                 }
                 Spacer(minLength: 0)
             }
-            .background { if todo { Confeti(escalaY: 3.6) } }
             .widgetURL(Enlace.url("hoy"))
         }
     }
@@ -438,15 +437,17 @@ func iconoComida(_ cab: String?) -> String {
     return Iconos.menu
 }
 
-/// Y su color: amanecer en naranja, sol en oro, taza en coral, luna en lila, entreno en turquesa
-func colorComida(_ cab: String?) -> Color {
+/// Y su color: amanecer en naranja, sol en oro, taza en coral, luna en lila, entreno en turquesa (sobre papel, un
+/// punto más hondos para que se vean)
+func colorComida(_ cab: String?, _ esquema: ColorScheme = .dark) -> Color {
+    let osc = esquema == .dark
     switch iconoComida(cab) {
     case "sunrise.fill": return Paleta.oroHondo
-    case "sun.max.fill": return Paleta.oro
-    case "cup.and.saucer.fill": return Paleta.coral
-    case "moon.fill": return Paleta.lila
-    case "bolt.fill": return Paleta.turquesa
-    default: return Paleta.lila
+    case "sun.max.fill": return osc ? Paleta.oro : Paleta.oroHondo
+    case "cup.and.saucer.fill": return osc ? Paleta.coral : Paleta.coralHondo
+    case "moon.fill": return osc ? Paleta.lila : Paleta.morado
+    case "bolt.fill": return osc ? Paleta.turquesa : Color(red: 0x16 / 255, green: 0x8F / 255, blue: 0x84 / 255)
+    default: return osc ? Paleta.lila : Paleta.morado
     }
 }
 
@@ -502,8 +503,8 @@ struct MenuVista: View {
     private func cabecera(_ cab: String?) -> some View {
         HStack(alignment: .center, spacing: 6) {
             ZStack {
-                Circle().fill(colorComida(cab).opacity(0.2))
-                Image(systemName: iconoComida(cab)).font(.system(size: 9, weight: .bold)).foregroundStyle(colorComida(cab))
+                Circle().fill(colorComida(cab, esquema).opacity(0.2))
+                Image(systemName: iconoComida(cab)).font(.system(size: 9, weight: .bold)).foregroundStyle(colorComida(cab, esquema))
             }
             .frame(width: 18, height: 18)
             .widgetAccentable()
@@ -548,11 +549,11 @@ struct MenuVista: View {
             }
         } else {
             ZStack {
-                Circle().fill(colorComida(m.cab).opacity(0.12))
-                Image(systemName: iconoComida(m.cab)).font(.system(size: 34)).foregroundStyle(colorComida(m.cab).opacity(0.55))
+                Circle().fill(colorComida(m.cab, esquema).opacity(0.12))
+                Image(systemName: iconoComida(m.cab)).font(.system(size: 34)).foregroundStyle(colorComida(m.cab, esquema).opacity(0.55))
             }
             .frame(width: 76, height: 76)
-            .shadow(color: colorComida(m.cab).opacity(0.25), radius: 10)
+            .shadow(color: colorComida(m.cab, esquema).opacity(0.25), radius: 10)
             .frame(maxHeight: .infinity)
         }
     }

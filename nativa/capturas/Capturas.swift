@@ -123,7 +123,7 @@ private struct IslaPrueba: View {
                 HStack(alignment: .center) {
                     IslaAnillo(estado: estado)
                     Spacer()
-                    EtiquetaDescanso()
+                    EtiquetaDescanso(logo: true)
                     Spacer()
                     IslaCuenta(estado: estado)
                 }

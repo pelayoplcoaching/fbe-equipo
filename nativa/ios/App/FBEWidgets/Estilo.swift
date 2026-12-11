@@ -142,12 +142,12 @@ struct Cabecera: View {
     var derecha: String? = nil
     var logo = true
     var body: some View {
-        HStack(alignment: .center, spacing: 5) {
+        HStack(alignment: .center, spacing: 4) {
             if let i = icono {
                 Image(systemName: i).font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable()
             }
-            Text(texto).font(.etiqueta(13)).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1)
-            Spacer(minLength: 4)
+            Text(texto).font(.etiqueta(13)).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 2)
             if let d = derecha { Text(d).font(.etiqueta(12)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1) }
             if logo { LogoFBE().padding(.leading, derecha == nil ? 0 : 2) }
         }
@@ -404,32 +404,6 @@ func cifrasYUnidades<A: ShapeStyle, B: ShapeStyle>(_ s: String, grande: CGFloat,
         }
     }
     return t
-}
-
-/// Confeti quieto (puntos y rayitas de colores) para cuando está todo hecho
-struct Confeti: View {
-    private static let piezas: [(x: CGFloat, y: CGFloat, r: Double, c: Int, raya: Bool)] = [
-        (0.08, 0.10, 20, 0, false), (0.22, 0.04, -30, 1, true), (0.36, 0.13, 45, 2, false), (0.50, 0.05, 10, 0, true),
-        (0.63, 0.12, -50, 1, false), (0.74, 0.03, 30, 2, true), (0.86, 0.14, -15, 0, false), (0.95, 0.06, 60, 1, true),
-        (0.15, 0.20, -40, 2, true), (0.44, 0.22, 25, 1, false), (0.70, 0.21, -25, 0, true), (0.92, 0.24, 15, 2, false),
-    ]
-    private let colores = [Paleta.verde, Paleta.oro, Paleta.lila]
-    /// Para repartirlo por todo el alto (Lo de hoy) en vez de solo arriba
-    var escalaY: CGFloat = 1
-    var body: some View {
-        GeometryReader { g in
-            ForEach(Array(Self.piezas.enumerated()), id: \.offset) { _, p in
-                Group {
-                    if p.raya { Capsule().frame(width: 7, height: 2.5) } else { Circle().frame(width: 4, height: 4) }
-                }
-                .foregroundStyle(colores[p.c].opacity(0.7))
-                .rotationEffect(.degrees(p.r))
-                .position(x: g.size.width * p.x, y: g.size.height * min(0.96, p.y * escalaY))
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
 }
 
 /// Lo que se enseña cuando no hay datos de hoy (la app no se ha abierto hoy, o nunca): un icono en su círculo y el texto
