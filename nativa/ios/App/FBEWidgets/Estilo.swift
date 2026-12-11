@@ -34,15 +34,30 @@ extension Font {
 
 /// El fondo de todos los widgets (iOS 17: containerBackground; en «cristal» y tintado el sistema lo quita)
 struct FondoFBE: ViewModifier {
-    @Environment(\.colorScheme) private var esquema
     func body(content: Content) -> some View {
-        content.containerBackground(for: .widget) {
-            if esquema == .dark {
-                LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
-            } else {
-                Paleta.blanco
-            }
+        content.containerBackground(for: .widget) { CapaFondo() }
+    }
+}
+
+/// Lo que se pinta detrás (aparte, para usarlo también en las capturas de nativa/capturas)
+struct CapaFondo: View {
+    @Environment(\.colorScheme) private var esquema
+    var body: some View {
+        if esquema == .dark {
+            LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
+        } else {
+            Paleta.blanco
         }
+    }
+}
+
+/// Solo para las capturas (nativa/capturas): el tamaño del widget, que fuera de un widget el sistema no deja poner.
+/// En el iPhone vale nil y manda el del sistema.
+private struct ClaveFamiliaPrueba: EnvironmentKey { static let defaultValue: WidgetFamily? = nil }
+extension EnvironmentValues {
+    var familiaPrueba: WidgetFamily? {
+        get { self[ClaveFamiliaPrueba.self] }
+        set { self[ClaveFamiliaPrueba.self] = newValue }
     }
 }
 

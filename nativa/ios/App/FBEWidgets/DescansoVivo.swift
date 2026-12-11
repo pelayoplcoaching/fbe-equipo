@@ -79,7 +79,7 @@ private struct Botones: View {
     }
 }
 
-private struct DescansoBloqueada: View {
+struct DescansoBloqueada: View {
     let estado: DescansoAtributos.ContentState
     var body: some View {
         HStack(spacing: 14) {

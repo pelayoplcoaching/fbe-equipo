@@ -16,7 +16,9 @@ struct PorRevisarWidget: Widget {
 }
 
 struct PorRevisarVista: View {
-    @Environment(\.widgetFamily) private var familia
+    @Environment(\.widgetFamily) private var familiaSistema
+    @Environment(\.familiaPrueba) private var familiaPrueba
+    private var familia: WidgetFamily { familiaPrueba ?? familiaSistema }
     @Environment(\.colorScheme) private var esquema
     let e: EntradaFBE
 

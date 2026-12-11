@@ -1,0 +1,39 @@
+# FBE Equipo, app de iPhone: capturas de los widgets (nativa/capturas). Pinta cada widget en el simulador, en oscuro y en
+# claro, y deja las hojas PNG como artefacto «capturas-widgets». Sin firmar ni cuenta de Apple. Corre al subir cambios de
+# los widgets a una rama app-ios-* o a mano.
+name: App de iPhone (capturas de los widgets)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['app-ios-*']
+    paths: ['nativa/ios/App/FBEWidgets/**', 'nativa/ios/App/Compartido/**', 'nativa/capturas/**', '.github/workflows/ios-capturas.yml']
+
+concurrency:
+  group: capturas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  capturas:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: El Xcode más nuevo del Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$ultimo"
+          xcodebuild -version
+      - name: Pintar los widgets
+        shell: bash
+        run: bash nativa/capturas/hacer.sh "$RUNNER_TEMP/capturas"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-widgets
+          path: ${{ runner.temp }}/capturas
+          retention-days: 14

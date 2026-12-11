@@ -85,7 +85,9 @@ struct SemanaWidget: Widget {
 }
 
 struct SemanaVista: View {
-    @Environment(\.widgetFamily) private var familia
+    @Environment(\.widgetFamily) private var familiaSistema
+    @Environment(\.familiaPrueba) private var familiaPrueba
+    private var familia: WidgetFamily { familiaPrueba ?? familiaSistema }
     @Environment(\.colorScheme) private var esquema
     let e: EntradaFBE
     private var s: DatosWidgets.Semana? { e.datos?.semana }

@@ -1,0 +1,196 @@
+import SwiftUI
+import WidgetKit
+import UIKit
+
+/// (Widgets) Capturas de los widgets sin iPhone: este programa se compila junto con las vistas de FBEWidgets para el
+/// simulador (hacer.sh) y pinta cada widget, en oscuro y en claro y en sus tamaños, en hojas PNG (una por widget). Sirve
+/// para ver los cambios de diseño en el Mac de GitHub (ios-capturas.yml). No va en la app.
+/// Tamaños: los de un iPhone de 6,1" (393 × 852): pequeño 158, mediano 338 × 158, grande 338 × 354.
+
+private let gris = Color(red: 0.17, green: 0.17, blue: 0.19)
+private let papel = Color(red: 0.60, green: 0.58, blue: 0.66)
+
+private struct Celda: Identifiable {
+    let id = UUID()
+    let etiqueta: String
+    let familia: WidgetFamily
+    let vista: AnyView
+}
+
+private func tam(_ f: WidgetFamily) -> CGSize {
+    switch f {
+    case .systemSmall: return CGSize(width: 158, height: 158)
+    case .systemMedium: return CGSize(width: 338, height: 158)
+    case .systemLarge: return CGSize(width: 338, height: 354)
+    case .accessoryRectangular: return CGSize(width: 172, height: 76)
+    case .accessoryCircular: return CGSize(width: 76, height: 76)
+    case .accessoryInline: return CGSize(width: 257, height: 26)
+    default: return CGSize(width: 338, height: 158)
+    }
+}
+
+private func esAccesorio(_ f: WidgetFamily) -> Bool { [.accessoryRectangular, .accessoryCircular, .accessoryInline].contains(f) }
+
+/// Un widget como se ve en la pantalla de inicio (con su fondo y su margen) o en la bloqueada (sobre un fondo de pantalla)
+private struct Marco: View {
+    let c: Celda
+    let esquema: ColorScheme
+    var body: some View {
+        let t = tam(c.familia)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(c.etiqueta).font(.system(size: 10, weight: .medium)).foregroundStyle(.white.opacity(0.7))
+            if esAccesorio(c.familia) {
+                c.vista
+                    .foregroundStyle(.white)
+                    .frame(width: t.width, height: t.height)
+                    .background(LinearGradient(colors: [Color(red: 0.25, green: 0.30, blue: 0.45), Color(red: 0.12, green: 0.14, blue: 0.22)], startPoint: .top, endPoint: .bottom))
+                    .environment(\.colorScheme, .dark)
+            } else {
+                ZStack {
+                    CapaFondo()
+                    c.vista.padding(16).frame(width: t.width, height: t.height)
+                }
+                .frame(width: t.width, height: t.height)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .environment(\.colorScheme, esquema)
+            }
+        }
+        .environment(\.familiaPrueba, c.familia)
+    }
+}
+
+private struct Hoja: View {
+    let titulo: String
+    let celdas: [Celda]
+    var conClaro = true
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(titulo).font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
+            fila(.dark)
+            if conClaro { fila(.light).padding(10).background(RoundedRectangle(cornerRadius: 26).fill(papel)) }
+        }
+        .padding(20)
+        .background(gris)
+    }
+    private func fila(_ e: ColorScheme) -> some View {
+        // Hasta 4 por fila
+        let filas = stride(from: 0, to: celdas.count, by: 4).map { Array(celdas[$0..<min($0 + 4, celdas.count)]) }
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(filas.enumerated()), id: \.offset) { _, f in
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(f) { c in Marco(c: c, esquema: e) }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Los datos de cada caso
+
+private func entrada(_ d: DatosWidgets?) -> EntradaFBE { EntradaFBE(date: Date(), datos: d) }
+private func atleta(_ cambia: (inout DatosWidgets) -> Void = { _ in }) -> EntradaFBE {
+    var d = Muestra.atleta; cambia(&d); return entrada(d)
+}
+private func coach(_ cambia: (inout DatosWidgets) -> Void = { _ in }) -> EntradaFBE {
+    var d = Muestra.coach; cambia(&d); return entrada(d)
+}
+private let vacio = entrada(nil)
+private let soloCoach = coach()
+
+private func c(_ etq: String, _ f: WidgetFamily, _ v: some View) -> Celda { Celda(etiqueta: etq, familia: f, vista: AnyView(v)) }
+
+@MainActor
+private func hojas() -> [(String, AnyView)] {
+    let hecha = atleta { $0.hoy?.estado = "hecha" }
+    let descanso = atleta { $0.hoy = .init(dia: "viernes 11", estado: "descanso", titulo: "Descanso", detalle: "Mañana: Torso B", sub: nil, ejercicios: nil) }
+    let todo = atleta { d in d.falta = d.falta?.map { var x = $0; x.hecho = true; return x } }
+    let largo = atleta { $0.hoy?.titulo = "Empuje y tracción con técnica de sentadilla"; $0.falta?[3].txt = "Respiración diafragmática de 5 minutos" }
+    let medio = atleta { $0.llegas = .init(sueno: "6 h 05 min", frase: "Pulso algo más alto que tu media", nivel: "medio") }
+    let bajo = atleta { $0.llegas = .init(sueno: "4 h 50 min", frase: "Has dormido poco y la HRV está baja: hoy, con calma", nivel: "bajo") }
+    let comido = atleta { $0.menu?.comido = true; $0.menu?.llevas = "120 g" }
+    let sinCifras = atleta { $0.menu = .init(id: "x", cab: "Lo siguiente · cena", plato: "Tortilla de patatas con ensalada", cifra: nil, llevas: nil, de: nil, comido: false) }
+    let cero = coach { $0.coach?.revisar = .init(total: 0, sesiones: 0, checkin: 0, videos: 0, semanalHechas: nil, semanalTotal: nil) }
+    let muchos = coach { $0.coach?.revisar = .init(total: 16, sesiones: 4, checkin: 1, videos: 11, semanalHechas: nil, semanalTotal: nil) }
+    let nadie = coach { $0.coach?.escribir = [] }
+    let deAtleta = atleta()
+
+    let ahora = Date()
+    let descansoEstado = DescansoAtributos.ContentState(inicio: ahora.addingTimeInterval(-50), fin: ahora.addingTimeInterval(70), serie: "Serie 3 de 4", ejercicio: "Sentadilla", ahora: "80 kg × 6")
+
+    return [
+        ("1-hoy", AnyView(Hoja(titulo: "Hoy", celdas: [
+            c("pequeño", .systemSmall, HoyVista(e: atleta())),
+            c("pequeño · hecha", .systemSmall, HoyVista(e: hecha)),
+            c("pequeño · descanso", .systemSmall, HoyVista(e: descanso)),
+            c("pequeño · sin datos", .systemSmall, HoyVista(e: vacio)),
+            c("mediano", .systemMedium, HoyVista(e: atleta())),
+            c("mediano · todo hecho", .systemMedium, HoyVista(e: todo)),
+            c("mediano · textos largos", .systemMedium, HoyVista(e: largo)),
+            c("grande", .systemLarge, HoyVista(e: atleta())),
+        ]))),
+        ("1-hoy-bloqueada", AnyView(Hoja(titulo: "Hoy · pantalla bloqueada", celdas: [
+            c("rectangular", .accessoryRectangular, HoyVista(e: atleta())),
+            c("rectangular · descanso", .accessoryRectangular, HoyVista(e: descanso)),
+            c("rectangular · sin datos", .accessoryRectangular, HoyVista(e: vacio)),
+        ], conClaro: false))),
+        ("2-lo-de-hoy", AnyView(Hoja(titulo: "Lo de hoy", celdas: [
+            c("mediano", .systemMedium, LoDeHoyVista(e: atleta())),
+            c("todo hecho", .systemMedium, LoDeHoyVista(e: todo)),
+            c("textos largos", .systemMedium, LoDeHoyVista(e: largo)),
+            c("sin datos", .systemMedium, LoDeHoyVista(e: vacio)),
+        ]))),
+        ("3-semana", AnyView(Hoja(titulo: "Tu semana", celdas: [
+            c("mediano", .systemMedium, SemanaVista(e: atleta())),
+            c("sin datos", .systemMedium, SemanaVista(e: vacio)),
+            c("circular", .accessoryCircular, SemanaVista(e: atleta())),
+            c("en línea", .accessoryInline, SemanaVista(e: atleta())),
+        ]))),
+        ("4-llegas", AnyView(Hoja(titulo: "Cómo llegas hoy", celdas: [
+            c("bien", .systemSmall, LlegasVista(e: atleta())),
+            c("medio", .systemSmall, LlegasVista(e: medio)),
+            c("bajo", .systemSmall, LlegasVista(e: bajo)),
+            c("sin datos", .systemSmall, LlegasVista(e: vacio)),
+        ]))),
+        ("5-menu", AnyView(Hoja(titulo: "Menú de hoy", celdas: [
+            c("por comer", .systemMedium, MenuVista(e: atleta())),
+            c("comido", .systemMedium, MenuVista(e: comido)),
+            c("sin cifras", .systemMedium, MenuVista(e: sinCifras)),
+            c("sin datos", .systemMedium, MenuVista(e: vacio)),
+        ]))),
+        ("6-descanso", AnyView(Hoja(titulo: "Descanso en vivo", celdas: [
+            c("pantalla bloqueada", .systemMedium, DescansoBloqueada(estado: descansoEstado).frame(width: 370).background(Paleta.noche).clipShape(RoundedRectangle(cornerRadius: 24))),
+        ], conClaro: false))),
+        ("7-revisar", AnyView(Hoja(titulo: "Por revisar", celdas: [
+            c("pequeño", .systemSmall, PorRevisarVista(e: soloCoach)),
+            c("pequeño · 16", .systemSmall, PorRevisarVista(e: muchos)),
+            c("pequeño · nada", .systemSmall, PorRevisarVista(e: cero)),
+            c("pequeño · atleta", .systemSmall, PorRevisarVista(e: deAtleta)),
+            c("mediano", .systemMedium, PorRevisarVista(e: soloCoach)),
+            c("mediano · nada", .systemMedium, PorRevisarVista(e: cero)),
+        ]))),
+        ("8-escribir", AnyView(Hoja(titulo: "A quién escribir", celdas: [
+            c("mediano", .systemMedium, EscribirVista(e: soloCoach)),
+            c("nadie hoy", .systemMedium, EscribirVista(e: nadie)),
+            c("atleta", .systemMedium, EscribirVista(e: deAtleta)),
+        ]))),
+    ]
+}
+
+@main
+struct Capturas {
+    @MainActor static func main() {
+        let dir = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "capturas")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for (nombre, vista) in hojas() {
+            let r = ImageRenderer(content: vista.fixedSize())
+            r.scale = 2
+            guard let img = r.uiImage, let png = img.pngData() else { print("✗ \(nombre): no se pudo pintar"); continue }
+            do {
+                try png.write(to: dir.appendingPathComponent("\(nombre).png"))
+                print("✓ \(nombre).png \(Int(img.size.width))×\(Int(img.size.height))")
+            } catch {
+                print("✗ \(nombre): \(error)")
+            }
+        }
+    }
+}
