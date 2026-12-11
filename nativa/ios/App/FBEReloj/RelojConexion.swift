@@ -14,17 +14,48 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     @Published var alcanzable = false
 
     private var avisoDescanso: Task<Void, Never>?
+    /// (capturas para el App Store) con datos de ejemplo, sin iPhone: solo en las compilaciones de prueba
+    private var demo = false
 
     override init() {
         super.init()
         datos = AlmacenWidgets.datos()
+        #if DEBUG
+        if let i = CommandLine.arguments.firstIndex(of: "-capturas") {
+            cargarDemo(i + 1 < CommandLine.arguments.count ? CommandLine.arguments[i + 1] : "hoy")
+        }
+        #endif
     }
 
     func activar() {
-        guard WCSession.isSupported() else { return }
+        guard !demo, WCSession.isSupported() else { return }
         let s = WCSession.default
         if s.delegate == nil { s.delegate = self; s.activate() }
     }
+
+    #if DEBUG
+    /// Las capturas del Apple Watch para el App Store (.github/workflows/ios-capturas-reloj.yml): «hoy», «descanso» o
+    /// «serie». Datos de ejemplo, como los de la demo de la web.
+    private func cargarDemo(_ escena: String) {
+        demo = true
+        alcanzable = true
+        let json = """
+        {"v":1,"rol":"atleta","fecha":"\(FechaMadrid.dia())","hoy":{"dia":"viernes 12","estado":"entreno","titulo":"Pierna A","detalle":"55 min · 6 ejercicios","sub":"semana 3 de Fuerza base","ejercicios":[{"n":"Sentadilla","p":"4 × 6-8"},{"n":"Peso muerto rumano","p":"3 × 8-10"},{"n":"Prensa","p":"3 × 10-12"},{"n":"Curl femoral","p":"3 × 12-15"},{"n":"Gemelo de pie","p":"3 × 12-15"},{"n":"Plancha","p":"3 × 30-45 s"}]},"semana":{"dias":[{"l":"L","e":"hecho"},{"l":"M","e":"no"},{"l":"X","e":"hecho"},{"l":"J","e":"no"},{"l":"V","e":"hoy"},{"l":"S","e":"prog"},{"l":"D","e":"no"}],"hechas":2,"total":4}}
+        """
+        datos = (try? JSONDecoder().decode(DatosWidgets.self, from: Data(json.utf8)))
+        let ahora = Date().timeIntervalSince1970
+        switch escena {
+        case "descanso":
+            vivo = SesionVivaReloj(["modo": "descanso", "sesion": "Pierna A", "ejercicio": "Sentadilla", "serie": "Serie 4 de 4 · 100 kg × 6", "hechas": 7, "total": 19, "fin": ahora + 95, "desde": ahora - 1500])
+            EntrenoReloj.shared.demo(bpm: 118)
+        case "serie":
+            vivo = SesionVivaReloj(["modo": "serie", "sesion": "Pierna A", "ejercicio": "Prensa", "serie": "Serie 2 de 3 · 160 kg × 10", "hechas": 11, "total": 19, "desde": ahora - 2400])
+            EntrenoReloj.shared.demo(bpm: 134)
+        default:
+            break
+        }
+    }
+    #endif
 
     /// El pulso, al iPhone (para la sesión; no se guarda)
     nonisolated func mandarPulso(_ bpm: Int) {

@@ -58,6 +58,11 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
         }
     }
 
+    #if DEBUG
+    /// (capturas para el App Store) el pulso de ejemplo, sin entreno de verdad
+    func demo(bpm: Int) { activo = true; self.bpm = bpm }
+    #endif
+
     func terminar() {
         guard let s = sesion else { return }
         s.end()

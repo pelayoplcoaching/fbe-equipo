@@ -1,0 +1,123 @@
+# FBE Equipo, app del Apple Watch: las capturas que pide App Store Connect para una versión con el reloj. Compila la app del
+# reloj para el simulador (prueba, sin firmar), la abre con datos de ejemplo (-capturas hoy | descanso | serie, solo en las
+# compilaciones de prueba: RelojConexion.swift) en un Apple Watch de 46 mm y en un Ultra (los tamaños del App Store) y deja
+# las PNG como artefacto «capturas-reloj» y en la rama capturas-widgets (carpeta <rama>-reloj). Se lanza a mano o al subir
+# cambios del reloj a una rama app-ios-*.
+name: App del Apple Watch (capturas)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['app-ios-*']
+    paths: ['nativa/ios/App/FBEReloj/**', '.github/workflows/ios-capturas-reloj.yml']
+
+concurrency:
+  group: capturas-reloj-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  capturas:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: El Xcode más nuevo del Mac
+        shell: bash
+        run: |
+          set -euo pipefail
+          ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
+          sudo xcode-select -s "$ultimo"
+          xcodebuild -version
+      - name: La web y Capacitor (el proyecto los necesita para abrirse)
+        run: npm ci && npm run build && (cd nativa && npm ci && npx cap sync ios)
+      - name: Compilar la app del reloj para el simulador
+        working-directory: nativa/ios/App
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! xcodebuild -project App.xcodeproj -target FBEReloj -configuration Debug -sdk watchsimulator \
+            CODE_SIGNING_ALLOWED=NO SYMROOT="$RUNNER_TEMP/build" build > "$RUNNER_TEMP/compilar.log" 2>&1; then
+            grep -E "error[: ]" "$RUNNER_TEMP/compilar.log" | sort -u | head -n 40 || true
+            tail -n 30 "$RUNNER_TEMP/compilar.log"
+            exit 1
+          fi
+          ls "$RUNNER_TEMP/build/Debug-watchsimulator/"
+      - name: Hacer las capturas
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/build/Debug-watchsimulator/FBEReloj.app"
+          out="$RUNNER_TEMP/capturas"; mkdir -p "$out"
+          rt="$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('platform')=='watchOS' and x.get('isAvailable')]; print(r[-1]['identifier'] if r else '')")"
+          if [ -z "$rt" ]; then
+            xcodebuild -downloadPlatform watchOS
+            rt="$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x.get('platform')=='watchOS' and x.get('isAvailable')]; print(r[-1]['identifier'] if r else '')")"
+          fi
+          echo "watchOS: $rt"
+          # los modelos: el de 46 mm más nuevo y el Ultra más nuevo que traiga este Xcode
+          xcrun simctl list devicetypes -j | python3 -c "
+          import json,sys
+          t=[x for x in json.load(sys.stdin)['devicetypes'] if 'Apple Watch' in x['name']]
+          def ult(f):
+              c=[x for x in t if f(x['name'])]
+              return c[-1] if c else None
+          for d in [ult(lambda n: '46mm' in n and 'Series' in n) or ult(lambda n: '45mm' in n), ult(lambda n: 'Ultra' in n)]:
+              if d: print(d['identifier'] + '|' + d['name'])
+          " > "$RUNNER_TEMP/modelos.txt"
+          cat "$RUNNER_TEMP/modelos.txt"
+          while IFS='|' read -r tipo nombre; do
+            [ -n "$tipo" ] || continue
+            udid="$(xcrun simctl create "FBE $nombre" "$tipo" "$rt")"
+            xcrun simctl boot "$udid"
+            xcrun simctl bootstatus "$udid" -b > /dev/null 2>&1 || sleep 30
+            xcrun simctl status_bar "$udid" override --time "9:41" > /dev/null 2>&1 || true
+            xcrun simctl install "$udid" "$app"
+            corto="$(echo "$nombre" | tr -cd '[:alnum:]')"
+            n=1
+            for escena in hoy descanso serie; do
+              xcrun simctl launch --terminate-running-process "$udid" com.fuerzabasadaenevidencia.equipo.watchkitapp -capturas "$escena" > /dev/null
+              sleep 8
+              xcrun simctl io "$udid" screenshot "$out/reloj-${corto}-${n}-${escena}.png" > /dev/null
+              n=$((n + 1))
+            done
+            xcrun simctl shutdown "$udid" || true
+          done < "$RUNNER_TEMP/modelos.txt"
+          python3 -c "
+          import struct,glob
+          for f in sorted(glob.glob('$out/*.png')):
+              d=open(f,'rb').read(24); w,h=struct.unpack('>II',d[16:24]); print(f.split('/')[-1], w, 'x', h)
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-reloj
+          path: ${{ runner.temp }}/capturas
+          retention-days: 14
+      - name: Guardarlas también en la rama capturas-widgets (sin forzar)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          dir="$RUNNER_TEMP/rama"
+          if git clone -q --depth 1 --branch capturas-widgets "$url" "$dir" 2>/dev/null; then :; else
+            git init -q -b capturas-widgets "$dir"; git -C "$dir" remote add origin "$url"
+          fi
+          rama="${GITHUB_REF_NAME//\//-}-reloj"
+          rm -rf "$dir/$rama"; mkdir -p "$dir/$rama"
+          cp "$RUNNER_TEMP"/capturas/*.png "$dir/$rama/"
+          cd "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Capturas del Apple Watch: ${rama} ${GITHUB_SHA::7}" || { echo "Sin cambios"; exit 0; }
+          git push -q origin capturas-widgets

@@ -26,6 +26,9 @@ check(ent.includes('.traditionalStrengthTraining') && ent.includes('b.discardWor
 check(con.includes('WKInterfaceDevice.current().play(.notification)') && con.includes('if nueva == nil, antes != nil { EntrenoReloj.shared.terminar() }'), 'vibra al acabar el descanso y deja de medir al terminar la sesión en el iPhone');
 check(vis.includes('mandarAccion("mas30")') && vis.includes('mandarAccion("saltar")') && vis.includes('Text(timerInterval:'), '«+30 s», «Saltar» y la cuenta atrás');
 
+check(/#if DEBUG\n        if let i = CommandLine.arguments.firstIndex\(of: "-capturas"\)/.test(con) && con.includes('guard !demo, WCSession.isSupported()'), 'datos de ejemplo para las capturas, solo en las compilaciones de prueba');
+check(leer('.github/workflows/ios-capturas-reloj.yml').includes('-capturas "$escena"'), 'las capturas del App Store, con el simulador del reloj');
+
 console.log('El iPhone');
 const pu = leer('nativa/ios/App/App/RelojPuente.swift'), wp = leer('nativa/ios/App/App/FbeWidgetsPlugin.swift'), ap = leer('nativa/ios/App/App/FbeAppPlugin.swift');
 check(wp.includes('RelojPuente.shared.mandarDatos(texto)') && wp.includes('RelojPuente.shared.mandarVivo(vivoReloj(call, modo: "descanso", fin: fin))') && wp.includes('RelojPuente.shared.mandarVivo(nil)'), 'manda al reloj lo de hoy, la sesión y el descanso, y avisa al terminar');
