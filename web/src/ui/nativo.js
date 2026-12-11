@@ -1,6 +1,8 @@
 // La app de iPhone (Capacitor, carpeta nativa/): saber si la web va dentro de ella y llegar a sus piezas nativas. Sin
 // @capacitor/core: la carcasa pone window.Capacitor con sus plugins (Capacitor.Plugins). En el navegador nada de esto
 // existe: todo devuelve false o null y la web sigue como siempre.
+import { useEffect } from 'preact/hooks';
+
 export const esApp = () => { try { return !!globalThis.Capacitor?.isNativePlatform?.(); } catch { return false; } };
 export const pluginNativo = (nombre) => { try { return esApp() ? globalThis.Capacitor?.Plugins?.[nombre] || null : null; } catch { return null; } };
 
@@ -28,3 +30,32 @@ try { pluginNativo('LocalNotifications')?.checkPermissions?.().then((r) => { per
 if (esApp()) import('./app-arranque.js').then((m) => m.arrancar()).catch(() => {});
 // ¿Se puede avisar al móvil del final del descanso? En la web, con el permiso de notificaciones; en la app, con el del iPhone
 export const avisaAlMovil = () => (esApp() ? permisoAvisosApp === 'granted' : typeof Notification !== 'undefined' && Notification.permission === 'granted');
+
+// (Widgets, 11/12/2026) Deja lo de esta pantalla para los widgets de la app de iPhone (ui/widgets-app.js, pedido aparte y
+// solo en la app; en el navegador no hace nada). entradas: lo que ya tiene calculado la pantalla (null: nada que enseñar).
+// Se manda solo cuando cambia. Va antes de cualquier «return» del componente (es un hook).
+export function usePiezaWidget(nombre, entradas) {
+  const k = esApp() ? JSON.stringify(entradas ?? null) : '';
+  useEffect(() => {
+    if (!k) return;
+    import('./widgets-app.js').then((m) => m.ponerPieza(nombre, JSON.parse(k))).catch(() => {});
+  }, [nombre, k]);
+}
+
+// (Widgets) Quién usa los widgets (al entrar en la app de atleta o en el panel del coach): sus datos, y no los de otro.
+// Para atletas, además, apunta lo marcado desde los widgets al abrir la app y al volver a ella; y escucha lo que se toca
+// en el descanso de la pantalla bloqueada.
+export function useWidgetsDe({ uid, rol = 'atleta', api = null, backend = null, activo = true } = {}) {
+  useEffect(() => {
+    if (!esApp() || !uid || !activo) return undefined;
+    let vivo = true;
+    const mod = import('./widgets-app.js');
+    const recoger = () => { if (rol === 'atleta' && api && document.visibilityState === 'visible') mod.then((m) => vivo && m.aplicarMarcas({ api, backend })).catch(() => {}); };
+    mod.then((m) => { if (!vivo) return; m.widgetsDe(uid, rol); m.oirDescanso(); m.oirEnlaces(); recoger(); }).catch(() => {});
+    document.addEventListener('visibilitychange', recoger);
+    return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); };
+  }, [uid, rol, activo]);
+}
+export function olvidarWidgetsApp() {
+  if (esApp()) import('./widgets-app.js').then((m) => m.olvidarWidgets()).catch(() => {});
+}

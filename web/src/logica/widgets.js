@@ -1,0 +1,143 @@
+// (Widgets, 11/12/2026) Lo que enseñan los widgets de la app de iPhone (nativa/ios/App/FBEWidgets), sacado de lo que ya
+// calcula cada pantalla: Hoy (la sesión y la semana), las tarjetas de suplementos y protocolos («Lo de hoy»), el menú de
+// hoy, «Cómo llegas hoy» y, para el coach, Revisar y «A quién escribir». Cada pantalla deja su pieza (ui/widgets-app.js) y
+// aquí se juntan en el JSON que lee la extensión (DatosWidgets en WidgetsDatos.swift).
+// Lógica pura: la prueba test/widgets.test.mjs.
+// Reglas: en la pantalla bloqueada solo salen la sesión, la semana y la racha (nada de salud ni peso); el peso no sale en
+// ningún widget; los textos de cada estado son los mismos que los de Hoy.
+import { tiraSemana } from './bienvenida-panel.js';
+
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const corta = (t, n = 80) => { const s = String(t ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
+const entero = (x) => (Number.isFinite(Number(x)) ? Math.round(Number(x)) : null);
+
+// «jueves 10» (de una fecha AAAA-MM-DD, sin depender de la zona del móvil)
+export function diaCorto(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return `${DIAS[d.getUTCDay()]} ${+m[3]}`;
+}
+
+// «4 × 6», «3 × 8–10»: las series y las repeticiones de un ejercicio de la sesión
+export function pautaCorta(x = {}) {
+  const series = entero(x.series);
+  const a = x.reps_min, b = x.reps_max;
+  const reps = a != null && b != null && Number(a) !== Number(b) ? `${a}–${b}` : (b ?? a);
+  if (!(series > 0)) return null;
+  return reps != null && reps !== '' ? `${series} × ${reps}` : `${series} series`;
+}
+
+// 1 · «Hoy»: estado (entreno, hecha, descanso, semana o sin), título, detalle, el bloque y los ejercicios
+//   tipo: el de estadoHoy (logica/diseno.js); nombre: la sesión que toca; minutos y ejercicios: los de resumenPautas;
+//   pautas: los ejercicios de la sesión (para el widget grande); hechaHoy: el nombre de la hecha hoy;
+//   semanaN y bloque: «semana 3 de Fuerza base»; todoHecho: con objetivo de días y semana natural sin acabar («¡Todo hecho!»)
+export function piezaHoy({ hoy, tipo, nombre = null, minutos = 0, ejercicios = 0, pautas = [], hechaHoy = null, semanaN = null, bloque = null, todoHecho = false } = {}) {
+  const estado = { entreno: 'entreno', hecha: 'hecha', descanso: 'descanso', semana: 'semana' }[tipo] || 'sin';
+  if (estado === 'sin' || (estado === 'entreno' && !nombre)) return null;
+  const titulo = estado === 'entreno' ? corta(nombre, 40) : estado === 'hecha' ? '¡Sesión hecha!' : estado === 'descanso' ? 'Hoy descansas' : todoHecho ? '¡Todo hecho!' : '¡Semana completa!';
+  const n = entero(ejercicios) || 0, min = entero(minutos) || 0;
+  const detalle = estado === 'entreno' ? [min > 0 ? `${min} min` : null, n > 0 ? `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}` : null].filter(Boolean).join(' · ') || null
+    : estado === 'hecha' && hechaHoy ? corta(hechaHoy, 40) : null;
+  const sub = semanaN && bloque ? corta(`semana ${semanaN} de ${bloque}`, 40) : null;
+  const lista = estado === 'entreno' ? (pautas || []).filter((x) => x && Number(x.series) > 0).slice(0, 8)
+    .map((x) => ({ n: corta(x.ejercicio?.nombre || x.nombre || '', 34), p: pautaCorta(x) })).filter((x) => x.n) : [];
+  return { dia: diaCorto(hoy), estado, titulo, detalle, sub, ejercicios: lista.length ? lista : null };
+}
+
+// 3 · «Tu semana»: los siete días (hecho, hoy, prog o no), lo hecho de lo que toca y la racha
+export function piezaSemana({ hoy, diasHechos = [], diasPrevistos = [], hechas = 0, total = 0, racha = null } = {}) {
+  if (!hoy || !(total > 0)) return null;
+  const dias = tiraSemana({ hoy, diasHechos, diasPrevistos }).map((d) => ({ l: d.letra, e: d.estado === 'hecho' ? 'hecho' : d.hoy ? 'hoy' : d.estado === 'toca' ? 'prog' : 'no' }));
+  return { dias, hechas: Math.min(entero(hechas) || 0, entero(total)), total: entero(total), racha: racha == null ? null : Math.max(0, entero(racha) || 0) };
+}
+
+// 2 · «Lo de hoy»: suplementos (s:id) y protocolos (p:id), cada uno con si está hecho. Fuera el cardio (pide tipo y
+// minutos) y lo que marcó la sesión del plan (no se desmarca desde fuera)
+export function piezaSuplementos(lista = []) {
+  return (lista || []).filter((s) => s && s.id != null && s.nombre).map((s) => ({ id: `s:${s.id}`, txt: corta(s.nombre, 30), hecho: !!s.tomado }));
+}
+export function piezaProtocolos(lista = []) {
+  return (lista || []).filter((x) => x?.p?.id && x.p.id !== 'cardio' && !x.st?.planHoy)
+    .map((x) => ({ id: `p:${x.p.id}`, txt: corta(x.p.titulo || x.p.nombre || x.p.id, 30), hecho: !!(x.hecho || x.listo) }));
+}
+
+// 5 · «Menú de hoy»: la comida que toca (la de esta hora con algo sin comer, o la siguiente), su proteína y lo que llevas
+//   deHoy: las entradas del menú de hoy ({ id, toma, texto, hecho, proteina_g }); tomaAhora: la toma de esta hora (la que
+//   tenga entradas); nombres: { toma: 'Comida' } (NOMBRE_TOMA); objetivo: los g de proteína del día
+// La cabecera, como la tarjeta de Hoy: «Ahora toca · comida» o «Lo siguiente · cena»
+export function piezaMenu({ deHoy = [], tomaAhora = null, nombres = {}, objetivo = null } = {}) {
+  const lista = deHoy || [];
+  if (!lista.length) return null;
+  const pend = lista.filter((e) => !e.hecho);
+  const toma = tomaAhora && pend.some((e) => e.toma === tomaAhora) ? tomaAhora : (pend[0]?.toma || null);
+  const plato = toma ? pend.find((e) => e.toma === toma) : null;
+  const prot = (e) => Number(e?.proteina_g);
+  const comidas = lista.filter((e) => e.hecho).reduce((t, e) => t + (Number.isFinite(prot(e)) ? prot(e) : 0), 0);
+  const obj = entero(objetivo);
+  return {
+    id: plato ? String(plato.id) : null,
+    cab: plato ? `${toma === tomaAhora ? 'Ahora toca' : 'Lo siguiente'}${nombres?.[toma] ? ` · ${String(nombres[toma]).toLowerCase()}` : ''}` : null,
+    plato: plato ? corta(plato.texto, 60) : null,
+    // (las cifras, solo si su plan las cuenta: con un plan «sin contar» no hay objetivo y no sale ninguna)
+    cifra: obj > 0 && plato && Number.isFinite(prot(plato)) && prot(plato) > 0 ? `${Math.round(prot(plato))} g de proteína` : null,
+    llevas: obj > 0 ? `${Math.round(comidas)} g` : null,
+    de: obj > 0 ? `de ${obj} g hoy` : null,
+    comido: false,
+  };
+}
+
+// 4 · «Cómo llegas hoy»: el sueño y una frase (la misma que la tarjeta), con su nivel para el punto de color
+export function piezaLlegas({ sueno = null, frase = null, nivel = null } = {}) {
+  if (!sueno && !frase) return null;
+  return { sueno: sueno ? corta(sueno, 20) : null, frase: frase ? corta(frase, 70) : null, nivel: ['bien', 'medio', 'bajo'].includes(nivel) ? nivel : 'bien' };
+}
+
+// 7 · «Por revisar» (coach): de lo que devuelve api.bandeja() (sus listas, o ya contadas)
+export function piezaRevisar(bandeja = null, semanal = null) {
+  if (!bandeja) return null;
+  const n = (k) => (Array.isArray(bandeja[k]) ? bandeja[k].length : Math.max(0, entero(bandeja[k]) || 0));
+  return {
+    total: Math.max(0, entero(bandeja.total) || 0), sesiones: n('sesiones'), checkin: n('checkins'), videos: n('archivos'),
+    semanalHechas: semanal?.total > 0 ? entero(semanal.hechas) : null, semanalTotal: semanal?.total > 0 ? entero(semanal.total) : null,
+  };
+}
+
+// 8 · «A quién escribir» (coach): las tres primeras filas del radar, con sus iniciales y su motivo
+export const iniciales = (nombre) => String(nombre || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
+export function piezaEscribir(filas = []) {
+  return (filas || []).filter((f) => f?.atleta_id && f.nombre).slice(0, 3)
+    .map((f) => ({ id: String(f.atleta_id), ini: iniciales(f.nombre), nombre: corta(String(f.nombre).split(/\s+/)[0], 16), motivo: corta(f.motivo || '', 40) }));
+}
+
+// Todo junto, para la extensión. piezas: { hoy, semana, s, p, menu, llegas, revisar, escribir }
+export function datosWidgets(piezas = {}, { rol = 'atleta', fecha, ahora = new Date() } = {}) {
+  const d = { v: 1, t: new Date(ahora).toISOString(), rol: rol === 'coach' ? 'coach' : 'atleta', fecha };
+  if (d.rol === 'coach') {
+    if (piezas.revisar || piezas.escribir) d.coach = { revisar: piezas.revisar || null, escribir: piezas.escribir || null };
+    return d;
+  }
+  if (piezas.hoy) d.hoy = piezas.hoy;
+  const falta = [...(piezas.s || []), ...(piezas.p || [])];
+  if (falta.length) d.falta = falta;
+  if (piezas.semana) d.semana = piezas.semana;
+  if (piezas.llegas) d.llegas = piezas.llegas;
+  if (piezas.menu) d.menu = piezas.menu;
+  return d;
+}
+
+// Lo marcado desde los widgets, en órdenes para la app: [{ tipo: 'suplemento'|'protocolo'|'comida', id, hecho, fecha }].
+// Solo de los últimos 2 días (lo de antes ya no tiene sentido apuntarlo) y la última marca de cada cosa.
+export function ordenesDeMarcas(marcas = [], hoy) {
+  const valida = (f) => /^\d{4}-\d{2}-\d{2}$/.test(String(f || '')) && (!hoy || (f <= hoy && Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${f}T12:00:00Z`) <= 2 * 86400000));
+  const ultimas = new Map();
+  for (const m of (marcas || []).filter((x) => x && valida(x.fecha))) {
+    const id = String(m.id || '');
+    let tipo = null, clave = id;
+    if (m.tipo === 'comida') tipo = 'comida';
+    else if (id.startsWith('s:')) { tipo = 'suplemento'; clave = id.slice(2); } else if (id.startsWith('p:')) { tipo = 'protocolo'; clave = id.slice(2); }
+    if (!tipo || !clave) continue;
+    ultimas.set(`${tipo}:${clave}:${m.fecha}`, { tipo, id: clave, hecho: !!m.hecho, fecha: m.fecha });
+  }
+  return [...ultimas.values()];
+}

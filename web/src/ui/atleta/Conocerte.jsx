@@ -9,7 +9,8 @@ import { fraseUltimaVez, propuestaDescanso, descansoReal, textoSuelo, avisoZona,
 import { mensajeDe } from '../../logica/personal.js';
 import { SUELO_DESCANSO, tipoDescanso } from '../../logica/calculos.js';
 import { hoyISO, sumarDias } from '../../logica/fechas.js';
-import { comoLlegasHoy } from '../../logica/salud-vista.js';
+import { comoLlegasHoy, cifraSalud } from '../../logica/salud-vista.js';
+import { usePiezaWidget } from '../nativo.js';
 import { MedidorLuna } from '../salud-graficas.jsx';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { vibrar } from '../hapticos.js';
@@ -69,6 +70,11 @@ export function HoyComoEstas({ salud, prep }) {
   const trato = useTrato();
   const hoy = hoyISO();
   const s = useCarga(() => (salud && !propio ? api.saludDiaria(atleta.id, sumarDias(hoy, -30), hoy).catch(() => null) : Promise.resolve(null)), [salud, atleta?.id]);
+  // (Widgets) «Cómo llegas hoy» en la app de iPhone: el sueño de anoche y la primera frase de la de aquí (solo informa)
+  const lW = salud && !propio && s.datos?.dias?.length ? comoLlegasHoy(s.datos.dias, hoy) : null;
+  const suenoW = lW?.sueno && lW.sueno.fecha === hoy ? cifraSalud('sueno_min', lW.sueno.v) : null;
+  const fraseW = lW?.frase ? `${sinTuCoach(lW.frase.texto, atleta).split('. ')[0].replace(/\.$/, '')}.` : null;
+  usePiezaWidget('llegas', suenoW || fraseW ? { sueno: suenoW, frase: fraseW, nivel: lW?.frase?.nivel === 'regular' ? 'medio' : 'bien' } : null);
   if (!salud || propio) return null;
   const dias = s.datos?.dias || [];
   const sueno = dias.find((x) => x.fecha === hoy)?.sueno_min ?? null;

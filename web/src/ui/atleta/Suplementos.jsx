@@ -6,6 +6,7 @@ import { esPorSuCuenta } from '../../logica/esencial.js';
 import { useApp, useCarga, Hoja, Icono, IcoIos, useUnaVez } from '../comunes.jsx';
 import { suplementosDeHoy, detalleSuplemento, porAnadir, porNiveles, constanciaSuplemento, MOMENTOS, MAX_SUPLEMENTOS, MAX_NOMBRE, MAX_DOSIS, HORA_MIN, HORA_MAX, horaValida } from '../../logica/suplementos.js';
 import { fechaMadrid } from '../../logica/fechas.js';
+import { usePiezaWidget } from '../nativo.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenSuplemento } from '../../logica/imagenes.js';
 
@@ -26,6 +27,8 @@ export function TarjetaSuplementos({ estado }) {
   const { api, aviso, atleta } = useApp();
   const [abierta, setAbierta] = useState(false);
   const d = estado.datos;
+  // (Widgets) los de hoy, para «Lo de hoy» en la app de iPhone
+  usePiezaWidget('s', d && atleta.estado !== 'baja' ? suplementosDeHoy(d, fechaMadrid()).lista.map((s) => ({ id: s.id, nombre: s.nombre, tomado: !!s.tomado })) : null);
   if (!d || atleta.estado === 'baja') return null;
   const hoy = fechaMadrid();
   const { lista, quedan, total } = suplementosDeHoy(d, hoy);

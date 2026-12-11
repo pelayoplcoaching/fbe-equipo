@@ -61,7 +61,8 @@ struct DatosWidgets: Codable {
     }
     struct Menu: Codable {
         var id: String?
-        var hora: String?
+        /// «Ahora toca · comida» o «Lo siguiente · cena»
+        var cab: String?
         var plato: String?
         /// «42 g de proteína» (o nada, si su plan no enseña cifras)
         var cifra: String?

@@ -41,7 +41,7 @@ export const fijarPorSuCuenta = (v) => { SUYO = !!v; };
 // pantallas que se abren al arrancar); aquí se siguen exportando, como siempre
 export { RPES, COLOR_DISCO, SONIDOS_DESCANSO, contextoAudio, prepararAudio, pitar, tono, sonarSerie, sonarFinSesion, sonarEjercicio, vibrarAviso, vibrarCorto, celebrar, usePantallaEncendida, useAhora, aNumero, problemaSerie } from './sesion-audio.js';
 import { RPES, COLOR_DISCO, SONIDOS_DESCANSO, contextoAudio, prepararAudio, pitar, tono, sonarSerie, sonarFinSesion, sonarEjercicio, vibrarAviso, vibrarCorto, celebrar, usePantallaEncendida, useAhora, aNumero } from './sesion-audio.js';
-import { avisaAlMovil } from '../nativo.js';
+import { avisaAlMovil, esApp } from '../nativo.js';
 
 // ---------- temporizador de descanso: un disco que se vacía ----------
 // v0.39: con la app en segundo plano (Spotify o YouTube delante, la pantalla bloqueada), el iPhone la congela y no
@@ -70,6 +70,8 @@ function ArcoDescanso({ q, frac, R, C }) {
   );
 }
 
+// (Widgets) el último toque del descanso en vivo, para no hacerlo dos veces si hay dos relojes montados
+let ultimoVivo = 0;
 export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso = null, tras = null, inicio = null, pausa = null, pausadoEn = null, cambia = false, ultimoEj = false, alCambiar, clase = '', toca = null, alToca = null, discoMinimo = undefined, sesionId = null, ejercicio = null, empuje = null }) {
   const { api, atleta } = useApp() || {};
   const ahora = useAhora(250);
@@ -110,6 +112,22 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   // Al quitarse el temporizador (saltar, cerrar), fuera el aviso. v0.52: si se sale de la sesión con el descanso en
   // marcha, lo sigue llevando la píldora «Sesión en curso» (y el aviso al móvil se queda)
   useEffect(() => () => { if (programado.current && !descansoEnCurso(atleta?.id, finRef.current)) api?.cancelarDescanso?.(); }, []);
+  // (Widgets, 11/12/2026) En la app de iPhone, el descanso también en la pantalla bloqueada, la isla dinámica y el reloj
+  // (Live Activity: ui/widgets-app.js), con la serie que viene; en pausa o al acabar, se quita. Lo que se toca allí (+30 s,
+  // Saltar) llega como «fbe-descanso» y se hace aquí igual que con los botones de la pantalla.
+  useEffect(() => {
+    if (!esApp()) return undefined;
+    if (pausado || !(fin > Date.now())) { import('../widgets-app.js').then((m) => m.descansoFuera()).catch(() => {}); return undefined; }
+    const t = setTimeout(() => import('../widgets-app.js').then((m) => m.descansoVivo({ fin, inicio: fin - (Number(total) || 0) * 1000, serie: toca?.serie, ejercicio: toca?.nombre, ahora: toca?.carga })).catch(() => {}), 400);
+    return () => clearTimeout(t);
+  }, [fin, pausado, toca?.serie, toca?.nombre, toca?.carga]);
+  useEffect(() => () => { if (esApp() && !descansoEnCurso(atleta?.id, finRef.current)) import('../widgets-app.js').then((m) => m.descansoFuera()).catch(() => {}); }, []);
+  const vivoRef = useRef(null);
+  useEffect(() => {
+    const al = (e) => { const a = e?.detail?.accion; if (a && Date.now() - ultimoVivo > 600) { ultimoVivo = Date.now(); vivoRef.current?.(a); } };
+    window.addEventListener('fbe-descanso', al);
+    return () => window.removeEventListener('fbe-descanso', al);
+  }, []);
   useEffect(() => {
     if (quedan <= 0 && !avisado.current) {
       avisado.current = true;
@@ -259,6 +277,8 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   });
   useEffect(() => soltarFila, []);
   const este = () => ({ fin, total, prioridad, texto, voz, aviso, tras, inicio: inicioR, empuje, cambia, ultimoEj, ...(pausado ? { pausa, pausadoEn } : {}) });
+  // (Widgets) +30 s y Saltar desde la pantalla bloqueada, como los botones de aquí
+  vivoRef.current = (accion) => { if (accion === 'mas30') alCambiar(ajustarDescanso(este(), 30)); else if (accion === 'saltar') alCambiar(null); };
   const ajustar = (s) => {
     alCambiar(ajustarDescanso(este(), s));
     sonarFBE(s > 0 ? 'mas-15' : 'menos-15');   // (sonido, tanda 1) sube o baja

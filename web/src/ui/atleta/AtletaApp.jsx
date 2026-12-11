@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { useWidgetsDe } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
 import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
@@ -114,7 +115,9 @@ function tabInicial(tabs, vuelta = null, de = '') {
 }
 
 export function AtletaApp() {
-  const { api, atleta, aviso, propio, salirModoAtleta, cola } = useApp();
+  const { api, atleta, aviso, propio, salirModoAtleta, cola, backend } = useApp();
+  // (Widgets) en la app de iPhone, los widgets son de esta cuenta, y lo marcado desde ellos se apunta al abrir
+  useWidgetsDe({ uid: api.uid(), rol: 'atleta', api, backend, activo: !propio });
   // v0.112: kilos o libras para las cargas del entreno (el ajuste de este móvil, Perfil → Este móvil); el modo atleta del
   // coach, en kilos. Al cambiarlo, se vuelve a pintar todo con la unidad nueva
   const [, setUnidad] = useState(() => fijarUnidadPeso(propio ? 'kg' : leerAjustes().unidadPeso));
@@ -150,7 +153,6 @@ export function AtletaApp() {
   // solo con la comunidad abierta y estando dentro
   const [nuevasEquipo, setNuevasEquipo] = useState(0);
   // (055) ¿hay recetario del equipo? Solo hace falta saberlo para quien no lleva la nutrición (su pestaña «Recetas»)
-  const { backend } = useApp();
   const hayRecetas = useCarga(() => (propio || conNutricion(atleta) ? Promise.resolve(false) : hayRecetarioEquipo({ backend }).catch(() => false)), [atleta.id], { recuerdo: `hay-recetario-equipo:${atleta.id}` });
   const hayAprende = useCarga(() => hayGuias({ backend }).catch(() => false), [atleta.id], { recuerdo: `hay-guias:${atleta.id}` });
   const [conProtocolos] = useState(() => verProtocolos({ demo: backend.modo === 'demo', hash: typeof location !== 'undefined' ? location.hash : '',

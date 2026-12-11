@@ -30,7 +30,7 @@ import { CLAVES_COPIA } from '../logica/sin-red.js';
 import { rendimientoDe, sinArranque } from '../rendimiento.js';
 import { quitarInsignia } from './insignia-app.js';
 import { estilosPendientes } from './estilos-trozo.js';
-import { esApp } from './nativo.js';
+import { esApp, olvidarWidgetsApp } from './nativo.js';
 
 // (pulido 10) La app del coach (el panel, la ficha, el editor del programa, el motor…: una cuarta parte del código) va
 // en su propio trozo: quien entra como atleta no la espera ni la procesa al abrir. El service worker la guarda con
@@ -337,7 +337,7 @@ export function App({ backend, api, cola }) {
     fijarPerfil: (p) => setEstado((e) => ({ ...e, perfil: p })),
     // Al cerrar sesión, este móvil deja de recibir las notificaciones de esa cuenta
     // (v0.54) y los borradores de los mensajes de este móvil
-    salir: async () => { caeLaNoche(); if (backend.modo === 'supabase') await desactivarPush(api); quitarInsignia(); olvidarPortada(); olvidarQuien(); olvidarDonde(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
+    salir: async () => { caeLaNoche(); if (backend.modo === 'supabase') await desactivarPush(api); olvidarWidgetsApp(); quitarInsignia(); olvidarPortada(); olvidarQuien(); olvidarDonde(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },
     reiniciarDemo: () => { backend.reiniciar?.(); olvidarRecuerdos(); ultimoUid.current = undefined; resolver(true); },
     // Modo atleta del coach (v0.37)
     propioCoach: estado.fase === 'coach' ? estado.propio || null : null,

@@ -13,6 +13,7 @@ import { CieloHora } from '../Cielo.jsx';
 import { menuAlDia, textoMenuAlDia } from '../../logica/menu-al-dia.js';
 import { useNutricionHoyEstado, EVENTO_APUNTAR_MENU } from './nutricion-hoy-estado.js';
 import { pedirRellenar } from '../pedir-rellenar.js';
+import { usePiezaWidget } from '../nativo.js';
 
 // En Hoy: lo que tienes en el menú para hoy, para ir marcando. Sin nada (y si solo llevas la nutrición), un
 // acceso para organizarlo. compacto: sin menú, no sale.
@@ -35,6 +36,13 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
   const nutricionHoy = useNutricionHoyEstado();
   const deHoy = (menu.datos || []).filter((e) => e.fecha === hoy);
   const sumaMenu = nutricionHoy?.fecha === hoy && nutricionHoy.cuenta && !nutricionHoy.apuntado ? menuAlDia(deHoy, hoy) : null;
+  // (Widgets) la comida que toca, para «Menú de hoy» en la app de iPhone (las cifras, solo si su plan las cuenta)
+  const objW = objetivoDelDia(planVigente(planes.datos || [], hoy), true);
+  const conEntradasW = ordenarTomas([...(recetario.datos?.tomas || []), ...deHoy.map((e) => e.toma)]).filter((x) => deHoy.some((e) => e.toma === x));
+  usePiezaWidget('menu', salud && menu.datos ? {
+    deHoy: deHoy.map((e) => ({ id: e.id, toma: e.toma, texto: e.texto, hecho: !!e.hecho, proteina_g: e.proteina_g ?? null })),
+    tomaAhora: tomaDeLaHora(new Date().getHours(), conEntradasW), nombres: NOMBRE_TOMA, objetivo: objW?.proteina ?? null,
+  } : null);
   // (079) sin menú, en compacto salen solo los dos accesos, y solo cuando ya se sabe que hoy no hay nada (mientras carga, nada: Hoy no salta)
   if (compacto && !deHoy.length && !(salud && conPlatos && menu.datos)) return null;
   if (!salud) {

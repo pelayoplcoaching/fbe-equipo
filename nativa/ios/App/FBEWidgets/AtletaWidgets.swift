@@ -196,7 +196,7 @@ struct LlegasVista: View {
 
 /// «Me lo he comido» desde el widget (como la casilla: a la cola, que la app apunta al abrirse)
 struct MeLoHeComido: AppIntent {
-    static var title: LocalizedStringResource = "Me lo he comido"
+    static var title: LocalizedStringResource = "Ya la he comido"
     static var isDiscoverable: Bool = false
     @Parameter(title: "Id") var id: String
     init() {}
@@ -227,7 +227,7 @@ struct MenuVista: View {
             if let m = e.datos?.menu, e.deHoy, m.plato != nil {
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Cabecera(texto: m.hora.map { "Ahora toca · \($0)" } ?? "Ahora toca")
+                        Cabecera(texto: m.cab ?? "Ahora toca")
                         Text(m.plato ?? "").font(.system(size: 17, weight: .bold)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(2)
                         if let c = m.cifra { Text(c).font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)) }
                         Spacer(minLength: 0)

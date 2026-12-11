@@ -9,6 +9,7 @@
 // campana con la hora a la derecha (139)
 import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Icono } from './comunes.jsx';
+import { usePiezaWidget } from './nativo.js';
 import { fechaMadrid, partesMadrid } from '../logica/fechas.js';
 import { leerProtocolos, marcarProtocolo, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
 import { activosDe, estadoProtocolo, conHecho, rachaDetalle, avisoDeHoy, conCola, leerCola, ponerEnCola, esFalloDeRed, CLAVE_COLA, resumenSemanaPasada,
@@ -86,6 +87,10 @@ export function TarjetaProtocolos({ irA }) {
   // (128) el tipo y los minutos del cardio, solo si lo tiene activado y la base tiene la 128
   const conCardioActivo = !!d && activosDe(d).some(({ protocolo: p }) => p.id === 'cardio');
   const con128 = useCarga(() => (conCardioActivo ? hay128(backend) : Promise.resolve(false)), [conCardioActivo]).datos === true;
+  // (Widgets) los de hoy, para «Lo de hoy» en la app de iPhone (los que están en pausa, fuera)
+  const hoyW = fechaMadrid();
+  usePiezaWidget('p', d && atleta?.estado !== 'baja' ? activosDe(d).map(({ protocolo: p }) => { const st = estadoProtocolo(d, p.id, hoyW); return { p: { id: p.id, titulo: p.titulo }, st: { planHoy: !!st.planHoy }, hecho: !!st.hoy, listo: !!listoHoy(st, p, hoyW), pausa: !!st.enPausa }; })
+    .filter((x) => !x.pausa) : null);
   if (!d || atleta?.estado === 'baja') return null;
   const activos = activosDe(d);
   if (!activos.length) return null;

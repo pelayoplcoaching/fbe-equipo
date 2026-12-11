@@ -44,7 +44,7 @@ enum Muestra {
         d.semana = .init(dias: [.init(l: "L", e: "hecho"), .init(l: "M", e: "no"), .init(l: "X", e: "hecho"), .init(l: "J", e: "hoy"), .init(l: "V", e: "no"), .init(l: "S", e: "prog"), .init(l: "D", e: "no")],
                          hechas: 2, total: 4, racha: 7)
         d.llegas = .init(sueno: "7 h 32 min", frase: "HRV y pulso: en tu media", nivel: "bien")
-        d.menu = .init(id: "muestra", hora: "14:00", plato: "Arroz con pollo y verduras", cifra: "42 g de proteína", llevas: "78 g", de: "de 130 g hoy", comido: false)
+        d.menu = .init(id: "muestra", cab: "Ahora toca · comida", plato: "Arroz con pollo y verduras", cifra: "42 g de proteína", llevas: "78 g", de: "de 130 g hoy", comido: false)
         return d
     }
     static var coach: DatosWidgets {

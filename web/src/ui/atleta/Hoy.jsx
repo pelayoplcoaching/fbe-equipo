@@ -39,7 +39,7 @@ import { PlanSemana } from './Plan.jsx';
 import { HabitosHoy } from './Habitos.jsx';
 import { TarjetaNotificaciones } from '../Notificaciones.jsx';
 import { enlaceAppStore, ofrecerAppStore, PASO_APP_STORE } from '../../logica/app-store.js';
-import { esApp as dentroDeLaApp } from '../nativo.js';
+import { esApp as dentroDeLaApp, usePiezaWidget } from '../nativo.js';
 import { esIOS } from '../pulido.js';
 import { NutricionHoy, ComidaEsencialPendiente } from './Nutricion.jsx';
 import { conNutricion, conEntrenamiento } from '../../logica/nivel.js';
@@ -709,6 +709,22 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
     const t = setTimeout(() => lanzarConfeti({ vibracion: 'anillo', momento: 'semana', sonido: ['hito', { tipo: 'semana' }] }), 420);
     return () => clearTimeout(t);
   }, [claveSemana]);
+  // (Widgets, 11/12/2026) la sesión de hoy y la semana, para los widgets de la app de iPhone (solo en la app; nunca en el
+  // modo atleta del coach). Con lo que ya ha calculado Hoy, sin consultas nuevas (logica/widgets.js).
+  const sigueW = e.tipo === 'semana' ? (e.siguienteMicrociclo || null) : (e.siguiente || siguiente || null);
+  const ejW = det.datos && sigueW && siguiente?.id === sigueW.id ? (det.datos.ejercicios || []) : [];
+  const resW = ejW.length ? resumenPautas(ejW) : null;
+  usePiezaWidget('hoy', propio ? null : {
+    hoy, tipo: e.tipo, nombre: sigueW?.nombre || null, minutos: resW?.minutos || 0, ejercicios: resW?.ejercicios || 0,
+    pautas: ejW.map((x) => ({ nombre: x.ejercicio?.nombre || x.nombre || '', series: x.series, reps_min: x.reps_min ?? null, reps_max: x.reps_max ?? null })),
+    hechaHoy: e.hechaHoy?.nombre || null, semanaN: semana?.numero || null, bloque: nombreBloque(p.bloque?.nombre) || null, todoHecho: !!(dias && natural && !natural.completa),
+  });
+  usePiezaWidget('semana', propio || !semana ? null : {
+    hoy, diasHechos: Object.values(p.sesiones || {}).flat().filter((s) => s.completada && s.fecha_realizada).map((s) => s.fecha_realizada),
+    diasPrevistos: sesiones.filter((s) => !s.completada).map((s) => diaPrevistoValido(s, semana)).filter(Boolean),
+    hechas: dias && natural ? natural.hechas : sesiones.filter((s) => s.completada).length, total: dias && natural ? natural.objetivo : sesiones.length,
+    racha: constancia.datos?.racha ?? null,
+  });
   // (FBE Esencial) quien va por su cuenta, sin plan o antes de su lunes: la tarjeta de antes de empezar (cuestionario,
   // visto bueno y la fecha); sin la sesión de hoy ni la lista de la semana (la ve en Semana)
   const esperaEsencial = !!esencial && !!p.bloque?.fecha_inicio && p.bloque.fecha_inicio > hoy;

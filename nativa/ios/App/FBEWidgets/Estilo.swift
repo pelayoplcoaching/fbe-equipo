@@ -118,7 +118,7 @@ enum Textos {
     static let empezar = "Empezar"
     static let teFalta = "Te falta"
     static let todoHecho = "Todo hecho"
-    static let meLoHeComido = "Me lo he comido"
+    static let meLoHeComido = "Ya la he comido"
     static let comido = "Comido"
 }
 

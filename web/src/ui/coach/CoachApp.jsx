@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { useWidgetsDe, usePiezaWidget } from '../nativo.js';
 import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { hitoArranque } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
@@ -52,6 +53,8 @@ const chatDeRuta = (h) => (RUTA_CHAT.exec(h) || [])[1] || null;
 
 export function CoachApp() {
   const { api, propioCoach, entrarModoAtleta, pedidoCoach, consumirPedidoCoach } = useApp();
+  // (Widgets) en la app de iPhone, los del coach: «Por revisar» (abajo, con la bandeja) y «A quién escribir» (RadarContacto)
+  useWidgetsDe({ uid: api.uid(), rol: 'coach', api });
   // v0.112: la app del coach, siempre en kilos (las libras son un ajuste del atleta en su móvil)
   useState(() => fijarUnidadPeso('kg'));
   // (v0.208) que este móvil guarde la app del coach para abrir sin conexión (el de los atletas no la guarda: sw.js, COACH)
@@ -79,6 +82,7 @@ export function CoachApp() {
   // en el microciclo que esté haciendo (el atleta no puede crear sesiones: lo hace la app del coach, al abrir)
   useEffect(() => { Promise.resolve(api.carrerasAlDia?.()).catch(() => {}); }, []);
   const bandeja = useCarga(() => api.bandeja(), []);
+  usePiezaWidget('revisar', bandeja.datos ? { bandeja: { total: bandeja.datos.total || 0, sesiones: bandeja.datos.sesiones?.length || 0, checkins: bandeja.datos.checkins?.length || 0, archivos: bandeja.datos.archivos?.length || 0 } } : null);
   // (pulido 4, rendimiento) la app del coach ha arrancado cuando sabe lo que hay por revisar (lo pide siempre, se abra
   // por la pestaña que se abra): de abrir la página a aquí, «arranque»
   useEffect(() => { if (!bandeja.cargando) hitoArranque(); }, [bandeja.cargando]);
