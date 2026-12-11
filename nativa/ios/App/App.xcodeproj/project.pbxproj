@@ -39,6 +39,7 @@
 		FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE552235572E6C51D409579 /* Alarma.swift */; };
 		FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE552235572E6C51D409579 /* Alarma.swift */; };
 		FBE5B74FB63258891F043B36 /* Comida.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE55EFA2C732D90E1B122A5 /* Comida.swift */; };
+		FBE54838FB543D587A8A34BD /* Pulso.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5E59BC03D3A4A21706902 /* Pulso.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -100,6 +101,7 @@
 		FBE5910C9E894217156526D1 /* AvisosRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisosRouter.swift; sourceTree = "<group>"; };
 		FBE552235572E6C51D409579 /* Alarma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarma.swift; sourceTree = "<group>"; };
 		FBE55EFA2C732D90E1B122A5 /* Comida.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comida.swift; sourceTree = "<group>"; };
+		FBE5E59BC03D3A4A21706902 /* Pulso.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pulso.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +146,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE5E59BC03D3A4A21706902 /* Pulso.swift */,
 				FBE55EFA2C732D90E1B122A5 /* Comida.swift */,
 				FBE5910C9E894217156526D1 /* AvisosRouter.swift */,
 				FBE529A1BC704ED1D3A5563E /* Atajos.swift */,
@@ -305,6 +308,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE54838FB543D587A8A34BD /* Pulso.swift in Sources */,
 				FBE5B74FB63258891F043B36 /* Comida.swift in Sources */,
 				FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */,
 				FBE56381776DC9333733A283 /* AvisosRouter.swift in Sources */,

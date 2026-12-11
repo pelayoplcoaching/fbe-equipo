@@ -26,7 +26,11 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "comidaEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "escanearCodigo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leerEtiqueta", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "entenderComida", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "entenderComida", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pulsoBuscar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pulsoConectar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pulsoUltima", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pulsoSoltar", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -94,6 +98,24 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    // MARK: el pulso de una banda de pecho (Pulso.swift). Llega como eventos «pulso» ({ bpm, nombre }) y «pulsoEstado»
+
+    @objc func pulsoBuscar(_ call: CAPPluginCall) {
+        PulsoBLE.shared.buscar { lista in call.resolve(["bandas": lista]) }
+    }
+    @objc func pulsoConectar(_ call: CAPPluginCall) {
+        guard let id = call.getString("id") else { call.resolve(["ok": false]); return }
+        PulsoBLE.shared.conectar(id: id)
+        call.resolve(["ok": true])
+    }
+    @objc func pulsoUltima(_ call: CAPPluginCall) {
+        call.resolve(["ok": PulsoBLE.shared.conectarUltima()])
+    }
+    @objc func pulsoSoltar(_ call: CAPPluginCall) {
+        PulsoBLE.shared.soltar(olvidar: call.getBool("olvidar") ?? false)
+        call.resolve()
+    }
+
     // MARK: el final del descanso como una alarma (Alarma.swift)
 
     @objc func alarmaEstado(_ call: CAPPluginCall) {
@@ -134,6 +156,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override public func load() {
+        PulsoBLE.shared.alPulso = { [weak self] bpm, nombre in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": nombre]) }
+        PulsoBLE.shared.alEstado = { [weak self] e in self?.notifyListeners("pulsoEstado", data: ["estado": e]) }
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes

@@ -41,6 +41,8 @@
 	<true/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Para que el final del descanso suene como una alarma, también con el iPhone en silencio.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Para ver tu pulso en la sesión si llevas una banda de pecho o un pulsómetro Bluetooth.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para grabar tus series y hacer fotos de tus comidas y de tu progreso.</string>
 	<key>NSHealthShareUsageDescription</key>

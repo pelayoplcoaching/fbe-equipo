@@ -4488,3 +4488,14 @@ body > .tirar.lista { box-shadow: var(--sombra-flotante), 0 0 0 1px rgba(255, 25
   .hoy-a-mano-ir { transition: scale var(--mov-rapido) ease-out; }
 }
 @keyframes hoy-a-mano-sube { from { transform: translateY(calc(100% + 24px)); } }
+
+/* (mejoras nativas, 11/12/2026) El pulso de la banda de pecho en la cabecera de la sesión (ui/atleta/PulsoSesion.jsx) */
+.pulso-vivo { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--r-pildora); background: var(--alerta-suave); color: var(--tinta); font-weight: 700; font-size: 0.9375rem; }
+.pulso-vivo .pulso-corazon, .pulso-grande .pulso-corazon { color: var(--alerta); }
+.pulso-grande { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+.pulso-grande .num { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.pulso-grande .pulso-corazon { width: 26px; height: 26px; align-self: center; }
+.pulso-corazon.late { animation: pulso-late 1s ease-in-out infinite; transform-origin: center; }
+@keyframes pulso-late { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pulso-corazon.late { animation: none; } }
+.pulso-banda { width: 100%; justify-content: flex-start; gap: 8px; }

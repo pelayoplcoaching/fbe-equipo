@@ -11,7 +11,7 @@ import AlarmKit
 /// alarmaCancelar). Va en la app y en la extensión de widgets (Descanso.swift, que compilan las dos, la usa); solo la app
 /// la programa.
 enum AlarmaDescanso {
-    static let clave = "fbe-alarma-descanso"
+    // (las alarmas de la app son solo las del descanso: no hace falta guardar cuál es)
 
     /// "no" (iOS de antes del 26), "pendiente", "si" o "denegado"
     static func estado() -> String {
@@ -52,10 +52,8 @@ enum AlarmaDescanso {
             let aviso = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: titulo), stopButton: parar)
             let atributos = AlarmAttributes<MetaDescanso>(presentation: AlarmPresentation(alert: aviso), metadata: MetaDescanso(),
                                                          tintColor: Color(red: 0.55, green: 0.36, blue: 0.96))
-            let id = UUID()
             do {
-                _ = try await AlarmManager.shared.schedule(id: id, configuration: .timer(duration: segundos, attributes: atributos))
-                UserDefaults.standard.set(id.uuidString, forKey: clave)
+                _ = try await AlarmManager.shared.schedule(id: UUID(), configuration: .timer(duration: segundos, attributes: atributos))
                 return true
             } catch { return false }
         }
@@ -67,8 +65,7 @@ enum AlarmaDescanso {
     static func hayUna() -> Bool {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
-            guard let s = UserDefaults.standard.string(forKey: clave), let id = UUID(uuidString: s) else { return false }
-            return ((try? AlarmManager.shared.alarms) ?? []).contains { $0.id == id }
+            return !((try? AlarmManager.shared.alarms) ?? []).isEmpty
         }
         #endif
         return false
@@ -77,9 +74,7 @@ enum AlarmaDescanso {
     static func cancelar() {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
-            guard let s = UserDefaults.standard.string(forKey: clave), let id = UUID(uuidString: s) else { return }
-            try? AlarmManager.shared.cancel(id: id)
-            UserDefaults.standard.removeObject(forKey: clave)
+            for a in (try? AlarmManager.shared.alarms) ?? [] { try? AlarmManager.shared.cancel(id: a.id) }
         }
         #endif
     }

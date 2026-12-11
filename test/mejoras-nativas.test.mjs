@@ -222,5 +222,14 @@ console.log('\n10 · La comida: escáner de Apple, leer la etiqueta y con tus pa
   check((leer('nativa/ios/App/App.xcodeproj/project.pbxproj').match(/FoundationModels/g) || []).length === 2, 'sin romper la app en iPhones de antes');
 }
 
+console.log('\n11 · El pulso de una banda de pecho en la sesión');
+{
+  const pu = leer('nativa/ios/App/App/Pulso.swift'), info = leer('nativa/ios/App/App/Info.plist'), ps = leer('web/src/ui/atleta/PulsoSesion.jsx');
+  check(pu.includes('CBUUID(string: "180D")') && pu.includes('CBUUID(string: "2A37")') && pu.includes('(b[0] & 0x01) == 0'), 'el servicio estándar de frecuencia cardiaca (8 o 16 bits)');
+  check(info.includes('NSBluetoothAlwaysUsageDescription') && leer('nativa/ios/App/App/PrivacyInfo.xcprivacy').includes('NSPrivacyAccessedAPICategoryUserDefaults'), 'pide el Bluetooth y declara lo que guarda (solo qué banda es)');
+  check(ps.includes("addListener('pulso'") && ps.includes('pulsoUltima') && ps.includes('no se guarda') && leer('web/src/ui/atleta/Sesion.jsx').includes('<PulsoSesion />'), 'en la cabecera de la sesión; la de siempre se conecta sola; no se guarda');
+  check(!/pulsoGuardar|guardarPulso/.test(ps), 'no se manda a ningún sitio');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);
