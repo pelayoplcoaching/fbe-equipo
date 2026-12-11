@@ -1,5 +1,6 @@
 # FBE Equipo, app de iPhone: capturas de los widgets (nativa/capturas). Pinta cada widget en el simulador, en oscuro y en
-# claro, y deja las hojas PNG como artefacto «capturas-widgets». Sin firmar ni cuenta de Apple. Corre al subir cambios de
+# claro, y deja las hojas PNG como artefacto «capturas-widgets» y en la rama capturas-widgets (carpeta de la rama de
+# origen; se lee con git, sin descargar artefactos). Sin firmar ni cuenta de Apple. Corre al subir cambios de
 # los widgets a una rama app-ios-* o a mano.
 name: App de iPhone (capturas de los widgets)
 
@@ -13,8 +14,9 @@ concurrency:
   group: capturas-${{ github.ref }}
   cancel-in-progress: true
 
+# (escribir: guarda las hojas en la rama capturas-widgets, que no publica ni dispara nada)
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capturas:
@@ -37,3 +39,23 @@ jobs:
           name: capturas-widgets
           path: ${{ runner.temp }}/capturas
           retention-days: 14
+      - name: Guardarlas también en la rama capturas-widgets (sin forzar)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          dir="$RUNNER_TEMP/rama"
+          if git clone -q --depth 1 --branch capturas-widgets "$url" "$dir" 2>/dev/null; then :; else
+            git init -q -b capturas-widgets "$dir"; git -C "$dir" remote add origin "$url"
+          fi
+          rama="${GITHUB_REF_NAME//\//-}"
+          rm -rf "$dir/$rama"; mkdir -p "$dir/$rama"
+          cp "$RUNNER_TEMP"/capturas/*.png "$dir/$rama/"
+          cd "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Capturas de los widgets: ${rama} ${GITHUB_SHA::7}" || { echo "Sin cambios"; exit 0; }
+          git push -q origin capturas-widgets
