@@ -31,14 +31,14 @@ export function TraerDeSalud({ fecha, alElegir }) {
   };
 
   return (
-    <div class="pila-xs cardio-salud">
+    <div class="pila-xs" style="margin-top:var(--esp-8)">
       {!lista && <button type="button" class="btn btn-peq plano" onClick={traer} disabled={cargando}><Icono n="descargar" /> {cargando ? 'Mirando en Salud…' : 'Traer de Salud'}</button>}
       {error && <p class="peq secundario" role="status">{error}</p>}
       {lista && (lista.length ? (
         <ul class="lista">
           {lista.map((e) => (
             <li key={e.id}>
-              <button type="button" class="btn plano cardio-salud-fila" onClick={() => { alElegir(e); setLista(null); }}>
+              <button type="button" class="btn plano" style="width:100%;flex-direction:column;align-items:flex-start;gap:var(--esp-4)" onClick={() => { alElegir(e); setLista(null); }}>
                 <span>{NOMBRE_MODALIDAD[e.modalidad]} · {e.minutos} min{e.km ? ` · ${num(e.km)} km` : ''}</span>
                 <span class="mini terciario">{[e.fuente, e.hora].filter(Boolean).join(', ')}</span>
               </button>
