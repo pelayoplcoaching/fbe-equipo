@@ -58,6 +58,12 @@ jobs:
           ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
           sudo xcode-select -s "$ultimo"
           xcodebuild -version
+      # (12/12/2026) la app del Apple Watch necesita lo de watchOS en ese Xcode; si el Mac no lo trae, se descarga
+      - name: watchOS en el Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          if xcodebuild -showsdks | grep -q "watchos"; then echo "watchOS: ya está"; else xcodebuild -downloadPlatform watchOS; fi
       - name: La web (dist)
         run: npm ci && npm run build
       - name: Capacitor (plugins y copia de la web)
@@ -90,7 +96,7 @@ jobs:
           F="$RUNNER_TEMP/firma"; mkdir -p "$F"
           /usr/bin/openssl req -new -newkey rsa:2048 -nodes -keyout "$F/dist.key" -out "$F/dist.csr" -subj "/CN=FBE Equipo CI/C=ES" 2>/dev/null
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" CSR_PATH="$F/dist.csr" CERT_PATH="$F/dist.cer" SALIDA="$F/firma.json" \
-            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets,com.fuerzabasadaenevidencia.equipo.avisos" CAPACIDADES="ASSOCIATED_DOMAINS" \
+            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets,com.fuerzabasadaenevidencia.equipo.avisos,com.fuerzabasadaenevidencia.equipo.watchkitapp:HEALTHKIT" CAPACIDADES="ASSOCIATED_DOMAINS" \
             NOMBRE_PERFIL="FBE Equipo CI ${{ github.run_number }}" node nativa/firma/asc.mjs preparar
           /usr/bin/openssl x509 -inform DER -in "$F/dist.cer" -out "$F/dist.pem"
           PW="$(uuidgen)"
@@ -143,7 +149,7 @@ jobs:
           codesign -d --entitlements :- "$app" 2>/dev/null | grep -E "<key>" | sed 's/<[^>]*>//g' | tr -s ' \t' ' ' | tr '\n' ',' ; echo
           echo "--- ¿cumple su propio requisito de firma? (lo que Apple comprueba al subir) ---"
           bien=1
-          for cosa in "$app" "$app"/Frameworks/*.framework "$app"/PlugIns/*.appex; do
+          for cosa in "$app" "$app"/Frameworks/*.framework "$app"/PlugIns/*.appex "$app"/Watch/*.app; do
             [ -e "$cosa" ] || continue
             if codesign --verify --strict --verbose=2 "$cosa" > "$RUNNER_TEMP/verifica.txt" 2>&1; then echo "  si: $(basename "$cosa")"; else bien=0; echo "  NO: $(basename "$cosa")"; sed "s/$APPLE_TEAM_ID/(equipo)/g" "$RUNNER_TEMP/verifica.txt" | tail -n 3; fi
           done

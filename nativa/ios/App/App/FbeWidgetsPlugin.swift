@@ -51,6 +51,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         recargar()
         // (Mejoras nativas) lo que se puede apuntar con Siri («Apunta la creatina») cambia con lo de hoy
         if #available(iOS 17.0, *) { AtajosFBE.updateAppShortcutParameters() }
+        // (Apple Watch) y al reloj, lo mismo
+        RelojPuente.shared.mandarDatos(texto)
         call.resolve()
     }
 
@@ -82,6 +84,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func descansoEmpezar(_ call: CAPPluginCall) {
         guard let fin = fecha(call, "fin"), fin > Date() else { call.resolve(["ok": false]); return }
+        RelojPuente.shared.mandarVivo(vivoReloj(call, modo: "descanso", fin: fin))
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let inicio = min(fecha(call, "inicio") ?? Date(), fin)
@@ -102,6 +105,10 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// (mejoras nativas) La sesión entera en vivo, entre descanso y descanso: el nombre, el reloj de la sesión, lo que
     /// toca y las series hechas. desde: cuándo empezó (ms)
     @objc func sesionVivo(_ call: CAPPluginCall) {
+        var v = vivoReloj(call, modo: "serie", fin: nil)
+        v["desde"] = (fecha(call, "desde") ?? Date()).timeIntervalSince1970
+        v["serie"] = call.getString("siguiente").map { String($0.prefix(60)) }
+        RelojPuente.shared.mandarVivo(v)
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let desde = min(fecha(call, "desde") ?? Date(), Date())
@@ -121,6 +128,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func descansoTerminar(_ call: CAPPluginCall) {
+        RelojPuente.shared.mandarVivo(nil)
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             Task {
@@ -131,6 +139,15 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.resolve()
+    }
+
+    /// (Apple Watch) Lo de la sesión en vivo para el reloj (RelojPuente): textos cortos y fechas en segundos
+    private func vivoReloj(_ call: CAPPluginCall, modo: String, fin: Date?) -> [String: Any] {
+        var v: [String: Any] = ["modo": modo]
+        if let fin { v["fin"] = fin.timeIntervalSince1970 }
+        for k in ["sesion", "ejercicio", "serie", "ahora"] { if let x = call.getString(k), !x.isEmpty { v[k] = String(x.prefix(60)) } }
+        for k in ["hechas", "total"] { if let n = call.getInt(k) { v[k] = n } }
+        return v
     }
 
     @objc func descansoEstado(_ call: CAPPluginCall) {

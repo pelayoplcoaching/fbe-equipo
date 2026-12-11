@@ -185,6 +185,9 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     override public func load() {
         PulsoBLE.shared.alPulso = { [weak self] bpm, nombre in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": nombre]) }
         PulsoBLE.shared.alEstado = { [weak self] e in self?.notifyListeners("pulsoEstado", data: ["estado": e]) }
+        // (Apple Watch) el pulso que mide el reloj durante el entreno llega igual que el de una banda (RelojPuente)
+        RelojPuente.shared.alPulso = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Apple Watch"]) }
+        RelojPuente.shared.activar()
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes

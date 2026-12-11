@@ -33,6 +33,13 @@ jobs:
           ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
           sudo xcode-select -s "$ultimo"
           xcodebuild -version
+      # (12/12/2026) la app del Apple Watch necesita lo de watchOS en ese Xcode; si el Mac no lo trae, se descarga
+      - name: watchOS en el Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          if xcodebuild -showsdks | grep -q watchsimulator; then echo "watchOS: ya está"; else xcodebuild -downloadPlatform watchOS; fi
+          xcodebuild -showsdks | grep -iE "watch|iphone" || true
       - name: La web (dist)
         run: npm ci && npm run build
       - name: Capacitor (plugins y copia de la web)
@@ -44,7 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           # (11/12/2026) los errores de Swift salen arriba del final (con solo el final, se cortaban)
-          if ! xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+          # (12/12/2026) sin «-sdk iphonesimulator»: la app del reloj (FBEReloj) se compila con el suyo (watchOS)
+          if ! xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/compilar.log" 2>&1; then
             grep -E "(error|warning: unable)[: ]" "$RUNNER_TEMP/compilar.log" | grep -v "^\s*$" | sort -u | head -n 60 || true
             tail -n 40 "$RUNNER_TEMP/compilar.log"
