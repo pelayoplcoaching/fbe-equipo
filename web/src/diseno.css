@@ -4499,3 +4499,6 @@ body > .tirar.lista { box-shadow: var(--sombra-flotante), 0 0 0 1px rgba(255, 25
 @keyframes pulso-late { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pulso-corazon.late { animation: none; } }
 .pulso-banda { width: 100%; justify-content: flex-start; gap: var(--esp-8); }
+/* (12/12/2026) Traer de Salud: los entrenos de ese dia, uno por fila (apagado hasta el visto bueno a la politica) */
+.cardio-salud { margin-top: var(--esp-8); }
+.cardio-salud-fila { width: 100%; flex-direction: column; align-items: flex-start; gap: var(--esp-4); }

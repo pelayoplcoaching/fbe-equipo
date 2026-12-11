@@ -59,3 +59,6 @@ jobs:
             exit 1
           fi
           tail -n 20 "$RUNNER_TEMP/compilar.log"
+          # (12/12/2026) que la app del reloj va dentro de la del iPhone (carpeta Watch)
+          echo "--- dentro de la app ---"
+          find "$HOME/Library/Developer/Xcode/DerivedData" -path "*Debug-iphonesimulator/App.app/Watch/*" -maxdepth 7 -name "*.app" 2>/dev/null | sed 's#.*/App.app/#App.app/#' | head -n 5

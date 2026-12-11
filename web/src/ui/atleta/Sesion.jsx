@@ -79,6 +79,7 @@ import { cuandoDia } from '../../logica/plan.js';
 import { siguienteTras, imagenCierre, textoComparacionHecho, esPrimerRecord } from '../../logica/sesion-final.js';
 import { esCarrera as esCarreraCalendario } from '../../logica/semana-natural.js';
 import { pesoAnterior } from '../../logica/nivel.js';
+import { CARDIO_DE_SALUD } from '../../logica/cardio-salud.js';
 import { MODALIDADES, NOMBRE_MODALIDAD, cardioValido, cardioHechoValido, limpiarCardioHecho, textoCardio, textoCardioHecho, textoSaludCardio, cardioHechoPublico, palabrasEsfuerzo, ritmo } from '../../logica/cardio.js';
 import { DetalleCarreraSesion, pautaDeCarrera, leerSemaforo, olvidarSemaforo } from './Carrera.jsx';
 import { TiempoSesion } from './Tiempo.jsx';
@@ -140,6 +141,8 @@ anadirImagenes(LISTA_TROZOS);
 
 // (pulido 2.10) «Compartir con el equipo», al terminar: es de la pantalla Equipo, que se carga cuando hace falta
 const HojaCompartirEquipo = perezoso(() => import('../Comunidad.jsx'), 'HojaCompartirEquipo', { mientras: null });
+// (12/12/2026) «Traer de Salud» al terminar una sesión de cardio (app de iPhone; apagado hasta el visto bueno a la política)
+const TraerDeSalud = perezoso(() => import('./CardioSalud.jsx'), 'TraerDeSalud', { mientras: null });
 // (alta, tanda 3) lo de la primera semana de quien va por su cuenta, en su trozo
 const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPrimeraSesion', { mientras: null });
 const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'TarjetaReferencia', { mientras: null });
@@ -1954,6 +1957,7 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
           </div>
           {cardioAparte && <div class="fila-campos"><span class="peq secundario" style="align-self:center">Kilómetros, si los sabes</span><Paso id="t-km" valor={km} paso={0.5} min={0} max={200} dec={1} etiqueta="kilómetros" alCambiar={setKm} /></div>}
           <span class="ayuda">{km && (cardioAparte ? minCardio : min) ? `Ritmo: ${ritmo(cardioAparte ? minCardio : min, km, modalidad)}` : cardioAparte ? 'Minutos de cardio aparte de la sesión; los kilómetros, si los sabes (si no, déjalos a 0).' : 'Kilómetros, si los sabes (si no, déjalo a 0).'}</span>
+          {CARDIO_DE_SALUD && esApp() && <TraerDeSalud fecha={fecha} alElegir={(x) => { setModalidad(x.modalidad); if (cardioAparte) setMinCardio(x.minutos); else setMin(x.minutos); setKm(x.km ?? null); }} />}
         </div>
       )}
       {esCarrera && (
