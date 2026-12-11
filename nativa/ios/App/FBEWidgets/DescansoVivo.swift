@@ -5,101 +5,164 @@ import AppIntents
 
 /// (Widgets) 6 · El descanso en vivo: pantalla bloqueada, isla dinámica, Apple Watch y StandBy. La luna es el anillo de
 /// la cuenta atrás; en los 10 últimos segundos pasa a oro. «+30 s» y «Saltar» corren en la app (Descanso.swift).
+/// Las piezas van aparte (AnilloLuna, IslaAnillo, IslaCuenta, IslaAbajo…) para poder pintarlas en nativa/capturas.
 struct DescansoVivo: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DescansoAtributos.self) { ctx in
             DescansoBloqueada(estado: ctx.state)
-                .activityBackgroundTint(Paleta.noche)
+                .activityBackgroundTint(Paleta.nocheHonda)
                 .activitySystemActionForegroundColor(Paleta.blanco)
                 .widgetURL(Enlace.url("sesion"))
         } dynamicIsland: { ctx in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Anillo(estado: ctx.state, grosor: 5).frame(width: 46, height: 46).padding(.leading, 4)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    Text(timerInterval: ctx.state.inicio...ctx.state.fin, countsDown: true)
-                        .font(.cifra(30)).monospacedDigit().foregroundStyle(Paleta.blanco).multilineTextAlignment(.trailing).frame(maxWidth: 90)
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    Text("Descanso").font(.etiqueta(13)).foregroundStyle(Paleta.lavanda)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 8) {
-                        if let s = siguiente(ctx.state) { Text(s).font(.system(size: 14, weight: .medium)).foregroundStyle(Paleta.blanco).lineLimit(1) }
-                        Botones()
-                    }
-                }
+                DynamicIslandExpandedRegion(.leading) { IslaAnillo(estado: ctx.state) }
+                DynamicIslandExpandedRegion(.trailing) { IslaCuenta(estado: ctx.state) }
+                DynamicIslandExpandedRegion(.center) { EtiquetaDescanso() }
+                DynamicIslandExpandedRegion(.bottom) { IslaAbajo(estado: ctx.state) }
             } compactLeading: {
-                Anillo(estado: ctx.state, grosor: 3).frame(width: 20, height: 20)
+                AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
             } compactTrailing: {
-                Text(timerInterval: ctx.state.inicio...ctx.state.fin, countsDown: true)
-                    .font(.cifra(15)).monospacedDigit().foregroundStyle(Paleta.oro).frame(maxWidth: 46)
+                CuentaCompacta(estado: ctx.state)
             } minimal: {
-                Anillo(estado: ctx.state, grosor: 3).frame(width: 20, height: 20)
+                AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
             }
             .widgetURL(Enlace.url("sesion"))
-            .keylineTint(Paleta.oro)
+            .keylineTint(Paleta.lila)
         }
     }
 }
 
-/// «Ahora: Sentadilla · 80 kg × 6 · serie 3 de 4»
-private func siguiente(_ e: DescansoAtributos.ContentState) -> String? {
-    let partes = [e.ejercicio, e.ahora].compactMap { $0 }.filter { !$0.isEmpty }
-    guard !partes.isEmpty else { return nil }
-    return "Ahora: " + partes.joined(separator: " · ")
+/// «Ahora: Sentadilla · 80 kg × 6»: «Ahora» en oro, el ejercicio en negrita y lo demás en lavanda
+func lineaAhora(_ e: DescansoAtributos.ContentState) -> Text? {
+    let ej = (e.ejercicio?.isEmpty == false) ? e.ejercicio : nil
+    let ah = (e.ahora?.isEmpty == false) ? e.ahora : nil
+    guard ej != nil || ah != nil else { return nil }
+    var t = Text("Ahora: ").font(.system(size: 13, weight: .semibold)).foregroundStyle(Paleta.oro)
+    if let ej { t = t + Text(ej).font(.system(size: 14, weight: .bold)).foregroundStyle(Paleta.blanco) }
+    if let ah { t = t + Text((ej != nil ? " · " : "") + ah).font(.system(size: 14, weight: .medium)).foregroundStyle(Paleta.lavanda) }
+    return t
 }
 
-/// El anillo de la cuenta atrás (la «luna»): lila mientras corre; oro en los 10 últimos segundos
-private struct Anillo: View {
+/// El anillo de la cuenta atrás (la «luna»): lila mientras corre, oro en los 10 últimos segundos, y la luna dentro.
+/// En las capturas se dibuja quieto (el anillo de verdad lo mueve el sistema con el reloj).
+struct AnilloLuna: View {
+    @Environment(\.enCaptura) private var enCaptura
     let estado: DescansoAtributos.ContentState
-    var grosor: CGFloat
+    var luna: CGFloat = 16
+    var fondo = false
     var body: some View {
-        ProgressView(timerInterval: estado.inicio...estado.fin, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
-            .progressViewStyle(.circular)
-            .tint(estado.fin.timeIntervalSinceNow <= 10 ? Paleta.oro : Paleta.lila)
+        ZStack {
+            if fondo { Circle().fill(Paleta.tarjeta) }
+            if enCaptura {
+                Circle().stroke(Paleta.lila.opacity(0.25), lineWidth: max(2.5, luna * 0.3))
+                Circle().trim(from: 0, to: 0.58)
+                    .stroke(Paleta.lila, style: StrokeStyle(lineWidth: max(2.5, luna * 0.3), lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            } else {
+                ProgressView(timerInterval: estado.inicio...estado.fin, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .progressViewStyle(.circular)
+                    .tint(estado.fin.timeIntervalSinceNow <= 10 ? Paleta.oro : Paleta.lila)
+            }
+            Image(systemName: "moon.fill").font(.system(size: luna, weight: .semibold)).foregroundStyle(Paleta.lavanda)
+        }
     }
 }
 
-private struct Botones: View {
+struct EtiquetaDescanso: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "timer").font(.system(size: 11, weight: .bold))
+            Text("Descanso").font(.etiqueta(13))
+        }
+        .foregroundStyle(Paleta.lavanda)
+    }
+}
+
+struct Cuenta: View {
+    let estado: DescansoAtributos.ContentState
+    var tam: CGFloat
+    var body: some View {
+        Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
+            .font(.cifra(tam)).monospacedDigit().foregroundStyle(Paleta.blanco)
+            .multilineTextAlignment(.trailing)
+    }
+}
+
+struct CuentaCompacta: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
+            .font(.cifra(15)).monospacedDigit().foregroundStyle(Paleta.oro).frame(maxWidth: 46)
+    }
+}
+
+struct IslaAnillo: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        AnilloLuna(estado: estado, luna: 14, fondo: true).frame(width: 48, height: 48).padding(.leading, 4)
+            .shadow(color: Paleta.lila.opacity(0.4), radius: 8)
+    }
+}
+
+struct IslaCuenta: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View { Cuenta(estado: estado, tam: 34).frame(maxWidth: 96, alignment: .trailing) }
+}
+
+struct IslaAbajo: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        VStack(spacing: 8) {
+            if let a = lineaAhora(estado) { a.lineLimit(1) }
+            Botones()
+        }
+    }
+}
+
+/// «+30 s» y «Saltar», con relieve y del mismo alto
+struct Botones: View {
     var body: some View {
         HStack(spacing: 10) {
             Button(intent: DescansoMas30()) {
-                Text("+30 s").font(.etiqueta(14)).frame(maxWidth: .infinity).padding(.vertical, 8)
-                    .background(Capsule().fill(Paleta.tarjeta)).foregroundStyle(Paleta.blanco)
+                Text("+30 s").font(.etiqueta(14)).foregroundStyle(Paleta.blanco)
+                    .frame(maxWidth: .infinity).frame(height: 34)
+                    .background(Capsule().fill(Paleta.tarjeta).overlay(Capsule().strokeBorder(Paleta.lila.opacity(0.4), lineWidth: 1)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(EstiloPulsar())
             Button(intent: DescansoSaltar()) {
-                Text("Saltar").font(.etiqueta(14)).frame(maxWidth: .infinity).padding(.vertical, 8)
-                    .background(Capsule().fill(Paleta.oro)).foregroundStyle(Paleta.noche)
+                Pildora(texto: "Saltar", icono: "forward.end.fill", ancho: true, alto: 34)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(EstiloPulsar())
         }
     }
 }
 
+/// La pantalla bloqueada (y StandBy): siempre en oscuro, sobre la noche con la luz lila detrás del anillo
 struct DescansoBloqueada: View {
     let estado: DescansoAtributos.ContentState
     var body: some View {
         HStack(spacing: 14) {
-            ZStack {
-                Anillo(estado: estado, grosor: 6)
-                Image(systemName: "moon.fill").font(.system(size: 16)).foregroundStyle(Paleta.lavanda)
-            }
-            .frame(width: 58, height: 58)
-            VStack(alignment: .leading, spacing: 3) {
+            AnilloLuna(estado: estado, luna: 17, fondo: true)
+                .frame(width: 62, height: 62)
+                .shadow(color: Paleta.lila.opacity(0.4), radius: 10)
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Descanso").font(.etiqueta(13)).foregroundStyle(Paleta.lavanda)
+                    EtiquetaDescanso()
                     Spacer()
-                    Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
-                        .font(.cifra(30)).monospacedDigit().foregroundStyle(Paleta.blanco).multilineTextAlignment(.trailing).frame(maxWidth: 100)
+                    Cuenta(estado: estado, tam: 34).frame(maxWidth: 104, alignment: .trailing)
                 }
-                if let s = estado.serie { Text(s).font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.lavanda) }
-                if let s = siguiente(estado) { Text(s).font(.system(size: 14, weight: .semibold)).foregroundStyle(Paleta.blanco).lineLimit(1) }
+                if let s = estado.serie { Ficha(texto: s, icono: "repeat") }
+                if let a = lineaAhora(estado) { a.lineLimit(1) }
                 Botones().padding(.top, 4)
             }
         }
         .padding(14)
+        .background(
+            ZStack {
+                LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Paleta.lila.opacity(0.28), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
+            }
+        )
+        .environment(\.colorScheme, .dark)
     }
 }

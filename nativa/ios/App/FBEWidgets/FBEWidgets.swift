@@ -45,6 +45,7 @@ struct ControlSesion: ControlWidget {
             ControlWidgetButton(action: AbrirSesion()) {
                 Label("Sesión de hoy", systemImage: "figure.strengthtraining.traditional")
             }
+            .tint(Paleta.oro)
         }
         .displayName("Sesión de hoy")
         .description("Abre tu sesión de hoy.")
@@ -59,6 +60,7 @@ struct ControlDescanso: ControlWidget {
             ControlWidgetButton(action: EmpezarDescanso()) {
                 Label("Descanso de 2 min", systemImage: "timer")
             }
+            .tint(Paleta.lila)
         }
         .displayName("Descanso de 2 min")
         .description("Arranca un descanso de 2 minutos.")

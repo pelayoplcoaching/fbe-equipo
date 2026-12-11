@@ -15,6 +15,7 @@ private struct Celda: Identifiable {
     let etiqueta: String
     let familia: WidgetFamily
     let vista: AnyView
+    var tinte: Color? = nil
 }
 
 private func tam(_ f: WidgetFamily) -> CGSize {
@@ -39,7 +40,10 @@ private struct Marco: View {
         let t = tam(c.familia)
         VStack(alignment: .leading, spacing: 4) {
             Text(c.etiqueta).font(.system(size: 10, weight: .medium)).foregroundStyle(.white.opacity(0.7))
-            if esAccesorio(c.familia) {
+            if c.familia == .systemExtraLarge {
+                // Libre: la vista tal cual (el descanso en vivo y la isla, que no son widgets de la pantalla de inicio)
+                c.vista
+            } else if esAccesorio(c.familia) {
                 c.vista
                     .foregroundStyle(.white)
                     .frame(width: t.width, height: t.height)
@@ -47,15 +51,17 @@ private struct Marco: View {
                     .environment(\.colorScheme, .dark)
             } else {
                 ZStack {
-                    CapaFondo()
+                    CapaFondo(tinte: c.tinte)
                     c.vista.padding(16).frame(width: t.width, height: t.height)
                 }
                 .frame(width: t.width, height: t.height)
+                .containerShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .environment(\.colorScheme, esquema)
             }
         }
         .environment(\.familiaPrueba, c.familia)
+        .environment(\.enCaptura, true)
     }
 }
 
@@ -97,7 +103,39 @@ private func coach(_ cambia: (inout DatosWidgets) -> Void = { _ in }) -> Entrada
 private let vacio = entrada(nil)
 private let soloCoach = coach()
 
-private func c(_ etq: String, _ f: WidgetFamily, _ v: some View) -> Celda { Celda(etiqueta: etq, familia: f, vista: AnyView(v)) }
+private func c(_ etq: String, _ f: WidgetFamily, _ v: some View, tinte: Color? = nil) -> Celda { Celda(etiqueta: etq, familia: f, vista: AnyView(v), tinte: tinte) }
+
+/// La isla dinámica, compuesta a mano con las mismas piezas (fuera de una Live Activity no se puede pintar la de verdad)
+private struct IslaPrueba: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 6) {
+                HStack(alignment: .center) {
+                    IslaAnillo(estado: estado)
+                    Spacer()
+                    EtiquetaDescanso()
+                    Spacer()
+                    IslaCuenta(estado: estado)
+                }
+                IslaAbajo(estado: estado)
+            }
+            .padding(.horizontal, 18).padding(.vertical, 16)
+            .frame(width: 370)
+            .background(Color.black)
+            .clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous))
+            HStack {
+                AnilloLuna(estado: estado, luna: 7).frame(width: 20, height: 20)
+                Spacer()
+                CuentaCompacta(estado: estado)
+            }
+            .padding(.horizontal, 12).frame(width: 250, height: 36)
+            .background(Capsule().fill(Color.black))
+        }
+        .environment(\.enCaptura, true)
+        .environment(\.colorScheme, .dark)
+    }
+}
 
 @MainActor
 private func hojas() -> [(String, AnyView)] {
@@ -113,6 +151,7 @@ private func hojas() -> [(String, AnyView)] {
     let muchos = coach { $0.coach?.revisar = .init(total: 16, sesiones: 4, checkin: 1, videos: 11, semanalHechas: nil, semanalTotal: nil) }
     let nadie = coach { $0.coach?.escribir = [] }
     let deAtleta = atleta()
+    let completa = atleta { $0.semana = .init(dias: [.init(l: "L", e: "hecho"), .init(l: "M", e: "hecho"), .init(l: "X", e: "no"), .init(l: "J", e: "hecho"), .init(l: "V", e: "hecho"), .init(l: "S", e: "no"), .init(l: "D", e: "no")], hechas: 4, total: 4, racha: 1) }
 
     let ahora = Date()
     let descansoEstado = DescansoAtributos.ContentState(inicio: ahora.addingTimeInterval(-50), fin: ahora.addingTimeInterval(70), serie: "Serie 3 de 4", ejercicio: "Sentadilla", ahora: "80 kg × 6")
@@ -127,6 +166,8 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano · todo hecho", .systemMedium, HoyVista(e: todo)),
             c("mediano · textos largos", .systemMedium, HoyVista(e: largo)),
             c("grande", .systemLarge, HoyVista(e: atleta())),
+            c("grande · hecha", .systemLarge, HoyVista(e: hecha)),
+            c("grande · descanso", .systemLarge, HoyVista(e: descanso)),
         ]))),
         ("1-hoy-bloqueada", AnyView(Hoja(titulo: "Hoy · pantalla bloqueada", celdas: [
             c("rectangular", .accessoryRectangular, HoyVista(e: atleta())),
@@ -135,20 +176,21 @@ private func hojas() -> [(String, AnyView)] {
         ], conClaro: false))),
         ("2-lo-de-hoy", AnyView(Hoja(titulo: "Lo de hoy", celdas: [
             c("mediano", .systemMedium, LoDeHoyVista(e: atleta())),
-            c("todo hecho", .systemMedium, LoDeHoyVista(e: todo)),
+            c("todo hecho", .systemMedium, LoDeHoyVista(e: todo), tinte: LoDeHoyVista.tinte(todo)),
             c("textos largos", .systemMedium, LoDeHoyVista(e: largo)),
             c("sin datos", .systemMedium, LoDeHoyVista(e: vacio)),
         ]))),
         ("3-semana", AnyView(Hoja(titulo: "Tu semana", celdas: [
             c("mediano", .systemMedium, SemanaVista(e: atleta())),
+            c("semana completa", .systemMedium, SemanaVista(e: completa)),
             c("sin datos", .systemMedium, SemanaVista(e: vacio)),
             c("circular", .accessoryCircular, SemanaVista(e: atleta())),
             c("en línea", .accessoryInline, SemanaVista(e: atleta())),
         ]))),
         ("4-llegas", AnyView(Hoja(titulo: "Cómo llegas hoy", celdas: [
-            c("bien", .systemSmall, LlegasVista(e: atleta())),
-            c("medio", .systemSmall, LlegasVista(e: medio)),
-            c("bajo", .systemSmall, LlegasVista(e: bajo)),
+            c("bien", .systemSmall, LlegasVista(e: atleta()), tinte: LlegasVista.tinte(atleta())),
+            c("medio", .systemSmall, LlegasVista(e: medio), tinte: LlegasVista.tinte(medio)),
+            c("bajo", .systemSmall, LlegasVista(e: bajo), tinte: LlegasVista.tinte(bajo)),
             c("sin datos", .systemSmall, LlegasVista(e: vacio)),
         ]))),
         ("5-menu", AnyView(Hoja(titulo: "Menú de hoy", celdas: [
@@ -158,7 +200,10 @@ private func hojas() -> [(String, AnyView)] {
             c("sin datos", .systemMedium, MenuVista(e: vacio)),
         ]))),
         ("6-descanso", AnyView(Hoja(titulo: "Descanso en vivo", celdas: [
-            c("pantalla bloqueada", .systemMedium, DescansoBloqueada(estado: descansoEstado).frame(width: 370).background(Paleta.noche).clipShape(RoundedRectangle(cornerRadius: 24))),
+            c("pantalla bloqueada", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24))),
+        ], conClaro: false))),
+        ("6-descanso-isla", AnyView(Hoja(titulo: "Descanso · isla dinámica (ampliada y compacta)", celdas: [
+            c("isla", .systemExtraLarge, IslaPrueba(estado: descansoEstado)),
         ], conClaro: false))),
         ("7-revisar", AnyView(Hoja(titulo: "Por revisar", celdas: [
             c("pequeño", .systemSmall, PorRevisarVista(e: soloCoach)),
