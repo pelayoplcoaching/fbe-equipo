@@ -290,5 +290,19 @@ console.log('\n14 · Subir con la app de fondo');
   check(bs.includes("import { tareaEnFondo } from '../ui/fondo.js';") && !leer('web/src/ui/nativo.js').includes('tareaEnFondo') && bs.includes('const soltar = tareaEnFondo();') && bs.includes('finally { soltar(); }') && leer('nativa/ios/App/App/FbeAppPlugin.swift').includes('beginBackgroundTask(withName: "Subida")'), 'todas las subidas (fotos, vídeos, voz) lo piden');
 }
 
+console.log('\n15 · La política de privacidad (2026-12.54, aprobada el 11/12/2026)');
+{
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'La app de iPhone');
+  const sec = legal.PRIVACIDAD[i]?.[1] || '';
+  check(legal.VERSION_LEGAL === '2026-12.54' && legal.PRIVACIDAD[i - 1]?.[0] === 'Salud del iPhone, calendario y WhatsApp'
+    && sec.startsWith('En la app de iPhone, algunas cosas se hacen solo en tu móvil y no nos llegan: leer la etiqueta de un envase con la cámara,')
+    && sec.includes('(con Apple Intelligence, en el propio iPhone)') && sec.includes('(solo se ve mientras entrenas, no se guarda)')
+    && sec.endsWith('se apuntan en Salud como minutos de atención plena.'), '«La app de iPhone», el párrafo aprobado, detrás de «Salud del iPhone»');
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.54' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.53', '2026-12.54').length === 1,
+    'su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.53)');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

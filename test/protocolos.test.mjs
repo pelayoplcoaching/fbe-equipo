@@ -408,7 +408,7 @@ console.log('\nLa política de privacidad (2026-12.49, solo con la 115)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');
-  check(legal.VERSION_LEGAL === '2026-12.53' && legal.VERSION_LEGAL_SIN_120 === '2026-12.51' && legal.VERSION_LEGAL_SIN_119 === '2026-12.50' && legal.VERSION_LEGAL_SIN_117 === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.53', 'con la 117 (y la 119 y la 120), la 2026-12.53');
+  check(legal.VERSION_LEGAL === '2026-12.54' && legal.VERSION_LEGAL_SIN_120 === '2026-12.51' && legal.VERSION_LEGAL_SIN_119 === '2026-12.50' && legal.VERSION_LEGAL_SIN_117 === '2026-12.49' && legal.VERSION_LEGAL_SIN_115 === '2026-12.48' && await crearApi(b).versionLegal() === '2026-12.54', 'con la 117 (y la 119 y la 120), la 2026-12.54');
   const sin117 = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_117' ? Promise.reject(new Error('Could not find the function public.protocolos_117 in the schema cache')) : b.rpc(f, a)) });
   check(await sin117.versionLegal() === '2026-12.49', 'con la 115 pero sin la 117, la 2026-12.49');
   const sin = crearApi({ ...b, rpc: (f, a) => (f === 'protocolos_115' ? Promise.reject(new Error('Could not find the function public.protocolos_115 in the schema cache')) : b.rpc(f, a)) });
@@ -418,8 +418,8 @@ console.log('\nLa política de privacidad (2026-12.49, solo con la 115)');
   check(sec.startsWith('En «Protocolos» puedes activar, si quieres, hábitos con evidencia (como salir a la luz por la mañana).') && /la hora del recordatorio que elijas y qué días quieres que te llegue \(el aviso se puede apagar en Ajustes → Avisos\)/.test(sec) && /si lo pausas, desde y hasta qué día/.test(sec) && /una nota corta a un día marcado/.test(sec)
     && /Lo ves tú y tu coach, nadie más\./.test(sec) && /Al quitar uno se guarda sin recordatorio/.test(sec) && sec.endsWith('Va en «Descargar mis datos» y se borra con tu ficha.') && legal.PRIVACIDAD[i - 1][0] === 'Tus suplementos',
     '«Tus protocolos», el párrafo aprobado, detrás de «Tus suplementos»');
-  check(PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.49' && PN.NOVEDADES_PRIVACIDAD[4][1] === 'Tus protocolos' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260 && PN.novedadesDesde('2026-12.48', '2026-12.49').length === 1
-    && PN.NOVEDADES_PRIVACIDAD[3][3] === '2026-12.50' && PN.NOVEDADES_PRIVACIDAD[3][2].length <= 260 && PN.novedadesDesde('2026-12.49', '2026-12.50').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[5][3] === '2026-12.49' && PN.NOVEDADES_PRIVACIDAD[5][1] === 'Tus protocolos' && PN.NOVEDADES_PRIVACIDAD[5][2].length <= 260 && PN.novedadesDesde('2026-12.48', '2026-12.49').length === 1
+    && PN.NOVEDADES_PRIVACIDAD[4][3] === '2026-12.50' && PN.NOVEDADES_PRIVACIDAD[4][2].length <= 260 && PN.novedadesDesde('2026-12.49', '2026-12.50').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
 }
 
