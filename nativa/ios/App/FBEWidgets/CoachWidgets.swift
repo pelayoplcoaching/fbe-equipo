@@ -118,7 +118,21 @@ struct PorRevisarVista: View {
         .opacity(t.n > 0 ? 1 : 0.6)
     }
 
-    private func mediano(_ r: DatosWidgets.Revisar) -> some View {
+    @ViewBuilder private func mediano(_ r: DatosWidgets.Revisar) -> some View {
+        if r.total == 0 {
+            // Nada que revisar: el sello solo, en medio (sin las tres filas a cero)
+            VStack(alignment: .leading, spacing: 4) {
+                Cabecera(texto: "Por revisar", icono: Iconos.revisar)
+                Spacer(minLength: 0)
+                HStack { Spacer(); SelloHecho(tam: 30); Spacer() }
+                Spacer(minLength: 0)
+            }
+        } else {
+            medianoConCifras(r)
+        }
+    }
+
+    private func medianoConCifras(_ r: DatosWidgets.Revisar) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Cabecera(texto: "Por revisar", icono: Iconos.revisar)
@@ -136,7 +150,7 @@ struct PorRevisarVista: View {
                 }
             }
             // La columna de la cifra, estrecha: así caben «Vídeos de técnica» y su cifra a la derecha
-            .frame(width: r.total == 0 ? 132 : 104, alignment: .topLeading)
+            .frame(width: 104, alignment: .topLeading)
             .frame(maxHeight: .infinity, alignment: .topLeading)
             Rectangle().fill(Paleta.linea(esquema)).frame(width: 1)
             VStack(spacing: 8) {
