@@ -95,5 +95,22 @@ console.log('En la pantalla');
   check(/data-sumar-alimento=""/.test(hoja) && /Buscar un alimento/.test(hoja) && /inicio=\{producto === 'buscar' \? 'buscar' : 'inicio'\}/.test(hoja) && /Sumar un producto \(código de barras\)/.test(hoja), 'en «Apuntar la nutrición», «Buscar un alimento» junto al escáner');
 }
 
+// (11/12/2026) Las fotos de los básicos: una por alimento (140: los que se ven igual comparten foto, como las tres leches,
+// los yogures, los garbanzos cocidos y de bote o el atún al natural y en aceite), hechas en tres tandas (arte/prompts/alimentos-basicos-tanda-1..3.md)
+console.log('Las fotos');
+{
+  const FOTOS = JSON.parse(lee('web/src/datos/basicos-fotos.json')), LISTA = JSON.parse(lee('web/src/datos/imagenes-basicos.json'));
+  const codigos = new Set(L.map((f) => `${f[11] || 'usda'}:${f[0]}`));
+  check(Object.keys(FOTOS).length === L.length && Object.keys(FOTOS).every((c) => codigos.has(c)), `cada alimento de la lista tiene su foto asignada (${Object.keys(FOTOS).length}), por el código de su tabla`);
+  const ids = new Set(Object.values(FOTOS));
+  const malas = Object.entries(LISTA).filter(([id, x]) => !ids.has(id) || String(x.proporcion) !== '1,1' || Object.keys(x.archivos).join() !== '96,192,360' || !/^#[0-9a-f]{6}$/.test(x.color)
+    || Object.entries(x.archivos).some(([w, f]) => f !== `imagenes/basicos/${id}-${w}.${f.split('.')[1]}.webp` || !readFileSync(new URL(`../web/${f}`, import.meta.url)).length));
+  check(Object.keys(LISTA).length === ids.size && malas.length === 0, `están las ${ids.size} fotos, cuadradas, en tres tamaños, con su color y su archivo${malas.length ? `: ${malas.slice(0, 3).map((m) => m[0]).join(', ')}` : ''}`);
+  check(/'imagenes-basicos\.json'/.test(lee('scripts/build.mjs')), 'y sus archivos entran en lo que se publica');
+  const ui = lee('web/src/ui/atleta/Productos.jsx');
+  check(/anadirImagenes\(LISTA_BASICOS\)/.test(ui) && (ui.match(/<Imagen id=\{fotoDe\(/g) || []).length === 3 && !/imagenes-basicos|basicos-fotos/.test(lee('web/src/main.jsx') + lee('web/src/datos/lista-imagenes.js')),
+    'salen en la lista del buscador, en «Con tus palabras» y en la ficha, y viajan con el buscador (no al abrir la app)');
+}
+
 console.log(`\n${bien} correctas, ${mal} fallidas`);
 process.exit(mal ? 1 : 0);

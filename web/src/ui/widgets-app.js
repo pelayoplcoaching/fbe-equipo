@@ -22,7 +22,9 @@ let ultimoJson = null;
 // Cada pieza, de lo que deja su pantalla a lo que enseña su widget
 const CONVERTIR = {
   hoy: (L, e) => L.piezaHoy(e), semana: (L, e) => L.piezaSemana(e), s: (L, e) => L.piezaSuplementos(e), p: (L, e) => L.piezaProtocolos(e),
-  menu: (L, e) => L.piezaMenu(e), manana: (L, e) => L.piezaManana(e), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
+  // (lo de mañana: Hoy deja la fecha y la sesión que toca; la semana, su número y el bloque salen de sus piezas de hoy, sin
+  // la racha, que cambia según lo de hoy)
+  menu: (L, e) => L.piezaMenu(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
 async function mandar() {
@@ -33,7 +35,7 @@ async function mandar() {
   const listas = {};
   // (una pieza de otro día, de una app que se quedó abierta desde ayer, ya no vale)
   const hoy = fechaMadrid();
-  for (const [k, x] of Object.entries(piezas)) { try { listas[k] = x?.e == null || x.f !== hoy ? null : CONVERTIR[k]?.(L, x.e) ?? null; } catch { listas[k] = null; } }
+  for (const [k, x] of Object.entries(piezas)) { try { listas[k] = x?.e == null || x.f !== hoy ? null : CONVERTIR[k]?.(L, x.e, piezas) ?? null; } catch { listas[k] = null; } }
   const json = JSON.stringify(L.datosWidgets(listas, { fecha: fechaMadrid() }));
   // (el instante no cuenta para saber si ha cambiado algo)
   const sinHora = json.replace(/"t":"[^"]*",/, '');
@@ -61,9 +63,11 @@ export function ponerPieza(nombre, valor) {
 }
 
 export function olvidarWidgets() {
-  piezas = {}; quien = null; ultimoJson = null;
+  piezas = {}; quien = null; ultimoJson = null; conQue = null;
   if (temporizador) { clearTimeout(temporizador); temporizador = null; }
   Promise.resolve(W()?.borrar?.()).catch(() => {});
+  // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie
+  import('./app-extra.js').then((m) => m.borrarBuscador()).catch(() => {});
 }
 
 // Lo marcado en los widgets: [{ tipo, id, hecho, fecha, t }] (y la cola queda vacía)
@@ -77,7 +81,12 @@ export async function marcasDeWidgets() {
 // Apunta lo marcado en los widgets como si se hubiera tocado dentro (suplementos, protocolos y comidas del menú) y pide
 // a las pantallas que se pongan al día. Solo con conexión: sin ella, la cola se queda en el llavero para la próxima vez.
 let aplicando = null;
+// (mejoras nativas) «Hecho» o «Me lo he comido» en un aviso con la app abierta (datos/avisos-app.js): otra vez, con lo de
+// la última vez
+let conQue = null;
+export const aplicarMarcasOtraVez = () => conQue && aplicarMarcas(conQue);
 export function aplicarMarcas({ api, backend }) {
+  conQue = { api, backend };
   if (aplicando) return aplicando;
   aplicando = (async () => {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
@@ -177,7 +186,8 @@ export function oirDescanso() {
 // ---------------------------------------------------------------- tocar un widget
 // Los widgets abren la app con fbeequipo://<sitio> (el plugin App avisa con appUrlOpen, también si la app estaba cerrada):
 // cada sitio, a su pantalla
-const SITIOS = { sesion: '#hoy', empezar: '#hoy', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+// (fbeequipo://empezar: «Empieza mi sesión» de Siri y Atajos; #empezar lleva a Hoy y abre la sesión que toca, ui/atleta/AtletaApp.jsx)
+const SITIOS = { sesion: '#hoy', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
 // (mejoras nativas, 11/12/2026) también fbeequipo://ir/<pantalla> (el buscador del iPhone, Spotlight) y los enlaces de la
 // web que abren la app (https://atletas.fuerzabasadaenevidencia.com/…#pantalla, enlaces universales)
 const RUTA_SEGURA = /^#[a-z]+(?:\/[a-z0-9_-]{1,60}|\/[0-9a-f-]{36})?$/;
@@ -201,7 +211,5 @@ export function oirEnlaces() {
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
     const h = pantallaDeEnlace(d?.url);
     if (h && h !== location.hash) location.hash = h;
-    // (mejoras nativas) «Empieza mi sesión» (Siri, Atajos, el botón de acción): además, a la sesión que toca
-    if (/^fbeequipo:\/\/empezar\/?$/i.test(String(d?.url || '').trim())) { try { window.dispatchEvent(new CustomEvent('fbe-accion', { detail: 'sesion' })); } catch { /* */ } }
   })).catch(() => { oyendoEnlaces = false; });
 }

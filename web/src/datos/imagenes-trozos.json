@@ -3077,5 +3077,27 @@
       "1080": "imagenes/protocolos/protocolo-meta-libreta-1080.5e86c00b.webp"
     },
     "color": "#603c6d"
+  },
+  "descanso-concentracion": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/avisos/descanso-concentracion-240.f922dc61.webp",
+      "360": "imagenes/avisos/descanso-concentracion-360.db83070e.webp"
+    },
+    "color": "#3a2e5b"
+  },
+  "salud-pulso-sesion": {
+    "proporcion": [
+      3,
+      1
+    ],
+    "archivos": {
+      "720": "imagenes/avisos/salud-pulso-sesion-720.50418360.webp",
+      "1080": "imagenes/avisos/salud-pulso-sesion-1080.844bf284.webp"
+    },
+    "color": "#423371"
   }
 }

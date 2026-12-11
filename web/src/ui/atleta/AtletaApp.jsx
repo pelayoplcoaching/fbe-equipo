@@ -160,15 +160,12 @@ export function AtletaApp() {
     guardar: (k, v) => localStorage.setItem(k, v), leer: (k) => localStorage.getItem(k) }));
   const TABS = propio ? PESTANAS_PROPIO.filter(([t]) => (t !== 'protocolos' || conProtocolos) && (t !== 'aprende' || !!hayAprende.datos)) : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
   const tabsRef = useRef(TABS);
-  // (mejoras nativas, 11/12/2026) en la app de iPhone: sus pantallas y los protocolos, en el buscador del iPhone (Spotlight)
+  // (mejoras nativas, 11/12/2026) en la app de iPhone: sus pantallas y los protocolos en el buscador del iPhone (Spotlight),
+  // y la foto y el nombre del coach para los avisos de sus mensajes (ui/app-extra.js)
   const claveTabs = TABS.map(([t]) => t).join(',');
   useEffect(() => {
-    if (!esApp() || propio) return;
-    Promise.all([import('../app-extra.js'), conProtocolos ? import('../../logica/protocolos.js') : null]).then(([m, P]) => {
-      m.marcarPrimeraVez();
-      m.indexarBuscador({ pestanas: TABS.filter(([t]) => t !== 'perfil'), protocolos: P?.PROTOCOLOS || [] });
-    }).catch(() => {});
-  }, [claveTabs, conProtocolos, propio]);
+    if (esApp() && !propio) import('../app-extra.js').then((m) => m.alEntrar({ api, id: atleta?.id, pestanas: TABS.filter(([t]) => t !== 'perfil'), protocolos: conProtocolos })).catch(() => {});
+  }, [claveTabs, conProtocolos, propio, atleta?.id]);
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');
   const vuelta = useRef({ y: 0 });
@@ -254,19 +251,8 @@ export function AtletaApp() {
   }, []);
   // v0.48: el acceso directo «Empezar la sesión de hoy» (?accion=sesion): en cuanto está el programa, a la sesión que toca
   const accion = useRef(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('accion') : null);
-  // (mejoras nativas) los mensajes del coach llegan con su foto y su nombre (la extensión de avisos del iPhone)
-  useEffect(() => {
-    if (!esApp() || propio) return;
-    Promise.all([api.fotoCoach?.().catch(() => null), api.nombreCoach?.().catch(() => null)])
-      .then(([foto, nombre]) => import('../widgets-app.js').then((m) => m.guardarRemitente({ foto, nombre }))).catch(() => {});
-  }, [atleta?.id]);
-  // (mejoras nativas) lo mismo desde la app de iPhone: «Empieza mi sesión» (Siri, Atajos) y «Empezar» en el aviso de la sesión
+  // (mejoras nativas) lo mismo desde la app de iPhone, con #empezar: «Empieza mi sesión» (Siri, Atajos) y «Empezar» en el aviso
   const [pideSesion, setPideSesion] = useState(0);
-  useEffect(() => {
-    const al = (e) => { if (e?.detail === 'sesion') { accion.current = 'sesion'; setPideSesion((n) => n + 1); } };
-    window.addEventListener('fbe-accion', al);
-    return () => window.removeEventListener('fbe-accion', al);
-  }, []);
   useEffect(() => {
     if (accion.current !== 'sesion' || !programa.datos) return;
     accion.current = null;
@@ -304,6 +290,7 @@ export function AtletaApp() {
     // (con una sesión abierta no se sale de ella: la pestaña queda elegida para cuando la cierre)
     const ir = () => {
       const h = location.hash.slice(1);
+      if (h === 'empezar') { accion.current = 'sesion'; setPideSesion((n) => n + 1); setTab('hoy'); ponerRuta('#hoy'); return; }
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }

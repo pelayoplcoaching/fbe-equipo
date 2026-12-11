@@ -44,7 +44,7 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
   plan_fecha_clave: 'atleta_id' };
 import { createClient } from '@supabase/supabase-js';
 import { Upload } from 'tus-js-client';
-import { tareaEnFondo } from '../ui/nativo.js';
+import { tareaEnFondo } from '../ui/fondo.js';
 
 const MENSAJES = {
   '42501': 'No tienes permiso para hacer eso.',
@@ -590,7 +590,7 @@ export function crearBackendSupabase({ url, anonKey }) {
       // cobertura falla o el móvil suspende la app, se reintenta solo y sigue por el trozo en que iba (antes, una
       // sola petición que el iPhone cortaba con «timed out» y había que empezar de cero). alProgreso(0…1).
       // bucket: «archivos» (de siempre) o «comunidad» (v0.43, las fotos del muro: pequeñas, de una vez)
-      // (mejoras nativas) en la app de iPhone, con un rato más de fondo si se bloquea el móvil mientras sube (ui/nativo.js)
+      // (mejoras nativas) en la app de iPhone, con un rato más de fondo si se bloquea el móvil mientras sube (ui/fondo.js)
       async subir(...a) {
         const soltar = tareaEnFondo();
         try { return await this.subirAhora(...a); } finally { soltar(); }

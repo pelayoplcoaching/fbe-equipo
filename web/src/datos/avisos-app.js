@@ -104,13 +104,10 @@ export function escucharAvisos() {
       // comido» ya los ha apuntado el iPhone (como los widgets): aquí solo se pasan a la base; «Responder» lo manda el
       // chat al abrirse (ui/respuesta-aviso.js); «Empezar», a la sesión que toca
       const accion = a?.actionId;
-      if (accion === 'fbe-hecho' || accion === 'fbe-comido') { window.dispatchEvent(new Event('fbe-marcas-widgets')); return; }
+      if (accion === 'fbe-hecho' || accion === 'fbe-comido') { if (document.visibilityState === 'visible') import('../ui/widgets-app.js').then((m) => m.aplicarMarcasOtraVez()).catch(() => {}); return; }
       if (accion === 'fbe-responder') import('../ui/respuesta-aviso.js').then((m) => m.ponerRespuesta(a?.inputValue, h)).catch(() => {});
-      if (accion === 'fbe-empezar') {
-        if (location.hash !== '#hoy') location.hash = '#hoy';
-        window.dispatchEvent(new CustomEvent('fbe-accion', { detail: 'sesion' }));
-        return;
-      }
+      // (#empezar: a Hoy y a la sesión que toca, ui/atleta/AtletaApp.jsx)
+      if (accion === 'fbe-empezar') { location.hash = '#empezar'; return; }
       if (PANTALLA(h) && h !== location.hash) location.hash = h;
       else window.dispatchEvent(new Event('fbe-notificacion'));
     });

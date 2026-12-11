@@ -161,3 +161,7 @@ div:has(> .entrada-mini-casa:not(#n)) { grid-template-columns: 30px minmax(0, 1f
 .rce-filtros:not(#n)::-webkit-scrollbar { display: none; }
 .rce-filtros:not(#n) > div { flex: none; overflow: visible; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; animation: none; }
 .rce-filtros:not(#n) > div + div { padding-left: var(--esp-10); border-left: var(--filo-fino) solid var(--linea); }
+/* (11/12/2026) La foto de cada alimento basico: en la lista, pequena a la izquierda; en la ficha, en el sitio de la del producto */
+.producto-mini { width: 44px; height: 44px; flex: none; border-radius: var(--r-s); object-fit: cover; background: var(--color-imagen, var(--hoja-2)); }
+.producto-fila-txt { flex: 1; min-width: 0; }
+.producto-foto.producto-foto-ilu { object-fit: cover; background: var(--color-imagen, var(--hoja-2)); }

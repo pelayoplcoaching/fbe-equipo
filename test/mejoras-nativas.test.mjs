@@ -45,7 +45,7 @@ console.log('\n2 · El buscador del iPhone (Spotlight)');
   check(await X.indexarBuscador({ pestanas: [['hoy', 'Hoy'], ['comidas', 'Comidas']] }, T0 + 7200000) === 2, 'si cambian las pantallas, se vuelve a indexar');
   await X.borrarBuscador();
   check(llamadas.includes('borrar') && mem.get('fbe-indice') === undefined, 'al cerrar sesión se borra');
-  check(leer('web/src/ui/App.jsx').includes('borrarBuscador()') && leer('web/src/ui/atleta/AtletaApp.jsx').includes('indexarBuscador('), 'la app indexa al entrar y borra al salir');
+  check(leer('web/src/ui/widgets-app.js').includes("import('./app-extra.js').then((m) => m.borrarBuscador())") && leer('web/src/ui/App.jsx').includes('olvidarWidgetsApp();') && leer('web/src/ui/atleta/AtletaApp.jsx').includes("import('../app-extra.js').then((m) => m.alEntrar({ api, id: atleta?.id,") && leer('web/src/ui/app-extra.js').includes('indexarBuscador({ pestanas, protocolos: P?.PROTOCOLOS || [] })'), 'la app indexa al entrar (desde su trozo, no en el arranque) y borra al salir');
   const sw = leer('nativa/ios/App/App/FbeAppPlugin.swift');
   check(sw.includes('CSSearchableIndex') && sw.includes('fbeequipo://ir/') && sw.includes('requestReview'), 'el plugin nativo indexa, abre cada resultado en su pantalla y pide la valoración');
   const sc = leer('nativa/ios/App/App/SceneDelegate.swift');
@@ -145,8 +145,8 @@ console.log('\n7 · Los botones de los avisos');
   check(R.ponerRespuesta('Tarde', '#mensajes', 0) && R.tomarRespuesta({ yo: 'atleta' }, 11 * 60000) === null && !R.ponerRespuesta('   ', '#mensajes') && !R.ponerRespuesta('x', '#hoy'), 'pasados diez minutos, nada; vacía o fuera del chat, nada');
   const av = leer('web/src/datos/avisos-app.js'), chat = leer('web/src/ui/Chat.jsx');
   check(av.includes("accion === 'fbe-responder'") && chat.includes('tomarRespuesta({ atletaId, yo })') && chat.includes('salida.encolar({ atletaId, autor: yo, texto: t'), 'sale por la bandeja de salida del chat (con o sin cobertura)');
-  check(av.includes("accion === 'fbe-hecho' || accion === 'fbe-comido'") && leer('web/src/ui/nativo.js').includes("addEventListener('fbe-marcas-widgets', recoger)"), 'con la app abierta, lo marcado desde el aviso se apunta al momento');
-  check(av.includes("accion === 'fbe-empezar'") && leer('web/src/ui/atleta/AtletaApp.jsx').includes("e?.detail === 'sesion'") && pantallaDeEnlace('fbeequipo://empezar') === '#hoy' && leer('nativa/ios/App/App/Atajos.swift').includes('fbeequipo://empezar'), '«Empezar» y «Empieza mi sesión» abren la sesión que toca');
+  check(av.includes("accion === 'fbe-hecho' || accion === 'fbe-comido'") && av.includes("import('../ui/widgets-app.js').then((m) => m.aplicarMarcasOtraVez())") && leer('web/src/ui/widgets-app.js').includes('export const aplicarMarcasOtraVez = () => conQue && aplicarMarcas(conQue);'), 'con la app abierta, lo marcado desde el aviso se apunta al momento');
+  check(av.includes("if (accion === 'fbe-empezar') { location.hash = '#empezar'; return; }") && leer('web/src/ui/atleta/AtletaApp.jsx').includes("if (h === 'empezar') { accion.current = 'sesion'; setPideSesion((n) => n + 1); setTab('hoy'); ponerRuta('#hoy'); return; }") && pantallaDeEnlace('fbeequipo://empezar') === '#empezar' && leer('nativa/ios/App/App/Atajos.swift').includes('fbeequipo://empezar'), '«Empezar» y «Empieza mi sesión» abren la sesión que toca');
 }
 
 console.log('\n8 · El final del descanso como una alarma (iOS 26)');
@@ -241,10 +241,28 @@ console.log('\n12 · Los widgets al día sin abrir la app (pasada la medianoche)
   const p = W.piezaProtocolos([{ p: { id: 'luz', titulo: 'Luz' }, st: {}, hecho: true }, { p: { id: 'sem', titulo: 'Dos veces' }, st: {}, hecho: false, listo: true }]);
   const d = W.datosWidgets({ s, p, manana: m }, { fecha: '2026-12-11' });
   check(d.manana.falta.length === 3 && !d.manana.falta[0].hecho && !d.manana.falta[1].hecho && d.manana.falta[2].hecho, 'lo de hoy, mañana sin marcar (lo ya cumplido de la semana, como está)');
+  // De punta a punta: Hoy deja la sesión de hoy, la semana y lo de mañana (solo la fecha y la sesión); a los widgets llega lo
+  // de mañana con la semana, su número y el bloque, sin la racha
+  {
+    const enviados = [];
+    plugins.FbeWidgets = { guardar: async ({ json }) => { enviados.push(JSON.parse(json)); } };
+    const WA = await import('../web/src/ui/widgets-app.js');
+    const { fechaMadrid, sumarDias: mas } = await import('../web/src/logica/fechas.js');
+    const hoyF = fechaMadrid(), mananaF = mas(hoyF, 1);
+    WA.ponerPieza('hoy', { hoy: hoyF, tipo: 'entreno', nombre: 'Torso A', semanaN: 3, bloque: 'Fuerza base' });
+    WA.ponerPieza('semana', { hoy: hoyF, diasHechos: [], diasPrevistos: [hoyF, mananaF], hechas: 1, total: 4, racha: 5 });
+    WA.ponerPieza('manana', { fecha: mananaF, tipo: 'entreno', nombre: 'Torso B' });
+    WA.widgetsDe('u-prueba');
+    await new Promise((r) => setTimeout(r, 1800));
+    const mm = enviados.at(-1)?.manana;
+    check(mm?.fecha === mananaF && mm.hoy?.titulo === 'Torso B' && /Fuerza base/.test(JSON.stringify(mm.hoy)) && mm.semana?.dias?.some((d) => d.e === 'hoy') && !/"racha":5/.test(JSON.stringify(mm)),
+      `lo de mañana llega con la semana y el bloque de las piezas de hoy, sin la racha${mm ? '' : ' (no llegó nada)'}`);
+    WA.olvidarWidgets(); delete plugins.FbeWidgets;
+  }
   const sw = leer('nativa/ios/App/Compartido/WidgetsDatos.swift'), pv = leer('nativa/ios/App/FBEWidgets/Proveedor.swift'), hoy = leer('web/src/ui/atleta/Hoy.jsx');
   check(sw.includes('func alDia(_ hoy: String) -> DatosWidgets') && sw.includes('.alDia(hoy)') && pv.includes('AlmacenWidgets.datos(FechaMadrid.dia(medianoche.addingTimeInterval(1)))'), 'a medianoche el widget pasa a lo de mañana (y lo marcado desde el widget, también)');
   check(sw.includes('d.menu = nil') && sw.includes('d.llegas = nil'), 'sin el menú ni «Cómo llegas» (dependen del día)');
-  check(hoy.includes("usePiezaWidget('manana'") && hoy.includes('!dias &&') && hoy.includes('racha: null'), 'solo si mañana sigue en esta semana del plan; sin la racha');
+  check(hoy.includes("usePiezaWidget('manana'") && hoy.includes('!dias &&') && leer('web/src/ui/widgets-app.js').includes('semana: P.semana?.e ? { ...P.semana.e, racha: null } : null'), 'solo si mañana sigue en esta semana del plan; con la semana de su pieza de hoy, sin la racha');
 }
 
 console.log('\n13 · Los mensajes del coach, con su foto en el aviso');
@@ -255,7 +273,7 @@ console.log('\n13 · Los mensajes del coach, con su foto en el aviso');
   check(ns.includes('UNNotificationServiceExtension') && ns.includes('serviceExtensionTimeWillExpire') && ns.includes('AlmacenWidgets.remitente()'), 'la extensión pone la foto que dejó la app (y si tarda, sale como llegó)');
   check(info.includes('com.apple.usernotifications.service') && info.includes('<key>FBEComunicacion</key>\n\t<false/>') && ns.includes('INSendMessageIntent'), 'como en las apps de mensajes cuando se active «Avisos de comunicación»; hasta entonces, la foto pequeña a la derecha');
   check(pbx.includes('FBEAvisos.appex in Embed Foundation Extensions') && pbx.includes('PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.avisos;') && leer('.github/workflows/ios-testflight.yml').includes('com.fuerzabasadaenevidencia.equipo.avisos'), 'va dentro de la app, con su identificador y su perfil');
-  check(leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('borrar(cuentaRemitente)') && leer('web/src/ui/atleta/AtletaApp.jsx').includes('m.guardarRemitente({ foto, nombre })'), 'la app la deja al abrirse y se borra al cerrar sesión');
+  check(leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('borrar(cuentaRemitente)') && leer('web/src/ui/app-extra.js').includes(".guardarRemitente({ foto, nombre })"), 'la app la deja al abrirse y se borra al cerrar sesión');
 }
 
 console.log('\n14 · Subir con la app de fondo');
@@ -263,13 +281,13 @@ console.log('\n14 · Subir con la app de fondo');
   const llam = [];
   plugins.FbeApp.fondoEmpezar = async () => { llam.push('empieza'); return { id: 7 }; };
   plugins.FbeApp.fondoTerminar = async ({ id }) => { llam.push(`termina ${id}`); };
-  const { tareaEnFondo } = await import('../web/src/ui/nativo.js');
+  const { tareaEnFondo } = await import('../web/src/ui/fondo.js');
   const soltar = tareaEnFondo();
   soltar();
   await new Promise((r) => setTimeout(r, 10));
   check(llam.join() === 'empieza,termina 7', 'pide un rato más a iOS y lo suelta al acabar');
   const bs = leer('web/src/datos/backend-supabase.js');
-  check(bs.includes('const soltar = tareaEnFondo();') && bs.includes('finally { soltar(); }') && leer('nativa/ios/App/App/FbeAppPlugin.swift').includes('beginBackgroundTask(withName: "Subida")'), 'todas las subidas (fotos, vídeos, voz) lo piden');
+  check(bs.includes("import { tareaEnFondo } from '../ui/fondo.js';") && !leer('web/src/ui/nativo.js').includes('tareaEnFondo') && bs.includes('const soltar = tareaEnFondo();') && bs.includes('finally { soltar(); }') && leer('nativa/ios/App/App/FbeAppPlugin.swift').includes('beginBackgroundTask(withName: "Subida")'), 'todas las subidas (fotos, vídeos, voz) lo piden');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

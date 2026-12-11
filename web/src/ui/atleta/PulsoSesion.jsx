@@ -3,6 +3,7 @@
 // las pulsaciones. No se guarda en ningún sitio: solo se ve mientras entrenas. La última banda se vuelve a conectar sola.
 import { useEffect, useState } from 'preact/hooks';
 import { Hoja, Icono } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { esApp, pluginNativo } from '../nativo.js';
 
 const Corazon = ({ late }) => (
@@ -51,6 +52,7 @@ export function PulsoSesion() {
       {abierta && (
         <Hoja titulo="Tu pulso en la sesión" alCerrar={() => setAbierta(false)} medio>
           <div class="pila-s">
+            <Imagen id="salud-pulso-sesion" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
             {bpm ? <p class="pulso-grande"><Corazon late /><span class="num">{bpm}</span> <span class="peq secundario">pulsaciones por minuto{banda ? ` · ${banda}` : ''}</span></p>
               : <p class="peq secundario">Ponte la banda de pecho (o enciende tu pulsómetro Bluetooth) y búscala. Solo se ve mientras entrenas: no se guarda.</p>}
             {estado && TEXTO_ESTADO[estado] && <p class="peq secundario" role="status">{TEXTO_ESTADO[estado]}</p>}

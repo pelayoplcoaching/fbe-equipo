@@ -1,0 +1,1682 @@
+{
+  "basico-aceite-oliva": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-aceite-oliva-96.83be853e.webp",
+      "192": "imagenes/basicos/basico-aceite-oliva-192.8691108e.webp",
+      "360": "imagenes/basicos/basico-aceite-oliva-360.d612d88e.webp"
+    },
+    "color": "#423e37"
+  },
+  "basico-aceitunas-negras": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-aceitunas-negras-96.0f869fc0.webp",
+      "192": "imagenes/basicos/basico-aceitunas-negras-192.d1b1359d.webp",
+      "360": "imagenes/basicos/basico-aceitunas-negras-360.56f14c4a.webp"
+    },
+    "color": "#3a3839"
+  },
+  "basico-aguacate": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-aguacate-96.264142de.webp",
+      "192": "imagenes/basicos/basico-aguacate-192.230a00af.webp",
+      "360": "imagenes/basicos/basico-aguacate-360.2983fcf3.webp"
+    },
+    "color": "#454035"
+  },
+  "basico-almendras": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-almendras-96.40cce988.webp",
+      "192": "imagenes/basicos/basico-almendras-192.df9a66db.webp",
+      "360": "imagenes/basicos/basico-almendras-360.dd1b5215.webp"
+    },
+    "color": "#3d3634"
+  },
+  "basico-alubias-blancas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-alubias-blancas-96.79343d15.webp",
+      "192": "imagenes/basicos/basico-alubias-blancas-192.ab6da5d4.webp",
+      "360": "imagenes/basicos/basico-alubias-blancas-360.de2295a9.webp"
+    },
+    "color": "#4d453f"
+  },
+  "basico-alubias-negras": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-alubias-negras-96.19ac4f5f.webp",
+      "192": "imagenes/basicos/basico-alubias-negras-192.f828d251.webp",
+      "360": "imagenes/basicos/basico-alubias-negras-360.6f804376.webp"
+    },
+    "color": "#393435"
+  },
+  "basico-alubias-rojas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-alubias-rojas-96.ec6e0699.webp",
+      "192": "imagenes/basicos/basico-alubias-rojas-192.fdab2ba7.webp",
+      "360": "imagenes/basicos/basico-alubias-rojas-360.5cbe1ddb.webp"
+    },
+    "color": "#423a3c"
+  },
+  "basico-anacardos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-anacardos-96.6308e9d1.webp",
+      "192": "imagenes/basicos/basico-anacardos-192.2be15c97.webp",
+      "360": "imagenes/basicos/basico-anacardos-360.501e4aac.webp"
+    },
+    "color": "#453e38"
+  },
+  "basico-arandanos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-arandanos-96.e91bdbf2.webp",
+      "192": "imagenes/basicos/basico-arandanos-192.31464102.webp",
+      "360": "imagenes/basicos/basico-arandanos-360.a307c469.webp"
+    },
+    "color": "#3a383a"
+  },
+  "basico-arroz-blanco-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-arroz-blanco-cocido-96.549d5447.webp",
+      "192": "imagenes/basicos/basico-arroz-blanco-cocido-192.3584f895.webp",
+      "360": "imagenes/basicos/basico-arroz-blanco-cocido-360.98420d8a.webp"
+    },
+    "color": "#3f3d39"
+  },
+  "basico-arroz-blanco-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-arroz-blanco-crudo-96.b8b07a0d.webp",
+      "192": "imagenes/basicos/basico-arroz-blanco-crudo-192.1dfc6623.webp",
+      "360": "imagenes/basicos/basico-arroz-blanco-crudo-360.1f742cfb.webp"
+    },
+    "color": "#3a3836"
+  },
+  "basico-arroz-integral-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-arroz-integral-cocido-96.3f8ef914.webp",
+      "192": "imagenes/basicos/basico-arroz-integral-cocido-192.b7dedb9b.webp",
+      "360": "imagenes/basicos/basico-arroz-integral-cocido-360.fa1521c3.webp"
+    },
+    "color": "#423a34"
+  },
+  "basico-arroz-integral-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-arroz-integral-crudo-96.f4100eb4.webp",
+      "192": "imagenes/basicos/basico-arroz-integral-crudo-192.4bd64e0a.webp",
+      "360": "imagenes/basicos/basico-arroz-integral-crudo-360.2fc7effb.webp"
+    },
+    "color": "#3e3834"
+  },
+  "basico-atun-fresco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-atun-fresco-96.75e9f040.webp",
+      "192": "imagenes/basicos/basico-atun-fresco-192.6bab0b45.webp",
+      "360": "imagenes/basicos/basico-atun-fresco-360.f57f31db.webp"
+    },
+    "color": "#423233"
+  },
+  "basico-atun-lata": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-atun-lata-96.9a44ca67.webp",
+      "192": "imagenes/basicos/basico-atun-lata-192.668a9513.webp",
+      "360": "imagenes/basicos/basico-atun-lata-360.0703f839.webp"
+    },
+    "color": "#3e3734"
+  },
+  "basico-avellanas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-avellanas-96.925f30c5.webp",
+      "192": "imagenes/basicos/basico-avellanas-192.efcf6ec9.webp",
+      "360": "imagenes/basicos/basico-avellanas-360.a14e1c50.webp"
+    },
+    "color": "#433c3a"
+  },
+  "basico-azucar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-azucar-96.f58fa3e3.webp",
+      "192": "imagenes/basicos/basico-azucar-192.cd6aaf05.webp",
+      "360": "imagenes/basicos/basico-azucar-360.ea6c23ca.webp"
+    },
+    "color": "#454242"
+  },
+  "basico-bacalao-cocinado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-bacalao-cocinado-96.b0c0932f.webp",
+      "192": "imagenes/basicos/basico-bacalao-cocinado-192.142acfa6.webp",
+      "360": "imagenes/basicos/basico-bacalao-cocinado-360.9e90422a.webp"
+    },
+    "color": "#413b37"
+  },
+  "basico-bacalao-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-bacalao-crudo-96.ed4018b5.webp",
+      "192": "imagenes/basicos/basico-bacalao-crudo-192.1d1f481f.webp",
+      "360": "imagenes/basicos/basico-bacalao-crudo-360.32c85b92.webp"
+    },
+    "color": "#443e3b"
+  },
+  "basico-bebida-soja": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-bebida-soja-96.7b8ccdd3.webp",
+      "192": "imagenes/basicos/basico-bebida-soja-192.340f1209.webp",
+      "360": "imagenes/basicos/basico-bebida-soja-360.c3f51364.webp"
+    },
+    "color": "#504a47"
+  },
+  "basico-beicon": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-beicon-96.d7ecba27.webp",
+      "192": "imagenes/basicos/basico-beicon-192.d90019fc.webp",
+      "360": "imagenes/basicos/basico-beicon-360.331431aa.webp"
+    },
+    "color": "#483834"
+  },
+  "basico-berenjena": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-berenjena-96.0464b41e.webp",
+      "192": "imagenes/basicos/basico-berenjena-192.fdfa9a76.webp",
+      "360": "imagenes/basicos/basico-berenjena-360.f7d2433b.webp"
+    },
+    "color": "#403c39"
+  },
+  "basico-boniato-asado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-boniato-asado-96.06ea9755.webp",
+      "192": "imagenes/basicos/basico-boniato-asado-192.3220fab6.webp",
+      "360": "imagenes/basicos/basico-boniato-asado-360.58d6cbc5.webp"
+    },
+    "color": "#473931"
+  },
+  "basico-boniato-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-boniato-cocido-96.8d1c2cdf.webp",
+      "192": "imagenes/basicos/basico-boniato-cocido-192.7df2d39e.webp",
+      "360": "imagenes/basicos/basico-boniato-cocido-360.cd2856d9.webp"
+    },
+    "color": "#4d3b30"
+  },
+  "basico-brocoli-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-brocoli-cocido-96.804c950e.webp",
+      "192": "imagenes/basicos/basico-brocoli-cocido-192.42c7e4e0.webp",
+      "360": "imagenes/basicos/basico-brocoli-cocido-360.6f5bec89.webp"
+    },
+    "color": "#3d4130"
+  },
+  "basico-brocoli-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-brocoli-crudo-96.dcb86489.webp",
+      "192": "imagenes/basicos/basico-brocoli-crudo-192.9870fc93.webp",
+      "360": "imagenes/basicos/basico-brocoli-crudo-360.f997de45.webp"
+    },
+    "color": "#3b3e34"
+  },
+  "basico-caballa": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-caballa-96.87aee8a0.webp",
+      "192": "imagenes/basicos/basico-caballa-192.2343485f.webp",
+      "360": "imagenes/basicos/basico-caballa-360.09c69d53.webp"
+    },
+    "color": "#3e3b3a"
+  },
+  "basico-cacahuetes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cacahuetes-96.a9c03fe4.webp",
+      "192": "imagenes/basicos/basico-cacahuetes-192.1cc1be12.webp",
+      "360": "imagenes/basicos/basico-cacahuetes-360.13de1ace.webp"
+    },
+    "color": "#463a31"
+  },
+  "basico-cacao-polvo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cacao-polvo-96.58f00e58.webp",
+      "192": "imagenes/basicos/basico-cacao-polvo-192.c430ee5e.webp",
+      "360": "imagenes/basicos/basico-cacao-polvo-360.626e3993.webp"
+    },
+    "color": "#413838"
+  },
+  "basico-calabacin": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-calabacin-96.314f7eeb.webp",
+      "192": "imagenes/basicos/basico-calabacin-192.0526e232.webp",
+      "360": "imagenes/basicos/basico-calabacin-360.15f2e83a.webp"
+    },
+    "color": "#3d3c36"
+  },
+  "basico-calabaza": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-calabaza-96.3dffc48b.webp",
+      "192": "imagenes/basicos/basico-calabaza-192.3e80934e.webp",
+      "360": "imagenes/basicos/basico-calabaza-360.e6f84c0f.webp"
+    },
+    "color": "#463a30"
+  },
+  "basico-calamar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-calamar-96.82f00012.webp",
+      "192": "imagenes/basicos/basico-calamar-192.3410c73f.webp",
+      "360": "imagenes/basicos/basico-calamar-360.7e389a79.webp"
+    },
+    "color": "#494340"
+  },
+  "basico-cebolla": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cebolla-96.8da50c5b.webp",
+      "192": "imagenes/basicos/basico-cebolla-192.4da88869.webp",
+      "360": "imagenes/basicos/basico-cebolla-360.82bd7df8.webp"
+    },
+    "color": "#4a423d"
+  },
+  "basico-cerdo-lomo-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cerdo-lomo-crudo-96.868b6784.webp",
+      "192": "imagenes/basicos/basico-cerdo-lomo-crudo-192.fd66e10c.webp",
+      "360": "imagenes/basicos/basico-cerdo-lomo-crudo-360.fcd6cb5e.webp"
+    },
+    "color": "#4a3e3d"
+  },
+  "basico-cerdo-solomillo-asado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cerdo-solomillo-asado-96.198fed2b.webp",
+      "192": "imagenes/basicos/basico-cerdo-solomillo-asado-192.e9500cd7.webp",
+      "360": "imagenes/basicos/basico-cerdo-solomillo-asado-360.ebb3c50e.webp"
+    },
+    "color": "#433a37"
+  },
+  "basico-cerdo-solomillo-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cerdo-solomillo-crudo-96.5bc0536a.webp",
+      "192": "imagenes/basicos/basico-cerdo-solomillo-crudo-192.75add494.webp",
+      "360": "imagenes/basicos/basico-cerdo-solomillo-crudo-360.9d6fa60c.webp"
+    },
+    "color": "#3f3938"
+  },
+  "basico-cerveza": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cerveza-96.42a32d21.webp",
+      "192": "imagenes/basicos/basico-cerveza-192.85439ce4.webp",
+      "360": "imagenes/basicos/basico-cerveza-360.7f458d1e.webp"
+    },
+    "color": "#4b423a"
+  },
+  "basico-champinones": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-champinones-96.6222cbbb.webp",
+      "192": "imagenes/basicos/basico-champinones-192.a24c5671.webp",
+      "360": "imagenes/basicos/basico-champinones-360.c94f3c72.webp"
+    },
+    "color": "#484441"
+  },
+  "basico-chia": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-chia-96.b5550f18.webp",
+      "192": "imagenes/basicos/basico-chia-192.22afd9e3.webp",
+      "360": "imagenes/basicos/basico-chia-360.4d0e0412.webp"
+    },
+    "color": "#3e3b3b"
+  },
+  "basico-chocolate-negro": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-chocolate-negro-96.74c83154.webp",
+      "192": "imagenes/basicos/basico-chocolate-negro-192.a86d43a1.webp",
+      "360": "imagenes/basicos/basico-chocolate-negro-360.acd5801f.webp"
+    },
+    "color": "#3a3636"
+  },
+  "basico-clara": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-clara-96.500d1bb2.webp",
+      "192": "imagenes/basicos/basico-clara-192.779dc051.webp",
+      "360": "imagenes/basicos/basico-clara-360.7a94369b.webp"
+    },
+    "color": "#3f3c3a"
+  },
+  "basico-coliflor": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-coliflor-96.c96bdde3.webp",
+      "192": "imagenes/basicos/basico-coliflor-192.0334b2fd.webp",
+      "360": "imagenes/basicos/basico-coliflor-360.ad7b8d1f.webp"
+    },
+    "color": "#4f4a40"
+  },
+  "basico-copos-avena": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-copos-avena-96.fc3913c1.webp",
+      "192": "imagenes/basicos/basico-copos-avena-192.41cda714.webp",
+      "360": "imagenes/basicos/basico-copos-avena-360.02cc7227.webp"
+    },
+    "color": "#47413e"
+  },
+  "basico-cordero-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cordero-crudo-96.040ea22a.webp",
+      "192": "imagenes/basicos/basico-cordero-crudo-192.2c70a149.webp",
+      "360": "imagenes/basicos/basico-cordero-crudo-360.9b5ee905.webp"
+    },
+    "color": "#403738"
+  },
+  "basico-crema-almendras": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-crema-almendras-96.69f88a54.webp",
+      "192": "imagenes/basicos/basico-crema-almendras-192.376c1a6b.webp",
+      "360": "imagenes/basicos/basico-crema-almendras-360.675b2b2c.webp"
+    },
+    "color": "#4f443e"
+  },
+  "basico-crema-cacahuete": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-crema-cacahuete-96.b8922aa6.webp",
+      "192": "imagenes/basicos/basico-crema-cacahuete-192.9929bc8f.webp",
+      "360": "imagenes/basicos/basico-crema-cacahuete-360.30a2a620.webp"
+    },
+    "color": "#4c413a"
+  },
+  "basico-cuscus-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-cuscus-cocido-96.86e70ff5.webp",
+      "192": "imagenes/basicos/basico-cuscus-cocido-192.c38a44fb.webp",
+      "360": "imagenes/basicos/basico-cuscus-cocido-360.4dd98104.webp"
+    },
+    "color": "#423d36"
+  },
+  "basico-datiles": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-datiles-96.a6a4f6b1.webp",
+      "192": "imagenes/basicos/basico-datiles-192.003b094e.webp",
+      "360": "imagenes/basicos/basico-datiles-360.0a3bec6b.webp"
+    },
+    "color": "#373231"
+  },
+  "basico-edamame": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-edamame-96.9aef582a.webp",
+      "192": "imagenes/basicos/basico-edamame-192.cbb659dc.webp",
+      "360": "imagenes/basicos/basico-edamame-360.a8664f8d.webp"
+    },
+    "color": "#3e3c34"
+  },
+  "basico-esparragos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-esparragos-96.52a1a259.webp",
+      "192": "imagenes/basicos/basico-esparragos-192.438dd8de.webp",
+      "360": "imagenes/basicos/basico-esparragos-360.21041e09.webp"
+    },
+    "color": "#3a3830"
+  },
+  "basico-espinacas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-espinacas-96.26b486c4.webp",
+      "192": "imagenes/basicos/basico-espinacas-192.23077f56.webp",
+      "360": "imagenes/basicos/basico-espinacas-360.3e39721d.webp"
+    },
+    "color": "#3e4137"
+  },
+  "basico-fresas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-fresas-96.94bf9944.webp",
+      "192": "imagenes/basicos/basico-fresas-192.bc4bb509.webp",
+      "360": "imagenes/basicos/basico-fresas-360.617d429b.webp"
+    },
+    "color": "#433736"
+  },
+  "basico-gambas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-gambas-96.13dbf7a2.webp",
+      "192": "imagenes/basicos/basico-gambas-192.8201a0cc.webp",
+      "360": "imagenes/basicos/basico-gambas-360.583fddfb.webp"
+    },
+    "color": "#4c3e37"
+  },
+  "basico-garbanzos-cocidos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-garbanzos-cocidos-96.6303fd59.webp",
+      "192": "imagenes/basicos/basico-garbanzos-cocidos-192.4a2950b2.webp",
+      "360": "imagenes/basicos/basico-garbanzos-cocidos-360.46ef91dc.webp"
+    },
+    "color": "#40372e"
+  },
+  "basico-guisantes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-guisantes-96.fbab9c3b.webp",
+      "192": "imagenes/basicos/basico-guisantes-192.9c6bbc4c.webp",
+      "360": "imagenes/basicos/basico-guisantes-360.1b5fd2bf.webp"
+    },
+    "color": "#3c3c34"
+  },
+  "basico-harina-trigo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-harina-trigo-96.9eb66cdd.webp",
+      "192": "imagenes/basicos/basico-harina-trigo-192.a6b835bf.webp",
+      "360": "imagenes/basicos/basico-harina-trigo-360.6aa7318d.webp"
+    },
+    "color": "#43403f"
+  },
+  "basico-huevo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-huevo-96.0266696d.webp",
+      "192": "imagenes/basicos/basico-huevo-192.6ae31c09.webp",
+      "360": "imagenes/basicos/basico-huevo-360.f44a12e4.webp"
+    },
+    "color": "#3b3531"
+  },
+  "basico-huevo-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-huevo-cocido-96.9567e498.webp",
+      "192": "imagenes/basicos/basico-huevo-cocido-192.6fafa69c.webp",
+      "360": "imagenes/basicos/basico-huevo-cocido-360.b387e0b0.webp"
+    },
+    "color": "#3f3934"
+  },
+  "basico-hummus": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-hummus-96.5b4a7324.webp",
+      "192": "imagenes/basicos/basico-hummus-192.00b29483.webp",
+      "360": "imagenes/basicos/basico-hummus-360.282c430c.webp"
+    },
+    "color": "#443931"
+  },
+  "basico-jamon-cocido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-jamon-cocido-96.0e482fcc.webp",
+      "192": "imagenes/basicos/basico-jamon-cocido-192.7ea1489b.webp",
+      "360": "imagenes/basicos/basico-jamon-cocido-360.f5b1167d.webp"
+    },
+    "color": "#4b3f3f"
+  },
+  "basico-jamon-serrano": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-jamon-serrano-96.60460d0f.webp",
+      "192": "imagenes/basicos/basico-jamon-serrano-192.a1ffec2b.webp",
+      "360": "imagenes/basicos/basico-jamon-serrano-360.387bf957.webp"
+    },
+    "color": "#483634"
+  },
+  "basico-judias-verdes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-judias-verdes-96.f30ddec3.webp",
+      "192": "imagenes/basicos/basico-judias-verdes-192.6ffa482c.webp",
+      "360": "imagenes/basicos/basico-judias-verdes-360.0313dace.webp"
+    },
+    "color": "#3d3b33"
+  },
+  "basico-kiwi": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-kiwi-96.625224d6.webp",
+      "192": "imagenes/basicos/basico-kiwi-192.d401a06a.webp",
+      "360": "imagenes/basicos/basico-kiwi-360.0b2b87ec.webp"
+    },
+    "color": "#494338"
+  },
+  "basico-leche": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-leche-96.2a82320b.webp",
+      "192": "imagenes/basicos/basico-leche-192.7417a86b.webp",
+      "360": "imagenes/basicos/basico-leche-360.576f6955.webp"
+    },
+    "color": "#51504e"
+  },
+  "basico-lechuga-iceberg": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-lechuga-iceberg-96.2146d53c.webp",
+      "192": "imagenes/basicos/basico-lechuga-iceberg-192.b553c360.webp",
+      "360": "imagenes/basicos/basico-lechuga-iceberg-360.42b95698.webp"
+    },
+    "color": "#55553b"
+  },
+  "basico-lechuga-romana": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-lechuga-romana-96.f3d896e2.webp",
+      "192": "imagenes/basicos/basico-lechuga-romana-192.04c11caf.webp",
+      "360": "imagenes/basicos/basico-lechuga-romana-360.4ad9b584.webp"
+    },
+    "color": "#4a4c3a"
+  },
+  "basico-lentejas-cocidas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-lentejas-cocidas-96.921d2d8c.webp",
+      "192": "imagenes/basicos/basico-lentejas-cocidas-192.c1749f46.webp",
+      "360": "imagenes/basicos/basico-lentejas-cocidas-360.a22a4d94.webp"
+    },
+    "color": "#403a39"
+  },
+  "basico-lino": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-lino-96.7eb84d9f.webp",
+      "192": "imagenes/basicos/basico-lino-192.1311ac3a.webp",
+      "360": "imagenes/basicos/basico-lino-360.35bdb6ca.webp"
+    },
+    "color": "#403835"
+  },
+  "basico-lubina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-lubina-96.7966c977.webp",
+      "192": "imagenes/basicos/basico-lubina-192.9c876e04.webp",
+      "360": "imagenes/basicos/basico-lubina-360.0c690ae2.webp"
+    },
+    "color": "#403c3c"
+  },
+  "basico-maiz-dulce": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-maiz-dulce-96.90eaf79c.webp",
+      "192": "imagenes/basicos/basico-maiz-dulce-192.e223bb7b.webp",
+      "360": "imagenes/basicos/basico-maiz-dulce-360.0858dc30.webp"
+    },
+    "color": "#463e32"
+  },
+  "basico-mandarina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-mandarina-96.903ceab1.webp",
+      "192": "imagenes/basicos/basico-mandarina-192.d043f693.webp",
+      "360": "imagenes/basicos/basico-mandarina-360.25d6880c.webp"
+    },
+    "color": "#4d4038"
+  },
+  "basico-mango": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-mango-96.89798870.webp",
+      "192": "imagenes/basicos/basico-mango-192.ad310dbe.webp",
+      "360": "imagenes/basicos/basico-mango-360.06464c80.webp"
+    },
+    "color": "#4f4335"
+  },
+  "basico-mantequilla": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-mantequilla-96.b6fe2b90.webp",
+      "192": "imagenes/basicos/basico-mantequilla-192.5bf93b02.webp",
+      "360": "imagenes/basicos/basico-mantequilla-360.8ea00369.webp"
+    },
+    "color": "#4b463e"
+  },
+  "basico-manzana": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-manzana-96.88aa808d.webp",
+      "192": "imagenes/basicos/basico-manzana-192.3e3aff88.webp",
+      "360": "imagenes/basicos/basico-manzana-360.84e3ca59.webp"
+    },
+    "color": "#4c433f"
+  },
+  "basico-mejillones": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-mejillones-96.ea3a3f61.webp",
+      "192": "imagenes/basicos/basico-mejillones-192.3813abfa.webp",
+      "360": "imagenes/basicos/basico-mejillones-360.345201cb.webp"
+    },
+    "color": "#363331"
+  },
+  "basico-melocoton": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-melocoton-96.4a002c05.webp",
+      "192": "imagenes/basicos/basico-melocoton-192.1a366d49.webp",
+      "360": "imagenes/basicos/basico-melocoton-360.ffcd46fd.webp"
+    },
+    "color": "#4b3b33"
+  },
+  "basico-melon": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-melon-96.c022eb89.webp",
+      "192": "imagenes/basicos/basico-melon-192.7cfa6398.webp",
+      "360": "imagenes/basicos/basico-melon-360.b255fd42.webp"
+    },
+    "color": "#4a4036"
+  },
+  "basico-merluza": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-merluza-96.5f1d3160.webp",
+      "192": "imagenes/basicos/basico-merluza-192.8fc0e103.webp",
+      "360": "imagenes/basicos/basico-merluza-360.c2797ab6.webp"
+    },
+    "color": "#3e3a39"
+  },
+  "basico-mermelada": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-mermelada-96.dca4de5f.webp",
+      "192": "imagenes/basicos/basico-mermelada-192.ec6027b0.webp",
+      "360": "imagenes/basicos/basico-mermelada-360.423d9fe7.webp"
+    },
+    "color": "#493a3a"
+  },
+  "basico-miel": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-miel-96.dd331e86.webp",
+      "192": "imagenes/basicos/basico-miel-192.c339b094.webp",
+      "360": "imagenes/basicos/basico-miel-360.6aec668f.webp"
+    },
+    "color": "#453a33"
+  },
+  "basico-mozzarella": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-mozzarella-96.d7ef0feb.webp",
+      "192": "imagenes/basicos/basico-mozzarella-192.43ce9391.webp",
+      "360": "imagenes/basicos/basico-mozzarella-360.4ca40280.webp"
+    },
+    "color": "#43403f"
+  },
+  "basico-naranja": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-naranja-96.10bf2f5d.webp",
+      "192": "imagenes/basicos/basico-naranja-192.2f15e17c.webp",
+      "360": "imagenes/basicos/basico-naranja-360.7afcc946.webp"
+    },
+    "color": "#554537"
+  },
+  "basico-nueces": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-nueces-96.0265080c.webp",
+      "192": "imagenes/basicos/basico-nueces-192.6d44a446.webp",
+      "360": "imagenes/basicos/basico-nueces-360.7c7f7ec5.webp"
+    },
+    "color": "#433b35"
+  },
+  "basico-pan-barra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pan-barra-96.ad8b5175.webp",
+      "192": "imagenes/basicos/basico-pan-barra-192.c4ffc4df.webp",
+      "360": "imagenes/basicos/basico-pan-barra-360.e8f7625e.webp"
+    },
+    "color": "#443933"
+  },
+  "basico-pan-centeno": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pan-centeno-96.b2048aca.webp",
+      "192": "imagenes/basicos/basico-pan-centeno-192.533a51cc.webp",
+      "360": "imagenes/basicos/basico-pan-centeno-360.fcae7c57.webp"
+    },
+    "color": "#3c3430"
+  },
+  "basico-pan-molde-blanco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pan-molde-blanco-96.d6c2bdc8.webp",
+      "192": "imagenes/basicos/basico-pan-molde-blanco-192.6c64b1d4.webp",
+      "360": "imagenes/basicos/basico-pan-molde-blanco-360.5a7108e6.webp"
+    },
+    "color": "#4c443e"
+  },
+  "basico-pan-molde-integral": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pan-molde-integral-96.999dcfb5.webp",
+      "192": "imagenes/basicos/basico-pan-molde-integral-192.2c9712a8.webp",
+      "360": "imagenes/basicos/basico-pan-molde-integral-360.181d7815.webp"
+    },
+    "color": "#56493f"
+  },
+  "basico-pan-multicereales": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pan-multicereales-96.5b85347e.webp",
+      "192": "imagenes/basicos/basico-pan-multicereales-192.330aac17.webp",
+      "360": "imagenes/basicos/basico-pan-multicereales-360.1f6d218f.webp"
+    },
+    "color": "#4a4039"
+  },
+  "basico-pasas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pasas-96.fb1a6843.webp",
+      "192": "imagenes/basicos/basico-pasas-192.6d1019da.webp",
+      "360": "imagenes/basicos/basico-pasas-360.560575c9.webp"
+    },
+    "color": "#3b3636"
+  },
+  "basico-pasta-cocida": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pasta-cocida-96.172f6840.webp",
+      "192": "imagenes/basicos/basico-pasta-cocida-192.2ed1ac7c.webp",
+      "360": "imagenes/basicos/basico-pasta-cocida-360.8c463ad8.webp"
+    },
+    "color": "#443d33"
+  },
+  "basico-pasta-cruda": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pasta-cruda-96.3f38fd68.webp",
+      "192": "imagenes/basicos/basico-pasta-cruda-192.18792943.webp",
+      "360": "imagenes/basicos/basico-pasta-cruda-360.62c3a3d3.webp"
+    },
+    "color": "#41392f"
+  },
+  "basico-patata-asada": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-patata-asada-96.c46f3bff.webp",
+      "192": "imagenes/basicos/basico-patata-asada-192.ab0bd247.webp",
+      "360": "imagenes/basicos/basico-patata-asada-360.5f75d148.webp"
+    },
+    "color": "#403934"
+  },
+  "basico-patata-cocida": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-patata-cocida-96.4d670bac.webp",
+      "192": "imagenes/basicos/basico-patata-cocida-192.fddc4629.webp",
+      "360": "imagenes/basicos/basico-patata-cocida-360.c5cb520e.webp"
+    },
+    "color": "#4a4137"
+  },
+  "basico-patata-cruda": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-patata-cruda-96.db9afdea.webp",
+      "192": "imagenes/basicos/basico-patata-cruda-192.da00597c.webp",
+      "360": "imagenes/basicos/basico-patata-cruda-360.52a50430.webp"
+    },
+    "color": "#49413b"
+  },
+  "basico-pavo-fiambre": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pavo-fiambre-96.c3140a05.webp",
+      "192": "imagenes/basicos/basico-pavo-fiambre-192.f8e351c1.webp",
+      "360": "imagenes/basicos/basico-pavo-fiambre-360.b4d2c8f0.webp"
+    },
+    "color": "#4a4441"
+  },
+  "basico-pavo-pechuga-asada": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pavo-pechuga-asada-96.c4e979ea.webp",
+      "192": "imagenes/basicos/basico-pavo-pechuga-asada-192.616f06c0.webp",
+      "360": "imagenes/basicos/basico-pavo-pechuga-asada-360.ac09f33c.webp"
+    },
+    "color": "#4f453f"
+  },
+  "basico-pavo-pechuga-cruda": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pavo-pechuga-cruda-96.03841c21.webp",
+      "192": "imagenes/basicos/basico-pavo-pechuga-cruda-192.25a7c221.webp",
+      "360": "imagenes/basicos/basico-pavo-pechuga-cruda-360.08a1ee80.webp"
+    },
+    "color": "#463b3a"
+  },
+  "basico-pavo-picado-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pavo-picado-crudo-96.268a116f.webp",
+      "192": "imagenes/basicos/basico-pavo-picado-crudo-192.fea3f023.webp",
+      "360": "imagenes/basicos/basico-pavo-picado-crudo-360.ea4fad47.webp"
+    },
+    "color": "#473a39"
+  },
+  "basico-pepino": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pepino-96.791a38eb.webp",
+      "192": "imagenes/basicos/basico-pepino-192.1784d7b4.webp",
+      "360": "imagenes/basicos/basico-pepino-360.dc267b9a.webp"
+    },
+    "color": "#3a3a34"
+  },
+  "basico-pera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pera-96.ae2e8313.webp",
+      "192": "imagenes/basicos/basico-pera-192.60c45c1b.webp",
+      "360": "imagenes/basicos/basico-pera-360.eec1008f.webp"
+    },
+    "color": "#4a4438"
+  },
+  "basico-pimiento-rojo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pimiento-rojo-96.8f614571.webp",
+      "192": "imagenes/basicos/basico-pimiento-rojo-192.ed8cc581.webp",
+      "360": "imagenes/basicos/basico-pimiento-rojo-360.cfac954d.webp"
+    },
+    "color": "#493733"
+  },
+  "basico-pina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pina-96.c61c83fd.webp",
+      "192": "imagenes/basicos/basico-pina-192.2f2276e4.webp",
+      "360": "imagenes/basicos/basico-pina-360.1c994ad5.webp"
+    },
+    "color": "#544933"
+  },
+  "basico-pipas-girasol": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pipas-girasol-96.a9a2f55a.webp",
+      "192": "imagenes/basicos/basico-pipas-girasol-192.88d10a93.webp",
+      "360": "imagenes/basicos/basico-pipas-girasol-360.9e6d705a.webp"
+    },
+    "color": "#423e3c"
+  },
+  "basico-pistachos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pistachos-96.3ab6a343.webp",
+      "192": "imagenes/basicos/basico-pistachos-192.c8884aec.webp",
+      "360": "imagenes/basicos/basico-pistachos-360.3d2f1fac.webp"
+    },
+    "color": "#423b36"
+  },
+  "basico-platano": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-platano-96.3e92302f.webp",
+      "192": "imagenes/basicos/basico-platano-192.56bb4430.webp",
+      "360": "imagenes/basicos/basico-platano-360.8248739b.webp"
+    },
+    "color": "#474036"
+  },
+  "basico-pollo-muslo-asado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pollo-muslo-asado-96.688143df.webp",
+      "192": "imagenes/basicos/basico-pollo-muslo-asado-192.19fdcd51.webp",
+      "360": "imagenes/basicos/basico-pollo-muslo-asado-360.9a3bbedc.webp"
+    },
+    "color": "#423630"
+  },
+  "basico-pollo-muslo-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pollo-muslo-crudo-96.d249fcf9.webp",
+      "192": "imagenes/basicos/basico-pollo-muslo-crudo-192.925edb2d.webp",
+      "360": "imagenes/basicos/basico-pollo-muslo-crudo-360.311c59ed.webp"
+    },
+    "color": "#453939"
+  },
+  "basico-pollo-pechuga-cruda": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pollo-pechuga-cruda-96.3250221b.webp",
+      "192": "imagenes/basicos/basico-pollo-pechuga-cruda-192.79b211fb.webp",
+      "360": "imagenes/basicos/basico-pollo-pechuga-cruda-360.6203955d.webp"
+    },
+    "color": "#3f3836"
+  },
+  "basico-pollo-pechuga-plancha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pollo-pechuga-plancha-96.0566c3eb.webp",
+      "192": "imagenes/basicos/basico-pollo-pechuga-plancha-192.a3e0c469.webp",
+      "360": "imagenes/basicos/basico-pollo-pechuga-plancha-360.426cc9ee.webp"
+    },
+    "color": "#443b38"
+  },
+  "basico-pulpo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-pulpo-96.6c61567f.webp",
+      "192": "imagenes/basicos/basico-pulpo-192.4fbbbfc4.webp",
+      "360": "imagenes/basicos/basico-pulpo-360.15f32524.webp"
+    },
+    "color": "#4c3e39"
+  },
+  "basico-queso-batido": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-batido-96.0273995e.webp",
+      "192": "imagenes/basicos/basico-queso-batido-192.7037b413.webp",
+      "360": "imagenes/basicos/basico-queso-batido-360.b0f51dfd.webp"
+    },
+    "color": "#4c4946"
+  },
+  "basico-queso-burgos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-burgos-96.1af7e0d6.webp",
+      "192": "imagenes/basicos/basico-queso-burgos-192.424828a6.webp",
+      "360": "imagenes/basicos/basico-queso-burgos-360.95b23b0f.webp"
+    },
+    "color": "#4a4744"
+  },
+  "basico-queso-cabra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-cabra-96.d72a7145.webp",
+      "192": "imagenes/basicos/basico-queso-cabra-192.c5c973aa.webp",
+      "360": "imagenes/basicos/basico-queso-cabra-360.082e7d77.webp"
+    },
+    "color": "#423e3d"
+  },
+  "basico-queso-cheddar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-cheddar-96.6cdbcd92.webp",
+      "192": "imagenes/basicos/basico-queso-cheddar-192.5be978af.webp",
+      "360": "imagenes/basicos/basico-queso-cheddar-360.50720fd0.webp"
+    },
+    "color": "#4e3e2e"
+  },
+  "basico-queso-cottage": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-cottage-96.ff9d4f73.webp",
+      "192": "imagenes/basicos/basico-queso-cottage-192.adcca9db.webp",
+      "360": "imagenes/basicos/basico-queso-cottage-360.68e9e7a4.webp"
+    },
+    "color": "#43403e"
+  },
+  "basico-queso-emmental": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-emmental-96.fec2d6ee.webp",
+      "192": "imagenes/basicos/basico-queso-emmental-192.6c943a29.webp",
+      "360": "imagenes/basicos/basico-queso-emmental-360.b09661f8.webp"
+    },
+    "color": "#463e33"
+  },
+  "basico-queso-manchego": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-manchego-96.682397cc.webp",
+      "192": "imagenes/basicos/basico-queso-manchego-192.42acfb7f.webp",
+      "360": "imagenes/basicos/basico-queso-manchego-360.082344e0.webp"
+    },
+    "color": "#534940"
+  },
+  "basico-queso-parmesano": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-queso-parmesano-96.5c4f1429.webp",
+      "192": "imagenes/basicos/basico-queso-parmesano-192.61dd9107.webp",
+      "360": "imagenes/basicos/basico-queso-parmesano-360.7a2531a9.webp"
+    },
+    "color": "#4e4740"
+  },
+  "basico-quinoa-cocida": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-quinoa-cocida-96.bfa6e754.webp",
+      "192": "imagenes/basicos/basico-quinoa-cocida-192.6a37684a.webp",
+      "360": "imagenes/basicos/basico-quinoa-cocida-360.08792c57.webp"
+    },
+    "color": "#433d36"
+  },
+  "basico-quinoa-cruda": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-quinoa-cruda-96.1c8753a6.webp",
+      "192": "imagenes/basicos/basico-quinoa-cruda-192.8e10cf91.webp",
+      "360": "imagenes/basicos/basico-quinoa-cruda-360.6cff42d6.webp"
+    },
+    "color": "#3d3834"
+  },
+  "basico-ricotta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-ricotta-96.b682239d.webp",
+      "192": "imagenes/basicos/basico-ricotta-192.9c051b00.webp",
+      "360": "imagenes/basicos/basico-ricotta-360.93fdd8bd.webp"
+    },
+    "color": "#45413d"
+  },
+  "basico-salmon-cocinado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-salmon-cocinado-96.39060396.webp",
+      "192": "imagenes/basicos/basico-salmon-cocinado-192.2b86168a.webp",
+      "360": "imagenes/basicos/basico-salmon-cocinado-360.e7f06b5a.webp"
+    },
+    "color": "#3e3531"
+  },
+  "basico-salmon-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-salmon-crudo-96.06b297d1.webp",
+      "192": "imagenes/basicos/basico-salmon-crudo-192.5dc2cff0.webp",
+      "360": "imagenes/basicos/basico-salmon-crudo-360.37290ab9.webp"
+    },
+    "color": "#3e3431"
+  },
+  "basico-sandia": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-sandia-96.b61a1fc7.webp",
+      "192": "imagenes/basicos/basico-sandia-192.3857283c.webp",
+      "360": "imagenes/basicos/basico-sandia-360.b3e36f96.webp"
+    },
+    "color": "#4b3534"
+  },
+  "basico-sardinas-lata": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-sardinas-lata-96.50d0c113.webp",
+      "192": "imagenes/basicos/basico-sardinas-lata-192.a14fb562.webp",
+      "360": "imagenes/basicos/basico-sardinas-lata-360.91ad5945.webp"
+    },
+    "color": "#413e3c"
+  },
+  "basico-ternera-filete-crudo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-ternera-filete-crudo-96.663e6f28.webp",
+      "192": "imagenes/basicos/basico-ternera-filete-crudo-192.e6464317.webp",
+      "360": "imagenes/basicos/basico-ternera-filete-crudo-360.f37afd17.webp"
+    },
+    "color": "#403434"
+  },
+  "basico-ternera-filete-plancha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-ternera-filete-plancha-96.761406ab.webp",
+      "192": "imagenes/basicos/basico-ternera-filete-plancha-192.9889d66a.webp",
+      "360": "imagenes/basicos/basico-ternera-filete-plancha-360.c8105dc6.webp"
+    },
+    "color": "#403938"
+  },
+  "basico-ternera-picada-cocinada": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-ternera-picada-cocinada-96.fef8e552.webp",
+      "192": "imagenes/basicos/basico-ternera-picada-cocinada-192.8c596d9a.webp",
+      "360": "imagenes/basicos/basico-ternera-picada-cocinada-360.d70d97f9.webp"
+    },
+    "color": "#403a37"
+  },
+  "basico-ternera-picada-cruda": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-ternera-picada-cruda-96.565b5733.webp",
+      "192": "imagenes/basicos/basico-ternera-picada-cruda-192.86367465.webp",
+      "360": "imagenes/basicos/basico-ternera-picada-cruda-360.18b74ae0.webp"
+    },
+    "color": "#453433"
+  },
+  "basico-tofu": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-tofu-96.dc8bae80.webp",
+      "192": "imagenes/basicos/basico-tofu-192.b4feccfa.webp",
+      "360": "imagenes/basicos/basico-tofu-360.46088e28.webp"
+    },
+    "color": "#49433f"
+  },
+  "basico-tomate": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-tomate-96.89690e51.webp",
+      "192": "imagenes/basicos/basico-tomate-192.011f00fb.webp",
+      "360": "imagenes/basicos/basico-tomate-360.5c5f6ea7.webp"
+    },
+    "color": "#443331"
+  },
+  "basico-tortilla-trigo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-tortilla-trigo-96.8126a3f6.webp",
+      "192": "imagenes/basicos/basico-tortilla-trigo-192.386ead2d.webp",
+      "360": "imagenes/basicos/basico-tortilla-trigo-360.5be20d58.webp"
+    },
+    "color": "#4b453f"
+  },
+  "basico-trucha": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-trucha-96.e87d569b.webp",
+      "192": "imagenes/basicos/basico-trucha-192.44ae71df.webp",
+      "360": "imagenes/basicos/basico-trucha-360.eb1caa91.webp"
+    },
+    "color": "#3e3937"
+  },
+  "basico-uvas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-uvas-96.28057607.webp",
+      "192": "imagenes/basicos/basico-uvas-192.22449234.webp",
+      "360": "imagenes/basicos/basico-uvas-360.0060ee7f.webp"
+    },
+    "color": "#424135"
+  },
+  "basico-vino-tinto": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-vino-tinto-96.7631d64b.webp",
+      "192": "imagenes/basicos/basico-vino-tinto-192.edb92777.webp",
+      "360": "imagenes/basicos/basico-vino-tinto-360.6de2bce1.webp"
+    },
+    "color": "#3b3636"
+  },
+  "basico-yema": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-yema-96.323d4f1d.webp",
+      "192": "imagenes/basicos/basico-yema-192.8f715352.webp",
+      "360": "imagenes/basicos/basico-yema-360.f62278f0.webp"
+    },
+    "color": "#3b3632"
+  },
+  "basico-yogur-griego": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-yogur-griego-96.42cc424e.webp",
+      "192": "imagenes/basicos/basico-yogur-griego-192.92315b5b.webp",
+      "360": "imagenes/basicos/basico-yogur-griego-360.c9b37c4d.webp"
+    },
+    "color": "#43403e"
+  },
+  "basico-yogur-natural": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-yogur-natural-96.aa545010.webp",
+      "192": "imagenes/basicos/basico-yogur-natural-192.78554b73.webp",
+      "360": "imagenes/basicos/basico-yogur-natural-360.4c2fe609.webp"
+    },
+    "color": "#444140"
+  },
+  "basico-zanahoria": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-zanahoria-96.04221776.webp",
+      "192": "imagenes/basicos/basico-zanahoria-192.a9382c6b.webp",
+      "360": "imagenes/basicos/basico-zanahoria-360.df107e17.webp"
+    },
+    "color": "#524234"
+  },
+  "basico-zumo-naranja": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/basicos/basico-zumo-naranja-96.2fd88e41.webp",
+      "192": "imagenes/basicos/basico-zumo-naranja-192.e141fb11.webp",
+      "360": "imagenes/basicos/basico-zumo-naranja-360.cabbfa08.webp"
+    },
+    "color": "#514435"
+  }
+}

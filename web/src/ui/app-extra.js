@@ -57,6 +57,20 @@ export async function borrarBuscador() {
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
 }
 
+// Al entrar el atleta en la app de iPhone (lo pide AtletaApp; aquí, para no pesar en el arranque): sus pantallas y los
+// protocolos, en el buscador del iPhone, y la foto y el nombre de su coach para los avisos de sus mensajes (la extensión de
+// avisos, ui/widgets-app.js). Lo del coach, una vez por atleta.
+let remitenteDe = null;
+export async function alEntrar({ api = null, id = null, pestanas = [], protocolos = false } = {}) {
+  marcarPrimeraVez();
+  const P = protocolos ? await import('../logica/protocolos.js').catch(() => null) : null;
+  indexarBuscador({ pestanas, protocolos: P?.PROTOCOLOS || [] });
+  if (!api || !id || remitenteDe === id) return;
+  remitenteDe = id;
+  const [foto, nombre] = await Promise.all([api.fotoCoach?.().catch(() => null), api.nombreCoach?.().catch(() => null)]);
+  (await import('./widgets-app.js')).guardarRemitente({ foto, nombre });
+}
+
 export const MINUTOS_ATENCION = { meditar: 5, suspiro: 5, 'descanso-guiado': 10 };
 const K_ATENCION = 'fbe-atencion';
 export async function atencionPlena(id, atleta, ahora = Date.now()) {

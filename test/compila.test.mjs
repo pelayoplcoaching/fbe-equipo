@@ -142,8 +142,13 @@ import { readFileSync } from 'node:fs';
 // (10/12/2026, la app de iPhone ya unida a main: 1803 KB y 618 comprimido, con 57 bytes libres. El aviso del App Store
 // (logica/app-store.js) decide en Hoy si se ofrece y cambia el primer paso «Ponla en tu pantalla de inicio» por
 // «Descárgala del App Store»: eso tiene que estar al abrir; la tarjeta va en su trozo. 700 bytes comprimidos: 619)
+// (11/12/2026, mejoras nativas de la app de iPhone) lo que tiene que estar al abrir: lo de mañana para los widgets (lo
+// calcula Hoy con el plan que ya tiene), «Empezar» de Siri, Atajos y los avisos (#empezar, en AtletaApp) y la llamada al
+// entrar que pide el buscador del iPhone y la foto del coach (todo lo demás va en sus trozos: ui/app-extra.js,
+// ui/widgets-app.js, ui/fondo.js, y las dos ilustraciones nuevas en datos/imagenes-trozos.json). Medido: 1803 KB y 634558
+// bytes comprimidos, 190 por encima del tope de 619: 620
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 619 },
+  js: { crudo: 1810, gz: 620 },
   css: { crudo: 963, gz: 170 },
 };
 

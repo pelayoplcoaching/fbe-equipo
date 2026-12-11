@@ -13,6 +13,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Cargando } from './comunes.jsx';
 import { Interruptor } from './Interruptor.jsx';
 import { Imagen } from './Imagen.jsx';
+import LISTA_TROZOS from '../datos/imagenes-trozos.json';
+import { anadirImagenes } from '../logica/imagenes.js';
 import { perezoso } from './perezoso.jsx';
 import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
@@ -28,6 +30,8 @@ import { tiposDe } from './Notificaciones.jsx';
 
 // (10/12/2026, migración 129) los recordatorios de nutrición que enciende cada uno (sus comidas a su hora y pesarse), en su trozo
 const AvisosComida = perezoso(() => import('./AvisosComida.jsx'), 'AvisosComida', { mientras: null });
+// (mejoras nativas, 11/12/2026) la ilustración del apartado «Descanso»: su lista viaja con esta hoja (datos/imagenes-trozos.json)
+anadirImagenes(LISTA_TROZOS);
 
 const textoEstado = (coach, suyo = false) => ({
   demo: 'En la demo no se envían a ningún móvil: aquí ves cómo se eligen.',
@@ -345,7 +349,7 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
 
             {!coach && alarma?.puede && quiere('descanso') && (
               <section class="pila-s">
-                <h3 class="sub-seccion">Descanso</h3>
+                <h3 class="sub-seccion h-con-ilu"><Imagen id="descanso-concentracion" clase="ico-ilu" tamanos="44px" />Descanso</h3>
                 <div class="panel"><ul class="lista">
                   <Interruptor id="nt-alarma" texto="El final del descanso, como una alarma" ayuda="Suena aunque tengas el iPhone en silencio. La paras desde la pantalla." valor={alarma.encendida} alCambiar={cambiarAlarma} />
                 </ul></div>

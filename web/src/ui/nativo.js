@@ -54,20 +54,9 @@ export function useWidgetsDe({ uid, api = null, backend = null, marcas = false }
     const recoger = () => { if (marcas && api && document.visibilityState === 'visible') mod.then((m) => vivo && m.aplicarMarcas({ api, backend })).catch(() => {}); };
     mod.then((m) => { if (!vivo) return; m.widgetsDe(uid); m.oirDescanso(); m.oirEnlaces(); recoger(); }).catch(() => {});
     document.addEventListener('visibilitychange', recoger);
-    // (mejoras nativas) «Hecho» o «Me lo he comido» en un aviso, con la app abierta
-    window.addEventListener('fbe-marcas-widgets', recoger);
-    return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); window.removeEventListener('fbe-marcas-widgets', recoger); };
+    return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); };
   }, [uid, marcas]);
 }
 export function olvidarWidgetsApp() {
   if (esApp()) import('./widgets-app.js').then((m) => m.olvidarWidgets()).catch(() => {});
-}
-
-// (mejoras nativas, 11/12/2026) Mientras sube algo, si se bloquea el móvil, que iOS deje un rato más a la app para terminar
-// (FbeApp.fondoEmpezar). Devuelve la función que lo suelta. En el navegador, o sin el plugin, no hace nada.
-export function tareaEnFondo() {
-  const P = pluginNativo('FbeApp');
-  if (!P?.fondoEmpezar) return () => {};
-  const id = Promise.resolve(P.fondoEmpezar()).then((r) => (r?.id ?? null)).catch(() => null);
-  return () => { id.then((x) => { if (x != null) Promise.resolve(P.fondoTerminar({ id: x })).catch(() => {}); }).catch(() => {}); };
 }

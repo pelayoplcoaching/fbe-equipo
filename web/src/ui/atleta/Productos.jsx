@@ -15,6 +15,13 @@ import { codigoValido, limpiarCodigo, macrosDeCantidad, cantidadInicial, textoPo
 // escribir, sin red; su lista se pide al abrir el buscador
 import { buscarBasicos, esBasico, urlBasico, fuenteBasico, textoRacionBasico, MIN_LETRAS_BASICO } from '../../logica/alimentos-basicos.js';
 import { esApp, pluginNativo } from '../nativo.js';
+// (11/12/2026) La foto de cada alimento básico (las de la casa, cuadradas): código del producto → ilustración. Las que aún
+// no han llegado no salen (Imagen no pinta nada si no está en la lista)
+import LISTA_BASICOS from '../../datos/imagenes-basicos.json';
+import FOTOS_BASICOS from '../../datos/basicos-fotos.json';
+import { anadirImagenes } from '../../logica/imagenes.js';
+anadirImagenes(LISTA_BASICOS);
+const fotoDe = (p) => (p?.codigo && FOTOS_BASICOS[p.codigo]) || null;
 
 const claveRecientes = (id) => `fbe-productos-recientes:${id || 'yo'}`;
 
@@ -136,7 +143,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       <div class="producto-vista pila-s">
         <button type="button" class="btn-texto" style="justify-self:start" onClick={() => setVista(resultados || esBasico(producto) || inicio === 'buscar' ? 'buscar' : 'inicio')}><Icono n="atras" /> {esBasico(producto) ? 'Otro alimento' : 'Otro producto'}</button>
         <div class="producto-cab">
-          {producto.imagen ? <img class="producto-foto" src={producto.imagen} alt="" width="56" height="56" loading="lazy" referrerpolicy="no-referrer" /> : <span class="producto-foto producto-foto-vacia" aria-hidden="true"><Icono n="carrito" /></span>}
+          {producto.imagen ? <img class="producto-foto" src={producto.imagen} alt="" width="56" height="56" loading="lazy" referrerpolicy="no-referrer" />
+            : <Imagen id={fotoDe(producto)} clase="producto-foto producto-foto-ilu" tamanos="56px" alternativa={<span class="producto-foto producto-foto-vacia" aria-hidden="true"><Icono n="carrito" /></span>} />}
           <div class="pila-xs">
             <strong>{producto.nombre}</strong>
             {(producto.marca || producto.cantidad) && <span class="mini terciario">{[producto.marca, producto.cantidad].filter(Boolean).join(' · ')}</span>}
@@ -177,6 +185,7 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
             <ul class="lista-productos">
               {entendidos.map((x) => (
                 <li key={x.k} class="fila palabras-fila">
+                  {x.p && fotoDe(x.p) && <Imagen id={fotoDe(x.p)} clase="producto-mini" tamanos="44px" />}
                   <div class="pila-xs" style="flex:1;min-width:0">
                     <strong>{x.p ? x.p.nombre : x.nombre}</strong>
                     <span class="mini terciario">{x.p ? textoPor100(x.p) : 'No lo encuentro entre los alimentos básicos: búscalo por su nombre.'}</span>
@@ -256,7 +265,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
 function FilaProducto({ p, alTocar }) {
   return (
     <button type="button" class="fila-producto" onClick={alTocar}>
-      <span class="pila-xs">
+      {fotoDe(p) && <Imagen id={fotoDe(p)} clase="producto-mini" tamanos="44px" />}
+      <span class="pila-xs producto-fila-txt">
         <span class="peq">{p.nombre}</span>
         <span class="mini terciario">{[p.marca, textoPor100(p)].filter(Boolean).join(' · ')}</span>
       </span>

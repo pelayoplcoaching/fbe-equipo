@@ -726,15 +726,11 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
     racha: constancia.datos?.racha ?? null,
   });
   // (mejoras nativas, 11/12/2026) lo de mañana, para los widgets pasada la medianoche si no se abre la app: la sesión que
-  // toca según el plan y la semana. Solo si mañana sigue en esta semana del plan y sin objetivo de días por semana (ahí
-  // depende de lo que haga hoy); sin la racha (cambia según lo de hoy)
+  // toca según el plan (la semana, el bloque y su número los pone ui/widgets-app.js de las dos piezas de arriba). Solo si
+  // mañana sigue en esta semana del plan y sin objetivo de días por semana (ahí depende de lo que haga hoy)
   const mananaW = sumarDias(hoy, 1);
   const eM = semana?.fecha_inicio && !dias && semana.fecha_inicio <= mananaW && mananaW <= sumarDias(semana.fecha_inicio, 6) ? estadoHoy({ bloque: p.bloque, semana, sesiones, hoy: mananaW }) : null;
-  usePiezaWidget('manana', !eM || eM.tipo === 'sin_semana' ? null : {
-    fecha: mananaW, tipo: eM.tipo, nombre: eM.siguiente?.nombre || null, semanaN: semana?.numero || null, bloque: nombreBloque(p.bloque?.nombre) || null,
-    semana: { diasHechos: Object.values(p.sesiones || {}).flat().filter((s) => s.completada && s.fecha_realizada).map((s) => s.fecha_realizada),
-      diasPrevistos: sesiones.filter((s) => !s.completada).map((s) => diaPrevistoValido(s, semana)).filter(Boolean), hechas: sesiones.filter((s) => s.completada).length, total: sesiones.length, racha: null },
-  });
+  usePiezaWidget('manana', !eM || eM.tipo === 'sin_semana' ? null : { fecha: mananaW, tipo: eM.tipo, nombre: eM.siguiente?.nombre || null });
   // (FBE Esencial) quien va por su cuenta, sin plan o antes de su lunes: la tarjeta de antes de empezar (cuestionario,
   // visto bueno y la fecha); sin la sesión de hoy ni la lista de la semana (la ve en Semana)
   const esperaEsencial = !!esencial && !!p.bloque?.fecha_inicio && p.bloque.fecha_inicio > hoy;
