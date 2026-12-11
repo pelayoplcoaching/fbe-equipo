@@ -1,11 +1,13 @@
 // (Widgets, 11/12/2026) Los widgets de la app de iPhone desde la web (ui/widgets-app.js, logica/widgets.js), con la app
 // simulada (Capacitor y el plugin FbeWidgets de mentira, que apunta lo que recibe). En la demo:
 //   · Ana: al abrir Hoy, a los widgets llega la sesión de hoy y la semana (con los siete días y la racha), y nada de peso.
-//   · Lo marcado desde un widget (un suplemento) se apunta al abrir la app y Hoy lo enseña marcado.
+//   · Iván: un protocolo activado sale en «Lo de hoy»; lo marcado desde el widget se apunta al volver a la app y Hoy lo enseña hecho.
 //   · Un enlace fbeequipo://comidas abre Comidas.
 //   · Pelayo: llega «Por revisar» con su número, como coach.
 //   · En el navegador (sin la app), nada de esto se pide.
 //   Dentro de e2e.test.mjs:  const { probarWidgets } = await import('./e2e-widgets.mjs'); await probarWidgets({ navegador, check });
+import { irASeccion } from './secciones.mjs';
+
 function capacitor(marcas) {
   const vacio = async () => ({});
   window.__widgets = [];
@@ -81,27 +83,38 @@ export async function probarWidgets({ navegador, check, base = 'http://localhost
     check(await hasta(p, async () => p.evaluate(() => location.hash === '#comidas'), 5000), 'tocar un widget abre su pantalla (fbeequipo://comidas → Comidas)');
   } finally { await ctx.close(); }
 
-  // 2. Ana: lo marcado desde el widget se apunta al abrir
+  // 2. Iván: activa un protocolo, sale en «Lo de hoy», y lo marcado en el widget se apunta al volver a la app
   ({ ctx, p } = await abrir());
-  let sup = null;
   try {
-    await entrar(p, 'Ana');
-    await hasta(p, async () => { const d = await ultimo(p); return !!d?.hoy; });
+    await p.getByRole('button', { name: /Iván/ }).first().click();
+    const cod = p.getByLabel('Código', { exact: true });
+    await Promise.race([cod.waitFor({ timeout: 8000 }).catch(() => {}), p.locator('nav.tabs').waitFor()]);
+    if (await cod.isVisible().catch(() => false)) { await cod.fill('123456'); await p.getByRole('button', { name: 'Entrar' }).click(); }
+    await p.locator('nav.tabs').waitFor();
+    await p.waitForTimeout(800);
+    await cerrarDialogos(p);
+    await irASeccion(p, 'Protocolos');
+    await p.locator('.prot-guia').getByRole('button', { name: 'Saltar' }).click({ timeout: 3000 }).catch(() => {});
+    await p.locator('.prot-tarjeta[data-seccion="luz"]').click();
+    await p.locator('.luz-entrada').waitFor();
+    await p.locator('.prot-tarjeta[data-protocolo="luz-manana"]').click();
+    await p.getByRole('heading', { name: 'Luz natural por la mañana', level: 1 }).waitFor();
+    await p.locator('.prot-ficha').getByRole('button', { name: 'Activar', exact: true }).click();
+    const hoja = p.getByRole('dialog', { name: 'Activar: Luz natural por la mañana' });
+    await hoja.getByRole('button', { name: 'Activar', exact: true }).click();
+    await hoja.waitFor({ state: 'detached' });
+    await irASeccion(p, 'Hoy');
+    await p.locator('.tarjeta-protocolos').waitFor({ timeout: 10000 });
+    const conLuz = await hasta(p, async () => { const d = await ultimo(p); return !!(d?.falta || []).find((x) => x.id === 'p:luz-manana' && !x.hecho); });
     const d = await ultimo(p);
-    sup = (d?.falta || []).find((x) => x.id.startsWith('s:') && !x.hecho) || null;
-    check(!!sup, `«Lo de hoy» lleva sus suplementos (${(d?.falta || []).map((x) => `${x.txt}${x.hecho ? ' ✓' : ''}`).join(', ')})`);
-  } finally { await ctx.close(); }
-  if (sup) {
+    check(conLuz, `«Lo de hoy» lleva sus protocolos de hoy (${(d?.falta || []).map((x) => `${x.txt}${x.hecho ? ' ✓' : ''}`).join(', ')})`);
     const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
-    ({ ctx, p } = await abrir({ marcas: [{ tipo: 'cosa', id: sup.id, hecho: true, fecha: hoy, t: new Date().toISOString() }] }));
-    try {
-      await entrar(p, 'Ana');
-      const marcado = await hasta(p, async () => { const d = await ultimo(p); return !!(d?.falta || []).find((x) => x.id === sup.id && x.hecho); }, 15000);
-      check(marcado, `lo marcado en el widget («${sup.txt}») se apunta al abrir la app y vuelve al widget marcado`);
-      const fila = p.locator('.suplemento-fila', { hasText: sup.txt }).first();
-      check(await hasta(p, async () => (await fila.getAttribute('aria-pressed').catch(() => null)) === 'true', 8000), 'y Hoy lo enseña tomado');
-    } finally { await ctx.close(); }
-  }
+    await p.evaluate((f) => { window.__marcas = [{ tipo: 'cosa', id: 'p:luz-manana', hecho: true, fecha: f, t: new Date().toISOString() }]; document.dispatchEvent(new Event('visibilitychange')); }, hoy);
+    const marcado = await hasta(p, async () => { const x = await ultimo(p); return !!(x?.falta || []).find((c) => c.id === 'p:luz-manana' && c.hecho); }, 15000);
+    check(marcado, 'lo marcado en el widget se apunta al volver a la app y el widget lo recibe marcado');
+    check(await hasta(p, async () => /hecho por hoy/i.test(await p.locator('.tarjeta-protocolos').textContent().catch(() => '')), 8000), 'y Hoy lo enseña hecho');
+    check((await p.evaluate(() => window.__marcas.length)) === 0, 'la cola de los widgets queda vacía');
+  } finally { await ctx.close(); }
 
   // 3. Pelayo: «Por revisar»
   ({ ctx, p } = await abrir());
