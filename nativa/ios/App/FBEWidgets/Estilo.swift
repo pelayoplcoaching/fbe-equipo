@@ -399,7 +399,8 @@ func cifrasYUnidades<A: ShapeStyle, B: ShapeStyle>(_ s: String, grande: CGFloat,
             t = t + Text((i > 0 ? " " : "") + parte[..<corte]).font(.cifra(grande)).foregroundStyle(cifra)
                 + Text(String(parte[corte...])).font(.cifra(chica)).foregroundStyle(unidad)
         } else {
-            t = t + Text((i > 0 ? " " : "") + parte).font(esCifra ? .cifra(grande) : .cifra(chica)).foregroundStyle(esCifra ? cifra : unidad)
+            let trozo = Text((i > 0 ? " " : "") + parte)
+            t = t + (esCifra ? trozo.font(.cifra(grande)).foregroundStyle(cifra) : trozo.font(.cifra(chica)).foregroundStyle(unidad))
         }
     }
     return t
