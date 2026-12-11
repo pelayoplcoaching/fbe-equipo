@@ -35,6 +35,9 @@
 		FBE5A1D10000000000000028 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000027 /* Logo.swift */; };
 		FBE5DAEFF0510BA544DDC25F /* FbeAppPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */; };
 		FBE5BE7C131FB9605B6BB3CF /* Atajos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE529A1BC704ED1D3A5563E /* Atajos.swift */; };
+		FBE56381776DC9333733A283 /* AvisosRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5910C9E894217156526D1 /* AvisosRouter.swift */; };
+		FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE552235572E6C51D409579 /* Alarma.swift */; };
+		FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE552235572E6C51D409579 /* Alarma.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -93,6 +96,8 @@
 		FBE5A1D10000000000000027 /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
 		FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FbeAppPlugin.swift; sourceTree = "<group>"; };
 		FBE529A1BC704ED1D3A5563E /* Atajos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atajos.swift; sourceTree = "<group>"; };
+		FBE5910C9E894217156526D1 /* AvisosRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisosRouter.swift; sourceTree = "<group>"; };
+		FBE552235572E6C51D409579 /* Alarma.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alarma.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,6 +142,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE5910C9E894217156526D1 /* AvisosRouter.swift */,
 				FBE529A1BC704ED1D3A5563E /* Atajos.swift */,
 				FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */,
 				FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */,
@@ -160,6 +166,7 @@
 		FBE5A1D1000000000000001B /* Compartido */ = {
 			isa = PBXGroup;
 			children = (
+				FBE552235572E6C51D409579 /* Alarma.swift */,
 				FBE5A1D10000000000000001 /* WidgetsDatos.swift */,
 				FBE5A1D10000000000000004 /* Descanso.swift */,
 			);
@@ -295,6 +302,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */,
+				FBE56381776DC9333733A283 /* AvisosRouter.swift in Sources */,
 				FBE5BE7C131FB9605B6BB3CF /* Atajos.swift in Sources */,
 				FBE5DAEFF0510BA544DDC25F /* FbeAppPlugin.swift in Sources */,
 				FBE5A1D10000000000000002 /* WidgetsDatos.swift in Sources */,
@@ -311,6 +320,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */,
 				FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */,
 				FBE5A1D10000000000000006 /* Descanso.swift in Sources */,
 				FBE5A1D10000000000000008 /* FBEWidgets.swift in Sources */,
@@ -473,6 +483,11 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AlarmKit,
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -496,6 +511,11 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AlarmKit,
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -519,6 +539,11 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FBEWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AlarmKit,
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -544,6 +569,11 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FBEWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					AlarmKit,
+				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

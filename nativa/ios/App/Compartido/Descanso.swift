@@ -22,6 +22,12 @@ enum AvisoDescanso {
     /// Lo programa (o lo mueve) para «fin»; con «conservar», si ya había uno de la sesión, se queda con su texto
     static func programar(fin: Date, cuerpo: String? = nil, conservar: Bool = true) {
         let c = UNUserNotificationCenter.current()
+        // (mejoras nativas) si el descanso suena como una alarma (Alarma.swift), se mueve la alarma, no el aviso
+        if AlarmaDescanso.hayUna() {
+            Task { _ = await AlarmaDescanso.programar(segundos: fin.timeIntervalSinceNow + 1, titulo: titulo) }
+            c.removePendingNotificationRequests(withIdentifiers: [id])
+            return
+        }
         c.getPendingNotificationRequests { pendientes in
             let anterior = conservar ? pendientes.first(where: { $0.identifier == id })?.content : nil
             let contenido = (anterior?.mutableCopy() as? UNMutableNotificationContent) ?? {
@@ -41,6 +47,7 @@ enum AvisoDescanso {
 
     static func quitar() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        AlarmaDescanso.cancelar()
     }
 }
 

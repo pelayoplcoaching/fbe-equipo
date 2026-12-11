@@ -36,17 +36,34 @@ export function avisoDescanso(fin, despues = '') {
   return { id: ID_DESCANSO, title: '¡Vamos! Descanso terminado', body: ahora ? `Ahora: ${ahora}` : '', schedule: { at: new Date(Number(new Date(fin)) + 1000), allowWhileIdle: true }, extra: { url: '#hoy' } };
 }
 
+// (mejoras nativas, 11/12/2026) El final del descanso como una alarma (iOS 26, AlarmKit: nativa/ios/App/App/Alarma.swift):
+// suena aunque el iPhone esté en silencio. Lo enciende cada uno en este iPhone (Notificaciones); con ella, no sale además el
+// aviso de siempre. Sin permiso de alarmas, o en un iPhone de antes, sigue el aviso.
+const CLAVE_ALARMA = 'fbe-descanso-alarma';
+export const alarmaEncendida = () => { try { return localStorage.getItem(CLAVE_ALARMA) === '1'; } catch { return false; } };
+export function ponerAlarma(si) { try { if (si) localStorage.setItem(CLAVE_ALARMA, '1'); else localStorage.removeItem(CLAVE_ALARMA); } catch { /* */ } }
+const alarmas = () => pluginNativo('FbeApp');
+// 'no' (no se puede en este iPhone), 'pendiente', 'si' o 'denegado'
+export async function estadoAlarma() { try { return (await alarmas()?.alarmaEstado?.())?.estado || 'no'; } catch { return 'no'; } }
+export async function pedirAlarma() { try { return (await alarmas()?.alarmaPedir?.())?.estado || 'no'; } catch { return 'no'; } }
+
 // Lo mismo que api.programarDescanso en la web: 'ok', 'desactivado' o 'sin_canal' (sin permiso de avisos)
 export async function programarDescanso(api, fin, despues = '') {
   const L = avisos();
-  if (!L || permisoAvisos() !== 'granted') return 'sin_canal';
   const t = Number(new Date(fin));
   if (!Number.isFinite(t) || t < Date.now() - 10000 || t > Date.now() + 30 * 60000) return null;
+  if (alarmaEncendida() && alarmas()?.alarmaProgramar) {
+    if (await descansoQuitado(api)) { await cancelarDescanso(); return 'desactivado'; }
+    const r = await Promise.resolve(alarmas().alarmaProgramar({ fin: t + 1000, titulo: '¡Vamos! Descanso terminado' })).catch(() => null);
+    if (r?.ok) { try { await L?.cancel({ notifications: [{ id: ID_DESCANSO }] }); } catch { /* */ } return 'ok'; }
+  }
+  if (!L || permisoAvisos() !== 'granted') return 'sin_canal';
   if (await descansoQuitado(api)) { await cancelarDescanso(); return 'desactivado'; }
   try { await L.schedule({ notifications: [avisoDescanso(t, despues)] }); return 'ok'; } catch { return null; }
 }
 export async function cancelarDescanso() {
   try { await avisos()?.cancel({ notifications: [{ id: ID_DESCANSO }] }); } catch { /* sin aviso que anular */ }
+  try { await alarmas()?.alarmaCancelar?.(); } catch { /* */ }
 }
 
 // ---------------------------------------------------------------- los del servidor (APNs)
@@ -83,6 +100,17 @@ export function escucharAvisos() {
   try {
     P.addListener('pushNotificationActionPerformed', (a) => {
       const h = String(a?.notification?.data?.url || '');
+      // (mejoras nativas, 11/12/2026) los botones del aviso (nativa/ios/App/App/AvisosRouter.swift): «Hecho» y «Me lo he
+      // comido» ya los ha apuntado el iPhone (como los widgets): aquí solo se pasan a la base; «Responder» lo manda el
+      // chat al abrirse (ui/respuesta-aviso.js); «Empezar», a la sesión que toca
+      const accion = a?.actionId;
+      if (accion === 'fbe-hecho' || accion === 'fbe-comido') { window.dispatchEvent(new Event('fbe-marcas-widgets')); return; }
+      if (accion === 'fbe-responder') import('../ui/respuesta-aviso.js').then((m) => m.ponerRespuesta(a?.inputValue, h)).catch(() => {});
+      if (accion === 'fbe-empezar') {
+        if (location.hash !== '#hoy') location.hash = '#hoy';
+        window.dispatchEvent(new CustomEvent('fbe-accion', { detail: 'sesion' }));
+        return;
+      }
       if (PANTALLA(h) && h !== location.hash) location.hash = h;
       else window.dispatchEvent(new Event('fbe-notificacion'));
     });

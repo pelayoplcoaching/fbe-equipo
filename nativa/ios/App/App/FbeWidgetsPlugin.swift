@@ -48,7 +48,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         guard AlmacenWidgets.guardarDatos(d) else { call.reject("No se han podido guardar los datos de los widgets"); return }
         recargar()
         // (Mejoras nativas) lo que se puede apuntar con Siri («Apunta la creatina») cambia con lo de hoy
-        AtajosFBE.updateAppShortcutParameters()
+        if #available(iOS 17.0, *) { AtajosFBE.updateAppShortcutParameters() }
         call.resolve()
     }
 

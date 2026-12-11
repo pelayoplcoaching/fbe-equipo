@@ -8,5 +8,7 @@ class ViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(FbeSaludPlugin())
         bridge?.registerPluginInstance(FbeWidgetsPlugin())
         bridge?.registerPluginInstance(FbeAppPlugin())
+        // (Mejoras nativas) los botones de los avisos van delante del de Capacitor (AvisosRouter.swift)
+        AvisosRouter.engancharCapacitor(bridge?.notificationRouter)
     }
 }

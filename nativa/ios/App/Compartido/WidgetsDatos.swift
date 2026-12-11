@@ -41,6 +41,9 @@ struct DatosWidgets: Codable {
         var id: String
         var txt: String
         var hecho: Bool
+        /// (avisos) la hora de su aviso («08:30») y el nombre como lo dice el aviso («Te toca: …»), para «Hecho»
+        var h: String? = nil
+        var t: String? = nil
     }
     struct Semana: Codable {
         var dias: [Dia]
@@ -70,6 +73,13 @@ struct DatosWidgets: Codable {
         var llevas: String?
         var de: String?
         var comido: Bool?
+        /// (avisos) lo que queda por comer hoy, para «Me lo he comido» en el aviso de cada comida
+        var pend: [Plato]? = nil
+    }
+    struct Plato: Codable, Hashable {
+        var id: String
+        var toma: String
+        var t: String
     }
     struct Coach: Codable {
         var revisar: Revisar?

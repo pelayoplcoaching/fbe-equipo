@@ -254,6 +254,13 @@ export function AtletaApp() {
   }, []);
   // v0.48: el acceso directo «Empezar la sesión de hoy» (?accion=sesion): en cuanto está el programa, a la sesión que toca
   const accion = useRef(typeof location !== 'undefined' ? new URLSearchParams(location.search).get('accion') : null);
+  // (mejoras nativas) lo mismo desde la app de iPhone: «Empieza mi sesión» (Siri, Atajos) y «Empezar» en el aviso de la sesión
+  const [pideSesion, setPideSesion] = useState(0);
+  useEffect(() => {
+    const al = (e) => { if (e?.detail === 'sesion') { accion.current = 'sesion'; setPideSesion((n) => n + 1); } };
+    window.addEventListener('fbe-accion', al);
+    return () => window.removeEventListener('fbe-accion', al);
+  }, []);
   useEffect(() => {
     if (accion.current !== 'sesion' || !programa.datos) return;
     accion.current = null;
@@ -261,7 +268,7 @@ export function AtletaApp() {
     const p = programa.datos;
     const sig = p.actual ? queToca(p.sesiones[p.actual.id] || [], p.actual).siguiente : null;
     if (sig && conEntrenamiento(atleta)) setSesionId(sig.id);
-  }, [programa.datos]);
+  }, [programa.datos, pideSesion]);
 
   // (v0.65) Tras una visita con conexión, la semana se queda en el móvil (las sesiones que quedan, con «ant.», marcas y
   // recordatorios), sin estorbar a lo que se está pintando; al volver la cobertura, Hoy se pone al día solo

@@ -127,7 +127,7 @@ export function oirDescanso() {
 // ---------------------------------------------------------------- tocar un widget
 // Los widgets abren la app con fbeequipo://<sitio> (el plugin App avisa con appUrlOpen, también si la app estaba cerrada):
 // cada sitio, a su pantalla
-const SITIOS = { sesion: '#hoy', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+const SITIOS = { sesion: '#hoy', empezar: '#hoy', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
 // (mejoras nativas, 11/12/2026) también fbeequipo://ir/<pantalla> (el buscador del iPhone, Spotlight) y los enlaces de la
 // web que abren la app (https://atletas.fuerzabasadaenevidencia.com/…#pantalla, enlaces universales)
 const RUTA_SEGURA = /^#[a-z]+(?:\/[a-z0-9_-]{1,60}|\/[0-9a-f-]{36})?$/;
@@ -151,5 +151,7 @@ export function oirEnlaces() {
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
     const h = pantallaDeEnlace(d?.url);
     if (h && h !== location.hash) location.hash = h;
+    // (mejoras nativas) «Empieza mi sesión» (Siri, Atajos, el botón de acción): además, a la sesión que toca
+    if (/^fbeequipo:\/\/empezar\/?$/i.test(String(d?.url || '').trim())) { try { window.dispatchEvent(new CustomEvent('fbe-accion', { detail: 'sesion' })); } catch { /* */ } }
   })).catch(() => { oyendoEnlaces = false; });
 }

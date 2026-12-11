@@ -17,7 +17,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // (Mejoras nativas) Abierta desde el buscador del iPhone: a esa pantalla, cuando la web ya escucha
         if let u = connectionOptions.userActivities.first(where: { $0.activityType == CSSearchableItemActionType }),
            let id = u.userInfo?[CSSearchableItemActivityIdentifier] as? String, let url = FbeAppPlugin.enlaceDeBusqueda(id) {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { FbeAppPlugin.abrir(url) }
+            FbeAppPlugin.abrir(url)
         }
     }
 

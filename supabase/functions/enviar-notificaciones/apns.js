@@ -57,8 +57,22 @@ export const GRUPO_APNS = {
 };
 // Lo que lleva el aviso: el título y el texto, con sonido, en el hilo de su grupo; «url», la pantalla que abre al tocarlo
 // (y la que, al abrirla, lo quita de la pantalla bloqueada); «tipo», el suyo
+// (mejoras nativas, 11/12/2026) Los botones del aviso en el iPhone («category», nativa/ios/App/App/AvisosRouter.swift):
+// «Responder» en los mensajes del chat, «Hecho» en los suplementos y los protocolos de su hora, «Me lo he comido» en la
+// comida de su hora y «Empezar» en la sesión de hoy. Los demás, sin botones.
+export function categoriaApns(n) {
+  const url = String(n?.url || '');
+  if ((n?.tipo === 'respuesta' || n?.tipo === 'mensaje') && /^#mensajes(\/[0-9a-f-]{36})?$/.test(url)) return 'fbe-mensaje';
+  if (n?.tipo === 'suplementos' || n?.tipo === 'protocolos') return 'fbe-hecho';
+  if (n?.tipo === 'nutricion' && /^Te toca: /.test(String(n?.titulo || ''))) return 'fbe-comida';
+  if (n?.tipo === 'sesion_hoy') return 'fbe-sesion';
+  return null;
+}
 export function cuerpoApns(n) {
-  return { aps: { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' }, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null };
+  const aps = { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' };
+  const cat = categoriaApns(n);
+  if (cat) aps.category = cat;
+  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null };
 }
 
 const CADUCADA_400 = new Set(['BadDeviceToken', 'DeviceTokenNotForTopic']);

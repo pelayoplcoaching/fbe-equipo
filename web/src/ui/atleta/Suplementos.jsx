@@ -28,7 +28,7 @@ export function TarjetaSuplementos({ estado }) {
   const [abierta, setAbierta] = useState(false);
   const d = estado.datos;
   // (Widgets) los de hoy, para «Lo de hoy» en la app de iPhone
-  usePiezaWidget('s', d && atleta.estado !== 'baja' ? suplementosDeHoy(d, fechaMadrid()).lista.map((s) => ({ id: s.id, nombre: s.nombre, tomado: !!s.tomado })) : null);
+  usePiezaWidget('s', d && atleta.estado !== 'baja' ? suplementosDeHoy(d, fechaMadrid()).lista.map((s) => ({ id: s.id, nombre: s.nombre, tomado: !!s.tomado, aviso: s.aviso_hora || null })) : null);
   if (!d || atleta.estado === 'baja') return null;
   const hoy = fechaMadrid();
   const { lista, quedan, total } = suplementosDeHoy(d, hoy);

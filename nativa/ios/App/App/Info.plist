@@ -39,6 +39,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Para que el final del descanso suene como una alarma, también con el iPhone en silencio.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para grabar tus series y hacer fotos de tus comidas y de tu progreso.</string>
 	<key>NSHealthShareUsageDescription</key>

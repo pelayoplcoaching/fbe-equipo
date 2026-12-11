@@ -159,6 +159,19 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   // v0.55: la bandeja de salida (lo que se está enviando, o espera la cobertura) y lo recién salido (con su ✓ hasta que
   // llega la conversación de la base)
   const salida = useMemo(() => salidaDe(api), [api]);
+  // (mejoras nativas, 11/12/2026) «Responder» desde el aviso del iPhone: lo escrito sale por la bandeja de salida en
+  // cuanto se abre esta conversación (ui/respuesta-aviso.js)
+  useEffect(() => {
+    if (!salida || !globalThis.Capacitor?.isNativePlatform?.()) return undefined;
+    let vivo = true;
+    const tomar = () => import('./respuesta-aviso.js').then((m) => {
+      const t = vivo ? m.tomarRespuesta({ atletaId, yo }) : null;
+      if (t) { try { salida.encolar({ atletaId, autor: yo, texto: t, respondeA: null }); } catch (err) { aviso(err.message, 'error'); } }
+    }).catch(() => {});
+    tomar();
+    window.addEventListener('fbe-respuesta-aviso', tomar);
+    return () => { vivo = false; window.removeEventListener('fbe-respuesta-aviso', tomar); };
+  }, [salida, atletaId, yo]);
   const [pend, setPend] = useState(() => salida?.pendientes(atletaId) || []);
   const pendRef = useRef(pend);
   pendRef.current = pend;

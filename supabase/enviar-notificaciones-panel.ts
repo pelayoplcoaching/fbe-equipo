@@ -166,8 +166,19 @@ var GRUPO_APNS = {
   cuestionario_recibido: "atletas",
   tarea_hecha: "atletas"
 };
+function categoriaApns(n) {
+  const url = String(n?.url || "");
+  if ((n?.tipo === "respuesta" || n?.tipo === "mensaje") && /^#mensajes(\/[0-9a-f-]{36})?$/.test(url)) return "fbe-mensaje";
+  if (n?.tipo === "suplementos" || n?.tipo === "protocolos") return "fbe-hecho";
+  if (n?.tipo === "nutricion" && /^Te toca: /.test(String(n?.titulo || ""))) return "fbe-comida";
+  if (n?.tipo === "sesion_hoy") return "fbe-sesion";
+  return null;
+}
 function cuerpoApns(n) {
-  return { aps: { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" }, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null };
+  const aps = { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" };
+  const cat = categoriaApns(n);
+  if (cat) aps.category = cat;
+  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null };
 }
 var CADUCADA_400 = /* @__PURE__ */ new Set(["BadDeviceToken", "DeviceTokenNotForTopic"]);
 var NUESTRAS_400 = /* @__PURE__ */ new Set(["BadTopic", "MissingTopic", "TopicDisallowed", "InvalidPushType", "BadExpirationDate", "BadPriority", "BadCollapseId", "PayloadEmpty"]);

@@ -40,7 +40,7 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
   const objW = objetivoDelDia(planVigente(planes.datos || [], hoy), true);
   const conEntradasW = ordenarTomas([...(recetario.datos?.tomas || []), ...deHoy.map((e) => e.toma)]).filter((x) => deHoy.some((e) => e.toma === x));
   usePiezaWidget('menu', salud && menu.datos ? {
-    deHoy: deHoy.map((e) => ({ id: e.id, toma: e.toma, texto: e.texto, hecho: !!e.hecho, proteina_g: e.proteina_g ?? null })),
+    deHoy: deHoy.map((e) => ({ id: e.id, toma: e.toma, texto: e.texto, hecho: !!e.hecho, proteina_g: e.proteina_g ?? null, fuera: !!e.fuera })),
     tomaAhora: tomaDeLaHora(new Date().getHours(), conEntradasW), nombres: NOMBRE_TOMA, objetivo: objW?.proteina ?? null,
   } : null);
   // (079) sin menú, en compacto salen solo los dos accesos, y solo cuando ya se sabe que hoy no hay nada (mientras carga, nada: Hoy no salta)

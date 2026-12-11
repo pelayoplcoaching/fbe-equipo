@@ -7,6 +7,7 @@ import Foundation
 // apunta al abrirse). Aparecen solos en la app Atajos, en Spotlight y al configurar el botón de Acción.
 
 /// «Oye Siri, empieza mi sesión en FBE Equipo»: abre la app en la sesión de hoy
+@available(iOS 17.0, *)
 struct AbrirSesionHoy: AppIntent {
     static var title: LocalizedStringResource = "Empezar mi sesión"
     static var description = IntentDescription("Abre tu sesión de hoy.")
@@ -14,12 +15,13 @@ struct AbrirSesionHoy: AppIntent {
     init() {}
     @MainActor
     func perform() async throws -> some IntentResult {
-        if let url = URL(string: "fbeequipo://sesion") { FbeAppPlugin.abrir(url) }
+        if let url = URL(string: "fbeequipo://empezar") { FbeAppPlugin.abrir(url) }
         return .result()
     }
 }
 
 /// «Oye Siri, ¿qué me toca hoy en FBE Equipo?»: la sesión de hoy, dicha (sin abrir la app)
+@available(iOS 17.0, *)
 struct QueMeTocaHoy: AppIntent {
     static var title: LocalizedStringResource = "Qué me toca hoy"
     static var description = IntentDescription("Te dice tu sesión de hoy.")
@@ -43,6 +45,7 @@ struct QueMeTocaHoy: AppIntent {
 }
 
 /// Un suplemento o un protocolo de hoy (los de «Lo de hoy»)
+@available(iOS 17.0, *)
 struct CosaDeHoy: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Lo de hoy"
     static var defaultQuery = CosasDeHoy()
@@ -51,6 +54,7 @@ struct CosaDeHoy: AppEntity {
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(nombre)") }
 }
 
+@available(iOS 17.0, *)
 struct CosasDeHoy: EntityQuery {
     init() {}
     func entities(for identifiers: [String]) async throws -> [CosaDeHoy] { Self.todas().filter { identifiers.contains($0.id) } }
@@ -62,6 +66,7 @@ struct CosasDeHoy: EntityQuery {
 }
 
 /// «Oye Siri, apunta la creatina en FBE Equipo»
+@available(iOS 17.0, *)
 struct ApuntarCosaHoy: AppIntent {
     static var title: LocalizedStringResource = "Apuntar lo de hoy"
     static var description = IntentDescription("Marca como hecho un suplemento o un protocolo de hoy.")
@@ -74,6 +79,7 @@ struct ApuntarCosaHoy: AppIntent {
     }
 }
 
+@available(iOS 17.0, *)
 struct AtajosFBE: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AbrirSesionHoy(),

@@ -92,7 +92,7 @@ export function TarjetaProtocolos({ irA }) {
   const con128 = useCarga(() => (conCardioActivo ? hay128(backend) : Promise.resolve(false)), [conCardioActivo]).datos === true;
   // (Widgets) los de hoy, para «Lo de hoy» en la app de iPhone (los que están en pausa, fuera)
   const hoyW = fechaMadrid();
-  usePiezaWidget('p', d && atleta?.estado !== 'baja' ? activosDe(d).map(({ protocolo: p }) => { const st = estadoProtocolo(d, p.id, hoyW); return { p: { id: p.id, titulo: p.titulo }, st: { planHoy: !!st.planHoy }, hecho: !!st.hoy, listo: !!listoHoy(st, p, hoyW), pausa: !!st.enPausa }; })
+  usePiezaWidget('p', d && atleta?.estado !== 'baja' ? activosDe(d).map(({ protocolo: p, fila }) => { const st = estadoProtocolo(d, p.id, hoyW); return { p: { id: p.id, titulo: p.titulo }, st: { planHoy: !!st.planHoy }, hecho: !!st.hoy, listo: !!listoHoy(st, p, hoyW), pausa: !!st.enPausa, nombre: fila?.nombre || null, aviso: fila?.aviso_hora || null }; })
     .filter((x) => !x.pausa) : null);
   if (!d || atleta?.estado === 'baja') return null;
   const activos = activosDe(d);

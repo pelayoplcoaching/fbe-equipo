@@ -54,7 +54,9 @@ export function useWidgetsDe({ uid, api = null, backend = null, marcas = false }
     const recoger = () => { if (marcas && api && document.visibilityState === 'visible') mod.then((m) => vivo && m.aplicarMarcas({ api, backend })).catch(() => {}); };
     mod.then((m) => { if (!vivo) return; m.widgetsDe(uid); m.oirDescanso(); m.oirEnlaces(); recoger(); }).catch(() => {});
     document.addEventListener('visibilitychange', recoger);
-    return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); };
+    // (mejoras nativas) «Hecho» o «Me lo he comido» en un aviso, con la app abierta
+    window.addEventListener('fbe-marcas-widgets', recoger);
+    return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); window.removeEventListener('fbe-marcas-widgets', recoger); };
   }, [uid, marcas]);
 }
 export function olvidarWidgetsApp() {

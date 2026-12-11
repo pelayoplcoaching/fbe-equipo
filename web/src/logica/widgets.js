@@ -54,12 +54,16 @@ export function piezaSemana({ hoy, diasHechos = [], diasPrevistos = [], hechas =
 
 // 2 · «Lo de hoy»: suplementos (s:id) y protocolos (p:id), cada uno con si está hecho. Fuera el cardio (pide tipo y
 // minutos) y lo que marcó la sesión del plan (no se desmarca desde fuera)
+// (mejoras nativas, 11/12/2026) Con «Hecho» en el aviso de su hora, el iPhone sabe cuál es: h, la hora de su aviso
+// («08:30»); t, el nombre tal como lo pone el aviso («Te toca: …»: el del suplemento hasta 40 letras; el del protocolo, 60)
+const horaAviso = (h) => (/^\d{2}:\d{2}/.test(String(h || '')) ? String(h).slice(0, 5) : undefined);
 export function piezaSuplementos(lista = []) {
-  return (lista || []).filter((s) => s && s.id != null && s.nombre).map((s) => ({ id: `s:${s.id}`, txt: corta(s.nombre, 30), hecho: !!s.tomado }));
+  return (lista || []).filter((s) => s && s.id != null && s.nombre)
+    .map((s) => ({ id: `s:${s.id}`, txt: corta(s.nombre, 30), hecho: !!s.tomado, h: horaAviso(s.aviso), t: String(s.nombre).slice(0, 40) }));
 }
 export function piezaProtocolos(lista = []) {
   return (lista || []).filter((x) => x?.p?.id && x.p.id !== 'cardio' && !x.st?.planHoy)
-    .map((x) => ({ id: `p:${x.p.id}`, txt: corta(x.p.titulo || x.p.nombre || x.p.id, 30), hecho: !!(x.hecho || x.listo) }));
+    .map((x) => ({ id: `p:${x.p.id}`, txt: corta(x.p.titulo || x.p.nombre || x.p.id, 30), hecho: !!(x.hecho || x.listo), h: horaAviso(x.aviso), t: String(x.nombre || x.p.titulo || x.p.id).slice(0, 60) }));
 }
 
 // 5 · «Menú de hoy»: la comida que toca (la de esta hora con algo sin comer, o la siguiente), su proteína y lo que llevas
@@ -84,6 +88,9 @@ export function piezaMenu({ deHoy = [], tomaAhora = null, nombres = {}, objetivo
     llevas: obj > 0 ? `${Math.round(comidas)} g` : null,
     de: obj > 0 ? `de ${obj} g hoy` : null,
     comido: false,
+    // (mejoras nativas) lo que queda por comer hoy, para «Me lo he comido» en el aviso de cada comida (que dice el primer
+    // plato de esa comida, hasta 60 letras, y marca todos los de esa comida)
+    pend: pend.filter((e) => !e.fuera && e.id != null).slice(0, 16).map((e) => ({ id: String(e.id), toma: String(e.toma || ''), t: String(e.texto || '').slice(0, 60) })),
   };
 }
 

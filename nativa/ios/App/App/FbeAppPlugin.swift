@@ -18,7 +18,11 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pedirValoracion", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "indexar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "borrarIndice", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "borrarIndice", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "alarmaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "alarmaPedir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "alarmaProgramar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "alarmaCancelar", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -27,7 +31,7 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             guard let escena = UIApplication.shared.connectedScenes
                 .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else { call.resolve(["ok": false]); return }
-            AppStore.requestReview(in: escena)
+            if #available(iOS 16.0, *) { AppStore.requestReview(in: escena) } else { SKStoreReviewController.requestReview(in: escena) }
             call.resolve(["ok": true])
         }
     }
@@ -57,6 +61,26 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio]) { _ in call.resolve() }
     }
 
+    // MARK: el final del descanso como una alarma (Alarma.swift)
+
+    @objc func alarmaEstado(_ call: CAPPluginCall) {
+        call.resolve(["estado": AlarmaDescanso.estado()])
+    }
+    @objc func alarmaPedir(_ call: CAPPluginCall) {
+        Task { call.resolve(["estado": await AlarmaDescanso.pedir()]) }
+    }
+    /// fin: cuándo acaba el descanso (ms); titulo: lo que dice la alarma
+    @objc func alarmaProgramar(_ call: CAPPluginCall) {
+        let fin = call.getDouble("fin") ?? 0
+        let titulo = String((call.getString("titulo") ?? "¡Vamos! Descanso terminado").prefix(60))
+        let segundos = fin / 1000 - Date().timeIntervalSince1970
+        Task { call.resolve(["ok": await AlarmaDescanso.programar(segundos: segundos, titulo: titulo)]) }
+    }
+    @objc func alarmaCancelar(_ call: CAPPluginCall) {
+        AlarmaDescanso.cancelar()
+        call.resolve()
+    }
+
     /// De un resultado del buscador a la dirección que entiende la web (ui/widgets-app.js, pantallaDeEnlace)
     static func enlaceDeBusqueda(_ identificador: String) -> URL? {
         let ruta = identificador.split(separator: "|", maxSplits: 1).first.map(String.init) ?? ""
@@ -65,10 +89,23 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         return URL(string: "fbeequipo://ir/\(limpia)")
     }
 
-    /// Abre la app en una dirección (la recibe la web con appUrlOpen, que Capacitor guarda si aún no está escuchando)
+    /// Abre la app en una dirección (la recibe la web con appUrlOpen, que Capacitor guarda si aún no está escuchando).
+    /// Con la app recién abierta (Siri, el buscador), lo que llega antes de que exista Capacitor espera a que exista.
+    private static var listo = false
+    private static var pendientes: [URL] = []
     static func abrir(_ url: URL) {
         DispatchQueue.main.async {
+            guard listo else { pendientes.append(url); return }
             _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: url, options: [:])
+        }
+    }
+
+    override public func load() {
+        DispatchQueue.main.async {
+            FbeAppPlugin.listo = true
+            let p = FbeAppPlugin.pendientes
+            FbeAppPlugin.pendientes = []
+            for u in p { _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: u, options: [:]) }
         }
     }
 }
