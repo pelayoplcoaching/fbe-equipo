@@ -17,7 +17,6 @@ final class RelojPuente: NSObject, WCSessionDelegate {
 
     private var datos: String?
     private var vivo: [String: Any]?
-    private var sesionAbierta: Double?
     private let salud = HKHealthStore()
 
     private var sesion: WCSession? { WCSession.isSupported() ? WCSession.default : nil }
@@ -39,11 +38,11 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         var v = nuevo
         // el descanso no sabe cuándo empezó la sesión: se queda el de antes
         if v != nil, v?["desde"] == nil, let d = vivo?["desde"] { v?["desde"] = d }
+        // al empezar una sesión (no un descanso suelto), el reloj se abre en modo entreno (si lo hay y tiene la app)
+        let empieza = vivo == nil && (v?["modo"] as? String) == "serie"
         vivo = v
         enviar(["vivo": v ?? [:]])
-        // la primera vez de cada sesión, el reloj se abre en modo entreno (si lo hay y tiene la app)
-        if let v, let desde = v["desde"] as? Double, desde != sesionAbierta { sesionAbierta = desde; abrirEnReloj() }
-        if v == nil { sesionAbierta = nil }
+        if empieza { abrirEnReloj() }
     }
 
     private func abrirEnReloj() {
@@ -87,5 +86,31 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         if let bpm = m["bpm"] as? Int, bpm > 25, bpm < 250 {
             DispatchQueue.main.async { self.alPulso?(bpm) }
         }
+        if let accion = m["accion"] as? String { DispatchQueue.main.async { self.descanso(accion) } }
+    }
+
+    /// «+30 s» y «Saltar» desde el reloj: lo mismo que los botones de la pantalla bloqueada (Descanso.swift), que la web
+    /// recibe como evento «descanso»
+    private func descanso(_ accion: String) {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.1, *) else { return }
+        Task {
+            switch accion {
+            case "mas30":
+                guard let fin = await Descanso.sumar(30) else { return }
+                AvisoDescanso.programar(fin: fin)
+                NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "mas30", "fin": fin.timeIntervalSince1970 * 1000])
+                await MainActor.run {
+                    if var v = self.vivo { v["fin"] = fin.timeIntervalSince1970; self.vivo = v; self.enviar(["vivo": v]) }
+                }
+            case "saltar":
+                await Descanso.terminar()
+                AvisoDescanso.quitar()
+                NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "saltar"])
+            default:
+                break
+            }
+        }
+        #endif
     }
 }

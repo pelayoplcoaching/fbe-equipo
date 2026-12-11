@@ -10,6 +10,8 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
 
     @Published var datos: DatosWidgets?
     @Published var vivo: SesionVivaReloj?
+    /// Si el iPhone está a mano para recibir «+30 s» y «Saltar»
+    @Published var alcanzable = false
 
     private var avisoDescanso: Task<Void, Never>?
 
@@ -29,6 +31,14 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         let s = WCSession.default
         guard s.activationState == .activated, s.isReachable else { return }
         s.sendMessage(["bpm": bpm], replyHandler: nil, errorHandler: nil)
+    }
+
+    /// «+30 s» o «Saltar» en el descanso: lo hace el iPhone (como en la pantalla bloqueada)
+    func mandarAccion(_ accion: String) {
+        let s = WCSession.default
+        guard s.activationState == .activated, s.isReachable else { return }
+        WKInterfaceDevice.current().play(.click)
+        s.sendMessage(["accion": accion], replyHandler: nil, errorHandler: nil)
     }
 
     private func aplicar(_ c: [String: Any]) {
@@ -61,7 +71,12 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         let c = session.receivedApplicationContext
-        Task { @MainActor in self.aplicar(c) }
+        let a = session.isReachable
+        Task { @MainActor in self.aplicar(c); self.alcanzable = a }
+    }
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        let a = session.isReachable
+        Task { @MainActor in self.alcanzable = a }
     }
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
         Task { @MainActor in self.aplicar(applicationContext) }

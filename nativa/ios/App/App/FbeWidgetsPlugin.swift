@@ -106,7 +106,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// toca y las series hechas. desde: cuándo empezó (ms)
     @objc func sesionVivo(_ call: CAPPluginCall) {
         var v = vivoReloj(call, modo: "serie", fin: nil)
-        v["desde"] = (fecha(call, "desde") ?? Date()).timeIntervalSince1970
+        if let d = fecha(call, "desde") { v["desde"] = d.timeIntervalSince1970 }
         v["serie"] = call.getString("siguiente").map { String($0.prefix(60)) }
         RelojPuente.shared.mandarVivo(v)
         #if canImport(ActivityKit)

@@ -50,6 +50,7 @@
 		FBE5D173FA23E550584E6B45 /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
 		FBE519BE48E89E7296AF3D91 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FBE56268717F8025EC1421E3 /* Assets.xcassets */; };
 		FBE5E8655CAF2BFF923D2FE4 /* FBEReloj.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = FBE5F4C4CBD986E77C186794 /* FBEReloj.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FBE5AC4429088C3A91922647 /* RelojPuente.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -150,6 +151,7 @@
 		FBE50CC0548E8DA3513DBD21 /* FBEReloj.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FBEReloj.entitlements; sourceTree = "<group>"; };
 		FBE56268717F8025EC1421E3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FBE5F4C4CBD986E77C186794 /* FBEReloj.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FBEReloj.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelojPuente.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -212,6 +214,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */,
 				FBE5E59BC03D3A4A21706902 /* Pulso.swift */,
 				FBE55EFA2C732D90E1B122A5 /* Comida.swift */,
 				FBE5910C9E894217156526D1 /* AvisosRouter.swift */,
@@ -458,6 +461,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5AC4429088C3A91922647 /* RelojPuente.swift in Sources */,
 				FBE54838FB543D587A8A34BD /* Pulso.swift in Sources */,
 				FBE5B74FB63258891F043B36 /* Comida.swift in Sources */,
 				FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */,

@@ -72,6 +72,7 @@ struct HoyReloj: View {
 struct SesionReloj: View {
     let vivo: SesionVivaReloj
     @EnvironmentObject var entreno: EntrenoReloj
+    @EnvironmentObject var conexion: ConexionReloj
 
     var body: some View {
         ScrollView {
@@ -87,6 +88,7 @@ struct SesionReloj: View {
                             .foregroundStyle(ColorReloj.oro)
                     }
                     if let siguiente = vivo.serie { Text("Luego: \(siguiente)").font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                    BotonesDescanso()
                 } else if let serie = vivo.serie {
                     Text(serie).font(.title3).foregroundStyle(ColorReloj.oro).lineLimit(2)
                 }
@@ -102,6 +104,21 @@ struct SesionReloj: View {
             .padding(.horizontal, 4)
         }
         .navigationTitle("Sesión")
+    }
+}
+
+/// «+30 s» y «Saltar», como en la pantalla bloqueada (los hace el iPhone)
+struct BotonesDescanso: View {
+    @EnvironmentObject var conexion: ConexionReloj
+
+    var body: some View {
+        if conexion.alcanzable {
+            HStack(spacing: 6) {
+                Button { conexion.mandarAccion("mas30") } label: { Text("+30 s").frame(maxWidth: .infinity) }
+                Button { conexion.mandarAccion("saltar") } label: { Text("Saltar").frame(maxWidth: .infinity) }
+            }
+            .buttonStyle(.bordered)
+        }
     }
 }
 
