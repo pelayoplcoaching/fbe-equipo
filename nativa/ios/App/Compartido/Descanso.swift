@@ -69,6 +69,16 @@ struct DescansoAtributos: ActivityAttributes {
         var ejercicio: String?
         /// «80 kg × 6»
         var ahora: String?
+        /// (mejoras nativas, 11/12/2026) la sesión entera en vivo: «serie» entre descanso y descanso (inicio es entonces
+        /// cuándo empezó la sesión, y el reloj cuenta hacia arriba); nil o «descanso», la cuenta atrás de siempre
+        var modo: String? = nil
+        /// «Pierna A»
+        var sesion: String? = nil
+        /// las series hechas de las que tiene la sesión
+        var hechas: Int? = nil
+        var total: Int? = nil
+
+        var enSerie: Bool { modo == "serie" }
     }
     /// «Descanso»
     var titulo: String

@@ -5,26 +5,50 @@ import AppIntents
 
 /// (Widgets) 6 · El descanso en vivo: pantalla bloqueada, isla dinámica, Apple Watch y StandBy. La luna es el anillo de
 /// la cuenta atrás; en los 10 últimos segundos pasa a oro. «+30 s» y «Saltar» corren en la app (Descanso.swift).
+/// (Mejoras nativas, 11/12/2026) Y la sesión entera: entre descanso y descanso sigue ahí (modo «serie»), con el reloj de
+/// la sesión, lo que toca y las series hechas (SesionBloqueada, al final).
 /// Las piezas van aparte (AnilloLuna, IslaAnillo, IslaCuenta, IslaAbajo…) para poder pintarlas en nativa/capturas.
 struct DescansoVivo: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DescansoAtributos.self) { ctx in
-            DescansoBloqueada(estado: ctx.state)
-                .activityBackgroundTint(Paleta.nocheHonda)
-                .activitySystemActionForegroundColor(Paleta.blanco)
-                .widgetURL(Enlace.url("sesion"))
+            Group {
+                if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
+            }
+            .activityBackgroundTint(Paleta.nocheHonda)
+            .activitySystemActionForegroundColor(Paleta.blanco)
+            .widgetURL(Enlace.url("sesion"))
         } dynamicIsland: { ctx in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { IslaAnillo(estado: ctx.state) }
-                DynamicIslandExpandedRegion(.trailing) { IslaCuenta(estado: ctx.state) }
-                DynamicIslandExpandedRegion(.center) { EtiquetaDescanso(logo: true) }
-                DynamicIslandExpandedRegion(.bottom) { IslaAbajo(estado: ctx.state) }
+                DynamicIslandExpandedRegion(.leading) {
+                    if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state) }
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state) }
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    if ctx.state.enSerie { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state) }
+                }
             } compactLeading: {
-                AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
+                if ctx.state.enSerie {
+                    Image(systemName: "dumbbell.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Paleta.lila)
+                } else {
+                    AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
+                }
             } compactTrailing: {
-                CuentaCompacta(estado: ctx.state)
+                if ctx.state.enSerie {
+                    RelojSesion(estado: ctx.state, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
+                } else {
+                    CuentaCompacta(estado: ctx.state)
+                }
             } minimal: {
-                AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
+                if ctx.state.enSerie {
+                    Image(systemName: "dumbbell.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Paleta.lila)
+                } else {
+                    AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
+                }
             }
             .widgetURL(Enlace.url("sesion"))
             .keylineTint(Paleta.lila)
@@ -222,6 +246,131 @@ struct DescansoBloqueada: View {
             ZStack {
                 LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
                 RadialGradient(colors: [Paleta.lila.opacity(0.28), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
+            }
+        )
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+// MARK: (mejoras nativas, 11/12/2026) la sesión entera en vivo, entre descanso y descanso
+
+/// «Pierna A» con las pesas delante (y, en la isla, el logo)
+struct EtiquetaSesion: View {
+    let nombre: String?
+    var logo = false
+    var body: some View {
+        HStack(spacing: 4) {
+            if logo { LogoFBE(tam: 14).padding(.trailing, 2) }
+            Image(systemName: "dumbbell.fill").font(.system(size: 11, weight: .bold))
+            Text(nombre?.isEmpty == false ? nombre! : "Sesión").font(.etiqueta(13)).lineLimit(1)
+        }
+        .foregroundStyle(Paleta.lavanda)
+    }
+}
+
+/// El reloj de la sesión, hacia arriba desde que empezó (en las capturas, quieto)
+struct RelojSesion: View {
+    @Environment(\.enCaptura) private var enCaptura
+    let estado: DescansoAtributos.ContentState
+    var tam: CGFloat
+    var color: Color = Paleta.blanco
+    var body: some View {
+        Group {
+            if enCaptura { Text("24:10") } else { Text(estado.inicio, style: .timer) }
+        }
+        .font(.cifra(tam)).monospacedDigit().foregroundStyle(color)
+        .multilineTextAlignment(.trailing)
+        .shadow(color: Paleta.lila.opacity(tam > 20 ? 0.5 : 0), radius: 8)
+    }
+}
+
+/// Las series hechas de la sesión, en un anillo (lo hecho en oro) con las pesas dentro
+struct AnilloSeries: View {
+    let estado: DescansoAtributos.ContentState
+    var icono: CGFloat = 16
+    private var parte: Double {
+        guard let h = estado.hechas, let t = estado.total, t > 0 else { return 0 }
+        return min(1, max(0, Double(h) / Double(t)))
+    }
+    var body: some View {
+        ZStack {
+            Circle().fill(Paleta.tarjeta)
+            Circle().stroke(Color.white.opacity(0.12), lineWidth: max(3, icono * 0.3))
+            Circle().trim(from: 0, to: parte)
+                .stroke(LinearGradient(colors: [Paleta.oro, Paleta.lila], startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: max(3, icono * 0.3), lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Image(systemName: "dumbbell.fill").font(.system(size: icono, weight: .semibold)).foregroundStyle(Paleta.lavanda)
+        }
+    }
+}
+
+/// «12 de 20 series»
+func lineaSeries(_ e: DescansoAtributos.ContentState) -> Text? {
+    guard let h = e.hechas, let t = e.total, t > 0 else { return nil }
+    return Text("\(h)").font(.cifra(14)).foregroundStyle(Paleta.oro) + Text(" de \(t) series").font(.system(size: 13, weight: .medium)).foregroundStyle(Paleta.lavanda)
+}
+
+/// «Ahora: Sentadilla» (lo que toca después del descanso)
+func lineaAhoraSesion(_ e: DescansoAtributos.ContentState) -> Text? {
+    guard let ej = e.ejercicio, !ej.isEmpty else { return nil }
+    return Text("Ahora: ").font(.system(size: 13, weight: .semibold)).foregroundStyle(Paleta.oro) + Text(ej).font(.system(size: 14, weight: .bold)).foregroundStyle(Paleta.blanco)
+}
+
+struct IslaSeries: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        AnilloSeries(estado: estado, icono: 15).frame(width: 48, height: 48).padding(.leading, 4)
+            .shadow(color: Paleta.lila.opacity(0.4), radius: 8)
+    }
+}
+
+struct IslaAbajoSesion: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        VStack(spacing: 6) {
+            if let a = lineaAhoraSesion(estado) { a.lineLimit(1) }
+            HStack(spacing: 8) {
+                if let s = estado.serie { Ficha(texto: s, icono: "repeat") }
+                Spacer(minLength: 4)
+                if let l = lineaSeries(estado) { l.lineLimit(1) }
+            }
+            .padding(.horizontal, 6)
+        }
+    }
+}
+
+/// La pantalla bloqueada durante la sesión: el anillo de series, el nombre y el reloj, lo que toca y la serie
+struct SesionBloqueada: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(spacing: 8) {
+                AnilloSeries(estado: estado, icono: 18)
+                    .frame(width: 62, height: 62)
+                    .shadow(color: Paleta.lila.opacity(0.4), radius: 10)
+                LogoFBE(tam: 14)
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline) {
+                    EtiquetaSesion(nombre: estado.sesion)
+                    Spacer()
+                    RelojSesion(estado: estado, tam: 30).frame(maxWidth: 110, alignment: .trailing)
+                }
+                if let a = lineaAhoraSesion(estado) { a.lineLimit(1) }
+                if let s = estado.serie {
+                    HStack(spacing: 7) {
+                        Ficha(texto: s, icono: "repeat")
+                        PuntosSerie(serie: s)
+                    }
+                }
+                if let l = lineaSeries(estado) { l.lineLimit(1) }
+            }
+        }
+        .padding(14)
+        .background(
+            ZStack {
+                LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Paleta.oro.opacity(0.16), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
             }
         )
         .environment(\.colorScheme, .dark)

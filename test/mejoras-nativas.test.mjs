@@ -19,6 +19,7 @@ const plugins = {
   FbeSalud: { guardarAtencionPlena: async (o) => { llamadas.push(['atencion', o.minutos]); return { ok: true }; } },
 };
 globalThis.Capacitor = { isNativePlatform: () => true, Plugins: plugins };
+globalThis.window = new EventTarget();
 const X = await import('../web/src/ui/app-extra.js');
 const DIA = 86400000, T0 = Date.UTC(2026, 11, 1, 10);
 
@@ -107,6 +108,99 @@ console.log('\n6 · El icono oscuro y tintado, y el iPad');
   check(ap.includes('dark') && ap.includes('tinted') && c.images.every((i) => existsSync(new URL(`../nativa/ios/App/App/Assets.xcassets/AppIcon.appiconset/${i.filename}`, import.meta.url))), 'tres versiones del icono (normal, oscuro y tintado) y sus imágenes');
   const info = leer('nativa/ios/App/App/Info.plist');
   check(info.includes('UISupportedInterfaceOrientations~ipad') && /TARGETED_DEVICE_FAMILY = "1,2"/.test(leer('nativa/ios/App/App.xcodeproj/project.pbxproj')), 'sigue para iPad (quitarlo de una app publicada no se puede), en las cuatro orientaciones');
+}
+
+console.log('\n7 · Los botones de los avisos');
+{
+  const { categoriaApns, cuerpoApns } = await import('../supabase/functions/enviar-notificaciones/apns.js');
+  const U = '0b0e6f2a-1111-4222-8333-444455556666';
+  check(categoriaApns({ tipo: 'respuesta', url: '#mensajes' }) === 'fbe-mensaje' && categoriaApns({ tipo: 'mensaje', url: `#mensajes/${U}` }) === 'fbe-mensaje', 'los mensajes del chat, «Responder» (al coach y al atleta)');
+  check(categoriaApns({ tipo: 'respuesta', url: `#videos/${U}` }) === null, 'la corrección de un vídeo no se responde desde el aviso');
+  check(categoriaApns({ tipo: 'suplementos' }) === 'fbe-hecho' && categoriaApns({ tipo: 'protocolos' }) === 'fbe-hecho', 'suplementos y protocolos, «Hecho»');
+  check(categoriaApns({ tipo: 'nutricion', titulo: 'Te toca: Avena con yogur' }) === 'fbe-comida' && categoriaApns({ tipo: 'nutricion', titulo: '¿Te pesas hoy?' }) === null, 'la comida de su hora, «Me lo he comido» (pesarse, no)');
+  check(categoriaApns({ tipo: 'sesion_hoy' }) === 'fbe-sesion' && categoriaApns({ tipo: 'checkin' }) === null, 'la sesión, «Empezar»; el resto, sin botones');
+  check(cuerpoApns({ tipo: 'suplementos', titulo: 'x' }).aps.category === 'fbe-hecho' && !('category' in cuerpoApns({ tipo: 'checkin', titulo: 'x' }).aps), 'va en el aviso (aps.category)');
+  const r = leer('nativa/ios/App/App/AvisosRouter.swift');
+  check(['fbe-mensaje', 'fbe-hecho', 'fbe-comida', 'fbe-sesion'].every((c) => r.includes(`identifier: "${c}"`)), 'el iPhone conoce las cuatro categorías');
+  check(r.includes('UNTextInputNotificationAction') && /responder.*options: \[\.foreground\]/s.test(r) && /hecho = UNNotificationAction\(identifier: Self\.hecho, title: "Hecho", options: \[\]/.test(r), '«Responder» abre la app (la web lo manda); «Hecho», sin abrirla');
+  check(leer('nativa/ios/App/App/AppDelegate.swift').includes('AvisosRouter.instalar()') && leer('nativa/ios/App/App/ViewController.swift').includes('AvisosRouter.engancharCapacitor(bridge?.notificationRouter)'), 'va delante del de Capacitor desde el arranque');
+  check(r.includes('pendientes.append(response)') && r.includes('AlmacenWidgets.marcar'), 'lo que llega antes que Capacitor no se pierde; lo marcado va como lo de los widgets');
+
+  // Qué sabe el iPhone para marcar (lo que la web deja para los widgets)
+  const W = await import('../web/src/logica/widgets.js');
+  const s = W.piezaSuplementos([{ id: 'a', nombre: 'Creatina monohidrato de muy buena calidad y pura', tomado: false, aviso: '08:30:00' }, { id: 'b', nombre: 'Omega 3', tomado: false, aviso: null }]);
+  check(s[0].h === '08:30' && s[0].t.length === 40 && s[1].h === undefined, 'cada suplemento, con la hora de su aviso y su nombre como lo corta el aviso (40)');
+  const p = W.piezaProtocolos([{ p: { id: 'meditar', titulo: 'Meditar' }, st: {}, hecho: false, nombre: 'Meditar diez minutos', aviso: '21:00' }]);
+  check(p[0].h === '21:00' && p[0].t === 'Meditar diez minutos', 'cada protocolo, con su nombre (el del aviso) y su hora');
+  const m = W.piezaMenu({ deHoy: [{ id: 1, toma: 'comida', texto: 'Arroz', hecho: false }, { id: 2, toma: 'comida', texto: 'Fruta', hecho: false }, { id: 3, toma: 'cena', texto: 'X', hecho: false, fuera: true }, { id: 4, toma: 'desayuno', texto: 'Y', hecho: true }], tomaAhora: 'comida' });
+  check(m.pend.length === 2 && m.pend[0].toma === 'comida' && m.pend.every((e) => e.id !== '3' && e.id !== '4'), 'lo que queda por comer hoy (sin lo de fuera ni lo comido)');
+  const sw = leer('nativa/ios/App/Compartido/WidgetsDatos.swift');
+  check(/var h: String\? = nil/.test(sw) && /var pend: \[Plato\]\? = nil/.test(sw), 'y el iPhone lo lee');
+  check(r.includes('" y \\\\d+ más$"') || r.includes('#" y \\d+ más$"#'), '«Te toca: Avena y 2 más» se queda en «Avena»');
+
+  // La web: responder, empezar y lo marcado
+  const R = await import('../web/src/ui/respuesta-aviso.js');
+  check(R.ponerRespuesta('  Perfecto, mañana lo hago ', '#mensajes', 1000) && R.tomarRespuesta({ atletaId: 'x', yo: 'coach' }, 2000) === null && R.tomarRespuesta({ atletaId: 'x', yo: 'atleta' }, 2000) === 'Perfecto, mañana lo hago', 'la respuesta del atleta la manda su chat (y no otro)');
+  check(R.ponerRespuesta('Vale', `#mensajes/${U}`, 0) && R.tomarRespuesta({ atletaId: 'otro', yo: 'coach' }, 1) === null && R.tomarRespuesta({ atletaId: U, yo: 'coach' }, 1) === 'Vale', 'la del coach, el chat de ese atleta');
+  check(R.ponerRespuesta('Tarde', '#mensajes', 0) && R.tomarRespuesta({ yo: 'atleta' }, 11 * 60000) === null && !R.ponerRespuesta('   ', '#mensajes') && !R.ponerRespuesta('x', '#hoy'), 'pasados diez minutos, nada; vacía o fuera del chat, nada');
+  const av = leer('web/src/datos/avisos-app.js'), chat = leer('web/src/ui/Chat.jsx');
+  check(av.includes("accion === 'fbe-responder'") && chat.includes('tomarRespuesta({ atletaId, yo })') && chat.includes('salida.encolar({ atletaId, autor: yo, texto: t'), 'sale por la bandeja de salida del chat (con o sin cobertura)');
+  check(av.includes("accion === 'fbe-hecho' || accion === 'fbe-comido'") && leer('web/src/ui/nativo.js').includes("addEventListener('fbe-marcas-widgets', recoger)"), 'con la app abierta, lo marcado desde el aviso se apunta al momento');
+  check(av.includes("accion === 'fbe-empezar'") && leer('web/src/ui/atleta/AtletaApp.jsx').includes("e?.detail === 'sesion'") && pantallaDeEnlace('fbeequipo://empezar') === '#hoy' && leer('nativa/ios/App/App/Atajos.swift').includes('fbeequipo://empezar'), '«Empezar» y «Empieza mi sesión» abren la sesión que toca');
+}
+
+console.log('\n8 · El final del descanso como una alarma (iOS 26)');
+{
+  const a = leer('nativa/ios/App/Compartido/Alarma.swift'), info = leer('nativa/ios/App/App/Info.plist'), pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+  check(a.includes('AlarmManager.shared') && a.includes('#available(iOS 26.0, *)') && a.includes('canImport(AlarmKit)'), 'AlarmKit, solo en iOS 26 (en los de antes, el aviso de siempre)');
+  check(info.includes('NSAlarmKitUsageDescription') && (pbx.match(/-weak_framework/g) || []).length === 4, 'pide permiso y no rompe la app en iPhones de antes');
+  check(leer('nativa/ios/App/Compartido/Descanso.swift').includes('AlarmaDescanso.hayUna()') && leer('nativa/ios/App/Compartido/Descanso.swift').includes('AlarmaDescanso.cancelar()'), '«+30 s» y «Saltar» en la pantalla bloqueada mueven o quitan la alarma');
+  const av = leer('web/src/datos/avisos-app.js');
+  check(av.includes("alarmaProgramar({ fin: t + 1000") && /cancelarDescanso\(\) \{[\s\S]*alarmaCancelar/.test(av), 'la sesión la programa (un segundo después, como el aviso) y la quita');
+  check(leer('web/src/ui/NotificacionesHoja.jsx').includes('id="nt-alarma"'), 'se enciende en Notificaciones, solo en este iPhone');
+  // Sin permiso de alarmas, sigue el aviso
+  plugins.FbeApp.alarmaProgramar = async () => ({ ok: false });
+  const L = []; plugins.LocalNotifications = { schedule: async (o) => { L.push(o); }, cancel: async () => {} };
+  const A = await import('../web/src/datos/avisos-app.js');
+  const nat = await import('../web/src/ui/nativo.js');
+  nat.ponerPermisoAvisos('granted');
+  A.ponerAlarma(true);
+  const api = { preferenciasNotificaciones: async () => ({ desactivados: [] }) };
+  check(await A.programarDescanso(api, Date.now() + 60000, 'Sentadilla') === 'ok' && L.length === 1, 'si la alarma no se puede programar, sale el aviso de siempre');
+  plugins.FbeApp.alarmaProgramar = async () => ({ ok: true });
+  check(await A.programarDescanso(api, Date.now() + 60000, 'Sentadilla') === 'ok' && L.length === 1, 'con la alarma, no sale además el aviso');
+  A.ponerAlarma(false);
+}
+
+console.log('\n9 · La sesión entera en la pantalla bloqueada y la isla dinámica');
+{
+  const vivo = [];
+  plugins.FbeWidgets = {
+    sesionVivo: async (e) => { vivo.push(['sesion', e]); return { ok: true }; },
+    descansoEmpezar: async (e) => { vivo.push(['descanso', e]); return { ok: true }; },
+    descansoTerminar: async () => { vivo.push(['fuera']); },
+  };
+  const EC = await import('../web/src/ui/en-curso.js');
+  const WA = await import('../web/src/ui/widgets-app.js');
+  const ATL = 'atl-1', desde = Date.now() - 20 * 60000;
+  await WA.seguirSesion(ATL);
+  check(!vivo.length, 'sin sesión a medias, nada');
+  EC.guardarEnCurso(ATL, { id: 's1', nombre: 'Pierna A', ejercicio: 'Sentadilla', siguiente: 'Serie 2 de 4: 80 kg × 6', hechas: 1, total: 20, desde });
+  const u = vivo.at(-1);
+  check(u?.[0] === 'sesion' && u[1].sesion === 'Pierna A' && u[1].desde === desde && u[1].hechas === 1 && u[1].total === 20 && u[1].siguiente === 'Serie 2 de 4: 80 kg × 6', 'tras la primera serie: el nombre, el reloj de la sesión, lo que toca y las series');
+  const n = vivo.length;
+  EC.guardarEnCurso(ATL, { id: 's1', nombre: 'Pierna A', ejercicio: 'Sentadilla', siguiente: 'Serie 2 de 4: 80 kg × 6', hechas: 1, total: 20, desde, descanso: { fin: Date.now() + 90000, total: 90 } });
+  WA.descansoVivo({ fin: Date.now() + 90000, serie: 'Serie 2 de 4', ejercicio: 'Sentadilla', ahora: '80 kg × 6' });
+  check(vivo.length === n + 1 && vivo.at(-1)[0] === 'descanso' && vivo.at(-1)[1].sesion === 'Pierna A' && vivo.at(-1)[1].hechas === 1, 'en el descanso, la cuenta atrás de siempre (con la sesión)');
+  EC.guardarEnCurso(ATL, { id: 's1', nombre: 'Pierna A', ejercicio: 'Sentadilla', siguiente: 'Serie 2 de 4: 80 kg × 6', hechas: 2, total: 20, desde, descanso: null });
+  WA.descansoFuera();
+  check(vivo.at(-1)[0] === 'sesion' && vivo.at(-1)[1].hechas === 2 && !vivo.some((x) => x[0] === 'fuera'), 'al acabar el descanso no se quita: vuelve la sesión');
+  EC.borrarEnCurso(ATL, 's1');
+  check(vivo.at(-1)[0] === 'fuera', 'al terminar la sesión, se quita');
+  const sw = leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift'), d = leer('nativa/ios/App/Compartido/Descanso.swift');
+  check(d.includes('var modo: String? = nil') && d.includes('var enSerie: Bool { modo == "serie" }') && sw.includes('if ctx.state.enSerie { SesionBloqueada'), 'el iPhone pinta la sesión entre descansos (y el descanso como siempre)');
+  check(sw.includes('Text(estado.inicio, style: .timer)') && !/peso corporal|kg de peso/i.test(sw), 'el reloj de la sesión cuenta hacia arriba; nada de salud');
+  check(leer('web/src/ui/atleta/Sesion.jsx').includes('m.seguirSesion(atleta.id)') && leer('web/src/ui/atleta/Sesion.jsx').includes('desde: Number.isFinite(inicio) ? inicio : null'), 'la sesión lo enciende y guarda cuándo empezó');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

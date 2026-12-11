@@ -146,6 +146,38 @@ private struct IslaPrueba: View {
     }
 }
 
+/// (mejoras nativas) La isla durante la sesión, entre descanso y descanso
+private struct IslaSesionPrueba: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 6) {
+                HStack(alignment: .center) {
+                    IslaSeries(estado: estado)
+                    Spacer()
+                    EtiquetaSesion(nombre: estado.sesion, logo: true)
+                    Spacer()
+                    RelojSesion(estado: estado, tam: 30).frame(maxWidth: 96, alignment: .trailing)
+                }
+                IslaAbajoSesion(estado: estado)
+            }
+            .padding(.horizontal, 18).padding(.vertical, 16)
+            .frame(width: 370)
+            .background(Color.black)
+            .clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous))
+            HStack {
+                Image(systemName: "dumbbell.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Paleta.lila)
+                Spacer()
+                RelojSesion(estado: estado, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
+            }
+            .padding(.horizontal, 12).frame(width: 250, height: 36)
+            .background(Capsule().fill(Color.black))
+        }
+        .environment(\.enCaptura, true)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
 @MainActor
 private func hojas() -> [(String, AnyView)] {
     let hecha = atleta { $0.hoy?.estado = "hecha" }
@@ -165,6 +197,8 @@ private func hojas() -> [(String, AnyView)] {
 
     let ahora = Date()
     let descansoEstado = DescansoAtributos.ContentState(inicio: ahora.addingTimeInterval(-50), fin: ahora.addingTimeInterval(70), serie: "Serie 3 de 4", ejercicio: "Sentadilla", ahora: "80 kg × 6")
+    var sesionEstado = DescansoAtributos.ContentState(inicio: ahora.addingTimeInterval(-1450), fin: ahora.addingTimeInterval(-1450), serie: "Serie 3 de 4: 80 kg × 6", ejercicio: "Sentadilla", ahora: nil)
+    sesionEstado.modo = "serie"; sesionEstado.sesion = "Pierna A"; sesionEstado.hechas = 12; sesionEstado.total = 20
 
     return [
         ("1-hoy", AnyView(Hoja(titulo: "Hoy", celdas: [
@@ -218,6 +252,10 @@ private func hojas() -> [(String, AnyView)] {
         ], conClaro: false))),
         ("6-descanso-isla", AnyView(Hoja(titulo: "Descanso · isla dinámica (ampliada y compacta)", celdas: [
             c("isla", .systemExtraLarge, IslaPrueba(estado: descansoEstado)),
+        ], conClaro: false))),
+        ("6-sesion", AnyView(Hoja(titulo: "La sesión en vivo (entre descansos)", celdas: [
+            c("pantalla bloqueada", .systemExtraLarge, SesionBloqueada(estado: sesionEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.enCaptura, true)),
+            c("isla", .systemExtraLarge, IslaSesionPrueba(estado: sesionEstado)),
         ], conClaro: false))),
         ("7-revisar", AnyView(Hoja(titulo: "Por revisar", celdas: [
             c("pequeño", .systemSmall, PorRevisarVista(e: soloCoach)),

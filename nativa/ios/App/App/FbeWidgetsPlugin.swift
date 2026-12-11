@@ -22,6 +22,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "borrar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEmpezar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoTerminar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise)
     ]
 
@@ -76,7 +77,31 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let inicio = min(fecha(call, "inicio") ?? Date(), fin)
-            let estado = DescansoAtributos.ContentState(inicio: inicio, fin: fin, serie: call.getString("serie"), ejercicio: call.getString("ejercicio"), ahora: call.getString("ahora"))
+            var estado = DescansoAtributos.ContentState(inicio: inicio, fin: fin, serie: call.getString("serie"), ejercicio: call.getString("ejercicio"), ahora: call.getString("ahora"))
+            estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
+            estado.hechas = call.getInt("hechas")
+            estado.total = call.getInt("total")
+            Task {
+                await Descanso.empezar(estado)
+                call.resolve(["ok": true])
+            }
+            return
+        }
+        #endif
+        call.resolve(["ok": false])
+    }
+
+    /// (mejoras nativas) La sesión entera en vivo, entre descanso y descanso: el nombre, el reloj de la sesión, lo que
+    /// toca y las series hechas. desde: cuándo empezó (ms)
+    @objc func sesionVivo(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.1, *) {
+            let desde = min(fecha(call, "desde") ?? Date(), Date())
+            var estado = DescansoAtributos.ContentState(inicio: desde, fin: desde, serie: call.getString("siguiente"), ejercicio: call.getString("ejercicio"), ahora: nil)
+            estado.modo = "serie"
+            estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
+            estado.hechas = call.getInt("hechas")
+            estado.total = call.getInt("total")
             Task {
                 await Descanso.empezar(estado)
                 call.resolve(["ok": true])

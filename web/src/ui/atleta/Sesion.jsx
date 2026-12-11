@@ -128,7 +128,7 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
-import { avisaAlMovil } from '../nativo.js';
+import { avisaAlMovil, esApp } from '../nativo.js';
 import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
@@ -204,6 +204,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     const falta = ordenAvisado.current + 6300 - Date.now();
     if (falta > 0) setTimeout(decir, falta); else aviso(texto, 'ok');
   }, 450);
+  // (mejoras nativas) En la app de iPhone, la sesión entera en la pantalla bloqueada y la isla dinámica (ui/widgets-app.js)
+  useEffect(() => { if (esApp() && atleta?.id) import('../widgets-app.js').then((m) => m.seguirSesion(atleta.id)).catch(() => {}); }, [atleta?.id]);
   useEffect(() => {
     prepararPista();
     // Lo que piden los botones de la pantalla de bloqueo (pausa, ±15 s, saltar), con la sesión abierta: como en la app
@@ -677,7 +679,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         else if (prop?.reps) siguienteTxt += `: ${prop.reps} repeticiones`;
       } catch { /* sin propuesta: la serie */ }
     }
-    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas };
+    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null };
   }
   // v0.63 (8): «Ahora toca» en el descanso: la serie que toca (la de la píldora), con su propuesta, la última vez, el
   // recordatorio o la nota de tu coach y los discos por lado

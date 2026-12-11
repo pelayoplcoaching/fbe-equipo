@@ -103,14 +103,53 @@ export function aplicarMarcas({ api, backend }) {
 
 // ---------------------------------------------------------------- el descanso en vivo
 // fin e inicio en milisegundos; serie («Serie 3 de 4»), ejercicio y ahora («80 kg × 6»), si se saben
+const limpio = (t) => (t ? String(t).replace(/\s+/g, ' ').trim().slice(0, 60) : undefined);
 export function descansoVivo({ fin, inicio = Date.now(), serie = null, ejercicio = null, ahora = null } = {}) {
   const P = W();
   if (!P?.descansoEmpezar || !(Number(fin) > Date.now())) return;
-  const limpio = (t) => (t ? String(t).replace(/\s+/g, ' ').trim().slice(0, 60) : undefined);
-  Promise.resolve(P.descansoEmpezar({ fin: Number(fin), inicio: Number(inicio), serie: limpio(serie), ejercicio: limpio(ejercicio), ahora: limpio(ahora) })).catch(() => {});
+  const s = sesionDe();
+  if (s) { enVivo = true; ultimaSesion = ''; }
+  Promise.resolve(P.descansoEmpezar({ fin: Number(fin), inicio: Number(inicio), serie: limpio(serie), ejercicio: limpio(ejercicio), ahora: limpio(ahora), sesion: limpio(s?.nombre), hechas: s?.hechas, total: s?.total })).catch(() => {});
 }
+// Al acabar el descanso: con una sesión a medias, sigue en vivo la sesión (entre descanso y descanso); si no, fuera
 export function descansoFuera() {
+  ultimaSesion = '';
+  if (sesionDe() && ponerSesionViva()) return;
+  enVivo = false;
   Promise.resolve(W()?.descansoTerminar?.()).catch(() => {});
+}
+
+// ---------------------------------------------------------------- la sesión entera en vivo
+// (mejoras nativas, 11/12/2026) Desde la primera serie hasta terminar, la sesión sigue en la pantalla bloqueada y en la
+// isla dinámica: su nombre, el reloj de la sesión, lo que toca y las series hechas; en los descansos, la cuenta atrás de
+// siempre. Sale de «Sesión en curso» (ui/en-curso.js, lo que guarda la sesión al pintarse); al terminarla (se borra), se
+// quita. Nada de salud: lo mismo que la píldora.
+let atletaSesion = null, oyendoSesion = false, enVivo = false, ultimaSesion = '', leerEnCursoF = null;
+const sesionDe = () => (atletaSesion && leerEnCursoF ? leerEnCursoF(atletaSesion) : null);
+export async function seguirSesion(atletaId) {
+  if (!W()?.sesionVivo || !atletaId) return;
+  atletaSesion = atletaId;
+  if (!leerEnCursoF) { const m = await import('./en-curso.js'); leerEnCursoF = m.leerEnCurso; if (!oyendoSesion) { oyendoSesion = true; window.addEventListener(m.EVENTO_EN_CURSO, () => ponerSesionViva()); } }
+  ponerSesionViva();
+}
+// La pone (o la pone al día); true si la sesión sigue en vivo
+function ponerSesionViva() {
+  const P = W();
+  if (!P?.sesionVivo || !atletaSesion) return false;
+  const x = sesionDe();
+  if (!x) {
+    if (enVivo) { enVivo = false; ultimaSesion = ''; Promise.resolve(P.descansoTerminar?.()).catch(() => {}); }
+    return false;
+  }
+  // (con el descanso corriendo, lo pinta él: descansoVivo)
+  const d = x.descanso;
+  if (d && Number(d.fin) > Date.now() && !Number.isFinite(d.pausa)) return true;
+  const e = { sesion: limpio(x.nombre), desde: Number(x.desde) > 0 ? Number(x.desde) : undefined, ejercicio: limpio(x.ejercicio), siguiente: limpio(x.siguiente), hechas: x.hechas, total: x.total };
+  const k = JSON.stringify(e);
+  if (k === ultimaSesion) return true;
+  ultimaSesion = k; enVivo = true;
+  Promise.resolve(P.sesionVivo(e)).catch(() => { ultimaSesion = ''; });
+  return true;
 }
 
 // Lo que se toca en la pantalla bloqueada llega como evento de la ventana («fbe-descanso», detail: { accion, fin })

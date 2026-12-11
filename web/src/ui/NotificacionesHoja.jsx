@@ -223,6 +223,23 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
       .catch((e) => { aviso(e.message, 'error'); alCambiar?.(null); if (n === ultimo.current) prefs.recargar(true); });
   }
   const quiere = (t) => !!p && !p.desactivados.includes(t);
+  // (mejoras nativas, 11/12/2026) El final del descanso como una alarma (iPhone con iOS 26: datos/avisos-app.js), en este iPhone
+  const [alarma, setAlarma] = useState(null);   // null: aún no se sabe o no se puede; si no, { puede, encendida }
+  useEffect(() => {
+    if (coach || !esApp()) return;
+    import('../datos/avisos-app.js').then(async (m) => {
+      const e = await m.estadoAlarma();
+      if (e !== 'no') setAlarma({ puede: true, encendida: m.alarmaEncendida() && e === 'si' });
+    }).catch(() => {});
+  }, []);
+  async function cambiarAlarma(v) {
+    const m = await import('../datos/avisos-app.js');
+    if (!v) { m.ponerAlarma(false); setAlarma({ puede: true, encendida: false }); return; }
+    const e = (await m.estadoAlarma()) === 'si' ? 'si' : await m.pedirAlarma();
+    if (e === 'si') { m.ponerAlarma(true); setAlarma({ puede: true, encendida: true }); vibrar('hecho', { sonido: false }); return; }
+    setAlarma({ puede: true, encendida: false });
+    aviso('Para que suene como una alarma, permite las alarmas de FBE Equipo en Ajustes del iPhone.', 'error');
+  }
   const alternar = (t, v) => { const d = pRef.current.desactivados; guardar({ desactivados: v ? d.filter((x) => x !== t) : [...d, t] }); };
 
   async function activar() {
@@ -323,6 +340,15 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
                   )}
                 </ul></div>
                 <p class="mini terciario">Solo si aún te falta algo. Llegan a la hora que elijas (el «no molestar» no los retrasa).</p>
+              </section>
+            )}
+
+            {!coach && alarma?.puede && quiere('descanso') && (
+              <section class="pila-s">
+                <h3 class="sub-seccion">Descanso</h3>
+                <div class="panel"><ul class="lista">
+                  <Interruptor id="nt-alarma" texto="El final del descanso, como una alarma" ayuda="Suena aunque tengas el iPhone en silencio. La paras desde la pantalla." valor={alarma.encendida} alCambiar={cambiarAlarma} />
+                </ul></div>
               </section>
             )}
 
