@@ -3,6 +3,7 @@ import { CabCoach } from './CabCoach.jsx';
 import { useApp, useCarga, Siluetas, Vacio, Avatar, Icono, CabeceraGrande, ErrorCaja } from '../comunes.jsx';
 import { fechaMadrid, desdeISO } from '../../logica/fechas.js';
 import { usePiezaWidget } from '../nativo.js';
+import { filaWidget } from './radar-widget.js';
 import { contactosPorAtleta, programadosPorAtleta, radar, textoResumenRadar, textoContacto, cuandoFue, cuandoSale,
   leerLocal, marcarHablado, posponer, NOMBRE_GRUPO_RADAR, objetivoPrincipal, limpiarEstilo, ESTILO_DEFECTO, normalFrase,
   limpiarAjustesRadar, objetivoDe, juntarLocal, conHablado, conPospuesto, conEnvio, tonoQueContesta, horaHabitual,
@@ -85,8 +86,7 @@ export function RadarContacto({ abrirAtleta }) {
   }, [datos, enviados, local, aj, records, abiertos, pend, hoy]);
   // (Widgets) «A quién escribir» en la app de iPhone: los tres primeros de hoy. Lo de salud va sin detalles (es la pantalla
   // de inicio del coach): «molestias en el check-in»
-  usePiezaWidget('escribir', x ? x.filas.filter((f) => f.grupo === 'hoy').slice(0, 3)
-    .map((f) => ({ atleta_id: f.atleta_id, nombre: f.nombre, motivo: f.motivo?.grupo === 'salud' ? 'molestias en el check-in' : (f.motivo?.etiqueta || f.porque || '') })) : null);
+  usePiezaWidget('escribir', x ? x.filas.filter((f) => f.grupo === 'hoy').slice(0, 3).map(filaWidget) : null);
 
   const abrir = (f, forzar = false) => {
     const id = !forzar && abierta === f.atleta_id ? null : f.atleta_id;

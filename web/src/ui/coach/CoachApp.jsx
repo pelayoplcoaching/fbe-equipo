@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useWidgetsDe, usePiezaWidget } from '../nativo.js';
+import { useWidgetsDe, usePiezaWidget, esApp } from '../nativo.js';
 import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { hitoArranque } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
@@ -52,9 +52,15 @@ const RUTA_CHAT = /^mensajes\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[
 const chatDeRuta = (h) => (RUTA_CHAT.exec(h) || [])[1] || null;
 
 export function CoachApp() {
-  const { api, propioCoach, entrarModoAtleta, pedidoCoach, consumirPedidoCoach } = useApp();
-  // (Widgets) en la app de iPhone, los del coach: «Por revisar» (abajo, con la bandeja) y «A quién escribir» (RadarContacto)
-  useWidgetsDe({ uid: api.uid(), rol: 'coach', api });
+  const { api, backend, perfil, propioCoach, entrarModoAtleta, pedidoCoach, consumirPedidoCoach } = useApp();
+  // (Widgets) en la app de iPhone, los del coach: «Por revisar» (abajo, con la bandeja) y «A quién escribir» (al entrar,
+  // sin tener que abrir esa pantalla: radar-widget.js; y al abrirla, RadarContacto lo pone al día)
+  useWidgetsDe({ uid: api.uid(), api });
+  useEffect(() => {
+    if (!esApp()) return;
+    import('./radar-widget.js').then((m) => m.filasHoyRadar({ api, backend, perfil }))
+      .then((f) => (f ? import('../widgets-app.js').then((w) => w.ponerPieza('escribir', f)) : null)).catch(() => {});
+  }, []);
   // v0.112: la app del coach, siempre en kilos (las libras son un ajuste del atleta en su móvil)
   useState(() => fijarUnidadPeso('kg'));
   // (v0.208) que este móvil guarde la app del coach para abrir sin conexión (el de los atletas no la guarda: sw.js, COACH)

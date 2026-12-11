@@ -123,6 +123,9 @@ export async function probarWidgets({ navegador, check, base = 'http://localhost
     const llego = await hasta(p, async () => { const d = await ultimo(p); return d?.rol === 'coach' && Number.isFinite(d?.coach?.revisar?.total); }, 15000);
     const d = await ultimo(p);
     check(llego && !d.hoy && !d.falta, `al coach le llega «Por revisar» (${d?.coach?.revisar?.total}: ${d?.coach?.revisar?.sesiones} sesiones, ${d?.coach?.revisar?.checkin} check-in, ${d?.coach?.revisar?.videos} vídeos) y nada de atleta`);
+    const conEscribir = await hasta(p, async () => Array.isArray((await ultimo(p))?.coach?.escribir), 20000);
+    const e = (await ultimo(p))?.coach?.escribir || [];
+    check(conEscribir && e.every((x) => x.id && x.ini && x.nombre && x.motivo), `y «A quién escribir» sin abrir esa pantalla (${e.map((x) => `${x.nombre}: ${x.motivo}`).join(' · ') || 'nadie hoy'})`);
   } finally { await ctx.close(); }
 
   // 4. En el navegador, sin la app: nada

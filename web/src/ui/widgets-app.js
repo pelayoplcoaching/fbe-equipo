@@ -15,7 +15,6 @@ const W = () => pluginNativo('FbeWidgets');
 export const hayWidgets = () => !!W();
 
 let piezas = {};
-let rol = 'atleta';
 let quien = null;
 let temporizador = null;
 let ultimoJson = null;
@@ -32,8 +31,10 @@ async function mandar() {
   if (!P || !quien) return;
   const L = await import('../logica/widgets.js');
   const listas = {};
-  for (const [k, e] of Object.entries(piezas)) { try { listas[k] = e == null ? null : CONVERTIR[k]?.(L, e) ?? null; } catch { listas[k] = null; } }
-  const json = JSON.stringify(L.datosWidgets(listas, { rol, fecha: fechaMadrid() }));
+  // (una pieza de otro día, de una app que se quedó abierta desde ayer, ya no vale)
+  const hoy = fechaMadrid();
+  for (const [k, x] of Object.entries(piezas)) { try { listas[k] = x?.e == null || x.f !== hoy ? null : CONVERTIR[k]?.(L, x.e) ?? null; } catch { listas[k] = null; } }
+  const json = JSON.stringify(L.datosWidgets(listas, { fecha: fechaMadrid() }));
   // (el instante no cuenta para saber si ha cambiado algo)
   const sinHora = json.replace(/"t":"[^"]*",/, '');
   if (sinHora === ultimoJson) return;
@@ -41,22 +42,21 @@ async function mandar() {
   Promise.resolve(P.guardar({ json })).catch(() => { ultimoJson = null; });
 }
 
-// ¿De quién son los datos? Al cambiar de cuenta (o de coach a atleta), las piezas de antes no valen
-// (las piezas que llegan antes de saber de quién son se guardan; si luego resulta ser otra cuenta, se tiran)
-export function widgetsDe(uid, nuevoRol = 'atleta') {
+// ¿De quién son los datos? Al cambiar de cuenta, las piezas de antes no valen
+// (las piezas que llegan antes de saber de quién son se guardan; si luego resulta ser otra cuenta, se tiran. El coach que
+// pasa al modo atleta sigue siendo él: lo suyo de coach y lo de su ficha van juntos)
+export function widgetsDe(uid) {
   if (!W()) return;
-  const r = nuevoRol === 'coach' ? 'coach' : 'atleta';
-  if ((quien && uid !== quien) || (quien && r !== rol)) { piezas = {}; ultimoJson = null; }
+  if (quien && uid !== quien) { piezas = {}; ultimoJson = null; }
   quien = uid || null;
-  rol = r;
   if (quien && !temporizador) temporizador = setTimeout(mandar, 1500);
 }
 
 export function ponerPieza(nombre, valor) {
   if (!W()) return;
-  const antes = JSON.stringify(piezas[nombre] ?? null);
-  if (antes === JSON.stringify(valor ?? null)) return;
-  piezas = { ...piezas, [nombre]: valor ?? null };
+  const x = { e: valor ?? null, f: fechaMadrid() };
+  if (JSON.stringify(piezas[nombre] ?? null) === JSON.stringify(x)) return;
+  piezas = { ...piezas, [nombre]: x };
   if (quien && !temporizador) temporizador = setTimeout(mandar, 1500);
 }
 

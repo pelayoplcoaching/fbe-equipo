@@ -7,7 +7,10 @@ struct EntradaFBE: TimelineEntry {
     let datos: DatosWidgets?
     /// Los datos son del día en que se pinta (si no, cada widget enseña su estado «abre la app»)
     var deHoy: Bool { datos?.fecha == FechaMadrid.dia(date) }
-    var esCoach: Bool { datos?.rol == "coach" }
+    /// Hay datos de coach (el coach que entrena con su ficha lleva también los de atleta)
+    var esCoach: Bool { datos?.coach != nil || datos?.rol == "coach" }
+    /// Lo que dicen los widgets de atleta sin datos de hoy: al coach, que lo suyo sale con su modo atleta
+    var textoSinDatos: String { esCoach ? Textos.modoAtleta : Textos.abreLaApp }
 }
 
 /// El mismo proveedor para todos: lee lo guardado (AlmacenWidgets) y pide otra lectura a medianoche, que es cuando lo
@@ -16,9 +19,8 @@ struct ProveedorFBE: TimelineProvider {
     func placeholder(in context: Context) -> EntradaFBE { EntradaFBE(date: Date(), datos: Muestra.atleta) }
 
     func getSnapshot(in context: Context, completion: @escaping (EntradaFBE) -> Void) {
-        // En la galería de widgets, la muestra si todavía no hay nada de verdad
-        let d = AlmacenWidgets.datos()
-        completion(EntradaFBE(date: Date(), datos: context.isPreview && d == nil ? Muestra.atleta : d))
+        // En la galería de widgets, siempre la muestra: es para ver cómo es (lo de verdad sale al ponerlo)
+        completion(EntradaFBE(date: Date(), datos: context.isPreview ? Muestra.atleta : AlmacenWidgets.datos()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<EntradaFBE>) -> Void) {
@@ -63,8 +65,7 @@ enum Muestra {
 struct ProveedorCoach: TimelineProvider {
     func placeholder(in context: Context) -> EntradaFBE { EntradaFBE(date: Date(), datos: Muestra.coach) }
     func getSnapshot(in context: Context, completion: @escaping (EntradaFBE) -> Void) {
-        let d = AlmacenWidgets.datos()
-        completion(EntradaFBE(date: Date(), datos: context.isPreview && d?.rol != "coach" ? Muestra.coach : d))
+        completion(EntradaFBE(date: Date(), datos: context.isPreview ? Muestra.coach : AlmacenWidgets.datos()))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<EntradaFBE>) -> Void) {
         ProveedorFBE().getTimeline(in: context, completion: completion)

@@ -116,8 +116,9 @@ function tabInicial(tabs, vuelta = null, de = '') {
 
 export function AtletaApp() {
   const { api, atleta, aviso, propio, salirModoAtleta, cola, backend } = useApp();
-  // (Widgets) en la app de iPhone, los widgets son de esta cuenta, y lo marcado desde ellos se apunta al abrir
-  useWidgetsDe({ uid: api.uid(), rol: 'atleta', api, backend, activo: !propio });
+  // (Widgets) en la app de iPhone, los widgets son de esta cuenta (también el coach en su modo atleta, con su ficha), y lo
+  // marcado desde ellos se apunta al abrir
+  useWidgetsDe({ uid: api.uid(), api, backend, marcas: !propio });
   // v0.112: kilos o libras para las cargas del entreno (el ajuste de este móvil, Perfil → Este móvil); el modo atleta del
   // coach, en kilos. Al cambiarlo, se vuelve a pintar todo con la unidad nueva
   const [, setUnidad] = useState(() => fijarUnidadPeso(propio ? 'kg' : leerAjustes().unidadPeso));

@@ -68,8 +68,10 @@ console.log('\n4 · «Cómo llegas hoy» y lo del coach');
   check(r.total === 9 && r.sesiones === 4 && r.checkin === 3 && r.videos === 2 && r.semanalHechas === 2 && r.semanalTotal === 6, '«Por revisar»: 9 (4 sesiones · 3 check-in · 2 vídeos), con listas o ya contadas');
   const e = W.piezaEscribir([{ atleta_id: 'a', nombre: 'Ana López', motivo: '9 días sin saber de ti' }, { atleta_id: 'b', nombre: 'Rubén Martín', motivo: 'molestias en el check-in' }, { atleta_id: 'c', nombre: 'Luis', motivo: 'récord' }, { atleta_id: 'd', nombre: 'Otra', motivo: 'x' }]);
   check(e.length === 3 && e[0].ini === 'AL' && e[0].nombre === 'Ana' && e[1].ini === 'RM', '«A quién escribir»: los tres primeros, con iniciales y nombre de pila');
-  const c = W.datosWidgets({ hoy: { titulo: 'x' }, revisar: r, escribir: e }, { rol: 'coach', fecha: '2026-12-10' });
-  check(c.rol === 'coach' && c.coach.revisar.total === 9 && !c.hoy, 'el coach solo lleva lo suyo');
+  const c = W.datosWidgets({ revisar: r, escribir: e }, { fecha: '2026-12-10' });
+  check(c.rol === 'coach' && c.coach.revisar.total === 9 && !c.hoy && !c.falta, 'el coach lleva lo suyo');
+  const c2 = W.datosWidgets({ hoy: { titulo: 'Torso B' }, revisar: r }, { fecha: '2026-12-10' });
+  check(c2.rol === 'coach' && c2.coach.revisar && c2.hoy?.titulo === 'Torso B', 'y, si entrena con su ficha (modo atleta), también lo suyo de atleta');
 }
 
 console.log('\nLo marcado desde los widgets');

@@ -26,7 +26,7 @@ struct HoyVista: View {
             if familia == .accessoryRectangular {
                 bloqueada
             } else if !e.deHoy || e.datos?.hoy == nil {
-                SinDatos(titulo: "Hoy")
+                SinDatos(titulo: "Hoy", texto: e.textoSinDatos)
             } else if familia == .systemSmall {
                 pequeno
             } else if familia == .systemMedium {
@@ -142,7 +142,7 @@ struct HoyVista: View {
             if e.deHoy, let h = e.datos?.hoy, let t = h.titulo {
                 Text([t, h.detalle?.components(separatedBy: " · ").first].compactMap { $0 }.joined(separator: " · ")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
             } else {
-                Text(Textos.abreLaApp).font(.system(size: 13, weight: .medium)).lineLimit(2)
+                Text(e.textoSinDatos).font(.system(size: 13, weight: .medium)).lineLimit(2)
             }
             if e.deHoy, let s = e.datos?.semana {
                 Text("\(s.hechas) de \(s.total) esta semana").font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)

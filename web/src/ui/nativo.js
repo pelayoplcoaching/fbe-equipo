@@ -45,16 +45,17 @@ export function usePiezaWidget(nombre, entradas) {
 // (Widgets) Quién usa los widgets (al entrar en la app de atleta o en el panel del coach): sus datos, y no los de otro.
 // Para atletas, además, apunta lo marcado desde los widgets al abrir la app y al volver a ella; y escucha lo que se toca
 // en el descanso de la pantalla bloqueada.
-export function useWidgetsDe({ uid, rol = 'atleta', api = null, backend = null, activo = true } = {}) {
+// marcas: apuntar lo marcado desde los widgets (no en el modo atleta del coach, que no tiene suplementos ni protocolos)
+export function useWidgetsDe({ uid, api = null, backend = null, marcas = false } = {}) {
   useEffect(() => {
-    if (!esApp() || !uid || !activo) return undefined;
+    if (!esApp() || !uid) return undefined;
     let vivo = true;
     const mod = import('./widgets-app.js');
-    const recoger = () => { if (rol === 'atleta' && api && document.visibilityState === 'visible') mod.then((m) => vivo && m.aplicarMarcas({ api, backend })).catch(() => {}); };
-    mod.then((m) => { if (!vivo) return; m.widgetsDe(uid, rol); m.oirDescanso(); m.oirEnlaces(); recoger(); }).catch(() => {});
+    const recoger = () => { if (marcas && api && document.visibilityState === 'visible') mod.then((m) => vivo && m.aplicarMarcas({ api, backend })).catch(() => {}); };
+    mod.then((m) => { if (!vivo) return; m.widgetsDe(uid); m.oirDescanso(); m.oirEnlaces(); recoger(); }).catch(() => {});
     document.addEventListener('visibilitychange', recoger);
     return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); };
-  }, [uid, rol, activo]);
+  }, [uid, marcas]);
 }
 export function olvidarWidgetsApp() {
   if (esApp()) import('./widgets-app.js').then((m) => m.olvidarWidgets()).catch(() => {});

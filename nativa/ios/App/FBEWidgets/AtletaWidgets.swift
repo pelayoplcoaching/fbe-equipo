@@ -38,7 +38,7 @@ struct LoDeHoyVista: View {
 
     var body: some View {
         if !e.deHoy || lista.isEmpty {
-            SinDatos(titulo: "Lo de hoy").widgetURL(Enlace.url("hoy"))
+            SinDatos(titulo: "Lo de hoy", texto: e.textoSinDatos).widgetURL(Enlace.url("hoy"))
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Cabecera(texto: "Lo de hoy", derecha: "\(lista.filter(\.hecho).count) de \(lista.count)")
@@ -96,7 +96,7 @@ struct SemanaVista: View {
             case .accessoryCircular: circular
             case .accessoryInline: linea
             default:
-                if let s, e.deHoy { mediano(s) } else { SinDatos(titulo: "Tu semana") }
+                if let s, e.deHoy { mediano(s) } else { SinDatos(titulo: "Tu semana", texto: e.textoSinDatos) }
             }
         }
         .widgetURL(Enlace.url("semana"))
@@ -182,7 +182,7 @@ struct LlegasVista: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
-                SinDatos(titulo: "Cómo llegas")
+                SinDatos(titulo: "Cómo llegas", texto: e.textoSinDatos)
             }
         }
         .widgetURL(Enlace.url("llegas"))
@@ -257,7 +257,7 @@ struct MenuVista: View {
                     }
                 }
             } else {
-                SinDatos(titulo: "Menú de hoy")
+                SinDatos(titulo: "Menú de hoy", texto: e.textoSinDatos)
             }
         }
         .widgetURL(Enlace.url("comidas"))

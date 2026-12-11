@@ -111,12 +111,10 @@ export function piezaEscribir(filas = []) {
 }
 
 // Todo junto, para la extensión. piezas: { hoy, semana, s, p, menu, llegas, revisar, escribir }
-export function datosWidgets(piezas = {}, { rol = 'atleta', fecha, ahora = new Date() } = {}) {
-  const d = { v: 1, t: new Date(ahora).toISOString(), rol: rol === 'coach' ? 'coach' : 'atleta', fecha };
-  if (d.rol === 'coach') {
-    if (piezas.revisar || piezas.escribir) d.coach = { revisar: piezas.revisar || null, escribir: piezas.escribir || null };
-    return d;
-  }
+// (el coach que entrena con su propia ficha, en el modo atleta, lleva lo suyo de atleta y lo de coach a la vez)
+export function datosWidgets(piezas = {}, { fecha, ahora = new Date() } = {}) {
+  const d = { v: 1, t: new Date(ahora).toISOString(), rol: piezas.revisar || piezas.escribir ? 'coach' : 'atleta', fecha };
+  if (piezas.revisar || piezas.escribir) d.coach = { revisar: piezas.revisar || null, escribir: piezas.escribir || null };
   if (piezas.hoy) d.hoy = piezas.hoy;
   const falta = [...(piezas.s || []), ...(piezas.p || [])];
   if (falta.length) d.falta = falta;

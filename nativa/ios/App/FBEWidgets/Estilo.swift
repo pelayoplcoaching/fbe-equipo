@@ -114,6 +114,7 @@ struct SinDatos: View {
 /// Los textos propios de los widgets (los de los datos los pone la web)
 enum Textos {
     static let abreLaApp = "Abre la app para ver lo de hoy."
+    static let modoAtleta = "Entra en tu modo atleta para ver lo tuyo."
     static let soloCoach = "Este widget es para el coach."
     static let empezar = "Empezar"
     static let teFalta = "Te falta"
