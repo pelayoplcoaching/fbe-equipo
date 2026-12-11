@@ -128,8 +128,16 @@ export function oirDescanso() {
 // Los widgets abren la app con fbeequipo://<sitio> (el plugin App avisa con appUrlOpen, también si la app estaba cerrada):
 // cada sitio, a su pantalla
 const SITIOS = { sesion: '#hoy', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+// (mejoras nativas, 11/12/2026) también fbeequipo://ir/<pantalla> (el buscador del iPhone, Spotlight) y los enlaces de la
+// web que abren la app (https://atletas.fuerzabasadaenevidencia.com/…#pantalla, enlaces universales)
+const RUTA_SEGURA = /^#[a-z]+(?:\/[a-z0-9_-]{1,60}|\/[0-9a-f-]{36})?$/;
 export function pantallaDeEnlace(url) {
-  const m = /^fbeequipo:\/\/([a-z]+)(?:\/([0-9a-f-]{36}))?\/?$/i.exec(String(url || '').trim());
+  const u = String(url || '').trim();
+  const ir = /^fbeequipo:\/\/ir\/([a-z0-9_/-]{1,80})$/i.exec(u);
+  if (ir) { const h = `#${decodeURIComponent(ir[1]).toLowerCase()}`; return RUTA_SEGURA.test(h) ? h : null; }
+  const web = /^https:\/\/atletas\.fuerzabasadaenevidencia\.com(\/[^#?]*)?(?:\?[^#]*)?(#.*)?$/i.exec(u);
+  if (web) return web[2] && RUTA_SEGURA.test(web[2]) ? web[2] : '#hoy';
+  const m = /^fbeequipo:\/\/([a-z]+)(?:\/([0-9a-f-]{36}))?\/?$/i.exec(u);
   if (!m) return null;
   const sitio = m[1].toLowerCase();
   if (sitio === 'mensajes') return m[2] ? `#mensajes/${m[2].toLowerCase()}` : '#mensajes';

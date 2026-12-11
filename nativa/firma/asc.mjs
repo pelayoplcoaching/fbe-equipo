@@ -9,6 +9,7 @@
 //     CERT_PATH (donde dejar el certificado, DER), NOMBRE_PERFIL, SALIDA (un .json con lo creado)
 //     EXTENSIONES (opcional, 11/12/2026): identificadores de las extensiones, separados por comas (la de widgets,
 //     com.fuerzabasadaenevidencia.equipo.widgets). Si no estan en la cuenta se dan de alta; cada una lleva su perfil.
+//     CAPACIDADES (opcional, 11/12/2026): capacidades de la app que hay que activar si no lo estan (ASSOCIATED_DOMAINS).
 //
 // Antes de crear nada quita lo que dejaron las compilaciones anteriores: los perfiles «FBE Equipo CI …» y los certificados
 // de distribucion mas viejos (Apple deja tener tres; se conserva el mas reciente, que firmo la ultima subida). En esta cuenta
@@ -77,6 +78,18 @@ async function preparar() {
       console.log(`identificador dado de alta: ${id}`);
     }
     if (!b) throw new Error(`El identificador ${id} no esta en la cuenta (Certificates, Identifiers & Profiles -> Identifiers).`);
+    // (11/12/2026) Las capacidades que necesita (CAPACIDADES, solo para la app): si no estan activadas en el identificador,
+    // se activan antes de pedir el perfil (si no, el perfil no las lleva y la firma falla)
+    if (id === bundle) {
+      const quiere = String(E.CAPACIDADES || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (quiere.length) {
+        const tiene = new Set(((await api('GET', `/bundleIds/${b.id}/bundleIdCapabilities?limit=50`)).data || []).map((c) => c.attributes?.capabilityType));
+        for (const c of quiere.filter((x) => !tiene.has(x))) {
+          await api('POST', '/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: c }, relationships: { bundleId: { data: { type: 'bundleIds', id: b.id } } } } });
+          console.log(`capacidad activada: ${c}`);
+        }
+      }
+    }
     const perfil = (await api('POST', '/profiles', { data: { type: 'profiles', attributes: { name: nombre, profileType: 'IOS_APP_STORE' },
       relationships: { bundleId: { data: { type: 'bundleIds', id: b.id } }, certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
     const contenido = Buffer.from(perfil.attributes.profileContent, 'base64');

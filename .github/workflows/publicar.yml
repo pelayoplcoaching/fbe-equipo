@@ -38,6 +38,12 @@ jobs:
         run: npm test
       - name: Empaquetar
         run: npm run build
+      # (11/12/2026) Los enlaces de la web que abren la app de iPhone y las contraseñas del Llavero: el archivo de Apple
+      # (apple-app-site-association) con el Team ID de la cuenta (scripts/aasa.mjs; sin el secreto, no se escribe)
+      - name: Enlaces de la web a la app de iPhone
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: node scripts/aasa.mjs dist
       # (v0.207) la app empaquetada, para los cuatro trozos de la prueba de punta a punta
       - uses: actions/upload-artifact@v4
         with:

@@ -9,7 +9,7 @@
 // campana con la hora a la derecha (139)
 import { useState, useEffect } from 'preact/hooks';
 import { useApp, useCarga, Icono } from './comunes.jsx';
-import { usePiezaWidget } from './nativo.js';
+import { usePiezaWidget, esApp } from './nativo.js';
 import { fechaMadrid, partesMadrid } from '../logica/fechas.js';
 import { leerProtocolos, marcarProtocolo, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
 import { activosDe, estadoProtocolo, conHecho, rachaDetalle, avisoDeHoy, conCola, leerCola, ponerEnCola, esFalloDeRed, CLAVE_COLA, resumenSemanaPasada,
@@ -63,7 +63,10 @@ export function useProtocolos() {
 }
 
 // (32) Marcar: si no hay red, se queda en el móvil (y se ve igual que si se hubiera guardado)
-export function marcarConCola(backend, id, hecho, fecha) {
+// (mejoras nativas, 11/12/2026) atleta: en la app de iPhone, los de respiración y meditación van a Salud como minutos de
+// atención plena si tiene «Apuntar en Salud» encendido (ui/app-extra.js)
+export function marcarConCola(backend, id, hecho, fecha, atleta = null) {
+  if (hecho && atleta && esApp()) import('./app-extra.js').then((m) => m.atencionPlena(id, atleta)).catch(() => {});
   const guardar = () => { ponerEnCola({ id, hecho, fecha }); return { enCola: true }; };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(guardar());
   return marcarProtocolo(backend, id, hecho, fecha).catch((e) => { if (esFalloDeRed(e)) return guardar(); throw e; });
@@ -120,7 +123,7 @@ export function TarjetaProtocolos({ irA }) {
     const ultimo = !hecho && !listo && quedan === 1;
     setToco(true);
     vibrar(ultimo ? 'celebrar' : hecho ? 'elegir' : 'hecho', { sonido: false });
-    const hacer = () => estado.alMomento((x) => conHecho(x, p.id, hoy, !hecho), () => marcarConCola(backend, p.id, !hecho, hoy));
+    const hacer = () => estado.alMomento((x) => conHecho(x, p.id, hoy, !hecho), () => marcarConCola(backend, p.id, !hecho, hoy, atleta?.id));
     return new Promise((res) => conTransicion(() => res(hacer()))).then((r) => {
       if (r?.enCola) aviso('Sin conexión: se guardará al volver la cobertura');
       else if (ultimo) aviso('¡Todos los de hoy, hechos!');

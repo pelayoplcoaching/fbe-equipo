@@ -299,7 +299,7 @@ function FormEntrar({ error, setError, ocupado, setOcupado, irRecuperar, emailIn
   return (
     <form class="pila" onSubmit={enviar}>
       {error && <div class="error" role="alert">{error}</div>}
-      <CampoPuerta id="acc-email" etiqueta="Email" icono="sobre" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellcheck={false} required valor={email} alCambiar={setEmail} />
+      <CampoPuerta id="acc-email" etiqueta="Email" icono="sobre" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellcheck={false} required valor={email} alCambiar={setEmail} />
       <CampoClave id="acc-pass" etiqueta="Contraseña" valor={password} alCambiar={setPassword} fallo={fallo} enfocar={alCursorEnClave}
         ayuda={modo === 'demo' ? 'En la demo, la contraseña de todas las cuentas es «demo».' : null} />
       <button class={`btn btn-primario btn-grande pta-entrar${ocupado ? ' pta-entrando' : ''}${hecho ? ' pta-hecho' : ''}`} disabled={ocupado || hecho} aria-label={hecho ? 'Entrando…' : undefined}>

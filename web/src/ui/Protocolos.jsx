@@ -571,7 +571,7 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
     setAnuncio(`${hecho ? 'Marcado' : 'Desmarcado'}: ${ahora7} de 7`);
     if (semanaLlena && !quieto()) { setConfeti(true); setTimeout(() => setConfeti(false), 2200); }
     const despues = conHecho(datos.datos, p.id, fecha, hecho);
-    return datos.alMomento((x) => conHecho(x, p.id, fecha, hecho), () => marcarConCola(backend, p.id, hecho, fecha))
+    return datos.alMomento((x) => conHecho(x, p.id, fecha, hecho), () => marcarConCola(backend, p.id, hecho, fecha, atleta?.id))
       .then((r) => {
         if (r?.enCola) aviso('Sin conexión: se guardará al volver la cobertura');
         if (hecho) for (const l of logrosNuevos(despues, p.id, hoy)) aviso(`Logro: ${l.titulo}`, 'ok');

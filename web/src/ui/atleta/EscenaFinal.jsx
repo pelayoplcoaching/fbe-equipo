@@ -10,6 +10,7 @@ import { LOBO_CAJA, loboD } from '../lobo-trazo.js';
 import { sinMovimiento } from '../transiciones.js';
 import { tenirBarra } from '../barra-color.js';
 import { vibrar } from '../hapticos.js';
+import { esApp } from '../nativo.js';
 
 // ¿Se puede enseñar la escena? (no con «reducir movimiento», ni con la pestaña en segundo plano)
 export const hayEscenaFinal = () => typeof document !== 'undefined' && !sinMovimiento() && document.visibilityState !== 'hidden';
@@ -51,6 +52,8 @@ export function EscenaFinal({ nombre = '', records = 0, semana = null, primero =
     hecho.current = true;
     setFuera(true);
     fin.current.alSalir?.();
+    // (mejoras nativas, 11/12/2026) en la app de iPhone, un buen momento para pedir la valoración (como mucho cada 120 días)
+    if ((records || semana) && esApp()) setTimeout(() => import('../app-extra.js').then((m) => m.pedirValoracionSiToca()).catch(() => {}), 900);
     setTimeout(() => fin.current.alAcabar?.(), 520);
   };
   useEffect(() => {

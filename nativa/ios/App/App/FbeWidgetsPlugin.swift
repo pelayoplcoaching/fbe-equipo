@@ -47,6 +47,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let texto = call.getString("json"), let d = texto.data(using: .utf8) else { call.reject("Faltan los datos"); return }
         guard AlmacenWidgets.guardarDatos(d) else { call.reject("No se han podido guardar los datos de los widgets"); return }
         recargar()
+        // (Mejoras nativas) lo que se puede apuntar con Siri («Apunta la creatina») cambia con lo de hoy
+        AtajosFBE.updateAppShortcutParameters()
         call.resolve()
     }
 

@@ -6,6 +6,8 @@ import HealthKit
 ///   · pedirPermisos: una sola hoja de permisos para leer pasos, sueño, pulso en reposo y variabilidad, y apuntar entrenos.
 ///   · estadoEntrenos: si se puede apuntar entrenos ("si", "no" o "sin-pedir"; Salud sí dice esto de lo que se escribe).
 ///   · guardarEntreno: el entreno al terminar la sesión, con su tipo, su inicio y su final (cuenta para los anillos).
+///   · guardarAtencionPlena({ minutos, fin? }): (mejoras nativas, 11/12) los protocolos de respiración y meditación como
+///     «minutos de atención plena» (la primera vez, Salud pide el permiso de ese dato).
 /// Desde la web: Capacitor.Plugins.FbeSalud (ui/salud-nativa.js). Se registra en ViewController.swift.
 @objc(FbeSaludPlugin)
 public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -14,7 +16,8 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pedirPermisos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "estadoEntrenos", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "guardarEntreno", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "guardarEntreno", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guardarAtencionPlena", returnType: CAPPluginReturnPromise)
     ]
 
     private let almacen = HKHealthStore()
@@ -39,6 +42,27 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         almacen.requestAuthorization(toShare: escribir, read: leer) { ok, error in
             if let error = error { call.reject(error.localizedDescription); return }
             call.resolve(["ok": ok])
+        }
+    }
+
+    @objc func guardarAtencionPlena(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable(), let tipo = HKObjectType.categoryType(forIdentifier: .mindfulSession) else {
+            call.resolve(["ok": false]); return
+        }
+        let minutos = min(max(call.getDouble("minutos") ?? 0, 1), 120)
+        let fin = call.getDouble("fin").map { Date(timeIntervalSince1970: $0 / 1000) } ?? Date()
+        let inicio = fin.addingTimeInterval(-minutos * 60)
+        let guardar = {
+            let muestra = HKCategorySample(type: tipo, value: HKCategoryValue.notApplicable.rawValue, start: inicio, end: fin)
+            self.almacen.save(muestra) { ok, _ in call.resolve(["ok": ok]) }
+        }
+        switch almacen.authorizationStatus(for: tipo) {
+        case .sharingAuthorized: guardar()
+        case .sharingDenied: call.resolve(["ok": false])
+        default:
+            almacen.requestAuthorization(toShare: [tipo], read: []) { ok, _ in
+                if ok && self.almacen.authorizationStatus(for: tipo) == .sharingAuthorized { guardar() } else { call.resolve(["ok": false]) }
+            }
         }
     }
 

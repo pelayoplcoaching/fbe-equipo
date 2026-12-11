@@ -33,6 +33,8 @@
 		FBE5A1D10000000000000018 /* FbeWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */; };
 		FBE5A1D1000000000000001A /* FBEWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000019 /* FBEWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBE5A1D10000000000000028 /* Logo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000027 /* Logo.swift */; };
+		FBE5DAEFF0510BA544DDC25F /* FbeAppPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */; };
+		FBE5BE7C131FB9605B6BB3CF /* Atajos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE529A1BC704ED1D3A5563E /* Atajos.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +91,8 @@
 		FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FbeWidgetsPlugin.swift; sourceTree = "<group>"; };
 		FBE5A1D10000000000000019 /* FBEWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBEWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBE5A1D10000000000000027 /* Logo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logo.swift; sourceTree = "<group>"; };
+		FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FbeAppPlugin.swift; sourceTree = "<group>"; };
+		FBE529A1BC704ED1D3A5563E /* Atajos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atajos.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +137,8 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE529A1BC704ED1D3A5563E /* Atajos.swift */,
+				FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */,
 				FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */,
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				FBE5A1D0000000000000000D /* ViewController.swift */,
@@ -289,6 +295,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5BE7C131FB9605B6BB3CF /* Atajos.swift in Sources */,
+				FBE5DAEFF0510BA544DDC25F /* FbeAppPlugin.swift in Sources */,
 				FBE5A1D10000000000000002 /* WidgetsDatos.swift in Sources */,
 				FBE5A1D10000000000000005 /* Descanso.swift in Sources */,
 				FBE5A1D10000000000000018 /* FbeWidgetsPlugin.swift in Sources */,

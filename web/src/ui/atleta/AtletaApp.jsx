@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useWidgetsDe } from '../nativo.js';
+import { useWidgetsDe, esApp } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
 import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
@@ -160,6 +160,15 @@ export function AtletaApp() {
     guardar: (k, v) => localStorage.setItem(k, v), leer: (k) => localStorage.getItem(k) }));
   const TABS = propio ? PESTANAS_PROPIO.filter(([t]) => (t !== 'protocolos' || conProtocolos) && (t !== 'aprende' || !!hayAprende.datos)) : pestanasAtleta(atleta, { equipo, recetas: !!hayRecetas.datos, aprende: !!hayAprende.datos, protocolos: conProtocolos });
   const tabsRef = useRef(TABS);
+  // (mejoras nativas, 11/12/2026) en la app de iPhone: sus pantallas y los protocolos, en el buscador del iPhone (Spotlight)
+  const claveTabs = TABS.map(([t]) => t).join(',');
+  useEffect(() => {
+    if (!esApp() || propio) return;
+    Promise.all([import('../app-extra.js'), conProtocolos ? import('../../logica/protocolos.js') : null]).then(([m, P]) => {
+      m.marcarPrimeraVez();
+      m.indexarBuscador({ pestanas: TABS.filter(([t]) => t !== 'perfil'), protocolos: P?.PROTOCOLOS || [] });
+    }).catch(() => {});
+  }, [claveTabs, conProtocolos, propio]);
   tabsRef.current = TABS;
   const inicial = useRef(typeof location !== 'undefined' ? location.hash.slice(1) : '');
   const vuelta = useRef({ y: 0 });

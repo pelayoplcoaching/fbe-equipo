@@ -44,7 +44,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento y tu peso.</string>
+	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento, tu peso y los minutos de atención plena de tus protocolos de respiración y meditación.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
