@@ -312,10 +312,10 @@ struct TiraSemana: View {
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
-    /// Sin las letras (el pequeño de «Tu semana»)
-    var letras = true
     let dias: [DatosWidgets.Dia]
     var alto: CGFloat = 26
+    /// Sin las letras (el pequeño de «Tu semana»)
+    var letras = true
     private var iHoy: Int? { dias.firstIndex { $0.e == "hoy" } }
     var body: some View {
         HStack(spacing: 0) {
