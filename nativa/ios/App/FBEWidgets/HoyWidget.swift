@@ -125,9 +125,9 @@ struct HoyVista: View {
                     HStack(spacing: 6) {
                         ZStack {
                             Circle().strokeBorder(Paleta.lavanda.opacity(0.85), lineWidth: 1.4)
-                            Image(systemName: iconoCosa(c.id)).font(.system(size: 6.5, weight: .bold)).foregroundStyle(Paleta.lavanda)
+                            Image(systemName: iconoCosa(c.id)).font(.system(size: 7.5, weight: .bold)).foregroundStyle(Paleta.lavanda)
                         }
-                        .frame(width: 15, height: 15)
+                        .frame(width: 16, height: 16)
                         Text(c.txt).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
                     }
                 }

@@ -210,8 +210,9 @@ struct Aro: View {
     }
 }
 
-/// El icono de cada casilla de «Lo de hoy»: cápsula para los suplementos, destello para los protocolos
-func iconoCosa(_ id: String) -> String { id.hasPrefix("s:") ? "pills.fill" : "sparkle" }
+/// El icono de cada casilla de «Lo de hoy»: cápsula para los suplementos, hoja para los protocolos (el destello, tan
+/// pequeño, parecía un «+»)
+func iconoCosa(_ id: String) -> String { id.hasPrefix("s:") ? "pills.fill" : "leaf.fill" }
 
 /// Los siete días de la semana: oro el de hoy (con halo; en tintado, con borde), verde lo hecho (los días hechos
 /// seguidos, unidos por una línea), borde punteado lo programado y un punto pequeño los días ya pasados sin sesión
@@ -300,9 +301,9 @@ struct SinDatos: View {
             Spacer(minLength: 0)
             ZStack {
                 Circle().fill(Paleta.ficha(esquema))
-                Image(systemName: iconoTexto).font(.system(size: 13, weight: .semibold)).foregroundStyle(Paleta.lila)
+                Image(systemName: iconoTexto).font(.system(size: 15, weight: .semibold)).foregroundStyle(Paleta.lila)
             }
-            .frame(width: 30, height: 30)
+            .frame(width: 34, height: 34)
             .widgetAccentable()
             Text(texto).font(.system(size: 13, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).fixedSize(horizontal: false, vertical: true)
         }

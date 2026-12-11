@@ -82,7 +82,7 @@ struct LoDeHoyVista: View {
                         Circle().strokeBorder(Paleta.lavanda.opacity(0.9), lineWidth: 1.5)
                     }
                     Image(systemName: c.hecho ? "checkmark" : iconoCosa(c.id))
-                        .font(.system(size: c.hecho ? 9 : 7.5, weight: .heavy))
+                        .font(.system(size: c.hecho ? 9 : 8.5, weight: .heavy))
                         .foregroundStyle(c.hecho ? Paleta.noche : Paleta.lavanda.opacity(0.85))
                         .contentTransition(.symbolEffect(.replace))
                 }

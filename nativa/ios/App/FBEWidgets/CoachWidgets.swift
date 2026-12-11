@@ -106,8 +106,8 @@ struct PorRevisarVista: View {
                 Image(systemName: t.icono).font(.system(size: 10, weight: .bold)).foregroundStyle(t.color)
             }
             .frame(width: 24, height: 24)
-            Text(t.nombre).font(.system(size: 13, weight: .medium)).foregroundStyle(t.n > 0 ? Paleta.tinta(esquema) : Paleta.secundaria(esquema))
-                .lineLimit(1).minimumScaleFactor(0.85)
+            Text(t.nombre).font(.system(size: 12.5, weight: .medium)).foregroundStyle(t.n > 0 ? Paleta.tinta(esquema) : Paleta.secundaria(esquema))
+                .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             Text("\(t.n)").font(.cifra(15))
                 .foregroundStyle(t.n > 0 ? Paleta.noche : Paleta.secundaria(esquema))
@@ -119,7 +119,7 @@ struct PorRevisarVista: View {
     }
 
     private func mediano(_ r: DatosWidgets.Revisar) -> some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Cabecera(texto: "Por revisar", icono: Iconos.revisar)
                 if r.total == 0 {
@@ -131,13 +131,15 @@ struct PorRevisarVista: View {
                     reparto(r)
                     Spacer(minLength: 0)
                     if let h = r.semanalHechas, let t = r.semanalTotal, t > 0 {
-                        Text("Revisión semanal: \(h) de \(t)").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1)
+                        Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(2)
                     }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // La columna de la cifra, estrecha: así caben «Vídeos de técnica» y su cifra a la derecha
+            .frame(width: r.total == 0 ? 132 : 104, alignment: .topLeading)
+            .frame(maxHeight: .infinity, alignment: .topLeading)
             Rectangle().fill(Paleta.linea(esquema)).frame(width: 1)
-            VStack(spacing: 7) {
+            VStack(spacing: 8) {
                 Spacer(minLength: 0)
                 ForEach(tipos(r)) { t in fila(t) }
                 Spacer(minLength: 0)
