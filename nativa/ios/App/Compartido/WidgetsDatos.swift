@@ -1,0 +1,226 @@
+import Foundation
+
+/// (Widgets) Lo que enseñan los widgets, tal como lo manda la web (ui/widgets-app.js, logica/widgets.js) con
+/// FbeWidgets.guardar. Va entero en un JSON pequeño; los widgets solo lo leen. Las fechas, como texto (AAAA-MM-DD, de
+/// Madrid), para no depender de cómo escribe la web la hora.
+/// Este archivo va en la app y en la extensión de widgets (los dos lo compilan).
+struct DatosWidgets: Codable {
+    var v: Int = 1
+    /// Cuándo lo escribió la web (ISO, solo informativo)
+    var t: String?
+    /// "atleta" o "coach"
+    var rol: String?
+    /// El día al que se refiere todo (AAAA-MM-DD, Madrid). Si los widgets lo leen otro día, no enseñan lo de ayer.
+    var fecha: String?
+    var hoy: Hoy?
+    var falta: [Cosa]?
+    var semana: Semana?
+    var llegas: Llegas?
+    var menu: Menu?
+    var coach: Coach?
+
+    struct Hoy: Codable {
+        /// «jueves 10»
+        var dia: String?
+        /// "entreno", "hecha", "descanso", "semana" (semana completa) o "sin" (sin programa)
+        var estado: String?
+        /// «Pierna A»
+        var titulo: String?
+        /// «55 min · 6 ejercicios»
+        var detalle: String?
+        /// «semana 3 de Fuerza base»
+        var sub: String?
+        var ejercicios: [Ejercicio]?
+    }
+    struct Ejercicio: Codable, Hashable {
+        var n: String
+        var p: String?
+    }
+    /// Una casilla de «Lo de hoy» (un protocolo o un suplemento): id con su tipo delante ("p:luz", "s:creatina")
+    struct Cosa: Codable, Hashable, Identifiable {
+        var id: String
+        var txt: String
+        var hecho: Bool
+    }
+    struct Semana: Codable {
+        var dias: [Dia]
+        var hechas: Int
+        var total: Int
+        var racha: Int?
+    }
+    /// e: "hecho", "hoy", "prog" (programado) o "no"
+    struct Dia: Codable, Hashable {
+        var l: String
+        var e: String
+    }
+    struct Llegas: Codable {
+        var sueno: String?
+        var frase: String?
+        /// "bien", "medio" o "bajo" (el color del punto)
+        var nivel: String?
+    }
+    struct Menu: Codable {
+        var id: String?
+        var hora: String?
+        var plato: String?
+        /// «42 g de proteína» (o nada, si su plan no enseña cifras)
+        var cifra: String?
+        /// «78 g» y «de 130 g hoy»
+        var llevas: String?
+        var de: String?
+        var comido: Bool?
+    }
+    struct Coach: Codable {
+        var revisar: Revisar?
+        var escribir: [Persona]?
+    }
+    struct Revisar: Codable {
+        var total: Int
+        var sesiones: Int?
+        var checkin: Int?
+        var videos: Int?
+        var semanalHechas: Int?
+        var semanalTotal: Int?
+    }
+    struct Persona: Codable, Hashable, Identifiable {
+        var id: String
+        var ini: String
+        var nombre: String
+        var motivo: String
+    }
+}
+
+/// Lo que se marca desde un widget sin abrir la app («Lo de hoy» y «Me lo he comido»). La app lo recoge al abrirse
+/// (FbeWidgets.recoger) y lo apunta como si se hubiera tocado dentro.
+struct MarcaWidget: Codable, Hashable {
+    /// "cosa" o "comida"
+    var tipo: String
+    var id: String
+    var hecho: Bool
+    /// El día en que se marcó (AAAA-MM-DD, Madrid)
+    var fecha: String
+    /// Cuándo (ISO)
+    var t: String
+}
+
+/// Dónde se guardan: en un grupo del llavero que comparten la app y la extensión (keychain-access-groups, con el prefijo
+/// del equipo; no necesita ningún identificador nuevo en la cuenta de Apple). Pequeño y legible tras el primer
+/// desbloqueo, que es cuando WidgetKit pide los datos.
+enum AlmacenWidgets {
+    private static let servicio = "com.fuerzabasadaenevidencia.equipo.widgets"
+    private static let cuentaDatos = "datos"
+    private static let cuentaCola = "cola"
+
+    /// El grupo, del Info.plist de cada objetivo («$(AppIdentifierPrefix)com.fuerzabasadaenevidencia.equipo.compartido»)
+    private static var grupo: String? {
+        guard let g = Bundle.main.object(forInfoDictionaryKey: "FBEGrupoLlavero") as? String, !g.isEmpty, !g.hasPrefix("$(") else { return nil }
+        return g
+    }
+
+    private static func consulta(_ cuenta: String) -> [String: Any] {
+        var q: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: servicio,
+            kSecAttrAccount as String: cuenta,
+        ]
+        if let g = grupo { q[kSecAttrAccessGroup as String] = g }
+        return q
+    }
+
+    static func leer(_ cuenta: String) -> Data? {
+        var q = consulta(cuenta)
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var r: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess else { return nil }
+        return r as? Data
+    }
+
+    @discardableResult
+    static func escribir(_ cuenta: String, _ datos: Data) -> Bool {
+        let q = consulta(cuenta)
+        let cambios: [String: Any] = [
+            kSecValueData as String: datos,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+        ]
+        let s = SecItemUpdate(q as CFDictionary, cambios as CFDictionary)
+        if s == errSecSuccess { return true }
+        if s != errSecItemNotFound { return false }
+        var nuevo = q
+        for (k, v) in cambios { nuevo[k] = v }
+        return SecItemAdd(nuevo as CFDictionary, nil) == errSecSuccess
+    }
+
+    static func borrar(_ cuenta: String) {
+        SecItemDelete(consulta(cuenta) as CFDictionary)
+    }
+
+    // MARK: lo que manda la web
+
+    static func datos() -> DatosWidgets? {
+        guard let d = leer(cuentaDatos) else { return nil }
+        return try? JSONDecoder().decode(DatosWidgets.self, from: d)
+    }
+
+    @discardableResult
+    static func guardarDatos(_ json: Data) -> Bool {
+        // (solo si se entiende: un JSON roto no borra lo que había)
+        guard (try? JSONDecoder().decode(DatosWidgets.self, from: json)) != nil else { return false }
+        return escribir(cuentaDatos, json)
+    }
+
+    static func borrarTodo() {
+        borrar(cuentaDatos)
+        borrar(cuentaCola)
+    }
+
+    // MARK: lo marcado desde los widgets
+
+    static func cola() -> [MarcaWidget] {
+        guard let d = leer(cuentaCola) else { return [] }
+        return (try? JSONDecoder().decode([MarcaWidget].self, from: d)) ?? []
+    }
+
+    /// Lo que hay en la cola, y la deja vacía
+    static func recogerCola() -> [MarcaWidget] {
+        let c = cola()
+        if !c.isEmpty { borrar(cuentaCola) }
+        return c
+    }
+
+    /// Marca una casilla o una comida: se apunta en la cola (la última marca de cada cosa manda) y se ve al momento en
+    /// los datos del widget
+    static func marcar(tipo: String, id: String, hecho: Bool) {
+        let ahora = Date()
+        let m = MarcaWidget(tipo: tipo, id: id, hecho: hecho, fecha: FechaMadrid.dia(ahora), t: ISO8601DateFormatter().string(from: ahora))
+        var c = cola().filter { !($0.tipo == tipo && $0.id == id && $0.fecha == m.fecha) }
+        c.append(m)
+        if let d = try? JSONEncoder().encode(Array(c.suffix(200))) { escribir(cuentaCola, d) }
+        guard var d = datos() else { return }
+        if tipo == "cosa", var f = d.falta, let i = f.firstIndex(where: { $0.id == id }) {
+            f[i].hecho = hecho
+            d.falta = f
+        } else if tipo == "comida", d.menu?.id == id {
+            d.menu?.comido = hecho
+        }
+        if let j = try? JSONEncoder().encode(d) { escribir(cuentaDatos, j) }
+    }
+}
+
+/// El día de Madrid (AAAA-MM-DD), que es el de la app
+enum FechaMadrid {
+    static let zona = TimeZone(identifier: "Europe/Madrid") ?? .current
+    static func dia(_ d: Date = Date()) -> String {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = zona
+        let x = c.dateComponents([.year, .month, .day], from: d)
+        return String(format: "%04d-%02d-%02d", x.year ?? 0, x.month ?? 0, x.day ?? 0)
+    }
+    /// La próxima medianoche de Madrid
+    static func proximaMedianoche(_ d: Date = Date()) -> Date {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = zona
+        let hoy = c.startOfDay(for: d)
+        return c.date(byAdding: .day, value: 1, to: hoy) ?? d.addingTimeInterval(86400)
+    }
+}

@@ -249,7 +249,8 @@ console.log('Subir a TestFlight (.github/workflows/ios-testflight.yml)');
   check(['APPLE_TEAM_ID', 'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_KEY'].every((v) => wf.includes(`secrets.${v}`)) && wf.includes('rm -rf "$RUNNER_TEMP/asc"') && wf.includes('security delete-keychain')
     && !/console\.log\([^)]*(ASC_KEY\b|token\()/.test(asc), 'la clave de API sale de los secretos, y al acabar se borran la clave y el llavero');
   // (10/12/2026) firma propia: con el nombre del equipo con tilde, lo que Xcode vuelve a firmar al exportar lo rechaza Apple
-  check(wf.includes('node nativa/firma/asc.mjs preparar') && wf.includes('CODE_SIGN_STYLE = Manual') && wf.includes('PROVISIONING_PROFILE_SPECIFIER') && !wf.includes('-exportArchive') && !wf.includes('-allowProvisioningUpdates')
+  const fp = leer('nativa/firma/firmar-proyecto.mjs');
+  check(wf.includes('node nativa/firma/asc.mjs preparar') && wf.includes('firma/firmar-proyecto.mjs') && fp.includes('CODE_SIGN_STYLE = Manual') && fp.includes('PROVISIONING_PROFILE_SPECIFIER') && !wf.includes('-exportArchive') && !wf.includes('-allowProvisioningUpdates')
     && asc.includes("certificateType: 'DISTRIBUTION'") && asc.includes("profileType: 'IOS_APP_STORE'") && asc.includes("alg: 'ES256'") && asc.includes("dsaEncoding: 'ieee-p1363'"),
     'cada compilación se firma con un certificado de distribución y un perfil del App Store pedidos a App Store Connect (sin volver a firmar al exportar)');
   check(wf.includes('codesign --verify --strict') && /Authority=\(Apple Distribution\|iPhone Distribution\)/.test(wf) && wf.includes('Set :aps-environment production'),

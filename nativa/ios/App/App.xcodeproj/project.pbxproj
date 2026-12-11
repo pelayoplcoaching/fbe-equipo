@@ -19,7 +19,44 @@
 		FBE5A1D0000000000000000A /* FbeSaludPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D0000000000000000B /* FbeSaludPlugin.swift */; };
 		FBE5A1D0000000000000000C /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D0000000000000000D /* ViewController.swift */; };
 		FBE5A1D0000000000000000F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FBE5A1D00000000000000010 /* PrivacyInfo.xcprivacy */; };
+		FBE5A1D10000000000000002 /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
+		FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
+		FBE5A1D10000000000000005 /* Descanso.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000004 /* Descanso.swift */; };
+		FBE5A1D10000000000000006 /* Descanso.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000004 /* Descanso.swift */; };
+		FBE5A1D10000000000000008 /* FBEWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000007 /* FBEWidgets.swift */; };
+		FBE5A1D1000000000000000A /* Estilo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000009 /* Estilo.swift */; };
+		FBE5A1D1000000000000000C /* Proveedor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D1000000000000000B /* Proveedor.swift */; };
+		FBE5A1D1000000000000000E /* HoyWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D1000000000000000D /* HoyWidget.swift */; };
+		FBE5A1D10000000000000010 /* AtletaWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D1000000000000000F /* AtletaWidgets.swift */; };
+		FBE5A1D10000000000000012 /* CoachWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000011 /* CoachWidgets.swift */; };
+		FBE5A1D10000000000000014 /* DescansoVivo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000013 /* DescansoVivo.swift */; };
+		FBE5A1D10000000000000018 /* FbeWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */; };
+		FBE5A1D1000000000000001A /* FBEWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000019 /* FBEWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FBE5A1D10000000000000022 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBE5A1D1000000000000001D;
+			remoteInfo = FBEWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FBE5A1D10000000000000021 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FBE5A1D1000000000000001A /* FBEWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -37,6 +74,19 @@
 		FBE5A1D0000000000000000E /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		FBE5A1D00000000000000010 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		FBE5A1D10000000000000001 /* WidgetsDatos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsDatos.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000004 /* Descanso.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Descanso.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000007 /* FBEWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FBEWidgets.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000009 /* Estilo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Estilo.swift; sourceTree = "<group>"; };
+		FBE5A1D1000000000000000B /* Proveedor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Proveedor.swift; sourceTree = "<group>"; };
+		FBE5A1D1000000000000000D /* HoyWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoyWidget.swift; sourceTree = "<group>"; };
+		FBE5A1D1000000000000000F /* AtletaWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtletaWidgets.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000011 /* CoachWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachWidgets.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000013 /* DescansoVivo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DescansoVivo.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FBE5A1D10000000000000016 /* FBEWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FBEWidgets.entitlements; sourceTree = "<group>"; };
+		FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FbeWidgetsPlugin.swift; sourceTree = "<group>"; };
+		FBE5A1D10000000000000019 /* FBEWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBEWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -48,12 +98,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5A1D1000000000000001F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				FBE5A1D1000000000000001C /* FBEWidgets */,
+				FBE5A1D1000000000000001B /* Compartido */,
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
@@ -63,6 +122,7 @@
 		504EC3051FED79650016851F /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				FBE5A1D10000000000000019 /* FBEWidgets.appex */,
 				504EC3041FED79650016851F /* App.app */,
 			);
 			name = Products;
@@ -71,6 +131,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE5A1D10000000000000017 /* FbeWidgetsPlugin.swift */,
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				FBE5A1D0000000000000000D /* ViewController.swift */,
 				FBE5A1D0000000000000000B /* FbeSaludPlugin.swift */,
@@ -88,6 +149,31 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		FBE5A1D1000000000000001B /* Compartido */ = {
+			isa = PBXGroup;
+			children = (
+				FBE5A1D10000000000000001 /* WidgetsDatos.swift */,
+				FBE5A1D10000000000000004 /* Descanso.swift */,
+			);
+			path = Compartido;
+			sourceTree = "<group>";
+		};
+		FBE5A1D1000000000000001C /* FBEWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				FBE5A1D10000000000000007 /* FBEWidgets.swift */,
+				FBE5A1D10000000000000009 /* Estilo.swift */,
+				FBE5A1D1000000000000000B /* Proveedor.swift */,
+				FBE5A1D1000000000000000D /* HoyWidget.swift */,
+				FBE5A1D1000000000000000F /* AtletaWidgets.swift */,
+				FBE5A1D10000000000000011 /* CoachWidgets.swift */,
+				FBE5A1D10000000000000013 /* DescansoVivo.swift */,
+				FBE5A1D10000000000000015 /* Info.plist */,
+				FBE5A1D10000000000000016 /* FBEWidgets.entitlements */,
+			);
+			path = FBEWidgets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -98,10 +184,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				FBE5A1D10000000000000021 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FBE5A1D10000000000000023 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -110,6 +198,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		FBE5A1D1000000000000001D /* FBEWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FBE5A1D10000000000000024 /* Build configuration list for PBXNativeTarget "FBEWidgets" */;
+			buildPhases = (
+				FBE5A1D1000000000000001E /* Sources */,
+				FBE5A1D1000000000000001F /* Frameworks */,
+				FBE5A1D10000000000000020 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FBEWidgets;
+			productName = FBEWidgets;
+			productReference = FBE5A1D10000000000000019 /* FBEWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -120,6 +225,9 @@
 				LastSwiftUpdateCheck = 0920;
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
+					FBE5A1D1000000000000001D = {
+						CreatedOnToolsVersion = 16.0;
+					};
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
@@ -144,6 +252,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				FBE5A1D1000000000000001D /* FBEWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -163,6 +272,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5A1D10000000000000020 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -170,6 +286,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5A1D10000000000000002 /* WidgetsDatos.swift in Sources */,
+				FBE5A1D10000000000000005 /* Descanso.swift in Sources */,
+				FBE5A1D10000000000000018 /* FbeWidgetsPlugin.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				FBE5A1D0000000000000000A /* FbeSaludPlugin.swift in Sources */,
@@ -177,7 +296,31 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5A1D1000000000000001E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */,
+				FBE5A1D10000000000000006 /* Descanso.swift in Sources */,
+				FBE5A1D10000000000000008 /* FBEWidgets.swift in Sources */,
+				FBE5A1D1000000000000000A /* Estilo.swift in Sources */,
+				FBE5A1D1000000000000000C /* Proveedor.swift in Sources */,
+				FBE5A1D1000000000000000E /* HoyWidget.swift in Sources */,
+				FBE5A1D10000000000000010 /* AtletaWidgets.swift in Sources */,
+				FBE5A1D10000000000000012 /* CoachWidgets.swift in Sources */,
+				FBE5A1D10000000000000014 /* DescansoVivo.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FBE5A1D10000000000000023 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBE5A1D1000000000000001D /* FBEWidgets */;
+			targetProxy = FBE5A1D10000000000000022 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -354,6 +497,56 @@
 			};
 			name = Release;
 		};
+		FBE5A1D10000000000000025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FBEWidgets/FBEWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBEWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FBE5A1D10000000000000026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FBEWidgets/FBEWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBEWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -371,6 +564,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FBE5A1D10000000000000024 /* Build configuration list for PBXNativeTarget "FBEWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBE5A1D10000000000000025 /* Debug */,
+				FBE5A1D10000000000000026 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

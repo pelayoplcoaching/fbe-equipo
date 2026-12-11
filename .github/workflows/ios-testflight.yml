@@ -90,7 +90,8 @@ jobs:
           F="$RUNNER_TEMP/firma"; mkdir -p "$F"
           /usr/bin/openssl req -new -newkey rsa:2048 -nodes -keyout "$F/dist.key" -out "$F/dist.csr" -subj "/CN=FBE Equipo CI/C=ES" 2>/dev/null
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" CSR_PATH="$F/dist.csr" CERT_PATH="$F/dist.cer" SALIDA="$F/firma.json" \
-            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" NOMBRE_PERFIL="FBE Equipo CI ${{ github.run_number }}" node nativa/firma/asc.mjs preparar
+            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets" \
+            NOMBRE_PERFIL="FBE Equipo CI ${{ github.run_number }}" node nativa/firma/asc.mjs preparar
           /usr/bin/openssl x509 -inform DER -in "$F/dist.cer" -out "$F/dist.pem"
           PW="$(uuidgen)"
           /usr/bin/openssl pkcs12 -export -inkey "$F/dist.key" -in "$F/dist.pem" -out "$F/dist.p12" -passout "pass:$PW"
@@ -112,9 +113,10 @@ jobs:
         run: |
           set -euo pipefail
           version="$(node -p "require('../../package.json').version")"
-          perfil="$(node -p "require('$RUNNER_TEMP/firma/firma.json').profileName")"
-          # firma a mano solo en el objetivo de la app (los paquetes de Swift no llevan perfil), y avisos de produccion
-          sed -i '' "s/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; CODE_SIGN_IDENTITY = \"Apple Distribution\"; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\"; DEVELOPMENT_TEAM = $APPLE_TEAM_ID; PROVISIONING_PROFILE_SPECIFIER = \"$perfil\";/" App.xcodeproj/project.pbxproj
+          # firma a mano en la app y en la extension de widgets, cada una con su perfil (CODE_SIGN_STYLE = Manual y
+          # PROVISIONING_PROFILE_SPECIFIER: nativa/firma/firmar-proyecto.mjs; los paquetes de Swift no llevan perfil), y
+          # avisos de produccion
+          node ../../firma/firmar-proyecto.mjs App.xcodeproj/project.pbxproj "$RUNNER_TEMP/firma/firma.json" "$APPLE_TEAM_ID"
           /usr/libexec/PlistBuddy -c "Set :aps-environment production" App/App.entitlements
           if ! xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/FBEEquipo.xcarchive" \
@@ -141,7 +143,7 @@ jobs:
           codesign -d --entitlements :- "$app" 2>/dev/null | grep -E "<key>" | sed 's/<[^>]*>//g' | tr -s ' \t' ' ' | tr '\n' ',' ; echo
           echo "--- ¿cumple su propio requisito de firma? (lo que Apple comprueba al subir) ---"
           bien=1
-          for cosa in "$app" "$app"/Frameworks/*.framework; do
+          for cosa in "$app" "$app"/Frameworks/*.framework "$app"/PlugIns/*.appex; do
             [ -e "$cosa" ] || continue
             if codesign --verify --strict --verbose=2 "$cosa" > "$RUNNER_TEMP/verifica.txt" 2>&1; then echo "  si: $(basename "$cosa")"; else bien=0; echo "  NO: $(basename "$cosa")"; sed "s/$APPLE_TEAM_ID/(equipo)/g" "$RUNNER_TEMP/verifica.txt" | tail -n 3; fi
           done

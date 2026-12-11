@@ -1,0 +1,146 @@
+import Foundation
+import UserNotifications
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
+#if canImport(AppIntents)
+import AppIntents
+#endif
+
+/// (Widgets) El descanso en la pantalla bloqueada, la isla dinámica y el Apple Watch (Live Activity): la cuenta atrás,
+/// la serie que viene y dos botones, «+30 s» y «Saltar». Lo empieza la web al arrancar un descanso en la sesión
+/// (FbeWidgets.descansoEmpezar) o el control «Descanso de 2 min» del Centro de control (EmpezarDescanso).
+/// Este archivo va en la app y en la extensión de widgets.
+
+/// El aviso del final del descanso: el mismo id que pone la web (datos/avisos-app.js, ID_DESCANSO), para que el de la
+/// sesión y el de aquí sean uno solo
+enum AvisoDescanso {
+    static let id = "4101"
+    /// El mismo texto que el aviso de la sesión y el del servidor
+    static let titulo = "¡Vamos! Descanso terminado"
+
+    /// Lo programa (o lo mueve) para «fin»; con «conservar», si ya había uno de la sesión, se queda con su texto
+    static func programar(fin: Date, cuerpo: String? = nil, conservar: Bool = true) {
+        let c = UNUserNotificationCenter.current()
+        c.getPendingNotificationRequests { pendientes in
+            let anterior = conservar ? pendientes.first(where: { $0.identifier == id })?.content : nil
+            let contenido = (anterior?.mutableCopy() as? UNMutableNotificationContent) ?? {
+                let n = UNMutableNotificationContent()
+                n.title = titulo
+                n.body = cuerpo ?? ""
+                n.sound = .default
+                n.userInfo = ["url": "#hoy"]
+                return n
+            }()
+            let segundos = max(1, fin.timeIntervalSinceNow + 1)
+            let peticion = UNNotificationRequest(identifier: id, content: contenido, trigger: UNTimeIntervalNotificationTrigger(timeInterval: segundos, repeats: false))
+            c.removePendingNotificationRequests(withIdentifiers: [id])
+            c.add(peticion)
+        }
+    }
+
+    static func quitar() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+    }
+}
+
+/// Avisa a la web (si está despierta) de lo que se ha tocado en el descanso: FbeWidgetsPlugin lo escucha y lo pasa
+/// como evento «descanso»
+extension Notification.Name {
+    static let fbeDescanso = Notification.Name("FBEDescanso")
+}
+
+#if canImport(ActivityKit)
+@available(iOS 16.1, *)
+struct DescansoAtributos: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var inicio: Date
+        var fin: Date
+        /// «Serie 3 de 4»
+        var serie: String?
+        /// «Sentadilla»
+        var ejercicio: String?
+        /// «80 kg × 6»
+        var ahora: String?
+    }
+    /// «Descanso»
+    var titulo: String
+}
+
+@available(iOS 16.1, *)
+enum Descanso {
+    static var actual: Activity<DescansoAtributos>? { Activity<DescansoAtributos>.activities.first }
+
+    /// Empieza el descanso o, si ya hay uno, lo cambia (un descanso nuevo sustituye al anterior)
+    static func empezar(_ estado: DescansoAtributos.ContentState) async {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        if let a = actual {
+            await a.update(using: estado)
+            for otra in Activity<DescansoAtributos>.activities where otra.id != a.id { await otra.end(dismissalPolicy: .immediate) }
+            return
+        }
+        _ = try? Activity.request(attributes: DescansoAtributos(titulo: "Descanso"), contentState: estado, pushType: nil)
+    }
+
+    static func sumar(_ segundos: TimeInterval) async -> Date? {
+        guard let a = actual else { return nil }
+        var e = a.contentState
+        let base = max(e.fin, Date())
+        e.fin = base.addingTimeInterval(segundos)
+        await a.update(using: e)
+        return e.fin
+    }
+
+    static func terminar() async {
+        for a in Activity<DescansoAtributos>.activities {
+            await a.end(dismissalPolicy: .immediate)
+        }
+    }
+}
+#endif
+
+#if canImport(AppIntents) && canImport(ActivityKit)
+/// «+30 s» en el descanso (pantalla bloqueada e isla dinámica). Corre en la app, aunque esté cerrada.
+@available(iOS 17.0, *)
+struct DescansoMas30: LiveActivityIntent {
+    static var title: LocalizedStringResource = "+30 s"
+    static var isDiscoverable: Bool = false
+    init() {}
+    func perform() async throws -> some IntentResult {
+        if let fin = await Descanso.sumar(30) {
+            AvisoDescanso.programar(fin: fin)
+            NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "mas30", "fin": fin.timeIntervalSince1970 * 1000])
+        }
+        return .result()
+    }
+}
+
+/// «Saltar»: termina el descanso
+@available(iOS 17.0, *)
+struct DescansoSaltar: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Saltar"
+    static var isDiscoverable: Bool = false
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await Descanso.terminar()
+        AvisoDescanso.quitar()
+        NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "saltar"])
+        return .result()
+    }
+}
+
+/// «Descanso de 2 min» (Centro de control y botón de acción): una cuenta atrás suelta, con su aviso al acabar
+@available(iOS 17.0, *)
+struct EmpezarDescanso: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Descanso de 2 min"
+    static var isDiscoverable: Bool = true
+    init() {}
+    func perform() async throws -> some IntentResult {
+        let ahora = Date()
+        let fin = ahora.addingTimeInterval(120)
+        await Descanso.empezar(.init(inicio: ahora, fin: fin, serie: nil, ejercicio: nil, ahora: nil))
+        AvisoDescanso.programar(fin: fin, conservar: false)
+        return .result()
+    }
+}
+#endif

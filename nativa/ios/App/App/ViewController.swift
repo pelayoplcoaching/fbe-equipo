@@ -6,5 +6,6 @@ import Capacitor
 class ViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FbeSaludPlugin())
+        bridge?.registerPluginInstance(FbeWidgetsPlugin())
     }
 }

@@ -7,6 +7,8 @@
 //   node nativa/firma/asc.mjs preparar
 //     ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (el .p8), BUNDLE_ID, CSR_PATH (la peticion de certificado, PEM),
 //     CERT_PATH (donde dejar el certificado, DER), NOMBRE_PERFIL, SALIDA (un .json con lo creado)
+//     EXTENSIONES (opcional, 11/12/2026): identificadores de las extensiones, separados por comas (la de widgets,
+//     com.fuerzabasadaenevidencia.equipo.widgets). Si no estan en la cuenta se dan de alta; cada una lleva su perfil.
 //
 // Antes de crear nada quita lo que dejaron las compilaciones anteriores: los perfiles «FBE Equipo CI …» y los certificados
 // de distribucion mas viejos (Apple deja tener tres; se conserva el mas reciente, que firmo la ultima subida). En esta cuenta
@@ -65,20 +67,30 @@ async function preparar() {
   const cert = (await api('POST', '/certificates', { data: { type: 'certificates', attributes: { certificateType: 'DISTRIBUTION', csrContent: readFileSync(pide('CSR_PATH'), 'utf8') } } })).data;
   writeFileSync(pide('CERT_PATH'), Buffer.from(cert.attributes.certificateContent, 'base64'));
   console.log(`certificado de distribucion creado (caduca el ${String(cert.attributes.expirationDate).slice(0, 10)})`);
-  // 3. el identificador de la app
-  const ids = (await api('GET', `/bundleIds?limit=200&filter[identifier]=${encodeURIComponent(bundle)}&fields[bundleIds]=identifier,platform`)).data || [];
-  const app = ids.find((x) => x.attributes?.identifier === bundle);
-  if (!app) throw new Error(`El identificador ${bundle} no esta en la cuenta (Certificates, Identifiers & Profiles -> Identifiers).`);
-  // 4. su perfil del App Store, con ese certificado
-  const perfil = (await api('POST', '/profiles', { data: { type: 'profiles', attributes: { name: nombrePerfil, profileType: 'IOS_APP_STORE' },
-    relationships: { bundleId: { data: { type: 'bundleIds', id: app.id } }, certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
-  const contenido = Buffer.from(perfil.attributes.profileContent, 'base64');
-  for (const carpeta of [join(homedir(), 'Library/MobileDevice/Provisioning Profiles'), join(homedir(), 'Library/Developer/Xcode/UserData/Provisioning Profiles')]) {
-    mkdirSync(carpeta, { recursive: true });
-    writeFileSync(join(carpeta, `${perfil.attributes.uuid}.mobileprovision`), contenido);
-  }
-  console.log(`perfil del App Store creado: ${perfil.attributes.name}`);
-  writeFileSync(pide('SALIDA'), JSON.stringify({ certId: cert.id, profileId: perfil.id, profileName: perfil.attributes.name, profileUuid: perfil.attributes.uuid }));
+  // 3. el perfil del App Store de la app y, si las hay, de cada extension, con ese certificado
+  const creados = {};
+  const perfilDe = async (id, nombre, alta = false) => {
+    const ids = (await api('GET', `/bundleIds?limit=200&filter[identifier]=${encodeURIComponent(id)}&fields[bundleIds]=identifier,platform`)).data || [];
+    let b = ids.find((x) => x.attributes?.identifier === id);
+    if (!b && alta) {
+      b = (await api('POST', '/bundleIds', { data: { type: 'bundleIds', attributes: { identifier: id, name: `FBE Equipo ${id.split('.').pop()}`, platform: 'IOS' } } })).data;
+      console.log(`identificador dado de alta: ${id}`);
+    }
+    if (!b) throw new Error(`El identificador ${id} no esta en la cuenta (Certificates, Identifiers & Profiles -> Identifiers).`);
+    const perfil = (await api('POST', '/profiles', { data: { type: 'profiles', attributes: { name: nombre, profileType: 'IOS_APP_STORE' },
+      relationships: { bundleId: { data: { type: 'bundleIds', id: b.id } }, certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
+    const contenido = Buffer.from(perfil.attributes.profileContent, 'base64');
+    for (const carpeta of [join(homedir(), 'Library/MobileDevice/Provisioning Profiles'), join(homedir(), 'Library/Developer/Xcode/UserData/Provisioning Profiles')]) {
+      mkdirSync(carpeta, { recursive: true });
+      writeFileSync(join(carpeta, `${perfil.attributes.uuid}.mobileprovision`), contenido);
+    }
+    console.log(`perfil del App Store creado: ${perfil.attributes.name}`);
+    creados[id] = perfil.attributes.name;
+    return perfil;
+  };
+  const perfil = await perfilDe(bundle, nombrePerfil);
+  for (const ext of String(E.EXTENSIONES || '').split(',').map((x) => x.trim()).filter(Boolean)) await perfilDe(ext, `${nombrePerfil} ${ext.split('.').pop()}`, true);
+  writeFileSync(pide('SALIDA'), JSON.stringify({ certId: cert.id, profileId: perfil.id, profileName: perfil.attributes.name, profileUuid: perfil.attributes.uuid, perfiles: creados }));
 }
 
 const orden = process.argv[2];
