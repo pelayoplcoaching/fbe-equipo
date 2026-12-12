@@ -1,5 +1,5 @@
 /* ==========================================================================================================================
-   TU LADO, PARA REVISAR (585-741, 12/12/2026). Belleza de los paneles del entrenador: la lista de atletas, Revisar, la
+   TU LADO, PARA REVISAR (585-755, 12/12/2026). Belleza de los paneles del entrenador: la lista de atletas, Revisar, la
    revision semanal y la ficha (Actividad, Registro y Seguimiento). Solo vista: ni un texto nuevo, ni una regla de los
    motores. Las reglas empiezan por .app.coach o llevan una clase que solo usa el entrenador (las tarjetas de Revisar tambien
    salen en una hoja, fuera de .app.coach): viajan con sus estilos y el movil de un atleta no las descarga. Las de las tarjetas llevan una especificidad propia
@@ -500,3 +500,42 @@
   .app.coach .cabecera-grande > :is(.btn-primario, .fila > .btn-primario) { transition: transform var(--mov-rapido) var(--curva-casa), box-shadow var(--mov-rapido) var(--curva-casa); }
   .app.coach .cabecera-grande :is(.btn-primario):hover { transform: translateY(-1px); }
 }
+
+/* ---------- Remates: mandos a una altura y filas en su sitio ---------- */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  /* (742) en Revisar, el buscador, el orden, 'Por atleta / Por dia' y los botones de la barra miden lo mismo: una sola linea limpia */
+  .app.coach .revisar-herramientas :is(.entrada, .selector, .btn-peq) { min-height: var(--esp-40); }
+  .app.coach .revisar-herramientas .entrada { padding-block: var(--esp-8); }
+  .app.coach .revisar-herramientas > .segmentos > button { min-height: var(--esp-32); }
+  /* (743) el objetivo de 24 h / 48 h, a la altura del enlace que lleva al lado */
+  .app.coach .tiempos-revision .segmentos > button { min-height: var(--esp-32); }
+  /* (744) en Actividad, 'Lista / Calendario' y sus dos botones, a una altura */
+  .app.coach .actividad-controles > .segmentos > button { min-height: var(--esp-32); }
+  .app.coach .actividad-controles > .btn-peq { min-height: var(--esp-40); }
+  /* (745) en el Registro, 'Por sesiones / Por ejercicios' y 'Descargar el bloque', igual */
+  .app.coach .registro-filtros > .segmentos > button { min-height: var(--esp-32); }
+  .app.coach .registro-filtros > .btn-peq { min-height: var(--esp-40); }
+  /* (746) en Actividad, el boton de icono que acompana a 'Responder' ya no sobresale */
+  .app.coach .actividad-acciones .btn-peq.btn-icono { width: var(--esp-40); height: var(--esp-40); }
+  .app.coach .actividad-acciones .btn-peq:not(.btn-icono) { min-height: var(--esp-40); }
+  /* (747) en Objetivos, el dibujo de 'Para hablarle' en una franja: lo suyo queda a la vista sin bajar */
+  .app.coach .panel-pad > .franja-pegada.franja-hablarle { aspect-ratio: auto; height: 8.5rem; object-position: 50% 58%; }
+  /* (749) en Notas, 'Guardar nota' con su ancho, a la derecha: ya no cruza toda la pantalla */
+  .app.coach .nota-nueva-form { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .app.coach .nota-nueva-form > .campo { grid-column: 1 / -1; }
+  .app.coach .nota-nueva-form > .btn-primario { min-width: 12rem; }
+}
+/* (748) en Cobros, 'Servicio' se alinea con 'Precio' y 'Paga desde': su casilla ya no sale mas alta ni mas baja */
+.app.coach .campo { align-content: start; }
+/* (750) la carta del mes, un boton de su tamano: ya no parece un campo vacio de lado a lado */
+.app.coach .para-hablarle > .panel > .btn-peq { justify-self: start; }
+/* (751) las filas de 'esto a un lado, aquello al otro' (anadir el WhatsApp, dictar la nota, guardar tu frase, abrir el chat) llevan cada cosa a su extremo: antes se quedaban pegadas */
+.fila-entre { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-12); flex-wrap: wrap; }
+/* (752) 'Informe del mes' se lee como las demas etiquetas de la ficha (iba en letra corriente) */
+.app.coach .informes-mes > .etq { font-size: var(--letra-14); font-weight: 600; color: var(--tinta-2); }
+/* (753) 'Comparar los dos' y su ayuda, centrados uno con otro */
+.app.coach .tecnica-linea + .fila-envolver { align-items: center; }
+/* (754) en el movil, los botones de arriba de Atletas (buscar, avisar a todos, anadir) miden lo mismo */
+@media (max-width: 699px) { .app.coach .cabecera-grande > .fila > .btn:not(.btn-icono) { min-height: calc(var(--esp-40) + var(--esp-4)); padding-inline: var(--esp-12); } }
+/* (755) en Notas, la casilla de 'tema pendiente' con su frase al lado, tambien en el movil (la casilla se quedaba sola en su linea) */
+.app.coach .nota-nueva-form > label.fila-envolver { flex-wrap: nowrap; align-items: flex-start; }

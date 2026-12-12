@@ -1,5 +1,5 @@
-// (v0.320.4, 12/12/2026) «Tu lado»: la belleza de los paneles del entrenador, en dos tandas (revisar, 585-741; programar,
-// 785-882). Solo vista y sensación: ni un texto nuevo ni una regla de los motores. Esta prueba vigila lo que las hace
+// (v0.320.4, 12/12/2026) «Tu lado»: la belleza de los paneles del entrenador, en dos tandas (revisar, 585-755; programar,
+// 785-885). Solo vista y sensación: ni un texto nuevo ni una regla de los motores. Esta prueba vigila lo que las hace
 // frágiles: que cada mejora siga numerada y en su sitio, que sus estilos viajen con los del coach (el móvil de un atleta
 // no los descarga), que dentro de la tabla de ejercicios no se toque el tamaño de nada y que los toques sigan puestos.
 import { readFileSync } from 'node:fs';
@@ -20,8 +20,8 @@ const reglas = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}
 console.log('Las dos tandas, numeradas');
 const R = numeros(revisar, 585, 784, [707, 708, 709, 710, 711, 712]);
 const P = numeros(programar, 785, 984, [853, 877, 878]);
-check(R[0] === 585 && R.at(-1) === 741 && R.length === 157 && seguidos(R), `revisar: ${R.length} mejoras, de la ${R[0]} a la ${R.at(-1)}, sin huecos`);
-check(P[0] === 785 && P.at(-1) === 882 && P.length === 98 && seguidos(P), `programar: ${P.length} mejoras, de la ${P[0]} a la ${P.at(-1)}, sin huecos`);
+check(R[0] === 585 && R.at(-1) === 755 && R.length === 171 && seguidos(R), `revisar: ${R.length} mejoras, de la ${R[0]} a la ${R.at(-1)}, sin huecos`);
+check(P[0] === 785 && P.at(-1) === 885 && P.length === 101 && seguidos(P), `programar: ${P.length} mejoras, de la ${P[0]} a la ${P.at(-1)}, sin huecos`);
 check(!/[^\x00-\x7F]/.test(revisar + programar), 'los dos archivos, solo en ASCII');
 check(!/!important/.test(revisar + programar), 'y sin !important');
 const main = leer('web/src/main.jsx');
@@ -29,7 +29,7 @@ check(main.indexOf("./nativa-belleza.css") < main.indexOf("./coach-revisar.css")
 
 console.log('\nViajan con los estilos del coach');
 // Cada selector empieza por .app.coach o lleva una clase que solo usa el código del coach (las hojas van fuera de .app.coach)
-const SOLO_COACH = ['tarjeta-revisar', 'revisar-uno', 'paleta-lista', 'cargas-sug', 'carga-sug', 'fb7-ses', 'elegir-fila', 'vista-sesion', 'vista-atleta', 'lista-ejemplo'];
+const SOLO_COACH = ['tarjeta-revisar', 'revisar-uno', 'paleta-lista', 'cargas-sug', 'carga-sug', 'fb7-ses', 'elegir-fila', 'vista-sesion', 'vista-atleta', 'lista-ejemplo', 'fila-entre'];
 const partir = (s) => { const o = []; let p = 0, ini = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') p++; else if (c === ')') p--; else if (c === ',' && p === 0) { o.push(s.slice(ini, i)); ini = i + 1; } } o.push(s.slice(ini)); return o.map((x) => x.trim()).filter(Boolean); };
 const fuera = [...reglas(revisar), ...reglas(programar)].flatMap(([s]) => partir(s)).filter((s) => !s.startsWith('.app.coach') && !SOLO_COACH.some((c) => new RegExp(`^\\.${c}(?![A-Za-z0-9_-])`).test(s)));
 check(fuera.length === 0, `todas las reglas son del coach${fuera.length ? `: sobran ${fuera.slice(0, 4).join(' | ')}` : ''}`);

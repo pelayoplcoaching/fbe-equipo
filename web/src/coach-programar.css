@@ -1,5 +1,5 @@
 /* ==========================================================================================================================
-   TU LADO, PARA PROGRAMAR (785-882, 12/12/2026). Belleza del editor del programa: el bloque, las semanas, cada sesion, cada
+   TU LADO, PARA PROGRAMAR (785-885, 12/12/2026). Belleza del editor del programa: el bloque, las semanas, cada sesion, cada
    ejercicio y lo que propone el motor. Solo vista: ni un texto nuevo ni una regla de los motores. Todas las reglas
    empiezan por .app.coach (viajan con los estilos del entrenador). Dentro de la tabla de ejercicios solo se toca la
    pintura (color, fondo, filo, sombra y letra): ni anchos ni margenes, que alli cada pixel cuenta. El movimiento, solo
@@ -303,3 +303,19 @@
 .app.coach .tabla-pauta > tbody > tr[data-fila] { counter-increment: cp-ej; }
 .app.coach .tabla-pauta .btn-ejercicio::before { content: counter(cp-ej); flex: none; display: inline-grid; place-items: center; min-width: var(--ico-20); height: var(--ico-20); margin-right: var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-11); font-weight: 700; font-variant-numeric: tabular-nums; }
 .app.coach .tabla-pauta tr[data-fila]:focus-within .btn-ejercicio::before { background: var(--morado); color: var(--sobre-morado); }
+
+/* ---------- Mandos a una altura ---------- */
+/* (883) 'Deshacer' y 'Rehacer', a la misma altura */
+.app.coach .btn-deshacer { min-height: calc(var(--esp-40) + var(--esp-4)); }
+/* (884) en la barra de la sesion, el asa, 'Plegar' y 'Copiar, mover...' miden lo mismo */
+.app.coach .editor-sesion-barra > :is(.plegar-sesion, .menu-sesion) { min-height: calc(var(--esp-40) + var(--esp-4)); }
+/* (885) 'Ir a ...' y 'Elegir otro', gemelos */
+.app.coach .siguiente-atleta :is(.btn-peq, .selector) { min-height: calc(var(--esp-40) + var(--esp-4)); }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .app.coach .btn-deshacer { min-height: var(--esp-40); }
+  .app.coach .btn-deshacer + .btn-peq.btn-icono { width: var(--esp-40); height: var(--esp-40); }
+  .app.coach .editor-sesion-barra > .btn-icono.asa-mover { width: var(--esp-40); height: var(--esp-40); }
+  .app.coach .editor-sesion-barra > :is(.plegar-sesion, .menu-sesion) { min-height: var(--esp-40); }
+  .app.coach .editor-sesion-barra > .menu-sesion { padding-block: var(--esp-8); }
+  .app.coach .siguiente-atleta :is(.btn-peq, .selector) { min-height: var(--esp-40); padding-block: var(--esp-8); }
+}

@@ -15,6 +15,8 @@ act-sesion: diseno.css estilos.css
 act-visto-btn: coach-revisar.css registro-actividad.css
 activa: ambas-b.css coach-revisar.css diseno.css estilos.css revision.css
 actividad: estilos.css registro-actividad.css
+actividad-acciones: coach-revisar.css registro-actividad.css
+actividad-controles: coach-revisar.css registro-actividad.css
 actividad-dia: diseno.css estilos.css
 actividad-fila: coach-revisar.css registro-actividad.css
 actividad-hora: coach-revisar.css registro-actividad.css
@@ -184,7 +186,7 @@ btn-icono: atletas-lista.css capitulos.css coach-programar.css coach-revisar.css
 btn-icono-mini: atletas-lista.css coach-revisar.css
 btn-luego: belleza-c.css estilos.css
 btn-peligro: coach-programar.css diseno.css equipo-belleza.css estilos.css
-btn-peq: ambas-a.css diseno.css estilos.css pulido.css registro-actividad.css vista-a.css
+btn-peq: ambas-a.css coach-programar.css coach-revisar.css diseno.css estilos.css pulido.css registro-actividad.css vista-a.css
 btn-persona-nombre: estilos.css personal.css
 btn-primario: ambas-a.css capitulos.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css travesia.css vista-a.css
 btn-terminar: ambas-b.css diseno.css serie.css
@@ -215,7 +217,7 @@ cambia: diseno.css estilos.css revision.css
 cambiado: diseno.css estilos.css
 cambio: estilos.css registro-actividad.css
 cambios-semana: coach-programar.css estilos.css
-campo: carrera.css diseno.css estilos.css personal.css
+campo: carrera.css coach-revisar.css diseno.css estilos.css personal.css
 campo-linea: diseno.css estilos.css
 campo-musica: coach-programar.css personal.css
 cancelado: comunidad-medida.css estilos.css
@@ -507,7 +509,7 @@ estado-verde: diseno.css estilos.css
 estado-video: diseno.css estilos.css
 estado-video-punto: diseno.css estilos.css
 estante: capitulos.css guias.css
-etq: capitulos.css diseno.css estilos.css pulido.css revision.css
+etq: capitulos.css coach-revisar.css diseno.css estilos.css pulido.css revision.css
 ev-acciones: diseno.css equipo-belleza.css
 ev-dia: diseno.css estilos.css
 ev-dia-mes: comunidad-medida.css diseno.css estilos.css
@@ -558,6 +560,7 @@ fin: diseno.css estilos.css
 fin-pagina: capitulos.css diseno.css
 flojo: diseno.css estilos.css
 franja-antes: capitulos.css imagenes.css
+franja-hablarle: coach-revisar.css imagenes.css
 franja-ilu: capitulos.css imagenes.css
 franja-integraciones: coach-revisar.css imagenes.css
 franja-manada: comunidad-viva.css diseno.css imagenes.css
@@ -681,7 +684,7 @@ informe-cifra: diseno.css estilos.css
 informe-cifras: diseno.css estilos.css
 informe-lista-num: diseno.css estilos.css
 informe-tecnica: diseno.css estilos.css
-informes-mes: diseno.css estilos.css
+informes-mes: coach-revisar.css diseno.css estilos.css
 ingredientes: estilos.css recetario-equipo.css
 insignia: ambas-a.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css
 insignia-mejor: comunidad-medida.css estilos.css
@@ -814,6 +817,7 @@ nota-coach: ambas-a.css diseno.css estilos.css vista-a.css
 nota-de-revision: coach-programar.css revision.css
 nota-fijada: diseno.css estilos.css
 nota-grande: capitulos.css diseno.css estilos.css
+nota-nueva-form: coach-revisar.css diseno.css
 nota-pauta: coach-programar.css diseno.css estilos.css
 nota-solo-coach: coach-programar.css estilos.css
 novedad-fila: apuntes.css vista-c.css
@@ -852,10 +856,10 @@ paleta-lista: coach-revisar.css diseno.css estilos.css
 paleta-muestra: equipo-belleza.css personal.css
 paleta-op: coach-revisar.css diseno.css equipo-belleza.css estilos.css personal.css
 paletas: equipo-belleza.css personal.css
-panel: ambas-a.css color-capa.css diseno.css estilos.css imagenes.css personal.css progreso-visual.css pulido.css visual.css
+panel: ambas-a.css coach-revisar.css color-capa.css diseno.css estilos.css imagenes.css personal.css progreso-visual.css pulido.css visual.css
 panel-emojis-cats: diseno.css estilos.css
 panel-herramientas: atletas-lista.css coach-revisar.css
-panel-pad: diseno.css estilos.css estrecho.css imagenes.css
+panel-pad: coach-revisar.css diseno.css estilos.css estrecho.css imagenes.css
 para-programar: coach-programar.css estilos.css
 parte: carrera.css revision.css
 pasado: comunidad-medida.css estilos.css registro-actividad.css travesia.css
@@ -1018,6 +1022,7 @@ registro-dia: coach-revisar.css registro-actividad.css
 registro-ej-acciones: coach-revisar.css registro-actividad.css
 registro-ej-cab: coach-revisar.css registro-actividad.css
 registro-ejs: coach-revisar.css registro-actividad.css
+registro-filtros: coach-revisar.css registro-actividad.css
 registro-proxima: coach-revisar.css registro-actividad.css
 registro-semana-cifras: coach-revisar.css registro-actividad.css
 registro-serie: coach-revisar.css diseno.css estilos.css registro-actividad.css
@@ -1167,7 +1172,7 @@ seg-apartado: coach-revisar.css progreso-visual.css
 seg-compacto: estilos.css personal.css
 seg-ico: ambas-e.css diseno.css
 seg-rango: ambas-d.css estilos.css
-segmentos: capitulos.css diseno.css estilos.css personal.css pulido.css radar.css visual.css
+segmentos: capitulos.css coach-revisar.css diseno.css estilos.css personal.css pulido.css radar.css visual.css
 segmentos-envolver: estilos.css visual.css
 segmentos-peq: estilos.css personal.css
 segmentos-servicio: ambas-a.css capitulos.css estilos.css
@@ -1279,7 +1284,7 @@ teclado-teclas: diseno.css estilos.css tacto-b.css
 tecnica-elegir: diseno.css estilos.css
 tecnica-estrella: diseno.css estilos.css
 tecnica-item: diseno.css estilos.css
-tecnica-linea: diseno.css estilos.css
+tecnica-linea: coach-revisar.css diseno.css estilos.css
 tecnica-ver: diseno.css estilos.css
 tempo: diseno.css estilos.css
 temporizador: apuntes.css belleza-a.css color-capa.css diseno.css estilos.css sistema.css travesia.css
