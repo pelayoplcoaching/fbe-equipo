@@ -66,7 +66,9 @@ struct LoDeHoyVista: View {
                     // (belleza 147) las que no caben, con su «+»
                     if lista.count > 6 { Ficha(texto: "\(lista.count - 6)", icono: "plus") }
                     if todo {
+                        // (belleza 148) con todo hecho, «Todo hecho» brilla en verde
                         Label(Textos.todoHecho, systemImage: "checkmark.circle.fill").font(.etiqueta(12)).foregroundStyle(Paleta.verdeTexto(esquema))
+                            .shadow(color: pleno ? Paleta.verde.opacity(0.5) : .clear, radius: 5)
                     } else {
                         // (belleza 146) lo hecho, en firme; el total, en segundo plano
                         (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text(" de \(lista.count)").foregroundStyle(Paleta.secundaria(esquema)))
@@ -84,13 +86,6 @@ struct LoDeHoyVista: View {
                     ForEach(lista.prefix(6)) { c in casilla(c) }
                 }
                 Spacer(minLength: 0)
-            }
-            // (belleza 148) con todo hecho, un sello grande y tenue de fondo
-            .background(alignment: .bottomTrailing) {
-                if todo && pleno {
-                    Image(systemName: "checkmark.seal.fill").font(.system(size: 70)).foregroundStyle(Paleta.verde.opacity(esquema == .dark ? 0.10 : 0.12))
-                        .offset(x: 8, y: 10)
-                }
             }
             .widgetURL(Enlace.url("hoy"))
         }
@@ -380,6 +375,8 @@ struct LlegasVista: View {
             ZStack {
                 // (belleza 164) el círculo de la luna, en degradado celeste
                 Circle().fill(LinearGradient(colors: [Paleta.celeste.opacity(0.3), Paleta.celeste.opacity(0.12)], startPoint: .top, endPoint: .bottom))
+                // (belleza 165) y con su aro fino
+                Circle().strokeBorder(Paleta.celeste.opacity(0.35), lineWidth: 0.6)
                 Image(systemName: "moon.stars.fill").font(.system(size: 10, weight: .semibold)).foregroundStyle(Paleta.celesteTexto(esquema))
             }
             .frame(width: 20, height: 20)
@@ -410,11 +407,7 @@ struct LlegasVista: View {
             sueno(l.sueno, 28).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
                 .shadow(color: pleno && esquema == .dark ? Paleta.lila.opacity(0.3) : .clear, radius: 6)
             Spacer(minLength: 0)
-            // (belleza 165) una raya fina antes de la frase
-            if l.frase != nil {
-                Rectangle().fill(LinearGradient(colors: [Paleta.linea(esquema), .clear], startPoint: .leading, endPoint: .trailing)).frame(height: 0.5)
-                frase(l, 12, lineas: 3)
-            }
+            if l.frase != nil { frase(l, 12, lineas: 3) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -432,23 +425,22 @@ struct LlegasVista: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if l.frase != nil {
-                    // (belleza 161) la tarjeta de la frase, a la medida del texto (ya no queda medio vacía)
+                    // (belleza 161) la frase, centrada en su tarjeta (ya no queda arriba con media tarjeta vacía)
                     frase(l, 13, lineas: 4)
                         .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                         // (belleza 170) con un brillo arriba; (168) y el canto del color del tramo
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema))
                             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinearGradient(colors: [Color.white.opacity(esquema == .dark ? 0.05 : 0.3), .clear], startPoint: .top, endPoint: .center))))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Self.color(l.nivel).opacity(0.28), lineWidth: 0.8))
                 }
             }
-            Spacer(minLength: 0)
         }
         // (belleza 166) el pulso, grande y muy tenue, abajo a la izquierda
         .background(alignment: .bottomLeading) {
             if pleno {
-                Image(systemName: Iconos.llegas).font(.system(size: 54, weight: .light)).foregroundStyle(Self.color(l.nivel).opacity(esquema == .dark ? 0.09 : 0.12))
-                    .offset(x: -4, y: 8)
+                Image(systemName: Iconos.llegas).font(.system(size: 40, weight: .light)).foregroundStyle(Self.color(l.nivel).opacity(esquema == .dark ? 0.09 : 0.12))
+                    .offset(x: -4, y: 14)
             }
         }
     }

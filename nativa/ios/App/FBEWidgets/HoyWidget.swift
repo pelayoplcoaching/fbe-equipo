@@ -341,7 +341,7 @@ struct HoyVista: View {
                 // (belleza 136) el nombre de la sesión, firme; lo que dura, en segundo plano
                 (Text(t).font(.system(size: 15, weight: .bold))
                  + Text(h.detalle?.components(separatedBy: " · ").first.map { " · \($0)" } ?? "").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary))
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             } else {
                 Text(e.textoSinDatos).font(.system(size: 13, weight: .medium)).lineLimit(2)
             }
