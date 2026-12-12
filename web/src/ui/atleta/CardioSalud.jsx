@@ -89,7 +89,9 @@ export function TraerDeSalud({ fecha, alElegir }) {
               <li key={e.id} class="bns-li" style={{ '--bns-i': i }}>
                 {/* (60) cada entreno en su tarjeta con el dibujo de su modalidad en un círculo de su color; (61) los minutos,
                     en cifra grande; (62) los km en una ficha; (63) la app y la hora con su reloj; (64) una flecha para elegir */}
-                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { /* (525) elegido: el toque y el tic de «hecho» */ vibrar('hecho'); alElegir(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200); }}>
+                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { /* (525) elegido: el toque y el tic de «hecho» */ vibrar('hecho'); alElegir(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200);
+                  /* (582) y el foco vuelve al botón: VoiceOver y el teclado no se quedan en el aire al irse la lista */
+                  setTimeout(() => { try { caja.current?.querySelector?.('.bns-traer')?.focus?.({ preventScroll: true }); } catch { /* */ } }, 60); }}>
                   <span class="bns-icono"><Modalidad m={e.modalidad} /></span>
                   <span class="bns-cuerpo">
                     <span class="bns-titulo">

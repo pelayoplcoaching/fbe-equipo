@@ -706,7 +706,10 @@ struct MenuVista: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if m.comido == true {
+                        // (excelsior 580) al tocar «Ya la he comido», el check del anillo llega con un salto
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 17)).foregroundStyle(Paleta.verde)
+                            .symbolEffect(.bounce, value: m.comido == true)
+                            .transition(.scale(scale: 0.4).combined(with: .opacity))
                             .background(Circle().fill(Paleta.fondo(esquema)).padding(1))
                             .offset(x: 3, y: -3)
                             .widgetAccentable()

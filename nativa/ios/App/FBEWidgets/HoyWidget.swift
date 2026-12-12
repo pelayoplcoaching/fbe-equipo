@@ -294,7 +294,11 @@ struct HoyVista: View {
                 // (premium 229) la raya entre ejercicios, que se apaga hacia la derecha
                 if i > 0 { Rectangle().fill(LinearGradient(colors: [Paleta.linea(esquema), Paleta.linea(esquema).opacity(0)], startPoint: .leading, endPoint: .trailing)).frame(height: 0.5).padding(.leading, 26) }
                 HStack(spacing: 8) {
+                    // (excelsior 581) al hacer la sesión, los números se convierten en checks uno detrás de otro
                     numeroEjercicio(i)
+                        .id("\(i)\(hecha)")
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
+                        .animation(.spring(response: 0.35, dampingFraction: 0.7).delay(Double(i) * 0.07), value: hecha)
                     // (belleza 133) con la sesión hecha, los nombres pasan a segundo plano
                     Text(x.n).font(.system(size: 14, weight: i == 0 && !hecha ? .semibold : .medium)).foregroundStyle(hecha ? Paleta.secundaria(esquema) : Paleta.tinta(esquema)).lineLimit(1)
                     Spacer(minLength: 4)

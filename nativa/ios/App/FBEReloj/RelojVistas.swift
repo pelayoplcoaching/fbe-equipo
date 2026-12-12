@@ -435,6 +435,9 @@ struct SesionReloj: View {
                     if let siguiente = vivo.serie {
                         Label("Luego: \(siguiente)", systemImage: "arrow.turn.down.right")
                             .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj()).lineLimit(2)
+                            // (excelsior 584) lo que viene luego cambia con un fundido
+                            .id(siguiente)
+                            .transition(.opacity)
                     }
                 } else if let serie = vivo.serie {
                     // (21) la serie que toca, en una ficha de oro con su icono

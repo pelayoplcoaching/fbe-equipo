@@ -48,7 +48,7 @@ struct DescansoVivo: Widget {
                     .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state) }
+                    if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
             } compactLeading: {
                 if ctx.state.enSerie {
@@ -72,7 +72,8 @@ struct DescansoVivo: Widget {
                 }
             }
             .widgetURL(Enlace.url("sesion"))
-            // (excelsior 481) el filo de la isla, del color del momento: oro en la serie y al acabar el descanso, lila descansando
+            // (excelsior 481) el filo de la isla, del color del momento: oro en la serie, lila descansando; (480) y, al acabar el
+            // descanso, pasa a oro: se ve desde el rabillo del ojo
             .keylineTint(ctx.state.enSerie || ctx.isStale ? Paleta.oro : Paleta.lila)
         }
     }
@@ -191,10 +192,14 @@ struct EtiquetaDescanso: View {
 /// La barra fina que se va vaciando con el descanso (la mueve el sistema; en las capturas, quieta)
 struct BarraDescanso: View {
     @Environment(\.enCaptura) private var enCaptura
+    @Environment(\.descansoAcabado) private var acabado
     let estado: DescansoAtributos.ContentState
     var body: some View {
         Group {
-            if enCaptura {
+            if acabado {
+                // (excelsior 478) al acabar, la barra de abajo, entera y en oro
+                Capsule().fill(LinearGradient(colors: [Paleta.oro, Paleta.oroHondo], startPoint: .leading, endPoint: .trailing))
+            } else if enCaptura {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.10))

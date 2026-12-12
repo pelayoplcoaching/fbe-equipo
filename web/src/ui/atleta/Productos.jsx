@@ -197,7 +197,9 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
         <button type="button" class="btn-texto bnc-volver" style="justify-self:start" onClick={() => { setVista('inicio'); setEntendidos(null); setError(null); }}><Icono n="atras" /> Volver</button>
         <form class="pila-xs bnc-form" onSubmit={entender} aria-busy={ocupado ? 'true' : undefined}>
           <label for="prod-frase" class="bnc-label"><span class="bnc-ico bnc-ico-peq"><Icono n="texto" class="bnc-ico-svg" /></span>¿Qué has comido?</label>
-          <textarea id="prod-frase" class="entrada bnc-frase" rows={3} maxLength={400} value={frase} onInput={(e) => { /* (544) el cuadro crece con lo que escribes (hasta un tope): no hay que desplazarse dentro de él */ const c = e.currentTarget; c.style.height = 'auto'; c.style.height = `${Math.min(c.scrollHeight + 2, 220)}px`; setFrase(c.value); }} placeholder="200 g de pollo con arroz y un plátano" autoFocus />
+          <textarea id="prod-frase" class="entrada bnc-frase" rows={3} maxLength={400} value={frase} onInput={(e) => { /* (544) el cuadro crece con lo que escribes (hasta un tope): no hay que desplazarse dentro de él */ const c = e.currentTarget; c.style.height = 'auto'; c.style.height = `${Math.min(c.scrollHeight + 2, 220)}px`; setFrase(c.value); }} placeholder="200 g de pollo con arroz y un plátano" autoFocus
+            /* (583) con teclado (iPad, ordenador), Cmd o Ctrl + Intro lo envía sin soltar las manos */
+            onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.currentTarget.form?.requestSubmit?.(); } }} />
           <button type="submit" class={`btn btn-primario${ocupado ? ' bnc-pensando' : ''}`} style="justify-self:start" disabled={ocupado}><Icono n="texto" /> {ocupado ? 'Pensando…' : 'Entenderlo'}</button>
         </form>
         {/* (76) mientras piensa, tres filas que brillan */}

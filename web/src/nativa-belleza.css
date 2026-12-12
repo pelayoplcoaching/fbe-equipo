@@ -423,7 +423,7 @@
 /* (387) el error, con una raya roja a la izquierda */
 .bnc-error:not(#bp#bp#bp#bp#bp#bp) { border-left: var(--filo-marca) solid var(--alerta); }
 /* (388) la nota del iPhone, con su icono en un cuadro suave */
-.bnc-entendido .bnc-nota-i:not(#bp#bp#bp#bp#bp#bp) { padding: var(--esp-4); border-radius: var(--r-10); background: var(--morado-suave); }
+.bnc-entendido .bnc-nota-i:not(#bp#bp#bp#bp#bp#bp) { box-sizing: content-box; padding: var(--esp-4); border-radius: var(--r-10); background: var(--morado-suave); }
 /* (389) lo que no encuentra, con el icono mas apagado */
 .bnc-entendido .bnc-sin-ico:not(#bp#bp#bp#bp#bp#bp) { opacity: .7; }
 /* (390) cada alimento, con las esquinas de una tarjeta */
@@ -497,6 +497,7 @@
   .bnp-hoja .bex-tend:not(#be#be#be#be#be#be#be) { color: var(--blanco); }
 }
 @media (forced-colors: active) {
+  /* (573) con colores forzados, sin la onda (no aporta y ensucia) */
   .bnp-hoja .bex-cor:not(#be#be#be#be#be#be#be)::after { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -542,6 +543,8 @@
 
 /* ---------- La comida ---------- */
 .bnc-acciones .bnc-accion:not(#be#be#be#be#be#be#be) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* (548) la baldosa pulsada se oscurece (en el movil no hay raton que la marque) */
+.bnc-acciones .bnc-accion:not(.bnc-principal):active:not(#be#be#be#be#be#be#be) { background-color: var(--fila-hover); }
 /* (556) 'Sumar estos' se queda a mano al final de la hoja aunque la lista sea larga */
 .bnc-entendido .bnc-sumar:not(#be#be#be#be#be#be#be) { position: sticky; bottom: var(--esp-8); z-index: 1; box-shadow: var(--sombra-accion); }
 /* (557) el cursor de escribir, del morado de la app; (562) el cuadro crece solo: sin tirador ni barra dentro */
