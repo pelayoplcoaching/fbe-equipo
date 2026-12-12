@@ -92,6 +92,20 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: node scripts/android-probar.mjs apk/app-debug.apk capturas-android
+      # Las capturas, también en el registro (en pequeño y en base64): así se pueden ver sin descargar el artefacto
+      - name: Capturas en el registro
+        if: always()
+        shell: bash
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, io, pathlib
+          from PIL import Image
+          for f in sorted(pathlib.Path('capturas-android').glob('*.png')):
+              im = Image.open(f).convert('RGB'); im.thumbnail((540, 1200))
+              b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
+              print(f'==CAPTURA {f.stem}==', base64.b64encode(b.getvalue()).decode(), '==FIN==', flush=True)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

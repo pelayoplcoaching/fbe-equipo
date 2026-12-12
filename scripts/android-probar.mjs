@@ -25,10 +25,25 @@ await espera(4000);
 const foto = async (n) => { await espera(700); writeFileSync(`${salida}/${n}.png`, await device.screenshot()); paso(`captura ${n}`); };
 await foto('01-arranque');
 
-const webview = await device.webView({ pkg: PKG }, { timeout: 60000 });
-const page = await webview.page();
-page.on('pageerror', (e) => informe.errores.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') informe.consola.push(m.text().slice(0, 300)); });
+// La página de dentro de la app. Al navegar (entrar en la demo), Android puede dar otra: se vuelve a enganchar.
+let page = null;
+async function enganchar() {
+  for (let i = 0; i < 12; i++) {
+    try {
+      const wv = await device.webView({ pkg: PKG }, { timeout: 20000 });
+      const p = await wv.page();
+      if (p !== page) {
+        p.on('pageerror', (e) => informe.errores.push(e.message));
+        p.on('console', (m) => { if (m.type() === 'error') informe.consola.push(m.text().slice(0, 300)); });
+      }
+      page = p;
+      await page.waitForLoadState('domcontentloaded', { timeout: 20000 });
+      return page;
+    } catch { await espera(2500); }
+  }
+  throw new Error('no encuentro la página de la app');
+}
+await enganchar();
 paso(`página: ${page.url()}`);
 
 const nativo = await page.evaluate(() => ({
@@ -61,8 +76,12 @@ const tab = async (t) => {
   await espera(1500);
   await cerrar();
 };
+const vivo = async () => !!(await device.shell(`pidof ${PKG}`)).toString().trim();
 const entrar = async (quien) => {
-  await page.goto('https://localhost/?demo');
+  await page.evaluate(() => { location.href = 'https://localhost/?demo'; }).catch(() => {});
+  await espera(5000);
+  paso(`tras ir a la demo, la app ${(await vivo()) ? 'sigue abierta' : 'SE HA CERRADO'}`);
+  await enganchar();
   await espera(2500);
   await page.getByRole('button', { name: new RegExp(quien) }).first().click();
   await page.locator('nav.tabs').waitFor({ timeout: 30000 });
@@ -94,10 +113,11 @@ await intenta('atleta', async () => {
   const antes = page.url();
   await device.shell('input keyevent 4');
   await espera(1500);
-  const vivo = (await device.shell(`pidof ${PKG}`)).toString().trim();
-  informe.atras = { antes, despues: page.url(), sigueAbierta: !!vivo };
+  const abierta = await vivo();
+  if (abierta) await enganchar();
+  informe.atras = { antes, despues: abierta ? page.url() : null, sigueAbierta: abierta };
   paso(`atrás: ${JSON.stringify(informe.atras)}`);
-  if (!vivo) fallo('el botón atrás cierra la app');
+  if (!abierta) fallo('el botón atrás cierra la app');
   await foto('06-atleta-tras-atras');
 });
 
@@ -121,6 +141,12 @@ await intenta('horizontal', async () => {
   await device.shell('settings put system user_rotation 0');
 });
 
+// Lo que dijo Android (cierres de la app, errores del motor web y de Capacitor)
+try {
+  const log = (await device.shell('logcat -d -t 3000')).toString().split('\n');
+  informe.logcat = log.filter((l) => /AndroidRuntime|FATAL|Capacitor|chromium.*(ERROR|FATAL)|lowmemorykiller|ActivityManager: (Killing|Process .* died)/.test(l)).slice(-80);
+  for (const l of informe.logcat.slice(-40)) console.log('  logcat:', l.slice(0, 260));
+} catch { /* */ }
 writeFileSync(`${salida}/informe.json`, JSON.stringify(informe, null, 2));
 console.log(`\nErrores de la página: ${informe.errores.length}; de consola: ${informe.consola.length}; fallos: ${informe.fallos.length}`);
 for (const e of informe.errores.slice(0, 10)) console.log('  página:', e.slice(0, 200));
