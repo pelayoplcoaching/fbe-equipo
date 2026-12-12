@@ -24,6 +24,10 @@ struct HoyVista: View {
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    @Environment(\.showsWidgetContainerBackground) private var conFondo
+    @Environment(\.sinFondoPrueba) private var sinFondoPrueba
+    /// (Belleza Excelsior) En StandBy (el iPhone cargando, de lado) el sistema quita el fondo y lo pinta sobre negro, más grande
+    private var enStandBy: Bool { (sinFondoPrueba ?? !conFondo) && pleno }
     let e: EntradaFBE
 
     /// (belleza 121) una luz suave abajo del color del día: oro si toca entrenar, verde con la sesión hecha, lila en descanso
@@ -81,6 +85,9 @@ struct HoyVista: View {
                 // (premium 223) como un titular: las letras grandes, un punto más juntas
                 .tracking(tam >= 20 ? -0.4 : -0.2)
                 .foregroundStyle(estiloTitulo)
+                // (excelsior 445) al cambiar de sesión (a medianoche, o al hacerla), el título nuevo entra desde abajo
+                .id(hoy.titulo)
+                .transition(.push(from: .bottom))
                 .lineLimit(lineas)
                 .minimumScaleFactor(0.72)
             if hecha {
@@ -97,8 +104,9 @@ struct HoyVista: View {
     /// Pequeño y mediano: si el título cabe en una línea, más grande; si no, en dos
     private var tituloAjustado: some View {
         ViewThatFits(in: .horizontal) {
-            titulo(22, lineas: 1).fixedSize(horizontal: true, vertical: false)
-            titulo(19)
+            // (excelsior 438) en StandBy, el nombre de la sesión más grande: se lee desde la mesilla
+            titulo(enStandBy ? 26 : 22, lineas: 1).fixedSize(horizontal: true, vertical: false)
+            titulo(enStandBy ? 22 : 19)
         }
     }
 
@@ -107,6 +115,9 @@ struct HoyVista: View {
                 color: hecha ? Paleta.verde : Paleta.oro, hondo: hecha ? Paleta.verdeHondo : Paleta.oroHondo, ancho: ancho)
             // (belleza 140) una luz de su color debajo del botón
             .shadow(color: pleno ? (hecha ? Paleta.verde : Paleta.oro).opacity(esquema == .dark ? 0.32 : 0.22) : .clear, radius: 6, y: 2)
+            // (excelsior 446) de «Empezar» a «Hecha», el botón se encoge y vuelve en verde (no cambia de golpe)
+            .id(hecha)
+            .transition(.scale(scale: 0.85).combined(with: .opacity))
     }
 
     /// El día de descanso no se queda vacío: una luna grande y tenue
@@ -119,6 +130,8 @@ struct HoyVista: View {
             // (premium 233) con un resplandor lila, como una luna de verdad
             .shadow(color: pleno ? Paleta.lila.opacity(0.5) : .clear, radius: 14)
             .offset(x: 6, y: 6)
+            // (excelsior 464) los dibujos de fondo (la luna, los sellos, el pulso) no se leen
+            .accessibilityHidden(true)
     }
 
     private var pequeno: some View {
@@ -201,6 +214,7 @@ struct HoyVista: View {
             } else {
                 // (premium 227) lo primero que te falta, un punto más firme
                 ForEach(pendientes.prefix(3)) { c in
+                    // (excelsior 447) lo que marcas se va deslizándose y lo siguiente sube a su sitio
                     HStack(spacing: 6) {
                         ZStack {
                             // (belleza 126) el círculo, con un velo de su color dentro
@@ -211,6 +225,7 @@ struct HoyVista: View {
                         .frame(width: 16, height: 16)
                         Text(c.txt).font(.system(size: 12.5, weight: c.id == pendientes.first?.id ? .semibold : .medium)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
                     }
+                    .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .trailing).combined(with: .opacity)))
                 }
                 Spacer(minLength: 0)
             }
@@ -292,6 +307,8 @@ struct HoyVista: View {
                     }
                 }
                 // (belleza 130) el primero, por donde se empieza, con una luz de oro detrás
+                // (excelsior 463) VoiceOver lee cada ejercicio de una vez: número, nombre y series
+                .accessibilityElement(children: .combine)
                 .padding(.vertical, i == 0 && !hecha && pleno ? 2 : 0)
                 .background(alignment: .leading) {
                     if i == 0 && !hecha && pleno {
@@ -365,16 +382,20 @@ struct HoyVista: View {
             .widgetAccentable()
             if e.deHoy, let h = e.datos?.hoy, let t = h.titulo {
                 // (belleza 136) el nombre de la sesión, firme; lo que dura, en segundo plano
-                (Text(t).font(.system(size: 15, weight: .bold))
-                 + Text(h.detalle?.components(separatedBy: " · ").first.map { " · \($0)" } ?? "").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary))
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                // (excelsior 472) si el nombre y lo que dura no caben enteros, se queda solo el nombre (nunca «Mañana: T…»)
+                ViewThatFits(in: .horizontal) {
+                    (Text(t).font(.system(size: 15, weight: .bold))
+                     + Text(h.detalle?.components(separatedBy: " · ").first.map { " · \($0)" } ?? "").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary))
+                        .lineLimit(1).fixedSize()
+                    Text(t).font(.system(size: 15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
+                }
             } else {
                 Text(e.textoSinDatos).font(.system(size: 13, weight: .medium)).lineLimit(2)
             }
             if e.deHoy, let s = e.datos?.semana {
                 HStack(spacing: 3) {
                     // (premium 236) los puntos, un poco más separados; (237) la cuenta, con la letra de las cifras
-                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in punto(d.e) }.padding(.trailing, 0.5)
+                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in punto(d.e).accessibilityHidden(true) }.padding(.trailing, 0.5)
                     Text("\(s.hechas) de \(s.total)").font(.cifra(13)).foregroundStyle(.secondary).padding(.leading, 3)
                 }
             }

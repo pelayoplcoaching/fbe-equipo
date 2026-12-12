@@ -1,5 +1,6 @@
 import Foundation
 import HealthKit
+import WatchKit
 
 /// (Apple Watch) El entreno del reloj: un entreno de fuerza de Salud para medir el pulso mientras dura la sesión. El pulso
 /// se enseña aquí y va al iPhone cada pocos segundos. Al terminar, el entreno se descarta: lo apunta en Salud la app del
@@ -10,6 +11,8 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
 
     @Published var activo = false
     @Published var bpm: Int?
+    /// (excelsior 422) las últimas lecturas, solo en memoria, para dibujar su línea (no se guardan en ningún sitio)
+    @Published var historial: [Int] = []
     @Published var sinPermiso = false
 
     private let salud = HKHealthStore()
@@ -33,13 +36,15 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
         }()
         salud.requestAuthorization(toShare: tipos.escribir, read: tipos.leer) { ok, _ in
             Task { @MainActor in
-                guard ok else { self.sinPermiso = true; return }
-                self.arrancar(c)
+                // (excelsior 409) sin permiso, el toque de «no se ha podido»
+                guard ok else { self.sinPermiso = true; WKInterfaceDevice.current().play(.failure); return }
+                // (excelsior 407) al tocar «Medir el pulso», el toque de empezar (si lo abre el iPhone, ya lo da la sesión)
+                self.arrancar(c, tacto: configuracion == nil)
             }
         }
     }
 
-    private func arrancar(_ c: HKWorkoutConfiguration) {
+    private func arrancar(_ c: HKWorkoutConfiguration, tacto: Bool = false) {
         do {
             let s = try HKWorkoutSession(healthStore: salud, configuration: c)
             let b = s.associatedWorkoutBuilder()
@@ -53,6 +58,7 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
             b.beginCollection(withStart: ahora) { _, _ in }
             activo = true
             sinPermiso = false
+            if tacto { WKInterfaceDevice.current().play(.start) }
         } catch {
             activo = false
         }
@@ -60,11 +66,13 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
 
     #if DEBUG
     /// (capturas para el App Store) el pulso de ejemplo, sin entreno de verdad
-    func demo(bpm: Int) { activo = true; self.bpm = bpm }
+    func demo(bpm: Int) { activo = true; self.bpm = bpm; historial = [-9, -7, -8, -4, -5, -2, -3, 1, -1, 2, 0, 3, 1, 0].map { bpm + $0 } }
     #endif
 
-    func terminar() {
+    /// `tacto`: (excelsior 408) al tocar «Dejar de medir», el toque de parar (si acaba la sesión, ya lo da ella)
+    func terminar(tacto: Bool = false) {
         guard let s = sesion else { return }
+        if tacto { WKInterfaceDevice.current().play(.stop) }
         s.end()
     }
 
@@ -73,6 +81,7 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
         constructor = nil
         activo = false
         bpm = nil
+        historial = []
     }
 
     // MARK: HKWorkoutSessionDelegate
@@ -101,7 +110,10 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
               let q = workoutBuilder.statistics(for: fc)?.mostRecentQuantity() else { return }
         let n = Int(q.doubleValue(for: HKUnit.count().unitDivided(by: .minute())).rounded())
         Task { @MainActor in
+            // (excelsior 410) la primera lectura, con un toque: ya te está midiendo
+            if self.bpm == nil { WKInterfaceDevice.current().play(.click) }
             self.bpm = n
+            self.historial = Array((self.historial + [n]).suffix(24))
             if Date().timeIntervalSince(self.ultimoEnvio) >= 4 {
                 self.ultimoEnvio = Date()
                 ConexionReloj.shared.mandarPulso(n)

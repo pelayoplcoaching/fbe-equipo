@@ -72,6 +72,8 @@ struct LoDeHoyVista: View {
                         // (belleza 148) con todo hecho, «Todo hecho» brilla en verde
                         Label(Textos.todoHecho, systemImage: "checkmark.circle.fill").font(.etiqueta(12)).foregroundStyle(Paleta.verdeTexto(esquema))
                             .shadow(color: pleno ? Paleta.verde.opacity(0.5) : .clear, radius: 5)
+                            // (excelsior 449) «Todo hecho» llega creciendo, como un premio
+                            .transition(.scale(scale: 0.7).combined(with: .opacity))
                     } else {
                         // (belleza 146) lo hecho, en firme; el total, en segundo plano
                         (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text(" de \(lista.count)").foregroundStyle(Paleta.terciaria(esquema)))
@@ -110,6 +112,8 @@ struct LoDeHoyVista: View {
                         .foregroundStyle(c.hecho ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde, Paleta.verdeHondo], startPoint: .top, endPoint: .bottom))
                                                  : AnyShapeStyle(colorCosa(c.id, esquema)))
                         .contentTransition(.symbolEffect(.replace))
+                        // (excelsior 448) al marcar una casilla, el check da un salto
+                        .symbolEffect(.bounce, value: c.hecho)
                 }
                 .frame(width: holgado ? 21 : 19, height: holgado ? 21 : 19)
                 // (belleza 144) lo marcado, con un brillo verde
@@ -136,6 +140,8 @@ struct LoDeHoyVista: View {
         }
         .buttonStyle(EstiloPulsar())
         .invalidatableContent()
+        // (excelsior 465) VoiceOver dice cuáles están ya marcadas («seleccionado»)
+        .accessibilityAddTraits(c.hecho ? .isSelected : [])
     }
 }
 
@@ -158,8 +164,12 @@ struct Llama: View {
     var tam: CGFloat
     /// (belleza 155) con cuatro semanas o más seguidas, la llama arde más
     var viva = false
+    /// (excelsior 450) al subir la racha, la llama salta
+    var racha = 0
     var body: some View {
         Image(systemName: "flame.fill").font(.system(size: tam))
+            .symbolEffect(.bounce, value: racha)
+            .accessibilityHidden(true)
             .foregroundStyle(LinearGradient(colors: [Paleta.oro, Paleta.coral], startPoint: .top, endPoint: .bottom))
             .shadow(color: Paleta.coral.opacity(viva ? 0.6 : 0.35), radius: viva ? 7 : 4)
             .widgetAccentable()
@@ -174,6 +184,10 @@ struct SemanaVista: View {
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    @Environment(\.showsWidgetContainerBackground) private var conFondo
+    @Environment(\.sinFondoPrueba) private var sinFondoPrueba
+    /// (Belleza Excelsior) En StandBy (el iPhone cargando, de lado) el sistema quita el fondo y lo pinta sobre negro, más grande
+    private var enStandBy: Bool { (sinFondoPrueba ?? !conFondo) && pleno }
     let e: EntradaFBE
     private var s: DatosWidgets.Semana? { e.datos?.semana }
 
@@ -224,10 +238,11 @@ struct SemanaVista: View {
                         Text("de \(s.total)").font(.cifra(11)).foregroundStyle(Paleta.terciaria(esquema))
                     }
                 }
-                .frame(width: 62, height: 62)
+                // (excelsior 439) en StandBy, el anillo de la semana más grande
+                .frame(width: enStandBy ? 72 : 62, height: enStandBy ? 72 : 62)
                 if let r = s.racha, r > 0 {
                     VStack(alignment: .leading, spacing: 0) {
-                        Llama(tam: 18, viva: r >= 4)
+                        Llama(tam: 18, viva: r >= 4, racha: r)
                         // (premium 252) la racha, con el calor de la llama
                         Text("\(r)").font(.cifra(26)).foregroundStyle(LinearGradient(colors: [Paleta.tinta(esquema), r >= 4 && esquema == .dark ? Paleta.oro : Paleta.tinta(esquema)], startPoint: .top, endPoint: .bottom))
                             .contentTransition(.numericText(value: Double(r)))
@@ -252,6 +267,8 @@ struct SemanaVista: View {
                     // (premium 260) el check de la semana completa, más grueso
                     Image(systemName: completa(s) ? "checkmark" : Iconos.hoy)
                         .font(.system(size: completa(s) ? 16 : 13, weight: completa(s) ? .heavy : .bold))
+                        // (excelsior 451) al completar la semana, la pesa se convierte en el check (no cambia de golpe)
+                        .contentTransition(.symbolEffect(.replace))
                         .foregroundStyle(completa(s) ? AnyShapeStyle(LinearGradient(colors: [Paleta.oro, Paleta.oroHondo], startPoint: .top, endPoint: .bottom))
                                                      : AnyShapeStyle(LinearGradient(colors: [Paleta.lavanda, Paleta.lila], startPoint: .top, endPoint: .bottom)))
                 }
@@ -272,7 +289,7 @@ struct SemanaVista: View {
                     Rectangle().fill(LinearGradient(colors: [.clear, Paleta.linea(esquema), .clear], startPoint: .top, endPoint: .bottom)).frame(width: 1, height: 40)
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Llama(tam: 17, viva: r >= 4)
+                            Llama(tam: 17, viva: r >= 4, racha: r)
                             // (premium 256) la racha, del mismo tamaño que la cifra de sesiones
                             Text("\(r)").font(.cifra(32)).foregroundStyle(Paleta.tinta(esquema))
                                 .contentTransition(.numericText(value: Double(r)))
@@ -308,7 +325,8 @@ struct SemanaVista: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
-                Image(systemName: Iconos.semana).font(.system(size: 11, weight: .semibold))
+                // (excelsior 473) en la pantalla bloqueada, con la semana completa, el calendario pasa a ser un sello
+                Image(systemName: (s.map { completa($0) } ?? false) && e.deHoy ? "checkmark.seal.fill" : Iconos.semana).font(.system(size: 11, weight: .semibold))
                 Text("Tu semana").font(.etiqueta(12))
                 Spacer(minLength: 2)
                 LogoFBE(tam: 12)
@@ -317,7 +335,7 @@ struct SemanaVista: View {
             if let s, e.deHoy {
                 HStack(spacing: 5) {
                     // (premium 258) los días, un punto más grandes
-                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in puntoDia(d.e, tam: 11) }
+                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in puntoDia(d.e, tam: 11).accessibilityHidden(true) }
                 }
                 HStack(spacing: 8) {
                     // (belleza 158) las cifras, con la letra estrecha de los widgets
@@ -369,6 +387,10 @@ struct LlegasVista: View {
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    @Environment(\.showsWidgetContainerBackground) private var conFondo
+    @Environment(\.sinFondoPrueba) private var sinFondoPrueba
+    /// (Belleza Excelsior) En StandBy (el iPhone cargando, de lado) el sistema quita el fondo y lo pinta sobre negro, más grande
+    private var enStandBy: Bool { (sinFondoPrueba ?? !conFondo) && pleno }
     let e: EntradaFBE
 
     /// Una luz suave del color del tramo (verde, oro o coral)
@@ -423,6 +445,9 @@ struct LlegasVista: View {
             Text(l.frase ?? "").font(.system(size: tam, weight: .medium)).foregroundStyle(Paleta.tinta(esquema).opacity(0.92))
                 .lineSpacing(1.5)
                 .lineLimit(lineas).minimumScaleFactor(0.85)
+                // (excelsior 453) la frase nueva aparece enfocándose (no cambia de golpe)
+                .id(l.frase)
+                .transition(.blurReplace)
                 .privacySensitive()
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -433,7 +458,9 @@ struct LlegasVista: View {
             Cabecera(texto: "Cómo llegas", icono: Iconos.llegas)
             filaSueno(l)
             // (premium 267) las cifras del pequeño, un punto mayores
-            sueno(l.sueno, 30).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+            // (excelsior 440) en StandBy, las horas de sueño más grandes; (452) al cambiar, las cifras ruedan
+            sueno(l.sueno, enStandBy ? 34 : 30).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+                .contentTransition(.numericText())
                 .shadow(color: pleno && esquema == .dark ? Paleta.lila.opacity(0.3) : .clear, radius: 6)
             Spacer(minLength: 0)
             if l.frase != nil { frase(l, 12, lineas: 3) }
@@ -451,6 +478,7 @@ struct LlegasVista: View {
                     // (belleza 162) las cifras del sueño, con un halo lila
                     // (premium 268) y las del mediano
                     sueno(l.sueno, 36).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+                        .contentTransition(.numericText())
                         .shadow(color: pleno && esquema == .dark ? Paleta.lila.opacity(0.3) : .clear, radius: 7)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -472,6 +500,7 @@ struct LlegasVista: View {
         .background(alignment: .bottomLeading) {
             if pleno {
                 Image(systemName: Iconos.llegas).font(.system(size: 40, weight: .light)).foregroundStyle(Self.color(l.nivel).opacity(esquema == .dark ? 0.09 : 0.12))
+                    .accessibilityHidden(true)
                     .offset(x: -4, y: 14)
             }
         }
@@ -489,6 +518,7 @@ struct LlegasVista: View {
     /// El tramo en tres rayas (como una batería): una en coral, dos en oro, tres en verde; la última encendida brilla
     private func tramos(_ n: String?) -> some View {
         let i = ["bajo": 0, "medio": 1][n ?? ""] ?? 2
+        // (excelsior 454) al cambiar de tramo, las rayas se encienden con un muelle; (466) y no se leen: lo dice la frase
         return HStack(spacing: 2) {
             ForEach(0..<3, id: \.self) { k in
                 // (belleza 163) las rayas del tramo, más altas
@@ -499,6 +529,8 @@ struct LlegasVista: View {
             }
         }
         .widgetAccentable()
+        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: i)
+        .accessibilityHidden(true)
     }
 }
 
@@ -587,7 +619,10 @@ struct MenuVista: View {
                         VStack(alignment: .leading, spacing: 5) {
                             // (belleza 171) el plato, a todo color, en degradado; (173) tachado al comerlo
                             // (premium 271) el plato, como un titular
+                            // (excelsior 455) al pasar a la comida siguiente, el plato nuevo entra desde la derecha
                             Text(m.plato ?? "").font(.system(size: 17, weight: .bold)).tracking(-0.3)
+                                .id(m.plato)
+                                .transition(.push(from: .trailing))
                                 .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
                                                  : pleno ? AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
                                                  : AnyShapeStyle(Paleta.tinta(esquema)))
@@ -600,6 +635,8 @@ struct MenuVista: View {
                                 // (belleza 174) «Comido», más grande y con su brillo
                                 Label(Textos.comido, systemImage: "checkmark.circle.fill").font(.etiqueta(15)).foregroundStyle(Paleta.verdeTexto(esquema))
                                     .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
+                                    // (excelsior 456) «Comido» llega creciendo en el sitio del botón
+                                    .transition(.scale(scale: 0.7, anchor: .leading).combined(with: .opacity))
                             } else if let id = m.id {
                                 Button(intent: MeLoHeComido(id: id)) {
                                     Pildora(texto: Textos.meLoHeComido, icono: "checkmark")
@@ -660,7 +697,11 @@ struct MenuVista: View {
                 // (belleza 175b) al llegar al objetivo, unos destellos de oro
                 .overlay(alignment: .topLeading) {
                     if llega && pleno && m.comido != true {
+                        // (excelsior 457) al llegar al objetivo de proteína, los destellos saltan
                         Image(systemName: "sparkles").font(.system(size: 13, weight: .semibold)).foregroundStyle(Paleta.oro).offset(x: -4, y: -4)
+                            .symbolEffect(.bounce, value: llega)
+                            .transition(.scale.combined(with: .opacity))
+                            .accessibilityHidden(true)
                     }
                 }
                 .overlay(alignment: .topTrailing) {
@@ -681,6 +722,8 @@ struct MenuVista: View {
                 }
             }
             .invalidatableContent()
+            // (excelsior 467) VoiceOver lee la proteína de una vez: lo que llevas y tu objetivo
+            .accessibilityElement(children: .combine)
         } else if let ll = m.llevas {
             VStack(alignment: .trailing, spacing: 0) {
                 Spacer(minLength: 0)

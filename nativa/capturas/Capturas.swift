@@ -114,6 +114,17 @@ private let soloCoach = coach()
 
 private func c(_ etq: String, _ f: WidgetFamily, _ v: some View, tinte: Color? = nil) -> Celda { Celda(etiqueta: etq, familia: f, vista: AnyView(v), tinte: tinte) }
 
+/// (Belleza Excelsior) Un widget pequeño como en StandBy: sin su fondo, sobre negro
+@MainActor
+private func enStandBy(_ v: some View) -> some View {
+    v.padding(16).frame(width: 158, height: 158)
+        .background(Color.black)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .environment(\.familiaPrueba, .systemSmall)
+        .environment(\.sinFondoPrueba, true)
+        .environment(\.colorScheme, .dark)
+}
+
 /// La isla dinámica, compuesta a mano con las mismas piezas (fuera de una Live Activity no se puede pintar la de verdad)
 private struct IslaPrueba: View {
     let estado: DescansoAtributos.ContentState
@@ -166,7 +177,7 @@ private struct IslaSesionPrueba: View {
             .background(Color.black)
             .clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous))
             HStack {
-                PesasCompactas(tam: 13)
+                AnilloSeries(estado: estado, icono: 7, fondo: false).frame(width: 20, height: 20)
                 Spacer()
                 RelojSesion(estado: estado, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
             }
@@ -249,6 +260,16 @@ private func hojas() -> [(String, AnyView)] {
         ]))),
         ("6-descanso", AnyView(Hoja(titulo: "Descanso en vivo", celdas: [
             c("pantalla bloqueada", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24))),
+            c("acabado (antes de que la app despierte)", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.descansoAcabado, true)),
+            c("pantalla siempre encendida (atenuada)", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.isLuminanceReduced, true)),
+        ], conClaro: false))),
+        ("0-standby", AnyView(Hoja(titulo: "StandBy (sin fondo, sobre negro)", celdas: [
+            c("Hoy", .systemExtraLarge, enStandBy(HoyVista(e: atleta()))),
+            c("Hoy · descanso", .systemExtraLarge, enStandBy(HoyVista(e: descanso))),
+            c("Tu semana", .systemExtraLarge, enStandBy(SemanaVista(e: atleta()))),
+            c("Cómo llegas", .systemExtraLarge, enStandBy(LlegasVista(e: medio))),
+            c("Por revisar", .systemExtraLarge, enStandBy(PorRevisarVista(e: soloCoach))),
+            c("sin datos", .systemExtraLarge, enStandBy(HoyVista(e: vacio))),
         ], conClaro: false))),
         ("6-descanso-isla", AnyView(Hoja(titulo: "Descanso · isla dinámica (ampliada y compacta)", celdas: [
             c("isla", .systemExtraLarge, IslaPrueba(estado: descansoEstado)),

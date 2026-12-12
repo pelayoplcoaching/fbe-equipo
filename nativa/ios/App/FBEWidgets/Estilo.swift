@@ -78,6 +78,7 @@ extension View {
 /// arriba a la derecha (la «luna» de la app) y un filo de luz en el borde; en claro, el papel con un velo lavanda.
 struct CapaFondo: View {
     @Environment(\.colorScheme) private var esquema
+    @Environment(\.colorSchemeContrast) private var contraste
     var tinte: Color? = nil
     var body: some View {
         ZStack {
@@ -110,8 +111,10 @@ struct CapaFondo: View {
             }
             // (belleza 102) el filo de luz, como el canto de un cristal: más vivo arriba a la izquierda y apagándose abajo
             ContainerRelativeShape()
-                .strokeBorder(LinearGradient(colors: esquema == .dark ? [Color.white.opacity(0.16), Color.white.opacity(0.04)] : [Paleta.noche.opacity(0.09), Paleta.noche.opacity(0.03)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+                // (excelsior 468) con «Aumentar contraste» (Accesibilidad del iPhone), el borde del widget se marca más
+                .strokeBorder(LinearGradient(colors: esquema == .dark ? [Color.white.opacity(contraste == .increased ? 0.45 : 0.16), Color.white.opacity(contraste == .increased ? 0.3 : 0.04)]
+                                                     : [Paleta.noche.opacity(contraste == .increased ? 0.4 : 0.09), Paleta.noche.opacity(contraste == .increased ? 0.3 : 0.03)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: contraste == .increased ? 1.5 : 1)
         }
     }
 }
@@ -122,7 +125,13 @@ struct CapaFondo: View {
 private struct ClaveFamiliaPrueba: EnvironmentKey { static let defaultValue: WidgetFamily? = nil }
 private struct ClaveEnCaptura: EnvironmentKey { static let defaultValue = false }
 private struct ClaveModoPrueba: EnvironmentKey { static let defaultValue: WidgetRenderingMode? = nil }
+private struct ClaveSinFondoPrueba: EnvironmentKey { static let defaultValue: Bool? = nil }
 extension EnvironmentValues {
+    /// Solo para las capturas: como en StandBy, sin el fondo del widget
+    var sinFondoPrueba: Bool? {
+        get { self[ClaveSinFondoPrueba.self] }
+        set { self[ClaveSinFondoPrueba.self] = newValue }
+    }
     var familiaPrueba: WidgetFamily? {
         get { self[ClaveFamiliaPrueba.self] }
         set { self[ClaveFamiliaPrueba.self] = newValue }
@@ -179,6 +188,11 @@ struct Cabecera: View {
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    @Environment(\.showsWidgetContainerBackground) private var conFondo
+    @Environment(\.sinFondoPrueba) private var sinFondoPrueba
+    /// (Belleza Excelsior) En StandBy (el iPhone cargando, de lado) el sistema quita el fondo y lo pinta sobre negro, más grande
+    private var enStandBy: Bool { (sinFondoPrueba ?? !conFondo) && pleno }
+    @Environment(\.colorSchemeContrast) private var contraste
     var body: some View {
         HStack(alignment: .center, spacing: 5) {
             if let i = icono {
@@ -190,7 +204,9 @@ struct Cabecera: View {
                     .widgetAccentable()
             }
             // (premium 204) el nombre del widget, con un poco de aire entre letras
+            // (excelsior 460) VoiceOver anuncia el nombre del widget como título
             Text(texto).font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 2)
             // (belleza 104) el dato de la derecha («jue 10»), con la letra estrecha de las cifras; (premium 224) como en el
             // calendario de Apple: el día de la semana, suave; el número, firme
@@ -198,14 +214,16 @@ struct Cabecera: View {
                 let p = d.split(separator: " ", maxSplits: 1).map(String.init)
                 Group {
                     if p.count == 2 {
-                        Text(p[0] + " ").foregroundStyle(Paleta.secundaria(esquema)) + Text(p[1]).foregroundStyle(Paleta.tinta(esquema))
+                        // (excelsior 469) con «Aumentar contraste», el día de la semana también en firme
+                        Text(p[0] + " ").foregroundStyle(contraste == .increased ? Paleta.tinta(esquema) : Paleta.secundaria(esquema)) + Text(p[1]).foregroundStyle(Paleta.tinta(esquema))
                     } else {
                         Text(d).foregroundStyle(Paleta.secundaria(esquema))
                     }
                 }
                 .font(.cifra(13)).lineLimit(1)
             }
-            if logo { LogoFBE().padding(.leading, derecha == nil ? 0 : 2) }
+            // (excelsior 437) en StandBy, sin el logo: más limpio a pantalla completa
+            if logo && !enStandBy { LogoFBE().padding(.leading, derecha == nil ? 0 : 2) }
         }
         .frame(height: 17)
     }
@@ -214,6 +232,7 @@ struct Cabecera: View {
 /// Una ficha pequeña (cápsula) con su icono: «55 min», «Serie 3 de 4»…
 struct Ficha: View {
     @Environment(\.colorScheme) private var esquema
+    @Environment(\.colorSchemeContrast) private var contraste
     let texto: String
     var icono: String? = nil
     var color: Color? = nil
@@ -223,7 +242,8 @@ struct Ficha: View {
             if let i = icono { Image(systemName: i).font(.system(size: 9, weight: .bold)).opacity(0.85) }
             Text(texto).font(.system(size: 11, weight: .semibold)).lineLimit(1)
         }
-        .foregroundStyle(color ?? Paleta.secundaria(esquema))
+        // (excelsior 470) con «Aumentar contraste», el texto de las fichas en firme
+        .foregroundStyle(contraste == .increased ? Paleta.tinta(esquema) : (color ?? Paleta.secundaria(esquema)))
         .padding(.horizontal, 7).padding(.vertical, 3)
         .background(Capsule().fill(color.map { $0.opacity(0.16) } ?? Paleta.ficha(esquema)))
         // (belleza 105) un canto fino que la separa del fondo
@@ -324,8 +344,12 @@ struct Barra: View {
                         .offset(x: w - alto)
                 }
             }
+            // (excelsior 442) al cambiar, la barra avanza con un muelle (un punto de rebote), no a velocidad constante
+            .animation(.spring(response: 0.45, dampingFraction: 0.72), value: valor)
         }
         .frame(height: alto)
+        // (excelsior 461) las barras y los anillos son adorno para VoiceOver: la cifra ya está al lado
+        .accessibilityHidden(true)
     }
 }
 
@@ -383,6 +407,9 @@ struct Aro: View {
             }
         }
         .padding(grosor / 2)
+        // (excelsior 443) y el anillo, igual: se cierra con un muelle
+        .animation(.spring(response: 0.6, dampingFraction: 0.76), value: valor)
+        .accessibilityHidden(true)
     }
 }
 
@@ -418,7 +445,10 @@ struct TiraSemana: View {
                             Rectangle().fill(unido(i, i + 1) ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde.opacity(0.6), Paleta.turquesa.opacity(0.55)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
                         }
                         .frame(height: 3)
+                        // (excelsior 444) cuando un día cambia (de «hoy» a «hecho»), su círculo entra creciendo
                         circulo(i, d)
+                            .id("\(i)\(d.e)")
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
                     }
                     .frame(height: alto)
                     if letras {
@@ -431,6 +461,8 @@ struct TiraSemana: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        // (excelsior 462) los siete círculos no se leen uno a uno: «2 de 4» ya lo dice
+        .accessibilityHidden(true)
     }
     private func hecho(_ i: Int) -> Bool { dias.indices.contains(i) && dias[i].e == "hecho" }
     private func unido(_ a: Int, _ b: Int) -> Bool { hecho(a) && hecho(b) }
@@ -508,6 +540,14 @@ func cifrasYUnidades<A: ShapeStyle, B: ShapeStyle>(_ s: String, grande: CGFloat,
 /// Lo que se enseña cuando no hay datos de hoy (la app no se ha abierto hoy, o nunca): un icono en su círculo y el texto
 struct SinDatos: View {
     @Environment(\.colorScheme) private var esquema
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    @Environment(\.showsWidgetContainerBackground) private var conFondo
+    @Environment(\.sinFondoPrueba) private var sinFondoPrueba
+    /// (Belleza Excelsior) En StandBy (el iPhone cargando, de lado) el sistema quita el fondo y lo pinta sobre negro, más grande
+    private var enStandBy: Bool { (sinFondoPrueba ?? !conFondo) && pleno }
+
     var titulo: String
     var icono: String? = nil
     var texto: String = Textos.abreLaApp
@@ -534,7 +574,8 @@ struct SinDatos: View {
             .overlay(Circle().strokeBorder(Paleta.lila.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [2, 3])).padding(-5))
             .widgetAccentable()
             // (belleza 118) el texto, con un poco más de aire entre líneas
-            Text(texto).font(.system(size: 13, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineSpacing(1.5).fixedSize(horizontal: false, vertical: true)
+            // (excelsior 441) en StandBy, el texto del widget vacío un punto mayor y más claro (se lee desde lejos)
+            Text(texto).font(.system(size: enStandBy ? 14.5 : 13, weight: .medium)).foregroundStyle(enStandBy ? Paleta.tinta(esquema).opacity(0.85) : Paleta.secundaria(esquema)).lineSpacing(1.5).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -550,6 +591,7 @@ struct SelloHecho: View {
                 .shadow(color: Paleta.verde.opacity(0.35), radius: 6).widgetAccentable()
                 // (belleza 119) detrás del sello, un halo verde
                 .background(Circle().fill(RadialGradient(colors: [Paleta.verde.opacity(0.28), .clear], center: .center, startRadius: 0, endRadius: tam)).frame(width: tam * 2, height: tam * 2))
+                .accessibilityHidden(true)
             // (premium 216) «Todo hecho», en degradado verde
             Text(Textos.todoHecho).font(.system(size: 15, weight: .bold))
                 .foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.verde, Paleta.turquesa] : [Paleta.verdeHondo, Paleta.verde], startPoint: .leading, endPoint: .trailing))

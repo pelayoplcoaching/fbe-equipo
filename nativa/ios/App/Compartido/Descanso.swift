@@ -92,11 +92,25 @@ enum Descanso {
     static func empezar(_ estado: DescansoAtributos.ContentState) async {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         if let a = actual {
-            await a.update(using: estado)
+            await actualizar(a, estado)
             for otra in Activity<DescansoAtributos>.activities where otra.id != a.id { await otra.end(dismissalPolicy: .immediate) }
             return
         }
-        _ = try? Activity.request(attributes: DescansoAtributos(titulo: "Descanso"), contentState: estado, pushType: nil)
+        if #available(iOS 16.2, *) {
+            _ = try? Activity.request(attributes: DescansoAtributos(titulo: "Descanso"), content: contenido(estado), pushType: nil)
+        } else {
+            _ = try? Activity.request(attributes: DescansoAtributos(titulo: "Descanso"), contentState: estado, pushType: nil)
+        }
+    }
+
+    /// (excelsior 475) El descanso «caduca» justo al acabar: el sistema vuelve a pintar la pantalla bloqueada y la isla en ese
+    /// instante (aunque la app esté dormida) y se ve que ya toca, en vez de quedarse en «0:00» (DescansoVivo.swift)
+    @available(iOS 16.2, *)
+    private static func contenido(_ e: DescansoAtributos.ContentState) -> ActivityContent<DescansoAtributos.ContentState> {
+        ActivityContent(state: e, staleDate: e.enSerie ? nil : e.fin)
+    }
+    private static func actualizar(_ a: Activity<DescansoAtributos>, _ e: DescansoAtributos.ContentState) async {
+        if #available(iOS 16.2, *) { await a.update(contenido(e)) } else { await a.update(using: e) }
     }
 
     static func sumar(_ segundos: TimeInterval) async -> Date? {
@@ -104,7 +118,7 @@ enum Descanso {
         var e = a.contentState
         let base = max(e.fin, Date())
         e.fin = base.addingTimeInterval(segundos)
-        await a.update(using: e)
+        await actualizar(a, e)
         return e.fin
     }
 

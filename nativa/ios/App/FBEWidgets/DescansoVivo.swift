@@ -8,12 +8,26 @@ import AppIntents
 /// (Mejoras nativas, 11/12/2026) Y la sesión entera: entre descanso y descanso sigue ahí (modo «serie»), con el reloj de
 /// la sesión, lo que toca y las series hechas (SesionBloqueada, al final).
 /// Las piezas van aparte (AnilloLuna, IslaAnillo, IslaCuenta, IslaAbajo…) para poder pintarlas en nativa/capturas.
+/// (Belleza Excelsior) El descanso ya ha acabado y la app aún no ha mandado lo siguiente (el sistema lo sabe por la
+/// caducidad que le pone Descanso.swift): todo lo lila pasa a oro y la luna, a un check
+private struct ClaveDescansoAcabado: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var descansoAcabado: Bool {
+        get { self[ClaveDescansoAcabado.self] }
+        set { self[ClaveDescansoAcabado.self] = newValue }
+    }
+}
+
 struct DescansoVivo: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DescansoAtributos.self) { ctx in
             Group {
                 if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
             }
+            // (excelsior 491) de descanso a serie (y al revés), la tarjeta se desenfoca y aparece la otra
+            .id(ctx.state.enSerie)
+            .transition(.blurReplace)
+            .environment(\.descansoAcabado, ctx.isStale && !ctx.state.enSerie)
             // (premium 291) el fondo de la pantalla bloqueada, de la noche de la app (también en StandBy, a pantalla completa)
             .activityBackgroundTint(Paleta.nocheHonda.opacity(0.96))
             .activitySystemActionForegroundColor(Paleta.blanco)
@@ -21,10 +35,10 @@ struct DescansoVivo: Widget {
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state) }
+                    if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state) }
+                    if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.center) {
                     if ctx.state.enSerie { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
@@ -34,25 +48,28 @@ struct DescansoVivo: Widget {
                 }
             } compactLeading: {
                 if ctx.state.enSerie {
-                    PesasCompactas(tam: 13)
+                    // (excelsior 493) en la isla compacta, durante la serie, el anillo de las series hechas (antes, solo unas pesas)
+                    AnilloSeries(estado: ctx.state, icono: 7, fondo: false).frame(width: 20, height: 20)
                 } else {
-                    AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
+                    AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20).environment(\.descansoAcabado, ctx.isStale)
                 }
             } compactTrailing: {
                 if ctx.state.enSerie {
                     RelojSesion(estado: ctx.state, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
                 } else {
-                    CuentaCompacta(estado: ctx.state)
+                    CuentaCompacta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale)
                 }
             } minimal: {
                 if ctx.state.enSerie {
-                    PesasCompactas(tam: 12)
+                    // (excelsior 492) y en la mínima (cuando hay otra actividad en la isla), también: se ve cómo vas, no un logo
+                    AnilloSeries(estado: ctx.state, icono: 7, fondo: false).frame(width: 20, height: 20)
                 } else {
-                    AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20)
+                    AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20).environment(\.descansoAcabado, ctx.isStale)
                 }
             }
             .widgetURL(Enlace.url("sesion"))
-            .keylineTint(Paleta.lila)
+            // (excelsior 481) el filo de la isla, del color del momento: oro en la serie y al acabar el descanso, lila descansando
+            .keylineTint(ctx.state.enSerie || ctx.isStale ? Paleta.oro : Paleta.lila)
         }
     }
 }
@@ -72,6 +89,8 @@ func lineaAhora(_ e: DescansoAtributos.ContentState) -> Text? {
 /// En las capturas se dibuja quieto (el anillo de verdad lo mueve el sistema con el reloj).
 struct AnilloLuna: View {
     @Environment(\.enCaptura) private var enCaptura
+    @Environment(\.descansoAcabado) private var acabado
+    @Environment(\.isLuminanceReduced) private var tenue
     let estado: DescansoAtributos.ContentState
     var luna: CGFloat = 16
     var fondo = false
@@ -82,7 +101,11 @@ struct AnilloLuna: View {
                 // (belleza 187) un aro de luz muy fino por fuera
                 Circle().strokeBorder(Paleta.lila.opacity(0.22), lineWidth: 1).padding(-4)
             }
-            if enCaptura {
+            if acabado {
+                // (excelsior 476) descanso acabado: el aro entero, en oro
+                Circle().stroke(LinearGradient(colors: [Paleta.oro, Paleta.oroHondo], startPoint: .top, endPoint: .bottom), lineWidth: max(2.5, luna * 0.3))
+                    .shadow(color: Paleta.oro.opacity(tenue ? 0 : 0.5), radius: 4)
+            } else if enCaptura {
                 Circle().stroke(Paleta.lila.opacity(0.25), lineWidth: max(2.5, luna * 0.3))
                 Circle().trim(from: 0, to: 0.58)
                     .stroke(Paleta.lila, style: StrokeStyle(lineWidth: max(2.5, luna * 0.3), lineCap: .round))
@@ -93,11 +116,16 @@ struct AnilloLuna: View {
                     .tint(estado.fin.timeIntervalSinceNow <= 10 ? Paleta.oro : Paleta.lila)
             }
             // (belleza 188) la luna, de lavanda a lila
-            // (premium 298) la luna, con su brillo
-            Image(systemName: "moon.fill").font(.system(size: luna, weight: .semibold))
-                .shadow(color: Paleta.lila.opacity(0.6), radius: luna * 0.25)
-                .foregroundStyle(LinearGradient(colors: [Paleta.blanco, Paleta.lavanda, Paleta.lila], startPoint: .topLeading, endPoint: .bottomTrailing))
+            // (premium 298) la luna, con su brillo; (excelsior 476) al acabar, la luna se convierte en un check de oro
+            Image(systemName: acabado ? "checkmark" : "moon.fill").font(.system(size: luna, weight: acabado ? .heavy : .semibold))
+                .contentTransition(.symbolEffect(.replace))
+                // (excelsior 482) con la pantalla siempre encendida (atenuada), sin resplandores: se lee igual y no deslumbra
+                .shadow(color: (acabado ? Paleta.oro : Paleta.lila).opacity(tenue ? 0 : 0.6), radius: luna * 0.25)
+                .foregroundStyle(acabado ? AnyShapeStyle(LinearGradient(colors: [Paleta.oro, Paleta.oroHondo], startPoint: .top, endPoint: .bottom))
+                                         : AnyShapeStyle(LinearGradient(colors: [Paleta.blanco, Paleta.lavanda, Paleta.lila], startPoint: .topLeading, endPoint: .bottomTrailing)))
         }
+        // (excelsior 494) los anillos, las barras y los puntos son adorno para VoiceOver: lee el texto que llevan al lado
+        .accessibilityHidden(true)
     }
 }
 
@@ -133,8 +161,11 @@ struct BarraSeries: View {
                         .frame(width: max(3, g.size.width * min(1, CGFloat(h) / CGFloat(t))))
                         .shadow(color: Paleta.oro.opacity(0.4), radius: 3)
                 }
+                // (excelsior 489) y la barra de series, igual
+                .animation(.spring(response: 0.5, dampingFraction: 0.72), value: h)
             }
             .frame(height: 3)
+            .accessibilityHidden(true)
         }
     }
 }
@@ -189,7 +220,7 @@ struct PuntosSerie: View {
     }
     var body: some View {
         if let c = cifras {
-            // (premium 294) los puntos de la serie, un poco más separados
+            // (premium 294) los puntos de la serie, un poco más separados; (excelsior 487) al avanzar, se encienden con un muelle
             HStack(spacing: 4) {
                 // (belleza 200) las series hechas brillan; la que va, un punto más grande
                 ForEach(0..<c.1, id: \.self) { k in
@@ -198,6 +229,8 @@ struct PuntosSerie: View {
                         .shadow(color: k < c.0 ? Paleta.oro.opacity(0.5) : .clear, radius: 2)
                 }
             }
+            .animation(.spring(response: 0.4, dampingFraction: 0.65), value: c.0)
+            .accessibilityHidden(true)
         }
     }
 }
@@ -205,18 +238,33 @@ struct PuntosSerie: View {
 struct Cuenta: View {
     let estado: DescansoAtributos.ContentState
     var tam: CGFloat
+    @Environment(\.descansoAcabado) private var acabado
+    @Environment(\.isLuminanceReduced) private var tenue
     var body: some View {
         // (belleza 189) la cuenta atrás, de blanco a lavanda
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
-            .font(.cifra(tam)).monospacedDigit().foregroundStyle(LinearGradient(colors: [Paleta.blanco, Paleta.lavanda], startPoint: .top, endPoint: .bottom))
+            // (excelsior 477) al acabar, la cuenta («0:00») pasa a oro
+            .font(.cifra(tam)).monospacedDigit().foregroundStyle(LinearGradient(colors: acabado ? [Paleta.oro, Paleta.oroHondo] : [Paleta.blanco, Paleta.lavanda], startPoint: .top, endPoint: .bottom))
             .multilineTextAlignment(.trailing)
-            .shadow(color: Paleta.lila.opacity(0.55), radius: 8)
+            // (excelsior 484) cada segundo, la cifra rueda hacia abajo (no parpadea)
+            .contentTransition(.numericText(countsDown: true))
+            .shadow(color: (acabado ? Paleta.oro : Paleta.lila).opacity(tenue ? 0 : 0.55), radius: 8)
+            // (excelsior 495) VoiceOver sabe que cambia cada segundo
+            .accessibilityAddTraits(.updatesFrequently)
     }
 }
 
 struct CuentaCompacta: View {
     let estado: DescansoAtributos.ContentState
+    @Environment(\.descansoAcabado) private var acabado
     var body: some View {
+        // (excelsior 479) en la isla compacta, al acabar, un check de oro en vez de «0:00»
+        if acabado {
+            Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(Paleta.oro)
+                .shadow(color: Paleta.oro.opacity(0.5), radius: 4).frame(maxWidth: 48)
+        } else { cuenta }
+    }
+    private var cuenta: some View {
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
             // (belleza 194) la cuenta de la isla compacta, con un halo de oro
             // (premium 290) la cuenta compacta, más grande: se lee de un vistazo
@@ -253,7 +301,12 @@ struct IslaAbajo: View {
 
 /// «+30 s» y «Saltar», con relieve y del mismo alto
 struct Botones: View {
+    @Environment(\.isLuminanceReduced) private var tenue
     var body: some View {
+        // (excelsior 483) con la pantalla atenuada, los botones bajan de tono: lo que manda es la cuenta atrás
+        botones.opacity(tenue ? 0.55 : 1)
+    }
+    private var botones: some View {
         HStack(spacing: 10) {
             Button(intent: DescansoMas30()) {
                 // (belleza 191) «+30 s», con un brillo arriba como el de «Saltar»
@@ -276,6 +329,7 @@ struct Botones: View {
 /// La pantalla bloqueada (y StandBy): siempre en oscuro, sobre la noche con la luz lila detrás del anillo
 struct DescansoBloqueada: View {
     let estado: DescansoAtributos.ContentState
+    @Environment(\.descansoAcabado) private var acabado
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 14) {
@@ -295,11 +349,15 @@ struct DescansoBloqueada: View {
                     if let s = estado.serie {
                         HStack(spacing: 7) {
                             // (premium 297) la serie del descanso, en su ficha lila
-                            Ficha(texto: s, icono: "repeat", color: Paleta.lila)
+                            Ficha(texto: s, icono: "repeat", color: acabado ? Paleta.oro : Paleta.lila)
                             PuntosSerie(serie: s)
                         }
+                        // (excelsior 486) la serie siguiente entra desde la derecha
+                        .id(s)
+                        .transition(.push(from: .trailing))
                     }
-                    if let a = lineaAhora(estado) { a.lineLimit(1) }
+                    // (excelsior 485) y lo que toca ahora, desde abajo
+                    if let a = lineaAhora(estado) { a.lineLimit(1).id(estado.ejercicio).transition(.push(from: .bottom)) }
                     Botones().padding(.top, 4)
                 }
             }
@@ -310,7 +368,8 @@ struct DescansoBloqueada: View {
         .background(
             ZStack {
                 LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Paleta.lila.opacity(0.28), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
+                // (excelsior 478) al acabar, la luz de detrás del anillo pasa de lila a oro
+                RadialGradient(colors: [(acabado ? Paleta.oro : Paleta.lila).opacity(0.28), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
                 // (belleza 190) una luz de oro arriba a la derecha, sobre la cuenta atrás
                 RadialGradient(colors: [Paleta.oro.opacity(0.10), .clear], center: .topTrailing, startRadius: 0, endRadius: 150)
             }
@@ -357,22 +416,28 @@ struct RelojSesion: View {
 struct AnilloSeries: View {
     let estado: DescansoAtributos.ContentState
     var icono: CGFloat = 16
+    /// Sin el disco de detrás (en la isla compacta)
+    var fondo = true
+    @Environment(\.isLuminanceReduced) private var tenue
     private var parte: Double {
         guard let h = estado.hechas, let t = estado.total, t > 0 else { return 0 }
         return min(1, max(0, Double(h) / Double(t)))
     }
     var body: some View {
         ZStack {
-            Circle().fill(Paleta.tarjeta)
-            Circle().stroke(Color.white.opacity(0.12), lineWidth: max(3, icono * 0.3))
+            if fondo { Circle().fill(Paleta.tarjeta) }
+            Circle().stroke(Color.white.opacity(fondo ? 0.12 : 0.22), lineWidth: max(fondo ? 3 : 2.5, icono * 0.3))
             Circle().trim(from: 0, to: parte)
-                .stroke(LinearGradient(colors: [Paleta.oro, Paleta.lila], startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: max(3, icono * 0.3), lineCap: .round))
+                .stroke(LinearGradient(colors: [Paleta.oro, Paleta.lila], startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: max(fondo ? 3 : 2.5, icono * 0.3), lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 // (belleza 196) el arco de las series, con su brillo de oro
-                .shadow(color: Paleta.oro.opacity(0.45), radius: 3)
+                .shadow(color: Paleta.oro.opacity(tenue ? 0 : 0.45), radius: 3)
+                // (excelsior 488) al apuntar una serie, el arco avanza con un muelle
+                .animation(.spring(response: 0.5, dampingFraction: 0.72), value: parte)
             Image(systemName: "dumbbell.fill").font(.system(size: icono, weight: .semibold))
                 .foregroundStyle(LinearGradient(colors: [Paleta.blanco, Paleta.lavanda], startPoint: .top, endPoint: .bottom))
         }
+        .accessibilityHidden(true)
     }
 }
 
@@ -380,6 +445,14 @@ struct AnilloSeries: View {
 func lineaSeries(_ e: DescansoAtributos.ContentState) -> Text? {
     guard let h = e.hechas, let t = e.total, t > 0 else { return nil }
     return Text("\(h)").font(.cifra(14)).foregroundStyle(Paleta.oro) + Text(" de \(t) series").font(.system(size: 13, weight: .medium)).foregroundStyle(Paleta.lavanda)
+}
+
+/// (excelsior 490) «12 de 20 series» con la cifra que rueda al cambiar
+struct LineaSeries: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        if let l = lineaSeries(estado) { l.lineLimit(1).contentTransition(.numericText(value: Double(estado.hechas ?? 0))) }
+    }
 }
 
 /// «Ahora: Sentadilla» (lo que toca después del descanso)
@@ -405,7 +478,7 @@ struct IslaAbajoSesion: View {
                 // (premium 299) en la isla, la serie también en oro
                 if let s = estado.serie { Ficha(texto: s, icono: "repeat", color: Paleta.oro) }
                 Spacer(minLength: 4)
-                if let l = lineaSeries(estado) { l.lineLimit(1) }
+                LineaSeries(estado: estado)
             }
             .padding(.horizontal, 6)
             BarraSeries(estado: estado).padding(.horizontal, 6)
@@ -438,7 +511,7 @@ struct SesionBloqueada: View {
                         PuntosSerie(serie: s)
                     }
                 }
-                if let l = lineaSeries(estado) { l.lineLimit(1) }
+                LineaSeries(estado: estado)
                 BarraSeries(estado: estado).padding(.top, 2)
             }
         }

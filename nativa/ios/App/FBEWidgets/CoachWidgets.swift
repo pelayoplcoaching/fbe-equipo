@@ -23,6 +23,10 @@ struct PorRevisarVista: View {
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    @Environment(\.showsWidgetContainerBackground) private var conFondo
+    @Environment(\.sinFondoPrueba) private var sinFondoPrueba
+    /// (Belleza Excelsior) En StandBy (el iPhone cargando, de lado) el sistema quita el fondo y lo pinta sobre negro, más grande
+    private var enStandBy: Bool { (sinFondoPrueba ?? !conFondo) && pleno }
     let e: EntradaFBE
 
     var body: some View {
@@ -76,7 +80,8 @@ struct PorRevisarVista: View {
                 SelloHecho(tam: 26)
                 Spacer(minLength: 0)
             } else {
-                numero(r.total, 38)
+                // (excelsior 474) en StandBy, la cifra de lo que queda por revisar más grande
+                numero(r.total, enStandBy ? 46 : 38)
                 reparto(r, alto: 4).padding(.bottom, 4)
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(tipos(r).filter { $0.n > 0 }) { t in
@@ -108,6 +113,9 @@ struct PorRevisarVista: View {
             }
         }
         .frame(height: alto)
+        // (excelsior 458) al revisar algo, los tramos del reparto se recolocan con un muelle
+        .animation(.spring(response: 0.45, dampingFraction: 0.75), value: total)
+        .accessibilityHidden(true)
         // (belleza 178) sobre su pista
         .background(Capsule().fill(Paleta.ficha(esquema)).padding(-1.5))
         .widgetAccentable()
@@ -216,7 +224,10 @@ struct EscribirVista: View {
                         HStack { Spacer(); SelloHecho(tam: 28); Spacer() }
                     }
                     ForEach(Array(gente.enumerated()), id: \.offset) { i, p in
+                        // (excelsior 459) cuando escribes a alguien, su fila se va hacia la izquierda y sube la siguiente
                         fila(p)
+                            .id(p.id)
+                            .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .leading).combined(with: .opacity)))
                             .overlay(alignment: .bottom) {
                                 // Una línea fina entre persona y persona
                                 if i < gente.count - 1 {
@@ -287,7 +298,8 @@ struct EscribirVista: View {
         Group {
             if pleno {
                 // (premium 286) las iniciales, con aire entre letras y su sombra
-                Text(p.ini).font(.system(size: 11, weight: .bold)).tracking(0.4).foregroundStyle(Paleta.blanco)
+                // (excelsior 471) las iniciales no se leen: el nombre va al lado
+                Text(p.ini).font(.system(size: 11, weight: .bold)).tracking(0.4).foregroundStyle(Paleta.blanco).accessibilityHidden(true)
                     .shadow(color: Color.black.opacity(0.25), radius: 0.5, y: 0.5)
                     .frame(width: 28, height: 28)
                     .background(fondo.overlay(Circle().fill(LinearGradient(colors: [Color.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))))

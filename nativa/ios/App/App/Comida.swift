@@ -32,13 +32,28 @@ enum ComidaNativa {
                                                 isHighFrameRateTrackingEnabled: false, isHighlightingEnabled: true)
         let control = ControlEscaner(listo: listo)
         escaner.delegate = control
+        // (Belleza Excelsior 496-499) la mira: dónde poner el código, con el resto de la imagen en penumbra
+        let mira = MiraEscaner(frame: escaner.overlayContainerView.bounds)
+        mira.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        escaner.overlayContainerView.addSubview(mira)
+        control.mira = mira
         let nav = UINavigationController(rootViewController: escaner)
+        // (excelsior 501) la barra de arriba, de cristal oscuro, con «Cancelar» en el lila de la app
+        let barra = UINavigationBarAppearance()
+        barra.configureWithTransparentBackground()
+        barra.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
+        barra.titleTextAttributes = [.foregroundColor: UIColor.white]
+        nav.navigationBar.standardAppearance = barra
+        nav.navigationBar.scrollEdgeAppearance = barra
+        nav.navigationBar.compactAppearance = barra
+        nav.navigationBar.tintColor = MiraEscaner.lila
+        nav.overrideUserInterfaceStyle = .dark
         escaner.navigationItem.title = "Escanea el código"
         escaner.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { _ in control.terminar(nil) })
         nav.modalPresentationStyle = .fullScreen
         control.nav = nav
         objc_setAssociatedObject(nav, &claveControl, control, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        vc.present(nav, animated: true) { try? escaner.startScanning() }
+        vc.present(nav, animated: true) { try? escaner.startScanning(); control.preparar() }
     }
 
     // MARK: la etiqueta
@@ -51,6 +66,8 @@ enum ComidaNativa {
     static func leerEtiqueta(desde vc: UIViewController, listo: @escaping ([String]?) -> Void) {
         guard documentosDisponible else { listo(nil); return }
         let camara = VNDocumentCameraViewController()
+        // (excelsior 502) el escáner de etiquetas, con el lila de la app en sus botones
+        camara.view.tintColor = UIColor(red: 0xA0 / 255, green: 0x8C / 255, blue: 1, alpha: 1)
         let control = ControlDocumento(listo: listo)
         camara.delegate = control
         objc_setAssociatedObject(camara, &claveControl, control, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -139,13 +156,107 @@ enum ComidaNativa {
 /// (el escáner guarda su delegado mientras está abierto)
 private var claveControl = 0
 
+/// (Belleza Excelsior) La mira del escáner de códigos: un hueco con sus cuatro esquinas (496), el resto en penumbra (497) y
+/// una línea de luz que lo recorre (498; quieta con «reducir movimiento»). Al leer, las esquinas pasan a verde con un
+/// latido (499). Solo se ve: no recibe toques ni la lee VoiceOver.
+@available(iOS 16.0, *)
+private final class MiraEscaner: UIView {
+    static let lila = UIColor(red: 0xA0 / 255, green: 0x8C / 255, blue: 1, alpha: 1)
+    private static let verde = UIColor(red: 0x3D / 255, green: 0xC2 / 255, blue: 0x7B / 255, alpha: 1)
+    private let velo = CAShapeLayer()
+    private let esquinas = CAShapeLayer()
+    private let luz = CAGradientLayer()
+    private var hueco = CGRect.zero
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        backgroundColor = .clear
+        velo.fillRule = .evenOdd
+        velo.fillColor = UIColor.black.withAlphaComponent(0.4).cgColor
+        esquinas.fillColor = UIColor.clear.cgColor
+        esquinas.strokeColor = UIColor.white.cgColor
+        esquinas.lineWidth = 4
+        esquinas.lineCap = .round
+        esquinas.lineJoin = .round
+        esquinas.shadowColor = Self.lila.cgColor
+        esquinas.shadowOpacity = 0.7
+        esquinas.shadowRadius = 6
+        esquinas.shadowOffset = .zero
+        luz.colors = [UIColor.clear.cgColor, Self.lila.cgColor, UIColor.clear.cgColor]
+        luz.startPoint = CGPoint(x: 0, y: 0.5)
+        luz.endPoint = CGPoint(x: 1, y: 0.5)
+        layer.addSublayer(velo)
+        layer.addSublayer(luz)
+        layer.addSublayer(esquinas)
+    }
+    required init?(coder: NSCoder) { return nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let ancho = min(bounds.width - 64, 320)
+        let alto = ancho * 0.58
+        let h = CGRect(x: (bounds.width - ancho) / 2, y: (bounds.height - alto) / 2 - 16, width: ancho, height: alto)
+        guard h != hueco else { return }
+        hueco = h
+        let fuera = UIBezierPath(rect: bounds)
+        fuera.append(UIBezierPath(roundedRect: h, cornerRadius: 18))
+        velo.frame = bounds
+        velo.path = fuera.cgPath
+        // las cuatro esquinas: un tramo, la curva y otro tramo
+        let l: CGFloat = 28, r: CGFloat = 18
+        let p = UIBezierPath()
+        for (x, y, sx, sy) in [(h.minX, h.minY, 1.0, 1.0), (h.maxX, h.minY, -1.0, 1.0), (h.maxX, h.maxY, -1.0, -1.0), (h.minX, h.maxY, 1.0, -1.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+            p.move(to: CGPoint(x: x, y: y + sy * l))
+            p.addLine(to: CGPoint(x: x, y: y + sy * r))
+            p.addQuadCurve(to: CGPoint(x: x + sx * r, y: y), controlPoint: CGPoint(x: x, y: y))
+            p.addLine(to: CGPoint(x: x + sx * l, y: y))
+        }
+        esquinas.frame = bounds
+        esquinas.path = p.cgPath
+        luz.frame = CGRect(x: h.minX + 14, y: h.midY - 1, width: h.width - 28, height: 2)
+        luz.removeAnimation(forKey: "barrido")
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let barrido = CABasicAnimation(keyPath: "position.y")
+        barrido.fromValue = h.minY + 14
+        barrido.toValue = h.maxY - 14
+        barrido.duration = 1.5
+        barrido.autoreverses = true
+        barrido.repeatCount = .infinity
+        barrido.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        luz.add(barrido, forKey: "barrido")
+    }
+
+    /// Código leído: la línea se va y las esquinas se encienden en verde, con un latido
+    func leido() {
+        luz.removeAllAnimations()
+        luz.isHidden = true
+        esquinas.strokeColor = Self.verde.cgColor
+        esquinas.shadowColor = Self.verde.cgColor
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let latido = CABasicAnimation(keyPath: "lineWidth")
+        latido.fromValue = 4
+        latido.toValue = 7
+        latido.duration = 0.11
+        latido.autoreverses = true
+        esquinas.add(latido, forKey: "latido")
+    }
+}
+
 @available(iOS 16.0, *)
 @MainActor
 private final class ControlEscaner: NSObject, DataScannerViewControllerDelegate {
     let listo: (String?) -> Void
     weak var nav: UINavigationController?
+    weak var mira: MiraEscaner?
     private var hecho = false
+    private var leyendo = false
+    /// (excelsior 500) la vibración de «leído», preparada desde que se abre la cámara: llega en el instante, sin retraso
+    private let tacto = UINotificationFeedbackGenerator()
     init(listo: @escaping (String?) -> Void) { self.listo = listo }
+    func preparar() { tacto.prepare() }
 
     func terminar(_ codigo: String?) {
         guard !hecho else { return }
@@ -155,10 +266,16 @@ private final class ControlEscaner: NSObject, DataScannerViewControllerDelegate 
     }
     func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
         for item in addedItems {
-            if case .barcode(let b) = item, let v = b.payloadStringValue, v.count >= 8 {
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            if case .barcode(let b) = item, let v = b.payloadStringValue, v.count >= 8, !leyendo {
+                leyendo = true
+                tacto.notificationOccurred(.success)
                 dataScanner.stopScanning()
-                terminar(v)
+                // (excelsior 499) la mira en verde un instante antes de cerrar: se ve que lo ha leído
+                mira?.leido()
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 240_000_000)
+                    self.terminar(v)
+                }
                 return
             }
         }

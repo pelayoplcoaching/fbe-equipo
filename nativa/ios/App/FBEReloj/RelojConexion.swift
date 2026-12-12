@@ -73,7 +73,8 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     func mandarAccion(_ accion: String) {
         let s = WCSession.default
         guard s.activationState == .activated, s.isReachable else { return }
-        WKInterfaceDevice.current().play(.click)
+        // (excelsior 405) «+30 s» se siente como algo que sube; (406) «Saltar», como algo que baja: se distinguen sin mirar
+        WKInterfaceDevice.current().play(accion == "mas30" ? .directionUp : .directionDown)
         s.sendMessage(["accion": accion], replyHandler: nil, errorHandler: nil)
     }
 
@@ -87,8 +88,24 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
             let nueva = SesionVivaReloj(v)
             vivo = nueva
             programarVibracion(nueva)
+            tacto(antes, nueva)
             // la sesión ha terminado en el iPhone: el entreno del reloj, también
             if nueva == nil, antes != nil { EntrenoReloj.shared.terminar() }
+        }
+    }
+
+    /// (Belleza Excelsior) Lo que se siente en la muñeca mientras entrenas, un toque distinto para cada cosa:
+    ///   (401) empieza la sesión; (402) acaba; (403) serie apuntada; (404) todas las series hechas
+    /// Solo con lo que llega del iPhone (en las capturas no hay nada que sentir).
+    private func tacto(_ antes: SesionVivaReloj?, _ ahora: SesionVivaReloj?) {
+        let reloj = WKInterfaceDevice.current()
+        switch (antes, ahora) {
+        case (nil, .some): reloj.play(.start)
+        case (.some, nil): reloj.play(.stop)
+        case let (a?, b?):
+            guard let ha = a.hechas, let hb = b.hechas, hb > ha else { return }
+            if let t = b.total, t > 0, hb >= t { reloj.play(.success) } else { reloj.play(.click) }
+        default: break
         }
     }
 
