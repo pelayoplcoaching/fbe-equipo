@@ -22,6 +22,15 @@ import FOTOS_BASICOS from '../../datos/basicos-fotos.json';
 import { anadirImagenes } from '../../logica/imagenes.js';
 anadirImagenes(LISTA_BASICOS);
 const fotoDe = (p) => (p?.codigo && FOTOS_BASICOS[p.codigo]) || null;
+// (belleza 79, 12/12/2026) de qué está hecho cada alimento entendido: una barra con la parte de las kcal que da la proteína,
+// los hidratos y la grasa (de sus valores por 100 g), con los colores de los macros de la app. Solo dibujo.
+function BarraMacros({ p }) {
+  const c = p?.por100 || {};
+  const partes = [['p', (c.proteina_g || 0) * 4], ['c', (c.carbos_g || 0) * 4], ['g', (c.grasa_g || 0) * 9]];
+  const total = partes.reduce((s, [, v]) => s + v, 0);
+  if (!(total > 0)) return null;
+  return <span class="bnc-macros" aria-hidden="true">{partes.map(([k, v]) => (v > 0 ? <i key={k} class={`bnc-seg bnc-m-${k}`} style={{ flexGrow: Math.round((v / total) * 100) }} /> : null))}</span>;
+}
 
 const claveRecientes = (id) => `fbe-productos-recientes:${id || 'yo'}`;
 
@@ -160,8 +169,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
         </div>
         {m && <p class="peq" aria-live="polite">Suma <strong>{textoSumado(m, gramos, u)}</strong>{m.carbos_g != null ? ` · H ${String(m.carbos_g).replace('.', ',')} · G ${String(m.grasa_g ?? 0).replace('.', ',')}` : ''}</p>}
         <button type="button" class="btn btn-primario" disabled={!m} onClick={sumar}><Icono n="mas" /> Sumar a lo del día</button>
-        {producto.etiqueta && producto.dudoso && <span class="mini nota-coach" role="note"><Icono n="alerta" /><span>Las cuentas de la etiqueta no me cuadran: revisa los valores antes de sumar.</span></span>}
-        {producto.etiqueta ? <p class="mini terciario" data-etiqueta-fuente="">Valores leídos de la etiqueta en tu iPhone (por 100 {u}): revisa que cuadren con el envase.</p> : esBasico(producto)
+        {producto.etiqueta && producto.dudoso && <span class="mini nota-coach bnc-dudoso" role="note"><Icono n="alerta" /><span>Las cuentas de la etiqueta no me cuadran: revisa los valores antes de sumar.</span></span>}
+        {producto.etiqueta ? <p class="mini terciario bnc-leida" data-etiqueta-fuente=""><Icono n="camara" class="bnc-leida-i" /><span>Valores leídos de la etiqueta en tu iPhone (por 100 {u}): revisa que cuadren con el envase.</span></p> : esBasico(producto)
           ? <p class="mini terciario" data-basico-fuente="">Valores medios de <a href={urlBasico(producto)} target="_blank" rel="noopener noreferrer">{fuenteBasico(producto)}</a>: lo tuyo puede variar un poco según la pieza y cómo lo cocines.</p>
           : <p class="mini terciario">Datos de <a href={`https://world.openfoodfacts.org/product/${producto.codigo}`} target="_blank" rel="noopener noreferrer">Open Food Facts</a>, una base abierta: revisa que cuadren con la etiqueta.</p>}
       </div>
@@ -172,30 +181,35 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
     const conValores = (entendidos || []).filter((x) => x.p && macrosDeCantidad(x.p, x.gramos));
     return (
       <div class="pila-s" data-vista-palabras="">
-        <button type="button" class="btn-texto" style="justify-self:start" onClick={() => { setVista('inicio'); setEntendidos(null); setError(null); }}><Icono n="atras" /> Volver</button>
-        <form class="pila-xs" onSubmit={entender}>
-          <label for="prod-frase">¿Qué has comido?</label>
-          <textarea id="prod-frase" class="entrada" rows={3} maxLength={400} value={frase} onInput={(e) => setFrase(e.currentTarget.value)} placeholder="200 g de pollo con arroz y un plátano" autoFocus />
-          <button type="submit" class="btn btn-primario" style="justify-self:start" disabled={ocupado}><Icono n="texto" /> {ocupado ? 'Pensando…' : 'Entenderlo'}</button>
+        <button type="button" class="btn-texto bnc-volver" style="justify-self:start" onClick={() => { setVista('inicio'); setEntendidos(null); setError(null); }}><Icono n="atras" /> Volver</button>
+        <form class="pila-xs bnc-form" onSubmit={entender}>
+          <label for="prod-frase" class="bnc-label"><span class="bnc-ico bnc-ico-peq"><Icono n="texto" class="bnc-ico-svg" /></span>¿Qué has comido?</label>
+          <textarea id="prod-frase" class="entrada bnc-frase" rows={3} maxLength={400} value={frase} onInput={(e) => setFrase(e.currentTarget.value)} placeholder="200 g de pollo con arroz y un plátano" autoFocus />
+          <button type="submit" class={`btn btn-primario${ocupado ? ' bnc-pensando' : ''}`} style="justify-self:start" disabled={ocupado}><Icono n="texto" /> {ocupado ? 'Pensando…' : 'Entenderlo'}</button>
         </form>
-        {error && <div class="error" role="alert">{error}</div>}
+        {/* (76) mientras piensa, tres filas que brillan */}
+        {ocupado && <div class="bnc-esqueleto" aria-hidden="true"><span class="bnc-hueso" /><span class="bnc-hueso bnc-hueso-2" /><span class="bnc-hueso bnc-hueso-3" /></div>}
+        {/* (89) el error, con su icono */}
+        {error && <div class="error bnc-error" role="alert"><Icono n="alerta" class="bnc-error-i" /><span>{error}</span></div>}
         {entendidos && (
-          <section class="pila-xs" aria-labelledby="prod-entendido-t">
-            <h3 class="etq" id="prod-entendido-t">Lo que he entendido</h3>
-            <ul class="lista-productos">
-              {entendidos.map((x) => (
-                <li key={x.k} class="fila palabras-fila">
-                  {x.p && fotoDe(x.p) && <Imagen id={fotoDe(x.p)} clase="producto-mini" tamanos="44px" />}
+          <section class="pila-xs bnc-entendido" aria-labelledby="prod-entendido-t">
+            <h3 class="etq bnc-titulo" id="prod-entendido-t"><Icono n="estrella" class="bnc-titulo-i" />Lo que he entendido</h3>
+            <ul class="lista-productos bnc-lista">
+              {entendidos.map((x, i) => (
+                <li key={x.k} class={`fila palabras-fila bnc-fila bnc-li${x.p ? '' : ' bnc-sin'}`} style={{ '--bnc-i': i }}>
+                  {x.p && fotoDe(x.p) && <Imagen id={fotoDe(x.p)} clase="producto-mini bnc-foto" tamanos="44px" />}
+                  {!x.p && <span class="bnc-sin-ico" aria-hidden="true"><Icono n="buscar" class="bnc-sin-svg" /></span>}
                   <div class="pila-xs" style="flex:1;min-width:0">
-                    <strong>{x.p ? x.p.nombre : x.nombre}</strong>
+                    <strong class="bnc-nombre">{x.p ? x.p.nombre : x.nombre}</strong>
                     <span class="mini terciario">{x.p ? textoPor100(x.p) : 'No lo encuentro entre los alimentos básicos: búscalo por su nombre.'}</span>
+                    {x.p && <BarraMacros p={x.p} />}
                   </div>
-                  {x.p && <Paso id={`prod-g-${x.k}`} valor={x.gramos} paso={10} min={1} max={MAX_GRAMOS} dec={0} etiqueta="gramos" alCambiar={(g) => setEntendidos((l) => l.map((y) => (y.k === x.k ? { ...y, gramos: g } : y)))} />}
+                  {x.p && <div class="bnc-paso"><Paso id={`prod-g-${x.k}`} valor={x.gramos} paso={10} min={1} max={MAX_GRAMOS} dec={0} etiqueta="gramos" alCambiar={(g) => setEntendidos((l) => l.map((y) => (y.k === x.k ? { ...y, gramos: g } : y)))} /></div>}
                 </li>
               ))}
             </ul>
-            <p class="mini terciario">Los gramos de lo que no dices con número son aproximados: cámbialos si no cuadran. Lo ha entendido tu iPhone, sin enviar nada.</p>
-            <button type="button" class="btn btn-primario" style="justify-self:start" disabled={!conValores.length} onClick={sumarEntendidos}><Icono n="mas" /> Sumar {conValores.length === 1 ? 'esto' : `estos ${conValores.length}`} a lo del día</button>
+            <p class="mini terciario bnc-nota"><Icono n="movil" class="bnc-nota-i" /><span>Los gramos de lo que no dices con número son aproximados: cámbialos si no cuadran. Lo ha entendido tu iPhone, sin enviar nada.</span></p>
+            <button type="button" class="btn btn-primario bnc-sumar" disabled={!conValores.length} onClick={sumarEntendidos}><Icono n="mas" /> Sumar {conValores.length === 1 ? 'esto' : `estos ${conValores.length}`} a lo del día</button>
           </section>
         )}
       </div>
@@ -237,11 +251,12 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
     <div class="pila-s">
       <button type="button" class="btn-texto" style="justify-self:start" onClick={alVolver}><Icono n="atras" /> Volver a los totales</button>
       <Imagen id="escaner" clase="franja-ilu franja-hoja franja-escaner" tamanos="(min-width: 640px) 560px, 92vw" />
-      <div class="fila-envolver">
-        <button type="button" class="btn btn-primario" disabled={ocupado} onClick={escanear}><Icono n="camara" /> Escanear el código</button>
-        <button type="button" class="btn" disabled={ocupado} onClick={() => { setError(null); setVista('buscar'); }}><Icono n="buscar" /> Buscar por nombre</button>
-        {nativa?.etiqueta && <button type="button" class="btn" disabled={ocupado} onClick={leerEtiqueta} data-etiqueta=""><Icono n="documento" /> Leer la etiqueta</button>}
-        {nativa?.ia === 'si' && <button type="button" class="btn" disabled={ocupado} onClick={() => { setError(null); setVista('palabras'); }} data-palabras=""><Icono n="texto" /> Con tus palabras</button>}
+      {/* (belleza 71-73 y 88, 12/12/2026) las formas de sumar, en baldosas con su icono en un círculo: escanear, la grande */}
+      <div class="bnc-acciones">
+        <button type="button" class="bnc-accion bnc-principal" disabled={ocupado} onClick={escanear}><span class="bnc-ico"><Icono n="camara" class="bnc-ico-svg" /></span><span>Escanear el código</span></button>
+        <button type="button" class="bnc-accion" disabled={ocupado} onClick={() => { setError(null); setVista('buscar'); }}><span class="bnc-ico"><Icono n="buscar" class="bnc-ico-svg" /></span><span>Buscar por nombre</span></button>
+        {nativa?.etiqueta && <button type="button" class="bnc-accion bnc-etiqueta" disabled={ocupado} onClick={leerEtiqueta} data-etiqueta=""><span class="bnc-ico"><Icono n="documento" class="bnc-ico-svg" /></span><span>Leer la etiqueta</span></button>}
+        {nativa?.ia === 'si' && <button type="button" class="bnc-accion bnc-palabras" disabled={ocupado} onClick={() => { setError(null); setVista('palabras'); }} data-palabras=""><span class="bnc-ico"><Icono n="texto" class="bnc-ico-svg" /></span><span>Con tus palabras</span></button>}
       </div>
       <form class="fila" onSubmit={(e) => { e.preventDefault(); porCodigo(codigo); }}>
         <label class="sr" for="prod-codigo">Código de barras</label>

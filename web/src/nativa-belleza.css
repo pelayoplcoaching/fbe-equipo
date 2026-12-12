@@ -1,0 +1,316 @@
+/* (belleza nativa 41-100, 12/12/2026) Lo nuevo de la app de iPhone, en la web: el pulso en la sesion (bnp-), Traer de
+   Salud (bns-), la comida con el escaner, la etiqueta y Con tus palabras (bnc-) y la alarma del descanso (bna-). Solo
+   diseno, sin textos nuevos. Cada pantalla con sus clases, que viajan con su trozo (scripts/css-coach.mjs): asi no
+   pesan en lo que carga la app al abrir. Todo movimiento, solo con prefers-reduced-motion: no-preference. */
+
+/* ---------- El pulso en la sesion (ui/atleta/PulsoSesion.jsx) ---------- */
+
+/* (41) conectada, la cifra cabe en un boton redondo como los demas de la cabecera, con su corazon debajo */
+.bnp-vivo:not(#bn#bn) {
+  flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pildora);
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  color: var(--tinta); cursor: pointer; position: relative;
+  /* (44) un aro coral alrededor, como el de un medidor */
+  background:
+    radial-gradient(circle at 50% 35%, var(--alerta-suave), transparent 70%),
+    var(--hoja);
+  border: var(--filo-fuerte) solid color-mix(in srgb, var(--alerta) 45%, transparent);
+}
+.bnp-vivo .bnp-cifra:not(#bn#bn) { font-size: var(--letra-15); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.bnp-vivo .bnp-corazon:not(#bn#bn) { width: var(--ico-12); height: var(--ico-12); color: var(--alerta); margin-top: var(--esp-2); }
+.bnp-vivo .bnp-reloj:not(#bn#bn) { width: var(--ico-12); height: var(--ico-12); color: var(--alerta); margin-top: var(--esp-2); }
+/* (42) con el pulso, la cabecera hace sitio al nombre de la sesion: los botones, un poco mas juntos y estrechos, y el nombre,
+   un punto mas pequeno; nunca se parte letra a letra (si no cabe, puntos suspensivos) */
+.bnp-cab:not(#bn#bn) { column-gap: var(--esp-6); }
+.bnp-cab .bnp-ico:not(#bn#bn) { width: 40px; }
+.bnp-titulo .bnp-h1:not(#bn#bn) { font-size: var(--letra-20); }
+.bnp-titulo:not(#bn#bn) { min-width: 0; }
+.bnp-titulo .bnp-h1:not(#bn#bn) { overflow-wrap: normal; word-break: normal; hyphens: none; overflow: hidden; text-overflow: ellipsis; }
+/* (53) sin senal: el corazon vacio se apaga un poco */
+.bnp-perdida .bnp-corazon:not(#bn#bn) { opacity: var(--op-deshabilitado); }
+
+/* (46) el monitor de la hoja: la cifra en blanco sobre la noche, con su linea */
+.bnp-hoja .bnp-monitor:not(#bn#bn) {
+  position: relative; overflow: hidden; padding: var(--esp-16) var(--esp-16) var(--esp-14); border-radius: var(--r-16);
+  background: linear-gradient(var(--oklab,) 160deg, var(--noche-2), var(--noche-0)); color: var(--blanco);
+  border: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 8%, transparent);
+}
+.bnp-hoja .bnp-linea:not(#bn#bn) { position: absolute; top: var(--esp-12); right: var(--esp-12); width: 45%; height: 40px; color: color-mix(in srgb, var(--alerta) 55%, transparent); }
+.bnp-hoja .bnp-grande:not(#bn#bn) { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-4) var(--esp-8); margin: 0; padding-top: var(--esp-12); }
+.bnp-hoja .bnp-grande .bnp-num:not(#bn#bn) { font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.bnp-hoja .bnp-grande .bnp-corazon:not(#bn#bn) { width: var(--ico-28); height: var(--ico-28); align-self: center; color: var(--alerta); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--alerta) 55%, transparent)); }
+/* (49) la unidad, pequena; (48) la banda, en una ficha */
+.bnp-hoja .bnp-unidad:not(#bn#bn) { color: color-mix(in srgb, var(--blanco) 70%, transparent); }
+.bnp-hoja .bnp-banda:not(#bn#bn) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.bnp-hoja .bnp-banda .bnp-reloj:not(#bn#bn) { width: var(--ico-14); height: var(--ico-14); }
+
+/* (54) cada estado con su icono y su color */
+.bnp-hoja .bnp-estado:not(#bn#bn) { display: flex; align-items: center; gap: var(--esp-8); margin: 0; color: var(--tinta-2); }
+.bnp-hoja .bnp-estado-i:not(#bn#bn) { width: var(--ico-18); height: var(--ico-18); flex: none; }
+.bnp-hoja .bnp-e-perdida:not(#bn#bn), .bnp-hoja .bnp-e-apagado:not(#bn#bn) { color: var(--alerta); }
+.bnp-hoja .bnp-e-sin-permiso:not(#bn#bn) { color: var(--aviso); }
+/* (53) buscando: un radar que se abre */
+.bnp-hoja .bnp-radar:not(#bn#bn) { position: relative; width: var(--ico-18); height: var(--ico-18); flex: none; border-radius: var(--r-pildora); background: var(--morado); }
+.bnp-hoja .bnp-radar:not(#bn#bn)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--filo-fuerte) solid var(--morado); opacity: 0; }
+
+/* (50) cada banda en su tarjeta, con el corazon en un circulo coral */
+.bnp-hoja .bnp-lista:not(#bn#bn) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-8); }
+.bnp-hoja .bnp-fila:not(#bn#bn) {
+  width: 100%; min-height: 56px; display: flex; align-items: center; gap: var(--esp-12); padding: var(--esp-8) var(--esp-12);
+  border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: var(--tinta);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.bnp-hoja .bnp-icono:not(#bn#bn) { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: var(--r-pildora); background: var(--alerta-suave); color: var(--alerta); }
+.bnp-hoja .bnp-icono .bnp-corazon:not(#bn#bn) { width: var(--ico-18); height: var(--ico-18); }
+.bnp-hoja .bnp-nombre:not(#bn#bn) { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bnp-hoja .bnp-flecha:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); flex: none; color: var(--tinta-3); }
+/* (51) la de siempre, en una ficha lila */
+.bnp-hoja .bnp-ficha:not(#bn#bn) { flex: none; padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-weight: 600; }
+/* (52) la conectada, con un punto verde junto al corazon */
+.bnp-hoja .bnp-conectada:not(#bn#bn) { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.bnp-hoja .bnp-conectada .bnp-icono:not(#bn#bn) { position: relative; }
+.bnp-hoja .bnp-conectada .bnp-icono:not(#bn#bn)::after { content: ''; position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: var(--r-pildora); background: var(--ok); border: var(--filo-fuerte) solid var(--hoja); }
+/* (55) sin bandas: una nota con su lupa */
+.bnp-hoja .bnp-nota:not(#bn#bn) { display: flex; align-items: flex-start; gap: var(--esp-8); margin: 0; padding: var(--esp-12); border-radius: var(--r-s); background: var(--fila-cebra); color: var(--tinta-2); }
+.bnp-hoja .bnp-nota-i:not(#bn#bn) { width: var(--ico-18); height: var(--ico-18); flex: none; margin-top: var(--esp-2); }
+/* (56) olvidar, en rojo suave */
+.bnp-hoja .bnp-olvidar:not(#bn#bn) { color: var(--alerta); display: inline-flex; align-items: center; gap: var(--esp-6); }
+.bnp-hoja .bnp-olvidar-i:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); }
+
+
+/* El pulso: el foco (93), las cifras (97), el contraste alto (94), el oscuro (96) y el movimiento (95, 99, 100) */
+.bnp-vivo:focus-visible:not(#bn#bn) { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+.bnp-hoja .bnp-fila:focus-visible:not(#bn#bn) { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+.bnp-hoja .bnp-banda:not(#bn#bn) { font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .bnp-hoja .bnp-fila:not(#bn#bn) { background: var(--hoja-2); }
+@media (prefers-contrast: more) {
+  .bnp-hoja .bnp-fila:not(#bn#bn) { border-width: var(--filo-fuerte); border-color: var(--tinta-2); }
+  .bnp-vivo:not(#bn#bn) { border-color: var(--alerta); }
+}
+@media (forced-colors: active) {
+  .bnp-vivo:not(#bn#bn) { border: var(--filo-fino) solid CanvasText; }
+  .bnp-hoja .bnp-fila:not(#bn#bn) { border: var(--filo-fino) solid CanvasText; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bnp-hoja .bnp-fila:not(#bn#bn) { background: var(--hoja-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bnp-vivo .bnp-corazon:not(#bn#bn) { animation-duration: var(--bnp-latido, 1s); }
+  .bnp-hoja .bnp-monitor .bnp-corazon:not(#bn#bn) { animation-duration: var(--bnp-latido, 1s); }
+  .bnp-hoja .bnp-linea-p:not(#bn#bn) { animation: ilu-traza 1.2s ease-out both; }
+  .bnp-hoja .bnp-radar:not(#bn#bn)::after { animation: lobo-onda 1.4s ease-out infinite; }
+  .bnp-hoja .bnp-buscando .bnp-lupa:not(#bn#bn) { animation: girar 1s linear infinite; }
+  .bnp-hoja .bnp-li:not(#bn#bn) { animation: vista-entra .26s ease-out both; animation-delay: calc(var(--bnp-i, 0) * 60ms); }
+  .bna-panel .bna-muestra:not(#bn#bn) { animation: vista-entra .26s ease-out both; }
+  .bnp-vivo:not(#bn#bn) { transition: transform var(--mov-rapido) ease-out; }
+  .bnp-vivo:active:not(#bn#bn) { transform: scale(.97); }
+  .bnp-hoja .bnp-fila:not(#bn#bn) { transition: transform var(--mov-rapido) ease-out, background-color var(--mov-breve) ease-out; }
+  .bnp-hoja .bnp-fila:active:not(#bn#bn) { transform: scale(.97); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .bnp-hoja .bnp-fila:hover:not(#bn#bn) { background: var(--fila-hover); }
+}
+
+/* ---------- Traer de Salud (ui/atleta/CardioSalud.jsx) ---------- */
+
+/* (58) el boton, con el corazon de Salud en un circulo coral */
+.bns-caja .bns-traer:not(#bn#bn) { gap: var(--esp-8); }
+.bns-caja .bns-traer-i:not(#bn#bn) { width: var(--ico-28); height: var(--ico-28); display: inline-grid; place-items: center; border-radius: var(--r-pildora); background: var(--alerta-suave); color: var(--alerta); }
+.bns-caja .bns-traer-svg:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); }
+/* (69) tras elegir, el check en verde */
+.bns-caja .bns-hecho .bns-traer-i:not(#bn#bn) { background: var(--ok-suave); color: var(--ok); }
+/* (59) mientras mira en Salud: dos filas que brillan */
+.bns-caja .bns-esqueleto:not(#bn#bn) { display: grid; gap: var(--esp-8); margin-top: var(--esp-8); }
+.bns-caja .bns-hueso:not(#bn#bn) { display: block; height: 56px; border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 90deg, var(--fila-cebra) 25%, color-mix(in srgb, var(--tinta) 8%, transparent) 50%, var(--fila-cebra) 75%); background-size: 200% 100%; }
+/* (60) cada entreno en su tarjeta */
+.bns-caja .bns-lista:not(#bn#bn) { list-style: none; margin: var(--esp-4) 0 0; padding: 0; display: grid; gap: var(--esp-8); }
+.bns-caja .bns-fila:not(#bn#bn) {
+  width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--esp-12); padding: var(--esp-10) var(--esp-12);
+  border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: var(--tinta);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.bns-caja .bns-icono:not(#bn#bn) { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--bns-c, var(--morado)) 16%, transparent); color: var(--bns-c, var(--morado)); }
+.bns-caja .bns-mod:not(#bn#bn) { width: var(--ico-20); height: var(--ico-20); }
+/* el color de cada modalidad, de las categorias de la app */
+.bns-caja .bns-m-carrera:not(#bn#bn) { --bns-c: var(--cat-naranja); }
+.bns-caja .bns-m-andar:not(#bn#bn) { --bns-c: var(--cat-verde); }
+.bns-caja .bns-m-bici:not(#bn#bn) { --bns-c: var(--cat-azul); }
+.bns-caja .bns-m-eliptica:not(#bn#bn) { --bns-c: var(--cat-violeta); }
+.bns-caja .bns-m-remo:not(#bn#bn) { --bns-c: var(--cat-cielo); }
+.bns-caja .bns-m-nadar:not(#bn#bn) { --bns-c: var(--cat-turquesa); }
+.bns-caja .bns-m-cuerda:not(#bn#bn) { --bns-c: var(--cat-rosa); }
+.bns-caja .bns-m-otro:not(#bn#bn) { --bns-c: var(--cat-indigo); }
+.bns-caja .bns-cuerpo:not(#bn#bn) { flex: 1; min-width: 0; display: grid; gap: var(--esp-2); }
+.bns-caja .bns-titulo:not(#bn#bn) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--esp-6); }
+.bns-caja .bns-nombre:not(#bn#bn) { font-weight: 700; }
+.bns-caja .bns-sep:not(#bn#bn) { display: none; }
+/* (61) los minutos, en cifra grande */
+.bns-caja .bns-min:not(#bn#bn) { color: var(--tinta-2); }
+.bns-caja .bns-cifra:not(#bn#bn) { font-size: var(--letra-20); font-weight: 800; color: var(--tinta); font-variant-numeric: tabular-nums; }
+/* (62) los km, en una ficha */
+.bns-caja .bns-km:not(#bn#bn) { padding: 0 var(--esp-8); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--bns-c, var(--morado)) 12%, transparent); color: var(--tinta); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* (63) la app y la hora, con su reloj */
+.bns-caja .bns-fuente:not(#bn#bn) { display: flex; align-items: center; gap: var(--esp-4); color: var(--tinta-3); }
+.bns-caja .bns-fuente-i:not(#bn#bn) { width: var(--ico-12); height: var(--ico-12); flex: none; }
+/* (64) la flecha para elegir */
+.bns-caja .bns-flecha:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); flex: none; color: var(--tinta-3); }
+/* (67) el error y (68) el vacio, en notas con su icono */
+.bns-caja .bns-nota:not(#bn#bn) { display: flex; align-items: flex-start; gap: var(--esp-8); margin: var(--esp-8) 0 0; padding: var(--esp-12); border-radius: var(--r-s); background: var(--fila-cebra); color: var(--tinta-2); }
+.bns-caja .bns-nota-i:not(#bn#bn) { width: var(--ico-18); height: var(--ico-18); flex: none; margin-top: var(--esp-2); }
+.bns-caja .bns-error:not(#bn#bn) { background: var(--alerta-suave); color: var(--tinta); }
+.bns-caja .bns-error .bns-nota-i:not(#bn#bn) { color: var(--alerta); }
+
+
+/* Traer de Salud: el foco (93), las cifras (97), el contraste alto (94), el oscuro (96) y el movimiento (95, 99, 100) */
+.bns-caja .bns-fila:focus-visible:not(#bn#bn) { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+.bns-caja .bns-titulo:not(#bn#bn) { font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .bns-caja .bns-fila:not(#bn#bn) { background: var(--hoja-2); }
+@media (prefers-contrast: more) {
+  .bns-caja .bns-fila:not(#bn#bn) { border-width: var(--filo-fuerte); border-color: var(--tinta-2); }
+}
+@media (forced-colors: active) {
+  .bns-caja .bns-fila:not(#bn#bn) { border: var(--filo-fino) solid CanvasText; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bns-caja .bns-fila:not(#bn#bn) { background: var(--hoja-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bns-caja .bns-li:not(#bn#bn) { animation: vista-entra .26s ease-out both; animation-delay: calc(var(--bns-i, 0) * 60ms); }
+  .bns-caja .bns-hueso:not(#bn#bn) { animation: record-destello 1.2s linear infinite; }
+  .bns-caja .bns-hecho .bns-traer-svg:not(#bn#bn) { animation: check-pop .42s ease-out; }
+  .bns-caja .bns-fila:not(#bn#bn) { transition: transform var(--mov-rapido) ease-out, background-color var(--mov-breve) ease-out; }
+  .bns-caja .bns-fila:active:not(#bn#bn) { transform: scale(.97); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .bns-caja .bns-fila:hover:not(#bn#bn) { background: var(--fila-hover); }
+}
+
+/* ---------- La comida: escaner, etiqueta y Con tus palabras (ui/atleta/Productos.jsx) ---------- */
+
+/* (71) las formas de sumar, en baldosas: escanear a lo ancho y las demas en una fila; (88) en una pantalla muy estrecha, se
+   reparten solas */
+.bnc-acciones:not(#bn#bn) { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--esp-8); }
+.bnc-acciones .bnc-accion:not(#bn#bn) {
+  min-height: 88px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--esp-8);
+  padding: var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-16); background: var(--hoja); color: var(--tinta);
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.bnc-acciones .bnc-accion:disabled:not(#bn#bn) { opacity: var(--op-deshabilitado); cursor: default; }
+/* escanear, la principal: ocupa las dos columnas y va en morado */
+.bnc-acciones .bnc-principal:not(#bn#bn) { grid-column: 1 / -1; min-height: 64px; flex-direction: row; align-items: center; justify-content: flex-start; background: var(--morado); color: var(--sobre-morado); border-color: transparent; box-shadow: var(--sombra-accion); }
+/* (72) cada una con su icono en un circulo */
+.bnc-acciones .bnc-ico:not(#bn#bn), .bnc-form .bnc-ico:not(#bn#bn) { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); }
+.bnc-acciones .bnc-ico-svg:not(#bn#bn) { width: var(--ico-20); height: var(--ico-20); }
+.bnc-acciones .bnc-principal .bnc-ico:not(#bn#bn) { background: color-mix(in srgb, var(--blanco) 22%, transparent); color: var(--sobre-morado); }
+.bnc-acciones .bnc-etiqueta .bnc-ico:not(#bn#bn) { background: color-mix(in srgb, var(--cat-turquesa) 16%, transparent); color: var(--cat-turquesa); }
+.bnc-acciones .bnc-palabras .bnc-ico:not(#bn#bn) { background: color-mix(in srgb, var(--cat-violeta) 16%, transparent); color: var(--cat-violeta); }
+
+/* (87) Volver, en una ficha */
+.bnc-volver:not(#bn#bn) { padding: var(--esp-4) var(--esp-12) var(--esp-4) var(--esp-8); border-radius: var(--r-pildora); background: var(--fila-cebra); }
+/* (74) la pregunta con su icono; (75) el cuadro de la frase, con un filo morado al escribir; (90) un poco mas de aire */
+.bnc-form .bnc-label:not(#bn#bn) { display: flex; align-items: center; gap: var(--esp-8); font-weight: 700; }
+.bnc-form .bnc-ico-peq:not(#bn#bn) { width: var(--ico-28); height: var(--ico-28); }
+.bnc-form .bnc-ico-peq .bnc-ico-svg:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); }
+.bnc-form .bnc-frase:not(#bn#bn) { line-height: 1.5; border-radius: var(--r-14); }
+.bnc-form .bnc-frase:focus-visible:not(#bn#bn) { outline: var(--filo-marca) solid var(--acento-a22); outline-offset: 0; border-color: var(--morado); }
+.bnc-form .bnc-frase:not(#bn#bn)::placeholder { color: var(--tinta-3); }
+/* (76) mientras piensa: tres filas que brillan */
+.bnc-esqueleto:not(#bn#bn) { display: grid; gap: var(--esp-8); }
+.bnc-esqueleto .bnc-hueso:not(#bn#bn) { display: block; height: 60px; border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 90deg, var(--fila-cebra) 25%, color-mix(in srgb, var(--tinta) 8%, transparent) 50%, var(--fila-cebra) 75%); background-size: 200% 100%; }
+.bnc-esqueleto .bnc-hueso-2:not(#bn#bn) { width: 85%; }
+.bnc-esqueleto .bnc-hueso-3:not(#bn#bn) { width: 70%; }
+/* (89) el error con su icono */
+.bnc-error:not(#bn#bn) { display: flex; align-items: flex-start; gap: var(--esp-8); }
+.bnc-error .bnc-error-i:not(#bn#bn) { width: var(--ico-18); height: var(--ico-18); flex: none; margin-top: var(--esp-2); }
+/* (84) el titulo con su destello */
+.bnc-entendido .bnc-titulo:not(#bn#bn) { display: flex; align-items: center; gap: var(--esp-6); }
+.bnc-entendido .bnc-titulo-i:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); color: var(--oro); }
+/* (77) cada alimento en su tarjeta */
+.bnc-entendido .bnc-lista:not(#bn#bn) { display: grid; gap: var(--esp-8); }
+.bnc-entendido .bnc-fila:not(#bn#bn) { align-items: center; flex-wrap: wrap; gap: var(--esp-12); padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); }
+/* (78) lo que no encuentra: borde punteado, mas apagado y con su lupa */
+.bnc-entendido .bnc-sin:not(#bn#bn) { border-style: dashed; background: transparent; }
+.bnc-entendido .bnc-sin .bnc-nombre:not(#bn#bn) { color: var(--tinta-2); }
+.bnc-entendido .bnc-sin-ico:not(#bn#bn) { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--r-s); background: var(--fila-cebra); color: var(--tinta-3); }
+.bnc-entendido .bnc-sin-svg:not(#bn#bn) { width: var(--ico-20); height: var(--ico-20); }
+/* (79) de que esta hecho: proteina, hidratos y grasa, en una barra con sus colores */
+.bnc-entendido .bnc-macros:not(#bn#bn) { display: flex; gap: var(--esp-2); height: 6px; margin-top: var(--esp-4); border-radius: var(--r-pildora); overflow: hidden; max-width: 160px; }
+.bnc-entendido .bnc-seg:not(#bn#bn) { display: block; min-width: 4px; }
+.bnc-entendido .bnc-m-p:not(#bn#bn) { background: var(--macro-proteina); }
+.bnc-entendido .bnc-m-c:not(#bn#bn) { background: var(--macro-carbos); }
+.bnc-entendido .bnc-m-g:not(#bn#bn) { background: var(--macro-grasa); }
+/* (80) los gramos, en su propia linea bajo el alimento: el nombre ya no se aprieta */
+.bnc-entendido .bnc-paso:not(#bn#bn) { flex: 1 0 100%; display: flex; justify-content: flex-end; }
+/* la foto de cada alimento, en un marco redondeado con su filo */
+.bnc-entendido .bnc-fila .bnc-foto:not(#bn#bn) { border-radius: var(--r-s); outline: var(--filo-fino) solid var(--linea); outline-offset: calc(var(--filo-fino) * -1); }
+/* (82) la nota del iPhone, con su movil */
+.bnc-entendido .bnc-nota:not(#bn#bn) { display: flex; align-items: flex-start; gap: var(--esp-8); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-s); background: var(--fila-cebra); }
+.bnc-entendido .bnc-nota-i:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); flex: none; margin-top: var(--esp-2); color: var(--morado); }
+/* (83) sumar, a lo ancho */
+.bnc-entendido .bnc-sumar:not(#bn#bn) { width: 100%; justify-content: center; }
+/* (85) lo leido de la etiqueta, como un ticket: borde punteado y la camara */
+.bnc-leida:not(#bn#bn) { display: flex; align-items: flex-start; gap: var(--esp-8); margin: 0; padding: var(--esp-10) var(--esp-12); border: var(--filo-fino) dashed var(--linea); border-radius: var(--r-s); }
+.bnc-leida .bnc-leida-i:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); flex: none; margin-top: var(--esp-2); color: var(--cat-turquesa); }
+/* (86) si las cuentas no cuadran, una raya ambar a la izquierda */
+.bnc-dudoso:not(#bn#bn) { border-left: var(--filo-marca) solid var(--aviso); }
+
+
+/* La comida: el foco (93), las cifras (97), el contraste alto (94), el oscuro (96) y el movimiento (95, 99, 100) */
+.bnc-acciones .bnc-accion:focus-visible:not(#bn#bn) { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
+:root[data-theme="dark"] .bnc-acciones .bnc-accion:not(.bnc-principal):not(#bn#bn) { background: var(--hoja-2); }
+:root[data-theme="dark"] .bnc-entendido .bnc-fila:not(#bn#bn) { background: var(--hoja-2); }
+@media (prefers-contrast: more) {
+  .bnc-acciones .bnc-accion:not(#bn#bn) { border-width: var(--filo-fuerte); border-color: var(--tinta-2); }
+  .bnc-entendido .bnc-fila:not(#bn#bn) { border-width: var(--filo-fuerte); border-color: var(--tinta-2); }
+}
+@media (forced-colors: active) {
+  .bnc-acciones .bnc-accion:not(#bn#bn) { border: var(--filo-fino) solid CanvasText; }
+  .bnc-entendido .bnc-fila:not(#bn#bn) { border: var(--filo-fino) solid CanvasText; }
+  .bnc-entendido .bnc-macros:not(#bn#bn) { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bnc-acciones .bnc-accion:not(.bnc-principal):not(#bn#bn) { background: var(--hoja-2); }
+  :root:not([data-theme="light"]) .bnc-entendido .bnc-fila:not(#bn#bn) { background: var(--hoja-2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bnc-entendido .bnc-li:not(#bn#bn) { animation: vista-entra .26s ease-out both; animation-delay: calc(var(--bnc-i, 0) * 60ms); }
+  .bnc-esqueleto .bnc-hueso:not(#bn#bn) { animation: record-destello 1.2s linear infinite; }
+  .bnc-form .bnc-pensando:not(#bn#bn) { animation: ap-late 1.2s ease-in-out infinite; }
+  .bnc-acciones .bnc-accion:not(#bn#bn) { transition: transform var(--mov-rapido) ease-out, background-color var(--mov-breve) ease-out; }
+  .bnc-acciones .bnc-accion:not(:disabled):active:not(#bn#bn) { transform: scale(.97); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .bnc-acciones .bnc-accion:not(.bnc-principal):not(:disabled):hover:not(#bn#bn) { background: var(--fila-hover); }
+}
+
+/* ---------- La alarma del descanso (ui/NotificacionesHoja.jsx) ---------- */
+
+/* (91) encendida, el panel se enciende en ambar */
+.bna-panel.bna-on:not(#bn#bn) { outline: var(--filo-fino) solid var(--aviso-borde); outline-offset: calc(var(--filo-fino) * -1); background: linear-gradient(var(--oklab,) 180deg, var(--aviso-suave), var(--hoja) 70%); }
+/* (92) el dibujo de la alarma en la pantalla bloqueada: la campana, la barra y el boton de pararla */
+.bna-panel .bna-muestra:not(#bn#bn) { display: flex; justify-content: center; padding-top: 0; }
+.bna-panel .bna-pantalla:not(#bn#bn) {
+  width: min(100%, 260px); display: flex; align-items: center; gap: var(--esp-12); padding: var(--esp-12) var(--esp-14);
+  border-radius: var(--r-24); background: linear-gradient(var(--oklab,) 160deg, var(--noche-2), var(--noche-0)); color: var(--blanco);
+}
+.bna-panel .bna-campana:not(#bn#bn) { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--r-pildora); background: var(--aviso); color: var(--noche-0); }
+.bna-panel .bna-campana-i:not(#bn#bn) { width: var(--ico-22); height: var(--ico-22); }
+.bna-panel .bna-lineas:not(#bn#bn) { flex: 1; display: grid; gap: var(--esp-6); }
+.bna-panel .bna-l:not(#bn#bn) { display: block; height: 8px; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--blanco) 55%, transparent); }
+.bna-panel .bna-l2:not(#bn#bn) { width: 60%; background: color-mix(in srgb, var(--blanco) 22%, transparent); }
+.bna-panel .bna-parar:not(#bn#bn) { width: 44px; height: 28px; flex: none; border-radius: var(--r-pildora); background: var(--aviso); }
+
+
+/* La alarma: el foco (93), las cifras (97), el contraste alto (94), el oscuro (96) y el movimiento (95, 99, 100) */
+
+@media (forced-colors: active) {
+  .bna-panel .bna-muestra:not(#bn#bn) { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bna-panel .bna-campana-i:not(#bn#bn) { animation: campana-balancea 1.2s ease-in-out; transform-origin: 50% 10%; }
+  .bna-panel .bna-muestra:not(#bn#bn) { animation: vista-entra .26s ease-out both; }
+}
+
+/* (98) todo lo que se toca mide al menos 44 px de alto (las filas, 56 y 60; las baldosas, 64 y 88) */
+/* Las animaciones son las de la app (girar, vista-entra, ilu-traza, lobo-onda, record-destello, check-pop, ap-late y
+   campana-balancea): asi no se anade ninguna a lo comun. */

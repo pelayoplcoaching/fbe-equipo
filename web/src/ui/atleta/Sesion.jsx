@@ -1053,16 +1053,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     <>
     <div class={`contenido sesion-vista ${recienEmpezada ? 'sesion-tras-portada' : ''} ${sesion.completada ? 'sesion-hecha' : ''}`} inert={verEnfoque ? '' : undefined} aria-hidden={verEnfoque ? 'true' : undefined}
       style={{ '--sj-calor': totalPautadas > 0 ? Math.min(1, todas.length / totalPautadas).toFixed(2) : 0 }}>
-      <header class={`cabecera ${tramos.length ? 'con-tramos' : ''}${tramos.length && quedanMin != null ? ' con-queda' : ''}`}>
+      <header class={`cabecera ${tramos.length ? 'con-tramos' : ''}${tramos.length && quedanMin != null ? ' con-queda' : ''}${!sesion.completada && esApp() ? ' bnp-cab' : ''}`}>
         {supera && <AvisoSupera s={supera} />}
-        <button class="btn btn-icono plano" onClick={alCerrar} aria-label="Volver"><Icono n="atras" /></button>
-        <div class="titulo">
-          <h1 tabIndex={-1}>{sesion.nombre}</h1>
+        <button class="btn btn-icono plano bnp-ico" onClick={alCerrar} aria-label="Volver"><Icono n="atras" /></button>
+        {/* (belleza 42, 12/12/2026) en la app de iPhone (con el pulso), la cabecera hace sitio al nombre: bnp-cab, bnp-ico y bnp-titulo */}
+        <div class={`titulo${!sesion.completada && esApp() ? ' bnp-titulo' : ''}`}>
+          <h1 tabIndex={-1} class={!sesion.completada && esApp() ? 'bnp-h1' : undefined}>{sesion.nombre}</h1>
           <div class="sub">{sesion.tipo !== 'fuerza' ? NOMBRE_TIPO_SESION[sesion.tipo] : NOMBRE_INTENCION[sesion.intencion] || 'Sesión'}{sesion.completada ? ', hecha' : ''}</div>
         </div>
-        {ejercicios.length > 0 && !sesion.completada && <button class="btn btn-icono plano" onClick={() => abrirEnfoque()} aria-label="Modo enfoque"><Icono n="enfoque" /></button>}
+        {ejercicios.length > 0 && !sesion.completada && <button class="btn btn-icono plano bnp-ico" onClick={() => abrirEnfoque()} aria-label="Modo enfoque"><Icono n="enfoque" /></button>}
         {!ejercicios.length && <button class="btn btn-icono plano" onClick={() => setIntervalos({ inicial: delCoach })} aria-label="Temporizador de intervalos"><Icono n="intervalos" /></button>}
-        <button class="btn btn-icono plano" onClick={() => setCalculadora(true)} aria-label="Calculadora"><Icono n="calculadora" /></button>
+        <button class="btn btn-icono plano bnp-ico" onClick={() => setCalculadora(true)} aria-label="Calculadora"><Icono n="calculadora" /></button>
         {/* (mejoras nativas) el pulso de la banda de pecho, en la app de iPhone */}
         {!sesion.completada && esApp() && <PulsoSesion />}
         {ejercicios.length > 0 && <Cronometro inicio={sesion.completada ? null : inicio} minutos={sesion.completada ? sesion.duracion_min : null} hechas={todas.length} total={totalPautadas} queda={tramos.length ? null : quedanMin}

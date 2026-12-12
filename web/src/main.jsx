@@ -80,6 +80,8 @@ import './comunidad-medida.css';
 import './protocolos.css';
 // (5/12/2026) la belleza por capítulos del libro: antes de la capa de color, con sus reglas en el trozo de cada pantalla
 import './capitulos.css';
+// (belleza nativa, 12/12/2026) lo nuevo de la app de iPhone en la web: el pulso, Traer de Salud, la comida y la alarma
+import './nativa-belleza.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

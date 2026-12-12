@@ -350,8 +350,15 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
             {!coach && alarma?.puede && quiere('descanso') && (
               <section class="pila-s">
                 <h3 class="sub-seccion h-con-ilu"><Imagen id="descanso-concentracion" clase="ico-ilu" tamanos="44px" />Descanso</h3>
-                <div class="panel"><ul class="lista">
+                {/* (belleza 91-92, 12/12/2026) encendida, el panel se enciende en ámbar y sale un dibujo de la alarma en la pantalla
+                    bloqueada (sin textos: la campana, la barra del descanso y el botón de pararla) */}
+                <div class={`panel bna-panel${alarma.encendida ? ' bna-on' : ''}`}><ul class="lista">
                   <Interruptor id="nt-alarma" texto="El final del descanso, como una alarma" ayuda="Suena aunque tengas el iPhone en silencio. La paras desde la pantalla." valor={alarma.encendida} alCambiar={cambiarAlarma} />
+                  {alarma.encendida && (
+                    <li class="panel-pad bna-muestra" aria-hidden="true">
+                      <span class="bna-pantalla"><span class="bna-campana"><Icono n="campana" class="bna-campana-i" /></span><span class="bna-lineas"><i class="bna-l" /><i class="bna-l bna-l2" /></span><span class="bna-parar" /></span>
+                    </li>
+                  )}
                 </ul></div>
               </section>
             )}

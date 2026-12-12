@@ -2,6 +2,7 @@
 // guardó en Salud otra app (el Apple Watch, Garmin, Strava…) y, al elegir uno, su modalidad, sus minutos y sus kilómetros
 // pasan a lo de la sesión. Nada de pulso ni calorías. Pide a Salud permiso para leer los entrenos la primera vez.
 // La lógica, en logica/cardio-salud.js. Encendido desde la política 2026-12.55 (CARDIO_DE_SALUD).
+// (Belleza 58-70, 12/12/2026: solo diseño, sin textos nuevos; estilos en nativa-belleza.css, clases bns-)
 import { useState } from 'preact/hooks';
 import { Icono } from '../comunes.jsx';
 import { pluginNativo } from '../nativo.js';
@@ -9,15 +10,37 @@ import { entrenosParaCardio } from '../../logica/cardio-salud.js';
 import { NOMBRE_MODALIDAD } from '../../logica/cardio.js';
 import { num } from '../../logica/calculos.js';
 
+// (60) el dibujo de cada modalidad, a trazo como los iconos de la app
+const TRAZO = {
+  carrera: 'M4 15h5M2 11h6M13.5 5.5a1.5 1.5 0 1 0 0-.1M11 20l2-5-3-2 3-4 3 3h3M13 15l3 2-1 3',
+  andar: 'M8.5 3.5c1.6 0 2.5 1.6 2.5 3.6S10 11 8.5 11 6 9.1 6 7.1s.9-3.6 2.5-3.6zM15.5 10c1.6 0 2.5 1.6 2.5 3.6s-1 3.9-2.5 3.9-2.5-1.9-2.5-3.9.9-3.6 2.5-3.6zM7 14h3M14 20.5h3',
+  bici: 'M5.5 17.5a3.5 3.5 0 1 0 0-.01M18.5 17.5a3.5 3.5 0 1 0 0-.01M5.5 17.5L9 10h6l3.5 7.5M12 17.5L9 10M15 10l-1-3h-2.5',
+  eliptica: 'M12 4c4.4 0 8 3.6 8 8s-3.6 8-8 8-8-3.6-8-8M4 12l-1.5-2.5M4 12l2.5-1.5M16 9l-4 3 3 4',
+  remo: 'M4 20L18 6M15.5 4.5l4 4M2 17c2 0 2 1 4 1s2-1 4-1 2 1 4 1 2-1 4-1 2 1 4 1',
+  nadar: 'M2 16c2 0 2 1.5 4 1.5S8 16 10 16s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5M2 20c2 0 2 1.5 4 1.5S8 20 10 20s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5M17 8.5a1.5 1.5 0 1 0 0-.1M6 12l4-4 3 2 3-2',
+  cuerda: 'M6 4v5M18 4v5M6 9c0 7 2.5 11 6 11s6-4 6-11',
+  otro: 'M13 2L4 14h7l-1 8 9-12h-7z',
+};
+const Modalidad = ({ m }) => (
+  <svg class="bns-mod" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TRAZO[m] || TRAZO.otro} /></svg>
+);
+// (58) el botón lleva un corazón con su flecha (traer de Salud)
+const DeSalud = ({ clase = 'bns-traer-svg' }) => (
+  <svg class={clase} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 20s-7-4.3-8.9-8.5C1.8 8.6 3.6 5 7 5c1.9 0 3.3 1 4 2.3C11.7 6 13.1 5 15 5c3.4 0 5.2 3.6 3.9 6.5" /><path d="M18 14v6M15.5 17.5L18 20l2.5-2.5" />
+  </svg>
+);
+
 export function TraerDeSalud({ fecha, alElegir }) {
   const [lista, setLista] = useState(null);
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
+  const [elegido, setElegido] = useState(false);
   const H = pluginNativo('Health');
   if (!H?.queryWorkouts) return null;
 
   const traer = async () => {
-    setCargando(true); setError(null);
+    setCargando(true); setError(null); setElegido(false);
     try {
       await H.requestAuthorization({ read: ['workouts'], write: [] });
       const ini = new Date(`${fecha}T00:00:00`);
@@ -32,20 +55,41 @@ export function TraerDeSalud({ fecha, alElegir }) {
 
   return (
     <div class="pila-xs" style="margin-top:var(--esp-8)">
-      {!lista && <button type="button" class="btn btn-peq plano" onClick={traer} disabled={cargando}><Icono n="descargar" /> {cargando ? 'Mirando en Salud…' : 'Traer de Salud'}</button>}
-      {error && <p class="peq secundario" role="status">{error}</p>}
-      {lista && (lista.length ? (
-        <ul class="lista">
-          {lista.map((e) => (
-            <li key={e.id}>
-              <button type="button" class="btn plano" style="width:100%;flex-direction:column;align-items:flex-start;gap:var(--esp-4)" onClick={() => { alElegir(e); setLista(null); }}>
-                <span>{NOMBRE_MODALIDAD[e.modalidad]} · {e.minutos} min{e.km ? ` · ${num(e.km)} km` : ''}</span>
-                <span class="mini terciario">{[e.fuente, e.hora].filter(Boolean).join(', ')}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : <p class="peq secundario" role="status">No hay entrenos de cardio de ese día en Salud.</p>)}
+      <div class="bns-caja">
+        {!lista && (
+          <button type="button" class={`btn btn-peq plano bns-traer${elegido ? ' bns-hecho' : ''}`} onClick={traer} disabled={cargando}>
+            {/* (69) tras elegir uno, el corazón se vuelve un check un momento */}
+            <span class="bns-traer-i">{elegido ? <Icono n="hecho" class="bns-traer-svg" /> : <DeSalud />}</span> {cargando ? 'Mirando en Salud…' : 'Traer de Salud'}
+          </button>
+        )}
+        {/* (59) mientras mira, dos filas que brillan en lugar de la lista */}
+        {cargando && <div class="bns-esqueleto" aria-hidden="true"><span class="bns-hueso" /><span class="bns-hueso" /></div>}
+        {/* (67) el error, en una nota con su icono */}
+        {error && <p class="peq bns-nota bns-error" role="status"><Icono n="alerta" class="bns-nota-i" /><span>{error}</span></p>}
+        {lista && (lista.length ? (
+          <ul class="bns-lista">
+            {lista.map((e, i) => (
+              <li key={e.id} class="bns-li" style={{ '--bns-i': i }}>
+                {/* (60) cada entreno en su tarjeta con el dibujo de su modalidad en un círculo de su color; (61) los minutos,
+                    en cifra grande; (62) los km en una ficha; (63) la app y la hora con su reloj; (64) una flecha para elegir */}
+                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { alElegir(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200); }}>
+                  <span class="bns-icono"><Modalidad m={e.modalidad} /></span>
+                  <span class="bns-cuerpo">
+                    <span class="bns-titulo">
+                      <span class="bns-nombre">{NOMBRE_MODALIDAD[e.modalidad]}</span>
+                      <span class="bns-sep" aria-hidden="true"> · </span>
+                      <span class="bns-min"><b class="bns-cifra">{e.minutos}</b> min</span>
+                      {e.km ? <><span class="bns-sep" aria-hidden="true"> · </span><span class="bns-km">{num(e.km)} km</span></> : null}
+                    </span>
+                    <span class="mini bns-fuente"><Icono n="reloj" class="bns-fuente-i" /><span>{[e.fuente, e.hora].filter(Boolean).join(', ')}</span></span>
+                  </span>
+                  <Icono n="derecha" class="bns-flecha" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="peq bns-nota bns-vacio" role="status"><DeSalud clase="bns-nota-i" /><span>No hay entrenos de cardio de ese día en Salud.</span></p>)}
+      </div>
     </div>
   );
 }
