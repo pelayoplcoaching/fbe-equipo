@@ -28,7 +28,13 @@ await device.installApk(apk);
 for (const p of ['POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO']) await device.shell(`pm grant ${PKG} android.permission.${p}`).catch(() => {});
 await device.shell(`am start -W -n ${PKG}/.MainActivity`);
 await espera(4000);
-const foto = async (n) => { await espera(700); writeFileSync(`${salida}/${n}.png`, await device.screenshot()); paso(`captura ${n}`); };
+// (antes de cada captura, fuera las ventanas de «no responde» del propio Android, que salen con el emulador muy cargado)
+const foto = async (n) => {
+  await device.shell('am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS').catch(() => {});
+  await espera(700);
+  writeFileSync(`${salida}/${n}.png`, await device.screenshot());
+  paso(`captura ${n}`);
+};
 await foto('01-arranque');
 
 // La página de dentro de la app. Al navegar (entrar en la demo), Android puede dar otra: se vuelve a enganchar.
