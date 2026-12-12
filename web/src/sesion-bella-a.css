@@ -18,7 +18,7 @@
 /* (894) Y el video ya visto lo dice en verde */
 .sbella .video-sesion.hecho .video-sesion-cab > svg:not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--ok-suave); color: var(--ok); }
 /* (897) Al pulsar la tarjeta de los intervalos, su "Abrir" tambien se hunde */
-.sbella .tarjeta-intervalos:active .btn:not(#s#s#s#s#s#s#s#s#s#s) { transform: scale(.95); }
+.sbella .tarjeta-intervalos:active .btn:not(#s#s#s#s#s#s#s#s#s#s) { scale: .95; }
 /* (899) "Donde entrenas hoy": el sitio elegido lleva su icono en el color de la casa */
 .sbella .donde-entrenas .segmentos button[aria-pressed="true"] svg:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--morado); }
 /* (900) Su dibujo, con un filo fino: en oscuro no se funde con la tarjeta */
@@ -45,7 +45,7 @@
 /* (911) La pista para progresar lleva su rayo en un disco, como la sugerencia de debajo: son la misma familia */
 .sbella [class~="pista-progresar"] > svg:not(#s#s#s#s#s#s#s#s#s#s) { box-sizing: content-box; flex: none; padding: var(--esp-4); margin: calc(var(--esp-4) * -1); border-radius: 50%; background-color: var(--acento-a12); color: var(--morado); }
 /* (912) El visto de cada serie se hunde bajo el dedo: es el boton que mas se toca de toda la app */
-.sbella .serie .hecho-btn:not([data-sj-vacia]):not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.9); }
+.sbella .serie .hecho-btn:not([data-sj-vacia]):not(#s#s#s#s#s#s#s#s#s#s):active { scale: .9; }
 /* (914) El boton del RPE tambien responde: se tine */
 .sbella .serie .rpe-boton:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a16); }
 /* (915) Y las casillas de kilos y repeticiones, al tocarlas */
@@ -64,21 +64,21 @@
 /* (922) Los botones de la cabecera del teclado (ayuda, teclado del movil, cerrar) no respondian: se tinen */
 .sbella .teclado-serie .teclado-icono:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a16); }
 /* (924) La tecla de "Siguiente" / "Hecha", con cifras y letras a su altura al pulsar: se hunde entera */
-.sbella .teclado-serie .tecla-siguiente:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.98); }
+.sbella .teclado-serie .tecla-siguiente:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .98; }
 /* (926) El titulo del teclado (Kilos, Repeticiones, RPE), en cifras del mismo ancho */
 .sbella .teclado-serie .teclado-cab:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ La hoja "Mas" del ejercicio */
 /* (928) Al pulsar una fila, su flecha se adelanta: dice que entra */
-.sbella .accion-fila:active > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transform: translateX(var(--esp-4)); }
+.sbella .accion-fila:active > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { translate: var(--esp-4) 0; }
 /* (930) Y su icono de color se encoge un punto */
-.sbella .accion-fila:active > :first-child:not(#s#s#s#s#s#s#s#s#s#s) { transform: scale(.94); }
+.sbella .accion-fila:active > :first-child:not(#s#s#s#s#s#s#s#s#s#s) { scale: .94; }
 
 /* ------------------------------------------------------------------ Lo que flota: el descanso y "A lo que toca" */
 /* (932) La pastilla del descanso se hunde al tocarla (abre el reloj grande) */
-.sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.97); }
+.sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .97; }
 /* (934) "A lo que toca" tambien responde */
-.sbella .sj-toca:not(#s#s#s#s#s#s#s#s#s#s):active { transform: translateX(-50%) scale(.97); }
+.sbella .sj-toca:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .97; }
 
 /* (935) Con un titulo largo ("RPE . Back-off, serie 2 . objetivo RIR 2") el teclado se salia por la derecha y cortaba
    "Sin RPE" y el boton de cerrar (fallo que ya estaba): ahora cabe siempre */
@@ -90,34 +90,34 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* (886) El reloj de la sesion responde al dedo */
-  .sbella .sj-crono:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
-  .sbella .sj-crono:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.96); }
+  .sbella .sj-crono:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
+  .sbella .sj-crono:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .96; }
   /* (888) El tramo que tocas engorda; (889) y vuelve suave */
-  .sbella .tramos .tramo-barra:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
-  .sbella .tramos a:active .tramo-barra:not(#s#s#s#s#s#s#s#s#s#s) { transform: scaleY(1.8); }
+  .sbella .tramos .tramo-barra:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
+  .sbella .tramos a:active .tramo-barra:not(#s#s#s#s#s#s#s#s#s#s) { scale: 1 1.8; }
   /* (891b) el tinte de la tarjeta del video llega suave */
   .sbella .video-sesion:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   .sbella .video-sesion-cab > svg:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, color var(--mov-breve) linear; }
   /* (896) La tarjeta de los intervalos se hundia de golpe: ahora, con su compas */
-  .sbella .tarjeta-intervalos:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa), filter var(--mov-breve) linear; }
-  .sbella .tarjeta-intervalos .btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella .tarjeta-intervalos:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa), scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa), filter var(--mov-breve) linear; }
+  .sbella .tarjeta-intervalos .btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (898) Los sitios de "Donde entrenas" cambian de color suave */
   .sbella .donde-entrenas .segmentos button:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-breve) linear; }
   /* (908) El filo de la tarjeta que toca llega suave al pasar de un ejercicio a otro */
   .sbella .sesion-vista .ejercicio:not(#s#s#s#s#s#s#s#s#s#s) { transition: box-shadow var(--mov-breve) linear; }
   /* (913) El visto cambia de color con su compas, no de golpe */
-  .sbella .serie .hecho-btn:not([data-sj-vacia]):not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa), background-color var(--mov-breve) linear, border-color var(--mov-breve) linear, color var(--mov-breve) linear; }
+  .sbella .serie .hecho-btn:not([data-sj-vacia]):not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa), background-color var(--mov-breve) linear, border-color var(--mov-breve) linear, color var(--mov-breve) linear; }
   /* (916) La fila hecha se tine de verde poco a poco */
   .sbella .sesion-vista .serie:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (923) y los botones del teclado, con su compas */
-  .sbella .teclado-serie .teclado-icono:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-instante) linear, transform var(--mov-instante) var(--curva-casa); }
-  .sbella .teclado-serie .teclado-icono:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.94); }
+  .sbella .teclado-serie .teclado-icono:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-instante) linear, scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
+  .sbella .teclado-serie .teclado-icono:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .94; }
   /* (925) Las teclas sueltan suave: el color vuelve con su compas */
-  .sbella .teclado-serie .tecla:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, transform var(--mov-instante) var(--curva-casa); }
+  .sbella .teclado-serie .tecla:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (927) Las filas de la hoja "Mas" se tinen suave */
   .sbella .accion-fila:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (929) y la flecha y (931) el icono se mueven con su compas */
-  .sbella .accion-fila > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s), .sbella .accion-fila > :first-child:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella .accion-fila > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s), .sbella .accion-fila > :first-child:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (933) y la pastilla del descanso, con su compas */
-  .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
 }

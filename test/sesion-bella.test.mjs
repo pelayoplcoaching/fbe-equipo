@@ -61,6 +61,12 @@ check(fuera.length === 0, `ninguna transición ni animación fuera de prefers-re
 check(todas.every(([, c]) => !/animation\s*:[^;]*infinite/.test(c)), 'nada se mueve sin parar');
 // Lo que ya tenía su transición o su animación a propósito no se pisa
 check(/\.serie \.hecho-btn:not\(\[data-sj-vacia\]\)/.test(a) && !/\.hecho-btn:not\(#s/.test(a), 'el visto que se vacía al mantenerlo pulsado (513) conserva su transición');
+// Lo que se hunde al pulsar usa «scale» y «translate», que se suman a lo que ya tenga cada pieza: con «transform» se
+// pisaba su colocación (la pastilla del descanso, centrada con translateX(-50%), saltaba media pastilla a la derecha al
+// pulsarla; lo cazó la prueba de punta a punta)
+const conTransform = todas.filter(([s, cu]) => /(?:^|;)\s*transform\s*:/.test(cu));
+check(conTransform.length === 0, `ningún «transform» (pisaría la colocación de cada pieza)${conTransform.length ? `: ${conTransform.slice(0, 3).map((r) => r[0]).join(' | ')}` : ''}`);
+check(/\[class~="pildora-descanso"\]:not\(#s[^{]*:active \{ scale: \.97; \}/.test(a), 'la pastilla del descanso se hunde sin moverse de su sitio');
 check(!/\.celda[^{]*\{[^}]*transition/.test(a) && !/\.rpe-boton[^{]*\{[^}]*transition/.test(a), 'las casillas y el RPE conservan la suya');
 
 console.log('\nLos fallos que ya estaban');

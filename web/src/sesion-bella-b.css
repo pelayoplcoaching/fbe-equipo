@@ -18,7 +18,7 @@
 /* (945) Las fichas de la portada (minutos, ejercicios, musculos), en cifras del mismo ancho */
 .sbella .portada-sesion .portada-meta:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 /* (946) "Empezar": al pulsarlo, su triangulo se adelanta */
-.sbella .portada-empezar .btn:active svg:not(#s#s#s#s#s#s#s#s#s#s) { transform: translateX(var(--esp-4)); }
+.sbella .portada-empezar .btn:active svg:not(#s#s#s#s#s#s#s#s#s#s) { translate: var(--esp-4) 0; }
 /* (948) El titulo de la sesion en la portada, sin quedarse con una palabra suelta en el segundo renglon */
 .sbella .portada-sesion h1:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: balance; }
 /* (949) La frase de tu coach en la portada, con sus renglones repartidos */
@@ -28,7 +28,7 @@
 /* (950) Menos y mas tiempo: cada boton se enciende al pulsarlo (no respondian) */
 .sbella .temporizador .ajustes button:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a45); }
 /* (952) "Saltar" se hunde bajo el dedo */
-.sbella .temporizador .saltar:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.98); opacity: .85; }
+.sbella .temporizador .saltar:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .98; opacity: .85; }
 /* (954) Respira, Jugar y Aprender tambien responden */
 .sbella .temporizador [class~="respira-boton"]:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a45); }
 /* (956) "Ahora toca" se enciende al pulsarlo: lleva a la serie */
@@ -54,11 +54,11 @@
 /* (967) "Despues: ...", con los renglones repartidos */
 .sbella [class~="ct-raiz"] [class~="ct-pie"]:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: balance; }
 /* (968) Sus botones responden al dedo (no respondian): menos y mas 15 s */
-.sbella [class~="ct-raiz"] [class~="ct-acc"] button:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.96); }
+.sbella [class~="ct-raiz"] [class~="ct-acc"] button:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .96; }
 /* (970) "+15 s" y "-15 s", en cifras del mismo ancho */
 .sbella [class~="ct-raiz"] [class~="ct-acc"] button:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 /* (971) Cerrar el reloj grande: su boton responde */
-.sbella [class~="ct-raiz"] [class~="ct-cerrar"]:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.92); }
+.sbella [class~="ct-raiz"] [class~="ct-cerrar"]:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .92; }
 /* (973) La barra del descanso, con su resplandor */
 .sbella [class~="ct-raiz"][class~="ct-cuenta"] [class~="ct-barra"]:not(#s#s#s#s#s#s#s#s#s#s) { overflow: visible; }
 .sbella [class~="ct-raiz"][class~="ct-cuenta"] [class~="ct-barra"] span:not(#s#s#s#s#s#s#s#s#s#s) { filter: drop-shadow(0 0 var(--esp-6) currentColor); }
@@ -79,7 +79,7 @@
 /* (982) La cifra grande de kilos y repeticiones, con el cursor en el color de la casa */
 .sbella .enfoque .paso-grande > input:not(#s#s#s#s#s#s#s#s#s#s) { caret-color: var(--morado); }
 /* (983) Los botones del RPE del modo enfoque responden */
-.sbella .enfoque .rpe-fila button:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.94); }
+.sbella .enfoque .rpe-fila button:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .94; }
 /* (986) La nota de la serie, con los renglones repartidos */
 .sbella .enfoque .enfoque-serie-n:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: pretty; }
 
@@ -103,7 +103,7 @@
 /* (994) En "Cambiar ejercicio", la opcion elegida responde al dedo */
 .sbella .hoja-dialogo .opcion-con-video > button:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a12); }
 /* (996) La foto de la ficha del ejercicio se hunde un punto al tocarla: se abre */
-.sbella .hoja-dialogo .ficha-ej-foto-btn:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.985); }
+.sbella .hoja-dialogo .ficha-ej-foto-btn:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .985; }
 /* (998) El indice de la tecnica (Como, Errores, Nivel...): cada ficha responde */
 .sbella .hoja-dialogo [class~="fb4-indice"] .chip:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a16); }
 
@@ -115,7 +115,7 @@
 /* (1003) La miniatura de "Compartir la sesion", con su filo */
 .sbella .resumen-sesion .resumen-mini:not(#s#s#s#s#s#s#s#s#s#s) { outline: var(--filo-fino) solid var(--acento-a22); outline-offset: calc(var(--filo-fino) * -1); }
 /* (1004) La leyenda del mapa de musculos, en cifras del mismo ancho */
-.sbella .resumen-sesion .leyenda-mapa:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
+.sbella .resumen-sesion [class~="leyenda-mapa"]:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ Los intervalos, el tempo, el cardio y la superserie */
 /* (1011) En los intervalos, menos y mas median 38 px: ahora, los 44 de un dedo */
@@ -129,9 +129,9 @@
 /* (1015) El titulo del tempo (3-0-1), en cifras del mismo ancho */
 .sbella .hoja-dialogo .hoja-cab h2:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 /* (1016) En el cardio, la ficha de la zona en dos renglones deja de ser una pastilla deformada: esquinas de tarjeta y renglones repartidos */
-.sbella .tarjeta-cardio .zona-chip:not(#s#s#s#s#s#s#s#s#s#s) { border-radius: var(--r-14); text-wrap: balance; }
+.sbella [class~="tarjeta-cardio"] [class~="zona-chip"]:not(#s#s#s#s#s#s#s#s#s#s) { border-radius: var(--r-14); text-wrap: balance; }
 /* (1017) "Como llegas hoy" antes de correr: cada respuesta se hunde bajo el dedo */
-.sbella .tarjeta-cardio .semaforo-btn:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.96); }
+.sbella [class~="tarjeta-cardio"] [class~="semaforo-btn"]:not(#s#s#s#s#s#s#s#s#s#s):active { scale: .96; }
 /* (1019) "Fija / Por tramos" de la cadencia cambia de color suave */
 /* (1020) La ficha de la tecnica de un ejercicio ("Superserie") se tine al tocarla */
 .sbella .ejercicio-cuerpo .tec-chip:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a22); }
@@ -156,11 +156,11 @@
   /* (941) el tinte de cada paso del calentamiento llega suave */
   .sbella .calent-paso:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (947) y el triangulo de "Empezar" vuelve con su compas */
-  .sbella .portada-empezar .btn svg:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella .portada-empezar .btn svg:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (951) los botones del descanso sueltan suave */
   .sbella .temporizador .ajustes button:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (953) */
-  .sbella .temporizador .saltar:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa), opacity var(--mov-instante) linear; }
+  .sbella .temporizador .saltar:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa), opacity var(--mov-instante) linear; }
   /* (955) */
   .sbella .temporizador [class~="respira-boton"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (957) */
@@ -168,21 +168,21 @@
   /* (959) */
   .sbella .temporizador [class~="ct-abrir"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (969) los botones del reloj grande, con su compas */
-  .sbella [class~="ct-raiz"] [class~="ct-acc"] button:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella [class~="ct-raiz"] [class~="ct-acc"] button:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (972) */
-  .sbella [class~="ct-raiz"] [class~="ct-cerrar"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella [class~="ct-raiz"] [class~="ct-cerrar"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (981) los botones grandes del enfoque, suaves */
   .sbella .enfoque .paso-grande > button:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (984) */
-  .sbella .enfoque .rpe-fila button:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella .enfoque .rpe-fila button:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (995) */
   .sbella .hoja-dialogo .opcion-con-video > button:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (997) */
-  .sbella .hoja-dialogo .ficha-ej-foto-btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella .hoja-dialogo .ficha-ej-foto-btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (1018) y vuelve con su compas */
-  .sbella .tarjeta-cardio .semaforo-btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella [class~="tarjeta-cardio"] [class~="semaforo-btn"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (1019) */
-  .sbella .tarjeta-cardio .segmentos-peq button:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-breve) linear; }
+  .sbella [class~="tarjeta-cardio"] .segmentos-peq button:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-breve) linear; }
   /* (999) */
   .sbella .hoja-dialogo [class~="fb4-indice"] .chip:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
 }

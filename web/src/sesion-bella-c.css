@@ -107,7 +107,7 @@
 /* (1063) El aro de la pastilla un punto mas grueso: se lee desde lejos */
 .sbella [class~="pildora-descanso"] .arco:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"] .carril:not(#s#s#s#s#s#s#s#s#s#s) { stroke-width: 3.5; }
 /* (1064) La flecha de volver se adelanta al pulsar */
-.sbella [class~="pildora-descanso"]:active > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transform: translateY(calc(var(--esp-2) * -1)); }
+.sbella [class~="pildora-descanso"]:active > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { translate: 0 calc(var(--esp-2) * -1); }
 /* (1065) Con el teclado, el anillo de la casa */
 .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s):focus-visible { outline: var(--filo-marca) solid var(--acento-300); outline-offset: var(--esp-2); }
 /* (1066) "+0:55" (lo que te pasas del descanso): su reloj, en ambar suave */
@@ -125,13 +125,13 @@
 /* (1071) y el rotulo, en ambar */
 .sbella [class~="ct-raiz"][data-sd-pausa] [class~="ct-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--ambar-300); opacity: 1; }
 /* (1072) "Te toca": el nombre del ejercicio, con los renglones repartidos */
-.sbella [class~="ct-raiz"].ct-toca [class~="ct-nombre"]:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: balance; }
+.sbella [class~="ct-raiz"][class~="ct-toca"] [class~="ct-nombre"]:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: balance; }
 /* (1073) y los kilos y repeticiones, con su resplandor */
-.sbella [class~="ct-raiz"].ct-toca [class~="ct-carga"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-40) var(--acento-a55); }
+.sbella [class~="ct-raiz"][class~="ct-toca"] [class~="ct-carga"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-40) var(--acento-a55); }
 /* (1074) y la serie y el esfuerzo de debajo, en cifras del mismo ancho */
-.sbella [class~="ct-raiz"].ct-toca [class~="ct-pie"]:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
+.sbella [class~="ct-raiz"][class~="ct-toca"] [class~="ct-pie"]:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 /* (1075) "!Vamos!" a pantalla completa, con su resplandor */
-.sbella [class~="ct-raiz"].ct-fin [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-48) var(--acento-a55); }
+.sbella [class~="ct-raiz"][class~="ct-fin"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-48) var(--acento-a55); }
 /* (1076) Mas 15 s, con un tinte de la casa; menos 15 s, neutro */
 .sbella [class~="ct-raiz"] [class~="ct-acc"] button:nth-child(2):not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--acento-a45); }
 /* (1077) Cerrar el reloj grande, con su filo: se encuentra en la esquina */
@@ -150,7 +150,7 @@
 @media (prefers-contrast: more) {
   .sbella .sesion-vista .temporizador:not(#s#s#s#s#s#s#s#s#s#s) { background-image: none; }
   .sbella .temporizador [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s), .sbella .temporizador[data-sd-diez] [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
-  .sbella [class~="ct-raiz"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="ct-raiz"].ct-toca [class~="ct-carga"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
+  .sbella [class~="ct-raiz"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="ct-raiz"][class~="ct-toca"] [class~="ct-carga"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
 }
 /* (1082) Con colores forzados (Windows), los colores del sistema */
 @media (forced-colors: active) {
@@ -171,11 +171,11 @@
   /* (1087) "Respira" se llena suave */
   .sbella .temporizador [class~="respira-boton"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, border-color var(--mov-breve) linear, color var(--mov-breve) linear; }
   /* (1088) La pastilla cambia de color suave al pasar a "Te toca" */
-  .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa), background-color var(--mov-medio) linear, border-color var(--mov-medio) linear, color var(--mov-medio) linear, filter var(--mov-breve) linear; }
+  .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa), background-color var(--mov-medio) linear, border-color var(--mov-medio) linear, color var(--mov-medio) linear, filter var(--mov-breve) linear; }
   /* (1089) y su arco, a oro */
   .sbella [class~="pildora-descanso"] .arco:not(#s#s#s#s#s#s#s#s#s#s) { transition: stroke var(--mov-pausado) linear, stroke-dashoffset var(--mov-breve) linear; }
   /* (1090) y su flecha */
-  .sbella [class~="pildora-descanso"] > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  .sbella [class~="pildora-descanso"] > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (1091) A pantalla completa, la cuenta pasa a oro poco a poco */
   .sbella [class~="ct-raiz"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-pausado) linear, text-shadow var(--mov-pausado) linear, opacity var(--mov-breve) linear; }
   /* (1092) y la barra */
