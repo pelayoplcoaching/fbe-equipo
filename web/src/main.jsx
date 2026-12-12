@@ -180,7 +180,10 @@ async function arrancar() {
 
   // (v0.65) en localhost solo si se pide (localStorage «fbe-sw-local» = 1): para probar «abrir sin cobertura» con la app empaquetada
   const swLocal = location.hostname === 'localhost' && (() => { try { return localStorage.getItem('fbe-sw-local') === '1'; } catch { return false; } })();
-  if (!__DEMO__ && 'serviceWorker' in navigator && (location.protocol === 'https:' || swLocal)) {
+  // (Android, rama app-android) dentro de la app no hace falta: la web ya va dentro y la pone al día la tienda. En Android la
+  // app se sirve desde https://localhost y, sin esto, se apuntaría (y guardaría una copia vieja de la web tras actualizar)
+  const enLaApp = (() => { try { return !!globalThis.Capacitor?.isNativePlatform?.(); } catch { return false; } })();
+  if (!__DEMO__ && !enLaApp && 'serviceWorker' in navigator && (location.protocol === 'https:' || swLocal)) {
     // Versiones nuevas (v0.19): la nueva se instala en segundo plano y espera. Al abrir la app de cero ya se carga
     // la última (la página va primero a la red), así que la que espera se activa sin más. Con la app abierta (lo
     // normal en el móvil: días sin cerrarla), se comprueba al volver a ella y cada media hora, y se ofrece
