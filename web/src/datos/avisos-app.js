@@ -9,13 +9,35 @@
 //     puede cambiar el token). Sin la 112 o sin APNs, siguen los avisos del propio móvil.
 //   · Al tocar un aviso del servidor, la app abre su pantalla (la misma regla que en la web, main.jsx); si llega con la app
 //     delante, la app se pone al día («fbe-notificacion»).
-import { pluginNativo, ponerPermisoAvisos, permisoAvisos } from '../ui/nativo.js';
+// (Android, rama app-android) En Android, lo mismo con FCM, el servicio de Google: el token va con «fcm:» (migración 131:
+// registrar_android_push) y, antes de pedirlo, la app crea los canales de avisos (los grupos de la hoja de Notificaciones),
+// que cada uno puede silenciar en los Ajustes del móvil.
+import { pluginNativo, ponerPermisoAvisos, permisoAvisos, esAppAndroid } from '../ui/nativo.js';
+import { GRUPOS_ATLETA, GRUPOS_COACH } from '../logica/avisos-grupos.js';
 
 const ID_DESCANSO = 4101;   // uno solo: el de un descanso nuevo sustituye al anterior
 const CLAVE_LOCAL = 'fbe-push-v1';   // la misma marca que en la web ({ uid, endpoint }): de quién son los avisos de este móvil
 const avisos = () => pluginNativo('LocalNotifications');
 const remotos = () => pluginNativo('PushNotifications');
-const tokenDe = (m) => (typeof m?.endpoint === 'string' && m.endpoint.startsWith('apns:') ? m.endpoint.slice(5) : null);
+// El prefijo de los avisos del servidor en este móvil: «apns:» en el iPhone y «fcm:» en Android
+const prefijo = () => (esAppAndroid() ? 'fcm:' : 'apns:');
+const tokenDe = (m) => (typeof m?.endpoint === 'string' && m.endpoint.startsWith(prefijo()) ? m.endpoint.slice(prefijo().length) : null);
+// Lo que vale como token: el de Apple, en hexadecimal; el de Google, letras, cifras, «_», «-» y «:»
+export const tokenValido = (v, android = esAppAndroid()) => (typeof v !== 'string' ? null
+  : android ? (/^[A-Za-z0-9_:-]{32,1000}$/.test(v) ? v : null)
+  : (/^[0-9a-fA-F]{64,200}$/.test(v) ? v.toLowerCase() : null));
+const registrar = (api, token, anterior) => (esAppAndroid() ? api.registrarAndroid(token, anterior) : api.registrarIphone(token, anterior));
+
+// (Android) Los canales de avisos, uno por grupo (los nombres, los de la hoja de Notificaciones) y uno para lo suelto. Crear
+// uno que ya existe solo le cambia el nombre; lo que cada uno haya silenciado en Ajustes se respeta.
+export const CANALES_ANDROID = [...new Map([...GRUPOS_ATLETA, ...GRUPOS_COACH].map(([id, nombre]) => [id, nombre])).entries()]
+  .map(([id, nombre]) => ({ id, name: nombre, importance: 4, visibility: 0, sound: 'default', vibration: true }))
+  .concat([{ id: 'fbe', name: 'Otros', importance: 3, visibility: 0, vibration: true }]);
+async function crearCanales() {
+  const P = remotos();
+  if (!esAppAndroid() || !P?.createChannel) return;
+  for (const c of CANALES_ANDROID) { try { await P.createChannel(c); } catch { /* */ } }
+}
 
 const leerMarca = () => { try { return JSON.parse(localStorage.getItem(CLAVE_LOCAL) || 'null'); } catch { return null; } };
 const guardarMarca = (m) => { try { if (m) localStorage.setItem(CLAVE_LOCAL, JSON.stringify(m)); else localStorage.removeItem(CLAVE_LOCAL); } catch { /* */ } };
@@ -79,9 +101,10 @@ export function tokenApns(espera = 10000) {
       if (hecho) return;
       hecho = true;
       for (const o of oidos) Promise.resolve(o).then((h) => h?.remove?.()).catch(() => {});
-      listo(typeof v === 'string' && /^[0-9a-fA-F]{64,200}$/.test(v) ? v.toLowerCase() : null);
+      listo(tokenValido(v));
     };
     try {
+      crearCanales().catch(() => {});
       oidos.push(P.addListener('registration', (t) => fin(t?.value)));
       oidos.push(P.addListener('registrationError', () => fin(null)));
       Promise.resolve(P.register()).catch(() => fin(null));
@@ -127,7 +150,7 @@ export async function activarApp(api) {
   // (sin la 112, o si Apple no da el token, quedan los avisos del propio móvil: el final del descanso)
   let endpoint = 'app';
   const token = await tokenApns();
-  if (token) { try { await api.registrarIphone(token, tokenDe(leerMarca())); endpoint = `apns:${token}`; } catch { /* sin la 112 */ } }
+  if (token) { try { await registrar(api, token, tokenDe(leerMarca())); endpoint = `${prefijo()}${token}`; } catch { /* sin la 112 (o la 131 en Android) */ } }
   guardarMarca({ uid: api.uid(), endpoint });
   return 'activadas';
 }
@@ -142,8 +165,8 @@ export async function sincronizarApp(api) {
   escucharAvisos();
   const token = await tokenApns();
   if (!token) return false;
-  try { await api.registrarIphone(token, tokenDe(m)); } catch { return false; }
-  guardarMarca({ uid: m.uid, endpoint: `apns:${token}` });
+  try { await registrar(api, token, tokenDe(m)); } catch { return false; }
+  guardarMarca({ uid: m.uid, endpoint: `${prefijo()}${token}` });
   return true;
 }
 

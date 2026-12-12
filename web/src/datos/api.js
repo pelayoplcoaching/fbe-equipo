@@ -2230,6 +2230,10 @@ export function crearApi(backend, opciones = {}) {
     async registrarIphone(token, anterior = null) {
       return b.rpc('registrar_iphone_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'iPhone · app' });
     },
+    // (131, rama app-android) la app de Android: su token de Google (FCM)
+    async registrarAndroid(token, anterior = null) {
+      return b.rpc('registrar_android_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'Android · app' });
+    },
     async borrarSuscripcion(endpoint) {
       await b.delete('suscripciones_push', { eq: { endpoint, usuario_id: uid() } });
     },

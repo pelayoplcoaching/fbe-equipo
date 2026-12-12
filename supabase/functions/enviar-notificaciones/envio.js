@@ -11,8 +11,11 @@
 // email, RESEND_API_KEY y AVISOS_REMITENTE. SUPABASE_URL y la clave de servicio los pone Supabase solo.
 // (112) Y los iPhone con la app (APNs, apns.js): APNS_CLAVE, APNS_CLAVE_ID y APNS_EQUIPO (sin ellos, a los iPhone no se
 // manda nada y sus tokens se quedan).
+// (131, rama app-android) Y los Android con la app (FCM, fcm.js): FCM_CUENTA, el JSON de la cuenta de servicio de Firebase
+// (sin él, a los Android no se manda nada y sus tokens se quedan).
 import { enviarPush, comprobarVapid, ENDPOINT_VALIDO } from './webpush.js';
 import { enviarApns, esApns, configApns } from './apns.js';
+import { enviarFcm, esFcm, configFcm } from './fcm.js';
 
 const RECORDATORIOS = new Set(['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos']);
 // Las que conviene que lleguen ya aunque el móvil esté en ahorro de batería
@@ -102,7 +105,7 @@ const nuevoResultado = () => ({ enviadas: [], reintentar: [], fallidas: [], susc
 
 // Envía lo de una cuenta y apunta el resultado en «res». sinTiempo(): si ya no queda, lo que falta se deja
 // para el siguiente minuto.
-async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinTiempo, espera }) {
+async function enviarDeUsuario(notis, { env, f, vapid, apns, fcm, conEmail, res, sinTiempo, espera }) {
   const email = conEmail ? notis[0].email : null;
   // Los móviles de esta cuenta. Uno activado con otra clave VAPID (se cambiaron las claves) ya no puede
   // recibir nada: fuera. Y uno que el servicio rechaza 3 veces seguidas (401/403), también.
@@ -113,6 +116,11 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
     // (112) un iPhone con la app: si faltan las claves de Apple, se salta (sin borrarlo)
     if (esApns(s.endpoint)) {
       if (apns) { subs.push(s); fallos.set(s.id, Number(s.fallos) || 0); } else motivo ||= 'Faltan las claves de Apple para la app de iPhone (APNS_CLAVE, APNS_CLAVE_ID y APNS_EQUIPO)';
+      continue;
+    }
+    // (131) un Android con la app: si falta la cuenta de Firebase, se salta (sin borrarlo)
+    if (esFcm(s.endpoint)) {
+      if (fcm) { subs.push(s); fallos.set(s.id, Number(s.fallos) || 0); } else motivo ||= 'Falta la cuenta de Firebase para la app de Android (FCM_CUENTA)';
       continue;
     }
     if (!ENDPOINT_VALIDO.test(s.endpoint) || (s.vapid && s.vapid !== vapid.publica)) {
@@ -132,10 +140,12 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
     let error = motivo;
     for (const s of subs) {
       let r;
-      const iphone = esApns(s.endpoint);
+      const iphone = esApns(s.endpoint), android = esFcm(s.endpoint), app = iphone || android;
       try {
         r = iphone
           ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera })
+          : android
+          ? await enviarFcm(s, n, fcm, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera })
           : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? 'high' : 'normal', tema: recordatorio ? n.tipo : null, fetch: f, espera });
       } catch (e) {
         r = { estado: 0, ok: false, texto: String(e.message || e).slice(0, 120), local: !!e.local };
@@ -144,11 +154,11 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
         llegada = true;
         fallos.set(s.id, 0);
         if (!res.suscripciones_ok.includes(s.id)) res.suscripciones_ok.push(s.id);
-      } else if (iphone ? r.caducada : (r.estado === 404 || r.estado === 410 || r.local)) {
+      } else if (app ? r.caducada : (r.estado === 404 || r.estado === 410 || r.local)) {
         // El navegador ya no la tiene (desinstalada, permiso quitado…) o sus claves no valen: no sirve. (112) En el iPhone,
         // lo dice Apple (410, o 400 con BadDeviceToken)
         res.suscripciones_caducadas.push(s.id);
-        error = r.local ? r.texto : `HTTP ${r.estado}${iphone && r.texto ? ` ${r.texto}` : ''}`;
+        error = r.local ? r.texto : `HTTP ${r.estado}${app && r.texto ? ` ${r.texto}` : ''}`;
       } else {
         error = r.estado ? `HTTP ${r.estado}${r.texto ? ` ${r.texto}` : ''}` : r.texto;
         res.suscripciones_error.push({ id: s.id, error: error.slice(0, 200) });
@@ -199,6 +209,7 @@ export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, r
   const vapid = { publica: env.VAPID_PUBLICA, privada: env.VAPID_PRIVADA, contacto: env.AVISOS_CONTACTO || direcciones(env.APP_URL)[0] };
   await comprobarVapid(vapid);
   const apns = configApns(env);
+  const fcm = configFcm(env);
   let creados = recordatorios ? Number(await db.rpc('crear_recordatorios', {})) || 0 : 0;
   // (064) el aviso de los apuntes por repasar; si la base aún no tiene la 064, no pasa nada: se sigue con lo demás
   if (recordatorios) { try { creados += Number(await db.rpc('crear_recordatorios_apuntes', {})) || 0; } catch { /* sin la 064 */ } }
@@ -213,7 +224,7 @@ export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, r
   for (let i = 0; i < grupos.length; i += enParalelo) {
     const res = nuevoResultado();
     try {
-      await Promise.all(grupos.slice(i, i + enParalelo).map((notis) => enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinTiempo, espera })));
+      await Promise.all(grupos.slice(i, i + enParalelo).map((notis) => enviarDeUsuario(notis, { env, f, vapid, apns, fcm, conEmail, res, sinTiempo, espera })));
     } finally {
       await apuntar(db, res);
       for (const k of Object.keys(total)) total[k].push(...res[k]);

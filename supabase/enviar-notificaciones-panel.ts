@@ -217,6 +217,122 @@ async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = 
   };
 }
 
+// supabase/functions/enviar-notificaciones/fcm.js
+var TOKEN_FCM = /^fcm:([A-Za-z0-9_:-]{32,1000})$/;
+var esFcm = (endpoint) => TOKEN_FCM.test(String(endpoint || ""));
+var AMBITO = "https://www.googleapis.com/auth/firebase.messaging";
+var URL_TOKEN = "https://oauth2.googleapis.com/token";
+var te3 = /* @__PURE__ */ new TextEncoder();
+var b64url3 = (bytes) => {
+  let s = "";
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+function configFcm(env = {}) {
+  const crudo = String(env.FCM_CUENTA || "").trim();
+  if (!crudo) return null;
+  let c;
+  try {
+    c = JSON.parse(crudo);
+  } catch {
+    return null;
+  }
+  const correo = String(c?.client_email || "").trim(), clave = String(c?.private_key || "").trim(), proyecto = String(c?.project_id || "").trim();
+  if (!correo || !clave || !/^[a-z0-9-]{4,40}$/.test(proyecto)) return null;
+  return { correo, clave, proyecto };
+}
+async function importarClave2(pem) {
+  const cuerpo = String(pem).replace(/\\n/g, "\n").replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(cuerpo), (c) => c.charCodeAt(0));
+  return globalThis.crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+}
+async function jwtFcm(cfg, ahora = Date.now()) {
+  const iat = Math.floor(ahora / 1e3);
+  const datos = `${b64url3(te3.encode(JSON.stringify({ alg: "RS256", typ: "JWT" })))}.${b64url3(te3.encode(JSON.stringify({ iss: cfg.correo, scope: AMBITO, aud: URL_TOKEN, iat, exp: iat + 3600 })))}`;
+  const firma = await globalThis.crypto.subtle.sign("RSASSA-PKCS1-v1_5", await importarClave2(cfg.clave), te3.encode(datos));
+  return `${datos}.${b64url3(firma)}`;
+}
+var guardado2 = null;
+async function permisoFcm(cfg, { fetch: f = globalThis.fetch, ahora = Date.now(), espera = 1e4 } = {}) {
+  if (guardado2 && guardado2.correo === cfg.correo && guardado2.clave === cfg.clave && ahora >= guardado2.en && ahora - guardado2.en < 50 * 6e4) return guardado2.token;
+  const r = await f(URL_TOKEN, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${await jwtFcm(cfg, ahora)}`,
+    redirect: "error",
+    signal: AbortSignal.timeout(espera)
+  });
+  let d = null;
+  try {
+    d = await r.json();
+  } catch {
+    d = null;
+  }
+  if (!r.ok || typeof d?.access_token !== "string") {
+    const e = new Error(`Google no da permiso para FCM (HTTP ${r.status}${d?.error ? ` ${String(d.error).slice(0, 40)}` : ""})`);
+    e.config = true;
+    e.estado = r.status;
+    throw e;
+  }
+  guardado2 = { correo: cfg.correo, clave: cfg.clave, en: ahora, token: d.access_token };
+  return guardado2.token;
+}
+var olvidarPermisoFcm = () => {
+  guardado2 = null;
+};
+function mensajeFcm(token, n, { ttl = 86400, urgente = true, colapso = null } = {}) {
+  const grupo = GRUPO_APNS[n?.tipo] || "fbe";
+  const notificacion = { channel_id: grupo, sound: "default" };
+  if (colapso) notificacion.tag = String(colapso).slice(0, 64);
+  const android = { priority: urgente ? "HIGH" : "NORMAL", ttl: `${Math.max(0, Math.round(Number(ttl) || 0))}s`, notification: notificacion };
+  if (colapso) android.collapse_key = String(colapso).slice(0, 64);
+  const data = { url: String(n?.url || "#hoy"), tipo: String(n?.tipo || "") };
+  if (n?.id != null) data.id = String(n.id);
+  return { message: { token, notification: { title: String(n?.titulo || "FBE Equipo"), body: String(n?.cuerpo || "") }, data, android } };
+}
+function codigoFcm(d) {
+  for (const x of d?.error?.details || []) if (x?.errorCode) return String(x.errorCode);
+  return String(d?.error?.status || "");
+}
+async function enviarFcm(sub, n, cfg, { ttl = 86400, urgente = true, colapso = null, fetch: f = globalThis.fetch, espera = 1e4, ahora = Date.now() } = {}) {
+  const m = TOKEN_FCM.exec(String(sub?.endpoint || ""));
+  if (!m) return { estado: 0, ok: false, texto: "Token de Android no válido", esperar: 0, caducada: true, config: false };
+  let permiso;
+  try {
+    permiso = await permisoFcm(cfg, { fetch: f, ahora, espera });
+  } catch (e) {
+    return { estado: Number(e.estado) || 0, ok: false, texto: String(e.message || e).slice(0, 120), esperar: 0, caducada: false, config: true };
+  }
+  const r = await f(`https://fcm.googleapis.com/v1/projects/${cfg.proyecto}/messages:send`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${permiso}`, "content-type": "application/json" },
+    body: JSON.stringify(mensajeFcm(m[1], n, { ttl, urgente, colapso })),
+    redirect: "error",
+    signal: AbortSignal.timeout(espera)
+  });
+  let d = null;
+  if (r.status !== 200) {
+    try {
+      d = await r.json();
+    } catch {
+      d = null;
+    }
+  }
+  const codigo = r.status === 200 ? "" : codigoFcm(d);
+  const mensaje = String(d?.error?.message || "");
+  if (r.status === 401) olvidarPermisoFcm();
+  const ra = Number(r.headers?.get?.("retry-after"));
+  const tokenMalo = codigo === "INVALID_ARGUMENT" && /registration token|token is not a valid/i.test(mensaje);
+  return {
+    estado: r.status,
+    ok: r.status === 200,
+    texto: codigo.slice(0, 80),
+    esperar: Number.isFinite(ra) && ra > 0 ? Math.min(ra, 3600) : 0,
+    caducada: codigo === "UNREGISTERED" || codigo === "SENDER_ID_MISMATCH" || tokenMalo || r.status === 404 && !codigo,
+    config: r.status === 401 || codigo === "THIRD_PARTY_AUTH_ERROR" || r.status === 403 && codigo !== "SENDER_ID_MISMATCH" || codigo === "INVALID_ARGUMENT" && !tokenMalo
+  };
+}
+
 // supabase/functions/enviar-notificaciones/envio.js
 var RECORDATORIOS = /* @__PURE__ */ new Set(["sesion_hoy", "checkin", "habitos", "nutricion", "repaso", "suplementos"]);
 var URGENTES = /* @__PURE__ */ new Set(["respuesta", "mensaje", "prueba", "sesion_hoy", "checkin", "habitos", "nutricion", "descanso"]);
@@ -289,7 +405,7 @@ async function enviarEmail(env, f, para, notis, espera = ESPERA_MS) {
 }
 var reintentable = (estado) => estado === 429 || estado >= 500 || estado === 0;
 var nuevoResultado = () => ({ enviadas: [], reintentar: [], fallidas: [], suscripciones_ok: [], suscripciones_caducadas: [], suscripciones_error: [] });
-async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinTiempo, espera }) {
+async function enviarDeUsuario(notis, { env, f, vapid, apns, fcm, conEmail, res, sinTiempo, espera }) {
   const email = conEmail ? notis[0].email : null;
   const fallos = /* @__PURE__ */ new Map();
   let subs = [];
@@ -300,6 +416,13 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
         subs.push(s);
         fallos.set(s.id, Number(s.fallos) || 0);
       } else motivo ||= "Faltan las claves de Apple para la app de iPhone (APNS_CLAVE, APNS_CLAVE_ID y APNS_EQUIPO)";
+      continue;
+    }
+    if (esFcm(s.endpoint)) {
+      if (fcm) {
+        subs.push(s);
+        fallos.set(s.id, Number(s.fallos) || 0);
+      } else motivo ||= "Falta la cuenta de Firebase para la app de Android (FCM_CUENTA)";
       continue;
     }
     if (!ENDPOINT_VALIDO.test(s.endpoint) || s.vapid && s.vapid !== vapid.publica) {
@@ -325,9 +448,9 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
     let error = motivo;
     for (const s of subs) {
       let r;
-      const iphone = esApns(s.endpoint);
+      const iphone = esApns(s.endpoint), android = esFcm(s.endpoint), app = iphone || android;
       try {
-        r = iphone ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera }) : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? "high" : "normal", tema: recordatorio ? n.tipo : null, fetch: f, espera });
+        r = iphone ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera }) : android ? await enviarFcm(s, n, fcm, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera }) : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? "high" : "normal", tema: recordatorio ? n.tipo : null, fetch: f, espera });
       } catch (e) {
         r = { estado: 0, ok: false, texto: String(e.message || e).slice(0, 120), local: !!e.local };
       }
@@ -335,9 +458,9 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
         llegada = true;
         fallos.set(s.id, 0);
         if (!res.suscripciones_ok.includes(s.id)) res.suscripciones_ok.push(s.id);
-      } else if (iphone ? r.caducada : r.estado === 404 || r.estado === 410 || r.local) {
+      } else if (app ? r.caducada : r.estado === 404 || r.estado === 410 || r.local) {
         res.suscripciones_caducadas.push(s.id);
-        error = r.local ? r.texto : `HTTP ${r.estado}${iphone && r.texto ? ` ${r.texto}` : ""}`;
+        error = r.local ? r.texto : `HTTP ${r.estado}${app && r.texto ? ` ${r.texto}` : ""}`;
       } else {
         error = r.estado ? `HTTP ${r.estado}${r.texto ? ` ${r.texto}` : ""}` : r.texto;
         res.suscripciones_error.push({ id: s.id, error: error.slice(0, 200) });
@@ -389,6 +512,7 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
   const vapid = { publica: env.VAPID_PUBLICA, privada: env.VAPID_PRIVADA, contacto: env.AVISOS_CONTACTO || direcciones(env.APP_URL)[0] };
   await comprobarVapid(vapid);
   const apns = configApns(env);
+  const fcm = configFcm(env);
   let creados = recordatorios ? Number(await db.rpc("crear_recordatorios", {})) || 0 : 0;
   if (recordatorios) {
     try {
@@ -407,7 +531,7 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
   for (let i = 0; i < grupos.length; i += enParalelo) {
     const res = nuevoResultado();
     try {
-      await Promise.all(grupos.slice(i, i + enParalelo).map((notis) => enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinTiempo, espera })));
+      await Promise.all(grupos.slice(i, i + enParalelo).map((notis) => enviarDeUsuario(notis, { env, f, vapid, apns, fcm, conEmail, res, sinTiempo, espera })));
     } finally {
       await apuntar(db, res);
       for (const k of Object.keys(total)) total[k].push(...res[k]);

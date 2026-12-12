@@ -30,6 +30,21 @@ jobs:
           cache: npm
       - name: La web (dist)
         run: npm ci && npm run build
+      # Los avisos del servidor (FCM) solo entran si está el proyecto de Firebase: el secreto GOOGLE_SERVICES_JSON (el archivo
+      # google-services.json que da Firebase, lo pone Pelayo). Con él, se copia y se añade el plugin de avisos a la
+      # compilación; sin él, la app sale sin avisos del servidor (no se cierra al activarlos).
+      - name: Firebase (si está)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        shell: bash
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > nativa/android/app/google-services.json
+            node -e "const f='nativa/capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.android.includePlugins=[...new Set([...c.android.includePlugins,'@capacitor/push-notifications'])].sort();require('fs').writeFileSync(f,JSON.stringify(c,null,2)+'\n')"
+            echo "Con Firebase: avisos del servidor en la app"
+          else
+            echo "Sin Firebase (falta el secreto GOOGLE_SERVICES_JSON): la app sale sin avisos del servidor"
+          fi
       - name: Capacitor (plugins y copia de la web)
         working-directory: nativa
         run: npm ci && npx cap sync android

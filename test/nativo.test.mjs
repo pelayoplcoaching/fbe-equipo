@@ -29,8 +29,9 @@ console.log('Dentro de la app');
   globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
   check(plataformaApp() === 'ios' && !esAppAndroid() && pluginNativo('FbeApp') && pluginNativo('PushNotifications') && pluginNativo('Health'), 'en el iPhone, todos sus plugins');
   globalThis.Capacitor.getPlatform = () => 'android';
-  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeSalud', 'FbeWidgets', 'Health', 'PushNotifications', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null),
-    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone, Salud, avisos del servidor ni actualizaciones de la web');
+  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeSalud', 'FbeWidgets', 'Health', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null),
+    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone, Salud ni actualizaciones de la web');
+  check(pluginNativo('PushNotifications') === globalThis.Capacitor.Plugins.PushNotifications, 'los avisos del servidor, si la compilación los trae (solo con Firebase)');
   delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
   const { comoInstalada } = await import('../web/src/ui/nativo.js');
   check(comoInstalada() && navigator.standalone === true, 'y se porta como instalada (sin avisos de «Añadir a la pantalla de inicio»)');
@@ -190,6 +191,30 @@ console.log('Los avisos del servidor en el iPhone: el token de Apple (datos/avis
   globalThis.Capacitor.Plugins.PushNotifications = PushNotifications;
   await push.desactivarPush(api);
   check(borradas.includes(`apns:${token}`) && quitados === 1 && (await push.suscripcionActual()) === null, 'al desactivarlas: fuera de la base y de Apple, y sin marca en el móvil');
+  // (131, rama app-android) En Android: el token de Google con «fcm:», sin pasarlo a minúsculas, y los canales de avisos
+  globalThis.Capacitor.getPlatform = () => 'android';
+  const canales = [];
+  const tokFcm = 'eXaMpLe:APA91b' + 'Ab_9-'.repeat(30);
+  let tokAhora = tokFcm;
+  globalThis.Capacitor.Plugins.PushNotifications = { ...PushNotifications,
+    createChannel: async (c) => { canales.push(c); },
+    register: async () => { setTimeout(() => (oidos.registration || []).slice().forEach((fn) => fn({ value: tokAhora })), 5); } };
+  const deAndroid = [];
+  const apiA = { ...api, registrarIphone: async () => { throw new Error('no es un iPhone'); }, registrarAndroid: async (t, ant) => { deAndroid.push([t, ant]); return 'id'; } };
+  check(await push.activarPush(apiA) === 'activadas' && deAndroid.length === 1 && deAndroid[0][0] === tokFcm && deAndroid[0][1] === null && (await push.suscripcionActual())?.endpoint === `fcm:${tokFcm}`,
+    'en Android, al activarlas, la base guarda su token de Google tal cual, con «fcm:»');
+  const ids = canales.map((c) => c.id);
+  check(['coach', 'entreno', 'recordatorios', 'equipo', 'atletas', 'fbe'].every((id) => ids.includes(id)) && new Set(ids).size === ids.length && canales.find((c) => c.id === 'coach').name === 'De tu coach' && canales.find((c) => c.id === 'atletas').name === 'De tus atletas',
+    'y crea un canal por grupo, con los nombres de la hoja de Notificaciones (cada uno los puede silenciar en Ajustes)');
+  check(av.tokenValido('ab'.repeat(32), false) === 'ab'.repeat(32) && av.tokenValido('AB'.repeat(32), false) === 'ab'.repeat(32) && av.tokenValido(tokFcm, false) === null && av.tokenValido(tokFcm, true) === tokFcm && av.tokenValido('corto', true) === null && av.tokenValido('con espacio ' + tokFcm, true) === null,
+    'cada móvil acepta solo su tipo de token (Apple, en hexadecimal; Google, letras, cifras, «_», «-» y «:»)');
+  const viejoA = tokAhora;
+  tokAhora = 'nuevo:' + tokFcm;
+  await push.sincronizarPush(apiA, 'supabase');
+  check(deAndroid.length === 2 && deAndroid[1][0] === tokAhora && deAndroid[1][1] === viejoA, 'al abrir la app, si Google le ha cambiado el token, la base cambia el viejo por el nuevo');
+  await push.desactivarPush(apiA);
+  check(borradas.includes(`fcm:${tokAhora}`) && (await push.suscripcionActual()) === null, 'y al desactivarlas, fuera de la base');
+  delete globalThis.Capacitor.getPlatform;
 }
 
 console.log('Descargar y compartir dentro de la app, y la barra de arriba (ui/app-arranque.js)');
