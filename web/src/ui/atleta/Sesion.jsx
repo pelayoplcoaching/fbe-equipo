@@ -135,6 +135,8 @@ import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
 
+const TOQUES_SESION = '.ejercicio-cab, .video-sesion-cab, .tarjeta-intervalos, .hoja-dialogo .accion-fila';
+
 // (belleza 164) el «después» de cada tipo de sesión para el resumen: su lista viaja con la sesión (datos/imagenes-trozos.json),
 // no con el arranque
 anadirImagenes(LISTA_TROZOS);
@@ -518,6 +520,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   }, [det.datos]);
 
   useMarcaPagina('hay-sesion-vista', !!det.datos && !det.error && !resumen);
+  // (sesión bella, 886-1100) la marca de sus dos tandas de belleza: mientras hay sesión a la vista (la portada, las series,
+  // el descanso, sus hojas y el resumen), sus estilos (sesion-bella-a.css y sesion-bella-b.css) viajan con este trozo
+  useMarcaPagina('sbella');
+  // (sesión bella 1007-1010) lo que más se toca en la sesión y no decía nada en la mano: plegar y desplegar un ejercicio, el
+  // vídeo y los intervalos de arriba y las filas de la hoja «Más». Solo clases que ya nombra este trozo: nombrar aquí las
+  // del descanso (que son de otro trozo) llevaría sus estilos al CSS común
+  useEffect(() => {
+    const alTocar = (ev) => { const el = ev.target?.closest?.(TOQUES_SESION); if (el && !el.disabled) vibrar('toque'); };
+    document.addEventListener('click', alTocar, { capture: true, passive: true });
+    return () => document.removeEventListener('click', alTocar, { capture: true });
+  }, []);
   // (belleza 538) «La sesión, siempre de noche» (un ajuste): mientras se ve la sesión, el tema oscuro; al salir (o al
   // llegar al resumen), el de siempre
   const deNoche = leerAjustes().sesionNoche === true && !!det.datos && !det.error && !resumen;

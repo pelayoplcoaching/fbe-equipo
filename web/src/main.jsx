@@ -85,6 +85,9 @@ import './nativa-belleza.css';
 // (tu lado, 12/12/2026) la belleza de los paneles del entrenador: revisar y programar (todo con .app.coach: va con sus estilos)
 import './coach-revisar.css';
 import './coach-programar.css';
+// (sesión bella, 12/12/2026) la belleza de las sesiones de entrenamiento del atleta, en dos tandas (todo con html.sbella: va con el trozo de la sesión)
+import './sesion-bella-a.css';
+import './sesion-bella-b.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';
