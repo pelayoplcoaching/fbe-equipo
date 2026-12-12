@@ -10,6 +10,7 @@ import { esPorSuCuenta } from '../../logica/esencial.js';
 import { textoConsejo } from '../../logica/esencial-primera.js';
 import { num, cargaSemanal } from '../../logica/calculos.js';
 import { fmtConDia, fmtCorta, lunesDe, sumarDias } from '../../logica/fechas.js';
+import { esAppAndroid } from '../nativo.js';
 
 // (v0.140) El detalle de los dos diales nuevos
 export function HojaComida({ m, objetivo, alCerrar, arriba = null }) {
@@ -35,7 +36,7 @@ export function HojaReloj({ filas, ultimo, kit, alCerrar, arriba = null }) {
   return (
     <Hoja titulo="Tu reloj, de un vistazo" alCerrar={alCerrar}>
       {arriba}
-      <p class="secundario">Lo que llega de Salud del iPhone (Perfil → Conexiones){ultimo ? `; lo último, ${fmtConDia(String(ultimo).slice(0, 10))}` : ''}, frente a tu media de los últimos 14 días. No son objetivos: sirven para ver si hoy es un día normal para ti.</p>
+      <p class="secundario">Lo que llega de {esAppAndroid() ? 'Health Connect' : 'Salud del iPhone'} (Perfil → Conexiones){ultimo ? `; lo último, ${fmtConDia(String(ultimo).slice(0, 10))}` : ''}, frente a tu media de los últimos 14 días. No son objetivos: sirven para ver si hoy es un día normal para ti.</p>
       <table class="tabla-reloj">
         <thead><tr><th scope="col"><span class="sr">Dato</span></th><th scope="col">Hoy</th><th scope="col">Tu media</th></tr></thead>
         <tbody>

@@ -1,5 +1,6 @@
 // (app de iPhone) Salud sin atajos: la hoja «Salud del iPhone» y «Apuntar en Salud» de la app (en la web, los de
-// Conexiones.jsx, con los atajos). Se pide aparte y solo en la app (Conexiones.jsx, EnLaApp).
+// Conexiones.jsx, con los atajos). Se pide aparte y solo en la app (Conexiones.jsx, EnLaApp). (Rama app-android) En
+// Android, la misma hoja con Health Connect (textosSalud), sin «Apuntar en Salud».
 //   · «Conectar con Salud»: el iPhone pregunta qué datos compartir (una sola hoja: pasos, sueño, pulso en reposo y HRV, y
 //     apuntar entrenos), se crea la clave y llegan los últimos 60 días (salud 5). Después se manda solo al abrir la app
 //     (ui/salud-nativa.js; App.jsx). La clave es de este móvil y de esta cuenta.
@@ -21,11 +22,13 @@ import { IcoSalud, MiniSalud, CifraSalud, scSalud } from '../salud-graficas.jsx'
 import {
   conectarSaludNativa, sincronizarSaludNativa, saludNativaConectada, ultimoEnvioNativo, olvidarSaludNativa,
   guardarEntrenoEnSalud, entrenoEnSalud, marcarEntrenoEnSalud, saludEnPausa, pausarSalud, fuentesSalud,
-  apuntarSolo, ponerApuntarSolo,
+  apuntarSolo, ponerApuntarSolo, abrirHealthConnect, textosSalud, cambiaMovil,
 } from '../salud-nativa.js';
+import { esAppAndroid } from '../nativo.js';
 
-// Dónde se cambian los permisos que se dieron (Salud no deja que la app los vea ni los cambie)
-export const PERMISOS_SALUD = 'en la app Salud, toca tu foto → Apps y servicios → FBE Equipo';
+// Dónde se cambian los permisos que se dieron (Salud no deja que la app los vea ni los cambie). (Android) Los textos según
+// el móvil (Health Connect en Android), en ui/salud-nativa.js: textosSalud.
+export { PERMISOS_SALUD, PERMISOS_HEALTH_CONNECT, textosSalud } from '../salud-nativa.js';
 
 // «hace un momento», «hace 25 min», «hace 2 h», «ayer», «hace 3 días»
 export function haceRato(iso, ahora = Date.now()) {
@@ -48,6 +51,9 @@ export const EXPLICA_SALUD = {
   hrv: 'Cuánto varía el tiempo entre un latido y el siguiente. Es muy personal: compárala solo con la tuya.',
 };
 
+// (Android) lo mismo, con «el móvil» en vez de «el iPhone»
+export const explicaSalud = (k, android = esAppAndroid()) => cambiaMovil(EXPLICA_SALUD[k], android);
+
 function FilaDato({ d, base, fuentes }) {
   const [explica, setExplica] = useState(false);
   const u = d.ultimo;
@@ -65,7 +71,7 @@ function FilaDato({ d, base, fuentes }) {
         {fuentes?.length > 0 && !falta && <span class="sld-origen">Desde {fuentes.slice(0, 2).join(' y ')}</span>}
       </span>
       <MiniSalud k={d.k} serie={d.serie} base={base} />
-      {explica && <p class="sld-explica" style={scSalud(d.color)}>{EXPLICA_SALUD[d.k]}</p>}
+      {explica && <p class="sld-explica" style={scSalud(d.color)}>{explicaSalud(d.k)}</p>}
     </li>
   );
 }
@@ -89,14 +95,16 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
   const filas = useMemo(() => (dias.datos ? queLlega(dias.datos, hoy) : []), [dias.datos, hoy]);
   const faltan = filas.filter((f) => f.dias === 0);
   const [solo, setSolo] = useState(() => apuntarSolo(atleta?.id));
+  const android = esAppAndroid();
+  const { n: N, hoja: HOJA, movil: MOVIL, permisos: PERMISOS } = textosSalud(android);
 
   async function conectar() {
-    if (modo === 'demo') { aviso('En la demo no se conecta Salud de verdad: en tu app, aquí te pediría permiso para leer Salud'); return; }
+    if (modo === 'demo') { aviso(`En la demo no se conecta ${N} de verdad: en tu app, aquí te pediría permiso para leer ${N}`); return; }
     setOcupado(true);
     try {
       const r = await conectarSaludNativa(api, atleta.id);
       if (r?.error) aviso(`Conectada, pero aún no ha llegado nada: ${r.error}`, 'error');
-      else aviso(r?.dias ? `Conectada: ${r.dias === 1 ? 'ha llegado 1 día' : `han llegado ${r.dias} días`} de Salud` : `Conectada, pero no ha llegado nada: mira los permisos (${PERMISOS_SALUD})`);
+      else aviso(r?.dias ? `Conectada: ${r.dias === 1 ? 'ha llegado 1 día' : `han llegado ${r.dias} días`} de ${N}` : `Conectada, pero no ha llegado nada: mira los permisos (${PERMISOS})`);
       if (r?.dias) setRecien(true);
       if (activa) dias.recargar(true);
       setVuelta((v) => v + 1);
@@ -106,14 +114,14 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
     setOcupado(true); setHecho(false);
     try {
       const r = await sincronizarSaludNativa(api, atleta.id, { forzar: true });
-      aviso(!r ? 'Vuelve a conectar Salud' : r.dias ? `${r.dias === 1 ? 'Enviado 1 día' : `Enviados ${r.dias} días`} de Salud` : `No hay nada nuevo en Salud: mira los permisos (${PERMISOS_SALUD})`);
+      aviso(!r ? `Vuelve a conectar ${N}` : r.dias ? `${r.dias === 1 ? 'Enviado 1 día' : `Enviados ${r.dias} días`} de ${N}` : `No hay nada nuevo en ${N}: mira los permisos (${PERMISOS})`);
       if (r?.dias) setHecho(true);
       dias.recargar(true);
     } catch (e) { aviso(e.message, 'error'); } finally { setOcupado(false); setVuelta((v) => v + 1); }
   }
   function cambiarPausa() {
     pausarSalud(atleta.id, !pausa);
-    aviso(!pausa ? 'En pausa: no se manda nada nuevo de Salud' : 'Reanudado: se mandará al abrir la app');
+    aviso(!pausa ? `En pausa: no se manda nada nuevo de ${N}` : 'Reanudado: se mandará al abrir la app');
     setVuelta((v) => v + 1);
   }
   async function quitar() {
@@ -122,27 +130,27 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
   }
   useEffect(() => { if (!hecho) return undefined; const t = setTimeout(() => setHecho(false), 2400); return () => clearTimeout(t); }, [hecho]);
 
-  const textoEstado = !aqui ? (activa ? 'Te llega desde otro sitio' : 'Sin conectar en este iPhone')
+  const textoEstado = !aqui ? (activa ? 'Te llega desde otro sitio' : `Sin conectar en este ${MOVIL}`)
     : pausa ? 'En pausa: no se manda nada' : `Conectada${ultimo ? ` · último envío ${haceRato(ultimo)}` : ''}`;
   const queVe = propio ? null : esPorSuCuenta(atleta)
     ? 'Lo usa la app para rellenarte el check-in y tus hábitos de pasos y de sueño.'
     : 'Tu coach ve lo mismo que tú: cada día, tus pasos, tu sueño, tu pulso en reposo y tu HRV, y sus medias en tu revisión semanal.';
 
   return (
-    <Hoja titulo="Salud del iPhone" alCerrar={alCerrar}>
+    <Hoja titulo={HOJA} alCerrar={alCerrar}>
       <div class="pila conexiones salud-app">
         <div class="sld-cab">
           <span class="sld-cab-corazon" aria-hidden="true"><IcoSalud k="fc_reposo" /></span>
           <span class="sld-cab-txt">
             <span class="sld-estado" data-on={aqui && !pausa ? '' : undefined} data-pausa={pausa ? '' : undefined}>{textoEstado}</span>
-            <span class="peq secundario salud-intro">Tu iPhone le pasa a la app tus <strong>pasos</strong>, cuánto has <strong>dormido</strong>, tu <strong>pulso en reposo</strong> y tu <strong>variabilidad (HRV)</strong>. Con tu permiso, se manda solo cada vez que abres la app.</span>
+            <span class="peq secundario salud-intro">Tu {MOVIL} le pasa a la app{android ? ', desde Health Connect,' : ''} tus <strong>pasos</strong>, cuánto has <strong>dormido</strong>, tu <strong>pulso en reposo</strong> y tu <strong>variabilidad (HRV)</strong>. Con tu permiso, se manda solo cada vez que abres la app.</span>
           </span>
         </div>
 
         {!salud ? (
           <div class="sld-vacio">
             <Imagen id="salud-vacio-permiso" clase="sld-vacio-img" tamanos="220px" />
-            <p class="nota peq">Para traer datos de Salud hace falta tu consentimiento de datos de salud (en tu perfil, en Cuenta → Datos de salud).</p>
+            <p class="nota peq">Para traer datos de {N} hace falta tu consentimiento de datos de salud (en tu perfil, en Cuenta → Datos de salud).</p>
           </div>
         ) : aqui ? (
           <div class="pila-s salud-nativa">
@@ -154,11 +162,11 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
             {filas.length > 0 && faltan.length === filas.length && (
               <div class="sld-vacio">
                 <Imagen id="salud-vacio-datos" clase="sld-vacio-img" tamanos="220px" />
-                <p class="peq">Esta semana no ha llegado nada. Si acabas de conectar, abre la app Salud un momento y vuelve. Si sigue sin llegar, mira los permisos: {PERMISOS_SALUD}.</p>
+                <p class="peq">Esta semana no ha llegado nada. {android ? 'Si acabas de conectar, mira que la app de tu reloj o de tus pasos comparta sus datos con Health Connect.' : 'Si acabas de conectar, abre la app Salud un momento y vuelve.'} Si sigue sin llegar, mira los permisos: {PERMISOS}.</p>
               </div>
             )}
             {faltan.length > 0 && faltan.length < filas.length && (
-              <p class="nota peq">No llega {faltan.map((f) => datoSalud(f.k).corto.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' ni $1')}. Para darle el permiso: {PERMISOS_SALUD}.</p>
+              <p class="nota peq">No llega {faltan.map((f) => datoSalud(f.k).corto.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' ni $1')}. Para darle el permiso: {PERMISOS}.</p>
             )}
             {!pausa && (
               <button type="button" class="btn sld-mandar" data-ocupado={ocupado ? '' : undefined} disabled={ocupado} onClick={mandarAhora}>
@@ -171,6 +179,7 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
             {queVe && <p class="sld-ve">{queVe}</p>}
             <button type="button" class="btn btn-plano" aria-pressed={pausa ? 'true' : 'false'} onClick={cambiarPausa}><Icono n={pausa ? 'play' : 'pausa'} /> {pausa ? 'Reanudar el envío' : 'Pausar el envío'}</button>
             {pausa && <span class="mini terciario">En pausa no se manda nada nuevo. Lo que ya llegó se queda.</span>}
+            {android && <button type="button" class="btn btn-plano" onClick={() => abrirHealthConnect()}><Icono n="ajustes" /> Abrir Health Connect</button>}
           </div>
         ) : (
           <div class="pila-s salud-nativa">
@@ -178,13 +187,14 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
               <Imagen id="salud-vacio-conectar" clase="sld-vacio-img" tamanos="220px" />
               <p class="peq secundario">{propio ? 'Así tus pasos y tu sueño se apuntan solos en tu ficha.' : esPorSuCuenta(atleta) ? 'Así el check-in viene relleno y tus pasos se apuntan solos en tus hábitos.' : 'Así el check-in viene relleno, tus pasos se apuntan solos en tus hábitos y tu coach ve cómo descansas sin preguntarte.'}</p>
             </div>
-            {activa && <p class="nota peq">Ya te llega desde otro sitio (el atajo u otro móvil). Si conectas aquí, se manda desde este iPhone y la clave anterior deja de valer: puedes borrar el atajo y su automatización.</p>}
-            <button type="button" class="btn btn-primario btn-grande" disabled={ocupado} onClick={conectar}><Icono n="pasos" /> Conectar con Salud</button>
-            <span class="mini terciario">El iPhone te preguntará qué datos compartir: deja marcados los que quieras. Lo puedes cambiar cuando quieras ({PERMISOS_SALUD}).</span>
+            {activa && <p class="nota peq">{android ? 'Ya te llega desde otro móvil. Si conectas aquí, se manda desde este y la clave anterior deja de valer.' : 'Ya te llega desde otro sitio (el atajo u otro móvil). Si conectas aquí, se manda desde este iPhone y la clave anterior deja de valer: puedes borrar el atajo y su automatización.'}</p>}
+            <button type="button" class="btn btn-primario btn-grande" disabled={ocupado} onClick={conectar}><Icono n="pasos" /> Conectar con {N}</button>
+            <span class="mini terciario">{android ? 'Android' : 'El iPhone'} te preguntará qué datos compartir: deja marcados los que quieras. Lo puedes cambiar cuando quieras ({PERMISOS}).</span>
           </div>
         )}
 
-        {conEntrenamiento(atleta) && (
+        {/* (Android) apuntar los entrenos en Health Connect aún no: lo hace en el iPhone el plugin propio de la app */}
+        {conEntrenamiento(atleta) && !android && (
           <section class="pila-s conexion-otra">
             <h3 class="peq">Tus entrenos, en Salud</h3>
             <p class="peq secundario">Al terminar una sesión, toca «Apuntar en Salud» y queda como entreno de fuerza (o de cardio) en Salud, con su duración. Cuenta para los anillos del Apple Watch.</p>
@@ -194,11 +204,11 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
 
         {activa && (confirmar ? (
           <div class="nota pila-s">
-            <span class="peq">{aqui ? `La app dejará de mandar tus datos de Salud. Para quitarle también el permiso: ${PERMISOS_SALUD}.` : 'El atajo dejará de poder mandar nada. Bórralo también de Atajos si ya no lo quieres.'}</span>
-            <label class="fila conexion-check"><input type="checkbox" checked={borrar} onChange={(e) => setBorrar(e.currentTarget.checked)} /><span class="peq">Borrar también lo que ha llegado de Salud (y lo que puso en tus hábitos, si no lo has cambiado tú)</span></label>
+            <span class="peq">{aqui ? `La app dejará de mandar tus datos de ${N}. Para quitarle también el permiso: ${PERMISOS}.` : 'El atajo dejará de poder mandar nada. Bórralo también de Atajos si ya no lo quieres.'}</span>
+            <label class="fila conexion-check"><input type="checkbox" checked={borrar} onChange={(e) => setBorrar(e.currentTarget.checked)} /><span class="peq">Borrar también lo que ha llegado de {N} (y lo que puso en tus hábitos, si no lo has cambiado tú)</span></label>
             <span class="fila"><button type="button" class="btn btn-peq" onClick={() => setConfirmar(false)}>Cancelar</button><button type="button" class="btn btn-peq btn-peligro" disabled={ocupado} onClick={quitar}>Desconectar</button></span>
           </div>
-        ) : <button type="button" class="btn btn-plano peligro" onClick={() => setConfirmar(true)}>Desconectar Salud</button>)}
+        ) : <button type="button" class="btn btn-plano peligro" onClick={() => setConfirmar(true)}>Desconectar {N}</button>)}
       </div>
     </Hoja>
   );

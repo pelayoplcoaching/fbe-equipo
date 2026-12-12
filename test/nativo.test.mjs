@@ -29,8 +29,8 @@ console.log('Dentro de la app');
   globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
   check(plataformaApp() === 'ios' && !esAppAndroid() && pluginNativo('FbeApp') && pluginNativo('PushNotifications') && pluginNativo('Health'), 'en el iPhone, todos sus plugins');
   globalThis.Capacitor.getPlatform = () => 'android';
-  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeSalud', 'FbeWidgets', 'Health', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null),
-    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone, Salud ni actualizaciones de la web');
+  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeSalud', 'FbeWidgets', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null) && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
+    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone ni actualizaciones de la web; Salud, con Health Connect');
   check(pluginNativo('PushNotifications') === globalThis.Capacitor.Plugins.PushNotifications, 'los avisos del servidor, si la compilación los trae (solo con Firebase)');
   delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
   const { comoInstalada } = await import('../web/src/ui/nativo.js');
@@ -66,6 +66,22 @@ console.log('Salud sin atajos (lo que manda la app, en el formato del atajo)');
   check(d28?.sueno_min === 450, 'el sueño: solo lo dormido, apuntado al día en que te despiertas y sin sumar el reloj y el iPhone (7 h 30 min)');
   const limpio = limpiarSalud({ dias }, '2026-11-29');
   check(limpio.length === 2 && limpio[0].fecha === '2026-11-28' && limpio[0].sueno_min === 450 && limpio[1].pasos === 8432, 'y la función lo entiende igual que lo del atajo (limpiarSalud)');
+  // (Android) Health Connect: el sueño por sesiones, con sus fases o sin ellas
+  const { tramosDeSueno } = await import('../web/src/logica/salud-nativa.js');
+  const conFases = { startDate: h('2026-11-29', '00:00'), endDate: h('2026-11-29', '07:30'), sourceName: 'Samsung Health', hasStageData: true, stages: [
+    { startDate: h('2026-11-29', '00:00'), endDate: h('2026-11-29', '00:20'), stage: 'awake' },
+    { startDate: h('2026-11-29', '00:20'), endDate: h('2026-11-29', '03:20'), stage: 'light' },
+    { startDate: h('2026-11-29', '03:20'), endDate: h('2026-11-29', '05:00'), stage: 'deep' },
+    { startDate: h('2026-11-29', '05:00'), endDate: h('2026-11-29', '07:00'), stage: 'rem' },
+    { startDate: h('2026-11-29', '07:00'), endDate: h('2026-11-29', '07:30'), stage: 'awake' },
+  ] };
+  const sinFases = { startDate: h('2026-11-29', '23:00'), endDate: h('2026-11-30', '06:00'), sourceName: 'Pixel Watch', hasStageData: false };
+  const tramos = tramosDeSueno([conFases, sinFases, { sleepState: 'asleep', startDate: h('2026-11-28', '01:00'), endDate: h('2026-11-28', '02:00') }]);
+  check(tramos.length === 7 && tramos[0].sleepState === 'awake' && tramos[0].sourceName === 'Samsung Health' && tramos[5].sleepState === 'asleep' && tramos[6].sleepState === 'asleep',
+    '(Android) una sesión de Health Connect con fases pasa a un tramo por fase; una sin fases, entera como dormido; lo del iPhone, tal cual');
+  const and = diasDesdeSalud({ sueno: [conFases, sinFases] });
+  check(and.find((d) => d.fecha === '2026-11-29')?.sueno_min === 400 && and.find((d) => d.fecha === '2026-11-30')?.sueno_min === 420,
+    '(Android) el sueño cuenta las fases dormido (ligero, profundo y REM: 6 h 40), sin los ratos despierto; la sesión sin fases, entera (7 h)');
 }
 
 console.log('Salud sin atajos: conectar, mandar y no mezclar cuentas (ui/salud-nativa.js)');
@@ -115,6 +131,25 @@ console.log('Salud sin atajos: conectar, mandar y no mezclar cuentas (ui/salud-n
   check(sn.entrenoEnSalud('s1') && !sn.entrenoEnSalud('s2'), 'y se recuerda para no apuntarlo dos veces');
   let enDemo = ''; try { await sn.conectarSaludNativa({ urlIntegraciones: () => null }, 'x'); } catch (e2) { enDemo = e2.message; }
   check(/demo/.test(enDemo), 'en la demo no se conecta nada de verdad');
+  // (Android, rama app-android) sin el plugin propio del iPhone: los permisos, con el plugin de Salud y el de leer lo de antes de 30 días
+  delete globalThis.Capacitor.Plugins.FbeSalud;
+  globalThis.Capacitor.getPlatform = () => 'android';
+  pedidos.length = 0;
+  await sn.conectarSaludNativa(api, 'atleta-and');
+  check(pedidos[0]?.[0] === 'capgo' && pedidos[0][1].requestHistoryAccess === true && pedidos[0][1].read.join() === 'steps,sleep,restingHeartRate,heartRateVariability' && pedidos[0][1].write.length === 0,
+    '(Android) al conectar, Health Connect pide leer los cuatro datos y lo de antes de 30 días (para los 60 días de al conectar); nada de apuntar');
+  Health.isAvailable = async () => ({ available: false });
+  let sinHC = ''; try { await sn.conectarSaludNativa(api, 'atleta-and2'); } catch (e3) { sinHC = e3.message; }
+  check(/Health Connect no está en este móvil/.test(sinHC) && /Google Play/.test(sinHC), '(Android) sin Health Connect, dice que la instale desde Google Play');
+  Health.isAvailable = async () => ({ available: true });
+  const t = sn.textosSalud(true), ti = sn.textosSalud(false);
+  check(t.hoja === 'Health Connect' && t.movil === 'móvil' && /Health Connect/.test(t.permisos) && ti.hoja === 'Salud del iPhone' && ti.permisos === sn.PERMISOS_SALUD && ti.permisos.startsWith('en la app Salud'),
+    '(Android) la hoja se llama Health Connect y dice dónde se cambian los permisos; en el iPhone, igual que antes');
+  check(sn.cambiaMovil('Los pasos del día, contando el iPhone y el reloj', true) === 'Los pasos del día, contando el móvil y el reloj' && sn.cambiaMovil('el iPhone', false) === 'el iPhone', '(Android) lo que es cada dato, con «el móvil»');
+  const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
+  check(saludApp.includes('explicaSalud(d.k)') && saludApp.includes('conEntrenamiento(atleta) && !android') && saludApp.includes('Abrir Health Connect') && !/'Salud del iPhone'|"Salud del iPhone"/.test(saludApp.replace(/\/\/.*$/gm, '')),
+    '(Android) la hoja usa esos textos, sin «Tus entrenos, en Salud» (Health Connect aún no los apunta) y con «Abrir Health Connect»');
+  delete globalThis.Capacitor.getPlatform;
 }
 
 console.log('Avisos del propio iPhone: el final del descanso y el permiso (datos/avisos-app.js)');
@@ -320,7 +355,7 @@ console.log('Salud, entrenos y avisos, enchufados');
   const sesion = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx'), encurso = leer('web/src/ui/atleta/EnCurso.jsx'), noti = leer('web/src/ui/NotificacionesHoja.jsx');
   const sn = leer('web/src/ui/salud-nativa.js');
   const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
-  check(conex.includes("if (esApp() && !esAppAndroid()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp() && !esAppAndroid()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
+  check(conex.includes("if (esApp()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp() && !esAppAndroid()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
     'en la app de iPhone, la hoja de Salud y «Apuntar en Salud» son las de la app (pedidas aparte); en la de Android, las de la web');
   check(saludApp.includes('Conectar con Salud') && !saludApp.includes('ATAJO_') && saludApp.includes('export function HojaSaludApp') && saludApp.includes('export function ApuntarEnSaludApp') && saludApp.includes('marcarEntrenoEnSalud(sesion.id)'),
     'que conecta con un botón (sin los pasos del atajo) y apunta el entreno directo, una sola vez');

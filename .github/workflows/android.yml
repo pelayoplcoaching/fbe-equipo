@@ -67,6 +67,12 @@ jobs:
           fi
           tail -n 5 "$RUNNER_TEMP/compilar.log"
           ls -la app/build/outputs/apk/debug/
+          # Los permisos de salud que acaban en la app: solo los que usa (Google pide justificar cada uno)
+          m=$(find app/build/intermediates -name AndroidManifest.xml -path '*merged_manifest*' | head -n 1)
+          echo "Permisos de salud ($m):"
+          grep -o 'android.permission.health\.[A-Z0-9_]*' "$m" | sort -u | tee "$RUNNER_TEMP/salud.txt"
+          sobran=$(grep -vxE 'android.permission.health.(READ_STEPS|READ_SLEEP|READ_RESTING_HEART_RATE|READ_HEART_RATE_VARIABILITY|READ_EXERCISE|WRITE_WEIGHT|READ_HEALTH_DATA_HISTORY)' "$RUNNER_TEMP/salud.txt" || true)
+          if [ -n "$sobran" ]; then echo "Sobran permisos de salud: $sobran"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: fbe-equipo-android-prueba

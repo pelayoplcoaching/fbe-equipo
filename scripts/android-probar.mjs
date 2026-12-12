@@ -138,6 +138,26 @@ await intenta('atleta', async () => {
   await tab('semana'); await foto('03-atleta-semana');
   await tab('progreso'); await foto('04-atleta-progreso');
   await tab('mensajes'); await foto('05-atleta-mensajes');
+  // (Health Connect) el plugin está y Android lo tiene; la hoja de Salud, con su nombre de Android
+  informe.salud = await page.evaluate(async () => { try { const H = window.Capacitor?.Plugins?.Health; return { plugin: !!H, disponible: H ? await H.isAvailable() : null }; } catch (e) { return { error: String(e) }; } });
+  paso(`Health Connect: ${JSON.stringify(informe.salud)}`);
+  if (!informe.salud?.plugin) fallo('falta el plugin de Salud (Health Connect) en Android');
+  await intenta('salud', async () => {
+    // (como las pruebas de la web: Perfil → pestaña «Ajustes», donde están las conexiones)
+    await page.evaluate(() => { location.hash = '#ajustes'; });
+    await espera(2500); await cerrar();
+    const aj = page.getByRole('tab', { name: 'Ajustes', exact: true });
+    if (await aj.count()) await aj.first().click({ timeout: 10000 }).catch(() => aj.first().dispatchEvent('click'));
+    await espera(1500);
+    const fila = page.locator('[aria-label="Health Connect: conectar o ver"]').first();
+    await fila.scrollIntoViewIfNeeded();
+    await fila.click({ timeout: 15000 }).catch(() => fila.dispatchEvent('click'));
+    await page.getByRole('dialog', { name: 'Health Connect' }).waitFor({ timeout: 20000 });
+    await foto('05b-health-connect');
+    await page.keyboard.press('Escape').catch(() => {});
+    await espera(800);
+    await tab('mensajes');
+  });
   // El botón «atrás» del móvil: vuelve a la pantalla de antes y la app sigue abierta
   const antes = page.url();
   await device.shell('input keyevent 4');

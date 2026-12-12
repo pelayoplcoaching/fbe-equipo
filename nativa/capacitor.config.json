@@ -16,7 +16,8 @@
       "@capacitor/local-notifications",
       "@capacitor/share",
       "@capacitor/splash-screen",
-      "@capacitor/status-bar"
+      "@capacitor/status-bar",
+      "@capgo/capacitor-health"
     ]
   },
   "plugins": {

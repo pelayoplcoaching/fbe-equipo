@@ -29,6 +29,7 @@ import { leerApuntes } from '../apuntes.js';
 import { InformeBloque, tituloBloque } from '../InformeBloque.jsx';
 import { usePersonal } from './Personal.jsx';
 import { HojaCompartir } from '../compartir-perezoso.jsx';
+import { esAppAndroid } from '../nativo.js';
 
 const kgTxt = (kg) => `${pesoNum(kg, 1)} ${etiquetaPeso()}`;
 export function useHistorial() {
@@ -726,7 +727,7 @@ function HojaPrivacidad({ salud, alCerrar }) {
   }, [atleta.id]);
   const p = d.datos?.personal;
   const quien = quienLee(atleta);
-  const v = privacidadDeUnVistazo({ suyo: esPorSuCuenta(atleta), salud, saludConectada: d.datos?.conectada, comunidad: d.datos?.comunidad, portada: d.datos?.portada, evitados: (p?.evitados || []).length, material: materialDe(p).deLaBase });
+  const v = privacidadDeUnVistazo({ suyo: esPorSuCuenta(atleta), salud, nombreSalud: esAppAndroid() ? 'Health Connect' : 'Salud del iPhone', saludConectada: d.datos?.conectada, comunidad: d.datos?.comunidad, portada: d.datos?.portada, evitados: (p?.evitados || []).length, material: materialDe(p).deLaBase });
   const Lista = ({ l }) => <ul class="lista privacidad-lista">{l.map((t) => <li key={t} class="peq"><Icono n="hecho" />{t}</li>)}</ul>;
   return (
     <Hoja titulo="Tu privacidad" alCerrar={alCerrar}>

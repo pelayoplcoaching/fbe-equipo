@@ -1,4 +1,4 @@
-// (app de iPhone) Salud sin atajos. Con el permiso de Salud, la app lee tus pasos, tu sueño, tu pulso en reposo y tu
+// (app de iPhone; en la rama app-android, también Android con Health Connect) Salud sin atajos. Con el permiso de Salud, la app lee tus pasos, tu sueño, tu pulso en reposo y tu
 // variabilidad (HRV) y los manda a la misma función que el atajo «FBE Salud» (integraciones/salud), en el mismo formato
 // (logica/salud-nativa.js). La clave personal se crea al conectar y se queda solo en este móvil y para este atleta (si en
 // el mismo iPhone entra otra cuenta, no se usa). Como la del atajo, deja de valer si se crea otra.
@@ -11,7 +11,7 @@
 //   · Los entrenos van a Salud con el plugin propio de la app (FbeSalud, nativa/ios/App/App/FbeSaludPlugin.swift), que
 //     también pide los permisos de lectura, para que salga una sola hoja de permisos.
 // Fuera de la app no hace nada: en la web siguen los atajos. Se pide aparte (import()), solo en la app.
-import { pluginNativo } from './nativo.js';
+import { pluginNativo, esAppAndroid } from './nativo.js';
 import { diasDesdeSalud } from '../logica/salud-nativa.js';
 import { urlFuncion } from '../logica/integraciones.js';
 
@@ -34,20 +34,35 @@ export async function saludNativaDisponible() {
   try { return !!(await H.isAvailable())?.available; } catch { return false; }
 }
 
-// Una sola hoja de permisos: leer los cuatro datos y apuntar entrenos (con el plugin de la app; si faltara, el de Salud)
+// Una sola hoja de permisos: leer los cuatro datos y apuntar entrenos (con el plugin de la app; si faltara, el de Salud).
+// (Android) En Health Connect, también el permiso de leer lo de antes de 30 días (si no, los 60 días de al conectar se
+// quedarían en 30); si el móvil no lo tiene, el plugin lo salta.
 async function pedirPermisos() {
   const E = pluginNativo('FbeSalud');
   if (E) return E.pedirPermisos({ leer: LEE, entrenos: true });
   const H = pluginNativo('Health');
-  if (!H) throw new Error('Salud no está disponible en este móvil');
-  return H.requestAuthorization({ read: LEE, write: [] });
+  if (!H) throw new Error(noDisponible());
+  return H.requestAuthorization(esAppAndroid() ? { read: LEE, write: [], requestHistoryAccess: true } : { read: LEE, write: [] });
 }
+// Dónde se cambian los permisos que se dieron (Salud no deja que la app los vea ni los cambie)
+export const PERMISOS_SALUD = 'en la app Salud, toca tu foto → Apps y servicios → FBE Equipo';
+// (Android, rama app-android) La hoja de Salud con Health Connect: su nombre, dónde se cambian los permisos y el móvil en
+// vez del iPhone (SaludApp.jsx). Textos aprobados por Pelayo.
+export const PERMISOS_HEALTH_CONNECT = 'en Health Connect → Permisos de las apps → FBE Equipo';
+export const textosSalud = (android = esAppAndroid()) => (android
+  ? { n: 'Health Connect', hoja: 'Health Connect', movil: 'móvil', permisos: PERMISOS_HEALTH_CONNECT }
+  : { n: 'Salud', hoja: 'Salud del iPhone', movil: 'iPhone', permisos: PERMISOS_SALUD });
+export const cambiaMovil = (texto, android = esAppAndroid()) => (android ? String(texto || '').replace(/iPhone/g, 'móvil') : texto);
+// (Android) sin Health Connect (Android 13 o anterior sin instalarla), se dice dónde está
+export const noDisponible = () => (esAppAndroid() ? 'Health Connect no está en este móvil: instálala desde Google Play y vuelve' : 'Salud no está disponible en este móvil');
+// (Android) Abrir Health Connect (los permisos de la app se cambian allí)
+export async function abrirHealthConnect() { try { await pluginNativo('Health')?.openHealthConnectSettings?.(); return true; } catch { return false; } }
 
 // Conectar: permisos, clave nueva (la del atajo, si había, deja de valer) y los últimos 14 días.
 // Devuelve { dias } (los que han salido) o { dias: 0, error } si se conectó pero no se pudo mandar nada.
 export async function conectarSaludNativa(api, atleta) {
   if (!api.urlIntegraciones() || !atleta) throw new Error('En la demo no se conecta Salud de verdad');
-  if (!(await saludNativaDisponible())) throw new Error('Salud no está disponible en este móvil');
+  if (!(await saludNativaDisponible())) throw new Error(noDisponible());
   await pedirPermisos();
   const enlace = await api.crearIntegracion('salud');
   guardar({ atleta, enlace, ultima: null });

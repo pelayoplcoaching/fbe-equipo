@@ -37,11 +37,13 @@ export function Conexiones({ salud }) {
   const i = datos.datos;
   const entrena = conEntrenamiento(atleta);
   const cerrar = () => { setAbrir(null); datos.recargar(true); };
+  // (Android, rama app-android) en la app de Android, Salud es Health Connect
+  const nombreSalud = esAppAndroid() ? 'Health Connect' : 'Salud del iPhone';
   return (
-    <GrupoIos titulo="Conexiones" id="grupo-conexiones" pie={propio ? 'Tu ficha de atleta: lo que llegue de tu iPhone va a tus hábitos y tu progreso. Sirve también para probar tus atajos antes de compartirlos.' : `Tus datos solo van de tu móvil a la app y los ve ${quienLee(atleta)}. Lo puedes quitar cuando quieras.`}>
-      <FilaIos icono="pasos" tono={i.salud?.activa ? 'ok' : ''} clase={`conexion-salud ${i.salud?.activa ? 'conectada' : ''}`} titulo="Salud del iPhone"
+    <GrupoIos titulo="Conexiones" id="grupo-conexiones" pie={propio ? `Tu ficha de atleta: lo que llegue de tu ${esAppAndroid() ? 'móvil' : 'iPhone'} va a tus hábitos y tu progreso. Sirve también para probar tus atajos antes de compartirlos.` : `Tus datos solo van de tu móvil a la app y los ve ${quienLee(atleta)}. Lo puedes quitar cuando quieras.`}>
+      <FilaIos icono="pasos" tono={i.salud?.activa ? 'ok' : ''} clase={`conexion-salud ${i.salud?.activa ? 'conectada' : ''}`} titulo={nombreSalud}
         detalle={i.salud?.activa ? (i.salud.ultimo ? `Conectada · último envío ${haceDias(i.salud.ultimo)}` : 'Conectada · aún no ha llegado nada') : 'Pasos, sueño, pulso y HRV, sin apuntarlos'}
-        alTocar={() => setAbrir('salud')} etiqueta="Salud del iPhone: conectar o ver" />
+        alTocar={() => setAbrir('salud')} etiqueta={`${nombreSalud}: conectar o ver`} />
       {entrena && <FilaIos icono="calendario" tono={i.calendario?.activo ? 'ok' : ''} clase={`conexion-calendario ${i.calendario?.activo ? 'conectada' : ''}`} titulo="Tus entrenos en tu calendario"
         detalle={i.calendario?.activo ? `Suscrito · ${i.calendario.hora}` : 'Se actualiza solo cuando cambia el plan'}
         alTocar={() => setAbrir('calendario')} etiqueta="Tus entrenos en tu calendario: suscribirte o ver" />}
@@ -80,7 +82,8 @@ function EnLaApp({ nombre, ...props }) {
 }
 
 export function HojaSalud({ estado, salud, alCerrar }) {
-  if (esApp() && !esAppAndroid()) return <EnLaApp nombre="HojaSaludApp" estado={estado} salud={salud} alCerrar={alCerrar} />;
+  // (Android, rama app-android) también en Android: la misma hoja, con Health Connect
+  if (esApp()) return <EnLaApp nombre="HojaSaludApp" estado={estado} salud={salud} alCerrar={alCerrar} />;
   const { api, atleta, aviso, modo, propio } = useApp();
   const [enlace, setEnlace] = useState(null);
   const [ocupado, setOcupado] = useState(false);

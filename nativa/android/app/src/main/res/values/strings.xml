@@ -4,4 +4,6 @@
     <string name="title_activity_main">FBE Equipo</string>
     <string name="package_name">com.fuerzabasadaenevidencia.equipo</string>
     <string name="custom_url_scheme">com.fuerzabasadaenevidencia.equipo</string>
+    <!-- (Health Connect) la política de privacidad pública de la app, la misma que la del App Store -->
+    <string name="health_connect_privacy_policy_url">https://atletas.fuerzabasadaenevidencia.com/privacidad.html</string>
 </resources>

@@ -431,7 +431,7 @@ function SaludRevision({ descanso }) {
   ].filter(Boolean);
   if (!xs.some(([k]) => k === 'sueno_min' || k === 'pasos')) return null;
   return (
-    <ul class="sld-rev" aria-label="Su semana, desde Salud del iPhone">
+    <ul class="sld-rev" aria-label="Su semana, desde Salud del móvil">
       {xs.map(([k, v]) => (
         <li key={k}>
           <IcoSalud k={k} />

@@ -149,10 +149,10 @@ export function ProgresoRevision({ f, abierto: abiertoInicial = false, alPedir =
           <section class={`rev-prog-bloque e-${COLOR[descanso.estado]}`} aria-label="Descanso y recuperación">
             <h2><span class="luz" aria-hidden="true" />Descanso y recuperación</h2>
             <dl class="rev-cifras">
-              {descanso.sueno ? <Comparado etiqueta={`Sueño por noche (${descanso.sueno.fuente === 'salud' ? 'del iPhone' : 'del check-in'})`} valor={descanso.sueno.esta} antes={descanso.sueno.antes} dif={descanso.sueno.esta != null && descanso.sueno.antes != null ? Math.round((descanso.sueno.esta - descanso.sueno.antes) * 10) / 10 : null} unidad=" h"
+              {descanso.sueno ? <Comparado etiqueta={`Sueño por noche (${descanso.sueno.fuente === 'salud' ? 'del móvil' : 'del check-in'})`} valor={descanso.sueno.esta} antes={descanso.sueno.antes} dif={descanso.sueno.esta != null && descanso.sueno.antes != null ? Math.round((descanso.sueno.esta - descanso.sueno.antes) * 10) / 10 : null} unidad=" h"
                 extra={descanso.sueno.fuente === 'salud' ? (descanso.sueno.cortas ? `${descanso.sueno.cortas} de ${descanso.sueno.noches} noches por debajo de 6 h` : null) : descanso.sueno.tramo ? `(tramo ${descanso.sueno.tramo} h)` : null} />
                 : <div class="rev-cifra"><dt>Sueño</dt><dd class="peq secundario">Sin datos</dd></div>}
-              {descanso.pasos && <Comparado etiqueta={`Pasos al día (${descanso.pasos.fuente === 'salud' ? 'del iPhone' : 'del check-in'})`} valor={descanso.pasos.esta} antes={descanso.pasos.antes} dif={descanso.pasos.antes != null ? descanso.pasos.esta - descanso.pasos.antes : null} decimales={0}
+              {descanso.pasos && <Comparado etiqueta={`Pasos al día (${descanso.pasos.fuente === 'salud' ? 'del móvil' : 'del check-in'})`} valor={descanso.pasos.esta} antes={descanso.pasos.antes} dif={descanso.pasos.antes != null ? descanso.pasos.esta - descanso.pasos.antes : null} decimales={0}
                 extra={descanso.pasos.objetivo ? `objetivo ${num(descanso.pasos.objetivo, 0)}${descanso.pasos.esta >= descanso.pasos.objetivo ? ' (cumplido)' : ''}` : null} />}
               {descanso.fc && <Comparado etiqueta="Pulso en reposo (frente a sus 4 semanas anteriores)" valor={descanso.fc.esta} antes={descanso.fc.base} dif={descanso.fc.dif} unidad=" ppm" decimales={0} alReves />}
               {descanso.hrv && <Comparado etiqueta="VFC (frente a sus 4 semanas anteriores)" valor={descanso.hrv.esta} antes={descanso.hrv.base} dif={descanso.hrv.dif} unidad=" ms" decimales={0} />}

@@ -10,7 +10,7 @@ import { mensajeDe } from '../../logica/personal.js';
 import { SUELO_DESCANSO, tipoDescanso } from '../../logica/calculos.js';
 import { hoyISO, sumarDias } from '../../logica/fechas.js';
 import { comoLlegasHoy, cifraSalud } from '../../logica/salud-vista.js';
-import { usePiezaWidget } from '../nativo.js';
+import { usePiezaWidget, esAppAndroid } from '../nativo.js';
 import { MedidorLuna } from '../salud-graficas.jsx';
 import { leerPreferencia, guardarPreferencia } from '../preferencias.js';
 import { vibrar } from '../hapticos.js';
@@ -87,7 +87,7 @@ export function HoyComoEstas({ salud, prep }) {
       {c && <p class={`hoy-como-estas nivel-${c.nivel}`}><Imagen id="como-estas" clase="ico-ilu" tamanos="44px" alternativa={<Icono n="sueno" />} /><span><strong>Hoy, por cómo estás. </strong>{sinTuCoach(c.texto, atleta)}</span></p>}
       {medidores && (
         <>
-          <div class="sld-lunas" role="group" aria-label="Cómo llegas hoy, desde Salud del iPhone">
+          <div class="sld-lunas" role="group" aria-label={`Cómo llegas hoy, desde ${esAppAndroid() ? 'Health Connect' : 'Salud del iPhone'}`}>
             <MedidorLuna k="sueno_min" dato={l.sueno} titulo="Sueño" />
             <MedidorLuna k="hrv" dato={l.hrv} titulo="HRV" />
             <MedidorLuna k="fc_reposo" dato={l.fc} titulo="Pulso" />

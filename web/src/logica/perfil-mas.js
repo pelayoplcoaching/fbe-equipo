@@ -348,11 +348,12 @@ export function alternarAtajo(lista, clave, fuera = []) {
 
 // 17. Qué ve cada uno, de un vistazo (solo lo que de verdad pasa con lo suyo)
 // suyo: va por su cuenta (FBE Esencial): sin mensajes, vídeos ni manual, y quien lo ve es Pelayo
-export function privacidadDeUnVistazo({ salud = false, saludConectada = false, comunidad = false, portada = false, evitados = 0, material = false, suyo = false } = {}) {
+// (Android, rama app-android) nombreSalud: «Health Connect» en la app de Android; si no, «Salud del iPhone»
+export function privacidadDeUnVistazo({ salud = false, saludConectada = false, comunidad = false, portada = false, evitados = 0, material = false, suyo = false, nombreSalud = 'Salud del iPhone' } = {}) {
   const coach = suyo ? ['Tus sesiones, series y notas', 'Tus fotos de progreso', 'Lo tuyo: tu porqué, tu meta y tu música']
     : ['Tus sesiones, series y notas', 'Tus mensajes y los vídeos y fotos que le envías', 'Lo tuyo: tu porqué, tu meta, tu manual y tu música'];
   if (salud) coach.push('Tu peso, tus medidas, tus check-ins y cómo llegas a cada sesión');
-  if (saludConectada) coach.push('Lo que llega de Salud del iPhone (pasos, sueño, pulso)');
+  if (saludConectada) coach.push(`Lo que llega de ${nombreSalud} (pasos, sueño, pulso)`);
   if (evitados || material) coach.push('Lo que prefieres evitar y tu material');
   if (portada) coach.push('Tu foto de portada');
   const equipo = comunidad

@@ -105,7 +105,7 @@ export function SaludDelMovil({ atleta }) {
       <h2>Desde su iPhone</h2>
       <div class="panel panel-pad pila-s">
         <Imagen id="integraciones" clase="franja-ilu franja-pegada franja-integraciones" tamanos="(min-width: 640px) 560px, 100vw" />
-        <p class="peq secundario">{d.conectada ? `Salud del iPhone conectada · último envío ${haceDias(d.ultimo) || 'aún ninguno'}` : 'Ya no está conectada (se ve lo que llegó)'}. Media de los 7 últimos días; al lado, el cambio frente a los 7 anteriores.</p>
+        <p class="peq secundario">{d.conectada ? `Salud del móvil conectada · último envío ${haceDias(d.ultimo) || 'aún ninguno'}` : 'Ya no está conectada (se ve lo que llegó)'}. Media de los 7 últimos días; al lado, el cambio frente a los 7 anteriores.</p>
         {u.dias ? (
           <dl class="sld-tarjetas">
             {tarjeta('sueno_min')}

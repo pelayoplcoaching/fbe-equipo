@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
 import { Icono } from '../comunes.jsx';
-import { pluginNativo } from '../nativo.js';
+import { pluginNativo, esAppAndroid } from '../nativo.js';
 import { entrenosParaCardio } from '../../logica/cardio-salud.js';
 import { NOMBRE_MODALIDAD } from '../../logica/cardio.js';
 import { num } from '../../logica/calculos.js';
@@ -46,6 +46,9 @@ export function TraerDeSalud({ fecha, alElegir }) {
     try { el?.scrollIntoView?.({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' }); el?.querySelector?.('.bns-fila')?.focus?.({ preventScroll: true }); } catch { /* */ }
   }, [lista]);
   const H = pluginNativo('Health');
+  // (Android, rama app-android) en Android, de Health Connect (sin los kilómetros: el plugin solo los da con permiso de
+  // calorías, que la app no pide)
+  const android = esAppAndroid(), N = android ? 'Health Connect' : 'Salud';
   if (!H?.queryWorkouts) return null;
 
   const traer = async () => {
@@ -64,7 +67,7 @@ export function TraerDeSalud({ fecha, alElegir }) {
     } catch {
       // (524) no se puede leer Salud: el toque de aviso con su sonido
       vibrar('aviso');
-      setError('No he podido leer Salud. En Ajustes del iPhone → Salud → Acceso a datos, deja a FBE Equipo leer los entrenos.');
+      setError(android ? 'No he podido leer Health Connect. En Health Connect → Permisos de las apps → FBE Equipo, deja leer los entrenos.' : 'No he podido leer Salud. En Ajustes del iPhone → Salud → Acceso a datos, deja a FBE Equipo leer los entrenos.');
     }
     setCargando(false);
   };
@@ -76,7 +79,7 @@ export function TraerDeSalud({ fecha, alElegir }) {
         {!lista && (
           <button type="button" class={`btn btn-peq plano bns-traer${elegido ? ' bns-hecho' : ''}`} onClick={traer} disabled={cargando}>
             {/* (69) tras elegir uno, el corazón se vuelve un check un momento */}
-            <span class="bns-traer-i">{elegido ? <Icono n="hecho" class="bns-traer-svg" /> : <DeSalud />}</span> {cargando ? 'Mirando en Salud…' : 'Traer de Salud'}
+            <span class="bns-traer-i">{elegido ? <Icono n="hecho" class="bns-traer-svg" /> : <DeSalud />}</span> {cargando ? `Mirando en ${N}…` : `Traer de ${N}`}
           </button>
         )}
         {/* (59) mientras mira, dos filas que brillan en lugar de la lista */}
@@ -107,7 +110,7 @@ export function TraerDeSalud({ fecha, alElegir }) {
               </li>
             ))}
           </ul>
-        ) : <p class="peq bns-nota bns-vacio" role="status"><DeSalud clase="bns-nota-i" /><span>No hay entrenos de cardio de ese día en Salud.</span></p>)}
+        ) : <p class="peq bns-nota bns-vacio" role="status"><DeSalud clase="bns-nota-i" /><span>No hay entrenos de cardio de ese día en {N}.</span></p>)}
       </div>
     </div>
   );
