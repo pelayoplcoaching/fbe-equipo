@@ -14,7 +14,8 @@ struct DescansoVivo: Widget {
             Group {
                 if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
             }
-            .activityBackgroundTint(Paleta.nocheHonda)
+            // (premium 291) el fondo de la pantalla bloqueada, de la noche de la app (también en StandBy, a pantalla completa)
+            .activityBackgroundTint(Paleta.nocheHonda.opacity(0.96))
             .activitySystemActionForegroundColor(Paleta.blanco)
             .widgetURL(Enlace.url("sesion"))
         } dynamicIsland: { ctx in
@@ -92,7 +93,9 @@ struct AnilloLuna: View {
                     .tint(estado.fin.timeIntervalSinceNow <= 10 ? Paleta.oro : Paleta.lila)
             }
             // (belleza 188) la luna, de lavanda a lila
+            // (premium 298) la luna, con su brillo
             Image(systemName: "moon.fill").font(.system(size: luna, weight: .semibold))
+                .shadow(color: Paleta.lila.opacity(0.6), radius: luna * 0.25)
                 .foregroundStyle(LinearGradient(colors: [Paleta.blanco, Paleta.lavanda, Paleta.lila], startPoint: .topLeading, endPoint: .bottomTrailing))
         }
     }
@@ -143,7 +146,8 @@ struct EtiquetaDescanso: View {
         HStack(spacing: 4) {
             if logo { LogoFBE(tam: 14).padding(.trailing, 2) }
             IconoEtiqueta(nombre: "timer")
-            Text("Descanso").font(.etiqueta(13))
+            // (premium 288) «Descanso», con más peso (Apple pide letra media o más en la isla)
+            Text("Descanso").font(.system(size: 14, weight: .bold))
         }
         .foregroundStyle(Paleta.lavanda)
     }
@@ -185,7 +189,8 @@ struct PuntosSerie: View {
     }
     var body: some View {
         if let c = cifras {
-            HStack(spacing: 3) {
+            // (premium 294) los puntos de la serie, un poco más separados
+            HStack(spacing: 4) {
                 // (belleza 200) las series hechas brillan; la que va, un punto más grande
                 ForEach(0..<c.1, id: \.self) { k in
                     Circle().fill(k < c.0 ? Paleta.oro : Color.white.opacity(0.18))
@@ -214,7 +219,8 @@ struct CuentaCompacta: View {
     var body: some View {
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
             // (belleza 194) la cuenta de la isla compacta, con un halo de oro
-            .font(.cifra(15)).monospacedDigit().foregroundStyle(Paleta.oro).frame(maxWidth: 46)
+            // (premium 290) la cuenta compacta, más grande: se lee de un vistazo
+            .font(.cifra(17)).monospacedDigit().foregroundStyle(Paleta.oro).frame(maxWidth: 48)
             .shadow(color: Paleta.oro.opacity(0.45), radius: 4)
     }
 }
@@ -224,6 +230,8 @@ struct IslaAnillo: View {
     var body: some View {
         AnilloLuna(estado: estado, luna: 14, fondo: true).frame(width: 48, height: 48).padding(.leading, 4)
             .shadow(color: Paleta.lila.opacity(0.4), radius: 8)
+            // (premium 292) el anillo de la isla, pegado a la esquina como pide Apple (márgenes concéntricos)
+            .padding(.top, 2)
     }
 }
 
@@ -249,7 +257,8 @@ struct Botones: View {
         HStack(spacing: 10) {
             Button(intent: DescansoMas30()) {
                 // (belleza 191) «+30 s», con un brillo arriba como el de «Saltar»
-                Text("+30 s").font(.etiqueta(14)).foregroundStyle(Paleta.blanco)
+                // (premium 293) «+30 s», con las cifras de la app
+                Text("+30 s").font(.cifra(17)).foregroundStyle(Paleta.blanco)
                     .frame(maxWidth: .infinity).frame(height: 34)
                     .background(Capsule().fill(LinearGradient(colors: [Paleta.tarjeta, Paleta.noche], startPoint: .top, endPoint: .bottom))
                         .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.14), .clear], startPoint: .top, endPoint: .center)))
@@ -285,7 +294,8 @@ struct DescansoBloqueada: View {
                     }
                     if let s = estado.serie {
                         HStack(spacing: 7) {
-                            Ficha(texto: s, icono: "repeat")
+                            // (premium 297) la serie del descanso, en su ficha lila
+                            Ficha(texto: s, icono: "repeat", color: Paleta.lila)
                             PuntosSerie(serie: s)
                         }
                     }
@@ -295,7 +305,8 @@ struct DescansoBloqueada: View {
             }
             BarraDescanso(estado: estado)
         }
-        .padding(14)
+        // (premium 295) el margen de 14 puntos de las notificaciones, y un poco más arriba y abajo
+        .padding(.horizontal, 14).padding(.vertical, 15)
         .background(
             ZStack {
                 LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
@@ -319,7 +330,8 @@ struct EtiquetaSesion: View {
             if logo { LogoFBE(tam: 14).padding(.trailing, 2) }
             // (belleza 193) las pesas, en su pastilla
             IconoEtiqueta(nombre: "dumbbell.fill")
-            Text(nombre?.isEmpty == false ? nombre! : "Sesión").font(.etiqueta(13)).lineLimit(1)
+            // (premium 289) el nombre de la sesión, con más peso
+            Text(nombre?.isEmpty == false ? nombre! : "Sesión").font(.system(size: 14, weight: .bold)).lineLimit(1)
         }
         .foregroundStyle(Paleta.lavanda)
     }
@@ -390,7 +402,8 @@ struct IslaAbajoSesion: View {
         VStack(spacing: 6) {
             if let a = lineaAhoraSesion(estado) { a.lineLimit(1) }
             HStack(spacing: 8) {
-                if let s = estado.serie { Ficha(texto: s, icono: "repeat") }
+                // (premium 299) en la isla, la serie también en oro
+                if let s = estado.serie { Ficha(texto: s, icono: "repeat", color: Paleta.oro) }
                 Spacer(minLength: 4)
                 if let l = lineaSeries(estado) { l.lineLimit(1) }
             }
@@ -420,7 +433,8 @@ struct SesionBloqueada: View {
                 if let a = lineaAhoraSesion(estado) { a.lineLimit(1) }
                 if let s = estado.serie {
                     HStack(spacing: 7) {
-                        Ficha(texto: s, icono: "repeat")
+                        // (premium 296) la serie, en su ficha de oro
+                        Ficha(texto: s, icono: "repeat", color: Paleta.oro)
                         PuntosSerie(serie: s)
                     }
                 }

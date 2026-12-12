@@ -57,21 +57,24 @@ struct LoDeHoyVista: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 5) {
                     // (belleza 141) el icono en su pastilla, como en la cabecera de los demás
-                    Image(systemName: Iconos.loDeHoy).font(.system(size: 10, weight: .bold)).foregroundStyle(Paleta.hoy(esquema))
+                    // (premium 247) con su relieve
+                    Image(systemName: Iconos.loDeHoy).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.hoy(esquema))
                         .frame(width: 17, height: 17)
                         .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(pleno ? Paleta.hoy(esquema).opacity(0.16) : .clear))
                         .widgetAccentable()
-                    Text("Lo de hoy").font(.etiqueta(13)).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable()
+                    // (premium 241) el nombre, con aire entre letras como en los demás
+                    Text("Lo de hoy").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable()
                     Spacer(minLength: 4)
                     // (belleza 147) las que no caben, con su «+»
-                    if lista.count > 6 { Ficha(texto: "\(lista.count - 6)", icono: "plus") }
+                    // (premium 246) en lila
+                    if lista.count > 6 { Ficha(texto: "\(lista.count - 6)", icono: "plus", color: Paleta.lila) }
                     if todo {
                         // (belleza 148) con todo hecho, «Todo hecho» brilla en verde
                         Label(Textos.todoHecho, systemImage: "checkmark.circle.fill").font(.etiqueta(12)).foregroundStyle(Paleta.verdeTexto(esquema))
                             .shadow(color: pleno ? Paleta.verde.opacity(0.5) : .clear, radius: 5)
                     } else {
                         // (belleza 146) lo hecho, en firme; el total, en segundo plano
-                        (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text(" de \(lista.count)").foregroundStyle(Paleta.secundaria(esquema)))
+                        (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text(" de \(lista.count)").foregroundStyle(Paleta.terciaria(esquema)))
                             .font(.cifra(14))
                             .contentTransition(.numericText(value: Double(hechas)))
                     }
@@ -81,8 +84,9 @@ struct LoDeHoyVista: View {
                 .invalidatableContent()
                 // (belleza 142) la barra, un punto más gruesa
                 Barra(valor: Double(hechas) / Double(lista.count), alto: 5).invalidatableContent()
-                LazyVGrid(columns: holgado ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
-                          alignment: .leading, spacing: 5) {
+                // (premium 242) un poco más de aire entre casillas
+                LazyVGrid(columns: holgado ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 7), GridItem(.flexible(), spacing: 7)],
+                          alignment: .leading, spacing: 6) {
                     ForEach(lista.prefix(6)) { c in casilla(c) }
                 }
                 Spacer(minLength: 0)
@@ -98,7 +102,8 @@ struct LoDeHoyVista: View {
             HStack(spacing: 7) {
                 ZStack {
                     // (belleza 143) el círculo por marcar, con un velo de su color
-                    if !c.hecho { Circle().fill(colorCosa(c.id, esquema).opacity(0.14)); Circle().strokeBorder(colorCosa(c.id, esquema).opacity(0.9), lineWidth: 1.5) }
+                    // (premium 240) el círculo por marcar, hundido; (248) con el trazo un punto más fino
+                    if !c.hecho { Circle().fill(colorCosa(c.id, esquema).opacity(0.14).shadow(.inner(color: Color.black.opacity(0.25), radius: 1, y: 0.5))); Circle().strokeBorder(colorCosa(c.id, esquema).opacity(0.9), lineWidth: 1.3) }
                     // (belleza 150) con pocas, el icono más grande
                     Image(systemName: c.hecho ? "checkmark.circle.fill" : iconoCosa(c.id))
                         .font(.system(size: c.hecho ? (holgado ? 21 : 19) : (holgado ? 10 : 8.5), weight: c.hecho ? .regular : .heavy))
@@ -111,17 +116,22 @@ struct LoDeHoyVista: View {
                 .shadow(color: c.hecho && pleno ? Paleta.verde.opacity(0.4) : .clear, radius: 3)
                 .widgetAccentable()
                 Text(c.txt).font(.system(size: holgado ? 14 : 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
-                    .foregroundStyle(c.hecho ? Paleta.secundaria(esquema) : Paleta.tinta(esquema))
-                    .strikethrough(c.hecho, color: Paleta.secundaria(esquema).opacity(0.6))
+                    // (premium 239) lo hecho, en el tono más suave
+                    .foregroundStyle(c.hecho ? Paleta.terciaria(esquema) : Paleta.tinta(esquema))
+                    .strikethrough(c.hecho, color: Paleta.terciaria(esquema))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .frame(height: holgado ? 28 : 26)
+            // (premium 244) con pocas, más altas
+            .frame(height: holgado ? 30 : 26)
             // (belleza 145) lo hecho, con un verde que se apaga hacia la derecha; (149) lo pendiente, con su canto
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+            // (premium 243) esquinas un punto más suaves
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(c.hecho ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde.opacity(esquema == .dark ? 0.18 : 0.16), Paleta.verde.opacity(0.05)], startPoint: .leading, endPoint: .trailing))
                               : AnyShapeStyle(Paleta.ficha(esquema))))
-            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(c.hecho ? Color.clear : Paleta.linea(esquema), lineWidth: 0.5))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(c.hecho ? Color.clear : Paleta.linea(esquema), lineWidth: 0.5))
+            // (premium 245) en claro, cada casilla se levanta un poco del papel
+            .sombraTarjeta(esquema, 0.5)
             .contentShape(Rectangle())
         }
         .buttonStyle(EstiloPulsar())
@@ -204,26 +214,30 @@ struct SemanaVista: View {
                 if (s.racha ?? 0) <= 0 { Spacer(minLength: 0) }
                 ZStack {
                     // (belleza 151) con sus cuatro marcas
-                    Aro(valor: Double(s.hechas) / Double(max(s.total, 1)), grosor: 6, colores: colores(s), marcas: true)
+                    // (premium 251) el anillo del pequeño, más grueso, como los de Actividad
+                    Aro(valor: Double(s.hechas) / Double(max(s.total, 1)), grosor: 7, colores: colores(s), marcas: true)
                         .shadow(color: completa(s) && pleno ? Paleta.oro.opacity(0.4) : .clear, radius: 6)
                     VStack(spacing: -3) {
-                        Text("\(s.hechas)").font(.cifra(25)).foregroundStyle(Paleta.tinta(esquema))
+                        // (premium 249) la cifra, en degradado; (250) «de 4», en el tono suave
+                        Text("\(s.hechas)").font(.cifra(26)).foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
                             .contentTransition(.numericText(value: Double(s.hechas)))
-                        Text("de \(s.total)").font(.cifra(11)).foregroundStyle(Paleta.secundaria(esquema))
+                        Text("de \(s.total)").font(.cifra(11)).foregroundStyle(Paleta.terciaria(esquema))
                     }
                 }
                 .frame(width: 62, height: 62)
                 if let r = s.racha, r > 0 {
                     VStack(alignment: .leading, spacing: 0) {
                         Llama(tam: 18, viva: r >= 4)
-                        Text("\(r)").font(.cifra(25)).foregroundStyle(Paleta.tinta(esquema))
+                        // (premium 252) la racha, con el calor de la llama
+                        Text("\(r)").font(.cifra(26)).foregroundStyle(LinearGradient(colors: [Paleta.tinta(esquema), r >= 4 ? Paleta.oro : Paleta.tinta(esquema)], startPoint: .top, endPoint: .bottom))
                             .contentTransition(.numericText(value: Double(r)))
                     }
                 }
                 Spacer(minLength: 0)
             }
             Spacer(minLength: 0)
-            TiraSemana(dias: s.dias, alto: 13, letras: false)
+            // (premium 253) los siete días, un punto más grandes
+            TiraSemana(dias: s.dias, alto: 14, letras: false)
         }
     }
 
@@ -235,19 +249,23 @@ struct SemanaVista: View {
                     Aro(valor: Double(s.hechas) / Double(max(s.total, 1)), grosor: 5, colores: colores(s))
                         .shadow(color: completa(s) && pleno ? Paleta.oro.opacity(0.4) : .clear, radius: 5)
                     // (belleza 153) el icono de dentro, en degradado
+                    // (premium 260) el check de la semana completa, más grueso
                     Image(systemName: completa(s) ? "checkmark" : Iconos.hoy)
-                        .font(.system(size: completa(s) ? 14 : 13, weight: .bold))
+                        .font(.system(size: completa(s) ? 16 : 13, weight: completa(s) ? .heavy : .bold))
                         .foregroundStyle(completa(s) ? AnyShapeStyle(LinearGradient(colors: [Paleta.oro, Paleta.oroHondo], startPoint: .top, endPoint: .bottom))
                                                      : AnyShapeStyle(LinearGradient(colors: [Paleta.lavanda, Paleta.lila], startPoint: .top, endPoint: .bottom)))
                 }
-                .frame(width: 42, height: 42)
+                // (premium 257) el anillo del mediano, un poco mayor
+                .frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text("\(s.hechas)").font(.cifra(30)).foregroundStyle(Paleta.tinta(esquema))
+                        // (premium 254) la cifra grande, en degradado; «de 4», suave
+                        Text("\(s.hechas)").font(.cifra(32)).foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
                             .contentTransition(.numericText(value: Double(s.hechas)))
-                        Text("de \(s.total)").font(.cifra(17)).foregroundStyle(Paleta.secundaria(esquema))
+                        Text("de \(s.total)").font(.cifra(17)).foregroundStyle(Paleta.terciaria(esquema))
                     }
-                    Text("sesiones hechas").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema))
+                    // (premium 255) la etiqueta, con un poco de aire
+                    Text("sesiones hechas").font(.system(size: 12, weight: .medium)).tracking(0.1).foregroundStyle(Paleta.secundaria(esquema))
                 }
                 if let r = s.racha, r > 0 {
                     // (belleza 154) la raya, que se apaga arriba y abajo
@@ -255,10 +273,11 @@ struct SemanaVista: View {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: 3) {
                             Llama(tam: 17, viva: r >= 4)
-                            Text("\(r)").font(.cifra(30)).foregroundStyle(Paleta.tinta(esquema))
+                            // (premium 256) la racha, del mismo tamaño que la cifra de sesiones
+                            Text("\(r)").font(.cifra(32)).foregroundStyle(Paleta.tinta(esquema))
                                 .contentTransition(.numericText(value: Double(r)))
                         }
-                        Text(r == 1 ? "semana seguida" : "semanas seguidas").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema))
+                        Text(r == 1 ? "semana seguida" : "semanas seguidas").font(.system(size: 12, weight: .medium)).tracking(0.1).foregroundStyle(Paleta.secundaria(esquema))
                     }
                 }
                 Spacer(minLength: 0)
@@ -296,7 +315,8 @@ struct SemanaVista: View {
             .widgetAccentable()
             if let s, e.deHoy {
                 HStack(spacing: 5) {
-                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in puntoDia(d.e, tam: 10) }
+                    // (premium 258) los días, un punto más grandes
+                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in puntoDia(d.e, tam: 11) }
                 }
                 HStack(spacing: 8) {
                     // (belleza 158) las cifras, con la letra estrecha de los widgets
@@ -318,7 +338,8 @@ struct SemanaVista: View {
 
     @ViewBuilder private var linea: some View {
         if let s, e.deHoy {
-            Label { Text("\(s.hechas) de \(s.total) esta semana") } icon: { Image(systemName: Iconos.hoy) }
+            // (premium 259) en línea, la llama si hay racha
+            Label { Text("\(s.hechas) de \(s.total) esta semana") } icon: { Image(systemName: (s.racha ?? 0) > 0 ? "flame.fill" : Iconos.hoy) }
         } else {
             Label { Text("Tu semana") } icon: { Image(systemName: Iconos.hoy) }
         }
@@ -377,11 +398,14 @@ struct LlegasVista: View {
                 Circle().fill(LinearGradient(colors: [Paleta.celeste.opacity(0.3), Paleta.celeste.opacity(0.12)], startPoint: .top, endPoint: .bottom))
                 // (belleza 165) y con su aro fino
                 Circle().strokeBorder(Paleta.celeste.opacity(0.35), lineWidth: 0.6)
-                Image(systemName: "moon.stars.fill").font(.system(size: 10, weight: .semibold)).foregroundStyle(Paleta.celesteTexto(esquema))
+                // (premium 261) la luna con estrellas, en dos capas
+                Image(systemName: "moon.stars.fill").font(.system(size: 10, weight: .semibold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.celesteTexto(esquema))
             }
-            .frame(width: 20, height: 20)
+            // (premium 269) el círculo de la luna, un poco mayor
+            .frame(width: 21, height: 21)
             .shadow(color: Paleta.celeste.opacity(0.35), radius: 4)
-            Text("Sueño").font(.etiqueta(12)).foregroundStyle(Paleta.secundaria(esquema))
+            // (premium 262) «Sueño», con aire entre letras
+            Text("Sueño").font(.etiqueta(12)).tracking(0.2).foregroundStyle(Paleta.secundaria(esquema))
             Spacer(minLength: 2)
             tramos(l.nivel)
         }
@@ -390,9 +414,12 @@ struct LlegasVista: View {
     private func frase(_ l: DatosWidgets.Llegas, _ tam: CGFloat, lineas: Int) -> some View {
         HStack(alignment: .top, spacing: 7) {
             // (belleza 167) la raya del tramo, de su color a más claro
-            Capsule().fill(LinearGradient(colors: [Self.color(l.nivel), Self.color(l.nivel).opacity(0.45)], startPoint: .top, endPoint: .bottom)).frame(width: 3).widgetAccentable()
+            // (premium 270) la raya del tramo, con su brillo
+            Capsule().fill(LinearGradient(colors: [Self.color(l.nivel), Self.color(l.nivel).opacity(0.45)], startPoint: .top, endPoint: .bottom)).frame(width: 3)
+                .shadow(color: Self.color(l.nivel).opacity(0.5), radius: 3).widgetAccentable()
             // (belleza 169) con un poco más de aire entre líneas
-            Text(l.frase ?? "").font(.system(size: tam, weight: .medium)).foregroundStyle(Paleta.tinta(esquema))
+            // (premium 265) la frase, un punto más clara que las cifras
+            Text(l.frase ?? "").font(.system(size: tam, weight: .medium)).foregroundStyle(Paleta.tinta(esquema).opacity(0.92))
                 .lineSpacing(1.5)
                 .lineLimit(lineas).minimumScaleFactor(0.85)
                 .privacySensitive()
@@ -404,7 +431,8 @@ struct LlegasVista: View {
         VStack(alignment: .leading, spacing: 5) {
             Cabecera(texto: "Cómo llegas", icono: Iconos.llegas)
             filaSueno(l)
-            sueno(l.sueno, 28).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+            // (premium 267) las cifras del pequeño, un punto mayores
+            sueno(l.sueno, 30).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
                 .shadow(color: pleno && esquema == .dark ? Paleta.lila.opacity(0.3) : .clear, radius: 6)
             Spacer(minLength: 0)
             if l.frase != nil { frase(l, 12, lineas: 3) }
@@ -420,7 +448,8 @@ struct LlegasVista: View {
                 VStack(alignment: .leading, spacing: 6) {
                     filaSueno(l)
                     // (belleza 162) las cifras del sueño, con un halo lila
-                    sueno(l.sueno, 34).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
+                    // (premium 268) y las del mediano
+                    sueno(l.sueno, 36).lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
                         .shadow(color: pleno && esquema == .dark ? Paleta.lila.opacity(0.3) : .clear, radius: 7)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -433,6 +462,8 @@ struct LlegasVista: View {
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema))
                             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinearGradient(colors: [Color.white.opacity(esquema == .dark ? 0.05 : 0.3), .clear], startPoint: .top, endPoint: .center))))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Self.color(l.nivel).opacity(0.28), lineWidth: 0.8))
+                        // (premium 266) y se levanta del papel en claro
+                        .sombraTarjeta(esquema)
                 }
             }
         }
@@ -448,9 +479,10 @@ struct LlegasVista: View {
     /// «7 h 32 min»: las cifras grandes (en degradado) y las unidades pequeñas
     private func sueno(_ s: String?, _ tam: CGFloat) -> Text {
         guard let s, !s.isEmpty else { return Text("–").font(.cifra(tam)).foregroundStyle(Paleta.secundaria(esquema)) }
+        // (premium 264) las unidades, en el tono más suave: la cifra manda
         return cifrasYUnidades(s, grande: tam, chica: tam * 0.54,
                                cifra: LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom),
-                               unidad: Paleta.secundaria(esquema))
+                               unidad: Paleta.terciaria(esquema))
     }
 
     /// El tramo en tres rayas (como una batería): una en coral, dos en oro, tres en verde; la última encendida brilla
@@ -461,6 +493,8 @@ struct LlegasVista: View {
                 // (belleza 163) las rayas del tramo, más altas
                 Capsule().fill(k <= i ? Self.color(n) : Paleta.ficha(esquema)).frame(width: 10, height: 5)
                     .shadow(color: k == i ? Self.color(n).opacity(0.8) : .clear, radius: 3)
+                // (premium 263) las rayas apagadas, hundidas
+                .overlay(Capsule().strokeBorder(k <= i ? Color.clear : Paleta.linea(esquema), lineWidth: 0.5))
             }
         }
         .widgetAccentable()
@@ -551,7 +585,8 @@ struct MenuVista: View {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 5) {
                             // (belleza 171) el plato, a todo color, en degradado; (173) tachado al comerlo
-                            Text(m.plato ?? "").font(.system(size: 17, weight: .bold))
+                            // (premium 271) el plato, como un titular
+                            Text(m.plato ?? "").font(.system(size: 17, weight: .bold)).tracking(-0.3)
                                 .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
                                                  : pleno ? AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
                                                  : AnyShapeStyle(Paleta.tinta(esquema)))
@@ -590,11 +625,13 @@ struct MenuVista: View {
             ZStack {
                 Circle().fill(LinearGradient(colors: [colorComida(cab, esquema).opacity(0.3), colorComida(cab, esquema).opacity(0.12)], startPoint: .top, endPoint: .bottom))
                     .overlay(Circle().strokeBorder(colorComida(cab, esquema).opacity(0.35), lineWidth: 0.6))
-                Image(systemName: iconoComida(cab)).font(.system(size: 9, weight: .bold)).foregroundStyle(colorComida(cab, esquema))
+                // (premium 273) el icono de la comida, con su relieve
+                Image(systemName: iconoComida(cab)).font(.system(size: 9, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(colorComida(cab, esquema))
             }
             .frame(width: 18, height: 18)
             .widgetAccentable()
-            Text(cab ?? "Ahora toca").font(.etiqueta(13)).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1)
+            // (premium 272) «Ahora toca · comida», con aire entre letras
+            Text(cab ?? "Ahora toca").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1)
             Spacer(minLength: 4)
             LogoFBE()
         }
@@ -609,13 +646,16 @@ struct MenuVista: View {
             let llega = obj > 0 && v >= obj
             VStack(spacing: 2) {
                 ZStack {
-                    Aro(valor: obj > 0 ? v / obj : 0, grosor: 7, colores: llega ? [Paleta.oro, Paleta.oroHondo] : [Paleta.verde, Paleta.turquesa], marcas: true)
+                    // (premium 275) el anillo, un poco más grueso
+                    Aro(valor: obj > 0 ? v / obj : 0, grosor: 8, colores: llega ? [Paleta.oro, Paleta.oroHondo] : [Paleta.verde, Paleta.turquesa], marcas: true)
                         .shadow(color: llega ? Paleta.oro.opacity(0.45) : .clear, radius: 6)
-                    cifrasYUnidades(ll, grande: 21, chica: 12, cifra: Paleta.tinta(esquema), unidad: Paleta.secundaria(esquema))
+                    // (premium 274) la cifra del anillo, en degradado; la unidad, suave
+                    cifrasYUnidades(ll, grande: 22, chica: 12, cifra: LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom), unidad: Paleta.terciaria(esquema))
                         .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 11)
                         .contentTransition(.numericText(value: v))
                 }
-                .frame(width: 76, height: 76)
+                // (premium 276) y mayor
+                .frame(width: 80, height: 80)
                 // (belleza 175b) al llegar al objetivo, unos destellos de oro
                 .overlay(alignment: .topLeading) {
                     if llega && pleno && m.comido != true {
@@ -648,8 +688,10 @@ struct MenuVista: View {
             }
         } else {
             ZStack {
-                Circle().fill(colorComida(m.cab, esquema).opacity(0.12))
-                Image(systemName: iconoComida(m.cab)).font(.system(size: 34)).foregroundStyle(colorComida(m.cab, esquema).opacity(0.55))
+                // (premium 278) su círculo, en degradado
+                Circle().fill(LinearGradient(colors: [colorComida(m.cab, esquema).opacity(0.2), colorComida(m.cab, esquema).opacity(0.06)], startPoint: .top, endPoint: .bottom))
+                // (premium 277) sin cifras, el icono grande con su relieve
+                Image(systemName: iconoComida(m.cab)).font(.system(size: 34)).symbolRenderingMode(.hierarchical).foregroundStyle(colorComida(m.cab, esquema).opacity(0.7))
             }
             .frame(width: 76, height: 76)
             .shadow(color: colorComida(m.cab, esquema).opacity(0.25), radius: 10)

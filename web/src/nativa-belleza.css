@@ -314,3 +314,156 @@
 /* (98) todo lo que se toca mide al menos 44 px de alto (las filas, 56 y 60; las baldosas, 64 y 88) */
 /* Las animaciones son las de la app (girar, vista-entra, ilu-traza, lobo-onda, record-destello, check-pop, ap-late y
    campana-balancea): asi no se anade ninguna a lo comun. */
+
+/* ==========================================================================================================================
+   (premium 341-400, 12/12/2026) Tercera tanda: el acabado de las apps punteras (Salud y Fitness de Apple, Whoop, Oura,
+   Strava) en lo nativo de la web. Solo diseno, sin textos. Especificidad propia (:not(#bp#bp#bp#bp#bp#bp), seis: ninguna otra regla la tiene) para no empatar con
+   ninguna regla comun: cada regla viaja con el trozo de su pantalla.
+   ========================================================================================================================== */
+
+/* ---------- El pulso (341-356) ---------- */
+/* (341) la cifra del monitor, de blanco a lavanda, como las cifras grandes de Salud */
+.bnp-hoja .bnp-grande .bnp-num:not(#bp#bp#bp#bp#bp#bp) { background: linear-gradient(var(--oklab,) 160deg, var(--blanco), color-mix(in srgb, var(--blanco) 70%, transparent)); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.03em; }
+/* (342) el monitor, con la rejilla de puntos de un papel de electro */
+.bnp-hoja .bnp-monitor:not(#bp#bp#bp#bp#bp#bp) { background: radial-gradient(color-mix(in srgb, var(--blanco) 8%, transparent) 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(var(--oklab,) 160deg, var(--noche-2), var(--noche-0)); }
+/* (343) un filo de luz arriba, como el canto de un cristal */
+.bnp-hoja .bnp-monitor:not(#bp#bp#bp#bp#bp#bp) { border-top-color: color-mix(in srgb, var(--blanco) 22%, transparent); }
+/* (344) la linea del pulso, con su brillo */
+.bnp-hoja .bnp-linea:not(#bp#bp#bp#bp#bp#bp) { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--alerta) 45%, transparent)); }
+/* (345) el corazon de cada banda, en un circulo con luz arriba */
+.bnp-hoja .bnp-icono:not(#bp#bp#bp#bp#bp#bp) { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--alerta) 22%, transparent), var(--alerta-suave) 70%); border: var(--filo-fino) solid color-mix(in srgb, var(--alerta) 22%, transparent); }
+/* (346) la banda conectada, con un velo verde muy suave */
+.bnp-hoja .bnp-conectada:not(#bp#bp#bp#bp#bp#bp) { background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--ok) 8%, var(--hoja)), var(--hoja)); }
+/* (347) la de siempre, con su canto lila */
+.bnp-hoja .bnp-ficha:not(#bp#bp#bp#bp#bp#bp) { border: var(--filo-fino) solid var(--acento-a22); }
+/* (348) los avisos de estado, con un halo de su color */
+.bnp-hoja .bnp-estado-i:not(#bp#bp#bp#bp#bp#bp) { filter: drop-shadow(0 0 3px currentColor); }
+/* (349) la nota sin bandas, con borde punteado: esta esperando */
+.bnp-hoja .bnp-nota:not(#bp#bp#bp#bp#bp#bp) { border: var(--filo-fino) dashed var(--linea); }
+/* (350) olvidar, con su icono en un circulo */
+.bnp-hoja .bnp-olvidar-i:not(#bp#bp#bp#bp#bp#bp) { padding: var(--esp-2); border-radius: var(--r-pildora); background: var(--alerta-suave); }
+/* (351) el boton del pulso de la cabecera, con un aro fino por dentro, como un medidor */
+.bnp-vivo:not(#bp#bp#bp#bp#bp#bp) { outline: var(--filo-fino) solid color-mix(in srgb, var(--alerta) 22%, transparent); outline-offset: calc(var(--esp-4) * -1); }
+/* (352) las filas de bandas, un poco mas altas y con esquinas mas suaves */
+.bnp-hoja .bnp-fila:not(#bp#bp#bp#bp#bp#bp) { min-height: 60px; border-radius: var(--r-16); }
+/* (353) el nombre de cada banda, con el peso de un titulo */
+.bnp-hoja .bnp-nombre:not(#bp#bp#bp#bp#bp#bp) { font-weight: 700; letter-spacing: -0.01em; }
+/* (354) el nombre de la sesion en la cabecera, como un titular */
+.bnp-titulo .bnp-h1:not(#bp#bp#bp#bp#bp#bp) { letter-spacing: -0.015em; }
+/* (355) el radar, con luz en el centro */
+.bnp-hoja .bnp-radar:not(#bp#bp#bp#bp#bp#bp) { background: radial-gradient(circle, var(--morado-hover), var(--morado) 70%); }
+/* (356) la flecha de cada fila, en un circulo tenue */
+.bnp-hoja .bnp-flecha:not(#bp#bp#bp#bp#bp#bp) { padding: var(--esp-2); border-radius: var(--r-pildora); background: var(--fila-cebra); }
+
+/* ---------- Traer de Salud (357-371) ---------- */
+/* (357) cada entreno, con el icono de su modalidad en un cuadro de esquinas suaves y luz arriba (como Fitness) */
+.bns-caja .bns-icono:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-14); background: radial-gradient(circle at 50% 25%, color-mix(in srgb, currentColor 22%, transparent), color-mix(in srgb, currentColor 8%, transparent) 75%); border: var(--filo-fino) solid color-mix(in srgb, currentColor 22%, transparent); }
+/* (358) los minutos, con las cifras un punto mas juntas y del mismo ancho */
+.bns-caja .bns-cifra:not(#bp#bp#bp#bp#bp#bp) { letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* (359) los km, con su canto */
+.bns-caja .bns-km:not(#bp#bp#bp#bp#bp#bp) { border: var(--filo-fino) solid var(--linea); }
+/* (360) la app y la hora, en el tono mas suave */
+.bns-caja .bns-fuente:not(#bp#bp#bp#bp#bp#bp) { color: var(--tinta-3); }
+.bns-caja .bns-fuente-i:not(#bp#bp#bp#bp#bp#bp) { opacity: .8; }
+/* (361) la flecha, en un circulo tenue */
+.bns-caja .bns-flecha:not(#bp#bp#bp#bp#bp#bp) { padding: var(--esp-2); border-radius: var(--r-pildora); background: var(--fila-cebra); }
+/* (362) el entreno elegido, con su borde verde */
+.bns-caja .bns-hecho:not(#bp#bp#bp#bp#bp#bp) { border-color: var(--ok-borde); background: linear-gradient(var(--oklab,) 160deg, color-mix(in srgb, var(--ok) 8%, var(--hoja)), var(--hoja)); }
+/* (363) las filas que brillan mientras mira, mas redondas */
+.bns-caja .bns-hueso:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-pildora); }
+/* (364) el error, con una raya roja a la izquierda */
+.bns-caja .bns-error:not(#bp#bp#bp#bp#bp#bp) { border-left: var(--filo-marca) solid var(--alerta); }
+/* (365) el icono de la nota, un punto mayor */
+.bns-caja .bns-nota-i:not(#bp#bp#bp#bp#bp#bp) { width: var(--ico-20); height: var(--ico-20); }
+/* (366) un poco mas de aire entre entrenos */
+.bns-caja .bns-lista:not(#bp#bp#bp#bp#bp#bp) { gap: var(--esp-10); }
+/* (367) el nombre de cada entreno, con el peso de un titulo */
+.bns-caja .bns-titulo:not(#bp#bp#bp#bp#bp#bp) { letter-spacing: -0.01em; }
+/* (368) el circulo del boton, con su canto coral */
+.bns-caja .bns-traer-i:not(#bp#bp#bp#bp#bp#bp) { border: var(--filo-fino) solid color-mix(in srgb, var(--alerta) 22%, transparent); }
+/* (369) el punto que separa, en el tono mas suave */
+.bns-caja .bns-sep:not(#bp#bp#bp#bp#bp#bp) { color: var(--tinta-3); }
+/* (370) cada fila, con las esquinas de una tarjeta */
+.bns-caja .bns-fila:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-16); }
+/* (371) el icono de cada modalidad, con su brillo */
+.bns-caja .bns-mod:not(#bp#bp#bp#bp#bp#bp) { filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 45%, transparent)); }
+
+/* ---------- La comida (372-391) ---------- */
+/* (372) las baldosas, con luz arriba */
+.bnc-acciones .bnc-accion:not(#bp#bp#bp#bp#bp#bp) { background-image: linear-gradient(var(--oklab,) 180deg, color-mix(in srgb, var(--blanco) 8%, transparent), transparent 60%); border-radius: var(--r-16); }
+/* (373) la principal, en el morado de la marca con su degradado */
+.bnc-acciones .bnc-principal:not(#bp#bp#bp#bp#bp#bp) { background-image: linear-gradient(var(--oklab,) 160deg, var(--morado-hover), var(--morado)); }
+/* (374) el circulo del icono de cada baldosa, con su canto */
+.bnc-acciones .bnc-ico:not(#bp#bp#bp#bp#bp#bp) { border: var(--filo-fino) solid var(--acento-a22); }
+/* (375) el cuadro de la frase, al escribir, con un halo lila */
+.bnc-form .bnc-frase:focus-visible:not(#bp#bp#bp#bp#bp#bp) { outline: var(--filo-medio) solid var(--acento-a22); outline-offset: var(--esp-2); }
+/* (376) el cuadro de la frase, con esquinas de tarjeta */
+.bnc-form .bnc-frase:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-16); }
+/* (377) la foto de cada alimento, con su canto y esquinas suaves */
+.bnc-entendido .bnc-fila .bnc-foto:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-10); border: var(--filo-fino) solid var(--linea); }
+/* (378) la barra de proteina, hidratos y grasa, mas gruesa y con hueco entre colores */
+.bnc-entendido .bnc-macros:not(#bp#bp#bp#bp#bp#bp) { height: 6px; gap: var(--esp-2); }
+.bnc-entendido .bnc-seg:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-pildora); }
+/* (379) el nombre de cada alimento, firme y un punto mas junto */
+.bnc-entendido .bnc-nombre:not(#bp#bp#bp#bp#bp#bp) { font-weight: 700; letter-spacing: -0.01em; }
+/* (380) los gramos, en su pastilla */
+.bnc-entendido .bnc-paso:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-pildora); }
+/* (381) lo leido de la etiqueta, como un ticket: el borde de arriba, mas marcado */
+.bnc-leida:not(#bp#bp#bp#bp#bp#bp) { border-top-width: var(--filo-medio); }
+/* (382) si no cuadra, un velo ambar muy suave */
+.bnc-dudoso:not(#bp#bp#bp#bp#bp#bp) { background-image: linear-gradient(var(--oklab,) 90deg, var(--aviso-suave), transparent 40%); }
+/* (383) sumar, con su degradado */
+.bnc-entendido .bnc-sumar:not(#bp#bp#bp#bp#bp#bp) { background-image: linear-gradient(var(--oklab,) 160deg, var(--morado-hover), var(--morado)); }
+/* (384) volver, con su canto */
+.bnc-volver:not(#bp#bp#bp#bp#bp#bp) { border: var(--filo-fino) solid var(--linea); }
+/* (385) el destello del titulo, con su brillo */
+.bnc-entendido .bnc-titulo-i:not(#bp#bp#bp#bp#bp#bp) { filter: drop-shadow(0 0 4px var(--acento-a45)); }
+/* (386) mientras piensa, las filas que brillan, mas redondas */
+.bnc-esqueleto .bnc-hueso:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-pildora); }
+/* (387) el error, con una raya roja a la izquierda */
+.bnc-error:not(#bp#bp#bp#bp#bp#bp) { border-left: var(--filo-marca) solid var(--alerta); }
+/* (388) la nota del iPhone, con su icono en un cuadro suave */
+.bnc-entendido .bnc-nota-i:not(#bp#bp#bp#bp#bp#bp) { padding: var(--esp-4); border-radius: var(--r-10); background: var(--morado-suave); }
+/* (389) lo que no encuentra, con el icono mas apagado */
+.bnc-entendido .bnc-sin-ico:not(#bp#bp#bp#bp#bp#bp) { opacity: .7; }
+/* (390) cada alimento, con las esquinas de una tarjeta */
+.bnc-entendido .bnc-fila:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-16); }
+/* (391) la etiqueta de la frase, con aire entre letras */
+.bnc-form .bnc-label:not(#bp#bp#bp#bp#bp#bp) { letter-spacing: .01em; }
+
+/* ---------- La alarma del descanso (392-396) ---------- */
+/* (392) encendida, el panel con un velo ambar que se apaga */
+.bna-panel.bna-on:not(#bp#bp#bp#bp#bp#bp) { background-image: linear-gradient(var(--oklab,) 160deg, var(--aviso-suave), transparent 70%); }
+/* (393) el movil dibujado, con el fondo de una pantalla bloqueada de noche */
+.bna-panel .bna-pantalla:not(#bp#bp#bp#bp#bp#bp) { background: radial-gradient(circle at 70% 10%, color-mix(in srgb, var(--blanco) 12%, transparent), transparent 55%), linear-gradient(var(--oklab,) 160deg, var(--noche-2), var(--noche-0)); }
+/* (394) la campana, con su brillo ambar */
+.bna-panel .bna-campana-i:not(#bp#bp#bp#bp#bp#bp) { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--aviso) 55%, transparent)); }
+/* (395) las rayas del aviso, mas redondas */
+.bna-panel .bna-l:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-pildora); }
+/* (396) el boton de pararla, en su pastilla con canto */
+.bna-panel .bna-parar:not(#bp#bp#bp#bp#bp#bp) { border-radius: var(--r-pildora); border: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 22%, transparent); }
+
+/* ---------- Comun (397-400) ---------- */
+/* (397) en oscuro, el monitor del pulso y el movil dibujado, un punto mas hondos */
+:root[data-theme="dark"] .bnp-hoja .bnp-monitor:not(#bp#bp#bp#bp#bp#bp) { border-color: color-mix(in srgb, var(--blanco) 12%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bnp-hoja .bnp-monitor:not(#bp#bp#bp#bp#bp#bp) { border-color: color-mix(in srgb, var(--blanco) 12%, transparent); }
+}
+/* (398) con contraste alto, la cifra del monitor vuelve a blanco liso y los cantos se refuerzan */
+@media (prefers-contrast: more) {
+  .bnp-hoja .bnp-grande .bnp-num:not(#bp#bp#bp#bp#bp#bp) { background: none; color: var(--blanco); }
+  .bns-caja .bns-icono:not(#bp#bp#bp#bp#bp#bp) { border-width: var(--filo-fuerte); }
+  .bnc-entendido .bnc-fila .bnc-foto:not(#bp#bp#bp#bp#bp#bp) { border-width: var(--filo-fuerte); }
+}
+/* (399) con colores forzados, sin degradados ni halos */
+@media (forced-colors: active) {
+  .bnp-hoja .bnp-grande .bnp-num:not(#bp#bp#bp#bp#bp#bp) { background: none; color: CanvasText; }
+  .bnp-hoja .bnp-linea:not(#bp#bp#bp#bp#bp#bp) { filter: none; }
+  .bns-caja .bns-mod:not(#bp#bp#bp#bp#bp#bp) { filter: none; }
+  .bna-panel .bna-campana-i:not(#bp#bp#bp#bp#bp#bp) { filter: none; }
+}
+/* (400) al pasar el raton, la flecha de cada fila se adelanta un poco (solo si se quiere movimiento) */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .bnp-hoja .bnp-fila:hover .bnp-flecha:not(#bp#bp#bp#bp#bp#bp) { transform: translateX(2px); transition: transform var(--mov-breve) ease-out; }
+  .bns-caja .bns-fila:hover .bns-flecha:not(#bp#bp#bp#bp#bp#bp) { transform: translateX(2px); transition: transform var(--mov-breve) ease-out; }
+}

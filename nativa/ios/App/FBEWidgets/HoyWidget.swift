@@ -39,6 +39,8 @@ struct HoyVista: View {
     /// (belleza 122) el título, a todo color, con el degradado de las cifras grandes
     private var estiloTitulo: AnyShapeStyle {
         guard pleno else { return AnyShapeStyle(Paleta.tinta(esquema)) }
+        // (premium 238) el día de descanso, el título en lavanda y lila: más calma
+        if sinSesion { return AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.lavanda, Paleta.lila] : [Paleta.morado, Paleta.lila], startPoint: .top, endPoint: .bottom)) }
         return AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
     }
 
@@ -76,6 +78,8 @@ struct HoyVista: View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text(hoy.titulo ?? "")
                 .font(.system(size: tam, weight: .bold))
+                // (premium 223) como un titular: las letras grandes, un punto más juntas
+                .tracking(tam >= 20 ? -0.4 : -0.2)
                 .foregroundStyle(estiloTitulo)
                 .lineLimit(lineas)
                 .minimumScaleFactor(0.72)
@@ -112,6 +116,8 @@ struct HoyVista: View {
             .font(.system(size: 62))
             .foregroundStyle(LinearGradient(colors: [Paleta.lila, Paleta.celeste], startPoint: .topTrailing, endPoint: .bottomLeading))
             .opacity(esquema == .dark ? 0.2 : 0.24)
+            // (premium 233) con un resplandor lila, como una luna de verdad
+            .shadow(color: pleno ? Paleta.lila.opacity(0.5) : .clear, radius: 14)
             .offset(x: 6, y: 6)
     }
 
@@ -135,7 +141,8 @@ struct HoyVista: View {
             if let d = hoy.detalle {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if sinSesion { Image(systemName: "arrow.turn.down.right").font(.system(size: 9, weight: .bold)) }
-                    Text(d).font(.system(size: 12, weight: .medium)).monospacedDigit().lineLimit(2)
+                    // (premium 225) el punto que separa, en el tono más suave
+                    detalleConPuntos(d).font(.system(size: 12, weight: .medium)).monospacedDigit().lineLimit(2)
                 }
                 .foregroundStyle(Paleta.secundaria(esquema))
             }
@@ -143,6 +150,13 @@ struct HoyVista: View {
             if !sinSesion { boton(ancho: true) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func detalleConPuntos(_ d: String) -> Text {
+        let p = d.components(separatedBy: " · ")
+        var t = Text(p.first ?? "")
+        for x in p.dropFirst() { t = t + Text(" · ").foregroundStyle(Paleta.terciaria(esquema)) + Text(x) }
+        return t
     }
 
     private var lista: [DatosWidgets.Cosa] { e.datos?.falta ?? [] }
@@ -173,7 +187,8 @@ struct HoyVista: View {
                 Image(systemName: Iconos.loDeHoy).font(.system(size: 9, weight: .bold)).foregroundStyle(Paleta.secundaria(esquema))
                 Text(Textos.teFalta).font(.etiqueta(12)).foregroundStyle(Paleta.secundaria(esquema))
                 Spacer(minLength: 2)
-                Text("\(hechas) de \(lista.count)").font(.cifra(13)).foregroundStyle(Paleta.secundaria(esquema))
+                // (premium 226) lo hecho, firme; el total, suave
+                (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text(" de \(lista.count)").foregroundStyle(Paleta.terciaria(esquema))).font(.cifra(13))
                     .contentTransition(.numericText(value: Double(hechas)))
             }
             Barra(valor: Double(hechas) / Double(max(lista.count, 1)), alto: 4)
@@ -184,6 +199,7 @@ struct HoyVista: View {
                     .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
                 Spacer(minLength: 0)
             } else {
+                // (premium 227) lo primero que te falta, un punto más firme
                 ForEach(pendientes.prefix(3)) { c in
                     HStack(spacing: 6) {
                         ZStack {
@@ -193,7 +209,7 @@ struct HoyVista: View {
                             Image(systemName: iconoCosa(c.id)).font(.system(size: 7.5, weight: .bold)).foregroundStyle(colorCosa(c.id, esquema))
                         }
                         .frame(width: 16, height: 16)
-                        Text(c.txt).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
+                        Text(c.txt).font(.system(size: 12.5, weight: c.id == pendientes.first?.id ? .semibold : .medium)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
@@ -204,6 +220,7 @@ struct HoyVista: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
         // (belleza 128) el canto fino de la tarjeta (verde si ya está todo)
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(pendientes.isEmpty ? Paleta.verde.opacity(0.3) : Paleta.linea(esquema), lineWidth: 0.6))
+        .sombraTarjeta(esquema)
         .invalidatableContent()
     }
 
@@ -211,7 +228,8 @@ struct HoyVista: View {
     private var fichasDetalle: some View {
         HStack(spacing: 5) {
             ForEach(Array((hoy.detalle ?? "").components(separatedBy: " · ").filter { !$0.isEmpty }.prefix(3).enumerated()), id: \.offset) { _, p in
-                Ficha(texto: p, icono: iconoDetalle(p))
+                // (premium 231) las fichas del detalle, con el lila de la marca
+                Ficha(texto: p, icono: iconoDetalle(p), color: Paleta.lila)
             }
         }
     }
@@ -225,17 +243,19 @@ struct HoyVista: View {
 
     private var grande: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Cabecera(texto: hoy.dia.map { "Hoy · \($0)" } ?? "Hoy", icono: Iconos.hoy)
+            // (premium 234) con la sesión hecha, el icono de la cabecera pasa a ser el sello
+            Cabecera(texto: hoy.dia.map { "Hoy · \($0)" } ?? "Hoy", icono: hecha ? "checkmark.seal.fill" : Iconos.hoy)
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
                     titulo(22, lineas: 1)
                     if hoy.detalle != nil { fichasDetalle }
                     if let s = hoy.sub {
                         HStack(spacing: 4) {
-                            Image(systemName: "calendar").font(.system(size: 10, weight: .semibold))
+                            // (premium 230) el bloque, en segundo plano, con su calendario en relieve
+                            Image(systemName: "calendar").font(.system(size: 10, weight: .semibold)).symbolRenderingMode(.hierarchical)
                             Text(s).font(.system(size: 12, weight: .medium)).lineLimit(1)
                         }
-                        .foregroundStyle(Paleta.secundaria(esquema))
+                        .foregroundStyle(Paleta.terciaria(esquema))
                     }
                 }
                 Spacer(minLength: 4)
@@ -244,7 +264,8 @@ struct HoyVista: View {
             if let ej = hoy.ejercicios, !ej.isEmpty {
                 tarjetaEjercicios(ej)
             } else if sinSesion {
-                HStack { Spacer(); lunaDescanso; Spacer() }
+                // (premium 235) en el grande, la luna del descanso más grande, en medio del hueco
+                HStack { Spacer(); lunaDescanso.scaleEffect(1.35); Spacer() }.frame(maxHeight: .infinity)
             }
             Spacer(minLength: 0)
             if let s = e.datos?.semana { tarjetaSemana(s) }
@@ -255,7 +276,8 @@ struct HoyVista: View {
     private func tarjetaEjercicios(_ ej: [DatosWidgets.Ejercicio]) -> some View {
         VStack(spacing: 4) {
             ForEach(Array(ej.prefix(4).enumerated()), id: \.offset) { i, x in
-                if i > 0 { Rectangle().fill(Paleta.linea(esquema)).frame(height: 0.5).padding(.leading, 26) }
+                // (premium 229) la raya entre ejercicios, que se apaga hacia la derecha
+                if i > 0 { Rectangle().fill(LinearGradient(colors: [Paleta.linea(esquema), Paleta.linea(esquema).opacity(0)], startPoint: .leading, endPoint: .trailing)).frame(height: 0.5).padding(.leading, 26) }
                 HStack(spacing: 8) {
                     numeroEjercicio(i)
                     // (belleza 133) con la sesión hecha, los nombres pasan a segundo plano
@@ -289,6 +311,7 @@ struct HoyVista: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
         // (belleza 134) el canto fino; (138) verde con la sesión hecha
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(hecha ? Paleta.verde.opacity(0.35) : Paleta.linea(esquema), lineWidth: hecha ? 1 : 0.6))
+        .sombraTarjeta(esquema)
     }
 
     /// El número de cada ejercicio: el primero en oro (por dónde empezar); con la sesión hecha, checks verdes
@@ -299,8 +322,9 @@ struct HoyVista: View {
             Text("1").font(.system(size: 10, weight: .heavy)).foregroundStyle(Paleta.noche)
                 .frame(width: 18, height: 18).background(Circle().fill(Paleta.oro)).widgetAccentable()
         } else {
+            // (premium 228) los demás números, en un aro fino (más limpio que el círculo relleno)
             Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(Paleta.secundaria(esquema))
-                .frame(width: 18, height: 18).background(Circle().fill(Paleta.ficha(esquema)))
+                .frame(width: 18, height: 18).background(Circle().strokeBorder(Paleta.linea(esquema), lineWidth: 1))
         }
     }
 
@@ -311,7 +335,8 @@ struct HoyVista: View {
                 // (belleza 132) «Tu semana», con su calendario
                 Label("Tu semana", systemImage: Iconos.semana).font(.etiqueta(12)).foregroundStyle(Paleta.secundaria(esquema)).labelStyle(EtiquetaIcono())
                 Spacer(minLength: 2)
-                Text("\(s.hechas) de \(s.total)").font(.cifra(14)).foregroundStyle(Paleta.tinta(esquema))
+                // (premium 232) lo hecho, firme; el total, suave
+                (Text("\(s.hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text(" de \(s.total)").foregroundStyle(Paleta.terciaria(esquema))).font(.cifra(14))
                     .contentTransition(.numericText(value: Double(s.hechas)))
                 if let r = s.racha, r > 0 {
                     HStack(spacing: 2) {
@@ -325,6 +350,7 @@ struct HoyVista: View {
         }
         .padding(.horizontal, 9).padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
+        .sombraTarjeta(esquema)
     }
 
     /// Pantalla bloqueada: sin salud ni peso; la sesión y la semana en siete puntos
@@ -347,8 +373,9 @@ struct HoyVista: View {
             }
             if e.deHoy, let s = e.datos?.semana {
                 HStack(spacing: 3) {
-                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in punto(d.e) }
-                    Text("\(s.hechas) de \(s.total)").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary).padding(.leading, 3)
+                    // (premium 236) los puntos, un poco más separados; (237) la cuenta, con la letra de las cifras
+                    ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in punto(d.e) }.padding(.trailing, 0.5)
+                    Text("\(s.hechas) de \(s.total)").font(.cifra(13)).foregroundStyle(.secondary).padding(.leading, 3)
                 }
             }
         }

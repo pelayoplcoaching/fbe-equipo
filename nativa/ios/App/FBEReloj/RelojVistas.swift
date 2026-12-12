@@ -24,7 +24,8 @@ enum ColorReloj {
 
 extension Font {
     // (2) las cifras, estrechas y en negrita, como en los widgets y los marcadores de la app
-    static func cifraReloj(_ tam: CGFloat) -> Font { .system(size: tam, weight: .bold).width(.condensed) }
+    // (premium 302) del mismo ancho: la cuenta atrás y las series no bailan
+    static func cifraReloj(_ tam: CGFloat) -> Font { .system(size: tam, weight: .bold).width(.condensed).monospacedDigit() }
 }
 
 /// (3) El fondo de cada pantalla: la noche con la luz lila arriba a la derecha y, si se pide, una luz del color del momento
@@ -35,6 +36,8 @@ struct FondoReloj: View {
         ZStack {
             LinearGradient(colors: [ColorReloj.noche, ColorReloj.nocheHonda, .black], startPoint: .top, endPoint: .bottom)
             RadialGradient(colors: [ColorReloj.lila.opacity(0.28), .clear], center: .topTrailing, startRadius: 0, endRadius: 170)
+            // (premium 301) una segunda luz, morada y muy tenue, abajo a la izquierda: el fondo gana profundidad
+            if tinte == nil { RadialGradient(colors: [ColorReloj.morado.opacity(0.16), .clear], center: .bottomLeading, startRadius: 0, endRadius: 160) }
             if let t = tinte {
                 RadialGradient(colors: [t.opacity(0.22), .clear], center: .bottomLeading, startRadius: 0, endRadius: 190)
             }
@@ -49,7 +52,11 @@ struct TarjetaReloj: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 16, style: .continuous)
             .fill(LinearGradient(colors: [ColorReloj.tarjeta.opacity(0.95), ColorReloj.noche.opacity(0.9)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            // (premium 303) un brillo arriba, como el cristal de la esfera
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(LinearGradient(colors: [Color.white.opacity(0.06), .clear], startPoint: .top, endPoint: .center)))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder((resalte ?? .white).opacity(resalte == nil ? 0.08 : 0.35), lineWidth: 1))
+            // (premium 304) la tarjeta resaltada, con un halo de su color
+            .shadow(color: (resalte ?? .clear).opacity(0.3), radius: 6)
     }
 }
 
@@ -113,9 +120,12 @@ struct HoyReloj: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ZStack {
                         Circle().fill(ColorReloj.ficha)
-                        Image(systemName: "arrow.up.forward.app.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(ColorReloj.lila)
+                        Image(systemName: "arrow.up.forward.app.fill").font(.system(size: 15, weight: .semibold)).symbolRenderingMode(.hierarchical).foregroundStyle(ColorReloj.lila)
                     }
                     .frame(width: 32, height: 32)
+                    // (premium 311) como los widgets vacíos: un aro punteado alrededor
+                    .overlay(Circle().strokeBorder(ColorReloj.lila.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [2, 3])).padding(-5))
+                    .padding(5)
                     Text("Abre FBE Equipo en el iPhone para ver aquí tu sesión de hoy.")
                         .font(.footnote).foregroundStyle(ColorReloj.lavanda)
                 }
@@ -132,6 +142,8 @@ struct HoyReloj: View {
                     .labelStyle(NotaReloj())
             }
         }
+        // (premium 338) los bloques de la lista, más juntos: entra más de un vistazo
+        .listSectionSpacing(.compact)
         .navigationTitle("FBE Equipo")
         .containerBackground(for: .navigation) { FondoReloj() }
     }
@@ -143,8 +155,9 @@ struct TituloSeccion: View {
     let icono: String
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: icono).font(.system(size: 10, weight: .bold))
-            Text(texto).font(.system(size: 12, weight: .semibold))
+            // (premium 305) el icono con su relieve y el título con aire entre letras
+            Image(systemName: icono).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical)
+            Text(texto).font(.system(size: 12, weight: .semibold)).tracking(0.3)
         }
         .foregroundStyle(ColorReloj.lila)
         .textCase(nil)
@@ -155,7 +168,8 @@ struct TituloSeccion: View {
 struct NotaReloj: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
-            configuration.icon.font(.system(size: 10, weight: .semibold)).foregroundStyle(ColorReloj.lila)
+            // (premium 306) el icono de la nota, con su relieve
+            configuration.icon.font(.system(size: 10, weight: .semibold)).symbolRenderingMode(.hierarchical).foregroundStyle(ColorReloj.lila)
             configuration.title
         }
     }
@@ -187,14 +201,20 @@ struct CabeceraHoy: View {
             if let dia = h.dia {
                 HStack(spacing: 4) {
                     Image(systemName: icono).font(.system(size: 10, weight: .bold))
-                    Text(dia.uppercased()).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                    // (premium 307) el día, con aire entre letras
+                    Text(dia.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(0.6).lineLimit(1)
                 }
                 .foregroundStyle(color)
             }
             // (10) el nombre de la sesión, grande y redondeado
-            Text(titulo).font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(2).minimumScaleFactor(0.8)
+            // (premium 308) el nombre, como un titular (letras grandes un punto más juntas) y en degradado
+            Text(titulo).font(.system(.title3, design: .rounded).weight(.bold)).tracking(-0.3).foregroundStyle(LinearGradient(colors: [.white, ColorReloj.lavanda], startPoint: .top, endPoint: .bottom)).lineLimit(2).minimumScaleFactor(0.8)
             if let detalle = h.detalle, !detalle.isEmpty {
-                Text(detalle).font(.footnote).foregroundStyle(ColorReloj.lavanda).lineLimit(2)
+                // (premium 309) los puntos que separan, más suaves
+                detalle.components(separatedBy: " · ").enumerated().reduce(Text("")) { t, x in
+                    t + (x.offset > 0 ? Text(" · ").foregroundStyle(ColorReloj.lavanda.opacity(0.55)) : Text("")) + Text(x.element).foregroundStyle(ColorReloj.lavanda)
+                }
+                .font(.footnote).monospacedDigit().lineLimit(2)
             }
             // (11) el bloque en el que va, como en el widget grande
             if let sub = h.sub, !sub.isEmpty {
@@ -206,7 +226,9 @@ struct CabeceraHoy: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(ColorReloj.verde)
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Capsule().fill(ColorReloj.verde.opacity(0.18)))
+                    // (premium 310) la cápsula de «Hecha», en degradado y con su canto
+                    .background(Capsule().fill(LinearGradient(colors: [ColorReloj.verde.opacity(0.26), ColorReloj.verde.opacity(0.12)], startPoint: .top, endPoint: .bottom)))
+                    .overlay(Capsule().strokeBorder(ColorReloj.verde.opacity(0.35), lineWidth: 0.8))
                     .padding(.top, 2)
             }
         }
@@ -227,14 +249,21 @@ struct FilaEjercicio: View {
                     Image(systemName: "checkmark.circle.fill").resizable()
                         .foregroundStyle(LinearGradient(colors: [ColorReloj.verde, ColorReloj.verdeHondo], startPoint: .top, endPoint: .bottom))
                 } else {
-                    Circle().fill(numero == 1 ? ColorReloj.oro : ColorReloj.ficha)
+                    // (premium 312) el primero, en oro con degradado y su halo; (313) los demás, en un aro fino
+                    if numero == 1 {
+                        Circle().fill(LinearGradient(colors: [ColorReloj.oro, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom))
+                            .shadow(color: ColorReloj.oro.opacity(0.45), radius: 3)
+                    } else {
+                        Circle().strokeBorder(ColorReloj.linea, lineWidth: 1.2)
+                    }
                     Text("\(numero)").font(.cifraReloj(12)).foregroundStyle(numero == 1 ? ColorReloj.noche : ColorReloj.lavanda)
                 }
             }
             .frame(width: 20, height: 20)
             .padding(.top, 1)
             VStack(alignment: .leading, spacing: 1) {
-                Text(e.n).font(.system(size: 15, weight: .semibold)).lineLimit(2)
+                // (premium 314) el nombre del ejercicio, un punto más junto
+                Text(e.n).font(.system(size: 15, weight: .semibold)).tracking(-0.2).lineLimit(2)
                 if let p = e.p, !p.isEmpty {
                     Text(p).font(.cifraReloj(14)).foregroundStyle(hecha ? ColorReloj.lavanda : ColorReloj.oro.opacity(0.9))
                 }
@@ -251,13 +280,16 @@ struct SemanaReloj: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                (Text("\(s.hechas)").font(.cifraReloj(24)).foregroundStyle(.white)
+                // (premium 315) la cifra de la semana, en degradado
+                (Text("\(s.hechas)").font(.cifraReloj(26)).foregroundStyle(LinearGradient(colors: [.white, ColorReloj.lavanda], startPoint: .top, endPoint: .bottom))
                  + Text(" de \(s.total) sesiones").font(.footnote).foregroundStyle(ColorReloj.lavanda))
                 Spacer(minLength: 0)
                 // (15) la racha de semanas, con su llama, si la hay
                 if let r = s.racha, r > 0 {
                     HStack(spacing: 2) {
+                        // (premium 316) con cuatro semanas seguidas o más, la llama arde más
                         Image(systemName: "flame.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(LinearGradient(colors: [ColorReloj.oro, ColorReloj.coralHondo], startPoint: .top, endPoint: .bottom))
+                            .shadow(color: ColorReloj.coral.opacity(r >= 4 ? 0.6 : 0.3), radius: r >= 4 ? 5 : 3)
                         Text("\(r)").font(.cifraReloj(16)).foregroundStyle(.white)
                     }
                     .accessibilityHidden(true)
@@ -270,15 +302,17 @@ struct SemanaReloj: View {
                             ZStack {
                                 // (16) los días hechos seguidos, unidos por una línea
                                 HStack(spacing: 0) {
-                                    Rectangle().fill(unido(i, i - 1) ? ColorReloj.verde.opacity(0.55) : .clear)
-                                    Rectangle().fill(unido(i, i + 1) ? ColorReloj.verde.opacity(0.55) : .clear)
+                                    // (premium 317) la línea, de turquesa a verde, como en los widgets
+                                    Rectangle().fill(unido(i, i - 1) ? AnyShapeStyle(LinearGradient(colors: [ColorReloj.turquesa.opacity(0.55), ColorReloj.verde.opacity(0.6)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
+                                    Rectangle().fill(unido(i, i + 1) ? AnyShapeStyle(LinearGradient(colors: [ColorReloj.verde.opacity(0.6), ColorReloj.turquesa.opacity(0.55)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
                                 }
                                 .frame(height: 2)
                                 PuntoDiaReloj(estado: dia.e, pasado: pasado(i))
                             }
                             .frame(height: 18)
+                            // (premium 320) las letras de lo hecho, en verde; las de los días por venir, más suaves
                             Text(dia.l).font(.system(size: 10, weight: dia.e == "hoy" ? .heavy : .semibold))
-                                .foregroundStyle(dia.e == "hoy" ? ColorReloj.oro : ColorReloj.lavanda.opacity(0.8))
+                                .foregroundStyle(dia.e == "hoy" ? ColorReloj.oro : dia.e == "hecho" ? ColorReloj.verde : pasado(i) ? ColorReloj.lavanda.opacity(0.8) : ColorReloj.lavanda.opacity(0.5))
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -306,13 +340,16 @@ struct PuntoDiaReloj: View {
         case "hoy":
             // (17) hoy, en oro con su halo y un punto de luz en medio
             ZStack {
-                Circle().fill(ColorReloj.oro).shadow(color: ColorReloj.oro.opacity(0.6), radius: 4)
+                // (premium 318) hoy, en degradado y con un aro fino alrededor
+                Circle().strokeBorder(ColorReloj.oro.opacity(0.35), lineWidth: 1).padding(-2.5)
+                Circle().fill(LinearGradient(colors: [ColorReloj.oro, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom)).shadow(color: ColorReloj.oro.opacity(0.6), radius: 4)
                 Circle().fill(Color.white.opacity(0.9)).frame(width: 4.5, height: 4.5)
             }
             .frame(width: 18, height: 18)
         case "prog":
             Circle().strokeBorder(ColorReloj.lavanda.opacity(0.8), style: StrokeStyle(lineWidth: 1.4, dash: [2.6, 2.2]))
-                .background(Circle().fill(ColorReloj.lavanda.opacity(0.10)))
+                // (premium 319) lo programado, con un velo que se apaga hacia abajo
+                .background(Circle().fill(LinearGradient(colors: [ColorReloj.lavanda.opacity(0.18), ColorReloj.lavanda.opacity(0.04)], startPoint: .top, endPoint: .bottom)))
                 .frame(width: 18, height: 18)
         default:
             if pasado {
@@ -334,18 +371,22 @@ struct SesionReloj: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 7) {
+            // (premium 339) un punto más de aire entre las piezas de la sesión
+            VStack(alignment: .leading, spacing: 8) {
                 // (18) la sesión con su icono de pesa, en lila
                 if let s = vivo.sesion {
                     HStack(spacing: 4) {
-                        Image(systemName: "dumbbell.fill").font(.system(size: 10, weight: .bold))
-                        Text(s.uppercased()).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                        // (premium 321) las pesas en su pastilla y el nombre con aire entre letras
+                        Image(systemName: "dumbbell.fill").font(.system(size: 9, weight: .bold))
+                            .frame(width: 17, height: 17).background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(ColorReloj.lila.opacity(0.2)))
+                        Text(s.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(0.6).lineLimit(1)
                     }
                     .foregroundStyle(ColorReloj.lila)
                 }
                 // (19) el ejercicio, grande y redondeado
                 if let e = vivo.ejercicio ?? vivo.ahora {
-                    Text(e).font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(2).minimumScaleFactor(0.8)
+                    // (premium 322) el ejercicio, como un titular y en degradado
+                    Text(e).font(.system(.title3, design: .rounded).weight(.bold)).tracking(-0.3).foregroundStyle(LinearGradient(colors: [.white, ColorReloj.lavanda], startPoint: .top, endPoint: .bottom)).lineLimit(2).minimumScaleFactor(0.8)
                         .contentTransition(.opacity)
                 }
                 if enDescanso, let fin = vivo.fin {
@@ -365,12 +406,16 @@ struct SesionReloj: View {
                         .lineLimit(2)
                         .padding(.horizontal, 9).padding(.vertical, 6)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ColorReloj.oro.opacity(0.14)))
+                        // (premium 323) la ficha de la serie, en degradado y con un brillo arriba
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(LinearGradient(colors: [ColorReloj.oro.opacity(0.2), ColorReloj.oro.opacity(0.08)], startPoint: .top, endPoint: .bottom)))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(LinearGradient(colors: [Color.white.opacity(0.07), .clear], startPoint: .top, endPoint: .center)))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(ColorReloj.oro.opacity(0.3), lineWidth: 1))
                 }
                 if let h = vivo.hechas, let t = vivo.total, t > 0 {
                     ProgresoReloj(hechas: h, total: t)
                 }
+                // (premium 340) una raya que se apaga separa el pulso de lo de la sesión
+                Rectangle().fill(LinearGradient(colors: [.clear, ColorReloj.linea, .clear], startPoint: .leading, endPoint: .trailing)).frame(height: 1)
                 PulsoReloj()
                 BotonEntreno()
                     .padding(.top, 2)
@@ -400,7 +445,11 @@ struct DescansoReloj: View {
                 } else {
                     Circle().stroke(ColorReloj.lila.opacity(0.35), lineWidth: 4)
                 }
-                Image(systemName: "moon.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(ColorReloj.lila)
+                // (premium 324) la luna con su brillo, y un aro de luz muy fino por fuera
+                Image(systemName: "moon.fill").font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(LinearGradient(colors: [.white, ColorReloj.lavanda, ColorReloj.lila], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .shadow(color: ColorReloj.lila.opacity(0.6), radius: 4)
+                Circle().strokeBorder(ColorReloj.lila.opacity(0.2), lineWidth: 1).padding(-4)
             }
             .frame(width: 44, height: 44)
             .accessibilityHidden(true)
@@ -409,7 +458,8 @@ struct DescansoReloj: View {
                 Label("Descanso", systemImage: "timer").font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj())
                 // (26) la cuenta atrás en cifras estrechas, con una sombra de oro
                 Text(timerInterval: Date()...fin, countsDown: true)
-                    .font(.cifraReloj(42))
+                    // (premium 325) la cuenta atrás, con las cifras grandes un punto más juntas
+                    .font(.cifraReloj(42)).tracking(-1)
                     .monospacedDigit()
                     .foregroundStyle(LinearGradient(colors: [ColorReloj.oro, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom))
                     .shadow(color: ColorReloj.oro.opacity(0.35), radius: 6)
@@ -431,10 +481,13 @@ struct ProgresoReloj: View {
                 .contentTransition(.numericText(value: Double(hechas)))
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(ColorReloj.ficha)
+                    // (premium 326) la pista, hundida
+                    Capsule().fill(ColorReloj.ficha.shadow(.inner(color: Color.black.opacity(0.5), radius: 1, y: 0.5)))
                     if v > 0 {
                         let w = max(6, g.size.width * v)
+                        // (premium 327) la barra, con un brillo arriba
                         Capsule().fill(LinearGradient(colors: [ColorReloj.verde, ColorReloj.turquesa], startPoint: .leading, endPoint: .trailing))
+                            .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.3), .clear], startPoint: .top, endPoint: .center)))
                             .frame(width: w)
                         Circle().fill(Color.white.opacity(0.9)).frame(width: 6, height: 6)
                             .shadow(color: ColorReloj.turquesa.opacity(0.9), radius: 3)
@@ -459,7 +512,8 @@ struct BotonesDescanso: View {
             HStack(spacing: 6) {
                 // (29) «+30 s» en morado con su borde; (30) «Saltar» en oro con su icono, como los botones de los widgets
                 Button { conexion.mandarAccion("mas30") } label: {
-                    Text("+30 s").font(.system(size: 15, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 38)
+                    // (premium 328) «+30 s», con las cifras de la app
+                    Text("+30 s").font(.cifraReloj(18)).frame(maxWidth: .infinity, minHeight: 38)
                         .foregroundStyle(.white)
                         .background(Capsule().fill(ColorReloj.morado.opacity(0.45)))
                         .overlay(Capsule().strokeBorder(ColorReloj.lila.opacity(0.55), lineWidth: 1))
@@ -474,6 +528,9 @@ struct BotonesDescanso: View {
                     .background(
                         Capsule().fill(LinearGradient(colors: [ColorReloj.oro, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom))
                             .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.3), .clear], startPoint: .top, endPoint: .center)))
+                            // (premium 329) un bisel oscuro abajo y su sombra de oro: el botón tiene grosor
+                            .overlay(Capsule().strokeBorder(LinearGradient(colors: [.clear, .clear, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                            .shadow(color: ColorReloj.oroHondo.opacity(0.45), radius: 5, y: 2)
                     )
                 }
             }
@@ -489,6 +546,8 @@ struct PulsarReloj: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
+            // (premium 330) y se oscurece un poco
+            .brightness(configuration.isPressed ? -0.06 : 0)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
@@ -504,14 +563,19 @@ struct PulsoReloj: View {
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(LinearGradient(colors: [ColorReloj.coral, ColorReloj.coralHondo], startPoint: .top, endPoint: .bottom))
                     .symbolEffect(.bounce, value: bpm)
-                Text("\(bpm)").font(.cifraReloj(30)).monospacedDigit()
+                    // (premium 333) el corazón, con su brillo
+                    .shadow(color: ColorReloj.coral.opacity(0.55), radius: 4)
+                // (premium 332) la cifra del pulso, en degradado
+                Text("\(bpm)").font(.cifraReloj(32)).monospacedDigit().foregroundStyle(LinearGradient(colors: [.white, ColorReloj.coral.opacity(0.9)], startPoint: .top, endPoint: .bottom))
                     .contentTransition(.numericText(value: Double(bpm)))
                     .animation(.snappy, value: bpm)
-                Text("ppm").font(.caption2).foregroundStyle(ColorReloj.lavanda)
+                // (premium 334) la unidad, con aire entre letras
+                Text("ppm").font(.caption2).tracking(0.4).foregroundStyle(ColorReloj.lavanda)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ColorReloj.coral.opacity(0.14)))
+            // (premium 331) la ficha del pulso, en degradado coral
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinearGradient(colors: [ColorReloj.coral.opacity(0.22), ColorReloj.coral.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(ColorReloj.coral.opacity(0.28), lineWidth: 1))
             .accessibilityElement(children: .combine)
         } else if entreno.activo {
@@ -535,7 +599,8 @@ struct BotonEntreno: View {
                         .font(.system(size: 15, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .foregroundStyle(ColorReloj.coral)
-                        .background(Capsule().fill(ColorReloj.coral.opacity(0.12)))
+                        // (premium 335) «Dejar de medir», con un velo coral en degradado
+                        .background(Capsule().fill(LinearGradient(colors: [ColorReloj.coral.opacity(0.18), ColorReloj.coral.opacity(0.06)], startPoint: .top, endPoint: .bottom)))
                         .overlay(Capsule().strokeBorder(ColorReloj.coral.opacity(0.45), lineWidth: 1))
                 }
                 .buttonStyle(PulsarReloj())
@@ -549,6 +614,8 @@ struct BotonEntreno: View {
                         .background(
                             Capsule().fill(LinearGradient(colors: [ColorReloj.morado, ColorReloj.morado.opacity(0.75)], startPoint: .top, endPoint: .bottom))
                                 .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(0.22), .clear], startPoint: .top, endPoint: .center)))
+                                // (premium 336) un bisel oscuro abajo: el botón tiene grosor
+                                .overlay(Capsule().strokeBorder(LinearGradient(colors: [.clear, .clear, Color.black.opacity(0.35)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
                                 .shadow(color: ColorReloj.morado.opacity(0.5), radius: 6, y: 2)
                         )
                 }
@@ -556,8 +623,9 @@ struct BotonEntreno: View {
             }
             if entreno.sinPermiso {
                 // (38) el aviso del permiso, con su icono
+                // (premium 337) con un poco más de aire entre líneas
                 Label("Para medir el pulso, permite a FBE Equipo usar Salud en los ajustes del reloj.", systemImage: "exclamationmark.circle")
-                    .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj())
+                    .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj()).lineSpacing(1.5)
             }
         }
     }

@@ -58,7 +58,8 @@ struct PorRevisarVista: View {
 
     /// La cifra grande, en degradado y con un halo suave
     private func numero(_ n: Int, _ tam: CGFloat) -> some View {
-        Text("\(n)").font(.cifra(tam))
+        // (premium 279) la cifra grande, como un titular
+        Text("\(n)").font(.cifra(tam)).tracking(-0.5)
             .foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado],
                                             startPoint: .top, endPoint: .bottom))
             .shadow(color: Paleta.lila.opacity(esquema == .dark ? 0.45 : 0.2), radius: 8)
@@ -71,7 +72,8 @@ struct PorRevisarVista: View {
             Cabecera(texto: "Por revisar", icono: Iconos.revisar)
             Spacer(minLength: 0)
             if r.total == 0 {
-                SelloHecho(tam: 24)
+                // (premium 300) el sello del pequeño, un punto mayor
+                SelloHecho(tam: 26)
                 Spacer(minLength: 0)
             } else {
                 numero(r.total, 38)
@@ -82,7 +84,8 @@ struct PorRevisarVista: View {
                             // (belleza 181) el icono de cada tipo, en su círculo de color
                             Image(systemName: t.icono).font(.system(size: 8, weight: .bold)).foregroundStyle(t.color)
                                 .frame(width: 15, height: 15).background(Circle().fill(t.color.opacity(pleno ? 0.16 : 0)))
-                            Text(t.corto).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1)
+                            // (premium 280) la cifra de cada tipo, firme; el nombre, suave
+                            Text(t.corto).font(.system(size: 11.5, weight: .medium)).monospacedDigit().foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1)
                         }
                     }
                 }
@@ -116,10 +119,12 @@ struct PorRevisarVista: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 7, style: .continuous).fill(LinearGradient(colors: [t.color.opacity(0.26), t.color.opacity(0.1)], startPoint: .top, endPoint: .bottom))
                 RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(t.color.opacity(0.3), lineWidth: 0.6)
-                Image(systemName: t.icono).font(.system(size: 10, weight: .bold)).foregroundStyle(t.color)
+                // (premium 281) el icono, con su relieve
+                Image(systemName: t.icono).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(t.color)
             }
             .frame(width: 24, height: 24)
-            Text(t.nombre).font(.system(size: 12.5, weight: .medium)).foregroundStyle(t.n > 0 ? Paleta.tinta(esquema) : Paleta.secundaria(esquema))
+            // (premium 282) los tipos a cero, en el tono más suave
+            Text(t.nombre).font(.system(size: 12.5, weight: .medium)).foregroundStyle(t.n > 0 ? Paleta.tinta(esquema) : Paleta.terciaria(esquema))
                 .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             cuenta(t)
@@ -157,7 +162,8 @@ struct PorRevisarVista: View {
                         reparto(r)
                         Spacer(minLength: 0)
                         if let h = r.semanalHechas, let t = r.semanalTotal, t > 0 {
-                            Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(2)
+                            // (premium 283) la revisión semanal, en el tono suave
+                            Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).monospacedDigit().foregroundStyle(Paleta.terciaria(esquema)).lineLimit(2)
                             Barra(valor: Double(h) / Double(t), alto: 3)
                         }
                     }
@@ -236,9 +242,11 @@ struct EscribirVista: View {
             HStack(spacing: 9) {
                 avatar(p)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(p.nombre).font(.system(size: 13, weight: .semibold)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
+                    // (premium 284) el nombre, un punto más firme
+                    Text(p.nombre).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1)
                     HStack(spacing: 4) {
-                        Image(systemName: iconoMotivo(p.motivo)).font(.system(size: 9, weight: .semibold))
+                        // (premium 285) el icono del motivo, con su relieve
+                        Image(systemName: iconoMotivo(p.motivo)).font(.system(size: 9, weight: .semibold)).symbolRenderingMode(.hierarchical)
                         Text(p.motivo).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
                     }
                     .foregroundStyle(colorMotivo(p.motivo))
@@ -249,7 +257,8 @@ struct EscribirVista: View {
                 ZStack {
                     Circle().fill(LinearGradient(colors: [Paleta.lila.opacity(0.26), Paleta.lila.opacity(0.1)], startPoint: .top, endPoint: .bottom))
                     Circle().strokeBorder(Paleta.lila.opacity(0.3), lineWidth: 0.6)
-                    Image(systemName: "bubble.left.fill").font(.system(size: 10)).foregroundStyle(Paleta.lila)
+                    // (premium 287) el bocadillo, con su relieve
+                    Image(systemName: "bubble.left.fill").font(.system(size: 10)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.lila)
                 }
                 .frame(width: 22, height: 22)
                 .widgetAccentable()
@@ -277,7 +286,9 @@ struct EscribirVista: View {
         let fondo = Circle().fill(LinearGradient(colors: [c.opacity(0.85), c], startPoint: .top, endPoint: .bottom))
         Group {
             if pleno {
-                Text(p.ini).font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.blanco)
+                // (premium 286) las iniciales, con aire entre letras y su sombra
+                Text(p.ini).font(.system(size: 11, weight: .bold)).tracking(0.4).foregroundStyle(Paleta.blanco)
+                    .shadow(color: Color.black.opacity(0.25), radius: 0.5, y: 0.5)
                     .frame(width: 28, height: 28)
                     .background(fondo.overlay(Circle().fill(LinearGradient(colors: [Color.white.opacity(0.28), .clear], startPoint: .top, endPoint: .center))))
                     .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5))
