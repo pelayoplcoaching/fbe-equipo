@@ -157,6 +157,20 @@ await intenta('atleta', async () => {
   informe.salud = await page.evaluate(async () => { try { const H = window.Capacitor?.Plugins?.Health; return { plugin: !!H, disponible: H ? await H.isAvailable() : null }; } catch (e) { return { error: String(e) }; } });
   paso(`Health Connect: ${JSON.stringify(informe.salud)}`);
   if (!informe.salud?.plugin) fallo('falta el plugin de Salud (Health Connect) en Android');
+  // (Health Connect) el plugin propio apunta una sesión como entreno (con los permisos dados por adb, sin tocar pantallas)
+  for (const p of ['WRITE_EXERCISE', 'READ_EXERCISE']) await device.shell(`pm grant ${PKG} android.permission.health.${p}`).catch(() => {});
+  informe.entreno = await page.evaluate(async () => {
+    const E = window.Capacitor?.Plugins?.FbeSalud, H = window.Capacitor?.Plugins?.Health;
+    if (!E) return { plugin: false };
+    try {
+      const fin = new Date(), inicio = new Date(fin.getTime() - 45 * 60000);
+      const r = await E.guardarEntreno({ nombre: 'Prueba FBE', tipo: 'fuerza', inicio: inicio.toISOString(), fin: fin.toISOString() });
+      const w = await H.queryWorkouts({ startDate: new Date(inicio.getTime() - 60000).toISOString(), endDate: new Date(fin.getTime() + 60000).toISOString(), limit: 10 }).catch((e) => ({ error: String(e) }));
+      return { plugin: true, ok: r?.ok === true, leidos: (w?.workouts || []).map((x) => `${x.workoutType}|${Math.round(x.duration / 60)}min`), error: w?.error };
+    } catch (e) { return { plugin: true, ok: false, error: String(e?.message || e).slice(0, 200) }; }
+  });
+  paso(`Health Connect, apuntar un entreno: ${JSON.stringify(informe.entreno)}`);
+  if (informe.entreno?.plugin && !informe.entreno.ok) fallo('el plugin propio no apunta el entreno en Health Connect');
   await intenta('salud', async () => {
     // (como las pruebas de la web: Perfil → pestaña «Ajustes», donde están las conexiones)
     await page.evaluate(() => { location.hash = '#ajustes'; });

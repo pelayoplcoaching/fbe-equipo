@@ -24,7 +24,7 @@ import {
   guardarEntrenoEnSalud, entrenoEnSalud, marcarEntrenoEnSalud, saludEnPausa, pausarSalud, fuentesSalud,
   apuntarSolo, ponerApuntarSolo, abrirHealthConnect, textosSalud, cambiaMovil,
 } from '../salud-nativa.js';
-import { esAppAndroid } from '../nativo.js';
+import { esAppAndroid, pluginNativo } from '../nativo.js';
 
 // Dónde se cambian los permisos que se dieron (Salud no deja que la app los vea ni los cambie). (Android) Los textos según
 // el móvil (Health Connect en Android), en ui/salud-nativa.js: textosSalud.
@@ -193,11 +193,11 @@ export function HojaSaludApp({ estado, salud, alCerrar }) {
           </div>
         )}
 
-        {/* (Android) apuntar los entrenos en Health Connect aún no: lo hace en el iPhone el plugin propio de la app */}
-        {conEntrenamiento(atleta) && !android && (
+        {/* (Android) apuntar los entrenos, con el plugin propio de la app también en Android (FbeSaludPlugin.kt) */}
+        {conEntrenamiento(atleta) && (!android || pluginNativo('FbeSalud')) && (
           <section class="pila-s conexion-otra">
-            <h3 class="peq">Tus entrenos, en Salud</h3>
-            <p class="peq secundario">Al terminar una sesión, toca «Apuntar en Salud» y queda como entreno de fuerza (o de cardio) en Salud, con su duración. Cuenta para los anillos del Apple Watch.</p>
+            <h3 class="peq">Tus entrenos, en {N}</h3>
+            <p class="peq secundario">{android ? 'Al terminar una sesión, toca «Apuntar en Health Connect» y queda como entreno de fuerza (o de cardio), con su duración.' : 'Al terminar una sesión, toca «Apuntar en Salud» y queda como entreno de fuerza (o de cardio) en Salud, con su duración. Cuenta para los anillos del Apple Watch.'}</p>
             <label class="fila conexion-check"><input type="checkbox" checked={solo} onChange={(e) => { const v = e.currentTarget.checked; ponerApuntarSolo(atleta.id, v); setSolo(v); }} /><span class="peq">Apuntar cada sesión al terminar, sin tocar nada</span></label>
           </section>
         )}
@@ -224,21 +224,23 @@ export function ApuntarEnSaludApp({ sesion, resumen }) {
   const que = tipo === 'fuerza' ? 'fuerza' : tipo === 'flexibilidad' ? 'flexibilidad' : 'entreno';
   const yaEstaba = entrenoEnSalud(sesion.id);
   const hecho = estado === 'hecho' || yaEstaba;
+  // (Android) en Health Connect, sin los anillos del Apple Watch
+  const android = esAppAndroid(), N = android ? 'Health Connect' : 'Salud';
   async function apuntar({ callado = false } = {}) {
     setEstado('ocupado');
     try {
       await guardarEntrenoEnSalud({ nombre: sesion.nombre, minutos, tipo });
       marcarEntrenoEnSalud(sesion.id);
       setEstado('hecho');
-      if (!callado) aviso('Apuntado en Salud');
-    } catch (e) { setEstado(null); if (!callado) aviso(e.message || 'No se ha podido apuntar en Salud', 'error'); }
+      if (!callado) aviso(`Apuntado en ${N}`);
+    } catch (e) { setEstado(null); if (!callado) aviso(e.message || `No se ha podido apuntar en ${N}`, 'error'); }
   }
   useEffect(() => { if (!yaEstaba && apuntarSolo(atleta?.id)) apuntar({ callado: true }); }, [sesion.id]);
   return (
     <p class="resumen-salud">
-      {hecho ? <span class="peq resumen-salud-hecho" data-recien={estado === 'hecho' ? '' : undefined}><Icono n="hecho" /><IcoSalud k="fc_reposo" /> En Salud: {minutos} min de {que}</span>
-        : <button type="button" class="btn" disabled={estado === 'ocupado'} onClick={() => apuntar()}><Icono n="pasos" /> Apuntar en Salud</button>}
-      {!hecho && <span class="mini terciario">{minutos} min de {que}. Cuenta para los anillos del Apple Watch.</span>}
+      {hecho ? <span class="peq resumen-salud-hecho" data-recien={estado === 'hecho' ? '' : undefined}><Icono n="hecho" /><IcoSalud k="fc_reposo" /> En {N}: {minutos} min de {que}</span>
+        : <button type="button" class="btn" disabled={estado === 'ocupado'} onClick={() => apuntar()}><Icono n="pasos" /> Apuntar en {N}</button>}
+      {!hecho && <span class="mini terciario">{minutos} min de {que}.{android ? '' : ' Cuenta para los anillos del Apple Watch.'}</span>}
     </p>
   );
 }

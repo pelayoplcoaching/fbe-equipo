@@ -278,7 +278,8 @@ export function HojaSuscripcion({ estado, alCerrar }) {
 // ---------------------------------------------------------------- «Apuntar en Salud», al terminar la sesión
 export function AnadirASalud({ sesion, resumen }) {
   const [tiene] = usePreferencia(PREF_ATAJO_ENTRENO, false);
-  if (esApp() && !esAppAndroid()) return sesion ? <EnLaApp nombre="ApuntarEnSaludApp" sesion={sesion} resumen={resumen} /> : null;
+  // (Android, rama app-android) también en Android, en Health Connect (plugin propio FbeSalud)
+  if (esApp()) return sesion ? <EnLaApp nombre="ApuntarEnSaludApp" sesion={sesion} resumen={resumen} /> : null;
   if (!tiene || !esIOS() || !sesion) return null;
   const minutos = resumen?.cardio?.minutos || resumen?.minutos || sesion.duracion_min || 60;
   const href = urlAtajoEntreno({ nombre: sesion.nombre, minutos, tipo: tipoSalud({ tipo: sesion.tipo, modalidad: resumen?.cardio?.modalidad }) });

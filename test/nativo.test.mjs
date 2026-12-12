@@ -29,7 +29,7 @@ console.log('Dentro de la app');
   globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
   check(plataformaApp() === 'ios' && !esAppAndroid() && pluginNativo('FbeApp') && pluginNativo('PushNotifications') && pluginNativo('Health'), 'en el iPhone, todos sus plugins');
   globalThis.Capacitor.getPlatform = () => 'android';
-  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeSalud', 'FbeWidgets', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null) && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
+  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeWidgets', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null) && pluginNativo('Health') === globalThis.Capacitor.Plugins.Health,
     'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone ni actualizaciones de la web; Salud, con Health Connect');
   check(pluginNativo('PushNotifications') === globalThis.Capacitor.Plugins.PushNotifications, 'los avisos del servidor, si la compilación los trae (solo con Firebase)');
   delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
@@ -142,13 +142,25 @@ console.log('Salud sin atajos: conectar, mandar y no mezclar cuentas (ui/salud-n
   let sinHC = ''; try { await sn.conectarSaludNativa(api, 'atleta-and2'); } catch (e3) { sinHC = e3.message; }
   check(/Health Connect no está en este móvil/.test(sinHC) && /Google Play/.test(sinHC), '(Android) sin Health Connect, dice que la instale desde Google Play');
   Health.isAvailable = async () => ({ available: true });
+  globalThis.Capacitor.Plugins.FbeSalud = FbeSalud;
+  pedidos.length = 0;
+  await sn.conectarSaludNativa(api, 'atleta-and3');
+  check(pedidos[0]?.[0] === 'fbe' && pedidos[0][1].entrenos === true, '(Android) con el plugin propio de la app (FbeSaludPlugin.kt), una sola pantalla de permisos: leer y apuntar entrenos');
+  await sn.guardarEntrenoEnSalud({ nombre: 'Torso A', minutos: 50, tipo: 'fuerza', fin: new Date('2026-12-12T18:00:00Z') });
+  check(pedidos.at(-1)[0] === 'entreno' && pedidos.at(-1)[1].inicio === '2026-12-12T17:10:00.000Z', '(Android) y la sesión se apunta en Health Connect igual que en Salud');
+  delete globalThis.Capacitor.Plugins.FbeSalud;
+  const kt = leer('nativa/android/app/src/main/java/com/fuerzabasadaenevidencia/equipo/FbeSaludPlugin.kt'), ma = leer('nativa/android/app/src/main/java/com/fuerzabasadaenevidencia/equipo/MainActivity.java');
+  const mani = leer('nativa/android/app/src/main/AndroidManifest.xml'), sw = leer('nativa/ios/App/App/FbeSaludPlugin.swift');
+  check(kt.includes('@CapacitorPlugin(name = "FbeSalud")') && ['pedirPermisos', 'estadoEntrenos', 'guardarEntreno', 'guardarAtencionPlena'].every((m) => kt.includes(`fun ${m}(call: PluginCall)`) && sw.includes(`name: "${m}"`))
+    && ma.includes('registerPlugin(FbeSaludPlugin.class)') && /WRITE_EXERCISE" \/>/.test(mani) && /WRITE_MINDFULNESS" \/>/.test(mani) && !/WRITE_MINDFULNESS" tools:node="remove"/.test(mani),
+    '(Android) el plugin propio de Health Connect tiene los mismos métodos que el del iPhone, está registrado y con sus dos permisos de apuntar');
   const t = sn.textosSalud(true), ti = sn.textosSalud(false);
   check(t.hoja === 'Health Connect' && t.movil === 'móvil' && /Health Connect/.test(t.permisos) && ti.hoja === 'Salud del iPhone' && ti.permisos === sn.PERMISOS_SALUD && ti.permisos.startsWith('en la app Salud'),
     '(Android) la hoja se llama Health Connect y dice dónde se cambian los permisos; en el iPhone, igual que antes');
   check(sn.cambiaMovil('Los pasos del día, contando el iPhone y el reloj', true) === 'Los pasos del día, contando el móvil y el reloj' && sn.cambiaMovil('el iPhone', false) === 'el iPhone', '(Android) lo que es cada dato, con «el móvil»');
   const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
-  check(saludApp.includes('explicaSalud(d.k)') && saludApp.includes('conEntrenamiento(atleta) && !android') && saludApp.includes('Abrir Health Connect') && !/'Salud del iPhone'|"Salud del iPhone"/.test(saludApp.replace(/\/\/.*$/gm, '')),
-    '(Android) la hoja usa esos textos, sin «Tus entrenos, en Salud» (Health Connect aún no los apunta) y con «Abrir Health Connect»');
+  check(saludApp.includes('explicaSalud(d.k)') && saludApp.includes("conEntrenamiento(atleta) && (!android || pluginNativo('FbeSalud'))") && saludApp.includes('Apuntar en {N}') && saludApp.includes('Abrir Health Connect') && !/'Salud del iPhone'|"Salud del iPhone"/.test(saludApp.replace(/\/\/.*$/gm, '')),
+    '(Android) la hoja usa esos textos, «Tus entrenos, en Health Connect» con el plugin propio y «Abrir Health Connect»');
   delete globalThis.Capacitor.getPlatform;
 }
 
@@ -355,7 +367,7 @@ console.log('Salud, entrenos y avisos, enchufados');
   const sesion = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx'), encurso = leer('web/src/ui/atleta/EnCurso.jsx'), noti = leer('web/src/ui/NotificacionesHoja.jsx');
   const sn = leer('web/src/ui/salud-nativa.js');
   const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
-  check(conex.includes("if (esApp()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp() && !esAppAndroid()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
+  check(conex.includes("if (esApp()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
     'en la app de iPhone, la hoja de Salud y «Apuntar en Salud» son las de la app (pedidas aparte); en la de Android, las de la web');
   check(saludApp.includes('Conectar con Salud') && !saludApp.includes('ATAJO_') && saludApp.includes('export function HojaSaludApp') && saludApp.includes('export function ApuntarEnSaludApp') && saludApp.includes('marcarEntrenoEnSalud(sesion.id)'),
     'que conecta con un botón (sin los pasos del atajo) y apunta el entreno directo, una sola vez');

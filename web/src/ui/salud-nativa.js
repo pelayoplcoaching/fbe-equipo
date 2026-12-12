@@ -164,11 +164,12 @@ export async function pesoASalud(atleta, fecha, kg) {
   return true;
 }
 
+// (Android) Lo mismo en Health Connect, con el plugin propio de la app también en Android (FbeSaludPlugin.kt)
 // «Apuntar en Salud» al terminar la sesión: el entreno con su duración (de fuerza, de flexibilidad o el cardio que
 // sea; los tipos, los de logica/integraciones.js, tipoSalud). Si aún no hay permiso, lo pide el plugin.
 export async function guardarEntrenoEnSalud({ nombre = '', minutos = 60, tipo = 'fuerza', fin = new Date() } = {}) {
   const E = pluginNativo('FbeSalud');
-  if (!E) throw new Error('Salud no está disponible en este móvil');
+  if (!E) throw new Error(noDisponible());
   const min = Math.max(1, Math.min(600, Math.round(Number(minutos) || 60)));
   const finD = fin instanceof Date ? fin : new Date(fin);
   const inicio = new Date(finD.getTime() - min * 60000);

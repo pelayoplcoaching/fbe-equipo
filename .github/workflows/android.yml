@@ -71,7 +71,7 @@ jobs:
           m=$(find app/build/intermediates -name AndroidManifest.xml -path '*merged_manifest*' | head -n 1)
           echo "Permisos de salud ($m):"
           grep -o 'android.permission.health\.[A-Z0-9_]*' "$m" | sort -u | tee "$RUNNER_TEMP/salud.txt"
-          sobran=$(grep -vxE 'android.permission.health.(READ_STEPS|READ_SLEEP|READ_RESTING_HEART_RATE|READ_HEART_RATE_VARIABILITY|READ_EXERCISE|WRITE_WEIGHT|READ_HEALTH_DATA_HISTORY)' "$RUNNER_TEMP/salud.txt" || true)
+          sobran=$(grep -vxE 'android.permission.health.(READ_STEPS|READ_SLEEP|READ_RESTING_HEART_RATE|READ_HEART_RATE_VARIABILITY|READ_EXERCISE|WRITE_WEIGHT|WRITE_EXERCISE|WRITE_MINDFULNESS|READ_HEALTH_DATA_HISTORY)' "$RUNNER_TEMP/salud.txt" || true)
           if [ -n "$sobran" ]; then echo "Sobran permisos de salud: $sobran"; exit 1; fi
       # La versión para Google Play (AAB firmado con la clave de subida), solo si están los secretos de la firma
       - name: Versión para Google Play (si está la firma)
