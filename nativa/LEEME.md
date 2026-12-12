@@ -77,3 +77,33 @@ automática con una clave de API (Xcode crea en la nube el certificado y el perf
 - Qué parte de `dist` va dentro de la app: hoy se copia entera, con `modelos/` (17,6 MB) e `imagenes/` (20 MB), que en la
   web se piden cuando hacen falta.
 - Actualizaciones de la parte web sin pasar por Apple (cláusula 3.3.1(B) de su acuerdo).
+
+# La app de Android (rama `app-android`, fase 1, 12/12/2026)
+
+La misma carcasa, en `android/` (generada con `npx cap add android`; se sincroniza con `npx cap sync android`). Mismo
+identificador (`com.fuerzabasadaenevidencia.equipo`, que en Google Play tampoco se puede cambiar después), Android 16
+(API 36, lo que pide Google Play desde agosto de 2026) y como mínimo Android 8 (API 26, lo que pedirá Health Connect).
+
+- Plugins en Android (`capacitor.config.json` → `android.includePlugins`): vibración, avisos del propio móvil (el final del
+  descanso), compartir, archivos, barra de estado, arranque y audio nativo. Fuera de momento: Salud (Health Connect),
+  avisos del servidor (necesitan Firebase: sin `google-services.json`, apuntarse cerraría la app) y las actualizaciones de
+  la web sin pasar por la tienda (bajarían la web publicada, que es la del iPhone).
+- La web sabe en cuál va (`plataformaApp()`, `esAppAndroid()` en `web/src/ui/nativo.js`): en Android `pluginNativo()` no
+  da los plugins del iPhone (FbeApp, FbeSalud, FbeWidgets), ni Health, ni PushNotifications, ni CapacitorUpdater, así que
+  todo lo que depende de ellos no sale (como en una compilación vieja del iPhone). La hoja de Salud es la de la web y los
+  pasos para volver a dar permiso a los avisos son los de Android. Dentro de la app no se apunta el service worker.
+- Icono y arranque: `python3 nativa/iconos-android.py` (del icono de la web pensado para Android, `icono-maskable-512.png`).
+- Permisos: cámara y micrófono (vídeos de técnica, notas de voz, dictar); los de avisos y vibración, de sus plugins.
+- `.github/workflows/android.yml`: compila la app de prueba (APK sin firmar para la tienda; se descarga del resumen de la
+  ejecución) y la abre en un emulador de Android 15 con `scripts/android-probar.mjs` (demo de atleta y de coach, botón
+  atrás, en horizontal), con capturas e `informe.json`.
+
+## Pendiente (fase 2 y tienda)
+- Pelayo: cuenta de Google Play Console; proyecto de Firebase (el `google-services.json` va en `android/app/`; la clave de
+  cuenta de servicio, solo en los secretos de Supabase).
+- Avisos del servidor en Android: el token de Firebase en la base (migración nueva, como la 112 del iPhone) y la función
+  `enviar-notificaciones` mandando a Firebase (FCM HTTP v1).
+- Health Connect con `@capgo/capacitor-health`: pasos, sueño, pulso en reposo y HRV (y apuntar entrenos, si el plugin lo
+  permite), quitando del manifiesto los permisos de salud que no se usen (Google pide justificar cada uno).
+- Firma para la tienda (clave de subida en los secretos de GitHub) y compilación AAB; ficha de la tienda, privacidad,
+  declaración de apps de salud, cuenta de demostración y prueba cerrada (12 personas, 14 días, si la cuenta es personal).
