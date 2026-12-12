@@ -229,7 +229,7 @@ struct SemanaVista: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Llama(tam: 18, viva: r >= 4)
                         // (premium 252) la racha, con el calor de la llama
-                        Text("\(r)").font(.cifra(26)).foregroundStyle(LinearGradient(colors: [Paleta.tinta(esquema), r >= 4 ? Paleta.oro : Paleta.tinta(esquema)], startPoint: .top, endPoint: .bottom))
+                        Text("\(r)").font(.cifra(26)).foregroundStyle(LinearGradient(colors: [Paleta.tinta(esquema), r >= 4 && esquema == .dark ? Paleta.oro : Paleta.tinta(esquema)], startPoint: .top, endPoint: .bottom))
                             .contentTransition(.numericText(value: Double(r)))
                     }
                 }
@@ -256,7 +256,7 @@ struct SemanaVista: View {
                                                      : AnyShapeStyle(LinearGradient(colors: [Paleta.lavanda, Paleta.lila], startPoint: .top, endPoint: .bottom)))
                 }
                 // (premium 257) el anillo del mediano, un poco mayor
-                .frame(width: 46, height: 46)
+                .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         // (premium 254) la cifra grande, en degradado; «de 4», suave
@@ -264,8 +264,8 @@ struct SemanaVista: View {
                             .contentTransition(.numericText(value: Double(s.hechas)))
                         Text("de \(s.total)").font(.cifra(17)).foregroundStyle(Paleta.terciaria(esquema))
                     }
-                    // (premium 255) la etiqueta, con un poco de aire
-                    Text("sesiones hechas").font(.system(size: 12, weight: .medium)).tracking(0.1).foregroundStyle(Paleta.secundaria(esquema))
+                    // (premium 255) la etiqueta nunca se corta: si no cabe, encoge un punto
+                    Text("sesiones hechas").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 if let r = s.racha, r > 0 {
                     // (belleza 154) la raya, que se apaga arriba y abajo
@@ -277,8 +277,9 @@ struct SemanaVista: View {
                             Text("\(r)").font(.cifra(32)).foregroundStyle(Paleta.tinta(esquema))
                                 .contentTransition(.numericText(value: Double(r)))
                         }
-                        Text(r == 1 ? "semana seguida" : "semanas seguidas").font(.system(size: 12, weight: .medium)).tracking(0.1).foregroundStyle(Paleta.secundaria(esquema))
+                        Text(r == 1 ? "semana seguida" : "semanas seguidas").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1).minimumScaleFactor(0.8)
                     }
+                    .layoutPriority(1)
                 }
                 Spacer(minLength: 0)
             }
@@ -416,7 +417,7 @@ struct LlegasVista: View {
             // (belleza 167) la raya del tramo, de su color a más claro
             // (premium 270) la raya del tramo, con su brillo
             Capsule().fill(LinearGradient(colors: [Self.color(l.nivel), Self.color(l.nivel).opacity(0.45)], startPoint: .top, endPoint: .bottom)).frame(width: 3)
-                .shadow(color: Self.color(l.nivel).opacity(0.5), radius: 3).widgetAccentable()
+                .shadow(color: pleno ? Self.color(l.nivel).opacity(0.5) : .clear, radius: 3).widgetAccentable()
             // (belleza 169) con un poco más de aire entre líneas
             // (premium 265) la frase, un punto más clara que las cifras
             Text(l.frase ?? "").font(.system(size: tam, weight: .medium)).foregroundStyle(Paleta.tinta(esquema).opacity(0.92))

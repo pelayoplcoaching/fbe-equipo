@@ -526,8 +526,8 @@ struct SinDatos: View {
             ZStack {
                 Circle().fill(LinearGradient(colors: [Paleta.lila.opacity(0.24), Paleta.lila.opacity(0.08)], startPoint: .top, endPoint: .bottom))
                     .overlay(Circle().strokeBorder(Paleta.lila.opacity(0.25), lineWidth: 0.8))
-                // (premium 215) el icono, con su relieve
-                Image(systemName: iconoTexto).font(.system(size: 15, weight: .semibold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.lila)
+                // (premium 215) el icono, en claro, en el morado de la marca (se lee mejor sobre el papel)
+                Image(systemName: iconoTexto).font(.system(size: 15, weight: .semibold)).foregroundStyle(esquema == .dark ? Paleta.lila : Paleta.morado)
             }
             .frame(width: 34, height: 34)
             // (premium 214) un aro punteado alrededor: está esperando
