@@ -1,0 +1,290 @@
+/* ==========================================================================================================================
+   TU LADO, PARA PROGRAMAR (785-…, 12/12/2026). Belleza del editor del programa: el bloque, las semanas, cada sesion, cada
+   ejercicio y lo que propone el motor. Solo vista: ni un texto nuevo ni una regla de los motores. Todas las reglas
+   empiezan por .app.coach (viajan con los estilos del entrenador). Dentro de la tabla de ejercicios solo se toca la
+   pintura (color, fondo, filo, sombra y letra): ni anchos ni margenes, que alli cada pixel cuenta. El movimiento, solo
+   con prefers-reduced-motion: no-preference.
+   ========================================================================================================================== */
+
+/* El filo de la casa para la fila que se esta editando (una sombra propia, hecha con las fichas de la casa) */
+.app.coach { --cp-filo: inset 3px 0 0 var(--morado); --cp-filo-aviso: inset 3px 0 0 var(--aviso); }
+
+/* ---------- Las semanas del bloque ---------- */
+/* (785) la semana que estas editando, levantada: es la que manda en la pantalla */
+.app.coach .semanas-tabs button[aria-pressed="true"] { box-shadow: var(--anillo-acento-fino), var(--sombra-tarjeta); }
+@media (hover: hover) and (pointer: fine) {
+  /* (786) cada semana se enciende al pasar */
+  .app.coach .semanas-tabs button:not([aria-pressed="true"]):hover { border-color: var(--morado); }
+}
+/* (787) el numero de la semana, en cifras del mismo ancho: las pestanas no bailan */
+.app.coach .semanas-tabs button { font-variant-numeric: tabular-nums; }
+/* (788) una semana a medio programar lo dice en el color de la casa (era gris, como una vacia) */
+.app.coach .semanas-tabs button[data-est="en_programacion"] .est { color: var(--morado); }
+/* (789) la tira de semanas, con aire arriba y abajo: su sombra no se recorta */
+.app.coach .semanas-tabs { padding-block: var(--esp-4); }
+
+/* ---------- La semana ---------- */
+/* (790) borrar la semana, apartado al final de la fila: no se toca sin querer al ir a publicar */
+.app.coach .editor-semana .cp-borrar-semana { margin-left: auto; }
+/* (791) lo que hace el motor por ti (cargas sugeridas y programar segun FBE), con el color de la casa: son tus dos atajos */
+.app.coach .editor-semana .cp-motor { background: linear-gradient(var(--oklab,) 135deg, var(--morado-suave), var(--hoja) 78%); border-color: var(--acento-a30); color: var(--morado); }
+.app.coach .editor-semana .cp-motor svg { color: var(--morado); }
+.app.coach .editor-semana .cp-motor:hover { border-color: var(--morado); box-shadow: var(--sombra-accion); }
+/* (792) 'Borrador', en su pastilla ambar: el estado de la semana se ve sin leer la frase entera */
+.app.coach .editor-semana .cp-borrador { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-8); margin: 0; padding: var(--esp-4) var(--esp-12) var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--aviso-suave); color: var(--tinta); }
+.app.coach .editor-semana .cp-borrador::before { content: ''; flex: none; width: var(--esp-8); height: var(--esp-8); border-radius: var(--r-pildora); background: var(--aviso-solido); }
+/* (793) las fechas de la semana, en su pastilla junto al titulo */
+.app.coach .editor-semana > .separa > div:first-child > .secundario { margin-left: var(--esp-6); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* (794) la nota de tu revision, con su filo: es tuya y viene de otra pantalla */
+.app.coach .editor-semana .nota-de-revision { margin: 0; padding: var(--esp-8) var(--esp-12); border-left: var(--filo-marca) solid var(--morado); border-radius: 0 var(--r-10) var(--r-10) 0; background: var(--acento-a4); }
+/* (795) los botones de la semana responden al dedo */
+.app.coach .editor-semana > .separa .btn:active { transform: scale(.97); }
+
+/* ---------- El volumen de la semana ---------- */
+/* (796) las series por musculo, con sus cifras del mismo ancho */
+.app.coach .vol-chip { font-variant-numeric: tabular-nums; }
+/* (797) y el musculo que se pasa de su rango, con su filo: se ve aunque no distingas el ambar */
+.app.coach .vol-chip.vol-alto { box-shadow: var(--anillo-suave); }
+/* (798) 'De donde sale cada numero' y lo demas que se despliega, en el color de la casa al pasar */
+.app.coach .vol-desglose > summary:hover { color: var(--morado); }
+.app.coach .vol-desglose > summary { border-radius: var(--r-6); }
+/* (799) 'Que cambia respecto a la semana anterior': su cabecera se enciende al pasar */
+.app.coach .cambios-semana > summary { border-radius: var(--r-10); padding-inline: var(--esp-8); margin-inline: calc(var(--esp-8) * -1); }
+.app.coach .cambios-semana > summary:hover { background: var(--fila-hover); }
+/* (800) el aviso del nivel del atleta, en su nota: no es una frase suelta entre tarjetas */
+.app.coach .aviso-nivel { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--acento-a4); }
+
+/* ---------- Cada sesion ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  /* (801) el nombre de la sesion, como un titulo: sin caja hasta que vas a escribir en el */
+  .app.coach .editor-sesion-cab > .cp-nombre-sesion { font-size: var(--letra-18); letter-spacing: -.01em; border-color: transparent; background: transparent; box-shadow: none; }
+  .app.coach .editor-sesion-cab > .cp-nombre-sesion:hover { border-color: var(--linea); background: var(--hoja); }
+  .app.coach .editor-sesion-cab > .cp-nombre-sesion:focus { border-color: var(--morado); background: var(--hoja); }
+}
+/* (802) el tipo y la intencion de la sesion, en huecos claros: acompanan al titulo, no compiten con el */
+.app.coach .editor-sesion-cab > .selector { border-color: transparent; background-color: var(--hoja-2); }
+.app.coach .editor-sesion-cab > .selector:hover { border-color: var(--linea); }
+/* (803) borrar la sesion espera en gris; el rojo, solo al ir a tocarlo */
+.app.coach .editor-sesion-cab > .btn-peligro { color: var(--tinta-3); }
+.app.coach .editor-sesion-cab > .btn-peligro:hover { color: var(--alerta); background: var(--alerta-suave); }
+/* (804) plegar la sesion, con su fondo al pasar */
+.app.coach .plegar-sesion { border-radius: var(--r-10); padding-inline: var(--esp-8); }
+.app.coach .plegar-sesion:hover { background: var(--fila-hover); }
+/* (805) lo que dura la sesion, en su pastilla; si se pasa del tiempo que tiene, en rojo */
+.app.coach .duracion-sesion { padding: var(--esp-2) var(--esp-10); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.app.coach .duracion-sesion.se-pasa { background: var(--alerta-suave); }
+/* (806) 'Copiar, mover...', en un hueco claro como los demas desplegables de la sesion */
+.app.coach .editor-sesion-barra > .menu-sesion { border-color: transparent; background-color: var(--hoja-2); }
+.app.coach .editor-sesion-barra > .menu-sesion:hover { border-color: var(--linea); }
+/* (807) como le fue la ultima vez, en su pastilla; hecha, en verde */
+.app.coach .editor-sesion > .como-fue { justify-self: start; padding: var(--esp-4) var(--esp-12) var(--esp-4) var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); font-variant-numeric: tabular-nums; }
+.app.coach .editor-sesion > .como-fue.hecha { background: var(--ok-suave); }
+/* (808) la sesion plegada, mas baja y con su nombre por delante */
+.app.coach .editor-sesion.plegada { padding-block: var(--esp-8); }
+/* (809) el asa de arrastrar, con la mano que agarra */
+.app.coach .editor-sesion-barra > .asa-mover { cursor: grab; color: var(--tinta-3); }
+.app.coach .editor-sesion-barra > .asa-mover:hover { color: var(--tinta); background: var(--hoja-2); }
+/* (810) al arrastrar una sesion, se levanta */
+.app.coach .editor-sesion.arrastrando { box-shadow: var(--sombra-flotante); }
+@media (min-width: 700px) {
+  /* (811) la musica, el video y el cardio de la sesion, en una fila (eran tres filas casi vacias) */
+  .app.coach .editor-sesion:not(.plegada) { grid-template-columns: auto auto auto minmax(0, 1fr); }
+  .app.coach .editor-sesion:not(.plegada) > * { grid-column: 1 / -1; }
+  .app.coach .editor-sesion:not(.plegada) > :is(.campo-musica, .cp-extra) { grid-column: auto; }
+}
+/* (812) y cada una, en su pastilla: se ve que son cosas que puedes anadir */
+.app.coach .editor-sesion > :is(.campo-musica, .cp-extra) { min-height: 36px; padding: var(--esp-4) var(--esp-12); border: var(--filo-fino) dashed var(--acento-a30); border-radius: var(--r-pildora); font-size: var(--letra-13-5); }
+.app.coach .editor-sesion > :is(.campo-musica, .cp-extra):hover { border-style: solid; border-color: var(--morado); background: var(--morado-suave); }
+/* (813) 'Anadir ejercicio', a todo lo ancho bajo la tabla: es donde sigues escribiendo */
+.app.coach .editor-sesion > .cp-anadir-ej { justify-content: center; min-height: 44px; border: var(--filo-fino) dashed var(--acento-a30); border-radius: var(--r-10); background: var(--acento-a4); }
+.app.coach .editor-sesion > .cp-anadir-ej:hover { border-style: solid; border-color: var(--morado); background: var(--morado-suave); }
+/* (814) 'Anadir sesion', igual: el hueco donde va la siguiente */
+.app.coach .anadir-sesiones > .btn-ancho { border-style: dashed; border-color: var(--acento-a30); background: var(--acento-a4); color: var(--morado); box-shadow: none; }
+.app.coach .anadir-sesiones > .btn-ancho:hover { border-style: solid; border-color: var(--morado); background: var(--morado-suave); }
+/* (815) quien te queda por programar, con el filo de la casa: es tu siguiente paso */
+.app.coach .siguiente-atleta { border-left: var(--filo-marca) solid var(--morado); }
+
+/* ---------- Cada ejercicio ---------- */
+/* (816) el ejercicio que estas editando, con un tinte y el filo de la casa: no te pierdes entre filas iguales */
+.app.coach .tabla-pauta tbody > tr[data-fila]:focus-within > td { background-color: var(--acento-a4); }
+.app.coach .tabla-pauta tbody > tr[data-fila]:focus-within > td:first-child { box-shadow: var(--cp-filo); }
+/* (817) una fila con cambios sin guardar, con su filo ambar */
+.app.coach .tabla-pauta tbody > tr.sin-guardar > td:first-child { box-shadow: var(--cp-filo-aviso); }
+/* (818) el nombre del ejercicio, con mas peso: es lo que buscas al repasar la sesion */
+.app.coach .tabla-pauta .btn-ejercicio { font-weight: 700; }
+.app.coach .tabla-pauta .btn-ejercicio:hover { border-color: var(--morado); color: var(--morado); }
+/* (819) series, repeticiones, RIR, RPE y kilos, en cifras del mismo ancho y con peso */
+.app.coach .tabla-pauta input.n { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* (820) cada campo de la fila se marca al pasar: sabes donde vas a escribir */
+.app.coach .tabla-pauta tbody input:not(:focus):not(.fuera-nivel):hover,
+.app.coach .tabla-pauta tbody select:not(:focus):hover { border-color: var(--tinta-3); }
+/* (821) y al escribir, el anillo de la casa */
+.app.coach .tabla-pauta tbody input:focus,
+.app.coach .tabla-pauta tbody select:focus { outline-color: var(--morado); background-color: var(--hoja); }
+/* (822) los desplegables secundarios de cada ejercicio (equivalentes, mover, tecnica), en huecos claros: se acabaron los marcos de rayitas */
+.app.coach .tabla-pauta .equivalentes { border-style: solid; border-color: transparent; background-color: var(--hoja-2); }
+.app.coach .tabla-pauta .equivalentes:hover { border-color: var(--linea); color: var(--tinta); }
+/* (823) la variante, el tempo y el back-off, igual: campos tranquilos hasta que escribes */
+.app.coach .tabla-pauta .variante-tempo :is(input, select):not(:focus):not(.invalido) { border-color: transparent; background-color: var(--hoja-2); }
+/* (824) tu nota privada del ejercicio, con su candado en el color de la casa */
+.app.coach .tabla-pauta .nota-solo-coach > svg { color: var(--morado); }
+.app.coach .tabla-pauta .nota-solo-coach input.variante:not(:focus) { border-color: transparent; background-color: var(--hoja-2); }
+/* (825) 'Nota para el atleta', en el color de la casa al pasar */
+.app.coach .tabla-pauta .nota-pauta:hover { color: var(--morado); }
+/* (826) la barra del porcentaje de su 1RM, un punto mas gruesa */
+.app.coach .tabla-pauta .fb6-pct { height: var(--esp-6); }
+/* (827) lo que el atleta apunto de ese ejercicio, en su nota amarilla: es su voz, no un dato mas */
+.app.coach .tabla-pauta .nota-atleta-coach { padding: var(--esp-6) var(--esp-10); border-radius: var(--r-10); background: var(--oro-suave); }
+/* (828) 'Como la semana pasada' y 'Lo que hizo', en pastillas: son dos atajos, no dos enlaces */
+.app.coach .tabla-pauta .atajos-previa > .btn-texto { min-height: 32px; padding: var(--esp-2) var(--esp-12); border-radius: var(--r-pildora); background: var(--morado-suave); }
+.app.coach .tabla-pauta .atajos-previa > .btn-texto:hover { background: var(--acento-a16); }
+/* (829) lo pautado, lo que hizo y lo programado, en su recuadro: se lee como una ficha */
+.app.coach .tabla-pauta .fbe-series-caja.en-editor { padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+/* (830) con sus series en cifras del mismo ancho */
+.app.coach .tabla-pauta .fbe-series { font-variant-numeric: tabular-nums; }
+/* (831) las acciones de cada ejercicio esperan en gris y se encienden al llegar a su fila */
+.app.coach .tabla-pauta .acciones-fila > .btn-icono { color: var(--tinta-3); }
+.app.coach .tabla-pauta tr[data-fila]:is(:hover, :focus-within) .acciones-fila > .btn-icono:not(:disabled) { color: var(--tinta-2); }
+.app.coach .tabla-pauta .acciones-fila > .btn-icono:not(:disabled):hover { color: var(--morado); background: var(--morado-suave); }
+/* (832) borrar el ejercicio, en rojo solo al ir a tocarlo */
+.app.coach .tabla-pauta .acciones-fila > .btn-icono.btn-peligro:not(:disabled):hover { color: var(--alerta); background: var(--alerta-suave); }
+/* (833) el asa de cada ejercicio, con la mano que agarra */
+.app.coach .tabla-pauta .acciones-fila > .asa-mover { cursor: grab; }
+/* (834) una superserie puesta, con su tinte: se ve la pareja de un vistazo */
+.app.coach .tabla-pauta select.ss-activa { background-color: var(--morado-suave); }
+/* (835) el ejercicio que arrastras, levantado */
+.app.coach .tabla-pauta tr.arrastrando { box-shadow: var(--sombra-flotante); }
+/* (836) la ayuda de cada ejercicio (rangos y avisos), con su fondo al pasar */
+.app.coach .tabla-pauta .ayuda-ficha > .btn-texto { border-radius: var(--r-6); }
+.app.coach .tabla-pauta .ayuda-ficha > .btn-texto:hover { background: var(--morado-suave); }
+@media (prefers-reduced-motion: no-preference) {
+  /* (837) el tinte de la fila que editas llega suave, no de golpe */
+  .app.coach .tabla-pauta tbody > tr[data-fila] > td { transition: background-color var(--mov-rapido) var(--curva-casa); }
+  .app.coach .tabla-pauta .acciones-fila > .btn-icono { transition: color var(--mov-rapido) var(--curva-casa), background-color var(--mov-rapido) var(--curva-casa), transform var(--mov-instante) var(--curva-casa); }
+  .app.coach .tabla-pauta .acciones-fila > .btn-icono:not(:disabled):active { transform: scale(.88); }
+  .app.coach .editor-sesion > :is(.campo-musica, .cp-extra, .cp-anadir-ej):active { transform: scale(.98); }
+}
+
+/* ---------- Lo que propone el motor (las hojas van fuera de .app.coach: sus reglas llevan clases que solo usa el entrenador
+   y una especificidad propia, :not(#cp x9), por encima de la de los capitulos) ---------- */
+.cargas-sug { --cp-filo: inset 3px 0 0 var(--morado); }
+/* (838) en 'Programar segun FBE', el nombre de cada sesion se queda arriba en su pastilla de cristal (era una banda blanca que no casaba con la hoja) */
+.fb7-ses:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { top: calc(var(--esp-48) + var(--esp-8)); justify-self: center; width: max-content; max-width: 100%; padding: var(--esp-4) var(--esp-14); border-radius: var(--r-pildora); background: color-mix(in srgb, var(--hoja) 85%, transparent); -webkit-backdrop-filter: var(--vidrio-filtro); backdrop-filter: var(--vidrio-filtro); box-shadow: var(--anillo-suave), var(--sombra-tarjeta); }
+/* (839) la lista de propuestas, en su tarjeta (era una caja con raya) */
+.cargas-sug:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { border-color: transparent; background: var(--hoja); box-shadow: var(--sombra-tarjeta); }
+/* (840) una propuesta marcada lleva el tinte y el filo de la casa: ves de un vistazo que vas a aplicar */
+.cargas-sug > .carga-sug:has(> input:checked):not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { background: var(--acento-a4); box-shadow: var(--cp-filo); }
+@media (hover: hover) and (pointer: fine) {
+  /* (841) y cada propuesta se enciende al pasar */
+  .cargas-sug > .carga-sug:not(.sin):not(:has(> input:checked)):hover:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { background: var(--fila-hover); }
+}
+/* (842) lo pautado, lo que hizo y la propuesta, en su recuadro */
+.carga-sug.fb7-sug .fbe-series-caja:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { padding: var(--esp-8) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+.carga-sug.fb7-sug .fbe-series:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { font-variant-numeric: tabular-nums; }
+/* (843) el 'ojo' de una propuesta (cuando pisa algo que ya habias cambiado), en su nota ambar */
+.carga-sug .fb7-ojo:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { padding: var(--esp-6) var(--esp-10); border-radius: var(--r-10); background: var(--aviso-suave); color: var(--tinta); }
+/* (844) 'Cambiar el salto de carga o el rango', con su fondo al pasar */
+.carga-sug .fb7-regla:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { border-radius: var(--r-pildora); padding-inline: var(--esp-10); margin-left: calc(var(--esp-10) * -1); }
+.carga-sug .fb7-regla:hover:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { background: var(--morado-suave); }
+/* (845) sus reglas (rango y salto), en cifras del mismo ancho */
+.carga-sug .fb7-reglas:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { font-variant-numeric: tabular-nums; }
+/* (846) en 'Cargas sugeridas', los kilos de antes y los de ahora, en cifras del mismo ancho */
+.carga-sug .carga-sug-kg:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { font-variant-numeric: tabular-nums; }
+/* (847) y la carga propuesta, un paso mas grande: es lo que decides */
+.carga-sug .carga-sug-kg b:not(#cp#cp#cp#cp#cp#cp#cp#cp#cp) { font-size: var(--letra-17); }
+
+/* ---------- Como lo vera el atleta ---------- */
+/* (848) la variante de un ejercicio va detras de su nombre y baja de linea si no cabe (se partia en dos columnas) */
+.vista-sesion .vista-nombre { flex-wrap: wrap; row-gap: 0; }
+/* (849) las series de cada ejercicio, mas ligeras que su nombre y en cifras del mismo ancho: manda el ejercicio */
+.vista-sesion .vista-ejercicios > li > .peq.num { font-weight: 500; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+/* (850) cada ejercicio, separado del siguiente por una raya fina */
+.vista-sesion .vista-ejercicios > li + li { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
+/* (851) el nombre de la sesion, como en la app del atleta: un paso mas grande */
+.vista-atleta .vista-sesion > div:first-child > strong { font-size: var(--letra-17); letter-spacing: -.01em; }
+
+/* ---------- Publicar ---------- */
+/* (852) la semana publicada lleva su visto en verde junto al titulo */
+.app.coach .editor-semana .cp-publicada { display: inline-block; width: var(--ico-18); height: var(--ico-18); margin-left: var(--esp-6); vertical-align: -3px; border-radius: var(--r-pildora); background: var(--ok-solido) var(--marca-blanca) center / var(--ico-12) no-repeat; }
+/* (853: publicar se celebra en la mano y en el oido; va en el codigo del editor) */
+@media (prefers-reduced-motion: no-preference) {
+  /* (854) y el visto llega con un salto */
+  .app.coach .editor-semana .cp-publicada { animation: check-pop .5s var(--curva-rebote) both; }
+}
+
+/* ---------- Elegir ejercicio y los kilos ---------- */
+/* (855) el menos y el mas de los kilos, pegados a su cifra como un solo mando */
+.app.coach .tabla-pauta .con-pasos > .paso { border-color: transparent; background-color: var(--hoja-2); color: var(--tinta-2); }
+.app.coach .tabla-pauta .con-pasos > .paso:hover { background-color: var(--morado-suave); color: var(--morado); }
+@media (prefers-reduced-motion: no-preference) {
+  /* (856) y responden al dedo */
+  .app.coach .tabla-pauta .con-pasos > .paso:active { transform: scale(.9); }
+}
+/* (857) en 'Elegir ejercicio', lo que ya esta en este bloque lleva su marca en una pastilla */
+.elegir-fila .marca-buscador { padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--morado-suave); }
+/* (858) cada ejercicio de la lista se enciende al pasar, y su nombre toma el color de la casa */
+.elegir-fila > button:hover { background: var(--fila-hover); }
+.elegir-fila > button:hover > span:first-child { color: var(--morado); }
+/* (859) y el que llevas con el teclado, con el anillo de la casa por dentro */
+.elegir-fila > button:focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: calc(var(--filo-fuerte) * -1); }
+
+/* ---------- El bloque y el plan del ano ---------- */
+@media (min-width: 900px) {
+  /* (860) en el ordenador, el dibujo del plan del ano en una franja mas baja: el editor queda mas a mano */
+  .app.coach .plan-anual > .franja-pegada { aspect-ratio: 9 / 1; }
+}
+/* (861) el nombre del bloque, como titulo de su tarjeta */
+.app.coach .editor-bloque > .separa:first-child > strong { font-size: var(--letra-17); letter-spacing: -.01em; }
+/* (862) borrar el bloque espera en gris; el rojo, solo al ir a tocarlo: no tira del ojo cada vez que programas */
+.app.coach .editor-bloque > .fila-envolver > .btn-peligro:not(:hover) { color: var(--tinta-2); }
+.app.coach .editor-bloque > .fila-envolver > .btn-peligro:not(:hover) svg { color: var(--tinta-3); }
+/* (863) la musica del bloque, en su pastilla como la de las sesiones */
+.app.coach .editor-bloque > .campo-musica { justify-self: start; min-height: 36px; padding: var(--esp-4) var(--esp-12); border: var(--filo-fino) dashed var(--acento-a30); border-radius: var(--r-pildora); font-size: var(--letra-13-5); }
+.app.coach .editor-bloque > .campo-musica:hover { border-style: solid; border-color: var(--morado); background: var(--morado-suave); }
+/* (864) 'Guardado', en verde y con su visto: sabes que lo que has escrito ya esta a salvo */
+.app.coach .editor-bloque .guardado { color: color-mix(in srgb, var(--ok) 70%, var(--tinta)); font-weight: 600; }
+/* (865) lo que el atleta te conto para programarle (objetivo, material, dias), con el filo de la casa: es tu chuleta */
+.app.coach .para-programar { border-left: var(--filo-marca) solid var(--morado); }
+/* (866) el desplegable de bloques, con el peso de un titulo: es en cual estas */
+.app.coach .pestana-panel > .pila > .separa > .selector { font-weight: 600; }
+
+/* ---------- Plantillas y Biblioteca ---------- */
+/* (867) cada plantilla, con 'Asignar' en el color de la casa al pasar */
+.app.coach .fila-plantilla > .btn:hover { background: var(--morado); color: var(--sobre-morado); }
+.app.coach .fila-plantilla > .btn:hover svg { color: var(--sobre-morado); }
+/* (868) el nombre de la plantilla toma el color de la casa al pasar: se abre */
+.app.coach .fila-plantilla:hover .dia strong { color: var(--morado); }
+/* (869) la ficha de cada ejercicio de la biblioteca se enciende al pasar */
+.app.coach .fila-biblioteca:hover { background: var(--fila-hover); }
+.app.coach .fila-biblioteca:hover .nombre { color: var(--morado); }
+/* (870) y su dibujo, con las esquinas de la casa y su filo */
+.app.coach .fila-biblioteca img { border-radius: var(--r-10); }
+@media (prefers-reduced-motion: no-preference) {
+  /* (871) al pasar, el dibujo del ejercicio se acerca un punto */
+  .app.coach .fila-biblioteca img { transition: transform var(--mov-medio) var(--curva-casa); }
+  .app.coach .fila-biblioteca:hover img { transform: scale(1.06); }
+}
+
+/* ---------- Remates del editor ---------- */
+/* (872) lo que se despliega en el editor (que cambia, de donde sale cada numero, como queda repartido), con la flecha de la casa detras del texto: se acabo el triangulo del navegador (el ::before es la zona de toque: no se usa) */
+.app.coach :is(.cambios-semana, .vol-desglose) > summary { list-style: none; }
+.app.coach :is(.cambios-semana, .vol-desglose) > summary::-webkit-details-marker { display: none; }
+.app.coach :is(.cambios-semana, .vol-desglose) > summary::after { content: ''; display: inline-block; vertical-align: middle; width: 7px; height: 7px; margin: 0 var(--esp-4) var(--esp-2) var(--esp-10); border-right: var(--filo-fuerte) solid currentColor; border-bottom: var(--filo-fuerte) solid currentColor; transform: rotate(-45deg); transition: transform var(--mov-rapido) var(--curva-casa); }
+.app.coach :is(.cambios-semana, .vol-desglose)[open] > summary::after { transform: rotate(45deg); }
+/* (873) y lo desplegado, separado de su cabecera por una raya fina */
+.app.coach .cambios-semana[open] > summary { margin-bottom: var(--esp-8); padding-bottom: var(--esp-8); border-bottom: var(--filo-fino) solid var(--linea); border-radius: var(--r-10) var(--r-10) 0 0; }
+@media (max-width: 699px) {
+  /* (en el movil la duracion ocupa su fila: sin pastilla, que quedaba como una barra vacia) */
+  .app.coach .duracion-sesion:not(.se-pasa) { padding: 0; background: none; }
+  /* (874) en el movil, los botones de la semana en una fila que se desliza, con 'Publicar' siempre el primero (eran cuatro filas de botones) */
+  .app.coach .editor-semana > .separa > .fila-envolver { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; max-width: 100%; padding: var(--esp-2) var(--esp-24) var(--esp-2) var(--esp-2); -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); }
+  .app.coach .editor-semana > .separa > .fila-envolver::-webkit-scrollbar { display: none; }
+  .app.coach .editor-semana > .separa > .fila-envolver > * { flex: none; }
+  .app.coach .editor-semana .cp-borrar-semana { margin-left: 0; }
+}
+/* (875) deshacer y los botones que flotan sobre el editor, juntos en una pastilla de cristal: no parecen botones sueltos sobre el texto */
+.app.coach .barra-editor:has(> .btn) { padding: var(--esp-4); border-radius: var(--r-pildora); background: var(--vidrio-hoja, var(--hoja)); -webkit-backdrop-filter: var(--vidrio-filtro); backdrop-filter: var(--vidrio-filtro); box-shadow: var(--sombra-flotante); }
+.app.coach .barra-editor:has(> .btn) .btn { box-shadow: none; }
+/* (876) 'Especializar un musculo', en su pastilla: es una herramienta, no un enlace perdido */
+.app.coach .btn-texto[data-especializar-abrir] { min-height: 32px; padding: var(--esp-2) var(--esp-12); border-radius: var(--r-pildora); background: var(--morado-suave); }
+.app.coach .btn-texto[data-especializar-abrir]:hover { background: var(--acento-a16); }

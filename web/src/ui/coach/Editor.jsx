@@ -27,6 +27,11 @@ import { progresarPauta } from '../../logica/progresion.js';
 import { revisarVariante, equivalentes } from '../../logica/variantes.js';
 import { MODALIDADES, limpiarCardio, textoCardio, palabrasEsfuerzo } from '../../logica/cardio.js';
 import { teclaEnRejilla } from '../rejilla.js';
+import { vibrar } from '../hapticos.js';
+import { sonarFBE } from '../sonido.js';
+
+// (tu lado 853) publicar una semana es el final de programar: se celebra en la mano y, con los sonidos puestos, en el oído
+const celebrarPublicada = () => { vibrar('celebrar'); sonarFBE('logro'); };
 import { ProgramarFBE, semanasParaProgramar } from './ProgramarFBE.jsx';
 import { pautasDeSemana, emparejar, seriesEnFilas, textoSerieFBE, leerGuardadas, paraElMotor, resolverReglas } from '../../logica/motor/index.js';
 import { CAMPOS_PAUTA, antesDe, etiquetaCambio, apilar, cambiarId, basePauta, comoLaAnterior, detalleDeHechas, pasoDe, saltoKg, igualarSeries, reordenar, resumenSesion,
@@ -439,7 +444,7 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
   function publicar(w, activar) {
     // El atleta solo ve el bloque activo: si este no lo es, se pregunta
     if (activar) { setPublicarEn(w); return; }
-    estructura(() => api.publicarSemana(w.id, true), `Semana ${w.numero} publicada`).then((ok) => { if (ok) faltan.recargar(true); });
+    estructura(async () => { const r = await api.publicarSemana(w.id, true); celebrarPublicada(); return r; }, `Semana ${w.numero} publicada`).then((ok) => { if (ok) faltan.recargar(true); });
   }
   const ultimo = pila[pila.length - 1];
 
@@ -529,6 +534,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
           <div class="separa" style="flex-wrap:wrap">
             <div>
               <strong style="font-size:1.125rem">Semana {semana.numero}</strong>
+              {/* (tu lado 852) publicada: su visto en verde junto al título (el estado ya lo dice su pestaña) */}
+              {!bloque.es_plantilla && semana.programacion === 'programada' && <i class="cp-publicada" aria-hidden="true" />}
               {semana.fecha_inicio && <span class="secundario peq">{'  '}{rangoSemana(semana.fecha_inicio)}</span>}
             </div>
             <div class="fila-envolver">
@@ -552,12 +559,12 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
                 const compacta = claves.every((c) => plegado.has(c));
                 return <button class="btn btn-peq" aria-pressed={compacta ? 'true' : 'false'} title="Deja solo la fila de cada ejercicio (series, repeticiones, esfuerzo y kilos), para repasar la semana de un tirón" onClick={() => plegar(claves, !compacta)}><Icono n={compacta ? 'vista' : 'ojo'} /> {compacta ? 'Ver el detalle' : 'Vista compacta'}</button>;
               })()}
-              {conDatos && <button class="btn btn-peq" onClick={() => setSugerir(true)}><Icono n="rayo" /> Cargas sugeridas</button>}
-              {paraFbe && <button class="btn btn-peq" onClick={lanzarFbe}><Icono n="diana" /> {paraFbe.base.id === semana.id ? 'Programar la siguiente según FBE' : 'Programar según FBE'}</button>}
-              <button class="btn btn-peq btn-icono btn-peligro" aria-label={`Borrar semana ${semana.numero}`} onClick={() => setConfirmarBorrado({ tipo: 'semana', id: semana.id })}><Icono n="basura" /></button>
+              {conDatos && <button class="btn btn-peq cp-motor" onClick={() => setSugerir(true)}><Icono n="rayo" /> Cargas sugeridas</button>}
+              {paraFbe && <button class="btn btn-peq cp-motor" onClick={lanzarFbe}><Icono n="diana" /> {paraFbe.base.id === semana.id ? 'Programar la siguiente según FBE' : 'Programar según FBE'}</button>}
+              <button class="btn btn-peq btn-icono btn-peligro cp-borrar-semana" aria-label={`Borrar semana ${semana.numero}`} onClick={() => setConfirmarBorrado({ tipo: 'semana', id: semana.id })}><Icono n="basura" /></button>
             </div>
           </div>
-          {!bloque.es_plantilla && semana.programacion !== 'programada' && <p class="peq secundario">Borrador: el atleta no verá esta semana hasta que la publiques.</p>}
+          {!bloque.es_plantilla && semana.programacion !== 'programada' && <p class="peq secundario cp-borrador">Borrador: el atleta no verá esta semana hasta que la publiques.</p>}
           {notaRevision.datos?.nota && <p class="peq nota-de-revision"><Icono n="historial" /> <span><strong>De tu revisión:</strong> {notaRevision.datos.nota}</span></p>}
           <div class="rejilla-campos">
             <div class="campo"><label for={`s-foco-${semana.id}`}>Foco semanal</label>
@@ -737,11 +744,11 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
           <div class="pila-s">
             <button class="btn btn-primario btn-grande" onClick={async () => {
               const w = publicarEn; setPublicarEn(null);
-              await estructura(async () => { await api.publicarSemana(w.id, true); await api.activarBloque(bloque.id, bloque.atleta_id); }, `Semana ${w.numero} publicada y bloque activado`);
+              await estructura(async () => { await api.publicarSemana(w.id, true); await api.activarBloque(bloque.id, bloque.atleta_id); celebrarPublicada(); }, `Semana ${w.numero} publicada y bloque activado`);
             }}><Icono n="enviar" /> Publicar y activar este bloque</button>
             <button class="btn" onClick={async () => {
               const w = publicarEn; setPublicarEn(null);
-              await estructura(() => api.publicarSemana(w.id, true), `Semana ${w.numero} publicada (el atleta la verá cuando actives el bloque)`);
+              await estructura(async () => { const r = await api.publicarSemana(w.id, true); celebrarPublicada(); return r; }, `Semana ${w.numero} publicada (el atleta la verá cuando actives el bloque)`);
             }}>Solo publicar</button>
           </div>
         </Hoja>
@@ -1384,7 +1391,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
       </div>
       {!cerrada && <>
       <div class="editor-sesion-cab">
-        <input class="entrada" aria-label="Nombre de la sesión" style="font-weight:700" defaultValue={sesion.nombre} onChange={(e) => guardar('sesiones', sesion.id, { nombre: e.currentTarget.value.trim() || sesion.nombre })} />
+        <input class="entrada cp-nombre-sesion" aria-label="Nombre de la sesión" style="font-weight:700" defaultValue={sesion.nombre} onChange={(e) => guardar('sesiones', sesion.id, { nombre: e.currentTarget.value.trim() || sesion.nombre })} />
         <select class="selector" aria-label="Tipo de sesión" value={sesion.tipo || 'fuerza'} onChange={(e) => guardar('sesiones', sesion.id, { tipo: e.currentTarget.value })}>
           {TIPOS_SESION.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select>
@@ -1405,7 +1412,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
       {/* (YouTube, 059) «sigue este vídeo»: un vídeo de YouTube para esta sesión (calentamiento, movilidad, un cardio) */}
       <VideoDeSesionCoach sesion={sesion} guardar={guardar} />
       {(sesion.tipo === 'cardio' || sesion.cardio || conCardio) ? <PautaCardio sesion={sesion} guardar={guardar} conCarrera={conCarrera} zonas={zonasCarrera} />
-        : <button class="btn-texto" style="justify-self:start" onClick={() => setConCardio(true)}><Icono n="intervalos" /> Añadir cardio al final</button>}
+        : <button class="btn-texto cp-extra" style="justify-self:start" onClick={() => setConCardio(true)}><Icono n="intervalos" /> Añadir cardio al final</button>}
       {pautas.length > 0 && (
         <div class="tabla-pauta-env">
           <table class="tabla-pauta">
@@ -1532,7 +1539,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
         </div>
       )}
       {sueltas.length > 0 && <p class="mini terciario">La letra {sueltas[0].superserie} solo está en un ejercicio (o no van seguidos): para una superserie, pon la misma letra a dos o más ejercicios seguidos.</p>}
-      <button class="btn-texto" onClick={() => elegir(null)}><Icono n="mas" /> Añadir ejercicio</button>
+      <button class="btn-texto cp-anadir-ej" onClick={() => elegir(null)}><Icono n="mas" /> Añadir ejercicio</button>
       </>}
     </section>
   );

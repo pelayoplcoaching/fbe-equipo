@@ -203,7 +203,7 @@ export function VideoDeSesionCoach({ sesion, guardar }) {
   const [abierto, setAbierto] = useState(!!sesion.video_url);
   const [url, setUrl] = useState(sesion.video_url || '');
   const [titulo, setTitulo] = useState(sesion.video_titulo || '');
-  if (!abierto) return <button type="button" class="btn-texto" style="justify-self:start" onClick={() => setAbierto(true)}><Icono n="video" /> Añadir un vídeo para seguir</button>;
+  if (!abierto) return <button type="button" class="btn-texto cp-extra" style="justify-self:start" onClick={() => setAbierto(true)}><Icono n="video" /> Añadir un vídeo para seguir</button>;
   const valido = !url.trim() || !!videoDe(url.trim());
   const guardarYa = (u = url, t = titulo) => {
     const uu = u.trim();
