@@ -43,7 +43,8 @@ struct ControlSesion: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "fbe.control.sesion") {
             ControlWidgetButton(action: AbrirSesion()) {
-                Label("Sesión de hoy", systemImage: "figure.strengthtraining.traditional")
+                // (belleza 199) las pesas, que en el centro de control se leen mejor que la figura
+                Label("Sesión de hoy", systemImage: "dumbbell.fill")
             }
             .tint(Paleta.oro)
         }

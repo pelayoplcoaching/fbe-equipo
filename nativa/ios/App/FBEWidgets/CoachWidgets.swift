@@ -79,7 +79,9 @@ struct PorRevisarVista: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(tipos(r).filter { $0.n > 0 }) { t in
                         HStack(spacing: 5) {
-                            Image(systemName: t.icono).font(.system(size: 9, weight: .bold)).foregroundStyle(t.color).frame(width: 13)
+                            // (belleza 181) el icono de cada tipo, en su círculo de color
+                            Image(systemName: t.icono).font(.system(size: 8, weight: .bold)).foregroundStyle(t.color)
+                                .frame(width: 15, height: 15).background(Circle().fill(t.color.opacity(pleno ? 0.16 : 0)))
                             Text(t.corto).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1)
                         }
                     }
@@ -96,19 +98,24 @@ struct PorRevisarVista: View {
         return GeometryReader { g in
             HStack(spacing: 2) {
                 ForEach(ts) { t in
-                    Capsule().fill(t.color)
+                    // (belleza 177) cada tramo, con su brillo arriba
+                    Capsule().fill(LinearGradient(colors: [t.color, t.color.opacity(0.75)], startPoint: .top, endPoint: .bottom))
                         .frame(width: max(alto, (g.size.width - CGFloat(ts.count - 1) * 2) * CGFloat(t.n) / CGFloat(total)))
                 }
             }
         }
         .frame(height: alto)
+        // (belleza 178) sobre su pista
+        .background(Capsule().fill(Paleta.ficha(esquema)).padding(-1.5))
         .widgetAccentable()
     }
 
     private func fila(_ t: Tipo) -> some View {
         HStack(spacing: 8) {
+            // (belleza 180) la pastilla del icono, en degradado y con su canto
             ZStack {
-                RoundedRectangle(cornerRadius: 7, style: .continuous).fill(t.color.opacity(0.18))
+                RoundedRectangle(cornerRadius: 7, style: .continuous).fill(LinearGradient(colors: [t.color.opacity(0.26), t.color.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(t.color.opacity(0.3), lineWidth: 0.6)
                 Image(systemName: t.icono).font(.system(size: 10, weight: .bold)).foregroundStyle(t.color)
             }
             .frame(width: 24, height: 24)
@@ -126,7 +133,8 @@ struct PorRevisarVista: View {
         if pleno {
             txt.foregroundStyle(t.n > 0 ? Paleta.noche : Paleta.secundaria(esquema))
                 .padding(.horizontal, 8).padding(.vertical, 1)
-                .background(Capsule().fill(t.n > 0 ? t.color : Paleta.ficha(esquema)))
+                // (belleza 179) la cápsula de la cifra, en degradado
+                .background(Capsule().fill(t.n > 0 ? AnyShapeStyle(LinearGradient(colors: [t.color, t.color.opacity(0.8)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Paleta.ficha(esquema))))
         } else {
             txt.padding(.horizontal, 8).padding(.vertical, 1)
                 .background(Capsule().strokeBorder(lineWidth: 1.2))
@@ -156,7 +164,8 @@ struct PorRevisarVista: View {
                     // La columna de la cifra, estrecha: así caben «Vídeos de técnica» y su cifra a la derecha
                     .frame(width: 104, alignment: .topLeading)
                     .frame(maxHeight: .infinity, alignment: .topLeading)
-                    Rectangle().fill(Paleta.linea(esquema)).frame(width: 1)
+                    // (belleza 182) la raya que separa, apagándose arriba y abajo
+                    Rectangle().fill(LinearGradient(colors: [.clear, Paleta.linea(esquema), Paleta.linea(esquema), .clear], startPoint: .top, endPoint: .bottom)).frame(width: 1)
                     VStack(spacing: 7) {
                         ForEach(tipos(r)) { t in fila(t) }
                         Spacer(minLength: 0)
@@ -205,7 +214,8 @@ struct EscribirVista: View {
                             .overlay(alignment: .bottom) {
                                 // Una línea fina entre persona y persona
                                 if i < gente.count - 1 {
-                                    Rectangle().fill(Paleta.linea(esquema)).frame(height: 0.5).padding(.leading, 37)
+                                    // (belleza 185) la línea, que se apaga hacia la derecha
+                                    Rectangle().fill(LinearGradient(colors: [Paleta.linea(esquema), .clear], startPoint: .leading, endPoint: .trailing)).frame(height: 0.5).padding(.leading, 37)
                                         .offset(y: gente.count < 3 ? 5 : 3)
                                 }
                             }
@@ -235,8 +245,10 @@ struct EscribirVista: View {
                 }
                 .privacySensitive()
                 Spacer(minLength: 4)
+                // (belleza 184) el bocadillo, en degradado lila y con su aro
                 ZStack {
-                    Circle().fill(Paleta.lila.opacity(0.16))
+                    Circle().fill(LinearGradient(colors: [Paleta.lila.opacity(0.26), Paleta.lila.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                    Circle().strokeBorder(Paleta.lila.opacity(0.3), lineWidth: 0.6)
                     Image(systemName: "bubble.left.fill").font(.system(size: 10)).foregroundStyle(Paleta.lila)
                 }
                 .frame(width: 22, height: 22)
@@ -278,7 +290,9 @@ struct EscribirVista: View {
                 .frame(width: 28, height: 28)
             }
         }
-        .overlay(Circle().strokeBorder(cumple ? Paleta.oro : Color.clear, lineWidth: 2).padding(-3))
+        // (belleza 183) un aro fino de su color; (186) el de cumpleaños, de oro y con su brillo
+        .overlay(Circle().strokeBorder(cumple ? Paleta.oro : c.opacity(0.35), lineWidth: cumple ? 2 : 1).padding(-3))
+        .shadow(color: cumple && pleno ? Paleta.oro.opacity(0.45) : .clear, radius: 4)
         .widgetAccentable()
     }
 

@@ -166,7 +166,7 @@ private struct IslaSesionPrueba: View {
             .background(Color.black)
             .clipShape(RoundedRectangle(cornerRadius: 44, style: .continuous))
             HStack {
-                Image(systemName: "dumbbell.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Paleta.lila)
+                PesasCompactas(tam: 13)
                 Spacer()
                 RelojSesion(estado: estado, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
             }
@@ -202,21 +202,21 @@ private func hojas() -> [(String, AnyView)] {
 
     return [
         ("1-hoy", AnyView(Hoja(titulo: "Hoy", celdas: [
-            c("pequeño", .systemSmall, HoyVista(e: atleta())),
-            c("pequeño · hecha", .systemSmall, HoyVista(e: hecha)),
-            c("pequeño · descanso", .systemSmall, HoyVista(e: descanso)),
-            c("pequeño · sin datos", .systemSmall, HoyVista(e: vacio)),
-            c("mediano", .systemMedium, HoyVista(e: atleta())),
-            c("mediano · todo hecho", .systemMedium, HoyVista(e: todo)),
-            c("mediano · textos largos", .systemMedium, HoyVista(e: largo)),
-            c("grande", .systemLarge, HoyVista(e: atleta())),
-            c("grande · hecha", .systemLarge, HoyVista(e: hecha)),
-            c("grande · descanso", .systemLarge, HoyVista(e: descanso)),
+            c("pequeño", .systemSmall, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
+            c("pequeño · hecha", .systemSmall, HoyVista(e: hecha), tinte: HoyVista.tinte(hecha)),
+            c("pequeño · descanso", .systemSmall, HoyVista(e: descanso), tinte: HoyVista.tinte(descanso)),
+            c("pequeño · sin datos", .systemSmall, HoyVista(e: vacio), tinte: HoyVista.tinte(vacio)),
+            c("mediano", .systemMedium, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
+            c("mediano · todo hecho", .systemMedium, HoyVista(e: todo), tinte: HoyVista.tinte(todo)),
+            c("mediano · textos largos", .systemMedium, HoyVista(e: largo), tinte: HoyVista.tinte(largo)),
+            c("grande", .systemLarge, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
+            c("grande · hecha", .systemLarge, HoyVista(e: hecha), tinte: HoyVista.tinte(hecha)),
+            c("grande · descanso", .systemLarge, HoyVista(e: descanso), tinte: HoyVista.tinte(descanso)),
         ]))),
         ("1-hoy-bloqueada", AnyView(Hoja(titulo: "Hoy · pantalla bloqueada", celdas: [
-            c("rectangular", .accessoryRectangular, HoyVista(e: atleta())),
-            c("rectangular · descanso", .accessoryRectangular, HoyVista(e: descanso)),
-            c("rectangular · sin datos", .accessoryRectangular, HoyVista(e: vacio)),
+            c("rectangular", .accessoryRectangular, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
+            c("rectangular · descanso", .accessoryRectangular, HoyVista(e: descanso), tinte: HoyVista.tinte(descanso)),
+            c("rectangular · sin datos", .accessoryRectangular, HoyVista(e: vacio), tinte: HoyVista.tinte(vacio)),
         ], conClaro: false))),
         ("2-lo-de-hoy", AnyView(Hoja(titulo: "Lo de hoy", celdas: [
             c("mediano", .systemMedium, LoDeHoyVista(e: atleta())),
@@ -226,13 +226,13 @@ private func hojas() -> [(String, AnyView)] {
             c("sin datos", .systemMedium, LoDeHoyVista(e: vacio)),
         ]))),
         ("3-semana", AnyView(Hoja(titulo: "Tu semana", celdas: [
-            c("pequeño", .systemSmall, SemanaVista(e: atleta())),
-            c("mediano", .systemMedium, SemanaVista(e: atleta())),
-            c("semana completa", .systemMedium, SemanaVista(e: completa)),
-            c("sin datos", .systemMedium, SemanaVista(e: vacio)),
-            c("circular", .accessoryCircular, SemanaVista(e: atleta())),
-            c("rectangular", .accessoryRectangular, SemanaVista(e: atleta())),
-            c("en línea", .accessoryInline, SemanaVista(e: atleta())),
+            c("pequeño", .systemSmall, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
+            c("mediano", .systemMedium, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
+            c("semana completa", .systemMedium, SemanaVista(e: completa), tinte: SemanaVista.tinte(completa)),
+            c("sin datos", .systemMedium, SemanaVista(e: vacio), tinte: SemanaVista.tinte(vacio)),
+            c("circular", .accessoryCircular, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
+            c("rectangular", .accessoryRectangular, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
+            c("en línea", .accessoryInline, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
         ]))),
         ("4-llegas", AnyView(Hoja(titulo: "Cómo llegas hoy", celdas: [
             c("bien", .systemSmall, LlegasVista(e: atleta()), tinte: LlegasVista.tinte(atleta())),
@@ -242,10 +242,10 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano", .systemMedium, LlegasVista(e: medio), tinte: LlegasVista.tinte(medio)),
         ]))),
         ("5-menu", AnyView(Hoja(titulo: "Menú de hoy", celdas: [
-            c("por comer", .systemMedium, MenuVista(e: atleta())),
-            c("comido", .systemMedium, MenuVista(e: comido)),
-            c("sin cifras", .systemMedium, MenuVista(e: sinCifras)),
-            c("sin datos", .systemMedium, MenuVista(e: vacio)),
+            c("por comer", .systemMedium, MenuVista(e: atleta()), tinte: MenuVista.tinte(atleta())),
+            c("comido", .systemMedium, MenuVista(e: comido), tinte: MenuVista.tinte(comido)),
+            c("sin cifras", .systemMedium, MenuVista(e: sinCifras), tinte: MenuVista.tinte(sinCifras)),
+            c("sin datos", .systemMedium, MenuVista(e: vacio), tinte: MenuVista.tinte(vacio)),
         ]))),
         ("6-descanso", AnyView(Hoja(titulo: "Descanso en vivo", celdas: [
             c("pantalla bloqueada", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24))),
@@ -266,13 +266,13 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano · nada", .systemMedium, PorRevisarVista(e: cero)),
         ]))),
         ("9-tintado", AnyView(Hoja(titulo: "Iconos tintados o transparentes (iOS 18 y 26)", celdas: [
-            c("Hoy", .systemSmall, HoyVista(e: atleta())),
-            c("Hoy · hecha", .systemSmall, HoyVista(e: hecha)),
-            c("Tu semana", .systemSmall, SemanaVista(e: atleta())),
+            c("Hoy", .systemSmall, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
+            c("Hoy · hecha", .systemSmall, HoyVista(e: hecha), tinte: HoyVista.tinte(hecha)),
+            c("Tu semana", .systemSmall, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
             c("Cómo llegas", .systemSmall, LlegasVista(e: atleta())),
-            c("Hoy", .systemMedium, HoyVista(e: atleta())),
+            c("Hoy", .systemMedium, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
             c("Lo de hoy", .systemMedium, LoDeHoyVista(e: atleta())),
-            c("Menú", .systemMedium, MenuVista(e: atleta())),
+            c("Menú", .systemMedium, MenuVista(e: atleta()), tinte: MenuVista.tinte(atleta())),
             c("Por revisar", .systemMedium, PorRevisarVista(e: soloCoach)),
             c("A quién escribir", .systemMedium, EscribirVista(e: soloCoach)),
         ], tintado: true))),
