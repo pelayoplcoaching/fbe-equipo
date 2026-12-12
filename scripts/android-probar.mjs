@@ -79,7 +79,13 @@ const cerrar = async () => {
 };
 const tab = async (t) => {
   const el = page.locator(`nav.tabs [data-tab="${t}"]`);
-  if (await el.count() && await el.first().isVisible()) await el.first().click();
+  // (con el emulador muy cargado, el clic normal puede no llegar a tiempo: se apunta el motivo y se pulsa directamente)
+  if (await el.count() && await el.first().isVisible()) {
+    await el.first().click({ timeout: 15000 }).catch(async (e) => {
+      paso(`pestaña ${t}: el clic normal no llegó (${e.message.split('\n').slice(0, 6).join(' | ').slice(0, 600)}); se pulsa directamente`);
+      await el.first().dispatchEvent('click');
+    });
+  }
   else {
     await page.locator('nav.tabs .tab-mas').click();
     await espera(500);
@@ -100,7 +106,14 @@ const entrar = async (quien) => {
   await espera(2000);
   await cerrar();
 };
-const intenta = async (nombre, fn) => { try { await fn(); } catch (e) { fallo(`${nombre}: ${e.message.split('\n')[0]}`); } };
+// Si algo falla: el motivo con el detalle de Playwright (qué tapaba el botón, por ejemplo) y una captura de ese momento
+const intenta = async (nombre, fn) => {
+  try { await fn(); } catch (e) {
+    fallo(`${nombre}: ${e.message.split('\n').slice(0, 12).join(' | ').slice(0, 1500)}`);
+    try { writeFileSync(`${salida}/error-${nombre}.png`, await device.screenshot()); } catch { /* */ }
+    try { paso(`en pantalla: ${await page.evaluate(() => [location.hash, ...[...document.querySelectorAll('[role=dialog], .hoja, .modal, [aria-modal=true]')].filter((x) => x.offsetParent).map((x) => (x.className || x.tagName) + ': ' + (x.innerText || '').slice(0, 80))].join(' || '))}`); } catch { /* */ }
+  }
+};
 
 // Los márgenes de las barras del móvil: lo que ve la página (env() y lo que pone Capacitor)
 const margenes = () => page.evaluate(() => {

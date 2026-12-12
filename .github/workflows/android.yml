@@ -135,8 +135,12 @@ jobs:
           for f in sorted(pathlib.Path('capturas-android').glob('*.png')):
               im = Image.open(f).convert('RGB'); im.thumbnail((540, 1200))
               b = io.BytesIO(); im.save(b, 'JPEG', quality=72)
-              print(f'==CAPTURA {f.stem}==', base64.b64encode(b.getvalue()).decode(), '==FIN==', flush=True)
+              # (en trozos: GitHub se salta las líneas muy largas del registro)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 6000):
+                  print(f'==C {f.stem} {i // 6000}==', t[i:i + 6000], flush=True)
           PY
+          cat capturas-android/informe.json 2>/dev/null | head -c 20000 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
