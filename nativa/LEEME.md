@@ -85,11 +85,13 @@ identificador (`com.fuerzabasadaenevidencia.equipo`, que en Google Play tampoco 
 (API 36, lo que pide Google Play desde agosto de 2026) y como mínimo Android 8 (API 26, lo que pedirá Health Connect).
 
 - Plugins en Android (`capacitor.config.json` → `android.includePlugins`): vibración, avisos del propio móvil (el final del
-  descanso), compartir, archivos, barra de estado, arranque y audio nativo. Fuera de momento: Salud (Health Connect),
-  avisos del servidor (necesitan Firebase: sin `google-services.json`, apuntarse cerraría la app) y las actualizaciones de
-  la web sin pasar por la tienda (bajarían la web publicada, que es la del iPhone).
+  descanso), compartir, archivos, barra de estado, arranque y audio nativo. Los avisos del servidor
+  (`@capacitor/push-notifications`) solo entran si está Firebase: la compilación de GitHub copia `android/app/google-services.json`
+  del secreto `GOOGLE_SERVICES_JSON` y añade el plugin (sin él, apuntarse cerraría la app; el archivo no va al repositorio).
+  Fuera de momento: Salud (Health Connect) y las actualizaciones de la web sin pasar por la tienda (bajarían la web
+  publicada, que es la del iPhone).
 - La web sabe en cuál va (`plataformaApp()`, `esAppAndroid()` en `web/src/ui/nativo.js`): en Android `pluginNativo()` no
-  da los plugins del iPhone (FbeApp, FbeSalud, FbeWidgets), ni Health, ni PushNotifications, ni CapacitorUpdater, así que
+  da los plugins del iPhone (FbeApp, FbeSalud, FbeWidgets), ni Health, ni CapacitorUpdater, así que
   todo lo que depende de ellos no sale (como en una compilación vieja del iPhone). La hoja de Salud es la de la web y los
   pasos para volver a dar permiso a los avisos son los de Android. Dentro de la app no se apunta el service worker.
 - Icono y arranque: `python3 nativa/iconos-android.py` (del icono de la web pensado para Android, `icono-maskable-512.png`).
@@ -98,11 +100,15 @@ identificador (`com.fuerzabasadaenevidencia.equipo`, que en Google Play tampoco 
   ejecución) y la abre en un emulador de Android 15 con `scripts/android-probar.mjs` (demo de atleta y de coach, botón
   atrás, en horizontal), con capturas e `informe.json`.
 
+- Avisos del servidor (fase 2, hecho en la rama): la app apunta su token de Google en la base («fcm:», migración 131,
+  `registrar_android_push`) y crea un canal de avisos por grupo (los de la hoja de Notificaciones); la función
+  `enviar-notificaciones` los manda por FCM v1 (`fcm.js`) con el secreto `FCM_CUENTA` (el JSON de la cuenta de servicio de
+  Firebase). Pruebas: `test/fcm.test.mjs` y el camino de Android en `test/nativo.test.mjs`.
+
 ## Pendiente (fase 2 y tienda)
-- Pelayo: cuenta de Google Play Console; proyecto de Firebase (el `google-services.json` va en `android/app/`; la clave de
-  cuenta de servicio, solo en los secretos de Supabase).
-- Avisos del servidor en Android: el token de Firebase en la base (migración nueva, como la 112 del iPhone) y la función
-  `enviar-notificaciones` mandando a Firebase (FCM HTTP v1).
+- Pelayo: cuenta de Google Play Console; proyecto de Firebase con la app Android `com.fuerzabasadaenevidencia.equipo`:
+  su `google-services.json` en el secreto de GitHub `GOOGLE_SERVICES_JSON` y la clave de su cuenta de servicio (JSON) en
+  el secreto de Supabase `FCM_CUENTA`; después, la migración 131 y volver a desplegar `enviar-notificaciones`.
 - Health Connect con `@capgo/capacitor-health`: pasos, sueño, pulso en reposo y HRV (y apuntar entrenos, si el plugin lo
   permite), quitando del manifiesto los permisos de salud que no se usen (Google pide justificar cada uno).
 - Firma para la tienda (clave de subida en los secretos de GitHub) y compilación AAB; ficha de la tienda, privacidad,
