@@ -21,10 +21,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // (Google Play) La firma de subida: un almacén PKCS12 que la compilación de GitHub saca de sus secretos (ANDROID_FIRMA_P12,
+    // en base64, y ANDROID_FIRMA_CLAVE). Sin ellos, la versión para la tienda no se firma (y GitHub no la sube).
+    signingConfigs {
+        if (System.getenv('FBE_FIRMA_ARCHIVO')) {
+            subida {
+                storeFile file(System.getenv('FBE_FIRMA_ARCHIVO'))
+                storeType 'pkcs12'
+                storePassword System.getenv('FBE_FIRMA_CLAVE')
+                keyAlias System.getenv('FBE_FIRMA_ALIAS') ?: 'subida'
+                keyPassword System.getenv('FBE_FIRMA_CLAVE')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (System.getenv('FBE_FIRMA_ARCHIVO')) signingConfig signingConfigs.subida
         }
     }
 }

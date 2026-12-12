@@ -5029,6 +5029,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       }
       // (115, 116, 117 y 128) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
       if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
+      // (131) la app de Android: la demo la tiene
+      if (nombre === 'android_131') return true;
       if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo|cardio)$/.test(nombre)) {
         const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
         const hoyP = fMadrid();

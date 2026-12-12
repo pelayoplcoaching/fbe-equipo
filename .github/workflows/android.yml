@@ -73,6 +73,30 @@ jobs:
           grep -o 'android.permission.health\.[A-Z0-9_]*' "$m" | sort -u | tee "$RUNNER_TEMP/salud.txt"
           sobran=$(grep -vxE 'android.permission.health.(READ_STEPS|READ_SLEEP|READ_RESTING_HEART_RATE|READ_HEART_RATE_VARIABILITY|READ_EXERCISE|WRITE_WEIGHT|READ_HEALTH_DATA_HISTORY)' "$RUNNER_TEMP/salud.txt" || true)
           if [ -n "$sobran" ]; then echo "Sobran permisos de salud: $sobran"; exit 1; fi
+      # La versión para Google Play (AAB firmado con la clave de subida), solo si están los secretos de la firma
+      - name: Versión para Google Play (si está la firma)
+        working-directory: nativa/android
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_FIRMA_P12: ${{ secrets.ANDROID_FIRMA_P12 }}
+          FBE_FIRMA_CLAVE: ${{ secrets.ANDROID_FIRMA_CLAVE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_FIRMA_P12" ] || [ -z "$FBE_FIRMA_CLAVE" ]; then echo "Sin la firma de subida (ANDROID_FIRMA_P12 y ANDROID_FIRMA_CLAVE): no se hace la versión para Google Play"; exit 0; fi
+          printf '%s' "$ANDROID_FIRMA_P12" | base64 -d > "$RUNNER_TEMP/subida.p12"
+          export FBE_FIRMA_ARCHIVO="$RUNNER_TEMP/subida.p12"
+          if ! ./gradlew bundleRelease --no-daemon > "$RUNNER_TEMP/aab.log" 2>&1; then tail -n 40 "$RUNNER_TEMP/aab.log"; rm -f "$RUNNER_TEMP/subida.p12"; exit 1; fi
+          rm -f "$RUNNER_TEMP/subida.p12"
+          ls -la app/build/outputs/bundle/release/
+          mkdir -p "$RUNNER_TEMP/aab" && cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/aab/fbe-equipo-${ANDROID_VERSION_CODE}.aab"
+          echo "AAB=$RUNNER_TEMP/aab" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: env.AAB != ''
+        with:
+          name: fbe-equipo-google-play
+          path: ${{ env.AAB }}
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
           name: fbe-equipo-android-prueba

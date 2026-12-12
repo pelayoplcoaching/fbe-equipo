@@ -49,11 +49,11 @@ console.log('La política 2026-12.55 (aprobada el 12/12/2026) y «Traer de Salud
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const { CARDIO_DE_SALUD } = await import('../web/src/logica/cardio-salud.js');
   const sec = legal.PRIVACIDAD.find(([t]) => t === 'La app de iPhone')?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.55' && sec.includes('el pulso de una banda de pecho o del Apple Watch durante la sesión (solo se ve mientras entrenas, no se guarda)')
+  check(legal.VERSION_LEGAL_SIN_131 === '2026-12.55' && sec.includes('el pulso de una banda de pecho o del Apple Watch durante la sesión (solo se ve mientras entrenas, no se guarda)')
     && sec.includes('La app del Apple Watch recibe del iPhone la sesión del día y, mientras entrenas, el ejercicio, la serie y el descanso. Para medir el pulso abre un entreno de fuerza en Salud que se descarta al terminar, sin guardarse.')
     && sec.includes('Si al terminar una sesión con cardio tocas «Traer de Salud», la app lee en tu iPhone los entrenos de ese día que otras apps han guardado en Salud y, del que elijas, apunta solo la modalidad, los minutos y los kilómetros, igual que si los escribieras tú. No lee el pulso ni las calorías de esos entrenos.')
     && sec.endsWith('se apuntan en Salud como minutos de atención plena.'), '«La app de iPhone», con las frases aprobadas, tal cual');
-  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.55' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.54', '2026-12.55').length === 1,
+  check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.55' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.54', '2026-12.55').length === 1,
     'su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.54)');
   check(CARDIO_DE_SALUD === true, '«Traer de Salud», encendido con la política que lo explica');
   check(leer('nativa/ios/App/App/Info.plist').includes('<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo, y los entrenos de cardio de otras apps cuando tocas «Traer de Salud».</string>'),

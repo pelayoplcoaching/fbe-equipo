@@ -43,3 +43,23 @@ ${secciones}
 </html>
 `;
 }
+
+// (Google Play, rama app-android) Borrar la cuenta sin la app: Google pide en la ficha de la tienda una dirección donde se
+// pueda pedir el borrado de la cuenta y de sus datos sin instalar la app, con los pasos y qué se borra y qué se queda
+// (https://atletas.fuerzabasadaenevidencia.com/borrar-cuenta.html). Lo mismo que hace «Borrar mi cuenta» (migración 112) y lo
+// que ya dice la política («Cuánto tiempo», «Tus derechos» y las copias de seguridad de 7 días). PENDIENTE del visto bueno de
+// Pelayo (12/12/2026).
+export const BORRAR_CUENTA = [
+  ['Desde la app', 'Entra en Perfil → Cuenta → «Borrar mi cuenta». Tu coach recibe la solicitud y la cierra en unos días; mientras esté pendiente, puedes anularla desde el mismo sitio.'],
+  ['Sin la app', `Escribe a ${CORREO_PUBLICO} desde el correo con el que entras en FBE Equipo y pide que se borre tu cuenta. Te contestaremos cuando esté hecho.`],
+  ['Qué se borra', 'Tu cuenta de acceso y todos tus datos de la app: tu ficha, tus entrenos y series, tus mensajes, tus vídeos y fotos, tus medidas, tu peso, tu nutrición, lo que llegó de Salud o de Health Connect y lo tuyo en la comunidad.'],
+  ['Qué se queda', 'Las copias de seguridad diarias de la base (que guarda Supabase) pueden conservar lo anterior hasta 7 días. Si tenías asesoría, lo necesario para atender posibles responsabilidades (como tus cobros) se guarda el plazo que marca la ley.'],
+];
+export function paginaBorrarCuenta() {
+  const secciones = BORRAR_CUENTA.map(([titulo, texto]) => `<h2>${esc(titulo)}</h2>\n${parrafos(texto)}`).join('\n');
+  return paginaPrivacidad()
+    .replace(/<title>[^<]*<\/title>/, '<title>Borrar tu cuenta · FBE Equipo</title>')
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Cómo borrar tu cuenta de FBE Equipo y tus datos, con la app o sin ella.">')
+    .replace(/<main>[\s\S]*<\/main>/, `<main>\n<h1>Borrar tu cuenta de FBE Equipo</h1>\n<p class="v">La app de los atletas de FBE Coaching · <a href="privacidad.html">Política de privacidad</a></p>\n${secciones}\n</main>`);
+}
+
