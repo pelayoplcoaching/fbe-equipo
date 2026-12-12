@@ -71,7 +71,8 @@ if (nativo.plataforma !== 'android' || !nativo.nativa) fallo('no sabe que es la 
 const cerrar = async () => {
   for (let i = 0; i < 6; i++) {
     let algo = false;
-    for (const n of ['Seguir', 'Entendido', 'Cerrar', 'Ahora no', 'Más tarde', 'Saltar', 'Empezar el día']) {
+    // (el saludo del coach al abrir, a pantalla completa, se cierra con «Empezar»)
+    for (const n of ['Seguir', 'Entendido', 'Cerrar', 'Ahora no', 'Más tarde', 'Saltar', 'Empezar el día', 'Empezar']) {
       const x = page.getByRole('button', { name: n, exact: true });
       if (await x.count() && await x.first().isVisible()) { await x.first().click().catch(() => {}); algo = true; await espera(300); }
     }
@@ -107,6 +108,7 @@ const entrar = async (quien) => {
   await page.locator('nav.tabs').waitFor({ timeout: 30000 });
   await espera(2000);
   await cerrar();
+  await foto(`saludo-${quien.toLowerCase()}`);
 };
 // Si algo falla: el motivo con el detalle de Playwright (qué tapaba el botón, por ejemplo) y una captura de ese momento
 const intenta = async (nombre, fn) => {
