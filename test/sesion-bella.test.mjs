@@ -1,4 +1,4 @@
-// «Sesión bella» (12/12/2026): las dos tandas de belleza de las sesiones de entrenamiento del atleta (886-1010; la 890, la 917, la 978, la 985 y la 1001 se quedaron fuera al comprobarlas).
+// «Sesión bella» (12/12/2026): las dos tandas de belleza de las sesiones de entrenamiento del atleta (886-1024; la 890, la 895, la 917, la 978, la 985 y la 1001 se quedaron fuera al comprobarlas).
 // Solo diseño y sensación: lo que se vigila aquí es que sus estilos viajen con el trozo de la sesión (el CSS común no
 // crece), que no empaten con nadie, que no muevan nada sin permiso y que el toque nuevo no se lleve estilos al común.
 //   node test/sesion-bella.test.mjs
@@ -33,7 +33,7 @@ function reglas(css) {
 const ra = reglas(a), rb = reglas(b), todas = [...ra, ...rb];
 
 console.log('\nViajan con el trozo de la sesión');
-check(ra.length >= 50 && rb.length >= 60, `las dos hojas tienen sus reglas (${ra.length} y ${rb.length})`);
+check(ra.length >= 49 && rb.length >= 70, `las dos hojas tienen sus reglas (${ra.length} y ${rb.length})`);
 const sels = todas.flatMap(([s]) => partir(s));
 check(sels.every((s) => s.startsWith('.sbella ')), `todos los selectores cuelgan de html.sbella${sels.some((s) => !s.startsWith('.sbella ')) ? `: ${sels.filter((s) => !s.startsWith('.sbella ')).slice(0, 3).join(' | ')}` : ''}`);
 check(sels.every((s) => s.split(DIEZ).length === 2), 'y cada uno lleva, una vez, la especificidad de diez (no empata con ninguna regla de antes)');
@@ -65,7 +65,7 @@ check(!/\.celda[^{]*\{[^}]*transition/.test(a) && !/\.rpe-boton[^{]*\{[^}]*trans
 
 console.log('\nLos fallos que ya estaban');
 check(/\.sbella \.teclado-serie:not\(#s[^{]*\{ grid-template-columns: minmax\(0, 1fr\); \}/.test(a) && /\.teclado-titulo[^{]*\{ flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; \}/.test(a), '(935-936) el teclado del RPE ya no se sale con un título largo');
-check(/\.nota-coach\.con-lobo \.btn-texto[^{]*\{ min-height: 44px;/.test(a) && /\.calentamiento > summary[^{]*\{ min-height: 44px;/.test(b) && /\.paso > button[^{]*\{ min-width: 44px; min-height: 44px; \}/.test(b), '(895, 938, 987) lo que medía menos de un dedo llega a 44 px');
+check(/\.calentamiento > summary[^{]*\{ min-height: 44px;/.test(b) && /\.paso > button[^{]*\{ min-width: 44px; min-height: 44px; \}/.test(b), '(938, 987) lo que medía menos de un dedo llega a 44 px');
 
 console.log('\nLo que se siente');
 const toques = /const TOQUES_SESION = '([^']+)';/.exec(sesion)?.[1] || '';
@@ -73,10 +73,10 @@ check(toques.split(',').length === 4 && /vibrar\('toque'\)/.test(sesion.slice(se
 check(!OTRAS.some((c) => toques.includes(c)) && !/temporizador|ct-/.test(toques), 'sin nombrar clases de otros trozos (sus estilos se irían al CSS común)');
 
 console.log('\nLa cuenta');
-const nums = (x) => new Set([...x.matchAll(/\((\d{3,4})(?:-(\d{3,4}))?\)/g)].flatMap((m) => { const d = Number(m[1]), h = Number(m[2] || m[1]); return Array.from({ length: h - d + 1 }, (_, k) => d + k); }).filter((n) => n >= 886 && n <= 1100));
+const nums = (x) => new Set([...x.matchAll(/\((\d{3,4})(?:-(\d{3,4}))?\)/g)].flatMap((m) => { const d = Number(m[1]), h = Number(m[2] || m[1]); return Array.from({ length: h - d + 1 }, (_, k) => d + k); }).filter((n) => n >= 886 && n <= 1020));
 const na = nums(a), nb = nums(b);
-check(na.size >= 50 && Math.min(...na) === 886, `tanda 1: ${na.size} mejoras numeradas, desde la 886`);
-check(nb.size >= 60 && [...nb].every((n) => !na.has(n)), `tanda 2: ${nb.size} mejoras numeradas, sin repetir número`);
+check(na.size >= 49 && Math.min(...na) === 886, `tanda 1: ${na.size} mejoras numeradas, desde la 886`);
+check(nb.size >= 76 && [...nb].every((n) => !na.has(n)), `tanda 2: ${nb.size} mejoras numeradas, sin repetir número`);
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

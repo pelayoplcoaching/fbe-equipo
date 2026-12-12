@@ -17,8 +17,6 @@
 .sbella .video-sesion-cab:active > svg:not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--morado); color: var(--sobre-morado); }
 /* (894) Y el video ya visto lo dice en verde */
 .sbella .video-sesion.hecho .video-sesion-cab > svg:not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--ok-suave); color: var(--ok); }
-/* (895) "Como es la sesion" media 32 px de alto: ahora, los 44 de un dedo, sin mover nada */
-.sbella .nota-coach.con-lobo .btn-texto:not(#s#s#s#s#s#s#s#s#s#s) { min-height: 44px; margin-block: calc(var(--esp-6) * -1); }
 /* (897) Al pulsar la tarjeta de los intervalos, su "Abrir" tambien se hunde */
 .sbella .tarjeta-intervalos:active .btn:not(#s#s#s#s#s#s#s#s#s#s) { transform: scale(.95); }
 /* (899) "Donde entrenas hoy": el sitio elegido lleva su icono en el color de la casa */

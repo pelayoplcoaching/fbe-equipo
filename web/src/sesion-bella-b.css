@@ -1,4 +1,4 @@
-/* (sesion bella, tanda 2: 938-1006; 12/12/2026) "Entre series y al acabar": la portada de la sesion, el descanso (en la
+/* (sesion bella, tanda 2: 938-1020; 12/12/2026) "Entre series y al acabar": la portada de la sesion, el descanso (en la
    pagina y a pantalla completa), el modo enfoque, la calculadora, las hojas del ejercicio, terminar y el resumen. Como la
    tanda 1: solo pintura, respuesta al dedo y detalle; todo cuelga de html.sbella y viaja con el trozo de la sesion. */
 
@@ -117,13 +117,32 @@
 /* (1004) La leyenda del mapa de musculos, en cifras del mismo ancho */
 .sbella .resumen-sesion .leyenda-mapa:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
 
+/* ------------------------------------------------------------------ Los intervalos, el tempo, el cardio y la superserie */
+/* (1011) En los intervalos, menos y mas median 38 px: ahora, los 44 de un dedo */
+.sbella .intervalos .paso > button:not(#s#s#s#s#s#s#s#s#s#s) { min-width: 44px; min-height: 44px; }
+/* (1012) "EMOM 6 min", en cifras del mismo ancho (arriba y en el total) */
+.sbella .intervalos .intervalos-config strong:not(#s#s#s#s#s#s#s#s#s#s), .sbella .intervalos .intervalos-total:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
+/* (1013) La cuenta de los intervalos en marcha, con su resplandor: se lee desde lejos */
+.sbella .intervalos .intervalos-cuenta:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-40) color-mix(in srgb, currentColor 40%, transparent); }
+/* (1014) Con los intervalos en marcha, la pantalla no deja seleccionar texto ni saca el menu al mantener el dedo */
+.sbella .intervalos .intervalos-marcha:not(#s#s#s#s#s#s#s#s#s#s) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* (1015) El titulo del tempo (3-0-1), en cifras del mismo ancho */
+.sbella .hoja-dialogo .hoja-cab h2:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
+/* (1016) En el cardio, la ficha de la zona en dos renglones deja de ser una pastilla deformada: esquinas de tarjeta y renglones repartidos */
+.sbella .tarjeta-cardio .zona-chip:not(#s#s#s#s#s#s#s#s#s#s) { border-radius: var(--r-14); text-wrap: balance; }
+/* (1017) "Como llegas hoy" antes de correr: cada respuesta se hunde bajo el dedo */
+.sbella .tarjeta-cardio .semaforo-btn:not(#s#s#s#s#s#s#s#s#s#s):active { transform: scale(.96); }
+/* (1019) "Fija / Por tramos" de la cadencia cambia de color suave */
+/* (1020) La ficha de la tecnica de un ejercicio ("Superserie") se tine al tocarla */
+.sbella .ejercicio-cuerpo .tec-chip:not(#s#s#s#s#s#s#s#s#s#s):active { background-color: var(--acento-a22); }
+
 /* ------------------------------------------------------------------ Para todos */
 /* (1005) Con "Aumentar contraste", los filos de las miniaturas y los discos nuevos se marcan mas */
 @media (prefers-contrast: more) {
   .sbella .ejercicio-cab .ej-mini:not(#s#s#s#s#s#s#s#s#s#s), .sbella .portada-lista img:not(#s#s#s#s#s#s#s#s#s#s), .sbella .donde-entrenas .franja-cruce:not(#s#s#s#s#s#s#s#s#s#s) { outline-color: var(--tinta-2); }
   .sbella .video-sesion-cab > svg:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pista-progresar"] > svg:not(#s#s#s#s#s#s#s#s#s#s) { outline: var(--filo-fino) solid var(--morado); }
   .sbella [class~="ct-raiz"][class~="ct-cuenta"]:not(#s#s#s#s#s#s#s#s#s#s) { background-image: none; }
-  .sbella [class~="ct-raiz"][class~="ct-cuenta"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
+  .sbella [class~="ct-raiz"][class~="ct-cuenta"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella .intervalos .intervalos-cuenta:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
 }
 /* (1006) Con colores forzados (Windows), lo nuevo usa los colores del sistema */
 @media (forced-colors: active) {
@@ -160,6 +179,10 @@
   .sbella .hoja-dialogo .opcion-con-video > button:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
   /* (997) */
   .sbella .hoja-dialogo .ficha-ej-foto-btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  /* (1018) y vuelve con su compas */
+  .sbella .tarjeta-cardio .semaforo-btn:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  /* (1019) */
+  .sbella .tarjeta-cardio .segmentos-peq button:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-breve) linear; }
   /* (999) */
   .sbella .hoja-dialogo [class~="fb4-indice"] .chip:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear; }
 }
