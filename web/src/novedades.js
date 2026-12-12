@@ -10,7 +10,7 @@ export const NOVEDADES = {
     // (12/12/2026: «Traer de Salud», encendido con la política 2026-12.55, aprobada por Pelayo a las 08:08. Sin migraciones;
     // solo se ve en la app de iPhone)
     atleta: [
-      'En la app de iPhone, al terminar una sesión con cardio, «Traer de Salud» rellena la modalidad, los minutos y los km con un entreno que otra app guardó en Salud.',
+      'En la app de iPhone, al terminar el cardio, «Traer de Salud» rellena la modalidad, los minutos y los km con un entreno de otra app.',
     ],
     coach: [
       'Quien entrena con la app de iPhone puede traer de Salud el cardio que hizo con otra app: te llega igual que si lo apuntara a mano.',
