@@ -190,7 +190,7 @@ btn-peq: ambas-a.css coach-programar.css coach-revisar.css diseno.css estilos.cs
 btn-persona-nombre: estilos.css personal.css
 btn-primario: ambas-a.css capitulos.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css travesia.css vista-a.css
 btn-terminar: ambas-b.css diseno.css serie.css sesion-bella-a.css
-btn-texto: ambas-a.css ambas-b.css apuntes.css belleza-a.css capitulos.css coach-programar.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css guias.css personal.css pulido.css revision.css sesion-bella-a.css tiempo.css vista-a.css visual.css
+btn-texto: ambas-a.css ambas-b.css apuntes.css belleza-a.css capitulos.css coach-programar.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css guias.css personal.css pulido.css revision.css tiempo.css vista-a.css visual.css
 btn-yo: equipo-belleza.css estilos.css
 burbuja-ctx: estilos.css pulido.css
 burbuja-mas: estilos.css pulido.css
@@ -319,7 +319,7 @@ compra-total: diseno.css estilos.css
 con-fondo: estilos.css imagenes.css
 con-foto: comunidad-medida.css diseno.css equipo-belleza.css estilos.css imagenes.css perfil.css
 con-ilustracion: belleza.css diseno.css estilos.css vista-c.css visual.css
-con-lobo: ambas-a.css diseno.css sesion-bella-a.css
+con-lobo: ambas-a.css diseno.css
 con-mini: diseno.css imagenes.css
 con-pasos: coach-programar.css estilos.css
 con-record: diseno.css estilos.css progreso-visual-2.css
@@ -439,7 +439,7 @@ ej-mini: imagenes.css sesion-bella-a.css sesion-bella-b.css
 eje: diseno.css estilos.css
 ejercicio: diseno.css estilos.css imagenes.css sesion-bella-a.css
 ejercicio-cab: belleza-a.css diseno.css estilos.css imagenes.css sesion-bella-a.css sesion-bella-b.css
-ejercicio-cuerpo: ambas-b.css belleza-a.css diseno.css estilos.css
+ejercicio-cuerpo: ambas-b.css belleza-a.css diseno.css estilos.css sesion-bella-b.css
 elegida: atletas-lista.css capitulos.css coach-revisar.css diseno.css estilos.css progreso-visual-2.css progreso-visual.css revision.css visual.css
 elegido: apuntes.css carrera.css comunidad-medida.css diseno.css estilos.css personal.css radar.css
 elegir-dia: diseno.css estilos.css
@@ -663,7 +663,7 @@ hitos-lista: capitulos.css comunidad-medida.css diseno.css equipo-belleza.css es
 hoja: apuntes.css diseno.css
 hoja-acciones: diseno.css estilos.css
 hoja-bajada: ambas-d.css capitulos.css
-hoja-cab: ambas-a.css ambas-d.css capitulos.css diseno.css estilos.css progreso-visual-2.css pulido.css visual.css
+hoja-cab: ambas-a.css ambas-d.css capitulos.css diseno.css estilos.css progreso-visual-2.css pulido.css sesion-bella-b.css visual.css
 hoja-dialogo: color.css diseno.css estilos.css momentos.css progreso-visual-2.css pulido.css revision.css sesion-bella-b.css sistema.css visual.css
 hoja-mas: diseno.css imagenes.css
 hoja-pie-fijo: estilos.css momentos.css
@@ -697,11 +697,13 @@ insignia-mejor: comunidad-medida.css estilos.css
 insignia-siguiente: equipo-belleza.css estilos.css
 interruptor: ambas-e.css belleza-c.css color-capa.css diseno.css estilos.css
 interruptor-fila: diseno.css estilos.css estrecho.css pulido.css
-intervalos: diseno.css estilos.css
-intervalos-cuenta: diseno.css estilos.css
+intervalos: diseno.css estilos.css sesion-bella-b.css
+intervalos-config: estilos.css sesion-bella-b.css
+intervalos-cuenta: diseno.css estilos.css sesion-bella-b.css
 intervalos-fase: diseno.css estilos.css
-intervalos-marcha: diseno.css estilos.css
+intervalos-marcha: diseno.css estilos.css sesion-bella-b.css
 intervalos-reloj: diseno.css estilos.css
+intervalos-total: estilos.css sesion-bella-b.css
 intro-ilu: capitulos.css imagenes.css
 invalido: coach-programar.css estilos.css
 ios-ico: belleza-b.css carrera.css color-capa.css diseno.css estilos.css imagenes.css visual.css
@@ -819,7 +821,7 @@ normas-entrada: diseno.css estilos.css
 normas-leidas: diseno.css estilos.css
 nota: diseno.css estilos.css
 nota-atleta-coach: coach-programar.css estilos.css
-nota-coach: ambas-a.css diseno.css estilos.css sesion-bella-a.css vista-a.css
+nota-coach: ambas-a.css diseno.css estilos.css vista-a.css
 nota-de-revision: coach-programar.css revision.css
 nota-fijada: diseno.css estilos.css
 nota-grande: capitulos.css diseno.css estilos.css
@@ -1188,7 +1190,7 @@ seg-ico: ambas-e.css diseno.css
 seg-rango: ambas-d.css estilos.css
 segmentos: capitulos.css coach-revisar.css diseno.css estilos.css personal.css pulido.css radar.css sesion-bella-a.css visual.css
 segmentos-envolver: estilos.css visual.css
-segmentos-peq: estilos.css personal.css
+segmentos-peq: estilos.css personal.css sesion-bella-b.css
 segmentos-servicio: ambas-a.css capitulos.css estilos.css
 seguida: diseno.css estilos.css revision.css
 seguida-cab: diseno.css estilos.css
@@ -1204,6 +1206,7 @@ selector: capitulos.css carrera.css coach-programar.css coach-revisar.css color-
 selector-chips: ambas-c.css capitulos.css coach-revisar.css diseno.css estilos.css pulido.css radar.css registro-actividad.css
 selector-peq: diseno.css estilos.css
 sello-semana: progreso-visual.css visual.css
+semaforo-btn: carrera.css sesion-bella-b.css
 semaforo-punto: ambas-c.css carrera.css
 semana-habito: diseno.css estilos.css
 semana-mini: estilos.css progreso-visual.css
@@ -1271,6 +1274,7 @@ tabs-pildora: capitulos.css diseno.css estilos.css vista-c.css
 tachado: diseno.css estilos.css
 tarea-tipo: coach-revisar.css estilos.css
 tarjeta-atleta: atletas-lista.css coach-revisar.css diseno.css estilos.css pulido.css
+tarjeta-cardio: estilos.css sesion-bella-b.css
 tarjeta-guia: capitulos.css guias.css
 tarjeta-guia-img: capitulos.css guias.css
 tarjeta-guia-texto: capitulos.css guias.css
@@ -1292,6 +1296,7 @@ tarjeta-semana-quitar: ambas-a.css diseno.css estilos.css
 tarjeta-video: capitulos.css youtube.css
 tarjeta-video-img: capitulos.css youtube.css
 tarjeta-video-titulo: capitulos.css youtube.css
+tec-chip: capitulos.css sesion-bella-b.css
 tecla: capitulos.css diseno.css estilos.css sesion-bella-a.css
 tecla-paso: diseno.css estilos.css
 tecla-siguiente: diseno.css estilos.css sesion-bella-a.css tacto-b.css
@@ -1403,4 +1408,5 @@ voz-coach: imagenes.css personal.css
 yo: apuntes.css comunidad-viva.css diseno.css equipo-belleza.css estilos.css travesia.css
 yt-fachada: ambas-c.css youtube.css
 zd-fila: capitulos.css tacto-b.css
+zona-chip: carrera.css sesion-bella-b.css
 zonas: estilos.css pulido.css
