@@ -2,10 +2,10 @@
 // Salud otra app (el Apple Watch, Garmin, Strava, Polar, Coros…) para rellenar con uno la modalidad, los minutos y los
 // kilómetros. Solo esos tres datos, y solo si el atleta elige uno; nada de pulso ni calorías. Los de la propia app (los que
 // apunta al terminar cada sesión) no salen. Lógica pura: la prueba test/cardio-salud.test.mjs.
-// APAGADO hasta que Pelayo apruebe la línea de la política de privacidad que lo explica (CARDIO_DE_SALUD).
+// ENCENDIDO el 12/12/2026 con el visto bueno de Pelayo a la política 2026-12.55, que lo explica (CARDIO_DE_SALUD).
 import { fechaMadrid } from './fechas.js';
 
-export const CARDIO_DE_SALUD = false;
+export const CARDIO_DE_SALUD = true;
 
 // El tipo de entreno de Salud (el plugin de Salud de la app, @capgo/capacitor-health) → la modalidad de cardio de la app
 // (logica/cardio.js, MODALIDADES). Los de fuerza, movilidad o mente no son cardio: no salen.

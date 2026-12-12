@@ -1,7 +1,7 @@
 // (12/12/2026) «Traer de Salud» al terminar una sesión de cardio (solo en la app de iPhone): los entrenos de ese día que
 // guardó en Salud otra app (el Apple Watch, Garmin, Strava…) y, al elegir uno, su modalidad, sus minutos y sus kilómetros
 // pasan a lo de la sesión. Nada de pulso ni calorías. Pide a Salud permiso para leer los entrenos la primera vez.
-// La lógica, en logica/cardio-salud.js. APAGADO hasta el visto bueno de Pelayo a la línea de la política (CARDIO_DE_SALUD).
+// La lógica, en logica/cardio-salud.js. Encendido desde la política 2026-12.55 (CARDIO_DE_SALUD).
 import { useState } from 'preact/hooks';
 import { Icono } from '../comunes.jsx';
 import { pluginNativo } from '../nativo.js';

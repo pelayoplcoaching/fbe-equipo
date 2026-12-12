@@ -6,6 +6,16 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.320': {
+    // (12/12/2026: «Traer de Salud», encendido con la política 2026-12.55, aprobada por Pelayo a las 08:08. Sin migraciones;
+    // solo se ve en la app de iPhone)
+    atleta: [
+      'En la app de iPhone, al terminar una sesión con cardio, «Traer de Salud» rellena la modalidad, los minutos y los km con un entreno que otra app guardó en Salud.',
+    ],
+    coach: [
+      'Quien entrena con la app de iPhone puede traer de Salud el cardio que hizo con otra app: te llega igual que si lo apuntara a mano.',
+    ],
+  },
   '0.319': {
     // (10/12/2026: notificaciones y sonidos, tanda 1, y Salud en la revisión semanal. Sin migraciones; la agrupación por
     // hilos en el iPhone necesita volver a desplegar enviar-notificaciones)
