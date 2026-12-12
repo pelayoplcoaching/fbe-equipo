@@ -58,10 +58,31 @@ jobs:
           path: nativa/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
 
+  # El emulador de GitHub se cerraba solo al pintar la app (sin aviso). Se prueba a la vez de tres maneras, cambiando una cosa
+  # en cada una, para quedarnos con la que aguanta: sin Vulkan, con Android 14, y con más procesador y memoria.
   emulador:
     needs: compilar
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: a35-sin-vulkan
+            api: 35
+            opciones: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -feature -Vulkan
+            cores: 2
+            ram: 2560M
+          - nombre: a34
+            api: 34
+            opciones: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+            cores: 2
+            ram: 2560M
+          - nombre: a35-mas-potencia
+            api: 35
+            opciones: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+            cores: 4
+            ram: 4096M
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
@@ -82,16 +103,27 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Abrir la app en un Android 15 y recorrerla
+      - name: Abrir la app en el emulador (${{ matrix.nombre }}) y recorrerla
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          cores: ${{ matrix.cores }}
+          ram-size: ${{ matrix.ram }}
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: ${{ matrix.opciones }}
           script: node scripts/android-probar.mjs apk/app-debug.apk capturas-android
+      # Si falla: memoria del servidor y lo que dijo su sistema (por si fue el servidor el que cerró el emulador)
+      - name: Diagnóstico del servidor
+        if: failure()
+        shell: bash
+        run: |
+          free -m || true
+          sudo dmesg 2>/dev/null | grep -iE "oom|killed|qemu|emulator|segfault" | tail -n 30 || true
+          ls -la /tmp/android-runner 2>/dev/null || true
+          ls -la ~/.android/avd/*.avd/*.txt 2>/dev/null || true
       # Las capturas, también en el registro (en pequeño y en base64): así se pueden ver sin descargar el artefacto
       - name: Capturas en el registro
         if: always()
@@ -109,6 +141,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-android
+          name: capturas-android-${{ matrix.nombre }}
           path: capturas-android
           retention-days: 14

@@ -18,6 +18,12 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const [device] = await android.devices();
 if (!device) { console.error('No hay emulador'); process.exit(1); }
 paso(`móvil: ${device.model()} (${device.serial()})`);
+// Que el sistema termine de arrancar antes de abrir la app (recién encendido, el escritorio se queda colgado un rato) y sin
+// ventanas de «no responde» encima de las capturas
+await device.shell('settings put global hide_error_dialogs 1').catch(() => {});
+await device.shell('input keyevent 3').catch(() => {});
+await espera(20000);
+paso(`carga del móvil: ${(await device.shell('cat /proc/loadavg')).toString().trim()}`);
 await device.installApk(apk);
 for (const p of ['POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO']) await device.shell(`pm grant ${PKG} android.permission.${p}`).catch(() => {});
 await device.shell(`am start -W -n ${PKG}/.MainActivity`);
