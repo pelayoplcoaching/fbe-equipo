@@ -8,7 +8,7 @@ import { instalarTirar } from './tirar.js';
 
 // Lo que da un toque háptico al tocarlo (además de lo que ya lo daba: las series, el teclado de la app, los récords):
 // interruptores, casillas, «+» y «−», grupos de opciones y «Revisado»
-const CON_TOQUE = 'input.interruptor, [role="switch"], .casilla-redonda, .paso > button, .segmentos button, .si-casi-no button, .si-no button, .selector-chips button, .revisar-hecho';
+const CON_TOQUE = 'input.interruptor, [role="switch"], .casilla-redonda, .paso > button, .segmentos button, .si-casi-no button, .si-no button, .selector-chips button, .revisar-hecho, .bnc-accion';
 
 let instalado = false;
 

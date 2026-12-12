@@ -467,3 +467,129 @@
   .bnp-hoja .bnp-fila:hover .bnp-flecha:not(#bp#bp#bp#bp#bp#bp) { transform: translateX(2px); transition: transform var(--mov-breve) ease-out; }
   .bns-caja .bns-fila:hover .bns-flecha:not(#bp#bp#bp#bp#bp#bp) { transform: translateX(2px); transition: transform var(--mov-breve) ease-out; }
 }
+
+/* ==========================================================================================================================
+   (Belleza Excelsior 503-574, 12/12/2026) Lo que se siente: respuesta al dedo, movimiento con sentido y lectura en voz alta
+   en el pulso, Traer de Salud, la comida y la alarma. Los toques y los sonidos van en el codigo de cada pantalla (vibrar);
+   aqui, lo que se ve. Sin textos nuevos. Especificidad propia (:not(#be x7)): ninguna otra regla la tiene, asi cada una
+   viaja con el trozo de su pantalla. Todo movimiento, solo con prefers-reduced-motion: no-preference; las animaciones son
+   las que ya tenia la app.
+   ========================================================================================================================== */
+
+/* ---------- El pulso ---------- */
+/* (513) el corazon del monitor, en su sitio para la onda de cada latido */
+.bnp-hoja .bex-cor:not(#be#be#be#be#be#be#be) { position: relative; display: inline-grid; place-items: center; align-self: center; }
+.bnp-hoja .bex-cor:not(#be#be#be#be#be#be#be)::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-pildora); border: var(--filo-fuerte) solid color-mix(in srgb, var(--alerta) 55%, transparent); opacity: 0; pointer-events: none; }
+/* (511) la flecha de la tendencia: hacia arriba si sube, hacia abajo si baja */
+.bnp-hoja .bex-tend:not(#be#be#be#be#be#be#be) { width: var(--ico-12); height: var(--ico-12); align-self: center; flex: none; color: color-mix(in srgb, var(--blanco) 70%, transparent); }
+.bnp-hoja .bex-baja:not(#be#be#be#be#be#be#be) { transform: rotate(180deg); }
+/* (516) el radar, con una segunda onda */
+.bnp-hoja .bnp-radar:not(#be#be#be#be#be#be#be)::before { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--filo-fino) solid var(--morado); opacity: 0; }
+/* (520) 'Olvidar esta banda', con el alto de un dedo (44 px) */
+.bnp-hoja .bnp-olvidar:not(#be#be#be#be#be#be#be) { min-height: 44px; }
+/* (568-570) al tocar: sin el destello gris de iOS, sin la espera del doble toque y sin seleccionar el texto al mantener pulsado */
+.bnp-vivo:not(#be#be#be#be#be#be#be) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bnp-hoja .bnp-fila:not(#be#be#be#be#be#be#be) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* (571) y la fila pulsada se oscurece (en el movil no hay raton que la marque) */
+.bnp-hoja .bnp-fila:active:not(#be#be#be#be#be#be#be) { background: var(--fila-hover); }
+@media (prefers-contrast: more) {
+  /* (574) con contraste alto, la flecha en blanco pleno */
+  .bnp-hoja .bex-tend:not(#be#be#be#be#be#be#be) { color: var(--blanco); }
+}
+@media (forced-colors: active) {
+  .bnp-hoja .bex-cor:not(#be#be#be#be#be#be#be)::after { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* (509) la primera lectura: el boton de la cabecera llega con un salto */
+  .bnp-vivo.bex-llega:not(#be#be#be#be#be#be#be) { animation: check-pop .5s ease-out both; }
+  /* (514) al perder la senal, el corazon dice que no */
+  .bnp-perdida .bnp-corazon:not(#be#be#be#be#be#be#be) { animation: dice-no .45s ease-out both; }
+  /* (512) la linea del electro se redibuja sin parar, al ritmo de tu pulso (antes, una sola vez al abrir) */
+  .bnp-hoja .bnp-linea-p:not(#be#be#be#be#be#be#be) { animation: ilu-traza calc(var(--bnp-latido, 1s) * 2) linear infinite; }
+  /* (513) y con cada latido sale una onda del corazon */
+  .bnp-hoja .bex-cor:not(#be#be#be#be#be#be#be)::after { animation: lobo-onda var(--bnp-latido, 1s) ease-out infinite; }
+  .bnp-hoja .bex-tend:not(#be#be#be#be#be#be#be) { animation: aparecer .3s ease-out both; }
+  /* (515) el monitor entra subiendo un poco */
+  .bnp-hoja .bnp-monitor:not(#be#be#be#be#be#be#be) { animation: vista-entra .3s ease-out both; }
+  .bnp-hoja .bnp-radar:not(#be#be#be#be#be#be#be)::before { animation: lobo-onda 1.4s ease-out .7s infinite; }
+  /* (517) la banda conectada: su punto verde late despacio */
+  .bnp-hoja .bnp-conectada .bnp-icono:not(#be#be#be#be#be#be#be)::after { animation: ap-late 1.6s ease-in-out infinite; }
+  /* (518) 'no encuentro ninguna': la lupa dice que no */
+  .bnp-hoja .bnp-nota-i:not(#be#be#be#be#be#be#be) { animation: dice-no .5s ease-out .15s both; }
+  /* (519) cada estado (buscando, conectando, sin senal) entra subiendo, no de golpe */
+  .bnp-hoja .bnp-estado:not(#be#be#be#be#be#be#be) { animation: vista-entra .26s ease-out both; }
+}
+
+/* ---------- Traer de Salud ---------- */
+/* (535) al subir a la vista, la lista deja aire arriba y abajo */
+.bns-caja:not(#be#be#be#be#be#be#be) { scroll-margin-block: var(--esp-16); }
+.bns-caja .bns-fila:not(#be#be#be#be#be#be#be) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bns-caja .bns-fila:active:not(#be#be#be#be#be#be#be) { background: var(--fila-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  /* (529) elegido: el check llega con un salto */
+  .bns-caja .bns-hecho .bns-traer-i:not(#be#be#be#be#be#be#be) { animation: check-pop .45s ease-out both; }
+  /* (530) el dibujo de cada modalidad salta al aparecer, uno detras de otro */
+  .bns-caja .bns-icono:not(#be#be#be#be#be#be#be) { animation: casilla-salta .32s ease-out both; animation-delay: calc(var(--bns-i, 0) * 60ms + 80ms); }
+  /* (531) si no se puede leer Salud, el icono del aviso dice que no */
+  .bns-caja .bns-error .bns-nota-i:not(#be#be#be#be#be#be#be) { animation: dice-no .5s ease-out .1s both; }
+  /* (532) y la nota de 'no hay entrenos' entra subiendo */
+  .bns-caja .bns-nota:not(#be#be#be#be#be#be#be) { animation: vista-entra .26s ease-out both; }
+  /* (533) mientras mira en Salud, el corazon del boton late */
+  .bns-caja[aria-busy="true"] .bns-traer-i:not(#be#be#be#be#be#be#be) { animation: ap-late 1s ease-in-out infinite; }
+  /* (534) al pulsar una fila, su flecha se adelanta */
+  .bns-caja .bns-fila:active .bns-flecha:not(#be#be#be#be#be#be#be) { transform: translateX(3px); }
+}
+
+/* ---------- La comida ---------- */
+.bnc-acciones .bnc-accion:not(#be#be#be#be#be#be#be) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* (556) 'Sumar estos' se queda a mano al final de la hoja aunque la lista sea larga */
+.bnc-entendido .bnc-sumar:not(#be#be#be#be#be#be#be) { position: sticky; bottom: var(--esp-8); z-index: 1; box-shadow: var(--sombra-accion); }
+/* (557) el cursor de escribir, del morado de la app; (562) el cuadro crece solo: sin tirador ni barra dentro */
+.bnc-form .bnc-frase:not(#be#be#be#be#be#be#be) { caret-color: var(--morado); resize: none; overflow: hidden; }
+/* (559) lo seleccionado al corregir la frase, en lila */
+.bnc-form .bnc-frase:not(#be#be#be#be#be#be#be)::selection { background: var(--acento-a30); }
+/* (558) el codigo tecleado, en cifras del mismo ancho y un poco separadas, como en el envase */
+.bex-codigo:not(#be#be#be#be#be#be#be) { caret-color: var(--morado); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+/* (560) los nombres de dos lineas se reparten parejos; (561) las notas no dejan una palabra suelta al final */
+.bnc-entendido .bnc-nombre:not(#be#be#be#be#be#be#be) { text-wrap: balance; }
+.bnc-entendido .bnc-nota:not(#be#be#be#be#be#be#be) { text-wrap: pretty; }
+/* (563) al subir a la vista, 'Lo que he entendido' deja aire arriba */
+.bnc-entendido .bnc-titulo:not(#be#be#be#be#be#be#be) { scroll-margin-top: var(--esp-16); }
+/* (564) mientras piensa, lo escrito se atenua: ahora no se toca */
+.bnc-form[aria-busy="true"] .bnc-frase:not(#be#be#be#be#be#be#be) { opacity: .7; }
+/* (572) 'Volver', con el alto de un dedo */
+.bnc-volver:not(#be#be#be#be#be#be#be) { min-height: 44px; }
+.bex-cant:not(#be#be#be#be#be#be#be) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) {
+  /* (546) mientras busca el producto del codigo, el icono de escanear late */
+  .bnc-acciones[aria-busy="true"] .bnc-principal .bnc-ico:not(#be#be#be#be#be#be#be) { animation: ap-late .9s ease-in-out infinite; }
+  /* (547) al pulsar una baldosa, su icono se hunde un poco */
+  .bnc-acciones .bnc-ico:not(#be#be#be#be#be#be#be) { transition: transform var(--mov-rapido) ease-out; }
+  .bnc-acciones .bnc-accion:active .bnc-ico:not(#be#be#be#be#be#be#be) { transform: scale(.9); }
+  /* (549) el error baja a su sitio y (550) su icono dice que no */
+  .bnc-error:not(#be#be#be#be#be#be#be) { animation: error-baja .24s ease-out both; }
+  .bnc-error .bnc-error-i:not(#be#be#be#be#be#be#be) { animation: dice-no .5s ease-out .1s both; }
+  /* (551) cada vista (el producto, con tus palabras) entra subiendo un poco */
+  .bex-vista:not(#be#be#be#be#be#be#be) { animation: vista-entra .24s ease-out both; }
+  /* (552) la cantidad elegida da un salto */
+  .bex-cant[aria-pressed="true"]:not(#be#be#be#be#be#be#be) { animation: casilla-salta .28s ease-out both; }
+  /* (553) la barra de proteina, hidratos y grasa se pinta color a color */
+  .bnc-entendido .bnc-seg:not(#be#be#be#be#be#be#be) { animation: barra-aparece .4s ease-out both; }
+  .bnc-entendido .bnc-m-c:not(#be#be#be#be#be#be#be) { animation-delay: .12s; }
+  .bnc-entendido .bnc-m-g:not(#be#be#be#be#be#be#be) { animation-delay: .24s; }
+  /* (554) la foto de cada alimento aparece con un fundido */
+  .bnc-entendido .bnc-fila .bnc-foto:not(#be#be#be#be#be#be#be) { animation: aparecer .3s ease-out both; }
+  /* (555) lo que no encuentra: su lupa dice que no */
+  .bnc-entendido .bnc-sin-ico:not(#be#be#be#be#be#be#be) { animation: dice-no .5s ease-out .2s both; }
+}
+
+/* ---------- La alarma del descanso ---------- */
+/* (565) al encenderla o apagarla, el panel cambia de color poco a poco */
+.bna-panel:not(#be#be#be#be#be#be#be) { transition: background-color var(--mov-breve) ease-out, border-color var(--mov-breve) ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  /* (566) en el dibujo, el boton de pararla respira: es lo que hay que tocar */
+  .bna-panel .bna-parar:not(#be#be#be#be#be#be#be) { animation: halo-late 1.2s ease-in-out infinite alternate; }
+  /* (567) y las rayas del aviso se pintan una tras otra */
+  .bna-panel .bna-l:not(#be#be#be#be#be#be#be) { animation: barra-aparece .4s ease-out .15s both; }
+  .bna-panel .bna-l2:not(#be#be#be#be#be#be#be) { animation-delay: .3s; }
+}

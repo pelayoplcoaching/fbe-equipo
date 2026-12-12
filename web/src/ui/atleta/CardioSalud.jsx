@@ -3,7 +3,9 @@
 // pasan a lo de la sesión. Nada de pulso ni calorías. Pide a Salud permiso para leer los entrenos la primera vez.
 // La lógica, en logica/cardio-salud.js. Encendido desde la política 2026-12.55 (CARDIO_DE_SALUD).
 // (Belleza 58-70, 12/12/2026: solo diseño, sin textos nuevos; estilos en nativa-belleza.css, clases bns-)
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { vibrar } from '../hapticos.js';
+import { sinMovimiento } from '../transiciones.js';
 import { Icono } from '../comunes.jsx';
 import { pluginNativo } from '../nativo.js';
 import { entrenosParaCardio } from '../../logica/cardio-salud.js';
@@ -36,18 +38,32 @@ export function TraerDeSalud({ fecha, alElegir }) {
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [elegido, setElegido] = useState(false);
+  const caja = useRef(null);
+  // (Belleza Excelsior 527-528) al llegar la lista, sube a la vista sola y VoiceOver (o el teclado) se coloca en el primer entreno
+  useEffect(() => {
+    if (!lista?.length) return;
+    const el = caja.current;
+    try { el?.scrollIntoView?.({ block: 'nearest', behavior: sinMovimiento() ? 'auto' : 'smooth' }); el?.querySelector?.('.bns-fila')?.focus?.({ preventScroll: true }); } catch { /* */ }
+  }, [lista]);
   const H = pluginNativo('Health');
   if (!H?.queryWorkouts) return null;
 
   const traer = async () => {
+    // (521) al tocar «Traer de Salud», un toque: ha empezado a mirar
+    vibrar('toque');
     setCargando(true); setError(null); setElegido(false);
     try {
       await H.requestAuthorization({ read: ['workouts'], write: [] });
       const ini = new Date(`${fecha}T00:00:00`);
       // (un margen a cada lado: el día se mira en hora de Madrid, en logica/cardio-salud.js)
       const r = await H.queryWorkouts({ startDate: new Date(ini.getTime() - 3 * 3600000).toISOString(), endDate: new Date(ini.getTime() + 27 * 3600000).toISOString(), limit: 50, ascending: true });
-      setLista(entrenosParaCardio(r?.workouts, { fecha }));
+      const hallados = entrenosParaCardio(r?.workouts, { fecha });
+      setLista(hallados);
+      // (522) llegan los entrenos: el toque de elegir; (523) no hay ninguno: el de «no»
+      vibrar(hallados.length ? 'elegir' : 'no');
     } catch {
+      // (524) no se puede leer Salud: el toque de aviso con su sonido
+      vibrar('aviso');
       setError('No he podido leer Salud. En Ajustes del iPhone → Salud → Acceso a datos, deja a FBE Equipo leer los entrenos.');
     }
     setCargando(false);
@@ -55,7 +71,8 @@ export function TraerDeSalud({ fecha, alElegir }) {
 
   return (
     <div class="pila-xs" style="margin-top:var(--esp-8)">
-      <div class="bns-caja">
+      {/* (526) mientras mira, los lectores de pantalla saben que está ocupado */}
+      <div class="bns-caja" ref={caja} aria-busy={cargando ? 'true' : undefined}>
         {!lista && (
           <button type="button" class={`btn btn-peq plano bns-traer${elegido ? ' bns-hecho' : ''}`} onClick={traer} disabled={cargando}>
             {/* (69) tras elegir uno, el corazón se vuelve un check un momento */}
@@ -72,7 +89,7 @@ export function TraerDeSalud({ fecha, alElegir }) {
               <li key={e.id} class="bns-li" style={{ '--bns-i': i }}>
                 {/* (60) cada entreno en su tarjeta con el dibujo de su modalidad en un círculo de su color; (61) los minutos,
                     en cifra grande; (62) los km en una ficha; (63) la app y la hora con su reloj; (64) una flecha para elegir */}
-                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { alElegir(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200); }}>
+                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { /* (525) elegido: el toque y el tic de «hecho» */ vibrar('hecho'); alElegir(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200); }}>
                   <span class="bns-icono"><Modalidad m={e.modalidad} /></span>
                   <span class="bns-cuerpo">
                     <span class="bns-titulo">

@@ -426,7 +426,7 @@ struct SesionReloj: View {
                         // (excelsior 416) al cambiar de ejercicio, el nombre se desenfoca y aparece el nuevo (con «reducir
                         // movimiento», un fundido: 430)
                         .id(e)
-                        .transition(quieto ? .opacity : .blurReplace)
+                        .transition(quieto ? AnyTransition.opacity : AnyTransition(.blurReplace))
                 }
                 if enDescanso, let fin = vivo.fin {
                     DescansoReloj(ini: vivo.ini, fin: fin, ultimos: ultimos)

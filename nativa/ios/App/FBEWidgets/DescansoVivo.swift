@@ -41,7 +41,11 @@ struct DescansoVivo: Widget {
                     if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    if ctx.state.enSerie { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
+                    // (excelsior 576) si el nombre de la sesión es largo, baja debajo de la cámara en vez de cortarse con «…»
+                    Group {
+                        if ctx.state.enSerie { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
+                    }
+                    .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state) }
@@ -473,10 +477,10 @@ struct IslaAbajoSesion: View {
     let estado: DescansoAtributos.ContentState
     var body: some View {
         VStack(spacing: 6) {
-            if let a = lineaAhoraSesion(estado) { a.lineLimit(1) }
+            if let a = lineaAhoraSesion(estado) { a.lineLimit(1).id(estado.ejercicio).transition(.push(from: .bottom)) }
             HStack(spacing: 8) {
                 // (premium 299) en la isla, la serie también en oro
-                if let s = estado.serie { Ficha(texto: s, icono: "repeat", color: Paleta.oro) }
+                if let s = estado.serie { Ficha(texto: s, icono: "repeat", color: Paleta.oro).id(s).transition(.push(from: .trailing)) }
                 Spacer(minLength: 4)
                 LineaSeries(estado: estado)
             }
@@ -503,13 +507,17 @@ struct SesionBloqueada: View {
                     Spacer()
                     RelojSesion(estado: estado, tam: 30).frame(maxWidth: 110, alignment: .trailing)
                 }
-                if let a = lineaAhoraSesion(estado) { a.lineLimit(1) }
+                // (excelsior 577) en la sesión, al cambiar de ejercicio, el nuevo entra desde abajo
+                if let a = lineaAhoraSesion(estado) { a.lineLimit(1).id(estado.ejercicio).transition(.push(from: .bottom)) }
                 if let s = estado.serie {
                     HStack(spacing: 7) {
                         // (premium 296) la serie, en su ficha de oro
                         Ficha(texto: s, icono: "repeat", color: Paleta.oro)
                         PuntosSerie(serie: s)
                     }
+                    // (excelsior 578) y la serie que toca, desde la derecha (también en la isla)
+                    .id(s)
+                    .transition(.push(from: .trailing))
                 }
                 LineaSeries(estado: estado)
                 BarraSeries(estado: estado).padding(.top, 2)

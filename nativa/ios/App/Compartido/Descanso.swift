@@ -107,7 +107,9 @@ enum Descanso {
     /// instante (aunque la app esté dormida) y se ve que ya toca, en vez de quedarse en «0:00» (DescansoVivo.swift)
     @available(iOS 16.2, *)
     private static func contenido(_ e: DescansoAtributos.ContentState) -> ActivityContent<DescansoAtributos.ContentState> {
-        ActivityContent(state: e, staleDate: e.enSerie ? nil : e.fin)
+        // (excelsior 575) y, si hay más actividades en vivo en el iPhone, el descanso manda en la isla (su cuenta atrás es lo
+        // urgente); entre descansos, la sesión cede el sitio
+        ActivityContent(state: e, staleDate: e.enSerie ? nil : e.fin, relevanceScore: e.enSerie ? 50 : 100)
     }
     private static func actualizar(_ a: Activity<DescansoAtributos>, _ e: DescansoAtributos.ContentState) async {
         if #available(iOS 16.2, *) { await a.update(contenido(e)) } else { await a.update(using: e) }

@@ -15,6 +15,8 @@ import { codigoValido, limpiarCodigo, macrosDeCantidad, cantidadInicial, textoPo
 // escribir, sin red; su lista se pide al abrir el buscador
 import { buscarBasicos, esBasico, urlBasico, fuenteBasico, textoRacionBasico, MIN_LETRAS_BASICO } from '../../logica/alimentos-basicos.js';
 import { esApp, pluginNativo } from '../nativo.js';
+import { vibrar } from '../hapticos.js';
+import { sinMovimiento } from '../transiciones.js';
 // (11/12/2026) La foto de cada alimento básico (las de la casa, cuadradas): código del producto → ilustración. Las que aún
 // no han llegado no salen (Imagen no pinta nada si no está en la lista)
 import LISTA_BASICOS from '../../datos/imagenes-basicos.json';
@@ -45,6 +47,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
   const [gramos, setGramos] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
+  // (Belleza Excelsior 536) cualquier error de esta pantalla se siente y se oye: el toque de aviso con su sonido (antes, solo el texto)
+  useEffect(() => { if (error) vibrar('aviso'); }, [error]);
   const [recientes, setRecientes] = useState(() => recientesValidos(leerPreferencia(claveRecientes(atleta?.id), [])));
   // la lista de los básicos llega aparte, la primera vez que se abre el buscador (si no llega, se busca solo en Open Food Facts)
   const [basicos, setBasicos] = useState(null);
@@ -93,19 +97,26 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       else {
         const filas = basicos || (await import('../../datos/alimentos-basicos.js')).ALIMENTOS_BASICOS;
         if (!basicos) setBasicos(filas);
+        // (540) entendido: un toque, el teclado se guarda solo (541) y la lista sube a la vista (542)
+        vibrar('elegir');
+        try { document.activeElement?.blur?.(); } catch { /* */ }
+        setTimeout(() => { try { document.getElementById('prod-entendido-t')?.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* */ } }, 120);
         setEntendidos(lista.map((a, i) => ({ k: i, nombre: String(a.nombre), gramos: Math.min(MAX_GRAMOS, Math.round(Number(a.gramos))), p: buscarBasicos(filas, a.nombre, 1)[0] || null })));
       }
     } catch { setError('No lo he entendido. Prueba otra vez.'); }
     setOcupado(false);
   };
   const sumarEntendidos = () => {
+    // (539) «Sumar estos»: el toque y el tic de «hecho»
+    vibrar('hecho');
     for (const x of entendidos || []) {
       const mm = x.p ? macrosDeCantidad(x.p, x.gramos) : null;
       if (mm) alSumar({ nombre: x.p.nombre, gramos: x.gramos, unidad: x.p.unidad, m: mm });
     }
   };
 
-  const abrir = (p, g = null) => { setProducto(p); setGramos(g ?? cantidadInicial(p)); setVista('producto'); setError(null); };
+  // (537) el producto aparece (por el código, la etiqueta o al elegirlo): el toque de elegir
+  const abrir = (p, g = null) => { vibrar('elegir'); setProducto(p); setGramos(g ?? cantidadInicial(p)); setVista('producto'); setError(null); };
   const porCodigo = async (c) => {
     const limpio = limpiarCodigo(c);
     setError(null);
@@ -131,6 +142,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
   const m = producto ? macrosDeCantidad(producto, gramos) : null;
   const sumar = () => {
     if (!m) return;
+    // (538) «Sumar a lo del día»: el toque y el tic de «hecho»
+    vibrar('hecho');
     const lista = conReciente(recientes, producto, gramos);
     setRecientes(lista);
     guardarPreferencia(claveRecientes(atleta?.id), lista);
@@ -149,7 +162,7 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       producto.ultima_g && producto.ultima_g !== producto.racion_g && producto.ultima_g !== 100 && [producto.ultima_g, `Lo de la otra vez (${producto.ultima_g} ${u})`],
     ].filter(Boolean);
     return (
-      <div class="producto-vista pila-s">
+      <div class="producto-vista pila-s bex-vista">
         <button type="button" class="btn-texto" style="justify-self:start" onClick={() => setVista(resultados || esBasico(producto) || inicio === 'buscar' ? 'buscar' : 'inicio')}><Icono n="atras" /> {esBasico(producto) ? 'Otro alimento' : 'Otro producto'}</button>
         <div class="producto-cab">
           {producto.imagen ? <img class="producto-foto" src={producto.imagen} alt="" width="56" height="56" loading="lazy" referrerpolicy="no-referrer" />
@@ -164,7 +177,7 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
           <label for="prod-gramos">¿Cuánto has tomado? ({u})</label>
           <Paso id="prod-gramos" valor={gramos} paso={u === 'ml' ? 25 : 10} min={1} max={MAX_GRAMOS} dec={0} etiqueta={u === 'ml' ? 'mililitros' : 'gramos'} alCambiar={setGramos} />
           <div class="fila-envolver producto-cantidades">
-            {opciones.map(([g, t]) => <button key={t} type="button" class={`btn btn-peq ${Number(gramos) === g ? 'btn-primario' : 'plano'}`} aria-pressed={Number(gramos) === g ? 'true' : 'false'} onClick={() => setGramos(g)}>{t}</button>)}
+            {opciones.map(([g, t]) => <button key={t} type="button" class={`btn btn-peq bex-cant ${Number(gramos) === g ? 'btn-primario' : 'plano'}`} aria-pressed={Number(gramos) === g ? 'true' : 'false'} onClick={() => { /* (543) al elegir cantidad, un toque */ vibrar('elegir'); setGramos(g); }}>{t}</button>)}
           </div>
         </div>
         {m && <p class="peq" aria-live="polite">Suma <strong>{textoSumado(m, gramos, u)}</strong>{m.carbos_g != null ? ` · H ${String(m.carbos_g).replace('.', ',')} · G ${String(m.grasa_g ?? 0).replace('.', ',')}` : ''}</p>}
@@ -180,11 +193,11 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
   if (vista === 'palabras') {
     const conValores = (entendidos || []).filter((x) => x.p && macrosDeCantidad(x.p, x.gramos));
     return (
-      <div class="pila-s" data-vista-palabras="">
+      <div class="pila-s bex-vista" data-vista-palabras="">
         <button type="button" class="btn-texto bnc-volver" style="justify-self:start" onClick={() => { setVista('inicio'); setEntendidos(null); setError(null); }}><Icono n="atras" /> Volver</button>
-        <form class="pila-xs bnc-form" onSubmit={entender}>
+        <form class="pila-xs bnc-form" onSubmit={entender} aria-busy={ocupado ? 'true' : undefined}>
           <label for="prod-frase" class="bnc-label"><span class="bnc-ico bnc-ico-peq"><Icono n="texto" class="bnc-ico-svg" /></span>¿Qué has comido?</label>
-          <textarea id="prod-frase" class="entrada bnc-frase" rows={3} maxLength={400} value={frase} onInput={(e) => setFrase(e.currentTarget.value)} placeholder="200 g de pollo con arroz y un plátano" autoFocus />
+          <textarea id="prod-frase" class="entrada bnc-frase" rows={3} maxLength={400} value={frase} onInput={(e) => { /* (544) el cuadro crece con lo que escribes (hasta un tope): no hay que desplazarse dentro de él */ const c = e.currentTarget; c.style.height = 'auto'; c.style.height = `${Math.min(c.scrollHeight + 2, 220)}px`; setFrase(c.value); }} placeholder="200 g de pollo con arroz y un plátano" autoFocus />
           <button type="submit" class={`btn btn-primario${ocupado ? ' bnc-pensando' : ''}`} style="justify-self:start" disabled={ocupado}><Icono n="texto" /> {ocupado ? 'Pensando…' : 'Entenderlo'}</button>
         </form>
         {/* (76) mientras piensa, tres filas que brillan */}
@@ -252,7 +265,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       <button type="button" class="btn-texto" style="justify-self:start" onClick={alVolver}><Icono n="atras" /> Volver a los totales</button>
       <Imagen id="escaner" clase="franja-ilu franja-hoja franja-escaner" tamanos="(min-width: 640px) 560px, 92vw" />
       {/* (belleza 71-73 y 88, 12/12/2026) las formas de sumar, en baldosas con su icono en un círculo: escanear, la grande */}
-      <div class="bnc-acciones">
+      {/* (546) mientras busca el producto del código, la baldosa de escanear lo dice (aria-busy) y su icono late */}
+      <div class="bnc-acciones" aria-busy={ocupado ? 'true' : undefined}>
         <button type="button" class="bnc-accion bnc-principal" disabled={ocupado} onClick={escanear}><span class="bnc-ico"><Icono n="camara" class="bnc-ico-svg" /></span><span>Escanear el código</span></button>
         <button type="button" class="bnc-accion" disabled={ocupado} onClick={() => { setError(null); setVista('buscar'); }}><span class="bnc-ico"><Icono n="buscar" class="bnc-ico-svg" /></span><span>Buscar por nombre</span></button>
         {nativa?.etiqueta && <button type="button" class="bnc-accion bnc-etiqueta" disabled={ocupado} onClick={leerEtiqueta} data-etiqueta=""><span class="bnc-ico"><Icono n="documento" class="bnc-ico-svg" /></span><span>Leer la etiqueta</span></button>}
@@ -260,7 +274,7 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       </div>
       <form class="fila" onSubmit={(e) => { e.preventDefault(); porCodigo(codigo); }}>
         <label class="sr" for="prod-codigo">Código de barras</label>
-        <input id="prod-codigo" class="entrada" inputMode="numeric" autocomplete="off" maxLength={20} value={codigo} onInput={(e) => setCodigo(e.currentTarget.value)} placeholder="O escribe los números del código" />
+        <input id="prod-codigo" class="entrada bex-codigo" enterkeyhint="search" inputMode="numeric" autocomplete="off" maxLength={20} value={codigo} onInput={(e) => setCodigo(e.currentTarget.value)} placeholder="O escribe los números del código" />
         <button type="submit" class="btn" disabled={ocupado || limpiarCodigo(codigo).length < 8}>Ver</button>
       </form>
       {ocupado && <p class="peq secundario" role="status">Buscando el producto…</p>}
@@ -311,7 +325,8 @@ export function Escaner({ alLeer, alCancelar }) {
     const ctx = lienzo.getContext('2d', { willReadFrequently: true });
     let leer = null;
     const parar = () => { vivo = false; clearTimeout(temporizador); flujo?.getTracks().forEach((t) => t.stop()); };
-    const fin = (c) => { parar(); try { navigator.vibrate?.(40); } catch { /* sin vibración */ } alLeer(c); };
+    // (545) en la web, la vibración al leer el código respeta tu ajuste de vibración (antes vibraba siempre)
+    const fin = (c) => { parar(); vibrar('hecho'); alLeer(c); };
     const vuelta = async () => {
       if (!vivo) return;
       const v = video.current;

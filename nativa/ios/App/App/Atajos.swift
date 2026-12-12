@@ -81,6 +81,8 @@ struct ApuntarCosaHoy: AppIntent {
 
 @available(iOS 17.0, *)
 struct AtajosFBE: AppShortcutsProvider {
+    /// (Belleza Excelsior 579) en la app Atajos y en Spotlight, las fichas de FBE Equipo en el morado de la app (antes, el color por defecto)
+    static let shortcutTileColor: ShortcutTileColor = .purple
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AbrirSesionHoy(),
                     phrases: ["Empieza mi sesión en \(.applicationName)", "Abre mi sesión de \(.applicationName)"],
