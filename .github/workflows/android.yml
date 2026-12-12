@@ -73,9 +73,10 @@ jobs:
           path: nativa/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
 
-  # El emulador de GitHub se cerraba solo al minuto de arrancar (sin aviso, con Android 14 y 15, con y sin Vulkan y con más
-  # potencia). Para saber si es el propio emulador, la app o la herramienta que la maneja, se prueba a la vez de tres
-  # maneras, cambiando una cosa en cada una: el emulador quieto, la app abierta solo con adb, y el recorrido completo.
+  # El emulador de GitHub se cierra en cuanto se abre la app (quieto aguanta; con la app abierta solo con adb, se cierra a los
+  # pocos segundos). Para saber qué de la app lo tumba, se abre la app con adb de tres maneras, cambiando una cosa en cada
+  # una: los gráficos dentro del Android del emulador (no en el servidor), los gráficos por otro camino del servidor
+  # (SwiftShader con ANGLE) y con sonido.
   emulador:
     needs: compilar
     runs-on: ubuntu-latest
@@ -84,12 +85,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - nombre: quieto
-            script: bash scripts/android-vigilar.sh quieto apk/app-debug.apk capturas-android
-          - nombre: app-con-adb
-            script: bash scripts/android-vigilar.sh app apk/app-debug.apk capturas-android
-          - nombre: recorrido
-            script: node scripts/android-probar.mjs apk/app-debug.apk capturas-android
+          - nombre: graficos-dentro
+            gpu: -gpu guest -noaudio
+          - nombre: graficos-angle
+            gpu: -gpu swangle_indirect -noaudio
+          - nombre: con-sonido
+            gpu: -gpu swiftshader_indirect
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
@@ -118,8 +119,8 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-metrics
-          script: ${{ matrix.script }}
+          emulator-options: -no-window ${{ matrix.gpu }} -no-boot-anim -camera-back none -no-metrics
+          script: bash scripts/android-vigilar.sh app apk/app-debug.apk capturas-android
       # Si falla: memoria del servidor y lo que dijo su sistema (por si fue el servidor el que cerró el emulador)
       - name: Diagnóstico del servidor
         if: always()

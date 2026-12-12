@@ -9,6 +9,9 @@ PKG=com.fuerzabasadaenevidencia.equipo
 t0=$(date +%s)
 if [ "$modo" = app ]; then
   adb install -r "$apk" && echo "instalada ($(( $(date +%s) - t0 )) s)"
+  # lo que dice Android, guardado fuera del emulador mientras pasa (si el emulador se cierra, queda hasta el final)
+  adb logcat -c || true
+  adb logcat -v time > "$salida/logcat.txt" 2>&1 &
   adb shell am start -W -n "$PKG/.MainActivity"
 fi
 for i in $(seq 1 15); do
@@ -19,5 +22,10 @@ for i in $(seq 1 15); do
   echo "[$s s] vivo, carga $carga$app"
   [ "$i" = 3 ] || [ "$i" = 9 ] && timeout 20 adb exec-out screencap -p > "$salida/vigilar-$i.png" 2>/dev/null || true
 done
-timeout 20 adb logcat -d -t 2000 2>/dev/null | grep -E "AndroidRuntime|FATAL|chromium|Capacitor|lowmemorykiller|Process .* died|ANR" | tail -n 60 || true
+if [ -s "$salida/logcat.txt" ]; then
+  echo "--- lo último que dijo Android ($(wc -l < "$salida/logcat.txt") líneas)"
+  grep -vE "^-+ beginning|ActivityManager: (freezing|sync unfroze)" "$salida/logcat.txt" | tail -n 120 | cut -c1-240
+else
+  timeout 20 adb logcat -d -t 2000 2>/dev/null | grep -E "AndroidRuntime|FATAL|chromium|Capacitor|lowmemorykiller|Process .* died|ANR" | tail -n 60 || true
+fi
 pgrep -fa qemu-system >/dev/null && echo "el proceso del emulador sigue" || echo "EL PROCESO DEL EMULADOR YA NO ESTÁ"
