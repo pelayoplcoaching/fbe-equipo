@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CabCoach } from './CabCoach.jsx';
+import { vibrar } from '../hapticos.js';
+import { sonarFBE } from '../sonido.js';
 import { useApp, useCarga, Siluetas, Vacio, Avatar, Icono, CabeceraGrande, ErrorCaja } from '../comunes.jsx';
 import { HojaNuevaTarea } from '../Tareas.jsx';
 import { HojaPlatosSemana } from '../Platos.jsx';
@@ -102,6 +104,8 @@ export function RevisionSemanal({ abrirAtleta }) {
   const guardar = async (f, c, { callado = false } = {}) => {
     const antes = cambios[f.atleta_id] || {};
     setCambios((x) => ({ ...x, [f.atleta_id]: { ...antes, ...c, ...('estado' in c ? { estadoRevision: c.estado } : {}) } }));
+    // (tu lado 710) dar a alguien por revisado se nota en la mano; quitarlo, un roce
+    if (c.hecha === true) vibrar('hecho'); else if (c.hecha === false) vibrar('elegir');
     try {
       await api.marcarRevision(f.atleta_id, datos.lunes, c);
       // (al marcarlo, en «Pendientes» se va de la lista: por si fue sin querer, «Deshacer»)
@@ -120,7 +124,7 @@ export function RevisionSemanal({ abrirAtleta }) {
     if (bien && c.hecha === true && foco?.actual === f.atleta_id) {
       const yaHechas = new Set(filas.filter((x) => x.hecha || x.atleta_id === f.atleta_id).map((x) => x.atleta_id));
       const sig = siguientePendiente(foco.ids, yaHechas, f.atleta_id);
-      if (sig) { setFoco({ ids: foco.ids, actual: sig }); setPestana('semana'); } else { setFoco(null); setCierre(true); }
+      if (sig) { setFoco({ ids: foco.ids, actual: sig }); setPestana('semana'); } else { setFoco(null); setCierre(true); vibrar('celebrar'); sonarFBE('logro'); }
     }
   };
   const empezar = (desde = null) => {
@@ -280,11 +284,11 @@ export function RevisionSemanal({ abrirAtleta }) {
                   <tr key={f.atleta_id} class={f.hecha ? 'hecha' : ''}>
                     <th scope="row"><button type="button" class="btn-texto" onClick={() => empezar(f.atleta_id)}>{f.nombre}</button>{f.estadoRevision && !f.hecha ? <span class="chip info">{TEXTO_ESTADO[f.estadoRevision]}</span> : null}</th>
                     <td class="num">{f.servicio === 'nutricion' ? '-' : f.sesiones.total ? `${f.sesiones.completadas} de ${f.sesiones.total}` : f.sesiones.completadas || '-'}</td>
-                    <td>{f.checkin ? 'Enviado' : f.servicio === 'nutricion' ? '-' : 'Falta'}</td>
+                    <td><span class="cr-est" data-e={f.checkin ? 'ok' : f.servicio === 'nutricion' ? 'nada' : 'falta'}>{f.checkin ? 'Enviado' : f.servicio === 'nutricion' ? '-' : 'Falta'}</span></td>
                     <td class="num">{f.videos || '-'}</td>
                     <td class="num">{f.mensajes || '-'}</td>
-                    <td class="num">{f.molestia >= 2 ? `${f.molestia}/5` : '-'}</td>
-                    <td>{f.proxima ? TEXTO_PROXIMA[f.proxima].replace('Semana que viene ', '') : '-'}</td>
+                    <td class="num">{f.molestia >= 2 ? <span class="cr-est" data-e={f.molestia >= 4 ? 'mal' : 'falta'}>{f.molestia}/5</span> : '-'}</td>
+                    <td><span class="cr-est" data-e={f.proxima === 'publicada' ? 'ok' : f.proxima === 'borrador' ? 'falta' : f.proxima === 'sin' ? 'mal' : 'nada'}>{f.proxima ? TEXTO_PROXIMA[f.proxima].replace('Semana que viene ', '') : '-'}</span></td>
                     <td>{f.progreso ? <Semaforo progreso={f.progreso} compacto /> : <span class="peq secundario">...</span>}</td>
                     <td>{datos.revisiones && <input type="checkbox" checked={f.hecha} onChange={(e) => marcar(f, { hecha: e.currentTarget.checked })} aria-label={`Revisión de ${f.nombre} terminada`} />}</td>
                   </tr>

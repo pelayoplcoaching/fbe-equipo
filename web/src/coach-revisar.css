@@ -1,0 +1,473 @@
+/* ==========================================================================================================================
+   TU LADO, PARA REVISAR (585-…, 12/12/2026). Belleza de los paneles del entrenador: la lista de atletas, Revisar, la
+   revision semanal y la ficha (Actividad, Registro y Seguimiento). Solo vista: ni un texto nuevo, ni una regla de los
+   motores. Todas las reglas empiezan por .app.coach: viajan con los estilos del entrenador (el movil de un atleta no las
+   descarga). El movimiento, solo con prefers-reduced-motion: no-preference y con las animaciones que ya tenia la app.
+   ========================================================================================================================== */
+
+/* Las sombras propias de este lado, hechas con las fichas de la casa: el aro de una foto y el de lo revisado */
+.app.coach { --cr-aro: 0 0 0 3px var(--acento-a22); --cr-aro-ok: 0 0 0 3px var(--ok); }
+
+/* ---------- Atletas: la tabla ---------- */
+/* (585) el aro de la semana de cada atleta, entero: la tabla lo recortaba y solo asomaban las esquinas */
+.app.coach .atletas-tabla .nombre > .avatar-env { display: inline-flex; overflow: visible; -webkit-line-clamp: unset; }
+/* (586) la fila de medias del pie, con su alto (heredaba el de las filas de atletas) y sin la raya suelta de la esquina */
+.app.coach .atletas-tabla tfoot th,
+.app.coach .atletas-tabla tfoot td { height: auto; padding-block: var(--esp-10); border-bottom: 0; }
+/* (587) y en una banda: se lee como el resumen de la tabla, no como un atleta mas */
+.app.coach .atletas-tabla tfoot th,
+.app.coach .atletas-tabla tfoot td { background: var(--hoja-2); }
+.app.coach .atletas-tabla tfoot th:first-child { border-bottom-left-radius: var(--r); }
+.app.coach .atletas-tabla tfoot td:last-child { border-bottom-right-radius: var(--r); }
+/* (588) la cabecera de la tabla, en su banda */
+.app.coach .atletas-tabla thead th { background: var(--hoja-2); }
+.app.coach .atletas-tabla thead th:first-child { border-top-left-radius: var(--r); }
+.app.coach .atletas-tabla thead th:last-child { border-top-right-radius: var(--r); }
+/* (589) la columna por la que esta ordenada, con su flecha en el color de la casa */
+.app.coach .atletas-tabla .th-orden.activo .th-flecha { color: var(--morado); }
+/* (590) las cifras de la tabla, todas del mismo ancho: las columnas no bailan de fila a fila */
+.app.coach .atletas-tabla td { font-variant-numeric: tabular-nums; }
+/* (591) el nombre dice que se puede abrir: al pasar por la fila toma el color de la casa */
+.app.coach .atletas-tabla tbody tr:not(.fila-detalle):hover .nombre-linea { color: var(--morado); }
+/* (592) y el filo de su estado se ensancha */
+.app.coach .atletas-tabla tbody tr[data-estado] { --cr-filo-estado: inset 6px 0 0 var(--estado); }
+.app.coach .atletas-tabla tbody tr[data-estado]:hover td.celda-estado { box-shadow: var(--cr-filo-estado); }
+/* (593) la fila que se esta pulsando, un punto mas oscura */
+.app.coach .atletas-tabla tbody tr:not(.fila-detalle):active td { background: var(--fila-elegida); }
+/* (594) el foco del teclado en una fila, con las esquinas de la casa */
+.app.coach .atletas-tabla tbody tr:focus-visible { border-radius: var(--r-10); }
+@media (hover: hover) and (pointer: fine) {
+  /* (595) los botones rapidos de cada fila esperan en gris y se encienden al llegar a ella: la tabla descansa */
+  .app.coach .atletas-tabla tbody tr .acciones-rapidas.en-tabla .btn-icono-mini { color: var(--tinta-3); }
+  .app.coach .atletas-tabla tbody tr:is(:hover, :focus-within) .acciones-rapidas.en-tabla .btn-icono-mini { color: var(--tinta-2); }
+  .app.coach .atletas-tabla tbody tr .acciones-rapidas.en-tabla .btn-icono-mini:hover { color: var(--morado); background: var(--morado-suave); }
+}
+/* (596) la semana de cada uno, sin partirse */
+.app.coach .atletas-tabla .semana-pill { white-space: nowrap; }
+/* (597) la linea de debajo de cada cifra, un tono mas clara: manda la cifra */
+.app.coach .atletas-tabla td .mini.terciario { letter-spacing: .005em; }
+
+/* ---------- Atletas: lo de arriba ---------- */
+/* (598) las tres cifras del dia: la que se puede tocar se levanta al pasar */
+@media (hover: hover) and (pointer: fine) {
+  .app.coach .equipo-hoy > button { transition: transform var(--mov-rapido) var(--curva-casa), box-shadow var(--mov-rapido) var(--curva-casa); }
+  .app.coach .equipo-hoy > button:hover { transform: translateY(-2px); box-shadow: var(--sombra-flotante); filter: none; }
+}
+/* (599) y se hunde al pulsarla */
+.app.coach .equipo-hoy > button:active { transform: translateY(0) scale(.985); }
+/* (600) sus cifras, del mismo ancho y un punto mas juntas */
+.app.coach .equipo-hoy .eh-cifra { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+/* (601) el foco del teclado, con la forma de la tarjeta */
+.app.coach .equipo-hoy > button:focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: var(--esp-2); }
+/* (602) el cumpleanos de hoy, en una nota calida (era gris, como un aviso cualquiera) */
+.app.coach .cumples-hoy { background: linear-gradient(var(--oklab,) 100deg, var(--oro-suave), var(--hoja) 62%); box-shadow: var(--sombra-tarjeta); align-items: center; }
+/* (603) el buscador, los ordenes y los botones, en una sola barra de mandos */
+.app.coach .panel-herramientas { padding: var(--esp-8); background: var(--hoja); box-shadow: var(--sombra-tarjeta); border-radius: var(--r); align-items: center; }
+/* (604) dentro de la barra, el campo de buscar no lleva otro marco: un hueco mas claro */
+.app.coach .panel-herramientas .buscar-lista .entrada { border-color: transparent; background: var(--hoja-2); box-shadow: none; }
+.app.coach .panel-herramientas .buscar-lista .entrada:focus { background: var(--hoja); border-color: var(--morado); }
+/* (605) al escribir, la lupa toma el color de la casa */
+.app.coach .buscar-lista:focus-within svg { color: var(--morado); }
+/* (606) los desplegables de la barra, a la altura de sus botones (se quedaban 2 px por debajo) */
+.app.coach .herramientas-botones select.entrada { min-height: 38px; }
+/* (607) un boton de la barra encendido (filtros, vista compacta): con su filo, para que no parezca solo otro color */
+.app.coach .herramientas-botones .btn[aria-pressed="true"] { box-shadow: var(--anillo-acento-fino); }
+/* (608) los contadores que filtran: al pasar, su filo dice que se tocan */
+.app.coach .contador-panel:not(.cero):not([aria-pressed="true"]):hover { border-color: var(--morado); background: var(--fila-hover); }
+.app.coach .contador-panel:not(.cero):active { transform: scale(.97); }
+/* (609) cada contador, con el color de lo que cuenta: en verde quien entrena hoy, en el de la casa lo que es mirar */
+.app.coach .contador-panel[data-k="hoyToca"]:not([aria-pressed="true"]) .contador-n { background: var(--ok-suave); color: var(--ok); }
+.app.coach .contador-panel:is([data-k="sinLeer"], [data-k="novedades"], [data-k="porProgramar"]):not([aria-pressed="true"]):not(.cero) .contador-n { background: var(--morado-suave); color: var(--morado); }
+.app.coach .contador-panel:is([data-k="molestias"], [data-k="progresoRojo"]):not([aria-pressed="true"]):not(.cero) .contador-n { background: var(--alerta-suave); color: var(--alerta); }
+/* (610) y sus cifras, del mismo ancho */
+.app.coach .contador-panel .contador-n { font-variant-numeric: tabular-nums; }
+/* (611) Corredores: al abrirlo, la flecha del titulo lo dice */
+.app.coach .corr-panel > summary { list-style: none; }
+.app.coach .corr-panel > summary::-webkit-details-marker { display: none; }
+.app.coach .corr-panel > summary::after { content: ''; margin-left: auto; width: var(--ico-16); height: var(--ico-16); background: var(--tinta-3); -webkit-mask: var(--ico-arriba) center / contain no-repeat; mask: var(--ico-arriba) center / contain no-repeat; transform: rotate(180deg); transition: transform var(--mov-rapido) var(--curva-casa); }
+.app.coach .corr-panel[open] > summary::after { transform: none; }
+/* (612) cada corredor, con el aviso pegado a su nombre y no al final de una fila vacia */
+.app.coach .corr-fila .corr-avisos { margin-top: calc(var(--esp-4) * -1); }
+/* (613) los kilometros de la semana, en cifras del mismo ancho y con peso */
+.app.coach .corr-fila .corr-km { font-weight: 600; color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 899px) {
+  /* (614) en el movil, los mandos de la lista en una fila que se desliza: los atletas suben dos filas */
+  .app.coach .panel-herramientas { grid-template-columns: minmax(0, 1fr); }
+  .app.coach .herramientas-botones { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: var(--esp-2); }
+  .app.coach .herramientas-botones::-webkit-scrollbar { display: none; }
+  /* (el borde derecho se desvanece: dice que la fila sigue) */
+  .app.coach .herramientas-botones { -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); padding-right: var(--esp-24); }
+  .app.coach .herramientas-botones > * { flex: none; }
+  /* (615) y los contadores, igual: una fila, no tres */
+  .app.coach .contadores-panel { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(var(--esp-16) * -1); padding-inline: var(--esp-16); }
+  .app.coach .contadores-panel::-webkit-scrollbar { display: none; }
+  .app.coach .contadores-panel > .contador-panel { flex: none; }
+  /* (616) la tarjeta de cada atleta responde al dedo */
+  .app.coach .tarjeta-atleta { -webkit-tap-highlight-color: transparent; }
+  .app.coach .tarjeta-atleta:active { background: var(--fila-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* (617) los botones rapidos de la fila, con respuesta al pulsar */
+  .app.coach .btn-icono-mini:active { transform: scale(.9); }
+  .app.coach .btn-icono-mini { transition: transform var(--mov-instante) var(--curva-casa), color var(--mov-rapido) var(--curva-casa), background-color var(--mov-rapido) var(--curva-casa); }
+  .app.coach .contador-panel { transition: transform var(--mov-instante) var(--curva-casa), border-color var(--mov-rapido) var(--curva-casa), background-color var(--mov-rapido) var(--curva-casa); }
+}
+
+/* ---------- Revisar: los mandos ---------- */
+/* (618) el buscador, el orden y los modos de revisar, en una sola barra de mandos */
+.app.coach .revisar-herramientas { padding: var(--esp-8); background: var(--hoja); box-shadow: var(--sombra-tarjeta); border-radius: var(--r); }
+/* (619) el campo de buscar, sin otro marco dentro de la barra */
+.app.coach .revisar-herramientas .revisar-buscar .entrada { border-color: transparent; background: var(--hoja-2); box-shadow: none; min-height: 42px; }
+.app.coach .revisar-herramientas .revisar-buscar .entrada:focus { background: var(--hoja); border-color: var(--morado); }
+.app.coach .revisar-herramientas .revisar-buscar:focus-within svg { color: var(--morado); }
+/* (620) 'Uno a uno', la forma de trabajar la bandeja, con el color de la casa: es el boton que mas se usa */
+.app.coach .revisar-herramientas .revisar-uno-btn:not(:disabled) { background: var(--morado-suave); border-color: transparent; color: var(--morado); font-weight: 700; }
+.app.coach .revisar-herramientas .revisar-uno-btn:not(:disabled):hover { background: var(--acento-a16); }
+/* (621) lo que te queda, en una pastilla con su cifra del mismo ancho (era una frase suelta entre botones) */
+.app.coach .revisar-herramientas .revisar-restante { padding: var(--esp-6) var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* (622) el desplegable del orden, a la altura de los botones */
+.app.coach .revisar-herramientas .selector { min-height: 38px; }
+/* (623) los botones encendidos de la barra (vista compacta, dos columnas, elegir), como los de Atletas: tinte y filo */
+.app.coach .revisar-herramientas .btn[aria-pressed="true"] { background: var(--morado-suave); color: var(--morado); border-color: transparent; box-shadow: var(--anillo-acento-fino); }
+@media (min-width: 900px) {
+  /* (624) los motivos (molestias, RPE 10...) son un filtro dentro del filtro: un punto mas pequenos que los tipos */
+  .app.coach .revisar-motivos-chips { margin-top: calc(var(--esp-4) * -1); }
+  .app.coach .revisar-motivos-chips button { min-height: 30px; padding-block: var(--esp-2); font-size: var(--letra-13); }
+  /* (625) el aviso de las variantes, en una linea con su boton a la derecha (eran dos filas) */
+  .app.coach .aviso-variante { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-16); }
+  .app.coach .aviso-variante > .aviso-variante-botones { flex: none; margin: 0; }
+}
+/* (626) los chips de filtro: al pasar, su filo; el elegido no cambia */
+.app.coach .selector-chips > button:not([aria-pressed="true"]):hover { border-color: var(--morado); color: var(--tinta); }
+/* (627) el objetivo de 24 o 48 h, pegado a lo que mide y sin su caja vacia */
+.app.coach .tiempos-revision .mini:first-child { font-weight: 600; color: var(--tinta-2); }
+@media (max-width: 899px) {
+  /* (628) en el movil, los modos de revisar en una fila que se desliza */
+  .app.coach .revisar-herramientas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-right: var(--esp-24); -webkit-mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); mask-image: linear-gradient(var(--oklab,) 90deg, var(--tinta) calc(100% - var(--esp-24)), transparent); }
+  .app.coach .revisar-herramientas::-webkit-scrollbar { display: none; }
+  .app.coach .revisar-herramientas > * { flex: none; }
+  .app.coach .revisar-herramientas .revisar-buscar { min-width: 9.5rem; order: -3; }
+  /* ('Uno a uno' y 'Lo siguiente', lo primero de la fila: son lo que se usa con el movil en la mano) */
+  .app.coach .revisar-herramientas .revisar-uno-btn { order: -2; }
+  .app.coach .revisar-herramientas .revisar-siguiente-btn { order: -1; }
+}
+
+/* ---------- Revisar: cada atleta ---------- */
+/* (629) la cabecera de cada atleta se queda arriba mientras bajas por lo suyo: siempre sabes de quien es lo que miras */
+.app.coach .grupo-revisar > .grupo-revisar-h { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--cab-pegada, 3.875rem)); z-index: 2; }
+@media (min-width: 900px) { .app.coach .grupo-revisar > .grupo-revisar-h { top: calc(var(--esp-40) + var(--esp-2)); } }
+/* (630) y lleva sombra: flota sobre las tarjetas que pasan por debajo */
+.app.coach .grupo-revisar-cab { box-shadow: var(--sombra-tarjeta); background: var(--hoja); }
+.app.coach .grupo-revisar-cab:hover { background: var(--fila-hover); }
+/* (631) la foto del atleta en su cabecera, con el halo de la casa */
+.app.coach .grupo-revisar-cab > .avatar { box-shadow: var(--halo), var(--cr-aro); }
+/* (632) cuantas cosas tiene, en cifra del mismo ancho */
+.app.coach .grupo-revisar-n { font-variant-numeric: tabular-nums; }
+/* (633) 'Todo revisado', la accion que cierra al atleta, en verde como 'Revisado' */
+.app.coach .grupo-revisar-acciones .grupo-todo-revisado { color: color-mix(in srgb, var(--ok) 70%, var(--tinta)); }
+.app.coach .grupo-revisar-acciones .grupo-todo-revisado svg { color: var(--ok); }
+.app.coach .grupo-revisar-acciones .grupo-todo-revisado:hover { background: var(--ok-suave); }
+/* (634) las acciones del atleta, con su fondo al pasar (eran solo letra) */
+.app.coach .grupo-revisar-acciones .btn-texto:hover { background: var(--morado-suave); }
+/* (635) la linea de contexto (semana, bloque y por que va primero), con aire a la altura del nombre */
+.app.coach .grupo-revisar-ctx { padding-inline: var(--esp-12); }
+/* (636) un atleta plegado se apaga un punto: lo abierto manda */
+.app.coach .grupo-revisar.plegado .grupo-revisar-cab { box-shadow: var(--anillo-suave); background: var(--hoja-2); }
+
+/* ---------- Revisar: las tarjetas ---------- */
+@media (hover: hover) and (pointer: fine) {
+  /* (637) la tarjeta bajo el raton se levanta */
+  .app.coach .deslizable > .tarjeta-revisar { --cr-filo-tipo: inset 3px 0 0 var(--rt); }
+  .app.coach .deslizable > .tarjeta-revisar:hover { box-shadow: var(--sombra-flotante), var(--cr-filo-tipo); }
+}
+/* (638) el nombre de la sesion, un paso mas grande: es el titulo de la tarjeta */
+.app.coach .tarjeta-revisar > strong { font-size: var(--letra-17); letter-spacing: -.01em; }
+/* (639) la fecha de cada cosa, en cifras del mismo ancho */
+.app.coach .tarjeta-revisar .revisar-cab > .mini { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* (640) los records, en oro: un record no es un aviso mas */
+.app.coach .tarjeta-revisar .revisar-record { background: var(--oro-suave); color: var(--oro-texto); }
+.app.coach .tarjeta-revisar .revisar-record svg { color: var(--oro); }
+/* (641) lo que dice el atleta, en su bocadillo: se distingue de lo que dice la app */
+.app.coach .tarjeta-revisar .cita { padding: var(--esp-8) var(--esp-12); border-left-color: var(--rt, var(--morado)); border-radius: 0 var(--r-10) var(--r-10) 0; background: var(--hoja-2); }
+/* (642) las acciones, en el pie de la tarjeta, separadas de lo que se lee */
+.app.coach .tarjeta-revisar > .revisar-acciones { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
+/* (643) 'Revisado' es lo que cierra la tarjeta: al pasar se llena */
+.app.coach .tarjeta-revisar .revisar-hecho:hover { background: var(--ok-solido); color: var(--blanco); }
+.app.coach .tarjeta-revisar .revisar-hecho:hover svg { color: var(--blanco); }
+/* (644) 'Ver serie a serie', con su fondo al pasar */
+.app.coach .tarjeta-revisar .revisar-ver-series { border-radius: var(--r-10); padding-inline: var(--esp-8); margin-inline: calc(var(--esp-8) * -1); }
+.app.coach .tarjeta-revisar .revisar-ver-series:hover { background: var(--morado-suave); }
+/* (645) las cifras de la sesion (series, esfuerzo, minutos), del mismo ancho */
+.app.coach .tarjeta-revisar .chip.num { font-variant-numeric: tabular-nums; }
+/* (646) la tarjeta que llevas con el teclado (j y k), con el anillo de la casa y levantada */
+.app.coach .deslizable > .tarjeta-revisar:focus-visible { box-shadow: var(--anillo-acento), var(--sombra-flotante); }
+/* (647) al deslizar una tarjeta, lo que hay debajo llega con su icono mas grande */
+.app.coach .deslizable-fondo svg { width: var(--ico-26); height: var(--ico-26); }
+
+/* (653) el video: la miniatura a la izquierda y, a su derecha, lo que pregunta y su nota (la nota se apretaba bajo la foto) */
+.app.coach .revisar-video > .revisar-mini { grid-row: span 2; }
+.app.coach .revisar-video > p { grid-column: 2; margin: 0; }
+/* (654) la miniatura, con las esquinas de la casa y su sombra */
+.app.coach .revisar-mini { border-radius: var(--r-10); box-shadow: var(--sombra-tarjeta); }
+/* (655) al pasar, el boton de reproducir toma el color de la casa */
+.app.coach .revisar-mini:hover .revisar-mini-play { background: var(--morado); }
+.app.coach .revisar-mini-dur { font-variant-numeric: tabular-nums; }
+/* (656) las tareas y las recetas, con la misma cabecera que el resto: el nombre pequeno arriba, no un titulo morado */
+.app.coach .grupo-revisar .tarjeta-revisar > .separa .nombre-atleta { min-height: 24px; padding: 0; }
+.app.coach .grupo-revisar .tarjeta-revisar > .separa .nombre-atleta strong { font-size: var(--letra-13-5); font-weight: 600; color: var(--tinta-2); }
+/* (657) y con su pie de acciones, como las demas */
+.app.coach .tarjeta-revisar > .fila-envolver:last-child:not(.revisar-acciones) { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); gap: var(--esp-6); }
+.app.coach .tarjeta-revisar > .fila-envolver:last-child:not(.revisar-acciones) .btn svg { width: var(--ico-14); height: var(--ico-14); }
+/* (658) la pregunta de la tarea, con su icono en un disco */
+.app.coach .tarjeta-revisar .tarea-tipo { grid-template-columns: var(--esp-28) minmax(0, 1fr); align-items: center; }
+.app.coach .tarjeta-revisar .tarea-tipo > svg { box-sizing: border-box; width: var(--esp-28); height: var(--esp-28); padding: var(--esp-6); margin: 0; border-radius: var(--r-pildora); background: var(--morado-suave); }
+
+/* ---------- Revisar: uno a uno ---------- */
+/* (648) anterior a la izquierda, siguiente a la derecha y, en medio, por donde vas */
+.app.coach .revisar-uno-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.app.coach .revisar-uno-nav > .btn:first-child { justify-self: start; }
+.app.coach .revisar-uno-nav > .btn:last-child { justify-self: end; }
+/* (649) la cuenta, en su pastilla */
+.app.coach .cr-uno-cuenta { padding: var(--esp-4) var(--esp-12); border-radius: var(--r-pildora); background: var(--hoja-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* (650) y una barra que avanza con cada una */
+.app.coach .cr-uno-avance { display: block; height: var(--esp-4); border-radius: var(--r-pildora); background: linear-gradient(var(--oklab,) 90deg, var(--morado) calc(var(--cr-p, 0) * 100%), var(--linea) 0); }
+@media (prefers-reduced-motion: no-preference) {
+  /* (651) cada cosa entra subiendo: se nota que has pasado a la siguiente */
+  .app.coach .cr-uno-item { animation: vista-entra .26s var(--curva-casa) both; }
+  /* (652) los botones de la tarjeta responden al dedo */
+  .app.coach .revisar-acciones .btn:active { transform: scale(.96); }
+  .app.coach .grupo-revisar-cab { transition: background-color var(--mov-rapido) var(--curva-casa), box-shadow var(--mov-rapido) var(--curva-casa); }
+  .app.coach .deslizable > .tarjeta-revisar { transition: transform var(--mov-breve) var(--curva-casa), opacity var(--mov-breve), box-shadow var(--mov-rapido) var(--curva-casa); }
+}
+
+/* ---------- Revision semanal ---------- */
+/* (659) la foto de cada atleta, arriba junto a su nombre (flotaba a media altura del bloque) y un paso mas grande */
+.app.coach .revision .revision-cab { align-items: start; }
+.app.coach .revision .revision-cab > .avatar { position: relative; width: var(--esp-48); height: var(--esp-48); font-size: var(--letra-15); box-shadow: var(--halo), var(--cr-aro); overflow: visible; }
+/* (660) su nombre, como titulo de la ficha */
+.app.coach .revision .revision-quien > strong { font-size: var(--letra-17); letter-spacing: -.01em; }
+/* (661) revisado: su foto lleva el visto en verde */
+.app.coach .revision .revision-fila.hecha .revision-cab > .avatar { box-shadow: var(--halo), var(--cr-aro-ok); }
+.app.coach .revision .revision-fila.hecha .revision-cab > .avatar::after { content: ''; position: absolute; right: calc(var(--esp-4) * -1); bottom: calc(var(--esp-4) * -1); width: var(--ico-18); height: var(--ico-18); border-radius: var(--r-pildora); background: var(--ok-solido) var(--marca-blanca) center / var(--ico-12) no-repeat; box-shadow: var(--halo); }
+@media (min-width: 700px) {
+  /* (662) 'Anadir nota' y 'A medias', en la misma linea: la ficha pierde dos filas vacias */
+  .app.coach .revision .revision-fila { grid-template-columns: minmax(0, 1fr) auto; }
+  .app.coach .revision .revision-fila > * { grid-column: 1 / -1; }
+  .app.coach .revision .revision-fila > .btn-texto.mini { grid-column: 1; justify-self: start; }
+  .app.coach .revision .revision-fila > .btn-texto.mini + .rev-extra { grid-column: 2; }
+}
+/* (663) las acciones, en el pie de la ficha, separadas de lo que se lee */
+.app.coach .revision .revision-fila > .revision-acciones { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }
+@media (hover: hover) and (pointer: fine) {
+  /* (664) la ficha bajo el raton se levanta */
+  .app.coach .revision .revision-fila:hover { box-shadow: var(--sombra-flotante); }
+}
+/* (665) la ficha que llevas con el teclado (J y K), con el anillo de la casa */
+.app.coach .revision .revision-fila.rev-cursor { outline: var(--filo-fuerte) solid var(--morado); outline-offset: var(--esp-2); box-shadow: var(--sombra-flotante); }
+/* (666) las luces del progreso (peso, medidas, comida, descanso), con su halo: se leen de lejos */
+.app.coach .rev-semaforo .ok .luz { outline: var(--filo-marca) solid color-mix(in srgb, var(--ok-solido) 22%, transparent); }
+.app.coach .rev-semaforo .aviso .luz { outline: var(--filo-marca) solid color-mix(in srgb, var(--aviso-solido) 22%, transparent); }
+.app.coach .rev-semaforo .alerta .luz { outline: var(--filo-marca) solid color-mix(in srgb, var(--alerta-solido) 30%, transparent); }
+/* (667) el resumen del progreso se enciende al pasar: dice que se abre */
+.app.coach .rev-prog-cab:hover { background: var(--fila-hover); }
+.app.coach .rev-prog-cab:hover .rev-prog-abrir { color: var(--morado); }
+/* (668) los pasos de la revision: lo hecho, en verde y con peso; lo que falta, apagado */
+.app.coach .rev-pasos li.hecho { font-weight: 600; }
+/* (669) cuantos llevas, en cifras del mismo ancho y un paso mas grandes */
+.app.coach .revision-progreso > .fila-entre strong { font-size: var(--letra-17); font-variant-numeric: tabular-nums; }
+/* (670) el orden, la vista y los filtros, en una barra de mandos */
+.app.coach .rev-controles { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--esp-8) var(--esp-16); padding: var(--esp-8) var(--esp-12); background: var(--hoja); box-shadow: var(--sombra-tarjeta); border-radius: var(--r); }
+/* (671) los filtros de la semana, con su filo al pasar */
+.app.coach .rev-filtro:not([aria-pressed="true"]):hover { border-color: var(--morado); }
+/* (672) la barra de las sesiones de la semana, un punto mas gruesa y mas larga: se ve sin buscarla */
+.app.coach .revision .barra-sesiones { height: var(--esp-6); max-width: 200px; }
+/* (673) los avisos de cada atleta, con sus cifras del mismo ancho */
+.app.coach .revision-avisos .chip { font-variant-numeric: tabular-nums; }
+/* (674) los avisos que se pueden tocar (pedir el check-in, recordar) se levantan al pasar */
+.app.coach .revision-avisos button.chip:hover { box-shadow: var(--sombra-tarjeta); filter: brightness(.97); }
+/* (675) los enlaces de 'Ver su semana aqui', con su fondo al pasar */
+.app.coach .rev-abrir .btn-texto { padding-inline: var(--esp-8); margin-inline: calc(var(--esp-8) * -1) var(--esp-8); border-radius: var(--r-10); }
+.app.coach .rev-abrir .btn-texto:hover { background: var(--morado-suave); }
+/* (la vista en tarjetas o tabla no se recorta dentro de la barra) */
+.app.coach .rev-controles .rev-vista { flex-wrap: nowrap; overflow: visible; -webkit-mask-image: none; mask-image: none; min-width: max-content; }
+/* (678) la tabla de la semana: sus filas, alineadas (el nombre iba en una caja aparte y descuadraba las rayas) */
+.app.coach .rev-tabla-todos tbody th { display: table-cell; white-space: nowrap; }
+.app.coach .rev-tabla-todos tbody th > .chip { margin-left: var(--esp-8); }
+/* (679) con su cabecera en una banda */
+.app.coach .rev-tabla-todos thead th { background: var(--hoja-2); white-space: nowrap; }
+.app.coach .rev-tabla-todos thead th:first-child { border-top-left-radius: var(--r); }
+.app.coach .rev-tabla-todos thead th:last-child { border-top-right-radius: var(--r); }
+/* (y la ultima fila, con las esquinas de la tarjeta) */
+.app.coach .rev-tabla-todos tbody tr:last-child > :first-child { border-bottom-left-radius: var(--r); }
+.app.coach .rev-tabla-todos tbody tr:last-child > :last-child { border-bottom-right-radius: var(--r); }
+/* (680) sus filas se encienden al pasar */
+.app.coach .rev-tabla-todos tbody tr:not(.hecha):hover { background: var(--fila-hover); }
+/* (681) aire a los lados, como la tabla de Atletas */
+.app.coach .rev-tabla-todos th:first-child, .app.coach .rev-tabla-todos td:first-child { padding-left: var(--esp-16); }
+.app.coach .rev-tabla-todos th:last-child, .app.coach .rev-tabla-todos td:last-child { padding-right: var(--esp-16); }
+/* (682) sus cifras, del mismo ancho */
+.app.coach .rev-tabla-todos td { font-variant-numeric: tabular-nums; }
+/* (683) lo enviado y lo publicado, en verde; lo que falta, en ambar; lo grave, en rojo: la tabla se lee por colores */
+.app.coach .cr-est { display: inline-flex; align-items: center; gap: var(--esp-6); font-weight: 600; }
+.app.coach .cr-est::before { content: ''; width: var(--esp-8); height: var(--esp-8); border-radius: var(--r-pildora); background: var(--linea); flex: none; }
+.app.coach .cr-est[data-e="ok"] { color: color-mix(in srgb, var(--ok) 70%, var(--tinta)); }
+.app.coach .cr-est[data-e="ok"]::before { background: var(--ok-solido); }
+.app.coach .cr-est[data-e="falta"]::before { background: var(--aviso-solido); }
+.app.coach .cr-est[data-e="mal"] { color: var(--alerta); }
+.app.coach .cr-est[data-e="mal"]::before { background: var(--alerta-solido); }
+/* (684) y lo que no hay, apagado */
+.app.coach .cr-est[data-e="nada"] { color: var(--tinta-3); font-weight: 400; }
+.app.coach .cr-est[data-e="nada"]::before { content: none; }
+/* (685) la casilla de 'Revisado' de la tabla, redonda y verde como la de las tarjetas */
+.app.coach .rev-tabla-todos td > input[type="checkbox"] { border-radius: var(--r-pildora); }
+.app.coach .rev-tabla-todos td > input[type="checkbox"]:checked { background: var(--ok) var(--marca-blanca) center / var(--ico-14) no-repeat; border-color: var(--ok); }
+@media (max-width: 699px) {
+  /* (en el movil, la foto un paso mas pequena: el texto necesita el ancho) */
+  .app.coach .revision .revision-cab > .avatar { width: var(--esp-40); height: var(--esp-40); font-size: var(--letra-13); }
+}
+@media (max-width: 899px) {
+  /* (676) en el movil, la barra de mandos en una columna y los filtros en una fila que se desliza */
+  .app.coach .rev-controles { grid-template-columns: minmax(0, 1fr); }
+  .app.coach .rev-filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .app.coach .rev-filtros::-webkit-scrollbar { display: none; }
+  .app.coach .rev-filtros > * { flex: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* (677) al dar a alguien por revisado, el visto de su foto llega con un salto */
+  .app.coach .revision .revision-fila.hecha .revision-cab > .avatar::after { animation: check-pop .45s var(--curva-rebote) both; }
+  .app.coach .revision .revision-fila { transition: box-shadow var(--mov-rapido) var(--curva-casa); }
+  .app.coach .revision-acciones .btn:active { transform: scale(.96); }
+}
+
+/* ---------- La ficha del atleta ---------- */
+/* (686) pasar al atleta anterior o al siguiente, en una pastilla con su cuenta: se ve que es un solo mando */
+.app.coach .vecinos-ficha { padding: var(--esp-2); border-radius: var(--r-pildora); background: var(--hoja); box-shadow: var(--anillo-suave); }
+.app.coach .vecinos-ficha > .num { font-weight: 700; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.app.coach .vecinos-ficha .btn-icono { border-radius: var(--r-pildora); }
+.app.coach .vecinos-ficha .btn-icono:not(:disabled):hover { background: var(--morado-suave); color: var(--morado); }
+/* (687) las cifras de la cabecera (cumplido, peso, ultimo entreno), del mismo ancho */
+.app.coach .ficha-chips .chip { font-variant-numeric: tabular-nums; }
+/* (688) las pestanas de la ficha: al pasar, su fondo; se nota cual vas a abrir */
+.app.coach .pestanas-atleta button[role="tab"]:not([aria-selected="true"]):hover { background: var(--acento-a8); color: var(--tinta); border-radius: var(--r-10) var(--r-10) 0 0; }
+/* (689) y la elegida, con su icono en el color de la casa */
+.app.coach .pestanas-atleta button[role="tab"][aria-selected="true"] svg { color: var(--morado); }
+/* (690) el indice de todas las secciones, con su fondo al pasar */
+.app.coach .ficha-todas:hover, .app.coach .ficha-todas[aria-expanded="true"] { background: var(--morado-suave); }
+
+/* ---------- La ficha: Actividad ---------- */
+@media (hover: hover) and (pointer: fine) {
+  /* (691) el ojo de 'visto' de cada cosa espera apagado y se enciende al llegar a su fila */
+  .app.coach .actividad-fila .act-visto-btn[aria-pressed="false"] { color: var(--tinta-3); }
+  .app.coach .actividad-fila:is(:hover, :focus-within) .act-visto-btn[aria-pressed="false"] { color: var(--tinta-2); }
+  .app.coach .actividad-fila .act-visto-btn:hover { background: var(--morado-suave); color: var(--morado); }
+  /* (692) y la flecha de la fila se adelanta: dice que se abre */
+  .app.coach .actividad-item:hover > svg:last-child { color: var(--morado); transform: translateX(2px); }
+}
+/* (693) lo que ya has visto lleva su ojo en el color de la casa */
+.app.coach .actividad-fila .act-visto-btn[aria-pressed="true"] { color: var(--morado); }
+/* (694) la hora de cada cosa, en cifras del mismo ancho */
+.app.coach .actividad-hora { font-variant-numeric: tabular-nums; }
+/* (695) las cifras de la cabecera de Actividad (ultimo entreno, racha...), del mismo ancho */
+.app.coach .act-cifras { font-variant-numeric: tabular-nums; }
+/* (696) el resumen de la semana se enciende al pasar: se despliega */
+.app.coach .actividad-semana:hover { background: var(--acento-a16); }
+/* (697) 'Para mirar', con el filo ambar de lo pendiente a todo lo alto y sus esquinas */
+.app.coach .actividad-mirar { border-left: var(--filo-marca) solid var(--aviso); }
+/* (698) la miniatura de un video o una foto en la lista, con las esquinas de la casa y su filo */
+.app.coach .actividad-fila .registro-video { border-radius: var(--r-10); overflow: hidden; box-shadow: var(--anillo-suave); }
+.app.coach .actividad-fila .registro-video:hover { box-shadow: var(--anillo-acento); }
+
+/* ---------- La ficha: Registro ---------- */
+/* (699) las cifras de la semana (sesiones, series, toneladas), del mismo ancho */
+.app.coach .pestana-panel .num { font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  /* (700) cada sesion del registro se levanta al pasar */
+  .app.coach .pestana-panel .registro-dia:hover { box-shadow: var(--sombra-flotante); }
+}
+
+/* ---------- La ficha: Seguimiento ---------- */
+@media (min-width: 900px) {
+  /* (701) en el ordenador, el dibujo de 'Desde su iPhone' en una franja: sus datos quedan a la vista sin bajar */
+  .app.coach .salud-movil .franja-pegada.franja-integraciones { aspect-ratio: auto; height: 8.5rem; object-position: 50% 46%; }
+}
+/* (702) los titulos de Suplementos y Protocolos, del tamano de los demas apartados (eran un paso mas grandes) */
+.app.coach .pestana-panel :is(.suplementos-coach, .protocolos-coach) > .separa > h2 { margin: 0; font-size: var(--tipo-titular); line-height: var(--tipo-titular-lh); font-weight: 700; font-stretch: 112%; letter-spacing: var(--tipo-titular-tr); padding-left: var(--esp-2); }
+/* (703) cada apartado, con aire por encima de su titulo: no se pega a la tarjeta de arriba */
+.app.coach .seg-apartado .seccion + .seccion { margin-top: var(--esp-16); }
+/* (704) las tarjetas de Salud (sueno, pasos, pulso, variabilidad), con sus cifras del mismo ancho */
+.app.coach .sld-tarjeta { font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  /* (705) y se encienden al pasar */
+  .app.coach .sld-tarjeta:hover { box-shadow: var(--anillo-acento-fino); }
+}
+/* (706) el indice de Seguimiento: el apartado que tocas responde */
+.app.coach .indice-seg-tira > button:not([aria-current]):not([aria-pressed="true"]):hover { background: var(--fila-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .app.coach .actividad-item > svg:last-child { transition: transform var(--mov-rapido) var(--curva-casa), color var(--mov-rapido) var(--curva-casa); }
+  .app.coach .vecinos-ficha .btn-icono:not(:disabled):active { transform: scale(.9); }
+  .app.coach .pestana-panel .registro-dia { transition: box-shadow var(--mov-rapido) var(--curva-casa); }
+}
+
+/* ---------- Revisar: serie a serie, dos columnas y elegir varias ---------- */
+/* (713) en la tabla de series manda lo que hizo: lo pautado y la vez anterior, en gris y sin negrita */
+.app.coach .tarjeta-revisar .rev-tabla td.num { font-weight: 600; font-variant-numeric: tabular-nums; }
+.app.coach .tarjeta-revisar .rev-tabla td:nth-child(2),
+.app.coach .tarjeta-revisar .rev-tabla td:nth-child(4):not(.revisar-proxima) { font-weight: 400; color: var(--tinta-2); }
+/* (714) menos y mas 2,5 kg, juntos en un solo mando: cada fila ocupa la mitad */
+.app.coach .tarjeta-revisar .revisar-proxima > .fila-envolver { flex-wrap: nowrap; gap: 0; }
+.app.coach .tarjeta-revisar .revisar-proxima .btn { min-width: 46px; padding-inline: var(--esp-6); font-variant-numeric: tabular-nums; }
+.app.coach .tarjeta-revisar .revisar-proxima .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.app.coach .tarjeta-revisar .revisar-proxima .btn:last-child { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: calc(var(--filo-fino) * -1); }
+/* (715) su cabecera, en una banda con las esquinas de la casa */
+.app.coach .tarjeta-revisar .rev-tabla thead th { background: var(--hoja-2); font-size: var(--letra-12); vertical-align: bottom; }
+.app.coach .tarjeta-revisar .rev-tabla thead th:first-child { border-radius: var(--r-10) 0 0 var(--r-10); }
+.app.coach .tarjeta-revisar .rev-tabla thead th:last-child { border-radius: 0 var(--r-10) var(--r-10) 0; }
+/* (716) y cada ejercicio se enciende al pasar */
+.app.coach .tarjeta-revisar .rev-tabla tbody tr:hover { background: var(--fila-hover); }
+/* (717) en dos columnas, lo que tienes abierto lleva el filo de la casa */
+.app.coach .revisar-fila.activa { position: relative; }
+.app.coach .revisar-fila.activa::before { content: ''; position: absolute; left: 0; top: var(--esp-8); bottom: var(--esp-8); width: var(--filo-marca); border-radius: var(--r-pildora); background: var(--morado); }
+/* (718) y su nombre, en el color de la casa */
+.app.coach .revisar-fila.activa .revisar-fila-nombre { color: var(--morado); }
+/* (719) la lista de la izquierda, con la sombra de las tarjetas (era una caja con raya) */
+.app.coach .revisar-col-lista { border-color: transparent; box-shadow: var(--sombra-tarjeta); }
+/* (720) al elegir varias, la barra de abajo flota con su sombra y su cifra del mismo ancho */
+.app.coach .revisar-barra-elegir { box-shadow: var(--sombra-flotante); }
+.app.coach .revisar-barra-elegir .num { font-variant-numeric: tabular-nums; }
+/* (721) la tarjeta elegida, con el anillo de la casa pegado a su borde y un tinte */
+.app.coach .revisar-item.elegida .tarjeta-revisar { outline-offset: 0; background: var(--fila-elegida); }
+/* (722) los atajos del pie, con sus teclas a la altura de la letra */
+.app.coach .atajos kbd { vertical-align: baseline; }
+/* (723) los enlaces del pie de Revisar, con su fondo al pasar */
+.app.coach .revisar-pie .btn-texto { border-radius: var(--r-10); padding-inline: var(--esp-8); }
+.app.coach .revisar-pie .btn-texto:hover { background: var(--morado-suave); }
+
+/* ---------- A quien escribir ---------- */
+/* (724) lo ultimo que te escribio, con las comillas de la casa en su esquina */
+.app.coach .radar .rad-cita { position: relative; padding-right: var(--esp-32); }
+.app.coach .radar .rad-cita::after { content: '\201D'; position: absolute; right: var(--esp-10); top: calc(var(--esp-4) * -1); font-size: var(--letra-24); font-weight: 800; line-height: 1.6; color: var(--acento-a45); pointer-events: none; }
+/* (725) los dias de contacto de la semana, un paso mas grandes: es la cifra de esta pantalla */
+.app.coach .radar .mini-grafica.pips i { width: var(--esp-20); height: var(--esp-12); }
+/* (726) las cuatro ultimas semanas, en cifras del mismo ancho */
+.app.coach .radar .revision-quien > .mini { font-variant-numeric: tabular-nums; }
+/* (727) 'Escribirle' responde al dedo como los demas botones de la ficha */
+.app.coach .radar .revision-acciones .btn-primario:active { transform: scale(.96); }
+
+/* ---------- La ficha: Registro, serie a serie ---------- */
+/* (728) menos y mas 2,5 kg para su proxima sesion, juntos en un solo mando */
+.app.coach .registro-proxima .btn { font-variant-numeric: tabular-nums; }
+.app.coach .registro-proxima .btn + .btn { margin-left: calc(var(--esp-6) * -1 - var(--filo-fino)); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.app.coach .registro-proxima .btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+/* (729) cada ejercicio del registro se enciende al pasar: sabes en cual estas */
+.app.coach .registro-ejs > li:hover { background: var(--fila-hover); }
+/* (730) las series hechas, en cifras del mismo ancho */
+.app.coach .registro-serie { font-variant-numeric: tabular-nums; }
+/* (731) la miniatura del video de un ejercicio, con su filo; al pasar, el de la casa */
+.app.coach .registro-ej-cab .registro-video { border-radius: var(--r-10); overflow: hidden; box-shadow: var(--anillo-suave); }
+.app.coach .registro-ej-cab .registro-video:hover { box-shadow: var(--anillo-acento); }
+/* (732) 'Su historial' y las acciones de cada ejercicio, con su fondo al pasar */
+.app.coach .registro-ej-acciones .btn-texto { border-radius: var(--r-10); padding-inline: var(--esp-8); margin-left: calc(var(--esp-8) * -1); }
+.app.coach .registro-ej-acciones .btn-texto:hover { background: var(--morado-suave); }
+/* (733) las cifras de la semana del registro (sesiones, series, toneladas), un paso mas grandes */
+.app.coach .registro-semana-cifras strong, .app.coach .registro-semana-cifras b { font-size: var(--letra-17); letter-spacing: -.01em; }

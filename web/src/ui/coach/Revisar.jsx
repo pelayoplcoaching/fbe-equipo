@@ -4,6 +4,7 @@ import { ChipLlegada } from './ChipLlegada.jsx';
 import { CabeceraGrande, Siluetas, Reserva, useApp, useCarga, Icono, ErrorCaja, cuando, Avatar, Hoja, usePreferencia, Vacio } from '../comunes.jsx';
 import { agruparPorAtleta, textoTipos, esDeslizar, duracionCorta } from '../../logica/diseno.js';
 import { vibrar } from '../hapticos.js';
+import { sonarFBE } from '../sonido.js';
 import { salirSuave } from '../transiciones.js';
 import { cardioHechoValido, textoCardioHecho, NOMBRE_MODALIDAD } from '../../logica/cardio.js';
 import { BandaDemo } from '../App.jsx';
@@ -131,6 +132,14 @@ export function Revisar({ bandeja, abrirAtleta }) {
   const { api, aviso } = useApp();
   const [filtro, setFiltro] = useState('todo');
   const [plegados, setPlegados] = useState(() => new Set());
+  // (tu lado 708) la bandeja se queda a cero: lo celebra la mano y, con los sonidos puestos, el oído
+  const totalAntes = useRef(null);
+  useEffect(() => {
+    const t = bandeja.datos?.total;
+    if (typeof t !== 'number') return;
+    if (totalAntes.current > 0 && t === 0) { vibrar('celebrar'); sonarFBE('logro'); }
+    totalAntes.current = t;
+  }, [bandeja.datos?.total]);
   const [seguidos, setSeguidos] = useState(false);
   // (v0.61) las sesiones que el coach ha pedido ver uno a uno (sus vídeos, cada uno en su tarjeta de siempre)
   const [separadas, setSeparadas] = useState(() => new Set());
@@ -154,7 +163,8 @@ export function Revisar({ bandeja, abrirAtleta }) {
   const [motivo, setMotivo] = useState(null);
   const tanda = useRef({ revisadas: 0, contestadas: 0, desde: null });
   const [, setTandaV] = useState(0);
-  const anotar = (k, n = 1) => { const t = tanda.current; if (!t.desde) t.desde = Date.now(); t[k] += n; setTandaV((v) => v + 1); };
+  // (tu lado 707) cada cosa revisada se nota en la mano (y, con los sonidos de la interfaz, se oye)
+  const anotar = (k, n = 1) => { if (k === 'revisadas') vibrar('hecho'); const t = tanda.current; if (!t.desde) t.desde = Date.now(); t[k] += n; setTandaV((v) => v + 1); };
   const [verResumen, setVerResumen] = useState(false);
   const [ceros, setCeros] = usePreferencia('fbe-revisar-ceros', []);
   const pf = usePreferenciasFrases();

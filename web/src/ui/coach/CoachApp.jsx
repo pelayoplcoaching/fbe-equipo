@@ -3,6 +3,7 @@ import { useWidgetsDe, usePiezaWidget, esApp } from '../nativo.js';
 import { CabeceraGrande, useApp, useCarga, Icono, Marca, Insignia, usePildora, marcaFresca, sigueFresca, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { hitoArranque } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
+import { vibrar } from '../hapticos.js';
 import { usePosicion, subirArriba } from '../posiciones.js';
 import { useAtras, ponerRuta } from '../atras.js';
 import { Panel } from './Panel.jsx';
@@ -214,6 +215,15 @@ export function CoachApp() {
   useAtras(!ficha && tab !== 'atletas', () => elegirPestana('atletas'), 0);
   useAtras(!!ficha, cerrarFicha, 1);
   useMarcaPagina('hay-tabs');
+  // (tu lado 712) lo que más tocas en tus paneles responde en la mano: los contadores, los filtros, la cabecera de cada
+  // atleta en Revisar, las cifras del día y, al programar, las semanas y plegar una sesión. Va aquí y no en ui/pulido.js:
+  // esas clases son solo del coach, y nombrarlas en el código común llevaría sus estilos al móvil de los atletas.
+  useEffect(() => {
+    const TOQUE = '.contador-panel, .grupo-revisar-cab, .rev-filtro, .equipo-hoy > button, .semanas-tabs button, .plegar-sesion';
+    const al = (e) => { const el = e.target?.closest?.(TOQUE); if (el && !el.disabled) vibrar('toque'); };
+    document.addEventListener('pointerdown', al, { passive: true, capture: true });
+    return () => document.removeEventListener('pointerdown', al, { capture: true });
+  }, []);
 
   return (
     <>

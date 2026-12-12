@@ -2,6 +2,7 @@
 // columnas, tus frases por tipo y tu «Visto», tus tiempos, las teclas, la nota para la revisión semanal, las fotos de
 // progreso lado a lado, lo último que os habéis dicho y el menú «Más» de cada tarjeta.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { vibrar } from '../hapticos.js';
 import { useApp, useCarga, Icono, Hoja, useUnaVez, usePreferencia, cuando, Avatar } from '../comunes.jsx';
 import {
   mapaDesdeLocal, apartadaHoy, sumarDiasRevisar, OPCIONES_APARTAR, TIPOS_FRASES, conFraseTipo, sinFraseTipo, textoVisto, EMOJIS_REVISAR, ATAJOS_REVISAR,
@@ -240,7 +241,8 @@ export function UnoAUno({ items, render, alCerrar }) {
   if (k < 0) k = Math.min(i, items.length - 1);
   const x = items[k];
   claveRef.current = x?.clave || null;
-  const ir = (n) => { const j = Math.max(0, Math.min(items.length - 1, n)); setI(j); claveRef.current = items[j]?.clave || null; };
+  // (tu lado 709) pasar a la siguiente se nota en la mano
+  const ir = (n) => { const j = Math.max(0, Math.min(items.length - 1, n)); if (j !== k) vibrar('elegir'); setI(j); claveRef.current = items[j]?.clave || null; };
   const caja = useRef(null);
   useEffect(() => { if (i !== k) setI(k); }, [k]);
   const tecla = (e) => {
@@ -261,10 +263,12 @@ export function UnoAUno({ items, render, alCerrar }) {
           <>
             <div class="fila-entre revisar-uno-nav">
               <button type="button" class="btn btn-peq" disabled={k <= 0} onClick={() => ir(k - 1)}><Icono n="atras" /> Anterior</button>
-              <span class="peq num" aria-live="polite">{k + 1} de {items.length}</span>
+              <span class="peq num cr-uno-cuenta" aria-live="polite">{k + 1} de {items.length}</span>
               <button type="button" class="btn btn-peq" disabled={k >= items.length - 1} onClick={() => ir(k + 1)}>Siguiente <Icono n="derecha" /></button>
             </div>
-            <div key={x.clave}>{render(x)}</div>
+            {/* (tu lado 640) por donde vas, en una barra que avanza */}
+            <i class="cr-uno-avance" aria-hidden="true" style={`--cr-p:${(k + 1) / items.length}`} />
+            <div key={x.clave} class="cr-uno-item">{render(x)}</div>
           </>
         )}
       </div>

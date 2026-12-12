@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CabCoach } from './CabCoach.jsx';
+import { vibrar } from '../hapticos.js';
 import { useApp, useCarga, Siluetas, Vacio, Avatar, Icono, CabeceraGrande, ErrorCaja } from '../comunes.jsx';
 import { fechaMadrid, desdeISO } from '../../logica/fechas.js';
 import { usePiezaWidget } from '../nativo.js';
@@ -350,7 +351,8 @@ function FilaRadar(p) {
   const chips = f.motivos.filter((m) => !['saludo', 'responder', 'enfriando'].includes(m.id) && m.grupo !== 'pendiente').slice(0, 3);
   const nPend = f.pendientes.filter((m) => m.grupo === 'pendiente' && m.id !== 'responder').length;
   const idPanel = `radar-${f.atleta_id}`;
-  const canal = (k) => { setVerCanal(false); alHablado(true, k); };
+  // (tu lado 711) «Ya hablamos», en la mano
+  const canal = (k) => { setVerCanal(false); vibrar('hecho'); alHablado(true, k); };
   return (
     <li class={`panel revision-fila ${f.grupo === 'al_dia' ? 'hecha' : ''} ${cursor ? 'rev-cursor' : ''}`} data-radar-fila={f.atleta_id}>
       <div class="revision-cab">
