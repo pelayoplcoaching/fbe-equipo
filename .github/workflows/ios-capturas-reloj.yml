@@ -1,5 +1,5 @@
 # FBE Equipo, app del Apple Watch: las capturas que pide App Store Connect para una versión con el reloj. Compila la app del
-# reloj para el simulador (prueba, sin firmar), la abre con datos de ejemplo (-capturas hoy | descanso | serie, solo en las
+# reloj para el simulador (prueba, sin firmar), la abre con datos de ejemplo (-capturas hoy | descanso | serie; hecha y vacio solo para repasar el diseño, solo en las
 # compilaciones de prueba: RelojConexion.swift) en un Apple Watch de 46 mm y en un Ultra (los tamaños del App Store) y deja
 # las PNG como artefacto «capturas-reloj» y en la rama capturas-widgets (carpeta <rama>-reloj). Se lanza a mano o al subir
 # cambios del reloj a una rama app-ios-*.
@@ -83,7 +83,7 @@ jobs:
             xcrun simctl install "$udid" "$app"
             corto="$(echo "$nombre" | tr -cd '[:alnum:]')"
             n=1
-            for escena in hoy descanso serie; do
+            for escena in hoy descanso serie hecha vacio; do
               xcrun simctl launch --terminate-running-process "$udid" com.fuerzabasadaenevidencia.equipo.watchkitapp -capturas "$escena" > /dev/null
               sleep 8
               xcrun simctl io "$udid" screenshot "$out/reloj-${corto}-${n}-${escena}.png" > /dev/null

@@ -35,7 +35,7 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
 
     #if DEBUG
     /// Las capturas del Apple Watch para el App Store (.github/workflows/ios-capturas-reloj.yml): «hoy», «descanso» o
-    /// «serie». Datos de ejemplo, como los de la demo de la web.
+    /// «serie» (y, para repasar el diseño, «hecha» y «vacio»). Datos de ejemplo, como los de la demo de la web.
     private func cargarDemo(_ escena: String) {
         demo = true
         alcanzable = true
@@ -46,11 +46,16 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         let ahora = Date().timeIntervalSince1970
         switch escena {
         case "descanso":
-            vivo = SesionVivaReloj(["modo": "descanso", "sesion": "Pierna A", "ejercicio": "Sentadilla", "serie": "Serie 4 de 4 · 100 kg × 6", "hechas": 7, "total": 19, "fin": ahora + 95, "desde": ahora - 1500])
+            vivo = SesionVivaReloj(["modo": "descanso", "sesion": "Pierna A", "ejercicio": "Sentadilla", "serie": "Serie 4 de 4 · 100 kg × 6", "hechas": 7, "total": 19, "fin": ahora + 95, "ini": ahora - 55, "desde": ahora - 1500])
             EntrenoReloj.shared.demo(bpm: 118)
         case "serie":
             vivo = SesionVivaReloj(["modo": "serie", "sesion": "Pierna A", "ejercicio": "Prensa", "serie": "Serie 2 de 3 · 160 kg × 10", "hechas": 11, "total": 19, "desde": ahora - 2400])
             EntrenoReloj.shared.demo(bpm: 134)
+        case "hecha":
+            // (capturas de repaso, no van al App Store) la sesión ya hecha, con la racha
+            datos = (try? JSONDecoder().decode(DatosWidgets.self, from: Data(json.replacingOccurrences(of: "\"estado\":\"entreno\"", with: "\"estado\":\"hecha\"").replacingOccurrences(of: "\"hechas\":2,\"total\":4}", with: "\"hechas\":3,\"total\":4,\"racha\":7}").replacingOccurrences(of: "{\"l\":\"V\",\"e\":\"hoy\"}", with: "{\"l\":\"V\",\"e\":\"hecho\"}").utf8)))
+        case "vacio":
+            datos = nil
         default:
             break
         }
@@ -127,6 +132,8 @@ struct SesionVivaReloj: Equatable {
     var hechas: Int?
     var total: Int?
     var fin: Date?
+    /// El principio del descanso (para el aro)
+    var ini: Date?
     var desde: Date?
 
     init?(_ d: [String: Any]) {
@@ -139,6 +146,7 @@ struct SesionVivaReloj: Equatable {
         hechas = d["hechas"] as? Int
         total = d["total"] as? Int
         fin = (d["fin"] as? Double).map { Date(timeIntervalSince1970: $0) }
+        ini = (d["ini"] as? Double).map { Date(timeIntervalSince1970: $0) }
         desde = (d["desde"] as? Double).map { Date(timeIntervalSince1970: $0) }
     }
 }

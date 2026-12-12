@@ -144,7 +144,11 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     /// (Apple Watch) Lo de la sesión en vivo para el reloj (RelojPuente): textos cortos y fechas en segundos
     private func vivoReloj(_ call: CAPPluginCall, modo: String, fin: Date?) -> [String: Any] {
         var v: [String: Any] = ["modo": modo]
-        if let fin { v["fin"] = fin.timeIntervalSince1970 }
+        if let fin {
+            v["fin"] = fin.timeIntervalSince1970
+            // (belleza, 12/12) el principio del descanso, para el aro que se vacía en el reloj (como en la pantalla bloqueada)
+            v["ini"] = min(fecha(call, "inicio") ?? Date(), fin).timeIntervalSince1970
+        }
         for k in ["sesion", "ejercicio", "serie", "ahora"] { if let x = call.getString(k), !x.isEmpty { v[k] = String(x.prefix(60)) } }
         for k in ["hechas", "total"] { if let n = call.getInt(k) { v[k] = n } }
         return v
