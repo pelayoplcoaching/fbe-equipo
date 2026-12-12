@@ -59,12 +59,13 @@ await enganchar();
 paso(`página: ${page.url()}`);
 
 const nativo = await page.evaluate(() => ({
+  motorWeb: (navigator.userAgent.match(/Chrome\/([0-9.]+)/) || [])[1] || navigator.userAgent.slice(0, 80),
   plataforma: window.Capacitor?.getPlatform?.(),
   nativa: window.Capacitor?.isNativePlatform?.(),
   plugins: Object.keys(window.Capacitor?.Plugins || {}).sort(),
 }));
 informe.nativo = nativo;
-paso(`plataforma ${nativo.plataforma}, plugins: ${nativo.plugins.join(', ')}`);
+paso(`plataforma ${nativo.plataforma}, motor web ${nativo.motorWeb}, plugins: ${nativo.plugins.join(', ')}`);
 if (nativo.plataforma !== 'android' || !nativo.nativa) fallo('no sabe que es la app de Android');
 
 const cerrar = async () => {
@@ -96,7 +97,8 @@ const tab = async (t) => {
 };
 const vivo = async () => !!(await device.shell(`pidof ${PKG}`)).toString().trim();
 const entrar = async (quien) => {
-  await page.evaluate(() => { location.href = 'https://localhost/?demo'; }).catch(() => {});
+  // (como las pruebas de la web: se olvida quién estaba en la demo para poder elegir otro)
+  await page.evaluate(() => { localStorage.removeItem('fbe-demo-v2-sesion'); location.href = 'https://localhost/?demo'; }).catch(() => {});
   await espera(5000);
   paso(`tras ir a la demo, la app ${(await vivo()) ? 'sigue abierta' : 'SE HA CERRADO'}`);
   await enganchar();

@@ -9,7 +9,7 @@
 //     manifiesto publicado con la web; si es otra versión y vale para esta app (nativoMin), baja solo los archivos que han
 //     cambiado y la usa la vez siguiente que se abra. Si una web nueva no arrancara, el plugin vuelve sola a la anterior
 //     (por eso aquí se avisa de que la app ha arrancado bien: notifyAppReady). logica/version-nativa.js lo explica.
-import { pluginNativo } from './nativo.js';
+import { pluginNativo, esAppAndroid } from './nativo.js';
 import { NATIVO, WEB_APP, MANIFIESTO_APP, versionMayor } from '../logica/version-nativa.js';
 
 // La versión de esta web (package.json, al compilar)
@@ -79,12 +79,27 @@ export function estiloBarra(color) {
 const colorActual = () => [...document.querySelectorAll('meta[name="theme-color"]')]
   .find((m) => !m.media || window.matchMedia?.(m.media).matches)?.getAttribute('content');
 
+// (Android, rama app-android) Con un motor web de Android anterior al 140 (móviles sin actualizar), la app no llega debajo
+// de la barra de arriba: Capacitor la deja encima de la noche de la app (#1E1548), así que las letras de la barra van
+// siempre claras. Con uno más nuevo, la app llega hasta arriba como en el iPhone y la barra sigue el color de la pantalla.
+export function bajoLaBarra() {
+  try {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top)';
+    document.body.appendChild(d);
+    const arriba = parseFloat(getComputedStyle(d).paddingTop) || 0;
+    d.remove();
+    return arriba > 0;
+  } catch { return true; }
+}
+export const estiloBarraApp = (color, { android = esAppAndroid(), debajo = true } = {}) => (android && !debajo ? 'DARK' : estiloBarra(color));
+
 function instalarBarra() {
   const B = pluginNativo('StatusBar');
   if (!B) return;
   let ultimo = null;
   const poner = () => {
-    const est = estiloBarra(colorActual());
+    const est = estiloBarraApp(colorActual(), { debajo: !esAppAndroid() || bajoLaBarra() });
     if (!est || est === ultimo) return;
     ultimo = est;
     Promise.resolve(B.setStyle({ style: est })).catch(() => {});
