@@ -217,7 +217,10 @@ console.log('\nAtletas a tu gusto (v0.198): contra la demo (como la 085)');
   const propias = new Set(['web/src/ui/coach/Panel.jsx', 'web/src/ui/coach/PanelLista.jsx']);
   const deLaLista = new Set(['atletas-tabla', 'tarjeta-atleta', 'vecinos-ficha']);   // la de la ficha, solo para el anterior/siguiente
   const quitar = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
-  const otrasCss = readdirSync(dir).filter((f) => f.endsWith('.css') && f !== 'atletas-lista.css').map((f) => quitar(readFileSync(new URL(f, dir), 'utf8'))).join('\n');
+  // (v0.320.4) coach-revisar.css y coach-programar.css visten encima lo que ya hay, siempre dentro de .app.coach (lo vigila
+  // test/tu-lado.test.mjs): que nombren una clase de la lista no quiere decir que esa clase salga en otra pantalla.
+  const ENCIMA = new Set(['atletas-lista.css', 'coach-revisar.css', 'coach-programar.css']);
+  const otrasCss = readdirSync(dir).filter((f) => f.endsWith('.css') && !ENCIMA.has(f)).map((f) => quitar(readFileSync(new URL(f, dir), 'utf8'))).join('\n');
   const jsx = [];
   const andar = (d, rel) => { for (const e of readdirSync(d, { withFileTypes: true })) { const r2 = `${rel}/${e.name}`; if (e.isDirectory()) andar(new URL(`${e.name}/`, d), r2); else if (/\.jsx?$/.test(e.name) && !propias.has(r2)) jsx.push(readFileSync(new URL(e.name, d), 'utf8')); } };
   andar(new URL('ui/', dir), 'web/src/ui');
