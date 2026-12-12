@@ -56,6 +56,8 @@ console.log('La política 2026-12.55 (aprobada el 12/12/2026) y «Traer de Salud
   check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.55' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.54', '2026-12.55').length === 1,
     'su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.54)');
   check(CARDIO_DE_SALUD === true, '«Traer de Salud», encendido con la política que lo explica');
+  check(leer('nativa/ios/App/App/Info.plist').includes('<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo, y los entrenos de cardio de otras apps cuando tocas «Traer de Salud».</string>'),
+    'el permiso de Salud del iPhone nombra los entrenos que lee «Traer de Salud» (texto aprobado el 12/12/2026, 08:57)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

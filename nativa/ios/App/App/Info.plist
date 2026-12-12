@@ -46,7 +46,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Para grabar tus series y hacer fotos de tus comidas y de tu progreso.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo.</string>
+	<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo, y los entrenos de cardio de otras apps cuando tocas «Traer de Salud».</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento, tu peso y los minutos de atención plena de tus protocolos de respiración y meditación.</string>
 	<key>NSSupportsLiveActivities</key>
