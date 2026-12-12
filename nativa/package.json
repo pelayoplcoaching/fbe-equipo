@@ -1,12 +1,14 @@
 {
   "name": "fbe-equipo-nativa",
   "private": true,
-  "description": "FBE Equipo como app de iPhone (Capacitor): la misma web de dist/ dentro de una carcasa nativa. Ver LEEME.md.",
+  "description": "FBE Equipo como app de iPhone y de Android (Capacitor): la misma web de dist/ dentro de una carcasa nativa. Ver LEEME.md.",
   "scripts": {
-    "sync": "cap sync ios"
+    "sync": "cap sync ios",
+    "sync:android": "cap sync android"
   },
   "dependencies": {
     "@capacitor-community/native-audio": "8.0.0",
+    "@capacitor/android": "8.6.3",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.3",
     "@capacitor/filesystem": "8.1.6",

@@ -22,6 +22,16 @@ console.log('Dentro de la app');
   globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { Haptics: H } };
   const { esApp, pluginNativo } = await import('../web/src/ui/nativo.js');
   check(esApp() && pluginNativo('Haptics') === H && pluginNativo('Nada') === null, 'sabe que va dentro y llega a sus plugins');
+  // (Android) sin getPlatform (carcasas de antes) o con 'ios', todo igual; con 'android', sin los plugins del iPhone
+  const { plataformaApp, esAppAndroid } = await import('../web/src/ui/nativo.js');
+  check(plataformaApp() === null && !esAppAndroid() && pluginNativo('Haptics') === H, 'una carcasa sin getPlatform sigue siendo la del iPhone');
+  globalThis.Capacitor.getPlatform = () => 'ios';
+  globalThis.Capacitor.Plugins.FbeApp = {}; globalThis.Capacitor.Plugins.PushNotifications = {}; globalThis.Capacitor.Plugins.Health = {};
+  check(plataformaApp() === 'ios' && !esAppAndroid() && pluginNativo('FbeApp') && pluginNativo('PushNotifications') && pluginNativo('Health'), 'en el iPhone, todos sus plugins');
+  globalThis.Capacitor.getPlatform = () => 'android';
+  check(esAppAndroid() && esApp() && pluginNativo('Haptics') === H && ['FbeApp', 'FbeSalud', 'FbeWidgets', 'Health', 'PushNotifications', 'CapacitorUpdater'].every((n) => pluginNativo(n) === null),
+    'en Android: sigue siendo la app (vibración, avisos del móvil…), sin los plugins del iPhone, Salud, avisos del servidor ni actualizaciones de la web');
+  delete globalThis.Capacitor.getPlatform; delete globalThis.Capacitor.Plugins.FbeApp; delete globalThis.Capacitor.Plugins.PushNotifications; delete globalThis.Capacitor.Plugins.Health;
   const { comoInstalada } = await import('../web/src/ui/nativo.js');
   check(comoInstalada() && navigator.standalone === true, 'y se porta como instalada (sin avisos de «Añadir a la pantalla de inicio»)');
   const { golpes, vibrarNativo, fuerza } = await import('../web/src/ui/hapticos-nativo.js');
@@ -283,8 +293,8 @@ console.log('Salud, entrenos y avisos, enchufados');
   const sesion = leer('web/src/ui/atleta/Sesion.jsx'), comun = leer('web/src/ui/atleta/sesion-comun.jsx'), encurso = leer('web/src/ui/atleta/EnCurso.jsx'), noti = leer('web/src/ui/NotificacionesHoja.jsx');
   const sn = leer('web/src/ui/salud-nativa.js');
   const saludApp = leer('web/src/ui/atleta/SaludApp.jsx');
-  check(conex.includes("if (esApp()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
-    'en la app, la hoja de Salud y «Apuntar en Salud» son las de la app (pedidas aparte)');
+  check(conex.includes("if (esApp() && !esAppAndroid()) return <EnLaApp nombre=\"HojaSaludApp\"") && conex.includes("if (esApp() && !esAppAndroid()) return sesion ? <EnLaApp nombre=\"ApuntarEnSaludApp\"") && conex.includes("import('./SaludApp.jsx')"),
+    'en la app de iPhone, la hoja de Salud y «Apuntar en Salud» son las de la app (pedidas aparte); en la de Android, las de la web');
   check(saludApp.includes('Conectar con Salud') && !saludApp.includes('ATAJO_') && saludApp.includes('export function HojaSaludApp') && saludApp.includes('export function ApuntarEnSaludApp') && saludApp.includes('marcarEntrenoEnSalud(sesion.id)'),
     'que conecta con un botón (sin los pasos del atajo) y apunta el entreno directo, una sola vez');
   check(app.includes("import('./salud-nativa.js').then((m) => m.sincronizarSiToca(api, atletaId))") && app.includes("document.addEventListener('visibilitychange', mandar)"),

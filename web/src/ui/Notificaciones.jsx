@@ -8,7 +8,7 @@ import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
 import { tiposAtleta, TIPOS_COACH, RECORDATORIOS } from '../logica/notificaciones.js';
 import { estadoPush, activarPush, suscripcionActual } from '../datos/push.js';
-import { esApp, permisoAvisos } from './nativo.js';
+import { esApp, esAppAndroid, permisoAvisos } from './nativo.js';
 
 const HojaNotificaciones = perezoso(() => import('./NotificacionesHoja.jsx'), 'HojaNotificaciones', { mientras: null });
 
@@ -102,7 +102,7 @@ export function TarjetaNotificaciones() {
           try {
             const r = await activarPush(api);
             if (r === 'activadas') { api.probarNotificacion().catch(() => {}); aviso('Activadas: te llegará una de prueba'); setVisible(false); }
-            else if (r === 'bloqueado') { aviso(esApp() ? 'Las has desactivado: puedes activarlas en Ajustes del iPhone → Notificaciones' : 'Las has bloqueado: puedes permitirlas en los ajustes del navegador', 'error'); ocultar(); }
+            else if (r === 'bloqueado') { aviso(esAppAndroid() ? 'Las has desactivado: puedes activarlas en Ajustes del móvil → Aplicaciones → FBE Equipo → Notificaciones' : esApp() ? 'Las has desactivado: puedes activarlas en Ajustes del iPhone → Notificaciones' : 'Las has bloqueado: puedes permitirlas en los ajustes del navegador', 'error'); ocultar(); }
           } catch (e) { aviso(`No se han podido activar: ${e.message}`, 'error'); } finally { setOcupado(false); }
         }}>Activar</button>
         <button class="btn btn-peq" onClick={ocultar}>Ahora no</button>

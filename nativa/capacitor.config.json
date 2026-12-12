@@ -6,6 +6,19 @@
     "contentInset": "never",
     "backgroundColor": "#1E1548"
   },
+  "android": {
+    "backgroundColor": "#1E1548",
+    "includePlugins": [
+      "@capacitor-community/native-audio",
+      "@capacitor/app",
+      "@capacitor/filesystem",
+      "@capacitor/haptics",
+      "@capacitor/local-notifications",
+      "@capacitor/share",
+      "@capacitor/splash-screen",
+      "@capacitor/status-bar"
+    ]
+  },
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,

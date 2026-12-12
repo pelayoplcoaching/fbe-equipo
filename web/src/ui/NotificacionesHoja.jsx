@@ -21,7 +21,7 @@ import { esPorSuCuenta } from '../logica/esencial.js';
 import { DIAS_CHECKIN, ESTADO_NOTIFICACION, momentoNotificacion } from '../logica/notificaciones.js';
 import { enGrupos, ejemploAviso, lineaEjemplo, avisosPorDia, grupoDeTipo } from '../logica/avisos-grupos.js';
 import { estadoPush, activarPush, desactivarPush, suscripcionActual, conEmail, EVENTO_PUSH } from '../datos/push.js';
-import { esApp } from './nativo.js';
+import { esApp, esAppAndroid } from './nativo.js';
 import { vibrar } from './hapticos.js';
 import { sonarFBE } from './sonido.js';
 import { hoyISO, sumarDias } from '../logica/fechas.js';
@@ -42,7 +42,10 @@ const textoEstado = (coach, suyo = false) => ({
     : 'Las has bloqueado para esta web. Para volver a recibirlas:',
 });
 // (76) Los pasos para volver a darles permiso, dibujados
-const PASOS_BLOQUEO = () => (esApp()
+const PASOS_BLOQUEO = () => (esAppAndroid()
+  // (Android, rama app-android: textos pendientes del visto bueno de Pelayo)
+  ? [['ajustes', 'Abre Ajustes del móvil'], ['movil', 'Aplicaciones → FBE Equipo'], ['campana', 'Notificaciones'], ['hecho', 'Actívalas']]
+  : esApp()
   ? [['ajustes', 'Abre Ajustes del iPhone'], ['campana', 'Notificaciones'], ['movil', 'FBE Equipo'], ['hecho', 'Activa «Permitir notificaciones»']]
   : [['candado', 'Toca el candado junto a la dirección'], ['campana', 'Notificaciones'], ['hecho', 'Elige «Permitir»'], ['reiniciar', 'Vuelve a esta pantalla']]);
 
@@ -208,7 +211,7 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
   }, []);
   const sabido = estado !== 'ok' || (esta !== undefined && !!subs.datos);
   const activadaAqui = !!esta && (subs.datos || []).some((s) => s.endpoint === esta);
-  const disp = coach ? 'dispositivo' : esApp() ? 'iPhone' : 'móvil';
+  const disp = coach ? 'dispositivo' : esApp() && !esAppAndroid() ? 'iPhone' : 'móvil';
   const suyo = !coach && esPorSuCuenta(atleta);
   const nc = useCarga(() => (coach || suyo ? Promise.resolve(null) : api.nombreCoach()), []);
   const nombreCoach = coach ? null : suyo ? 'Pelayo' : (nc.datos || 'Tu coach');

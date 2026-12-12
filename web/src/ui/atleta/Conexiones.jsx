@@ -15,7 +15,7 @@ import { Imagen } from '../Imagen.jsx';
 import { urlSalud, urlsCalendario, urlAtajoEntreno, tipoSalud, ATAJO_SALUD, ATAJO_ENTRENO, haceDias, textoSueno } from '../../logica/integraciones.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
 import { esIOS } from '../pulido.js';
-import { esApp } from '../nativo.js';
+import { esApp, esAppAndroid } from '../nativo.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { miles } from '../../logica/celebracion.js';
@@ -80,7 +80,7 @@ function EnLaApp({ nombre, ...props }) {
 }
 
 export function HojaSalud({ estado, salud, alCerrar }) {
-  if (esApp()) return <EnLaApp nombre="HojaSaludApp" estado={estado} salud={salud} alCerrar={alCerrar} />;
+  if (esApp() && !esAppAndroid()) return <EnLaApp nombre="HojaSaludApp" estado={estado} salud={salud} alCerrar={alCerrar} />;
   const { api, atleta, aviso, modo, propio } = useApp();
   const [enlace, setEnlace] = useState(null);
   const [ocupado, setOcupado] = useState(false);
@@ -275,7 +275,7 @@ export function HojaSuscripcion({ estado, alCerrar }) {
 // ---------------------------------------------------------------- «Apuntar en Salud», al terminar la sesión
 export function AnadirASalud({ sesion, resumen }) {
   const [tiene] = usePreferencia(PREF_ATAJO_ENTRENO, false);
-  if (esApp()) return sesion ? <EnLaApp nombre="ApuntarEnSaludApp" sesion={sesion} resumen={resumen} /> : null;
+  if (esApp() && !esAppAndroid()) return sesion ? <EnLaApp nombre="ApuntarEnSaludApp" sesion={sesion} resumen={resumen} /> : null;
   if (!tiene || !esIOS() || !sesion) return null;
   const minutos = resumen?.cardio?.minutos || resumen?.minutos || sesion.duracion_min || 60;
   const href = urlAtajoEntreno({ nombre: sesion.nombre, minutos, tipo: tipoSalud({ tipo: sesion.tipo, modalidad: resumen?.cardio?.modalidad }) });

@@ -1,0 +1,128 @@
+// (Android, rama app-android) Abre la app de Android en un emulador y la recorre con la demo: arranque, atleta (Hoy, Semana,
+// Progreso, Mensajes) y coach (Atletas, Revisar, la ficha). Saca capturas de la pantalla entera (con la barra de estado y la
+// de abajo del móvil, para ver que nada queda debajo) y apunta lo que importa: la plataforma, los plugins que hay, los
+// márgenes de las barras, los errores de la página y si el botón «atrás» del móvil vuelve sin cerrar la app.
+// Lo corre .github/workflows/android.yml con el emulador en marcha:
+//   node scripts/android-probar.mjs <apk> <carpeta de salida>
+import { _android as android } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const [apk, salida = 'capturas-android'] = process.argv.slice(2);
+const PKG = 'com.fuerzabasadaenevidencia.equipo';
+mkdirSync(salida, { recursive: true });
+const informe = { pasos: [], errores: [], consola: [], fallos: [] };
+const paso = (t) => { informe.pasos.push(t); console.log('·', t); };
+const fallo = (t) => { informe.fallos.push(t); console.log('✗', t); };
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const [device] = await android.devices();
+if (!device) { console.error('No hay emulador'); process.exit(1); }
+paso(`móvil: ${device.model()} (${device.serial()})`);
+await device.installApk(apk);
+for (const p of ['POST_NOTIFICATIONS', 'CAMERA', 'RECORD_AUDIO']) await device.shell(`pm grant ${PKG} android.permission.${p}`).catch(() => {});
+await device.shell(`am start -W -n ${PKG}/.MainActivity`);
+await espera(4000);
+const foto = async (n) => { await espera(700); writeFileSync(`${salida}/${n}.png`, await device.screenshot()); paso(`captura ${n}`); };
+await foto('01-arranque');
+
+const webview = await device.webView({ pkg: PKG }, { timeout: 60000 });
+const page = await webview.page();
+page.on('pageerror', (e) => informe.errores.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') informe.consola.push(m.text().slice(0, 300)); });
+paso(`página: ${page.url()}`);
+
+const nativo = await page.evaluate(() => ({
+  plataforma: window.Capacitor?.getPlatform?.(),
+  nativa: window.Capacitor?.isNativePlatform?.(),
+  plugins: Object.keys(window.Capacitor?.Plugins || {}).sort(),
+}));
+informe.nativo = nativo;
+paso(`plataforma ${nativo.plataforma}, plugins: ${nativo.plugins.join(', ')}`);
+if (nativo.plataforma !== 'android' || !nativo.nativa) fallo('no sabe que es la app de Android');
+
+const cerrar = async () => {
+  for (let i = 0; i < 6; i++) {
+    let algo = false;
+    for (const n of ['Seguir', 'Entendido', 'Cerrar', 'Ahora no', 'Más tarde', 'Saltar', 'Empezar el día']) {
+      const x = page.getByRole('button', { name: n, exact: true });
+      if (await x.count() && await x.first().isVisible()) { await x.first().click().catch(() => {}); algo = true; await espera(300); }
+    }
+    if (!algo) break;
+  }
+};
+const tab = async (t) => {
+  const el = page.locator(`nav.tabs [data-tab="${t}"]`);
+  if (await el.count() && await el.first().isVisible()) await el.first().click();
+  else {
+    await page.locator('nav.tabs .tab-mas').click();
+    await espera(500);
+    await page.locator('.hoja-mas button').filter({ hasText: { revision: 'Revisión semanal', radar: 'A quién escribir', mensajes: 'Mensajes', perfil: 'Perfil' }[t] || t }).first().click();
+  }
+  await espera(1500);
+  await cerrar();
+};
+const entrar = async (quien) => {
+  await page.goto('https://localhost/?demo');
+  await espera(2500);
+  await page.getByRole('button', { name: new RegExp(quien) }).first().click();
+  await page.locator('nav.tabs').waitFor({ timeout: 30000 });
+  await espera(2000);
+  await cerrar();
+};
+const intenta = async (nombre, fn) => { try { await fn(); } catch (e) { fallo(`${nombre}: ${e.message.split('\n')[0]}`); } };
+
+// Los márgenes de las barras del móvil: lo que ve la página (env() y lo que pone Capacitor)
+const margenes = () => page.evaluate(() => {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(d);
+  const c = getComputedStyle(d);
+  const r = { envArriba: c.paddingTop, envAbajo: c.paddingBottom, capArriba: getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top').trim(), alto: innerHeight, ancho: innerWidth };
+  d.remove();
+  return r;
+});
+
+await intenta('atleta', async () => {
+  await entrar('Ana');
+  informe.margenes = await margenes();
+  paso(`márgenes: ${JSON.stringify(informe.margenes)}`);
+  await foto('02-atleta-hoy');
+  await tab('semana'); await foto('03-atleta-semana');
+  await tab('progreso'); await foto('04-atleta-progreso');
+  await tab('mensajes'); await foto('05-atleta-mensajes');
+  // El botón «atrás» del móvil: vuelve a la pantalla de antes y la app sigue abierta
+  const antes = page.url();
+  await device.shell('input keyevent 4');
+  await espera(1500);
+  const vivo = (await device.shell(`pidof ${PKG}`)).toString().trim();
+  informe.atras = { antes, despues: page.url(), sigueAbierta: !!vivo };
+  paso(`atrás: ${JSON.stringify(informe.atras)}`);
+  if (!vivo) fallo('el botón atrás cierra la app');
+  await foto('06-atleta-tras-atras');
+});
+
+await intenta('coach', async () => {
+  await entrar('Pelayo');
+  await foto('07-coach-atletas');
+  await tab('revisar'); await foto('08-coach-revisar');
+  await tab('atletas');
+  await page.locator('.tarjeta-atleta, .atletas-tabla tbody tr').first().click();
+  await espera(2000); await cerrar();
+  await foto('09-coach-ficha');
+});
+
+// Girar el móvil (las capturas en horizontal, para ver los márgenes de la cámara)
+await intenta('horizontal', async () => {
+  await device.shell('settings put system accelerometer_rotation 0');
+  await device.shell('settings put system user_rotation 1');
+  await espera(2500);
+  informe.margenesHorizontal = await margenes();
+  await foto('10-horizontal');
+  await device.shell('settings put system user_rotation 0');
+});
+
+writeFileSync(`${salida}/informe.json`, JSON.stringify(informe, null, 2));
+console.log(`\nErrores de la página: ${informe.errores.length}; de consola: ${informe.consola.length}; fallos: ${informe.fallos.length}`);
+for (const e of informe.errores.slice(0, 10)) console.log('  página:', e.slice(0, 200));
+await device.close();
+process.exit(informe.fallos.length || informe.errores.length ? 1 : 0);
