@@ -1,0 +1,185 @@
+/* (sesion bella, tanda 3: 1021-1093; 12/12/2026) "El descanso": la tarjeta del descanso, su reloj, la pastilla que flota,
+   el reloj a pantalla completa y lo que viene despues. Solo pintura, respuesta al dedo y detalle: ni un texto ni una cifra
+   nuevos. Como las dos tandas de antes, todo cuelga de html.sbella y viaja con el trozo de la sesion. Los diez ultimos
+   segundos y la pausa los marcan sesion-comun.jsx y DescansoGrande.jsx con data-sd-diez y data-sd-pausa. */
+
+/* ------------------------------------------------------------------ La tarjeta del descanso */
+/* (1021) Una luz del color del ejercicio (su disco de prioridad) detras del reloj: cada descanso se tine de lo que acabas de hacer */
+.sbella .sesion-vista .temporizador:not(#s#s#s#s#s#s#s#s#s#s) { background-image: radial-gradient(60% 34% at 50% 26%, color-mix(in srgb, var(--c-disco, var(--morado)) 22%, transparent), transparent 72%); }
+/* (1022) La cuenta, con un resplandor del mismo color */
+.sbella .temporizador [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-24) color-mix(in srgb, var(--c-disco, var(--morado)) 45%, transparent); }
+/* (1023) "de 2:00", un punto mas suave y menos pesado: manda lo que queda */
+.sbella .temporizador [class~="reloj-centro"] .de:not(#s#s#s#s#s#s#s#s#s#s) { font-weight: 600; opacity: .75; }
+/* (1024) El rotulo "Descanso", con un pelo mas de aire entre letras */
+.sbella .temporizador [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { letter-spacing: .1em; }
+/* (1025) Las marcas de cada minuto de la esfera, algo mas claras: se cuentan los minutos de un vistazo */
+.sbella .temporizador [class~="fbA11-marcas"]:not(#s#s#s#s#s#s#s#s#s#s) { stroke-opacity: .9; }
+
+/* ------------------------------------------------------------------ Los diez ultimos segundos */
+/* (1026) La cuenta se vuelve de oro: te toca enseguida */
+.sbella .temporizador[data-sd-diez] [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--oro-300); text-shadow: 0 0 var(--esp-24) color-mix(in srgb, var(--oro-300) 45%, transparent); }
+/* (1027) El arco que queda, tambien de oro */
+.sbella .temporizador[data-sd-diez] .arco:not(#s#s#s#s#s#s#s#s#s#s) { stroke: var(--oro-300); }
+/* (1028) Y su punta de luz */
+.sbella .temporizador[data-sd-diez] [class~="arco-punta"] circle:not(#s#s#s#s#s#s#s#s#s#s) { fill: var(--oro-300); }
+/* (1029) "de 2:00" se aparta: ya no importa el total */
+.sbella .temporizador[data-sd-diez] [class~="reloj-centro"] .de:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .45; }
+/* (1030) El rotulo "Descanso", de oro tambien */
+.sbella .temporizador[data-sd-diez] [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--oro-300); }
+/* (1031) "Ahora toca" se enciende: es lo siguiente */
+.sbella .temporizador[data-sd-diez] [class~="ahora-toca"]:not(#s#s#s#s#s#s#s#s#s#s) { border-color: color-mix(in srgb, var(--oro-300) 70%, transparent); }
+/* (1032) En los tres ultimos, la cuenta con todo su peso */
+.sbella .temporizador.ultimos [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { font-weight: 800; }
+
+/* ------------------------------------------------------------------ En pausa (desde la pantalla de bloqueo) */
+/* (1033) El rotulo "Descanso en pausa", en ambar */
+.sbella .temporizador[data-sd-pausa] [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--ambar-300); }
+/* (1034) El reloj se apaga un punto: esta parado */
+.sbella .temporizador[data-sd-pausa] .reloj-descanso:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .6; }
+/* (1035) Sin resplandor en la cuenta */
+.sbella .temporizador[data-sd-pausa] [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
+/* (1036) "Seguir", con el halo de la casa: es lo que toca */
+.sbella .temporizador [class~="seguir-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { outline: var(--esp-4) solid var(--acento-a30); outline-offset: var(--esp-2); }
+
+/* ------------------------------------------------------------------ Acabado */
+/* (1037) "!Vamos!" rozaba el aro por los dos lados: ahora cabe dentro con aire (fallo que ya estaba) */
+.sbella .temporizador.fin [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { font-size: min(calc(var(--letra-22) * 2), 11vw); }
+/* (1038) El rotulo "Descanso terminado", en verde */
+.sbella .temporizador.fin [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--verde-300); }
+/* (1039) El lobo de "!Vamos!", con su resplandor */
+.sbella .temporizador.fin [class~="vamos-lobo"]:not(#s#s#s#s#s#s#s#s#s#s) { filter: drop-shadow(0 0 var(--esp-8) var(--acento-a55)); }
+/* (1040) Con el descanso acabado, menos y mas tiempo bajan de tono: lo que toca es la serie */
+.sbella .temporizador.fin .ajustes button:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .6; }
+/* (1041) Y "Cerrar" pasa a boton secundario: no compite con la serie */
+.sbella .temporizador.fin .saltar:not(#s#s#s#s#s#s#s#s#s#s) { background-color: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 40%, transparent); }
+
+/* ------------------------------------------------------------------ Ahora toca */
+/* (1042) "Siguiente ejercicio" se distingue de "Ahora toca": su filo, en el color de la casa */
+.sbella .temporizador [class~="ahora-toca"].otro:not(#s#s#s#s#s#s#s#s#s#s) { border-color: var(--acento-a70); background-color: var(--acento-a22); }
+/* (1043) y su rotulo, en lila */
+.sbella .temporizador [class~="ahora-toca"].otro [class~="ahora-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--acento-200); }
+/* (1044) La miniatura del ejercicio que viene, con su filo */
+.sbella .temporizador [class~="ahora-mini"]:not(#s#s#s#s#s#s#s#s#s#s) { outline: var(--filo-fino) solid color-mix(in srgb, currentColor 30%, transparent); outline-offset: calc(var(--filo-fino) * -1); }
+/* (1045) Su nombre, con los renglones repartidos */
+.sbella .temporizador [class~="ahora-nombre"] > span:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: balance; }
+/* (1046) La serie que toca ("Back-off 1 de 2"), mas suave que lo que manda: los kilos */
+.sbella .temporizador [class~="ahora-serie"]:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .8; }
+/* (1047) "reps" y "kg", detras de su cifra, un punto mas suaves */
+.sbella .temporizador [class~="ahora-carga"] small:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .7; }
+/* (1048) La pastilla del RIR, con su sombra fina: se despega del panel */
+.sbella .temporizador [class~="ahora-esfuerzo"]:not(#s#s#s#s#s#s#s#s#s#s) { box-shadow: 0 var(--filo-fino) 0 var(--acento-a30); }
+
+/* ------------------------------------------------------------------ Los botones del descanso */
+/* (1049) "Respira" encendido se ve encendido: lleno del color de la casa */
+.sbella .temporizador [class~="respira-boton"][aria-pressed="true"]:not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--morado); border-color: var(--morado); color: var(--sobre-morado); }
+/* (1050) Los iconos de Respira, Jugar y Aprender, en lila */
+.sbella .temporizador [class~="respira-boton"]:not([aria-pressed="true"]) svg:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--acento-200); }
+/* (1051) Mas tiempo (+15 s, +1 min) con un tinte de la casa; menos tiempo, neutro: se distinguen sin leer */
+.sbella .temporizador .ajustes button:nth-child(n+3):not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--acento-a30); }
+/* (1052) El boton de pantalla completa, con su filo mas fino y claro */
+.sbella .temporizador [class~="ct-abrir"]:not(#s#s#s#s#s#s#s#s#s#s) { border-color: color-mix(in srgb, currentColor 30%, transparent); }
+/* (1053) La esfera se puede arrastrar para alargar o acortar: con raton, la mano que agarra */
+@media (hover: hover) and (pointer: fine) {
+  .sbella .temporizador .reloj-descanso[class~="con-dial"]:not(#s#s#s#s#s#s#s#s#s#s) { cursor: grab; }
+  .sbella .temporizador .reloj-descanso[class~="con-dial"]:not(#s#s#s#s#s#s#s#s#s#s):active { cursor: grabbing; }
+  /* (1054) "Ahora toca" se enciende al pasar el raton: se toca */
+  .sbella .temporizador [class~="ahora-toca"]:not(#s#s#s#s#s#s#s#s#s#s):hover { border-color: var(--acento-a85); }
+  /* (1055) y la pastilla del descanso, tambien */
+  .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s):hover { filter: brightness(1.12); }
+}
+/* (1056) El aviso del candado (te avisa aunque bloquees el movil), con el candado en lila */
+.sbella .temporizador [class~="pista-activa"] svg:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--acento-200); }
+
+/* ------------------------------------------------------------------ La pastilla que flota */
+/* (1057) "Te toca: Back-off 1 . 14 kg x 10" se cortaba en "Back-off 1...": la pastilla, centrada con left: 50%, solo podia
+   medir media pantalla (fallo que ya estaba). Ahora mide lo que su texto, hasta el ancho de la pantalla */
+.sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { width: max-content; }
+/* (1058) Cuando te toca (o toca otro ejercicio), la pastilla se llena del color de la casa: llama sin sonar */
+.sbella [class~="pildora-descanso"][data-pst="toca"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-pst="otro"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-pst="vamos"]:not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--morado); border-color: var(--morado); color: var(--sobre-morado); }
+/* (1059) y su aro, entero y claro */
+.sbella [class~="pildora-descanso"][data-pst="toca"] .carril:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-pst="otro"] .carril:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-pst="vamos"] .carril:not(#s#s#s#s#s#s#s#s#s#s) { stroke-opacity: .45; }
+/* (1060) En los diez ultimos segundos, el arco de la pastilla de oro */
+.sbella [class~="pildora-descanso"][data-sd-diez] .arco:not(#s#s#s#s#s#s#s#s#s#s) { stroke: var(--oro-300); }
+/* (1061) y la cifra, de oro */
+.sbella [class~="pildora-descanso"][data-sd-diez] [class~="pst-valor"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--oro-300); }
+/* (1062) "Serie" (recien apuntada), con el visto en verde y su rotulo en verde */
+.sbella [class~="pildora-descanso"][data-pst="hecha"] .num:not(#s#s#s#s#s#s#s#s#s#s)::before { color: var(--verde-300); opacity: 1; }
+/* (1063) El aro de la pastilla un punto mas grueso: se lee desde lejos */
+.sbella [class~="pildora-descanso"] .arco:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"] .carril:not(#s#s#s#s#s#s#s#s#s#s) { stroke-width: 3.5; }
+/* (1064) La flecha de volver se adelanta al pulsar */
+.sbella [class~="pildora-descanso"]:active > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transform: translateY(calc(var(--esp-2) * -1)); }
+/* (1065) Con el teclado, el anillo de la casa */
+.sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s):focus-visible { outline: var(--filo-marca) solid var(--acento-300); outline-offset: var(--esp-2); }
+/* (1066) "+0:55" (lo que te pasas del descanso): su reloj, en ambar suave */
+.sbella .sj-pasado svg:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--ambar-300); opacity: .8; }
+
+/* ------------------------------------------------------------------ El reloj a pantalla completa */
+/* (1067) En los diez ultimos segundos, la cuenta de oro */
+.sbella [class~="ct-raiz"][data-sd-diez] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--oro-300); text-shadow: 0 0 var(--esp-48) color-mix(in srgb, var(--oro-300) 45%, transparent); }
+/* (1068) y la barra, de oro */
+.sbella [class~="ct-raiz"][data-sd-diez] [class~="ct-barra"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--oro-300); }
+/* (1069) y el rotulo de arriba */
+.sbella [class~="ct-raiz"][data-sd-diez] [class~="ct-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--oro-300); opacity: 1; }
+/* (1070) En pausa, la cuenta se apaga un punto */
+.sbella [class~="ct-raiz"][data-sd-pausa] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .55; text-shadow: none; }
+/* (1071) y el rotulo, en ambar */
+.sbella [class~="ct-raiz"][data-sd-pausa] [class~="ct-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--ambar-300); opacity: 1; }
+/* (1072) "Te toca": el nombre del ejercicio, con los renglones repartidos */
+.sbella [class~="ct-raiz"].ct-toca [class~="ct-nombre"]:not(#s#s#s#s#s#s#s#s#s#s) { text-wrap: balance; }
+/* (1073) y los kilos y repeticiones, con su resplandor */
+.sbella [class~="ct-raiz"].ct-toca [class~="ct-carga"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-40) var(--acento-a55); }
+/* (1074) y la serie y el esfuerzo de debajo, en cifras del mismo ancho */
+.sbella [class~="ct-raiz"].ct-toca [class~="ct-pie"]:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
+/* (1075) "!Vamos!" a pantalla completa, con su resplandor */
+.sbella [class~="ct-raiz"].ct-fin [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: 0 0 var(--esp-48) var(--acento-a55); }
+/* (1076) Mas 15 s, con un tinte de la casa; menos 15 s, neutro */
+.sbella [class~="ct-raiz"] [class~="ct-acc"] button:nth-child(2):not(#s#s#s#s#s#s#s#s#s#s) { background-color: var(--acento-a45); }
+/* (1077) Cerrar el reloj grande, con su filo: se encuentra en la esquina */
+.sbella [class~="ct-raiz"] [class~="ct-cerrar"]:not(#s#s#s#s#s#s#s#s#s#s) { box-shadow: inset 0 0 0 var(--filo-fino) color-mix(in srgb, currentColor 25%, transparent); }
+
+/* ------------------------------------------------------------------ El descanso en el resto de la sesion */
+/* (1078) La hoja "Mas" de cada ejercicio (donde esta su descanso), en cifras del mismo ancho */
+.sbella .hoja-dialogo .accion-fila:not(#s#s#s#s#s#s#s#s#s#s) { font-variant-numeric: tabular-nums; }
+/* (1079) El descanso de la superserie ("1:15"), en el color de la casa */
+.sbella .superserie-cab strong.num:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--morado); }
+/* (1080) El descanso de la pauta del ejercicio que toca, con su reloj en el color de la casa */
+.sbella .ejercicio.en-curso .pauta-descanso svg:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--morado); opacity: 1; }
+
+/* ------------------------------------------------------------------ Para todos */
+/* (1081) Con "Aumentar contraste", sin luces ni resplandores: el reloj, en plano */
+@media (prefers-contrast: more) {
+  .sbella .sesion-vista .temporizador:not(#s#s#s#s#s#s#s#s#s#s) { background-image: none; }
+  .sbella .temporizador [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s), .sbella .temporizador[data-sd-diez] [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
+  .sbella [class~="ct-raiz"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="ct-raiz"].ct-toca [class~="ct-carga"]:not(#s#s#s#s#s#s#s#s#s#s) { text-shadow: none; }
+}
+/* (1082) Con colores forzados (Windows), los colores del sistema */
+@media (forced-colors: active) {
+  .sbella .sesion-vista .temporizador:not(#s#s#s#s#s#s#s#s#s#s) { background-image: none; }
+  .sbella .temporizador[data-sd-diez] .arco:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-sd-diez] .arco:not(#s#s#s#s#s#s#s#s#s#s) { stroke: Highlight; }
+  .sbella [class~="pildora-descanso"][data-pst="toca"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-pst="otro"]:not(#s#s#s#s#s#s#s#s#s#s), .sbella [class~="pildora-descanso"][data-pst="vamos"]:not(#s#s#s#s#s#s#s#s#s#s) { forced-color-adjust: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* (1083) Al entrar en los diez ultimos, la cuenta pasa a oro poco a poco */
+  .sbella .temporizador [class~="reloj-centro"] .cuenta:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-pausado) linear, text-shadow var(--mov-pausado) linear; }
+  /* (1084) y el arco */
+  .sbella .temporizador .arco:not(#s#s#s#s#s#s#s#s#s#s) { transition: stroke var(--mov-pausado) linear; }
+  /* (1085) y el rotulo */
+  .sbella .temporizador [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-pausado) linear; }
+  /* (1086) Al pausar, el reloj se apaga suave */
+  .sbella .temporizador .reloj-descanso:not(#s#s#s#s#s#s#s#s#s#s) { transition: opacity var(--mov-breve) linear, transform var(--mov-instante) var(--curva-casa); }
+  /* (1087) "Respira" se llena suave */
+  .sbella .temporizador [class~="respira-boton"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, border-color var(--mov-breve) linear, color var(--mov-breve) linear; }
+  /* (1088) La pastilla cambia de color suave al pasar a "Te toca" */
+  .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa), background-color var(--mov-medio) linear, border-color var(--mov-medio) linear, color var(--mov-medio) linear, filter var(--mov-breve) linear; }
+  /* (1089) y su arco, a oro */
+  .sbella [class~="pildora-descanso"] .arco:not(#s#s#s#s#s#s#s#s#s#s) { transition: stroke var(--mov-pausado) linear, stroke-dashoffset var(--mov-breve) linear; }
+  /* (1090) y su flecha */
+  .sbella [class~="pildora-descanso"] > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transition: transform var(--mov-instante) var(--curva-casa); }
+  /* (1091) A pantalla completa, la cuenta pasa a oro poco a poco */
+  .sbella [class~="ct-raiz"] [class~="ct-cifra"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-pausado) linear, text-shadow var(--mov-pausado) linear, opacity var(--mov-breve) linear; }
+  /* (1092) y la barra */
+  .sbella [class~="ct-raiz"] [class~="ct-barra"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: color var(--mov-pausado) linear; }
+  /* (1093) "Ahora toca" cambia de filo suave */
+  .sbella .temporizador [class~="ahora-toca"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, border-color var(--mov-medio) linear; }
+}

@@ -79,7 +79,8 @@ export function Cartel({ quedan, total, pausado, texto, toca, ajustar, saltar, a
     return () => { document.removeEventListener('keydown', tecla, true); try { if (antes?.isConnected) antes.focus({ preventScroll: true }); } catch { /* */ } };
   }, []);
   return (
-    <div ref={raiz} class={`ct-raiz ct-${c.fase}`} role="dialog" aria-modal="true" aria-label="El descanso, en grande" data-sin-deslizar="">
+    <div ref={raiz} class={`ct-raiz ct-${c.fase}`} role="dialog" aria-modal="true" aria-label="El descanso, en grande" data-sin-deslizar=""
+      data-sd-diez={quedan > 0 && Math.ceil(quedan) <= 10 && !pausado ? '' : undefined} data-sd-pausa={pausado && quedan > 0 ? '' : undefined}>
       <div class="ct-cab">
         <span class="ct-etq">{c.etiqueta}</span>
         <button type="button" class="ct-cerrar" aria-label="Salir del modo cartel" onClick={alCerrar}><Icono n="cerrar" /></button>
