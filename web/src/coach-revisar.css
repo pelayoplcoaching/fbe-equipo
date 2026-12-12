@@ -1,5 +1,5 @@
 /* ==========================================================================================================================
-   TU LADO, PARA REVISAR (585-…, 12/12/2026). Belleza de los paneles del entrenador: la lista de atletas, Revisar, la
+   TU LADO, PARA REVISAR (585-741, 12/12/2026). Belleza de los paneles del entrenador: la lista de atletas, Revisar, la
    revision semanal y la ficha (Actividad, Registro y Seguimiento). Solo vista: ni un texto nuevo, ni una regla de los
    motores. Las reglas empiezan por .app.coach o llevan una clase que solo usa el entrenador (las tarjetas de Revisar tambien
    salen en una hoja, fuera de .app.coach): viajan con sus estilos y el movil de un atleta no las descarga. Las de las tarjetas llevan una especificidad propia

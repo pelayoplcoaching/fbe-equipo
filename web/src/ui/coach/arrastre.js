@@ -4,6 +4,8 @@
 //   asa(e, { contenedor, selector, indice, alSoltar })
 //     contenedor: el elemento que tiene dentro todas las filas; selector: el de cada fila; indice: la que se coge;
 //     alSoltar(de, a): se llama solo si cambia de sitio (a: su posicion final en la lista).
+import { vibrar } from '../hapticos.js';
+
 export function asa(e, { contenedor, selector, indice, alSoltar }) {
   if (e.button != null && e.button !== 0) return;
   const filas = contenedor ? [...contenedor.querySelectorAll(selector)] : [];
@@ -15,6 +17,8 @@ export function asa(e, { contenedor, selector, indice, alSoltar }) {
   let destino = indice;
   mia.classList.add('arrastrando');
   document.body.classList.add('arrastre-en-curso');
+  // (tu lado 878) coger una sesión o un ejercicio para moverlo se nota en la mano; soltarlo en otro sitio, también
+  vibrar('elegir');
   const limpiar = () => filas.forEach((f) => f.classList.remove('soltar-antes', 'soltar-despues'));
   const mover = (ev) => {
     const y = ev.clientY;
@@ -38,7 +42,7 @@ export function asa(e, { contenedor, selector, indice, alSoltar }) {
     limpiar();
     mia.classList.remove('arrastrando');
     document.body.classList.remove('arrastre-en-curso');
-    if (ev.type === 'pointerup' && destino !== indice) alSoltar(indice, destino);
+    if (ev.type === 'pointerup' && destino !== indice) { vibrar('hecho', { sonido: false }); alSoltar(indice, destino); }
   };
   boton.addEventListener('pointermove', mover);
   boton.addEventListener('pointerup', fin);

@@ -364,6 +364,8 @@ export function EditorBloque({ bloqueId, alBorrar, alCrearPlantilla, alCambiarBl
     const antes = lista.map(({ id, cambios }) => ({ id, antes: antesDe(dRef.current, 'sesion_ejercicios', id, Object.keys(cambios)) })).filter((x) => x.antes);
     const ok = await estructura(async () => { for (const { id, cambios } of lista) await api.actualizar('sesion_ejercicios', id, cambios); return true; }, mensaje);
     if (ok && antes.length) apilarNuevo({ tipo: 'varios', lista: antes, etiqueta });
+    // (tu lado 877) aplicar lo que propone el motor (o cambiar varios ejercicios de una vez) se nota en la mano
+    if (ok) vibrar('hecho');
     setVersion((v) => v + 1);
     return !!ok;
   }
@@ -1364,7 +1366,7 @@ function EditorSesion({ pedirReferencia = null, sesion, pautas, series, ejercici
   const etiquetas = etiquetasSuperserie(pautas);
   const sueltas = pautas.filter((p) => p.superserie && !etiquetas[p.id]);
   return (
-    <section class={`panel panel-pad editor-sesion ${cerrada ? 'plegada' : ''}`} aria-label={sesion.nombre} onKeyDown={teclaEnRejilla}>
+    <section class={`panel panel-pad editor-sesion ${cerrada ? 'plegada' : ''}`} data-tipo={sesion.tipo || 'fuerza'} aria-label={sesion.nombre} onKeyDown={teclaEnRejilla}>
       <div class="editor-sesion-barra">
         {total > 1 && moverSesion && <button type="button" class="btn btn-icono plano asa-mover" aria-label={`Arrastrar ${sesion.nombre} para cambiarla de sitio`} title="Arrastra para cambiarla de sitio"
           onPointerDown={(e) => asa(e, { contenedor: e.currentTarget.closest('section.editor-sesion')?.parentElement, selector: ':scope > section.editor-sesion', indice, alSoltar: (_, a) => moverSesion(a) })}><Icono n="agarre" /></button>}

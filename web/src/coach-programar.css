@@ -1,5 +1,5 @@
 /* ==========================================================================================================================
-   TU LADO, PARA PROGRAMAR (785-…, 12/12/2026). Belleza del editor del programa: el bloque, las semanas, cada sesion, cada
+   TU LADO, PARA PROGRAMAR (785-882, 12/12/2026). Belleza del editor del programa: el bloque, las semanas, cada sesion, cada
    ejercicio y lo que propone el motor. Solo vista: ni un texto nuevo ni una regla de los motores. Todas las reglas
    empiezan por .app.coach (viajan con los estilos del entrenador). Dentro de la tabla de ejercicios solo se toca la
    pintura (color, fondo, filo, sombra y letra): ni anchos ni margenes, que alli cada pixel cuenta. El movimiento, solo
@@ -288,3 +288,18 @@
 /* (876) 'Especializar un musculo', en su pastilla: es una herramienta, no un enlace perdido */
 .app.coach .btn-texto[data-especializar-abrir] { min-height: 32px; padding: var(--esp-2) var(--esp-12); border-radius: var(--r-pildora); background: var(--morado-suave); }
 .app.coach .btn-texto[data-especializar-abrir]:hover { background: var(--acento-a16); }
+/* (877 y 878: aplicar lo que propone el motor y mover una sesion o un ejercicio se notan en la mano; van en el codigo) */
+/* (879) en 'Preparar las siguientes', el ejemplo de como quedaria, en su recuadro: es la vista previa de lo que vas a crear */
+.lista-ejemplo.lista-ejemplo { padding: var(--esp-10) var(--esp-12) var(--esp-10) var(--esp-28); border-radius: var(--r-10); background: var(--hoja-2); }
+/* (880) cada sesion lleva arriba el color de su tipo (fuerza, cardio o movilidad): la semana se lee de un vistazo */
+.app.coach .editor-sesion[data-tipo] { --cp-tipo: var(--morado); --cp-filo-tipo: inset 0 3px 0 var(--cp-tipo); box-shadow: var(--sombra-tarjeta), var(--cp-filo-tipo); }
+.app.coach .editor-sesion[data-tipo="cardio"] { --cp-tipo: var(--cat-turquesa); }
+.app.coach .editor-sesion[data-tipo="movilidad"] { --cp-tipo: var(--cat-azul); }
+.app.coach .editor-sesion[data-tipo].arrastrando { box-shadow: var(--sombra-flotante), var(--cp-filo-tipo); }
+/* (881) y plegada, su flecha tambien */
+.app.coach .editor-sesion.plegada[data-tipo] .plegar-sesion > svg { color: var(--cp-tipo); }
+/* (882) cada ejercicio lleva su numero de orden delante del nombre: 'el tercero' se encuentra sin contar */
+.app.coach .tabla-pauta > tbody { counter-reset: cp-ej; }
+.app.coach .tabla-pauta > tbody > tr[data-fila] { counter-increment: cp-ej; }
+.app.coach .tabla-pauta .btn-ejercicio::before { content: counter(cp-ej); flex: none; display: inline-grid; place-items: center; min-width: var(--ico-20); height: var(--ico-20); margin-right: var(--esp-8); border-radius: var(--r-pildora); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-11); font-weight: 700; font-variant-numeric: tabular-nums; }
+.app.coach .tabla-pauta tr[data-fila]:focus-within .btn-ejercicio::before { background: var(--morado); color: var(--sobre-morado); }
