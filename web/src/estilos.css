@@ -3661,6 +3661,11 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 :root[data-teclado] .chat-barra { bottom: var(--teclado, 0px); }
 :root[data-teclado].hay-chat-barra .app .tabs { display: none; }
 .chat-pagina { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
+/* (arreglo 12/12/2026) Si en el iPhone lo visible se queda por debajo de lo fijo (ui/pulido.js pone --vv-ajuste), el menu de
+   abajo, la caja del chat y su flecha bajan eso: ya no se quedan a media pantalla */
+html[data-vv-ajuste] .tabs { bottom: calc(0px - var(--vv-ajuste, 0px)); }
+html[data-vv-ajuste]:not([data-teclado]) .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) - var(--vv-ajuste, 0px)); }
+html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(safe-area-inset-bottom, 0px) - var(--vv-ajuste, 0px)); }
 .chat-pagina:has(.chat.con-emojis) { padding-bottom: calc(150px + min(300px, 42dvh) + env(safe-area-inset-bottom, 0px)); }
 .chat-escribir { align-items: flex-end; gap: var(--esp-6); }
 .chat-campo { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 0; border-radius: var(--r-24); background: var(--hoja); box-shadow: var(--sombra); padding: 0 var(--esp-2); }

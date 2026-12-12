@@ -22,6 +22,16 @@ let instalado = false;
 //    de verdad (ordenador) no cambia nada: Intro envía.
 // 3. Con el teclado abierto, las hojas que suben desde abajo se quedan encima de él (--teclado-hoja, lo que tapa el
 //    teclado, de visualViewport; pulido.css), en vez de quedar con el botón de guardar debajo.
+// (arreglo 12/12/2026) Cuánto acaba la parte visible por debajo de la página. En el iPhone, a veces, al cerrarse el teclado
+// mientras se desplaza (sobre todo en el chat), WebKit deja lo que se ve más abajo de donde coloca lo fijo: el menú de abajo
+// y la caja de escribir se quedaban a media pantalla. Más de 80 px (lo de menos es el rebote al llegar al final) y sin
+// pellizco: eso; si no, 0.
+export const desfaseVisible = (vv, alto) => {
+  if (!vv || !(vv.scale <= 1.01)) return 0;
+  const f = Math.round((vv.offsetTop || 0) + vv.height - alto);
+  return f > 80 ? f : 0;
+};
+
 export const esIOS = (nav = typeof navigator !== 'undefined' ? navigator : null) => !!nav && (/iP(hone|ad|od)/.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1));
 const DE_TEXTO = new Set(['', 'text', 'email', 'number', 'tel', 'url', 'password', 'search']);
 const esCampoDeTexto = (el) => !!el && el.tagName === 'INPUT' && DE_TEXTO.has((el.getAttribute('type') || '').toLowerCase()) && !el.readOnly && !el.disabled;
@@ -72,8 +82,49 @@ export function instalarTecladoYFormularios(d = typeof document !== 'undefined' 
   const vv = window.visualViewport;
   if (!vv) return;
   let raf = 0, antes = -1;
+  // (arreglo 12/12/2026) Si lo visible se queda por debajo de lo fijo (desfaseVisible) y sigue así un momento (no es el
+  // rebote), primero un toque al desplazamiento, que hace que WebKit lo recoloque; si aun así sigue, lo fijo de abajo (el
+  // menú, la caja del chat y su flecha) baja eso con --vv-ajuste (estilos.css). En cuanto se arregla, se quita.
+  let tAjuste = null, ajuste = 0;
+  const ponerAjuste = (px) => {
+    if (px === ajuste) return;
+    ajuste = px;
+    const r = d.documentElement;
+    if (px) { r.style.setProperty('--vv-ajuste', `${px}px`); r.setAttribute('data-vv-ajuste', ''); }
+    else { r.style.removeProperty('--vv-ajuste'); r.removeAttribute('data-vv-ajuste'); }
+  };
+  let ultimoScroll = 0;
+  // el toque: un píxel arriba y vuelta (WebKit recoloca lo fijo al desplazarse)
+  const empujon = () => { try { const y = window.scrollY; window.scrollTo(window.scrollX, Math.max(0, y - 1)); window.scrollTo(window.scrollX, y); } catch { /* */ } };
+  const revisarAjuste = () => {
+    tAjuste = null;
+    if (!desfaseVisible(vv, window.innerHeight)) { ponerAjuste(0); return; }
+    empujon();
+    requestAnimationFrame(() => ponerAjuste(desfaseVisible(vv, window.innerHeight)));
+  };
+  const vigilarAjuste = () => {
+    clearTimeout(tAjuste);
+    if (!desfaseVisible(vv, window.innerHeight)) { tAjuste = null; ponerAjuste(0); return; }
+    tAjuste = setTimeout(revisarAjuste, 350);
+  };
+  window.addEventListener('scroll', () => { ultimoScroll = Date.now(); vigilarAjuste(); }, { passive: true });
+  // Al cerrarse el teclado (se sale de un campo y no se entra en otro), el toque también, aunque no se note nada raro (hay
+  // veces que WebKit lo pinta mal sin que se pueda medir); nunca a mitad de un desplazamiento, para no frenarlo
+  const escribe = (el) => !!el && (el.tagName === 'TEXTAREA' || !!el.isContentEditable || esCampoDeTexto(el));
+  d.addEventListener('focusout', (e) => {
+    if (!escribe(e.target)) return;
+    let n = 0;
+    const probar = () => {
+      if (escribe(d.activeElement)) return;
+      if (Date.now() - ultimoScroll < 200 && n++ < 10) { setTimeout(probar, 200); return; }
+      empujon();
+      vigilarAjuste();
+    };
+    setTimeout(probar, 450);
+  });
   const poner = () => {
     raf = 0;
+    vigilarAjuste();
     // (lo mismo que mide el chat: lo que tapa menos de 80 px es la barra del navegador o un pellizco, no el teclado)
     const medida = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     const tapa = medida > 80 && vv.scale <= 1.01 ? medida : 0;

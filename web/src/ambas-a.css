@@ -17,6 +17,8 @@
   display: grid; align-content: center; padding: 0 var(--esp-6); border-radius: var(--r-pildora); box-shadow: var(--sombra-alta);
   transform-origin: 50% 100%;
 }
+/* (arreglo 12/12/2026) si en el iPhone lo visible se queda por debajo de lo fijo (ui/pulido.js, --vv-ajuste), baja eso */
+html[data-vv-ajuste] .tabs-flota.tabs-flota { bottom: calc(var(--tabs-abajo) - var(--vv-ajuste, 0px)); }
 .tabs-flota.tabs-flota .tab { padding-block: var(--esp-2) 0; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {

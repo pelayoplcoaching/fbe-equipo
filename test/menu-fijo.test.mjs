@@ -1,0 +1,31 @@
+// (arreglo 12/12/2026) El menú de abajo y la caja del chat ya no se quedan a media pantalla en el iPhone: si lo visible
+// acaba por debajo de lo fijo (pasa a veces al cerrarse el teclado mientras se desplaza), se recoloca.
+//   node test/menu-fijo.test.mjs
+import { readFileSync } from 'node:fs';
+import { desfaseVisible } from '../web/src/ui/pulido.js';
+
+let ok = 0, mal = 0;
+const check = (c, m) => { if (c) { ok++; console.log('  ✓ ' + m); } else { mal++; console.log('  ✗ ' + m); } };
+const src = (f) => readFileSync(new URL('../web/src/' + f, import.meta.url), 'utf8');
+
+console.log('\nCuánto se ha quedado lo visible por debajo');
+check(desfaseVisible({ offsetTop: 0, height: 800, scale: 1 }, 800) === 0, 'todo en su sitio: 0');
+check(desfaseVisible({ offsetTop: 0, height: 800, scale: 1 }, 464) === 336, 'la página se quedó con el alto del teclado: lo que falta (336)');
+check(desfaseVisible({ offsetTop: 336, height: 800, scale: 1 }, 800) === 336, 'o lo visible se quedó bajado: lo mismo');
+check(desfaseVisible({ offsetTop: 40, height: 800, scale: 1 }, 800) === 0, 'el rebote al llegar al final (menos de 80 px) no cuenta');
+check(desfaseVisible({ offsetTop: 0, height: 464, scale: 1 }, 800) === 0, 'con el teclado abierto, nada (eso lo lleva --teclado)');
+check(desfaseVisible({ offsetTop: 300, height: 400, scale: 2 }, 800) === 0, 'con un pellizco, nada');
+check(desfaseVisible(null, 800) === 0, 'sin visualViewport, nada');
+
+console.log('\nLo que hace la app');
+const p = src('ui/pulido.js');
+check(/vigilarAjuste/.test(p) && /setTimeout\(revisarAjuste, 350\)/.test(p) && /addEventListener\('scroll', \(\) => \{ ultimoScroll = Date\.now\(\); vigilarAjuste\(\); \}/.test(p) && /'focusout'/.test(p), 'lo vigila al desplazarse, al cerrarse el teclado y al cambiar lo visible, y espera un momento (no es el rebote)');
+check(/window\.scrollTo\(window\.scrollX, Math\.max\(0, y - 1\)\); window\.scrollTo\(window\.scrollX, y\)/.test(p) && /empujon\(\);\s*requestAnimationFrame/.test(p), 'primero un toque al desplazamiento, para que WebKit lo recoloque');
+check(/el\.tagName === 'TEXTAREA'/.test(p) && /'focusout'[\s\S]{0,400}escribe\(d\.activeElement\)[\s\S]{0,200}ultimoScroll < 200/.test(p), 'y al cerrarse el teclado (también el del chat), el toque, sin frenar un desplazamiento en marcha');
+check(/setProperty\('--vv-ajuste'/.test(p) && /removeAttribute\('data-vv-ajuste'\)/.test(p), 'si sigue, --vv-ajuste; y en cuanto se arregla, se quita');
+const e = src('estilos.css');
+check(/html\[data-vv-ajuste\] \.tabs \{ bottom: calc\(0px - var\(--vv-ajuste/.test(e) && /html\[data-vv-ajuste\] \.tabs-flota\.tabs-flota \{ bottom: calc\(var\(--tabs-abajo\) - var\(--vv-ajuste/.test(src('ambas-a.css')), 'el menú de abajo (también el flotante) baja eso');
+check(/html\[data-vv-ajuste\]:not\(\[data-teclado\]\) \.chat-barra/.test(e) && /html\[data-vv-ajuste\]:not\(\[data-teclado\]\) \.chat-abajo/.test(e), 'y la caja del chat y su flecha (nunca con el teclado abierto)');
+
+console.log(`\n${ok} correctas, ${mal} fallidas`);
+if (mal) process.exit(1);
