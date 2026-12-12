@@ -68,6 +68,21 @@ informe.nativo = nativo;
 paso(`plataforma ${nativo.plataforma}, motor web ${nativo.motorWeb}, plugins: ${nativo.plugins.join(', ')}`);
 if (nativo.plataforma !== 'android' || !nativo.nativa) fallo('no sabe que es la app de Android');
 
+// (Firebase) Si la compilación trae los avisos del servidor, el móvil se apunta en Google y le llega su token (no se
+// apunta en la base: es la demo; el token no se escribe en el registro)
+if (nativo.plugins.includes('PushNotifications')) {
+  informe.fcm = await page.evaluate(() => new Promise((listo) => {
+    const P = window.Capacitor.Plugins.PushNotifications;
+    const fin = (r) => listo(r);
+    setTimeout(() => fin({ token: false, motivo: 'sin respuesta en 40 s' }), 40000);
+    P.addListener('registration', (t) => fin({ token: typeof t?.value === 'string' && t.value.length > 30, largo: String(t?.value || '').length }));
+    P.addListener('registrationError', (e) => fin({ token: false, motivo: String(e?.error || e).slice(0, 160) }));
+    Promise.resolve(P.requestPermissions()).then(() => P.register()).catch((e) => fin({ token: false, motivo: String(e).slice(0, 160) }));
+  }));
+  paso(`avisos del servidor (Firebase): ${JSON.stringify(informe.fcm)}`);
+  if (!informe.fcm?.token) fallo('Firebase no da el token de avisos');
+} else paso('compilación sin Firebase: sin avisos del servidor');
+
 const cerrar = async () => {
   for (let i = 0; i < 6; i++) {
     let algo = false;
