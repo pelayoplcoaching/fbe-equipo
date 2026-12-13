@@ -27,5 +27,12 @@ const e = src('estilos.css');
 check(/html\[data-vv-ajuste\] \.tabs \{ bottom: calc\(0px - var\(--vv-ajuste/.test(e) && /html\[data-vv-ajuste\] \.tabs-flota\.tabs-flota \{ bottom: calc\(var\(--tabs-abajo\) - var\(--vv-ajuste/.test(src('ambas-a.css')), 'el menú de abajo (también el flotante) baja eso');
 check(/html\[data-vv-ajuste\]:not\(\[data-teclado\]\) \.chat-barra/.test(e) && /html\[data-vv-ajuste\]:not\(\[data-teclado\]\) \.chat-abajo/.test(e), 'y la caja del chat y su flecha (nunca con el teclado abierto)');
 
+// (13/12/2026) Con el teclado abierto en la app de iPhone, lo visible mide como «bajado» (336 px): no hay que tocar nada.
+// Antes, la caja del chat bajaba esos 336 px y se quedaba detrás del teclado (no se veía lo que se escribía)
+check(/const escribe = [^\n]+\n\s*const revisarAjuste/.test(p) && /revisarAjuste = \(\) => \{\s*tAjuste = null;\s*if \(escribe\(d\.activeElement\) \|\| !desfaseVisible/.test(p)
+  && /vigilarAjuste = \(\) => \{\s*clearTimeout\(tAjuste\);\s*if \(escribe\(d\.activeElement\) \|\| !desfaseVisible/.test(p)
+  && /addEventListener\('focusin', \(e\) => \{ if \(escribe\(e\.target\)\) \{ clearTimeout\(tAjuste\); tAjuste = null; ponerAjuste\(0\); \} \}\)/.test(p),
+  'con el teclado abierto (un campo activo), nunca se baja nada: la caja del chat sigue encima del teclado');
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

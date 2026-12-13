@@ -96,21 +96,25 @@ export function instalarTecladoYFormularios(d = typeof document !== 'undefined' 
   let ultimoScroll = 0;
   // el toque: un píxel arriba y vuelta (WebKit recoloca lo fijo al desplazarse)
   const empujon = () => { try { const y = window.scrollY; window.scrollTo(window.scrollX, Math.max(0, y - 1)); window.scrollTo(window.scrollX, y); } catch { /* */ } };
+  // (13/12/2026) Con un campo de texto activo (el teclado abierto), nada: en la app de iPhone, con el teclado abierto, lo
+  // visible mide igual que cuando se queda bajado al cerrarlo, y bajar lo fijo escondía la caja del chat detrás del teclado
+  const escribe = (el) => !!el && (el.tagName === 'TEXTAREA' || !!el.isContentEditable || esCampoDeTexto(el));
   const revisarAjuste = () => {
     tAjuste = null;
-    if (!desfaseVisible(vv, window.innerHeight)) { ponerAjuste(0); return; }
+    if (escribe(d.activeElement) || !desfaseVisible(vv, window.innerHeight)) { ponerAjuste(0); return; }
     empujon();
     requestAnimationFrame(() => ponerAjuste(desfaseVisible(vv, window.innerHeight)));
   };
   const vigilarAjuste = () => {
     clearTimeout(tAjuste);
-    if (!desfaseVisible(vv, window.innerHeight)) { tAjuste = null; ponerAjuste(0); return; }
+    if (escribe(d.activeElement) || !desfaseVisible(vv, window.innerHeight)) { tAjuste = null; ponerAjuste(0); return; }
     tAjuste = setTimeout(revisarAjuste, 350);
   };
   window.addEventListener('scroll', () => { ultimoScroll = Date.now(); vigilarAjuste(); }, { passive: true });
+  // (13/12/2026) Al entrar en un campo (se abre el teclado), fuera el ajuste al momento
+  d.addEventListener('focusin', (e) => { if (escribe(e.target)) { clearTimeout(tAjuste); tAjuste = null; ponerAjuste(0); } });
   // Al cerrarse el teclado (se sale de un campo y no se entra en otro), el toque también, aunque no se note nada raro (hay
   // veces que WebKit lo pinta mal sin que se pueda medir); nunca a mitad de un desplazamiento, para no frenarlo
-  const escribe = (el) => !!el && (el.tagName === 'TEXTAREA' || !!el.isContentEditable || esCampoDeTexto(el));
   d.addEventListener('focusout', (e) => {
     if (!escribe(e.target)) return;
     let n = 0;
