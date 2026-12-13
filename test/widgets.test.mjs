@@ -101,7 +101,22 @@ console.log('\nLos enlaces de los widgets');
     check(app.includes("if (h === 'sesion') { if (!sesionAbierta.current) { accion.current = 'sesion'; setPideSesion((n) => n + 1); } setTab('hoy'); ponerRuta('#hoy'); return; }") && app.includes('sesionAbierta.current = sesionId;'),
       '«Hoy» abre la sesión que toca y, con una ya abierta, se queda en ella');
     const marcas = ['atleta/Conocerte.jsx', 'atleta/Suplementos.jsx', 'TarjetaProtocolos.jsx'].map((f) => readFileSync(new URL(`../web/src/ui/${f}`, import.meta.url), 'utf8'));
-    check(/data-widget="llegas"/.test(marcas[0]) && /data-widget="lodehoy"/.test(marcas[1]) && /data-widget="lodehoy"/.test(marcas[2]), 'las tarjetas llevan su marca (un atributo: sus estilos no cambian de trozo)');
+    check(/data-widget="llegas"/.test(marcas[0]) && /data-widget="lodehoy suplementos"/.test(marcas[1]) && /data-widget="lodehoy protocolos"/.test(marcas[2]), 'las tarjetas llevan su marca (un atributo: sus estilos no cambian de trozo)');
+    // (13/12/2026, remate) cada casilla de «Lo de hoy», a su tarjeta; el menú, a la comida que toca; «Por revisar», con su filtro
+    check(anclaDeEnlace('fbeequipo://suplementos') === 'suplementos' && anclaDeEnlace('fbeequipo://protocolos') === 'protocolos' && pantallaDeEnlace('fbeequipo://protocolos') === '#hoy'
+      && anclaDeEnlace('fbeequipo://ir/comidas/cena') === 'toma-cena' && anclaDeEnlace('fbeequipo://ir/comidas/media_manana') === 'toma-media_manana' && pantallaDeEnlace('fbeequipo://ir/comidas/cena') === '#comidas/cena'
+      && anclaDeEnlace('fbeequipo://ir/comidas/<x>') === null && pantallaDeEnlace('fbeequipo://ir/revisar/sesiones') === '#revisar/sesiones' && pantallaDeEnlace('fbeequipo://ir/revision') === '#revision',
+      '«Lo de hoy», «Menú de hoy» y «Por revisar»: cada parte, a su sitio');
+    const wa = readFileSync(new URL('../web/src/ui/widgets-app.js', import.meta.url), 'utf8');
+    const menu = readFileSync(new URL('../web/src/ui/atleta/MenuHoy.jsx', import.meta.url), 'utf8');
+    const coach = readFileSync(new URL('../web/src/ui/coach/CoachApp.jsx', import.meta.url), 'utf8');
+    const rev = readFileSync(new URL('../web/src/ui/coach/Revisar.jsx', import.meta.url), 'utf8');
+    check(wa.includes('[data-widget~="${a}"]') && menu.includes('data-widget={`toma-${x}`}') && app.includes("h.startsWith('comidas/')")
+      && coach.includes("h.startsWith('revisar/')") && coach.includes('pedirFiltroRevisar(h.slice(8))') && rev.includes("useState(() => tomarFiltroRevisar() || 'todo')") && rev.includes("addEventListener('fbe-filtro-revisar'"),
+      'la app recoge esos enlaces: la comida en Comidas y el filtro de la bandeja (también con ella abierta)');
+    const { pedirFiltroRevisar, tomarFiltroRevisar } = await import('../web/src/ui/coach/revisar-filtro.js');
+    pedirFiltroRevisar('inventado'); const a = tomarFiltroRevisar(); pedirFiltroRevisar('Videos'); const b = tomarFiltroRevisar(); const c = tomarFiltroRevisar();
+    check(a === null && b === 'videos' && c === null, 'el filtro pedido: solo uno que existe, y se toma una vez');
   }
   check(pantallaDeEnlace('fbeequipo://mensajes/0b5a3c2e-1111-2222-3333-444455556666') === '#mensajes/0b5a3c2e-1111-2222-3333-444455556666' && pantallaDeEnlace('fbeequipo://otra') === null && pantallaDeEnlace('https://x.com') === null, 'el chat de un atleta; lo demás, nada');
 }
@@ -133,6 +148,29 @@ console.log('\nLa extensión (nativa/ios/App/FBEWidgets)');
   const pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
   check(pbx.includes('FBEWidgets.appex') && pbx.includes('com.fuerzabasadaenevidencia.equipo.widgets') && pbx.includes('dstSubfolderSpec = 13') && pbx.includes('IPHONEOS_DEPLOYMENT_TARGET = 17.0'), 'el proyecto lleva la extensión (iOS 17), incrustada en la app');
   check(leer('nativa/ios/App/App/ViewController.swift').includes('FbeWidgetsPlugin()') && leer('web/src/ui/atleta/sesion-comun.jsx').includes("m.descansoVivo("), 'el plugin se registra y la sesión manda el descanso');
+}
+
+console.log('\nRemate de los widgets (13/12/2026)');
+{
+  const dir = 'nativa/ios/App/FBEWidgets/';
+  const at = leer(dir + 'AtletaWidgets.swift'), co = leer(dir + 'CoachWidgets.swift'), pr = leer(dir + 'Proveedor.swift'), hoy = leer(dir + 'HoyWidget.swift');
+  const cap = leer('nativa/capturas/Capturas.swift');
+  const fam = (txt, desc) => { const i = txt.indexOf(desc); return i < 0 ? '' : txt.slice(i, txt.indexOf(')', txt.indexOf('supportedFamilies', i)) + 1); };
+  check(/\.systemSmall, \.systemMedium, \.accessoryCircular, \.accessoryRectangular, \.accessoryInline/.test(fam(at, 'Tus suplementos y protocolos'))
+    && /\.systemLarge/.test(fam(at, 'Lo que llevas hecho esta semana')) && /\.accessoryCircular, \.accessoryRectangular/.test(fam(at, 'Tu sueño, tu pulso'))
+    && /\.systemSmall, \.systemMedium, \.accessoryRectangular/.test(fam(at, 'Lo que toca comer')) && /\.accessoryCircular, \.accessoryRectangular, \.accessoryInline/.test(fam(co, 'sesiones, check-in y vídeos'))
+    && /\.systemSmall, \.systemMedium/.test(fam(co, 'los atletas a los que conviene')), 'tamaños nuevos: pequeños, grande y en la pantalla bloqueada');
+  check(at.includes('Link(destination: Enlace.url(c.id.hasPrefix("s:") ? "suplementos" : "protocolos"))') && at.includes('Button(intent: MarcarCosa(id: c.id, hecho: !c.hecho))')
+    && at.includes('Enlace.url("ir/comidas/\\(t)")') && co.includes('Enlace.url("ir/revisar/\\(t.filtro)")') && co.includes('Enlace.url("ir/revision")')
+    && at.includes('Link(destination: Enlace.url("sesion")) { tarjeta }') && co.includes('Enlace.url("mensajes/\\($0.id)")'),
+    'cada parte abre su sitio: la casilla marca y su nombre abre la tarjeta; la comida, el tipo por revisar, la sesión de hoy');
+  // los filtros de Swift, los mismos que acepta la web
+  check(['sesiones', 'checkins', 'videos'].every((f) => co.includes(`filtro: "${f}"`) && leer('web/src/ui/coach/revisar-filtro.js').includes(`'${f}'`)), 'los filtros del widget existen en la bandeja');
+  check(pr.includes('enum RelevanciaHora') && pr.includes('[("desayuno", 5, 11), ("media_manana", 11, 13), ("comida", 13, 16), ("merienda", 16, 20), ("cena", 20, 23)]')
+    && leer('web/src/logica/comidas.js').includes("[['desayuno', 5, 11], ['media_manana', 11, 13], ['comida', 13, 16], ['merienda', 16, 20], ['cena', 20, 23]]")
+    && ['hoy', 'loDeHoy', 'semana', 'llegas', 'menu'].every((t) => (at + hoy).includes(`ProveedorFBE(tipo: .${t})`)) && ['revisar', 'escribir'].every((t) => co.includes(`ProveedorCoach(tipo: .${t})`)),
+    'el montón inteligente sube cada widget a su hora (las franjas de las comidas, las mismas que la web)');
+  check(['2-lo-de-hoy-bloqueada', '3-semana-grande', '4-llegas-bloqueada', '5-menu-bloqueada', '7-revisar-bloqueada'].every((h) => cap.includes(`("${h}"`)) && cap.includes('EscribirVista(e: uno)'), 'las capturas pintan los tamaños nuevos');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

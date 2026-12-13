@@ -204,6 +204,12 @@ private func hojas() -> [(String, AnyView)] {
     let nadie = coach { $0.coach?.escribir = [] }
     let deAtleta = atleta()
     let pocas = atleta { d in d.falta = Array((d.falta ?? []).suffix(3)) }
+    let platoLargo = atleta { $0.menu?.plato = "Salmón al horno con boniato asado y espárragos trigueros" }
+    let uno = coach { $0.coach?.escribir = Array(($0.coach?.escribir ?? []).prefix(1)) }
+    let completaHecha = atleta { d in
+        d.semana = .init(dias: [.init(l: "L", e: "hecho"), .init(l: "M", e: "no"), .init(l: "X", e: "hecho"), .init(l: "J", e: "hecho"), .init(l: "V", e: "hecho"), .init(l: "S", e: "no"), .init(l: "D", e: "no")], hechas: 4, total: 4, racha: 8)
+        d.hoy?.estado = "hecha"
+    }
     let completa = atleta { $0.semana = .init(dias: [.init(l: "L", e: "hecho"), .init(l: "M", e: "hecho"), .init(l: "X", e: "no"), .init(l: "J", e: "hecho"), .init(l: "V", e: "hecho"), .init(l: "S", e: "no"), .init(l: "D", e: "no")], hechas: 4, total: 4, racha: 1) }
 
     let ahora = Date()
@@ -230,11 +236,27 @@ private func hojas() -> [(String, AnyView)] {
             c("rectangular · sin datos", .accessoryRectangular, HoyVista(e: vacio), tinte: HoyVista.tinte(vacio)),
         ], conClaro: false))),
         ("2-lo-de-hoy", AnyView(Hoja(titulo: "Lo de hoy", celdas: [
+            c("pequeño", .systemSmall, LoDeHoyVista(e: atleta())),
+            c("pequeño · todo hecho", .systemSmall, LoDeHoyVista(e: todo), tinte: LoDeHoyVista.tinte(todo)),
+            c("pequeño · sin datos", .systemSmall, LoDeHoyVista(e: vacio)),
             c("mediano", .systemMedium, LoDeHoyVista(e: atleta())),
             c("todo hecho", .systemMedium, LoDeHoyVista(e: todo), tinte: LoDeHoyVista.tinte(todo)),
             c("textos largos", .systemMedium, LoDeHoyVista(e: largo)),
             c("tres casillas", .systemMedium, LoDeHoyVista(e: pocas)),
             c("sin datos", .systemMedium, LoDeHoyVista(e: vacio)),
+        ]))),
+        ("2-lo-de-hoy-bloqueada", AnyView(Hoja(titulo: "Lo de hoy · pantalla bloqueada", celdas: [
+            c("circular", .accessoryCircular, LoDeHoyVista(e: atleta())),
+            c("circular · todo hecho", .accessoryCircular, LoDeHoyVista(e: todo)),
+            c("rectangular", .accessoryRectangular, LoDeHoyVista(e: atleta())),
+            c("rectangular · todo hecho", .accessoryRectangular, LoDeHoyVista(e: todo)),
+            c("en línea", .accessoryInline, LoDeHoyVista(e: atleta())),
+            c("rectangular · sin datos", .accessoryRectangular, LoDeHoyVista(e: vacio)),
+        ], conClaro: false))),
+        ("3-semana-grande", AnyView(Hoja(titulo: "Tu semana · grande", celdas: [
+            c("grande", .systemLarge, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
+            c("grande · semana completa", .systemLarge, SemanaVista(e: completaHecha), tinte: SemanaVista.tinte(completaHecha)),
+            c("grande · descanso", .systemLarge, SemanaVista(e: descanso), tinte: SemanaVista.tinte(descanso)),
         ]))),
         ("3-semana", AnyView(Hoja(titulo: "Tu semana", celdas: [
             c("pequeño", .systemSmall, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
@@ -252,12 +274,30 @@ private func hojas() -> [(String, AnyView)] {
             c("sin datos", .systemSmall, LlegasVista(e: vacio)),
             c("mediano", .systemMedium, LlegasVista(e: medio), tinte: LlegasVista.tinte(medio)),
         ]))),
+        ("4-llegas-bloqueada", AnyView(Hoja(titulo: "Cómo llegas · pantalla bloqueada", celdas: [
+            c("circular · bien", .accessoryCircular, LlegasVista(e: atleta())),
+            c("circular · medio", .accessoryCircular, LlegasVista(e: medio)),
+            c("circular · bajo", .accessoryCircular, LlegasVista(e: bajo)),
+            c("circular · sin datos", .accessoryCircular, LlegasVista(e: vacio)),
+            c("rectangular", .accessoryRectangular, LlegasVista(e: atleta())),
+            c("rectangular · bajo", .accessoryRectangular, LlegasVista(e: bajo)),
+            c("rectangular · sin datos", .accessoryRectangular, LlegasVista(e: vacio)),
+        ], conClaro: false))),
         ("5-menu", AnyView(Hoja(titulo: "Menú de hoy", celdas: [
             c("por comer", .systemMedium, MenuVista(e: atleta()), tinte: MenuVista.tinte(atleta())),
             c("comido", .systemMedium, MenuVista(e: comido), tinte: MenuVista.tinte(comido)),
             c("sin cifras", .systemMedium, MenuVista(e: sinCifras), tinte: MenuVista.tinte(sinCifras)),
             c("sin datos", .systemMedium, MenuVista(e: vacio), tinte: MenuVista.tinte(vacio)),
+            c("pequeño", .systemSmall, MenuVista(e: atleta()), tinte: MenuVista.tinte(atleta())),
+            c("pequeño · comido", .systemSmall, MenuVista(e: comido), tinte: MenuVista.tinte(comido)),
+            c("pequeño · sin cifras", .systemSmall, MenuVista(e: sinCifras), tinte: MenuVista.tinte(sinCifras)),
+            c("pequeño · plato largo", .systemSmall, MenuVista(e: platoLargo), tinte: MenuVista.tinte(platoLargo)),
         ]))),
+        ("5-menu-bloqueada", AnyView(Hoja(titulo: "Menú · pantalla bloqueada", celdas: [
+            c("rectangular", .accessoryRectangular, MenuVista(e: atleta())),
+            c("rectangular · comido", .accessoryRectangular, MenuVista(e: comido)),
+            c("rectangular · sin datos", .accessoryRectangular, MenuVista(e: vacio)),
+        ], conClaro: false))),
         ("6-descanso", AnyView(Hoja(titulo: "Descanso en vivo", celdas: [
             c("pantalla bloqueada", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24))),
             c("acabado (antes de que la app despierte)", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.descansoAcabado, true)),
@@ -286,6 +326,15 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano", .systemMedium, PorRevisarVista(e: soloCoach)),
             c("mediano · nada", .systemMedium, PorRevisarVista(e: cero)),
         ]))),
+        ("7-revisar-bloqueada", AnyView(Hoja(titulo: "Por revisar · pantalla bloqueada", celdas: [
+            c("circular", .accessoryCircular, PorRevisarVista(e: soloCoach)),
+            c("circular · nada", .accessoryCircular, PorRevisarVista(e: cero)),
+            c("circular · 16", .accessoryCircular, PorRevisarVista(e: muchos)),
+            c("rectangular", .accessoryRectangular, PorRevisarVista(e: soloCoach)),
+            c("rectangular · nada", .accessoryRectangular, PorRevisarVista(e: cero)),
+            c("en línea", .accessoryInline, PorRevisarVista(e: soloCoach)),
+            c("rectangular · atleta", .accessoryRectangular, PorRevisarVista(e: deAtleta)),
+        ], conClaro: false))),
         ("9-tintado", AnyView(Hoja(titulo: "Iconos tintados o transparentes (iOS 18 y 26)", celdas: [
             c("Hoy", .systemSmall, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
             c("Hoy · hecha", .systemSmall, HoyVista(e: hecha), tinte: HoyVista.tinte(hecha)),
@@ -293,6 +342,9 @@ private func hojas() -> [(String, AnyView)] {
             c("Cómo llegas", .systemSmall, LlegasVista(e: atleta())),
             c("Hoy", .systemMedium, HoyVista(e: atleta()), tinte: HoyVista.tinte(atleta())),
             c("Lo de hoy", .systemMedium, LoDeHoyVista(e: atleta())),
+            c("Lo de hoy · pequeño", .systemSmall, LoDeHoyVista(e: atleta())),
+            c("Menú · pequeño", .systemSmall, MenuVista(e: atleta()), tinte: MenuVista.tinte(atleta())),
+            c("Tu semana · grande", .systemLarge, SemanaVista(e: atleta()), tinte: SemanaVista.tinte(atleta())),
             c("Menú", .systemMedium, MenuVista(e: atleta()), tinte: MenuVista.tinte(atleta())),
             c("Por revisar", .systemMedium, PorRevisarVista(e: soloCoach)),
             c("A quién escribir", .systemMedium, EscribirVista(e: soloCoach)),
@@ -301,6 +353,9 @@ private func hojas() -> [(String, AnyView)] {
             c("mediano", .systemMedium, EscribirVista(e: soloCoach)),
             c("nadie hoy", .systemMedium, EscribirVista(e: nadie)),
             c("atleta", .systemMedium, EscribirVista(e: deAtleta)),
+            c("pequeño", .systemSmall, EscribirVista(e: soloCoach)),
+            c("pequeño · nadie hoy", .systemSmall, EscribirVista(e: nadie)),
+            c("pequeño · solo uno", .systemSmall, EscribirVista(e: uno)),
         ]))),
     ]
 }

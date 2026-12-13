@@ -190,10 +190,16 @@ export function oirDescanso() {
 // (13/12/2026) cada widget, a su sitio exacto y no solo a la app: «Hoy» (y la sesión en vivo) abre la sesión de hoy (#sesion: si
 // ya hay una abierta, se queda en ella; ui/atleta/AtletaApp.jsx); «Cómo llegas» y «Lo de hoy» bajan en Hoy hasta su tarjeta
 // (ANCLAS: la tarjeta lleva data-widget, un atributo, para no repartir sus estilos entre dos trozos)
-const SITIOS = { sesion: '#sesion', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
-const ANCLAS = { llegas: 'llegas', hoy: 'lodehoy' };
+// (13/12/2026, remate de widgets) cada casilla de «Lo de hoy» abre su tarjeta (suplementos o protocolos); «Menú de hoy»,
+// la comida que toca en Comidas (fbeequipo://ir/comidas/cena); «Por revisar», la bandeja con su filtro
+// (fbeequipo://ir/revisar/sesiones: lo recoge CoachApp)
+const SITIOS = { sesion: '#sesion', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', suplementos: '#hoy', protocolos: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+const ANCLAS = { llegas: 'llegas', hoy: 'lodehoy', suplementos: 'suplementos', protocolos: 'protocolos' };
 export function anclaDeEnlace(url) {
-  const m = /^fbeequipo:\/\/([a-z]+)\/?$/i.exec(String(url || '').trim());
+  const u = String(url || '').trim();
+  const toma = /^fbeequipo:\/\/ir\/comidas\/([a-z_]{1,20})$/i.exec(u);
+  if (toma) return `toma-${toma[1].toLowerCase()}`;
+  const m = /^fbeequipo:\/\/([a-z]+)\/?$/i.exec(u);
   return m ? ANCLAS[m[1].toLowerCase()] || null : null;
 }
 // Baja hasta la tarjeta en cuanto está pintada (la app puede estar arrancando): hasta 5 s; y otra vez un momento después,
@@ -201,7 +207,7 @@ export function anclaDeEnlace(url) {
 function irAAncla(a) {
   let n = 0;
   const ver = () => {
-    const el = typeof document !== 'undefined' && document.querySelector(`[data-widget="${a}"]`);
+    const el = typeof document !== 'undefined' && document.querySelector(`[data-widget~="${a}"]`);
     if (!el) { if (++n < 34) setTimeout(ver, 150); return; }
     const quieto = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
     const bajar = (suave) => { try { el.scrollIntoView({ block: 'center', behavior: suave && !quieto ? 'smooth' : 'auto' }); } catch { /* */ } };

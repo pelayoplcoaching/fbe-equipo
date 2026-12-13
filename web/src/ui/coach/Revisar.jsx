@@ -39,6 +39,7 @@ import { Linea } from './RevisionProgreso.jsx';
 import { textoCardio } from '../../logica/cardio.js';
 import { HojaProgramar } from './RevisionTodo.jsx';
 import { perezoso } from '../perezoso.jsx';
+import { tomarFiltroRevisar } from './revisar-filtro.js';
 // (protocolos, 39-40) quién lleva 5 días sin marcar uno y la vista por protocolo: se carga aparte (migración 117)
 const ProtocolosRevisar = perezoso(() => import('./ProtocolosRevisar.jsx'), 'ProtocolosRevisar', { mientras: null });
 
@@ -130,7 +131,9 @@ const ORDENES_REVISAR = [['reciente', 'Lo más reciente primero'], ['urgente', '
 // que llega sin mover la lista, el contexto de cada atleta y lo revisado hoy
 export function Revisar({ bandeja, abrirAtleta }) {
   const { api, aviso } = useApp();
-  const [filtro, setFiltro] = useState('todo');
+  const [filtro, setFiltro] = useState(() => tomarFiltroRevisar() || 'todo');
+  // (13/12/2026) con la bandeja ya abierta, el widget «Por revisar» también cambia el filtro
+  useEffect(() => { const f = () => { const k = tomarFiltroRevisar(); if (k) setFiltro(k); }; window.addEventListener('fbe-filtro-revisar', f); return () => window.removeEventListener('fbe-filtro-revisar', f); }, []);
   const [plegados, setPlegados] = useState(() => new Set());
   // (tu lado 708) la bandeja se queda a cero: lo celebra la mano y, con los sonidos puestos, el oído
   const totalAntes = useRef(null);

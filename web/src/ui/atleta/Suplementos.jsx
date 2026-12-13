@@ -39,7 +39,7 @@ export function TarjetaSuplementos({ estado }) {
   return (
     <>
       {total > 0 && (
-        <section class="panel panel-pad pila-s tarjeta-suplementos" aria-label="Tus suplementos" data-widget="lodehoy">
+        <section class="panel panel-pad pila-s tarjeta-suplementos" aria-label="Tus suplementos" data-widget="lodehoy suplementos">
           <div class="separa">
             <strong>Tus suplementos</strong>
             <span class={`chip ${quedan ? '' : 'ok'}`}>{quedan ? (quedan === 1 ? 'Te queda 1' : `Te quedan ${quedan}`) : 'Hecho por hoy'}</span>

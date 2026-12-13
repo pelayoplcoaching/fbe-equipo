@@ -306,6 +306,8 @@ export function AtletaApp() {
       if (apuntarIrAPost(location.hash)) { if (tabsRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
       if (tabsRef.current.some(([t]) => t === h)) { setTab(h); noLeidos.recargar(true); }
       else if (h.startsWith('hoy/')) setTab('hoy');
+      // (13/12/2026) el widget «Menú de hoy» (fbeequipo://ir/comidas/cena): a Comidas (y la app baja hasta esa comida)
+      else if (h.startsWith('comidas/') && tabsRef.current.some(([t]) => t === 'comidas')) { setTab('comidas'); ponerRuta('#comidas'); }
     };
     const llega = () => { noLeidos.recargar(true); programa.recargar(true); };
     window.addEventListener('hashchange', ir);

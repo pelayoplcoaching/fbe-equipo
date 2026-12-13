@@ -125,7 +125,7 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
         <div class="panel">
           <ul class="lista">
             {tomas.filter((x) => deHoy.some((e) => e.toma === x)).map((x) => (
-              <li key={x} class="panel-pad pila-xs">
+              <li key={x} class="panel-pad pila-xs" data-widget={`toma-${x}`}>
                 <span class="etq">{NOMBRE_TOMA[x]}{x === tomaMarcada && <span class="kd-ahora">Ahora</span>}</span>
                 {deHoy.filter((e) => e.toma === x).map((e) => (
                   <div class={`entrada-menu ${e.hecho ? 'hecha' : ''}`} key={e.id}>

@@ -31,6 +31,7 @@ import { AvisoNovedades, prepararVersionVista } from '../Novedades.jsx';
 import { Escena200, useEscena200 } from '../Escena200.jsx';
 import { fijarUnidadPeso } from '../../logica/unidades.js';
 import { useMarcaPagina } from '../marca-pagina.js';
+import { pedirFiltroRevisar } from './revisar-filtro.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
 import { anadirImagenes } from '../../logica/imagenes.js';
 
@@ -126,6 +127,8 @@ export function CoachApp() {
       // (el #hash vuelve a «#mensajes»: así la siguiente de esa misma conversación también la abre)
       if (chat) { setFicha(null); setTab('mensajes'); setPeticion({ tab: 'mensajes', atletaId: chat, id: Date.now() }); sinLeer.recargar(true); ponerRuta('#mensajes'); return; }
       if (apuntarIrAPost(location.hash)) { setFicha(null); if (pestanasRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
+      // (13/12/2026) el widget «Por revisar»: cada tipo abre la bandeja con su filtro (fbeequipo://ir/revisar/sesiones)
+      if (h.startsWith('revisar/') && pestanasRef.current.some(([t]) => t === 'revisar')) { pedirFiltroRevisar(h.slice(8)); setFicha(null); setTab('revisar'); bandeja.recargar(true); ponerRuta('#revisar'); return; }
       if (pestanasRef.current.some(([t]) => t === h)) { setFicha(null); setTab(h); bandeja.recargar(true); }
     };
     const llega = () => { bandeja.recargar(true); sinLeer.recargar(true); };
