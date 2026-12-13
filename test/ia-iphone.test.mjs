@@ -3,6 +3,8 @@
 //   node test/ia-iphone.test.mjs
 import { readFileSync } from 'node:fs';
 import { leerSerie, numerosEnCifras, cifrasDichas, leerRespuestaSerie, juntarSerie, instruccionesSerie, algoEntendido } from '../web/src/logica/ia-serie.js';
+import { leerLineasComida, INSTRUCCIONES_FOTO } from '../web/src/logica/ia-comida.js';
+import { pesosDeMarcas } from '../web/src/logica/siri.js';
 import { marcasDeTexto, leerMarcasModelo, etiquetaMarca, textoSemana, leerResumen, INSTRUCCIONES_RESUMEN, INSTRUCCIONES_MARCAS } from '../web/src/logica/ia-coach.js';
 
 let ok = 0, fallos = 0;
@@ -71,6 +73,23 @@ const det = leer('web/src/ui/coach/RevisionDetalle.jsx');
 check(/perezoso\(\(\) => import\('\.\/IACoach\.jsx'\), 'ResumenSemanaIA'/.test(det) && /<MarcasCheckin texto=\{x\.checkin\.notas\}/.test(det), 'en la revisión semanal: el resumen arriba y las marcas bajo lo que escribe en el check-in');
 const iac = leer('web/src/ui/coach/IACoach.jsx');
 check(/!res && modelo !== 'si'/.test(iac) && /Resumir con tu iPhone/.test(iac), 'el resumen solo se ofrece en el iPhone con Apple Intelligence y se hace al tocar');
+
+console.log('\nLa foto del plato (iOS 27)');
+check(igual(leerLineasComida('pechuga de pollo | 150\n- arroz blanco cocido | 180 g\nbrócoli|90\nnada que ver\nagua | 0'), [{ nombre: 'pechuga de pollo', gramos: 150 }, { nombre: 'arroz blanco cocido', gramos: 180 }, { nombre: 'brócoli', gramos: 90 }]), 'lo que ve el modelo se lee como «Con tus palabras» (nombre | gramos; lo raro, fuera)');
+check(/No pongas alimentos que no se vean/.test(INSTRUCCIONES_FOTO) && /nombre \| gramos/.test(INSTRUCCIONES_FOTO), 'el modelo solo dice lo que ve, con el mismo formato');
+const prod = leer('web/src/ui/atleta/Productos.jsx');
+check(/fotoIA && <label class="bnc-accion bnc-palabras" data-foto-plato/.test(prod) && /setFotoIA\(true\)/.test(prod) && /e\?\.fotos/.test(prod), '«Foto del plato» solo sale si el iPhone entiende fotos (iOS 27 con Apple Intelligence)');
+check(/ponerEntendidos\(lista\)/.test(prod) && /buscarBasicos\(filas, a\.nombre, 1\)/.test(prod), 'cada alimento se busca entre los básicos: las cifras salen de ahí, no del modelo');
+check(/Lo ha mirado tu iPhone, sin enviar nada/.test(prod), 'y se dice que lo ha mirado el iPhone, sin enviar nada');
+
+console.log('\nSiri');
+const atajos = leer('nativa/ios/App/App/Atajos.swift');
+for (const i of ['CuantaProteina', 'ApuntarPeso', 'SaltarDescansoSiri', 'MasDescansoSiri']) check(new RegExp(`AppShortcut\\(intent: ${i}\\(\\)`).test(atajos), `«${i}» en Siri y Atajos`);
+check((atajos.match(/AppShortcut\(intent:/g) || []).length <= 10, 'como mucho diez órdenes (el límite de Apple)');
+check(/requestValueDialog: IntentDialog\("¿Cuánto pesas hoy\?"\)/.test(atajos) && /kg >= 25, kg <= 300/.test(atajos), '«Apunta mi peso» pregunta cuánto y no acepta pesos imposibles');
+check(/!e\.enSerie && e\.fin > Date\(\)/.test(atajos), 'saltar o alargar el descanso solo si hay uno en marcha');
+check(igual(pesosDeMarcas([{ tipo: 'peso', id: '82.4', hecho: true, fecha: '2026-12-13' }, { tipo: 'peso', id: '82.1', hecho: true, fecha: '2026-12-13' }, { tipo: 'peso', id: '900', hecho: true, fecha: '2026-12-13' }, { tipo: 'cosa', id: 's:x', hecho: true, fecha: '2026-12-13' }], '2026-12-13'), [{ kg: 82.1, fecha: '2026-12-13' }]), 'el peso dicho a Siri se apunta al abrir la app (el último del día; los imposibles, no)');
+check(/pesosDeMarcas\(marcas, fechaMadrid\(\)\)/.test(leer('web/src/ui/widgets-app.js')) && /api\.guardarPeso\(yo\.id, p\.fecha, p\.kg\)/.test(leer('web/src/ui/widgets-app.js')), 'y se guarda como el peso de ese día');
 
 console.log('\nEl puente nativo (IA.swift)');
 const swift = leer('nativa/ios/App/App/IA.swift');

@@ -94,6 +94,14 @@ export function aplicarMarcas({ api, backend }) {
     if (!marcas.length) return 0;
     const { ordenesDeMarcas } = await import('../logica/widgets.js');
     let n = 0;
+    // (IA del iPhone, 13/12/2026) el peso dicho a Siri (logica/siri.js)
+    const pesos = marcas.some((m) => m?.tipo === 'peso') ? (await import('../logica/siri.js')).pesosDeMarcas(marcas, fechaMadrid()) : [];
+    if (pesos.length) {
+      try {
+        const yo = await api.miAtleta();
+        if (yo?.id) for (const p of pesos) { await api.guardarPeso(yo.id, p.fecha, p.kg); n++; }
+      } catch { /* (si no se puede, no frena lo demás) */ }
+    }
     for (const o of ordenesDeMarcas(marcas, fechaMadrid())) {
       try {
         if (o.tipo === 'suplemento') await api.tomarSuplemento(o.id, o.fecha, o.hecho);

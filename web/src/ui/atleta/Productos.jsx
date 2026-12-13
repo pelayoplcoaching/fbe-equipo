@@ -66,8 +66,12 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
     if (!esApp()) return undefined;
     let vivo = true;
     Promise.resolve(pluginNativo('FbeApp')?.comidaEstado?.()).then((r) => { if (vivo && r) setNativa(r); }).catch(() => {});
+    // (IA del iPhone, 13/12/2026) la foto del plato: con iOS 27 y Apple Intelligence
+    if (pluginNativo('FbeApp')?.iaImagen) import('../../datos/ia-iphone.js').then((m) => m.estadoIA()).then((e) => { if (vivo && e?.fotos) setFotoIA(true); }).catch(() => {});
     return () => { vivo = false; };
   }, []);
+  const [fotoIA, setFotoIA] = useState(false);
+  const [deFoto, setDeFoto] = useState(false);
   const escanear = async () => {
     setError(null);
     const P = pluginNativo('FbeApp');
@@ -86,6 +90,28 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
   };
   const [frase, setFrase] = useState('');
   const [entendidos, setEntendidos] = useState(null); // [{ nombre, gramos, p }]
+  // (IA del iPhone) lo entendido, de la frase o de la foto: cada alimento buscado entre los básicos
+  const ponerEntendidos = async (lista) => {
+    const filas = basicos || (await import('../../datos/alimentos-basicos.js')).ALIMENTOS_BASICOS;
+    if (!basicos) setBasicos(filas);
+    vibrar('elegir');
+    try { document.activeElement?.blur?.(); } catch { /* */ }
+    setTimeout(() => { try { document.getElementById('prod-entendido-t')?.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* */ } }, 120);
+    setEntendidos(lista.map((a, i) => ({ k: i, nombre: String(a.nombre), gramos: Math.min(MAX_GRAMOS, Math.round(Number(a.gramos))), p: buscarBasicos(filas, a.nombre, 1)[0] || null })));
+  };
+  const fotoPlato = async (archivo) => {
+    if (!archivo) return;
+    setVista('palabras'); setDeFoto(true); setOcupado(true); setError(null); setEntendidos(null);
+    try {
+      const [{ INSTRUCCIONES_FOTO, PREGUNTA_FOTO, leerLineasComida, fotoParaModelo }, ia] = await Promise.all([import('../../logica/ia-comida.js'), import('../../datos/ia-iphone.js')]);
+      const b64 = await fotoParaModelo(archivo);
+      const r = await ia.responderConFoto(INSTRUCCIONES_FOTO, PREGUNTA_FOTO, b64, { tope: 200 });
+      const lista = leerLineasComida(r);
+      if (!lista.length) setError('No he reconocido la comida de la foto. Prueba con el plato de frente y con buena luz, o escríbelo con tus palabras.');
+      else await ponerEntendidos(lista);
+    } catch { setError('No he podido mirar la foto. Prueba otra vez.'); }
+    setOcupado(false);
+  };
   const entender = async (e) => {
     e?.preventDefault?.();
     if (frase.trim().length < 3) { setError('Escribe lo que has comido.'); return; }
@@ -94,15 +120,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
       const r = await pluginNativo('FbeApp')?.entenderComida?.({ texto: frase.trim() });
       const lista = Array.isArray(r?.alimentos) ? r.alimentos.filter((a) => a && a.nombre && Number(a.gramos) > 0) : [];
       if (!lista.length) setError('No lo he entendido. Prueba con algo como «200 g de pollo con arroz y un plátano».');
-      else {
-        const filas = basicos || (await import('../../datos/alimentos-basicos.js')).ALIMENTOS_BASICOS;
-        if (!basicos) setBasicos(filas);
-        // (540) entendido: un toque, el teclado se guarda solo (541) y la lista sube a la vista (542)
-        vibrar('elegir');
-        try { document.activeElement?.blur?.(); } catch { /* */ }
-        setTimeout(() => { try { document.getElementById('prod-entendido-t')?.scrollIntoView({ block: 'start', behavior: sinMovimiento() ? 'auto' : 'smooth' }); } catch { /* */ } }, 120);
-        setEntendidos(lista.map((a, i) => ({ k: i, nombre: String(a.nombre), gramos: Math.min(MAX_GRAMOS, Math.round(Number(a.gramos))), p: buscarBasicos(filas, a.nombre, 1)[0] || null })));
-      }
+      // (540) entendido: un toque, el teclado se guarda solo (541) y la lista sube a la vista (542)
+      else { setDeFoto(false); await ponerEntendidos(lista); }
     } catch { setError('No lo he entendido. Prueba otra vez.'); }
     setOcupado(false);
   };
@@ -223,7 +242,7 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
                 </li>
               ))}
             </ul>
-            <p class="mini terciario bnc-nota"><Icono n="movil" class="bnc-nota-i" /><span>Los gramos de lo que no dices con número son aproximados: cámbialos si no cuadran. Lo ha entendido tu iPhone, sin enviar nada.</span></p>
+            <p class="mini terciario bnc-nota"><Icono n="movil" class="bnc-nota-i" /><span>{deFoto ? 'Los gramos son a ojo, de la foto: cámbialos si no cuadran. Lo ha mirado tu iPhone, sin enviar nada.' : 'Los gramos de lo que no dices con número son aproximados: cámbialos si no cuadran. Lo ha entendido tu iPhone, sin enviar nada.'}</span></p>
             <button type="button" class="btn btn-primario bnc-sumar" disabled={!conValores.length} onClick={sumarEntendidos}><Icono n="mas" /> Sumar {conValores.length === 1 ? 'esto' : `estos ${conValores.length}`} a lo del día</button>
           </section>
         )}
@@ -273,6 +292,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
         <button type="button" class="bnc-accion" disabled={ocupado} onClick={() => { setError(null); setVista('buscar'); }}><span class="bnc-ico"><Icono n="buscar" class="bnc-ico-svg" /></span><span>Buscar por nombre</span></button>
         {nativa?.etiqueta && <button type="button" class="bnc-accion bnc-etiqueta" disabled={ocupado} onClick={leerEtiqueta} data-etiqueta=""><span class="bnc-ico"><Icono n="documento" class="bnc-ico-svg" /></span><span>Leer la etiqueta</span></button>}
         {nativa?.ia === 'si' && <button type="button" class="bnc-accion bnc-palabras" disabled={ocupado} onClick={() => { setError(null); setVista('palabras'); }} data-palabras=""><span class="bnc-ico"><Icono n="texto" class="bnc-ico-svg" /></span><span>Con tus palabras</span></button>}
+        {/* (IA del iPhone, 13/12/2026) la foto del plato: el iPhone pregunta si hacerla o elegirla de la galería */}
+        {fotoIA && <label class="bnc-accion bnc-palabras" data-foto-plato=""><span class="bnc-ico"><Icono n="camara" class="bnc-ico-svg" /></span><span>Foto del plato</span><input type="file" accept="image/*" class="sr" disabled={ocupado} onChange={(e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; fotoPlato(f); }} /></label>}
       </div>
       <form class="fila" onSubmit={(e) => { e.preventDefault(); porCodigo(codigo); }}>
         <label class="sr" for="prod-codigo">Código de barras</label>

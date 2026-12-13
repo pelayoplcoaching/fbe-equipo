@@ -94,7 +94,8 @@ console.log('\n5 · Siri, Atajos y el botón de acción');
   const at = leer('nativa/ios/App/App/Atajos.swift');
   check(at.includes('AppShortcutsProvider') && at.includes('AbrirSesionHoy') && at.includes('QueMeTocaHoy') && at.includes('ApuntarCosaHoy') && at.includes('EmpezarDescanso'), 'empezar la sesión, qué toca hoy, apuntar un suplemento o protocolo y empezar un descanso');
   check((at.match(/\\\(\.applicationName\)/g) || []).length >= 6, 'cada frase lleva el nombre de la app (lo pide Apple)');
-  check(!/peso|kg/i.test(at), 'Siri no dice el peso');
+  // (IA del iPhone, 13/12/2026) «Apunta mi peso» (aprobado por Pelayo): se le dice a Siri, pero Siri nunca lo dice en voz alta
+  check(!at.split('\n').some((l) => /\.result\(dialog|IntentDialog\(stringLiteral/.test(l) && /\bkg\b|\\\((kg|redondo)/.test(l)), 'Siri no dice el peso');
   check(leer('nativa/ios/App/App/FbeWidgetsPlugin.swift').includes('updateAppShortcutParameters'), 'al cambiar lo de hoy, Siri se entera de las cosas que se pueden apuntar');
   const pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
   check(pbx.includes('Atajos.swift in Sources') && pbx.includes('FbeAppPlugin.swift in Sources'), 'los archivos nuevos están en el proyecto');
