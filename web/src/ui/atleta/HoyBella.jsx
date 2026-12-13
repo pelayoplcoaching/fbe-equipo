@@ -3,10 +3,12 @@
 // CSS no puede saber solo: lo apunta en atributos (data-hb-*) o variables (--hb-*) de lo que ya pinta Hoy, sin añadir ni
 // quitar nada de su árbol. Se repasa cuando Hoy cambia (MutationObserver, sin mirar atributos: los suyos no lo despiertan)
 // y una vez por minuto (la hora de «hasta las…»).
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import { useMarcaPagina } from '../marca-pagina.js';
 
 const dosCifras = (n) => String(n).padStart(2, '0');
+// (1105) lo último que se probó para «hasta las…» (la hora, el ancho y el texto de la fila): sin cambios, no se vuelve a medir
+let ultimaHasta = null;
 
 function aplicar(raiz) {
   const hero = raiz.querySelector('.hero-dia');
@@ -31,8 +33,20 @@ function aplicar(raiz) {
       const m = Number(/\d+/.exec(reloj.textContent)?.[0]);
       const f = new Date(Date.now() + m * 60000);
       const t = !empezada && m > 0 && m < 300 ? `hasta las ${f.getHours()}:${dosCifras(f.getMinutes())}` : null;
-      if (t && texto.getAttribute('data-hb-hasta') !== t) texto.setAttribute('data-hb-hasta', t);
-      if (!t && texto.hasAttribute('data-hb-hasta')) texto.removeAttribute('data-hb-hasta');
+      // (v0.320.7, pruebas de punta a punta) solo si cabe en la línea: en un móvil de 390 px, con «6 ejercicios» al lado, la
+      // hora partía la fila en dos y la tarjeta crecía 38 px (y todo lo de debajo saltaba al llegar este trozo). Se prueba
+      // aquí mismo, antes de que se pinte nada, y si la fila crece se quita; solo se vuelve a probar si cambia algo
+      const meta = reloj.parentElement;
+      const clave = t && meta ? `${t}|${meta.clientWidth}|${meta.textContent}` : null;
+      if (clave !== ultimaHasta) {
+        ultimaHasta = clave;
+        if (texto.hasAttribute('data-hb-hasta')) texto.removeAttribute('data-hb-hasta');
+        if (t && meta) {
+          const alto = meta.getBoundingClientRect().height;
+          texto.setAttribute('data-hb-hasta', t);
+          if (meta.getBoundingClientRect().height > alto + 1) texto.removeAttribute('data-hb-hasta');
+        }
+      }
     }
   }
   agrupar(raiz);
@@ -85,12 +99,16 @@ function pegadas(raiz) {
 
 export function HoyBella() {
   useMarcaPagina('hbella');
-  useEffect(() => {
+  // (v0.320.7) en useLayoutEffect y el primer repaso al momento: al volver a Hoy (el trozo ya cargado) todo sale ya puesto
+  // en el primer pintado; antes, con useEffect, Hoy se pintaba un fotograma sin agrupar ni medir y luego saltaba
+  useLayoutEffect(() => {
     const raiz = document.querySelector('.contenido') || document.body;
     let raf = 0, rafP = 0;
     const pedir = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; try { aplicar(raiz); } catch { /* */ } }); };
     const pedirP = () => { if (!rafP) rafP = requestAnimationFrame(() => { rafP = 0; try { pegadas(raiz); } catch { /* */ } }); };
-    pedir(); pedirP();
+    ultimaHasta = null;
+    try { aplicar(raiz); } catch { /* */ }
+    pedirP();
     const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(pedir) : null;
     mo?.observe(raiz, { childList: true, subtree: true, characterData: true });
     const cada = setInterval(pedir, 60000);
