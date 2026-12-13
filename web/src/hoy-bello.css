@@ -42,6 +42,8 @@
   .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child):not(#h#h#h#h#h#h#h#h#h#h) { --n: 2; row-gap: var(--esp-10); }
   .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child) > .dial:nth-child(3):not(#h#h#h#h#h#h#h#h#h#h)::before { display: none; }
 }
+/* 1119 "Contestar" de "Como llegas", en una pastilla pequena */
+.hbella .diales .dial[data-estado="sin_respuesta"] .dial-estado:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-block; margin-top: var(--esp-2); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--accion-suave); }
 /* 1120 las rayas que separan los diales, que se apagan arriba y abajo */
 .hbella .diales .dial + .dial:not(#h#h#h#h#h#h#h#h#h#h)::before { background: linear-gradient(transparent, var(--linea) 30%, var(--linea) 70%, transparent); top: 10%; bottom: 10%; }
 
@@ -50,6 +52,13 @@
 @media (max-width: 379.98px) {
   .hbella .tu-dia .fila-dia .pila-xs > span:first-child:not(#h#h#h#h#h#h#h#h#h#h) { font-stretch: 88%; letter-spacing: -0.005em; }
 }
+
+/* 1121 (aprobada por Pelayo, cambia la lista) lo hecho se agrupa: con dos o mas filas hechas, la primera dice "2 hechas" y las demas se recogen
+   hasta que se toca (data-hb-recoge, data-hb-hecho, data-hb-primera y data-hb-hechas, de HoyBella.jsx) */
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-hecho]:not([data-hb-primera]):not(#h#h#h#h#h#h#h#h#h#h) { display: none; }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h) { display: none; }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia:not(#h#h#h#h#h#h#h#h#h#h)::after { content: attr(data-hb-hechas); grid-column: 2; align-self: center; font-weight: 600; color: var(--tinta-2); }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > svg:last-child:not(#h#h#h#h#h#h#h#h#h#h) { transform: rotate(90deg); }
 
 /* -- 6 - De tu coach -- */
 /* 1128 la etiqueta de cada tramo, solida y con su sombra solo mientras va pegada arriba (data-hb-pegada, HoyBella.jsx) */

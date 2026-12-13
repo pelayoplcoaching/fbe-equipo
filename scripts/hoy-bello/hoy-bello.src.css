@@ -53,7 +53,7 @@
   .hbella .tu-dia .fila-dia .pila-xs > span:first-child§ { font-stretch: 88%; letter-spacing: -0.005em; }
 }
 
-/* 1121 (aprobada, ◆ ✎) lo hecho se agrupa: con dos o mas filas hechas, la primera dice «2 hechas» y las demas se recogen
+/* 1121 (aprobada por Pelayo, cambia la lista) lo hecho se agrupa: con dos o mas filas hechas, la primera dice «2 hechas» y las demas se recogen
    hasta que se toca (data-hb-recoge, data-hb-hecho, data-hb-primera y data-hb-hechas, de HoyBella.jsx) */
 .hbella .tu-dia ul[data-hb-recoge] > li[data-hb-hecho]:not([data-hb-primera])§ { display: none; }
 .hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > .pila-xs§ { display: none; }
