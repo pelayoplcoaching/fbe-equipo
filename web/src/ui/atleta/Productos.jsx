@@ -221,6 +221,8 @@ export function SumarProducto({ alSumar, alVolver, inicio = 'inicio' }) {
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.currentTarget.form?.requestSubmit?.(); } }} />
           <button type="submit" class={`btn btn-primario${ocupado ? ' bnc-pensando' : ''}`} style="justify-self:start" disabled={ocupado}><Icono n="texto" /> {ocupado ? 'Pensando…' : 'Entenderlo'}</button>
         </form>
+        {/* (IA del iPhone) mientras mira la foto del plato, su ilustración */}
+        {ocupado && deFoto && <Imagen id="ia-foto-plato" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />}
         {/* (76) mientras piensa, tres filas que brillan */}
         {ocupado && <div class="bnc-esqueleto" aria-hidden="true"><span class="bnc-hueso" /><span class="bnc-hueso bnc-hueso-2" /><span class="bnc-hueso bnc-hueso-3" /></div>}
         {/* (89) el error, con su icono */}

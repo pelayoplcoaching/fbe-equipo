@@ -5,6 +5,7 @@
 //     este móvil para esa semana mientras el atleta no escriba nada nuevo.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Icono, useApp } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { esApp } from '../nativo.js';
 import { NOMBRE_ZONA } from '../../logica/calculos.js';
 import { marcasDeTexto, INSTRUCCIONES_MARCAS, leerMarcasModelo, etiquetaMarca, textoSemana, INSTRUCCIONES_RESUMEN, leerResumen, TEXTO_RESPONDER } from '../../logica/ia-coach.js';
@@ -77,7 +78,7 @@ export function ResumenSemanaIA({ x, atletaId, lunes }) {
   };
   return (
     <section class="rev-bloque" aria-label="Su semana, resumida">
-      <h2>Su semana, resumida</h2>
+      <h2 class="h-con-ilu"><Imagen id="ia-resumen-semana" clase="ico-ilu" tamanos="44px" />Su semana, resumida</h2>
       {!res ? (
         <button type="button" class="btn btn-peq" onClick={resumir} disabled={ocupado} aria-busy={ocupado ? 'true' : undefined}>
           <Icono n="estrella" /> {ocupado ? 'Resumiendo…' : 'Resumir con tu iPhone'}

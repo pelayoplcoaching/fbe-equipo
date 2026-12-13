@@ -3,10 +3,16 @@
 // En la app de iPhone escucha en el propio móvil (Speech) y, con Apple Intelligence, el modelo del iPhone ayuda con las
 // frases sueltas o corregidas; fuera de la app, el dictado del navegador. Sin dictado posible, el botón no sale.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Icono, useApp } from '../comunes.jsx';
+import { Icono, Hoja, useApp } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { esApp } from '../nativo.js';
 import { leerSerie, instruccionesSerie, leerRespuestaSerie, juntarSerie, algoEntendido, numerosEnCifras } from '../../logica/ia-serie.js';
 import { estadoIA, pedirVoz, escuchar, pararEscucha, responder, hayVozEnLaWeb } from '../../datos/ia-iphone.js';
+
+// (la primera vez, cómo decirlo; después, directo)
+const K_VISTO = 'fbe-dictar-serie-visto';
+const yaVisto = () => { try { return !!localStorage.getItem(K_VISTO); } catch { return true; } };
+const marcarVisto = () => { try { localStorage.setItem(K_VISTO, '1'); } catch { /* */ } };
 
 // El modelo, solo si el lector propio no lo ha entendido entero o se corrige al hablar («ocho, no, siete»)
 const pideModelo = (texto, propio, porTiempo) => !propio.reps || (!porTiempo && propio.kg == null)
@@ -17,6 +23,7 @@ export function DictarSerie({ numero, porTiempo = false, libras = false, alEnten
   const [estado, setEstado] = useState(null);
   const [oyendo, setOyendo] = useState(false);
   const [parcial, setParcial] = useState('');
+  const [ayuda, setAyuda] = useState(false);
   const vivo = useRef(true);
   useEffect(() => {
     vivo.current = true;
@@ -56,10 +63,20 @@ export function DictarSerie({ numero, porTiempo = false, libras = false, alEnten
   return (
     <>
       <button type="button" class={`btn-texto dictar ${oyendo ? 'escuchando' : ''}`} aria-pressed={oyendo ? 'true' : 'false'}
-        aria-label={oyendo ? 'Parar de escuchar' : `Dictar la serie ${numero}`} onClick={() => (oyendo ? pararEscucha() : empezar())}>
+        aria-label={oyendo ? 'Parar de escuchar' : `Dictar la serie ${numero}`} onClick={() => (oyendo ? pararEscucha() : yaVisto() ? empezar() : setAyuda(true))}>
         <Icono n="micro" /> {oyendo ? 'Te escucho…' : 'Dictar la serie'}
       </button>
       {oyendo && parcial && <span class="peq secundario" role="status">«{parcial}»</span>}
+      {ayuda && (
+        <Hoja titulo="Dicta tu serie" alCerrar={() => setAyuda(false)}>
+          <div class="pila-s">
+            <Imagen id="ia-dictar-serie" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
+            <p class="peq">Di las repeticiones, los kilos y, si quieres, el esfuerzo. Por ejemplo: «8 con 100», «100 kilos, 8 repeticiones, esfuerzo 9» o «6 con 60, me sobraban dos».</p>
+            <p class="peq secundario">Se rellena la serie que toca y tú la revisas y la marcas como hecha. {esApp() ? 'Lo entiende tu iPhone, sin enviar nada.' : ''}</p>
+            <button type="button" class="btn btn-primario" onClick={() => { marcarVisto(); setAyuda(false); empezar(); }}><Icono n="micro" /> Empezar a dictar</button>
+          </div>
+        </Hoja>
+      )}
     </>
   );
 }

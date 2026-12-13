@@ -19,11 +19,14 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
   useEffect(() => { let vivo = true; estadoIA({ fresco: true }).then((x) => { if (vivo) setE(x); }).catch(() => {}); return () => { vivo = false; }; }, []);
   const modelo = e?.modelo || 'no';
   const voz = e?.voz && e.voz !== 'no';
-  const fila = (si, titulo, texto, falta) => (
-    <li class="fila pila-xs" key={titulo}>
-      <strong>{titulo}</strong>
-      <span class="peq secundario">{texto}</span>
-      {!si && falta && <span class="mini terciario">{falta}</span>}
+  const fila = (si, titulo, texto, falta, ilu) => (
+    <li class="fila" key={titulo}>
+      {ilu && <Imagen id={ilu} clase="ico-ilu" tamanos="44px" />}
+      <span class="pila-xs" style="flex:1;min-width:0">
+        <strong>{titulo}</strong>
+        <span class="peq secundario">{texto}</span>
+        {!si && falta && <span class="mini terciario">{falta}</span>}
+      </span>
     </li>
   );
   const sinIA = modelo === 'apagado' ? 'Activa Apple Intelligence en Ajustes del iPhone (Apple Intelligence y Siri).'
@@ -36,14 +39,13 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
         <p class="peq">Algunas cosas las hace la inteligencia de tu propio iPhone. Todo se queda en tu móvil: no se envía nada.</p>
         {e && modelo !== 'si' && <p class="peq secundario" role="status">{sinIA}</p>}
         <ul class="lista pila-xs">
-          {fila(voz, 'Dictar la serie', 'En la sesión, dices «8 con 100, me sobraba una» y se rellena la serie que toca.', 'Este iPhone no reconoce la voz sin internet.')}
+          {fila(voz, 'Dictar la serie', 'En la sesión, dices «8 con 100, me sobraba una» y se rellena la serie que toca.', 'Este iPhone no reconoce la voz sin internet.', 'ia-dictar-serie')}
           {fila(modelo === 'si', 'Con tus palabras', 'Al apuntar la comida, escribes lo que has comido y lo entiende.', sinIA)}
-          {fila(!!e?.fotos, 'Foto del plato', 'Al apuntar la comida, le haces una foto al plato y te dice qué ve, con gramos a ojo para revisar.', modelo === 'si' ? 'Necesita iOS 27.' : sinIA)}
-          {fila(voz, 'Pasar a texto las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas.', 'Este iPhone no reconoce la voz sin internet.')}
-          {coach && fila(modelo === 'si', 'Su semana, resumida', 'En la revisión semanal, lo que ha escrito cada atleta en tres líneas y lo que pide respuesta.', sinIA)}
+          {fila(!!e?.fotos, 'Foto del plato', 'Al apuntar la comida, le haces una foto al plato y te dice qué ve, con gramos a ojo para revisar.', modelo === 'si' ? 'Necesita iOS 27.' : sinIA, 'ia-foto-plato')}
+          {fila(voz, 'Pasar a texto las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas.', 'Este iPhone no reconoce la voz sin internet.', 'ia-voz-texto')}
+          {coach && fila(modelo === 'si', 'Su semana, resumida', 'En la revisión semanal, lo que ha escrito cada atleta en tres líneas y lo que pide respuesta.', sinIA, 'ia-resumen-semana')}
         </ul>
-        <h3 class="etq">Pídeselo a Siri</h3>
-        {hayImagen('ia-siri') && <Imagen id="ia-siri" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />}
+        <h3 class="etq h-con-ilu">{hayImagen('ia-siri') && <Imagen id="ia-siri" clase="ico-ilu" tamanos="44px" />}Pídeselo a Siri</h3>
         <ul class="lista pila-xs">{FRASES_SIRI.map((f) => <li key={f} class="fila peq"><Icono n="micro" /> «Oye Siri, {f.charAt(0).toLowerCase() + f.slice(1)}»</li>)}</ul>
         <p class="mini terciario">Siri no dice tu peso en voz alta. Lo que le pides se apunta en cuanto abres la app.</p>
       </div>

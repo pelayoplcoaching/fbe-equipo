@@ -109,6 +109,15 @@ check(/Todo se queda en tu móvil: no se envía nada/.test(hoja) && /Activa Appl
 check((hoja.match(/en FBE Equipo'/g) || []).length === 6 && /Siri no dice tu peso en voz alta/.test(hoja), 'y las seis órdenes de Siri, con su aviso del peso');
 check(/hayImagen\('ia-siri'\)/.test(hoja) && /'ia-en-tu-iphone' : 'ia-apagado'/.test(hoja), 'sus ilustraciones solo salen cuando existan');
 
+console.log('\nLas 7 ilustraciones');
+const man = JSON.parse(leer('web/src/datos/imagenes.json'));
+const usos = ['web/src/ui/HojaIAiPhone.jsx', 'web/src/ui/coach/IACoach.jsx', 'web/src/ui/atleta/DictarSerie.jsx', 'web/src/ui/atleta/Productos.jsx'].map(leer).join('\n');
+for (const id of ['ia-en-tu-iphone', 'ia-dictar-serie', 'ia-foto-plato', 'ia-voz-texto', 'ia-resumen-semana', 'ia-siri', 'ia-apagado']) {
+  const x = man[id];
+  check(!!x && Object.keys(x.archivos).join() === '240,480,720' && /^#[0-9a-f]{6}$/.test(x.color || '') && usos.includes(`'${id}'`) || usos.includes(`"${id}"`), `${id}: en tres tamaños, con su color y en su sitio`);
+}
+check(/fbe-dictar-serie-visto/.test(leer('web/src/ui/atleta/DictarSerie.jsx')) && /Dicta tu serie/.test(leer('web/src/ui/atleta/DictarSerie.jsx')), 'la primera vez que se dicta, cómo decirlo (con su ilustración); luego, directo');
+
 console.log('\nEl puente nativo (IA.swift)');
 const swift = leer('nativa/ios/App/App/IA.swift');
 const plugin = leer('nativa/ios/App/App/FbeAppPlugin.swift');
