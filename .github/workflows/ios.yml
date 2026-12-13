@@ -16,7 +16,14 @@ permissions:
 
 jobs:
   simulador:
-    runs-on: macos-15
+    # (13/12/2026, IA del iPhone) también con Xcode 27: la foto del plato usa el SDK de iOS 27 (en Xcode 26, ese trozo no
+    # se compila y la app funciona sin él). Las dos tienen que compilar.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, xcode-27]
+    name: simulador (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'

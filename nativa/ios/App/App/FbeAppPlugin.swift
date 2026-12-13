@@ -32,7 +32,15 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pulsoUltima", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pulsoSoltar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fondoEmpezar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "fondoTerminar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "fondoTerminar", returnType: CAPPluginReturnPromise),
+        // (IA del iPhone, 13/12/2026: IA.swift)
+        CAPPluginMethod(name: "iaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iaResponder", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iaImagen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozPermiso", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozEscuchar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -97,6 +105,59 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         let texto = call.getString("texto") ?? ""
         Task {
             if let a = await ComidaNativa.entender(texto) { call.resolve(["alimentos": a]) } else { call.resolve(["alimentos": NSNull()]) }
+        }
+    }
+
+    // MARK: la IA del iPhone (IA.swift). Lo que se va oyendo llega como evento «vozParcial» ({ texto })
+
+    /// { modelo: "si"|"no"|"apagado"|"preparando", fotos: Bool, voz: "si"|"permiso"|"denegado"|"no" }
+    @objc func iaEstado(_ call: CAPPluginCall) {
+        let idioma = call.getString("idioma") ?? "es-ES"
+        call.resolve(["modelo": IANativa.modelo(), "fotos": IANativa.fotos, "voz": VozFBE.estado(idioma)])
+    }
+    /// { instrucciones, texto, tope? } → { texto } (null si no se puede)
+    @objc func iaResponder(_ call: CAPPluginCall) {
+        let ins = String((call.getString("instrucciones") ?? "").prefix(6000))
+        let texto = String((call.getString("texto") ?? "").prefix(16000))
+        let tope = min(max(call.getInt("tope") ?? 300, 16), 1000)
+        Task {
+            let r = await IANativa.responder(instrucciones: ins, texto: texto, tope: tope)
+            call.resolve(["texto": r ?? NSNull()])
+        }
+    }
+    /// { instrucciones, texto, base64 (JPEG o PNG), tope? } → { texto } (null si no se puede: sin iOS 27, sin modelo…)
+    @objc func iaImagen(_ call: CAPPluginCall) {
+        let ins = String((call.getString("instrucciones") ?? "").prefix(6000))
+        let texto = String((call.getString("texto") ?? "").prefix(4000))
+        let tope = min(max(call.getInt("tope") ?? 300, 16), 1000)
+        guard let b = call.getString("base64"), b.count < 12_000_000, let d = Data(base64Encoded: b), let img = UIImage(data: d) else {
+            call.resolve(["texto": NSNull()]); return
+        }
+        Task {
+            let r = await IANativa.responder(instrucciones: ins, texto: texto, imagen: img, tope: tope)
+            call.resolve(["texto": r ?? NSNull()])
+        }
+    }
+    @objc func vozPermiso(_ call: CAPPluginCall) {
+        VozFBE.pedirPermisos(idioma: call.getString("idioma") ?? "es-ES") { e in call.resolve(["voz": e]) }
+    }
+    /// { idioma?, maxSeg? } → { texto, motivo } (texto null si no se ha oído nada)
+    @objc func vozEscuchar(_ call: CAPPluginCall) {
+        VozFBE.shared.escuchar(idioma: call.getString("idioma") ?? "es-ES", maxSeg: call.getDouble("maxSeg") ?? 20) { t, m in
+            call.resolve(["texto": t ?? NSNull(), "motivo": m ?? NSNull()])
+        }
+    }
+    @objc func vozParar(_ call: CAPPluginCall) {
+        VozFBE.shared.parar()
+        call.resolve()
+    }
+    /// { base64, ext, idioma? } → { texto, motivo }
+    @objc func vozTranscribir(_ call: CAPPluginCall) {
+        guard let b = call.getString("base64"), b.count < 16_000_000, let d = Data(base64Encoded: b) else {
+            call.resolve(["texto": NSNull(), "motivo": "formato"]); return
+        }
+        VozFBE.transcribir(datos: d, ext: call.getString("ext") ?? "m4a", idioma: call.getString("idioma") ?? "es-ES") { t, m in
+            call.resolve(["texto": t ?? NSNull(), "motivo": m ?? NSNull()])
         }
     }
 
@@ -188,6 +249,7 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         // (Apple Watch) el pulso que mide el reloj durante el entreno llega igual que el de una banda (RelojPuente)
         RelojPuente.shared.alPulso = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Apple Watch"]) }
         RelojPuente.shared.activar()
+        VozFBE.shared.alParcial = { [weak self] t in self?.notifyListeners("vozParcial", data: ["texto": t]) }
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes
