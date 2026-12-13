@@ -6,6 +6,13 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.321': {
+    // (13/12/2026: la IA del iPhone, aprobada por Pelayo a las 19:47, con la política 2026-12.56. Sin migraciones. Lo del
+    // iPhone sale con la app 1.0.3 de la tienda (sus novedades van allí); aquí, solo lo que ya se ve sin ella)
+    coach: [
+      'En la revisión semanal, bajo lo que escribe cada atleta en su check-in, verás marcado si habla de dolor (y dónde), de dormir mal, de un viaje o de un cambio de horario.',
+    ],
+  },
   '0.320': {
     // (12/12/2026: «Traer de Salud», encendido con la política 2026-12.55, aprobada por Pelayo a las 08:08. Sin migraciones;
     // solo se ve en la app de iPhone)
