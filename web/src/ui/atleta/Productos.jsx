@@ -23,6 +23,9 @@ import LISTA_BASICOS from '../../datos/imagenes-basicos.json';
 import FOTOS_BASICOS from '../../datos/basicos-fotos.json';
 import { anadirImagenes } from '../../logica/imagenes.js';
 anadirImagenes(LISTA_BASICOS);
+import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
+// (IA del iPhone, 13/12/2026) sus ilustraciones viajan con este trozo (datos/imagenes-trozos.json), no con el arranque
+anadirImagenes(LISTA_TROZOS);
 const fotoDe = (p) => (p?.codigo && FOTOS_BASICOS[p.codigo]) || null;
 // (belleza 79, 12/12/2026) de qué está hecho cada alimento entendido: una barra con la parte de las kcal que da la proteína,
 // los hidratos y la grasa (de sus valores por 100 g), con los colores de los macros de la app. Solo dibujo.

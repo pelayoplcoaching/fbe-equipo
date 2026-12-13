@@ -4,6 +4,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { Hoja, Icono } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { estadoIA } from '../datos/ia-iphone.js';
+import { anadirImagenes } from '../logica/imagenes.js';
+import LISTA_TROZOS from '../datos/imagenes-trozos.json';
+// (IA del iPhone, 13/12/2026) sus ilustraciones viajan con este trozo (datos/imagenes-trozos.json), no con el arranque
+anadirImagenes(LISTA_TROZOS);
 
 const FRASES_SIRI = [
   'Empieza mi sesión en FBE Equipo',

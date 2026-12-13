@@ -3099,5 +3099,89 @@
       "1080": "imagenes/avisos/salud-pulso-sesion-1080.844bf284.webp"
     },
     "color": "#423371"
+  },
+  "ia-en-tu-iphone": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-en-tu-iphone-240.0c517853.webp",
+      "480": "imagenes/ia/ia-en-tu-iphone-480.d23e4cfe.webp",
+      "720": "imagenes/ia/ia-en-tu-iphone-720.15167661.webp"
+    },
+    "color": "#3f306d"
+  },
+  "ia-dictar-serie": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-dictar-serie-240.5b18e3b8.webp",
+      "480": "imagenes/ia/ia-dictar-serie-480.13d8f3d4.webp",
+      "720": "imagenes/ia/ia-dictar-serie-720.d7e6ba67.webp"
+    },
+    "color": "#36285d"
+  },
+  "ia-foto-plato": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-foto-plato-240.f2650a92.webp",
+      "480": "imagenes/ia/ia-foto-plato-480.1a082330.webp",
+      "720": "imagenes/ia/ia-foto-plato-720.2962235b.webp"
+    },
+    "color": "#403761"
+  },
+  "ia-voz-texto": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-voz-texto-240.733bf36d.webp",
+      "480": "imagenes/ia/ia-voz-texto-480.d8ce957f.webp",
+      "720": "imagenes/ia/ia-voz-texto-720.bb9b88f5.webp"
+    },
+    "color": "#372a5b"
+  },
+  "ia-resumen-semana": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-resumen-semana-240.4bb08a65.webp",
+      "480": "imagenes/ia/ia-resumen-semana-480.899f0790.webp",
+      "720": "imagenes/ia/ia-resumen-semana-720.2f54d51a.webp"
+    },
+    "color": "#443466"
+  },
+  "ia-siri": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-siri-240.261aa5d8.webp",
+      "480": "imagenes/ia/ia-siri-480.5cbfe6aa.webp",
+      "720": "imagenes/ia/ia-siri-720.0b015d39.webp"
+    },
+    "color": "#35285c"
+  },
+  "ia-apagado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-apagado-240.6580e742.webp",
+      "480": "imagenes/ia/ia-apagado-480.1c4462d1.webp",
+      "720": "imagenes/ia/ia-apagado-720.98e01755.webp"
+    },
+    "color": "#342a59"
   }
 }

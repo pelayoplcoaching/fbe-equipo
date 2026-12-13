@@ -9,6 +9,10 @@ import { Imagen } from '../Imagen.jsx';
 import { esApp } from '../nativo.js';
 import { NOMBRE_ZONA } from '../../logica/calculos.js';
 import { marcasDeTexto, INSTRUCCIONES_MARCAS, leerMarcasModelo, etiquetaMarca, textoSemana, INSTRUCCIONES_RESUMEN, leerResumen, TEXTO_RESPONDER } from '../../logica/ia-coach.js';
+import { anadirImagenes } from '../../logica/imagenes.js';
+import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
+// (IA del iPhone, 13/12/2026) sus ilustraciones viajan con este trozo (datos/imagenes-trozos.json), no con el arranque
+anadirImagenes(LISTA_TROZOS);
 
 const ia = () => import('../../datos/ia-iphone.js');
 const huella = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };

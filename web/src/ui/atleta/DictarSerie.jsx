@@ -8,6 +8,10 @@ import { Imagen } from '../Imagen.jsx';
 import { esApp } from '../nativo.js';
 import { leerSerie, instruccionesSerie, leerRespuestaSerie, juntarSerie, algoEntendido, numerosEnCifras } from '../../logica/ia-serie.js';
 import { estadoIA, pedirVoz, escuchar, pararEscucha, responder, hayVozEnLaWeb } from '../../datos/ia-iphone.js';
+import { anadirImagenes } from '../../logica/imagenes.js';
+import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
+// (IA del iPhone, 13/12/2026) sus ilustraciones viajan con este trozo (datos/imagenes-trozos.json), no con el arranque
+anadirImagenes(LISTA_TROZOS);
 
 // (la primera vez, cómo decirlo; después, directo)
 const K_VISTO = 'fbe-dictar-serie-visto';
