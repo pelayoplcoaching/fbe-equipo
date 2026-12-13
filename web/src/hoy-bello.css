@@ -15,7 +15,7 @@
 /* 1098 el punto de hoy, con su punto dentro (como en los widgets) */
 .hbella .hero-dia .fbA9-puntos i[data-hb-hoy]:not(#h#h#h#h#h#h#h#h#h#h) { opacity: 1; background: radial-gradient(circle, currentColor 0 30%, transparent 36%); }
 /* 1099 la nota del coach dentro de la tarjeta, con su filo a la izquierda */
-.hbella .hero-dia .nota-coach.con-lobo:not(#h#h#h#h#h#h#h#h#h#h) { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--sobre-hero) 42%, transparent); }
+.hbella .hero-dia .nota-coach.con-lobo:not(#h#h#h#h#h#h#h#h#h#h) { border-inline-start: var(--filo-fuerte) solid color-mix(in srgb, var(--sobre-hero) 55%, transparent); }
 /* 1100 "Leer mas" de esa nota, como los demas enlaces: sin subrayar y con su flecha */
 .hbella .hero-dia .amb-leer:not(#h#h#h#h#h#h#h#h#h#h) { text-decoration: none; display: inline-flex; align-items: center; gap: var(--esp-2); }
 .hbella .hero-dia .amb-leer:not(#h#h#h#h#h#h#h#h#h#h)::after { content: ""; width: var(--ico-16); height: var(--ico-16); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -67,18 +67,18 @@
 
 /* -- 6 - De tu coach -- */
 /* 1128 la etiqueta de cada tramo, solida y con su sombra solo mientras va pegada arriba (data-hb-pegada, HoyBella.jsx) */
-.hbella .tramo-t[data-hb-pegada]:not(#h#h#h#h#h#h#h#h#h#h) { background: var(--tiza); box-shadow: 0 var(--esp-2) var(--esp-8) color-mix(in srgb, var(--noche) 14%, transparent), 0 0 0 var(--filo-fino) var(--linea); }
+.hbella .tramo-t[data-hb-pegada]:not(#h#h#h#h#h#h#h#h#h#h) { background: var(--tiza); box-shadow: var(--sombra); }
 /* 1129 "Tu coach te ha respondido": la burbuja con su piquito hacia el avatar, como en Mensajes */
 .hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
 .hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-8)); top: var(--esp-10); width: var(--esp-10); height: var(--esp-12); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 /* 1130 el aviso de tu coach: su burbuja con su piquito, y "Hasta el 29 dic" con su reloj pequeno */
 .hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
 .hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-8)); top: var(--esp-14); width: var(--esp-10); height: var(--esp-12); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
-.hbella .aviso-coach .aviso-de:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-flex; align-items: center; gap: var(--esp-4); }
-.hbella .aviso-coach .aviso-de:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; width: var(--esp-12); height: var(--esp-12); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .8; }
+.hbella .aviso-coach .pila-xs > .mini.terciario:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.hbella .aviso-coach .pila-xs > .mini.terciario:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; width: var(--esp-12); height: var(--esp-12); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .8; }
 
 /* 1131 directo de dudas: el borde de arriba en rojo fino (sin parpadeo) y la hora con las cifras de marcador */
-.hbella .directo-hoy:not(#h#h#h#h#h#h#h#h#h#h) { box-shadow: inset 0 2px 0 var(--rojo-500); }
+.hbella .directo-hoy:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fuerte) solid var(--rojo-500); }
 .hbella .directo-hoy .directo-k:not(#h#h#h#h#h#h#h#h#h#h) { font-variant-numeric: tabular-nums; }
 
 /* -- 7 - Retos y avisos -- */
@@ -99,7 +99,7 @@
 .hbella .tramo-pila > .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-radius: 0; }
 .hbella .tramo-pila > .plegable-hoy:first-child > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-start-start-radius: var(--r); border-start-end-radius: var(--r); }
 .hbella .tramo-pila > .plegable-hoy:last-child:not([open]) > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-end-start-radius: var(--r); border-end-end-radius: var(--r); }
-.hbella .tramo-pila > .plegable-hoy + .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { box-shadow: inset 0 var(--filo-fino) 0 var(--linea); }
+.hbella .tramo-pila > .plegable-hoy + .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fino) solid var(--linea); }
 
 /* -- 11 - El pie de Hoy -- */
 /* 1149 "Check-in semanal pendiente", con su flecha: se toca, y ahora lo parece */
@@ -110,7 +110,7 @@
 .hbella .ordenar-hoy-pie:not(#h#h#h#h#h#h#h#h#h#h) { gap: 0; }
 .hbella .ordenar-hoy-pie > *:first-child:not(:last-child):not(#h#h#h#h#h#h#h#h#h#h), .hbella .ordenar-hoy-pie > *:first-child:not(:last-child) > [class~="btn-texto"]:not(#h#h#h#h#h#h#h#h#h#h) { border-end-start-radius: 0; border-end-end-radius: 0; }
 .hbella .ordenar-hoy-pie > * + *:not(#h#h#h#h#h#h#h#h#h#h), .hbella .ordenar-hoy-pie > * + * > [class~="btn-texto"]:not(#h#h#h#h#h#h#h#h#h#h) { border-start-start-radius: 0; border-start-end-radius: 0; }
-.hbella .ordenar-hoy-pie > * + *:not(#h#h#h#h#h#h#h#h#h#h) { box-shadow: inset 0 var(--filo-fino) 0 var(--linea); }
+.hbella .ordenar-hoy-pie > * + *:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fino) solid var(--linea); }
 /* 1151 "Eso es todo por hoy", con aire sobre la barra de abajo (ya no queda casi tocando "Tu sesion") */
 .hbella .fin-pagina:not(#h#h#h#h#h#h#h#h#h#h) { margin-block: var(--esp-24) var(--esp-18); }
 
