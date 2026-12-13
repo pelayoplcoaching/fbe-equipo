@@ -90,7 +90,7 @@
 .hbella .reto-mes:has(> .reto-barra) > :not(.reto-barra):not(.reto-barra + .num)§ { grid-column: 1 / -1; }
 
 /* 1135 «Llevas 10 dias sin entrenar»: «Hacer "Dia 1"» relleno, como boton principal */
-.hbella .cer-vuelta .btn-primario§ { background: var(--accion); border-color: transparent; color: var(--blanco); }
+.hbella .cer-vuelta .btn-primario§ { background: var(--morado); border-color: var(--morado); color: var(--sobre-morado); }
 .hbella .cer-vuelta .btn-primario svg§ { color: currentColor; }
 
 /* -- 10 · El detalle de hoy -- */
