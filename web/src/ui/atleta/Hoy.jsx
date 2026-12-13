@@ -87,6 +87,8 @@ const AvisoAppStore = perezoso(() => import('./AvisoAppStore.jsx'), 'AvisoAppSto
 import { seguirInclinacion } from '../inclinacion.js';
 // (FBE Esencial) lo de quien va por su cuenta, en su propio trozo: el resto de atletas no lo descarga
 const BienvenidaEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaEsencial', { mientras: null });
+// (Hoy bello, 1094-1152) su belleza y lo poco que sabe, aparte: con su trozo viaja su CSS (hoy-bello.css)
+const HoyBella = perezoso(() => import('./HoyBella.jsx'), 'HoyBella', { mientras: null });
 const HeroEsencial = perezoso(() => import('./Esencial.jsx'), 'HeroEsencial', { mientras: null });
 const BienvenidaInicioEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaInicioEsencial', { mientras: null });
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
@@ -224,6 +226,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       </header>
       <BandaDemo />
       <BandaConexion />
+      <HoyBella />
       <ErrorCaja error={error} reintentar={recargar} />
       {/* v0.73: el día de su aniversario en FBE (1 mes, 6 meses, 1 año…), con su confeti */}
       {!verBienvenida && <TarjetaAniversario />}
