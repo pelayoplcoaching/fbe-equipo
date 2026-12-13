@@ -27,7 +27,9 @@ permissions:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # (13/12/2026, IA del iPhone) con Xcode 27 (SDK de iOS 27): la foto del plato lo necesita, y Apple lo pedirá para
+    # todas las apps desde abril de 2027. El simulador ya compila con los dos (ios.yml)
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
