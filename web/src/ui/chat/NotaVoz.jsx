@@ -1,6 +1,8 @@
 import { useMarcaPagina } from '../marca-pagina.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Hoja, useApp } from '../comunes.jsx';
+import { perezoso } from '../perezoso.jsx';
+import { pluginNativo } from '../nativo.js';
 import { sonarFBE, audioParaMicro } from '../sonido.js';
 import { leerAjustes } from '../ajustes.js';
 import {
@@ -499,6 +501,11 @@ const guardarVel = (v) => { try { localStorage.setItem(CLAVE_VEL, String(v)); } 
 // El reproductor (en la burbuja y al revisar): ▶/❚❚, la onda con lo escuchado, el tiempo y 1×/1,5×/2×. url: la del
 // audio, o pedirUrl() la primera vez que se reproduce (así no se descarga nada hasta que se toca). clave: para recordar por
 // dónde se dejó. Si el enlace ha caducado (el chat lleva mucho abierto), se pide otro y sigue por donde iba.
+// (13/12/2026) Que la nota de voz se oiga también con el iPhone en silencio, como en WhatsApp o en un pódcast: mientras suena
+// es «audio para escuchar» (Audio Session API; donde no exista, nada cambia). Al pararse, vuelve a lo de siempre, para que
+// los sonidos de la app sigan respetando el silencio. Como en WhatsApp, la música de otras apps se para mientras suena.
+const sesionAudio = (tipo) => { try { if (navigator.audioSession && navigator.audioSession.type !== tipo) navigator.audioSession.type = tipo; } catch { /* */ } };
+
 export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion = 0, onda = null, propio = false, escuchada = false, alReproducir = null, compacto = false, clave = null, mime = null, alAcabar = null, control = null, nueva = false, titulo = null }) {
   const audio = useRef(null);
   const [url, setUrl] = useState(urlDada);
@@ -533,7 +540,8 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
       if (!b) return;
       b.playbackRate = vel;
       if (x.current.pendiente > 0.3 && b.readyState >= 1) { try { b.currentTime = x.current.pendiente; x.current.pendiente = 0; } catch { /* al cargar */ } }
-      b.play().then(() => setFallo(null)).catch(() => { if (!silencioso) setFallo('No se pudo reproducir: toca para reintentar'); });
+      sesionAudio('playback');
+      b.play().then(() => setFallo(null)).catch(() => { sesionAudio('auto'); if (!silencioso) setFallo('No se pudo reproducir: toca para reintentar'); });
     }, 0);
   }
   if (control) control.current = { sonar };
@@ -556,7 +564,7 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
       const ms = navigator.mediaSession;
       if (ms && globalThis.MediaMetadata && !ms.metadata) {   // (si ya los lleva otra cosa, como la pista del descanso, no se tocan)
         ms.metadata = new globalThis.MediaMetadata({ title: titulo || 'Nota de voz', artist: 'FBE Equipo' });
-        ms.setActionHandler('play', () => b.play().catch(() => {}));
+        ms.setActionHandler('play', () => { sesionAudio('playback'); b.play().catch(() => {}); });
         ms.setActionHandler('pause', () => b.pause());
         fuera.current.ms = true;
       }
@@ -588,14 +596,17 @@ export function ReproductorVoz({ url: urlDada = null, pedirUrl = null, duracion 
       {url && (
         <audio ref={audio} src={url} preload="metadata" data-pausa-musica
           onPlay={(e) => { if (sonandoAhora && sonandoAhora !== e.currentTarget) { try { sonandoAhora.pause(); } catch { /* */ } } sonandoAhora = e.currentTarget; x.current.reintentado = false; x.current.intento = false; setSonando(true); alSonar(e.currentTarget); alReproducir?.(); }}
-          onPause={(e) => { setSonando(false); alCallar(); if (!e.currentTarget.ended) recordar(e.currentTarget.currentTime); }}
-          onEnded={() => { setSonando(false); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
+          onPause={(e) => { setSonando(false); alCallar(); sesionAudio('auto'); if (!e.currentTarget.ended) recordar(e.currentTarget.currentTime); }}
+          onEnded={() => { setSonando(false); sesionAudio('auto'); setT(0); if (clave) posiciones.delete(clave); if (audio.current) audio.current.currentTime = 0; if (sonandoAhora === audio.current) sonandoAhora = null; alAcabar?.(); }}
           onLoadedMetadata={(e) => { if (x.current.pendiente > 0.3) { try { e.currentTarget.currentTime = x.current.pendiente; } catch { /* */ } x.current.pendiente = 0; } }}
           onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onError={alFallar} />
       )}
     </div>
   );
 }
+
+// (IA del iPhone, 13/12/2026) «Pasar a texto», solo en la app de iPhone (su trozo, aparte)
+const TextoVoz = perezoso(() => import('./TextoVoz.jsx'), 'TextoVoz', { mientras: null });
 
 // La nota de voz en la burbuja: se descarga al tocar ▶ (con su enlace firmado); a quien la recibe, al reproducirla,
 // le cuenta como escuchada (el micro azul del otro lado), si tiene «en línea» activado. (v0.179) Al acabar, suena la
@@ -617,9 +628,12 @@ export function NotaVozChat({ c, mio, alEscuchada, encadena = true, de = null })
     sonarFBE('nota-acaba');
     try { window.dispatchEvent(new CustomEvent('fbe-voz-siguiente', { detail: sig })); } catch { /* */ }
   };
-  return (
+  const reproductor = (
     <ReproductorVoz pedirUrl={() => api.urlArchivo(a.ruta, { tipo: 'audio' })} duracion={a.duracion_seg} onda={a.onda} propio={mio} escuchada={!!c.escuchado_en}
       clave={a.id || a.ruta} mime={a.mime || null} control={control} alAcabar={acabar} nueva={!mio && !c.escuchado_en} titulo={de ? `Nota de voz de ${de}` : 'Nota de voz'}
       alReproducir={() => { if (!mio && !c.escuchado_en) api.marcarEscuchado(c.id).then((x) => { if (x) alEscuchada?.(); }); }} />
   );
+  // (IA del iPhone) las que te mandan, con «Pasar a texto» debajo
+  if (mio || !pluginNativo('FbeApp')?.vozTranscribir) return reproductor;
+  return <>{reproductor}<TextoVoz id={String(a.id || a.ruta)} mime={a.mime || null} pedirUrl={() => api.urlArchivo(a.ruta, { tipo: 'audio' })} /></>;
 }

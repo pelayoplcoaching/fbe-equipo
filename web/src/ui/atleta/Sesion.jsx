@@ -150,6 +150,8 @@ const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPr
 const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'TarjetaReferencia', { mientras: null });
 const ResultadoReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'ResultadoReferencia', { mientras: null });
 const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
+// (IA del iPhone, 13/12/2026) dictar la serie que toca
+const DictarSerie = perezoso(() => import('./DictarSerie.jsx'), 'DictarSerie', { mientras: null });
 const QuePesoPongo = perezoso(() => import('./EsencialSesion.jsx'), 'QuePesoPongo', { mientras: null });
 const PrimerDia = perezoso(() => import('./EsencialSesion.jsx'), 'PrimerDia', { mientras: null });
 const FinPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'FinPrimeraSesion', { mientras: null });
@@ -1668,6 +1670,14 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
             {luego && !completo && <button class="btn-texto btn-luego" onClick={luego} aria-label={`Máquina ocupada: hacer ${etiqueta ? 'la superserie' : ej.nombre} luego`}><Icono n="reloj" /> Máquina ocupada{'\u00a0'}· hacerlo luego</button>}
             <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
+            {/* (IA del iPhone) dicha en voz alta, se rellena la serie que toca (no se marca sola) */}
+            {activa && !completo && <DictarSerie numero={activa} porTiempo={porTiempo} libras={enLibras()} alEntender={(r) => {
+              if (r.kg != null) cambiarBorr(activa, 'kg', fmtV(r.kg, 2));
+              if (r.reps != null) cambiarBorr(activa, 'reps', String(r.reps));
+              if (r.rpe != null) cambiarBorr(activa, 'rpe', r.rpe);
+              const partes = [r.reps != null ? (porTiempo ? `${r.reps} s` : `${r.reps} rep.`) : null, r.kg != null ? `${num(r.kg, 2)} ${enLibras() ? 'lb' : 'kg'}` : null, r.rpe != null ? `esfuerzo ${num(r.rpe)}` : null].filter(Boolean);
+              aviso(`Serie ${activa}: ${partes.join(', ')}. Revísala y márcala como hecha`);
+            }} />}
           </div>
           {/* (3/12/2026, capítulo de selección) FBE Esencial: al acabarlo, una vez, «¿Qué tal este ejercicio?» (si no es básico) */}
           {completo && <QueTal e={e} ej={ej} sesionId={sesionId} />}

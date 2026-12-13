@@ -40,6 +40,8 @@ jobs:
           ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
           sudo xcode-select -s "$ultimo"
           xcodebuild -version
+          # (13/12/2026) la versión de Swift: con 6.4 o más se compila la foto del plato (IA.swift, «#if compiler(>=6.4)»)
+          xcrun swift --version 2>&1 | head -n 1
       # (12/12/2026) la app del Apple Watch necesita lo de watchOS en ese Xcode; si el Mac no lo trae, se descarga
       - name: watchOS en el Xcode
         shell: bash
