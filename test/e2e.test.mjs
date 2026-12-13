@@ -3068,7 +3068,9 @@ if (parte(PRINCIPAL)) try {
   await anadirCena.click();
   const hojaAn2 = p.getByRole('dialog', { name: /^Cena, / });
   await hojaAn2.waitFor();
-  await hojaAn2.getByRole('button', { name: /Pollo al curry con arroz basmati/ }).first().click();
+  // (13/12/2026) el curry de la lista, no el de «Lo que sueles poner» (ese se apunta de un toque y cierra la hoja): según
+  // el día de la semana, la demo lo trae entre lo que suele poner y .first() cogía ese
+  await hojaAn2.locator('button:not(.opcion-frecuente)').filter({ hasText: /Pollo al curry con arroz basmati/ }).first().click();
   await hojaAn2.getByRole('button', { name: 'Añadir', exact: true }).click();
   check(await hay(p.locator('.entrada-menu'), cenasAntes + 2), 'y el pollo al curry en la misma cena');
   await p.getByRole('button', { name: 'Lista de la compra' }).click();
