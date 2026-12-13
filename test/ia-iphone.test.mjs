@@ -91,6 +91,16 @@ check(/!e\.enSerie && e\.fin > Date\(\)/.test(atajos), 'saltar o alargar el desc
 check(igual(pesosDeMarcas([{ tipo: 'peso', id: '82.4', hecho: true, fecha: '2026-12-13' }, { tipo: 'peso', id: '82.1', hecho: true, fecha: '2026-12-13' }, { tipo: 'peso', id: '900', hecho: true, fecha: '2026-12-13' }, { tipo: 'cosa', id: 's:x', hecho: true, fecha: '2026-12-13' }], '2026-12-13'), [{ kg: 82.1, fecha: '2026-12-13' }]), 'el peso dicho a Siri se apunta al abrir la app (el último del día; los imposibles, no)');
 check(/pesosDeMarcas\(marcas, fechaMadrid\(\)\)/.test(leer('web/src/ui/widgets-app.js')) && /api\.guardarPeso\(yo\.id, p\.fecha, p\.kg\)/.test(leer('web/src/ui/widgets-app.js')), 'y se guarda como el peso de ese día');
 
+console.log('\nRecetas en el buscador del iPhone');
+const extra = leer('web/src/ui/app-extra.js');
+const { itemsRecetas, slugReceta } = await import('../web/src/ui/app-extra.js');
+check(slugReceta('Pollo al curry con arroz basmati') === 'pollo-al-curry-con-arroz-basmati' && slugReceta('Crema de calabacín (sin lácteos)') === 'crema-de-calabacin-sin-lacteos', 'cada receta, con una dirección sin tildes ni símbolos');
+const ir = itemsRecetas([{ titulo: 'Tortilla de patatas' }, { titulo: 'Tortilla de patatas' }, { titulo: '' }, { titulo: 'Lentejas estofadas', descripcion: 'Con verduras' }]);
+check(ir.length === 2 && ir[0].ruta === '#recetas/tortilla-de-patatas' && ir[1].texto === 'Con verduras' && ir[1].claves[0] === 'Recetas', 'las recetas van al buscador (sin repetir ni vacías)');
+check(/\[\.\.\.leerLista\(K_BASE\), \.\.\.leerLista\(K_RECETAS\)\]/.test(extra), 'el índice junta las pantallas y protocolos con las recetas (rehacerlo no borra lo otro)');
+check(/!esCoach && !alAnadir && recetas\.length/.test(leer('web/src/ui/RecetarioEquipo.jsx')), 'se indexan al abrir la pestaña Recetas (no en Comidas ni para el coach)');
+check(/pedirBusqueda\('recetas', receta\[1\]\.replace\(\/-\/g, ' '\)\)/.test(leer('web/src/ui/widgets-app.js')), 'al tocar una en el buscador del iPhone, se abre Recetas con ella buscada');
+
 console.log('\nEl puente nativo (IA.swift)');
 const swift = leer('nativa/ios/App/App/IA.swift');
 const plugin = leer('nativa/ios/App/App/FbeAppPlugin.swift');

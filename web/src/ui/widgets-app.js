@@ -246,6 +246,9 @@ export function oirEnlaces() {
   oyendoEnlaces = true;
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
     const h = pantallaDeEnlace(d?.url);
+    // (IA del iPhone, 13/12/2026) una receta del buscador del iPhone: a Recetas, con ella buscada
+    const receta = h && /^#recetas\/([a-z0-9-]{1,60})$/.exec(h);
+    if (receta) { import('./busqueda-pedida.js').then((b) => { b.pedirBusqueda('recetas', receta[1].replace(/-/g, ' ')); location.hash = '#recetas'; }).catch(() => {}); return; }
     // (13/12/2026) #sesion se pone siempre (aunque ya se esté en ella, para abrir la de hoy) y la app la deja luego en #hoy
     if (h && (h !== location.hash || h === '#sesion')) location.hash = h;
     const a = anclaDeEnlace(d?.url);

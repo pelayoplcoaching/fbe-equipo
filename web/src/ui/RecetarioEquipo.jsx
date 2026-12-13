@@ -5,6 +5,7 @@
 import { Imagen } from './Imagen.jsx';
 import { useEffect, useState, useMemo, useRef } from 'preact/hooks';
 import { tomarBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
+import { pluginNativo } from './nativo.js';
 import { IndiceLateral } from './IndiceLateral.jsx';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Vacio, Paso, Siluetas, ErrorCaja, usePreferencia, usePorTramos } from './comunes.jsx';
 import { FotoReceta } from './ComidasComun.jsx';
@@ -95,6 +96,8 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const abrir = (r, tarjeta) => conTransicion(() => setAbierta({ ...r, foto_mini: fotoEquipo(r.id) || r.foto_mini || null }), 'morph', [{ nombre: 'vt-viaje', desde: tarjeta?.querySelector('.receta-foto'), hasta: '.receta-equipo .receta-foto.grande' }]);
   const cerrar = () => { const id = abierta?.id; conTransicion(() => setAbierta(null), 'morph', [{ nombre: 'vt-viaje', desde: document.querySelector('.receta-equipo .receta-foto.grande'), hasta: `[data-receta="${id}"] .receta-foto` }]); };
   const recetas = useMemo(() => datos.datos?.recetas || [], [datos.datos]);
+  // (IA del iPhone, 13/12/2026) en la app de iPhone, las recetas también se encuentran desde el buscador del iPhone
+  useEffect(() => { if (!esCoach && !alAnadir && recetas.length && pluginNativo('FbeApp')) import('./app-extra.js').then((m) => m.indexarRecetas(recetas)).catch(() => {}); }, [recetas]);
   const favoritas = useMemo(() => new Set(datos.datos?.favoritas || []), [datos.datos]);
   const caps = useMemo(() => capitulos(recetas), [recetas]);
   const filtros = esCoach ? FILTROS.filter(([f]) => f !== 'favoritas') : FILTROS;

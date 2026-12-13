@@ -44,16 +44,43 @@ export function itemsBuscador({ pestanas = [], protocolos = [] } = {}) {
   }
   return items;
 }
-export async function indexarBuscador(datos, ahora = Date.now()) {
+// (IA del iPhone, 13/12/2026) y las recetas del equipo (al abrir la pestaña Recetas): cada una abre Recetas con ella buscada. El índice
+// se rehace entero cada vez (lo de antes se borra), así que se guarda lo último de cada parte y se manda todo junto
+const K_BASE = 'fbe-indice-base', K_RECETAS = 'fbe-indice-recetas';
+const leerLista = (k) => { try { const l = JSON.parse(leer(k) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+export const slugReceta = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+export function itemsRecetas(recetas = []) {
+  const vistos = new Set();
+  const items = [];
+  for (const r of recetas || []) {
+    const slug = slugReceta(r?.titulo || r?.nombre);
+    if (!slug || vistos.has(slug)) continue;
+    vistos.add(slug);
+    items.push({ id: `receta-${slug}`, titulo: String(r.titulo || r.nombre).slice(0, 80), texto: String(r.descripcion || r.corto || '').slice(0, 200), ruta: `#recetas/${slug}`, claves: ['Recetas'] });
+    if (items.length >= 400) break;
+  }
+  return items;
+}
+async function indexarTodo(ahora) {
   const P = pluginNativo('FbeApp');
   if (!P) return 0;
-  const items = itemsBuscador(datos);
+  const items = [...leerLista(K_BASE), ...leerLista(K_RECETAS)];
   const firma = `${new Date(ahora).toISOString().slice(0, 10)}|${items.map((i) => i.id).join(',')}`;
   if (leer(K_INDICE) === firma) return 0;
   try { const r = await P.indexar({ items }); poner(K_INDICE, firma); return r?.indexados || items.length; } catch { return 0; }
 }
+export async function indexarBuscador(datos, ahora = Date.now()) {
+  if (!pluginNativo('FbeApp')) return 0;
+  poner(K_BASE, JSON.stringify(itemsBuscador(datos)));
+  return indexarTodo(ahora);
+}
+export async function indexarRecetas(recetas, ahora = Date.now()) {
+  if (!pluginNativo('FbeApp')) return 0;
+  poner(K_RECETAS, JSON.stringify(itemsRecetas(recetas)));
+  return indexarTodo(ahora);
+}
 export async function borrarBuscador() {
-  quitar(K_INDICE);
+  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS);
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
 }
 
