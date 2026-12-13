@@ -22,11 +22,11 @@
 /* 1102 el titulo grande, al mismo borde a la vista que "Hoy toca" */
 .hbella .hero-dia .titular > h2:not(#h#h#h#h#h#h#h#h#h#h) { margin-inline-start: -0.035em; }
 /* 1105 "unos 40 min - hasta las 13:20" (la hora, de HoyBella.jsx) */
-.hbella .hero-dia .hero-meta > span > span[data-hb-hasta]:not(#h#h#h#h#h#h#h#h#h#h)::after, .hbella .hero-dia .hero-meta > span[data-hb-hasta] > span:not(#h#h#h#h#h#h#h#h#h#h)::after { content: " \00B7  " attr(data-hb-hasta); font-weight: 500; opacity: .78; white-space: nowrap; }
+.hbella .hero-dia .hero-meta > span > span[data-hb-hasta]:not(#h#h#h#h#h#h#h#h#h#h)::after { content: " \00B7  " attr(data-hb-hasta); font-weight: 500; opacity: .78; white-space: nowrap; }
 
 /* -- 2 - La tarjeta grande en sus otros dias -- */
 /* 1106 solo nutricion: cada cifra con su nombre y sin un punto colgando (el punto, delante; al empezar linea, fuera) */
-.hbella .hero-dia .hb-macros:not(#h#h#h#h#h#h#h#h#h#h) { display: flex; flex-wrap: wrap; column-gap: 0; row-gap: var(--esp-2); overflow: hidden; margin-inline-start: -1.1em; }
+.hbella .hero-dia .hb-macros:not(#h#h#h#h#h#h#h#h#h#h) { display: flex; flex-wrap: wrap; column-gap: 0; row-gap: var(--esp-2); margin-inline-start: -1.1em; clip-path: inset(-1em -1em -1em 1.1em); }
 .hbella .hero-dia .hb-macros > span:not(#h#h#h#h#h#h#h#h#h#h) { white-space: nowrap; }
 .hbella .hero-dia .hb-macros > span:not(#h#h#h#h#h#h#h#h#h#h)::before { content: "\00B7"; display: inline-block; width: 1.1em; text-align: center; }
 /* 1108 solo nutricion: "Tu semana", del mismo ancho que "Ya la he comido" */
@@ -36,10 +36,14 @@
 /* 1110 la semana completa, con sus puntos en oro */
 .hbella .hero-dia .fbA9-puntos:not(:has(i:not([data-h]))):not(#h#h#h#h#h#h#h#h#h#h) { color: var(--oro-300); }
 
+/* -- 3 - La barra "Tu sesion" -- */
+/* 1115 su "Empezar", con el mismo play en circulo que el boton de la tarjeta grande */
+.hbella .hoy-a-mano-ir > svg:not(#h#h#h#h#h#h#h#h#h#h) { box-sizing: content-box; padding: var(--esp-4); border-radius: 50%; background: var(--sobre-morado, var(--blanco)); color: var(--morado); margin-inline-start: calc(-1 * var(--esp-8)); }
+
 /* -- 4 - Los diales -- */
 /* 1116 con cuatro diales (FBE Esencial con nutricion), dos y dos en los moviles estrechos */
 @media (max-width: 399.98px) {
-  .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child):not(#h#h#h#h#h#h#h#h#h#h) { --n: 2; row-gap: var(--esp-10); }
+  .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child):not(#h#h#h#h#h#h#h#h#h#h) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--esp-10); }
   .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child) > .dial:nth-child(3):not(#h#h#h#h#h#h#h#h#h#h)::before { display: none; }
 }
 /* 1119 "Contestar" de "Como llegas", en una pastilla pequena */
@@ -57,18 +61,19 @@
    hasta que se toca (data-hb-recoge, data-hb-hecho, data-hb-primera y data-hb-hechas, de HoyBella.jsx) */
 .hbella .tu-dia ul[data-hb-recoge] > li[data-hb-hecho]:not([data-hb-primera]):not(#h#h#h#h#h#h#h#h#h#h) { display: none; }
 .hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h) { display: none; }
-.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia:not(#h#h#h#h#h#h#h#h#h#h)::after { content: attr(data-hb-hechas); grid-column: 2; align-self: center; font-weight: 600; color: var(--tinta-2); }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia:not(#h#h#h#h#h#h#h#h#h#h)::after { content: attr(data-hb-hechas); grid-row: 1; grid-column: 2; align-self: center; font-weight: 600; color: var(--tinta-2); }
 .hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > svg:last-child:not(#h#h#h#h#h#h#h#h#h#h) { transform: rotate(90deg); }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] > .fila-dia:not(#h#h#h#h#h#h#h#h#h#h) { --hh: 50%; }
 
 /* -- 6 - De tu coach -- */
 /* 1128 la etiqueta de cada tramo, solida y con su sombra solo mientras va pegada arriba (data-hb-pegada, HoyBella.jsx) */
 .hbella .tramo-t[data-hb-pegada]:not(#h#h#h#h#h#h#h#h#h#h) { background: var(--tiza); box-shadow: 0 var(--esp-2) var(--esp-8) color-mix(in srgb, var(--noche) 14%, transparent), 0 0 0 var(--filo-fino) var(--linea); }
 /* 1129 "Tu coach te ha respondido": la burbuja con su piquito hacia el avatar, como en Mensajes */
 .hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
-.hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-6)); top: var(--esp-10); width: var(--esp-10); height: var(--esp-10); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-8)); top: var(--esp-10); width: var(--esp-10); height: var(--esp-12); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 /* 1130 el aviso de tu coach: su burbuja con su piquito, y "Hasta el 29 dic" con su reloj pequeno */
 .hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
-.hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-6)); top: var(--esp-14); width: var(--esp-10); height: var(--esp-10); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-8)); top: var(--esp-14); width: var(--esp-10); height: var(--esp-12); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 .hbella .aviso-coach .aviso-de:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-flex; align-items: center; gap: var(--esp-4); }
 .hbella .aviso-coach .aviso-de:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; width: var(--esp-12); height: var(--esp-12); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .8; }
 

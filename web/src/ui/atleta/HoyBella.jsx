@@ -26,11 +26,13 @@ function aplicar(raiz) {
     const reloj = [...hero.querySelectorAll('.hero-meta > span')].find((s) => /^unos\s+\d+\s+min$/.test(s.textContent.trim()));
     const empezada = /Continuar/.test(hero.querySelector('.btn-hero')?.textContent || '');
     if (reloj) {
+      // (en el texto, no en la pastilla: el CSS lo lee con attr() en el ::after del texto)
+      const texto = reloj.querySelector(':scope > span') || reloj;
       const m = Number(/\d+/.exec(reloj.textContent)?.[0]);
       const f = new Date(Date.now() + m * 60000);
       const t = !empezada && m > 0 && m < 300 ? `hasta las ${f.getHours()}:${dosCifras(f.getMinutes())}` : null;
-      if (t && reloj.getAttribute('data-hb-hasta') !== t) reloj.setAttribute('data-hb-hasta', t);
-      if (!t && reloj.hasAttribute('data-hb-hasta')) reloj.removeAttribute('data-hb-hasta');
+      if (t && texto.getAttribute('data-hb-hasta') !== t) texto.setAttribute('data-hb-hasta', t);
+      if (!t && texto.hasAttribute('data-hb-hasta')) texto.removeAttribute('data-hb-hasta');
     }
   }
   agrupar(raiz);
