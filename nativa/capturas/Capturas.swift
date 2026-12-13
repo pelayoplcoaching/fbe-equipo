@@ -205,7 +205,7 @@ private func hojas() -> [(String, AnyView)] {
     let deAtleta = atleta()
     let pocas = atleta { d in d.falta = Array((d.falta ?? []).suffix(3)) }
     let platoLargo = atleta { $0.menu?.plato = "Salmón al horno con boniato asado y espárragos trigueros" }
-    let uno = coach { $0.coach?.escribir = Array(($0.coach?.escribir ?? []).prefix(1)) }
+    let uno = coach { d in let l = d.coach?.escribir ?? []; d.coach?.escribir = Array(l.prefix(1)) }
     let completaHecha = atleta { d in
         d.semana = .init(dias: [.init(l: "L", e: "hecho"), .init(l: "M", e: "no"), .init(l: "X", e: "hecho"), .init(l: "J", e: "hecho"), .init(l: "V", e: "hecho"), .init(l: "S", e: "no"), .init(l: "D", e: "no")], hechas: 4, total: 4, racha: 8)
         d.hoy?.estado = "hecha"
