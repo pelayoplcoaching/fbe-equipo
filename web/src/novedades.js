@@ -10,7 +10,7 @@ export const NOVEDADES = {
     // (13/12/2026: la IA del iPhone, aprobada por Pelayo a las 19:47, con la política 2026-12.56. Sin migraciones. Lo del
     // iPhone sale con la app 1.0.3 de la tienda (sus novedades van allí); aquí, solo lo que ya se ve sin ella)
     coach: [
-      'En la revisión semanal, bajo lo que escribe cada atleta en su check-in, verás marcado si habla de dolor (y dónde), de dormir mal, de un viaje o de un cambio de horario.',
+      'En la revisión semanal, el check-in de cada atleta marca si habla de dolor (y dónde), de dormir mal, de un viaje o de un cambio de horario.',
     ],
   },
   '0.320': {
