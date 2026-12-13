@@ -139,7 +139,15 @@ struct LoDeHoyVista: View {
             } else if faltan.isEmpty {
                 Text(Textos.todoHecho).font(.system(size: 15, weight: .semibold))
             } else {
-                Gauge(value: Double(hechas), in: 0...Double(deHoy.count)) { EmptyView() }.gaugeStyle(.accessoryLinearCapacity)
+                // la barra, como las rayas de «Cómo llegas»: en la pantalla bloqueada se tiñe sola
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.primary.opacity(0.25))
+                        Capsule().fill(Color.primary).frame(width: max(4, g.size.width * Double(hechas) / Double(deHoy.count)))
+                    }
+                }
+                .frame(height: 4)
+                .accessibilityHidden(true)
                 Text("\(Textos.teFalta): \(faltan.joined(separator: ", "))").font(.system(size: 13, weight: .medium)).lineLimit(1)
             }
         }
@@ -465,6 +473,7 @@ struct SemanaVista: View {
                 }
                 Spacer(minLength: 0)
             }
+            Spacer(minLength: 0)
             TiraSemana(dias: s.dias, alto: 30)
             Spacer(minLength: 0)
             tarjetaHoy
@@ -932,7 +941,8 @@ struct MenuVista: View {
     /// (remate) Pequeño: la comida que toca, el plato y «Ya la he comido» (o «Comido»)
     private func pequeno(_ m: DatosWidgets.Menu) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            cabecera(m.cab, logo: false)
+            // en el pequeño no cabe «Ahora toca · comida»: solo la comida («Comida»), con su icono y su color
+            cabecera(Self.soloComida(m.cab), logo: false)
             Text(m.plato ?? "").font(.system(size: 15, weight: .bold)).tracking(-0.2)
                 .id(m.plato)
                 .transition(.push(from: .trailing))
@@ -980,6 +990,12 @@ struct MenuVista: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// «Ahora toca · comida» → «Comida» (sin «·», tal cual)
+    static func soloComida(_ cab: String?) -> String? {
+        guard let c = cab, let t = c.split(separator: "·").last?.trimmingCharacters(in: .whitespaces), c.contains("·"), let p = t.first else { return cab }
+        return p.uppercased() + t.dropFirst()
     }
 
     /// La cabecera a todo el ancho: el icono de la comida en un círculo de su color, «Ahora toca · comida» y el logo
