@@ -212,10 +212,13 @@ export function anclaDeEnlace(url) {
 }
 // Baja hasta la tarjeta en cuanto está pintada (la app puede estar arrancando): hasta 5 s; y otra vez un momento después,
 // por si Hoy recupera la altura en la que se dejó
-function irAAncla(a) {
+function irAAncla(a) { irASelector(`[data-widget~="${a}"]`); }
+// (13/12/2026) lo mismo con cualquier selector (los avisos: la comida de ahora, la fila de tus hábitos)
+export function irASelector(sel) {
   let n = 0;
   const ver = () => {
-    const el = typeof document !== 'undefined' && document.querySelector(`[data-widget~="${a}"]`);
+    let el = null;
+    try { el = typeof document !== 'undefined' && document.querySelector(sel); } catch { return; }
     if (!el) { if (++n < 34) setTimeout(ver, 150); return; }
     const quieto = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
     const bajar = (suave) => { try { el.scrollIntoView({ block: 'center', behavior: suave && !quieto ? 'smooth' : 'auto' }); } catch { /* */ } };

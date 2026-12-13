@@ -2037,7 +2037,7 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .medio.medio-recorte { max-height: 44vh; }
 .banda-pendientes { align-items: flex-start; margin-bottom: var(--esp-12); }
 /* Modo atleta del coach (v0.37) */
-.banda-modo-atleta { max-width: var(--ancho-atleta); margin: var(--esp-10) auto 0; white-space: nowrap; display: flex; align-items: center; gap: var(--esp-4) var(--esp-12); flex-wrap: wrap; justify-content: space-between; color: var(--morado); background: var(--morado-suave, var(--hoja-2)); border-radius: var(--r-s); padding: var(--esp-6) var(--esp-4) var(--esp-6) var(--esp-12); font-size: var(--letra-13); font-weight: 600; box-shadow: var(--anillo-suave); }
+.banda-modo-atleta { max-width: var(--ancho-atleta); margin: calc(var(--esp-10) + env(safe-area-inset-top, 0px)) auto 0; white-space: nowrap; display: flex; align-items: center; gap: var(--esp-4) var(--esp-12); flex-wrap: wrap; justify-content: space-between; color: var(--morado); background: var(--morado-suave, var(--hoja-2)); border-radius: var(--r-s); padding: var(--esp-6) var(--esp-4) var(--esp-6) var(--esp-12); font-size: var(--letra-13); font-weight: 600; box-shadow: var(--anillo-suave); }
 .banda-modo-atleta > span:first-child { display: inline-flex; align-items: center; gap: var(--esp-6); }
 .banda-modo-atleta .fila { gap: var(--esp-2); }
 .banda-modo-atleta svg { width: var(--ico-18); height: var(--ico-18); flex: none; }

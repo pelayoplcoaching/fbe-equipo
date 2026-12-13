@@ -92,6 +92,22 @@ export function tokenApns(espera = 10000) {
 
 // Tocar un aviso abre su pantalla; si llega con la app delante, que se ponga al día. Una sola vez por visita.
 const PANTALLA = (h) => /^#[a-z]+(\/[0-9a-f-]{36})?$/.test(h) || /^#hoy\/[a-z_]{2,20}$/.test(h) || /^#videos\/[0-9a-f-]{36}(@[0-9]{1,4}(\.[0-9])?)?$/.test(h);
+// (13/12/2026) Cada aviso, a su sitio exacto y no solo a su pantalla, con lo que trae el propio aviso (su tipo y su
+// título), sin cambiar nada en el servidor: los suplementos y los protocolos, a su tarjeta de Hoy; «Te toca: …» (la comida
+// de su hora), a esa comida en Comidas; la sesión de hoy, a la sesión; tus hábitos, a su fila de «Tu día»; y al coach, la
+// sesión hecha y el check-in recibido, a la bandeja con su filtro. Lo demás, a la pantalla que diga el aviso.
+export function destinoDeAviso(url, tipo = '', titulo = '') {
+  const h = String(url || '#hoy');
+  const aHoy = h === '#hoy';
+  if (tipo === 'suplementos' && aHoy) return { h, sel: '[data-widget~="suplementos"]' };
+  if (tipo === 'protocolos' && aHoy) return { h, sel: '[data-widget~="protocolos"]' };
+  if (tipo === 'habitos' && aHoy) return { h, sel: '.tu-dia li[data-id="habitos"]' };
+  if (tipo === 'nutricion' && /^Te toca: /.test(String(titulo || ''))) return { h: '#comidas', sel: 'li[data-widget^="toma-"]:has(.kd-ahora)' };
+  if (tipo === 'sesion_hoy' && aHoy) return { h: '#sesion', sel: null };
+  if (tipo === 'sesion_hecha' && h === '#revisar') return { h: '#revisar/sesiones', sel: null };
+  if (tipo === 'checkin_recibido' && h === '#revisar') return { h: '#revisar/checkins', sel: null };
+  return { h, sel: null };
+}
 let escuchando = false;
 export function escucharAvisos() {
   const P = remotos();
@@ -108,8 +124,14 @@ export function escucharAvisos() {
       if (accion === 'fbe-responder') import('../ui/respuesta-aviso.js').then((m) => m.ponerRespuesta(a?.inputValue, h)).catch(() => {});
       // (#empezar: a Hoy y a la sesión que toca, ui/atleta/AtletaApp.jsx)
       if (accion === 'fbe-empezar') { location.hash = '#empezar'; return; }
-      if (PANTALLA(h) && h !== location.hash) location.hash = h;
-      else window.dispatchEvent(new Event('fbe-notificacion'));
+      // (13/12/2026) a su sitio exacto (destinoDeAviso); si ya se estaba en esa pantalla, se le avisa igual (hashchange), y la
+      // tarjeta o la fila, a la vista en cuanto esté pintada (la app puede estar arrancando)
+      const d = destinoDeAviso(h, a?.notification?.data?.tipo, a?.notification?.title);
+      if (PANTALLA(d.h) || /^#revisar\/[a-z]+$/.test(d.h)) {
+        if (d.h !== location.hash || d.h === '#sesion') location.hash = d.h;
+        else window.dispatchEvent(new HashChangeEvent('hashchange'));
+        if (d.sel) import('../ui/widgets-app.js').then((m) => m.irASelector(d.sel)).catch(() => {});
+      } else window.dispatchEvent(new Event('fbe-notificacion'));
     });
     P.addListener('pushNotificationReceived', () => window.dispatchEvent(new Event('fbe-notificacion')));
   } catch { escuchando = false; }

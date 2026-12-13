@@ -89,6 +89,7 @@ import './coach-programar.css';
 import './sesion-bella-a.css';
 import './sesion-bella-b.css';
 import './sesion-bella-c.css';
+import './hoy-bello.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

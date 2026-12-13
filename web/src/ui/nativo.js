@@ -53,6 +53,9 @@ export function useWidgetsDe({ uid, api = null, backend = null, marcas = false }
     const mod = import('./widgets-app.js');
     const recoger = () => { if (marcas && api && document.visibilityState === 'visible') mod.then((m) => vivo && m.aplicarMarcas({ api, backend })).catch(() => {}); };
     mod.then((m) => { if (!vivo) return; m.widgetsDe(uid); m.oirDescanso(); m.oirEnlaces(); recoger(); }).catch(() => {});
+    // (13/12/2026) tocar un aviso lleva a su sitio siempre: se escucha en cuanto se entra (antes, solo si este iPhone tenía la
+    // marca de los avisos de esta cuenta; si no, el aviso abría la app donde se había dejado)
+    import('../datos/avisos-app.js').then((m) => { if (vivo) m.escucharAvisos(); }).catch(() => {});
     document.addEventListener('visibilitychange', recoger);
     return () => { vivo = false; document.removeEventListener('visibilitychange', recoger); };
   }, [uid, marcas]);

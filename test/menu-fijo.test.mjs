@@ -34,5 +34,9 @@ check(/const escribe = [^\n]+\n\s*const revisarAjuste/.test(p) && /revisarAjuste
   && /addEventListener\('focusin', \(e\) => \{ if \(escribe\(e\.target\)\) \{ clearTimeout\(tAjuste\); tAjuste = null; ponerAjuste\(0\); \} \}\)/.test(p),
   'con el teclado abierto (un campo activo), nunca se baja nada: la caja del chat sigue encima del teclado');
 
+// (13/12/2026) En la app de iPhone, la banda del modo atleta («Programarlo», «Salir») quedaba detrás de la franja de la hora
+// (body::before, por encima de lo demás): baja lo que ocupa esa franja
+check(/\.banda-modo-atleta \{ max-width: var\(--ancho-atleta\); margin: calc\(var\(--esp-10\) \+ env\(safe-area-inset-top, 0px\)\) auto 0;/.test(e), 'la banda del modo atleta, debajo de la franja de la hora del iPhone (se ve «Programarlo»)');
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);
