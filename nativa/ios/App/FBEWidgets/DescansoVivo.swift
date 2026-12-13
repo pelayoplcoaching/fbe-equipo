@@ -255,8 +255,9 @@ struct Cuenta: View {
             // (excelsior 477) al acabar, la cuenta («0:00») pasa a oro
             .font(.cifra(tam)).monospacedDigit().foregroundStyle(LinearGradient(colors: acabado ? [Paleta.oro, Paleta.oroHondo] : [Paleta.blanco, Paleta.lavanda], startPoint: .top, endPoint: .bottom))
             .multilineTextAlignment(.trailing)
-            // (excelsior 484) cada segundo, la cifra rueda hacia abajo (no parpadea)
-            .contentTransition(.numericText(countsDown: true))
+            // (13/12/2026) SIN contentTransition: con .numericText (excelsior 484) la cuenta atrás de la pantalla bloqueada y de la
+            // isla se quedaba quieta (la vio Pelayo en «2:56» sin moverse). Text(timerInterval:) lo pinta el propio sistema
+            // segundo a segundo; cualquier transición de contenido encima lo congela. No volver a ponérsela.
             .shadow(color: (acabado ? Paleta.oro : Paleta.lila).opacity(tenue ? 0 : 0.55), radius: 8)
             // (excelsior 495) VoiceOver sabe que cambia cada segundo
             .accessibilityAddTraits(.updatesFrequently)

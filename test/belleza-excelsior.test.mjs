@@ -26,6 +26,9 @@ console.log('\nLos widgets y la sesión en vivo');
   check(/staleDate: e\.enSerie \? nil : e\.fin/.test(d) && /#available\(iOS 16\.2, \*\)/.test(d) && /await a\.update\(using: e\)/.test(d), 'el descanso caduca al acabar (y en iOS 16.1 sigue como antes)');
   check(/ctx\.isStale && !ctx\.state\.enSerie/.test(v) && /acabado \? "checkmark" : "moon\.fill"/.test(v), 'acabado: la luna pasa a un check de oro');
   check(/if ctx\.state\.enSerie \{ SesionBloqueada/.test(v) && /Text\(estado\.inicio, style: \.timer\)/.test(v), 'lo de siempre sigue en su sitio');
+  // (13/12/2026) con .contentTransition encima, Text(timerInterval:) se congelaba en la pantalla bloqueada (excelsior 484)
+  const cuentas = [...v.matchAll(/Text\(timerInterval:[^\n]*\n((?:[^\n]*\n){0,8})/g)].map((m) => m[1].split(/\n\s*\}/)[0].replace(/\/\/[^\n]*/g, ''));
+  check(cuentas.length >= 2 && cuentas.every((c) => !/contentTransition/.test(c)), 'la cuenta atrás de la pantalla bloqueada y de la isla corre sola: sin transición de contenido encima (la congelaba)');
   check(/showsWidgetContainerBackground/.test(s) && /sinFondoPrueba/.test(s), 'StandBy: los widgets saben que van sin fondo');
   check(/colorSchemeContrast/.test(s), '«Aumentar contraste» se nota en los widgets');
   check((s.match(/accessibilityHidden\(true\)/g) || []).length >= 4, 'los adornos no se leen con VoiceOver');
