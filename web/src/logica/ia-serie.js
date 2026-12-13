@@ -6,7 +6,7 @@
 // Ninguna cifra sale de la nada (juntarSerie): lo que diga el modelo solo vale si esa cifra se ha dicho, y el esfuerzo si se
 // ha dicho o sale de lo dicho («me sobraban dos» → 8). Nada se guarda solo: se rellena la fila y el atleta la marca.
 
-const quitarTildes = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const quitarTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 const UNIDADES = {
   cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
@@ -26,8 +26,8 @@ const esPalabraNumero = (w) => w in UNIDADES || w in DECENAS || w in CENTENAS;
 export function numerosEnCifras(texto) {
   let t = quitarTildes(texto).toLowerCase()
     .replace(/(\d),(\d)/g, '$1.$2')
-    .replace(/½/g, '.5')
-    .replace(/[¿?¡!;:"«»()]/g, ' ')
+    .replace(/\u00bd/g, '.5')
+    .replace(/[\u00bf?\u00a1!;:"\u00ab\u00bb()]/g, ' ')
     .replace(/,/g, ' , ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -98,7 +98,7 @@ export function leerSerie(texto, { porTiempo = false, libras = false } = {}) {
   if (reps == null && (m = s.match(new RegExp(`(\\d+)\\s*${REPS}\\b`)))) { reps = Number(m[1]); quita(m[0]); }
   // 3 · «ocho con cien» (repeticiones con kilos) y «cien por ocho» (kilos por repeticiones)
   if (reps == null && kg == null && (m = s.match(/(\d+)\s+con\s+(\d+(?:\.\d+)?)\b/))) { reps = Number(m[1]); kg = Number(m[2]); quita(m[0]); }
-  if (reps == null && kg == null && (m = s.match(/(\d+(?:\.\d+)?)\s*(?:por|x|×)\s*(\d+)\b/))) { kg = Number(m[1]); reps = Number(m[2]); quita(m[0]); }
+  if (reps == null && kg == null && (m = s.match(/(\d+(?:\.\d+)?)\s*(?:por|x|\u00d7)\s*(\d+)\b/))) { kg = Number(m[1]); reps = Number(m[2]); quita(m[0]); }
   // 4 · una sola cifra suelta que falte: con los kilos ya dichos, las repeticiones (o los segundos), y al revés
   const sueltas = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
   if (sueltas.length === 1) {

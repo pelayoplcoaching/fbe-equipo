@@ -5,11 +5,11 @@
 //   · Resumen de su semana: sus notas, el check-in y los mensajes, en tres líneas, y lo que pide respuesta.
 // La IA solo ordena lo que el atleta ha escrito: no aconseja, no diagnostica y no pone cifras que no estén en lo escrito.
 
-const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Zonas: lo que se busca en el texto → cómo se dice en la marca
 const ZONAS_TXT = [
-  [/\brodillas?\b/, 'rodilla'], [/\bhombros?\b/, 'hombro'], [/\bespalda\b|\bdorsal(es)?\b/, 'espalda'], [/\blumbar(es)?\b|\briñones\b|\brinones\b/, 'lumbar'],
+  [/\brodillas?\b/, 'rodilla'], [/\bhombros?\b/, 'hombro'], [/\bespalda\b|\bdorsal(es)?\b/, 'espalda'], [/\blumbar(es)?\b|\brinones\b/, 'lumbar'],
   [/\bcuello\b|\bcervical(es)?\b/, 'cuello'], [/\bcodos?\b/, 'codo'], [/\bmunecas?\b/, 'muñeca'], [/\bmanos?\b|\bdedos?\b/, 'mano'],
   [/\bcaderas?\b|\bingle\b/, 'cadera'], [/\btobillos?\b/, 'tobillo'], [/\bpies?\b|\bplantar\b|\btalon\b/, 'pie'], [/\bgemelos?\b|\bpantorrilla\b/, 'gemelo'],
   [/\bisquio(tibiales|s)?\b|\bfemoral(es)?\b/, 'isquios'], [/\bcuadriceps\b/, 'cuádriceps'], [/\bgluteos?\b/, 'glúteo'], [/\baductor(es)?\b/, 'aductor'],
@@ -60,7 +60,7 @@ export function leerMarcasModelo(respuesta, texto) {
     if (!m) continue;
     const tipo = m[1];
     if (tipo !== 'dolor') { if (!out.some((x) => x.tipo === tipo)) out.push({ tipo }); continue; }
-    const dicha = m[2].replace(/[?¿.«»"]/g, '').trim();
+    const dicha = m[2].replace(/[?\u00bf.\u00ab\u00bb"]/g, '').trim();
     const zona = dicha ? ZONAS_TXT.find(([re]) => re.test(` ${dicha} `) && re.test(t))?.[1] : null;
     if (!out.some((x) => x.tipo === 'dolor' && (x.zona || null) === (zona || null))) out.push(zona ? { tipo, zona } : { tipo });
   }
@@ -109,7 +109,7 @@ export function leerResumen(respuesta, texto) {
   const resumen = [];
   const responder = [];
   for (const linea of String(respuesta || '').split(/\n+/)) {
-    const l = linea.trim().replace(/^[-•*·]\s*/, '');
+    const l = linea.trim().replace(/^[-\u2022*\u00b7]\s*/, '');
     let m = l.match(/^resumen\s*:\s*(.+)$/i);
     if (m) { const f = corta(m[1], 220); if (f && conCifrasDichas(f) && resumen.length < 3) resumen.push(f); continue; }
     m = l.match(/^responder\s*:\s*(dolor|duda|viaje|otro)\s*\|\s*(.+)$/i);
