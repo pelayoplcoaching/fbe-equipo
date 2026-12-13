@@ -3,6 +3,7 @@
 //   node test/ia-iphone.test.mjs
 import { readFileSync } from 'node:fs';
 import { leerSerie, numerosEnCifras, cifrasDichas, leerRespuestaSerie, juntarSerie, instruccionesSerie, algoEntendido } from '../web/src/logica/ia-serie.js';
+import { marcasDeTexto, leerMarcasModelo, etiquetaMarca, textoSemana, leerResumen, INSTRUCCIONES_RESUMEN, INSTRUCCIONES_MARCAS } from '../web/src/logica/ia-coach.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -44,6 +45,32 @@ check(igual(leerRespuestaSerie('repeticiones: 7\nkilos: 100\nesfuerzo: ?'), { re
 check(igual(juntarSerie('ocho, no, siete con cien', leerRespuestaSerie('repeticiones: 7\nkilos: 100\nesfuerzo: ?'), leerSerie('ocho, no, siete con cien')), { reps: 7, kg: 100 }), 'si se corrige al hablar («ocho, no, siete»), vale lo que entiende el modelo');
 check(igual(juntarSerie('ocho con cien', leerRespuestaSerie('repeticiones: 8\nkilos: 105\nesfuerzo: 9'), leerSerie('ocho con cien')), { reps: 8, kg: 100 }), 'una cifra que no se ha dicho (105 kg, esfuerzo 9) no vale: se queda lo dicho');
 check(igual(juntarSerie('ocho con cien, me sobraban dos', leerRespuestaSerie('repeticiones: 8\nkilos: 100\nesfuerzo: 8'), {}), { reps: 8, kg: 100, rpe: 8 }), 'el esfuerzo vale si sale de lo dicho («me sobraban dos» → 8)');
+
+console.log('\nEl coach: marcas del check-in');
+const et = (t) => marcasDeTexto(t).map(etiquetaMarca);
+check(igual(et('Esta semana me ha dolido bastante la rodilla al bajar escaleras'), ['Dolor: rodilla']), '«me ha dolido la rodilla» → «Dolor: rodilla»');
+check(igual(et('Molestias en el hombro y la espalda, y he dormido fatal'), ['Dolor: hombro', 'Dolor: espalda', 'Duerme mal']), 'varias zonas y el sueño');
+check(igual(et('Ya no me duele la rodilla, todo bien'), []), 'si dice que ya no le duele, no se marca');
+check(igual(et('La semana que viene me voy de viaje y tengo turnos de noche'), ['Viaje', 'Cambio de horario']), 'viaje y turnos de noche');
+check(igual(et('Todo genial, con ganas'), []), 'sin nada de eso, ninguna marca');
+check(/Si dice que algo ya no le pasa, no lo pongas/.test(INSTRUCCIONES_MARCAS), 'el modelo tampoco marca lo que ya no le pasa');
+check(igual(leerMarcasModelo('dolor | rodilla izquierda\nsueño | mal', 'me molesta la rodilla izquierda y duermo poco').map(etiquetaMarca), ['Dolor: rodilla', 'Duerme mal']), 'lo del modelo se lee y la zona se dice como en la app');
+check(igual(leerMarcasModelo('dolor | tobillo', 'me duele la rodilla').map(etiquetaMarca), ['Dolor']), 'una zona que no ha escrito no se pone (queda «Dolor»)');
+
+console.log('\nEl coach: su semana, resumida');
+const x = { checkin: { notas: 'Me ha costado entrenar por el trabajo. ¿Puedo cambiar el press por mancuernas?' }, molestias: [{ zona: 'rodilla', intensidad: 2, notas: 'al bajar escaleras' }], sesiones: [{ nota_atleta: 'Hoy muy bien, 3 series más' }, { nota_atleta: '' }], mensajes: [{ texto: 'El jueves viajo a Bilbao' }] };
+const tx = textoSemana(x, { nombreZona: { rodilla: 'Rodilla' } });
+check(/check-in: «Me ha costado/.test(tx) && /Rodilla: «al bajar escaleras»/.test(tx) && /sesiones: «Hoy muy bien/.test(tx) && /mensajes sin leer: «El jueves viajo/.test(tx), 'se le pasa solo lo que ha escrito el atleta (check-in, molestias, notas de sesión y mensajes)');
+check(textoSemana({ checkin: { notas: '  ' }, sesiones: [], mensajes: [] }) === null, 'sin nada escrito, no hay resumen (lo demás ya se ve en la revisión)');
+const rs = leerResumen('resumen: Le ha costado entrenar por el trabajo.\nresumen: Hizo 3 series más un día.\nresumen: Dice que mejoró un 20 %.\nresponder: duda | Si puede cambiar el press por mancuernas\nresponder: viaje | El jueves viaja a Bilbao\nresponder: dolor | Rodilla al bajar escaleras', tx);
+check(rs.resumen.length === 2 && !rs.resumen.some((f) => /20/.test(f)), 'una frase con una cifra que no está en lo escrito (20 %) se quita');
+check(rs.responder.length === 3 && rs.responder[0].tipo === 'duda', 'lo que pide respuesta, con su tipo');
+check(leerResumen('Hola, aquí tienes el resumen', tx) === null, 'una respuesta sin el formato no vale');
+check(/no des consejos ni diagnósticos/.test(INSTRUCCIONES_RESUMEN) && /no añadas cifras/.test(INSTRUCCIONES_RESUMEN), 'el modelo no aconseja, no diagnostica y no añade cifras');
+const det = leer('web/src/ui/coach/RevisionDetalle.jsx');
+check(/perezoso\(\(\) => import\('\.\/IACoach\.jsx'\), 'ResumenSemanaIA'/.test(det) && /<MarcasCheckin texto=\{x\.checkin\.notas\}/.test(det), 'en la revisión semanal: el resumen arriba y las marcas bajo lo que escribe en el check-in');
+const iac = leer('web/src/ui/coach/IACoach.jsx');
+check(/!res && modelo !== 'si'/.test(iac) && /Resumir con tu iPhone/.test(iac), 'el resumen solo se ofrece en el iPhone con Apple Intelligence y se hace al tocar');
 
 console.log('\nEl puente nativo (IA.swift)');
 const swift = leer('nativa/ios/App/App/IA.swift');
