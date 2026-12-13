@@ -219,6 +219,9 @@ export function AtletaApp() {
     return () => { vivo = false; window.removeEventListener('fbe-equipo-visto', contar); document.removeEventListener('visibilitychange', al); };
   }, [equipo, propio, tab]);
   const [sesionId, setSesionId] = useState(null);
+  // (13/12/2026) para «#sesion» (el widget «Hoy» y la sesión en vivo): si ya hay una sesión abierta, no se cambia
+  const sesionAbierta = useRef(null);
+  sesionAbierta.current = sesionId;
   dondeAhora.current = { tab, sesion: !!sesionId };
   // (pulido 3.8) al abrir la app salen de la copia del móvil; lo de la base llega enseguida («fbe-copia») y se pone en su sitio
   const consentimientos = useCarga(() => api.consentimientos(), [], { copia: CLAVES_COPIA.consentimientos() });
@@ -291,6 +294,9 @@ export function AtletaApp() {
     const ir = () => {
       const h = location.hash.slice(1);
       if (h === 'empezar') { accion.current = 'sesion'; setPideSesion((n) => n + 1); setTab('hoy'); ponerRuta('#hoy'); return; }
+      // (13/12/2026) el widget «Hoy» y la sesión en vivo (fbeequipo://sesion): a la sesión de hoy; si ya hay una abierta, se
+      // queda en ella (nunca cambia de sesión ni la cierra)
+      if (h === 'sesion') { if (!sesionAbierta.current) { accion.current = 'sesion'; setPideSesion((n) => n + 1); } setTab('hoy'); ponerRuta('#hoy'); return; }
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }

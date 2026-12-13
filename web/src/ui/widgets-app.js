@@ -187,7 +187,29 @@ export function oirDescanso() {
 // Los widgets abren la app con fbeequipo://<sitio> (el plugin App avisa con appUrlOpen, también si la app estaba cerrada):
 // cada sitio, a su pantalla
 // (fbeequipo://empezar: «Empieza mi sesión» de Siri y Atajos; #empezar lleva a Hoy y abre la sesión que toca, ui/atleta/AtletaApp.jsx)
-const SITIOS = { sesion: '#hoy', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+// (13/12/2026) cada widget, a su sitio exacto y no solo a la app: «Hoy» (y la sesión en vivo) abre la sesión de hoy (#sesion: si
+// ya hay una abierta, se queda en ella; ui/atleta/AtletaApp.jsx); «Cómo llegas» y «Lo de hoy» bajan en Hoy hasta su tarjeta
+// (ANCLAS: la tarjeta lleva data-widget, un atributo, para no repartir sus estilos entre dos trozos)
+const SITIOS = { sesion: '#sesion', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+const ANCLAS = { llegas: 'llegas', hoy: 'lodehoy' };
+export function anclaDeEnlace(url) {
+  const m = /^fbeequipo:\/\/([a-z]+)\/?$/i.exec(String(url || '').trim());
+  return m ? ANCLAS[m[1].toLowerCase()] || null : null;
+}
+// Baja hasta la tarjeta en cuanto está pintada (la app puede estar arrancando): hasta 5 s; y otra vez un momento después,
+// por si Hoy recupera la altura en la que se dejó
+function irAAncla(a) {
+  let n = 0;
+  const ver = () => {
+    const el = typeof document !== 'undefined' && document.querySelector(`[data-widget="${a}"]`);
+    if (!el) { if (++n < 34) setTimeout(ver, 150); return; }
+    const quieto = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
+    const bajar = (suave) => { try { el.scrollIntoView({ block: 'center', behavior: suave && !quieto ? 'smooth' : 'auto' }); } catch { /* */ } };
+    bajar(true);
+    setTimeout(() => { if (el.isConnected) bajar(false); }, 450);
+  };
+  ver();
+}
 // (mejoras nativas, 11/12/2026) también fbeequipo://ir/<pantalla> (el buscador del iPhone, Spotlight) y los enlaces de la
 // web que abren la app (https://atletas.fuerzabasadaenevidencia.com/…#pantalla, enlaces universales)
 const RUTA_SEGURA = /^#[a-z]+(?:\/[a-z0-9_-]{1,60}|\/[0-9a-f-]{36})?$/;
@@ -210,6 +232,9 @@ export function oirEnlaces() {
   oyendoEnlaces = true;
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
     const h = pantallaDeEnlace(d?.url);
-    if (h && h !== location.hash) location.hash = h;
+    // (13/12/2026) #sesion se pone siempre (aunque ya se esté en ella, para abrir la de hoy) y la app la deja luego en #hoy
+    if (h && (h !== location.hash || h === '#sesion')) location.hash = h;
+    const a = anclaDeEnlace(d?.url);
+    if (a) irAAncla(a);
   })).catch(() => { oyendoEnlaces = false; });
 }

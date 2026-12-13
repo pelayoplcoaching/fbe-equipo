@@ -4,7 +4,7 @@
 //   node test/widgets.test.mjs
 import { readFileSync, readdirSync } from 'node:fs';
 import * as W from '../web/src/logica/widgets.js';
-import { pantallaDeEnlace } from '../web/src/ui/widgets-app.js';
+import { pantallaDeEnlace, anclaDeEnlace } from '../web/src/ui/widgets-app.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -91,7 +91,18 @@ console.log('\nLo marcado desde los widgets');
 
 console.log('\nLos enlaces de los widgets');
 {
-  check(pantallaDeEnlace('fbeequipo://sesion') === '#hoy' && pantallaDeEnlace('fbeequipo://comidas') === '#comidas' && pantallaDeEnlace('fbeequipo://revisar') === '#revisar' && pantallaDeEnlace('fbeequipo://atletas') === '#radar', 'cada widget abre su pantalla');
+  check(pantallaDeEnlace('fbeequipo://sesion') === '#sesion' && pantallaDeEnlace('fbeequipo://comidas') === '#comidas' && pantallaDeEnlace('fbeequipo://revisar') === '#revisar' && pantallaDeEnlace('fbeequipo://atletas') === '#radar', 'cada widget abre su pantalla');
+  // (13/12/2026) cada widget, a su sitio exacto: «Hoy» y la sesión en vivo, a la sesión de hoy (sin cambiar la que ya esté abierta);
+  // «Cómo llegas» y «Lo de hoy», a su tarjeta dentro de Hoy
+  check(anclaDeEnlace('fbeequipo://llegas') === 'llegas' && anclaDeEnlace('fbeequipo://hoy') === 'lodehoy' && pantallaDeEnlace('fbeequipo://llegas') === '#hoy'
+    && anclaDeEnlace('fbeequipo://semana') === null && anclaDeEnlace('fbeequipo://mensajes/0b5a3c2e-1111-2222-3333-444455556666') === null && anclaDeEnlace('x') === null, '«Cómo llegas» y «Lo de hoy» bajan hasta su tarjeta');
+  {
+    const app = readFileSync(new URL('../web/src/ui/atleta/AtletaApp.jsx', import.meta.url), 'utf8');
+    check(app.includes("if (h === 'sesion') { if (!sesionAbierta.current) { accion.current = 'sesion'; setPideSesion((n) => n + 1); } setTab('hoy'); ponerRuta('#hoy'); return; }") && app.includes('sesionAbierta.current = sesionId;'),
+      '«Hoy» abre la sesión que toca y, con una ya abierta, se queda en ella');
+    const marcas = ['atleta/Conocerte.jsx', 'atleta/Suplementos.jsx', 'TarjetaProtocolos.jsx'].map((f) => readFileSync(new URL(`../web/src/ui/${f}`, import.meta.url), 'utf8'));
+    check(/data-widget="llegas"/.test(marcas[0]) && /data-widget="lodehoy"/.test(marcas[1]) && /data-widget="lodehoy"/.test(marcas[2]), 'las tarjetas llevan su marca (un atributo: sus estilos no cambian de trozo)');
+  }
   check(pantallaDeEnlace('fbeequipo://mensajes/0b5a3c2e-1111-2222-3333-444455556666') === '#mensajes/0b5a3c2e-1111-2222-3333-444455556666' && pantallaDeEnlace('fbeequipo://otra') === null && pantallaDeEnlace('https://x.com') === null, 'el chat de un atleta; lo demás, nada');
 }
 
