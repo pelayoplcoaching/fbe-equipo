@@ -52,7 +52,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Para grabar notas de voz en el chat con tu coach.</string>
+	<string>Para grabar notas de voz en el chat con tu coach y para dictar (una serie o una nota).</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Para entender lo que dictas (una serie o una nota) y pasar a texto las notas de voz, en el propio iPhone: el audio no sale de él.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

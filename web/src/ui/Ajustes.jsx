@@ -34,6 +34,8 @@ import { esApp } from './nativo.js';
 import { perezoso } from './perezoso.jsx';
 // (belleza 343) la hoja «Gestos», en su propio trozo
 const HojaGestos = perezoso(() => import('./HojaGestos.jsx'), 'HojaGestos', { mientras: null });
+// (IA del iPhone, 13/12/2026) «Lo que hace tu iPhone», solo en la app
+const HojaIAiPhone = perezoso(() => import('./HojaIAiPhone.jsx'), 'HojaIAiPhone', { mientras: null });
 export { Interruptor };
 
 // Ajustes de este dispositivo (v0.50, en lista agrupada): tema, negro puro, acento y tamaño de la letra; en el móvil
@@ -65,6 +67,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   const [a, setA] = useState(leerAjustes);
   const [sonido, setSonido] = useState(false);
   const [gestos, setGestos] = useState(false);
+  const [iaHoja, setIaHoja] = useState(false);
   const cambiar = (k, v) => { const n = { ...a, [k]: v }; setA(n); guardarAjustes(n); };
   // (sonido, tanda 1) varios a la vez (un perfil de sonido)
   const cambiarVarios = (o) => { const n = { ...a, ...o }; setA(n); guardarAjustes(n); };
@@ -95,6 +98,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
     <>
     <GrupoIos titulo={`Este ${coach ? 'dispositivo' : 'móvil'}`} id="grupo-este-movil">
       {antes}
+      {esApp() && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone" detalle="Dictar, entender tu comida, pasar audios a texto y Siri, en tu propio móvil" alTocar={() => setIaHoja(true)} etiqueta="Lo que hace tu iPhone" />}
       <FilaIos icono="tema" titulo="Tema" detalle={a.tema === 'sol' ? `Con el sol: claro de día y oscuro desde la puesta de sol (hoy, ahora, ${temaConSol() === 'oscuro' ? 'oscuro' : 'claro'}).` : 'Con «Sistema», claro u oscuro según tu móvil u ordenador; con «Con el sol», oscuro desde la puesta de sol.'}
         bloque={<Segmentos opciones={TEMAS} valor={a.tema} etiqueta="Tema" clase="amb-seg-pila" alCambiar={(v) => cambiarTema(v || 'sistema')} />} />
       {/* v0.49: negro puro para pantallas OLED, cuando se ve el tema oscuro */}
@@ -167,6 +171,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
     </GrupoIos>
     {sonido && <HojaSonido a={a} cambiar={cambiar} cambiarVarios={cambiarVarios} alCerrar={() => setSonido(false)} />}
     {gestos && <HojaGestos a={a} cambiar={cambiar} alCerrar={() => setGestos(false)} />}
+    {iaHoja && <HojaIAiPhone coach={coach} alCerrar={() => setIaHoja(false)} />}
     </>
   );
 }
