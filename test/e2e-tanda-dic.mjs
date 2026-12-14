@@ -150,7 +150,7 @@ export async function probarTandaDic({ navegador, check, base = 'http://localhos
   }
 
   // ---------------------------------------------------------------- (Opción B) «Tu medicación y el ejercicio» en FBE Equipo
-  const filaMed = (p) => p.locator('#grupo-asesoria li', { hasText: 'Tu medicación y el ejercicio' });
+  const filaMed = (p) => p.locator('section[aria-labelledby="grupo-asesoria"] li', { hasText: 'Tu medicación y el ejercicio' }); // (#grupo-asesoria es el título; la lista va al lado)
   {
     const { ctx, p } = await abrir();
     try {
