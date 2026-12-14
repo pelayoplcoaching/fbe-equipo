@@ -22,7 +22,8 @@ struct DescansoVivo: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DescansoAtributos.self) { ctx in
             Group {
-                if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
+                if ctx.state.esHoy { HoyBloqueada(estado: ctx.state) }
+                else if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
             }
             // (excelsior 491) de descanso a serie (y al revés), la tarjeta se desenfoca y aparece la otra
             .id(ctx.state.enSerie)
@@ -31,47 +32,56 @@ struct DescansoVivo: Widget {
             // (premium 291) el fondo de la pantalla bloqueada, de la noche de la app (también en StandBy, a pantalla completa)
             .activityBackgroundTint(Paleta.nocheHonda.opacity(0.96))
             .activitySystemActionForegroundColor(Paleta.blanco)
-            .widgetURL(Enlace.url("sesion"))
+            .widgetURL(Enlace.url(ctx.state.esHoy ? "empezar" : "sesion"))
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
+                    if ctx.state.esHoy { IconoEtiqueta(nombre: "dumbbell.fill") }
+                    else if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
+                    if ctx.state.esHoy { EmptyView() }
+                    else if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.center) {
                     // (excelsior 576) si el nombre de la sesión es largo, baja debajo de la cámara en vez de cortarse con «…»
                     Group {
-                        if ctx.state.enSerie { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
+                        if ctx.state.enSerie || ctx.state.esHoy { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
                     }
                     .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
+                    if ctx.state.esHoy { Link(destination: Enlace.url("empezar")) { Pildora(texto: Textos.empezar, icono: "play.fill") } }
+                    else if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
             } compactLeading: {
-                if ctx.state.enSerie {
+                if ctx.state.esHoy {
+                    Image(systemName: "dumbbell.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Paleta.oro)
+                } else if ctx.state.enSerie {
                     // (excelsior 493) en la isla compacta, durante la serie, el anillo de las series hechas (antes, solo unas pesas)
                     AnilloSeries(estado: ctx.state, icono: 7, fondo: false).frame(width: 20, height: 20)
                 } else {
                     AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20).environment(\.descansoAcabado, ctx.isStale)
                 }
             } compactTrailing: {
-                if ctx.state.enSerie {
+                if ctx.state.esHoy {
+                    Image(systemName: "play.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.lavanda)
+                } else if ctx.state.enSerie {
                     RelojSesion(estado: ctx.state, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
                 } else {
                     CuentaCompacta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale)
                 }
             } minimal: {
-                if ctx.state.enSerie {
+                if ctx.state.esHoy {
+                    Image(systemName: "dumbbell.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.oro)
+                } else if ctx.state.enSerie {
                     // (excelsior 492) y en la mínima (cuando hay otra actividad en la isla), también: se ve cómo vas, no un logo
                     AnilloSeries(estado: ctx.state, icono: 7, fondo: false).frame(width: 20, height: 20)
                 } else {
                     AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20).environment(\.descansoAcabado, ctx.isStale)
                 }
             }
-            .widgetURL(Enlace.url("sesion"))
+            .widgetURL(Enlace.url(ctx.state.esHoy ? "empezar" : "sesion"))
             // (excelsior 481) el filo de la isla, del color del momento: oro en la serie, lila descansando; (480) y, al acabar el
             // descanso, pasa a oro: se ve desde el rabillo del ojo
             .keylineTint(ctx.state.enSerie || ctx.isStale ? Paleta.oro : Paleta.lila)
@@ -559,6 +569,45 @@ struct SesionBloqueada: View {
                 // (tanda de diciembre) «Hecha», sin desbloquear
                 if estado.marca != nil { BotonHecha().padding(.top, 4) }
             }
+        }
+        .padding(14)
+        .background(
+            ZStack {
+                LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Paleta.oro.opacity(0.16), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
+            }
+        )
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+/// (Nativas, 14/12/2026: 7) La sesión de hoy en la pantalla bloqueada, a la hora del recordatorio (la pone el servidor, sin
+/// abrir la app): el nombre de la sesión y «Empezar», que abre la app y la empieza. Al empezar, pasa a la sesión en vivo.
+struct HoyBloqueada: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(spacing: 8) {
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [Paleta.oro.opacity(0.28), Paleta.oro.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                    Circle().strokeBorder(Paleta.oro.opacity(0.45), lineWidth: 1)
+                    Image(systemName: "dumbbell.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Paleta.oro)
+                }
+                .frame(width: 62, height: 62)
+                .shadow(color: Paleta.oro.opacity(0.3), radius: 10)
+                LogoFBE(tam: 14)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    IconoEtiqueta(nombre: "calendar")
+                    Text("Hoy").font(.system(size: 14, weight: .bold))
+                }
+                .foregroundStyle(Paleta.lavanda)
+                Text(estado.sesion?.isEmpty == false ? estado.sesion! : "Sesión").font(.system(size: 22, weight: .bold)).foregroundStyle(Paleta.blanco)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                Link(destination: Enlace.url("empezar")) { Pildora(texto: Textos.empezar, icono: "play.fill") }
+            }
+            Spacer(minLength: 0)
         }
         .padding(14)
         .background(

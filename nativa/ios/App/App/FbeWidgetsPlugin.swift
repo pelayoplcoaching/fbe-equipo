@@ -26,7 +26,9 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise),
         // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
-        CAPPluginMethod(name: "seriesHechas", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "seriesHechas", returnType: CAPPluginReturnPromise),
+        // (nativas 7) el token para que el servidor ponga la sesión de hoy en la pantalla bloqueada
+        CAPPluginMethod(name: "vivoToken", returnType: CAPPluginReturnPromise)
     ]
 
     private var observador: NSObjectProtocol?
@@ -70,6 +72,27 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         let foto = call.getString("foto").flatMap { Data(base64Encoded: $0, options: .ignoreUnknownCharacters) }
         let ok = AlmacenWidgets.guardarRemitente(.init(nombre: call.getString("nombre").map { String($0.prefix(40)) }, foto: foto))
         call.resolve(["ok": ok])
+    }
+
+    /// (nativas 7) El token de «empezar en la pantalla bloqueada» (iOS 17.2): con él, el servidor pone allí la sesión de hoy
+    /// a la hora del recordatorio, sin abrir la app. { token } (hex) o { token: null } si aún no lo ha dado el sistema; cuando
+    /// llega (o cambia), avisa con el evento «vivoToken».
+    private static let claveVivo = "fbe-vivo-token"
+    private var oyendoVivo = false
+    @objc func vivoToken(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 17.2, *), !oyendoVivo {
+            oyendoVivo = true
+            Task { [weak self] in
+                for await t in Activity<DescansoAtributos>.pushToStartTokenUpdates {
+                    let hex = t.map { String(format: "%02x", $0) }.joined()
+                    UserDefaults.standard.set(hex, forKey: Self.claveVivo)
+                    self?.notifyListeners("vivoToken", data: ["token": hex])
+                }
+            }
+        }
+        #endif
+        call.resolve(["token": UserDefaults.standard.string(forKey: Self.claveVivo) ?? NSNull()])
     }
 
     @objc func borrar(_ call: CAPPluginCall) {

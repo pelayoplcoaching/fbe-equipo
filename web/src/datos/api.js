@@ -2230,6 +2230,14 @@ export function crearApi(backend, opciones = {}) {
     async registrarIphone(token, anterior = null) {
       return b.rpc('registrar_iphone_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'iPhone · app' });
     },
+    // (nativas 7, migración 131) el token de la tarjeta en vivo de este iPhone (null: quitarla)
+    async registrarVivo(iphone, token = null) {
+      return b.rpc('registrar_vivo_push', { p_iphone: iphone, p_token: token });
+    },
+    // (nativas 12, migración 131) quien desactiva «Tu ciclo»: se borran sus días del ciclo
+    async cicloOlvidar() {
+      return b.rpc('ciclo_olvidar', {});
+    },
     async borrarSuscripcion(endpoint) {
       await b.delete('suscripciones_push', { eq: { endpoint, usuario_id: uid() } });
     },

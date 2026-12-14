@@ -68,34 +68,61 @@ export function categoriaApns(n) {
   if (n?.tipo === 'sesion_hoy') return 'fbe-sesion';
   return null;
 }
+// (nativas 8, 14/12/2026) Lo que cambia al momento en el widget «Por revisar» del coach, sin abrir la app: la extensión de
+// los avisos (nativa/ios/App/FBEAvisos) suma uno a lo suyo y vuelve a pintar los widgets
+export const WIDGET_APNS = { sesion_hecha: 'sesiones', checkin_recibido: 'checkin', video_recibido: 'videos' };
 export function cuerpoApns(n) {
   const aps = { alert: { title: String(n.titulo || 'FBE Equipo'), body: String(n.cuerpo || '') }, sound: 'default', 'thread-id': GRUPO_APNS[n.tipo] || 'fbe' };
   const cat = categoriaApns(n);
   if (cat) aps.category = cat;
-  // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos)
-  if (cat === 'fbe-mensaje') aps['mutable-content'] = 1;
-  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null };
+  const w = WIDGET_APNS[n.tipo] || null;
+  // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos; y los
+  // del widget del coach, por la que lo pone al día)
+  if (cat === 'fbe-mensaje' || w) aps['mutable-content'] = 1;
+  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}) };
 }
+
+// (nativas 7, 14/12/2026) «La sesión de hoy en la pantalla bloqueada»: el recordatorio de la sesión de hoy pone, sin abrir la
+// app, la tarjeta en vivo de la app (DescansoAtributos, modo «hoy»: el nombre de la sesión y «Empezar»), con el mismo aviso.
+// Las fechas de la tarjeta van como las lee el iPhone: segundos desde el 1 de enero de 2001. Caduca a las 6 horas.
+export const DESDE_2001 = 978307200;
+export function cuerpoVivo(n, ahora = Date.now()) {
+  const t = Math.floor(ahora / 1000);
+  const titulo = String(n.titulo || 'FBE Equipo');
+  const sesion = titulo.replace(/^Hoy toca /, '').slice(0, 40);
+  return {
+    aps: {
+      timestamp: t, event: 'start', 'stale-date': t + 6 * 3600,
+      'attributes-type': 'DescansoAtributos', attributes: { titulo: 'Hoy' },
+      'content-state': { inicio: t - DESDE_2001, fin: t - DESDE_2001, modo: 'hoy', sesion },
+      alert: { title: titulo, body: String(n.cuerpo || ''), sound: 'default' },
+    },
+    url: n.url || '#hoy', id: n.id, tipo: n.tipo || null,
+  };
+}
+export const TOKEN_VIVO = /^[0-9a-f]{64,255}$/;
+export const conVivo = (sub, n) => n?.tipo === 'sesion_hoy' && TOKEN_VIVO.test(String(sub?.vivo || ''));
 
 const CADUCADA_400 = new Set(['BadDeviceToken', 'DeviceTokenNotForTopic']);
 const NUESTRAS_400 = new Set(['BadTopic', 'MissingTopic', 'TopicDisallowed', 'InvalidPushType', 'BadExpirationDate', 'BadPriority', 'BadCollapseId', 'PayloadEmpty']);
 
 // Envía un aviso a un iPhone. ttl: segundos que Apple lo guarda si el iPhone está apagado; colapso: uno nuevo con la misma
 // clave sustituye al anterior (los recordatorios y el descanso, como en la web)
-export async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = null, fetch: f = globalThis.fetch, espera = 10000, ahora = Date.now() } = {}) {
-  const m = TOKEN_APNS.exec(String(sub?.endpoint || ''));
+// vivo: (nativas 7) la tarjeta de la sesión de hoy (al token de la tarjeta, sub.vivo, con su tema y su tipo)
+export async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = null, fetch: f = globalThis.fetch, espera = 10000, ahora = Date.now(), vivo = false } = {}) {
+  const m = vivo ? (TOKEN_VIVO.test(String(sub?.vivo || '')) ? [null, String(sub.vivo)] : null) : TOKEN_APNS.exec(String(sub?.endpoint || ''));
   if (!m) return { estado: 0, ok: false, texto: 'Token de iPhone no válido', esperar: 0, caducada: true, config: false };
   const cabeceras = {
     authorization: `bearer ${await jwtApns(cfg, ahora)}`,
-    'apns-topic': cfg.tema,
-    'apns-push-type': 'alert',
+    'apns-topic': vivo ? `${cfg.tema}.push-type.liveactivity` : cfg.tema,
+    'apns-push-type': vivo ? 'liveactivity' : 'alert',
     'apns-priority': urgente ? '10' : '5',
     'apns-expiration': String(Math.floor(ahora / 1000) + Math.max(0, Math.round(Number(ttl) || 0))),
     'content-type': 'application/json',
   };
   if (colapso) cabeceras['apns-collapse-id'] = String(colapso).slice(0, 64);
   const host = cfg.desarrollo ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
-  const r = await f(`${host}/3/device/${m[1]}`, { method: 'POST', headers: cabeceras, body: JSON.stringify(cuerpoApns(n)), redirect: 'error', signal: AbortSignal.timeout(espera) });
+  const r = await f(`${host}/3/device/${m[1]}`, { method: 'POST', headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n)), redirect: 'error', signal: AbortSignal.timeout(espera) });
   let razon = '';
   if (r.status !== 200) { try { razon = String((await r.json())?.reason || '').slice(0, 80); } catch { razon = ''; } }
   if (r.status === 403 && /ProviderToken/.test(razon)) olvidarJwtApns();

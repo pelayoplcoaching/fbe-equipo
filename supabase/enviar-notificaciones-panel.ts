@@ -174,29 +174,53 @@ function categoriaApns(n) {
   if (n?.tipo === "sesion_hoy") return "fbe-sesion";
   return null;
 }
+var WIDGET_APNS = { sesion_hecha: "sesiones", checkin_recibido: "checkin", video_recibido: "videos" };
 function cuerpoApns(n) {
   const aps = { alert: { title: String(n.titulo || "FBE Equipo"), body: String(n.cuerpo || "") }, sound: "default", "thread-id": GRUPO_APNS[n.tipo] || "fbe" };
   const cat = categoriaApns(n);
   if (cat) aps.category = cat;
-  if (cat === "fbe-mensaje") aps["mutable-content"] = 1;
-  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null };
+  const w = WIDGET_APNS[n.tipo] || null;
+  if (cat === "fbe-mensaje" || w) aps["mutable-content"] = 1;
+  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {} };
 }
+var DESDE_2001 = 978307200;
+function cuerpoVivo(n, ahora = Date.now()) {
+  const t = Math.floor(ahora / 1e3);
+  const titulo = String(n.titulo || "FBE Equipo");
+  const sesion = titulo.replace(/^Hoy toca /, "").slice(0, 40);
+  return {
+    aps: {
+      timestamp: t,
+      event: "start",
+      "stale-date": t + 6 * 3600,
+      "attributes-type": "DescansoAtributos",
+      attributes: { titulo: "Hoy" },
+      "content-state": { inicio: t - DESDE_2001, fin: t - DESDE_2001, modo: "hoy", sesion },
+      alert: { title: titulo, body: String(n.cuerpo || ""), sound: "default" }
+    },
+    url: n.url || "#hoy",
+    id: n.id,
+    tipo: n.tipo || null
+  };
+}
+var TOKEN_VIVO = /^[0-9a-f]{64,255}$/;
+var conVivo = (sub, n) => n?.tipo === "sesion_hoy" && TOKEN_VIVO.test(String(sub?.vivo || ""));
 var CADUCADA_400 = /* @__PURE__ */ new Set(["BadDeviceToken", "DeviceTokenNotForTopic"]);
 var NUESTRAS_400 = /* @__PURE__ */ new Set(["BadTopic", "MissingTopic", "TopicDisallowed", "InvalidPushType", "BadExpirationDate", "BadPriority", "BadCollapseId", "PayloadEmpty"]);
-async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = null, fetch: f = globalThis.fetch, espera = 1e4, ahora = Date.now() } = {}) {
-  const m = TOKEN_APNS.exec(String(sub?.endpoint || ""));
+async function enviarApns(sub, n, cfg, { ttl = 86400, urgente = true, colapso = null, fetch: f = globalThis.fetch, espera = 1e4, ahora = Date.now(), vivo = false } = {}) {
+  const m = vivo ? TOKEN_VIVO.test(String(sub?.vivo || "")) ? [null, String(sub.vivo)] : null : TOKEN_APNS.exec(String(sub?.endpoint || ""));
   if (!m) return { estado: 0, ok: false, texto: "Token de iPhone no válido", esperar: 0, caducada: true, config: false };
   const cabeceras = {
     authorization: `bearer ${await jwtApns(cfg, ahora)}`,
-    "apns-topic": cfg.tema,
-    "apns-push-type": "alert",
+    "apns-topic": vivo ? `${cfg.tema}.push-type.liveactivity` : cfg.tema,
+    "apns-push-type": vivo ? "liveactivity" : "alert",
     "apns-priority": urgente ? "10" : "5",
     "apns-expiration": String(Math.floor(ahora / 1e3) + Math.max(0, Math.round(Number(ttl) || 0))),
     "content-type": "application/json"
   };
   if (colapso) cabeceras["apns-collapse-id"] = String(colapso).slice(0, 64);
   const host = cfg.desarrollo ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
-  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(cuerpoApns(n)), redirect: "error", signal: AbortSignal.timeout(espera) });
+  const r = await f(`${host}/3/device/${m[1]}`, { method: "POST", headers: cabeceras, body: JSON.stringify(vivo ? cuerpoVivo(n, ahora) : cuerpoApns(n)), redirect: "error", signal: AbortSignal.timeout(espera) });
   let razon = "";
   if (r.status !== 200) {
     try {
@@ -327,7 +351,15 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
       let r;
       const iphone = esApns(s.endpoint);
       try {
-        r = iphone ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera }) : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? "high" : "normal", tema: recordatorio ? n.tipo : null, fetch: f, espera });
+        let vivo = null;
+        if (iphone && conVivo(s, n)) {
+          try {
+            vivo = await enviarApns(s, n, apns, { ttl, urgente: true, fetch: f, espera, vivo: true });
+          } catch {
+            vivo = null;
+          }
+        }
+        r = vivo?.ok ? vivo : iphone ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera }) : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? "high" : "normal", tema: recordatorio ? n.tipo : null, fetch: f, espera });
       } catch (e) {
         r = { estado: 0, ok: false, texto: String(e.message || e).slice(0, 120), local: !!e.local };
       }

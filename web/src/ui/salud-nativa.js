@@ -12,7 +12,8 @@
 //     también pide los permisos de lectura, para que salga una sola hoja de permisos.
 // Fuera de la app no hace nada: en la web siguen los atajos. Se pide aparte (import()), solo en la app.
 import { pluginNativo } from './nativo.js';
-import { diasDesdeSalud } from '../logica/salud-nativa.js';
+import { diasDesdeSalud, conVO2, conCiclo } from '../logica/salud-nativa.js';
+import { fechaMadrid, sumarDias } from '../logica/fechas.js';
 import { urlFuncion } from '../logica/integraciones.js';
 
 const CLAVE = 'fbe-salud-nativa';   // { atleta, enlace, ultima }
@@ -82,6 +83,15 @@ export async function sincronizarSaludNativa(api, atleta, { dias = 7, ahora = ne
     muestras(H.readSamples({ dataType: 'sleep', startDate: iniSueno, endDate: fin, limit: 5000 })),
   ]);
   const lista = diasDesdeSalud({ pasos, fcReposo, vfc, sueno });
+  // (nativas 10 y 12) lo que se activa en «Tu iPhone y tu reloj»: el VO2max y, solo para quien lo pide, el día del ciclo
+  const ex = extrasSalud(atleta);
+  const E = pluginNativo('FbeSalud');
+  if (ex.vo2 && E?.leerVO2max) conVO2(lista, (await Promise.resolve(E.leerVO2max({ desde })).catch(() => null))?.lista || []);
+  if (ex.ciclo && E?.leerCiclo) {
+    const hoy = fechaMadrid(ahora);
+    const fechas = Array.from({ length: dias }, (_, i) => sumarDias(hoy, -i));
+    conCiclo(lista, (await Promise.resolve(E.leerCiclo({ desde: desdeDias(dias + 70, ahora).toISOString() })).catch(() => null))?.lista || [], fechas);
+  }
   // (salud 26) de dónde llega cada dato: los nombres de origen de lo que se ha leído (sueño y HRV traen el suyo en cada
   // muestra; de los pasos y el pulso, una lectura corta solo para eso). Se queda en este móvil.
   const fuentes = await fuentesDe(H, { desde, fin, vfc, sueno }).catch(() => d.fuentes || {});
@@ -103,6 +113,8 @@ export async function sincronizarSaludNativa(api, atleta, { dias = 7, ahora = ne
 // Al abrir la app (y al volver a ella): si está conectada aquí y hace más de 2 horas del último envío. Sin avisos: si
 // falla, se vuelve a probar la próxima vez.
 export function sincronizarSiToca(api, atleta, ahora = new Date()) {
+  // (nativas 11) las calorías y la proteína apuntadas, a Salud (si lo ha activado; no necesita la conexión con el coach)
+  comidaASalud(api, atleta, { ahora }).catch(() => {});
   const d = leer(atleta);
   if (!d) return Promise.resolve(null);
   const ultima = Date.parse(d.ultima || '');
@@ -180,4 +192,40 @@ export function marcarEntrenoEnSalud(id) {
     const l = (JSON.parse(localStorage.getItem(CLAVE_ENTRENOS) || '[]') || []).filter((x) => x !== String(id));
     localStorage.setItem(CLAVE_ENTRENOS, JSON.stringify([String(id), ...l].slice(0, 60)));
   } catch { /* */ }
+}
+
+// (Nativas, 14/12/2026: 10, 11 y 12) Lo que se activa en Ajustes → «Tu iPhone y tu reloj», de este móvil y de esta cuenta:
+// vo2 (la forma cardio del Apple Watch, a tu coach con lo demás de Salud), comida (las calorías y la proteína apuntadas, a
+// Salud) y ciclo (el día del ciclo, a tu coach; solo si lo activas)
+const CLAVE_EXTRA = 'fbe-salud-extra';
+export function extrasSalud(atleta) {
+  try { const d = JSON.parse(localStorage.getItem(CLAVE_EXTRA) || 'null'); return d && atleta && d.atleta === atleta ? d : { atleta }; } catch { return { atleta }; }
+}
+export function ponerExtraSalud(atleta, k, v) {
+  const d = { ...extrasSalud(atleta), atleta, [k]: !!v };
+  try { localStorage.setItem(CLAVE_EXTRA, JSON.stringify(d)); } catch { /* */ }
+  return d;
+}
+
+// (11) Los últimos días apuntados (kcal y proteína) a Salud: lo de la app sustituye a lo que puso antes ese día
+const CLAVE_COMIDA = 'fbe-salud-comida';   // { fecha: 'kcal/proteina' } lo ya escrito, para no repetir
+export async function comidaASalud(api, atleta, { dias = 3, ahora = new Date() } = {}) {
+  const E = pluginNativo('FbeSalud');
+  if (!E?.escribirComida || !atleta || !extrasSalud(atleta).comida || !api?.registrosNutricion) return 0;
+  const desde = sumarDias(fechaMadrid(ahora), -(dias - 1));
+  const filas = await api.registrosNutricion(atleta, desde).catch(() => []);
+  let hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem(CLAVE_COMIDA) || '{}') || {}; } catch { hechos = {}; }
+  let n = 0;
+  for (const f of filas || []) {
+    const kcal = Number(f?.kcal), prot = Number(f?.proteina_g);
+    if (!f?.fecha || (!Number.isFinite(kcal) && !Number.isFinite(prot))) continue;
+    const firma = `${Number.isFinite(kcal) ? Math.round(kcal) : ''}/${Number.isFinite(prot) ? Math.round(prot) : ''}`;
+    if (hechos[f.fecha] === firma) continue;
+    const r = await Promise.resolve(E.escribirComida({ fecha: f.fecha, ...(Number.isFinite(kcal) ? { kcal } : {}), ...(Number.isFinite(prot) ? { proteina: prot } : {}) })).catch(() => null);
+    if (r?.ok) { hechos[f.fecha] = firma; n++; }
+  }
+  const ultimos = Object.keys(hechos).sort().slice(-30);
+  try { localStorage.setItem(CLAVE_COMIDA, JSON.stringify(Object.fromEntries(ultimos.map((k) => [k, hechos[k]])))); } catch { /* */ }
+  return n;
 }

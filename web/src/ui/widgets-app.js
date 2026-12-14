@@ -10,7 +10,6 @@
 //   · olvidarWidgets(): al cerrar sesión, que los widgets no enseñen nada de nadie.
 import { pluginNativo } from './nativo.js';
 import { fechaMadrid } from '../logica/fechas.js';
-import { ponerContextoCamara } from './tecnica/camara-nativa.js';
 
 const W = () => pluginNativo('FbeWidgets');
 export const hayWidgets = () => !!W();
@@ -70,7 +69,7 @@ export function olvidarWidgets() {
   // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie
   import('./app-extra.js').then((m) => m.borrarBuscador()).catch(() => {});
   // (nativas) y lo que enseñaba la cámara de la pantalla bloqueada
-  ponerContextoCamara(null);
+  if (pluginNativo('FbeApp')?.camaraContexto) import('./tecnica/camara-nativa.js').then((m) => m.ponerContextoCamara(null)).catch(() => {});
 }
 
 // Lo marcado en los widgets: [{ tipo, id, hecho, fecha, t }] (y la cola queda vacía)
@@ -169,7 +168,7 @@ function ponerSesionViva() {
   if (!P?.sesionVivo || !atletaSesion) return false;
   const x = sesionDe();
   // (nativas) lo que toca, para la cámara de la pantalla bloqueada («Grabar la serie»)
-  ponerContextoCamara(x ? { ejercicio: x.ejercicio, serie: x.serieTxt, marca: x.marca, ejercicioId: x.ejId, sesionEjercicioId: x.seId } : null);
+  if (pluginNativo('FbeApp')?.camaraContexto) import('./tecnica/camara-nativa.js').then((m) => m.ponerContextoCamara(x ? { ejercicio: x.ejercicio, serie: x.serieTxt, marca: x.marca, ejercicioId: x.ejId, sesionEjercicioId: x.seId } : null)).catch(() => {});
   if (!x) {
     if (enVivo) { enVivo = false; ultimaSesion = ''; Promise.resolve(P.descansoTerminar?.()).catch(() => {}); }
     return false;

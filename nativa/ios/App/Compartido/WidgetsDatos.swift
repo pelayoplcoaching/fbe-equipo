@@ -206,6 +206,24 @@ enum AlmacenWidgets {
         return escribir(cuentaDatos, json)
     }
 
+    /// (nativas 8) Un aviso del servidor cambia el widget del coach al momento (FBEAvisos), sin abrir la app: una sesión,
+    /// un check-in o un vídeo más por revisar. true si ha cambiado algo
+    @discardableResult
+    static func sumarPorRevisar(_ que: String) -> Bool {
+        guard let raw = leer(cuentaDatos), var d = try? JSONDecoder().decode(DatosWidgets.self, from: raw),
+              d.rol == "coach", var r = d.coach?.revisar else { return false }
+        switch que {
+        case "sesiones": r.sesiones = (r.sesiones ?? 0) + 1
+        case "checkin": r.checkin = (r.checkin ?? 0) + 1
+        case "videos": r.videos = (r.videos ?? 0) + 1
+        default: return false
+        }
+        r.total += 1
+        d.coach?.revisar = r
+        guard let j = try? JSONEncoder().encode(d) else { return false }
+        return escribir(cuentaDatos, j)
+    }
+
     static func borrarTodo() {
         borrar(cuentaDatos)
         borrar(cuentaCola)

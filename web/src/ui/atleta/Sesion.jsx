@@ -52,7 +52,9 @@ import { Metronomo } from './Metronomo.jsx';
 import { Intervalos } from './Intervalos.jsx';
 import { leerIntervalos, textoIntervalos } from '../../logica/intervalos.js';
 import { tempoDe } from '../../logica/tempo.js';
-import { planReloj, siguienteFuera } from '../../logica/plan-reloj.js';
+// (nativas 4 y 5) el plan para el Apple Watch y la cola de «Hecha» de fuera: solo en la app, aparte (no pesa al abrir)
+let planRelojM = null;
+const cargarPlanReloj = () => (planRelojM ? Promise.resolve(planRelojM) : import('../../logica/plan-reloj.js').then((m) => { planRelojM = m; return m; }));
 import { MapaMuscular } from '../MapaMuscular.jsx';
 import { Preparacion, ConsejoDia } from './Preparacion.jsx';
 import { consejoPreparacion, subeCarga, caraDe } from '../../logica/preparacion.js';
@@ -355,7 +357,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   };
   aplicarFuera.current = () => {
     try {
-      const { aplicar: h, resto } = siguienteFuera(colaFuera.current, prox, hechas);
+      if (!planRelojM) { cargarPlanReloj().then(() => aplicarFuera.current?.()).catch(() => {}); return; }
+      const { aplicar: h, resto } = planRelojM.siguienteFuera(colaFuera.current, prox, hechas);
       colaFuera.current = resto;
       if (!h) return;
       const [pid, n] = String(h.marca).split(':');
@@ -370,6 +373,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   };
   useEffect(() => { if (colaFuera.current.length) aplicarFuera.current?.(); }, [hechas]);
   const listaHechas = !!det.datos && !det.datos.sesion?.completada;
+  useEffect(() => { if (esApp()) cargarPlanReloj().catch(() => {}); }, []);
   useEffect(() => {
     if (!esApp() || !listaHechas) return undefined;
     const tomar = () => import('../widgets-app.js').then((m) => m.tomarHechas()).then((l) => { if (l.length) hechasFuera.current?.(l); }).catch(() => {});
@@ -757,7 +761,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           // (nativas 4 y 5) el tempo (el reloj lo marca en la muñeca) y las series que vienen (para seguir sin el iPhone)
           const tp = tempoDe(pe);
           if (tp) paraHecha.tempo = tp.texto;
-          paraHecha.plan = planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
+          if (planRelojM) paraHecha.plan = planRelojM.planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
             tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k) });
         }
       } catch { /* sin propuesta: sin «Hecha» fuera de la app */ }

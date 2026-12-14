@@ -1,7 +1,7 @@
 // (app de iPhone) Salud sin atajos: lo que da el plugin de Salud (@capgo/capacitor-health), día a día, en el formato que
 // espera la función integraciones/salud, el mismo que manda el atajo «FBE Salud» (logica/integraciones.js, limpiarSalud).
 // Lógica pura: la prueba test/nativo.test.mjs. Lo que pide los permisos y manda los datos irá en ui/ (fase 1b, con TestFlight).
-import { fechaMadrid } from './fechas.js';
+import { fechaMadrid, diasEntre, sumarDias } from './fechas.js';
 
 // Los estados del sueño que cuentan como dormido (no «en la cama» ni «despierto»)
 const DORMIDO = new Set(['asleep', 'asleepUnspecified', 'asleepCore', 'asleepDeep', 'asleepREM', 'core', 'deep', 'rem', 'light', 'sleeping']);
@@ -30,4 +30,51 @@ export function diasDesdeSalud({ pasos = [], fcReposo = [], vfc = [], sueno = []
   }
   for (const [f, porOrigen] of noches) dia(f).sueno_min = Math.round(Math.max(...Object.values(porOrigen)));
   return [...dias.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
+// (Nativas, 14/12/2026: 10) El VO2max que calcula el Apple Watch (mL/kg·min), en los días que se mandan: el último de cada
+// día. muestras: [{ t (ms), valor }] (FbeSalud.leerVO2max). Cambia la lista y la devuelve, del más reciente al más antiguo.
+export function conVO2(lista = [], muestras = []) {
+  const porDia = new Map();
+  for (const m of [...(muestras || [])].sort((a, b) => Number(a?.t) - Number(b?.t))) {
+    const v = Number(m?.valor), t = Number(m?.t);
+    if (!Number.isFinite(t) || !(v >= 10 && v <= 90)) continue;
+    porDia.set(fechaMadrid(new Date(t)), Math.round(v * 10) / 10);
+  }
+  return poner(lista, porDia, 'vo2max');
+}
+
+// (12) El día del ciclo, solo para quien lo activa: cuenta desde el último primer día de regla apuntado en Salud (el que
+// Salud marca como inicio del ciclo o, si no lo marca, un día con regla sin regla en los 7 anteriores). Sin un inicio en los
+// 60 días anteriores, nada. muestras: [{ t (ms), flujo (1 a 4: hay regla; 5: no), inicio }] (FbeSalud.leerCiclo).
+// Devuelve un Map fecha → día (1 es el primer día de regla). Solo aritmética: la app no dice nada más con él.
+export function diasDelCiclo(muestras = [], fechas = []) {
+  const conRegla = [...new Set((muestras || []).filter((m) => Number(m?.flujo) >= 1 && Number(m?.flujo) <= 4 && Number.isFinite(Number(m?.t)))
+    .map((m) => fechaMadrid(new Date(Number(m.t)))))].sort();
+  const marcados = new Set((muestras || []).filter((m) => m?.inicio && Number.isFinite(Number(m?.t))).map((m) => fechaMadrid(new Date(Number(m.t)))));
+  const hayRegla = new Set(conRegla);
+  const inicios = conRegla.filter((f) => marcados.has(f) || ![1, 2, 3, 4, 5, 6, 7].some((k) => hayRegla.has(sumarDias(f, -k)))).sort();
+  const r = new Map();
+  for (const f of fechas || []) {
+    const ini = inicios.filter((x) => x <= f).at(-1);
+    if (!ini) continue;
+    const d = diasEntre(ini, f) + 1;
+    if (d >= 1 && d <= 60) r.set(f, d);
+  }
+  return r;
+}
+export function conCiclo(lista = [], muestras = [], fechas = []) {
+  return poner(lista, diasDelCiclo(muestras, fechas), 'ciclo_dia');
+}
+
+function poner(lista, porDia, k) {
+  const dias = new Map((lista || []).map((d) => [d.fecha, d]));
+  for (const [f, v] of porDia) {
+    const d = dias.get(f) || { fecha: f };
+    d[k] = v;
+    dias.set(f, d);
+  }
+  const out = [...dias.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
+  lista.splice(0, lista.length, ...out);
+  return lista;
 }

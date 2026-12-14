@@ -12,7 +12,7 @@
 // (112) Y los iPhone con la app (APNs, apns.js): APNS_CLAVE, APNS_CLAVE_ID y APNS_EQUIPO (sin ellos, a los iPhone no se
 // manda nada y sus tokens se quedan).
 import { enviarPush, comprobarVapid, ENDPOINT_VALIDO } from './webpush.js';
-import { enviarApns, esApns, configApns } from './apns.js';
+import { enviarApns, esApns, configApns, conVivo } from './apns.js';
 
 const RECORDATORIOS = new Set(['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos']);
 // Las que conviene que lleguen ya aunque el móvil esté en ahorro de batería
@@ -134,7 +134,13 @@ async function enviarDeUsuario(notis, { env, f, vapid, apns, conEmail, res, sinT
       let r;
       const iphone = esApns(s.endpoint);
       try {
-        r = iphone
+        // (nativas 7) la sesión de hoy, como tarjeta en la pantalla bloqueada (con su aviso) si ese iPhone la quiere; si
+        // Apple no la acepta, el aviso de siempre
+        let vivo = null;
+        if (iphone && conVivo(s, n)) {
+          try { vivo = await enviarApns(s, n, apns, { ttl, urgente: true, fetch: f, espera, vivo: true }); } catch { vivo = null; }
+        }
+        r = vivo?.ok ? vivo : iphone
           ? await enviarApns(s, n, apns, { ttl, urgente: URGENTES.has(n.tipo), colapso: recordatorio ? n.tipo : null, fetch: f, espera })
           : await enviarPush(s, mensaje, vapid, { ttl, urgencia: URGENTES.has(n.tipo) ? 'high' : 'normal', tema: recordatorio ? n.tipo : null, fetch: f, espera });
       } catch (e) {

@@ -1,6 +1,7 @@
 import UserNotifications
 import Intents
 import UIKit
+import WidgetKit
 
 /// (Mejoras nativas, 11/12/2026) Los avisos de mensajes con la foto de quien escribe. Corre en el iPhone al llegar un aviso
 /// con «mutable-content» (el servidor lo pone solo en los mensajes del chat: supabase/functions/enviar-notificaciones/apns.js).
@@ -19,6 +20,8 @@ final class NotificationService: UNNotificationServiceExtension {
         contenido = c
         let tipo = c.userInfo["tipo"] as? String ?? ""
         let url = c.userInfo["url"] as? String ?? ""
+        // (nativas 8) los widgets del coach, al momento: una sesión, un check-in o un vídeo más por revisar
+        if let w = c.userInfo["w"] as? String, AlmacenWidgets.sumarPorRevisar(w) { WidgetCenter.shared.reloadAllTimelines() }
         guard tipo == "respuesta" || tipo == "mensaje" else { contentHandler(c); return }
         let r = QuienEscribe.de(tipo: tipo, titulo: c.title, url: url)
         if Bundle.main.object(forInfoDictionaryKey: "FBEComunicacion") as? Bool == true, let nuevo = Self.comoMensaje(c, r) {

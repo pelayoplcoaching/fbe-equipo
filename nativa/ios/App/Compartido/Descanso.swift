@@ -114,6 +114,9 @@ struct DescansoAtributos: ActivityAttributes {
         var descanso: Int? = nil
 
         var enSerie: Bool { modo == "serie" }
+        /// (nativas 7) la sesión de hoy, antes de empezar: la pone el servidor en la pantalla bloqueada a la hora del
+        /// recordatorio («Hoy: Pierna A · Empezar»); al empezar la sesión, la misma tarjeta pasa a la sesión en vivo
+        var esHoy: Bool { modo == "hoy" }
     }
     /// «Descanso»
     var titulo: String

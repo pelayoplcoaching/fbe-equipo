@@ -155,8 +155,12 @@ import { readFileSync } from 'node:fs';
 // más y pesaba más comprimido. Al abrir quedan también los accesos rápidos del icono y la marca de la serie para «Hecha»;
 // la voz, la subida en segundo plano y lo de la IA van en sus trozos. Estilos: los de «Tu año», el botón de escuchar y
 // algunas reglas de la IA que el reparto deja en el común. Medido: 1852341 y 636791 bytes; estilos, 988432 y 174834
+// (14/12/2026, nativas, v0.325) código a 623 comprimido, a propósito: al abrir quedan lo poco que lleva lo nativo fuera de
+// sus trozos (la elección de ejercicio compartida por «Compartir» y los vídeos de la pantalla bloqueada, la columna del
+// VO2max y del ciclo en la tabla de Salud, y las dos llamadas nuevas de la base); la cámara, el plan del reloj, la hoja de
+// Ajustes y lo de Salud van en sus trozos. Medido: 1853259 y 637458 bytes
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 622 },
+  js: { crudo: 1810, gz: 623 },
   css: { crudo: 966, gz: 171 },
 };
 

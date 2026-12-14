@@ -3483,5 +3483,17 @@
       "720": "imagenes/nat/nat-widgets-instante-720.caff8c06.webp"
     },
     "color": "#3f326b"
+  },
+  "salud-vo2": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/salud-vo2-240.efcabfd2.webp",
+      "480": "imagenes/nat/salud-vo2-480.4bebc29c.webp",
+      "720": "imagenes/nat/salud-vo2-720.79b2e743.webp"
+    },
+    "color": "#382e65"
   }
 }
