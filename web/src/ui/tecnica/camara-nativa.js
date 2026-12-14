@@ -19,6 +19,9 @@ export async function capacidadNativa() {
   return capacidad;
 }
 
+// (belleza, 14/12/2026) La dirección para enseñar el vídeo del iPhone en la web sin copiarlo (su primer fotograma, en la hoja)
+export const urlNativa = (ruta) => { try { return globalThis.Capacitor?.convertFileSrc?.(ruta) || null; } catch { return null; } };
+
 // El vídeo del iPhone como archivo de la web (para verlo, recortarlo y enviarlo como siempre), con su ruta
 export async function archivoNativo(ruta, nombre = null) {
   const u = globalThis.Capacitor?.convertFileSrc?.(ruta);

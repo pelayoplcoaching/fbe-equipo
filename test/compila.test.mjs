@@ -163,7 +163,9 @@ import { readFileSync } from 'node:fs';
 // sin la 131, y el día del ciclo en «Tu día» de Hoy; lo de Salud, en su trozo. Medido: 1854030 y 637680 bytes)
 const PRESUPUESTO = {
   js: { crudo: 1811, gz: 623 },
-  css: { crudo: 966, gz: 171 },
+  // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
+  // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
+  css: { crudo: 968, gz: 172 },
 };
 
 let ok = 0, fallos = 0;

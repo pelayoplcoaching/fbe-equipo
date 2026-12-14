@@ -67,8 +67,11 @@ struct VistaHoyEsfera: View {
     var body: some View {
         switch familia {
         case .accessoryCircular:
+            // (belleza de lo nuevo, 14/12/2026, noche) un aro alrededor: entero si ya está hecha, fino si toca
             ZStack {
                 AccessoryWidgetBackground()
+                Circle().inset(by: 3).stroke(ColorEsfera.oro.opacity(h?.estado == "hecha" ? 0.95 : 0.35), lineWidth: h?.estado == "hecha" ? 3 : 1.5)
+                    .widgetAccentable()
                 Image(systemName: icono).font(.system(size: 20, weight: .bold)).widgetAccentable()
             }
         case .accessoryInline:
@@ -130,10 +133,14 @@ struct VistaSemanaEsfera: View {
                     HStack(spacing: 4) {
                         ForEach(Array(dias.prefix(7).enumerated()), id: \.offset) { _, d in
                             VStack(spacing: 1) {
-                                Circle()
-                                    .fill(d.e == "hecho" ? ColorEsfera.oro : (d.e == "hoy" || d.e == "prog" ? ColorEsfera.lila.opacity(0.6) : Color.secondary.opacity(0.3)))
-                                    .frame(width: 9, height: 9)
-                                    .widgetAccentable(d.e == "hecho")
+                                // (belleza de lo nuevo) hecho, lleno de oro; hoy, con su aro; lo que toca, en lila; lo demás, apagado
+                                ZStack {
+                                    Circle()
+                                        .fill(d.e == "hecho" ? ColorEsfera.oro : (d.e == "prog" ? ColorEsfera.lila.opacity(0.6) : Color.secondary.opacity(0.3)))
+                                    if d.e == "hoy" { Circle().strokeBorder(ColorEsfera.lila, lineWidth: 2) }
+                                }
+                                .frame(width: 9, height: 9)
+                                .widgetAccentable(d.e == "hecho")
                                 Text(d.l).font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
                             }
                         }

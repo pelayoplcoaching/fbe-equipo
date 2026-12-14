@@ -3,7 +3,7 @@
 // hoy en la pantalla bloqueada, tus calorías y tu proteína en Salud, tu ánimo en Salud, tu forma cardio y tu ciclo. Solo en
 // la app.
 import { useEffect, useState } from 'preact/hooks';
-import { Hoja, Segmentos, useApp } from './comunes.jsx';
+import { Hoja, Segmentos, useApp, Icono } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { Interruptor } from './Interruptor.jsx';
 import { pluginNativo } from './nativo.js';
@@ -14,14 +14,17 @@ anadirImagenes(LISTA_TROZOS);
 const PEDIR = [[0, 'Al momento'], [300, 'A los 5 min'], [3600, 'A la hora']];
 const NOMBRE_BIOMETRIA = { faceID: 'Face ID', touchID: 'Touch ID', opticID: 'Optic ID', codigo: 'el código del iPhone' };
 
-function Fila({ ilu, titulo, texto, falta = null, children = null }) {
+// (belleza de lo nuevo, 14/12/2026, noche) Cada fila: su ilustración (o, mientras no llega la suya, la de reserva), en
+// verde suave si está activada, lo que falta en una pastilla y, en «Y ya lo hace», un sello de hecho sobre la ilustración
+function Fila({ ilu, reserva = null, titulo, texto, falta = null, on = false, ya = false, children = null }) {
+  const id = ilu && hayImagen(ilu) ? ilu : reserva && hayImagen(reserva) ? reserva : null;
   return (
-    <li class="fila nat-fila">
-      {ilu && hayImagen(ilu) && <Imagen id={ilu} clase="ico-ilu" tamanos="44px" />}
+    <li class={`fila nat-fila${on ? ' nat-on' : ''}${ya ? ' nat-ya-fila' : ''}`}>
+      {id && <span class="nat-ilu"><Imagen id={id} clase="ico-ilu" tamanos="44px" />{(on || ya) && <span class="nat-sello" aria-hidden="true"><Icono n="hecho" /></span>}</span>}
       <span class="pila-xs" style="flex:1;min-width:0">
         <strong>{titulo}</strong>
         {texto && <span class="peq secundario">{texto}</span>}
-        {falta && <span class="mini terciario">{falta}</span>}
+        {falta && <span class="mini nat-falta"><Icono n="alerta" />{falta}</span>}
         {children}
       </span>
     </li>
@@ -77,19 +80,20 @@ export function HojaNativas({ coach = false, alCerrar }) {
   const lenta = cam?.fps >= 60;
   return (
     <Hoja titulo="Tu iPhone y tu reloj" alCerrar={alCerrar}>
-      <div class="pila-s">
+      <div class="pila-s nat-hoja">
+        {hayImagen('nat-cabecera') && <Imagen id="nat-cabecera" clase="nat-cab-img" tamanos="(min-width: 720px) 640px, 100vw" />}
         <p class="peq">Lo que hace la app con tu iPhone y tu Apple Watch. Lo que actives aquí vale para este iPhone.</p>
         {!coach && (
           <>
-            <h3 class="etq">En el gimnasio</h3>
-            <ul class="lista pila-xs">
+            <h3 class="etq nat-etq"><Icono n="disco" />En el gimnasio</h3>
+            <ul class="lista pila-xs nat-grupo">
               <Fila ilu="nat-camara-bloqueada" titulo="Grabar la serie con el iPhone bloqueado"
                 texto="Añade el botón «Grabar la serie» a la pantalla bloqueada, al Centro de control o al botón de Acción: abre la cámara lenta sin desbloquear. Los vídeos te esperan en la app para enviárselos a tu coach."
                 falta={cam && !cam.bloqueada ? 'Necesita iOS 18.' : null} />
               <Fila ilu="nat-camara-lenta" titulo="Cámara lenta de verdad"
                 texto={`En «Grabar con guía», «Cámara lenta del iPhone» graba${lenta ? ` a ${cam.fps} fotogramas por segundo` : ' a cámara lenta'} y tu coach lo abre a cámara lenta.`}
                 falta={cam && !lenta ? 'La cámara de este iPhone no llega a 60 fotogramas por segundo.' : null} />
-              <Fila ilu="nat-anillos" titulo="Tus sesiones en los anillos"
+              <Fila ilu="nat-anillos" on={!!anillos?.si} titulo="Tus sesiones en los anillos"
                 texto="Tu sesión se guarda en Salud con su pulso, sus calorías y tu esfuerzo: con el Apple Watch o, sin él, con una banda de pulso en el iPhone. Cuenta para los anillos."
                 falta={anillos && !anillos.reloj && !anillos.iphone ? 'Sin Apple Watch, necesita iOS 26.' : null}>
                 {anillos && <Interruptor id="nat-anillos" texto="Guardar mis sesiones con su pulso" valor={!!anillos.si} alCambiar={ponerAnillos} />}
@@ -101,22 +105,22 @@ export function HojaNativas({ coach = false, alCerrar }) {
               <Fila ilu="nat-esfera-reloj" titulo="Tu sesión en la esfera del reloj"
                 texto="Añade «Sesión de hoy» y «Tu semana» a la esfera del Apple Watch o al Smart Stack." />
             </ul>
-            <h3 class="etq">Sin abrir la app</h3>
-            <ul class="lista pila-xs">
-              <Fila ilu="nat-sesion-pantalla" titulo="La sesión de hoy en la pantalla bloqueada"
+            <h3 class="etq nat-etq"><Icono n="movil" />Sin abrir la app</h3>
+            <ul class="lista pila-xs nat-grupo">
+              <Fila ilu="nat-sesion-pantalla" on={!!vivo} titulo="La sesión de hoy en la pantalla bloqueada"
                 texto="A la hora del recordatorio de tu sesión, aparece en la pantalla bloqueada con «Empezar»."
                 falta="Necesita iOS 17.2 y las notificaciones activadas en este iPhone.">
                 <Interruptor id="nat-vivo" texto="Ponerla en la pantalla bloqueada" valor={vivo} alCambiar={ponerVivo} />
               </Fila>
               {/* (Pelayo, 14/12/2026: «según tu criterio») el widget Hoy, al momento con el aviso de la sesión o del plan */}
-              <Fila ilu="nat-widgets-instante" titulo="Tu widget Hoy, al momento"
+              <Fila ilu="nat-widget-hoy" reserva="nat-widgets-instante" titulo="Tu widget Hoy, al momento"
                 texto="Con el aviso de tu sesión de hoy o de tu plan nuevo, el widget Hoy enseña la sesión que toca, sin abrir la app." />
             </ul>
           </>
         )}
-        <h3 class="etq">{coach ? 'Tu iPhone' : 'Tu privacidad'}</h3>
-        <ul class="lista pila-xs">
-          <Fila ilu="nat-face-id" titulo={`Bloquear con ${bio}`}
+        <h3 class="etq nat-etq"><Icono n={coach ? 'movil' : 'candado'} />{coach ? 'Tu iPhone' : 'Tu privacidad'}</h3>
+        <ul class="lista pila-xs nat-grupo">
+          <Fila ilu="nat-face-id" on={!!bloq?.activo} titulo={`Bloquear con ${bio}`}
             texto={`Al volver a la app, te pide ${bio}. Mientras está cerrada, no se ve tu chat, tus fotos ni tus datos de salud.`}
             falta={sinCodigo ? 'Pon un código en el iPhone para poder usarlo.' : null}>
             {bloq && !sinCodigo && <Interruptor id="nat-bloqueo" texto={`Pedir ${bio}`} valor={!!bloq.activo} alCambiar={(v) => ponerBloqueo(v)} />}
@@ -129,39 +133,39 @@ export function HojaNativas({ coach = false, alCerrar }) {
         </ul>
         {!coach && (
           <>
-            <h3 class="etq">Salud</h3>
-            <ul class="lista pila-xs">
-              <Fila ilu="nat-escribir-salud" titulo="Tus calorías y tu proteína, en Salud" texto="Lo que apuntas cada día de comida va también a Salud.">
+            <h3 class="etq nat-etq"><Icono n="pasos" />Salud</h3>
+            <ul class="lista pila-xs nat-grupo">
+              <Fila ilu="nat-escribir-salud" on={!!ex.comida} titulo="Tus calorías y tu proteína, en Salud" texto="Lo que apuntas cada día de comida va también a Salud.">
                 <Interruptor id="nat-comida" texto="Apuntarlas en Salud" valor={!!ex.comida} alCambiar={(v) => ponerExtra('comida', v)} />
               </Fila>
               {/* (Pelayo, 14/12/2026: «según tu criterio») el ánimo del check-in, como estado de ánimo de Salud (iOS 18) */}
-              <Fila ilu="beneficio-animo" titulo="Tu ánimo, en Salud" texto="El ánimo que marcas en el check-in va también a Salud, como estado de ánimo."
+              <Fila ilu="nat-animo-salud" reserva="beneficio-animo" on={!!ex.animo} titulo="Tu ánimo, en Salud" texto="El ánimo que marcas en el check-in va también a Salud, como estado de ánimo."
                 falta={cam && !cam.bloqueada ? 'Necesita iOS 18.' : null}>
                 <Interruptor id="nat-animo" texto="Apuntarlo en Salud" valor={!!ex.animo} desactivado={!!(cam && !cam.bloqueada)} alCambiar={(v) => ponerExtra('animo', v)} />
               </Fila>
-              <Fila ilu="salud-vo2" titulo="Tu forma cardio"
+              <Fila ilu="salud-vo2" on={!!ex.vo2} titulo="Tu forma cardio"
                 texto={`El VO2max que calcula tu Apple Watch va con lo demás de Salud${conCoach ? ' y lo ve tu coach' : ''}.`}
                 falta={!salud ? 'Primero, conecta Salud en Progreso.' : null}>
                 <Interruptor id="nat-vo2" texto="Mandar mi VO2max" valor={!!ex.vo2} desactivado={!salud} alCambiar={(v) => ponerExtra('vo2', v)} />
               </Fila>
-              <Fila ilu="nat-ciclo" titulo="Tu ciclo"
+              <Fila ilu="nat-ciclo" on={!!ex.ciclo} titulo="Tu ciclo"
                 texto={`Solo si quieres: el día de tu ciclo, contado desde la regla que apuntas en Salud, va con lo demás de Salud${conCoach ? ' y lo ve tu coach' : ''}. Si lo quitas, se borra.`}
                 falta={!salud ? 'Primero, conecta Salud en Progreso.' : null}>
                 {confCiclo ? (
-                  <span class="fila-envolver">
+                  <span class="fila-envolver nat-confirma">
                     <button type="button" class="btn btn-peq btn-primario" onClick={() => { setConfCiclo(false); ponerExtra('ciclo', true); }}>Sí, mandarlo</button>
                     <button type="button" class="btn btn-peq" onClick={() => setConfCiclo(false)}>Cancelar</button>
                   </span>
                 ) : <Interruptor id="nat-ciclo" texto="Mandar el día de mi ciclo" valor={!!ex.ciclo} desactivado={!salud} alCambiar={(v) => (v ? setConfCiclo(true) : ponerExtra('ciclo', false))} />}
               </Fila>
             </ul>
-            <h3 class="etq">Y ya lo hace</h3>
-            <ul class="lista pila-xs">
-              <Fila ilu="nat-hecha-fuera" titulo="«Hecha» sin abrir la app" texto="Apunta la serie desde la pantalla bloqueada, la isla o el Apple Watch." />
-              <Fila ilu="nat-subida-fondo" titulo="Tus vídeos se suben solos" texto="Aunque bloquees el iPhone o salgas de la app." />
-              <Fila ilu="nat-escuchar" titulo="Escuchar con el iPhone bloqueado" texto="Las guías, los apuntes y los protocolos, con la voz del iPhone." />
-              <Fila ilu="nat-accesos-icono" titulo="Atajos del icono" texto="Mantén pulsado el icono de la app para ir directo a lo que más usas." />
-              <Fila ilu="nat-medicacion-salud" titulo="Tu medicación, desde Salud" texto="En «Tu medicación y el ejercicio», trae los medicamentos que elijas de Salud." />
+            <h3 class="etq nat-etq"><Icono n="estrella" />Y ya lo hace</h3>
+            <ul class="lista pila-xs nat-grupo nat-ya">
+              <Fila ilu="nat-hecha-fuera" ya titulo="«Hecha» sin abrir la app" texto="Apunta la serie desde la pantalla bloqueada, la isla o el Apple Watch." />
+              <Fila ilu="nat-subida-fondo" ya titulo="Tus vídeos se suben solos" texto="Aunque bloquees el iPhone o salgas de la app." />
+              <Fila ilu="nat-escuchar" ya titulo="Escuchar con el iPhone bloqueado" texto="Las guías, los apuntes y los protocolos, con la voz del iPhone." />
+              <Fila ilu="nat-accesos-icono" ya titulo="Atajos del icono" texto="Mantén pulsado el icono de la app para ir directo a lo que más usas." />
+              <Fila ilu="nat-medicacion-salud" ya titulo="Tu medicación, desde Salud" texto="En «Tu medicación y el ejercicio», trae los medicamentos que elijas de Salud." />
             </ul>
           </>
         )}

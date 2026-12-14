@@ -58,6 +58,11 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
     private let cuentaGrande = UILabel()
     private let cabecera = UILabel()
     private let contador = UILabel()
+    // (belleza de lo nuevo, 14/12/2026, noche) el aro blanco del disparador (como la cámara del iPhone: el botón rojo va
+    // dentro y, al grabar, se hace un cuadrado), el punto rojo que late mientras graba y la sombra de abajo
+    private let anillo = UIView()
+    private let punto = UIView()
+    private let sombraAbajo = CAGradientLayer()
 
     private static let noche = UIColor(red: 0x1E / 255, green: 0x15 / 255, blue: 0x48 / 255, alpha: 1)
     private static let oro = UIColor(red: 0xF2 / 255, green: 0xC2 / 255, blue: 0x30 / 255, alpha: 1)
@@ -81,6 +86,7 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         capa?.frame = view.bounds
+        sombraAbajo.frame = CGRect(x: 0, y: view.bounds.height - 240, width: view.bounds.width, height: 240)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -167,6 +173,8 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
         sombra.colors = [UIColor.black.withAlphaComponent(0.55).cgColor, UIColor.clear.cgColor]
         sombra.frame = CGRect(x: 0, y: 0, width: 2000, height: 160)
         view.layer.addSublayer(sombra)
+        sombraAbajo.colors = [UIColor.clear.cgColor, UIColor.black.withAlphaComponent(0.5).cgColor]
+        view.layer.addSublayer(sombraAbajo)
 
         let conf = UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold)
         cerrar.setImage(UIImage(systemName: "xmark", withConfiguration: conf), for: .normal)
@@ -192,6 +200,10 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
         cabecera.textAlignment = .center
         cabecera.text = opciones.titulo
         cabecera.numberOfLines = 1
+        cabecera.layer.shadowColor = UIColor.black.cgColor
+        cabecera.layer.shadowOpacity = 0.6
+        cabecera.layer.shadowRadius = 6
+        cabecera.layer.shadowOffset = .zero
 
         // Los vídeos grabados en esta tanda (pantalla bloqueada): solo el número
         contador.font = .monospacedDigitSystemFont(ofSize: 12, weight: .heavy)
@@ -216,14 +228,19 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
         cuentaGrande.layer.shadowRadius = 12
 
         disparo.isEnabled = false
-        disparo.layer.cornerRadius = 37
-        disparo.layer.borderWidth = 5
-        disparo.layer.borderColor = UIColor.white.cgColor
+        disparo.layer.cornerRadius = 32
         disparo.backgroundColor = Self.rojo
+        anillo.isUserInteractionEnabled = false
+        anillo.layer.cornerRadius = 41
+        anillo.layer.borderWidth = 4
+        anillo.layer.borderColor = UIColor.white.cgColor
+        punto.backgroundColor = Self.rojo
+        punto.layer.cornerRadius = 4
+        punto.isHidden = true
         disparo.accessibilityLabel = "Grabar"
         disparo.addTarget(self, action: #selector(tocarDisparo), for: .touchUpInside)
 
-        for v in [cerrar, girar, etiquetaFps, cabecera, reloj, cuentaGrande, disparo, contador] as [UIView] {
+        for v in [cerrar, girar, etiquetaFps, cabecera, reloj, cuentaGrande, anillo, disparo, contador, punto] as [UIView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
         }
@@ -245,9 +262,14 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
             cuentaGrande.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             disparo.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             disparo.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -28),
-            disparo.widthAnchor.constraint(equalToConstant: 74), disparo.heightAnchor.constraint(equalToConstant: 74),
-            reloj.bottomAnchor.constraint(equalTo: disparo.topAnchor, constant: -14),
-            reloj.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            disparo.widthAnchor.constraint(equalToConstant: 64), disparo.heightAnchor.constraint(equalToConstant: 64),
+            anillo.centerXAnchor.constraint(equalTo: disparo.centerXAnchor), anillo.centerYAnchor.constraint(equalTo: disparo.centerYAnchor),
+            anillo.widthAnchor.constraint(equalToConstant: 82), anillo.heightAnchor.constraint(equalToConstant: 82),
+            reloj.bottomAnchor.constraint(equalTo: anillo.topAnchor, constant: -14),
+            reloj.centerXAnchor.constraint(equalTo: view.centerXAnchor, constant: 7),
+            punto.trailingAnchor.constraint(equalTo: reloj.leadingAnchor, constant: -6),
+            punto.centerYAnchor.constraint(equalTo: reloj.centerYAnchor),
+            punto.widthAnchor.constraint(equalToConstant: 8), punto.heightAnchor.constraint(equalToConstant: 8),
             contador.centerXAnchor.constraint(equalTo: cerrar.centerXAnchor),
             contador.centerYAnchor.constraint(equalTo: cerrar.centerYAnchor),
             contador.heightAnchor.constraint(equalToConstant: 22),
@@ -289,6 +311,7 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
         var quedan = n
         cuentaGrande.text = "\(quedan)"
         cuentaGrande.isHidden = false
+        latir(cuentaGrande)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         temporizador = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] t in
             guard let self else { t.invalidate(); return }
@@ -300,8 +323,20 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
                 self.grabar()
             } else {
                 self.cuentaGrande.text = "\(quedan)"
+                self.latir(self.cuentaGrande)
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             }
+        }
+    }
+
+    /// La cifra de la cuenta atrás entra grande y se asienta (sin movimiento si el iPhone lo pide)
+    private func latir(_ v: UIView) {
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        v.alpha = 0
+        v.transform = CGAffineTransform(scaleX: 1.45, y: 1.45)
+        UIView.animate(withDuration: 0.4, delay: 0, usingSpringWithDamping: 0.75, initialSpringVelocity: 0.3) {
+            v.alpha = 1
+            v.transform = .identity
         }
     }
 
@@ -312,7 +347,13 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
         empezo = Date()
         reloj.text = "0:00"
         reloj.isHidden = false
-        UIView.animate(withDuration: 0.2) { self.disparo.layer.cornerRadius = 14; self.disparo.transform = CGAffineTransform(scaleX: 0.62, y: 0.62) }
+        UIView.animate(withDuration: 0.35, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 0.4) {
+            self.disparo.layer.cornerRadius = 12; self.disparo.transform = CGAffineTransform(scaleX: 0.55, y: 0.55)
+        }
+        punto.isHidden = false
+        let late = CABasicAnimation(keyPath: "opacity")
+        late.fromValue = 1; late.toValue = 0.2; late.duration = 0.6; late.autoreverses = true; late.repeatCount = .infinity
+        if !UIAccessibility.isReduceMotionEnabled { punto.layer.add(late, forKey: "late") }
         girar.isEnabled = false
         cola.async { self.salida.startRecording(to: url, recordingDelegate: self) }
         temporizador = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] t in
@@ -334,7 +375,11 @@ final class GrabadoraVideo: UIViewController, AVCaptureFileOutputRecordingDelega
             self.temporizador = nil
             self.reloj.isHidden = true
             self.girar.isEnabled = true
-            UIView.animate(withDuration: 0.2) { self.disparo.layer.cornerRadius = 37; self.disparo.transform = .identity }
+            self.punto.layer.removeAnimation(forKey: "late")
+            self.punto.isHidden = true
+            UIView.animate(withDuration: 0.35, delay: 0, usingSpringWithDamping: 0.7, initialSpringVelocity: 0.4) {
+                self.disparo.layer.cornerRadius = 32; self.disparo.transform = .identity
+            }
             UINotificationFeedbackGenerator().notificationOccurred(ok ? .success : .error)
             let r = ok && segundos > 0.3 ? Resultado(url: outputFileURL, fps: self.fpsReal, segundos: segundos, ancho: Int(self.dimension.height), alto: Int(self.dimension.width)) : nil
             if self.opciones.seguida {

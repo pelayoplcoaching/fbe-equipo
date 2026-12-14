@@ -468,6 +468,8 @@ struct SesionReloj: View {
                 if !conexion.alcanzable, conexion.sinIphone > 0 {
                     Label("Sin el iPhone: se apunta al volver", systemImage: "iphone.slash")
                         .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj()).lineLimit(2)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Capsule().fill(ColorReloj.lila.opacity(0.14)))
                 }
                 if let h = vivo.hechas, let t = vivo.total, t > 0 {
                     ProgresoReloj(hechas: h, total: t)
@@ -664,12 +666,32 @@ struct BotonTempo: View {
             }
             .frame(maxWidth: .infinity, minHeight: 36)
             .foregroundStyle(.white)
-            .background(Capsule().fill(ColorReloj.morado.opacity(t.activo ? 0.7 : 0.4)))
-            .overlay(Capsule().strokeBorder(ColorReloj.lila.opacity(0.55), lineWidth: 1))
+            // (belleza de lo nuevo, 14/12/2026, noche) cada fase con su color (baja en lila, pausa en oro, sube en verde)
+            // y, debajo, una raya con las repeticiones que lleva
+            .background(Capsule().fill(color.opacity(t.activo ? 0.75 : 0.4)))
+            .overlay(Capsule().strokeBorder((t.activo ? color : ColorReloj.lila).opacity(0.6), lineWidth: 1))
+            .overlay(alignment: .bottom) {
+                if t.activo, reps > 0 {
+                    GeometryReader { g in
+                        Capsule().fill(Color.white.opacity(0.85))
+                            .frame(width: max(4, g.size.width * CGFloat(min(t.rep, reps)) / CGFloat(reps)), height: 2)
+                    }
+                    .frame(height: 2).padding(.horizontal, 14).padding(.bottom, 4)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: t.fase)
         }
         .buttonStyle(PulsarReloj())
         .opacity(tenue ? 0.4 : 1)
         .accessibilityLabel(t.activo ? "Parar el tempo" : "Tempo \(tempo) en la muñeca")
+    }
+    private var color: Color {
+        guard t.activo, let f = t.fase else { return ColorReloj.morado }
+        switch f {
+        case 0: return ColorReloj.lila
+        case 2: return ColorReloj.verde
+        default: return ColorReloj.oro
+        }
     }
 }
 

@@ -91,29 +91,70 @@ final class BloqueoApp {
 
     private func ponerTapa(_ w: UIWindow?) {
         guard tapa == nil, let w else { return }
+        // (belleza de lo nuevo, 14/12/2026, noche) La noche de la casa con una luz lila arriba, el candado en un círculo
+        // de cristal con su halo de oro y «Desbloquear» como botón de oro (los mismos textos)
+        let noche = UIColor(red: 0x1E / 255, green: 0x15 / 255, blue: 0x48 / 255, alpha: 1)
+        let oro = UIColor(red: 0xF2 / 255, green: 0xC2 / 255, blue: 0x30 / 255, alpha: 1)
         let v = UIView(frame: w.bounds)
         v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        v.backgroundColor = UIColor(red: 0x1E / 255, green: 0x15 / 255, blue: 0x48 / 255, alpha: 1)
+        v.backgroundColor = noche
+        let luz = CAGradientLayer()
+        luz.type = .radial
+        luz.colors = [UIColor(red: 0x54 / 255, green: 0x38 / 255, blue: 0xD8 / 255, alpha: 0.55).cgColor, noche.withAlphaComponent(0).cgColor]
+        luz.startPoint = CGPoint(x: 0.5, y: 0.0)
+        luz.endPoint = CGPoint(x: 1.2, y: 0.75)
+        luz.frame = CGRect(x: 0, y: 0, width: max(w.bounds.width, w.bounds.height), height: max(w.bounds.width, w.bounds.height))
+        v.layer.addSublayer(luz)
+        let circulo = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+        circulo.layer.cornerRadius = 44
+        circulo.clipsToBounds = true
+        circulo.layer.borderWidth = 1
+        circulo.layer.borderColor = UIColor.white.withAlphaComponent(0.14).cgColor
+        circulo.translatesAutoresizingMaskIntoConstraints = false
         let candado = UIImageView(image: UIImage(systemName: "lock.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 34, weight: .semibold)))
-        candado.tintColor = UIColor(red: 0xF2 / 255, green: 0xC2 / 255, blue: 0x30 / 255, alpha: 1)
+        candado.tintColor = oro
+        candado.layer.shadowColor = oro.cgColor
+        candado.layer.shadowOpacity = 0.55
+        candado.layer.shadowRadius = 14
+        candado.layer.shadowOffset = .zero
+        candado.translatesAutoresizingMaskIntoConstraints = false
+        circulo.contentView.addSubview(candado)
         let nombre = UILabel()
         nombre.text = "FBE Equipo"
         nombre.font = .systemFont(ofSize: 22, weight: .bold)
         nombre.textColor = .white
-        let boton = UIButton(type: .system)
-        boton.setTitle("Desbloquear", for: .normal)
-        boton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
-        boton.tintColor = .white
+        var conf = UIButton.Configuration.filled()
+        conf.title = "Desbloquear"
+        conf.baseBackgroundColor = oro
+        conf.baseForegroundColor = noche
+        conf.cornerStyle = .capsule
+        conf.contentInsets = NSDirectionalEdgeInsets(top: 11, leading: 28, bottom: 11, trailing: 28)
+        conf.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
+            var b = a
+            b.font = .systemFont(ofSize: 17, weight: .semibold)
+            return b
+        }
+        let boton = UIButton(configuration: conf)
         boton.addAction(UIAction { [weak self, weak w] _ in self?.pedir(w) }, for: .touchUpInside)
-        let pila = UIStackView(arrangedSubviews: [candado, nombre, boton])
+        let pila = UIStackView(arrangedSubviews: [circulo, nombre, boton])
         pila.axis = .vertical
         pila.alignment = .center
-        pila.spacing = 14
+        pila.spacing = 16
+        pila.setCustomSpacing(28, after: nombre)
         pila.translatesAutoresizingMaskIntoConstraints = false
         v.addSubview(pila)
-        NSLayoutConstraint.activate([pila.centerXAnchor.constraint(equalTo: v.centerXAnchor), pila.centerYAnchor.constraint(equalTo: v.centerYAnchor)])
+        NSLayoutConstraint.activate([
+            circulo.widthAnchor.constraint(equalToConstant: 88), circulo.heightAnchor.constraint(equalToConstant: 88),
+            candado.centerXAnchor.constraint(equalTo: circulo.contentView.centerXAnchor),
+            candado.centerYAnchor.constraint(equalTo: circulo.contentView.centerYAnchor),
+            pila.centerXAnchor.constraint(equalTo: v.centerXAnchor), pila.centerYAnchor.constraint(equalTo: v.centerYAnchor),
+        ])
         w.addSubview(v)
         tapa = v
+        // el candado entra con un pequeño muelle (sin movimiento si el iPhone lo pide)
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        circulo.transform = CGAffineTransform(scaleX: 0.85, y: 0.85)
+        UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.65, initialSpringVelocity: 0.4) { circulo.transform = .identity }
     }
 
     private func quitarTapa() {

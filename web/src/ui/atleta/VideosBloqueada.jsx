@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, Hoja, Icono } from '../comunes.jsx';
 import { SubirArchivo } from '../archivos-perezoso.jsx';
 import { useEjerciciosParaVideo, ElegirEjercicio } from '../Compartido.jsx';
-import { videosBloqueada, borrarBloqueada, archivoNativo } from '../tecnica/camara-nativa.js';
+import { videosBloqueada, borrarBloqueada, archivoNativo, urlNativa } from '../tecnica/camara-nativa.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
 import { mmss } from '../../logica/notasVoz.js';
 
 // (Nativas, 14/12/2026: 1) Los vídeos grabados con el iPhone bloqueado (el control «Grabar la serie», FBECamara) esperan
@@ -18,6 +19,21 @@ const hora = (t) => {
   } catch { return ''; }
 };
 const numeroDe = (marca) => { const n = Number(String(marca || '').split(':')[1]); return Number.isInteger(n) && n > 0 ? n : null; };
+
+// (belleza de lo nuevo, 14/12/2026, noche) La miniatura: el primer fotograma del propio vídeo (sin copiarlo), con lo que
+// dura abajo y los fotogramas por segundo arriba (en oro, la cámara lenta); si no se puede enseñar, el icono de siempre
+function Miniatura({ v }) {
+  const [mal, setMal] = useState(false);
+  const u = urlNativa(v.ruta);
+  return (
+    <span class="video-bloqueada-mini" aria-hidden="true">
+      {u && !mal ? <video src={`${u}#t=0.1`} preload="metadata" muted playsInline onError={() => setMal(true)} /> : <Icono n="video" />}
+      <span class="vbm-play"><Icono n="play" /></span>
+      {v.fps >= 50 && <span class={`vbm-fps${v.fps >= 120 ? ' vbm-lenta' : ''}`}>{`${v.fps} fps`}</span>}
+      {v.segundos > 0 && <span class="vbm-dura num">{mmss(v.segundos)}</span>}
+    </span>
+  );
+}
 
 export function VideosBloqueada({ programa }) {
   const { atleta, aviso } = useApp();
@@ -89,13 +105,16 @@ export function VideosBloqueada({ programa }) {
   return (
     <Hoja titulo="Vídeos grabados con el iPhone bloqueado" alCerrar={() => setAbierta(false)}>
       <div class="pila">
+        {hayImagen('videos-bloqueada') && <Imagen id="videos-bloqueada" clase="vb-cab-img" tamanos="(min-width: 720px) 640px, 100vw" />}
         <ul class="lista videos-bloqueada">
-          {lista.map((v) => (
-            <li key={v.ruta} class="video-bloqueada">
-              <span class="video-bloqueada-ico" aria-hidden="true"><Icono n="video" /></span>
+          {lista.map((v, i) => (
+            <li key={v.ruta} class="video-bloqueada" style={`--i:${i}`}>
+              <Miniatura v={v} />
               <div class="video-bloqueada-texto">
                 <strong>{v.ejercicio || 'Sin ejercicio'}</strong>
-                <span class="mini secundario">{[v.serie, hora(v.t), v.segundos ? mmss(v.segundos) : null, v.fps >= 50 ? `${v.fps} fps` : null].filter(Boolean).join(' · ')}</span>
+                {/* (lo que dura y los fps, en la miniatura; para el lector de pantalla, también aquí) */}
+                <span class="mini secundario">{[v.serie, hora(v.t)].filter(Boolean).join(' · ')}</span>
+                <span class="sr">{[v.segundos ? mmss(v.segundos) : null, v.fps >= 50 ? `${v.fps} fps` : null].filter(Boolean).join(' · ')}</span>
               </div>
               <div class="fila-envolver video-bloqueada-acciones">
                 {puedeEnviar && <button class="btn btn-peq btn-primario" disabled={ocupado != null} onClick={() => (v.ejercicioId ? enviar(v) : (setEjercicio(''), setEligiendo(v)))}><Icono n="enviar" /> Enviar a tu coach</button>}

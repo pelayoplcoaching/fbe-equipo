@@ -186,8 +186,8 @@ export function TablaSalud({ dias }) {
               <td>{d.sueno_min != null ? textoSueno(d.sueno_min) : '—'}</td>
               <td>{d.fc_reposo ?? '—'}</td>
               <td>{d.hrv != null ? num(d.hrv, 0) : '—'}</td>
-              {conVo2 && <td>{d.vo2max != null ? num(d.vo2max, 1) : '—'}</td>}
-              {conCiclo && <td>{d.ciclo_dia != null ? `Día ${d.ciclo_dia}` : '—'}</td>}
+              {conVo2 && <td class="num sld-vo2">{d.vo2max != null ? num(d.vo2max, 1) : '—'}</td>}
+              {conCiclo && <td>{d.ciclo_dia != null ? <span class="sld-ciclo">{`Día ${d.ciclo_dia}`}</span> : '—'}</td>}
             </tr>
           ))}
         </tbody>

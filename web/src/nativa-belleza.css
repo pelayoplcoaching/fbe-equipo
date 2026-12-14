@@ -616,3 +616,88 @@
 .video-bloqueada-texto:not(#bn#bn) { display: grid; gap: var(--esp-2); min-width: 0; }
 .video-bloqueada-texto strong:not(#bn#bn) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .video-bloqueada-acciones:not(#bn#bn) { grid-column: 1 / -1; gap: var(--esp-6); }
+
+/* ---------- (belleza de lo nuevo, 14/12/2026, noche) Solo diseno, sin textos nuevos ---------- */
+
+/* La hoja "Tu iPhone y tu reloj" (ui/HojaNativas.jsx) */
+.nat-cab-img:not(#bn#bn) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-16); }
+.nat-etq:not(#bn#bn) { display: flex; align-items: center; gap: var(--esp-6); margin-top: var(--esp-8); }
+.nat-etq svg:not(#bn#bn) { width: var(--ico-16); height: var(--ico-16); color: var(--morado); flex: none; }
+.nat-grupo:not(#bn#bn) {
+  border-radius: var(--r-16); background: var(--hoja); border: var(--filo-fino) solid var(--linea); overflow: hidden;
+  gap: 0;
+}
+.nat-grupo > .nat-fila:not(#bn#bn) { padding: var(--esp-12); gap: var(--esp-12); align-items: flex-start; }
+.nat-grupo > .nat-fila + .nat-fila:not(#bn#bn) { border-top: var(--filo-fino) solid var(--linea); }
+.nat-ilu:not(#bn#bn) { position: relative; flex: none; width: 48px; height: 48px; border-radius: var(--r-14); overflow: visible; }
+.nat-ilu .ico-ilu:not(#bn#bn) { width: 48px; height: 48px; border-radius: var(--r-14); box-shadow: 0 0 0 var(--filo-fino) var(--linea); }
+.nat-sello:not(#bn#bn) {
+  position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: var(--r-pildora);
+  display: inline-flex; align-items: center; justify-content: center; background: var(--ok); color: var(--blanco);
+  box-shadow: 0 0 0 2px var(--hoja);
+}
+.nat-sello svg:not(#bn#bn) { width: 12px; height: 12px; stroke-width: 3; }
+/* lo que esta activado: un velo verde suave sobre su fila y su ilustracion con su filo */
+.nat-on:not(#bn#bn) { background: color-mix(in srgb, var(--ok) 7%, transparent); }
+.nat-on .ico-ilu:not(#bn#bn) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 55%, transparent); }
+/* "Y ya lo hace": mas tranquilo, con su sello de hecho */
+.nat-ya .nat-fila:not(#bn#bn) { padding-block: var(--esp-10); }
+.nat-ya .nat-sello:not(#bn#bn) { background: var(--morado); }
+/* lo que falta (version, permisos), en una pastilla */
+.nat-falta:not(#bn#bn) {
+  display: inline-flex; align-items: center; gap: var(--esp-4); align-self: flex-start; padding: var(--esp-2) var(--esp-8);
+  border-radius: var(--r-pildora); background: color-mix(in srgb, var(--aviso) 14%, transparent); color: var(--tinta-2);
+}
+.nat-falta svg:not(#bn#bn) { width: var(--ico-12); height: var(--ico-12); flex: none; }
+.nat-fila .interruptor-fila:not(#bn#bn) { padding-inline: 0; }
+.nat-confirma:not(#bn#bn) { gap: var(--esp-8); }
+
+/* Los videos grabados con el iPhone bloqueado: la miniatura con su primer fotograma */
+.vb-cab-img:not(#bn#bn) { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-16); }
+.video-bloqueada-mini:not(#bn#bn) {
+  position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: var(--r-s); overflow: hidden; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; background: var(--noche-0); color: var(--blanco);
+}
+.video-bloqueada-mini video:not(#bn#bn) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vbm-play:not(#bn#bn) {
+  position: relative; width: 28px; height: 28px; border-radius: var(--r-pildora); display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--noche-0) 55%, transparent); color: var(--blanco); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.vbm-play svg:not(#bn#bn) { width: 14px; height: 14px; }
+.vbm-fps:not(#bn#bn), .vbm-dura:not(#bn#bn) {
+  position: absolute; padding: 1px 6px; border-radius: var(--r-pildora); font-size: 11px; font-weight: 700; line-height: 16px;
+  background: color-mix(in srgb, var(--noche-0) 70%, transparent); color: var(--blanco); font-variant-numeric: tabular-nums;
+}
+.vbm-fps:not(#bn#bn) { top: 4px; left: 4px; }
+.vbm-lenta:not(#bn#bn) { background: var(--oro); color: var(--noche-0); }
+.vbm-dura:not(#bn#bn) { bottom: 4px; right: 4px; }
+
+/* La camara lenta del iPhone, en la camara guiada: con su fondo de oro */
+.camara-lenta-iphone:not(#bn#bn#bn) { background: color-mix(in srgb, var(--oro) 12%, var(--hoja)); font-variant-numeric: tabular-nums; }
+.camara-lenta-iphone svg:not(#bn#bn) { color: var(--oro); }
+
+/* "Dia 12 de tu ciclo", en "Tu dia": con un punto lila de anillo */
+.ciclo-hoy:not(#bn#bn) { display: inline-flex; align-items: center; gap: var(--esp-6); font-variant-numeric: tabular-nums; }
+.ciclo-hoy:not(#bn#bn)::before {
+  content: ''; width: 9px; height: 9px; border-radius: var(--r-pildora); flex: none;
+  border: 2px solid color-mix(in srgb, var(--morado) 70%, transparent); box-sizing: border-box;
+}
+
+/* La tabla de Salud: el VO2max con cifras de ancho fijo y el dia del ciclo en una pastilla */
+.sld-vo2:not(#bn#bn) { font-variant-numeric: tabular-nums; }
+.sld-ciclo:not(#bn#bn) {
+  display: inline-block; padding: 0 var(--esp-6); border-radius: var(--r-pildora); white-space: nowrap;
+  background: color-mix(in srgb, var(--morado) 14%, transparent); font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* las filas de la hoja entran una tras otra, y los videos de la hoja de la camara bloqueada */
+  .nat-grupo > .nat-fila:not(#bn#bn) { animation: aparecer .26s ease-out both, destacado-entra .26s ease-out both; }
+  .nat-grupo > .nat-fila:nth-child(2):not(#bn#bn) { animation-delay: .04s; }
+  .nat-grupo > .nat-fila:nth-child(3):not(#bn#bn) { animation-delay: .08s; }
+  .nat-grupo > .nat-fila:nth-child(4):not(#bn#bn) { animation-delay: .12s; }
+  .nat-grupo > .nat-fila:nth-child(n+5):not(#bn#bn) { animation-delay: .16s; }
+  .video-bloqueada:not(#bn#bn) { animation: aparecer .3s ease-out both, destacado-entra .3s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+  .nat-sello:not(#bn#bn) { animation: check-pop .32s ease-out both; }
+  .nat-confirma:not(#bn#bn) { animation: aparecer .2s ease-out both; }
+}
