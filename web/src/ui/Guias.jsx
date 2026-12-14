@@ -30,6 +30,8 @@ import { TODAS as CONCEPTOS } from '../logica/conceptos.js';
 // (5/12/2026, belleza por capítulos, capítulo 4) los músculos con su color, el mapa pequeño, su nivel y su fila
 import { musculosDeTexto, seriesDeFicha, ZONA_GRUPO, nivelDeExperiencia, filaEsSuya, partirError } from '../logica/musculos-texto.js';
 import { perezoso } from './perezoso.jsx';
+import { Escuchar } from './Escuchar.jsx';
+import { partesDeGuia } from '../logica/escuchar.js';
 // (el mapa, en su propio trozo: así no cambia el reparto de los demás)
 const MapaMuscular = perezoso(() => import('./MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
 import { imagenEjercicio } from '../logica/imagenes.js';
@@ -249,6 +251,8 @@ export function LectorGuia({ clave, soloSeccion = null, seccionInicial = null, a
     <div class="pila lector-guia lec-modo" ref={raiz}>
       {/* (vista 271) la barra de lectura: lo leído y los minutos que quedan */}
       <BarraLectura raiz={raiz} clave={clave} />
+      {/* (tanda de diciembre) escucharla con la voz del iPhone, también con la pantalla bloqueada (solo en la app) */}
+      <Escuchar clave={`guia:${clave}`} titulo={d.datos.guia?.titulo || 'Guía'} de="Guía" partes={() => partesDeGuia(g)} etiqueta="Escuchar la guía" />
       {hayImagen(imagenPortadaGuia(clave)) && <Imagen id={imagenPortadaGuia(clave)} clase="franja-ilu portada-guia" tamanos="(min-width: 720px) 640px, 100vw" prioridad />}
       {g.entrada && <p class="secundario">{g.entrada}</p>}
       {g.cita && <blockquote class="guia-cita">{g.cita}</blockquote>}

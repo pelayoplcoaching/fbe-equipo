@@ -48,7 +48,11 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "recetasDeFoto", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leerTextoFoto", returnType: CAPPluginReturnPromise),
         // (tanda de diciembre) los accesos rápidos del icono (mantener pulsado FBE Equipo)
-        CAPPluginMethod(name: "accesosRapidos", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "accesosRapidos", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) escuchar guías, apuntes y protocolos con la voz del iPhone (Lectura.swift)
+        CAPPluginMethod(name: "leerEnVoz", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lecturaMando", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lecturaEstado", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -137,6 +141,36 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// (tanda de diciembre) accesosRapidos({ items: [{ id, titulo, subtitulo?, icono, url }] }): lo que sale al mantener
     /// pulsado el icono de la app. Solo direcciones de la propia app (fbeequipo://); como mucho cuatro; vacío, ninguno.
+    /// (tanda de diciembre) leerEnVoz({ titulo, de, partes: [{ titulo, texto }], desde? }): lo lee la voz del iPhone, parte a
+    /// parte, también con la pantalla bloqueada (con sus mandos en la pantalla de bloqueo). Avisa con el evento «lectura».
+    @objc func leerEnVoz(_ call: CAPPluginCall) {
+        let partes: [(String, String)] = (call.getArray("partes") as? [[String: Any]] ?? []).map { ((($0["titulo"] as? String) ?? ""), (($0["texto"] as? String) ?? "")) }
+        guard partes.contains(where: { !$0.1.isEmpty }) else { call.reject("Sin texto"); return }
+        let titulo = call.getString("titulo") ?? "", de = call.getString("de") ?? "", desde = call.getInt("desde") ?? 0
+        DispatchQueue.main.async {
+            LecturaFBE.shared.leer(titulo: titulo, de: de, partes: partes, desde: desde)
+            call.resolve(["total": min(partes.count, 80)])
+        }
+    }
+    /// lecturaMando({ accion: "pausa" | "seguir" | "siguiente" | "anterior" | "parar" })
+    @objc func lecturaMando(_ call: CAPPluginCall) {
+        let a = call.getString("accion") ?? ""
+        DispatchQueue.main.async {
+            let l = LecturaFBE.shared
+            switch a {
+            case "pausa": l.pausar()
+            case "seguir": l.seguir()
+            case "siguiente": l.siguiente()
+            case "anterior": l.anterior()
+            default: l.parar()
+            }
+            call.resolve(["leyendo": l.leyendo, "pausa": l.enPausa, "parte": l.actual])
+        }
+    }
+    @objc func lecturaEstado(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { let l = LecturaFBE.shared; call.resolve(["leyendo": l.leyendo, "pausa": l.enPausa, "parte": l.actual]) }
+    }
+
     @objc func accesosRapidos(_ call: CAPPluginCall) {
         let items: [UIApplicationShortcutItem] = (call.getArray("items") as? [[String: Any]] ?? []).prefix(4).compactMap { o in
             guard let id = o["id"] as? String, let titulo = o["titulo"] as? String, !titulo.isEmpty,
@@ -323,6 +357,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         RelojPuente.shared.alPulso = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Apple Watch"]) }
         RelojPuente.shared.activar()
         VozFBE.shared.alParcial = { [weak self] t in self?.notifyListeners("vozParcial", data: ["texto": t]) }
+        // (tanda de diciembre) cómo va la lectura en voz alta (también cuando se manda desde la pantalla de bloqueo)
+        LecturaFBE.shared.alEstado = { [weak self] e, i, n in self?.notifyListeners("lectura", data: ["estado": e, "parte": i, "total": n]) }
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes

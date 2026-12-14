@@ -59,6 +59,10 @@
 	<string>Para guardar en tu galería las imágenes que compartes desde la app.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir fotos y vídeos de tu galería.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

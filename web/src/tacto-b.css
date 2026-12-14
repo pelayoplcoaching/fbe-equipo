@@ -210,3 +210,8 @@
 .imp-ej:not(#n):not(#n) .selector { max-width: 100%; }
 .imp-falta:not(#n):not(#n) { padding-inline-start: var(--esp-10); border-inline-start: var(--filo-fuerte) solid var(--aviso); }
 .imp-falta:not(#n):not(#n) .selector { border-color: var(--aviso); }
+
+/* (tanda de diciembre) escuchar con la voz del iPhone: el boton y, mientras suena, sus mandos */
+.escuchar-b:not(#n):not(#n) { justify-self: start; }
+.escuchar-mandos:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-4); justify-self: start; max-width: 100%; padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-12); border-radius: var(--r-14); background: var(--morado-suave); color: var(--morado); }
+.escuchar-parte:not(#n):not(#n) { margin-inline-end: var(--esp-6); color: var(--tinta); white-space: nowrap; }

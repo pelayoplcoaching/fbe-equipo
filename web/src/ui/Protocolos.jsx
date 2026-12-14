@@ -22,6 +22,8 @@ import { EntradaMovimiento, PasosDeLaSemana } from './MovimientoEntrada.jsx';
 import { useAtras } from './atras.js';
 import { vibrar } from './hapticos.js';
 import { hablar, callar } from './voz.js';
+import { hayEscuchaNativa, escuchar as escucharNativo, mandoEscucha, useEscucha } from './Escuchar.jsx';
+import { partesDeProtocolo } from '../logica/escuchar.js';
 import { activarProtocolo, quitarProtocolo, hay117, pausarProtocolo, diasProtocolo, notaProtocolo, leerProtocolos, hay128, cardioProtocolo } from '../datos/api-protocolos.js';
 // (8/12/2026) el tipo y los minutos del cardio (128) y «Hazlo conmigo» de la movilidad
 import { HojaCardio } from './HojaCardio.jsx';
@@ -613,7 +615,10 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
     } catch (e) { if (e?.name !== 'AbortError') aviso('No se ha podido compartir', 'error'); }
   };
   // (30) escuchar la ficha con la voz del móvil
+  // (tanda de diciembre) en la app de iPhone, con su voz: por partes y con la pantalla bloqueada
+  const nativo = useEscucha(`protocolo:${p.id}`);
   const escuchar = () => {
+    if (hayEscuchaNativa()) { if (nativo) mandoEscucha('parar'); else escucharNativo({ clave: `protocolo:${p.id}`, titulo: p.titulo, de: 'Protocolo', partes: partesDeProtocolo(p) }); return; }
     if (leyendo) { callar(); setLeyendo(false); return; }
     const t = [p.titulo, p.frase, 'Cómo hacerlo.', ...p.pasos, 'Por qué funciona.', p.porque, 'Consulta antes si.', p.consulta].join(' ');
     hablar(t, { forzar: true });
@@ -653,8 +658,8 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
         <button type="button" class="btn-texto prot-volver" onClick={alVolver}><Icono n="atras" style={ico(16)} /> Volver</button>
         <span class="prot-barra-der">
           {/* (30) escuchar; (86) compartir, redondos */}
-          {typeof window !== 'undefined' && 'speechSynthesis' in window && (
-            <button type="button" class="prot-redondo" aria-pressed={leyendo ? 'true' : 'false'} aria-label={leyendo ? 'Parar la lectura' : 'Escuchar esta ficha'} onClick={escuchar}><Icono n={leyendo ? 'parar' : 'altavoz'} style={ico(18)} /></button>
+          {typeof window !== 'undefined' && ('speechSynthesis' in window || hayEscuchaNativa()) && (
+            <button type="button" class="prot-redondo" aria-pressed={leyendo || nativo ? 'true' : 'false'} aria-label={leyendo || nativo ? 'Parar la lectura' : 'Escuchar esta ficha'} onClick={escuchar}><Icono n={leyendo || nativo ? 'parar' : 'altavoz'} style={ico(18)} /></button>
           )}
           <button type="button" class="prot-redondo prot-compartir" aria-label="Compartir" onClick={compartir}><Icono n="compartir" style={ico(18)} /></button>
         </span>

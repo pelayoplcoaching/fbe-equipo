@@ -9,6 +9,7 @@ import { pantallaDeEnlace } from '../web/src/ui/widgets-app.js';
 import { resumenAnio } from '../web/src/logica/anio.js';
 import { frenteAnio, tipoDeAtleta } from '../web/src/logica/anio-mas.js';
 import { cartaAnio, CARTAS } from '../web/src/logica/historia-cartas.js';
+import { textoLimpio, textoDeBloques, partesDeGuia, partesDeProtocolo, partesDeApunte } from '../web/src/logica/escuchar.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -43,6 +44,25 @@ const plug = leer('nativa/ios/App/App/FbeAppPlugin.swift'), escena = leer('nativ
 check(/CAPPluginMethod\(name: "accesosRapidos"/.test(plug) && /\.prefix\(4\)/.test(plug) && /url\.hasPrefix\("fbeequipo:\/\/"\)/.test(plug) && /UIApplication\.shared\.shortcutItems = items/.test(plug),
   'en el iPhone: como mucho cuatro y solo direcciones de la app');
 check(/connectionOptions\.shortcutItem/.test(escena) && /performActionFor shortcutItem/.test(escena) && /FbeAppPlugin\.abrir\(url\)/.test(escena), 'con la app cerrada o abierta, el acceso lleva a su pantalla');
+
+console.log('\n4 · Escuchar guías, apuntes y protocolos con la voz del iPhone');
+check(textoLimpio('Mira **esto** y [la ficha](https://x.com/a) o https://youtu.be/abc ya') === 'Mira esto y la ficha o ya', 'se lee el texto tal cual, sin marcas, enlaces ni direcciones');
+const bl = [{ t: 'h', x: 'Antes de empezar' }, { t: 'p', x: 'Calienta **diez** minutos' }, { t: 'ul', xs: ['Uno', 'Dos.'] }, { t: 'tabla', cab: ['a'], filas: [['1']] }, { t: 'video', url: 'https://youtu.be/x' }, { t: 'caja', tono: 'aviso', titulo: 'Ojo', bloques: [{ t: 'p', x: 'Sin dolor.' }] }];
+check(textoDeBloques(bl) === 'Antes de empezar.\nCalienta diez minutos\nUno.\nDos.\nOjo.\nSin dolor.', 'subtítulos, párrafos, listas y cajas; las tablas y los vídeos no se leen');
+const pg = partesDeGuia({ entrada: 'Hola', cita: '', secciones: [{ titulo: 'Uno', subtitulo: '', bloques: [{ t: 'p', x: 'Texto' }] }, { titulo: 'Solo fichas', bloques: [], fichas: [{}] }], ideas: [{ titulo: 'Idea', x: 'Explicación' }] });
+check(igual(pg, [{ titulo: '', texto: 'Hola' }, { titulo: 'Uno', texto: 'Texto' }, { titulo: 'Solo fichas', texto: '' }, { titulo: 'Para llevarte a casa', texto: 'Idea. Explicación' }]), 'una guía: la entrada, una parte por sección (se salta de una a otra desde la pantalla de bloqueo) y las ideas clave');
+check(igual(partesDeProtocolo({ titulo: 'Respirar', frase: 'Cuatro tiempos', pasos: ['Inspira', 'Espira'], porque: 'Calma', consulta: '' }).map((x) => x.titulo), ['Respirar', 'Cómo hacerlo', 'Por qué funciona']) && partesDeApunte({ titulo: 'T', texto: 'X' }).length === 1,
+  'un protocolo, lo mismo que leía la voz del navegador (sin las partes vacías); un apunte, en una parte');
+const esc = leer('web/src/ui/Escuchar.jsx'), guiasJsx = leer('web/src/ui/Guias.jsx'), apu = leer('web/src/ui/atleta/Apuntes.jsx'), prot = leer('web/src/ui/Protocolos.jsx');
+check(/export const hayEscuchaNativa = \(\) => !!P\(\)\?\.leerEnVoz/.test(esc) && /if \(!hayEscuchaNativa\(\)\) return null;/.test(esc) && /addListener\('lectura'/.test(esc), 'solo en la app de iPhone; la pantalla sabe cómo va (también si se manda desde la pantalla de bloqueo)');
+check(/<Escuchar clave=\{`guia:\$\{clave\}`\}[^>]*partes=\{\(\) => partesDeGuia\(g\)\} etiqueta="Escuchar la guía" \/>/.test(guiasJsx), 'en cada guía, «Escuchar la guía»');
+check(/if \(hayEscuchaNativa\(\)\) \{ if \(nativo\) mandoEscucha\('parar'\); else escucharNativo\(\{ clave: `apunte:/.test(apu) && /if \(hayEscuchaNativa\(\)\) \{ if \(nativo\) mandoEscucha\('parar'\); else escucharNativo\(\{ clave: `protocolo:/.test(prot), 'en los apuntes y los protocolos, el mismo botón: en la app, con la voz del iPhone');
+const lec = leer('nativa/ios/App/App/Lectura.swift'), plugD = leer('nativa/ios/App/App/FbeAppPlugin.swift'), info = leer('nativa/ios/App/App/Info.plist'), pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+check(/<key>UIBackgroundModes<\/key>\s*<array>\s*<string>audio<\/string>\s*<\/array>/.test(info) && /setCategory\(\.playback, mode: \.spokenAudio/.test(lec) && /setActive\(false, options: \.notifyOthersOnDeactivation\)/.test(lec),
+  'sigue con la pantalla bloqueada (audio en segundo plano, como un pódcast) y al acabar devuelve el sonido a lo de antes');
+check(['playCommand', 'pauseCommand', 'togglePlayPauseCommand', 'nextTrackCommand', 'previousTrackCommand', 'stopCommand'].every((c) => lec.includes(`c.${c}`)) && /MPNowPlayingInfoCenter\.default\(\)\.nowPlayingInfo = \[/.test(lec) && /\$0\.language == "es-ES"/.test(lec),
+  'en la pantalla de bloqueo: su título, pausa, seguir y saltar de parte; con la mejor voz en español de España');
+check(/CAPPluginMethod\(name: "leerEnVoz"/.test(plugD) && /notifyListeners\("lectura"/.test(plugD) && (pbx.match(/Lectura\.swift/g) || []).length === 6, 'el puente con la web y el archivo, en el proyecto de Xcode');
 
 console.log('\n9 · «Tu año», renovado');
 // Dos años: 2025 con 2 sesiones a la semana las 20 primeras semanas; 2026 con 3 de 3 todas las semanas

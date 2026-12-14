@@ -13,6 +13,8 @@ import { Imagen, hayImagen } from '../Imagen.jsx';
 import { VideoYoutube, abrirMini } from '../YouTube.jsx';
 import { HojaGuia } from '../Guias.jsx';
 import { hablar, callar, hayVoz } from '../voz.js';
+import { hayEscuchaNativa, escuchar as escucharNativo, mandoEscucha, useEscucha } from '../Escuchar.jsx';
+import { partesDeApunte } from '../../logica/escuchar.js';
 import { leerAjustes, soloBotones } from '../ajustes.js';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
@@ -246,7 +248,10 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
 
   const caja = useRef(null);
   useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
+  // (tanda de diciembre) en la app de iPhone, con su voz: sigue con la pantalla bloqueada y se para con el mismo botón
+  const nativo = useEscucha(`apunte:${actual?.id}`);
   const escuchar = () => {
+    if (hayEscuchaNativa()) { if (nativo) mandoEscucha('parar'); else escucharNativo({ clave: `apunte:${actual.id}`, titulo: actual.titulo || 'Apunte', de: 'Apunte', partes: partesDeApunte(actual) }); return; }
     if (!hablar([actual.titulo, actual.texto].filter(Boolean).join('. '), { forzar: true })) return;
     setHablando(true);
   };
@@ -423,7 +428,7 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
             )}
             {destapado && actual.tipo !== 'reto' && ![...PRACTICA, ...MICRO].includes(actual.tipo) && (
               <div class="apunte-acciones">
-                {hayVoz() && actual.tipo !== 'clip' && <button type="button" class={`btn-texto${hablando ? ' hablando' : ''}`} onClick={escuchar}>{hablando ? <span class="apunte-ondas" aria-hidden="true"><i /><i /><i /><i /></span> : <Icono n="altavoz" />}Escuchar</button>}
+                {(hayVoz() || hayEscuchaNativa()) && actual.tipo !== 'clip' && <button type="button" class={`btn-texto${hablando || nativo ? ' hablando' : ''}`} onClick={escuchar}>{hablando || nativo ? <span class="apunte-ondas" aria-hidden="true"><i /><i /><i /><i /></span> : <Icono n="altavoz" />}{nativo ? 'Parar' : 'Escuchar'}</button>}
                 {!actual.efimero && <button type="button" class="btn-texto" aria-pressed={guardado ? 'true' : 'false'} onClick={alternar}><Icono n="guardar" />{guardado ? 'Guardado' : 'Guardar'}</button>}
                 {actual.guia && <button type="button" class="btn-texto" onClick={() => setGuiaAbierta({ clave: actual.guia, titulo: guiaDe?.titulo || actual.de || 'Guía' })}><Icono n="biblioteca" />Leer la guía</button>}
                 {!actual.efimero && actual.tipo !== 'test' && !editandoNota && <button type="button" class="btn-texto" onClick={() => setEditandoNota(true)}><Icono n="editar" />{estado.notas?.[actual.id] ? 'Cambiar tu nota' : 'Tu nota'}</button>}
