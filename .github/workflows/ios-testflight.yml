@@ -174,9 +174,12 @@ jobs:
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           cp "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" "$HOME/.appstoreconnect/private_keys/"
           xcrun altool --upload-app -f "$RUNNER_TEMP/exportada/App.ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$RUNNER_TEMP/subir.log" 2>&1 || true
-          # (altool acaba «bien» aunque Apple rechace la subida: se mira lo que dice)
-          if grep -qE "UPLOAD FAILED|Failed to upload|ERROR:" "$RUNNER_TEMP/subir.log"; then
-            grep -E "UPLOAD FAILED|ERROR:|detail :|Failed to upload" "$RUNNER_TEMP/subir.log" | cut -c1-600 | sort -u | head -n 20
+          # (altool acaba «bien» aunque Apple rechace la subida: se mira lo que dice. Con Xcode 27 escribe además una línea
+          # «ERROR: … CDUploaderStateInfoResumeFilePath … The file doesn't exist» que no es un rechazo: esa no cuenta)
+          errores=$(grep -E "UPLOAD FAILED|Failed to upload|ERROR:" "$RUNNER_TEMP/subir.log" | grep -v "CDUploaderStateInfoResumeFilePath" || true)
+          if [ -n "$errores" ]; then
+            grep -E "UPLOAD FAILED|ERROR:|detail :|Failed to upload" "$RUNNER_TEMP/subir.log" | grep -v "CDUploaderStateInfoResumeFilePath" | cut -c1-600 | sort -u | head -n 20
+            tail -n 8 "$RUNNER_TEMP/subir.log" | cut -c1-600
             echo "::error::Apple ha rechazado la subida."
             exit 1
           fi
