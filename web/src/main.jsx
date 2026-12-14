@@ -82,6 +82,8 @@ import './protocolos.css';
 import './capitulos.css';
 // (belleza nativa, 12/12/2026) lo nuevo de la app de iPhone en la web: el pulso, Traer de Salud, la comida y la alarma
 import './nativa-belleza.css';
+// (manual de la app, 14/12/2026) el manual: el indice, los capitulos y sus fichas (clases man-*, en su trozo)
+import './manual.css';
 // (tu lado, 12/12/2026) la belleza de los paneles del entrenador: revisar y programar (todo con .app.coach: va con sus estilos)
 import './coach-revisar.css';
 import './coach-programar.css';

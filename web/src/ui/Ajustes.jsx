@@ -32,12 +32,15 @@ import { Interruptor } from './Interruptor.jsx';
 import { esIOS } from './pulido.js';
 import { esApp } from './nativo.js';
 import { perezoso } from './perezoso.jsx';
+import { verManual, conPrevia } from '../logica/manual-ruta.js';
 // (belleza 343) la hoja «Gestos», en su propio trozo
 const HojaGestos = perezoso(() => import('./HojaGestos.jsx'), 'HojaGestos', { mientras: null });
 // (IA del iPhone, 13/12/2026) «Lo que hace tu iPhone», solo en la app
 const HojaIAiPhone = perezoso(() => import('./HojaIAiPhone.jsx'), 'HojaIAiPhone', { mientras: null });
 // (nativas, 14/12/2026) «Tu iPhone y tu reloj», solo en la app
 const HojaNativas = perezoso(() => import('./HojaNativas.jsx'), 'HojaNativas', { mientras: null });
+// (manual de la app, 14/12/2026) el manual: al atleta se le abre con #manual (AtletaApp); al coach, aquí (su vista previa)
+const HojaManual = perezoso(() => import('./Manual.jsx'), 'HojaManual', { mientras: null });
 export { Interruptor };
 
 // Ajustes de este dispositivo (v0.50, en lista agrupada): tema, negro puro, acento y tamaño de la letra; en el móvil
@@ -71,6 +74,8 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   const [gestos, setGestos] = useState(false);
   const [iaHoja, setIaHoja] = useState(false);
   const [natHoja, setNatHoja] = useState(false);
+  const [manualHoja, setManualHoja] = useState(false);
+  const conManual = verManual({ coach, demo: modo === 'demo', previa: conPrevia() });
   const cambiar = (k, v) => { const n = { ...a, [k]: v }; setA(n); guardarAjustes(n); };
   // (sonido, tanda 1) varios a la vez (un perfil de sonido)
   const cambiarVarios = (o) => { const n = { ...a, ...o }; setA(n); guardarAjustes(n); };
@@ -99,6 +104,12 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
     a.descansoDefecto ? `descanso ${mmss(a.descansoDefecto)}` : 'sin descanso automático'].filter(Boolean).join(', ');
   return (
     <>
+    {conManual && (
+      <GrupoIos titulo="Ayuda" id="grupo-ayuda">
+        <FilaIos icono="documento" titulo="Manual de la app" detalle="Cómo se usa cada parte de la app, paso a paso, con dibujos y capturas"
+          alTocar={() => (coach ? setManualHoja(true) : (location.hash = '#manual'))} etiqueta="Manual de la app" />
+      </GrupoIos>
+    )}
     <GrupoIos titulo={`Este ${coach ? 'dispositivo' : 'móvil'}`} id="grupo-este-movil">
       {antes}
       {esApp() && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone" detalle="Dictar, entender tu comida, pasar audios a texto y Siri, en tu propio móvil" alTocar={() => setIaHoja(true)} etiqueta="Lo que hace tu iPhone" />}
@@ -177,6 +188,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
     {gestos && <HojaGestos a={a} cambiar={cambiar} alCerrar={() => setGestos(false)} />}
     {iaHoja && <HojaIAiPhone coach={coach} alCerrar={() => setIaHoja(false)} />}
     {natHoja && <HojaNativas coach={coach} alCerrar={() => setNatHoja(false)} />}
+    {manualHoja && <HojaManual q={{ todo: true, app: esApp() }} alCerrar={() => setManualHoja(false)} />}
     </>
   );
 }

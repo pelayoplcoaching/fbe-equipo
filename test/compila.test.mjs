@@ -161,8 +161,10 @@ import { readFileSync } from 'node:fs';
 // Ajustes y lo de Salud van en sus trozos. Medido: 1853259 y 637458 bytes
 // (la misma noche, lo que Pelayo dejó a mi criterio: la pregunta del ánimo y su escala, el ánimo al guardar el check-in
 // sin la 131, y el día del ciclo en «Tu día» de Hoy; lo de Salud, en su trozo. Medido: 1854030 y 637680 bytes)
+// (manual de la app, 14/12/2026, noche: lo que necesita la app al abrir para abrirlo con #manual, logica/manual-ruta.js,
+// y su enchufe en AtletaApp; sus textos, su hoja y su lista de capturas van en su trozo. Medido: 1855203 y 638278 bytes)
 const PRESUPUESTO = {
-  js: { crudo: 1811, gz: 623 },
+  js: { crudo: 1812, gz: 624 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   css: { crudo: 968, gz: 172 },

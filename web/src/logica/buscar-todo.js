@@ -43,6 +43,8 @@ export function buscarTodo(q, fuentes = {}, { tope = 5, fecha = (f) => f } = {})
   if (llano(q).length < 2) return [];
   const grupos = [
     ['Secciones', (fuentes.secciones || []).map(([id, texto, icono]) => ({ tipo: 'seccion', id, titulo: texto, detalle: '', icono: icono || 'derecha' }))],
+    // (manual de la app, 14/12/2026) sus fichas: el título, el capítulo y, para buscar dentro, sus pasos
+    ['Manual de la app', (fuentes.manual || []).map((f) => ({ tipo: 'manual', id: f.id, titulo: f.titulo, detalle: f.detalle || '', icono: 'documento', mas: f.mas || '' }))],
     ['Tus sesiones', (fuentes.sesiones || []).map((s) => ({ tipo: 'sesion', id: s.id, titulo: s.nombre, detalle: s.fecha ? fecha(s.fecha) : '', icono: 'semana' }))],
     ['Ejercicios', (fuentes.ejercicios || []).map((e) => ({ tipo: 'ejercicio', id: e.id, titulo: e.nombre, detalle: e.veces ? `${e.veces} ${e.veces === 1 ? 'serie apuntada' : 'series apuntadas'}` : '', icono: 'progreso', dato: e }))],
     ['Recetas', (fuentes.recetas || []).map((r) => ({ tipo: 'receta', id: r.id, titulo: r.nombre, detalle: r.detalle || '', icono: 'receta' }))],

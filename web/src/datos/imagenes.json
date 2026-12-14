@@ -142,6 +142,17 @@
     },
     "color": "#3b2863"
   },
+  "abd-elevacion-rodillas-colgado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/abd-elevacion-rodillas-colgado-192.b452f9c0.webp",
+      "512": "imagenes/ejercicio/abd-elevacion-rodillas-colgado-512.74b49224.webp"
+    },
+    "color": "#402e68"
+  },
   "abd-hanging-knee-raises": {
     "proporcion": [
       1,
@@ -274,6 +285,17 @@
     },
     "color": "#3a2c66"
   },
+  "abd-plancha-palanca-larga": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/abd-plancha-palanca-larga-192.0951db02.webp",
+      "512": "imagenes/ejercicio/abd-plancha-palanca-larga-512.dfbafa7d.webp"
+    },
+    "color": "#372661"
+  },
   "abd-plancha-toque-hombros": {
     "proporcion": [
       1,
@@ -363,6 +385,17 @@
       "1024": "imagenes/acceso/activar-fondo-1024.d515bec2.webp"
     },
     "color": "#30224a"
+  },
+  "actividad-dia-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/actividad-dia-vacio-240.222ea193.webp",
+      "360": "imagenes/coach/actividad-dia-vacio-360.918d1b8a.webp"
+    },
+    "color": "#2c1e5c"
   },
   "adn-fbe": {
     "proporcion": [
@@ -815,6 +848,28 @@
     },
     "color": "#4e3875"
   },
+  "avisos-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/avisos/avisos-vacio-240.c0a22734.webp",
+      "360": "imagenes/avisos/avisos-vacio-360.daf861b8.webp"
+    },
+    "color": "#32215a"
+  },
+  "biblioteca-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/biblioteca-vacio-240.65787b35.webp",
+      "360": "imagenes/coach/biblioteca-vacio-360.c00a8067.webp"
+    },
+    "color": "#2c1f58"
+  },
   "bic-curl-arana": {
     "proporcion": [
       1,
@@ -1171,6 +1226,150 @@
     },
     "color": "#9d6a72"
   },
+  "bienvenida-v-manana-invierno": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-invierno-480.1cdd93eb.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-invierno-720.3cb8b97f.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-invierno-941.4ec4213d.webp"
+    },
+    "color": "#493a72"
+  },
+  "bienvenida-v-manana-otono": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-otono-480.0914293d.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-otono-720.fa8b40fe.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-otono-941.9d47d01f.webp"
+    },
+    "color": "#443467"
+  },
+  "bienvenida-v-manana-primavera": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-primavera-480.7f3cd8be.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-primavera-720.20175f8a.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-primavera-941.d8ad3106.webp"
+    },
+    "color": "#4d3973"
+  },
+  "bienvenida-v-manana-verano": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-manana-verano-480.a0a6f969.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-manana-verano-720.c356b112.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-manana-verano-941.a20d891a.webp"
+    },
+    "color": "#4e3975"
+  },
+  "bienvenida-v-noche-invierno": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-invierno-480.f3dd8282.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-invierno-720.15025273.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-invierno-941.4269d325.webp"
+    },
+    "color": "#3a2e68"
+  },
+  "bienvenida-v-noche-otono": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-otono-480.1ac76792.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-otono-720.a8f73b50.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-otono-941.fe36fb0c.webp"
+    },
+    "color": "#3d2e68"
+  },
+  "bienvenida-v-noche-primavera": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-primavera-480.acc6f02e.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-primavera-720.86610fc0.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-primavera-941.4df0b462.webp"
+    },
+    "color": "#392c6b"
+  },
+  "bienvenida-v-noche-verano": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-noche-verano-480.b24d83bc.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-noche-verano-720.81a83305.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-noche-verano-941.258ac3ab.webp"
+    },
+    "color": "#372966"
+  },
+  "bienvenida-v-tarde-invierno": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-invierno-480.f4e05efe.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-invierno-720.d92bf387.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-invierno-941.aa36aa10.webp"
+    },
+    "color": "#4a396e"
+  },
+  "bienvenida-v-tarde-otono": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-otono-480.72872afc.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-otono-720.d6a28fb3.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-otono-941.bb05e2c1.webp"
+    },
+    "color": "#4a375c"
+  },
+  "bienvenida-v-tarde-primavera": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-primavera-480.1c10b237.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-primavera-720.9dcb4533.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-primavera-941.d440fedd.webp"
+    },
+    "color": "#50396d"
+  },
+  "bienvenida-v-tarde-verano": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/bienvenida/bienvenida-v-tarde-verano-480.393679ac.webp",
+      "720": "imagenes/bienvenida/bienvenida-v-tarde-verano-720.0e3ac2da.webp",
+      "941": "imagenes/bienvenida/bienvenida-v-tarde-verano-941.b159b25e.webp"
+    },
+    "color": "#553b68"
+  },
   "calentamiento": {
     "proporcion": [
       3,
@@ -1451,6 +1650,18 @@
       "1080": "imagenes/checkin/checkin-enviado-1080.fb63b461.webp"
     },
     "color": "#3a2e61"
+  },
+  "checkin-estado": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/checkin/checkin-estado-480.6d30aaa0.webp",
+      "720": "imagenes/checkin/checkin-estado-720.147b9c28.webp",
+      "1080": "imagenes/checkin/checkin-estado-1080.9ba43ee0.webp"
+    },
+    "color": "#513776"
   },
   "checkin-inicio": {
     "proporcion": [
@@ -2009,6 +2220,18 @@
     },
     "color": "#342660"
   },
+  "correo-enviado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "320": "imagenes/acceso/correo-enviado-320.95085307.webp",
+      "480": "imagenes/acceso/correo-enviado-480.b7f9e143.webp",
+      "720": "imagenes/acceso/correo-enviado-720.30da7cb2.webp"
+    },
+    "color": "#563f6d"
+  },
   "cua-bulgara-hatfield": {
     "proporcion": [
       1,
@@ -2196,6 +2419,17 @@
     },
     "color": "#4a2d7d"
   },
+  "cua-sentadilla-a-un-banco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cua-sentadilla-a-un-banco-192.df06b098.webp",
+      "512": "imagenes/ejercicio/cua-sentadilla-a-un-banco-512.3193dde4.webp"
+    },
+    "color": "#3f2e69"
+  },
   "cua-sentadilla-barra-alta": {
     "proporcion": [
       1,
@@ -2261,17 +2495,6 @@
       "512": "imagenes/ejercicio/cua-sentadilla-goblet-512.e1d195fe.webp"
     },
     "color": "#442f78"
-  },
-  "cua-sentadilla-a-un-banco": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/cua-sentadilla-a-un-banco-192.df06b098.webp",
-      "512": "imagenes/ejercicio/cua-sentadilla-a-un-banco-512.3193dde4.webp"
-    },
-    "color": "#3f2e69"
   },
   "cua-sentadilla-goma": {
     "proporcion": [
@@ -2470,6 +2693,51 @@
       "512": "imagenes/ejercicio/cua-zancadas-caminando-512.3f2f0d33.webp"
     },
     "color": "#442483"
+  },
+  "cuanto-tiempo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "720": "imagenes/bienvenida/cuanto-tiempo-720.50c411b9.webp",
+      "1080": "imagenes/bienvenida/cuanto-tiempo-1080.b8a9d84f.webp",
+      "1440": "imagenes/bienvenida/cuanto-tiempo-1440.d40c11bb.webp"
+    },
+    "color": "#402b53"
+  },
+  "cue-extension-arnes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-extension-arnes-192.2204efff.webp",
+      "512": "imagenes/ejercicio/cue-extension-arnes-512.2e90c2d9.webp"
+    },
+    "color": "#453271"
+  },
+  "cue-extension-disco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-extension-disco-192.2de6599c.webp",
+      "512": "imagenes/ejercicio/cue-extension-disco-512.76277408.webp"
+    },
+    "color": "#3f2b6b"
+  },
+  "cue-flexion-disco": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/cue-flexion-disco-192.71f24df0.webp",
+      "512": "imagenes/ejercicio/cue-flexion-disco-512.2dd12621.webp"
+    },
+    "color": "#42316b"
   },
   "del-contractora-invertida": {
     "proporcion": [
@@ -3213,6 +3481,17 @@
     },
     "color": "#45366f"
   },
+  "esp-encogimientos-hexagonal": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-encogimientos-hexagonal-192.7439ea2c.webp",
+      "512": "imagenes/ejercicio/esp-encogimientos-hexagonal-512.16df6e6e.webp"
+    },
+    "color": "#473471"
+  },
   "esp-encogimientos-inclinado": {
     "proporcion": [
       1,
@@ -3246,6 +3525,17 @@
     },
     "color": "#4a3a71"
   },
+  "esp-encogimientos-polea-dentro": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-encogimientos-polea-dentro-192.83840aba.webp",
+      "512": "imagenes/ejercicio/esp-encogimientos-polea-dentro-512.63e8bb4f.webp"
+    },
+    "color": "#4b3974"
+  },
   "esp-farmer-walk": {
     "proporcion": [
       1,
@@ -3256,6 +3546,17 @@
       "512": "imagenes/ejercicio/esp-farmer-walk-512.41719507.webp"
     },
     "color": "#483772"
+  },
+  "esp-jalon-al-pecho": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/esp-jalon-al-pecho-192.5b391143.webp",
+      "512": "imagenes/ejercicio/esp-jalon-al-pecho-512.ea1da8b3.webp"
+    },
+    "color": "#403265"
   },
   "esp-jalon-goma-arrodillado": {
     "proporcion": [
@@ -3278,17 +3579,6 @@
       "512": "imagenes/ejercicio/esp-jalon-maquina-512.53ef284a.webp"
     },
     "color": "#443469"
-  },
-  "esp-jalon-al-pecho": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/esp-jalon-al-pecho-192.5b391143.webp",
-      "512": "imagenes/ejercicio/esp-jalon-al-pecho-512.ea1da8b3.webp"
-    },
-    "color": "#403265"
   },
   "esp-jalon-neutro": {
     "proporcion": [
@@ -3630,6 +3920,51 @@
       "512": "imagenes/ejercicio/esp-seal-row-512.75802a25.webp"
     },
     "color": "#472e7d"
+  },
+  "estado-error": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/estado/estado-error-480.e33aebdb.webp",
+      "720": "imagenes/estado/estado-error-720.c55a407f.webp",
+      "1080": "imagenes/estado/estado-error-1080.3dff8e5c.webp"
+    },
+    "color": "#3d2861"
+  },
+  "estado-instalar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/estado/estado-instalar-240.8208aec0.webp",
+      "360": "imagenes/estado/estado-instalar-360.44bc04f7.webp"
+    },
+    "color": "#7b5182"
+  },
+  "estado-version-nueva": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/estado/estado-version-nueva-240.8ab4e4e3.webp",
+      "360": "imagenes/estado/estado-version-nueva-360.67ca134d.webp"
+    },
+    "color": "#62468d"
+  },
+  "ficha-sin-bloques": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/ficha-sin-bloques-240.257774f9.webp",
+      "360": "imagenes/coach/ficha-sin-bloques-360.678e30a4.webp"
+    },
+    "color": "#37295f"
   },
   "foco-adaptacion": {
     "proporcion": [
@@ -6899,6 +7234,17 @@
     },
     "color": "#432f69"
   },
+  "plantillas-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/plantillas-vacio-240.55fd1d22.webp",
+      "360": "imagenes/coach/plantillas-vacio-360.04bce389.webp"
+    },
+    "color": "#3d2c60"
+  },
   "portada-alcohol": {
     "proporcion": [
       12,
@@ -7969,6 +8315,30 @@
     },
     "color": "#442e61"
   },
+  "puerta-gimnasio": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/acceso/puerta-gimnasio-480.6d442029.webp",
+      "720": "imagenes/acceso/puerta-gimnasio-720.274155ef.webp",
+      "941": "imagenes/acceso/puerta-gimnasio-941.15c308a3.webp"
+    },
+    "color": "#3e2e5a"
+  },
+  "puerta-lobo": {
+    "proporcion": [
+      9,
+      16
+    ],
+    "archivos": {
+      "480": "imagenes/acceso/puerta-lobo-480.ef3d8673.webp",
+      "720": "imagenes/acceso/puerta-lobo-720.4016bbd0.webp",
+      "941": "imagenes/acceso/puerta-lobo-941.40fa6703.webp"
+    },
+    "color": "#423467"
+  },
   "receta-arroz": {
     "proporcion": [
       4,
@@ -8135,6 +8505,17 @@
     },
     "color": "#4a376e"
   },
+  "registro-vacio": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/coach/registro-vacio-240.d22ad4ea.webp",
+      "360": "imagenes/coach/registro-vacio-360.70b96f64.webp"
+    },
+    "color": "#372c5a"
+  },
   "rellenar-semana": {
     "proporcion": [
       3,
@@ -8189,6 +8570,42 @@
       "1080": "imagenes/ah/salud-conexion-1080.c88e84d1.webp"
     },
     "color": "#473263"
+  },
+  "salud-vacio-conectar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/salud/salud-vacio-conectar-240.785b9a9e.webp",
+      "480": "imagenes/salud/salud-vacio-conectar-480.05619204.webp",
+      "720": "imagenes/salud/salud-vacio-conectar-720.4b83396b.webp"
+    },
+    "color": "#22174f"
+  },
+  "salud-vacio-datos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/salud/salud-vacio-datos-240.29fda745.webp",
+      "480": "imagenes/salud/salud-vacio-datos-480.9fcbff31.webp",
+      "720": "imagenes/salud/salud-vacio-datos-720.b9a4cfea.webp"
+    },
+    "color": "#443275"
+  },
+  "salud-vacio-permiso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/salud/salud-vacio-permiso-240.d9dd79a1.webp",
+      "480": "imagenes/salud/salud-vacio-permiso-480.bc261c53.webp",
+      "720": "imagenes/salud/salud-vacio-permiso-720.6a143722.webp"
+    },
+    "color": "#433278"
   },
   "semana-1": {
     "proporcion": [
@@ -8509,6 +8926,39 @@
     },
     "color": "#302357"
   },
+  "sonido-perfil-equilibrado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "120": "imagenes/sonido/sonido-perfil-equilibrado-120.e59a51f1.webp",
+      "240": "imagenes/sonido/sonido-perfil-equilibrado-240.f0545ecf.webp"
+    },
+    "color": "#5e4780"
+  },
+  "sonido-perfil-justo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "120": "imagenes/sonido/sonido-perfil-justo-120.46b39360.webp",
+      "240": "imagenes/sonido/sonido-perfil-justo-240.b5bd58ea.webp"
+    },
+    "color": "#4c347e"
+  },
+  "sonido-perfil-todo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "120": "imagenes/sonido/sonido-perfil-todo-120.d36dfcaa.webp",
+      "240": "imagenes/sonido/sonido-perfil-todo-240.e9184147.webp"
+    },
+    "color": "#503872"
+  },
   "supl-beta-alanina": {
     "proporcion": [
       1,
@@ -8740,6 +9190,17 @@
     },
     "color": "#462e6c"
   },
+  "tri-patada-polea": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "192": "imagenes/ejercicio/tri-patada-polea-192.c9e0cdca.webp",
+      "512": "imagenes/ejercicio/tri-patada-polea-512.56aeb9ff.webp"
+    },
+    "color": "#423269"
+  },
   "tri-press-banca-cerrado": {
     "proporcion": [
       1,
@@ -8839,6 +9300,17 @@
     },
     "color": "#583d58"
   },
+  "vacio-diario": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-diario-240.0f4a6a32.webp",
+      "360": "imagenes/vacio/vacio-diario-360.5e50c5c2.webp"
+    },
+    "color": "#493564"
+  },
   "vacio-documentos": {
     "proporcion": [
       1,
@@ -8860,6 +9332,28 @@
       "360": "imagenes/vacio/vacio-enlaces-360.81830f05.webp"
     },
     "color": "#41315a"
+  },
+  "vacio-entrenos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-entrenos-240.b72060b4.webp",
+      "360": "imagenes/vacio/vacio-entrenos-360.5ef235f1.webp"
+    },
+    "color": "#40326b"
+  },
+  "vacio-espera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-espera-240.a20cfef5.webp",
+      "360": "imagenes/vacio/vacio-espera-360.056a128d.webp"
+    },
+    "color": "#553f6c"
   },
   "vacio-favoritas": {
     "proporcion": [
@@ -8894,6 +9388,17 @@
     },
     "color": "#503969"
   },
+  "vacio-guias": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-guias-240.1f101ba2.webp",
+      "360": "imagenes/vacio/vacio-guias-360.3dc61a15.webp"
+    },
+    "color": "#3e2e66"
+  },
   "vacio-historial": {
     "proporcion": [
       1,
@@ -8904,6 +9409,17 @@
       "360": "imagenes/vacio/vacio-historial-360.39932b4d.webp"
     },
     "color": "#43335c"
+  },
+  "vacio-mensajes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-mensajes-240.12f961a6.webp",
+      "360": "imagenes/vacio/vacio-mensajes-360.010bab17.webp"
+    },
+    "color": "#493960"
   },
   "vacio-notas-voz": {
     "proporcion": [
@@ -8916,6 +9432,39 @@
     },
     "color": "#483463"
   },
+  "vacio-platos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-platos-240.27d87128.webp",
+      "360": "imagenes/vacio/vacio-platos-360.447c0b82.webp"
+    },
+    "color": "#473a70"
+  },
+  "vacio-preguntas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-preguntas-240.899f2e54.webp",
+      "360": "imagenes/vacio/vacio-preguntas-360.7b7cab32.webp"
+    },
+    "color": "#47346b"
+  },
+  "vacio-progreso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-progreso-240.aa7e751f.webp",
+      "360": "imagenes/vacio/vacio-progreso-360.b191675c.webp"
+    },
+    "color": "#50416e"
+  },
   "vacio-ranking": {
     "proporcion": [
       1,
@@ -8927,6 +9476,28 @@
     },
     "color": "#4d386c"
   },
+  "vacio-recetas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-recetas-240.35cc1a24.webp",
+      "360": "imagenes/vacio/vacio-recetas-360.1c8998b9.webp"
+    },
+    "color": "#5b456b"
+  },
+  "vacio-records": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-records-240.61a1166c.webp",
+      "360": "imagenes/vacio/vacio-records-360.6e11768a.webp"
+    },
+    "color": "#3e315a"
+  },
   "vacio-retos": {
     "proporcion": [
       1,
@@ -8937,6 +9508,17 @@
       "360": "imagenes/vacio/vacio-retos-360.ec10047f.webp"
     },
     "color": "#543d70"
+  },
+  "vacio-tareas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/vacio/vacio-tareas-240.09d9b44c.webp",
+      "360": "imagenes/vacio/vacio-tareas-360.c4b69f53.webp"
+    },
+    "color": "#554372"
   },
   "viaje": {
     "proporcion": [
@@ -9025,575 +9607,5 @@
       "320": "imagenes/coach/vuelve-320.39c7f13f.webp"
     },
     "color": "#403368"
-  },
-  "vacio-entrenos": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-entrenos-240.b72060b4.webp",
-      "360": "imagenes/vacio/vacio-entrenos-360.5ef235f1.webp"
-    },
-    "color": "#40326b"
-  },
-  "vacio-records": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-records-240.61a1166c.webp",
-      "360": "imagenes/vacio/vacio-records-360.6e11768a.webp"
-    },
-    "color": "#3e315a"
-  },
-  "vacio-mensajes": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-mensajes-240.12f961a6.webp",
-      "360": "imagenes/vacio/vacio-mensajes-360.010bab17.webp"
-    },
-    "color": "#493960"
-  },
-  "vacio-progreso": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-progreso-240.aa7e751f.webp",
-      "360": "imagenes/vacio/vacio-progreso-360.b191675c.webp"
-    },
-    "color": "#50416e"
-  },
-  "vacio-guias": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-guias-240.1f101ba2.webp",
-      "360": "imagenes/vacio/vacio-guias-360.3dc61a15.webp"
-    },
-    "color": "#3e2e66"
-  },
-  "vacio-diario": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-diario-240.0f4a6a32.webp",
-      "360": "imagenes/vacio/vacio-diario-360.5e50c5c2.webp"
-    },
-    "color": "#493564"
-  },
-  "vacio-tareas": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-tareas-240.09d9b44c.webp",
-      "360": "imagenes/vacio/vacio-tareas-360.c4b69f53.webp"
-    },
-    "color": "#554372"
-  },
-  "vacio-preguntas": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-preguntas-240.899f2e54.webp",
-      "360": "imagenes/vacio/vacio-preguntas-360.7b7cab32.webp"
-    },
-    "color": "#47346b"
-  },
-  "vacio-espera": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-espera-240.a20cfef5.webp",
-      "360": "imagenes/vacio/vacio-espera-360.056a128d.webp"
-    },
-    "color": "#553f6c"
-  },
-  "vacio-recetas": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-recetas-240.35cc1a24.webp",
-      "360": "imagenes/vacio/vacio-recetas-360.1c8998b9.webp"
-    },
-    "color": "#5b456b"
-  },
-  "vacio-platos": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/vacio/vacio-platos-240.27d87128.webp",
-      "360": "imagenes/vacio/vacio-platos-360.447c0b82.webp"
-    },
-    "color": "#473a70"
-  },
-  "estado-error": {
-    "proporcion": [
-      16,
-      9
-    ],
-    "archivos": {
-      "480": "imagenes/estado/estado-error-480.e33aebdb.webp",
-      "720": "imagenes/estado/estado-error-720.c55a407f.webp",
-      "1080": "imagenes/estado/estado-error-1080.3dff8e5c.webp"
-    },
-    "color": "#3d2861"
-  },
-  "estado-version-nueva": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/estado/estado-version-nueva-240.8ab4e4e3.webp",
-      "360": "imagenes/estado/estado-version-nueva-360.67ca134d.webp"
-    },
-    "color": "#62468d"
-  },
-  "estado-instalar": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/estado/estado-instalar-240.8208aec0.webp",
-      "360": "imagenes/estado/estado-instalar-360.44bc04f7.webp"
-    },
-    "color": "#7b5182"
-  },
-  "puerta-lobo": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/acceso/puerta-lobo-480.ef3d8673.webp",
-      "720": "imagenes/acceso/puerta-lobo-720.4016bbd0.webp",
-      "941": "imagenes/acceso/puerta-lobo-941.40fa6703.webp"
-    },
-    "color": "#423467"
-  },
-  "puerta-gimnasio": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/acceso/puerta-gimnasio-480.6d442029.webp",
-      "720": "imagenes/acceso/puerta-gimnasio-720.274155ef.webp",
-      "941": "imagenes/acceso/puerta-gimnasio-941.15c308a3.webp"
-    },
-    "color": "#3e2e5a"
-  },
-  "bienvenida-v-manana-otono": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-manana-otono-480.0914293d.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-manana-otono-720.fa8b40fe.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-manana-otono-941.9d47d01f.webp"
-    },
-    "color": "#443467"
-  },
-  "bienvenida-v-manana-invierno": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-manana-invierno-480.1cdd93eb.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-manana-invierno-720.3cb8b97f.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-manana-invierno-941.4ec4213d.webp"
-    },
-    "color": "#493a72"
-  },
-  "bienvenida-v-manana-primavera": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-manana-primavera-480.7f3cd8be.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-manana-primavera-720.20175f8a.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-manana-primavera-941.d8ad3106.webp"
-    },
-    "color": "#4d3973"
-  },
-  "bienvenida-v-manana-verano": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-manana-verano-480.a0a6f969.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-manana-verano-720.c356b112.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-manana-verano-941.a20d891a.webp"
-    },
-    "color": "#4e3975"
-  },
-  "bienvenida-v-tarde-otono": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-tarde-otono-480.72872afc.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-tarde-otono-720.d6a28fb3.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-tarde-otono-941.bb05e2c1.webp"
-    },
-    "color": "#4a375c"
-  },
-  "bienvenida-v-tarde-invierno": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-tarde-invierno-480.f4e05efe.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-tarde-invierno-720.d92bf387.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-tarde-invierno-941.aa36aa10.webp"
-    },
-    "color": "#4a396e"
-  },
-  "bienvenida-v-tarde-primavera": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-tarde-primavera-480.1c10b237.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-tarde-primavera-720.9dcb4533.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-tarde-primavera-941.d440fedd.webp"
-    },
-    "color": "#50396d"
-  },
-  "bienvenida-v-tarde-verano": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-tarde-verano-480.393679ac.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-tarde-verano-720.0e3ac2da.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-tarde-verano-941.b159b25e.webp"
-    },
-    "color": "#553b68"
-  },
-  "bienvenida-v-noche-otono": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-noche-otono-480.1ac76792.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-noche-otono-720.a8f73b50.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-noche-otono-941.fe36fb0c.webp"
-    },
-    "color": "#3d2e68"
-  },
-  "bienvenida-v-noche-invierno": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-noche-invierno-480.f3dd8282.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-noche-invierno-720.15025273.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-noche-invierno-941.4269d325.webp"
-    },
-    "color": "#3a2e68"
-  },
-  "bienvenida-v-noche-primavera": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-noche-primavera-480.acc6f02e.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-noche-primavera-720.86610fc0.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-noche-primavera-941.4df0b462.webp"
-    },
-    "color": "#392c6b"
-  },
-  "bienvenida-v-noche-verano": {
-    "proporcion": [
-      9,
-      16
-    ],
-    "archivos": {
-      "480": "imagenes/bienvenida/bienvenida-v-noche-verano-480.b24d83bc.webp",
-      "720": "imagenes/bienvenida/bienvenida-v-noche-verano-720.81a83305.webp",
-      "941": "imagenes/bienvenida/bienvenida-v-noche-verano-941.258ac3ab.webp"
-    },
-    "color": "#372966"
-  },
-  "correo-enviado": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "320": "imagenes/acceso/correo-enviado-320.95085307.webp",
-      "480": "imagenes/acceso/correo-enviado-480.b7f9e143.webp",
-      "720": "imagenes/acceso/correo-enviado-720.30da7cb2.webp"
-    },
-    "color": "#563f6d"
-  },
-  "cuanto-tiempo": {
-    "proporcion": [
-      16,
-      9
-    ],
-    "archivos": {
-      "720": "imagenes/bienvenida/cuanto-tiempo-720.50c411b9.webp",
-      "1080": "imagenes/bienvenida/cuanto-tiempo-1080.b8a9d84f.webp",
-      "1440": "imagenes/bienvenida/cuanto-tiempo-1440.d40c11bb.webp"
-    },
-    "color": "#402b53"
-  },
-  "tri-patada-polea": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/tri-patada-polea-192.c9e0cdca.webp",
-      "512": "imagenes/ejercicio/tri-patada-polea-512.56aeb9ff.webp"
-    },
-    "color": "#423269"
-  },
-  "cue-extension-arnes": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/cue-extension-arnes-192.2204efff.webp",
-      "512": "imagenes/ejercicio/cue-extension-arnes-512.2e90c2d9.webp"
-    },
-    "color": "#453271"
-  },
-  "cue-flexion-disco": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/cue-flexion-disco-192.71f24df0.webp",
-      "512": "imagenes/ejercicio/cue-flexion-disco-512.2dd12621.webp"
-    },
-    "color": "#42316b"
-  },
-  "esp-encogimientos-polea-dentro": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/esp-encogimientos-polea-dentro-192.83840aba.webp",
-      "512": "imagenes/ejercicio/esp-encogimientos-polea-dentro-512.63e8bb4f.webp"
-    },
-    "color": "#4b3974"
-  },
-  "esp-encogimientos-hexagonal": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/esp-encogimientos-hexagonal-192.7439ea2c.webp",
-      "512": "imagenes/ejercicio/esp-encogimientos-hexagonal-512.16df6e6e.webp"
-    },
-    "color": "#473471"
-  },
-  "abd-elevacion-rodillas-colgado": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/abd-elevacion-rodillas-colgado-192.b452f9c0.webp",
-      "512": "imagenes/ejercicio/abd-elevacion-rodillas-colgado-512.74b49224.webp"
-    },
-    "color": "#402e68"
-  },
-  "cue-extension-disco": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/cue-extension-disco-192.2de6599c.webp",
-      "512": "imagenes/ejercicio/cue-extension-disco-512.76277408.webp"
-    },
-    "color": "#3f2b6b"
-  },
-  "abd-plancha-palanca-larga": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "192": "imagenes/ejercicio/abd-plancha-palanca-larga-192.0951db02.webp",
-      "512": "imagenes/ejercicio/abd-plancha-palanca-larga-512.dfbafa7d.webp"
-    },
-    "color": "#372661"
-  },
-  "salud-vacio-conectar": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/salud/salud-vacio-conectar-240.785b9a9e.webp",
-      "480": "imagenes/salud/salud-vacio-conectar-480.05619204.webp",
-      "720": "imagenes/salud/salud-vacio-conectar-720.4b83396b.webp"
-    },
-    "color": "#22174f"
-  },
-  "salud-vacio-datos": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/salud/salud-vacio-datos-240.29fda745.webp",
-      "480": "imagenes/salud/salud-vacio-datos-480.9fcbff31.webp",
-      "720": "imagenes/salud/salud-vacio-datos-720.b9a4cfea.webp"
-    },
-    "color": "#443275"
-  },
-  "salud-vacio-permiso": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/salud/salud-vacio-permiso-240.d9dd79a1.webp",
-      "480": "imagenes/salud/salud-vacio-permiso-480.bc261c53.webp",
-      "720": "imagenes/salud/salud-vacio-permiso-720.6a143722.webp"
-    },
-    "color": "#433278"
-  },
-  "sonido-perfil-justo": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "120": "imagenes/sonido/sonido-perfil-justo-120.46b39360.webp",
-      "240": "imagenes/sonido/sonido-perfil-justo-240.b5bd58ea.webp"
-    },
-    "color": "#4c347e"
-  },
-  "sonido-perfil-equilibrado": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "120": "imagenes/sonido/sonido-perfil-equilibrado-120.e59a51f1.webp",
-      "240": "imagenes/sonido/sonido-perfil-equilibrado-240.f0545ecf.webp"
-    },
-    "color": "#5e4780"
-  },
-  "sonido-perfil-todo": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "120": "imagenes/sonido/sonido-perfil-todo-120.d36dfcaa.webp",
-      "240": "imagenes/sonido/sonido-perfil-todo-240.e9184147.webp"
-    },
-    "color": "#503872"
-  },
-  "avisos-vacio": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/avisos/avisos-vacio-240.c0a22734.webp",
-      "360": "imagenes/avisos/avisos-vacio-360.daf861b8.webp"
-    },
-    "color": "#32215a"
-  },
-  "plantillas-vacio": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/coach/plantillas-vacio-240.55fd1d22.webp",
-      "360": "imagenes/coach/plantillas-vacio-360.04bce389.webp"
-    },
-    "color": "#3d2c60"
-  },
-  "ficha-sin-bloques": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/coach/ficha-sin-bloques-240.257774f9.webp",
-      "360": "imagenes/coach/ficha-sin-bloques-360.678e30a4.webp"
-    },
-    "color": "#37295f"
-  },
-  "registro-vacio": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/coach/registro-vacio-240.d22ad4ea.webp",
-      "360": "imagenes/coach/registro-vacio-360.70b96f64.webp"
-    },
-    "color": "#372c5a"
-  },
-  "biblioteca-vacio": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/coach/biblioteca-vacio-240.65787b35.webp",
-      "360": "imagenes/coach/biblioteca-vacio-360.c00a8067.webp"
-    },
-    "color": "#2c1f58"
-  },
-  "actividad-dia-vacio": {
-    "proporcion": [
-      1,
-      1
-    ],
-    "archivos": {
-      "240": "imagenes/coach/actividad-dia-vacio-240.222ea193.webp",
-      "360": "imagenes/coach/actividad-dia-vacio-360.918d1b8a.webp"
-    },
-    "color": "#2c1e5c"
   }
 }

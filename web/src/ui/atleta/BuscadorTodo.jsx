@@ -28,7 +28,7 @@ anadirImagenes(LISTA_TROZOS);
 
 // secciones: [[id, texto, icono]] (todas sus pestañas); irA(id); abrirSesion(id); alCerrar(); leerRecetas(): las del
 // recetario (la pide AtletaApp, que ya tiene ese módulo: importarlo aquí lo sacaría a un archivo más del arranque)
-export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerRecetas, pregunta = null }) {
+export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerRecetas, pregunta = null, manual = null }) {
   const { api, atleta, backend } = useApp();
   // (IA del iPhone, tercera tanda) pregunta: lo que se le dijo a Siri; se pregunta en cuanto se sabe si hay modelo
   const [q, setQ] = useState(pregunta || '');
@@ -101,7 +101,10 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     } catch { setDeIA({ q: pedido, consulta: null, fallo: true }); }
     setPensando(false);
   };
-  const grupos = useMemo(() => buscarTodo(q, { secciones, ...(d.datos || {}) }, { fecha: fmtConDia }), [q, d.datos, secciones]);
+  // (manual de la app) sus fichas, si se ve (manual: a quién, o null); el texto del manual va en su trozo, al buscar
+  const [fichasManual, setFichasManual] = useState([]);
+  useEffect(() => { if (manual) import('../../logica/manual.js').then((m) => setFichasManual(m.fichasParaBuscar(manual))).catch(() => {}); }, [!!manual]);
+  const grupos = useMemo(() => buscarTodo(q, { secciones, manual: fichasManual, ...(d.datos || {}) }, { fecha: fmtConDia }), [q, d.datos, secciones, fichasManual]);
   // Lo dicho por voz, como si lo hubiera escrito y pulsado buscar
   useEffect(() => { if (!dicho) return; if (conGuias) buscarEnGuias(); else if (puedePreguntar) preguntar(); }, [dicho]);
   useEffect(() => { if (pregunta && modelo === 'si' && d.datos) setDicho((n) => n + 1); }, [modelo === 'si' && !!d.datos]);
@@ -111,6 +114,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     alCerrar();
     if (it.tipo === 'sesion') abrirSesion(it.id);
     else if (it.tipo === 'seccion') irA(it.id);
+    else if (it.tipo === 'manual') location.hash = `#manual/${it.id}`;
     else if (it.tipo === 'receta') { pedirBusqueda('recetas', it.titulo); irA('recetas'); }
     else if (it.tipo === 'guia') { pedirBusqueda('aprende', it.titulo); irA('aprende'); }
     else if (it.tipo === 'ajuste') {

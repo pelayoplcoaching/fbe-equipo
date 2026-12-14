@@ -15,6 +15,7 @@ import { perezoso, precargarEnReposo } from '../perezoso.jsx';
 import { HojaCompartir } from '../compartir-perezoso.jsx';
 import { conEntrenamiento, conNutricion } from '../../logica/nivel.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
+import { verManual, rutaManual, conPrevia } from '../../logica/manual-ruta.js';
 import { verProtocolos } from '../../logica/protocolos-ver.js';
 import { apuntarProtocolo } from '../protocolos-ir.js';
 import { diasSemanaValido } from '../../logica/semana-natural.js';
@@ -44,6 +45,8 @@ import { useMarcaPagina } from '../marca-pagina.js';
 // cargan al abrirlos, y por detrás en cuanto la app se queda quieta: no hacen falta para arrancar
 // (tacto 243) el buscador único de «Más»: se pide al tocarlo
 const BuscadorTodo = perezoso(() => import('./BuscadorTodo.jsx'), 'BuscadorTodo', { mientras: null });
+// (manual de la app, 14/12/2026) «Manual de la app»: con #manual, #manual/<capítulo> o #manual/<capítulo>/<ficha>
+const HojaManual = perezoso(() => import('../Manual.jsx'), 'HojaManual', { mientras: null });
 // (nativas) solo en la app: los vídeos grabados con el iPhone bloqueado
 const VideosBloqueada = perezoso(() => import('./VideosBloqueada.jsx'), 'VideosBloqueada', { mientras: null });
 const Equipo = perezoso(() => import('../Comunidad.jsx'), 'Equipo');
@@ -307,6 +310,8 @@ export function AtletaApp() {
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }
+      // (manual) el manual se abre sobre la pantalla en la que se está (lo escucha Pantallas): aquí no se cambia nada
+      if (rutaManual(h)) return;
       // (protocolos, 24) un enlace directo a un protocolo (del chat o de fuera): a su ficha, y la dirección vuelve a «#protocolos»
       if (h.startsWith('protocolo/') && tabsRef.current.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); setTab('protocolos'); ponerRuta('#protocolos'); return; }
       // (114) una publicación del equipo: a Equipo, y la dirección vuelve a «#equipo» (así el siguiente enlace también llega)
@@ -404,6 +409,17 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
   // (tacto 224 y 225) la barra, con el dedo: deslizar por ella cambia de pestaña y mantener una pulsada abre sus atajos
   // (su código llega con la app ya abierta)
   const { aviso, api: apiG, atleta: atletaG, backend: backendG } = useApp();
+  // (manual) la ruta del manual abierto ({ cap, ficha }) o null, que se abre con #manual, #manual/<capítulo> o
+  // #manual/<capítulo>/<ficha> (también al cambiar la dirección: desde Ajustes o el buscador); y si se ve (publicado,
+  // el coach en modo atleta o la demo con ?previa=1)
+  const [manualRuta, setManualRuta] = useState(() => (typeof location !== 'undefined' ? rutaManual(location.hash) : null));
+  useEffect(() => {
+    const al = () => { const rm = rutaManual(location.hash); if (rm) setManualRuta(rm); };
+    window.addEventListener('hashchange', al);
+    return () => window.removeEventListener('hashchange', al);
+  }, []);
+  const conManual = verManual({ coach: !!propio, demo: backendG?.modo === 'demo', previa: conPrevia() });
+  const quienManual = { app: esApp(), propio: esPorSuCuenta(atletaG), entreno: conEntrenamiento(atletaG), comida: conNutricion(atletaG), equipo: TABS.some(([t]) => t === 'equipo') };
   const paraBarra = useRef(null);
   // (tacto 221-223: con ella llega «asomarse», que pide la sesión o el ejercicio que se mantiene pulsado)
   paraBarra.current = { tab, irAPestana, tabs: TABS.map(([t]) => t), mas: reparto.mas, salud, aviso, api: apiG, atleta: atletaG };
@@ -491,7 +507,9 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
                 equipo: nuevasEnMas ? <span class="chip morado num">{nuevasEnMas > 99 ? '99+' : nuevasEnMas} {nuevasEnMas === 1 ? 'nueva' : 'nuevas'}</span> : null,
               }} />
           )}
-          {buscando && <BuscadorTodo key={buscando?.q || "buscar"} pregunta={buscando?.q || null} secciones={TABS} irA={irAPestana} abrirSesion={compartido.abrirSesion} alCerrar={() => setBuscando(false)} leerRecetas={() => recetarioEquipo({ backend: backendG }, atletaId)} />}
+          {buscando && <BuscadorTodo key={buscando?.q || "buscar"} pregunta={buscando?.q || null} secciones={TABS} irA={irAPestana} abrirSesion={compartido.abrirSesion} alCerrar={() => setBuscando(false)} leerRecetas={() => recetarioEquipo({ backend: backendG }, atletaId)}
+            manual={conManual ? quienManual : null} />}
+          {conManual && manualRuta && <HojaManual ruta={manualRuta} q={quienManual} irA={irAPestana} alCerrar={() => { setManualRuta(null); if (/^#manual/.test(location.hash)) history.replaceState(null, '', `#${tab}`); }} />}
         </>
       )}
     </div>

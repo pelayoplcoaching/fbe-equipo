@@ -1,0 +1,864 @@
+{
+  "man-ajustes": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-ajustes-480.a53aa5be.webp",
+      "720": "imagenes/manual/man-ajustes-720.8f8c45da.webp",
+      "1080": "imagenes/manual/man-ajustes-1080.d6e88a9a.webp"
+    },
+    "color": "#39276c"
+  },
+  "man-ajustes-apariencia": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-ajustes-apariencia-240.72f56186.webp",
+      "480": "imagenes/manual/man-ajustes-apariencia-480.b15885f6.webp",
+      "720": "imagenes/manual/man-ajustes-apariencia-720.a9684e69.webp"
+    },
+    "color": "#3b2d67"
+  },
+  "man-ajustes-avisos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-ajustes-avisos-240.866a4a00.webp",
+      "480": "imagenes/manual/man-ajustes-avisos-480.9b676f49.webp",
+      "720": "imagenes/manual/man-ajustes-avisos-720.de7d6f04.webp"
+    },
+    "color": "#3d3161"
+  },
+  "man-ajustes-datos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-ajustes-datos-240.84d40306.webp",
+      "480": "imagenes/manual/man-ajustes-datos-480.d86554c9.webp",
+      "720": "imagenes/manual/man-ajustes-datos-720.cf225382.webp"
+    },
+    "color": "#40306f"
+  },
+  "man-ajustes-perfil": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-ajustes-perfil-240.9efa003b.webp",
+      "480": "imagenes/manual/man-ajustes-perfil-480.8fb65c17.webp",
+      "720": "imagenes/manual/man-ajustes-perfil-720.605ba6b6.webp"
+    },
+    "color": "#382968"
+  },
+  "man-aprende": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-aprende-480.fdb0b3c6.webp",
+      "720": "imagenes/manual/man-aprende-720.a4cb7832.webp",
+      "1080": "imagenes/manual/man-aprende-1080.cfe77e18.webp"
+    },
+    "color": "#3f315d"
+  },
+  "man-aprende-apuntes": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-aprende-apuntes-240.db6f5032.webp",
+      "480": "imagenes/manual/man-aprende-apuntes-480.aadf199b.webp",
+      "720": "imagenes/manual/man-aprende-apuntes-720.9e44ae1c.webp"
+    },
+    "color": "#493c70"
+  },
+  "man-aprende-guias": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-aprende-guias-240.b311af0a.webp",
+      "480": "imagenes/manual/man-aprende-guias-480.c4f69448.webp",
+      "720": "imagenes/manual/man-aprende-guias-720.3a1004d4.webp"
+    },
+    "color": "#4f4271"
+  },
+  "man-aprende-protocolos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-aprende-protocolos-240.9155414d.webp",
+      "480": "imagenes/manual/man-aprende-protocolos-480.a81e7088.webp",
+      "720": "imagenes/manual/man-aprende-protocolos-720.7f8eaa32.webp"
+    },
+    "color": "#453779"
+  },
+  "man-checkin": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-checkin-480.6b36d647.webp",
+      "720": "imagenes/manual/man-checkin-720.66e79ffc.webp",
+      "1080": "imagenes/manual/man-checkin-1080.5e40bcc1.webp"
+    },
+    "color": "#4e3f71"
+  },
+  "man-checkin-cuando": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-checkin-cuando-240.f3a62eec.webp",
+      "480": "imagenes/manual/man-checkin-cuando-480.3d45db03.webp",
+      "720": "imagenes/manual/man-checkin-cuando-720.a1aca129.webp"
+    },
+    "color": "#453769"
+  },
+  "man-checkin-fotos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-checkin-fotos-240.6d12e812.webp",
+      "480": "imagenes/manual/man-checkin-fotos-480.6ba4294e.webp",
+      "720": "imagenes/manual/man-checkin-fotos-720.15bf3256.webp"
+    },
+    "color": "#44356e"
+  },
+  "man-checkin-responder": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-checkin-responder-240.40dfc09f.webp",
+      "480": "imagenes/manual/man-checkin-responder-480.3f935f80.webp",
+      "720": "imagenes/manual/man-checkin-responder-720.43bffa8e.webp"
+    },
+    "color": "#372b63"
+  },
+  "man-comida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-comida-480.abc78697.webp",
+      "720": "imagenes/manual/man-comida-720.c4ad3309.webp",
+      "1080": "imagenes/manual/man-comida-1080.5c85ad66.webp"
+    },
+    "color": "#4d3b7c"
+  },
+  "man-comida-apuntar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-comida-apuntar-240.107a6b33.webp",
+      "480": "imagenes/manual/man-comida-apuntar-480.55adfe89.webp",
+      "720": "imagenes/manual/man-comida-apuntar-720.1d5eb65c.webp"
+    },
+    "color": "#392b60"
+  },
+  "man-comida-compra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-comida-compra-240.d17b7ced.webp",
+      "480": "imagenes/manual/man-comida-compra-480.576ec3cb.webp",
+      "720": "imagenes/manual/man-comida-compra-720.3224fe5f.webp"
+    },
+    "color": "#51427a"
+  },
+  "man-comida-escaner": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-comida-escaner-240.b4e7b9a5.webp",
+      "480": "imagenes/manual/man-comida-escaner-480.1f592b33.webp",
+      "720": "imagenes/manual/man-comida-escaner-720.f80ea824.webp"
+    },
+    "color": "#3a2d66"
+  },
+  "man-comida-menu": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-comida-menu-240.59f8b39d.webp",
+      "480": "imagenes/manual/man-comida-menu-480.f2974eaf.webp",
+      "720": "imagenes/manual/man-comida-menu-720.5c024156.webp"
+    },
+    "color": "#483776"
+  },
+  "man-comida-recetario": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-comida-recetario-240.97a9d09f.webp",
+      "480": "imagenes/manual/man-comida-recetario-480.3a5e19a3.webp",
+      "720": "imagenes/manual/man-comida-recetario-720.c518dd41.webp"
+    },
+    "color": "#4e3a7f"
+  },
+  "man-empezar": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-empezar-480.c848e4a8.webp",
+      "720": "imagenes/manual/man-empezar-720.5a1ed963.webp",
+      "1080": "imagenes/manual/man-empezar-1080.a2a5ba1f.webp"
+    },
+    "color": "#463374"
+  },
+  "man-empezar-barra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-empezar-barra-240.1a8c1150.webp",
+      "480": "imagenes/manual/man-empezar-barra-480.8c1fe695.webp",
+      "720": "imagenes/manual/man-empezar-barra-720.0c3f2f7e.webp"
+    },
+    "color": "#312457"
+  },
+  "man-empezar-buscar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-empezar-buscar-240.4df900ac.webp",
+      "480": "imagenes/manual/man-empezar-buscar-480.ca7eae79.webp",
+      "720": "imagenes/manual/man-empezar-buscar-720.908c8c03.webp"
+    },
+    "color": "#3f3267"
+  },
+  "man-empezar-entrar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-empezar-entrar-240.009ccd24.webp",
+      "480": "imagenes/manual/man-empezar-entrar-480.82d947cf.webp",
+      "720": "imagenes/manual/man-empezar-entrar-720.766261bd.webp"
+    },
+    "color": "#3e3365"
+  },
+  "man-empezar-instalar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-empezar-instalar-240.5f9ad956.webp",
+      "480": "imagenes/manual/man-empezar-instalar-480.0cbef41e.webp",
+      "720": "imagenes/manual/man-empezar-instalar-720.b368e53f.webp"
+    },
+    "color": "#362760"
+  },
+  "man-equipo": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-equipo-480.44c6a664.webp",
+      "720": "imagenes/manual/man-equipo-720.4e71e057.webp",
+      "1080": "imagenes/manual/man-equipo-1080.286044ff.webp"
+    },
+    "color": "#423363"
+  },
+  "man-equipo-muro": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-equipo-muro-240.42ba3b09.webp",
+      "480": "imagenes/manual/man-equipo-muro-480.a8ed6ef1.webp",
+      "720": "imagenes/manual/man-equipo-muro-720.9ba806d2.webp"
+    },
+    "color": "#483a71"
+  },
+  "man-equipo-ranking": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-equipo-ranking-240.8aa14ae1.webp",
+      "480": "imagenes/manual/man-equipo-ranking-480.5d1945ad.webp",
+      "720": "imagenes/manual/man-equipo-ranking-720.4c897b72.webp"
+    },
+    "color": "#382969"
+  },
+  "man-equipo-retos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-equipo-retos-240.2338c2f7.webp",
+      "480": "imagenes/manual/man-equipo-retos-480.a18a6bb2.webp",
+      "720": "imagenes/manual/man-equipo-retos-720.e9ec7402.webp"
+    },
+    "color": "#382a60"
+  },
+  "man-hoy": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-hoy-480.97deda9a.webp",
+      "720": "imagenes/manual/man-hoy-720.c4206c77.webp",
+      "1080": "imagenes/manual/man-hoy-1080.fea12e33.webp"
+    },
+    "color": "#4e3b75"
+  },
+  "man-hoy-dia": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-hoy-dia-240.34f42648.webp",
+      "480": "imagenes/manual/man-hoy-dia-480.16bb745a.webp",
+      "720": "imagenes/manual/man-hoy-dia-720.bcb58836.webp"
+    },
+    "color": "#433869"
+  },
+  "man-hoy-llegas": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-hoy-llegas-240.4c5901fc.webp",
+      "480": "imagenes/manual/man-hoy-llegas-480.000441af.webp",
+      "720": "imagenes/manual/man-hoy-llegas-720.158db4d9.webp"
+    },
+    "color": "#34275d"
+  },
+  "man-hoy-marcar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-hoy-marcar-240.90899d69.webp",
+      "480": "imagenes/manual/man-hoy-marcar-480.aab21984.webp",
+      "720": "imagenes/manual/man-hoy-marcar-720.082d0080.webp"
+    },
+    "color": "#3b2b6a"
+  },
+  "man-hoy-sesion": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-hoy-sesion-240.d644f466.webp",
+      "480": "imagenes/manual/man-hoy-sesion-480.8e6ba43e.webp",
+      "720": "imagenes/manual/man-hoy-sesion-720.41ed2a6a.webp"
+    },
+    "color": "#43346b"
+  },
+  "man-iphone": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-iphone-480.c8c48478.webp",
+      "720": "imagenes/manual/man-iphone-720.b946ff0f.webp",
+      "1080": "imagenes/manual/man-iphone-1080.1c217b91.webp"
+    },
+    "color": "#372d5e"
+  },
+  "man-mensajes": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-mensajes-480.c1b8bc88.webp",
+      "720": "imagenes/manual/man-mensajes-720.b6e49661.webp",
+      "1080": "imagenes/manual/man-mensajes-1080.48d2d93c.webp"
+    },
+    "color": "#413169"
+  },
+  "man-mensajes-adjuntar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-mensajes-adjuntar-240.eda19d73.webp",
+      "480": "imagenes/manual/man-mensajes-adjuntar-480.4314cef8.webp",
+      "720": "imagenes/manual/man-mensajes-adjuntar-720.086fb18d.webp"
+    },
+    "color": "#45376f"
+  },
+  "man-mensajes-escribir": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-mensajes-escribir-240.4108f8df.webp",
+      "480": "imagenes/manual/man-mensajes-escribir-480.614fc746.webp",
+      "720": "imagenes/manual/man-mensajes-escribir-720.316360b5.webp"
+    },
+    "color": "#4a3f6d"
+  },
+  "man-mensajes-voz": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-mensajes-voz-240.e952078a.webp",
+      "480": "imagenes/manual/man-mensajes-voz-480.909d1700.webp",
+      "720": "imagenes/manual/man-mensajes-voz-720.5173ce97.webp"
+    },
+    "color": "#33265b"
+  },
+  "man-portada": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-portada-480.dbccf662.webp",
+      "720": "imagenes/manual/man-portada-720.ff79bd39.webp",
+      "1080": "imagenes/manual/man-portada-1080.4734245c.webp"
+    },
+    "color": "#473862"
+  },
+  "man-progreso": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-progreso-480.22be7b15.webp",
+      "720": "imagenes/manual/man-progreso-720.92b08ed0.webp",
+      "1080": "imagenes/manual/man-progreso-1080.742a8531.webp"
+    },
+    "color": "#3e2c69"
+  },
+  "man-progreso-fotos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-progreso-fotos-240.83aa976e.webp",
+      "480": "imagenes/manual/man-progreso-fotos-480.13250be1.webp",
+      "720": "imagenes/manual/man-progreso-fotos-720.ba851ba0.webp"
+    },
+    "color": "#3c2e6b"
+  },
+  "man-progreso-peso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-progreso-peso-240.9c162869.webp",
+      "480": "imagenes/manual/man-progreso-peso-480.a8a8a5dd.webp",
+      "720": "imagenes/manual/man-progreso-peso-720.76c35fa1.webp"
+    },
+    "color": "#42346a"
+  },
+  "man-progreso-records": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-progreso-records-240.c43f3efc.webp",
+      "480": "imagenes/manual/man-progreso-records-480.64806330.webp",
+      "720": "imagenes/manual/man-progreso-records-720.bd8f1286.webp"
+    },
+    "color": "#372b5e"
+  },
+  "man-progreso-salud": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-progreso-salud-240.bb5587e1.webp",
+      "480": "imagenes/manual/man-progreso-salud-480.028085e6.webp",
+      "720": "imagenes/manual/man-progreso-salud-720.1fb988e6.webp"
+    },
+    "color": "#33255d"
+  },
+  "man-semana": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-semana-480.cb6fbba5.webp",
+      "720": "imagenes/manual/man-semana-720.b1ff86f7.webp",
+      "1080": "imagenes/manual/man-semana-1080.aace3774.webp"
+    },
+    "color": "#46326d"
+  },
+  "man-semana-bloque": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-semana-bloque-240.4d314642.webp",
+      "480": "imagenes/manual/man-semana-bloque-480.3c418b45.webp",
+      "720": "imagenes/manual/man-semana-bloque-720.be9d19d4.webp"
+    },
+    "color": "#3b2e65"
+  },
+  "man-semana-mover": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-semana-mover-240.d1804f51.webp",
+      "480": "imagenes/manual/man-semana-mover-480.7f2e7c4e.webp",
+      "720": "imagenes/manual/man-semana-mover-720.4976a39f.webp"
+    },
+    "color": "#352561"
+  },
+  "man-semana-ver": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-semana-ver-240.e5410091.webp",
+      "480": "imagenes/manual/man-semana-ver-480.fd634483.webp",
+      "720": "imagenes/manual/man-semana-ver-720.bb02afa7.webp"
+    },
+    "color": "#2f2157"
+  },
+  "man-sesion": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-sesion-480.496951d8.webp",
+      "720": "imagenes/manual/man-sesion-720.6fa5a9f7.webp",
+      "1080": "imagenes/manual/man-sesion-1080.80f1dcc6.webp"
+    },
+    "color": "#372a5c"
+  },
+  "man-sesion-apuntar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-sesion-apuntar-240.67044694.webp",
+      "480": "imagenes/manual/man-sesion-apuntar-480.c6aee6eb.webp",
+      "720": "imagenes/manual/man-sesion-apuntar-720.ec0e3f1f.webp"
+    },
+    "color": "#4a3c71"
+  },
+  "man-sesion-cambiar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-sesion-cambiar-240.fd9c2d2f.webp",
+      "480": "imagenes/manual/man-sesion-cambiar-480.e3162394.webp",
+      "720": "imagenes/manual/man-sesion-cambiar-720.96bae4a7.webp"
+    },
+    "color": "#3f316b"
+  },
+  "man-sesion-descanso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-sesion-descanso-240.92cbad65.webp",
+      "480": "imagenes/manual/man-sesion-descanso-480.af99abb5.webp",
+      "720": "imagenes/manual/man-sesion-descanso-720.acc8e996.webp"
+    },
+    "color": "#3a2d5e"
+  },
+  "man-sesion-empezar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-sesion-empezar-240.6789fe02.webp",
+      "480": "imagenes/manual/man-sesion-empezar-480.596f4469.webp",
+      "720": "imagenes/manual/man-sesion-empezar-720.e72fbbd3.webp"
+    },
+    "color": "#3a2b59"
+  },
+  "man-sesion-esfuerzo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-sesion-esfuerzo-240.8e4a72bb.webp",
+      "480": "imagenes/manual/man-sesion-esfuerzo-480.d526ae6a.webp",
+      "720": "imagenes/manual/man-sesion-esfuerzo-720.5cc03f85.webp"
+    },
+    "color": "#37285e"
+  },
+  "man-sesion-terminar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-sesion-terminar-240.21ee9ba4.webp",
+      "480": "imagenes/manual/man-sesion-terminar-480.b862ba5c.webp",
+      "720": "imagenes/manual/man-sesion-terminar-720.473bc347.webp"
+    },
+    "color": "#3f2e63"
+  },
+  "man-tecnica": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "480": "imagenes/manual/man-tecnica-480.b7396ce9.webp",
+      "720": "imagenes/manual/man-tecnica-720.1062acb3.webp",
+      "1080": "imagenes/manual/man-tecnica-1080.f90a31c8.webp"
+    },
+    "color": "#3a2b6c"
+  },
+  "man-tecnica-correccion": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-tecnica-correccion-240.c007342a.webp",
+      "480": "imagenes/manual/man-tecnica-correccion-480.937318fc.webp",
+      "720": "imagenes/manual/man-tecnica-correccion-720.1a5b28be.webp"
+    },
+    "color": "#362761"
+  },
+  "man-tecnica-enviar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-tecnica-enviar-240.c437f4f8.webp",
+      "480": "imagenes/manual/man-tecnica-enviar-480.2fd735ef.webp",
+      "720": "imagenes/manual/man-tecnica-enviar-720.bb3a251f.webp"
+    },
+    "color": "#352958"
+  },
+  "man-tecnica-grabar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/manual/man-tecnica-grabar-240.184cee5f.webp",
+      "480": "imagenes/manual/man-tecnica-grabar-480.a880a415.webp",
+      "720": "imagenes/manual/man-tecnica-grabar-720.e5d87abc.webp"
+    },
+    "color": "#32225f"
+  },
+  "manual-cap-ajustes-perfil": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-ajustes-perfil-300.b99317bf.webp",
+      "600": "imagenes/manual/manual-cap-ajustes-perfil-600.4a3cb342.webp"
+    },
+    "color": "#30303f"
+  },
+  "manual-cap-aprende-guias": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-aprende-guias-300.b959754d.webp",
+      "600": "imagenes/manual/manual-cap-aprende-guias-600.eebbb947.webp"
+    },
+    "color": "#2f2b3a"
+  },
+  "manual-cap-checkin-responder": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-checkin-responder-300.78f2f493.webp",
+      "600": "imagenes/manual/manual-cap-checkin-responder-600.b5628531.webp"
+    },
+    "color": "#373448"
+  },
+  "manual-cap-comida-menu": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-comida-menu-300.ae912468.webp",
+      "600": "imagenes/manual/manual-cap-comida-menu-600.7fbe29b0.webp"
+    },
+    "color": "#2e2d3a"
+  },
+  "manual-cap-empezar-barra": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-empezar-barra-300.07db43f7.webp",
+      "600": "imagenes/manual/manual-cap-empezar-barra-600.565376d8.webp"
+    },
+    "color": "#343243"
+  },
+  "manual-cap-empezar-buscar": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-empezar-buscar-300.7d80e380.webp",
+      "600": "imagenes/manual/manual-cap-empezar-buscar-600.62d32f22.webp"
+    },
+    "color": "#323040"
+  },
+  "manual-cap-equipo-muro": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-equipo-muro-300.9446baa1.webp",
+      "600": "imagenes/manual/manual-cap-equipo-muro-600.3c79047b.webp"
+    },
+    "color": "#343144"
+  },
+  "manual-cap-hoy-dia": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-hoy-dia-300.e159017b.webp",
+      "600": "imagenes/manual/manual-cap-hoy-dia-600.97269aae.webp"
+    },
+    "color": "#2f2e3c"
+  },
+  "manual-cap-hoy-sesion": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-hoy-sesion-300.2cdf2d82.webp",
+      "600": "imagenes/manual/manual-cap-hoy-sesion-600.0e3af7d2.webp"
+    },
+    "color": "#464261"
+  },
+  "manual-cap-mensajes-escribir": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-mensajes-escribir-300.0559990f.webp",
+      "600": "imagenes/manual/manual-cap-mensajes-escribir-600.ed422dd8.webp"
+    },
+    "color": "#52505d"
+  },
+  "manual-cap-progreso-records": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-progreso-records-300.f1616ade.webp",
+      "600": "imagenes/manual/manual-cap-progreso-records-600.88a3233a.webp"
+    },
+    "color": "#302e3d"
+  },
+  "manual-cap-semana-ver": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-semana-ver-300.15f1d543.webp",
+      "600": "imagenes/manual/manual-cap-semana-ver-600.78495ba2.webp"
+    },
+    "color": "#312f41"
+  },
+  "manual-cap-sesion-apuntar": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-sesion-apuntar-300.91a3141f.webp",
+      "600": "imagenes/manual/manual-cap-sesion-apuntar-600.0605f7cf.webp"
+    },
+    "color": "#312f3f"
+  },
+  "manual-cap-sesion-empezar": {
+    "proporcion": [
+      195,
+      422
+    ],
+    "archivos": {
+      "300": "imagenes/manual/manual-cap-sesion-empezar-300.e3197a01.webp",
+      "600": "imagenes/manual/manual-cap-sesion-empezar-600.d35d7fd4.webp"
+    },
+    "color": "#3c3753"
+  }
+}
