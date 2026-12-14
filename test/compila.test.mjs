@@ -159,8 +159,10 @@ import { readFileSync } from 'node:fs';
 // sus trozos (la elección de ejercicio compartida por «Compartir» y los vídeos de la pantalla bloqueada, la columna del
 // VO2max y del ciclo en la tabla de Salud, y las dos llamadas nuevas de la base); la cámara, el plan del reloj, la hoja de
 // Ajustes y lo de Salud van en sus trozos. Medido: 1853259 y 637458 bytes
+// (la misma noche, lo que Pelayo dejó a mi criterio: la pregunta del ánimo y su escala, el ánimo al guardar el check-in
+// sin la 131, y el día del ciclo en «Tu día» de Hoy; lo de Salud, en su trozo. Medido: 1854030 y 637680 bytes)
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 623 },
+  js: { crudo: 1811, gz: 623 },
   css: { crudo: 966, gz: 171 },
 };
 

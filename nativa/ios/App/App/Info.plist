@@ -50,7 +50,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo, los entrenos de cardio de otras apps cuando tocas «Traer de Salud», tu VO2max si activas «Tu forma cardio», los días de regla si activas «Tu ciclo» y, si lo pides en «Tu medicación y el ejercicio», los medicamentos que elijas, para reconocerlos con los nombres de Pauta Activa.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento (con su pulso y su esfuerzo si activas «Tus sesiones en los anillos»), tu peso, los minutos de atención plena de tus protocolos de respiración y meditación y, si lo activas, las calorías y la proteína que apuntas cada día.</string>
+	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento (con su pulso y su esfuerzo si activas «Tus sesiones en los anillos»), tu peso, los minutos de atención plena de tus protocolos de respiración y meditación y, si lo activas, las calorías y la proteína que apuntas cada día y el ánimo de tu check-in.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>

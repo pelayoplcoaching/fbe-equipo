@@ -1,6 +1,7 @@
 // (Nativas, 14/12/2026) Ajustes → «Tu iPhone y tu reloj»: lo que la app hace con el iPhone y el Apple Watch (sin IA), con
 // lo que se activa aquí (de esta cuenta, en este iPhone): bloquear con Face ID, tus sesiones en los anillos, la sesión de
-// hoy en la pantalla bloqueada, tus calorías y tu proteína en Salud, tu forma cardio y tu ciclo. Solo en la app.
+// hoy en la pantalla bloqueada, tus calorías y tu proteína en Salud, tu ánimo en Salud, tu forma cardio y tu ciclo. Solo en
+// la app.
 import { useEffect, useState } from 'preact/hooks';
 import { Hoja, Segmentos, useApp } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
@@ -107,6 +108,9 @@ export function HojaNativas({ coach = false, alCerrar }) {
                 falta="Necesita iOS 17.2 y las notificaciones activadas en este iPhone.">
                 <Interruptor id="nat-vivo" texto="Ponerla en la pantalla bloqueada" valor={vivo} alCambiar={ponerVivo} />
               </Fila>
+              {/* (Pelayo, 14/12/2026: «según tu criterio») el widget Hoy, al momento con el aviso de la sesión o del plan */}
+              <Fila ilu="nat-widgets-instante" titulo="Tu widget Hoy, al momento"
+                texto="Con el aviso de tu sesión de hoy o de tu plan nuevo, el widget Hoy enseña la sesión que toca, sin abrir la app." />
             </ul>
           </>
         )}
@@ -129,6 +133,11 @@ export function HojaNativas({ coach = false, alCerrar }) {
             <ul class="lista pila-xs">
               <Fila ilu="nat-escribir-salud" titulo="Tus calorías y tu proteína, en Salud" texto="Lo que apuntas cada día de comida va también a Salud.">
                 <Interruptor id="nat-comida" texto="Apuntarlas en Salud" valor={!!ex.comida} alCambiar={(v) => ponerExtra('comida', v)} />
+              </Fila>
+              {/* (Pelayo, 14/12/2026: «según tu criterio») el ánimo del check-in, como estado de ánimo de Salud (iOS 18) */}
+              <Fila ilu="beneficio-animo" titulo="Tu ánimo, en Salud" texto="El ánimo que marcas en el check-in va también a Salud, como estado de ánimo."
+                falta={cam && !cam.bloqueada ? 'Necesita iOS 18.' : null}>
+                <Interruptor id="nat-animo" texto="Apuntarlo en Salud" valor={!!ex.animo} desactivado={!!(cam && !cam.bloqueada)} alCambiar={(v) => ponerExtra('animo', v)} />
               </Fila>
               <Fila ilu="salud-vo2" titulo="Tu forma cardio"
                 texto={`El VO2max que calcula tu Apple Watch va con lo demás de Salud${conCoach ? ' y lo ve tu coach' : ''}.`}

@@ -33,7 +33,8 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "esfuerzoEntreno", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leerVO2max", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leerCiclo", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "escribirComida", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "escribirComida", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "escribirAnimo", returnType: CAPPluginReturnPromise)
     ]
 
     private let almacen = HKHealthStore()
@@ -323,6 +324,32 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
                     self.almacen.save(nuevas) { ok, _ in call.resolve(["ok": ok]) }
                 }
             }
+        }
+    }
+
+    /// escribirAnimo({ valor: 1-5, antes?: ms }): el ánimo del check-in, en Salud como «Estado de ánimo» del día (iOS 18).
+    /// valor 1-5 → valencia -1, -0,5, 0, 0,5 y 1, sin etiquetas (la app no pregunta cuáles). Con «antes» (cuándo se apuntó
+    /// el de ese check-in), se quita primero el que puso la app entonces (solo lo suyo), para no tener dos. { ok, t }
+    @objc func escribirAnimo(_ call: CAPPluginCall) {
+        guard #available(iOS 18.0, *) else { call.resolve(["ok": false, "motivo": "version"]); return }
+        guard HKHealthStore.isHealthDataAvailable(), let valor = call.getInt("valor"), (1...5).contains(valor) else {
+            call.resolve(["ok": false]); return
+        }
+        let tipo = HKSampleType.stateOfMindType()
+        let antes = call.getDouble("antes").map { Date(timeIntervalSince1970: $0 / 1000) }
+        almacen.requestAuthorization(toShare: [tipo], read: []) { [weak self] _, _ in
+            guard let self else { return }
+            let ahora = Date()
+            let guardar = {
+                let muestra = HKStateOfMind(date: ahora, kind: .dailyMood, valence: Double(valor - 3) / 2.0, labels: [], associations: [])
+                self.almacen.save(muestra) { ok, _ in call.resolve(["ok": ok, "t": (ahora.timeIntervalSince1970 * 1000).rounded()]) }
+            }
+            guard let antes else { guardar(); return }
+            let filtro = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                HKQuery.predicateForSamples(withStart: antes.addingTimeInterval(-300), end: antes.addingTimeInterval(300), options: []),
+                HKQuery.predicateForObjects(from: HKSource.default()),
+            ])
+            self.almacen.deleteObjects(of: tipo, predicate: filtro) { _, _, _ in guardar() }
         }
     }
 

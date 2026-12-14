@@ -76,10 +76,19 @@ export function cuerpoApns(n) {
   const cat = categoriaApns(n);
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
+  const wh = hoyWidget(n);
   // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos; y los
-  // del widget del coach, por la que lo pone al día)
-  if (cat === 'fbe-mensaje' || w) aps['mutable-content'] = 1;
-  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}) };
+  // del widget del coach y el Hoy del atleta, por la que los pone al día)
+  if (cat === 'fbe-mensaje' || w || wh) aps['mutable-content'] = 1;
+  return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}), ...(wh ? { wh } : {}) };
+}
+// (Pelayo, 14/12/2026: «según tu criterio») El widget Hoy del atleta, al momento: con el aviso de la sesión de hoy o del
+// plan, las sesiones que le quedan hoy según la base (notificaciones_por_enviar, 131). { f: 'AAAA-MM-DD', s: [nombres] } o null
+export function hoyWidget(n) {
+  const h = n?.hoy;
+  if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.f || '')) || !Array.isArray(h.s)) return null;
+  const s = h.s.map((x) => String(x ?? '').trim().slice(0, 60)).filter(Boolean).slice(0, 6);
+  return s.length ? { f: String(h.f), s } : null;
 }
 
 // (nativas 7, 14/12/2026) «La sesión de hoy en la pantalla bloqueada»: el recordatorio de la sesión de hoy pone, sin abrir la

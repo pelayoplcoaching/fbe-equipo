@@ -22,6 +22,9 @@ final class NotificationService: UNNotificationServiceExtension {
         let url = c.userInfo["url"] as? String ?? ""
         // (nativas 8) los widgets del coach, al momento: una sesión, un check-in o un vídeo más por revisar
         if let w = c.userInfo["w"] as? String, AlmacenWidgets.sumarPorRevisar(w) { WidgetCenter.shared.reloadAllTimelines() }
+        // (14/12/2026) y el Hoy del atleta: las sesiones que le quedan hoy, según el servidor
+        if let wh = c.userInfo["wh"] as? [String: Any], let f = wh["f"] as? String, let s = wh["s"] as? [String],
+           AlmacenWidgets.ponerHoyServidor(fecha: f, nombres: s) { WidgetCenter.shared.reloadAllTimelines() }
         guard tipo == "respuesta" || tipo == "mensaje" else { contentHandler(c); return }
         let r = QuienEscribe.de(tipo: tipo, titulo: c.title, url: url)
         if Bundle.main.object(forInfoDictionaryKey: "FBEComunicacion") as? Bool == true, let nuevo = Self.comoMensaje(c, r) {

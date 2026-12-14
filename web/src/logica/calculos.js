@@ -808,6 +808,8 @@ export const ESCALAS = {
   energia: ['Exhausto, necesito descansar', 'Cansancio que afecta al rendimiento', 'Cansancio moderado, puedo seguir', 'Algo de cansancio leve', 'Descansado y con energía'],
   recuperacion: ['Agotado, fatiga considerable', 'Bastante fatigado, rindo menos', 'Algo de fatiga, puedo seguir', 'Ligera fatiga, bien en general', 'Al 100 %, sin fatiga ni dolor'],
   motivacion: ['Sin motivación', 'Poca motivación', 'Neutral', 'Motivado', 'Muy motivado'],
+  // (nativas, 14/12/2026) el ánimo de la semana: con la app de iPhone, puede ir a Salud como estado de ánimo
+  animo: ['Ánimo muy bajo', 'Ánimo bajo', 'Ánimo normal', 'Buen ánimo', 'Muy buen ánimo'],
   adherencia: ['<25 %', '25–50 %', '50–75 %', '>75 %', '100 %'],
   saciedad: ['Me quedo con mucha hambre', 'Me quedo con algo de hambre', 'Acabo bien', 'Acabo muy lleno'],
   satisfaccion: ['No disfruto ninguna comida', 'Disfruto menos de la mitad', 'Disfruto la mitad', 'Disfruto más de la mitad', 'Disfruto casi todas'],

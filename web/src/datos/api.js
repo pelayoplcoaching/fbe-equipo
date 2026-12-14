@@ -2906,14 +2906,23 @@ export function crearApi(backend, opciones = {}) {
     // (v0.256, 109) escala10: quien va por su cuenta apunta sus molestias de 0 a 10, con las zonas del cuestionario de
     // lesiones; se guarda el valor y, con él, la intensidad de siempre (0, 1-2 leve, 3-5 moderada, 6-10 grave)
     async guardarCheckin(atletaId, lunes, datos, molestias = {}, pesoKg = null, { escala10 = false } = {}) {
-      const campos = ['horas_sueno', 'energia', 'recuperacion', 'motivacion', 'fc_reposo', 'hrv', 'adherencia_desayuno',
+      const campos = ['horas_sueno', 'energia', 'recuperacion', 'motivacion', 'animo', 'fc_reposo', 'hrv', 'adherencia_desayuno',
         'adherencia_comida', 'adherencia_merienda', 'adherencia_cena', 'calorias_media', 'pasos_media', 'saciedad',
         'satisfaccion_dieta', 'notas'];
       const fila = { atleta_id: atletaId, semana_inicio: lunes };
       for (const c of campos) fila[c] = datos[c] === '' || datos[c] === undefined ? null : datos[c];
+      // (131, nativas) sin ánimo, la fila no lo nombra; y si la base aún no tiene la columna, se guarda lo demás
+      if (fila.animo == null) delete fila.animo;
       // Las respuestas a las preguntas del coach ({ id de la pregunta: valor }); si no vienen, no se tocan
       if ('respuestas' in datos) fila.respuestas = datos.respuestas && Object.keys(datos.respuestas).length ? datos.respuestas : null;
-      const [guardado] = await b.upsert('checkins', [fila], 'atleta_id,semana_inicio');
+      let guardado;
+      try {
+        [guardado] = await b.upsert('checkins', [fila], 'atleta_id,semana_inicio');
+      } catch (e) {
+        if (!('animo' in fila) || !/\banimo\b/.test(`${e?.message || ''} ${e?.details || ''}`)) throw e;
+        const { animo: _sin, ...resto } = fila;
+        [guardado] = await b.upsert('checkins', [resto], 'atleta_id,semana_inicio');
+      }
       const conDolor = Object.entries(molestias).filter(([, v]) => Number(v) > 0);
       if (conDolor.length) {
         const i10 = (v) => (v <= 2 ? 1 : v <= 5 ? 2 : 3);

@@ -394,6 +394,8 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
   const preguntas = useCarga(() => api.preguntasCheckin(atleta.id, { archivadas: true }).catch(() => []), [atleta.id]);
   const [abierto, setAbierto] = useState(null);
   const lista = checkins.datos || ficha.checkins;
+  // (nativas, 14/12/2026) la columna del ánimo, solo si alguna semana lo tiene (la pregunta es nueva)
+  const conAnimo = (lista || []).some((c) => c.animo != null);
   // (v0.205) desde Actividad: ese check-in, abierto
   useEffect(() => {
     if (!checkinInicial) return;
@@ -442,7 +444,7 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
         {!lista.length ? <div class="panel"><Vacio ilustracion="checkins" imagen="coach-checkins" titulo="Sin check-ins todavía">Cuando envíe el primero, lo verás aquí con su peso, sus respuestas y sus fotos de esas fechas.</Vacio></div> : (
           <div class="panel"><div class="tabla-env" tabIndex={0} role="region" aria-label="Sus check-ins, semana a semana">
             <table class="tabla-simple tabla-clic tabla-checkins">
-              <thead><tr><th>Semana</th><th>Sueño</th><th>Energía</th><th>Recup.</th><th>Motivación</th><th>Adherencia</th><th>Pasos</th><th>Molestias</th><th><span class="sr">Estado</span></th></tr></thead>
+              <thead><tr><th>Semana</th><th>Sueño</th><th>Energía</th><th>Recup.</th><th>Motivación</th>{conAnimo && <th>Ánimo</th>}<th>Adherencia</th><th>Pasos</th><th>Molestias</th><th><span class="sr">Estado</span></th></tr></thead>
               <tbody>
                 {lista.map((c) => {
                   const m = media(c);
@@ -456,6 +458,7 @@ function Seguimiento({ atleta, ficha, alCambiar, recargarFicha, checkinInicial =
                       <td class={nv('energia', c.energia)} data-etq="Energía">{c.energia ?? '—'}</td>
                       <td class={nv('recuperacion', c.recuperacion)} data-etq="Recup.">{c.recuperacion ?? '—'}</td>
                       <td class={nv('motivacion', c.motivacion)} data-etq="Motivación">{c.motivacion ? ESCALAS.motivacion[c.motivacion - 1] : '—'}</td>
+                      {conAnimo && <td class={nv('animo', c.animo)} data-etq="Ánimo">{c.animo ? ESCALAS.animo[c.animo - 1] : '—'}</td>}
                       <td class={nv('adherencia', adherenciaMedia(c))} data-etq="Adherencia">{m ? ESCALAS.adherencia[Math.round(m) - 1] : '—'}</td>
                       <td class={nv('pasos', c.pasos_media)} data-etq="Pasos">{c.pasos_media ? num(c.pasos_media, 0) : '—'}</td>
                       <td class={nv('molestias', mol.length ? Math.max(...mol.map((x) => x.intensidad)) : null)} data-etq="Molestias">{mol.length ? mol.map((x) => `${NOMBRE_ZONA[x.zona] || x.zona} ${x.valor != null ? `${x.valor}/10` : x.intensidad}`).join(', ') : '—'}</td>

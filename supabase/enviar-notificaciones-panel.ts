@@ -180,8 +180,15 @@ function cuerpoApns(n) {
   const cat = categoriaApns(n);
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
-  if (cat === "fbe-mensaje" || w) aps["mutable-content"] = 1;
-  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {} };
+  const wh = hoyWidget(n);
+  if (cat === "fbe-mensaje" || w || wh) aps["mutable-content"] = 1;
+  return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {}, ...wh ? { wh } : {} };
+}
+function hoyWidget(n) {
+  const h = n?.hoy;
+  if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.f || "")) || !Array.isArray(h.s)) return null;
+  const s = h.s.map((x) => String(x ?? "").trim().slice(0, 60)).filter(Boolean).slice(0, 6);
+  return s.length ? { f: String(h.f), s } : null;
 }
 var DESDE_2001 = 978307200;
 function cuerpoVivo(n, ahora = Date.now()) {

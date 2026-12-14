@@ -32,7 +32,8 @@ import { leerEnCurso } from '../en-curso.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { sinMovimiento } from '../transiciones.js';
 import { LOBO } from '../marca-lobo.js';
-import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe } from '../../logica/fechas.js';
+import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe, fechaMadrid } from '../../logica/fechas.js';
+import { cicloDeHoy } from '../../logica/ciclo-hoy.js';
 import { queToca, diaPrevistoValido, cuandoDia } from '../../logica/plan.js';
 import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE_HOY } from '../../logica/saltada.js';
 import { PlanSemana } from './Plan.jsx';
@@ -421,10 +422,12 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
   // (belleza 557 ◆, v0.300) lo siguiente que toca, para la cápsula de encima de la barra: la primera fila pendiente, salvo
   // que hoy haya sesión por empezar (entonces la cápsula es la de la sesión)
   const sigueDia = items.some((x) => x.id === 'sesion' && x.estado === 'toca') ? null : items.find((x) => x.estado === 'toca') || null;
+  // (nativas, 14/12/2026) con «Tu ciclo» activado en la app de iPhone, el día de hoy (sin fase ni consejos)
+  const ciclo = dentroDeLaApp() ? (() => { try { return cicloDeHoy(JSON.parse(localStorage.getItem('fbe-salud-extra') || 'null'), atleta.id, fechaMadrid()); } catch { return null; } })() : null;
   return (
     <section class="panel tu-dia" aria-label="Tu día">
       <div class="panel-pad separa">
-        <strong>Tu día</strong>
+        {ciclo ? <span class="pila-xs"><strong>Tu día</strong><span class="mini terciario ciclo-hoy">{`Día ${ciclo} de tu ciclo`}</span></span> : <strong>Tu día</strong>}
         {r && <span class="tu-dia-cuenta"><AnilloDia hechas={r.hechas} total={r.total} />{!r.todo && <span class="peq num secundario">{`${r.hechas} de ${r.total}`}</span>}</span>}
       </div>
       {r?.todo && (

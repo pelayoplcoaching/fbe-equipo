@@ -43363,13 +43363,16 @@ insert into public.fbe_migraciones (numero) values (130)  -- (3) número de esta
 --   1. (nativas 7) «La sesión de hoy en la pantalla bloqueada»: cada iPhone puede guardar, junto a su token de avisos, el
 --      de la tarjeta en vivo de la app (suscripciones_push.vivo_token, con registrar_vivo_push). Con él, el recordatorio
 --      de la sesión de hoy pone esa tarjeta en la pantalla bloqueada (la función enviar-notificaciones). La cola de avisos
---      (notificaciones_por_enviar) lo devuelve con cada iPhone; por lo demás, igual que en la 010.
+--      (notificaciones_por_enviar) lo devuelve con cada iPhone y, en los avisos de la sesión de hoy y del plan a un atleta,
+--      las sesiones que le quedan hoy (para poner al día su widget Hoy sin abrir la app); por lo demás, igual que en la 010.
 --   2. (nativas 10 y 12) De Salud, el VO2max del Apple Watch y, solo para quien lo activa en la app, el día del ciclo
 --      (salud_diaria.vo2max y ciclo_dia; salud_recibir los guarda y salud_diaria_de los devuelve, igual que en la 051 con
 --      eso añadido). ciclo_olvidar() borra los días del ciclo de quien lo desactiva.
+--   3. El ánimo de la semana en el check-in (checkins.animo, de 1 a 5).
 --
 -- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 130 (o con instalar.sql en una base nueva).
--- Se puede repetir sin romper nada. Sin ella, la app funciona igual: la tarjeta de hoy no sale y Salud manda lo de siempre.
+-- Se puede repetir sin romper nada. Sin ella, la app funciona igual: la tarjeta de hoy no sale, Salud manda lo de siempre y el
+-- check-in guarda todo menos el ánimo.
 -- Después, volver a desplegar las funciones enviar-notificaciones e integraciones.
 -- =====================================================================
 
@@ -43415,12 +43418,17 @@ begin
 end $$;
 comment on function public.registrar_vivo_push(text, text) is '(131) Guarda (o quita) el token de la tarjeta en vivo de un iPhone de la propia cuenta.';
 
--- La cola de avisos, con el token de la tarjeta de cada iPhone (lo demás, igual que en la 010)
-create or replace function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
+-- La cola de avisos, con el token de la tarjeta de cada iPhone (lo demás, igual que en la 010) y, en los avisos de la sesión
+-- de hoy y del plan (sesion_hoy y semana) a un atleta, las sesiones que le quedan hoy («hoy»: { f, s: [nombres] }): con
+-- ellas, su widget Hoy se pone al día al llegar el aviso, sin abrir la app (FBEAvisos). Cambia lo que devuelve: se borra antes.
+drop function if exists public.notificaciones_por_enviar(integer, boolean);
+create function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
 returns table (id uuid, usuario_id uuid, tipo text, titulo text, cuerpo text, url text, caduca_en timestamptz,
-               intentos smallint, email text, suscripciones jsonb)
+               intentos smallint, email text, suscripciones jsonb, hoy jsonb)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
+declare
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
 begin
   perform fbe_privado.solo_servidor();
   delete from public.notificaciones n
@@ -43452,7 +43460,18 @@ begin
          coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
                                                        'vapid', s.vapid, 'fallos', s.fallos, 'vivo', s.vivo_token)
                                     order by s.creada_en)
-                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb)
+                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb),
+         case when t.tipo in ('sesion_hoy', 'semana') then (
+           select jsonb_build_object('f', v_hoy, 's', jsonb_agg(x.nombre order by x.ini, x.orden))
+           from (select s.nombre, w.fecha_inicio as ini, s.orden
+                 from public.atletas a
+                 join public.bloques b on b.atleta_id = a.id and not b.es_plantilla and b.estado not in ('cancelado', 'finalizado')
+                 join public.semanas w on w.bloque_id = b.id and w.programacion = 'programada'
+                 join public.sesiones s on s.semana_id = w.id and s.dia_previsto = v_hoy and not s.completada
+                 where a.perfil_id = t.usuario_id and a.estado = 'activo' and a.entrenamiento
+                   and not fbe_privado.esencial_de_viaje(a.id, v_hoy) and not fbe_privado.esencial_tope(a.id, v_hoy)
+                 limit 6) x
+           having count(*) > 0) end
   from tomadas t
   left join public.preferencias_notificaciones p on p.usuario_id = t.usuario_id
   left join auth.users u on u.id = t.usuario_id;
@@ -43598,6 +43617,13 @@ begin
   return n;
 end $$;
 comment on function public.ciclo_olvidar() is '(131) Borra los días del ciclo de quien lo desactiva en la app.';
+
+-- ---------------------------------------------------------------------
+-- 3. El ánimo del check-in (de 1 a 5; con la app de iPhone, si lo activa, también va a su Salud)
+-- ---------------------------------------------------------------------
+alter table public.checkins add column if not exists animo smallint;
+alter table public.checkins drop constraint if exists checkins_animo_valido;
+alter table public.checkins add constraint checkins_animo_valido check (animo is null or animo between 1 and 5);
 
 -- ---------------------------------------------------------------------
 -- Los permisos de siempre

@@ -1417,6 +1417,9 @@ if (parte(PRINCIPAL)) try {
     'con el teclado, la respuesta se marca y se anuncia, pero no salta sola a la siguiente');
   await pasoCheckin('¿Qué tal de motivación?');
   await responderCheckin('Motivación', '5 Muy motivado');
+  // (nativas, 14/12/2026) tras la motivación, el ánimo de la semana
+  check((await tituloCheckin()) === '¿Qué tal de ánimo?', 'tras la motivación, el ánimo');
+  await responderCheckin('Ánimo', '4 Buen ánimo');
   check((await tituloCheckin()) === '¿Te ha molestado algo?', 'se puede saltar una pregunta («Siguiente» sin contestar)');
   await p.locator('.zonas button', { hasText: 'Hombros' }).click();
   await p.getByRole('group', { name: 'Intensidad en Hombros' }).getByRole('button', { name: 'Moderada' }).click();

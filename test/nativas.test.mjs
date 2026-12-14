@@ -1,12 +1,16 @@
 // Nativas (14/12/2026): lo de las 12 funciones nativas de la app de iPhone y del Apple Watch que se puede probar aquí: la
 // lógica pura (el plan del reloj, la cola de «Hecha» de fuera, el VO2max y el día del ciclo), el servidor (la tarjeta de la
 // sesión de hoy y los widgets del coach por aviso), la migración 131 en PGlite y que lo nativo y la web estén enchufados.
+// Y lo que Pelayo dejó a mi criterio esa noche: el día del ciclo en Hoy, el ánimo del check-in (también a Salud) y el
+// widget Hoy del atleta al momento.
 // Lo nativo (Swift) se compila en GitHub (ios.yml) y se prueba en TestFlight.
 import { readFileSync, existsSync } from 'node:fs';
 import { planReloj, siguienteFuera } from '../web/src/logica/plan-reloj.js';
 import { conVO2, diasDelCiclo, conCiclo } from '../web/src/logica/salud-nativa.js';
+import { cicloDeHoy } from '../web/src/logica/ciclo-hoy.js';
+import { ESCALAS } from '../web/src/logica/calculos.js';
 import { limpiarSalud } from '../web/src/logica/integraciones.js';
-import { cuerpoApns, cuerpoVivo, conVivo, enviarApns, DESDE_2001, WIDGET_APNS } from '../supabase/functions/enviar-notificaciones/apns.js';
+import { cuerpoApns, cuerpoVivo, conVivo, enviarApns, DESDE_2001, WIDGET_APNS, hoyWidget } from '../supabase/functions/enviar-notificaciones/apns.js';
 import { sumarDias } from '../web/src/logica/fechas.js';
 
 let ok = 0, fallos = 0;
@@ -56,6 +60,25 @@ console.log('\n10 y 12 · VO2max y día del ciclo (logica/salud-nativa.js)');
   check(dias[0].vo2max === 42.1 && dias[0].ciclo_dia === 12 && dias.length === 1, 'la función de Salud los acepta, en su rango');
 }
 
+console.log('\nCon el criterio de Claude (Pelayo, 14/12/2026): el ciclo en Hoy y el ánimo');
+{
+  const g = { atleta: 'a1', ciclo: true, ciclo_hoy: { f: '2026-12-14', d: 12 } };
+  check(cicloDeHoy(g, 'a1', '2026-12-14') === 12, 'Hoy enseña el día del ciclo de hoy');
+  check(cicloDeHoy(g, 'a1', '2026-12-15') === null && cicloDeHoy(g, 'b2', '2026-12-14') === null && cicloDeHoy({ ...g, ciclo: false }, 'a1', '2026-12-14') === null
+    && cicloDeHoy({ ...g, ciclo_hoy: { f: '2026-12-14', d: 61 } }, 'a1', '2026-12-14') === null && cicloDeHoy(null, 'a1', '2026-12-14') === null,
+    'pero no el de otro día, de otra cuenta, con «Tu ciclo» quitado o fuera de rango');
+  check(ESCALAS.animo?.length === 5 && ESCALAS.animo[0] === 'Ánimo muy bajo' && ESCALAS.animo[4] === 'Muy buen ánimo', 'la escala del ánimo, de 1 a 5');
+  const ck = leer('web/src/ui/atleta/Checkin.jsx');
+  check(ck.includes("id: 'animo', titulo: '¿Qué tal de ánimo?'") && ck.includes('m.animoASalud(atleta.id, lunes, f.animo)'), 'el check-in pregunta el ánimo y, si lo activa, lo manda a Salud');
+  check(leer('web/src/ui/coach/Revisar.jsx').includes('ESCALAS.animo[c.animo - 1]') && leer('web/src/ui/coach/Ficha.jsx').includes('conAnimo &&'), 'el coach lo ve al revisar y en su tabla (solo si hay)');
+  const api = leer('web/src/datos/api.js');
+  check(/'motivacion', 'animo', 'fc_reposo'/.test(api) && api.includes('if (fila.animo == null) delete fila.animo;') && api.includes("const { animo: _sin, ...resto } = fila;"), 'sin la 131, el check-in se guarda igual (sin el ánimo)');
+  const sp = leer('nativa/ios/App/App/FbeSaludPlugin.swift');
+  check(sp.includes('HKStateOfMind(date: ahora, kind: .dailyMood') && sp.includes('"escribirAnimo"') && /Double\(valor - 3\) \/ 2\.0/.test(sp), 'en Salud, como estado de ánimo del día (de -1 a 1)');
+  check(leer('nativa/ios/App/App/Info.plist').includes('el ánimo de tu check-in') && leer('web/src/ui/HojaNativas.jsx').includes('Tu ánimo, en Salud'), 'con su permiso y su interruptor');
+  check(/'motivacion', 'animo',/.test(leer('web/src/logica/cierre.js')), 'el borrador y «Igual que la semana pasada» lo guardan');
+}
+
 console.log('\n7 y 8 · El servidor (enviar-notificaciones)');
 {
   const coach = cuerpoApns({ id: 'n1', tipo: 'checkin_recibido', titulo: 'Ana', cuerpo: 'x', url: '#revisar' });
@@ -69,6 +92,10 @@ console.log('\n7 y 8 · El servidor (enviar-notificaciones)');
   check(v.aps['content-state'].inicio === t - DESDE_2001 && v.aps['stale-date'] === t + 6 * 3600 && v.aps.alert.title === 'Hoy toca Pierna A' && v.aps.alert.sound === 'default', 'con las fechas como las lee el iPhone (desde 2001), caduca a las 6 horas y con su aviso');
   const tok = 'ab'.repeat(40);
   check(conVivo({ vivo: tok }, { tipo: 'sesion_hoy' }) && !conVivo({ vivo: tok }, { tipo: 'checkin' }) && !conVivo({}, { tipo: 'sesion_hoy' }), 'solo el recordatorio de la sesión de hoy y solo a los iPhone que la quieren');
+  const sh = cuerpoApns({ id: 'n3', tipo: 'semana', titulo: 'Tu plan, preparado', hoy: { f: '2026-12-15', s: ['Pierna A', '  '] } });
+  check(sh.wh?.f === '2026-12-15' && sh.wh.s.join() === 'Pierna A' && sh.aps['mutable-content'] === 1, 'el Hoy del atleta: el aviso lleva las sesiones que le quedan hoy y pasa por la extensión');
+  check(hoyWidget({ hoy: { f: 'x', s: ['a'] } }) === null && hoyWidget({ hoy: { f: '2026-12-15', s: [] } }) === null && cuerpoApns({ id: 'n4', tipo: 'semana', titulo: 'a' }).wh === undefined
+    && hoyWidget({ hoy: { f: '2026-12-15', s: Array.from({ length: 9 }, (_, i) => `S${i}`) } }).s.length === 6, 'sin sesiones hoy (o con datos raros), nada; como mucho seis');
   const vistas = [];
   const f = async (url, o) => { vistas.push({ url, h: o.headers, b: JSON.parse(o.body) }); return { status: 200, headers: { get: () => null } }; };
   const cfg = { tema: 'com.fuerzabasadaenevidencia.equipo', desarrollo: false, jwt: 'x' };
@@ -109,11 +136,16 @@ console.log('\nLa migración 131 (PGlite)');
   check(await uno(`select public.registrar_vivo_push($1, $2) as r`, [ip, tok]) === false, 'en el iPhone de otra cuenta, nada');
   await su();
   check((await q(`select vivo_token from public.suscripciones_push where endpoint = $1`, [`apns:${ip}`]))[0]?.vivo_token === tok, 'queda junto a su token de avisos');
+  const hoyM = (await q(`select (now() at time zone 'Europe/Madrid')::date::text as d`))[0].d;
+  const bq = (await q(`insert into public.bloques (atleta_id, nombre, estado) values ($1, 'Fuerza base', 'activo') returning id`, [aa]))[0].id;
+  const sm = (await q(`insert into public.semanas (bloque_id, numero, fecha_inicio, programacion) values ($1, 1, $2::date, 'programada') returning id`, [bq, hoyM]))[0].id;
+  await q(`insert into public.sesiones (semana_id, orden, nombre, dia_previsto) values ($1, 1, 'Pierna A', $2::date), ($1, 2, 'Torso B', $2::date + 1)`, [sm, hoyM]);
   await q(`insert into public.notificaciones (usuario_id, tipo, titulo, cuerpo, url, clave, enviar_desde, caduca_en) values ($1, 'sesion_hoy', 'Hoy toca Pierna A', 'La tienes en Hoy.', '#hoy', 'p131', now() - interval '1 minute', now() + interval '2 hours')`, [ua]).catch(() => null);
   await servicio();
   const cola = await q(`select * from public.notificaciones_por_enviar(10, false)`).catch(() => []);
   const n = cola.find((x) => x.tipo === 'sesion_hoy');
   check(!!n && n.suscripciones?.[0]?.vivo === tok, 'la cola de avisos lo lleva con cada iPhone');
+  check(n?.hoy?.f === hoyM && JSON.stringify(n?.hoy?.s) === '["Pierna A"]', 'y, en el aviso de la sesión de hoy, las sesiones que le quedan hoy (para su widget)');
   await como(ua);
   check(await uno(`select public.registrar_vivo_push($1, null) as r`, [ip]) === true, 'y se quita');
   // Salud: VO2max y ciclo
@@ -130,6 +162,10 @@ console.log('\nLa migración 131 (PGlite)');
   check(dd[0]?.vo2max == 41.3 && dd[0]?.ciclo_dia === 9, 'y los devuelve con lo demás');
   check(await uno(`select public.ciclo_olvidar() as r`) === 1 && (await uno(`select public.salud_diaria_de($1) as r`, [aa])).dias[0].ciclo_dia === null && (await uno(`select public.salud_diaria_de($1) as r`, [aa])).dias[0].vo2max == 41.3,
     'al quitar «Tu ciclo», se borran sus días (lo demás se queda)');
+  // El ánimo del check-in
+  await q(`insert into public.checkins (atleta_id, semana_inicio, animo) values ($1, '2026-12-07', 4)`, [aa]);
+  check((await q(`select animo from public.checkins where atleta_id = $1`, [aa]))[0]?.animo === 4, 'el check-in guarda el ánimo');
+  check(await falla(`insert into public.checkins (atleta_id, semana_inicio, animo) values ($1, '2026-11-30', 6)`, [aa]), 'de 1 a 5');
   const m131 = leer('supabase/migraciones/131_nativas.sql');
   check(/values \(131\)/.test(m131) && /where numero = 130\)/.test(m131) && leer('web/src/datos/migracion.js').includes('MIGRACION_ULTIMA = 131'), 'con su cabecera, su número y la app la espera');
 }
@@ -159,6 +195,7 @@ console.log('\nLo nativo, enchufado (se compila en GitHub)');
   check(pbx.includes('PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.watchkitapp.widgets;') && leer('nativa/ios/App/FBEReloj/FBEReloj.entitlements').includes('equipo.compartido') && leer('nativa/ios/App/FBERelojWidgets/RelojWidgets.swift').includes('accessoryCircular'), '6 · las complicaciones del reloj, con lo de hoy del llavero compartido');
   check(leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift').includes('struct HoyBloqueada') && leer('nativa/ios/App/App/FbeWidgetsPlugin.swift').includes('pushToStartTokenUpdates'), '7 · la tarjeta de hoy y su token');
   check(leer('nativa/ios/App/FBEAvisos/NotificationService.swift').includes('sumarPorRevisar') && leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('static func sumarPorRevisar'), '8 · los widgets del coach, al momento');
+  check(leer('nativa/ios/App/FBEAvisos/NotificationService.swift').includes('ponerHoyServidor(fecha: f, nombres: s)') && leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('guard d.fecha == hoy, d.hoy?.estado != "hecha"'), '8 · y el Hoy del atleta, al momento (solo con lo de hoy y sin la sesión ya hecha)');
   const info = leer('nativa/ios/App/App/Info.plist');
   check(info.includes('NSFaceIDUsageDescription') && leer('nativa/ios/App/App/SceneDelegate.swift').includes('BloqueoApp.shared.alSalir') && leer('nativa/ios/App/App/Bloqueo.swift').includes('deviceOwnerAuthentication'), '9 · bloquear con Face ID (o el código), tapada en el selector de apps');
   check(leer('nativa/ios/App/App/FbeSaludPlugin.swift').includes('.vo2Max') && leer('nativa/ios/App/App/FbeSaludPlugin.swift').includes('.menstrualFlow') && leer('nativa/ios/App/App/FbeSaludPlugin.swift').includes('.dietaryProtein'), '10, 11 y 12 · lee el VO2max y la regla; escribe calorías y proteína');

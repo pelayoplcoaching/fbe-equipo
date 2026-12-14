@@ -91,6 +91,9 @@ export async function sincronizarSaludNativa(api, atleta, { dias = 7, ahora = ne
     const hoy = fechaMadrid(ahora);
     const fechas = Array.from({ length: dias }, (_, i) => sumarDias(hoy, -i));
     conCiclo(lista, (await Promise.resolve(E.leerCiclo({ desde: desdeDias(dias + 70, ahora).toISOString() })).catch(() => null))?.lista || [], fechas);
+    // (Pelayo, 14/12/2026: «según tu criterio») el de hoy, para la línea de «Tu día» en Hoy (solo en este móvil)
+    const deHoy = lista.find((x) => x.fecha === hoy)?.ciclo_dia ?? null;
+    ponerCicloHoy(atleta, deHoy ? { f: hoy, d: deHoy } : null);
   }
   // (salud 26) de dónde llega cada dato: los nombres de origen de lo que se ha leído (sueño y HRV traen el suyo en cada
   // muestra; de los pasos y el pulso, una lectura corta solo para eso). Se queda en este móvil.
@@ -203,8 +206,16 @@ export function extrasSalud(atleta) {
 }
 export function ponerExtraSalud(atleta, k, v) {
   const d = { ...extrasSalud(atleta), atleta, [k]: !!v };
+  // (al quitar «Tu ciclo», tampoco queda el de hoy en este móvil)
+  if (k === 'ciclo' && !v) delete d.ciclo_hoy;
   try { localStorage.setItem(CLAVE_EXTRA, JSON.stringify(d)); } catch { /* */ }
   return d;
+}
+// El día del ciclo de hoy ({ f: fecha de Madrid, d: día }), para Hoy; lo lee cicloDeHoy (logica/ciclo-hoy.js)
+function ponerCicloHoy(atleta, c) {
+  const d = { ...extrasSalud(atleta), atleta };
+  if (c) d.ciclo_hoy = c; else delete d.ciclo_hoy;
+  try { localStorage.setItem(CLAVE_EXTRA, JSON.stringify(d)); } catch { /* */ }
 }
 
 // (11) Los últimos días apuntados (kcal y proteína) a Salud: lo de la app sustituye a lo que puso antes ese día
@@ -228,4 +239,23 @@ export async function comidaASalud(api, atleta, { dias = 3, ahora = new Date() }
   const ultimos = Object.keys(hechos).sort().slice(-30);
   try { localStorage.setItem(CLAVE_COMIDA, JSON.stringify(Object.fromEntries(ultimos.map((k) => [k, hechos[k]])))); } catch { /* */ }
   return n;
+}
+
+// (Pelayo, 14/12/2026: «según tu criterio») El ánimo del check-in, a Salud como estado de ánimo (iOS 18), si lo ha activado
+// en «Tu iPhone y tu reloj». Uno por check-in: si cambia la respuesta de esa semana, se sustituye el que puso la app.
+const CLAVE_ANIMO = 'fbe-salud-animo';   // { lunes: { v, t } } lo ya escrito (t: cuándo, para quitarlo si cambia)
+export async function animoASalud(atleta, lunes, valor) {
+  const E = pluginNativo('FbeSalud');
+  const v = Number(valor);
+  if (!E?.escribirAnimo || !atleta || !lunes || !extrasSalud(atleta).animo || !Number.isInteger(v) || v < 1 || v > 5) return false;
+  let hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem(CLAVE_ANIMO) || '{}') || {}; } catch { /* */ }
+  const antes = hechos[lunes];
+  if (antes?.v === v) return false;
+  const r = await Promise.resolve(E.escribirAnimo({ valor: v, ...(Number.isFinite(Number(antes?.t)) ? { antes: Number(antes.t) } : {}) })).catch(() => null);
+  if (!r?.ok) return false;
+  hechos[lunes] = { v, t: Number(r.t) || Date.now() };
+  const ultimos = Object.keys(hechos).sort().slice(-12);
+  try { localStorage.setItem(CLAVE_ANIMO, JSON.stringify(Object.fromEntries(ultimos.map((k) => [k, hechos[k]])))); } catch { /* */ }
+  return true;
 }

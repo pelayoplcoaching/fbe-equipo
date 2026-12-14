@@ -155,7 +155,7 @@ export function lineasSemanaCheckin(r) {
   return out;
 }
 const CLAVE_BORRADOR = (atletaId, lunes) => `fbe-checkin-borrador-${atletaId}-${lunes}`;
-const CAMPOS_BORRADOR = ['horas_sueno', 'energia', 'recuperacion', 'motivacion', 'adherencia_desayuno', 'adherencia_comida', 'adherencia_merienda', 'adherencia_cena',
+const CAMPOS_BORRADOR = ['horas_sueno', 'energia', 'recuperacion', 'motivacion', 'animo', 'adherencia_desayuno', 'adherencia_comida', 'adherencia_merienda', 'adherencia_cena',
   'calorias_media', 'pasos_media', 'saciedad', 'satisfaccion_dieta', 'fc_reposo', 'hrv', 'notas'];
 export function leerBorradorCheckin(atletaId, lunes) {
   try { const x = JSON.parse(localStorage.getItem(CLAVE_BORRADOR(atletaId, lunes)) || 'null'); return x && typeof x === 'object' ? x : null; } catch { return null; }

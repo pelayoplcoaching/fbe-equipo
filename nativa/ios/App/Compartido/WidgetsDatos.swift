@@ -224,6 +224,35 @@ enum AlmacenWidgets {
         return escribir(cuentaDatos, j)
     }
 
+    /// (Pelayo, 14/12/2026: «según tu criterio») El widget Hoy del atleta, al momento (FBEAvisos): con el aviso de la sesión
+    /// de hoy o del plan, el servidor manda las sesiones que le quedan hoy. Solo si lo guardado es de hoy (o lo de mañana que
+    /// dejó la app ayer) y dice otra cosa: entonces pone la sesión del servidor, sin el detalle ni los ejercicios de antes
+    /// (al abrir la app vuelve a ponerlo todo). Con la sesión ya hecha hoy, no toca nada. true si ha cambiado algo
+    @discardableResult
+    static func ponerHoyServidor(fecha: String, nombres: [String]) -> Bool {
+        let hoy = FechaMadrid.dia()
+        let lista = nombres.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard fecha == hoy, !lista.isEmpty, let raw = leer(cuentaDatos),
+              let guardado = try? JSONDecoder().decode(DatosWidgets.self, from: raw), guardado.rol != "coach" else { return false }
+        var d = guardado.alDia(hoy)
+        guard d.fecha == hoy, d.hoy?.estado != "hecha" else { return false }
+        let titulo = lista.count == 1 ? (lista[0].count > 40 ? String(lista[0].prefix(39)) + "…" : lista[0]) : "\(lista.count) sesiones"
+        if d.hoy?.estado == "entreno", d.hoy?.titulo == titulo { return false }
+        d.hoy = DatosWidgets.Hoy(dia: d.hoy?.dia ?? diaCorto(hoy), estado: "entreno", titulo: titulo, detalle: nil, sub: nil, ejercicios: nil)
+        guard let j = try? JSONEncoder().encode(d) else { return false }
+        return escribir(cuentaDatos, j)
+    }
+    /// «jueves 10» (como diaCorto de logica/widgets.js)
+    private static func diaCorto(_ iso: String) -> String? {
+        let p = iso.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard let f = c.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return nil }
+        let dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+        return "\(dias[(c.component(.weekday, from: f) - 1) % 7]) \(p[2])"
+    }
+
     static func borrarTodo() {
         borrar(cuentaDatos)
         borrar(cuentaCola)
