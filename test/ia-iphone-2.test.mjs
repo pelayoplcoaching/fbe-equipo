@@ -119,6 +119,10 @@ check(/func borrarIndice[\s\S]{0,200}AlmacenRecetas\.borrar\(\)/.test(plugin), '
 check(/AppShortcut\(intent: AbrirReceta\(\)/.test(atajos) && (atajos.match(/AppShortcut\(intent:/g) || []).length <= 10, '«Busca una receta en FBE Equipo» en Siri (nueve órdenes; Apple deja diez)');
 check(!/[^\x00-\x7F]/.test([...leer('web/src/logica/ia-historial.js').matchAll(/\/(?:\\.|[^\/\n])+\/[gimsuy]*/g)].filter((m) => !m[0].startsWith('//')).map((m) => m[0]).join('')), 'sin caracteres raros en las expresiones regulares (la compilación los rechaza)');
 
+const hojaIA = leer('web/src/ui/HojaIAiPhone.jsx');
+check(/!coach && fila\(true, 'Pregunta a tu historial'/.test(hojaIA) && /!coach && fila\(true, '¿Qué ceno\?'/.test(hojaIA) && /!coach && conRecetas && fila\(modelo === 'si', 'Recetas con una foto'/.test(hojaIA) && /pluginNativo\('FbeApp'\)\?\.recetasVisual/.test(hojaIA),
+  '«Lo que hace tu iPhone» cuenta lo nuevo (las recetas con una foto, solo con la app que lo trae)');
+
 console.log('\nLa política 2026-12.57');
 const legalTxt = leer('web/src/legal.js');
 check(/VERSION_LEGAL = '2026-12\.57'/.test(leer('web/src/legal-version.js')) && /el iPhone le pasa a la app unas palabras de lo que ve \(en inglés, como «salmon» o «salad»\)/.test(legalTxt) && /la foto no nos llega/.test(legalTxt) && /nunca le dice nada tuyo\./.test(legalTxt) && /que solo elige un ejercicio, un periodo o recetas de una lista/.test(legalTxt),

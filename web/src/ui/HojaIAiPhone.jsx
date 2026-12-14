@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Hoja, Icono } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { estadoIA } from '../datos/ia-iphone.js';
+import { pluginNativo } from './nativo.js';
 import { anadirImagenes } from '../logica/imagenes.js';
 import LISTA_TROZOS from '../datos/imagenes-trozos.json';
 // (IA del iPhone, 13/12/2026) sus ilustraciones viajan con este trozo (datos/imagenes-trozos.json), no con el arranque
@@ -23,6 +24,9 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
   useEffect(() => { let vivo = true; estadoIA({ fresco: true }).then((x) => { if (vivo) setE(x); }).catch(() => {}); return () => { vivo = false; }; }, []);
   const modelo = e?.modelo || 'no';
   const voz = e?.voz && e.voz !== 'no';
+  // (segunda tanda, 14/12/2026) la inteligencia visual y Siri para abrir una receta, solo con la app que ya las trae
+  const conRecetas = !!pluginNativo('FbeApp')?.recetasVisual;
+  const frases = conRecetas ? [...FRASES_SIRI, 'Busca una receta en FBE Equipo'] : FRASES_SIRI;
   const fila = (si, titulo, texto, falta, ilu) => (
     <li class="fila" key={titulo}>
       {ilu && <Imagen id={ilu} clase="ico-ilu" tamanos="44px" />}
@@ -47,10 +51,13 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
           {fila(modelo === 'si', 'Con tus palabras', 'Al apuntar la comida, escribes lo que has comido y lo entiende.', sinIA)}
           {fila(!!e?.fotos, 'Foto del plato', 'Al apuntar la comida, le haces una foto al plato y te dice qué ve, con gramos a ojo para revisar.', modelo === 'si' ? 'Necesita iOS 27.' : sinIA, 'ia-foto-plato')}
           {fila(voz, 'Pasar a texto las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas.', 'Este iPhone no reconoce la voz sin internet.', 'ia-voz-texto')}
+          {!coach && fila(true, 'Pregunta a tu historial', 'En «Buscar en la app», preguntas «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.')}
+          {!coach && fila(true, '¿Qué ceno?', 'En las recetas, tres de las tuyas que encajan con lo que te queda hoy y con lo que te apetece.')}
+          {!coach && conRecetas && fila(modelo === 'si', 'Recetas con una foto', 'Con la inteligencia visual del iPhone, una foto o una captura de un plato te enseña recetas parecidas del recetario.', sinIA)}
           {coach && fila(modelo === 'si', 'Su semana, resumida', 'En la revisión semanal, lo que ha escrito cada atleta en tres líneas y lo que pide respuesta.', sinIA, 'ia-resumen-semana')}
         </ul>
         <h3 class="etq h-con-ilu">{hayImagen('ia-siri') && <Imagen id="ia-siri" clase="ico-ilu" tamanos="44px" />}Pídeselo a Siri</h3>
-        <ul class="lista pila-xs">{FRASES_SIRI.map((f) => <li key={f} class="fila peq"><Icono n="micro" /> «Oye Siri, {f.charAt(0).toLowerCase() + f.slice(1)}»</li>)}</ul>
+        <ul class="lista pila-xs">{frases.map((f) => <li key={f} class="fila peq"><Icono n="micro" /> «Oye Siri, {f.charAt(0).toLowerCase() + f.slice(1)}»</li>)}</ul>
         <p class="mini terciario">Siri no dice tu peso en voz alta. Lo que le pides se apunta en cuanto abres la app.</p>
       </div>
     </Hoja>

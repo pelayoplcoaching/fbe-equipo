@@ -107,7 +107,8 @@ const aj = leer('web/src/ui/Ajustes.jsx');
 const hoja = leer('web/src/ui/HojaIAiPhone.jsx');
 check(/esApp\(\) && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone"/.test(aj) && /perezoso\(\(\) => import\('\.\/HojaIAiPhone\.jsx'\)/.test(aj), 'en Ajustes, solo en la app, «Lo que hace tu iPhone» (en su trozo)');
 check(/Todo se queda en tu móvil: no se envía nada/.test(hoja) && /Activa Apple Intelligence en Ajustes del iPhone/.test(hoja) && /Necesita iOS 27/.test(hoja), 'dice qué se hace en el móvil y qué falta si algo no está (Apple Intelligence, iOS 27)');
-check((hoja.match(/en FBE Equipo'/g) || []).length === 6 && /Siri no dice tu peso en voz alta/.test(hoja), 'y las seis órdenes de Siri, con su aviso del peso');
+// (segunda tanda) más «Busca una receta», solo con la app que ya la trae
+check((hoja.match(/en FBE Equipo'/g) || []).length === 7 && /conRecetas \? \[\.\.\.FRASES_SIRI, 'Busca una receta en FBE Equipo'\]/.test(hoja) && /Siri no dice tu peso en voz alta/.test(hoja), 'y las órdenes de Siri (seis, y «Busca una receta» con la app que la trae), con su aviso del peso');
 check(/hayImagen\('ia-siri'\)/.test(hoja) && /'ia-en-tu-iphone' : 'ia-apagado'/.test(hoja), 'sus ilustraciones solo salen cuando existan');
 
 console.log('\nLas 7 ilustraciones');
