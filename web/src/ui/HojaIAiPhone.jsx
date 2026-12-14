@@ -48,12 +48,12 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
         {e && modelo !== 'si' && <p class="peq secundario" role="status">{sinIA}</p>}
         <ul class="lista pila-xs">
           {fila(voz, 'Dictar la serie', 'En la sesión, dices «8 con 100, me sobraba una» y se rellena la serie que toca.', 'Este iPhone no reconoce la voz sin internet.', 'ia-dictar-serie')}
-          {fila(modelo === 'si', 'Con tus palabras', 'Al apuntar la comida, escribes lo que has comido y lo entiende.', sinIA)}
+          {fila(modelo === 'si', 'Con tus palabras', 'Al apuntar la comida, escribes lo que has comido y lo entiende.', sinIA, 'ia-con-tus-palabras')}
           {fila(!!e?.fotos, 'Foto del plato', 'Al apuntar la comida, le haces una foto al plato y te dice qué ve, con gramos a ojo para revisar.', modelo === 'si' ? 'Necesita iOS 27.' : sinIA, 'ia-foto-plato')}
           {fila(voz, 'Pasar a texto las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas.', 'Este iPhone no reconoce la voz sin internet.', 'ia-voz-texto')}
-          {!coach && fila(true, 'Pregunta a tu historial', 'En «Buscar en la app», preguntas «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.')}
-          {!coach && fila(true, '¿Qué ceno?', 'En las recetas, tres de las tuyas que encajan con lo que te queda hoy y con lo que te apetece.')}
-          {!coach && conRecetas && fila(modelo === 'si', 'Recetas con una foto', 'Con la inteligencia visual del iPhone, una foto o una captura de un plato te enseña recetas parecidas del recetario.', sinIA)}
+          {!coach && fila(true, 'Pregunta a tu historial', 'En «Buscar en la app», preguntas «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.', null, 'ia-historial')}
+          {!coach && fila(true, '¿Qué ceno?', 'En las recetas, tres de las tuyas que encajan con lo que te queda hoy y con lo que te apetece.', null, 'ia-que-ceno')}
+          {!coach && conRecetas && fila(modelo === 'si', 'Recetas con una foto', 'Con la inteligencia visual del iPhone, una foto o una captura de un plato te enseña recetas parecidas del recetario.', sinIA, 'ia-recetas-foto')}
           {coach && fila(modelo === 'si', 'Su semana, resumida', 'En la revisión semanal, lo que ha escrito cada atleta en tres líneas y lo que pide respuesta.', sinIA, 'ia-resumen-semana')}
         </ul>
         <h3 class="etq h-con-ilu">{hayImagen('ia-siri') && <Imagen id="ia-siri" clase="ico-ilu" tamanos="44px" />}Pídeselo a Siri</h3>

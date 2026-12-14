@@ -3183,5 +3183,53 @@
       "720": "imagenes/ia/ia-apagado-720.98e01755.webp"
     },
     "color": "#342a59"
+  },
+  "ia-historial": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-historial-240.9f3ce553.webp",
+      "480": "imagenes/ia/ia-historial-480.b4eb7614.webp",
+      "720": "imagenes/ia/ia-historial-720.3c82df8c.webp"
+    },
+    "color": "#4a3a6d"
+  },
+  "ia-que-ceno": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-que-ceno-240.718f1369.webp",
+      "480": "imagenes/ia/ia-que-ceno-480.a8ec9b80.webp",
+      "720": "imagenes/ia/ia-que-ceno-720.ced3f2e7.webp"
+    },
+    "color": "#504278"
+  },
+  "ia-recetas-foto": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-recetas-foto-240.602c14da.webp",
+      "480": "imagenes/ia/ia-recetas-foto-480.67ecca36.webp",
+      "720": "imagenes/ia/ia-recetas-foto-720.dfa61ab0.webp"
+    },
+    "color": "#483a6f"
+  },
+  "ia-con-tus-palabras": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-con-tus-palabras-240.6f59e0d2.webp",
+      "480": "imagenes/ia/ia-con-tus-palabras-480.9e13a3dd.webp",
+      "720": "imagenes/ia/ia-con-tus-palabras-720.0816b7f6.webp"
+    },
+    "color": "#3d315f"
   }
 }

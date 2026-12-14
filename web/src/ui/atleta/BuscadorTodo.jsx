@@ -13,6 +13,11 @@ import { pedirBusqueda } from '../busqueda-pedida.js';
 import { leerPregunta, pareceDePregunta, responderHistorial, instruccionesHistorial, leerRespuestaHistorial } from '../../logica/ia-historial.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { pluginNativo } from '../nativo.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
+import { anadirImagenes } from '../../logica/imagenes.js';
+import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
+// (su ilustración viaja con este trozo, como las de la IA del iPhone)
+anadirImagenes(LISTA_TROZOS);
 
 // secciones: [[id, texto, icono]] (todas sus pestañas); irA(id); abrirSesion(id); alCerrar(); leerRecetas(): las del
 // recetario (la pide AtletaApp, que ya tiene ese módulo: importarlo aquí lo sacaría a un archivo más del arranque)
@@ -95,7 +100,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
           <section class="pila-s bus-historial" aria-label="Tu historial">
             <h3 class="mes-etq bus-grupo">Tu historial</h3>
             <div class="panel pila-xs bus-resp" data-vacio={respuesta.vacio ? '' : undefined}>
-              <p class="bus-resp-tit">{respuesta.titulo}</p>
+              <div class="bus-resp-cab">{hayImagen('ia-historial') && <Imagen id="ia-historial" clase="ico-ilu" tamanos="44px" />}<p class="bus-resp-tit">{respuesta.titulo}</p></div>
               <ul class="pila-xs">{respuesta.lineas.map((l, i) => <li key={i} class="peq">{l}</li>)}</ul>
               {respuesta.ejercicio && <button type="button" class="btn btn-peq bus-ficha" onClick={() => setEjercicio(respuesta.ejercicio)}><Icono n="progreso" /> Ver la ficha</button>}
               {consulta.otros?.length > 0 && (

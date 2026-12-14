@@ -166,6 +166,7 @@
 .bus-resp:not(#n):not(#n) { padding: var(--esp-14); border-inline-start: var(--filo-fuerte) solid var(--morado); }
 .bus-resp:not(#n):not(#n)[data-vacio] { border-inline-start-color: var(--tinta-3); }
 .bus-resp-tit:not(#n):not(#n) { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.bus-resp-cab:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-12); min-width: 0; }
 .bus-resp:not(#n):not(#n) ul { margin: 0; padding-inline-start: var(--esp-18); font-variant-numeric: tabular-nums; }
 .bus-otros:not(#n):not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); }
 .bus-preguntar:not(#n):not(#n), .bus-ficha:not(#n):not(#n) { justify-self: start; }

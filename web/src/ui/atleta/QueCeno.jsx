@@ -5,6 +5,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, usePreferencia } from '../comunes.jsx';
 import { pluginNativo } from '../nativo.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
+import { anadirImagenes } from '../../logica/imagenes.js';
+import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
+anadirImagenes(LISTA_TROZOS);
 import { hoyISO } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { textoTiempo } from '../../logica/recetario-equipo.js';
@@ -61,6 +65,7 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
   return (
     <Hoja titulo={titulo} alCerrar={alCerrar} clase="qc-hoja">
       <div class="pila qc-raiz">
+        {hayImagen('ia-que-ceno') && <div class="qc-ilu"><Imagen id="ia-que-ceno" clase="franja-ilu" tamanos="128px" /></div>}
         <div class="selector-chips" role="group" aria-label="Para">
           {[['comida', 'Comida'], ['cena', 'Cena']].map(([t, n]) => <button type="button" key={t} aria-pressed={toma === t ? 'true' : 'false'} onClick={() => setToma(t)}>{n}</button>)}
         </div>

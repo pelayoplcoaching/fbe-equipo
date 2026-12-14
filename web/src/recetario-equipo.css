@@ -36,3 +36,4 @@
 .qc-nombre:not(#n):not(#n) { font-weight: 600; overflow-wrap: anywhere; }
 .qc-quedan:not(#n):not(#n) { margin: 0; }
 .qc-ia:not(#n):not(#n), .qc-otras:not(#n):not(#n) { justify-self: start; }
+.qc-ilu:not(#n):not(#n) { width: 128px; height: 128px; margin: 0 auto; border-radius: var(--r); overflow: hidden; }

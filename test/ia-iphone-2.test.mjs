@@ -123,6 +123,17 @@ const hojaIA = leer('web/src/ui/HojaIAiPhone.jsx');
 check(/!coach && fila\(true, 'Pregunta a tu historial'/.test(hojaIA) && /!coach && fila\(true, '¿Qué ceno\?'/.test(hojaIA) && /!coach && conRecetas && fila\(modelo === 'si', 'Recetas con una foto'/.test(hojaIA) && /pluginNativo\('FbeApp'\)\?\.recetasVisual/.test(hojaIA),
   '«Lo que hace tu iPhone» cuenta lo nuevo (las recetas con una foto, solo con la app que lo trae)');
 
+console.log('\nLas 4 ilustraciones de la segunda tanda (14/12/2026, 8:25)');
+const trozos = JSON.parse(leer('web/src/datos/imagenes-trozos.json'));
+const arranqueImg = JSON.parse(leer('web/src/datos/imagenes.json'));
+for (const id of ['ia-historial', 'ia-que-ceno', 'ia-recetas-foto', 'ia-con-tus-palabras']) {
+  const x = trozos[id];
+  check(!!x && Object.keys(x.archivos).join() === '240,480,720' && /^#[0-9a-f]{6}$/.test(x.color || '') && !(id in arranqueImg), `${id}: en tres tamaños, con su color, en la lista que viaja con sus pantallas`);
+}
+check(/<Imagen id="ia-historial" clase="ico-ilu"/.test(leer('web/src/ui/atleta/BuscadorTodo.jsx')) && /<div class="qc-ilu"><Imagen id="ia-que-ceno" clase="franja-ilu"/.test(leer('web/src/ui/atleta/QueCeno.jsx'))
+  && ['ia-con-tus-palabras', 'ia-historial', 'ia-que-ceno', 'ia-recetas-foto'].every((id) => hojaIA.includes(`'${id}')}`)),
+  'en su sitio: la respuesta del historial, arriba de «¿Qué ceno?» y en las filas de «Lo que hace tu iPhone»');
+
 console.log('\nLa política 2026-12.57');
 const legalTxt = leer('web/src/legal.js');
 check(/VERSION_LEGAL = '2026-12\.57'/.test(leer('web/src/legal-version.js')) && /el iPhone le pasa a la app unas palabras de lo que ve \(en inglés, como «salmon» o «salad»\)/.test(legalTxt) && /la foto no nos llega/.test(legalTxt) && /nunca le dice nada tuyo\./.test(legalTxt) && /que solo elige un ejercicio, un periodo o recetas de una lista/.test(legalTxt),
