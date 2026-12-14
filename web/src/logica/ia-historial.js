@@ -158,7 +158,7 @@ export function leerRespuestaHistorial(texto, { ejercicios = [], hoy }) {
   let periodo = null;
   const m = per.match(/^(\d{4})-(\d{2})$/);
   if (m) periodo = periodoDe(`${MESES[Number(m[2]) - 1] || ''} de ${m[1]}`, hoy);
-  else if (/^\d{4}$/.test(per)) periodo = Number(per) <= Y ? periodoDe(`en ${per}`, hoy) : null;
+  else if (/^\d{4}$/.test(per)) { if (Number(per) > Y) return null; periodo = periodoDe(`en ${per}`, hoy); }
   else if (per === 'semana') periodo = periodoDe('esta semana', hoy);
   else if (per === 'semana pasada') periodo = periodoDe('semana pasada', hoy);
   else if (per === 'mes') periodo = periodoDe('este mes', hoy);

@@ -77,7 +77,7 @@ function Bloque({ capitulo, bloque, recetas, favoritas, alAbrir, reinicio, ajust
   );
 }
 
-export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = false, ajuste = null }) {
+export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = false, ajuste = null, enComidas = false }) {
   const { backend, api, atleta: yo } = useApp();
   const datos = useRecetarioEquipo(atletaId);
   // (9/12/2026) Las miniaturas, por partes: cada tarjeta pide la suya al acercarse a la pantalla (fotos-equipo.js)
@@ -100,7 +100,17 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const cerrar = () => { const id = abierta?.id; conTransicion(() => setAbierta(null), 'morph', [{ nombre: 'vt-viaje', desde: document.querySelector('.receta-equipo .receta-foto.grande'), hasta: `[data-receta="${id}"] .receta-foto` }]); };
   const recetas = useMemo(() => datos.datos?.recetas || [], [datos.datos]);
   // (IA del iPhone, 13/12/2026) en la app de iPhone, las recetas también se encuentran desde el buscador del iPhone
-  useEffect(() => { if (!esCoach && !alAnadir && recetas.length && pluginNativo('FbeApp')) import('./app-extra.js').then((m) => m.indexarRecetas(recetas)).catch(() => {}); }, [recetas]);
+  // (segunda tanda, 14/12/2026) también dentro de Comidas (enComidas), y para la inteligencia visual y Siri
+  useEffect(() => { if (!esCoach && (enComidas || !alAnadir) && recetas.length && pluginNativo('FbeApp')) import('./app-extra.js').then((m) => m.indexarRecetas(recetas, { enComidas })).catch(() => {}); }, [recetas]);
+  // (segunda tanda) la receta abierta, para que el iPhone sepa qué hay en pantalla (la Siri nueva); al cerrarla, ninguna
+  useEffect(() => {
+    const P = pluginNativo('FbeApp');
+    if (esCoach || !P?.pantallaReceta) return undefined;
+    if (abierta) import('./app-extra.js').then((m) => P.pantallaReceta({ s: m.slugReceta(abierta.nombre), n: String(abierta.nombre || '') })).catch(() => {});
+    else Promise.resolve(P.pantallaReceta({})).catch(() => {});
+    return undefined;
+  }, [abierta?.id]);
+  useEffect(() => () => { const P = pluginNativo('FbeApp'); if (P?.pantallaReceta) Promise.resolve(P.pantallaReceta({})).catch(() => {}); }, []);
   const favoritas = useMemo(() => new Set(datos.datos?.favoritas || []), [datos.datos]);
   const caps = useMemo(() => capitulos(recetas), [recetas]);
   const filtros = esCoach ? FILTROS.filter(([f]) => f !== 'favoritas') : FILTROS;

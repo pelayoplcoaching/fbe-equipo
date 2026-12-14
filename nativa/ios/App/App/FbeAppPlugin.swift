@@ -40,7 +40,10 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "vozPermiso", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vozEscuchar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise),
+        // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
+        CAPPluginMethod(name: "recetasVisual", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pantallaReceta", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -76,7 +79,33 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func borrarIndice(_ call: CAPPluginCall) {
+        // (también las recetas para la inteligencia visual y Siri, y la que estuviera en pantalla)
+        AlmacenRecetas.borrar()
+        DispatchQueue.main.async { [weak self] in PantallaActual.receta(nil, nombre: nil, en: self?.bridge?.viewController) }
         CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio]) { _ in call.resolve() }
+    }
+
+    // MARK: las recetas (Recetas.swift)
+
+    /// recetasVisual({ recetas: [{ s, n, p, k?, g?, i? }] }): las del recetario del equipo, para la inteligencia visual y Siri
+    @objc func recetasVisual(_ call: CAPPluginCall) {
+        let lista = (call.getArray("recetas") as? [[String: Any]] ?? []).prefix(800).compactMap { o -> RecetaGuardada? in
+            guard let s = o["s"] as? String, let n = o["n"] as? String, !s.isEmpty, s.count <= 80, !n.isEmpty else { return nil }
+            let num = { (x: Any?) -> Double? in (x as? NSNumber)?.doubleValue }
+            let ing = (o["i"] as? [Any])?.compactMap { $0 as? String }.prefix(30).map { String($0.prefix(60)) }
+            return RecetaGuardada(s: s, n: String(n.prefix(100)), p: String(((o["p"] as? String) ?? "").prefix(1200)), k: num(o["k"]), g: num(o["g"]), i: ing.map(Array.init))
+        }
+        AlmacenRecetas.guardar(Array(lista))
+        call.resolve(["guardadas": lista.count])
+    }
+
+    /// pantallaReceta({ s?, n? }): la receta que se ve (o ninguna), para que el sistema sepa qué hay en pantalla
+    @objc func pantallaReceta(_ call: CAPPluginCall) {
+        let s = call.getString("s"), n = call.getString("n")
+        DispatchQueue.main.async { [weak self] in
+            PantallaActual.receta(s, nombre: n, en: self?.bridge?.viewController)
+            call.resolve()
+        }
     }
 
     // MARK: la comida (Comida.swift)

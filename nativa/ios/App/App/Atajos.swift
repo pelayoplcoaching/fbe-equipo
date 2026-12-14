@@ -206,5 +206,9 @@ struct AtajosFBE: AppShortcutsProvider {
         AppShortcut(intent: MasDescansoSiri(),
                     phrases: ["Treinta segundos más en \(.applicationName)", "Dame treinta segundos más en \(.applicationName)"],
                     shortTitle: "30 s más de descanso", systemImageName: "plus.circle")
+        // (IA del iPhone, segunda tanda, 14/12/2026) una receta del recetario («¿Qué receta?»; Recetas.swift)
+        AppShortcut(intent: AbrirReceta(),
+                    phrases: ["Busca una receta en \(.applicationName)", "Abre una receta de \(.applicationName)"],
+                    shortTitle: "Abrir una receta", systemImageName: "book")
     }
 }

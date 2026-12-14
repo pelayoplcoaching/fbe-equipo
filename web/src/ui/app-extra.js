@@ -74,13 +74,42 @@ export async function indexarBuscador(datos, ahora = Date.now()) {
   poner(K_BASE, JSON.stringify(itemsBuscador(datos)));
   return indexarTodo(ahora);
 }
-export async function indexarRecetas(recetas, ahora = Date.now()) {
-  if (!pluginNativo('FbeApp')) return 0;
+// (IA del iPhone, segunda tanda, 14/12/2026) Las recetas, también para la inteligencia visual y Siri (Recetas.swift): su
+// dirección, el nombre, las palabras para encontrarlas (sin tildes) y sus cifras por ración. Nada personal.
+const llanoR = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const cifra = (x) => (x == null || x === '' || !Number.isFinite(Number(x)) ? null : Math.round(Number(x) * 10) / 10);
+export function recetasParaElIphone(recetas = []) {
+  const out = [], vistos = new Set();
+  for (const r of recetas || []) {
+    const s = slugReceta(r?.nombre);
+    if (!s || vistos.has(s)) continue;
+    vistos.add(s);
+    const ing = (Array.isArray(r.ingredientes) ? r.ingredientes : []).map((i) => String(i?.nombre || '').trim()).filter(Boolean).slice(0, 30).map((x) => x.slice(0, 60));
+    const p = llanoR([r.nombre, r.libro?.capitulo, r.libro?.bloque, ...(Array.isArray(r.etiquetas) ? r.etiquetas : []), ...ing].filter(Boolean).join(' ')).slice(0, 1200);
+    out.push({ s, n: String(r.nombre).slice(0, 100), p, k: cifra(r.kcal), g: cifra(r.proteina_g), i: ing });
+    if (out.length >= 600) break;
+  }
+  return out;
+}
+const K_VISUAL = 'fbe-recetas-visual', K_RECETAS_EN = 'fbe-recetas-en';
+const huellaTexto = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return `${t.length}:${h}`; };
+// enComidas: el recetario está dentro de Comidas (quien lleva la nutrición), no en su pestaña: ahí abren sus enlaces
+export async function indexarRecetas(recetas, { enComidas = false, ahora = Date.now() } = {}) {
+  const P = pluginNativo('FbeApp');
+  if (!P) return 0;
   poner(K_RECETAS, JSON.stringify(itemsRecetas(recetas)));
+  poner(K_RECETAS_EN, enComidas ? 'comidas' : 'recetas');
+  if (P.recetasVisual) {
+    const lista = recetasParaElIphone(recetas);
+    const h = huellaTexto(JSON.stringify(lista));
+    if (leer(K_VISUAL) !== h) { try { await P.recetasVisual({ recetas: lista }); poner(K_VISUAL, h); } catch { /* sin ellas */ } }
+  }
   return indexarTodo(ahora);
 }
+// ¿Dónde abre una receta del buscador, la inteligencia visual o Siri? (lo guarda indexarRecetas)
+export const recetasEn = () => (leer(K_RECETAS_EN) === 'comidas' ? 'comidas' : 'recetas');
 export async function borrarBuscador() {
-  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS);
+  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_VISUAL); quitar(K_RECETAS_EN);
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
 }
 

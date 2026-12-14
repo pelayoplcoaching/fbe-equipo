@@ -251,7 +251,16 @@ export function oirEnlaces() {
     const h = pantallaDeEnlace(d?.url);
     // (IA del iPhone, 13/12/2026) una receta del buscador del iPhone: a Recetas, con ella buscada
     const receta = h && /^#recetas\/([a-z0-9-]{1,60})$/.exec(h);
-    if (receta) { import('./busqueda-pedida.js').then((b) => { b.pedirBusqueda('recetas', receta[1].replace(/-/g, ' ')); location.hash = '#recetas'; }).catch(() => {}); return; }
+    // (segunda tanda, 14/12/2026) también de la inteligencia visual y de Siri; quien lleva la nutrición tiene el recetario dentro
+    // de Comidas (app-extra.js, recetasEn): ahí, en su vista «Recetario»
+    if (receta) {
+      // (la vista de Comidas se guarda como lo hace usePreferencia, en JSON; importar preferencias.js aquí lo sacaría del arranque)
+      Promise.all([import('./busqueda-pedida.js'), import('./app-extra.js')]).then(([b, x]) => {
+        b.pedirBusqueda('recetas', receta[1].replace(/-/g, ' '));
+        if (x.recetasEn() === 'comidas') { try { localStorage.setItem('fbe-comidas-vista', '"equipo"'); } catch { /* */ } location.hash = '#comidas'; } else location.hash = '#recetas';
+      }).catch(() => {});
+      return;
+    }
     // (13/12/2026) #sesion se pone siempre (aunque ya se esté en ella, para abrir la de hoy) y la app la deja luego en #hoy
     if (h && (h !== location.hash || h === '#sesion')) location.hash = h;
     const a = anclaDeEnlace(d?.url);
