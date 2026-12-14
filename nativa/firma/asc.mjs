@@ -106,7 +106,10 @@ async function preparar() {
   const perfil = await perfilDe(bundle, nombrePerfil);
   for (const ext of String(E.EXTENSIONES || '').split(',').map((x) => x.trim()).filter(Boolean)) {
     const [id, caps] = ext.split(':');
-    await perfilDe(id, `${nombrePerfil} ${id.split('.').pop()}`, true, caps ? caps.split('|') : null);
+    // (14/12/2026) el nombre, con lo que va detrás del de la app («watchkitapp widgets»): con solo la última parte, las
+    // complicaciones del reloj se llamaban como los widgets del iPhone y Apple no deja dos perfiles con el mismo nombre
+    const resto = id.startsWith(`${bundle}.`) ? id.slice(bundle.length + 1).replace(/\./g, ' ') : id.split('.').pop();
+    await perfilDe(id, `${nombrePerfil} ${resto}`, true, caps ? caps.split('|') : null);
   }
   writeFileSync(pide('SALIDA'), JSON.stringify({ certId: cert.id, profileId: perfil.id, profileName: perfil.attributes.name, profileUuid: perfil.attributes.uuid, perfiles: creados }));
 }
