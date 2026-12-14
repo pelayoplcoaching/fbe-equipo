@@ -227,6 +227,15 @@ export function filtrarRapidas(lista = [], consulta = '') {
   return [...filas].sort((a, b) => (normalLetras(b.titulo || '').includes(q) ? 1 : 0) - (normalLetras(a.titulo || '').includes(q) ? 1 : 0)).slice(0, 8);
 }
 
+// (IA del iPhone, tercera tanda) el último mensaje del atleta que sigue sin respuesta del coach (texto, sin eliminar), o null
+export function mensajeSinContestar(mensajes = []) {
+  const vivos = (Array.isArray(mensajes) ? mensajes : []).filter((m) => m && !m.eliminado_en && !m.pendiente);
+  const ultimo = vivos[vivos.length - 1];
+  if (!ultimo || ultimo.autor !== 'atleta') return null;
+  const t = String(ultimo.texto || '').trim();
+  return t.length >= 3 ? t : null;
+}
+
 // (v0.201) Los huecos de las respuestas guardadas: {nombre}, {apodo}, {sesion}, {ejercicio}, {marca}, {objetivo} y {dias}.
 // Se rellenan los que se saben; los que no, se quedan a la vista ({ejercicio}) para que el coach los complete.
 // {apodo} sin apodo es su nombre.

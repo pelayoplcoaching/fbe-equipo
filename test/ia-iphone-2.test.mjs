@@ -120,7 +120,7 @@ check(/AppShortcut\(intent: AbrirReceta\(\)/.test(atajos) && (atajos.match(/AppS
 check(!/[^\x00-\x7F]/.test([...leer('web/src/logica/ia-historial.js').matchAll(/\/(?:\\.|[^\/\n])+\/[gimsuy]*/g)].filter((m) => !m[0].startsWith('//')).map((m) => m[0]).join('')), 'sin caracteres raros en las expresiones regulares (la compilación los rechaza)');
 
 const hojaIA = leer('web/src/ui/HojaIAiPhone.jsx');
-check(/!coach && fila\(true, 'Pregunta a tu historial'/.test(hojaIA) && /!coach && fila\(true, '¿Qué ceno\?'/.test(hojaIA) && /!coach && conRecetas && fila\(modelo === 'si', 'Recetas con una foto'/.test(hojaIA) && /pluginNativo\('FbeApp'\)\?\.recetasVisual/.test(hojaIA),
+check(/!coach && fila\(true, 'Pregunta a tu historial'/.test(hojaIA) && /!coach && fila\(true, '¿Qué ceno\?'/.test(hojaIA) && /!coach && !conTercera && conRecetas && fila\(modelo === 'si', 'Recetas con una foto'/.test(hojaIA) && /pluginNativo\('FbeApp'\)\?\.recetasVisual/.test(hojaIA),
   '«Lo que hace tu iPhone» cuenta lo nuevo (las recetas con una foto, solo con la app que lo trae)');
 
 console.log('\nLas 4 ilustraciones de la segunda tanda (14/12/2026, 8:25)');
@@ -136,10 +136,10 @@ check(/<Imagen id="ia-historial" clase="ico-ilu"/.test(leer('web/src/ui/atleta/B
 
 console.log('\nLa política 2026-12.57');
 const legalTxt = leer('web/src/legal.js');
-check(/VERSION_LEGAL = '2026-12\.57'/.test(leer('web/src/legal-version.js')) && /el iPhone le pasa a la app unas palabras de lo que ve \(en inglés, como «salmon» o «salad»\)/.test(legalTxt) && /la foto no nos llega/.test(legalTxt) && /nunca le dice nada tuyo\./.test(legalTxt) && /que solo elige un ejercicio, un periodo o recetas de una lista/.test(legalTxt),
+check(/VERSION_LEGAL = '2026-12\.5[78]'/.test(leer('web/src/legal-version.js')) && /el iPhone le pasa a la app unas palabras de lo que ve \(en inglés, como «salmon» o «salad»\)/.test(legalTxt) && /la foto no nos llega/.test(legalTxt) && /nunca le dice nada tuyo\./.test(legalTxt) && /que solo elige un ejercicio, un periodo o recetas de una lista/.test(legalTxt),
   'la política cuenta lo nuevo: las preguntas y «¿Qué ceno?», la inteligencia visual (sin la foto) y la receta en pantalla');
 const PN = await import('../web/src/logica/privacidad-novedades.js');
-check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.57' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.56', '2026-12.57').length === 1, 'con su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.56)');
+check(PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.57' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.56', '2026-12.57').length === 1, 'con su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.56)');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

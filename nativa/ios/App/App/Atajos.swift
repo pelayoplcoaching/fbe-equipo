@@ -146,15 +146,18 @@ struct SaltarDescansoSiri: AppIntent {
     static var description = IntentDescription("Termina el descanso que tienes en marcha.")
     init() {}
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(dialog: IntentDialog(stringLiteral: await Self.hacer()))
+    }
+    static func hacer() async -> String {
         #if canImport(ActivityKit)
         if hayDescanso() {
             await Descanso.terminar()
             AvisoDescanso.quitar()
             NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "saltar"])
-            return .result(dialog: "Descanso terminado. A por la siguiente serie.")
+            return "Descanso terminado. A por la siguiente serie."
         }
         #endif
-        return .result(dialog: "No tienes ningún descanso en marcha.")
+        return "No tienes ningún descanso en marcha."
     }
 }
 
@@ -165,14 +168,76 @@ struct MasDescansoSiri: AppIntent {
     static var description = IntentDescription("Alarga 30 segundos el descanso que tienes en marcha.")
     init() {}
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        .result(dialog: IntentDialog(stringLiteral: await Self.hacer()))
+    }
+    static func hacer() async -> String {
         #if canImport(ActivityKit)
         if hayDescanso(), let fin = await Descanso.sumar(30) {
             AvisoDescanso.programar(fin: fin)
             NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "mas30", "fin": fin.timeIntervalSince1970 * 1000])
-            return .result(dialog: "Treinta segundos más.")
+            return "Treinta segundos más."
         }
         #endif
-        return .result(dialog: "No tienes ningún descanso en marcha.")
+        return "No tienes ningún descanso en marcha."
+    }
+}
+
+// (IA del iPhone, tercera tanda, 14/12/2026) Apple deja diez atajos de Siri por app: las dos órdenes del descanso van en
+// uno solo («Salta el descanso», «Treinta segundos más»), para que quepan «¿Qué ceno hoy?» y «Pregunta a FBE Equipo».
+@available(iOS 17.0, *)
+enum AccionDescanso: String, AppEnum {
+    case saltar, mas30
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Descanso"
+    static var caseDisplayRepresentations: [AccionDescanso: DisplayRepresentation] = [
+        .saltar: DisplayRepresentation(title: "Salta el descanso", synonyms: ["Termina el descanso", "Saltar el descanso"]),
+        .mas30: DisplayRepresentation(title: "Treinta segundos más", synonyms: ["Dame treinta segundos más", "30 segundos más"]),
+    ]
+}
+
+/// «Oye Siri, salta el descanso en FBE Equipo» / «treinta segundos más en FBE Equipo»
+@available(iOS 17.0, *)
+struct DescansoSiri: AppIntent {
+    static var title: LocalizedStringResource = "Saltar o alargar el descanso"
+    static var description = IntentDescription("Termina el descanso que tienes en marcha o lo alarga 30 segundos.")
+    @Parameter(title: "Qué hacer") var accion: AccionDescanso
+    init() {}
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let frase = accion == .saltar ? await SaltarDescansoSiri.hacer() : await MasDescansoSiri.hacer()
+        return .result(dialog: IntentDialog(stringLiteral: frase))
+    }
+}
+
+/// «Oye Siri, ¿qué ceno hoy en FBE Equipo?»: abre «¿Qué ceno?» en el recetario del equipo (la web elige las tres recetas)
+@available(iOS 17.0, *)
+struct QueCenoHoy: AppIntent {
+    static var title: LocalizedStringResource = "Qué ceno hoy"
+    static var description = IntentDescription("Abre «¿Qué ceno?»: tres de las recetas del equipo para lo que te queda hoy.")
+    static var openAppWhenRun: Bool = true
+    init() {}
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if let url = URL(string: "fbeequipo://ir/que-ceno") { FbeAppPlugin.abrir(url) }
+        return .result()
+    }
+}
+
+/// «Oye Siri, pregunta a FBE Equipo» → «¿Qué quieres saber?» → «Buscar en la app» con la pregunta (a tu historial o a las
+/// guías). La respuesta sale de la app, no de Siri: las cifras, de tu historial; los textos, de las guías.
+@available(iOS 17.0, *)
+struct PreguntarAFBE: AppIntent {
+    static var title: LocalizedStringResource = "Preguntar a tu historial o a las guías"
+    static var description = IntentDescription("Abre «Buscar en la app» con tu pregunta.")
+    static var openAppWhenRun: Bool = true
+    @Parameter(title: "Pregunta", requestValueDialog: IntentDialog("¿Qué quieres saber?"))
+    var pregunta: String
+    /// Solo letras y números ASCII sin cifrar (las tildes y los espacios van con %, como espera la web)
+    static let seguros = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+    init() {}
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let q = String(pregunta.prefix(80)).addingPercentEncoding(withAllowedCharacters: Self.seguros) ?? ""
+        if !q.isEmpty, let url = URL(string: "fbeequipo://ir/buscar?q=\(q)") { FbeAppPlugin.abrir(url) }
+        return .result()
     }
 }
 
@@ -200,15 +265,20 @@ struct AtajosFBE: AppShortcutsProvider {
         AppShortcut(intent: ApuntarPeso(),
                     phrases: ["Apunta mi peso en \(.applicationName)", "Apunta mi peso de hoy en \(.applicationName)"],
                     shortTitle: "Apuntar mi peso", systemImageName: "scalemass")
-        AppShortcut(intent: SaltarDescansoSiri(),
-                    phrases: ["Salta el descanso en \(.applicationName)", "Termina el descanso en \(.applicationName)"],
-                    shortTitle: "Saltar el descanso", systemImageName: "forward.end")
-        AppShortcut(intent: MasDescansoSiri(),
-                    phrases: ["Treinta segundos más en \(.applicationName)", "Dame treinta segundos más en \(.applicationName)"],
-                    shortTitle: "30 s más de descanso", systemImageName: "plus.circle")
+        // (tercera tanda) las dos órdenes del descanso, en un solo atajo: «Salta el descanso» y «Treinta segundos más»
+        AppShortcut(intent: DescansoSiri(),
+                    phrases: ["\(\.$accion) en \(.applicationName)"],
+                    shortTitle: "Saltar o alargar el descanso", systemImageName: "timer")
         // (IA del iPhone, segunda tanda, 14/12/2026) una receta del recetario («¿Qué receta?»; Recetas.swift)
         AppShortcut(intent: AbrirReceta(),
                     phrases: ["Busca una receta en \(.applicationName)", "Abre una receta de \(.applicationName)"],
                     shortTitle: "Abrir una receta", systemImageName: "book")
+        // (IA del iPhone, tercera tanda) «¿Qué ceno hoy?» y preguntar a tu historial o a las guías
+        AppShortcut(intent: QueCenoHoy(),
+                    phrases: ["Qué ceno hoy en \(.applicationName)", "Qué ceno en \(.applicationName)"],
+                    shortTitle: "Qué ceno hoy", systemImageName: "fork.knife.circle")
+        AppShortcut(intent: PreguntarAFBE(),
+                    phrases: ["Pregunta a \(.applicationName)", "Pregunta a mi historial en \(.applicationName)"],
+                    shortTitle: "Preguntar", systemImageName: "magnifyingglass")
     }
 }

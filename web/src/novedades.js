@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.323': {
+    // (14/12/2026: la IA del iPhone, tercera tanda, aprobada por Pelayo a las 8:27, con la política 2026-12.58. Sin migraciones.
+    // Las recetas con una foto, leer una captura y las órdenes nuevas de Siri salen con la app de la tienda que las trae)
+    atleta: [
+      'En la app de iPhone puedes contestar el check-in hablando: se rellena lo que cuentas y lo repasas antes de enviarlo.',
+      'En «Buscar en la app» puedes preguntar a las guías: «¿cómo respiro en la sentadilla?» te lleva al párrafo que lo explica.',
+    ],
+    coach: [
+      'En «Nuevo bloque», «Importar»: pegas una rutina (de Notion, un PDF o una nota) y se crean sus sesiones para revisarlas.',
+    ],
+  },
   '0.322': {
     // (14/12/2026: la IA del iPhone, segunda tanda, aprobada por Pelayo a las 7:12, con la política 2026-12.57. Sin migraciones.
     // La inteligencia visual y Siri para abrir una receta salen con la app 1.0.3 de la tienda)

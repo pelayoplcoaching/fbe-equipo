@@ -47,13 +47,14 @@ export async function pedirVoz() {
 }
 
 // Escucha hasta que se calla. alParcial(texto) con lo que va oyendo. → { texto, motivo }
-export async function escuchar({ maxSeg = 20, alParcial = null } = {}) {
+// pausa: los segundos callado que dan lo dicho por terminado (la app de iPhone que lo trae; si no, 1,6)
+export async function escuchar({ maxSeg = 20, alParcial = null, pausa = null } = {}) {
   const p = P();
   if (!p?.vozEscuchar) return escucharEnLaWeb({ alParcial });
   let oyente = null;
   try {
     if (alParcial && p.addListener) oyente = await Promise.resolve(p.addListener('vozParcial', (d) => { try { alParcial(String(d?.texto || '')); } catch { /* */ } })).catch(() => null);
-    const r = await Promise.resolve(p.vozEscuchar({ idioma: 'es-ES', maxSeg })).catch(() => null);
+    const r = await Promise.resolve(p.vozEscuchar({ idioma: 'es-ES', maxSeg, ...(pausa ? { pausa } : {}) })).catch(() => null);
     return { texto: typeof r?.texto === 'string' ? r.texto : null, motivo: r?.motivo || (r ? null : 'audio') };
   } finally {
     try { await oyente?.remove?.(); } catch { /* */ }

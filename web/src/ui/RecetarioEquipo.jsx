@@ -24,6 +24,7 @@ import { useFotoEquipo, fotoEquipo } from './fotos-equipo.js';
 import { num } from '../logica/calculos.js';
 import { BotonCompartirReceta } from './CompartirReceta.jsx';
 import { perezoso } from './perezoso.jsx';
+import { tomarQueCeno, EVENTO_QUE_CENO } from './que-ceno-pedido.js';
 // (IA del iPhone, segunda tanda, 14/12/2026) «¿Qué ceno?»: tres de sus recetas que encajan con lo que le queda hoy
 const QueCeno = perezoso(() => import('./atleta/QueCeno.jsx'), 'QueCeno', { mientras: null });
 
@@ -122,7 +123,21 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const [noComoPref, setNoComo] = usePreferencia('fbe-no-como', []);
   const noComo = useMemo(() => (esCoach ? [] : limpiarNoComo(noComoPref)), [noComoPref, esCoach]);
   const [editaNoComo, setEditaNoComo] = useState(false);
-  const [queCeno, setQueCeno] = useState(false);
+  // (IA del iPhone, tercera tanda) también pedido desde Hoy o por Siri (ui/que-ceno-pedido.js)
+  const pideQueCeno = !esCoach && !!atletaId && (enComidas || !alAnadir);
+  // (IA del iPhone, tercera tanda) buscar recetas con una foto: el iPhone reconoce lo que hay (sin Apple Intelligence) y
+  // la app enseña las recetas del equipo parecidas. Solo en la app de iPhone que lo trae.
+  const conFoto = !esCoach && !!pluginNativo('FbeApp')?.recetasDeFoto;
+  const [deFoto, setDeFoto] = useState(null);       // { ids } | { nada: true }
+  const [mirandoFoto, setMirandoFoto] = useState(false);
+  const fotoRef = useRef(null);
+  const [queCeno, setQueCeno] = useState(() => pideQueCeno && tomarQueCeno());
+  useEffect(() => {
+    if (!pideQueCeno) return undefined;
+    const al = () => { if (tomarQueCeno()) setQueCeno(true); };
+    window.addEventListener(EVENTO_QUE_CENO, al);
+    return () => window.removeEventListener(EVENTO_QUE_CENO, al);
+  }, [pideQueCeno]);
   // (9/12/2026, tanda 4) «Tus alimentos»: lo que marcó que no come (aquí o en su cuestionario) y su forma de comer también
   // ocultan recetas. Solo para el atleta (el coach, y quien mira el recetario sin ser atleta, lo ven entero)
   const alimentos = useAlimentos(esCoach ? null : atletaId);
@@ -138,6 +153,19 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   if (!recetas.length) {
     return <div class="panel"><Vacio ilustracion="recetas" imagen="vacio-recetas" titulo="El recetario está vacío">{esCoach ? 'Marca una receta como «Para todo el equipo» y la verán aquí todos tus atletas.' : yo?.modalidad === 'por_su_cuenta' ? 'Cuando haya recetas para todo el equipo, las verás aquí.' : 'Cuando tu coach añada recetas para todo el equipo, las verás aquí.'}</Vacio></div>;
   }
+  const buscarPorFoto = async (archivo) => {
+    if (!archivo) return;
+    setMirandoFoto(true);
+    try {
+      const [{ fotoParaModelo }, x] = await Promise.all([import('../logica/ia-comida.js'), import('./app-extra.js')]);
+      const r = await pluginNativo('FbeApp').recetasDeFoto({ base64: await fotoParaModelo(archivo, { lado: 768 }) });
+      const porSlug = new Map(filtrarRecetas(mias, { dietas, noComo }).map((y) => [x.slugReceta(y.nombre), y]));
+      const ids = (Array.isArray(r?.recetas) ? r.recetas : []).map((s) => porSlug.get(s)?.id).filter(Boolean);
+      setDeFoto(ids.length ? { ids } : { nada: true });
+    } catch { setDeFoto({ nada: true }); }
+    setMirandoFoto(false);
+  };
+  const deLaFoto = deFoto?.ids ? deFoto.ids.map((id) => mias.find((r) => r.id === id)).filter(Boolean) : null;
   const marcar = (r, si) => datos.alMomento(
     (d) => ({ ...d, favoritas: si ? [...new Set([...d.favoritas, r.id])] : d.favoritas.filter((id) => id !== r.id) }),
     () => guardarFavoritaEquipo({ backend }, atletaId, r.id, si),
@@ -153,6 +181,15 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
             <Icono n="estrella" /> <span>{new Date().getHours() >= 17 || new Date().getHours() < 4 ? '¿Qué ceno? Tres de tus recetas para hoy' : '¿Qué como? Tres de tus recetas para hoy'}</span>
           </button>
         )}
+        {conFoto && (
+          <>
+            <button type="button" class="btn-texto no-como-btn" data-receta-foto="" disabled={mirandoFoto} aria-busy={mirandoFoto ? 'true' : undefined} onClick={() => fotoRef.current?.click()}>
+              <Icono n="camara" /> <span>{mirandoFoto ? 'Mirando la foto…' : 'Buscar con una foto: tus recetas parecidas'}</span>
+            </button>
+            <input ref={fotoRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; buscarPorFoto(f); }} />
+          </>
+        )}
+        {deFoto?.nada && <p class="peq secundario" role="status">No he encontrado recetas parecidas a esa foto. <button type="button" class="btn-texto mini" onClick={() => setDeFoto(null)}>Vale</button></p>}
         {/* (10/12/2026, belleza) los filtros y las dietas, en una sola fila que se desliza */}
         <div class="rce-filtros">
         <div class="selector-chips" role="group" aria-label="Filtrar las recetas">
@@ -189,7 +226,13 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
         )}
         <p class="mini terciario" role="status">{!racion && vistas.length === recetas.length ? resumenRecetario(recetas) : vistas.length === 1 ? '1 receta' : `${vistas.length} recetas`}{ocultas > 0 ? ` · ${ocultas === 1 ? '1 oculta' : `${ocultas} ocultas`} por lo que no comes` : ''}</p>
       </div>
-      {!vistas.length && racion ? (
+      {deLaFoto?.length ? (
+        <section class="seccion" aria-labelledby="cap-foto">
+          <div class="seccion-cab"><h2 id="cap-foto">Parecidas a tu foto</h2><button type="button" class="btn btn-peq plano" onClick={() => setDeFoto(null)}>Ver todas</button></div>
+          <p class="mini terciario">Las ha elegido tu iPhone por lo que se ve en la foto, sin enviarla a ningún sitio.</p>
+          <Bloque capitulo="foto" bloque={null} recetas={deLaFoto} favoritas={favoritas} alAbrir={abrir} reinicio={`foto|${deFoto.ids.join()}`} ajuste={ajuste} />
+        </section>
+      ) : !vistas.length && racion ? (
         <div class="panel"><Vacio icono="proteina" imagen="vacio-recetas" titulo="Ninguna llega a tu ración" accion={<button type="button" class="btn" onClick={() => setRacion(null)}>Ver todas</button>}>
           {elFiltro !== 'todas' || capitulo || texto || dietas.length ? 'Prueba a quitar algún filtro o la búsqueda.' : 'Ninguna receta del recetario llega aún a tu ración. Puedes ver todas y elegir la que más se acerque.'}
         </Vacio></div>

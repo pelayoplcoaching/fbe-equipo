@@ -129,7 +129,7 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
-import { avisaAlMovil, esApp } from '../nativo.js';
+import { avisaAlMovil, esApp, pluginNativo } from '../nativo.js';
 import { PulsoSesion } from './PulsoSesion.jsx';
 import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
@@ -147,6 +147,8 @@ const HojaCompartirEquipo = perezoso(() => import('../Comunidad.jsx'), 'HojaComp
 const TraerDeSalud = perezoso(() => import('./CardioSalud.jsx'), 'TraerDeSalud', { mientras: null });
 // (alta, tanda 3) lo de la primera semana de quien va por su cuenta, en su trozo
 const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPrimeraSesion', { mientras: null });
+// (IA del iPhone, tercera tanda) la nota dictada, en limpio: solo en la app de iPhone, en su propio trozo
+const NotaEnLimpio = perezoso(() => import('./NotaEnLimpio.jsx'), 'NotaEnLimpio', { mientras: null });
 const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'TarjetaReferencia', { mientras: null });
 const ResultadoReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'ResultadoReferencia', { mientras: null });
 const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
@@ -1933,6 +1935,7 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
   const [rpe, setRpe] = useState(sesion.rpe_sesion ?? null);
   const [min, setMin] = useState(sesion.duracion_min ?? estimado);
   const [nota, setNota] = useState(sesion.nota_atleta || '');
+  const [dictada, setDictada] = useState(false);   // (IA del iPhone) la ha dictado: se puede dejar en limpio
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   // Cardio: si la sesión lo lleva pautado (o es de cardio), se apunta modalidad y kilómetros; los minutos son los de la sesión
@@ -2025,8 +2028,9 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
         <Paso id="t-min" valor={min} paso={conCardio && !cardioAparte ? 1 : 5} max={conCardio && !cardioAparte ? 600 : 300} dec={0} etiqueta={conCardio && !cardioAparte ? 'minutos de cardio' : 'minutos de sesión'} alCambiar={setMin} />
       </div>
       <div class="campo">
-        <div class="separa"><label for="t-nota">{suyo ? 'Nota' : 'Nota para tu coach'}</label><Dictar alTexto={(t) => setNota((n) => (n ? `${n.trimEnd()} ${t}` : t))} etiqueta="Dictar la nota" /></div>
+        <div class="separa"><label for="t-nota">{suyo ? 'Nota' : 'Nota para tu coach'}</label><Dictar alTexto={(t) => { setNota((n) => (n ? `${n.trimEnd()} ${t}` : t)); setDictada(true); }} etiqueta="Dictar la nota" /></div>
         <textarea id="t-nota" class="area" placeholder="Cómo te has sentido, molestias, cambios que hayas hecho…" value={nota} onInput={(e) => setNota(e.currentTarget.value)} />
+        {dictada && pluginNativo('FbeApp')?.iaResponder && <NotaEnLimpio texto={nota} alUsar={setNota} />}
         {duracionSeries && !sesion.completada && <span class="ayuda">La duración la hemos sacado de tus series (de la primera a la última). Cámbiala si no cuadra.</span>}
       </div>
       {error && <div class="error" role="alert">{error}</div>}

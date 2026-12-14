@@ -26,10 +26,12 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
   const voz = e?.voz && e.voz !== 'no';
   // (segunda tanda, 14/12/2026) la inteligencia visual y Siri para abrir una receta, solo con la app que ya las trae
   const conRecetas = !!pluginNativo('FbeApp')?.recetasVisual;
-  const frases = conRecetas ? [...FRASES_SIRI, 'Busca una receta en FBE Equipo'] : FRASES_SIRI;
+  // (tercera tanda) las recetas con una foto dentro de la app, leer una captura y las dos órdenes nuevas de Siri
+  const conTercera = !!pluginNativo('FbeApp')?.leerTextoFoto;
+  const frases = [...FRASES_SIRI, ...(conRecetas ? ['Busca una receta en FBE Equipo'] : []), ...(conTercera ? ['Qué ceno hoy en FBE Equipo', 'Pregunta a FBE Equipo'] : [])];
   const fila = (si, titulo, texto, falta, ilu) => (
     <li class="fila" key={titulo}>
-      {ilu && <Imagen id={ilu} clase="ico-ilu" tamanos="44px" />}
+      {ilu && hayImagen(ilu) && <Imagen id={ilu} clase="ico-ilu" tamanos="44px" />}
       <span class="pila-xs" style="flex:1;min-width:0">
         <strong>{titulo}</strong>
         <span class="peq secundario">{texto}</span>
@@ -53,8 +55,15 @@ export function HojaIAiPhone({ coach = false, alCerrar }) {
           {fila(voz, 'Pasar a texto las notas de voz', 'En Mensajes, las notas de voz que te llegan, escritas.', 'Este iPhone no reconoce la voz sin internet.', 'ia-voz-texto')}
           {!coach && fila(true, 'Pregunta a tu historial', 'En «Buscar en la app», preguntas «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.', null, 'ia-historial')}
           {!coach && fila(true, '¿Qué ceno?', 'En las recetas, tres de las tuyas que encajan con lo que te queda hoy y con lo que te apetece.', null, 'ia-que-ceno')}
-          {!coach && conRecetas && fila(modelo === 'si', 'Recetas con una foto', 'Con la inteligencia visual del iPhone, una foto o una captura de un plato te enseña recetas parecidas del recetario.', sinIA, 'ia-recetas-foto')}
+          {!coach && conTercera && fila(true, 'Recetas con una foto', `En el recetario, «Buscar con una foto» te enseña las recetas parecidas a un plato.${conRecetas ? ' Y con la inteligencia visual del iPhone, desde una foto o una captura.' : ''}`, null, 'ia-recetas-foto')}
+          {!coach && !conTercera && conRecetas && fila(modelo === 'si', 'Recetas con una foto', 'Con la inteligencia visual del iPhone, una foto o una captura de un plato te enseña recetas parecidas del recetario.', sinIA, 'ia-recetas-foto')}
+          {/* (tercera tanda, 14/12/2026) */}
+          {!coach && fila(modelo === 'si' && voz, 'El check-in, hablando', 'Cuentas tu semana de viva voz y se rellenan las preguntas de las que hablas, para repasarlo antes de enviar.', sinIA, 'ia-checkin-voz')}
+          {!coach && fila(modelo === 'si', 'Tu nota, en limpio', 'Al terminar la sesión, dictas la nota para tu coach y la deja sin muletillas, con lo que has dicho y nada más.', sinIA, 'ia-nota-limpia')}
+          {!coach && fila(modelo === 'si', 'Pregunta a las guías', 'En «Buscar en la app», «¿cómo respiro en la sentadilla?» te lleva al párrafo de la guía que lo explica, tal cual.', sinIA, 'ia-guias')}
           {coach && fila(modelo === 'si', 'Su semana, resumida', 'En la revisión semanal, lo que ha escrito cada atleta en tres líneas y lo que pide respuesta.', sinIA, 'ia-resumen-semana')}
+          {coach && fila(modelo === 'si', 'Contestar con tus frases', 'En el chat y en los comentarios, elige de tus respuestas guardadas las que encajan con lo que te han escrito; la retocas y la mandas.', sinIA, 'ia-frases-coach')}
+          {coach && fila(true, 'Importar una rutina', `En «Nuevo bloque», «Importar»: pegas una rutina${conTercera ? ' o la lees de una foto o una captura' : ''} y se crean sus sesiones para revisarlas.`, null, 'ia-importar-rutina')}
         </ul>
         <h3 class="etq h-con-ilu">{hayImagen('ia-siri') && <Imagen id="ia-siri" clase="ico-ilu" tamanos="44px" />}Pídeselo a Siri</h3>
         <ul class="lista pila-xs">{frases.map((f) => <li key={f} class="fila peq"><Icono n="micro" /> «Oye Siri, {f.charAt(0).toLowerCase() + f.slice(1)}»</li>)}</ul>

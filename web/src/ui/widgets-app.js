@@ -248,6 +248,15 @@ export function oirEnlaces() {
   if (oyendoEnlaces || !A?.addListener) return;
   oyendoEnlaces = true;
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
+    // (IA del iPhone, tercera tanda) Siri: «pregunta a FBE Equipo» (buscar?q=…) y «¿qué ceno hoy?» (que-ceno)
+    if (/^fbeequipo:\/\/ir\/buscar\?/i.test(String(d?.url || ''))) {
+      import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q) b.pedirBusquedaApp(q); }).catch(() => {});
+      return;
+    }
+    if (/^fbeequipo:\/\/ir\/que-ceno\/?$/i.test(String(d?.url || ''))) {
+      Promise.all([import('./que-ceno-pedido.js'), import('./app-extra.js')]).then(([q, x]) => q.pedirQueCeno({ enComidas: x.recetasEn() === 'comidas' })).catch(() => {});
+      return;
+    }
     const h = pantallaDeEnlace(d?.url);
     // (IA del iPhone, 13/12/2026) una receta del buscador del iPhone: a Recetas, con ella buscada
     const receta = h && /^#recetas\/([a-z0-9-]{1,60})$/.exec(h);

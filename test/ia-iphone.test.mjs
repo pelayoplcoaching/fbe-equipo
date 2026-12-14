@@ -84,7 +84,9 @@ check(/Lo ha mirado tu iPhone, sin enviar nada/.test(prod), 'y se dice que lo ha
 
 console.log('\nSiri');
 const atajos = leer('nativa/ios/App/App/Atajos.swift');
-for (const i of ['CuantaProteina', 'ApuntarPeso', 'SaltarDescansoSiri', 'MasDescansoSiri']) check(new RegExp(`AppShortcut\\(intent: ${i}\\(\\)`).test(atajos), `«${i}» en Siri y Atajos`);
+for (const i of ['CuantaProteina', 'ApuntarPeso', 'DescansoSiri']) check(new RegExp(`AppShortcut\\(intent: ${i}\\(\\)`).test(atajos), `«${i}» en Siri y Atajos`);
+// (tercera tanda) saltar y alargar el descanso, en un solo atajo con las dos frases de siempre
+check(/\.saltar: DisplayRepresentation\(title: "Salta el descanso", synonyms: \["Termina el descanso"/.test(atajos) && /\.mas30: DisplayRepresentation\(title: "Treinta segundos más"/.test(atajos) && /phrases: \["\\\(\\\.\$accion\) en \\\(\.applicationName\)"\]/.test(atajos), 'el descanso, en un solo atajo: «Salta el descanso» y «Treinta segundos más»');
 check((atajos.match(/AppShortcut\(intent:/g) || []).length <= 10, 'como mucho diez órdenes (el límite de Apple)');
 check(/requestValueDialog: IntentDialog\("¿Cuánto pesas hoy\?"\)/.test(atajos) && /kg >= 25, kg <= 300/.test(atajos), '«Apunta mi peso» pregunta cuánto y no acepta pesos imposibles');
 check(/!e\.enSerie && e\.fin > Date\(\)/.test(atajos), 'saltar o alargar el descanso solo si hay uno en marcha');
@@ -108,7 +110,7 @@ const hoja = leer('web/src/ui/HojaIAiPhone.jsx');
 check(/esApp\(\) && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone"/.test(aj) && /perezoso\(\(\) => import\('\.\/HojaIAiPhone\.jsx'\)/.test(aj), 'en Ajustes, solo en la app, «Lo que hace tu iPhone» (en su trozo)');
 check(/Todo se queda en tu móvil: no se envía nada/.test(hoja) && /Activa Apple Intelligence en Ajustes del iPhone/.test(hoja) && /Necesita iOS 27/.test(hoja), 'dice qué se hace en el móvil y qué falta si algo no está (Apple Intelligence, iOS 27)');
 // (segunda tanda) más «Busca una receta», solo con la app que ya la trae
-check((hoja.match(/en FBE Equipo'/g) || []).length === 7 && /conRecetas \? \[\.\.\.FRASES_SIRI, 'Busca una receta en FBE Equipo'\]/.test(hoja) && /Siri no dice tu peso en voz alta/.test(hoja), 'y las órdenes de Siri (seis, y «Busca una receta» con la app que la trae), con su aviso del peso');
+check((hoja.match(/en FBE Equipo'/g) || []).length === 8 && /conRecetas \? \['Busca una receta en FBE Equipo'\] : \[\]/.test(hoja) && /conTercera \? \['Qué ceno hoy en FBE Equipo', 'Pregunta a FBE Equipo'\] : \[\]/.test(hoja) && /Siri no dice tu peso en voz alta/.test(hoja), 'y las órdenes de Siri (seis, «Busca una receta» y, en la tercera tanda, «¿Qué ceno?» y «Pregunta», con la app que las trae), con su aviso del peso');
 check(/hayImagen\('ia-siri'\)/.test(hoja) && /'ia-en-tu-iphone' : 'ia-apagado'/.test(hoja), 'sus ilustraciones solo salen cuando existan');
 
 console.log('\nLas 7 ilustraciones');
@@ -127,7 +129,7 @@ check(/fbe-dictar-serie-visto/.test(leer('web/src/ui/atleta/DictarSerie.jsx')) &
 
 console.log('\nLa política 2026-12.56');
 const legalTxt = leer('web/src/legal.js');
-check(/VERSION_LEGAL = '2026-12\.5[67]'/.test(leer('web/src/legal-version.js')) && /pasar a texto las notas de voz que recibes \(con el reconocimiento de voz de Apple, en el propio iPhone; el texto de las notas se guarda solo en tu móvil\)/.test(legalTxt), 'la política cuenta lo de la voz, en el propio iPhone');
+check(/VERSION_LEGAL = '2026-12\.5[678]'/.test(leer('web/src/legal-version.js')) && /pasar a texto las notas de voz que recibes \(con el reconocimiento de voz de Apple, en el propio iPhone; el texto de las notas se guarda solo en tu móvil\)/.test(legalTxt), 'la política cuenta lo de la voz, en el propio iPhone');
 check(/Si tu coach usa la app de iPhone, puede resumir en su móvil/.test(legalTxt) && /Siri no lo dice en voz alta/.test(legalTxt) && /las recetas del equipo\)/.test(legalTxt), 'y el resumen del coach, Siri y las recetas en el buscador');
 check(/'La inteligencia de tu iPhone'/.test(leer('web/src/logica/privacidad-novedades.js')), 'con su novedad en el aviso');
 

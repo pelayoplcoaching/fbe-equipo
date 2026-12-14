@@ -43,7 +43,10 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
         CAPPluginMethod(name: "recetasVisual", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pantallaReceta", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pantallaReceta", returnType: CAPPluginReturnPromise),
+        // (IA del iPhone, tercera tanda) recetas parecidas a una foto y el texto de una captura (una rutina)
+        CAPPluginMethod(name: "recetasDeFoto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "leerTextoFoto", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -106,6 +109,28 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
             PantallaActual.receta(s, nombre: n, en: self?.bridge?.viewController)
             call.resolve()
         }
+    }
+
+    /// (IA del iPhone, tercera tanda) recetasDeFoto({ base64 }) → { recetas: [slug], etiquetas: [en inglés] }: lo que el
+    /// iPhone reconoce en la foto (Vision, sin Apple Intelligence) y las recetas guardadas que se le parecen. La foto no sale
+    /// del iPhone ni se guarda.
+    @objc func recetasDeFoto(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("base64"), b64.count <= 12_000_000, let d = Data(base64Encoded: b64), let img = UIImage(data: d)?.cgImage else {
+            call.resolve(["recetas": [String](), "etiquetas": [String]()]); return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let etiquetas = AlmacenRecetas.etiquetas(de: img)
+            call.resolve(["recetas": AlmacenRecetas.parecidas(etiquetas: etiquetas).map { $0.s }, "etiquetas": Array(etiquetas.prefix(6))])
+        }
+    }
+
+    /// (IA del iPhone, tercera tanda) leerTextoFoto({ base64 }) → { lineas: [texto] }: el texto de una foto o una captura (una
+    /// rutina en Notion, una hoja), de arriba abajo, leído en el iPhone (el mismo lector que las etiquetas)
+    @objc func leerTextoFoto(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("base64"), b64.count <= 12_000_000, let d = Data(base64Encoded: b64), let img = UIImage(data: d)?.cgImage else {
+            call.resolve(["lineas": [String]()]); return
+        }
+        ComidaNativa.lineas(de: img) { l in call.resolve(["lineas": l]) }
     }
 
     // MARK: la comida (Comida.swift)
@@ -172,7 +197,7 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     /// { idioma?, maxSeg? } → { texto, motivo } (texto null si no se ha oído nada)
     @objc func vozEscuchar(_ call: CAPPluginCall) {
-        VozFBE.shared.escuchar(idioma: call.getString("idioma") ?? "es-ES", maxSeg: call.getDouble("maxSeg") ?? 20) { t, m in
+        VozFBE.shared.escuchar(idioma: call.getString("idioma") ?? "es-ES", maxSeg: call.getDouble("maxSeg") ?? 20, pausa: call.getDouble("pausa") ?? 1.6) { t, m in
             call.resolve(["texto": t ?? NSNull(), "motivo": m ?? NSNull()])
         }
     }

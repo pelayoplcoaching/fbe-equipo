@@ -37,3 +37,7 @@
 .qc-quedan:not(#n):not(#n) { margin: 0; }
 .qc-ia:not(#n):not(#n), .qc-otras:not(#n):not(#n) { justify-self: start; }
 .qc-ilu:not(#n):not(#n) { width: 128px; height: 128px; margin: 0 auto; border-radius: var(--r); overflow: hidden; }
+/* (IA del iPhone, tercera tanda) lo que pides, hablando */
+.qc-fila-q:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-8); min-width: 0; }
+.qc-fila-q:not(#n):not(#n) > .buscador { flex: 1; min-width: 0; }
+.qc-dictar:not(#n):not(#n) { flex: none; }

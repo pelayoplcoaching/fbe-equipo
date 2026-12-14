@@ -28,6 +28,9 @@ import { rangoVolumenNivel, rangoNivel, limpiarObjetivoNivel, NOMBRE_NIVEL_VOLUM
 import { useNivelVolumen } from './nivel-volumen.js';
 import { EspecialesFicha } from './Especializar.jsx';
 import { EsfuerzoSemanaFicha } from './EsfuerzoSemana.jsx';
+import { perezoso } from '../perezoso.jsx';
+// (IA del iPhone, tercera tanda) «Importar» una rutina de un texto o una foto, en su propio trozo
+const ImportarRutina = perezoso(() => import('./ImportarRutina.jsx'), 'ImportarRutina', { mientras: null });
 import { fmtConDia, fmtCorta, hoyISO, lunesDe, sumarDias, rangoSemana, aISO, hace } from '../../logica/fechas.js';
 import { escribirPendiente, MAX_PENDIENTE } from '../../logica/radar/pendientes.js';
 import { pendienteHecho, contactoDeAtleta } from '../../datos/radar.js';
@@ -212,6 +215,7 @@ function NuevoBloque({ atleta, bloques, alCerrar, fase = null }) {
   const [origen, setOrigen] = useState(bloques.length ? 'copia' : 'plantilla');
   const [f, setF] = useState({ nombre: '', fecha: lunesSiguiente, semanas: 4, sesiones: 3, plantilla: '', copia: bloques[0]?.id || '' });
   const [ocupado, setOcupado] = useState(false);
+  const [importada, setImportada] = useState(null);   // (IA del iPhone, tercera tanda) las sesiones revisadas de «Importar»
   useEffect(() => { if (plantillas.datos?.length && !f.plantilla) setF((x) => ({ ...x, plantilla: plantillas.datos[0].id })); }, [plantillas.datos]);
   if (origen === 'plantilla' && plantillas.datos && !plantillas.datos.length) setOrigen('vacio');
   const cambiar = (k) => (e) => setF({ ...f, [k]: e.currentTarget.value });
@@ -221,6 +225,11 @@ function NuevoBloque({ atleta, bloques, alCerrar, fase = null }) {
     try {
       let b;
       if (origen === 'vacio') b = await api.nuevoBloque(atleta.id, { nombre: f.nombre || 'Nuevo bloque', fecha_inicio: f.fecha, semanas: Number(f.semanas), sesionesPorSemana: Number(f.sesiones) });
+      else if (origen === 'importar') {
+        if (!importada?.length) { setOcupado(false); return; }
+        b = await api.nuevoBloque(atleta.id, { nombre: f.nombre || 'Rutina importada', fecha_inicio: f.fecha, semanas: Number(f.semanas), sesionesPorSemana: importada.length });
+        await import('./ImportarRutina.jsx').then((m) => m.ponerSesiones({ api, backend }, b.id, importada));
+      }
       else b = await api.copiarBloque(origen === 'plantilla' ? f.plantilla : f.copia, { atleta_id: atleta.id, fecha_inicio: f.fecha, nombre: f.nombre || null });
       // (plan del año) desde «Nuevo bloque» de su fase, el bloque cuelga de ella
       if (fase && b?.id) await import('../../datos/api-plan.js').then((m) => m.colgarBloque(backend, b.id, fase)).catch(() => null);
@@ -235,7 +244,18 @@ function NuevoBloque({ atleta, bloques, alCerrar, fase = null }) {
           {plantillas.datos?.length > 0 && <button type="button" aria-pressed={origen === 'plantilla' ? 'true' : 'false'} onClick={() => setOrigen('plantilla')}>Plantilla</button>}
           {bloques.length > 0 && <button type="button" aria-pressed={origen === 'copia' ? 'true' : 'false'} onClick={() => setOrigen('copia')}>Copiar bloque</button>}
           <button type="button" aria-pressed={origen === 'vacio' ? 'true' : 'false'} onClick={() => setOrigen('vacio')}>Vacío</button>
+          <button type="button" aria-pressed={origen === 'importar' ? 'true' : 'false'} onClick={() => setOrigen('importar')}>Importar</button>
         </div>
+        {origen === 'importar' && !importada && <ImportarRutina alListo={setImportada} />}
+        {origen === 'importar' && importada && (
+          <div class="panel panel-pad fila-entre imp-lista-ok">
+            <span class="peq">{importada.length} {importada.length === 1 ? 'sesión' : 'sesiones'} y {importada.reduce((t, s) => t + s.ejercicios.length, 0)} ejercicios listos para la primera semana.</span>
+            <button type="button" class="btn btn-peq plano" onClick={() => setImportada(null)}>Cambiar</button>
+          </div>
+        )}
+        {origen === 'importar' && importada && (
+          <div class="campo"><label for="nb-sem-i">Semanas</label><Paso id="nb-sem-i" valor={Number(f.semanas)} paso={1} min={1} max={16} dec={0} etiqueta="semanas" alCambiar={(v) => setF({ ...f, semanas: v || 1 })} /></div>
+        )}
         {origen === 'plantilla' && (
           <div class="campo"><label for="nb-pl">Plantilla</label>
             <select id="nb-pl" class="selector" value={f.plantilla} onChange={cambiar('plantilla')}>{(plantillas.datos || []).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></div>
@@ -250,9 +270,11 @@ function NuevoBloque({ atleta, bloques, alCerrar, fase = null }) {
             <div class="campo"><label for="nb-ses">Sesiones por semana</label><Paso id="nb-ses" valor={Number(f.sesiones)} paso={1} min={1} max={7} dec={0} etiqueta="sesiones por semana" alCambiar={(v) => setF({ ...f, sesiones: v || 1 })} /></div>
           </div>
         )}
+        {(origen !== 'importar' || importada) && <>
         <div class="campo"><label for="nb-nombre">Nombre</label><input id="nb-nombre" class="entrada" placeholder={origen === 'vacio' ? 'Fuerza base' : 'Igual que el original'} value={f.nombre} onInput={cambiar('nombre')} /></div>
         <div class="campo"><label for="nb-fecha">Empieza el lunes</label><input id="nb-fecha" class="entrada" type="date" required value={f.fecha} onInput={cambiar('fecha')} /></div>
         <button class="btn btn-primario btn-grande" disabled={ocupado}>{ocupado ? 'Creando…' : 'Crear bloque'}</button>
+        </>}
       </form>
     </Hoja>
   );

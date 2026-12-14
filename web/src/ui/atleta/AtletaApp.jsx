@@ -382,6 +382,14 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
   const [verMas, setVerMas] = useState(false);
   // (tacto 243) el buscador único, desde «Más»
   const [buscando, setBuscando] = useState(false);
+  // (IA del iPhone, tercera tanda) «Oye Siri, pregunta a FBE Equipo»: abre «Buscar en la app» con la pregunta
+  useEffect(() => {
+    if (!esApp()) return undefined;
+    const al = () => import('../buscar-pedido.js').then((b) => { const q = b.tomarBusquedaApp(); if (q) { setVerMas(false); setBuscando({ q }); } }).catch(() => {});
+    al();
+    window.addEventListener('fbe-buscar-app', al);
+    return () => window.removeEventListener('fbe-buscar-app', al);
+  }, []);
   useEffect(() => { if (!estrecha) setVerMas(false); }, [estrecha]);   // al ensanchar la pantalla, «Más» deja de existir
   const enMas = (id) => reparto.mas.some(([t]) => t === id);
   const nuevasEnMas = enMas('equipo') && tab !== 'equipo' ? nuevasEquipo : 0;
@@ -474,7 +482,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
                 equipo: nuevasEnMas ? <span class="chip morado num">{nuevasEnMas > 99 ? '99+' : nuevasEnMas} {nuevasEnMas === 1 ? 'nueva' : 'nuevas'}</span> : null,
               }} />
           )}
-          {buscando && <BuscadorTodo secciones={TABS} irA={irAPestana} abrirSesion={compartido.abrirSesion} alCerrar={() => setBuscando(false)} leerRecetas={() => recetarioEquipo({ backend: backendG }, atletaId)} />}
+          {buscando && <BuscadorTodo key={buscando?.q || "buscar"} pregunta={buscando?.q || null} secciones={TABS} irA={irAPestana} abrirSesion={compartido.abrirSesion} alCerrar={() => setBuscando(false)} leerRecetas={() => recetarioEquipo({ backend: backendG }, atletaId)} />}
         </>
       )}
     </div>

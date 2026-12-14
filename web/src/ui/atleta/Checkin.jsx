@@ -23,6 +23,7 @@ import { semanaSalud } from '../../logica/integraciones.js';
 import { serieDias, datoSalud } from '../../logica/salud-vista.js';
 import { IcoSalud, MiniSalud, scSalud } from '../salud-graficas.jsx';
 import { leerBorradorCheckin, guardarBorradorCheckin, borrarBorradorCheckin, respuestasSemanaPasada, lineasSemanaCheckin } from '../../logica/cierre.js';
+import { pluginNativo } from '../nativo.js';
 
 // v0.49: las respuestas de una sola opción, en filas grandes (número y frase), fáciles de tocar con el pulgar
 // (v0.244) la ilustración de lo de quien va por su cuenta, con su lista, en su trozo
@@ -31,6 +32,8 @@ const Arte = perezoso(() => import('./EsencialArte.jsx'), 'Arte', { mientras: nu
 const CheckinResponde = perezoso(() => import('./EsencialAyuda.jsx'), 'CheckinResponde', { mientras: null });
 // (v0.256) las zonas y la escala de 0 a 10, en el trozo del motor de molestias
 const MolestiasDolor = perezoso(() => import('./EsencialDolor.jsx'), 'MolestiasDolor', { mientras: null });
+// (IA del iPhone, tercera tanda) contestar hablando: solo en la app de iPhone, en su propio trozo
+const CheckinHablado = perezoso(() => import('./CheckinHablado.jsx'), 'CheckinHablado', { mientras: null });
 function OpcionesGrandes({ etiqueta, opciones, valor, alCambiar }) {
   return (
     <div class="opciones-grandes" role="group" aria-label={etiqueta}>
@@ -514,6 +517,18 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
         <p class="peq secundario ck-borrador"><button type="button" class="btn btn-peq" onClick={() => { const a = respuestasSemanaPasada(datos.datos.anterior); setF((x) => ({ ...a, ...Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v != null && v !== '')) })); setCopiado(true); aviso('Copiadas las respuestas de la semana pasada; cambia lo que sea distinto'); ir(total); }}><Icono n="duplicar" /> Igual que la semana pasada</button></p>
       )}
 
+      {/* (IA del iPhone, tercera tanda) contarlo hablando: rellena lo dicho y lleva al repaso */}
+      {!yaEnviado && paso === 0 && pluginNativo('FbeApp')?.iaResponder && (
+        <CheckinHablado campos={[...(ver('descanso') ? ['energia', 'recuperacion', 'motivacion'] : []), ...(ver('alimentacion') ? ['saciedad', 'satisfaccion_dieta'] : [])]}
+          conSueno={!!ver('descanso')} conPeso={!!ver('peso')} conMolestias={!!ver('molestias')}
+          alRellenar={(res, { dolor }) => {
+            setF((x) => ({ ...(x || {}), ...res.f, notas: res.f.notas ? (x?.notas?.trim() ? `${x.notas.trimEnd()}\n${res.f.notas}` : res.f.notas) : x?.notas }));
+            if (res.peso != null) setPeso(res.peso);
+            const n = res.rellenas.length;
+            aviso(`Rellenado con lo que has dicho (${n} ${n === 1 ? 'respuesta' : 'respuestas'}): repásalo y envíalo.${dolor ? ' Has hablado de una molestia: márcala en su pregunta.' : ''}`);
+            ir(total);
+          }} />
+      )}
       <div class="ck-progreso">
         <div class="separa">
           <span class="peq secundario num" aria-hidden="true">{enRevision ? 'Repaso' : `${paso + 1} de ${total}`}</span>

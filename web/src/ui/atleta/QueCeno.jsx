@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, usePreferencia } from '../comunes.jsx';
 import { pluginNativo } from '../nativo.js';
+import { Dictar } from '../Dictar.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { anadirImagenes } from '../../logica/imagenes.js';
 import LISTA_TROZOS from '../../datos/imagenes-trozos.json';
@@ -25,6 +26,7 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
   const [deIA, setDeIA] = useState(null);   // { texto, toma, elegidas: [ids] }
   const [modelo, setModelo] = useState(null);
   const [pensando, setPensando] = useState(false);
+  const [dicho, setDicho] = useState(0);   // (IA del iPhone, tercera tanda) lo que pide, hablando
   const [elegido] = usePreferencia(`fbe-nut-dia-${hoy}`, null);
   // Lo que le queda hoy (como el dial de Hoy): solo si lleva la nutrición y su plan cuenta kcal
   const res = useCarga(() => (conPlan ? api.resumenNutricion(atleta.id, hoy, { entrenaHoy: elegido ? elegido === 'entreno' : null }).catch(() => null) : Promise.resolve(null)), [atleta.id, hoy, conPlan, elegido]);
@@ -56,6 +58,7 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
     } catch { setDeIA({ texto: pedido, toma, elegidas: [] }); }
     setPensando(false);
   };
+  useEffect(() => { if (dicho && puedeIA) entender(); }, [dicho]);
   const cifras = (r) => {
     const m = macros(r) || {};
     const t = textoTiempo(r);
@@ -76,11 +79,14 @@ export function QueCeno({ recetas = [], macros = (r) => r, favoritas = new Set()
               : 'Hoy ya llegas a las kcal de tu plan.'}
           </p>
         )}
-        <form class="buscador" onSubmit={(e) => { e.preventDefault(); entender(); }}>
-          <Icono n="receta" />
-          <input class="entrada" type="search" enterkeyhint="search" maxLength={80} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
-            placeholder="¿Algo en concreto? Rápida, con pescado, sin horno…" aria-label="Lo que te apetece (opcional)" />
-        </form>
+        <div class="qc-fila-q">
+          <form class="buscador" onSubmit={(e) => { e.preventDefault(); entender(); }}>
+            <Icono n="receta" />
+            <input class="entrada" type="search" enterkeyhint="search" maxLength={80} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
+              placeholder="¿Algo en concreto? Rápida, con pescado, sin horno…" aria-label="Lo que te apetece (opcional)" />
+          </form>
+          <Dictar etiqueta="Hablar" clase="qc-dictar" alTexto={(t) => { setTexto(t.replace(/[.\s]+$/, '').slice(0, 80)); setDicho((n) => n + 1); }} />
+        </div>
         {puedeIA && (
           <button type="button" class="btn btn-peq qc-ia" onClick={entender} disabled={pensando} aria-busy={pensando ? 'true' : undefined}>
             <Icono n="estrella" /> {pensando ? 'Leyendo lo que pides…' : 'Entenderlo con tu iPhone'}

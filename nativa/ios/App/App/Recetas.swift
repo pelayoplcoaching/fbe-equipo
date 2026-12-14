@@ -7,6 +7,7 @@ import CoreTransferable
 #if canImport(VisualIntelligence)
 import VisualIntelligence
 #endif
+import Vision
 
 // (IA del iPhone, segunda tanda, 14/12/2026) Las recetas del equipo, para el propio iPhone:
 //   · la inteligencia visual (iOS 26): una foto o una captura de un plato → las recetas parecidas de la app;
@@ -190,5 +191,17 @@ enum PantallaActual {
         }
         vista.userActivity = a
         a.becomeCurrent()
+    }
+}
+
+// (IA del iPhone, tercera tanda, 14/12/2026) «Buscar con una foto» dentro del recetario: lo que el iPhone reconoce en la
+// foto con Vision (vale en más iPhones que la inteligencia visual: no necesita Apple Intelligence), en inglés y de más a
+// menos seguro; `parecidas` lo convierte en nuestras recetas.
+extension AlmacenRecetas {
+    static func etiquetas(de imagen: CGImage) -> [String] {
+        let peticion = VNClassifyImageRequest()
+        do { try VNImageRequestHandler(cgImage: imagen, options: [:]).perform([peticion]) } catch { return [] }
+        let obs = (peticion.results ?? []).filter { $0.confidence >= 0.12 }.sorted { $0.confidence > $1.confidence }
+        return obs.prefix(12).map { $0.identifier.replacingOccurrences(of: "_", with: " ") }
     }
 }

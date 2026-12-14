@@ -177,3 +177,36 @@
 .ind-activa:not(#n):not(#n) { color: var(--morado); }
 .ind-globo:not(#n):not(#n) { position: absolute; right: calc(100% + var(--esp-10)); transform: translateY(-50%); padding: var(--esp-8) var(--esp-14); border-radius: var(--r-14); background: var(--flota); color: var(--sobre-flota); font-size: var(--letra-16); font-weight: 700; white-space: nowrap; pointer-events: none; }
 @media (prefers-reduced-transparency: reduce) { .ind-raiz:not(#n):not(#n) { background: var(--hoja); } }
+
+/* (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: tu iPhone elige de tus respuestas guardadas */
+.tf-ia:not(#n):not(#n) { min-width: 0; }
+.tf-ia-b:not(#n):not(#n) { justify-self: start; }
+.tf-ia-lista:not(#n):not(#n) { display: grid; gap: var(--esp-6); padding: var(--esp-4); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra-alta); }
+.tf-ia-r:not(#n):not(#n) { display: grid; gap: var(--esp-2); min-height: 44px; padding: var(--esp-10) var(--esp-12); border: 0; border-radius: var(--r-10); background: none; color: var(--tinta); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.tf-ia-r:not(#n):not(#n):hover, .tf-ia-r:not(#n):not(#n):active { background: var(--morado-suave); }
+.tf-ia-r:not(#n):not(#n):focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: -2px; }
+.tf-ia-lista:not(#n):not(#n) > .mini { padding: 0 var(--esp-12) var(--esp-6); }
+
+/* (IA del iPhone, tercera tanda) la nota dictada de la sesión, en limpio */
+.nl-b:not(#n):not(#n) { justify-self: start; }
+.nl-caja:not(#n):not(#n) { padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: var(--morado-suave); border-inline-start: var(--filo-fuerte) solid var(--morado); }
+.nl-texto:not(#n):not(#n) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tinta); }
+
+/* (IA del iPhone, tercera tanda) «Buscar en la app»: preguntar hablando y el párrafo de las guías */
+.bus-fila-q:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-8); min-width: 0; }
+.bus-fila-q:not(#n):not(#n) > .buscador { flex: 1; min-width: 0; }
+.bus-dictar:not(#n):not(#n) { flex: none; }
+.bus-guia-texto:not(#n):not(#n) { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--tinta); }
+
+/* (IA del iPhone, tercera tanda) el check-in, hablando */
+.ck-hablado:not(#n):not(#n) { border-inline-start: var(--filo-fuerte) solid var(--morado); }
+.ck-hablado-b:not(#n):not(#n) { justify-self: start; }
+.ck-hablado-texto:not(#n):not(#n) { margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--morado-suave); color: var(--tinta); overflow-wrap: anywhere; }
+
+/* (IA del iPhone, tercera tanda) importar una rutina de un texto o una foto */
+.imp-texto:not(#n):not(#n) { min-height: 9rem; font-family: inherit; }
+.imp-lista:not(#n):not(#n) { margin: 0; padding: 0; list-style: none; }
+.imp-ej:not(#n):not(#n) { display: grid; gap: var(--esp-6); padding: var(--esp-10) 0; border-top: var(--filo-fino) solid var(--linea); min-width: 0; }
+.imp-ej:not(#n):not(#n) .selector { max-width: 100%; }
+.imp-falta:not(#n):not(#n) { padding-inline-start: var(--esp-10); border-inline-start: var(--filo-fuerte) solid var(--aviso); }
+.imp-falta:not(#n):not(#n) .selector { border-color: var(--aviso); }

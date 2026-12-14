@@ -105,9 +105,9 @@ final class VozFBE: NSObject {
         }
     }
 
-    /// Escucha hasta que se calla (1,6 s después de lo último), 6 s sin decir nada o `maxSeg`. `fin` recibe el texto, o nil y
-    /// el motivo («no», «permiso», «audio», «nada»)
-    func escuchar(idioma: String, maxSeg: Double, fin: @escaping (String?, String?) -> Void) {
+    /// Escucha hasta que se calla (`pausa` s después de lo último: 1,6 de serie; el check-in hablado, más), 6 s sin decir nada
+    /// o `maxSeg`. `fin` recibe el texto, o nil y el motivo («no», «permiso», «audio», «nada»)
+    func escuchar(idioma: String, maxSeg: Double, pausa: Double = 1.6, fin: @escaping (String?, String?) -> Void) {
         DispatchQueue.main.async {
             self.terminar(texto: nil, motivo: "otra")
             guard let r = Self.reconocedor(idioma) else { fin(nil, "no"); return }
@@ -139,7 +139,7 @@ final class VozFBE: NSObject {
                     guard let self = self, self.alFin != nil else { return }
                     if let res = res {
                         let t = res.bestTranscription.formattedString
-                        if !t.isEmpty, t != self.ultimo { self.ultimo = t; self.alParcial?(t); self.callarEn(1.6) }
+                        if !t.isEmpty, t != self.ultimo { self.ultimo = t; self.alParcial?(t); self.callarEn(max(1.2, min(pausa, 4))) }
                         if res.isFinal { self.terminar(texto: self.ultimo, motivo: nil) }
                     } else if err != nil {
                         self.terminar(texto: self.ultimo, motivo: "nada")
