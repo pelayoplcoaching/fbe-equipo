@@ -55,6 +55,14 @@
 		FBE519BE48E89E7296AF3D91 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FBE56268717F8025EC1421E3 /* Assets.xcassets */; };
 		FBE5E8655CAF2BFF923D2FE4 /* FBEReloj.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = FBE5F4C4CBD986E77C186794 /* FBEReloj.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBE5AC4429088C3A91922647 /* RelojPuente.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */; };
+		FBE5AE7B0AA0DCF1C764A77F /* GrabadoraVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE56C1B1ADB6FAC5EEF13B4 /* GrabadoraVideo.swift */; };
+		FBE5F9B41E319C971B984377 /* GrabadoraVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE56C1B1ADB6FAC5EEF13B4 /* GrabadoraVideo.swift */; };
+		FBE50DE0970EB52F79B4F39D /* FBECamaraExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE51BFAA8E6894C95457EE9 /* FBECamaraExtension.swift */; };
+		FBE5F19D700BC257277A57AD /* CamaraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */; };
+		FBE5423333FE918BE7BB0F0B /* CamaraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */; };
+		FBE5D0433BC5F7CFA0FB20CC /* CamaraIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */; };
+		FBE5F7FA592672A6C2608F01 /* FBECamara.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FBE5EB7C6D87042EEFA76310 /* Camara.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE53AA6AC804C54A2185525 /* Camara.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +86,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = FBE54C343E3FFC1FD24BDB9F;
 			remoteInfo = FBEReloj;
+		};
+		FBE5307E4B9C19CFC70814B3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBE51249ED370659B9BA69D2;
+			remoteInfo = FBECamara;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -103,6 +118,17 @@
 				FBE5E8655CAF2BFF923D2FE4 /* FBEReloj.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBE5B97864B410A1DC6B3975 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				FBE5F7FA592672A6C2608F01 /* FBECamara.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -160,6 +186,12 @@
 		FBE56268717F8025EC1421E3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FBE5F4C4CBD986E77C186794 /* FBEReloj.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FBEReloj.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelojPuente.swift; sourceTree = "<group>"; };
+		FBE56C1B1ADB6FAC5EEF13B4 /* GrabadoraVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrabadoraVideo.swift; sourceTree = "<group>"; };
+		FBE51BFAA8E6894C95457EE9 /* FBECamaraExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FBECamaraExtension.swift; sourceTree = "<group>"; };
+		FBE5D4C5451ABF8985154386 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CamaraIntent.swift; sourceTree = "<group>"; };
+		FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = FBECamara.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBE53AA6AC804C54A2185525 /* Camara.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camara.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -192,6 +224,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE551B3CB0B717CA1D5DB21 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -199,6 +238,7 @@
 			isa = PBXGroup;
 			children = (
 				FBE5A1D1000000000000001C /* FBEWidgets */,
+				FBE5FCE7B9D255AFD9D36B28 /* FBECamara */,
 				FBE5596341A44DAA6E819769 /* FBEAvisos */,
 				FBE5E23C7639F519E11D0822 /* FBEReloj */,
 				FBE5A1D1000000000000001B /* Compartido */,
@@ -212,6 +252,7 @@
 			isa = PBXGroup;
 			children = (
 				FBE5A1D10000000000000019 /* FBEWidgets.appex */,
+				FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */,
 				FBE53DADC69DE0816B481217 /* FBEAvisos.appex */,
 				FBE5F4C4CBD986E77C186794 /* FBEReloj.app */,
 				504EC3041FED79650016851F /* App.app */,
@@ -222,6 +263,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE53AA6AC804C54A2185525 /* Camara.swift */,
 				FBE52FC0EDE7C96E9370BD27 /* RelojPuente.swift */,
 				FBE5E59BC03D3A4A21706902 /* Pulso.swift */,
 				FBE55EFA2C732D90E1B122A5 /* Comida.swift */,
@@ -253,6 +295,7 @@
 		FBE5A1D1000000000000001B /* Compartido */ = {
 			isa = PBXGroup;
 			children = (
+				FBE57548FBD75CDB0FD38DEF /* CamaraIntent.swift */,
 				FBE552235572E6C51D409579 /* Alarma.swift */,
 				FBE5A1D10000000000000001 /* WidgetsDatos.swift */,
 				FBE5A1D10000000000000004 /* Descanso.swift */,
@@ -301,6 +344,16 @@
 			path = FBEReloj;
 			sourceTree = "<group>";
 		};
+		FBE5FCE7B9D255AFD9D36B28 /* FBECamara */ = {
+			isa = PBXGroup;
+			children = (
+				FBE51BFAA8E6894C95457EE9 /* FBECamaraExtension.swift */,
+				FBE56C1B1ADB6FAC5EEF13B4 /* GrabadoraVideo.swift */,
+				FBE5D4C5451ABF8985154386 /* Info.plist */,
+			);
+			path = FBECamara;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -313,11 +366,13 @@
 				504EC3021FED79650016851F /* Resources */,
 				FBE5A1D10000000000000021 /* Embed Foundation Extensions */,
 				FBE51A3269E3343A4BBF7C5A /* Embed Watch Content */,
+				FBE5B97864B410A1DC6B3975 /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				FBE5A1D10000000000000023 /* PBXTargetDependency */,
+				FBE520EAEE9364D60D4B78F3 /* PBXTargetDependency */,
 				FBE526F24B1132D2408FC9F0 /* PBXTargetDependency */,
 				FBE5507EC4CA9AEF320C66AD /* PBXTargetDependency */,
 			);
@@ -380,6 +435,23 @@
 			productReference = FBE5F4C4CBD986E77C186794 /* FBEReloj.app */;
 			productType = "com.apple.product-type.application";
 		};
+		FBE51249ED370659B9BA69D2 /* FBECamara */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FBE527E33732C3C5360F41B1 /* Build configuration list for PBXNativeTarget "FBECamara" */;
+			buildPhases = (
+				FBE5D6E3A8DD9FBE8352DDD7 /* Sources */,
+				FBE551B3CB0B717CA1D5DB21 /* Frameworks */,
+				FBE5F9D8AE343B8A75B643CE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FBECamara;
+			productName = FBECamara;
+			productReference = FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -390,6 +462,9 @@
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
 					FBE5A1D1000000000000001D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					FBE51249ED370659B9BA69D2 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 					FBE5F62F510E0BE5C8B272DD = {
@@ -423,6 +498,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				FBE5A1D1000000000000001D /* FBEWidgets */,
+				FBE51249ED370659B9BA69D2 /* FBECamara */,
 				FBE5F62F510E0BE5C8B272DD /* FBEAvisos */,
 				FBE54C343E3FFC1FD24BDB9F /* FBEReloj */,
 			);
@@ -466,6 +542,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5F9D8AE343B8A75B643CE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -473,6 +556,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5EB7C6D87042EEFA76310 /* Camara.swift in Sources */,
+				FBE5AE7B0AA0DCF1C764A77F /* GrabadoraVideo.swift in Sources */,
+				FBE5F19D700BC257277A57AD /* CamaraIntent.swift in Sources */,
 				FBE5AC4429088C3A91922647 /* RelojPuente.swift in Sources */,
 				FBE54838FB543D587A8A34BD /* Pulso.swift in Sources */,
 				FBE5B74FB63258891F043B36 /* Comida.swift in Sources */,
@@ -498,6 +584,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5423333FE918BE7BB0F0B /* CamaraIntent.swift in Sources */,
 				FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */,
 				FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */,
 				FBE5A1D10000000000000006 /* Descanso.swift in Sources */,
@@ -533,6 +620,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5D6E3A8DD9FBE8352DDD7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBE50DE0970EB52F79B4F39D /* FBECamaraExtension.swift in Sources */,
+				FBE5F9B41E319C971B984377 /* GrabadoraVideo.swift in Sources */,
+				FBE5D0433BC5F7CFA0FB20CC /* CamaraIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -550,6 +647,11 @@
 			isa = PBXTargetDependency;
 			target = FBE54C343E3FFC1FD24BDB9F /* FBEReloj */;
 			targetProxy = FBE5F00F2A38EA7D868F4C59 /* PBXContainerItemProxy */;
+		};
+		FBE520EAEE9364D60D4B78F3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBE51249ED370659B9BA69D2 /* FBECamara */;
+			targetProxy = FBE5307E4B9C19CFC70814B3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -698,6 +800,8 @@
 					AlarmKit,
 					"-weak_framework",
 					FoundationModels,
+					"-weak_framework",
+					LockedCameraCapture,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -728,6 +832,8 @@
 					AlarmKit,
 					"-weak_framework",
 					FoundationModels,
+					"-weak_framework",
+					LockedCameraCapture,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -902,6 +1008,54 @@
 			};
 			name = Release;
 		};
+		FBE54AB56A4F9A71B30DEFA7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBECamara/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.camara;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FBE5886EDBF5065188C991A0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBECamara/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.camara;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -946,6 +1100,15 @@
 			buildConfigurations = (
 				FBE58F5466D826A762EC5154 /* Debug */,
 				FBE532189F79A9142A66252E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FBE527E33732C3C5360F41B1 /* Build configuration list for PBXNativeTarget "FBECamara" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBE54AB56A4F9A71B30DEFA7 /* Debug */,
+				FBE5886EDBF5065188C991A0 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

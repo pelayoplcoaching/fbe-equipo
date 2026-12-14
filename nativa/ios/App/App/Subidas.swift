@@ -45,6 +45,13 @@ final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelega
         try h.write(contentsOf: datos)
     }
 
+    /// (nativas) Un vídeo que ya está en el iPhone (la cámara nativa): se copia como si hubiera llegado a trozos
+    func usarArchivo(id: String, desde u: URL) throws {
+        let url = archivo(id)
+        try? FileManager.default.removeItem(at: url)
+        try FileManager.default.copyItem(at: u, to: url)
+    }
+
     // MARK: subir
     /// url: la subida firmada; tipo: el del archivo; ext: la de su ruta (mov, mp4…); comprimir: si es un vídeo
     func subir(id: String, url: URL, tipo: String, ext: String, apikey: String, comprimir: Bool, alEmpezar: @escaping (Bool, String?) -> Void) {
@@ -90,7 +97,9 @@ final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelega
             guard let pista = try? await asset.loadTracks(withMediaType: .video).first,
                   let tam = try? await pista.load(.naturalSize), let tasa = try? await pista.load(.estimatedDataRate) else { listo(nil); return }
             let lado = max(abs(tam.width), abs(tam.height))
-            guard lado > 1920 || tasa > 12_000_000 else { listo(nil); return }
+            // (nativas) la cámara lenta del iPhone graba en HEVC: se pasa siempre a H.264, con los mismos fotogramas
+            let ritmo = (try? await pista.load(.nominalFrameRate)) ?? 30
+            guard lado > 1920 || tasa > 12_000_000 || ritmo > 61 else { listo(nil); return }
             let tipo: AVFileType = ext.lowercased() == "mp4" ? .mp4 : .mov
             guard let s = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1920x1080) else { listo(nil); return }
             let destino = archivo(id, "c.\(ext.lowercased() == "mp4" ? "mp4" : "mov")")

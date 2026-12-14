@@ -21,6 +21,7 @@ struct FBEWidgets: WidgetBundle {
         if #available(iOSApplicationExtension 18.0, *) {
             ControlSesion()
             ControlDescanso()
+            ControlGrabarSerie()
         }
     }
 }
@@ -65,5 +66,21 @@ struct ControlDescanso: ControlWidget {
         }
         .displayName("Descanso de 2 min")
         .description("Arranca un descanso de 2 minutos.")
+    }
+}
+
+/// (Nativas: 1) Abre la cámara de FBE Equipo para grabar la serie, también con el iPhone bloqueado (FBECamara). Se pone
+/// en la pantalla bloqueada, en el Centro de control, en el botón de Acción o en el botón Cámara.
+@available(iOS 18.0, *)
+struct ControlGrabarSerie: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "fbe.control.grabar") {
+            ControlWidgetButton(action: GrabarSerieIntent()) {
+                Label("Grabar la serie", systemImage: "video.fill")
+            }
+            .tint(Paleta.oro)
+        }
+        .displayName("Grabar la serie")
+        .description("Abre la cámara para grabar tu serie, también con el iPhone bloqueado.")
     }
 }

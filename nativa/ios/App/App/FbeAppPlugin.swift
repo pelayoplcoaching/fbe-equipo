@@ -57,7 +57,15 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "subidaTrozo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "subirFondo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "subidaCancelar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "subidaEstado", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "subidaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subidaArchivo", returnType: CAPPluginReturnPromise),
+        // (nativas, 14/12/2026) la cámara lenta del iPhone y la de la pantalla bloqueada (Camara.swift)
+        CAPPluginMethod(name: "camaraCapacidad", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraGrabar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraRecortar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraBloqueada", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraBorrar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraContexto", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -196,6 +204,57 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func subidaEstado(_ call: CAPPluginCall) {
         call.resolve(SubidasFondo.shared.estado(id: call.getString("id") ?? "") ?? ["estado": "nada"])
+    }
+    /// subidaArchivo({ id, ruta }): un vídeo que ya está en el iPhone (de la cámara nativa) va a la subida sin pasar a trozos
+    @objc func subidaArchivo(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty, let u = CamaraNativa.valida(call.getString("ruta") ?? "") else { call.reject("Archivo no válido"); return }
+        do { try SubidasFondo.shared.usarArchivo(id: id, desde: u); call.resolve() } catch { call.reject(error.localizedDescription) }
+    }
+
+    // MARK: la cámara (Camara.swift)
+
+    /// { fps: lo más que da la cámara de atrás, bloqueada: si hay cámara en la pantalla bloqueada (iOS 18) }
+    @objc func camaraCapacidad(_ call: CAPPluginCall) {
+        DispatchQueue.global(qos: .userInitiated).async { call.resolve(CamaraNativa.capacidad()) }
+    }
+    /// camaraGrabar({ fps, cuenta, parar, trasera, titulo }) -> { ruta, fps, segundos, ancho, alto, bytes } o { cancelado: true }
+    @objc func camaraGrabar(_ call: CAPPluginCall) {
+        var o = GrabadoraVideo.Opciones()
+        o.fps = max(30, min(240, call.getInt("fps") ?? 240))
+        o.cuenta = max(0, min(10, call.getInt("cuenta") ?? 0))
+        o.maximo = 60
+        o.parar = max(0, min(o.maximo, call.getInt("parar") ?? 0))
+        o.trasera = call.getBool("trasera") ?? true
+        o.titulo = call.getString("titulo").map { String($0.prefix(60)) }
+        Task { @MainActor in
+            guard let vc = self.bridge?.viewController else { call.resolve(["cancelado": true]); return }
+            CamaraNativa.grabar(desde: vc, opciones: o) { r in
+                if let r { call.resolve(CamaraNativa.describir(r)) } else { call.resolve(["cancelado": true]) }
+            }
+        }
+    }
+    /// camaraRecortar({ ruta, inicio, fin }) -> { ruta, bytes } (sin volver a comprimir)
+    @objc func camaraRecortar(_ call: CAPPluginCall) {
+        guard let u = CamaraNativa.valida(call.getString("ruta") ?? "") else { call.reject("Archivo no válido"); return }
+        CamaraNativa.recortar(u, inicio: call.getDouble("inicio") ?? 0, fin: call.getDouble("fin") ?? 0) { r in
+            if let r { call.resolve(["ruta": r.path, "bytes": CamaraNativa.tamano(r)]) } else { call.reject("No se ha podido recortar") }
+        }
+    }
+    /// Los vídeos de la pantalla bloqueada que esperan: { lista: [{ ruta, bytes, t, fps, segundos, marca, ejercicio, serie, ejercicioId, sesionEjercicioId }] }
+    @objc func camaraBloqueada(_ call: CAPPluginCall) {
+        Task { call.resolve(["lista": await CamaraNativa.recoger()]) }
+    }
+    @objc func camaraBorrar(_ call: CAPPluginCall) {
+        CamaraNativa.borrar(call.getString("ruta") ?? "")
+        call.resolve()
+    }
+    /// camaraContexto({ ejercicio, serie, marca, ejercicioId, sesionEjercicioId }) o camaraContexto({}) para quitarlo
+    @objc func camaraContexto(_ call: CAPPluginCall) {
+        var d: [String: Any] = [:]
+        for k in ["ejercicio", "serie", "marca", "ejercicioId", "sesionEjercicioId"] { if let v = call.getString(k), !v.isEmpty { d[k] = v } }
+        if let f = call.getInt("fps") { d["fps"] = f }
+        let quitar = d["ejercicio"] == nil
+        Task { await CamaraNativa.contexto(quitar ? nil : d); call.resolve() }
     }
 
     @objc func accesosRapidos(_ call: CAPPluginCall) {
