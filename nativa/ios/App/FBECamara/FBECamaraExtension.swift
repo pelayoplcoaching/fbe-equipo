@@ -28,7 +28,7 @@ struct CamaraBloqueada: UIViewControllerRepresentable {
         g.opciones.carpeta = sesion.sessionContentURL
         g.opciones.fps = 240
         g.opciones.bloqueada = true
-        g.opciones.maximo = 60
+        g.opciones.maximo = 45
         // Lo que toca en la sesión (si la app lo ha puesto hace poco)
         Task { @MainActor [weak g] in
             if let g, let c = try? await GrabarSerieIntent.appContext, c.vigente {

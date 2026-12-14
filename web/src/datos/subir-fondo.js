@@ -23,7 +23,12 @@ export async function subirEnFondo({ sb, bucket, ruta, archivo, tipo, anonKey, a
   } catch { return 'otra'; }
   if (!/^https:\/\//.test(firmada || '')) return 'otra';
   const id = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-  try {
+  // (nativas) Un vídeo de la cámara del iPhone ya está en el iPhone: se usa tal cual, sin pasar a trozos
+  let yaEsta = false;
+  if (archivo.rutaNativa && P.subidaArchivo) {
+    try { await P.subidaArchivo({ id, ruta: archivo.rutaNativa }); yaEsta = true; alProgreso?.(0.2); } catch { yaEsta = false; }
+  }
+  if (!yaEsta) try {
     for (let o = 0; o < archivo.size; o += PASO_NATIVO) {
       if (senal?.cancelada) { const e = new Error('Cancelado'); e.cancelado = true; throw e; }
       await P.subidaTrozo({ id, b64: await aBase64(archivo.slice(o, o + PASO_NATIVO)), primero: o === 0 });

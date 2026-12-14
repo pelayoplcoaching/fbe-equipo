@@ -456,9 +456,18 @@ struct SesionReloj: View {
                         .id(serie)
                         .transition(quieto ? .opacity : .push(from: .bottom))
                 }
+                // (nativas 4) el tempo de la serie, en la muñeca
+                if !enDescanso, let t = vivo.tempo, TempoReloj.fases(t) != nil {
+                    BotonTempo(tempo: t, reps: vivo.reps ?? 8)
+                }
                 // (tanda de diciembre) apuntarla desde aquí: kilos y repeticiones con la corona, y «Hecha»
-                if !enDescanso, vivo.marca != nil, conexion.alcanzable {
+                // (nativas 5) también sin el iPhone, con las series que trajo: se apuntan al volver a tenerlo cerca
+                if !enDescanso, vivo.marca != nil, conexion.alcanzable || !vivo.plan.isEmpty {
                     SerieHechaReloj(vivo: vivo)
+                }
+                if !conexion.alcanzable, conexion.sinIphone > 0 {
+                    Label("Sin el iPhone: se apunta al volver", systemImage: "iphone.slash")
+                        .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj()).lineLimit(2)
                 }
                 if let h = vivo.hechas, let t = vivo.total, t > 0 {
                     ProgresoReloj(hechas: h, total: t)
@@ -601,7 +610,7 @@ struct BotonesDescanso: View {
     @Environment(\.isLuminanceReduced) private var tenue
 
     var body: some View {
-        if conexion.alcanzable {
+        if conexion.alcanzable || conexion.sinIphone > 0 {
             HStack(spacing: 6) {
                 // (29) «+30 s» en morado con su borde; (30) «Saltar» en oro con su icono, como los botones de los widgets
                 Button { conexion.mandarAccion("mas30") } label: {
@@ -632,6 +641,35 @@ struct BotonesDescanso: View {
             // (excelsior 428) con la muñeca bajada no se pueden tocar: se apagan y dejan el sitio a la cuenta atrás
             .opacity(tenue ? 0.4 : 1)
         }
+    }
+}
+
+/// (nativas 4) «Tempo 3-1-1»: un toque en cada fase de cada repetición (bajar, pausa, subir); otra vez, para pararlo.
+/// Mientras suena, la fase en la que estás y la repetición.
+struct BotonTempo: View {
+    let tempo: String
+    let reps: Int
+    @ObservedObject private var t = TempoReloj.shared
+    @Environment(\.isLuminanceReduced) private var tenue
+    private static let nombres = ["Baja", "Pausa", "Sube", "Pausa"]
+    var body: some View {
+        Button { t.alternar(tempo, reps: reps) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: t.activo ? "stop.fill" : "metronome.fill").font(.system(size: 12, weight: .bold))
+                if t.activo, let f = t.fase {
+                    Text("\(Self.nombres[f]) · \(t.rep)/\(reps)").font(.system(size: 14, weight: .semibold)).monospacedDigit()
+                } else {
+                    Text(t.activo ? "Parar" : "Tempo \(tempo)").font(.system(size: 14, weight: .semibold))
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .foregroundStyle(.white)
+            .background(Capsule().fill(ColorReloj.morado.opacity(t.activo ? 0.7 : 0.4)))
+            .overlay(Capsule().strokeBorder(ColorReloj.lila.opacity(0.55), lineWidth: 1))
+        }
+        .buttonStyle(PulsarReloj())
+        .opacity(tenue ? 0.4 : 1)
+        .accessibilityLabel(t.activo ? "Parar el tempo" : "Tempo \(tempo) en la muñeca")
     }
 }
 

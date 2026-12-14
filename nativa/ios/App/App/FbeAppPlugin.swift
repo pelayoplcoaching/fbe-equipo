@@ -65,7 +65,10 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "camaraRecortar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "camaraBloqueada", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "camaraBorrar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "camaraContexto", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "camaraContexto", returnType: CAPPluginReturnPromise),
+        // (nativas: 9) «Bloquear con Face ID» (Bloqueo.swift)
+        CAPPluginMethod(name: "bloqueoEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bloqueoPoner", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -211,6 +214,26 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         do { try SubidasFondo.shared.usarArchivo(id: id, desde: u); call.resolve() } catch { call.reject(error.localizedDescription) }
     }
 
+    // MARK: «Bloquear con Face ID» (Bloqueo.swift)
+
+    /// { activo, tras (segundos), tipo: "faceID" | "touchID" | "opticID" | "codigo" | "no" }
+    @objc func bloqueoEstado(_ call: CAPPluginCall) {
+        call.resolve(["activo": BloqueoApp.shared.activo, "tras": BloqueoApp.shared.tras, "tipo": BloqueoApp.tipo()])
+    }
+    /// bloqueoPoner({ activo, tras }): para activarlo (o cambiar el rato) se pide Face ID una vez -> { activo, tras }
+    @objc func bloqueoPoner(_ call: CAPPluginCall) {
+        let activo = call.getBool("activo") ?? false
+        let tras = call.getInt("tras")
+        guard activo else {
+            BloqueoApp.shared.poner(activo: false, tras: tras)
+            call.resolve(["activo": false, "tras": BloqueoApp.shared.tras]); return
+        }
+        BloqueoApp.comprobar(motivo: "Activar el bloqueo de FBE Equipo") { ok in
+            if ok { BloqueoApp.shared.poner(activo: true, tras: tras) }
+            call.resolve(["activo": BloqueoApp.shared.activo, "tras": BloqueoApp.shared.tras, "cancelado": !ok])
+        }
+    }
+
     // MARK: la cámara (Camara.swift)
 
     /// { fps: lo más que da la cámara de atrás, bloqueada: si hay cámara en la pantalla bloqueada (iOS 18) }
@@ -222,7 +245,7 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         var o = GrabadoraVideo.Opciones()
         o.fps = max(30, min(240, call.getInt("fps") ?? 240))
         o.cuenta = max(0, min(10, call.getInt("cuenta") ?? 0))
-        o.maximo = 60
+        o.maximo = 45
         o.parar = max(0, min(o.maximo, call.getInt("parar") ?? 0))
         o.trasera = call.getBool("trasera") ?? true
         o.titulo = call.getString("titulo").map { String($0.prefix(60)) }
@@ -441,6 +464,7 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         PulsoBLE.shared.alEstado = { [weak self] e in self?.notifyListeners("pulsoEstado", data: ["estado": e]) }
         // (Apple Watch) el pulso que mide el reloj durante el entreno llega igual que el de una banda (RelojPuente)
         RelojPuente.shared.alPulso = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Apple Watch"]) }
+        RelojPuente.shared.alPulsoSalud = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Salud"]) }
         RelojPuente.shared.activar()
         VozFBE.shared.alParcial = { [weak self] t in self?.notifyListeners("vozParcial", data: ["texto": t]) }
         // (tanda de diciembre) cómo va la lectura en voz alta (también cuando se manda desde la pantalla de bloqueo)

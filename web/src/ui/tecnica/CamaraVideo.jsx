@@ -14,6 +14,8 @@ import { sonarFBE } from '../sonido.js';   // (sonido, tanda 2) la cuenta y la g
 import { encuadreDe, nivelDe, textoNivel, CUENTAS_ATRAS, PARAR_SOLA, MAX_GRABACION_SEG, formatoVideo, errorCamara } from '../../logica/tecnica.js';
 import { mmss } from '../../logica/notasVoz.js';
 import { elegirCamaraLenta, textoSinLenta } from '../../logica/angulos.js';
+// (nativas, 14/12/2026: 2) En la app de iPhone, la cámara lenta de verdad del propio iPhone (hasta 240 fps)
+import { capacidadNativa, grabarNativo } from './camara-nativa.js';
 const esIosNav = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 export const puedeGrabarVideo = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof globalThis.MediaRecorder === 'function'
@@ -45,6 +47,8 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
   const [lenta, setLenta] = useState(false);
   const [fpsReal, setFpsReal] = useState(null);
   const [verPorQue, setVerPorQue] = useState(false);
+  const [nativa, setNativa] = useState(null); // { fps } de la cámara del iPhone (en la app), si llega a 60
+  useEffect(() => { let vivo = true; capacidadNativa().then((c) => { if (vivo && c && c.fps >= 60) setNativa(c); }); return () => { vivo = false; }; }, []);
   const r = useRef({});
 
   const soltarCamara = () => { try { r.current.flujo?.getTracks().forEach((t) => t.stop()); } catch { /* */ } r.current.flujo = null; if (video.current) video.current.srcObject = null; };
@@ -196,6 +200,19 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
     alCerrar?.();
   }
   const repetir = () => { setGrabado(null); setEstado('camara'); setAbrir((n) => n + 1); };
+  // (nativas) La cámara lenta del iPhone: suelta la de la web, abre la del iPhone (con la misma cuenta atrás y «parar sola»)
+  // y lo grabado pasa a revisar como siempre, con su ritmo real; si se cancela, vuelve la de la web
+  const grabarConIphone = async () => {
+    if (estado !== 'camara') return;
+    pararTemporizadores(); soltarCamara(); setEstado('nativa');
+    let g = null;
+    try { g = await grabarNativo({ fps: 240, cuenta: espera, parar: pararSola, trasera, titulo: ejercicio?.nombre || titulo }); } catch { g = null; }
+    if (r.current.cancelada) return;
+    if (g?.archivo) {
+      setGrabado({ archivo: g.archivo, url: URL.createObjectURL(g.archivo), fps: g.fps });
+      setEstado('revisar');
+    } else { setEstado('camara'); setAbrir((n) => n + 1); }
+  };
 
   const torcido = nivel && nivel.estado === 'torcido';
   const contando = estado === 'contando', grabando = estado === 'grabando';
@@ -239,11 +256,15 @@ function CamaraVideoPantalla({ ejercicio = null, titulo = 'Vídeo de técnica', 
             <p class="mini camara-pista" role="status"><b>{enc.titulo}.</b> {enc.texto}{' '}
               {nivel ? <span class={`camara-nivel-texto ${nivel.estado}`}>{textoNivel(nivel)}.</span> : null}
               {torcido ? ' Endereza el móvil para que la barra no salga inclinada.' : ''}</p>
-            {(pideNivel || puntos.length > 0 || capLenta != null) && (
+            {(pideNivel || puntos.length > 0 || capLenta != null || nativa) && (
               <div class="fila-envolver camara-extras">
                 {pideNivel && <button class="btn btn-peq" onClick={activarNivel}><Icono n="regla" /> Activar el nivel</button>}
                 {puntos.length > 0 && <button class="btn btn-peq" aria-pressed={verPuntos ? 'true' : 'false'} onClick={() => setVerPuntos(!verPuntos)}><Icono n="hecho" /> La corrección</button>}
-                {capLenta ? (
+                {nativa && !capLenta ? (
+                  <button class="btn btn-peq camara-lenta camara-lenta-iphone" disabled={grabando || contando || estado !== 'camara'} onClick={grabarConIphone}>
+                    <Icono n="reloj" /> Cámara lenta del iPhone ({nativa.fps} fps)
+                  </button>
+                ) : capLenta ? (
                   <button class="btn btn-peq camara-lenta" aria-pressed={lenta ? 'true' : 'false'} disabled={grabando || contando} onClick={() => setLenta(!lenta)}>
                     <Icono n="reloj" /> Cámara lenta ({lenta && fpsReal ? fpsReal : capLenta.fps} fps)
                   </button>

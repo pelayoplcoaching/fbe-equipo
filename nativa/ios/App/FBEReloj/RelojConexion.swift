@@ -72,7 +72,8 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     /// «+30 s» o «Saltar» en el descanso: lo hace el iPhone (como en la pantalla bloqueada)
     func mandarAccion(_ accion: String) {
         let s = WCSession.default
-        guard s.activationState == .activated, s.isReachable else { return }
+        // (nativas 5) sin el iPhone, el descanso de aquí
+        if !(s.activationState == .activated && s.isReachable) { accionSinIphone(accion); return }
         // (excelsior 405) «+30 s» se siente como algo que sube; (406) «Saltar», como algo que baja: se distinguen sin mirar
         WKInterfaceDevice.current().play(accion == "mas30" ? .directionUp : .directionDown)
         s.sendMessage(["accion": accion], replyHandler: nil, errorHandler: nil)
@@ -82,11 +83,75 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     /// apunta el iPhone (la sesión de la app) y el descanso empieza allí y aquí
     func mandarHecha(marca: String, kg: Double?, reps: Int) {
         let s = WCSession.default
-        guard s.activationState == .activated, s.isReachable else { return }
         WKInterfaceDevice.current().play(.success)
+        TempoReloj.shared.parar()
         var m: [String: Any] = ["accion": "hecha", "marca": marca, "reps": reps]
         if let kg { m["kg"] = kg }
-        s.sendMessage(m, replyHandler: nil, errorHandler: nil)
+        guard s.activationState == .activated, s.isReachable else { hechaSinIphone(m); return }
+        // (si el mensaje no llega, se guarda para cuando vuelva el iPhone y se sigue aquí)
+        s.sendMessage(m, replyHandler: nil, errorHandler: { _ in Task { @MainActor in self.hechaSinIphone(m) } })
+    }
+
+    /// (nativas 3) El entreno se ha guardado en Salud desde el reloj: el iPhone no lo apunta otra vez
+    nonisolated static func avisarGuardado(inicio: Date, fin: Date) {
+        let s = WCSession.default
+        guard s.activationState == .activated else { return }
+        s.transferUserInfo(["guardado": inicio.timeIntervalSince1970, "fin": fin.timeIntervalSince1970])
+    }
+
+    // MARK: (nativas 5) sin el iPhone
+
+    /// Las series apuntadas aquí sin el iPhone (para no volver atrás si llega una sesión más vieja)
+    @Published var sinIphone = 0
+    private var siguienteTras: Task<Void, Never>?
+
+    /// La serie se guarda para el iPhone (le llega en cuanto lo tenga cerca, aunque la app no esté abierta: la sesión la
+    /// apunta a la hora en que se marcó) y el reloj sigue solo con el plan: el descanso y la serie siguiente
+    private func hechaSinIphone(_ m: [String: Any]) {
+        guard let v = vivo, let marca = m["marca"] as? String, v.marca == marca else { return }
+        var u = m
+        u["t"] = Date().timeIntervalSince1970 * 1000
+        if WCSession.default.activationState == .activated { WCSession.default.transferUserInfo(u) }
+        sinIphone += 1
+        let i = v.plan.firstIndex { $0.m == marca }
+        let siguiente = i.flatMap { $0 + 1 < v.plan.count ? v.plan[$0 + 1] : nil }
+        var n = v
+        n.hechas = (v.hechas ?? 0) + 1
+        n.marca = nil
+        let d = i.map { v.plan[$0].d } ?? (v.descanso ?? 0)
+        if let siguiente, d > 0 {
+            n.modo = "descanso"; n.ini = Date(); n.fin = Date().addingTimeInterval(TimeInterval(d)); n.serie = siguiente.texto
+            vivo = n
+            programarVibracion(n)
+            esperarDescanso(siguiente)
+        } else if let siguiente {
+            vivo = n.en(siguiente)
+        } else {
+            n.modo = "serie"; n.serie = nil; n.tempo = nil
+            vivo = n
+        }
+    }
+
+    /// Al acabar el descanso de aquí, la serie siguiente del plan
+    private func esperarDescanso(_ p: PasoReloj) {
+        siguienteTras?.cancel()
+        guard let fin = vivo?.fin else { return }
+        siguienteTras = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(max(0, fin.timeIntervalSinceNow) * 1_000_000_000))
+            guard !Task.isCancelled, let v = self.vivo, v.modo == "descanso", v.fin == fin else { return }
+            self.vivo = v.en(p)
+        }
+    }
+
+    /// «+30 s» y «Saltar» en un descanso de aquí
+    private func accionSinIphone(_ accion: String) {
+        guard sinIphone > 0, var v = vivo, v.modo == "descanso", let fin = v.fin,
+              let i = v.plan.firstIndex(where: { $0.texto == v.serie }) else { return }
+        WKInterfaceDevice.current().play(accion == "mas30" ? .directionUp : .directionDown)
+        v.fin = accion == "mas30" ? fin.addingTimeInterval(30) : Date()
+        vivo = v
+        programarVibracion(v)
+        esperarDescanso(v.plan[i])
     }
 
     private func aplicar(_ c: [String: Any]) {
@@ -94,9 +159,17 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
             _ = AlmacenWidgets.guardarDatos(d)
             datos = AlmacenWidgets.datos()
         }
+        if let a = c["ajustes"] as? [String: Any], let anillos = a["anillos"] as? Bool {
+            UserDefaults.standard.set(anillos, forKey: EntrenoReloj.claveAnillos)
+        }
         if let v = c["vivo"] as? [String: Any] {
             let antes = vivo
             let nueva = SesionVivaReloj(v)
+            // (nativas 5) con series apuntadas aquí sin el iPhone, una sesión que aún no las tiene no hace volver atrás
+            if sinIphone > 0, let a = antes, let b = nueva, a.desde == b.desde, (b.hechas ?? 0) < (a.hechas ?? 0) { return }
+            sinIphone = 0
+            siguienteTras?.cancel()
+            if nueva?.marca != antes?.marca { TempoReloj.shared.parar() }
             vivo = nueva
             programarVibracion(nueva)
             tacto(antes, nueva)
@@ -169,6 +242,12 @@ struct SesionVivaReloj: Equatable {
     var reps: Int?
     var unidad: String?
     var paso: Double?
+    /// (nativas 4) el tempo de la serie («3-1-1»): el reloj lo marca en la muñeca
+    var tempo: String?
+    /// (nativas 5) las series que vienen, para seguir sin el iPhone
+    var plan: [PasoReloj] = []
+    /// el descanso que va detrás de la serie que toca (segundos)
+    var descanso: Int?
 
     init?(_ d: [String: Any]) {
         guard let modo = d["modo"] as? String else { return nil }
@@ -187,5 +266,48 @@ struct SesionVivaReloj: Equatable {
         reps = d["reps"] as? Int
         unidad = d["unidad"] as? String
         paso = d["paso"] as? Double
+        tempo = d["tempo"] as? String
+        plan = ((d["plan"] as? [[String: Any]]) ?? []).compactMap(PasoReloj.init)
+        descanso = d["descanso"] as? Int
+    }
+
+    /// (nativas 5) La misma sesión, pasada a la serie `p` del plan (sin el iPhone)
+    func en(_ p: PasoReloj) -> SesionVivaReloj {
+        var v = self
+        v.modo = "serie"; v.fin = nil; v.ini = nil
+        v.ejercicio = p.e; v.serie = p.texto; v.marca = p.m; v.kg = p.kg; v.reps = p.reps; v.tempo = p.t; v.descanso = p.d
+        return v
+    }
+}
+
+/// (nativas 5) Una serie del plan: su marca, el ejercicio, cómo se llama («Serie 2 de 4»), lo propuesto, el descanso de
+/// detrás y el tempo
+struct PasoReloj: Equatable {
+    var m: String
+    var e: String
+    var s: String
+    var kg: Double?
+    var reps: Int
+    var d: Int
+    var t: String?
+
+    init?(_ x: [String: Any]) {
+        guard let m = x["m"] as? String, !m.isEmpty, let reps = x["reps"] as? Int else { return nil }
+        self.m = m
+        e = x["e"] as? String ?? ""
+        s = x["s"] as? String ?? ""
+        kg = x["kg"] as? Double ?? (x["kg"] as? Int).map(Double.init)
+        self.reps = reps
+        d = x["d"] as? Int ?? 0
+        t = x["t"] as? String
+    }
+
+    /// «Serie 2 de 4 · 100 kg × 6» (como la serie que manda el iPhone)
+    var texto: String {
+        let carga = kg.map { k -> String in
+            let n = k == k.rounded() ? String(Int(k)) : String(format: "%.1f", k).replacingOccurrences(of: ".", with: ",")
+            return "\(n) kg × \(reps)"
+        } ?? "\(reps) reps."
+        return s.isEmpty ? carga : "\(s) · \(carga)"
     }
 }

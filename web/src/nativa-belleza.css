@@ -596,3 +596,23 @@
   .bna-panel .bna-l:not(#be#be#be#be#be#be#be) { animation: barra-aparece .4s ease-out .15s both; }
   .bna-panel .bna-l2:not(#be#be#be#be#be#be#be) { animation-delay: .3s; }
 }
+
+/* ---------- (nativas, 14/12/2026: 1 y 2) La camara del iPhone ---------- */
+
+/* La camara lenta del iPhone, en la camara de la web: el mismo boton, con el oro de la marca */
+.camara-lenta-iphone:not(#bn#bn) { border-color: color-mix(in srgb, var(--oro) 60%, transparent); }
+
+/* Los videos grabados con el iPhone bloqueado (ui/atleta/VideosBloqueada.jsx) */
+.videos-bloqueada:not(#bn#bn) { display: grid; gap: var(--esp-10); padding: 0; margin: 0; list-style: none; }
+.video-bloqueada:not(#bn#bn) {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--esp-8) var(--esp-10); align-items: center;
+  padding: var(--esp-12); border-radius: var(--r); background: var(--hoja);
+  border: var(--filo-fino) solid var(--borde);
+}
+.video-bloqueada-ico:not(#bn#bn) {
+  width: 40px; height: 40px; border-radius: var(--r-pildora); display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--oro) 18%, transparent); color: var(--tinta);
+}
+.video-bloqueada-texto:not(#bn#bn) { display: grid; gap: var(--esp-2); min-width: 0; }
+.video-bloqueada-texto strong:not(#bn#bn) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.video-bloqueada-acciones:not(#bn#bn) { grid-column: 1 / -1; gap: var(--esp-6); }

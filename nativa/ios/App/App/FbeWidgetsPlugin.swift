@@ -118,6 +118,9 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         if let d = call.getInt("descanso") { v["descanso"] = d }
         if let u = call.getString("unidad") { v["unidad"] = u == "lb" ? "lb" : "kg" }
         if let p = call.getDouble("paso"), p > 0 { v["paso"] = p }
+        // (nativas 4 y 5) el tempo y las series que vienen, solo para el reloj
+        if let t = call.getString("tempo"), !t.isEmpty { v["tempo"] = String(t.prefix(12)) }
+        if let plan = call.getArray("plan") as? [[String: Any]] { v["plan"] = Array(plan.prefix(30)).map(RelojPuente.limpiarPaso) }
         RelojPuente.shared.mandarVivo(v)
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {

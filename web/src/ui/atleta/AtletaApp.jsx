@@ -44,6 +44,8 @@ import { useMarcaPagina } from '../marca-pagina.js';
 // cargan al abrirlos, y por detrás en cuanto la app se queda quieta: no hacen falta para arrancar
 // (tacto 243) el buscador único de «Más»: se pide al tocarlo
 const BuscadorTodo = perezoso(() => import('./BuscadorTodo.jsx'), 'BuscadorTodo', { mientras: null });
+// (nativas) solo en la app: los vídeos grabados con el iPhone bloqueado
+const VideosBloqueada = perezoso(() => import('./VideosBloqueada.jsx'), 'VideosBloqueada', { mientras: null });
 const Equipo = perezoso(() => import('../Comunidad.jsx'), 'Equipo');
 const Checkin = perezoso(() => import('./Checkin.jsx'), 'Checkin');
 // (v0.207, rendimiento) Al abrir la app solo se carga Hoy: la sesión y el resto de pantallas van en su propio trozo, que
@@ -431,6 +433,8 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
       <InsigniaApp n={propio ? 0 : insignia} />
       <PildoraSubida />
       {!propio && <RecibirCompartido programa={compartido.programa} />}
+      {/* (nativas) los vídeos grabados con el iPhone bloqueado */}
+      {!propio && esApp() && <VideosBloqueada programa={compartido.programa} />}
       {/* (belleza 777) la sesión y cada pestaña fallan por su cuenta: si no se pueden pintar, lo dicen ellas (con «Reintentar»
           y, en la sesión, «Volver») y la barra de abajo sigue en su sitio */}
       {sesionId ? <main><BandaPendientes pendientes={pendientesArchivos} /><Salvavidas key={sesionId} donde="sesion" entera={(reintentar) => <PantallaRota reintentar={reintentar} alVolver={cerrarSesion} />}><Petardo donde="sesion" /><Sesion id={sesionId} alCerrar={cerrarSesion} alLeer={releer} salud={salud} programa={programa.datos} /></Salvavidas></main> : (

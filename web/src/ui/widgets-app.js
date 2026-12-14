@@ -10,6 +10,7 @@
 //   · olvidarWidgets(): al cerrar sesión, que los widgets no enseñen nada de nadie.
 import { pluginNativo } from './nativo.js';
 import { fechaMadrid } from '../logica/fechas.js';
+import { ponerContextoCamara } from './tecnica/camara-nativa.js';
 
 const W = () => pluginNativo('FbeWidgets');
 export const hayWidgets = () => !!W();
@@ -68,6 +69,8 @@ export function olvidarWidgets() {
   Promise.resolve(W()?.borrar?.()).catch(() => {});
   // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie
   import('./app-extra.js').then((m) => m.borrarBuscador()).catch(() => {});
+  // (nativas) y lo que enseñaba la cámara de la pantalla bloqueada
+  ponerContextoCamara(null);
 }
 
 // Lo marcado en los widgets: [{ tipo, id, hecho, fecha, t }] (y la cola queda vacía)
@@ -152,7 +155,7 @@ export function guardarRemitente({ nombre = null, foto = null } = {}) {
 // isla dinámica: su nombre, el reloj de la sesión, lo que toca y las series hechas; en los descansos, la cuenta atrás de
 // siempre. Sale de «Sesión en curso» (ui/en-curso.js, lo que guarda la sesión al pintarse); al terminarla (se borra), se
 // quita. Nada de salud: lo mismo que la píldora.
-let atletaSesion = null, oyendoSesion = false, enVivo = false, ultimaSesion = '', leerEnCursoF = null;
+let atletaSesion = null, oyendoSesion = false, enVivo = false, ultimaSesion = '', leerEnCursoF = null, sesionEntreno = null;
 const sesionDe = () => (atletaSesion && leerEnCursoF ? leerEnCursoF(atletaSesion) : null);
 export async function seguirSesion(atletaId) {
   if (!W()?.sesionVivo || !atletaId) return;
@@ -165,6 +168,8 @@ function ponerSesionViva() {
   const P = W();
   if (!P?.sesionVivo || !atletaSesion) return false;
   const x = sesionDe();
+  // (nativas) lo que toca, para la cámara de la pantalla bloqueada («Grabar la serie»)
+  ponerContextoCamara(x ? { ejercicio: x.ejercicio, serie: x.serieTxt, marca: x.marca, ejercicioId: x.ejId, sesionEjercicioId: x.seId } : null);
   if (!x) {
     if (enVivo) { enVivo = false; ultimaSesion = ''; Promise.resolve(P.descansoTerminar?.()).catch(() => {}); }
     return false;
@@ -177,9 +182,14 @@ function ponerSesionViva() {
   if (typeof x.marca === 'string' && x.marca && Number.isInteger(x.reps)) {
     Object.assign(e, { marca: x.marca.slice(0, 80), reps: x.reps, descanso: Math.max(0, Math.min(900, Math.round(Number(x.descansoSig) || 0))), unidad: x.unidad === 'lb' ? 'lb' : 'kg', paso: Number(x.paso) || 2.5 });
     if (Number.isFinite(x.kg)) e.kg = x.kg;
+    // (nativas 4 y 5) para el Apple Watch: el tempo (lo marca en la muñeca) y las series que vienen (sigue sin el iPhone)
+    if (typeof x.tempo === 'string' && x.tempo) e.tempo = x.tempo.slice(0, 12);
+    if (Array.isArray(x.plan) && x.plan.length) e.plan = x.plan.slice(0, 30);
   }
   const k = JSON.stringify(e);
   if (k === ultimaSesion) return true;
+  // (nativas 3) al empezar la sesión, con «Tus sesiones en los anillos» y sin reloj, el entreno en el propio iPhone (iOS 26)
+  if (!enVivo && x.id && x.id !== sesionEntreno) { sesionEntreno = x.id; Promise.resolve(pluginNativo('FbeSalud')?.entrenoEmpezar?.({ nombre: limpio(x.nombre) || '' })).catch(() => {}); }
   ultimaSesion = k; enVivo = true;
   Promise.resolve(P.sesionVivo(e)).catch(() => { ultimaSesion = ''; });
   return true;

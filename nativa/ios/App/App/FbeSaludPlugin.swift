@@ -24,7 +24,16 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         // (tanda de diciembre) la medicación que la persona tiene en Salud (iOS 26), para «Tu medicación y el ejercicio»
         CAPPluginMethod(name: "medicacionSalud", returnType: CAPPluginReturnPromise),
         // (Opción B) ¿se puede traer? (iOS 26 y Salud en este móvil), sin preguntar nada: para enseñar o no la fila en Perfil
-        CAPPluginMethod(name: "medicacionDisponible", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "medicacionDisponible", returnType: CAPPluginReturnPromise),
+        // (nativas, 14/12/2026) 3: las sesiones en los anillos, con su pulso, y el esfuerzo; 10: la forma cardio (VO2max);
+        // 11: las calorías y la proteína del día; 12: el ciclo (solo si la persona lo activa)
+        CAPPluginMethod(name: "anillosEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "anillosPoner", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "entrenoEmpezar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "esfuerzoEntreno", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "leerVO2max", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "leerCiclo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "escribirComida", returnType: CAPPluginReturnPromise)
     ]
 
     private let almacen = HKHealthStore()
@@ -117,6 +126,17 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         let tipo = actividad(call.getString("tipo") ?? "fuerza")
         let nombre = call.getString("nombre") ?? ""
         let entrenos = HKObjectType.workoutType()
+        // (nativas 3) con «Tus sesiones en los anillos»: si el entreno ya lo lleva el iPhone (sin reloj), se guarda con su
+        // final; si lo ha guardado (o lo va a guardar) el reloj, no se apunta otra vez
+        if tipo == .traditionalStrengthTraining || tipo == .functionalStrengthTraining {
+            if #available(iOS 26.0, *), EntrenoIphone.shared.activo {
+                EntrenoIphone.shared.terminar(fin: fin) { ok in
+                    if ok { call.resolve(["ok": true, "vivo": true]) } else { self.construir(tipo, inicio, fin, nombre, call) }
+                }
+                return
+            }
+            if RelojPuente.shared.relojGuarda(inicio: inicio, fin: fin) { call.resolve(["ok": true, "reloj": true]); return }
+        }
         switch almacen.authorizationStatus(for: entrenos) {
         case .sharingAuthorized:
             construir(tipo, inicio, fin, nombre, call)
@@ -183,4 +203,135 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
             }
         }
     }
+
+    // MARK: (nativas, 14/12/2026)
+
+    /// { si: si está puesto, reloj: si hay un Apple Watch con la app, iphone: si el iPhone puede llevar el entreno (iOS 26) }
+    @objc func anillosEstado(_ call: CAPPluginCall) {
+        var iphone = false
+        if #available(iOS 26.0, *) { iphone = HKHealthStore.isHealthDataAvailable() }
+        call.resolve(["si": RelojPuente.anillos, "reloj": RelojPuente.shared.hayReloj, "iphone": iphone])
+    }
+
+    /// anillosPoner({ si }): al ponerlo, Salud pide (una vez) apuntar entrenos y pulso, y leer entrenos (para el esfuerzo)
+    @objc func anillosPoner(_ call: CAPPluginCall) {
+        let si = call.getBool("si") ?? false
+        RelojPuente.shared.ponerAjustes(anillos: si)
+        guard si, HKHealthStore.isHealthDataAvailable() else { call.resolve(["si": si]); return }
+        var escribir: Set<HKSampleType> = [HKObjectType.workoutType()]
+        var leer: Set<HKObjectType> = [HKObjectType.workoutType()]
+        if let fc = HKObjectType.quantityType(forIdentifier: .heartRate) { escribir.insert(fc); leer.insert(fc) }
+        if #available(iOS 18.0, *) { escribir.insert(HKQuantityType(.workoutEffortScore)) }
+        almacen.requestAuthorization(toShare: escribir, read: leer) { _, _ in call.resolve(["si": si]) }
+    }
+
+    /// entrenoEmpezar({ nombre }): al empezar la sesión, con los anillos puestos y sin reloj, el entreno en el iPhone (iOS 26)
+    @objc func entrenoEmpezar(_ call: CAPPluginCall) {
+        guard RelojPuente.anillos else { call.resolve(["empezado": false]); return }
+        if RelojPuente.shared.hayReloj { call.resolve(["empezado": false, "reloj": true]); return }
+        guard #available(iOS 26.0, *) else { call.resolve(["empezado": false]); return }
+        EntrenoIphone.shared.empezar(nombre: call.getString("nombre") ?? "") { ok in call.resolve(["empezado": ok]) }
+    }
+
+    /// esfuerzoEntreno({ inicio, fin, rpe }): el esfuerzo de la sesión (1-10, el mismo que pide la app) como «esfuerzo» del
+    /// entreno de Salud que coincide con la sesión (iOS 18). { ok }
+    @objc func esfuerzoEntreno(_ call: CAPPluginCall) {
+        guard #available(iOS 18.0, *), HKHealthStore.isHealthDataAvailable() else { call.resolve(["ok": false]); return }
+        guard let inicio = fecha(call.getString("inicio")), let fin = fecha(call.getString("fin")), fin > inicio,
+              let rpe = call.getDouble("rpe"), rpe >= 1, rpe <= 10 else { call.resolve(["ok": false]); return }
+        let tipo = HKQuantityType(.workoutEffortScore)
+        almacen.requestAuthorization(toShare: [tipo], read: [HKObjectType.workoutType()]) { [weak self] _, _ in
+            guard let self else { return }
+            let filtro = HKQuery.predicateForSamples(withStart: inicio.addingTimeInterval(-900), end: fin.addingTimeInterval(1800), options: [])
+            let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: filtro, limit: 10, sortDescriptors: nil) { _, muestras, _ in
+                let solape: (HKWorkout) -> TimeInterval = { w in min(fin, w.endDate).timeIntervalSince(max(inicio, w.startDate)) }
+                guard let w = (muestras as? [HKWorkout])?.filter({ solape($0) > 0 }).max(by: { solape($0) < solape($1) }) else {
+                    call.resolve(["ok": false]); return
+                }
+                let m = HKQuantitySample(type: tipo, quantity: HKQuantity(unit: .appleEffortScore(), doubleValue: rpe.rounded()), start: w.startDate, end: w.endDate)
+                Task {
+                    let ok = (try? await self.almacen.relateWorkoutEffortSample(m, with: w, activity: nil)) ?? false
+                    call.resolve(["ok": ok])
+                }
+            }
+            self.almacen.execute(q)
+        }
+    }
+
+    /// leerVO2max({ desde }): el VO2max que calcula el Apple Watch (mL/kg·min) -> { lista: [{ t (ms), valor }] }
+    @objc func leerVO2max(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable(), let tipo = HKObjectType.quantityType(forIdentifier: .vo2Max) else { call.resolve(["lista": []]); return }
+        let desde = fecha(call.getString("desde")) ?? Date().addingTimeInterval(-90 * 86400)
+        almacen.requestAuthorization(toShare: [], read: [tipo]) { [weak self] _, _ in
+            guard let self else { return }
+            let unidad = HKUnit.literUnit(with: .milli).unitDivided(by: HKUnit.gramUnit(with: .kilo).unitMultiplied(by: .minute()))
+            let q = HKSampleQuery(sampleType: tipo, predicate: HKQuery.predicateForSamples(withStart: desde, end: Date(), options: []), limit: 400,
+                                  sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, muestras, _ in
+                let lista: [[String: Any]] = (muestras as? [HKQuantitySample] ?? []).compactMap { m in
+                    let v = m.quantity.doubleValue(for: unidad)
+                    guard v >= 10, v <= 90 else { return nil }
+                    return ["t": m.startDate.timeIntervalSince1970 * 1000, "valor": (v * 10).rounded() / 10]
+                }
+                call.resolve(["lista": lista])
+            }
+            self.almacen.execute(q)
+        }
+    }
+
+    /// leerCiclo({ desde }): los días de regla apuntados en Salud -> { lista: [{ t (ms), flujo, inicio }] }. Solo si la
+    /// persona activa «Tu ciclo» en la app: entonces Salud pregunta.
+    @objc func leerCiclo(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable(), let tipo = HKObjectType.categoryType(forIdentifier: .menstrualFlow) else { call.resolve(["lista": []]); return }
+        let desde = fecha(call.getString("desde")) ?? Date().addingTimeInterval(-120 * 86400)
+        almacen.requestAuthorization(toShare: [], read: [tipo]) { [weak self] _, _ in
+            guard let self else { return }
+            let q = HKSampleQuery(sampleType: tipo, predicate: HKQuery.predicateForSamples(withStart: desde, end: Date(), options: []), limit: 500,
+                                  sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]) { _, muestras, _ in
+                let lista: [[String: Any]] = (muestras as? [HKCategorySample] ?? []).map { m in
+                    ["t": m.startDate.timeIntervalSince1970 * 1000, "flujo": m.value,
+                     "inicio": (m.metadata?[HKMetadataKeyMenstrualCycleStart] as? Bool) ?? false]
+                }
+                call.resolve(["lista": lista])
+            }
+            self.almacen.execute(q)
+        }
+    }
+
+    /// escribirComida({ fecha: 'AAAA-MM-DD', kcal, proteina }): lo apuntado ese día, en Salud (energía y proteína de la
+    /// dieta). Se sustituye lo que la app hubiera puesto antes ese día (solo lo suyo). { ok }
+    @objc func escribirComida(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable(),
+              let energia = HKObjectType.quantityType(forIdentifier: .dietaryEnergyConsumed),
+              let proteina = HKObjectType.quantityType(forIdentifier: .dietaryProtein),
+              let dia = call.getString("fecha"), let ini = FbeSaludPlugin.dia.date(from: dia) else { call.resolve(["ok": false]); return }
+        let kcal = call.getDouble("kcal").flatMap { $0 >= 0 && $0 <= 15000 ? $0 : nil }
+        let prot = call.getDouble("proteina").flatMap { $0 >= 0 && $0 <= 1000 ? $0 : nil }
+        guard kcal != nil || prot != nil else { call.resolve(["ok": false]); return }
+        let finDia = ini.addingTimeInterval(86399)
+        let fin = min(finDia, max(ini.addingTimeInterval(60), Date()))
+        almacen.requestAuthorization(toShare: [energia, proteina], read: []) { [weak self] _, _ in
+            guard let self else { return }
+            let filtro = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                HKQuery.predicateForSamples(withStart: ini, end: finDia.addingTimeInterval(1), options: [.strictStartDate]),
+                HKQuery.predicateForObjects(from: HKSource.default()),
+            ])
+            var nuevas: [HKQuantitySample] = []
+            if let kcal { nuevas.append(HKQuantitySample(type: energia, quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal.rounded()), start: ini, end: fin)) }
+            if let prot { nuevas.append(HKQuantitySample(type: proteina, quantity: HKQuantity(unit: .gram(), doubleValue: (prot * 10).rounded() / 10), start: ini, end: fin)) }
+            self.almacen.deleteObjects(of: energia, predicate: filtro) { _, _, _ in
+                self.almacen.deleteObjects(of: proteina, predicate: filtro) { _, _, _ in
+                    self.almacen.save(nuevas) { ok, _ in call.resolve(["ok": ok]) }
+                }
+            }
+        }
+    }
+
+    private static let dia: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "Europe/Madrid")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
 }

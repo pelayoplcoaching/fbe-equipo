@@ -14,6 +14,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        // (nativas) «Bloquear con Face ID»: al abrir, si está puesto, se pide
+        BloqueoApp.shared.alArrancar(window)
         // (Mejoras nativas) Abierta desde el buscador del iPhone: a esa pantalla, cuando la web ya escucha
         if let u = connectionOptions.userActivities.first(where: { $0.activityType == CSSearchableItemActionType }),
            let id = u.userInfo?[CSSearchableItemActivityIdentifier] as? String, let url = FbeAppPlugin.enlaceDeBusqueda(id) {
@@ -33,6 +35,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let s = item.userInfo?["url"] as? String, s.hasPrefix("fbeequipo://") else { return nil }
         return URL(string: s)
     }
+
+    // (nativas) «Bloquear con Face ID»: se tapa al irse (antes de la foto del selector de apps) y se pide al volver
+    func sceneDidEnterBackground(_ scene: UIScene) { BloqueoApp.shared.alSalir(window) }
+    func sceneWillEnterForeground(_ scene: UIScene) { BloqueoApp.shared.alVolver(window) }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)

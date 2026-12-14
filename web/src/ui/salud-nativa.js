@@ -157,7 +157,17 @@ export async function guardarEntrenoEnSalud({ nombre = '', minutos = 60, tipo = 
   const min = Math.max(1, Math.min(600, Math.round(Number(minutos) || 60)));
   const finD = fin instanceof Date ? fin : new Date(fin);
   const inicio = new Date(finD.getTime() - min * 60000);
-  return E.guardarEntreno({ nombre: String(nombre || '').slice(0, 80), tipo: String(tipo || 'fuerza'), inicio: inicio.toISOString(), fin: finD.toISOString() });
+  const r = await E.guardarEntreno({ nombre: String(nombre || '').slice(0, 80), tipo: String(tipo || 'fuerza'), inicio: inicio.toISOString(), fin: finD.toISOString() });
+  return { ...(r || {}), inicio: inicio.toISOString(), fin: finD.toISOString() };
+}
+
+// (nativas 3) El esfuerzo de la sesión (1-10) como «esfuerzo» del entreno de Salud que coincide con ella (iOS 18). Sin
+// avisos: si no se puede, se queda sin él.
+export async function esfuerzoEnSalud({ inicio, fin, rpe }) {
+  const E = pluginNativo('FbeSalud');
+  const n = Math.round(Number(rpe));
+  if (!E?.esfuerzoEntreno || !(n >= 1 && n <= 10) || !inicio || !fin) return false;
+  try { return !!(await E.esfuerzoEntreno({ inicio, fin, rpe: n }))?.ok; } catch { return false; }
 }
 
 // Los entrenos ya apuntados en Salud desde este móvil (para no apuntarlos dos veces)

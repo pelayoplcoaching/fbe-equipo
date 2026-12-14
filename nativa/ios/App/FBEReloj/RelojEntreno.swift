@@ -5,6 +5,8 @@ import WatchKit
 /// (Apple Watch) El entreno del reloj: un entreno de fuerza de Salud para medir el pulso mientras dura la sesión. El pulso
 /// se enseña aquí y va al iPhone cada pocos segundos. Al terminar, el entreno se descarta: lo apunta en Salud la app del
 /// iPhone, como siempre (si no, saldría dos veces).
+/// (Nativas, 14/12/2026: 3) Con «Tus sesiones en los anillos» (Ajustes de la app, lo manda el iPhone), el entreno se
+/// guarda en Salud desde aquí, con su pulso y sus calorías activas, y se le dice al iPhone para que no lo apunte otra vez.
 @MainActor
 final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
     static let shared = EntrenoReloj()
@@ -20,10 +22,19 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
     private var constructor: HKLiveWorkoutBuilder?
     private var ultimoEnvio = Date.distantPast
 
+    nonisolated static let claveAnillos = "fbe-anillos"
+    /// Si el entreno se guarda desde aquí (con su pulso y sus calorías)
+    nonisolated static var anillos: Bool { UserDefaults.standard.bool(forKey: claveAnillos) }
+
     private var tipos: (escribir: Set<HKSampleType>, leer: Set<HKObjectType>) {
         var leer: Set<HKObjectType> = []
-        if let fc = HKObjectType.quantityType(forIdentifier: .heartRate) { leer.insert(fc) }
-        return ([HKObjectType.workoutType()], leer)
+        var escribir: Set<HKSampleType> = [HKObjectType.workoutType()]
+        if let fc = HKObjectType.quantityType(forIdentifier: .heartRate) {
+            leer.insert(fc)
+            if Self.anillos { escribir.insert(fc) }
+        }
+        if Self.anillos, let kcal = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) { escribir.insert(kcal); leer.insert(kcal) }
+        return (escribir, leer)
     }
 
     func empezar(_ configuracion: HKWorkoutConfiguration? = nil) {
@@ -91,8 +102,18 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
         Task { @MainActor in
             guard let b = self.constructor else { self.limpiar(); return }
             b.endCollection(withEnd: date) { _, _ in
-                b.discardWorkout()
-                Task { @MainActor in self.limpiar() }
+                // (nativas 3) con los anillos, se guarda aquí (con su pulso y sus calorías) y se avisa al iPhone
+                guard EntrenoReloj.anillos, let inicio = b.startDate else {
+                    b.discardWorkout()
+                    Task { @MainActor in self.limpiar() }
+                    return
+                }
+                b.addMetadata([HKMetadataKeyWorkoutBrandName: "FBE Equipo"]) { _, _ in
+                    b.finishWorkout { w, _ in
+                        if w != nil { ConexionReloj.avisarGuardado(inicio: inicio, fin: date) }
+                        Task { @MainActor in self.limpiar() }
+                    }
+                }
             }
         }
     }
@@ -119,5 +140,67 @@ final class EntrenoReloj: NSObject, ObservableObject, HKWorkoutSessionDelegate, 
                 ConexionReloj.shared.mandarPulso(n)
             }
         }
+    }
+}
+
+/// (Nativas, 14/12/2026: 4) El tempo en la muñeca: con el tempo de la serie («3-1-1», «31X0»), un toque distinto al
+/// empezar cada fase (bajar, pausa abajo, subir y pausa arriba), tras tres toques de cuenta atrás, durante las repeticiones
+/// de la serie. Sin mirar ni oír nada. Se para al tocar otra vez, al apuntar la serie o al cambiar de serie.
+@MainActor
+final class TempoReloj: ObservableObject {
+    static let shared = TempoReloj()
+    @Published var activo = false
+    /// 0 bajar, 1 pausa abajo, 2 subir, 3 pausa arriba (para dibujarlo)
+    @Published var fase: Int?
+    @Published var rep = 0
+    private var tarea: Task<Void, Never>?
+
+    /// Los segundos de cada fase («3-1-1» → [3, 1, 1]; la X, explosiva, cuenta 1 s), o nil si no es un tempo
+    static func fases(_ t: String) -> [Double]? {
+        let limpio = t.trimmingCharacters(in: .whitespaces)
+        let partes: [String] = limpio.contains(where: { "-/:. ".contains($0) })
+            ? limpio.split(whereSeparator: { "-/:. ".contains($0) }).map(String.init)
+            : limpio.map { String($0) }
+        guard (3...4).contains(partes.count) else { return nil }
+        let v = partes.map { p -> Double? in p.uppercased() == "X" ? 1 : Double(p) }
+        guard v.allSatisfy({ $0 != nil && $0! >= 0 && $0! <= 9 }), v.contains(where: { ($0 ?? 0) > 0 }) else { return nil }
+        return v.map { $0! }
+    }
+
+    func alternar(_ tempo: String, reps: Int) { activo ? parar() : empezar(tempo, reps: reps) }
+
+    func empezar(_ tempo: String, reps: Int) {
+        guard let f = Self.fases(tempo) else { return }
+        parar()
+        activo = true
+        let reloj = WKInterfaceDevice.current()
+        let toques: [WKHapticType] = [.directionDown, .click, .directionUp, .click]
+        tarea = Task { @MainActor in
+            for _ in 0..<3 {
+                reloj.play(.click)
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if Task.isCancelled { return }
+            }
+            for r in 0..<max(1, min(reps, 30)) {
+                self.rep = r + 1
+                for (i, s) in f.enumerated() where s > 0 {
+                    self.fase = i
+                    reloj.play(toques[i])
+                    try? await Task.sleep(nanoseconds: UInt64(s * 1_000_000_000))
+                    if Task.isCancelled { return }
+                }
+            }
+            reloj.play(.success)
+            self.activo = false
+            self.fase = nil
+        }
+    }
+
+    func parar() {
+        tarea?.cancel()
+        tarea = nil
+        activo = false
+        fase = nil
+        rep = 0
     }
 }

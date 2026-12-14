@@ -137,9 +137,34 @@ export function RecibirCompartido({ programa }) {
     });
   }, []);
   const irAlChat = () => { try { if (location.hash !== '#mensajes') location.hash = '#mensajes'; else window.dispatchEvent(new HashChangeEvent('hashchange')); } catch { /* */ } };
-  // Los ejercicios de esta semana primero; si no, toda la biblioteca
-  const opciones = useCarga(async () => {
-    if (!archivo) return [];
+  const opciones = useEjerciciosParaVideo(programa, !!archivo);
+  if (!archivo || !mirado) return null;
+  const cerrar = () => { setArchivo(null); borrarCompartido(); };
+  const elegido = (opciones.datos || []).find((e) => e.id === ejercicio);
+  if (enviando && elegido) {
+    return <SubirArchivo atletaId={atleta.id} ejercicioId={elegido.id} titulo={`Vídeo: ${elegido.nombre}`} inicial={archivo}
+      alSubir={() => { setEnviando(false); cerrar(); }} alGuardarEnMovil={() => { setEnviando(false); cerrar(); }} alCancelar={() => setEnviando(false)} />;
+  }
+  return (
+    <Hoja titulo="Enviar el vídeo a tu coach" alCerrar={cerrar}>
+      <div class="pila">
+        <p class="nota-coach"><Icono n="alerta" /><span>Este vídeo te llega desde otra app: comprueba que es tuyo antes de enviarlo.</span></p>
+        <p class="peq secundario"><Icono n="video" /> {archivo.name || 'Vídeo'}, {(archivo.size / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB. Antes de enviarlo podrás recortarlo para quedarte solo con la serie.</p>
+        <ElegirEjercicio id="compartido-ej" opciones={opciones} valor={ejercicio} alCambiar={setEjercicio} />
+        <button class="btn btn-primario btn-grande" disabled={!elegido} onClick={() => setEnviando(true)}><Icono n="enviar" /> Seguir</button>
+        <button class="btn" onClick={() => { const f = archivo; setArchivo(null); dejarParaChat(atleta.id, [f]); irAlChat(); }}><Icono n="mensaje" /> Enviarlo por el chat</button>
+        <button class="btn" onClick={cerrar}>Descartarlo</button>
+      </div>
+    </Hoja>
+  );
+}
+
+// Los ejercicios para un vídeo: los de la próxima sesión primero; si no, toda la biblioteca (también para los vídeos de la
+// pantalla bloqueada, atleta/VideosBloqueada.jsx)
+export function useEjerciciosParaVideo(programa, activo) {
+  const { api, atleta } = useApp();
+  return useCarga(async () => {
+    if (!activo) return [];
     const p = programa?.datos;
     const sesiones = p?.actual ? p.sesiones[p.actual.id] || [] : [];
     const sig = p?.actual ? queToca(sesiones, p.actual).siguiente : null;
@@ -148,32 +173,17 @@ export function RecibirCompartido({ programa }) {
     const todos = await api.biblioteca().catch(() => []);
     const vistos = new Set(semana.map((e) => e.id));
     return [...semana.map((e) => ({ ...e, deHoy: true })), ...todos.filter((e) => e.activo !== false && !vistos.has(e.id))];
-  }, [!!archivo]);
-  if (!archivo || !mirado) return null;
-  const cerrar = () => { setArchivo(null); borrarCompartido(); };
-  const elegido = (opciones.datos || []).find((e) => e.id === ejercicio);
-  if (enviando && elegido) {
-    return <SubirArchivo atletaId={atleta.id} ejercicioId={elegido.id} titulo={`Vídeo: ${elegido.nombre}`} inicial={archivo}
-      alSubir={() => { setEnviando(false); cerrar(); }} alGuardarEnMovil={() => { setEnviando(false); cerrar(); }} alCancelar={() => setEnviando(false)} />;
-  }
+  }, [!!activo]);
+}
+export function ElegirEjercicio({ id, opciones, valor, alCambiar }) {
+  if (opciones.cargando && !opciones.datos) return <Cargando texto="Cargando tus ejercicios" />;
   const deHoy = (opciones.datos || []).filter((e) => e.deHoy), resto = (opciones.datos || []).filter((e) => !e.deHoy);
   return (
-    <Hoja titulo="Enviar el vídeo a tu coach" alCerrar={cerrar}>
-      <div class="pila">
-        <p class="nota-coach"><Icono n="alerta" /><span>Este vídeo te llega desde otra app: comprueba que es tuyo antes de enviarlo.</span></p>
-        <p class="peq secundario"><Icono n="video" /> {archivo.name || 'Vídeo'}, {(archivo.size / 1048576).toLocaleString('es-ES', { maximumFractionDigits: 1 })} MB. Antes de enviarlo podrás recortarlo para quedarte solo con la serie.</p>
-        {opciones.cargando && !opciones.datos ? <Cargando texto="Cargando tus ejercicios" /> : (
-          <div class="campo"><label for="compartido-ej">¿De qué ejercicio es?</label>
-            <select id="compartido-ej" class="selector" value={ejercicio} onChange={(e) => setEjercicio(e.currentTarget.value)}>
-              <option value="">Elige el ejercicio</option>
-              {deHoy.length > 0 && <optgroup label="De tu próxima sesión">{deHoy.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</optgroup>}
-              <optgroup label={deHoy.length ? 'Otros' : 'Ejercicios'}>{resto.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</optgroup>
-            </select></div>
-        )}
-        <button class="btn btn-primario btn-grande" disabled={!elegido} onClick={() => setEnviando(true)}><Icono n="enviar" /> Seguir</button>
-        <button class="btn" onClick={() => { const f = archivo; setArchivo(null); dejarParaChat(atleta.id, [f]); irAlChat(); }}><Icono n="mensaje" /> Enviarlo por el chat</button>
-        <button class="btn" onClick={cerrar}>Descartarlo</button>
-      </div>
-    </Hoja>
+    <div class="campo"><label for={id}>¿De qué ejercicio es?</label>
+      <select id={id} class="selector" value={valor} onChange={(e) => alCambiar(e.currentTarget.value)}>
+        <option value="">Elige el ejercicio</option>
+        {deHoy.length > 0 && <optgroup label="De tu próxima sesión">{deHoy.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</optgroup>}
+        <optgroup label={deHoy.length ? 'Otros' : 'Ejercicios'}>{resto.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</optgroup>
+      </select></div>
   );
 }

@@ -52,6 +52,7 @@ import { Metronomo } from './Metronomo.jsx';
 import { Intervalos } from './Intervalos.jsx';
 import { leerIntervalos, textoIntervalos } from '../../logica/intervalos.js';
 import { tempoDe } from '../../logica/tempo.js';
+import { planReloj, siguienteFuera } from '../../logica/plan-reloj.js';
 import { MapaMuscular } from '../MapaMuscular.jsx';
 import { Preparacion, ConsejoDia } from './Preparacion.jsx';
 import { consejoPreparacion, subeCarga, caraDe } from '../../logica/preparacion.js';
@@ -342,22 +343,32 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // (tanda de diciembre) «Hecha» en la pantalla bloqueada, la isla o el Apple Watch: se apunta la serie que tocaba (solo si
   // sigue tocando), con lo propuesto o con lo que se cambió en el reloj, a la hora en que se marcó. Se recogen al volver a
   // la app, al llegar el aviso (si estaba despierta) y al abrir la sesión, cuando ya se sabe qué serie toca
+  // (nativas 5) En cola: con el Apple Watch sin el iPhone llegan varias a la vez, y cada una espera a ser la que toca
+  // (se apunta una por pintado, en orden; las de series ya hechas se olvidan)
   const hechasFuera = useRef(null);
+  const colaFuera = useRef([]);
+  const aplicarFuera = useRef(null);
   hechasFuera.current = (lista) => {
+    const ya = new Set(colaFuera.current.map((h) => h.marca));
+    colaFuera.current = [...colaFuera.current, ...(lista || []).filter((h) => h && typeof h.marca === 'string' && !ya.has(h.marca))];
+    aplicarFuera.current?.();
+  };
+  aplicarFuera.current = () => {
     try {
-      for (const h of lista || []) {
-        const [pid, n] = String(h?.marca || '').split(':');
-        const numero = Number(n);
-        if (!prox || prox.id !== pid || prox.numero !== numero) continue;
-        const x = ejerciciosConExtras.find((y) => y.id === pid);
-        const pr = x ? propuestaDe(x, numero) : null;
-        const reps = Number.isFinite(h.reps) ? h.reps : pr?.reps;
-        if (!x || reps == null || reps === '') continue;
-        const kg = Number.isFinite(h.kg) ? h.kg : (pr?.kg == null ? '' : (enLibras() ? vista(pr.kg) : pr.kg));
-        guardar(x, numero, { kg, reps, rpe: '' }, { desde: Number(h.t) });
-      }
+      const { aplicar: h, resto } = siguienteFuera(colaFuera.current, prox, hechas);
+      colaFuera.current = resto;
+      if (!h) return;
+      const [pid, n] = String(h.marca).split(':');
+      const numero = Number(n);
+      const x = ejerciciosConExtras.find((y) => y.id === pid);
+      const pr = x ? propuestaDe(x, numero) : null;
+      const reps = Number.isFinite(h.reps) ? h.reps : pr?.reps;
+      if (!x || reps == null || reps === '') return;
+      const kg = Number.isFinite(h.kg) ? h.kg : (pr?.kg == null ? '' : (enLibras() ? vista(pr.kg) : pr.kg));
+      guardar(x, numero, { kg, reps, rpe: '' }, { desde: Number(h.t) });
     } catch { /* (si no se sabe qué serie toca, se queda sin apuntar: la marca la ve en la sesión) */ }
   };
+  useEffect(() => { if (colaFuera.current.length) aplicarFuera.current?.(); }, [hechas]);
   const listaHechas = !!det.datos && !det.datos.sesion?.completada;
   useEffect(() => {
     if (!esApp() || !listaHechas) return undefined;
@@ -743,10 +754,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           const kgV = prop.kg == null ? null : (enLibras() ? vista(prop.kg) : Number(prop.kg));
           paraHecha = { marca: `${prox.id}:${prox.numero}`, kg: kgV, reps: Number(prop.reps), descansoSig: rs.enRonda ? 0 : (Number(rs.descanso) || 0),
             unidad: enLibras() ? 'lb' : 'kg', paso: enLibras() ? 5 : kgV != null && kgV < 10 ? 1 : 2.5 };
+          // (nativas 4 y 5) el tempo (el reloj lo marca en la muñeca) y las series que vienen (para seguir sin el iPhone)
+          const tp = tempoDe(pe);
+          if (tp) paraHecha.tempo = tp.texto;
+          paraHecha.plan = planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
+            tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k) });
         }
       } catch { /* sin propuesta: sin «Hecha» fuera de la app */ }
     }
-    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null, ...(paraHecha || {}) };
+    // (nativas) y, para la cámara de la pantalla bloqueada, el ejercicio (el que hace de verdad), el de la sesión y la serie
+    const paraCamara = pe && esApp() ? { ejId: actualDe(pe).id || null, seId: pe.id || null, serieTxt: `Serie ${prox.numero} de ${pe.series}` } : null;
+    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null, ...(paraHecha || {}), ...(paraCamara || {}) };
   }
   // v0.63 (8): «Ahora toca» en el descanso: la serie que toca (la de la píldora), con su propuesta, la última vez, el
   // recordatorio o la nota de tu coach y los discos por lado

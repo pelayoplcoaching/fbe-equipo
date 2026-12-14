@@ -3291,5 +3291,197 @@
       "720": "imagenes/ia/ia-nota-limpia-720.46ad635e.webp"
     },
     "color": "#504470"
+  },
+  "nat-accesos-icono": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-accesos-icono-240.350a412f.webp",
+      "480": "imagenes/nat/nat-accesos-icono-480.4185d069.webp",
+      "720": "imagenes/nat/nat-accesos-icono-720.4bc29fd2.webp"
+    },
+    "color": "#36295d"
+  },
+  "nat-anillos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-anillos-240.c3e5c3f3.webp",
+      "480": "imagenes/nat/nat-anillos-480.8155156a.webp",
+      "720": "imagenes/nat/nat-anillos-720.b50c6d7f.webp"
+    },
+    "color": "#393064"
+  },
+  "nat-camara-bloqueada": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-camara-bloqueada-240.9ae3690a.webp",
+      "480": "imagenes/nat/nat-camara-bloqueada-480.434c19ed.webp",
+      "720": "imagenes/nat/nat-camara-bloqueada-720.2062709f.webp"
+    },
+    "color": "#352a5c"
+  },
+  "nat-camara-lenta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-camara-lenta-240.a42e3885.webp",
+      "480": "imagenes/nat/nat-camara-lenta-480.a7dc1265.webp",
+      "720": "imagenes/nat/nat-camara-lenta-720.8b098f3e.webp"
+    },
+    "color": "#34285b"
+  },
+  "nat-ciclo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-ciclo-240.1e8783b9.webp",
+      "480": "imagenes/nat/nat-ciclo-480.97b6e1df.webp",
+      "720": "imagenes/nat/nat-ciclo-720.ef1c0d19.webp"
+    },
+    "color": "#322857"
+  },
+  "nat-escribir-salud": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-escribir-salud-240.f05f56e4.webp",
+      "480": "imagenes/nat/nat-escribir-salud-480.99006e58.webp",
+      "720": "imagenes/nat/nat-escribir-salud-720.d3536de7.webp"
+    },
+    "color": "#382a5d"
+  },
+  "nat-escuchar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-escuchar-240.b7ce0f78.webp",
+      "480": "imagenes/nat/nat-escuchar-480.dc679566.webp",
+      "720": "imagenes/nat/nat-escuchar-720.90dc47af.webp"
+    },
+    "color": "#43326b"
+  },
+  "nat-esfera-reloj": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-esfera-reloj-240.ccc5e2f6.webp",
+      "480": "imagenes/nat/nat-esfera-reloj-480.698dc50e.webp",
+      "720": "imagenes/nat/nat-esfera-reloj-720.417e8da6.webp"
+    },
+    "color": "#332758"
+  },
+  "nat-face-id": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-face-id-240.81dbac9c.webp",
+      "480": "imagenes/nat/nat-face-id-480.ad507817.webp",
+      "720": "imagenes/nat/nat-face-id-720.66d6c01b.webp"
+    },
+    "color": "#36295e"
+  },
+  "nat-hecha-fuera": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-hecha-fuera-240.02cd6fe3.webp",
+      "480": "imagenes/nat/nat-hecha-fuera-480.679cc65e.webp",
+      "720": "imagenes/nat/nat-hecha-fuera-720.de7bd066.webp"
+    },
+    "color": "#382a5d"
+  },
+  "nat-medicacion-salud": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-medicacion-salud-240.7569363a.webp",
+      "480": "imagenes/nat/nat-medicacion-salud-480.c7d1f9bf.webp",
+      "720": "imagenes/nat/nat-medicacion-salud-720.48aedd4e.webp"
+    },
+    "color": "#44376a"
+  },
+  "nat-reloj-solo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-reloj-solo-240.e96e816d.webp",
+      "480": "imagenes/nat/nat-reloj-solo-480.d540e64c.webp",
+      "720": "imagenes/nat/nat-reloj-solo-720.d4349b86.webp"
+    },
+    "color": "#372860"
+  },
+  "nat-sesion-pantalla": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-sesion-pantalla-240.6c2d7b9f.webp",
+      "480": "imagenes/nat/nat-sesion-pantalla-480.00ac959a.webp",
+      "720": "imagenes/nat/nat-sesion-pantalla-720.67095463.webp"
+    },
+    "color": "#44346e"
+  },
+  "nat-subida-fondo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-subida-fondo-240.fb244e1f.webp",
+      "480": "imagenes/nat/nat-subida-fondo-480.01af799b.webp",
+      "720": "imagenes/nat/nat-subida-fondo-720.fd64c5ed.webp"
+    },
+    "color": "#382b5b"
+  },
+  "nat-tempo-reloj": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-tempo-reloj-240.97dfab29.webp",
+      "480": "imagenes/nat/nat-tempo-reloj-480.3cfdd201.webp",
+      "720": "imagenes/nat/nat-tempo-reloj-720.0aba6006.webp"
+    },
+    "color": "#372b5e"
+  },
+  "nat-widgets-instante": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-widgets-instante-240.2d23e881.webp",
+      "480": "imagenes/nat/nat-widgets-instante-480.fa43f43b.webp",
+      "720": "imagenes/nat/nat-widgets-instante-720.caff8c06.webp"
+    },
+    "color": "#3f326b"
   }
 }

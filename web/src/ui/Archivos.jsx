@@ -4,6 +4,7 @@ import { useApp, Icono, Hoja, Cargando, useCarga } from './comunes.jsx';
 import { fmtCorta } from '../logica/fechas.js';
 import { LIMITE_ARCHIVO_MB } from '../datos/api.js';
 import { sePuedeRecortar, recortarVideo, prepararVideo, megasEstimados, buscarMovimiento } from './recorte.js';
+import { esNativo, recortarNativo } from './tecnica/camara-nativa.js';
 import { recorteUtil, MIN_SEG_RECORTE } from '../logica/movimiento.js';
 import { AutoevaluacionEnvio } from './tecnica/Autoevaluacion.jsx';
 import { RepasoErrores } from './Guias.jsx';
@@ -40,7 +41,7 @@ const LIMITE_ELEGIR_MB = 2048; // un vídeo largo se puede elegir si luego se va
 // el móvil esperando la wifi (la cola de pendientes lo sube al conectarse, o con «Subir ahora»); mientras sube, la píldora
 // de arriba enseña cuánto lleva en cualquier pantalla y la hoja se puede cerrar («Seguir en segundo plano»).
 export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicioId = null, ejercicioId = null, titulo, etiqueta, clase = 'btn-texto', alSubir, inicial = null, alCancelar = null, alGuardarEnMovil = null,
-  ejercicio = null, series = null, serieInicial = null, repiteDe = null, puntos = [], abrirCamara = false, directoACamara = false, anguloDe = null }) {
+  ejercicio = null, series = null, serieInicial = null, repiteDe = null, puntos = [], abrirCamara = false, directoACamara = false, anguloDe = null, fpsInicial = null }) {
   const { api, aviso, modo } = useApp();
   const [elegir, setElegir] = useState(false);
   const [camara, setCamara] = useState(false);
@@ -90,6 +91,7 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
   useEffect(() => {
     if (!inicial) return;
     setArchivo(inicial);
+    if (fpsInicial) setFps(fpsInicial); // (nativas) el de la cámara de la pantalla bloqueada, con su ritmo
     try { setVista(URL.createObjectURL(inicial)); } catch { setVista(null); }
   }, [inicial]);
 
@@ -104,7 +106,8 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
   }
   archivoRef.current = archivo;
   const recortado = !!corte && (corte.inicio > 0.25 || corte.fin < corte.dur - 0.25);
-  const aligerar = recortable && !!corte && (recortado || archivo?.size > ALIGERAR_DESDE_MB * MB);
+  // (nativas) Lo de la cámara del iPhone no se aligera aquí (perdería la cámara lenta): se recorta allí y lo comprime la app al subirlo
+  const aligerar = recortable && !!corte && !esNativo(archivo) && (recortado || archivo?.size > ALIGERAR_DESDE_MB * MB);
   // Muy grande y sin poder recortarlo (aún no ha cargado, o este navegador no lo sabe leer): no se puede enviar
   const grandeSinRecorte = !!archivo && esVideo && !corte && archivo.size > LIMITE_ARCHIVO_MB * MB;
 
@@ -200,6 +203,12 @@ export function SubirArchivo({ atletaId, tipo = 'video_tecnica', sesionEjercicio
     setSubiendo(true);
     let f = archivo, duracion = null;
     try {
+      // (nativas) El vídeo de la cámara del iPhone se recorta en el iPhone, con los mismos fotogramas (en un momento)
+      if (esNativo(archivo) && recortado && !entero) {
+        const nuevo = await recortarNativo(archivo, corte.inicio, corte.fin).catch(() => null);
+        if (!nuevo) { setFallo('No se ha podido recortar'); return; }
+        f = nuevo; duracion = corte.fin - corte.inicio;
+      }
       if (preparado) {
         setPreparando(0); setFallo(null);
         const control = { aborted: false };
