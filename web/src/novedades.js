@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.322': {
+    // (14/12/2026: la IA del iPhone, segunda tanda, aprobada por Pelayo a las 7:12, con la política 2026-12.57. Sin migraciones.
+    // La inteligencia visual y Siri para abrir una receta salen con la app 1.0.3 de la tienda)
+    atleta: [
+      'En «Buscar en la app» puedes preguntar por tu historial: «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.',
+      'En las recetas, «¿Qué ceno?» te propone tres de tus recetas que encajan con lo que te queda hoy y con lo que te apetece.',
+    ],
+  },
   '0.321': {
     // (13/12/2026: la IA del iPhone, aprobada por Pelayo a las 19:47, con la política 2026-12.56. Sin migraciones. Lo del
     // iPhone sale con la app 1.0.3 de la tienda (sus novedades van allí); aquí, solo lo que ya se ve sin ella)
