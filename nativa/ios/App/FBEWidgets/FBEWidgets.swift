@@ -81,6 +81,6 @@ struct ControlGrabarSerie: ControlWidget {
             .tint(Paleta.oro)
         }
         .displayName("Grabar la serie")
-        .description("Abre la cámara para grabar tu serie, también con el iPhone bloqueado.")
+        .description("Abre la cámara para grabar tu serie, también con la pantalla bloqueada.")
     }
 }

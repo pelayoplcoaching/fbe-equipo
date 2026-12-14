@@ -226,5 +226,22 @@ console.log('\nLa política 2026-12.60 y las novedades (v0.325)');
   check(NOVEDADES['0.325']?.atleta?.length === 1 && NOVEDADES['0.325'].coach?.length === 1 && JSON.parse(leer('package.json')).version === '0.325.0', 'las novedades de la v0.325');
 }
 
+console.log('\nLo que Apple no deja en las órdenes de Siri (ITMS-90626, build 30)');
+{
+  // Apple rechazó el build 30 porque la descripción de «Grabar la serie» decía «iPhone». Ni los títulos ni las descripciones
+  // ni las frases de las órdenes (App Intents y atajos) pueden nombrar sus productos
+  const { readdirSync, statSync } = await import('node:fs');
+  const swift = [];
+  const recorrer = (d) => { for (const n of readdirSync(new URL(`../${d}`, import.meta.url))) { const r = `${d}/${n}`; if (statSync(new URL(`../${r}`, import.meta.url)).isDirectory()) recorrer(r); else if (n.endsWith('.swift')) swift.push(r); } };
+  recorrer('nativa/ios/App');
+  const malas = [];
+  for (const f of swift) {
+    for (const [, t] of leer(f).matchAll(/(?:IntentDescription\(|static var title: LocalizedStringResource = |shortTitle: |phrases: \[)("[^\n]*)/g)) {
+      if (/iphone|ipad|apple|siri|watch|homepod|airpods/i.test(t)) malas.push(`${f}: ${t.slice(0, 80)}`);
+    }
+  }
+  check(swift.length > 20 && !malas.length, `ninguna orden de Siri nombra iPhone, iPad, Apple, Siri ni Watch${malas.length ? ': ' + malas.join(' | ') : ''}`);
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

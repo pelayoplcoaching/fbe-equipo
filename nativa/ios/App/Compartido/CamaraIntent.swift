@@ -31,7 +31,7 @@ struct ContextoCamara: Codable {
 struct GrabarSerieIntent: CameraCaptureIntent {
     typealias AppContext = ContextoCamara
     static var title: LocalizedStringResource = "Grabar la serie"
-    static var description = IntentDescription("Abre la cámara de FBE Equipo para grabar tu serie, también con el iPhone bloqueado.")
+    static var description = IntentDescription("Abre la cámara de FBE Equipo para grabar tu serie, también con la pantalla bloqueada.")
     init() {}
     @MainActor
     func perform() async throws -> some IntentResult { .result() }
