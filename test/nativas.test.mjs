@@ -106,6 +106,7 @@ console.log('\n7 y 8 · El servidor (enviar-notificaciones)');
   check(r.error || (vistas[0]?.url.endsWith(`/3/device/${tok}`) && vistas[0].h['apns-push-type'] === 'liveactivity' && vistas[0].h['apns-topic'] === `${cfg.tema}.push-type.liveactivity`), 'a Apple, al token de la tarjeta, con su tipo y su tema (si hay claves)');
   const envio = leer('supabase/functions/enviar-notificaciones/envio.js');
   check(/conVivo\(s, n\)/.test(envio) && /r = vivo\?\.ok \? vivo : iphone/.test(envio), 'si Apple no acepta la tarjeta, el aviso de siempre');
+  check(/db\.rpc\('sesiones_hoy_de', \{ p_cuentas: conHoy \}\)/.test(envio) && /catch \{ \/\* sin la 131 \*\/ \}/.test(envio), 'la función pide lo de hoy para esos avisos (y sin la 131, como siempre)');
 }
 
 console.log('\nLa migración 131 (PGlite)');
@@ -145,7 +146,11 @@ console.log('\nLa migración 131 (PGlite)');
   const cola = await q(`select * from public.notificaciones_por_enviar(10, false)`).catch(() => []);
   const n = cola.find((x) => x.tipo === 'sesion_hoy');
   check(!!n && n.suscripciones?.[0]?.vivo === tok, 'la cola de avisos lo lleva con cada iPhone');
-  check(n?.hoy?.f === hoyM && JSON.stringify(n?.hoy?.s) === '["Pierna A"]', 'y, en el aviso de la sesión de hoy, las sesiones que le quedan hoy (para su widget)');
+  const sh = await uno(`select public.sesiones_hoy_de($1::uuid[]) as r`, [[ua, ub]]);
+  check(sh?.[ua]?.f === hoyM && JSON.stringify(sh?.[ua]?.s) === '["Pierna A"]' && !(ub in (sh || {})), 'y, para el widget Hoy del atleta, las sesiones que le quedan hoy (quien no tiene, no sale)');
+  await como(ua);
+  check(await falla(`select public.sesiones_hoy_de($1::uuid[])`, [[ua]]), 'eso, solo el servidor');
+  await servicio();
   await como(ua);
   check(await uno(`select public.registrar_vivo_push($1, null) as r`, [ip]) === true, 'y se quita');
   // Salud: VO2max y ciclo
@@ -204,6 +209,20 @@ console.log('\nLo nativo, enchufado (se compila en GitHub)');
   const img = JSON.parse(leer('web/src/datos/imagenes-trozos.json'));
   check(['nat-hecha-fuera', 'nat-accesos-icono', 'nat-escuchar', 'nat-subida-fondo', 'nat-medicacion-salud', 'nat-camara-bloqueada', 'nat-camara-lenta', 'nat-anillos', 'nat-tempo-reloj', 'nat-reloj-solo', 'nat-esfera-reloj', 'nat-sesion-pantalla', 'nat-widgets-instante', 'nat-face-id', 'nat-escribir-salud', 'nat-ciclo', 'salud-vo2']
     .every((k) => img[k]?.archivos?.['240'] && Object.values(img[k].archivos).every((a) => existsSync(new URL(`../web/${a}`, import.meta.url)))), 'sus 17 ilustraciones, en su sitio');
+}
+
+console.log('\nLa política 2026-12.60 y las novedades (v0.325)');
+{
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const { NOVEDADES } = await import('../web/src/novedades.js');
+  const sec = legal.PRIVACIDAD.find(([t]) => t === 'La app de iPhone')?.[1] || '';
+  check(legal.VERSION_LEGAL === '2026-12.60' && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.60' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.59', '2026-12.60').length === 1,
+    'la política nueva, con su novedad corta en el aviso');
+  check(['«Tus sesiones en los anillos»', '«Grabar la serie»', '«Bloquear con Face ID»', '«La sesión de hoy en la pantalla bloqueada»', 'el widget Hoy', '«Tu ánimo, en Salud»', '«Tu forma cardio»', '«Tu ciclo»', 'Sin el iPhone cerca, el Apple Watch']
+    .every((x) => sec.includes(x)) && sec.includes('(solo se ve mientras entrenas; no nos llega)'), '«La app de iPhone» cuenta cada una de lo que guarda o manda');
+  check(legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')[1].endsWith('molestias, ánimo y adherencia a la alimentación; y, si lo activas en la app de iPhone, tu VO2max y el día de tu ciclo.'), '«Qué datos», con el ánimo, el VO2max y el ciclo');
+  check(NOVEDADES['0.325']?.atleta?.length === 1 && NOVEDADES['0.325'].coach?.length === 1 && JSON.parse(leer('package.json')).version === '0.325.0', 'las novedades de la v0.325');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.325': {
+    // (14/12/2026: las nativas sin IA, aprobadas por Pelayo a las 20:13 y a las 21:11 («según tu criterio»), con la política
+    // 2026-12.60 y la migración 131. Lo del iPhone y el reloj (la cámara bloqueada, los anillos, el reloj sin el iPhone, Face
+    // ID, la sesión en la pantalla bloqueada, Salud) sale con la app 1.0.4 de la tienda; aquí, el ánimo del check-in)
+    atleta: [
+      'El check-in pregunta también qué tal de ánimo vas. Si usas la app de iPhone, lo puedes mandar a Salud.',
+    ],
+    coach: [
+      'En el check-in ves también el ánimo de la semana de cada atleta.',
+    ],
+  },
   '0.324': {
     // (14/12/2026: la tanda de diciembre, aprobada por Pelayo a las 10:54 («Ponte con 1,2,3,4,6,8 y 9»), con la política
     // 2026-12.59. Sin migraciones. Lo del iPhone (la pantalla bloqueada, el reloj, la voz, la subida en segundo plano, Salud y

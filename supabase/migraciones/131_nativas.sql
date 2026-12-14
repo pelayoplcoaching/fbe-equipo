@@ -5,8 +5,9 @@
 --   1. (nativas 7) «La sesión de hoy en la pantalla bloqueada»: cada iPhone puede guardar, junto a su token de avisos, el
 --      de la tarjeta en vivo de la app (suscripciones_push.vivo_token, con registrar_vivo_push). Con él, el recordatorio
 --      de la sesión de hoy pone esa tarjeta en la pantalla bloqueada (la función enviar-notificaciones). La cola de avisos
---      (notificaciones_por_enviar) lo devuelve con cada iPhone y, en los avisos de la sesión de hoy y del plan a un atleta,
---      las sesiones que le quedan hoy (para poner al día su widget Hoy sin abrir la app); por lo demás, igual que en la 010.
+--      (notificaciones_por_enviar) lo devuelve con cada iPhone; por lo demás, igual que en la 010. Y sesiones_hoy_de da,
+--      para los avisos de la sesión de hoy y del plan, las sesiones que le quedan hoy a cada atleta: con ellas, su widget
+--      Hoy se pone al día al llegar el aviso, sin abrir la app.
 --   2. (nativas 10 y 12) De Salud, el VO2max del Apple Watch y, solo para quien lo activa en la app, el día del ciclo
 --      (salud_diaria.vo2max y ciclo_dia; salud_recibir los guarda y salud_diaria_de los devuelve, igual que en la 051 con
 --      eso añadido). ciclo_olvidar() borra los días del ciclo de quien lo desactiva.
@@ -60,17 +61,12 @@ begin
 end $$;
 comment on function public.registrar_vivo_push(text, text) is '(131) Guarda (o quita) el token de la tarjeta en vivo de un iPhone de la propia cuenta.';
 
--- La cola de avisos, con el token de la tarjeta de cada iPhone (lo demás, igual que en la 010) y, en los avisos de la sesión
--- de hoy y del plan (sesion_hoy y semana) a un atleta, las sesiones que le quedan hoy («hoy»: { f, s: [nombres] }): con
--- ellas, su widget Hoy se pone al día al llegar el aviso, sin abrir la app (FBEAvisos). Cambia lo que devuelve: se borra antes.
-drop function if exists public.notificaciones_por_enviar(integer, boolean);
-create function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
+-- La cola de avisos, con el token de la tarjeta de cada iPhone (lo demás, igual que en la 010)
+create or replace function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
 returns table (id uuid, usuario_id uuid, tipo text, titulo text, cuerpo text, url text, caduca_en timestamptz,
-               intentos smallint, email text, suscripciones jsonb, hoy jsonb)
+               intentos smallint, email text, suscripciones jsonb)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
-declare
-  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
 begin
   perform fbe_privado.solo_servidor();
   delete from public.notificaciones n
@@ -102,22 +98,35 @@ begin
          coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
                                                        'vapid', s.vapid, 'fallos', s.fallos, 'vivo', s.vivo_token)
                                     order by s.creada_en)
-                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb),
-         case when t.tipo in ('sesion_hoy', 'semana') then (
-           select jsonb_build_object('f', v_hoy, 's', jsonb_agg(x.nombre order by x.ini, x.orden))
-           from (select s.nombre, w.fecha_inicio as ini, s.orden
-                 from public.atletas a
-                 join public.bloques b on b.atleta_id = a.id and not b.es_plantilla and b.estado not in ('cancelado', 'finalizado')
-                 join public.semanas w on w.bloque_id = b.id and w.programacion = 'programada'
-                 join public.sesiones s on s.semana_id = w.id and s.dia_previsto = v_hoy and not s.completada
-                 where a.perfil_id = t.usuario_id and a.estado = 'activo' and a.entrenamiento
-                   and not fbe_privado.esencial_de_viaje(a.id, v_hoy) and not fbe_privado.esencial_tope(a.id, v_hoy)
-                 limit 6) x
-           having count(*) > 0) end
+                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb)
   from tomadas t
   left join public.preferencias_notificaciones p on p.usuario_id = t.usuario_id
   left join auth.users u on u.id = t.usuario_id;
 end $$;
+
+-- (14/12/2026, «según tu criterio») Las sesiones que les quedan hoy a estas cuentas de atleta ({ cuenta: { f, s: [nombres] } };
+-- sin sesión pendiente hoy, la cuenta no sale). La función de los avisos lo pide para los de la sesión de hoy y del plan, y
+-- con ello el widget Hoy del atleta se pone al día al llegar el aviso, sin abrir la app (FBEAvisos). Solo el servidor.
+create or replace function public.sesiones_hoy_de(p_cuentas uuid[]) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+begin
+  perform fbe_privado.solo_servidor();
+  return coalesce((
+    select jsonb_object_agg(y.perfil_id, jsonb_build_object('f', v_hoy, 's', y.s))
+    from (select x.perfil_id, (array_agg(x.nombre order by x.ini, x.orden))[1:6] as s
+          from (select a.perfil_id, s.nombre, w.fecha_inicio as ini, s.orden
+                from public.atletas a
+                join public.bloques b on b.atleta_id = a.id and not b.es_plantilla and b.estado not in ('cancelado', 'finalizado')
+                join public.semanas w on w.bloque_id = b.id and w.programacion = 'programada'
+                join public.sesiones s on s.semana_id = w.id and s.dia_previsto = v_hoy and not s.completada
+                where a.perfil_id = any (coalesce(p_cuentas, '{}'::uuid[])) and a.estado = 'activo' and a.entrenamiento
+                  and not fbe_privado.esencial_de_viaje(a.id, v_hoy) and not fbe_privado.esencial_tope(a.id, v_hoy)) x
+          group by x.perfil_id) y
+  ), '{}'::jsonb);
+end $$;
+comment on function public.sesiones_hoy_de(uuid[]) is '(131) Las sesiones que les quedan hoy a esas cuentas de atleta, para su widget Hoy. Solo el servidor.';
 
 -- ---------------------------------------------------------------------
 -- 2. El VO2max y el día del ciclo, de Salud
@@ -274,7 +283,8 @@ revoke truncate, references, trigger on all tables in schema public from public,
 revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated, service_role;
 revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
-  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text) from public, anon, authenticated;
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
 revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
 revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
 revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;

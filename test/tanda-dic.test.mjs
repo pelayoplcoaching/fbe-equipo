@@ -63,7 +63,10 @@ console.log('\n1 y 2 · «Hecha» desde la pantalla bloqueada, la isla y el Appl
     'en el reloj, kilos y repeticiones con la corona y «Hecha» (con el iPhone a mano)');
   check(/async function guardar\(e, numero, valoresVista, \{ desde = null \} = \{\}\)/.test(ses) && /registrada_en: previa\?\.registrada_en \|\| new Date\(t0\)\.toISOString\(\)/.test(ses) && /cambiarDescanso\(\{ fin: t0 \+ r\.descanso \* 1000/.test(ses),
     'en la sesión se apunta a la hora en que se marcó, y el descanso cuenta desde entonces');
-  check(/if \(!prox \|\| prox\.id !== pid \|\| prox\.numero !== numero\) continue;/.test(ses) && /marca: `\$\{prox\.id\}:\$\{prox\.numero\}`/.test(ses), 'solo se apunta si sigue siendo la serie que toca');
+  // (nativas 5, 14/12/2026) ahora en cola (las del reloj sin el iPhone llegan varias): siguienteFuera de logica/plan-reloj.js
+  // solo da la que toca y deja las demás esperando (se prueba en nativas.test.mjs)
+  check(/planRelojM\.siguienteFuera\(colaFuera\.current, prox, hechas\)/.test(ses) && leer('web/src/logica/plan-reloj.js').includes('pend.findIndex((h) => h.marca === `${prox.id}:${prox.numero}`)')
+    && /marca: `\$\{prox\.id\}:\$\{prox\.numero\}`/.test(ses), 'solo se apunta si sigue siendo la serie que toca');
   check(/Object\.assign\(e, \{ marca: x\.marca\.slice\(0, 80\), reps: x\.reps/.test(wa), 'y la sesión en vivo lleva la marca');
   globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { FbeWidgets: { seriesHechas: async () => ({ lista: [{ marca: 'a:2', t: 1 }, null, { t: 2 }] }) } } };
   check(igual(await tomarHechas(), [{ marca: 'a:2', t: 1 }]), 'lo que llega del iPhone, limpio');
@@ -184,7 +187,7 @@ check(/\.anio-objetivos \{[^}]*pointer-events: auto;/.test(leer('web/src/persona
 console.log('\nLa política 2026-12.59 y las novedades');
 {
   const lv = leer('web/src/legal-version.js'), lg = leer('web/src/legal.js'), PN = await import('../web/src/logica/privacidad-novedades.js'), { NOVEDADES } = await import('../web/src/novedades.js');
-  check(/VERSION_LEGAL = '2026-12\.59'/.test(lv) && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.59' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.58', '2026-12.59').length === 1, 'la política 2026-12.59, con su novedad corta');
+  check(/VERSION_LEGAL = '2026-12\.60'/.test(lv) && PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.59' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.58', '2026-12.59').length === 1, 'la política 2026-12.59, con su novedad corta');
   check(/la app lee solo su nombre y el apodo que les pusiste, los reconoce igual en tu móvil y solo los guardamos si confirmas tu lista\./.test(lg) && /tu iPhone la guarda y la app la apunta en tu sesión al abrirla/.test(lg)
     && /Escuchar una guía, un apunte o un protocolo lo hace la voz de tu iPhone, en el propio móvil\./.test(lg) && /si son muy pesados, tu iPhone los reduce a 1080p/.test(lg), 'cuenta la medicación de Salud, «Hecha» fuera de la app, la voz y la subida en segundo plano');
   check(NOVEDADES['0.324']?.atleta?.length === 1 && NOVEDADES['0.324'].atleta[0].length <= 140, 'en las novedades de la app, «Tu año» (lo del iPhone va con la app de la tienda)');

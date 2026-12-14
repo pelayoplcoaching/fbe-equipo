@@ -198,6 +198,7 @@ async function apuntar(db, res) {
 
 // Una pasada: recordatorios (si se piden), tomar la cola, enviar y apuntar (por tandas, según se envían).
 // Devuelve un resumen.
+const TIPOS_HOY = new Set(['sesion_hoy', 'semana']);
 export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordatorios = true, limite = 100, enParalelo = 6, plazoMs = PLAZO_MS, espera = ESPERA_MS }) {
   const inicio = Date.now();
   const sinTiempo = () => Date.now() - inicio > plazoMs;
@@ -209,6 +210,15 @@ export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, r
   // (064) el aviso de los apuntes por repasar; si la base aún no tiene la 064, no pasa nada: se sigue con lo demás
   if (recordatorios) { try { creados += Number(await db.rpc('crear_recordatorios_apuntes', {})) || 0; } catch { /* sin la 064 */ } }
   const lote = (await db.rpc('notificaciones_por_enviar', { p_limite: limite, p_email: conEmail })) || [];
+  // (131, 14/12/2026) en los avisos de la sesión de hoy y del plan, las sesiones que le quedan hoy a cada atleta: con
+  // ellas, su widget Hoy se pone al día al llegar el aviso (apns.js, hoyWidget). Sin la 131, los avisos van como siempre
+  const conHoy = [...new Set(lote.filter((n) => TIPOS_HOY.has(n.tipo)).map((n) => n.usuario_id))];
+  if (conHoy.length) {
+    try {
+      const hoy = (await db.rpc('sesiones_hoy_de', { p_cuentas: conHoy })) || {};
+      for (const n of lote) if (TIPOS_HOY.has(n.tipo) && hoy[n.usuario_id]) n.hoy = hoy[n.usuario_id];
+    } catch { /* sin la 131 */ }
+  }
   const total = nuevoResultado();
   const porUsuario = new Map();
   for (const n of lote) {

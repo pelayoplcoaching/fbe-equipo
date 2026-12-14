@@ -421,6 +421,7 @@ async function apuntar(db, res) {
     }
   }
 }
+var TIPOS_HOY = /* @__PURE__ */ new Set(["sesion_hoy", "semana"]);
 async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordatorios = true, limite = 100, enParalelo = 6, plazoMs = PLAZO_MS, espera = ESPERA_MS }) {
   const inicio = Date.now();
   const sinTiempo = () => Date.now() - inicio > plazoMs;
@@ -436,6 +437,14 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
     }
   }
   const lote = await db.rpc("notificaciones_por_enviar", { p_limite: limite, p_email: conEmail }) || [];
+  const conHoy = [...new Set(lote.filter((n) => TIPOS_HOY.has(n.tipo)).map((n) => n.usuario_id))];
+  if (conHoy.length) {
+    try {
+      const hoy = await db.rpc("sesiones_hoy_de", { p_cuentas: conHoy }) || {};
+      for (const n of lote) if (TIPOS_HOY.has(n.tipo) && hoy[n.usuario_id]) n.hoy = hoy[n.usuario_id];
+    } catch {
+    }
+  }
   const total = nuevoResultado();
   const porUsuario = /* @__PURE__ */ new Map();
   for (const n of lote) {
