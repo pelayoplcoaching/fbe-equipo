@@ -32,7 +32,7 @@ check(/1\. Respuesta 0: Texto 0/.test(textoParaElegir('Hola', R.slice(0, 3))) &&
 check(igual(leerElegidasRespuesta('3, 1', R.slice(0, 5)).map((r) => r.id), ['r2', 'r0']) && !leerElegidasRespuesta('0', R.slice(0, 5)).length, 'de lo que contesta, sus respuestas (y ninguna si contesta 0)');
 check(/Contesta solo con sus números/.test(INSTRUCCIONES_RESPUESTAS) && /como\s+mucho 3/.test(INSTRUCCIONES_RESPUESTAS), 'las instrucciones: solo números, como mucho tres');
 check(mensajeSinContestar([{ autor: 'coach', texto: 'Hola' }, { autor: 'atleta', texto: '¿Subo peso en el press?' }]) === '¿Subo peso en el press?'
-  && mensajeSinContestar([{ autor: 'atleta', texto: 'Hola' }, { autor: 'coach', texto: 'Dime' }]) === null && mensajeSinContestar([{ autor: 'atleta', texto: 'x', eliminado_en: '2026' }]) === null,
+  && mensajeSinContestar([{ autor: 'atleta', texto: 'Hola' }, { autor: 'coach', texto: 'Dime' }]) === null && mensajeSinContestar([{ autor: 'atleta', texto: '¿Subo?' }, { autor: 'coach', texto: 'Buenos días', programado: true }]) === '¿Subo?' && mensajeSinContestar([{ autor: 'atleta', texto: 'x', eliminado_en: '2026' }]) === null,
   'solo sale si lo último es del atleta (y no eliminado)');
 const chat = leer('web/src/ui/Chat.jsx'), hilo = leer('web/src/ui/Hilo.jsx'), tf = leer('web/src/ui/TusFrasesIA.jsx');
 check(/perezoso\(\(\) => import\('\.\/TusFrasesIA\.jsx'\)/.test(chat) && /yo === 'coach' && pluginNativo\('FbeApp'\)\?\.iaResponder \? mensajeSinContestar\(vista\)/.test(chat) && /sinContestar && !texto && !editando && !adjuntos\.length/.test(chat),
@@ -62,7 +62,7 @@ const cg = candidatosGuias(ps, '¿cómo respiro en la sentadilla?');
 check(cg[0]?.tipo === 'ficha' && !cg.some((p) => p.apartado === 'Otra'), 'al modelo, solo los que comparten palabras con la pregunta (los del ejercicio primero)');
 check(leerParrafoElegido('2', cg) === cg[1] && leerParrafoElegido('0', cg) === null && /Pregunta: «x»/.test(textoParaGuias('x', cg)), 'el modelo elige un número; lo que se enseña es el párrafo tal cual');
 const bus = leer('web/src/ui/atleta/BuscadorTodo.jsx');
-check(/const conGuias = !consulta && modelo === 'si' && hay\('aprende'\) && pareceDeGuias\(texto\)/.test(bus) && /g\.publicada && !\(suyo && GUIAS_CON_COACH\.includes\(g\.clave\)\)/.test(bus), 'en «Buscar en la app», solo las guías publicadas que puede leer (sin las de la asesoría con coach, si va por su cuenta)');
+check(/const aGuias = modelo === 'si' && hay\('aprende'\) && pareceDeGuias\(texto\);\s+let consulta = aGuias \? null : local/.test(bus) && /const conGuias = !consulta && aGuias;/.test(bus) && /g\.publicada && !\(suyo && GUIAS_CON_COACH\.includes\(g\.clave\)\)/.test(bus), 'en «Buscar en la app», solo las guías publicadas que puede leer (sin las de la asesoría con coach, si va por su cuenta)');
 check(/Tu iPhone ha elegido el párrafo; el texto es el de la guía, tal cual\./.test(bus) && /<LectorGuia clave=\{leyendo\.guia\.clave\} seccionInicial=\{leyendo\.seccion\} \/>/.test(bus) && /<HojaFichaGuia ficha=\{leyendo\.ficha\}/.test(bus), 'con el enlace a la guía (en su sección) o a la ficha');
 
 console.log('\nEl check-in, hablando');

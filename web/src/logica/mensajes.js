@@ -229,7 +229,8 @@ export function filtrarRapidas(lista = [], consulta = '') {
 
 // (IA del iPhone, tercera tanda) el último mensaje del atleta que sigue sin respuesta del coach (texto, sin eliminar), o null
 export function mensajeSinContestar(mensajes = []) {
-  const vivos = (Array.isArray(mensajes) ? mensajes : []).filter((m) => m && !m.eliminado_en && !m.pendiente);
+  // (los programados aún no se han enviado: no cuentan como contestado)
+  const vivos = (Array.isArray(mensajes) ? mensajes : []).filter((m) => m && !m.eliminado_en && !m.pendiente && !m.programado);
   const ultimo = vivos[vivos.length - 1];
   if (!ultimo || ultimo.autor !== 'atleta') return null;
   const t = String(ultimo.texto || '').trim();

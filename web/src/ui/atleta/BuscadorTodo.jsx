@@ -61,10 +61,13 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   const hoy = hoyISO();
   const texto = q.trim();
   const local = useMemo(() => (d.datos ? leerPregunta(texto, { ejercicios: d.datos.ejercicios, hoy }) : null), [texto, d.datos, hoy]);
-  let consulta = local || (deIA && deIA.q === texto ? deIA.consulta : null);
+  // (tanda de diciembre) una pregunta de cómo se hace algo («¿cómo respiro en la sentadilla?») va a las guías aunque nombre
+  // un ejercicio tuyo; lo de tu historial («¿cuánto levanté…?») sigue yendo a tu historial
+  const aGuias = modelo === 'si' && hay('aprende') && pareceDeGuias(texto);
+  let consulta = aGuias ? null : local || (deIA && deIA.q === texto ? deIA.consulta : null);
   if (consulta && otro && otro.q === texto) consulta = { ...consulta, ejercicio: otro.ejercicio, otros: [consulta.ejercicio, ...consulta.otros].filter((e) => e && e.id !== otro.ejercicio.id).slice(0, 3) };
   const respuesta = useMemo(() => (consulta && d.datos ? responderHistorial(consulta, { series: d.datos.series, sesiones: d.datos.sesiones, hoy }) : null), [consulta?.ejercicio?.id, consulta?.periodo?.desde, consulta?.periodo?.hasta, consulta?.que, !!consulta, d.datos]);
-  const conGuias = !consulta && modelo === 'si' && hay('aprende') && pareceDeGuias(texto);
+  const conGuias = !consulta && aGuias;
   const puedePreguntar = !consulta && modelo === 'si' && !!d.datos && pareceDePregunta(texto) && !conGuias;
   // El párrafo de las guías que responde: el lector saca los que comparten palabras; el iPhone elige uno (o ninguno)
   const buscarEnGuias = async () => {

@@ -2,7 +2,7 @@
 // mentira: el «modelo» contesta según sus instrucciones, la «voz» devuelve una frase fija y la «foto» unas recetas):
 //   · Carlos: «Pregunta a las guías» en «Buscar en la app» (y abrir su párrafo), la pregunta que llega de Siri, el check-in
 //     hablando (rellena lo dicho y lleva al repaso, sin enviar), las recetas parecidas a una foto y «¿Qué ceno?» desde Siri.
-//   · Pelayo: «Elegir de tus respuestas» en el chat de Ana (va al cuadro, sin enviar) e «Importar» una rutina en «Nuevo
+//   · Pelayo: «Elegir de tus respuestas» en el chat de Rubén (va al cuadro, sin enviar) e «Importar» una rutina en «Nuevo
 //     bloque» de Ana (lo dudoso, marcado; el bloque, en borrador, con sus sesiones y ejercicios).
 //   · En el navegador (sin la app), nada de esto sale.
 //   Dentro de e2e.test.mjs:  const { probarIA3 } = await import('./e2e-ia3.mjs'); await probarIA3({ navegador, check });
@@ -148,16 +148,17 @@ export async function probarIA3({ navegador, check, base = 'http://localhost:417
     await qc.waitFor({ timeout: 10000 }).catch(() => {});
     check(await qc.count() === 1 && /^\u00bfQu\u00e9 (ceno|como)\?/.test(await qc.locator('h2').first().textContent()), '«Oye Siri, ¿qué ceno hoy en FBE Equipo?»: abre el recetario con «¿Qué ceno?»');
   } catch (e) {
-    check(false, `Carlos con la app: ${e.message.split('\n')[0]}`);
+    if (process.env.FBE_CAPTURAS) await p.screenshot({ path: `${process.env.FBE_CAPTURAS}/ia3-carlos-parado.png` }).catch(() => {});
+    check(false, `Carlos con la app: ${e.message.split('\n').slice(0, 3).join(' / ')}`);
   } finally { await ctx.close(); }
 
   // ============================================================ Pelayo, con la app de iPhone simulada
   ({ ctx, p } = await abrir());
   try {
+    // ---- Elegir de tus respuestas, en el chat de Rubén (en la demo, lo último es suyo y está sin contestar)
     await entrar(p, 'Pelayo');
-    // ---- Elegir de tus respuestas, en el chat de Ana (lo último es suyo)
     await irASeccion(p, 'Mensajes');
-    await p.locator('main li button, .conv-fila, .fila-conversacion', { hasText: 'Ana' }).first().click();
+    await p.locator('main li button, .conv-fila, .fila-conversacion', { hasText: 'Rubén' }).first().click();
     await p.getByRole('button', { name: 'Volver a mensajes' }).waitFor();
     const b = p.locator('.tf-ia-b');
     await b.waitFor({ timeout: 8000 });
@@ -194,7 +195,8 @@ export async function probarIA3({ navegador, check, base = 'http://localhost:417
     const editor = await p.locator('main').innerText();
     check(/Importado de prueba/.test(editor) && /Torso/.test(editor) && /Press banca/.test(editor) && /Remo con barra/.test(editor), 'crea el bloque en borrador con las sesiones (sus nombres) y sus ejercicios');
   } catch (e) {
-    check(false, `Pelayo con la app: ${e.message.split('\n')[0]}`);
+    if (process.env.FBE_CAPTURAS) await p.screenshot({ path: `${process.env.FBE_CAPTURAS}/ia3-pelayo-parado.png` }).catch(() => {});
+    check(false, `Pelayo con la app: ${e.message.split('\n').slice(0, 3).join(' / ')}`);
   } finally { await ctx.close(); }
 
   // ============================================================ En el navegador: nada de esto
@@ -209,7 +211,8 @@ export async function probarIA3({ navegador, check, base = 'http://localhost:417
     await p.waitForTimeout(600);
     check(await p.getByRole('button', { name: 'Buscar la respuesta en las guías' }).count() === 0, 'ni «Buscar la respuesta en las guías»');
   } catch (e) {
-    check(false, `en el navegador: ${e.message.split('\n')[0]}`);
+    if (process.env.FBE_CAPTURAS) await p.screenshot({ path: `${process.env.FBE_CAPTURAS}/ia3-navegador-parado.png` }).catch(() => {});
+    check(false, `en el navegador: ${e.message.split('\n').slice(0, 3).join(' / ')}`);
   } finally { await ctx.close(); }
 
   check(!errores.length, `sin errores en la página${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
