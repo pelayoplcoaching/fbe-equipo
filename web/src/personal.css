@@ -65,13 +65,13 @@
 .fila-anio { grid-template-columns: minmax(0, 1fr) auto; }
 /* (tanda de diciembre) Frente al ano anterior, tu tipo de atleta y los objetivos del siguiente */
 .anio-frente { list-style: none; margin: var(--esp-12) 0 0; padding: 0; display: grid; width: 100%; max-width: 26rem; }
-.anio-frente li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--esp-10); padding: var(--esp-8) 0; border-bottom: 1px solid rgba(255, 255, 255, .14); font-size: var(--letra-15); }
+.anio-frente li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--esp-10); padding: var(--esp-8) 0; border-bottom: var(--filo-fino) solid rgba(255, 255, 255, .14); font-size: var(--letra-15); }
 .anio-frente li > span:last-child { display: inline-flex; align-items: center; gap: var(--esp-6); white-space: nowrap; }
 .anio-frente small { color: rgba(255, 255, 255, .62); font-size: var(--letra-13); }
 .anio-frente strong { font-size: var(--letra-17); }
-.anio-frente svg { width: 14px; height: 14px; opacity: .55; align-self: center; }
+.anio-frente svg { width: var(--ico-14); height: var(--ico-14); opacity: .55; align-self: center; }
 .anio-frente li.sube strong { color: var(--acento-300); }
-.anio-tipo-ico { width: 56px; height: 56px; color: var(--oro-400); margin-block: var(--esp-8); }
+.anio-tipo-ico { width: var(--ico-32); height: var(--ico-32); color: var(--oro-400); margin-block: var(--esp-8); }
 .anio-objetivos { margin-top: var(--esp-16); pointer-events: auto; }
 
 /* 7 · El coach */
