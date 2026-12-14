@@ -113,7 +113,7 @@ function HistoriaAnioPantalla({ resumen: r, salud = false, alCerrar }) {
         <h2>{difTexto(r.frente.filas[0])}<small>{r.frente.tramo ? `Hasta el ${diaMes(r.hasta)} de cada año` : 'El año entero'}</small></h2>
         <ul class="anio-frente">
           {r.frente.filas.map((f) => (
-            <li key={f.id} class={f.dif > 0 ? 'sube' : f.dif < 0 ? 'baja' : ''}>
+            <li key={f.id} class={f.dif > 0 ? 'anio-sube' : f.dif < 0 ? 'anio-baja' : ''}>
               <span>{f.etq}</span>
               <span class="num"><small>{cifraFila(f, f.antes)}</small><Icono n="derecha" /><strong>{cifraFila(f, f.ahora)}</strong></span>
             </li>

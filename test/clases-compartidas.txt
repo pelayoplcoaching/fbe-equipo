@@ -195,7 +195,7 @@ btn-texto: ambas-a.css ambas-b.css apuntes.css belleza-a.css capitulos.css coach
 btn-yo: equipo-belleza.css estilos.css
 burbuja-ctx: estilos.css pulido.css
 burbuja-mas: estilos.css pulido.css
-buscador: capitulos.css estilos.css recetario-equipo.css
+buscador: capitulos.css estilos.css recetario-equipo.css tacto-b.css
 buscar-lista: atletas-lista.css coach-revisar.css
 buscar-muro: comunidad-medida.css diseno.css estilos.css
 busqueda-activa: comunidad-medida.css estilos.css
@@ -800,7 +800,7 @@ mes-habito: diseno.css estilos.css
 mes-mini: ambas-h.css imagenes.css
 meta: progreso-visual.css revision.css
 mia: comunidad-medida.css comunidad-viva.css diseno.css estilos.css travesia.css
-mini: ambas-a.css apuntes.css atletas-lista.css belleza-a.css capitulos.css coach-revisar.css diseno.css equipo-belleza.css estilos.css hoy-bello.css perfil.css personal.css pulido.css visual.css
+mini: ambas-a.css apuntes.css atletas-lista.css belleza-a.css capitulos.css coach-revisar.css diseno.css equipo-belleza.css estilos.css hoy-bello.css perfil.css personal.css pulido.css tacto-b.css visual.css
 mini-grafica: ambas-d.css coach-revisar.css diseno.css estilos.css
 mio: comunidad-medida.css diseno.css estilos.css registro-actividad.css revision.css
 mito-frase: ambas-a.css guias.css
@@ -1213,7 +1213,7 @@ seguida-tarjeta: estilos.css revision.css
 sel: coach-revisar.css estilos.css perfil.css
 sel-prioridad: diseno.css estilos.css
 seleccionada: atletas-lista.css estilos.css
-selector: capitulos.css carrera.css coach-programar.css coach-revisar.css color-capa.css diseno.css estilos.css personal.css revision.css visual.css
+selector: capitulos.css carrera.css coach-programar.css coach-revisar.css color-capa.css diseno.css estilos.css personal.css revision.css tacto-b.css visual.css
 selector-chips: ambas-c.css capitulos.css coach-revisar.css diseno.css estilos.css pulido.css radar.css registro-actividad.css
 selector-peq: diseno.css estilos.css
 sello-semana: progreso-visual.css visual.css

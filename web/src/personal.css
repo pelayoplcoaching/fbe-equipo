@@ -70,7 +70,7 @@
 .anio-frente small { color: rgba(255, 255, 255, .62); font-size: var(--letra-13); }
 .anio-frente strong { font-size: var(--letra-17); }
 .anio-frente svg { width: var(--ico-14); height: var(--ico-14); opacity: .55; align-self: center; }
-.anio-frente li.sube strong { color: var(--acento-300); }
+.anio-frente li.anio-sube strong { color: var(--acento-300); }
 .anio-tipo-ico { width: var(--ico-32); height: var(--ico-32); color: var(--oro-400); margin-block: var(--esp-8); }
 .anio-objetivos { margin-top: var(--esp-16); pointer-events: auto; }
 
