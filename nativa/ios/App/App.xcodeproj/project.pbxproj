@@ -65,6 +65,9 @@
 		FBE5EB7C6D87042EEFA76310 /* Camara.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE53AA6AC804C54A2185525 /* Camara.swift */; };
 		FBE5D63E881A96987376365B /* Bloqueo.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5BCE87B111331DA473EB0 /* Bloqueo.swift */; };
 		FBE5F3D9EFFA179DE0A3DC45 /* EntrenoIphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5551F663B674373F12F50 /* EntrenoIphone.swift */; };
+		FBE540F16F8D87FBDCB2AF35 /* RelojWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5E6F7FE4FAFA04EC0214A /* RelojWidgets.swift */; };
+		FBE584BB8D05D8590F0DE5DB /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
+		FBE5CD6D55BBE8BF392C4B64 /* FBERelojWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE5BEAFFAF9C008768EAA34 /* FBERelojWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -95,6 +98,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = FBE51249ED370659B9BA69D2;
 			remoteInfo = FBECamara;
+		};
+		FBE58A20035CC566CDC4BF7C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBE596AF2DB5BF98C4AFF839;
+			remoteInfo = FBERelojWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -131,6 +141,17 @@
 				FBE5F7FA592672A6C2608F01 /* FBECamara.appex in Embed ExtensionKit Extensions */,
 			);
 			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBE536ABED36937BE695F1A5 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FBE5CD6D55BBE8BF392C4B64 /* FBERelojWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -196,6 +217,10 @@
 		FBE53AA6AC804C54A2185525 /* Camara.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Camara.swift; sourceTree = "<group>"; };
 		FBE5BCE87B111331DA473EB0 /* Bloqueo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bloqueo.swift; sourceTree = "<group>"; };
 		FBE5551F663B674373F12F50 /* EntrenoIphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntrenoIphone.swift; sourceTree = "<group>"; };
+		FBE5E6F7FE4FAFA04EC0214A /* RelojWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelojWidgets.swift; sourceTree = "<group>"; };
+		FBE5664797843BDDB2558364 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FBE5743903F848B44BEB6000 /* FBERelojWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FBERelojWidgets.entitlements; sourceTree = "<group>"; };
+		FBE5BEAFFAF9C008768EAA34 /* FBERelojWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBERelojWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -235,6 +260,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5999F12B71994C600A3BA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -245,6 +277,7 @@
 				FBE5FCE7B9D255AFD9D36B28 /* FBECamara */,
 				FBE5596341A44DAA6E819769 /* FBEAvisos */,
 				FBE5E23C7639F519E11D0822 /* FBEReloj */,
+				FBE591B59E8A61C84F773EE3 /* FBERelojWidgets */,
 				FBE5A1D1000000000000001B /* Compartido */,
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
@@ -259,6 +292,7 @@
 				FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */,
 				FBE53DADC69DE0816B481217 /* FBEAvisos.appex */,
 				FBE5F4C4CBD986E77C186794 /* FBEReloj.app */,
+				FBE5BEAFFAF9C008768EAA34 /* FBERelojWidgets.appex */,
 				504EC3041FED79650016851F /* App.app */,
 			);
 			name = Products;
@@ -360,6 +394,16 @@
 			path = FBECamara;
 			sourceTree = "<group>";
 		};
+		FBE591B59E8A61C84F773EE3 /* FBERelojWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				FBE5E6F7FE4FAFA04EC0214A /* RelojWidgets.swift */,
+				FBE5664797843BDDB2558364 /* Info.plist */,
+				FBE5743903F848B44BEB6000 /* FBERelojWidgets.entitlements */,
+			);
+			path = FBERelojWidgets;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -431,10 +475,12 @@
 				FBE5EB563A2A63E76D9B2BAA /* Sources */,
 				FBE57A6E1C3E7F6036BEB734 /* Frameworks */,
 				FBE5D16F1104D1F2F793F3AA /* Resources */,
+				FBE536ABED36937BE695F1A5 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FBE5A78E695A2A3D53E73443 /* PBXTargetDependency */,
 			);
 			name = FBEReloj;
 			productName = FBEReloj;
@@ -458,6 +504,23 @@
 			productReference = FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
 		};
+		FBE596AF2DB5BF98C4AFF839 /* FBERelojWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FBE5803976B1674B8B31C87D /* Build configuration list for PBXNativeTarget "FBERelojWidgets" */;
+			buildPhases = (
+				FBE5FB86B60A7AA602266E61 /* Sources */,
+				FBE5999F12B71994C600A3BA /* Frameworks */,
+				FBE5C29E0E0AE86C79A3D281 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FBERelojWidgets;
+			productName = FBERelojWidgets;
+			productReference = FBE5BEAFFAF9C008768EAA34 /* FBERelojWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -468,6 +531,9 @@
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
 					FBE5A1D1000000000000001D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					FBE596AF2DB5BF98C4AFF839 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 					FBE51249ED370659B9BA69D2 = {
@@ -507,6 +573,7 @@
 				FBE51249ED370659B9BA69D2 /* FBECamara */,
 				FBE5F62F510E0BE5C8B272DD /* FBEAvisos */,
 				FBE54C343E3FFC1FD24BDB9F /* FBEReloj */,
+				FBE596AF2DB5BF98C4AFF839 /* FBERelojWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -549,6 +616,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		FBE5F9D8AE343B8A75B643CE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBE5C29E0E0AE86C79A3D281 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -638,6 +712,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5FB86B60A7AA602266E61 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBE584BB8D05D8590F0DE5DB /* WidgetsDatos.swift in Sources */,
+				FBE540F16F8D87FBDCB2AF35 /* RelojWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -660,6 +743,11 @@
 			isa = PBXTargetDependency;
 			target = FBE51249ED370659B9BA69D2 /* FBECamara */;
 			targetProxy = FBE5307E4B9C19CFC70814B3 /* PBXContainerItemProxy */;
+		};
+		FBE5A78E695A2A3D53E73443 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBE596AF2DB5BF98C4AFF839 /* FBERelojWidgets */;
+			targetProxy = FBE58A20035CC566CDC4BF7C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1064,6 +1152,58 @@
 			};
 			name = Release;
 		};
+		FBE512EA50CB1F46FDD92962 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FBERelojWidgets/FBERelojWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBERelojWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		FBE50A0D0F4814F87A01DCF2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FBERelojWidgets/FBERelojWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBERelojWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1117,6 +1257,15 @@
 			buildConfigurations = (
 				FBE54AB56A4F9A71B30DEFA7 /* Debug */,
 				FBE5886EDBF5065188C991A0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FBE5803976B1674B8B31C87D /* Build configuration list for PBXNativeTarget "FBERelojWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBE512EA50CB1F46FDD92962 /* Debug */,
+				FBE50A0D0F4814F87A01DCF2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

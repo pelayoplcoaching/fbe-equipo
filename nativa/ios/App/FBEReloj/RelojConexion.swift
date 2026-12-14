@@ -1,6 +1,7 @@
 import Foundation
 import WatchConnectivity
 import WatchKit
+import WidgetKit
 
 /// (Apple Watch) Lo que llega del iPhone: lo de hoy (el JSON de los widgets, DatosWidgets) y la sesión en vivo.
 /// Lo de hoy se guarda en el reloj (AlmacenWidgets) para tenerlo al abrir aunque el iPhone no esté cerca.
@@ -158,6 +159,8 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         if let json = c["datos"] as? String, let d = json.data(using: .utf8) {
             _ = AlmacenWidgets.guardarDatos(d)
             datos = AlmacenWidgets.datos()
+            // (nativas 6) la esfera y el Smart Stack, al día
+            WidgetCenter.shared.reloadAllTimelines()
         }
         if let a = c["ajustes"] as? [String: Any], let anillos = a["anillos"] as? Bool {
             UserDefaults.standard.set(anillos, forKey: EntrenoReloj.claveAnillos)
