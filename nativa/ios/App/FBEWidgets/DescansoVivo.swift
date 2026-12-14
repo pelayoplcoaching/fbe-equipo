@@ -492,7 +492,23 @@ struct IslaAbajoSesion: View {
             }
             .padding(.horizontal, 6)
             BarraSeries(estado: estado).padding(.horizontal, 6)
+            // (tanda de diciembre) «Hecha»: la serie, marcada desde la isla
+            if estado.marca != nil { BotonHecha().padding(.horizontal, 6) }
         }
+    }
+}
+
+/// (tanda de diciembre) «Hecha»: marca la serie que toca (con los kilos y las repeticiones de su fila) sin desbloquear; el
+/// descanso empieza solo
+struct BotonHecha: View {
+    @Environment(\.isLuminanceReduced) private var tenue
+    var body: some View {
+        Button(intent: SerieHecha()) {
+            Pildora(texto: "Hecha", icono: "checkmark", ancho: true, alto: 34)
+        }
+        .buttonStyle(EstiloPulsar())
+        .opacity(tenue ? 0.55 : 1)
+        .accessibilityLabel("Serie hecha")
     }
 }
 
@@ -527,6 +543,8 @@ struct SesionBloqueada: View {
                 }
                 LineaSeries(estado: estado)
                 BarraSeries(estado: estado).padding(.top, 2)
+                // (tanda de diciembre) «Hecha», sin desbloquear
+                if estado.marca != nil { BotonHecha().padding(.top, 4) }
             }
         }
         .padding(14)

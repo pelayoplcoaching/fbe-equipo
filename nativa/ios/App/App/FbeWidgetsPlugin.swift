@@ -24,7 +24,9 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "descansoTerminar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
+        CAPPluginMethod(name: "seriesHechas", returnType: CAPPluginReturnPromise)
     ]
 
     private var observador: NSObjectProtocol?
@@ -108,6 +110,14 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         var v = vivoReloj(call, modo: "serie", fin: nil)
         if let d = fecha(call, "desde") { v["desde"] = d.timeIntervalSince1970 }
         v["serie"] = call.getString("siguiente").map { String($0.prefix(60)) }
+        // (tanda de diciembre) para «Hecha» en el reloj: la serie, sus kilos (en la unidad de la app) y repeticiones, y el descanso
+        let marca = call.getString("marca").map { String($0.prefix(80)) }
+        if let m = marca { v["marca"] = m }
+        if let kg = call.getDouble("kg") { v["kg"] = kg }
+        if let reps = call.getInt("reps") { v["reps"] = reps }
+        if let d = call.getInt("descanso") { v["descanso"] = d }
+        if let u = call.getString("unidad") { v["unidad"] = u == "lb" ? "lb" : "kg" }
+        if let p = call.getDouble("paso"), p > 0 { v["paso"] = p }
         RelojPuente.shared.mandarVivo(v)
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
@@ -117,6 +127,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
             estado.hechas = call.getInt("hechas")
             estado.total = call.getInt("total")
+            estado.marca = marca
+            estado.descanso = call.getInt("descanso").map { min(max(0, $0), 900) }
             Task {
                 await Descanso.empezar(estado)
                 call.resolve(["ok": true])
@@ -152,6 +164,11 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         for k in ["sesion", "ejercicio", "serie", "ahora"] { if let x = call.getString(k), !x.isEmpty { v[k] = String(x.prefix(60)) } }
         for k in ["hechas", "total"] { if let n = call.getInt(k) { v[k] = n } }
         return v
+    }
+
+    /// (tanda de diciembre) Las series marcadas «Hecha» fuera de la app, para apuntarlas (y se olvidan aquí)
+    @objc func seriesHechas(_ call: CAPPluginCall) {
+        call.resolve(["lista": SeriesHechas.tomar()])
     }
 
     @objc func descansoEstado(_ call: CAPPluginCall) {

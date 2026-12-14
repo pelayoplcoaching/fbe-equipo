@@ -78,6 +78,17 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         s.sendMessage(["accion": accion], replyHandler: nil, errorHandler: nil)
     }
 
+    /// (tanda de diciembre) «Hecha» desde el reloj: la serie (su marca), con los kilos y las repeticiones de la corona. La
+    /// apunta el iPhone (la sesión de la app) y el descanso empieza allí y aquí
+    func mandarHecha(marca: String, kg: Double?, reps: Int) {
+        let s = WCSession.default
+        guard s.activationState == .activated, s.isReachable else { return }
+        WKInterfaceDevice.current().play(.success)
+        var m: [String: Any] = ["accion": "hecha", "marca": marca, "reps": reps]
+        if let kg { m["kg"] = kg }
+        s.sendMessage(m, replyHandler: nil, errorHandler: nil)
+    }
+
     private func aplicar(_ c: [String: Any]) {
         if let json = c["datos"] as? String, let d = json.data(using: .utf8) {
             _ = AlmacenWidgets.guardarDatos(d)
@@ -152,6 +163,12 @@ struct SesionVivaReloj: Equatable {
     /// El principio del descanso (para el aro)
     var ini: Date?
     var desde: Date?
+    /// (tanda de diciembre) para «Hecha»: la serie, sus kilos (en la unidad de la app) y repeticiones, el salto de la corona
+    var marca: String?
+    var kg: Double?
+    var reps: Int?
+    var unidad: String?
+    var paso: Double?
 
     init?(_ d: [String: Any]) {
         guard let modo = d["modo"] as? String else { return nil }
@@ -165,5 +182,10 @@ struct SesionVivaReloj: Equatable {
         fin = (d["fin"] as? Double).map { Date(timeIntervalSince1970: $0) }
         ini = (d["ini"] as? Double).map { Date(timeIntervalSince1970: $0) }
         desde = (d["desde"] as? Double).map { Date(timeIntervalSince1970: $0) }
+        marca = d["marca"] as? String
+        kg = d["kg"] as? Double
+        reps = d["reps"] as? Int
+        unidad = d["unidad"] as? String
+        paso = d["paso"] as? Double
     }
 }

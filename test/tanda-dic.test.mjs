@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { accesosDe, ponerAccesos } from '../web/src/ui/app-extra.js';
 import { preguntaDeEnlace } from '../web/src/ui/buscar-pedido.js';
-import { pantallaDeEnlace } from '../web/src/ui/widgets-app.js';
+import { pantallaDeEnlace, tomarHechas } from '../web/src/ui/widgets-app.js';
 import { resumenAnio } from '../web/src/logica/anio.js';
 import { frenteAnio, tipoDeAtleta } from '../web/src/logica/anio-mas.js';
 import { cartaAnio, CARTAS } from '../web/src/logica/historia-cartas.js';
@@ -44,6 +44,31 @@ const plug = leer('nativa/ios/App/App/FbeAppPlugin.swift'), escena = leer('nativ
 check(/CAPPluginMethod\(name: "accesosRapidos"/.test(plug) && /\.prefix\(4\)/.test(plug) && /url\.hasPrefix\("fbeequipo:\/\/"\)/.test(plug) && /UIApplication\.shared\.shortcutItems = items/.test(plug),
   'en el iPhone: como mucho cuatro y solo direcciones de la app');
 check(/connectionOptions\.shortcutItem/.test(escena) && /performActionFor shortcutItem/.test(escena) && /FbeAppPlugin\.abrir\(url\)/.test(escena), 'con la app cerrada o abierta, el acceso lleva a su pantalla');
+
+console.log('\n1 y 2 · «Hecha» desde la pantalla bloqueada, la isla y el Apple Watch');
+{
+  const desc = leer('nativa/ios/App/Compartido/Descanso.swift'), vivoS = leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift'), wp = leer('nativa/ios/App/App/FbeWidgetsPlugin.swift');
+  const puente = leer('nativa/ios/App/App/RelojPuente.swift'), rcon = leer('nativa/ios/App/FBEReloj/RelojConexion.swift'), rvis = leer('nativa/ios/App/FBEReloj/RelojVistas.swift');
+  const ses = leer('web/src/ui/atleta/Sesion.jsx'), wa = leer('web/src/ui/widgets-app.js');
+  check(/struct SerieHecha: LiveActivityIntent/.test(desc) && /var marca: String\? = nil\n\s+var descanso: Int\? = nil/.test(desc) && (vivoS.match(/if estado\.marca != nil \{ BotonHecha\(\)/g) || []).length === 2,
+    'en la pantalla bloqueada y en la isla, «Hecha» con la serie que toca (solo si la sesión dice cuál es)');
+  check(/static func trasHecha\(marca: String\) async -> Date\?/.test(desc) && /AvisoDescanso\.programar\(fin: e\.fin, conservar: false\)/.test(desc) && /guard let d = e\.descanso, d > 0 else \{ e\.serie = nil/.test(desc),
+    'al marcarla, el descanso empieza solo (con su aviso al acabar); sin descanso detrás, la serie sale de la pantalla');
+  check(/enum SeriesHechas/.test(desc) && /addingTimeInterval\(-6 \* 3600\)/.test(desc) && /CAPPluginMethod\(name: "seriesHechas"/.test(wp) && /SeriesHechas\.tomar\(\)/.test(wp), 'se guarda en el iPhone hasta que la sesión la recoge (las de más de seis horas se tiran)');
+  check(/estado\.marca = marca/.test(wp) && /min\(max\(0, \$0\), 900\)/.test(wp) && /v\["kg"\] = kg/.test(wp), 'la web le pasa la marca, lo propuesto y el descanso (como mucho 15 minutos)');
+  check(/private func hecha\(_ m: \[String: Any\]\)/.test(puente) && /\(vivo\?\["marca"\] as\? String\) == marca/.test(puente) && /SeriesHechas\.anadir\(marca: marca, kg: m\["kg"\] as\? Double, reps: m\["reps"\] as\? Int\)/.test(puente),
+    'desde el reloj: solo la serie que sigue tocando, con los kilos y las repeticiones que se dejaron');
+  check(/func mandarHecha\(marca: String, kg: Double\?, reps: Int\)/.test(rcon) && /struct SerieHechaReloj: View/.test(rvis) && /\.digitalCrownRotation\(/.test(rvis) && /if !enDescanso, vivo\.marca != nil, conexion\.alcanzable/.test(rvis),
+    'en el reloj, kilos y repeticiones con la corona y «Hecha» (con el iPhone a mano)');
+  check(/async function guardar\(e, numero, valoresVista, \{ desde = null \} = \{\}\)/.test(ses) && /registrada_en: previa\?\.registrada_en \|\| new Date\(t0\)\.toISOString\(\)/.test(ses) && /cambiarDescanso\(\{ fin: t0 \+ r\.descanso \* 1000/.test(ses),
+    'en la sesión se apunta a la hora en que se marcó, y el descanso cuenta desde entonces');
+  check(/if \(!prox \|\| prox\.id !== pid \|\| prox\.numero !== numero\) continue;/.test(ses) && /marca: `\$\{prox\.id\}:\$\{prox\.numero\}`/.test(ses), 'solo se apunta si sigue siendo la serie que toca');
+  check(/Object\.assign\(e, \{ marca: x\.marca\.slice\(0, 80\), reps: x\.reps/.test(wa), 'y la sesión en vivo lleva la marca');
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { FbeWidgets: { seriesHechas: async () => ({ lista: [{ marca: 'a:2', t: 1 }, null, { t: 2 }] }) } } };
+  check(igual(await tomarHechas(), [{ marca: 'a:2', t: 1 }]), 'lo que llega del iPhone, limpio');
+  delete globalThis.Capacitor;
+  check(igual(await tomarHechas(), []), 'y en el navegador, nada');
+}
 
 console.log('\n4 · Escuchar guías, apuntes y protocolos con la voz del iPhone');
 check(textoLimpio('Mira **esto** y [la ficha](https://x.com/a) o https://youtu.be/abc ya') === 'Mira esto y la ficha o ya', 'se lee el texto tal cual, sin marcas, enlaces ni direcciones');

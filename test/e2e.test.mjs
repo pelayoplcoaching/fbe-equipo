@@ -7715,6 +7715,16 @@ if (parte('IA del iPhone, tercera tanda')) try {
   console.log('  ✗ la IA del iPhone (tercera tanda):', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (14/12/2026, tanda de diciembre) con la app simulada: los accesos rápidos del icono, «Hecha» desde la pantalla bloqueada
+// y el reloj, escuchar una guía con la voz del iPhone; en el navegador, «Tu año» acaba en los objetivos del año siguiente
+if (parte('tanda de diciembre')) try {
+  const { probarTandaDic } = await import('./e2e-tanda-dic.mjs');
+  await probarTandaDic({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la tanda de diciembre:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

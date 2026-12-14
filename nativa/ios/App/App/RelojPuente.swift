@@ -25,6 +25,23 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         guard let s = sesion, s.delegate == nil else { return }
         s.delegate = self
         s.activate()
+        // (tanda de diciembre) «Hecha» en la pantalla bloqueada: el reloj pasa al descanso a la vez
+        NotificationCenter.default.addObserver(forName: .fbeDescanso, object: nil, queue: .main) { [weak self] n in
+            guard (n.userInfo?["accion"] as? String) == "hecha", (n.userInfo?["origen"] as? String) != "reloj" else { return }
+            self?.trasHecha(fin: (n.userInfo?["fin"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) })
+        }
+    }
+
+    /// (tanda de diciembre) Lo que ve el reloj tras «Hecha»: una serie más y, si hay descanso detrás, su cuenta atrás
+    private func trasHecha(fin: Date?) {
+        guard var v = vivo, (v["modo"] as? String) == "serie" else { return }
+        v["marca"] = nil
+        v["hechas"] = ((v["hechas"] as? Int) ?? 0) + 1
+        if let fin, fin > Date() {
+            v["modo"] = "descanso"; v["fin"] = fin.timeIntervalSince1970; v["ini"] = Date().timeIntervalSince1970; v["serie"] = nil
+        }
+        vivo = v
+        enviar(["vivo": v])
     }
 
     /// Lo de hoy (el JSON de los widgets, tal cual)
@@ -86,7 +103,30 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         if let bpm = m["bpm"] as? Int, bpm > 25, bpm < 250 {
             DispatchQueue.main.async { self.alPulso?(bpm) }
         }
-        if let accion = m["accion"] as? String { DispatchQueue.main.async { self.descanso(accion) } }
+        if let accion = m["accion"] as? String {
+            DispatchQueue.main.async { if accion == "hecha" { self.hecha(m) } else { self.descanso(accion) } }
+        }
+    }
+
+    /// (tanda de diciembre) «Hecha» desde el reloj, con los kilos y las repeticiones que se dejaron con la corona: se guarda
+    /// para la sesión (SeriesHechas), el descanso empieza en el iPhone y en el reloj, y la web, si está despierta, lo apunta
+    private func hecha(_ m: [String: Any]) {
+        guard let marca = m["marca"] as? String, !marca.isEmpty, (vivo?["marca"] as? String) == marca else { return }
+        let x = SeriesHechas.anadir(marca: marca, kg: m["kg"] as? Double, reps: m["reps"] as? Int)
+        let descanso = (vivo?["descanso"] as? Int) ?? 0
+        Task {
+            var fin: Date? = nil
+            #if canImport(ActivityKit)
+            if #available(iOS 16.1, *) { fin = await Descanso.trasHecha(marca: marca) }
+            #endif
+            // (sin la actividad en vivo, la cuenta atrás y su aviso salen de aquí)
+            if fin == nil, descanso > 0 { fin = Date().addingTimeInterval(TimeInterval(descanso)); AvisoDescanso.programar(fin: fin!, conservar: false) }
+            await MainActor.run {
+                var u = x; u["origen"] = "reloj"
+                SeriesHechas.avisar(u, fin: fin)
+                self.trasHecha(fin: fin)
+            }
+        }
     }
 
     /// «+30 s» y «Saltar» desde el reloj: lo mismo que los botones de la pantalla bloqueada (Descanso.swift), que la web

@@ -339,6 +339,36 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     } catch { hablar('No sé qué serie marcar', { forzar: true }); }
   };
   useEffect(() => { ponerAccionSerie(() => accionAuriculares.current?.()); return () => ponerAccionSerie(null); }, []);
+  // (tanda de diciembre) «Hecha» en la pantalla bloqueada, la isla o el Apple Watch: se apunta la serie que tocaba (solo si
+  // sigue tocando), con lo propuesto o con lo que se cambió en el reloj, a la hora en que se marcó. Se recogen al volver a
+  // la app, al llegar el aviso (si estaba despierta) y al abrir la sesión, cuando ya se sabe qué serie toca
+  const hechasFuera = useRef(null);
+  hechasFuera.current = (lista) => {
+    try {
+      for (const h of lista || []) {
+        const [pid, n] = String(h?.marca || '').split(':');
+        const numero = Number(n);
+        if (!prox || prox.id !== pid || prox.numero !== numero) continue;
+        const x = ejerciciosConExtras.find((y) => y.id === pid);
+        const pr = x ? propuestaDe(x, numero) : null;
+        const reps = Number.isFinite(h.reps) ? h.reps : pr?.reps;
+        if (!x || reps == null || reps === '') continue;
+        const kg = Number.isFinite(h.kg) ? h.kg : (pr?.kg == null ? '' : (enLibras() ? vista(pr.kg) : pr.kg));
+        guardar(x, numero, { kg, reps, rpe: '' }, { desde: Number(h.t) });
+      }
+    } catch { /* (si no se sabe qué serie toca, se queda sin apuntar: la marca la ve en la sesión) */ }
+  };
+  const listaHechas = !!det.datos && !det.datos.sesion?.completada;
+  useEffect(() => {
+    if (!esApp() || !listaHechas) return undefined;
+    const tomar = () => import('../widgets-app.js').then((m) => m.tomarHechas()).then((l) => { if (l.length) hechasFuera.current?.(l); }).catch(() => {});
+    const al = (e) => { if (e?.detail?.accion === 'hecha') tomar(); };
+    const vis = () => { if (document.visibilityState === 'visible') tomar(); };
+    window.addEventListener('fbe-descanso', al);
+    document.addEventListener('visibilitychange', vis);
+    const t = setTimeout(tomar, 600);
+    return () => { clearTimeout(t); window.removeEventListener('fbe-descanso', al); document.removeEventListener('visibilitychange', vis); };
+  }, [listaHechas]);
   // (sonido 2, tanda 5) «¿Seguimos?»: si el descanso acabó y pasa un minuto sin marcar la serie, un recordatorio (y otro a los
   // tres minutos); al marcar una serie, se olvida
   const seguir = useRef({ fin: null, avisados: 0 });
@@ -700,7 +730,23 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         else if (prop?.reps) siguienteTxt += `: ${prop.reps} repeticiones`;
       } catch { /* sin propuesta: la serie */ }
     }
-    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null };
+    // (tanda de diciembre) y, para «Hecha» fuera de la app, la serie (su marca), sus kilos (en la unidad de la app) y
+    // repeticiones propuestos, y el descanso que va detrás (0 en mitad de una ronda de superserie)
+    let paraHecha = null;
+    if (pe && esApp()) {
+      try {
+        const prop = propuestaDe(pe, prox.numero);
+        if (prop?.reps != null && prop.reps !== '') {
+          const cuentaSig = Object.fromEntries(ejercicios.map((x) => [x.id, Object.keys(hechas[x.id] || {}).length]));
+          cuentaSig[pe.id] = (cuentaSig[pe.id] || 0) + 1;
+          const rs = trasSerie(ejercicios, cuentaSig, pe.id, descansoDe);
+          const kgV = prop.kg == null ? null : (enLibras() ? vista(prop.kg) : Number(prop.kg));
+          paraHecha = { marca: `${prox.id}:${prox.numero}`, kg: kgV, reps: Number(prop.reps), descansoSig: rs.enRonda ? 0 : (Number(rs.descanso) || 0),
+            unidad: enLibras() ? 'lb' : 'kg', paso: enLibras() ? 5 : kgV != null && kgV < 10 ? 1 : 2.5 };
+        }
+      } catch { /* sin propuesta: sin «Hecha» fuera de la app */ }
+    }
+    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null, ...(paraHecha || {}) };
   }
   // v0.63 (8): «Ahora toca» en el descanso: la serie que toca (la de la píldora), con su propuesta, la última vez, el
   // recordatorio o la nota de tu coach y los discos por lado
@@ -783,7 +829,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       partes.forEach((el, i) => { try { el.animate([{ transform: 'scaleY(1)', filter: 'brightness(1)' }, { transform: 'scaleY(2.2)', filter: 'brightness(1.4)', offset: 0.4 }, { transform: 'scaleY(1)', filter: 'brightness(1)' }], { duration: 620, delay: Math.min(i, 12) * 45, easing: 'cubic-bezier(.2, .9, .3, 1)' }); } catch { /* sin animaciones */ } });
     });
   };
-  async function guardar(e, numero, valoresVista) {
+  async function guardar(e, numero, valoresVista, { desde = null } = {}) {
+    // (tanda de diciembre) marcada fuera de la app (pantalla bloqueada, isla o reloj): con la hora en que se marcó, y el
+    // descanso, desde entonces (el mismo que ya corría allí)
+    const t0 = Number.isFinite(desde) && desde <= Date.now() && desde > Date.now() - 6 * 3600 * 1000 ? desde : Date.now();
     // v0.112: lo de la fila y del modo enfoque llega en la unidad de la app (en libras, si las tiene puestas); la base, en kilos
     const valores = enLibras() && valoresVista.kg != null && valoresVista.kg !== '' ? { ...valoresVista, kg: deVista(valoresVista.kg) } : valoresVista;
     const problema = problemaSerie(valores);
@@ -794,7 +843,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     const previa = hechas[e.id]?.[numero];
     // La hora de la serie es la de cuando se marcó por primera vez (corregirla no la cambia)
     const datos = { sesion_ejercicio_id: e.id, numero, kg: valores.kg, reps: valores.reps, rpe: valores.rpe === '' ? null : valores.rpe, sustituto_id: sust,
-      registrada_en: previa?.registrada_en || new Date().toISOString() };
+      registrada_en: previa?.registrada_en || new Date(t0).toISOString() };
     const local = { ...datos, id: previa?.id || `local-${e.id}-${numero}` };
     setHechas((h) => ({ ...h, [e.id]: { ...h[e.id], [numero]: local } }));
     // (pulido 7: y un tic suave; sonido, tanda 1: que sube de nota con cada serie del ejercicio y resuelve en la última)
@@ -906,7 +955,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       const { sig, texto, voz, aviso: avisoMovil } = textosSiguiente(lista, hechasTras, rP.siguiente, e.id);
       // v0.50: el temporizador sale en la página, debajo de este ejercicio (o de su superserie)
       // (sonido, tanda 1) cambia: tras este descanso toca otro ejercicio (suena su aviso propio)
-      if (r.descanso) cambiarDescanso({ fin: Date.now() + r.descanso * 1000, total: r.descanso, prioridad: e.prioridad, texto, voz, aviso: avisoMovil, tras: e.id, inicio: Date.now(), empuje, cambia: !!sig && sig.id !== e.id, ultimoEj: !!sig && sig.id !== e.id && lista.at(-1)?.id === sig.id });
+      if (r.descanso) cambiarDescanso({ fin: t0 + r.descanso * 1000, total: r.descanso, prioridad: e.prioridad, texto, voz, aviso: avisoMovil, tras: e.id, inicio: t0, empuje, cambia: !!sig && sig.id !== e.id, ultimoEj: !!sig && sig.id !== e.id && lista.at(-1)?.id === sig.id });
       else if (r.enRonda) { cambiarDescanso(null); setSsPasa({ id: e.id, n: Date.now() }); avisoConCambio(`Ahora ${nombreCon(sig)}, sin descanso`); hablar(`Sin descanso. ${voz}`); setTimeout(() => sonarFBE('superserie'), 260); }   // (sonido 2) el paso de la superserie
       else hablar(voz);
       if (sig && sig.id !== e.id) {

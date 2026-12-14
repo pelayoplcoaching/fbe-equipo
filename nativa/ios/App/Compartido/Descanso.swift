@@ -57,6 +57,38 @@ extension Notification.Name {
     static let fbeDescanso = Notification.Name("FBEDescanso")
 }
 
+/// (Tanda de diciembre, 14/12/2026) «Hecha»: la serie que toca, marcada fuera de la app (la pantalla bloqueada, la isla
+/// dinámica o el Apple Watch). Se guarda aquí hasta que la sesión de la app la recoge (FbeWidgets.seriesHechas) y la apunta
+/// como si se marcara en ella, con los kilos y las repeticiones de su fila (o los que se cambiaron en el reloj). marca: la
+/// serie, tal como la puso la web (FbeWidgets.sesionVivo). Las de hace más de seis horas se tiran.
+enum SeriesHechas {
+    static let clave = "fbe.series.hechas"
+    @discardableResult
+    static func anadir(marca: String, t: Date = Date(), kg: Double? = nil, reps: Int? = nil) -> [String: Any] {
+        var x: [String: Any] = ["marca": String(marca.prefix(80)), "t": t.timeIntervalSince1970 * 1000]
+        if let kg, kg >= 0, kg <= 1500 { x["kg"] = kg }
+        if let reps, reps >= 0, reps <= 200 { x["reps"] = reps }
+        let corte = Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000
+        var l = ((UserDefaults.standard.array(forKey: clave) as? [[String: Any]]) ?? [])
+            .filter { ($0["marca"] as? String) != (x["marca"] as? String) && (($0["t"] as? Double) ?? 0) > corte }
+        l.append(x)
+        UserDefaults.standard.set(Array(l.suffix(30)), forKey: clave)
+        return x
+    }
+    static func tomar() -> [[String: Any]] {
+        let l = (UserDefaults.standard.array(forKey: clave) as? [[String: Any]]) ?? []
+        UserDefaults.standard.removeObject(forKey: clave)
+        return l
+    }
+    /// A la web (si está despierta, al momento; si no, al volver) y al reloj (RelojPuente lo escucha)
+    static func avisar(_ x: [String: Any], fin: Date?) {
+        var u = x
+        u["accion"] = "hecha"
+        if let fin { u["fin"] = fin.timeIntervalSince1970 * 1000 }
+        NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: u)
+    }
+}
+
 #if canImport(ActivityKit)
 @available(iOS 16.1, *)
 struct DescansoAtributos: ActivityAttributes {
@@ -77,6 +109,9 @@ struct DescansoAtributos: ActivityAttributes {
         /// las series hechas de las que tiene la sesión
         var hechas: Int? = nil
         var total: Int? = nil
+        /// (tanda de diciembre) la serie que toca, para «Hecha» (nil: sin botón), y el descanso que va detrás, en segundos
+        var marca: String? = nil
+        var descanso: Int? = nil
 
         var enSerie: Bool { modo == "serie" }
     }
@@ -129,6 +164,22 @@ enum Descanso {
             await a.end(dismissalPolicy: .immediate)
         }
     }
+
+    /// (tanda de diciembre) Tras «Hecha» (aquí o en el reloj): si tiene descanso detrás, la cuenta atrás empieza ya, con su
+    /// aviso; si no, la serie sale de la pantalla hasta que la sesión diga cuál toca. Devuelve el final del descanso.
+    @discardableResult
+    static func trasHecha(marca: String) async -> Date? {
+        guard let a = actual, a.contentState.enSerie, a.contentState.marca == marca else { return nil }
+        var e = a.contentState
+        let ahora = Date()
+        e.marca = nil
+        e.hechas = (e.hechas ?? 0) + 1
+        guard let d = e.descanso, d > 0 else { e.serie = nil; await actualizar(a, e); return nil }
+        e.modo = nil; e.inicio = ahora; e.fin = ahora.addingTimeInterval(TimeInterval(d)); e.serie = nil; e.ahora = nil
+        await actualizar(a, e)
+        AvisoDescanso.programar(fin: e.fin, conservar: false)
+        return e.fin
+    }
 }
 #endif
 
@@ -144,6 +195,22 @@ struct DescansoMas30: LiveActivityIntent {
             AvisoDescanso.programar(fin: fin)
             NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "mas30", "fin": fin.timeIntervalSince1970 * 1000])
         }
+        return .result()
+    }
+}
+
+/// (tanda de diciembre) «Hecha»: marca la serie que toca sin desbloquear el móvil (con los kilos y las repeticiones de su
+/// fila); el descanso empieza solo. La sesión la apunta al abrir la app (SeriesHechas).
+@available(iOS 17.0, *)
+struct SerieHecha: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Hecha"
+    static var isDiscoverable: Bool = false
+    init() {}
+    func perform() async throws -> some IntentResult {
+        guard let marca = Descanso.actual?.contentState.marca else { return .result() }
+        let x = SeriesHechas.anadir(marca: marca)
+        let fin = await Descanso.trasHecha(marca: marca)
+        SeriesHechas.avisar(x, fin: fin)
         return .result()
     }
 }

@@ -173,11 +173,23 @@ function ponerSesionViva() {
   const d = x.descanso;
   if (d && Number(d.fin) > Date.now() && !Number.isFinite(d.pausa)) return true;
   const e = { sesion: limpio(x.nombre), desde: Number(x.desde) > 0 ? Number(x.desde) : undefined, ejercicio: limpio(x.ejercicio), siguiente: limpio(x.siguiente), hechas: x.hechas, total: x.total };
+  // (tanda de diciembre) «Hecha» en la pantalla bloqueada, la isla y el reloj: la serie (su marca), lo propuesto y el descanso
+  if (typeof x.marca === 'string' && x.marca && Number.isInteger(x.reps)) {
+    Object.assign(e, { marca: x.marca.slice(0, 80), reps: x.reps, descanso: Math.max(0, Math.min(900, Math.round(Number(x.descansoSig) || 0))), unidad: x.unidad === 'lb' ? 'lb' : 'kg', paso: Number(x.paso) || 2.5 });
+    if (Number.isFinite(x.kg)) e.kg = x.kg;
+  }
   const k = JSON.stringify(e);
   if (k === ultimaSesion) return true;
   ultimaSesion = k; enVivo = true;
   Promise.resolve(P.sesionVivo(e)).catch(() => { ultimaSesion = ''; });
   return true;
+}
+
+// (tanda de diciembre) Las series marcadas «Hecha» fuera de la app (y se olvidan allí): [{ marca, t, kg?, reps? }]
+export async function tomarHechas() {
+  const P = W();
+  if (!P?.seriesHechas) return [];
+  try { const r = await P.seriesHechas(); return Array.isArray(r?.lista) ? r.lista.filter((h) => h && typeof h.marca === 'string') : []; } catch { return []; }
 }
 
 // Lo que se toca en la pantalla bloqueada llega como evento de la ventana («fbe-descanso», detail: { accion, fin })
