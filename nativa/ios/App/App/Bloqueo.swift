@@ -12,6 +12,9 @@ final class BloqueoApp {
     private var salioEn: Date?
     private var tapa: UIView?
     private var pidiendo = false
+    /// Hay que pedirlo en cuanto la app esté activa (al arrancar o al volver pasado el rato); una vez: si se cancela, se queda
+    /// tapada con «Desbloquear» (así no se pide sin parar)
+    private var pendiente = false
 
     var activo: Bool { UserDefaults.standard.bool(forKey: kActivo) }
     /// Segundos fuera de la app que no piden nada (0: siempre)
@@ -51,6 +54,13 @@ final class BloqueoApp {
     func alArrancar(_ w: UIWindow?) {
         guard activo else { return }
         ponerTapa(w)
+        pendiente = true
+    }
+
+    /// Ya activa (también al arrancar): si toca, se pide
+    func alActivar(_ w: UIWindow?) {
+        guard pendiente, tapa != nil else { return }
+        pendiente = false
         pedir(w)
     }
 
@@ -66,7 +76,7 @@ final class BloqueoApp {
         guard activo else { quitarTapa(); salioEn = nil; return }
         guard tapa != nil else { return }
         if let s = salioEn, Date().timeIntervalSince(s) < Double(tras) { quitarTapa(); salioEn = nil; return }
-        pedir(w)
+        pendiente = true
     }
 
     private func pedir(_ w: UIWindow?) {

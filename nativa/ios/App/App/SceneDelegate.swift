@@ -39,6 +39,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // (nativas) «Bloquear con Face ID»: se tapa al irse (antes de la foto del selector de apps) y se pide al volver
     func sceneDidEnterBackground(_ scene: UIScene) { BloqueoApp.shared.alSalir(window) }
     func sceneWillEnterForeground(_ scene: UIScene) { BloqueoApp.shared.alVolver(window) }
+    func sceneDidBecomeActive(_ scene: UIScene) { BloqueoApp.shared.alActivar(window) }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
