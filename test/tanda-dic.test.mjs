@@ -91,7 +91,7 @@ check(/CAPPluginMethod\(name: "leerEnVoz"/.test(plugD) && /notifyListeners\("lec
 
 console.log('\n8 · Tu medicación, desde Salud');
 const fsal = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), hm = leer('web/src/ui/atleta/EsencialHerramientas.jsx'), infoS = leer('nativa/ios/App/App/Info.plist');
-check(/CAPPluginMethod\(name: "medicacionSalud"/.test(fsal) && /guard #available\(iOS 26\.0, \*\) else \{ call\.resolve\(\["estado": "viejo"/.test(fsal) && /requestPerObjectReadAuthorization\(for: HKUserAnnotatedMedicationType\(\), predicate: nil\)/.test(fsal),
+check(/CAPPluginMethod\(name: "medicacionSalud"/.test(fsal) && /guard #available\(iOS 26\.0, \*\) else \{ call\.resolve\(\["estado": "viejo"/.test(fsal) && /requestPerObjectReadAuthorization\(for: HKObjectType\.userAnnotatedMedicationType\(\), predicate: nil\)/.test(fsal),
   'con iOS 26, Salud pregunta medicamento a medicamento cuáles comparte (antes, se dice que necesita iOS 26)');
 check(/filas\.filter \{ !\$0\.isArchived \}/.test(fsal) && /\["nombre": String\(m\.medication\.displayText\.prefix\(160\)\), "apodo": /.test(fsal) && !/doseQuantity|relatedCodings/.test(fsal), 'solo el nombre y el apodo de los que sigue tomando (nada de dosis ni horarios de Salud)');
 check(/const todo = \[texto, \.\.\.\(deSalud \|\| \[\]\)\.map\(\(x\) => x\.nombre\)\]\.filter\(Boolean\)\.join\(', '\)/.test(hm) && /reconocer\(todo, base\.datos\)/.test(hm) && /\{salud\?\.medicacionSalud && \(/.test(hm),

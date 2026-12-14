@@ -160,7 +160,7 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func medicacionSalud(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else { call.resolve(["estado": "no", "lista": []]); return }
         guard #available(iOS 26.0, *) else { call.resolve(["estado": "viejo", "lista": []]); return }
-        almacen.requestPerObjectReadAuthorization(for: HKUserAnnotatedMedicationType(), predicate: nil) { [weak self] _, error in
+        almacen.requestPerObjectReadAuthorization(for: HKObjectType.userAnnotatedMedicationType(), predicate: nil) { [weak self] _, error in
             guard let self else { return }
             if let error { call.reject(error.localizedDescription); return }
             Task {
