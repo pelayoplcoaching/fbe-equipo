@@ -7705,6 +7705,16 @@ if (parte('widgets de la app de iPhone')) try {
   console.log('  ✗ los widgets:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (14/12/2026, IA del iPhone, tercera tanda) con la app simulada: preguntar a las guías (y desde Siri), el check-in hablando,
+// las recetas con una foto, «¿Qué ceno?» desde Siri, elegir de tus respuestas e importar una rutina; en el navegador, nada
+if (parte('IA del iPhone, tercera tanda')) try {
+  const { probarIA3 } = await import('./e2e-ia3.mjs');
+  await probarIA3({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la IA del iPhone (tercera tanda):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
