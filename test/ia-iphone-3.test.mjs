@@ -124,6 +124,12 @@ for (const f of ['web/src/logica/ia-texto.js', 'web/src/logica/ia-respuestas.js'
   check(!/[^\x00-\x7F]/.test([...leer(f).matchAll(/\/(?:\\.|[^\/\n])+\/[gimsuy]*/g)].filter((m) => !m[0].startsWith('//') && !m[0].startsWith('/ ')).map((m) => m[0]).join('')), `${f.split('/').pop()}: sin caracteres raros en las expresiones regulares`);
 }
 
+const trozos = JSON.parse(leer('web/src/datos/imagenes-trozos.json'));
+const IDS3 = ['ia-checkin-voz', 'ia-nota-limpia', 'ia-guias', 'ia-frases-coach', 'ia-importar-rutina'];
+check(IDS3.every((id) => trozos[id]?.proporcion?.join() === '1,1' && ['240', '480', '720'].every((w) => readFileSync(new URL(`../web/${trozos[id].archivos[w]}`, import.meta.url)).length > 500) && /^#[0-9a-f]{6}$/.test(trozos[id].color)),
+  'las 5 ilustraciones nuevas, en tres tamaños y en la lista que viaja con sus pantallas (no con el arranque)');
+check(IDS3.every((id) => hojaIA.includes(`'${id}')}`)) && /hayImagen\('ia-guias'\) && <Imagen id="ia-guias"/.test(bus), 'en sus filas de «Lo que hace tu iPhone» y, la de las guías, en la respuesta');
+
 console.log('\nLa política 2026-12.58');
 const legalTxt = leer('web/src/legal.js');
 check(/VERSION_LEGAL = '2026-12\.58'/.test(leer('web/src/legal-version.js')) && /contestar el check-in hablando \(lo que dices no se guarda: solo rellena las respuestas, que repasas antes de enviarlas\)/.test(legalTxt) && /las que encajan con lo que le escribes; no sale de su móvil\./.test(legalTxt),

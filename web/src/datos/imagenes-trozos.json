@@ -3231,5 +3231,65 @@
       "720": "imagenes/ia/ia-con-tus-palabras-720.0816b7f6.webp"
     },
     "color": "#3d315f"
+  },
+  "ia-checkin-voz": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-checkin-voz-240.e9017d45.webp",
+      "480": "imagenes/ia/ia-checkin-voz-480.fda0b047.webp",
+      "720": "imagenes/ia/ia-checkin-voz-720.a2c63aec.webp"
+    },
+    "color": "#493d6b"
+  },
+  "ia-frases-coach": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-frases-coach-240.7719531b.webp",
+      "480": "imagenes/ia/ia-frases-coach-480.78f8cb66.webp",
+      "720": "imagenes/ia/ia-frases-coach-720.8b4fb4d6.webp"
+    },
+    "color": "#413568"
+  },
+  "ia-guias": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-guias-240.b0f487ac.webp",
+      "480": "imagenes/ia/ia-guias-480.c5eeeaeb.webp",
+      "720": "imagenes/ia/ia-guias-720.6d064cea.webp"
+    },
+    "color": "#44346b"
+  },
+  "ia-importar-rutina": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-importar-rutina-240.0e57ef33.webp",
+      "480": "imagenes/ia/ia-importar-rutina-480.eda4be2a.webp",
+      "720": "imagenes/ia/ia-importar-rutina-720.3e7b4673.webp"
+    },
+    "color": "#44376c"
+  },
+  "ia-nota-limpia": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/ia/ia-nota-limpia-240.a6a2d9dc.webp",
+      "480": "imagenes/ia/ia-nota-limpia-480.5a9f333c.webp",
+      "720": "imagenes/ia/ia-nota-limpia-720.46ad635e.webp"
+    },
+    "color": "#504470"
   }
 }

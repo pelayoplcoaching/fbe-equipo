@@ -157,7 +157,7 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
           <section class="pila-s bus-historial bus-guia" aria-label="En las guías">
             <h3 class="mes-etq bus-grupo">En las guías</h3>
             <div class="panel pila-xs bus-resp">
-              <div class="bus-resp-cab"><p class="bus-resp-tit">{guiaAqui.p.tipo === 'ficha' ? guiaAqui.p.ficha.nombre : guiaAqui.p.guia.titulo}</p></div>
+              <div class="bus-resp-cab">{hayImagen('ia-guias') && <Imagen id="ia-guias" clase="ico-ilu" tamanos="44px" />}<p class="bus-resp-tit">{guiaAqui.p.tipo === 'ficha' ? guiaAqui.p.ficha.nombre : guiaAqui.p.guia.titulo}</p></div>
               {guiaAqui.p.apartado && <span class="mini terciario">{guiaAqui.p.apartado}</span>}
               <p class="peq bus-guia-texto">{guiaAqui.p.texto}</p>
               <button type="button" class="btn btn-peq bus-ficha" onClick={() => setLeyendo(guiaAqui.p)}><Icono n="biblioteca" /> {guiaAqui.p.tipo === 'ficha' ? 'Ver la ficha' : 'Abrir la guía'}</button>
