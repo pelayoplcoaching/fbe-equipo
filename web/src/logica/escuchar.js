@@ -12,7 +12,7 @@ export function textoLimpio(x) {
     .replace(/\s*\n\s*/g, '\n')
     .trim();
 }
-const conPunto = (t) => (t && !/[.!?:…»"]$/.test(t) ? `${t}.` : t);
+const conPunto = (t) => (t && !/[.!?:\u2026\u00bb"]$/.test(t) ? `${t}.` : t);
 
 // Los bloques de una guía (logica/guias.js, bloquesDe) en texto: párrafos, subtítulos, citas, listas y cajas
 export function textoDeBloques(bloques = []) {
