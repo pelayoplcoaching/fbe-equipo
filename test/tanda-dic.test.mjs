@@ -129,11 +129,20 @@ console.log('\n8 · Tu medicación, desde Salud');
 const fsal = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), hm = leer('web/src/ui/atleta/EsencialHerramientas.jsx'), infoS = leer('nativa/ios/App/App/Info.plist');
 check(/CAPPluginMethod\(name: "medicacionSalud"/.test(fsal) && /guard #available\(iOS 26\.0, \*\) else \{ call\.resolve\(\["estado": "viejo"/.test(fsal) && /requestPerObjectReadAuthorization\(for: HKObjectType\.userAnnotatedMedicationType\(\), predicate: nil\)/.test(fsal),
   'con iOS 26, Salud pregunta medicamento a medicamento cuáles comparte (antes, se dice que necesita iOS 26)');
+check(/CAPPluginMethod\(name: "medicacionDisponible"/.test(fsal) && /func medicacionDisponible\(_ call: CAPPluginCall\) \{\n\s+guard HKHealthStore\.isHealthDataAvailable\(\) else \{ call\.resolve\(\["si": false\]\); return \}\n\s+if #available\(iOS 26\.0, \*\) \{ call\.resolve\(\["si": true\]\) \} else \{ call\.resolve\(\["si": false\]\) \}/.test(fsal),
+  'y la app dice, sin preguntar nada, si se puede (iOS 26 y Salud en el móvil)');
 check(/filas\.filter \{ !\$0\.isArchived \}/.test(fsal) && /\["nombre": String\(m\.medication\.displayText\.prefix\(160\)\), "apodo": /.test(fsal) && !/doseQuantity|relatedCodings/.test(fsal), 'solo el nombre y el apodo de los que sigue tomando (nada de dosis ni horarios de Salud)');
-check(/const todo = \[texto, \.\.\.\(deSalud \|\| \[\]\)\.map\(\(x\) => x\.nombre\)\]\.filter\(Boolean\)\.join\(', '\)/.test(hm) && /reconocer\(todo, base\.datos\)/.test(hm) && /\{salud\?\.medicacionSalud && \(/.test(hm),
+check(/const todo = \[texto, \.\.\.\(deSalud \|\| \[\]\)\.map\(\(x\) => x\.nombre\)\]\.filter\(Boolean\)\.join\(', '\)/.test(hm) && /reconocer\(todo, base\.datos\)/.test(hm) && /\{conSalud\.datos && \(/.test(hm) && /salud\?\.medicacionDisponible \? salud\.medicacionDisponible\(\)/.test(hm),
   'en «Tu medicación y el ejercicio», «Traer de Salud» (solo en la app de iPhone): se reconoce junto con lo que escribió');
 check(/med\.datos\?\.hay && \(texto \|\| deSalud\?\.length > 0\) && rec && \(/.test(hm) && /guardarMedicacion\(backend, lista,/.test(hm), 'y solo se guarda si confirma su lista, como siempre');
 check(/si lo pides en «Tu medicación y el ejercicio», los medicamentos que elijas, para reconocerlos con los nombres de Pauta Activa\./.test(infoS), 'el texto del permiso de Salud lo dice');
+// (Pelayo, 14/12/2026 a las 13:22: «Opción B») FBE Esencial no entra en la app de iPhone: la hoja va también a FBE Equipo
+const pf = leer('web/src/ui/atleta/Perfil.jsx'), cco = leer('web/src/ui/coach/CuestionarioCoach.jsx');
+check(/\{!suyo && conEntrenamiento\(atleta\) && <FilaMedicacion salud=\{salud\} \/>\}/.test(pf) && /if \(!toma && !enSalud\.datos\) return null;/.test(pf) && /S\?\.medicacionDisponible \? S\.medicacionDisponible\(\)/.test(pf)
+  && /<HojaMedicacion cuestionario=\{c\.datos\} consentimiento=\{!!salud\}/.test(pf), 'FBE Equipo también, en Perfil: si toma medicación o, en la app de iPhone, para traerla de Salud');
+check(/la ves tú y la ve \$\{quienLee\(atleta\)\}/.test(hm) && /\{consentimiento && med\.datos\?\.hay && /.test(hm) && /\) : tomaMedicacion\(cuestionario\) \? \(/.test(hm),
+  'la ve «tu coach» (o Pelayo); sin consentimiento de salud, no se guarda; quien no marcó medicación lee otra frase');
+check(/\{d\.atleta_id && <MedicacionConfirmada atletaId=\{d\.atleta_id\} \/>\}/.test(cco), 'el coach ve su lista confirmada aunque no marcara medicación en el cuestionario');
 
 console.log('\n9 · «Tu año», renovado');
 // Dos años: 2025 con 2 sesiones a la semana las 20 primeras semanas; 2026 con 3 de 3 todas las semanas

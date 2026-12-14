@@ -12,6 +12,7 @@ import { PAUTA_ACTIVA, TEXTO_PAUTA_ACTIVA, TEXTO_ENLACE, reconocer, enlacePautaA
 import { fechaMadrid } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { pluginNativo } from '../nativo.js';
+import { quienLee } from '../../logica/esencial.js';
 
 // ---------- «Más herramientas»: las de la web, como enlaces ----------
 export function HojaHerramientas({ cuestionario = null, alCerrar, alMedicacion = null }) {
@@ -37,13 +38,18 @@ export function HojaHerramientas({ cuestionario = null, alCerrar, alMedicacion =
 }
 
 // ---------- «Mi medicación y el ejercicio»: su texto, reconocido; quitar lo que no está bien; guardar y abrir Pauta Activa ----------
-export function HojaMedicacion({ cuestionario = null, alCerrar }) {
+// (tanda de diciembre, 14/12/2026; Pelayo: «Opción B») también para FBE Equipo, desde Perfil (FilaMedicacion de Perfil.jsx):
+// quien la ve además de él es su coach (quienLee); sin consentimiento de salud, se reconoce y se abre Pauta Activa, pero no se
+// guarda; y quien no marcó medicación en su cuestionario (le sale en la app de iPhone por «Traer de Salud») lee otra frase
+export function HojaMedicacion({ cuestionario = null, consentimiento = true, alCerrar }) {
   const { backend, atleta, aviso } = useApp();
   const texto = String(cuestionario?.medicacion_detalle || '').trim();
   const base = useCarga(() => import('../../datos/pauta-activa-nombres.json').then((m) => m.default || m), []);
   // (tanda de diciembre) en la app de iPhone con iOS 26, «Traer de Salud»: los medicamentos que tiene en la app Salud y elige
   // compartir (Salud pregunta uno a uno). Se reconocen igual, junto con lo que escribió; solo se guardan si confirma su lista
+  // (Opción B) solo si se puede (iOS 26 y Salud en el móvil; lo dice la app sin preguntar nada)
   const salud = pluginNativo('FbeSalud');
+  const conSalud = useCarga(() => (salud?.medicacionDisponible ? salud.medicacionDisponible().then((r) => !!r?.si, () => false) : Promise.resolve(false)), []);
   const [deSalud, setDeSalud] = useState(null);
   const todo = [texto, ...(deSalud || []).map((x) => x.nombre)].filter(Boolean).join(', ');
   const rec = useMemo(() => (base.datos && todo ? reconocer(todo, base.datos) : null), [base.datos, todo]);
@@ -107,22 +113,29 @@ export function HojaMedicacion({ cuestionario = null, alCerrar }) {
             )}
             <p class="peq terciario">¿Falta algo o sobra? Cámbialo en Perfil, en «Tu cuestionario inicial».</p>
           </>
-        ) : (
+        ) : tomaMedicacion(cuestionario) ? (
           <p class="secundario">En tus preguntas de salud dijiste que tomas medicación a diario, pero no qué. Puedes escribirla en Perfil, en «Tu cuestionario inicial», o añadirla directamente en Pauta Activa.</p>
+        ) : (
+          <p class="secundario">{conSalud.datos
+            ? 'Si tomas medicación a diario, puedes traerla de la app Salud o escribirla en Perfil, en «Tu cuestionario inicial». También puedes añadirla directamente en Pauta Activa.'
+            : 'Si tomas medicación a diario, puedes escribirla en Perfil, en «Tu cuestionario inicial», o añadirla directamente en Pauta Activa.'}</p>
         )}
-        {salud?.medicacionSalud && (
+        {conSalud.datos && (
           <button type="button" class="btn" style="justify-self:start" disabled={ocupado} onClick={traerDeSalud}><Icono n="escudo" /> {deSalud ? 'Traer otra vez de Salud' : 'Traer de Salud'}</button>
         )}
         {error && <p class="error" role="alert">{error}</p>}
         {fila && !error && <p class="peq" role="status">Tu lista está guardada en tu ficha desde el {fechaLarga(fechaMadrid(new Date(fila.confirmado_en)))}{fila.lista?.length ? ` (${fila.lista.length})` : ''}.</p>}
         <span class="fila-envolver">
           <a class="btn btn-primario" href={enlacePautaActiva(lista)} target="_blank" rel="noopener"><Icono n="enlace" /> Ver mi medicación en Pauta Activa</a>
-          {med.datos?.hay && (texto || deSalud?.length > 0) && rec && (
+          {consentimiento && med.datos?.hay && (texto || deSalud?.length > 0) && rec && (
             <button type="button" class="btn" disabled={ocupado} onClick={guardar}><Icono n="guardar" /> {fila ? 'Guardar los cambios' : 'Guardar mi lista'}</button>
           )}
         </span>
+        {!consentimiento && med.datos?.hay && (texto || deSalud?.length > 0) && rec && (
+          <p class="peq terciario">Para guardarla en tu ficha hace falta tu consentimiento de datos de salud: lo das en Perfil, en «Tu cuestionario inicial».</p>
+        )}
         <p class="peq secundario">Pauta Activa {TEXTO_PAUTA_ACTIVA.charAt(0).toLowerCase()}{TEXTO_PAUTA_ACTIVA.slice(1)}</p>
-        <p class="mini terciario">{TEXTO_ENLACE}{med.datos?.hay ? ' Si guardas tu lista, queda en tu ficha con tu consentimiento de salud: la ves tú y la ve Pelayo.' : ''}{base.datos?.version ? ` Nombres de Pauta Activa, versión ${base.datos.version}.` : ''}</p>
+        <p class="mini terciario">{TEXTO_ENLACE}{med.datos?.hay ? ` Si guardas tu lista, queda en tu ficha con tu consentimiento de salud: la ves tú y la ve ${quienLee(atleta)}.` : ''}{base.datos?.version ? ` Nombres de Pauta Activa, versión ${base.datos.version}.` : ''}</p>
       </div>
     </Hoja>
   );

@@ -3,6 +3,8 @@
 //   · Ana: al entrar, los accesos rápidos del icono; en la sesión, la serie que toca va a la pantalla bloqueada con su
 //     marca, y «Hecha» (desde allí o desde el reloj) la apunta al volver a la app, con lo que se cambió en el reloj;
 //     «Escuchar la guía» en Aprende (con sus partes y sus mandos, y al acabar vuelve el botón).
+//   · (Pelayo, 14/12 a las 13:22: «Opción B») «Tu medicación y el ejercicio» en Perfil para FBE Equipo: Ana, en la app,
+//     la trae de Salud y la guarda; Rubén, en el navegador, ve reconocido lo que escribió; Ana, en el navegador, no la ve.
 //   · En el navegador: «Tu año» acaba en «Mis objetivos para el año que viene», que abre el cuestionario de objetivos (en
 //     diciembre y enero).
 //   Dentro de e2e.test.mjs:  const { probarTandaDic } = await import('./e2e-tanda-dic.mjs'); await probarTandaDic({ navegador, check });
@@ -39,6 +41,7 @@ function capacitor() {
       LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), schedule: vacio, cancel: vacio, addListener: vacio },
       PushNotifications: { checkPermissions: async () => ({ receive: 'granted' }), addListener: vacio, getDeliveredNotifications: async () => ({ notifications: [] }), removeDeliveredNotifications: vacio },
       StatusBar: { setStyle: vacio }, SplashScreen: { hide: vacio }, Health: { isAvailable: async () => ({ available: false }) },
+      FbeSalud: { medicacionDisponible: async () => ({ si: true }), medicacionSalud: async () => ({ estado: 'si', lista: [{ nombre: 'Atorvastatina 20 mg', apodo: 'la del colesterol' }] }) },
     },
   };
 }
@@ -146,12 +149,65 @@ export async function probarTandaDic({ navegador, check, base = 'http://localhos
     await ctx.close();
   }
 
+  // ---------------------------------------------------------------- (Opción B) «Tu medicación y el ejercicio» en FBE Equipo
+  const filaMed = (p) => p.locator('#grupo-asesoria li', { hasText: 'Tu medicación y el ejercicio' });
+  {
+    const { ctx, p } = await abrir();
+    try {
+      await entrar(p, 'Ana');
+      await irASeccion(p, 'Perfil');
+      await p.locator('#grupo-asesoria').waitFor({ timeout: 15000 });
+      const fila = filaMed(p);
+      check(await fila.waitFor({ timeout: 8000 }).then(() => true).catch(() => false), 'FBE Equipo, en la app de iPhone: «Tu medicación y el ejercicio» en Perfil (aunque no marcara medicación)');
+      await fila.getByRole('button', { name: 'Ver' }).click();
+      const h = p.getByRole('dialog', { name: 'Tu medicación y el ejercicio' });
+      await h.waitFor({ timeout: 8000 });
+      check(/Si tomas medicación a diario, puedes traerla de la app Salud/.test(await h.innerText()), 'sin medicación en su cuestionario: «Si tomas medicación a diario, puedes traerla de la app Salud…»');
+      await h.getByRole('button', { name: 'Traer de Salud' }).click();
+      const rec = h.locator('#mde-rec-t');
+      const traida = await h.getByText(/^De la app Salud: Atorvastatina 20 mg \(«la del colesterol»\)/).waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+      check(traida && /Atorvastatina/i.test(await h.innerText()) && await rec.count() > 0, 'trae de Salud y lo reconoce con los nombres de Pauta Activa');
+      check(/la ves tú y la ve tu coach\./.test(await h.innerText()), 'quien la ve además de él: «tu coach» (no Pelayo)');
+      const guardar = h.getByRole('button', { name: 'Guardar mi lista' });
+      if (await guardar.count()) {
+        await guardar.click();
+        check(await h.getByText(/^Tu lista está guardada en tu ficha desde el/).waitFor({ timeout: 8000 }).then(() => true).catch(() => false), 'y se guarda en su ficha si confirma su lista');
+      } else check(false, 'con su consentimiento de salud, «Guardar mi lista»');
+    } catch (e) {
+      errores.push(`la medicación en la app se ha parado: ${e.message.split('\n').slice(0, 4).join(' / ')}`);
+    }
+    await ctx.close();
+  }
+  {
+    const { ctx, p } = await abrir({ app: false });
+    try {
+      await entrar(p, 'Rubén');
+      await irASeccion(p, 'Perfil');
+      await p.locator('#grupo-asesoria').waitFor({ timeout: 15000 });
+      const fila = filaMed(p);
+      check(await fila.waitFor({ timeout: 8000 }).then(() => true).catch(() => false), 'en el navegador, a quien marcó medicación también le sale (Rubén)');
+      await fila.getByRole('button', { name: 'Ver' }).click();
+      const h = p.getByRole('dialog', { name: 'Tu medicación y el ejercicio' });
+      await h.waitFor({ timeout: 8000 });
+      await h.locator('#mde-rec-t').waitFor({ timeout: 8000 });
+      const t = await h.innerText();
+      check(/Enalapril/.test(t) && /En tus preguntas de salud escribiste/.test(t) && await h.getByRole('button', { name: 'Traer de Salud' }).count() === 0, 'reconoce lo que escribió (enalapril) y, fuera de la app, sin «Traer de Salud»');
+    } catch (e) {
+      errores.push(`la medicación de Rubén se ha parado: ${e.message.split('\n').slice(0, 4).join(' / ')}`);
+    }
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- en el navegador: «Tu año» y los objetivos
   {
     const { ctx, p } = await abrir({ app: false });
     try {
       await entrar(p, 'Ana');
       check(await p.evaluate(() => !document.querySelector('.escuchar-b')), 'en el navegador no sale nada de la voz del iPhone');
+      await irASeccion(p, 'Perfil');
+      await p.locator('#grupo-asesoria').waitFor({ timeout: 15000 });
+      await p.waitForTimeout(1500);
+      check(await filaMed(p).count() === 0, 'en el navegador, a quien no marcó medicación no le sale (Ana)');
       const mes = new Date().toLocaleString('en-CA', { timeZone: 'Europe/Madrid', month: '2-digit' });
       if (mes === '12' || mes === '01') {
         await irASeccion(p, 'Progreso');

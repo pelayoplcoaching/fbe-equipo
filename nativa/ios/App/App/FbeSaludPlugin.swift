@@ -22,7 +22,9 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "guardarEntreno", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarAtencionPlena", returnType: CAPPluginReturnPromise),
         // (tanda de diciembre) la medicación que la persona tiene en Salud (iOS 26), para «Tu medicación y el ejercicio»
-        CAPPluginMethod(name: "medicacionSalud", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "medicacionSalud", returnType: CAPPluginReturnPromise),
+        // (Opción B) ¿se puede traer? (iOS 26 y Salud en este móvil), sin preguntar nada: para enseñar o no la fila en Perfil
+        CAPPluginMethod(name: "medicacionDisponible", returnType: CAPPluginReturnPromise)
     ]
 
     private let almacen = HKHealthStore()
@@ -155,6 +157,11 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             }
         }
+    }
+
+    @objc func medicacionDisponible(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable() else { call.resolve(["si": false]); return }
+        if #available(iOS 26.0, *) { call.resolve(["si": true]) } else { call.resolve(["si": false]) }
     }
 
     @objc func medicacionSalud(_ call: CAPPluginCall) {

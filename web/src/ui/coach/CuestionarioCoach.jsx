@@ -355,7 +355,8 @@ function DatosCuestionario({ d }) {
               <div key={t} class={marca ? 'marcado' : ''}><dt>{t}</dt><dd>{v}{extra && <span class="cita-corta">{extra}</span>}</dd></div>
             ))}
           </dl>
-          {d.otras?.includes('medicacion') && d.atleta_id && <MedicacionConfirmada atletaId={d.atleta_id} />}
+          {/* (tanda de diciembre) también sin haber marcado medicación: en la app de iPhone la puede traer de Salud */}
+          {d.atleta_id && <MedicacionConfirmada atletaId={d.atleta_id} />}
         </>
       )}
       {(d.lesiones != null || d.alergias) && (
