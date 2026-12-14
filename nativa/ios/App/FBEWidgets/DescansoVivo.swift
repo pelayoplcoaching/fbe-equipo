@@ -244,21 +244,34 @@ struct PuntosSerie: View {
     }
 }
 
+/// (14/12/2026) El halo de las cifras que corren, como capa aparte DETRÁS de la cifra (no encima de ella)
+struct HaloCifra: View {
+    var tam: CGFloat
+    var color: Color
+    @Environment(\.isLuminanceReduced) private var tenue
+    var body: some View {
+        Capsule().fill(color.opacity(tenue ? 0 : 0.30))
+            .frame(width: tam * 1.9, height: tam * 0.8)
+            .blur(radius: tam * 0.3)
+            .accessibilityHidden(true)
+    }
+}
+
 struct Cuenta: View {
     let estado: DescansoAtributos.ContentState
     var tam: CGFloat
     @Environment(\.descansoAcabado) private var acabado
-    @Environment(\.isLuminanceReduced) private var tenue
     var body: some View {
-        // (belleza 189) la cuenta atrás, de blanco a lavanda
+        // (14/12/2026) LAS CIFRAS QUE CORREN (aquí, CuentaCompacta y RelojSesion): de UN color, sin degradado, sin sombra y
+        // sin transición de contenido. Text(timerInterval:) y Text(_, style: .timer) los repinta el propio sistema segundo a
+        // segundo, y con un efecto encima los pinta una vez y se quedan quietos en la pantalla bloqueada (Pelayo los vio en
+        // «2:56» con la transición de excelsior 484 y en «2:00» con el degradado de belleza 189, mientras el anillo y la barra
+        // seguían bajando). El halo va detrás, aparte (HaloCifra). No volver a ponerles nada de eso.
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
             // (excelsior 477) al acabar, la cuenta («0:00») pasa a oro
-            .font(.cifra(tam)).monospacedDigit().foregroundStyle(LinearGradient(colors: acabado ? [Paleta.oro, Paleta.oroHondo] : [Paleta.blanco, Paleta.lavanda], startPoint: .top, endPoint: .bottom))
+            .font(.cifra(tam)).monospacedDigit().foregroundStyle(acabado ? Paleta.oro : Paleta.blanco)
             .multilineTextAlignment(.trailing)
-            // (13/12/2026) SIN contentTransition: con .numericText (excelsior 484) la cuenta atrás de la pantalla bloqueada y de la
-            // isla se quedaba quieta (la vio Pelayo en «2:56» sin moverse). Text(timerInterval:) lo pinta el propio sistema
-            // segundo a segundo; cualquier transición de contenido encima lo congela. No volver a ponérsela.
-            .shadow(color: (acabado ? Paleta.oro : Paleta.lila).opacity(tenue ? 0 : 0.55), radius: 8)
+            .background(alignment: .trailing) { HaloCifra(tam: tam, color: acabado ? Paleta.oro : Paleta.lila) }
             // (excelsior 495) VoiceOver sabe que cambia cada segundo
             .accessibilityAddTraits(.updatesFrequently)
     }
@@ -276,10 +289,9 @@ struct CuentaCompacta: View {
     }
     private var cuenta: some View {
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
-            // (belleza 194) la cuenta de la isla compacta, con un halo de oro
             // (premium 290) la cuenta compacta, más grande: se lee de un vistazo
+            // (14/12/2026) sin la sombra de oro de belleza 194: de un color y nada encima (ver Cuenta)
             .font(.cifra(17)).monospacedDigit().foregroundStyle(Paleta.oro).frame(maxWidth: 48)
-            .shadow(color: Paleta.oro.opacity(0.45), radius: 4)
     }
 }
 
@@ -418,7 +430,8 @@ struct RelojSesion: View {
         }
         .font(.cifra(tam)).monospacedDigit().foregroundStyle(color)
         .multilineTextAlignment(.trailing)
-        .shadow(color: Paleta.lila.opacity(tam > 20 ? 0.5 : 0), radius: 8)
+        // (14/12/2026) el halo, detrás y aparte, en vez de la sombra encima: lo mismo que en Cuenta
+        .background(alignment: .trailing) { if tam > 20 { HaloCifra(tam: tam, color: Paleta.lila) } }
     }
 }
 

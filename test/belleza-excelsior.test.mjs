@@ -29,6 +29,13 @@ console.log('\nLos widgets y la sesión en vivo');
   // (13/12/2026) con .contentTransition encima, Text(timerInterval:) se congelaba en la pantalla bloqueada (excelsior 484)
   const cuentas = [...v.matchAll(/Text\(timerInterval:[^\n]*\n((?:[^\n]*\n){0,8})/g)].map((m) => m[1].split(/\n\s*\}/)[0].replace(/\/\/[^\n]*/g, ''));
   check(cuentas.length >= 2 && cuentas.every((c) => !/contentTransition/.test(c)), 'la cuenta atrás de la pantalla bloqueada y de la isla corre sola: sin transición de contenido encima (la congelaba)');
+  // (14/12/2026) y con degradado o sombra encima, también se quedaba quieta («2:00» con el anillo y la barra bajando)
+  const cuerpo = (n) => (v.match(new RegExp(`\\nstruct ${n}: View \\{[\\s\\S]*?\\n\\}\\n`)) || [''])[0].replace(/\/\/[^\n]*/g, '');
+  // desde la cifra que corre hasta el final de su vista (el check de oro de CuentaCompacta, quieto, sí lleva su sombra)
+  const desde = (c, marca) => (c.includes(marca) ? c.slice(c.indexOf(marca)) : '');
+  const relojes = [desde(cuerpo('Cuenta'), 'Text(timerInterval:'), desde(cuerpo('CuentaCompacta'), 'Text(timerInterval:'), desde(cuerpo('RelojSesion'), 'Group {')];
+  check(relojes.every((c) => c && !/LinearGradient|\.shadow\(|contentTransition/.test(c)) && relojes.every((c) => /\.foregroundStyle\((acabado \? Paleta\.oro : Paleta\.blanco|Paleta\.oro|color)\)/.test(c)), 'las cifras que corren (descanso, isla y reloj de la sesión), de un color y sin degradado, sombra ni transición encima');
+  check(/struct HaloCifra: View/.test(v) && /\.background\(alignment: \.trailing\) \{ HaloCifra/.test(v), 'el halo de la cuenta atrás va detrás, aparte');
   check(/showsWidgetContainerBackground/.test(s) && /sinFondoPrueba/.test(s), 'StandBy: los widgets saben que van sin fondo');
   check(/colorSchemeContrast/.test(s), '«Aumentar contraste» se nota en los widgets');
   check((s.match(/accessibilityHidden\(true\)/g) || []).length >= 4, 'los adornos no se leen con VoiceOver');
