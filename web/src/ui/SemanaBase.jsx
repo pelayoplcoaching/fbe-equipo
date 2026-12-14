@@ -10,13 +10,14 @@ import { apuntarProtocolo } from './protocolos-ir.js';
 const ico = (t, c = null) => ({ width: `var(--ico-${t})`, height: `var(--ico-${t})`, flex: 'none', ...(c ? { color: `var(--${c})` } : {}) });
 
 // La semana base de un atleta (la de esta semana, o la pasada con pasada = true); { datos, cargando, recargar }
+// (14/12/2026) recordada como lo demás de Hoy: los lunes, ir y volver a Hoy enseguida no la vuelve a pedir entera
 export function useSemanaBase({ atletaId, salud = false, pasada = false }) {
   const { backend, api } = useApp();
   const hoy = fechaMadrid();
   const lunes = pasada ? sumarDias(lunesDe(hoy), -7) : lunesDe(hoy);
   return useCarga(() => (atletaId
     ? import('../datos/api-semana-base.js').then((m) => m.leerSemanaBase(backend, api, { atleta: atletaId, lunes, hoy, salud })).catch(() => null)
-    : Promise.resolve(null)), [atletaId, lunes, salud]);
+    : Promise.resolve(null)), [atletaId, lunes, salud], { recuerdo: atletaId ? `semana-base:${atletaId}:${lunes}:${salud ? 1 : 0}` : null });
 }
 
 // Las cuatro piezas. compacta: en el coach (sin ilustraciones, en una fila)

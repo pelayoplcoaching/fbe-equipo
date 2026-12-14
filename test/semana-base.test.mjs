@@ -140,6 +140,8 @@ console.log('Leer la semana (datos/api-semana-base.js)');
   check(!pedidos.some(([t, f]) => t === 'semanas' && f.in.bloque_id.includes('b0')), 'los bloques cancelados no cuentan');
   check(await leerSemanaBase(b, api, { atleta: null, lunes: LUNES, hoy: HOY }) === null, 'sin atleta, nada');
 }
+// (14/12/2026) los lunes, la línea de Hoy no vuelve a leerlo todo al ir y volver enseguida (lo vio el e2e de fluidez un lunes)
+check(/recuerdo: atletaId \? `semana-base:\$\{atletaId\}:\$\{lunes\}:\$\{salud \? 1 : 0\}`/.test(lee('web/src/ui/SemanaBase.jsx')), 'la semana base se recuerda por atleta, lunes y permiso de salud, como lo demás de Hoy');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);
