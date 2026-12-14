@@ -212,7 +212,7 @@ export function responderHistorial(consulta, { series = [], sesiones = [], hoy }
   const masReps = ss.reduce((m, s) => (Number(s.reps) > (Number(m?.reps) || 0) ? s : m), null);
   const ult = [...ss].sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : (a.numero || 0) - (b.numero || 0))).pop();
   const delUltimo = ss.filter((s) => (s.sesion_id || s.fecha) === (ult.sesion_id || ult.fecha) && Number(s.kg) > 0);
-  const topUltimo = delUltimo.reduce((m, s) => (!m || Number(s.kg) > Number(m.kg) ? s : m), null);
+  const topUltimo = delUltimo.reduce((m, s) => (!m || Number(s.kg) > Number(m.kg) || (Number(s.kg) === Number(m.kg) && Number(s.reps) > Number(m.reps)) ? s : m), null);
   const ton = ss.reduce((t, s) => t + (Number(s.kg) || 0) * (Number(s.reps) || 0), 0);
   const L = {
     pesada: pesada ? `Lo más pesado: ${kgSerie(pesada)} (${fmtCorta(pesada.fecha)}).` : masReps ? `Lo máximo: ${plural(Number(masReps.reps), 'repetición', 'repeticiones')} (${fmtCorta(masReps.fecha)}).` : null,

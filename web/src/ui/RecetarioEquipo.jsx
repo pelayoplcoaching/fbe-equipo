@@ -23,6 +23,9 @@ import { repartoDeCasa } from '../logica/compra.js';
 import { useFotoEquipo, fotoEquipo } from './fotos-equipo.js';
 import { num } from '../logica/calculos.js';
 import { BotonCompartirReceta } from './CompartirReceta.jsx';
+import { perezoso } from './perezoso.jsx';
+// (IA del iPhone, segunda tanda, 14/12/2026) «¿Qué ceno?»: tres de sus recetas que encajan con lo que le queda hoy
+const QueCeno = perezoso(() => import('./atleta/QueCeno.jsx'), 'QueCeno', { mientras: null });
 
 // Los datos del recetario, recordados entre visitas (y compartidos por Comidas y la pestaña Recetas)
 export function useRecetarioEquipo(atletaId = null) {
@@ -109,6 +112,7 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
   const [noComoPref, setNoComo] = usePreferencia('fbe-no-como', []);
   const noComo = useMemo(() => (esCoach ? [] : limpiarNoComo(noComoPref)), [noComoPref, esCoach]);
   const [editaNoComo, setEditaNoComo] = useState(false);
+  const [queCeno, setQueCeno] = useState(false);
   // (9/12/2026, tanda 4) «Tus alimentos»: lo que marcó que no come (aquí o en su cuestionario) y su forma de comer también
   // ocultan recetas. Solo para el atleta (el coach, y quien mira el recetario sin ser atleta, lo ven entero)
   const alimentos = useAlimentos(esCoach ? null : atletaId);
@@ -134,6 +138,11 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       <div class="pila-s">
         <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" maxLength={60} value={texto} onInput={(e) => setTexto(e.currentTarget.value)}
           placeholder="Buscar por nombre o ingrediente" aria-label="Buscar en el recetario" /></div>
+        {!esCoach && atletaId && (
+          <button type="button" class="btn-texto no-como-btn" data-que-ceno="" onClick={() => setQueCeno(true)}>
+            <Icono n="estrella" /> <span>{new Date().getHours() >= 17 || new Date().getHours() < 4 ? '¿Qué ceno? Tres de tus recetas para hoy' : '¿Qué como? Tres de tus recetas para hoy'}</span>
+          </button>
+        )}
         {/* (10/12/2026, belleza) los filtros y las dietas, en una sola fila que se desliza */}
         <div class="rce-filtros">
         <div class="selector-chips" role="group" aria-label="Filtrar las recetas">
@@ -198,6 +207,8 @@ export function RecetarioEquipo({ atletaId = null, alAnadir = null, esCoach = fa
       {/* (tacto 242) con la lista entera a la vista, el índice lateral de sus capítulos */}
       {!esCoach && !abierta && grupos.length >= 3 && <IndiceLateral items={grupos.map((c) => ({ id: `cap-${c.capitulo}`, texto: c.capitulo }))} />}
       {editaNoComo && <HojaNoComo valor={noComo} alGuardar={setNoComo} alCerrar={() => setEditaNoComo(false)} />}
+      {queCeno && <QueCeno recetas={filtrarRecetas(mias, { dietas, noComo })} macros={(r) => macrosDe(r, (ajuste && ajuste(r)?.factor) || 1)} favoritas={favoritas} conPlan={!!ajuste}
+        alAbrir={(r) => { setQueCeno(false); abrir(r, null); }} alCerrar={() => setQueCeno(false)} />}
       {editaAlimentos && <HojaAlimentos atletaId={atletaId} inicial={alimentos.datos} alCerrar={() => setEditaAlimentos(false)} alGuardado={() => alimentos.recargar(true)} />}
       {abierta && <HojaRecetaEquipo r={abierta} favorita={favoritas.has(abierta.id)} esCoach={esCoach} alCerrar={cerrar} ajuste={ajuste ? ajuste(abierta) : null}
         alMarcar={atletaId && !esCoach ? (si) => marcar(abierta, si) : null}

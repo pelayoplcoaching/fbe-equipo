@@ -115,6 +115,30 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     await p.locator('.dietas-equipo button[data-dieta="vegetariana"]').click();
     await p.locator('.dietas-equipo button[data-dieta="sin_gluten"]').click();
     check(await hay(p, p.locator('.recetario-equipo .tarjeta-equipo'), 10), 'al quitarlas, vuelven todas');
+    // (IA del iPhone, segunda tanda, 14/12/2026) «¿Qué ceno?»: tres de sus recetas, de las cenas o de las comidas
+    await p.locator('[data-que-ceno]').click();
+    const qc = p.locator('[role=dialog].qc-hoja, [role=dialog]:has(.qc-raiz)').last();
+    await qc.locator('.qc-raiz').waitFor();
+    await qc.getByRole('button', { name: 'Cena', exact: true }).click();
+    const filasQc = qc.locator('.qc-fila');
+    await hay(p, filasQc, 2, 4000);
+    const nQc = await filasQc.count();
+    const textosQc = (await filasQc.allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
+    check(nQc >= 1 && nQc <= 3 && textosQc.every((x) => /\d+ kcal · \d+ g de proteína/.test(x)) && await qc.locator('.qc-quedan').count() === 0 && /^¿Qué ceno\?/.test(await qc.locator('h2').first().textContent()),
+      `«¿Qué ceno?» propone hasta tres cenas del recetario con sus cifras (${textosQc.join(' | ')}); sin plan de nutrición, sin «te quedan»`);
+    await qc.getByRole('searchbox', { name: /Lo que te apetece/ }).fill('zzzz');
+    check(await hay(p, qc.getByText(/No he encontrado «zzzz» en tus recetas/), 1, 3000) && await filasQc.count() === nQc, 'lo que no entiende lo dice y sigue enseñando las que encajan con lo demás');
+    await qc.getByRole('searchbox', { name: /Lo que te apetece/ }).fill('sin salmón');
+    await p.waitForTimeout(200);
+    check(!(await filasQc.allInnerTexts()).some((x) => /salm[oó]n/i.test(x)), '«sin salmón» quita las que lo llevan');
+    await qc.getByRole('searchbox', { name: /Lo que te apetece/ }).fill('');
+    await revisar(p, 'que-ceno');
+    const nombreQc = (await filasQc.first().locator('.qc-nombre').textContent()).trim();
+    await filasQc.first().click();
+    await ficha(p).waitFor();
+    check(new RegExp(nombreQc.slice(0, 12).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(await ficha(p).locator('h2, h3').first().textContent()), `tocar una abre su receta («${nombreQc}»)`);
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(300);
     // La ficha
     await p.locator('.recetario-equipo .tarjeta-equipo', { hasText: 'Tostadas con huevo y aguacate' }).click();
     await ficha(p).waitFor();
@@ -155,6 +179,15 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     await p.getByRole('tab', { name: 'Recetario' }).click();
     await p.locator('.recetario-equipo .tarjeta-equipo').first().waitFor();
     await revisar(p, 'comidas-oscuro');
+    // «¿Qué ceno?» con su plan: lo que le queda hoy, como en Hoy
+    await p.locator('[data-que-ceno]').click();
+    const qc2 = p.locator('[role=dialog]:has(.qc-raiz)').last();
+    await qc2.locator('.qc-raiz').waitFor();
+    const quedanQc = await hay(p, qc2.locator('.qc-quedan'), 1, 8000) ? (await qc2.locator('.qc-quedan').textContent()).replace(/\s+/g, ' ') : '';
+    check(/Hoy te quedan \d[\d.]* kcal|Hoy ya llegas a las kcal de tu plan/.test(quedanQc) && await qc2.locator('.qc-fila').count() >= 1, `con su plan, «¿Qué ceno?» dice lo que le queda hoy («${quedanQc}») y propone recetas`);
+    await revisar(p, 'que-ceno-oscuro');
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(300);
     await p.locator('.recetario-equipo .tarjeta-equipo', { hasText: 'Lentejas estofadas' }).click();
     await ficha(p).waitFor();
     check(/Para varios días \(4 raciones\)/.test(await ficha(p).textContent()) && /da para 4 raciones/.test(await ficha(p).textContent()), 'una receta de varias raciones dice para cuántas da');
