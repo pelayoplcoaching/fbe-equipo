@@ -129,7 +129,7 @@ check(/fbe-dictar-serie-visto/.test(leer('web/src/ui/atleta/DictarSerie.jsx')) &
 
 console.log('\nLa política 2026-12.56');
 const legalTxt = leer('web/src/legal.js');
-check(/VERSION_LEGAL = '2026-12\.5[678]'/.test(leer('web/src/legal-version.js')) && /pasar a texto las notas de voz que recibes \(con el reconocimiento de voz de Apple, en el propio iPhone; el texto de las notas se guarda solo en tu móvil\)/.test(legalTxt), 'la política cuenta lo de la voz, en el propio iPhone');
+check(/VERSION_LEGAL = '2026-12\.5[6789]'/.test(leer('web/src/legal-version.js')) && /pasar a texto las notas de voz que recibes \(con el reconocimiento de voz de Apple, en el propio iPhone; el texto de las notas se guarda solo en tu móvil\)/.test(legalTxt), 'la política cuenta lo de la voz, en el propio iPhone');
 check(/Si tu coach usa la app de iPhone, puede resumir en su móvil/.test(legalTxt) && /Siri no lo dice en voz alta/.test(legalTxt) && /las recetas del equipo\)/.test(legalTxt), 'y el resumen del coach, Siri y las recetas en el buscador');
 check(/'La inteligencia de tu iPhone'/.test(leer('web/src/logica/privacidad-novedades.js')), 'con su novedad en el aviso');
 

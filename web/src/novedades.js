@@ -6,6 +6,14 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.324': {
+    // (14/12/2026: la tanda de diciembre, aprobada por Pelayo a las 10:54 («Ponte con 1,2,3,4,6,8 y 9»), con la política
+    // 2026-12.59. Sin migraciones. Lo del iPhone (la pantalla bloqueada, el reloj, la voz, la subida en segundo plano, Salud y
+    // los accesos del icono) sale con la app de la tienda que lo trae; aquí, «Tu año», que ya se ve sin ella)
+    atleta: [
+      '«Tu año» se compara con el año pasado, te dice qué tipo de atleta has sido y acaba con tus objetivos para 2027.',
+    ],
+  },
   '0.323': {
     // (14/12/2026: la IA del iPhone, tercera tanda, aprobada por Pelayo a las 8:27, con la política 2026-12.58. Sin migraciones.
     // Las recetas con una foto, leer una captura y las órdenes nuevas de Siri salen con la app de la tienda que las trae)

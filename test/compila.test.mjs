@@ -149,9 +149,15 @@ import { readFileSync } from 'node:fs';
 // bytes comprimidos, 190 por encima del tope de 619: 620
 // (14/12/2026, IA del iPhone, segunda tanda, v0.322) código a 621 comprimido, a propósito: con lo que esa tanda deja en el
 // arranque (sus pantallas van en sus trozos), 635345 bytes medidos aquí y 635415 en GitHub, 24 por encima del redondeo de 620
+// (14/12/2026, IA del iPhone tercera tanda y tanda de diciembre, v0.323 y v0.324) código a 622 comprimido y estilos a 966 KB
+// (171 comprimido), a propósito: «Tu año» (la historia, frente al año anterior, el tipo de atleta y los objetivos) sigue en el
+// arranque porque Hoy y Progreso lo enseñan: en su propio trozo, el reparto de esbuild partía el arranque en seis archivos
+// más y pesaba más comprimido. Al abrir quedan también los accesos rápidos del icono y la marca de la serie para «Hecha»;
+// la voz, la subida en segundo plano y lo de la IA van en sus trozos. Estilos: los de «Tu año», el botón de escuchar y
+// algunas reglas de la IA que el reparto deja en el común. Medido: 1852341 y 636791 bytes; estilos, 988432 y 174834
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 621 },
-  css: { crudo: 963, gz: 170 },
+  js: { crudo: 1810, gz: 622 },
+  css: { crudo: 966, gz: 171 },
 };
 
 let ok = 0, fallos = 0;
