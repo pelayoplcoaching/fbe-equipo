@@ -1035,7 +1035,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       <Reserva id="hoy-informes">
         <Tramo titulo="Tus historias">
           {!propio && !P.ocultas.has('mes') && <TarjetaMes salud={salud} />}
-          {!propio && <TarjetaAnio />}
+          {!propio && <TarjetaAnio salud={salud} />}
           <BloqueTerminado salud={salud} />
           <SemanaPasada salud={salud} />
         </Tramo>

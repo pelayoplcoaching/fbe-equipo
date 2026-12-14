@@ -23,10 +23,10 @@ export function resumenAnio(d, anio, hoy) {
   const fin = `${anio}-12-31` < hoy ? `${anio}-12-31` : hoy;
   const series = (d.series || []).filter((s) => enAnio(s.fecha, anio) && s.fecha <= fin && Number(s.reps) > 0);
   const sesiones = d.sesiones || [];
-  const hechas = sesiones.filter((x) => x.completada && enAnio(x.fecha_realizada, anio));
+  const hechas = sesiones.filter((x) => x.completada && enAnio(x.fecha_realizada, anio) && x.fecha_realizada <= fin);
   const tonelaje = series.reduce((t, s) => t + (Number(s.kg) || 0) * (Number(s.reps) || 0), 0);
   const dias = [...new Set([...series.map((s) => s.fecha), ...hechas.map((x) => x.fecha_realizada)].filter((f) => enAnio(f, anio)))].sort();
-  const records = eventosRecord(d.series || []).eventos.filter((e) => enAnio(e.fecha, anio));
+  const records = eventosRecord(d.series || []).eventos.filter((e) => enAnio(e.fecha, anio) && e.fecha <= fin);
   // Por meses: sesiones hechas en cada uno (el que más, para una pantalla)
   const porMes = Array(12).fill(0);
   for (const x of hechas) porMes[Number(String(x.fecha_realizada).slice(5, 7)) - 1]++;
@@ -43,6 +43,8 @@ export function resumenAnio(d, anio, hoy) {
   const delAnio = (naturales || [...porSemana.values()]).filter((w) => enAnio(jueves(w.fecha_inicio), anio));
   const mejorRacha = rachaMaxima(delAnio, fin);
   const semanasCompletas = delAnio.filter((w) => w.total && w.hechas >= w.total && w.fecha_inicio <= fin).length;
+  // (tanda de diciembre) las semanas con algo previsto que ya han empezado: para «Constante» (tipoDeAtleta)
+  const semanasConPlan = delAnio.filter((w) => w.total && w.fecha_inicio <= fin).length;
   // El ejercicio que más ha subido: su mejor 1RM estimado del primer mes en que lo hizo este año frente al mejor del
   // año (al menos 6 semanas entre medias y 4 sesiones con él)
   const porEj = new Map();
@@ -67,7 +69,7 @@ export function resumenAnio(d, anio, hoy) {
     minutos: hechas.reduce((t, x) => t + (Number(x.duracion_min) || 0), 0),
     records: records.length, ejerciciosConRecord: new Set(records.map((e) => e.ejercicio_id)).size,
     porMes, mesTop: mesTop == null ? null : { mes: MESES_LARGOS[mesTop], sesiones: porMes[mesTop] },
-    mejorRacha, semanasCompletas, progreso, cardio,
+    mejorRacha, semanasCompletas, semanasConPlan, progreso, cardio,
     primerDia: dias[0] || null,
     vacio: hechas.length === 0 && series.length === 0,
   };

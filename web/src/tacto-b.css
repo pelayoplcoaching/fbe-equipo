@@ -178,7 +178,7 @@
 .ind-globo:not(#n):not(#n) { position: absolute; right: calc(100% + var(--esp-10)); transform: translateY(-50%); padding: var(--esp-8) var(--esp-14); border-radius: var(--r-14); background: var(--flota); color: var(--sobre-flota); font-size: var(--letra-16); font-weight: 700; white-space: nowrap; pointer-events: none; }
 @media (prefers-reduced-transparency: reduce) { .ind-raiz:not(#n):not(#n) { background: var(--hoja); } }
 
-/* (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: tu iPhone elige de tus respuestas guardadas */
+/* (IA del iPhone, tercera tanda) "Elegir de tus respuestas": tu iPhone elige de tus respuestas guardadas */
 .tf-ia:not(#n):not(#n) { min-width: 0; }
 .tf-ia-b:not(#n):not(#n) { justify-self: start; }
 .tf-ia-lista:not(#n):not(#n) { display: grid; gap: var(--esp-6); padding: var(--esp-4); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra-alta); }
@@ -187,12 +187,12 @@
 .tf-ia-r:not(#n):not(#n):focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: -2px; }
 .tf-ia-lista:not(#n):not(#n) > .mini { padding: 0 var(--esp-12) var(--esp-6); }
 
-/* (IA del iPhone, tercera tanda) la nota dictada de la sesión, en limpio */
+/* (IA del iPhone, tercera tanda) la nota dictada de la sesion, en limpio */
 .nl-b:not(#n):not(#n) { justify-self: start; }
 .nl-caja:not(#n):not(#n) { padding: var(--esp-12) var(--esp-14); border-radius: var(--r-14); background: var(--morado-suave); border-inline-start: var(--filo-fuerte) solid var(--morado); }
 .nl-texto:not(#n):not(#n) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tinta); }
 
-/* (IA del iPhone, tercera tanda) «Buscar en la app»: preguntar hablando y el párrafo de las guías */
+/* (IA del iPhone, tercera tanda) "Buscar en la app": preguntar hablando y el parrafo de las guias */
 .bus-fila-q:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-8); min-width: 0; }
 .bus-fila-q:not(#n):not(#n) > .buscador { flex: 1; min-width: 0; }
 .bus-dictar:not(#n):not(#n) { flex: none; }

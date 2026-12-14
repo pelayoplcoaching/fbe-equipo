@@ -69,7 +69,7 @@ const ses = lee('src/ui/atleta/Sesion.jsx'), mus2 = lee('src/ui/atleta/Musica.js
 check(/Lo batiste con <strong>/.test(ses) && /musicaDeSesiones\(\[sesion\.id\]\)/.test(ses) && /cancionRecord = tituloHoy \|\| tituloCancion/.test(ses), '«Lo batiste con…» en el resumen (y en la imagen del récord, antes que su canción)');
 check(/himno="ultima"/.test(ses) && /esUltimo && Object\.keys\(hechas\)\.length > 0 && Object\.keys\(hechas\)\.length === e\.series - 1/.test(ses), 'su himno de la última serie, en el último ejercicio a una serie del final');
 check(/api\.musicaAbiertaLista\?\.\(url, sesion\.id\)/.test(mus2) && /reto-entrenos:\$\{atleta\.id\}/.test(mus2), 'abrir una música se apunta a esa sesión; los entrenos, los mismos que lee el reto del mes');
-check(/<LoQueMasTeAcompana desde=\{mes\} hasta=\{mes\} \/>/.test(lee('src/ui/atleta/TuMes.jsx')) && /<LoQueMasTeAcompana desde=\{`\$\{r\.anio\}-01`\}/.test(lee('src/ui/atleta/TuAnio.jsx')), 'lo que más te acompaña, en «Tu mes» y «Tu año»');
+check(/<LoQueMasTeAcompana desde=\{mes\} hasta=\{mes\} \/>/.test(lee('src/ui/atleta/TuMes.jsx')) && /<LoQueMasTeAcompana desde=\{`\$\{r\.anio\}-01`\}/.test(lee('src/ui/atleta/TuAnioHistoria.jsx')), 'lo que más te acompaña, en «Tu mes» y «Tu año»');
 check(/musica_abierta = \(await api\.musicaMasAbierta\('2000-01', '2100-12', .*2000\)/.test(lee('src/datos/api.js')), 'su descarga de datos lleva todo lo que abrió');
 check(/paresMusica\.push\(\[s\.id, copiaSesion\.id\]\)/.test(lee('src/datos/api.js')) && /await api\.copiarMusica\(\[\], origenId, nuevo\.id\)/.test(lee('src/datos/api.js')), 'la música de las sesiones y del bloque viaja al copiar una semana o un bloque');
 
