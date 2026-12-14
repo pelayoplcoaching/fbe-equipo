@@ -249,8 +249,14 @@ export function oirEnlaces() {
   oyendoEnlaces = true;
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
     // (IA del iPhone, tercera tanda) Siri: «pregunta a FBE Equipo» (buscar?q=…) y «¿qué ceno hoy?» (que-ceno)
-    if (/^fbeequipo:\/\/ir\/buscar\?/i.test(String(d?.url || ''))) {
-      import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q) b.pedirBusquedaApp(q); }).catch(() => {});
+    if (/^fbeequipo:\/\/ir\/buscar(\?|\/?$)/i.test(String(d?.url || ''))) {
+      import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q != null) b.pedirBusquedaApp(q); }).catch(() => {});
+      return;
+    }
+    // (tanda de diciembre) el acceso rápido «Apuntar mi peso»: a Hoy, con su campo abierto (como el atajo de la barra)
+    if (/^fbeequipo:\/\/ir\/peso\/?$/i.test(String(d?.url || ''))) {
+      if (location.hash !== '#hoy') location.hash = '#hoy';
+      import('./atleta/barra-gestos.jsx').then((m) => m.tocarEnHoy('peso', {})).catch(() => {});
       return;
     }
     if (/^fbeequipo:\/\/ir\/que-ceno\/?$/i.test(String(d?.url || ''))) {

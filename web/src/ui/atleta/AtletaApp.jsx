@@ -225,6 +225,11 @@ export function AtletaApp() {
   dondeAhora.current = { tab, sesion: !!sesionId };
   // (pulido 3.8) al abrir la app salen de la copia del móvil; lo de la base llega enseguida («fbe-copia») y se pone en su sitio
   const consentimientos = useCarga(() => api.consentimientos(), [], { copia: CLAVES_COPIA.consentimientos() });
+  // (tanda de diciembre) los accesos rápidos del icono, con «Apuntar mi peso» si lo apunta (consentimiento de salud)
+  const pesoEnApp = (consentimientos.datos || []).some((c) => !c.revocado_en && c.tipo === 'datos_salud') && !leerAjustes().ocultar?.peso;
+  useEffect(() => {
+    if (esApp() && !propio && consentimientos.datos) import('../app-extra.js').then((m) => m.ponerAccesos('atleta', { pestanas: TABS.map(([t]) => t), conPeso: pesoEnApp })).catch(() => {});
+  }, [claveTabs, pesoEnApp, propio, !!consentimientos.datos]);
   // Si la app se queda abierta de un día para otro (o se vuelve a ella por la mañana), todo se recalcula con el día nuevo
   const [dia, setDia] = useState(hoyISO);
   useCambioDeDia(setDia);
@@ -385,7 +390,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
   // (IA del iPhone, tercera tanda) «Oye Siri, pregunta a FBE Equipo»: abre «Buscar en la app» con la pregunta
   useEffect(() => {
     if (!esApp()) return undefined;
-    const al = () => import('../buscar-pedido.js').then((b) => { const q = b.tomarBusquedaApp(); if (q) { setVerMas(false); setBuscando({ q }); } }).catch(() => {});
+    const al = () => import('../buscar-pedido.js').then((b) => { const q = b.tomarBusquedaApp(); if (q != null) { setVerMas(false); setBuscando({ q }); } }).catch(() => {});
     al();
     window.addEventListener('fbe-buscar-app', al);
     return () => window.removeEventListener('fbe-buscar-app', al);

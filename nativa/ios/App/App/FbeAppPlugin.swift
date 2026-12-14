@@ -46,7 +46,9 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pantallaReceta", returnType: CAPPluginReturnPromise),
         // (IA del iPhone, tercera tanda) recetas parecidas a una foto y el texto de una captura (una rutina)
         CAPPluginMethod(name: "recetasDeFoto", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "leerTextoFoto", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "leerTextoFoto", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) los accesos rápidos del icono (mantener pulsado FBE Equipo)
+        CAPPluginMethod(name: "accesosRapidos", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -131,6 +133,23 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["lineas": [String]()]); return
         }
         ComidaNativa.lineas(de: img) { l in call.resolve(["lineas": l]) }
+    }
+
+    /// (tanda de diciembre) accesosRapidos({ items: [{ id, titulo, subtitulo?, icono, url }] }): lo que sale al mantener
+    /// pulsado el icono de la app. Solo direcciones de la propia app (fbeequipo://); como mucho cuatro; vacío, ninguno.
+    @objc func accesosRapidos(_ call: CAPPluginCall) {
+        let items: [UIApplicationShortcutItem] = (call.getArray("items") as? [[String: Any]] ?? []).prefix(4).compactMap { o in
+            guard let id = o["id"] as? String, let titulo = o["titulo"] as? String, !titulo.isEmpty,
+                  let url = o["url"] as? String, url.hasPrefix("fbeequipo://") else { return nil }
+            let icono = (o["icono"] as? String).map { UIApplicationShortcutIcon(systemImageName: $0) }
+            return UIApplicationShortcutItem(type: "fbe.\(id)", localizedTitle: String(titulo.prefix(40)),
+                                             localizedSubtitle: (o["subtitulo"] as? String).map { String($0.prefix(60)) },
+                                             icon: icono, userInfo: ["url": url as NSString])
+        }
+        DispatchQueue.main.async {
+            UIApplication.shared.shortcutItems = items
+            call.resolve(["puestos": items.count])
+        }
     }
 
     // MARK: la comida (Comida.swift)

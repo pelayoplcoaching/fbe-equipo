@@ -4,9 +4,11 @@
 const CLAVE = 'fbe-buscar-pedido';
 export const EVENTO_BUSCAR = 'fbe-buscar-app';
 
-// De la dirección, la pregunta (o null)
+// De la dirección, la pregunta ('' sin pregunta: el acceso rápido «Buscar en la app»), o null
 export function preguntaDeEnlace(url) {
-  const m = /^fbeequipo:\/\/ir\/buscar\?q=([^#]{1,400})$/i.exec(String(url || '').trim());
+  const u = String(url || '').trim();
+  if (/^fbeequipo:\/\/ir\/buscar\/?$/i.test(u)) return '';
+  const m = /^fbeequipo:\/\/ir\/buscar\?q=([^#]{1,400})$/i.exec(u);
   if (!m) return null;
   let q = '';
   try { q = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch { return null; }
@@ -23,6 +25,6 @@ export function tomarBusquedaApp() {
   try {
     const x = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
     sessionStorage.removeItem(CLAVE);
-    return x && typeof x.q === 'string' && Date.now() - Number(x.t) < 20000 ? x.q : null;
+    return x && typeof x.q === 'string' && (x.q === '' || x.q.length >= 2) && Date.now() - Number(x.t) < 20000 ? x.q : null;
   } catch { return null; }
 }

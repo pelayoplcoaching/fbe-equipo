@@ -62,6 +62,8 @@ export function CoachApp() {
     if (!esApp()) return;
     import('./radar-widget.js').then((m) => m.filasHoyRadar({ api, backend, perfil }))
       .then((f) => (f ? import('../widgets-app.js').then((w) => w.ponerPieza('escribir', f)) : null)).catch(() => {});
+    // (tanda de diciembre) los accesos rápidos del icono, los del coach
+    import('../app-extra.js').then((m) => m.ponerAccesos('coach')).catch(() => {});
   }, []);
   // v0.112: la app del coach, siempre en kilos (las libras son un ajuste del atleta en su móvil)
   useState(() => fijarUnidadPeso('kg'));

@@ -111,6 +111,36 @@ export const recetasEn = () => (leer(K_RECETAS_EN) === 'comidas' ? 'comidas' : '
 export async function borrarBuscador() {
   quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_VISUAL); quitar(K_RECETAS_EN);
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
+  accesosPuestos = '';
+  try { await pluginNativo('FbeApp')?.accesosRapidos?.({ items: [] }); } catch { /* */ }
+}
+
+// (tanda de diciembre) Los accesos rápidos del icono (mantener pulsado FBE Equipo): los del atleta, según sus pestañas
+// (y «Apuntar mi peso» si lo apunta: consentimiento de salud y sin ocultarlo); los del coach, lo suyo. Iconos del iPhone.
+export function accesosDe(rol, { pestanas = [], conPeso = false } = {}) {
+  if (rol === 'coach') {
+    return [
+      { id: 'revisar', titulo: 'Revisar', icono: 'tray.full', url: 'fbeequipo://ir/revisar' },
+      { id: 'mensajes', titulo: 'Mensajes', icono: 'bubble.left.and.bubble.right', url: 'fbeequipo://ir/mensajes' },
+      { id: 'escribir', titulo: 'A quién escribir', icono: 'person.2', url: 'fbeequipo://ir/radar' },
+    ];
+  }
+  return [
+    { id: 'sesion', titulo: 'Empezar la sesión', icono: 'figure.strengthtraining.traditional', url: 'fbeequipo://ir/empezar' },
+    pestanas.includes('checkin') && { id: 'checkin', titulo: 'Check-in', icono: 'checklist', url: 'fbeequipo://ir/checkin' },
+    conPeso && { id: 'peso', titulo: 'Apuntar mi peso', icono: 'scalemass', url: 'fbeequipo://ir/peso' },
+    { id: 'buscar', titulo: 'Buscar en la app', icono: 'magnifyingglass', url: 'fbeequipo://ir/buscar' },
+  ].filter(Boolean);
+}
+let accesosPuestos = '';
+export function ponerAccesos(rol, opciones = {}) {
+  const P = pluginNativo('FbeApp');
+  if (!P?.accesosRapidos) return;
+  const items = accesosDe(rol, opciones);
+  const k = JSON.stringify(items);
+  if (k === accesosPuestos) return;
+  accesosPuestos = k;
+  Promise.resolve(P.accesosRapidos({ items })).catch(() => { accesosPuestos = ''; });
 }
 
 // Al entrar el atleta en la app de iPhone (lo pide AtletaApp; aquí, para no pesar en el arranque): sus pantallas y los
