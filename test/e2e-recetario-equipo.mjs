@@ -136,7 +136,7 @@ export async function probarRecetarioEquipo({ navegador, check, base = 'http://l
     const nombreQc = (await filasQc.first().locator('.qc-nombre').textContent()).trim();
     await filasQc.first().click();
     await ficha(p).waitFor();
-    check((await ficha(p).textContent()).includes(nombreQc), `tocar una abre su receta («${nombreQc}»)`);
+    check((await p.locator('[role=dialog]:has(.receta-equipo)').last().textContent()).includes(nombreQc), `tocar una abre su receta («${nombreQc}»)`);
     await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
     // La ficha
