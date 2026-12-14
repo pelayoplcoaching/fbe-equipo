@@ -70,7 +70,8 @@ console.log('\nCon el criterio de Claude (Pelayo, 14/12/2026): el ciclo en Hoy y
   check(ESCALAS.animo?.length === 5 && ESCALAS.animo[0] === 'Ánimo muy bajo' && ESCALAS.animo[4] === 'Muy buen ánimo', 'la escala del ánimo, de 1 a 5');
   const ck = leer('web/src/ui/atleta/Checkin.jsx');
   check(ck.includes("id: 'animo', titulo: '¿Qué tal de ánimo?'") && ck.includes('m.animoASalud(atleta.id, lunes, f.animo)'), 'el check-in pregunta el ánimo y, si lo activa, lo manda a Salud');
-  check(leer('web/src/ui/coach/Revisar.jsx').includes('ESCALAS.animo[c.animo - 1]') && leer('web/src/ui/coach/Ficha.jsx').includes('conAnimo &&'), 'el coach lo ve al revisar y en su tabla (solo si hay)');
+  check(leer('web/src/ui/coach/Revisar.jsx').includes('ESCALAS.animo[c.animo - 1]') && leer('web/src/ui/coach/Ficha.jsx').includes('conAnimo &&') && leer('web/src/logica/comparar.js').includes("fila('animo', 'Ánimo'"),
+    'el coach lo ve al revisar, en su tabla (solo si hay) y al comparar dos semanas');
   const api = leer('web/src/datos/api.js');
   check(/'motivacion', 'animo', 'fc_reposo'/.test(api) && api.includes('if (fila.animo == null) delete fila.animo;') && api.includes("const { animo: _sin, ...resto } = fila;"), 'sin la 131, el check-in se guarda igual (sin el ánimo)');
   const sp = leer('nativa/ios/App/App/FbeSaludPlugin.swift');

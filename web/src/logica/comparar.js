@@ -39,6 +39,8 @@ export function compararCheckins(a, b, d = {}) {
   fila('energia', 'Energía (1–5)', ca.energia ?? null, cb.energia ?? null, { dec: 0 });
   fila('recuperacion', 'Recuperación (1–5)', ca.recuperacion ?? null, cb.recuperacion ?? null, { dec: 0 });
   fila('motivacion', 'Motivación', ca.motivacion ? ESCALAS.motivacion[ca.motivacion - 1] : null, cb.motivacion ? ESCALAS.motivacion[cb.motivacion - 1] : null, { delta: false });
+  // (nativas, 14/12/2026) el ánimo (pregunta nueva: solo sale si alguno de los dos lo tiene)
+  fila('animo', 'Ánimo', ca.animo ? ESCALAS.animo[ca.animo - 1] : null, cb.animo ? ESCALAS.animo[cb.animo - 1] : null, { delta: false });
   const ma = media(ca), mb = media(cb);
   fila('adherencia', 'Adherencia a la alimentación', ma ? ESCALAS.adherencia[Math.round(ma) - 1] : null, mb ? ESCALAS.adherencia[Math.round(mb) - 1] : null, { delta: false });
   fila('pasos', 'Pasos (media)', ca.pasos_media ?? null, cb.pasos_media ?? null, { dec: 0 });
