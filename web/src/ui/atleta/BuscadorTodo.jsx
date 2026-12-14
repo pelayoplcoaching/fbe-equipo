@@ -9,6 +9,10 @@ import { listaGuias } from '../../datos/guias.js';
 import { fmtConDia } from '../../logica/fechas.js';
 import { buscarTodo, ejerciciosDeHistorial } from '../../logica/buscar-todo.js';
 import { pedirBusqueda } from '../busqueda-pedida.js';
+// (IA del iPhone, segunda tanda, 14/12/2026) «Pregunta a tu historial»: «¿cuánto hice en peso muerto en octubre?»
+import { leerPregunta, pareceDePregunta, responderHistorial, instruccionesHistorial, leerRespuestaHistorial } from '../../logica/ia-historial.js';
+import { hoyISO } from '../../logica/fechas.js';
+import { pluginNativo } from '../nativo.js';
 
 // secciones: [[id, texto, icono]] (todas sus pestañas); irA(id); abrirSesion(id); alCerrar(); leerRecetas(): las del
 // recetario (la pide AtletaApp, que ya tiene ese módulo: importarlo aquí lo sacaría a un archivo más del arranque)
@@ -16,6 +20,11 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   const { api, atleta, backend } = useApp();
   const [q, setQ] = useState('');
   const [ejercicio, setEjercicio] = useState(null);
+  // Pregunta a tu historial: lo que entendió el modelo (para ese texto), el ejercicio elegido a mano y si hay modelo
+  const [deIA, setDeIA] = useState(null);
+  const [otro, setOtro] = useState(null);
+  const [modelo, setModelo] = useState(null);
+  const [pensando, setPensando] = useState(false);
   const entrada = useRef(null);
   const hay = (id) => secciones.some(([t]) => t === id);
   // Lo que se busca se pide una vez, al abrirlo (lo que ya estaba pedido en otra pantalla sale de lo recordado)
@@ -24,8 +33,33 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
     api.historial(atleta.id).catch(() => []),
     hay('recetas') && leerRecetas ? leerRecetas().then((r) => r?.recetas || []).catch(() => []) : Promise.resolve([]),
     hay('aprende') ? listaGuias({ backend }).then((gs) => gs.filter((g) => g.publicada)).catch(() => []) : Promise.resolve([]),
-  ]).then(([sesiones, series, recetas, guias]) => ({ sesiones, ejercicios: ejerciciosDeHistorial(series), recetas, guias })), [atleta.id]);
+  ]).then(([sesiones, series, recetas, guias]) => ({ sesiones, series, ejercicios: ejerciciosDeHistorial(series), recetas, guias })), [atleta.id]);
   useEffect(() => { entrada.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (!pluginNativo('FbeApp')?.iaResponder) return undefined;
+    let vivo = true;
+    import('../../datos/ia-iphone.js').then((m) => m.estadoIA()).then((e) => { if (vivo) setModelo(e.modelo); }).catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+  const hoy = hoyISO();
+  const texto = q.trim();
+  const local = useMemo(() => (d.datos ? leerPregunta(texto, { ejercicios: d.datos.ejercicios, hoy }) : null), [texto, d.datos, hoy]);
+  let consulta = local || (deIA && deIA.q === texto ? deIA.consulta : null);
+  if (consulta && otro && otro.q === texto) consulta = { ...consulta, ejercicio: otro.ejercicio, otros: [consulta.ejercicio, ...consulta.otros].filter((e) => e && e.id !== otro.ejercicio.id).slice(0, 3) };
+  const respuesta = useMemo(() => (consulta && d.datos ? responderHistorial(consulta, { series: d.datos.series, sesiones: d.datos.sesiones, hoy }) : null), [consulta?.ejercicio?.id, consulta?.periodo?.desde, consulta?.periodo?.hasta, consulta?.que, !!consulta, d.datos]);
+  const puedePreguntar = !consulta && modelo === 'si' && !!d.datos && pareceDePregunta(texto);
+  const preguntar = async () => {
+    if (!puedePreguntar || pensando) return;
+    const pedido = texto;
+    setPensando(true);
+    try {
+      const m = await import('../../datos/ia-iphone.js');
+      const r = await m.responder(instruccionesHistorial(d.datos.ejercicios, hoy), pedido, { tope: 80 });
+      const c = r ? leerRespuestaHistorial(r, { ejercicios: d.datos.ejercicios, hoy }) : null;
+      setDeIA({ q: pedido, consulta: c, fallo: !c });
+    } catch { setDeIA({ q: pedido, consulta: null, fallo: true }); }
+    setPensando(false);
+  };
   const grupos = useMemo(() => buscarTodo(q, { secciones, ...(d.datos || {}) }, { fecha: fmtConDia }), [q, d.datos, secciones]);
   const abrir = (it) => {
     if (it.tipo === 'ejercicio') { setEjercicio(it.dato); return; }
@@ -52,11 +86,36 @@ export function BuscadorTodo({ secciones, irA, abrirSesion, alCerrar, leerReceta
   return (
     <Hoja titulo="Buscar en la app" alCerrar={alCerrar} clase="hoja-completa bus-hoja">
       <div class="pila bus-raiz">
-        <div class="buscador"><Icono n="buscar" /><input ref={entrada} class="entrada" type="search" enterkeyhint="search" maxLength={60} value={q} onInput={(e) => setQ(e.currentTarget.value)}
-          placeholder="Una sesión, un ejercicio, una receta, un ajuste…" aria-label="Buscar en toda la app" /></div>
-        <p class="sr" role="status">{escrito ? (grupos.length ? `${grupos.reduce((t, g) => t + g.total, 0)} resultados` : 'Sin resultados') : ''}</p>
+        <form class="buscador" role="search" onSubmit={(e) => { e.preventDefault(); preguntar(); }}><Icono n="buscar" /><input ref={entrada} class="entrada" type="search" enterkeyhint="search" maxLength={80} value={q} onInput={(e) => setQ(e.currentTarget.value)}
+          placeholder="Una sesión, un ejercicio, una receta, un ajuste…" aria-label="Buscar en toda la app" /></form>
+        <p class="sr" role="status">{respuesta ? respuesta.titulo : escrito ? (grupos.length ? `${grupos.reduce((t, g) => t + g.total, 0)} resultados` : 'Sin resultados') : ''}</p>
         {!escrito && <p class="peq secundario">Escribe al menos dos letras. Busca en tus sesiones, tus ejercicios{hay('recetas') ? ', las recetas' : ''}{hay('aprende') ? ', las guías' : ''}, las secciones y los ajustes.</p>}
-        {escrito && !grupos.length && <p class="peq secundario">{d.cargando && !d.datos ? 'Buscando…' : `Nada con «${q.trim()}».`}</p>}
+        {!escrito && <p class="peq secundario">También puedes preguntar por tu historial: «¿cuánto hice en sentadilla en octubre?» o «¿cuántas veces entrené este mes?».</p>}
+        {respuesta && (
+          <section class="pila-s bus-historial" aria-label="Tu historial">
+            <h3 class="mes-etq bus-grupo">Tu historial</h3>
+            <div class="panel pila-xs bus-resp" data-vacio={respuesta.vacio ? '' : undefined}>
+              <p class="bus-resp-tit">{respuesta.titulo}</p>
+              <ul class="pila-xs">{respuesta.lineas.map((l, i) => <li key={i} class="peq">{l}</li>)}</ul>
+              {respuesta.ejercicio && <button type="button" class="btn btn-peq bus-ficha" onClick={() => setEjercicio(respuesta.ejercicio)}><Icono n="progreso" /> Ver la ficha</button>}
+              {consulta.otros?.length > 0 && (
+                <div class="bus-otros"><span class="mini terciario">¿Era otro?</span>
+                  {consulta.otros.map((o) => <button key={o.id} type="button" class="chip" onClick={() => setOtro({ q: texto, ejercicio: o })}>{o.nombre}</button>)}
+                </div>
+              )}
+              {consulta.deModelo && <p class="mini terciario">Tu iPhone ha entendido la pregunta; las cifras salen de tu historial.</p>}
+            </div>
+          </section>
+        )}
+        {puedePreguntar && (!deIA || deIA.q !== texto) && (
+          <button type="button" class="btn btn-peq bus-preguntar" onClick={preguntar} disabled={pensando} aria-busy={pensando ? 'true' : undefined}>
+            <Icono n="estrella" /> {pensando ? 'Leyendo tu pregunta…' : 'Entender la pregunta con tu iPhone'}
+          </button>
+        )}
+        {!consulta && escrito && !grupos.length && pareceDePregunta(texto) && (modelo !== 'si' || (deIA && deIA.q === texto && deIA.fallo)) && (
+          <p class="peq secundario">Para preguntar por tu historial, nombra el ejercicio como sale en tus sesiones: «¿cuál es mi récord en press banca?».</p>
+        )}
+        {escrito && !grupos.length && !respuesta && <p class="peq secundario">{d.cargando && !d.datos ? 'Buscando…' : `Nada con «${q.trim()}».`}</p>}
         {grupos.map((g) => (
           <section key={g.grupo} class="pila-s" aria-label={g.grupo}>
             <h3 class="mes-etq bus-grupo">{g.grupo}{g.total > g.items.length && <span class="mini terciario num"> · {g.items.length} de {g.total}</span>}</h3>

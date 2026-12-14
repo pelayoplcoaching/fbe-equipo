@@ -95,7 +95,21 @@ export async function probarTacto4({ navegador, check, base = 'http://localhost:
     await revisar('el buscador único');
     await escribir('zzzz');
     check(await grupos() === '' && /Nada con «zzzz»/.test(await p.locator('.bus-raiz').innerText()), 'lo que no existe lo dice («Nada con «zzzz»»)');
+    // (IA del iPhone, segunda tanda, 14/12/2026) Pregunta a tu historial: la respuesta sale de sus series y lleva a la ficha
+    await escribir('¿Cuándo hice sentadilla por última vez?');
+    const resp = p.locator('.bus-historial');
+    const tResp = await hasta(() => resp.count().then((n) => n === 1), 6000) ? (await resp.innerText()).replace(/\s+/g, ' ') : '';
+    check(/Sentadilla/.test(tResp) && /La última vez: el \d+ \w+ \((hoy|ayer|hace \d+ (días|semanas))\)/.test(tResp) && !/Nada con/.test(await p.locator('.bus-raiz').innerText()),
+      `«¿Cuándo hice sentadilla por última vez?» se contesta con su historial: ${tResp.slice(0, 160)}`);
+    await resp.locator('.bus-ficha').click();
+    check(await hasta(async () => await p.locator('[aria-modal="true"]').count() === 2, 5000) && /Sentadilla/.test(await p.locator('[aria-modal="true"]').last().locator('h2').first().textContent()), '«Ver la ficha» abre la del ejercicio sin salir del buscador');
+    await p.keyboard.press('Escape');
+    await hasta(async () => await p.locator('[aria-modal="true"]').count() === 1, 4000);
+    await escribir('¿Cuántas veces entrené este mes?');
+    const tMes = await hasta(() => resp.count().then((n) => n === 1), 6000) ? (await resp.innerText()).replace(/\s+/g, ' ') : '';
+    check(/Tus entrenos este mes/.test(tMes) && /(Entrenaste \d+ días?|No tienes entrenos apuntados este mes)/.test(tMes), `«¿Cuántas veces entrené este mes?»: ${tMes.slice(0, 120)}`);
     await escribir('sentadilla');
+    check(await p.locator('.bus-historial').count() === 0, 'una palabra suelta («sentadilla») sigue siendo una búsqueda, no una pregunta');
     await p.locator('.bus-fila[data-tipo="ejercicio"]').first().click();
     check(await hasta(async () => await p.locator('[aria-modal="true"]').count() === 2, 5000) && /Sentadilla/.test(await p.locator('[aria-modal="true"]').last().locator('h2').first().textContent()), 'un ejercicio abre su ficha (gráficas, récords e historial) sin salir del buscador');
     await p.keyboard.press('Escape');

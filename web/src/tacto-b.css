@@ -162,6 +162,13 @@
 .bus-ico:not(#n):not(#n) svg { width: var(--ico-20); height: var(--ico-20); }
 .bus-texto:not(#n):not(#n) { flex: 1; min-width: 0; }
 .bus-titulo:not(#n):not(#n) { font-weight: 600; overflow-wrap: anywhere; }
+/* (IA del iPhone, segunda tanda) Pregunta a tu historial: la respuesta, arriba de los resultados */
+.bus-resp:not(#n):not(#n) { padding: var(--esp-14); border-inline-start: var(--filo-fuerte) solid var(--morado); }
+.bus-resp:not(#n):not(#n)[data-vacio] { border-inline-start-color: var(--tinta-3); }
+.bus-resp-tit:not(#n):not(#n) { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.bus-resp:not(#n):not(#n) ul { margin: 0; padding-inline-start: var(--esp-18); font-variant-numeric: tabular-nums; }
+.bus-otros:not(#n):not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); }
+.bus-preguntar:not(#n):not(#n), .bus-ficha:not(#n):not(#n) { justify-self: start; }
 
 /* --- 242. Indice lateral de las listas largas: una tira fina en el borde derecho --- */
 .ind-raiz:not(#n):not(#n) { position: fixed; z-index: calc(var(--capa-pegado) + 1); right: max(2px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: grid; padding: var(--esp-6) var(--esp-4); border-radius: var(--r-14); background: color-mix(in srgb, var(--hoja) 82%, transparent); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
