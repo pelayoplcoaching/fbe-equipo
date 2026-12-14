@@ -52,7 +52,12 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         // (tanda de diciembre) escuchar guías, apuntes y protocolos con la voz del iPhone (Lectura.swift)
         CAPPluginMethod(name: "leerEnVoz", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lecturaMando", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "lecturaEstado", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "lecturaEstado", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) los vídeos que se suben solos, en segundo plano (Subidas.swift)
+        CAPPluginMethod(name: "subidaTrozo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subirFondo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subidaCancelar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subidaEstado", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -169,6 +174,28 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func lecturaEstado(_ call: CAPPluginCall) {
         DispatchQueue.main.async { let l = LecturaFBE.shared; call.resolve(["leyendo": l.leyendo, "pausa": l.enPausa, "parte": l.actual]) }
+    }
+
+    /// (tanda de diciembre) subidaTrozo({ id, b64, primero }): el archivo, a trozos (en base64) desde la web
+    @objc func subidaTrozo(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty, let b = call.getString("b64"), let datos = Data(base64Encoded: b) else { call.reject("Trozo no válido"); return }
+        do { try SubidasFondo.shared.anadirTrozo(id: id, datos: datos, primero: call.getBool("primero") ?? false); call.resolve() }
+        catch { call.reject(error.localizedDescription) }
+    }
+    /// subirFondo({ id, url, tipo, ext, apikey, comprimir }): la subida firmada de Supabase, en segundo plano. Avisa con «subida»
+    @objc func subirFondo(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), let u = call.getString("url"), let url = URL(string: u), url.scheme == "https" else { call.reject("Dirección no válida"); return }
+        SubidasFondo.shared.subir(id: id, url: url, tipo: call.getString("tipo") ?? "application/octet-stream", ext: call.getString("ext") ?? "mov",
+                                  apikey: call.getString("apikey") ?? "", comprimir: call.getBool("comprimir") ?? false) { ok, motivo in
+            if ok { call.resolve(["empezada": true]) } else { call.reject(motivo ?? "No se ha podido empezar la subida") }
+        }
+    }
+    @objc func subidaCancelar(_ call: CAPPluginCall) {
+        if let id = call.getString("id") { SubidasFondo.shared.cancelar(id: id) }
+        call.resolve()
+    }
+    @objc func subidaEstado(_ call: CAPPluginCall) {
+        call.resolve(SubidasFondo.shared.estado(id: call.getString("id") ?? "") ?? ["estado": "nada"])
     }
 
     @objc func accesosRapidos(_ call: CAPPluginCall) {
@@ -359,6 +386,9 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         VozFBE.shared.alParcial = { [weak self] t in self?.notifyListeners("vozParcial", data: ["texto": t]) }
         // (tanda de diciembre) cómo va la lectura en voz alta (también cuando se manda desde la pantalla de bloqueo)
         LecturaFBE.shared.alEstado = { [weak self] e, i, n in self?.notifyListeners("lectura", data: ["estado": e, "parte": i, "total": n]) }
+        // (tanda de diciembre) cómo van las subidas en segundo plano (la de un vídeo que acaba con la app dormida llega al volver)
+        SubidasFondo.shared.alCambiar = { [weak self] e in self?.notifyListeners("subida", data: e, retainUntilConsumed: (e["estado"] as? String) != "subiendo") }
+        SubidasFondo.shared.activar()
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes

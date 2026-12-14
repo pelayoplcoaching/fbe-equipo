@@ -45,6 +45,7 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
 import { createClient } from '@supabase/supabase-js';
 import { Upload } from 'tus-js-client';
 import { tareaEnFondo } from '../ui/fondo.js';
+import { pluginNativo } from '../ui/nativo.js';
 
 const MENSAJES = {
   '42501': 'No tienes permiso para hacer eso.',
@@ -617,6 +618,13 @@ export function crearBackendSupabase({ url, anonKey }) {
           return t;
         };
         await pedirToken();
+        // (tanda de diciembre) en la app de iPhone, un vídeo nuevo se sube solo, en segundo plano (subirEnFondo); si no se
+        // puede, por trozos, como siempre (también al seguir una subida por trozos empezada antes)
+        if (!urlSubida && /^video\//.test(tipo || '') && pluginNativo('FbeApp')?.subirFondo) {
+          const r = await import('./subir-fondo.js').then((m) => m.subirEnFondo({ sb, bucket, ruta, archivo, tipo, anonKey, alProgreso, senal }))
+            .catch((e) => { if (e?.cancelado || e?.sinConexion) throw e; return 'otra'; });
+          if (r === 'hecha') return;
+        }
         await subirPorTrozos({ endpoint: `${url.replace(/\/$/, '')}/storage/v1/upload/resumable`, token: pedirToken, anonKey, ruta, archivo, tipo, alProgreso, senal, bucket, urlSubida, alUrlSubida });
       },
       // descargar (v0.55): el nombre con que se guarda («Guardar», que la persona pide)

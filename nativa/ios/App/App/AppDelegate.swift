@@ -47,6 +47,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // (FBE) Los avisos del servidor (APNs): el token que da Apple, o el fallo, pasan al plugin de avisos de Capacitor
     // (datos/avisos-app.js lo recibe y lo guarda en la base con registrar_iphone_push)
+    /// (tanda de diciembre) Una subida en segundo plano que acaba con la app dormida (o cerrada por iOS): iOS la despierta un
+    /// momento para cerrar sus eventos (Subidas.swift)
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        guard identifier == SubidasFondo.identificador else { completionHandler(); return }
+        SubidasFondo.shared.alAcabarEventos = completionHandler
+        SubidasFondo.shared.activar()
+    }
+
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
     }

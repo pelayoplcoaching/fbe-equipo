@@ -1,0 +1,146 @@
+// (Tanda de diciembre, 14/12/2026) Los vídeos que se suben solos: la web le pasa el archivo a la app (a trozos), la app lo
+// comprime si es muy grande (a 1080p, en el mismo formato) y lo sube con una sesión en segundo plano de iOS
+// (URLSessionConfiguration.background): sigue aunque se bloquee el móvil o se salga de la app. Si la app se cierra del todo
+// (deslizándola hacia arriba), iOS corta la subida: la web la reintenta al volver, como siempre.
+// La dirección es una «subida firmada» de Supabase Storage, de un solo uso y para esa ruta (la pide la web con la sesión de
+// la persona, después de registrar el archivo): aquí no se guarda ningún token de sesión.
+import Foundation
+import AVFoundation
+import UIKit
+
+final class SubidasFondo: NSObject, URLSessionTaskDelegate, URLSessionDataDelegate {
+    static let shared = SubidasFondo()
+    static let identificador = "com.fuerzabasadaenevidencia.equipo.subidas"
+    /// (estado, id, bytes enviados, total) → FbeAppPlugin lo pasa a la web
+    var alCambiar: (([String: Any]) -> Void)?
+    /// Lo que iOS da al despertar la app para acabar los eventos de la sesión (AppDelegate)
+    var alAcabarEventos: (() -> Void)?
+
+    private let claveEstado = "fbe.subidas.estado"
+    private lazy var sesion: URLSession = {
+        let c = URLSessionConfiguration.background(withIdentifier: Self.identificador)
+        c.isDiscretionary = false
+        c.sessionSendsLaunchEvents = true
+        return URLSession(configuration: c, delegate: self, delegateQueue: nil)
+    }()
+
+    private var carpeta: URL {
+        let d = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("fbe-subidas", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    private func limpio(_ id: String) -> String { String(id.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == "-" }.prefix(60).map(Character.init)) }
+    private func archivo(_ id: String, _ ext: String = "dat") -> URL { carpeta.appendingPathComponent("\(limpio(id)).\(ext)") }
+
+    /// Despierta la sesión (al abrir la app: así recoge lo que acabó mientras no estaba)
+    func activar() { _ = sesion }
+
+    // MARK: el archivo, a trozos desde la web
+    func anadirTrozo(id: String, datos: Data, primero: Bool) throws {
+        let url = archivo(id)
+        if primero { try? FileManager.default.removeItem(at: url); FileManager.default.createFile(atPath: url.path, contents: nil) }
+        let h = try FileHandle(forWritingTo: url)
+        defer { try? h.close() }
+        try h.seekToEnd()
+        try h.write(contentsOf: datos)
+    }
+
+    // MARK: subir
+    /// url: la subida firmada; tipo: el del archivo; ext: la de su ruta (mov, mp4…); comprimir: si es un vídeo
+    func subir(id: String, url: URL, tipo: String, ext: String, apikey: String, comprimir: Bool, alEmpezar: @escaping (Bool, String?) -> Void) {
+        let origen = archivo(id)
+        guard FileManager.default.fileExists(atPath: origen.path) else { alEmpezar(false, "Sin archivo"); return }
+        let lanzar: (URL) -> Void = { [weak self] fichero in
+            guard let self else { return }
+            var r = URLRequest(url: url)
+            r.httpMethod = "PUT"
+            r.setValue(tipo, forHTTPHeaderField: "Content-Type")
+            r.setValue("false", forHTTPHeaderField: "x-upsert")
+            r.setValue("max-age=3600", forHTTPHeaderField: "Cache-Control")
+            if !apikey.isEmpty { r.setValue(apikey, forHTTPHeaderField: "apikey"); r.setValue("Bearer \(apikey)", forHTTPHeaderField: "Authorization") }
+            let t = self.sesion.uploadTask(with: r, fromFile: fichero)
+            t.taskDescription = id
+            self.guardarEstado(id, ["estado": "subiendo", "fichero": fichero.lastPathComponent])
+            t.resume()
+            alEmpezar(true, nil)
+        }
+        guard comprimir else { lanzar(origen); return }
+        // (comprimir lleva unos segundos: si se sale de la app justo entonces, iOS le deja acabar)
+        var tarea = UIBackgroundTaskIdentifier.invalid
+        DispatchQueue.main.async { tarea = UIApplication.shared.beginBackgroundTask(withName: "fbe-comprimir") { UIApplication.shared.endBackgroundTask(tarea); tarea = .invalid } }
+        comprimirVideo(origen, ext: ext, id: id) { comprimido in
+            lanzar(comprimido ?? origen)
+            DispatchQueue.main.async { if tarea != .invalid { UIApplication.shared.endBackgroundTask(tarea); tarea = .invalid } }
+        }
+    }
+
+    func cancelar(id: String) {
+        sesion.getAllTasks { tareas in
+            for t in tareas where t.taskDescription == id { t.cancel() }
+        }
+    }
+
+    func estado(id: String) -> [String: Any]? { (UserDefaults.standard.dictionary(forKey: claveEstado) ?? [:])[limpio(id)] as? [String: Any] }
+
+    // Comprime solo si merece la pena: más de 1080p o más de 12 Mb/s; en el mismo formato (mov o mp4), en H.264, que se ve
+    // en cualquier navegador. Si falla, se sube el original.
+    private func comprimirVideo(_ origen: URL, ext: String, id: String, listo: @escaping (URL?) -> Void) {
+        let asset = AVURLAsset(url: origen)
+        Task {
+            guard let pista = try? await asset.loadTracks(withMediaType: .video).first,
+                  let tam = try? await pista.load(.naturalSize), let tasa = try? await pista.load(.estimatedDataRate) else { listo(nil); return }
+            let lado = max(abs(tam.width), abs(tam.height))
+            guard lado > 1920 || tasa > 12_000_000 else { listo(nil); return }
+            let tipo: AVFileType = ext.lowercased() == "mp4" ? .mp4 : .mov
+            guard let s = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset1920x1080) else { listo(nil); return }
+            let destino = archivo(id, "c.\(ext.lowercased() == "mp4" ? "mp4" : "mov")")
+            try? FileManager.default.removeItem(at: destino)
+            s.outputURL = destino
+            s.outputFileType = tipo
+            s.shouldOptimizeForNetworkUse = true
+            s.exportAsynchronously {
+                if s.status == .completed, let a = try? FileManager.default.attributesOfItem(atPath: destino.path)[.size] as? Int,
+                   let b = try? FileManager.default.attributesOfItem(atPath: origen.path)[.size] as? Int, a > 0, a < b {
+                    listo(destino)
+                } else {
+                    try? FileManager.default.removeItem(at: destino)
+                    listo(nil)
+                }
+            }
+        }
+    }
+
+    // MARK: URLSessionTaskDelegate
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        guard let id = task.taskDescription else { return }
+        DispatchQueue.main.async { self.alCambiar?(["id": id, "estado": "subiendo", "enviado": totalBytesSent, "total": totalBytesExpectedToSend]) }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        guard let id = task.taskDescription else { return }
+        let codigo = (task.response as? HTTPURLResponse)?.statusCode ?? 0
+        // 409: ya estaba (llegó el archivo y no la respuesta): vale
+        let ok = error == nil && ((200..<300).contains(codigo) || codigo == 409)
+        let cancelada = (error as? URLError)?.code == .cancelled
+        let sinRed = (error as? URLError).map { [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost].contains($0.code) } ?? false
+        let e: [String: Any] = ["id": id, "estado": ok ? "hecha" : cancelada ? "cancelada" : "fallo", "codigo": codigo, "sinConexion": sinRed]
+        guardarEstado(id, e)
+        // el archivo ya no hace falta (ni el comprimido)
+        for x in ["dat", "c.mov", "c.mp4"] { try? FileManager.default.removeItem(at: archivo(id, x)) }
+        DispatchQueue.main.async { self.alCambiar?(e) }
+    }
+
+    func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
+        DispatchQueue.main.async { self.alAcabarEventos?(); self.alAcabarEventos = nil }
+    }
+
+    // Lo de cada subida, para preguntarlo al volver (las de más de un día se olvidan)
+    private func guardarEstado(_ id: String, _ e: [String: Any]) {
+        var todo = UserDefaults.standard.dictionary(forKey: claveEstado) ?? [:]
+        var x = e; x["t"] = Date().timeIntervalSince1970
+        todo[limpio(id)] = x
+        let corte = Date().addingTimeInterval(-86400).timeIntervalSince1970
+        todo = todo.filter { (($0.value as? [String: Any])?["t"] as? Double ?? 0) > corte }
+        UserDefaults.standard.set(todo, forKey: claveEstado)
+    }
+}

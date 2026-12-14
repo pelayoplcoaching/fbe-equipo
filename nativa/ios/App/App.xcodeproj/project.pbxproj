@@ -42,6 +42,7 @@
 		FBE5A1D3C0FFEE0113122026 /* IA.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D3C0FFEE0013122026 /* IA.swift */; };
 		FBE5A1D3C0FFEE0114122026 /* Recetas.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D3C0FFEE0014122026 /* Recetas.swift */; };
 		FBE5A1D3C0FFEE0115122026 /* Lectura.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D3C0FFEE0015122026 /* Lectura.swift */; };
+		FBE5A1D3C0FFEE0116122026 /* Subidas.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D3C0FFEE0016122026 /* Subidas.swift */; };
 		FBE54838FB543D587A8A34BD /* Pulso.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5E59BC03D3A4A21706902 /* Pulso.swift */; };
 		FBE5CFC2FEAE3A21A595281E /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5DA065FDCC0BB70F20C96 /* NotificationService.swift */; };
 		FBE5E7B1FE305DE24FFF47AA /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
@@ -144,6 +145,7 @@
 		FBE5A1D3C0FFEE0013122026 /* IA.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IA.swift; sourceTree = "<group>"; };
 		FBE5A1D3C0FFEE0014122026 /* Recetas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recetas.swift; sourceTree = "<group>"; };
 		FBE5A1D3C0FFEE0015122026 /* Lectura.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lectura.swift; sourceTree = "<group>"; };
+		FBE5A1D3C0FFEE0016122026 /* Subidas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Subidas.swift; sourceTree = "<group>"; };
 		FBE5E59BC03D3A4A21706902 /* Pulso.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pulso.swift; sourceTree = "<group>"; };
 		FBE5DA065FDCC0BB70F20C96 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		FBE5D6DD9B174D8A59257C8A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -226,6 +228,7 @@
 				FBE5A1D3C0FFEE0013122026 /* IA.swift */,
 				FBE5A1D3C0FFEE0014122026 /* Recetas.swift */,
 				FBE5A1D3C0FFEE0015122026 /* Lectura.swift */,
+				FBE5A1D3C0FFEE0016122026 /* Subidas.swift */,
 				FBE5910C9E894217156526D1 /* AvisosRouter.swift */,
 				FBE529A1BC704ED1D3A5563E /* Atajos.swift */,
 				FBE51AB90218F6A11FA25FF6 /* FbeAppPlugin.swift */,
@@ -476,6 +479,7 @@
 				FBE5A1D3C0FFEE0113122026 /* IA.swift in Sources */,
 				FBE5A1D3C0FFEE0114122026 /* Recetas.swift in Sources */,
 				FBE5A1D3C0FFEE0115122026 /* Lectura.swift in Sources */,
+				FBE5A1D3C0FFEE0116122026 /* Subidas.swift in Sources */,
 				FBE5C299BEF8723C382E7E9B /* Alarma.swift in Sources */,
 				FBE56381776DC9333733A283 /* AvisosRouter.swift in Sources */,
 				FBE5BE7C131FB9605B6BB3CF /* Atajos.swift in Sources */,

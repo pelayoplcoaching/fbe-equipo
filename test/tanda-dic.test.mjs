@@ -10,6 +10,7 @@ import { resumenAnio } from '../web/src/logica/anio.js';
 import { frenteAnio, tipoDeAtleta } from '../web/src/logica/anio-mas.js';
 import { cartaAnio, CARTAS } from '../web/src/logica/historia-cartas.js';
 import { textoLimpio, textoDeBloques, partesDeGuia, partesDeProtocolo, partesDeApunte } from '../web/src/logica/escuchar.js';
+import { subirEnFondo } from '../web/src/datos/subir-fondo.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -88,6 +89,41 @@ check(/<key>UIBackgroundModes<\/key>\s*<array>\s*<string>audio<\/string>\s*<\/ar
 check(['playCommand', 'pauseCommand', 'togglePlayPauseCommand', 'nextTrackCommand', 'previousTrackCommand', 'stopCommand'].every((c) => lec.includes(`c.${c}`)) && /MPNowPlayingInfoCenter\.default\(\)\.nowPlayingInfo = \[/.test(lec) && /\$0\.language == "es-ES"/.test(lec),
   'en la pantalla de bloqueo: su título, pausa, seguir y saltar de parte; con la mejor voz en español de España');
 check(/CAPPluginMethod\(name: "leerEnVoz"/.test(plugD) && /notifyListeners\("lectura"/.test(plugD) && (pbx.match(/Lectura\.swift/g) || []).length === 6, 'el puente con la web y el archivo, en el proyecto de Xcode');
+
+console.log('\n6 · Los vídeos que se suben solos');
+{
+  const sb = (r) => ({ storage: { from: (b) => ({ createSignedUploadUrl: async (ruta) => (r ? r(b, ruta) : { data: { signedUrl: `https://x.supabase.co/storage/v1/object/upload/sign/${b}/${ruta}?token=t` } }) }) } });
+  const falso = (fin) => {
+    const P = { trozos: [], pedida: null, oir: null };
+    Object.assign(P, {
+      subidaTrozo: async ({ id, b64, primero }) => { P.trozos.push({ id, n: Buffer.from(b64, 'base64').length, primero }); },
+      addListener: async (n, f) => { if (n === 'subida') P.oir = f; return { remove: () => {} }; },
+      subirFondo: async (o) => { P.pedida = o; setTimeout(() => { P.oir?.({ id: o.id, estado: 'subiendo', enviado: 50, total: 100 }); P.oir?.({ id: 'otra', estado: 'hecha' }); P.oir?.({ id: o.id, ...fin }); }, 5); return { empezada: true }; },
+      subidaCancelar: async () => {}, subidaEstado: async () => ({ estado: 'nada' }),
+    });
+    return P;
+  };
+  const video = new Blob([new Uint8Array(3.5 * 1024 * 1024)], { type: 'video/quicktime' });
+  const prog = [];
+  const P1 = falso({ estado: 'hecha' });
+  const r1 = await subirEnFondo({ sb: sb(), bucket: 'archivos', ruta: 'a1/2026-12-14-v.mov', archivo: video, tipo: 'video/quicktime', anonKey: 'anon', alProgreso: (x) => prog.push(x), P: P1 });
+  check(r1 === 'hecha' && P1.trozos.length === 3 && P1.trozos[0].primero && !P1.trozos[1].primero && P1.trozos.reduce((t, x) => t + x.n, 0) === video.size, 'el vídeo pasa a la app entero, a trozos de 1,5 MB, y la app lo sube');
+  check(P1.pedida.url.startsWith('https://x.supabase.co/storage/v1/object/upload/sign/archivos/') && P1.pedida.ext === 'mov' && P1.pedida.comprimir === true && P1.pedida.apikey === 'anon' && !('token' in P1.pedida),
+    'con una subida firmada para su ruta (sin el token de la sesión) y comprimiéndolo si hace falta');
+  check(prog.at(-1) === 1 && prog.every((x, i) => i === 0 || x >= prog[i - 1]), 'el progreso solo sube y acaba en 1');
+  check(await subirEnFondo({ sb: sb(), bucket: 'archivos', ruta: 'r.mov', archivo: video, tipo: 'video/quicktime', anonKey: 'a', P: falso({ estado: 'fallo', codigo: 400 }) }) === 'otra', 'si Storage no la acepta, sigue por trozos, como siempre');
+  let sinRed = null;
+  try { await subirEnFondo({ sb: sb(), bucket: 'archivos', ruta: 'r.mov', archivo: video, tipo: 'video/quicktime', anonKey: 'a', P: falso({ estado: 'fallo', sinConexion: true }) }); } catch (e) { sinRed = e; }
+  check(sinRed?.sinConexion === true, 'sin cobertura falla como siempre (el envío espera en el móvil y se reintenta)');
+  check(await subirEnFondo({ sb: sb(() => ({ error: { message: 'new row violates row-level security' } })), bucket: 'archivos', ruta: 'r.mov', archivo: video, tipo: 'video/quicktime', anonKey: 'a', P: falso({ estado: 'hecha' }) }) === 'otra'
+    && await subirEnFondo({ sb: sb(() => ({ error: { message: 'The resource already exists', statusCode: '409' } })), bucket: 'archivos', ruta: 'r.mov', archivo: video, tipo: 'video/quicktime', anonKey: 'a', P: falso({ estado: 'hecha' }) }) === 'hecha'
+    && await subirEnFondo({ sb: sb(), bucket: 'archivos', ruta: 'r.mov', archivo: video, tipo: 'video/quicktime', anonKey: 'a', P: null }) === 'otra',
+    'sin subida firmada, por trozos; si ya estaba, vale; fuera de la app, por trozos');
+  const bs = leer('web/src/datos/backend-supabase.js'), sub = leer('nativa/ios/App/App/Subidas.swift'), ad = leer('nativa/ios/App/App/AppDelegate.swift');
+  check(/if \(!urlSubida && \/\^video\\\/\/\.test\(tipo \|\| ''\) && pluginNativo\('FbeApp'\)\?\.subirFondo\)/.test(bs) && /import\('\.\/subir-fondo\.js'\)/.test(bs), 'solo los vídeos, en la app, y en su propio trozo (no pesa al abrir)');
+  check(/URLSessionConfiguration\.background\(withIdentifier: Self\.identificador\)/.test(sub) && /handleEventsForBackgroundURLSession/.test(ad) && /AVAssetExportPreset1920x1080/.test(sub) && /guard lado > 1920 \|\| tasa > 12_000_000/.test(sub),
+    'en el iPhone: sesión en segundo plano y, si es más de 1080p o muy pesado, comprimido a 1080p (en H.264, que se ve en cualquier navegador)');
+}
 
 console.log('\n8 · Tu medicación, desde Salud');
 const fsal = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), hm = leer('web/src/ui/atleta/EsencialHerramientas.jsx'), infoS = leer('nativa/ios/App/App/Info.plist');
