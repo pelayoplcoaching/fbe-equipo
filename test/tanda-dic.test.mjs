@@ -64,6 +64,16 @@ check(['playCommand', 'pauseCommand', 'togglePlayPauseCommand', 'nextTrackComman
   'en la pantalla de bloqueo: su título, pausa, seguir y saltar de parte; con la mejor voz en español de España');
 check(/CAPPluginMethod\(name: "leerEnVoz"/.test(plugD) && /notifyListeners\("lectura"/.test(plugD) && (pbx.match(/Lectura\.swift/g) || []).length === 6, 'el puente con la web y el archivo, en el proyecto de Xcode');
 
+console.log('\n8 · Tu medicación, desde Salud');
+const fsal = leer('nativa/ios/App/App/FbeSaludPlugin.swift'), hm = leer('web/src/ui/atleta/EsencialHerramientas.jsx'), infoS = leer('nativa/ios/App/App/Info.plist');
+check(/CAPPluginMethod\(name: "medicacionSalud"/.test(fsal) && /guard #available\(iOS 26\.0, \*\) else \{ call\.resolve\(\["estado": "viejo"/.test(fsal) && /requestPerObjectReadAuthorization\(for: HKUserAnnotatedMedicationType\(\), predicate: nil\)/.test(fsal),
+  'con iOS 26, Salud pregunta medicamento a medicamento cuáles comparte (antes, se dice que necesita iOS 26)');
+check(/filas\.filter \{ !\$0\.isArchived \}/.test(fsal) && /\["nombre": String\(m\.medication\.displayText\.prefix\(160\)\), "apodo": /.test(fsal) && !/doseQuantity|relatedCodings/.test(fsal), 'solo el nombre y el apodo de los que sigue tomando (nada de dosis ni horarios de Salud)');
+check(/const todo = \[texto, \.\.\.\(deSalud \|\| \[\]\)\.map\(\(x\) => x\.nombre\)\]\.filter\(Boolean\)\.join\(', '\)/.test(hm) && /reconocer\(todo, base\.datos\)/.test(hm) && /\{salud\?\.medicacionSalud && \(/.test(hm),
+  'en «Tu medicación y el ejercicio», «Traer de Salud» (solo en la app de iPhone): se reconoce junto con lo que escribió');
+check(/med\.datos\?\.hay && \(texto \|\| deSalud\?\.length > 0\) && rec && \(/.test(hm) && /guardarMedicacion\(backend, lista,/.test(hm), 'y solo se guarda si confirma su lista, como siempre');
+check(/si lo pides en «Tu medicación y el ejercicio», los medicamentos que elijas, para reconocerlos con los nombres de Pauta Activa\./.test(infoS), 'el texto del permiso de Salud lo dice');
+
 console.log('\n9 · «Tu año», renovado');
 // Dos años: 2025 con 2 sesiones a la semana las 20 primeras semanas; 2026 con 3 de 3 todas las semanas
 const lunes = (y, w) => new Date(Date.UTC(y, 0, 5 + 7 * w)).toISOString().slice(0, 10);

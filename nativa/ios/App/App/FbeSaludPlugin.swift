@@ -8,6 +8,9 @@ import HealthKit
 ///   · guardarEntreno: el entreno al terminar la sesión, con su tipo, su inicio y su final (cuenta para los anillos).
 ///   · guardarAtencionPlena({ minutos, fin? }): (mejoras nativas, 11/12) los protocolos de respiración y meditación como
 ///     «minutos de atención plena» (la primera vez, Salud pide el permiso de ese dato).
+///   · medicacionSalud(): (tanda de diciembre, 14/12) los medicamentos que la persona tiene en Salud y elige compartir (iOS 26:
+///     Salud pregunta medicamento a medicamento). Solo su nombre y su apodo, de los que sigue tomando (no los archivados); la
+///     web los reconoce con los nombres de Pauta Activa y solo se guardan si confirma su lista.
 /// Desde la web: Capacitor.Plugins.FbeSalud (ui/salud-nativa.js). Se registra en ViewController.swift.
 @objc(FbeSaludPlugin)
 public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -17,7 +20,9 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pedirPermisos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "estadoEntrenos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarEntreno", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "guardarAtencionPlena", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "guardarAtencionPlena", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) la medicación que la persona tiene en Salud (iOS 26), para «Tu medicación y el ejercicio»
+        CAPPluginMethod(name: "medicacionSalud", returnType: CAPPluginReturnPromise)
     ]
 
     private let almacen = HKHealthStore()
@@ -147,6 +152,26 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
                         if let error = error { call.reject(error.localizedDescription); return }
                         call.resolve(["ok": entreno != nil])
                     }
+                }
+            }
+        }
+    }
+
+    @objc func medicacionSalud(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable() else { call.resolve(["estado": "no", "lista": []]); return }
+        guard #available(iOS 26.0, *) else { call.resolve(["estado": "viejo", "lista": []]); return }
+        almacen.requestPerObjectReadAuthorization(for: HKUserAnnotatedMedicationType(), predicate: nil) { [weak self] _, error in
+            guard let self else { return }
+            if let error { call.reject(error.localizedDescription); return }
+            Task {
+                do {
+                    let filas = try await HKUserAnnotatedMedicationQueryDescriptor().result(for: self.almacen)
+                    let lista: [[String: Any]] = filas.filter { !$0.isArchived }.prefix(60).map { m in
+                        ["nombre": String(m.medication.displayText.prefix(160)), "apodo": String((m.nickname ?? "").prefix(80))]
+                    }
+                    call.resolve(["estado": "si", "lista": lista])
+                } catch {
+                    call.reject(error.localizedDescription)
                 }
             }
         }
