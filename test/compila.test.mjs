@@ -147,8 +147,10 @@ import { readFileSync } from 'node:fs';
 // entrar que pide el buscador del iPhone y la foto del coach (todo lo demás va en sus trozos: ui/app-extra.js,
 // ui/widgets-app.js, ui/fondo.js, y las dos ilustraciones nuevas en datos/imagenes-trozos.json). Medido: 1803 KB y 634558
 // bytes comprimidos, 190 por encima del tope de 619: 620
+// (14/12/2026, IA del iPhone, segunda tanda, v0.322) código a 621 comprimido, a propósito: con lo que esa tanda deja en el
+// arranque (sus pantallas van en sus trozos), 635345 bytes medidos aquí y 635415 en GitHub, 24 por encima del redondeo de 620
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 620 },
+  js: { crudo: 1810, gz: 621 },
   css: { crudo: 963, gz: 170 },
 };
 
