@@ -25,8 +25,8 @@ export const MANUAL = [
         'Las siguientes veces, «Entrar» con tu correo y tu contraseña.',
       ] },
       { id: 'barra', titulo: 'Dónde está cada cosa', res: 'vacio-destacados', cap: true, pasos: [
-        'Abajo tienes las secciones: Hoy, Semana, Comidas, Progreso y, en «Más», el resto. Salen las de lo que llevas con tu coach.',
-        'En «Más» están el check-in, los mensajes, Aprende, el equipo y tu perfil.',
+        'Abajo tienes las secciones que más usas, empezando por Hoy. Salen las de lo que llevas con tu coach.',
+        'En «Más» está el resto: el check-in, Aprende, el equipo, tu perfil y lo que no quepa abajo.',
         'Tu perfil también se abre tocando tu foto, arriba.',
       ] },
       { id: 'buscar', titulo: 'Buscar en la app', res: 'vacio-buscar', cap: true, pasos: [
