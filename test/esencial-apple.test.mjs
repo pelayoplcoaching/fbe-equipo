@@ -207,7 +207,8 @@ console.log('\nLa web: el puente con el iPhone (esencial-compra.js, con un iPhon
   let respuestaCompra = { estado: 'hecha', jws: 'j1' };
   globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { FbeApp: {
     comprasEntorno: async () => ({ entorno: 'sandbox' }),
-    comprasProductos: async ({ ids }) => ({ productos: ids.filter((i) => !i.includes('nutricion.anual')).map((id) => ({ id, precio: id.includes('anual') ? '199,99 €' : '19,99 €', importe: id.includes('anual') ? 199.99 : 19.99, moneda: 'EUR' })) }),
+    // (lo mismo que manda Compras.swift, con su «periodo» en palabras de Apple: 'mes' / 'año')
+    comprasProductos: async ({ ids }) => ({ productos: ids.filter((i) => !i.includes('nutricion.anual')).map((id) => ({ id, nombre: 'Esencial', descripcion: 'x', precio: id.includes('anual') ? '199,99 €' : '19,99 €', importe: id.includes('anual') ? 199.99 : 19.99, moneda: 'EUR', periodo: id.includes('anual') ? 'año' : 'mes', meses: id.includes('anual') ? 12 : 1 })) }),
     comprasComprar: async (x) => { llamadas.push(['comprar', x]); return respuestaCompra; },
     comprasActivas: async () => ({ compras: [{ jws: 'activa1' }] }),
     comprasRestaurar: async () => { llamadas.push(['restaurar']); return { compras: [] }; },
@@ -218,6 +219,8 @@ console.log('\nLa web: el puente con el iPhone (esencial-compra.js, con un iPhon
   const ps = await m.planes();
   check(ps.length === 3 && ps[0].id === 'fbe.esencial.nutricion.mensual' && ps[0].nivel === 'nutricion' && ps[0].precio === '19,99 €' && !ps.some((p) => p.id === 'fbe.esencial.nutricion.anual'),
     'los planes con el precio de Apple (los que Apple no da, fuera)');
+  check(ps.every((p) => ['mensual', 'anual'].includes(p.periodo)) && ps.find((p) => p.id === 'fbe.esencial.entrenamiento.anual')?.periodo === 'anual' && ps.find((p) => p.id === 'fbe.esencial.entrenamiento.anual')?.meses === 12,
+    'el periodo es el nuestro (mensual o anual), aunque el iPhone mande el suyo («mes», «año»): si no, ningún plan casa y no se puede comprar');
   let r = await m.comprar(backend, 'fbe.esencial.entrenamiento.mensual', 'cuenta-1');
   check(r.estado === 'hecha' && r.acceso && r.nueva && llamadas.some(([n, x]) => n === 'comprar' && x.cuenta === 'cuenta-1') && llamadas.some(([n, c]) => n === 'apple-compras' && c.jws[0] === 'j1'),
     'comprar: con el id de la cuenta, y la compra al servidor');

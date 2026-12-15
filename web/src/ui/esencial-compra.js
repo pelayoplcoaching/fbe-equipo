@@ -22,7 +22,9 @@ export async function compraAbiertaAhora() {
 export async function planes() {
   const r = await Promise.resolve(A()?.comprasProductos?.({ ids: IDS_APPLE })).catch(() => null);
   const porId = new Map((r?.productos || []).map((p) => [p.id, p]));
-  return IDS_APPLE.filter((id) => porId.has(id)).map((id) => ({ ...PRODUCTOS_APPLE[id], ...porId.get(id), id }));
+  // (15/12/2026, compra de prueba de Pelayo) lo nuestro (nivel, periodo 'mensual'/'anual', meses) va DESPUÉS de lo de Apple:
+  // el iPhone manda también «periodo» ('mes'/'año') y, delante, pisaba el nuestro; ningún plan casaba y no se podía comprar
+  return IDS_APPLE.filter((id) => porId.has(id)).map((id) => ({ ...porId.get(id), ...PRODUCTOS_APPLE[id], id }));
 }
 
 // Mandar al servidor lo que dice el iPhone que está pagado: { ok, acceso, nivel?, nueva?, ajena? }
