@@ -24,7 +24,7 @@
 .man-cap-img:not(#mn#mn) { width: 72px; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r-s); object-fit: cover; flex: none; background: var(--noche-2); }
 .man-cap-n:not(#mn#mn) {
   min-width: 24px; padding: 0 var(--esp-6); border-radius: var(--r-pildora); text-align: center; flex: none;
-  background: color-mix(in srgb, var(--morado) 14%, transparent); color: var(--tinta-2); font-variant-numeric: tabular-nums;
+  background: var(--acento-a12); color: var(--tinta-2); font-variant-numeric: tabular-nums;
 }
 
 /* Un capitulo */
@@ -34,30 +34,30 @@
 
 /* Una ficha */
 .man-ficha:not(#mn#mn) {
-  display: grid; gap: var(--esp-10); padding: var(--esp-14, 14px); border-radius: var(--r-16);
+  display: grid; gap: var(--esp-10); padding: var(--esp-14); border-radius: var(--r-16);
   background: var(--hoja); border: var(--filo-fino) solid var(--linea); scroll-margin-top: var(--esp-16);
 }
-.man-ficha-aqui:not(#mn#mn) { border-color: color-mix(in srgb, var(--morado) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--morado) 14%, transparent); }
+.man-ficha-aqui:not(#mn#mn) { border-color: var(--acento-a55); outline: var(--filo-marca) solid var(--acento-a12); outline-offset: 0; }
 .man-ficha-cab:not(#mn#mn) { display: flex; align-items: center; gap: var(--esp-12); }
-.man-ficha-cab h3:not(#mn#mn) { margin: 0; font-size: var(--tipo-titulo-s, 17px); }
-.man-ficha-ilu:not(#mn#mn) { width: 64px; height: 64px; border-radius: var(--r-14); object-fit: cover; flex: none; box-shadow: 0 0 0 var(--filo-fino) var(--linea); }
+.man-ficha-cab h3:not(#mn#mn) { margin: 0; font-size: var(--letra-17); }
+.man-ficha-ilu:not(#mn#mn) { width: 64px; height: 64px; border-radius: var(--r-14); object-fit: cover; flex: none; box-shadow: var(--anillo); }
 .man-ficha-num:not(#mn#mn) {
   width: 40px; height: 40px; border-radius: var(--r-pildora); display: inline-flex; align-items: center; justify-content: center; flex: none;
-  background: color-mix(in srgb, var(--morado) 16%, transparent); color: var(--morado); font-weight: 700;
+  background: var(--acento-a16); color: var(--morado); font-weight: 700;
 }
 .man-pasos:not(#mn#mn) { display: grid; gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
 .man-pasos li:not(#mn#mn) { display: grid; grid-template-columns: 22px 1fr; gap: var(--esp-8); align-items: start; line-height: 1.45; }
 .man-paso-n:not(#mn#mn) {
   width: 22px; height: 22px; border-radius: var(--r-pildora); display: inline-flex; align-items: center; justify-content: center;
-  background: var(--morado); color: var(--blanco); font-size: 12px; font-weight: 700; margin-top: 1px;
+  background: var(--morado); color: var(--blanco); font-size: var(--letra-12); font-weight: 700; margin-top: 1px;
 }
 /* La captura, dentro de un movil */
 .man-captura:not(#mn#mn) { margin: var(--esp-4) 0 0; display: flex; justify-content: center; }
 .man-movil:not(#mn#mn) {
-  display: block; width: min(260px, 70%); padding: 6px; border-radius: 30px; background: var(--noche-0);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--blanco) 12%, transparent), 0 12px 30px color-mix(in srgb, var(--noche-0) 35%, transparent);
+  display: block; width: min(260px, 70%); padding: var(--esp-6); border-radius: var(--r-24); background: var(--noche-0);
+  border: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 12%, transparent); box-shadow: var(--sombra-tarjeta);
 }
-.man-captura-img:not(#mn#mn) { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 24px; }
+.man-captura-img:not(#mn#mn) { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: var(--r); }
 .man-ir:not(#mn#mn) { justify-self: start; }
 
 @media (prefers-reduced-motion: no-preference) {

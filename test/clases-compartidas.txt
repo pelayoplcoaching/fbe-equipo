@@ -682,6 +682,7 @@ hoy-como-estas: imagenes.css personal.css
 hoy-entrenan: equipo-belleza.css personal.css
 ico: diseno.css estilos.css personal.css
 ico-hoy: diseno.css estilos.css
+ico-ilu: imagenes.css nativa-belleza.css
 ico-img: imagenes.css visual.css
 ico-progreso: diseno.css estilos.css
 ico-reporte: estilos.css revision.css
@@ -704,7 +705,7 @@ insignia: ambas-a.css comunidad-viva.css diseno.css equipo-belleza.css estilos.c
 insignia-mejor: comunidad-medida.css estilos.css
 insignia-siguiente: equipo-belleza.css estilos.css
 interruptor: ambas-e.css belleza-c.css color-capa.css diseno.css estilos.css
-interruptor-fila: diseno.css estilos.css estrecho.css pulido.css
+interruptor-fila: diseno.css estilos.css estrecho.css nativa-belleza.css pulido.css
 intervalos: diseno.css estilos.css sesion-bella-b.css
 intervalos-config: estilos.css sesion-bella-b.css
 intervalos-cuenta: diseno.css estilos.css sesion-bella-b.css
