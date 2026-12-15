@@ -170,11 +170,18 @@ import { readFileSync } from 'node:fs';
 // (FBE Esencial en el App Store, 15/12/2026: al abrir, comprobar con el iPhone lo que tiene pagado quien va por su cuenta,
 // el aviso de «Volver a FBE Esencial» y la fila de «Tu suscripción»; los planes, la compra y crear la cuenta van en sus
 // trozos. Medido: 1858761 y 640078 bytes)
+// (la travesía y Aprende para el App Store, 15/12/2026: código a 1818 y 627 comprimido, a propósito. Al abrir hacen falta
+// los enlaces de Aprende y de la travesía (los del buscador del iPhone, los compartidos y el widget llegan al abrir la app:
+// logica/aprende-ruta.js, ui/aprende-ir.js y ui/travesia-ir.js) y lo que el widget «Tu travesía» y la vibración de cada
+// momento piden a la tarjeta de Hoy; lo pesado va al vuelo: ui/widgets-app.js, el índice de Aprende (logica/aprende-indice.js)
+// y el repaso del aviso (ui/apuntes-repaso.js, logica/apuntes-repaso.js), que al principio sumaban 11 KB. Medido: 1861734 y
+// 641658 bytes. Estilos a 970: las reglas nuevas llevan :not(#n), pero la cascada deja en el común algunas que no parte
+// (los iconos de la postal y del sello, la barra de «Seguir leyendo» y los fotogramas de la portada). Medido: 993676 y 175631)
 const PRESUPUESTO = {
-  js: { crudo: 1816, gz: 626 },
+  js: { crudo: 1818, gz: 627 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
-  css: { crudo: 968, gz: 172 },
+  css: { crudo: 970, gz: 172 },
 };
 
 let ok = 0, fallos = 0;

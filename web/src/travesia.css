@@ -333,6 +333,6 @@
 @media (prefers-reduced-motion: no-preference) { .travesia-agachar { transition: background-color var(--mov-rapido) ease, color var(--mov-rapido) ease; } }
 
 /* (App Store, 15/12/2026) la postal como fondo de pantalla: un botón pequeño sobre la esquina de la postal */
-.tv-postal { position: relative; }
-.tv-postal-fondo { position: absolute; top: var(--esp-4); right: var(--esp-4); width: var(--esp-32); height: var(--esp-32); min-height: 0; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--noche-0) 55%, transparent); color: var(--tiza); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.tv-postal-fondo svg { width: var(--ico-16); height: var(--ico-16); }
+.tv-postal:not(#n) { position: relative; }
+.tv-postal-fondo:not(#n) { position: absolute; top: var(--esp-4); right: var(--esp-4); width: var(--esp-32); height: var(--esp-32); min-height: 0; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--noche-0) 55%, transparent); color: var(--tiza); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.tv-postal-fondo:not(#n) svg { width: var(--ico-16); height: var(--ico-16); }

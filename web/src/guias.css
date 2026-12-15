@@ -98,17 +98,17 @@
 
 /* (App Store, 15/12/2026) Lo leído de cada guía, en su portada: un aro que se llena alrededor de la imagen (--p, de 0 a 1);
    leída, un sello verde en la esquina. Y «Seguir leyendo», arriba en Aprende: la guía a medias con su barra. */
-.tg-marco { position: relative; display: block; flex: none; border-radius: var(--r-xs); }
-.tg-marco.tg-con-aro { padding: var(--esp-4); border-radius: calc(var(--r-xs) + var(--esp-4)); background: conic-gradient(var(--morado) calc(var(--p, 0) * 360deg), var(--linea) 0); }
-.tg-marco.tg-con-aro .tarjeta-guia-img { border-radius: var(--r-xs); }
-.tg-sello { position: absolute; right: calc(var(--esp-6) * -1); bottom: calc(var(--esp-6) * -1); display: grid; place-items: center; width: var(--esp-22); height: var(--esp-22); border-radius: var(--r-pildora); background: var(--ok-solido); color: var(--tiza); outline: var(--filo-medio) solid var(--hoja); }
-.tg-sello svg { width: var(--ico-14); height: var(--ico-14); }
-.seguir-leyendo .seguir-leyendo-b { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border: var(--filo-fino) solid var(--acento-a30); background: color-mix(in srgb, var(--morado-suave) 55%, var(--hoja)); }
-.seguir-barra { display: block; height: var(--esp-4); border-radius: var(--r-pildora); background: var(--linea); overflow: hidden; }
-.seguir-barra i { display: block; height: 100%; border-radius: inherit; background: var(--morado); transform: scaleX(var(--p, 0)); transform-origin: left center; }
-.compartir-fila { margin-top: var(--esp-14); }
-.glosario-hallado li { padding: var(--esp-10) var(--esp-14); }
-@media (prefers-contrast: more) { .tg-marco.tg-con-aro { background: conic-gradient(var(--tinta) calc(var(--p, 0) * 360deg), var(--linea) 0); } }
+.tg-marco:not(#n) { position: relative; display: block; flex: none; border-radius: var(--r-xs); }
+.tg-marco.tg-con-aro:not(#n) { padding: var(--esp-4); border-radius: calc(var(--r-xs) + var(--esp-4)); background: conic-gradient(var(--morado) calc(var(--p, 0) * 360deg), var(--linea) 0); }
+.tg-marco.tg-con-aro .tarjeta-guia-img:not(#n) { border-radius: var(--r-xs); }
+.tg-sello:not(#n) { position: absolute; right: calc(var(--esp-6) * -1); bottom: calc(var(--esp-6) * -1); display: grid; place-items: center; width: var(--esp-22); height: var(--esp-22); border-radius: var(--r-pildora); background: var(--ok-solido); color: var(--tiza); outline: var(--filo-medio) solid var(--hoja); }
+.tg-sello:not(#n) svg { width: var(--ico-14); height: var(--ico-14); }
+.seguir-leyendo .seguir-leyendo-b:not(#n) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border: var(--filo-fino) solid var(--acento-a30); background: color-mix(in srgb, var(--morado-suave) 55%, var(--hoja)); }
+.seguir-barra:not(#n) { display: block; height: var(--esp-4); border-radius: var(--r-pildora); background: var(--linea); overflow: hidden; }
+.seguir-barra:not(#n) i { display: block; height: 100%; border-radius: inherit; background: var(--morado); transform: scaleX(var(--p, 0)); transform-origin: left center; }
+.compartir-fila:not(#n) { margin-top: var(--esp-14); }
+.glosario-hallado:not(#n) li { padding: var(--esp-10) var(--esp-14); }
+@media (prefers-contrast: more) { .tg-marco.tg-con-aro:not(#n) { background: conic-gradient(var(--tinta) calc(var(--p, 0) * 360deg), var(--linea) 0); } }
 /* (App Store, 15/12/2026) La portada de la guia se funde y se queda atras al bajar: ligada al desplazamiento (no se mueve
    sola), solo donde el navegador lo sabe hacer y sin "reducir movimiento". */
 @supports (animation-timeline: view()) {

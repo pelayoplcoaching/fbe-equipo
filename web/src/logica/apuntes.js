@@ -534,7 +534,7 @@ export function textoProxima(c) {
 
 // Recordar antes de leer: si toca repasarlo (o está en «Repasar») y es de los que se pueden recordar, la pregunta que lo
 // tapa. Devuelve el texto de la pregunta o null (los que tienen vuelta, las preguntas y los vídeos ya van a su manera)
-const RECORDABLES = ['clave', 'idea', 'glosario', 'duda', 'coach', 'musculo'];
+export const RECORDABLES = ['clave', 'idea', 'glosario', 'duda', 'coach', 'musculo'];
 export function preguntaParaRecordar(a, estado, hoy, { repaso = false } = {}) {
   if (!a || a.efimero || a.vuelta || !RECORDABLES.includes(a.tipo) || !a.texto) return null;
   const v = limpiarVistos(estado).vistos[a.id];
@@ -546,19 +546,6 @@ export function preguntaParaRecordar(a, estado, hoy, { repaso = false } = {}) {
   return '¿Recuerdas por qué?';
 }
 
-// (App Store, 15/12/2026) La tarjeta de un apunte para repasarlo desde el aviso del iPhone («Apuntes por repasar»): la
-// pregunta que lo tapa (como al recordarlo antes de leerlo) y la respuesta, cortas. Solo los que se pueden recordar.
-export function tarjetaDeRepaso(a) {
-  if (!a || a.efimero || a.vuelta || !RECORDABLES.includes(a.tipo) || !a.texto || !a.id) return null;
-  const de = a.de ? `${a.de.charAt(0).toLocaleLowerCase('es')}${a.de.slice(1)}` : '';
-  const q = a.tipo === 'clave' ? (de ? `¿Qué era lo clave en ${de}?` : '¿Qué era lo clave aquí?')
-    : a.tipo === 'glosario' ? `¿Qué es «${a.titulo}»?`
-    : a.tipo === 'musculo' ? (a.de ? `${a.de}: ¿qué deberías notar?` : '¿Qué deberías notar?')
-    : a.tipo === 'duda' ? String(a.titulo || '') : (a.titulo ? `${a.titulo}: ¿recuerdas por qué?` : '¿Recuerdas por qué?');
-  if (!q.trim()) return null;
-  const r = String(a.texto).replace(/\s+/g, ' ').trim();
-  return { id: String(a.id).slice(0, 120), q: q.slice(0, 160), r: r.length > 400 ? `${r.slice(0, 399).replace(/\s+\S*$/, '')}…` : r };
-}
 
 // Por qué no es esa: la explicación de una opción mala. La del coach si la escribió; en las preguntas del glosario, de
 // qué es esa definición; si no, null

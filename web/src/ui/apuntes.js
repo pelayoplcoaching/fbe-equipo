@@ -1,6 +1,6 @@
 // «Apuntes» (formación en los descansos): lo que el atleta ha visto, en este móvil, en `fbe-apuntes-<atletaId>`
 // (logica/apuntes.js). Si el navegador no deja guardar, se recuerda mientras la app está abierta.
-import { limpiarVistos, apuntarVisto, pendienteDeSubir, conServidor, ID_APUNTE, tarjetaDeRepaso, tocaRepasar } from '../logica/apuntes.js';
+import { limpiarVistos, apuntarVisto, pendienteDeSubir, conServidor, ID_APUNTE } from '../logica/apuntes.js';
 import { puntosDeSemana } from '../logica/apuntes-camino.js';
 import { lunesDe, sumarDias, hoyISO } from '../logica/fechas.js';
 
@@ -85,28 +85,6 @@ export async function subirSemana(api, atletaId) {
 
 // (tanda 2) Guarda lo que ha cambiado sin ver nada (un apunte guardado para luego, el reto de la siguiente serie)
 export const guardarEstado = (atletaId, e) => guardar(atletaId, limpiarVistos(e));
-
-// (App Store, 15/12/2026) Lo que dice cada apunte visto (su pregunta y su respuesta, cortas: logica/apuntes.js,
-// tarjetaDeRepaso), en el móvil, para poder repasarlo desde el aviso del iPhone sin cargar las guías. Los 150 últimos.
-const claveTarjetas = (atletaId) => `fbe-apuntes-tarjetas-${atletaId}`;
-const leerTarjetas = (atletaId) => { try { const o = JSON.parse(localStorage.getItem(claveTarjetas(atletaId)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
-export function recordarTarjeta(atletaId, a) {
-  const t = tarjetaDeRepaso(a);
-  if (!atletaId || !t) return;
-  const o = leerTarjetas(atletaId);
-  delete o[t.id];
-  const n = Object.fromEntries([[t.id, { q: t.q, r: t.r }], ...Object.entries(o)].slice(0, 150));
-  try { localStorage.setItem(claveTarjetas(atletaId), JSON.stringify(n)); } catch { /* sin almacenamiento */ }
-}
-// El que antes toca repasar (y del que se sabe qué dice), con cuántos tocan: { id, q, r, n } o null
-export function siguienteRepaso(atletaId, hoy = hoyISO()) {
-  const e = leerApuntes(atletaId), t = leerTarjetas(atletaId);
-  const tocan = Object.entries(e.vistos || {}).filter(([, v]) => tocaRepasar(v, hoy));
-  const con = tocan.filter(([id]) => t[id]?.q && t[id]?.r).sort((a, b) => String(a[1].p || '').localeCompare(String(b[1].p || '')));
-  if (!con.length) return null;
-  const [id] = con[0];
-  return { id, q: t[id].q, r: t[id].r, n: tocan.length };
-}
 
 // (apuntes, tanda A) Sin conexión: lo último que se cargó de cada fuente (las guías, recortadas a lo que usan los apuntes;
 // las novedades; y las fichas y correcciones de los últimos 30 ejercicios) en `fbe-fuentes-apuntes-<atletaId>`

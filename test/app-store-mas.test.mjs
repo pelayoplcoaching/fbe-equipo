@@ -30,7 +30,7 @@ console.log('Aprende: «Sigue donde lo dejaste», la letra y las marcas de la ba
 
 console.log('Aprende: enlaces (buscador del iPhone y compartir) y el glosario');
 {
-  const R = await import('../web/src/logica/aprende-ruta.js');
+  const R = { ...(await import('../web/src/logica/aprende-ruta.js')), ...(await import('../web/src/logica/aprende-indice.js')) };
   const { GLOSARIO } = await import('../web/src/logica/apuntes.js');
   check(JSON.stringify(R.rutaAprende('aprende/guia/sueno/2')) === JSON.stringify({ tipo: 'guia', valor: 'sueno', seccion: 2 }) && R.rutaAprende('#aprende/guia/sueno/ideas').seccion === 'ideas', 'una guía, con su sección');
   check(R.rutaAprende('aprende/guia/../x') === null && R.rutaAprende('aprende/ficha/<script>') === null && R.rutaAprende('aprende/buscar/a') === null && R.rutaAprende('hoy') === null, 'lo raro no vale');
@@ -75,7 +75,7 @@ console.log('El widget «Tu travesía» y el repaso desde el aviso');
   const p = W.piezaTravesia({ total: 24600, estrellas: 186, semana: 1800, ruta: 'De Mieres a Madrid', anterior: 'Pola de Lena', siguiente: 'Puerto de Pajares', faltan: 13.44, tramo: 0.4833, reto: 'Coge 12 estrellas hoy', retoValor: 7, retoMeta: 12 });
   check(p.km === 24.6 && p.semana === 1.8 && p.desde === 'Pola de Lena' && p.hacia === 'Puerto de Pajares' && p.faltan === 13.4 && p.tramo === 0.48 && p.retoValor === 7 && p.retoHecho === false, 'la pieza del widget');
   check(W.piezaTravesia({ total: 0 }) === null && W.datosWidgets({ travesia: p }, { fecha: '2026-12-15' }).travesia === p, 'sin nada corrido, sin pieza; con ella, en los datos');
-  const A = await import('../web/src/logica/apuntes.js');
+  const A = await import('../web/src/logica/apuntes-repaso.js');
   const g = A.tarjetaDeRepaso({ id: 'g:rir', tipo: 'glosario', titulo: 'RIR', texto: 'Repeticiones en recámara.' });
   check(g.q === '¿Qué es «RIR»?' && g.r === 'Repeticiones en recámara.' && A.tarjetaDeRepaso({ id: 'x', tipo: 'test', texto: 'a' }) === null && A.tarjetaDeRepaso({ id: 'c', tipo: 'clave', de: 'Sentadilla', texto: 'x' }).q === '¿Qué era lo clave en sentadilla?', 'la tarjeta del aviso: su pregunta y su respuesta');
   check(W.piezaRepaso({ id: 'g:rir', q: g.q, r: g.r, n: 4 }).n === 4 && W.piezaRepaso({ id: 'x' }) === null, 'la pieza del repaso');
@@ -83,7 +83,7 @@ console.log('El widget «Tu travesía» y el repaso desde el aviso');
   const apns = await import('../supabase/functions/enviar-notificaciones/apns.js');
   const c = apns.cuerpoApns({ tipo: 'repaso', titulo: 'Tienes 3 apuntes por repasar', cuerpo: 'x', url: '#semana' });
   check(c.aps.category === 'fbe-repaso' && c.aps['mutable-content'] === 1, 'el servidor manda el repaso para la extensión del iPhone');
-  check(leer('web/src/ui/widgets-app.js').includes("else if (o.tipo === 'repaso')") && leer('web/src/ui/atleta/ApuntesTarjeta.jsx').includes("ponerPieza('repaso', siguienteRepaso(atleta.id))"), 'la web deja el que toca y apunta lo contestado');
+  check(leer('web/src/ui/widgets-app.js').includes("else if (o.tipo === 'repaso')") && leer('web/src/ui/atleta/ApuntesTarjeta.jsx').includes("w.ponerPieza('repaso', r.siguienteRepaso(atleta.id))"), 'la web deja el que toca y apunta lo contestado');
 }
 
 console.log('Lo nativo, enganchado');
@@ -100,6 +100,13 @@ console.log('Lo nativo, enganchado');
   check(leer('nativa/ios/App/App/AvisosRouter.swift').includes('UNNotificationCategory(identifier: "fbe-repaso", actions: [sabia, noSabia]') && leer('nativa/ios/App/FBEAvisos/NotificationService.swift').includes('if tipo == "repaso", let t = AlmacenWidgets.datos()?.repaso'), 'el aviso de repaso: su tarjeta y sus botones');
   check(leer('nativa/ios/App/FBEWidgets/FBEWidgets.swift').includes('TravesiaWidget()') && leer('nativa/ios/App/Compartido/WidgetsDatos.swift').includes('var travesia: Travesia? = nil'), 'el widget «Tu travesía»');
   check(leer('nativa/ios/App/Compartido/Descanso.swift').includes('var etapa: String? = nil') && leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift').includes('icono: "pawprint.fill"'), 'la etapa, en la sesión en vivo');
+}
+
+console.log('Lo que pesa al abrir');
+{
+  const tt = leer('web/src/ui/atleta/TravesiaTarjeta.jsx'), at = leer('web/src/ui/atleta/ApuntesTarjeta.jsx');
+  check(!/from '\.\.\/widgets-app\.js'/.test(tt + at) && tt.includes("usePiezaWidget('travesia'") && at.includes("import('../apuntes-repaso.js')"), 'las tarjetas de Hoy piden lo del widget al vuelo (widgets-app.js no se carga al abrir)');
+  check(!leer('web/src/logica/aprende-ruta.js').includes('itemsAprende') && !leer('web/src/logica/apuntes.js').includes('export function tarjetaDeRepaso') && !leer('web/src/ui/apuntes.js').includes('export function siguienteRepaso'), 'lo de Aprende y del repaso que no hace falta al abrir, en sus módulos');
 }
 
 console.log('Los iconos del lobo');

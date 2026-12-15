@@ -7,7 +7,8 @@ import { FAQ } from '../../datos/faq.js';
 import { apuntesDeFicha, apuntesDeGuias, apuntesDeNovedades, elegirApunte, apunteDelDia, paraRepasar,
   apuntesDeCorrecciones, apunteDeNumeros, apunteDeClip, apunteDeMusculo, preguntasDeFicha, apuntesDeDudas, apuntesDeGlosario, terminosDe, videoDeGuia,
   alternarGuardado, llevarReto, retoPendiente, preguntaParaRecordar, porQueNo, programar, textoProxima, cursosDe, cursoDeLaSemana, progresoCurso, elegirCurso, leccionesPendientes, examenDe, apuntarExamen, notaExamen } from '../../logica/apuntes.js';
-import { leerApuntes, guardarVisto, sincronizarApuntes, guardarEstado, conRespaldo, recordarTarjeta } from '../apuntes.js';
+import { leerApuntes, guardarVisto, sincronizarApuntes, guardarEstado, conRespaldo } from '../apuntes.js';
+import { recordarTarjeta } from '../apuntes-repaso.js';
 import { imagenGrupo } from '../../logica/imagenes.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { VideoYoutube, abrirMini } from '../YouTube.jsx';

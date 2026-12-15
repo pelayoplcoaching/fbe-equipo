@@ -9,7 +9,8 @@ import { IndiceLateral } from './IndiceLateral.jsx';
 import { BarraLectura, guiasLeidas, marcarLeida, useAlVerse, usePellizco, leerPorDonde } from './lectura.jsx';
 // (App Store, 15/12/2026) «Seguir leyendo», los enlaces de Aprende (Spotlight y compartir) y el glosario en el buscador
 import { guiaParaSeguir, textoLlevas } from '../logica/lectura.js';
-import { itemsAprende, glosarioBuscado, enlaceAprende } from '../logica/aprende-ruta.js';
+import { enlaceAprende } from '../logica/aprende-ruta.js';
+import { itemsAprende, glosarioBuscado } from '../logica/aprende-indice.js';
 import { tomarAprende, EVENTO_APRENDE } from './aprende-ir.js';
 import { pluginNativo } from './nativo.js';
 import { sinMovimiento, conTransicion } from './transiciones.js';
