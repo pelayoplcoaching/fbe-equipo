@@ -7737,6 +7737,16 @@ if (parte('tanda de diciembre')) try {
   console.log('  ✗ la tanda de diciembre:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (15/12/2026, el «Error 153» de la app de iPhone) los vídeos de YouTube por la página puente de la web, con la app simulada
+// (y en el navegador, directos, como siempre)
+if (parte('YouTube en la app de iPhone (página puente)')) try {
+  const { probarYoutubePuente } = await import('./e2e-youtube-puente.mjs');
+  await probarYoutubePuente({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ YouTube en la app de iPhone:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

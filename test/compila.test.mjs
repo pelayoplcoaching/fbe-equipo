@@ -177,8 +177,11 @@ import { readFileSync } from 'node:fs';
 // y el repaso del aviso (ui/apuntes-repaso.js, logica/apuntes-repaso.js), que al principio sumaban 11 KB. Medido: 1861734 y
 // 641658 bytes. Estilos a 970: las reglas nuevas llevan :not(#n), pero la cascada deja en el común algunas que no parte
 // (los iconos de la postal y del sello, la barra de «Seguir leyendo» y los fotogramas de la portada). Medido: 993676 y 175631)
+// (v0.329.2, 15/12/2026, noche) +0,5 KB: los vídeos de YouTube de la app de iPhone por la página puente de la web (el
+// «Error 153»: el reproductor, que está al abrir por el chat, elige entre YouTube directo y la página puente y habla con la
+// que toque). Medido: 1862202 y 641885 bytes
 const PRESUPUESTO = {
-  js: { crudo: 1818, gz: 627 },
+  js: { crudo: 1819, gz: 627 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   css: { crudo: 970, gz: 172 },

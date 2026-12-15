@@ -6,6 +6,14 @@
 import { idYoutube, trozosConEnlaces } from './enlaces.js';
 
 export const ORIGEN_YT = 'https://www.youtube-nocookie.com';
+// (15/12/2026, el «Error 153» del iPhone, compra de prueba de Pelayo) YouTube ya no reproduce un vídeo incrustado si la
+// petición no dice de qué página viene (la cabecera Referer). La app de iPhone sirve sus pantallas desde capacitor://localhost
+// y desde ahí el iPhone no la manda: los vídeos salían con «Error de configuración del reproductor de vídeo (Error 153)» y
+// obligaban a ir a YouTube. Por eso, en la app (`puente`), el reproductor va dentro de una página pequeña de nuestra web
+// (web/puente/youtube.html), que sí lo dice y pasa los mensajes del reproductor en los dos sentidos. En el navegador no hace
+// falta: la página ya es https y el reproductor va directo, como siempre.
+export const ORIGEN_PUENTE = 'https://atletas.fuerzabasadaenevidencia.com';
+export const RUTA_PUENTE = '/puente/youtube.html';
 export const VELOCIDADES = [1, 0.75, 0.5, 0.25];
 // A partir de cuánto un vídeo es «largo» (se recuerda por dónde iba) y cuándo cuenta como visto entero
 export const LARGO_SEG = 120;
@@ -71,15 +79,16 @@ export function cambiarTramo(url, inicio, fin) {
 export const textoTramo = (v) => (v?.inicio || v?.fin ? `${textoSegundos(v.inicio || 0)}${v.fin ? `–${textoSegundos(v.fin)}` : ' en adelante'}` : '');
 
 // La dirección del reproductor incrustado. origen: el de la app (lo pide YouTube para hablar por mensajes).
-export function srcIncrustado(v, { origen = '', desde = null, autoplay = true } = {}) {
+export function srcIncrustado(v, { origen = '', desde = null, autoplay = true, puente = false } = {}) {
   if (!v?.id) return null;
   const p = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', modestbranding: '1', iv_load_policy: '3' });
   if (autoplay) p.set('autoplay', '1');
   const empieza = desde ?? v.inicio;
   if (empieza) p.set('start', String(Math.floor(empieza)));
   if (v.fin) p.set('end', String(v.fin));
-  if (origen) p.set('origin', origen);
-  return `${ORIGEN_YT}/embed/${v.id}?${p.toString()}`;
+  // (la página puente pone el suyo, que es el que YouTube acepta)
+  if (origen && !puente) p.set('origin', origen);
+  return puente ? `${ORIGEN_PUENTE}${RUTA_PUENTE}?v=${v.id}&${p.toString()}` : `${ORIGEN_YT}/embed/${v.id}?${p.toString()}`;
 }
 // (los vídeos inventados de la demo, «FBEdemo…», no existen: sin miniatura, para no pedir a YouTube lo que no hay)
 export const miniatura = (id, grande = false) => (/^FBEdemo/.test(String(id)) ? null : `https://i.ytimg.com/vi/${id}/${grande ? 'hqdefault' : 'mqdefault'}.jpg`);

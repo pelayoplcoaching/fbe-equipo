@@ -2,13 +2,16 @@
 // (velocidad, el tramo en bucle, las marcas de tiempo del coach), lo que recuerda (por dónde ibas en los vídeos largos) y
 // lo que cuenta (lo visto, para el coach). Sin scripts de Google: el reproductor de youtube-nocookie.com se maneja con
 // mensajes. Con el ahorro de datos del móvil no se pide la miniatura; sin conexión, se avisa.
+// (15/12/2026) En la app de iPhone, el reproductor va dentro de la página puente de nuestra web (logica/youtube.js:
+// sin ella, YouTube da el «Error 153»); los mensajes van y vienen igual, a través de ella.
 import { useState, useEffect, useRef, useMemo } from 'preact/hooks';
 import { useApp, Icono } from './comunes.jsx';
 import {
   videoDe, srcIncrustado, miniatura, orden, ESCUCHAR, leerMensaje, ORIGEN_YT, VELOCIDADES, marcasDeTiempo, textoSegundos,
   textoTramo, posicionAGuardar, sumarVisto, vistaAApuntar, urlConTramo, segundosDe, cambiarTramo,
-  enlaceParaGuardar,
+  enlaceParaGuardar, ORIGEN_PUENTE,
 } from '../logica/youtube.js';
+import { esApp } from './nativo.js';
 
 const ahorroDatos = () => typeof navigator !== 'undefined' && !!navigator.connection?.saveData;
 const sinRed = () => typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -39,7 +42,10 @@ export function VideoYoutube({ url, titulo = 'Vídeo de YouTube', notas = '', co
   const vivo = useRef({});
   vivo.current = { v, titulo, bucle, alTerminar, info };
 
-  const mandar = (func, args = []) => { try { marco.current?.contentWindow?.postMessage(orden(func, args), ORIGEN_YT); } catch { /* aún no está */ } };
+  // (con quién se habla: el reproductor, o en la app de iPhone la página puente, que se lo pasa)
+  const [puente] = useState(esApp);
+  const destino = puente ? ORIGEN_PUENTE : ORIGEN_YT;
+  const mandar = (func, args = []) => { try { marco.current?.contentWindow?.postMessage(orden(func, args), destino); } catch { /* aún no está */ } };
   const apuntar = (forzar = false) => {
     const { v: vv, titulo: t, info: i } = vivo.current;
     if (!contar || !vv || !api?.apuntarVistaVideo) return;
@@ -55,9 +61,9 @@ export function VideoYoutube({ url, titulo = 'Vídeo de YouTube', notas = '', co
   useEffect(() => {
     if (!abierto || !v) return undefined;
     let contesto = false;
-    const saludo = setInterval(() => { if (contesto) clearInterval(saludo); else try { marco.current?.contentWindow?.postMessage(ESCUCHAR, ORIGEN_YT); } catch { /* */ } }, 300);
+    const saludo = setInterval(() => { if (contesto) clearInterval(saludo); else try { marco.current?.contentWindow?.postMessage(ESCUCHAR, destino); } catch { /* */ } }, 300);
     const oir = (e) => {
-      if (e.origin !== ORIGEN_YT || e.source !== marco.current?.contentWindow) return;
+      if (e.origin !== destino || e.source !== marco.current?.contentWindow) return;
       const m = leerMensaje(e.data);
       if (!m) return;
       contesto = true;
@@ -99,7 +105,7 @@ export function VideoYoutube({ url, titulo = 'Vídeo de YouTube', notas = '', co
     <div class={`yt ${v.vertical ? 'yt-vertical' : ''} ${compacto ? 'yt-compacto' : ''} ${clase}`}>
       {abierto ? (
         <div class="yt-marco">
-          <iframe ref={marco} src={srcIncrustado(v, { origen, desde })} title={titulo} allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          <iframe ref={marco} src={srcIncrustado(v, { origen, desde, puente })} title={titulo} allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy" />
         </div>
       ) : sinRed() ? (

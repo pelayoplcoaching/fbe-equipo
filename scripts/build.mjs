@@ -159,6 +159,10 @@ ${marcadoPortada}
   mkdirSync(join(salida, 'instalar'), { recursive: true });
   const CAPTURAS = { equipo: ['equipo-hoy.webp', 'equipo-sesion.webp', 'equipo-progreso.webp'], esencial: ['esencial-hoy.webp', 'esencial-sesion.webp', 'esencial-progreso.webp'] };
   for (const n of Object.values(CAPTURAS).flat()) copyFileSync(join(raiz, 'web/instalar', n), join(salida, 'instalar', n));
+  // (15/12/2026) la página puente de los vídeos de YouTube de la app de iPhone (por qué, en logica/youtube.js): la
+  // pide el iPhone a la web, dentro del reproductor; el navegador no la usa (ni la guarda el service worker, abajo)
+  mkdirSync(join(salida, 'puente'), { recursive: true });
+  for (const n of ['youtube.html', 'youtube.js']) copyFileSync(join(raiz, 'web/puente', n), join(salida, 'puente', n));
   // (belleza 351) iPhone y iPad con la app instalada: la noche desde el toque en el icono. Una imagen lisa por tamaño de
   // pantalla, hecha aquí (un PNG de un solo color pesa menos de 4 KB): sin ellas, iOS deja un instante en blanco antes de la
   // portada. Lisa y sin el lobo a propósito: el lobo se dibuja en la portada, y uno ya pintado que desaparece para volver a
@@ -249,7 +253,7 @@ ${marcadoPortada}
   // (belleza 351-357, v0.288) ni lo que solo pide el sistema al instalar (imágenes de arranque de iOS, capturas de la ficha de
   // Android, iconos de atajos y de FBE Esencial); el icono pequeño de FBE Esencial sí (es el de la pestaña)
   const NO_GUARDAR = new Set(ICONOS_EXTRA.filter((n) => n !== 'esencial.svg'));
-  const soloInstalar = (f) => f.startsWith('arranque/') || f.startsWith('instalar/') || NO_GUARDAR.has(f);
+  const soloInstalar = (f) => f.startsWith('arranque/') || f.startsWith('instalar/') || f.startsWith('puente/') || NO_GUARDAR.has(f);
   // (arranque.js, con su versión: así lo pide la página, y así tiene que estar guardado para abrir sin cobertura)
   const precache = ['./', ...archivos.filter((f) => f !== 'index.html' && !f.startsWith('modelos/') && (!f.startsWith('imagenes/') || f.startsWith('imagenes/acceso/sin-conexion-')) && !soloDemo(f) && !deLaDemo(f) && !soloCoach(f) && !soloInstalar(f)).map((f) => (f === 'app.css' || f === 'app.js' || f === 'arranque.js' ? `${f}?v=${version}` : f))];
   // (pulido 3.7) y la huella de cada archivo, para que al actualizar no se vuelva a descargar lo que no ha cambiado

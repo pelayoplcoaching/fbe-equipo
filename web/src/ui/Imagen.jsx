@@ -14,13 +14,16 @@ const ahorroDatos = () => typeof navigator !== 'undefined' && !!navigator.connec
 export const hayImagen = (id) => CON_IMAGENES && !ahorroDatos() && !!fuenteImagen(id);
 
 // alCargar y alFallar: avisos opcionales (para quien funde una imagen sobre otra)
-export function Imagen({ id, clase = '', tamanos = '100vw', prioridad = false, alternativa = null, alCargar = null, alFallar = null }) {
+// (15/12/2026) inmediata: se pide ya, sin esperar a que esté a la vista (sin la prioridad alta de `prioridad`). Para las
+// hojas de pocas imágenes pequeñas, como las de las rutinas: en el iPhone, «cuando esté a la vista» dentro de una hoja las
+// dejaba en blanco un buen rato (lo vio Pelayo en su compra de prueba de FBE Esencial)
+export function Imagen({ id, clase = '', tamanos = '100vw', prioridad = false, inmediata = false, alternativa = null, alCargar = null, alFallar = null }) {
   const [falla, setFalla] = useState(null);
   const f = CON_IMAGENES && falla !== id && !ahorroDatos() ? fuenteImagen(id) : null;
   if (!f) return alternativa;
   return (
     <img class={clase} src={f.src} srcset={f.srcset} sizes={tamanos} width={f.ancho} height={f.alto} alt="" aria-hidden="true"
-      decoding="async" loading={prioridad ? 'eager' : 'lazy'} fetchpriority={prioridad ? 'high' : undefined} draggable={false}
+      decoding="async" loading={prioridad || inmediata ? 'eager' : 'lazy'} fetchpriority={prioridad ? 'high' : undefined} draggable={false}
       data-imagen={id} style={f.color ? { '--color-imagen': f.color } : undefined} onLoad={alCargar || undefined} onError={() => { setFalla(id); alFallar?.(id); }} />
   );
 }

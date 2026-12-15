@@ -86,10 +86,12 @@ function duracion(r, ficha) {
 // marco (.rut-marco) y los iconos sueltos en un span (.rut-i). Así sus estilos viajan enteros con este trozo.
 const ico = (n, t = 16) => <Icono n={n} width={t} height={t} />;
 // (3/12/2026) Sin su dibujo, el de su familia (rutinas-hipertrofia) si lo hay; si no, los días
+// (15/12/2026) Todas las de esta hoja se piden ya (Imagen «inmediata»): son pocas, pesan unos KB y van dentro de la app; en
+// el iPhone, pedidas solo «cuando estén a la vista», tardaban en salir (compra de prueba de Pelayo)
 function ImagenRutina({ r, tamanos = '(min-width: 720px) 640px, 100vw' }) {
   const id = hayImagen(r.imagen) ? r.imagen : hayImagen(`rutinas-${r.familia}`) ? `rutinas-${r.familia}` : null;
   return id
-    ? <Imagen id={id} clase="rut-img" tamanos={tamanos} />
+    ? <Imagen id={id} clase="rut-img" tamanos={tamanos} inmediata />
     : <span class="rut-img rut-sin-img" aria-hidden="true"><b class="num rut-sin-n">{r.dias}</b><span class="rut-sin-t">días</span></span>;
 }
 // «Cuerpo entero · Máquinas y mancuernas»: el reparto, y debajo su opción
@@ -105,7 +107,7 @@ const Etiquetas = ({ r, mas = null }) => (
     {mas}
   </span>
 );
-const Franja = ({ id }) => (hayImagen(id) ? <span class="rut-marco rut-marco-franja"><Imagen id={id} clase="rut-img" tamanos="(min-width: 720px) 640px, 100vw" /></span> : null);
+const Franja = ({ id }) => (hayImagen(id) ? <span class="rut-marco rut-marco-franja"><Imagen id={id} clase="rut-img" tamanos="(min-width: 720px) 640px, 100vw" inmediata /></span> : null);
 
 // ---------- La hoja: tus gustos → tus recomendadas → la ficha → confirmar (y todo el catálogo) ----------
 // p: su programa; cuestionario: su fila; elegida: la que tiene apuntada; estado: { semanas, estancados, descarga } de su

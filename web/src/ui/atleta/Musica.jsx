@@ -20,7 +20,7 @@ import { prepararAudio, tono, vibrarCorto } from './sesion-audio.js';
 import { usePersonal } from './Personal.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { perezoso } from '../perezoso.jsx';
-import { pluginNativo } from '../nativo.js';
+import { pluginNativo, esApp } from '../nativo.js';
 // (1.0.4) Apple Music, en la app de iPhone que lo trae (ui/atleta/AppleMusica.jsx, en su trozo)
 const AppleMusicaPerezosa = perezoso(() => import('./AppleMusica.jsx'), 'AppleMusica', { mientras: null });
 const MandoAppleMusica = perezoso(() => import('./AppleMusica.jsx'), 'MandoAppleMusica', { mientras: null });
@@ -96,7 +96,7 @@ export function Reproductor({ url, titulo = 'Spotify' }) {
   const [oscuro] = useState(appOscura);
   // (música 3) también YouTube (youtube-nocookie) y Apple Music; la voz del coach solo pausa el de Spotify
   const deSpotify = urlIncrustar(url, { oscuro });
-  const src = deSpotify || urlIncrustarOtro(url);
+  const src = deSpotify || urlIncrustarOtro(url, { puente: esApp() });
   // (música 3) se apunta para que la voz del coach lo pause y lo reanude (musica-control.js)
   const marco = useRef(null);
   useEffect(() => (abierto && deSpotify ? apuntarReproductor(marco.current) : undefined), [abierto, src]);

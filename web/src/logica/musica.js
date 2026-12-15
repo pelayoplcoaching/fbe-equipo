@@ -9,6 +9,7 @@
 //   · aperturasDe: cuántas veces abrió su música en un mes o en un año
 //   · (v0.129) tipoMusica, tieneLista, esEnlaceCorto, busquedaRitmo, fichaVigente
 import { urlMusica } from './personal.js';
+import { ORIGEN_PUENTE, RUTA_PUENTE } from './youtube.js';
 
 const TIPOS = ['playlist', 'album', 'track', 'episode', 'show', 'artist'];
 // open.spotify.com/{intl-es/}{tipo}/{id}
@@ -288,8 +289,11 @@ export function appleMusic(url) {
 }
 // El reproductor incrustado de los demás servicios (de Spotify, urlIncrustar): YouTube por youtube-nocookie (como sus
 // vídeos de técnica) y Apple Music por embed.music.apple.com. Amazon, Deezer y Tidal, no: se abren en su app
-export function urlIncrustarOtro(url) {
+// (15/12/2026) Con `puente` (la app de iPhone), YouTube va por la página puente de la web, como sus vídeos de técnica
+// (logica/youtube.js: sin ella, el «Error 153»)
+export function urlIncrustarOtro(url, { puente = false } = {}) {
   const y = youtube(url);
+  if (puente && (y?.video || y?.lista)) return `${ORIGEN_PUENTE}${RUTA_PUENTE}?${[y.video && `v=${y.video}`, y.lista && `list=${y.lista}`].filter(Boolean).join('&')}`;
   if (y?.video) return `https://www.youtube-nocookie.com/embed/${y.video}?playsinline=1${y.lista ? `&list=${y.lista}` : ''}`;
   if (y?.lista) return `https://www.youtube-nocookie.com/embed/videoseries?list=${y.lista}&playsinline=1`;
   const a = appleMusic(url);
