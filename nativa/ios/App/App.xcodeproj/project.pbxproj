@@ -74,6 +74,7 @@
 		FBE55C2A9BD63DDAE8B661AC /* CompartirDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5030442394B646C8E58F3 /* CompartirDatos.swift */; };
 		FBE5892F9BE832BC5DDD460A /* FBECompartir.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE55C26A094828A8317D711 /* FBECompartir.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBE546B7C4605944423B8E9F /* Compartir.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE54083EA9AEB16146DFB18 /* Compartir.swift */; };
+		FBE5E6707C0F42198A7EEFF7 /* Compras.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5C9B70EAF94AD6CEB676F /* Compras.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -242,6 +243,7 @@
 		FBE55C26A094828A8317D711 /* FBECompartir.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBECompartir.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FBE5030442394B646C8E58F3 /* CompartirDatos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirDatos.swift; sourceTree = "<group>"; };
 		FBE54083EA9AEB16146DFB18 /* Compartir.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compartir.swift; sourceTree = "<group>"; };
+		FBE5C9B70EAF94AD6CEB676F /* Compras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compras.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -331,6 +333,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE5C9B70EAF94AD6CEB676F /* Compras.swift */,
 				FBE54083EA9AEB16146DFB18 /* Compartir.swift */,
 				FBE5AD537A37DB03AF5B282A /* Musica.swift */,
 				FBE5551F663B674373F12F50 /* EntrenoIphone.swift */,
@@ -708,6 +711,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5E6707C0F42198A7EEFF7 /* Compras.swift in Sources */,
 				FBE546B7C4605944423B8E9F /* Compartir.swift in Sources */,
 				FBE5A1BF998664A53EBF57B6 /* Musica.swift in Sources */,
 				FBE5F3D9EFFA179DE0A3DC45 /* EntrenoIphone.swift in Sources */,

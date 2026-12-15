@@ -77,7 +77,14 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "musicaMando", returnType: CAPPluginReturnPromise),
         // (1.0.4) lo compartido desde Fotos con la extensión FBECompartir (Compartir.swift)
         CAPPluginMethod(name: "compartidosHay", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "compartidosTomar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "compartidosTomar", returnType: CAPPluginReturnPromise),
+        // (FBE Esencial en el App Store) la compra de Apple (Compras.swift)
+        CAPPluginMethod(name: "comprasEntorno", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasProductos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasComprar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasActivas", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasRestaurar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasGestionar", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -481,6 +488,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         // (tanda de diciembre) cómo van las subidas en segundo plano (la de un vídeo que acaba con la app dormida llega al volver)
         SubidasFondo.shared.alCambiar = { [weak self] e in self?.notifyListeners("subida", data: e, retainUntilConsumed: (e["estado"] as? String) != "subiendo") }
         SubidasFondo.shared.activar()
+        // (FBE Esencial) las renovaciones y las compras que estaban pendientes llegan aunque nadie esté comprando
+        escucharCompras()
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes
