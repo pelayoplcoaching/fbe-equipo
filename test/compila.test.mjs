@@ -166,8 +166,11 @@ import { readFileSync } from 'node:fs';
 // (1.0.4, 15/12/2026: las zonas de pulso, la carrera al reloj y la menopausia. Al abrir solo queda lo de siempre: comprobar
 // las zonas de lo hecho, guardar sin ellas si falta la 132, borrar la menopausia y los dos enchufes perezosos; el cálculo,
 // el botón y la barra van en sus trozos. Medido: 1856830 y 639340 bytes)
+// (FBE Esencial en el App Store, 15/12/2026: al abrir, comprobar con el iPhone lo que tiene pagado quien va por su cuenta,
+// el aviso de «Volver a FBE Esencial» y la fila de «Tu suscripción»; los planes, la compra y crear la cuenta van en sus
+// trozos. Medido: 1858761 y 640078 bytes)
 const PRESUPUESTO = {
-  js: { crudo: 1814, gz: 625 },
+  js: { crudo: 1816, gz: 626 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   css: { crudo: 968, gz: 172 },

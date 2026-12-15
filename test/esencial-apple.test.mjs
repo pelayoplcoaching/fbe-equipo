@@ -194,5 +194,80 @@ console.log('\nLo nativo');
   check(/Compras\.swift in Sources/.test(leer('nativa/ios/App/App.xcodeproj/project.pbxproj')), 'Compras.swift va en la app');
 }
 
+console.log('\nLa web: el puente con el iPhone (esencial-compra.js, con un iPhone de mentira)');
+{
+  const esbuild = await import('esbuild');
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { pathToFileURL } = await import('node:url');
+  const salida = join(mkdtempSync(join(tmpdir(), 'fbe-esc-')), 'c.mjs');
+  await esbuild.build({ entryPoints: [new URL('../web/src/ui/esencial-compra.js', import.meta.url).pathname], bundle: true, platform: 'node', format: 'esm', outfile: salida, logLevel: 'error' });
+  const llamadas = [];
+  let respuestaCompra = { estado: 'hecha', jws: 'j1' };
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { FbeApp: {
+    comprasEntorno: async () => ({ entorno: 'sandbox' }),
+    comprasProductos: async ({ ids }) => ({ productos: ids.filter((i) => !i.includes('nutricion.anual')).map((id) => ({ id, precio: id.includes('anual') ? '199,99 €' : '19,99 €', importe: id.includes('anual') ? 199.99 : 19.99, moneda: 'EUR' })) }),
+    comprasComprar: async (x) => { llamadas.push(['comprar', x]); return respuestaCompra; },
+    comprasActivas: async () => ({ compras: [{ jws: 'activa1' }] }),
+    comprasRestaurar: async () => { llamadas.push(['restaurar']); return { compras: [] }; },
+  } } };
+  const m = await import(pathToFileURL(salida).href);
+  const backend = { funcion: async (n, c) => { llamadas.push([n, c]); return { ok: true, acceso: true, nueva: true }; } };
+  check(m.conComprasApple() && await m.compraAbiertaAhora(), 'con la app que trae la compra y en sandbox (TestFlight, el revisor): abierta');
+  const ps = await m.planes();
+  check(ps.length === 3 && ps[0].id === 'fbe.esencial.nutricion.mensual' && ps[0].nivel === 'nutricion' && ps[0].precio === '19,99 €' && !ps.some((p) => p.id === 'fbe.esencial.nutricion.anual'),
+    'los planes con el precio de Apple (los que Apple no da, fuera)');
+  let r = await m.comprar(backend, 'fbe.esencial.entrenamiento.mensual', 'cuenta-1');
+  check(r.estado === 'hecha' && r.acceso && r.nueva && llamadas.some(([n, x]) => n === 'comprar' && x.cuenta === 'cuenta-1') && llamadas.some(([n, c]) => n === 'apple-compras' && c.jws[0] === 'j1'),
+    'comprar: con el id de la cuenta, y la compra al servidor');
+  respuestaCompra = { estado: 'pendiente' };
+  r = await m.comprar(backend, 'fbe.esencial.entrenamiento.mensual', 'cuenta-1');
+  check(r.estado === 'pendiente', 'pendiente de aprobación (En familia), se dice');
+  llamadas.length = 0;
+  r = await m.sincronizar(backend);
+  check(r.acceso && llamadas[0][0] === 'apple-compras' && llamadas[0][1].jws[0] === 'activa1', 'al abrir: lo que el iPhone tiene pagado, al servidor');
+  llamadas.length = 0;
+  r = await m.sincronizar(backend, { restaurar: true });
+  check(r.ninguna && llamadas.length === 1 && llamadas[0][0] === 'restaurar', '«Restaurar compras» sin nada que restaurar: lo dice, sin molestar al servidor');
+  globalThis.Capacitor.isNativePlatform = () => false;
+  check(!m.conComprasApple(), 'en el navegador no hay compra de Apple');
+}
+
+console.log('\nLa web: pantallas');
+{
+  const E = await import('../web/src/logica/esencial.js');
+  check(E.soloEnLaWeb({ modalidad: 'por_su_cuenta' }, true, false) && !E.soloEnLaWeb({ modalidad: 'por_su_cuenta' }, true, true) && !E.soloEnLaWeb({ modalidad: 'por_su_cuenta' }, false, false),
+    'en la app que trae la compra, FBE Esencial se usa entero (pague con Apple o en la web); en las de antes, el aviso de siempre');
+  const ec = leer('web/src/ui/EsencialCompra.jsx');
+  check(/elegido\.precio/.test(ec) && !/19,99|29,99|199 €|299 €/.test(ec), 'el precio sale de Apple (en la moneda de cada país), nunca escrito a mano');
+  check(/se renueva sola cada/.test(ec) && /se cobra en tu cuenta de Apple al confirmar la compra/.test(ec) && /al menos 24 horas antes de que se renueve/.test(ec)
+    && /stdeula/.test(ec) && /Política de privacidad/.test(ec) && /Restaurar compras/.test(ec), 'lo que pide Apple (3.1.2): renovación, cobro, cómo cancelar, condiciones, privacidad y restaurar');
+  check(/Empiezas el lunes siguiente a tu compra/.test(ec) && /FBE Esencial se abre el 3 de enero/.test(ec), 'cuándo empieza y, antes del 3/1, que aún no se abre');
+  check(/Plantilla según tu objetivo, tus días, tu material y tu nivel/.test(ec) && /Menú semanal con las recetas del recetario/.test(ec), 'los niveles, con las frases de su página de FBE Esencial');
+  const en = leer('web/src/ui/Entrada.jsx');
+  check(/Empezar con FBE Esencial/.test(en) && /function CrearCuentaEsencial/.test(en) && /useEsencialApple\(modo !== 'demo' && !enlace\)/.test(en),
+    'en la puerta, «Empezar con FBE Esencial» (sin código) solo en la app que trae la compra, abierta, y nunca con una invitación');
+  check(/<PlanesEsencial cuentaId=\{backend\.auth\.sesion\(\)\?\.user\?\.id\}/.test(en) && /Tengo un código|alCodigo=\{\(\) => setConCodigo\(true\)\}/.test(en),
+    'con la sesión y sin ficha: los planes, con «Tengo un código de invitación»');
+  check(/import\('\.\/EsencialCompra\.jsx'\)/.test(en) && !/from '\.\/EsencialCompra\.jsx'/.test(en), 'los planes van en su trozo');
+  const app = leer('web/src/ui/App.jsx');
+  check(/soloEnLaWeb\(estado\.atleta, esApp\(\), conCompras\)/.test(app) && /m\.sincronizar\(backend\)/.test(app) && /m\.escucharCompras\(backend, releer\)/.test(app),
+    'al entrar, lo pagado al servidor y las renovaciones con la app abierta');
+  check(/atleta\.esencial_apple && pluginNativo\('FbeApp'\)\?\.comprasProductos \? <VolverEsencial \/>/.test(leer('web/src/ui/atleta/Hoy.jsx')), 'su suscripción terminó: «Volver a FBE Esencial» en Hoy');
+  check(/titulo="Tu suscripción"/.test(leer('web/src/ui/Ajustes.jsx')) && /m\.gestionar\(\)/.test(leer('web/src/ui/Ajustes.jsx')), 'en Ajustes, «Tu suscripción»: gestionarla en Apple y restaurar');
+}
+
+console.log('\nLa política 2026-12.62');
+{
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const sec = legal.PRIVACIDAD.find(([t]) => t === 'FBE Esencial en la app de iPhone')?.[1] || '';
+  check(legal.VERSION_LEGAL === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.61', '2026-12.62').length === 1
+    && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'la política nueva, con su novedad corta en el aviso');
+  check(/el pago lo hace Apple/.test(sec) && /no vemos tu tarjeta/.test(sec) && /pasa a baja/.test(sec) && /en tu cuenta de Apple/.test(sec) && /se borra con tu cuenta/.test(sec),
+    '«FBE Esencial en la app de iPhone»: quién cobra, qué se guarda, la baja y dónde se cambia');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

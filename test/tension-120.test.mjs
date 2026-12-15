@@ -58,7 +58,7 @@ check(avisosFicha(c, { hoy }).some((a) => /^Tensión alta: en los ejercicios gra
 check(fichaParaLeer({ ficha: { respira: 'aguantar' } }).respira === 'aguantar' && !tieneTensionAlta({ otras: ['medicacion'] }) && !tieneTensionAlta(null), 'la ficha sabe si es de las de aguantar el aire; sin tensión alta, nada');
 
 console.log('\nLa política');
-check(VERSION_LEGAL === '2026-12.61' && VERSION_LEGAL_SIN_120 === '2026-12.51' && await api.versionLegal() === '2026-12.61' && NOVEDADES_PRIVACIDAD[9][3] === '2026-12.52' && NOVEDADES_PRIVACIDAD[9][2].length <= 260,
+check(VERSION_LEGAL === '2026-12.62' && VERSION_LEGAL_SIN_120 === '2026-12.51' && await api.versionLegal() === '2026-12.62' && NOVEDADES_PRIVACIDAD[10][3] === '2026-12.52' && NOVEDADES_PRIVACIDAD[10][2].length <= 260,
   'con la 120 (y la 128), la 2026-12.57 (y la novedad de la 120, corta)');
 
 console.log('\nUna base sin la 120');

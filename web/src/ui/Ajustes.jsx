@@ -30,7 +30,7 @@ export const VERSION_APP = typeof __APP_VERSION__ === 'undefined' ? '' : String(
 // (v0.207) Interruptor, en su propio archivo (Hoy y las notificaciones lo usan y así no cargan los ajustes al abrir la app)
 import { Interruptor } from './Interruptor.jsx';
 import { esIOS } from './pulido.js';
-import { esApp } from './nativo.js';
+import { esApp, pluginNativo } from './nativo.js';
 import { perezoso } from './perezoso.jsx';
 import { verManual, conPrevia } from '../logica/manual-ruta.js';
 // (belleza 343) la hoja «Gestos», en su propio trozo
@@ -66,7 +66,7 @@ function detalleLigero(a) {
 }
 
 export function AjustesDispositivo({ coach = false, antes = null }) {
-  const { modo, atleta } = useApp() || {};
+  const { modo, atleta, backend } = useApp() || {};
   // (FBE Esencial) quien va por su cuenta no tiene coach: lo suyo lo puede ver Pelayo
   const suyo = !coach && atleta?.modalidad === 'por_su_cuenta';
   const [a, setA] = useState(leerAjustes);
@@ -102,8 +102,17 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   };
   const resumenSonido = [a.sonido ? 'Sonido' : 'Sin sonido', a.voz && hayVoz() ? 'voz' : null, a.sonido && a.vozBloqueo && plataformaPistaAqui() ? 'avisa con el móvil bloqueado' : null, a.vibracion ? 'vibración' : null,
     a.descansoDefecto ? `descanso ${mmss(a.descansoDefecto)}` : 'sin descanso automático'].filter(Boolean).join(', ');
+  // (FBE Esencial en el App Store) quien lo compró con Apple: su suscripción se cambia o se cancela en su cuenta de Apple
+  const conApple = !coach && !!atleta?.esencial_apple && !!pluginNativo('FbeApp')?.comprasProductos;
+  const enApple = (que) => import('./esencial-compra.js').then((m) => (que === 'gestionar' ? m.gestionar() : m.sincronizar(backend, { restaurar: true }))).catch(() => {});
   return (
     <>
+    {conApple && (
+      <GrupoIos titulo="Tu suscripción" id="grupo-suscripcion" pie="Se cobra en tu cuenta de Apple. Si la cancelas, sigues dentro hasta el final del periodo pagado.">
+        <FilaIos icono="estrella" titulo="FBE Esencial" detalle="Cambiar de plan o darte de baja, en tu cuenta de Apple" alTocar={() => enApple('gestionar')} etiqueta="Gestionar la suscripción" />
+        <FilaIos icono="reiniciar" titulo="Restaurar compras" detalle="Si cambias de iPhone o algo no cuadra" alTocar={() => enApple('restaurar')} etiqueta="Restaurar compras" />
+      </GrupoIos>
+    )}
     {conManual && (
       <GrupoIos titulo="Ayuda" id="grupo-ayuda">
         <FilaIos icono="documento" titulo="Manual de la app" detalle="Cómo se usa cada parte de la app, paso a paso, con dibujos y capturas"

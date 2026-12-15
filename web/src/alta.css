@@ -124,3 +124,26 @@
 /* (sin coach, tanda 2) el cierre de la semana en Hoy: que hace cada opcion y "Esta semana no puedo" */
 .cierre-que { margin: 0; padding-left: var(--esp-18); display: grid; gap: var(--esp-4); color: var(--tinta-2); }
 .cierre-pausa { margin: 0; justify-self: start; }
+
+/* (FBE Esencial en el App Store, 15/12/2026) Los planes en la app de iPhone (EsencialCompra.jsx) y su entrada sin codigo
+   en la puerta. Clases propias con el prefijo esc-. */
+.esc-niveles { display: grid; gap: var(--esp-8); }
+.esc-nivel {
+  display: grid; gap: var(--esp-6); width: 100%; padding: var(--esp-12) var(--esp-14); text-align: left; font: inherit; color: var(--tinta);
+  border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); cursor: pointer;
+}
+.esc-nivel.esc-elegido { border-color: var(--acento-a55); background: var(--acento-a12); }
+.esc-nivel:focus-visible, .esc-periodo button:focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); }
+.esc-nivel-t { display: flex; align-items: center; gap: var(--esp-8); font-weight: 700; font-size: var(--letra-17); }
+.esc-nivel-t svg { width: var(--esp-20); height: var(--esp-20); color: var(--morado); }
+.esc-punto { display: inline-block; width: var(--esp-16); height: var(--esp-16); margin: var(--esp-2); border: var(--filo-fuerte) solid var(--linea); border-radius: var(--r-pildora); }
+.esc-puntos { margin: 0; padding-left: var(--esp-22); display: grid; gap: var(--esp-4); color: var(--tinta-2); font-size: var(--letra-14); }
+.esc-periodo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-4); padding: var(--esp-4); border-radius: var(--r-pildora); background: var(--hoja-2); }
+.esc-periodo button { min-height: 44px; border: 0; border-radius: var(--r-pildora); background: transparent; color: var(--tinta-2); font: inherit; font-weight: 600; cursor: pointer; }
+.esc-periodo button.esc-elegido { background: var(--hoja); color: var(--tinta); box-shadow: var(--sombra-1); }
+.esc-precio { margin: 0; text-align: center; color: var(--tinta-2); }
+.esc-precio b { display: block; font-size: var(--letra-28); color: var(--tinta); }
+.esc-letra { margin: 0; }
+.esc-enlaces { display: flex; flex-wrap: wrap; gap: var(--esp-12); align-items: center; margin: 0; }
+.esc-mas { justify-content: center; }
+.esc-volver { justify-self: start; }

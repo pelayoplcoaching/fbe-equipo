@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.328': {
+    // (15/12/2026: FBE Esencial en la app de iPhone con la compra de Apple, con la política 2026-12.62 y la migración 133. Sale
+    // con la app de la tienda que trae la compra; aquí no sale nada)
+  },
   '0.327': {
     // (15/12/2026: cinco más para la app 1.0.4 de la tienda, aprobadas por Pelayo a las 10:26, con la política 2026-12.61 y la
     // migración 132. Todo es de la app de iPhone (la carrera al reloj, las zonas de cada cardio, la menopausia, Apple Music y

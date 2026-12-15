@@ -112,7 +112,7 @@ console.log('\nLa migración 132 (PGlite)');
   await su();
   check(await falla(`insert into public.salud_diaria (atleta_id, fecha, menopausia) values ($1, '2026-01-01', 'x')`, [aa]), 'la base solo acepta peri, meno o no');
   const m132 = leer('supabase/migraciones/132_zonas_menopausia.sql');
-  check(/values \(132\)/.test(m132) && /where numero = 131\)/.test(m132) && leer('web/src/datos/migracion.js').includes('MIGRACION_ULTIMA = 132'), 'con su cabecera, su número y la app la espera');
+  check(/values \(132\)/.test(m132) && /where numero = 131\)/.test(m132) && /MIGRACION_ULTIMA = 13[2-9]/.test(leer('web/src/datos/migracion.js')), 'con su cabecera, su número y la app la espera');
 }
 
 console.log('\nLo nativo, enchufado (se compila en GitHub)');
@@ -133,7 +133,7 @@ console.log('\nLa política 2026-12.61 (1.0.4)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = legal.PRIVACIDAD.find(([t]) => t === 'La app de iPhone')?.[1] || '';
   const datos = legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.60', '2026-12.61').length === 1
+  check(legal.VERSION_LEGAL === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.60', '2026-12.61').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'la política nueva, con su novedad corta en el aviso');
   check(datos.includes('frecuencia cardiaca (también el tiempo en cada zona de pulso de tus cardios)') && datos.endsWith('tu VO2max, el día de tu ciclo y si estás en la perimenopausia o en la menopausia.'),
     '«Qué datos»: las zonas de los cardios y la perimenopausia o la menopausia');
