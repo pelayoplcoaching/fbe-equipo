@@ -68,6 +68,7 @@
 		FBE540F16F8D87FBDCB2AF35 /* RelojWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5E6F7FE4FAFA04EC0214A /* RelojWidgets.swift */; };
 		FBE584BB8D05D8590F0DE5DB /* WidgetsDatos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5A1D10000000000000001 /* WidgetsDatos.swift */; };
 		FBE5CD6D55BBE8BF392C4B64 /* FBERelojWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE5BEAFFAF9C008768EAA34 /* FBERelojWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FBE5A1BF998664A53EBF57B6 /* Musica.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5AD537A37DB03AF5B282A /* Musica.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -221,6 +222,7 @@
 		FBE5664797843BDDB2558364 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FBE5743903F848B44BEB6000 /* FBERelojWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FBERelojWidgets.entitlements; sourceTree = "<group>"; };
 		FBE5BEAFFAF9C008768EAA34 /* FBERelojWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBERelojWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBE5AD537A37DB03AF5B282A /* Musica.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Musica.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -301,6 +303,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE5AD537A37DB03AF5B282A /* Musica.swift */,
 				FBE5551F663B674373F12F50 /* EntrenoIphone.swift */,
 				FBE5BCE87B111331DA473EB0 /* Bloqueo.swift */,
 				FBE53AA6AC804C54A2185525 /* Camara.swift */,
@@ -636,6 +639,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5A1BF998664A53EBF57B6 /* Musica.swift in Sources */,
 				FBE5F3D9EFFA179DE0A3DC45 /* EntrenoIphone.swift in Sources */,
 				FBE5D63E881A96987376365B /* Bloqueo.swift in Sources */,
 				FBE5EB7C6D87042EEFA76310 /* Camara.swift in Sources */,

@@ -54,8 +54,8 @@ console.log('\nSalidas continuas y casos raros');
 console.log('\nEl puente nativo');
 {
   const s = leer('nativa/ios/App/App/FbeSaludPlugin.swift');
-  check(/CAPPluginMethod\(name: "carreraReloj"/.test(s) && /import WorkoutKit/.test(s) && /WorkoutScheduler\.shared\.requestAuthorization\(\)/.test(s) && /openInWorkoutApp\(\)/.test(s),
-    'FbeSalud.carreraReloj: pide permiso, la programa para hoy y la abre en el reloj');
+  check(/CAPPluginMethod\(name: "carreraReloj"/.test(s) && /import WorkoutKit/.test(s) && /WorkoutScheduler\.shared\.requestAuthorization\(\)/.test(s) && /WorkoutScheduler\.shared\.schedule\(/.test(s) && !/try await \w+\.openInWorkoutApp\(\)/.test(s),
+    'FbeSalud.carreraReloj: pide permiso y la programa para ahora (abrirla desde el iPhone no se puede: openInWorkoutApp es solo del reloj)');
   check(/CustomWorkout\.supportsAlert/.test(s) && /HeartRateRangeAlert/.test(s) && /SpeedRangeAlert/.test(s) && /SpeedThresholdAlert/.test(s), 'los avisos de pulso y de ritmo, solo si el reloj los acepta');
   const p = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
   check((p.match(/"-weak_framework",\n\t+WorkoutKit,/g) || []).length === 2, 'WorkoutKit se enlaza débil (la app sigue abriendo en iOS 15 y 16)');

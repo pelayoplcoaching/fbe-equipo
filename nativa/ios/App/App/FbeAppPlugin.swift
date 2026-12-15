@@ -68,7 +68,13 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "camaraContexto", returnType: CAPPluginReturnPromise),
         // (nativas: 9) «Bloquear con Face ID» (Bloqueo.swift)
         CAPPluginMethod(name: "bloqueoEstado", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "bloqueoPoner", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "bloqueoPoner", returnType: CAPPluginReturnPromise),
+        // (1.0.4) tu música de Apple Music en la sesión (Musica.swift)
+        CAPPluginMethod(name: "musicaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaPermiso", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaListas", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaPoner", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaMando", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"

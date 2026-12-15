@@ -22,8 +22,8 @@ export function AlReloj({ pauta, perfil, titulo }) {
     vibrar('toque');
     setEstado({ cargando: true });
     try {
-      const x = await S.carreraReloj({ plan, abrir: true });
-      if (x?.ok) { vibrar('hecho'); setEstado({ ok: true, texto: x.abierta ? 'Abierta en tu Apple Watch: empieza cuando quieras.' : 'Ya está en la app Entreno de tu Apple Watch.' }); }
+      const x = await S.carreraReloj({ plan });
+      if (x?.ok) { vibrar('hecho'); setEstado({ ok: true, texto: 'Ya está en la app Entreno de tu Apple Watch: ábrela en el reloj y empieza cuando quieras.' }); }
       else { vibrar('aviso'); setEstado({ texto: RELOJ_MOTIVO[x?.motivo] || 'No se ha podido mandar al reloj.' }); }
     } catch { vibrar('aviso'); setEstado({ texto: 'No se ha podido mandar al reloj.' }); }
   };

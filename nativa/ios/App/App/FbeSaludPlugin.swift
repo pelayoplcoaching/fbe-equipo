@@ -362,14 +362,13 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // MARK: - (1.0.4) La salida de carrera, al Apple Watch
 
-    /// carreraReloj({ plan, abrir? }): el plan de logica/carrera-reloj.js como entreno propio de la app Entreno del reloj
-    /// (WorkoutKit, iOS 17): se programa para hoy (sale en la app Entreno, en «Programados») y, con abrir, se abre en el
-    /// reloj si está cerca. Los programados de días pasados se quitan. -> { ok, abierta?, motivo? } (motivo: «version»,
-    /// «sin-reloj», «sin-permiso», «plan»)
+    /// carreraReloj({ plan }): el plan de logica/carrera-reloj.js como entreno propio de la app Entreno del reloj
+    /// (WorkoutKit, iOS 17): se programa para ahora y sale en la app Entreno del reloj (abrirlo desde el iPhone no se
+    /// puede: openInWorkoutApp es solo de watchOS). Los programados de días pasados se quitan. -> { ok, motivo? }
+    /// (motivo: «version», «sin-reloj», «sin-permiso», «plan»)
     @objc func carreraReloj(_ call: CAPPluginCall) {
         guard #available(iOS 17.0, *) else { call.resolve(["ok": false, "motivo": "version"]); return }
         guard let plan = call.getObject("plan") else { call.resolve(["ok": false, "motivo": "plan"]); return }
-        let abrir = call.getBool("abrir", true)
         Task {
             guard WorkoutScheduler.isSupported else { call.resolve(["ok": false, "motivo": "sin-reloj"]); return }
             let permiso = await WorkoutScheduler.shared.requestAuthorization()
@@ -384,9 +383,7 @@ public class FbeSaludPlugin: CAPPlugin, CAPBridgedPlugin {
                 if let d = cal.date(from: s.date), d < hoy { await WorkoutScheduler.shared.remove(s.plan, at: s.date) }
             }
             await WorkoutScheduler.shared.schedule(wp, at: cal.dateComponents([.year, .month, .day, .hour, .minute], from: Date()))
-            var abierta = false
-            if abrir { do { try await wp.openInWorkoutApp(); abierta = true } catch { abierta = false } }
-            call.resolve(["ok": true, "abierta": abierta])
+            call.resolve(["ok": true])
         }
     }
 
