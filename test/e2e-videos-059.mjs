@@ -235,7 +235,9 @@ export async function probarVideos059({ navegador, check, base = 'http://localho
     // (si no llega el aviso, se apunta qué avisos salieron mientras y cómo estaba la subida, para saber si fue un error o
     // si se quedó parada)
     const avisosVistos = []; let mirando = true;
-    (async () => { while (mirando) { const t = await p.locator('.toast').allTextContents().catch(() => []); for (const x of t) if (!avisosVistos.includes(x)) avisosVistos.push(x); await p.waitForTimeout(150); } })();
+    // (15/12/2026) con su «catch»: si el navegador se cierra mientras mira (le pasó a GitHub), la prueba falla con su
+    // mensaje y se repite, en vez de tumbar el proceso entero (y con él el resto del trozo y su repetición)
+    (async () => { while (mirando) { const t = await p.locator('.toast').allTextContents().catch(() => []); for (const x of t) if (!avisosVistos.includes(x)) avisosVistos.push(x); await p.waitForTimeout(150); } })().catch(() => { mirando = false; });
     try { await p.locator('.toast', { hasText: 'Vídeo modelo guardado' }).waitFor({ timeout: 30000 }); }
     catch (e) {
       const estado = (await tec.locator('.gestion-modelos').innerText().catch(() => '?')).replace(/\s+/g, ' ').slice(0, 300);
