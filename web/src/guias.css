@@ -109,3 +109,11 @@
 .compartir-fila { margin-top: var(--esp-14); }
 .glosario-hallado li { padding: var(--esp-10) var(--esp-14); }
 @media (prefers-contrast: more) { .tg-marco.tg-con-aro { background: conic-gradient(var(--tinta) calc(var(--p, 0) * 360deg), var(--linea) 0); } }
+/* (App Store, 15/12/2026) La portada de la guia se funde y se queda atras al bajar: ligada al desplazamiento (no se mueve
+   sola), solo donde el navegador lo sabe hacer y sin "reducir movimiento". */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lec-portada:not(#n) { animation: lec-portada-funde linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes lec-portada-funde { to { opacity: .15; transform: translateY(22%) scale(.96); } }

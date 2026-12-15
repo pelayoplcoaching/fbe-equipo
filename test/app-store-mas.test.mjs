@@ -24,7 +24,7 @@ console.log('Aprende: «Sigue donde lo dejaste», la letra y las marcas de la ba
   const g = leer('web/src/ui/Guias.jsx'), l = leer('web/src/ui/lectura.jsx'), css = leer('web/src/vista-b.css');
   check(g.includes('<BarraLectura raiz={raiz} clave={clave} recordar />') && l.includes("CLAVE_POR_DONDE = 'fbe-guias-por-donde'") && g.includes('<SeguirLeyendo'), 'el lector apunta por dónde va y Aprende lo ofrece arriba');
   check(css.includes('--letra-lectura: ui-serif, "New York"') && css.includes('calc(var(--letra-17) * var(--lec-escala, 1))') && l.includes("el.addEventListener('touchmove', mueve, { passive: false })"), 'la letra de lectura del iPhone y el pellizco');
-  check(css.includes('@supports (animation-timeline: view())') && css.includes('prefers-reduced-motion: no-preference') && g.includes('portada-guia lec-portada'), 'la portada se funde al bajar, solo donde se puede y sin «reducir movimiento»');
+  check(leer('web/src/guias.css').includes('@supports (animation-timeline: view())') && leer('web/src/guias.css').includes('.lec-portada:not(#n) { animation: lec-portada-funde') && !css.includes('@keyframes lec-portada') && g.includes('portada-guia lec-portada'), 'la portada se funde al bajar, solo donde se puede y sin «reducir movimiento»');
   check(g.includes('tg-con-aro') && leer('web/src/guias.css').includes('conic-gradient(var(--morado) calc(var(--p, 0) * 360deg)'), 'el aro de lo leído en cada portada');
 }
 

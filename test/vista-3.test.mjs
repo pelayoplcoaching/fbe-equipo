@@ -20,7 +20,7 @@ check(textoQuedan(3) === 'Te quedan 3 min' && textoQuedan(1) === 'Te queda 1 min
 
 console.log('\nCada pieza, en su sitio');
 const guias = src('ui/Guias.jsx'), prog = src('ui/atleta/Progreso.jsx'), lec = src('ui/lectura.jsx'), ayuda = src('ui/atleta/EsencialAyuda.jsx');
-check(/class="pila lector-guia lec-modo"/.test(guias) && /<BarraLectura raiz=\{raiz\} clave=\{clave\} \/>/.test(guias), '(271, 272) las guías: la barra de lectura y el modo lectura');
+check(/class="pila lector-guia lec-modo"/.test(guias) && /<BarraLectura raiz=\{raiz\} clave=\{clave\}( recordar)? \/>/.test(guias), '(271, 272) las guías: la barra de lectura y el modo lectura');
 check(/<BarraLectura raiz=\{texto\} clave=\{r\.id\} \/>/.test(ayuda), '(271) y la revisión semanal, con su barra');
 check(/<FinGuia clave=\{clave\} alSiguiente=\{alSiguiente\} \/>/.test(guias) && /Guía leída/.test(guias) && /La siguiente/.test(guias) && /alSiguiente=\{\(g\) => \{ setAbierta/.test(guias), '(273) al acabar: «Guía leída» y, en «Aprende», la siguiente');
 check(/leida=\{leidas\.has\(g\.clave\)\}/.test(guias) && /fbe-guias-leidas/.test(lec), 'y en la lista, las leídas con su «Leída» (en el móvil, solo su clave)');
