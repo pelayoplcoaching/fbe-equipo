@@ -73,6 +73,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   errores_app: 'los errores de la app: un registro técnico que se vacía solo',
   rendimiento_app: 'los tiempos de la app: un registro técnico que se vacía solo',
   presencia: 'quién está conectado ahora mismo',
+  apple_suscripciones: '(133) las suscripciones de FBE Esencial compradas con Apple: las tiene Apple y la app las vuelve a pedir al abrirse',
   chat_cupos: 'el contador del límite de mensajes por minuto',
   comunidad_cupos: 'el contador del límite de publicaciones por minuto',
   travesia_envios: 'el registro de envíos de La travesía, solo para que no se repitan',
