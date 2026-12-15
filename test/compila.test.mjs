@@ -166,6 +166,7 @@ import { readFileSync } from 'node:fs';
 // (1.0.4, 15/12/2026: las zonas de pulso, la carrera al reloj y la menopausia. Al abrir solo queda lo de siempre: comprobar
 // las zonas de lo hecho, guardar sin ellas si falta la 132, borrar la menopausia y los dos enchufes perezosos; el cálculo,
 // el botón y la barra van en sus trozos. Medido: 1856830 y 639340 bytes)
+// (y el manual, aún sin quien va por su cuenta: la comprobación de verManual. Medido: 1858075 y 639877 bytes)
 // (FBE Esencial en el App Store, 15/12/2026: al abrir, comprobar con el iPhone lo que tiene pagado quien va por su cuenta,
 // el aviso de «Volver a FBE Esencial» y la fila de «Tu suscripción»; los planes, la compra y crear la cuenta van en sus
 // trozos. Medido: 1858761 y 640078 bytes)

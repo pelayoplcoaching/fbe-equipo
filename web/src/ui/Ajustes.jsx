@@ -75,7 +75,7 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
   const [iaHoja, setIaHoja] = useState(false);
   const [natHoja, setNatHoja] = useState(false);
   const [manualHoja, setManualHoja] = useState(false);
-  const conManual = verManual({ coach, demo: modo === 'demo', previa: conPrevia() });
+  const conManual = verManual({ coach, demo: modo === 'demo', previa: conPrevia(), porSuCuenta: suyo });
   const cambiar = (k, v) => { const n = { ...a, [k]: v }; setA(n); guardarAjustes(n); };
   // (sonido, tanda 1) varios a la vez (un perfil de sonido)
   const cambiarVarios = (o) => { const n = { ...a, ...o }; setA(n); guardarAjustes(n); };
