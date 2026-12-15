@@ -315,7 +315,7 @@ console.log('Salud, entrenos y avisos, enchufados');
   check(delegado.includes('NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)') && delegado.includes('.capacitorDidFailToRegisterForRemoteNotifications')
     && /<key>aps-environment<\/key>\s*<string>development<\/string>/.test(ent) && config.plugins?.PushNotifications?.presentationOptions?.join() === 'badge,sound,alert',
     'los avisos del servidor: el token de Apple llega al plugin, el permiso de avisos remotos y se ven también con la app delante');
-  check(['FbeSaludPlugin.swift in Sources', 'ViewController.swift in Sources', 'PrivacyInfo.xcprivacy in Resources'].every((x) => pbx.split(x).length === 3) && pbx.split('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;').length === 3,
+  check(['FbeSaludPlugin.swift in Sources', 'ViewController.swift in Sources', 'PrivacyInfo.xcprivacy in Resources'].every((x) => pbx.split(`/* ${x} */`).length === 3) && pbx.split('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;').length === 3,
     'y está en el proyecto de Xcode (código, manifiesto de privacidad y permisos de Salud)');
   check(/<key>com\.apple\.developer\.healthkit<\/key>\s*<true\/>/.test(ent) && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(priv) && priv.includes('NSPrivacyCollectedDataTypeHealth') && priv.includes('NSPrivacyCollectedDataTypeFitness'),
     'con el permiso de Salud (HealthKit) y el manifiesto de privacidad: sin rastreo, y los datos que la app guarda');

@@ -74,7 +74,10 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "musicaPermiso", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "musicaListas", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "musicaPoner", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "musicaMando", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "musicaMando", returnType: CAPPluginReturnPromise),
+        // (1.0.4) lo compartido desde Fotos con la extensión FBECompartir (Compartir.swift)
+        CAPPluginMethod(name: "compartidosHay", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "compartidosTomar", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"

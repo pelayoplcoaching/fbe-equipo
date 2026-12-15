@@ -6,8 +6,10 @@ import { queToca } from '../logica/plan.js';
 // «Compartir → FBE Equipo» un vídeo desde la galería (v0.48, Android con la app instalada). El service worker lo deja
 // en una caché aparte del móvil y abre la app con ?compartido=1; aquí se coge, se elige el ejercicio y se envía como
 // vídeo de técnica con el recorte y la subida de siempre (por trozos, y guardado en el móvil si no hay cobertura).
-// En iPhone una app web no puede recibir lo que se comparte: allí se sigue enviando desde la sesión o el diario.
+// En iPhone una app web no puede recibir lo que se comparte; la app de iPhone sí, desde la 1.0.4 (extensión FBECompartir:
+// lo guarda en el iPhone y, al abrir o volver a la app, mirarNativos lo trae aquí y sigue el mismo camino).
 import { LIMITE_ARCHIVO_MB } from '../datos/api.js';
+import { pluginNativo } from './nativo.js';
 import { PDF_MAX_MB } from '../logica/chat.js';
 const CACHE = 'fbe-compartido';
 // Como en sw.js: una dirección que no existe (nadie puede pedirla) y solo MP4, MOV o WebM de hasta LIMITE_ARCHIVO_MB
@@ -42,8 +44,30 @@ async function aArchivo(r, nombreDefecto) {
   try { nombre = decodeURIComponent(r.headers.get('x-nombre') || nombre).slice(0, 120); } catch { /* */ }
   return new File([blob], nombre, { type: tipo });
 }
+// (1.0.4) La app de iPhone con la extensión de compartir (FbeApp.compartidosHay)
+export const conCompartirNativo = () => !!pluginNativo('FbeApp')?.compartidosHay;
+const tomarNativos = () => (conCompartirNativo() ? import('./compartido-nativo.js').then((m) => m.tomarNativos(valeCompartido)).catch(() => []) : Promise.resolve([]));
+// Al abrir la app y cada vez que se vuelve a ella: si la extensión ha dejado algo, alHaber() (que lo lee con leerCompartidos)
+export function mirarNativos(alHaber) {
+  const P = pluginNativo('FbeApp');
+  if (!P?.compartidosHay || typeof document === 'undefined') return undefined;
+  let ocupado = false;
+  const mirar = async () => {
+    if (ocupado || document.visibilityState === 'hidden') return;
+    ocupado = true;
+    try { if (((await P.compartidosHay())?.n || 0) > 0) await alHaber(); } catch { /* */ } finally { ocupado = false; }
+  };
+  mirar();
+  const alVolver = () => { if (document.visibilityState === 'visible') mirar(); };
+  document.addEventListener('visibilitychange', alVolver);
+  return () => document.removeEventListener('visibilitychange', alVolver);
+}
 export async function leerCompartidos() {
-  if (typeof caches === 'undefined') return [];
+  const nativos = await tomarNativos();
+  if (typeof caches === 'undefined') return nativos;
+  return [...nativos, ...(await leerCache())].slice(0, 10);
+}
+async function leerCache() {
   try {
     const c = await caches.open(CACHE);
     const out = [];
@@ -66,6 +90,8 @@ export async function leerCompartido() {
 }
 export async function borrarCompartido() {
   try { if (typeof caches !== 'undefined') { const c = await caches.open(CACHE); for (const k of await c.keys()) await c.delete(k); } } catch { /* */ }
+  // (1.0.4) y lo que esperaba en el iPhone (pasa a la carpeta de la app, que se vacía sola a la semana)
+  try { if (conCompartirNativo()) await pluginNativo('FbeApp').compartidosTomar(); } catch { /* */ }
 }
 // Para el chat: lo compartido espera aquí (en memoria) a que se abra la conversación elegida, que lo pone en su bandeja de
 // adjuntos (sin enviarlo: se envía como cualquier foto, vídeo o PDF)
@@ -92,10 +118,12 @@ export function RecibirCompartidoCoach({ alAbrirChat }) {
   const [archivos, setArchivos] = useState(null);
   const atletas = useCarga(() => (archivos ? api.atletas() : Promise.resolve([])), [!!archivos]);
   useEffect(() => {
-    if (!pideCompartido()) return;
+    const recibir = (ok) => leerCompartidos().then((fs) => { if (fs.length) setArchivos(fs); else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error'); });
+    // (1.0.4) en la app de iPhone, lo compartido desde Fotos: al abrir y al volver a la app
+    if (!pideCompartido()) return mirarNativos(() => recibir(true));
     const ok = new URLSearchParams(location.search).get('compartido') === '1';
     limpiarDireccion(['compartido', 'accion']);
-    leerCompartidos().then((fs) => { if (fs.length) setArchivos(fs); else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error'); });
+    recibir(ok);
   }, []);
   if (!archivos) return null;
   // (FBE Esencial: quien va por su cuenta no tiene chat: lo que le mandaras no lo vería)
@@ -122,19 +150,22 @@ export function RecibirCompartido({ programa }) {
   const [ejercicio, setEjercicio] = useState('');
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
-    if (!pideCompartido()) return;
-    const ok = new URLSearchParams(location.search).get('compartido') === '1';
-    limpiarDireccion(['compartido']);
-    if (propio || atleta.estado === 'baja') { borrarCompartido(); if (ok) aviso(atleta.estado === 'baja' ? 'Tu cuenta está de baja: no se puede enviar el vídeo' : 'En el modo atleta no se envían vídeos'); return; }
-    // (FBE Esencial) quien va por su cuenta no envía vídeos ni tiene chat con su coach
-    if (atleta.modalidad === 'por_su_cuenta') { borrarCompartido(); if (ok) aviso('En FBE Esencial no se envían vídeos ni archivos'); return; }
-    // (v0.56) un vídeo solo: elegir si va como vídeo de técnica o por el chat; lo demás (fotos, PDF, varios), al chat
-    leerCompartidos().then((fs) => {
+    const recibir = async (ok) => {
+      if (propio || atleta.estado === 'baja') { await borrarCompartido(); if (ok) aviso(atleta.estado === 'baja' ? 'Tu cuenta está de baja: no se puede enviar el vídeo' : 'En el modo atleta no se envían vídeos'); return; }
+      // (FBE Esencial) quien va por su cuenta no envía vídeos ni tiene chat con su coach
+      if (atleta.modalidad === 'por_su_cuenta') { await borrarCompartido(); if (ok) aviso('En FBE Esencial no se envían vídeos ni archivos'); return; }
+      // (v0.56) un vídeo solo: elegir si va como vídeo de técnica o por el chat; lo demás (fotos, PDF, varios), al chat
+      const fs = await leerCompartidos();
       setMirado(true);
       if (fs.length === 1 && TIPOS_VIDEO.includes(fs[0].type)) setArchivo(fs[0]);
       else if (fs.length) { dejarParaChat(atleta.id, fs); irAlChat(); }
       else if (ok) aviso('No ha llegado nada que se pueda enviar: fotos, vídeos o PDF', 'error');
-    });
+    };
+    // (1.0.4) en la app de iPhone, lo compartido desde Fotos: al abrir y al volver a la app
+    if (!pideCompartido()) return mirarNativos(() => recibir(true));
+    const ok = new URLSearchParams(location.search).get('compartido') === '1';
+    limpiarDireccion(['compartido']);
+    recibir(ok);
   }, []);
   const irAlChat = () => { try { if (location.hash !== '#mensajes') location.hash = '#mensajes'; else window.dispatchEvent(new HashChangeEvent('hashchange')); } catch { /* */ } };
   const opciones = useEjerciciosParaVideo(programa, !!archivo);
