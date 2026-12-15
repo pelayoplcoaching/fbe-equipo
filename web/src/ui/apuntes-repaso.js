@@ -7,7 +7,7 @@ import { leerApuntes } from './apuntes.js';
 
 // (App Store, 15/12/2026) Lo que dice cada apunte visto (su pregunta y su respuesta, cortas: logica/apuntes.js,
 // tarjetaDeRepaso), en el móvil, para poder repasarlo desde el aviso del iPhone sin cargar las guías. Los 150 últimos.
-const claveTarjetas = (atletaId) => `fbe-apuntes-tarjetas-${atletaId}`;
+const claveTarjetas = (atletaId) => `fbe-repaso-tarjetas-${atletaId}`;   // (no empieza por «fbe-apuntes-»: ese es el estado de los apuntes)
 const leerTarjetas = (atletaId) => { try { const o = JSON.parse(localStorage.getItem(claveTarjetas(atletaId)) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
 export function recordarTarjeta(atletaId, a) {
   const t = tarjetaDeRepaso(a);

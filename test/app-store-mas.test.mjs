@@ -109,6 +109,8 @@ console.log('Lo que pesa al abrir');
   check(!leer('web/src/logica/aprende-ruta.js').includes('itemsAprende') && !leer('web/src/logica/apuntes.js').includes('export function tarjetaDeRepaso') && !leer('web/src/ui/apuntes.js').includes('export function siguienteRepaso'), 'lo de Aprende y del repaso que no hace falta al abrir, en sus módulos');
 }
 
+check(leer('web/src/ui/apuntes-repaso.js').includes('`fbe-repaso-tarjetas-${atletaId}`') && !/fbe-apuntes-tarjetas/.test(leer('web/src/ui/apuntes-repaso.js')), 'las tarjetas del repaso no se guardan con el prefijo del estado de los apuntes (fbe-apuntes-)');
+
 console.log('Los iconos del lobo');
 {
   const { readdirSync, existsSync } = await import('node:fs');
