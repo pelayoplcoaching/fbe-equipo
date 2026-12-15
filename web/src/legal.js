@@ -198,7 +198,8 @@
 // 1,2,3,4,6,8 y 9»; doc «claude/propuesta-tanda-dic-funcionalidades.md»).
 // (FBE Esencial en el App Store) 2026-12.62: «FBE Esencial en la app de iPhone»: el pago lo hace Apple; qué nos dice Apple y
 // qué guardamos (plan, hasta cuándo, si se renueva y los números de la compra), la baja al terminar y que todo se cambia en la
-// cuenta de Apple. Con la migración 133. PENDIENTE del visto bueno de Pelayo (doc «claude/esencial-app-store.md»).
+// cuenta de Apple. Con la migración 133. Aprobado por Pelayo el 15/12/2026 a las 11:54 («Te doy visto bueno a los textos»;
+// doc «claude/esencial-app-store-textos.md»).
 // (1.0.4) 2026-12.61: «Qué datos» suma el tiempo en cada zona de pulso de los cardios y, si lo activa en la app de iPhone,
 // la perimenopausia o la menopausia; «La app de iPhone»: «Traer de Salud» lee también el pulso del entreno elegido (con el
 // consentimiento de salud) y guarda solo el tiempo en cada zona, la media y el máximo; las salidas de carrera al Apple Watch,

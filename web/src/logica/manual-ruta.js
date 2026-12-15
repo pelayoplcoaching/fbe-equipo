@@ -5,9 +5,9 @@
 export const MANUAL_PUBLICADO = true;
 
 // ¿Se ve el manual? Publicado, a todos; si no, al coach (su vista previa) y en la demo con «?previa=1»
-// (15/12/2026) Quien va por su cuenta (FBE Esencial) aún no lo ve: varias fichas hablan de «tu coach», y FBE Esencial no
-// tiene coach (lo vio la prueba de punta a punta al publicarlo). Sale cuando Pelayo apruebe sus frases sin coach.
-export const MANUAL_ESENCIAL = false;
+// (15/12/2026) Quien va por su cuenta (FBE Esencial) lo ve con sus frases sin «tu coach» (MANUAL_SIN_COACH de manual.js),
+// aprobadas por Pelayo el 15/12/2026 a las 11:54. Con false, no le saldría (varias fichas hablan de «tu coach»).
+export const MANUAL_ESENCIAL = true;
 export function verManual({ coach = false, demo = false, previa = false, porSuCuenta = false, publicado = MANUAL_PUBLICADO, esencial = MANUAL_ESENCIAL } = {}) {
   if (porSuCuenta && !esencial && !coach && !(demo && previa)) return false;
   return !!(publicado || coach || (demo && previa));

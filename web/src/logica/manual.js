@@ -377,8 +377,8 @@ export function sale(x, q = {}) {
 }
 
 // (15/12/2026) Para quien va por su cuenta (FBE Esencial no tiene coach): las frases que hablan de «tu coach», dichas sin
-// él (PENDIENTE del visto bueno de Pelayo: doc «claude/esencial-app-store.md»; mientras, el manual no le sale: MANUAL_ESENCIAL
-// en manual-ruta.js). Cada frase de la izquierda tiene que seguir en el manual (lo comprueba test/manual.test.mjs).
+// él (aprobadas por Pelayo el 15/12/2026 a las 11:54; doc «claude/esencial-app-store-textos.md»; MANUAL_ESENCIAL en
+// manual-ruta.js). Cada frase de la izquierda tiene que seguir en el manual (lo comprueba test/manual.test.mjs).
 export const MANUAL_SIN_COACH = [
   ['el código de invitación que te ha dado tu coach (FBE-XXXXX-XXXXX)', 'el código de tu invitación (FBE-XXXXX-XXXXX)'],
   ['Salen las de lo que llevas con tu coach.', 'Salen las de lo que tienes en tu plan.'],
