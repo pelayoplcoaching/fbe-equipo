@@ -41,7 +41,9 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
   esencial_ajustes: 'clave', esencial_consultas: 'clave,semana',
   // (122) el permiso de la serie de referencia que pone a mano el coach
   referencia_permisos: 'atleta_id', esencial_arbol: 'atleta_id,clave',
-  plan_fecha_clave: 'atleta_id' };
+  plan_fecha_clave: 'atleta_id',
+  // (133) las suscripciones de FBE Esencial compradas en la app de iPhone (una fila por compra original de Apple)
+  apple_suscripciones: 'original_id' };
 import { createClient } from '@supabase/supabase-js';
 import { Upload } from 'tus-js-client';
 import { tareaEnFondo } from '../ui/fondo.js';
