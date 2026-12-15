@@ -102,6 +102,19 @@ console.log('Lo nativo, enganchado');
   check(leer('nativa/ios/App/Compartido/Descanso.swift').includes('var etapa: String? = nil') && leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift').includes('icono: "pawprint.fill"'), 'la etapa, en la sesión en vivo');
 }
 
+console.log('Los iconos del lobo');
+{
+  const { readdirSync, existsSync } = await import('node:fs');
+  const cat = 'nativa/ios/App/App/Assets.xcassets';
+  const hay = readdirSync(cat).filter((n) => /^AppIcon-Lobo-[a-z]+\.appiconset$/.test(n)).map((n) => n.replace('.appiconset', '')).sort();
+  const pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
+  const lineas = pbx.match(/ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "([^"]*)";/g) || [];
+  check(hay.length ? lineas.length === 2 && lineas.every((l) => l === `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "${hay.join(' ')}";`) : lineas.length === 0, `los iconos del catálogo, apuntados en el proyecto (${hay.length})`);
+  check(hay.every((n) => existsSync(`${cat}/${n}.appiconset/icono.png`)), 'cada uno con su imagen');
+  const { LOBOS } = await import('../web/src/logica/travesia-ruta.js');
+  check(hay.every((n) => LOBOS.some((l) => `AppIcon-Lobo-${l.id}` === n && l.id !== 'tiza')) && leer('nativa/firma/iconos-lobo.py').includes("LOBOS = ['lavanda', 'rio', 'oro', 'nieve', 'noche', 'brasa']"), 'solo lobos de la travesía (el de tiza es el de siempre)');
+}
+
 console.log('La política 2026-12.63');
 {
   const { VERSION_LEGAL } = await import('../web/src/legal-version.js');

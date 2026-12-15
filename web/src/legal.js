@@ -200,7 +200,8 @@
 // de técnica y las palabras del glosario de Aprende (contenido del equipo, nada tuyo); el aviso «Apuntes por repasar» puede
 // enseñar la pregunta (y, al mantenerlo pulsado, la respuesta) de un apunte tuyo que la app deja en tu iPhone, y lo que contestas
 // desde el aviso se apunta al abrir la app; el widget «Tu travesía» y la etapa del juego en la pantalla bloqueada salen de lo que
-// la app guarda en tu móvil. Sin migración. PENDIENTE del visto bueno de Pelayo (doc «claude/travesia-aprende-textos.md»).
+// la app guarda en tu móvil. Sin migración. Aprobado por Pelayo el 15/12/2026 a las 16:03 («Visto bueno a textos»;
+// doc «claude/travesia-aprende-textos.md»).
 // (FBE Esencial en el App Store) 2026-12.62: «FBE Esencial en la app de iPhone»: el pago lo hace Apple; qué nos dice Apple y
 // qué guardamos (plan, hasta cuándo, si se renueva y los números de la compra), la baja al terminar y que todo se cambia en la
 // cuenta de Apple. Con la migración 133. Aprobado por Pelayo el 15/12/2026 a las 11:54 («Te doy visto bueno a los textos»;

@@ -8,7 +8,7 @@
 export const NOVEDADES = {
   '0.329': {
     // (15/12/2026: 16 mejoras de la travesía y de Aprende para la app 1.0.4, pedidas por Pelayo a las 15:25 y 15:30 («Ponte con
-    // todas»), con la política 2026-12.63 y sin migración. La frase, PENDIENTE de su visto bueno («claude/travesia-aprende-textos.md»).
+    // todas»), con la política 2026-12.63 y sin migración. La frase, aprobada a las 16:03 («claude/travesia-aprende-textos.md»).
     // Lo del iPhone (el widget, la etapa en la pantalla bloqueada, el icono, la postal de fondo, el aviso de repaso) va en la ficha
     // de la tienda)
     atleta: [

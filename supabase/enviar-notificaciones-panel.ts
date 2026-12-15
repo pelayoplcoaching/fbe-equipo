@@ -172,6 +172,7 @@ function categoriaApns(n) {
   if (n?.tipo === "suplementos" || n?.tipo === "protocolos") return "fbe-hecho";
   if (n?.tipo === "nutricion" && /^Te toca: /.test(String(n?.titulo || ""))) return "fbe-comida";
   if (n?.tipo === "sesion_hoy") return "fbe-sesion";
+  if (n?.tipo === "repaso") return "fbe-repaso";
   return null;
 }
 var WIDGET_APNS = { sesion_hecha: "sesiones", checkin_recibido: "checkin", video_recibido: "videos" };
@@ -181,7 +182,7 @@ function cuerpoApns(n) {
   if (cat) aps.category = cat;
   const w = WIDGET_APNS[n.tipo] || null;
   const wh = hoyWidget(n);
-  if (cat === "fbe-mensaje" || w || wh) aps["mutable-content"] = 1;
+  if (cat === "fbe-mensaje" || cat === "fbe-repaso" || w || wh) aps["mutable-content"] = 1;
   return { aps, url: n.url || "#hoy", id: n.id, tipo: n.tipo || null, ...w ? { w } : {}, ...wh ? { wh } : {} };
 }
 function hoyWidget(n) {
