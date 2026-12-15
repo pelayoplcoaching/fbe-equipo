@@ -1,0 +1,25 @@
+# (15/12/2026) Solo lectura: cómo están las suscripciones de FBE Esencial en App Store Connect (nativa/firma/asc-suscripciones.mjs).
+# Se lanza al subir la rama asc-diagnostico. No cambia nada en App Store Connect.
+name: App Store Connect (mirar las suscripciones)
+on:
+  push:
+    branches: ['asc-diagnostico']
+jobs:
+  mirar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Las suscripciones
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/asc/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
+          ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" node nativa/firma/asc-suscripciones.mjs
