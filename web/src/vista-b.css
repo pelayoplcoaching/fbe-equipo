@@ -206,3 +206,24 @@
 .chk-casa:not(#n):focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); }
 @media (prefers-reduced-motion: no-preference) { .chk-casa:not(#n)::after { transition: transform var(--mov-breve) cubic-bezier(.2, 1.4, .4, 1); } }
 @media (forced-colors: active) { .chk-casa:not(#n) { -webkit-appearance: auto; appearance: auto; } .chk-casa:not(#n)::after { display: none; } }
+
+/* (App Store, 15/12/2026) Leer como en un libro. La letra de lectura del iPhone (la de Libros) en el texto de las guías,
+   a pellizcos (--lec-escala, de 0,85 a 1,6; ui/lectura.jsx, usePellizco) y con una pastilla que dice el tamaño mientras
+   se pellizca; en la barra, una marca donde empieza cada sección (las ya pasadas, encendidas); y la portada que se funde
+   y se queda atrás al bajar (solo donde el navegador sabe ligar la animación al desplazamiento). */
+.lec-modo:not(#n) { --letra-lectura: ui-serif, "New York", "Iowan Old Style", Georgia, serif; }
+.lec-modo:not(#n) .guia-seccion > p, .lec-modo:not(#n) > p.secundario, .lec-modo:not(#n) .guia-lista, .lec-modo:not(#n) blockquote.guia-cita { font-family: var(--letra-lectura); font-size: calc(var(--letra-17) * var(--lec-escala, 1)); }
+.lec-modo:not(#n) .guia-h { font-size: calc(var(--letra-18) * var(--lec-escala, 1)); }
+.lec-escala-aviso:not(#n) { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--esp-48) + var(--esp-48)); z-index: var(--capa-pegado); justify-self: center; margin: 0; padding: var(--esp-6) var(--esp-14); border-radius: var(--r-pildora); background: var(--tinta); color: var(--tiza); font-size: var(--letra-13-5); font-weight: 700; box-shadow: var(--sombra-tarjeta); }
+.lec-acciones:not(#n) { align-items: center; }
+.lec-pista:not(#n) { position: relative; overflow: visible; }
+.lec-lleno:not(#n) { overflow: hidden; }
+.lec-marca:not(#n) { position: absolute; top: 50%; left: calc(var(--x) * 100%); width: var(--esp-6); height: var(--esp-6); margin: calc(var(--esp-6) / -2) 0 0 calc(var(--esp-6) / -2); border-radius: var(--r-pildora); background: var(--tiza); outline: var(--filo-fino) solid var(--linea); transition: background var(--mov-breve) var(--curva-casa), outline-color var(--mov-breve) var(--curva-casa); }
+.lec-marca.lec-pasada:not(#n) { background: var(--morado); outline-color: var(--morado); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lec-portada:not(#n) { animation: lec-portada-funde linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes lec-portada-funde { to { opacity: .15; transform: translateY(22%) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .lec-marca:not(#n) { transition: none; } }

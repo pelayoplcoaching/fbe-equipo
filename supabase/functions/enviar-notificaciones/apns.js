@@ -66,6 +66,9 @@ export function categoriaApns(n) {
   if (n?.tipo === 'suplementos' || n?.tipo === 'protocolos') return 'fbe-hecho';
   if (n?.tipo === 'nutricion' && /^Te toca: /.test(String(n?.titulo || ''))) return 'fbe-comida';
   if (n?.tipo === 'sesion_hoy') return 'fbe-sesion';
+  // (App Store, 15/12/2026) «Apuntes por repasar»: la extensión del iPhone pone la pregunta de uno que toca y, manteniéndolo
+  // pulsado, su respuesta con «Lo sabía» y «No lo sabía» (nativa/ios/App/FBEAvisos y FBEAvisosContenido)
+  if (n?.tipo === 'repaso') return 'fbe-repaso';
   return null;
 }
 // (nativas 8, 14/12/2026) Lo que cambia al momento en el widget «Por revisar» del coach, sin abrir la app: la extensión de
@@ -79,7 +82,7 @@ export function cuerpoApns(n) {
   const wh = hoyWidget(n);
   // (los mensajes pasan por la extensión del iPhone que pone la foto de quien escribe: nativa/ios/App/FBEAvisos; y los
   // del widget del coach y el Hoy del atleta, por la que los pone al día)
-  if (cat === 'fbe-mensaje' || w || wh) aps['mutable-content'] = 1;
+  if (cat === 'fbe-mensaje' || cat === 'fbe-repaso' || w || wh) aps['mutable-content'] = 1;
   return { aps, url: n.url || '#hoy', id: n.id, tipo: n.tipo || null, ...(w ? { w } : {}), ...(wh ? { wh } : {}) };
 }
 // (Pelayo, 14/12/2026: «según tu criterio») El widget Hoy del atleta, al momento: con el aviso de la sesión de hoy o del

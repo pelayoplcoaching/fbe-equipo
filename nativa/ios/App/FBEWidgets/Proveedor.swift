@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 
 /// (remate de widgets, 13/12/2026) Qué widget pinta la entrada: cada uno sube en el montón inteligente a su hora
-enum TipoWidget { case general, hoy, loDeHoy, semana, llegas, menu, revisar, escribir }
+enum TipoWidget { case general, hoy, loDeHoy, semana, llegas, menu, revisar, escribir, travesia }
 
 /// (Widgets) Una entrada: lo último que mandó la app y si es de hoy
 struct EntradaFBE: TimelineEntry {
@@ -99,6 +99,10 @@ enum RelevanciaHora {
         case .escribir:
             guard !(d.coach?.escribir ?? []).isEmpty else { return 2 }
             return (9..<13).contains(h) ? 45 : 20
+        case .travesia:
+            // (App Store) por la tarde, con el reto del día sin cumplir
+            guard let t = d.travesia else { return 2 }
+            return t.reto != nil && t.retoHecho != true && (16..<22).contains(h) ? 25 : 6
         }
     }
 }
@@ -147,6 +151,9 @@ enum Muestra {
                          hechas: 2, total: 4, racha: 7)
         d.llegas = .init(sueno: "7 h 32 min", frase: "HRV y pulso: en tu media", nivel: "bien")
         d.menu = .init(id: "muestra", cab: "Ahora toca · comida", plato: "Arroz con pollo y verduras", cifra: "42 g de proteína", llevas: "78 g", de: "de 130 g hoy", comido: false)
+        // (App Store) «Tu travesía», de ejemplo: a medio camino de Pola de Lena al puerto de Pajares
+        d.travesia = .init(km: 24.6, estrellas: 186, semana: 1.8, ruta: "De Mieres a Madrid", desde: "Pola de Lena", hacia: "Puerto de Pajares", faltan: 13.4,
+                           tramo: 0.48, reto: "Coge 12 estrellas hoy", retoHecho: false, retoValor: 7, retoMeta: 12)
         return d
     }
     static var coach: DatosWidgets {

@@ -75,6 +75,11 @@
 		FBE5892F9BE832BC5DDD460A /* FBECompartir.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE55C26A094828A8317D711 /* FBECompartir.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FBE546B7C4605944423B8E9F /* Compartir.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE54083EA9AEB16146DFB18 /* Compartir.swift */; };
 		FBE5E6707C0F42198A7EEFF7 /* Compras.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5C9B70EAF94AD6CEB676F /* Compras.swift */; };
+		FBE5C2BC26DB6C91ADB78E8E /* Juego.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE57673D5BB17E323C87D0A /* Juego.swift */; };
+		FBE5454CFFFF4DA336993516 /* Iconos.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE55E21E61392CA56670C75 /* Iconos.swift */; };
+		FBE52957BF4F7E6D474277FD /* TravesiaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */; };
+		FBE58E7E5D8C1773A4FBC359 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */; };
+		FBE56D159C1B45C175E0D0DC /* FBEAvisosContenido.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -120,6 +125,13 @@
 			remoteGlobalIDString = FBE55638CE859225AD321C35;
 			remoteInfo = FBECompartir;
 		};
+		FBE59F9AD15D674F6D929E61 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FBE5A2DE3A88C28D8CD76C4B;
+			remoteInfo = FBEAvisosContenido;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -130,6 +142,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				FBE5A1D1000000000000001A /* FBEWidgets.appex in Embed Foundation Extensions */,
+				FBE56D159C1B45C175E0D0DC /* FBEAvisosContenido.appex in Embed Foundation Extensions */,
 				FBE5892F9BE832BC5DDD460A /* FBECompartir.appex in Embed Foundation Extensions */,
 				FBE5C23282B2FB6CF1E5206E /* FBEAvisos.appex in Embed Foundation Extensions */,
 			);
@@ -244,6 +257,12 @@
 		FBE5030442394B646C8E58F3 /* CompartirDatos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirDatos.swift; sourceTree = "<group>"; };
 		FBE54083EA9AEB16146DFB18 /* Compartir.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compartir.swift; sourceTree = "<group>"; };
 		FBE5C9B70EAF94AD6CEB676F /* Compras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compras.swift; sourceTree = "<group>"; };
+		FBE57673D5BB17E323C87D0A /* Juego.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Juego.swift; sourceTree = "<group>"; };
+		FBE55E21E61392CA56670C75 /* Iconos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Iconos.swift; sourceTree = "<group>"; };
+		FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravesiaWidget.swift; sourceTree = "<group>"; };
+		FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
+		FBE542AE8E5BB4948ECD2F22 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FBEAvisosContenido.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -297,6 +316,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE546B518008DACC64905B8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -304,6 +330,7 @@
 			isa = PBXGroup;
 			children = (
 				FBE5A1D1000000000000001C /* FBEWidgets */,
+				FBE56BB0A86E50999E716938 /* FBEAvisosContenido */,
 				FBE507A17AB640920BF7A532 /* FBECompartir */,
 				FBE5FCE7B9D255AFD9D36B28 /* FBECamara */,
 				FBE5596341A44DAA6E819769 /* FBEAvisos */,
@@ -320,6 +347,7 @@
 			isa = PBXGroup;
 			children = (
 				FBE5A1D10000000000000019 /* FBEWidgets.appex */,
+				FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */,
 				FBE55C26A094828A8317D711 /* FBECompartir.appex */,
 				FBE5E7ACAD352BB9C8118861 /* FBECamara.appex */,
 				FBE53DADC69DE0816B481217 /* FBEAvisos.appex */,
@@ -333,6 +361,8 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				FBE55E21E61392CA56670C75 /* Iconos.swift */,
+				FBE57673D5BB17E323C87D0A /* Juego.swift */,
 				FBE5C9B70EAF94AD6CEB676F /* Compras.swift */,
 				FBE54083EA9AEB16146DFB18 /* Compartir.swift */,
 				FBE5AD537A37DB03AF5B282A /* Musica.swift */,
@@ -382,6 +412,7 @@
 		FBE5A1D1000000000000001C /* FBEWidgets */ = {
 			isa = PBXGroup;
 			children = (
+				FBE53500BFA6C7A5C9F1D651 /* TravesiaWidget.swift */,
 				FBE5A1D10000000000000007 /* FBEWidgets.swift */,
 				FBE5A1D10000000000000009 /* Estilo.swift */,
 				FBE5A1D1000000000000000B /* Proveedor.swift */,
@@ -450,6 +481,15 @@
 			path = FBECompartir;
 			sourceTree = "<group>";
 		};
+		FBE56BB0A86E50999E716938 /* FBEAvisosContenido */ = {
+			isa = PBXGroup;
+			children = (
+				FBE5F94B80EDAAE568C47EC3 /* NotificationViewController.swift */,
+				FBE542AE8E5BB4948ECD2F22 /* Info.plist */,
+			);
+			path = FBEAvisosContenido;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -468,6 +508,7 @@
 			);
 			dependencies = (
 				FBE5A1D10000000000000023 /* PBXTargetDependency */,
+				FBE534FB18FD28815159ED20 /* PBXTargetDependency */,
 				FBE53A01B877C7AD39992297 /* PBXTargetDependency */,
 				FBE520EAEE9364D60D4B78F3 /* PBXTargetDependency */,
 				FBE526F24B1132D2408FC9F0 /* PBXTargetDependency */,
@@ -585,6 +626,23 @@
 			productReference = FBE55C26A094828A8317D711 /* FBECompartir.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		FBE5A2DE3A88C28D8CD76C4B /* FBEAvisosContenido */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FBE50B5400ED45043D925BB2 /* Build configuration list for PBXNativeTarget "FBEAvisosContenido" */;
+			buildPhases = (
+				FBE55FA8FCAEBC93C8C566C1 /* Sources */,
+				FBE546B518008DACC64905B8 /* Frameworks */,
+				FBE5E437C8F97428DD644194 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FBEAvisosContenido;
+			productName = FBEAvisosContenido;
+			productReference = FBE50AE768847AAC3A8503C8 /* FBEAvisosContenido.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -595,6 +653,9 @@
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
 					FBE5A1D1000000000000001D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					FBE5A2DE3A88C28D8CD76C4B = {
 						CreatedOnToolsVersion = 16.0;
 					};
 					FBE55638CE859225AD321C35 = {
@@ -642,6 +703,7 @@
 				FBE54C343E3FFC1FD24BDB9F /* FBEReloj */,
 				FBE596AF2DB5BF98C4AFF839 /* FBERelojWidgets */,
 				FBE55638CE859225AD321C35 /* FBECompartir */,
+				FBE5A2DE3A88C28D8CD76C4B /* FBEAvisosContenido */,
 			);
 		};
 /* End PBXProject section */
@@ -704,6 +766,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE5E437C8F97428DD644194 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -711,6 +780,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE5454CFFFF4DA336993516 /* Iconos.swift in Sources */,
+				FBE5C2BC26DB6C91ADB78E8E /* Juego.swift in Sources */,
 				FBE5E6707C0F42198A7EEFF7 /* Compras.swift in Sources */,
 				FBE546B7C4605944423B8E9F /* Compartir.swift in Sources */,
 				FBE5A1BF998664A53EBF57B6 /* Musica.swift in Sources */,
@@ -745,6 +816,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBE52957BF4F7E6D474277FD /* TravesiaWidget.swift in Sources */,
 				FBE5423333FE918BE7BB0F0B /* CamaraIntent.swift in Sources */,
 				FBE5AD734E34215CE6BD0239 /* Alarma.swift in Sources */,
 				FBE5A1D10000000000000003 /* WidgetsDatos.swift in Sources */,
@@ -809,6 +881,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FBE55FA8FCAEBC93C8C566C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FBE58E7E5D8C1773A4FBC359 /* NotificationViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -841,6 +921,11 @@
 			isa = PBXTargetDependency;
 			target = FBE55638CE859225AD321C35 /* FBECompartir */;
 			targetProxy = FBE50C8AE9C3BD78E920ECE3 /* PBXContainerItemProxy */;
+		};
+		FBE534FB18FD28815159ED20 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FBE5A2DE3A88C28D8CD76C4B /* FBEAvisosContenido */;
+			targetProxy = FBE59F9AD15D674F6D929E61 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1351,6 +1436,54 @@
 			};
 			name = Release;
 		};
+		FBE5D04342AACE4D3A62E005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBEAvisosContenido/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.avisoscontenido;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FBE55363961CC03130DBA71B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FBEAvisosContenido/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fuerzabasadaenevidencia.equipo.avisoscontenido;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1422,6 +1555,15 @@
 			buildConfigurations = (
 				FBE5DAB1440C29BC5CA96C7C /* Debug */,
 				FBE5EF252E0EE9E572F30285 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FBE50B5400ED45043D925BB2 /* Build configuration list for PBXNativeTarget "FBEAvisosContenido" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FBE5D04342AACE4D3A62E005 /* Debug */,
+				FBE55363961CC03130DBA71B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

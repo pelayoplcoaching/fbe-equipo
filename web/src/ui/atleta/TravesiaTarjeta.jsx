@@ -5,6 +5,8 @@ import { leerTravesia, sincronizarTravesia, leerMeta } from '../travesia.js';
 import { textoDistancia, metrosDeLaSemana, retoDelDia, progresoReto, hoyDe, ambiente } from '../../logica/travesia.js';
 import { posicionEnRuta } from '../../logica/travesia-ruta.js';
 import { hoyISO, lunesDe } from '../../logica/fechas.js';
+import { ponerPieza } from '../widgets-app.js';
+import { EVENTO_TRAVESIA, tomarAbrirTravesia } from '../travesia-ir.js';
 
 // «La travesía», el juego del descanso: su trozo (el juego y cómo se pinta) solo se pide al abrirlo
 export const Travesia = perezoso(() => import('./Travesia.jsx'), 'Travesia', { mientras: null });
@@ -32,7 +34,9 @@ function LoboAlTrote() {
 export function TarjetaTravesia({ compacta = false }) {
   const { atleta, api } = useApp() || {};
   const [abierta, setAbierta] = useState(false);
-  const [mapa, setMapa] = useState(false);
+  // (App Store) el widget «Tu travesía» abre la app con «Tu travesía» ya abierta (#travesia, ui/atleta/AtletaApp.jsx)
+  const [mapa, setMapa] = useState(() => tomarAbrirTravesia());
+  useEffect(() => { const al = () => { if (tomarAbrirTravesia()) setMapa(true); }; window.addEventListener(EVENTO_TRAVESIA, al); return () => window.removeEventListener(EVENTO_TRAVESIA, al); }, []);
   const [t, setT] = useState(() => (atleta?.id ? leerTravesia(atleta.id) : null));
   // (060) sube lo pendiente y trae lo de la base (otro móvil): el total y lo de esta semana
   const [semana, setSemana] = useState(null);
@@ -59,6 +63,12 @@ export function TarjetaTravesia({ compacta = false }) {
   const pos = posicionEnRuta(t.total, leerMeta(atleta.id).rutas);
   // (belleza) el cielo de la tarjeta, el de esta hora (como en el juego): de noche, al alba, de día o al atardecer
   const fase = ambiente({ total: t.total }).fase;
+  // (App Store, 15/12/2026) el widget «Tu travesía» (solo en la app de iPhone; en el navegador no hace nada)
+  ponerPieza('travesia', t.total > 0 ? {
+    total: t.total, estrellas: t.estrellas, semana: semana || 0, ruta: pos.ruta?.nombre, anterior: pos.anterior?.[0], siguiente: pos.siguiente?.[0], faltan: pos.faltan,
+    tramo: pos.siguiente && pos.anterior ? (pos.kmExacto - pos.anterior[1]) / Math.max(0.1, pos.siguiente[1] - pos.anterior[1]) : null,
+    reto: reto.texto, retoValor: pr.valor, retoMeta: pr.meta, retoHecho: pr.hecho,
+  } : null);
   return (
     <section ref={tarjeta} class={`travesia-tarjeta${compacta ? ' compacta' : ''}${vista ? ' tv-vista' : ''}`} data-fase={fase} aria-label="La travesía, el juego de tus descansos">
       <LoboAlTrote />

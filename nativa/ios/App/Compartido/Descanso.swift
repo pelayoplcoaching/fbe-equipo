@@ -112,6 +112,9 @@ struct DescansoAtributos: ActivityAttributes {
         /// (tanda de diciembre) la serie que toca, para «Hecha» (nil: sin botón), y el descanso que va detrás, en segundos
         var marca: String? = nil
         var descanso: Int? = nil
+        /// (App Store, 15/12/2026) la etapa de «La travesía» jugada en el último descanso («312 m · 12 estrellas»): sale en la
+        /// tarjeta de la sesión hasta la serie siguiente (los de antes no la traen y no la enseñan)
+        var etapa: String? = nil
 
         var enSerie: Bool { modo == "serie" }
         /// (nativas 7) la sesión de hoy, antes de empezar: la pone el servidor en la pantalla bloqueada a la hora del
@@ -151,6 +154,23 @@ enum Descanso {
     }
     private static func actualizar(_ a: Activity<DescansoAtributos>, _ e: DescansoAtributos.ContentState) async {
         if #available(iOS 16.2, *) { await a.update(contenido(e)) } else { await a.update(using: e) }
+    }
+
+    /// (App Store) la última etapa jugada, unos minutos: la sesión en vivo que viene detrás la enseña
+    private static var etapaReciente: (texto: String, cuando: Date)?
+    static func etapaVigente(_ ahora: Date = Date()) -> String? {
+        guard let e = etapaReciente, ahora.timeIntervalSince(e.cuando) < 240 else { return nil }
+        return e.texto
+    }
+    /// Al empezar otro descanso, la etapa de antes ya no vale
+    static func olvidarEtapa() { etapaReciente = nil }
+    static func ponerEtapa(_ texto: String?) async {
+        let t = texto.map { String($0.prefix(40)) }.flatMap { $0.isEmpty ? nil : $0 }
+        etapaReciente = t.map { ($0, Date()) }
+        guard let a = actual else { return }
+        var e = a.contentState
+        e.etapa = t
+        await actualizar(a, e)
     }
 
     static func sumar(_ segundos: TimeInterval) async -> Date? {

@@ -25,6 +25,17 @@ final class NotificationService: UNNotificationServiceExtension {
         // (14/12/2026) y el Hoy del atleta: las sesiones que le quedan hoy, según el servidor
         if let wh = c.userInfo["wh"] as? [String: Any], let f = wh["f"] as? String, let s = wh["s"] as? [String],
            AlmacenWidgets.ponerHoyServidor(fecha: f, nombres: s) { WidgetCenter.shared.reloadAllTimelines() }
+        // (App Store, 15/12/2026) «Apuntes por repasar»: la pregunta de uno que toca (lo dejó la app) y, manteniéndolo pulsado,
+        // su respuesta y «Lo sabía» / «No lo sabía» (FBEAvisosContenido)
+        if tipo == "repaso", let t = AlmacenWidgets.datos()?.repaso, !t.q.isEmpty, !t.r.isEmpty {
+            c.body = "\(t.q) Mantén pulsado para ver la respuesta."
+            var u = c.userInfo
+            u["repaso"] = ["id": t.id, "q": t.q, "r": t.r]
+            c.userInfo = u
+            c.categoryIdentifier = "fbe-repaso"
+            contentHandler(c)
+            return
+        }
         guard tipo == "respuesta" || tipo == "mensaje" else { contentHandler(c); return }
         let r = QuienEscribe.de(tipo: tipo, titulo: c.title, url: url)
         if Bundle.main.object(forInfoDictionaryKey: "FBEComunicacion") as? Bool == true, let nuevo = Self.comoMensaje(c, r) {

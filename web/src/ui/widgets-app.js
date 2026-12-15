@@ -10,6 +10,7 @@
 //   · olvidarWidgets(): al cerrar sesión, que los widgets no enseñen nada de nadie.
 import { pluginNativo } from './nativo.js';
 import { fechaMadrid } from '../logica/fechas.js';
+import { rutaAprende, rutaDe } from '../logica/aprende-ruta.js';
 
 const W = () => pluginNativo('FbeWidgets');
 export const hayWidgets = () => !!W();
@@ -24,7 +25,7 @@ const CONVERTIR = {
   hoy: (L, e) => L.piezaHoy(e), semana: (L, e) => L.piezaSemana(e), s: (L, e) => L.piezaSuplementos(e), p: (L, e) => L.piezaProtocolos(e),
   // (lo de mañana: Hoy deja la fecha y la sesión que toca; la semana, su número y el bloque salen de sus piezas de hoy, sin
   // la racha, que cambia según lo de hoy)
-  menu: (L, e) => L.piezaMenu(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
+  menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
 async function mandar() {
@@ -109,6 +110,11 @@ export function aplicarMarcas({ api, backend }) {
         if (o.tipo === 'suplemento') await api.tomarSuplemento(o.id, o.fecha, o.hecho);
         else if (o.tipo === 'protocolo') await (await import('../datos/api-protocolos.js')).marcarProtocolo(backend, o.id, o.hecho, o.fecha);
         else if (o.tipo === 'comida') await api.cambiarMenu({ id: o.id }, { hecho: o.hecho });
+        // (App Store, 15/12/2026) el repaso desde el aviso: «Lo sabía» sube el apunte de caja; «No lo sabía», vuelve a mañana
+        else if (o.tipo === 'repaso') {
+          const yo = await api.miAtleta();
+          if (yo?.id) (await import('./apuntes.js')).guardarVisto(yo.id, o.id, o.fecha, o.hecho, api, o.hecho ? 'bien' : 'otra');
+        }
         n++;
       } catch { /* (una que no se pueda apuntar no frena las demás) */ }
     }
@@ -222,7 +228,7 @@ export function oirDescanso() {
 // (13/12/2026, remate de widgets) cada casilla de «Lo de hoy» abre su tarjeta (suplementos o protocolos); «Menú de hoy»,
 // la comida que toca en Comidas (fbeequipo://ir/comidas/cena); «Por revisar», la bandeja con su filtro
 // (fbeequipo://ir/revisar/sesiones: lo recoge CoachApp)
-const SITIOS = { sesion: '#sesion', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', suplementos: '#hoy', protocolos: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+const SITIOS = { sesion: '#sesion', empezar: '#empezar', travesia: '#travesia', hoy: '#hoy', llegas: '#hoy', suplementos: '#hoy', protocolos: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
 const ANCLAS = { llegas: 'llegas', hoy: 'lodehoy', suplementos: 'suplementos', protocolos: 'protocolos' };
 export function anclaDeEnlace(url) {
   const u = String(url || '').trim();
@@ -251,12 +257,15 @@ export function irASelector(sel) {
 // (mejoras nativas, 11/12/2026) también fbeequipo://ir/<pantalla> (el buscador del iPhone, Spotlight) y los enlaces de la
 // web que abren la app (https://atletas.fuerzabasadaenevidencia.com/…#pantalla, enlaces universales)
 const RUTA_SEGURA = /^#[a-z]+(?:\/[a-z0-9_-]{1,60}|\/[0-9a-f-]{36})?$/;
+// (App Store, 15/12/2026) y las de «Aprende» (una guía, una ficha o una palabra: logica/aprende-ruta.js), que llevan dos
+// tramos y, en una palabra, mayúsculas o letras con tilde
+const deAprende = (h) => { let x = h; try { x = decodeURIComponent(h); } catch { /* tal cual */ } const ap = rutaAprende(x); return ap ? rutaDe(ap.tipo, ap.valor, ap.seccion) : null; };
 export function pantallaDeEnlace(url) {
   const u = String(url || '').trim();
-  const ir = /^fbeequipo:\/\/ir\/([a-z0-9_/-]{1,80})$/i.exec(u);
-  if (ir) { const h = `#${decodeURIComponent(ir[1]).toLowerCase()}`; return RUTA_SEGURA.test(h) ? h : null; }
+  const ir = /^fbeequipo:\/\/ir\/([a-z0-9_/%.-]{1,160})$/i.exec(u);
+  if (ir) { const ap = deAprende(`#${ir[1]}`); if (ap) return ap; let d = ir[1]; try { d = decodeURIComponent(d); } catch { return null; } const h = `#${d.toLowerCase()}`; return RUTA_SEGURA.test(h) ? h : null; }
   const web = /^https:\/\/atletas\.fuerzabasadaenevidencia\.com(\/[^#?]*)?(?:\?[^#]*)?(#.*)?$/i.exec(u);
-  if (web) return web[2] && RUTA_SEGURA.test(web[2]) ? web[2] : '#hoy';
+  if (web) return web[2] && deAprende(web[2]) ? deAprende(web[2]) : web[2] && RUTA_SEGURA.test(web[2]) ? web[2] : '#hoy';
   const m = /^fbeequipo:\/\/([a-z]+)(?:\/([0-9a-f-]{36}))?\/?$/i.exec(u);
   if (!m) return null;
   const sitio = m[1].toLowerCase();

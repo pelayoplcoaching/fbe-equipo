@@ -1,3 +1,6 @@
+import { rutaAprende } from '../../logica/aprende-ruta.js';
+import { apuntarAprende } from '../aprende-ir.js';
+import { pedirAbrirTravesia } from '../travesia-ir.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useWidgetsDe, esApp, pluginNativo } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
@@ -116,6 +119,11 @@ function tabInicial(tabs, vuelta = null, de = '') {
   if (h.startsWith('protocolo/') && tabs.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); return 'protocolos'; }
   // (visual 3) #ajustes: Perfil, en su vista de ajustes
   if (h === 'ajustes' && tabs.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); return 'perfil'; }
+  // (App Store, 15/12/2026) una guía, una ficha o una palabra de «Aprende» (el buscador del iPhone o un enlace compartido)
+  const ap = rutaAprende(h);
+  if (ap && tabs.some(([t]) => t === 'aprende')) { apuntarAprende(ap); return 'aprende'; }
+  // (App Store) el widget «Tu travesía»: a Hoy, con «Tu travesía» abierta
+  if (h === 'travesia') { pedirAbrirTravesia(); return 'hoy'; }
   return tabs.some(([t]) => t === h) ? h : 'hoy';   // (también «#hoy/<aviso>», v0.245: lo lee FBE Esencial en Hoy)
 }
 
@@ -314,6 +322,10 @@ export function AtletaApp() {
       if (rutaManual(h)) return;
       // (protocolos, 24) un enlace directo a un protocolo (del chat o de fuera): a su ficha, y la dirección vuelve a «#protocolos»
       if (h.startsWith('protocolo/') && tabsRef.current.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); setTab('protocolos'); ponerRuta('#protocolos'); return; }
+      // (App Store, 15/12/2026) «Aprende»: a esa guía, ficha o búsqueda, y la dirección vuelve a «#aprende»
+      const ap = rutaAprende(h);
+      if (ap && tabsRef.current.some(([t]) => t === 'aprende')) { apuntarAprende(ap); setTab('aprende'); ponerRuta('#aprende'); return; }
+      if (h === 'travesia') { pedirAbrirTravesia(); setTab('hoy'); ponerRuta('#hoy'); return; }
       // (114) una publicación del equipo: a Equipo, y la dirección vuelve a «#equipo» (así el siguiente enlace también llega)
       if (apuntarIrAPost(location.hash)) { if (tabsRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
       if (tabsRef.current.some(([t]) => t === h)) { setTab(h); noLeidos.recargar(true); }

@@ -84,7 +84,13 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "comprasComprar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "comprasActivas", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "comprasRestaurar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "comprasGestionar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "comprasGestionar", returnType: CAPPluginReturnPromise),
+        // (App Store, 15/12/2026) el juego de los descansos (Juego.swift) y los iconos de la app (Iconos.swift)
+        CAPPluginMethod(name: "juegoPantalla", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "audioDeFuera", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hapticoPatron", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iconosEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iconoPoner", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"

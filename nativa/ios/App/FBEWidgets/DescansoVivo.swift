@@ -558,7 +558,13 @@ struct SesionBloqueada: View {
                     HStack(spacing: 7) {
                         // (premium 296) la serie, en su ficha de oro
                         Ficha(texto: s, icono: "repeat", color: Paleta.oro)
-                        PuntosSerie(serie: s)
+                        // (App Store, 15/12/2026) tras jugar a «La travesía» en el descanso, su etapa (con su huella) en lugar
+                        // de los puntos de la serie, hasta la serie siguiente
+                        if let et = estado.etapa {
+                            Ficha(texto: et, icono: "pawprint.fill", color: Paleta.lila).lineLimit(1).minimumScaleFactor(0.8)
+                        } else {
+                            PuntosSerie(serie: s)
+                        }
                     }
                     // (excelsior 578) y la serie que toca, desde la derecha (también en la isla)
                     .id(s)

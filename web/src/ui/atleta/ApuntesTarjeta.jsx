@@ -3,7 +3,8 @@ import { useApp, useCarga, IcoIos } from '../comunes.jsx';
 import { perezoso } from '../perezoso.jsx';
 import { hoyISO } from '../../logica/fechas.js';
 import { elegirCurso, resumenApuntes, textoApuntes, apuntesDeNovedades, novedadPendiente, rachaAprendizaje, medallaApuntes, puedeExaminarse, ultimoExamen } from '../../logica/apuntes.js';
-import { leerApuntes, sincronizarApuntes, recordarFuente, fuenteRecordada, guardarEstado, subirSemana } from '../apuntes.js';
+import { leerApuntes, sincronizarApuntes, recordarFuente, fuenteRecordada, guardarEstado, subirSemana, siguienteRepaso } from '../apuntes.js';
+import { ponerPieza } from '../widgets-app.js';
 import { hoyEnApuntes, rachaDiaria, puntosTotales, puedeHacerPrueba } from '../../logica/apuntes-camino.js';
 import { guiasConTexto } from '../../datos/guias.js';
 import { semanaDeAprendizaje } from '../../logica/apuntes-arte.js';
@@ -34,6 +35,8 @@ export function TarjetaApuntes({ repaso = false, finBloque = false }) {
     sincronizarApuntes(api, atleta.id).then((e) => { if (vivo) { setR(resumenApuntes(e, hoyISO())); setVez((n) => n + 1); } });
     return () => { vivo = false; };
   }, [atleta?.id]);
+  // (App Store, 15/12/2026) el que toca repasar, para el aviso de «Apuntes por repasar» del iPhone (en el navegador, nada)
+  useEffect(() => { if (atleta?.id && !repaso) ponerPieza('repaso', siguienteRepaso(atleta.id)); }, [atleta?.id, vez]);
   // (apuntes, tanda A) con red, deja guardadas las guías (lo que usan los apuntes) para leerlos sin conexión; una vez al día
   useEffect(() => {
     if (!atleta?.id || !backend || (typeof navigator !== 'undefined' && navigator.onLine === false)) return undefined;

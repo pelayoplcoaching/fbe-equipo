@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Hoja, Icono, useApp } from '../comunes.jsx';
-import { Imagen } from '../Imagen.jsx';
+import { Imagen, hayImagen } from '../Imagen.jsx';
+import { fuenteImagen } from '../../logica/imagenes.js';
+import { postalComoFondo, compartirArchivo } from './travesia-compartir.js';
 import { leerTravesia, manadaDe, leerDuelo, guardarDuelo, leerMeta, guardarMeta, sincronizarMeta, leerDia, aulladosHoy, apuntarAullado, equipoDe } from '../travesia.js';
 import { Travesia } from './TravesiaTarjeta.jsx';
 import { ETAPA_DIA } from '../../logica/travesia.js';
@@ -12,6 +14,7 @@ import { textoDistancia, rachaSemanas } from '../../logica/travesia.js';
 import { posicionEnRuta, rutaPorElegir, RUTAS_NUEVAS, textoRuta, postales, lobosDe, loboElegido, constelaciones, manadaPropia, miPuesto, duelo, equipoDelMes, textoParaCompartir } from '../../logica/travesia-ruta.js';
 import { hoyISO, lunesDe } from '../../logica/fechas.js';
 import { pintarLobo } from './travesia-pinta.js';
+import { pluginNativo } from '../nativo.js';
 
 // (tanda 3) «Tu travesía»: lo que el juego del descanso va dejando. El mapa (los kilómetros avanzan por una ruta de
 // verdad), las postales de cada sitio al que llega, la manada (la clasificación de la semana, el duelo y lo que suma el
@@ -285,6 +288,17 @@ export function HojaTravesia({ alCerrar }) {
     catch (e) { if (/ya le has aullado/i.test(e?.message || '')) { apuntarAullado(atleta.id, hoyISO(), f.perfil); setAullados(aulladosHoy(atleta.id, hoyISO())); } aviso?.(e?.message || 'No se ha podido aullar', 'error'); }
   };
   const pos = posicionEnRuta(t.total, meta.rutas), album = postales(t.total, meta.rutas);
+  // (App Store, 15/12/2026) una postal como fondo de pantalla (la más grande que haya de esa imagen)
+  const fondoDePostal = async (p) => {
+    try {
+      const f = fuenteImagen(p.imagen);
+      const src = f?.srcset ? f.srcset.split(', ').pop().split(' ')[0] : f?.src;
+      if (!src) throw new Error('sin imagen');
+      const blob = await postalComoFondo({ src, lugar: p.lugar, km: p.km });
+      const r = await compartirArchivo(blob, `postal-${p.id}.jpg`);
+      if (r === 'guardada') aviso?.('Postal guardada: ponla de fondo desde Fotos');
+    } catch (e) { if (e?.name !== 'AbortError') aviso?.('No se ha podido preparar la postal. Inténtalo de nuevo.', 'error'); }
+  };
   // (remate, tanda 6) desde la última ruta de siempre, se elige la siguiente (Picos de Europa, Pirineos o el Camino)
   const porElegir = rutaPorElegir(t.total, meta.rutas);
   const elegirSiguiente = (id) => { const m = guardarMeta(atleta.id, elegirRuta(meta, porElegir.n, id)); setMeta(m); sincronizarMeta(api, atleta.id).catch(() => {}); };
@@ -307,6 +321,14 @@ export function HojaTravesia({ alCerrar }) {
   const puesto = manada ? miPuesto(manada.filas) : null;
   const retar = (nombre) => { const r = guardarDuelo(atleta.id, rival === nombre ? '' : nombre, lunes); setRival(r); aviso?.(r ? `Duelo de la semana con ${r}` : 'Duelo retirado'); };
   const elegir = (id) => { setLobo(id); guardarAjustes({ ...leerAjustes(), loboJuego: id }); };
+  // (App Store, 15/12/2026) tu lobo como icono de la app: solo con una compilación que traiga los iconos (AppIcon-Lobo-<id>)
+  const [iconos, setIconos] = useState(null);
+  useEffect(() => { let vivo = true; Promise.resolve(pluginNativo('FbeApp')?.iconosEstado?.()).then((r) => { if (vivo && r?.puede && Array.isArray(r.hay) && r.hay.length) setIconos(r); }).catch(() => {}); return () => { vivo = false; }; }, []);
+  const ponerIcono = async (id) => {
+    const nombre = id ? `AppIcon-Lobo-${id}` : '';
+    const r = await Promise.resolve(pluginNativo('FbeApp')?.iconoPoner?.({ nombre })).catch(() => null);
+    if (r?.ok) setIconos((x) => (x ? { ...x, actual: nombre } : x)); else aviso?.('No se ha podido cambiar el icono. Inténtalo de nuevo.', 'error');
+  };
   const sigue = manadaPropia(rachaSemanas(t, hoy));
   const cielo = constelaciones(t.estrellas);
   const contar = async () => {
@@ -362,7 +384,10 @@ export function HojaTravesia({ alCerrar }) {
               <li key={`fiesta-${mes}`} class="tv-postal tv-postal-fiesta"><span class="tv-postal-img fiesta" aria-hidden="true" /><strong>La fiesta de la manada</strong><span>{MESES_LARGOS[Number(mes.slice(5)) - 1]} de {mes.slice(0, 4)}</span></li>
             ))}
             {album.slice(0, 12).map((p) => (
-              <li key={p.id} class="tv-postal"><Imagen id={p.imagen} clase="tv-postal-img" tamanos="140px" alternativa={<span class="tv-postal-img vacia" aria-hidden="true" />} /><strong>{p.lugar}</strong><span>km {p.km}</span></li>
+              <li key={p.id} class="tv-postal">
+                {/* (App Store) la postal como fondo de pantalla (el botón, primero: el último hijo sigue siendo el kilómetro) */}
+                {hayImagen(p.imagen) && <button type="button" class="btn btn-icono plano tv-postal-fondo" aria-label={`Guardar la postal de ${p.lugar} como fondo de pantalla`} onClick={() => fondoDePostal(p)}><Icono n="descargar" /></button>}
+                <Imagen id={p.imagen} clase="tv-postal-img" tamanos="140px" alternativa={<span class="tv-postal-img vacia" aria-hidden="true" />} /><strong>{p.lugar}</strong><span>km {p.km}</span></li>
             ))}
             {pos.siguiente && <li class="tv-postal pendiente"><span class="tv-postal-img vacia" aria-hidden="true"><Icono n="candado" /></span><strong>{pos.siguiente[0]}</strong><span>a {String(pos.faltan).replace('.', ',')} km</span></li>}
           </ul>
@@ -411,6 +436,16 @@ export function HojaTravesia({ alCerrar }) {
               </li>
             ))}
           </ul>
+          {/* (App Store) el lobo elegido, de icono de la app */}
+          {iconos && (() => {
+            const nombre = `AppIcon-Lobo-${lobo}`, puesto = iconos.actual === nombre;
+            return (
+              <div class="fila-chips tv-icono">
+                {iconos.hay.includes(nombre) && <button type="button" class="btn btn-peq" aria-pressed={puesto ? 'true' : 'false'} disabled={puesto} onClick={() => ponerIcono(lobo)}><Icono n="hecho" /> {puesto ? 'Es el icono de tu app' : 'Ponerlo de icono de la app'}</button>}
+                {iconos.actual && <button type="button" class="btn-texto" onClick={() => ponerIcono(null)}>Volver al icono de siempre</button>}
+              </div>
+            );
+          })()}
           <p class="mini terciario">{sigue > 0 ? `Te ${sigue === 1 ? 'sigue un lobo' : `siguen ${sigue} lobos`}: uno por cada semana seguida corriendo en tus descansos (hasta cuatro).` : 'Cada semana seguida que corras en tus descansos, un lobo más te sigue (hasta cuatro).'}</p>
         </section>
 

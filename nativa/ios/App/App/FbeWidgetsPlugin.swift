@@ -23,6 +23,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "descansoEmpezar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoTerminar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "descansoEtapa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise),
         // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
@@ -114,6 +115,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         if #available(iOS 16.1, *) {
             let inicio = min(fecha(call, "inicio") ?? Date(), fin)
             var estado = DescansoAtributos.ContentState(inicio: inicio, fin: fin, serie: call.getString("serie"), ejercicio: call.getString("ejercicio"), ahora: call.getString("ahora"))
+            Descanso.olvidarEtapa()
             estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
             estado.hechas = call.getInt("hechas")
             estado.total = call.getInt("total")
@@ -155,8 +157,24 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             estado.total = call.getInt("total")
             estado.marca = marca
             estado.descanso = call.getInt("descanso").map { min(max(0, $0), 900) }
+            estado.etapa = Descanso.etapaVigente()
             Task {
                 await Descanso.empezar(estado)
+                call.resolve(["ok": true])
+            }
+            return
+        }
+        #endif
+        call.resolve(["ok": false])
+    }
+
+    /// (App Store, 15/12/2026) La etapa de «La travesía» del descanso que acaba: { texto } («312 m · 12 estrellas»)
+    @objc func descansoEtapa(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.1, *) {
+            let texto = call.getString("texto")
+            Task {
+                await Descanso.ponerEtapa(texto)
                 call.resolve(["ok": true])
             }
             return

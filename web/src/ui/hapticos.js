@@ -98,7 +98,10 @@ export function vibrar(que, { sonido = true } = {}) {
   else if (sonido && (que === 'aviso' || que === 'no' || que === 'error')) sonarFBE('no');
   const aj = leerAjustes();
   if (aj.hapticos === false) return false;
-  if (esApp()) { const p = PATRONES[que] ?? que; import('./hapticos-nativo.js').then((m) => m.vibrarNativo(p, aj.tacto)).catch(() => {}); return true; }
+  // (App Store, 15/12/2026) en la app, con su nombre: los del juego suenan con el motor de vibración del iPhone
+  if (esApp()) { const p = PATRONES[que] ?? que; import('./hapticos-nativo.js').then((m) => m.vibrarNativo(p, aj.tacto, undefined, typeof que === 'string' ? que : null)).catch(() => {}); return true; }
+  // (los que solo existen con ese motor, como el de caer, fuera de la app no vibran)
+  if (typeof que === 'string' && PATRONES[que] == null) return false;
   if (puedeVibrar()) { try { return navigator.vibrate(conIntensidad(PATRONES[que] ?? que, aj.tacto)); } catch { return false; } }
   if (puedeTocarIphone()) return toqueIphone();
   return false;

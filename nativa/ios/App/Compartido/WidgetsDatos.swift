@@ -20,6 +20,34 @@ struct DatosWidgets: Codable {
     var coach: Coach?
     /// (mejoras nativas, 11/12/2026) Lo de mañana, para pasada la medianoche si la app no se ha abierto (alDia)
     var manana: Manana? = nil
+    /// (App Store, 15/12/2026) «Tu travesía»: el juego de los descansos (web: logica/widgets.js, piezaTravesia). No es de un día:
+    /// vale aunque los datos sean de ayer
+    var travesia: Travesia? = nil
+    /// (App Store) Un apunte que toca repasar, para el aviso de «Apuntes por repasar» (FBEAvisos lo pone en el aviso y
+    /// FBEAvisosContenido lo enseña): su id, la pregunta, la respuesta y cuántos tocan
+    var repaso: Repaso? = nil
+
+    struct Repaso: Codable {
+        var id: String
+        var q: String
+        var r: String
+        var n: Int?
+    }
+
+    struct Travesia: Codable {
+        var km: Double
+        var estrellas: Int?
+        var semana: Double?
+        var ruta: String?
+        var desde: String?
+        var hacia: String?
+        var faltan: Double?
+        var tramo: Double?
+        var reto: String?
+        var retoHecho: Bool?
+        var retoValor: Int?
+        var retoMeta: Int?
+    }
 
     struct Manana: Codable {
         var fecha: String

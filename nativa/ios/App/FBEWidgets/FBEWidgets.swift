@@ -15,6 +15,7 @@ struct FBEWidgets: WidgetBundle {
         SemanaWidget()
         LlegasWidget()
         MenuWidget()
+        TravesiaWidget()
         PorRevisarWidget()
         EscribirWidget()
         DescansoVivo()

@@ -7,7 +7,7 @@ import { FAQ } from '../../datos/faq.js';
 import { apuntesDeFicha, apuntesDeGuias, apuntesDeNovedades, elegirApunte, apunteDelDia, paraRepasar,
   apuntesDeCorrecciones, apunteDeNumeros, apunteDeClip, apunteDeMusculo, preguntasDeFicha, apuntesDeDudas, apuntesDeGlosario, terminosDe, videoDeGuia,
   alternarGuardado, llevarReto, retoPendiente, preguntaParaRecordar, porQueNo, programar, textoProxima, cursosDe, cursoDeLaSemana, progresoCurso, elegirCurso, leccionesPendientes, examenDe, apuntarExamen, notaExamen } from '../../logica/apuntes.js';
-import { leerApuntes, guardarVisto, sincronizarApuntes, guardarEstado, conRespaldo } from '../apuntes.js';
+import { leerApuntes, guardarVisto, sincronizarApuntes, guardarEstado, conRespaldo, recordarTarjeta } from '../apuntes.js';
 import { imagenGrupo } from '../../logica/imagenes.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { VideoYoutube, abrirMini } from '../YouTube.jsx';
@@ -144,6 +144,8 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
     // (los que no tienen vuelta ni pregunta quedan vistos al salir; los demás, al contestar o al pasar de largo; lo suyo
     // de este momento no se apunta)
     if (a && !a.efimero && !a.vuelta && a.tipo !== 'test' && !preg) setEstado(guardarVisto(atletaId, a.id, hoy, null, api));
+    // (App Store, 15/12/2026) lo que dice, para poder repasarlo desde el aviso del iPhone
+    if (a) recordarTarjeta(atletaId, a);
     // (con el entrenador por voz puesto, lo lee solo en el descanso)
     if (a && modo === 'descanso' && leerAjustes().voz && a.tipo !== 'clip' && !a.vuelta && a.tipo !== 'test' && !PRACTICA.includes(a.tipo) && !preg) hablar([a.titulo, a.texto].filter(Boolean).join('. '));
   };

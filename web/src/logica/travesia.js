@@ -669,3 +669,9 @@ export function marcasDelCamino(filas, miMejor = 0) {
   const todas = [...otros.sort((a, b) => b.metros - a.metros).slice(0, 5), ...(miMejor > 20 ? [{ metros: Math.round(miMejor), nombre: 'Tu mejor', mia: true }] : [])];
   return todas.sort((a, b) => a.metros - b.metros);
 }
+
+// (App Store, 15/12/2026) La etapa, en la tarjeta de la sesión en vivo (pantalla bloqueada e isla): «312 m · 12 estrellas»
+export function textoEtapaVivo(metros, estrellas = 0) {
+  const e = Math.max(0, Math.round(Number(estrellas) || 0));
+  return `${textoDistancia(Math.max(0, Number(metros) || 0))}${e ? ` · ${e} ${e === 1 ? 'estrella' : 'estrellas'}` : ''}`;
+}

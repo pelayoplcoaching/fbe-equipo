@@ -4,6 +4,12 @@ import Capacitor
 /// La pantalla de la app: la de Capacitor, con los plugins propios de FBE Equipo (los de npm se registran solos).
 /// SceneDelegate.swift la crea; Main.storyboard apunta también a ella.
 class ViewController: CAPBridgeViewController {
+    /// (App Store, 15/12/2026) mientras se juega a «La travesía» (Juego.swift): sin la raya de abajo, y el primer toque
+    /// abajo del todo es del juego, no del sistema
+    static var enJuego = false
+    override var prefersHomeIndicatorAutoHidden: Bool { Self.enJuego }
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { Self.enJuego ? .bottom : [] }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FbeSaludPlugin())
         bridge?.registerPluginInstance(FbeWidgetsPlugin())

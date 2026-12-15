@@ -59,3 +59,39 @@ export function crearGrabadora(lienzo, { segundos = 5, alTener = () => {} } = {}
   };
 }
 export const extensionDe = (blob) => (/mp4/.test(blob?.type || '') ? 'mp4' : 'webm');
+
+// (App Store, 15/12/2026) La postal como fondo de pantalla: una imagen del tamaño de la pantalla del móvil (como mucho
+// 1320 × 2868) con la postal entera en medio, algo por debajo (arriba van la hora y los widgets), sobre ella misma
+// ampliada, borrosa y oscurecida; y debajo el sitio y su kilómetro. Sin nombres de nadie. Se comparte (en el iPhone, el
+// menú tiene «Guardar imagen») o, si no se puede, se descarga.
+const cargarImagen = (src) => new Promise((ok, mal) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => mal(new Error('sin imagen')); i.src = src; });
+export async function postalComoFondo({ src, lugar = '', km = null }) {
+  const img = await cargarImagen(src);
+  const dpr = Math.min(3, (typeof window !== 'undefined' && window.devicePixelRatio) || 2);
+  const W = Math.min(1320, Math.round(((typeof screen !== 'undefined' && screen.width) || 430) * dpr));
+  const H = Math.min(2868, Math.round(((typeof screen !== 'undefined' && screen.height) || 932) * dpr));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  // el fondo: la misma postal, cubriendo, borrosa y oscura
+  const cubre = Math.max(W / img.width, H / img.height) * 1.15;
+  x.filter = `blur(${Math.round(W / 22)}px) brightness(0.55) saturate(1.2)`;
+  x.drawImage(img, (W - img.width * cubre) / 2, (H - img.height * cubre) / 2, img.width * cubre, img.height * cubre);
+  x.filter = 'none';
+  const velo = x.createLinearGradient(0, 0, 0, H);
+  velo.addColorStop(0, 'rgba(10,8,28,0.35)'); velo.addColorStop(0.5, 'rgba(10,8,28,0)'); velo.addColorStop(1, 'rgba(10,8,28,0.55)');
+  x.fillStyle = velo; x.fillRect(0, 0, W, H);
+  // la postal, entera, con sus esquinas redondeadas y su sombra
+  const pw = Math.round(W * 0.86), ph = Math.round((pw * img.height) / img.width);
+  const px = Math.round((W - pw) / 2), py = Math.round(H * 0.5 - ph / 2 + H * 0.04), r = Math.round(W * 0.04);
+  x.save();
+  x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = Math.round(W / 18); x.shadowOffsetY = Math.round(W / 60);
+  x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, r) : x.rect(px, py, pw, ph); x.fillStyle = '#000'; x.fill();
+  x.restore();
+  x.save(); x.beginPath(); x.roundRect ? x.roundRect(px, py, pw, ph, r) : x.rect(px, py, pw, ph); x.clip(); x.drawImage(img, px, py, pw, ph); x.restore();
+  // el sitio y su kilómetro
+  x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,0.95)';
+  x.font = `800 ${Math.round(W / 16)}px system-ui, -apple-system, sans-serif`;
+  x.fillText(String(lugar || ''), W / 2, py + ph + Math.round(W / 9));
+  if (km != null) { x.fillStyle = 'rgba(255,255,255,0.7)'; x.font = `600 ${Math.round(W / 30)}px system-ui, -apple-system, sans-serif`; x.fillText(`km ${km}`, W / 2, py + ph + Math.round(W / 9) + Math.round(W / 18)); }
+  return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error('sin imagen'))), 'image/jpeg', 0.92));
+}
