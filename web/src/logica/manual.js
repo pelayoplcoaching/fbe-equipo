@@ -5,7 +5,8 @@
 // la pantalla, sacada de la demo (manual-cap-<capítulo>-<ficha>; scripts/manual-capturas.mjs).
 //   si: a quién le sale (sin «si», a todos): 'app' (solo en la app de iPhone), 'coach' (con coach: no va por su cuenta),
 //       'propio' (va por su cuenta, FBE Esencial), 'entreno' (le llevan el entrenamiento), 'comida' (le llevan la
-//       nutrición), 'equipo' (con la comunidad abierta)
+//       nutrición), 'equipo' (con la comunidad abierta), 'app104' (la app de iPhone 1.0.4 en adelante: lo que llega con
+//       ella, como la carrera al reloj o compartir desde Fotos)
 //   ir: la pestaña a la que lleva «Ir allí» (si la tiene)
 // Textos aprobados por Pelayo el 15/12/2026 (doc del proyecto «claude/manual-textos.md»); publicado desde la v0.326.
 export { MANUAL_PUBLICADO, verManual, rutaManual } from './manual-ruta.js';
@@ -316,6 +317,25 @@ export const MANUAL = [
         'En Ajustes → «Tu iPhone y tu reloj», activa «Pedir Face ID».',
         'Al volver a la app te lo pide; mientras está cerrada, no se ve nada de dentro.',
       ] },
+      // (1.0.4, 15/12/2026) lo de la 1.0.4: solo a quien tiene esa app (si: 'app104'). PENDIENTE del visto bueno de Pelayo
+      // (doc «claude/tanda-1-0-4-textos.md»); sus ilustraciones, en «claude/tanda-1-0-4-imagenes-prompts.md»
+      { id: 'carrera-reloj', titulo: 'Tu salida de carrera, al reloj', ilu: 'nat-carrera-reloj', res: 'nat-reloj-solo', si: 'app104', pasos: [
+        'Abre la salida en Carrera y toca «Mandarla al Apple Watch».',
+        'En el reloj, abre Entreno: la tienes arriba, con sus tramos y tus zonas.',
+      ] },
+      { id: 'zonas', titulo: 'Tus zonas en cada cardio', ilu: 'nat-zonas-pulso', res: 'salud-vo2', si: 'app104', pasos: [
+        'Al terminar un cardio, toca «Traer de Salud» y elige el entreno.',
+        'Debajo ves el tiempo en cada zona, con tus zonas de carrera o con las de Salud.',
+      ] },
+      { id: 'musica', titulo: 'Tu música de Apple Music', ilu: 'nat-musica', res: 'nat-escuchar', si: 'app104', pasos: [
+        'En la sesión, toca «Tu música» y luego «Conectar Apple Music».',
+        'Elige una de tus listas; si quieres, que empiece sola al empezar la sesión.',
+        'Pausa o pasa de canción desde la sesión o desde la pantalla bloqueada.',
+      ] },
+      { id: 'compartir', titulo: 'Compartir desde Fotos', ilu: 'nat-compartir-fotos', res: 'nat-subida-fondo', si: 'app104', pasos: [
+        'En Fotos, elige la foto o el vídeo y toca Compartir → FBE Equipo.',
+        'Abre la app: lo tienes listo para enviárselo a tu coach.',
+      ] },
     ],
   },
   {
@@ -351,6 +371,7 @@ export function sale(x, q = {}) {
   if (x.si === 'entreno') return q.entreno !== false;
   if (x.si === 'comida') return !!q.comida;
   if (x.si === 'equipo') return !!q.equipo;
+  if (x.si === 'app104') return !!q.app104;
   return true;
 }
 

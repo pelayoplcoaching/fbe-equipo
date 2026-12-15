@@ -11,6 +11,7 @@ import { Icono } from '../comunes.jsx';
 import { Interruptor } from '../Interruptor.jsx';
 import { pluginNativo } from '../nativo.js';
 import { vibrar } from '../hapticos.js';
+import { Imagen, hayImagen } from '../Imagen.jsx';
 
 const CLAVE = 'fbe-apple-musica';            // { id, nombre, auto }
 const CLAVE_PUESTA = 'fbe-apple-musica-sesion'; // la sesión en la que ya se puso sola
@@ -40,7 +41,10 @@ export function AppleMusica() {
   };
   return (
     <section class="pila-s am-caja" aria-labelledby="am-tit">
-      <h3 class="etq" id="am-tit">Apple Music</h3>
+      <div class="am-cab">
+        {hayImagen('nat-musica') && <Imagen id="nat-musica" clase="ico-ilu" tamanos="44px" />}
+        <h3 class="etq" id="am-tit">Apple Music</h3>
+      </div>
       {estado.permiso === 'sin-pedir' && (
         <button type="button" class="btn btn-peq" onClick={conectar}><Icono n="altavoz" /> Conectar Apple Music</button>
       )}

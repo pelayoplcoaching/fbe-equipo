@@ -626,6 +626,7 @@ html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[dat
 
 /* (1.0.4, 15/12/2026) Apple Music en la sesion (ui/atleta/AppleMusica.jsx) */
 .am-caja { padding-top: var(--esp-12); border-top: var(--filo-fino) solid var(--linea); }
+.am-cab { display: flex; align-items: center; gap: var(--esp-8); }
 .am-listas { max-height: 280px; overflow-y: auto; display: grid; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; }
 .am-lista { display: flex; align-items: center; gap: var(--esp-8); width: 100%; min-height: 44px; padding: var(--esp-8) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: var(--tinta); text-align: left; font: inherit; }
 .am-lista span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

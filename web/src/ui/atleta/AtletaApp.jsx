@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useWidgetsDe, esApp } from '../nativo.js';
+import { useWidgetsDe, esApp, pluginNativo } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
 import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
@@ -419,7 +419,8 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
     return () => window.removeEventListener('hashchange', al);
   }, []);
   const conManual = verManual({ coach: !!propio, demo: backendG?.modo === 'demo', previa: conPrevia() });
-  const quienManual = { app: esApp(), propio: esPorSuCuenta(atletaG), entreno: conEntrenamiento(atletaG), comida: conNutricion(atletaG), equipo: TABS.some(([t]) => t === 'equipo') };
+  // (1.0.4) app104: la app de iPhone que trae la carrera al reloj (y lo demás de la 1.0.4)
+  const quienManual = { app: esApp(), app104: !!pluginNativo('FbeSalud')?.carreraReloj, propio: esPorSuCuenta(atletaG), entreno: conEntrenamiento(atletaG), comida: conNutricion(atletaG), equipo: TABS.some(([t]) => t === 'equipo') };
   const paraBarra = useRef(null);
   // (tacto 221-223: con ella llega «asomarse», que pide la sesión o el ejercicio que se mantiene pulsado)
   paraBarra.current = { tab, irAPestana, tabs: TABS.map(([t]) => t), mas: reparto.mas, salud, aviso, api: apiG, atleta: atletaG };
