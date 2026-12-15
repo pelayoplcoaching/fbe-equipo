@@ -45,11 +45,20 @@ console.log('\nA quién le sale');
   check(app.some((c) => c.id === 'iphone') && app.some((c) => c.id === 'comida') && app.some((c) => c.id === 'equipo') && app.find((c) => c.id === 'checkin').fichas.some((f) => f.id === 'hablar'),
     'en la app de iPhone, con todo: el capítulo del iPhone, la comida, el equipo y contestar hablando');
   const propio = manualDe({ app: true, propio: true, entreno: true });
-  check(!propio.some((c) => c.id === 'mensajes') && !propio.find((c) => c.id === 'tecnica').fichas.some((f) => f.id === 'enviar'), 'quien va por su cuenta: sin Mensajes ni «Enviarlo a tu coach»');
+  check(!propio.some((c) => c.id === 'mensajes') && !(propio.find((c) => c.id === 'tecnica')?.fichas || []).some((f) => f.id === 'enviar'), 'quien va por su cuenta: sin Mensajes ni «Enviarlo a tu coach»');
   const comida = manualDe({ app: false, entreno: false, comida: true });
   check(!comida.some((c) => c.id === 'sesion') && !comida.some((c) => c.id === 'semana') && comida.some((c) => c.id === 'comida'), 'solo con nutrición: sin entrenar ni la semana');
   check(manualDe({ todo: true }).reduce((n, c) => n + c.fichas.length, 0) === MANUAL.reduce((n, c) => n + c.fichas.length, 0), 'el coach (su vista previa), todo');
   check(sale({ si: 'app' }, {}) === false && sale({}, {}) === true, 'sin «si», a todos');
+  // (15/12/2026) quien va por su cuenta: sin «tu coach» y sin lo que envía vídeos o archivos
+  const { MANUAL_SIN_COACH } = await import('../web/src/logica/manual.js');
+  const todoElTexto = MANUAL.flatMap((c) => [c.entrada, ...c.fichas.flatMap((f) => f.pasos)]).join('\n');
+  check(MANUAL_SIN_COACH.every(([a]) => todoElTexto.includes(a)), 'cada frase que se cambia para FBE Esencial sigue en el manual');
+  const esencial = manualDe({ app: true, app104: true, propio: true, entreno: true, comida: true, equipo: true });
+  const visto = esencial.flatMap((c) => [c.titulo, c.entrada, ...c.fichas.flatMap((f) => [f.titulo, ...f.pasos])]).join('\n');
+  check(!/tu coach/i.test(visto) && !esencial.some((c) => c.id === 'tecnica') && !esencial.find((c) => c.id === 'iphone').fichas.some((f) => f.id === 'grabar' || f.id === 'compartir'),
+    `quien va por su cuenta: ni rastro de «tu coach», ni los vídeos de técnica, ni grabar con el iPhone bloqueado, ni compartir desde Fotos${/tu coach/i.test(visto) ? `: ${visto.split('\n').find((l) => /tu coach/i.test(l))}` : ''}`);
+  check(/Tus datos los ves tú y Pelayo\./.test(visto) && manualDe({ app: true, entreno: true }).some((c) => c.id === 'tecnica'), 'con sus frases; y a los de la asesoría, todo como siempre');
   // (1.0.4) lo que llega con la app 1.0.4: solo a quien la tiene
   const nuevas = ['carrera-reloj', 'zonas', 'musica', 'compartir'];
   const ip = (q) => manualDe(q).find((c) => c.id === 'iphone')?.fichas.map((f) => f.id) || [];

@@ -110,7 +110,7 @@ export const MANUAL = [
   {
     id: 'tecnica', titulo: 'Tus vídeos de técnica', entrada: 'Para que tu coach vea cómo haces cada ejercicio.', res: 'herr-camara', si: 'entreno',
     fichas: [
-      { id: 'grabar', titulo: 'Grabar la serie', res: 'herr-camara', pasos: [
+      { id: 'grabar', titulo: 'Grabar la serie', res: 'herr-camara', si: 'coach', pasos: [
         'En el ejercicio, toca «Vídeo para tu coach».',
         'Con «Grabar con guía», la app cuenta hacia atrás y para sola.',
         'Graba solo la serie, de lado y con el cuerpo entero en el plano: unos 30 segundos bastan.',
@@ -124,7 +124,7 @@ export const MANUAL = [
         'Tu coach te contesta en el mismo vídeo, con sus marcas encima.',
         'En Perfil, «Lo que te ha corregido tu coach» junta sus correcciones, ejercicio a ejercicio.',
       ] },
-      { id: 'lenta', titulo: 'A cámara lenta', res: 'nat-camara-lenta', si: 'app', pasos: [
+      { id: 'lenta', titulo: 'A cámara lenta', res: 'nat-camara-lenta', si: ['app', 'coach'], pasos: [
         'En «Grabar con guía», toca «Cámara lenta del iPhone».',
         'Graba a 240 fotogramas por segundo (o lo que dé tu iPhone) y tu coach lo abre a cámara lenta.',
       ] },
@@ -300,7 +300,7 @@ export const MANUAL = [
         'Apunta la serie con la corona y «Hecha»; el descanso empieza solo.',
         'Sin el iPhone cerca, el reloj sigue: las series pasan a tu sesión al volver.',
       ] },
-      { id: 'grabar', titulo: 'Grabar con el iPhone bloqueado', res: 'nat-camara-bloqueada', pasos: [
+      { id: 'grabar', titulo: 'Grabar con el iPhone bloqueado', res: 'nat-camara-bloqueada', si: 'coach', pasos: [
         'Añade «Grabar la serie» a la pantalla bloqueada, al Centro de control o al botón de Acción (iOS 18).',
         'Abre la cámara lenta sin desbloquear.',
         'Al abrir la app, tus vídeos te esperan para enviárselos a tu coach.',
@@ -332,7 +332,7 @@ export const MANUAL = [
         'Elige una de tus listas; si quieres, que empiece sola al empezar la sesión.',
         'Pausa o pasa de canción desde la sesión o desde la pantalla bloqueada.',
       ] },
-      { id: 'compartir', titulo: 'Compartir desde Fotos', ilu: 'nat-compartir-fotos', res: 'nat-subida-fondo', si: 'app104', pasos: [
+      { id: 'compartir', titulo: 'Compartir desde Fotos', ilu: 'nat-compartir-fotos', res: 'nat-subida-fondo', si: ['app104', 'coach'], pasos: [
         'En Fotos, elige la foto o el vídeo y toca Compartir → FBE Equipo.',
         'Abre la app: lo tienes listo para enviárselo a tu coach.',
       ] },
@@ -365,6 +365,7 @@ export const MANUAL = [
 // ¿Le sale esta ficha (o este capítulo) a esta persona? q: { app, coach, propio, entreno, comida, equipo, todo }
 export function sale(x, q = {}) {
   if (q.todo || !x?.si) return true;
+  if (Array.isArray(x.si)) return x.si.every((si) => sale({ si }, q));
   if (x.si === 'app') return !!q.app;
   if (x.si === 'coach') return !q.propio;
   if (x.si === 'propio') return !!q.propio;
@@ -375,9 +376,27 @@ export function sale(x, q = {}) {
   return true;
 }
 
+// (15/12/2026) Para quien va por su cuenta (FBE Esencial no tiene coach): las frases que hablan de «tu coach», dichas sin
+// él (PENDIENTE del visto bueno de Pelayo: doc «claude/esencial-app-store.md»; mientras, el manual no le sale: MANUAL_ESENCIAL
+// en manual-ruta.js). Cada frase de la izquierda tiene que seguir en el manual (lo comprueba test/manual.test.mjs).
+export const MANUAL_SIN_COACH = [
+  ['el código de invitación que te ha dado tu coach (FBE-XXXXX-XXXXX)', 'el código de tu invitación (FBE-XXXXX-XXXXX)'],
+  ['Salen las de lo que llevas con tu coach.', 'Salen las de lo que tienes en tu plan.'],
+  ['Si tu coach te pauta el esfuerzo, apúntalo en cada serie.', 'Si tu plan te pide el esfuerzo, apúntalo en cada serie.'],
+  ['Verás las alternativas equivalentes que acepta tu coach.', 'Verás las alternativas equivalentes de ese ejercicio.'],
+  ['tu historial no se mezcla y tu coach ve el cambio.', 'tu historial no se mezcla.'],
+  ['Si quieres, deja una nota para tu coach.', 'Si quieres, deja una nota.'],
+  ['no esperes al check-in: avisa a tu coach.', 'no esperes al check-in: apúntala en tus molestias.'],
+  ['Si tu coach te las pide, apunta también tus medidas, como la cintura.', 'Si quieres, apunta también tus medidas, como la cintura.'],
+  ['Tus datos los ves tú y tu coach.', 'Tus datos los ves tú y Pelayo.'],
+];
+export const sinCoach = (t) => MANUAL_SIN_COACH.reduce((x, [a, b]) => x.split(a).join(b), String(t ?? ''));
+
 // Los capítulos que le salen, cada uno con sus fichas (sin capítulos vacíos)
 export function manualDe(q = {}) {
-  return MANUAL.filter((c) => sale(c, q)).map((c) => ({ ...c, fichas: c.fichas.filter((f) => sale(f, q)) })).filter((c) => c.fichas.length);
+  const caps = MANUAL.filter((c) => sale(c, q)).map((c) => ({ ...c, fichas: c.fichas.filter((f) => sale(f, q)) })).filter((c) => c.fichas.length);
+  if (!q.propio || q.todo) return caps;
+  return caps.map((c) => ({ ...c, entrada: sinCoach(c.entrada), fichas: c.fichas.map((f) => ({ ...f, pasos: f.pasos.map(sinCoach) })) }));
 }
 
 // Para «Buscar en la app»: una línea por ficha, con su capítulo y sus pasos para buscar dentro
