@@ -7695,6 +7695,15 @@ export function crearApi(backend, opciones = {}) {
       const codigo = await api.crearInvitacion(atleta.id, dias);
       return { atleta: { ...atleta, modalidad: 'por_su_cuenta', esencial_inicio: inicio || null }, codigo, caduca: sumarDias(fechaMadrid(), dias) };
     },
+    // (FBE Esencial en el App Store, 16/12/2026) Sus suscripciones de Apple (migración 133: las escribe el servidor; cada uno
+    // ve las suyas). Sin la tabla (una base sin la 133), ninguna
+    async misSuscripcionesApple() {
+      try {
+        const yo = uid();
+        if (!yo) return [];
+        return await b.select('apple_suscripciones', { eq: { usuario_id: yo }, cols: 'producto,estado,caduca_en,renueva,creada_en,actualizada_en' });
+      } catch (e) { if (/apple_suscripciones|schema cache|does not exist|no existe|PGRST20[0-9]|42P01/i.test(`${e?.message || ''} ${e?.code || ''}`)) return []; throw e; }
+    },
     // Lo de FBE Esencial de su ficha, recién leído (el visto bueno lo confirma el coach con la app del atleta abierta)
     async estadoEsencial(atletaId) {
       try {

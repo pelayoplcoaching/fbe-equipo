@@ -7747,6 +7747,16 @@ if (parte('YouTube en la app de iPhone (página puente)')) try {
   console.log('  ✗ YouTube en la app de iPhone:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (16/12/2026, tanda de la noche) FBE Esencial comprado con Apple: «Tu suscripción», los avisos de Hoy (el cobro, el final) y
+// las ofertas (añadir la nutrición, pasarse al anual), con la app simulada
+if (parte('FBE Esencial: la suscripción de Apple en la app')) try {
+  const { probarEsencialSuscripcion } = await import('./e2e-esencial-suscripcion.mjs');
+  await probarEsencialSuscripcion({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la suscripción de Apple en la app:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

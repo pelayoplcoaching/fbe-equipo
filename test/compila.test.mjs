@@ -184,7 +184,12 @@ const PRESUPUESTO = {
   js: { crudo: 1819, gz: 627 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
-  css: { crudo: 970, gz: 172 },
+  // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la
+  // pantalla de los planes se abre ahora también desde Ajustes («Añade la nutrición», «Pásate al anual»): como desde el trozo
+  // de Ajustes se llega a todo lo que alcanza la pantalla de los planes, el reparto de estilos deja en el común, para no
+  // cambiar empates de la cascada, unas reglas que antes iban con ese trozo (perfiles de sonido, comunidad, cocina).
+  // Medido: 996230 y 176127 bytes
+  css: { crudo: 973, gz: 172 },
 };
 
 let ok = 0, fallos = 0;

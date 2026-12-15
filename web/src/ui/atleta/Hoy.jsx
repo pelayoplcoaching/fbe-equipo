@@ -90,6 +90,8 @@ import { seguirInclinacion } from '../inclinacion.js';
 const BienvenidaEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaEsencial', { mientras: null });
 // (FBE Esencial en el App Store) quien compró con Apple y su suscripción terminó: volver desde aquí
 const VolverEsencial = perezoso(() => import('../EsencialCompra.jsx'), 'VolverEsencial', { mientras: null });
+// (16/12/2026) quien compró FBE Esencial con Apple: si falla el cobro, si quitó la renovación, añadir la nutrición o el anual
+const TarjetaSuscripcionApple = perezoso(() => import('../EsencialSuscripcion.jsx'), 'TarjetaSuscripcionApple', { mientras: null });
 // (Hoy bello, 1094-1152) su belleza y lo poco que sabe, aparte: con su trozo viaja su CSS (hoy-bello.css)
 const HoyBella = perezoso(() => import('./HoyBella.jsx'), 'HoyBella', { mientras: null });
 const HeroEsencial = perezoso(() => import('./Esencial.jsx'), 'HeroEsencial', { mientras: null });
@@ -236,6 +238,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       {atleta.estado !== 'baja' && !propio && !porSuCuenta && <AvisoCobro irA={irA} />}
       {/* (v0.175, 078) su asesoría está en pausa: hasta cuándo y el mensaje de su coach */}
       {!propio && !verBienvenida && <AvisoPausa />}
+      {atleta.estado !== 'baja' && porSuCuenta && !propio && !verBienvenida && atleta.esencial_apple && pluginNativo('FbeApp')?.comprasProductos && <TarjetaSuscripcionApple />}
       {atleta.estado === 'baja' && porSuCuenta && atleta.esencial_apple && pluginNativo('FbeApp')?.comprasProductos ? <VolverEsencial /> : atleta.estado === 'baja' && (
         <div class="nota-coach"><Icono n="alerta" /><div>Tu cuenta está de baja: puedes ver tu historial y descargar tus datos desde Perfil, pero ya no se guarda nada nuevo. {porSuCuenta ? `Si quieres volver, escribe a ${CORREO_CONTACTO}.` : 'Si quieres volver, escribe a tu coach.'}</div></div>
       )}

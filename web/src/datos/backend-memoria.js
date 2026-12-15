@@ -4023,6 +4023,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (['objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos'].includes(t)) throw sinPermisoTabla(t);
       // (078) las pausas: el coach, todas; el atleta, las suyas
       if (t === 'pausas' && !esCoach()) return copia(tabla('pausas').filter((x) => x.atleta_id === miAtletaId() && cumple(x, f)));
+      // (133) las suscripciones de Apple: el coach, todas; cada uno, las suyas (las escribe solo el servidor)
+      if (t === 'apple_suscripciones' && !esCoach()) return copia(tabla(t).filter((x) => x.usuario_id === usuario()?.id && cumple(x, f)));
       // (079) las fotos de los platos: 30 días; el coach, todas; el atleta, las suyas
       if (t === 'menu_fotos') {
         const vivas = tabla('menu_fotos').filter((x) => Date.now() - Date.parse(x.creado_en) < 30 * 864e5 && (esCoach() || x.atleta_id === miAtletaId()) && cumple(x, f));

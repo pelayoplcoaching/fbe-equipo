@@ -14,7 +14,7 @@ import { EXPERIENCIA, LUGARES } from '../../logica/cuestionario.js';
 import { duracionEstimada } from '../../logica/calculos.js';
 import { DIAS_SEMANA, nombreDias, seguidos, PROPUESTA_DIAS, leerDias, guardarDias, diasDeSemana } from '../../logica/esencial-dias.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
-import { anadirImagenes } from '../../logica/imagenes.js';
+import { anadirImagenes, fuenteImagen } from '../../logica/imagenes.js';
 import IMAGENES_RUTINAS from '../../datos/imagenes-rutinas.json';
 import { Arte } from './EsencialArte.jsx';
 import { CasillaCasa } from './CasillaCasa.jsx';
@@ -88,8 +88,30 @@ const ico = (n, t = 16) => <Icono n={n} width={t} height={t} />;
 // (3/12/2026) Sin su dibujo, el de su familia (rutinas-hipertrofia) si lo hay; si no, los días
 // (15/12/2026) Todas las de esta hoja se piden ya (Imagen «inmediata»): son pocas, pesan unos KB y van dentro de la app; en
 // el iPhone, pedidas solo «cuando estén a la vista», tardaban en salir (compra de prueba de Pelayo)
-function ImagenRutina({ r, tamanos = '(min-width: 720px) 640px, 100vw' }) {
-  const id = hayImagen(r.imagen) ? r.imagen : hayImagen(`rutinas-${r.familia}`) ? `rutinas-${r.familia}` : null;
+const idImagenRutina = (r) => (hayImagen(r.imagen) ? r.imagen : hayImagen(`rutinas-${r.familia}`) ? `rutinas-${r.familia}` : null);
+// (16/12/2026, tanda de la noche) Mientras contesta sus gustos, la app ya va pidiendo (y preparando para pintar) las
+// ilustraciones de las rutinas que se le van a recomendar, con los mismos tamaños con que salen: al ver sus recomendadas,
+// ya están. Cada una, una vez.
+const TAM_RUTINA = '(min-width: 720px) 640px, 100vw';
+const yaPreparadas = new Set();
+function prepararImagenes(ids) {
+  for (const id of ids) {
+    if (!id || yaPreparadas.has(id) || !hayImagen(id)) continue;
+    const f = fuenteImagen(id);
+    if (!f) continue;
+    yaPreparadas.add(id);
+    try {
+      const im = new Image();
+      im.decoding = 'async';
+      im.sizes = TAM_RUTINA;
+      if (f.srcset) im.srcset = f.srcset;
+      im.src = f.src;
+      im.decode?.().catch(() => {});
+    } catch { /* sin imágenes */ }
+  }
+}
+function ImagenRutina({ r, tamanos = TAM_RUTINA }) {
+  const id = idImagenRutina(r);
   return id
     ? <Imagen id={id} clase="rut-img" tamanos={tamanos} inmediata />
     : <span class="rut-img rut-sin-img" aria-hidden="true"><b class="num rut-sin-n">{r.dias}</b><span class="rut-sin-t">días</span></span>;
@@ -134,6 +156,9 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
   const incompletas = new Set((cat.datos || []).filter((x) => faltanEnSemana((x.sesiones || []).flatMap((ss) => ss.ejercicios || [])).length).map((x) => x.nombre));
   const recomendadas = recomendar({ cuestionario: c, gustos: g, disponibles, actual, trasPrimeras, incompletas });
   const todas = catalogoPara({ cuestionario: c, gustos: g, disponibles, trasPrimeras: s.hizoPrimeras });
+  // (16/12/2026) mientras contesta sus gustos, las ilustraciones de las que se le van a recomendar (y la de arriba)
+  const aPreparar = paso === 'gustos' ? ['rutinas-recomendadas', ...recomendadas.slice(0, 4).map((x) => idImagenRutina(x.rutina))].filter(Boolean).join(',') : '';
+  useEffect(() => { if (aPreparar) prepararImagenes(aPreparar.split(',')); }, [aPreparar]);
   const [filtro, setFiltro] = useState({ dias: null, donde: null });
   const ir = (x) => { setError(null); setPaso(x); };
   // Al cambiar de paso: arriba del todo, y el foco en la hoja (el botón que se pulsó ya no está)

@@ -246,7 +246,8 @@ console.log('\nLa web: pantallas');
   check(/elegido\.precio/.test(ec) && !/19,99|29,99|199 €|299 €/.test(ec), 'el precio sale de Apple (en la moneda de cada país), nunca escrito a mano');
   check(/se renueva sola cada/.test(ec) && /se cobra en tu cuenta de Apple al confirmar la compra/.test(ec) && /al menos 24 horas antes de que se renueve/.test(ec)
     && /stdeula/.test(ec) && /Política de privacidad/.test(ec) && /Restaurar compras/.test(ec), 'lo que pide Apple (3.1.2): renovación, cobro, cómo cancelar, condiciones, privacidad y restaurar');
-  check(/Empiezas el lunes siguiente a tu compra/.test(ec) && /FBE Esencial se abre el 3 de enero/.test(ec), 'cuándo empieza y, antes del 3/1, que aún no se abre');
+  // (16/12/2026) con su fecha exacta (el lunes que le pondrá el servidor), en lugar de «el lunes siguiente a tu compra»
+  check(/`Empiezas el \$\{fechaLarga\(inicio\)\}\. `/.test(ec) && /lunesDeInicio\(fechaMadrid\(\)\)/.test(ec) && /FBE Esencial se abre el 3 de enero/.test(ec), 'cuándo empieza (su fecha) y, antes del 3/1, que aún no se abre');
   check(/Plantilla según tu objetivo, tus días, tu material y tu nivel/.test(ec) && /Menú semanal con las recetas del recetario/.test(ec), 'los niveles, con las frases de su página de FBE Esencial');
   const en = leer('web/src/ui/Entrada.jsx');
   check(/Empezar con FBE Esencial/.test(en) && /function CrearCuentaEsencial/.test(en) && /useEsencialApple\(modo !== 'demo' && !enlace\)/.test(en),
@@ -258,7 +259,9 @@ console.log('\nLa web: pantallas');
   check(/soloEnLaWeb\(estado\.atleta, esApp\(\), conCompras\)/.test(app) && /m\.sincronizar\(backend\)/.test(app) && /m\.escucharCompras\(backend, releer\)/.test(app),
     'al entrar, lo pagado al servidor y las renovaciones con la app abierta');
   check(/atleta\.esencial_apple && pluginNativo\('FbeApp'\)\?\.comprasProductos \? <VolverEsencial \/>/.test(leer('web/src/ui/atleta/Hoy.jsx')), 'su suscripción terminó: «Volver a FBE Esencial» en Hoy');
-  check(/titulo="Tu suscripción"/.test(leer('web/src/ui/Ajustes.jsx')) && /m\.gestionar\(\)/.test(leer('web/src/ui/Ajustes.jsx')), 'en Ajustes, «Tu suscripción»: gestionarla en Apple y restaurar');
+  // (16/12/2026) en su trozo, con su estado y sus ofertas (test/esencial-suscripcion.test.mjs)
+  const sus = leer('web/src/ui/EsencialSuscripcion.jsx');
+  check(/<GrupoSuscripcionApple \/>/.test(leer('web/src/ui/Ajustes.jsx')) && /titulo="Tu suscripción"/.test(sus) && /gestionar\(\)/.test(sus) && /sincronizar\(backend, \{ restaurar: true \}\)/.test(sus), 'en Ajustes, «Tu suscripción»: gestionarla en Apple y restaurar');
 }
 
 console.log('\nLa política 2026-12.62');

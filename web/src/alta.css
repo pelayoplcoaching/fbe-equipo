@@ -147,3 +147,15 @@
 .esc-enlaces { display: flex; flex-wrap: wrap; gap: var(--esp-12); align-items: center; margin: 0; }
 .esc-mas { justify-content: center; }
 .esc-volver { justify-self: start; }
+/* (FBE Esencial en el App Store, tanda de la noche del 15 al 16/12/2026) la app por dentro (tres capturas que se pasan con el
+   dedo), "Que pasa al suscribirte" y la nota del cambio de plan */
+.esc-capturas:not(#n) { display: flex; gap: var(--esp-12); overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--esp-4) var(--esp-2) var(--esp-8); scrollbar-width: none; }
+.esc-capturas:not(#n)::-webkit-scrollbar { display: none; }
+.esc-captura:not(#n) { flex: none; width: 40%; max-width: 11rem; margin: 0; scroll-snap-align: start; display: grid; gap: var(--esp-6); justify-items: center; }
+.esc-captura:not(#n) img { display: block; width: 100%; height: auto; border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); box-shadow: var(--sombra-tarjeta); background: var(--hoja-2); }
+.esc-pasos:not(#n) { display: grid; gap: var(--esp-8); }
+.esc-pasos-t:not(#n) { margin: 0; font-size: var(--letra-15); }
+.esc-pasos-l:not(#n) { margin: 0; padding-left: var(--esp-22); display: grid; gap: var(--esp-6); color: var(--tinta-2); font-size: var(--letra-14); }
+.esc-pasos-l:not(#n) li::marker { color: var(--morado); font-weight: 800; }
+.esc-pasos-l:not(#n) strong { color: var(--tinta); }
+.esc-cambio:not(#n) { margin: 0; }
