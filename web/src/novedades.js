@@ -6,6 +6,15 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.329': {
+    // (15/12/2026: 16 mejoras de la travesía y de Aprende para la app 1.0.4, pedidas por Pelayo a las 15:25 y 15:30 («Ponte con
+    // todas»), con la política 2026-12.63 y sin migración. La frase, PENDIENTE de su visto bueno («claude/travesia-aprende-textos.md»).
+    // Lo del iPhone (el widget, la etapa en la pantalla bloqueada, el icono, la postal de fondo, el aviso de repaso) va en la ficha
+    // de la tienda)
+    atleta: [
+      'En Aprende, «Seguir leyendo» te lleva a la guía que dejaste a medias, y puedes compartir una guía o una ficha con un enlace.',
+    ],
+  },
   '0.328': {
     // (15/12/2026: FBE Esencial en la app de iPhone con la compra de Apple, con la política 2026-12.62 y la migración 133. Sale
     // con la app de la tienda que trae la compra; aquí no sale nada)

@@ -198,7 +198,7 @@ export function BotonCompartirAprende({ tipo, valor, titulo }) {
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') { await navigator.share({ title: titulo, url }); return; }
     } catch (e) { if (e?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); aviso?.('Enlace copiado: al abrirlo, la app va a esta guía'); } catch { aviso?.(`No se ha podido copiar. El enlace: ${url}`, 'error'); }
+    try { await navigator.clipboard.writeText(url); aviso?.(`Enlace copiado: al abrirlo, la app va a esta ${tipo === 'ficha' ? 'ficha' : 'guía'}`); } catch { aviso?.(`No se ha podido copiar. El enlace: ${url}`, 'error'); }
   };
   return <button type="button" class="btn btn-peq compartir-aprende" onClick={compartir}><Icono n="compartir" /> Compartir</button>;
 }
