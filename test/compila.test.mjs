@@ -166,8 +166,9 @@ import { readFileSync } from 'node:fs';
 // (1.0.4, 15/12/2026: las zonas de pulso, la carrera al reloj y la menopausia. Al abrir solo queda lo de siempre: comprobar
 // las zonas de lo hecho, guardar sin ellas si falta la 132, borrar la menopausia y los dos enchufes perezosos; el cálculo,
 // el botón y la barra van en sus trozos. Medido: 1856830 y 639340 bytes)
+// (y el manual, aún sin quien va por su cuenta: la comprobación de verManual. Medido: 1858075 y 639877 bytes)
 const PRESUPUESTO = {
-  js: { crudo: 1814, gz: 625 },
+  js: { crudo: 1815, gz: 625 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   css: { crudo: 968, gz: 172 },

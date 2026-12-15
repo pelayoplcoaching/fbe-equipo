@@ -418,7 +418,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
     window.addEventListener('hashchange', al);
     return () => window.removeEventListener('hashchange', al);
   }, []);
-  const conManual = verManual({ coach: !!propio, demo: backendG?.modo === 'demo', previa: conPrevia() });
+  const conManual = verManual({ coach: !!propio, demo: backendG?.modo === 'demo', previa: conPrevia(), porSuCuenta: esPorSuCuenta(atletaG) });
   // (1.0.4) app104: la app de iPhone que trae la carrera al reloj (y lo demás de la 1.0.4)
   const quienManual = { app: esApp(), app104: !!pluginNativo('FbeSalud')?.carreraReloj, propio: esPorSuCuenta(atletaG), entreno: conEntrenamiento(atletaG), comida: conNutricion(atletaG), equipo: TABS.some(([t]) => t === 'equipo') };
   const paraBarra = useRef(null);

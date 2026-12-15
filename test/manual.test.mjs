@@ -64,6 +64,9 @@ console.log('\nSi se ve y la dirección');
 {
   check(MANUAL_PUBLICADO === true, 'publicado (visto bueno de Pelayo, 15/12/2026)');
   check(verManual({}) && verManual({ demo: true }), 'publicado: lo ven todos, también la demo sin ?previa');
+  check(!verManual({ porSuCuenta: true }) && verManual({ porSuCuenta: true, esencial: true }) && verManual({ porSuCuenta: true, demo: true, previa: true }) && verManual({ porSuCuenta: true, coach: true }),
+    'quien va por su cuenta, aún no (varias fichas hablan de «tu coach»); con sus frases aprobadas, sí; la demo con ?previa y el coach, siempre');
+  check(/porSuCuenta: esPorSuCuenta\(atletaG\)/.test(leer('web/src/ui/atleta/AtletaApp.jsx')) && /porSuCuenta: suyo/.test(leer('web/src/ui/Ajustes.jsx')), 'la app y Ajustes se lo dicen');
   const oculto = { publicado: false };
   check(!verManual(oculto) && verManual({ ...oculto, coach: true }) && verManual({ ...oculto, demo: true, previa: true }) && !verManual({ ...oculto, demo: true }), 'oculto: solo el coach y la demo con ?previa=1');
   check(JSON.stringify(rutaManual('#manual')) === '{"cap":null,"ficha":null}' && rutaManual('manual/sesion/apuntar').ficha === 'apuntar' && rutaManual('#hoy') === null && rutaManual('manual/<x>') === null,
