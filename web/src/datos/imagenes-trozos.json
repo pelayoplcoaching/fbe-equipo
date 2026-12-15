@@ -1169,6 +1169,18 @@
     },
     "color": "#34285b"
   },
+  "nat-carrera-reloj": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-carrera-reloj-240.8a3b7e39.webp",
+      "480": "imagenes/nat/nat-carrera-reloj-480.35922c33.webp",
+      "720": "imagenes/nat/nat-carrera-reloj-720.0fb8f597.webp"
+    },
+    "color": "#3c2d62"
+  },
   "nat-ciclo": {
     "proporcion": [
       1,
@@ -1180,6 +1192,18 @@
       "720": "imagenes/nat/nat-ciclo-720.ef1c0d19.webp"
     },
     "color": "#322857"
+  },
+  "nat-compartir-fotos": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-compartir-fotos-240.1be319cd.webp",
+      "480": "imagenes/nat/nat-compartir-fotos-480.d46fbb7c.webp",
+      "720": "imagenes/nat/nat-compartir-fotos-720.f3070e7b.webp"
+    },
+    "color": "#382a68"
   },
   "nat-escribir-salud": {
     "proporcion": [
@@ -1253,6 +1277,30 @@
     },
     "color": "#44376a"
   },
+  "nat-menopausia": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-menopausia-240.39b6fdf9.webp",
+      "480": "imagenes/nat/nat-menopausia-480.75239548.webp",
+      "720": "imagenes/nat/nat-menopausia-720.dbdf53c8.webp"
+    },
+    "color": "#3a2d5d"
+  },
+  "nat-musica": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-musica-240.c0b8d9c5.webp",
+      "480": "imagenes/nat/nat-musica-480.0fe5e4eb.webp",
+      "720": "imagenes/nat/nat-musica-720.97ea3721.webp"
+    },
+    "color": "#342859"
+  },
   "nat-reloj-solo": {
     "proporcion": [
       1,
@@ -1324,6 +1372,18 @@
       "720": "imagenes/nat/nat-widgets-instante-720.caff8c06.webp"
     },
     "color": "#3f326b"
+  },
+  "nat-zonas-pulso": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "240": "imagenes/nat/nat-zonas-pulso-240.f56cbf31.webp",
+      "480": "imagenes/nat/nat-zonas-pulso-480.dd79d16f.webp",
+      "720": "imagenes/nat/nat-zonas-pulso-720.87fdb3b2.webp"
+    },
+    "color": "#2e2256"
   },
   "perfil-ciudad": {
     "proporcion": [

@@ -317,8 +317,8 @@ export const MANUAL = [
         'En Ajustes → «Tu iPhone y tu reloj», activa «Pedir Face ID».',
         'Al volver a la app te lo pide; mientras está cerrada, no se ve nada de dentro.',
       ] },
-      // (1.0.4, 15/12/2026) lo de la 1.0.4: solo a quien tiene esa app (si: 'app104'). PENDIENTE del visto bueno de Pelayo
-      // (doc «claude/tanda-1-0-4-textos.md»); sus ilustraciones, en «claude/tanda-1-0-4-imagenes-prompts.md»
+      // (1.0.4, 15/12/2026) lo de la 1.0.4: solo a quien tiene esa app (si: 'app104'). Textos aprobados por Pelayo el 15/12 a
+      // las 10:26 (doc «claude/tanda-1-0-4-textos.md»); sus ilustraciones, las nat-* de esa mañana
       { id: 'carrera-reloj', titulo: 'Tu salida de carrera, al reloj', ilu: 'nat-carrera-reloj', res: 'nat-reloj-solo', si: 'app104', pasos: [
         'Abre la salida en Carrera y toca «Mandarla al Apple Watch».',
         'En el reloj, abre Entreno: la tienes arriba, con sus tramos y tus zonas.',

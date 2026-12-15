@@ -56,7 +56,7 @@ console.log('\nA quién le sale');
   check(nuevas.every((id) => ip({ app: true, app104: true }).includes(id)) && !nuevas.some((id) => ip({ app: true }).includes(id)),
     'las fichas de la 1.0.4 (la carrera al reloj, las zonas, Apple Music y compartir desde Fotos), solo con esa app');
   const f = MANUAL.find((c) => c.id === 'iphone').fichas.filter((x) => nuevas.includes(x.id));
-  check(f.every((x) => x.ilu?.startsWith('nat-') && IMAGENES[x.res]), 'cada una con su ilustración nueva (nat-*) y, mientras llega, una que ya está');
+  check(f.every((x) => x.ilu?.startsWith('nat-') && IMAGENES[x.ilu] && IMAGENES[x.res]) && IMAGENES['nat-menopausia'], 'cada una con su ilustración nueva (nat-*, llegadas el 15/12), y la de la menopausia para Ajustes');
   check(/app104: !!pluginNativo\('FbeSalud'\)\?\.carreraReloj/.test(leer('web/src/ui/atleta/AtletaApp.jsx')), 'la app 1.0.4 se reconoce porque trae la carrera al reloj');
 }
 

@@ -199,8 +199,8 @@
 // (1.0.4) 2026-12.61: «Qué datos» suma el tiempo en cada zona de pulso de los cardios y, si lo activa en la app de iPhone,
 // la perimenopausia o la menopausia; «La app de iPhone»: «Traer de Salud» lee también el pulso del entreno elegido (con el
 // consentimiento de salud) y guarda solo el tiempo en cada zona, la media y el máximo; las salidas de carrera al Apple Watch,
-// «Perimenopausia y menopausia», Apple Music y compartir desde Fotos. Con la migración 132. PENDIENTE del visto bueno de
-// Pelayo (doc «claude/tanda-1-0-4-estado.md»).
+// «Perimenopausia y menopausia», Apple Music y compartir desde Fotos. Con la migración 132. Aprobado por Pelayo el
+// 15/12/2026 a las 10:26 («Visto bueno a textos»; doc «claude/tanda-1-0-4-textos.md»).
 // (nativas) 2026-12.60: «Qué datos» suma el ánimo del check-in y, si lo activa en la app de iPhone, el VO2max y el día del
 // ciclo; «La app de iPhone»: las sesiones en los anillos (el entreno se guarda en su Salud con su pulso, sus calorías y el
 // esfuerzo), «Grabar la serie» desde la pantalla bloqueada y la cámara lenta, Face ID, la tarjeta de la sesión de hoy (su
