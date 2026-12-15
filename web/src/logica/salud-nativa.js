@@ -67,6 +67,12 @@ export function conCiclo(lista = [], muestras = [], fechas = []) {
   return poner(lista, diasDelCiclo(muestras, fechas), 'ciclo_dia');
 }
 
+// (1.0.4) La perimenopausia o la menopausia (FbeSalud.leerMenopausia: { estado: 'peri' | 'meno' | 'no' }), en el día de hoy
+export function conMenopausia(lista = [], r = null, hoy = null) {
+  if (!hoy || !['peri', 'meno', 'no'].includes(r?.estado)) return lista;
+  return poner(lista, [[hoy, r.estado]], 'menopausia');
+}
+
 function poner(lista, porDia, k) {
   const dias = new Map((lista || []).map((d) => [d.fecha, d]));
   for (const [f, v] of porDia) {

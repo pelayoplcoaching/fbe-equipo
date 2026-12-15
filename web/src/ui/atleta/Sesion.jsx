@@ -137,6 +137,8 @@ import { PulsoSesion } from './PulsoSesion.jsx';
 import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
+// (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
+const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
 
 const TOQUES_SESION = '.ejercicio-cab, .video-sesion-cab, .tarjeta-intervalos, .hoja-dialogo .accion-fila';
 
@@ -2027,6 +2029,8 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
   const [fcMedia, setFcMedia] = useState(h0?.fc_media ?? null);
   const [fcMax, setFcMax] = useState(h0?.fc_max ?? null);
   const [dolor, setDolor] = useState(h0?.dolor ?? null);
+  // (1.0.4) el tiempo en cada zona de pulso, al traer el cardio de Salud (con su consentimiento de datos de salud)
+  const [zonasC, setZonasC] = useState(h0?.zonas ?? null);
   const esCarrera = conCardio && modalidad === 'carrera';
   const conSegundos = esCarrera && ['carrera', 'test'].includes(sesion.cardio?.tipo);
   const guardarTodo = async () => {
@@ -2035,6 +2039,7 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
       const minutos = cardioAparte ? minCardio : min;
       if (!minutos) throw new Error('Para el cardio hacen falta los minutos.');
       const extra = esCarrera ? { desnivel, ...(conSegundos ? { seg: segExtra } : {}), ...(salud ? { semaforo, fc_media: fcMedia || null, fc_max: fcMax || null, dolor } : {}) } : {};
+      if (salud && zonasC) extra.zonas = zonasC;
       if (extra.fc_media && extra.fc_max && extra.fc_max < extra.fc_media) throw new Error('La FC máxima no puede ser menor que la media.');
       const hecho = limpiarCardioHecho({ modalidad, minutos, km, ...extra });
       if (!hecho) throw new Error(esCarrera ? 'Revisa lo de la carrera: minutos, kilómetros y, si las pones, pulsaciones de 40 a 240.' : 'Revisa los minutos y los kilómetros del cardio.');
@@ -2055,7 +2060,9 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
           </div>
           {cardioAparte && <div class="fila-campos"><span class="peq secundario" style="align-self:center">Kilómetros, si los sabes</span><Paso id="t-km" valor={km} paso={0.5} min={0} max={200} dec={1} etiqueta="kilómetros" alCambiar={setKm} /></div>}
           <span class="ayuda">{km && (cardioAparte ? minCardio : min) ? `Ritmo: ${ritmo(cardioAparte ? minCardio : min, km, modalidad)}` : cardioAparte ? 'Minutos de cardio aparte de la sesión; los kilómetros, si los sabes (si no, déjalos a 0).' : 'Kilómetros, si los sabes (si no, déjalo a 0).'}</span>
-          {CARDIO_DE_SALUD && esApp() && <TraerDeSalud fecha={fecha} alElegir={(x) => { setModalidad(x.modalidad); if (cardioAparte) setMinCardio(x.minutos); else setMin(x.minutos); setKm(x.km ?? null); }} />}
+          {CARDIO_DE_SALUD && esApp() && <TraerDeSalud fecha={fecha} conPulso={!!salud} alElegir={(x) => { setModalidad(x.modalidad); if (cardioAparte) setMinCardio(x.minutos); else setMin(x.minutos); setKm(x.km ?? null); setZonasC(null); }}
+            alPulso={(x) => { setZonasC(x.zonas || null); if (x.fc_media && !fcMedia) setFcMedia(x.fc_media); if (x.fc_max && !fcMax) setFcMax(x.fc_max); }} />}
+          {salud && zonasC && <BarraZonas zonas={zonasC} />}
         </div>
       )}
       {esCarrera && (

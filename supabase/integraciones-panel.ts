@@ -243,6 +243,7 @@ function limpiarSalud(cuerpo, hoy = hoyISO()) {
     const hrv = enRango("hrv", red(numero(x.hrv), 1));
     const vo2 = enRango("vo2max", red(numero(x.vo2max), 1));
     const ciclo = enRango("ciclo_dia", red(numero(x.ciclo_dia, { entero: true }), 0));
+    const meno = ["peri", "meno", "no"].includes(x.menopausia) ? x.menopausia : null;
     poner(fecha, "pasos", pasos);
     poner(sumarDias(fecha, -1), "pasos", ayer);
     poner(fecha, "sueno_min", sueno);
@@ -250,6 +251,7 @@ function limpiarSalud(cuerpo, hoy = hoyISO()) {
     poner(fecha, "hrv", hrv);
     poner(fecha, "vo2max", vo2);
     poner(fecha, "ciclo_dia", ciclo);
+    poner(fecha, "menopausia", meno);
   }
   return [...porFecha.values()].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 31);
 }

@@ -12,7 +12,7 @@
 //     también pide los permisos de lectura, para que salga una sola hoja de permisos.
 // Fuera de la app no hace nada: en la web siguen los atajos. Se pide aparte (import()), solo en la app.
 import { pluginNativo } from './nativo.js';
-import { diasDesdeSalud, conVO2, conCiclo } from '../logica/salud-nativa.js';
+import { diasDesdeSalud, conVO2, conCiclo, conMenopausia } from '../logica/salud-nativa.js';
 import { fechaMadrid, sumarDias } from '../logica/fechas.js';
 import { urlFuncion } from '../logica/integraciones.js';
 
@@ -95,6 +95,8 @@ export async function sincronizarSaludNativa(api, atleta, { dias = 7, ahora = ne
     const deHoy = lista.find((x) => x.fecha === hoy)?.ciclo_dia ?? null;
     ponerCicloHoy(atleta, deHoy ? { f: hoy, d: deHoy } : null);
   }
+  // (1.0.4) la perimenopausia o la menopausia que apunta en Salud (iOS 27), solo si lo activa
+  if (ex.meno && E?.leerMenopausia) conMenopausia(lista, await Promise.resolve(E.leerMenopausia()).catch(() => null), fechaMadrid(ahora));
   // (salud 26) de dónde llega cada dato: los nombres de origen de lo que se ha leído (sueño y HRV traen el suyo en cada
   // muestra; de los pasos y el pulso, una lectura corta solo para eso). Se queda en este móvil.
   const fuentes = await fuentesDe(H, { desde, fin, vfc, sueno }).catch(() => d.fuentes || {});
@@ -199,7 +201,7 @@ export function marcarEntrenoEnSalud(id) {
 
 // (Nativas, 14/12/2026: 10, 11 y 12) Lo que se activa en Ajustes → «Tu iPhone y tu reloj», de este móvil y de esta cuenta:
 // vo2 (la forma cardio del Apple Watch, a tu coach con lo demás de Salud), comida (las calorías y la proteína apuntadas, a
-// Salud) y ciclo (el día del ciclo, a tu coach; solo si lo activas)
+// Salud) y ciclo (el día del ciclo, a tu coach; solo si lo activas); (1.0.4) y meno (la perimenopausia o la menopausia)
 const CLAVE_EXTRA = 'fbe-salud-extra';
 export function extrasSalud(atleta) {
   try { const d = JSON.parse(localStorage.getItem(CLAVE_EXTRA) || 'null'); return d && atleta && d.atleta === atleta ? d : { atleta }; } catch { return { atleta }; }

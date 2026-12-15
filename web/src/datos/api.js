@@ -2238,6 +2238,10 @@ export function crearApi(backend, opciones = {}) {
     async cicloOlvidar() {
       return b.rpc('ciclo_olvidar', {});
     },
+    // (1.0.4, migración 132) quien desactiva «Perimenopausia y menopausia»: se borra
+    async menopausiaOlvidar() {
+      return b.rpc('menopausia_olvidar', {});
+    },
     async borrarSuscripcion(endpoint) {
       await b.delete('suscripciones_push', { eq: { endpoint, usuario_id: uid() } });
     },
@@ -2468,7 +2472,16 @@ export function crearApi(backend, opciones = {}) {
       if (limpio.cardio_hecho && Object.keys(limpio.cardio_hecho).some((k) => !CLAVES_HECHO_013.includes(k)) && (await api.carrera056().catch(() => null)) === false) {
         limpio.cardio_hecho = solo013(limpio.cardio_hecho, CLAVES_HECHO_013);
       }
-      return (await b.update('sesiones', limpio, { eq: { id: sesionId } }))[0];
+      try {
+        return (await b.update('sesiones', limpio, { eq: { id: sesionId } }))[0];
+      } catch (e) {
+        // (1.0.4) Sin la 132, la base no entiende las zonas de pulso: se guarda lo demás, sin ellas
+        if (limpio.cardio_hecho?.zonas && /cardio_hecho_valido|23514/.test(`${e?.message || ''} ${e?.code || ''}`)) {
+          const { zonas, ...resto } = limpio.cardio_hecho;
+          return (await b.update('sesiones', { ...limpio, cardio_hecho: resto }, { eq: { id: sesionId } }))[0];
+        }
+        throw e;
+      }
     },
 
     // ------------------------------------------------------------ hábitos diarios

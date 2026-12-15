@@ -898,6 +898,8 @@
 					FoundationModels,
 					"-weak_framework",
 					LockedCameraCapture,
+					"-weak_framework",
+					WorkoutKit,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -930,6 +932,8 @@
 					FoundationModels,
 					"-weak_framework",
 					LockedCameraCapture,
+					"-weak_framework",
+					WorkoutKit,
 				);
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

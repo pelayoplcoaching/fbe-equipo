@@ -173,7 +173,7 @@ console.log('\nLa migración 131 (PGlite)');
   check((await q(`select animo from public.checkins where atleta_id = $1`, [aa]))[0]?.animo === 4, 'el check-in guarda el ánimo');
   check(await falla(`insert into public.checkins (atleta_id, semana_inicio, animo) values ($1, '2026-11-30', 6)`, [aa]), 'de 1 a 5');
   const m131 = leer('supabase/migraciones/131_nativas.sql');
-  check(/values \(131\)/.test(m131) && /where numero = 130\)/.test(m131) && leer('web/src/datos/migracion.js').includes('MIGRACION_ULTIMA = 131'), 'con su cabecera, su número y la app la espera');
+  check(/values \(131\)/.test(m131) && /where numero = 130\)/.test(m131) && /MIGRACION_ULTIMA = 13[1-9]/.test(leer('web/src/datos/migracion.js')), 'con su cabecera, su número y la app la espera');
 }
 
 console.log('\nLo nativo, enchufado (se compila en GitHub)');

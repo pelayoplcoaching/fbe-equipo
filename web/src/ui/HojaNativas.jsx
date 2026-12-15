@@ -42,6 +42,9 @@ export function HojaNativas({ coach = false, alCerrar }) {
   const [ex, setEx] = useState({});
   const [salud, setSalud] = useState(false);
   const [confCiclo, setConfCiclo] = useState(false);
+  // (1.0.4) la perimenopausia y la menopausia: ¿la puede leer este iPhone? (iOS 27) y su confirmación
+  const [meno, setMeno] = useState(null);
+  const [confMeno, setConfMeno] = useState(false);
   const A = pluginNativo('FbeApp'), S = pluginNativo('FbeSalud');
   useEffect(() => {
     let vivoH = true;
@@ -49,6 +52,7 @@ export function HojaNativas({ coach = false, alCerrar }) {
     Promise.resolve(A?.bloqueoEstado?.()).then((b) => { if (vivoH && b) setBloq(b); }).catch(() => {});
     if (!coach) {
       Promise.resolve(S?.anillosEstado?.()).then((x) => { if (vivoH && x) setAnillos(x); }).catch(() => {});
+      if (S?.menopausiaDisponible) Promise.resolve(S.menopausiaDisponible()).then((x) => { if (vivoH) setMeno({ si: !!x?.si }); }).catch(() => {});
       import('./nativas-app.js').then((m) => { if (vivoH) setVivo(m.vivoHoyPuesto(id)); }).catch(() => {});
       import('./salud-nativa.js').then((m) => { if (vivoH) { setEx(m.extrasSalud(id)); setSalud(m.saludNativaConectada(id)); } }).catch(() => {});
     }
@@ -71,8 +75,9 @@ export function HojaNativas({ coach = false, alCerrar }) {
     const m = await import('./salud-nativa.js');
     setEx(m.ponerExtraSalud(id, k, si));
     if (si && k === 'comida') m.comidaASalud(api, id).catch(() => {});
-    if (si && (k === 'vo2' || k === 'ciclo') && m.saludNativaConectada(id)) m.sincronizarSaludNativa(api, id, { dias: 30, forzar: true }).catch(() => {});
+    if (si && (k === 'vo2' || k === 'ciclo' || k === 'meno') && m.saludNativaConectada(id)) m.sincronizarSaludNativa(api, id, { dias: 30, forzar: true }).catch(() => {});
     if (!si && k === 'ciclo') Promise.resolve(api.cicloOlvidar?.()).catch(() => {});
+    if (!si && k === 'meno') Promise.resolve(api.menopausiaOlvidar?.()).catch(() => {});
   };
 
   const bio = NOMBRE_BIOMETRIA[bloq?.tipo] || 'Face ID';
@@ -158,6 +163,19 @@ export function HojaNativas({ coach = false, alCerrar }) {
                   </span>
                 ) : <Interruptor id="nat-ciclo" texto="Mandar el día de mi ciclo" valor={!!ex.ciclo} desactivado={!salud} alCambiar={(v) => (v ? setConfCiclo(true) : ponerExtra('ciclo', false))} />}
               </Fila>
+              {/* (1.0.4) la perimenopausia y la menopausia que apunta en Salud (iOS 27), solo si lo activa, con confirmación */}
+              {meno && (
+                <Fila ilu="nat-menopausia" reserva="nat-ciclo" on={!!ex.meno} titulo="Perimenopausia y menopausia"
+                  texto={`Solo si quieres: si apuntas en Salud que estás en la perimenopausia o en la menopausia, va con lo demás de Salud${conCoach ? ' y lo ve tu coach' : ''}. Si lo quitas, se borra.`}
+                  falta={!meno.si ? 'Necesita iOS 27.' : !salud ? 'Primero, conecta Salud en Progreso.' : null}>
+                  {confMeno ? (
+                    <span class="fila-envolver nat-confirma">
+                      <button type="button" class="btn btn-peq btn-primario" onClick={() => { setConfMeno(false); ponerExtra('meno', true); }}>Sí, mandarlo</button>
+                      <button type="button" class="btn btn-peq" onClick={() => setConfMeno(false)}>Cancelar</button>
+                    </span>
+                  ) : <Interruptor id="nat-meno" texto="Mandarlo con lo de Salud" valor={!!ex.meno} desactivado={!salud || !meno.si} alCambiar={(v) => (v ? setConfMeno(true) : ponerExtra('meno', false))} />}
+                </Fila>
+              )}
             </ul>
             <h3 class="etq nat-etq"><Icono n="estrella" />Y ya lo hace</h3>
             <ul class="lista pila-xs nat-grupo nat-ya">

@@ -19,7 +19,8 @@ const VERBO = Object.fromEntries(MODALIDADES.map(([v, , x]) => [v, x]));
 // segundos, el desnivel, el semáforo y (solo con el consentimiento de datos de salud) la FC y el dolor.
 const CLAVES_PAUTA = ['modalidad', 'minutos', 'km', 'esfuerzo', 'nota', 'tipo', 'minutos_max', 'km_max', 'zona', 'zona_hasta', 'ritmo', 'partes', 'opcional'];
 export const CLAVES_PAUTA_013 = ['modalidad', 'minutos', 'km', 'esfuerzo', 'nota'];
-const CLAVES_HECHO = ['modalidad', 'minutos', 'km', 'seg', 'desnivel', 'semaforo', 'fc_media', 'fc_max', 'dolor'];
+// (1.0.4, migración 132) y el tiempo en cada zona de pulso ({ s: [Z1…Z5 en s], f: 'fbe' | 'apple' }), de Salud y con consentimiento
+const CLAVES_HECHO = ['modalidad', 'minutos', 'km', 'seg', 'desnivel', 'semaforo', 'fc_media', 'fc_max', 'dolor', 'zonas'];
 export const CLAVES_HECHO_013 = ['modalidad', 'minutos', 'km'];
 // Lo de salud de lo hecho (la FC, el dolor y cómo llegó): solo con su consentimiento; no sale de entre el atleta y su coach
 export const CLAVES_HECHO_SALUD = ['fc_media', 'fc_max', 'dolor', 'semaforo'];
@@ -63,6 +64,13 @@ export function pautaValida(c, exigeVolumen = true) {
 }
 export const cardioValido = (c) => pautaValida(c, true);
 
+// (1.0.4, migración 132) Las zonas de pulso de lo hecho:
+// { s: [5 enteros de 0 a 36.000], f: 'fbe' | 'apple' } (lo mismo que comprueba la base, migración 132)
+export function zonasValidas(z) {
+  return !!z && typeof z === 'object' && !Array.isArray(z) && Object.keys(z).every((k) => k === 's' || k === 'f') && ['fbe', 'apple'].includes(z.f)
+    && Array.isArray(z.s) && z.s.length === 5 && z.s.every((x) => Number.isInteger(x) && x >= 0 && x <= 36000);
+}
+
 export function cardioHechoValido(c) {
   if (!esObjeto(c) || Object.keys(c).some((k) => !CLAVES_HECHO.includes(k))) return false;
   if (!Object.hasOwn(NOMBRE_MODALIDAD, c.modalidad)) return false;
@@ -71,6 +79,7 @@ export function cardioHechoValido(c) {
   if (!entero(c.seg, 0, 59) || !entero(c.desnivel, 0, 10000) || !entero(c.fc_media, 40, 230) || !entero(c.fc_max, 40, 240) || !entero(c.dolor, 0, 10)) return false;
   if ('fc_media' in c && 'fc_max' in c && c.fc_max < c.fc_media) return false;
   if ('semaforo' in c && !['verde', 'ambar', 'rojo'].includes(c.semaforo)) return false;
+  if ('zonas' in c && !zonasValidas(c.zonas)) return false;
   return true;
 }
 
@@ -113,7 +122,7 @@ export function limpiarCardio({ modalidad = 'carrera', minutos = '', km = '', es
   return { pauta: p, error: null };
 }
 
-export function limpiarCardioHecho({ modalidad = 'carrera', minutos = null, km = null, seg = null, desnivel = null, semaforo = null, fc_media = null, fc_max = null, dolor = null } = {}) {
+export function limpiarCardioHecho({ modalidad = 'carrera', minutos = null, km = null, seg = null, desnivel = null, semaforo = null, fc_media = null, fc_max = null, dolor = null, zonas = null } = {}) {
   const h = { modalidad, minutos: minutos == null ? null : Math.round(Number(minutos)) };
   const k = km == null || km === '' ? null : Math.round(Number(km) * 100) / 100;
   if (k) h.km = k;
@@ -124,6 +133,7 @@ export function limpiarCardioHecho({ modalidad = 'carrera', minutos = null, km =
   if (ent(fc_media) != null) h.fc_media = ent(fc_media);
   if (ent(fc_max) != null) h.fc_max = ent(fc_max);
   if (ent(dolor) != null) h.dolor = ent(dolor);
+  if (zonasValidas(zonas)) h.zonas = { s: zonas.s, f: zonas.f };
   return cardioHechoValido(h) ? h : null;
 }
 

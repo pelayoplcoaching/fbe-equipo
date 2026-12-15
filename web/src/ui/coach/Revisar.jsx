@@ -40,6 +40,8 @@ import { textoCardio } from '../../logica/cardio.js';
 import { HojaProgramar } from './RevisionTodo.jsx';
 import { perezoso } from '../perezoso.jsx';
 import { tomarFiltroRevisar } from './revisar-filtro.js';
+// (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
+const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
 // (protocolos, 39-40) quién lleva 5 días sin marcar uno y la vista por protocolo: se carga aparte (migración 117)
 const ProtocolosRevisar = perezoso(() => import('./ProtocolosRevisar.jsx'), 'ProtocolosRevisar', { mientras: null });
 
@@ -903,6 +905,8 @@ function TarjetaSesion({ s, recargar, quitar, abrirAtleta }) {
         {s.cortas > 0 && <span class="chip aviso">{s.cortas} por debajo del rango</span>}
       </div>
       {pauta && <p class="mini secundario revisar-cardio"><span>Pautado: {pauta}</span>{cardioHechoValido(s.cardio_hecho) && <span> · Hecho: {textoCardioHecho(s.cardio_hecho)}</span>}</p>}
+      {/* (1.0.4) el tiempo en cada zona de pulso, si lo trajo de Salud */}
+      {cardioHechoValido(s.cardio_hecho) && s.cardio_hecho.zonas && <BarraZonas zonas={s.cardio_hecho.zonas} coach />}
       <MarcasSesion m={m} />
       {/* (3/12/2026, motor 4) el siguiente paso de lo que lo pide: solo lo dice, el coach decide */}
       {((m?.pasos || []).length > 0 || (m?.atascos || []).length > 0) && (

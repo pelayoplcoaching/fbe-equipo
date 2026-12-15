@@ -11,6 +11,11 @@ import { porqueDe } from '../../logica/carrera-biblioteca.js';
 import { eventosCalendarioCarrera, serieEficiencia } from '../../logica/carrera-seguimiento.js';
 import { tramosGuiados } from '../../logica/carrera-guiada.js';
 import { GuiaCarrera } from './GuiaCarrera.jsx';
+import { perezoso } from '../perezoso.jsx';
+import { pluginNativo } from '../nativo.js';
+// (1.0.4) la salida, al Apple Watch: solo en la app de iPhone con la compilación que lo trae (FbeSalud.carreraReloj)
+const AlRelojPerezoso = perezoso(() => import('./CarreraReloj.jsx'), 'AlReloj', { mientras: null });
+const AlReloj = (p) => (pluginNativo('FbeSalud')?.carreraReloj ? <AlRelojPerezoso {...p} /> : null);
 import { calendarioICS } from '../../logica/plan.js';
 import {
   zonasDe, textoZona, textoRitmo, NOMBRE_TIPO, NOMBRE_TEST, SEMAFORO, ALARMA, pautaAmbar, minutosPauta, semanasConPlan, semanaDelPlan, faseDe,
@@ -71,6 +76,7 @@ export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hech
       {pauta.ritmo && <p class="peq num">Ritmo: {textoRitmo(pauta.ritmo)}</p>}
       <ListaPartes partes={pauta.partes || []} zonas={zonas} ambar={ambar && !completada} />
       {guiable && <button type="button" class="btn btn-peq gser-abrir" onClick={() => setGuia(true)} aria-haspopup="dialog"><Icono n="intervalos" /> Guiarme por las partes</button>}
+      {!completada && <AlReloj pauta={pauta} perfil={carrera.datos?.perfil || null} titulo={NOMBRE_TIPO[pauta.tipo] ? `${NOMBRE_TIPO[pauta.tipo]}${pauta.titulo ? ` · ${pauta.titulo}` : ''}` : 'Tu salida'} />}
       {guia && <GuiaCarrera pauta={pauta} titulo={NOMBRE_TIPO[pauta.tipo] ? `${NOMBRE_TIPO[pauta.tipo]}${pauta.zona ? ` · ${textoZona(pauta.zona, pauta.zona_hasta, null)}` : ''}` : 'Tu sesión'} alCerrar={() => setGuia(false)} />}
       {!completada && !hecho && (
         <div class="semaforo-carrera pila-s" role="group" aria-labelledby={`sem-${sesionId}`}>

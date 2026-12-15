@@ -19,6 +19,9 @@ import { cardioHechoValido, textoCardioHecho, NOMBRE_MODALIDAD, textoCardio } fr
 import { ordenReal } from '../../logica/orden-sesion.js';
 import { fmtConDia, fmtCorta } from '../../logica/fechas.js';
 import { pesoTxt, pesoNum, etiquetaPeso, difVista } from '../../logica/unidades.js';
+import { perezoso } from '../perezoso.jsx';
+// (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
+const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
 
 const ACTIVOS = ['activo', 'ajustado'];
 const conReps = (h) => Number(h.reps) > 0;
@@ -198,6 +201,7 @@ function ListaRegistro({ atleta, sesiones, completo, ejercicios, comun, recargar
             {(cardioP || cardioHechoValido(s.cardio_hecho)) && (
               <p class="registro-cardio mini secundario"><Icono n="pasos" />{cardioP && <span>Pautado: {cardioP}</span>}{cardioHechoValido(s.cardio_hecho) && <span>Hecho: {NOMBRE_MODALIDAD[s.cardio_hecho.modalidad]?.toLowerCase()}, {textoCardioHecho(s.cardio_hecho)}</span>}{cardioP && !cardioHechoValido(s.cardio_hecho) && s.completada && <span class="aviso-t">Sin apuntar</span>}</p>
             )}
+            {cardioHechoValido(s.cardio_hecho) && s.cardio_hecho.zonas && <BarraZonas zonas={s.cardio_hecho.zonas} coach />}
             {s.nota_atleta && <div class="nota-coach"><Icono n="mensaje" /><div>{s.nota_atleta}</div></div>}
             <HechoEnOtroOrden pautas={ps} series={completo.series} ejercicios={ejercicios} />
             {ps.length > 0 && (
