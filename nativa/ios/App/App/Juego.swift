@@ -4,8 +4,9 @@ import AVFoundation
 import CoreHaptics
 
 /// (App Store, 15/12/2026) Lo del iPhone para «La travesía», el juego de los descansos:
-///   · juegoPantalla({ completa }): a pantalla completa de verdad mientras se juega (sin la barra de la hora ni la raya de
-///     abajo, que además no se lleva el toque de abajo de la pantalla a la primera). Al cerrar el juego, como estaba.
+///   · juegoPantalla({ completa }): a pantalla completa de verdad mientras se juega (sin la barra de la hora, y el toque de
+///     abajo de la pantalla es del juego a la primera; la raya de abajo la esconde SystemBars, desde la web). Al cerrar
+///     el juego, como estaba.
 ///     Y, mientras se juega, el sonido del juego se mezcla con la música que suene (no la para).
 ///   · audioDeFuera(): ¿suena música de otra app (o la de Apple Music que se puso desde la sesión)? Entonces el juego no
 ///     pone la suya.

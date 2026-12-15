@@ -431,11 +431,13 @@ function TravesiaDentro({ atletaId, sesion = null, fin = null, pausa = null, tot
     return () => { vivo = false; banda.current?.parar(); banda.current = null; };
   }, [musica, !!final]);
   // (App Store) a pantalla completa de verdad mientras está abierto (sin la barra de la hora ni la raya de abajo)
+  // (la raya de abajo la esconde el plugin SystemBars de Capacitor: es el que decide si se ve)
   useEffect(() => {
-    const P = pluginNativo('FbeApp');
+    const P = pluginNativo('FbeApp'), B = pluginNativo('SystemBars');
     if (!P?.juegoPantalla) return undefined;
     Promise.resolve(P.juegoPantalla({ completa: true })).catch(() => {});
-    return () => { Promise.resolve(P.juegoPantalla({ completa: false })).catch(() => {}); };
+    Promise.resolve(B?.hide?.({ bar: 'NavigationBar' })).catch(() => {});
+    return () => { Promise.resolve(P.juegoPantalla({ completa: false })).catch(() => {}); Promise.resolve(B?.show?.({ bar: 'NavigationBar' })).catch(() => {}); };
   }, []);
   const cambiarMusica = () => { const v = !musica; setMusica(v); guardarAjustes({ ...leerAjustes(), musicaJuego: v }); };
   const compartirClip = async () => {
