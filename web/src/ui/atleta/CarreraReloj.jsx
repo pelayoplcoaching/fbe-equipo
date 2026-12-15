@@ -1,6 +1,6 @@
 // (1.0.4, 15/12/2026) La salida de carrera, al Apple Watch: en la app de iPhone (compilación 1.0.4 en adelante), la salida
 // como entreno propio de la app Entreno del reloj, con sus tramos y los avisos de SUS zonas (logica/carrera-reloj.js;
-// FbeSalud.carreraReloj, WorkoutKit). Se programa para hoy y, si el reloj está cerca, se abre en él. Lo carga Carrera.jsx.
+// FbeSalud.carreraReloj, WorkoutKit). Se programa para ahora y sale en la app Entreno del reloj. Lo carga Carrera.jsx.
 import { useMemo, useState } from 'preact/hooks';
 import { Icono } from '../comunes.jsx';
 import { planReloj, resumenPlanReloj } from '../../logica/carrera-reloj.js';

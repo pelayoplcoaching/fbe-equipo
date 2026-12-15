@@ -127,5 +127,20 @@ console.log('\nLo nativo, enchufado (se compila en GitHub)');
   check(leer('web/src/datos/api.js').includes('Sin la 132, la base no entiende las zonas de pulso'), 'sin la 132, el cardio se guarda sin las zonas');
 }
 
+console.log('\nLa política 2026-12.61 (1.0.4)');
+{
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const sec = legal.PRIVACIDAD.find(([t]) => t === 'La app de iPhone')?.[1] || '';
+  const datos = legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')?.[1] || '';
+  check(legal.VERSION_LEGAL === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.60', '2026-12.61').length === 1
+    && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'la política nueva, con su novedad corta en el aviso');
+  check(datos.includes('frecuencia cardiaca (también el tiempo en cada zona de pulso de tus cardios)') && datos.endsWith('tu VO2max, el día de tu ciclo y si estás en la perimenopausia o en la menopausia.'),
+    '«Qué datos»: las zonas de los cardios y la perimenopausia o la menopausia');
+  check(sec.includes('lee también el pulso de ese entreno y guarda solo el tiempo en cada zona, el pulso medio y el máximo') && !sec.includes('No lee el pulso ni las calorías')
+    && ['salida de carrera al Apple Watch', '«Perimenopausia y menopausia»', 'Apple Music', 'compartes fotos o vídeos con FBE Equipo'].every((x) => sec.includes(x))
+    && sec.endsWith('Sin el iPhone cerca, el Apple Watch guarda las series que marcas y se las pasa al iPhone al volver a tenerlo cerca.'), '«La app de iPhone» cuenta cada una de las cinco');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

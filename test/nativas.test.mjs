@@ -218,11 +218,11 @@ console.log('\nLa política 2026-12.60 y las novedades (v0.325)');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const { NOVEDADES } = await import('../web/src/novedades.js');
   const sec = legal.PRIVACIDAD.find(([t]) => t === 'La app de iPhone')?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.60' && PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.60' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.59', '2026-12.60').length === 1,
+  check(legal.VERSION_LEGAL === '2026-12.61' && PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.60' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.59', '2026-12.60').length === 1,
     'la política nueva, con su novedad corta en el aviso');
   check(['«Tus sesiones en los anillos»', '«Grabar la serie»', '«Bloquear con Face ID»', '«La sesión de hoy en la pantalla bloqueada»', 'el widget Hoy', '«Tu ánimo, en Salud»', '«Tu forma cardio»', '«Tu ciclo»', 'Sin el iPhone cerca, el Apple Watch']
     .every((x) => sec.includes(x)) && sec.includes('(solo se ve mientras entrenas; no nos llega)'), '«La app de iPhone» cuenta cada una de lo que guarda o manda');
-  check(legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')[1].endsWith('molestias, ánimo y adherencia a la alimentación; y, si lo activas en la app de iPhone, tu VO2max y el día de tu ciclo.'), '«Qué datos», con el ánimo, el VO2max y el ciclo');
+  check(legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')[1].includes('molestias, ánimo y adherencia a la alimentación; y, si lo activas en la app de iPhone, tu VO2max, el día de tu ciclo'), '«Qué datos», con el ánimo, el VO2max y el ciclo');
   check(NOVEDADES['0.325']?.atleta?.length === 1 && NOVEDADES['0.325'].coach?.length === 1 && /^0\.3(2[5-9]|[3-9]\d)\./.test(JSON.parse(leer('package.json')).version), 'las novedades de la v0.325');
 }
 

@@ -6,6 +6,11 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.327': {
+    // (15/12/2026: cinco más para la app 1.0.4 de la tienda, con la política 2026-12.61 y la migración 132. Todo es de la app
+    // de iPhone (la carrera al reloj, las zonas de cada cardio, la menopausia, Apple Music y compartir desde Fotos): sus
+    // novedades van en la ficha de la tienda («claude/app-store-1-0-4.md»). Aquí no sale nada)
+  },
   '0.326': {
     // (15/12/2026: el manual de la app, con los textos aprobados por Pelayo a las 08:53. Sin migraciones ni cambios de privacidad)
     atleta: [
