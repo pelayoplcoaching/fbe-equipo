@@ -501,6 +501,7 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
           {verMas && reparto.mas.length > 0 && (
             <HojaMas pestanas={reparto.mas} actual={tab} alCerrar={() => setVerMas(false)} alElegir={(id) => { setVerMas(false); irAPestana(id); }}
               alBuscar={() => { setVerMas(false); setBuscando(true); }}
+              alManual={conManual ? () => { setVerMas(false); setManualRuta({ cap: null, ficha: null }); } : null}
               detalles={{ comidas: 'Tu menú de la semana y tus recetas', recetas: 'Recetas para todos, con sus cantidades y sus pasos', aprende: 'Guías por grupo muscular y la técnica de cada ejercicio', protocolos: 'Sueño, luz, estrés y más: hábitos con evidencia', checkin: 'Tu repaso de la semana, en un minuto', equipo: 'El muro de los atletas de FBE', perfil: 'Tu cuenta y los ajustes de este móvil' }}
               valores={{
                 checkin: checkinPendiente ? <span class="chip aviso">Pendiente</span> : null,

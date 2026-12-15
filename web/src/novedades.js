@@ -6,6 +6,15 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.326': {
+    // (15/12/2026: el manual de la app, con los textos aprobados por Pelayo a las 08:53. Sin migraciones ni cambios de privacidad)
+    atleta: [
+      'Nuevo: el manual de la app, con cada parte paso a paso, dibujos y capturas. Lo tienes en «Más» y en Ajustes → «Ayuda».',
+    ],
+    coach: [
+      'Tus atletas tienen ya el manual de la app, en Ajustes → «Ayuda».',
+    ],
+  },
   '0.325': {
     // (14/12/2026: las nativas sin IA, aprobadas por Pelayo a las 20:13 y a las 21:11 («según tu criterio»), con la política
     // 2026-12.60 y la migración 131. Lo del iPhone y el reloj (la cámara bloqueada, los anillos, el reloj sin el iPhone, Face

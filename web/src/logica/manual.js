@@ -7,7 +7,7 @@
 //       'propio' (va por su cuenta, FBE Esencial), 'entreno' (le llevan el entrenamiento), 'comida' (le llevan la
 //       nutrición), 'equipo' (con la comunidad abierta)
 //   ir: la pestaña a la que lleva «Ir allí» (si la tiene)
-// Los textos esperan el visto bueno de Pelayo: hasta entonces, MANUAL_PUBLICADO (logica/manual-ruta.js) es false.
+// Textos aprobados por Pelayo el 15/12/2026 (doc del proyecto «claude/manual-textos.md»); publicado desde la v0.326.
 export { MANUAL_PUBLICADO, verManual, rutaManual } from './manual-ruta.js';
 
 export const MANUAL = [

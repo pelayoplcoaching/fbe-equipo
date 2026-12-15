@@ -1,6 +1,6 @@
-// (14/12/2026, noche) El manual de la app (ui/Manual.jsx), mientras está oculto: solo la demo con ?previa=1 y el coach lo ven.
-//   · Ana sin ?previa: ni «Ayuda» en Ajustes ni el manual con #manual (y la app no se rompe);
-//   · con ?previa=1: «Manual de la app» en Ajustes lo abre; el índice con la portada y los capítulos; un capítulo; una ficha
+// (14/12/2026, noche; publicado el 15/12, v0.326) El manual de la app (ui/Manual.jsx), para todos:
+//   · una dirección #manual/<capítulo> lo abre en ese capítulo, sin el aviso de vista previa;
+//   · «Manual de la app» en Ajustes → «Ayuda» lo abre; el índice con la portada y los capítulos; un capítulo; una ficha
 //     enlazada (#manual/sesion/apuntar) con su captura; el buscador encuentra sus fichas y lleva a ellas;
 // A 390 px en oscuro y a 360 px en claro, sin errores de consola, sin desbordes y sin fallos de accesibilidad.
 //   Suelta:  npm run build && node test/e2e-manual.mjs   (CHROME_PATH si Chrome no está en /opt/google/chrome/chrome)
@@ -12,7 +12,7 @@ const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
 export async function probarManual({ navegador, check, base = 'http://localhost:4174' }) {
   const errores = [];
-  async function abrir({ ancho = 390, oscuro = true, previa = true, quien = /Ana/ } = {}) {
+  async function abrir({ ancho = 390, oscuro = true, previa = false, quien = /Ana/ } = {}) {
     const ctx = await navegador.newContext({ viewport: { width: ancho, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true, hasTouch: true,
       colorScheme: oscuro ? 'dark' : 'light' });
     const p = await ctx.newPage();
@@ -65,26 +65,36 @@ export async function probarManual({ navegador, check, base = 'http://localhost:
   const { irAAjustes } = await import('./secciones.mjs');
   const dialogo = (p) => p.locator('.man-dialogo');
 
-  // 1. Ana, sin la vista previa: no hay manual, y #manual no rompe nada
-  let { ctx, p } = await abrir({ previa: false });
-  await irAAjustes(p);
-  check(await p.getByRole('tab', { name: 'Ajustes', exact: true }).getAttribute('aria-selected') === 'true' && !(await p.locator('#grupo-ayuda').count()), 'manual: oculto, sin «Ayuda» en Ajustes');
+  // 1. Ana: #manual/sesion lo abre en «Entrenar», sin el aviso de vista previa (ya está publicado)
+  let { ctx, p } = await abrir();
   await p.evaluate(() => { location.hash = '#manual/sesion'; });
-  await p.waitForTimeout(1200);
-  check(!(await dialogo(p).count()) && await p.locator('nav.tabs').isVisible(), 'manual: oculto, #manual no abre nada ni rompe la app');
+  await dialogo(p).waitFor({ timeout: 8000 }).catch(() => {});
+  check(await dialogo(p).locator('.man-cap-titulo', { hasText: 'Entrenar' }).count() === 1 && !/Vista previa/.test(await dialogo(p).textContent()),
+    'manual: publicado, #manual/sesion abre «Entrenar» sin el aviso de vista previa');
+  await dialogo(p).getByRole('button', { name: /Cerrar/ }).first().click();
+  await p.waitForTimeout(500);
+  // (v0.326) también desde «Más», abajo del todo
+  await p.locator('nav.tabs .tab-mas').click();
+  const enMas = p.locator('.hoja-mas').getByRole('button', { name: /Manual de la app/ });
+  check(await enMas.isVisible({ timeout: 5000 }).catch(() => false), 'manual: «Manual de la app» en «Más»');
+  if (await enMas.count()) {
+    await enMas.click();
+    await dialogo(p).waitFor({ timeout: 8000 }).catch(() => {});
+    check(await dialogo(p).locator('.man-indice').isVisible().catch(() => false) && !(await p.locator('.hoja-mas').count()), 'manual: desde «Más» abre el índice (y la hoja de «Más» se cierra)');
+  }
   await ctx.close();
 
-  // 2. Con ?previa=1: desde Ajustes, el índice
+  // 2. Desde Ajustes, el índice
   ({ ctx, p } = await abrir());
   await irAAjustes(p);
   const fila = p.locator('section', { has: p.locator('#grupo-ayuda') }).getByRole('button', { name: /Manual de la app/ });
   await fila.scrollIntoViewIfNeeded({ timeout: 8000 }).catch(() => {});
-  check(await fila.isVisible(), `manual: «Ayuda» con «Manual de la app» en Ajustes (vista previa)${await fila.isVisible() ? '' : ': ' + (await p.locator('#grupo-ayuda').count()) + ' grupos'}`);
+  check(await fila.isVisible(), `manual: «Ayuda» con «Manual de la app» en Ajustes${await fila.isVisible() ? '' : ': ' + (await p.locator('#grupo-ayuda').count()) + ' grupos'}`);
   await fila.click();
   await dialogo(p).waitFor({ timeout: 8000 });
   const caps = await dialogo(p).locator('.man-indice .man-cap').allInnerTexts();
-  check(/Vista previa/.test(await dialogo(p).textContent()) && caps.length >= 10 && /Primeros pasos/.test(caps[0]) && !caps.some((t) => /iPhone y tu reloj/.test(t)),
-    `manual: el índice, con su aviso de vista previa y ${caps.length} capítulos (sin el del iPhone en el navegador)`);
+  check(caps.length >= 10 && /Primeros pasos/.test(caps[0]) && !caps.some((t) => /iPhone y tu reloj/.test(t)),
+    `manual: el índice, con ${caps.length} capítulos (sin el del iPhone en el navegador)`);
   await revisar(p, 'índice 390 oscuro');
 
   // 3. Un capítulo y vuelta al índice

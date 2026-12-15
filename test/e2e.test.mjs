@@ -7678,8 +7678,8 @@ if (parte('el aviso del App Store (preparado)')) try {
   console.log('  ✗ el aviso del App Store:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
-// (14/12/2026, noche) el manual de la app, oculto mientras Pelayo revisa sus textos: la demo con ?previa=1 y el coach
-if (parte('el manual de la app (vista previa)')) try {
+// (14/12/2026, noche; para todos desde el 15/12, v0.326) el manual de la app
+if (parte('el manual de la app')) try {
   const { probarManual } = await import('./e2e-manual.mjs');
   await probarManual({ navegador, check });
 } catch (e) {

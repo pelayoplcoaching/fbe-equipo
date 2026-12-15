@@ -223,7 +223,7 @@ console.log('\nLa política 2026-12.60 y las novedades (v0.325)');
   check(['«Tus sesiones en los anillos»', '«Grabar la serie»', '«Bloquear con Face ID»', '«La sesión de hoy en la pantalla bloqueada»', 'el widget Hoy', '«Tu ánimo, en Salud»', '«Tu forma cardio»', '«Tu ciclo»', 'Sin el iPhone cerca, el Apple Watch']
     .every((x) => sec.includes(x)) && sec.includes('(solo se ve mientras entrenas; no nos llega)'), '«La app de iPhone» cuenta cada una de lo que guarda o manda');
   check(legal.PRIVACIDAD.find(([t]) => t === 'Qué datos')[1].endsWith('molestias, ánimo y adherencia a la alimentación; y, si lo activas en la app de iPhone, tu VO2max y el día de tu ciclo.'), '«Qué datos», con el ánimo, el VO2max y el ciclo');
-  check(NOVEDADES['0.325']?.atleta?.length === 1 && NOVEDADES['0.325'].coach?.length === 1 && JSON.parse(leer('package.json')).version === '0.325.0', 'las novedades de la v0.325');
+  check(NOVEDADES['0.325']?.atleta?.length === 1 && NOVEDADES['0.325'].coach?.length === 1 && /^0\.3(2[5-9]|[3-9]\d)\./.test(JSON.parse(leer('package.json')).version), 'las novedades de la v0.325');
 }
 
 console.log('\nLo que Apple no deja en las órdenes de Siri (ITMS-90626, build 30)');

@@ -1,7 +1,8 @@
 // (Manual de la app, 14/12/2026) Lo poco del manual que necesita la app al abrir (sin sus textos, que van en su trozo:
 // logica/manual.js): si se ve y la ruta de la dirección. Los textos esperan el visto bueno de Pelayo: hasta entonces,
-// MANUAL_PUBLICADO es false y el manual solo lo ve el coach (en Ajustes) y la demo con «?previa=1».
-export const MANUAL_PUBLICADO = false;
+// MANUAL_PUBLICADO: Pelayo dio el visto bueno a los textos el 15/12/2026 a las 08:53 («Te doy el visto bueno a los textos»);
+// desde la v0.326 lo ven todos. Con false, solo lo verían el coach (en Ajustes) y la demo con «?previa=1».
+export const MANUAL_PUBLICADO = true;
 
 // ¿Se ve el manual? Publicado, a todos; si no, al coach (su vista previa) y en la demo con «?previa=1»
 export function verManual({ coach = false, demo = false, previa = false, publicado = MANUAL_PUBLICADO } = {}) {

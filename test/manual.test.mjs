@@ -54,8 +54,10 @@ console.log('\nA quién le sale');
 
 console.log('\nSi se ve y la dirección');
 {
-  check(MANUAL_PUBLICADO === false, 'apagado hasta el visto bueno de Pelayo');
-  check(!verManual({}) && verManual({ coach: true }) && verManual({ demo: true, previa: true }) && !verManual({ demo: true }) && verManual({ publicado: true }), 'lo ve el coach y la demo con ?previa=1; publicado, todos');
+  check(MANUAL_PUBLICADO === true, 'publicado (visto bueno de Pelayo, 15/12/2026)');
+  check(verManual({}) && verManual({ demo: true }), 'publicado: lo ven todos, también la demo sin ?previa');
+  const oculto = { publicado: false };
+  check(!verManual(oculto) && verManual({ ...oculto, coach: true }) && verManual({ ...oculto, demo: true, previa: true }) && !verManual({ ...oculto, demo: true }), 'oculto: solo el coach y la demo con ?previa=1');
   check(JSON.stringify(rutaManual('#manual')) === '{"cap":null,"ficha":null}' && rutaManual('manual/sesion/apuntar').ficha === 'apuntar' && rutaManual('#hoy') === null && rutaManual('manual/<x>') === null,
     'la dirección: #manual, #manual/<capítulo>/<ficha>; nada más');
   const fb = fichasParaBuscar({ todo: true });
