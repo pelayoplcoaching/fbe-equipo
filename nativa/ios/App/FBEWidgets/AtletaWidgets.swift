@@ -23,7 +23,7 @@ struct LoDeHoyWidget: Widget {
     let kind = "fbe.lodehoy"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .loDeHoy)) { e in
-            LoDeHoyVista(e: e).fondoFBE(tinte: LoDeHoyVista.tinte(e)).siluetas(e)
+            LoDeHoyVista(e: e).fondoFBE(tinte: LoDeHoyVista.tinte(e) ?? Paleta.verde).siluetas(e)
         }
         .configurationDisplayName("Lo de hoy")
         .description("Tus suplementos y protocolos de hoy: márcalos sin abrir la app.")
@@ -75,11 +75,8 @@ struct LoDeHoyVista: View {
             let orden = deHoy.filter { !$0.hecho } + deHoy.filter(\.hecho)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 5) {
-                    Image(systemName: Iconos.loDeHoy).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.hoy(esquema))
-                        .frame(width: 17, height: 17)
-                        .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(pleno ? Paleta.hoy(esquema).opacity(0.16) : .clear))
-                        .widgetAccentable()
-                    Text("Lo de hoy").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
+                    // (belleza 2 · 12 y 13) una línea, en el verde de Lo de hoy
+                    Text("Lo de hoy").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.acento(Iconos.loDeHoy, esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
                     Spacer(minLength: 2)
                     (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text("/\(deHoy.count)").foregroundStyle(Paleta.terciaria(esquema)))
                         .font(.cifra(14))
@@ -127,11 +124,12 @@ struct LoDeHoyVista: View {
         let hechas = deHoy.filter(\.hecho).count
         let faltan = deHoy.filter { !$0.hecho }.map(\.txt)
         return VStack(alignment: .leading, spacing: 3) {
+            // (belleza 2 · 19) sin icono de adorno: el check solo con todo hecho; las cifras, con la letra del sistema
             HStack(spacing: 4) {
-                Image(systemName: faltan.isEmpty && !deHoy.isEmpty ? "checkmark.circle.fill" : Iconos.loDeHoy).font(.system(size: 11, weight: .semibold))
-                Text("Lo de hoy").font(.etiqueta(12))
+                if faltan.isEmpty && !deHoy.isEmpty { Image(systemName: "checkmark.circle.fill").font(.system(size: 11, weight: .semibold)) }
+                Text("Lo de hoy").font(.system(size: 12, weight: .semibold))
                 Spacer(minLength: 2)
-                if !deHoy.isEmpty { Text("\(hechas) de \(deHoy.count)").font(.cifra(14)) }
+                if !deHoy.isEmpty { Text("\(hechas) de \(deHoy.count)").font(.system(size: 14, weight: .semibold)).monospacedDigit() }
             }
             .widgetAccentable()
             if deHoy.isEmpty {
@@ -175,18 +173,12 @@ struct LoDeHoyVista: View {
             let todo = hechas == lista.count
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 5) {
-                    // (belleza 141) el icono en su pastilla, como en la cabecera de los demás
-                    // (premium 247) con su relieve
-                    Image(systemName: Iconos.loDeHoy).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.hoy(esquema))
-                        .frame(width: 17, height: 17)
-                        .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(pleno ? Paleta.hoy(esquema).opacity(0.16) : .clear))
-                        .widgetAccentable()
-                    // (premium 241) el nombre, con aire entre letras como en los demás
-                    Text("Lo de hoy").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable()
+                    // (belleza 2 · 12 y 13) una línea, en el verde de Lo de hoy
+                    Text("Lo de hoy").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.acento(Iconos.loDeHoy, esquema)).widgetAccentable()
                     Spacer(minLength: 4)
                     // (belleza 147) las que no caben, con su «+»
                     // (premium 246) en lila
-                    if lista.count > 6 { Ficha(texto: "\(lista.count - 6)", icono: "plus", color: Paleta.lila) }
+                    if lista.count > 6 { Text("+\(lista.count - 6)").font(.cifra(14)).foregroundStyle(Paleta.terciaria(esquema)) }
                     if todo {
                         // (belleza 148) con todo hecho, «Todo hecho» brilla en verde
                         Label(Textos.todoHecho, systemImage: "checkmark.circle.fill").font(.etiqueta(12)).foregroundStyle(Paleta.verdeTexto(esquema))
@@ -224,10 +216,10 @@ struct LoDeHoyVista: View {
         HStack(spacing: 0) {
             Button(intent: MarcarCosa(id: c.id, hecho: !c.hecho)) {
                 if partida {
-                    circulo(c).padding(.leading, 8).padding(.trailing, 7).frame(maxHeight: .infinity).contentShape(Rectangle())
+                    circulo(c).padding(.leading, 2).padding(.trailing, 8).frame(maxHeight: .infinity).contentShape(Rectangle())
                 } else {
-                    HStack(spacing: 7) { circulo(c); nombre(c); Spacer(minLength: 0) }
-                        .padding(.horizontal, 8).frame(maxHeight: .infinity).contentShape(Rectangle())
+                    HStack(spacing: 8) { circulo(c); nombre(c); Spacer(minLength: 0) }
+                        .padding(.horizontal, 2).frame(maxHeight: .infinity).contentShape(Rectangle())
                 }
             }
             .buttonStyle(EstiloPulsar())
@@ -243,14 +235,7 @@ struct LoDeHoyVista: View {
         }
         // (premium 244) con pocas, más altas
         .frame(height: holgado ? 30 : 26)
-        // (belleza 145) lo hecho, con un verde que se apaga hacia la derecha; (149) lo pendiente, con su canto
-        // (premium 243) esquinas un punto más suaves
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(c.hecho ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde.opacity(esquema == .dark ? 0.18 : 0.16), Paleta.verde.opacity(0.05)], startPoint: .leading, endPoint: .trailing))
-                          : AnyShapeStyle(Paleta.ficha(esquema))))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(c.hecho ? Color.clear : Paleta.linea(esquema), lineWidth: 0.5))
-        // (premium 245) en claro, cada casilla se levanta un poco del papel
-        .sombraTarjeta(esquema, 0.5)
+        // (belleza 2 · 11) como en Recordatorios: el círculo y el nombre, sin caja alrededor
         .invalidatableContent()
     }
 
@@ -371,7 +356,7 @@ struct SemanaVista: View {
                         .shadow(color: completa(s) && pleno ? Paleta.oro.opacity(0.4) : .clear, radius: 6)
                     VStack(spacing: -3) {
                         // (premium 249) la cifra, en degradado; (250) «de 4», en el tono suave
-                        Text("\(s.hechas)").font(.cifra(26)).foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                        Text("\(s.hechas)").font(.cifra(26)).foregroundStyle(Paleta.tinta(esquema))
                             .contentTransition(.numericText(value: Double(s.hechas)))
                         Text("de \(s.total)").font(.cifra(11)).foregroundStyle(Paleta.terciaria(esquema))
                     }
@@ -415,7 +400,7 @@ struct SemanaVista: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         // (premium 254) la cifra grande, en degradado; «de 4», suave
-                        Text("\(s.hechas)").font(.cifra(32)).foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                        Text("\(s.hechas)").font(.cifra(32)).foregroundStyle(Paleta.tinta(esquema))
                             .contentTransition(.numericText(value: Double(s.hechas)))
                         Text("de \(s.total)").font(.cifra(17)).foregroundStyle(Paleta.terciaria(esquema))
                     }
@@ -454,7 +439,7 @@ struct SemanaVista: View {
                         Aro(valor: Double(s.hechas) / Double(max(s.total, 1)), grosor: 9, colores: colores(s), marcas: true)
                             .shadow(color: completa(s) && pleno ? Paleta.oro.opacity(0.4) : .clear, radius: 7)
                         VStack(spacing: -4) {
-                            Text("\(s.hechas)").font(.cifra(40)).foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                            Text("\(s.hechas)").font(.cifra(40)).foregroundStyle(Paleta.tinta(esquema))
                                 .contentTransition(.numericText(value: Double(s.hechas)))
                             Text("de \(s.total)").font(.cifra(14)).foregroundStyle(Paleta.terciaria(esquema))
                         }
@@ -498,12 +483,11 @@ struct SemanaVista: View {
                     if let det = h.detalle { Text(det).font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1) }
                 }
                 Spacer(minLength: 4)
-                if entreno { Pildora(texto: Textos.empezar, icono: "play.fill") }
+                if entreno { BotonRedondo(icono: "play.fill", texto: Textos.empezar, tam: 36) }
             }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Paleta.linea(esquema), lineWidth: 0.5))
-            .sombraTarjeta(esquema)
+            // (belleza 2 · 11) sin caja: una raya fina encima la separa de la semana
+            .padding(.top, 10)
+            .overlay(alignment: .top) { Rectangle().fill(Paleta.linea(esquema)).frame(height: 0.6) }
             if entreno { Link(destination: Enlace.url("sesion")) { tarjeta } } else { tarjeta }
         }
     }
@@ -518,7 +502,7 @@ struct SemanaVista: View {
             VStack(spacing: -2) {
                 // (belleza 157) sin racha todavía, el calendario en lugar de la llama
                 Image(systemName: (s?.racha ?? 0) > 0 ? "flame.fill" : Iconos.semana).font(.system(size: 10)).widgetAccentable()
-                Text(s.map { "\($0.racha ?? 0)" } ?? "–").font(.cifra(20))
+                Text(s.map { "\($0.racha ?? 0)" } ?? "–").font(.system(size: 20, weight: .semibold, design: .rounded))
             }
         }
         .gaugeStyle(.accessoryCircularCapacity)
@@ -527,12 +511,10 @@ struct SemanaVista: View {
     /// Pantalla bloqueada, rectangular: los siete días en puntos, cuántas llevas y la racha
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 3) {
+            // (belleza 2 · 19) sin icono de adorno ni logo; (excelsior 473) con la semana completa, su sello
             HStack(spacing: 4) {
-                // (excelsior 473) en la pantalla bloqueada, con la semana completa, el calendario pasa a ser un sello
-                Image(systemName: (s.map { completa($0) } ?? false) && e.deHoy ? "checkmark.seal.fill" : Iconos.semana).font(.system(size: 11, weight: .semibold))
-                Text("Tu semana").font(.etiqueta(12))
-                Spacer(minLength: 2)
-                LogoFBE(tam: 12)
+                Text("Tu semana").font(.system(size: 12, weight: .semibold))
+                if (s.map { completa($0) } ?? false) && e.deHoy { Image(systemName: "checkmark.seal.fill").font(.system(size: 11, weight: .semibold)) }
             }
             .widgetAccentable()
             if let s, e.deHoy {
@@ -542,12 +524,12 @@ struct SemanaVista: View {
                 }
                 HStack(spacing: 8) {
                     // (belleza 158) las cifras, con la letra estrecha de los widgets
-                    Text("\(s.hechas) de \(s.total)").font(.cifra(15))
+                    Text("\(s.hechas) de \(s.total)").font(.system(size: 15, weight: .semibold)).monospacedDigit()
                     if let r = s.racha, r > 0 {
                         HStack(spacing: 2) {
                             // (belleza 159) la llama, del tamaño de la cifra
                             Image(systemName: "flame.fill").font(.system(size: 12, weight: .semibold))
-                            Text("\(r)").font(.cifra(15))
+                            Text("\(r)").font(.system(size: 15, weight: .semibold)).monospacedDigit()
                         }
                     }
                 }
@@ -574,7 +556,7 @@ struct LlegasWidget: Widget {
     let kind = "fbe.llegas"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .llegas)) { e in
-            LlegasVista(e: e).fondoFBE(tinte: LlegasVista.tinte(e)).siluetas(e)
+            LlegasVista(e: e).fondoFBE(tinte: Paleta.celeste).siluetas(e)
         }
         .configurationDisplayName("Cómo llegas hoy")
         .description("Tu sueño, tu pulso y tu variabilidad de hoy frente a tu media.")
@@ -651,17 +633,15 @@ struct LlegasVista: View {
     /// (remate) Pantalla bloqueada, rectangular: el sueño, el tramo en tres rayas y la frase
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // (belleza 2 · 19) sin icono de adorno ni logo
             HStack(spacing: 4) {
-                Image(systemName: Iconos.llegas).font(.system(size: 11, weight: .semibold))
-                Text("Cómo llegas").font(.etiqueta(12))
-                Spacer(minLength: 2)
-                LogoFBE(tam: 12)
+                Text("Cómo llegas").font(.system(size: 12, weight: .semibold))
             }
             .widgetAccentable()
             if let l = e.datos?.llegas, e.deHoy {
                 HStack(alignment: .center, spacing: 6) {
                     Image(systemName: "moon.stars.fill").font(.system(size: 11, weight: .semibold))
-                    Text(l.sueno ?? "–").font(.cifra(17)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(l.sueno ?? "–").font(.system(size: 17, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 2)
                     let i = ["bajo": 0, "medio": 1][l.nivel ?? ""] ?? 2
                     HStack(spacing: 2) {
@@ -749,15 +729,10 @@ struct LlegasVista: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if l.frase != nil {
                     // (belleza 161) la frase, centrada en su tarjeta (ya no queda arriba con media tarjeta vacía)
+                    // (belleza 2 · 11) la frase, sin su tarjeta: la raya del color del tramo ya la marca
                     frase(l, 13, lineas: 4)
-                        .padding(10)
+                        .padding(.vertical, 4)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        // (belleza 170) con un brillo arriba; (168) y el canto del color del tramo
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema))
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinearGradient(colors: [Color.white.opacity(esquema == .dark ? 0.05 : 0.3), .clear], startPoint: .top, endPoint: .center))))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Self.color(l.nivel).opacity(0.28), lineWidth: 0.8))
-                        // (premium 266) y se levanta del papel en claro
-                        .sombraTarjeta(esquema)
                 }
             }
         }
@@ -776,7 +751,7 @@ struct LlegasVista: View {
         guard let s, !s.isEmpty else { return Text("–").font(.cifra(tam)).foregroundStyle(Paleta.secundaria(esquema)) }
         // (premium 264) las unidades, en el tono más suave: la cifra manda
         return cifrasYUnidades(s, grande: tam, chica: tam * 0.54,
-                               cifra: LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom),
+                               cifra: Paleta.tinta(esquema),
                                unidad: Paleta.terciaria(esquema))
     }
 
@@ -818,7 +793,7 @@ struct MenuWidget: Widget {
     let kind = "fbe.menu"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .menu)) { e in
-            MenuVista(e: e).fondoFBE(tinte: MenuVista.tinte(e)).siluetas(e)
+            MenuVista(e: e).fondoFBE(tinte: Paleta.coral).siluetas(e)
         }
         .configurationDisplayName("Menú de hoy")
         .description("Lo que toca comer ahora en tu menú.")
@@ -902,16 +877,18 @@ struct MenuVista: View {
                             // (belleza 171) el plato, a todo color, en degradado; (173) tachado al comerlo
                             // (premium 271) el plato, como un titular
                             // (excelsior 455) al pasar a la comida siguiente, el plato nuevo entra desde la derecha
-                            Text(m.plato ?? "").font(.system(size: 17, weight: .bold)).tracking(-0.3)
+                            // (belleza 2 · 18) el plato, como titular: más grande
+                            Text(m.plato ?? "").font(.system(size: 19, weight: .bold)).tracking(-0.3)
                                 .id(m.plato)
                                 .transition(.push(from: .trailing))
                                 .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
-                                                 : pleno ? AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                                                 : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
                                                  : AnyShapeStyle(Paleta.tinta(esquema)))
                                 .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
                                 .lineLimit(2).minimumScaleFactor(0.8)
                             // (belleza 172) la cifra, con su tenedor
-                            if let c = m.cifra { Ficha(texto: c, icono: "fork.knife") }
+                            // (belleza 2 · 11) la cifra, sin su ficha
+                            if let c = m.cifra { Label(c, systemImage: "fork.knife").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).labelStyle(EtiquetaIcono()) }
                             Spacer(minLength: 0)
                             if m.comido == true {
                                 // (belleza 174) «Comido», más grande y con su brillo
@@ -943,11 +920,12 @@ struct MenuVista: View {
         VStack(alignment: .leading, spacing: 6) {
             // en el pequeño no cabe «Ahora toca · comida»: solo la comida («Comida»), con su icono y su color
             cabecera(Self.soloComida(m.cab), logo: false)
-            Text(m.plato ?? "").font(.system(size: 15, weight: .bold)).tracking(-0.2)
+            // (belleza 2 · 14) el plato, más grande
+            Text(m.plato ?? "").font(.system(size: 17, weight: .bold)).tracking(-0.2)
                 .id(m.plato)
                 .transition(.push(from: .trailing))
                 .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
-                                 : pleno ? AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                                 : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
                                  : AnyShapeStyle(Paleta.tinta(esquema)))
                 .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
                 .lineLimit(3).minimumScaleFactor(0.8)
@@ -957,13 +935,17 @@ struct MenuVista: View {
                     .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
                     .transition(.scale(scale: 0.7, anchor: .leading).combined(with: .opacity))
             } else if let id = m.id {
-                Button(intent: MeLoHeComido(id: id)) {
-                    Pildora(texto: Textos.meLoHeComido, icono: "checkmark")
+                // (belleza 2 · 15) en el pequeño, el botón redondo, abajo a la derecha
+                HStack {
+                    Spacer(minLength: 0)
+                    Button(intent: MeLoHeComido(id: id)) {
+                        BotonRedondo(icono: "checkmark", texto: Textos.meLoHeComido)
+                    }
+                    .buttonStyle(EstiloPulsar())
+                    .invalidatableContent()
                 }
-                .buttonStyle(EstiloPulsar())
-                .invalidatableContent()
             } else if let c = m.cifra {
-                Ficha(texto: c, icono: "fork.knife")
+                Label(c, systemImage: "fork.knife").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).labelStyle(EtiquetaIcono())
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1001,17 +983,11 @@ struct MenuVista: View {
     /// La cabecera a todo el ancho: el icono de la comida en un círculo de su color, «Ahora toca · comida» y el logo
     private func cabecera(_ cab: String?, logo: Bool = true) -> some View {
         HStack(alignment: .center, spacing: 6) {
-            // (belleza 175) el círculo de la comida, en degradado y con su aro
-            ZStack {
-                Circle().fill(LinearGradient(colors: [colorComida(cab, esquema).opacity(0.3), colorComida(cab, esquema).opacity(0.12)], startPoint: .top, endPoint: .bottom))
-                    .overlay(Circle().strokeBorder(colorComida(cab, esquema).opacity(0.35), lineWidth: 0.6))
-                // (premium 273) el icono de la comida, con su relieve
-                Image(systemName: iconoComida(cab)).font(.system(size: 9, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(colorComida(cab, esquema))
-            }
-            .frame(width: 18, height: 18)
-            .widgetAccentable()
+            // (belleza 2 · 12 y 13) una línea en el tono cálido del menú: el icono de la comida (dice cuál es) y su nombre
+            Image(systemName: iconoComida(cab)).font(.system(size: 11, weight: .bold)).foregroundStyle(colorComida(cab, esquema))
+                .widgetAccentable()
             // (premium 272) «Ahora toca · comida», con aire entre letras
-            Text(cab ?? "Ahora toca").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
+            Text(cab ?? "Ahora toca").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.acento(Iconos.menu, esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: logo ? 4 : 0)
             if logo { LogoFBE() }
         }
@@ -1030,7 +1006,7 @@ struct MenuVista: View {
                     Aro(valor: obj > 0 ? v / obj : 0, grosor: 8, colores: llega ? [Paleta.oro, Paleta.oroHondo] : [Paleta.verde, Paleta.turquesa], marcas: true)
                         .shadow(color: llega ? Paleta.oro.opacity(0.45) : .clear, radius: 6)
                     // (premium 274) la cifra del anillo, en degradado; la unidad, suave
-                    cifrasYUnidades(ll, grande: 22, chica: 12, cifra: LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom), unidad: Paleta.terciaria(esquema))
+                    cifrasYUnidades(ll, grande: 22, chica: 12, cifra: Paleta.tinta(esquema), unidad: Paleta.terciaria(esquema))
                         .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 11)
                         .contentTransition(.numericText(value: v))
                 }
