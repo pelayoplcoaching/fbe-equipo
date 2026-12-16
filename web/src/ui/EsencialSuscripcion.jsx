@@ -3,6 +3,7 @@
 // Hoy (si falla el cobro, si quitó la renovación, y las dos ofertas, una vez cada una) y la hoja para cambiar de plan (la
 // pantalla de los planes con el elegido ya marcado; el cambio lo hace Apple). Lo que se decide, en logica/suscripcion-apple.js.
 // Va en su trozo: solo lo descarga quien compró FBE Esencial con Apple en la app de iPhone.
+// Textos aprobados por Pelayo el 16/12/2026 a las 07:13 («Visto bueno a todo»; doc del proyecto claude/tanda-esencial-noche.md).
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, Icono, Hoja, GrupoIos, FilaIos, Cargando } from './comunes.jsx';
 import { vibrar } from './hapticos.js';

@@ -20,7 +20,7 @@ const NIVELES = [
   ['entrenamiento', 'Entrenamiento', ['Plantilla según tu objetivo, tus días, tu material y tu nivel', 'Cada semana, la siguiente, con mis reglas de progresión y los cuatro frenos', 'Tu progreso y tus récords, la comunidad, las guías y las respuestas a las dudas frecuentes']],
   ['nutricion', 'Entrenamiento y nutrición', ['Todo lo de Entrenamiento', 'Plan de nutrición con ajuste cada semana', 'Menú semanal con las recetas del recetario']],
 ];
-// (tanda de la noche del 15 al 16/12) La app por dentro, encima de los planes: tres capturas de la demo (sin datos de nadie;
+// (tanda de la noche del 15 al 16/12; textos aprobados por Pelayo el 16/12 a las 07:13) La app por dentro, encima de los planes: tres capturas de la demo (sin datos de nadie;
 // las mismas de la ficha de instalar, web/instalar/)
 const CAPTURAS = [['esencial-hoy.webp', 'Hoy'], ['esencial-sesion.webp', 'La sesión'], ['esencial-progreso.webp', 'Tu progreso']];
 const moneda = (importe, cod) => { try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: cod || 'EUR' }).format(importe); } catch { return `${Math.round(importe)} €`; } };
