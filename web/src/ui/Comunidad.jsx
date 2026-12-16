@@ -71,6 +71,8 @@ import { pesoTxt } from '../logica/unidades.js';
 import { PortadaPerfil, FotoConAnillo } from './PerfilVisual.jsx';
 import { LOBO } from './marca-lobo.js';
 import { HojaCompartir } from './Compartir.jsx';
+import { miGrupo } from '../datos/api-juntos.js';
+import { GRUPO_MIN, lineaSemanaGrupo } from '../logica/juntos.js';
 // (social, 053) lo que los atletas hacen entre ellos
 import { CumplesEquipo, HoyEntrenan, Duelos, Padrinos, CompaneroSemana, NecesitanAnimo, LoMejorSemana, MismaSesionHoy, AlbumEquipo, AjustesSociales, HojaAnimo } from './Social.jsx';
 import { datosDePost, datosEquipoSemana, datosReto } from '../logica/compartir.js';
@@ -411,7 +413,10 @@ function EntrarComunidad({ antes, cambio = null, normasEquipo = null, alEntrar }
 // (113) quien está en tu lista de bloqueados no sale al mencionar
 const sinBloqueados = (personas, bloqueados) => (bloqueados?.length ? Object.fromEntries(Object.entries(personas).filter(([id]) => !bloqueados.some((b) => b.perfil_id === id))) : personas);
 export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, alEventos = null }) {
-  const { api, aviso } = useApp();
+  const { api, aviso, backend, atleta } = useApp();
+  // (1.0.5, punto 12; migración 134) quien va por su cuenta: «Mi grupo», los que empezaron su mismo lunes
+  const grupo = useCarga(() => (!coach && atleta?.modalidad === 'por_su_cuenta' ? miGrupo(backend).catch(() => null) : Promise.resolve(null)), [atleta?.id], { recuerdo: atleta?.id ? `grupo-esencial:${atleta.id}` : null });
+  const conGrupo = (grupo.datos?.personas || 0) >= GRUPO_MIN && grupo.datos.autores?.length > 0;
   const medidas = useMedida();
   const yo = api.uid();
   const abrirPerfil = usePerfil();
@@ -429,7 +434,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
   const [buscar, setBuscar] = useState('');
   const [escrito, setEscrito] = useState('');
   // (114) «Nuevo para ti» es «Todo» con solo lo de los demás desde tu última visita (se mira aquí, no en la base)
-  const muro = useCarga(() => api.muro({ limite: 20 * paginas, filtro: filtro === 'nuevo' ? 'todo' : filtro, buscar }), [paginas, filtro, cambios, buscar]);
+  const muro = useCarga(() => api.muro({ limite: 20 * paginas, filtro: filtro === 'nuevo' || filtro === 'grupo' ? 'todo' : filtro, buscar, autores: filtro === 'grupo' ? grupo.datos?.autores || [] : null }), [paginas, filtro, cambios, buscar]);
   const visto = useRef(coach ? null : leerVistoEquipo(yo)); // la visita anterior (al abrir el muro)
   const d = muro.datos;
   useEffect(() => {
@@ -574,7 +579,9 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
         {filtros.flatMap((x) => (x[0] === 'todo' && !coach ? [x, ['nuevo', 'Nuevo para ti']] : [x])).map(([k, t]) => (
           <button key={k} type="button" class="chip-filtro" data-filtro={k} aria-pressed={filtro === k ? 'true' : 'false'} onClick={() => cambiarFiltro(k)}>{ICONO_FILTRO[k] && <Icono n={ICONO_FILTRO[k]} class="ieq-16 fm-ico" />}{t}</button>
         ))}
+        {conGrupo && <button type="button" class="chip-filtro" data-filtro="grupo" aria-pressed={filtro === 'grupo' ? 'true' : 'false'} onClick={() => cambiarFiltro('grupo')}><Icono n="equipo" class="ieq-16 fm-ico" />Mi grupo</button>}
       </div>
+      {filtro === 'grupo' && conGrupo && <p class="busqueda-activa peq" role="status"><span>{lineaSemanaGrupo(grupo.datos)}. Sois {grupo.datos.personas}; aquí salen los que están en Equipo.</span></p>}
       {!buscar && <LineaOcultas n={vistos.ocultas} viendo={verTodo} alCambiar={() => setVerTodo(!verTodo)} />}
       {buscar && (
         <p class="busqueda-activa peq" role="status"><span>Resultados de «<strong>{buscar}</strong>»</span>

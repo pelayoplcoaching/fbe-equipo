@@ -43,6 +43,7 @@ const TuRutina = perezoso(() => import('./EsencialRutinas.jsx'), 'TuRutina', { m
 // (112) «Borrar mi cuenta»: la solicitud, que cierra Pelayo (en su trozo)
 const HojaBorrarCuenta = perezoso(() => import('./BorrarCuenta.jsx'), 'HojaBorrarCuenta', { mientras: null });
 const HojaMedicacion = perezoso(() => import('./EsencialHerramientas.jsx'), 'HojaMedicacion', { mientras: null });
+const FilaRacha = perezoso(() => import('./RachaCompartida.jsx'), 'FilaRacha', { mientras: null });
 
 // (tanda de diciembre, 14/12/2026; Pelayo: «Opción B») «Tu medicación y el ejercicio» para FBE Equipo: sale si en su
 // cuestionario dice que toma medicación a diario o, en la app de iPhone con iOS 26, para traerla de Salud. La hoja es la de
@@ -140,6 +141,8 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
         {conEntrenamiento(atleta) && <FilaEvitados />}
         {conEntrenamiento(atleta) && <FilaMaterial />}
         <FilaGuardados irA={irA} />
+        {/* (1.0.5, punto 13) la racha compartida */}
+        {conEntrenamiento(atleta) && atleta.estado !== 'baja' && <FilaRacha />}
       </GrupoIos>
 
       {/* v0.104: lo que elige para su app (cómo le llamamos, su porqué, sus ejercicios, su música y su cumpleaños) */}

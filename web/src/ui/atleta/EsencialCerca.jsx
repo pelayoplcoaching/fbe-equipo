@@ -19,6 +19,8 @@ import { planes } from '../esencial-compra.js';
 // enlaces: importar ui/Enlaces.jsx engordaba lo que se descarga al abrir, y el aviso entero está en Equipo)
 import { LOBO } from '../marca-lobo.js';
 import * as datos from '../../datos/api-esencial.js';
+import * as juntos from '../../datos/api-juntos.js';
+import { contestadasNuevas, lineaGrupo, lineaSemanaGrupo } from '../../logica/juntos.js';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
 import { Arte, hayArte } from './EsencialArte.jsx';
@@ -75,6 +77,28 @@ function AvisoComunidad({ irA = null }) {
   );
 }
 
+// (1.0.5, punto 5) Pelayo ha contestado preguntas del mes (o del directo): una vez, hasta que las lee o lo cierra
+function RespuestasNuevas({ abrir }) {
+  const { backend, atleta } = useApp();
+  const k = `fbe-mes-visto:${atleta.id}`;
+  const [visto, setVisto] = useState(() => leer(k));
+  const pub = useCarga(() => datos.respuestasPublicas(backend).catch(() => []), [atleta.id], { recuerdo: `esencial-publicas:${atleta.id}` });
+  const nuevas = contestadasNuevas(pub.datos || [], visto, hoyISO());
+  if (!nuevas.length) return null;
+  const ver = () => { const t = nuevas[0].respondida_en; guardar(k, t); setVisto(t); };
+  return (
+    <section class="aviso-coach cer-aviso-com" aria-label="Respuestas de Pelayo">
+      <img class="aviso-lobo" src={LOBO} alt="" width="36" height="36" aria-hidden="true" />
+      <div class="pila-xs">
+        <span class="mini aviso-de">{nuevas.length === 1 ? 'Pelayo ha contestado una pregunta del mes' : `Pelayo ha contestado ${nuevas.length} preguntas del mes`}</span>
+        <TresLineas como="div" clase="aviso-coach-texto"><span>{nuevas[0].pregunta}</span></TresLineas>
+        <button type="button" class="btn-texto mini" style="justify-self:start" onClick={() => { ver(); abrir(`directo-${nuevas[0].id}`); }}>{nuevas.length === 1 ? 'Leerla' : 'Leerlas'}</button>
+      </div>
+      <button class="btn btn-icono plano amb-aviso-x" onClick={ver} aria-label="Ocultar el aviso"><Icono n="cerrar" /></button>
+    </section>
+  );
+}
+
 export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion, irA = null }) {
   const { atleta } = useApp();
   const previa = usePrevia();
@@ -106,6 +130,7 @@ export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion, irA
   return (
     <>
       <AvisoComunidad irA={irA} />
+      <RespuestasNuevas abrir={setCentro} />
       {saludo && (
         <div class="cer-saludo" data-tipo={saludo.tipo} role="note" aria-label="Hoy">
           <strong class="cer-saludo-t">{saludo.texto}</strong>
@@ -339,6 +364,8 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
   const [antesVisto, setAntesVisto] = useState(() => leer(kAntes));
   const susc = useCarga(() => (atleta.esencial_apple && api?.misSuscripcionesApple
     ? Promise.resolve(api.misSuscripcionesApple()).then((f) => resumenSuscripcion(suscripcionVigente(f || []), hoy)).catch(() => null) : Promise.resolve(null)), [atleta.id]);
+  // (1.0.5, punto 12) su grupo de salida: cuántos han entrenado esta semana (solo cifras)
+  const grupo = useCarga(() => (empezada ? juntos.miGrupo(backend).catch(() => null) : Promise.resolve(null)), [atleta.id, empezada, ss.filter((s) => s.completada).length], { recuerdo: `grupo-esencial:${atleta.id}` });
   const va = seVa(hoy);
   const kVa = `fbe-esencial-va:${atleta.id}:${va?.id}`;
   const [vaFuera, setVaFuera] = useState(false);
@@ -361,6 +388,15 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
             {reto.gente && <span class="peq secundario">{reto.gente}</span>}
           </span>
           <span class="cer-reto-n num" aria-hidden="true">{reto.hechas}/{reto.total}</span>
+        </section>
+      )}
+      {lineaGrupo(grupo.datos) && (
+        <section class="cer-reto" aria-label="Tu grupo" data-aviso="info">
+          <span class="cer-reto-i"><Icono n="equipo" width="18" height="18" /></span>
+          <span class="pila-xs">
+            <strong class="peq">{lineaGrupo(grupo.datos)}</strong>
+            <span class="peq secundario">{lineaSemanaGrupo(grupo.datos)}.</span>
+          </span>
         </section>
       )}
       {verVa && (

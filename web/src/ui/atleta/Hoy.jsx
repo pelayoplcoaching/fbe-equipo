@@ -102,6 +102,8 @@ const HojaAvisosEsencial = perezoso(() => import('./Esencial.jsx'), 'HojaAvisosE
 const ConceptosHoy = perezoso(() => import('../Conceptos.jsx'), 'ConceptosHoy', { mientras: null });
 // (v0.245) todo lo suyo de Hoy (sus tarjetas, en su orden), en una pieza: lo que se le añada no pesa al abrir la app
 const HoyEsencial = perezoso(() => import('./Esencial.jsx'), 'HoyEsencial', { mientras: null });
+// (1.0.5, punto 13) la racha compartida, de FBE Esencial y de FBE Equipo
+const RachaHoy = perezoso(() => import('./RachaCompartida.jsx'), 'RachaHoy', { mientras: null });
 
 // (v0.208, rendimiento) Lo que solo sale al tocar algo (el hilo de un mensaje del coach, una tarea, tu bloque, «Ordenar
 // Hoy») se carga entonces, o antes, con la app quieta (precargarHoy): ya no va en lo que se descarga al abrir la app
@@ -296,6 +298,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
                   revisión, la sesión que no pudo hacer, la semana hecha, Equipo, la semana siguiente, la lección, sus días y
                   «¿Qué necesitas?»), en ui/atleta/Esencial.jsx (HoyEsencial) */}
               {!propio && porSuCuenta && <HoyEsencial p={p} cuestionario={cuestionario.datos} recargar={() => recargar(true)} abrirSesion={abrirSesion} irA={irA} />}
+              {!propio && atleta.estado !== 'baja' && <RachaHoy />}
               {/* (FBE Esencial con nutrición, 093) mientras no tenga plan de comida, la tarjeta para prepararlo */}
               {!propio && porSuCuenta && salud && conNutricion(atleta) && atleta.estado !== 'baja' && <ComidaEsencialPendiente />}
               {!verPasos && !propio && <CuentaMeta />}

@@ -28,6 +28,8 @@ import { zonasDeCuestionario } from '../../logica/ficha-extras.js';
 import { imagenEjercicio } from '../../logica/imagenes.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import * as datos from '../../datos/api-esencial.js';
+import * as juntos from '../../datos/api-juntos.js';
+import { suPreguntaDelMes, estadoPregunta, mesDe, nombreMes, mesSiguiente, textoVotos } from '../../logica/juntos.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): «¿Qué necesitas?», Respuestas, «Tu plan, explicado» y «Tu suscripción»
 import { Arte } from './EsencialArte.jsx';
@@ -94,7 +96,7 @@ const contadas = new Set();
 function Respuesta({ x, abierta, alAccion }) {
   const { backend } = useApp();
   const [baja, setBaja] = useState(false);
-  const etiqueta = { directo: 'Preguntar para el directo', pausa: 'Ir a tu semana', dias: 'Cambiar mis días', revision: 'Ver mi revisión', rutina: 'Ver «Tu rutina»' }[x.ir];
+  const etiqueta = { directo: conDirecto() ? 'Preguntar para el directo' : 'Mandar mi pregunta del mes', pausa: 'Ir a tu semana', dias: 'Cambiar mis días', revision: 'Ver mi revisión', rutina: 'Ver «Tu rutina»' }[x.ir];
   const contar = (ev) => {
     // (vista 275) al abrirse, la respuesta baja desde la pregunta (sin movimiento, tal cual)
     if (ev.currentTarget.open && !sinMovimiento()) { try { ev.currentTarget.querySelector('.ayu-p-r')?.animate([{ transform: 'translateY(-6px)', clipPath: 'inset(0 0 100% 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } catch { /* */ } }
@@ -108,8 +110,9 @@ function Respuesta({ x, abierta, alAccion }) {
       <div class="ayu-p-r">
         <p class="peq">{x.r}</p>
         {x.pendiente && <p class="mini ayu-pendiente">Pendiente del visto bueno de Pelayo: solo se ve en esta vista previa.</p>}
-        {x.directo && <p class="mini terciario">Del directo del mes: lo contesta Pelayo.</p>}
+        {x.directo && <p class="mini terciario">{conDirecto() ? 'Del directo del mes: lo contesta Pelayo.' : 'De la pregunta del mes: la contesta Pelayo.'}</p>}
         <div class="fila-envolver">
+          {x.video && <a class="btn btn-peq" href={x.video} target="_blank" rel="noopener"><Icono n="video" /> Ver el vídeo de Pelayo</a>}
           {x.enlace && <a class="btn btn-peq" href={`${WEB_FBE}/${x.enlace[1]}`} target="_blank" rel="noopener"><Icono n="enlace" /> {x.enlace[0]}</a>}
           {x.portal && <button type="button" class="btn btn-peq" onClick={() => setBaja(true)}><Icono n="enlace" /> Tu suscripción</button>}
           {x.correo && <a class="btn btn-peq" href={`mailto:${CORREO_CONTACTO}`}><Icono n="mensaje" /> {CORREO_CONTACTO}</a>}
@@ -124,9 +127,9 @@ function Respuesta({ x, abierta, alAccion }) {
 export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) {
   const { api, backend, atleta } = useApp();
   const previa = usePrevia();
-  // (v0.251) las dudas del directo hechas públicas, solo con el directo encendido (oculto de serie)
+  // (v0.251) las dudas que Pelayo contesta y hace públicas: las del directo o (1.0.5, sin el directo) las de la pregunta del mes
   const directo = conDirecto();
-  const publicas = useCarga(() => (directo ? datos.respuestasPublicas(backend).catch(() => []) : Promise.resolve([])), [directo], { recuerdo: directo ? `esencial-publicas:${atleta.id}` : null });
+  const publicas = useCarga(() => datos.respuestasPublicas(backend).catch(() => []), [], { recuerdo: `esencial-publicas:${atleta.id}` });
   const comida = useComidaEsencial();
   const todas = respuestas({ previa, publicas: publicas.datos || [], comida: comida?.plan ? respuestasComida({ tca: comida.tca }) : null });
   // (v0.251) sin el directo, si la duda no está: Equipo, la comunidad de la app (solo si Pelayo la tiene abierta)
@@ -138,7 +141,7 @@ export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) 
   useEffect(() => { if (inicial) ref.current?.querySelector('details[open]')?.scrollIntoView?.({ block: 'center' }); }, []);
   const buscando = q.trim().length >= 3;
   const lista = buscando ? buscarRespuestas(q, todas) : cat ? todas.filter((x) => enTema(x, cat)) : null;
-  const cats = [...CATEGORIAS, ...(todas.some((x) => x.cat === 'comida') ? [['comida', 'La comida', 'nutricion']] : []), ...(todas.some((x) => x.directo) ? [['directo', 'Del directo del mes', 'mensaje']] : [])];
+  const cats = [...CATEGORIAS, ...(todas.some((x) => x.cat === 'comida') ? [['comida', 'La comida', 'nutricion']] : []), ...(todas.some((x) => x.directo) ? [['directo', directo ? 'Del directo del mes' : 'La pregunta del mes', 'mensaje']] : [])];
   return (
     <Hoja titulo="Respuestas" alCerrar={alCerrar}>
       <div class="pila ayu-centro" ref={ref}>
@@ -169,7 +172,8 @@ export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) 
           <span>
             {directo
               ? <>{alAccion ? <>¿No está tu duda? <button type="button" class="btn-texto" onClick={() => alAccion('directo')}>Mándala para el directo del mes</button></> : '¿No está tu duda? Mándala para el directo del mes desde Hoy, en «¿Qué necesitas?».'}<br /></>
-              : equipo.datos === true && <>¿No está tu duda? <button type="button" class="btn-texto" onClick={aEquipo}>Pregúntala en Equipo</button>, la comunidad de la app.<br /></>}
+              : alAccion ? <>¿No está tu duda? <button type="button" class="btn-texto" onClick={() => alAccion('directo')}>Mándala como tu pregunta del mes</button>{equipo.datos === true ? <> o <button type="button" class="btn-texto" onClick={aEquipo}>pregúntala en Equipo</button>, la comunidad de la app</> : ''}.<br /></>
+                : equipo.datos === true && <>¿No está tu duda? <button type="button" class="btn-texto" onClick={aEquipo}>Pregúntala en Equipo</button>, la comunidad de la app, o mándala como tu pregunta del mes desde Hoy, en «¿Qué necesitas?».<br /></>}
             Si algo falla en la app o en el cobro, escribe a <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>.
           </span>
         </p>
@@ -202,7 +206,9 @@ export function TodasLasRespuestas() {
 }
 
 // ---------- (17 y 18; migración 100) La pregunta para el directo del mes ----------
-export function HojaDirecto({ alCerrar }) {
+// (1.0.5, punto 5) sin el directo, la pregunta del mes
+export function HojaDirecto(props) { return conDirecto() ? <HojaDirectoVivo {...props} /> : <HojaPreguntaMes {...props} />; }
+function HojaDirectoVivo({ alCerrar }) {
   const { backend, atleta, aviso } = useApp();
   const mias = useCarga(() => datos.notas(backend, atleta.id, 'pregunta_directo'), [atleta.id]);
   const [texto, setTexto] = useState('');
@@ -902,6 +908,83 @@ const Alarma = perezoso(() => import('./EsencialVida.jsx'), 'Alarma', { mientras
 const claveAviso = () => { try { return /^#hoy\/([a-z_]{2,20})$/.exec(location.hash)?.[1] || null; } catch { return null; } };
 // (v0.246) si la app se abrió en frío desde el aviso, la clave la guardó AtletaApp (la dirección ya es «#hoy»): se usa una vez
 const avisoGuardado = () => { try { const k = sessionStorage.getItem('fbe-hoy-aviso'); sessionStorage.removeItem('fbe-hoy-aviso'); return /^[a-z_]{2,20}$/.test(k || '') ? k : null; } catch { return null; } };
+// ---------- (1.0.5, punto 5; migración 134) La pregunta del mes ----------
+// Una al mes por persona. Pelayo publica algunas, escritas por él y sin el nombre de quien preguntó, para que las voten
+// los demás de FBE Esencial; contesta las tres más votadas y quedan en «Respuestas».
+function HojaPreguntaMes({ alCerrar, alRespuestas = null }) {
+  const { backend, atleta, aviso } = useApp();
+  const hoy = hoyISO(), mes = mesDe(hoy);
+  const mias = useCarga(() => datos.notas(backend, atleta.id, 'pregunta_directo'), [atleta.id]);
+  const votacion = useCarga(() => juntos.preguntasVotacion(backend).catch(() => null), [atleta.id]);
+  const [texto, setTexto] = useState('');
+  const [error, setError] = useState(null);
+  const [ocupado, una] = useUnaVez();
+  const sin100 = !mias.cargando && mias.datos === null;
+  const suya = suPreguntaDelMes(mias.datos, hoy);
+  const estado = suya ? estadoPregunta(suya) : null;
+  const lista = votacion.datos || [];
+  const enviar = () => una(async () => {
+    setError(null);
+    const t = texto.trim();
+    if (t.length < 10) { setError('Cuéntalo con un poco más de detalle: así la respuesta te sirve.'); return; }
+    try {
+      const r = await datos.anotar(backend, atleta.id, 'pregunta_directo', { texto: t });
+      if (r?.falta100) { setError('Aún no se pueden mandar preguntas desde aquí. Mientras tanto, escríbela al correo de contacto.'); return; }
+      setTexto(''); aviso('Pregunta enviada'); mias.recargar(true);
+    } catch (e) { setError(e.message); }
+  });
+  const quitar = (id) => una(async () => { try { await datos.quitarNota(backend, id); mias.recargar(true); } catch (e) { aviso(e.message, 'error'); } });
+  const votarla = (x) => una(async () => { try { await juntos.votar(backend, x.id, !x.mia); votacion.recargar(true); } catch (e) { aviso(e.message, 'error'); votacion.recargar(true); } });
+  return (
+    <Hoja titulo="La pregunta del mes" alCerrar={alCerrar}>
+      <div class="pila ayu-directo">
+        <p class="secundario">Si no encuentras tu duda en Respuestas, mándasela a Pelayo: una pregunta al mes. Pelayo publica algunas, escritas por él y sin tu nombre, para que las votéis quienes vais por vuestra cuenta. Cada mes contesta las tres más votadas, y quedan en Respuestas para todos. No es un chat: no hay respuesta uno a uno.</p>
+        {sin100 ? <p class="peq ayu-def">Aún no se pueden mandar preguntas desde aquí. Mientras tanto, escríbela a <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>.</p>
+          : suya ? (
+            <section class="pila-s" aria-labelledby="ayu-mia-t">
+              <strong id="ayu-mia-t">Tu pregunta de {nombreMes(mes)}</strong>
+              <span class="peq">{suya.texto}</span>
+              <span class="mini terciario">
+                {estado === 'contestada' ? <>Pelayo la ha contestado: está en Respuestas.{alRespuestas && <> <button type="button" class="btn-texto mini" onClick={() => alRespuestas(`directo-${suya.id}`)}>Leerla</button></>}</>
+                  : estado === 'votacion' ? 'Pelayo la ha publicado para votar: la tienes abajo, como la ha escrito él.'
+                    : <>Enviada el {fechaLarga(String(suya.creada_en).slice(0, 10))}. Si Pelayo la publica para votar, la verás abajo, escrita por él y sin tu nombre. <button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => quitar(suya.id)}>Quitar</button></>}
+              </span>
+              <span class="mini terciario">La siguiente, en {nombreMes(mesSiguiente(mes))}.</span>
+            </section>
+          ) : (
+            <>
+              <label class="pila-xs">
+                <span class="peq"><strong>Tu pregunta de {nombreMes(mes)}</strong></span>
+                <textarea class="ayu-area" rows="4" maxlength="600" value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Por ejemplo: en el peso muerto rumano noto más la espalda que la pierna, ¿qué miro?" />
+                <span class="mini terciario">{texto.length} de 600. Nada de datos de salud: para eso, tu médico o una Puesta a punto.</span>
+              </label>
+              {error && <p class="error" role="alert">{error}</p>}
+              <button type="button" class="btn btn-primario btn-grande" disabled={ocupado || !texto.trim()} onClick={enviar}><Icono n="enviar" /> Enviar</button>
+            </>
+          )}
+        {lista.length > 0 && (
+          <section class="pila-s" aria-labelledby="ayu-votar-t">
+            <strong id="ayu-votar-t">Para votar en {nombreMes(mes)}</strong>
+            <span class="mini terciario">Vota las que también te interesan. Puedes votar todas las que quieras.</span>
+            <ul class="ayu-mias">
+              {lista.map((x) => (
+                <li key={x.id} class="ayu-mia">
+                  <span class="peq">{x.pregunta}</span>
+                  <span class="mini terciario" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    {textoVotos(x.votos)}
+                    {x.propia ? <strong>· La tuya</strong>
+                      : <button type="button" class={x.mia ? 'btn btn-peq btn-primario' : 'btn btn-peq'} aria-pressed={x.mia ? 'true' : 'false'} disabled={ocupado} onClick={() => votarla(x)}>{x.mia ? 'Votada' : 'Votar'}</button>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </Hoja>
+  );
+}
+
 const CLAVE_NEC_TODAS = 'fbe-nec-todas', CLAVE_NEC_USOS = 'fbe-nec-usos';
 const leerUsosNec = () => { try { return JSON.parse(localStorage.getItem(CLAVE_NEC_USOS) || '{}') || {}; } catch { return {}; } };
 export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
@@ -972,7 +1055,7 @@ export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
       {hoja?.tipo === 'plan' && <HojaPlan p={p} alCerrar={cerrar} alAccion={accion} />}
       {hoja?.tipo === 'dias' && <HojaTusDias p={p} cuestionario={cuestionario} alCerrar={cerrar} alGuardar={() => recargarPrograma?.()} />}
       {hoja?.tipo === 'rutina' && <HojaRutinas p={p} cuestionario={cuestionario} alCerrar={cerrar} alCambiar={() => recargarPrograma?.()} />}
-      {hoja?.tipo === 'directo' && <HojaDirecto alCerrar={cerrar} />}
+      {hoja?.tipo === 'directo' && <HojaDirecto alCerrar={cerrar} alRespuestas={(id) => setHoja({ tipo: 'respuestas', id })} />}
       {hoja?.tipo === 'revision' && <HojaRevision alCerrar={cerrar} />}
       {hoja?.tipo === 'viaje' && <AbrirViaje alCerrar={cerrar} />}
       {hoja?.tipo === 'molestia' && <HojaMolestia alCerrar={cerrar} alAccion={accion} />}

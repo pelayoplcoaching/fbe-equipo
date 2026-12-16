@@ -40,7 +40,8 @@ check(PENDIENTES.length >= 3 && PENDIENTES.every((x) => x.cat === 'salud') && PE
   `las ${PENDIENTES.length} respuestas de salud nuevas salen (encendidas el 26/11), sin la marca de pendiente`);
 check(respuestaDe('resfriado')?.pendiente === false, 'y se llega a ellas por su clave');
 const PUB = [{ id: 'x1', pregunta: '¿Cuánto tardo en notar el peso muerto?', respuesta: 'Unas semanas.' }, { id: 'x2', pregunta: '', respuesta: 'sin pregunta' }];
-check(!respuestas({ publicas: PUB }).some((x) => x.directo), '(v0.251) con el directo oculto, las dudas del directo hechas públicas no entran');
+check(respuestas({ publicas: [{ ...PUB[0], video: 'https://youtu.be/abc' }, PUB[1]] }).filter((x) => x.directo).map((x) => `${x.cat}:${x.video}`).join() === 'directo:https://youtu.be/abc',
+  '(1.0.5) sin el directo, las de la pregunta del mes contestadas entran en su tema, con su vídeo (y las que no tienen pregunta escrita, no)');
 fijarAjustes([{ clave: 'directo', encendido: true }]);
 const pub = respuestas({ publicas: PUB });
 check(pub.filter((x) => x.directo).length === 1 && pub.find((x) => x.directo).cat === 'directo', 'con «El directo de dudas» encendido, entran en su tema (y las que no tienen pregunta escrita, no)');
@@ -60,29 +61,29 @@ check(NECESITAS.length === 17 && NECESITAS.every(([id, t, icono, que]) => id && 
   // (v0.247) lo que le sale a cada uno: sin plan, sin la tabla de notas, con todo y con la vista previa
   const de = (o) => necesitasPara(o).map((x) => x[0]).join();
   check(de({}) === 'viaje,duele,herramientas' && necesitasPara({})[0][3] === 'respuesta:viaje' && ids.has('viaje'), 'sin plan y sin la migración 100: «Me voy de viaje» (su respuesta de siempre), «Me duele algo» y (v0.254) «Más herramientas»');
-  check(de({ con100: true }) === 'viaje,duele,objetivo,herramientas' && necesitasPara({ con100: true })[0][3] === 'accion:viaje', 'sin plan, con la 100: además su objetivo (el viaje, con fechas); la pregunta para el directo, oculta (v0.251)');
+  check(de({ con100: true }) === 'viaje,duele,objetivo,herramientas,directo' && necesitasPara({ con100: true })[0][3] === 'accion:viaje', 'sin plan, con la 100: además su objetivo (el viaje, con fechas) y (1.0.5) «Preguntar a Pelayo» (la pregunta del mes)');
   check(de({ conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,temporada,plan,herramientas', 'con plan y sin la 100: lo que no guarda notas (y, encendidos el 26/11 y el 16/12, «Estoy enfermo» y la temporada con menos tiempo)');
-  check(de({ con100: true, conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,herramientas', 'con todo: catorce (con «Estoy enfermo», la semana suave y la temporada con menos tiempo; ni el directo, que está oculto)');
-  check(de({ con100: true, conPlan: true, conMedicacion: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,medicacion,herramientas' && de({ conMedicacion: true }) === 'viaje,duele,medicacion,herramientas',
+  check(de({ con100: true, conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,herramientas,directo', 'con todo: quince (con «Estoy enfermo», la semana suave, la temporada con menos tiempo y, 1.0.5, la pregunta del mes)');
+  check(de({ con100: true, conPlan: true, conMedicacion: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,medicacion,herramientas,directo' && de({ conMedicacion: true }) === 'viaje,duele,medicacion,herramientas',
     '(v0.254) «Mi medicación y el ejercicio», solo a quien dijo que toma medicación a diario (con plan o sin él)');
-  check(de({ con108: true }) === 'viaje,duele,pruebas,herramientas' && de({ con100: true, conPlan: true, con108: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,pruebas,herramientas',
+  check(de({ con108: true }) === 'viaje,duele,pruebas,herramientas' && de({ con100: true, conPlan: true, con108: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,pruebas,herramientas,directo',
     '(v0.255) «Mis pruebas», solo con la 108 (donde se guardan; con plan o sin él)');
-  check(de({ con100: true, conPlan: true, previa: true }) === NECESITAS.map((x) => x[0]).filter((id) => id !== 'directo' && id !== 'medicacion' && id !== 'pruebas').join() && de({ conPlan: true, previa: true }).includes('enfermo') && !de({ conPlan: true, previa: true }).includes('suave'),
-    'con la vista previa, también «Estoy enfermo» y «Necesito una semana suave» (esta, solo con la 100); el directo, tampoco ahí: no espera visto bueno');
+  check(de({ con100: true, conPlan: true, previa: true }) === NECESITAS.map((x) => x[0]).filter((id) => id !== 'medicacion' && id !== 'pruebas').join() && de({ conPlan: true, previa: true }).includes('enfermo') && !de({ conPlan: true, previa: true }).includes('suave'),
+    'con la vista previa, también «Estoy enfermo» y «Necesito una semana suave» (esta, solo con la 100)');
 }
 
 console.log('\n(v0.251) El directo de dudas, oculto (FBE Esencial no tiene directos), pero en el código');
 {
   const de = (o) => necesitasPara(o).map((x) => x[0]).join();
   const pel = respuestaDe('pelayo'), tec = respuestaDe('tecnica');
-  check(!conDirecto() && !/directo/i.test(`${pel.r} ${tec.r}`) && !pel.ir && !tec.ir && /respuestas, con buscador, y la comunidad de la app/.test(pel.r) && !APAGADO.has('directo'),
-    'de serie, apagado: «¿Hablo con Pelayo?» y «No sé si lo hago bien» no lo nombran ni llevan a él (y no es de lo que espera su visto bueno)');
+  check(!conDirecto() && !/directo/i.test(`${pel.r} ${tec.r}`) && pel.ir === 'directo' && tec.ir === 'directo' && /respuestas, con buscador, y la comunidad de la app\. Y si no encuentras la tuya, puedes mandar una pregunta al mes/.test(pel.r) && /tu pregunta del mes/.test(tec.r) && !APAGADO.has('directo'),
+    'de serie, apagado: «¿Hablo con Pelayo?» y «No sé si lo hago bien» no nombran el directo; (1.0.5) llevan a la pregunta del mes');
   fijarAjustes([{ clave: 'directo', encendido: true }]);
   const pel2 = respuestaDe('pelayo'), tec2 = respuestaDe('tecnica');
   check(conDirecto() && de({ con100: true }) === 'viaje,duele,objetivo,herramientas,directo' && !de({}).includes('directo') && pel2.ir === 'directo' && /un directo al mes/.test(pel2.r) && tec2.ir === 'directo' && /directo del mes/.test(tec2.r),
     'si Pelayo lo enciende en su panel: vuelve «Preguntar a Pelayo» (con la tabla de notas) y los textos de antes, que llevan a la pregunta');
   fijarAjustes([{ clave: 'directo', encendido: false }]);
-  check(!conDirecto() && !de({ con100: true, conPlan: true }).includes('directo'), 'y apagado otra vez, se oculta');
+  check(!conDirecto() && de({ con100: true, conPlan: true }).includes('directo') && /pregunta al mes/.test(respuestaDe('pelayo').r), 'y apagado otra vez, vuelve la pregunta del mes');
   fijarAjustes([]);
   // (v0.259) los directos que Pelayo anuncia para FBE Equipo (recursos con día y hora) tampoco salen en el Hoy de FBE
   // Esencial: solo con «El directo de dudas» encendido, y entonces los pone HoyEsencial

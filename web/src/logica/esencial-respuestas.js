@@ -204,15 +204,21 @@ const CON_DIRECTO = {
   pelayo: { r: 'No hay chat ni revisión de tu semana: eso lo llevan los programas con seguimiento. Sí hay un directo al mes para resolver dudas, al que puedes mandar tu pregunta desde aquí, y la comunidad de la app.', ir: 'directo' },
   tecnica: { r: 'Mira el vídeo en «Cómo se hace» y quédate con un peso que controles en todo el recorrido. Si puedes, pide a alguien de sala que te mire una serie. Y si la duda sigue, mándala para el directo del mes.', ir: 'directo' },
 };
+// (1.0.5, punto 5) sin el directo, «la pregunta del mes»: una al mes por persona; Pelayo contesta las tres más votadas
+const CON_MES = {
+  pelayo: { r: 'No hay chat ni revisión de tu semana: eso lo llevan los programas con seguimiento. Para las dudas tienes estas respuestas, con buscador, y la comunidad de la app. Y si no encuentras la tuya, puedes mandar una pregunta al mes: Pelayo contesta las tres más votadas.', ir: 'directo' },
+  tecnica: { r: 'Mira el vídeo en «Cómo se hace» y quédate con un peso que controles en todo el recorrido. Si puedes, pide a alguien de sala que te mire una serie. Y si la duda sigue, mándala como tu pregunta del mes.', ir: 'directo' },
+};
 export const respuestas = ({ previa = false, publicas = [], comida = null } = {}) => {
-  const directo = conDirecto();
+  const directo = conDirecto(), extra = directo ? CON_DIRECTO : CON_MES;
   return [
-    ...RESPUESTAS.map((x) => (directo && CON_DIRECTO[x.id] ? { ...x, ...CON_DIRECTO[x.id] } : x)).map(conSuTexto),
+    ...RESPUESTAS.map((x) => (extra[x.id] ? { ...x, ...extra[x.id] } : x)).map(conSuTexto),
     ...respuestasNuevas(),
     ...(comida && encendido('respuestas_comida', previa) ? comida.map((x) => ({ ...conSuTexto(x), cat: 'comida', pendiente: !encendido('respuestas_comida') })) : []),
     ...(encendido('salud_nueva', previa) ? PENDIENTES.map((x) => ({ ...conSuTexto(x), pendiente: !encendido('salud_nueva') })) : []),
-    // (18) las dudas del directo que Pelayo ha contestado y hecho públicas (solo con el directo encendido)
-    ...(directo ? (publicas || []).filter((x) => x?.pregunta && x?.respuesta).map((x) => ({ id: `directo-${x.id}`, cat: 'directo', q: x.pregunta, r: x.respuesta, directo: true })) : []),
+    // (18) las dudas que Pelayo ha contestado y hecho públicas: del directo o, sin él (1.0.5), de la pregunta del mes, con
+    // su vídeo si lo puso
+    ...(publicas || []).filter((x) => x?.pregunta && x?.respuesta).map((x) => ({ id: `directo-${x.id}`, cat: 'directo', q: x.pregunta, r: x.respuesta, directo: true, video: x.video || null })),
   ];
 };
 export const respuestaDe = (id, opciones = {}) => respuestas(opciones).find((x) => x.id === id) || null;
@@ -275,7 +281,8 @@ export const NECESITAS = [
   // herramientas de la web que no están en la app (a todos)
   ['medicacion', 'Mi medicación y el ejercicio', 'escudo', 'accion:medicacion', 'medicacion'],
   ['herramientas', 'Más herramientas', 'calculadora', 'accion:herramientas'],
-  // (v0.251) la pregunta para el directo: oculta salvo que Pelayo encienda «El directo de dudas» (conDirecto)
+  // (v0.251) la pregunta para el directo, si Pelayo enciende «El directo de dudas» (conDirecto); si no (1.0.5, punto 5), la
+  // pregunta del mes
   ['directo', 'Preguntar a Pelayo', 'mensaje', 'accion:directo', 'directo'],
 ];
 export const SIN_NOTAS = { viaje: 'respuesta:viaje' };
@@ -284,7 +291,7 @@ export const SIN_NOTAS = { viaje: 'respuesta:viaje' };
 // sus pruebas?)
 export function necesitasPara({ con100 = false, conPlan = false, previa = false, conMedicacion = false, con108 = false } = {}) {
   const sale = (pide) => !pide || (pide === 'notas' ? con100 : pide === 'plan' ? conPlan : pide === 'medicacion' ? conMedicacion : pide === 'pruebas' ? con108
-    : pide === 'directo' ? con100 && conDirecto()
+    : pide === 'directo' ? con100
       : encendido(pide, previa) && conPlan && (pide !== 'suave' || con100));
   return NECESITAS.filter(([, , , , pide]) => sale(pide))
     .map(([id, t, icono, que]) => [id, t, icono, !con100 && SIN_NOTAS[id] ? SIN_NOTAS[id] : que]);

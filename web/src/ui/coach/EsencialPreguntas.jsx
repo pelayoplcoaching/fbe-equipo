@@ -10,11 +10,22 @@ import { aQuienEscribir, comoVamosResumen } from '../../logica/esencial-cerca.js
 import { resumenCoach } from '../../logica/esencial-vida.js';
 import { nivelDeResumen, ordenRiesgo, NOMBRE_NIVEL } from '../../logica/constancia.js';
 import * as datos from '../../datos/api-esencial.js';
+import * as juntos from '../../datos/api-juntos.js';
+import { mesDe, mesAnterior, nombreMes, masVotadas, videoValido, textoVotos } from '../../logica/juntos.js';
 
-// (para el panel del coach) Las preguntas para el directo: verlas juntas, contestarlas y, si quiere, hacerlas públicas
+// (para el panel del coach) Con «El directo de dudas» encendido, las preguntas para el directo; si no (1.0.5, punto 5), la
+// pregunta del mes
 export function PreguntasDirecto() {
+  const { backend } = useApp();
+  const on = useCarga(() => datos.directoEncendido(backend), []);
+  if (on.datos == null) return null;
+  return on.datos ? <PreguntasDirectoVivo /> : <PreguntasMes />;
+}
+
+// Las preguntas para el directo: verlas juntas, contestarlas y, si quiere, hacerlas públicas
+function PreguntasDirectoVivo() {
   const { backend, aviso } = useApp();
-  const d = useCarga(() => datos.directoEncendido(backend).then((si) => (si ? datos.preguntasDirecto(backend) : [])), []);
+  const d = useCarga(() => datos.preguntasDirecto(backend), []);
   const [edita, setEdita] = useState(null);   // { id, respuesta, pregunta_publica, publica }
   const [ocupado, una] = useUnaVez();
   if (!d.datos?.length) return null;
@@ -45,6 +56,71 @@ export function PreguntasDirecto() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// ---------- (1.0.5, punto 5; migración 134) La pregunta del mes ----------
+// Las de este mes: publicarlas para votar (escritas por él, sin datos personales) o no. Desde el día 1, las tres más
+// votadas del mes anterior, para contestarlas (texto y, si quiere, un vídeo suyo de YouTube): quedan en «Respuestas».
+function PreguntasMes() {
+  const { backend, aviso } = useApp();
+  const mes = mesDe(hoyISO()), antes = mesAnterior(mes);
+  const d = useCarga(() => juntos.preguntasMes(backend, { desde: `${antes}-01` }).catch(() => null), []);
+  const [edita, setEdita] = useState(null);   // { id, modo: 'votar' | 'contestar', pregunta, respuesta, video }
+  const [ocupado, una] = useUnaVez();
+  if (!d.datos) return null;
+  const delMes = d.datos.filter((x) => mesDe(x.creada_en) === mes);
+  const top = masVotadas(d.datos, antes);
+  if (!delMes.length && !top.length) return null;
+  const sinPublicar = delMes.filter((x) => !x.en_votacion && !x.respondida_en).length;
+  const hecho = (txt) => { setEdita(null); d.recargar(true); aviso(txt); };
+  const publicar = () => una(async () => { try { await juntos.publicarParaVotar(backend, edita.id, edita.pregunta); hecho('Publicada para votar'); } catch (e) { aviso(e.message, 'error'); } });
+  const quitar = (x) => una(async () => { try { await juntos.quitarDeVotacion(backend, x.id); hecho('Quitada de la votación'); } catch (e) { aviso(e.message, 'error'); } });
+  const contestar = () => una(async () => { try { await juntos.contestarPreguntaMes(backend, edita.id, edita); hecho('Contestada: ya está en «Respuestas»'); } catch (e) { aviso(e.message, 'error'); } });
+  const videoMal = !!edita?.video?.trim() && !videoValido(edita.video.trim());
+  const fila = (x, enTop) => (
+    <li key={x.id} class="ecp-fila">
+      <span class="peq"><strong>{x.nombre || 'Sin nombre'}</strong> <span class="mini terciario">· {fechaLarga(String(x.creada_en).slice(0, 10))}</span></span>
+      <span class="peq">{x.texto}</span>
+      {x.respondida_en ? <span class="peq ecp-resp"><strong>Tu respuesta: </strong>{x.respuesta}{x.respuesta_video ? ' (con vídeo)' : ''}</span>
+        : x.en_votacion && <span class="peq ecp-resp"><strong>Para votar: </strong>«{x.pregunta_publica}» · {textoVotos(x.votos)}</span>}
+      {edita?.id === x.id ? (
+        <div class="pila-s">
+          <input class="ecp-campo" type="text" maxlength="300" value={edita.pregunta} onInput={(e) => setEdita({ ...edita, pregunta: e.currentTarget.value })} placeholder="La pregunta, como quieres que se lea (sin datos personales)" aria-label="La pregunta, para todos" />
+          {edita.modo === 'contestar' && <>
+            <textarea class="ecp-area" rows="4" maxlength="3000" value={edita.respuesta} onInput={(e) => setEdita({ ...edita, respuesta: e.currentTarget.value })} placeholder="Tu respuesta" aria-label="Tu respuesta" />
+            <input class="ecp-campo" type="url" maxlength="200" value={edita.video} onInput={(e) => setEdita({ ...edita, video: e.currentTarget.value })} placeholder="Enlace a tu vídeo de YouTube (si quieres)" aria-label="Enlace a tu vídeo de YouTube" />
+            {videoMal && <span class="mini error">Tiene que ser un enlace de YouTube (https://www.youtube.com/… o https://youtu.be/…).</span>}
+          </>}
+          <div class="fila-envolver">
+            {edita.modo === 'votar'
+              ? <button type="button" class="btn btn-primario btn-peq" disabled={ocupado || !edita.pregunta.trim()} onClick={publicar}>Publicar para votar</button>
+              : <button type="button" class="btn btn-primario btn-peq" disabled={ocupado || !edita.pregunta.trim() || !edita.respuesta.trim() || videoMal} onClick={contestar}>Contestar y sacarla en «Respuestas»</button>}
+            <button type="button" class="btn btn-peq" onClick={() => setEdita(null)}>Cancelar</button>
+          </div>
+        </div>
+      ) : !x.respondida_en && (
+        <div class="fila-envolver">
+          {!enTop && !x.en_votacion && <button type="button" class="btn-texto mini" onClick={() => setEdita({ id: x.id, modo: 'votar', pregunta: x.pregunta_publica || x.texto || '', respuesta: '', video: '' })}>Publicar para votar</button>}
+          {!enTop && x.en_votacion && <button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => quitar(x)}>Quitar de la votación</button>}
+          {enTop && <button type="button" class="btn-texto mini" onClick={() => setEdita({ id: x.id, modo: 'contestar', pregunta: x.pregunta_publica || x.texto || '', respuesta: '', video: '' })}>Contestar</button>}
+        </div>
+      )}
+    </li>
+  );
+  return (
+    <section class="ecp-caja" data-ecp="mes" aria-labelledby="ecp-mes-t">
+      <h2 id="ecp-mes-t" class="etq">La pregunta del mes{sinPublicar ? ` · ${sinPublicar} sin publicar` : ''}</h2>
+      {top.length > 0 && <>
+        <strong class="peq">{top.length === 1 ? `La más votada de ${nombreMes(antes)}` : `Las ${top.length} más votadas de ${nombreMes(antes)}`}: para contestar</strong>
+        <ul class="ecp-lista">{top.map((x) => fila(x, true))}</ul>
+      </>}
+      {delMes.length > 0 && <>
+        <strong class="peq">Las de {nombreMes(mes)}</strong>
+        <ul class="ecp-lista">{delMes.map((x) => fila(x, false))}</ul>
+      </>}
+      <p class="mini terciario">Solo se votan las que publicas tú, escritas como quieres que se lean. Quien vota no ve quién preguntó ni quién más ha votado.</p>
     </section>
   );
 }

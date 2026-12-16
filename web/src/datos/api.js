@@ -6472,7 +6472,7 @@ export function crearApi(backend, opciones = {}) {
     // los temas, «Guardados» y una búsqueda (buscar: por el texto y el nombre, en la base, con la misma paginación). Sin la
     // 043, como antes (con043: false).
     // (114) id: solo esa publicación (la de un enlace o un aviso), con todo lo suyo
-    async muro({ limite = 20, antes = null, filtro = 'todo', buscar = '', id = null } = {}) {
+    async muro({ limite = 20, antes = null, filtro = 'todo', buscar = '', id = null, autores = null } = {}) {
       const yo = uid();
       const con043 = (await api.comunidad043()) === true;
       // (v0.72, 044) con la publicación programada y la retenida; al coach, lo programado no le sale en el muro (sale en
@@ -6488,7 +6488,7 @@ export function crearApi(backend, opciones = {}) {
       const con114 = con113 && (await api.comunidad114()) === true;
       const cols = con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
       const tope = con044 ? new Date(Date.now() + 20000).toISOString() : null;
-      let f = id ? { eq: { id } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
+      let f = id ? { eq: { id } } : autores ? { in: { autor_id: autores } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
       if (!id && con043 && filtro === 'guardados') {
         const g = await b.select('comunidad_guardados', { eq: { perfil_id: yo }, cols: 'post_id' }).catch(() => []);
         f = { in: { id: g.map((x) => x.post_id) } };
