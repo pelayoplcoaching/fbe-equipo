@@ -5,6 +5,8 @@ import { leerTravesia, sincronizarTravesia, leerMeta } from '../travesia.js';
 import { textoDistancia, metrosDeLaSemana, retoDelDia, progresoReto, hoyDe, ambiente } from '../../logica/travesia.js';
 import { posicionEnRuta } from '../../logica/travesia-ruta.js';
 import { hoyISO, lunesDe } from '../../logica/fechas.js';
+import { usePiezaWidget, esApp } from '../nativo.js';
+import { EVENTO_TRAVESIA, tomarAbrirTravesia } from '../travesia-ir.js';
 
 // «La travesía», el juego del descanso: su trozo (el juego y cómo se pinta) solo se pide al abrirlo
 export const Travesia = perezoso(() => import('./Travesia.jsx'), 'Travesia', { mientras: null });
@@ -27,12 +29,25 @@ function LoboAlTrote() {
   );
 }
 
+// Lo que enseña el widget «Tu travesía»: los km, las estrellas, la ruta, el tramo hasta el siguiente pueblo y el reto de hoy
+function piezaTravesia(t, semana, rutas) {
+  const reto = retoDelDia(hoyISO()), pr = progresoReto(reto, hoyDe(t, hoyISO()));
+  const pos = posicionEnRuta(t.total, rutas);
+  return {
+    total: t.total, estrellas: t.estrellas, semana: semana || 0, ruta: pos.ruta?.nombre, anterior: pos.anterior?.[0], siguiente: pos.siguiente?.[0], faltan: pos.faltan,
+    tramo: pos.siguiente && pos.anterior ? (pos.kmExacto - pos.anterior[1]) / Math.max(0.1, pos.siguiente[1] - pos.anterior[1]) : null,
+    reto: reto.texto, retoValor: pr.valor, retoMeta: pr.meta, retoHecho: pr.hecho,
+  };
+}
+
 // La tarjeta del juego fuera de la sesión (en Hoy, en una línea; en Semana, con sus marcas): lo que lleva recorrido su
 // lobo en los descansos y un minuto de práctica, que no cuenta para la travesía. Todo sale de lo guardado en el móvil.
 export function TarjetaTravesia({ compacta = false }) {
   const { atleta, api } = useApp() || {};
   const [abierta, setAbierta] = useState(false);
-  const [mapa, setMapa] = useState(false);
+  // (App Store) el widget «Tu travesía» abre la app con «Tu travesía» ya abierta (#travesia, ui/atleta/AtletaApp.jsx)
+  const [mapa, setMapa] = useState(() => tomarAbrirTravesia());
+  useEffect(() => { const al = () => { if (tomarAbrirTravesia()) setMapa(true); }; window.addEventListener(EVENTO_TRAVESIA, al); return () => window.removeEventListener(EVENTO_TRAVESIA, al); }, []);
   const [t, setT] = useState(() => (atleta?.id ? leerTravesia(atleta.id) : null));
   // (060) sube lo pendiente y trae lo de la base (otro móvil): el total y lo de esta semana
   const [semana, setSemana] = useState(null);
@@ -52,6 +67,9 @@ export function TarjetaTravesia({ compacta = false }) {
     io.observe(el);
     return () => io.disconnect();
   }, [vista, !!t]);
+  // (App Store, 15/12/2026) el widget «Tu travesía» (solo en la app de iPhone; en el navegador no hace nada; se manda
+  // solo cuando cambia: ui/nativo.js, usePiezaWidget)
+  usePiezaWidget('travesia', esApp() && atleta?.id && t?.total > 0 ? piezaTravesia(t, semana, leerMeta(atleta.id).rutas) : null);
   if (!atleta?.id || !t) return null;
   const cerrar = () => { setAbierta(false); setT(leerTravesia(atleta.id)); };
   // (tanda 1) el reto del día, con lo jugado hoy en los descansos

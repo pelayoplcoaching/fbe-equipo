@@ -32,14 +32,15 @@ import { leerEnCurso } from '../en-curso.js';
 import { useMarcaPagina } from '../marca-pagina.js';
 import { sinMovimiento } from '../transiciones.js';
 import { LOBO } from '../marca-lobo.js';
-import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe } from '../../logica/fechas.js';
+import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, sumarDias, lunesDe, fechaMadrid } from '../../logica/fechas.js';
+import { cicloDeHoy } from '../../logica/ciclo-hoy.js';
 import { queToca, diaPrevistoValido, cuandoDia } from '../../logica/plan.js';
 import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE_HOY } from '../../logica/saltada.js';
 import { PlanSemana } from './Plan.jsx';
 import { HabitosHoy } from './Habitos.jsx';
 import { TarjetaNotificaciones } from '../Notificaciones.jsx';
 import { enlaceAppStore, ofrecerAppStore, PASO_APP_STORE } from '../../logica/app-store.js';
-import { esApp as dentroDeLaApp, usePiezaWidget } from '../nativo.js';
+import { esApp as dentroDeLaApp, usePiezaWidget, pluginNativo } from '../nativo.js';
 import { esIOS } from '../pulido.js';
 import { NutricionHoy, ComidaEsencialPendiente } from './Nutricion.jsx';
 import { conNutricion, conEntrenamiento } from '../../logica/nivel.js';
@@ -87,6 +88,12 @@ const AvisoAppStore = perezoso(() => import('./AvisoAppStore.jsx'), 'AvisoAppSto
 import { seguirInclinacion } from '../inclinacion.js';
 // (FBE Esencial) lo de quien va por su cuenta, en su propio trozo: el resto de atletas no lo descarga
 const BienvenidaEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaEsencial', { mientras: null });
+// (FBE Esencial en el App Store) quien compró con Apple y su suscripción terminó: volver desde aquí
+const VolverEsencial = perezoso(() => import('../EsencialCompra.jsx'), 'VolverEsencial', { mientras: null });
+// (16/12/2026) quien compró FBE Esencial con Apple: si falla el cobro, si quitó la renovación, añadir la nutrición o el anual
+const TarjetaSuscripcionApple = perezoso(() => import('../EsencialSuscripcion.jsx'), 'TarjetaSuscripcionApple', { mientras: null });
+// (Hoy bello, 1094-1152) su belleza y lo poco que sabe, aparte: con su trozo viaja su CSS (hoy-bello.css)
+const HoyBella = perezoso(() => import('./HoyBella.jsx'), 'HoyBella', { mientras: null });
 const HeroEsencial = perezoso(() => import('./Esencial.jsx'), 'HeroEsencial', { mientras: null });
 const BienvenidaInicioEsencial = perezoso(() => import('./Esencial.jsx'), 'BienvenidaInicioEsencial', { mientras: null });
 const HojaTusDias = perezoso(() => import('./Esencial.jsx'), 'HojaTusDias', { mientras: null });
@@ -95,6 +102,8 @@ const HojaAvisosEsencial = perezoso(() => import('./Esencial.jsx'), 'HojaAvisosE
 const ConceptosHoy = perezoso(() => import('../Conceptos.jsx'), 'ConceptosHoy', { mientras: null });
 // (v0.245) todo lo suyo de Hoy (sus tarjetas, en su orden), en una pieza: lo que se le añada no pesa al abrir la app
 const HoyEsencial = perezoso(() => import('./Esencial.jsx'), 'HoyEsencial', { mientras: null });
+// (1.0.5, punto 13) la racha compartida, de FBE Esencial y de FBE Equipo
+const RachaHoy = perezoso(() => import('./RachaCompartida.jsx'), 'RachaHoy', { mientras: null });
 
 // (v0.208, rendimiento) Lo que solo sale al tocar algo (el hilo de un mensaje del coach, una tarea, tu bloque, «Ordenar
 // Hoy») se carga entonces, o antes, con la app quieta (precargarHoy): ya no va en lo que se descarga al abrir la app
@@ -142,6 +151,22 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   // Cuestionario inicial: un paso de los primeros pasos y, si el coach lo pide, una tarjeta
   const cuestionario = useCarga(() => api.cuestionario(atleta.id).catch(() => null), [atleta.id], { recuerdo: `cuestionario:${atleta.id}` });
   const [verCuestionario, setVerCuestionario] = useState(false);
+  // (La llegada a FBE Esencial, 16/12/2026, 9) lo que contestó en su iPhone antes de suscribirse (su objetivo, su tiempo, dónde
+  // entrena y sus gustos) pasa a su cuestionario la primera vez: al abrirlo solo le queda lo de salud. Nada de salud viene de
+  // ahí. (El módulo, solo si hay algo guardado.)
+  useEffect(() => {
+    if (!porSuCuenta || atleta.estado === 'baja' || cuestionario.cargando || cuestionario.datos || cuestionario.error) return;
+    let hay = false;
+    try { hay = !!localStorage.getItem('fbe-llegada-esencial'); } catch { /* */ }
+    if (!hay) return;
+    import('../../logica/esencial-llegada.js').then(async (l) => {
+      const x = l.leerLlegada();
+      if (!l.llegadaPendiente(x)) return;
+      await api.guardarCuestionario(atleta.id, l.cuestionarioDeLlegada(x.respuestas));
+      l.marcarLlegadaUsada();
+      cuestionario.recargar(true); hechos.recargar(true);
+    }).catch(() => {});
+  }, [porSuCuenta, cuestionario.cargando, cuestionario.datos, cuestionario.error]);
   // (v0.173) el cuestionario de objetivos: la primera vez y al empezar cada bloque (lo que propone le llega a su coach)
   const objetivosTuyos = useObjetivosPropuestos();
   // (v0.174) sus suplementos, para marcarlos con un toque
@@ -224,13 +249,15 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       </header>
       <BandaDemo />
       <BandaConexion />
+      <HoyBella />
       <ErrorCaja error={error} reintentar={recargar} />
       {/* v0.73: el día de su aniversario en FBE (1 mes, 6 meses, 1 año…), con su confeti */}
       {!verBienvenida && <TarjetaAniversario />}
       {atleta.estado !== 'baja' && !propio && !porSuCuenta && <AvisoCobro irA={irA} />}
       {/* (v0.175, 078) su asesoría está en pausa: hasta cuándo y el mensaje de su coach */}
       {!propio && !verBienvenida && <AvisoPausa />}
-      {atleta.estado === 'baja' && (
+      {atleta.estado !== 'baja' && porSuCuenta && !propio && !verBienvenida && atleta.esencial_apple && pluginNativo('FbeApp')?.comprasProductos && <TarjetaSuscripcionApple />}
+      {atleta.estado === 'baja' && porSuCuenta && atleta.esencial_apple && pluginNativo('FbeApp')?.comprasProductos ? <VolverEsencial /> : atleta.estado === 'baja' && (
         <div class="nota-coach"><Icono n="alerta" /><div>Tu cuenta está de baja: puedes ver tu historial y descargar tus datos desde Perfil, pero ya no se guarda nada nuevo. {porSuCuenta ? `Si quieres volver, escribe a ${CORREO_CONTACTO}.` : 'Si quieres volver, escribe a tu coach.'}</div></div>
       )}
       {verPasos && !esperaEsencial && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
@@ -271,6 +298,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
                   revisión, la sesión que no pudo hacer, la semana hecha, Equipo, la semana siguiente, la lección, sus días y
                   «¿Qué necesitas?»), en ui/atleta/Esencial.jsx (HoyEsencial) */}
               {!propio && porSuCuenta && <HoyEsencial p={p} cuestionario={cuestionario.datos} recargar={() => recargar(true)} abrirSesion={abrirSesion} irA={irA} />}
+              {!propio && atleta.estado !== 'baja' && <RachaHoy />}
               {/* (FBE Esencial con nutrición, 093) mientras no tenga plan de comida, la tarjeta para prepararlo */}
               {!propio && porSuCuenta && salud && conNutricion(atleta) && atleta.estado !== 'baja' && <ComidaEsencialPendiente />}
               {!verPasos && !propio && <CuentaMeta />}
@@ -418,10 +446,12 @@ function TuDia({ p, salud, checkinSemana, abrirSesion, irA, abrirCuestionario, v
   // (belleza 557 ◆, v0.300) lo siguiente que toca, para la cápsula de encima de la barra: la primera fila pendiente, salvo
   // que hoy haya sesión por empezar (entonces la cápsula es la de la sesión)
   const sigueDia = items.some((x) => x.id === 'sesion' && x.estado === 'toca') ? null : items.find((x) => x.estado === 'toca') || null;
+  // (nativas, 14/12/2026) con «Tu ciclo» activado en la app de iPhone, el día de hoy (sin fase ni consejos)
+  const ciclo = dentroDeLaApp() ? (() => { try { return cicloDeHoy(JSON.parse(localStorage.getItem('fbe-salud-extra') || 'null'), atleta.id, fechaMadrid()); } catch { return null; } })() : null;
   return (
     <section class="panel tu-dia" aria-label="Tu día">
       <div class="panel-pad separa">
-        <strong>Tu día</strong>
+        {ciclo ? <span class="pila-xs"><strong>Tu día</strong><span class="mini terciario ciclo-hoy">{`Día ${ciclo} de tu ciclo`}</span></span> : <strong>Tu día</strong>}
         {r && <span class="tu-dia-cuenta"><AnilloDia hechas={r.hechas} total={r.total} />{!r.todo && <span class="peq num secundario">{`${r.hechas} de ${r.total}`}</span>}</span>}
       </div>
       {r?.todo && (
@@ -1032,7 +1062,7 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       <Reserva id="hoy-informes">
         <Tramo titulo="Tus historias">
           {!propio && !P.ocultas.has('mes') && <TarjetaMes salud={salud} />}
-          {!propio && <TarjetaAnio />}
+          {!propio && <TarjetaAnio salud={salud} />}
           <BloqueTerminado salud={salud} />
           <SemanaPasada salud={salud} />
         </Tramo>

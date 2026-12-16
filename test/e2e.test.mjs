@@ -1417,6 +1417,9 @@ if (parte(PRINCIPAL)) try {
     'con el teclado, la respuesta se marca y se anuncia, pero no salta sola a la siguiente');
   await pasoCheckin('¿Qué tal de motivación?');
   await responderCheckin('Motivación', '5 Muy motivado');
+  // (nativas, 14/12/2026) tras la motivación, el ánimo de la semana
+  check((await tituloCheckin()) === '¿Qué tal de ánimo?', 'tras la motivación, el ánimo');
+  await responderCheckin('Ánimo', '4 Buen ánimo');
   check((await tituloCheckin()) === '¿Te ha molestado algo?', 'se puede saltar una pregunta («Siguiente» sin contestar)');
   await p.locator('.zonas button', { hasText: 'Hombros' }).click();
   await p.getByRole('group', { name: 'Intensidad en Hombros' }).getByRole('button', { name: 'Moderada' }).click();
@@ -3068,7 +3071,9 @@ if (parte(PRINCIPAL)) try {
   await anadirCena.click();
   const hojaAn2 = p.getByRole('dialog', { name: /^Cena, / });
   await hojaAn2.waitFor();
-  await hojaAn2.getByRole('button', { name: /Pollo al curry con arroz basmati/ }).first().click();
+  // (13/12/2026) el curry de la lista, no el de «Lo que sueles poner» (ese se apunta de un toque y cierra la hoja): según
+  // el día de la semana, la demo lo trae entre lo que suele poner y .first() cogía ese
+  await hojaAn2.locator('button:not(.opcion-frecuente)').filter({ hasText: /Pollo al curry con arroz basmati/ }).first().click();
   await hojaAn2.getByRole('button', { name: 'Añadir', exact: true }).click();
   check(await hay(p.locator('.entrada-menu'), cenasAntes + 2), 'y el pollo al curry en la misma cena');
   await p.getByRole('button', { name: 'Lista de la compra' }).click();
@@ -7673,6 +7678,15 @@ if (parte('el aviso del App Store (preparado)')) try {
   console.log('  ✗ el aviso del App Store:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (14/12/2026, noche; para todos desde el 15/12, v0.326) el manual de la app
+if (parte('el manual de la app')) try {
+  const { probarManual } = await import('./e2e-manual.mjs');
+  await probarManual({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ el manual de la app:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 // (10/12/2026, Salud 1) la Salud del iPhone: Cómo llegas hoy con sus medidores, la pantalla de Salud, la Salud en Progreso,
 // en el check-in, en el informe para el médico y en la ficha del coach
 if (parte('la Salud del iPhone (Salud 1)')) try {
@@ -7701,6 +7715,57 @@ if (parte('widgets de la app de iPhone')) try {
 } catch (e) {
   fallos++;
   console.log('  ✗ los widgets:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (14/12/2026, IA del iPhone, tercera tanda) con la app simulada: preguntar a las guías (y desde Siri), el check-in hablando,
+// las recetas con una foto, «¿Qué ceno?» desde Siri, elegir de tus respuestas e importar una rutina; en el navegador, nada
+if (parte('IA del iPhone, tercera tanda')) try {
+  const { probarIA3 } = await import('./e2e-ia3.mjs');
+  await probarIA3({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la IA del iPhone (tercera tanda):', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (14/12/2026, tanda de diciembre) con la app simulada: los accesos rápidos del icono, «Hecha» desde la pantalla bloqueada
+// y el reloj, escuchar una guía con la voz del iPhone; en el navegador, «Tu año» acaba en los objetivos del año siguiente
+if (parte('tanda de diciembre')) try {
+  const { probarTandaDic } = await import('./e2e-tanda-dic.mjs');
+  await probarTandaDic({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la tanda de diciembre:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (15/12/2026, el «Error 153» de la app de iPhone) los vídeos de YouTube por la página puente de la web, con la app simulada
+// (y en el navegador, directos, como siempre)
+if (parte('YouTube en la app de iPhone (página puente)')) try {
+  const { probarYoutubePuente } = await import('./e2e-youtube-puente.mjs');
+  await probarYoutubePuente({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ YouTube en la app de iPhone:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (16/12/2026, tanda de la noche) FBE Esencial comprado con Apple: «Tu suscripción», los avisos de Hoy (el cobro, el final) y
+// las ofertas (añadir la nutrición, pasarse al anual), con la app simulada
+if (parte('FBE Esencial: la suscripción de Apple en la app')) try {
+  const { probarEsencialSuscripcion } = await import('./e2e-esencial-suscripcion.mjs');
+  await probarEsencialSuscripcion({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la suscripción de Apple en la app:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
+// (16/12/2026, la llegada a FBE Esencial) sin cuenta, en la app de iPhone simulada: la portada, las cuatro preguntas, «Tu plan
+// está listo», la cuenta para guardarlo (con el código del correo o con Apple), los planes con su plan y, tras pagar, «Ya eres
+// de FBE Esencial» y su cuestionario medio hecho
+if (parte('FBE Esencial: la llegada en la app')) try {
+  const { probarEsencialLlegada } = await import('./e2e-esencial-llegada.mjs');
+  await probarEsencialLlegada({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la llegada a FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
 await navegador.close();

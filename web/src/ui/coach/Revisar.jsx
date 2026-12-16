@@ -39,6 +39,9 @@ import { Linea } from './RevisionProgreso.jsx';
 import { textoCardio } from '../../logica/cardio.js';
 import { HojaProgramar } from './RevisionTodo.jsx';
 import { perezoso } from '../perezoso.jsx';
+import { tomarFiltroRevisar } from './revisar-filtro.js';
+// (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
+const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
 // (protocolos, 39-40) quién lleva 5 días sin marcar uno y la vista por protocolo: se carga aparte (migración 117)
 const ProtocolosRevisar = perezoso(() => import('./ProtocolosRevisar.jsx'), 'ProtocolosRevisar', { mientras: null });
 
@@ -130,7 +133,9 @@ const ORDENES_REVISAR = [['reciente', 'Lo más reciente primero'], ['urgente', '
 // que llega sin mover la lista, el contexto de cada atleta y lo revisado hoy
 export function Revisar({ bandeja, abrirAtleta }) {
   const { api, aviso } = useApp();
-  const [filtro, setFiltro] = useState('todo');
+  const [filtro, setFiltro] = useState(() => tomarFiltroRevisar() || 'todo');
+  // (13/12/2026) con la bandeja ya abierta, el widget «Por revisar» también cambia el filtro
+  useEffect(() => { const f = () => { const k = tomarFiltroRevisar(); if (k) setFiltro(k); }; window.addEventListener('fbe-filtro-revisar', f); return () => window.removeEventListener('fbe-filtro-revisar', f); }, []);
   const [plegados, setPlegados] = useState(() => new Set());
   // (tu lado 708) la bandeja se queda a cero: lo celebra la mano y, con los sonidos puestos, el oído
   const totalAntes = useRef(null);
@@ -900,6 +905,8 @@ function TarjetaSesion({ s, recargar, quitar, abrirAtleta }) {
         {s.cortas > 0 && <span class="chip aviso">{s.cortas} por debajo del rango</span>}
       </div>
       {pauta && <p class="mini secundario revisar-cardio"><span>Pautado: {pauta}</span>{cardioHechoValido(s.cardio_hecho) && <span> · Hecho: {textoCardioHecho(s.cardio_hecho)}</span>}</p>}
+      {/* (1.0.4) el tiempo en cada zona de pulso, si lo trajo de Salud */}
+      {cardioHechoValido(s.cardio_hecho) && s.cardio_hecho.zonas && <BarraZonas zonas={s.cardio_hecho.zonas} coach />}
       <MarcasSesion m={m} />
       {/* (3/12/2026, motor 4) el siguiente paso de lo que lo pide: solo lo dice, el coach decide */}
       {((m?.pasos || []).length > 0 || (m?.atascos || []).length > 0) && (
@@ -945,6 +952,7 @@ function TarjetaCheckin({ c, recargar, quitar, abrirAtleta }) {
         {c.energia && <span class={`chip ${c.energia <= 2 ? 'aviso' : ''}`}>Energía {c.energia}/5</span>}
         {c.recuperacion && <span class={`chip ${c.recuperacion <= 2 ? 'aviso' : ''}`}>Recuperación {c.recuperacion}/5</span>}
         {c.motivacion && <span class={`chip ${c.motivacion <= 2 ? 'aviso' : ''}`}>{ESCALAS.motivacion[c.motivacion - 1]}</span>}
+        {c.animo && <span class={`chip ${c.animo <= 2 ? 'aviso' : ''}`}>{ESCALAS.animo[c.animo - 1]}</span>}
         {mediaAdh && <span class="chip">Dieta {ESCALAS.adherencia[mediaAdh - 1]}</span>}
         {c.molestias.map((m) => <span key={m.id} class={`chip ${m.intensidad >= 2 ? (m.intensidad >= 3 ? 'alerta' : 'aviso') : ''}`}>{NOMBRE_ZONA[m.zona] || m.zona}: {m.valor != null ? `${m.valor} de 10` : ESCALAS.molestia[m.intensidad].toLowerCase()}</span>)}
         {(c.respuestasLeidas || []).filter((r) => r.pregunta.tipo !== 'texto').map((r) => <span key={r.pregunta.id} class="chip chip-respuesta">{r.pregunta.texto}: {r.texto}</span>)}

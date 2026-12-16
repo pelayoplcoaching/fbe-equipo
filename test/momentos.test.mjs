@@ -66,7 +66,9 @@ check(cartaSemana(semana, 'peso') === null && !JSON.stringify(cs).includes('79,6
 const mes = { conEntreno: true, sesiones: { hechas: 12, previstas: 12 }, dias: 12, minutos: 600, tonelaje: 30000, series: 160, records: [], mejorRacha: 4, semanasCompletas: 4, cardio: { sesiones: 0 }, habitos: { media: 80 }, nutricion: { dias: 20 } };
 check(cartaMes(mes, 'portada').nombre === '12 sesiones' && cartaMes(mes, 'records') === null && cartaMes(mes, 'racha').llama && cartaMes(mes, 'habitos') === null && cartaMes(mes, 'nutricion') === null, 'las de «Tu mes»: las de entreno (ni hábitos ni nutrición)');
 check(cartaMes({ conEntreno: false }, 'portada') === null, 'un mes sin entreno no tiene tarjetas que compartir');
-const anio = { anio: 2026, sesiones: 140, dias: 130, minutos: 9000, tonelaje: 300000, series: 2000, mesTop: { mes: 'octubre', sesiones: 15 }, records: 30, ejerciciosConRecord: 9, progreso: { ejercicio: 'Sentadilla', pct: 22.5 }, mejorRacha: 12, semanasCompletas: 30, cardio: { sesiones: 0 } };
+const anio = { anio: 2026, sesiones: 140, dias: 130, minutos: 9000, tonelaje: 300000, series: 2000, mesTop: { mes: 'octubre', sesiones: 15 }, records: 30, ejerciciosConRecord: 9, progreso: { ejercicio: 'Sentadilla', pct: 22.5 }, mejorRacha: 12, semanasCompletas: 30, cardio: { sesiones: 0 },
+  // (tanda de diciembre) frente al año anterior y su tipo de atleta
+  frente: { anio: 2025, tramo: true, filas: [{ id: 'sesiones', antes: 120, ahora: 140, dif: 20 }, { id: 'tonelaje', antes: 250, ahora: 300, dif: 50 }] }, tipo: { id: 'constancia', titulo: 'Constante', texto: 'Completaste 30 de tus 36 semanas con plan.' } };
 check(CARTAS.anio.filter((id) => id !== 'cardio').every((id) => cartaAnio(anio, id)) && cartaAnio(anio, 'progreso').cifra.v === '+22,5' && cartaAnio(anio, 'musica') === null, 'las de «Tu año» (sin la de música)');
 
 console.log('307-311 · Compartir con brillo');
@@ -92,7 +94,7 @@ check(/historia-cerrar historia-comp/.test(hs) && /parada: !!carta/.test(hs) && 
 check(/<PonTuCancion \/>/.test(hs), '(325) en la de récords, tu canción de récord (si la elegiste)');
 const ts = src('ui/atleta/TuSemana.jsx');
 check(/id: 'momento'/.test(ts) && /r\.momento && r\.records\.length > 1/.test(ts) && /Tu mejor momento/.test(ts), '(305) «Tu mejor momento», con dos récords o más');
-check(['TuSemana', 'TuMes', 'TuAnio'].every((f) => /historia-cerrar historia-comp/.test(src(`ui/atleta/${f}.jsx`)) && /import\('\.\.\/\.\.\/logica\/historia-cartas\.js'\)/.test(src(`ui/atleta/${f}.jsx`))), '(304) también en «Tu semana», «Tu mes» y «Tu año» (las tarjetas se preparan al tocar: no pesan al abrir)');
+check(['TuSemana', 'TuMes', 'TuAnioHistoria'].every((f) => /historia-cerrar historia-comp/.test(src(`ui/atleta/${f}.jsx`)) && /import\('\.\.\/\.\.\/logica\/historia-cartas\.js'\)/.test(src(`ui/atleta/${f}.jsx`))), '(304) también en «Tu semana», «Tu mes» y «Tu año» (las tarjetas se preparan al tocar: no pesan al abrir)');
 check(!/historia-cartas/.test(src('ui/atleta/Hoy.jsx')) && !/from '\.\.\/\.\.\/logica\/historia-cartas\.js'/.test(ts), 'historia-cartas.js no entra en el arranque (solo con import())');
 const ay = src('ui/atleta/EsencialAyuda.jsx');
 check(/export function HistoriaRevision/.test(ay) && /Lo que hiciste/.test(ay) && /Lo que cambia/.test(ay) && /En qué fijarte/.test(ay) && /Leer entera/.test(ay), '(306) tu revisión como historia: lo que hiciste, lo que cambia y en qué fijarte, con «Leer entera»');
@@ -210,7 +212,7 @@ console.log('334 · La pausa de las historias, también con un botón');
   check(/export function BotonPausa\(\{ pausa, alternar \}\)/.test(T) && /'aria-label': pausa \? 'Seguir la historia' : 'Pausar la historia'/.test(T) && !/aria-pressed/.test(T),
     '(334) un botón de pausa arriba, a la izquierda (su nombre dice lo que hará; 333: sin aria-pressed, que lo leía doble)');
   check(/e\.key !== ' ' \|\| document\.querySelectorAll\('\[aria-modal="true"\]'\)\.length > 1/.test(T), '(334) y con la barra espaciadora (solo en la de arriba, y no si el foco está en un botón)');
-  const n = ['ui/atleta/HistoriaSesion.jsx', 'ui/atleta/TuAnio.jsx', 'ui/atleta/TuMes.jsx', 'ui/atleta/TuSemana.jsx'].filter((r) => /<BotonPausa pausa=\{pausa\} alternar=\{alternarPausa\} \/>/.test(src(r))).length;
+  const n = ['ui/atleta/HistoriaSesion.jsx', 'ui/atleta/TuAnioHistoria.jsx', 'ui/atleta/TuMes.jsx', 'ui/atleta/TuSemana.jsx'].filter((r) => /<BotonPausa pausa=\{pausa\} alternar=\{alternarPausa\} \/>/.test(src(r))).length;
   check(n === 4 && /aria-label=\{pausa \? 'Seguir la historia' : 'Pausar la historia'\} onClick=\{alternarPausa\}/.test(src('ui/atleta/EsencialAyuda.jsx')), `(334) en las cuatro historias y en la de tu revisión (${n} de 4)`);
 }
 

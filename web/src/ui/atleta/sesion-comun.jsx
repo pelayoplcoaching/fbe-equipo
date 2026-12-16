@@ -213,7 +213,7 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   // temporizador de un mismo ejercicio se reutiliza de una serie a otra, así que no vale lo del primer pintado)
   // (sin él, de un descanso de antes de esta versión, el que sale de su final y su duración)
   const inicioR = inicio || fin - total * 1000;
-  const cambiarRespira = () => { const v = !respira; setRespira(v); guardarAjustes({ ...leerAjustes(), respira: v }); };
+  const cambiarRespira = () => { const v = !respira; vibrar('elegir'); setRespira(v); guardarAjustes({ ...leerAjustes(), respira: v }); };
   // «La travesía»: el juego del descanso, a pantalla completa (su trozo se pide al abrirlo). Si estaba jugando cuando acabó
   // el descanso anterior, se abre solo en este; si lo cerró a mano, ya no (hasta que vuelva a darle a «Jugar»). En
   // descansos muy cortos no se abre solo: no da tiempo a nada.
@@ -226,9 +226,9 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
     const a = leerAjustes();
     if (a.juegoDescanso) setJuego(true); else if (a.apunteDescanso) setApunte(true);
   }, [inicioR]);
-  const jugar = () => { setApunte(false); setJuego(true); guardarAjustes({ ...leerAjustes(), juegoDescanso: true, apunteDescanso: false }); };
+  const jugar = () => { vibrar('toque'); setApunte(false); setJuego(true); guardarAjustes({ ...leerAjustes(), juegoDescanso: true, apunteDescanso: false }); };
   const cerrarJuego = (motivo) => { setJuego(false); if (motivo === 'salir') guardarAjustes({ ...leerAjustes(), juegoDescanso: false }); };
-  const aprender = () => { setJuego(false); setApunte(true); guardarAjustes({ ...leerAjustes(), apunteDescanso: true, juegoDescanso: false }); };
+  const aprender = () => { vibrar('toque'); setJuego(false); setApunte(true); guardarAjustes({ ...leerAjustes(), apunteDescanso: true, juegoDescanso: false }); };
   const cerrarApunte = (motivo) => { setApunte(false); if (motivo === 'salir') guardarAjustes({ ...leerAjustes(), apunteDescanso: false }); };
   const fase = respira && quedan > 0 && !pausado ? faseRespira((ahora - inicioR) / 1000) : null;
   const quietoRespira = sinMovimiento();
@@ -324,7 +324,7 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   const [sinCartel, setSinCartel] = useState(false);
   useEffect(() => { if (!tumbado) setSinCartel(false); }, [tumbado]);
   const abrirCartel = () => { setCartel(true); setSinCartel(false); guardarAjustes({ ...leerAjustes(), cartel: true }); vibrar('elegir'); };
-  const cerrarCartel = () => { if (cartel) { setCartel(false); guardarAjustes({ ...leerAjustes(), cartel: false }); } if (tumbado) setSinCartel(true); };
+  const cerrarCartel = () => { vibrar('toque'); if (cartel) { setCartel(false); guardarAjustes({ ...leerAjustes(), cartel: false }); } if (tumbado) setSinCartel(true); };
   const conCartel = (cartel || (tumbado && !sinCartel)) && !juego && !apunte;
   // (tacto 209) La pastilla cambia de forma: «Hecha» nada más marcar la serie, lo que queda y, al acabar, lo que toca
   const forma = formaPastilla({ quedan, pausado, desdeInicioMs: ahora - inicioR, toca });
@@ -334,7 +334,8 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
   const r2 = 9, c2 = 2 * Math.PI * r2;
   return (
     <>
-    <div ref={caja} class={`temporizador ${clase} ${quedan <= 0 ? 'fin' : ''} ${quedan > 0 && segundo <= 3 && !pausado ? 'ultimos' : ''}`} role="timer" aria-live="off" aria-label="Descanso" style={{ '--c-disco': color }}>
+    <div ref={caja} class={`temporizador ${clase} ${quedan <= 0 ? 'fin' : ''} ${quedan > 0 && segundo <= 3 && !pausado ? 'ultimos' : ''}`} role="timer" aria-live="off" aria-label="Descanso" style={{ '--c-disco': color }}
+      data-sd-diez={quedan > 0 && segundo <= 10 && !pausado ? '' : undefined} data-sd-pausa={pausado && quedan > 0 ? '' : undefined}>
       {/* (tacto 207) verlo en grande */}
       {quedan > 0 && !conCartel && <button type="button" class="ct-abrir" onClick={abrirCartel} aria-label="Ver el descanso en grande (modo cartel)" title="Modo cartel: la cuenta atrás a toda pantalla, para verla de lejos"><Icono n="ampliar" /></button>}
       <div class="temporizador-cab">
@@ -395,13 +396,13 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
         <button onClick={() => ajustar(60)} aria-label="Añadir 1 minuto">+1 min</button>
       </div>
       {pausado && <button type="button" class="btn btn-primario seguir-descanso" onClick={() => { sonarFBE('sigue'); alCambiar(reanudarDescanso(este())); }}><Icono n="play" /> Seguir</button>}
-      <button class="saltar" onClick={() => alCambiar(null)}>{quedan > 0 ? 'Saltar' : 'Cerrar'}</button>
+      <button class="saltar" onClick={() => { vibrar('toque'); alCambiar(null); }}>{quedan > 0 ? 'Saltar' : 'Cerrar'}</button>
     </div>
       {apunte && atleta?.id && <Apuntes atletaId={atleta.id} ejercicio={ejercicio} fin={fin} pausa={pausado ? pausa : null} alCerrar={cerrarApunte} />}
       {juego && atleta?.id && <Travesia atletaId={atleta.id} sesion={sesionId} fin={fin} pausa={pausado ? pausa : null} total={total} despues={texto} empuje={empuje} alCerrar={cerrarJuego} />}
       {/* (fuera de la tarjeta: con su latido al sonar, una «fixed» dentro se movería con ella) */}
       {conPildora && fuera && (
-        <button ref={pastilla} type="button" class={`pildora-descanso pst-forma ${quedan <= 0 ? 'fin' : ''}`} data-pst={forma.estado} onClick={volver} aria-live="off"
+        <button ref={pastilla} type="button" class={`pildora-descanso pst-forma ${quedan <= 0 ? 'fin' : ''}`} data-pst={forma.estado} data-sd-diez={quedan > 0 && segundo <= 10 && !pausado ? '' : undefined} onClick={volver} aria-live="off"
           aria-label={quedan > 0 ? 'Descanso en curso, toca para volver' : 'Descanso terminado, toca para volver'}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle class="carril" cx="12" cy="12" r={r2} />
@@ -414,7 +415,7 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
       )}
       {/* (tacto 208) la luz del borde, en los últimos 10 segundos; (207) y el cartel, a toda pantalla */}
       <LuzBorde quedan={quedan} total={total} pausado={pausado} fin={fin} />
-      {conCartel && <Cartel quedan={quedan} total={total} pausado={pausado} texto={texto} toca={toca} ajustar={ajustar} saltar={() => alCambiar(null)} alCerrar={cerrarCartel} />}
+      {conCartel && <Cartel quedan={quedan} total={total} pausado={pausado} texto={texto} toca={toca} ajustar={ajustar} saltar={() => { vibrar('toque'); alCambiar(null); }} alCerrar={cerrarCartel} />}
     </>
   );
 }

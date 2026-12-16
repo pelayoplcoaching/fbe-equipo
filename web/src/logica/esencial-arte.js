@@ -42,6 +42,8 @@ export const ARTE_GRUPOS_ALIMENTOS = ['carne', 'pescado', 'huevos-lacteos', 'leg
 export const ARTE = [
   ...Object.values(ARTE_HERO), 'esencial-hoy-empiezas',
   'esencial-bienvenida-plan', 'esencial-bienvenida-lunes', 'esencial-bienvenida-serie', 'esencial-bienvenida-avisos',
+  // (la llegada a FBE Esencial, 16/12/2026) «Ya eres de FBE Esencial», la primera pantalla de la bienvenida tras comprar con Apple
+  'esencial-llegada-ya-eres',
   ...[1, 2, 3, 4, 5, 6, 7, 8].map(arteLeccion),
   'esencial-domingo', 'esencial-semana-lista', 'esencial-pausa', 'esencial-repite', 'esencial-sesion-perdida', 'esencial-otro-dia',
   'esencial-semana-1-hecha', 'esencial-marcas', 'esencial-cuatro-semanas', 'esencial-doce-semanas', 'esencial-estancado', 'esencial-descarga',

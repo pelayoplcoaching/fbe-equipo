@@ -1,6 +1,7 @@
 import UserNotifications
 import Intents
 import UIKit
+import WidgetKit
 
 /// (Mejoras nativas, 11/12/2026) Los avisos de mensajes con la foto de quien escribe. Corre en el iPhone al llegar un aviso
 /// con «mutable-content» (el servidor lo pone solo en los mensajes del chat: supabase/functions/enviar-notificaciones/apns.js).
@@ -19,6 +20,22 @@ final class NotificationService: UNNotificationServiceExtension {
         contenido = c
         let tipo = c.userInfo["tipo"] as? String ?? ""
         let url = c.userInfo["url"] as? String ?? ""
+        // (nativas 8) los widgets del coach, al momento: una sesión, un check-in o un vídeo más por revisar
+        if let w = c.userInfo["w"] as? String, AlmacenWidgets.sumarPorRevisar(w) { WidgetCenter.shared.reloadAllTimelines() }
+        // (14/12/2026) y el Hoy del atleta: las sesiones que le quedan hoy, según el servidor
+        if let wh = c.userInfo["wh"] as? [String: Any], let f = wh["f"] as? String, let s = wh["s"] as? [String],
+           AlmacenWidgets.ponerHoyServidor(fecha: f, nombres: s) { WidgetCenter.shared.reloadAllTimelines() }
+        // (App Store, 15/12/2026) «Apuntes por repasar»: la pregunta de uno que toca (lo dejó la app) y, manteniéndolo pulsado,
+        // su respuesta y «Lo sabía» / «No lo sabía» (FBEAvisosContenido)
+        if tipo == "repaso", let t = AlmacenWidgets.datos()?.repaso, !t.q.isEmpty, !t.r.isEmpty {
+            c.body = "\(t.q) Mantén pulsado para ver la respuesta."
+            var u = c.userInfo
+            u["repaso"] = ["id": t.id, "q": t.q, "r": t.r]
+            c.userInfo = u
+            c.categoryIdentifier = "fbe-repaso"
+            contentHandler(c)
+            return
+        }
         guard tipo == "respuesta" || tipo == "mensaje" else { contentHandler(c); return }
         let r = QuienEscribe.de(tipo: tipo, titulo: c.title, url: url)
         if Bundle.main.object(forInfoDictionaryKey: "FBEComunicacion") as? Bool == true, let nuevo = Self.comoMensaje(c, r) {

@@ -83,7 +83,7 @@ export function HoyComoEstas({ salud, prep }) {
   const medidores = l && [l.sueno, l.hrv, l.fc].filter(Boolean).length >= 2;
   if (!c && !medidores) return null;
   return (
-    <div class="hoy-como-estas-salud">
+    <div class="hoy-como-estas-salud" data-widget="llegas">
       {c && <p class={`hoy-como-estas nivel-${c.nivel}`}><Imagen id="como-estas" clase="ico-ilu" tamanos="44px" alternativa={<Icono n="sueno" />} /><span><strong>Hoy, por cómo estás. </strong>{sinTuCoach(c.texto, atleta)}</span></p>}
       {medidores && (
         <>

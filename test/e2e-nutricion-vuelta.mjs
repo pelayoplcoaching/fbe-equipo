@@ -137,7 +137,8 @@ export async function probarNutricionVuelta({ navegador, check, base = 'http://l
       `al tocar una, ocupa el sitio de la otra en el menú («${antes}» → «${nueva}»)`);
 
     console.log('  Lo que sueles poner');
-    const cena = tomas.nth(3);
+    // (13/12/2026) la cena por su nombre, no por su sitio: según el día, el plan de Lucía trae tres o cinco tomas
+    const cena = tomas.filter({ has: p.locator('.toma-cab .etq', { hasText: /^Cena$/ }) });
     const enCena = await cena.locator('.entrada-menu').count();
     await p.getByRole('button', { name: 'Añadir a cena' }).click();
     const sueles = p.locator('[role=dialog] [data-sueles]');

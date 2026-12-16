@@ -534,7 +534,7 @@ export function textoProxima(c) {
 
 // Recordar antes de leer: si toca repasarlo (o está en «Repasar») y es de los que se pueden recordar, la pregunta que lo
 // tapa. Devuelve el texto de la pregunta o null (los que tienen vuelta, las preguntas y los vídeos ya van a su manera)
-const RECORDABLES = ['clave', 'idea', 'glosario', 'duda', 'coach', 'musculo'];
+export const RECORDABLES = ['clave', 'idea', 'glosario', 'duda', 'coach', 'musculo'];
 export function preguntaParaRecordar(a, estado, hoy, { repaso = false } = {}) {
   if (!a || a.efimero || a.vuelta || !RECORDABLES.includes(a.tipo) || !a.texto) return null;
   const v = limpiarVistos(estado).vistos[a.id];
@@ -545,6 +545,7 @@ export function preguntaParaRecordar(a, estado, hoy, { repaso = false } = {}) {
   if (a.tipo === 'duda') return a.titulo;
   return '¿Recuerdas por qué?';
 }
+
 
 // Por qué no es esa: la explicación de una opción mala. La del coach si la escribió; en las preguntas del glosario, de
 // qué es esa definición; si no, null

@@ -1,5 +1,5 @@
 -- =====================================================================
--- FBE Equipo, migración 131: los avisos de la app de Android
+-- FBE Equipo, migración 135: los avisos de la app de Android (en la rama era la 131; main la usó antes para las nativas)
 --
 -- Por qué (Pelayo, 12/12/2026: «por mi adelante con que vayas haciendo la app [de Android] en una rama aparte»; rama
 -- app-android, «claude/android-estado.md»):
@@ -7,12 +7,12 @@
 --     de Google (Firebase). El móvil se apunta en suscripciones_push con su token («fcm:» y el token, sin claves de
 --     navegador): registrar_android_push(). La función enviar-notificaciones manda a Google las que empiezan por «fcm:»
 --     (con el secreto FCM_CUENTA; sin él, no se manda nada a los Android y sus tokens se quedan).
---   * android_131(): no hace nada; la app la llama para saber que la base ya tiene esto.
+--   * android_135(): no hace nada; la app la llama para saber que la base ya tiene esto.
 --
 -- Qué hace: amplía la comprobación de suscripciones_push (la de la 112) para admitir «fcm:» y crea las dos funciones.
 -- Nada más: los navegadores y los iPhone siguen igual.
 --
--- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 130 (o con instalar.sql en una base nueva).
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 134 (o con instalar.sql en una base nueva).
 -- Se puede repetir sin romper nada. Sin ella, la web y el iPhone funcionan igual; la app de Android, sin avisos del servidor.
 -- =====================================================================
 
@@ -20,12 +20,12 @@ do $$
 declare v smallint;
 begin
   select max(numero) into v from public.fbe_migraciones;
-  if v > 131 then  -- (1) número de esta migración
-    raise exception 'Esta base ya tiene la migración %: repetir la 131 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
-      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 131;» y, después de ella, todas las siguientes en orden.';
+  if v > 135 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 135 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 135;» y, después de ella, todas las siguientes en orden.';
   end if;
-  if not exists (select 1 from public.fbe_migraciones where numero = 130) then  -- (2) la anterior
-    raise exception 'Falta la migración 130 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  if not exists (select 1 from public.fbe_migraciones where numero = 134) then  -- (2) la anterior
+    raise exception 'Falta la migración 134 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
   end if;
 end $$;
 
@@ -83,16 +83,17 @@ begin
   return v_id;
 end $$;
 
-create or replace function public.android_131() returns boolean language sql immutable as $$ select true $$;
+create or replace function public.android_135() returns boolean language sql immutable as $$ select true $$;
 
 -- ---------------------------------------------------------------------
--- 2. Permisos (como en la 130)
+-- 2. Permisos (como en la 134: los de siempre, con los de las 131 a 134)
 -- ---------------------------------------------------------------------
 revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
 revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated, service_role;
 revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
-  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text) from public, anon, authenticated;
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
 revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
 revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
 revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
@@ -122,9 +123,16 @@ revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste
 revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
 -- (105) la del disparador del perfil de nutrición: nadie la llama
 revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
 revoke all on all functions in schema fbe_privado from public, anon, authenticated;
 -- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
 grant execute on function fbe_privado.musica_url_valida(text) to service_role;
 
-insert into public.fbe_migraciones (numero) values (131)  -- (3) número de esta migración
+insert into public.fbe_migraciones (numero) values (135)  -- (3) número de esta migración
   on conflict (numero) do update set aplicada_en = excluded.aplicada_en;

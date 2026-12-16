@@ -63,6 +63,16 @@
 .anio-barras span.si i { background: linear-gradient(var(--oklab,) 180deg, var(--acento-400), var(--acento-500)); }
 .anio-barras b { font-size: var(--letra-11); font-weight: 700; text-align: center; color: rgba(255, 255, 255, .6); }
 .fila-anio { grid-template-columns: minmax(0, 1fr) auto; }
+/* (tanda de diciembre) Frente al ano anterior, tu tipo de atleta y los objetivos del siguiente */
+.anio-frente { list-style: none; margin: var(--esp-12) 0 0; padding: 0; display: grid; width: 100%; max-width: 26rem; }
+.anio-frente li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--esp-10); padding: var(--esp-8) 0; border-bottom: var(--filo-fino) solid rgba(255, 255, 255, .14); font-size: var(--letra-15); }
+.anio-frente li > span:last-child { display: inline-flex; align-items: center; gap: var(--esp-6); white-space: nowrap; }
+.anio-frente small { color: rgba(255, 255, 255, .62); font-size: var(--letra-13); }
+.anio-frente strong { font-size: var(--letra-17); }
+.anio-frente svg { width: var(--ico-14); height: var(--ico-14); opacity: .55; align-self: center; }
+.anio-frente li.anio-sube strong { color: var(--acento-300); }
+.anio-tipo-ico { width: var(--ico-32); height: var(--ico-32); color: var(--oro-400); margin-block: var(--esp-8); }
+.anio-objetivos { margin-top: var(--esp-16); pointer-events: auto; }
 
 /* 7 · El coach */
 .cumples-hoy { display: flex; gap: var(--esp-10); align-items: flex-start; }
@@ -613,3 +623,12 @@ html[data-sin-ranking] .ranking, html[data-sin-ranking] .ranking-lista, html[dat
 .fondo-op.activo .fondo-muestra { outline: 2px solid var(--morado); outline-offset: 2px; }
 .fondo-op:focus-visible .fondo-muestra { outline: 2px solid var(--morado); outline-offset: 2px; }
 @media (max-width: 420px) { .compartir-equipo { grid-template-columns: minmax(0, 1fr); } }
+
+/* (1.0.4, 15/12/2026) Apple Music en la sesion (ui/atleta/AppleMusica.jsx) */
+.am-caja { padding-top: var(--esp-12); border-top: var(--filo-fino) solid var(--linea); }
+.am-cab { display: flex; align-items: center; gap: var(--esp-8); }
+.am-listas { max-height: 280px; overflow-y: auto; display: grid; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; }
+.am-lista { display: flex; align-items: center; gap: var(--esp-8); width: 100%; min-height: 44px; padding: var(--esp-8) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: var(--tinta); text-align: left; font: inherit; }
+.am-lista span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-elegida { border-color: var(--acento-a55); background: var(--acento-a12); }
+.am-mando { display: inline-flex; align-items: center; gap: var(--esp-4); vertical-align: middle; }

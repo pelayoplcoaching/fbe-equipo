@@ -15,7 +15,10 @@ export const esPorSuCuenta = (atleta) => atleta?.modalidad === MODALIDAD_POR_SU_
 // del App Store es, de momento, solo para FBE Equipo (la asesoría 1 a 1, que Apple deja cobrar fuera: norma 3.1.3(d)). FBE
 // Esencial se paga en la web y se usa desde la app web: quien entra en la app de iPhone con una cuenta de FBE Esencial ve
 // un aviso, sin precios ni enlaces (App.jsx), y nada más de la app. En la web no cambia nada.
-export const soloEnLaWeb = (atleta, enLaApp) => !!enLaApp && esPorSuCuenta(atleta);
+// (15/12/2026) Pelayo cambió de idea: FBE Esencial va también en la app de iPhone, con la compra de Apple. En la app que la
+// trae (conCompras), quien va por su cuenta la usa entera, pague con Apple o en la web (norma 3.1.3(b): lo comprado fuera
+// vale si también se puede comprar dentro); en las de antes, sigue el aviso.
+export const soloEnLaWeb = (atleta, enLaApp, conCompras = false) => !!enLaApp && !conCompras && esPorSuCuenta(atleta);
 export const AVISO_SOLO_WEB = {
   titulo: 'FBE Esencial se usa desde la app web',
   texto: 'Tu cuenta es de FBE Esencial. De momento se usa desde la app web, la que ya tienes en tu móvil: ahí sigue todo lo tuyo, como siempre.',

@@ -35,7 +35,7 @@ check(c.vuelta === '45 segundos' && / descansas 45 segundos al acabar los dos\):
 check(descansoParejas([E('x', 'Prensa', ['multiarticular'], []), E('y', 'Curl', ['aislamiento'], [])], { x: 'A', y: 'A' }) === '1:30', 'con uno de varios músculos, 1:30');
 
 console.log('\n«Quiero sesiones más cortas» (puntos 12 y 13): la regla');
-check(D.CORTOS.paso === 15 && D.CORTOS.minimo === 60 && APAGADO.has('sesiones_cortas') && REVISAR.some((r) => r.clave === 'sesiones_cortas'), '15 s cada semana, hasta 1:00; sale apagado, con su ficha');
+check(D.CORTOS.paso === 15 && D.CORTOS.minimo === 60 && !APAGADO.has('sesiones_cortas') && REVISAR.some((r) => r.clave === 'sesiones_cortas'), '15 s cada semana, hasta 1:00; encendido (Pelayo, 16/12), con su ficha');
 const ej = (id, nombre, tipo) => ({ id, nombre, tipo });
 const s3 = (kg, reps) => [1, 2, 3].map((numero) => ({ numero, kg, reps }));
 let r = D.cortosSemana({ elegido: true, estados: {}, ejercicios: [

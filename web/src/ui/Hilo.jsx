@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useUnaVez, useApp, useCarga, Icono, Cargando, Hoja, cuando } from './comunes.jsx';
-import { rellenarHuecos } from '../logica/mensajes.js';
+import { rellenarHuecos, mensajeSinContestar } from '../logica/mensajes.js';
+import { perezoso } from './perezoso.jsx';
+import { pluginNativo } from './nativo.js';
+// (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: solo en la app de iPhone, en su propio trozo
+const TusFrasesIA = perezoso(() => import('./TusFrasesIA.jsx'), 'TusFrasesIA', { mientras: null });
 import { RESPUESTAS_EJEMPLO } from '../datos/respuestas.js';
 import { TextoConMomentos, BotonDibujo, reproductorDe, textoMomento } from './Video.jsx';
 import { describirDibujo, dibujoValido } from '../logica/dibujo.js';
@@ -128,8 +132,14 @@ export function useHilo({ atletaId, sesionId = null, checkinId = null, archivoId
       )}
     </>
   );
+  // (IA del iPhone, tercera tanda) lo último del atleta sin contestar: tu iPhone elige de tus respuestas guardadas
+  const sinContestar = yo === 'coach' && pluginNativo('FbeApp')?.iaResponder ? mensajeSinContestar(lista) : null;
   const frases = (
     <>
+      {sinContestar && !texto.trim() && (
+        <TusFrasesIA mensaje={sinContestar} datos={{ nombre: primerNombre, ejercicio: variables?.ejercicio || ejercicio?.nombre || undefined }} clase="hilo-tf"
+          alElegir={(t) => { setTexto(t); area.current?.focus(); }} />
+      )}
       {yo === 'coach' && archivoId && !enChat && <ChipsFrases ejercicio={ejercicio} alElegir={usarFrase} />}
       {/* (v0.195) en «Revisar», tus frases de siempre a un toque (con su nombre) */}
       {yo === 'coach' && frasesRapidas?.length > 0 && (

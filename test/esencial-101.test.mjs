@@ -158,7 +158,7 @@ check(tras.objetivo[0].texto === 'No faltar hasta junio', 'una nota no se cambia
 {
   await db.exec(superusuario);
   const cols = (await db.query(`select column_name c from information_schema.columns where table_schema = 'public' and table_name = 'esencial_notas'`)).rows.map((x) => x.c).sort().join();
-  check(cols === 'atleta_id,creada_en,datos,desde,hasta,id,pregunta_publica,publica,respondida_en,respuesta,texto,tipo' && !/salud|molestia|enferm|dolor/.test(cols), 'la tabla sigue sin columnas de salud');
+  check(cols === 'atleta_id,creada_en,datos,desde,en_votacion,hasta,id,pregunta_publica,publica,respondida_en,respuesta,respuesta_video,texto,tipo' && !/salud|molestia|enferm|dolor/.test(cols), 'la tabla sigue sin columnas de salud');
 }
 
 console.log('\nEl resumen de la semana, para el coach');

@@ -6,12 +6,13 @@ import SwiftUI
 struct PorRevisarWidget: Widget {
     let kind = "fbe.porrevisar"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorCoach()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorCoach(tipo: .revisar)) { e in
             PorRevisarVista(e: e).fondoFBE().siluetas(e)
         }
         .configurationDisplayName("Por revisar")
         .description("Para el coach: sesiones, check-in y vídeos que esperan tu revisión.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        // (remate de widgets) también en la pantalla bloqueada
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -31,18 +32,78 @@ struct PorRevisarVista: View {
 
     var body: some View {
         Group {
-            if !e.esCoach {
-                SinDatos(titulo: "Por revisar", icono: Iconos.revisar, texto: Textos.soloCoach)
-            } else if let r = e.datos?.coach?.revisar, e.deHoy {
-                if familia == .systemSmall { pequeno(r) } else { mediano(r) }
-            } else {
-                SinDatos(titulo: "Por revisar", icono: Iconos.revisar)
+            switch familia {
+            case .accessoryCircular: circular
+            case .accessoryRectangular: rectangular
+            case .accessoryInline: linea
+            default:
+                if !e.esCoach {
+                    SinDatos(titulo: "Por revisar", icono: Iconos.revisar, texto: Textos.soloCoach)
+                } else if let r = e.datos?.coach?.revisar, e.deHoy {
+                    if familia == .systemSmall { pequeno(r) } else { mediano(r) }
+                } else {
+                    SinDatos(titulo: "Por revisar", icono: Iconos.revisar)
+                }
             }
         }
         .widgetURL(Enlace.url("revisar"))
     }
 
-    /// Los tres tipos, cada uno con su icono y su color
+    /// Lo de hoy, solo si es coach y los datos son de hoy
+    private var hoy: DatosWidgets.Revisar? { e.esCoach && e.deHoy ? e.datos?.coach?.revisar : nil }
+
+    /// (remate) Pantalla bloqueada, redondo: lo que queda por revisar (a cero, el sello)
+    private var circular: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let r = hoy, r.total == 0 {
+                Image(systemName: "checkmark.seal.fill").font(.system(size: 22, weight: .semibold)).widgetAccentable()
+            } else {
+                VStack(spacing: -1) {
+                    Image(systemName: Iconos.revisar).font(.system(size: 10, weight: .semibold)).widgetAccentable()
+                    Text(hoy.map { "\($0.total)" } ?? "–").font(.cifra(22)).lineLimit(1).minimumScaleFactor(0.6)
+                        .contentTransition(.numericText(value: Double(hoy?.total ?? 0)))
+                }
+            }
+        }
+    }
+
+    /// (remate) Pantalla bloqueada, rectangular: cuánto queda y el reparto por tipo
+    private var rectangular: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: Iconos.revisar).font(.system(size: 11, weight: .semibold))
+                Text("Por revisar").font(.etiqueta(12))
+                Spacer(minLength: 2)
+                LogoFBE(tam: 12)
+            }
+            .widgetAccentable()
+            if let r = hoy {
+                if r.total == 0 {
+                    Label(Textos.todoHecho, systemImage: "checkmark.seal.fill").font(.system(size: 15, weight: .semibold))
+                } else {
+                    Text("\(r.total)").font(.cifra(24)).contentTransition(.numericText(value: Double(r.total)))
+                    Text(tipos(r).filter { $0.n > 0 }.map(\.corto).joined(separator: " · ")).font(.system(size: 12, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                }
+            } else {
+                Text(e.esCoach ? Textos.abreLaApp : Textos.soloCoach).font(.system(size: 13, weight: .medium)).lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// (remate) En línea, sobre la hora: «9 por revisar»
+    @ViewBuilder private var linea: some View {
+        if let r = hoy, r.total > 0 {
+            Label { Text("\(r.total) por revisar") } icon: { Image(systemName: Iconos.revisar) }
+        } else if hoy != nil {
+            Label { Text("Por revisar · \(Textos.todoHecho)") } icon: { Image(systemName: "checkmark.seal.fill") }
+        } else {
+            Label { Text("Por revisar") } icon: { Image(systemName: Iconos.revisar) }
+        }
+    }
+
+    /// Los tres tipos, cada uno con su icono y su color (y el filtro de la bandeja que abre al tocarlo)
     private struct Tipo: Identifiable {
         let id: String
         let nombre: String
@@ -50,14 +111,24 @@ struct PorRevisarVista: View {
         let icono: String
         let n: Int
         let color: Color
+        let filtro: String
     }
     private func tipos(_ r: DatosWidgets.Revisar) -> [Tipo] {
         let s = r.sesiones ?? 0, c = r.checkin ?? 0, v = r.videos ?? 0
         return [
-            Tipo(id: "s", nombre: "Sesiones", corto: s == 1 ? "1 sesión" : "\(s) sesiones", icono: "dumbbell.fill", n: s, color: Paleta.oro),
-            Tipo(id: "c", nombre: "Check-in", corto: "\(c) check-in", icono: "checklist", n: c, color: Paleta.celeste),
-            Tipo(id: "v", nombre: "Vídeos de técnica", corto: v == 1 ? "1 vídeo" : "\(v) vídeos", icono: "video.fill", n: v, color: Paleta.coral),
+            Tipo(id: "s", nombre: "Sesiones", corto: s == 1 ? "1 sesión" : "\(s) sesiones", icono: "dumbbell.fill", n: s, color: Paleta.oro, filtro: "sesiones"),
+            Tipo(id: "c", nombre: "Check-in", corto: "\(c) check-in", icono: "checklist", n: c, color: Paleta.celeste, filtro: "checkins"),
+            Tipo(id: "v", nombre: "Vídeos de técnica", corto: v == 1 ? "1 vídeo" : "\(v) vídeos", icono: "video.fill", n: v, color: Paleta.coral, filtro: "videos"),
         ]
+    }
+
+    /// (remate de widgets) Cada tipo con algo, a la bandeja con su filtro; los que están a cero no abren nada distinto
+    @ViewBuilder private func filaEnlace(_ t: Tipo) -> some View {
+        if t.n > 0 {
+            Link(destination: Enlace.url("ir/revisar/\(t.filtro)")) { fila(t).contentShape(Rectangle()) }
+        } else {
+            fila(t)
+        }
     }
 
     /// La cifra grande, en degradado y con un halo suave
@@ -170,9 +241,14 @@ struct PorRevisarVista: View {
                         reparto(r)
                         Spacer(minLength: 0)
                         if let h = r.semanalHechas, let t = r.semanalTotal, t > 0 {
-                            // (premium 283) la revisión semanal, en el tono suave
-                            Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).monospacedDigit().foregroundStyle(Paleta.terciaria(esquema)).lineLimit(2)
-                            Barra(valor: Double(h) / Double(t), alto: 3)
+                            // (remate) la revisión semanal abre su pestaña
+                            Link(destination: Enlace.url("ir/revision")) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    // (premium 283) la revisión semanal, en el tono suave
+                                    Text("Revisión semanal: \(h) de \(t)").font(.system(size: 11.5, weight: .medium)).monospacedDigit().foregroundStyle(Paleta.terciaria(esquema)).lineLimit(2)
+                                    Barra(valor: Double(h) / Double(t), alto: 3)
+                                }
+                            }
                         }
                     }
                     // La columna de la cifra, estrecha: así caben «Vídeos de técnica» y su cifra a la derecha
@@ -181,7 +257,7 @@ struct PorRevisarVista: View {
                     // (belleza 182) la raya que separa, apagándose arriba y abajo
                     Rectangle().fill(LinearGradient(colors: [.clear, Paleta.linea(esquema), Paleta.linea(esquema), .clear], startPoint: .top, endPoint: .bottom)).frame(width: 1)
                     VStack(spacing: 7) {
-                        ForEach(tipos(r)) { t in fila(t) }
+                        ForEach(tipos(r)) { t in filaEnlace(t) }
                         Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity)
@@ -196,16 +272,20 @@ struct PorRevisarVista: View {
 struct EscribirWidget: Widget {
     let kind = "fbe.escribir"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorCoach()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorCoach(tipo: .escribir)) { e in
             EscribirVista(e: e).fondoFBE().siluetas(e)
         }
         .configurationDisplayName("A quién escribir")
         .description("Para el coach: los atletas a los que conviene escribir hoy. Toca uno para abrir su chat.")
-        .supportedFamilies([.systemMedium])
+        // (remate de widgets) también pequeño: el primero de la lista
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
 struct EscribirVista: View {
+    @Environment(\.widgetFamily) private var familiaSistema
+    @Environment(\.familiaPrueba) private var familiaPrueba
+    private var familia: WidgetFamily { familiaPrueba ?? familiaSistema }
     @Environment(\.colorScheme) private var esquema
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
@@ -215,6 +295,8 @@ struct EscribirVista: View {
         Group {
             if !e.esCoach {
                 SinDatos(titulo: "A quién escribir", icono: Iconos.escribir, texto: Textos.soloCoach)
+            } else if let l = e.datos?.coach?.escribir, e.deHoy, familia == .systemSmall {
+                pequeno(l)
             } else if let l = e.datos?.coach?.escribir, e.deHoy {
                 let gente = Array(l.prefix(3))
                 VStack(alignment: .leading, spacing: gente.count < 3 ? 9 : 5) {
@@ -244,6 +326,35 @@ struct EscribirVista: View {
                 SinDatos(titulo: "A quién escribir", icono: Iconos.escribir)
             }
         }
+    }
+
+    /// (remate) Pequeño: el primero de la lista, grande (toca y se abre su chat); cuántos más hay, arriba
+    private func pequeno(_ l: [DatosWidgets.Persona]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Cabecera(texto: "A quién escribir", icono: Iconos.escribir, logo: false)
+            Spacer(minLength: 0)
+            if let p = l.first {
+                HStack(alignment: .center, spacing: 6) {
+                    avatar(p)
+                    Spacer(minLength: 0)
+                    if l.count > 1 { Ficha(texto: "\(l.count - 1)", icono: "plus", color: Paleta.lila) }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.nombre).font(.system(size: 16, weight: .bold)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1).minimumScaleFactor(0.8)
+                    HStack(alignment: .top, spacing: 4) {
+                        Image(systemName: iconoMotivo(p.motivo)).font(.system(size: 9, weight: .semibold)).symbolRenderingMode(.hierarchical).padding(.top, 2)
+                        Text(p.motivo).font(.system(size: 11.5, weight: .medium)).lineLimit(2)
+                    }
+                    .foregroundStyle(colorMotivo(p.motivo))
+                }
+                .privacySensitive()
+            } else {
+                HStack { Spacer(minLength: 0); SelloHecho(tam: 24); Spacer(minLength: 0) }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .widgetURL(l.first.map { Enlace.url("mensajes/\($0.id)") } ?? Enlace.url("atletas"))
     }
 
     /// Cada persona: su avatar (un color propio; aro de oro si es su cumpleaños), su nombre y, debajo, el motivo con su

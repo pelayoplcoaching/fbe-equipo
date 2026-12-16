@@ -86,6 +86,13 @@ jobs:
           if [ -z "$ANDROID_FIRMA_P12" ] || [ -z "$FBE_FIRMA_CLAVE" ]; then echo "Sin la firma de subida (ANDROID_FIRMA_P12 y ANDROID_FIRMA_CLAVE): no se hace la versión para Google Play"; exit 0; fi
           printf '%s' "$ANDROID_FIRMA_P12" | base64 -d > "$RUNNER_TEMP/subida.p12"
           export FBE_FIRMA_ARCHIVO="$RUNNER_TEMP/subida.p12"
+          # (16/12/2026) el nombre de la clave dentro del archivo: hecho con openssl es «subida»; hecho en Windows
+          # (Export-PfxCertificate) puede ser otro. Lo lee keytool, y se enseña la huella pública del certificado (la de
+          # «Clave de subida» en Play Console), nunca la clave
+          info=$(keytool -list -v -keystore "$FBE_FIRMA_ARCHIVO" -storetype pkcs12 -storepass "$FBE_FIRMA_CLAVE" 2>&1 || true)
+          alias=$(printf '%s\n' "$info" | sed -n 's/^Alias name: //p' | head -n 1)
+          if [ -n "$alias" ]; then export FBE_FIRMA_ALIAS="$alias"; echo "Clave de subida: «$alias»"; else echo "keytool no ha podido leer la clave de subida:"; printf '%s\n' "$info" | grep -viE 'password|contrase' | head -n 5; fi
+          printf '%s\n' "$info" | grep -E 'SHA256:|Valid from|Owner:' | head -n 3 || true
           if ! ./gradlew bundleRelease --no-daemon > "$RUNNER_TEMP/aab.log" 2>&1; then tail -n 40 "$RUNNER_TEMP/aab.log"; rm -f "$RUNNER_TEMP/subida.p12"; exit 1; fi
           rm -f "$RUNNER_TEMP/subida.p12"
           ls -la app/build/outputs/bundle/release/

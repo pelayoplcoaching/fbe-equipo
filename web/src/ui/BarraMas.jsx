@@ -31,7 +31,8 @@ export function BotonMas({ activa = false, abierta = false, n = 0, punto = false
 
 // pestanas: las que van en «Más»; detalles: { id: una línea que dice qué hay }; valores: { id: lo que va a la derecha }
 // (tacto 243) alBuscar: con él, arriba, «Buscar en la app» (el buscador único)
-export function HojaMas({ pestanas, actual, detalles = {}, valores = {}, alElegir, alCerrar, alBuscar = null }) {
+// (v0.326) alManual: con él, abajo, «Manual de la app»
+export function HojaMas({ pestanas, actual, detalles = {}, valores = {}, alElegir, alCerrar, alBuscar = null, alManual = null }) {
   return (
     <Hoja titulo="Más" alCerrar={alCerrar} clase="hoja-mas">
 
@@ -41,6 +42,7 @@ export function HojaMas({ pestanas, actual, detalles = {}, valores = {}, alElegi
           {pestanas.map(([id, texto, icono]) => (
             <FilaIos key={id} icono={icono} titulo={texto} detalle={detalles[id]} valor={valores[id] ?? null} alTocar={() => alElegir(id)} clase={`mas-fila mas-${id} ${id === actual ? 'mas-actual' : ''}`} />
           ))}
+          {alManual && <FilaIos icono="documento" titulo="Manual de la app" detalle="Cómo se usa cada parte de la app, paso a paso" alTocar={alManual} clase="mas-manual" />}
         </ul>
       </div>
     </Hoja>

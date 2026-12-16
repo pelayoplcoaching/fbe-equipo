@@ -82,9 +82,16 @@ import './protocolos.css';
 import './capitulos.css';
 // (belleza nativa, 12/12/2026) lo nuevo de la app de iPhone en la web: el pulso, Traer de Salud, la comida y la alarma
 import './nativa-belleza.css';
+// (manual de la app, 14/12/2026) el manual: el indice, los capitulos y sus fichas (clases man-*, en su trozo)
+import './manual.css';
 // (tu lado, 12/12/2026) la belleza de los paneles del entrenador: revisar y programar (todo con .app.coach: va con sus estilos)
 import './coach-revisar.css';
 import './coach-programar.css';
+// (sesión bella, 12/12/2026) la belleza de las sesiones de entrenamiento del atleta, en tres tandas (la tercera, el descanso) (todo con html.sbella: va con el trozo de la sesión)
+import './sesion-bella-a.css';
+import './sesion-bella-b.css';
+import './sesion-bella-c.css';
+import './hoy-bello.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

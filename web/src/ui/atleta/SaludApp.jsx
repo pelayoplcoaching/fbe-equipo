@@ -21,7 +21,7 @@ import { queLlega, baseSalud, lecturaSalud, datoSalud } from '../../logica/salud
 import { IcoSalud, MiniSalud, CifraSalud, scSalud } from '../salud-graficas.jsx';
 import {
   conectarSaludNativa, sincronizarSaludNativa, saludNativaConectada, ultimoEnvioNativo, olvidarSaludNativa,
-  guardarEntrenoEnSalud, entrenoEnSalud, marcarEntrenoEnSalud, saludEnPausa, pausarSalud, fuentesSalud,
+  guardarEntrenoEnSalud, esfuerzoEnSalud, entrenoEnSalud, marcarEntrenoEnSalud, saludEnPausa, pausarSalud, fuentesSalud,
   apuntarSolo, ponerApuntarSolo, abrirHealthConnect, textosSalud, cambiaMovil,
 } from '../salud-nativa.js';
 import { esAppAndroid, pluginNativo } from '../nativo.js';
@@ -229,8 +229,10 @@ export function ApuntarEnSaludApp({ sesion, resumen }) {
   async function apuntar({ callado = false } = {}) {
     setEstado('ocupado');
     try {
-      await guardarEntrenoEnSalud({ nombre: sesion.nombre, minutos, tipo });
+      const r = await guardarEntrenoEnSalud({ nombre: sesion.nombre, minutos, tipo });
       marcarEntrenoEnSalud(sesion.id);
+      // (nativas 3) y su esfuerzo, si lo ha dicho
+      if (sesion.rpe_sesion != null) esfuerzoEnSalud({ inicio: r?.inicio, fin: r?.fin, rpe: sesion.rpe_sesion }).catch(() => {});
       setEstado('hecho');
       if (!callado) aviso(`Apuntado en ${N}`);
     } catch (e) { setEstado(null); if (!callado) aviso(e.message || `No se ha podido apuntar en ${N}`, 'error'); }

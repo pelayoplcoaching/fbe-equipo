@@ -6,6 +6,9 @@ import { Icono, Hoja, useSinCoach } from '../comunes.jsx';
 import { barajar, notaEmparejar, ordenBueno, cuentas1rm, filaRirpe, RIR_RPE } from '../../logica/apuntes-practica.js';
 import { VideoYoutube } from '../YouTube.jsx';
 import { vibrar } from '../hapticos.js';
+// (1.0.5, punto 7) «Tu técnica, revisada por ti»: lo que mirar (de su ficha) y sus vídeos guardados en el móvil
+import { puntosDeFicha, conQueComparar } from '../../logica/tecnica-propia.js';
+import { hoyISO } from '../../logica/fechas.js';
 
 export const PRACTICA = ['emparejar', 'ordenar', 'vf'];
 export const MICRO = ['calc1rm', 'rirpe'];
@@ -186,26 +189,72 @@ function Rirpe({ a }) {
 }
 
 // --- Grábate y compáralo: tu vídeo (del móvil, no se sube) al lado del de la técnica, con la clave encima ---
-export function GrabarYComparar({ video = null, nombre = '', clave = '', alCerrar }) {
+// (1.0.5, punto 7) En FBE Esencial (sin coach que lo vea): debajo, lo que mirar en tu vídeo (los errores típicos de su
+// ficha, para marcarlos uno mismo); y puedes guardarlo en este móvil para compararlo con el de dentro de unas semanas
+// (ui/tecnica-local.js; qué se guarda y con cuál se compara, en logica/tecnica-propia.js)
+// (sus estilos van aquí, en línea: en apuntes.css se quedaban en lo que se descarga al abrir la app)
+const TPRO = {
+  video: 'width:100%;max-height:60vh;border-radius:var(--r-14);background:var(--ap-negro)',
+  puntos: 'display:grid;gap:var(--esp-6);margin:0;padding:var(--esp-10) var(--esp-12);border:1px solid var(--linea);border-radius:var(--r-s)',
+  leyenda: 'padding:0 var(--esp-4)',
+  punto: 'display:flex;gap:var(--esp-8);align-items:flex-start;cursor:pointer',
+  casilla: 'flex:none;margin-top:var(--esp-2);accent-color:var(--acento)',
+};
+const MESES_C = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const diaDe = (iso) => { const [a, m, d] = String(iso || '').slice(0, 10).split('-').map(Number); return d ? `${d} de ${MESES_C[m - 1]}${String(a) !== hoyISO().slice(0, 4) ? ` de ${a}` : ''}` : ''; };
+export function GrabarYComparar({ video = null, nombre = '', clave = '', ejercicioId = null, ficha = null, alCerrar }) {
   const sinCoach = useSinCoach();
   const [mio, setMio] = useState(null);
+  const [archivo, setArchivo] = useState(null);
   const [lento, setLento] = useState(false);
   const yo = useRef(null);
+  const propia = sinCoach && !!ejercicioId;
+  const puntos = useMemo(() => (propia ? puntosDeFicha(ficha) : []), [propia, ficha]);
+  const [mirados, setMirados] = useState([]);
+  const [guardados, setGuardados] = useState([]);
+  const [guardadoId, setGuardadoId] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const [antes, setAntes] = useState(null);   // { id, fecha, url } del que se compara
+  const [sinSitio, setSinSitio] = useState(false);
+  const local = () => import('../tecnica-local.js');
+  const recargar = () => (propia ? local().then((m) => m.videosDe(ejercicioId)).then(setGuardados).catch(() => setGuardados([])) : Promise.resolve());
+  useEffect(() => { recargar(); }, [ejercicioId, propia]);
   useEffect(() => () => { if (mio) URL.revokeObjectURL(mio); }, [mio]);
+  useEffect(() => () => { if (antes?.url) URL.revokeObjectURL(antes.url); }, [antes]);
   useEffect(() => { if (yo.current) yo.current.playbackRate = lento ? 0.5 : 1; }, [lento, mio]);
-  const elegir = (ev) => { const f = ev.currentTarget.files?.[0]; if (!f) return; if (mio) URL.revokeObjectURL(mio); setMio(URL.createObjectURL(f)); };
+  const elegir = (ev) => { const f = ev.currentTarget.files?.[0]; if (!f) return; if (mio) URL.revokeObjectURL(mio); setMio(URL.createObjectURL(f)); setArchivo(f); setGuardadoId(null); setSinSitio(false); };
+  const hoy = hoyISO();
+  const candidato = propia ? conQueComparar(guardados, hoy, { sin: guardadoId }) : null;
+  async function guardar() {
+    if (!archivo || guardando) return;
+    setGuardando(true);
+    try { const m = await local(); setGuardadoId(await m.guardarVideo({ ej: ejercicioId, blob: archivo, fecha: hoy })); vibrar('hecho'); await recargar(); } catch { setSinSitio(true); } finally { setGuardando(false); }
+  }
+  async function verAntes() {
+    if (antes) { setAntes(null); return; }
+    try { const blob = await (await local()).videoGuardado(candidato.id); if (blob) setAntes({ id: candidato.id, fecha: candidato.fecha, url: URL.createObjectURL(blob) }); } catch { /* sin él */ }
+  }
+  async function borrarAntes() {
+    try { await (await local()).borrarVideo(antes.id); } catch { /* */ }
+    setAntes(null); recargar();
+  }
   return (
     <Hoja titulo="Grábate y compáralo" alCerrar={alCerrar} ancho>
         <div class="comparar">
           {clave && <p class="comparar-clave"><Icono n="diana" />{clave}</p>}
-          <div class={`comparar-videos${mio ? ' con-mio' : ''}`}>
+          <div class={`comparar-videos${mio || antes ? ' con-mio' : ''}`}>
             <figure class="comparar-tuyo">
               {mio
                 ? <video ref={yo} src={mio} controls playsInline loop muted aria-label="Tu vídeo" />
                 : <label class="comparar-grabar btn btn-primario"><Icono n="camara" />Grabar mi serie<input type="file" accept="video/*" capture="environment" onChange={elegir} /></label>}
               <figcaption>Tú{mio && <button type="button" class="btn-texto" aria-pressed={lento ? 'true' : 'false'} onClick={() => setLento(!lento)}>{lento ? 'A cámara lenta' : 'Velocidad normal'}</button>}</figcaption>
             </figure>
-            {video && (
+            {antes ? (
+              <figure class="comparar-tecnica">
+                <video class="tpro-video" style={TPRO.video} src={antes.url} controls playsInline loop muted aria-label={`Tu vídeo del ${diaDe(antes.fecha)}`} />
+                <figcaption>El {diaDe(antes.fecha)}<button type="button" class="btn-texto" onClick={borrarAntes}>Borrar este vídeo</button></figcaption>
+              </figure>
+            ) : video && (
               <figure class="comparar-tecnica">
                 <VideoYoutube url={video} titulo={`Técnica: ${nombre}`} compacto />
                 <figcaption>Así se hace</figcaption>
@@ -213,7 +262,28 @@ export function GrabarYComparar({ video = null, nombre = '', clave = '', alCerra
             )}
           </div>
           {mio && <label class="btn-texto comparar-otro"><Icono n="camara" />Grabar otra<input type="file" accept="video/*" capture="environment" onChange={elegir} /></label>}
-          <p class="mini secundario">Tu vídeo se queda en este móvil: no se guarda ni se envía.{sinCoach ? '' : ' Si quieres que lo vea tu coach, mándaselo desde la serie.'}</p>
+          {propia && (mio || candidato) && (
+            <div class="fila-envolver">
+              {mio && <button type="button" class="btn btn-peq" disabled={guardando || !!guardadoId} aria-pressed={guardadoId ? 'true' : 'false'} onClick={guardar}><Icono n="guardar" />{guardadoId ? 'Guardado en este móvil' : 'Guardar en este móvil'}</button>}
+              {candidato && <button type="button" class="btn btn-peq" aria-pressed={antes ? 'true' : 'false'} onClick={verAntes}><Icono n="historial" />{antes ? 'Ver cómo se hace' : `Comparar con el del ${diaDe(candidato.fecha)}`}</button>}
+            </div>
+          )}
+          {sinSitio && <p class="mini secundario" role="status">No se ha podido guardar: puede que el móvil no tenga sitio.</p>}
+          {puntos.length > 0 && (
+            <fieldset class="tpro-puntos" style={TPRO.puntos}>
+              <legend class="tpro-puntos-t" style={TPRO.leyenda}><strong class="peq">Lo que mirar en tu vídeo</strong></legend>
+              <span class="mini secundario">Son los errores típicos de este ejercicio: márcalos cuando veas que no te pasan.</span>
+              {puntos.map((t, i) => (
+                <label key={t} class="tpro-punto" style={TPRO.punto}>
+                  <input class="tpro-punto-c" style={TPRO.casilla} type="checkbox" checked={mirados.includes(i)} onChange={() => setMirados(mirados.includes(i) ? mirados.filter((x) => x !== i) : [...mirados, i])} />
+                  <span class="peq">{t}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <p class="mini secundario">{propia
+            ? 'Tu vídeo se queda en este móvil: no se envía a nadie. Si lo guardas, podrás compararlo con el de dentro de unas semanas; si no, se borra al cerrar.'
+            : `Tu vídeo se queda en este móvil: no se guarda ni se envía.${sinCoach ? '' : ' Si quieres que lo vea tu coach, mándaselo desde la serie.'}`}</p>
         </div>
     </Hoja>
   );

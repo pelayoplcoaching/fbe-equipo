@@ -11,11 +11,19 @@ import { hoyISO } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { semanaDelPlan } from '../../logica/esencial-lecciones.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
-import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMESTRE_SIGUE, retoSemana, seVa, comoVamosToca, diarioDe, notaDelLunes, VOZ_PELAYO, DIA_A_DIA, diaADia, diaDelPlan } from '../../logica/esencial-cerca.js';
+import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMESTRE_SIGUE, retoSemana, seVa, comoVamosToca, diarioDe, notaDelLunes, VOZ_PELAYO, DIA_A_DIA, diaADia, diaDelPlan, antesDePagar, TITULO_ANTES, lineaRenueva } from '../../logica/esencial-cerca.js';
+// (1.0.5, punto 10) antes de pagar: su suscripción de Apple (cuándo se renueva) y el precio de su plan en la tienda
+import { suscripcionVigente, resumenSuscripcion, precioRenovacion, diaMes, CLAVE_CAMBIO } from '../../logica/suscripcion-apple.js';
+import { planes } from '../esencial-compra.js';
+// (1.0.5, punto 6) su último aviso de la comunidad, también en Hoy (con la cara de los avisos de siempre; el texto, sin sus
+// enlaces: importar ui/Enlaces.jsx engordaba lo que se descarga al abrir, y el aviso entero está en Equipo)
+import { LOBO } from '../marca-lobo.js';
 import * as datos from '../../datos/api-esencial.js';
+import * as juntos from '../../datos/api-juntos.js';
+import { contestadasNuevas, lineaGrupo, lineaSemanaGrupo } from '../../logica/juntos.js';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
-import { Arte } from './EsencialArte.jsx';
+import { Arte, hayArte } from './EsencialArte.jsx';
 // (v0.250, 117) «Tu trimestre», con la comida: el ritmo real del peso frente al previsto (quien lleva nutrición)
 import { ritmoDelTrimestre } from '../../logica/esencial-comida.js';
 import { planVigente } from '../../logica/nutricion.js';
@@ -43,7 +51,55 @@ const useHechas = (p) => {
 };
 
 // ---------- Arriba, en Hoy: el saludo y lo que toca atender hoy ----------
-export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion }) {
+// ---------- (1.0.5, punto 6) Tu último aviso de la comunidad, también en Hoy ----------
+// Para quien no entra en Equipo: el último aviso de Pelayo de los últimos siete días, si no ha abierto Equipo desde que
+// salió (lo que ya recuerda este móvil para «Nuevo», ui/comunidad-local.js) ni lo ha cerrado aquí. No cuenta como visto en
+// la comunidad (eso apunta además su visita a Equipo).
+function AvisoComunidad({ irA = null }) {
+  const { api, backend, atleta } = useApp();
+  const k = `fbe-aviso-com-fuera:${atleta.id}`;
+  const [fuera, setFuera] = useState(() => leer(k));
+  const a = useCarga(() => datos.ultimoAvisoComunidad(backend).catch(() => null), [atleta.id], { recuerdo: `aviso-com:${atleta.id}` });
+  const x = a.datos;
+  // (la clave de ui/comunidad-local.js, leída aquí sin importarlo: importarlo engordaba lo que se descarga al abrir)
+  const visto = leer(`fbe-equipo-visto:${api?.uid?.() || ''}`);
+  if (!x || fuera === x.id || (visto && String(x.creado_en) <= visto)) return null;
+  return (
+    <section class="aviso-coach cer-aviso-com" aria-label="Aviso de Pelayo en Equipo">
+      <img class="aviso-lobo" src={LOBO} alt="" width="36" height="36" aria-hidden="true" />
+      <div class="pila-xs">
+        <span class="mini aviso-de">De Pelayo, en Equipo</span>
+        <TresLineas como="div" clase="aviso-coach-texto"><span>{x.texto}</span></TresLineas>
+        {irA && <button type="button" class="btn-texto mini" style="justify-self:start" onClick={() => irA('equipo')}>Ver en Equipo</button>}
+      </div>
+      <button class="btn btn-icono plano amb-aviso-x" onClick={() => { guardar(k, x.id); setFuera(x.id); }} aria-label="Ocultar el aviso"><Icono n="cerrar" /></button>
+    </section>
+  );
+}
+
+// (1.0.5, punto 5) Pelayo ha contestado preguntas del mes (o del directo): una vez, hasta que las lee o lo cierra
+function RespuestasNuevas({ abrir }) {
+  const { backend, atleta } = useApp();
+  const k = `fbe-mes-visto:${atleta.id}`;
+  const [visto, setVisto] = useState(() => leer(k));
+  const pub = useCarga(() => datos.respuestasPublicas(backend).catch(() => []), [atleta.id], { recuerdo: `esencial-publicas:${atleta.id}` });
+  const nuevas = contestadasNuevas(pub.datos || [], visto, hoyISO());
+  if (!nuevas.length) return null;
+  const ver = () => { const t = nuevas[0].respondida_en; guardar(k, t); setVisto(t); };
+  return (
+    <section class="aviso-coach cer-aviso-com" aria-label="Respuestas de Pelayo">
+      <img class="aviso-lobo" src={LOBO} alt="" width="36" height="36" aria-hidden="true" />
+      <div class="pila-xs">
+        <span class="mini aviso-de">{nuevas.length === 1 ? 'Pelayo ha contestado una pregunta del mes' : `Pelayo ha contestado ${nuevas.length} preguntas del mes`}</span>
+        <TresLineas como="div" clase="aviso-coach-texto"><span>{nuevas[0].pregunta}</span></TresLineas>
+        <button type="button" class="btn-texto mini" style="justify-self:start" onClick={() => { ver(); abrir(`directo-${nuevas[0].id}`); }}>{nuevas.length === 1 ? 'Leerla' : 'Leerlas'}</button>
+      </div>
+      <button class="btn btn-icono plano amb-aviso-x" onClick={ver} aria-label="Ocultar el aviso"><Icono n="cerrar" /></button>
+    </section>
+  );
+}
+
+export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion, irA = null }) {
   const { atleta } = useApp();
   const previa = usePrevia();
   const hoy = hoyISO();
@@ -73,6 +129,8 @@ export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion }) {
   const verAg = ag && !agFuera && (como || leer(kAg) !== '1');
   return (
     <>
+      <AvisoComunidad irA={irA} />
+      <RespuestasNuevas abrir={setCentro} />
       {saludo && (
         <div class="cer-saludo" data-tipo={saludo.tipo} role="note" aria-label="Hoy">
           <strong class="cer-saludo-t">{saludo.texto}</strong>
@@ -173,7 +231,7 @@ function ComoVamos({ momento, n, alEnviar }) {
 }
 
 // ---------- (29) «Tu trimestre» ----------
-function HojaTrimestre({ p, cuestionario, alCerrar, recargar }) {
+function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trimestre', arte = 'esencial-trimestre' }) {
   const { api, backend, atleta } = useApp();
   const d = useCarga(() => datos.trimestre(api, backend, atleta.id), [atleta.id]);
   const [rutinas, setRutinas] = useState(false);
@@ -185,9 +243,10 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar }) {
   const ritmo = t && conComida && !tca.cargando && tca.datos !== true ? ritmoDelTrimestre(d.datos.cuerpo?.peso || null, planVigente(planes.datos || [], hoyISO())) : null;
   if (t && ritmo) t.cuerpo = [...t.cuerpo, ritmo];
   return (
-    <Hoja titulo="Tu trimestre" alCerrar={alCerrar}>
+    <Hoja titulo={titulo} alCerrar={alCerrar}>
       <div class="pila cer-trimestre" aria-busy={d.cargando ? 'true' : 'false'}>
-        <Arte id="esencial-trimestre" />
+        {/* (1.0.5, punto 10) «Tu primer mes» y «Tu año» llevan la suya; sin ella, la del trimestre */}
+        <Arte id={hayArte(arte) ? arte : 'esencial-trimestre'} />
         {d.cargando && !t && <p class="peq secundario" role="status">Sumando tus semanas…</p>}
         {!d.cargando && !t && <p class="peq secundario">Aún no hay bastante que comparar: vuelve cuando lleves un par de semanas con tu rutina.</p>}
         {t && (
@@ -263,9 +322,34 @@ export function HojaDiario({ p, alCerrar }) {
   );
 }
 
+// ---------- (1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año con FBE Esencial» ----------
+// que: lo de antesDePagar; r: su suscripción de Apple | null
+function AntesDePagar({ que, r, alVer, alCerrar }) {
+  const { api, backend, atleta } = useApp();
+  const d = useCarga(() => datos.trimestre(api, backend, atleta.id).catch(() => null), [atleta.id]);
+  const precio = useCarga(() => (que.hasta && r ? planes().then((l) => precioRenovacion(l, r, leer(CLAVE_CAMBIO(atleta.id)))).catch(() => null) : Promise.resolve(null)), [que.clave]);
+  const t = d.datos ? trimestreDe(d.datos) : null;
+  const euros = precio.datos ? (() => { try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: precio.datos.moneda }).format(precio.datos.importe); } catch { return null; } })() : null;
+  const renueva = que.hasta && !precio.cargando ? lineaRenueva(diaMes(que.hasta, hoyISO()), euros) : null;
+  return (
+    <section class="nota-coach cer-tri cer-antes" aria-label={TITULO_ANTES[que.tipo]} data-aviso="info" data-antes={que.tipo}>
+      <Icono n="progreso" />
+      <div class="pila-s" aria-busy={d.cargando ? 'true' : 'false'}>
+        <strong>{TITULO_ANTES[que.tipo]}</strong>
+        <span class="peq">{t ? t.resumen : 'Lo que movías al empezar y lo que mueves ahora, ejercicio a ejercicio.'}</span>
+        {renueva && <span class="peq secundario cer-antes-renueva">{renueva}</span>}
+        <span class="fila-envolver">
+          <button type="button" class="btn btn-primario btn-peq" onClick={alVer}>Ver lo que llevas</button>
+          <button type="button" class="btn btn-peq plano" onClick={alCerrar}>Ahora no</button>
+        </span>
+      </div>
+    </section>
+  );
+}
+
 // ---------- Abajo, en Hoy: el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y el diario ----------
 export function CercaAbajo({ p, cuestionario = null, recargar }) {
-  const { backend, atleta } = useApp();
+  const { api, backend, atleta } = useApp();
   const hoy = hoyISO();
   const w = p?.actual || null;
   const ss = w ? (p.sesiones?.[w.id] || []) : [];
@@ -274,6 +358,14 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
   const n = semanaDelPlan(p?.bloques, w?.fecha_inicio) || w?.numero || null;
   const notas = useCarga(() => (n >= 4 ? datos.notas(backend, atleta.id, 'como_vamos').catch(() => null) : Promise.resolve(null)), [atleta.id, n >= 4]);
   const [hoja, setHoja] = useState(null);   // 'trimestre' | 'diario' | 'viaje' | 'marcas'
+  const [tituloHoja, setTituloHoja] = useState(null);
+  // (1.0.5, punto 10) antes de pagar: con Apple, por su día de renovación; si no (la web), en su semana 4
+  const kAntes = `fbe-esencial-antes:${atleta.id}`;
+  const [antesVisto, setAntesVisto] = useState(() => leer(kAntes));
+  const susc = useCarga(() => (atleta.esencial_apple && api?.misSuscripcionesApple
+    ? Promise.resolve(api.misSuscripcionesApple()).then((f) => resumenSuscripcion(suscripcionVigente(f || []), hoy)).catch(() => null) : Promise.resolve(null)), [atleta.id]);
+  // (1.0.5, punto 12) su grupo de salida: cuántos han entrenado esta semana (solo cifras)
+  const grupo = useCarga(() => (empezada ? juntos.miGrupo(backend).catch(() => null) : Promise.resolve(null)), [atleta.id, empezada, ss.filter((s) => s.completada).length], { recuerdo: `grupo-esencial:${atleta.id}` });
   const va = seVa(hoy);
   const kVa = `fbe-esencial-va:${atleta.id}:${va?.id}`;
   const [vaFuera, setVaFuera] = useState(false);
@@ -282,6 +374,8 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
   const toca = Array.isArray(notas.datos) ? comoVamosToca({ n, notas: notas.datos }) : null;
   const verVa = va && !vaFuera && leer(kVa) !== '1';
   const trimestre = n >= 12 && n <= 14;
+  const antes = !susc.cargando ? antesDePagar({ n, r: susc.datos || null, visto: antesVisto }) : null;
+  const cerrarAntes = () => { guardar(kAntes, antes.clave); setAntesVisto(antes.clave); };
   return (
     <>
       {/* (análisis 8/12, 9) el reto solo sale cuando dice algo nuevo: conseguido, o cómo va el resto de FBE Esencial; si no,
@@ -294,6 +388,15 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
             {reto.gente && <span class="peq secundario">{reto.gente}</span>}
           </span>
           <span class="cer-reto-n num" aria-hidden="true">{reto.hechas}/{reto.total}</span>
+        </section>
+      )}
+      {lineaGrupo(grupo.datos) && (
+        <section class="cer-reto" aria-label="Tu grupo" data-aviso="info">
+          <span class="cer-reto-i"><Icono n="equipo" width="18" height="18" /></span>
+          <span class="pila-xs">
+            <strong class="peq">{lineaGrupo(grupo.datos)}</strong>
+            <span class="peq secundario">{lineaSemanaGrupo(grupo.datos)}.</span>
+          </span>
         </section>
       )}
       {verVa && (
@@ -310,6 +413,8 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
       )}
       {toca && <ComoVamos momento={toca} n={n} alEnviar={() => notas.recargar(true)} />}
       <TarjetaPruebas p={p} n={n} />
+      {antes && <AntesDePagar que={antes} r={susc.datos || null} alCerrar={cerrarAntes}
+        alVer={() => { setTituloHoja({ titulo: TITULO_ANTES[antes.tipo], arte: antes.tipo === 'anio' ? 'esencial-anio' : 'esencial-primer-mes' }); setHoja('trimestre'); cerrarAntes(); }} />}
       {trimestre && (
         <section class="nota-coach cer-tri" aria-label="Tu trimestre" data-aviso="info">
           <Icono n="progreso" />
@@ -325,7 +430,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
         {!trimestre && n >= 3 && <button type="button" class="btn-texto mini" onClick={() => setHoja('trimestre')}><Icono n="progreso" /> Lo que llevas</button>}
         {n >= 6 && <button type="button" class="btn-texto mini" onClick={() => setHoja('marcas')}><Icono n="trofeo" /> Tus marcas, antes y ahora</button>}
       </div>
-      {hoja === 'trimestre' && <HojaTrimestre p={p} cuestionario={cuestionario} recargar={recargar} alCerrar={() => setHoja(null)} />}
+      {hoja === 'trimestre' && <HojaTrimestre p={p} cuestionario={cuestionario} recargar={recargar} titulo={tituloHoja?.titulo} arte={tituloHoja?.arte} alCerrar={() => { setHoja(null); setTituloHoja(null); }} />}
       {hoja === 'diario' && <HojaDiario p={p} alCerrar={() => setHoja(null)} />}
       {hoja === 'viaje' && <AbrirViaje alCerrar={() => setHoja(null)} alGuardar={() => { guardar(kVa, '1'); setVaFuera(true); }} />}
       {hoja === 'marcas' && <HojaMarcasAhora alCerrar={() => setHoja(null)} />}

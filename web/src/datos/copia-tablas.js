@@ -51,11 +51,14 @@ const TABLAS_123 = ['esencial_arbol'];
 // (126) el plan del año de cada atleta: sus fases y su fecha clave
 const TABLAS_126 = ['plan_fases', 'plan_fecha_clave'];
 
+// (134) los votos de la pregunta del mes y las rachas compartidas (con quién y los toques de cada semana)
+const TABLAS_134 = ['esencial_votos', 'rachas', 'rachas_miembros', 'rachas_toques'];
+
 // Las que puede no tener aún una base (cobros, 020; comidas, 022; comunidad, 027; tareas, 030; el chat, 032; los
 // vídeos, 035; la revisión semanal, 040…): sin ellas, la copia sale igual
 export const TABLAS_OPCIONALES = ['cobros_atletas', 'pagos', 'recetas', 'recetas_atleta', 'comidas_atleta', 'menu_comidas', 'menu_dias', 'recetas_favoritas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', ...TABLAS_COMUNIDAD, 'tareas', 'tareas_plantillas',
   'comentario_reacciones', 'comentario_destacados', 'conversacion_estado', 'video_revisiones', 'tecnica_plantillas',
-  'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'revisiones_semanales', ...TABLAS_CARRERA, ...TABLAS_YOUTUBE, ...TABLAS_DESCANSOS, ...TABLAS_SONIDO, ...TABLAS_209, ...TABLAS_ESENCIAL, ...TABLAS_119, ...TABLAS_122, ...TABLAS_123, ...TABLAS_126];
+  'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'revisiones_semanales', ...TABLAS_CARRERA, ...TABLAS_YOUTUBE, ...TABLAS_DESCANSOS, ...TABLAS_SONIDO, ...TABLAS_209, ...TABLAS_ESENCIAL, ...TABLAS_119, ...TABLAS_122, ...TABLAS_123, ...TABLAS_126, ...TABLAS_134];
 
 // Tablas de una copia completa (todo lo que el coach puede leer, menos lo de FUERA_DE_COPIA)
 export const TABLAS_COPIA = ['perfiles', 'atletas', 'invitaciones', 'consentimientos', 'ejercicios', 'bloques', 'semanas', 'sesiones',
@@ -73,6 +76,8 @@ export const FUERA_DE_COPIA = Object.freeze({
   errores_app: 'los errores de la app: un registro técnico que se vacía solo',
   rendimiento_app: 'los tiempos de la app: un registro técnico que se vacía solo',
   presencia: 'quién está conectado ahora mismo',
+  apple_suscripciones: '(133) las suscripciones de FBE Esencial compradas con Apple: las tiene Apple y la app las vuelve a pedir al abrirse',
+  apple_tokens: '(134) el permiso de Entrar con Apple de cada cuenta: solo lo lee el servidor, para retirarlo al borrar la cuenta; Apple lo vuelve a dar al entrar',
   chat_cupos: 'el contador del límite de mensajes por minuto',
   comunidad_cupos: 'el contador del límite de publicaciones por minuto',
   travesia_envios: 'el registro de envíos de La travesía, solo para que no se repitan',

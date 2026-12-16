@@ -66,7 +66,8 @@ export function fechaDe(v) {
   return !Number.isNaN(f.getTime()) && f.toISOString().slice(0, 10) === iso ? iso : null;
 }
 
-const RANGOS = { pasos: [0, 100000], sueno_min: [1, 1080], fc_reposo: [25, 150], hrv: [1, 300], peso_kg: [25, 350] };
+// (nativas 10 y 12) el VO2max del Apple Watch (mL/kg·min) y el día del ciclo (solo si la persona lo activa en la app)
+const RANGOS = { pasos: [0, 100000], sueno_min: [1, 1080], fc_reposo: [25, 150], hrv: [1, 300], peso_kg: [25, 350], vo2max: [10, 90], ciclo_dia: [1, 60] };
 const enRango = (k, n) => (n != null && n >= RANGOS[k][0] && n <= RANGOS[k][1] ? n : null);
 const red = (n, dec) => (n == null ? null : Math.round(n * 10 ** dec) / 10 ** dec);
 
@@ -156,11 +157,18 @@ export function limpiarSalud(cuerpo, hoy = hoyISO()) {
       : minutosSueno(x.sueno_min ?? x.sueno ?? x.sleep_min ?? x.sleep));
     const fc = enRango('fc_reposo', red(numero(x.fc_reposo ?? x.resting_hr ?? x.fc), 0));
     const hrv = enRango('hrv', red(numero(x.hrv), 1));
+    const vo2 = enRango('vo2max', red(numero(x.vo2max), 1));
+    const ciclo = enRango('ciclo_dia', red(numero(x.ciclo_dia, { entero: true }), 0));
+    // (1.0.4, migración 132) la perimenopausia o la menopausia de Salud (solo si la persona lo activa en la app)
+    const meno = ['peri', 'meno', 'no'].includes(x.menopausia) ? x.menopausia : null;
     poner(fecha, 'pasos', pasos);
     poner(sumarDias(fecha, -1), 'pasos', ayer);
     poner(fecha, 'sueno_min', sueno);
     poner(fecha, 'fc_reposo', fc);
     poner(fecha, 'hrv', hrv);
+    poner(fecha, 'vo2max', vo2);
+    poner(fecha, 'ciclo_dia', ciclo);
+    poner(fecha, 'menopausia', meno);
   }
   return [...porFecha.values()].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 31);
 }

@@ -1,16 +1,29 @@
 // (12/12/2026) «Traer de Salud» al terminar una sesión de cardio (solo en la app de iPhone): los entrenos de ese día que
 // guardó en Salud otra app (el Apple Watch, Garmin, Strava…) y, al elegir uno, su modalidad, sus minutos y sus kilómetros
-// pasan a lo de la sesión. Nada de pulso ni calorías. Pide a Salud permiso para leer los entrenos la primera vez.
+// pasan a lo de la sesión. Pide a Salud permiso para leer los entrenos la primera vez. (1.0.4) Con su consentimiento de
+// datos de salud, también su pulso: el tiempo en cada zona, la media y el máximo (logica/zonas-cardio.js). Sin calorías.
 // La lógica, en logica/cardio-salud.js. Encendido desde la política 2026-12.55 (CARDIO_DE_SALUD).
 // (Belleza 58-70, 12/12/2026: solo diseño, sin textos nuevos; estilos en nativa-belleza.css, clases bns-)
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
-import { Icono } from '../comunes.jsx';
+import { Icono, useApp } from '../comunes.jsx';
 import { pluginNativo, esAppAndroid } from '../nativo.js';
 import { entrenosParaCardio } from '../../logica/cardio-salud.js';
 import { NOMBRE_MODALIDAD } from '../../logica/cardio.js';
 import { num } from '../../logica/calculos.js';
+import { zonasDeSalud } from '../../logica/zonas-cardio.js';
+import { zonasDe, conCarrera } from '../../logica/carrera.js';
+
+// (1.0.4) Los límites de SUS zonas de pulso (su ficha de carrera), si las tiene y valen (con un fármaco que cambia el pulso y
+// sin test con él, no: zonasDe las da sin pulso)
+async function limitesPropios(api, atleta) {
+  if (!api?.carrera || !conCarrera(atleta)) return null;
+  try {
+    const z = zonasDe((await api.carrera(atleta.id))?.perfil);
+    return z && !z[0].sinFC && z.slice(1).every((x) => Number.isFinite(x.min)) ? z.slice(1).map((x) => x.min) : null;
+  } catch { return null; }
+}
 
 // (60) el dibujo de cada modalidad, a trazo como los iconos de la app
 const TRAZO = {
@@ -33,7 +46,10 @@ const DeSalud = ({ clase = 'bns-traer-svg' }) => (
   </svg>
 );
 
-export function TraerDeSalud({ fecha, alElegir }) {
+// (1.0.4) conPulso (solo con su consentimiento de datos de salud): al elegir un entreno, su pulso (FbeSalud.pulsoEntreno) y
+// con él el tiempo en cada zona, la media y el máximo, que llegan aparte por alPulso
+export function TraerDeSalud({ fecha, alElegir, conPulso = false, alPulso = null }) {
+  const { api, atleta } = useApp();
   const [lista, setLista] = useState(null);
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -49,7 +65,16 @@ export function TraerDeSalud({ fecha, alElegir }) {
   // (Android, rama app-android) en Android, de Health Connect (sin los kilómetros: el plugin solo los da con permiso de
   // calorías, que la app no pide)
   const android = esAppAndroid(), N = android ? 'Health Connect' : 'Salud';
+  const S = pluginNativo('FbeSalud');
   if (!H?.queryWorkouts) return null;
+  const pulso = async (e) => {
+    if (!conPulso || !alPulso || !S?.pulsoEntreno) return;
+    try {
+      const [p, limites] = await Promise.all([S.pulsoEntreno({ id: e.id }), limitesPropios(api, atleta)]);
+      const x = zonasDeSalud(p, limites);
+      if (Object.keys(x).length) alPulso(x);
+    } catch { /* sin pulso: se queda como estaba */ }
+  };
 
   const traer = async () => {
     // (521) al tocar «Traer de Salud», un toque: ha empezado a mirar
@@ -92,7 +117,7 @@ export function TraerDeSalud({ fecha, alElegir }) {
               <li key={e.id} class="bns-li" style={{ '--bns-i': i }}>
                 {/* (60) cada entreno en su tarjeta con el dibujo de su modalidad en un círculo de su color; (61) los minutos,
                     en cifra grande; (62) los km en una ficha; (63) la app y la hora con su reloj; (64) una flecha para elegir */}
-                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { /* (525) elegido: el toque y el tic de «hecho» */ vibrar('hecho'); alElegir(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200);
+                <button type="button" class={`bns-fila bns-m-${e.modalidad}`} onClick={() => { /* (525) elegido: el toque y el tic de «hecho» */ vibrar('hecho'); alElegir(e); pulso(e); setLista(null); setElegido(true); setTimeout(() => setElegido(false), 2200);
                   /* (582) y el foco vuelve al botón: VoiceOver y el teclado no se quedan en el aire al irse la lista */
                   setTimeout(() => { try { caja.current?.querySelector?.('.bns-traer')?.focus?.({ preventScroll: true }); } catch { /* */ } }, 60); }}>
                   <span class="bns-icono"><Modalidad m={e.modalidad} /></span>

@@ -173,7 +173,7 @@ function fechaDe(v) {
   const f = /* @__PURE__ */ new Date(`${iso}T12:00:00Z`);
   return !Number.isNaN(f.getTime()) && f.toISOString().slice(0, 10) === iso ? iso : null;
 }
-var RANGOS = { pasos: [0, 1e5], sueno_min: [1, 1080], fc_reposo: [25, 150], hrv: [1, 300], peso_kg: [25, 350] };
+var RANGOS = { pasos: [0, 1e5], sueno_min: [1, 1080], fc_reposo: [25, 150], hrv: [1, 300], peso_kg: [25, 350], vo2max: [10, 90], ciclo_dia: [1, 60] };
 var enRango = (k, n) => n != null && n >= RANGOS[k][0] && n <= RANGOS[k][1] ? n : null;
 var red = (n, dec) => n == null ? null : Math.round(n * 10 ** dec) / 10 ** dec;
 var MAX_MUESTRAS = 5e3;
@@ -241,11 +241,17 @@ function limpiarSalud(cuerpo, hoy = hoyISO()) {
     const sueno = enRango("sueno_min", suenoPorOrigen(x.sueno_valor, x.sueno_duracion, x.sueno_origen)) ?? enRango("sueno_min", x.sueno_h != null || x.sleep_h != null ? minutosSueno(x.sueno_h ?? x.sleep_h, { horas: true }) : minutosSueno(x.sueno_min ?? x.sueno ?? x.sleep_min ?? x.sleep));
     const fc = enRango("fc_reposo", red(numero(x.fc_reposo ?? x.resting_hr ?? x.fc), 0));
     const hrv = enRango("hrv", red(numero(x.hrv), 1));
+    const vo2 = enRango("vo2max", red(numero(x.vo2max), 1));
+    const ciclo = enRango("ciclo_dia", red(numero(x.ciclo_dia, { entero: true }), 0));
+    const meno = ["peri", "meno", "no"].includes(x.menopausia) ? x.menopausia : null;
     poner(fecha, "pasos", pasos);
     poner(sumarDias(fecha, -1), "pasos", ayer);
     poner(fecha, "sueno_min", sueno);
     poner(fecha, "fc_reposo", fc);
     poner(fecha, "hrv", hrv);
+    poner(fecha, "vo2max", vo2);
+    poner(fecha, "ciclo_dia", ciclo);
+    poner(fecha, "menopausia", meno);
   }
   return [...porFecha.values()].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 31);
 }

@@ -12,7 +12,12 @@ import { hoyISO } from '../../logica/fechas.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
 import { leerDias, guardarDias, planDias, nombreDias } from '../../logica/esencial-dias.js';
 import { MODOS_VIAJE, validarViaje, viajeDe, proximoViaje, textoViaje, fechaCorta, SITIOS, diasReales, subirNivel, validarObjetivo, objetivoDe, textoObjetivo, OBJETIVO_MAX, finPrimeras, noBasta, sinAvisos,
-  ENFERMO, MOLESTIA_SIGUE, molestiaToca, SUAVE, suaveDe, saludAlDia, SALUD_AL_DIA, ALARMA } from '../../logica/esencial-vida.js';
+  ENFERMO, MOLESTIA_SIGUE, molestiaToca, SUAVE, suaveDe, saludAlDia, SALUD_AL_DIA, ALARMA, TIPOS_OBJETIVO_ESENCIAL, datosObjetivo, comoObjetivo } from '../../logica/esencial-vida.js';
+// (1.0.5, punto 8) objetivos que la app sigue sola: la marca de fuerza con su 1RM estimado, como en Progreso
+import { progresoObjetivo, textoMarca } from '../../logica/objetivos.js';
+import { ritmoCarrera } from '../../logica/objetivos-atleta.js';
+import { leerTiempo, fmtTiempo } from '../../logica/carrera.js';
+import { pesoTxt, pesoNum } from '../../logica/unidades.js';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (v0.253) sus ilustraciones (F3): una arriba de cada hoja de «¿Qué necesitas?»
@@ -196,20 +201,33 @@ export function HojaEjercicios({ alCerrar, alCambiar }) {
 }
 
 // ---------- (50) Un objetivo con fecha ----------
+// (1.0.5, punto 8) y de qué tipo: una marca de fuerza (la app la sigue sola, con su 1RM estimado), una marca corriendo o
+// lo que quiera (logica/esencial-vida.js, datosObjetivo)
+const DISTANCIAS_OBJ = [[5, '5 km'], [10, '10 km'], [21.1, 'Media'], [42.2, 'Maratón']];
 export function HojaObjetivo({ nota = null, alCerrar, alGuardar }) {
-  const { backend, atleta, aviso } = useApp();
+  const { api, backend, atleta, aviso } = useApp();
   const hoy = hoyISO();
-  const [texto, setTexto] = useState(nota?.texto || '');
+  const d0 = nota?.datos || {};
+  const [tipo, setTipo] = useState(d0.tipo || 'libre');
+  const [texto, setTexto] = useState(d0.tipo && d0.tipo !== 'libre' ? '' : nota?.texto || '');
   const [fecha, setFecha] = useState(nota?.hasta ? String(nota.hasta).slice(0, 10) : '');
+  const [ejId, setEjId] = useState(d0.ejercicio_id || '');
+  const [kg, setKg] = useState(d0.kg != null ? String(d0.kg) : '');
+  const [reps, setReps] = useState(d0.reps != null ? String(d0.reps) : '');
+  const [km, setKm] = useState(d0.distancia_km ?? null);
+  const [tiempo, setTiempo] = useState(d0.tiempo_seg ? fmtTiempo(d0.tiempo_seg) : '');
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
+  // (los ejercicios de su rutina, para la marca de fuerza; sin los que van por tiempo)
+  const ejs = useCarga(() => (tipo === 'fuerza' ? datos.ejerciciosDeRutina(api, backend, atleta.id).then((l) => (l || []).filter((e) => !e.por_tiempo)).catch(() => []) : Promise.resolve(null)), [atleta.id, tipo === 'fuerza']);
   const enviar = () => una(async () => {
-    const mal = validarObjetivo({ texto, fecha, hoy });
-    setError(mal);
-    if (mal) return;
+    const ej = (ejs.datos || []).find((e) => e.id === ejId) || (ejId && ejId === d0.ejercicio_id ? { id: ejId, nombre: d0.ejercicio } : null);
+    const r = datosObjetivo({ tipo, texto, fecha, ejercicio_id: ej?.id || null, ejercicio: ej?.nombre || '', kg, reps, distancia_km: km, tiempo_seg: leerTiempo(tiempo) }, hoy);
+    setError(r.error || null);
+    if (r.error) return;
     try {
-      const r = await datos.apuntarObjetivo(backend, atleta.id, { texto: texto.trim(), fecha });
-      if (r?.falta100) { setError('Aún no se puede guardar un objetivo desde aquí: prueba dentro de unos días.'); return; }
+      const g = await datos.apuntarObjetivo(backend, atleta.id, { texto: r.texto, fecha, datos: r.datos });
+      if (g?.falta100) { setError('Aún no se puede guardar un objetivo desde aquí: prueba dentro de unos días.'); return; }
       quitar(`fbe-esencial-objetivo-mitad:${atleta.id}`);
       aviso('Objetivo apuntado');
       alGuardar?.(); alCerrar();
@@ -221,11 +239,46 @@ export function HojaObjetivo({ nota = null, alCerrar, alGuardar }) {
       <div class="pila vid-objetivo-h">
         <Arte id="esencial-objetivo" />
         <p class="secundario">Una sola cosa, con fecha. La app te recuerda cuánto falta y, a mitad de camino, te pregunta cómo vas.</p>
-        <label class="pila-xs">
+        <div class="pila-xs" role="group" aria-label="¿Qué quieres conseguir?">
           <span class="peq"><strong>¿Qué quieres conseguir?</strong></span>
-          <textarea class="vid-area" rows="2" maxlength={OBJETIVO_MAX} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Por ejemplo: no faltar ninguna semana hasta el verano" />
-          <span class="mini terciario">{texto.length} de {OBJETIVO_MAX}. Mejor algo que dependa de ti (venir, apuntar, no faltar) que una cifra.</span>
-        </label>
+          <div class="fila-envolver">
+            {TIPOS_OBJETIVO_ESENCIAL.map(([k, t]) => <button key={k} type="button" class="btn btn-peq" aria-pressed={tipo === k ? 'true' : 'false'} onClick={() => { setTipo(k); setError(null); }}>{t}</button>)}
+          </div>
+          <span class="mini terciario">{(TIPOS_OBJETIVO_ESENCIAL.find(([k]) => k === tipo) || [])[2]}</span>
+        </div>
+        {tipo === 'libre' && (
+          <label class="pila-xs">
+            <span class="peq"><strong>Tu objetivo</strong></span>
+            <textarea class="vid-area" rows="2" maxlength={OBJETIVO_MAX} value={texto} onInput={(e) => setTexto(e.currentTarget.value)} placeholder="Por ejemplo: no faltar ninguna semana hasta el verano" />
+            <span class="mini terciario">{texto.length} de {OBJETIVO_MAX}. Mejor algo que dependa de ti (venir, apuntar, no faltar) que una cifra.</span>
+          </label>
+        )}
+        {tipo === 'fuerza' && (
+          <div class="pila-s">
+            <label class="pila-xs">
+              <span class="peq"><strong>Ejercicio</strong></span>
+              <select value={ejId} onChange={(e) => setEjId(e.currentTarget.value)} disabled={ejs.cargando}>
+                <option value="">{ejs.cargando ? 'Cargando tus ejercicios…' : 'Elige uno de tu rutina'}</option>
+                {(ejs.datos || []).map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
+                {d0.ejercicio_id && !(ejs.datos || []).some((e) => e.id === d0.ejercicio_id) && <option value={d0.ejercicio_id}>{d0.ejercicio || 'El de antes'}</option>}
+              </select>
+            </label>
+            <div class="fila-envolver">
+              <label class="pila-xs"><span class="peq"><strong>Kilos</strong></span><input type="number" inputMode="decimal" min="0.5" max="1000" step="0.5" value={kg} onInput={(e) => setKg(e.currentTarget.value)} /></label>
+              <label class="pila-xs"><span class="peq"><strong>Repeticiones</strong></span><input type="number" inputMode="numeric" min="1" max="12" step="1" value={reps} onInput={(e) => setReps(e.currentTarget.value)} /></label>
+            </div>
+            <span class="mini terciario">La app la sigue sola: con las series que apuntas, calcula tu 1RM estimado y cuánto te falta.</span>
+          </div>
+        )}
+        {tipo === 'carrera' && (
+          <div class="pila-s">
+            <div class="pila-xs" role="group" aria-label="Distancia">
+              <span class="peq"><strong>Distancia</strong></span>
+              <div class="fila-envolver">{DISTANCIAS_OBJ.map(([v, t]) => <button key={v} type="button" class="btn btn-peq" aria-pressed={km === v ? 'true' : 'false'} onClick={() => setKm(v)}>{t}</button>)}</div>
+            </div>
+            <label class="pila-xs"><span class="peq"><strong>Tiempo</strong></span><input type="text" inputMode="numeric" value={tiempo} onInput={(e) => setTiempo(e.currentTarget.value)} placeholder="50:00 o 1:45:00" /></label>
+          </div>
+        )}
         {/* (vista 274) ¿Para cuándo?, en el calendario de la casa */}
         <div class="pila-xs">
           <span class="peq"><strong>¿Para cuándo?</strong>{fecha && <span class="secundario"> {fechaCorta(fecha)}</span>}</span>
@@ -391,6 +444,11 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
   const kMitad = `fbe-esencial-objetivo-mitad:${atleta.id}`;
   const [mitadVista, setMitadVista] = useState(() => leer(kMitad) === '1');
   const obj = objetivoDe(notaObj ? { ...notaObj, datos: { ...(notaObj.datos || {}), mitad: mitadVista } } : null, hoy);
+  // (1.0.5, punto 8) la marca de fuerza, con su 1RM estimado (las mismas cuentas que en Progreso)
+  const comoObj = notaObj ? comoObjetivo(notaObj) : null;
+  const marca = useCarga(() => (obj && comoObj?.tipo === 'fuerza' && comoObj.ejercicio_id ? api.historial(atleta.id).then((ss) => progresoObjetivo(comoObj, ss || [], hoy)).catch(() => null) : Promise.resolve(null)),
+    [atleta.id, notaObj?.id, !!obj], { recuerdo: `objetivo-marca:${atleta.id}` });
+  const a = comoObj?.tipo === 'fuerza' ? marca.datos : null;
   const terminarObjetivo = () => una(async () => { try { await datos.quitarNota(backend, notaObj.id); quitar(kMitad); notas.recargar(true); } catch (e) { aviso(e.message, 'error'); } });
   // (56) el final de «Primeras 4 semanas»
   const fin = finPrimeras({ bloque: p?.bloque?.nombre || '', actual: w, semanas: p?.semanas || [], sesiones: p?.sesiones || {} });
@@ -500,11 +558,23 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
           <Icono n="diana" />
           <div class="pila-s">
             <strong class="vid-objetivo-t">{obj.texto}</strong>
-            <span class="vid-barra" role="img" aria-label={`Llevas el ${obj.pct} % del tiempo hasta el ${fechaCorta(obj.fecha)}`}><span class="vid-barra-v" style={`inline-size:${obj.pct}%`} /></span>
+            {a ? (
+              <>
+                {/* (1.0.5, punto 8) la marca de fuerza: lo que lleva, no el tiempo que ha pasado */}
+                <span class="vid-barra" role="img" aria-label={`Progreso: ${a.pct} %`}><span class="vid-barra-v" style={`inline-size:${a.pct}%`} /></span>
+                <span class="mini secundario num">
+                  {a.conseguido ? `Lo hiciste: ${pesoTxt(Number(a.conseguido.serie.kg), 2)} × ${a.conseguido.serie.reps}, el ${fechaCorta(a.conseguido.fecha)}.`
+                    : `${a.pct} %${a.actual != null && a.meta ? `: 1RM estimado de ${pesoTxt(a.actual, 1)} ${Number(comoObj.reps_objetivo) > 1 ? `de los ${pesoNum(a.meta, 1)} que supone ${textoMarca(comoObj.kg_objetivo, comoObj.reps_objetivo)}` : `de ${pesoTxt(a.meta, 1)}`}`
+                      : a.sinRecientes ? ': sin series de este ejercicio en las últimas 6 semanas' : a.actual == null ? ': aún sin series de este ejercicio' : ''}`}
+                </span>
+                {a.yaLoPermite && <span class="mini ok-t">Tu 1RM estimado ya lo permite.</span>}
+              </>
+            ) : <span class="vid-barra" role="img" aria-label={`Llevas el ${obj.pct} % del tiempo hasta el ${fechaCorta(obj.fecha)}`}><span class="vid-barra-v" style={`inline-size:${obj.pct}%`} /></span>}
+            {comoObj?.tipo === 'carrera' && comoObj.distancia_km && comoObj.tiempo_seg && <span class="mini secundario num">A {ritmoCarrera(comoObj.distancia_km, comoObj.tiempo_seg)}.</span>}
             <span class="peq">{textoObjetivo(obj)}</span>
             <div class="fila-envolver">
               {obj.momento === 'mitad' && <button type="button" class="btn btn-primario btn-peq" onClick={() => { guardar(kMitad, '1'); setMitadVista(true); }}>Voy bien</button>}
-              {obj.momento === 'pasado' && <button type="button" class="btn btn-primario btn-peq" disabled={ocupado} onClick={terminarObjetivo}>Cerrarlo</button>}
+              {(obj.momento === 'pasado' || a?.conseguido) && <button type="button" class="btn btn-primario btn-peq" disabled={ocupado} onClick={terminarObjetivo}>Cerrarlo</button>}
               <button type="button" class="btn btn-peq" onClick={() => setHoja('objetivo')}>{obj.momento === 'pasado' ? 'Ponerme otro' : 'Cambiar'}</button>
             </div>
           </div>

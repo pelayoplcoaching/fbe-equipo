@@ -30,7 +30,7 @@ import { CLAVES_COPIA } from '../logica/sin-red.js';
 import { rendimientoDe, sinArranque } from '../rendimiento.js';
 import { quitarInsignia } from './insignia-app.js';
 import { estilosPendientes } from './estilos-trozo.js';
-import { esApp, olvidarWidgetsApp } from './nativo.js';
+import { esApp, olvidarWidgetsApp, pluginNativo } from './nativo.js';
 
 // (pulido 10) La app del coach (el panel, la ficha, el editor del programa, el motor…: una cuarta parte del código) va
 // en su propio trozo: quien entra como atleta no la espera ni la procesa al abrir. El service worker la guarda con
@@ -84,7 +84,7 @@ function CoachApp() {
 
 const CLAVE_ACTIVACION = 'fbe-activacion-pendiente';
 export function guardarActivacionPendiente(datos) { try { localStorage.setItem(CLAVE_ACTIVACION, JSON.stringify(datos)); } catch { /* */ } }
-function leerActivacionPendiente() { try { return JSON.parse(localStorage.getItem(CLAVE_ACTIVACION) || 'null'); } catch { return null; } }
+export function leerActivacionPendiente() { try { return JSON.parse(localStorage.getItem(CLAVE_ACTIVACION) || 'null'); } catch { return null; } }
 function borrarActivacionPendiente() { try { localStorage.removeItem(CLAVE_ACTIVACION); } catch { /* */ } }
 // Modo atleta del coach (v0.37): si lo dejó abierto, la app vuelve a él (en este dispositivo)
 const CLAVE_MODO_ATLETA = 'fbe-modo-atleta';
@@ -266,7 +266,20 @@ export function App({ backend, api, cola }) {
   const enModoAtleta = estado.fase === 'coach' && modoAtleta && !!estado.propio;
   // La cola solo envía lo del atleta con la sesión abierta
   // (app de iPhone, 10/12/2026) con una cuenta de FBE Esencial, la app de iPhone solo enseña un aviso: ni su ficha, ni Salud, ni avisos
-  const soloWeb = estado.fase === 'atleta' && soloEnLaWeb(estado.atleta, esApp());
+  const conCompras = !!pluginNativo('FbeApp')?.comprasProductos;
+  const soloWeb = estado.fase === 'atleta' && soloEnLaWeb(estado.atleta, esApp(), conCompras);
+  // (FBE Esencial en el App Store) quien va por su cuenta en la app que trae la compra: al entrar, lo que este iPhone tiene
+  // pagado va al servidor (por si un aviso de Apple no llegó) y, mientras está abierta, las renovaciones; si cambia algo de
+  // su ficha (alta, nivel, baja), se vuelve a leer
+  const conApple = conCompras && estado.fase === 'atleta' && esPorSuCuenta(estado.atleta);
+  useEffect(() => {
+    if (!conApple) return;
+    import('./esencial-compra.js').then((m) => {
+      const releer = () => api.miAtleta().then((a) => { if (a) setEstado((e) => (e.fase === 'atleta' && e.atleta?.id === a.id && fichaCambiada(e.atleta, a) ? { ...e, atleta: { ...e.atleta, ...a } } : e)); }).catch(() => {});
+      m.sincronizar(backend).then((r) => { if (r?.acceso || r?.ok === false) releer(); }).catch(() => {});
+      m.escucharCompras(backend, releer);
+    }).catch(() => {});
+  }, [conApple, estado.atleta?.id]);
   const atletaId = soloWeb ? null : estado.fase === 'atleta' ? estado.atleta?.id : enModoAtleta ? estado.propio.id : null;
   useEffect(() => { cola.fijarAtleta(atletaId); }, [atletaId]);
   // Con la sesión dentro, si este móvil tiene las notificaciones activadas, la base se queda con su suscripción al día
@@ -307,6 +320,8 @@ export function App({ backend, api, cola }) {
   useEffect(() => {
     if (!atletaId || backend.modo === 'demo' || !esApp()) return undefined;
     const mandar = () => { if (document.visibilityState === 'visible') import('./salud-nativa.js').then((m) => m.sincronizarSiToca(api, atletaId)).catch(() => {}); };
+    // (nativas 7) el token de la tarjeta de hoy en la pantalla bloqueada, al día (si está puesto)
+    import('./nativas-app.js').then((m) => m.alAbrirVivo(api, atletaId)).catch(() => {});
     // (salud 11) y el peso que apunta, también en Salud
     const peso = (e) => { if (e.detail?.atletaId === atletaId) import('./salud-nativa.js').then((m) => m.pesoASalud(atletaId, e.detail.fecha, e.detail.kg)).catch(() => {}); };
     mandar();

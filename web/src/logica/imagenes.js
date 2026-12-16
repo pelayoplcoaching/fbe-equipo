@@ -290,6 +290,8 @@ const CHECKIN_DE = {
 export function imagenPasoCheckin(paso, { revision = false, enviado = false } = {}) {
   if (revision) return enviado ? 'checkin-enviado' : 'checkin-inicio';
   const id = String(paso || '');
+  // (belleza de lo nuevo, 14/12/2026) el ánimo, con la suya; mientras no llega, la de la motivación
+  if (id === 'animo') return fuenteImagen('checkin-estado') ? 'checkin-estado' : 'checkin-animo';
   if (id.startsWith('p-')) return 'checkin-inicio'; // las preguntas de su coach
   return CHECKIN_DE[id] ? `checkin-${CHECKIN_DE[id]}` : null;
 }

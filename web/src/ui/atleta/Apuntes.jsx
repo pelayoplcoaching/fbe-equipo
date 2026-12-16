@@ -8,11 +8,14 @@ import { apuntesDeFicha, apuntesDeGuias, apuntesDeNovedades, elegirApunte, apunt
   apuntesDeCorrecciones, apunteDeNumeros, apunteDeClip, apunteDeMusculo, preguntasDeFicha, apuntesDeDudas, apuntesDeGlosario, terminosDe, videoDeGuia,
   alternarGuardado, llevarReto, retoPendiente, preguntaParaRecordar, porQueNo, programar, textoProxima, cursosDe, cursoDeLaSemana, progresoCurso, elegirCurso, leccionesPendientes, examenDe, apuntarExamen, notaExamen } from '../../logica/apuntes.js';
 import { leerApuntes, guardarVisto, sincronizarApuntes, guardarEstado, conRespaldo } from '../apuntes.js';
+import { recordarTarjeta } from '../apuntes-repaso.js';
 import { imagenGrupo } from '../../logica/imagenes.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { VideoYoutube, abrirMini } from '../YouTube.jsx';
 import { HojaGuia } from '../Guias.jsx';
 import { hablar, callar, hayVoz } from '../voz.js';
+import { hayEscuchaNativa, escuchar as escucharNativo, mandoEscucha, useEscucha } from '../Escuchar.jsx';
+import { partesDeApunte } from '../../logica/escuchar.js';
 import { leerAjustes, soloBotones } from '../ajustes.js';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
@@ -142,6 +145,8 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
     // (los que no tienen vuelta ni pregunta quedan vistos al salir; los demás, al contestar o al pasar de largo; lo suyo
     // de este momento no se apunta)
     if (a && !a.efimero && !a.vuelta && a.tipo !== 'test' && !preg) setEstado(guardarVisto(atletaId, a.id, hoy, null, api));
+    // (App Store, 15/12/2026) lo que dice, para poder repasarlo desde el aviso del iPhone
+    if (a) recordarTarjeta(atletaId, a);
     // (con el entrenador por voz puesto, lo lee solo en el descanso)
     if (a && modo === 'descanso' && leerAjustes().voz && a.tipo !== 'clip' && !a.vuelta && a.tipo !== 'test' && !PRACTICA.includes(a.tipo) && !preg) hablar([a.titulo, a.texto].filter(Boolean).join('. '));
   };
@@ -246,7 +251,10 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
 
   const caja = useRef(null);
   useEffect(() => { caja.current?.focus({ preventScroll: true }); }, []);
+  // (tanda de diciembre) en la app de iPhone, con su voz: sigue con la pantalla bloqueada y se para con el mismo botón
+  const nativo = useEscucha(`apunte:${actual?.id}`);
   const escuchar = () => {
+    if (hayEscuchaNativa()) { if (nativo) mandoEscucha('parar'); else escucharNativo({ clave: `apunte:${actual.id}`, titulo: actual.titulo || 'Apunte', de: 'Apunte', partes: partesDeApunte(actual) }); return; }
     if (!hablar([actual.titulo, actual.texto].filter(Boolean).join('. '), { forzar: true })) return;
     setHablando(true);
   };
@@ -423,7 +431,7 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
             )}
             {destapado && actual.tipo !== 'reto' && ![...PRACTICA, ...MICRO].includes(actual.tipo) && (
               <div class="apunte-acciones">
-                {hayVoz() && actual.tipo !== 'clip' && <button type="button" class={`btn-texto${hablando ? ' hablando' : ''}`} onClick={escuchar}>{hablando ? <span class="apunte-ondas" aria-hidden="true"><i /><i /><i /><i /></span> : <Icono n="altavoz" />}Escuchar</button>}
+                {(hayVoz() || hayEscuchaNativa()) && actual.tipo !== 'clip' && <button type="button" class={`btn-texto${hablando || nativo ? ' hablando' : ''}`} onClick={escuchar}>{hablando || nativo ? <span class="apunte-ondas" aria-hidden="true"><i /><i /><i /><i /></span> : <Icono n="altavoz" />}{nativo ? 'Parar' : 'Escuchar'}</button>}
                 {!actual.efimero && <button type="button" class="btn-texto" aria-pressed={guardado ? 'true' : 'false'} onClick={alternar}><Icono n="guardar" />{guardado ? 'Guardado' : 'Guardar'}</button>}
                 {actual.guia && <button type="button" class="btn-texto" onClick={() => setGuiaAbierta({ clave: actual.guia, titulo: guiaDe?.titulo || actual.de || 'Guía' })}><Icono n="biblioteca" />Leer la guía</button>}
                 {!actual.efimero && actual.tipo !== 'test' && !editandoNota && <button type="button" class="btn-texto" onClick={() => setEditandoNota(true)}><Icono n="editar" />{estado.notas?.[actual.id] ? 'Cambiar tu nota' : 'Tu nota'}</button>}
@@ -431,7 +439,8 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
                 {actual.tipo === 'novedad' && historiaDeNovedad(actual).length > 2 && <button type="button" class="btn-texto" onClick={() => setHistoria({ diapositivas: historiaDeNovedad(actual), tono: arteDe(actual.tipo).tono })}><Icono n="play" />Verla como historia</button>}
                 {video && <button type="button" class="btn-texto" onClick={() => abrirMini({ url: video.url, titulo: video.titulo })}><Icono n="video" />Ver el vídeo</button>}
                 {actual.tipo === 'clave' && modo === 'descanso' && !acabado && <button type="button" class="btn-texto" onClick={alaSerie}><Icono n="diana" />Lo pruebo en la siguiente serie</button>}
-                {modo === 'descanso' && ejercicio?.id && ['clave', 'clip'].includes(actual.tipo) && <button type="button" class="btn-texto" onClick={() => setComparar(true)}><Icono n="camara" />Grábate y compáralo</button>}
+                {/* (1.0.5, punto 7) en FBE Esencial, con cualquier apunte: es su manera de revisarse la técnica */}
+                {modo === 'descanso' && ejercicio?.id && (['clave', 'clip'].includes(actual.tipo) || esPorSuCuenta(atleta)) && <button type="button" class="btn-texto" onClick={() => setComparar(true)}><Icono n="camara" />Grábate y compáralo</button>}
                 {!propio && api.enviarMensaje && !esPorSuCuenta(atleta) && <button type="button" class="btn-texto" onClick={noEntiendo}><Icono n="pregunta" />No lo entiendo</button>}
               </div>
             )}
@@ -474,7 +483,7 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
       )}
       {guiaAbierta && <HojaGuia guia={guiaAbierta} alCerrar={() => setGuiaAbierta(null)} />}
       {historia && <Historia diapositivas={historia.diapositivas} tono={historia.tono} alCerrar={() => setHistoria(null)} alAcabar={() => { const fin = historia.alAcabar; setHistoria(null); fin?.(); }} />}
-      {comparar && <GrabarYComparar video={videoTecnica} nombre={ejercicio?.nombre || ''} clave={actual?.tipo === 'clave' ? actual.texto : ''} alCerrar={() => setComparar(false)} />}
+      {comparar && <GrabarYComparar video={videoTecnica} nombre={ejercicio?.nombre || ''} clave={actual?.tipo === 'clave' ? actual.texto : ''} ejercicioId={ejercicio?.id || null} ficha={ficha.datos || null} alCerrar={() => setComparar(false)} />}
     </div>
   );
 }

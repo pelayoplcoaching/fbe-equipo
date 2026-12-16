@@ -399,7 +399,7 @@ console.log('Salud, entrenos y avisos, enchufados');
   check(delegado.includes('NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)') && delegado.includes('.capacitorDidFailToRegisterForRemoteNotifications')
     && /<key>aps-environment<\/key>\s*<string>development<\/string>/.test(ent) && config.plugins?.PushNotifications?.presentationOptions?.join() === 'badge,sound,alert',
     'los avisos del servidor: el token de Apple llega al plugin, el permiso de avisos remotos y se ven también con la app delante');
-  check(['FbeSaludPlugin.swift in Sources', 'ViewController.swift in Sources', 'PrivacyInfo.xcprivacy in Resources'].every((x) => pbx.split(x).length === 3) && pbx.split('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;').length === 3,
+  check(['FbeSaludPlugin.swift in Sources', 'ViewController.swift in Sources', 'PrivacyInfo.xcprivacy in Resources'].every((x) => pbx.split(`/* ${x} */`).length === 3) && pbx.split('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;').length === 3,
     'y está en el proyecto de Xcode (código, manifiesto de privacidad y permisos de Salud)');
   check(/<key>com\.apple\.developer\.healthkit<\/key>\s*<true\/>/.test(ent) && /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(priv) && priv.includes('NSPrivacyCollectedDataTypeHealth') && priv.includes('NSPrivacyCollectedDataTypeFitness'),
     'con el permiso de Salud (HealthKit) y el manifiesto de privacidad: sin rastreo, y los datos que la app guarda');
@@ -416,9 +416,9 @@ console.log('La app de iPhone, solo para FBE Equipo de momento (10/12/2026)');
     `su aviso no habla de dinero ni lleva enlaces: «${AVISO_SOLO_WEB.titulo}»`);
   const app = leer('web/src/ui/App.jsx');
   const bloque = (/else if \(soloWeb\) vista = \(([\s\S]*?)\n  \);/.exec(app) || [])[1] || '';
-  check(/const soloWeb = estado\.fase === 'atleta' && soloEnLaWeb\(estado\.atleta, esApp\(\)\);/.test(app) && /const atletaId = soloWeb \? null :/.test(app) && /const dentro = !soloWeb && /.test(app)
+  check(/const soloWeb = estado\.fase === 'atleta' && soloEnLaWeb\(estado\.atleta, esApp\(\), conCompras\);/.test(app) && soloEnLaWeb(esencial, true, true) === false && /const atletaId = soloWeb \? null :/.test(app) && /const dentro = !soloWeb && /.test(app)
     && app.indexOf('else if (soloWeb) vista = (') < app.indexOf("else if (estado.fase === 'atleta') vista = <AtletaApp />;") && app.indexOf('else if (soloWeb) vista = (') > 0,
-    'App.jsx: con esa cuenta no se abre su ficha ni se manda nada a Salud ni se apunta el móvil para avisos');
+    'App.jsx: con esa cuenta (en una app sin la compra de Apple) no se abre su ficha ni se manda nada a Salud ni se apunta el móvil para avisos; con la compra (15/12), entra');
   check(/data-solo-web=""/.test(bloque) && /AVISO_SOLO_WEB\.titulo/.test(bloque) && /onClick=\{ctx\.salir\}>Cerrar sesión</.test(bloque) && !/<a\b|href|window\.open/.test(bloque),
     'la pantalla solo tiene el aviso y «Cerrar sesión»: ningún enlace');
   check(/if \(soloWeb\) return;[^\n]*\n\s*apuntarApp\(appDe\(/.test(app), 'y la app de iPhone no se viste de FBE Esencial (ni lo recuerda para la pantalla de entrada)');

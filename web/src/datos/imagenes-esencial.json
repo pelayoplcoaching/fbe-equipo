@@ -1618,5 +1618,17 @@
       "1080": "imagenes/esencial/esencial-nutri-pausa-1080.81a15e56.webp"
     },
     "color": "#3b2e6a"
+  },
+  "esencial-llegada-ya-eres": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-llegada-ya-eres-240.4d3589c9.webp",
+      "720": "imagenes/esencial/esencial-llegada-ya-eres-720.c2826dfc.webp",
+      "1080": "imagenes/esencial/esencial-llegada-ya-eres-1080.173d63c9.webp"
+    },
+    "color": "#4d3866"
   }
 }

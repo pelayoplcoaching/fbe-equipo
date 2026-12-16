@@ -65,7 +65,7 @@ check(sesionCorta(S, 40) === null && sesionCorta(S.slice(0, 2), 25) === null && 
   'con más de 30 minutos, con menos de 3 ejercicios o sin nada que juntar: nada');
 
 console.log('\nApagado');
-check(['primera_serie', 'descarga_senales', 'sesion_corta'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true) && REVISAR_POR[k]?.tipo === 'regla'), 'las tres, apagadas hasta el visto bueno de Pelayo (en «Por revisar»)');
+check(['primera_serie', 'descarga_senales', 'sesion_corta'].every((k) => !APAGADO.has(k) && encendido(k) && REVISAR_POR[k]?.tipo === 'regla'), 'las tres, encendidas (Pelayo, 16/12), con su ficha en «Por revisar»)');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

@@ -20,6 +20,34 @@ struct DatosWidgets: Codable {
     var coach: Coach?
     /// (mejoras nativas, 11/12/2026) Lo de mañana, para pasada la medianoche si la app no se ha abierto (alDia)
     var manana: Manana? = nil
+    /// (App Store, 15/12/2026) «Tu travesía»: el juego de los descansos (web: logica/widgets.js, piezaTravesia). No es de un día:
+    /// vale aunque los datos sean de ayer
+    var travesia: Travesia? = nil
+    /// (App Store) Un apunte que toca repasar, para el aviso de «Apuntes por repasar» (FBEAvisos lo pone en el aviso y
+    /// FBEAvisosContenido lo enseña): su id, la pregunta, la respuesta y cuántos tocan
+    var repaso: Repaso? = nil
+
+    struct Repaso: Codable {
+        var id: String
+        var q: String
+        var r: String
+        var n: Int?
+    }
+
+    struct Travesia: Codable {
+        var km: Double
+        var estrellas: Int?
+        var semana: Double?
+        var ruta: String?
+        var desde: String?
+        var hacia: String?
+        var faltan: Double?
+        var tramo: Double?
+        var reto: String?
+        var retoHecho: Bool?
+        var retoValor: Int?
+        var retoMeta: Int?
+    }
 
     struct Manana: Codable {
         var fecha: String
@@ -204,6 +232,53 @@ enum AlmacenWidgets {
         // (solo si se entiende: un JSON roto no borra lo que había)
         guard (try? JSONDecoder().decode(DatosWidgets.self, from: json)) != nil else { return false }
         return escribir(cuentaDatos, json)
+    }
+
+    /// (nativas 8) Un aviso del servidor cambia el widget del coach al momento (FBEAvisos), sin abrir la app: una sesión,
+    /// un check-in o un vídeo más por revisar. true si ha cambiado algo
+    @discardableResult
+    static func sumarPorRevisar(_ que: String) -> Bool {
+        guard let raw = leer(cuentaDatos), var d = try? JSONDecoder().decode(DatosWidgets.self, from: raw),
+              d.rol == "coach", var r = d.coach?.revisar else { return false }
+        switch que {
+        case "sesiones": r.sesiones = (r.sesiones ?? 0) + 1
+        case "checkin": r.checkin = (r.checkin ?? 0) + 1
+        case "videos": r.videos = (r.videos ?? 0) + 1
+        default: return false
+        }
+        r.total += 1
+        d.coach?.revisar = r
+        guard let j = try? JSONEncoder().encode(d) else { return false }
+        return escribir(cuentaDatos, j)
+    }
+
+    /// (Pelayo, 14/12/2026: «según tu criterio») El widget Hoy del atleta, al momento (FBEAvisos): con el aviso de la sesión
+    /// de hoy o del plan, el servidor manda las sesiones que le quedan hoy. Solo si lo guardado es de hoy (o lo de mañana que
+    /// dejó la app ayer) y dice otra cosa: entonces pone la sesión del servidor, sin el detalle ni los ejercicios de antes
+    /// (al abrir la app vuelve a ponerlo todo). Con la sesión ya hecha hoy, no toca nada. true si ha cambiado algo
+    @discardableResult
+    static func ponerHoyServidor(fecha: String, nombres: [String]) -> Bool {
+        let hoy = FechaMadrid.dia()
+        let lista = nombres.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard fecha == hoy, !lista.isEmpty, let raw = leer(cuentaDatos),
+              let guardado = try? JSONDecoder().decode(DatosWidgets.self, from: raw), guardado.rol != "coach" else { return false }
+        var d = guardado.alDia(hoy)
+        guard d.fecha == hoy, d.hoy?.estado != "hecha" else { return false }
+        let titulo = lista.count == 1 ? (lista[0].count > 40 ? String(lista[0].prefix(39)) + "…" : lista[0]) : "\(lista.count) sesiones"
+        if d.hoy?.estado == "entreno", d.hoy?.titulo == titulo { return false }
+        d.hoy = DatosWidgets.Hoy(dia: d.hoy?.dia ?? diaCorto(hoy), estado: "entreno", titulo: titulo, detalle: nil, sub: nil, ejercicios: nil)
+        guard let j = try? JSONEncoder().encode(d) else { return false }
+        return escribir(cuentaDatos, j)
+    }
+    /// «jueves 10» (como diaCorto de logica/widgets.js)
+    private static func diaCorto(_ iso: String) -> String? {
+        let p = iso.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard let f = c.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return nil }
+        let dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+        return "\(dias[(c.component(.weekday, from: f) - 1) % 7]) \(p[2])"
     }
 
     static func borrarTodo() {

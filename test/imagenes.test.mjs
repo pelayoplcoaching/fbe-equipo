@@ -138,7 +138,9 @@ console.log('\nLa lista y la carpeta');
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-cuestionario.json'), 'utf8')),
     // (9/12/2026) las fotos de la casa del recetario, con su trozo
     ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-casa.json'), 'utf8')),
-    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-basicos.json'), 'utf8')) };
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-basicos.json'), 'utf8')),
+    // (14/12/2026) las del manual de la app (sus ilustraciones y las capturas de la demo), con su trozo
+    ...JSON.parse(readFileSync(join(raiz, 'web/src/datos/imagenes-manual.json'), 'utf8')) };
   const enLista = Object.values(lista).flatMap((x) => Object.values(x.archivos));
   const listar = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? listar(join(d, f)) : [join(d, f)])) : []);
   const enCarpeta = listar(join(raiz, 'web/imagenes')).map((f) => f.slice(join(raiz, 'web').length + 1));

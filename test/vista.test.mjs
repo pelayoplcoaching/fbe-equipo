@@ -39,7 +39,7 @@ const hoy = src('ui/atleta/Hoy.jsx'), es = src('ui/atleta/Esencial.jsx'), ayuda 
 check(/<Tramo titulo="Tus historias">/.test(hoy) && /<Tramo titulo="Para aprender">/.test(hoy) && /<Tramo titulo="El detalle de hoy" apilado>/.test(hoy) && (hoy.match(/titulo=\{esPorSuCuenta\(atleta\) \? 'De Pelayo' : 'De tu coach'\} apilado/g) || []).length === 2,
   'Hoy, por tramos: lo de tu coach (o de Pelayo), tus historias, para aprender y el detalle de hoy');
 check(/<VideoSemanaHoy enFila \/>/.test(hoy) && /<TarjetaTravesia compacta \/>/.test(hoy) && /<MitoDeLaSemana \/>/.test(hoy) && /<TarjetaApuntes \/>/.test(hoy), 'el estante: el mito, el vídeo de la semana (en pequeño), el apunte y la travesía');
-check(/<TarjetaMes salud=\{salud\} \/>/.test(hoy) && /<TarjetaAnio \/>/.test(hoy) && /<BloqueTerminado salud=\{salud\} \/>/.test(hoy) && /<SemanaPasada salud=\{salud\} \/>/.test(hoy), 'tus historias: tu mes, tu año, el bloque terminado y tu semana');
+check(/<TarjetaMes salud=\{salud\} \/>/.test(hoy) && /<TarjetaAnio salud=\{salud\} \/>/.test(hoy) && /<BloqueTerminado salud=\{salud\} \/>/.test(hoy) && /<SemanaPasada salud=\{salud\} \/>/.test(hoy), 'tus historias: tu mes, tu año, el bloque terminado y tu semana');
 const iHero = hoy.indexOf('<Diales sesiones='), iFrase = hoy.indexOf('<FraseDeHoy estado='), iTuDia = hoy.indexOf('{tuDia}', iHero);
 check(iHero > 0 && iTuDia > iHero && iFrase > iTuDia, '(258) primero la tarjeta de hoy y los diales; luego «Tu día»; luego lo que te deja tu coach');
 check(/data-sin-deslizar=""/.test(hoy.slice(hoy.indexOf('function Tramo('), hoy.indexOf('function Tramo(') + 900)), 'la fila que se desliza no cambia de pestaña al deslizarla');

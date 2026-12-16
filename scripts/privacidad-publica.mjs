@@ -47,8 +47,8 @@ ${secciones}
 // (Google Play, rama app-android) Borrar la cuenta sin la app: Google pide en la ficha de la tienda una dirección donde se
 // pueda pedir el borrado de la cuenta y de sus datos sin instalar la app, con los pasos y qué se borra y qué se queda
 // (https://atletas.fuerzabasadaenevidencia.com/borrar-cuenta.html). Lo mismo que hace «Borrar mi cuenta» (migración 112) y lo
-// que ya dice la política («Cuánto tiempo», «Tus derechos» y las copias de seguridad de 7 días). PENDIENTE del visto bueno de
-// Pelayo (12/12/2026).
+// que ya dice la política («Cuánto tiempo», «Tus derechos» y las copias de seguridad de 7 días). Aprobado por Pelayo el
+// 16/12/2026 a las 16:45 («visto bueno a todo si»).
 export const BORRAR_CUENTA = [
   ['Desde la app', 'Entra en Perfil → Cuenta → «Borrar mi cuenta». Tu coach recibe la solicitud y la cierra en unos días; mientras esté pendiente, puedes anularla desde el mismo sitio.'],
   ['Sin la app', `Escribe a ${CORREO_PUBLICO} desde el correo con el que entras en FBE Equipo y pide que se borre tu cuenta. Te contestaremos cuando esté hecho.`],

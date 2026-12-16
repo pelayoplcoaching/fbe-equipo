@@ -22,7 +22,8 @@ struct DescansoVivo: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DescansoAtributos.self) { ctx in
             Group {
-                if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
+                if ctx.state.esHoy { HoyBloqueada(estado: ctx.state) }
+                else if ctx.state.enSerie { SesionBloqueada(estado: ctx.state) } else { DescansoBloqueada(estado: ctx.state) }
             }
             // (excelsior 491) de descanso a serie (y al revés), la tarjeta se desenfoca y aparece la otra
             .id(ctx.state.enSerie)
@@ -31,47 +32,56 @@ struct DescansoVivo: Widget {
             // (premium 291) el fondo de la pantalla bloqueada, de la noche de la app (también en StandBy, a pantalla completa)
             .activityBackgroundTint(Paleta.nocheHonda.opacity(0.96))
             .activitySystemActionForegroundColor(Paleta.blanco)
-            .widgetURL(Enlace.url("sesion"))
+            .widgetURL(Enlace.url(ctx.state.esHoy ? "empezar" : "sesion"))
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
+                    if ctx.state.esHoy { IconoEtiqueta(nombre: "dumbbell.fill") }
+                    else if ctx.state.enSerie { IslaSeries(estado: ctx.state) } else { IslaAnillo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
+                    if ctx.state.esHoy { EmptyView() }
+                    else if ctx.state.enSerie { RelojSesion(estado: ctx.state, tam: 30).frame(maxWidth: 96, alignment: .trailing) } else { IslaCuenta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
                 DynamicIslandExpandedRegion(.center) {
                     // (excelsior 576) si el nombre de la sesión es largo, baja debajo de la cámara en vez de cortarse con «…»
                     Group {
-                        if ctx.state.enSerie { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
+                        if ctx.state.enSerie || ctx.state.esHoy { EtiquetaSesion(nombre: ctx.state.sesion, logo: true) } else { EtiquetaDescanso(logo: true) }
                     }
                     .dynamicIsland(verticalPlacement: .belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
+                    if ctx.state.esHoy { Link(destination: Enlace.url("empezar")) { Pildora(texto: Textos.empezar, icono: "play.fill") } }
+                    else if ctx.state.enSerie { IslaAbajoSesion(estado: ctx.state) } else { IslaAbajo(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale) }
                 }
             } compactLeading: {
-                if ctx.state.enSerie {
+                if ctx.state.esHoy {
+                    Image(systemName: "dumbbell.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Paleta.oro)
+                } else if ctx.state.enSerie {
                     // (excelsior 493) en la isla compacta, durante la serie, el anillo de las series hechas (antes, solo unas pesas)
                     AnilloSeries(estado: ctx.state, icono: 7, fondo: false).frame(width: 20, height: 20)
                 } else {
                     AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20).environment(\.descansoAcabado, ctx.isStale)
                 }
             } compactTrailing: {
-                if ctx.state.enSerie {
+                if ctx.state.esHoy {
+                    Image(systemName: "play.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.lavanda)
+                } else if ctx.state.enSerie {
                     RelojSesion(estado: ctx.state, tam: 15, color: Paleta.lavanda).frame(maxWidth: 50)
                 } else {
                     CuentaCompacta(estado: ctx.state).environment(\.descansoAcabado, ctx.isStale)
                 }
             } minimal: {
-                if ctx.state.enSerie {
+                if ctx.state.esHoy {
+                    Image(systemName: "dumbbell.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(Paleta.oro)
+                } else if ctx.state.enSerie {
                     // (excelsior 492) y en la mínima (cuando hay otra actividad en la isla), también: se ve cómo vas, no un logo
                     AnilloSeries(estado: ctx.state, icono: 7, fondo: false).frame(width: 20, height: 20)
                 } else {
                     AnilloLuna(estado: ctx.state, luna: 7).frame(width: 20, height: 20).environment(\.descansoAcabado, ctx.isStale)
                 }
             }
-            .widgetURL(Enlace.url("sesion"))
+            .widgetURL(Enlace.url(ctx.state.esHoy ? "empezar" : "sesion"))
             // (excelsior 481) el filo de la isla, del color del momento: oro en la serie, lila descansando; (480) y, al acabar el
             // descanso, pasa a oro: se ve desde el rabillo del ojo
             .keylineTint(ctx.state.enSerie || ctx.isStale ? Paleta.oro : Paleta.lila)
@@ -244,20 +254,34 @@ struct PuntosSerie: View {
     }
 }
 
+/// (14/12/2026) El halo de las cifras que corren, como capa aparte DETRÁS de la cifra (no encima de ella)
+struct HaloCifra: View {
+    var tam: CGFloat
+    var color: Color
+    @Environment(\.isLuminanceReduced) private var tenue
+    var body: some View {
+        Capsule().fill(color.opacity(tenue ? 0 : 0.30))
+            .frame(width: tam * 1.9, height: tam * 0.8)
+            .blur(radius: tam * 0.3)
+            .accessibilityHidden(true)
+    }
+}
+
 struct Cuenta: View {
     let estado: DescansoAtributos.ContentState
     var tam: CGFloat
     @Environment(\.descansoAcabado) private var acabado
-    @Environment(\.isLuminanceReduced) private var tenue
     var body: some View {
-        // (belleza 189) la cuenta atrás, de blanco a lavanda
+        // (14/12/2026) LAS CIFRAS QUE CORREN (aquí, CuentaCompacta y RelojSesion): de UN color, sin degradado, sin sombra y
+        // sin transición de contenido. Text(timerInterval:) y Text(_, style: .timer) los repinta el propio sistema segundo a
+        // segundo, y con un efecto encima los pinta una vez y se quedan quietos en la pantalla bloqueada (Pelayo los vio en
+        // «2:56» con la transición de excelsior 484 y en «2:00» con el degradado de belleza 189, mientras el anillo y la barra
+        // seguían bajando). El halo va detrás, aparte (HaloCifra). No volver a ponerles nada de eso.
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
             // (excelsior 477) al acabar, la cuenta («0:00») pasa a oro
-            .font(.cifra(tam)).monospacedDigit().foregroundStyle(LinearGradient(colors: acabado ? [Paleta.oro, Paleta.oroHondo] : [Paleta.blanco, Paleta.lavanda], startPoint: .top, endPoint: .bottom))
+            .font(.cifra(tam)).monospacedDigit().foregroundStyle(acabado ? Paleta.oro : Paleta.blanco)
             .multilineTextAlignment(.trailing)
-            // (excelsior 484) cada segundo, la cifra rueda hacia abajo (no parpadea)
-            .contentTransition(.numericText(countsDown: true))
-            .shadow(color: (acabado ? Paleta.oro : Paleta.lila).opacity(tenue ? 0 : 0.55), radius: 8)
+            .background(alignment: .trailing) { HaloCifra(tam: tam, color: acabado ? Paleta.oro : Paleta.lila) }
             // (excelsior 495) VoiceOver sabe que cambia cada segundo
             .accessibilityAddTraits(.updatesFrequently)
     }
@@ -275,10 +299,9 @@ struct CuentaCompacta: View {
     }
     private var cuenta: some View {
         Text(timerInterval: estado.inicio...estado.fin, countsDown: true)
-            // (belleza 194) la cuenta de la isla compacta, con un halo de oro
             // (premium 290) la cuenta compacta, más grande: se lee de un vistazo
+            // (14/12/2026) sin la sombra de oro de belleza 194: de un color y nada encima (ver Cuenta)
             .font(.cifra(17)).monospacedDigit().foregroundStyle(Paleta.oro).frame(maxWidth: 48)
-            .shadow(color: Paleta.oro.opacity(0.45), radius: 4)
     }
 }
 
@@ -417,7 +440,8 @@ struct RelojSesion: View {
         }
         .font(.cifra(tam)).monospacedDigit().foregroundStyle(color)
         .multilineTextAlignment(.trailing)
-        .shadow(color: Paleta.lila.opacity(tam > 20 ? 0.5 : 0), radius: 8)
+        // (14/12/2026) el halo, detrás y aparte, en vez de la sombra encima: lo mismo que en Cuenta
+        .background(alignment: .trailing) { if tam > 20 { HaloCifra(tam: tam, color: Paleta.lila) } }
     }
 }
 
@@ -491,7 +515,23 @@ struct IslaAbajoSesion: View {
             }
             .padding(.horizontal, 6)
             BarraSeries(estado: estado).padding(.horizontal, 6)
+            // (tanda de diciembre) «Hecha»: la serie, marcada desde la isla
+            if estado.marca != nil { BotonHecha().padding(.horizontal, 6) }
         }
+    }
+}
+
+/// (tanda de diciembre) «Hecha»: marca la serie que toca (con los kilos y las repeticiones de su fila) sin desbloquear; el
+/// descanso empieza solo
+struct BotonHecha: View {
+    @Environment(\.isLuminanceReduced) private var tenue
+    var body: some View {
+        Button(intent: SerieHecha()) {
+            Pildora(texto: "Hecha", icono: "checkmark", ancho: true, alto: 34)
+        }
+        .buttonStyle(EstiloPulsar())
+        .opacity(tenue ? 0.55 : 1)
+        .accessibilityLabel("Serie hecha")
     }
 }
 
@@ -518,7 +558,13 @@ struct SesionBloqueada: View {
                     HStack(spacing: 7) {
                         // (premium 296) la serie, en su ficha de oro
                         Ficha(texto: s, icono: "repeat", color: Paleta.oro)
-                        PuntosSerie(serie: s)
+                        // (App Store, 15/12/2026) tras jugar a «La travesía» en el descanso, su etapa (con su huella) en lugar
+                        // de los puntos de la serie, hasta la serie siguiente
+                        if let et = estado.etapa {
+                            Ficha(texto: et, icono: "pawprint.fill", color: Paleta.lila).lineLimit(1).minimumScaleFactor(0.8)
+                        } else {
+                            PuntosSerie(serie: s)
+                        }
                     }
                     // (excelsior 578) y la serie que toca, desde la derecha (también en la isla)
                     .id(s)
@@ -526,7 +572,48 @@ struct SesionBloqueada: View {
                 }
                 LineaSeries(estado: estado)
                 BarraSeries(estado: estado).padding(.top, 2)
+                // (tanda de diciembre) «Hecha», sin desbloquear
+                if estado.marca != nil { BotonHecha().padding(.top, 4) }
             }
+        }
+        .padding(14)
+        .background(
+            ZStack {
+                LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda], startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [Paleta.oro.opacity(0.16), .clear], center: UnitPoint(x: 0.12, y: 0.5), startRadius: 0, endRadius: 170)
+            }
+        )
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+/// (Nativas, 14/12/2026: 7) La sesión de hoy en la pantalla bloqueada, a la hora del recordatorio (la pone el servidor, sin
+/// abrir la app): el nombre de la sesión y «Empezar», que abre la app y la empieza. Al empezar, pasa a la sesión en vivo.
+struct HoyBloqueada: View {
+    let estado: DescansoAtributos.ContentState
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(spacing: 8) {
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [Paleta.oro.opacity(0.28), Paleta.oro.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                    Circle().strokeBorder(Paleta.oro.opacity(0.45), lineWidth: 1)
+                    Image(systemName: "dumbbell.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Paleta.oro)
+                }
+                .frame(width: 62, height: 62)
+                .shadow(color: Paleta.oro.opacity(0.3), radius: 10)
+                LogoFBE(tam: 14)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    IconoEtiqueta(nombre: "calendar")
+                    Text("Hoy").font(.system(size: 14, weight: .bold))
+                }
+                .foregroundStyle(Paleta.lavanda)
+                Text(estado.sesion?.isEmpty == false ? estado.sesion! : "Sesión").font(.system(size: 22, weight: .bold)).foregroundStyle(Paleta.blanco)
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                Link(destination: Enlace.url("empezar")) { Pildora(texto: Textos.empezar, icono: "play.fill") }
+            }
+            Spacer(minLength: 0)
         }
         .padding(14)
         .background(

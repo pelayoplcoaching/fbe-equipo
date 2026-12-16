@@ -4,6 +4,7 @@
 //   supabase/integraciones-panel.ts          (v0.105, supabase/functions/integraciones: el calendario y Salud del iPhone)
 //   supabase/reloj-panel.ts                  (migración 058, supabase/functions/reloj: el modo reloj del Apple Watch)
 //   supabase/youtube-canal-panel.ts          (059, supabase/functions/youtube-canal: los últimos vídeos del canal del coach)
+//   supabase/apple-compras-panel.ts          (133, supabase/functions/apple-compras: FBE Esencial comprado con Apple)
 // Es exactamente el mismo código empaquetado; las pruebas comprueban que están al día: npm run funcion-panel
 import { build } from 'esbuild';
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -32,6 +33,12 @@ const CABECERAS = {
     '// Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: youtube-canal → pega TODO este',
     '// archivo → Deploy. Deja «Verify JWT» PUESTO (la llaman la app del coach y la de sus atletas, con su sesión).',
     '// No necesita secretos. El código fuente está en supabase/functions/youtube-canal.',
+  ],
+  'apple-compras': [
+    '// FBE Equipo · función «apple-compras» en un solo archivo (generado; no lo edites a mano).',
+    '// Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: apple-compras → pega TODO este archivo →',
+    '// Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama Apple, sin sesión; la de la app la comprueba ella).',
+    '// Secretos: APPLE_COMPRAS_CLAVE (el .p8), APPLE_COMPRAS_CLAVE_ID y APPLE_COMPRAS_EMISOR. Código: supabase/functions/apple-compras.',
   ],
 };
 

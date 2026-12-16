@@ -6,6 +6,89 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.331': {
+    // (16/12/2026: la 1.0.5 de FBE Esencial: tu primer mes antes de pagar, los avisos de Pelayo en Hoy, tu técnica revisada por
+    // ti, los objetivos que la app sigue sola, la pregunta del mes, el grupo de salida, la racha compartida y el permiso de
+    // Apple al borrar la cuenta; con la política 2026-12.65 y la migración 134. Textos aprobados por Pelayo a las 15:38
+    // («claude/tanda-1-0-5-textos.md»). Cada cosa sale en su sitio cuando toca: aquí no sale nada)
+  },
+  '0.330': {
+    // (16/12/2026: la llegada a FBE Esencial, pedida por Pelayo a las 07:24 y aprobada a las 07:30 («Ponte con todos»), con la
+    // política 2026-12.64 y sin migración. Es para quien llega nuevo a la app de iPhone: a quien ya tiene la app no le cambia
+    // nada, así que aquí no sale nada)
+  },
+  '0.329': {
+    // (15/12/2026: 16 mejoras de la travesía y de Aprende para la app 1.0.4, pedidas por Pelayo a las 15:25 y 15:30 («Ponte con
+    // todas»), con la política 2026-12.63 y sin migración. La frase, aprobada a las 16:03 («claude/travesia-aprende-textos.md»).
+    // Lo del iPhone (el widget, la etapa en la pantalla bloqueada, el icono, la postal de fondo, el aviso de repaso) va en la ficha
+    // de la tienda)
+    atleta: [
+      'En Aprende, «Seguir leyendo» te lleva a la guía que dejaste a medias, y puedes compartir una guía o una ficha con un enlace.',
+    ],
+  },
+  '0.328': {
+    // (15/12/2026: FBE Esencial en la app de iPhone con la compra de Apple, con la política 2026-12.62 y la migración 133. Sale
+    // con la app de la tienda que trae la compra; aquí no sale nada)
+  },
+  '0.327': {
+    // (15/12/2026: cinco más para la app 1.0.4 de la tienda, aprobadas por Pelayo a las 10:26, con la política 2026-12.61 y la
+    // migración 132. Todo es de la app de iPhone (la carrera al reloj, las zonas de cada cardio, la menopausia, Apple Music y
+    // compartir desde Fotos): sus novedades van en la ficha de la tienda («claude/app-store-1-0-4.md»). Aquí no sale nada)
+  },
+  '0.326': {
+    // (15/12/2026: el manual de la app, con los textos aprobados por Pelayo a las 08:53. Sin migraciones ni cambios de privacidad)
+    atleta: [
+      'Nuevo: el manual de la app, con cada parte paso a paso, dibujos y capturas. Lo tienes en «Más» y en Ajustes → «Ayuda».',
+    ],
+    coach: [
+      'Tus atletas tienen ya el manual de la app, en Ajustes → «Ayuda».',
+    ],
+  },
+  '0.325': {
+    // (14/12/2026: las nativas sin IA, aprobadas por Pelayo a las 20:13 y a las 21:11 («según tu criterio»), con la política
+    // 2026-12.60 y la migración 131. Lo del iPhone y el reloj (la cámara bloqueada, los anillos, el reloj sin el iPhone, Face
+    // ID, la sesión en la pantalla bloqueada, Salud) sale con la app 1.0.4 de la tienda; aquí, el ánimo del check-in)
+    atleta: [
+      'El check-in pregunta también qué tal de ánimo vas. Si usas la app de iPhone, lo puedes mandar a Salud.',
+    ],
+    coach: [
+      'En el check-in ves también el ánimo de la semana de cada atleta.',
+    ],
+  },
+  '0.324': {
+    // (14/12/2026: la tanda de diciembre, aprobada por Pelayo a las 10:54 («Ponte con 1,2,3,4,6,8 y 9»), con la política
+    // 2026-12.59. Sin migraciones. Lo del iPhone (la pantalla bloqueada, el reloj, la voz, la subida en segundo plano, Salud y
+    // los accesos del icono) sale con la app de la tienda que lo trae; aquí, «Tu año», que ya se ve sin ella)
+    atleta: [
+      '«Tu año» se compara con el año pasado, te dice qué tipo de atleta has sido y acaba con tus objetivos para 2027.',
+    ],
+  },
+  '0.323': {
+    // (14/12/2026: la IA del iPhone, tercera tanda, aprobada por Pelayo a las 8:27, con la política 2026-12.58. Sin migraciones.
+    // Las recetas con una foto, leer una captura y las órdenes nuevas de Siri salen con la app de la tienda que las trae)
+    atleta: [
+      'En la app de iPhone puedes contestar el check-in hablando: se rellena lo que cuentas y lo repasas antes de enviarlo.',
+      'En «Buscar en la app» puedes preguntar a las guías: «¿cómo respiro en la sentadilla?» te lleva al párrafo que lo explica.',
+    ],
+    coach: [
+      'En «Nuevo bloque», «Importar»: pegas una rutina (de Notion, un PDF o una nota) y se crean sus sesiones para revisarlas.',
+    ],
+  },
+  '0.322': {
+    // (14/12/2026: la IA del iPhone, segunda tanda, aprobada por Pelayo a las 7:12, con la política 2026-12.57. Sin migraciones.
+    // La inteligencia visual y Siri para abrir una receta salen con la app 1.0.3 de la tienda)
+    atleta: [
+      'En «Buscar en la app» puedes preguntar por tu historial: «¿cuánto hice en sentadilla en octubre?» y sale el dato, con su ficha.',
+      'En las recetas, «¿Qué ceno?» te propone tres de tus recetas que encajan con lo que te queda hoy y con lo que te apetece.',
+    ],
+  },
+  '0.321': {
+    // (13/12/2026: la IA del iPhone, aprobada por Pelayo a las 19:47, con la política 2026-12.56. Sin migraciones. Lo del
+    // iPhone sale con la app 1.0.3 de la tienda (sus novedades van allí); aquí, solo lo que ya se ve sin ella)
+    coach: [
+      'En la revisión semanal, el check-in de cada atleta marca si habla de dolor (y dónde), de dormir mal, de un viaje o de un cambio de horario.',
+    ],
+  },
   '0.320': {
     // (12/12/2026: «Traer de Salud», encendido con la política 2026-12.55, aprobada por Pelayo a las 08:08. Sin migraciones;
     // solo se ve en la app de iPhone)

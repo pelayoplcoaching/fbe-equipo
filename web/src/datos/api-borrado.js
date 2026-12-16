@@ -23,6 +23,8 @@ export async function anular(b) {
 export async function pendientes(b) {
   try { return (await b.rpc('solicitudes_borrado_pendientes', {})) || []; } catch (e) { if (falta112(e)) return []; throw e; }
 }
+// (coach, 134) antes de cerrarla: retirar el permiso de Apple de esa cuenta, si entró con Apple (si no se puede, se sigue)
+export const retirarApple = (b, id) => Promise.resolve(b.funcion?.('apple-compras', { revocar: id })).catch(() => null);
 // (coach) cerrarla: 'ok', 'sin_cuenta_acceso' (hay que borrar la cuenta en Supabase → Authentication → Users) o 'no'
 export async function cerrar(b, id) {
   return b.rpc('cerrar_solicitud_borrado', { p_id: id });

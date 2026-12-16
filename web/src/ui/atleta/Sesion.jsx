@@ -52,6 +52,9 @@ import { Metronomo } from './Metronomo.jsx';
 import { Intervalos } from './Intervalos.jsx';
 import { leerIntervalos, textoIntervalos } from '../../logica/intervalos.js';
 import { tempoDe } from '../../logica/tempo.js';
+// (nativas 4 y 5) el plan para el Apple Watch y la cola de «Hecha» de fuera: solo en la app, aparte (no pesa al abrir)
+let planRelojM = null;
+const cargarPlanReloj = () => (planRelojM ? Promise.resolve(planRelojM) : import('../../logica/plan-reloj.js').then((m) => { planRelojM = m; return m; }));
 import { MapaMuscular } from '../MapaMuscular.jsx';
 import { Preparacion, ConsejoDia } from './Preparacion.jsx';
 import { consejoPreparacion, subeCarga, caraDe } from '../../logica/preparacion.js';
@@ -129,11 +132,15 @@ import { sesionConCola, enColaDe } from '../../logica/sin-red.js';
 import { VideoYoutube, MiniGlobal, abrirMini } from '../YouTube.jsx';
 import { esYoutube, videoDe } from '../../logica/youtube.js';
 import { useMarcaPagina } from '../marca-pagina.js';
-import { avisaAlMovil, esApp } from '../nativo.js';
+import { avisaAlMovil, esApp, pluginNativo } from '../nativo.js';
 import { PulsoSesion } from './PulsoSesion.jsx';
 import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
+// (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
+const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
+
+const TOQUES_SESION = '.ejercicio-cab, .video-sesion-cab, .tarjeta-intervalos, .hoja-dialogo .accion-fila';
 
 // (belleza 164) el «después» de cada tipo de sesión para el resumen: su lista viaja con la sesión (datos/imagenes-trozos.json),
 // no con el arranque
@@ -145,9 +152,13 @@ const HojaCompartirEquipo = perezoso(() => import('../Comunidad.jsx'), 'HojaComp
 const TraerDeSalud = perezoso(() => import('./CardioSalud.jsx'), 'TraerDeSalud', { mientras: null });
 // (alta, tanda 3) lo de la primera semana de quien va por su cuenta, en su trozo
 const GuiaPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'GuiaPrimeraSesion', { mientras: null });
+// (IA del iPhone, tercera tanda) la nota dictada, en limpio: solo en la app de iPhone, en su propio trozo
+const NotaEnLimpio = perezoso(() => import('./NotaEnLimpio.jsx'), 'NotaEnLimpio', { mientras: null });
 const TarjetaReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'TarjetaReferencia', { mientras: null });
 const ResultadoReferencia = perezoso(() => import('./SerieReferencia.jsx'), 'ResultadoReferencia', { mientras: null });
 const HojaEscala = perezoso(() => import('./EscalaEsfuerzo.jsx'), 'HojaEscala', { mientras: null });
+// (IA del iPhone, 13/12/2026) dictar la serie que toca
+const DictarSerie = perezoso(() => import('./DictarSerie.jsx'), 'DictarSerie', { mientras: null });
 const QuePesoPongo = perezoso(() => import('./EsencialSesion.jsx'), 'QuePesoPongo', { mientras: null });
 const PrimerDia = perezoso(() => import('./EsencialSesion.jsx'), 'PrimerDia', { mientras: null });
 const FinPrimeraSesion = perezoso(() => import('./EsencialSesion.jsx'), 'FinPrimeraSesion', { mientras: null });
@@ -333,6 +344,48 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     } catch { hablar('No sé qué serie marcar', { forzar: true }); }
   };
   useEffect(() => { ponerAccionSerie(() => accionAuriculares.current?.()); return () => ponerAccionSerie(null); }, []);
+  // (tanda de diciembre) «Hecha» en la pantalla bloqueada, la isla o el Apple Watch: se apunta la serie que tocaba (solo si
+  // sigue tocando), con lo propuesto o con lo que se cambió en el reloj, a la hora en que se marcó. Se recogen al volver a
+  // la app, al llegar el aviso (si estaba despierta) y al abrir la sesión, cuando ya se sabe qué serie toca
+  // (nativas 5) En cola: con el Apple Watch sin el iPhone llegan varias a la vez, y cada una espera a ser la que toca
+  // (se apunta una por pintado, en orden; las de series ya hechas se olvidan)
+  const hechasFuera = useRef(null);
+  const colaFuera = useRef([]);
+  const aplicarFuera = useRef(null);
+  hechasFuera.current = (lista) => {
+    const ya = new Set(colaFuera.current.map((h) => h.marca));
+    colaFuera.current = [...colaFuera.current, ...(lista || []).filter((h) => h && typeof h.marca === 'string' && !ya.has(h.marca))];
+    aplicarFuera.current?.();
+  };
+  aplicarFuera.current = () => {
+    try {
+      if (!planRelojM) { cargarPlanReloj().then(() => aplicarFuera.current?.()).catch(() => {}); return; }
+      const { aplicar: h, resto } = planRelojM.siguienteFuera(colaFuera.current, prox, hechas);
+      colaFuera.current = resto;
+      if (!h) return;
+      const [pid, n] = String(h.marca).split(':');
+      const numero = Number(n);
+      const x = ejerciciosConExtras.find((y) => y.id === pid);
+      const pr = x ? propuestaDe(x, numero) : null;
+      const reps = Number.isFinite(h.reps) ? h.reps : pr?.reps;
+      if (!x || reps == null || reps === '') return;
+      const kg = Number.isFinite(h.kg) ? h.kg : (pr?.kg == null ? '' : (enLibras() ? vista(pr.kg) : pr.kg));
+      guardar(x, numero, { kg, reps, rpe: '' }, { desde: Number(h.t) });
+    } catch { /* (si no se sabe qué serie toca, se queda sin apuntar: la marca la ve en la sesión) */ }
+  };
+  useEffect(() => { if (colaFuera.current.length) aplicarFuera.current?.(); }, [hechas]);
+  const listaHechas = !!det.datos && !det.datos.sesion?.completada;
+  useEffect(() => { if (esApp()) cargarPlanReloj().catch(() => {}); }, []);
+  useEffect(() => {
+    if (!esApp() || !listaHechas) return undefined;
+    const tomar = () => import('../widgets-app.js').then((m) => m.tomarHechas()).then((l) => { if (l.length) hechasFuera.current?.(l); }).catch(() => {});
+    const al = (e) => { if (e?.detail?.accion === 'hecha') tomar(); };
+    const vis = () => { if (document.visibilityState === 'visible') tomar(); };
+    window.addEventListener('fbe-descanso', al);
+    document.addEventListener('visibilitychange', vis);
+    const t = setTimeout(tomar, 600);
+    return () => { clearTimeout(t); window.removeEventListener('fbe-descanso', al); document.removeEventListener('visibilitychange', vis); };
+  }, [listaHechas]);
   // (sonido 2, tanda 5) «¿Seguimos?»: si el descanso acabó y pasa un minuto sin marcar la serie, un recordatorio (y otro a los
   // tres minutos); al marcar una serie, se olvida
   const seguir = useRef({ fin: null, avisados: 0 });
@@ -518,6 +571,17 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   }, [det.datos]);
 
   useMarcaPagina('hay-sesion-vista', !!det.datos && !det.error && !resumen);
+  // (sesión bella, 886-1100) la marca de sus dos tandas de belleza: mientras hay sesión a la vista (la portada, las series,
+  // el descanso, sus hojas y el resumen), sus estilos (sesion-bella-a.css y sesion-bella-b.css) viajan con este trozo
+  useMarcaPagina('sbella');
+  // (sesión bella 1007-1010) lo que más se toca en la sesión y no decía nada en la mano: plegar y desplegar un ejercicio, el
+  // vídeo y los intervalos de arriba y las filas de la hoja «Más». Solo clases que ya nombra este trozo: nombrar aquí las
+  // del descanso (que son de otro trozo) llevaría sus estilos al CSS común
+  useEffect(() => {
+    const alTocar = (ev) => { const el = ev.target?.closest?.(TOQUES_SESION); if (el && !el.disabled) vibrar('toque'); };
+    document.addEventListener('click', alTocar, { capture: true, passive: true });
+    return () => document.removeEventListener('click', alTocar, { capture: true });
+  }, []);
   // (belleza 538) «La sesión, siempre de noche» (un ajuste): mientras se ve la sesión, el tema oscuro; al salir (o al
   // llegar al resumen), el de siempre
   const deNoche = leerAjustes().sesionNoche === true && !!det.datos && !det.error && !resumen;
@@ -683,7 +747,30 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         else if (prop?.reps) siguienteTxt += `: ${prop.reps} repeticiones`;
       } catch { /* sin propuesta: la serie */ }
     }
-    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null };
+    // (tanda de diciembre) y, para «Hecha» fuera de la app, la serie (su marca), sus kilos (en la unidad de la app) y
+    // repeticiones propuestos, y el descanso que va detrás (0 en mitad de una ronda de superserie)
+    let paraHecha = null;
+    if (pe && esApp()) {
+      try {
+        const prop = propuestaDe(pe, prox.numero);
+        if (prop?.reps != null && prop.reps !== '') {
+          const cuentaSig = Object.fromEntries(ejercicios.map((x) => [x.id, Object.keys(hechas[x.id] || {}).length]));
+          cuentaSig[pe.id] = (cuentaSig[pe.id] || 0) + 1;
+          const rs = trasSerie(ejercicios, cuentaSig, pe.id, descansoDe);
+          const kgV = prop.kg == null ? null : (enLibras() ? vista(prop.kg) : Number(prop.kg));
+          paraHecha = { marca: `${prox.id}:${prox.numero}`, kg: kgV, reps: Number(prop.reps), descansoSig: rs.enRonda ? 0 : (Number(rs.descanso) || 0),
+            unidad: enLibras() ? 'lb' : 'kg', paso: enLibras() ? 5 : kgV != null && kgV < 10 ? 1 : 2.5 };
+          // (nativas 4 y 5) el tempo (el reloj lo marca en la muñeca) y las series que vienen (para seguir sin el iPhone)
+          const tp = tempoDe(pe);
+          if (tp) paraHecha.tempo = tp.texto;
+          if (planRelojM) paraHecha.plan = planRelojM.planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
+            tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k) });
+        }
+      } catch { /* sin propuesta: sin «Hecha» fuera de la app */ }
+    }
+    // (nativas) y, para la cámara de la pantalla bloqueada, el ejercicio (el que hace de verdad), el de la sesión y la serie
+    const paraCamara = pe && esApp() ? { ejId: actualDe(pe).id || null, seId: pe.id || null, serieTxt: `Serie ${prox.numero} de ${pe.series}` } : null;
+    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null, ...(paraHecha || {}), ...(paraCamara || {}) };
   }
   // v0.63 (8): «Ahora toca» en el descanso: la serie que toca (la de la píldora), con su propuesta, la última vez, el
   // recordatorio o la nota de tu coach y los discos por lado
@@ -766,7 +853,10 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       partes.forEach((el, i) => { try { el.animate([{ transform: 'scaleY(1)', filter: 'brightness(1)' }, { transform: 'scaleY(2.2)', filter: 'brightness(1.4)', offset: 0.4 }, { transform: 'scaleY(1)', filter: 'brightness(1)' }], { duration: 620, delay: Math.min(i, 12) * 45, easing: 'cubic-bezier(.2, .9, .3, 1)' }); } catch { /* sin animaciones */ } });
     });
   };
-  async function guardar(e, numero, valoresVista) {
+  async function guardar(e, numero, valoresVista, { desde = null } = {}) {
+    // (tanda de diciembre) marcada fuera de la app (pantalla bloqueada, isla o reloj): con la hora en que se marcó, y el
+    // descanso, desde entonces (el mismo que ya corría allí)
+    const t0 = Number.isFinite(desde) && desde <= Date.now() && desde > Date.now() - 6 * 3600 * 1000 ? desde : Date.now();
     // v0.112: lo de la fila y del modo enfoque llega en la unidad de la app (en libras, si las tiene puestas); la base, en kilos
     const valores = enLibras() && valoresVista.kg != null && valoresVista.kg !== '' ? { ...valoresVista, kg: deVista(valoresVista.kg) } : valoresVista;
     const problema = problemaSerie(valores);
@@ -777,7 +867,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     const previa = hechas[e.id]?.[numero];
     // La hora de la serie es la de cuando se marcó por primera vez (corregirla no la cambia)
     const datos = { sesion_ejercicio_id: e.id, numero, kg: valores.kg, reps: valores.reps, rpe: valores.rpe === '' ? null : valores.rpe, sustituto_id: sust,
-      registrada_en: previa?.registrada_en || new Date().toISOString() };
+      registrada_en: previa?.registrada_en || new Date(t0).toISOString() };
     const local = { ...datos, id: previa?.id || `local-${e.id}-${numero}` };
     setHechas((h) => ({ ...h, [e.id]: { ...h[e.id], [numero]: local } }));
     // (pulido 7: y un tic suave; sonido, tanda 1: que sube de nota con cada serie del ejercicio y resuelve en la última)
@@ -889,7 +979,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       const { sig, texto, voz, aviso: avisoMovil } = textosSiguiente(lista, hechasTras, rP.siguiente, e.id);
       // v0.50: el temporizador sale en la página, debajo de este ejercicio (o de su superserie)
       // (sonido, tanda 1) cambia: tras este descanso toca otro ejercicio (suena su aviso propio)
-      if (r.descanso) cambiarDescanso({ fin: Date.now() + r.descanso * 1000, total: r.descanso, prioridad: e.prioridad, texto, voz, aviso: avisoMovil, tras: e.id, inicio: Date.now(), empuje, cambia: !!sig && sig.id !== e.id, ultimoEj: !!sig && sig.id !== e.id && lista.at(-1)?.id === sig.id });
+      if (r.descanso) cambiarDescanso({ fin: t0 + r.descanso * 1000, total: r.descanso, prioridad: e.prioridad, texto, voz, aviso: avisoMovil, tras: e.id, inicio: t0, empuje, cambia: !!sig && sig.id !== e.id, ultimoEj: !!sig && sig.id !== e.id && lista.at(-1)?.id === sig.id });
       else if (r.enRonda) { cambiarDescanso(null); setSsPasa({ id: e.id, n: Date.now() }); avisoConCambio(`Ahora ${nombreCon(sig)}, sin descanso`); hablar(`Sin descanso. ${voz}`); setTimeout(() => sonarFBE('superserie'), 260); }   // (sonido 2) el paso de la superserie
       else hablar(voz);
       if (sig && sig.id !== e.id) {
@@ -1655,6 +1745,14 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
             {luego && !completo && <button class="btn-texto btn-luego" onClick={luego} aria-label={`Máquina ocupada: hacer ${etiqueta ? 'la superserie' : ej.nombre} luego`}><Icono n="reloj" /> Máquina ocupada{'\u00a0'}· hacerlo luego</button>}
             <button class="btn-texto" onClick={() => { nacida.current = { k: filas + 1, t: Date.now() }; setExtra(filas - e.series + 1); }}><Icono n="mas" /> Añadir serie</button>
             {quitable && <button class="btn-texto btn-quitar-serie" onClick={() => { setExtra(Math.max(0, quitable - 1 - e.series)); setBorr((b) => { const n = { ...b }; delete n[quitable]; return n; }); }} aria-label={`Quitar la serie ${quitable}, la añadida`}><Icono n="menos" /> Quitar serie {quitable}</button>}
+            {/* (IA del iPhone) dicha en voz alta, se rellena la serie que toca (no se marca sola) */}
+            {activa && !completo && <DictarSerie numero={activa} porTiempo={porTiempo} libras={enLibras()} alEntender={(r) => {
+              if (r.kg != null) cambiarBorr(activa, 'kg', fmtV(r.kg, 2));
+              if (r.reps != null) cambiarBorr(activa, 'reps', String(r.reps));
+              if (r.rpe != null) cambiarBorr(activa, 'rpe', r.rpe);
+              const partes = [r.reps != null ? (porTiempo ? `${r.reps} s` : `${r.reps} rep.`) : null, r.kg != null ? `${num(r.kg, 2)} ${enLibras() ? 'lb' : 'kg'}` : null, r.rpe != null ? `esfuerzo ${num(r.rpe)}` : null].filter(Boolean);
+              aviso(`Serie ${activa}: ${partes.join(', ')}. Revísala y márcala como hecha`);
+            }} />}
           </div>
           {/* (3/12/2026, capítulo de selección) FBE Esencial: al acabarlo, una vez, «¿Qué tal este ejercicio?» (si no es básico) */}
           {completo && <QueTal e={e} ej={ej} sesionId={sesionId} />}
@@ -1910,6 +2008,7 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
   const [rpe, setRpe] = useState(sesion.rpe_sesion ?? null);
   const [min, setMin] = useState(sesion.duracion_min ?? estimado);
   const [nota, setNota] = useState(sesion.nota_atleta || '');
+  const [dictada, setDictada] = useState(false);   // (IA del iPhone) la ha dictado: se puede dejar en limpio
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState(null);
   // Cardio: si la sesión lo lleva pautado (o es de cardio), se apunta modalidad y kilómetros; los minutos son los de la sesión
@@ -1930,6 +2029,8 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
   const [fcMedia, setFcMedia] = useState(h0?.fc_media ?? null);
   const [fcMax, setFcMax] = useState(h0?.fc_max ?? null);
   const [dolor, setDolor] = useState(h0?.dolor ?? null);
+  // (1.0.4) el tiempo en cada zona de pulso, al traer el cardio de Salud (con su consentimiento de datos de salud)
+  const [zonasC, setZonasC] = useState(h0?.zonas ?? null);
   const esCarrera = conCardio && modalidad === 'carrera';
   const conSegundos = esCarrera && ['carrera', 'test'].includes(sesion.cardio?.tipo);
   const guardarTodo = async () => {
@@ -1938,6 +2039,7 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
       const minutos = cardioAparte ? minCardio : min;
       if (!minutos) throw new Error('Para el cardio hacen falta los minutos.');
       const extra = esCarrera ? { desnivel, ...(conSegundos ? { seg: segExtra } : {}), ...(salud ? { semaforo, fc_media: fcMedia || null, fc_max: fcMax || null, dolor } : {}) } : {};
+      if (salud && zonasC) extra.zonas = zonasC;
       if (extra.fc_media && extra.fc_max && extra.fc_max < extra.fc_media) throw new Error('La FC máxima no puede ser menor que la media.');
       const hecho = limpiarCardioHecho({ modalidad, minutos, km, ...extra });
       if (!hecho) throw new Error(esCarrera ? 'Revisa lo de la carrera: minutos, kilómetros y, si las pones, pulsaciones de 40 a 240.' : 'Revisa los minutos y los kilómetros del cardio.');
@@ -1958,7 +2060,9 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
           </div>
           {cardioAparte && <div class="fila-campos"><span class="peq secundario" style="align-self:center">Kilómetros, si los sabes</span><Paso id="t-km" valor={km} paso={0.5} min={0} max={200} dec={1} etiqueta="kilómetros" alCambiar={setKm} /></div>}
           <span class="ayuda">{km && (cardioAparte ? minCardio : min) ? `Ritmo: ${ritmo(cardioAparte ? minCardio : min, km, modalidad)}` : cardioAparte ? 'Minutos de cardio aparte de la sesión; los kilómetros, si los sabes (si no, déjalos a 0).' : 'Kilómetros, si los sabes (si no, déjalo a 0).'}</span>
-          {CARDIO_DE_SALUD && esApp() && <TraerDeSalud fecha={fecha} alElegir={(x) => { setModalidad(x.modalidad); if (cardioAparte) setMinCardio(x.minutos); else setMin(x.minutos); setKm(x.km ?? null); }} />}
+          {CARDIO_DE_SALUD && esApp() && <TraerDeSalud fecha={fecha} conPulso={!!salud} alElegir={(x) => { setModalidad(x.modalidad); if (cardioAparte) setMinCardio(x.minutos); else setMin(x.minutos); setKm(x.km ?? null); setZonasC(null); }}
+            alPulso={(x) => { setZonasC(x.zonas || null); if (x.fc_media && !fcMedia) setFcMedia(x.fc_media); if (x.fc_max && !fcMax) setFcMax(x.fc_max); }} />}
+          {salud && zonasC && <BarraZonas zonas={zonasC} />}
         </div>
       )}
       {esCarrera && (
@@ -2002,8 +2106,9 @@ function Terminar({ sesion, semana, inicio, minutosSugeridos = null, duracionSer
         <Paso id="t-min" valor={min} paso={conCardio && !cardioAparte ? 1 : 5} max={conCardio && !cardioAparte ? 600 : 300} dec={0} etiqueta={conCardio && !cardioAparte ? 'minutos de cardio' : 'minutos de sesión'} alCambiar={setMin} />
       </div>
       <div class="campo">
-        <div class="separa"><label for="t-nota">{suyo ? 'Nota' : 'Nota para tu coach'}</label><Dictar alTexto={(t) => setNota((n) => (n ? `${n.trimEnd()} ${t}` : t))} etiqueta="Dictar la nota" /></div>
+        <div class="separa"><label for="t-nota">{suyo ? 'Nota' : 'Nota para tu coach'}</label><Dictar alTexto={(t) => { setNota((n) => (n ? `${n.trimEnd()} ${t}` : t)); setDictada(true); }} etiqueta="Dictar la nota" /></div>
         <textarea id="t-nota" class="area" placeholder="Cómo te has sentido, molestias, cambios que hayas hecho…" value={nota} onInput={(e) => setNota(e.currentTarget.value)} />
+        {dictada && pluginNativo('FbeApp')?.iaResponder && <NotaEnLimpio texto={nota} alUsar={setNota} />}
         {duracionSeries && !sesion.completada && <span class="ayuda">La duración la hemos sacado de tus series (de la primera a la última). Cámbiala si no cuadra.</span>}
       </div>
       {error && <div class="error" role="alert">{error}</div>}

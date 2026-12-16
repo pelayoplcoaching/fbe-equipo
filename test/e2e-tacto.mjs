@@ -180,8 +180,11 @@ export async function probarTacto({ navegador, check, base = 'http://localhost:4
   const ctxA = await movil({ reducedMotion: 'no-preference' });
   try {
     const { dedo, arrastrar } = await entrar(ctxA, '?demo', /Ana López/);
+    // (Hoy bello 1121) con dos o más filas hechas en «Tu día», las hechas se recogen en «N hechas»: se abre primero
+    const recogidas = p.locator('.tu-dia ul[data-hb-recoge] > li[data-hb-primera] > .fila-dia');
+    if (!(await p.getByRole('button', { name: /^Tu peso/ }).count()) && await recogidas.count()) { await recogidas.first().scrollIntoViewIfNeeded(); await recogidas.first().click(); await p.waitForTimeout(300); }
     const plegable = p.getByRole('button', { name: /^Tu peso/ }).first();
-    if (await plegable.count() && !(await p.getByRole('button', { name: /Apuntar el de hoy|Cambiarlo/ }).count())) { await plegable.scrollIntoViewIfNeeded(); await plegable.click(); }
+    if (await plegable.count() &&!(await p.getByRole('button', { name: /Apuntar el de hoy|Cambiarlo/ }).count())) { await plegable.scrollIntoViewIfNeeded(); await plegable.click(); }
     const apuntar = p.getByRole('button', { name: /Apuntar el de hoy|Cambiarlo/ }).first();
     await apuntar.scrollIntoViewIfNeeded();
     await apuntar.click();

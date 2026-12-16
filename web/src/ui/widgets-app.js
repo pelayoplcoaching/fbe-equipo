@@ -10,6 +10,7 @@
 //   · olvidarWidgets(): al cerrar sesión, que los widgets no enseñen nada de nadie.
 import { pluginNativo } from './nativo.js';
 import { fechaMadrid } from '../logica/fechas.js';
+import { rutaAprende, rutaDe } from '../logica/aprende-ruta.js';
 
 const W = () => pluginNativo('FbeWidgets');
 export const hayWidgets = () => !!W();
@@ -24,7 +25,7 @@ const CONVERTIR = {
   hoy: (L, e) => L.piezaHoy(e), semana: (L, e) => L.piezaSemana(e), s: (L, e) => L.piezaSuplementos(e), p: (L, e) => L.piezaProtocolos(e),
   // (lo de mañana: Hoy deja la fecha y la sesión que toca; la semana, su número y el bloque salen de sus piezas de hoy, sin
   // la racha, que cambia según lo de hoy)
-  menu: (L, e) => L.piezaMenu(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
+  menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
 async function mandar() {
@@ -68,6 +69,8 @@ export function olvidarWidgets() {
   Promise.resolve(W()?.borrar?.()).catch(() => {});
   // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie
   import('./app-extra.js').then((m) => m.borrarBuscador()).catch(() => {});
+  // (nativas) y lo que enseñaba la cámara de la pantalla bloqueada
+  if (pluginNativo('FbeApp')?.camaraContexto) import('./tecnica/camara-nativa.js').then((m) => m.ponerContextoCamara(null)).catch(() => {});
 }
 
 // Lo marcado en los widgets: [{ tipo, id, hecho, fecha, t }] (y la cola queda vacía)
@@ -94,11 +97,24 @@ export function aplicarMarcas({ api, backend }) {
     if (!marcas.length) return 0;
     const { ordenesDeMarcas } = await import('../logica/widgets.js');
     let n = 0;
+    // (IA del iPhone, 13/12/2026) el peso dicho a Siri (logica/siri.js)
+    const pesos = marcas.some((m) => m?.tipo === 'peso') ? (await import('../logica/siri.js')).pesosDeMarcas(marcas, fechaMadrid()) : [];
+    if (pesos.length) {
+      try {
+        const yo = await api.miAtleta();
+        if (yo?.id) for (const p of pesos) { await api.guardarPeso(yo.id, p.fecha, p.kg); n++; }
+      } catch { /* (si no se puede, no frena lo demás) */ }
+    }
     for (const o of ordenesDeMarcas(marcas, fechaMadrid())) {
       try {
         if (o.tipo === 'suplemento') await api.tomarSuplemento(o.id, o.fecha, o.hecho);
         else if (o.tipo === 'protocolo') await (await import('../datos/api-protocolos.js')).marcarProtocolo(backend, o.id, o.hecho, o.fecha);
         else if (o.tipo === 'comida') await api.cambiarMenu({ id: o.id }, { hecho: o.hecho });
+        // (App Store, 15/12/2026) el repaso desde el aviso: «Lo sabía» sube el apunte de caja; «No lo sabía», vuelve a mañana
+        else if (o.tipo === 'repaso') {
+          const yo = await api.miAtleta();
+          if (yo?.id) (await import('./apuntes.js')).guardarVisto(yo.id, o.id, o.fecha, o.hecho, api, o.hecho ? 'bien' : 'otra');
+        }
         n++;
       } catch { /* (una que no se pueda apuntar no frena las demás) */ }
     }
@@ -144,7 +160,7 @@ export function guardarRemitente({ nombre = null, foto = null } = {}) {
 // isla dinámica: su nombre, el reloj de la sesión, lo que toca y las series hechas; en los descansos, la cuenta atrás de
 // siempre. Sale de «Sesión en curso» (ui/en-curso.js, lo que guarda la sesión al pintarse); al terminarla (se borra), se
 // quita. Nada de salud: lo mismo que la píldora.
-let atletaSesion = null, oyendoSesion = false, enVivo = false, ultimaSesion = '', leerEnCursoF = null;
+let atletaSesion = null, oyendoSesion = false, enVivo = false, ultimaSesion = '', leerEnCursoF = null, sesionEntreno = null;
 const sesionDe = () => (atletaSesion && leerEnCursoF ? leerEnCursoF(atletaSesion) : null);
 export async function seguirSesion(atletaId) {
   if (!W()?.sesionVivo || !atletaId) return;
@@ -157,6 +173,8 @@ function ponerSesionViva() {
   const P = W();
   if (!P?.sesionVivo || !atletaSesion) return false;
   const x = sesionDe();
+  // (nativas) lo que toca, para la cámara de la pantalla bloqueada («Grabar la serie»)
+  if (pluginNativo('FbeApp')?.camaraContexto) import('./tecnica/camara-nativa.js').then((m) => m.ponerContextoCamara(x ? { ejercicio: x.ejercicio, serie: x.serieTxt, marca: x.marca, ejercicioId: x.ejId, sesionEjercicioId: x.seId } : null)).catch(() => {});
   if (!x) {
     if (enVivo) { enVivo = false; ultimaSesion = ''; Promise.resolve(P.descansoTerminar?.()).catch(() => {}); }
     return false;
@@ -165,11 +183,28 @@ function ponerSesionViva() {
   const d = x.descanso;
   if (d && Number(d.fin) > Date.now() && !Number.isFinite(d.pausa)) return true;
   const e = { sesion: limpio(x.nombre), desde: Number(x.desde) > 0 ? Number(x.desde) : undefined, ejercicio: limpio(x.ejercicio), siguiente: limpio(x.siguiente), hechas: x.hechas, total: x.total };
+  // (tanda de diciembre) «Hecha» en la pantalla bloqueada, la isla y el reloj: la serie (su marca), lo propuesto y el descanso
+  if (typeof x.marca === 'string' && x.marca && Number.isInteger(x.reps)) {
+    Object.assign(e, { marca: x.marca.slice(0, 80), reps: x.reps, descanso: Math.max(0, Math.min(900, Math.round(Number(x.descansoSig) || 0))), unidad: x.unidad === 'lb' ? 'lb' : 'kg', paso: Number(x.paso) || 2.5 });
+    if (Number.isFinite(x.kg)) e.kg = x.kg;
+    // (nativas 4 y 5) para el Apple Watch: el tempo (lo marca en la muñeca) y las series que vienen (sigue sin el iPhone)
+    if (typeof x.tempo === 'string' && x.tempo) e.tempo = x.tempo.slice(0, 12);
+    if (Array.isArray(x.plan) && x.plan.length) e.plan = x.plan.slice(0, 30);
+  }
   const k = JSON.stringify(e);
   if (k === ultimaSesion) return true;
+  // (nativas 3) al empezar la sesión, con «Tus sesiones en los anillos» y sin reloj, el entreno en el propio iPhone (iOS 26)
+  if (!enVivo && x.id && x.id !== sesionEntreno) { sesionEntreno = x.id; Promise.resolve(pluginNativo('FbeSalud')?.entrenoEmpezar?.({ nombre: limpio(x.nombre) || '' })).catch(() => {}); }
   ultimaSesion = k; enVivo = true;
   Promise.resolve(P.sesionVivo(e)).catch(() => { ultimaSesion = ''; });
   return true;
+}
+
+// (tanda de diciembre) Las series marcadas «Hecha» fuera de la app (y se olvidan allí): [{ marca, t, kg?, reps? }]
+export async function tomarHechas() {
+  const P = W();
+  if (!P?.seriesHechas) return [];
+  try { const r = await P.seriesHechas(); return Array.isArray(r?.lista) ? r.lista.filter((h) => h && typeof h.marca === 'string') : []; } catch { return []; }
 }
 
 // Lo que se toca en la pantalla bloqueada llega como evento de la ventana («fbe-descanso», detail: { accion, fin })
@@ -187,16 +222,50 @@ export function oirDescanso() {
 // Los widgets abren la app con fbeequipo://<sitio> (el plugin App avisa con appUrlOpen, también si la app estaba cerrada):
 // cada sitio, a su pantalla
 // (fbeequipo://empezar: «Empieza mi sesión» de Siri y Atajos; #empezar lleva a Hoy y abre la sesión que toca, ui/atleta/AtletaApp.jsx)
-const SITIOS = { sesion: '#hoy', empezar: '#empezar', hoy: '#hoy', llegas: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+// (13/12/2026) cada widget, a su sitio exacto y no solo a la app: «Hoy» (y la sesión en vivo) abre la sesión de hoy (#sesion: si
+// ya hay una abierta, se queda en ella; ui/atleta/AtletaApp.jsx); «Cómo llegas» y «Lo de hoy» bajan en Hoy hasta su tarjeta
+// (ANCLAS: la tarjeta lleva data-widget, un atributo, para no repartir sus estilos entre dos trozos)
+// (13/12/2026, remate de widgets) cada casilla de «Lo de hoy» abre su tarjeta (suplementos o protocolos); «Menú de hoy»,
+// la comida que toca en Comidas (fbeequipo://ir/comidas/cena); «Por revisar», la bandeja con su filtro
+// (fbeequipo://ir/revisar/sesiones: lo recoge CoachApp)
+const SITIOS = { sesion: '#sesion', empezar: '#empezar', travesia: '#travesia', hoy: '#hoy', llegas: '#hoy', suplementos: '#hoy', protocolos: '#hoy', semana: '#semana', comidas: '#comidas', revisar: '#revisar', atletas: '#radar' };
+const ANCLAS = { llegas: 'llegas', hoy: 'lodehoy', suplementos: 'suplementos', protocolos: 'protocolos' };
+export function anclaDeEnlace(url) {
+  const u = String(url || '').trim();
+  const toma = /^fbeequipo:\/\/ir\/comidas\/([a-z_]{1,20})$/i.exec(u);
+  if (toma) return `toma-${toma[1].toLowerCase()}`;
+  const m = /^fbeequipo:\/\/([a-z]+)\/?$/i.exec(u);
+  return m ? ANCLAS[m[1].toLowerCase()] || null : null;
+}
+// Baja hasta la tarjeta en cuanto está pintada (la app puede estar arrancando): hasta 5 s; y otra vez un momento después,
+// por si Hoy recupera la altura en la que se dejó
+function irAAncla(a) { irASelector(`[data-widget~="${a}"]`); }
+// (13/12/2026) lo mismo con cualquier selector (los avisos: la comida de ahora, la fila de tus hábitos)
+export function irASelector(sel) {
+  let n = 0;
+  const ver = () => {
+    let el = null;
+    try { el = typeof document !== 'undefined' && document.querySelector(sel); } catch { return; }
+    if (!el) { if (++n < 34) setTimeout(ver, 150); return; }
+    const quieto = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } })();
+    const bajar = (suave) => { try { el.scrollIntoView({ block: 'center', behavior: suave && !quieto ? 'smooth' : 'auto' }); } catch { /* */ } };
+    bajar(true);
+    setTimeout(() => { if (el.isConnected) bajar(false); }, 450);
+  };
+  ver();
+}
 // (mejoras nativas, 11/12/2026) también fbeequipo://ir/<pantalla> (el buscador del iPhone, Spotlight) y los enlaces de la
 // web que abren la app (https://atletas.fuerzabasadaenevidencia.com/…#pantalla, enlaces universales)
 const RUTA_SEGURA = /^#[a-z]+(?:\/[a-z0-9_-]{1,60}|\/[0-9a-f-]{36})?$/;
+// (App Store, 15/12/2026) y las de «Aprende» (una guía, una ficha o una palabra: logica/aprende-ruta.js), que llevan dos
+// tramos y, en una palabra, mayúsculas o letras con tilde
+const deAprende = (h) => { let x = h; try { x = decodeURIComponent(h); } catch { /* tal cual */ } const ap = rutaAprende(x); return ap ? rutaDe(ap.tipo, ap.valor, ap.seccion) : null; };
 export function pantallaDeEnlace(url) {
   const u = String(url || '').trim();
-  const ir = /^fbeequipo:\/\/ir\/([a-z0-9_/-]{1,80})$/i.exec(u);
-  if (ir) { const h = `#${decodeURIComponent(ir[1]).toLowerCase()}`; return RUTA_SEGURA.test(h) ? h : null; }
+  const ir = /^fbeequipo:\/\/ir\/([a-z0-9_/%.-]{1,160})$/i.exec(u);
+  if (ir) { const ap = deAprende(`#${ir[1]}`); if (ap) return ap; let d = ir[1]; try { d = decodeURIComponent(d); } catch { return null; } const h = `#${d.toLowerCase()}`; return RUTA_SEGURA.test(h) ? h : null; }
   const web = /^https:\/\/atletas\.fuerzabasadaenevidencia\.com(\/[^#?]*)?(?:\?[^#]*)?(#.*)?$/i.exec(u);
-  if (web) return web[2] && RUTA_SEGURA.test(web[2]) ? web[2] : '#hoy';
+  if (web) return web[2] && deAprende(web[2]) ? deAprende(web[2]) : web[2] && RUTA_SEGURA.test(web[2]) ? web[2] : '#hoy';
   const m = /^fbeequipo:\/\/([a-z]+)(?:\/([0-9a-f-]{36}))?\/?$/i.exec(u);
   if (!m) return null;
   const sitio = m[1].toLowerCase();
@@ -209,7 +278,37 @@ export function oirEnlaces() {
   if (oyendoEnlaces || !A?.addListener) return;
   oyendoEnlaces = true;
   Promise.resolve(A.addListener('appUrlOpen', (d) => {
+    // (IA del iPhone, tercera tanda) Siri: «pregunta a FBE Equipo» (buscar?q=…) y «¿qué ceno hoy?» (que-ceno)
+    if (/^fbeequipo:\/\/ir\/buscar(\?|\/?$)/i.test(String(d?.url || ''))) {
+      import('./buscar-pedido.js').then((b) => { const q = b.preguntaDeEnlace(d.url); if (q != null) b.pedirBusquedaApp(q); }).catch(() => {});
+      return;
+    }
+    // (tanda de diciembre) el acceso rápido «Apuntar mi peso»: a Hoy, con su campo abierto (como el atajo de la barra)
+    if (/^fbeequipo:\/\/ir\/peso\/?$/i.test(String(d?.url || ''))) {
+      if (location.hash !== '#hoy') location.hash = '#hoy';
+      import('./atleta/barra-gestos.jsx').then((m) => m.tocarEnHoy('peso', {})).catch(() => {});
+      return;
+    }
+    if (/^fbeequipo:\/\/ir\/que-ceno\/?$/i.test(String(d?.url || ''))) {
+      Promise.all([import('./que-ceno-pedido.js'), import('./app-extra.js')]).then(([q, x]) => q.pedirQueCeno({ enComidas: x.recetasEn() === 'comidas' })).catch(() => {});
+      return;
+    }
     const h = pantallaDeEnlace(d?.url);
-    if (h && h !== location.hash) location.hash = h;
+    // (IA del iPhone, 13/12/2026) una receta del buscador del iPhone: a Recetas, con ella buscada
+    const receta = h && /^#recetas\/([a-z0-9-]{1,60})$/.exec(h);
+    // (segunda tanda, 14/12/2026) también de la inteligencia visual y de Siri; quien lleva la nutrición tiene el recetario dentro
+    // de Comidas (app-extra.js, recetasEn): ahí, en su vista «Recetario»
+    if (receta) {
+      // (la vista de Comidas se guarda como lo hace usePreferencia, en JSON; importar preferencias.js aquí lo sacaría del arranque)
+      Promise.all([import('./busqueda-pedida.js'), import('./app-extra.js')]).then(([b, x]) => {
+        b.pedirBusqueda('recetas', receta[1].replace(/-/g, ' '));
+        if (x.recetasEn() === 'comidas') { try { localStorage.setItem('fbe-comidas-vista', '"equipo"'); } catch { /* */ } location.hash = '#comidas'; } else location.hash = '#recetas';
+      }).catch(() => {});
+      return;
+    }
+    // (13/12/2026) #sesion se pone siempre (aunque ya se esté en ella, para abrir la de hoy) y la app la deja luego en #hoy
+    if (h && (h !== location.hash || h === '#sesion')) location.hash = h;
+    const a = anclaDeEnlace(d?.url);
+    if (a) irAAncla(a);
   })).catch(() => { oyendoEnlaces = false; });
 }

@@ -10,12 +10,35 @@ import { nombreDePila } from '../logica/bienvenida.js';
 import { CampoPuerta, DiezPuntos, Casillas, Reenviar, DibujoCorreo, PersonaDemo, BarraPasos, useTiembla } from './Puerta.jsx';
 import { quienEntro } from './quien-entro.js';
 import { formaDelCodigo } from './entrada-codigo.js';
-import { guardarActivacionPendiente } from './App.jsx';
+import { guardarActivacionPendiente, leerActivacionPendiente } from './App.jsx';
+import { conComprasApple, compraAbiertaAhora } from './esencial-compra.js';
+import { perezoso } from './perezoso.jsx';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../legal-version.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { CieloHora } from './Cielo.jsx';
 import { CORREO_CONTACTO } from '../logica/esencial.js';
 import { invitacionDelEnlace, CLAVE_ALGUNA_VEZ, TextoPrivacidad } from './Acceso.jsx';
+import { pluginNativo } from './nativo.js';
+import { leerLlegada, llegadaPendiente, resumenPlan } from '../logica/esencial-llegada.js';
+// (FBE Esencial en el App Store) la pantalla de los planes, en su trozo (solo la app de iPhone con la compra de Apple)
+const PlanesEsencial = perezoso(() => import('./EsencialCompra.jsx'), 'PlanesEsencial', { mientras: null });
+// (La llegada a FBE Esencial, 16/12/2026) la portada, las cuatro preguntas y «Tu plan está listo», en su trozo
+const PortadaEsencial = perezoso(() => import('./EsencialLlegada.jsx'), 'PortadaEsencial', { mientras: null });
+const PreguntasLlegada = perezoso(() => import('./EsencialLlegada.jsx'), 'PreguntasLlegada', { mientras: null });
+const PlanListo = perezoso(() => import('./EsencialLlegada.jsx'), 'PlanListo', { mientras: null });
+// (en un navegador automático, las pruebas piden la llegada en la demo con «fbe-probar-llegada»: fuera de la demo no hace falta)
+const probarLlegada = () => { try { return !!navigator.webdriver && localStorage.getItem('fbe-probar-llegada') === '1'; } catch { return false; } };
+// (Entrar con Apple, 16/12/2026) el nombre que da Apple la primera vez: se guarda hasta que hay sesión y se pone en su perfil
+// (de él sale el nombre de su ficha al comprar)
+const CLAVE_NOMBRE_APPLE = 'fbe-nombre-apple';
+const conEntrarApple = () => !!pluginNativo('FbeApp')?.entrarConApple;
+// ¿En este iPhone se puede empezar con FBE Esencial sin código? (la app trae la compra y ya está abierta: desde el 3/1; en
+// TestFlight y para el revisor de Apple, siempre)
+function useEsencialApple(activo = true) {
+  const [si, setSi] = useState(false);
+  useEffect(() => { if (activo && conComprasApple()) compraAbiertaAhora().then(setSi).catch(() => {}); }, [activo]);
+  return si;
+}
 
 const algunaVez = () => { try { return localStorage.getItem(CLAVE_ALGUNA_VEZ) === '1'; } catch { return true; } };
 
@@ -211,14 +234,24 @@ export function Acceso() {
   const { backend, modo } = useApp();
   // (alta, 2) con el enlace de la invitación, directamente «Activa tu cuenta», con su código
   const enlace = invitacionDelEnlace();
-  const [vista, setVista] = useState(enlace ? 'activar' : 'entrar'); // entrar | activar | recuperar
+  // (464) si la sesión se acabó sin «Cerrar sesión», quien entró la última vez (más abajo, su email y su cursor)
+  const [quien] = useState(quienEntro);
+  // (La llegada a FBE Esencial, 16/12/2026) quien abre la app de iPhone sin cuenta (nunca ha entrado en este iPhone, o vio su
+  // plan y no compró), cuando FBE Esencial ya se puede comprar: la portada en lugar del formulario. Mientras se pregunta a la
+  // app si la compra está abierta, nada (un instante): así no asoma el formulario de entrar.
+  const [llegada, setLlegada] = useState(leerLlegada);
+  const llegadaPosible = !enlace && !quien && conComprasApple() && (modo !== 'demo' || probarLlegada()) && (!algunaVez() || llegadaPendiente(llegada));
+  const [vista, setVista] = useState(enlace ? 'activar' : llegadaPosible ? 'cargando' : 'entrar'); // entrar | activar | recuperar | esencial | portada | preguntas | plan
+  const [respuestas, setRespuestas] = useState(() => llegada?.respuestas || null);
+  useEffect(() => {
+    if (vista !== 'cargando') return;
+    compraAbiertaAhora().then((si) => setVista((v) => (v === 'cargando' ? (si ? 'portada' : 'entrar') : v))).catch(() => setVista('entrar'));
+  }, []);
   const [error, setError] = useState(errorDelEnlace);
   const [ocupado, setOcupado] = useState(false);
   // (alta, 6) el email que ya escribió al activar, si resulta que ya tenía cuenta (para entrar o recuperar la contraseña)
   const [email, setEmail] = useState('');
-  // (belleza 455 y 464) si la sesión se acabó sin «Cerrar sesión», quien entró la última vez: su email ya puesto y el
-  // cursor en la contraseña
-  const [quien] = useState(quienEntro);
+  // (belleza 455 y 464) quien entró la última vez (arriba): su email ya puesto y el cursor en la contraseña
   const primera = !algunaVez() && modo !== 'demo';
   // (diseño, tanda 12) al cambiar de formulario se empieza arriba: si no, viniendo de una pantalla más larga, el título
   // del nuevo quedaba cortado
@@ -236,10 +269,28 @@ export function Acceso() {
 
   const esencial = esEsencial(backend, enlace);
   const deVuelta = !!quien && !email;
+  const conApple = useEsencialApple((modo !== 'demo' || probarLlegada()) && !enlace);
+  const enLlegada = ['cargando', 'portada', 'preguntas', 'plan', 'esencial'].includes(vista);
+  // (desde «Entra en tu cuenta»: sin plan visto, a las preguntas; con su plan, a crear la cuenta)
+  const irEmpezar = () => { setError(null); setVista(llegadaPendiente(llegada) ? 'esencial' : 'preguntas'); };
   return (
-    <Marco vista={vista} esencial={esencial} fondoDeSiempre>
+    <Marco vista={vista} esencial={esencial || enLlegada} fondoDeSiempre>
+      {vista === 'cargando' && <div class="lle-cargando" aria-busy="true" />}
+      {vista === 'portada' && <PortadaEsencial llegada={llegada} alEmpezar={() => setVista('preguntas')} alSeguir={() => setVista('esencial')}
+        alEntrar={() => { setError(null); setVista('entrar'); }} alActivar={irActivar} />}
+      {vista === 'preguntas' && <PreguntasLlegada inicial={respuestas} alVolver={() => setVista('portada')}
+        alListo={(r) => { setRespuestas(r); setVista('plan'); }} />}
+      {vista === 'plan' && respuestas && <PlanListo respuestas={respuestas} alCuenta={() => { setLlegada(leerLlegada()); setVista('esencial'); }} alCambiar={() => setVista('preguntas')} />}
       {vista === 'entrar' && (
         <>
+          {/* (FBE Esencial en el App Store) sin cuenta: empezar con FBE Esencial (crear la cuenta y elegir el plan) */}
+          {conApple && !deVuelta && (
+            <section class="alta-primera esc-entrada" aria-labelledby="esc-entrada-t">
+              <strong id="esc-entrada-t">¿Aún no tienes cuenta?</strong>
+              <span class="peq">Empieza con FBE Esencial: entrena por tu cuenta, con mis reglas de progresión.</span>
+              <button type="button" class="btn btn-primario btn-grande" onClick={irEmpezar}>Empezar con FBE Esencial</button>
+            </section>
+          )}
           {/* (alta, 19) la primera vez en este móvil, lo primero: activar la cuenta con el código de la invitación */}
           {primera && (
             <section class="alta-primera" aria-labelledby="alta-primera-t">
@@ -272,6 +323,8 @@ export function Acceso() {
       {vista === 'activar' && <Activar volver={() => { setError(null); setVista('entrar'); }} codigoInicial={enlace?.codigo || null} esencial={!!enlace?.esencial}
         irEntrar={(e) => { setEmail(e || ''); setError(null); setVista('entrar'); }} irRecuperar={(e) => { setEmail(e || ''); setVista('recuperar'); }} />}
       {vista === 'recuperar' && <Recuperar volver={() => setVista('entrar')} emailInicial={email || (deVuelta ? quien.email : '')} />}
+      {vista === 'esencial' && <CrearCuentaEsencial plan={llegadaPendiente(llegada) ? llegada : null} volver={() => { setError(null); setVista('entrar'); }}
+        irEntrar={(e) => { setEmail(e || ''); setError(null); setVista('entrar'); }} irRecuperar={(e) => { setEmail(e || ''); setVista('recuperar'); }} />}
     </Marco>
   );
 }
@@ -384,13 +437,30 @@ function CampoCodigo({ id, valor, alCambiar, ayuda = null }) {
 // Cuenta creada pero sin vincular a una ficha de atleta (el código falló o se confirmó el email en otro dispositivo)
 export function Vincular() {
   useBarraNoche();
-  const { backend, recargar, salir, perfil, codigoFallido } = useApp();
+  const { backend, api, recargar, salir, perfil, codigoFallido } = useApp();
+  // (Entrar con Apple, 16/12/2026) el nombre que dio Apple, a su perfil antes de comprar (de él sale el de su ficha)
+  useEffect(() => {
+    let n = null;
+    try { n = localStorage.getItem(CLAVE_NOMBRE_APPLE); } catch { /* */ }
+    if (n) Promise.resolve(api?.cambiarNombre?.(n)).then(() => { try { localStorage.removeItem(CLAVE_NOMBRE_APPLE); } catch { /* */ } }).catch(() => {});
+  }, []);
   const [f, setF] = useState(() => ({ codigo: codigoFallido ? '' : (invitacionDelEnlace()?.codigo || ''), privacidad: false, salud: false }));
   const [error, setError] = useState(() => textoCodigoFallido(codigoFallido));
   // (470) si el código no vale o está usado: qué ha pasado y, al lado, lo que se puede hacer
   const [fallido, setFallido] = useState(() => (codigoFallido && codigoFallido !== true ? codigoFallido : null));
   const [verPrivacidad, setVerPrivacidad] = useState(false);
+  // (FBE Esencial en el App Store) sin ficha y sin código: los planes (con «Tengo un código de invitación»)
+  const conApple = useEsencialApple(!codigoFallido && !invitacionDelEnlace()?.codigo);
+  const [conCodigo, setConCodigo] = useState(false);
   const cambiar = (k) => (e) => setF({ ...f, [k]: e.currentTarget.type === 'checkbox' ? e.currentTarget.checked : e.currentTarget.value });
+  if (conApple && !conCodigo) {
+    return (
+      <Marco vista="vincular" esencial>
+        <PlanesEsencial cuentaId={backend.auth.sesion()?.user?.id} consentir={!leerActivacionPendiente()?.privacidad}
+          alComprado={recargar} alCodigo={() => setConCodigo(true)} alSalir={salir} />
+      </Marco>
+    );
+  }
   async function enviar(e) {
     e.preventDefault();
     if (!f.privacidad) { setError('Para continuar tienes que aceptar la política de privacidad.'); setFallido(null); return; }
@@ -421,6 +491,7 @@ export function Vincular() {
         <span>{TEXTO_CONSENTIMIENTO_SALUD}</span>
       </label>
       <button class="btn btn-primario btn-grande">Vincular cuenta</button>
+      {conApple && <button type="button" class="btn-texto" onClick={() => setConCodigo(false)}><Icono n="atras" /> Ver los planes de FBE Esencial</button>}
       <button type="button" class="btn-texto" onClick={salir}><Icono n="salir" /> Cerrar sesión</button>
       {verPrivacidad && <Hoja titulo="Política de privacidad" alCerrar={() => setVerPrivacidad(false)}><TextoPrivacidad /></Hoja>}
     </Marco>
@@ -604,15 +675,58 @@ export function Activar({ volver, irEntrar, irRecuperar, codigoInicial = null, e
 // (una vez por minuto, como deja Supabase); y, si el email estaba mal, volver a escribirlo
 // (belleza 459) con su dibujo (el sobre con el sello del lobo), los pasos uno debajo de otro, cada uno con su icono (son las
 // mismas frases), y «Reenviar el enlace» con su cuenta atrás a la vista
-function RevisaCorreo({ email, cambiarEmail, volver }) {
+// (La llegada a FBE Esencial, 16/12/2026) conCodigoCorreo: al crear la cuenta de FBE Esencial, el código de seis cifras del
+// correo se escribe aquí y se sigue sin salir de la app (hace falta que el correo «Confirm signup» de Supabase lleve el
+// código: mientras lleve solo el enlace, se puede seguir con el enlace, como siempre)
+function RevisaCorreo({ email, cambiarEmail, volver, sinCodigo = false, conCodigoCorreo = false }) {
   const { backend } = useApp();
+  const [codigo, setCodigo] = useState('');
+  const [error, setError] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  async function verificar(e) {
+    e.preventDefault();
+    const c = codigo.replace(/\D/g, '');
+    if (c.length < 6) { setError('Escribe el código que te hemos enviado.'); return; }
+    setError(null); setOcupado(true);
+    try {
+      await backend.auth.verificarCodigo(email, c);   // (con la sesión, la app sigue sola: los planes)
+    } catch (err) {
+      setError(err?.sinConexion ? err.message : 'Ese código no vale o ha caducado. Mira el último correo que te ha llegado o pide otro.');
+      setOcupado(false);
+    }
+  }
+  if (conCodigoCorreo) {
+    return (
+      <div class="pila">
+        <DibujoCorreo />
+        <h1>Revisa tu correo</h1>
+        <p class="lema">Te hemos enviado un código a <strong>{email}</strong>. Escríbelo aquí para confirmar tu cuenta.</p>
+        <form class="pila-s lle-codigo-f" onSubmit={verificar} noValidate>
+          <label class="etq" for="lle-codigo">Código del correo</label>
+          <input id="lle-codigo" class="entrada num lle-codigo" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={codigo}
+            onInput={(e) => { setError(null); setCodigo(e.currentTarget.value.replace(/\D/g, '').slice(0, 10)); }} />
+          {error && <p class="error" role="alert">{error}</p>}
+          <button class="btn btn-primario btn-grande" disabled={ocupado}>{ocupado ? 'Comprobando…' : 'Confirmar mi cuenta'}</button>
+        </form>
+        <ul class="pta-lista">
+          <li><Icono n="reloj" /><p class="peq secundario">¿No te llega? Mira en spam o en promociones: a veces tarda unos minutos.</p></li>
+          <li><Icono n="enlace" /><p class="peq secundario">Si en el correo hay un enlace en lugar de un código, ábrelo y vuelve aquí para entrar con tu email y tu contraseña.</p></li>
+        </ul>
+        <span class="fila-envolver">
+          <Reenviar alReenviar={async () => { await backend.auth.reenviarConfirmacion?.(email); }} />
+          <button type="button" class="btn-texto" onClick={cambiarEmail}>Me he equivocado de email</button>
+        </span>
+        <button type="button" class="btn-texto" onClick={volver}><Icono n="atras" /> Volver</button>
+      </div>
+    );
+  }
   return (
     <div class="pila">
       <DibujoCorreo />
       <h1>Revisa tu correo</h1>
       <ul class="pta-lista">
         <li><Icono n="enviar" /><p class="lema">Te hemos enviado un enlace a <strong>{email}</strong>.</p></li>
-        <li><Icono n="movil" /><p class="lema">Ábrelo desde este móvil y tu cuenta quedará activada con tu código.</p></li>
+        <li><Icono n="movil" /><p class="lema">{sinCodigo ? 'Ábrelo y vuelve aquí para entrar con tu email y tu contraseña.' : 'Ábrelo desde este móvil y tu cuenta quedará activada con tu código.'}</p></li>
         <li><Icono n="reloj" /><p class="peq secundario">¿No te llega? Mira en spam o en promociones: a veces tarda unos minutos.</p></li>
       </ul>
       <span class="fila-envolver">
@@ -621,5 +735,122 @@ function RevisaCorreo({ email, cambiarEmail, volver }) {
       </span>
       <button type="button" class="btn-texto" onClick={volver}><Icono n="atras" /> Volver</button>
     </div>
+  );
+}
+
+// (FBE Esencial en el App Store, 15/12/2026) Crear la cuenta sin código, para elegir después el plan de FBE Esencial y
+// comprarlo con Apple (solo en la app de iPhone con la compra, desde el 3/1; en pruebas, siempre). Como «Activa tu cuenta»
+// sin el código: los consentimientos se guardan al tener ficha (App, como siempre) y, con la sesión, salen los planes.
+// (La llegada a FBE Esencial, 16/12/2026) plan: el que acaba de ver («Crea tu cuenta para guardar tu plan»); con la app que
+// lo trae (compilación 35 en adelante), «Continuar con Apple» (sin contraseña ni correo que confirmar), con las dos casillas
+// antes, que valen para las dos formas; y, con el correo, el código del correo en la propia app.
+function CrearCuentaEsencial({ plan = null, volver, irEntrar, irRecuperar }) {
+  const { backend } = useApp();
+  const [f, setF] = useState({ nombre: '', email: '', password: '', privacidad: false, salud: false });
+  const [error, setError] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
+  const [existe, setExiste] = useState(false);
+  const [avisoSalud, setAvisoSalud] = useState(false);
+  const [verPrivacidad, setVerPrivacidad] = useState(false);
+  const apple = conEntrarApple();
+  const cambiar = (k) => (e) => setF({ ...f, [k]: e.currentTarget.type === 'checkbox' ? e.currentTarget.checked : e.currentTarget.value });
+  // (las dos casillas, antes de crear la cuenta de cualquiera de las dos formas)
+  const consentimientos = () => {
+    if (!f.privacidad) { setError('Para crear la cuenta tienes que aceptar la política de privacidad.'); return false; }
+    if (!f.salud && !avisoSalud) { setAvisoSalud(true); return false; }
+    return true;
+  };
+  async function enviar(e) {
+    e.preventDefault();
+    setError(null); setExiste(false);
+    if (!f.nombre.trim()) { setError('Escribe tu nombre.'); return; }
+    if (f.password.length < 10) { setError('La contraseña necesita al menos 10 caracteres.'); return; }
+    if (!consentimientos()) return;
+    setOcupado(true);
+    guardarActivacionPendiente({ privacidad: true, salud: f.salud });
+    try {
+      const r = await backend.auth.registrar(f.email.trim(), f.password, f.nombre.trim());
+      if (r?.confirmarEmail) setConfirmar(true);
+    } catch (err) {
+      if (err?.codigo === 'user_already_exists') setExiste(true);
+      else setError(err.message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+  // Entrar con Apple: la hoja de Apple (FbeApp.entrarConApple) y, con su token, la cuenta (nueva o la que ya tenía con Apple)
+  async function conApple() {
+    setError(null); setExiste(false);
+    if (!consentimientos()) return;
+    setOcupado('apple');
+    guardarActivacionPendiente({ privacidad: true, salud: f.salud });
+    try {
+      const r = await Promise.resolve(pluginNativo('FbeApp')?.entrarConApple?.()).catch(() => null);
+      if (r?.estado === 'cancelada') return;
+      if (r?.estado !== 'hecha' || !r.token) { setError('No se ha podido continuar con Apple. Inténtalo de nuevo o crea la cuenta con tu email.'); return; }
+      const nombre = [r.nombre, r.apellidos].filter(Boolean).join(' ').trim();
+      if (nombre) { try { localStorage.setItem(CLAVE_NOMBRE_APPLE, nombre.slice(0, 60)); } catch { /* */ } }
+      vibrar('hecho');
+      await backend.auth.entrarConApple(r.token, r.nonce);
+      // (134) su permiso de Apple, para poder retirarlo si un día borra la cuenta (la compilación 36 manda el código)
+      if (r.codigo) backend.funcion?.('apple-compras', { codigo: r.codigo }).catch(() => {});
+    } catch (err) {
+      setError(err?.sinConexion ? err.message : 'No se ha podido continuar con Apple. Inténtalo de nuevo o crea la cuenta con tu email.');
+    } finally {
+      setOcupado(false);
+    }
+  }
+  if (confirmar) return <RevisaCorreo email={f.email.trim()} cambiarEmail={() => setConfirmar(false)} volver={() => irEntrar?.(f.email.trim())} sinCodigo conCodigoCorreo />;
+  const casillas = (
+    <>
+      <label class="casilla">
+        <input type="checkbox" checked={f.privacidad} onChange={cambiar('privacidad')} />
+        <span>He leído y acepto la <button type="button" class="btn-texto" style="padding:0;min-height:0" onClick={() => setVerPrivacidad(true)}>política de privacidad</button>.</span>
+      </label>
+      <label class="casilla">
+        <input type="checkbox" checked={f.salud} onChange={(e) => { cambiar('salud')(e); setAvisoSalud(false); }} />
+        <span>{TEXTO_CONSENTIMIENTO_SALUD} <span class="terciario">En FBE Esencial lo necesitas: sin él, la app no puede usar las preguntas de salud de tu cuestionario para prepararte el plan.</span></span>
+      </label>
+      {avisoSalud && <div class="nota alta-aviso-salud" role="alert">{apple
+        ? 'Sin el consentimiento de salud, la app no podrá prepararte el plan de FBE Esencial (lo podrás dar después, desde tu perfil). Si quieres seguir sin él, toca otra vez «Continuar con Apple» o «Crear cuenta».'
+        : 'Sin el consentimiento de salud, la app no podrá prepararte el plan de FBE Esencial (lo podrás dar después, desde tu perfil). Si quieres seguir sin él, toca otra vez «Crear cuenta».'}</div>}
+    </>
+  );
+  return (
+    <form class="pila" onSubmit={enviar}>
+      <div class="pila-s">
+        <h1>{plan ? 'Crea tu cuenta para guardar tu plan' : 'Crea tu cuenta'}</h1>
+        <p class="lema">{plan ? 'Así lo tienes guardado. Después eliges tu suscripción.' : 'Para empezar con FBE Esencial. Después eliges tu plan.'}</p>
+        {plan && <p class="lle-tu-plan"><span class="lle-tu-plan-i"><Icono n="estrella" width="16" height="16" /></span> <span><span class="peq secundario">Tu plan</span> <strong>{resumenPlan(plan)}</strong></span></p>}
+      </div>
+      {error && <div class="error" role="alert">{error}</div>}
+      {existe && (
+        <div class="nota pila-s alta-existe" role="alert">
+          <span>Ya hay una cuenta con <strong>{f.email.trim()}</strong>. Si es tuya, entra con tu contraseña.</span>
+          <span class="fila-envolver">
+            <button type="button" class="btn btn-primario btn-peq" onClick={() => irEntrar?.(f.email.trim())}>Entrar</button>
+            <button type="button" class="btn btn-peq" onClick={() => irRecuperar?.(f.email.trim())}>He olvidado mi contraseña</button>
+          </span>
+        </div>
+      )}
+      {apple && (
+        <>
+          {casillas}
+          <button type="button" class="btn btn-grande lle-apple" disabled={!!ocupado} onClick={conApple}>
+            <svg class="lle-apple-i" viewBox="0 0 17 20" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.3zM11.5 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z" /></svg>
+            {ocupado === 'apple' ? 'Un momento…' : 'Continuar con Apple'}
+          </button>
+          <p class="lle-o" role="separator"><span>o con tu email</span></p>
+        </>
+      )}
+      <CampoPuerta id="esc-nombre" etiqueta="Tu nombre" icono="persona" autoComplete="given-name" required valor={f.nombre} alCambiar={(v) => setF({ ...f, nombre: v })} />
+      <CampoPuerta id="esc-email" etiqueta="Email" icono="sobre" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellcheck={false} required valor={f.email} alCambiar={(v) => setF({ ...f, email: v })} />
+      <CampoClave id="esc-pass" etiqueta="Crea una contraseña" valor={f.password} alCambiar={(v) => setF({ ...f, password: v })} nueva ayuda="Al menos 10 caracteres." />
+      {!apple && casillas}
+      <button class="btn btn-primario btn-grande" disabled={!!ocupado}>{ocupado === true ? 'Creando…' : 'Crear cuenta'}</button>
+      <button type="button" class="btn-texto" onClick={volver}><Icono n="atras" /> Ya tengo cuenta</button>
+      {verPrivacidad && <Hoja titulo="Política de privacidad" alCerrar={() => setVerPrivacidad(false)}><TextoPrivacidad /></Hoja>}
+    </form>
   );
 }

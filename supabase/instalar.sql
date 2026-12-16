@@ -1,5 +1,5 @@
 -- =====================================================================
--- FBE Atletas: instalación completa en una base nueva (schema.sql y las migraciones 002 a 131)
+-- FBE Atletas: instalación completa en una base nueva (schema.sql y las migraciones 002 a 135)
 -- Generado con «npm run instalador»: no lo edites a mano (los cambios van en schema.sql o en una migración).
 --
 -- Cómo: en Supabase, SQL Editor → New query → pega TODO este archivo → Run. Después, en otra consulta,
@@ -43355,23 +43355,26 @@ grant execute on function fbe_privado.musica_url_valida(text) to service_role;
 insert into public.fbe_migraciones (numero) values (130)  -- (3) número de esta migración
   on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
 
--- ============================== migraciones/131_android_push.sql ==============================
+-- ============================== migraciones/131_nativas.sql ==============================
 -- =====================================================================
--- FBE Equipo, migración 131: los avisos de la app de Android
+-- FBE Equipo, migración 131: lo nativo de la app de iPhone que necesita la base (14/12/2026)
 --
--- Por qué (Pelayo, 12/12/2026: «por mi adelante con que vayas haciendo la app [de Android] en una rama aparte»; rama
--- app-android, «claude/android-estado.md»):
---   * Los avisos que manda el servidor (mensajes, recordatorios…) llegan a la app de Android por FCM, el servicio de avisos
---     de Google (Firebase). El móvil se apunta en suscripciones_push con su token («fcm:» y el token, sin claves de
---     navegador): registrar_android_push(). La función enviar-notificaciones manda a Google las que empiezan por «fcm:»
---     (con el secreto FCM_CUENTA; sin él, no se manda nada a los Android y sus tokens se quedan).
---   * android_131(): no hace nada; la app la llama para saber que la base ya tiene esto.
---
--- Qué hace: amplía la comprobación de suscripciones_push (la de la 112) para admitir «fcm:» y crea las dos funciones.
--- Nada más: los navegadores y los iPhone siguen igual.
+-- Qué hace:
+--   1. (nativas 7) «La sesión de hoy en la pantalla bloqueada»: cada iPhone puede guardar, junto a su token de avisos, el
+--      de la tarjeta en vivo de la app (suscripciones_push.vivo_token, con registrar_vivo_push). Con él, el recordatorio
+--      de la sesión de hoy pone esa tarjeta en la pantalla bloqueada (la función enviar-notificaciones). La cola de avisos
+--      (notificaciones_por_enviar) lo devuelve con cada iPhone; por lo demás, igual que en la 010. Y sesiones_hoy_de da,
+--      para los avisos de la sesión de hoy y del plan, las sesiones que le quedan hoy a cada atleta: con ellas, su widget
+--      Hoy se pone al día al llegar el aviso, sin abrir la app.
+--   2. (nativas 10 y 12) De Salud, el VO2max del Apple Watch y, solo para quien lo activa en la app, el día del ciclo
+--      (salud_diaria.vo2max y ciclo_dia; salud_recibir los guarda y salud_diaria_de los devuelve, igual que en la 051 con
+--      eso añadido). ciclo_olvidar() borra los días del ciclo de quien lo desactiva.
+--   3. El ánimo de la semana en el check-in (checkins.animo, de 1 a 5).
 --
 -- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 130 (o con instalar.sql en una base nueva).
--- Se puede repetir sin romper nada. Sin ella, la web y el iPhone funcionan igual; la app de Android, sin avisos del servidor.
+-- Se puede repetir sin romper nada. Sin ella, la app funciona igual: la tarjeta de hoy no sale, Salud manda lo de siempre y el
+-- check-in guarda todo menos el ánimo.
+-- Después, volver a desplegar las funciones enviar-notificaciones e integraciones.
 -- =====================================================================
 
 do $$
@@ -43384,6 +43387,1275 @@ begin
   end if;
   if not exists (select 1 from public.fbe_migraciones where numero = 130) then  -- (2) la anterior
     raise exception 'Falta la migración 130 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. La tarjeta de la sesión de hoy en la pantalla bloqueada
+-- ---------------------------------------------------------------------
+alter table public.suscripciones_push add column if not exists vivo_token text;
+alter table public.suscripciones_push drop constraint if exists suscripciones_push_vivo_valido;
+alter table public.suscripciones_push add constraint suscripciones_push_vivo_valido check (
+  vivo_token is null or (endpoint like 'apns:%' and vivo_token ~ '^[0-9a-f]{64,255}$')
+);
+comment on column public.suscripciones_push.vivo_token is '(131) El token de la tarjeta en vivo de la app de iPhone: con él, el recordatorio de la sesión de hoy pone la tarjeta en la pantalla bloqueada.';
+
+-- p_iphone: el token de avisos de este iPhone (el de registrar_iphone_push); p_token: el de la tarjeta (null: quitarla)
+create or replace function public.registrar_vivo_push(p_iphone text, p_token text default null) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_token text := nullif(lower(btrim(coalesce(p_token, ''))), '');
+  n int;
+begin
+  if v_uid is null then raise exception 'Hace falta entrar en la app' using errcode = '42501'; end if;
+  if v_token is not null and v_token !~ '^[0-9a-f]{64,255}$' then
+    raise exception 'Ese no es un token de la pantalla bloqueada' using errcode = '22023';
+  end if;
+  update public.suscripciones_push set vivo_token = v_token
+  where usuario_id = v_uid and endpoint = 'apns:' || lower(btrim(coalesce(p_iphone, '')));
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+comment on function public.registrar_vivo_push(text, text) is '(131) Guarda (o quita) el token de la tarjeta en vivo de un iPhone de la propia cuenta.';
+
+-- La cola de avisos, con el token de la tarjeta de cada iPhone (lo demás, igual que en la 010)
+create or replace function public.notificaciones_por_enviar(p_limite integer default 100, p_email boolean default false)
+returns table (id uuid, usuario_id uuid, tipo text, titulo text, cuerpo text, url text, caduca_en timestamptz,
+               intentos smallint, email text, suscripciones jsonb)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+begin
+  perform fbe_privado.solo_servidor();
+  delete from public.notificaciones n
+  where n.creado_en < now() - interval '30 days' and n.estado in ('enviada', 'caducada', 'fallida');
+  update public.notificaciones n set estado = 'caducada'
+  where n.caduca_en < now()
+    and (n.estado = 'pendiente' or (n.estado = 'enviando' and n.tomada_en < now() - interval '10 minutes'));
+  return query
+  with candidatas as (
+    select n.id from public.notificaciones n
+    left join public.preferencias_notificaciones p on p.usuario_id = n.usuario_id
+    where ((n.estado = 'pendiente' and n.enviar_desde <= now())
+           or (n.estado = 'enviando' and n.tomada_en < now() - interval '10 minutes'))
+      and n.intentos < 5
+      and (exists (select 1 from public.suscripciones_push s where s.usuario_id = n.usuario_id)
+           or (p_email and coalesce(p.email, false)
+               and not exists (select 1 from public.notificaciones x
+                               where x.usuario_id = n.usuario_id and x.canal = 'email' and x.enviada_en > now() - interval '1 hour')))
+    order by n.enviar_desde
+    limit greatest(1, least(coalesce(p_limite, 100), 500))
+    for update of n skip locked
+  ), tomadas as (
+    update public.notificaciones n set estado = 'enviando', tomada_en = now(), intentos = n.intentos + 1
+    from candidatas c where n.id = c.id
+    returning n.id, n.usuario_id, n.tipo, n.titulo, n.cuerpo, n.url, n.caduca_en, n.intentos
+  )
+  select t.id, t.usuario_id, t.tipo, t.titulo, t.cuerpo, t.url, t.caduca_en, t.intentos,
+         case when p_email and coalesce(p.email, false) and u.email_confirmed_at is not null then u.email::text end,
+         coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                                                       'vapid', s.vapid, 'fallos', s.fallos, 'vivo', s.vivo_token)
+                                    order by s.creada_en)
+                   from public.suscripciones_push s where s.usuario_id = t.usuario_id), '[]'::jsonb)
+  from tomadas t
+  left join public.preferencias_notificaciones p on p.usuario_id = t.usuario_id
+  left join auth.users u on u.id = t.usuario_id;
+end $$;
+
+-- (14/12/2026, «según tu criterio») Las sesiones que les quedan hoy a estas cuentas de atleta ({ cuenta: { f, s: [nombres] } };
+-- sin sesión pendiente hoy, la cuenta no sale). La función de los avisos lo pide para los de la sesión de hoy y del plan, y
+-- con ello el widget Hoy del atleta se pone al día al llegar el aviso, sin abrir la app (FBEAvisos). Solo el servidor.
+create or replace function public.sesiones_hoy_de(p_cuentas uuid[]) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+begin
+  perform fbe_privado.solo_servidor();
+  return coalesce((
+    select jsonb_object_agg(y.perfil_id, jsonb_build_object('f', v_hoy, 's', y.s))
+    from (select x.perfil_id, (array_agg(x.nombre order by x.ini, x.orden))[1:6] as s
+          from (select a.perfil_id, s.nombre, w.fecha_inicio as ini, s.orden
+                from public.atletas a
+                join public.bloques b on b.atleta_id = a.id and not b.es_plantilla and b.estado not in ('cancelado', 'finalizado')
+                join public.semanas w on w.bloque_id = b.id and w.programacion = 'programada'
+                join public.sesiones s on s.semana_id = w.id and s.dia_previsto = v_hoy and not s.completada
+                where a.perfil_id = any (coalesce(p_cuentas, '{}'::uuid[])) and a.estado = 'activo' and a.entrenamiento
+                  and not fbe_privado.esencial_de_viaje(a.id, v_hoy) and not fbe_privado.esencial_tope(a.id, v_hoy)) x
+          group by x.perfil_id) y
+  ), '{}'::jsonb);
+end $$;
+comment on function public.sesiones_hoy_de(uuid[]) is '(131) Las sesiones que les quedan hoy a esas cuentas de atleta, para su widget Hoy. Solo el servidor.';
+
+-- ---------------------------------------------------------------------
+-- 2. El VO2max y el día del ciclo, de Salud
+-- ---------------------------------------------------------------------
+alter table public.salud_diaria add column if not exists vo2max numeric(4,1);
+alter table public.salud_diaria add column if not exists ciclo_dia smallint;
+alter table public.salud_diaria drop constraint if exists salud_diaria_nativas;
+alter table public.salud_diaria add constraint salud_diaria_nativas check (
+  (vo2max is null or vo2max between 10 and 90) and (ciclo_dia is null or ciclo_dia between 1 and 60)
+);
+
+create or replace function public.salud_recibir(p_enlace text, p_dias jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_atleta uuid;
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  d jsonb; v_fecha date; v_pasos int; v_sueno int; v_fc int; v_hrv numeric; v_peso numeric; v_vo2 numeric; v_ciclo int;
+  n_dias int := 0; n_habitos int := 0; n_pesos int := 0; n int;
+  v_hab_pasos uuid; v_hab_sueno uuid; v_prev numeric;
+begin
+  if coalesce(p_enlace, '') !~ '^[0-9a-f]{64}$' then return jsonb_build_object('ok', false, 'error', 'enlace'); end if;
+  -- (for update: si a la vez se retira el consentimiento, uno espera al otro; el que espera ya no encuentra la clave)
+  select atleta_id into v_atleta from public.integraciones where salud_huella = fbe_privado.huella(p_enlace) for update;
+  if v_atleta is null then return jsonb_build_object('ok', false, 'error', 'enlace'); end if;
+  if exists (select 1 from public.atletas where id = v_atleta and estado = 'baja') then return jsonb_build_object('ok', false, 'error', 'baja'); end if;
+  if not exists (select 1 from public.atletas a join public.consentimientos c on c.perfil_id = a.perfil_id
+                 where a.id = v_atleta and c.tipo = 'datos_salud' and c.revocado_en is null) then
+    return jsonb_build_object('ok', false, 'error', 'consentimiento');
+  end if;
+  if p_dias is null or jsonb_typeof(p_dias) <> 'array' or jsonb_array_length(p_dias) = 0 then return jsonb_build_object('ok', false, 'error', 'datos'); end if;
+  if jsonb_array_length(p_dias) > 31 then return jsonb_build_object('ok', false, 'error', 'demasiados'); end if;
+
+  -- Sus hábitos de pasos y de sueño (los activos, de número)
+  select h.id into v_hab_pasos from public.habitos h
+    where h.atleta_id = v_atleta and h.activo and h.tipo = 'numero' and (lower(coalesce(h.unidad, '')) = 'pasos' or h.icono = 'pasos')
+    order by h.orden, h.creado_en limit 1;
+  select h.id into v_hab_sueno from public.habitos h
+    where h.atleta_id = v_atleta and h.activo and h.tipo = 'numero' and h.icono = 'sueno' and lower(coalesce(h.unidad, '')) in ('h', 'horas', 'hora')
+    order by h.orden, h.creado_en limit 1;
+
+  for d in select * from jsonb_array_elements(p_dias) loop
+    continue when jsonb_typeof(d) <> 'object';
+    begin v_fecha := (d ->> 'fecha')::date; exception when others then v_fecha := null; end;
+    continue when v_fecha is null or v_fecha < v_hoy - 60 or v_fecha > v_hoy + 1;
+    begin v_pasos := round((d ->> 'pasos')::numeric); exception when others then v_pasos := null; end;
+    begin v_sueno := round((d ->> 'sueno_min')::numeric); exception when others then v_sueno := null; end;
+    begin v_fc := round((d ->> 'fc_reposo')::numeric); exception when others then v_fc := null; end;
+    begin v_hrv := round((d ->> 'hrv')::numeric, 1); exception when others then v_hrv := null; end;
+    begin v_peso := round((d ->> 'peso_kg')::numeric, 2); exception when others then v_peso := null; end;
+    -- (131) el VO2max del Apple Watch y el día del ciclo (este, solo si la persona lo activa en la app)
+    begin v_vo2 := round((d ->> 'vo2max')::numeric, 1); exception when others then v_vo2 := null; end;
+    begin v_ciclo := round((d ->> 'ciclo_dia')::numeric); exception when others then v_ciclo := null; end;
+    if v_pasos not between 0 and 100000 then v_pasos := null; end if;
+    if v_sueno not between 1 and 1080 then v_sueno := null; end if;
+    if v_fc not between 25 and 150 then v_fc := null; end if;
+    if v_hrv not between 1 and 300 then v_hrv := null; end if;
+    if v_peso not between 25 and 350 then v_peso := null; end if;
+    if v_vo2 not between 10 and 90 then v_vo2 := null; end if;
+    if v_ciclo not between 1 and 60 then v_ciclo := null; end if;
+    continue when v_pasos is null and v_sueno is null and v_fc is null and v_hrv is null and v_peso is null and v_vo2 is null and v_ciclo is null;
+
+    insert into public.salud_diaria as s (atleta_id, fecha, pasos, sueno_min, fc_reposo, hrv, peso_kg, vo2max, ciclo_dia)
+      values (v_atleta, v_fecha, v_pasos, v_sueno, v_fc, v_hrv, v_peso, v_vo2, v_ciclo)
+    on conflict (atleta_id, fecha) do update set
+      -- los pasos de un día solo suben (un envío a media tarde y otro por la noche); lo demás, lo último que llega
+      pasos = greatest(s.pasos, excluded.pasos), sueno_min = coalesce(excluded.sueno_min, s.sueno_min),
+      fc_reposo = coalesce(excluded.fc_reposo, s.fc_reposo), hrv = coalesce(excluded.hrv, s.hrv),
+      peso_kg = coalesce(excluded.peso_kg, s.peso_kg), vo2max = coalesce(excluded.vo2max, s.vo2max),
+      ciclo_dia = coalesce(excluded.ciclo_dia, s.ciclo_dia), actualizado_en = now();
+    n_dias := n_dias + 1;
+
+    -- Los pasos, en su hábito de pasos (sin bajar lo que ya apuntó)
+    if v_pasos is not null and v_hab_pasos is not null and v_fecha <= v_hoy then
+      select valor into v_prev from public.registros_habito where habito_id = v_hab_pasos and fecha = v_fecha;
+      insert into public.registros_habito as r (habito_id, atleta_id, fecha, valor) values (v_hab_pasos, v_atleta, v_fecha, v_pasos)
+      on conflict (habito_id, fecha) do update set valor = greatest(r.valor, excluded.valor) where r.valor < excluded.valor;
+      get diagnostics n = row_count; n_habitos := n_habitos + n;
+      -- (se apunta la copia con lo que había antes; si ya había una copia, se queda su «antes», el de él)
+      if n > 0 then
+        insert into public.salud_copias (atleta_id, tipo, habito_id, fecha, valor_previo, valor_puesto) values (v_atleta, 'pasos', v_hab_pasos, v_fecha, v_prev, v_pasos)
+        -- (su «antes» se queda, salvo que él haya cambiado o borrado el día desde la última copia, o cambie el hábito)
+        on conflict (atleta_id, tipo, fecha) do update set
+          valor_previo = case when public.salud_copias.valor_puesto is distinct from v_prev or public.salud_copias.habito_id is distinct from excluded.habito_id
+                              then excluded.valor_previo else public.salud_copias.valor_previo end,
+          valor_puesto = excluded.valor_puesto, habito_id = excluded.habito_id;
+      end if;
+    end if;
+    -- Las horas de sueño, en su hábito de sueño si ese día no las apuntó él
+    if v_sueno is not null and v_hab_sueno is not null and v_fecha <= v_hoy then
+      insert into public.registros_habito (habito_id, atleta_id, fecha, valor) values (v_hab_sueno, v_atleta, v_fecha, round(v_sueno / 60.0, 1))
+      on conflict (habito_id, fecha) do nothing;
+      get diagnostics n = row_count; n_habitos := n_habitos + n;
+      if n > 0 then
+        insert into public.salud_copias (atleta_id, tipo, habito_id, fecha, valor_previo, valor_puesto) values (v_atleta, 'sueno', v_hab_sueno, v_fecha, null, round(v_sueno / 60.0, 1))
+        on conflict (atleta_id, tipo, fecha) do update set valor_puesto = excluded.valor_puesto, habito_id = excluded.habito_id, valor_previo = null;
+      end if;
+    end if;
+    -- El peso, en sus pesos si ese día no hay otro
+    if v_peso is not null and v_fecha <= v_hoy then
+      insert into public.pesos (atleta_id, fecha, kg, notas) values (v_atleta, v_fecha, v_peso, 'Desde Salud')
+      on conflict (atleta_id, fecha) do nothing;
+      get diagnostics n = row_count; n_pesos := n_pesos + n;
+      if n > 0 then
+        insert into public.salud_copias (atleta_id, tipo, habito_id, fecha, valor_previo, valor_puesto) values (v_atleta, 'peso', null, v_fecha, null, v_peso)
+        on conflict (atleta_id, tipo, fecha) do update set valor_puesto = excluded.valor_puesto;
+      end if;
+    end if;
+  end loop;
+
+  update public.integraciones set salud_ultimo = now() where atleta_id = v_atleta;
+  return jsonb_build_object('ok', true, 'dias', n_dias, 'habitos', n_habitos, 'pesos', n_pesos);
+end $$;
+
+create or replace function public.salud_diaria_de(p_atleta uuid, p_desde date default null, p_hasta date default null) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v_desde date := coalesce(p_desde, (now() at time zone 'Europe/Madrid')::date - 13);
+        v_hasta date := coalesce(p_hasta, (now() at time zone 'Europe/Madrid')::date + 1);
+        i public.integraciones;
+begin
+  if p_atleta is null or not (public.es_coach() or p_atleta = public.mi_atleta_id()) then
+    return jsonb_build_object('conectada', false, 'ultimo', null, 'dias', '[]'::jsonb);
+  end if;
+  -- (sin tope: un día por fila; la descarga de sus datos pide todo)
+  select * into i from public.integraciones where atleta_id = p_atleta;
+  return jsonb_build_object('conectada', coalesce(i.salud_huella is not null, false), 'ultimo', i.salud_ultimo,
+    'dias', coalesce((select jsonb_agg(jsonb_build_object('fecha', s.fecha, 'pasos', s.pasos, 'sueno_min', s.sueno_min, 'fc_reposo', s.fc_reposo,
+                       'hrv', s.hrv, 'peso_kg', s.peso_kg, 'vo2max', s.vo2max, 'ciclo_dia', s.ciclo_dia) order by s.fecha desc)
+                     from public.salud_diaria s where s.atleta_id = p_atleta and s.fecha between v_desde and v_hasta), '[]'::jsonb));
+end $$;
+
+-- Quien desactiva «Tu ciclo» en la app: sus días del ciclo se borran (lo demás de Salud se queda)
+create or replace function public.ciclo_olvidar() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare v_atleta uuid := public.mi_atleta_id(); n int;
+begin
+  if v_atleta is null then return 0; end if;
+  update public.salud_diaria set ciclo_dia = null where atleta_id = v_atleta and ciclo_dia is not null;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+comment on function public.ciclo_olvidar() is '(131) Borra los días del ciclo de quien lo desactiva en la app.';
+
+-- ---------------------------------------------------------------------
+-- 3. El ánimo del check-in (de 1 a 5; con la app de iPhone, si lo activa, también va a su Salud)
+-- ---------------------------------------------------------------------
+alter table public.checkins add column if not exists animo smallint;
+alter table public.checkins drop constraint if exists checkins_animo_valido;
+alter table public.checkins add constraint checkins_animo_valido check (animo is null or animo between 1 and 5);
+
+-- ---------------------------------------------------------------------
+-- Los permisos de siempre
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+
+insert into public.fbe_migraciones (numero) values (131)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/132_zonas_menopausia.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 132: lo de la 1.0.4 que necesita la base (15/12/2026)
+--
+-- Qué hace:
+--   1. (zonas de pulso) Lo hecho en un cardio puede llevar el tiempo en cada zona de pulso, que el atleta trae de Salud
+--      con la app de iPhone: cardio_hecho.zonas = { "s": [segundos en Z1, Z2, Z3, Z4 y Z5], "f": "fbe" (las zonas de su
+--      ficha de carrera) o "apple" (las de Salud) }. Es dato de salud: como la FC, sin el consentimiento de datos de salud
+--      de esa semana la base no lo guarda (sesion_carrera_salud lo quita).
+--   2. (perimenopausia y menopausia) De Salud, solo para quien lo activa en la app (iOS 27): salud_diaria.menopausia
+--      ('peri', 'meno' o 'no'); salud_recibir la guarda y salud_diaria_de la devuelve (igual que en la 131 con eso
+--      añadido). menopausia_olvidar() la borra de quien lo desactiva.
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 131 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada. Sin ella, la app funciona igual: el cardio se guarda sin las zonas y Salud manda lo de
+-- siempre. Después, volver a desplegar la función integraciones.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 132 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 132 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 132;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 131) then  -- (2) la anterior
+    raise exception 'Falta la migración 131 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. El tiempo en cada zona de pulso de un cardio
+-- ---------------------------------------------------------------------
+create or replace function public.cardio_zonas_validas(z jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select jsonb_typeof(z) = 'object'
+    and not exists (select 1 from jsonb_object_keys(z) k where k not in ('s', 'f'))
+    and coalesce(z ->> 'f', '') in ('fbe', 'apple')
+    and coalesce(jsonb_typeof(z -> 's'), '') = 'array' and jsonb_array_length(z -> 's') = 5
+    and not exists (select 1 from jsonb_array_elements(z -> 's') e
+                    where jsonb_typeof(e) <> 'number' or not public.json_entero_entre(e, 0, 36000))
+$$;
+
+-- Lo hecho: lo de la 056 y, además, las zonas
+create or replace function public.cardio_hecho_valido(j jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select jsonb_typeof(j) = 'object'
+    and not exists (select 1 from jsonb_object_keys(j) k where k not in ('modalidad', 'minutos', 'km', 'seg', 'desnivel', 'semaforo', 'fc_media', 'fc_max', 'dolor', 'zonas'))
+    and coalesce(j ->> 'modalidad', '') in ('carrera', 'andar', 'bici', 'eliptica', 'remo', 'nadar', 'cuerda', 'otro')
+    and coalesce(jsonb_typeof(j -> 'minutos'), '') = 'number' and public.json_entero_entre(j -> 'minutos', 1, 600)
+    and public.json_numero_entre(j -> 'km', 0, 200)
+    and public.json_entero_entre(j -> 'seg', 0, 59)
+    and public.json_entero_entre(j -> 'desnivel', 0, 10000)
+    and (not (j ? 'semaforo') or coalesce(j ->> 'semaforo', '') in ('verde', 'ambar', 'rojo'))
+    and public.json_entero_entre(j -> 'fc_media', 40, 230)
+    and public.json_entero_entre(j -> 'fc_max', 40, 240)
+    and (not (j ? 'fc_media' and j ? 'fc_max') or (j ->> 'fc_max')::int >= (j ->> 'fc_media')::int)
+    and public.json_entero_entre(j -> 'dolor', 0, 10)
+    and (not (j ? 'zonas') or public.cardio_zonas_validas(j -> 'zonas'))
+$$;
+
+-- Las zonas son datos de salud, como la FC: sin el consentimiento de esa semana, la base no las guarda
+create or replace function public.sesion_carrera_salud() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.cardio_hecho is not null and jsonb_typeof(new.cardio_hecho) = 'object'
+     and current_user in ('authenticated', 'anon')
+     and new.cardio_hecho ?| array['fc_media', 'fc_max', 'dolor', 'semaforo', 'zonas'] and not public.consentimiento_salud_de_semana(new.semana_id) then
+    new.cardio_hecho := new.cardio_hecho - 'fc_media' - 'fc_max' - 'dolor' - 'semaforo' - 'zonas';
+  end if;
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 2. La perimenopausia y la menopausia, de Salud
+-- ---------------------------------------------------------------------
+alter table public.salud_diaria add column if not exists menopausia text;
+alter table public.salud_diaria drop constraint if exists salud_diaria_menopausia;
+alter table public.salud_diaria add constraint salud_diaria_menopausia check (menopausia is null or menopausia in ('peri', 'meno', 'no'));
+
+create or replace function public.salud_recibir(p_enlace text, p_dias jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_atleta uuid;
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  d jsonb; v_fecha date; v_pasos int; v_sueno int; v_fc int; v_hrv numeric; v_peso numeric; v_vo2 numeric; v_ciclo int; v_meno text;
+  n_dias int := 0; n_habitos int := 0; n_pesos int := 0; n int;
+  v_hab_pasos uuid; v_hab_sueno uuid; v_prev numeric;
+begin
+  if coalesce(p_enlace, '') !~ '^[0-9a-f]{64}$' then return jsonb_build_object('ok', false, 'error', 'enlace'); end if;
+  -- (for update: si a la vez se retira el consentimiento, uno espera al otro; el que espera ya no encuentra la clave)
+  select atleta_id into v_atleta from public.integraciones where salud_huella = fbe_privado.huella(p_enlace) for update;
+  if v_atleta is null then return jsonb_build_object('ok', false, 'error', 'enlace'); end if;
+  if exists (select 1 from public.atletas where id = v_atleta and estado = 'baja') then return jsonb_build_object('ok', false, 'error', 'baja'); end if;
+  if not exists (select 1 from public.atletas a join public.consentimientos c on c.perfil_id = a.perfil_id
+                 where a.id = v_atleta and c.tipo = 'datos_salud' and c.revocado_en is null) then
+    return jsonb_build_object('ok', false, 'error', 'consentimiento');
+  end if;
+  if p_dias is null or jsonb_typeof(p_dias) <> 'array' or jsonb_array_length(p_dias) = 0 then return jsonb_build_object('ok', false, 'error', 'datos'); end if;
+  if jsonb_array_length(p_dias) > 31 then return jsonb_build_object('ok', false, 'error', 'demasiados'); end if;
+
+  -- Sus hábitos de pasos y de sueño (los activos, de número)
+  select h.id into v_hab_pasos from public.habitos h
+    where h.atleta_id = v_atleta and h.activo and h.tipo = 'numero' and (lower(coalesce(h.unidad, '')) = 'pasos' or h.icono = 'pasos')
+    order by h.orden, h.creado_en limit 1;
+  select h.id into v_hab_sueno from public.habitos h
+    where h.atleta_id = v_atleta and h.activo and h.tipo = 'numero' and h.icono = 'sueno' and lower(coalesce(h.unidad, '')) in ('h', 'horas', 'hora')
+    order by h.orden, h.creado_en limit 1;
+
+  for d in select * from jsonb_array_elements(p_dias) loop
+    continue when jsonb_typeof(d) <> 'object';
+    begin v_fecha := (d ->> 'fecha')::date; exception when others then v_fecha := null; end;
+    continue when v_fecha is null or v_fecha < v_hoy - 60 or v_fecha > v_hoy + 1;
+    begin v_pasos := round((d ->> 'pasos')::numeric); exception when others then v_pasos := null; end;
+    begin v_sueno := round((d ->> 'sueno_min')::numeric); exception when others then v_sueno := null; end;
+    begin v_fc := round((d ->> 'fc_reposo')::numeric); exception when others then v_fc := null; end;
+    begin v_hrv := round((d ->> 'hrv')::numeric, 1); exception when others then v_hrv := null; end;
+    begin v_peso := round((d ->> 'peso_kg')::numeric, 2); exception when others then v_peso := null; end;
+    -- (131) el VO2max del Apple Watch y el día del ciclo (este, solo si la persona lo activa en la app)
+    begin v_vo2 := round((d ->> 'vo2max')::numeric, 1); exception when others then v_vo2 := null; end;
+    begin v_ciclo := round((d ->> 'ciclo_dia')::numeric); exception when others then v_ciclo := null; end;
+    -- (132) la perimenopausia o la menopausia que apunta en Salud (solo si lo activa en la app)
+    v_meno := case when d ->> 'menopausia' in ('peri', 'meno', 'no') then d ->> 'menopausia' end;
+    if v_pasos not between 0 and 100000 then v_pasos := null; end if;
+    if v_sueno not between 1 and 1080 then v_sueno := null; end if;
+    if v_fc not between 25 and 150 then v_fc := null; end if;
+    if v_hrv not between 1 and 300 then v_hrv := null; end if;
+    if v_peso not between 25 and 350 then v_peso := null; end if;
+    if v_vo2 not between 10 and 90 then v_vo2 := null; end if;
+    if v_ciclo not between 1 and 60 then v_ciclo := null; end if;
+    continue when v_pasos is null and v_sueno is null and v_fc is null and v_hrv is null and v_peso is null and v_vo2 is null and v_ciclo is null and v_meno is null;
+
+    insert into public.salud_diaria as s (atleta_id, fecha, pasos, sueno_min, fc_reposo, hrv, peso_kg, vo2max, ciclo_dia, menopausia)
+      values (v_atleta, v_fecha, v_pasos, v_sueno, v_fc, v_hrv, v_peso, v_vo2, v_ciclo, v_meno)
+    on conflict (atleta_id, fecha) do update set
+      -- los pasos de un día solo suben (un envío a media tarde y otro por la noche); lo demás, lo último que llega
+      pasos = greatest(s.pasos, excluded.pasos), sueno_min = coalesce(excluded.sueno_min, s.sueno_min),
+      fc_reposo = coalesce(excluded.fc_reposo, s.fc_reposo), hrv = coalesce(excluded.hrv, s.hrv),
+      peso_kg = coalesce(excluded.peso_kg, s.peso_kg), vo2max = coalesce(excluded.vo2max, s.vo2max),
+      ciclo_dia = coalesce(excluded.ciclo_dia, s.ciclo_dia), menopausia = coalesce(excluded.menopausia, s.menopausia), actualizado_en = now();
+    n_dias := n_dias + 1;
+
+    -- Los pasos, en su hábito de pasos (sin bajar lo que ya apuntó)
+    if v_pasos is not null and v_hab_pasos is not null and v_fecha <= v_hoy then
+      select valor into v_prev from public.registros_habito where habito_id = v_hab_pasos and fecha = v_fecha;
+      insert into public.registros_habito as r (habito_id, atleta_id, fecha, valor) values (v_hab_pasos, v_atleta, v_fecha, v_pasos)
+      on conflict (habito_id, fecha) do update set valor = greatest(r.valor, excluded.valor) where r.valor < excluded.valor;
+      get diagnostics n = row_count; n_habitos := n_habitos + n;
+      -- (se apunta la copia con lo que había antes; si ya había una copia, se queda su «antes», el de él)
+      if n > 0 then
+        insert into public.salud_copias (atleta_id, tipo, habito_id, fecha, valor_previo, valor_puesto) values (v_atleta, 'pasos', v_hab_pasos, v_fecha, v_prev, v_pasos)
+        -- (su «antes» se queda, salvo que él haya cambiado o borrado el día desde la última copia, o cambie el hábito)
+        on conflict (atleta_id, tipo, fecha) do update set
+          valor_previo = case when public.salud_copias.valor_puesto is distinct from v_prev or public.salud_copias.habito_id is distinct from excluded.habito_id
+                              then excluded.valor_previo else public.salud_copias.valor_previo end,
+          valor_puesto = excluded.valor_puesto, habito_id = excluded.habito_id;
+      end if;
+    end if;
+    -- Las horas de sueño, en su hábito de sueño si ese día no las apuntó él
+    if v_sueno is not null and v_hab_sueno is not null and v_fecha <= v_hoy then
+      insert into public.registros_habito (habito_id, atleta_id, fecha, valor) values (v_hab_sueno, v_atleta, v_fecha, round(v_sueno / 60.0, 1))
+      on conflict (habito_id, fecha) do nothing;
+      get diagnostics n = row_count; n_habitos := n_habitos + n;
+      if n > 0 then
+        insert into public.salud_copias (atleta_id, tipo, habito_id, fecha, valor_previo, valor_puesto) values (v_atleta, 'sueno', v_hab_sueno, v_fecha, null, round(v_sueno / 60.0, 1))
+        on conflict (atleta_id, tipo, fecha) do update set valor_puesto = excluded.valor_puesto, habito_id = excluded.habito_id, valor_previo = null;
+      end if;
+    end if;
+    -- El peso, en sus pesos si ese día no hay otro
+    if v_peso is not null and v_fecha <= v_hoy then
+      insert into public.pesos (atleta_id, fecha, kg, notas) values (v_atleta, v_fecha, v_peso, 'Desde Salud')
+      on conflict (atleta_id, fecha) do nothing;
+      get diagnostics n = row_count; n_pesos := n_pesos + n;
+      if n > 0 then
+        insert into public.salud_copias (atleta_id, tipo, habito_id, fecha, valor_previo, valor_puesto) values (v_atleta, 'peso', null, v_fecha, null, v_peso)
+        on conflict (atleta_id, tipo, fecha) do update set valor_puesto = excluded.valor_puesto;
+      end if;
+    end if;
+  end loop;
+
+  update public.integraciones set salud_ultimo = now() where atleta_id = v_atleta;
+  return jsonb_build_object('ok', true, 'dias', n_dias, 'habitos', n_habitos, 'pesos', n_pesos);
+end $$;
+
+create or replace function public.salud_diaria_de(p_atleta uuid, p_desde date default null, p_hasta date default null) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v_desde date := coalesce(p_desde, (now() at time zone 'Europe/Madrid')::date - 13);
+        v_hasta date := coalesce(p_hasta, (now() at time zone 'Europe/Madrid')::date + 1);
+        i public.integraciones;
+begin
+  if p_atleta is null or not (public.es_coach() or p_atleta = public.mi_atleta_id()) then
+    return jsonb_build_object('conectada', false, 'ultimo', null, 'dias', '[]'::jsonb);
+  end if;
+  -- (sin tope: un día por fila; la descarga de sus datos pide todo)
+  select * into i from public.integraciones where atleta_id = p_atleta;
+  return jsonb_build_object('conectada', coalesce(i.salud_huella is not null, false), 'ultimo', i.salud_ultimo,
+    'dias', coalesce((select jsonb_agg(jsonb_build_object('fecha', s.fecha, 'pasos', s.pasos, 'sueno_min', s.sueno_min, 'fc_reposo', s.fc_reposo,
+                       'hrv', s.hrv, 'peso_kg', s.peso_kg, 'vo2max', s.vo2max, 'ciclo_dia', s.ciclo_dia, 'menopausia', s.menopausia) order by s.fecha desc)
+                     from public.salud_diaria s where s.atleta_id = p_atleta and s.fecha between v_desde and v_hasta), '[]'::jsonb));
+end $$;
+
+-- Quien desactiva «Perimenopausia y menopausia» en la app: se borra (lo demás de Salud se queda)
+create or replace function public.menopausia_olvidar() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare v_atleta uuid := public.mi_atleta_id(); n int;
+begin
+  if v_atleta is null then return 0; end if;
+  update public.salud_diaria set menopausia = null where atleta_id = v_atleta and menopausia is not null;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+comment on function public.menopausia_olvidar() is '(132) Borra la perimenopausia o la menopausia de quien lo desactiva en la app.';
+
+-- ---------------------------------------------------------------------
+-- Los permisos de siempre
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+
+insert into public.fbe_migraciones (numero) values (132)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/133_esencial_apple.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 133: FBE Esencial con la compra de Apple (15/12/2026)
+--
+-- Por qué: Pelayo, 15/12: FBE Esencial dentro de la app del App Store, con la compra de Apple («la vamos a meter porque la
+-- necesitamos tener en el App Store para que se la descargue la gente»). Decisiones del 15/12 a las 11:20: se compra desde
+-- el 3/1 y cada uno empieza el lunes siguiente a su compra (el primero, el 11/1); precio normal; sin prueba gratis.
+--   * apple_suscripciones: cada suscripción de Apple (su transacción original) con su cuenta, su producto, su estado y
+--     hasta cuándo está pagada. La escribe solo el servidor (la función apple-compras, después de preguntárselo a Apple);
+--     cada uno ve las suyas y el coach todas.
+--   * apple_aplicar(): lo que dice Apple de una suscripción → la ficha. Con acceso (activa o en el periodo de gracia):
+--     quien aún no tiene ficha la recibe ya de FBE Esencial (por su cuenta, el nivel comprado, activa y con su lunes de
+--     inicio) y quien la tenía de FBE Esencial vuelve a activa con su nivel. Sin acceso (caducada, devuelta, revocada o
+--     reintentando el cobro) y sin ninguna otra activa: su ficha pasa a baja si nació de una compra de Apple
+--     (atletas.esencial_apple; la de quien paga en la web la lleva Pelayo). Nunca toca una ficha con seguimiento ni la
+--     cuenta del coach. Solo la llama el servidor (service_role).
+--   Para quien lleva seguimiento, y para quien paga FBE Esencial en la web, no cambia nada.
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 132 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada. Después, desplegar la función apple-compras.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 133 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 133 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 133;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 132) then  -- (2) la anterior
+    raise exception 'Falta la migración 132 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. Las suscripciones de Apple
+-- ---------------------------------------------------------------------
+create table if not exists public.apple_suscripciones (
+  original_id     text primary key check (original_id ~ '^[0-9]{1,30}$'),
+  usuario_id      uuid not null references public.perfiles(id) on delete cascade,
+  producto        text not null check (producto in ('fbe.esencial.nutricion.mensual', 'fbe.esencial.nutricion.anual',
+                                                    'fbe.esencial.entrenamiento.mensual', 'fbe.esencial.entrenamiento.anual')),
+  estado          text not null check (estado in ('activa', 'en_gracia', 'reintentando', 'caducada', 'revocada')),
+  caduca_en       timestamptz,
+  renueva         boolean not null default true,
+  entorno         text not null default 'Production' check (entorno in ('Production', 'Sandbox')),
+  transaccion_id  text check (transaccion_id ~ '^[0-9]{1,30}$'),
+  aviso           text check (char_length(aviso) <= 80),
+  creada_en       timestamptz not null default now(),
+  actualizada_en  timestamptz not null default now()
+);
+create index if not exists apple_suscripciones_usuario on public.apple_suscripciones (usuario_id);
+comment on table public.apple_suscripciones is '(133) FBE Esencial comprado con Apple: la escribe la función apple-compras tras preguntárselo a Apple.';
+
+alter table public.apple_suscripciones enable row level security;
+drop policy if exists coach_ver on public.apple_suscripciones;
+create policy coach_ver on public.apple_suscripciones for select to authenticated using (public.es_coach());
+drop policy if exists usuario_ver on public.apple_suscripciones;
+create policy usuario_ver on public.apple_suscripciones for select to authenticated using (usuario_id = auth.uid());
+revoke all on public.apple_suscripciones from anon, authenticated;
+grant select on public.apple_suscripciones to authenticated;
+
+-- La ficha que nació de una compra de Apple (sin acceso, pasa sola a baja; la de la web, no: esa la lleva Pelayo)
+alter table public.atletas add column if not exists esencial_apple boolean not null default false;
+
+-- ---------------------------------------------------------------------
+-- 2. Lo que dice Apple → la ficha
+-- ---------------------------------------------------------------------
+create or replace function public.apple_aplicar(
+  p_usuario uuid, p_original text, p_producto text, p_estado text, p_caduca timestamptz, p_renueva boolean,
+  p_entorno text, p_transaccion text, p_aviso text, p_inicio date)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_perfil  public.perfiles;
+  v_atleta  public.atletas;
+  v_nivel   text;
+  v_previo  uuid;
+  v_email   text;
+begin
+  select * into v_perfil from public.perfiles where id = p_usuario;
+  if not found then return jsonb_build_object('ok', false, 'error', 'cuenta'); end if;
+  -- (una compra es de la cuenta con la que se hizo: no se pasa a otra)
+  select usuario_id into v_previo from public.apple_suscripciones where original_id = p_original;
+  if v_previo is not null and v_previo <> p_usuario then return jsonb_build_object('ok', false, 'error', 'otra_cuenta'); end if;
+
+  insert into public.apple_suscripciones as s (original_id, usuario_id, producto, estado, caduca_en, renueva, entorno, transaccion_id, aviso)
+  values (p_original, p_usuario, p_producto, p_estado, p_caduca, coalesce(p_renueva, true), coalesce(p_entorno, 'Production'), p_transaccion, left(p_aviso, 80))
+  on conflict (original_id) do update set producto = excluded.producto, estado = excluded.estado, caduca_en = excluded.caduca_en,
+    renueva = excluded.renueva, entorno = excluded.entorno, transaccion_id = coalesce(excluded.transaccion_id, s.transaccion_id),
+    aviso = coalesce(excluded.aviso, s.aviso), actualizada_en = now();
+
+  if v_perfil.rol = 'coach' then return jsonb_build_object('ok', true, 'coach', true); end if;
+
+  -- El nivel con acceso más alto de sus suscripciones (nutrición por encima de entrenamiento); null sin ninguna con acceso
+  select case when count(*) = 0 then null
+              when bool_or(producto like 'fbe.esencial.nutricion.%') then 'nutricion' else 'entrenamiento' end into v_nivel
+    from public.apple_suscripciones
+   where usuario_id = p_usuario and estado in ('activa', 'en_gracia') and (caduca_en is null or caduca_en > now());
+
+  select * into v_atleta from public.atletas where perfil_id = p_usuario;
+  if found and v_atleta.modalidad <> 'por_su_cuenta' then
+    return jsonb_build_object('ok', true, 'seguimiento', true);  -- (su asesoría no se toca)
+  end if;
+
+  if v_nivel is null then
+    -- (solo las fichas que nacieron de una compra de Apple: quien paga en la web lo lleva Pelayo)
+    if found and v_atleta.esencial_apple and v_atleta.estado <> 'baja' then
+      update public.atletas set estado = 'baja' where id = v_atleta.id;
+      return jsonb_build_object('ok', true, 'atleta', v_atleta.id, 'baja', true);
+    end if;
+    return jsonb_build_object('ok', true, 'atleta', v_atleta.id, 'acceso', false);
+  end if;
+
+  if not found then
+    select email into v_email from auth.users where id = p_usuario;
+    insert into public.atletas (perfil_id, nombre, email, estado, nivel, nutricion, objetivo, modalidad, esencial_inicio, esencial_apple)
+    values (p_usuario, coalesce(nullif(btrim(v_perfil.nombre), ''), split_part(coalesce(v_email, 'Atleta'), '@', 1)), v_email, 'activo',
+            'novato', v_nivel = 'nutricion',
+            case when v_nivel = 'nutricion' then 'FBE Esencial · Entrenamiento y nutrición' else 'FBE Esencial · Entrenamiento' end,
+            'por_su_cuenta', p_inicio, true)
+    returning * into v_atleta;
+    return jsonb_build_object('ok', true, 'atleta', v_atleta.id, 'nueva', true, 'nivel', v_nivel);
+  end if;
+
+  update public.atletas
+     set estado = 'activo', nutricion = (v_nivel = 'nutricion'),
+         objetivo = case when v_nivel = 'nutricion' then 'FBE Esencial · Entrenamiento y nutrición' else 'FBE Esencial · Entrenamiento' end,
+         esencial_inicio = coalesce(esencial_inicio, p_inicio)
+   where id = v_atleta.id;
+  return jsonb_build_object('ok', true, 'atleta', v_atleta.id, 'nivel', v_nivel);
+end $$;
+comment on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date) is
+  '(133) Lo que dice Apple de una suscripción de FBE Esencial → su ficha. Solo el servidor (función apple-compras).';
+
+-- ¿Quién es esta compra? (los avisos de Apple de una compra sin la cuenta dentro)
+create or replace function public.apple_cuenta_de(p_original text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select usuario_id from public.apple_suscripciones where original_id = p_original
+$$;
+
+-- ---------------------------------------------------------------------
+-- Los permisos de siempre
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+
+insert into public.fbe_migraciones (numero) values (133)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/134_esencial_juntos.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 134: la 1.0.5 de FBE Esencial (16/12/2026)
+--
+-- Por qué: Pelayo, 16/12 a las 13:47, aprobó la tanda de la 1.0.5 («por mi haria todo esto»), del 5 al 14.
+--   1. (punto 14) Entrar con Apple: Apple pide retirar el permiso de la cuenta de Apple cuando se borra una cuenta que
+--      entró con ella. Al entrar, la app manda el código de un solo uso; la función apple-compras lo canjea en Apple por
+--      su permiso (refresh token) y lo guarda en apple_tokens, que solo lee el servidor. Al cerrar una solicitud de
+--      borrado, la app del coach pide antes a la función que lo retire en Apple y lo borre.
+--   2. (punto 5, «Decisiones de la 1.0.5», 14:18: 1a 2a 3a 4a) La pregunta del mes: quien va por su cuenta manda su
+--      pregunta (la de «pregunta_directo», una al mes); Pelayo la publica para votar escribiéndola sin datos personales
+--      (en_votacion, con su pregunta_publica); los demás de FBE Esencial la votan (esencial_votos, sin ver quién vota ni
+--      quién preguntó); al empezar el mes ve las tres más votadas del anterior y contesta por escrito y, si quiere, con el
+--      enlace a un vídeo suyo de YouTube (respuesta_video), que sale en «Respuestas».
+--   3. (punto 12: 5a 6a 7b) El grupo de salida: los que empiezan el mismo lunes; si ese lunes empiezan menos de tres, van
+--      con el grupo del lunes anterior. esencial_mi_grupo(): su lunes, su semana, cuántos son, cuántos han entrenado esta
+--      semana (solo cifras) y, para el filtro «Mi grupo» de Equipo, quiénes del grupo están en la comunidad.
+--   4. (punto 13: 8a 9b 10a 11a) La racha compartida: hasta cinco personas (de FBE Esencial o de FBE Equipo) unidas por un
+--      código. Una semana suma si cada uno hace al menos la mitad de sus sesiones (una semana en pausa o sin sesiones no
+--      la rompe). Cada uno ve de los demás solo su nombre de pila y si ha cumplido su semana. Un toque por semana a cada
+--      uno, con aviso al móvil («Laura te anima»), salvo que lo silencie.
+--   Para quien lleva seguimiento solo cambia la racha, si se une a una.
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 133 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada. Después, volver a desplegar la función apple-compras (supabase/apple-compras-panel.ts).
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 134 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 134 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 134;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 133) then  -- (2) la anterior
+    raise exception 'Falta la migración 133 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 1. El permiso de Entrar con Apple (punto 14)
+-- ---------------------------------------------------------------------
+create table if not exists public.apple_tokens (
+  usuario_id  uuid primary key references public.perfiles(id) on delete cascade,
+  token       text not null check (char_length(token) between 10 and 4000),
+  creado_en   timestamptz not null default now()
+);
+comment on table public.apple_tokens is '(134) El permiso de Apple (refresh token) de quien entró con Apple, para retirarlo si borra la cuenta. Solo el servidor.';
+alter table public.apple_tokens enable row level security;
+revoke all on public.apple_tokens from public, anon, authenticated;
+grant all on public.apple_tokens to service_role;
+
+-- Guardarlo (la función apple-compras, tras canjear el código y comprobar que es de esa cuenta de Apple)
+create or replace function public.apple_guardar_token(p_usuario uuid, p_token text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if p_usuario is null or p_token is null or char_length(p_token) not between 10 and 4000 then return false; end if;
+  if not exists (select 1 from public.perfiles where id = p_usuario) then return false; end if;
+  insert into public.apple_tokens (usuario_id, token) values (p_usuario, p_token)
+  on conflict (usuario_id) do update set token = excluded.token, creado_en = now();
+  return true;
+end $$;
+
+-- (el coach, antes de cerrar una solicitud de borrado pendiente) el permiso que hay que retirar: { usuario, token } | null
+create or replace function public.apple_token_de_solicitud(p_coach uuid, p_solicitud uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_usuario uuid;
+  v_token text;
+begin
+  if p_coach is null or not exists (select 1 from public.perfiles where id = p_coach and rol = 'coach') then return null; end if;
+  select coalesce(s.usuario_id, a.perfil_id) into v_usuario
+  from public.solicitudes_borrado s left join public.atletas a on a.id = s.atleta_id
+  where s.id = p_solicitud and s.estado = 'pendiente';
+  if v_usuario is null then return null; end if;
+  select t.token into v_token from public.apple_tokens t where t.usuario_id = v_usuario;
+  if v_token is null then return null; end if;
+  return jsonb_build_object('usuario', v_usuario, 'token', v_token);
+end $$;
+
+-- Borrarlo (ya retirado en Apple)
+create or replace function public.apple_quitar_token(p_usuario uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.apple_tokens where usuario_id = p_usuario;
+  return found;
+end $$;
+
+
+-- ---------------------------------------------------------------------
+-- 2. La pregunta del mes (punto 5)
+-- ---------------------------------------------------------------------
+alter table public.esencial_notas add column if not exists en_votacion boolean not null default false;
+alter table public.esencial_notas add column if not exists respuesta_video text;
+alter table public.esencial_notas drop constraint if exists esencial_notas_mes;
+alter table public.esencial_notas add constraint esencial_notas_mes check (
+  (not en_votacion or (tipo = 'pregunta_directo' and pregunta_publica is not null))
+  and (respuesta_video is null or (char_length(respuesta_video) <= 200
+       and respuesta_video ~ '^https://((www|m)\.)?(youtube\.com|youtu\.be)/[A-Za-z0-9_?=&./-]+$'))
+);
+
+-- (quien pregunta no puede ponerla él mismo a votar ni ponerle vídeo: eso lo hace Pelayo)
+drop policy if exists atleta_crea on public.esencial_notas;
+create policy atleta_crea on public.esencial_notas for insert to authenticated
+  with check (atleta_id = public.mi_atleta_id() and respuesta is null and pregunta_publica is null and respondida_en is null and not publica
+    and not en_votacion and respuesta_video is null
+    and exists (select 1 from public.atletas a where a.id = atleta_id and a.modalidad = 'por_su_cuenta' and a.estado <> 'baja'));
+
+create table if not exists public.esencial_votos (
+  pregunta_id  uuid not null references public.esencial_notas(id) on delete cascade,
+  atleta_id    uuid not null references public.atletas(id) on delete cascade,
+  creado_en    timestamptz not null default now(),
+  primary key (pregunta_id, atleta_id)
+);
+comment on table public.esencial_votos is '(134) Los votos de la pregunta del mes. Se votan con esencial_votar(); el coach ve los votos, nadie más.';
+alter table public.esencial_votos enable row level security;
+revoke all on public.esencial_votos from public, anon, authenticated;
+grant select on public.esencial_votos to authenticated;
+grant all on public.esencial_votos to service_role;
+drop policy if exists coach_ver on public.esencial_votos;
+create policy coach_ver on public.esencial_votos for select to authenticated using (public.es_coach());
+
+-- ¿Va por su cuenta (y no está de baja)?
+create or replace function fbe_privado.es_esencial(p_atleta uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.atletas a where a.id = p_atleta and a.modalidad = 'por_su_cuenta' and a.estado <> 'baja')
+$$;
+
+-- Las de este mes que Pelayo ha publicado para votar y aún no ha contestado: [{ id, pregunta, votos, mia, propia }]
+-- (sin quién preguntó ni quién vota; «propia»: es la suya, y no la puede votar)
+create or replace function public.esencial_preguntas_votacion() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_mes date := date_trunc('month', (now() at time zone 'Europe/Madrid'))::date;
+begin
+  if not public.es_coach() and not fbe_privado.es_esencial(v_id) then return null; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('id', n.id, 'pregunta', n.pregunta_publica,
+             'votos', (select count(*) from public.esencial_votos v where v.pregunta_id = n.id),
+             'mia', exists (select 1 from public.esencial_votos v where v.pregunta_id = n.id and v.atleta_id = v_id),
+             'propia', n.atleta_id is not distinct from v_id) order by n.creada_en)
+    from public.esencial_notas n
+    where n.tipo = 'pregunta_directo' and n.en_votacion and n.respondida_en is null
+      and (n.creada_en at time zone 'Europe/Madrid')::date >= v_mes
+  ), '[]'::jsonb);
+end $$;
+
+-- Votarla (p_si) o quitar su voto → cuántos votos lleva
+create or replace function public.esencial_votar(p_pregunta uuid, p_si boolean default true) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_mes date := date_trunc('month', (now() at time zone 'Europe/Madrid'))::date;
+  n public.esencial_notas;
+begin
+  if not fbe_privado.es_esencial(v_id) then raise exception 'Solo quien va por su cuenta' using errcode = '42501'; end if;
+  select * into n from public.esencial_notas where id = p_pregunta;
+  if not found or n.tipo <> 'pregunta_directo' or not n.en_votacion or n.respondida_en is not null
+     or (n.creada_en at time zone 'Europe/Madrid')::date < v_mes then
+    raise exception 'Esa pregunta ya no se vota' using errcode = '22023';
+  end if;
+  if n.atleta_id = v_id then raise exception 'La tuya no se vota' using errcode = '22023'; end if;
+  if coalesce(p_si, true) then
+    insert into public.esencial_votos (pregunta_id, atleta_id) values (p_pregunta, v_id) on conflict do nothing;
+  else
+    delete from public.esencial_votos where pregunta_id = p_pregunta and atleta_id = v_id;
+  end if;
+  return (select count(*)::int from public.esencial_votos where pregunta_id = p_pregunta);
+end $$;
+
+-- Las contestadas y públicas, ahora también con el enlace a su vídeo (si lo hay)
+create or replace function public.esencial_respuestas_publicas() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+begin
+  if not public.es_coach() and not exists (select 1 from public.atletas a where a.id = v_id and a.modalidad = 'por_su_cuenta') then
+    return '[]'::jsonb;
+  end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('id', n.id, 'pregunta', n.pregunta_publica, 'respuesta', n.respuesta, 'respondida_en', n.respondida_en,
+                                        'video', n.respuesta_video)
+                     order by n.respondida_en desc nulls last, n.creada_en desc)
+    from public.esencial_notas n
+    where n.tipo = 'pregunta_directo' and n.publica and n.respuesta is not null and n.pregunta_publica is not null
+  ), '[]'::jsonb);
+end $$;
+comment on function public.esencial_respuestas_publicas() is 'FBE Esencial: las preguntas que el coach ha contestado y hecho públicas (su pregunta reescrita, su respuesta y, si lo hay, su vídeo; sin quién preguntó).';
+
+-- ---------------------------------------------------------------------
+-- 3. El grupo de salida (punto 12)
+-- ---------------------------------------------------------------------
+-- El lunes del grupo de quien empezó el lunes p_inicio: el suyo si ese lunes empiezan tres o más; si no, el del lunes
+-- anterior en que empezó alguien (y así hacia atrás). Si no hay ninguno antes, el suyo.
+create or replace function fbe_privado.esencial_grupo_de(p_inicio date) returns date
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v date := p_inicio;
+  v_antes date;
+  n integer;
+begin
+  if v is null then return null; end if;
+  for i in 1..60 loop
+    select count(*) into n from public.atletas a where a.modalidad = 'por_su_cuenta' and a.estado <> 'baja' and a.esencial_inicio = v;
+    if n >= 3 then return v; end if;
+    select max(a.esencial_inicio) into v_antes from public.atletas a
+    where a.modalidad = 'por_su_cuenta' and a.estado <> 'baja' and a.esencial_inicio < v;
+    if v_antes is null then return v; end if;
+    v := v_antes;
+  end loop;
+  return v;
+end $$;
+
+-- Su grupo: { lunes, semana, personas, entrenado (cuántos han entrenado esta semana; solo cifras), autores (quiénes del
+-- grupo están en la comunidad, para el filtro «Mi grupo»: lo mismo que ya ve en Equipo) } | null
+create or replace function public.esencial_mi_grupo() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  v_lunes date;
+  v_grupo date;
+  v_personas integer;
+  v_entrenado integer;
+  v_autores jsonb;
+begin
+  if not fbe_privado.es_esencial(v_id) then return null; end if;
+  -- (quien aún no ha empezado, sin grupo)
+  select case when a.esencial_inicio <= v_hoy then fbe_privado.esencial_grupo_de(a.esencial_inicio) end into v_grupo
+  from public.atletas a where a.id = v_id;
+  if v_grupo is null or v_grupo > v_hoy then return null; end if;
+  v_lunes := v_hoy - (extract(isodow from v_hoy)::int - 1);
+  with del as (
+    select a.id, a.perfil_id from public.atletas a
+    where a.modalidad = 'por_su_cuenta' and a.estado <> 'baja' and a.esencial_inicio <= v_hoy
+      and fbe_privado.esencial_grupo_de(a.esencial_inicio) = v_grupo
+  )
+  select count(*),
+         count(*) filter (where exists (
+           select 1 from public.bloques b join public.semanas w on w.bloque_id = b.id join public.sesiones s on s.semana_id = w.id
+           where b.atleta_id = del.id and not b.es_plantilla and w.fecha_inicio = v_lunes and s.completada)),
+         coalesce(jsonb_agg(m.perfil_id) filter (where m.perfil_id is not null), '[]'::jsonb)
+    into v_personas, v_entrenado, v_autores
+  from del left join public.comunidad_miembros m on m.atleta_id = del.id and m.salido_en is null and not m.bloqueado;
+  return jsonb_build_object('lunes', v_grupo, 'semana', ((v_lunes - v_grupo) / 7) + 1, 'personas', v_personas,
+                            'entrenado', v_entrenado, 'autores', v_autores);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 4. La racha compartida (punto 13)
+-- ---------------------------------------------------------------------
+create table if not exists public.rachas (
+  id          uuid primary key default gen_random_uuid(),
+  codigo      text not null unique check (codigo ~ '^[A-HJ-NP-Z2-9]{6}$'),
+  creada_por  uuid references public.atletas(id) on delete set null,
+  creada_en   timestamptz not null default now()
+);
+create table if not exists public.rachas_miembros (
+  racha_id   uuid not null references public.rachas(id) on delete cascade,
+  atleta_id  uuid not null references public.atletas(id) on delete cascade,
+  unido_en   timestamptz not null default now(),
+  silencio   boolean not null default false,   -- «Sin toques»
+  primary key (racha_id, atleta_id)
+);
+create table if not exists public.rachas_toques (
+  racha_id  uuid not null references public.rachas(id) on delete cascade,
+  de_id     uuid not null references public.atletas(id) on delete cascade,
+  para_id   uuid not null references public.atletas(id) on delete cascade,
+  lunes     date not null,
+  creado_en timestamptz not null default now(),
+  primary key (racha_id, de_id, para_id, lunes)
+);
+comment on table public.rachas is '(134) La racha compartida: hasta cinco personas unidas por un código. Se lee y se toca solo con sus funciones (mis_rachas, racha_*).';
+alter table public.rachas enable row level security;
+alter table public.rachas_miembros enable row level security;
+alter table public.rachas_toques enable row level security;
+revoke all on public.rachas, public.rachas_miembros, public.rachas_toques from public, anon, authenticated;
+grant all on public.rachas, public.rachas_miembros, public.rachas_toques to service_role;
+grant select on public.rachas, public.rachas_miembros, public.rachas_toques to authenticated;
+drop policy if exists coach_ver on public.rachas;
+create policy coach_ver on public.rachas for select to authenticated using (public.es_coach());
+drop policy if exists coach_ver on public.rachas_miembros;
+create policy coach_ver on public.rachas_miembros for select to authenticated using (public.es_coach());
+drop policy if exists coach_ver on public.rachas_toques;
+create policy coach_ver on public.rachas_toques for select to authenticated using (public.es_coach());
+
+-- Cómo va su semana para la racha: 'si' (ha hecho al menos la mitad de sus sesiones), 'pausa' (en pausa o sin sesiones:
+-- no la rompe) o 'no'
+create or replace function fbe_privado.racha_semana(p_atleta uuid, p_lunes date) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_total integer;
+  v_hechas integer;
+  v_pausa boolean;
+begin
+  select count(s.id), count(s.id) filter (where s.completada), coalesce(bool_or(w.esencial_cierre = 'pausa'), false)
+    into v_total, v_hechas, v_pausa
+  from public.bloques b join public.semanas w on w.bloque_id = b.id left join public.sesiones s on s.semana_id = w.id
+  where b.atleta_id = p_atleta and not b.es_plantilla and b.estado <> 'cancelado' and w.fecha_inicio = p_lunes;
+  if v_pausa or coalesce(v_total, 0) = 0 then return 'pausa'; end if;
+  return case when v_hechas * 2 >= v_total then 'si' else 'no' end;
+end $$;
+
+-- Las semanas seguidas que lleva una racha (la de esta semana cuenta si ya la han cumplido todos)
+create or replace function fbe_privado.racha_semanas(p_racha uuid) returns integer
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  v_lunes date := v_hoy - (extract(isodow from v_hoy)::int - 1);
+  v_desde date;
+  v_l date;
+  v_n integer := 0;
+  v_res text;
+  v_m record;
+  v_e text;
+begin
+  select (r.creada_en at time zone 'Europe/Madrid')::date into v_desde from public.rachas r where r.id = p_racha;
+  if v_desde is null then return 0; end if;
+  v_desde := v_desde - (extract(isodow from v_desde)::int - 1);
+  v_l := v_lunes;
+  while v_l >= v_desde loop
+    v_res := 'pausa';
+    for v_m in select m.atleta_id from public.rachas_miembros m where m.racha_id = p_racha
+                and (m.unido_en at time zone 'Europe/Madrid')::date < v_l + 7 loop
+      v_e := fbe_privado.racha_semana(v_m.atleta_id, v_l);
+      if v_e = 'no' then v_res := 'no'; exit; end if;
+      if v_e = 'si' then v_res := 'si'; end if;
+    end loop;
+    if v_res = 'no' then
+      if v_l = v_lunes then v_l := v_l - 7; continue; end if;   -- (la de esta semana aún se puede cumplir)
+      exit;
+    end if;
+    if v_res = 'si' then v_n := v_n + 1; end if;
+    v_l := v_l - 7;
+  end loop;
+  return v_n;
+end $$;
+
+-- Las suyas: [{ id, codigo, semanas, miembros: [{ id, nombre (de pila), yo, cumplida (esta semana), toque (ya se lo ha
+-- dado esta semana), silencio (solo el suyo) }] }]. De los demás, solo su nombre de pila y si ha cumplido su semana.
+create or replace function public.mis_rachas() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  v_lunes date := v_hoy - (extract(isodow from v_hoy)::int - 1);
+begin
+  if v_id is null then return '[]'::jsonb; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('id', r.id, 'codigo', r.codigo, 'semanas', fbe_privado.racha_semanas(r.id),
+      'miembros', (select jsonb_agg(jsonb_build_object('id', m.atleta_id, 'nombre', split_part(trim(a.nombre), ' ', 1), 'yo', m.atleta_id = v_id,
+                     'cumplida', fbe_privado.racha_semana(m.atleta_id, v_lunes) = 'si',
+                     'toque', exists (select 1 from public.rachas_toques t where t.racha_id = r.id and t.de_id = v_id and t.para_id = m.atleta_id and t.lunes = v_lunes),
+                     'silencio', case when m.atleta_id = v_id then m.silencio else null end) order by m.unido_en)
+                   from public.rachas_miembros m join public.atletas a on a.id = m.atleta_id where m.racha_id = r.id))
+      order by r.creada_en)
+    from public.rachas r
+    where exists (select 1 from public.rachas_miembros m where m.racha_id = r.id and m.atleta_id = v_id)
+  ), '[]'::jsonb);
+end $$;
+
+-- Crear una (con su código de seis letras y números, sin los que se confunden) → { id, codigo }
+create or replace function public.racha_crear() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_codigo text;
+  v_racha uuid;
+  v_letras text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+begin
+  if v_id is null or exists (select 1 from public.atletas a where a.id = v_id and a.estado = 'baja') then raise exception 'Solo atletas' using errcode = '42501'; end if;
+  if (select count(*) from public.rachas_miembros m where m.atleta_id = v_id) >= 3 then raise exception 'Como mucho, tres rachas' using errcode = '22023'; end if;
+  for i in 1..20 loop
+    v_codigo := '';
+    for j in 1..6 loop v_codigo := v_codigo || substr(v_letras, 1 + floor(random() * length(v_letras))::int, 1); end loop;
+    exit when not exists (select 1 from public.rachas r where r.codigo = v_codigo);
+  end loop;
+  insert into public.rachas (codigo, creada_por) values (v_codigo, v_id) returning id into v_racha;
+  insert into public.rachas_miembros (racha_id, atleta_id) values (v_racha, v_id);
+  return jsonb_build_object('id', v_racha, 'codigo', v_codigo);
+end $$;
+
+-- Unirse con su código → 'ok' | 'ya' | 'llena' | 'no'
+create or replace function public.racha_unirse(p_codigo text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_racha uuid;
+begin
+  if v_id is null or exists (select 1 from public.atletas a where a.id = v_id and a.estado = 'baja') then raise exception 'Solo atletas' using errcode = '42501'; end if;
+  select r.id into v_racha from public.rachas r where r.codigo = upper(trim(coalesce(p_codigo, '')));
+  if v_racha is null then return 'no'; end if;
+  if exists (select 1 from public.rachas_miembros m where m.racha_id = v_racha and m.atleta_id = v_id) then return 'ya'; end if;
+  if (select count(*) from public.rachas_miembros m where m.racha_id = v_racha) >= 5 then return 'llena'; end if;
+  if (select count(*) from public.rachas_miembros m where m.atleta_id = v_id) >= 3 then return 'tope'; end if;
+  insert into public.rachas_miembros (racha_id, atleta_id) values (v_racha, v_id);
+  return 'ok';
+end $$;
+
+-- Salir (la última persona en salir la borra)
+create or replace function public.racha_salir(p_racha uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+begin
+  delete from public.rachas_miembros where racha_id = p_racha and atleta_id = v_id;
+  if not found then return false; end if;
+  delete from public.rachas r where r.id = p_racha and not exists (select 1 from public.rachas_miembros m where m.racha_id = p_racha);
+  return true;
+end $$;
+
+-- «Sin toques» (o volver a recibirlos)
+create or replace function public.racha_silencio(p_racha uuid, p_si boolean) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.rachas_miembros set silencio = coalesce(p_si, false) where racha_id = p_racha and atleta_id = public.mi_atleta_id();
+  return found;
+end $$;
+
+-- Un toque a alguien de su racha, una vez por semana → 'ok' | 'ya' | 'cumplida' | 'silencio' | 'no'
+create or replace function public.racha_toque(p_racha uuid, p_para uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := public.mi_atleta_id();
+  v_hoy date := (now() at time zone 'Europe/Madrid')::date;
+  v_lunes date := v_hoy - (extract(isodow from v_hoy)::int - 1);
+  v_nombre text;
+  v_perfil uuid;
+  v_silencio boolean;
+begin
+  if v_id is null or p_para = v_id
+     or not exists (select 1 from public.rachas_miembros m where m.racha_id = p_racha and m.atleta_id = v_id) then return 'no'; end if;
+  select m.silencio, a.perfil_id into v_silencio, v_perfil from public.rachas_miembros m join public.atletas a on a.id = m.atleta_id
+  where m.racha_id = p_racha and m.atleta_id = p_para;
+  if not found then return 'no'; end if;
+  if fbe_privado.racha_semana(p_para, v_lunes) = 'si' then return 'cumplida'; end if;
+  insert into public.rachas_toques (racha_id, de_id, para_id, lunes) values (p_racha, v_id, p_para, v_lunes) on conflict do nothing;
+  if not found then return 'ya'; end if;
+  if v_silencio then return 'silencio'; end if;
+  select split_part(trim(a.nombre), ' ', 1) into v_nombre from public.atletas a where a.id = v_id;
+  perform fbe_privado.notificar_seguro(v_perfil, 'aviso', coalesce(nullif(v_nombre, ''), 'Tu racha') || ' te anima',
+    'Aún estás a tiempo esta semana.', '#hoy', 'racha:' || p_racha || ':' || v_id || ':' || p_para || ':' || v_lunes, now(),
+    ((v_lunes + 7)::timestamp at time zone 'Europe/Madrid'));
+  return 'ok';
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Los permisos de siempre
+-- ---------------------------------------------------------------------
+revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
+revoke execute on all functions in schema public from public, anon;
+grant execute on all functions in schema public to authenticated, service_role;
+revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
+revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
+revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
+revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
+revoke execute on function public.mensaje_coach_audio_fuera() from public, anon, authenticated;
+-- (073) la de la cola de las portadas es de un trigger: nadie la llama
+revoke execute on function public.portada_fuera() from public, anon, authenticated;
+-- (las del reloj, si están)
+do $$
+declare f text;
+begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('reloj_estado', 'reloj_serie', 'reloj_saltar', 'reloj_elegir', 'reloj_terminar') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+-- (079) la de un trigger: nadie la llama
+revoke execute on function public.menu_comida_con_foto() from public, anon, authenticated;
+-- (089) las de dos triggers: nadie las llama
+revoke execute on function public.carrera_atleta_salud(), public.carrera_manana_comprobar() from public, anon, authenticated;
+-- (091) la de un trigger: nadie la llama
+revoke execute on function public.atleta_visto_bueno_salud() from public, anon, authenticated;
+-- (100) la de un trigger: nadie la llama
+revoke execute on function public.esencial_nota_tope() from public, anon, authenticated;
+-- (103) las de los disparadores de los ajustes: nadie las llama
+revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste_registrar() from public, anon, authenticated;
+-- (123) la del disparador del árbol: nadie la llama
+revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
+-- (105) la del disparador del perfil de nutrición: nadie la llama
+revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
+revoke all on all functions in schema fbe_privado from public, anon, authenticated;
+-- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
+grant execute on function fbe_privado.musica_url_valida(text) to service_role;
+
+insert into public.fbe_migraciones (numero) values (134)  -- (3) número de esta migración
+  on conflict (numero) do update set aplicada_en = excluded.aplicada_en;
+
+-- ============================== migraciones/135_android_push.sql ==============================
+-- =====================================================================
+-- FBE Equipo, migración 135: los avisos de la app de Android (en la rama era la 131; main la usó antes para las nativas)
+--
+-- Por qué (Pelayo, 12/12/2026: «por mi adelante con que vayas haciendo la app [de Android] en una rama aparte»; rama
+-- app-android, «claude/android-estado.md»):
+--   * Los avisos que manda el servidor (mensajes, recordatorios…) llegan a la app de Android por FCM, el servicio de avisos
+--     de Google (Firebase). El móvil se apunta en suscripciones_push con su token («fcm:» y el token, sin claves de
+--     navegador): registrar_android_push(). La función enviar-notificaciones manda a Google las que empiezan por «fcm:»
+--     (con el secreto FCM_CUENTA; sin él, no se manda nada a los Android y sus tokens se quedan).
+--   * android_135(): no hace nada; la app la llama para saber que la base ya tiene esto.
+--
+-- Qué hace: amplía la comprobación de suscripciones_push (la de la 112) para admitir «fcm:» y crea las dos funciones.
+-- Nada más: los navegadores y los iPhone siguen igual.
+--
+-- Se ejecuta en el SQL Editor después de schema.sql y las migraciones 002 a 134 (o con instalar.sql en una base nueva).
+-- Se puede repetir sin romper nada. Sin ella, la web y el iPhone funcionan igual; la app de Android, sin avisos del servidor.
+-- =====================================================================
+
+do $$
+declare v smallint;
+begin
+  select max(numero) into v from public.fbe_migraciones;
+  if v > 135 then  -- (1) número de esta migración
+    raise exception 'Esta base ya tiene la migración %: repetir la 135 desharía sus cambios. Ejecuta solo las que te falten.', to_char(v, 'FM000')
+      using hint = 'Si de verdad hace falta repetirla: ejecuta antes «delete from public.fbe_migraciones where numero > 135;» y, después de ella, todas las siguientes en orden.';
+  end if;
+  if not exists (select 1 from public.fbe_migraciones where numero = 134) then  -- (2) la anterior
+    raise exception 'Falta la migración 134 (esta base va por la %). Ejecuta las migraciones en orden.', to_char(coalesce(v, 0), 'FM000');
   end if;
 end $$;
 
@@ -43441,16 +44713,17 @@ begin
   return v_id;
 end $$;
 
-create or replace function public.android_131() returns boolean language sql immutable as $$ select true $$;
+create or replace function public.android_135() returns boolean language sql immutable as $$ select true $$;
 
 -- ---------------------------------------------------------------------
--- 2. Permisos (como en la 130)
+-- 2. Permisos (como en la 134: los de siempre, con los de las 131 a 134)
 -- ---------------------------------------------------------------------
 revoke truncate, references, trigger on all tables in schema public from public, anon, authenticated;
 revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated, service_role;
 revoke execute on function public.crear_recordatorios(timestamptz), public.notificaciones_por_enviar(integer, boolean),
-  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text) from public, anon, authenticated;
+  public.notificaciones_resultado(jsonb), public.salud_recibir(text, jsonb), public.calendario_de(text),
+  public.sesiones_hoy_de(uuid[]) from public, anon, authenticated;
 revoke execute on function public.sesion_video_proteger(), public.guia_tocar(), public.novedad_tocar() from public, anon, authenticated;
 revoke execute on function public.crear_recordatorios_apuntes(timestamptz) from public, anon, authenticated;
 revoke execute on function public.novedad_audio_fuera() from public, anon, authenticated;
@@ -43480,9 +44753,16 @@ revoke execute on function public.esencial_ajuste_hora(), public.esencial_ajuste
 revoke execute on function public.esencial_arbol_tocar() from public, anon, authenticated;
 -- (105) la del disparador del perfil de nutrición: nadie la llama
 revoke execute on function public.nutricion_perfil_hora() from public, anon, authenticated;
+-- (133) las de las compras de Apple: solo el servidor
+revoke execute on function public.apple_aplicar(uuid, text, text, text, timestamptz, boolean, text, text, text, date),
+  public.apple_cuenta_de(text) from public, anon, authenticated;
+-- (134) las del permiso de Entrar con Apple: solo el servidor
+revoke execute on function public.apple_guardar_token(uuid, text), public.apple_token_de_solicitud(uuid, uuid),
+  public.apple_quitar_token(uuid) from public, anon, authenticated;
+-- (134) las de la pregunta del mes, el grupo y la racha: sin sesión, nada
 revoke all on all functions in schema fbe_privado from public, anon, authenticated;
 -- (revisión de la 072) la comprobación de las columnas de música la usa una restricción: el servidor (service_role) también tiene que poder llamarla
 grant execute on function fbe_privado.musica_url_valida(text) to service_role;
 
-insert into public.fbe_migraciones (numero) values (131)  -- (3) número de esta migración
+insert into public.fbe_migraciones (numero) values (135)  -- (3) número de esta migración
   on conflict (numero) do update set aplicada_en = excluded.aplicada_en;

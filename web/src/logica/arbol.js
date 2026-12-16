@@ -5,7 +5,8 @@
 // Un atasco: tres semanas seguidas, de las que cuentan, con la misma pauta en un ejercicio y el motor proponiendo otra vez
 // lo mismo. No cuentan las de descarga, las suaves, las de vuelta de un parón ni las que llegó mal a la mitad o más de sus
 // sesiones. Con dudas sobre su esfuerzo (su calibración dice que se queda corto, o salta una señal) no es un atasco:
-// primero, una serie de referencia.
+// primero, una serie de referencia. (16/12/2026, Pelayo, 13:05) Se espera como mucho dos semanas: si en ese tiempo no la
+// hace, la escalera sigue como si no hubiera dudas; y la frase de «antes, una serie de referencia» sale solo la primera.
 //
 // La escalera (cada peldaño dura dos semanas; si en ese tiempo supera la marca que tenía, el atasco se acaba):
 //   1. lento:   mismo peso y repeticiones, bajando en tres segundos las dos últimas de cada serie
@@ -14,10 +15,11 @@
 //   4. cambiar: por otro del mismo movimiento
 import { estancado } from './esencial-semana.js';
 
-export const ARBOL = { dura: 2, maxSeries: 4, sinSerieHasta: 12, minSemanasCambio: 8, mesesBasicos: 6 };
+export const ARBOL = { dura: 2, maxSeries: 4, sinSerieHasta: 12, minSemanasCambio: 8, mesesBasicos: 6, esperaRef: 2 };
 export const PELDANOS = ['lento', 'serie', 'baja', 'cambiar'];   // el peldaño n es PELDANOS[n - 1]
 const DIA = 864e5;
 const semanasEntre = (a, b) => Math.round((Date.parse(`${String(b).slice(0, 10)}T12:00:00Z`) - Date.parse(`${String(a).slice(0, 10)}T12:00:00Z`)) / (7 * DIA));
+const d10 = (x) => String(x || '').slice(0, 10);
 const n0 = (x) => (x == null || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
 
 // ---------- Las semanas que cuentan ----------
@@ -43,7 +45,8 @@ export const supera = (a, b) => !!a && !!b && (a.kg > b.kg + 1e-9 || (Math.abs(a
 // ---------- Qué peldaños se saltan ----------
 // ctx: { porTiempo, series, otraEnSesion (otro ejercicio de esa sesión ya lleva una serie añadida), llegaMal, semanaDelPlan,
 //        semanasConEl, basico, mesesEntrenando, lento (encendido), serie (encendido) }
-//        sabe (dijo que lo hace siempre igual), masNo (motivo por el que no toca una serie más para ese músculo) }
+//        sabe (dijo que lo hace siempre igual), masNo (motivo por el que no toca una serie más para ese músculo),
+//        limite (esta semana lo frena «demasiadas series al límite»: no sube ni kilos ni series) }
 // → null (se puede) o el motivo
 export function seSalta(peldano, ctx = {}) {
   const c = ctx || {};
@@ -52,8 +55,11 @@ export function seSalta(peldano, ctx = {}) {
   if (peldano === 2) {
     // (capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') a quien puede y en un ejercicio pequeño o de máquina, el
     // segundo peldaño es una técnica en la última serie en vez de una serie más (no añade series: no le aplican sus topes)
-    if (c.tecnica) return c.porTiempo ? 'por_tiempo' : c.llegaMal ? 'llega_mal' : null;
+    // (16/12/2026, visto bueno de Pelayo a las 13:41) con demasiadas series al límite esa semana no se le sube nada: ni una
+    // serie más ni una técnica que aprieta más; la escalera pasa al peldaño siguiente
+    if (c.tecnica) return c.porTiempo ? 'por_tiempo' : c.llegaMal ? 'llega_mal' : c.limite ? 'limite' : null;
     if (c.serie === false) return 'apagado';
+    if (c.limite) return 'limite';
     if (c.porTiempo) return 'por_tiempo';
     if ((n0(c.series) ?? 0) >= ARBOL.maxSeries) return 'cuatro_series';
     if (c.otraEnSesion) return 'otra_en_sesion';
@@ -76,21 +82,34 @@ const desde = (n, ctx) => { for (let k = n; k <= 4; k++) if (!seSalta(k, ctx)) r
 // el nombre del peldaño (el segundo, con técnica, se llama 'tecnica')
 const nombreDe = (e) => (e?.peldano === 2 && e.tecnica ? 'tecnica' : PELDANOS[(e?.peldano || 0) - 1] || null);
 
+// ---------- La espera de la serie de referencia ----------
+// Se guarda aparte del atasco ('espera_ref:<ejercicio>' → { desde: el lunes en que se propuso por primera vez }), para que
+// lo demás que mira si hay un atasco guardado no la confunda con un peldaño.
+export const claveEspera = (ejercicioId) => `espera_ref:${ejercicioId}`;
+// ¿Ya ha esperado sus dos semanas? (espera: el lunes en que empezó; hoy: el lunes de la semana que se prepara)
+export const esperaVencida = (espera, hoy) => !!espera && !!hoy && semanasEntre(espera, hoy) >= ARBOL.esperaRef;
+
 // ---------- El paso de esta semana ----------
 // estado: lo guardado de ese ejercicio ({ peldano, desde: lunes en que empezó ese peldaño, series_antes, marca }) | null
 // hoy: el lunes de la semana que se prepara; atascado: tres semanas iguales (de las que cuentan) y el motor repite;
-// marcaAhora: la de la semana hecha; subeKilos: el motor propone más peso; dudas: hay dudas sobre su esfuerzo
+// marcaAhora: la de la semana hecha; subeKilos: el motor propone más peso; dudas: hay dudas sobre su esfuerzo;
+// espera: el lunes en que empezó a esperar su serie de referencia (lo guardado en claveEspera) | null
 // → { estado: el que hay que guardar (null: nada o se acabó), peldano, nombre: 'lento' | …, nuevo: empieza esta semana,
 //     accion: lo que la app hace esta semana ('lento' | 'serie' | 'baja' | 'cambiar' | 'referencia' | null),
-//     quitaSerie: vuelve a sus series de antes (número) | null, fin: el atasco se ha acabado }
-export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAhora = null, subeKilos = false, dudas = false, ctx = {} } = {}) {
-  const nada = { estado: null, peldano: null, nombre: null, nuevo: false, accion: null, quitaSerie: null, fin: false };
+//     quitaSerie: vuelve a sus series de antes (número) | null, fin: el atasco se ha acabado,
+//     espera: el lunes de la espera que hay que guardar (null: ninguna, o se quita) }
+export function pasoArbol({ estado = null, hoy, atascado: igual = false, marcaAhora = null, subeKilos = false, dudas = false, espera = null, ctx = {} } = {}) {
+  const nada = { estado: null, peldano: null, nombre: null, nuevo: false, accion: null, quitaSerie: null, fin: false, espera: null };
   const con = (e, mas = {}) => ({ ...nada, estado: e, peldano: e.peldano, nombre: nombreDe(e), ...mas });
   // (capítulo de técnicas avanzadas) el segundo peldaño, con técnica: { peldano: 2, tecnica, series_antes: null }
   const empieza = (k, e0) => (k === 2 && ctx?.tecnica ? { ...e0, series_antes: null, tecnica: ctx.tecnica } : e0);
   if (!estado || !(estado.peldano >= 1 && estado.peldano <= 4)) {
     if (!igual) return nada;
-    if (dudas) return { ...nada, accion: 'referencia' };
+    // con dudas, antes la serie de referencia; como mucho dos semanas (es «nueva» solo la semana en que se propone)
+    if (dudas && !esperaVencida(espera, hoy)) {
+      const desdeRef = espera ? d10(espera) : d10(hoy);
+      return { ...nada, accion: 'referencia', nuevo: desdeRef === d10(hoy), espera: desdeRef };
+    }
     const k = desde(1, ctx);
     const e = empieza(k, { peldano: k, desde: hoy, series_antes: k === 2 ? n0(ctx.series) : null, marca: marcaAhora || null });
     return con(e, { nuevo: true, accion: nombreDe(e) });
@@ -155,7 +174,8 @@ export function pasosDeSemana(filas = []) {
     if ((p.nombre === 'lento' || p.nombre === 'serie' || p.nombre === 'tecnica') && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: true, ...(p.pregunta ? { pregunta: p.pregunta } : {}) });
     // (capítulo de volumen) una serie menos (con su «Prefiero dejarlo como está»), la vuelta, las series sin apuntar y «con más ibas peor»
     else if (['menos', 'vuelve', 'apunta', 'peor', 'separar'].includes(p.nombre) && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false, ...(p.nombre === 'menos' ? { dejable: true } : {}) });
-    else if (p.nombre === 'referencia') vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false });
+    // (16/12/2026) la serie de referencia, solo la semana en que se propone (después, la espera sigue sin repetir la tarjeta)
+    else if (p.nombre === 'referencia' && p.nuevo) vistos.set(f.ejercicio_id, { ejercicio_id: f.ejercicio_id, nombre: f.nombre || 'Ejercicio', paso: p.nombre, texto: p.texto, cambiable: false });
     // (capítulo de distribución y frecuencia) además de su paso: ya no caben más series en sus días (el escalón siguiente o su techo)
     if (p.extra?.texto && !vistos.has(`${f.ejercicio_id}:reparto`)) vistos.set(`${f.ejercicio_id}:reparto`, { ejercicio_id: `${f.ejercicio_id}:reparto`, nombre: f.nombre || 'Ejercicio', paso: p.extra.nombre, texto: p.extra.texto, cambiable: false });
   }

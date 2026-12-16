@@ -26,3 +26,18 @@
 .receta-foto.vacia.espera:not(#n) { background: var(--hoja-2); box-shadow: none; animation: none; }
 /* (9/12/2026, nutricion: unir lo que hay) «No como…», bajo las dietas */
 .no-como-btn:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); justify-self: start; text-align: left; }
+
+/* (IA del iPhone, segunda tanda) «¿Qué ceno?»: tres recetas, como filas que se tocan */
+.qc-fila:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-12); width: 100%; min-height: 60px; padding: var(--esp-10) var(--esp-14); border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; }
+.qc-fila:not(#n):not(#n):active { background: var(--hoja-2); }
+.qc-fila:not(#n):not(#n):focus-visible { outline: var(--filo-fuerte) solid var(--morado); outline-offset: -2px; }
+.qc-fila:not(#n):not(#n) > svg { flex: none; width: var(--ico-20); height: var(--ico-20); color: var(--tinta-3); }
+.qc-texto:not(#n):not(#n) { flex: 1; min-width: 0; }
+.qc-nombre:not(#n):not(#n) { font-weight: 600; overflow-wrap: anywhere; }
+.qc-quedan:not(#n):not(#n) { margin: 0; }
+.qc-ia:not(#n):not(#n), .qc-otras:not(#n):not(#n) { justify-self: start; }
+.qc-ilu:not(#n):not(#n) { width: 128px; height: 128px; margin: 0 auto; border-radius: var(--r); overflow: hidden; }
+/* (IA del iPhone, tercera tanda) lo que pides, hablando */
+.qc-fila-q:not(#n):not(#n) { display: flex; align-items: center; gap: var(--esp-8); min-width: 0; }
+.qc-fila-q:not(#n):not(#n) > .buscador { flex: 1; min-width: 0; }
+.qc-dictar:not(#n):not(#n) { flex: none; }

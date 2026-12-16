@@ -16,7 +16,14 @@ permissions:
 
 jobs:
   simulador:
-    runs-on: macos-15
+    # (13/12/2026, IA del iPhone) también con Xcode 27: la foto del plato usa el SDK de iOS 27 (en Xcode 26, ese trozo no
+    # se compila y la app funciona sin él). Las dos tienen que compilar.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, xcode-27]
+    name: simulador (${{ matrix.mac }})
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -33,6 +40,8 @@ jobs:
           ultimo="$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)"
           sudo xcode-select -s "$ultimo"
           xcodebuild -version
+          # (13/12/2026) la versión de Swift: con 6.4 o más se compila la foto del plato (IA.swift, «#if compiler(>=6.4)»)
+          xcrun swift --version 2>&1 | head -n 1
       # (12/12/2026) la app del Apple Watch necesita lo de watchOS en ese Xcode; si el Mac no lo trae, se descarga
       - name: watchOS en el Xcode
         shell: bash

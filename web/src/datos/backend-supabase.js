@@ -41,10 +41,14 @@ export const CLAVE_TABLA = { conceptos_leidos: 'atleta_id,concepto', menu_fotos:
   esencial_ajustes: 'clave', esencial_consultas: 'clave,semana',
   // (122) el permiso de la serie de referencia que pone a mano el coach
   referencia_permisos: 'atleta_id', esencial_arbol: 'atleta_id,clave',
-  plan_fecha_clave: 'atleta_id' };
+  plan_fecha_clave: 'atleta_id',
+  // (133) las suscripciones de FBE Esencial compradas en la app de iPhone (una fila por compra original de Apple)
+  apple_suscripciones: 'original_id', apple_tokens: 'usuario_id',
+  esencial_votos: 'pregunta_id,atleta_id', rachas_miembros: 'racha_id,atleta_id', rachas_toques: 'racha_id,de_id,para_id,lunes' };
 import { createClient } from '@supabase/supabase-js';
 import { Upload } from 'tus-js-client';
 import { tareaEnFondo } from '../ui/fondo.js';
+import { pluginNativo } from '../ui/nativo.js';
 
 const MENSAJES = {
   '42501': 'No tienes permiso para hacer eso.',
@@ -507,6 +511,20 @@ export function crearBackendSupabase({ url, anonKey }) {
         sesion = data.session; // null si el proyecto pide confirmar el email
         return { confirmarEmail: !data.session };
       },
+      // (La llegada a FBE Esencial, 16/12/2026) «Revisa tu correo» con el código del correo «Confirm signup» (si la plantilla
+      // de Supabase lo lleva): se confirma la cuenta sin salir de la app y entra con su sesión
+      async verificarCodigo(email, codigo) {
+        const { data, error } = await sb.auth.verifyOtp({ email: String(email || '').trim(), token: String(codigo || '').replace(/\D/g, ''), type: 'signup' });
+        if (error) throw traducir(error);
+        sesion = data.session;
+      },
+      // (16/12/2026) Entrar con Apple: el token que da el iPhone (FbeApp.entrarConApple) y el nonce con el que se pidió.
+      // Hace falta el proveedor Apple activado en Supabase (Authentication → Providers → Apple)
+      async entrarConApple(token, nonce) {
+        const { data, error } = await sb.auth.signInWithIdToken({ provider: 'apple', token, nonce });
+        if (error) throw traducir(error);
+        sesion = data.session;
+      },
       // (alta, 7) «Reenviar el enlace» de «Revisa tu correo»
       async reenviarConfirmacion(email) {
         const { error } = await sb.auth.resend({ type: 'signup', email: String(email || '').trim(), options: { emailRedirectTo: location.origin + location.pathname } });
@@ -617,6 +635,13 @@ export function crearBackendSupabase({ url, anonKey }) {
           return t;
         };
         await pedirToken();
+        // (tanda de diciembre) en la app de iPhone, un vídeo nuevo se sube solo, en segundo plano (subirEnFondo); si no se
+        // puede, por trozos, como siempre (también al seguir una subida por trozos empezada antes)
+        if (!urlSubida && /^video\//.test(tipo || '') && pluginNativo('FbeApp')?.subirFondo) {
+          const r = await import('./subir-fondo.js').then((m) => m.subirEnFondo({ sb, bucket, ruta, archivo, tipo, anonKey, alProgreso, senal }))
+            .catch((e) => { if (e?.cancelado || e?.sinConexion) throw e; return 'otra'; });
+          if (r === 'hecha') return;
+        }
         await subirPorTrozos({ endpoint: `${url.replace(/\/$/, '')}/storage/v1/upload/resumable`, token: pedirToken, anonKey, ruta, archivo, tipo, alProgreso, senal, bucket, urlSubida, alUrlSubida });
       },
       // descargar (v0.55): el nombre con que se guarda («Guardar», que la persona pide)

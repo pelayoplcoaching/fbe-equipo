@@ -4,9 +4,15 @@
 import { audioParaMicro } from './sonido.js';
 import { Fragment } from 'preact';
 import { useState, useMemo, useRef, useEffect, useId } from 'preact/hooks';
-import { tomarBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
+import { tomarBusqueda, pedirBusqueda, EVENTO_BUSCA } from './busqueda-pedida.js';
 import { IndiceLateral } from './IndiceLateral.jsx';
-import { BarraLectura, guiasLeidas, marcarLeida, useAlVerse } from './lectura.jsx';
+import { BarraLectura, guiasLeidas, marcarLeida, useAlVerse, usePellizco, leerPorDonde } from './lectura.jsx';
+// (App Store, 15/12/2026) «Seguir leyendo», los enlaces de Aprende (Spotlight y compartir) y el glosario en el buscador
+import { guiaParaSeguir, textoLlevas } from '../logica/lectura.js';
+import { enlaceAprende } from '../logica/aprende-ruta.js';
+import { itemsAprende, glosarioBuscado } from '../logica/aprende-indice.js';
+import { tomarAprende, EVENTO_APRENDE } from './aprende-ir.js';
+import { pluginNativo } from './nativo.js';
 import { sinMovimiento, conTransicion } from './transiciones.js';
 import { VideoYoutube } from './YouTube.jsx';
 import { videosDeTexto } from '../logica/youtube.js';
@@ -19,7 +25,7 @@ import { imagenGuia, IMAGEN_MITO, imagenPortadaGuia, tiraGuia } from '../logica/
 import { detallesPara, molestiasPara, zonasDeCuestionario, OBJETIVOS_DETALLE } from '../logica/ficha-extras.js';
 import { objetivosDe, ZONAS_LESION, tieneTensionAlta } from '../logica/cuestionario.js';
 import { GUIAS_CON_COACH, trozos, guiaParaLeer, fichaParaLeer, ordenarGuias, buscarFichas, cuantosEjercicios, fichasParecidas, erroresDeFicha, resumenTabla, avisosMolestia, NOMBRE_ZONA, tipoDeRutina, fichaConContenido, porEstantes, estanteDe, buscarEnGuias, mitosDeGuia, mitoDeLaSemana, numeroDeSemana, OCASIONES } from '../logica/guias.js';
-import { apuntesDeGuias, apuntesDeGlosario, apuntesDeNovedades, apuntesDeFicha, preguntasDeFicha, masFallados, mensajeDeApunte } from '../logica/apuntes.js';
+import { GLOSARIO, apuntesDeGuias, apuntesDeGlosario, apuntesDeNovedades, apuntesDeFicha, preguntasDeFicha, masFallados, mensajeDeApunte } from '../logica/apuntes.js';
 import { dominioEquipo, nombreTema } from '../logica/apuntes-camino.js';
 import { FAQ } from '../datos/faq.js';
 import { apuntesDeDudas } from '../logica/apuntes.js';
@@ -30,6 +36,8 @@ import { TODAS as CONCEPTOS } from '../logica/conceptos.js';
 // (5/12/2026, belleza por capítulos, capítulo 4) los músculos con su color, el mapa pequeño, su nivel y su fila
 import { musculosDeTexto, seriesDeFicha, ZONA_GRUPO, nivelDeExperiencia, filaEsSuya, partirError } from '../logica/musculos-texto.js';
 import { perezoso } from './perezoso.jsx';
+import { Escuchar } from './Escuchar.jsx';
+import { partesDeGuia } from '../logica/escuchar.js';
 // (el mapa, en su propio trozo: así no cambia el reparto de los demás)
 const MapaMuscular = perezoso(() => import('./MapaMuscular.jsx'), 'MapaMuscular', { mientras: null });
 import { imagenEjercicio } from '../logica/imagenes.js';
@@ -182,6 +190,20 @@ function Musculos({ texto }) {
   return <>{musculosDeTexto(texto).map((m, i) => <Fragment key={i}>{i ? ', ' : ''}<span class="fb4-musc" data-g={m.grupo || undefined}>{m.texto}</span></Fragment>)}</>;
 }
 
+// (App Store, 15/12/2026) Compartir una guía o una ficha: un enlace que, en el iPhone de alguien con la app, la abre ahí;
+// en otro sitio, la web (con su cuenta). Con el menú de compartir del móvil o, si no hay, copiándolo.
+export function BotonCompartirAprende({ tipo, valor, titulo }) {
+  const { aviso } = useApp() || {};
+  const compartir = async () => {
+    const url = enlaceAprende(tipo, valor);
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') { await navigator.share({ title: titulo, url }); return; }
+    } catch (e) { if (e?.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); aviso?.(`Enlace copiado: al abrirlo, la app va a esta ${tipo === 'ficha' ? 'ficha' : 'guía'}`); } catch { aviso?.(`No se ha podido copiar. El enlace: ${url}`, 'error'); }
+  };
+  return <button type="button" class="btn btn-peq compartir-aprende" onClick={compartir}><Icono n="compartir" /> Compartir</button>;
+}
+
 // Una ficha, en su hoja (desde una guía o desde el buscador)
 export function HojaFichaGuia({ ficha, alCerrar }) {
   return (
@@ -198,6 +220,7 @@ export function HojaFichaGuia({ ficha, alCerrar }) {
         <p class="fb4-chips ficha-fbe-cab">{String(fichaParaLeer(ficha).cabecera).split(' · ').map((t, i) => <span key={i} class="chip"><Icono n={i === 0 ? 'intercambiar' : 'disco'} />{t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t}</span>)}</p>
       )}
       <FichaFBE ficha={ficha} />
+      {ficha?.id && <div class="fila-chips compartir-fila"><BotonCompartirAprende tipo="ficha" valor={ficha.id} titulo={ficha.nombre} /></div>}
     </Hoja>
   );
 }
@@ -218,7 +241,9 @@ function FilaFicha({ f, alAbrir, guia = false }) {
 // soloSeccion: la clave de una sección; con ella se enseña solo esa (y un botón para ver la guía entera)
 // seccionInicial: el número de la sección a la que se baja al abrir (-1: las ideas clave), desde el buscador
 // (vista 271-273) alSiguiente(guia): con él, al final, «Leída ✓» y la siguiente guía asoma debajo
-export function LectorGuia({ clave, soloSeccion = null, seccionInicial = null, alSiguiente = null }) {
+// (App Store, 15/12/2026) alCargar(guia): con la guía ya leída de la base (para el título, si se abrió desde un enlace);
+// compartir: con «Compartir» junto a «Escuchar»; la letra, de lectura y a pellizcos; y se apunta por dónde va
+export function LectorGuia({ clave, soloSeccion = null, seccionInicial = null, alSiguiente = null, alCargar = null, compartir = false }) {
   const { backend, api } = useApp();
   const d = useCarga(() => guiaEntera({ backend }, clave), [clave], { recuerdo: `guia:${api.uid()}:${clave}` });
   const [ficha, setFicha] = useState(null);
@@ -227,8 +252,10 @@ export function LectorGuia({ clave, soloSeccion = null, seccionInicial = null, a
   const g = useMemo(() => (d.datos ? guiaParaLeer(d.datos.guia, d.datos.fichas) : null), [d.datos]);
   useEffect(() => {
     if (seccionInicial == null || !g) return;
-    raiz.current?.querySelector(`[data-seccion="${seccionInicial < 0 ? 'ideas' : seccionInicial}"]`)?.scrollIntoView({ block: 'start' });
+    raiz.current?.querySelector(`[data-seccion="${typeof seccionInicial === 'string' ? seccionInicial : seccionInicial < 0 ? 'ideas' : seccionInicial}"]`)?.scrollIntoView({ block: 'start' });
   }, [seccionInicial, !!g]);
+  useEffect(() => { if (d.datos?.guia) alCargar?.(d.datos.guia); }, [d.datos?.guia?.id]);
+  const pellizco = usePellizco(raiz);
   if (!d.datos) return d.error ? <ErrorCaja error={d.error} reintentar={() => d.recargar(true)} /> : d.cargando ? <Siluetas forma="tarjetas" n={3} texto="Cargando la guía" /> : <div class="panel"><Vacio ilustracion="biblioteca" imagen="vacio-guias" icono="biblioteca" titulo="Esa guía ya no está" /></div>;
   const una = soloSeccion && !entera ? g.secciones.find((x) => x.clave === soloSeccion) : null;
   if (una) {
@@ -248,8 +275,15 @@ export function LectorGuia({ clave, soloSeccion = null, seccionInicial = null, a
   return (
     <div class="pila lector-guia lec-modo" ref={raiz}>
       {/* (vista 271) la barra de lectura: lo leído y los minutos que quedan */}
-      <BarraLectura raiz={raiz} clave={clave} />
-      {hayImagen(imagenPortadaGuia(clave)) && <Imagen id={imagenPortadaGuia(clave)} clase="franja-ilu portada-guia" tamanos="(min-width: 720px) 640px, 100vw" prioridad />}
+      <BarraLectura raiz={raiz} clave={clave} recordar />
+      {/* (tanda de diciembre) escucharla con la voz del iPhone, también con la pantalla bloqueada (solo en la app); y
+          (App Store) compartirla */}
+      <div class="fila-chips lec-acciones">
+        <Escuchar clave={`guia:${clave}`} titulo={d.datos.guia?.titulo || 'Guía'} de="Guía" partes={() => partesDeGuia(g)} etiqueta="Escuchar la guía" />
+        {compartir && <BotonCompartirAprende tipo="guia" valor={clave} titulo={d.datos.guia?.titulo || 'Guía'} />}
+      </div>
+      {pellizco && <p class="lec-escala-aviso num" role="status">{pellizco}</p>}
+      {hayImagen(imagenPortadaGuia(clave)) && <Imagen id={imagenPortadaGuia(clave)} clase="franja-ilu portada-guia lec-portada" tamanos="(min-width: 720px) 640px, 100vw" prioridad />}
       {g.entrada && <p class="secundario">{g.entrada}</p>}
       {g.cita && <blockquote class="guia-cita">{g.cita}</blockquote>}
       {/* (imágenes, tanda 11) las figuras de ejemplo de la guía */}
@@ -426,20 +460,50 @@ function EstanteConceptos({ esCoach = false }) {
   );
 }
 
-function TarjetaGuia({ g, alAbrir, esCoach, icono = 'biblioteca', leida = false }) {
+// (App Store, 15/12/2026) progreso: lo leído de la guía (0 a 1), con un aro alrededor de su imagen; leída, un sello
+function TarjetaGuia({ g, alAbrir, esCoach, icono = 'biblioteca', leida = false, progreso = 0 }) {
+  const aro = !leida && progreso > 0.03 && progreso < 0.97;
   return (
-    <button type="button" class="tarjeta-guia" onClick={() => alAbrir(g)}>
+    <button type="button" class="tarjeta-guia" onClick={() => alAbrir(g)} aria-description={aro ? textoLlevas(progreso) : undefined}>
       {/* la estatua de su grupo, su portada o, si no tiene, la ilustración de su estantería; sin imagen, su icono */}
-      {hayImagen(imagenGuia(g, estanteDe(g))) ? <Imagen id={imagenGuia(g, estanteDe(g))} clase="tarjeta-guia-img" tamanos="72px" /> : <span class="tarjeta-guia-img vacia" aria-hidden="true"><Icono n={icono} /></span>}
+      <span class={`tg-marco${aro ? ' tg-con-aro' : ''}${leida ? ' leida' : ''}`} style={aro ? `--p:${progreso.toFixed(3)}` : undefined}>
+        {hayImagen(imagenGuia(g, estanteDe(g))) ? <Imagen id={imagenGuia(g, estanteDe(g))} clase="tarjeta-guia-img" tamanos="72px" /> : <span class="tarjeta-guia-img vacia" aria-hidden="true"><Icono n={icono} /></span>}
+        {leida && <span class="tg-sello" aria-hidden="true"><Icono n="hecho" /></span>}
+      </span>
       <span class="pila-xs tarjeta-guia-texto"><strong>{g.titulo}</strong>{g.subtitulo && <span class="mini terciario">{g.subtitulo}</span>}
         <span class="fila-chips">{leida && <span class="chip ok lec-chip"><Icono n="hecho" class="lec-chip-i" />Leída</span>}{g.fichas > 0 && <span class="chip">{cuantosEjercicios(g.fichas)}</span>}{esCoach && !g.publicada && <span class="chip aviso">Sin publicar</span>}</span></span>
     </button>
   );
 }
 
+// (App Store, 15/12/2026) «Seguir leyendo»: la guía que dejó a medias (logica/lectura.js, guiaParaSeguir), con la sección
+// por la que iba y lo que lleva; al tocarla, se abre en esa sección
+function SeguirLeyendo({ gs, leidas, porDonde, alAbrir, esCoach }) {
+  if (esCoach) return null;
+  const x = guiaParaSeguir(porDonde, { claves: gs.map((g) => g.clave), leidas: [...leidas] });
+  const g = x && gs.find((y) => y.clave === x.clave);
+  if (!g) return null;
+  return (
+    <section class="pila-s seguir-leyendo" aria-labelledby="seguir-leyendo-t">
+      <h2 class="etq" id="seguir-leyendo-t">Seguir leyendo</h2>
+      <button type="button" class="tarjeta-guia seguir-leyendo-b" onClick={() => alAbrir(g, x.s ?? null)}>
+        <span class="tg-marco tg-con-aro" style={`--p:${x.p.toFixed(3)}`}>
+          {hayImagen(imagenGuia(g, estanteDe(g))) ? <Imagen id={imagenGuia(g, estanteDe(g))} clase="tarjeta-guia-img" tamanos="72px" /> : <span class="tarjeta-guia-img vacia" aria-hidden="true"><Icono n="biblioteca" /></span>}
+        </span>
+        <span class="pila-xs tarjeta-guia-texto"><strong>{g.titulo}</strong>
+          {x.st && <span class="mini terciario">Por «{x.st}»</span>}
+          <span class="seguir-barra" aria-hidden="true"><i style={`--p:${x.p.toFixed(3)}`} /></span>
+          <span class="mini secundario num">{textoLlevas(x.p)}</span></span>
+        <Icono n="derecha" />
+      </button>
+    </section>
+  );
+}
+
 // Todas las guías, por estanterías, y un buscador: de ejercicios (sus fichas) y dentro del texto de las guías.
 // alAbrir(guia, seccion?) abre una (en esa sección, si viene del buscador)
-export function ListaGuias({ alAbrir, esCoach = false }) {
+// (App Store, 15/12/2026) fichaInicial: { id, n } de una ficha que abrir en cuanto estén cargadas (un enlace de Aprende)
+export function ListaGuias({ alAbrir, esCoach = false, fichaInicial = null }) {
   const { backend, api, atleta } = useApp();
   // (FBE Esencial) quien va por su cuenta, sin las guías que explican la asesoría con coach
   const suyo = !esCoach && atleta?.modalidad === 'por_su_cuenta';
@@ -455,9 +519,25 @@ export function ListaGuias({ alAbrir, esCoach = false }) {
   const [ficha, setFicha] = useState(null);
   // (vista 273) las que ya ha leído, con su «Leída»
   const leidas = useMemo(() => new Set(esCoach ? [] : guiasLeidas()), [esCoach]);
+  // (App Store) por dónde va cada guía: el aro de su portada y «Seguir leyendo»
+  const porDonde = useMemo(() => (esCoach ? {} : leerPorDonde()), [esCoach]);
+  // (App Store) la ficha de un enlace, en cuanto están las fichas
+  useEffect(() => {
+    if (!fichaInicial?.id || !fichas.datos) return;
+    const f = fichas.datos.find((x) => String(x.id) === String(fichaInicial.id));
+    if (f) setFicha(f);
+  }, [fichaInicial, !!fichas.datos]);
+  // (App Store) el buscador del iPhone: las guías que ve, las palabras del glosario y las fichas (solo en la app)
+  useEffect(() => {
+    if (esCoach || !guias.datos || !fichas.datos || !pluginNativo('FbeApp')) return;
+    const vistas = ordenarGuias(guias.datos).filter((g) => g.publicada && paraEl(g));
+    import('./app-extra.js').then((m) => m.indexarAprende?.(itemsAprende({ guias: vistas, fichas: fichas.datos, glosario: GLOSARIO }))).catch(() => {});
+  }, [!!guias.datos, !!fichas.datos, esCoach]);
   const gs = ordenarGuias(guias.datos || []).filter((g) => (esCoach || g.publicada) && paraEl(g));
   const estantes = useMemo(() => porEstantes(gs), [guias.datos, esCoach]);
   const halladas = buscando ? buscarFichas(fichas.datos || [], q) : [];
+  // (App Store) las palabras del glosario que casan (sus enlaces del buscador del iPhone buscan la palabra)
+  const palabras = buscando ? glosarioBuscado(GLOSARIO, q) : [];
   const enTexto = useMemo(() => (buscando && textos.datos ? buscarEnGuias(textos.datos.filter((g) => (esCoach || g.publicada) && paraEl(g)), q) : []), [buscando, q, textos.datos, esCoach]);
   if (!guias.datos) return guias.error ? <ErrorCaja error={guias.error} reintentar={() => guias.recargar(true)} /> : <Siluetas forma="tarjetas" n={4} texto="Cargando las guías" />;
   if (!gs.length) return <div class="panel"><Vacio ilustracion="biblioteca" imagen="vacio-guias" icono="biblioteca" titulo="Aún no hay guías">{esCoach ? 'Cuando cargues tus guías, tus atletas las leerán en «Aprende» y cada ejercicio enlazado enseñará su ficha de técnica.' : suyo ? 'Cuando haya guías publicadas, las leerás aquí.' : 'Cuando tu coach publique sus guías, las leerás aquí.'}</Vacio></div>;
@@ -467,6 +547,10 @@ export function ListaGuias({ alAbrir, esCoach = false }) {
       <div class="buscador"><Icono n="buscar" /><input class="entrada" type="search" maxLength={60} value={q} onInput={(e) => setQ(e.currentTarget.value)} placeholder="Buscar en las guías" aria-label="Buscar un ejercicio o un tema en las guías" /></div>
       {buscando ? (
         <div class="pila hallazgos-guias" aria-live="polite">
+          {palabras.length > 0 && (
+            <section class="pila-s"><h2 class="etq">Glosario</h2>
+              <div class="panel"><ul class="lista glosario-hallado">{palabras.map(([t, x]) => <li key={t} class="pila-xs"><strong>{t}</strong><span class="peq secundario">{x}</span></li>)}</ul></div></section>
+          )}
           {halladas.length > 0 && (
             <section class="pila-s"><h2 class="etq">Ejercicios</h2>
               <div class="panel"><ul class="lista">{halladas.slice(0, 12).map((f) => <FilaFicha key={f.id} f={f} guia alAbrir={setFicha} />)}</ul></div></section>
@@ -483,16 +567,16 @@ export function ListaGuias({ alAbrir, esCoach = false }) {
                 </li>
               ))}</ul></div></section>
           )}
-          {!halladas.length && !enTexto.length && (textos.datos ? <div class="panel"><Vacio icono="buscar" imagen="vacio-buscar" titulo="Nada con eso" accion={<button type="button" class="btn" onClick={() => setQ('')}>Quitar la búsqueda</button>}>Prueba con otra palabra.</Vacio></div> : <Siluetas forma="tarjetas" n={2} texto="Buscando en las guías" />)}
+          {!halladas.length && !enTexto.length && !palabras.length && (textos.datos ? <div class="panel"><Vacio icono="buscar" imagen="vacio-buscar" titulo="Nada con eso" accion={<button type="button" class="btn" onClick={() => setQ('')}>Quitar la búsqueda</button>}>Prueba con otra palabra.</Vacio></div> : <Siluetas forma="tarjetas" n={2} texto="Buscando en las guías" />)}
         </div>
       ) : estantes.length > 1 ? (
-        [<EstanteConceptos key="cabeza-fbe" esCoach={esCoach} />, ...estantes.map((e) => (
+        [<SeguirLeyendo key="seguir" gs={gs} leidas={leidas} porDonde={porDonde} alAbrir={alAbrir} esCoach={esCoach} />, <EstanteConceptos key="cabeza-fbe" esCoach={esCoach} />, ...estantes.map((e) => (
           <section class="pila-s estante" key={e.id} data-estante={e.id}>
             <div class="estante-cab"><h2 id={`est-${e.id}`}>{e.nombre}</h2>{e.detalle && <span class="mini terciario">{suyo && e.id === 'empieza' ? 'Lo básico para arrancar' : e.detalle}</span>}</div>
-            <div class="rejilla-guias">{e.guias.map((g) => <TarjetaGuia key={g.id} g={g} alAbrir={alAbrir} esCoach={esCoach} icono={e.icono} leida={leidas.has(g.clave)} />)}</div>
+            <div class="rejilla-guias">{e.guias.map((g) => <TarjetaGuia key={g.id} g={g} alAbrir={alAbrir} esCoach={esCoach} icono={e.icono} leida={leidas.has(g.clave)} progreso={porDonde[g.clave]?.p || 0} />)}</div>
           </section>
         ))]
-      ) : <div class="rejilla-guias">{gs.map((g) => <TarjetaGuia key={g.id} g={g} alAbrir={alAbrir} esCoach={esCoach} leida={leidas.has(g.clave)} />)}</div>}
+      ) : <><SeguirLeyendo gs={gs} leidas={leidas} porDonde={porDonde} alAbrir={alAbrir} esCoach={esCoach} /><div class="rejilla-guias">{gs.map((g) => <TarjetaGuia key={g.id} g={g} alAbrir={alAbrir} esCoach={esCoach} leida={leidas.has(g.clave)} progreso={porDonde[g.clave]?.p || 0} />)}</div></>}
       {/* (tacto 242) el índice lateral de las estanterías */}
       {!esCoach && !buscando && estantes.length >= 3 && <IndiceLateral items={[{ id: 'est-cabeza-fbe', texto: 'Entrenar con cabeza' }, ...estantes.map((e) => ({ id: `est-${e.id}`, texto: e.nombre }))]} />}
       {ficha && <HojaFichaGuia ficha={ficha} alCerrar={() => setFicha(null)} />}
@@ -840,6 +924,20 @@ export function ElegirFicha({ ejercicio }) {
 export function Aprende() {
   const { atleta } = useApp();
   const [abierta, setAbierta] = useState(null);
+  // (App Store, 15/12/2026) lo que pide un enlace de Aprende (el buscador del iPhone o un enlace compartido)
+  const [fichaInicial, setFichaInicial] = useState(null);
+  useEffect(() => {
+    const ir = () => {
+      const r = tomarAprende();
+      if (!r) return;
+      if (r.tipo === 'guia') { setAbierta({ clave: r.valor, titulo: '', seccion: r.seccion }); if (r.seccion == null) window.scrollTo?.(0, 0); }
+      else if (r.tipo === 'ficha') { setAbierta(null); setFichaInicial({ id: r.valor, n: Date.now() }); }
+      else { setAbierta(null); pedirBusqueda('aprende', r.valor); }
+    };
+    ir();
+    window.addEventListener(EVENTO_APRENDE, ir);
+    return () => window.removeEventListener(EVENTO_APRENDE, ir);
+  }, []);
   const volver = () => { setAbierta(null); window.scrollTo?.(0, 0); };
   return (
     <div class="contenido">
@@ -852,12 +950,13 @@ export function Aprende() {
       {abierta ? (
         <div class="pila">
           <button type="button" class="btn-texto volver-guias" onClick={volver}><Icono n="atras" /> Todas las guías</button>
-          <LectorGuia key={abierta.clave} clave={abierta.clave} seccionInicial={abierta.seccion ?? null} alSiguiente={(g) => { setAbierta({ ...g, seccion: null }); window.scrollTo?.(0, 0); }} />
+          <LectorGuia key={abierta.clave} clave={abierta.clave} seccionInicial={abierta.seccion ?? null} compartir alCargar={(guia) => { if (!abierta.titulo) setAbierta((a) => (a && !a.titulo ? { ...a, titulo: guia.titulo || '', subtitulo: guia.subtitulo } : a)); }}
+            alSiguiente={(g) => { setAbierta({ ...g, seccion: null }); window.scrollTo?.(0, 0); }} />
           <button type="button" class="btn" style="justify-self:start" onClick={volver}><Icono n="atras" /> Volver a las guías</button>
         </div>
       ) : (
         <div class="pila">
-          <ListaGuias alAbrir={(g, seccion = null) => { setAbierta({ ...g, seccion }); if (seccion == null) window.scrollTo?.(0, 0); }} />
+          <ListaGuias fichaInicial={fichaInicial} alAbrir={(g, seccion = null) => { setAbierta({ ...g, seccion }); if (seccion == null) window.scrollTo?.(0, 0); }} />
           {/* (YouTube) los vídeos de tu coach: lo último de su canal y sus vídeos por tema */}
           <VideotecaAprende />
         </div>

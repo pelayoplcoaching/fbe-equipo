@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Capa, useApp } from '../comunes.jsx';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
-import { nuevaEtapa, avanzar, saltar, agachar, pulsar, resultado, textoDistancia, ambiente, retoDelDia, progresoReto, hoyDe, rachaSemanas, semillaDelDia, marcasDelCamino, ETAPA_DIA } from '../../logica/travesia.js';
+import { altoTerreno, pendiente, textoEtapaVivo, nuevaEtapa, avanzar, saltar, agachar, pulsar, resultado, textoDistancia, ambiente, retoDelDia, progresoReto, hoyDe, rachaSemanas, semillaDelDia, marcasDelCamino, ETAPA_DIA } from '../../logica/travesia.js';
 import { cartelDeHito, nombrePaisaje, suave, calidad, CALIDAD_INICIAL, cuentaVuelta, VUELTA, pitidos, PASO, fechaEspecial, NOMBRE_FECHA, apuntarRastro, enRastro, notaEscala, ESCALA_PAUSA, GOLPE, hayGolpe } from '../../logica/travesia-efectos.js';
 import { crearSonido } from './travesia-sonido.js';
 import { loboElegido, lobosDe, constelaciones, postalesNuevas, manadaPropia, correnHoy, duelo, proximoSitio } from '../../logica/travesia-ruta.js';
@@ -15,7 +15,8 @@ const tono = (f, d, v) => tonoApp(f, d, v, 'juego');
 import { apuntarEtapa, leerTravesia, sincronizarTravesia, manadaDe, manadaGuardada, leerDuelo, leerMeta, apuntarMeta, sincronizarMeta, empezarDia, cerrarDia, aullidosNuevos, equipoDe } from '../travesia.js';
 import { adornosPuestos, mediaEtapa, selloDe } from '../../logica/travesia-meta.js';
 import { crearMusica } from './travesia-musica.js';
-import { nuevoPaisaje, pintar, acentoTravesia } from './travesia-pinta.js';
+import { pluginNativo } from '../nativo.js';
+import { nuevoPaisaje, pintar, acentoTravesia, contextoJuego } from './travesia-pinta.js';
 import { acentoDe } from '../../logica/acentos.js';
 
 // «La travesía»: el juego del descanso, a pantalla completa. Un toque en cualquier sitio, salta; otro en el aire, doble
@@ -84,7 +85,10 @@ async function fotoDeEtapa(lienzo, metros) {
   return compartirArchivo(await conFranja(lienzo, `La travesía · ${textoDistancia(metros)}`), 'la-travesia.png');
 }
 // (remate, tanda 5) la vibración de cada cosa del juego (ui/hapticos.js)
-const VIBRA = { limpio: 'tv-salto', constelacion: 'tv-combo', salto: 'tv-salto', doble: 'tv-doble', roce: 'tv-roce', estrella: 'tv-estrella', combo: 'tv-combo', tropiezo: 'tv-tropiezo' };
+const VIBRA = { limpio: 'tv-salto', constelacion: 'tv-combo', salto: 'tv-salto', doble: 'tv-doble', roce: 'tv-roce', estrella: 'tv-estrella', combo: 'tv-combo', tropiezo: 'tv-tropiezo',
+  // (App Store, 15/12/2026) con el motor de vibración del iPhone, también al caer (un golpe sordo) y en la dorada (solo ahí:
+  // en el navegador no tienen patrón y no vibran)
+  cae: 'tv-cae', dorada: 'tv-dorada' };
 // (top, tanda 2) el cartel de cada momento raro, cuando asoma
 const MOMENTO = { estampida: '¡Estampida!', tormenta: 'Se acerca la tormenta', puente: 'El puente colgante', ventisca: '¡Viene la ventisca!', lluvia: '¡Lluvia de estrellas!' };
 // (remate, tanda 6) lo que dice el cartel con cada cosa nueva
@@ -221,9 +225,10 @@ function TravesiaDentro({ atletaId, sesion = null, fin = null, pausa = null, tot
     const seguidores = practica ? 0 : manadaPropia(rachaSemanas(antesG, hoyISO()));
     const todas = constelaciones(antesG.estrellas), completas = todas.filter((k) => k.completa);
     const cielo = [completas[completas.length - 1], todas.find((k) => !k.completa && k.cogidas > 0)].filter(Boolean);
-    const c = lienzo.current, ctx = c.getContext('2d');
+    const c = lienzo.current, ctx = contextoJuego(c);   // (App Store) en P3 y con colores vivos, si la pantalla los pinta
     const quieto = sinMovimiento();
     grabadora.current = crearGrabadora(c, { alTener: (k) => setClip(k) });
+    let enBajada = false;   // (App Store) para el zumbido de las bajadas
     let w = 0, h = 0, id = 0, antes = performance.now(), acabada = false, visto = { m: -1, s: -1, e: -1, r: '', esc: e.escudos };
     // (tanda 5) dónde está el marcador de estrellas (allí vuelan las que coge) y los carteles de hito
     let metaE = null, relojE = null, hito = { metros: 0, racha: e.racha, combo: 1 };
@@ -281,6 +286,8 @@ function TravesiaDentro({ atletaId, sesion = null, fin = null, pausa = null, tot
       if (mt) sincronizarMeta(api, atletaId).catch?.(() => {});   // (062: a la base; si no se puede, se queda en el móvil)
       vibrar('hecho', { sonido: false });
       if (suena.current) aullar();
+      // (App Store) la etapa, en la pantalla bloqueada y en la isla (la tarjeta de la sesión en vivo, hasta la serie siguiente)
+      if (!practica && sesion && r.metros > 0) pluginNativo('FbeWidgets')?.descansoEtapa?.({ texto: textoEtapaVivo(r.metros, r.estrellas) })?.catch?.(() => {});
       setFinal({ ...r, hoy: !practica && sesion ? g.sesiones[sesion]?.metros ?? r.metros : null, etapas: !practica && sesion ? g.sesiones[sesion]?.etapas ?? 1 : null,
         marca: practica ? r.metros > antesG.practica && antesG.practica > 0 : !r.calma && r.metros > antesG.mejor && antesG.mejor > 0, mejor: practica ? g.practica : g.mejor,
         reto: !practica && sesion && g.hoy.retoHecho && !hoy0.retoHecho,
@@ -336,6 +343,8 @@ function TravesiaDentro({ atletaId, sesion = null, fin = null, pausa = null, tot
       if (amigo && !amigo.dicho && e.t > 3.2 && !parado) { amigo.dicho = true; anunciar(`Hoy corres con el lobo de ${amigo.nombre}`); }
       // (las vibraciones: un patrón para cada cosa)
       for (const s of e.sucesos) { const v = VIBRA[s]; if (v) vibrar(v); }
+      // (App Store) cuesta abajo, un zumbido que crece (una vez por bajada, al empezarla en el suelo)
+      { const baja = !parado && e.y <= altoTerreno(e, e.x) + 0.01 && pendiente(e, e.x) < -0.08; if (baja && !enBajada) vibrar('tv-cuesta'); enBajada = baja; }
       // (los cinco últimos segundos: «prepárate» con lo que toca después, y su vibración)
       if (!practica && !preparado && q <= 5 && q > 0 && !parado) { preparado = true; vibrar('tv-prepara'); if (preparaTxt.current) preparaTxt.current.hidden = false; }
       pintar(ctx, e, paisaje.current, { w, h, t: ahora / 1000, dt: parado ? 0 : dt, quieto, amb, fantasma: ritmo ? ritmo * e.t : null, amigo: amigoE, pueblo: prox ? { x: prox.metros, nombre: prox.nombre, tipo: prox.tipo } : null, skin, seguidores, corren: corren.current, cielo, meta: metaE, fin: acabada,
@@ -415,9 +424,21 @@ function TravesiaDentro({ atletaId, sesion = null, fin = null, pausa = null, tot
   // (top, tanda 3) la música: suena mientras se juega; al acabar la etapa o al quitarla, se apaga despacio
   useEffect(() => {
     if (!musica || final) return undefined;
-    banda.current = crearMusica();
-    return () => { banda.current?.parar(); banda.current = null; };
+    // (App Store, 15/12/2026) si suena música de otra app (o tu Apple Music de la sesión), el juego no pone la suya
+    let vivo = true;
+    const P = pluginNativo('FbeApp');
+    Promise.resolve(P?.audioDeFuera ? P.audioDeFuera() : null).catch(() => null).then((r) => { if (vivo && !r?.suena) banda.current = crearMusica(); });
+    return () => { vivo = false; banda.current?.parar(); banda.current = null; };
   }, [musica, !!final]);
+  // (App Store) a pantalla completa de verdad mientras está abierto (sin la barra de la hora ni la raya de abajo)
+  // (la raya de abajo la esconde el plugin SystemBars de Capacitor: es el que decide si se ve)
+  useEffect(() => {
+    const P = pluginNativo('FbeApp'), B = pluginNativo('SystemBars');
+    if (!P?.juegoPantalla) return undefined;
+    Promise.resolve(P.juegoPantalla({ completa: true })).catch(() => {});
+    Promise.resolve(B?.hide?.({ bar: 'NavigationBar' })).catch(() => {});
+    return () => { Promise.resolve(P.juegoPantalla({ completa: false })).catch(() => {}); Promise.resolve(B?.show?.({ bar: 'NavigationBar' })).catch(() => {}); };
+  }, []);
   const cambiarMusica = () => { const v = !musica; setMusica(v); guardarAjustes({ ...leerAjustes(), musicaJuego: v }); };
   const compartirClip = async () => {
     try { const r = await compartirArchivo(clip.blob, `la-travesia.${extensionDe(clip.blob)}`); setClipTxt(r === 'compartida' ? 'Compartido' : 'Guardado en tus descargas'); }

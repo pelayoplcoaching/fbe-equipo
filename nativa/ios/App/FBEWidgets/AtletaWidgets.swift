@@ -22,16 +22,20 @@ struct MarcarCosa: AppIntent {
 struct LoDeHoyWidget: Widget {
     let kind = "fbe.lodehoy"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorFBE()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .loDeHoy)) { e in
             LoDeHoyVista(e: e).fondoFBE(tinte: LoDeHoyVista.tinte(e)).siluetas(e)
         }
         .configurationDisplayName("Lo de hoy")
         .description("Tus suplementos y protocolos de hoy: márcalos sin abrir la app.")
-        .supportedFamilies([.systemMedium])
+        // (remate de widgets) también pequeño y en la pantalla bloqueada
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
 struct LoDeHoyVista: View {
+    @Environment(\.widgetFamily) private var familiaSistema
+    @Environment(\.familiaPrueba) private var familiaPrueba
+    private var familia: WidgetFamily { familiaPrueba ?? familiaSistema }
     @Environment(\.colorScheme) private var esquema
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
@@ -45,10 +49,125 @@ struct LoDeHoyVista: View {
         return e.deHoy && !l.isEmpty && l.allSatisfy(\.hecho) ? Paleta.verde : nil
     }
 
-    /// Con tres o menos, una sola columna con las casillas más holgadas
-    private var holgado: Bool { lista.count <= 3 }
+    /// Con tres o menos, una sola columna con las casillas más holgadas (en el pequeño, siempre compactas)
+    private var holgado: Bool { lista.count <= 3 && familia != .systemSmall }
+    /// (remate) Lo que vale hoy (con datos de otro día, nada)
+    private var deHoy: [DatosWidgets.Cosa] { e.deHoy ? lista : [] }
 
     var body: some View {
+        switch familia {
+        case .accessoryCircular: circular
+        case .accessoryRectangular: rectangular
+        case .accessoryInline: linea
+        case .systemSmall: pequeno
+        default: mediano
+        }
+    }
+
+    /// (remate) Pequeño: hasta tres casillas, primero las que faltan (al marcar una, sube la siguiente); con todo hecho,
+    /// el sello. Toda la casilla marca (en el pequeño solo cabe un enlace: el del widget, a su tarjeta).
+    @ViewBuilder private var pequeno: some View {
+        if deHoy.isEmpty {
+            SinDatos(titulo: "Lo de hoy", icono: Iconos.loDeHoy, texto: e.textoSinDatos).widgetURL(Enlace.url("hoy"))
+        } else {
+            let hechas = deHoy.filter(\.hecho).count
+            let todo = hechas == deHoy.count
+            let orden = deHoy.filter { !$0.hecho } + deHoy.filter(\.hecho)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: 5) {
+                    Image(systemName: Iconos.loDeHoy).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.hoy(esquema))
+                        .frame(width: 17, height: 17)
+                        .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(pleno ? Paleta.hoy(esquema).opacity(0.16) : .clear))
+                        .widgetAccentable()
+                    Text("Lo de hoy").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
+                    Spacer(minLength: 2)
+                    (Text("\(hechas)").foregroundStyle(Paleta.tinta(esquema)) + Text("/\(deHoy.count)").foregroundStyle(Paleta.terciaria(esquema)))
+                        .font(.cifra(14))
+                        .contentTransition(.numericText(value: Double(hechas)))
+                }
+                .frame(height: 17)
+                .invalidatableContent()
+                Barra(valor: Double(hechas) / Double(deHoy.count), alto: 4).invalidatableContent()
+                if todo {
+                    Spacer(minLength: 0)
+                    HStack { Spacer(minLength: 0); SelloHecho(tam: 24); Spacer(minLength: 0) }
+                        .transition(.scale(scale: 0.7).combined(with: .opacity))
+                    Spacer(minLength: 0)
+                } else {
+                    VStack(spacing: 5) { ForEach(orden.prefix(3)) { c in casilla(c, partida: false) } }
+                    Spacer(minLength: 0)
+                }
+            }
+            .widgetURL(Enlace.url("hoy"))
+        }
+    }
+
+    /// (remate) Pantalla bloqueada, redondo: el anillo de lo hecho y «2/4» dentro (con todo hecho, el check)
+    private var circular: some View {
+        let hechas = deHoy.filter(\.hecho).count
+        let total = deHoy.count
+        return Gauge(value: Double(hechas), in: 0...Double(max(total, 1))) {
+            Image(systemName: Iconos.loDeHoy)
+        } currentValueLabel: {
+            if total > 0 && hechas == total {
+                Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).widgetAccentable()
+            } else {
+                VStack(spacing: -2) {
+                    Image(systemName: Iconos.loDeHoy).font(.system(size: 9, weight: .semibold)).widgetAccentable()
+                    Text(total > 0 ? "\(hechas)/\(total)" : "–").font(.cifra(15)).minimumScaleFactor(0.7)
+                }
+            }
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .widgetURL(Enlace.url("hoy"))
+    }
+
+    /// (remate) Pantalla bloqueada, rectangular: cuántas llevas, la barra y lo que te falta
+    private var rectangular: some View {
+        let hechas = deHoy.filter(\.hecho).count
+        let faltan = deHoy.filter { !$0.hecho }.map(\.txt)
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                Image(systemName: faltan.isEmpty && !deHoy.isEmpty ? "checkmark.circle.fill" : Iconos.loDeHoy).font(.system(size: 11, weight: .semibold))
+                Text("Lo de hoy").font(.etiqueta(12))
+                Spacer(minLength: 2)
+                if !deHoy.isEmpty { Text("\(hechas) de \(deHoy.count)").font(.cifra(14)) }
+            }
+            .widgetAccentable()
+            if deHoy.isEmpty {
+                Text(e.textoSinDatos).font(.system(size: 13, weight: .medium)).lineLimit(2)
+            } else if faltan.isEmpty {
+                Text(Textos.todoHecho).font(.system(size: 15, weight: .semibold))
+            } else {
+                // la barra, como las rayas de «Cómo llegas»: en la pantalla bloqueada se tiñe sola
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.primary.opacity(0.25))
+                        Capsule().fill(Color.primary).frame(width: max(4, g.size.width * Double(hechas) / Double(deHoy.count)))
+                    }
+                }
+                .frame(height: 4)
+                .accessibilityHidden(true)
+                Text("\(Textos.teFalta): \(faltan.joined(separator: ", "))").font(.system(size: 13, weight: .medium)).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(Enlace.url("hoy"))
+    }
+
+    /// (remate) En línea, sobre la hora: «Lo de hoy · 2 de 4»
+    @ViewBuilder private var linea: some View {
+        let hechas = deHoy.filter(\.hecho).count
+        if deHoy.isEmpty {
+            Label { Text("Lo de hoy") } icon: { Image(systemName: Iconos.loDeHoy) }
+        } else if hechas == deHoy.count {
+            Label { Text("Lo de hoy · \(Textos.todoHecho)") } icon: { Image(systemName: "checkmark.circle.fill") }
+        } else {
+            Label { Text("Lo de hoy · \(hechas) de \(deHoy.count)") } icon: { Image(systemName: Iconos.loDeHoy) }
+        }
+    }
+
+    @ViewBuilder private var mediano: some View {
         if !e.deHoy || lista.isEmpty {
             SinDatos(titulo: "Lo de hoy", icono: Iconos.loDeHoy, texto: e.textoSinDatos).widgetURL(Enlace.url("hoy"))
         } else {
@@ -98,10 +217,51 @@ struct LoDeHoyVista: View {
     }
 
     /// Una casilla en su ficha: el círculo con el icono de su tipo (cápsula celeste los suplementos, hoja turquesa los
-    /// protocolos); al marcarla, el check entra con animación (recortado: se ve también con los iconos tintados)
-    private func casilla(_ c: DatosWidgets.Cosa) -> some View {
-        Button(intent: MarcarCosa(id: c.id, hecho: !c.hecho)) {
-            HStack(spacing: 7) {
+    /// protocolos); al marcarla, el check entra con animación (recortado: se ve también con los iconos tintados).
+    /// (remate de widgets) En el mediano, como en Recordatorios: el círculo marca sin abrir la app y el nombre abre su
+    /// tarjeta (la de suplementos o la de protocolos). En el pequeño (un solo enlace), toda la casilla marca.
+    private func casilla(_ c: DatosWidgets.Cosa, partida: Bool = true) -> some View {
+        HStack(spacing: 0) {
+            Button(intent: MarcarCosa(id: c.id, hecho: !c.hecho)) {
+                if partida {
+                    circulo(c).padding(.leading, 8).padding(.trailing, 7).frame(maxHeight: .infinity).contentShape(Rectangle())
+                } else {
+                    HStack(spacing: 7) { circulo(c); nombre(c); Spacer(minLength: 0) }
+                        .padding(.horizontal, 8).frame(maxHeight: .infinity).contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(EstiloPulsar())
+            // (excelsior 465) VoiceOver dice cuáles están ya marcadas («seleccionado»)
+            .accessibilityLabel(Text(c.txt))
+            .accessibilityAddTraits(c.hecho ? .isSelected : [])
+            if partida {
+                Link(destination: Enlace.url(c.id.hasPrefix("s:") ? "suplementos" : "protocolos")) {
+                    HStack(spacing: 0) { nombre(c); Spacer(minLength: 0) }
+                        .padding(.trailing, 8).frame(maxHeight: .infinity).contentShape(Rectangle())
+                }
+            }
+        }
+        // (premium 244) con pocas, más altas
+        .frame(height: holgado ? 30 : 26)
+        // (belleza 145) lo hecho, con un verde que se apaga hacia la derecha; (149) lo pendiente, con su canto
+        // (premium 243) esquinas un punto más suaves
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(c.hecho ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde.opacity(esquema == .dark ? 0.18 : 0.16), Paleta.verde.opacity(0.05)], startPoint: .leading, endPoint: .trailing))
+                          : AnyShapeStyle(Paleta.ficha(esquema))))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(c.hecho ? Color.clear : Paleta.linea(esquema), lineWidth: 0.5))
+        // (premium 245) en claro, cada casilla se levanta un poco del papel
+        .sombraTarjeta(esquema, 0.5)
+        .invalidatableContent()
+    }
+
+    private func nombre(_ c: DatosWidgets.Cosa) -> some View {
+        Text(c.txt).font(.system(size: holgado ? 14 : 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
+            // (premium 239) lo hecho, en el tono más suave
+            .foregroundStyle(c.hecho ? Paleta.terciaria(esquema) : Paleta.tinta(esquema))
+            .strikethrough(c.hecho, color: Paleta.terciaria(esquema))
+    }
+
+    private func circulo(_ c: DatosWidgets.Cosa) -> some View {
                 ZStack {
                     // (belleza 143) el círculo por marcar, con un velo de su color
                     // (premium 240) el círculo por marcar, hundido; (248) con el trazo un punto más fino
@@ -119,29 +279,6 @@ struct LoDeHoyVista: View {
                 // (belleza 144) lo marcado, con un brillo verde
                 .shadow(color: c.hecho && pleno ? Paleta.verde.opacity(0.4) : .clear, radius: 3)
                 .widgetAccentable()
-                Text(c.txt).font(.system(size: holgado ? 14 : 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
-                    // (premium 239) lo hecho, en el tono más suave
-                    .foregroundStyle(c.hecho ? Paleta.terciaria(esquema) : Paleta.tinta(esquema))
-                    .strikethrough(c.hecho, color: Paleta.terciaria(esquema))
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 8)
-            // (premium 244) con pocas, más altas
-            .frame(height: holgado ? 30 : 26)
-            // (belleza 145) lo hecho, con un verde que se apaga hacia la derecha; (149) lo pendiente, con su canto
-            // (premium 243) esquinas un punto más suaves
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(c.hecho ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde.opacity(esquema == .dark ? 0.18 : 0.16), Paleta.verde.opacity(0.05)], startPoint: .leading, endPoint: .trailing))
-                              : AnyShapeStyle(Paleta.ficha(esquema))))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(c.hecho ? Color.clear : Paleta.linea(esquema), lineWidth: 0.5))
-            // (premium 245) en claro, cada casilla se levanta un poco del papel
-            .sombraTarjeta(esquema, 0.5)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(EstiloPulsar())
-        .invalidatableContent()
-        // (excelsior 465) VoiceOver dice cuáles están ya marcadas («seleccionado»)
-        .accessibilityAddTraits(c.hecho ? .isSelected : [])
     }
 }
 
@@ -150,12 +287,13 @@ struct LoDeHoyVista: View {
 struct SemanaWidget: Widget {
     let kind = "fbe.semana"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorFBE()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .semana)) { e in
             SemanaVista(e: e).fondoFBE(tinte: SemanaVista.tinte(e)).siluetas(e)
         }
         .configurationDisplayName("Tu semana")
         .description("Lo que llevas hecho esta semana y tu racha.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        // (remate de widgets) también grande, con la sesión de hoy
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -207,7 +345,7 @@ struct SemanaVista: View {
             case .accessoryInline: linea
             default:
                 if let s, e.deHoy {
-                    if familia == .systemSmall { pequeno(s) } else { mediano(s) }
+                    if familia == .systemSmall { pequeno(s) } else if familia == .systemLarge { grande(s) } else { mediano(s) }
                 } else {
                     SinDatos(titulo: "Tu semana", icono: Iconos.semana, texto: e.textoSinDatos)
                 }
@@ -305,6 +443,71 @@ struct SemanaVista: View {
         }
     }
 
+    /// (remate de widgets) Grande: el anillo grande con lo hecho, la racha, los siete días con sus letras y, abajo, la
+    /// sesión de hoy (si toca entrenar, la tarjeta abre la sesión)
+    private func grande(_ s: DatosWidgets.Semana) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Cabecera(texto: "Tu semana", icono: Iconos.semana)
+            HStack(alignment: .center, spacing: 16) {
+                VStack(spacing: 6) {
+                    ZStack {
+                        Aro(valor: Double(s.hechas) / Double(max(s.total, 1)), grosor: 9, colores: colores(s), marcas: true)
+                            .shadow(color: completa(s) && pleno ? Paleta.oro.opacity(0.4) : .clear, radius: 7)
+                        VStack(spacing: -4) {
+                            Text("\(s.hechas)").font(.cifra(40)).foregroundStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                                .contentTransition(.numericText(value: Double(s.hechas)))
+                            Text("de \(s.total)").font(.cifra(14)).foregroundStyle(Paleta.terciaria(esquema))
+                        }
+                    }
+                    .frame(width: 100, height: 100)
+                    Text("sesiones hechas").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                if let r = s.racha, r > 0 {
+                    Rectangle().fill(LinearGradient(colors: [.clear, Paleta.linea(esquema), .clear], startPoint: .top, endPoint: .bottom)).frame(width: 1, height: 84)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Llama(tam: 24, viva: r >= 4, racha: r)
+                        Text("\(r)").font(.cifra(44)).foregroundStyle(LinearGradient(colors: [Paleta.tinta(esquema), r >= 4 && esquema == .dark ? Paleta.oro : Paleta.tinta(esquema)], startPoint: .top, endPoint: .bottom))
+                            .contentTransition(.numericText(value: Double(r)))
+                        Text(r == 1 ? "semana seguida" : "semanas seguidas").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            Spacer(minLength: 0)
+            TiraSemana(dias: s.dias, alto: 30)
+            Spacer(minLength: 0)
+            tarjetaHoy
+        }
+    }
+
+    /// La sesión de hoy en su tarjeta: el día, el nombre y lo que dura; si toca entrenar, con «Empezar» y abre la sesión
+    @ViewBuilder private var tarjetaHoy: some View {
+        if let h = e.datos?.hoy, let t = h.titulo, e.deHoy {
+            let entreno = h.estado == "entreno"
+            let icono = h.estado == "hecha" || h.estado == "semana" ? "checkmark" : (h.estado == "descanso" ? "moon.zzz.fill" : Iconos.hoy)
+            let tarjeta = HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous).fill(LinearGradient(colors: [Paleta.hoy(esquema).opacity(0.26), Paleta.hoy(esquema).opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                    Image(systemName: icono).font(.system(size: 14, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.hoy(esquema))
+                }
+                .frame(width: 34, height: 34)
+                .widgetAccentable()
+                VStack(alignment: .leading, spacing: 1) {
+                    if let d = h.dia { Text(d).font(.etiqueta(11)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1) }
+                    Text(t).font(.system(size: 15, weight: .bold)).foregroundStyle(Paleta.tinta(esquema)).lineLimit(1).minimumScaleFactor(0.8)
+                    if let det = h.detalle { Text(det).font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1) }
+                }
+                Spacer(minLength: 4)
+                if entreno { Pildora(texto: Textos.empezar, icono: "play.fill") }
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Paleta.linea(esquema), lineWidth: 0.5))
+            .sombraTarjeta(esquema)
+            if entreno { Link(destination: Enlace.url("sesion")) { tarjeta } } else { tarjeta }
+        }
+    }
+
     /// Pantalla bloqueada: el anillo es lo hecho esta semana; dentro, la llama y la racha (sin salud ni peso)
     private var circular: some View {
         let total = Double(max(s?.total ?? 1, 1))
@@ -370,12 +573,13 @@ struct SemanaVista: View {
 struct LlegasWidget: Widget {
     let kind = "fbe.llegas"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorFBE()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .llegas)) { e in
             LlegasVista(e: e).fondoFBE(tinte: LlegasVista.tinte(e)).siluetas(e)
         }
         .configurationDisplayName("Cómo llegas hoy")
         .description("Tu sueño, tu pulso y tu variabilidad de hoy frente a tu media.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        // (remate de widgets) también en la pantalla bloqueada
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
 
@@ -404,13 +608,74 @@ struct LlegasVista: View {
 
     var body: some View {
         Group {
-            if let l = e.datos?.llegas, e.deHoy {
-                if familia == .systemMedium { mediano(l) } else { pequeno(l) }
-            } else {
-                SinDatos(titulo: "Cómo llegas", icono: Iconos.llegas, texto: e.textoSinDatos)
+            switch familia {
+            case .accessoryCircular: circular
+            case .accessoryRectangular: rectangular
+            default:
+                if let l = e.datos?.llegas, e.deHoy {
+                    if familia == .systemMedium { mediano(l) } else { pequeno(l) }
+                } else {
+                    SinDatos(titulo: "Cómo llegas", icono: Iconos.llegas, texto: e.textoSinDatos)
+                }
             }
         }
         .widgetURL(Enlace.url("llegas"))
+    }
+
+    /// (remate) Las horas de sueño en corto para el redondo: «7h32» (las cifras grandes, la «h» pequeña)
+    private func suenoCorto(_ s: String?, _ tam: CGFloat) -> Text {
+        let n = (s ?? "").split(whereSeparator: { !$0.isNumber }).map(String.init)
+        guard let h = n.first else { return Text("–").font(.cifra(tam)) }
+        let h1 = Text(h).font(.cifra(tam)) + Text("h").font(.system(size: tam * 0.6, weight: .semibold))
+        guard n.count > 1, let m = Int(n[1]) else { return h1 }
+        return h1 + Text(String(format: "%02d", m)).font(.cifra(tam))
+    }
+
+    /// (remate) Pantalla bloqueada, redondo: el anillo es el tramo (como una batería: lleno si llegas bien, a un tercio si
+    /// llegas justo) y dentro, la luna y las horas de sueño
+    private var circular: some View {
+        let l = e.deHoy ? e.datos?.llegas : nil
+        let tramo = ["bajo": 1, "medio": 2][l?.nivel ?? ""] ?? 3
+        return Gauge(value: l == nil ? 0 : Double(tramo), in: 0...3) {
+            Image(systemName: "moon.stars.fill")
+        } currentValueLabel: {
+            VStack(spacing: -1) {
+                Image(systemName: "moon.stars.fill").font(.system(size: 9, weight: .semibold)).widgetAccentable()
+                suenoCorto(l?.sueno, 15).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .privacySensitive()
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+    }
+
+    /// (remate) Pantalla bloqueada, rectangular: el sueño, el tramo en tres rayas y la frase
+    private var rectangular: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: Iconos.llegas).font(.system(size: 11, weight: .semibold))
+                Text("Cómo llegas").font(.etiqueta(12))
+                Spacer(minLength: 2)
+                LogoFBE(tam: 12)
+            }
+            .widgetAccentable()
+            if let l = e.datos?.llegas, e.deHoy {
+                HStack(alignment: .center, spacing: 6) {
+                    Image(systemName: "moon.stars.fill").font(.system(size: 11, weight: .semibold))
+                    Text(l.sueno ?? "–").font(.cifra(17)).lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer(minLength: 2)
+                    let i = ["bajo": 0, "medio": 1][l.nivel ?? ""] ?? 2
+                    HStack(spacing: 2) {
+                        ForEach(0..<3, id: \.self) { k in Capsule().fill(Color.primary.opacity(k <= i ? 1 : 0.25)).frame(width: 9, height: 4) }
+                    }
+                    .accessibilityHidden(true)
+                }
+                .privacySensitive()
+                if let f = l.frase { Text(f).font(.system(size: 12, weight: .medium)).lineLimit(1).privacySensitive() }
+            } else {
+                Text(e.textoSinDatos).font(.system(size: 13, weight: .medium)).lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// La luna con estrellas en su círculo, «Sueño» y el tramo
@@ -552,12 +817,13 @@ struct MeLoHeComido: AppIntent {
 struct MenuWidget: Widget {
     let kind = "fbe.menu"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorFBE()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .menu)) { e in
             MenuVista(e: e).fondoFBE(tinte: MenuVista.tinte(e)).siluetas(e)
         }
         .configurationDisplayName("Menú de hoy")
         .description("Lo que toca comer ahora en tu menú.")
-        .supportedFamilies([.systemMedium])
+        // (remate de widgets) también pequeño y en la pantalla bloqueada
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
 
@@ -599,6 +865,9 @@ func primerNumero(_ s: String) -> Double? {
 }
 
 struct MenuVista: View {
+    @Environment(\.widgetFamily) private var familiaSistema
+    @Environment(\.familiaPrueba) private var familiaPrueba
+    private var familia: WidgetFamily { familiaPrueba ?? familiaSistema }
     @Environment(\.colorScheme) private var esquema
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
@@ -610,9 +879,22 @@ struct MenuVista: View {
         guard e.deHoy, let m = e.datos?.menu, m.plato != nil else { return nil }
         return colorComida(m.cab).opacity(0.7)
     }
+    /// (remate de widgets) Abre Comidas en la comida que toca (fbeequipo://ir/comidas/cena); si no se sabe cuál, Comidas
+    private var enlace: URL {
+        if let m = e.datos?.menu, e.deHoy, let id = m.id, let t = m.pend?.first(where: { $0.id == id })?.toma,
+           t.range(of: "^[a-z_]{1,20}$", options: .regularExpression) != nil {
+            return Enlace.url("ir/comidas/\(t)")
+        }
+        return Enlace.url("comidas")
+    }
+
     var body: some View {
         Group {
-            if let m = e.datos?.menu, e.deHoy, m.plato != nil {
+            if familia == .accessoryRectangular {
+                rectangular
+            } else if let m = e.datos?.menu, e.deHoy, m.plato != nil, familia == .systemSmall {
+                pequeno(m)
+            } else if let m = e.datos?.menu, e.deHoy, m.plato != nil {
                 VStack(alignment: .leading, spacing: 6) {
                     cabecera(m.cab)
                     HStack(alignment: .top, spacing: 12) {
@@ -653,11 +935,71 @@ struct MenuVista: View {
                 SinDatos(titulo: "Menú de hoy", icono: Iconos.menu, texto: e.textoSinDatos)
             }
         }
-        .widgetURL(Enlace.url("comidas"))
+        .widgetURL(enlace)
+    }
+
+    /// (remate) Pequeño: la comida que toca, el plato y «Ya la he comido» (o «Comido»)
+    private func pequeno(_ m: DatosWidgets.Menu) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            // en el pequeño no cabe «Ahora toca · comida»: solo la comida («Comida»), con su icono y su color
+            cabecera(Self.soloComida(m.cab), logo: false)
+            Text(m.plato ?? "").font(.system(size: 15, weight: .bold)).tracking(-0.2)
+                .id(m.plato)
+                .transition(.push(from: .trailing))
+                .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
+                                 : pleno ? AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+                                 : AnyShapeStyle(Paleta.tinta(esquema)))
+                .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
+                .lineLimit(3).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            if m.comido == true {
+                Label(Textos.comido, systemImage: "checkmark.circle.fill").font(.etiqueta(14)).foregroundStyle(Paleta.verdeTexto(esquema))
+                    .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
+                    .transition(.scale(scale: 0.7, anchor: .leading).combined(with: .opacity))
+            } else if let id = m.id {
+                Button(intent: MeLoHeComido(id: id)) {
+                    Pildora(texto: Textos.meLoHeComido, icono: "checkmark")
+                }
+                .buttonStyle(EstiloPulsar())
+                .invalidatableContent()
+            } else if let c = m.cifra {
+                Ficha(texto: c, icono: "fork.knife")
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// (remate) Pantalla bloqueada, rectangular: la comida que toca y su plato (tachado si ya está comido)
+    private var rectangular: some View {
+        let m = e.deHoy ? e.datos?.menu : nil
+        let comido = m?.comido == true
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: m?.plato != nil ? iconoComida(m?.cab) : Iconos.menu).font(.system(size: 11, weight: .semibold))
+                Text(m?.plato != nil ? (m?.cab ?? "Menú de hoy") : "Menú de hoy").font(.etiqueta(12)).lineLimit(1)
+                Spacer(minLength: 2)
+                if comido { Image(systemName: "checkmark.circle.fill").font(.system(size: 12, weight: .semibold)) }
+            }
+            .widgetAccentable()
+            if let p = m?.plato {
+                Text(p).font(.system(size: 14, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.85)
+                    .strikethrough(comido)
+                    .opacity(comido ? 0.6 : 1)
+            } else {
+                Text(e.textoSinDatos).font(.system(size: 13, weight: .medium)).lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// «Ahora toca · comida» → «Comida» (sin «·», tal cual)
+    static func soloComida(_ cab: String?) -> String? {
+        guard let c = cab, let t = c.split(separator: "·").last?.trimmingCharacters(in: .whitespaces), c.contains("·"), let p = t.first else { return cab }
+        return p.uppercased() + t.dropFirst()
     }
 
     /// La cabecera a todo el ancho: el icono de la comida en un círculo de su color, «Ahora toca · comida» y el logo
-    private func cabecera(_ cab: String?) -> some View {
+    private func cabecera(_ cab: String?, logo: Bool = true) -> some View {
         HStack(alignment: .center, spacing: 6) {
             // (belleza 175) el círculo de la comida, en degradado y con su aro
             ZStack {
@@ -669,9 +1011,9 @@ struct MenuVista: View {
             .frame(width: 18, height: 18)
             .widgetAccentable()
             // (premium 272) «Ahora toca · comida», con aire entre letras
-            Text(cab ?? "Ahora toca").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1)
-            Spacer(minLength: 4)
-            LogoFBE()
+            Text(cab ?? "Ahora toca").font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: logo ? 4 : 0)
+            if logo { LogoFBE() }
         }
         .frame(height: 18)
     }

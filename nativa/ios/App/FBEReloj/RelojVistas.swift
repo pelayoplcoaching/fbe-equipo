@@ -456,6 +456,21 @@ struct SesionReloj: View {
                         .id(serie)
                         .transition(quieto ? .opacity : .push(from: .bottom))
                 }
+                // (nativas 4) el tempo de la serie, en la muñeca
+                if !enDescanso, let t = vivo.tempo, TempoReloj.fases(t) != nil {
+                    BotonTempo(tempo: t, reps: vivo.reps ?? 8)
+                }
+                // (tanda de diciembre) apuntarla desde aquí: kilos y repeticiones con la corona, y «Hecha»
+                // (nativas 5) también sin el iPhone, con las series que trajo: se apuntan al volver a tenerlo cerca
+                if !enDescanso, vivo.marca != nil, conexion.alcanzable || !vivo.plan.isEmpty {
+                    SerieHechaReloj(vivo: vivo)
+                }
+                if !conexion.alcanzable, conexion.sinIphone > 0 {
+                    Label("Sin el iPhone: se apunta al volver", systemImage: "iphone.slash")
+                        .font(.caption2).foregroundStyle(ColorReloj.lavanda).labelStyle(NotaReloj()).lineLimit(2)
+                        .padding(.horizontal, 8).padding(.vertical, 4)
+                        .background(Capsule().fill(ColorReloj.lila.opacity(0.14)))
+                }
                 if let h = vivo.hechas, let t = vivo.total, t > 0 {
                     ProgresoReloj(hechas: h, total: t)
                 }
@@ -597,7 +612,7 @@ struct BotonesDescanso: View {
     @Environment(\.isLuminanceReduced) private var tenue
 
     var body: some View {
-        if conexion.alcanzable {
+        if conexion.alcanzable || conexion.sinIphone > 0 {
             HStack(spacing: 6) {
                 // (29) «+30 s» en morado con su borde; (30) «Saltar» en oro con su icono, como los botones de los widgets
                 Button { conexion.mandarAccion("mas30") } label: {
@@ -628,6 +643,121 @@ struct BotonesDescanso: View {
             // (excelsior 428) con la muñeca bajada no se pueden tocar: se apagan y dejan el sitio a la cuenta atrás
             .opacity(tenue ? 0.4 : 1)
         }
+    }
+}
+
+/// (nativas 4) «Tempo 3-1-1»: un toque en cada fase de cada repetición (bajar, pausa, subir); otra vez, para pararlo.
+/// Mientras suena, la fase en la que estás y la repetición.
+struct BotonTempo: View {
+    let tempo: String
+    let reps: Int
+    @ObservedObject private var t = TempoReloj.shared
+    @Environment(\.isLuminanceReduced) private var tenue
+    private static let nombres = ["Baja", "Pausa", "Sube", "Pausa"]
+    var body: some View {
+        Button { t.alternar(tempo, reps: reps) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: t.activo ? "stop.fill" : "metronome.fill").font(.system(size: 12, weight: .bold))
+                if t.activo, let f = t.fase {
+                    Text("\(Self.nombres[f]) · \(t.rep)/\(reps)").font(.system(size: 14, weight: .semibold)).monospacedDigit()
+                } else {
+                    Text(t.activo ? "Parar" : "Tempo \(tempo)").font(.system(size: 14, weight: .semibold))
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .foregroundStyle(.white)
+            // (belleza de lo nuevo, 14/12/2026, noche) cada fase con su color (baja en lila, pausa en oro, sube en verde)
+            // y, debajo, una raya con las repeticiones que lleva
+            .background(Capsule().fill(color.opacity(t.activo ? 0.75 : 0.4)))
+            .overlay(Capsule().strokeBorder((t.activo ? color : ColorReloj.lila).opacity(0.6), lineWidth: 1))
+            .overlay(alignment: .bottom) {
+                if t.activo, reps > 0 {
+                    GeometryReader { g in
+                        Capsule().fill(Color.white.opacity(0.85))
+                            .frame(width: max(4, g.size.width * CGFloat(min(t.rep, reps)) / CGFloat(reps)), height: 2)
+                    }
+                    .frame(height: 2).padding(.horizontal, 14).padding(.bottom, 4)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: t.fase)
+        }
+        .buttonStyle(PulsarReloj())
+        .opacity(tenue ? 0.4 : 1)
+        .accessibilityLabel(t.activo ? "Parar el tempo" : "Tempo \(tempo) en la muñeca")
+    }
+    private var color: Color {
+        guard t.activo, let f = t.fase else { return ColorReloj.morado }
+        switch f {
+        case 0: return ColorReloj.lila
+        case 2: return ColorReloj.verde
+        default: return ColorReloj.oro
+        }
+    }
+}
+
+/// (tanda de diciembre) La serie, apuntada desde el reloj: sus kilos y repeticiones (los que propone la sesión del iPhone),
+/// que se cambian con la corona (se toca el que se quiere cambiar), y «Hecha». El iPhone la apunta en la sesión y empieza
+/// el descanso.
+struct SerieHechaReloj: View {
+    let vivo: SesionVivaReloj
+    @EnvironmentObject var conexion: ConexionReloj
+    @State private var kg: Double = 0
+    @State private var reps: Double = 0
+    @State private var cambiaKg = false
+    @State private var enviada: String?
+    @Environment(\.isLuminanceReduced) private var tenue
+
+    private var conKg: Bool { vivo.kg != nil }
+    private var paso: Double { min(max(vivo.paso ?? (vivo.unidad == "lb" ? 5 : 2.5), 0.25), 20) }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                if conKg { cifra(numero(kg), ud: vivo.unidad == "lb" ? "lb" : "kg", activa: cambiaKg) { cambiaKg = true } }
+                cifra("\(Int(reps))", ud: Int(reps) == 1 ? "rep." : "reps.", activa: !cambiaKg || !conKg) { cambiaKg = false }
+            }
+            .focusable()
+            .digitalCrownRotation(cambiaKg && conKg ? $kg : $reps, from: 0, through: cambiaKg && conKg ? 1000 : 100,
+                                  by: cambiaKg && conKg ? paso : 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
+            Button {
+                guard let m = vivo.marca else { return }
+                enviada = m
+                conexion.mandarHecha(marca: m, kg: conKg ? kg : nil, reps: Int(reps))
+            } label: {
+                Label("Hecha", systemImage: "checkmark").font(.system(size: 16, weight: .bold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .foregroundStyle(ColorReloj.noche)
+                    .background(Capsule().fill(LinearGradient(colors: [ColorReloj.oro, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom)))
+            }
+            .buttonStyle(PulsarReloj())
+            .disabled(enviada != nil && enviada == vivo.marca)
+            .opacity(tenue ? 0.4 : 1)
+        }
+        .onAppear { leer() }
+        .onChange(of: vivo.marca) { _, _ in leer() }
+    }
+
+    private func leer() {
+        kg = vivo.kg ?? 0
+        reps = Double(vivo.reps ?? 0)
+        cambiaKg = false
+    }
+    private func numero(_ v: Double) -> String {
+        v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
+    }
+    private func cifra(_ texto: String, ud: String, activa: Bool, tocar: @escaping () -> Void) -> some View {
+        Button(action: tocar) {
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(texto).font(.cifraReloj(22)).foregroundStyle(.white)
+                Text(ud).font(.system(size: 11, weight: .semibold)).foregroundStyle(ColorReloj.lavanda)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ColorReloj.tarjeta.opacity(activa ? 0.9 : 0.45)))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(activa ? ColorReloj.oro : Color.clear, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(texto) \(ud)")
+        .accessibilityHint(activa ? "Gira la corona para cambiarlo" : "Toca para cambiarlo con la corona")
     }
 }
 

@@ -22,6 +22,10 @@ import { PRIMERAS_4 } from '../../logica/esencial-plantilla.js';
 import { DIAS_SEMANA, nombreDias, seguidos, PROPUESTA_DIAS, diasDeSemana, planDias, leerDias, guardarDias } from '../../logica/esencial-dias.js';
 import { perezoso } from '../perezoso.jsx';
 import { DirectoHoy } from '../Videos.jsx';
+import { leerLlegada, resumenPlan, VIDEO_BIENVENIDA } from '../../logica/esencial-llegada.js';
+import { lanzarConfeti } from '../confeti.js';
+// (La llegada a FBE Esencial, 16/12/2026) el vídeo de bienvenida de Pelayo, si lo hay (el reproductor ya está al abrir la app)
+import { VideoYoutube } from '../YouTube.jsx';
 
 const FichaEjercicio = perezoso(() => import('../FichaEjercicio.jsx'), 'FichaEjercicio', { mientras: null });
 // (099) «Tu rutina» (elegirla, sus recomendadas, el catálogo): en su trozo, con el catálogo entero
@@ -237,7 +241,27 @@ export function BienvenidaInicioEsencial({ nombre, alTerminar }) {
   const ios = esIosNavegador();
   // (v0.244) con su ilustración si ha llegado; si no, el dibujo de siempre
   const foto = (id, sin) => (hayArte(id) ? <Imagen id={id} clase="bienvenida-foto" tamanos="(min-width: 500px) 460px, 92vw" prioridad /> : sin);
+  // (La llegada a FBE Esencial, 16/12/2026, 7 y 8) quien acaba de suscribirse con Apple: primero, «Ya eres de FBE Esencial»,
+  // con su plan (el que vio antes de pagar), su lunes, lo que le queda y, si Pelayo lo ha grabado, su vídeo. Con confeti.
+  const apple = !!atleta?.esencial_apple;
+  const [llegada] = useState(() => (apple ? leerLlegada() : null));
+  const conPlan = !!llegada?.titulo;
+  useEffect(() => { if (apple) setTimeout(() => lanzarConfeti({ vibracion: 'celebrar' }), 350); }, []);
+  const yaEres = apple ? [{ dibujo: foto('esencial-llegada-ya-eres', 'programa'), titulo: 'Ya eres de FBE Esencial',
+    texto: [conPlan ? `Tu plan: ${resumenPlan(llegada)}.` : null, antes ? `Empiezas el ${fechaLarga(inicio)}.` : null].filter(Boolean).join(' ') || `Gracias, ${nombre}.`,
+    extra: (
+      <div class="pila-s lle-ya">
+        {VIDEO_BIENVENIDA && <VideoYoutube url={VIDEO_BIENVENIDA} titulo="Bienvenida de Pelayo" compacto />}
+        <strong class="lle-ya-t">Lo que te queda</strong>
+        <ol class="lle-ya-l">
+          <li><span>{conPlan ? 'Tu salud y tus lesiones' : 'Tu cuestionario'}</span><span class="mini">{conPlan ? 'Un minuto' : 'Unos minutos'}</span></li>
+          <li><span>Tu rutina</span><span class="mini">Un minuto</span></li>
+          <li><span>Los avisos</span><span class="mini">Un toque</span></li>
+        </ol>
+      </div>
+    ) }] : [];
   const pantallas = [
+    ...yaEres,
     { dibujo: foto('esencial-bienvenida-plan', 'programa'), titulo: `Hola, ${nombre}`, texto: 'Aquí tendrás tu plan. Así funciona FBE Esencial:', extra: (
       <ol class="alta-tres">
         <li><strong>Tu cuestionario.</strong> Unos minutos: tu experiencia, tus días, dónde entrenas y unas preguntas de salud.</li>
@@ -874,7 +898,7 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
           cuenta ui/atleta/pila-avisos.jsx entre las tarjetas de Hoy; esta marca le dice dónde está Hoy */}
       <span class="pav-ancla" hidden ref={pila} />
       {/* (v0.246) el saludo del día y, si toca, las agujetas, la vuelta tras unos días sin entrenar o un plan más corto */}
-      {conPlan && <CercaArriba p={p} cuestionario={cuestionario} recargar={recargar} abrirSesion={abrirSesion} />}
+      {conPlan && <CercaArriba p={p} cuestionario={cuestionario} recargar={recargar} abrirSesion={abrirSesion} irA={irA} />}
       {/* (v0.260) cuando se tuerce: el aviso suave, el plan mínimo, «¿Te lo ponemos más fácil?» y la semana 6 */}
       {conPlan && CLAVES_CONSTANCIA.some((k) => encendido(k, previaHoy)) && <ConstanciaArriba p={p} cuestionario={cuestionario} recargar={recargar} />}
       {/* (v0.248) la primera semana que se le tuerce, su porqué (el que escribió antes de empezar) */}

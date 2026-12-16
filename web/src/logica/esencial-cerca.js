@@ -133,9 +133,33 @@ export function trimestreDe({ filas = [], sesiones = 0, semanas = 0, cuerpo = nu
   const medida = (nombre, x, ud) => (x ? { nombre, texto: x.antes === x.ahora ? `${num(x.ahora)} ${ud}, como al empezar` : `de ${num(x.antes)} a ${num(x.ahora)} ${ud}` } : null);
   const cuerpoL = [medida('Tu peso', cuerpo?.peso, 'kg'), medida('Tu cintura', cuerpo?.cintura, 'cm')].filter(Boolean);
   return { lineas, suben, cuerpo: cuerpoL,
-    titulo: semanas >= 12 ? `${semanas} semanas: tu trimestre` : `Lo que llevas: ${cuantas(semanas, 'una semana', '% semanas')}`,
+    // (16/12/2026) «tu trimestre» solo en su trimestre (antes, a las 52 semanas decía «52 semanas: tu trimestre»)
+    titulo: semanas >= 12 && semanas <= 14 ? `${semanas} semanas: tu trimestre` : `Lo que llevas: ${cuantas(semanas, 'una semana', '% semanas')}`,
     resumen: `${cuantas(sesiones, 'Una sesión hecha', '% sesiones hechas')}${lineas.length ? ` y más carga en ${suben} de ${lineas.length} ejercicios` : ''}.` };
 }
+// ---------- (1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año con FBE Esencial» ----------
+// Es cuando más se decide si se sigue: justo antes de la primera renovación mensual y antes de renovar el anual. A los tres
+// meses ya sale «Tu trimestre». Lo que ha conseguido (lo de «Lo que llevas»), y cuándo se renueva y por cuánto si lo sabemos.
+// n: su semana del plan; r: su suscripción de Apple (logica/suscripcion-apple.js, resumenSuscripcion) | null (la de la web:
+// no sabemos su día de cobro, así que sale en su semana 4 y sin fecha); visto: la clave de la que ya cerró
+// → null | { tipo: 'mes' | 'anio', clave, hasta: 'AAAA-MM-DD' | null }
+export const DIAS_ANTES_MES = 3;
+export const DIAS_ANTES_ANIO = 7;
+export function antesDePagar({ n = null, r = null, hoy = null, visto = null } = {}) {
+  let que = null;
+  if (r) {
+    // (con la suscripción al día y renovándose; si falla el cobro o quitó la renovación, ya sale su tarjeta de Apple)
+    if (!r.acceso || !r.renueva || r.aviso || r.quedan == null || r.quedan < 0) return null;
+    const primerPeriodo = r.desde && r.hasta && entre(r.desde, r.hasta) <= 35;
+    if (r.periodo === 'mensual' && primerPeriodo && r.quedan <= DIAS_ANTES_MES) que = { tipo: 'mes', clave: `mes:${r.hasta}`, hasta: r.hasta };
+    else if (r.periodo === 'anual' && r.quedan <= DIAS_ANTES_ANIO) que = { tipo: 'anio', clave: `anio:${r.hasta}`, hasta: r.hasta };
+  } else if (n === 4) que = { tipo: 'mes', clave: 'mes:semana4', hasta: null };
+  return que && que.clave !== visto ? que : null;
+}
+export const TITULO_ANTES = { mes: 'Tu primer mes', anio: 'Tu año con FBE Esencial' };
+// La línea de la renovación: «Tu plan se renueva el 14 de enero por 9,99 €. Lo puedes cambiar en Ajustes, en «Tu suscripción».»
+export const lineaRenueva = (dia, precio = null) => (dia ? `Tu plan se renueva el ${dia}${precio ? ` por ${precio}` : ''}. Lo puedes cambiar en Ajustes, en «Tu suscripción».` : null);
+
 export const TRIMESTRE_SIGUE = [
   ['seguir', 'Seguir con mi rutina', 'Si sigues subiendo y te gusta, no la toques: la constancia gana a la novedad.'],
   ['cambiar', 'Ver otras rutinas', 'A las doce semanas es buen momento para cambiar, si te apetece o te has atascado.'],

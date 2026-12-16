@@ -69,8 +69,8 @@ check(P.textoTemporadaPuesta('2027-03-15', '2027-04-11') === 'Del 15/3 al 11/4, 
   'las frases aprobadas, con sus fechas');
 
 console.log('\nEn la app');
-check(APAGADO.has('descarga_ofrecida') && APAGADO.has('temporada_corta') && !encendido('descarga_ofrecida') && encendido('descarga_ofrecida', true)
-  && NECESITAS.some(([id, , , que, p]) => id === 'temporada' && que === 'accion:temporada' && p === 'temporada_corta'), 'las dos, apagadas; «Viene una temporada con menos tiempo» en «¿Qué necesitas?», con su interruptor');
+check(!APAGADO.has('descarga_ofrecida') && !APAGADO.has('temporada_corta') && encendido('descarga_ofrecida') && encendido('temporada_corta')
+  && NECESITAS.some(([id, , , que, p]) => id === 'temporada' && que === 'accion:temporada' && p === 'temporada_corta'), 'las dos, encendidas (Pelayo, 16/12); «Viene una temporada con menos tiempo» en «¿Qué necesitas?», con su interruptor');
 const vida = lee('web/src/ui/atleta/EsencialVida.jsx'), api = lee('web/src/datos/api-esencial.js'), rut = lee('web/src/ui/atleta/EsencialRutinas.jsx'), ses = lee('web/src/ui/atleta/Sesion.jsx');
 check(/encendido\('descarga_ofrecida', previa\) && !suave\?\.esta && <DescargaOfrecida/.test(vida) && /on\('suave'\) \|\| on\('descarga_ofrecida'\)/.test(api),
   'la descarga ofrecida sale en Hoy solo encendida, y aceptada cuenta como semana suave');

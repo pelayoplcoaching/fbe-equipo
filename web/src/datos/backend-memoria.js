@@ -3800,10 +3800,32 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const id = uuid();
         tabla('auth_users').push({ id, email, password });
         insertar('perfiles', { id, nombre: nombre || email.split('@')[0] });
+        // (16/12/2026, la llegada a FBE Esencial) en un navegador automático, las pruebas piden confirmar el correo con
+        // «fbe-probar-confirmar»: la cuenta queda sin sesión hasta escribir el código (en la demo, 123456)
+        try { if (navigator.webdriver && localStorage.getItem('fbe-probar-confirmar') === '1') { persistirYa(); return { confirmarEmail: true }; } } catch { /* */ }
         sesion = { user: { id, email }, aal: 'aal1' };
         persistirYa();
         avisar();
         return { confirmarEmail: false };
+      },
+      // (16/12/2026) el código del correo (en la demo, 123456) y entrar con Apple (en la demo, una cuenta por token)
+      async verificarCodigo(email, codigo) {
+        const u = tabla('auth_users').find((x) => x.email === String(email || '').trim().toLowerCase());
+        if (!u || String(codigo || '').replace(/\D/g, '') !== '123456') throw Object.assign(new Error('El enlace ha caducado o ya se usó. Pide otro.'), { codigo: 'otp_expired' });
+        sesion = { user: { id: u.id, email: u.email }, aal: 'aal1' };
+        avisar();
+      },
+      async entrarConApple(token) {
+        const email = `${String(token || 'apple').replace(/[^a-z0-9]/gi, '').slice(0, 20).toLowerCase() || 'apple'}@privaterelay.appleid.com`;
+        let u = tabla('auth_users').find((x) => x.email === email);
+        if (!u) {
+          u = { id: uuid(), email, password: null };
+          tabla('auth_users').push(u);
+          insertar('perfiles', { id: u.id, nombre: email.split('@')[0] });
+        }
+        sesion = { user: { id: u.id, email }, aal: 'aal1' };
+        persistirYa();
+        avisar();
       },
       async salir() { sesion = null; avisar(); },
       // (perfil, tanda 4) cerrar en todos los dispositivos (en la demo, como salir), el último acceso y cambiar el correo
@@ -4023,6 +4045,8 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (['objetivos_propuestos', 'objetivos_rondas', 'suplementos', 'suplementos_tomas', 'protocolos_atleta', 'protocolos_hechos'].includes(t)) throw sinPermisoTabla(t);
       // (078) las pausas: el coach, todas; el atleta, las suyas
       if (t === 'pausas' && !esCoach()) return copia(tabla('pausas').filter((x) => x.atleta_id === miAtletaId() && cumple(x, f)));
+      // (133) las suscripciones de Apple: el coach, todas; cada uno, las suyas (las escribe solo el servidor)
+      if (t === 'apple_suscripciones' && !esCoach()) return copia(tabla(t).filter((x) => x.usuario_id === usuario()?.id && cumple(x, f)));
       // (079) las fotos de los platos: 30 días; el coach, todas; el atleta, las suyas
       if (t === 'menu_fotos') {
         const vivas = tabla('menu_fotos').filter((x) => Date.now() - Date.parse(x.creado_en) < 30 * 864e5 && (esCoach() || x.atleta_id === miAtletaId()) && cumple(x, f));
@@ -4698,7 +4722,119 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         if (!esCoach() && yo?.modalidad !== 'por_su_cuenta') return [];
         return tabla('esencial_notas').filter((x) => x.tipo === 'pregunta_directo' && x.publica && x.respuesta && x.pregunta_publica)
           .sort((a, b) => String(b.respondida_en || '').localeCompare(String(a.respondida_en || '')))
-          .map((x) => ({ id: x.id, pregunta: x.pregunta_publica, respuesta: x.respuesta, respondida_en: x.respondida_en }));
+          .map((x) => ({ id: x.id, pregunta: x.pregunta_publica, respuesta: x.respuesta, respondida_en: x.respondida_en, video: x.respuesta_video || null }));
+      }
+      // (1.0.5, migración 134) la pregunta del mes, el grupo de salida y la racha compartida, como en la base (más corto)
+      const esencialDe = (id) => { const a = tabla('atletas').find((x) => x.id === id); return !!a && a.modalidad === 'por_su_cuenta' && a.estado !== 'baja'; };
+      const mesHoy = fechaMadrid().slice(0, 7), lunes134 = lunesDe(fechaMadrid());
+      const delMes = (n) => fMadrid(new Date(n.creada_en)).slice(0, 7) === mesHoy;
+      if (nombre === 'esencial_preguntas_votacion') {
+        const yo = miAtletaId();
+        if (!esCoach() && !esencialDe(yo)) return null;
+        const votos = tabla('esencial_votos');
+        return tabla('esencial_notas').filter((n) => n.tipo === 'pregunta_directo' && n.en_votacion && !n.respondida_en && delMes(n))
+          .sort((a, b) => String(a.creada_en).localeCompare(String(b.creada_en)))
+          .map((n) => ({ id: n.id, pregunta: n.pregunta_publica, votos: votos.filter((v) => v.pregunta_id === n.id).length, mia: votos.some((v) => v.pregunta_id === n.id && v.atleta_id === yo), propia: n.atleta_id === yo }));
+      }
+      if (nombre === 'esencial_votar') {
+        const yo = miAtletaId();
+        if (!esencialDe(yo)) throw new Error('Solo quien va por su cuenta');
+        const n = tabla('esencial_notas').find((x) => x.id === args?.p_pregunta);
+        if (!n || n.tipo !== 'pregunta_directo' || !n.en_votacion || n.respondida_en || !delMes(n)) throw new Error('Esa pregunta ya no se vota');
+        if (n.atleta_id === yo) throw new Error('La tuya no se vota');
+        const v = tabla('esencial_votos'), i = v.findIndex((x) => x.pregunta_id === n.id && x.atleta_id === yo);
+        if (args?.p_si !== false && i < 0) v.push({ pregunta_id: n.id, atleta_id: yo, creado_en: new Date().toISOString() });
+        if (args?.p_si === false && i >= 0) v.splice(i, 1);
+        persistirYa();
+        return v.filter((x) => x.pregunta_id === n.id).length;
+      }
+      if (nombre === 'esencial_mi_grupo') {
+        const yo = tabla('atletas').find((x) => x.id === miAtletaId());
+        if (!yo || !esencialDe(yo.id) || !yo.esencial_inicio || yo.esencial_inicio > fechaMadrid()) return null;
+        const es = tabla('atletas').filter((a) => esencialDe(a.id) && a.esencial_inicio);
+        const grupoDe = (ini) => { let v = ini; for (let i = 0; i < 60; i++) { if (es.filter((a) => a.esencial_inicio === v).length >= 3) return v; const antes = es.map((a) => a.esencial_inicio).filter((x) => x < v).sort().at(-1); if (!antes) return v; v = antes; } return v; };
+        const g = grupoDe(yo.esencial_inicio);
+        const del = es.filter((a) => a.esencial_inicio <= fechaMadrid() && grupoDe(a.esencial_inicio) === g);
+        const hizo = (a) => { const bs = tabla('bloques').filter((x) => x.atleta_id === a.id && !x.es_plantilla).map((x) => x.id); const ws = tabla('semanas').filter((w) => bs.includes(w.bloque_id) && w.fecha_inicio === lunes134).map((w) => w.id); return tabla('sesiones').some((x) => ws.includes(x.semana_id) && x.completada); };
+        const autores = del.map((a) => tabla('comunidad_miembros').find((m) => m.atleta_id === a.id && !m.salido_en && !m.bloqueado)?.perfil_id).filter(Boolean);
+        return { lunes: g, semana: Math.floor(diasEntreIso(g, lunes134) / 7) + 1, personas: del.length, entrenado: del.filter(hizo).length, autores };
+      }
+      const rachaSemana = (id, l) => {
+        const bs = tabla('bloques').filter((x) => x.atleta_id === id && !x.es_plantilla && x.estado !== 'cancelado').map((x) => x.id);
+        const ws = tabla('semanas').filter((w) => bs.includes(w.bloque_id) && w.fecha_inicio === l);
+        const ss = tabla('sesiones').filter((x) => ws.some((w) => w.id === x.semana_id));
+        if (ws.some((w) => w.esencial_cierre === 'pausa') || !ss.length) return 'pausa';
+        return ss.filter((x) => x.completada).length * 2 >= ss.length ? 'si' : 'no';
+      };
+      const rachaSemanas = (r) => {
+        let n = 0;
+        const desde = lunesDe(fMadrid(new Date(r.creada_en)));
+        for (let l = lunes134; l >= desde; l = sumar(l, -7)) {
+          const ms = tabla('rachas_miembros').filter((m) => m.racha_id === r.id && fMadrid(new Date(m.unido_en)) < sumar(l, 7));
+          const es = ms.map((m) => rachaSemana(m.atleta_id, l));
+          if (es.includes('no')) { if (l === lunes134) continue; break; }
+          if (es.includes('si')) n++;
+        }
+        return n;
+      };
+      if (nombre === 'mis_rachas') {
+        const yo = miAtletaId();
+        if (!yo) return [];
+        const ms = tabla('rachas_miembros');
+        return tabla('rachas').filter((r) => ms.some((m) => m.racha_id === r.id && m.atleta_id === yo)).map((r) => ({ id: r.id, codigo: r.codigo, semanas: rachaSemanas(r),
+          miembros: ms.filter((m) => m.racha_id === r.id).map((m) => ({ id: m.atleta_id, nombre: String(tabla('atletas').find((a) => a.id === m.atleta_id)?.nombre || '').trim().split(' ')[0], yo: m.atleta_id === yo,
+            cumplida: rachaSemana(m.atleta_id, lunes134) === 'si', toque: tabla('rachas_toques').some((t) => t.racha_id === r.id && t.de_id === yo && t.para_id === m.atleta_id && t.lunes === lunes134), silencio: m.atleta_id === yo ? !!m.silencio : null })) }));
+      }
+      if (nombre === 'racha_crear') {
+        const yo = miAtletaId();
+        if (!yo) throw new Error('Solo atletas');
+        if (tabla('rachas_miembros').filter((m) => m.atleta_id === yo).length >= 3) throw new Error('Como mucho, tres rachas');
+        const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const codigo = Array.from({ length: 6 }, () => L[Math.floor(Math.random() * L.length)]).join('');
+        const r = { id: uuid(), codigo, creada_por: yo, creada_en: new Date().toISOString() };
+        tabla('rachas').push(r);
+        tabla('rachas_miembros').push({ racha_id: r.id, atleta_id: yo, unido_en: r.creada_en, silencio: false });
+        persistirYa();
+        return { id: r.id, codigo };
+      }
+      if (nombre === 'racha_unirse') {
+        const yo = miAtletaId();
+        if (!yo) throw new Error('Solo atletas');
+        const r = tabla('rachas').find((x) => x.codigo === String(args?.p_codigo || '').trim().toUpperCase());
+        if (!r) return 'no';
+        const ms = tabla('rachas_miembros');
+        if (ms.some((m) => m.racha_id === r.id && m.atleta_id === yo)) return 'ya';
+        if (ms.filter((m) => m.racha_id === r.id).length >= 5) return 'llena';
+        if (ms.filter((m) => m.atleta_id === yo).length >= 3) return 'tope';
+        ms.push({ racha_id: r.id, atleta_id: yo, unido_en: new Date().toISOString(), silencio: false });
+        persistirYa();
+        return 'ok';
+      }
+      if (nombre === 'racha_salir') {
+        const yo = miAtletaId(), ms = tabla('rachas_miembros'), i = ms.findIndex((m) => m.racha_id === args?.p_racha && m.atleta_id === yo);
+        if (i < 0) return false;
+        ms.splice(i, 1);
+        if (!ms.some((m) => m.racha_id === args.p_racha)) { db.rachas = tabla('rachas').filter((r) => r.id !== args.p_racha); db.rachas_toques = tabla('rachas_toques').filter((t) => t.racha_id !== args.p_racha); }
+        persistirYa();
+        return true;
+      }
+      if (nombre === 'racha_silencio') {
+        const m = tabla('rachas_miembros').find((x) => x.racha_id === args?.p_racha && x.atleta_id === miAtletaId());
+        if (!m) return false;
+        m.silencio = !!args.p_si; persistirYa();
+        return true;
+      }
+      if (nombre === 'racha_toque') {
+        const yo = miAtletaId(), ms = tabla('rachas_miembros');
+        if (!yo || args?.p_para === yo || !ms.some((m) => m.racha_id === args?.p_racha && m.atleta_id === yo)) return 'no';
+        const m = ms.find((x) => x.racha_id === args.p_racha && x.atleta_id === args.p_para);
+        if (!m) return 'no';
+        if (rachaSemana(m.atleta_id, lunes134) === 'si') return 'cumplida';
+        const t = tabla('rachas_toques');
+        if (t.some((x) => x.racha_id === args.p_racha && x.de_id === yo && x.para_id === args.p_para && x.lunes === lunes134)) return 'ya';
+        t.push({ racha_id: args.p_racha, de_id: yo, para_id: args.p_para, lunes: lunes134, creado_en: new Date().toISOString() });
+        persistirYa();
+        return m.silencio ? 'silencio' : 'ok';
       }
       // (migración 100) el reto de la semana: cuántos de FBE Esencial tienen semana, han entrenado y la han completado
       if (nombre === 'esencial_equipo_semana') {
@@ -5030,7 +5166,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       // (115, 116, 117 y 128) los protocolos FBE: como esas migraciones (lo activa y lo marca cada atleta; su coach lo ve)
       if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
       // (131) la app de Android: la demo la tiene
-      if (nombre === 'android_131') return true;
+      if (nombre === 'android_135') return true;
       if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo|cardio)$/.test(nombre)) {
         const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
         const hoyP = fMadrid();

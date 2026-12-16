@@ -9,6 +9,60 @@ const NOCHE = '#0B0726', MORADO_NOCHE = '#1E1548', TIZA = '#F1F0F6', ORO = '#F2C
 let VIOLETA = '#5438D8', LAVANDA = '#A08CFF';
 export function acentoTravesia(claro, oscuro) { if (/^#[0-9A-F]{6}$/i.test(claro || '')) VIOLETA = claro; if (/^#[0-9A-F]{6}$/i.test(oscuro || '')) LAVANDA = oscuro; }
 
+// (App Store, 15/12/2026) Colores más vivos en la pantalla del iPhone. Las pantallas de los iPhone (y de los Mac) pintan la
+// gama de color amplia (Display P3). En ellas, el lienzo del juego se pide en P3 y cada color que se le da (en hex, rgb o
+// rgba, y los de los degradados) se lleva un 60 % del camino hacia su versión más saturada de P3: el cielo, la aurora, el
+// oro de las estrellas y la luna ganan viveza; los grises y el negro no cambian. En otra pantalla, como siempre.
+const M_P3 = [[0.8225, 0.1774, 0], [0.0332, 0.9669, 0], [0.0171, 0.0724, 0.9108]];
+const lineal = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const gamma = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+export const VIVEZA = 0.6;
+const r3 = (x) => Math.round(Math.min(1, Math.max(0, x)) * 1000) / 1000;
+export function aP3(color, k = VIVEZA) {
+  if (typeof color !== 'string') return color;
+  let r, g, b, a = 1;
+  const t = color.trim();
+  let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t);
+  if (m) {
+    const h = m[1].length === 3 ? m[1].split('').map((x) => x + x).join('') : m[1];
+    [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  } else if ((m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(t))) {
+    [r, g, b] = [m[1], m[2], m[3]].map((x) => Number(x) / 255);
+    if (m[4] != null) a = Number(m[4]);
+  } else return color;
+  const L = [lineal(r), lineal(g), lineal(b)];
+  const igual = M_P3.map((f) => gamma(f[0] * L[0] + f[1] * L[1] + f[2] * L[2]));
+  const [pr, pg, pb] = [r, g, b].map((v, i) => r3(igual[i] + (v - igual[i]) * k));
+  return `color(display-p3 ${pr} ${pg} ${pb}${a < 1 ? ` / ${r3(a)}` : ''})`;
+}
+function conColoresVivos(c) {
+  if (!c || c.__vivo) return c;
+  const cache = new Map();
+  const vivo = (x) => { if (typeof x !== 'string') return x; let v = cache.get(x); if (v === undefined) { v = aP3(x); if (cache.size < 800) cache.set(x, v); } return v; };
+  const proto = Object.getPrototypeOf(c);
+  for (const prop of ['fillStyle', 'strokeStyle', 'shadowColor']) {
+    const d = Object.getOwnPropertyDescriptor(proto, prop);
+    if (!d?.set) continue;
+    Object.defineProperty(c, prop, { configurable: true, get() { return d.get.call(c); }, set(v) { d.set.call(c, vivo(v)); } });
+  }
+  for (const f of ['createLinearGradient', 'createRadialGradient', 'createConicGradient']) {
+    if (typeof c[f] !== 'function') continue;
+    const orig = c[f].bind(c);
+    c[f] = (...args) => { const gr = orig(...args); const parada = gr.addColorStop.bind(gr); gr.addColorStop = (o, col) => parada(o, vivo(col)); return gr; };
+  }
+  c.__vivo = true;
+  return c;
+}
+// El contexto del lienzo del juego: en P3 y con colores vivos si la pantalla lo pinta; si no, el de siempre
+export function contextoJuego(lienzo) {
+  let c = null;
+  const p3 = typeof matchMedia === 'function' && matchMedia('(color-gamut: p3)').matches;
+  if (p3) { try { c = lienzo.getContext('2d', { colorSpace: 'display-p3' }); } catch { c = null; } }
+  if (!c) c = lienzo.getContext('2d');
+  if (p3 && c?.getContextAttributes?.()?.colorSpace === 'display-p3') conColoresVivos(c);
+  return sinRadiosNegativos(c);
+}
+
 // (v0.207) Un óvalo o un arco con radio negativo (algo que se encoge en su animación y pasa de 0 un instante) hace que
 // el navegador corte el dibujo con un error («IndexSizeError»: pasó una vez en la 0.153). En los lienzos del juego, un radio
 // negativo se queda en 0: ese trozo no se ve durante ese cuadro y lo demás sigue.
@@ -81,7 +135,7 @@ function cordilleraPintada(capa, nc, { suelo, dpr, deDia, tinte, bruma, ligero }
   const alto = Math.ceil(suelo * Math.max(capa.picos.reduce((m, q) => Math.max(m, q.h), 0), ligero ? 0 : 0.24)) + 2;
   const lienzo = document.createElement('canvas');
   lienzo.width = Math.ceil(capa.periodo * dpr); lienzo.height = Math.ceil(alto * dpr);
-  const c = sinRadiosNegativos(lienzo.getContext('2d'));
+  const c = contextoJuego(lienzo);
   if (!c) return null;
   c.setTransform(dpr, 0, 0, dpr, 0, alto * dpr - suelo * dpr);   // (y en las mismas medidas que la pantalla: el pie, en `suelo`)
   for (let k = -1; k <= 1; k++) {

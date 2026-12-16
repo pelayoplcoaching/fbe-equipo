@@ -98,7 +98,8 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
           {plato && <span class="chip toca-hoy"><Icono n="reloj" />{tomaH === deEstaHora ? 'Ahora toca' : 'Lo siguiente'}: {NOMBRE_TOMA[tomaH]?.toLowerCase()}</span>}
           {todo && <span class="chip toca-hoy hecha"><Icono n="hecho" />Todo comido</span>}
           {(() => { const h = plato ? plato.texto : todo ? 'Hoy, todo hecho' : 'Organiza lo que vas a comer'; return <h2 class={h.length > 20 ? 'amb-h2-estrecho amb-h2-largo' : h.length > 12 ? 'amb-h2-estrecho' : undefined}>{h}</h2>; })()}
-          {plato && plato.kcal != null && <p class="peq secundario num">{textoMacros(plato)}</p>}
+          {/* (Hoy bello 1106) cada cifra con su nombre, sin partir, y sin un punto colgando al final de la línea */}
+          {plato && plato.kcal != null && <p class="peq secundario num hb-macros">{textoMacros(plato).split(' · ').map((t, i) => <span key={i}>{t}</span>)}</p>}
           {!deHoy.length && <p class="peq secundario">Elige qué comes en cada comida del día y ve marcándolo aquí.</p>}
         </div>
         <div class="hero-acciones">
@@ -125,7 +126,7 @@ export function MenuHoy({ irA, salud, darConsentimiento, compacto = false, heroe
         <div class="panel">
           <ul class="lista">
             {tomas.filter((x) => deHoy.some((e) => e.toma === x)).map((x) => (
-              <li key={x} class="panel-pad pila-xs">
+              <li key={x} class="panel-pad pila-xs" data-widget={`toma-${x}`}>
                 <span class="etq">{NOMBRE_TOMA[x]}{x === tomaMarcada && <span class="kd-ahora">Ahora</span>}</span>
                 {deHoy.filter((e) => e.toma === x).map((e) => (
                   <div class={`entrada-menu ${e.hecho ? 'hecha' : ''}`} key={e.id}>

@@ -45,8 +45,8 @@ f = F({ ps: S(8, 8, 8), pc: S(9, 9, 10), pr: S(9, 10, 10) }, ['pc']);
 check(f.limite === 2 && !f.frena.size && [...F({ ps: S(8, 8, 8), pc: S(9, 9, 10), pr: S(9, 10, 10) }).frena].sort().join() === 'pc,pr', 'su serie de referencia no cuenta');
 check(F({ ps: S(9.5, 9.5, 9.5), pc: S(9.5, 9.5), pr: S(9, 9) }).limite === 0 && notaLimite(['Prensa', 'Curl de bíceps']) === 'La semana pasada llevaste muchas series al límite: esta no subo en prensa y curl de bíceps, para que recuperes.',
   'un 9,5 no es el límite; y la frase, la aprobada (dicha desde la semana nueva)');
-check(APAGADO.has('limite_semana') && explicar({ nombre: 'Prensa', tipo: 'mantener', frenos: ['limite_semana'], hecho: S(10, 10), antes: { kg: 40, min: 8, max: 12, series: 2 }, despues: { kg: 40, min: 8, max: 12, series: 2 } }).texto === 'La semana pasada llevaste muchas series al límite: esta no subo aquí, para que recuperes.',
-  'sale apagado; y su «¿Por qué?»');
+check(!APAGADO.has('limite_semana') && explicar({ nombre: 'Prensa', tipo: 'mantener', frenos: ['limite_semana'], hecho: S(10, 10), antes: { kg: 40, min: 8, max: 12, series: 2 }, despues: { kg: 40, min: 8, max: 12, series: 2 } }).texto === 'La semana pasada llevaste muchas series al límite: esta no subo aquí, para que recuperes.',
+  'encendido (Pelayo, 16/12); y su «¿Por qué?»');
 
 console.log('\nEn el motor, con la semana de Tomás');
 const hoy = hoyISO();

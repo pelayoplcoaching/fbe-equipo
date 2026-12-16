@@ -3,7 +3,9 @@
 import {
   segundosDe, textoSegundos, videoDe, urlConTramo, cambiarTramo, textoTramo, srcIncrustado, leerMensaje, marcasDeTiempo,
   posicionAGuardar, sumarVisto, vistoEntero, vistaAApuntar, videosDeTexto, masVistos, textoVista, orden, enlaceParaGuardar,
+  ORIGEN_PUENTE, RUTA_PUENTE,
 } from '../web/src/logica/youtube.js';
+import { readFileSync as leerPuente } from 'node:fs';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -28,6 +30,27 @@ check(textoTramo(v) === '0:42–0:58' && textoTramo({ inicio: 30 }) === '0:30 en
 const src = srcIncrustado(v, { origen: 'https://fbe.app' });
 check(src.startsWith('https://www.youtube-nocookie.com/embed/gMgvBspQ9lk?') && /enablejsapi=1/.test(src) && /start=42/.test(src) && /end=58/.test(src) && /playsinline=1/.test(src) && /origin=https%3A%2F%2Ffbe.app/.test(src), 'el reproductor: youtube-nocookie, con mensajes, el tramo, en línea y el origen');
 check(/start=200/.test(srcIncrustado({ id: 'gMgvBspQ9lk' }, { desde: 200 })) && !/start=/.test(srcIncrustado({ id: 'gMgvBspQ9lk' })), 'seguir por donde iba: start=');
+
+console.log('(15/12/2026) En la app de iPhone, por la página puente (el «Error 153»)');
+const sp = new URL(srcIncrustado(v, { origen: 'capacitor://localhost', puente: true }));
+check(`${sp.origin}${sp.pathname}` === `${ORIGEN_PUENTE}${RUTA_PUENTE}` && ORIGEN_PUENTE === 'https://atletas.fuerzabasadaenevidencia.com' && sp.searchParams.get('v') === 'gMgvBspQ9lk'
+  && sp.searchParams.get('start') === '42' && sp.searchParams.get('end') === '58' && sp.searchParams.get('autoplay') === '1' && !sp.searchParams.has('origin'),
+  'la dirección: la página puente de nuestra web, con el vídeo, su tramo y que empiece solo (el origen lo pone ella: el de la app no vale)');
+check(new URL(srcIncrustado({ id: 'gMgvBspQ9lk' }, { desde: 200, puente: true })).searchParams.get('start') === '200' && srcIncrustado(null, { puente: true }) === null, 'seguir por donde iba, también por ella');
+const pHtml = leerPuente(new URL('../web/puente/youtube.html', import.meta.url), 'utf8');
+const pJs = leerPuente(new URL('../web/puente/youtube.js', import.meta.url), 'utf8');
+check(/<meta name="referrer" content="strict-origin-when-cross-origin">/.test(pHtml) && /default-src 'none'; script-src 'self';[^"]*frame-src https:\/\/www\.youtube-nocookie\.com;/.test(pHtml) && /<meta name="robots" content="noindex">/.test(pHtml) && /<script src="youtube\.js"><\/script>/.test(pHtml),
+  'la página puente: dice de dónde viene, solo su propio guion y solo el marco de YouTube; fuera de los buscadores');
+check(/\/\^\[A-Za-z0-9_-\]\{11\}\$\/\.test\(id\)/.test(pJs) && /\/\^\\d\{1,6\}\$\/\.test\(inicio/.test(pJs) && !/q\.get\('origin'\)/.test(pJs) && /origin: location\.origin/.test(pJs) && /enablejsapi: '1'/.test(pJs)
+  && /e\.source === marco\.contentWindow && e\.origin === YT/.test(pJs) && /e\.source === padre/.test(pJs) && /typeof e\.data !== 'string'/.test(pJs),
+  'su guion: solo un vídeo válido, el reproductor con mensajes y su origen, y pasa solo texto entre la app y YouTube');
+const yJsx = leerPuente(new URL('../web/src/ui/YouTube.jsx', import.meta.url), 'utf8');
+check(/useState\(esApp\)/.test(yJsx) && /const destino = puente \? ORIGEN_PUENTE : ORIGEN_YT/.test(yJsx) && /e\.origin !== destino/.test(yJsx) && /postMessage\(ESCUCHAR, destino\)/.test(yJsx) && /srcIncrustado\(v, \{ origen, desde, puente \}\)/.test(yJsx),
+  'el reproductor de la app: en el iPhone, la página puente (y con ella habla); en el navegador, YouTube directo');
+const build = leerPuente(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+const idx = leerPuente(new URL('../web/index.html', import.meta.url), 'utf8');
+check(/copyFileSync\(join\(raiz, 'web\/puente', n\), join\(salida, 'puente', n\)\)/.test(build) && /f\.startsWith\('puente\/'\)/.test(build) && /frame-src[^;"]*https:\/\/atletas\.fuerzabasadaenevidencia\.com/.test(idx),
+  'se publica con la web (sin que la guarde el service worker) y la app la deja abrir dentro');
 
 console.log('Hablar con el reproductor');
 check(JSON.parse(orden('setPlaybackRate', [0.5])).func === 'setPlaybackRate' && JSON.parse(orden('seekTo', [80, true])).args[0] === 80, 'las órdenes (velocidad, saltar)');

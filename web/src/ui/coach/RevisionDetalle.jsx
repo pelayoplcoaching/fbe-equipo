@@ -9,6 +9,11 @@ import { lineasCheckin, pautadoFrenteAHecho, extraParaBorrador, conFrase, sinFra
 import { Hilo } from '../Hilo.jsx';
 import { VideosRevision, AudiosSinEscuchar } from './RevisionTodo.jsx';
 import { useGrabadora, PanelGrabando, PanelRevisar, AyudaMicro, ActivarMicro } from '../chat/NotaVoz.jsx';
+import { perezoso } from '../perezoso.jsx';
+
+// (IA del iPhone, 13/12/2026) las marcas del check-in y «Su semana, resumida», en su trozo
+const MarcasCheckin = perezoso(() => import('./IACoach.jsx'), 'MarcasCheckin', { mientras: null });
+const ResumenSemanaIA = perezoso(() => import('./IACoach.jsx'), 'ResumenSemanaIA', { mientras: null });
 
 // v0.191: lo de cada atleta en la semana, sin salir de la revisión (se pide al abrirlo y se recuerda un rato)
 const recordado = new Map();   // `${atleta}:${lunes}` -> { t, p }
@@ -42,6 +47,7 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
   const peso = x.resumen?.peso;
   return (
     <div class="rev-detalle">
+      {!compacto && <ResumenSemanaIA x={x} atletaId={f.atleta_id} lunes={lunes} />}
       {x.mensajes?.length > 0 && <MensajesSinLeer f={f} mensajes={x.mensajes} alHecho={() => { olvidarDetalle(f.atleta_id); d.recargar(); alCambiar?.({ mensajes: 0 }); }} abrirAtleta={abrirAtleta} />}
       {x.videos?.length > 0 && (
         <section class="rev-bloque" aria-label="Vídeos sin revisar">
@@ -106,6 +112,7 @@ export function DetalleRevision({ f, lunes, abrirAtleta, alCambiar = null, alCit
             </dl>
             {molestias.length > 0 && <p class="peq rev-molestias"><strong>Molestias:</strong> {molestias.map((m) => `${NOMBRE_ZONA[m.zona] || m.zona} ${m.valor != null ? `${m.valor}/10` : `${m.intensidad}/3`}${m.notas ? ` (${m.notas})` : ''}`).join(' · ')}</p>}
             {String(x.checkin.notas || '').trim() && <p class="cita">«{String(x.checkin.notas).trim()}»</p>}
+            {String(x.checkin.notas || '').trim() && <MarcasCheckin texto={x.checkin.notas} />}
             {!compacto && (
               <div class="fila-envolver rev-mini-acciones">
                 {x.checkinId && <button type="button" class="btn-texto mini" aria-expanded={hiloCheckin ? 'true' : 'false'} onClick={() => setHiloCheckin((v) => !v)}>{hiloCheckin ? 'Cerrar los comentarios' : 'Comentar el check-in'}</button>}

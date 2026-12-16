@@ -7,7 +7,7 @@ import SwiftUI
 struct HoyWidget: Widget {
     let kind = "fbe.hoy"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: ProveedorFBE()) { e in
+        StaticConfiguration(kind: kind, provider: ProveedorFBE(tipo: .hoy)) { e in
             HoyVista(e: e).fondoFBE(tinte: HoyVista.tinte(e)).siluetas(e)
         }
         .configurationDisplayName("Hoy")

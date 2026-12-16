@@ -24,6 +24,9 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
     static let hecho = "fbe-hecho"
     static let comido = "fbe-comido"
     static let empezar = "fbe-empezar"
+    /// (App Store, 15/12/2026) «Apuntes por repasar»: con la tarjeta en el aviso (FBEAvisosContenido), «Lo sabía» o «No lo sabía»
+    static let sabia = "fbe-sabia"
+    static let noSabia = "fbe-no-sabia"
 
     private weak var capacitor: UNUserNotificationCenterDelegate?
     private var pendientes: [UNNotificationResponse] = []
@@ -52,10 +55,15 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
                                           icon: UNNotificationActionIcon(systemImageName: "fork.knife"))
         let empezar = UNNotificationAction(identifier: Self.empezar, title: "Empezar", options: [.foreground],
                                            icon: UNNotificationActionIcon(systemImageName: "play.fill"))
+        let sabia = UNNotificationAction(identifier: Self.sabia, title: "Lo sabía", options: [],
+                                         icon: UNNotificationActionIcon(systemImageName: "checkmark.circle.fill"))
+        let noSabia = UNNotificationAction(identifier: Self.noSabia, title: "No lo sabía", options: [],
+                                           icon: UNNotificationActionIcon(systemImageName: "arrow.counterclockwise.circle"))
         return [
             UNNotificationCategory(identifier: "fbe-mensaje", actions: [responder], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-hecho", actions: [hecho], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-comida", actions: [comido], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "fbe-repaso", actions: [sabia, noSabia], intentIdentifiers: [], options: []),
             UNNotificationCategory(identifier: "fbe-sesion", actions: [empezar], intentIdentifiers: [], options: []),
         ]
     }
@@ -81,11 +89,16 @@ final class AvisosRouter: NSObject, UNUserNotificationCenterDelegate {
             for m in marcas { AlmacenWidgets.marcar(tipo: m.tipo, id: m.id, hecho: true) }
             if marcas.isEmpty { Self.noSePudo(c) } else { WidgetCenter.shared.reloadAllTimelines() }
         }
+        // (App Store) el repaso desde el aviso: se apunta como lo marcado en los widgets y la web lo pasa a sus apuntes al abrirse
+        if accion == Self.sabia || accion == Self.noSabia,
+           let t = response.notification.request.content.userInfo["repaso"] as? [String: Any], let id = t["id"] as? String, !id.isEmpty {
+            AlmacenWidgets.marcar(tipo: "repaso", id: id, hecho: accion == Self.sabia)
+        }
         // (a la web también: con la app abierta, apunta lo marcado al momento; los mensajes y «Empezar», los hace ella)
         if let c = capacitor {
             c.userNotificationCenter?(center, didReceive: response, withCompletionHandler: completionHandler)
         } else {
-            if accion != Self.hecho && accion != Self.comido { pendientes.append(response) }
+            if accion != Self.hecho && accion != Self.comido && accion != Self.sabia && accion != Self.noSabia { pendientes.append(response) }
             completionHandler()
         }
     }

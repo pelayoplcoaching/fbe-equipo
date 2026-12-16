@@ -174,11 +174,16 @@ export function HojaSalud({ estado, salud, alCerrar }) {
 }
 
 // Los días que llegaron, en una tabla pequeña (la usa también la ficha del coach)
+// (nativas 10 y 12) el VO2max y el día del ciclo, solo si alguno de los días los trae
 export function TablaSalud({ dias }) {
+  const conVo2 = dias.some((d) => d.vo2max != null), conCiclo = dias.some((d) => d.ciclo_dia != null);
+  // (1.0.4) lo último que dice Salud de la perimenopausia o la menopausia (los días llegan del más nuevo al más viejo)
+  const meno = dias.find((d) => d.menopausia)?.menopausia;
   return (
     <div class="tabla-salud-caja">
+      {(meno === 'peri' || meno === 'meno') && <p class="mini sld-meno">En Salud: {meno === 'peri' ? 'perimenopausia' : 'menopausia'}</p>}
       <table class="tabla-salud num">
-        <thead><tr><th scope="col">Día</th><th scope="col">Pasos</th><th scope="col">Sueño</th><th scope="col">Pulso</th><th scope="col">HRV</th></tr></thead>
+        <thead><tr><th scope="col">Día</th><th scope="col">Pasos</th><th scope="col">Sueño</th><th scope="col">Pulso</th><th scope="col">HRV</th>{conVo2 && <th scope="col">VO2max</th>}{conCiclo && <th scope="col">Ciclo</th>}</tr></thead>
         <tbody>
           {dias.map((d) => (
             <tr key={d.fecha}>
@@ -187,6 +192,8 @@ export function TablaSalud({ dias }) {
               <td>{d.sueno_min != null ? textoSueno(d.sueno_min) : '—'}</td>
               <td>{d.fc_reposo ?? '—'}</td>
               <td>{d.hrv != null ? num(d.hrv, 0) : '—'}</td>
+              {conVo2 && <td class="num sld-vo2">{d.vo2max != null ? num(d.vo2max, 1) : '—'}</td>}
+              {conCiclo && <td>{d.ciclo_dia != null ? <span class="sld-ciclo">{`Día ${d.ciclo_dia}`}</span> : '—'}</td>}
             </tr>
           ))}
         </tbody>

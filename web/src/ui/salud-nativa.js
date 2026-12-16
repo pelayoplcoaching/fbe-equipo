@@ -12,7 +12,8 @@
 //     también pide los permisos de lectura, para que salga una sola hoja de permisos.
 // Fuera de la app no hace nada: en la web siguen los atajos. Se pide aparte (import()), solo en la app.
 import { pluginNativo, esAppAndroid } from './nativo.js';
-import { diasDesdeSalud } from '../logica/salud-nativa.js';
+import { diasDesdeSalud, conVO2, conCiclo, conMenopausia } from '../logica/salud-nativa.js';
+import { fechaMadrid, sumarDias } from '../logica/fechas.js';
 import { urlFuncion } from '../logica/integraciones.js';
 
 const CLAVE = 'fbe-salud-nativa';   // { atleta, enlace, ultima }
@@ -97,6 +98,20 @@ export async function sincronizarSaludNativa(api, atleta, { dias = 7, ahora = ne
     muestras(H.readSamples({ dataType: 'sleep', startDate: iniSueno, endDate: fin, limit: 5000 })),
   ]);
   const lista = diasDesdeSalud({ pasos, fcReposo, vfc, sueno });
+  // (nativas 10 y 12) lo que se activa en «Tu iPhone y tu reloj»: el VO2max y, solo para quien lo pide, el día del ciclo
+  const ex = extrasSalud(atleta);
+  const E = pluginNativo('FbeSalud');
+  if (ex.vo2 && E?.leerVO2max) conVO2(lista, (await Promise.resolve(E.leerVO2max({ desde })).catch(() => null))?.lista || []);
+  if (ex.ciclo && E?.leerCiclo) {
+    const hoy = fechaMadrid(ahora);
+    const fechas = Array.from({ length: dias }, (_, i) => sumarDias(hoy, -i));
+    conCiclo(lista, (await Promise.resolve(E.leerCiclo({ desde: desdeDias(dias + 70, ahora).toISOString() })).catch(() => null))?.lista || [], fechas);
+    // (Pelayo, 14/12/2026: «según tu criterio») el de hoy, para la línea de «Tu día» en Hoy (solo en este móvil)
+    const deHoy = lista.find((x) => x.fecha === hoy)?.ciclo_dia ?? null;
+    ponerCicloHoy(atleta, deHoy ? { f: hoy, d: deHoy } : null);
+  }
+  // (1.0.4) la perimenopausia o la menopausia que apunta en Salud (iOS 27), solo si lo activa
+  if (ex.meno && E?.leerMenopausia) conMenopausia(lista, await Promise.resolve(E.leerMenopausia()).catch(() => null), fechaMadrid(ahora));
   // (salud 26) de dónde llega cada dato: los nombres de origen de lo que se ha leído (sueño y HRV traen el suyo en cada
   // muestra; de los pasos y el pulso, una lectura corta solo para eso). Se queda en este móvil.
   const fuentes = await fuentesDe(H, { desde, fin, vfc, sueno }).catch(() => d.fuentes || {});
@@ -118,6 +133,8 @@ export async function sincronizarSaludNativa(api, atleta, { dias = 7, ahora = ne
 // Al abrir la app (y al volver a ella): si está conectada aquí y hace más de 2 horas del último envío. Sin avisos: si
 // falla, se vuelve a probar la próxima vez.
 export function sincronizarSiToca(api, atleta, ahora = new Date()) {
+  // (nativas 11) las calorías y la proteína apuntadas, a Salud (si lo ha activado; no necesita la conexión con el coach)
+  comidaASalud(api, atleta, { ahora }).catch(() => {});
   const d = leer(atleta);
   if (!d) return Promise.resolve(null);
   const ultima = Date.parse(d.ultima || '');
@@ -173,7 +190,17 @@ export async function guardarEntrenoEnSalud({ nombre = '', minutos = 60, tipo = 
   const min = Math.max(1, Math.min(600, Math.round(Number(minutos) || 60)));
   const finD = fin instanceof Date ? fin : new Date(fin);
   const inicio = new Date(finD.getTime() - min * 60000);
-  return E.guardarEntreno({ nombre: String(nombre || '').slice(0, 80), tipo: String(tipo || 'fuerza'), inicio: inicio.toISOString(), fin: finD.toISOString() });
+  const r = await E.guardarEntreno({ nombre: String(nombre || '').slice(0, 80), tipo: String(tipo || 'fuerza'), inicio: inicio.toISOString(), fin: finD.toISOString() });
+  return { ...(r || {}), inicio: inicio.toISOString(), fin: finD.toISOString() };
+}
+
+// (nativas 3) El esfuerzo de la sesión (1-10) como «esfuerzo» del entreno de Salud que coincide con ella (iOS 18). Sin
+// avisos: si no se puede, se queda sin él.
+export async function esfuerzoEnSalud({ inicio, fin, rpe }) {
+  const E = pluginNativo('FbeSalud');
+  const n = Math.round(Number(rpe));
+  if (!E?.esfuerzoEntreno || !(n >= 1 && n <= 10) || !inicio || !fin) return false;
+  try { return !!(await E.esfuerzoEntreno({ inicio, fin, rpe: n }))?.ok; } catch { return false; }
 }
 
 // Los entrenos ya apuntados en Salud desde este móvil (para no apuntarlos dos veces)
@@ -186,4 +213,67 @@ export function marcarEntrenoEnSalud(id) {
     const l = (JSON.parse(localStorage.getItem(CLAVE_ENTRENOS) || '[]') || []).filter((x) => x !== String(id));
     localStorage.setItem(CLAVE_ENTRENOS, JSON.stringify([String(id), ...l].slice(0, 60)));
   } catch { /* */ }
+}
+
+// (Nativas, 14/12/2026: 10, 11 y 12) Lo que se activa en Ajustes → «Tu iPhone y tu reloj», de este móvil y de esta cuenta:
+// vo2 (la forma cardio del Apple Watch, a tu coach con lo demás de Salud), comida (las calorías y la proteína apuntadas, a
+// Salud) y ciclo (el día del ciclo, a tu coach; solo si lo activas); (1.0.4) y meno (la perimenopausia o la menopausia)
+const CLAVE_EXTRA = 'fbe-salud-extra';
+export function extrasSalud(atleta) {
+  try { const d = JSON.parse(localStorage.getItem(CLAVE_EXTRA) || 'null'); return d && atleta && d.atleta === atleta ? d : { atleta }; } catch { return { atleta }; }
+}
+export function ponerExtraSalud(atleta, k, v) {
+  const d = { ...extrasSalud(atleta), atleta, [k]: !!v };
+  // (al quitar «Tu ciclo», tampoco queda el de hoy en este móvil)
+  if (k === 'ciclo' && !v) delete d.ciclo_hoy;
+  try { localStorage.setItem(CLAVE_EXTRA, JSON.stringify(d)); } catch { /* */ }
+  return d;
+}
+// El día del ciclo de hoy ({ f: fecha de Madrid, d: día }), para Hoy; lo lee cicloDeHoy (logica/ciclo-hoy.js)
+function ponerCicloHoy(atleta, c) {
+  const d = { ...extrasSalud(atleta), atleta };
+  if (c) d.ciclo_hoy = c; else delete d.ciclo_hoy;
+  try { localStorage.setItem(CLAVE_EXTRA, JSON.stringify(d)); } catch { /* */ }
+}
+
+// (11) Los últimos días apuntados (kcal y proteína) a Salud: lo de la app sustituye a lo que puso antes ese día
+const CLAVE_COMIDA = 'fbe-salud-comida';   // { fecha: 'kcal/proteina' } lo ya escrito, para no repetir
+export async function comidaASalud(api, atleta, { dias = 3, ahora = new Date() } = {}) {
+  const E = pluginNativo('FbeSalud');
+  if (!E?.escribirComida || !atleta || !extrasSalud(atleta).comida || !api?.registrosNutricion) return 0;
+  const desde = sumarDias(fechaMadrid(ahora), -(dias - 1));
+  const filas = await api.registrosNutricion(atleta, desde).catch(() => []);
+  let hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem(CLAVE_COMIDA) || '{}') || {}; } catch { hechos = {}; }
+  let n = 0;
+  for (const f of filas || []) {
+    const kcal = Number(f?.kcal), prot = Number(f?.proteina_g);
+    if (!f?.fecha || (!Number.isFinite(kcal) && !Number.isFinite(prot))) continue;
+    const firma = `${Number.isFinite(kcal) ? Math.round(kcal) : ''}/${Number.isFinite(prot) ? Math.round(prot) : ''}`;
+    if (hechos[f.fecha] === firma) continue;
+    const r = await Promise.resolve(E.escribirComida({ fecha: f.fecha, ...(Number.isFinite(kcal) ? { kcal } : {}), ...(Number.isFinite(prot) ? { proteina: prot } : {}) })).catch(() => null);
+    if (r?.ok) { hechos[f.fecha] = firma; n++; }
+  }
+  const ultimos = Object.keys(hechos).sort().slice(-30);
+  try { localStorage.setItem(CLAVE_COMIDA, JSON.stringify(Object.fromEntries(ultimos.map((k) => [k, hechos[k]])))); } catch { /* */ }
+  return n;
+}
+
+// (Pelayo, 14/12/2026: «según tu criterio») El ánimo del check-in, a Salud como estado de ánimo (iOS 18), si lo ha activado
+// en «Tu iPhone y tu reloj». Uno por check-in: si cambia la respuesta de esa semana, se sustituye el que puso la app.
+const CLAVE_ANIMO = 'fbe-salud-animo';   // { lunes: { v, t } } lo ya escrito (t: cuándo, para quitarlo si cambia)
+export async function animoASalud(atleta, lunes, valor) {
+  const E = pluginNativo('FbeSalud');
+  const v = Number(valor);
+  if (!E?.escribirAnimo || !atleta || !lunes || !extrasSalud(atleta).animo || !Number.isInteger(v) || v < 1 || v > 5) return false;
+  let hechos = {};
+  try { hechos = JSON.parse(localStorage.getItem(CLAVE_ANIMO) || '{}') || {}; } catch { /* */ }
+  const antes = hechos[lunes];
+  if (antes?.v === v) return false;
+  const r = await Promise.resolve(E.escribirAnimo({ valor: v, ...(Number.isFinite(Number(antes?.t)) ? { antes: Number(antes.t) } : {}) })).catch(() => null);
+  if (!r?.ok) return false;
+  hechos[lunes] = { v, t: Number(r.t) || Date.now() };
+  const ultimos = Object.keys(hechos).sort().slice(-12);
+  try { localStorage.setItem(CLAVE_ANIMO, JSON.stringify(Object.fromEntries(ultimos.map((k) => [k, hechos[k]])))); } catch { /* */ }
+  return true;
 }

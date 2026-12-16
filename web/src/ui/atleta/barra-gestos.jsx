@@ -20,7 +20,7 @@ const guardarUltimo = (id) => { try { localStorage.setItem(CLAVE, id); } catch {
 
 // Tras ir a Hoy, toca lo que lleva esa marca (data-atajo): «Empezar sesión» o el botón de «Tu peso» (si su tarjeta está
 // plegada, se abre antes). Si no está (hoy no hay sesión), lo dice
-function tocarEnHoy(que, o) {
+export function tocarEnHoy(que, o) {
   const fin = Date.now() + 2500;
   const mirar = () => {
     let b = document.querySelector(`main [data-atajo="${que}"]`);

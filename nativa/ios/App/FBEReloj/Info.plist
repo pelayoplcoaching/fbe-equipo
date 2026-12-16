@@ -20,6 +20,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FBEGrupoLlavero</key>
+	<string>$(AppIdentifierPrefix)com.fuerzabasadaenevidencia.equipo.compartido</string>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKCompanionAppBundleIdentifier</key>
@@ -29,8 +31,8 @@
 		<string>workout-processing</string>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>FBE Equipo lee tu pulso durante la sesión para enseñártelo en el reloj y en el iPhone. No se guarda.</string>
+	<string>FBE Equipo lee tu pulso durante la sesión para enseñártelo en el reloj y en el iPhone. Solo se guarda en Salud si activas «Tus sesiones en los anillos».</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>FBE Equipo usa un entreno de fuerza de Salud para medir tu pulso durante la sesión. La sesión la apunta en Salud la app del iPhone.</string>
+	<string>FBE Equipo usa un entreno de fuerza de Salud para medir tu pulso durante la sesión. Si activas «Tus sesiones en los anillos», lo guarda en Salud con su pulso y sus calorías.</string>
 </dict>
 </plist>

@@ -42,6 +42,8 @@ export const P = {
   menos: 'M5 12h14',
   atras: 'M15 5l-7 7 7 7',
   derecha: 'M9 5l7 7-7 7',
+  // (1.0.4) la siguiente canción
+  siguiente: 'M5 5l9 7-9 7zM18 5v14',
   abajo: 'M5 9l7 7 7-7',
   arriba: 'M5 15l7-7 7 7',
   cerrar: 'M6 6l12 12M18 6 6 18',

@@ -43,20 +43,30 @@
 	<string>Para que el final del descanso suene como una alarma, también con el iPhone en silencio.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Para ver tu pulso en la sesión si llevas una banda de pecho o un pulsómetro Bluetooth.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Para abrir la app con Face ID si activas el bloqueo en Ajustes.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para grabar tus series y hacer fotos de tus comidas y de tu progreso.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Para poner tus listas de Apple Music durante la sesión.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo, y los entrenos de cardio de otras apps cuando tocas «Traer de Salud».</string>
+	<string>FBE Equipo lee de Salud tus pasos, tu sueño, tu peso y tu pulso en reposo para que tu coach vea cómo vas sin que tengas que apuntarlo, los entrenos de cardio de otras apps y su pulso cuando tocas «Traer de Salud» (para ver el tiempo en cada zona), tu VO2max si activas «Tu forma cardio», los días de regla si activas «Tu ciclo», la perimenopausia o la menopausia si activas «Perimenopausia y menopausia» y, si lo pides en «Tu medicación y el ejercicio», los medicamentos que elijas, para reconocerlos con los nombres de Pauta Activa.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento, tu peso y los minutos de atención plena de tus protocolos de respiración y meditación.</string>
+	<string>FBE Equipo apunta en Salud tus sesiones de entrenamiento (con su pulso y su esfuerzo si activas «Tus sesiones en los anillos»), tu peso, los minutos de atención plena de tus protocolos de respiración y meditación y, si lo activas, las calorías y la proteína que apuntas cada día y el ánimo de tu check-in.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Para grabar notas de voz en el chat con tu coach.</string>
+	<string>Para grabar notas de voz en el chat con tu coach y para dictar (una serie o una nota).</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Para entender lo que dictas (una serie o una nota) y pasar a texto las notas de voz, en el propio iPhone: el audio no sale de él.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Para guardar en tu galería las imágenes que compartes desde la app.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir fotos y vídeos de tu galería.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

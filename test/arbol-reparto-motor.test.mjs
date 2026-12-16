@@ -11,6 +11,10 @@ const E = await import('../web/src/datos/api-esencial.js');
 const { APAGADO } = await import('../web/src/logica/esencial-respuestas.js');
 const { pasosDeSemana } = await import('../web/src/logica/arbol.js');
 
+// (16/12/2026) Esta prueba mira el reparto con «una serie más» primero apagada y después encendida. Lo que se cruza (una
+// serie menos y las series al límite), apagado aquí; todo junto lo mira la simulación de 12 semanas
+// (test/esencial-12-semanas.test.mjs).
+for (const k of ['una_serie_mas', 'una_serie_menos', 'limite_semana']) APAGADO.add(k);
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 

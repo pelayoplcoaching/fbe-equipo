@@ -15,7 +15,11 @@ const { AJUSTES } = await import('../web/src/logica/esencial-ajustes.js').then((
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 
-check(APAGADO.has('una_serie_menos'), '«una serie menos» sale apagada');
+check(!APAGADO.has('una_serie_menos'), '«una serie menos» sale encendida (Pelayo, 16/12)');
+// (16/12/2026) Esta prueba mira «una serie menos» sola: primero apagada y después encendida. Lo que se cruza con ella (la
+// serie de referencia, que espera a medir el esfuerzo, y las series al límite, que frenan la subida), apagado aquí; todo
+// junto lo mira la simulación de 12 semanas (test/esencial-12-semanas.test.mjs).
+for (const k of ['una_serie_menos', 'referencia', 'limite_semana']) APAGADO.add(k);
 
 async function montar() {
   const hoy0 = sumarDias(hoyISO(), -119);

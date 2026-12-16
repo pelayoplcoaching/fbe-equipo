@@ -16,7 +16,7 @@ import { vibrar } from './hapticos.js';
 import {
   REACCIONES_CHAT, MAX_FOTOS, extractoCita, separadorNoLeidos, textoNoLeidos, coincidencias, resumenReacciones, puedeEditar, puedeEliminar,
   puedeReaccionar, infoMensaje, estadoConexion, enlacesDe, mediosDe, consultaRapida, filtrarRapidas, leerBorrador, guardarBorrador, borrarBorrador,
-  esMarcador, cuandoInfo, rellenarHuecos,
+  esMarcador, cuandoInfo, rellenarHuecos, mensajeSinContestar,
 } from '../logica/mensajes.js';
 import {
   soloEmojis, recortarLargo, etiquetaDia, estadoEnvio, TEXTO_ESTADO, conPendientes, reenviable, accionesSeleccion, textoCopiado,
@@ -44,6 +44,10 @@ import { debeSonar, porTipo, TIPOS_BUSQUEDA, primeroDesde, ultimoEditable, hayAn
 import { leerReacciones, emojiValido } from '../logica/emojis.js';
 import { comprimible } from '../logica/imagen.js';
 import { useMarcaPagina } from './marca-pagina.js';
+import { perezoso } from './perezoso.jsx';
+import { pluginNativo } from './nativo.js';
+// (IA del iPhone, tercera tanda) «Elegir de tus respuestas»: solo en la app de iPhone, en su propio trozo
+const TusFrasesIA = perezoso(() => import('./TusFrasesIA.jsx'), 'TusFrasesIA', { mientras: null });
 
 // El chat (v0.18): todos los mensajes con una persona en un solo hilo, como en WhatsApp. Lo que viene de una sesión,
 // un check-in o un vídeo lleva su etiqueta, que abre ese sitio; lo que se escribe aquí es un mensaje general.
@@ -896,6 +900,8 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   useEffect(() => { setIRapida(0); }, [qRapida]);
   // (v0.201) {nombre} y {apodo} (sin apodo, su nombre); los demás huecos se quedan a la vista para completarlos
   const rellenar = (t) => rellenarHuecos(t, { nombre: primerNombre });
+  // (IA del iPhone, tercera tanda) lo último del atleta sin contestar: tu iPhone elige de tus respuestas guardadas
+  const sinContestar = useMemo(() => (yo === 'coach' && pluginNativo('FbeApp')?.iaResponder ? mensajeSinContestar(vista) : null), [vista, yo]);
   const elegirRapida = (r) => { setTexto(rellenar(r.texto)); setTimeout(() => { if (area.current) { ajustarAlto(area.current); area.current.focus(); } }, 0); };
   function teclaArea(e) {
     if (verRapidas) {
@@ -1094,6 +1100,10 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
 
       <form class="chat-barra" ref={barra} onSubmit={enviar}>
         <div class="chat-barra-in">
+          {sinContestar && !texto && !editando && !adjuntos.length && (
+            <TusFrasesIA mensaje={sinContestar} datos={{ nombre: primerNombre }} clase="chat-tf"
+              alElegir={(t) => { setTexto(t); setTimeout(() => { if (area.current) { ajustarAlto(area.current); area.current.focus(); } }, 0); }} />
+          )}
           {verRapidas && (
             <ul class="chat-rapidas" id="chat-rapidas" role="listbox" aria-label="Respuestas rápidas">
               {filtradas.map((r, i) => (

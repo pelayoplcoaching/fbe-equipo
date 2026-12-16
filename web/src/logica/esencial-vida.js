@@ -12,6 +12,8 @@
 // su fecha; de una semana suave, su lunes.
 
 import { porMovimiento } from './seleccion.js';
+// (1.0.5, punto 8) los tipos de objetivo y sus cuentas, los de FBE Equipo
+import { limpiarPropuesta, textoPropuesta, TIPOS_PROPUESTA } from './objetivos-atleta.js';
 
 const DIA = 864e5;
 const d10 = (x) => (x ? String(x).slice(0, 10) : null);
@@ -176,6 +178,38 @@ export function textoObjetivo(o) {
   if (o.momento === 'final') return 'Última semana. Lo que tenías que hacer ya está hecho: esta semana, sin inventos.';
   if (o.momento === 'mitad') return `Vas por la mitad: ${cuantas(o.semanas, 'queda una semana', 'quedan % semanas')}. Buen momento para mirar si el plan te está llevando ahí.`;
   return `${cuantas(o.semanas, 'Queda una semana', 'Quedan % semanas')}. Lo que te acerca es no faltar: semana a semana.`;
+}
+
+// ---------- (1.0.5, punto 8) Objetivos que la app sigue sola ----------
+// Los de FBE Equipo (logica/objetivos-atleta.js): una marca de fuerza (su progreso, con su 1RM estimado, como en Progreso:
+// logica/objetivos.js), una marca corriendo o lo que quiera. Se guardan en su nota de objetivo (esencial_notas): el texto
+// es el de siempre («Sentadilla 100 kg × 5», «10 km en 50:00») y en `datos`, el tipo y sus cifras. «Mi peso» no: esa tabla
+// no guarda nada de salud, y quien lleva la nutrición ya pone su meta de peso en su plan.
+export const TIPOS_OBJETIVO_ESENCIAL = ['fuerza', 'carrera', 'libre'].map((k) => TIPOS_PROPUESTA.find(([t]) => t === k));
+// x: { tipo, texto (el libre), fecha, ejercicio_id, ejercicio (su nombre), kg, reps, distancia_km, tiempo_seg }
+// → { texto, datos } | { error }
+export function datosObjetivo(x = {}, hoy) {
+  const tipo = x.tipo || 'libre';
+  if (tipo === 'libre') {
+    const mal = validarObjetivo({ texto: x.texto, fecha: x.fecha, hoy });
+    return mal ? { error: mal } : { texto: String(x.texto).trim(), datos: { tipo: 'libre' } };
+  }
+  if (!TIPOS_OBJETIVO_ESENCIAL.some(([k]) => k === tipo)) return { error: 'Elige qué quieres conseguir.' };
+  const l = limpiarPropuesta({ ...x, tipo, fecha: null }, hoy);
+  if (l.error) return { error: l.error };
+  // (la fecha, con las mismas reglas que el libre: de dos semanas a un año)
+  const malFecha = validarObjetivo({ texto: 'marca', fecha: x.fecha, hoy });
+  if (malFecha) return { error: malFecha };
+  const d = l.datos;
+  const datos = tipo === 'fuerza' ? { tipo, ejercicio_id: d.ejercicio_id, ejercicio: String(x.ejercicio || '').slice(0, 80) || null, kg: d.kg, reps: d.reps }
+    : { tipo, distancia_km: d.distancia_km, tiempo_seg: d.tiempo_seg };
+  return { texto: textoPropuesta({ ...datos, ejercicio: datos.ejercicio || 'Ejercicio' }).slice(0, OBJETIVO_MAX), datos };
+}
+// Su nota, con la forma de un objetivo de FBE Equipo (para logica/objetivos.js: progresoObjetivo)
+export function comoObjetivo(nota) {
+  const d = nota?.datos || {};
+  return { tipo: d.tipo || 'libre', titulo: nota?.texto || '', ejercicio_id: d.tipo === 'fuerza' ? d.ejercicio_id || null : null, kg_objetivo: d.kg ?? null, reps_objetivo: d.reps ?? null,
+    distancia_km: d.distancia_km ?? null, tiempo_seg: d.tiempo_seg ?? null, creado_en: nota?.creada_en || null, fecha_limite: d10(nota?.hasta) };
 }
 
 // ---------- (51) Sus marcas, de las primeras a las de ahora ----------

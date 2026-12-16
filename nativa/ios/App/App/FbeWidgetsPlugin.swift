@@ -23,8 +23,13 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "descansoEmpezar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoTerminar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "descansoEtapa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
+        CAPPluginMethod(name: "seriesHechas", returnType: CAPPluginReturnPromise),
+        // (nativas 7) el token para que el servidor ponga la sesión de hoy en la pantalla bloqueada
+        CAPPluginMethod(name: "vivoToken", returnType: CAPPluginReturnPromise)
     ]
 
     private var observador: NSObjectProtocol?
@@ -70,6 +75,27 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["ok": ok])
     }
 
+    /// (nativas 7) El token de «empezar en la pantalla bloqueada» (iOS 17.2): con él, el servidor pone allí la sesión de hoy
+    /// a la hora del recordatorio, sin abrir la app. { token } (hex) o { token: null } si aún no lo ha dado el sistema; cuando
+    /// llega (o cambia), avisa con el evento «vivoToken».
+    private static let claveVivo = "fbe-vivo-token"
+    private var oyendoVivo = false
+    @objc func vivoToken(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 17.2, *), !oyendoVivo {
+            oyendoVivo = true
+            Task { [weak self] in
+                for await t in Activity<DescansoAtributos>.pushToStartTokenUpdates {
+                    let hex = t.map { String(format: "%02x", $0) }.joined()
+                    UserDefaults.standard.set(hex, forKey: Self.claveVivo)
+                    self?.notifyListeners("vivoToken", data: ["token": hex])
+                }
+            }
+        }
+        #endif
+        call.resolve(["token": UserDefaults.standard.string(forKey: Self.claveVivo) ?? NSNull()])
+    }
+
     @objc func borrar(_ call: CAPPluginCall) {
         AlmacenWidgets.borrarTodo()
         recargar()
@@ -89,6 +115,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         if #available(iOS 16.1, *) {
             let inicio = min(fecha(call, "inicio") ?? Date(), fin)
             var estado = DescansoAtributos.ContentState(inicio: inicio, fin: fin, serie: call.getString("serie"), ejercicio: call.getString("ejercicio"), ahora: call.getString("ahora"))
+            Descanso.olvidarEtapa()
             estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
             estado.hechas = call.getInt("hechas")
             estado.total = call.getInt("total")
@@ -108,6 +135,17 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         var v = vivoReloj(call, modo: "serie", fin: nil)
         if let d = fecha(call, "desde") { v["desde"] = d.timeIntervalSince1970 }
         v["serie"] = call.getString("siguiente").map { String($0.prefix(60)) }
+        // (tanda de diciembre) para «Hecha» en el reloj: la serie, sus kilos (en la unidad de la app) y repeticiones, y el descanso
+        let marca = call.getString("marca").map { String($0.prefix(80)) }
+        if let m = marca { v["marca"] = m }
+        if let kg = call.getDouble("kg") { v["kg"] = kg }
+        if let reps = call.getInt("reps") { v["reps"] = reps }
+        if let d = call.getInt("descanso") { v["descanso"] = d }
+        if let u = call.getString("unidad") { v["unidad"] = u == "lb" ? "lb" : "kg" }
+        if let p = call.getDouble("paso"), p > 0 { v["paso"] = p }
+        // (nativas 4 y 5) el tempo y las series que vienen, solo para el reloj
+        if let t = call.getString("tempo"), !t.isEmpty { v["tempo"] = String(t.prefix(12)) }
+        if let plan = call.getArray("plan") as? [[String: Any]] { v["plan"] = Array(plan.prefix(30)).map(RelojPuente.limpiarPaso) }
         RelojPuente.shared.mandarVivo(v)
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
@@ -117,8 +155,26 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
             estado.hechas = call.getInt("hechas")
             estado.total = call.getInt("total")
+            estado.marca = marca
+            estado.descanso = call.getInt("descanso").map { min(max(0, $0), 900) }
+            estado.etapa = Descanso.etapaVigente()
             Task {
                 await Descanso.empezar(estado)
+                call.resolve(["ok": true])
+            }
+            return
+        }
+        #endif
+        call.resolve(["ok": false])
+    }
+
+    /// (App Store, 15/12/2026) La etapa de «La travesía» del descanso que acaba: { texto } («312 m · 12 estrellas»)
+    @objc func descansoEtapa(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.1, *) {
+            let texto = call.getString("texto")
+            Task {
+                await Descanso.ponerEtapa(texto)
                 call.resolve(["ok": true])
             }
             return
@@ -152,6 +208,11 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         for k in ["sesion", "ejercicio", "serie", "ahora"] { if let x = call.getString(k), !x.isEmpty { v[k] = String(x.prefix(60)) } }
         for k in ["hechas", "total"] { if let n = call.getInt(k) { v[k] = n } }
         return v
+    }
+
+    /// (tanda de diciembre) Las series marcadas «Hecha» fuera de la app, para apuntarlas (y se olvidan aquí)
+    @objc func seriesHechas(_ call: CAPPluginCall) {
+        call.resolve(["lista": SeriesHechas.tomar()])
     }
 
     @objc func descansoEstado(_ call: CAPPluginCall) {

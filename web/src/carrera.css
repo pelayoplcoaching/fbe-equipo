@@ -338,3 +338,12 @@
 .pd-tabla { list-style: none; margin: var(--esp-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--esp-4) var(--esp-12); }
 .pd-tabla li { display: flex; justify-content: space-between; gap: var(--esp-8); padding: var(--esp-4) var(--esp-8); border-radius: var(--r-10); background: var(--hoja-2); }
 .cd-tras { margin: var(--esp-6) 0 0; padding-top: var(--esp-8); border-top: var(--filo-fino) solid var(--linea); }
+
+/* (1.0.4, 15/12/2026) El tiempo en cada zona de pulso de un cardio (ui/ZonasCardio.jsx) */
+.zc-caja { display: grid; gap: var(--esp-6); }
+.zc-barra { display: flex; height: 10px; border-radius: var(--r-pildora); overflow: hidden; background: var(--linea); }
+.zc-trozo { background: var(--zc); min-width: 3px; }
+.zc-trozo + .zc-trozo { border-left: var(--filo-fino) solid var(--hoja); }
+.zc-leyenda { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-12); margin: 0; padding: 0; list-style: none; font-size: var(--letra-12); color: var(--tinta-2); }
+.zc-leyenda li { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.zc-punto { width: 8px; height: 8px; border-radius: var(--r-pildora); background: var(--zc); }

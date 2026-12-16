@@ -277,7 +277,7 @@ struct Pildora: View {
                 }
                 .frame(width: 18, height: 18)
                 // (belleza 108) el texto, grabado: una línea de luz debajo, como el de un botón de verdad
-                Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1)
+                Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1).minimumScaleFactor(0.8)
                     .shadow(color: Color.white.opacity(0.35), radius: 0, x: 0, y: 0.6)
             }
             .foregroundStyle(Paleta.noche)
@@ -295,7 +295,7 @@ struct Pildora: View {
         } else {
             HStack(spacing: 6) {
                 Image(systemName: icono).font(.system(size: 11, weight: .heavy))
-                Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1)
+                Text(texto).font(.etiqueta(alto == nil ? 13 : 14)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: ancho ? .infinity : nil)
             .padding(.horizontal, 13).padding(.vertical, alto == nil ? 7 : 0)

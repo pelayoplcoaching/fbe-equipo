@@ -1,5 +1,8 @@
+import { rutaAprende } from '../../logica/aprende-ruta.js';
+import { apuntarAprende } from '../aprende-ir.js';
+import { pedirAbrirTravesia } from '../travesia-ir.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useWidgetsDe, esApp } from '../nativo.js';
+import { useWidgetsDe, esApp, pluginNativo } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
 import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
@@ -15,6 +18,7 @@ import { perezoso, precargarEnReposo } from '../perezoso.jsx';
 import { HojaCompartir } from '../compartir-perezoso.jsx';
 import { conEntrenamiento, conNutricion } from '../../logica/nivel.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
+import { verManual, rutaManual, conPrevia } from '../../logica/manual-ruta.js';
 import { verProtocolos } from '../../logica/protocolos-ver.js';
 import { apuntarProtocolo } from '../protocolos-ir.js';
 import { diasSemanaValido } from '../../logica/semana-natural.js';
@@ -44,6 +48,10 @@ import { useMarcaPagina } from '../marca-pagina.js';
 // cargan al abrirlos, y por detrás en cuanto la app se queda quieta: no hacen falta para arrancar
 // (tacto 243) el buscador único de «Más»: se pide al tocarlo
 const BuscadorTodo = perezoso(() => import('./BuscadorTodo.jsx'), 'BuscadorTodo', { mientras: null });
+// (manual de la app, 14/12/2026) «Manual de la app»: con #manual, #manual/<capítulo> o #manual/<capítulo>/<ficha>
+const HojaManual = perezoso(() => import('../Manual.jsx'), 'HojaManual', { mientras: null });
+// (nativas) solo en la app: los vídeos grabados con el iPhone bloqueado
+const VideosBloqueada = perezoso(() => import('./VideosBloqueada.jsx'), 'VideosBloqueada', { mientras: null });
 const Equipo = perezoso(() => import('../Comunidad.jsx'), 'Equipo');
 const Checkin = perezoso(() => import('./Checkin.jsx'), 'Checkin');
 // (v0.207, rendimiento) Al abrir la app solo se carga Hoy: la sesión y el resto de pantallas van en su propio trozo, que
@@ -111,6 +119,11 @@ function tabInicial(tabs, vuelta = null, de = '') {
   if (h.startsWith('protocolo/') && tabs.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); return 'protocolos'; }
   // (visual 3) #ajustes: Perfil, en su vista de ajustes
   if (h === 'ajustes' && tabs.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); return 'perfil'; }
+  // (App Store, 15/12/2026) una guía, una ficha o una palabra de «Aprende» (el buscador del iPhone o un enlace compartido)
+  const ap = rutaAprende(h);
+  if (ap && tabs.some(([t]) => t === 'aprende')) { apuntarAprende(ap); return 'aprende'; }
+  // (App Store) el widget «Tu travesía»: a Hoy, con «Tu travesía» abierta
+  if (h === 'travesia') { pedirAbrirTravesia(); return 'hoy'; }
   return tabs.some(([t]) => t === h) ? h : 'hoy';   // (también «#hoy/<aviso>», v0.245: lo lee FBE Esencial en Hoy)
 }
 
@@ -219,9 +232,17 @@ export function AtletaApp() {
     return () => { vivo = false; window.removeEventListener('fbe-equipo-visto', contar); document.removeEventListener('visibilitychange', al); };
   }, [equipo, propio, tab]);
   const [sesionId, setSesionId] = useState(null);
+  // (13/12/2026) para «#sesion» (el widget «Hoy» y la sesión en vivo): si ya hay una sesión abierta, no se cambia
+  const sesionAbierta = useRef(null);
+  sesionAbierta.current = sesionId;
   dondeAhora.current = { tab, sesion: !!sesionId };
   // (pulido 3.8) al abrir la app salen de la copia del móvil; lo de la base llega enseguida («fbe-copia») y se pone en su sitio
   const consentimientos = useCarga(() => api.consentimientos(), [], { copia: CLAVES_COPIA.consentimientos() });
+  // (tanda de diciembre) los accesos rápidos del icono, con «Apuntar mi peso» si lo apunta (consentimiento de salud)
+  const pesoEnApp = (consentimientos.datos || []).some((c) => !c.revocado_en && c.tipo === 'datos_salud') && !leerAjustes().ocultar?.peso;
+  useEffect(() => {
+    if (esApp() && !propio && consentimientos.datos) import('../app-extra.js').then((m) => m.ponerAccesos('atleta', { pestanas: TABS.map(([t]) => t), conPeso: pesoEnApp })).catch(() => {});
+  }, [claveTabs, pesoEnApp, propio, !!consentimientos.datos]);
   // Si la app se queda abierta de un día para otro (o se vuelve a ella por la mañana), todo se recalcula con el día nuevo
   const [dia, setDia] = useState(hoyISO);
   useCambioDeDia(setDia);
@@ -291,15 +312,26 @@ export function AtletaApp() {
     const ir = () => {
       const h = location.hash.slice(1);
       if (h === 'empezar') { accion.current = 'sesion'; setPideSesion((n) => n + 1); setTab('hoy'); ponerRuta('#hoy'); return; }
+      // (13/12/2026) el widget «Hoy» y la sesión en vivo (fbeequipo://sesion): a la sesión de hoy; si ya hay una abierta, se
+      // queda en ella (nunca cambia de sesión ni la cierra)
+      if (h === 'sesion') { if (!sesionAbierta.current) { accion.current = 'sesion'; setPideSesion((n) => n + 1); } setTab('hoy'); ponerRuta('#hoy'); return; }
       const v = leerEnlaceVideo(location.hash);
       if (v && !propio) { if (tabsRef.current.some(([t]) => t === 'progreso')) setTab('progreso'); setVideoEnlace(v); noLeidos.recargar(true); return; }
       if (h === 'ajustes' && tabsRef.current.some(([t]) => t === 'perfil')) { pedirVistaPerfil('ajustes'); setTab('perfil'); return; }
+      // (manual) el manual se abre sobre la pantalla en la que se está (lo escucha Pantallas): aquí no se cambia nada
+      if (rutaManual(h)) return;
       // (protocolos, 24) un enlace directo a un protocolo (del chat o de fuera): a su ficha, y la dirección vuelve a «#protocolos»
       if (h.startsWith('protocolo/') && tabsRef.current.some(([t]) => t === 'protocolos')) { apuntarProtocolo(h.slice(10)); setTab('protocolos'); ponerRuta('#protocolos'); return; }
+      // (App Store, 15/12/2026) «Aprende»: a esa guía, ficha o búsqueda, y la dirección vuelve a «#aprende»
+      const ap = rutaAprende(h);
+      if (ap && tabsRef.current.some(([t]) => t === 'aprende')) { apuntarAprende(ap); setTab('aprende'); ponerRuta('#aprende'); return; }
+      if (h === 'travesia') { pedirAbrirTravesia(); setTab('hoy'); ponerRuta('#hoy'); return; }
       // (114) una publicación del equipo: a Equipo, y la dirección vuelve a «#equipo» (así el siguiente enlace también llega)
       if (apuntarIrAPost(location.hash)) { if (tabsRef.current.some(([t]) => t === 'equipo')) setTab('equipo'); ponerRuta('#equipo'); return; }
       if (tabsRef.current.some(([t]) => t === h)) { setTab(h); noLeidos.recargar(true); }
       else if (h.startsWith('hoy/')) setTab('hoy');
+      // (13/12/2026) el widget «Menú de hoy» (fbeequipo://ir/comidas/cena): a Comidas (y la app baja hasta esa comida)
+      else if (h.startsWith('comidas/') && tabsRef.current.some(([t]) => t === 'comidas')) { setTab('comidas'); ponerRuta('#comidas'); }
     };
     const llega = () => { noLeidos.recargar(true); programa.recargar(true); };
     window.addEventListener('hashchange', ir);
@@ -374,6 +406,14 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
   const [verMas, setVerMas] = useState(false);
   // (tacto 243) el buscador único, desde «Más»
   const [buscando, setBuscando] = useState(false);
+  // (IA del iPhone, tercera tanda) «Oye Siri, pregunta a FBE Equipo»: abre «Buscar en la app» con la pregunta
+  useEffect(() => {
+    if (!esApp()) return undefined;
+    const al = () => import('../buscar-pedido.js').then((b) => { const q = b.tomarBusquedaApp(); if (q != null) { setVerMas(false); setBuscando({ q }); } }).catch(() => {});
+    al();
+    window.addEventListener('fbe-buscar-app', al);
+    return () => window.removeEventListener('fbe-buscar-app', al);
+  }, []);
   useEffect(() => { if (!estrecha) setVerMas(false); }, [estrecha]);   // al ensanchar la pantalla, «Más» deja de existir
   const enMas = (id) => reparto.mas.some(([t]) => t === id);
   const nuevasEnMas = enMas('equipo') && tab !== 'equipo' ? nuevasEquipo : 0;
@@ -381,6 +421,18 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
   // (tacto 224 y 225) la barra, con el dedo: deslizar por ella cambia de pestaña y mantener una pulsada abre sus atajos
   // (su código llega con la app ya abierta)
   const { aviso, api: apiG, atleta: atletaG, backend: backendG } = useApp();
+  // (manual) la ruta del manual abierto ({ cap, ficha }) o null, que se abre con #manual, #manual/<capítulo> o
+  // #manual/<capítulo>/<ficha> (también al cambiar la dirección: desde Ajustes o el buscador); y si se ve (publicado,
+  // el coach en modo atleta o la demo con ?previa=1)
+  const [manualRuta, setManualRuta] = useState(() => (typeof location !== 'undefined' ? rutaManual(location.hash) : null));
+  useEffect(() => {
+    const al = () => { const rm = rutaManual(location.hash); if (rm) setManualRuta(rm); };
+    window.addEventListener('hashchange', al);
+    return () => window.removeEventListener('hashchange', al);
+  }, []);
+  const conManual = verManual({ coach: !!propio, demo: backendG?.modo === 'demo', previa: conPrevia(), porSuCuenta: esPorSuCuenta(atletaG) });
+  // (1.0.4) app104: la app de iPhone que trae la carrera al reloj (y lo demás de la 1.0.4)
+  const quienManual = { app: esApp(), app104: !!pluginNativo('FbeSalud')?.carreraReloj, propio: esPorSuCuenta(atletaG), entreno: conEntrenamiento(atletaG), comida: conNutricion(atletaG), equipo: TABS.some(([t]) => t === 'equipo') };
   const paraBarra = useRef(null);
   // (tacto 221-223: con ella llega «asomarse», que pide la sesión o el ejercicio que se mantiene pulsado)
   paraBarra.current = { tab, irAPestana, tabs: TABS.map(([t]) => t), mas: reparto.mas, salud, aviso, api: apiG, atleta: atletaG };
@@ -410,6 +462,8 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
       <InsigniaApp n={propio ? 0 : insignia} />
       <PildoraSubida />
       {!propio && <RecibirCompartido programa={compartido.programa} />}
+      {/* (nativas) los vídeos grabados con el iPhone bloqueado */}
+      {!propio && esApp() && <VideosBloqueada programa={compartido.programa} />}
       {/* (belleza 777) la sesión y cada pestaña fallan por su cuenta: si no se pueden pintar, lo dicen ellas (con «Reintentar»
           y, en la sesión, «Volver») y la barra de abajo sigue en su sitio */}
       {sesionId ? <main><BandaPendientes pendientes={pendientesArchivos} /><Salvavidas key={sesionId} donde="sesion" entera={(reintentar) => <PantallaRota reintentar={reintentar} alVolver={cerrarSesion} />}><Petardo donde="sesion" /><Sesion id={sesionId} alCerrar={cerrarSesion} alLeer={releer} salud={salud} programa={programa.datos} /></Salvavidas></main> : (
@@ -460,13 +514,16 @@ function Pantallas({ sesionId, pendientesArchivos, propio, compartido, cerrarSes
           {verMas && reparto.mas.length > 0 && (
             <HojaMas pestanas={reparto.mas} actual={tab} alCerrar={() => setVerMas(false)} alElegir={(id) => { setVerMas(false); irAPestana(id); }}
               alBuscar={() => { setVerMas(false); setBuscando(true); }}
+              alManual={conManual ? () => { setVerMas(false); setManualRuta({ cap: null, ficha: null }); } : null}
               detalles={{ comidas: 'Tu menú de la semana y tus recetas', recetas: 'Recetas para todos, con sus cantidades y sus pasos', aprende: 'Guías por grupo muscular y la técnica de cada ejercicio', protocolos: 'Sueño, luz, estrés y más: hábitos con evidencia', checkin: 'Tu repaso de la semana, en un minuto', equipo: 'El muro de los atletas de FBE', perfil: 'Tu cuenta y los ajustes de este móvil' }}
               valores={{
                 checkin: checkinPendiente ? <span class="chip aviso">Pendiente</span> : null,
                 equipo: nuevasEnMas ? <span class="chip morado num">{nuevasEnMas > 99 ? '99+' : nuevasEnMas} {nuevasEnMas === 1 ? 'nueva' : 'nuevas'}</span> : null,
               }} />
           )}
-          {buscando && <BuscadorTodo secciones={TABS} irA={irAPestana} abrirSesion={compartido.abrirSesion} alCerrar={() => setBuscando(false)} leerRecetas={() => recetarioEquipo({ backend: backendG }, atletaId)} />}
+          {buscando && <BuscadorTodo key={buscando?.q || "buscar"} pregunta={buscando?.q || null} secciones={TABS} irA={irAPestana} abrirSesion={compartido.abrirSesion} alCerrar={() => setBuscando(false)} leerRecetas={() => recetarioEquipo({ backend: backendG }, atletaId)}
+            manual={conManual ? quienManual : null} />}
+          {conManual && manualRuta && <HojaManual ruta={manualRuta} q={quienManual} irA={irAPestana} alCerrar={() => { setManualRuta(null); if (/^#manual/.test(location.hash)) history.replaceState(null, '', `#${tab}`); }} />}
         </>
       )}
     </div>

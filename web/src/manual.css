@@ -1,0 +1,66 @@
+/* (Manual de la app, 14/12/2026, noche) ui/Manual.jsx: el indice con la portada de cada capitulo, y las fichas con su
+   ilustracion, sus pasos numerados y la captura dentro de un movil. Solo ASCII. Todo movimiento, con
+   prefers-reduced-motion: no-preference y con las animaciones que ya tenia la app. */
+
+.man-previa:not(#mn#mn) {
+  display: inline-flex; align-items: center; gap: var(--esp-6); align-self: flex-start; padding: var(--esp-4) var(--esp-10);
+  border-radius: var(--r-pildora); background: color-mix(in srgb, var(--aviso) 16%, transparent); color: var(--tinta-2);
+}
+.man-previa svg:not(#mn#mn) { width: var(--ico-16); height: var(--ico-16); }
+.man-portada:not(#mn#mn) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-16); }
+
+/* El indice: un capitulo por fila, con su portada pequena */
+.man-indice:not(#mn#mn) {
+  display: grid; gap: 0; padding: 0; margin: 0; list-style: none; border-radius: var(--r-16); overflow: hidden;
+  background: var(--hoja); border: var(--filo-fino) solid var(--linea);
+}
+.man-indice > li + li:not(#mn#mn) { border-top: var(--filo-fino) solid var(--linea); }
+.man-cap:not(#mn#mn) {
+  display: flex; align-items: center; gap: var(--esp-12); width: 100%; padding: var(--esp-10) var(--esp-12);
+  background: none; border: 0; color: var(--tinta); text-align: left; cursor: pointer; font: inherit;
+}
+.man-cap:not(#mn#mn):active { background: var(--fila-hover); }
+.man-cap > svg:not(#mn#mn) { width: var(--ico-18); height: var(--ico-18); color: var(--tinta-3); flex: none; }
+.man-cap-img:not(#mn#mn) { width: 72px; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r-s); object-fit: cover; flex: none; background: var(--noche-2); }
+.man-cap-n:not(#mn#mn) {
+  min-width: 24px; padding: 0 var(--esp-6); border-radius: var(--r-pildora); text-align: center; flex: none;
+  background: var(--acento-a12); color: var(--tinta-2); font-variant-numeric: tabular-nums;
+}
+
+/* Un capitulo */
+.man-volver:not(#mn#mn) { display: inline-flex; align-items: center; gap: var(--esp-4); align-self: flex-start; }
+.man-volver svg:not(#mn#mn) { width: var(--ico-18); height: var(--ico-18); }
+.man-cap-titulo:not(#mn#mn) { margin: 0; }
+
+/* Una ficha */
+.man-ficha:not(#mn#mn) {
+  display: grid; gap: var(--esp-10); padding: var(--esp-14); border-radius: var(--r-16);
+  background: var(--hoja); border: var(--filo-fino) solid var(--linea); scroll-margin-top: var(--esp-16);
+}
+.man-ficha-aqui:not(#mn#mn) { border-color: var(--acento-a55); outline: var(--filo-marca) solid var(--acento-a12); outline-offset: 0; }
+.man-ficha-cab:not(#mn#mn) { display: flex; align-items: center; gap: var(--esp-12); }
+.man-ficha-cab h3:not(#mn#mn) { margin: 0; font-size: var(--letra-17); }
+.man-ficha-ilu:not(#mn#mn) { width: 64px; height: 64px; border-radius: var(--r-14); object-fit: cover; flex: none; box-shadow: var(--anillo); }
+.man-ficha-num:not(#mn#mn) {
+  width: 40px; height: 40px; border-radius: var(--r-pildora); display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background: var(--acento-a16); color: var(--morado); font-weight: 700;
+}
+.man-pasos:not(#mn#mn) { display: grid; gap: var(--esp-8); margin: 0; padding: 0; list-style: none; }
+.man-pasos li:not(#mn#mn) { display: grid; grid-template-columns: 22px 1fr; gap: var(--esp-8); align-items: start; line-height: 1.45; }
+.man-paso-n:not(#mn#mn) {
+  width: 22px; height: 22px; border-radius: var(--r-pildora); display: inline-flex; align-items: center; justify-content: center;
+  background: var(--morado); color: var(--blanco); font-size: var(--letra-12); font-weight: 700; margin-top: 1px;
+}
+/* La captura, dentro de un movil */
+.man-captura:not(#mn#mn) { margin: var(--esp-4) 0 0; display: flex; justify-content: center; }
+.man-movil:not(#mn#mn) {
+  display: block; width: min(260px, 70%); padding: var(--esp-6); border-radius: var(--r-24); background: var(--noche-0);
+  border: var(--filo-fino) solid color-mix(in srgb, var(--blanco) 12%, transparent); box-shadow: var(--sombra-tarjeta);
+}
+.man-captura-img:not(#mn#mn) { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: var(--r); }
+.man-ir:not(#mn#mn) { justify-self: start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .man-cap:not(#mn#mn) { animation: aparecer .24s ease-out both, destacado-entra .24s ease-out both; animation-delay: calc(var(--i, 0) * 30ms); }
+  .man-capitulo > .man-ficha:not(#mn#mn) { animation: aparecer .28s ease-out both, destacado-entra .28s ease-out both; }
+}

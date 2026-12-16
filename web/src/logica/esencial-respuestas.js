@@ -153,51 +153,18 @@ export const PENDIENTES = [
 // dos_duras, variante, kilos_partida, medico, respuestas_comida, comida_fuera, hambre, me_he_pasado, celebracion,
 // comida_viaje, aviso_peso, checkin_comida, lecciones_comida, salud_comida, molestias_zona y como_llegas (siguen en
 // «Por revisar», como «Encendido en la app», para corregir sus textos).
+// (16/12/2026, formulario «Lo apagado de FBE Esencial», respuestas de Pelayo a las 12:31: «1c 2c 3a … 23a») encendidas
+// para todos las 21 que seguían apagadas: la regla de la primera serie, la sesión corta con superseries, «Quiero sesiones
+// más cortas», más ligero con una molestia, la serie de referencia, el peso de partida, el peso que no sale, demasiadas
+// series al límite, una serie menos y una serie más en un ejercicio atascado, la técnica en la última serie, la descarga
+// por señales, la descarga ofrecida, la temporada con menos tiempo y las siete de la constancia (aviso suave, la vuelta con
+// su escala, el plan mínimo, los avisos del móvil y su plan B, que piden la migración 111, la revisión de la semana 6 y
+// antes de la baja). Siguen en «Por revisar», como «Encendido en la app», para corregir sus textos.
 export const APAGADO = new Set([
   // (v0.247, tanda 6) las sustituye el motor de molestias (v0.257): el seguimiento de una molestia a los 3 y 7 días y, con
-  // una molestia en la zona, no sube (con las zonas del cuestionario de lesiones ya no sabe a qué ejercicios frenar)
-  'molestia_sigue', 'molestia_frena',
-  // (v0.259, el día a día) la segunda serie de cada ejercicio sale de cómo fue la primera (D6), una descarga por señales si
-  // llega antes que la de su plantilla (D9) y, con 20-30 minutos, la sesión corta con superseries (D10)
-  'primera_serie', 'descarga_senales', 'sesion_corta',
-  // (v0.260, la constancia) el aviso suave cuando se le pasan dos sesiones (C1), la vuelta con la escala de Pelayo (C2), el
-  // plan mínimo (C3), los avisos de constancia del móvil (C4, con la migración 111), su plan B (C5), la revisión de la
-  // semana 6 (C7) y lo de antes de la baja (C9)
-  'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja',
-  // (3/12/2026, capítulo de esfuerzo, migración 122) la serie de referencia que propone la app (una serie hasta el límite
-  // en una máquina): apagada hasta que Pelayo la pruebe en su cuenta y la encienda
-  'referencia',
-  // (3/12/2026, capítulo de esfuerzo, punto 13) con muchas series al límite, la semana siguiente no sube en esos ejercicios
-  'limite_semana',
-  // (3/12/2026, capítulo de sobrecarga progresiva, migración 123) el segundo peldaño del árbol: una serie más en un
-  // ejercicio atascado. Es lo único en que la app le pone más trabajo a alguien: apagado hasta que Pelayo lo encienda
-  'una_serie_mas',
-  // (4/12/2026, capítulo de volumen, decisión B) atascado y sin recuperarse: una serie menos en ese ejercicio durante dos
-  // semanas. Con «una serie más», lo único en que la app cambia la cantidad de trabajo de alguien: apagado hasta que Pelayo
-  // lo encienda
-  'una_serie_menos',
-  // (4/12/2026, capítulo de carga y repeticiones, punto 7, decisión C) el peso nuevo que no sale: la semana siguiente vuelve
-  // al peso anterior. Cambia su carga sin que nadie la mire: apagado hasta que Pelayo lo encienda
-  'peso_no_sale',
-  // (4/12/2026, capítulo de carga y repeticiones, punto 6) tras el primer día con un ejercicio, la semana siguiente empieza
-  // con su peso de partida. Cambia su carga: apagado hasta que Pelayo lo encienda
-  'peso_partida',
-  // (4/12/2026, capítulo de carga y repeticiones, punto 9) con una zona en ámbar o rojo, la opción «más ligero y con más
-  // repeticiones» en lo que la carga mucho (la elige el atleta). Apagado hasta que Pelayo lo pruebe
-  'mas_ligero',
-  // (4/12/2026, capítulo de descansos entre series, puntos 12 y 13, decisión D) «Quiero sesiones más cortas»: 15 s menos de
-  // descanso cada semana en máquinas y pequeños (lo elige el atleta). Apagado hasta que Pelayo lo pruebe
-  'sesiones_cortas',
-  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, decisión C) atascado en una máquina o un ejercicio pequeño, a quien
-  // lleva más de un año y más de 24 semanas en el plan: el segundo peldaño, una técnica en la última serie dos semanas en vez
-  // de una serie más. Cambia su entrenamiento: apagado hasta que Pelayo lo encienda
-  'arbol_tecnica',
-  // (4/12/2026, capítulo de periodización, punto 4, decisión A) a las ocho semanas seguidas apretando, la app le ofrece una
-  // semana suave (decide él; nunca en su primer año). Apagado hasta que Pelayo lo encienda
-  'descarga_ofrecida',
-  // (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»: de una fecha a otra, su plan
-  // mínimo sin pedirlo cada lunes. Cambia su entrenamiento: apagado hasta que Pelayo lo pruebe
-  'temporada_corta']);
+  // una molestia en la zona, no sube (con las zonas del cuestionario de lesiones ya no sabe a qué ejercicios frenar).
+  // Pelayo, 16/12/2026: «Dejar apagado» las dos
+  'molestia_sigue', 'molestia_frena']);
 // (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa ('dias_mas') nacieron
 // apagados; encendidos para todos el 9/12/2026 con el visto bueno de Pelayo a la tanda de FBE Esencial de la nutrición
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)
@@ -237,15 +204,21 @@ const CON_DIRECTO = {
   pelayo: { r: 'No hay chat ni revisión de tu semana: eso lo llevan los programas con seguimiento. Sí hay un directo al mes para resolver dudas, al que puedes mandar tu pregunta desde aquí, y la comunidad de la app.', ir: 'directo' },
   tecnica: { r: 'Mira el vídeo en «Cómo se hace» y quédate con un peso que controles en todo el recorrido. Si puedes, pide a alguien de sala que te mire una serie. Y si la duda sigue, mándala para el directo del mes.', ir: 'directo' },
 };
+// (1.0.5, punto 5) sin el directo, «la pregunta del mes»: una al mes por persona; Pelayo contesta las tres más votadas
+const CON_MES = {
+  pelayo: { r: 'No hay chat ni revisión de tu semana: eso lo llevan los programas con seguimiento. Para las dudas tienes estas respuestas, con buscador, y la comunidad de la app. Y si no encuentras la tuya, puedes mandar una pregunta al mes: Pelayo contesta las tres más votadas.', ir: 'directo' },
+  tecnica: { r: 'Mira el vídeo en «Cómo se hace» y quédate con un peso que controles en todo el recorrido. Si puedes, pide a alguien de sala que te mire una serie. Y si la duda sigue, mándala como tu pregunta del mes.', ir: 'directo' },
+};
 export const respuestas = ({ previa = false, publicas = [], comida = null } = {}) => {
-  const directo = conDirecto();
+  const directo = conDirecto(), extra = directo ? CON_DIRECTO : CON_MES;
   return [
-    ...RESPUESTAS.map((x) => (directo && CON_DIRECTO[x.id] ? { ...x, ...CON_DIRECTO[x.id] } : x)).map(conSuTexto),
+    ...RESPUESTAS.map((x) => (extra[x.id] ? { ...x, ...extra[x.id] } : x)).map(conSuTexto),
     ...respuestasNuevas(),
     ...(comida && encendido('respuestas_comida', previa) ? comida.map((x) => ({ ...conSuTexto(x), cat: 'comida', pendiente: !encendido('respuestas_comida') })) : []),
     ...(encendido('salud_nueva', previa) ? PENDIENTES.map((x) => ({ ...conSuTexto(x), pendiente: !encendido('salud_nueva') })) : []),
-    // (18) las dudas del directo que Pelayo ha contestado y hecho públicas (solo con el directo encendido)
-    ...(directo ? (publicas || []).filter((x) => x?.pregunta && x?.respuesta).map((x) => ({ id: `directo-${x.id}`, cat: 'directo', q: x.pregunta, r: x.respuesta, directo: true })) : []),
+    // (18) las dudas que Pelayo ha contestado y hecho públicas: del directo o, sin él (1.0.5), de la pregunta del mes, con
+    // su vídeo si lo puso
+    ...(publicas || []).filter((x) => x?.pregunta && x?.respuesta).map((x) => ({ id: `directo-${x.id}`, cat: 'directo', q: x.pregunta, r: x.respuesta, directo: true, video: x.video || null })),
   ];
 };
 export const respuestaDe = (id, opciones = {}) => respuestas(opciones).find((x) => x.id === id) || null;
@@ -308,7 +281,8 @@ export const NECESITAS = [
   // herramientas de la web que no están en la app (a todos)
   ['medicacion', 'Mi medicación y el ejercicio', 'escudo', 'accion:medicacion', 'medicacion'],
   ['herramientas', 'Más herramientas', 'calculadora', 'accion:herramientas'],
-  // (v0.251) la pregunta para el directo: oculta salvo que Pelayo encienda «El directo de dudas» (conDirecto)
+  // (v0.251) la pregunta para el directo, si Pelayo enciende «El directo de dudas» (conDirecto); si no (1.0.5, punto 5), la
+  // pregunta del mes
   ['directo', 'Preguntar a Pelayo', 'mensaje', 'accion:directo', 'directo'],
 ];
 export const SIN_NOTAS = { viaje: 'respuesta:viaje' };
@@ -317,7 +291,7 @@ export const SIN_NOTAS = { viaje: 'respuesta:viaje' };
 // sus pruebas?)
 export function necesitasPara({ con100 = false, conPlan = false, previa = false, conMedicacion = false, con108 = false } = {}) {
   const sale = (pide) => !pide || (pide === 'notas' ? con100 : pide === 'plan' ? conPlan : pide === 'medicacion' ? conMedicacion : pide === 'pruebas' ? con108
-    : pide === 'directo' ? con100 && conDirecto()
+    : pide === 'directo' ? con100
       : encendido(pide, previa) && conPlan && (pide !== 'suave' || con100));
   return NECESITAS.filter(([, , , , pide]) => sale(pide))
     .map(([id, t, icono, que]) => [id, t, icono, !con100 && SIN_NOTAS[id] ? SIN_NOTAS[id] : que]);

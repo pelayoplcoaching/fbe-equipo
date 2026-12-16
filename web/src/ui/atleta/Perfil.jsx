@@ -32,6 +32,7 @@ import { GrupoReloj } from './Reloj.jsx';
 import { CompletaPerfil, IndicePerfil, FilaCorrecciones, FilaEvitados, FilaMaterial, FilaGuardados, recortarPortada, AtajosPerfil, FilaPrivacidad, FilasCuentaSegura, FilaHojaCalculo } from './PerfilMas.jsx';
 import { perezoso } from '../perezoso.jsx';
 import { esPorSuCuenta, nombreBloque } from '../../logica/esencial.js';
+import { pluginNativo } from '../nativo.js';
 
 // (belleza 189) las portadas ilustradas: su lista viaja con esta pantalla (datos/imagenes-trozos.json), no con el arranque
 anadirImagenes(LISTA_TROZOS);
@@ -41,6 +42,31 @@ const FaqEsencial = perezoso(() => import('./Esencial.jsx'), 'FaqEsencial', { mi
 const TuRutina = perezoso(() => import('./EsencialRutinas.jsx'), 'TuRutina', { mientras: null });
 // (112) «Borrar mi cuenta»: la solicitud, que cierra Pelayo (en su trozo)
 const HojaBorrarCuenta = perezoso(() => import('./BorrarCuenta.jsx'), 'HojaBorrarCuenta', { mientras: null });
+const HojaMedicacion = perezoso(() => import('./EsencialHerramientas.jsx'), 'HojaMedicacion', { mientras: null });
+const FilaRacha = perezoso(() => import('./RachaCompartida.jsx'), 'FilaRacha', { mientras: null });
+
+// (tanda de diciembre, 14/12/2026; Pelayo: «Opción B») «Tu medicación y el ejercicio» para FBE Equipo: sale si en su
+// cuestionario dice que toma medicación a diario o, en la app de iPhone con iOS 26, para traerla de Salud. La hoja es la de
+// FBE Esencial (EsencialHerramientas.jsx), con «tu coach» en vez de Pelayo y sin guardar si no hay consentimiento de salud.
+function FilaMedicacion({ salud }) {
+  const { api, atleta } = useApp();
+  const c = useCarga(() => api.cuestionario(atleta.id).catch(() => null), [atleta.id]);
+  const [abierta, setAbierta] = useState(false);
+  const S = pluginNativo('FbeSalud');
+  const enSalud = useCarga(() => (S?.medicacionDisponible ? S.medicacionDisponible().then((r) => !!r?.si, () => false) : Promise.resolve(false)), []);
+  const toma = Array.isArray(c.datos?.otras) && c.datos.otras.includes('medicacion');
+  if (!toma && !enSalud.datos) return null;
+  return (
+    <li class="panel-pad pila-s">
+      <div class="separa">
+        <div class="fila-ios-izq"><IcoIos n="escudo" /><div><div>Tu medicación y el ejercicio</div>
+          <div class="peq terciario">Qué tener en cuenta al entrenar, con Pauta Activa</div></div></div>
+        <button class="btn btn-peq" disabled={c.cargando && !c.datos} onClick={() => setAbierta(true)}>Ver</button>
+      </div>
+      {abierta && <HojaMedicacion cuestionario={c.datos} consentimiento={!!salud} alCerrar={() => setAbierta(false)} />}
+    </li>
+  );
+}
 
 export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
   const { api, atleta, perfil, backend, salir, aviso, modo, propio } = useApp();
@@ -98,6 +124,8 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
         {atleta.objetivo && <FilaIos icono="diana" titulo="Objetivo" detalle={atleta.objetivo} />}
         {p?.bloque && <FilaIos icono="semana" titulo="Bloque actual" detalle={`Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`} />}
         <FilaCuestionario salud={salud} recargarConsentimientos={recargarConsentimientos} />
+        {/* (tanda de diciembre) «Tu medicación y el ejercicio» también en FBE Equipo (en FBE Esencial sigue en «¿Qué necesitas?») */}
+        {!suyo && conEntrenamiento(atleta) && <FilaMedicacion salud={salud} />}
         {/* (v0.174, 077) sus suplementos: verlos, añadir el primero y poner su aviso */}
         <FilaSuplementos />
         {/* (FBE Esencial) su cuota va por Stripe (está en sus preguntas frecuentes): sin el control de pagos del coach */}
@@ -113,6 +141,8 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
         {conEntrenamiento(atleta) && <FilaEvitados />}
         {conEntrenamiento(atleta) && <FilaMaterial />}
         <FilaGuardados irA={irA} />
+        {/* (1.0.5, punto 13) la racha compartida */}
+        {conEntrenamiento(atleta) && atleta.estado !== 'baja' && <FilaRacha />}
       </GrupoIos>
 
       {/* v0.104: lo que elige para su app (cómo le llamamos, su porqué, sus ejercicios, su música y su cumpleaños) */}

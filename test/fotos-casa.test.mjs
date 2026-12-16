@@ -47,7 +47,7 @@ check(/\.catch\(\(\) => \{ nombres = \{\};/.test(casa), 'y si no llega, se sigue
 check(/useFotoEquipo\(casa \|\| !fotosCasaListas\(\) \? null : r\.id,/.test(equipo) && /casa \? Promise\.resolve\(null\) : api\.receta\(breve\.id\)/.test(equipo),
   'la receta con foto de la casa no pide su foto a la base (ni la miniatura ni la grande)');
 check(/<FotoReceta receta=\{f\} grande src=\{f\.foto \|\| null\} sinCasa \/>\s*<AvisoFotoCasa nombre=\{f\.nombre\} \/>/.test(coach), 'el coach, al editarla, ve la foto que subió y el aviso de que lleva la de la casa');
-check(/'imagenes-casa\.json'\]\.flatMap/.test(readFileSync(new URL('scripts/build.mjs', raiz), 'utf8')), 'y sus archivos entran en lo que se publica');
+check(/'imagenes-casa\.json'(?:, '[a-z-]+\.json')*\]\.flatMap/.test(readFileSync(new URL('scripts/build.mjs', raiz), 'utf8')), 'y sus archivos entran en lo que se publica');
 check(/:where\(img\.receta-foto\[data-imagen\]\) \{ height: auto; \}/.test(src('estilos.css')), 'una imagen de la app en el hueco de la foto no se estira (su alto lo da su proporción)');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

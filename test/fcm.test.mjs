@@ -1,6 +1,6 @@
-// (131, rama app-android) Los avisos de la app de Android por FCM: el permiso de Google con la cuenta de servicio, lo que se
+// (135, rama app-android; era la 131) Los avisos de la app de Android por FCM: el permiso de Google con la cuenta de servicio, lo que se
 // manda y qué se hace con cada respuesta (supabase/functions/enviar-notificaciones/fcm.js), su paso por envio.js junto a
-// los navegadores y los iPhone, y la migración 131 en un Postgres local (PGlite): registrar_android_push y las
+// los navegadores y los iPhone, y la migración 135 en un Postgres local (PGlite): registrar_android_push y las
 // comprobaciones de suscripciones_push.
 // Uso: node test/fcm.test.mjs
 import nodeCrypto from 'node:crypto';
@@ -144,7 +144,7 @@ console.log('Con los navegadores y los iPhone, en la misma pasada (envio.js)');
   check(!llamadas.some((u) => u.includes('/messages:send') || u.includes('oauth2')) && !(sin.suscripciones_caducadas || []).some((x) => x.startsWith('s-and')), 'sin la cuenta de Firebase, a los Android no se manda nada y sus tokens se quedan');
 }
 
-console.log('La migración 131 en la base (PGlite)');
+console.log('La migración 135 en la base (PGlite)');
 {
   const { PGlite } = await import('@electric-sql/pglite');
   const { aplicarEsquema } = await import('./esquema.mjs');
@@ -160,7 +160,7 @@ console.log('La migración 131 en la base (PGlite)');
   await q(`update public.perfiles set rol = 'coach', nombre = 'Coach' where id = $1`, [coach]);
   const ua = await usuario('a@x.test'), ub = await usuario('b@x.test'), sinFicha = await usuario('c@x.test');
   await q(`insert into public.atletas (nombre, perfil_id, estado) values ('Ana', $1, 'activo'), ('Bea', $2, 'activo')`, [ua, ub]);
-  check((await q('select max(numero)::int as n from public.fbe_migraciones'))[0].n >= 131 && (await q('select public.android_131() as x'))[0].x === true, 'se aplica dos veces seguidas sin romper nada (sobre la 130) y la app la reconoce');
+  check((await q('select max(numero)::int as n from public.fbe_migraciones'))[0].n >= 135 && (await q('select public.android_135() as x'))[0].x === true, 'se aplica dos veces seguidas sin romper nada (sobre la 134) y la app la reconoce');
   await como(ua);
   await q('select public.registrar_android_push($1, null, null)', [token]);
   await su();
@@ -202,7 +202,7 @@ console.log('La migración 131 en la base (PGlite)');
   check(await falla('select * from public.notificaciones_por_enviar(10, false)'), 'un atleta no puede leer la cola');
 }
 
-console.log('La política 2026-12.56 (aprobada el 12/12/2026): avisos de las apps y «La app de Android»');
+console.log('La política 2026-12.66 (aprobada el 12/12/2026 y, la frase de los entrenos, el 16/12/2026): avisos de las apps y «La app de Android»');
 {
   const legal = await import('../web/src/legal.js');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
@@ -212,18 +212,18 @@ console.log('La política 2026-12.56 (aprobada el 12/12/2026): avisos de las app
   const notif = legal.PRIVACIDAD.find(([t]) => t === 'Notificaciones')?.[1] || '';
   const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'La app de Android');
   const and = legal.PRIVACIDAD[i]?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.56' && legal.VERSION_LEGAL_SIN_131 === '2026-12.55', 'la vigente, la 2026-12.56; sin la 131, la 2026-12.55');
+  check(legal.VERSION_LEGAL === '2026-12.66' && legal.VERSION_LEGAL_SIN_135 === '2026-12.65', 'la vigente, la 2026-12.66; sin la 135, la 2026-12.65');
   check(notif.includes('En las apps de iPhone y de Android, los avisos llegan a través del servicio de avisos de Apple o de Google; para eso guardamos el identificador de avisos de tu móvil. Llevan lo mismo que en el navegador, pero sin su cifrado añadido.'),
     '«Notificaciones», con la frase aprobada de las apps');
   check(legal.PRIVACIDAD[i - 1]?.[0] === 'La app de iPhone' && and.startsWith('Si conectas Health Connect, la app lee en tu móvil tus pasos, tu sueño, tu pulso en reposo y tu variabilidad (HRV)')
-    && and.includes('apunta solo la modalidad y los minutos') && and.includes('se guarda también en Health Connect, una vez al día') && and.endsWith('puedes quitarle el permiso cuando quieras desde Health Connect.'),
+    && and.includes('apunta solo la modalidad y los minutos') && and.includes('se guarda también en Health Connect, una vez al día') && and.includes('puedes quitarle el permiso cuando quieras desde Health Connect.') && and.endsWith('la respiración y la meditación de tus protocolos, como atención plena (la duración).'),
     '«La app de Android», el párrafo aprobado, detrás de «La app de iPhone»');
-  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.56' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.55', '2026-12.56').length === 1
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.66' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260 && PN.novedadesDesde('2026-12.65', '2026-12.66').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'su novedad en el aviso, corta y con un título que no repite otro');
   const b = crearBackendMemoria({ semilla: () => semillaDemo(), persistir: false });
   await b.auth.entrar('ivan@fbe.demo', 'demo');
-  const sin131 = crearApi({ ...b, rpc: (f, a) => (f === 'android_131' ? Promise.reject(new Error('Could not find the function public.android_131 in the schema cache')) : b.rpc(f, a)) });
-  check(await crearApi(b).versionLegal() === '2026-12.56' && await sin131.versionLegal() === '2026-12.55', 'con la 131, la 2026-12.56; sin ella, la base se queda en la 2026-12.55 (lo que admite)');
+  const sin135 = crearApi({ ...b, rpc: (f, a) => (f === 'android_135' ? Promise.reject(new Error('Could not find the function public.android_135 in the schema cache')) : b.rpc(f, a)) });
+  check(await crearApi(b).versionLegal() === '2026-12.66' && await sin135.versionLegal() === '2026-12.65', 'con la 135, la 2026-12.66; sin ella, la base se queda en la 2026-12.65 (lo que admite)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

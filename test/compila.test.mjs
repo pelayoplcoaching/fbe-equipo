@@ -147,9 +147,56 @@ import { readFileSync } from 'node:fs';
 // entrar que pide el buscador del iPhone y la foto del coach (todo lo demás va en sus trozos: ui/app-extra.js,
 // ui/widgets-app.js, ui/fondo.js, y las dos ilustraciones nuevas en datos/imagenes-trozos.json). Medido: 1803 KB y 634558
 // bytes comprimidos, 190 por encima del tope de 619: 620
+// (14/12/2026, IA del iPhone, segunda tanda, v0.322) código a 621 comprimido, a propósito: con lo que esa tanda deja en el
+// arranque (sus pantallas van en sus trozos), 635345 bytes medidos aquí y 635415 en GitHub, 24 por encima del redondeo de 620
+// (14/12/2026, IA del iPhone tercera tanda y tanda de diciembre, v0.323 y v0.324) código a 622 comprimido y estilos a 966 KB
+// (171 comprimido), a propósito: «Tu año» (la historia, frente al año anterior, el tipo de atleta y los objetivos) sigue en el
+// arranque porque Hoy y Progreso lo enseñan: en su propio trozo, el reparto de esbuild partía el arranque en seis archivos
+// más y pesaba más comprimido. Al abrir quedan también los accesos rápidos del icono y la marca de la serie para «Hecha»;
+// la voz, la subida en segundo plano y lo de la IA van en sus trozos. Estilos: los de «Tu año», el botón de escuchar y
+// algunas reglas de la IA que el reparto deja en el común. Medido: 1852341 y 636791 bytes; estilos, 988432 y 174834
+// (14/12/2026, nativas, v0.325) código a 623 comprimido, a propósito: al abrir quedan lo poco que lleva lo nativo fuera de
+// sus trozos (la elección de ejercicio compartida por «Compartir» y los vídeos de la pantalla bloqueada, la columna del
+// VO2max y del ciclo en la tabla de Salud, y las dos llamadas nuevas de la base); la cámara, el plan del reloj, la hoja de
+// Ajustes y lo de Salud van en sus trozos. Medido: 1853259 y 637458 bytes
+// (la misma noche, lo que Pelayo dejó a mi criterio: la pregunta del ánimo y su escala, el ánimo al guardar el check-in
+// sin la 131, y el día del ciclo en «Tu día» de Hoy; lo de Salud, en su trozo. Medido: 1854030 y 637680 bytes)
+// (manual de la app, 14/12/2026, noche: lo que necesita la app al abrir para abrirlo con #manual, logica/manual-ruta.js,
+// y su enchufe en AtletaApp; sus textos, su hoja y su lista de capturas van en su trozo. Medido: 1855203 y 638278 bytes)
+// (1.0.4, 15/12/2026: las zonas de pulso, la carrera al reloj y la menopausia. Al abrir solo queda lo de siempre: comprobar
+// las zonas de lo hecho, guardar sin ellas si falta la 132, borrar la menopausia y los dos enchufes perezosos; el cálculo,
+// el botón y la barra van en sus trozos. Medido: 1856830 y 639340 bytes)
+// (y el manual, aún sin quien va por su cuenta: la comprobación de verManual. Medido: 1858075 y 639877 bytes)
+// (FBE Esencial en el App Store, 15/12/2026: al abrir, comprobar con el iPhone lo que tiene pagado quien va por su cuenta,
+// el aviso de «Volver a FBE Esencial» y la fila de «Tu suscripción»; los planes, la compra y crear la cuenta van en sus
+// trozos. Medido: 1858761 y 640078 bytes)
+// (la travesía y Aprende para el App Store, 15/12/2026: código a 1818 y 627 comprimido, a propósito. Al abrir hacen falta
+// los enlaces de Aprende y de la travesía (los del buscador del iPhone, los compartidos y el widget llegan al abrir la app:
+// logica/aprende-ruta.js, ui/aprende-ir.js y ui/travesia-ir.js) y lo que el widget «Tu travesía» y la vibración de cada
+// momento piden a la tarjeta de Hoy; lo pesado va al vuelo: ui/widgets-app.js, el índice de Aprende (logica/aprende-indice.js)
+// y el repaso del aviso (ui/apuntes-repaso.js, logica/apuntes-repaso.js), que al principio sumaban 11 KB. Medido: 1861734 y
+// 641658 bytes. Estilos a 970: las reglas nuevas llevan :not(#n), pero la cascada deja en el común algunas que no parte
+// (los iconos de la postal y del sello, la barra de «Seguir leyendo» y los fotogramas de la portada). Medido: 993676 y 175631)
+// (v0.329.2, 15/12/2026, noche) +0,5 KB: los vídeos de YouTube de la app de iPhone por la página puente de la web (el
+// «Error 153»: el reproductor, que está al abrir por el chat, elige entre YouTube directo y la página puente y habla con la
+// que toque). Medido: 1862202 y 641885 bytes
+// (v0.330.2, 16/12/2026) +1 KB: las compras promocionadas del App Store (la app escucha la tienda desde que arranca, para
+// no perder la compra que llega antes de abrir la pantalla de FBE Esencial) y el aviso del App Store con su enlace.
+// Medido: 1863193 y 642263 bytes
+// (1.0.5, tanda de FBE Esencial, 16/12/2026) cabe en lo mismo: lo nuevo va en sus trozos (la marca de su objetivo usa las
+// cuentas de Progreso, que ya están al abrir; la racha compartida, un trozo propio). Medido: 1863535 y 642606 bytes
+// (app de Android, rama app-android, 16/12/2026) +1 KB: saber si es la app de Android (sin los plugins del iPhone), su token
+// de Google para los avisos (la 135) y los textos de Health Connect que están al abrir. Medido: 1864543 y 643003 bytes
 const PRESUPUESTO = {
-  js: { crudo: 1810, gz: 620 },
-  css: { crudo: 963, gz: 170 },
+  js: { crudo: 1821, gz: 628 },
+  // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
+  // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
+  // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la
+  // pantalla de los planes se abre ahora también desde Ajustes («Añade la nutrición», «Pásate al anual»): como desde el trozo
+  // de Ajustes se llega a todo lo que alcanza la pantalla de los planes, el reparto de estilos deja en el común, para no
+  // cambiar empates de la cascada, unas reglas que antes iban con ese trozo (perfiles de sonido, comunidad, cocina).
+  // Medido: 996230 y 176127 bytes
+  css: { crudo: 973, gz: 172 },
 };
 
 let ok = 0, fallos = 0;

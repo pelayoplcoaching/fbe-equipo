@@ -66,6 +66,52 @@ const t = trimestreDe({ semanas: 12, sesiones: 23, filas: [{ nombre: 'Prensa', a
 check(t.titulo === '12 semanas: tu trimestre' && t.lineas.length === 3 && t.lineas[0].texto === 'de 85 a 100 kg (+15)' && t.lineas[1].texto === '8 kg, como al empezar' && t.lineas[2].texto === 'de 30 a 45 segundos (+15)' && t.suben === 2
   && t.resumen === '23 sesiones hechas y más carga en 2 de 3 ejercicios.', `su trimestre: cada ejercicio, de cómo empezó a cómo va («${t.lineas[0].texto}»; la plancha, en segundos)`);
 check(TRIMESTRE_SIGUE.length === 3 && /Sin prisa/.test(TRIMESTRE_SIGUE[2][2]), 'y qué toca: seguir, cambiar de rutina o un programa con seguimiento, sin presión');
+check(trimestreDe({ semanas: 52, sesiones: 120, filas: [] }).titulo === 'Lo que llevas: 52 semanas' && trimestreDe({ semanas: 14, sesiones: 30, filas: [] }).titulo === '14 semanas: tu trimestre'
+  && trimestreDe({ semanas: 4, sesiones: 9, filas: [] }).titulo === 'Lo que llevas: 4 semanas', '«tu trimestre» solo en su trimestre (a las 52 semanas, «Lo que llevas»)');
+
+console.log('\n(1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año»');
+{
+  const { antesDePagar, TITULO_ANTES, lineaRenueva } = await import('../web/src/logica/esencial-cerca.js');
+  const { precioRenovacion, CLAVE_CAMBIO } = await import('../web/src/logica/suscripcion-apple.js');
+  const mes = { nivel: 'entrenamiento', periodo: 'mensual', acceso: true, renueva: true, aviso: null, desde: '2027-01-04', hasta: '2027-02-04' };
+  check(antesDePagar({ r: { ...mes, quedan: 3 } })?.tipo === 'mes' && antesDePagar({ r: { ...mes, quedan: 0 } })?.hasta === '2027-02-04' && antesDePagar({ r: { ...mes, quedan: 4 } }) === null,
+    'con Apple, al mes: los tres días antes de la primera renovación');
+  check(antesDePagar({ r: { ...mes, desde: '2027-01-04', hasta: '2027-03-04', quedan: 2 } }) === null && antesDePagar({ r: { ...mes, quedan: 2 }, n: 4 })?.clave === 'mes:2027-02-04',
+    'solo la primera (en la segunda renovación ya no); y con Apple manda su día de cobro, no su semana');
+  check(antesDePagar({ r: { ...mes, quedan: 2, renueva: false } }) === null && antesDePagar({ r: { ...mes, quedan: 2, aviso: 'cobro' } }) === null && antesDePagar({ r: { ...mes, quedan: 2, acceso: false } }) === null,
+    'si quitó la renovación, falla el cobro o ya no tiene acceso, no (ya sale su tarjeta de Apple)');
+  const anio = { ...mes, periodo: 'anual', desde: '2027-01-04', hasta: '2028-01-04' };
+  check(antesDePagar({ r: { ...anio, quedan: 7 } })?.tipo === 'anio' && antesDePagar({ r: { ...anio, quedan: 8 } }) === null && TITULO_ANTES.anio === 'Tu año con FBE Esencial',
+    'con el anual, la semana antes de renovar');
+  check(antesDePagar({ n: 4 })?.tipo === 'mes' && antesDePagar({ n: 4 }).hasta === null && antesDePagar({ n: 3 }) === null && antesDePagar({ n: 5 }) === null,
+    'sin Apple (la web: no sabemos su día de cobro), en su semana 4 y sin fecha');
+  check(antesDePagar({ n: 4, visto: 'mes:semana4' }) === null && antesDePagar({ r: { ...mes, quedan: 1 }, visto: 'mes:2027-02-04' }) === null, 'una vez: cerrada (o vista), no vuelve');
+  check(lineaRenueva('4 de febrero', '9,99 €') === 'Tu plan se renueva el 4 de febrero por 9,99 €. Lo puedes cambiar en Ajustes, en «Tu suscripción».'
+    && lineaRenueva('4 de febrero', null) === 'Tu plan se renueva el 4 de febrero. Lo puedes cambiar en Ajustes, en «Tu suscripción».' && lineaRenueva(null) === null,
+    'cuándo se renueva y por cuánto (sin precio si no lo sabemos)');
+  const lista = [{ nivel: 'entrenamiento', periodo: 'mensual', importe: 9.99, moneda: 'EUR' }, { nivel: 'entrenamiento', periodo: 'anual', importe: 79.99, moneda: 'EUR' }];
+  check(precioRenovacion(lista, mes)?.importe === 9.99 && precioRenovacion(lista, mes, '2027-02-04') === null && precioRenovacion(lista, mes, '2026-12-01')?.importe === 9.99 && precioRenovacion([], mes) === null && CLAVE_CAMBIO('a') === 'fbe-suscripcion-cambio-a',
+    'el precio, el de su plan en su tienda; si cambió de duración para esa renovación, sin precio');
+  const cerca = lee('web/src/ui/atleta/EsencialCerca.jsx');
+  check(/<AntesDePagar que=\{antes\}/.test(cerca) && /titulo=\{tituloHoja\?\.titulo\} arte=\{tituloHoja\?\.arte\}/.test(cerca) && /'esencial-anio' : 'esencial-primer-mes'/.test(cerca) && /apuntar\(\); alCerrar\(\)/.test(lee('web/src/ui/EsencialSuscripcion.jsx')),
+    'en Hoy, abajo, con «Ver lo que llevas» (la hoja de siempre con su título); y el cambio de plan lo apunta');
+}
+
+console.log('\n(1.0.5, punto 6) Tu último aviso de la comunidad, también en Hoy');
+{
+  const { ultimoAvisoComunidad } = await import('../web/src/datos/api-esencial.js');
+  let pedido = null;
+  const conFilas = (filas) => ({ select: async (tabla, f) => { pedido = { tabla, ...f }; return filas; } });
+  const ahora = Date.parse('2027-01-20T10:00:00Z');
+  const x = await ultimoAvisoComunidad(conFilas([{ id: 'p1', texto: 'Esta semana, el vídeo de la sentadilla', creado_en: '2027-01-19T08:00:00Z', oculta: false }]), { ahora });
+  check(x?.id === 'p1' && pedido.tabla === 'comunidad_posts' && pedido.eq.tipo === 'aviso' && pedido.gte.creado_en === '2027-01-13T10:00:00.000Z' && pedido.lte.creado_en === '2027-01-20T10:00:20.000Z' && pedido.limit === 1,
+    'el último aviso de Pelayo de los últimos siete días (los programados, cuando ya han salido)');
+  check(await ultimoAvisoComunidad(conFilas([]), { ahora }) === null && await ultimoAvisoComunidad(conFilas([{ id: 'p2', texto: 'x', oculta: true }]), { ahora }) === null
+    && await ultimoAvisoComunidad(conFilas([{ id: 'p3', texto: '  ', oculta: false }]), { ahora }) === null, 'sin aviso, oculto o vacío: nada');
+  const cerca = lee('web/src/ui/atleta/EsencialCerca.jsx');
+  check(/<AvisoComunidad irA=\{irA\} \/>/.test(cerca) && /irA=\{irA\} \/>\}/.test(lee('web/src/ui/atleta/Esencial.jsx')) && /class="aviso-coach cer-aviso-com"/.test(cerca) && /leer\(`fbe-equipo-visto:\$\{api\?\.uid\?\.\(\) \|\| ''\}`\)/.test(cerca) && /const claveVisto = \(uid\) => `fbe-equipo-visto:\$\{uid \|\| ''\}`/.test(lee('web/src/ui/comunidad-local.js')) && /String\(x\.creado_en\) <= visto/.test(cerca) && !/comunidad_visto/.test(cerca),
+    'arriba en Hoy, con la cara de los avisos de siempre; no sale si ya lo vio en Equipo (en este móvil) o lo cerró; y no cuenta como visita a Equipo');
+}
 let r = retoSemana({ ss: unaHecha, equipo: { con: 12, completas: 3, entrenando: 7 } });
 check(r.texto === 'Reto de la semana: tus 2 sesiones. Llevas 1.' && r.gente === 'Ya lo han conseguido 3 personas de FBE Esencial, y 4 más van en ello.' && !r.hecho, `el reto de la semana, con cuántos lo llevan («${r.gente}»)`);
 check(retoSemana({ ss: unaHecha, equipo: null }).gente === null && retoSemana({ ss: unaHecha, equipo: { con: 3, completas: 1, entrenando: 2 } }).gente === null && retoSemana({ ss: [] }) === null

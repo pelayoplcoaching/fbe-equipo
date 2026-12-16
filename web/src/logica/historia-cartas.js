@@ -88,6 +88,15 @@ export function cartaAnio(r, id) {
   if (id === 'progreso') return r.progreso ? carta({ tipo: 'record', etiqueta: 'Lo que más ha subido', nombre: r.progreso.ejercicio, cifra: { v: `+${num(r.progreso.pct, 1)}`, u: '%', t: 'de 1RM estimado' }, lineas: [tu] }) : null;
   if (id === 'racha') return r.mejorRacha > 0 ? carta({ tipo: 'racha', llama: true, etiqueta: 'Tu mejor racha', nombre: tu, cifra: { v: String(r.mejorRacha), t: pl(r.mejorRacha, 'semana completa', 'semanas completas seguidas') }, lineas: [`${r.semanasCompletas} ${pl(r.semanasCompletas, 'semana', 'semanas')} con todo lo previsto hecho`] }) : null;
   if (id === 'cardio') return r.cardio?.sesiones ? carta({ tipo: 'anio', icono: 'pasos', etiqueta: 'Cardio', nombre: tu, cifra: { v: String(r.cardio.minutos), t: 'minutos' }, lineas: [`${r.cardio.km ? `${num(r.cardio.km, 1)} km en ` : 'En '}${r.cardio.sesiones} ${pl(r.cardio.sesiones, 'sesión', 'sesiones')}`] }) : null;
+  // (tanda de diciembre) frente al año anterior y tu tipo de atleta
+  if (id === 'frente') {
+    const f = r.frente?.filas?.[0];
+    if (!f) return null;
+    const ton = r.frente.filas.find((x) => x.id === 'tonelaje');
+    return carta({ tipo: 'anio', icono: 'progreso', etiqueta: 'Frente al año pasado', nombre: tu, cifra: { v: `${f.dif > 0 ? '+' : ''}${f.dif}`, t: `${pl(Math.abs(f.dif), 'sesión', 'sesiones')} frente a ${r.frente.anio}` },
+      lineas: [`De ${f.antes} a ${f.ahora} sesiones`, ton ? `De ${num(ton.antes, 1)} a ${num(ton.ahora, 1)} toneladas` : ''] });
+  }
+  if (id === 'tipo') return r.tipo ? carta({ tipo: 'logro', etiqueta: `Tu tipo de atleta en ${r.anio}`, nombre: r.tipo.titulo, lineas: [r.tipo.texto] }) : null;
   return null;
 }
 
@@ -107,5 +116,5 @@ export const CARTAS = {
   sesion: ['hecho', 'records', 'musculos'],
   semana: ['portada', 'volumen', 'records', 'momento', 'musculos'],
   mes: ['portada', 'volumen', 'records', 'racha', 'calendario', 'cardio'],
-  anio: ['portada', 'volumen', 'meses', 'records', 'progreso', 'racha', 'cardio'],
+  anio: ['portada', 'volumen', 'meses', 'records', 'progreso', 'racha', 'cardio', 'frente', 'tipo'],
 };

@@ -80,7 +80,22 @@ export async function probarPersonalCompania({ navegador, check, base = 'http://
     // (el reto sale de sus sesiones de las ocho semanas anteriores a este mes, y las de la demo van con la fecha de hoy:
     // a partir de mediados de mes ya no le quedan seis antes del dia 1 y no hay reto. La regla, en compania.test.mjs)
     if (await reto.count()) check(await reto.count() === 1 && /Tu reto de/.test(await reto.textContent()), `en Hoy, su reto del mes («${(await reto.locator('.reto-mes-t').textContent().catch(() => '')).trim()}»)`);
-    else check(Number(fechaHoy.slice(8, 10)) > 14, `a ${Number(fechaHoy.slice(8, 10))} de mes, la demo ya no da para un reto del mes (no sale la tarjeta)`);
+    else {
+      // (14/12/2026) sin tarjeta, lo que dice la regla (logica/compania.js): menos de 6 días entrenados en las 8 semanas
+      // antes del día 1. El día en que pasa cambia de un mes a otro (antes se daba por hecho que a partir del 15)
+      const base = await q.evaluate(async (hoy) => {
+        const D = globalThis.__fbeDemo;
+        const yo = (await D.select('atletas', {}))[0];
+        const bl = (await D.select('bloques', { eq: { atleta_id: yo.id, es_plantilla: false } })).map((x) => x.id);
+        const ws = bl.length ? (await D.select('semanas', { in: { bloque_id: bl } })).map((x) => x.id) : [];
+        const ses = ws.length ? await D.select('sesiones', { in: { semana_id: ws }, eq: { completada: true } }) : [];
+        const ini = `${hoy.slice(0, 7)}-01`;
+        const d = new Date(`${ini}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 56);
+        const hace8 = d.toISOString().slice(0, 10);
+        return new Set(ses.map((s) => s.fecha_realizada).filter((f) => f && f >= hace8 && f < ini && f <= hoy)).size;
+      }, fechaHoy);
+      check(base < 6, `a ${Number(fechaHoy.slice(8, 10))} de mes, la demo ya no da para un reto del mes: ${base} días entrenados en las 8 semanas antes del día 1, y hacen falta 6 (no sale la tarjeta)`);
+    }
     await irASeccion(q, 'Perfil');
     const album = q.locator('.album-hitos');
     // (con la prueba completa, más lenta: si algo se ha puesto encima o aún carga, se cierra y se vuelve a Perfil)

@@ -44,17 +44,111 @@ export function itemsBuscador({ pestanas = [], protocolos = [] } = {}) {
   }
   return items;
 }
-export async function indexarBuscador(datos, ahora = Date.now()) {
+// (IA del iPhone, 13/12/2026) y las recetas del equipo (al abrir la pestaña Recetas): cada una abre Recetas con ella buscada. El índice
+// se rehace entero cada vez (lo de antes se borra), así que se guarda lo último de cada parte y se manda todo junto
+const K_BASE = 'fbe-indice-base', K_RECETAS = 'fbe-indice-recetas';
+// (App Store, 15/12/2026) y lo de «Aprende»: guías, palabras del glosario y fichas (logica/aprende-ruta.js, itemsAprende)
+const K_APRENDE = 'fbe-indice-aprende';
+const leerLista = (k) => { try { const l = JSON.parse(leer(k) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+export const slugReceta = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+export function itemsRecetas(recetas = []) {
+  const vistos = new Set();
+  const items = [];
+  for (const r of recetas || []) {
+    const slug = slugReceta(r?.titulo || r?.nombre);
+    if (!slug || vistos.has(slug)) continue;
+    vistos.add(slug);
+    items.push({ id: `receta-${slug}`, titulo: String(r.titulo || r.nombre).slice(0, 80), texto: String(r.descripcion || r.corto || '').slice(0, 200), ruta: `#recetas/${slug}`, claves: ['Recetas'] });
+    if (items.length >= 400) break;
+  }
+  return items;
+}
+async function indexarTodo(ahora) {
   const P = pluginNativo('FbeApp');
   if (!P) return 0;
-  const items = itemsBuscador(datos);
+  const items = [...leerLista(K_BASE), ...leerLista(K_RECETAS), ...leerLista(K_APRENDE)];
   const firma = `${new Date(ahora).toISOString().slice(0, 10)}|${items.map((i) => i.id).join(',')}`;
   if (leer(K_INDICE) === firma) return 0;
   try { const r = await P.indexar({ items }); poner(K_INDICE, firma); return r?.indexados || items.length; } catch { return 0; }
 }
+export async function indexarBuscador(datos, ahora = Date.now()) {
+  if (!pluginNativo('FbeApp')) return 0;
+  poner(K_BASE, JSON.stringify(itemsBuscador(datos)));
+  return indexarTodo(ahora);
+}
+// (App Store) «Aprende», al abrirla (las guías que ve cada uno: quien va por su cuenta, sin las de la asesoría)
+export async function indexarAprende(items, ahora = Date.now()) {
+  if (!pluginNativo('FbeApp')) return 0;
+  poner(K_APRENDE, JSON.stringify((items || []).slice(0, 300)));
+  return indexarTodo(ahora);
+}
+// (IA del iPhone, segunda tanda, 14/12/2026) Las recetas, también para la inteligencia visual y Siri (Recetas.swift): su
+// dirección, el nombre, las palabras para encontrarlas (sin tildes) y sus cifras por ración. Nada personal.
+const llanoR = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const cifra = (x) => (x == null || x === '' || !Number.isFinite(Number(x)) ? null : Math.round(Number(x) * 10) / 10);
+export function recetasParaElIphone(recetas = []) {
+  const out = [], vistos = new Set();
+  for (const r of recetas || []) {
+    const s = slugReceta(r?.nombre);
+    if (!s || vistos.has(s)) continue;
+    vistos.add(s);
+    const ing = (Array.isArray(r.ingredientes) ? r.ingredientes : []).map((i) => String(i?.nombre || '').trim()).filter(Boolean).slice(0, 30).map((x) => x.slice(0, 60));
+    const p = llanoR([r.nombre, r.libro?.capitulo, r.libro?.bloque, ...(Array.isArray(r.etiquetas) ? r.etiquetas : []), ...ing].filter(Boolean).join(' ')).slice(0, 1200);
+    out.push({ s, n: String(r.nombre).slice(0, 100), p, k: cifra(r.kcal), g: cifra(r.proteina_g), i: ing });
+    if (out.length >= 600) break;
+  }
+  return out;
+}
+const K_VISUAL = 'fbe-recetas-visual', K_RECETAS_EN = 'fbe-recetas-en';
+const huellaTexto = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return `${t.length}:${h}`; };
+// enComidas: el recetario está dentro de Comidas (quien lleva la nutrición), no en su pestaña: ahí abren sus enlaces
+export async function indexarRecetas(recetas, { enComidas = false, ahora = Date.now() } = {}) {
+  const P = pluginNativo('FbeApp');
+  if (!P) return 0;
+  poner(K_RECETAS, JSON.stringify(itemsRecetas(recetas)));
+  poner(K_RECETAS_EN, enComidas ? 'comidas' : 'recetas');
+  if (P.recetasVisual) {
+    const lista = recetasParaElIphone(recetas);
+    const h = huellaTexto(JSON.stringify(lista));
+    if (leer(K_VISUAL) !== h) { try { await P.recetasVisual({ recetas: lista }); poner(K_VISUAL, h); } catch { /* sin ellas */ } }
+  }
+  return indexarTodo(ahora);
+}
+// ¿Dónde abre una receta del buscador, la inteligencia visual o Siri? (lo guarda indexarRecetas)
+export const recetasEn = () => (leer(K_RECETAS_EN) === 'comidas' ? 'comidas' : 'recetas');
 export async function borrarBuscador() {
-  quitar(K_INDICE);
+  quitar(K_INDICE); quitar(K_BASE); quitar(K_RECETAS); quitar(K_APRENDE); quitar(K_VISUAL); quitar(K_RECETAS_EN);
   try { await pluginNativo('FbeApp')?.borrarIndice(); } catch { /* */ }
+  accesosPuestos = '';
+  try { await pluginNativo('FbeApp')?.accesosRapidos?.({ items: [] }); } catch { /* */ }
+}
+
+// (tanda de diciembre) Los accesos rápidos del icono (mantener pulsado FBE Equipo): los del atleta, según sus pestañas
+// (y «Apuntar mi peso» si lo apunta: consentimiento de salud y sin ocultarlo); los del coach, lo suyo. Iconos del iPhone.
+export function accesosDe(rol, { pestanas = [], conPeso = false } = {}) {
+  if (rol === 'coach') {
+    return [
+      { id: 'revisar', titulo: 'Revisar', icono: 'tray.full', url: 'fbeequipo://ir/revisar' },
+      { id: 'mensajes', titulo: 'Mensajes', icono: 'bubble.left.and.bubble.right', url: 'fbeequipo://ir/mensajes' },
+      { id: 'escribir', titulo: 'A quién escribir', icono: 'person.2', url: 'fbeequipo://ir/radar' },
+    ];
+  }
+  return [
+    { id: 'sesion', titulo: 'Empezar la sesión', icono: 'figure.strengthtraining.traditional', url: 'fbeequipo://ir/empezar' },
+    pestanas.includes('checkin') && { id: 'checkin', titulo: 'Check-in', icono: 'checklist', url: 'fbeequipo://ir/checkin' },
+    conPeso && { id: 'peso', titulo: 'Apuntar mi peso', icono: 'scalemass', url: 'fbeequipo://ir/peso' },
+    { id: 'buscar', titulo: 'Buscar en la app', icono: 'magnifyingglass', url: 'fbeequipo://ir/buscar' },
+  ].filter(Boolean);
+}
+let accesosPuestos = '';
+export function ponerAccesos(rol, opciones = {}) {
+  const P = pluginNativo('FbeApp');
+  if (!P?.accesosRapidos) return;
+  const items = accesosDe(rol, opciones);
+  const k = JSON.stringify(items);
+  if (k === accesosPuestos) return;
+  accesosPuestos = k;
+  Promise.resolve(P.accesosRapidos({ items })).catch(() => { accesosPuestos = ''; });
 }
 
 // Al entrar el atleta en la app de iPhone (lo pide AtletaApp; aquí, para no pesar en el arranque): sus pantallas y los

@@ -25,6 +25,12 @@ export function HojaComida({ m, objetivo, alCerrar, arriba = null }) {
       </dl>
       {m.proteina != null && <p class="peq">{m.proteina > 0 ? <>Proteína: te quedan <strong class="num">{num(m.proteina, 0)} g</strong> para llegar a la de tu plan.</> : <>Proteína: ya has llegado a la de tu plan.</>}</p>}
       <p class="peq terciario">«En tu objetivo» va desde un 10 % antes de llegar hasta pasarte un 5 %.</p>
+      {/* (IA del iPhone, tercera tanda) tres de las recetas del equipo para lo que te queda hoy */}
+      {m.quedan > 0 && (
+        <button type="button" class="btn dial-que-ceno" onClick={() => { alCerrar(); import('../que-ceno-pedido.js').then((x) => x.pedirQueCeno({ enComidas: true })).catch(() => {}); }}>
+          <Icono n="receta" /> {new Date().getHours() >= 17 || new Date().getHours() < 4 ? '¿Qué ceno?' : '¿Qué como?'}
+        </button>
+      )}
     </Hoja>
   );
 }

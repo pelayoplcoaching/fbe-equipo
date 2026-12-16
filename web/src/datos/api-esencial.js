@@ -394,6 +394,15 @@ export async function responderPregunta(b, id, { respuesta, pregunta_publica = n
 // «Tu trimestre»: de su bloque, cada ejercicio de su última semana con lo que tenía en la primera (los kilos pautados o, si
 // no había, los que movió) y lo que tiene ahora; y cuántas sesiones lleva hechas en total.
 // → null | { semanas, sesiones, filas: [{ nombre, por_tiempo, antes: { kg, max }, ahora: { kg, max } }] }
+// (1.0.5, punto 6) El último aviso de Pelayo en la comunidad, de los últimos siete días (los programados, cuando salen):
+// { id, texto, creado_en } | null. Sin la comunidad (o sin acceso a ella), null
+export async function ultimoAvisoComunidad(b, { ahora = Date.now() } = {}) {
+  const desde = new Date(ahora - 7 * 864e5).toISOString(), tope = new Date(ahora + 20000).toISOString();
+  const xs = await b.select('comunidad_posts', { eq: { tipo: 'aviso' }, gte: { creado_en: desde }, lte: { creado_en: tope }, order: [['creado_en', 'desc']], limit: 1, cols: 'id,texto,creado_en,oculta' });
+  const x = (xs || [])[0];
+  return x && !x.oculta && /\S/.test(String(x.texto || '')) ? { id: x.id, texto: String(x.texto), creado_en: x.creado_en } : null;
+}
+
 export async function trimestre(api, b, atletaId, { hoy = fechaMadrid() } = {}) {
   const prog = await api.programa(atletaId);
   if (!prog?.bloque) return null;
@@ -483,10 +492,11 @@ export async function notasVida(b, atletaId) {
   } catch (e) { if (falta100(e)) return null; throw e; }
 }
 // (50) Su objetivo con fecha: uno cada vez. → la nota | { falta100: true }
-export async function apuntarObjetivo(b, atletaId, { texto, fecha }) {
+// (1.0.5, punto 8) datos: su tipo y sus cifras (logica/esencial-vida.js, datosObjetivo)
+export async function apuntarObjetivo(b, atletaId, { texto, fecha, datos = {} }) {
   const ya = await notas(b, atletaId, 'objetivo');
   if (ya === null) return { falta100: true };
-  const nueva = await anotar(b, atletaId, 'objetivo', { texto, hasta: fecha });
+  const nueva = await anotar(b, atletaId, 'objetivo', { texto, hasta: fecha, datos });
   if (nueva?.id) for (const n of ya) await quitarNota(b, n.id);
   return nueva;
 }

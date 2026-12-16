@@ -993,7 +993,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
           {entrena && <Reserva id="prog-anillos" cargando={llegando}><AnillosSemana programa={programa} salud={salud} checkinSemana={checkinSemana} constancia={constancia} /></Reserva>}
           {entrena && <Reserva id="prog-cifras" cargando={llegando}><Cifras constancia={constancia} semanas={semanas} /></Reserva>}
           {entrena && <Reserva id="prog-semanas" cargando={llegando}><TusSemanas salud={salud} lista={semanas} /></Reserva>}
-          {entrena && <Reserva id="prog-tu-anio"><FilaTuAnio /></Reserva>}
+          {entrena && <Reserva id="prog-tu-anio"><FilaTuAnio salud={salud} /></Reserva>}
           <Reserva id="prog-meses"><TusMeses salud={salud} /></Reserva>
           {entrena && <Reserva id="prog-bloques"><TusBloques salud={salud} /></Reserva>}
         </Grupo>

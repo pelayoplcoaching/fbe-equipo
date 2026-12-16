@@ -47,7 +47,7 @@ import { copia as copiaDelMovil } from './copia.js';
 import { CLAVES_COPIA, sesionesAPreparar, sesionConCola, menuConCola, registrosHabitoConCola, pesosConCola } from '../logica/sin-red.js';
 import { textoVisible } from '../logica/texto.js';
 import { emojiValido } from '../logica/emojis.js';
-import { VERSION_LEGAL, VERSION_LEGAL_SIN_131, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
+import { VERSION_LEGAL, VERSION_LEGAL_SIN_135, VERSION_LEGAL_SIN_128, VERSION_LEGAL_SIN_120, VERSION_LEGAL_SIN_119, VERSION_LEGAL_SIN_117, VERSION_LEGAL_SIN_115, VERSION_LEGAL_SIN_114, VERSION_LEGAL_SIN_113, VERSION_LEGAL_SIN_109, VERSION_LEGAL_SIN_108, VERSION_LEGAL_SIN_107, VERSION_LEGAL_SIN_105, VERSION_LEGAL_SIN_094, VERSION_LEGAL_SIN_093, VERSION_LEGAL_SIN_091, VERSION_LEGAL_SIN_089, VERSION_LEGAL_SIN_080, VERSION_LEGAL_SIN_079, VERSION_LEGAL_SIN_078, VERSION_LEGAL_SIN_077, VERSION_LEGAL_SIN_076, VERSION_LEGAL_SIN_043, VERSION_LEGAL_SIN_044, VERSION_LEGAL_SIN_045, VERSION_LEGAL_SIN_050, VERSION_LEGAL_SIN_MUSICA, VERSION_LEGAL_SIN_051, VERSION_LEGAL_SIN_053, VERSION_LEGAL_SIN_054, VERSION_LEGAL_SIN_055, VERSION_LEGAL_SIN_056, VERSION_LEGAL_SIN_058, VERSION_LEGAL_SIN_059, VERSION_LEGAL_SIN_060, VERSION_LEGAL_SIN_061, VERSION_LEGAL_SIN_062, VERSION_LEGAL_SIN_063, VERSION_LEGAL_SIN_065, VERSION_LEGAL_SIN_066, VERSION_LEGAL_SIN_070, VERSION_LEGAL_SIN_072, VERSION_LEGAL_SIN_073 } from '../legal-version.js';
 import { limpiarMomento, pegatinaValida, hitosDe, momentoVigente, ordenarMomentos } from '../logica/celebracion.js';
 import { diasInvitacion } from '../logica/esencial.js';
 import { formatoVersion, versionMayor, clavePrivacidadLocal, compararVersiones, versionSinRevision } from '../logica/privacidad.js';
@@ -2132,8 +2132,8 @@ export function crearApi(backend, opciones = {}) {
       if ((await api.tension120().catch(() => null)) !== true) return VERSION_LEGAL_SIN_120;
       // (128) el tipo y los minutos del cardio de los protocolos: con la 120 pero sin la 128, la 2026-12.52
       if (!(await ap.hay128(b).catch(() => false))) return VERSION_LEGAL_SIN_128;
-      // (131, rama app-android) la app de Android (avisos por Google y Health Connect): con la 128 pero sin la 131, la 2026-12.55
-      return (await api.android131().catch(() => false)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_131;
+      // (135, rama app-android) la app de Android (avisos por Google y Health Connect): sin la 135, la 2026-12.65
+      return (await api.android135().catch(() => false)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_135;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
     async integraciones051() {
@@ -2232,14 +2232,26 @@ export function crearApi(backend, opciones = {}) {
     async registrarIphone(token, anterior = null) {
       return b.rpc('registrar_iphone_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'iPhone · app' });
     },
-    // (131, rama app-android) la app de Android: su token de Google (FCM)
-    // (131) ¿Está la 131? android_131() la puede llamar cualquiera con sesión: true; sin la 131, false
-    async android131() {
-      if (!api._v131) api._v131 = b.rpc('android_131', {}).then((r) => r === true).catch(() => false);
-      return api._v131;
+    // (135, rama app-android; era la 131 hasta que main usó ese número) la app de Android: su token de Google (FCM)
+    // (135) ¿Está la 135? android_135() la puede llamar cualquiera con sesión: true; sin la 135, false
+    async android135() {
+      if (!api._v135) api._v135 = b.rpc('android_135', {}).then((r) => r === true).catch(() => false);
+      return api._v135;
     },
     async registrarAndroid(token, anterior = null) {
       return b.rpc('registrar_android_push', { p_token: token, p_anterior: anterior, p_dispositivo: 'Android · app' });
+    },
+    // (nativas 7, migración 131) el token de la tarjeta en vivo de este iPhone (null: quitarla)
+    async registrarVivo(iphone, token = null) {
+      return b.rpc('registrar_vivo_push', { p_iphone: iphone, p_token: token });
+    },
+    // (nativas 12, migración 131) quien desactiva «Tu ciclo»: se borran sus días del ciclo
+    async cicloOlvidar() {
+      return b.rpc('ciclo_olvidar', {});
+    },
+    // (1.0.4, migración 132) quien desactiva «Perimenopausia y menopausia»: se borra
+    async menopausiaOlvidar() {
+      return b.rpc('menopausia_olvidar', {});
     },
     async borrarSuscripcion(endpoint) {
       await b.delete('suscripciones_push', { eq: { endpoint, usuario_id: uid() } });
@@ -2471,7 +2483,16 @@ export function crearApi(backend, opciones = {}) {
       if (limpio.cardio_hecho && Object.keys(limpio.cardio_hecho).some((k) => !CLAVES_HECHO_013.includes(k)) && (await api.carrera056().catch(() => null)) === false) {
         limpio.cardio_hecho = solo013(limpio.cardio_hecho, CLAVES_HECHO_013);
       }
-      return (await b.update('sesiones', limpio, { eq: { id: sesionId } }))[0];
+      try {
+        return (await b.update('sesiones', limpio, { eq: { id: sesionId } }))[0];
+      } catch (e) {
+        // (1.0.4) Sin la 132, la base no entiende las zonas de pulso: se guarda lo demás, sin ellas
+        if (limpio.cardio_hecho?.zonas && /cardio_hecho_valido|23514/.test(`${e?.message || ''} ${e?.code || ''}`)) {
+          const { zonas, ...resto } = limpio.cardio_hecho;
+          return (await b.update('sesiones', { ...limpio, cardio_hecho: resto }, { eq: { id: sesionId } }))[0];
+        }
+        throw e;
+      }
     },
 
     // ------------------------------------------------------------ hábitos diarios
@@ -2909,14 +2930,23 @@ export function crearApi(backend, opciones = {}) {
     // (v0.256, 109) escala10: quien va por su cuenta apunta sus molestias de 0 a 10, con las zonas del cuestionario de
     // lesiones; se guarda el valor y, con él, la intensidad de siempre (0, 1-2 leve, 3-5 moderada, 6-10 grave)
     async guardarCheckin(atletaId, lunes, datos, molestias = {}, pesoKg = null, { escala10 = false } = {}) {
-      const campos = ['horas_sueno', 'energia', 'recuperacion', 'motivacion', 'fc_reposo', 'hrv', 'adherencia_desayuno',
+      const campos = ['horas_sueno', 'energia', 'recuperacion', 'motivacion', 'animo', 'fc_reposo', 'hrv', 'adherencia_desayuno',
         'adherencia_comida', 'adherencia_merienda', 'adherencia_cena', 'calorias_media', 'pasos_media', 'saciedad',
         'satisfaccion_dieta', 'notas'];
       const fila = { atleta_id: atletaId, semana_inicio: lunes };
       for (const c of campos) fila[c] = datos[c] === '' || datos[c] === undefined ? null : datos[c];
+      // (131, nativas) sin ánimo, la fila no lo nombra; y si la base aún no tiene la columna, se guarda lo demás
+      if (fila.animo == null) delete fila.animo;
       // Las respuestas a las preguntas del coach ({ id de la pregunta: valor }); si no vienen, no se tocan
       if ('respuestas' in datos) fila.respuestas = datos.respuestas && Object.keys(datos.respuestas).length ? datos.respuestas : null;
-      const [guardado] = await b.upsert('checkins', [fila], 'atleta_id,semana_inicio');
+      let guardado;
+      try {
+        [guardado] = await b.upsert('checkins', [fila], 'atleta_id,semana_inicio');
+      } catch (e) {
+        if (!('animo' in fila) || !/\banimo\b/.test(`${e?.message || ''} ${e?.details || ''}`)) throw e;
+        const { animo: _sin, ...resto } = fila;
+        [guardado] = await b.upsert('checkins', [resto], 'atleta_id,semana_inicio');
+      }
       const conDolor = Object.entries(molestias).filter(([, v]) => Number(v) > 0);
       if (conDolor.length) {
         const i10 = (v) => (v <= 2 ? 1 : v <= 5 ? 2 : 3);
@@ -6453,7 +6483,7 @@ export function crearApi(backend, opciones = {}) {
     // los temas, «Guardados» y una búsqueda (buscar: por el texto y el nombre, en la base, con la misma paginación). Sin la
     // 043, como antes (con043: false).
     // (114) id: solo esa publicación (la de un enlace o un aviso), con todo lo suyo
-    async muro({ limite = 20, antes = null, filtro = 'todo', buscar = '', id = null } = {}) {
+    async muro({ limite = 20, antes = null, filtro = 'todo', buscar = '', id = null, autores = null } = {}) {
       const yo = uid();
       const con043 = (await api.comunidad043()) === true;
       // (v0.72, 044) con la publicación programada y la retenida; al coach, lo programado no le sale en el muro (sale en
@@ -6469,7 +6499,7 @@ export function crearApi(backend, opciones = {}) {
       const con114 = con113 && (await api.comunidad114()) === true;
       const cols = con114 ? `${COLS_POST_053}${COLS_POST_113}${COLS_POST_114}` : con113 ? `${COLS_POST_053}${COLS_POST_113}` : con053 ? COLS_POST_053 : con044 ? COLS_POST_044 : con043 ? COLS_POST_043 : COLS_POST;
       const tope = con044 ? new Date(Date.now() + 20000).toISOString() : null;
-      let f = id ? { eq: { id } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
+      let f = id ? { eq: { id } } : autores ? { in: { autor_id: autores } } : filtro === 'mio' ? { eq: { autor_id: yo } } : (con043 ? FILTRO_MURO_043 : FILTRO_MURO)[filtro] || {};
       if (!id && con043 && filtro === 'guardados') {
         const g = await b.select('comunidad_guardados', { eq: { perfil_id: yo }, cols: 'post_id' }).catch(() => []);
         f = { in: { id: g.map((x) => x.post_id) } };
@@ -7675,6 +7705,15 @@ export function crearApi(backend, opciones = {}) {
       const dias = diasInvitacion({ esencial: true, inicio, hoy: fechaMadrid() });
       const codigo = await api.crearInvitacion(atleta.id, dias);
       return { atleta: { ...atleta, modalidad: 'por_su_cuenta', esencial_inicio: inicio || null }, codigo, caduca: sumarDias(fechaMadrid(), dias) };
+    },
+    // (FBE Esencial en el App Store, 16/12/2026) Sus suscripciones de Apple (migración 133: las escribe el servidor; cada uno
+    // ve las suyas). Sin la tabla (una base sin la 133), ninguna
+    async misSuscripcionesApple() {
+      try {
+        const yo = uid();
+        if (!yo) return [];
+        return await b.select('apple_suscripciones', { eq: { usuario_id: yo }, cols: 'producto,estado,caduca_en,renueva,creada_en,actualizada_en' });
+      } catch (e) { if (/apple_suscripciones|schema cache|does not exist|no existe|PGRST20[0-9]|42P01/i.test(`${e?.message || ''} ${e?.code || ''}`)) return []; throw e; }
     },
     // Lo de FBE Esencial de su ficha, recién leído (el visto bueno lo confirma el coach con la app del atleta abierta)
     async estadoEsencial(atletaId) {

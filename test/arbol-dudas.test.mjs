@@ -2,7 +2,7 @@
 // sobre su esfuerzo esperan a su serie de referencia en vez de entrar en el árbol.
 import { readFileSync } from 'node:fs';
 import { dudasDeEsfuerzo } from '../web/src/datos/api-referencia.js';
-import { pasoArbol } from '../web/src/logica/arbol.js';
+import { pasoArbol, esperaVencida, claveEspera, seSalta } from '../web/src/logica/arbol.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -46,6 +46,26 @@ console.log('Los ejercicios con dudas');
 console.log('Lo que hace el árbol');
 check(pasoArbol({ estado: null, hoy: '2026-12-07', atascado: true, dudas: true }).accion === 'referencia' && pasoArbol({ estado: null, hoy: '2026-12-07', atascado: true, dudas: false, ctx: { series: 3 } }).peldano >= 1,
   'con dudas no empieza la escalera (le toca una serie de referencia); sin ellas, el primer peldaño');
+// (16/12/2026, Pelayo, 13:05) espera su serie de referencia como mucho dos semanas; la frase, solo la primera
+{
+  const s1 = pasoArbol({ estado: null, hoy: '2026-12-07', atascado: true, dudas: true, ctx: { series: 3 } });
+  check(s1.accion === 'referencia' && s1.nuevo === true && s1.espera === '2026-12-07', 'la primera semana: la serie de referencia, como paso nuevo, y empieza la espera');
+  const s1b = pasoArbol({ estado: null, hoy: '2026-12-07', atascado: true, dudas: true, espera: '2026-12-07', ctx: { series: 3 } });
+  check(s1b.accion === 'referencia' && s1b.nuevo === true && s1b.espera === '2026-12-07', 'calculada otra vez esa misma semana, sale igual');
+  const s2 = pasoArbol({ estado: null, hoy: '2026-12-14', atascado: true, dudas: true, espera: '2026-12-07', ctx: { series: 3 } });
+  check(s2.accion === 'referencia' && s2.nuevo === false && s2.espera === '2026-12-07', 'la segunda semana sigue esperando, sin repetir la frase (no es paso nuevo)');
+  const s3 = pasoArbol({ estado: null, hoy: '2026-12-21', atascado: true, dudas: true, espera: '2026-12-07', ctx: { series: 3 } });
+  check(s3.accion === 'lento' && s3.nuevo === true && s3.peldano === 1 && s3.espera === null, 'a las dos semanas sin hacerla, la escalera sigue como si no hubiera dudas (y la espera se quita)');
+  const s4 = pasoArbol({ estado: null, hoy: '2026-12-14', atascado: false, dudas: true, espera: '2026-12-07' });
+  check(s4.accion === null && s4.espera === null, 'si deja de estar atascado, la espera se quita');
+  const s5 = pasoArbol({ estado: null, hoy: '2026-12-14', atascado: true, dudas: false, espera: '2026-12-07', ctx: { series: 3 } });
+  check(s5.peldano === 1 && s5.espera === null, 'si hace la serie de referencia (ya sin dudas), la escalera, y la espera se quita');
+  check(esperaVencida('2026-12-07', '2026-12-21') && !esperaVencida('2026-12-07', '2026-12-14') && !esperaVencida(null, '2026-12-21'), 'dos semanas exactas, de lunes a lunes');
+  check(claveEspera('x1') === 'espera_ref:x1' && /^[a-z_]{2,24}:[A-Za-z0-9_-]{1,64}$/.test(claveEspera('6f1c2d3e-aaaa-bbbb-cccc-1234567890ab')), 'se guarda aparte del atasco, con una clave que cabe en la tabla del árbol');
+}
+// (16/12/2026) con demasiadas series al límite esa semana, la escalera se salta «una serie más» (y la técnica que aprieta más)
+check(seSalta(2, { series: 3, limite: true }) === 'limite' && seSalta(2, { tecnica: 'parciales', limite: true }) === 'limite' && seSalta(2, { series: 3 }) === null && seSalta(1, { limite: true }) === null && seSalta(3, { limite: true }) === null,
+  'con el límite de la semana, el peldaño de la serie de más se salta; bajar despacio y la bajada, no');
 {
   const api = readFileSync(new URL('../web/src/datos/api-esencial.js', import.meta.url), 'utf8');
   check(api.includes("dudas: on('referencia') && d ? await import('./api-referencia.js').then((m) => m.dudasDeEsfuerzo(b, atletaId, d, base)).catch(() => []) : [],"), 'solo con «La serie de referencia» encendida en el panel (apagada, el árbol va como siempre)');

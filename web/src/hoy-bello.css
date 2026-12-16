@@ -1,0 +1,122 @@
+/* HOY BELLO (1094-1152, 13/12/2026): la pantalla de Hoy, apartado por apartado. Todo colgado de html.hbella (la marca que
+   pone ui/atleta/HoyBella.jsx, un trozo aparte que se carga con Hoy): estas reglas viajan con ese trozo y app.css no crece.
+   Especificidad propia (diez). Solo ASCII. Nada se mueve sin parar; lo que se mueve, dentro de no-preference. */
+
+/* -- 1 - La tarjeta grande, cuando toca entrenar -- */
+/* 1094 la raya de esta semana, en la tira del bloque, se llena con lo que llevas (--hb-p, de HoyBella.jsx) */
+.hbella .hero-dia .fbA13-tira b[data-e="a"]:not(#h#h#h#h#h#h#h#h#h#h) { background: linear-gradient(var(--sobre-hero), var(--sobre-hero)) 0 0 / calc(var(--hb-p, 1) * 100%) 100% no-repeat, color-mix(in srgb, var(--sobre-hero) 36%, transparent); }
+.hbella .hero-dia .fbA13-tira b[data-d][data-e="a"]:not(#h#h#h#h#h#h#h#h#h#h) { background: linear-gradient(var(--verde-300), var(--verde-300)) 0 0 / calc(var(--hb-p, 1) * 100%) 100% no-repeat, color-mix(in srgb, var(--verde-300) 40%, transparent); }
+/* 1095 la pastilla del cardio, con su icono como las demas */
+.hbella .hero-dia .hero-meta > span > b:first-child:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.hbella .hero-dia .hero-meta > span > b:first-child:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; flex: 0 0 auto; width: var(--ico-16); height: var(--ico-16); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l2-5 4 10 2-5h6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l2-5 4 10 2-5h6'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* 1096 "La tenias prevista el miercoles 9", con su calendario delante */
+.hbella .hero-dia.hero-entreno .titular > h2 + p.peq.secundario:not(.num):not(#h#h#h#h#h#h#h#h#h#h) { display: flex; align-items: flex-start; gap: var(--esp-6); }
+.hbella .hero-dia.hero-entreno .titular > h2 + p.peq.secundario:not(.num):not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; flex: 0 0 auto; width: var(--ico-16); height: var(--ico-16); margin-block-start: calc((1lh - var(--ico-16)) / 2); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* 1098 el punto de hoy, con su punto dentro (como en los widgets) */
+.hbella .hero-dia .fbA9-puntos i[data-hb-hoy]:not(#h#h#h#h#h#h#h#h#h#h) { opacity: 1; background: radial-gradient(circle, currentColor 0 30%, transparent 36%); }
+/* 1099 la nota del coach dentro de la tarjeta, con su filo a la izquierda */
+.hbella .hero-dia .nota-coach.con-lobo:not(#h#h#h#h#h#h#h#h#h#h) { border-inline-start: var(--filo-fuerte) solid color-mix(in srgb, var(--sobre-hero) 55%, transparent); }
+/* 1100 "Leer mas" de esa nota, como los demas enlaces: sin subrayar y con su flecha */
+.hbella .hero-dia .amb-leer:not(#h#h#h#h#h#h#h#h#h#h) { text-decoration: none; display: inline-flex; align-items: center; gap: var(--esp-2); }
+.hbella .hero-dia .amb-leer:not(#h#h#h#h#h#h#h#h#h#h)::after { content: ""; width: var(--ico-16); height: var(--ico-16); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* 1102 el titulo grande, al mismo borde a la vista que "Hoy toca" */
+.hbella .hero-dia .titular > h2:not(#h#h#h#h#h#h#h#h#h#h) { margin-inline-start: -0.035em; }
+/* 1105 "unos 40 min - hasta las 13:20" (la hora, de HoyBella.jsx) */
+.hbella .hero-dia .hero-meta > span > span[data-hb-hasta]:not(#h#h#h#h#h#h#h#h#h#h)::after { content: " \00B7  " attr(data-hb-hasta); font-weight: 500; opacity: .78; white-space: nowrap; }
+
+/* -- 2 - La tarjeta grande en sus otros dias -- */
+/* 1106 solo nutricion: cada cifra con su nombre y sin un punto colgando (el punto, delante; al empezar linea, fuera) */
+.hbella .hero-dia .hb-macros:not(#h#h#h#h#h#h#h#h#h#h) { display: flex; flex-wrap: wrap; column-gap: 0; row-gap: var(--esp-2); margin-inline-start: -1.1em; clip-path: inset(-1em -1em -1em 1.1em); }
+.hbella .hero-dia .hb-macros > span:not(#h#h#h#h#h#h#h#h#h#h) { white-space: nowrap; }
+.hbella .hero-dia .hb-macros > span:not(#h#h#h#h#h#h#h#h#h#h)::before { content: "\00B7"; display: inline-block; width: 1.1em; text-align: center; }
+/* 1108 solo nutricion: "Tu semana", del mismo ancho que "Ya la he comido" */
+.hbella .hero-dia.hero-nutri .hero-acciones > [class~="btn-sobre-hero"]:not(#h#h#h#h#h#h#h#h#h#h) { width: 100%; justify-content: center; }
+/* 1109 semana completa: sus botones, del mismo ancho, uno bajo otro */
+.hbella .hero-dia.hero-semana .hero-acciones > [class~="btn"]:not(#h#h#h#h#h#h#h#h#h#h) { width: 100%; justify-content: center; }
+/* 1110 la semana completa, con sus puntos en oro */
+.hbella .hero-dia .fbA9-puntos:not(:has(i:not([data-h]))):not(#h#h#h#h#h#h#h#h#h#h) { color: var(--oro-300); }
+
+/* -- 3 - La barra "Tu sesion" -- */
+/* 1115 su "Empezar", con el mismo play en circulo que el boton de la tarjeta grande */
+.hbella .hoy-a-mano-ir > svg:not(#h#h#h#h#h#h#h#h#h#h) { box-sizing: content-box; padding: var(--esp-4); border-radius: 50%; background: var(--sobre-morado, var(--blanco)); color: var(--morado); margin-inline-start: calc(-1 * var(--esp-8)); }
+
+/* -- 4 - Los diales -- */
+/* 1116 con cuatro diales (FBE Esencial con nutricion), dos y dos en los moviles estrechos */
+@media (max-width: 399.98px) {
+  .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child):not(#h#h#h#h#h#h#h#h#h#h) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--esp-10); }
+  .hbella .diales:not(.diales-dos-filas):has(> .dial:nth-child(4):last-child) > .dial:nth-child(3):not(#h#h#h#h#h#h#h#h#h#h)::before { display: none; }
+}
+/* 1119 "Contestar" de "Como llegas", en una pastilla pequena */
+.hbella .diales .dial[data-estado="sin_respuesta"] .dial-estado:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-block; margin-top: var(--esp-2); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--accion-suave); }
+/* 1120 las rayas que separan los diales, que se apagan arriba y abajo */
+.hbella .diales .dial + .dial:not(#h#h#h#h#h#h#h#h#h#h)::before { background: linear-gradient(transparent, var(--linea) 30%, var(--linea) 70%, transparent); top: 10%; bottom: 10%; }
+
+/* -- 5 - Tu dia -- */
+/* 1126 a 360 px, los nombres largos en una linea: la letra se estrecha un punto antes de partirse */
+@media (max-width: 379.98px) {
+  .hbella .tu-dia .fila-dia .pila-xs > span:first-child:not(#h#h#h#h#h#h#h#h#h#h) { font-stretch: 88%; letter-spacing: -0.005em; }
+}
+
+/* 1121 (aprobada por Pelayo, cambia la lista) lo hecho se agrupa: con dos o mas filas hechas, la primera dice "2 hechas" y las demas se recogen
+   hasta que se toca (data-hb-recoge, data-hb-hecho, data-hb-primera y data-hb-hechas, de HoyBella.jsx) */
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-hecho]:not([data-hb-primera]):not(#h#h#h#h#h#h#h#h#h#h) { display: none; }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h) { display: none; }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia:not(#h#h#h#h#h#h#h#h#h#h)::after { content: attr(data-hb-hechas); grid-row: 1; grid-column: 2; align-self: center; font-weight: 600; color: var(--tinta-2); }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] .fila-dia > svg:last-child:not(#h#h#h#h#h#h#h#h#h#h) { transform: rotate(90deg); }
+.hbella .tu-dia ul[data-hb-recoge] > li[data-hb-primera] > .fila-dia:not(#h#h#h#h#h#h#h#h#h#h) { --hh: 50%; }
+
+/* -- 6 - De tu coach -- */
+/* 1128 la etiqueta de cada tramo, solida y con su sombra solo mientras va pegada arriba (data-hb-pegada, HoyBella.jsx) */
+.hbella .tramo-t[data-hb-pegada]:not(#h#h#h#h#h#h#h#h#h#h) { background: var(--tiza); box-shadow: var(--sombra); }
+/* 1129 "Tu coach te ha respondido": la burbuja con su piquito hacia el avatar, como en Mensajes */
+.hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
+.hbella .respuestas .respuesta-coach .detalle:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-8)); top: var(--esp-10); width: var(--esp-10); height: var(--esp-12); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+/* 1130 el aviso de tu coach: su burbuja con su piquito, y "Hasta el 29 dic" con su reloj pequeno */
+.hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
+.hbella .aviso-coach > .pila-xs:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; position: absolute; left: calc(-1 * var(--esp-8)); top: var(--esp-14); width: var(--esp-10); height: var(--esp-12); background: inherit; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.hbella .aviso-coach .pila-xs > .mini.terciario:not(#h#h#h#h#h#h#h#h#h#h) { display: inline-flex; align-items: center; gap: var(--esp-4); }
+.hbella .aviso-coach .pila-xs > .mini.terciario:not(#h#h#h#h#h#h#h#h#h#h)::before { content: ""; width: var(--esp-12); height: var(--esp-12); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .8; }
+
+/* 1131 directo de dudas: el borde de arriba en rojo fino (sin parpadeo) y la hora con las cifras de marcador */
+.hbella .directo-hoy:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fuerte) solid var(--rojo-500); }
+.hbella .directo-hoy .directo-k:not(#h#h#h#h#h#h#h#h#h#h) { font-variant-numeric: tabular-nums; }
+
+/* -- 7 - Retos y avisos -- */
+/* 1133 el reto del mes: una rayita por sesion del objetivo (--hb-n, HoyBella.jsx) */
+.hbella .reto-mes .reto-barra[style*="--hb-n"]:not(#h#h#h#h#h#h#h#h#h#h) { position: relative; }
+.hbella .reto-mes .reto-barra[style*="--hb-n"]:not(#h#h#h#h#h#h#h#h#h#h)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--hb-n) - 2px), var(--hoja) calc(100% / var(--hb-n) - 2px) calc(100% / var(--hb-n))); }
+/* 1134 "4 de 16", a la altura de la barra, a su derecha */
+.hbella .reto-mes:has(> .reto-barra):not(#h#h#h#h#h#h#h#h#h#h) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--esp-10); align-items: center; }
+.hbella .reto-mes:has(> .reto-barra) > :not(.reto-barra):not(.reto-barra + .num):not(#h#h#h#h#h#h#h#h#h#h) { grid-column: 1 / -1; }
+
+/* 1135 "Llevas 10 dias sin entrenar": "Hacer "Dia 1"" relleno, como boton principal */
+.hbella [class~="cer-vuelta"] .btn-primario:not(#h#h#h#h#h#h#h#h#h#h) { background: var(--morado); border-color: var(--morado); color: var(--sobre-morado); }
+.hbella [class~="cer-vuelta"] .btn-primario svg:not(#h#h#h#h#h#h#h#h#h#h) { color: currentColor; }
+
+/* -- 10 - El detalle de hoy -- */
+/* 1147 las filas plegadas, en una sola tarjeta con separadores, como "Tu dia" */
+.hbella .tramo-pila:has(> .plegable-hoy):not(#h#h#h#h#h#h#h#h#h#h) { gap: 0; }
+.hbella .tramo-pila > .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-radius: 0; }
+.hbella .tramo-pila > .plegable-hoy:first-child > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-start-start-radius: var(--r); border-start-end-radius: var(--r); }
+.hbella .tramo-pila > .plegable-hoy:last-child:not([open]) > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-end-start-radius: var(--r); border-end-end-radius: var(--r); }
+.hbella .tramo-pila > .plegable-hoy + .plegable-hoy > summary:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fino) solid var(--linea); }
+
+/* -- 11 - El pie de Hoy -- */
+/* 1149 "Check-in semanal pendiente", con su flecha: se toca, y ahora lo parece */
+.hbella .contenido > button.nota-coach:not(#h#h#h#h#h#h#h#h#h#h) { grid-template-columns: 22px 1fr auto; align-items: center; }
+.hbella .contenido > button.nota-coach:not(#h#h#h#h#h#h#h#h#h#h)::after { content: ""; width: var(--ico-16); height: var(--ico-16); background: currentColor; opacity: .55; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* 1150 "Ordenar Hoy" y "Esta semana va a ser dificil", en una sola tarjeta con su separador */
+.hbella .ordenar-hoy-pie:not(#h#h#h#h#h#h#h#h#h#h) { gap: 0; }
+.hbella .ordenar-hoy-pie > *:first-child:not(:last-child):not(#h#h#h#h#h#h#h#h#h#h), .hbella .ordenar-hoy-pie > *:first-child:not(:last-child) > [class~="btn-texto"]:not(#h#h#h#h#h#h#h#h#h#h) { border-end-start-radius: 0; border-end-end-radius: 0; }
+.hbella .ordenar-hoy-pie > * + *:not(#h#h#h#h#h#h#h#h#h#h), .hbella .ordenar-hoy-pie > * + * > [class~="btn-texto"]:not(#h#h#h#h#h#h#h#h#h#h) { border-start-start-radius: 0; border-start-end-radius: 0; }
+.hbella .ordenar-hoy-pie > * + *:not(#h#h#h#h#h#h#h#h#h#h) { border-top: var(--filo-fino) solid var(--linea); }
+/* 1151 "Eso es todo por hoy", con aire sobre la barra de abajo (ya no queda casi tocando "Tu sesion") */
+.hbella .fin-pagina:not(#h#h#h#h#h#h#h#h#h#h) { margin-block: var(--esp-24) var(--esp-18); }
+
+/* -- Movimiento: una vez y solo si se puede -- */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1104 al volver de entrenar, la raya de la semana avanza delante de ti */
+  .hbella .hero-dia.recien-hecha .fbA13-tira b[data-e="a"]:not(#h#h#h#h#h#h#h#h#h#h) { animation: ap-rotulador .9s var(--curva-casa) .35s backwards; }
+}
+/* (la animacion es la de la casa, ap-rotulador: unos @keyframes propios se quedarian en app.css) */

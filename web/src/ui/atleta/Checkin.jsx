@@ -23,6 +23,7 @@ import { semanaSalud } from '../../logica/integraciones.js';
 import { serieDias, datoSalud } from '../../logica/salud-vista.js';
 import { IcoSalud, MiniSalud, scSalud } from '../salud-graficas.jsx';
 import { leerBorradorCheckin, guardarBorradorCheckin, borrarBorradorCheckin, respuestasSemanaPasada, lineasSemanaCheckin } from '../../logica/cierre.js';
+import { pluginNativo, esApp as dentroDeLaApp } from '../nativo.js';
 
 // v0.49: las respuestas de una sola opción, en filas grandes (número y frase), fáciles de tocar con el pulgar
 // (v0.244) la ilustración de lo de quien va por su cuenta, con su lista, en su trozo
@@ -31,6 +32,8 @@ const Arte = perezoso(() => import('./EsencialArte.jsx'), 'Arte', { mientras: nu
 const CheckinResponde = perezoso(() => import('./EsencialAyuda.jsx'), 'CheckinResponde', { mientras: null });
 // (v0.256) las zonas y la escala de 0 a 10, en el trozo del motor de molestias
 const MolestiasDolor = perezoso(() => import('./EsencialDolor.jsx'), 'MolestiasDolor', { mientras: null });
+// (IA del iPhone, tercera tanda) contestar hablando: solo en la app de iPhone, en su propio trozo
+const CheckinHablado = perezoso(() => import('./CheckinHablado.jsx'), 'CheckinHablado', { mientras: null });
 function OpcionesGrandes({ etiqueta, opciones, valor, alCambiar }) {
   return (
     <div class="opciones-grandes" role="group" aria-label={etiqueta}>
@@ -309,6 +312,8 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
         enviar = { ...f, respuestas: { ...otras, ...(limpiarRespuestas(preguntas, resp) || {}) } };
       }
       await api.guardarCheckin(atleta.id, lunes, enviar, ver('molestias') ? (escala10 ? dolor10 : molestias) : {}, null, { escala10 });
+      // (nativas) el ánimo, a Salud del iPhone si lo ha activado en «Tu iPhone y tu reloj» (sin esperar: si falla, no pasa nada)
+      if (f.animo && ver('descanso') && dentroDeLaApp()) import('../salud-nativa.js').then((m) => m.animoASalud(atleta.id, lunes, f.animo)).catch(() => {});
       borrarBorradorCheckin(atleta.id, lunes); setBorrador(null);
       if (peso && ver('peso')) await api.guardarPeso(atleta.id, fechaDato, peso);
       if (ver('medidas') && Object.values(medidas).some((v) => v != null)) await api.guardarMedidas(atleta.id, fechaDato, medidas);
@@ -352,6 +357,9 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
       cuerpo: (avanzar) => <OpcionesGrandes etiqueta="Recuperación" valor={f.recuperacion ?? null} opciones={escala(ESCALAS.recuperacion)} alCambiar={(v, ev, t) => { set('recuperacion')(v); avanzar(v, ev, t); }} /> },
     ver('descanso') && { id: 'motivacion', titulo: '¿Qué tal de motivación?', auto: true, resumen: frase(ESCALAS.motivacion, f.motivacion),
       cuerpo: (avanzar) => <OpcionesGrandes etiqueta="Motivación" valor={f.motivacion ?? null} opciones={escala(ESCALAS.motivacion)} alCambiar={(v, ev, t) => { set('motivacion')(v); avanzar(v, ev, t); }} /> },
+    // (nativas, 14/12/2026) el ánimo de la semana; con la app de iPhone, si lo activa, va a Salud como estado de ánimo
+    ver('descanso') && { id: 'animo', titulo: '¿Qué tal de ánimo?', auto: true, resumen: frase(ESCALAS.animo, f.animo),
+      cuerpo: (avanzar) => <OpcionesGrandes etiqueta="Ánimo" valor={f.animo ?? null} opciones={escala(ESCALAS.animo)} alCambiar={(v, ev, t) => { set('animo')(v); avanzar(v, ev, t); }} /> },
     ver('molestias') && {
       id: 'molestias', titulo: '¿Te ha molestado algo?',
       resumen: (escala10 ? ZONAS_DOLOR.filter(([z]) => dolor10[z] > 0).map(([z, nombre]) => `${nombre} (${dolor10[z]} de 10)`)
@@ -514,6 +522,18 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
         <p class="peq secundario ck-borrador"><button type="button" class="btn btn-peq" onClick={() => { const a = respuestasSemanaPasada(datos.datos.anterior); setF((x) => ({ ...a, ...Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v != null && v !== '')) })); setCopiado(true); aviso('Copiadas las respuestas de la semana pasada; cambia lo que sea distinto'); ir(total); }}><Icono n="duplicar" /> Igual que la semana pasada</button></p>
       )}
 
+      {/* (IA del iPhone, tercera tanda) contarlo hablando: rellena lo dicho y lleva al repaso */}
+      {!yaEnviado && paso === 0 && pluginNativo('FbeApp')?.iaResponder && (
+        <CheckinHablado campos={[...(ver('descanso') ? ['energia', 'recuperacion', 'motivacion'] : []), ...(ver('alimentacion') ? ['saciedad', 'satisfaccion_dieta'] : [])]}
+          conSueno={!!ver('descanso')} conPeso={!!ver('peso')} conMolestias={!!ver('molestias')}
+          alRellenar={(res, { dolor }) => {
+            setF((x) => ({ ...(x || {}), ...res.f, notas: res.f.notas ? (x?.notas?.trim() ? `${x.notas.trimEnd()}\n${res.f.notas}` : res.f.notas) : x?.notas }));
+            if (res.peso != null) setPeso(res.peso);
+            const n = res.rellenas.length;
+            aviso(`Rellenado con lo que has dicho (${n} ${n === 1 ? 'respuesta' : 'respuestas'}): repásalo y envíalo.${dolor ? ' Has hablado de una molestia: márcala en su pregunta.' : ''}`);
+            ir(total);
+          }} />
+      )}
       <div class="ck-progreso">
         <div class="separa">
           <span class="peq secundario num" aria-hidden="true">{enRevision ? 'Repaso' : `${paso + 1} de ${total}`}</span>

@@ -19,6 +19,11 @@ import { leerAjustes, guardarAjustes } from '../ajustes.js';
 import { prepararAudio, tono, vibrarCorto } from './sesion-audio.js';
 import { usePersonal } from './Personal.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
+import { perezoso } from '../perezoso.jsx';
+import { pluginNativo, esApp } from '../nativo.js';
+// (1.0.4) Apple Music, en la app de iPhone que lo trae (ui/atleta/AppleMusica.jsx, en su trozo)
+const AppleMusicaPerezosa = perezoso(() => import('./AppleMusica.jsx'), 'AppleMusica', { mientras: null });
+const MandoAppleMusica = perezoso(() => import('./AppleMusica.jsx'), 'MandoAppleMusica', { mientras: null });
 
 // ---------- La ficha pública de un enlace de Spotify (nombre y portada), recordada una semana en el dispositivo ----------
 const CLAVE_FICHAS = 'fbe-fichas-musica';
@@ -91,7 +96,7 @@ export function Reproductor({ url, titulo = 'Spotify' }) {
   const [oscuro] = useState(appOscura);
   // (música 3) también YouTube (youtube-nocookie) y Apple Music; la voz del coach solo pausa el de Spotify
   const deSpotify = urlIncrustar(url, { oscuro });
-  const src = deSpotify || urlIncrustarOtro(url);
+  const src = deSpotify || urlIncrustarOtro(url, { puente: esApp() });
   // (música 3) se apunta para que la voz del coach lo pause y lo reanude (musica-control.js)
   const marco = useRef(null);
   useEffect(() => (abierto && deSpotify ? apuntarReproductor(marco.current) : undefined), [abierto, src]);
@@ -575,15 +580,18 @@ export function BotonMusica({ sesion, semana = null, familia = null, cardio = nu
   const deFase = musicaDeFase({ coach: coach.datos || {}, personal: personal.datos, fase });
   const huboCalentar = !!musicaDeFase({ coach: coach.datos || {}, personal: personal.datos, fase: 'calentamiento' });
   const lista = deFase ? [deFase, ...opciones.filter((x) => x.url !== deFase.url)] : opciones;
-  if (!lista.length) return null;
+  const conApple = !!pluginNativo('FbeApp')?.musicaEstado;
+  if (!lista.length && !conApple) return null;
   return (
     <>
       {deFase && <MusicaDeFase x={deFase} alAbrir={() => abrir(deFase.url)} />}
       {!deFase && fase === 'trabajo' && huboCalentar && opciones[0] && <MusicaDeFase x={{ ...opciones[0], trabajo: true }} alAbrir={() => abrir(opciones[0].url)} />}
       <button type="button" class="btn btn-peq boton-musica" onClick={() => setAbierta(true)}><Icono n="altavoz" /> Tu música</button>
+      {conApple && <MandoAppleMusica sesionId={sesion?.id} />}
       {abierta && (
         <Hoja titulo="Tu música" alCerrar={() => setAbierta(false)}>
           <div class="pila-s">{lista.map((x) => <TarjetaMusica key={x.url} url={x.url} etiqueta={etiquetaOrigen(x)} alAbrir={() => abrir(x.url)} />)}</div>
+          {conApple && <AppleMusicaPerezosa />}
         </Hoja>
       )}
     </>

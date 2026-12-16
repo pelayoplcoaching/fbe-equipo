@@ -27,7 +27,9 @@ permissions:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # (13/12/2026, IA del iPhone) con Xcode 27 (SDK de iOS 27): la foto del plato lo necesita, y Apple lo pedirá para
+    # todas las apps desde abril de 2027. El simulador ya compila con los dos (ios.yml)
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -96,7 +98,7 @@ jobs:
           F="$RUNNER_TEMP/firma"; mkdir -p "$F"
           /usr/bin/openssl req -new -newkey rsa:2048 -nodes -keyout "$F/dist.key" -out "$F/dist.csr" -subj "/CN=FBE Equipo CI/C=ES" 2>/dev/null
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" CSR_PATH="$F/dist.csr" CERT_PATH="$F/dist.cer" SALIDA="$F/firma.json" \
-            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets,com.fuerzabasadaenevidencia.equipo.avisos,com.fuerzabasadaenevidencia.equipo.watchkitapp:HEALTHKIT" CAPACIDADES="ASSOCIATED_DOMAINS" \
+            BUNDLE_ID="com.fuerzabasadaenevidencia.equipo" EXTENSIONES="com.fuerzabasadaenevidencia.equipo.widgets,com.fuerzabasadaenevidencia.equipo.avisos,com.fuerzabasadaenevidencia.equipo.camara,com.fuerzabasadaenevidencia.equipo.watchkitapp:HEALTHKIT,com.fuerzabasadaenevidencia.equipo.watchkitapp.widgets,com.fuerzabasadaenevidencia.equipo.compartir:APP_GROUPS,com.fuerzabasadaenevidencia.equipo.avisoscontenido" CAPACIDADES="ASSOCIATED_DOMAINS,APP_GROUPS,APPLE_ID_AUTH" \
             NOMBRE_PERFIL="FBE Equipo CI ${{ github.run_number }}" node nativa/firma/asc.mjs preparar
           /usr/bin/openssl x509 -inform DER -in "$F/dist.cer" -out "$F/dist.pem"
           PW="$(uuidgen)"
@@ -172,9 +174,12 @@ jobs:
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           cp "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" "$HOME/.appstoreconnect/private_keys/"
           xcrun altool --upload-app -f "$RUNNER_TEMP/exportada/App.ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$RUNNER_TEMP/subir.log" 2>&1 || true
-          # (altool acaba «bien» aunque Apple rechace la subida: se mira lo que dice)
-          if grep -qE "UPLOAD FAILED|Failed to upload|ERROR:" "$RUNNER_TEMP/subir.log"; then
-            grep -E "UPLOAD FAILED|ERROR:|detail :|Failed to upload" "$RUNNER_TEMP/subir.log" | cut -c1-600 | sort -u | head -n 20
+          # (altool acaba «bien» aunque Apple rechace la subida: se mira lo que dice. Con Xcode 27 escribe además una línea
+          # «ERROR: … CDUploaderStateInfoResumeFilePath … The file doesn't exist» que no es un rechazo: esa no cuenta)
+          errores=$(grep -E "UPLOAD FAILED|Failed to upload|ERROR:" "$RUNNER_TEMP/subir.log" | grep -v "CDUploaderStateInfoResumeFilePath" || true)
+          if [ -n "$errores" ]; then
+            grep -E "UPLOAD FAILED|ERROR:|detail :|Failed to upload" "$RUNNER_TEMP/subir.log" | grep -v "CDUploaderStateInfoResumeFilePath" | cut -c1-600 | sort -u | head -n 20
+            tail -n 8 "$RUNNER_TEMP/subir.log" | cut -c1-600
             echo "::error::Apple ha rechazado la subida."
             exit 1
           fi

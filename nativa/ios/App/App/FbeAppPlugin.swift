@@ -32,7 +32,67 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pulsoUltima", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pulsoSoltar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "fondoEmpezar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "fondoTerminar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "fondoTerminar", returnType: CAPPluginReturnPromise),
+        // (IA del iPhone, 13/12/2026: IA.swift)
+        CAPPluginMethod(name: "iaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iaResponder", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iaImagen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozPermiso", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozEscuchar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozParar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vozTranscribir", returnType: CAPPluginReturnPromise),
+        // (IA del iPhone, segunda tanda, 14/12/2026: Recetas.swift)
+        CAPPluginMethod(name: "recetasVisual", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pantallaReceta", returnType: CAPPluginReturnPromise),
+        // (IA del iPhone, tercera tanda) recetas parecidas a una foto y el texto de una captura (una rutina)
+        CAPPluginMethod(name: "recetasDeFoto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "leerTextoFoto", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) los accesos rápidos del icono (mantener pulsado FBE Equipo)
+        CAPPluginMethod(name: "accesosRapidos", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) escuchar guías, apuntes y protocolos con la voz del iPhone (Lectura.swift)
+        CAPPluginMethod(name: "leerEnVoz", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lecturaMando", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lecturaEstado", returnType: CAPPluginReturnPromise),
+        // (tanda de diciembre) los vídeos que se suben solos, en segundo plano (Subidas.swift)
+        CAPPluginMethod(name: "subidaTrozo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subirFondo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subidaCancelar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subidaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subidaArchivo", returnType: CAPPluginReturnPromise),
+        // (nativas, 14/12/2026) la cámara lenta del iPhone y la de la pantalla bloqueada (Camara.swift)
+        CAPPluginMethod(name: "camaraCapacidad", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraGrabar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraRecortar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraBloqueada", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraBorrar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "camaraContexto", returnType: CAPPluginReturnPromise),
+        // (nativas: 9) «Bloquear con Face ID» (Bloqueo.swift)
+        CAPPluginMethod(name: "bloqueoEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bloqueoPoner", returnType: CAPPluginReturnPromise),
+        // (1.0.4) tu música de Apple Music en la sesión (Musica.swift)
+        CAPPluginMethod(name: "musicaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaPermiso", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaListas", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaPoner", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "musicaMando", returnType: CAPPluginReturnPromise),
+        // (1.0.4) lo compartido desde Fotos con la extensión FBECompartir (Compartir.swift)
+        CAPPluginMethod(name: "compartidosHay", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "compartidosTomar", returnType: CAPPluginReturnPromise),
+        // (FBE Esencial en el App Store) la compra de Apple (Compras.swift)
+        CAPPluginMethod(name: "comprasEntorno", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasProductos", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasComprar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasActivas", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasRestaurar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprasGestionar", returnType: CAPPluginReturnPromise),
+        // (La llegada a FBE Esencial, 16/12/2026) Entrar con Apple (Compras.swift, al final)
+        CAPPluginMethod(name: "entrarConApple", returnType: CAPPluginReturnPromise),
+        // (App Store, 15/12/2026) el juego de los descansos (Juego.swift) y los iconos de la app (Iconos.swift)
+        CAPPluginMethod(name: "juegoPantalla", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "audioDeFuera", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hapticoPatron", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iconosEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "iconoPoner", returnType: CAPPluginReturnPromise)
     ]
 
     static let dominio = "com.fuerzabasadaenevidencia.equipo.buscador"
@@ -68,7 +128,195 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func borrarIndice(_ call: CAPPluginCall) {
+        // (también las recetas para la inteligencia visual y Siri, y la que estuviera en pantalla)
+        AlmacenRecetas.borrar()
+        DispatchQueue.main.async { [weak self] in PantallaActual.receta(nil, nombre: nil, en: self?.bridge?.viewController) }
         CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.dominio]) { _ in call.resolve() }
+    }
+
+    // MARK: las recetas (Recetas.swift)
+
+    /// recetasVisual({ recetas: [{ s, n, p, k?, g?, i? }] }): las del recetario del equipo, para la inteligencia visual y Siri
+    @objc func recetasVisual(_ call: CAPPluginCall) {
+        let lista = (call.getArray("recetas") as? [[String: Any]] ?? []).prefix(800).compactMap { o -> RecetaGuardada? in
+            guard let s = o["s"] as? String, let n = o["n"] as? String, !s.isEmpty, s.count <= 80, !n.isEmpty else { return nil }
+            let num = { (x: Any?) -> Double? in (x as? NSNumber)?.doubleValue }
+            let ing = (o["i"] as? [Any])?.compactMap { $0 as? String }.prefix(30).map { String($0.prefix(60)) }
+            return RecetaGuardada(s: s, n: String(n.prefix(100)), p: String(((o["p"] as? String) ?? "").prefix(1200)), k: num(o["k"]), g: num(o["g"]), i: ing.map(Array.init))
+        }
+        AlmacenRecetas.guardar(Array(lista))
+        call.resolve(["guardadas": lista.count])
+    }
+
+    /// pantallaReceta({ s?, n? }): la receta que se ve (o ninguna), para que el sistema sepa qué hay en pantalla
+    @objc func pantallaReceta(_ call: CAPPluginCall) {
+        let s = call.getString("s"), n = call.getString("n")
+        DispatchQueue.main.async { [weak self] in
+            PantallaActual.receta(s, nombre: n, en: self?.bridge?.viewController)
+            call.resolve()
+        }
+    }
+
+    /// (IA del iPhone, tercera tanda) recetasDeFoto({ base64 }) → { recetas: [slug], etiquetas: [en inglés] }: lo que el
+    /// iPhone reconoce en la foto (Vision, sin Apple Intelligence) y las recetas guardadas que se le parecen. La foto no sale
+    /// del iPhone ni se guarda.
+    @objc func recetasDeFoto(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("base64"), b64.count <= 12_000_000, let d = Data(base64Encoded: b64), let img = UIImage(data: d)?.cgImage else {
+            call.resolve(["recetas": [String](), "etiquetas": [String]()]); return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let etiquetas = AlmacenRecetas.etiquetas(de: img)
+            call.resolve(["recetas": AlmacenRecetas.parecidas(etiquetas: etiquetas).map { $0.s }, "etiquetas": Array(etiquetas.prefix(6))])
+        }
+    }
+
+    /// (IA del iPhone, tercera tanda) leerTextoFoto({ base64 }) → { lineas: [texto] }: el texto de una foto o una captura (una
+    /// rutina en Notion, una hoja), de arriba abajo, leído en el iPhone (el mismo lector que las etiquetas)
+    @objc func leerTextoFoto(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("base64"), b64.count <= 12_000_000, let d = Data(base64Encoded: b64), let img = UIImage(data: d)?.cgImage else {
+            call.resolve(["lineas": [String]()]); return
+        }
+        ComidaNativa.lineas(de: img) { l in call.resolve(["lineas": l]) }
+    }
+
+    /// (tanda de diciembre) accesosRapidos({ items: [{ id, titulo, subtitulo?, icono, url }] }): lo que sale al mantener
+    /// pulsado el icono de la app. Solo direcciones de la propia app (fbeequipo://); como mucho cuatro; vacío, ninguno.
+    /// (tanda de diciembre) leerEnVoz({ titulo, de, partes: [{ titulo, texto }], desde? }): lo lee la voz del iPhone, parte a
+    /// parte, también con la pantalla bloqueada (con sus mandos en la pantalla de bloqueo). Avisa con el evento «lectura».
+    @objc func leerEnVoz(_ call: CAPPluginCall) {
+        let partes: [(String, String)] = (call.getArray("partes") as? [[String: Any]] ?? []).map { ((($0["titulo"] as? String) ?? ""), (($0["texto"] as? String) ?? "")) }
+        guard partes.contains(where: { !$0.1.isEmpty }) else { call.reject("Sin texto"); return }
+        let titulo = call.getString("titulo") ?? "", de = call.getString("de") ?? "", desde = call.getInt("desde") ?? 0
+        DispatchQueue.main.async {
+            LecturaFBE.shared.leer(titulo: titulo, de: de, partes: partes, desde: desde)
+            call.resolve(["total": min(partes.count, 80)])
+        }
+    }
+    /// lecturaMando({ accion: "pausa" | "seguir" | "siguiente" | "anterior" | "parar" })
+    @objc func lecturaMando(_ call: CAPPluginCall) {
+        let a = call.getString("accion") ?? ""
+        DispatchQueue.main.async {
+            let l = LecturaFBE.shared
+            switch a {
+            case "pausa": l.pausar()
+            case "seguir": l.seguir()
+            case "siguiente": l.siguiente()
+            case "anterior": l.anterior()
+            default: l.parar()
+            }
+            call.resolve(["leyendo": l.leyendo, "pausa": l.enPausa, "parte": l.actual])
+        }
+    }
+    @objc func lecturaEstado(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { let l = LecturaFBE.shared; call.resolve(["leyendo": l.leyendo, "pausa": l.enPausa, "parte": l.actual]) }
+    }
+
+    /// (tanda de diciembre) subidaTrozo({ id, b64, primero }): el archivo, a trozos (en base64) desde la web
+    @objc func subidaTrozo(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty, let b = call.getString("b64"), let datos = Data(base64Encoded: b) else { call.reject("Trozo no válido"); return }
+        do { try SubidasFondo.shared.anadirTrozo(id: id, datos: datos, primero: call.getBool("primero") ?? false); call.resolve() }
+        catch { call.reject(error.localizedDescription) }
+    }
+    /// subirFondo({ id, url, tipo, ext, apikey, comprimir }): la subida firmada de Supabase, en segundo plano. Avisa con «subida»
+    @objc func subirFondo(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), let u = call.getString("url"), let url = URL(string: u), url.scheme == "https" else { call.reject("Dirección no válida"); return }
+        SubidasFondo.shared.subir(id: id, url: url, tipo: call.getString("tipo") ?? "application/octet-stream", ext: call.getString("ext") ?? "mov",
+                                  apikey: call.getString("apikey") ?? "", comprimir: call.getBool("comprimir") ?? false) { ok, motivo in
+            if ok { call.resolve(["empezada": true]) } else { call.reject(motivo ?? "No se ha podido empezar la subida") }
+        }
+    }
+    @objc func subidaCancelar(_ call: CAPPluginCall) {
+        if let id = call.getString("id") { SubidasFondo.shared.cancelar(id: id) }
+        call.resolve()
+    }
+    @objc func subidaEstado(_ call: CAPPluginCall) {
+        call.resolve(SubidasFondo.shared.estado(id: call.getString("id") ?? "") ?? ["estado": "nada"])
+    }
+    /// subidaArchivo({ id, ruta }): un vídeo que ya está en el iPhone (de la cámara nativa) va a la subida sin pasar a trozos
+    @objc func subidaArchivo(_ call: CAPPluginCall) {
+        guard let id = call.getString("id"), !id.isEmpty, let u = CamaraNativa.valida(call.getString("ruta") ?? "") else { call.reject("Archivo no válido"); return }
+        do { try SubidasFondo.shared.usarArchivo(id: id, desde: u); call.resolve() } catch { call.reject(error.localizedDescription) }
+    }
+
+    // MARK: «Bloquear con Face ID» (Bloqueo.swift)
+
+    /// { activo, tras (segundos), tipo: "faceID" | "touchID" | "opticID" | "codigo" | "no" }
+    @objc func bloqueoEstado(_ call: CAPPluginCall) {
+        call.resolve(["activo": BloqueoApp.shared.activo, "tras": BloqueoApp.shared.tras, "tipo": BloqueoApp.tipo()])
+    }
+    /// bloqueoPoner({ activo, tras }): para activarlo (o cambiar el rato) se pide Face ID una vez -> { activo, tras }
+    @objc func bloqueoPoner(_ call: CAPPluginCall) {
+        let activo = call.getBool("activo") ?? false
+        let tras = call.getInt("tras")
+        guard activo else {
+            BloqueoApp.shared.poner(activo: false, tras: tras)
+            call.resolve(["activo": false, "tras": BloqueoApp.shared.tras]); return
+        }
+        BloqueoApp.comprobar(motivo: "Activar el bloqueo de FBE Equipo") { ok in
+            if ok { BloqueoApp.shared.poner(activo: true, tras: tras) }
+            call.resolve(["activo": BloqueoApp.shared.activo, "tras": BloqueoApp.shared.tras, "cancelado": !ok])
+        }
+    }
+
+    // MARK: la cámara (Camara.swift)
+
+    /// { fps: lo más que da la cámara de atrás, bloqueada: si hay cámara en la pantalla bloqueada (iOS 18) }
+    @objc func camaraCapacidad(_ call: CAPPluginCall) {
+        DispatchQueue.global(qos: .userInitiated).async { call.resolve(CamaraNativa.capacidad()) }
+    }
+    /// camaraGrabar({ fps, cuenta, parar, trasera, titulo }) -> { ruta, fps, segundos, ancho, alto, bytes } o { cancelado: true }
+    @objc func camaraGrabar(_ call: CAPPluginCall) {
+        var o = GrabadoraVideo.Opciones()
+        o.fps = max(30, min(240, call.getInt("fps") ?? 240))
+        o.cuenta = max(0, min(10, call.getInt("cuenta") ?? 0))
+        o.maximo = 45
+        o.parar = max(0, min(o.maximo, call.getInt("parar") ?? 0))
+        o.trasera = call.getBool("trasera") ?? true
+        o.titulo = call.getString("titulo").map { String($0.prefix(60)) }
+        Task { @MainActor in
+            guard let vc = self.bridge?.viewController else { call.resolve(["cancelado": true]); return }
+            CamaraNativa.grabar(desde: vc, opciones: o) { r in
+                if let r { call.resolve(CamaraNativa.describir(r)) } else { call.resolve(["cancelado": true]) }
+            }
+        }
+    }
+    /// camaraRecortar({ ruta, inicio, fin }) -> { ruta, bytes } (sin volver a comprimir)
+    @objc func camaraRecortar(_ call: CAPPluginCall) {
+        guard let u = CamaraNativa.valida(call.getString("ruta") ?? "") else { call.reject("Archivo no válido"); return }
+        CamaraNativa.recortar(u, inicio: call.getDouble("inicio") ?? 0, fin: call.getDouble("fin") ?? 0) { r in
+            if let r { call.resolve(["ruta": r.path, "bytes": CamaraNativa.tamano(r)]) } else { call.reject("No se ha podido recortar") }
+        }
+    }
+    /// Los vídeos de la pantalla bloqueada que esperan: { lista: [{ ruta, bytes, t, fps, segundos, marca, ejercicio, serie, ejercicioId, sesionEjercicioId }] }
+    @objc func camaraBloqueada(_ call: CAPPluginCall) {
+        Task { call.resolve(["lista": await CamaraNativa.recoger()]) }
+    }
+    @objc func camaraBorrar(_ call: CAPPluginCall) {
+        CamaraNativa.borrar(call.getString("ruta") ?? "")
+        call.resolve()
+    }
+    /// camaraContexto({ ejercicio, serie, marca, ejercicioId, sesionEjercicioId }) o camaraContexto({}) para quitarlo
+    @objc func camaraContexto(_ call: CAPPluginCall) {
+        var d: [String: Any] = [:]
+        for k in ["ejercicio", "serie", "marca", "ejercicioId", "sesionEjercicioId"] { if let v = call.getString(k), !v.isEmpty { d[k] = v } }
+        if let f = call.getInt("fps") { d["fps"] = f }
+        let quitar = d["ejercicio"] == nil
+        Task { await CamaraNativa.contexto(quitar ? nil : d); call.resolve() }
+    }
+
+    @objc func accesosRapidos(_ call: CAPPluginCall) {
+        let items: [UIApplicationShortcutItem] = (call.getArray("items") as? [[String: Any]] ?? []).prefix(4).compactMap { o in
+            guard let id = o["id"] as? String, let titulo = o["titulo"] as? String, !titulo.isEmpty,
+                  let url = o["url"] as? String, url.hasPrefix("fbeequipo://") else { return nil }
+            let icono = (o["icono"] as? String).map { UIApplicationShortcutIcon(systemImageName: $0) }
+            return UIApplicationShortcutItem(type: "fbe.\(id)", localizedTitle: String(titulo.prefix(40)),
+                                             localizedSubtitle: (o["subtitulo"] as? String).map { String($0.prefix(60)) },
+                                             icon: icono, userInfo: ["url": url as NSString])
+        }
+        DispatchQueue.main.async {
+            UIApplication.shared.shortcutItems = items
+            call.resolve(["puestos": items.count])
+        }
     }
 
     // MARK: la comida (Comida.swift)
@@ -97,6 +345,59 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         let texto = call.getString("texto") ?? ""
         Task {
             if let a = await ComidaNativa.entender(texto) { call.resolve(["alimentos": a]) } else { call.resolve(["alimentos": NSNull()]) }
+        }
+    }
+
+    // MARK: la IA del iPhone (IA.swift). Lo que se va oyendo llega como evento «vozParcial» ({ texto })
+
+    /// { modelo: "si"|"no"|"apagado"|"preparando", fotos: Bool, voz: "si"|"permiso"|"denegado"|"no" }
+    @objc func iaEstado(_ call: CAPPluginCall) {
+        let idioma = call.getString("idioma") ?? "es-ES"
+        call.resolve(["modelo": IANativa.modelo(), "fotos": IANativa.fotos, "voz": VozFBE.estado(idioma)])
+    }
+    /// { instrucciones, texto, tope? } → { texto } (null si no se puede)
+    @objc func iaResponder(_ call: CAPPluginCall) {
+        let ins = String((call.getString("instrucciones") ?? "").prefix(6000))
+        let texto = String((call.getString("texto") ?? "").prefix(16000))
+        let tope = min(max(call.getInt("tope") ?? 300, 16), 1000)
+        Task {
+            let r = await IANativa.responder(instrucciones: ins, texto: texto, tope: tope)
+            call.resolve(["texto": r ?? NSNull()])
+        }
+    }
+    /// { instrucciones, texto, base64 (JPEG o PNG), tope? } → { texto } (null si no se puede: sin iOS 27, sin modelo…)
+    @objc func iaImagen(_ call: CAPPluginCall) {
+        let ins = String((call.getString("instrucciones") ?? "").prefix(6000))
+        let texto = String((call.getString("texto") ?? "").prefix(4000))
+        let tope = min(max(call.getInt("tope") ?? 300, 16), 1000)
+        guard let b = call.getString("base64"), b.count < 12_000_000, let d = Data(base64Encoded: b), let img = UIImage(data: d) else {
+            call.resolve(["texto": NSNull()]); return
+        }
+        Task {
+            let r = await IANativa.responder(instrucciones: ins, texto: texto, imagen: img, tope: tope)
+            call.resolve(["texto": r ?? NSNull()])
+        }
+    }
+    @objc func vozPermiso(_ call: CAPPluginCall) {
+        VozFBE.pedirPermisos(idioma: call.getString("idioma") ?? "es-ES") { e in call.resolve(["voz": e]) }
+    }
+    /// { idioma?, maxSeg? } → { texto, motivo } (texto null si no se ha oído nada)
+    @objc func vozEscuchar(_ call: CAPPluginCall) {
+        VozFBE.shared.escuchar(idioma: call.getString("idioma") ?? "es-ES", maxSeg: call.getDouble("maxSeg") ?? 20, pausa: call.getDouble("pausa") ?? 1.6) { t, m in
+            call.resolve(["texto": t ?? NSNull(), "motivo": m ?? NSNull()])
+        }
+    }
+    @objc func vozParar(_ call: CAPPluginCall) {
+        VozFBE.shared.parar()
+        call.resolve()
+    }
+    /// { base64, ext, idioma? } → { texto, motivo }
+    @objc func vozTranscribir(_ call: CAPPluginCall) {
+        guard let b = call.getString("base64"), b.count < 16_000_000, let d = Data(base64Encoded: b) else {
+            call.resolve(["texto": NSNull(), "motivo": "formato"]); return
+        }
+        VozFBE.transcribir(datos: d, ext: call.getString("ext") ?? "m4a", idioma: call.getString("idioma") ?? "es-ES") { t, m in
+            call.resolve(["texto": t ?? NSNull(), "motivo": m ?? NSNull()])
         }
     }
 
@@ -183,11 +484,22 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override public func load() {
+        // (16/12/2026) las compras que empiezan en el App Store (Compras.swift), desde el arranque
+        escucharTienda()
         PulsoBLE.shared.alPulso = { [weak self] bpm, nombre in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": nombre]) }
         PulsoBLE.shared.alEstado = { [weak self] e in self?.notifyListeners("pulsoEstado", data: ["estado": e]) }
         // (Apple Watch) el pulso que mide el reloj durante el entreno llega igual que el de una banda (RelojPuente)
         RelojPuente.shared.alPulso = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Apple Watch"]) }
+        RelojPuente.shared.alPulsoSalud = { [weak self] bpm in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": "Salud"]) }
         RelojPuente.shared.activar()
+        VozFBE.shared.alParcial = { [weak self] t in self?.notifyListeners("vozParcial", data: ["texto": t]) }
+        // (tanda de diciembre) cómo va la lectura en voz alta (también cuando se manda desde la pantalla de bloqueo)
+        LecturaFBE.shared.alEstado = { [weak self] e, i, n in self?.notifyListeners("lectura", data: ["estado": e, "parte": i, "total": n]) }
+        // (tanda de diciembre) cómo van las subidas en segundo plano (la de un vídeo que acaba con la app dormida llega al volver)
+        SubidasFondo.shared.alCambiar = { [weak self] e in self?.notifyListeners("subida", data: e, retainUntilConsumed: (e["estado"] as? String) != "subiendo") }
+        SubidasFondo.shared.activar()
+        // (FBE Esencial) las renovaciones y las compras que estaban pendientes llegan aunque nadie esté comprando
+        escucharCompras()
         DispatchQueue.main.async {
             FbeAppPlugin.listo = true
             let p = FbeAppPlugin.pendientes

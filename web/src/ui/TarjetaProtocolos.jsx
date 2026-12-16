@@ -155,7 +155,7 @@ export function TarjetaProtocolos({ irA }) {
     return <div class="pila-s prot-hoy-con-calma">{plegada}<div class="prot-sp-hoy-fila">{calma}</div>{hojaSp}</div>;
   }
   return (
-    <section class="panel panel-pad pila-s tarjeta-protocolos" aria-label="Tus protocolos" data-todos={quedan ? undefined : ''} data-cielo={cielo}>
+    <section class="panel panel-pad pila-s tarjeta-protocolos" aria-label="Tus protocolos" data-todos={quedan ? undefined : ''} data-cielo={cielo} data-widget="lodehoy protocolos">
       <div class="separa">
         <span class="prot-hoy-cab"><span class="prot-hoy-aro" style={`--f:${f}`} data-ok={quedan ? undefined : ''} aria-hidden="true"><Icono n="sol" style={ico(16, quedan ? 'morado' : 'ok', { gridArea: '1 / 1', position: 'relative' })} /></span><strong>Tus protocolos</strong></span>
         <span class={`chip ${quedan ? '' : 'ok'}`}>{quedan ? (quedan === 1 ? 'Te queda 1' : `Te quedan ${quedan}`) : 'Hecho por hoy'}</span>

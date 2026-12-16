@@ -94,7 +94,8 @@ console.log('\n5 · Siri, Atajos y el botón de acción');
   const at = leer('nativa/ios/App/App/Atajos.swift');
   check(at.includes('AppShortcutsProvider') && at.includes('AbrirSesionHoy') && at.includes('QueMeTocaHoy') && at.includes('ApuntarCosaHoy') && at.includes('EmpezarDescanso'), 'empezar la sesión, qué toca hoy, apuntar un suplemento o protocolo y empezar un descanso');
   check((at.match(/\\\(\.applicationName\)/g) || []).length >= 6, 'cada frase lleva el nombre de la app (lo pide Apple)');
-  check(!/peso|kg/i.test(at), 'Siri no dice el peso');
+  // (IA del iPhone, 13/12/2026) «Apunta mi peso» (aprobado por Pelayo): se le dice a Siri, pero Siri nunca lo dice en voz alta
+  check(!at.split('\n').some((l) => /\.result\(dialog|IntentDialog\(stringLiteral/.test(l) && /\bkg\b|\\\((kg|redondo)/.test(l)), 'Siri no dice el peso');
   check(leer('nativa/ios/App/App/FbeWidgetsPlugin.swift').includes('updateAppShortcutParameters'), 'al cambiar lo de hoy, Siri se entera de las cosas que se pueden apuntar');
   const pbx = leer('nativa/ios/App/App.xcodeproj/project.pbxproj');
   check(pbx.includes('Atajos.swift in Sources') && pbx.includes('FbeAppPlugin.swift in Sources'), 'los archivos nuevos están en el proyecto');
@@ -296,11 +297,11 @@ console.log('\n15 · La política de privacidad (2026-12.54, aprobada el 11/12/2
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const i = legal.PRIVACIDAD.findIndex(([t]) => t === 'La app de iPhone');
   const sec = legal.PRIVACIDAD[i]?.[1] || '';
-  check(legal.VERSION_LEGAL_SIN_131 === '2026-12.55' && legal.PRIVACIDAD[i - 1]?.[0] === 'Salud del iPhone, calendario y WhatsApp'
+  check(legal.VERSION_LEGAL === '2026-12.66' && legal.PRIVACIDAD[i - 1]?.[0] === 'Salud del iPhone, calendario y WhatsApp'
     && sec.startsWith('En la app de iPhone, algunas cosas se hacen solo en tu móvil y no nos llegan: leer la etiqueta de un envase con la cámara,')
-    && sec.includes('(con Apple Intelligence, en el propio iPhone)') && sec.includes('(solo se ve mientras entrenas, no se guarda)')
-    && sec.endsWith('se apuntan en Salud como minutos de atención plena.'), '«La app de iPhone», el párrafo aprobado, detrás de «Salud del iPhone»');
-  check(PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.54' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.53', '2026-12.54').length === 1,
+    && sec.includes('(con Apple Intelligence, en el propio iPhone)') && sec.includes('(solo se ve mientras entrenas; no nos llega)')
+    && sec.includes('se apuntan en Salud como minutos de atención plena.') && sec.includes('nunca le dice nada tuyo.') && sec.includes('no sale de su móvil.') && sec.endsWith('Sin el iPhone cerca, el Apple Watch guarda las series que marcas y se las pasa al iPhone al volver a tenerlo cerca.'), '«La app de iPhone», el párrafo aprobado, detrás de «Salud del iPhone»');
+  check(PN.NOVEDADES_PRIVACIDAD[12][3] === '2026-12.54' && PN.NOVEDADES_PRIVACIDAD[12][2].length <= 260 && PN.novedadesDesde('2026-12.53', '2026-12.54').length === 1,
     'su novedad en el aviso, corta (solo lo nuevo para quien vio la 2026-12.53)');
 }
 
