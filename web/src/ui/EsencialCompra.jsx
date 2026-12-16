@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, Icono, Hoja, Cargando } from './comunes.jsx';
 import { vibrar } from './hapticos.js';
-import { planes, comprar, sincronizar, compraAbiertaAhora } from './esencial-compra.js';
+import { planes, comprar, sincronizar, compraAbiertaAhora, planDeTienda, olvidarTienda, escucharTienda } from './esencial-compra.js';
 import { TextoPrivacidad } from './Acceso.jsx';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../legal-version.js';
 import { guardarActivacionPendiente } from './App.jsx';
@@ -37,8 +37,10 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
   const { backend } = useApp();
   const [lista, setLista] = useState(null);
   const [abierta, setAbierta] = useState(null);
-  const [nivel, setNivel] = useState(cambio?.nivel || 'entrenamiento');
-  const [periodo, setPeriodo] = useState(cambio?.periodo || 'mensual');
+  // (16/12/2026, comprar desde la tienda) el plan que tocó en la página de la app en el App Store, ya elegido
+  const [deTienda] = useState(() => (cambio ? null : planDeTienda()));
+  const [nivel, setNivel] = useState(cambio?.nivel || deTienda?.nivel || 'entrenamiento');
+  const [periodo, setPeriodo] = useState(cambio?.periodo || deTienda?.periodo || 'mensual');
   const actual = cambio?.actual || null;
   // (el lunes en que empezaría: el mismo que le pondrá el servidor al comprar)
   const inicio = cambio ? null : lunesDeInicio(fechaMadrid());
@@ -52,6 +54,15 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
   const objetivo = tuPlan?.respuestas?.objetivos?.[0] || null;
   const cargar = () => { setLista(null); planes().then(setLista).catch(() => setLista([])); };
   useEffect(() => { cargar(); compraAbiertaAhora().then(setAbierta).catch(() => setAbierta(false)); }, []);
+  // (comprar desde la tienda) el iPhone guarda el aviso hasta que alguien lo escucha: llega al abrir esta pantalla (o con ella
+  // abierta, si se toca otro plan en la tienda) y deja ese plan elegido
+  useEffect(() => {
+    if (cambio) return undefined;
+    escucharTienda();
+    const elegir = () => { const t = planDeTienda(); if (t) { setNivel(t.nivel); setPeriodo(t.periodo); } };
+    window.addEventListener('fbe-compra-tienda', elegir);
+    return () => window.removeEventListener('fbe-compra-tienda', elegir);
+  }, []);
 
   const elegido = (lista || []).find((p) => p.nivel === nivel && p.periodo === periodo) || null;
   const mensual = (lista || []).find((p) => p.nivel === nivel && p.periodo === 'mensual');
@@ -69,6 +80,7 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
       const r = await comprar(backend, elegido.id, cuentaId);
       if (r.estado === 'hecha' && r.acceso) {
         vibrar('hecho');
+        olvidarTienda();
         alComprado?.(cambio ? (inmediato ? `Listo: ya tienes ${NOMBRE_NIVEL[nivel]}` : `Hecho: el plan ${periodo === 'anual' ? 'anual' : 'mensual'} empieza en tu próxima renovación`) : undefined);
         return;
       }

@@ -19,8 +19,24 @@ import CryptoKit
 ///   · comprasGestionar() -> { ok } (la hoja de Apple para cambiar de plan o darse de baja)
 ///   · evento «compra»: { jws } cuando Apple avisa de algo con la app abierta (una renovación, una compra que estaba
 ///     pendiente de aprobar, una devolución)
+///   · evento «compraTienda»: { id } (16/12/2026, propuesta de la 1.0.5, punto 4) quien toca un plan en la página de la app
+///     en el App Store (compras promocionadas) abre la app con ese plan; la web lo guarda y los planes salen con él elegido.
+///     La app no compra sola: hace falta su cuenta de FBE, que va en la compra (appAccountToken). iOS 16.4.
 extension FbeAppPlugin {
     static var escuchandoCompras: Task<Void, Never>?
+    static var escuchandoTienda: Task<Void, Never>?
+
+    /// Las compras que empiezan en el App Store (PurchaseIntent): desde que arranca la app, para no perder la primera
+    func escucharTienda() {
+        guard FbeAppPlugin.escuchandoTienda == nil else { return }
+        if #available(iOS 16.4, *) {
+            FbeAppPlugin.escuchandoTienda = Task.detached { [weak self] in
+                for await intento in PurchaseIntent.intents {
+                    self?.notifyListeners("compraTienda", data: ["id": intento.product.id], retainUntilConsumed: true)
+                }
+            }
+        }
+    }
 
     /// Las renovaciones y lo que llega con la app abierta: al plugin (la web lo manda al servidor) y se da por terminado
     func escucharCompras() {

@@ -1,9 +1,10 @@
-// Las capturas del App Store con su frase encima: 1320 x 2868. node marcos.mjs <carpeta de la app> <carpeta de capturas>
+// Las capturas del App Store con su frase encima: 1320 x 2868. node marcos.mjs <carpeta de la app> <carpeta de capturas> [lista.json]
+// (16/12/2026) con un tercer argumento, otra lista de [captura, frase] (la de la página de FBE Esencial: frases-esencial.json)
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
-const [app, dir] = process.argv.slice(2);
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+const [app, dir, otra] = process.argv.slice(2);
 const { chromium } = createRequire(`${app}/package.json`)('playwright');
-const LISTA = [
+const LISTA = otra ? JSON.parse(readFileSync(otra, 'utf8')) : [
   ['1-hoy', 'Tu sesión de hoy, lista'],
   ['2-sesion', 'Sabes qué toca y por qué'],
   ['3-menu', 'El menú de la semana, con su lista de la compra'],
@@ -20,7 +21,8 @@ h1{position:absolute;left:31.1px;right:31.1px;top:49.3px;height:109.6px;display:
 .movil{position:absolute;left:34.7px;right:34.7px;top:179.1px;height:${Math.round((402 - 2 * 34.7) * 2622 / 1206)}px;border-radius:34.7px 34.7px 0 0;overflow:hidden;box-shadow:0 0 0 6.4px rgba(255,255,255,.14),0 27.4px 73.1px -9.1px rgba(0,0,0,.6);background:#f1eff7}
 .movil img{display:block;width:100%;height:auto}
 </style><h1>${frase}</h1><div class="movil"><img src="file://${dir}/${img}.png"></div>`;
-const nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome' });
+const ruta = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
+const nav = await chromium.launch(existsSync(ruta) ? { executablePath: ruta } : {});
 const ctx = await nav.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
 const p = await ctx.newPage();
 let k = 0;

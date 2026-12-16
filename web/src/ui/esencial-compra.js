@@ -65,3 +65,30 @@ export function escucharCompras(backend, alCambiar = null) {
     if (s) alCambiar?.(s);
   })).catch(() => { escuchando = null; });
 }
+
+// (16/12/2026, propuesta de la 1.0.5, punto 4: «Comprar desde la tienda») Las compras promocionadas: quien toca un plan en la
+// página de la app en el App Store abre la app con ese plan. El iPhone lo pasa en el evento «compraTienda» ({ id }, desde la
+// compilación 36: PurchaseIntent de StoreKit 2). La app no compra sola (hace falta la cuenta, que va en la compra): lo
+// guarda en este iPhone dos días y la pantalla de los planes sale con ese plan elegido (también tras la llegada y la cuenta).
+export const CLAVE_TIENDA = 'fbe-compra-tienda';
+const TIENDA_VALE = 2 * 864e5;
+export function planDeTienda(ahora = Date.now()) {
+  try {
+    const x = JSON.parse(localStorage.getItem(CLAVE_TIENDA) || 'null');
+    if (!x || !PRODUCTOS_APPLE[x.id] || !(ahora - Number(x.t) < TIENDA_VALE)) return null;
+    return { id: x.id, ...PRODUCTOS_APPLE[x.id] };
+  } catch { return null; }
+}
+export function olvidarTienda() { try { localStorage.removeItem(CLAVE_TIENDA); } catch { /* sin almacenamiento */ } }
+export function guardarTienda(id, ahora = Date.now()) {
+  if (!PRODUCTOS_APPLE[id]) return false;
+  try { localStorage.setItem(CLAVE_TIENDA, JSON.stringify({ id, t: ahora })); } catch { return false; }
+  try { window.dispatchEvent(new CustomEvent('fbe-compra-tienda', { detail: { id } })); } catch { /* sin ventana */ }
+  return true;
+}
+let escuchandoTienda = null;
+export function escucharTienda() {
+  const P = A();
+  if (escuchandoTienda || !P?.addListener) return;
+  escuchandoTienda = Promise.resolve(P.addListener('compraTienda', (e) => { guardarTienda(String(e?.id || '')); })).catch(() => { escuchandoTienda = null; });
+}

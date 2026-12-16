@@ -484,6 +484,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override public func load() {
+        // (16/12/2026) las compras que empiezan en el App Store (Compras.swift), desde el arranque
+        escucharTienda()
         PulsoBLE.shared.alPulso = { [weak self] bpm, nombre in self?.notifyListeners("pulso", data: ["bpm": bpm, "nombre": nombre]) }
         PulsoBLE.shared.alEstado = { [weak self] e in self?.notifyListeners("pulsoEstado", data: ["estado": e]) }
         // (Apple Watch) el pulso que mide el reloj durante el entreno llega igual que el de una banda (RelojPuente)
