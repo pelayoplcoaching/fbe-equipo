@@ -14,6 +14,8 @@ import { compararVersiones, formatoVersion } from './privacidad.js';
 // eventos, el atleta de la semana, el panel del coach y la moderación) y la 2026-12.12 (v0.73: los aniversarios, el mes en el equipo,
 // los hitos, las reacciones y pegatinas y los momentos de 24 horas) y la 2026-12.13 (v0.95: cómo va la app, los fallos y los tiempos) y la 2026-12.14 (v0.104: lo que eliges para tu app) y la 2026-12.15 (v0.107: tu música) y la 2026-12.16 (v0.110: Salud del iPhone, calendario y WhatsApp) y la 2026-12.17 (v0.117: lo social del equipo)
 export const NOVEDADES_PRIVACIDAD = [
+  // 2026-12.65: aprobada por Pelayo el 16/12/2026 a las 15:38 (la 1.0.5 de FBE Esencial).
+  ['candado', 'La pregunta del mes, tu grupo y la racha', 'La pregunta del mes, tu grupo de salida y la racha compartida: qué ven los demás. Y, si entras con Apple, el permiso que se retira al borrar tu cuenta.', '2026-12.65'],
   // 2026-12.64: aprobada por Pelayo el 16/12/2026 a las 09:25 (la llegada a FBE Esencial).
   ['candado', 'Antes de tu cuenta, y Entrar con Apple', 'Las preguntas que contestas antes de crear tu cuenta se quedan en tu iPhone y pasan a tu cuestionario al suscribirte. Con «Continuar con Apple», Apple nos da tu correo (o uno de reenvío) y, la primera vez, tu nombre, solo para tu cuenta.', '2026-12.64'],
   // 2026-12.63: aprobada por Pelayo el 15/12/2026 a las 16:03 (Travesía y Aprende, 1.0.4).

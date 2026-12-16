@@ -146,10 +146,10 @@ console.log('La política y la versión');
   const lv = leer('web/src/legal-version.js');
   const lg = leer('web/src/legal.js');
   const pn = leer('web/src/logica/privacidad-novedades.js');
-  check(/VERSION_LEGAL = '2026-12\.64'/.test(lv) && /2026-12\.64: «Antes de crear tu cuenta, y Entrar con Apple»/.test(lg) && /'2026-12\.64'\]/.test(pn), 'política 2026-12.64, con su novedad');
+  check(/VERSION_LEGAL = '2026-12\.65'/.test(lv) && /2026-12\.64: «Antes de crear tu cuenta, y Entrar con Apple»/.test(lg) && /'2026-12\.64'\]/.test(pn), 'política 2026-12.64, con su novedad');
   check(/Esas respuestas se quedan en tu iPhone y no se mandan a ningún sitio/.test(lg) && /tu correo \(o uno de reenvío de Apple/.test(lg), 'dice que las respuestas se quedan en el iPhone y qué da Apple');
   const pkg = JSON.parse(leer('package.json'));
-  check(/^0\.330\.\d+$/.test(pkg.version) && /node test\/esencial-llegada\.test\.mjs/.test(pkg.scripts.test), 'versión 0.330 y esta prueba en npm test');
+  check(/^0\.(33[0-9])\.\d+$/.test(pkg.version) && /node test\/esencial-llegada\.test\.mjs/.test(pkg.scripts.test), 'versión 0.330 o posterior y esta prueba en npm test');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

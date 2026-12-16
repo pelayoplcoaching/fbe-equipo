@@ -56,5 +56,16 @@ check(/data-filtro="grupo"/.test(com) && /autores: filtro === 'grupo'/.test(com)
 check(/function PreguntasMes/.test(coach) && /publicarParaVotar/.test(coach) && /contestarPreguntaMes/.test(coach), 'en el panel del coach, publicar para votar y contestar las más votadas');
 check(!/api-juntos/.test(leer('datos/api.js')), 'lo de la base va en su propio archivo, fuera de lo que se descarga al abrir');
 
+console.log('\nLa política 2026-12.65');
+{
+  const legal = await import('../web/src/legal.js');
+  const PN = await import('../web/src/logica/privacidad-novedades.js');
+  const sec = legal.PRIVACIDAD.find((x) => x[0] === 'FBE Esencial: la pregunta del mes, tu grupo y la racha compartida');
+  const apple = legal.PRIVACIDAD.find((x) => x[0] === 'Antes de crear tu cuenta, y Entrar con Apple');
+  check(legal.VERSION_LEGAL === '2026-12.65' && !!sec && /nadie ve quién ha votado qué, ni siquiera Pelayo/.test(sec[1]) && /solo cifras/.test(sec[1]) && /nunca tus kilos, tus sesiones ni nada de salud/.test(sec[1])
+    && /retirarlo cuando borras tu cuenta/.test(apple[1]), 'la política: el apartado nuevo (pregunta, grupo y racha) y el permiso de Apple');
+  check(PN.NOVEDADES_PRIVACIDAD[0][3] === '2026-12.65' && PN.NOVEDADES_PRIVACIDAD[0][2].length <= 260, 'y su novedad, corta');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

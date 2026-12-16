@@ -6,6 +6,12 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.331': {
+    // (16/12/2026: la 1.0.5 de FBE Esencial: tu primer mes antes de pagar, los avisos de Pelayo en Hoy, tu técnica revisada por
+    // ti, los objetivos que la app sigue sola, la pregunta del mes, el grupo de salida, la racha compartida y el permiso de
+    // Apple al borrar la cuenta; con la política 2026-12.65 y la migración 134. Textos aprobados por Pelayo a las 15:38
+    // («claude/tanda-1-0-5-textos.md»). Cada cosa sale en su sitio cuando toca: aquí no sale nada)
+  },
   '0.330': {
     // (16/12/2026: la llegada a FBE Esencial, pedida por Pelayo a las 07:24 y aprobada a las 07:30 («Ponte con todos»), con la
     // política 2026-12.64 y sin migración. Es para quien llega nuevo a la app de iPhone: a quien ya tiene la app no le cambia
