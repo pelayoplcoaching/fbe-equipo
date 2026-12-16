@@ -55,7 +55,8 @@ export function seSalta(peldano, ctx = {}) {
   if (peldano === 2) {
     // (capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') a quien puede y en un ejercicio pequeño o de máquina, el
     // segundo peldaño es una técnica en la última serie en vez de una serie más (no añade series: no le aplican sus topes)
-    // (16/12/2026) con demasiadas series al límite esa semana no se le sube nada: ni una serie más ni una técnica que aprieta más
+    // (16/12/2026, visto bueno de Pelayo a las 13:41) con demasiadas series al límite esa semana no se le sube nada: ni una
+    // serie más ni una técnica que aprieta más; la escalera pasa al peldaño siguiente
     if (c.tecnica) return c.porTiempo ? 'por_tiempo' : c.llegaMal ? 'llega_mal' : c.limite ? 'limite' : null;
     if (c.serie === false) return 'apagado';
     if (c.limite) return 'limite';
