@@ -7,8 +7,15 @@
 // Se despliega sin verificación de JWT (Apple no tiene sesión): la sesión de la app la comprueba la propia función.
 // Secretos (los pone Pelayo en Supabase): APPLE_COMPRAS_CLAVE (el .p8 de la clave de compras de App Store Connect),
 // APPLE_COMPRAS_CLAVE_ID y APPLE_COMPRAS_EMISOR (el «Issuer ID»).
+// (134, 1.0.5 punto 14) Entrar con Apple: Apple pide retirar el permiso al borrar la cuenta.
+//   POST …/apple-compras  desde la app, con su sesión y { codigo }: el código que da el iPhone al entrar con Apple. Se
+//        canjea en Apple por su permiso (refresh token) y se guarda aparte (apple_tokens, solo el servidor lo lee).
+//   POST …/apple-compras  desde la app del coach, con su sesión y { revocar: id de la solicitud de borrado }: antes de
+//        cerrarla, se retira en Apple el permiso de esa cuenta y se borra.
+//   Secretos: APPLE_ENTRAR_CLAVE (el .p8 de la clave «Sign in with Apple»), APPLE_ENTRAR_CLAVE_ID y APPLE_EQUIPO (el Team ID).
+//   Sin ellos (o sin la 134), no hace nada y la app sigue: { ok: true, sin_config: true }.
 import { clienteBase, claveServicio } from '../enviar-notificaciones/envio.js';
-import { BUNDLE_APP, PRODUCTOS_APPLE, TIENDA, leerJws, suscripcionDe, conAcceso, firmaTienda, lunesDeInicio } from '../../../web/src/logica/compras-apple.js';
+import { BUNDLE_APP, PRODUCTOS_APPLE, TIENDA, leerJws, suscripcionDe, conAcceso, firmaTienda, lunesDeInicio, APPLE_ID, firmaEntrar, esSuAppleId } from '../../../web/src/logica/compras-apple.js';
 import { fechaMadrid } from '../../../web/src/logica/fechas.js';
 
 const MAX_CUERPO = 64 * 1024;
@@ -44,7 +51,25 @@ async function aplicar(base, sus, usuario, aviso) {
   });
 }
 
-export async function atender(req, { env = {}, f = globalThis.fetch, firma = null } = {}) {
+// (134) Canjear el código de la entrada por su permiso, y retirarlo
+const conEntrar = (env, firmaE) => !!firmaE || !!(env.APPLE_ENTRAR_CLAVE && env.APPLE_ENTRAR_CLAVE_ID && env.APPLE_EQUIPO);
+const secretoEntrar = (env, firmaE) => firmaE || firmaEntrar({ clave: env.APPLE_ENTRAR_CLAVE, claveId: env.APPLE_ENTRAR_CLAVE_ID, equipo: env.APPLE_EQUIPO });
+const formulario = (d) => new URLSearchParams(d).toString();
+export async function canjearCodigo(codigo, { env, f = globalThis.fetch, firmaE = null } = {}) {
+  const r = await f(`${APPLE_ID}/auth/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formulario({ client_id: BUNDLE_APP, client_secret: await secretoEntrar(env, firmaE), code: codigo, grant_type: 'authorization_code' }), signal: AbortSignal.timeout(ESPERA_MS) });
+  if (!r.ok) throw new Error(`Apple: HTTP ${r.status}`);
+  return r.json();
+}
+export async function retirarPermiso(token, { env, f = globalThis.fetch, firmaE = null } = {}) {
+  const r = await f(`${APPLE_ID}/auth/revoke`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formulario({ client_id: BUNDLE_APP, client_secret: await secretoEntrar(env, firmaE), token, token_type_hint: 'refresh_token' }), signal: AbortSignal.timeout(ESPERA_MS) });
+  if (!r.ok) throw new Error(`Apple: HTTP ${r.status}`);
+  return true;
+}
+const sin134 = (e) => /apple_(guardar_token|token_de_solicitud|quitar_token)|PGRST202|42883/.test(String(e?.message || e));
+
+export async function atender(req, { env = {}, f = globalThis.fetch, firma = null, firmaE = null } = {}) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return json({ ok: false, error: 'metodo' }, 405);
   if (!env.SUPABASE_URL || !claveServicio(env)) return json({ ok: false, error: 'config' }, 500);
@@ -81,6 +106,29 @@ export async function atender(req, { env = {}, f = globalThis.fetch, firma = nul
     const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
     const yo = token ? await base.usuario(token) : null;
     if (!yo?.id) return json({ ok: false, error: 'sesion' }, 401);
+    // ---- (134) Entrar con Apple: guardar su permiso (solo si el código es de su cuenta de Apple)
+    if (typeof cuerpo?.codigo === 'string') {
+      if (!conEntrar(env, firmaE)) return json({ ok: true, sin_config: true });
+      const codigo = cuerpo.codigo.trim();
+      if (!/^[A-Za-z0-9._-]{10,512}$/.test(codigo)) return json({ ok: false, error: 'codigo' }, 422);
+      const t = await canjearCodigo(codigo, { env, f, firmaE });
+      const sub = leerJws(t?.id_token)?.sub;
+      if (!t?.refresh_token || !esSuAppleId(sub, yo)) return json({ ok: false, error: 'ajeno' }, 403);
+      try { return json({ ok: true, guardado: (await base.rpc('apple_guardar_token', { p_usuario: yo.id, p_token: t.refresh_token })) === true }); }
+      catch (e) { if (sin134(e)) return json({ ok: true, sin_config: true }); throw e; }
+    }
+    // ---- (134) El coach, antes de cerrar una solicitud de borrado: retirar el permiso de Apple de esa cuenta
+    if (typeof cuerpo?.revocar === 'string') {
+      if (!UUID.test(cuerpo.revocar)) return json({ ok: false, error: 'solicitud' }, 422);
+      if (!conEntrar(env, firmaE)) return json({ ok: true, sin_config: true });
+      let d;
+      try { d = await base.rpc('apple_token_de_solicitud', { p_coach: yo.id, p_solicitud: cuerpo.revocar }); }
+      catch (e) { if (sin134(e)) return json({ ok: true, sin_config: true }); throw e; }
+      if (!d?.token || !UUID.test(String(d.usuario || ''))) return json({ ok: true, sin_permiso: true });
+      await retirarPermiso(d.token, { env, f, firmaE });
+      await base.rpc('apple_quitar_token', { p_usuario: d.usuario });
+      return json({ ok: true, retirado: true });
+    }
     const lista = (Array.isArray(cuerpo?.jws) ? cuerpo.jws : [cuerpo?.jws]).filter((x) => typeof x === 'string').slice(0, 8);
     if (!lista.length) return json({ ok: false, error: 'compra' }, 422);
     let res = { ok: true, acceso: false };

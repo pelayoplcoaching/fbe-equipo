@@ -140,6 +140,16 @@ function pemABytes(pem) {
   const b = String(pem || "").replace(/-----[^-]+-----/g, "").replace(/\\n/g, "").replace(/\s+/g, "");
   return Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 }
+var APPLE_ID = "https://appleid.apple.com";
+async function firmaEntrar({ clave, claveId, equipo, ahora = Date.now(), sutil = globalThis.crypto.subtle }) {
+  const k = await sutil.importKey("pkcs8", pemABytes(clave), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const iat = Math.floor(ahora / 1e3);
+  const cabecera = texto64({ alg: "ES256", kid: claveId });
+  const cuerpo = texto64({ iss: equipo, iat, exp: iat + 600, aud: APPLE_ID, sub: BUNDLE_APP });
+  const firma = await sutil.sign({ name: "ECDSA", hash: "SHA-256" }, k, new TextEncoder().encode(`${cabecera}.${cuerpo}`));
+  return `${cabecera}.${cuerpo}.${b64url(firma)}`;
+}
+var esSuAppleId = (sub, usuario) => !!sub && (usuario?.identities || []).some((i) => i?.provider === "apple" && String(i.identity_data?.sub || i.id || "") === String(sub));
 async function firmaTienda({ clave, claveId, emisor, ahora = Date.now(), sutil = globalThis.crypto.subtle }) {
   const k = await sutil.importKey("pkcs8", pemABytes(clave), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const iat = Math.floor(ahora / 1e3);
@@ -185,7 +195,31 @@ async function aplicar(base, sus, usuario, aviso) {
     p_inicio: lunesDeInicio(fechaMadrid())
   });
 }
-async function atender(req, { env = {}, f = globalThis.fetch, firma = null } = {}) {
+var conEntrar = (env, firmaE) => !!firmaE || !!(env.APPLE_ENTRAR_CLAVE && env.APPLE_ENTRAR_CLAVE_ID && env.APPLE_EQUIPO);
+var secretoEntrar = (env, firmaE) => firmaE || firmaEntrar({ clave: env.APPLE_ENTRAR_CLAVE, claveId: env.APPLE_ENTRAR_CLAVE_ID, equipo: env.APPLE_EQUIPO });
+var formulario = (d) => new URLSearchParams(d).toString();
+async function canjearCodigo(codigo, { env, f = globalThis.fetch, firmaE = null } = {}) {
+  const r = await f(`${APPLE_ID}/auth/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: formulario({ client_id: BUNDLE_APP, client_secret: await secretoEntrar(env, firmaE), code: codigo, grant_type: "authorization_code" }),
+    signal: AbortSignal.timeout(ESPERA_MS2)
+  });
+  if (!r.ok) throw new Error(`Apple: HTTP ${r.status}`);
+  return r.json();
+}
+async function retirarPermiso(token, { env, f = globalThis.fetch, firmaE = null } = {}) {
+  const r = await f(`${APPLE_ID}/auth/revoke`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: formulario({ client_id: BUNDLE_APP, client_secret: await secretoEntrar(env, firmaE), token, token_type_hint: "refresh_token" }),
+    signal: AbortSignal.timeout(ESPERA_MS2)
+  });
+  if (!r.ok) throw new Error(`Apple: HTTP ${r.status}`);
+  return true;
+}
+var sin134 = (e) => /apple_(guardar_token|token_de_solicitud|quitar_token)|PGRST202|42883/.test(String(e?.message || e));
+async function atender(req, { env = {}, f = globalThis.fetch, firma = null, firmaE = null } = {}) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ ok: false, error: "metodo" }, 405);
   if (!env.SUPABASE_URL || !claveServicio(env)) return json({ ok: false, error: "config" }, 500);
@@ -222,6 +256,35 @@ async function atender(req, { env = {}, f = globalThis.fetch, firma = null } = {
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
     const yo = token ? await base.usuario(token) : null;
     if (!yo?.id) return json({ ok: false, error: "sesion" }, 401);
+    if (typeof cuerpo?.codigo === "string") {
+      if (!conEntrar(env, firmaE)) return json({ ok: true, sin_config: true });
+      const codigo = cuerpo.codigo.trim();
+      if (!/^[A-Za-z0-9._-]{10,512}$/.test(codigo)) return json({ ok: false, error: "codigo" }, 422);
+      const t = await canjearCodigo(codigo, { env, f, firmaE });
+      const sub = leerJws(t?.id_token)?.sub;
+      if (!t?.refresh_token || !esSuAppleId(sub, yo)) return json({ ok: false, error: "ajeno" }, 403);
+      try {
+        return json({ ok: true, guardado: await base.rpc("apple_guardar_token", { p_usuario: yo.id, p_token: t.refresh_token }) === true });
+      } catch (e) {
+        if (sin134(e)) return json({ ok: true, sin_config: true });
+        throw e;
+      }
+    }
+    if (typeof cuerpo?.revocar === "string") {
+      if (!UUID.test(cuerpo.revocar)) return json({ ok: false, error: "solicitud" }, 422);
+      if (!conEntrar(env, firmaE)) return json({ ok: true, sin_config: true });
+      let d;
+      try {
+        d = await base.rpc("apple_token_de_solicitud", { p_coach: yo.id, p_solicitud: cuerpo.revocar });
+      } catch (e) {
+        if (sin134(e)) return json({ ok: true, sin_config: true });
+        throw e;
+      }
+      if (!d?.token || !UUID.test(String(d.usuario || ""))) return json({ ok: true, sin_permiso: true });
+      await retirarPermiso(d.token, { env, f, firmaE });
+      await base.rpc("apple_quitar_token", { p_usuario: d.usuario });
+      return json({ ok: true, retirado: true });
+    }
     const lista = (Array.isArray(cuerpo?.jws) ? cuerpo.jws : [cuerpo?.jws]).filter((x) => typeof x === "string").slice(0, 8);
     if (!lista.length) return json({ ok: false, error: "compra" }, 422);
     let res = { ok: true, acceso: false };

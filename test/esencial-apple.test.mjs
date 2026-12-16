@@ -108,6 +108,49 @@ console.log('\nLa función apple-compras (Apple y Supabase de mentira)');
   check((await atender(new Request('https://x', { method: 'POST', body: '{}' }), { env: { SUPABASE_URL: 'x', SUPABASE_SERVICE_ROLE_KEY: 'k' }, f })).status === 500, 'sin la clave de compras, avisa de que falta la configuración');
   check((await atender(new Request('https://x', { method: 'OPTIONS' }), { env, f })).headers.get('access-control-allow-origin') === '*', 'la app la puede llamar (CORS)');
 
+  // (134, 1.0.5 punto 14) Entrar con Apple: guardar su permiso y retirarlo al borrar la cuenta
+  {
+    const sub = '001234.abcd.1234';
+    let tokens = [];
+    const g = async (url, o = {}) => {
+      const u = String(url);
+      if (u === 'https://appleid.apple.com/auth/token') { tokens.push(['token', String(o.body)]); return new Response(JSON.stringify({ refresh_token: 'r.permiso.123', id_token: jws({ sub, aud: BUNDLE_APP }) })); }
+      if (u === 'https://appleid.apple.com/auth/revoke') { tokens.push(['revoke', String(o.body)]); return new Response('', { status: 200 }); }
+      if (u === 'https://base.test/auth/v1/user') return o.headers?.Authorization === 'Bearer sesion-buena' ? new Response(JSON.stringify({ id: yo, identities: [{ provider: 'apple', identity_data: { sub } }] })) : new Response('{}', { status: 401 });
+      const m = u.match(/^https:\/\/base\.test\/rest\/v1\/rpc\/(\w+)$/);
+      if (m) {
+        const args = JSON.parse(o.body); rpcs.push([m[1], args]);
+        if (m[1] === 'apple_guardar_token') return new Response('true');
+        if (m[1] === 'apple_token_de_solicitud') return new Response(JSON.stringify(args.p_coach === yo ? { usuario: otro, token: 'r.permiso.123' } : null));
+        if (m[1] === 'apple_quitar_token') return new Response('true');
+      }
+      return new Response('?', { status: 500 });
+    };
+    const pedirE = (cuerpo, opts = {}) => atender(new Request('https://base.test/functions/v1/apple-compras', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer sesion-buena' }, body: JSON.stringify(cuerpo) }),
+      { env, f: g, firma: 'firma-de-prueba', firmaE: 'secreto-de-prueba', ...opts });
+    rpcs = []; tokens = [];
+    let e = await (await pedirE({ codigo: 'c0d1g0.de.un.solo.uso' })).json();
+    const gu = rpcs.find(([n]) => n === 'apple_guardar_token')?.[1];
+    check(e.ok && e.guardado && gu?.p_usuario === yo && gu.p_token === 'r.permiso.123' && /grant_type=authorization_code/.test(tokens[0]?.[1]) && /client_secret=secreto-de-prueba/.test(tokens[0]?.[1]) && /client_id=com\.fuerzabasadaenevidencia\.equipo/.test(tokens[0]?.[1]),
+      'al entrar con Apple: se canjea el código en Apple y se guarda su permiso');
+    rpcs = [];
+    const ajeno = async (url, o) => (String(url) === 'https://base.test/auth/v1/user' ? new Response(JSON.stringify({ id: yo, identities: [{ provider: 'apple', identity_data: { sub: 'otro.sub' } }] })) : g(url, o));
+    e = await pedirE({ codigo: 'c0d1g0.de.un.solo.uso' }, { f: ajeno });
+    check(e.status === 403 && !rpcs.some(([n]) => n === 'apple_guardar_token'), 'si el código es de otra cuenta de Apple, no se guarda');
+    rpcs = []; tokens = [];
+    e = await (await pedirE({ revocar: '3c1f9a0e-1111-4c2b-9a3e-0123456789ab' })).json();
+    check(e.ok && e.retirado && /token=r\.permiso\.123/.test(tokens[0]?.[1]) && /token_type_hint=refresh_token/.test(tokens[0]?.[1]) && rpcs.some(([n, a]) => n === 'apple_quitar_token' && a.p_usuario === otro),
+      'el coach, antes de cerrar una solicitud de borrado: se retira el permiso en Apple y se borra');
+    const sinConfig = await (await atender(new Request('https://base.test/functions/v1/apple-compras', { method: 'POST', headers: { authorization: 'Bearer sesion-buena' }, body: JSON.stringify({ codigo: 'c0d1g0.de.un.solo.uso' }) }), { env, f: g, firma: 'firma-de-prueba' })).json();
+    check(sinConfig.ok && sinConfig.sin_config, 'sin la clave de Entrar con Apple, no hace nada y la app sigue');
+    check((await pedirE({ revocar: 'no-es-un-id' })).status === 422 && (await pedirE({ codigo: '<x>' })).status === 422, 'lo que no es un código ni una solicitud, se rechaza');
+    const ent = readFileSync(new URL('../web/src/ui/Entrada.jsx', import.meta.url), 'utf8');
+    const cta = readFileSync(new URL('../web/src/ui/coach/Cuenta.jsx', import.meta.url), 'utf8');
+    const sw = readFileSync(new URL('../nativa/ios/App/App/Compras.swift', import.meta.url), 'utf8');
+    check(/if \(r\.codigo\) backend\.funcion\?\.\('apple-compras', \{ codigo: r\.codigo \}\)/.test(ent) && /await retirarApple\(backend, s\.id\);\s*\n\s*if \(s\.atleta_id\) await api\.borrarAtleta/.test(cta) && /cred\.authorizationCode/.test(sw),
+      'el iPhone da el código, la app lo manda al entrar y el coach retira el permiso antes de borrar');
+  }
+
   const panel = leer('supabase/apple-compras-panel.ts');
   const { generarFuncionPanel } = await import('../scripts/funcion-panel.mjs');
   check(panel === await generarFuncionPanel('apple-compras') && /desactiva «Verify JWT»/.test(panel) && /APPLE_COMPRAS_CLAVE/.test(panel), 'el archivo para pegar en Supabase está al día');

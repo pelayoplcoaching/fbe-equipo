@@ -85,6 +85,21 @@ function pemABytes(pem) {
   const b = String(pem || '').replace(/-----[^-]+-----/g, '').replace(/\\n/g, '').replace(/\s+/g, '');
   return Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 }
+// (134, 1.0.5 punto 14) El «client_secret» de Entrar con Apple: firmado (ES256) con la clave «Sign in with Apple» de
+// Apple Developer (.p8). Sirve para canjear el código de la entrada por su permiso y para retirarlo al borrar la cuenta.
+// Vale 10 minutos (Apple deja hasta seis meses: no hace falta más).
+export const APPLE_ID = 'https://appleid.apple.com';
+export async function firmaEntrar({ clave, claveId, equipo, ahora = Date.now(), sutil = globalThis.crypto.subtle }) {
+  const k = await sutil.importKey('pkcs8', pemABytes(clave), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const iat = Math.floor(ahora / 1000);
+  const cabecera = texto64({ alg: 'ES256', kid: claveId });
+  const cuerpo = texto64({ iss: equipo, iat, exp: iat + 600, aud: APPLE_ID, sub: BUNDLE_APP });
+  const firma = await sutil.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, new TextEncoder().encode(`${cabecera}.${cuerpo}`));
+  return `${cabecera}.${cuerpo}.${b64url(firma)}`;
+}
+// ¿Es de esta cuenta? sub: el de Apple (del id_token); usuario: el de Supabase (/auth/v1/user), con sus identidades
+export const esSuAppleId = (sub, usuario) => !!sub && (usuario?.identities || []).some((i) => i?.provider === 'apple' && (String(i.identity_data?.sub || i.id || '') === String(sub)));
+
 // La firma (ES256) con la clave de compras de App Store Connect (.p8). Vale 20 minutos.
 export async function firmaTienda({ clave, claveId, emisor, ahora = Date.now(), sutil = globalThis.crypto.subtle }) {
   const k = await sutil.importKey('pkcs8', pemABytes(clave), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);

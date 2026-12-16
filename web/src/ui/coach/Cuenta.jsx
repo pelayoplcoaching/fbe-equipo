@@ -15,7 +15,7 @@ import { VocesCoach } from './VocesCoach.jsx';
 import { MensajesAutomaticos, AvisosZona, MusicaCoach } from './PersonalCoach.jsx';
 import { AtajosCoach } from './Integraciones.jsx';
 import { separarErrores, agruparErrores } from '../../logica/errores-app.js';
-import { pendientes as solicitudesPendientes, cerrar as cerrarSolicitudBorrado } from '../../datos/api-borrado.js';
+import { pendientes as solicitudesPendientes, cerrar as cerrarSolicitudBorrado, retirarApple } from '../../datos/api-borrado.js';
 
 export function Cuenta({ abrirAtleta, alCambiarComunidad } = {}) {
   const { perfil, backend, salir, api, aviso } = useApp();
@@ -323,6 +323,8 @@ function SolicitudesBorrado({ abrirAtleta }) {
   async function borrar(s) {
     setOcupado(true);
     try {
+      // (134) primero, el permiso de Apple (si entró con Apple): después ya no se sabe de qué cuenta era
+      await retirarApple(backend, s.id);
       if (s.atleta_id) await api.borrarAtleta(s.atleta_id);
       const r = await cerrarSolicitudBorrado(backend, s.id);
       aviso(r === 'sin_cuenta_acceso' ? 'Ficha borrada. La cuenta de acceso bórrala en Supabase → Authentication → Users' : 'Cuenta y datos borrados');

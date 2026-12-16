@@ -197,6 +197,8 @@ final class EntradaApple: NSObject, ASAuthorizationControllerDelegate, ASAuthori
         if let n = cred.fullName?.givenName, !n.isEmpty { r["nombre"] = n }
         if let a = cred.fullName?.familyName, !a.isEmpty { r["apellidos"] = a }
         if let e = cred.email, !e.isEmpty { r["email"] = e }
+        // (134, 1.0.5 punto 14) el código de un solo uso: el servidor lo canjea por su permiso, para retirarlo si borra la cuenta
+        if let c = cred.authorizationCode, let s = String(data: c, encoding: .utf8), !s.isEmpty { r["codigo"] = s }
         call.resolve(r)
     }
 

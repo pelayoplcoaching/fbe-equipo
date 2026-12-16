@@ -793,6 +793,8 @@ function CrearCuentaEsencial({ plan = null, volver, irEntrar, irRecuperar }) {
       if (nombre) { try { localStorage.setItem(CLAVE_NOMBRE_APPLE, nombre.slice(0, 60)); } catch { /* */ } }
       vibrar('hecho');
       await backend.auth.entrarConApple(r.token, r.nonce);
+      // (134) su permiso de Apple, para poder retirarlo si un día borra la cuenta (la compilación 36 manda el código)
+      if (r.codigo) backend.funcion?.('apple-compras', { codigo: r.codigo }).catch(() => {});
     } catch (err) {
       setError(err?.sinConexion ? err.message : 'No se ha podido continuar con Apple. Inténtalo de nuevo o crea la cuenta con tu email.');
     } finally {
