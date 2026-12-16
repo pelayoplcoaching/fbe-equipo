@@ -16,8 +16,8 @@ const { explicar } = await import('../web/src/logica/esencial-porque.js');
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 
-check(APAGADO.size === 2 && ['primera_serie', 'referencia', 'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'descarga_senales', 'vuelta_esencial', 'arbol_tecnica']
-  .every((k) => encendido(k)), 'con lo que Pelayo encendió el 16/12 (solo siguen apagadas las dos que sustituye el motor de molestias)');
+check(APAGADO.size === 3 && APAGADO.has('carrera_esencial') && ['primera_serie', 'referencia', 'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'descarga_senales', 'vuelta_esencial', 'arbol_tecnica']
+  .every((k) => encendido(k)), 'con lo que Pelayo encendió el 16/12 (solo siguen apagadas las dos que sustituye el motor de molestias, y la carrera hasta después del lanzamiento)');
 
 const SEMANAS = 12;
 // Lo que no puede salir nunca en un texto que lee el suscriptor
