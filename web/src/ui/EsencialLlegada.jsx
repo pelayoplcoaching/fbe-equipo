@@ -1,4 +1,5 @@
-// (La llegada a FBE Esencial, 16/12/2026; propuesta aprobada por Pelayo a las 07:30, «Ponte con todos») Lo que ve quien abre
+// (La llegada a FBE Esencial, 16/12/2026; propuesta aprobada por Pelayo a las 07:30, «Ponte con todos», y sus textos a las
+// 09:25, «Visto bueno a los textos») Lo que ve quien abre
 // la app de iPhone por primera vez, sin cuenta, cuando FBE Esencial ya se puede comprar: la portada (qué es, quién está
 // detrás y «Empezar»), cuatro preguntas (las del cuestionario de FBE Esencial que no son de salud, y sus gustos) y «Tu plan
 // está listo» (la rutina que le recomienda el algoritmo de siempre, su porqué y su lunes). Después, la cuenta y la compra

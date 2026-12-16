@@ -199,7 +199,8 @@
 // (La llegada a FBE Esencial) 2026-12.64: «Antes de crear tu cuenta, y Entrar con Apple»: las preguntas de antes de la cuenta
 // (sin nada de salud) se quedan en el iPhone hasta que crea la cuenta y se suscribe, y entonces pasan a su cuestionario; con
 // «Continuar con Apple», qué nos da Apple (un identificador, su correo o uno de reenvío y, la primera vez, su nombre) y para
-// qué. Sin migración. Pendiente del visto bueno de Pelayo (doc «claude/esencial-llegada-textos.md»).
+// qué. Sin migración. Aprobado por Pelayo el 16/12/2026 a las 09:25 («Visto bueno a los textos»; doc
+// «claude/esencial-llegada-textos.md»).
 // (Travesía y Aprende, 1.0.4) 2026-12.63: «La app de iPhone»: el buscador del iPhone encuentra también las guías, las fichas
 // de técnica y las palabras del glosario de Aprende (contenido del equipo, nada tuyo); el aviso «Apuntes por repasar» puede
 // enseñar la pregunta (y, al mantenerlo pulsado, la respuesta) de un apunte tuyo que la app deja en tu iPhone, y lo que contestas
