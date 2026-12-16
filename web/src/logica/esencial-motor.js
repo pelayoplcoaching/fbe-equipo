@@ -10,7 +10,7 @@ import { estadoZonas } from './dolor.js';
 import { frenosSemana, notaFrenos, zonasAjustadas, textoFreno, textoVuelta, USO } from './dolor-sesion.js';
 import { cargaDe } from './zonas-ejercicio.js';
 import { consejoPreparacion } from './preparacion.js';
-import { atascado, marcaDe, supera, pasoArbol, textoPaso, lineaRevision } from './arbol.js';
+import { atascado, marcaDe, supera, pasoArbol, textoPaso, lineaRevision, claveEspera, esperaVencida } from './arbol.js';
 import { vinoPoco, recuperaMal, pasoMenos, leFaltaApuntar, sabeHacerlo, seSaltaMas, vaPeor, mayoriaLejos, claveMenos, clavePunto, claveTecnica, VOL_ARBOL,
   textoMenos, textoVuelve, textoApunta, preguntaTecnica, textoMas, textoPeor, lineaVolumen, LINEA_COME } from './arbol-volumen.js';
 import { pautadoPorGrupo, valorDeRango, rangoNivel, nivelVolumen, cuentaSerie, esGrande as esGrandeVol } from './volumen.js';
@@ -237,6 +237,10 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // extras.arbol: { estados: { 'atasco:<ejercicio>': {…} }, lento, serie (encendidos), suaves: [lunes], dudas: [ids],
   //                 semanaDelPlan, mesesEntrenando, tecnica: { molestia } (con 'arbol_tecnica' encendido) }
   const A = extras?.arbol && !soloKilos && normal ? extras.arbol : null;
+  // (capítulo de esfuerzo, punto 13, P: 'limite_semana') las series al límite de la semana hecha. Se mira antes del árbol:
+  // si esta semana frena un ejercicio (no sube ni kilos ni series), la escalera se salta «una serie más» (logica/arbol.js)
+  const fl = extras?.limiteSemana && !soloKilos && normal
+    ? frenoLimite({ pautas, hechas, ejercicios, referencias: ((extras?.referencia?.referencias) || []).filter((x) => x && !x.ojo).map((x) => x.sesion_ejercicio_id) }) : null;
   const pasos = {};          // id de la pauta → su paso
   const cambiosArbol = {};   // clave → valor nuevo | null (lo que hay que guardar si esta semana se crea)
   if (A) {
@@ -363,7 +367,9 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       } else if (menosG) cambiosArbol[claveMenos(id)] = null;   // (ya volvió hace una semana o más: no queda nada que recordar)
       // (¿lo apunta?) a punto de entrar en la escalera con un tercio o más de las series de esa semana sin apuntar: la app no
       // decide; le pide que las apunte
-      const dudas = (A.dudas || []).includes(id);
+      // (16/12/2026, Pelayo) las dudas esperan su serie de referencia como mucho dos semanas; después, como si no las hubiera
+      const esperaG = A.estados?.[claveEspera(id)]?.desde || null;
+      const dudas = (A.dudas || []).includes(id) && !esperaVencida(esperaG, lunesNuevo);
       if (!estado && igual && !dudas && !ej.por_tiempo && leFaltaApuntar(xs.reduce((k, { p }) => k + hechoDe(p).length, 0), xs.reduce((k, { p }) => k + (n(p.series) ?? 0), 0))) {
         di({ nombre: 'apunta', peldano: null, nuevo: true, fin: false, texto: textoApunta(nom), linea: lineaVolumen('apunta', nom) });
         continue;
@@ -382,12 +388,14 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
       const blanco = n(estado?.sesion) != null ? xs.find(({ p }) => indiceDe(p.sesion_id) === n(estado.sesion)) || xs[0] : xs.find(({ p }) => p.sesion_id === destino) || xs[0];
       const conLaSerie = antigua ? xs : [blanco];
       const paso = pasoArbol({
-        estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas,
+        estado, hoy: lunesNuevo, atascado: igual, marcaAhora, subeKilos: xs.some(({ p, nueva }) => kgMax(nueva) > kgMax(p)), dudas, espera: esperaG,
         ctx: { porTiempo: !!ej.por_tiempo, series: antigua ? Math.max(0, ...xs.map(({ p }) => n(p.series) ?? 0)) : n(blanco.p.series) ?? 0, otraEnSesion: !estado?.series_antes && conSerie.has(blanco.p.sesion_id), llegaMal,
           semanaDelPlan: A.semanaDelPlan ?? null, semanasConEl: semanasConEl(id), basico: (ej.tipo || []).includes('basico'), mesesEntrenando: A.mesesEntrenando ?? null, lento: A.lento !== false, serie: A.serie === true, sabe, masNo,
+          limite: !!fl && xs.some(({ p }) => fl.frena.has(p.id)),
           // (capítulo de técnicas avanzadas, punto 12, P: 'arbol_tecnica') el segundo peldaño, una técnica en la última serie
           tecnica: puedeTec ? tecnicaArbol(ej) : null },
       });
+      if ((paso.espera || null) !== (esperaG ? String(esperaG).slice(0, 10) : null)) cambiosArbol[claveEspera(id)] = paso.espera ? { desde: paso.espera } : null;
       if (!paso.estado && !paso.accion && !paso.fin && !estado) continue;
       // vuelve a sus series de antes
       if (paso.quitaSerie != null) for (const { nueva } of conLaSerie) {
@@ -423,7 +431,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
         extra = A.escalon?.nombre ? { nombre: 'escalon', texto: textoEscalon(g, sesiones.length, A.escalon.nombre) } : { nombre: 'techo', texto: textoTecho(g, sesiones.length) };
         if (!rg) cambiosArbol[claveReparto(g)] = { desde: lunesNuevo };
       }
-      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, ...(pregunta ? { pregunta } : {}), ...(extra ? { extra } : {}), linea: paso.nuevo || paso.accion === 'referencia' ? lineaRevision(paso.accion, nom) : null };
+      for (const { p } of xs) pasos[p.id] = { nombre: paso.accion, peldano: paso.peldano, nuevo: paso.nuevo, fin: paso.fin, texto, ...(pregunta ? { pregunta } : {}), ...(extra ? { extra } : {}), linea: paso.nuevo ? lineaRevision(paso.accion, nom) : null };
       if (paso.fin || (estado && !paso.estado)) cambiosArbol[clave] = null;
       else if (paso.estado && JSON.stringify(paso.estado) !== JSON.stringify(estado)) cambiosArbol[clave] = paso.estado;
     }
@@ -483,8 +491,7 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
   // (capítulo de esfuerzo, punto 13, P: 'limite_semana') demasiadas series al límite: en esos ejercicios, esta semana no sube
   // (ni kilos ni series; lo que ya frena una zona o baja por estancarse, con su motivo)
   const frenosLimite = new Set();
-  if (extras?.limiteSemana && !soloKilos && normal) {
-    const fl = frenoLimite({ pautas, hechas, ejercicios, referencias: ((extras?.referencia?.referencias) || []).filter((x) => x && !x.ojo).map((x) => x.sesion_ejercicio_id) });
+  if (fl) {
     const n = (x) => (x == null || x === '' ? null : Number(x));
     [...sesiones].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((ses, i) => {
       [...(porSesion[ses.id] || [])].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).forEach((p, j) => {

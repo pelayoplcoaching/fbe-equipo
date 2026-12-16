@@ -90,8 +90,9 @@ function revisarSemana(s, persona, k) {
   // «una serie más» (la escalera del atasco), como mucho en un ejercicio de cada sesión (las series que añade la propia
   // plantilla de una semana a otra no cuentan: son su plan)
   const masPorSesion = new Map();
-  for (const f of rev.porque || []) if (f.paso?.nombre === 'serie' && f.paso?.nuevo !== false) masPorSesion.set(f.sesion, (masPorSesion.get(f.sesion) || 0) + 1);
-  for (const [sesion, n] of masPorSesion) if (n > 1) mal.push(`${donde}: «una serie más» en ${n} ejercicios de la sesión ${sesion + 1} a la vez`);
+  for (const f of rev.porque || []) if (f.paso?.nombre === 'serie' && f.paso?.nuevo !== false) masPorSesion.set(f.sesion, [...(masPorSesion.get(f.sesion) || []), `${f.nombre} ${f.antes?.series}→${f.despues?.series}`]);
+  if (process.env.FBE_DIAG && masPorSesion.size) console.log(`    ${donde}:`, JSON.stringify([...masPorSesion]));
+  for (const [sesion, xs] of masPorSesion) if (xs.length > 1) mal.push(`${donde}: «una serie más» en ${xs.length} ejercicios de la sesión ${sesion + 1} a la vez (${xs.join(', ')})`);
   if (rev.nota != null && (typeof rev.nota !== 'string' || RARO.test(rev.nota))) mal.push(`${donde}: la nota sale rara («${String(rev.nota).slice(0, 160)}»)`);
   const vistos = new Set();
   for (const f of rev.porque || []) {
@@ -112,6 +113,7 @@ async function persona(nombre, plan) {
     const s = await t.semana(plan(k));
     semanas.push(s);
     problemas.push(...revisarSemana(s, nombre, k));
+    if (process.env.FBE_DIAG === '2') for (const f of s.rev?.porque || []) if (f.paso?.nombre || (f.frenos || []).length) console.log(`        s${f.sesion + 1} ${f.nombre}: ${f.paso?.nombre || '-'}${f.paso?.nuevo ? '*' : ''} ${f.antes?.kg}kg×${f.antes?.series} → ${f.despues?.kg}kg×${f.despues?.series} [${(f.frenos || []).join(',')}]`);
     if (process.env.FBE_DIAG) console.log(`    · semana ${k}: ${s.rev?.semana} · ${s.rev?.porque?.length ?? 0} tarjetas · pasos ${[...new Set((s.rev?.porque || []).map((f) => f.paso?.nombre).filter(Boolean))].join('/') || '-'} · frenos ${[...new Set((s.rev?.porque || []).flatMap((f) => f.frenos || []))].join('/') || '-'} · nota «${String(s.rev?.nota || '').slice(0, 90)}»`);
   }
   return { t, semanas, problemas };
@@ -137,6 +139,22 @@ async function persona(nombre, plan) {
   const primero = semanas[0], ultimo = semanas[semanas.length - 1];
   const cambian = ultimo.nuevas.filter((p) => { const a = primero.antes.find((q) => q.ejercicio_id === p.ejercicio_id); return a && !p.ejercicio?.por_tiempo && (Number(p.carga_sugerida_kg || 0) !== Number(a.carga_sugerida_kg || 0) || p.series !== a.series); });
   check(cambian.length >= 1, `atascado doce semanas, la app hace algo (${cambian.length} ejercicios con otros kilos o series)`);
+  // (16/12/2026, Pelayo, 13:05) si le queda la duda de su esfuerzo, espera su serie de referencia como mucho dos semanas:
+  // la frase sale solo la primera, y a la tercera ese ejercicio ya está en la escalera
+  const conRef = (s) => new Set((s.rev?.porque || []).filter((f) => f.paso?.nombre === 'referencia').map((f) => f.ejercicio_id));
+  const nuevaRef = (s) => new Set((s.rev?.porque || []).filter((f) => f.paso?.nombre === 'referencia' && f.paso?.nuevo).map((f) => f.ejercicio_id));
+  const veces = {}, primeraRef = {};
+  semanas.forEach((s, k) => {
+    for (const id of nuevaRef(s)) veces[id] = (veces[id] || 0) + 1;
+    for (const id of conRef(s)) if (primeraRef[id] == null) primeraRef[id] = k;
+  });
+  const esperan = Object.keys(primeraRef);
+  const lineasRef = semanas.filter((s) => /una serie de referencia/.test(s.rev?.nota || '')).length;
+  check(esperan.length >= 1 && esperan.every((id) => veces[id] === 1) && lineasRef === 1,
+    `la serie de referencia se propone una vez por ejercicio, y la frase de la nota sale una sola semana (${esperan.length} ejercicios; frase en ${lineasRef} semanas)`);
+  const tarda = esperan.map((id) => semanas.slice(primeraRef[id]).findIndex((s) => !conRef(s).has(id)));
+  check(esperan.length >= 1 && tarda.every((k) => k >= 1 && k <= 2) && esperan.every((id) => semanas.slice(primeraRef[id] + 2).some((s) => (s.rev?.porque || []).some((f) => f.ejercicio_id === id && ['lento', 'serie', 'tecnica', 'baja', 'cambiar'].includes(f.paso?.nombre)))),
+    `sin hacerla, como mucho dos semanas esperando; después, su escalera (esperas de ${tarda.join(', ')} semanas)`);
 }
 
 // ---------- 3. El que llega mal: siempre «mal», lo de abajo del rango ----------

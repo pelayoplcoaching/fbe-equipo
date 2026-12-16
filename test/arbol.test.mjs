@@ -106,8 +106,10 @@ const filasA = [
 const ps = pasosDeSemana(filasA);
 check(ps.length === 2 && ps[0].ejercicio_id === 'a' && ps[0].paso === 'lento' && ps[0].cambiable && ps[1].ejercicio_id === 'b' && ps[1].paso === 'serie' && /una serie más/.test(ps[1].texto),
   'tarjeta solo del paso que empieza esta semana (bajar despacio o una serie más), una por ejercicio');
-check(pasosDeSemana([fl('r', 'Prensa', { nombre: 'referencia', nuevo: false, texto: textoPaso('referencia', 'Prensa') })])[0].cambiable === false && pasosDeSemana([]).length === 0 && pasosDeSemana(null).length === 0,
+check(pasosDeSemana([fl('r', 'Prensa', { nombre: 'referencia', nuevo: true, texto: textoPaso('referencia', 'Prensa') })])[0].cambiable === false && pasosDeSemana([]).length === 0 && pasosDeSemana(null).length === 0,
   'la de la serie de referencia no ofrece cambiarlo; sin filas, nada');
+check(pasosDeSemana([fl('r', 'Prensa', { nombre: 'referencia', nuevo: false, texto: textoPaso('referencia', 'Prensa') })]).length === 0,
+  'la tarjeta de la serie de referencia, solo la semana en que se propone (16/12/2026)');
 let at = atascosDeSemana(filasA);
 check(at.cambiar.length === 1 && at.cambiar[0].ejercicio_id === 'e' && !at.rutina, 'con el árbol, el cambio solo se propone en su último peldaño (la bajada ya no lo propone)');
 at = atascosDeSemana(filasA, {}, [], ['a']);
