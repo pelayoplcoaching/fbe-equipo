@@ -30,10 +30,12 @@ check(JSON.stringify(salud) === JSON.stringify(['agujetas', 'dolor', 'enfermedad
 check(/para y habla con tu médico/.test(respuestaDe('dolor').r) && /La app no valora el dolor/.test(respuestaDe('dolor').r), 'y «¿Y si me duele algo?» conserva las señales para parar y que la app no valora el dolor');
 
 console.log('\nLo apagado hasta que Pelayo lo vea');
-check(APAGADO.size === 23 && !APAGADO.has('dias_mas') && encendido('dias_mas') && ['molestia_sigue', 'molestia_frena', 'primera_serie', 'descarga_senales', 'sesion_corta', 'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja', 'referencia', 'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'mas_ligero', 'sesiones_cortas', 'arbol_tecnica', 'descarga_ofrecida', 'temporada_corta'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
-  && ['salud_nueva', 'lecciones_momento', 'checkin_responde', 'notas_lunes', 'dia_a_dia', 'enfermo', 'salud_al_dia', 'alarma', 'suave', 'dos_duras', 'variante', 'kilos_partida', 'medico',
+check(APAGADO.size === 2 && ['molestia_sigue', 'molestia_frena'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
+  && ['dias_mas', 'primera_serie', 'descarga_senales', 'sesion_corta', 'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja', 'referencia',
+    'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'mas_ligero', 'sesiones_cortas', 'arbol_tecnica', 'descarga_ofrecida', 'temporada_corta',
+    'salud_nueva', 'lecciones_momento', 'checkin_responde', 'notas_lunes', 'dia_a_dia', 'enfermo', 'salud_al_dia', 'alarma', 'suave', 'dos_duras', 'variante', 'kilos_partida', 'medico',
     'respuestas_comida', 'comida_fuera', 'hambre', 'me_he_pasado', 'celebracion', 'comida_viaje', 'aviso_peso', 'checkin_comida', 'lecciones_comida', 'salud_comida', 'molestias_zona', 'como_llegas'].every((k) => !APAGADO.has(k) && encendido(k))
-  && encendido('otra_cosa'), 'lo apagado (26/11: Pelayo encendió 25; quedan las dos que sustituye el motor de molestias, las tres reglas nuevas del día a día y, v0.260, las siete de la constancia); la vista previa lo enciende');
+  && encendido('otra_cosa'), 'lo apagado (16/12: Pelayo encendió las 21 que quedaban; solo siguen apagadas las dos que sustituye el motor de molestias); la vista previa lo enciende');
 check(PENDIENTES.length >= 3 && PENDIENTES.every((x) => x.cat === 'salud') && PENDIENTES.every((p) => respuestas().some((x) => x.id === p.id && !x.pendiente)),
   `las ${PENDIENTES.length} respuestas de salud nuevas salen (encendidas el 26/11), sin la marca de pendiente`);
 check(respuestaDe('resfriado')?.pendiente === false, 'y se llega a ellas por su clave');
@@ -59,11 +61,11 @@ check(NECESITAS.length === 17 && NECESITAS.every(([id, t, icono, que]) => id && 
   const de = (o) => necesitasPara(o).map((x) => x[0]).join();
   check(de({}) === 'viaje,duele,herramientas' && necesitasPara({})[0][3] === 'respuesta:viaje' && ids.has('viaje'), 'sin plan y sin la migración 100: «Me voy de viaje» (su respuesta de siempre), «Me duele algo» y (v0.254) «Más herramientas»');
   check(de({ con100: true }) === 'viaje,duele,objetivo,herramientas' && necesitasPara({ con100: true })[0][3] === 'accion:viaje', 'sin plan, con la 100: además su objetivo (el viaje, con fechas); la pregunta para el directo, oculta (v0.251)');
-  check(de({ conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,plan,herramientas', 'con plan y sin la 100: lo que no guarda notas (y, encendido el 26/11, «Estoy enfermo»)');
-  check(de({ con100: true, conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,objetivo,plan,herramientas', 'con todo: trece (con «Estoy enfermo» y la semana suave; ni el directo, que está oculto)');
-  check(de({ con100: true, conPlan: true, conMedicacion: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,objetivo,plan,medicacion,herramientas' && de({ conMedicacion: true }) === 'viaje,duele,medicacion,herramientas',
+  check(de({ conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,temporada,plan,herramientas', 'con plan y sin la 100: lo que no guarda notas (y, encendidos el 26/11 y el 16/12, «Estoy enfermo» y la temporada con menos tiempo)');
+  check(de({ con100: true, conPlan: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,herramientas', 'con todo: catorce (con «Estoy enfermo», la semana suave y la temporada con menos tiempo; ni el directo, que está oculto)');
+  check(de({ con100: true, conPlan: true, conMedicacion: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,medicacion,herramientas' && de({ conMedicacion: true }) === 'viaje,duele,medicacion,herramientas',
     '(v0.254) «Mi medicación y el ejercicio», solo a quien dijo que toma medicación a diario (con plan o sin él)');
-  check(de({ con108: true }) === 'viaje,duele,pruebas,herramientas' && de({ con100: true, conPlan: true, con108: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,objetivo,plan,pruebas,herramientas',
+  check(de({ con108: true }) === 'viaje,duele,pruebas,herramientas' && de({ con100: true, conPlan: true, con108: true }) === 'falle,viaje,duele,enfermo,tiempo,sitio,ejercicio,dias,rutina,suave,temporada,objetivo,plan,pruebas,herramientas',
     '(v0.255) «Mis pruebas», solo con la 108 (donde se guardan; con plan o sin él)');
   check(de({ con100: true, conPlan: true, previa: true }) === NECESITAS.map((x) => x[0]).filter((id) => id !== 'directo' && id !== 'medicacion' && id !== 'pruebas').join() && de({ conPlan: true, previa: true }).includes('enfermo') && !de({ conPlan: true, previa: true }).includes('suave'),
     'con la vista previa, también «Estoy enfermo» y «Necesito una semana suave» (esta, solo con la 100); el directo, tampoco ahí: no espera visto bueno');

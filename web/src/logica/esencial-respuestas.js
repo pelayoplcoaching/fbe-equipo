@@ -153,51 +153,18 @@ export const PENDIENTES = [
 // dos_duras, variante, kilos_partida, medico, respuestas_comida, comida_fuera, hambre, me_he_pasado, celebracion,
 // comida_viaje, aviso_peso, checkin_comida, lecciones_comida, salud_comida, molestias_zona y como_llegas (siguen en
 // «Por revisar», como «Encendido en la app», para corregir sus textos).
+// (16/12/2026, formulario «Lo apagado de FBE Esencial», respuestas de Pelayo a las 12:31: «1c 2c 3a … 23a») encendidas
+// para todos las 21 que seguían apagadas: la regla de la primera serie, la sesión corta con superseries, «Quiero sesiones
+// más cortas», más ligero con una molestia, la serie de referencia, el peso de partida, el peso que no sale, demasiadas
+// series al límite, una serie menos y una serie más en un ejercicio atascado, la técnica en la última serie, la descarga
+// por señales, la descarga ofrecida, la temporada con menos tiempo y las siete de la constancia (aviso suave, la vuelta con
+// su escala, el plan mínimo, los avisos del móvil y su plan B, que piden la migración 111, la revisión de la semana 6 y
+// antes de la baja). Siguen en «Por revisar», como «Encendido en la app», para corregir sus textos.
 export const APAGADO = new Set([
   // (v0.247, tanda 6) las sustituye el motor de molestias (v0.257): el seguimiento de una molestia a los 3 y 7 días y, con
-  // una molestia en la zona, no sube (con las zonas del cuestionario de lesiones ya no sabe a qué ejercicios frenar)
-  'molestia_sigue', 'molestia_frena',
-  // (v0.259, el día a día) la segunda serie de cada ejercicio sale de cómo fue la primera (D6), una descarga por señales si
-  // llega antes que la de su plantilla (D9) y, con 20-30 minutos, la sesión corta con superseries (D10)
-  'primera_serie', 'descarga_senales', 'sesion_corta',
-  // (v0.260, la constancia) el aviso suave cuando se le pasan dos sesiones (C1), la vuelta con la escala de Pelayo (C2), el
-  // plan mínimo (C3), los avisos de constancia del móvil (C4, con la migración 111), su plan B (C5), la revisión de la
-  // semana 6 (C7) y lo de antes de la baja (C9)
-  'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja',
-  // (3/12/2026, capítulo de esfuerzo, migración 122) la serie de referencia que propone la app (una serie hasta el límite
-  // en una máquina): apagada hasta que Pelayo la pruebe en su cuenta y la encienda
-  'referencia',
-  // (3/12/2026, capítulo de esfuerzo, punto 13) con muchas series al límite, la semana siguiente no sube en esos ejercicios
-  'limite_semana',
-  // (3/12/2026, capítulo de sobrecarga progresiva, migración 123) el segundo peldaño del árbol: una serie más en un
-  // ejercicio atascado. Es lo único en que la app le pone más trabajo a alguien: apagado hasta que Pelayo lo encienda
-  'una_serie_mas',
-  // (4/12/2026, capítulo de volumen, decisión B) atascado y sin recuperarse: una serie menos en ese ejercicio durante dos
-  // semanas. Con «una serie más», lo único en que la app cambia la cantidad de trabajo de alguien: apagado hasta que Pelayo
-  // lo encienda
-  'una_serie_menos',
-  // (4/12/2026, capítulo de carga y repeticiones, punto 7, decisión C) el peso nuevo que no sale: la semana siguiente vuelve
-  // al peso anterior. Cambia su carga sin que nadie la mire: apagado hasta que Pelayo lo encienda
-  'peso_no_sale',
-  // (4/12/2026, capítulo de carga y repeticiones, punto 6) tras el primer día con un ejercicio, la semana siguiente empieza
-  // con su peso de partida. Cambia su carga: apagado hasta que Pelayo lo encienda
-  'peso_partida',
-  // (4/12/2026, capítulo de carga y repeticiones, punto 9) con una zona en ámbar o rojo, la opción «más ligero y con más
-  // repeticiones» en lo que la carga mucho (la elige el atleta). Apagado hasta que Pelayo lo pruebe
-  'mas_ligero',
-  // (4/12/2026, capítulo de descansos entre series, puntos 12 y 13, decisión D) «Quiero sesiones más cortas»: 15 s menos de
-  // descanso cada semana en máquinas y pequeños (lo elige el atleta). Apagado hasta que Pelayo lo pruebe
-  'sesiones_cortas',
-  // (4/12/2026, capítulo de técnicas avanzadas, punto 12, decisión C) atascado en una máquina o un ejercicio pequeño, a quien
-  // lleva más de un año y más de 24 semanas en el plan: el segundo peldaño, una técnica en la última serie dos semanas en vez
-  // de una serie más. Cambia su entrenamiento: apagado hasta que Pelayo lo encienda
-  'arbol_tecnica',
-  // (4/12/2026, capítulo de periodización, punto 4, decisión A) a las ocho semanas seguidas apretando, la app le ofrece una
-  // semana suave (decide él; nunca en su primer año). Apagado hasta que Pelayo lo encienda
-  'descarga_ofrecida',
-  // (4/12/2026, capítulo de periodización, punto 7) «Viene una temporada con menos tiempo»: de una fecha a otra, su plan
-  // mínimo sin pedirlo cada lunes. Cambia su entrenamiento: apagado hasta que Pelayo lo pruebe
-  'temporada_corta']);
+  // una molestia en la zona, no sube (con las zonas del cuestionario de lesiones ya no sabe a qué ejercicios frenar).
+  // Pelayo, 16/12/2026: «Dejar apagado» las dos
+  'molestia_sigue', 'molestia_frena']);
 // (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa ('dias_mas') nacieron
 // apagados; encendidos para todos el 9/12/2026 con el visto bueno de Pelayo a la tanda de FBE Esencial de la nutrición
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)

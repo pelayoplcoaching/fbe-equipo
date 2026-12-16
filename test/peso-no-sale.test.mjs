@@ -34,7 +34,7 @@ check(textoPesoNoSale('Press banca', { de: 62.5, kg: 60, motivo: 'limite' }) ===
   && /la primera serie se quedó corta: /.test(textoPesoNoSale('Remo', { de: 50, kg: 47.5, motivo: 'corta' })), 'la frase de la nota de la semana');
 const e = explicar({ nombre: 'Press banca', tipo: 'mantener', frenos: ['peso_no_sale'], peso_no_sale: { de: 62.5, kg: 60, motivo: 'limite' }, hecho: [{ kg: 62.5, reps: 6, rpe: 10 }], antes: { kg: 62.5, min: 6, max: 10, series: 3 }, despues: { kg: 60, min: 6, max: 10, series: 3 } });
 check(e.corto === 'Vuelve a 60 kg' && e.texto === 'Con 62,5 kg la primera serie salió al límite. Esta semana vuelves a 60 kg y buscas una repetición más; cuando la tengas, subimos otra vez.', `su «¿Por qué?» (${e.texto})`);
-check(APAGADO.has('peso_no_sale') && REVISAR.some((r) => r.clave === 'peso_no_sale' && /vuelve al peso anterior/.test(r.que)), 'sale apagado, con su ficha en el panel');
+check(!APAGADO.has('peso_no_sale') && REVISAR.some((r) => r.clave === 'peso_no_sale' && /vuelve al peso anterior/.test(r.que)), 'encendido (Pelayo, 16/12), con su ficha en el panel');
 
 console.log('\nEn el motor, con la semana de Tomás');
 const hoy = hoyISO();

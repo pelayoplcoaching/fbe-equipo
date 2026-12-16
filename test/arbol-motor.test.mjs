@@ -10,6 +10,11 @@ const E = await import('../web/src/datos/api-esencial.js');
 const { pasosDeSemana, enLento, ARBOL } = await import('../web/src/logica/arbol.js');
 const { atascosDeSemana } = await import('../web/src/logica/seleccion.js');
 
+// (16/12/2026) Desde que Pelayo encendió lo apagado, la serie de referencia está encendida y, con dudas sobre el esfuerzo,
+// el árbol espera a su serie de referencia (lo mira test/arbol-dudas.test.mjs y, todo junto, la simulación de 12 semanas,
+// test/esencial-12-semanas.test.mjs). Esta prueba mira la escalera sola: la serie de referencia, apagada aquí.
+const { APAGADO: APAGADO_AQUI } = await import('../web/src/logica/esencial-respuestas.js');
+APAGADO_AQUI.add('referencia');
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
 

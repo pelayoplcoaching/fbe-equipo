@@ -36,7 +36,7 @@ check(trasSeriePrimerDia({ kg: null, reps: 10, rpe: 8 }) === null && trasSeriePr
   'sin kilos, sin esfuerzo o sin margen para bajar, nada');
 check(pesoPartida([{ numero: 1, kg: 30, reps: 10, rpe: 5 }, { numero: 2, kg: 35, reps: 10, rpe: 7.5 }, { numero: 3, kg: 37.5, reps: 9, rpe: 8.5 }], { rpeObjetivo: 8, repsMin: 8 }) === 37.5
   && pesoPartida([{ numero: 1, kg: 30, reps: 10, rpe: 5 }], { rpeObjetivo: 8, repsMin: 8 }) === null, 'su peso de partida: el de la última serie en su zona (si ninguna, ninguno)');
-check(textoPartidaPorque(37.5) === 'El primer día encontraste tu peso: 37,5 kg. Esta semana empiezas ahí.' && APAGADO.has('peso_partida') && REVISAR.some((r) => r.clave === 'peso_partida'), 'su «¿Por qué?»; sale apagado y con su ficha');
+check(textoPartidaPorque(37.5) === 'El primer día encontraste tu peso: 37,5 kg. Esta semana empiezas ahí.' && !APAGADO.has('peso_partida') && REVISAR.some((r) => r.clave === 'peso_partida'), 'su «¿Por qué?»; encendido (Pelayo, 16/12) y con su ficha');
 
 console.log('\nEn la sesión');
 const ses = readFileSync(new URL('../web/src/ui/atleta/Sesion.jsx', import.meta.url), 'utf8');

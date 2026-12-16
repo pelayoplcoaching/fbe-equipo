@@ -57,7 +57,7 @@ check(guiaTecnica('parciales') === 'Ahora, 4 o 5 medias repeticiones desde abajo
 check(conTecnicaArbol(ps, null) === ps, 'sin la regla, nada');
 const ses = lee('web/src/ui/atleta/Sesion.jsx'), motor = lee('web/src/logica/esencial-motor.js'), apiE = lee('web/src/datos/api-esencial.js');
 check(/encendido\('arbol_tecnica', previaDemo\)/.test(ses) && /conTecnicaArbol\(/.test(ses) && /tecnica: puedeTec \? tecnicaArbol\(ej\) : null/.test(motor) && /tecnica: on\('arbol_tecnica'\)/.test(apiE), 'la sesión, el motor y sus datos la usan solo con la regla encendida');
-check(APAGADO.has('arbol_tecnica') && /más de un año/.test(REVISAR_POR.arbol_tecnica?.que || '') && /Llevas tres semanas igual en \{ejercicio\}/.test(REVISAR_POR.arbol_tecnica?.que || ''), 'sale apagada, con su ficha en el panel');
+check(!APAGADO.has('arbol_tecnica') && /más de un año/.test(REVISAR_POR.arbol_tecnica?.que || '') && /Llevas tres semanas igual en \{ejercicio\}/.test(REVISAR_POR.arbol_tecnica?.que || ''), 'encendida (Pelayo, 16/12), con su ficha en el panel');
 
 console.log('\nEl informe del catálogo (punto 16)');
 const porNombre = new Map([['sentadilla con barra', { nombre: 'Sentadilla con barra', tipo: ['basico'], grupos_musculares: ['cuadriceps'] }], ['curl femoral', { nombre: 'Curl femoral', tipo: ['aislamiento'], grupos_musculares: ['isquiotibiales'] }],

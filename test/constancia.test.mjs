@@ -118,7 +118,7 @@ console.log('\nC11: el panel, por riesgo');
 console.log('\nApagado');
 {
   const claves = ['constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja'];
-  check(claves.every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true) && REVISAR_POR[k]) && revisarCompleto(), 'las siete, apagadas hasta el visto bueno de Pelayo (en «Por revisar»)');
+  check(claves.every((k) => !APAGADO.has(k) && encendido(k) && REVISAR_POR[k]) && revisarCompleto(), 'las siete, encendidas (Pelayo, 16/12), con su ficha en «Por revisar» para sus textos');
   const sql = lee('supabase/migraciones/111_constancia.sql');
   check(/clave = 'avisos_constancia' and \(x\.encendido or x\.solo_atleta = d\.atleta_id\)/.test(sql), 'los avisos del móvil, solo con «Los avisos de constancia» encendido (o probándolo en una cuenta)');
 }

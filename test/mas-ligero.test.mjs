@@ -36,7 +36,7 @@ check(pautaMasLigera({ series: 3, reps_min: 6, reps_max: 8, series_detalle: [{ k
   'con series una a una, igual; sin kilos de los que partir, sin kilos (que busque el peso)');
 check(TEXTO_MAS_LIGERO === 'Mismo ejercicio, más ligero y con más repeticiones. De 15 a 20 con menos peso: la zona trabaja y carga menos. Si pasa de 3 sobre 10, para y cambia de ejercicio.'
   && BOTON_MAS_LIGERO === 'Más ligero, de 15 a 20' && BOTON_COMO_ESTABA === 'Como estaba' && claveLigero('pm') === 'ligero:pm', 'la frase aprobada, sus botones y lo que se recuerda');
-check(APAGADO.has('mas_ligero') && REVISAR.some((r) => r.clave === 'mas_ligero'), 'sale apagado, con su ficha en el panel');
+check(!APAGADO.has('mas_ligero') && REVISAR.some((r) => r.clave === 'mas_ligero'), 'encendido (Pelayo, 16/12), con su ficha en el panel');
 
 const ui = readFileSync(new URL('../web/src/ui/atleta/EsencialDolorSesion.jsx', import.meta.url), 'utf8');
 check(ui.includes("encendido('mas_ligero', previa)") && ui.includes('data-mas-ligero') && ui.includes('S.pautaMasLigera(p)') && ui.includes('S.claveLigero(x.ejercicio_id)') && ui.includes("aria-pressed={conLigero(x) ? 'true' : 'false'}"),
