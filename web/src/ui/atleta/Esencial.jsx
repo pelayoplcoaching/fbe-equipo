@@ -898,7 +898,7 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
           cuenta ui/atleta/pila-avisos.jsx entre las tarjetas de Hoy; esta marca le dice dónde está Hoy */}
       <span class="pav-ancla" hidden ref={pila} />
       {/* (v0.246) el saludo del día y, si toca, las agujetas, la vuelta tras unos días sin entrenar o un plan más corto */}
-      {conPlan && <CercaArriba p={p} cuestionario={cuestionario} recargar={recargar} abrirSesion={abrirSesion} />}
+      {conPlan && <CercaArriba p={p} cuestionario={cuestionario} recargar={recargar} abrirSesion={abrirSesion} irA={irA} />}
       {/* (v0.260) cuando se tuerce: el aviso suave, el plan mínimo, «¿Te lo ponemos más fácil?» y la semana 6 */}
       {conPlan && CLAVES_CONSTANCIA.some((k) => encendido(k, previaHoy)) && <ConstanciaArriba p={p} cuestionario={cuestionario} recargar={recargar} />}
       {/* (v0.248) la primera semana que se le tuerce, su porqué (el que escribió antes de empezar) */}

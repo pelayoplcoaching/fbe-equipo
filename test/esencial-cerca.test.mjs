@@ -96,6 +96,22 @@ console.log('\n(1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año»
   check(/<AntesDePagar que=\{antes\}/.test(cerca) && /titulo=\{tituloHoja \|\| undefined\}/.test(cerca) && /apuntar\(\); alCerrar\(\)/.test(lee('web/src/ui/EsencialSuscripcion.jsx')),
     'en Hoy, abajo, con «Ver lo que llevas» (la hoja de siempre con su título); y el cambio de plan lo apunta');
 }
+
+console.log('\n(1.0.5, punto 6) Tu último aviso de la comunidad, también en Hoy');
+{
+  const { ultimoAvisoComunidad } = await import('../web/src/datos/api-esencial.js');
+  let pedido = null;
+  const conFilas = (filas) => ({ select: async (tabla, f) => { pedido = { tabla, ...f }; return filas; } });
+  const ahora = Date.parse('2027-01-20T10:00:00Z');
+  const x = await ultimoAvisoComunidad(conFilas([{ id: 'p1', texto: 'Esta semana, el vídeo de la sentadilla', creado_en: '2027-01-19T08:00:00Z', oculta: false }]), { ahora });
+  check(x?.id === 'p1' && pedido.tabla === 'comunidad_posts' && pedido.eq.tipo === 'aviso' && pedido.gte.creado_en === '2027-01-13T10:00:00.000Z' && pedido.lte.creado_en === '2027-01-20T10:00:20.000Z' && pedido.limit === 1,
+    'el último aviso de Pelayo de los últimos siete días (los programados, cuando ya han salido)');
+  check(await ultimoAvisoComunidad(conFilas([]), { ahora }) === null && await ultimoAvisoComunidad(conFilas([{ id: 'p2', texto: 'x', oculta: true }]), { ahora }) === null
+    && await ultimoAvisoComunidad(conFilas([{ id: 'p3', texto: '  ', oculta: false }]), { ahora }) === null, 'sin aviso, oculto o vacío: nada');
+  const cerca = lee('web/src/ui/atleta/EsencialCerca.jsx');
+  check(/<AvisoComunidad irA=\{irA\} \/>/.test(cerca) && /irA=\{irA\} \/>\}/.test(lee('web/src/ui/atleta/Esencial.jsx')) && /class="aviso-coach cer-aviso-com"/.test(cerca) && /leer\(`fbe-equipo-visto:\$\{api\?\.uid\?\.\(\) \|\| ''\}`\)/.test(cerca) && /const claveVisto = \(uid\) => `fbe-equipo-visto:\$\{uid \|\| ''\}`/.test(lee('web/src/ui/comunidad-local.js')) && /String\(x\.creado_en\) <= visto/.test(cerca) && !/comunidad_visto/.test(cerca),
+    'arriba en Hoy, con la cara de los avisos de siempre; no sale si ya lo vio en Equipo (en este móvil) o lo cerró; y no cuenta como visita a Equipo');
+}
 let r = retoSemana({ ss: unaHecha, equipo: { con: 12, completas: 3, entrenando: 7 } });
 check(r.texto === 'Reto de la semana: tus 2 sesiones. Llevas 1.' && r.gente === 'Ya lo han conseguido 3 personas de FBE Esencial, y 4 más van en ello.' && !r.hecho, `el reto de la semana, con cuántos lo llevan («${r.gente}»)`);
 check(retoSemana({ ss: unaHecha, equipo: null }).gente === null && retoSemana({ ss: unaHecha, equipo: { con: 3, completas: 1, entrenando: 2 } }).gente === null && retoSemana({ ss: [] }) === null

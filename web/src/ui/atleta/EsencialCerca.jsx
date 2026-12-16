@@ -15,6 +15,9 @@ import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMEST
 // (1.0.5, punto 10) antes de pagar: su suscripción de Apple (cuándo se renueva) y el precio de su plan en la tienda
 import { suscripcionVigente, resumenSuscripcion, precioRenovacion, diaMes, CLAVE_CAMBIO } from '../../logica/suscripcion-apple.js';
 import { planes } from '../esencial-compra.js';
+// (1.0.5, punto 6) su último aviso de la comunidad, también en Hoy (con la cara de los avisos de siempre; el texto, sin sus
+// enlaces: importar ui/Enlaces.jsx engordaba lo que se descarga al abrir, y el aviso entero está en Equipo)
+import { LOBO } from '../marca-lobo.js';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
@@ -46,7 +49,33 @@ const useHechas = (p) => {
 };
 
 // ---------- Arriba, en Hoy: el saludo y lo que toca atender hoy ----------
-export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion }) {
+// ---------- (1.0.5, punto 6) Tu último aviso de la comunidad, también en Hoy ----------
+// Para quien no entra en Equipo: el último aviso de Pelayo de los últimos siete días, si no ha abierto Equipo desde que
+// salió (lo que ya recuerda este móvil para «Nuevo», ui/comunidad-local.js) ni lo ha cerrado aquí. No cuenta como visto en
+// la comunidad (eso apunta además su visita a Equipo).
+function AvisoComunidad({ irA = null }) {
+  const { api, backend, atleta } = useApp();
+  const k = `fbe-aviso-com-fuera:${atleta.id}`;
+  const [fuera, setFuera] = useState(() => leer(k));
+  const a = useCarga(() => datos.ultimoAvisoComunidad(backend).catch(() => null), [atleta.id], { recuerdo: `aviso-com:${atleta.id}` });
+  const x = a.datos;
+  // (la clave de ui/comunidad-local.js, leída aquí sin importarlo: importarlo engordaba lo que se descarga al abrir)
+  const visto = leer(`fbe-equipo-visto:${api?.uid?.() || ''}`);
+  if (!x || fuera === x.id || (visto && String(x.creado_en) <= visto)) return null;
+  return (
+    <section class="aviso-coach cer-aviso-com" aria-label="Aviso de Pelayo en Equipo">
+      <img class="aviso-lobo" src={LOBO} alt="" width="36" height="36" aria-hidden="true" />
+      <div class="pila-xs">
+        <span class="mini aviso-de">De Pelayo, en Equipo</span>
+        <TresLineas como="div" clase="aviso-coach-texto"><span>{x.texto}</span></TresLineas>
+        {irA && <button type="button" class="btn-texto mini" style="justify-self:start" onClick={() => irA('equipo')}>Ver en Equipo</button>}
+      </div>
+      <button class="btn btn-icono plano amb-aviso-x" onClick={() => { guardar(k, x.id); setFuera(x.id); }} aria-label="Ocultar el aviso"><Icono n="cerrar" /></button>
+    </section>
+  );
+}
+
+export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion, irA = null }) {
   const { atleta } = useApp();
   const previa = usePrevia();
   const hoy = hoyISO();
@@ -76,6 +105,7 @@ export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion }) {
   const verAg = ag && !agFuera && (como || leer(kAg) !== '1');
   return (
     <>
+      <AvisoComunidad irA={irA} />
       {saludo && (
         <div class="cer-saludo" data-tipo={saludo.tipo} role="note" aria-label="Hoy">
           <strong class="cer-saludo-t">{saludo.texto}</strong>
