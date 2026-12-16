@@ -83,7 +83,7 @@ jobs:
             xcrun simctl install "$udid" "$app"
             corto="$(echo "$nombre" | tr -cd '[:alnum:]')"
             n=1
-            for escena in hoy descanso serie hecha vacio rpe; do
+            for escena in hoy descanso serie hecha vacio rpe lista pulso; do
               xcrun simctl launch --terminate-running-process "$udid" com.fuerzabasadaenevidencia.equipo.watchkitapp -capturas "$escena" > /dev/null
               sleep 8
               xcrun simctl io "$udid" screenshot "$out/reloj-${corto}-${n}-${escena}.png" > /dev/null

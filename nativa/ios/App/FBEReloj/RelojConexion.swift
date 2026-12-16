@@ -20,6 +20,8 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     #if DEBUG
     /// (capturas de repaso: -capturas rpe) «¿Qué RPE?» ya abierta
     static var abrirRpe = false
+    /// (belleza 2, capturas de repaso: -capturas lista | pulso) la página de la sesión que se ve al abrir (1, la serie)
+    static var paginaDemo = 1
     #endif
 
     override init() {
@@ -53,9 +55,13 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
         case "descanso":
             vivo = SesionVivaReloj(["modo": "descanso", "sesion": "Pierna A", "ejercicio": "Sentadilla", "serie": "Serie 4 de 4 · 100 kg × 6", "hechas": 7, "total": 19, "fin": ahora + 95, "ini": ahora - 55, "desde": ahora - 1500])
             EntrenoReloj.shared.demo(bpm: 118)
-        case "serie":
-            vivo = SesionVivaReloj(["modo": "serie", "sesion": "Pierna A", "ejercicio": "Prensa", "serie": "Serie 2 de 3 · 160 kg × 10", "hechas": 11, "total": 19, "desde": ahora - 2400])
+        case "serie", "lista", "pulso":
+            // (belleza 2) la serie como se ve de verdad: con sus kilos y repeticiones para apuntarla desde el reloj
+            vivo = SesionVivaReloj(["modo": "serie", "sesion": "Pierna A", "ejercicio": "Prensa", "serie": "Serie 2 de 3 · 160 kg × 10", "hechas": 11, "total": 19, "desde": ahora - 2400,
+                                    "marca": "demo:2", "kg": 160.0, "reps": 10, "unidad": "kg", "paso": 2.5])
             EntrenoReloj.shared.demo(bpm: 134)
+            // (capturas de repaso, no van al App Store) las páginas de los lados
+            ConexionReloj.paginaDemo = escena == "lista" ? 0 : escena == "pulso" ? 2 : 1
         case "hecha":
             // (capturas de repaso, no van al App Store) la sesión ya hecha, con la racha
             datos = (try? JSONDecoder().decode(DatosWidgets.self, from: Data(json.replacingOccurrences(of: "\"estado\":\"entreno\"", with: "\"estado\":\"hecha\"").replacingOccurrences(of: "\"hechas\":2,\"total\":4}", with: "\"hechas\":3,\"total\":4,\"racha\":7}").replacingOccurrences(of: "{\"l\":\"V\",\"e\":\"hoy\"}", with: "{\"l\":\"V\",\"e\":\"hecho\"}").utf8)))
