@@ -672,13 +672,13 @@ struct BotonesDescanso: View {
 
     var body: some View {
         if conexion.alcanzable || conexion.sinIphone > 0 {
-            HStack {
+            // (belleza 2 · 5) hacia el centro, para que las esquinas redondas de la pantalla no los recorten
+            HStack(spacing: 22) {
                 Button { conexion.mandarAccion("mas30") } label: {
                     Text("+30 s").font(.cifraReloj(14)).foregroundStyle(.white)
                         .frame(width: 46, height: 46)
                         .background(Circle().fill(ColorReloj.cristal))
                 }
-                Spacer(minLength: 0)
                 Button { conexion.mandarAccion("saltar") } label: {
                     Image(systemName: "forward.end.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.black)
                         .frame(width: 46, height: 46)
