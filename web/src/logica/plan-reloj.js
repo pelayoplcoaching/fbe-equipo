@@ -6,12 +6,13 @@
 //   ejercicios: los de la sesión, en su orden; hechas: id → { numero: serie }; prox: { id, numero } (la que toca);
 //   propuestaDe(x, numero) → { kg, reps }; nombreDe(x) → el ejercicio que hace (con su variante); tempoDe(x) → «3-1-1» o
 //   null; descansoDe: como en la sesión; kgVista(kg) → en la unidad de la app.
+// (16/12/2026) rpeDe(x, numero, prop) → el RPE con el que empieza la corona si la serie lo pide (r), o null.
 import { trasSerie } from './calculos.js';
 import { nombreSerie } from './ahora-toca.js';
 
 export const MAX_PLAN_RELOJ = 30;
 
-export function planReloj({ ejercicios = [], hechas = {}, prox = null, propuestaDe, nombreDe = (x) => x?.nombre || '', tempoDe = () => null, descansoDe, kgVista = (k) => k, max = MAX_PLAN_RELOJ } = {}) {
+export function planReloj({ ejercicios = [], hechas = {}, prox = null, propuestaDe, nombreDe = (x) => x?.nombre || '', tempoDe = () => null, descansoDe, kgVista = (k) => k, rpeDe = () => null, max = MAX_PLAN_RELOJ } = {}) {
   const plan = [];
   if (!prox || !Array.isArray(ejercicios) || !ejercicios.length) return plan;
   const cuenta = Object.fromEntries(ejercicios.map((x) => [x.id, Object.keys(hechas?.[x.id] || {}).length]));
@@ -35,6 +36,9 @@ export function planReloj({ ejercicios = [], hechas = {}, prox = null, propuesta
     let t = null;
     try { t = tempoDe(x); } catch { t = null; }
     if (t) p.t = String(t).slice(0, 12);
+    let r = null;
+    try { r = rpeDe(x, cur.numero, prop); } catch { r = null; }
+    if (Number.isFinite(r)) p.r = r;
     plan.push(p);
     cur = rs.siguiente;
   }

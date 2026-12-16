@@ -64,10 +64,12 @@ extension Notification.Name {
 enum SeriesHechas {
     static let clave = "fbe.series.hechas"
     @discardableResult
-    static func anadir(marca: String, t: Date = Date(), kg: Double? = nil, reps: Int? = nil) -> [String: Any] {
+    static func anadir(marca: String, t: Date = Date(), kg: Double? = nil, reps: Int? = nil, rpe: Double? = nil) -> [String: Any] {
         var x: [String: Any] = ["marca": String(marca.prefix(80)), "t": t.timeIntervalSince1970 * 1000]
         if let kg, kg >= 0, kg <= 1500 { x["kg"] = kg }
         if let reps, reps >= 0, reps <= 200 { x["reps"] = reps }
+        // (16/12/2026) el RPE elegido en el reloj (de 6 a 10)
+        if let rpe, rpe >= 6, rpe <= 10 { x["rpe"] = rpe }
         let corte = Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000
         var l = ((UserDefaults.standard.array(forKey: clave) as? [[String: Any]]) ?? [])
             .filter { ($0["marca"] as? String) != (x["marca"] as? String) && (($0["t"] as? Double) ?? 0) > corte }

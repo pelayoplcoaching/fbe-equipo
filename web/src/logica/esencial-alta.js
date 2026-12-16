@@ -127,3 +127,20 @@ export function marcasDeSemana({ pautas = [], series = [], ejercicios = {} }) {
 
 // (alta, 53) Donde gestiona su suscripción (el portal de Stripe): lo enlazan sus preguntas frecuentes y el centro de respuestas
 export const PORTAL_ESENCIAL = 'https://billing.stripe.com/p/login/9B6bJ0ccQ4exeMxcsKbV601';
+// (16/12/2026) «Tu suscripción» (EsencialAyuda.jsx, HojaBaja; aquí y no en esencial.js, que va en el código de arranque): el portal de Stripe solo en la web. Dentro de una app de tienda
+// un enlace a otro cobro puede costar el rechazo (Apple 3.1.1; Google, norma de pagos), y a quien pagó con Apple no le sirve:
+// lo suyo se cambia o se cancela en su cuenta de Apple. 'stripe' (el botón del portal, en la web), 'apple' (la hoja de Apple,
+// en la app de iPhone que trae la compra), 'apple-fuera' (pagó con Apple y está en la web o en Android: se lo decimos),
+// 'web' (pagó en la web y está en una app: cómo llegar a su suscripción sin enlace)
+export function comoGestionar({ apple = false, enLaApp = false, conCompras = false } = {}) {
+  if (apple) return conCompras ? 'apple' : 'apple-fuera';
+  return enLaApp ? 'web' : 'stripe';
+}
+export const TEXTOS_SUSCRIPCION = {
+  apple: 'Se cobra en tu cuenta de Apple. Si la cancelas, sigues dentro hasta el final del periodo pagado.',
+  appleBoton: 'Gestionar la suscripción',
+  appleFuera: 'Se cambia o se cancela en tu iPhone: Ajustes > tu nombre > Suscripciones.',
+  webAntes: 'Desde la app no se puede abrir. Entra en atletas.fuerzabasadaenevidencia.com desde el navegador, con tu cuenta, y en Respuestas busca «baja». O escribe a',
+  webDespues: 'y Pelayo te ayuda.',
+};
+

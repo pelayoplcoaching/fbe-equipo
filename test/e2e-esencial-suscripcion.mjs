@@ -7,16 +7,21 @@
 //   · si falla el cobro (en el periodo de gracia): en Hoy, la tarjeta con la fecha límite y «Revisar mi pago en Apple»;
 //   · si quitó la renovación y acaba en cinco días: «Tu plan acaba el …» y «Seguir con FBE Esencial» (la hoja de Apple);
 //   · en el navegador, nada de esto.
+//   (16/12/2026, v0.331.3) «Tu suscripción» (la hoja de «¿Puedo darme de baja?»): en la app de iPhone, a quien pagó con Apple,
+//   la hoja de Apple y nunca el portal de Stripe; en el navegador, dónde se cancela en el iPhone. Y la app de Android, «solo
+//   para usar»: en la entrada, a quien no tiene cuenta, dónde hacerse (sin botón ni enlace); quien compró en la web la usa
+//   entera, y en «Tu suscripción», cómo llegar desde el navegador, sin el portal de Stripe.
 //   Dentro de e2e.test.mjs:  const { probarEsencialSuscripcion } = await import('./e2e-esencial-suscripcion.mjs'); await probarEsencialSuscripcion({ navegador, check });
-import { irAAjustes } from './secciones.mjs';
+import { irAAjustes, irASeccion } from './secciones.mjs';
 
-function capacitor() {
+function capacitor(plataforma = 'ios') {
   const vacio = async () => ({});
   const oyente = async () => ({ remove: vacio });
   window.__gestionar = 0;
   const prod = (id, nombre, importe, periodo) => ({ id, nombre, descripcion: nombre, precio: `${String(importe).replace('.', ',')} €`, importe, moneda: 'EUR', periodo });
   window.Capacitor = {
     isNativePlatform: () => true,
+    getPlatform: () => plataforma,
     Plugins: {
       FbeApp: {
         accesosRapidos: vacio, iaEstado: async () => ({ modelo: 'no', fotos: false, voz: 'no' }), indexar: vacio, borrarIndice: vacio, pedirValoracion: vacio,
@@ -58,20 +63,24 @@ export async function probarEsencialSuscripcion({ navegador, check, base = 'http
   const sembrar = (p, fila) => p.evaluate((f) => {
     const d = JSON.parse(localStorage.getItem('fbe-demo-esencial-v2') || '{}');
     const a = (d.atletas || []).find((x) => /^Tomás/.test(x.nombre));
-    a.esencial_apple = true;
+    a.esencial_apple = !!f;
     const dia = (n) => new Date(Date.now() + n * 864e5).toISOString();
-    d.apple_suscripciones = [{ original_id: '2000000123', usuario_id: a.perfil_id, producto: f.producto, estado: f.estado, caduca_en: dia(f.caduca), renueva: f.renueva,
+    // (sin fila: pagó en la web, con Stripe)
+    d.apple_suscripciones = !f ? [] : [{ original_id: '2000000123', usuario_id: a.perfil_id, producto: f.producto, estado: f.estado, caduca_en: dia(f.caduca), renueva: f.renueva,
       entorno: 'Sandbox', transaccion_id: '2000000999', aviso: null, creada_en: dia(-30), actualizada_en: dia(-1) }];
     localStorage.setItem('fbe-demo-esencial-v2', JSON.stringify(d));
     try { localStorage.removeItem(`fbe-suscripcion-vistas-${a.id}`); } catch { /* */ }
   }, fila);
-  async function abrir({ app = true, fila }) {
+  async function abrir({ app = true, fila, plataforma = 'ios', alEntrar = null }) {
     const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid', bypassCSP: true });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errores.push(e.message));
-    if (app) await p.addInitScript(capacitor);
-    await p.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); } catch { /* */ } });
+    if (app) await p.addInitScript(capacitor, plataforma);
+    // («¿Qué necesitas?» con todas a la vista: «Otra cosa», para llegar a «Tu suscripción»)
+    await p.addInitScript(() => { try { localStorage.setItem('fbe-primeros-pasos-oculto', 'true'); localStorage.setItem('fbe-nec-todas', '1'); } catch { /* */ } });
     await p.goto(`${base}/?demo=esencial`);
+    await p.getByRole('button', { name: /Tomás/ }).first().waitFor({ timeout: 30000 });
+    if (alEntrar) await alEntrar(p);
     await p.getByRole('button', { name: /Tomás/ }).first().click();
     await p.locator('nav.tabs').waitFor({ timeout: 30000 });
     await p.waitForTimeout(1500);
@@ -83,6 +92,24 @@ export async function probarEsencialSuscripcion({ navegador, check, base = 'http
     return { ctx, p };
   }
   const tarjeta = (p) => p.locator('.susc-tarjeta');
+  // «¿Puedo darme de baja?» → «Tu suscripción»: la hoja (Hoy → «¿Qué necesitas?» → «Otra cosa» → «Tu suscripción»)
+  async function hojaSuscripcion(p) {
+    await irASeccion(p, 'Hoy');
+    await cerrar(p);
+    const nec = p.locator('.ayu-necesitas');
+    await nec.waitFor({ timeout: 15000 });
+    await nec.getByRole('button', { name: 'Otra cosa' }).click();
+    const h = p.locator('[aria-modal="true"]').last();
+    await h.locator('.ayu-cat', { hasText: 'Tu suscripción' }).first().click();
+    const pb = h.locator('.ayu-p[data-id="baja"]');
+    await pb.waitFor({ timeout: 10000 });
+    await pb.locator('summary').click();
+    await pb.getByRole('button', { name: /Tu suscripción/ }).click();
+    const hb = p.locator('[aria-modal="true"]').filter({ hasText: '¿nos dices por qué?' }).last();
+    await hb.waitFor({ timeout: 10000 });
+    return hb;
+  }
+  const sinStripe = async (hb) => (await hb.locator('a[href*="stripe.com"]').count()) === 0 && (await hb.getByRole('link', { name: /Ir a mi suscripción/ }).count()) === 0;
 
   // ---------- Al día, con Entrenamiento al mes (lleva cuatro semanas): la nutrición
   {
@@ -130,6 +157,15 @@ export async function probarEsencialSuscripcion({ navegador, check, base = 'http
       await h2.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
       await g.getByRole('button', { name: 'Gestionar la suscripción' }).click();
       check(await p.waitForFunction(() => window.__gestionar > 0, null, { timeout: 5000 }).then(() => true).catch(() => false), '«Gestionar la suscripción» abre la hoja de Apple');
+
+      // (v0.331.3) «¿Puedo darme de baja?» → «Tu suscripción»: la hoja de Apple, nunca el portal de Stripe
+      const antes = await p.evaluate(() => window.__gestionar);
+      const hb = await hojaSuscripcion(p);
+      const ht = (await hb.textContent()).replace(/\s+/g, ' ');
+      check(/Se cobra en tu cuenta de Apple\. Si la cancelas, sigues dentro hasta el final del periodo pagado\./.test(ht) && await sinStripe(hb),
+        'en la app de iPhone, quien pagó con Apple: «Tu suscripción» dice que se cobra en Apple, sin el portal de Stripe');
+      await hb.getByRole('button', { name: 'Gestionar la suscripción' }).click();
+      check(await p.waitForFunction((n) => window.__gestionar > n, antes, { timeout: 5000 }).then(() => true).catch(() => false), 'y su «Gestionar la suscripción» abre la hoja de Apple');
     } finally { await ctx.close(); }
   }
 
@@ -174,6 +210,30 @@ export async function probarEsencialSuscripcion({ navegador, check, base = 'http
     try {
       await p.waitForTimeout(3000);
       check(await tarjeta(p).count() === 0, 'en el navegador, ninguna tarjeta (es de la compra de Apple, en el iPhone)');
+      const hb = await hojaSuscripcion(p);
+      check(/Se cambia o se cancela en tu iPhone: Ajustes > tu nombre > Suscripciones\./.test(await hb.textContent()) && await sinStripe(hb),
+        'y en «Tu suscripción», dónde se cancela en el iPhone, sin el portal de Stripe (no le serviría)');
+    } finally { await ctx.close(); }
+  }
+
+  // ---------- (v0.331.3) La app de Android, «solo para usar»: Tomás pagó en la web
+  {
+    let entrada = null;
+    const { ctx, p } = await abrir({ plataforma: 'android', fila: null, alEntrar: async (q) => {
+      const b = q.locator('.esc-android');
+      entrada = await b.isVisible().catch(() => false)
+        ? { texto: `${await b.locator('strong').textContent()} ${await b.locator('span').textContent()}`, enlaces: await b.locator('a, button').count() } : null;
+    } });
+    try {
+      check(entrada?.texto === '¿Aún no tienes cuenta? Hazte de FBE Esencial en fuerzabasadaenevidencia.com.' && entrada.enlaces === 0,
+        `en la entrada de Android, a quien no tiene cuenta, dónde hacerse, solo texto (${JSON.stringify(entrada)})`);
+      check(await p.locator('nav.tabs').isVisible() && !(await p.getByText('FBE Esencial se usa desde la app web').count()), 'quien compró en la web usa la app de Android entera (sin el aviso de «solo en la web»)');
+      check(await tarjeta(p).count() === 0 && await p.locator('#grupo-suscripcion').count() === 0, 'sin nada de la compra de Apple');
+      const hb = await hojaSuscripcion(p);
+      const ht = (await hb.textContent()).replace(/\s+/g, ' ');
+      check(/Desde la app no se puede abrir\. Entra en atletas\.fuerzabasadaenevidencia\.com desde el navegador, con tu cuenta, y en Respuestas busca «baja»\./.test(ht)
+        && await hb.locator('a[href^="mailto:"]').count() === 1 && await sinStripe(hb),
+        '«Tu suscripción»: cómo llegar desde el navegador y el correo de contacto, sin el portal de Stripe');
     } finally { await ctx.close(); }
   }
   check(!errores.length, `sin errores${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);

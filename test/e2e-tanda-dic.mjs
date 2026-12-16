@@ -92,8 +92,16 @@ export async function probarTandaDic({ navegador, check, base = 'http://localhos
       await p.locator('.tab', { hasText: 'Hoy' }).first().click().catch(() => {});
       await p.getByRole('button', { name: /Empezar sesión|Continuar sesión|Empezar la sesión/ }).first().click({ timeout: 15000 });
       const portada = p.locator('.portada-vista');
-      if (await portada.waitFor({ timeout: 8000 }).then(() => true).catch(() => false)) await portada.getByRole('button', { name: /^\s*Empezar\s*$/ }).last().click();
+      const conPortada = await portada.waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
+      if (conPortada) await portada.getByRole('button', { name: /^\s*Empezar\s*$/ }).last().click();
       await p.locator('.ejercicio').first().waitFor({ timeout: 15000 });
+      // (16/12/2026) desde «Empezar», sin apuntar nada en el móvil, el reloj ya tiene la sesión con la primera serie lista
+      if (conPortada) {
+        const yaEnReloj = await espera(p, () => window.__vivo.some((v) => v.hechas === 0 && v.marca && /:1$/.test(v.marca)), null, 12000);
+        const v0 = yaEnReloj ? await p.evaluate(() => window.__vivo.find((v) => v.hechas === 0 && v.marca)) : null;
+        check(yaEnReloj && Number.isInteger(v0.reps) && v0.reps > 0 && v0.desde > 0 && !(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('fbe-en-curso-') && localStorage.getItem(k)))),
+          `al pulsar «Empezar», el reloj y la pantalla bloqueada ya tienen la sesión con la primera serie para «Hecha» (${v0 ? `${v0.kg ?? '—'} × ${v0.reps}` : 'nada'}), sin la píldora`);
+      }
       await cerrar(p);
       const ej = p.locator('.ejercicio').first();
       if (!(await ej.locator('.serie').count())) { await ej.locator('summary, .ejercicio-cab, h3, h2, button').first().click(); await ej.locator('.serie').first().waitFor({ timeout: 8000 }); }

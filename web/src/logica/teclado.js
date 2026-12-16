@@ -63,6 +63,18 @@ export function siguienteCampo(campo, { conRpe = false } = {}) {
 }
 // ¿Pide RPE tu coach en esta serie? (un RPE objetivo en la pauta o en la serie, o un RIR)
 export const pideRpe = (se, objetivoSerie = null) => objetivoSerie?.rpe != null || se?.rpe_objetivo != null || se?.rir_objetivo != null;
+// (16/12/2026) El RPE en el Apple Watch: si la serie lo pide (lo mismo que en el móvil: pideRpe, o un RPE en lo propuesto),
+// el número con el que empieza la corona: el de lo propuesto, el RPE objetivo o 10 menos el RIR objetivo; si no se sabe, 8.
+// De 6 a 10, de medio en medio (RPE_TECLADO). null si la serie no lo pide.
+export function rpeReloj(se, prop = null) {
+  const n = (v) => (v == null || v === '' ? null : Number(v));
+  const p = n(prop?.rpe), o = n(se?.rpe_objetivo), r = n(se?.rir_objetivo);
+  if (p == null && o == null && r == null) return null;
+  const v = [p, o, r == null ? null : 10 - r].find((x) => Number.isFinite(x)) ?? 8;
+  return Math.min(10, Math.max(6, Math.round(v * 2) / 2));
+}
+// Un RPE que llega de fuera de la app (el reloj): solo los de la escala
+export const rpeDeFuera = (v) => (RPE_TECLADO.includes(Number(v)) ? Number(v) : '');
 
 // Lo que admite cada campo mientras se escribe: kilos con hasta 4 cifras y 2 decimales (hasta 1500); repeticiones
 // enteras, hasta 200 (lo mismo que problemaSerie)

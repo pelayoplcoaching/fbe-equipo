@@ -161,7 +161,40 @@ export function guardarRemitente({ nombre = null, foto = null } = {}) {
 // siempre. Sale de «Sesión en curso» (ui/en-curso.js, lo que guarda la sesión al pintarse); al terminarla (se borra), se
 // quita. Nada de salud: lo mismo que la píldora.
 let atletaSesion = null, oyendoSesion = false, enVivo = false, ultimaSesion = '', leerEnCursoF = null, sesionEntreno = null;
-const sesionDe = () => (atletaSesion && leerEnCursoF ? leerEnCursoF(atletaSesion) : null);
+// (16/12/2026) La sesión empezada con «Empezar» y aún sin series (Sesion.jsx): va también al reloj y a la pantalla
+// bloqueada, para apuntar la primera serie desde la muñeca sin tocar antes el móvil. Solo en memoria; se olvida con la
+// primera serie (la toma «Sesión en curso»), al terminarla o a las 2 horas sin ninguna. inicio: cuándo se empezó (el reloj
+// de la sesión cuenta desde ahí también después de la primera serie)
+export const ESPERA_EMPEZADA = 2 * 3600 * 1000;
+let empezada = null, inicioEmpezada = null, tEmpezada = null;
+function empezadaVigente(enc) {
+  if (!empezada) return null;
+  if (empezada.atletaId !== atletaSesion || Date.now() - empezada.desde > ESPERA_EMPEZADA || (enc && enc.id === empezada.id)) { empezada = null; return null; }
+  return empezada;
+}
+export function sesionEmpezada(atletaId, x, sesionId = null) {
+  if (!atletaId) return;
+  if (!x) {
+    // (al terminarla: fuera, si es esa)
+    if (empezada && (!sesionId || empezada.id === sesionId)) { empezada = null; ponerSesionViva(); }
+    if (sesionId && inicioEmpezada?.id === sesionId) inicioEmpezada = null;
+    return;
+  }
+  if (typeof x.id !== 'string' || !x.id || typeof x.nombre !== 'string') return;
+  atletaSesion = atletaId;
+  if (inicioEmpezada?.id !== x.id) inicioEmpezada = { id: x.id, t: Date.now() };
+  empezada = { ...x, hechas: 0, atletaId, desde: inicioEmpezada.t };
+  clearTimeout(tEmpezada);
+  tEmpezada = setTimeout(() => ponerSesionViva(), ESPERA_EMPEZADA + 1000);
+  if (!leerEnCursoF) { seguirSesion(atletaId).catch(() => {}); return; }
+  ponerSesionViva();
+}
+const sesionDe = () => {
+  const enc = atletaSesion && leerEnCursoF ? leerEnCursoF(atletaSesion) : null;
+  const emp = empezadaVigente(enc);
+  if (enc) return inicioEmpezada?.id === enc.id && inicioEmpezada.t < (Number(enc.desde) || Infinity) ? { ...enc, desde: inicioEmpezada.t } : enc;
+  return emp;
+};
 export async function seguirSesion(atletaId) {
   if (!W()?.sesionVivo || !atletaId) return;
   atletaSesion = atletaId;
@@ -189,6 +222,8 @@ function ponerSesionViva() {
     if (Number.isFinite(x.kg)) e.kg = x.kg;
     // (nativas 4 y 5) para el Apple Watch: el tempo (lo marca en la muñeca) y las series que vienen (sigue sin el iPhone)
     if (typeof x.tempo === 'string' && x.tempo) e.tempo = x.tempo.slice(0, 12);
+    // (16/12/2026) y, si la serie pide RPE, con qué número empieza la corona (el reloj lo pregunta tras «Hecha»)
+    if (Number.isFinite(x.rpe) && x.rpe >= 6 && x.rpe <= 10) e.rpe = x.rpe;
     if (Array.isArray(x.plan) && x.plan.length) e.plan = x.plan.slice(0, 30);
   }
   const k = JSON.stringify(e);

@@ -116,6 +116,8 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         if let r = x["reps"] as? Int { p["reps"] = r } else if let r = x["reps"] as? Double { p["reps"] = Int(r) }
         if let d = x["d"] as? Int { p["d"] = d } else if let d = x["d"] as? Double { p["d"] = Int(d) }
         if let t = x["t"] as? String { p["t"] = String(t.prefix(12)) }
+        // (16/12/2026) el RPE con el que empieza la corona, si esa serie lo pide
+        if let r = (x["r"] as? Double) ?? (x["r"] as? Int).map(Double.init), r >= 6, r <= 10 { p["r"] = r }
         return p
     }
 
@@ -159,7 +161,7 @@ final class RelojPuente: NSObject, WCSessionDelegate {
         if (userInfo["accion"] as? String) == "hecha", let marca = userInfo["marca"] as? String, !marca.isEmpty {
             let t = (userInfo["t"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) } ?? Date()
             DispatchQueue.main.async {
-                var x = SeriesHechas.anadir(marca: marca, t: t, kg: userInfo["kg"] as? Double, reps: userInfo["reps"] as? Int)
+                var x = SeriesHechas.anadir(marca: marca, t: t, kg: userInfo["kg"] as? Double, reps: userInfo["reps"] as? Int, rpe: userInfo["rpe"] as? Double)
                 x["origen"] = "reloj"
                 SeriesHechas.avisar(x, fin: nil)
             }
@@ -182,7 +184,7 @@ final class RelojPuente: NSObject, WCSessionDelegate {
     /// para la sesión (SeriesHechas), el descanso empieza en el iPhone y en el reloj, y la web, si está despierta, lo apunta
     private func hecha(_ m: [String: Any]) {
         guard let marca = m["marca"] as? String, !marca.isEmpty, (vivo?["marca"] as? String) == marca else { return }
-        let x = SeriesHechas.anadir(marca: marca, kg: m["kg"] as? Double, reps: m["reps"] as? Int)
+        let x = SeriesHechas.anadir(marca: marca, kg: m["kg"] as? Double, reps: m["reps"] as? Int, rpe: m["rpe"] as? Double)
         let descanso = (vivo?["descanso"] as? Int) ?? 0
         Task {
             var fin: Date? = nil

@@ -18,7 +18,11 @@ export const esPorSuCuenta = (atleta) => atleta?.modalidad === MODALIDAD_POR_SU_
 // (15/12/2026) Pelayo cambió de idea: FBE Esencial va también en la app de iPhone, con la compra de Apple. En la app que la
 // trae (conCompras), quien va por su cuenta la usa entera, pague con Apple o en la web (norma 3.1.3(b): lo comprado fuera
 // vale si también se puede comprar dentro); en las de antes, sigue el aviso.
-export const soloEnLaWeb = (atleta, enLaApp, conCompras = false) => !!enLaApp && !conCompras && esPorSuCuenta(atleta);
+// (16/12/2026, Pelayo: «me parece perfecto tu idea») En Android, sin comisión: la app de Google Play es «solo para usar» (Google
+// lo permite a cualquier app, norma de pagos de Google Play): no vende nada y quien compró en la web la usa entera.
+export const soloEnLaWeb = (atleta, enLaApp, conCompras = false, android = false) => !!enLaApp && !conCompras && !android && esPorSuCuenta(atleta);
+// (Android) En la entrada, a quien no tiene cuenta: dónde hacerse de FBE Esencial, como texto (sin botón ni enlace)
+export const SIN_CUENTA_ANDROID = { titulo: '¿Aún no tienes cuenta?', texto: 'Hazte de FBE Esencial en fuerzabasadaenevidencia.com.' };
 export const AVISO_SOLO_WEB = {
   titulo: 'FBE Esencial se usa desde la app web',
   texto: 'Tu cuenta es de FBE Esencial. De momento se usa desde la app web, la que ya tienes en tu móvil: ahí sigue todo lo tuyo, como siempre.',

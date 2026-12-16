@@ -10,8 +10,9 @@ import { useApp, useCarga, useUnaVez, Icono, Hoja, Capa } from '../comunes.jsx';
 import { sinMovimiento } from '../transiciones.js';
 import { BarraLectura } from '../lectura.jsx';
 import { NOMBRE_PRIMERAS_4, WEB_FBE, CORREO_CONTACTO, nombreBloque } from '../../logica/esencial.js';
+import { esApp, pluginNativo } from '../nativo.js';
 import { hoyISO } from '../../logica/fechas.js';
-import { fechaLarga, PORTAL_ESENCIAL } from '../../logica/esencial-alta.js';
+import { fechaLarga, PORTAL_ESENCIAL, comoGestionar, TEXTOS_SUSCRIPCION } from '../../logica/esencial-alta.js';
 import { semanaDelPlan } from '../../logica/esencial-lecciones.js';
 import { nombreDias, diasDeSemana } from '../../logica/esencial-dias.js';
 import { revisionDe, explicar, enClaro, resumenEnClaro, COMO_HA_IDO, respuestaComoHaIdo, loDeHoy, pesoEnContexto } from '../../logica/esencial-porque.js';
@@ -1076,6 +1077,7 @@ export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
 // ---------- (v0.249, 92) «¿Por qué te vas?»: antes de ir a su suscripción, si quiere, el motivo (opcional) ----------
 export function HojaBaja({ alCerrar }) {
   const { backend, atleta, aviso } = useApp();
+  const gestion = comoGestionar({ apple: !!atleta?.esencial_apple, enLaApp: esApp(), conCompras: !!pluginNativo('FbeApp')?.comprasProductos });
   const previaBaja = usePrevia();
   const [motivo, setMotivo] = useState(null);
   const [texto, setTexto] = useState('');
@@ -1089,7 +1091,7 @@ export function HojaBaja({ alCerrar }) {
     <Hoja titulo="Tu suscripción" alCerrar={alCerrar}>
       <div class="pila ayu-baja">
         <Arte id="esencial-suscripcion" />
-        <p class="secundario">Desde tu suscripción puedes cambiar la tarjeta o darte de baja, con el correo con el que reservaste. Sigues dentro hasta el final del periodo pagado.</p>
+        <p class="secundario">{gestion.startsWith('apple') ? TEXTOS_SUSCRIPCION.apple : 'Desde tu suscripción puedes cambiar la tarjeta o darte de baja, con el correo con el que reservaste. Sigues dentro hasta el final del periodo pagado.'}</p>
         {/* (v0.260, C9) antes de irse: una pausa, el plan mínimo o una rutina que encaje mejor */}
         {encendido('antes_baja', previaBaja) && <AntesDeLaBaja alCerrar={alCerrar} />}
         {!dicho && (
@@ -1103,7 +1105,11 @@ export function HojaBaja({ alCerrar }) {
           </>
         )}
         {dicho && <p class="peq" role="status">Gracias por decírnoslo.</p>}
-        <a class="btn btn-primario" href={PORTAL_ESENCIAL} target="_blank" rel="noopener"><Icono n="enlace" /> Ir a mi suscripción</a>
+        {/* (16/12/2026) el portal de Stripe, solo en la web; en las apps de tienda, sin enlaces a otro cobro (logica/esencial.js, comoGestionar) */}
+        {gestion === 'stripe' && <a class="btn btn-primario" href={PORTAL_ESENCIAL} target="_blank" rel="noopener"><Icono n="enlace" /> Ir a mi suscripción</a>}
+        {gestion === 'apple' && <button type="button" class="btn btn-primario" onClick={() => import('../esencial-compra.js').then((m) => m.gestionar()).catch(() => {})}><Icono n="ajustes" /> {TEXTOS_SUSCRIPCION.appleBoton}</button>}
+        {gestion === 'apple-fuera' && <p class="peq susc-donde" data-gestion="apple-fuera">{TEXTOS_SUSCRIPCION.appleFuera}</p>}
+        {gestion === 'web' && <p class="peq susc-donde" data-gestion="web">{TEXTOS_SUSCRIPCION.webAntes} <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a> {TEXTOS_SUSCRIPCION.webDespues}</p>}
       </div>
     </Hoja>
   );

@@ -30,7 +30,7 @@ import { CLAVES_COPIA } from '../logica/sin-red.js';
 import { rendimientoDe, sinArranque } from '../rendimiento.js';
 import { quitarInsignia } from './insignia-app.js';
 import { estilosPendientes } from './estilos-trozo.js';
-import { esApp, olvidarWidgetsApp, pluginNativo } from './nativo.js';
+import { esApp, esAppAndroid, olvidarWidgetsApp, pluginNativo } from './nativo.js';
 
 // (pulido 10) La app del coach (el panel, la ficha, el editor del programa, el motor…: una cuarta parte del código) va
 // en su propio trozo: quien entra como atleta no la espera ni la procesa al abrir. El service worker la guarda con
@@ -267,7 +267,7 @@ export function App({ backend, api, cola }) {
   // La cola solo envía lo del atleta con la sesión abierta
   // (app de iPhone, 10/12/2026) con una cuenta de FBE Esencial, la app de iPhone solo enseña un aviso: ni su ficha, ni Salud, ni avisos
   const conCompras = !!pluginNativo('FbeApp')?.comprasProductos;
-  const soloWeb = estado.fase === 'atleta' && soloEnLaWeb(estado.atleta, esApp(), conCompras);
+  const soloWeb = estado.fase === 'atleta' && soloEnLaWeb(estado.atleta, esApp(), conCompras, esAppAndroid());
   // (FBE Esencial en el App Store) quien va por su cuenta en la app que trae la compra: al entrar, lo que este iPhone tiene
   // pagado va al servidor (por si un aviso de Apple no llegó) y, mientras está abierta, las renovaciones; si cambia algo de
   // su ficha (alta, nivel, baja), se vuelve a leer

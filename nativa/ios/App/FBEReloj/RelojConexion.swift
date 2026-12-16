@@ -17,6 +17,10 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
     private var avisoDescanso: Task<Void, Never>?
     /// (capturas para el App Store) con datos de ejemplo, sin iPhone: solo en las compilaciones de prueba
     private var demo = false
+    #if DEBUG
+    /// (capturas de repaso: -capturas rpe) «¿Qué RPE?» ya abierta
+    static var abrirRpe = false
+    #endif
 
     override init() {
         super.init()
@@ -57,6 +61,12 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
             datos = (try? JSONDecoder().decode(DatosWidgets.self, from: Data(json.replacingOccurrences(of: "\"estado\":\"entreno\"", with: "\"estado\":\"hecha\"").replacingOccurrences(of: "\"hechas\":2,\"total\":4}", with: "\"hechas\":3,\"total\":4,\"racha\":7}").replacingOccurrences(of: "{\"l\":\"V\",\"e\":\"hoy\"}", with: "{\"l\":\"V\",\"e\":\"hecho\"}").utf8)))
         case "vacio":
             datos = nil
+        case "rpe":
+            // (capturas de repaso, no van al App Store) la serie con RPE en la pauta y «¿Qué RPE?» abierta
+            vivo = SesionVivaReloj(["modo": "serie", "sesion": "Pierna A", "ejercicio": "Prensa", "serie": "Serie 2 de 3 · 160 kg × 10", "hechas": 11, "total": 19, "desde": ahora - 2400,
+                                    "marca": "demo:2", "kg": 160.0, "reps": 10, "unidad": "kg", "paso": 2.5, "rpe": 8.0])
+            ConexionReloj.abrirRpe = true
+            EntrenoReloj.shared.demo(bpm: 134)
         default:
             break
         }
@@ -82,12 +92,14 @@ final class ConexionReloj: NSObject, ObservableObject, WCSessionDelegate {
 
     /// (tanda de diciembre) «Hecha» desde el reloj: la serie (su marca), con los kilos y las repeticiones de la corona. La
     /// apunta el iPhone (la sesión de la app) y el descanso empieza allí y aquí
-    func mandarHecha(marca: String, kg: Double?, reps: Int) {
+    func mandarHecha(marca: String, kg: Double?, reps: Int, rpe: Double? = nil) {
         let s = WCSession.default
         WKInterfaceDevice.current().play(.success)
         TempoReloj.shared.parar()
         var m: [String: Any] = ["accion": "hecha", "marca": marca, "reps": reps]
         if let kg { m["kg"] = kg }
+        // (16/12/2026) el RPE elegido con la corona (si la serie lo pide y no se ha saltado)
+        if let rpe { m["rpe"] = rpe }
         guard s.activationState == .activated, s.isReachable else { hechaSinIphone(m); return }
         // (si el mensaje no llega, se guarda para cuando vuelva el iPhone y se sigue aquí)
         s.sendMessage(m, replyHandler: nil, errorHandler: { _ in Task { @MainActor in self.hechaSinIphone(m) } })
@@ -251,6 +263,8 @@ struct SesionVivaReloj: Equatable {
     var plan: [PasoReloj] = []
     /// el descanso que va detrás de la serie que toca (segundos)
     var descanso: Int?
+    /// (16/12/2026) si la serie pide RPE, el número con el que empieza la corona (se pregunta tras «Hecha»); nil si no lo pide
+    var rpe: Double?
 
     init?(_ d: [String: Any]) {
         guard let modo = d["modo"] as? String else { return nil }
@@ -272,13 +286,14 @@ struct SesionVivaReloj: Equatable {
         tempo = d["tempo"] as? String
         plan = ((d["plan"] as? [[String: Any]]) ?? []).compactMap(PasoReloj.init)
         descanso = d["descanso"] as? Int
+        rpe = ((d["rpe"] as? Double) ?? (d["rpe"] as? Int).map(Double.init)).flatMap { (6...10).contains($0) ? $0 : nil }
     }
 
     /// (nativas 5) La misma sesión, pasada a la serie `p` del plan (sin el iPhone)
     func en(_ p: PasoReloj) -> SesionVivaReloj {
         var v = self
         v.modo = "serie"; v.fin = nil; v.ini = nil
-        v.ejercicio = p.e; v.serie = p.texto; v.marca = p.m; v.kg = p.kg; v.reps = p.reps; v.tempo = p.t; v.descanso = p.d
+        v.ejercicio = p.e; v.serie = p.texto; v.marca = p.m; v.kg = p.kg; v.reps = p.reps; v.tempo = p.t; v.descanso = p.d; v.rpe = p.r
         return v
     }
 }
@@ -293,6 +308,8 @@ struct PasoReloj: Equatable {
     var reps: Int
     var d: Int
     var t: String?
+    /// (16/12/2026) el RPE con el que empieza la corona, si esa serie lo pide
+    var r: Double?
 
     init?(_ x: [String: Any]) {
         guard let m = x["m"] as? String, !m.isEmpty, let reps = x["reps"] as? Int else { return nil }
@@ -303,6 +320,7 @@ struct PasoReloj: Equatable {
         self.reps = reps
         d = x["d"] as? Int ?? 0
         t = x["t"] as? String
+        r = ((x["r"] as? Double) ?? (x["r"] as? Int).map(Double.init)).flatMap { (6...10).contains($0) ? $0 : nil }
     }
 
     /// «Serie 2 de 4 · 100 kg × 6» (como la serie que manda el iPhone)
