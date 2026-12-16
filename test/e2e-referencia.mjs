@@ -3,7 +3,7 @@
 // lanzar suelto (node test/e2e-referencia.mjs [puerto], con dist/ ya construido).
 //   Cuándo le toca y en qué ejercicio lo deciden las reglas (test/calibracion.test.mjs y test/referencia-api.test.mjs);
 //   aquí se deja propuesta en una máquina de su sesión de hoy (como la deja la app al proponerla) y se recorre lo que ve:
-//   · sin la vista previa (apagada en el panel de Pelayo), nada;
+//   · (v0.330.1) encendida para todos: también sin la vista previa;
 //   · la tarjeta en su ejercicio, con su imagen: «Vale» la cambia por el recordatorio de la última serie; «Hoy no» la quita;
 //   · al guardar la última serie con cuatro repeticiones más de las suyas, el resultado («Te quedas algo corto») con
 //     «Subir» y «Ahora no»; «Subir» lo apunta;
@@ -111,7 +111,13 @@ export async function probarReferencia({ navegador, check, base = 'http://localh
     if (r.error) throw new Error(r.error);
     await abrirSesion();
     await p.waitForTimeout(800);
-    check(await p.locator(`section[aria-label="${TITULO}"]`).count() === 0, 'apagada en el panel de Pelayo (como sale): en la sesión no hay serie de referencia');
+    // (v0.330.1, 16/12/2026) encendida para todos con el visto bueno de Pelayo: sin la vista previa también sale
+    {
+      const ej0 = p.locator('.ejercicio').nth(r.indice);
+      if (!(await ej0.locator('.serie').count())) { await ej0.locator('summary, .ejercicio-cab, h3, h2, button').first().click().catch(() => {}); await ej0.locator('.serie').first().waitFor({ timeout: 8000 }).catch(() => {}); }
+      const sale = await ej0.locator(`section[aria-label="${TITULO}"]`).waitFor({ timeout: 10000 }).then(() => true, () => false);
+      check(sale, 'encendida (sin la vista previa): en su ejercicio sale la serie de referencia');
+    }
 
     // ---------------------------------------------------------------- con la vista previa: la tarjeta
     await entrar(/Tomás/, '&previa=1');

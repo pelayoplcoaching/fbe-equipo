@@ -1199,8 +1199,9 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     // directo, que está oculto (FBE Esencial no tiene directos) hasta que Pelayo lo encienda en su panel
     const nec = p.locator('.ayu-necesitas');
     await nec.scrollIntoViewIfNeeded().catch(() => {});
-    check((await nec.locator('.ayu-nec').count()) === 15 && /Me voy de viaje/.test(await nec.textContent()) && /Más herramientas/.test(await nec.textContent()) && /Mis pruebas/.test(await nec.textContent()) && !/Mi medicación/.test(await nec.textContent()) && !/Preguntar a Pelayo/.test(await nec.textContent()) && /Estoy enfermo/.test(await nec.textContent()) && /Necesito una semana suave/.test(await nec.textContent()),
-      'en Hoy, «¿Qué necesitas?»: lo que más se pregunta, a un toque, (v0.254) «Más herramientas», (v0.255) «Mis pruebas» y (v0.259, encendidos) «Estoy enfermo» y «Necesito una semana suave» (ni el directo, que está oculto, ni su medicación: no toma)');
+    const nNec = await nec.locator('.ayu-nec').count();
+    check(nNec === 17 && /Me voy de viaje/.test(await nec.textContent()) && /Más herramientas/.test(await nec.textContent()) && /Mis pruebas/.test(await nec.textContent()) && !/Mi medicación/.test(await nec.textContent()) && /Preguntar a Pelayo/.test(await nec.textContent()) && /Estoy enfermo/.test(await nec.textContent()) && /Necesito una semana suave/.test(await nec.textContent()) && /Viene una temporada con menos tiempo/.test(await nec.textContent()),
+      `en Hoy, «¿Qué necesitas?»: lo que más se pregunta, a un toque, (v0.254) «Más herramientas», (v0.255) «Mis pruebas», (v0.259, encendidos) «Estoy enfermo» y «Necesito una semana suave», (v0.330.1, encendida) «Viene una temporada con menos tiempo» y (1.0.5) «Preguntar a Pelayo», que sin el directo es la pregunta del mes (su medicación, no: no toma) [${nNec}]`);
     // (v0.256) «Me duele algo», con el motor de molestias: dónde (las zonas del cuestionario de lesiones) y cuánto, de 0 a 10 con
     // el semáforo → qué hacer con su plan; las señales para parar y consultar; apuntarla (la demo tiene la 109) y sus molestias
     // abiertas; y de ahí, a su respuesta
@@ -1232,8 +1233,8 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     await hoja.getByRole('button', { name: 'Todos los temas' }).click();
     check((await hoja.locator('.ayu-cat').count()) === 9, 'y sus nueve temas (con «Antes de empezar», v0.248)');
     const conEquipo = await hoja.locator('.ayu-pie', { hasText: 'Pregúntala en Equipo' }).waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
-    check(conEquipo && /¿No está tu duda\? Pregúntala en Equipo, la comunidad de la app/.test(await hoja.locator('.ayu-pie').textContent()) && !/directo/i.test(await hoja.textContent()),
-      '(v0.251) sin el directo: si la duda no está, «Pregúntala en Equipo» (la comunidad, abierta en la demo); del directo, nada');
+    check(conEquipo && /¿No está tu duda\? Pregúntala en Equipo, la comunidad de la app/.test(await hoja.locator('.ayu-pie').textContent()) && /tu pregunta del mes/.test(await hoja.locator('.ayu-pie').textContent()) && !/directo/i.test(await hoja.textContent()),
+      '(v0.251) sin el directo: si la duda no está, «Pregúntala en Equipo» (la comunidad, abierta en la demo) y (1.0.5) su pregunta del mes; del directo, nada');
     await desborda(p, 'el centro de respuestas');
     await hoja.locator('.cerrar-hoja').click();
     await p.locator('[aria-modal="true"]').last().locator('.cerrar-hoja').click();   // (y «Me duele algo», que estaba debajo)
