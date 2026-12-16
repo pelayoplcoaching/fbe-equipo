@@ -6,6 +6,11 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.332': {
+    // (16-17/12/2026: la app de Android llega a main: Health Connect, los avisos por FCM, la página para borrar la cuenta sin
+    // la app y la política 2026-12.66, con la migración 135 (ya aplicada por Pelayo). A quien usa la web o el iPhone no le
+    // cambia nada, así que aquí no sale nada)
+  },
   '0.331': {
     // (16/12/2026: la 1.0.5 de FBE Esencial: tu primer mes antes de pagar, los avisos de Pelayo en Hoy, tu técnica revisada por
     // ti, los objetivos que la app sigue sola, la pregunta del mes, el grupo de salida, la racha compartida y el permiso de
