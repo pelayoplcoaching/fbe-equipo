@@ -447,7 +447,7 @@ struct SesionReloj: View {
                 // (16/12/2026) el lector, para que «¿Qué RPE?» quede entera a la vista al abrirse (con el check y «Saltar»)
                 ScrollViewReader { lector in
                     ScrollView {
-                        VStack(alignment: enDescanso ? .center : .leading, spacing: 6) {
+                        VStack(alignment: enDescanso ? .center : .leading, spacing: enDescanso ? 3 : 6) {
                             // (19) el ejercicio, arriba
                             if !rpeAbierta, let e = vivo.ejercicio ?? vivo.ahora {
                                 Text(e).font(.system(size: 17, weight: .semibold, design: .rounded)).foregroundStyle(.white)
@@ -471,7 +471,7 @@ struct SesionReloj: View {
                                         .id(siguiente)
                                         .transition(.opacity)
                                 }
-                                Spacer(minLength: 4)
+                                Spacer(minLength: 2)
                                 BotonesDescanso()
                             } else {
                                 if !rpeAbierta {
@@ -562,7 +562,7 @@ struct DescansoReloj: View {
                 .symbolEffect(.pulse, isActive: ultimos && !quieto && !tenue)
             // (26) la cuenta atrás, grande; en los diez últimos segundos, en oro (excelsior 412)
             Text(timerInterval: Date()...fin, countsDown: true)
-                .font(.cifraReloj(58)).tracking(-1.5)
+                .font(.cifraReloj(50)).tracking(-1.2)
                 .monospacedDigit()
                 .foregroundStyle(ultimos ? ColorReloj.oro : Color.white)
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -674,14 +674,14 @@ struct BotonesDescanso: View {
         if conexion.alcanzable || conexion.sinIphone > 0 {
             HStack {
                 Button { conexion.mandarAccion("mas30") } label: {
-                    Text("+30 s").font(.cifraReloj(15)).foregroundStyle(.white)
-                        .frame(width: 52, height: 52)
+                    Text("+30 s").font(.cifraReloj(14)).foregroundStyle(.white)
+                        .frame(width: 46, height: 46)
                         .background(Circle().fill(ColorReloj.cristal))
                 }
                 Spacer(minLength: 0)
                 Button { conexion.mandarAccion("saltar") } label: {
-                    Image(systemName: "forward.end.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(Color.black)
-                        .frame(width: 52, height: 52)
+                    Image(systemName: "forward.end.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.black)
+                        .frame(width: 46, height: 46)
                         .background(Circle().fill(ColorReloj.oro))
                 }
                 .accessibilityLabel("Saltar")

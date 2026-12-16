@@ -120,7 +120,7 @@ struct CapaFondo: View {
             }
             // (belleza 2 · 13) la luz del color propio del widget (o del estado: la sesión hecha, el tramo…), arriba a la
             // izquierda, detrás de su nombre
-            RadialGradient(colors: [(tinte ?? Paleta.lila).opacity(esquema == .dark ? 0.30 : 0.16), (tinte ?? Paleta.lila).opacity(esquema == .dark ? 0.08 : 0.04), .clear],
+            RadialGradient(colors: [(tinte ?? Paleta.lila).opacity(esquema == .dark ? 0.36 : 0.18), (tinte ?? Paleta.lila).opacity(esquema == .dark ? 0.1 : 0.05), .clear],
                            center: .topLeading, startRadius: 0, endRadius: 260)
             // (excelsior 468) con «Aumentar contraste» (Accesibilidad del iPhone), el borde del widget se marca; (belleza 2) si
             // no, sin el filo de luz: un adorno menos
@@ -520,7 +520,8 @@ struct TiraSemana: View {
                 // Ya pasado y sin sesión: un punto pequeño
                 Circle().fill(Paleta.secundaria(esquema).opacity(0.35)).frame(width: alto * 0.24, height: alto * 0.24)
             } else {
-                Circle().stroke(Paleta.ficha(esquema).opacity(esquema == .dark ? 1.4 : 1.6), lineWidth: grosor).padding(grosor / 2)
+                // (la transparencia en la vista, no en el color: así se mantiene con los iconos tintados)
+                Circle().stroke(Paleta.secundaria(esquema), lineWidth: grosor).padding(grosor / 2).opacity(pleno ? 0.2 : 0.3)
             }
         }
     }

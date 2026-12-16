@@ -921,14 +921,14 @@ struct MenuVista: View {
             // en el pequeño no cabe «Ahora toca · comida»: solo la comida («Comida»), con su icono y su color
             cabecera(Self.soloComida(m.cab), logo: false)
             // (belleza 2 · 14) el plato, más grande
-            Text(m.plato ?? "").font(.system(size: 17, weight: .bold)).tracking(-0.2)
+            Text(m.plato ?? "").font(.system(size: 16, weight: .bold)).tracking(-0.2)
                 .id(m.plato)
                 .transition(.push(from: .trailing))
                 .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
                                  : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
                                  : AnyShapeStyle(Paleta.tinta(esquema)))
                 .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
-                .lineLimit(3).minimumScaleFactor(0.8)
+                .lineLimit(3).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
             if m.comido == true {
                 Label(Textos.comido, systemImage: "checkmark.circle.fill").font(.etiqueta(14)).foregroundStyle(Paleta.verdeTexto(esquema))
