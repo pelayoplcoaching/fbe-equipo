@@ -17,7 +17,8 @@ const sumar = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).t
 console.log('Lo apagado, en el panel (81)');
 // (9/12/2026: «Días de más», encendido con el visto bueno de Pelayo a las tandas de nutrición; quedaban 23 apagadas)
 // (16/12/2026: Pelayo encendió 21 en el formulario; solo quedan apagadas las dos que sustituye el motor de molestias)
-check(revisarCompleto() && REVISAR.length === 51 && APAGADO.size === 2, `cada cosa apagada tiene su ficha en el panel, y las encendidas el 26/11 también, para sus textos (${REVISAR.length})`);
+// (1.0.5, punto 9: la carrera por su cuenta, apagada hasta después del lanzamiento)
+check(revisarCompleto() && REVISAR.length === 52 && APAGADO.size === 3, `cada cosa apagada tiene su ficha en el panel, y las encendidas el 26/11 también, para sus textos (${REVISAR.length})`);
 check(REVISAR.every((x) => x.titulo && x.que && ['texto', 'regla', 'salud'].includes(x.tipo) && Array.isArray(x.ver) && x.ver.length === 2), 'con su título, qué hace, de qué tipo es y dónde verla en la demo');
 check(['molestia_frena', 'suave', 'dos_duras', 'variante', 'kilos_partida'].every((k) => REVISAR.find((x) => x.clave === k).tipo === 'regla') && ['enfermo', 'alarma', 'medico', 'salud_nueva'].every((k) => REVISAR.find((x) => x.clave === k).tipo === 'salud'),
   'las reglas nuevas, como reglas; lo de salud, como salud');

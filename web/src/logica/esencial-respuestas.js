@@ -164,7 +164,9 @@ export const APAGADO = new Set([
   // (v0.247, tanda 6) las sustituye el motor de molestias (v0.257): el seguimiento de una molestia a los 3 y 7 días y, con
   // una molestia en la zona, no sube (con las zonas del cuestionario de lesiones ya no sabe a qué ejercicios frenar).
   // Pelayo, 16/12/2026: «Dejar apagado» las dos
-  'molestia_sigue', 'molestia_frena']);
+  'molestia_sigue', 'molestia_frena',
+  // (1.0.5, punto 9) su plan de carrera de 5 o 10 km: después del lanzamiento (Pelayo, 16/12/2026)
+  'carrera_esencial']);
 // (4/12/2026, capítulo de nutrición, punto 5, decisión C) los días de más en un plan para perder grasa ('dias_mas') nacieron
 // apagados; encendidos para todos el 9/12/2026 con el visto bueno de Pelayo a la tanda de FBE Esencial de la nutrición
 // (v0.248) una respuesta puede salir también en otro tema («¿Cuándo se me cobra?», en «Antes de empezar»)

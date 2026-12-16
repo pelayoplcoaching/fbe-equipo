@@ -152,6 +152,8 @@ const DEFECTOS = {
   carrera_mananas: () => ({ sesion_id: null, donde: null, hueso: null, salto: null, creado_en: ahora() }),
   carrera_eventos: () => ({ distancia_km: null, desnivel_m: null, prioridad: 'B', decision: 'va', objetivo_seg: null, objetivo_ritmo: null, nota: null, resultado_seg: null, resultado_nota: null, creado_en: ahora() }),
   carrera_semanas: () => ({ etiqueta: null, km_min: null, km_max: null, ab: null, clave: null, nota: null, sesiones: [], actualizado_en: ahora() }),
+  // (136) la petición de un plan de carrera (FBE Equipo)
+  carrera_peticiones: () => ({ fecha: null, dias: 2, km_ahora: null, larga_km: null, nivel: null, nota: null, estado: 'pendiente', respuesta: null, creada_en: ahora(), resuelta_en: null }),
   carrera_revisiones: () => ({ criterio: null, decision: null, estado: 'pendiente', creado_en: ahora() }),
   carrera_recetas: () => ({ orden: 0, creado_en: ahora() }),
   // (migración 100) FBE Esencial: lo que le cuenta a la app (las preguntas para el directo…)
@@ -176,7 +178,7 @@ const CASCADA = {
     ['conversacion_fijado', 'atleta_id'], ['chat_silencios', 'atleta_id'], ['listas_difusion_miembros', 'atleta_id'], ['encuestas_chat', 'atleta_id'], ['encuesta_votos', 'atleta_id'], ['video_revisiones', 'atleta_id'],
     ['recordatorios_tecnica', 'atleta_id'], ['video_autoevaluacion', 'atleta_id'], ['revisiones_semanales', 'atleta_id'],
     ['integraciones', 'atleta_id'], ['salud_diaria', 'atleta_id'], ['contacto_atleta', 'atleta_id'], ['salud_copias', 'atleta_id'],
-    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id']],
+    ['carrera_atleta', 'atleta_id'], ['carrera_eventos', 'atleta_id'], ['carrera_semanas', 'atleta_id'], ['carrera_revisiones', 'atleta_id'], ['carrera_mananas', 'atleta_id'], ['carrera_peticiones', 'atleta_id'], ['reloj', 'atleta_id'], ['esencial_notas', 'atleta_id'], ['medicacion_atleta', 'atleta_id'], ['pruebas_fisicas', 'atleta_id'], ['dolor_registros', 'atleta_id'], ['conceptos_leidos', 'atleta_id'], ['series_referencia', 'atleta_id'], ['referencia_permisos', 'atleta_id'], ['esencial_arbol', 'atleta_id'], ['plan_fases', 'atleta_id'], ['plan_fecha_clave', 'atleta_id']],
   // Como la 035: la corrección se va con su vídeo; la lista de puntos clave, con su ejercicio
   archivos: [['video_revisiones', 'archivo_id'], ['video_autoevaluacion', 'archivo_id']],
   guias: [['fichas_ejercicio', 'guia_id']],
@@ -434,6 +436,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     carrera_mananas: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     carrera_eventos: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     carrera_semanas: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
+    carrera_peticiones: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     carrera_revisiones: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
     carrera_recetas: () => esCoach(),
     esencial_notas: (x) => esCoach() || (!!miAtletaId() && x.atleta_id === miAtletaId()),
@@ -1171,6 +1174,112 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     const atleta = buscar('atletas', atletaId);
     return tabla('consentimientos').some((x) => atleta && x.perfil_id === atleta.perfil_id && x.tipo === 'datos_salud' && !x.revocado_en);
   };
+  // (136) La carrera de FBE Esencial (empezar, dejar, apuntar una salida) y la petición de un plan en FBE Equipo (pedir,
+  // anular, aceptar o no), como esa migración (sin los avisos)
+  const carrera136Demo = (nombre, args = {}) => {
+    const hoy = fMadrid(), lunes = lunesDe(hoy), ahoraIso = new Date().toISOString();
+    const quitar = (t, pred) => { const l = tabla(t); for (let i = l.length - 1; i >= 0; i--) if (pred(l[i])) l.splice(i, 1); };
+    if (nombre === 'carrera_peticion_resolver') {
+      if (!esCoach()) throw new Error('Solo el coach');
+      if (!['aceptada', 'rechazada'].includes(args.p_estado)) throw new Error('Acepta o no la petición');
+      const p = tabla('carrera_peticiones').find((x) => x.id === args.p_id && x.estado === 'pendiente');
+      if (!p) throw new Error('Esa petición ya no está pendiente');
+      const txt = String(args.p_respuesta ?? '').trim();
+      Object.assign(p, { estado: args.p_estado, respuesta: txt && textoVisible(txt) ? txt.slice(0, 500) : null, resuelta_en: ahoraIso });
+      if (args.p_estado === 'aceptada') { const at = buscar('atletas', p.atleta_id); if (at) at.carrera = true; }
+      return copia(p);
+    }
+    const a = buscar('atletas', miAtletaId());
+    if (nombre === 'carrera_peticion_anular') {
+      const p = tabla('carrera_peticiones').find((x) => x.id === args.p_id && a && x.atleta_id === a.id && x.estado === 'pendiente');
+      if (!p) return false;
+      Object.assign(p, { estado: 'anulada', resuelta_en: ahoraIso });
+      return true;
+    }
+    if (nombre === 'carrera_pedir_plan') {
+      if (!a) throw new Error('Solo los atletas piden un plan de carrera');
+      if (a.modalidad === 'por_su_cuenta') throw new Error('Solo para quien lleva seguimiento (FBE Equipo)');
+      if (a.estado === 'baja' || a.entrenamiento === false) throw new Error('Tu plan no lleva entrenamiento');
+      if (a.carrera) throw new Error('Ya tienes plan de carrera: háblalo con tu coach');
+      const p = args.p || {};
+      const km = Number(p.km), dias = p.dias == null ? 2 : Number(p.dias);
+      if (![5, 10].includes(km)) throw new Error('Elige 5 o 10 km');
+      if (p.fecha && p.fecha < sumar(hoy, 7)) throw new Error('La carrera, como pronto dentro de una semana');
+      if (!Number.isInteger(dias) || dias < 2 || dias > 6) throw new Error('Los días de correr, de 2 a 6');
+      if (tabla('carrera_peticiones').some((x) => x.atleta_id === a.id && x.estado === 'pendiente')) throw new Error('Ya tienes una petición pendiente');
+      const nota = String(p.nota ?? '').trim();
+      const fila = { id: uuid(), atleta_id: a.id, ...DEFECTOS.carrera_peticiones(), distancia_km: km, fecha: p.fecha || null, dias, km_ahora: p.km_ahora ?? null,
+        larga_km: p.larga_km ?? null, nivel: ['empieza', 'intermedio', 'avanzado'].includes(p.nivel) ? p.nivel : null, nota: nota && textoVisible(nota) ? nota.slice(0, 500) : null };
+      tabla('carrera_peticiones').push(fila);
+      return copia(fila);
+    }
+    // FBE Esencial
+    if (!a) throw new Error('No hay atleta');
+    if (a.modalidad !== 'por_su_cuenta') throw new Error('Solo para quien va por su cuenta (FBE Esencial)');
+    if (a.estado !== 'activo' || a.entrenamiento === false) throw new Error('Tu cuenta no está activa');
+    if (nombre === 'carrera_esencial_dejar') {
+      const n = tabla('carrera_semanas').filter((x) => x.atleta_id === a.id && x.lunes >= lunes).length;
+      quitar('carrera_semanas', (x) => x.atleta_id === a.id && x.lunes >= lunes);
+      quitar('carrera_eventos', (x) => x.atleta_id === a.id && x.fecha >= hoy);
+      const pf = tabla('carrera_atleta').find((x) => x.atleta_id === a.id);
+      if (pf) Object.assign(pf, { plan_nombre: null, plan_inicio: null, fases: null });
+      a.carrera = false;
+      return { semanas: n };
+    }
+    if (nombre === 'carrera_esencial_empezar') {
+      const p = args.p || {};
+      const km = Number(p.km), sem = Array.isArray(p.semanas) ? p.semanas : null;
+      if (!sem || typeof p !== 'object') throw new Error('Plan no válido');
+      if (![5, 10].includes(km)) throw new Error('Elige 5 o 10 km');
+      if (!p.fecha || p.fecha <= hoy) throw new Error('La carrera tiene que ser más adelante');
+      if (!p.inicio || lunesDe(p.inicio) !== p.inicio || p.inicio < lunes || p.inicio > lunesDe(p.fecha)) throw new Error('El plan empieza un lunes, desde esta semana');
+      if (sem.length < 1 || sem.length > 24 || sumar(p.inicio, 7 * (sem.length - 1)) !== lunesDe(p.fecha)) throw new Error('El plan, de 1 a 24 semanas seguidas hasta la de la carrera');
+      sem.forEach((w, i) => {
+        const ses = Array.isArray(w?.sesiones) ? w.sesiones : null;
+        if (!ses || w.lunes !== sumar(p.inicio, 7 * i) || ses.filter((x) => x?.tipo !== 'descanso').length > 2 || ses.filter((x) => x?.tipo === 'carrera').length > (i === sem.length - 1 ? 1 : 0)
+          || Number(w.km_max || 0) > 60) throw new Error('El plan no vale: como mucho 2 salidas y 60 km por semana, y la carrera en la última');
+        if (!semanaPlanValida(w) || (w.etiqueta != null && String(w.etiqueta).length > 24) || (w.clave != null && String(w.clave).length > 300)
+          || (w.km_min != null && w.km_max != null && Number(w.km_max) < Number(w.km_min))) throw new Error('El plan no vale: vuelve a prepararlo');
+      });
+      if (!fasesValidas(p.fases)) throw new Error('El plan no vale: vuelve a prepararlo');
+      const nombreP = String(p.nombre || '').trim().slice(0, 80) || `Tu ${km} km`;
+      quitar('carrera_semanas', (x) => x.atleta_id === a.id && x.lunes >= lunes);
+      for (const w of sem) tabla('carrera_semanas').push({ atleta_id: a.id, ...DEFECTOS.carrera_semanas(), lunes: w.lunes, etiqueta: w.etiqueta || null, km_min: w.km_min ?? null, km_max: w.km_max ?? null, clave: w.clave || null, nota: w.nota || null, sesiones: copia(w.sesiones) });
+      quitar('carrera_eventos', (x) => x.atleta_id === a.id && x.fecha >= hoy);
+      tabla('carrera_eventos').push({ id: uuid(), atleta_id: a.id, ...DEFECTOS.carrera_eventos(), nombre: nombreP, fecha: p.fecha, distancia_km: km, prioridad: 'A', decision: 'va' });
+      let pf = tabla('carrera_atleta').find((x) => x.atleta_id === a.id);
+      if (!pf) { pf = { atleta_id: a.id }; tabla('carrera_atleta').push(pf); }
+      Object.assign(pf, { plan_nombre: nombreP, plan_inicio: p.inicio, fases: copia(p.fases), ventanas: 2, prudente: consentimientoDe(a.id) ? !!p.prudente : null, actualizado_en: ahoraIso });
+      a.carrera = true;
+      return { semanas: sem.length, inicio: p.inicio, fecha: p.fecha };
+    }
+    // carrera_esencial_apuntar
+    if (!a.carrera) throw new Error('No tienes plan de carrera');
+    const plan = tabla('carrera_semanas').find((x) => x.atleta_id === a.id && x.lunes === lunes)?.sesiones;
+    const i = Number(args.p_i);
+    const it = Array.isArray(plan) && Number.isInteger(i) && i >= 0 && i < plan.length ? plan[i] : null;
+    if (!it || it.tipo === 'descanso') throw new Error('Esa salida no está en tu plan de esta semana');
+    const titulo = String(it.titulo || (it.tipo === 'larga' ? 'Tirada larga' : it.tipo === 'calidad' ? 'Carrera de calidad' : 'Rodaje suave')).slice(0, 60);
+    const hecho = args.p_hecho && typeof args.p_hecho === 'object' ? { ...args.p_hecho } : null;
+    if (!hecho || hecho.modalidad !== 'carrera' || !cardioHechoValido(hecho)) throw new Error('Lo que has corrido no es válido');
+    const bloques = tabla('bloques').filter((x) => x.atleta_id === a.id && !x.es_plantilla);
+    const semanas = tabla('semanas').filter((w) => bloques.some((x) => x.id === w.bloque_id));
+    const domingo = sumar(lunes, 6);
+    if (tabla('sesiones').some((x) => semanas.some((w) => w.id === x.semana_id) && x.completada && x.nombre === titulo && x.fecha_realizada >= lunes && x.fecha_realizada <= domingo
+      && x.tipo === 'cardio' && (!x.cardio || x.cardio.modalidad === 'carrera'))) throw new Error('Esa salida ya está apuntada esta semana');
+    const activo = (w) => ['activo', 'ajustado'].includes(bloques.find((x) => x.id === w.bloque_id)?.estado);
+    const w = semanas.filter((x) => x.fecha_inicio && x.fecha_inicio <= hoy && sumar(x.fecha_inicio, 6) >= hoy)
+      .sort((x, y) => (activo(y) - activo(x)) || ((y.numero || 0) - (x.numero || 0)))[0];
+    if (!w) throw new Error('Para apuntar tus salidas, tu plan de fuerza tiene que estar en marcha esta semana.');
+    if (!consentimientoDe(a.id)) for (const k of ['fc_media', 'fc_max', 'dolor', 'semaforo']) delete hecho[k];
+    const { titulo: _t, dia: _d, ...pauta } = it;
+    const cardio = { modalidad: 'carrera', ...pauta };
+    const orden = Math.max(0, ...tabla('sesiones').filter((x) => x.semana_id === w.id).map((x) => x.orden || 0)) + 1;
+    const fila = { id: uuid(), ...DEFECTOS.sesiones(), semana_id: w.id, orden, nombre: titulo, tipo: 'cardio', cardio: pautaValida(cardio, true) ? cardio : null,
+      completada: true, fecha_realizada: hoy, cardio_hecho: hecho, duracion_min: hecho.minutos };
+    tabla('sesiones').push(fila);
+    return fila.id;
+  };
   // Como la migración 011: un valor de salud nuevo pide el consentimiento (dejarlo igual o borrarlo, no); la
   // recomendación la pone la base; la revisión y la petición, solo el coach y con la hora de la base; si cambia
   // lo de salud, vuelve a estar por revisar; la fecha de completado, la de ahora (y no la cambia el coach)
@@ -1561,7 +1670,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
   const libroValido = (l) => l == null || (typeof l === 'object' && !Array.isArray(l) && Object.entries(l).every(([k, v]) => CLAVES_LIBRO.includes(k)
     && (k === 'medidas' ? Array.isArray(v) && v.length <= 40 && v.every((m) => m === null || (typeof m === 'string' && m.trim().length >= 1 && m.length <= 60))
       : typeof v === 'string' && v.trim().length >= 1 && v.length <= (['descripcion', 'nota', 'encaje'].includes(k) ? 1200 : 80))));
-  const soloCoach = (t) => { if (['plan_fases', 'plan_fecha_clave', 'esencial_ajustes', 'esencial_contactos', 'nutricion_perfiles', 'nutricion_revisiones', 'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'pausas', 'novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'youtube_canal', 'videos_vistos'].includes(t) && !esCoach()) throw new Error('new row violates row-level security policy'); };
+  const soloCoach = (t) => { if (['plan_fases', 'plan_fecha_clave', 'esencial_ajustes', 'esencial_contactos', 'nutricion_perfiles', 'nutricion_revisiones', 'medicacion_atleta', 'pruebas_fisicas', 'dolor_registros', 'revisar_apartados', 'atletas_panel', 'panel_ajustes', 'radar_ajustes', 'pausas', 'novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'conversacion_fijado', 'listas_difusion', 'listas_difusion_miembros', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'revisiones_semanales', 'revision_ajustes', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_peticiones', 'youtube_canal', 'videos_vistos'].includes(t) && !esCoach()) throw new Error('new row violates row-level security policy'); };
   // Como la 035 (archivo_enlaces): la serie, de un ejercicio de una sesión de ese atleta; la repetición, de un vídeo suyo
   // (si el coach lo pasa a otro atleta, la serie y la repetición que no son de ese atleta se quitan)
   function comprobarEnlaces(f, antes = null) {
@@ -4144,7 +4253,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
           }
         }
       }
-      if (['cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas'].includes(t) && !esCoach()) return [];
+      if (['cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_peticiones'].includes(t) && !esCoach()) return [];
       // Como la 037: recordatorios, frases y vídeos modelo (el coach, con sus triggers); la valoración, el atleta de la suya
       if (['recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion', 'umbrales_velocidad'].includes(t)) {
         const filas = tabla(t).filter((x) => cumple(x, f) && VISIBLE[t](x));
@@ -4548,7 +4657,7 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         persistirYa();
         return [];
       }
-      if (['novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'recetas_atleta', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas'].includes(t) && !esCoach()) return [];
+      if (['novedades', 'cobros_atletas', 'pagos', 'recetas', 'guias', 'fichas_ejercicio', 'ejercicios_fichas', 'recetas_atleta', 'tareas', 'tareas_plantillas', 'conversacion_estado', 'video_revisiones', 'tecnica_plantillas', 'recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'umbrales_velocidad', 'carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_peticiones'].includes(t) && !esCoach()) return [];
       // Como la 119: lo leído lo desmarca su atleta (el coach solo lo ve)
       if (t === 'conceptos_leidos') {
         if (esCoach() || !miAtletaId()) return [];
@@ -5167,6 +5276,13 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
       if (nombre === 'protocolos_115' || nombre === 'protocolos_116' || nombre === 'protocolos_117' || nombre === 'protocolos_128') return true;
       // (131) la app de Android: la demo la tiene
       if (nombre === 'android_135') return true;
+      // (136) la carrera de FBE Esencial y la petición de un plan en FBE Equipo, como esa migración
+      if (nombre === 'carrera_136') return true;
+      if (/^carrera_(pedir_plan|peticion_anular|peticion_resolver|esencial_empezar|esencial_dejar|esencial_apuntar)$/.test(nombre)) {
+        const r = carrera136Demo(nombre, args);
+        persistirYa();
+        return r;
+      }
       if (/^protocolos?_(de|activar|quitar|hecho|pausar|dias|nota|equipo|cardio)$/.test(nombre)) {
         const BAJA = 'Tu cuenta está de baja: puedes ver y descargar tus datos, pero no añadir ni cambiar nada';
         const hoyP = fMadrid();

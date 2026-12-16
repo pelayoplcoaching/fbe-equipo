@@ -25,6 +25,10 @@ import {
 import { kmMedio } from '../../logica/carrera-avisos.js';
 import { mananaPendiente, limpiarManana, respuestaManana, DONDE_MANANA, PIERNA_MANANA, COMO_MANANA } from '../../logica/carrera-salud.js';
 import { planDiaCarrera, esSemanaDeCarrera, trasLaCarrera } from '../../logica/carrera-dia.js';
+import { esPorSuCuenta, sinTuCoach } from '../../logica/esencial.js';
+// (1.0.5, punto 9) FBE Esencial: su salida de la semana y dejar el plan (aparte, fuera del arranque)
+const SalidaEsencial = perezoso(() => import('./CarreraEsencial.jsx'), 'SalidaEsencial', { mientras: null });
+const DejarCarrera = perezoso(() => import('./CarreraEsencial.jsx'), 'DejarCarrera', { mientras: null });
 
 const DIA_CORTO = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 7: 'D' };
 // ¿Es una pauta de carrera con estructura (tipo, zona o partes)?
@@ -54,6 +58,7 @@ function useCarreraMia() {
 
 // ---------- dentro de la sesión ----------
 export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hecho = null }) {
+  const { atleta } = useApp();
   const carrera = useCarreraMia();
   // (v0.219) con su ritmo umbral, cada zona dice también su ritmo; sin pulsómetro, las zonas de ritmo
   const zonas = carrera.datos?.perfil ? zonasDe(carrera.datos.perfil) : null;
@@ -89,7 +94,7 @@ export function DetalleCarreraSesion({ pauta, sesionId, completada = false, hech
             ))}
           </div>
           {semaforo && <p class={`peq semaforo-texto${semaforo === 'rojo' ? ' aviso-texto' : ''}`} role="status">
-            <strong>{SEMAFORO[semaforo].titulo}:</strong> {semaforo === 'ambar' ? `hoy, ${pautaAmbar(pauta).texto}.` : SEMAFORO[semaforo].texto}
+            <strong>{SEMAFORO[semaforo].titulo}:</strong> {semaforo === 'ambar' ? `hoy, ${pautaAmbar(pauta).texto}.` : sinTuCoach(SEMAFORO[semaforo].texto, atleta)}
           </p>}
           <p class="mini terciario">{ALARMA}</p>
         </div>
@@ -109,7 +114,7 @@ function MananaCarrera({ d, alGuardar }) {
   const [hecho, setHecho] = useState(null);
   const [error, setError] = useState(null);
   const [ocupado, una] = useUnaVez();
-  if (hecho) return <div class="panel panel-pad pila-xs cm-manana" data-nivel={hecho.nivel} role="status"><strong class="peq">Apuntado</strong><span class="mini">{hecho.texto}</span></div>;
+  if (hecho) return <div class="panel panel-pad pila-xs cm-manana" data-nivel={hecho.nivel} role="status"><strong class="peq">Apuntado</strong><span class="mini">{sinTuCoach(hecho.texto, atleta)}</span></div>;
   if (!pend) return null;
   const pierna = PIERNA_MANANA.includes(f.donde);
   const guardar = () => una(async () => {
@@ -142,6 +147,7 @@ function MananaCarrera({ d, alGuardar }) {
 
 // ---------- en Hoy: su carrera ----------
 export function CarreraHoy({ abrir }) {
+  const { atleta } = useApp();
   const carrera = useCarreraMia();
   const d = carrera.datos;
   const hoy = hoyISO();
@@ -166,6 +172,7 @@ export function CarreraHoy({ abrir }) {
       </span>
       <Icono n="derecha" />
     </button>
+    {esPorSuCuenta(atleta) && <SalidaEsencial d={d} recargar={() => carrera.recargar(true)} />}
     </>
   );
 }
@@ -177,7 +184,7 @@ export function TuCarrera({ alCerrar }) {
   return (
     <Hoja titulo="Tu carrera" alCerrar={alCerrar} clase="hoja-tu-carrera">
       <Imagen id="carrera" clase="franja-ilu franja-hoja franja-carrera" tamanos="(min-width: 640px) 560px, 92vw" />
-      {carrera.error ? <ErrorCaja error={carrera.error} reintentar={carrera.recargar} /> : !d ? <Siluetas forma="tarjetas" n={3} texto="Cargando tu carrera" /> : <ContenidoCarrera d={d} recargar={() => carrera.recargar(true)} />}
+      {carrera.error ? <ErrorCaja error={carrera.error} reintentar={carrera.recargar} /> : !d ? <Siluetas forma="tarjetas" n={3} texto="Cargando tu carrera" /> : <ContenidoCarrera d={d} recargar={() => carrera.recargar(true)} alCerrar={alCerrar} />}
     </Hoja>
   );
 }
@@ -207,7 +214,7 @@ function PlanDia({ evento, d }) {
       {plan.secciones.map((sec) => (
         <div key={sec.id} class="pila-xs pd-sec" data-sec={sec.id}>
           <strong class="peq">{sec.titulo}</strong>
-          <ul class="mini pd-lineas">{sec.lineas.map((l) => <li key={l}>{l}</li>)}</ul>
+          <ul class="mini pd-lineas">{sec.lineas.map((l) => <li key={l}>{sinTuCoach(l, atleta)}</li>)}</ul>
           {sec.id === 'ritmo' && plan.pasos.length > 1 && (
             <details class="pd-pasos">
               <summary class="mini">{plan.km >= 20 ? 'Tus pasos, cada 5 km' : 'Tus pasos, km a km'}</summary>
@@ -223,7 +230,7 @@ function PlanDia({ evento, d }) {
 // (v0.230, mejora 17, migración 090) El resultado de tu última carrera (de hoy hacia atrás, hasta 60 días): lo apuntas tú;
 // con él, lo que hiciste frente a lo previsto. Tu coach lo ve en su ficha.
 function ResultadoCarrera({ d, recargar }) {
-  const { api } = useApp();
+  const { api, atleta } = useApp();
   const hoy = hoyISO();
   const ev = (d.eventos || []).filter((e) => (e.decision === 'va' || e.decision === 'entreno') && e.fecha <= hoy && e.fecha >= sumarDias(hoy, -60) && Number(e.distancia_km) > 0)
     .sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0] || null;
@@ -247,7 +254,7 @@ function ResultadoCarrera({ d, recargar }) {
   return (
     <section class="panel panel-pad pila-s res-carrera" aria-labelledby="rca-titulo">
       <h3 id="rca-titulo" class="h-panel">{ev.resultado_seg ? `Tu resultado en ${ev.nombre}` : `¿Cuánto hiciste en ${ev.nombre}?`}</h3>
-      {ev.resultado_seg ? <p class="peq">Hiciste <strong class="num">{fmtTiempo(ev.resultado_seg)}</strong>{tras?.previsto ? ` (lo previsto era ${fmtTiempo(tras.previsto)})` : ''}{ev.objetivo_seg ? `; tu objetivo, ${fmtTiempo(ev.objetivo_seg)}` : ''}. Tu coach ya lo ve.</p>
+      {ev.resultado_seg ? <p class="peq">Hiciste <strong class="num">{fmtTiempo(ev.resultado_seg)}</strong>{tras?.previsto ? ` (lo previsto era ${fmtTiempo(tras.previsto)})` : ''}{ev.objetivo_seg ? `; tu objetivo, ${fmtTiempo(ev.objetivo_seg)}` : ''}.{esPorSuCuenta(atleta) ? '' : ' Tu coach ya lo ve.'}</p>
         : <form class="pila-s" onSubmit={guardar}>
           {error && <div class="error" role="alert">{error}</div>}
           <div class="rejilla-campos">
@@ -260,7 +267,8 @@ function ResultadoCarrera({ d, recargar }) {
   );
 }
 
-function ContenidoCarrera({ d, recargar }) {
+function ContenidoCarrera({ d, recargar, alCerrar }) {
+  const { atleta } = useApp();
   const hoy = hoyISO();
   const lunesHoy = lunesDe(hoy);
   const obj = carreraObjetivo(d.eventos, hoy) || proximaCarrera(d.eventos, hoy);
@@ -377,12 +385,13 @@ function ContenidoCarrera({ d, recargar }) {
 
       <section class="panel panel-pad pila-s" aria-labelledby="tc-semaforo">
         <h3 id="tc-semaforo" class="h-panel"><Imagen id="carrera-semaforo" clase="ico-ilu" tamanos="44px" />El semáforo</h3>
-        <ul class="lista-semaforo">{['verde', 'ambar', 'rojo'].map((k) => <li key={k}><span class="semaforo-punto" data-estado={k} aria-hidden="true" /><span class="peq"><strong>{SEMAFORO[k].titulo}:</strong> {SEMAFORO[k].texto}</span></li>)}</ul>
+        <ul class="lista-semaforo">{['verde', 'ambar', 'rojo'].map((k) => <li key={k}><span class="semaforo-punto" data-estado={k} aria-hidden="true" /><span class="peq"><strong>{SEMAFORO[k].titulo}:</strong> {sinTuCoach(SEMAFORO[k].texto, atleta)}</span></li>)}</ul>
         <p class="mini aviso-texto">{ALARMA}</p>
       </section>
 
       {p.nota && <section class="panel panel-pad pila-s" aria-labelledby="tc-nota"><h3 id="tc-nota" class="h-panel"><Imagen id="carrera-fuerza" clase="ico-ilu" tamanos="44px" />Carrera y fuerza</h3><p class="peq" style="white-space:pre-line">{p.nota}</p></section>}
       {!obj && !zonas && !semanas.length && <p class="peq secundario">Tu coach está preparando tu plan de carrera: aquí verás tus zonas, tus carreras y cada semana.</p>}
+      {esPorSuCuenta(atleta) && <DejarCarrera alDejar={alCerrar} />}
     </div>
   );
 }

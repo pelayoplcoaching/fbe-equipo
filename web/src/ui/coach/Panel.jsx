@@ -33,6 +33,8 @@ import { perezoso } from '../perezoso.jsx';
 
 // (nutrición, tanda 5) «Nutrición del equipo», en su propio trozo: se pide al abrirla
 const HojaNutricionEquipo = perezoso(() => import('./NutricionEquipo.jsx'), 'HojaNutricionEquipo', { mientras: null });
+// (1.0.5, punto 9; migración 136) los que te piden un plan de carrera (sin la 136 o sin ninguna, nada)
+const PeticionesCarrera = perezoso(() => import('./CarreraPeticiones.jsx'), 'PeticionesCarrera', { mientras: null });
 import { esPorSuCuenta, diasInvitacion } from '../../logica/esencial.js';
 import { TITULO_COLUMNA, ORDENES, AGRUPAR, CONTADORES, NOMBRE_MARCA, FILTROS_VACIOS, limpiarFiltros, cumpleEstado, cumpleFiltros, coincide, contar, ordenar, agrupar, dirInicial,
   etiquetasUsadas, etiquetasDe, fijado as fijadoDe, sinLeerDe, textoFiltros, conEtiqueta, proximaDe, TEXTO_PROXIMA_CORTO, checkinAlDia, diasSinEntrenar,
@@ -455,6 +457,7 @@ export function Panel({ abrir: abrirFicha, pendientes = {}, porRevisar = null, i
         </>
       )}
       {/* (v0.222) los que corren, de un vistazo: debajo de la lista (llega después y así no la empuja) */}
+      {!cargando && <PeticionesCarrera abrir={abrir} />}
       {!cargando && <CorredoresPanel abrir={abrir} />}
       {/* (piloto de FBE Esencial) quienes van por su cuenta, las cifras del listón y la encuesta */}
       {!cargando && <EsencialPanel lista={lista} abrir={abrir} mandarCodigo={(r) => setPara({ tipo: 'codigo', r })} />}

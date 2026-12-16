@@ -39,6 +39,9 @@ export const nombreBloque = (nombre) => String(nombre || '').replace(/ \u00b7 FB
 export const SIN_TU_COACH = [
   ['Coméntalo con tu coach para ajustar tu plan', 'Mejor más despacio: dale unas semanas'],
   [' y cuéntaselo a tu coach', ''],
+  // (1.0.5, punto 9) la carrera por su cuenta: la mañana siguiente y el día de la carrera
+  [' y avisa a tu coach', ''],
+  ['esto te lo pauta tu coach', 'háblalo antes con tu médico'],
   ['Cada comida que marcas le dice a tu coach cómo vas.', 'Cada comida que marcas cuenta para tu semana.'],
   ['Tu coach te lo pide: son unos minutos', 'Son unos minutos'],
   ['Enviado a tu coach', 'Enviado'],

@@ -15,8 +15,8 @@ const TABLAS_COMUNIDAD = ['comunidad_ajustes', 'comunidad_miembros', 'comunidad_
   'comunidad_guardados',
   // (114) las listas de espera de las quedadas y las propuestas de reto (el coach las lee enteras)
   'comunidad_evento_espera', 'comunidad_retos_propuestas'];
-// (v0.133, 056) lo de carrera; (v0.228, 089) y la mañana siguiente
-const TABLAS_CARRERA = ['carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_mananas'];
+// (v0.133, 056) lo de carrera; (v0.228, 089) y la mañana siguiente; (1.0.5, 136) y las peticiones de un plan
+const TABLAS_CARRERA = ['carrera_atleta', 'carrera_eventos', 'carrera_semanas', 'carrera_revisiones', 'carrera_recetas', 'carrera_mananas', 'carrera_peticiones'];
 // (059) lo de YouTube: el canal del coach y lo que ve cada atleta
 const TABLAS_YOUTUBE = ['youtube_canal', 'videos_vistos'];
 // (060) los descansos: la novedad de la semana, la travesía y los apuntes vistos

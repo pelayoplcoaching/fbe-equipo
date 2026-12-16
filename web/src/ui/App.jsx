@@ -350,6 +350,8 @@ export function App({ backend, api, cola }) {
     recargar: () => resolver(true),
     // Tras cambiar la foto o el nombre: el perfil nuevo, sin recargar toda la cuenta
     fijarPerfil: (p) => setEstado((e) => ({ ...e, perfil: p })),
+    // (1.0.5) tras algo que cambia su ficha (empezar o dejar su plan de carrera): su ficha, otra vez
+    releerAtleta: () => api.miAtleta().then((a) => a && setEstado((e) => (e.fase === 'atleta' && e.atleta?.id === a.id ? { ...e, atleta: { ...e.atleta, ...a } } : e))).catch(() => {}),
     // Al cerrar sesión, este móvil deja de recibir las notificaciones de esa cuenta
     // (v0.54) y los borradores de los mensajes de este móvil
     salir: async () => { caeLaNoche(); if (backend.modo === 'supabase') await desactivarPush(api); olvidarWidgetsApp(); quitarInsignia(); olvidarPortada(); olvidarQuien(); olvidarDonde(); borrarTodoEnCurso(); borrarBorradores(almacenLocal()); borrarSalida(api); borrarCacheChat().catch(() => {}); olvidarAnalisis(); olvidarTiras(); try { window.dispatchEvent(new Event('fbe-voz-olvidar')); } catch { /* */ } olvidarEntendidos(); borrarCompartido(); borrarPendientes(); olvidarRecuerdos(); backend.reiniciarChats?.(); await backend.auth.salir(); resolver(true); },

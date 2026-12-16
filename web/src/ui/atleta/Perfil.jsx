@@ -44,6 +44,8 @@ const TuRutina = perezoso(() => import('./EsencialRutinas.jsx'), 'TuRutina', { m
 const HojaBorrarCuenta = perezoso(() => import('./BorrarCuenta.jsx'), 'HojaBorrarCuenta', { mientras: null });
 const HojaMedicacion = perezoso(() => import('./EsencialHerramientas.jsx'), 'HojaMedicacion', { mientras: null });
 const FilaRacha = perezoso(() => import('./RachaCompartida.jsx'), 'FilaRacha', { mientras: null });
+// (1.0.5, punto 9) preparar (FBE Esencial) o pedir (FBE Equipo) un plan de carrera: apagado hasta después del lanzamiento
+const FilaCarrera = perezoso(() => import('./CarreraEsencial.jsx'), 'FilaCarrera', { mientras: null });
 
 // (tanda de diciembre, 14/12/2026; Pelayo: «Opción B») «Tu medicación y el ejercicio» para FBE Equipo: sale si en su
 // cuestionario dice que toma medicación a diario o, en la app de iPhone con iOS 26, para traerla de Salud. La hoja es la de
@@ -128,6 +130,7 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
         {!suyo && conEntrenamiento(atleta) && <FilaMedicacion salud={salud} />}
         {/* (v0.174, 077) sus suplementos: verlos, añadir el primero y poner su aviso */}
         <FilaSuplementos />
+        <FilaCarrera />
         {/* (FBE Esencial) su cuota va por Stripe (está en sus preguntas frecuentes): sin el control de pagos del coach */}
         {!suyo && <FilaCobro />}
         {conEntrenamiento(atleta) && !suyo && <FilaCorrecciones />}

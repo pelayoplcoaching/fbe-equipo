@@ -347,3 +347,11 @@
 .zc-leyenda { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-12); margin: 0; padding: 0; list-style: none; font-size: var(--letra-12); color: var(--tinta-2); }
 .zc-leyenda li { display: inline-flex; align-items: center; gap: var(--esp-4); }
 .zc-punto { width: 8px; height: 8px; border-radius: var(--r-pildora); background: var(--zc); }
+
+/* (1.0.5, punto 9) La carrera por su cuenta (FBE Esencial) y la petición de un plan (FBE Equipo) */
+.prep-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.prep-dias button { min-width: 0; padding-inline: 0; }
+.prep-semanas { margin: var(--esp-8) 0 0; padding-left: var(--esp-18); display: grid; gap: var(--esp-6); }
+.dejar-carrera { margin-top: var(--esp-8); padding-top: var(--esp-12); border-top: var(--filo-fino) solid var(--linea); }
+.pcar-lista { margin: 0; padding: 0; list-style: none; }
+.pcar-lista li + li { padding-top: var(--esp-10); border-top: var(--filo-fino) solid var(--linea); }

@@ -21,6 +21,7 @@ import { BIBLIOTECA_FBE } from '../../logica/carrera-biblioteca.js';
 import { proponerPlan, rehacerDesde, kmRecientes, progresarSemana, textoSemanaPlan, DISTANCIAS_PLAN, NIVELES_PLAN, TIPOS_VUELTA, AVISO_HUESO } from '../../logica/carrera-plan.js';
 import { avisosCarrera, ajusteSiguiente, aplicarPropuesta, choquesFuerza, kmMedio } from '../../logica/carrera-avisos.js';
 import { revisionAuto, NOMBRE_COLOR } from '../../logica/carrera-seguimiento.js';
+import { asistenteDePeticion, leerIntencion } from '../../logica/carrera-esencial.js';
 
 const DIAS = [[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado'], [7, 'Domingo']];
 const DIA_CORTO = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 7: 'D' };
@@ -293,7 +294,9 @@ const zonasDe = (p) => ({ lthr: v(p.lthr), fc_max: v(p.fc_max), fc_reposo: v(p.f
 // ---------------------------------------------------------------- el plan: nombre, inicio y macrociclo
 function PlanCoach({ atleta, perfil, d, alGuardar }) {
   const { api, aviso } = useApp();
-  const [asistente, setAsistente] = useState(false);
+  // (1.0.5, punto 9) recién aceptada su petición en el panel: el asistente, abierto con lo que pidió
+  const [peticion] = useState(() => leerIntencion(atleta.id));
+  const [asistente, setAsistente] = useState(!!peticion);
   const p = perfil || {};
   const inicial = () => ({ plan_nombre: p.plan_nombre || '', plan_inicio: p.plan_inicio || '', ventanas: v(p.ventanas), nota: p.nota || '',
     fases: (p.fases || []).map((x) => ({ nombre: x.nombre, semanas: String(x.semanas), nota: x.nota || '' })) });
@@ -320,7 +323,7 @@ function PlanCoach({ atleta, perfil, d, alGuardar }) {
         <button type="button" class="btn btn-peq asis-abrir" onClick={() => setAsistente(true)} aria-haspopup="dialog"><Icono n="estrella" /> Prepararlo con el asistente</button>
       </div>
       {!semanasPlan(perfil) && <p class="peq secundario">Dile la carrera, los días que puede correr, lo que corre ahora y su nivel, y la app te propone todas las semanas con sus kilómetros y sus sesiones. Tú lo revisas y lo cambias a tu gusto.</p>}
-      {asistente && <HojaAsistente atleta={atleta} d={d} alCerrar={(cambio) => { setAsistente(false); if (cambio) alGuardar(); }} />}
+      {asistente && <HojaAsistente atleta={atleta} d={d} peticion={peticion} alCerrar={(cambio) => { setAsistente(false); if (cambio) alGuardar(); }} />}
       <Macrociclo perfil={perfil} />
       <form class="pila" onSubmit={guardar}>
         {error && <div class="error" role="alert">{error}</div>}
@@ -456,7 +459,7 @@ export function CorredoresPanel({ abrir }) {
 // La carrera, los días que puede correr, lo que corre ahora y su nivel → todas las semanas con sus km y sus sesiones, con
 // las reglas aprobadas por Pelayo (logica/carrera-plan.js). En modo «rehacer», desde esta semana y sin tocar las de antes,
 // con la opción de empezar por la vuelta a correr tras una molestia. Nada se guarda hasta «Guardar el plan».
-function HojaAsistente({ atleta, d, modo = 'nuevo', alCerrar }) {
+function HojaAsistente({ atleta, d, modo = 'nuevo', alCerrar, peticion = null }) {
   const { api, aviso } = useApp();
   const hoy = hoyISO();
   const p = d.perfil || {};
@@ -471,6 +474,8 @@ function HojaAsistente({ atleta, d, modo = 'nuevo', alCerrar }) {
     kmAhora: recientes ? String(Math.round(recientes.media)) : '', larga: recientes ? num(recientes.larga, recientes.larga % 1 ? 1 : 0) : '',
     // (v0.227, R8) El nivel lo propone la app: «Empieza» con menos de 15 km por semana; lo confirma el coach
     nivel: recientes && recientes.media >= 15 ? 'intermedio' : 'empieza', conVuelta: false, tipoVuelta: 'tendon', prudente: saludCarrera(p).prudente, pierna: false,
+    // (1.0.5, punto 9) con lo que pidió el atleta (sus km, su nivel, sus días y su carrera)
+    ...(peticion ? asistenteDePeticion(peticion) : {}),
   }));
   // (v0.228, R44) sin el visto bueno médico, el plan va sin Z5
   const salud = saludCarrera(p);
@@ -500,6 +505,8 @@ function HojaAsistente({ atleta, d, modo = 'nuevo', alCerrar }) {
         plan_inicio: inicio, ventanas: String(plan.dias), nota: p.nota || '', fases: fases.map((x) => ({ nombre: x.nombre, semanas: x.semanas, nota: x.nota || '' })),
       });
       await api.guardarSemanasCarrera(atleta.id, plan.semanas.map(({ fase, ...s }) => s), { borrarDesde: desde });
+      // (1.0.5, punto 9) la carrera que pidió, a sus carreras (la importante)
+      if (peticion && f.evento === 'otra' && ev?.fecha) await api.guardarCarreraEvento(atleta.id, { nombre: ev.nombre, fecha: ev.fecha, distancia_km: ev.distancia_km, prioridad: 'A', decision: 'va' });
       aviso(rehacer ? 'Plan rehecho desde esta semana' : 'Plan guardado: revisa y cambia lo que quieras');
       alCerrar(true);
     } catch (err) { setError(err.message); }

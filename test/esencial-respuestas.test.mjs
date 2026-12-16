@@ -30,12 +30,13 @@ check(JSON.stringify(salud) === JSON.stringify(['agujetas', 'dolor', 'enfermedad
 check(/para y habla con tu médico/.test(respuestaDe('dolor').r) && /La app no valora el dolor/.test(respuestaDe('dolor').r), 'y «¿Y si me duele algo?» conserva las señales para parar y que la app no valora el dolor');
 
 console.log('\nLo apagado hasta que Pelayo lo vea');
-check(APAGADO.size === 2 && ['molestia_sigue', 'molestia_frena'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
+// (1.0.5, punto 9) y la carrera por su cuenta, hasta después del lanzamiento
+check(APAGADO.size === 3 && ['molestia_sigue', 'molestia_frena', 'carrera_esencial'].every((k) => APAGADO.has(k) && !encendido(k) && encendido(k, true))
   && ['dias_mas', 'primera_serie', 'descarga_senales', 'sesion_corta', 'constancia_aviso', 'vuelta_esencial', 'plan_minimo', 'avisos_constancia', 'plan_b', 'revision_6', 'antes_baja', 'referencia',
     'limite_semana', 'una_serie_mas', 'una_serie_menos', 'peso_no_sale', 'peso_partida', 'mas_ligero', 'sesiones_cortas', 'arbol_tecnica', 'descarga_ofrecida', 'temporada_corta',
     'salud_nueva', 'lecciones_momento', 'checkin_responde', 'notas_lunes', 'dia_a_dia', 'enfermo', 'salud_al_dia', 'alarma', 'suave', 'dos_duras', 'variante', 'kilos_partida', 'medico',
     'respuestas_comida', 'comida_fuera', 'hambre', 'me_he_pasado', 'celebracion', 'comida_viaje', 'aviso_peso', 'checkin_comida', 'lecciones_comida', 'salud_comida', 'molestias_zona', 'como_llegas'].every((k) => !APAGADO.has(k) && encendido(k))
-  && encendido('otra_cosa'), 'lo apagado (16/12: Pelayo encendió las 21 que quedaban; solo siguen apagadas las dos que sustituye el motor de molestias); la vista previa lo enciende');
+  && encendido('otra_cosa'), 'lo apagado (16/12: Pelayo encendió las 21 que quedaban; solo siguen apagadas las dos que sustituye el motor de molestias y la carrera por su cuenta); la vista previa lo enciende');
 check(PENDIENTES.length >= 3 && PENDIENTES.every((x) => x.cat === 'salud') && PENDIENTES.every((p) => respuestas().some((x) => x.id === p.id && !x.pendiente)),
   `las ${PENDIENTES.length} respuestas de salud nuevas salen (encendidas el 26/11), sin la marca de pendiente`);
 check(respuestaDe('resfriado')?.pendiente === false, 'y se llega a ellas por su clave');

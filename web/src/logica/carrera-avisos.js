@@ -22,7 +22,7 @@
 //     antes, solo aviso; el mismo día vale (primero la carrera y la fuerza 3 horas después o más).
 //   · Las carreras (las sesiones de tipo carrera) no cuentan en los km de la semana: se planifican sin ellas (R18).
 import { sumarDias, lunesDe, diasEntre, desdeISO } from './fechas.js';
-import { progresarSemana, LARGA_PCT_MAX, PICO_SALIDA } from './carrera-plan.js';
+import { progresarSemana, LARGA_PCT_MAX, PICO_SALIDA } from './carrera-semana.js';
 import { avisosMananas, mananasDeSemana, esHueso } from './carrera-salud.js';
 // (v0.228, R45 y R22) Con las mañanas siguientes (migración 089): los avisos de la mañana (dolor de hueso, 6/10 o más, peor
 // dos mañanas seguidas) van primero; en el ajuste, una mañana peor o un dolor de 3 a 5/10 → no se sube (repetir), y el

@@ -36,6 +36,9 @@
 import { sumarDias, lunesDe, diasEntre, desdeISO } from './fechas.js';
 import { BIBLIOTECA_FBE } from './carrera-biblioteca.js';
 import { semanaPlanValida, fasesValidas } from './carrera.js';
+// (lo que usan también los avisos del coach, aparte: así este archivo no va en el código de arranque)
+import { LARGA_PCT_MAX, PICO_SALIDA, progresarSemana } from './carrera-semana.js';
+export { LARGA_PCT_MAX, PICO_SALIDA, progresarSemana };
 
 export const NIVELES_PLAN = [['empieza', 'Empieza'], ['intermedio', 'Intermedio'], ['avanzado', 'Avanzado']];
 export const DISTANCIAS_PLAN = [[5, '5 km'], [10, '10 km'], [21.0975, 'Media maratón'], [42.195, 'Maratón']];
@@ -56,10 +59,7 @@ const LARGA_MAX = { '5k': 14, '10k': 18, media: 22, maraton: 32 };
 // (R16) la tirada larga: lo que se le da de la semana según los días (la del maratón, desde la construcción, hasta el tope),
 // el tope y el tope en tiempo (minutos)
 const LARGA_PCT = { 2: 0.55, 3: 0.42, 4: 0.36, 5: 0.32, 6: 0.28 };
-export const LARGA_PCT_MAX = { 2: 0.65, 3: 0.6, 4: 0.55, 5: 0.45, 6: 0.45 };
 export const LARGA_MIN_MAX = { '5k': 90, '10k': 105, media: 135, maraton: 180 };
-// (R42) ninguna salida más de un 10 % por encima de la más larga de los 30 días anteriores
-export const PICO_SALIDA = 1.1;
 // (R43) la salida más larga que pide la carrera antes del afinado: km o, si antes llega, minutos
 const LLEGADA = { '5k': [5, null], '10k': [10, null], media: [16, 120], maraton: [28, 180] };
 // Su ritmo suave (s/km) si no se sabe por su ritmo umbral: para pasar los topes en tiempo a km
@@ -514,28 +514,6 @@ export function vueltaACorrer({ dias = 3, desde, tipo = 'tendon' }) {
       sesiones: lista.slice(i, i + d).map((s, j) => ({ ...s, dia: dias7[j] })), fase: 'Vuelta a correr' });
   }
   return semanas;
-}
-
-// Copiar una semana con progresión: los km y los minutos de cada sesión (y los de la semana) un pct % más (5 o 10)
-export function progresarSemana(semana, pct = 0) {
-  const f = 1 + (Number(pct) || 0) / 100;
-  const escala = (x, dec) => (x == null ? x : dec ? Math.round(x * f * 10) / 10 : Math.max(1, Math.round(x * f)));
-  const sesiones = (semana?.sesiones || []).map((s) => {
-    if (s.tipo === 'descanso' || s.tipo === 'carrera') return { ...s };
-    const n = { ...s };
-    if (n.km != null) n.km = Math.min(200, escala(n.km, true));
-    if (n.km_max != null) n.km_max = Math.min(200, Math.max(escala(n.km_max, true), (n.km || 0) + 0.1));
-    if (n.minutos != null) n.minutos = Math.min(600, escala(n.minutos));
-    if (n.minutos_max != null) n.minutos_max = Math.min(600, Math.max(escala(n.minutos_max), (n.minutos || 0) + 1));
-    return n;
-  });
-  const kmDe = (x) => { const n = x === '' || x == null ? null : Number(String(x).replace(',', '.')); return Number.isFinite(n) ? n : null; };
-  const kmin = kmDe(semana?.km_min), kmax = kmDe(semana?.km_max);
-  return {
-    etiqueta: semana?.etiqueta || null, ab: semana?.ab || null, clave: semana?.clave || null, nota: semana?.nota || null,
-    km_min: kmin != null ? escala(kmin, true) : null, km_max: kmax != null ? escala(kmax, true) : null,
-    sesiones,
-  };
 }
 
 // Para enseñar: «S3 · Base · 20-22 km · Calidad: Umbral 3 × 8 min · Tirada 7 km»
