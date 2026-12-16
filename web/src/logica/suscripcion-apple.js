@@ -88,6 +88,16 @@ export function ahorroAnual(planes, nivel) {
   return importe > 0.5 ? { importe, moneda: a.moneda || m.moneda || 'EUR' } : null;
 }
 
+// (1.0.5, punto 10) Por cuánto se renueva: el precio de su plan en la tienda de su país ({ importe, moneda }) o null. Si
+// cambió de duración o bajó de nivel desde la app, el cambio entra en esa renovación y no sabemos el precio: null (cambio:
+// el día de renovación que tenía cuando lo cambió, guardado en CLAVE_CAMBIO)
+export const CLAVE_CAMBIO = (atletaId) => `fbe-suscripcion-cambio-${atletaId}`;
+export function precioRenovacion(planes, r, cambio = null) {
+  if (!r || (cambio && cambio === r.hasta)) return null;
+  const x = (Array.isArray(planes) ? planes : []).find((p) => p.nivel === r.nivel && p.periodo === r.periodo);
+  return x && Number.isFinite(x.importe) ? { importe: x.importe, moneda: x.moneda || 'EUR' } : null;
+}
+
 // «15 de enero» (y «de 2028» si no es este año)
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 export function diaMes(iso, hoy = fechaMadrid()) {

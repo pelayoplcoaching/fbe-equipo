@@ -9,7 +9,7 @@ import { useApp, Icono, Hoja, GrupoIos, FilaIos, Cargando } from './comunes.jsx'
 import { vibrar } from './hapticos.js';
 import { gestionar, sincronizar, planes } from './esencial-compra.js';
 import { perezoso } from './perezoso.jsx';
-import { suscripcionVigente, resumenSuscripcion, ofertasSuscripcion, tarjetaSuscripcion, ahorroAnual, NOMBRE_NIVEL, diaMes, URL_PAGO_APPLE } from '../logica/suscripcion-apple.js';
+import { suscripcionVigente, resumenSuscripcion, ofertasSuscripcion, tarjetaSuscripcion, ahorroAnual, NOMBRE_NIVEL, diaMes, URL_PAGO_APPLE, cambioInmediato, CLAVE_CAMBIO } from '../logica/suscripcion-apple.js';
 import { fechaMadrid } from '../logica/fechas.js';
 
 const moneda = ({ importe, moneda: cod }) => { try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: cod || 'EUR' }).format(importe); } catch { return `${Math.round(importe)} €`; } };
@@ -39,11 +39,13 @@ export function textoEstado(r, hoy = fechaMadrid()) {
 
 // ---------- La hoja para cambiar de plan ----------
 export function HojaCambiarPlan({ actual, nivel, periodo, alCerrar, alCambiado = null }) {
-  const { backend, recargar, aviso } = useApp();
+  const { backend, recargar, aviso, atleta } = useApp();
+  // (1.0.5, punto 10) si el cambio entra en la próxima renovación, «Tu primer mes» no dice el precio (sería el de antes)
+  const apuntar = () => { if (actual?.hasta && !cambioInmediato(actual, nivel)) try { localStorage.setItem(CLAVE_CAMBIO(atleta?.id), actual.hasta); } catch { /* sin almacenamiento */ } };
   return (
     <Hoja titulo="Cambiar tu plan" alCerrar={alCerrar}>
       <PlanesEsencial cuentaId={backend.auth.sesion()?.user?.id} cambio={{ actual, nivel, periodo }}
-        alComprado={(texto) => { alCerrar(); aviso?.(texto || 'Listo: tu plan está cambiado'); recargar?.(); alCambiado?.(); }} />
+        alComprado={(texto) => { apuntar(); alCerrar(); aviso?.(texto || 'Listo: tu plan está cambiado'); recargar?.(); alCambiado?.(); }} />
     </Hoja>
   );
 }

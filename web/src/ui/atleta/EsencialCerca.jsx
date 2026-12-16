@@ -11,7 +11,10 @@ import { hoyISO } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { semanaDelPlan } from '../../logica/esencial-lecciones.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
-import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMESTRE_SIGUE, retoSemana, seVa, comoVamosToca, diarioDe, notaDelLunes, VOZ_PELAYO, DIA_A_DIA, diaADia, diaDelPlan } from '../../logica/esencial-cerca.js';
+import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMESTRE_SIGUE, retoSemana, seVa, comoVamosToca, diarioDe, notaDelLunes, VOZ_PELAYO, DIA_A_DIA, diaADia, diaDelPlan, antesDePagar, TITULO_ANTES, lineaRenueva } from '../../logica/esencial-cerca.js';
+// (1.0.5, punto 10) antes de pagar: su suscripción de Apple (cuándo se renueva) y el precio de su plan en la tienda
+import { suscripcionVigente, resumenSuscripcion, precioRenovacion, diaMes, CLAVE_CAMBIO } from '../../logica/suscripcion-apple.js';
+import { planes } from '../esencial-compra.js';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
@@ -173,7 +176,7 @@ function ComoVamos({ momento, n, alEnviar }) {
 }
 
 // ---------- (29) «Tu trimestre» ----------
-function HojaTrimestre({ p, cuestionario, alCerrar, recargar }) {
+function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trimestre' }) {
   const { api, backend, atleta } = useApp();
   const d = useCarga(() => datos.trimestre(api, backend, atleta.id), [atleta.id]);
   const [rutinas, setRutinas] = useState(false);
@@ -185,7 +188,7 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar }) {
   const ritmo = t && conComida && !tca.cargando && tca.datos !== true ? ritmoDelTrimestre(d.datos.cuerpo?.peso || null, planVigente(planes.datos || [], hoyISO())) : null;
   if (t && ritmo) t.cuerpo = [...t.cuerpo, ritmo];
   return (
-    <Hoja titulo="Tu trimestre" alCerrar={alCerrar}>
+    <Hoja titulo={titulo} alCerrar={alCerrar}>
       <div class="pila cer-trimestre" aria-busy={d.cargando ? 'true' : 'false'}>
         <Arte id="esencial-trimestre" />
         {d.cargando && !t && <p class="peq secundario" role="status">Sumando tus semanas…</p>}
@@ -263,9 +266,34 @@ export function HojaDiario({ p, alCerrar }) {
   );
 }
 
+// ---------- (1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año con FBE Esencial» ----------
+// que: lo de antesDePagar; r: su suscripción de Apple | null
+function AntesDePagar({ que, r, alVer, alCerrar }) {
+  const { api, backend, atleta } = useApp();
+  const d = useCarga(() => datos.trimestre(api, backend, atleta.id).catch(() => null), [atleta.id]);
+  const precio = useCarga(() => (que.hasta && r ? planes().then((l) => precioRenovacion(l, r, leer(CLAVE_CAMBIO(atleta.id)))).catch(() => null) : Promise.resolve(null)), [que.clave]);
+  const t = d.datos ? trimestreDe(d.datos) : null;
+  const euros = precio.datos ? (() => { try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: precio.datos.moneda }).format(precio.datos.importe); } catch { return null; } })() : null;
+  const renueva = que.hasta && !precio.cargando ? lineaRenueva(diaMes(que.hasta, hoyISO()), euros) : null;
+  return (
+    <section class="nota-coach cer-tri cer-antes" aria-label={TITULO_ANTES[que.tipo]} data-aviso="info" data-antes={que.tipo}>
+      <Icono n="progreso" />
+      <div class="pila-s" aria-busy={d.cargando ? 'true' : 'false'}>
+        <strong>{TITULO_ANTES[que.tipo]}</strong>
+        <span class="peq">{t ? t.resumen : 'Lo que movías al empezar y lo que mueves ahora, ejercicio a ejercicio.'}</span>
+        {renueva && <span class="peq secundario cer-antes-renueva">{renueva}</span>}
+        <span class="fila-envolver">
+          <button type="button" class="btn btn-primario btn-peq" onClick={alVer}>Ver lo que llevas</button>
+          <button type="button" class="btn btn-peq plano" onClick={alCerrar}>Ahora no</button>
+        </span>
+      </div>
+    </section>
+  );
+}
+
 // ---------- Abajo, en Hoy: el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y el diario ----------
 export function CercaAbajo({ p, cuestionario = null, recargar }) {
-  const { backend, atleta } = useApp();
+  const { api, backend, atleta } = useApp();
   const hoy = hoyISO();
   const w = p?.actual || null;
   const ss = w ? (p.sesiones?.[w.id] || []) : [];
@@ -274,6 +302,12 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
   const n = semanaDelPlan(p?.bloques, w?.fecha_inicio) || w?.numero || null;
   const notas = useCarga(() => (n >= 4 ? datos.notas(backend, atleta.id, 'como_vamos').catch(() => null) : Promise.resolve(null)), [atleta.id, n >= 4]);
   const [hoja, setHoja] = useState(null);   // 'trimestre' | 'diario' | 'viaje' | 'marcas'
+  const [tituloHoja, setTituloHoja] = useState(null);
+  // (1.0.5, punto 10) antes de pagar: con Apple, por su día de renovación; si no (la web), en su semana 4
+  const kAntes = `fbe-esencial-antes:${atleta.id}`;
+  const [antesVisto, setAntesVisto] = useState(() => leer(kAntes));
+  const susc = useCarga(() => (atleta.esencial_apple && api?.misSuscripcionesApple
+    ? Promise.resolve(api.misSuscripcionesApple()).then((f) => resumenSuscripcion(suscripcionVigente(f || []), hoy)).catch(() => null) : Promise.resolve(null)), [atleta.id]);
   const va = seVa(hoy);
   const kVa = `fbe-esencial-va:${atleta.id}:${va?.id}`;
   const [vaFuera, setVaFuera] = useState(false);
@@ -282,6 +316,8 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
   const toca = Array.isArray(notas.datos) ? comoVamosToca({ n, notas: notas.datos }) : null;
   const verVa = va && !vaFuera && leer(kVa) !== '1';
   const trimestre = n >= 12 && n <= 14;
+  const antes = !susc.cargando ? antesDePagar({ n, r: susc.datos || null, visto: antesVisto }) : null;
+  const cerrarAntes = () => { guardar(kAntes, antes.clave); setAntesVisto(antes.clave); };
   return (
     <>
       {/* (análisis 8/12, 9) el reto solo sale cuando dice algo nuevo: conseguido, o cómo va el resto de FBE Esencial; si no,
@@ -310,6 +346,8 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
       )}
       {toca && <ComoVamos momento={toca} n={n} alEnviar={() => notas.recargar(true)} />}
       <TarjetaPruebas p={p} n={n} />
+      {antes && <AntesDePagar que={antes} r={susc.datos || null} alCerrar={cerrarAntes}
+        alVer={() => { setTituloHoja(TITULO_ANTES[antes.tipo]); setHoja('trimestre'); cerrarAntes(); }} />}
       {trimestre && (
         <section class="nota-coach cer-tri" aria-label="Tu trimestre" data-aviso="info">
           <Icono n="progreso" />
@@ -325,7 +363,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
         {!trimestre && n >= 3 && <button type="button" class="btn-texto mini" onClick={() => setHoja('trimestre')}><Icono n="progreso" /> Lo que llevas</button>}
         {n >= 6 && <button type="button" class="btn-texto mini" onClick={() => setHoja('marcas')}><Icono n="trofeo" /> Tus marcas, antes y ahora</button>}
       </div>
-      {hoja === 'trimestre' && <HojaTrimestre p={p} cuestionario={cuestionario} recargar={recargar} alCerrar={() => setHoja(null)} />}
+      {hoja === 'trimestre' && <HojaTrimestre p={p} cuestionario={cuestionario} recargar={recargar} titulo={tituloHoja || undefined} alCerrar={() => { setHoja(null); setTituloHoja(null); }} />}
       {hoja === 'diario' && <HojaDiario p={p} alCerrar={() => setHoja(null)} />}
       {hoja === 'viaje' && <AbrirViaje alCerrar={() => setHoja(null)} alGuardar={() => { guardar(kVa, '1'); setVaFuera(true); }} />}
       {hoja === 'marcas' && <HojaMarcasAhora alCerrar={() => setHoja(null)} />}
