@@ -17,3 +17,14 @@ Con la app en modo demostración (atletas inventados; nunca datos reales). Antes
 - Frases aprobadas por Pelayo: «Tu sesión de hoy, lista», «Sabes qué toca y por qué», «El menú de la semana, con su lista de la compra»,
   «Más de 500 recetas ajustadas a tu plan», «Tu progreso, sin rellenar nada», «Tu coach, a un mensaje»; en los creativos, «Tu entreno, tu
   nutrición y tu coach». Sin precios, direcciones web ni distintivos de Apple (norma 2.3.14).
+
+## Google Play (16/12/2026)
+
+| Qué | Tamaño | Guiones |
+|---|---|---|
+| Capturas de móvil (de 2 a 8) | 1080 × 1920 | `capturas-android.mjs <app> <salida>` (un Android de 412 × 915) y luego `marcos-android.mjs <app> <salida>` |
+| Gráfico de funciones | 1024 × 500, sin transparencia | `marcos-android.mjs` (el mismo) |
+| Icono | 512 × 512 | `marcos-android.mjs` (copia `web/iconos/icono-maskable-512.png`: Google le pone las esquinas) |
+
+- Las capturas del iPhone no valen en Google Play: no acepta capturas más del doble de altas que de anchas.
+- Mismas frases que en el App Store; en el gráfico, «Tu entreno, tu nutrición y tu coach». Sin precios, direcciones web ni distintivos de tiendas.
