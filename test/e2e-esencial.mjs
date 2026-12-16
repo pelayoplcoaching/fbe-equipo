@@ -1199,8 +1199,9 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     // directo, que está oculto (FBE Esencial no tiene directos) hasta que Pelayo lo encienda en su panel
     const nec = p.locator('.ayu-necesitas');
     await nec.scrollIntoViewIfNeeded().catch(() => {});
-    check((await nec.locator('.ayu-nec').count()) === 15 && /Me voy de viaje/.test(await nec.textContent()) && /Más herramientas/.test(await nec.textContent()) && /Mis pruebas/.test(await nec.textContent()) && !/Mi medicación/.test(await nec.textContent()) && !/Preguntar a Pelayo/.test(await nec.textContent()) && /Estoy enfermo/.test(await nec.textContent()) && /Necesito una semana suave/.test(await nec.textContent()),
-      'en Hoy, «¿Qué necesitas?»: lo que más se pregunta, a un toque, (v0.254) «Más herramientas», (v0.255) «Mis pruebas» y (v0.259, encendidos) «Estoy enfermo» y «Necesito una semana suave» (ni el directo, que está oculto, ni su medicación: no toma)');
+    const nNec = await nec.locator('.ayu-nec').count();
+    check(nNec === 16 && /Me voy de viaje/.test(await nec.textContent()) && /Más herramientas/.test(await nec.textContent()) && /Mis pruebas/.test(await nec.textContent()) && !/Mi medicación/.test(await nec.textContent()) && !/Preguntar a Pelayo/.test(await nec.textContent()) && /Estoy enfermo/.test(await nec.textContent()) && /Necesito una semana suave/.test(await nec.textContent()) && /Viene una temporada con menos tiempo/.test(await nec.textContent()),
+      `en Hoy, «¿Qué necesitas?»: lo que más se pregunta, a un toque, (v0.254) «Más herramientas», (v0.255) «Mis pruebas», (v0.259, encendidos) «Estoy enfermo» y «Necesito una semana suave» y (v0.330.1, encendida) «Viene una temporada con menos tiempo» (ni el directo, que está oculto, ni su medicación: no toma) [${nNec}]`);
     // (v0.256) «Me duele algo», con el motor de molestias: dónde (las zonas del cuestionario de lesiones) y cuánto, de 0 a 10 con
     // el semáforo → qué hacer con su plan; las señales para parar y consultar; apuntarla (la demo tiene la 109) y sus molestias
     // abiertas; y de ahí, a su respuesta

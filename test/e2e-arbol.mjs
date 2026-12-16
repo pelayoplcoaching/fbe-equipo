@@ -161,7 +161,14 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
     const cuantos = await pasos.count();
     // (4/12/2026, capítulo de volumen) antes de bajar más despacio, la pregunta: ¿lo haces igual cada semana?
     const tPaso = cuantos ? await pasos.first().textContent() : '';
-    check(cuantos >= 2 && /El siguiente paso en /.test(tPaso) && /Antes de añadir trabajo: ¿haces .+ igual cada semana, con el mismo recorrido y sin impulso\?/.test(tPaso)
+    // (v0.330.1, 16/12/2026) con la serie de referencia encendida, el ejercicio del que hay dudas sobre su esfuerzo (aquí, la
+    // prensa) no entra aún en el árbol: primero, su serie de referencia (como mucho dos semanas esperándola)
+    const ref = hoja.locator('section[data-paso="referencia"]');
+    const nRef = await ref.count();
+    const tRef = nRef ? (await ref.first().textContent()) || '' : '';
+    check(nRef >= 1 && /El siguiente paso en /.test(tRef) && /Antes de darlo por atascado, vamos a comprobar cuánto te sobra: hoy, serie de referencia en /.test(tRef) && (await ref.first().getByRole('button', { name: 'Vale', exact: true }).count()) === 1,
+      `con dudas sobre su esfuerzo, antes del árbol, su serie de referencia [${nRef} · ${tRef.slice(0, 110)}]`);
+    check(cuantos >= 1 && cuantos + nRef >= 2 && /El siguiente paso en /.test(tPaso) && /Antes de añadir trabajo: ¿haces .+ igual cada semana, con el mismo recorrido y sin impulso\?/.test(tPaso)
       && (await pasos.first().getByRole('button', { name: 'Sí, siempre igual', exact: true }).count()) === 1 && (await pasos.first().getByRole('button', { name: 'No siempre', exact: true }).count()) === 1,
       `su revisión trae «El siguiente paso en…» por cada ejercicio atascado y, antes de nada, le pregunta si lo hace siempre igual [${cuantos} · ${tPaso.slice(0, 110)}]`);
     await pasos.first().scrollIntoViewIfNeeded();
@@ -185,7 +192,7 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
       check(guardado === 'atasco,tecnica', `y queda apuntado, para pasar la semana que viene al paso siguiente [${guardado}]`);
     }
     await pasos.first().getByRole('button', { name: 'No siempre', exact: true }).click();
-    await pasos.nth(1).getByRole('button', { name: 'No siempre', exact: true }).click();
+    if (cuantos >= 2) await pasos.nth(1).getByRole('button', { name: 'No siempre', exact: true }).click();
     await pasos.first().getByRole('button', { name: 'Vale', exact: true }).waitFor({ timeout: 8000 }).catch(() => {});
     const t1 = cuantos ? await pasos.first().textContent() : '';
     check(/Llevas tres semanas igual en .+\. Estas dos semanas, mismo peso y mismas repeticiones, pero baja en tres segundos las dos últimas de cada serie\./.test(t1),
@@ -200,19 +207,29 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
     await pasos.first().getByRole('button', { name: 'Vale', exact: true }).click();
     await p.waitForTimeout(300);
     check((await pasos.count()) === cuantos && (await pasos.first().getByRole('button').count()) === 0, '«Vale»: la tarjeta se queda, ya sin botones');
-    await pasos.nth(1).getByRole('button', { name: 'Prefiero cambiarlo', exact: true }).click();
-    const cambio = hoja.locator('section[aria-label="Un ejercicio atascado"]');
-    const sale = await cambio.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
-    const t2 = sale ? await cambio.textContent() : '';
-    check(sale && (await pasos.count()) === cuantos - 1 && /tres semanas igual/.test(t2) && (/Cambiar por /.test(t2) || /Puedes probarlo en tu próxima sesión desde «Cambiar»/.test(t2)),
-      `«Prefiero cambiarlo»: su tarjeta deja paso al cambio por otro del mismo movimiento (o le dice dónde probarlo) [${t2.slice(0, 140)}]`);
-    await cambio.scrollIntoViewIfNeeded().catch(() => {});
-    await revisar('la revisión con el cambio pedido');
+    // (con un solo ejercicio en el árbol, porque el otro espera su serie de referencia, «Prefiero cambiarlo» se queda en
+    // test/arbol.test.mjs)
+    if (cuantos >= 2) {
+      await pasos.nth(1).getByRole('button', { name: 'Prefiero cambiarlo', exact: true }).click();
+      const cambio = hoja.locator('section[aria-label="Un ejercicio atascado"]');
+      const sale = await cambio.waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+      const t2 = sale ? await cambio.textContent() : '';
+      check(sale && (await pasos.count()) === cuantos - 1 && /tres semanas igual/.test(t2) && (/Cambiar por /.test(t2) || /Puedes probarlo en tu próxima sesión desde «Cambiar»/.test(t2)),
+        `«Prefiero cambiarlo»: su tarjeta deja paso al cambio por otro del mismo movimiento (o le dice dónde probarlo) [${t2.slice(0, 140)}]`);
+      await cambio.scrollIntoViewIfNeeded().catch(() => {});
+      await revisar('la revisión con el cambio pedido');
+    }
     await hoja.locator('.cerrar-hoja').click().catch(() => {});
     await cerrar();
 
     // En la sesión: la nota de bajar despacio
     await abrirSesion();
+    // (v0.330.1) con un solo ejercicio en el árbol, puede no ser el primero de la sesión: se abre el suyo
+    const nombreLento = (tPaso.match(/El siguiente paso en (.+?)Antes de/) || [])[1]?.trim() || '';
+    if (nombreLento) {
+      const ejL = p.locator('.ejercicio', { hasText: new RegExp(nombreLento.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }).first();
+      if (await ejL.count() && !(await ejL.locator('.serie').count())) { await ejL.locator('summary, .ejercicio-cab, h3, h2, button').first().click().catch(() => {}); await ejL.locator('.serie').first().waitFor({ timeout: 8000 }).catch(() => {}); }
+    }
     const notas = p.locator('[data-arbol-lento]');
     const hay = await notas.first().waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     check(hay && (await notas.first().textContent()) === 'Estas dos semanas, baja en tres segundos las dos últimas repeticiones de cada serie.', `en la sesión, el ejercicio atascado lleva su nota [${hay ? await notas.count() : 0}]`);
