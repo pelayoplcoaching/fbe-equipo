@@ -336,12 +336,35 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
     const cab = document.querySelector('.cabecera');
     const el = raiz.current;
     if (!cab || !el) return undefined;
-    const poner = () => el.style.setProperty('--chat-sep-top', `${Math.round(cab.getBoundingClientRect().height)}px`);
+    // (v0.331.1) más lo que baja la cabecera con la píldora de la sesión en curso arriba (--chat-act; si no, lo fijado y el día
+    // se quedaban debajo de ella)
+    const poner = () => el.style.setProperty('--chat-sep-top', `calc(${Math.round(cab.getBoundingClientRect().height)}px + var(--chat-act, 0px))`);
     poner();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(poner) : null;
     ro?.observe(cab);
     return () => ro?.disconnect();
   }, [!!seleccion]);
+  // (v0.331.1) Lo que mide de verdad la caja de escribir (--chat-barra-alto, en la página del chat): con eso se deja el
+  // hueco del final (estilos.css), y el último mensaje se ve entero encima de ella aunque crezca (varias líneas, una
+  // respuesta, fotos, los emojis). Si estabas abajo del todo y crece, sigues abajo.
+  useLayoutEffect(() => {
+    const el = barra.current;
+    const pag = raiz.current?.closest('.chat-pagina');
+    if (!el || !pag) return undefined;
+    let antes = 0;
+    const poner = () => {
+      const h = Math.round(el.offsetHeight);
+      if (!h || h === antes) return;
+      const crece = antes > 0 && h > antes;
+      antes = h;
+      pag.style.setProperty('--chat-barra-alto', `${h}px`);
+      if (crece && abajoRef.current) requestAnimationFrame(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    };
+    poner();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(poner) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); pag.style.removeProperty('--chat-barra-alto'); };
+  }, []);
   const irAbajo = () => {
     const destino = primerNuevo.current && document.getElementById(`msg-${primerNuevo.current}`);
     setNuevos(0); primerNuevo.current = null;

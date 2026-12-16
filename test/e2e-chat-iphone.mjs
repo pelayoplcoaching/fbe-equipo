@@ -136,6 +136,45 @@ export async function probarChatIphone({ navegador, check, base = 'http://localh
   const fecha = await p.locator('.burbuja.resaltada', { hasText: 'Mensaje antiguo 0 ' }).waitFor({ timeout: 8000 }).then(() => true, () => false);
   check(fecha && await p.locator('.burbuja.resaltada', { hasText: 'Mensaje antiguo 0 ' }).isVisible(), '(v0.58.1) «ir a una fecha» (el día del primero): carga hasta ahí y va a ese mensaje');
 
+  // 4. (v0.331.1) Abajo del todo, el último mensaje se ve entero, por encima de la caja de escribir, también cuando la caja
+  // crece (varias líneas escritas). Antes, el hueco del final lo ponía la barra de abajo flotante (html.barra-flota
+  // .contenido pisaba el de .chat-pagina) y el último mensaje se quedaba debajo de la caja, sin poder bajar más.
+  const ultimoVsCaja = () => p.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const b = [...document.querySelectorAll('.chat-lista .burbuja')].at(-1)?.getBoundingClientRect();
+    const caja = document.querySelector('.chat-barra')?.getBoundingClientRect();
+    return { fondo: Math.round(b?.bottom ?? 1e4), caja: Math.round(caja?.top ?? 0), alto: Math.round(caja?.height ?? 0) };
+  });
+  await p.evaluate(() => { location.hash = '#hoy'; });
+  await p.locator('.chat-lista').waitFor({ state: 'detached' });
+  await p.evaluate(() => { location.hash = '#mensajes'; });
+  await p.locator('.chat-lista .burbuja').first().waitFor();
+  await p.waitForTimeout(600);
+  const v1 = await ultimoVsCaja();
+  check(v1.fondo <= v1.caja, `(v0.331.1) abajo del todo, el último mensaje se ve entero por encima de la caja de escribir (acaba en ${v1.fondo}, la caja empieza en ${v1.caja})`);
+  await p.locator('.chat-area').fill('Una\ndos\ntres\ncuatro\ncinco');
+  await p.waitForTimeout(300);
+  const v2 = await ultimoVsCaja();
+  await p.waitForTimeout(200);
+  const v3 = await ultimoVsCaja();
+  check(v3.alto > v1.alto + 30 && v3.fondo <= v3.caja, `(v0.331.1) y con la caja más alta (varias líneas: ${v1.alto}→${v3.alto} px), también (acaba en ${v3.fondo}, la caja empieza en ${v3.caja}; antes de reajustar, ${v2.fondo}/${v2.caja})`);
+  await p.locator('.chat-area').fill('');
+  // Con «Sesión en curso» arriba (la cabecera baja lo que mide la píldora): lo mismo, y el día que flota al desplazarse (y
+  // lo fijado, con la misma medida) se queda debajo de la cabecera, no tapado por ella
+  const conPildora = (si) => p.evaluate((si) => {
+    const ana = JSON.parse(localStorage.getItem('fbe-demo-v2')).atletas.find((a) => a.nombre.startsWith('Ana'));
+    if (si) localStorage.setItem(`fbe-en-curso-${ana.id}`, JSON.stringify({ id: 'sesion-x', nombre: 'Día 2 torso', ejercicio: 'Press de hombros en máquina', hechas: 3, t: Date.now() }));
+    else localStorage.removeItem(`fbe-en-curso-${ana.id}`);
+    window.dispatchEvent(new Event('fbe-en-curso'));
+  }, si);
+  await conPildora(true);
+  const pildora = await p.locator('.app.con-actividad').waitFor({ timeout: 5000 }).then(() => true, () => false);
+  await p.waitForTimeout(400);
+  const v4 = await ultimoVsCaja();
+  const dia = await p.evaluate(() => ({ cab: Math.round(document.querySelector('.cabecera').getBoundingClientRect().bottom), dia: Math.round(parseFloat(getComputedStyle(document.querySelector('.chat-dia-flotante')).top)) }));
+  check(pildora && v4.fondo <= v4.caja && dia.dia >= dia.cab, `(v0.331.1) con «Sesión en curso» arriba, también; y el día que flota, debajo de la cabecera (en ${dia.dia}; la cabecera acaba en ${dia.cab})`);
+  await conPildora(false);
+
   check(!errores.length, `(v0.58.1) el chat del iPhone, sin errores${errores.length ? `: ${errores.join(' | ').slice(0, 300)}` : ''}`);
   await ctx.close();
 }

@@ -1782,7 +1782,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .cabecera-chat { gap: var(--esp-10); }
 .cabecera-chat .avatar { width: 40px; height: 40px; font-size: var(--letra-15); }
 .cabecera-chat h1 { font-size: var(--letra-19); }
-.chat-pagina { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); gap: 0; min-height: calc(100dvh - 60px); }
+.chat-pagina { gap: 0; min-height: calc(100dvh - 60px); }
 .chat { display: grid; gap: 0; }
 .chat-lista { display: grid; gap: var(--esp-4); padding: var(--esp-6) 0 var(--esp-12); }
 .chat-vacio { display: grid; justify-items: center; text-align: center; gap: var(--esp-8); padding: 36px var(--esp-16) var(--esp-20); max-width: 42ch; margin: 0 auto; }
@@ -1823,7 +1823,7 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .app.coach .chat-barra-in { max-width: var(--ancho-coach); }
 @media (min-width: 900px) {
   .app.coach .chat-barra { left: calc(220px + max(24px, env(safe-area-inset-left, 0px))); bottom: 0; padding-bottom: var(--esp-16); }
-  .app.coach .chat-pagina { padding-bottom: 120px; }
+  .app.coach .chat-pagina.chat-pagina { padding-bottom: calc(var(--chat-barra-alto, 104px) + var(--esp-16)); }
 }
 .chat-en-ficha .chat-lista { min-height: 40vh; }
 .chat-en-ficha { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
@@ -3232,7 +3232,8 @@ html.hay-portada-sesion body::before { background: transparent !important; backd
 /* ---------- 3. «Sesión en curso»: la píldora de arriba (como la Dynamic Island) ----------
    La cabecera y la franja de arriba dejan su hueco: la píldora nunca tapa sus botones. */
 :root { --alto-actividad: 58px; }
-.app.con-actividad { padding-top: var(--alto-actividad); }
+/* (v0.331.1) --chat-act: lo que baja la cabecera con la pildora; lo suma Chat.jsx a --chat-sep-top (lo fijado, el dia) */
+.app.con-actividad { padding-top: var(--alto-actividad); --chat-act: var(--alto-actividad); }
 .app.con-actividad .cabecera { top: calc(env(safe-area-inset-top, 0px) + var(--alto-actividad)); }
 html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + var(--alto-actividad)); }
 .encurso { position: fixed; z-index: calc(var(--capa-barra) + 5); top: calc(env(safe-area-inset-top, 0px) + 7px); left: 50%; width: min(26rem, calc(100vw - 32px)); transform: translateX(-50%); display: grid; justify-items: center; }
@@ -3660,13 +3661,16 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
 :root[data-teclado] .chat-barra { bottom: var(--teclado, 0px); }
 :root[data-teclado].hay-chat-barra .app .tabs { display: none; }
-.chat-pagina { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px)); }
+/* (v0.331.1) El hueco del final del chat: donde esta la caja de escribir (64 px, la zona segura y el teclado) mas lo que mide
+   de verdad (--chat-barra-alto, de Chat.jsx: crece con varias lineas, una respuesta, fotos o los emojis). Mas fuerte que el
+   hueco de la barra flotante (html.barra-flota .contenido, ambas-a.css), que lo pisaba: el ultimo mensaje se quedaba debajo
+   de la caja y no se podia bajar mas. */
+:root .chat-pagina.chat-pagina { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--teclado, 0px) + var(--chat-barra-alto, 70px) + var(--esp-16)); }
 /* (arreglo 12/12/2026) Si en el iPhone lo visible se queda por debajo de lo fijo (ui/pulido.js pone --vv-ajuste), el menu de
    abajo, la caja del chat y su flecha bajan eso: ya no se quedan a media pantalla */
 html[data-vv-ajuste] .tabs { bottom: calc(0px - var(--vv-ajuste, 0px)); }
 html[data-vv-ajuste]:not([data-teclado]) .chat-barra { bottom: calc(64px + env(safe-area-inset-bottom, 0px) - var(--vv-ajuste, 0px)); }
 html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(safe-area-inset-bottom, 0px) - var(--vv-ajuste, 0px)); }
-.chat-pagina:has(.chat.con-emojis) { padding-bottom: calc(150px + min(300px, 42dvh) + env(safe-area-inset-bottom, 0px)); }
 .chat-escribir { align-items: flex-end; gap: var(--esp-6); }
 .chat-campo { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 0; border-radius: var(--r-24); background: var(--hoja); box-shadow: var(--sombra); padding: 0 var(--esp-2); }
 .chat-campo:focus-within { box-shadow: 0 0 0 2px var(--foco), var(--sombra); }
