@@ -85,6 +85,8 @@ public class FbeAppPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "comprasActivas", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "comprasRestaurar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "comprasGestionar", returnType: CAPPluginReturnPromise),
+        // (La llegada a FBE Esencial, 16/12/2026) Entrar con Apple (Compras.swift, al final)
+        CAPPluginMethod(name: "entrarConApple", returnType: CAPPluginReturnPromise),
         // (App Store, 15/12/2026) el juego de los descansos (Juego.swift) y los iconos de la app (Iconos.swift)
         CAPPluginMethod(name: "juegoPantalla", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "audioDeFuera", returnType: CAPPluginReturnPromise),

@@ -9,7 +9,8 @@
 //     CERT_PATH (donde dejar el certificado, DER), NOMBRE_PERFIL, SALIDA (un .json con lo creado)
 //     EXTENSIONES (opcional, 11/12/2026): identificadores de las extensiones, separados por comas (la de widgets,
 //     com.fuerzabasadaenevidencia.equipo.widgets). Si no estan en la cuenta se dan de alta; cada una lleva su perfil.
-//     CAPACIDADES (opcional, 11/12/2026): capacidades de la app que hay que activar si no lo estan (ASSOCIATED_DOMAINS).
+//     CAPACIDADES (opcional, 11/12/2026): capacidades de la app que hay que activar si no lo estan (ASSOCIATED_DOMAINS;
+//     APPLE_ID_AUTH desde el 16/12/2026, con su ajuste de app principal).
 //     (12/12/2026) Una extension puede llevar las suyas tras dos puntos, separadas por «|»: la app del Apple Watch,
 //     «com.fuerzabasadaenevidencia.equipo.watchkitapp:HEALTHKIT» (el pulso en el entreno).
 //
@@ -87,7 +88,9 @@ async function preparar() {
       if (quiere.length) {
         const tiene = new Set(((await api('GET', `/bundleIds/${b.id}/bundleIdCapabilities`)).data || []).map((c) => c.attributes?.capabilityType));
         for (const c of quiere.filter((x) => !tiene.has(x))) {
-          await api('POST', '/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: c }, relationships: { bundleId: { data: { type: 'bundleIds', id: b.id } } } } });
+          // (16/12/2026) «Sign in with Apple» pide decir si la app es la principal de su grupo (lo es)
+          const ajustes = c === 'APPLE_ID_AUTH' ? { settings: [{ key: 'APPLE_ID_AUTH_APP_CONSENT', options: [{ key: 'PRIMARY_APP_CONSENT' }] }] } : {};
+          await api('POST', '/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: c, ...ajustes }, relationships: { bundleId: { data: { type: 'bundleIds', id: b.id } } } } });
           console.log(`capacidad activada: ${c}`);
         }
       }

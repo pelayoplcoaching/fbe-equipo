@@ -149,6 +149,22 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   // Cuestionario inicial: un paso de los primeros pasos y, si el coach lo pide, una tarjeta
   const cuestionario = useCarga(() => api.cuestionario(atleta.id).catch(() => null), [atleta.id], { recuerdo: `cuestionario:${atleta.id}` });
   const [verCuestionario, setVerCuestionario] = useState(false);
+  // (La llegada a FBE Esencial, 16/12/2026, 9) lo que contestó en su iPhone antes de suscribirse (su objetivo, su tiempo, dónde
+  // entrena y sus gustos) pasa a su cuestionario la primera vez: al abrirlo solo le queda lo de salud. Nada de salud viene de
+  // ahí. (El módulo, solo si hay algo guardado.)
+  useEffect(() => {
+    if (!porSuCuenta || atleta.estado === 'baja' || cuestionario.cargando || cuestionario.datos || cuestionario.error) return;
+    let hay = false;
+    try { hay = !!localStorage.getItem('fbe-llegada-esencial'); } catch { /* */ }
+    if (!hay) return;
+    import('../../logica/esencial-llegada.js').then(async (l) => {
+      const x = l.leerLlegada();
+      if (!l.llegadaPendiente(x)) return;
+      await api.guardarCuestionario(atleta.id, l.cuestionarioDeLlegada(x.respuestas));
+      l.marcarLlegadaUsada();
+      cuestionario.recargar(true); hechos.recargar(true);
+    }).catch(() => {});
+  }, [porSuCuenta, cuestionario.cargando, cuestionario.datos, cuestionario.error]);
   // (v0.173) el cuestionario de objetivos: la primera vez y al empezar cada bloque (lo que propone le llega a su coach)
   const objetivosTuyos = useObjetivosPropuestos();
   // (v0.174) sus suplementos, para marcarlos con un toque

@@ -21,9 +21,22 @@ import { CasillaCasa } from './CasillaCasa.jsx';
 import { SesionesCortas } from './EsencialCortas.jsx';
 import { QueAhora, FinEspecial, TemporadaCorta, usePreviaPeriodo } from './EsencialPeriodo.jsx';   // (capítulo de periodización, entrega 4)
 import { encendido } from '../../logica/esencial-respuestas.js';
+import { CLAVE_LLEGADA } from '../../logica/esencial-llegada.js';
 
 // Las ilustraciones de las rutinas: su lista llega con este trozo (no con lo que se descarga al abrir la app)
 anadirImagenes(IMAGENES_RUTINAS);
+
+// (La llegada a FBE Esencial, 16/12/2026, 10) Las recomendadas con la de su plan delante: si está, se pone la primera; si no está
+// pero el catálogo dice que le encaja, entra la primera (y se quedan tres); si ya no le encaja, yaNo (para decírselo)
+export function conSuPlan(lista, todas, nombre) {
+  if (!nombre) return { lista, yaNo: null };
+  const k = lista.findIndex((x) => x.rutina.nombre === nombre);
+  if (k === 0) return { lista, yaNo: null };
+  if (k > 0) return { lista: [lista[k], ...lista.filter((_, j) => j !== k)], yaNo: null };
+  const enCat = (todas || []).find((x) => x.rutina.nombre === nombre);
+  if (enCat && !enCat.aviso) return { lista: [{ rutina: enCat.rutina, porque: ['La de tu plan: la que viste antes de suscribirte'], nota: null }, ...lista.slice(0, 2)], yaNo: null };
+  return { lista, yaNo: rutinaDe(nombre) };
+}
 
 // Lo que hay en casa que cambia qué rutinas encajan (el resto del material, en su cuestionario)
 const EN_CASA = [['mancuernas', 'Mancuernas'], ['banco', 'Banco'], ['gomas', 'Gomas'], ['dominadas', 'Barra de dominadas']];
@@ -134,7 +147,7 @@ const Franja = ({ id }) => (hayImagen(id) ? <span class="rut-marco rut-marco-fra
 // ---------- La hoja: tus gustos → tus recomendadas → la ficha → confirmar (y todo el catálogo) ----------
 // p: su programa; cuestionario: su fila; elegida: la que tiene apuntada; estado: { semanas, estancados, descarga } de su
 // rutina de ahora; abrir: { ficha: nombre } para abrirla en la ficha de una. alCambiar({ cuestionario, rutina, rehecho }).
-export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, reatascado = false, abrir = null, alCerrar, alCambiar }) {
+export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, reatascado = false, abrir = null, alCerrar, alCambiar: alCambiarFuera }) {
   const { api, atleta, aviso } = useApp();
   const hoy = hoyISO();
   const s = situacionRutina(p, hoy);
@@ -154,8 +167,12 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
   const disponibles = cat.datos?.length ? cat.datos.map((x) => x.nombre) : null;
   // (3/12/2026, capítulo de selección) las que no cubren los seis movimientos básicos (por sus ejercicios del catálogo)
   const incompletas = new Set((cat.datos || []).filter((x) => faltanEnSemana((x.sesiones || []).flatMap((ss) => ss.ejercicios || [])).length).map((x) => x.nombre));
-  const recomendadas = recomendar({ cuestionario: c, gustos: g, disponibles, actual, trasPrimeras, incompletas });
   const todas = catalogoPara({ cuestionario: c, gustos: g, disponibles, trasPrimeras: s.hizoPrimeras });
+  // (La llegada a FBE Esencial, 16/12/2026, 10) la rutina de «Tu plan está listo» (la que vio antes de suscribirse), la primera
+  // y marcada si sigue encajándole; si con sus respuestas de ahora ya no, se le dice. Al elegir rutina, se olvida.
+  const [deSuPlan] = useState(() => { if (cambio || trasPrimeras) return null; try { const x = JSON.parse(localStorage.getItem(CLAVE_LLEGADA) || 'null'); return typeof x?.rutina === 'string' ? x.rutina : null; } catch { return null; } });
+  const { lista: recomendadas, yaNo } = conSuPlan(recomendar({ cuestionario: c, gustos: g, disponibles, actual, trasPrimeras, incompletas }), todas, deSuPlan);
+  const alCambiar = (x) => { if (x && 'rutina' in x) { try { localStorage.removeItem(CLAVE_LLEGADA); } catch { /* */ } } alCambiarFuera?.(x); };
   // (16/12/2026) mientras contesta sus gustos, las ilustraciones de las que se le van a recomendar (y la de arriba)
   const aPreparar = paso === 'gustos' ? ['rutinas-recomendadas', ...recomendadas.slice(0, 4).map((x) => idImagenRutina(x.rutina))].filter(Boolean).join(',') : '';
   useEffect(() => { if (aPreparar) prepararImagenes(aPreparar.split(',')); }, [aPreparar]);
@@ -275,11 +292,12 @@ export function HojaRutinas({ p, cuestionario, elegida = null, estancados = 0, r
             ? 'La primera es la continuación de tus primeras semanas. Las otras, por si quieres probar otro reparto.'
             : 'Elegidas con tu cuestionario y tus gustos. La primera es la que mejor te encaja.'}</p>
           {!recomendadas.length && <p class="aviso-suave">Ahora mismo no hay rutinas en el catálogo. Vuelve a mirarlo en un rato.</p>}
+          {yaNo && <p class="nota lle-ya-no" role="note">Con tus respuestas de ahora, la rutina que viste antes de suscribirte ({yaNo.titulo}) ya no es la que mejor te encaja. Estas sí.</p>}
           {recomendadas.map(({ rutina: r, porque, nota }, i) => (
             <article class="rut-tarjeta fb5-rut" key={r.nombre} data-primera={i === 0 ? 'si' : null} aria-label={r.titulo}>
               <div class="rut-tarjeta-img">
                 <ImagenRutina r={r} />
-                {i === 0 && <span class="rut-sello">{ico('estrella', 14)} La que mejor te encaja</span>}
+                {i === 0 && <span class="rut-sello">{ico('estrella', 14)} {deSuPlan === r.nombre ? 'La de tu plan' : 'La que mejor te encaja'}</span>}
               </div>
               <div class="rut-tarjeta-cuerpo">
                 <h3 class="rut-h"><Titulo r={r} /></h3>

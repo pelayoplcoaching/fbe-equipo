@@ -14,6 +14,8 @@ import { lunesDeInicio } from '../logica/compras-apple.js';
 import { fechaMadrid } from '../logica/fechas.js';
 import { fechaLarga } from '../logica/esencial-alta.js';
 import { NOMBRE_NIVEL, nombrePlan, diaMes, cambioInmediato, suscripcionVigente, URL_PAGO_APPLE } from '../logica/suscripcion-apple.js';
+import { leerLlegada, llegadaPendiente, resumenPlan } from '../logica/esencial-llegada.js';
+import { OBJETIVOS, nombre as nombreDe } from '../logica/cuestionario.js';
 
 export const URL_CONDICIONES_APPLE = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const NIVELES = [
@@ -23,6 +25,8 @@ const NIVELES = [
 // (tanda de la noche del 15 al 16/12; textos aprobados por Pelayo el 16/12 a las 07:13) La app por dentro, encima de los planes: tres capturas de la demo (sin datos de nadie;
 // las mismas de la ficha de instalar, web/instalar/)
 const CAPTURAS = [['esencial-hoy.webp', 'Hoy'], ['esencial-sesion.webp', 'La sesión'], ['esencial-progreso.webp', 'Tu progreso']];
+// (La llegada a FBE Esencial, 16/12/2026) los objetivos con los que «Entrenamiento y nutrición» le encaja especialmente
+const CON_NUTRICION = ['perder_grasa', 'musculo'];
 const moneda = (importe, cod) => { try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: cod || 'EUR' }).format(importe); } catch { return `${Math.round(importe)} €`; } };
 
 // cuentaId: la de quien compra (va dentro de la compra); vuelta: su suscripción terminó; consentir: pedir la privacidad
@@ -43,6 +47,9 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
   const [privacidad, setPrivacidad] = useState(false);
   const [salud, setSalud] = useState(false);
   const [verPrivacidad, setVerPrivacidad] = useState(false);
+  // (La llegada a FBE Esencial, 16/12/2026) el plan que vio antes de crear la cuenta, arriba («Tu plan: …»)
+  const [tuPlan] = useState(() => { if (cambio || vuelta) return null; const x = leerLlegada(); return llegadaPendiente(x) ? x : null; });
+  const objetivo = tuPlan?.respuestas?.objetivos?.[0] || null;
   const cargar = () => { setLista(null); planes().then(setLista).catch(() => setLista([])); };
   useEffect(() => { cargar(); compraAbiertaAhora().then(setAbierta).catch(() => setAbierta(false)); }, []);
 
@@ -86,6 +93,7 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
       <div class="pila-s">
         <h1 id="esc-tit">{vuelta ? 'Tu suscripción ha terminado' : 'FBE Esencial'}</h1>
         <p class="lema">{actual ? `Ahora tienes ${nombrePlan(actual)}.` : vuelta ? 'Vuelve cuando quieras: tu historial te espera.' : 'Entrena por tu cuenta, con mis reglas de progresión.'}</p>
+        {tuPlan && <p class="lle-tu-plan esc-tu-plan"><Icono n="estrella" width="16" height="16" /> <span><span class="peq secundario">Tu plan</span> <strong>{resumenPlan(tuPlan)}</strong>{inicio && <span class="peq secundario"> · empiezas el {fechaLarga(inicio)}</span>}</span></p>}
       </div>
       {!cambio && (
         <div class="esc-capturas" role="group" aria-label="La app por dentro">
@@ -109,6 +117,7 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
               <button key={k} type="button" role="radio" aria-checked={nivel === k ? 'true' : 'false'} class={`esc-nivel${nivel === k ? ' esc-elegido' : ''}`} onClick={() => { vibrar('toque'); setNivel(k); }}>
                 <span class="esc-nivel-t">{nivel === k ? <Icono n="hecho" /> : <i class="esc-punto" aria-hidden="true" />} {titulo}</span>
                 <ul class="esc-puntos">{puntos.map((p) => <li key={p}>{p}</li>)}</ul>
+                {k === 'nutricion' && CON_NUTRICION.includes(objetivo) && <span class="chip morado mini esc-encaja">Encaja con tu objetivo: {nombreDe(OBJETIVOS, objetivo).toLowerCase()}</span>}
               </button>
             ))}
           </div>

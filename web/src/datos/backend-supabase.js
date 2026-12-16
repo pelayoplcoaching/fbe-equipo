@@ -510,6 +510,20 @@ export function crearBackendSupabase({ url, anonKey }) {
         sesion = data.session; // null si el proyecto pide confirmar el email
         return { confirmarEmail: !data.session };
       },
+      // (La llegada a FBE Esencial, 16/12/2026) «Revisa tu correo» con el código del correo «Confirm signup» (si la plantilla
+      // de Supabase lo lleva): se confirma la cuenta sin salir de la app y entra con su sesión
+      async verificarCodigo(email, codigo) {
+        const { data, error } = await sb.auth.verifyOtp({ email: String(email || '').trim(), token: String(codigo || '').replace(/\D/g, ''), type: 'signup' });
+        if (error) throw traducir(error);
+        sesion = data.session;
+      },
+      // (16/12/2026) Entrar con Apple: el token que da el iPhone (FbeApp.entrarConApple) y el nonce con el que se pidió.
+      // Hace falta el proveedor Apple activado en Supabase (Authentication → Providers → Apple)
+      async entrarConApple(token, nonce) {
+        const { data, error } = await sb.auth.signInWithIdToken({ provider: 'apple', token, nonce });
+        if (error) throw traducir(error);
+        sesion = data.session;
+      },
       // (alta, 7) «Reenviar el enlace» de «Revisa tu correo»
       async reenviarConfirmacion(email) {
         const { error } = await sb.auth.resend({ type: 'signup', email: String(email || '').trim(), options: { emailRedirectTo: location.origin + location.pathname } });

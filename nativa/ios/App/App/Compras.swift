@@ -2,6 +2,8 @@ import Foundation
 import Capacitor
 import StoreKit
 import UIKit
+import AuthenticationServices
+import CryptoKit
 
 /// (FBE Esencial en el App Store, 15/12/2026) La compra de Apple. Pelayo, 15/12: «la vamos a meter porque la necesitamos tener
 /// en el App Store para que se la descargue la gente» y, a las 11:11, «puedes empezar tú con FBE Esencial». Las cuatro
@@ -138,6 +140,84 @@ extension FbeAppPlugin {
             guard let escena = UIApplication.shared.connectedScenes
                 .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else { call.resolve(["ok": false]); return }
             do { try await AppStore.showManageSubscriptions(in: escena); call.resolve(["ok": true]) } catch { call.resolve(["ok": false]) }
+        }
+    }
+}
+
+// MARK: - Entrar con Apple
+/// (La llegada a FBE Esencial, 16/12/2026; propuesta aprobada por Pelayo a las 07:30) «Continuar con Apple» al crear la cuenta de
+/// FBE Esencial: un toque, sin contraseña ni correo que confirmar. Se pide a Apple con un nonce (aleatorio, y a Apple va su
+/// SHA-256); la web manda el token y el nonce a Supabase (signInWithIdToken). El nombre solo llega la primera vez que alguien
+/// entra con Apple en la app. Necesita la capacidad «Sign in with Apple» (App.entitlements y CAPACIDADES de ios-testflight.yml)
+/// y el proveedor Apple activado en Supabase.
+///   · entrarConApple() -> { estado: 'hecha', token, nonce, nombre?, apellidos?, email? } | { estado: 'cancelada' } | { estado: 'error', motivo }
+final class EntradaApple: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    let call: CAPPluginCall
+    let nonce: String
+    weak var ventana: UIWindow?
+    /// (se retiene a sí misma hasta que Apple contesta: el controlador no retiene a su delegado)
+    var yo: EntradaApple?
+
+    init(call: CAPPluginCall, nonce: String, ventana: UIWindow?) {
+        self.call = call
+        self.nonce = nonce
+        self.ventana = ventana
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        if let v = ventana { return v }
+        let escena = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        return escena?.windows.first(where: { $0.isKeyWindow }) ?? ASPresentationAnchor()
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        defer { yo = nil }
+        guard let cred = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let datos = cred.identityToken, let token = String(data: datos, encoding: .utf8) else {
+            call.resolve(["estado": "error", "motivo": "sin_token"])
+            return
+        }
+        var r: [String: Any] = ["estado": "hecha", "token": token, "nonce": nonce]
+        if let n = cred.fullName?.givenName, !n.isEmpty { r["nombre"] = n }
+        if let a = cred.fullName?.familyName, !a.isEmpty { r["apellidos"] = a }
+        if let e = cred.email, !e.isEmpty { r["email"] = e }
+        call.resolve(r)
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        defer { yo = nil }
+        if let e = error as? ASAuthorizationError, e.code == .canceled {
+            call.resolve(["estado": "cancelada"])
+            return
+        }
+        call.resolve(["estado": "error", "motivo": error.localizedDescription])
+    }
+}
+
+extension FbeAppPlugin {
+    /// Un nonce aleatorio de 32 caracteres (SecRandomCopyBytes)
+    static func nonceAleatorio(_ largo: Int = 32) -> String {
+        let letras = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
+        var bytes = [UInt8](repeating: 0, count: largo)
+        guard SecRandomCopyBytes(kSecRandomDefault, largo, &bytes) == errSecSuccess else {
+            return (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "")
+        }
+        return String(bytes.map { letras[Int($0) % letras.count] })
+    }
+
+    @objc func entrarConApple(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let nonce = FbeAppPlugin.nonceAleatorio()
+            let resumen = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+            let peticion = ASAuthorizationAppleIDProvider().createRequest()
+            peticion.requestedScopes = [.fullName, .email]
+            peticion.nonce = resumen
+            let controlador = ASAuthorizationController(authorizationRequests: [peticion])
+            let delegado = EntradaApple(call: call, nonce: nonce, ventana: self.bridge?.webView?.window)
+            delegado.yo = delegado
+            controlador.delegate = delegado
+            controlador.presentationContextProvider = delegado
+            controlador.performRequests()
         }
     }
 }

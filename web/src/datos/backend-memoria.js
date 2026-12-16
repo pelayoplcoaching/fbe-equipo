@@ -3800,10 +3800,32 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
         const id = uuid();
         tabla('auth_users').push({ id, email, password });
         insertar('perfiles', { id, nombre: nombre || email.split('@')[0] });
+        // (16/12/2026, la llegada a FBE Esencial) en un navegador automático, las pruebas piden confirmar el correo con
+        // «fbe-probar-confirmar»: la cuenta queda sin sesión hasta escribir el código (en la demo, 123456)
+        try { if (navigator.webdriver && localStorage.getItem('fbe-probar-confirmar') === '1') { persistirYa(); return { confirmarEmail: true }; } } catch { /* */ }
         sesion = { user: { id, email }, aal: 'aal1' };
         persistirYa();
         avisar();
         return { confirmarEmail: false };
+      },
+      // (16/12/2026) el código del correo (en la demo, 123456) y entrar con Apple (en la demo, una cuenta por token)
+      async verificarCodigo(email, codigo) {
+        const u = tabla('auth_users').find((x) => x.email === String(email || '').trim().toLowerCase());
+        if (!u || String(codigo || '').replace(/\D/g, '') !== '123456') throw Object.assign(new Error('El enlace ha caducado o ya se usó. Pide otro.'), { codigo: 'otp_expired' });
+        sesion = { user: { id: u.id, email: u.email }, aal: 'aal1' };
+        avisar();
+      },
+      async entrarConApple(token) {
+        const email = `${String(token || 'apple').replace(/[^a-z0-9]/gi, '').slice(0, 20).toLowerCase() || 'apple'}@privaterelay.appleid.com`;
+        let u = tabla('auth_users').find((x) => x.email === email);
+        if (!u) {
+          u = { id: uuid(), email, password: null };
+          tabla('auth_users').push(u);
+          insertar('perfiles', { id: u.id, nombre: email.split('@')[0] });
+        }
+        sesion = { user: { id: u.id, email }, aal: 'aal1' };
+        persistirYa();
+        avisar();
       },
       async salir() { sesion = null; avisar(); },
       // (perfil, tanda 4) cerrar en todos los dispositivos (en la demo, como salir), el último acceso y cambiar el correo
