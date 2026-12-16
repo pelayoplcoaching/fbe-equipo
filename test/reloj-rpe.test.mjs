@@ -111,6 +111,7 @@ console.log('\n5 · El iPhone y el reloj (compilación nueva)');
   check(rv.includes('Text("¿Qué RPE?")') && rv.includes('Text("Saltar")') && /\.digitalCrownRotation\(\$rpe, from: 6, through: 10, by: 0\.5/.test(rv), '«¿Qué RPE?» con la corona, de 6 a 10 de medio en medio, y «Saltar» (textos aprobados)');
   check(/if let r = vivo\.rpe \{/.test(rv) && rv.includes('mandar(m, rpe: rpe)') && rv.includes('mandar(m, rpe: nil)') && rv.includes('.accessibilityLabel("Hecha")'), 'solo si la serie lo pide; el check la apunta con él y «Saltar», sin él');
   check(rv.includes('import WatchKit') && rv.includes('.accessibilityAdjustableAction'), 'con VoiceOver, también se cambia (arriba y abajo)');
+  check(rv.includes('lector.scrollTo(SerieHechaReloj.idRpe, anchor: .bottom)') && rv.includes('.id(Self.idRpe)'), 'al abrirse, la pantalla baja hasta tenerla entera a la vista (con el check y «Saltar»)');
   check(leer('.github/workflows/ios-capturas-reloj.yml').includes('for escena in hoy descanso serie hecha vacio rpe; do') && rc.includes('case "rpe":'), 'una captura de repaso con la pregunta abierta');
 }
 

@@ -406,6 +406,8 @@ struct SesionReloj: View {
 
     var body: some View {
         let _ = marca   // (se lee para que la pantalla se vuelva a pintar en esos dos momentos)
+        // (16/12/2026) el lector, para que «¿Qué RPE?» quede entera a la vista al abrirse (con el check y «Saltar»)
+        ScrollViewReader { lector in
         ScrollView {
             // (premium 339) un punto más de aire entre las piezas de la sesión
             VStack(alignment: .leading, spacing: 8) {
@@ -464,7 +466,9 @@ struct SesionReloj: View {
                 // (tanda de diciembre) apuntarla desde aquí: kilos y repeticiones con la corona, y «Hecha»
                 // (nativas 5) también sin el iPhone, con las series que trajo: se apuntan al volver a tenerlo cerca
                 if !enDescanso, vivo.marca != nil, conexion.alcanzable || !vivo.plan.isEmpty {
-                    SerieHechaReloj(vivo: vivo)
+                    SerieHechaReloj(vivo: vivo) {
+                        withAnimation(quieto ? nil : .smooth(duration: 0.25)) { lector.scrollTo(SerieHechaReloj.idRpe, anchor: .bottom) }
+                    }
                 }
                 if !conexion.alcanzable, conexion.sinIphone > 0 {
                     Label("Sin el iPhone: se apunta al volver", systemImage: "iphone.slash")
@@ -484,6 +488,7 @@ struct SesionReloj: View {
             .padding(.horizontal, 4)
             // (22) los cambios de serie a descanso, sin saltos
             .animation(.smooth(duration: 0.3), value: vivo)
+        }
         }
         // (excelsior 414) al acabar el descanso, la pantalla pasa sola a la serie en el mismo instante en que vibra la muñeca,
         // sin esperar al iPhone; y a falta de diez segundos se prepara (412, 413)
@@ -703,6 +708,9 @@ struct BotonTempo: View {
 /// corona de 6 a 10 de medio en medio (empieza en el de la pauta), el check para apuntarla con él y «Saltar» para sin él.
 struct SerieHechaReloj: View {
     let vivo: SesionVivaReloj
+    /// (16/12/2026) al abrirse «¿Qué RPE?», la pantalla baja hasta ella (SesionReloj)
+    var alPreguntar: (() -> Void)? = nil
+    static let idRpe = "pregunta-rpe"
     @EnvironmentObject var conexion: ConexionReloj
     @State private var kg: Double = 0
     @State private var reps: Double = 0
@@ -805,7 +813,12 @@ struct SerieHechaReloj: View {
             }
             .opacity(tenue ? 0.4 : 1)
         }
-        .onAppear { focoRpe = true }
+        .id(Self.idRpe)
+        .onAppear {
+            focoRpe = true
+            // (en el fotograma siguiente, ya con su sitio)
+            DispatchQueue.main.async { alPreguntar?() }
+        }
     }
 
     private func mandar(_ m: String, rpe: Double?) {
