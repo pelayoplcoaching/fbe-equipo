@@ -10,7 +10,9 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
-const ENLACE = 'https://apps.apple.com/es/app/fbe-equipo/id6754321098';
+// (16/12/2026) con el enlace ya puesto (APP_STORE), la tarjeta lleva ese; si no, el de la prueba
+const { APP_STORE } = await import('../web/src/logica/app-store.js');
+const ENLACE = APP_STORE || 'https://apps.apple.com/es/app/fbe-equipo/id6754321098';
 const UA_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 
 export async function probarAppStore({ navegador, check, base = 'http://localhost:4174', capturas = null }) {
@@ -141,7 +143,7 @@ export async function probarAppStore({ navegador, check, base = 'http://localhos
   } finally { await ctx.close(); }
 
   // 4. Donde no tiene que salir: sin enlace, en un ordenador y con FBE Esencial
-  for (const [caso, op, quien] of [['sin enlace (como ahora)', { enlace: null }, 'Ana'], ['en un ordenador', { iphone: false }, 'Ana'], ['con una cuenta de FBE Esencial', { demo: '=esencial' }, 'Marina']]) {
+  for (const [caso, op, quien] of [...(APP_STORE ? [] : [['sin enlace (como ahora)', { enlace: null }, 'Ana']]), ['en un ordenador', { iphone: false }, 'Ana'], ['con una cuenta de FBE Esencial', { demo: '=esencial' }, 'Marina']]) {
     ({ ctx, p } = await abrir(op));
     try {
       await entrar(p, quien);

@@ -4,7 +4,9 @@
 // https://apps.apple.com/es/app/id seguido del «ID de Apple» de App Store Connect → Información de la app).
 // Solo para los atletas de la asesoría: FBE Esencial se sigue usando en la web (la app de iPhone se lo dice; App.jsx,
 // soloEnLaWeb). Lógica pura, probada en test/nativo.test.mjs.
-export const APP_STORE = null;
+// (16/12/2026) Encendido: la app está en el App Store de España desde que Apple aprobó el comerciante de la UE (Pelayo, 14:04);
+// el número es el «ID de Apple» de la app, el mismo del enlace de su evento en App Store Connect
+export const APP_STORE = 'https://apps.apple.com/es/app/id6845258120';
 
 const ENLACE_VALIDO = /^https:\/\/apps\.apple\.com\/[a-z0-9/._-]*id\d{6,}(\?[a-z0-9=&_-]*)?$/i;
 export const enlaceValido = (e) => typeof e === 'string' && ENLACE_VALIDO.test(e);
