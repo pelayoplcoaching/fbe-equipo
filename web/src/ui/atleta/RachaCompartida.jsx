@@ -14,12 +14,12 @@ const leer = (k) => { try { return localStorage.getItem(k); } catch { return nul
 const guardar = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
 const claveEn = (id) => `fbe-racha-en:${id}`;
 const R = {
-  caja: 'display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:var(--superficie,#fff);border:1px solid var(--borde,rgba(0,0,0,.08))',
+  caja: 'display:grid;gap:10px',
   cabeza: 'display:flex;align-items:center;gap:10px',
   cifra: 'font-variant-numeric:tabular-nums;font-weight:700;font-size:1.35rem;line-height:1',
   gente: 'display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0',
-  persona: 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:var(--fondo-suave,rgba(0,0,0,.05))',
-  punto: (si) => `display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;${si ? 'background:var(--exito,#2e7d4f);color:#fff' : 'border:2px dashed var(--borde-fuerte,rgba(0,0,0,.25))'}`,
+  persona: 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:999px;background:color-mix(in srgb, currentColor 7%, transparent)',
+  punto: (si) => `display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;box-sizing:border-box;${si ? 'background:var(--ok-solido);color:#fff' : 'border:2px dashed color-mix(in srgb, currentColor 35%, transparent)'}`,
   codigo: 'font-family:ui-monospace,Menlo,monospace;font-size:1.4rem;letter-spacing:.2em;font-weight:700',
 };
 
@@ -48,7 +48,7 @@ function TarjetaRacha({ r, recargar, abrir = null }) {
   });
   const todos = todosCumplen(r), falta = lesFalta(r);
   return (
-    <section style={R.caja} aria-label="Racha compartida">
+    <section class="panel panel-pad" style={R.caja} aria-label="Racha compartida">
       <div style={R.cabeza}>
         <Icono n="llama" width="22" height="22" />
         <span style={R.cifra}>{r.semanas}</span>
