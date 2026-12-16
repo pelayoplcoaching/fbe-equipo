@@ -59,6 +59,11 @@ const hecha = [{ fecha_realizada: '2027-01-12', nombre: 'Rodaje suave', cardio_h
 check(C.salidaQueToca(sem, hecha, '2027-01-12').i === 2 && C.salidaQueToca(sem, [...hecha, { fecha_realizada: '2027-01-16', nombre: 'Tirada larga', cardio_hecho: { modalidad: 'carrera', minutos: 50 } }], '2027-01-16') === null,
   'la hecha ya no sale; con las dos hechas, nada');
 check(C.salidaQueToca(sem, [], '2027-01-18') === null, 'otra semana sin plan: nada');
+const dosIguales = [{ lunes: '2027-01-11', sesiones: [{ tipo: 'facil', titulo: 'Correr 1 y andar 1, × 10', dia: 3, km: 2, zona: 2 }, { tipo: 'facil', titulo: 'Correr 1 y andar 1, × 10', dia: 6, km: 2, zona: 2 }] }];
+const unaIgual = [{ fecha_realizada: '2027-01-11', nombre: 'Correr 1 y andar 1, × 10', cardio_hecho: { modalidad: 'carrera', minutos: 20 } }];
+check(C.salidaQueToca(dosIguales, unaIgual, '2027-01-11')?.i === 1 && C.salidaQueToca(dosIguales, [...unaIgual, { ...unaIgual[0], fecha_realizada: '2027-01-13' }], '2027-01-13') === null
+  && C.salidaHecha(unaIgual, C.salidasDeLaSemana(dosIguales, '2027-01-11')[1], '2027-01-11', C.salidasDeLaSemana(dosIguales, '2027-01-11')) === false,
+  'dos salidas que se llaman igual (primeras semanas): una hecha tacha solo la primera');
 check(C.tituloSalida({ tipo: 'larga' }) === 'Tirada larga' && C.tituloSalida({ tipo: 'facil' }) === 'Rodaje suave' && C.tituloSalida({ tipo: 'calidad' }) === 'Carrera de calidad' && C.tituloSalida({ titulo: 'Series 6 × 800 m' }) === 'Series 6 × 800 m',
   'su nombre (como lo apunta la base)');
 check(/when 'larga' then 'Tirada larga'\s+when 'calidad' then 'Carrera de calidad' else 'Rodaje suave'/.test(leer('supabase/migraciones/136_carrera_esencial.sql')), 'y la base lo apunta con el mismo nombre');

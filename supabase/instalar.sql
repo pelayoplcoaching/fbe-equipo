@@ -45045,9 +45045,14 @@ begin
     raise exception 'Lo que has corrido no es válido' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(hashtext('fbe-carrera-esencial:' || v_at.id::text));
-  if exists (select 1 from public.sesiones s join public.semanas x on x.id = s.semana_id join public.bloques b on b.id = x.bloque_id
-             where b.atleta_id = v_at.id and not b.es_plantilla and s.completada and s.nombre = v_nombre
-               and s.fecha_realizada between v_lunes and v_lunes + 6 and fbe_privado.es_carrera(s.tipo, s.cardio)) then
+  -- (una vez por salida: si dos salidas de la semana se llaman igual, caben dos con ese nombre)
+  if (select count(*) from public.sesiones s join public.semanas x on x.id = s.semana_id join public.bloques b on b.id = x.bloque_id
+      where b.atleta_id = v_at.id and not b.es_plantilla and s.completada and s.nombre = v_nombre
+        and s.fecha_realizada between v_lunes and v_lunes + 6 and fbe_privado.es_carrera(s.tipo, s.cardio))
+     >= (select count(*) from jsonb_array_elements(v_plan) e
+         where e ->> 'tipo' is distinct from 'descanso'
+           and left(coalesce(nullif(e ->> 'titulo', ''), case e ->> 'tipo' when 'larga' then 'Tirada larga'
+             when 'calidad' then 'Carrera de calidad' else 'Rodaje suave' end), 60) = v_nombre) then
     raise exception 'Esa salida ya está apuntada esta semana' using errcode = '22023';
   end if;
   -- Su semana de fuerza en la que cae hoy (la del plan en marcha, si hay varias)

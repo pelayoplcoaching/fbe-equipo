@@ -127,18 +127,29 @@ export function salidasDeLaSemana(semanas = [], hoy) {
   return (w?.sesiones || []).map((s, i) => ({ i, s, fecha: s.dia ? sumarDias(lunes, s.dia - 1) : null }))
     .filter((x) => x.s && x.s.tipo !== 'descanso').map((x) => ({ ...x, hoy: x.fecha === hoy }));
 }
-// ¿Esa salida ya está hecha? (una sesión de carrera hecha esta semana con su mismo nombre)
-export function salidaHecha(hechas = [], salida, hoy) {
+// ¿Cuáles están hechas? Cada sesión de carrera hecha esta semana tacha la primera salida de su mismo nombre que quede: en
+// las primeras semanas las dos salidas se llaman igual («Correr 1 y andar 1, × 10») y una sola no puede tachar las dos
+export function salidasHechas(lista = [], hechas = [], hoy) {
   const lunes = lunesDe(hoy), dom = sumarDias(lunes, 6);
-  const titulo = tituloSalida(salida?.s);
-  return (hechas || []).find((h) => {
+  const cuenta = new Map();
+  for (const h of hechas || []) {
     const f = String(h?.fecha_realizada || '').slice(0, 10);
-    return f >= lunes && f <= dom && h?.cardio_hecho?.modalidad === 'carrera' && h?.nombre === titulo;
-  }) || null;
+    if (f >= lunes && f <= dom && h?.cardio_hecho?.modalidad === 'carrera' && h?.nombre) cuenta.set(h.nombre, (cuenta.get(h.nombre) || 0) + 1);
+  }
+  const hechasI = new Set();
+  for (const x of lista || []) {
+    const t = tituloSalida(x?.s), n = cuenta.get(t) || 0;
+    if (n > 0) { hechasI.add(x.i); cuenta.set(t, n - 1); }
+  }
+  return hechasI;
 }
+// ¿Esa salida ya está hecha? (con la lista de la semana, para las que se llaman igual)
+export const salidaHecha = (hechas = [], salida, hoy, lista = [salida]) => !!salida && salidasHechas(lista, hechas, hoy).has(salida.i);
 // La de hoy (o la siguiente que queda esta semana sin hacer)
 export function salidaQueToca(semanas = [], hechas = [], hoy) {
-  const lista = salidasDeLaSemana(semanas, hoy).filter((x) => !salidaHecha(hechas, x, hoy));
+  const todas = salidasDeLaSemana(semanas, hoy);
+  const hechasI = salidasHechas(todas, hechas, hoy);
+  const lista = todas.filter((x) => !hechasI.has(x.i));
   return lista.find((x) => x.hoy) || lista.find((x) => !x.fecha || x.fecha > hoy) || null;
 }
 // Su nombre (como la sesión que se apunta: el título o «Carrera …»)

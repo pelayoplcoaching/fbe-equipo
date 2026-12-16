@@ -3,7 +3,7 @@
 import { crearPglite, crearBackendPglite } from './backend-pglite.mjs';
 import { crearApi } from '../web/src/datos/api.js';
 import * as CE from '../web/src/datos/api-carrera-esencial.js';
-import { planEsencial, paraGuardar, limpiarSalida, salidasDeLaSemana, limpiarPeticion, tituloSalida } from '../web/src/logica/carrera-esencial.js';
+import { planEsencial, paraGuardar, limpiarSalida, salidasDeLaSemana, salidasHechas, limpiarPeticion, tituloSalida } from '../web/src/logica/carrera-esencial.js';
 import { hoyISO, sumarDias, lunesDe, fechaMadrid } from '../web/src/logica/fechas.js';
 import { readFileSync } from 'node:fs';
 
@@ -113,6 +113,20 @@ check(Number((await db.query('select count(*) n from sesiones where semana_id = 
   'en su semana no queda nada sin hacer de más: lo que le falta sigue siendo su fuerza');
 await como('ana');
 check(/ya está apuntada/.test((await falla(() => CE.apuntarSalida(b, esta[0].i, hecho)))?.message || ''), 'una vez por salida y semana');
+// (dos salidas con el mismo nombre, como en las primeras semanas de «Empezar a correr»: se apuntan las dos, y no una tercera)
+await db.exec(superusuario);
+const igual = 'Correr 1 y andar 1, × 10';
+const planW = (await db.query(`select sesiones from carrera_semanas where atleta_id = $1 and lunes = $2`, [id.ana, lunes])).rows[0].sesiones;
+await db.query(`update carrera_semanas set sesiones = $3::jsonb where atleta_id = $1 and lunes = $2`, [id.ana, lunes, JSON.stringify(planW.map((x) => (x.tipo === 'descanso' ? x : { ...x, titulo: igual })))]);
+await como('ana');
+const conIgual = salidasDeLaSemana((await api.carrera(id.ana)).semanas, hoy);
+const a1 = await CE.apuntarSalida(b, conIgual[0].i, hecho);
+const d1 = await api.carrera(id.ana);
+const a2 = await CE.apuntarSalida(b, conIgual[1].i, hecho).catch((e) => e);
+const d2 = await api.carrera(id.ana);
+check(conIgual.length === 2 && !!a1 && typeof a2 === 'string' && salidasHechas(conIgual, d1.hechas, hoy).size === 1 && salidasHechas(conIgual, d2.hechas, hoy).size === 2
+  && /ya está apuntada/.test((await falla(() => CE.apuntarSalida(b, conIgual[0].i, hecho)))?.message || ''),
+  'dos salidas que se llaman igual: se apuntan las dos (una sola no tacha las dos) y una tercera, no');
 const tras = await api.carrera(id.ana);
 check(tras.hechas.some((x) => x.id === sid), 'cuenta en «Tu carrera» (los km de la semana) como cualquier salida');
 await como('lucas');

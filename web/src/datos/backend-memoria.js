@@ -1265,8 +1265,11 @@ export function crearBackendMemoria({ semilla, clave = 'fbe-demo-v2', persistir 
     const bloques = tabla('bloques').filter((x) => x.atleta_id === a.id && !x.es_plantilla);
     const semanas = tabla('semanas').filter((w) => bloques.some((x) => x.id === w.bloque_id));
     const domingo = sumar(lunes, 6);
-    if (tabla('sesiones').some((x) => semanas.some((w) => w.id === x.semana_id) && x.completada && x.nombre === titulo && x.fecha_realizada >= lunes && x.fecha_realizada <= domingo
-      && x.tipo === 'cardio' && (!x.cardio || x.cardio.modalidad === 'carrera'))) throw new Error('Esa salida ya está apuntada esta semana');
+    // (una vez por salida: si dos se llaman igual, caben dos con ese nombre)
+    const tituloDe = (s) => String(s.titulo || (s.tipo === 'larga' ? 'Tirada larga' : s.tipo === 'calidad' ? 'Carrera de calidad' : 'Rodaje suave')).slice(0, 60);
+    const caben = plan.filter((s) => s && s.tipo !== 'descanso' && tituloDe(s) === titulo).length;
+    if (tabla('sesiones').filter((x) => semanas.some((w) => w.id === x.semana_id) && x.completada && x.nombre === titulo && x.fecha_realizada >= lunes && x.fecha_realizada <= domingo
+      && x.tipo === 'cardio' && (!x.cardio || x.cardio.modalidad === 'carrera')).length >= caben) throw new Error('Esa salida ya está apuntada esta semana');
     const activo = (w) => ['activo', 'ajustado'].includes(bloques.find((x) => x.id === w.bloque_id)?.estado);
     const w = semanas.filter((x) => x.fecha_inicio && x.fecha_inicio <= hoy && sumar(x.fecha_inicio, 6) >= hoy)
       .sort((x, y) => (activo(y) - activo(x)) || ((y.numero || 0) - (x.numero || 0)))[0];
