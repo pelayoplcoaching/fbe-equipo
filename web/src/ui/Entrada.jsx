@@ -820,7 +820,7 @@ function CrearCuentaEsencial({ plan = null, volver, irEntrar, irRecuperar }) {
       <div class="pila-s">
         <h1>{plan ? 'Crea tu cuenta para guardar tu plan' : 'Crea tu cuenta'}</h1>
         <p class="lema">{plan ? 'Así lo tienes guardado. Después eliges tu suscripción.' : 'Para empezar con FBE Esencial. Después eliges tu plan.'}</p>
-        {plan && <p class="lle-tu-plan"><Icono n="estrella" width="16" height="16" /> <span><span class="peq secundario">Tu plan</span> <strong>{resumenPlan(plan)}</strong></span></p>}
+        {plan && <p class="lle-tu-plan"><span class="lle-tu-plan-i"><Icono n="estrella" width="16" height="16" /></span> <span><span class="peq secundario">Tu plan</span> <strong>{resumenPlan(plan)}</strong></span></p>}
       </div>
       {error && <div class="error" role="alert">{error}</div>}
       {existe && (

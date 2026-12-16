@@ -250,7 +250,7 @@ console.log('\nLa web: pantallas');
   check(/`Empiezas el \$\{fechaLarga\(inicio\)\}\. `/.test(ec) && /lunesDeInicio\(fechaMadrid\(\)\)/.test(ec) && /FBE Esencial se abre el 3 de enero/.test(ec), 'cuándo empieza (su fecha) y, antes del 3/1, que aún no se abre');
   check(/Plantilla según tu objetivo, tus días, tu material y tu nivel/.test(ec) && /Menú semanal con las recetas del recetario/.test(ec), 'los niveles, con las frases de su página de FBE Esencial');
   const en = leer('web/src/ui/Entrada.jsx');
-  check(/Empezar con FBE Esencial/.test(en) && /function CrearCuentaEsencial/.test(en) && /useEsencialApple\(modo !== 'demo' && !enlace\)/.test(en),
+  check(/Empezar con FBE Esencial/.test(en) && /function CrearCuentaEsencial/.test(en) && /useEsencialApple\(\(modo !== 'demo' \|\| probarLlegada\(\)\) && !enlace\)/.test(en),
     'en la puerta, «Empezar con FBE Esencial» (sin código) solo en la app que trae la compra, abierta, y nunca con una invitación');
   check(/<PlanesEsencial cuentaId=\{backend\.auth\.sesion\(\)\?\.user\?\.id\}/.test(en) && /Tengo un código|alCodigo=\{\(\) => setConCodigo\(true\)\}/.test(en),
     'con la sesión y sin ficha: los planes, con «Tengo un código de invitación»');
@@ -269,7 +269,7 @@ console.log('\nLa política 2026-12.62');
   const legal = await import('../web/src/legal.js');
   const PN = await import('../web/src/logica/privacidad-novedades.js');
   const sec = legal.PRIVACIDAD.find(([t]) => t === 'FBE Esencial en la app de iPhone')?.[1] || '';
-  check(legal.VERSION_LEGAL === '2026-12.63' && PN.NOVEDADES_PRIVACIDAD[1][3] === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[1][2].length <= 260 && PN.novedadesDesde('2026-12.61', '2026-12.62').length === 1
+  check(legal.VERSION_LEGAL === '2026-12.64' && PN.NOVEDADES_PRIVACIDAD[2][3] === '2026-12.62' && PN.NOVEDADES_PRIVACIDAD[2][2].length <= 260 && PN.novedadesDesde('2026-12.61', '2026-12.62').length === 1
     && new Set(PN.NOVEDADES_PRIVACIDAD.map((x) => x[1])).size === PN.NOVEDADES_PRIVACIDAD.length, 'la política nueva, con su novedad corta en el aviso');
   check(/el pago lo hace Apple/.test(sec) && /no vemos tu tarjeta/.test(sec) && /pasa a baja/.test(sec) && /en tu cuenta de Apple/.test(sec) && /se borra con tu cuenta/.test(sec),
     '«FBE Esencial en la app de iPhone»: quién cobra, qué se guarda, la baja y dónde se cambia');

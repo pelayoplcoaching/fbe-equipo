@@ -6,6 +6,11 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.330': {
+    // (16/12/2026: la llegada a FBE Esencial, pedida por Pelayo a las 07:24 y aprobada a las 07:30 («Ponte con todos»), con la
+    // política 2026-12.64 y sin migración. Es para quien llega nuevo a la app de iPhone: a quien ya tiene la app no le cambia
+    // nada, así que aquí no sale nada)
+  },
   '0.329': {
     // (15/12/2026: 16 mejoras de la travesía y de Aprende para la app 1.0.4, pedidas por Pelayo a las 15:25 y 15:30 («Ponte con
     // todas»), con la política 2026-12.63 y sin migración. La frase, aprobada a las 16:03 («claude/travesia-aprende-textos.md»).

@@ -189,7 +189,7 @@ btn-luego: belleza-c.css estilos.css
 btn-peligro: coach-programar.css diseno.css equipo-belleza.css estilos.css
 btn-peq: ambas-a.css coach-programar.css coach-revisar.css diseno.css estilos.css pulido.css registro-actividad.css vista-a.css
 btn-persona-nombre: estilos.css personal.css
-btn-primario: ambas-a.css capitulos.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css hoy-bello.css travesia.css vista-a.css
+btn-primario: alta.css ambas-a.css capitulos.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css hoy-bello.css travesia.css vista-a.css
 btn-terminar: ambas-b.css diseno.css serie.css sesion-bella-a.css
 btn-texto: ambas-a.css ambas-b.css apuntes.css belleza-a.css capitulos.css coach-programar.css coach-revisar.css color-capa.css comunidad-medida.css diseno.css estilos.css guias.css personal.css pulido.css revision.css tiempo.css vista-a.css visual.css
 btn-yo: equipo-belleza.css estilos.css
@@ -801,7 +801,7 @@ mes-habito: diseno.css estilos.css
 mes-mini: ambas-h.css imagenes.css
 meta: progreso-visual.css revision.css
 mia: comunidad-medida.css comunidad-viva.css diseno.css estilos.css travesia.css
-mini: ambas-a.css apuntes.css atletas-lista.css belleza-a.css capitulos.css coach-revisar.css diseno.css equipo-belleza.css estilos.css hoy-bello.css perfil.css personal.css pulido.css tacto-b.css visual.css
+mini: alta.css ambas-a.css apuntes.css atletas-lista.css belleza-a.css capitulos.css coach-revisar.css diseno.css equipo-belleza.css estilos.css hoy-bello.css perfil.css personal.css pulido.css tacto-b.css visual.css
 mini-grafica: ambas-d.css coach-revisar.css diseno.css estilos.css
 mio: comunidad-medida.css diseno.css estilos.css registro-actividad.css revision.css
 mito-frase: ambas-a.css guias.css
@@ -999,6 +999,7 @@ progreso-panel: belleza-b.css diseno.css progreso-visual-2.css progreso-visual.c
 progreso-series: diseno.css estilos.css
 protocolos-coach: coach-revisar.css protocolos.css
 pt-valor: perfil.css visual.css
+pta-pasos: alta.css puerta.css
 punto: ambas-a.css diseno.css estilos.css progreso-visual.css revision.css tacto-b.css visual.css
 punto-bien: diseno.css estilos.css
 punto-botones: diseno.css estilos.css

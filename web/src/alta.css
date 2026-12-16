@@ -160,15 +160,14 @@
 .esc-pasos-l:not(#n) strong { color: var(--tinta); }
 .esc-cambio:not(#n) { margin: 0; }
 
-/* (La llegada a FBE Esencial, 16/12/2026) La portada, las cuatro preguntas, «Tu plan esta listo», la cuenta para guardar el
-   plan (con «Continuar con Apple» y el codigo del correo), «Tu plan» arriba de los planes y «Ya eres de FBE Esencial». Clases
+/* (La llegada a FBE Esencial, 16/12/2026) La portada, las cuatro preguntas, "Tu plan esta listo", la cuenta para guardar el
+   plan (con "Continuar con Apple" y el codigo del correo), "Tu plan" arriba de los planes y "Ya eres de FBE Esencial". Clases
    propias con el prefijo lle-. Colores por tokens (con su version oscura); movimiento solo al aparecer, y sin el con
-   «reducir movimiento». */
+   "reducir movimiento". */
 .lle-cargando:not(#n) { min-height: 12rem; }
 .lle-franja:not(#n) { display: block; margin: 0 calc(-1 * var(--esp-4)); border-radius: var(--r-14); overflow: hidden; aspect-ratio: 16 / 9; background: var(--hoja-2); }
-.lle-franja-img:not(#n) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lle-franja:not(#n) img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lle-sello:not(#n) { justify-self: start; display: inline-flex; align-items: center; gap: var(--esp-6); padding: var(--esp-4) var(--esp-10); border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-size: var(--letra-13); font-weight: 700; }
-.lle-sello:not(#n) svg { flex: none; }
 
 /* La portada: tres cosas que se lleva (captura y texto), quien esta detras y empezar */
 .lle-tres:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-10); }
@@ -177,20 +176,32 @@
 .lle-tres-txt:not(#n) { display: grid; gap: var(--esp-2); min-width: 0; }
 .lle-tres-txt:not(#n) strong { font-size: var(--letra-15); color: var(--tinta); }
 .lle-quien:not(#n) { display: flex; align-items: center; gap: var(--esp-10); margin: 0; }
-.lle-quien-a:not(#n) { flex: none; }
+.lle-quien-a:not(#n) { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 800; font-size: var(--letra-17); box-shadow: inset 0 0 0 var(--filo-fino) var(--acento-a22); }
+/* (el boton de empezar, siempre a la vista al bajar por la portada) */
+.lle-empezar:not(#n) { position: sticky; bottom: calc(var(--esp-12) + env(safe-area-inset-bottom, 0px)); z-index: 2; }
 .lle-quien-t:not(#n) { display: grid; gap: var(--esp-2); min-width: 0; }
 .lle-mas:not(#n) { justify-content: center; }
 .lle-espera:not(#n) { display: grid; gap: var(--esp-8); padding: var(--esp-14) var(--esp-16); border-radius: var(--r-s); background: var(--morado-suave); border: var(--filo-fino) solid var(--acento-a22); color: var(--tinta); }
-.lle-espera-img:not(#n) { display: block; margin: calc(-1 * var(--esp-14)) calc(-1 * var(--esp-16)) var(--esp-4); border-radius: var(--r-s) var(--r-s) 0 0; overflow: hidden; aspect-ratio: 16 / 9; }
 .lle-espera-t:not(#n) { font-size: var(--letra-18); line-height: 1.25; }
 .lle-espera-d:not(#n) { color: var(--tinta-2); }
 
 /* Las cuatro preguntas */
 .lle-preguntas:not(#n) h1:focus { outline: none; }
+/* (la barra de pasos, como la de la puerta, con cuatro) */
+.lle-pasos:not(#n) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-6); margin: 0; padding: 0; list-style: none; }
+.lle-paso:not(#n) { display: grid; gap: var(--esp-4); font-size: var(--letra-12); font-weight: 600; color: var(--tinta-3); }
+.lle-paso-b:not(#n) { position: relative; display: block; height: var(--esp-4); overflow: hidden; border-radius: var(--r-pildora); background: var(--linea); }
+.lle-paso-b:not(#n)::after { content: ""; position: absolute; inset: 0; transform: scaleX(0); transform-origin: 0 50%; border-radius: inherit; background: var(--morado); }
+.lle-paso-aqui:not(#n) { color: var(--tinta); }
+.lle-paso-aqui > .lle-paso-b:not(#n)::after { transform: scaleX(.3); }
+.lle-paso-si:not(#n) { color: var(--morado); }
+.lle-paso-si > .lle-paso-b:not(#n)::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) { .lle-paso-b:not(#n)::after { transition: transform var(--mov-medio) var(--curva-casa); } }
+.lle-preguntas .lle-franja:not(#n) { aspect-ratio: 12 / 5; }
 .lle-botones:not(#n) { justify-content: space-between; align-items: center; }
 .lle-botones:not(#n) .btn-primario { flex: 1 1 12rem; }
 
-/* «Tu plan esta listo» */
+/* "Tu plan esta listo" */
 .lle-rutina:not(#n) { display: grid; border-radius: var(--r-s); overflow: hidden; background: var(--hoja); box-shadow: var(--sombra-tarjeta); border: var(--filo-fino) solid var(--linea); }
 .lle-rutina-img:not(#n) { display: block; aspect-ratio: 16 / 9; background: var(--hoja-2); overflow: hidden; }
 .lle-rutina-img:not(#n) img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -202,21 +213,35 @@
 .lle-semana:not(#n) { display: grid; gap: var(--esp-10); }
 .lle-semana-t:not(#n) { margin: 0; font-size: var(--letra-15); }
 .lle-semana-c:not(#n) { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--esp-14); align-items: center; }
-.lle-semana-f:not(#n) { width: 100%; max-width: none; }
 .lle-semana-l:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-10); font-size: var(--letra-14); color: var(--tinta-2); }
 .lle-semana-l:not(#n) li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-8); align-items: start; }
 .lle-semana-i:not(#n) { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--morado-suave); color: var(--morado); }
 .lle-salud:not(#n) { display: flex; gap: var(--esp-6); align-items: flex-start; margin: 0; }
-.lle-salud:not(#n) svg { flex: none; margin-top: 2px; color: var(--morado); }
 @media (prefers-reduced-motion: no-preference) {
   .lle-plan:not(#n) .lle-rutina { animation: lle-sube .5s cubic-bezier(.2, .8, .2, 1) both; }
   .lle-plan:not(#n) .lle-semana { animation: lle-sube .5s .12s cubic-bezier(.2, .8, .2, 1) both; }
 }
 @keyframes lle-sube { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-/* La cuenta: su plan, «Continuar con Apple» y el codigo del correo */
+/* (piezas como las del cuestionario y las de "Tus rutinas recomendadas", con clases propias: con las suyas, sus estilos
+   se iban al arranque) */
+.lle-obj-principal:not(#n) { margin-left: var(--esp-8); vertical-align: middle; }
+.lle-nota-dias:not(#n) { display: block; margin-top: var(--esp-8); }
+.lle-mat-b:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.lle-pregunta:not(#n) { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--esp-8); }
+.lle-leyenda:not(#n) { margin-bottom: var(--esp-8); padding: 0; font-weight: 600; color: var(--tinta); }
+.lle-etiquetas:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.lle-porque:not(#n) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-4); font-size: var(--letra-14); }
+.lle-porque-l:not(#n), .lle-nota:not(#n) { display: flex; align-items: flex-start; gap: var(--esp-6); margin: 0; }
+.lle-i:not(#n) { flex: none; display: inline-flex; margin-top: var(--esp-2); }
+.lle-i-ok:not(#n) { color: var(--ok); }
+.lle-i-av:not(#n) { color: var(--aviso); }
+.lle-semana-f:not(#n) { margin: 0; display: grid; gap: var(--esp-6); justify-items: center; }
+.lle-semana-f:not(#n) img { display: block; width: 100%; height: auto; border-radius: var(--r-14); border: var(--filo-fino) solid var(--linea); box-shadow: var(--sombra-tarjeta); background: var(--hoja-2); }
+
+/* La cuenta: su plan, "Continuar con Apple" y el codigo del correo */
 .lle-tu-plan:not(#n) { display: flex; gap: var(--esp-8); align-items: flex-start; margin: 0; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-s); background: var(--morado-suave); color: var(--tinta); }
-.lle-tu-plan:not(#n) svg { flex: none; margin-top: 2px; color: var(--morado); }
+.lle-tu-plan-i:not(#n) { flex: none; display: inline-flex; margin-top: var(--esp-2); color: var(--morado); }
 .lle-apple:not(#n) { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-8); background: var(--tinta); border-color: var(--tinta); color: var(--hoja); font-weight: 600; }
 .lle-apple:not(#n):hover { background: color-mix(in srgb, var(--tinta) 88%, var(--hoja)); }
 .lle-apple-i:not(#n) { width: 1.05rem; height: 1.25rem; fill: currentColor; }
@@ -224,10 +249,10 @@
 .lle-o:not(#n)::before, .lle-o:not(#n)::after { content: ""; flex: 1; height: var(--filo-fino); background: var(--linea); }
 .lle-codigo:not(#n) { font-size: var(--letra-24); letter-spacing: .3em; text-align: center; }
 
-/* Los planes: «Encaja con tu objetivo» en el nivel con nutricion */
+/* Los planes: "Encaja con tu objetivo" en el nivel con nutricion */
 .esc-encaja:not(#n) { justify-self: start; margin-top: var(--esp-6); }
 
-/* «Ya eres de FBE Esencial» (sobre el fondo de noche de la bienvenida, tambien con el tema claro) */
+/* "Ya eres de FBE Esencial" (sobre el fondo de noche de la bienvenida, tambien con el tema claro) */
 .lle-ya:not(#n) { text-align: left; }
 .lle-ya-t:not(#n) { color: var(--sobre-hero); font-size: var(--letra-15); }
 .lle-ya-l:not(#n) { margin: 0; padding-left: var(--esp-22); display: grid; gap: var(--esp-6); color: var(--sobre-hero-2); }

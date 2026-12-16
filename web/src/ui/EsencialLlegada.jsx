@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Segmentos } from './comunes.jsx';
 import { vibrar } from './hapticos.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
-import { BarraPasos } from './Puerta.jsx';
 import { DibujoMaterial } from './dibujo-material.jsx';
 import { OBJETIVOS, EXPERIENCIA, LUGARES, MATERIAL, MINUTOS } from '../logica/cuestionario.js';
 import { recomendar, textoMaterial } from '../logica/esencial-catalogo.js';
@@ -44,10 +43,8 @@ export function PortadaEsencial({ llegada = null, alEmpezar, alSeguir, alEntrar,
   const inicio = inicioPlan();
   return (
     <section class="pila lle-portada" aria-labelledby="lle-t">
-      {hayImagen('llegada-portada') && <span class="lle-franja"><Imagen id="llegada-portada" clase="lle-franja-img" tamanos="(min-width: 700px) 480px, 92vw" prioridad /></span>}
       {espera && (
         <div class="lle-espera" role="group" aria-labelledby="lle-espera-t">
-          {hayImagen('llegada-te-espera') && <span class="lle-espera-img"><Imagen id="llegada-te-espera" clase="lle-franja-img" tamanos="(min-width: 700px) 440px, 86vw" /></span>}
           <span class="lle-sello">{ico('estrella', 14)} Tu plan te espera</span>
           <strong id="lle-espera-t" class="lle-espera-t">{llegada.titulo}</strong>
           <span class="peq lle-espera-d">{[llegada.dias ? `${llegada.dias} días a la semana` : null, llegada.sitio, inicio ? `empiezas el ${fechaLarga(inicio)}` : null].filter(Boolean).join(' · ')}</span>
@@ -82,6 +79,20 @@ export function PortadaEsencial({ llegada = null, alEmpezar, alSeguir, alEntrar,
 
 // ---------- Las cuatro preguntas ----------
 const ETIQUETAS_PASOS = ['Objetivo', 'Tiempo', 'Dónde', 'Gustos'];
+// (la barra de pasos de la puerta, con clases propias: con la de Puerta.jsx, su código pasaba a un trozo compartido y sus
+// estilos al arranque)
+function Pasos({ pasos, hechos }) {
+  return (
+    <ol class="lle-pasos" aria-label={`Paso ${Math.min(pasos.length, hechos + 1)} de ${pasos.length}`}>
+      {pasos.map((p, i) => (
+        <li key={p} class={i < hechos ? 'lle-paso lle-paso-si' : i === hechos ? 'lle-paso lle-paso-aqui' : 'lle-paso'} aria-current={i === hechos ? 'step' : undefined}>
+          <span class="lle-paso-b" aria-hidden="true" />
+          <span>{p}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 function Opciones({ opciones, valor, alCambiar, etiqueta }) {
   return (
     <div class="opciones" role="group" aria-label={etiqueta}>
@@ -118,7 +129,7 @@ export function PreguntasLlegada({ inicial = null, alListo, alVolver }) {
   const lista = r.objetivos || [];
   return (
     <form class="pila lle-preguntas" onSubmit={siguiente} noValidate data-paso={clave}>
-      <BarraPasos pasos={ETIQUETAS_PASOS} hechos={i} />
+      <Pasos pasos={ETIQUETAS_PASOS} hechos={i} />
       {ilu && hayImagen(ilu) && <span class="lle-franja"><Imagen id={ilu} clase="lle-franja-img" tamanos="(min-width: 700px) 480px, 92vw" inmediata /></span>}
       <div class="pila-s">
         <h1 tabIndex={-1} ref={cima}>{titulo}</h1>
@@ -131,7 +142,7 @@ export function PreguntasLlegada({ inicial = null, alListo, alVolver }) {
               const k = lista.indexOf(v);
               return (
                 <button type="button" key={v} aria-pressed={k >= 0 ? 'true' : 'false'} onClick={() => set('objetivos')(k >= 0 ? lista.filter((x) => x !== v) : [...lista, v])}>
-                  {hayImagen(imagenObjetivo(v)) && <Imagen id={imagenObjetivo(v)} clase="objetivo-img" tamanos="40px" />}{t}{k === 0 && lista.length > 1 && <span class="chip morado mini objetivo-principal">Principal</span>}
+                  {hayImagen(imagenObjetivo(v)) && <Imagen id={imagenObjetivo(v)} clase="objetivo-img" tamanos="40px" />}{t}{k === 0 && lista.length > 1 && <span class="chip morado mini lle-obj-principal">Principal</span>}
                 </button>
               );
             })}
@@ -145,7 +156,7 @@ export function PreguntasLlegada({ inicial = null, alListo, alVolver }) {
           <div class="campo"><span class="etq">¿Cuántos días a la semana puedes entrenar?</span>
             <Segmentos etiqueta="Días a la semana" opciones={[1, 2, 3, 4, 5, 6, 7].map((n) => [n, String(n)])} valor={r.dias_semana ?? null} alCambiar={set('dias_semana')} />
             {r.experiencia === 'ninguna' && r.dias_semana > 2 && (
-              <span class="nota alta-dos-dias" role="note">Empiezas con dos días, como en la guía: es lo que mejor funciona el primer mes. Desde la semana 5 puedes pasar a tres desde Hoy.</span>
+              <span class="nota lle-nota-dias" role="note">Empiezas con dos días, como en la guía: es lo que mejor funciona el primer mes. Desde la semana 5 puedes pasar a tres desde Hoy.</span>
             )}</div>
           <div class="campo"><span class="etq">¿Cuántos minutos por sesión?</span>
             <Segmentos etiqueta="Minutos por sesión" opciones={MINUTOS.map((n) => [n, String(n), `${n} minutos`])} valor={r.minutos_sesion ?? null} alCambiar={set('minutos_sesion')} />
@@ -159,7 +170,7 @@ export function PreguntasLlegada({ inicial = null, alListo, alVolver }) {
           <div class="campo"><span class="etq" id="lle-mat">¿Qué material tienes a mano?</span>
             <div class="zonas elegir" role="group" aria-labelledby="lle-mat">
               {MATERIAL.map(([v, t]) => (
-                <button type="button" key={v} class="alta-mat-b" aria-pressed={r.material?.includes(v) ? 'true' : 'false'}
+                <button type="button" key={v} class="lle-mat-b" aria-pressed={r.material?.includes(v) ? 'true' : 'false'}
                   onClick={() => set('material')(r.material?.includes(v) ? r.material.filter((x) => x !== v) : [...(r.material || []), v])}><DibujoMaterial v={v} />{t}</button>
               ))}
             </div>
@@ -167,8 +178,8 @@ export function PreguntasLlegada({ inicial = null, alListo, alVolver }) {
         </>
       )}
       {clave === 'gustos' && preguntasDeGustos(r).map((q) => (
-        <fieldset class="rut-pregunta" key={q.id}>
-          <legend class="rut-leyenda">{q.titulo}</legend>
+        <fieldset class="lle-pregunta" key={q.id}>
+          <legend class="lle-leyenda">{q.titulo}</legend>
           <div class="opciones" role="group" aria-label={q.titulo}>
             {q.opciones.map(([v, t]) => <button type="button" key={v} aria-pressed={r.gustos?.[q.id] === v ? 'true' : 'false'} onClick={() => set('gustos')({ ...(r.gustos || {}), [q.id]: v })}>{t}</button>)}
           </div>
@@ -212,17 +223,16 @@ export function PlanListo({ respuestas, alCuenta, alCambiar }) {
   const [a, b] = r ? (() => { const k = r.titulo.indexOf(' · '); return k < 0 ? [r.titulo, null] : [r.titulo.slice(0, k), r.titulo.slice(k + 3)]; })() : ['Primeras 4 semanas', null];
   return (
     <section class="pila lle-plan" aria-labelledby="lle-plan-t">
-      {hayImagen('llegada-plan-listo') && <span class="lle-franja"><Imagen id="llegada-plan-listo" clase="lle-franja-img" tamanos="(min-width: 700px) 480px, 92vw" prioridad /></span>}
       <div class="pila-s">
         <span class="lle-sello">{ico('hecho', 14)} Tu plan está listo</span>
         <h1 id="lle-plan-t">Esta es tu rutina</h1>
       </div>
       <article class="lle-rutina" aria-label={r ? r.titulo : 'Primeras 4 semanas'}>
-        {id ? <span class="lle-rutina-img"><Imagen id={id} clase="rut-img" tamanos="(min-width: 700px) 440px, 86vw" inmediata /></span>
+        {id ? <span class="lle-rutina-img"><Imagen id={id} clase="lle-rut-img" tamanos="(min-width: 700px) 440px, 86vw" inmediata /></span>
           : <span class="lle-rutina-img lle-rutina-sin" aria-hidden="true"><b class="num">{r ? r.dias : 2}</b> días</span>}
         <div class="lle-rutina-cuerpo pila-s">
           <h2 class="lle-rutina-t">{a}{b && <span class="lle-rutina-op">{b}</span>}</h2>
-          <span class="rut-etiquetas">
+          <span class="lle-etiquetas">
             <span class="chip num">{ico('calendario', 14)}{r ? r.dias : 2} días</span>
             {r && <span class="chip">{ico('ubicacion', 14)}{textoMaterial(r)}</span>}
             {inicio && <span class="chip">{ico('bandera', 14)}Empiezas el {fechaLarga(inicio)}</span>}
@@ -233,21 +243,21 @@ export function PlanListo({ respuestas, alCuenta, alCambiar }) {
               <p class="peq secundario">Al llegar a la semana 4 eliges con qué rutina sigues: la app te recomendará dos o tres.</p>
             </>
           )}
-          {r && plan.porque.length > 0 && <ul class="rut-porque">{plan.porque.map((x) => <li class="rut-porque-l" key={x}><span class="rut-i rut-i-ok">{ico('hecho')}</span>{x}</li>)}</ul>}
-          {r && plan.nota && <p class="peq rut-nota"><span class="rut-i rut-i-av">{ico('calendario')}</span>{plan.nota}</p>}
+          {r && plan.porque.length > 0 && <ul class="lle-porque">{plan.porque.map((x) => <li class="lle-porque-l" key={x}><span class="lle-i lle-i-ok">{ico('hecho')}</span>{x}</li>)}</ul>}
+          {r && plan.nota && <p class="peq lle-nota"><span class="lle-i lle-i-av">{ico('calendario')}</span>{plan.nota}</p>}
         </div>
       </article>
       <section class="lle-semana" aria-labelledby="lle-semana-t">
         <h2 id="lle-semana-t" class="lle-semana-t">Lo que hará la app cada semana</h2>
         <div class="lle-semana-c">
-          <figure class="esc-captura lle-semana-f">
+          <figure class="lle-semana-f">
             <img src="instalar/esencial-sesion.webp" alt="Una sesión en la app (ejemplo)" width="780" height="1688" decoding="async" />
             <figcaption class="mini terciario">Una sesión (ejemplo)</figcaption>
           </figure>
           <ol class="lle-semana-l">{CADA_SEMANA.map(([n, t]) => <li key={n}><span class="lle-semana-i">{ico(n, 18)}</span><span>{t}</span></li>)}</ol>
         </div>
       </section>
-      <p class="peq secundario lle-salud"><Icono n="escudo" width="16" height="16" /> Las preguntas de salud van después, con tu permiso. Si con ellas cambia algo, la app te lo dice.</p>
+      <p class="peq secundario lle-salud"><span class="lle-tu-plan-i"><Icono n="escudo" width="16" height="16" /></span> Las preguntas de salud van después, con tu permiso. Si con ellas cambia algo, la app te lo dice.</p>
       <button type="button" class="btn btn-primario btn-grande" onClick={() => { vibrar('toque'); alCuenta(); }}>Crear mi cuenta y guardar mi plan</button>
       <button type="button" class="btn-texto" onClick={alCambiar}><Icono n="atras" /> Cambiar mis respuestas</button>
     </section>

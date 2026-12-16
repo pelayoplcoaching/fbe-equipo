@@ -114,6 +114,8 @@ export async function probarEsencialSuscripcion({ navegador, check, base = 'http
       await irAAjustes(p);
       const g = p.locator('#grupo-suscripcion').locator('xpath=..');
       await g.locator('.susc-estado').waitFor({ timeout: 10000 });
+      // (lo que ahorra sale cuando llegan los precios de Apple: se espera a ellos, como mucho 8 s)
+      await g.getByText(/Ahorras \d/).first().waitFor({ timeout: 8000 }).catch(() => {});
       const txt = (await g.textContent()).replace(/\s+/g, ' ');
       check(/FBE Esencial · Entrenamiento/.test(txt) && /Mensual\. Se renueva el \d{1,2} de [a-z]+/.test(txt), `«Tu suscripción»: su plan y cuándo se renueva (${txt.slice(0, 120)}…)`);
       check(/Añade la nutrición/.test(txt) && /Pásate al anual/.test(txt) && /Ahorras 39,89 € al año\. El cambio se hace en tu próxima renovación\./.test(txt) && /Gestionar la suscripción/.test(txt) && /Restaurar compras/.test(txt),

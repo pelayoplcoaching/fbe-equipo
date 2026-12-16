@@ -24,14 +24,14 @@ import { perezoso } from '../perezoso.jsx';
 import { DirectoHoy } from '../Videos.jsx';
 import { leerLlegada, resumenPlan, VIDEO_BIENVENIDA } from '../../logica/esencial-llegada.js';
 import { lanzarConfeti } from '../confeti.js';
+// (La llegada a FBE Esencial, 16/12/2026) el vídeo de bienvenida de Pelayo, si lo hay (el reproductor ya está al abrir la app)
+import { VideoYoutube } from '../YouTube.jsx';
 
 const FichaEjercicio = perezoso(() => import('../FichaEjercicio.jsx'), 'FichaEjercicio', { mientras: null });
 // (099) «Tu rutina» (elegirla, sus recomendadas, el catálogo): en su trozo, con el catálogo entero
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
 const TuRutina = perezoso(() => import('./EsencialRutinas.jsx'), 'TuRutina', { mientras: null });
 // (v0.245) cada tarjeta, con su «¿Dudas?», y en Perfil, todas las respuestas (en el trozo de la ayuda)
-// (La llegada a FBE Esencial, 16/12/2026) el vídeo de bienvenida de Pelayo, si lo hay (solo entonces se descarga)
-const VideoYoutube = perezoso(() => import('../YouTube.jsx'), 'VideoYoutube', { mientras: null });
 const Dudas = perezoso(() => import('./EsencialAyuda.jsx'), 'Dudas', { mientras: null });
 const TodasLasRespuestas = perezoso(() => import('./EsencialAyuda.jsx'), 'TodasLasRespuestas', { mientras: null });
 // (v0.248, tanda 7) la espera: la cuenta atrás con lo que le falta y lo de cada día; y, ya empezado, su porqué de vuelta

@@ -103,7 +103,8 @@ console.log('Ajustes, Hoy y la base');
   check(/function prepararImagenes\(ids\)/.test(r) && /paso === 'gustos' \? \['rutinas-recomendadas', \.\.\.recomendadas\.slice\(0, 4\)/.test(r) && /im\.decode\?\.\(\)/.test(r),
     'las ilustraciones de las rutinas, preparadas mientras contesta sus gustos');
   const css = leer('web/src/alta.css');
-  const nuevo = css.slice(css.indexOf('.esc-capturas:not(#n)'));
+  // (hasta los de la llegada a FBE Esencial, 16/12/2026, que van detrás con su prueba)
+  const nuevo = css.slice(css.indexOf('.esc-capturas:not(#n)'), css.indexOf('/* (La llegada a FBE Esencial') > 0 ? css.indexOf('/* (La llegada a FBE Esencial') : undefined);
   check(/^[\x00-\x7F]*$/.test(nuevo) && !/@keyframes|animation:/.test(nuevo) && /\.esc-capturas:not\(#n\) \{[^}]*scroll-snap-type: x mandatory/.test(nuevo), 'sus estilos: ASCII, sin animaciones y con el dedo');
 }
 

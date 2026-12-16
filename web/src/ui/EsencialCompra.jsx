@@ -93,7 +93,7 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
       <div class="pila-s">
         <h1 id="esc-tit">{vuelta ? 'Tu suscripción ha terminado' : 'FBE Esencial'}</h1>
         <p class="lema">{actual ? `Ahora tienes ${nombrePlan(actual)}.` : vuelta ? 'Vuelve cuando quieras: tu historial te espera.' : 'Entrena por tu cuenta, con mis reglas de progresión.'}</p>
-        {tuPlan && <p class="lle-tu-plan esc-tu-plan"><Icono n="estrella" width="16" height="16" /> <span><span class="peq secundario">Tu plan</span> <strong>{resumenPlan(tuPlan)}</strong>{inicio && <span class="peq secundario"> · empiezas el {fechaLarga(inicio)}</span>}</span></p>}
+        {tuPlan && <p class="lle-tu-plan esc-tu-plan"><span class="lle-tu-plan-i"><Icono n="estrella" width="16" height="16" /></span> <span><span class="peq secundario">Tu plan</span> <strong>{resumenPlan(tuPlan)}</strong>{inicio && <span class="peq secundario"> · empiezas el {fechaLarga(inicio)}</span>}</span></p>}
       </div>
       {!cambio && (
         <div class="esc-capturas" role="group" aria-label="La app por dentro">
@@ -160,8 +160,13 @@ export function PlanesEsencial({ cuentaId, vuelta = false, consentir = false, al
             <section class="esc-pasos" aria-labelledby="esc-pasos-t">
               <h2 id="esc-pasos-t" class="esc-pasos-t">Qué pasa al suscribirte</h2>
               <ol class="esc-pasos-l">
-                <li><strong>Tu cuestionario.</strong> Unos minutos: tu experiencia, tus días, dónde entrenas y unas preguntas de salud.</li>
-                <li><strong>Tu plan.</strong> Con tus respuestas, la app te lo prepara.</li>
+                {tuPlan ? <>
+                  <li><strong>Tus preguntas de salud.</strong> Un minuto: lo demás ya lo has contestado.</li>
+                  <li><strong>Tu rutina.</strong> La de tu plan sale la primera.</li>
+                </> : <>
+                  <li><strong>Tu cuestionario.</strong> Unos minutos: tu experiencia, tus días, dónde entrenas y unas preguntas de salud.</li>
+                  <li><strong>Tu plan.</strong> Con tus respuestas, la app te lo prepara.</li>
+                </>}
                 <li><strong>Empiezas el {fechaLarga(inicio)}.</strong> Cada semana, la app te prepara la siguiente con lo que apuntas.</li>
               </ol>
             </section>

@@ -7757,6 +7757,17 @@ if (parte('FBE Esencial: la suscripción de Apple en la app')) try {
   console.log('  ✗ la suscripción de Apple en la app:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (16/12/2026, la llegada a FBE Esencial) sin cuenta, en la app de iPhone simulada: la portada, las cuatro preguntas, «Tu plan
+// está listo», la cuenta para guardarlo (con el código del correo o con Apple), los planes con su plan y, tras pagar, «Ya eres
+// de FBE Esencial» y su cuestionario medio hecho
+if (parte('FBE Esencial: la llegada en la app')) try {
+  const { probarEsencialLlegada } = await import('./e2e-esencial-llegada.mjs');
+  await probarEsencialLlegada({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ la llegada a FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();
