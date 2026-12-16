@@ -21,7 +21,7 @@ import { LOBO } from '../marca-lobo.js';
 import * as datos from '../../datos/api-esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
-import { Arte } from './EsencialArte.jsx';
+import { Arte, hayArte } from './EsencialArte.jsx';
 // (v0.250, 117) «Tu trimestre», con la comida: el ritmo real del peso frente al previsto (quien lleva nutrición)
 import { ritmoDelTrimestre } from '../../logica/esencial-comida.js';
 import { planVigente } from '../../logica/nutricion.js';
@@ -206,7 +206,7 @@ function ComoVamos({ momento, n, alEnviar }) {
 }
 
 // ---------- (29) «Tu trimestre» ----------
-function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trimestre' }) {
+function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trimestre', arte = 'esencial-trimestre' }) {
   const { api, backend, atleta } = useApp();
   const d = useCarga(() => datos.trimestre(api, backend, atleta.id), [atleta.id]);
   const [rutinas, setRutinas] = useState(false);
@@ -220,7 +220,8 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trime
   return (
     <Hoja titulo={titulo} alCerrar={alCerrar}>
       <div class="pila cer-trimestre" aria-busy={d.cargando ? 'true' : 'false'}>
-        <Arte id="esencial-trimestre" />
+        {/* (1.0.5, punto 10) «Tu primer mes» y «Tu año» llevan la suya; sin ella, la del trimestre */}
+        <Arte id={hayArte(arte) ? arte : 'esencial-trimestre'} />
         {d.cargando && !t && <p class="peq secundario" role="status">Sumando tus semanas…</p>}
         {!d.cargando && !t && <p class="peq secundario">Aún no hay bastante que comparar: vuelve cuando lleves un par de semanas con tu rutina.</p>}
         {t && (
@@ -377,7 +378,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
       {toca && <ComoVamos momento={toca} n={n} alEnviar={() => notas.recargar(true)} />}
       <TarjetaPruebas p={p} n={n} />
       {antes && <AntesDePagar que={antes} r={susc.datos || null} alCerrar={cerrarAntes}
-        alVer={() => { setTituloHoja(TITULO_ANTES[antes.tipo]); setHoja('trimestre'); cerrarAntes(); }} />}
+        alVer={() => { setTituloHoja({ titulo: TITULO_ANTES[antes.tipo], arte: antes.tipo === 'anio' ? 'esencial-anio' : 'esencial-primer-mes' }); setHoja('trimestre'); cerrarAntes(); }} />}
       {trimestre && (
         <section class="nota-coach cer-tri" aria-label="Tu trimestre" data-aviso="info">
           <Icono n="progreso" />
@@ -393,7 +394,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
         {!trimestre && n >= 3 && <button type="button" class="btn-texto mini" onClick={() => setHoja('trimestre')}><Icono n="progreso" /> Lo que llevas</button>}
         {n >= 6 && <button type="button" class="btn-texto mini" onClick={() => setHoja('marcas')}><Icono n="trofeo" /> Tus marcas, antes y ahora</button>}
       </div>
-      {hoja === 'trimestre' && <HojaTrimestre p={p} cuestionario={cuestionario} recargar={recargar} titulo={tituloHoja || undefined} alCerrar={() => { setHoja(null); setTituloHoja(null); }} />}
+      {hoja === 'trimestre' && <HojaTrimestre p={p} cuestionario={cuestionario} recargar={recargar} titulo={tituloHoja?.titulo} arte={tituloHoja?.arte} alCerrar={() => { setHoja(null); setTituloHoja(null); }} />}
       {hoja === 'diario' && <HojaDiario p={p} alCerrar={() => setHoja(null)} />}
       {hoja === 'viaje' && <AbrirViaje alCerrar={() => setHoja(null)} alGuardar={() => { guardar(kVa, '1'); setVaFuera(true); }} />}
       {hoja === 'marcas' && <HojaMarcasAhora alCerrar={() => setHoja(null)} />}

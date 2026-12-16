@@ -93,7 +93,7 @@ console.log('\n(1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año»
   check(precioRenovacion(lista, mes)?.importe === 9.99 && precioRenovacion(lista, mes, '2027-02-04') === null && precioRenovacion(lista, mes, '2026-12-01')?.importe === 9.99 && precioRenovacion([], mes) === null && CLAVE_CAMBIO('a') === 'fbe-suscripcion-cambio-a',
     'el precio, el de su plan en su tienda; si cambió de duración para esa renovación, sin precio');
   const cerca = lee('web/src/ui/atleta/EsencialCerca.jsx');
-  check(/<AntesDePagar que=\{antes\}/.test(cerca) && /titulo=\{tituloHoja \|\| undefined\}/.test(cerca) && /apuntar\(\); alCerrar\(\)/.test(lee('web/src/ui/EsencialSuscripcion.jsx')),
+  check(/<AntesDePagar que=\{antes\}/.test(cerca) && /titulo=\{tituloHoja\?\.titulo\} arte=\{tituloHoja\?\.arte\}/.test(cerca) && /'esencial-anio' : 'esencial-primer-mes'/.test(cerca) && /apuntar\(\); alCerrar\(\)/.test(lee('web/src/ui/EsencialSuscripcion.jsx')),
     'en Hoy, abajo, con «Ver lo que llevas» (la hoja de siempre con su título); y el cambio de plan lo apunta');
 }
 
