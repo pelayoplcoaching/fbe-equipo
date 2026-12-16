@@ -24,3 +24,5 @@ test/e2e-fallo-068.png
 
 # (13/12/2026) lo que deja Python al ejecutar scripts
 __pycache__/
+# Registros de pruebas sueltos (subidos por error el 4/12/2026)
+c9.*.log
