@@ -439,7 +439,8 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
                 {actual.tipo === 'novedad' && historiaDeNovedad(actual).length > 2 && <button type="button" class="btn-texto" onClick={() => setHistoria({ diapositivas: historiaDeNovedad(actual), tono: arteDe(actual.tipo).tono })}><Icono n="play" />Verla como historia</button>}
                 {video && <button type="button" class="btn-texto" onClick={() => abrirMini({ url: video.url, titulo: video.titulo })}><Icono n="video" />Ver el vídeo</button>}
                 {actual.tipo === 'clave' && modo === 'descanso' && !acabado && <button type="button" class="btn-texto" onClick={alaSerie}><Icono n="diana" />Lo pruebo en la siguiente serie</button>}
-                {modo === 'descanso' && ejercicio?.id && ['clave', 'clip'].includes(actual.tipo) && <button type="button" class="btn-texto" onClick={() => setComparar(true)}><Icono n="camara" />Grábate y compáralo</button>}
+                {/* (1.0.5, punto 7) en FBE Esencial, con cualquier apunte: es su manera de revisarse la técnica */}
+                {modo === 'descanso' && ejercicio?.id && (['clave', 'clip'].includes(actual.tipo) || esPorSuCuenta(atleta)) && <button type="button" class="btn-texto" onClick={() => setComparar(true)}><Icono n="camara" />Grábate y compáralo</button>}
                 {!propio && api.enviarMensaje && !esPorSuCuenta(atleta) && <button type="button" class="btn-texto" onClick={noEntiendo}><Icono n="pregunta" />No lo entiendo</button>}
               </div>
             )}
@@ -482,7 +483,7 @@ function ApuntesDentro({ atletaId, ejercicio = null, fin = null, pausa = null, m
       )}
       {guiaAbierta && <HojaGuia guia={guiaAbierta} alCerrar={() => setGuiaAbierta(null)} />}
       {historia && <Historia diapositivas={historia.diapositivas} tono={historia.tono} alCerrar={() => setHistoria(null)} alAcabar={() => { const fin = historia.alAcabar; setHistoria(null); fin?.(); }} />}
-      {comparar && <GrabarYComparar video={videoTecnica} nombre={ejercicio?.nombre || ''} clave={actual?.tipo === 'clave' ? actual.texto : ''} alCerrar={() => setComparar(false)} />}
+      {comparar && <GrabarYComparar video={videoTecnica} nombre={ejercicio?.nombre || ''} clave={actual?.tipo === 'clave' ? actual.texto : ''} ejercicioId={ejercicio?.id || null} ficha={ficha.datos || null} alCerrar={() => setComparar(false)} />}
     </div>
   );
 }
