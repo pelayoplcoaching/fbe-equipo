@@ -194,7 +194,10 @@ const PRESUPUESTO = {
   // de Ajustes se llega a todo lo que alcanza la pantalla de los planes, el reparto de estilos deja en el común, para no
   // cambiar empates de la cascada, unas reglas que antes iban con ese trozo (perfiles de sonido, comunidad, cocina).
   // Medido: 996230 y 176127 bytes
-  css: { crudo: 973, gz: 172 },
+  // (v0.331.2, 16/12/2026, el reloj desde «Empezar» y con el RPE: +1 KB sin comprimir, sin CSS nuevo) al cambiar el trozo de
+  // la sesión, el reparto copia al común cinco reglas más para no cambiar empates (el «antes» del reloj de la sesión y de
+  // «La última vez», el tempo y la respuesta de Pelayo). Medido: 997669 y 176337 bytes
+  css: { crudo: 974, gz: 172 },
 };
 
 let ok = 0, fallos = 0;

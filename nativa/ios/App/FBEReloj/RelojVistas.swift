@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 /// (Apple Watch) Las pantallas del reloj, con el aire de los widgets: noche de fondo con la luz lila arriba, oro para lo de
 /// hoy, verde para lo hecho, lavanda para lo programado y cifras estrechas. (Belleza 1-40, 12/12/2026: solo diseño, sin
@@ -698,6 +699,8 @@ struct BotonTempo: View {
 /// (tanda de diciembre) La serie, apuntada desde el reloj: sus kilos y repeticiones (los que propone la sesión del iPhone),
 /// que se cambian con la corona (se toca el que se quiere cambiar), y «Hecha». El iPhone la apunta en la sesión y empieza
 /// el descanso.
+/// (16/12/2026) Si la serie pide RPE (como en el móvil), tras «Hecha» se pregunta en el mismo sitio: «¿Qué RPE?», con la
+/// corona de 6 a 10 de medio en medio (empieza en el de la pauta), el check para apuntarla con él y «Saltar» para sin él.
 struct SerieHechaReloj: View {
     let vivo: SesionVivaReloj
     @EnvironmentObject var conexion: ConexionReloj
@@ -705,12 +708,31 @@ struct SerieHechaReloj: View {
     @State private var reps: Double = 0
     @State private var cambiaKg = false
     @State private var enviada: String?
+    @State private var pideRpe = false
+    @State private var rpe: Double = 8
+    @FocusState private var focoRpe: Bool
     @Environment(\.isLuminanceReduced) private var tenue
+    @Environment(\.accessibilityReduceMotion) private var quieto
 
     private var conKg: Bool { vivo.kg != nil }
     private var paso: Double { min(max(vivo.paso ?? (vivo.unidad == "lb" ? 5 : 2.5), 0.25), 20) }
 
     var body: some View {
+        Group {
+            if pideRpe, let m = vivo.marca { preguntaRpe(m) } else { apuntar }
+        }
+        .onAppear {
+            leer()
+            #if DEBUG
+            // (capturas de repaso: -capturas rpe) con la pregunta ya abierta
+            if ConexionReloj.abrirRpe, let r = vivo.rpe { rpe = r; pideRpe = true }
+            #endif
+        }
+        .onChange(of: vivo.marca) { _, _ in leer() }
+    }
+
+    /// Los kilos, las repeticiones y «Hecha»
+    private var apuntar: some View {
         VStack(spacing: 6) {
             HStack(spacing: 6) {
                 if conKg { cifra(numero(kg), ud: vivo.unidad == "lb" ? "lb" : "kg", activa: cambiaKg) { cambiaKg = true } }
@@ -721,8 +743,14 @@ struct SerieHechaReloj: View {
                                   by: cambiaKg && conKg ? paso : 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
             Button {
                 guard let m = vivo.marca else { return }
-                enviada = m
-                conexion.mandarHecha(marca: m, kg: conKg ? kg : nil, reps: Int(reps))
+                // (16/12/2026) con RPE en la pauta, antes de mandarla se pregunta (empieza en el de la pauta)
+                if let r = vivo.rpe {
+                    rpe = r
+                    WKInterfaceDevice.current().play(.click)
+                    withAnimation(quieto ? nil : .smooth(duration: 0.25)) { pideRpe = true }
+                    return
+                }
+                mandar(m, rpe: nil)
             } label: {
                 Label("Hecha", systemImage: "checkmark").font(.system(size: 16, weight: .bold))
                     .frame(maxWidth: .infinity, minHeight: 40)
@@ -733,14 +761,65 @@ struct SerieHechaReloj: View {
             .disabled(enviada != nil && enviada == vivo.marca)
             .opacity(tenue ? 0.4 : 1)
         }
-        .onAppear { leer() }
-        .onChange(of: vivo.marca) { _, _ in leer() }
+    }
+
+    /// (16/12/2026) «¿Qué RPE?»: el número grande con la corona; el check la apunta con él y «Saltar», sin él
+    private func preguntaRpe(_ m: String) -> some View {
+        VStack(spacing: 6) {
+            Text("¿Qué RPE?").font(.system(size: 13, weight: .semibold)).foregroundStyle(ColorReloj.lavanda)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(numero(rpe)).font(.cifraReloj(30)).foregroundStyle(.white)
+                .contentTransition(.numericText(value: rpe))
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ColorReloj.tarjeta.opacity(0.9)))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(ColorReloj.oro, lineWidth: 1.5))
+                .focusable()
+                .focused($focoRpe)
+                .digitalCrownRotation($rpe, from: 6, through: 10, by: 0.5, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("RPE \(numero(rpe))")
+                .accessibilityHint("Gira la corona para cambiarlo")
+                .accessibilityAdjustableAction { d in
+                    switch d {
+                    case .increment: rpe = min(10, rpe + 0.5)
+                    case .decrement: rpe = max(6, rpe - 0.5)
+                    default: break
+                    }
+                }
+            HStack(spacing: 6) {
+                Button { mandar(m, rpe: rpe) } label: {
+                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(ColorReloj.noche)
+                        .background(Capsule().fill(LinearGradient(colors: [ColorReloj.oro, ColorReloj.oroHondo], startPoint: .top, endPoint: .bottom)))
+                }
+                .buttonStyle(PulsarReloj())
+                .accessibilityLabel("Hecha")
+                Button { mandar(m, rpe: nil) } label: {
+                    Text("Saltar").font(.system(size: 15, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(.white)
+                        .background(Capsule().fill(ColorReloj.tarjeta.opacity(0.9)))
+                }
+                .buttonStyle(PulsarReloj())
+            }
+            .opacity(tenue ? 0.4 : 1)
+        }
+        .onAppear { focoRpe = true }
+    }
+
+    private func mandar(_ m: String, rpe: Double?) {
+        enviada = m
+        withAnimation(quieto ? nil : .smooth(duration: 0.25)) { pideRpe = false }
+        conexion.mandarHecha(marca: m, kg: conKg ? kg : nil, reps: Int(reps), rpe: rpe)
     }
 
     private func leer() {
         kg = vivo.kg ?? 0
         reps = Double(vivo.reps ?? 0)
         cambiaKg = false
+        pideRpe = false
+        rpe = vivo.rpe ?? 8
     }
     private func numero(_ v: Double) -> String {
         v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")

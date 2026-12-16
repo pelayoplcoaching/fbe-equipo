@@ -145,6 +145,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         if let p = call.getDouble("paso"), p > 0 { v["paso"] = p }
         // (nativas 4 y 5) el tempo y las series que vienen, solo para el reloj
         if let t = call.getString("tempo"), !t.isEmpty { v["tempo"] = String(t.prefix(12)) }
+        // (16/12/2026) si la serie pide RPE, el número con el que empieza la corona en el reloj (lo pregunta tras «Hecha»)
+        if let r = call.getDouble("rpe"), r >= 6, r <= 10 { v["rpe"] = r }
         if let plan = call.getArray("plan") as? [[String: Any]] { v["plan"] = Array(plan.prefix(30)).map(RelojPuente.limpiarPaso) }
         RelojPuente.shared.mandarVivo(v)
         #if canImport(ActivityKit)

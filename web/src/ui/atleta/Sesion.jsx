@@ -34,7 +34,7 @@ import { encendido } from '../../logica/esencial-respuestas.js';
 import { FilaSerie } from './FilaSerie.jsx';
 import { TarjetaCardio } from './TarjetaCardio.jsx';
 import { useTecladoApp } from './Teclado.jsx';
-import { pasoPeso, tipoCarga, pideRpe, discoMinimoValido, DISCO_MINIMO_DEFECTO, discosCon } from '../../logica/teclado.js';
+import { pasoPeso, tipoCarga, pideRpe, rpeReloj, rpeDeFuera, discoMinimoValido, DISCO_MINIMO_DEFECTO, discosCon } from '../../logica/teclado.js';
 import { zonaReps } from '../../logica/regla.js';
 import { escalaArrastrable } from '../arrastrar-escala.js';
 import { fotoTarjetas, viajarTarjetas, girarTarjeta } from './viaje-tarjetas.js';
@@ -231,11 +231,16 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   // v0.52: lo que dice la píldora (se calcula al pintar, más abajo) y se guarda en el móvil tras cada pintado
   const enCurso = useRef(null);
   enCurso.current = null;
+  // (16/12/2026) empezada con «Empezar» y aún sin series: solo para el Apple Watch y la pantalla bloqueada (ui/widgets-app.js)
+  const empezadaReloj = useRef(null);
+  empezadaReloj.current = null;
   // (hasta que las series de la sesión están en su sitio no se sabe si está a medias: no se borra nada antes)
   const seriesListas = useRef(false);
   useEffect(() => {
     if (!det.datos || !seriesListas.current) return;
     const x = enCurso.current;
+    const r = empezadaReloj.current;
+    if (esApp() && (r || det.datos.sesion?.completada)) import('../widgets-app.js').then((m) => m.sesionEmpezada(atleta.id, r, id)).catch(() => {});
     if (!x) { borrarEnCurso(atleta.id, id); return; }
     guardarEnCurso(atleta.id, { ...x, descanso: descansoGuardable(descanso) });
   });
@@ -370,7 +375,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
       const reps = Number.isFinite(h.reps) ? h.reps : pr?.reps;
       if (!x || reps == null || reps === '') return;
       const kg = Number.isFinite(h.kg) ? h.kg : (pr?.kg == null ? '' : (enLibras() ? vista(pr.kg) : pr.kg));
-      guardar(x, numero, { kg, reps, rpe: '' }, { desde: Number(h.t) });
+      // (16/12/2026) con el RPE que se eligió en el reloj, si lo trae (y es de la escala)
+      guardar(x, numero, { kg, reps, rpe: rpeDeFuera(h.rpe) }, { desde: Number(h.t) });
     } catch { /* (si no se sabe qué serie toca, se queda sin apuntar: la marca la ve en la sesión) */ }
   };
   useEffect(() => { if (colaFuera.current.length) aplicarFuera.current?.(); }, [hechas]);
@@ -736,7 +742,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     return prepararEjercicio(pe, cambiado ? a : null, ultimasDe(pe), semana?.foco, progresionAuto && !cambiado && !frenar).propuesta(numero, h);
   };
   // v0.52: lo que dirá la píldora «Sesión en curso» si sale de la sesión: el ejercicio y la serie que tocan
-  if (!sesion.completada && todas.length > 0 && atleta.estado !== 'baja') {
+  // (16/12/2026) y, en la app, desde «Empezar» aunque no haya series: lo mismo va al reloj y a la pantalla bloqueada
+  // (empezadaReloj); la píldora sigue saliendo desde la primera serie
+  if (!sesion.completada && (todas.length > 0 || (empezada && esApp())) && atleta.estado !== 'baja') {
     const pe = prox && pautaDe[prox.id];
     let siguienteTxt = null;
     if (pe) {
@@ -763,14 +771,18 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           // (nativas 4 y 5) el tempo (el reloj lo marca en la muñeca) y las series que vienen (para seguir sin el iPhone)
           const tp = tempoDe(pe);
           if (tp) paraHecha.tempo = tp.texto;
+          // (16/12/2026) si la serie pide RPE, el reloj lo pregunta tras «Hecha» (empieza en este)
+          const rr = rpeReloj(pe, prop);
+          if (rr != null) paraHecha.rpe = rr;
           if (planRelojM) paraHecha.plan = planRelojM.planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
-            tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k) });
+            tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k), rpeDe: (x, k, pr) => rpeReloj(x, pr) });
         }
       } catch { /* sin propuesta: sin «Hecha» fuera de la app */ }
     }
     // (nativas) y, para la cámara de la pantalla bloqueada, el ejercicio (el que hace de verdad), el de la sesión y la serie
     const paraCamara = pe && esApp() ? { ejId: actualDe(pe).id || null, seId: pe.id || null, serieTxt: `Serie ${prox.numero} de ${pe.series}` } : null;
-    enCurso.current = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null, ...(paraHecha || {}), ...(paraCamara || {}) };
+    const x = { id, nombre: sesion.nombre, ejercicio: pe ? actualDe(pe).nombre : null, siguiente: siguienteTxt, hechas: todas.length, total: totalPautadas, desde: Number.isFinite(inicio) ? inicio : null, ...(paraHecha || {}), ...(paraCamara || {}) };
+    if (todas.length > 0) enCurso.current = x; else empezadaReloj.current = x;
   }
   // v0.63 (8): «Ahora toca» en el descanso: la serie que toca (la de la píldora), con su propuesta, la última vez, el
   // recordatorio o la nota de tu coach y los discos por lado

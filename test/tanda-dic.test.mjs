@@ -57,9 +57,9 @@ console.log('\n1 y 2 · «Hecha» desde la pantalla bloqueada, la isla y el Appl
     'al marcarla, el descanso empieza solo (con su aviso al acabar); sin descanso detrás, la serie sale de la pantalla');
   check(/enum SeriesHechas/.test(desc) && /addingTimeInterval\(-6 \* 3600\)/.test(desc) && /CAPPluginMethod\(name: "seriesHechas"/.test(wp) && /SeriesHechas\.tomar\(\)/.test(wp), 'se guarda en el iPhone hasta que la sesión la recoge (las de más de seis horas se tiran)');
   check(/estado\.marca = marca/.test(wp) && /min\(max\(0, \$0\), 900\)/.test(wp) && /v\["kg"\] = kg/.test(wp), 'la web le pasa la marca, lo propuesto y el descanso (como mucho 15 minutos)');
-  check(/private func hecha\(_ m: \[String: Any\]\)/.test(puente) && /\(vivo\?\["marca"\] as\? String\) == marca/.test(puente) && /SeriesHechas\.anadir\(marca: marca, kg: m\["kg"\] as\? Double, reps: m\["reps"\] as\? Int\)/.test(puente),
+  check(/private func hecha\(_ m: \[String: Any\]\)/.test(puente) && /\(vivo\?\["marca"\] as\? String\) == marca/.test(puente) && /SeriesHechas\.anadir\(marca: marca, kg: m\["kg"\] as\? Double, reps: m\["reps"\] as\? Int(, rpe: m\["rpe"\] as\? Double)?\)/.test(puente),
     'desde el reloj: solo la serie que sigue tocando, con los kilos y las repeticiones que se dejaron');
-  check(/func mandarHecha\(marca: String, kg: Double\?, reps: Int\)/.test(rcon) && /struct SerieHechaReloj: View/.test(rvis) && /\.digitalCrownRotation\(/.test(rvis) && /if !enDescanso, vivo\.marca != nil, conexion\.alcanzable/.test(rvis),
+  check(/func mandarHecha\(marca: String, kg: Double\?, reps: Int(, rpe: Double\? = nil)?\)/.test(rcon) && /struct SerieHechaReloj: View/.test(rvis) && /\.digitalCrownRotation\(/.test(rvis) && /if !enDescanso, vivo\.marca != nil, conexion\.alcanzable/.test(rvis),
     'en el reloj, kilos y repeticiones con la corona y «Hecha» (con el iPhone a mano)');
   check(/async function guardar\(e, numero, valoresVista, \{ desde = null \} = \{\}\)/.test(ses) && /registrada_en: previa\?\.registrada_en \|\| new Date\(t0\)\.toISOString\(\)/.test(ses) && /cambiarDescanso\(\{ fin: t0 \+ r\.descanso \* 1000/.test(ses),
     'en la sesión se apunta a la hora en que se marcó, y el descanso cuenta desde entonces');
