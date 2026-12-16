@@ -247,7 +247,7 @@ export function BienvenidaInicioEsencial({ nombre, alTerminar }) {
   const [llegada] = useState(() => (apple ? leerLlegada() : null));
   const conPlan = !!llegada?.titulo;
   useEffect(() => { if (apple) setTimeout(() => lanzarConfeti({ vibracion: 'celebrar' }), 350); }, []);
-  const yaEres = apple ? [{ dibujo: foto('llegada-ya-eres', 'programa'), titulo: 'Ya eres de FBE Esencial',
+  const yaEres = apple ? [{ dibujo: foto('esencial-llegada-ya-eres', 'programa'), titulo: 'Ya eres de FBE Esencial',
     texto: [conPlan ? `Tu plan: ${resumenPlan(llegada)}.` : null, antes ? `Empiezas el ${fechaLarga(inicio)}.` : null].filter(Boolean).join(' ') || `Gracias, ${nombre}.`,
     extra: (
       <div class="pila-s lle-ya">
