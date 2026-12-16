@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.333': {
+    // (16-17/12/2026: la carrera en FBE Esencial (5 y 10 km, 2 días a la semana) y la petición de un plan de carrera en FBE
+    // Equipo, con la migración 136. Las dos, apagadas hasta después del lanzamiento: aquí no sale nada)
+  },
   '0.332': {
     // (16-17/12/2026: la app de Android llega a main: Health Connect, los avisos por FCM, la página para borrar la cuenta sin
     // la app y la política 2026-12.66, con la migración 135 (ya aplicada por Pelayo). A quien usa la web o el iPhone no le
