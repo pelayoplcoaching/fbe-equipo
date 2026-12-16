@@ -16,9 +16,9 @@ import { perezoso } from './perezoso.jsx';
 import { TEXTO_CONSENTIMIENTO_SALUD } from '../legal-version.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { CieloHora } from './Cielo.jsx';
-import { CORREO_CONTACTO } from '../logica/esencial.js';
+import { CORREO_CONTACTO, SIN_CUENTA_ANDROID } from '../logica/esencial.js';
 import { invitacionDelEnlace, CLAVE_ALGUNA_VEZ, TextoPrivacidad } from './Acceso.jsx';
-import { pluginNativo } from './nativo.js';
+import { pluginNativo, esAppAndroid } from './nativo.js';
 import { leerLlegada, llegadaPendiente, resumenPlan } from '../logica/esencial-llegada.js';
 // (FBE Esencial en el App Store) la pantalla de los planes, en su trozo (solo la app de iPhone con la compra de Apple)
 const PlanesEsencial = perezoso(() => import('./EsencialCompra.jsx'), 'PlanesEsencial', { mientras: null });
@@ -289,6 +289,14 @@ export function Acceso() {
               <strong id="esc-entrada-t">¿Aún no tienes cuenta?</strong>
               <span class="peq">Empieza con FBE Esencial: entrena por tu cuenta, con mis reglas de progresión.</span>
               <button type="button" class="btn btn-primario btn-grande" onClick={irEmpezar}>Empezar con FBE Esencial</button>
+            </section>
+          )}
+          {/* (Android, 16/12/2026) la app de Google Play no vende nada: a quien no tiene cuenta, dónde hacerse de FBE Esencial,
+              como texto (sin botón ni enlace: lo que Google permite a una app «solo para usar») */}
+          {esAppAndroid() && !deVuelta && (
+            <section class="alta-primera esc-entrada esc-android" aria-labelledby="esc-android-t">
+              <strong id="esc-android-t">{SIN_CUENTA_ANDROID.titulo}</strong>
+              <span class="peq">{SIN_CUENTA_ANDROID.texto}</span>
             </section>
           )}
           {/* (alta, 19) la primera vez en este móvil, lo primero: activar la cuenta con el código de la invitación */}

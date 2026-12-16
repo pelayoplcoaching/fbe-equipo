@@ -4,7 +4,22 @@
 import { useEffect } from 'preact/hooks';
 
 export const esApp = () => { try { return !!globalThis.Capacitor?.isNativePlatform?.(); } catch { return false; } };
-export const pluginNativo = (nombre) => { try { return esApp() ? globalThis.Capacitor?.Plugins?.[nombre] || null : null; } catch { return null; } };
+// (Android, rama app-android) La app de Android es la misma carcasa: 'ios' o 'android' dentro de la app, null en la web
+export const plataformaApp = () => { try { return esApp() ? globalThis.Capacitor?.getPlatform?.() || null : null; } catch { return null; } };
+export const esAppAndroid = () => plataformaApp() === 'android';
+// Lo que en Android aún no hay: los plugins propios del iPhone (FbeApp, FbeWidgets) y las actualizaciones de la web sin
+// pasar por la tienda (bajarían la web publicada, que es la del iPhone). Sin ellos, la web hace lo mismo que cuando faltan en
+// una compilación vieja del iPhone: no los enseña. (Health, el plugin de Salud, en Android lee Health Connect; FbeSalud, el
+// propio, apunta entrenos y atención plena en Health Connect: nativa/android/.../FbeSaludPlugin.kt.)
+// (Los avisos del servidor, PushNotifications, no van en esta lista: el plugin solo entra en la compilación de Android
+// cuando hay Firebase (google-services.json, .github/workflows/android.yml); sin él no está, y la app sigue sin ellos.)
+const AUN_NO_EN_ANDROID = new Set(['FbeApp', 'FbeWidgets', 'CapacitorUpdater']);
+export const pluginNativo = (nombre) => {
+  try {
+    if (!esApp() || (AUN_NO_EN_ANDROID.has(nombre) && esAppAndroid())) return null;
+    return globalThis.Capacitor?.Plugins?.[nombre] || null;
+  } catch { return null; }
+};
 
 // En la app, la web se porta como instalada: las comprobaciones de «instalada» miran el modo standalone o
 // navigator.standalone, y dentro de la carcasa no hay ninguno de los dos. Así no salen los avisos de «Añadir a la pantalla

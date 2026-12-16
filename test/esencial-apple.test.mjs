@@ -299,7 +299,7 @@ console.log('\nLa web: pantallas');
     'con la sesión y sin ficha: los planes, con «Tengo un código de invitación»');
   check(/import\('\.\/EsencialCompra\.jsx'\)/.test(en) && !/from '\.\/EsencialCompra\.jsx'/.test(en), 'los planes van en su trozo');
   const app = leer('web/src/ui/App.jsx');
-  check(/soloEnLaWeb\(estado\.atleta, esApp\(\), conCompras\)/.test(app) && /m\.sincronizar\(backend\)/.test(app) && /m\.escucharCompras\(backend, releer\)/.test(app),
+  check(/soloEnLaWeb\(estado\.atleta, esApp\(\), conCompras, esAppAndroid\(\)\)/.test(app) && /m\.sincronizar\(backend\)/.test(app) && /m\.escucharCompras\(backend, releer\)/.test(app),
     'al entrar, lo pagado al servidor y las renovaciones con la app abierta');
   check(/atleta\.esencial_apple && pluginNativo\('FbeApp'\)\?\.comprasProductos \? <VolverEsencial \/>/.test(leer('web/src/ui/atleta/Hoy.jsx')), 'su suscripción terminó: «Volver a FBE Esencial» en Hoy');
   // (16/12/2026) en su trozo, con su estado y sus ofertas (test/esencial-suscripcion.test.mjs)
