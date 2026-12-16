@@ -94,6 +94,27 @@ check(v.validarObjetivo({ texto: 'No faltar hasta el verano', fecha: '2027-06-21
   && /fecha/.test(v.validarObjetivo({ texto: 'No faltar', fecha: '', hoy: HOY })) && /dos semanas/.test(v.validarObjetivo({ texto: 'No faltar', fecha: '2027-02-15', hoy: HOY }))
   && /un año/.test(v.validarObjetivo({ texto: 'No faltar', fecha: '2028-06-01', hoy: HOY })) && /Más corto/.test(v.validarObjetivo({ texto: 'x'.repeat(161), fecha: '2027-06-21', hoy: HOY })),
   'qué y para cuándo: de dos semanas a un año, y corto');
+// (1.0.5, punto 8) objetivos que la app sigue sola: los tipos de FBE Equipo (sin «Mi peso»: esa tabla no guarda nada de salud)
+check(v.TIPOS_OBJETIVO_ESENCIAL.map((x) => x[0]).join() === 'fuerza,carrera,libre' && v.TIPOS_OBJETIVO_ESENCIAL.every((x) => x[1] && x[2]), 'los tipos: una marca de fuerza, una marca corriendo u otra cosa');
+{
+  const f = v.datosObjetivo({ tipo: 'fuerza', ejercicio_id: 'e1', ejercicio: 'Sentadilla', kg: '100', reps: '5', fecha: '2027-05-01' }, HOY);
+  check(f.texto === 'Sentadilla 100 kg × 5' && f.datos.tipo === 'fuerza' && f.datos.ejercicio_id === 'e1' && f.datos.kg === 100 && f.datos.reps === 5, `una marca de fuerza: «${f.texto}», con su ejercicio y sus cifras`);
+  const c = v.datosObjetivo({ tipo: 'carrera', distancia_km: 10, tiempo_seg: 3000, fecha: '2027-05-01' }, HOY);
+  check(c.texto === '10 km en 50:00' && c.datos.distancia_km === 10 && c.datos.tiempo_seg === 3000, `una marca corriendo: «${c.texto}»`);
+  check(/ejercicio/.test(v.datosObjetivo({ tipo: 'fuerza', kg: 100, reps: 5, fecha: '2027-05-01' }, HOY).error) && /repeticiones/.test(v.datosObjetivo({ tipo: 'fuerza', ejercicio_id: 'e1', kg: 100, reps: 20, fecha: '2027-05-01' }, HOY).error)
+    && /dos semanas/.test(v.datosObjetivo({ tipo: 'carrera', distancia_km: 5, tiempo_seg: 1500, fecha: '2027-02-15' }, HOY).error) && v.datosObjetivo({ tipo: 'peso', peso_kg: 70, fecha: '2027-05-01' }, HOY).error
+    && v.datosObjetivo({ tipo: 'libre', texto: 'No faltar', fecha: '2027-05-01' }, HOY).datos.tipo === 'libre',
+    'sin ejercicio, más de 12 repeticiones o menos de dos semanas: no; «Mi peso», tampoco; el libre, como siempre');
+  const o = v.comoObjetivo({ texto: 'Sentadilla 100 kg × 5', hasta: '2027-05-01', creada_en: '2027-02-10T10:00:00Z', datos: f.datos });
+  const { progresoObjetivo } = await import('../web/src/logica/objetivos.js');
+  const ss = [{ ejercicio_id: 'e1', fecha: '2027-02-08', kg: 80, reps: 5, rpe: 8 }, { ejercicio_id: 'e1', fecha: '2027-03-01', kg: 90, reps: 5, rpe: 8, registrada_en: '2027-03-01T10:00:00Z' }];
+  const a = progresoObjetivo(o, ss, '2027-03-02');
+  check(o.ejercicio_id === 'e1' && o.kg_objetivo === 100 && o.reps_objetivo === 5 && o.fecha_limite === '2027-05-01' && a && a.pct > 0 && a.pct < 100 && !a.conseguido,
+    `y la app la sigue sola, con las cuentas de Progreso (${a?.pct} %, 1RM estimado de ${a?.actual} de ${a?.meta})`);
+  const vida = lee('web/src/ui/atleta/EsencialVida.jsx');
+  check(/datosObjetivo\(\{ tipo, texto, fecha/.test(vida) && /progresoObjetivo\(comoObj, ss \|\| \[\], hoy\)/.test(vida) && /apuntarObjetivo\(backend, atleta\.id, \{ texto: r\.texto, fecha, datos: r\.datos \}\)/.test(vida)
+    && /datos \}\);/.test(lee('web/src/datos/api-esencial.js')), 'la hoja guarda el tipo y la tarjeta enseña lo que lleva');
+}
 const ob = (hoy, extra = {}) => v.objetivoDe({ texto: 'No faltar', hasta: '2027-04-07', creada_en: '2027-01-13T10:00:00Z', datos: {}, ...extra }, hoy);
 check(ob('2027-01-20').momento === 'camino' && ob('2027-01-20').semanas === 11 && ob('2027-01-20').total === 12 && /Quedan 11 semanas/.test(v.textoObjetivo(ob('2027-01-20'))), 'en camino: las semanas que quedan');
 check(ob('2027-02-24').momento === 'mitad' && /Vas por la mitad: quedan 6 semanas/.test(v.textoObjetivo(ob('2027-02-24'))) && ob('2027-02-24', { datos: { mitad: true } }).momento === 'camino', 'a mitad de camino lo dice una vez');

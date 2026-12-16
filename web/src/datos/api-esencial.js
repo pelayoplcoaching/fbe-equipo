@@ -492,10 +492,11 @@ export async function notasVida(b, atletaId) {
   } catch (e) { if (falta100(e)) return null; throw e; }
 }
 // (50) Su objetivo con fecha: uno cada vez. → la nota | { falta100: true }
-export async function apuntarObjetivo(b, atletaId, { texto, fecha }) {
+// (1.0.5, punto 8) datos: su tipo y sus cifras (logica/esencial-vida.js, datosObjetivo)
+export async function apuntarObjetivo(b, atletaId, { texto, fecha, datos = {} }) {
   const ya = await notas(b, atletaId, 'objetivo');
   if (ya === null) return { falta100: true };
-  const nueva = await anotar(b, atletaId, 'objetivo', { texto, hasta: fecha });
+  const nueva = await anotar(b, atletaId, 'objetivo', { texto, hasta: fecha, datos });
   if (nueva?.id) for (const n of ya) await quitarNota(b, n.id);
   return nueva;
 }

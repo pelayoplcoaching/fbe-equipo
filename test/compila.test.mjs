@@ -180,8 +180,11 @@ import { readFileSync } from 'node:fs';
 // (v0.329.2, 15/12/2026, noche) +0,5 KB: los vídeos de YouTube de la app de iPhone por la página puente de la web (el
 // «Error 153»: el reproductor, que está al abrir por el chat, elige entre YouTube directo y la página puente y habla con la
 // que toque). Medido: 1862202 y 641885 bytes
+// (1.0.5, tanda de FBE Esencial, 16/12/2026) +1 KB a propósito: la marca de fuerza de su objetivo se sigue con las cuentas de
+// Progreso (logica/objetivos.js, unidades y carrera), que están al abrir; usarlas desde el trozo de FBE Esencial obliga al
+// arranque a exportarlas. Medido: 1863382 y 642578 bytes
 const PRESUPUESTO = {
-  js: { crudo: 1819, gz: 627 },
+  js: { crudo: 1820, gz: 628 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la
