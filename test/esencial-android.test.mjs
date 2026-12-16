@@ -3,7 +3,8 @@
 // no tiene cuenta se le dice dónde hacerse, como texto. Y «Tu suscripción»: el portal de Stripe, solo en la web.
 //   node test/esencial-android.test.mjs
 import { readFileSync } from 'node:fs';
-import { soloEnLaWeb, comoGestionar, TEXTOS_SUSCRIPCION, SIN_CUENTA_ANDROID, CORREO_CONTACTO } from '../web/src/logica/esencial.js';
+import { soloEnLaWeb, SIN_CUENTA_ANDROID, CORREO_CONTACTO } from '../web/src/logica/esencial.js';
+import { comoGestionar, TEXTOS_SUSCRIPCION } from '../web/src/logica/esencial-alta.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };

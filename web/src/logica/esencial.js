@@ -21,22 +21,6 @@ export const esPorSuCuenta = (atleta) => atleta?.modalidad === MODALIDAD_POR_SU_
 // (16/12/2026, Pelayo: «me parece perfecto tu idea») En Android, sin comisión: la app de Google Play es «solo para usar» (Google
 // lo permite a cualquier app, norma de pagos de Google Play): no vende nada y quien compró en la web la usa entera.
 export const soloEnLaWeb = (atleta, enLaApp, conCompras = false, android = false) => !!enLaApp && !conCompras && !android && esPorSuCuenta(atleta);
-// (16/12/2026) «Tu suscripción» (EsencialAyuda.jsx, HojaBaja): el portal de Stripe solo en la web. Dentro de una app de tienda
-// un enlace a otro cobro puede costar el rechazo (Apple 3.1.1; Google, norma de pagos), y a quien pagó con Apple no le sirve:
-// lo suyo se cambia o se cancela en su cuenta de Apple. 'stripe' (el botón del portal, en la web), 'apple' (la hoja de Apple,
-// en la app de iPhone que trae la compra), 'apple-fuera' (pagó con Apple y está en la web o en Android: se lo decimos),
-// 'web' (pagó en la web y está en una app: cómo llegar a su suscripción sin enlace)
-export function comoGestionar({ apple = false, enLaApp = false, conCompras = false } = {}) {
-  if (apple) return conCompras ? 'apple' : 'apple-fuera';
-  return enLaApp ? 'web' : 'stripe';
-}
-export const TEXTOS_SUSCRIPCION = {
-  apple: 'Se cobra en tu cuenta de Apple. Si la cancelas, sigues dentro hasta el final del periodo pagado.',
-  appleBoton: 'Gestionar la suscripción',
-  appleFuera: 'Se cambia o se cancela en tu iPhone: Ajustes > tu nombre > Suscripciones.',
-  webAntes: 'Desde la app no se puede abrir. Entra en atletas.fuerzabasadaenevidencia.com desde el navegador, con tu cuenta, y en Respuestas busca «baja». O escribe a',
-  webDespues: 'y Pelayo te ayuda.',
-};
 // (Android) En la entrada, a quien no tiene cuenta: dónde hacerse de FBE Esencial, como texto (sin botón ni enlace)
 export const SIN_CUENTA_ANDROID = { titulo: '¿Aún no tienes cuenta?', texto: 'Hazte de FBE Esencial en fuerzabasadaenevidencia.com.' };
 export const AVISO_SOLO_WEB = {
