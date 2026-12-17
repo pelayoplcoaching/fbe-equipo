@@ -48,7 +48,7 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
   await p.locator('.perfil').first().waitFor();
   await cerrar(p);
   const sabe = p.getByRole('button', { name: 'Lo que la app sabe de ti' });
-  check(await sabe.isVisible({ timeout: 8000 }).catch(() => false), '(4) en Perfil → Tu plan, «Lo que la app sabe de ti»');
+  check(await sabe.waitFor({ timeout: 8000 }).then(() => true, () => false), '(4) en Perfil → Tu plan, «Lo que la app sabe de ti»');
   await sabe.click();
   const hs = p.getByRole('dialog', { name: 'Lo que la app sabe de ti' });
   await hs.waitFor();
@@ -59,7 +59,7 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
   check(/No quita ejercicios de tu rutina/.test(await hs.locator('[data-dato="evitar"]').textContent()), '(4) y lo que no cambia su plan, dicho claro');
   await hs.getByRole('button', { name: /^Cambiar mis días/ }).click();
   const dDias = p.getByRole('dialog', { name: 'Elige tus días' });
-  check(await dDias.isVisible({ timeout: 10000 }).catch(() => false), '(4) «Cambiar mis días» abre su hoja en Hoy');
+  check(await dDias.waitFor({ timeout: 10000 }).then(() => true, () => false), '(4) «Cambiar mis días» abre su hoja en Hoy');
   await cerrar(p);
 
   await irASeccion(p, 'Perfil');
@@ -70,7 +70,7 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
   check(await camino.count() === 1 && await p.locator('#perfil-constancia-t').count() === 0 && await p.locator('#perfil-cifras-t').count() === 0,
     '(10) en su Perfil, ni sus cifras ni su constancia: el camino a Progreso');
   await camino.click();
-  check(await p.getByRole('heading', { name: 'Tu progreso' }).isVisible({ timeout: 8000 }).catch(() => false), '(10) que lleva a Progreso');
+  check(await p.getByRole('heading', { name: 'Tu progreso' }).waitFor({ timeout: 8000 }).then(() => true, () => false), '(10) que lleva a Progreso');
 
   // Progreso: tu semana base en Resumen y tus pruebas en Cuerpo
   await cerrar(p);
@@ -92,8 +92,8 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
   check(await p.locator('#grupo-lectura').locator('xpath=ancestor::section[1]').locator('#aj-zurdo').count() === 1
     && await p.locator('#grupo-en-sesion').locator('xpath=ancestor::section[1]').getByRole('switch', { name: /Modo gimnasio/ }).count() === 1, '(1) cada ajuste en su apartado (el modo zurdo en Lectura; el gimnasio, en Durante la sesión)');
   await p.getByRole('searchbox', { name: 'Buscar en tu perfil' }).fill('libras');
-  const res = p.locator('.indice-resultados .indice-resultado').first();
-  check(/Unidad de las cargas/.test(await res.textContent({ timeout: 5000 }).catch(() => '')), '(1) el buscador sigue encontrando cada ajuste («libras»: Unidad de las cargas)');
+  const res = p.locator('.indice-resultados .indice-resultado', { hasText: 'Unidad de las cargas' }).first();
+  check(await res.waitFor({ timeout: 6000 }).then(() => true, () => false) && /Durante la sesión/.test(await res.textContent()), '(1) el buscador sigue encontrando cada ajuste («libras»: Unidad de las cargas, en Durante la sesión)');
   await p.getByRole('searchbox', { name: 'Buscar en tu perfil' }).fill('');
   const notis = (await p.locator('#grupo-este-movil').locator('xpath=ancestor::section[1]').textContent()) || '';
   check(/cuestionario/.test(notis) && !/,\s*tu,/.test(notis), '(3) el resumen de las notificaciones dice «cuestionario», no «tu»');
@@ -101,7 +101,7 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
   const sus = p.getByRole('button', { name: 'Tu suscripción', exact: true });
   check(await sus.isVisible().catch(() => false), '(3) «Tu suscripción», en Cuenta');
   await sus.click();
-  check(await p.getByRole('dialog', { name: 'Tu suscripción' }).isVisible({ timeout: 8000 }).catch(() => false), '(3) que abre la hoja de su suscripción');
+  check(await p.getByRole('dialog', { name: 'Tu suscripción' }).waitFor({ timeout: 8000 }).then(() => true, () => false), '(3) que abre la hoja de su suscripción');
   await cerrar(p);
 
   // (9) la imagen de lo que llevas: el dibujo de verdad (su trozo, como lo carga la app al pulsar «Compartirlo en una imagen»;
@@ -123,6 +123,13 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
     const vacio = async () => ({});
     const oyente = async () => ({ remove: vacio });
     window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {
+      FbeApp: {
+        accesosRapidos: vacio, iaEstado: async () => ({ modelo: 'no', fotos: false, voz: 'no' }), indexar: vacio, borrarIndice: vacio, pedirValoracion: vacio,
+        comidaEstado: async () => ({ codigos: false, etiquetas: false, ia: 'no' }), addListener: oyente,
+        comprasEntorno: async () => ({ entorno: 'sandbox' }), comprasProductos: async () => ({ productos: [] }),
+        comprasActivas: async () => ({ compras: [] }), comprasRestaurar: async () => ({ compras: [] }), comprasGestionar: vacio, comprasComprar: async () => ({ estado: 'cancelada' }),
+      },
+      FbeWidgets: { guardar: vacio, recoger: async () => ({ marcas: [] }), borrar: vacio, descansoEstado: async () => ({ activo: false }), seriesHechas: async () => ({ lista: [] }), addListener: oyente },
       App: { addListener: oyente }, StatusBar: { setStyle: vacio }, SplashScreen: { hide: vacio }, Health: { isAvailable: async () => ({ available: false }) },
       LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), schedule: vacio, cancel: vacio, addListener: oyente },
       PushNotifications: { checkPermissions: async () => ({ receive: 'granted' }), addListener: oyente, getDeliveredNotifications: async () => ({ notifications: [] }), removeDeliveredNotifications: vacio },
