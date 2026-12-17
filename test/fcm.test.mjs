@@ -64,17 +64,42 @@ console.log('Lo que se manda a Google y qué se hace con cada respuesta');
     if (url.startsWith('https://oauth2.googleapis.com/')) { permisos++; return new Response(JSON.stringify({ access_token: `permiso-${permisos}` }), { status: 200 }); }
     envios.push({ url, op }); return respuesta();
   };
-  const n = { id: 'n1', tipo: 'respuesta', titulo: 'Pelayo te ha respondido', cuerpo: 'Sentadilla: bien la profundidad', url: '#mensajes' };
+  // (un aviso sin botones: los que llevan botones van solo con «data», abajo)
+  const n = { id: 'n1', tipo: 'aviso', titulo: 'Pelayo te ha respondido', cuerpo: 'Sentadilla: bien la profundidad', url: '#hoy' };
   const r = await enviarFcm({ endpoint: `fcm:${token}` }, n, cfg, { ttl: 3600, urgente: true, fetch: f });
   const { url, op } = envios[0];
   const m = JSON.parse(op.body).message;
   check(r.ok && url === 'https://fcm.googleapis.com/v1/projects/fbe-equipo-prueba/messages:send' && op.method === 'POST' && op.headers.authorization === 'Bearer permiso-1', 'a FCM v1 de su proyecto, con el permiso de Google');
   check(m.token === token && m.notification.title === 'Pelayo te ha respondido' && m.notification.body === 'Sentadilla: bien la profundidad', 'al token del móvil, con el título y el texto');
-  check(m.data.url === '#mensajes' && m.data.tipo === 'respuesta' && m.data.id === 'n1' && Object.values(m.data).every((v) => typeof v === 'string'), 'y, aparte, la pantalla que abre al tocarlo, su tipo y su id (todo texto, como pide FCM)');
+  check(m.data.url === '#hoy' && m.data.tipo === 'aviso' && m.data.id === 'n1' && Object.values(m.data).every((v) => typeof v === 'string'), 'y, aparte, la pantalla que abre al tocarlo, su tipo y su id (todo texto, como pide FCM)');
   check(m.android.priority === 'HIGH' && m.android.ttl === '3600s' && m.android.notification.channel_id === 'coach' && m.android.notification.sound === 'default' && !m.android.notification.tag && !m.android.collapse_key,
     'prioridad alta, hasta cuándo guardarlo, con sonido y en el canal de su grupo (el mismo que el hilo del iPhone)');
-  check(Object.entries(GRUPO_APNS).every(([tipo, g]) => mensajeFcm(token, { tipo }).message.android.notification.channel_id === g) && mensajeFcm(token, { tipo: 'raro' }).message.android.notification.channel_id === 'fbe',
+  const canalDe = (x) => x.message.android.notification?.channel_id ?? x.message.data.canal;
+  check(Object.entries(GRUPO_APNS).every(([tipo, g]) => canalDe(mensajeFcm(token, { tipo })) === g) && canalDe(mensajeFcm(token, { tipo: 'raro' })) === 'fbe',
     'cada tipo, en el canal de su grupo (y los sueltos, en «fbe»)');
+  // (Android, 17/12/2026) los que llevan botones, solo con «data»: los pinta la app (FbeAvisosService.kt) con sus botones
+  {
+    const conBotones = [
+      [{ tipo: 'respuesta', titulo: 'Pelayo te ha respondido', cuerpo: 'Bien', url: '#mensajes', id: 'r1' }, 'fbe-mensaje'],
+      [{ tipo: 'mensaje', titulo: 'Ana', cuerpo: 'Hola', url: '#mensajes/0b7c2f1e-1a2b-4c3d-8e9f-001122334455' }, 'fbe-mensaje'],
+      [{ tipo: 'suplementos', titulo: 'Te toca: Creatina', url: '#hoy' }, 'fbe-hecho'],
+      [{ tipo: 'protocolos', titulo: 'Te toca: Respiración', url: '#hoy' }, 'fbe-hecho'],
+      [{ tipo: 'nutricion', titulo: 'Te toca: Avena con yogur', url: '#comidas' }, 'fbe-comida'],
+      [{ tipo: 'sesion_hoy', titulo: 'Hoy toca: Día 1', url: '#hoy' }, 'fbe-sesion'],
+    ];
+    const ok = conBotones.every(([x, cat]) => {
+      const mm = mensajeFcm(token, x, { ttl: 600, colapso: x.tipo === 'suplementos' ? 'suplementos' : null }).message;
+      return !mm.notification && !mm.android.notification && mm.data.cat === cat && mm.data.titulo === x.titulo && mm.data.cuerpo === String(x.cuerpo || '')
+        && mm.data.canal === GRUPO_APNS[x.tipo] && mm.data.url === x.url && mm.data.tipo === x.tipo && mm.android.priority === 'HIGH' && mm.android.ttl === '600s'
+        && Object.values(mm.data).every((v) => typeof v === 'string');
+    });
+    check(ok, 'Android: los mensajes del chat, los suplementos y protocolos, la comida de su hora y la sesión de hoy van sin «notification», con título, texto, canal y sus botones («cat»), todo texto y con prioridad alta');
+    const sup = mensajeFcm(token, conBotones[2][0], { colapso: 'suplementos' }).message;
+    check(sup.data.etiqueta === 'suplementos' && sup.android.collapse_key === 'suplementos' && !('id' in sup.data), 'y un recordatorio con botones también sustituye al anterior (su etiqueta), sin id si no lo tiene');
+    const sinBotones = [{ tipo: 'nutricion', titulo: 'Tu plan de comida', url: '#comidas' }, { tipo: 'repaso', titulo: 'Repasa', url: '#hoy' }, { tipo: 'respuesta', titulo: 'x', url: '#hoy' }, { tipo: 'checkin', titulo: 'x' }];
+    check(sinBotones.every((x) => { const mm = mensajeFcm(token, x).message; return mm.notification && mm.android.notification && !mm.data.cat; }),
+      'los demás (y el repaso, que en Android no tiene su pantalla de respuesta) siguen como siempre: los pinta Android, sin botones');
+  }
   await enviarFcm({ endpoint: `fcm:${token}` }, { ...n, tipo: 'checkin' }, cfg, { urgente: false, colapso: 'checkin', fetch: f });
   const m2 = JSON.parse(envios[1].op.body).message;
   check(m2.android.notification.tag === 'checkin' && m2.android.collapse_key === 'checkin' && m2.android.priority === 'NORMAL', 'un recordatorio sustituye al anterior del mismo tipo (y sin prioridad alta si no es urgente)');

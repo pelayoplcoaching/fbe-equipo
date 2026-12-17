@@ -8,12 +8,15 @@
 //   · descanso en vivo: descansoVivo / descansoFuera, y el evento «fbe-descanso» de la ventana con lo que se toca en la
 //     pantalla bloqueada (+30 s, Saltar).
 //   · olvidarWidgets(): al cerrar sesión, que los widgets no enseñen nada de nadie.
-import { pluginNativo } from './nativo.js';
+import { pluginNativo, esAppAndroid } from './nativo.js';
 import { fechaMadrid } from '../logica/fechas.js';
 import { rutaAprende, rutaDe } from '../logica/aprende-ruta.js';
 
 const W = () => pluginNativo('FbeWidgets');
 export const hayWidgets = () => !!W();
+// (Android, 17/12/2026) En Android no hay widgets, pero las piezas se guardan igual (en memoria, sin mandarlas a ningún
+// sitio): con ellas, «Hecho» y «Me lo he comido» de los avisos saben qué marcar (marcarDesdeAviso)
+const guarda = () => !!W() || esAppAndroid();
 
 let piezas = {};
 let quien = null;
@@ -49,18 +52,18 @@ async function mandar() {
 // (las piezas que llegan antes de saber de quién son se guardan; si luego resulta ser otra cuenta, se tiran. El coach que
 // pasa al modo atleta sigue siendo él: lo suyo de coach y lo de su ficha van juntos)
 export function widgetsDe(uid) {
-  if (!W()) return;
+  if (!guarda()) return;
   if (quien && uid !== quien) { piezas = {}; ultimoJson = null; }
   quien = uid || null;
-  if (quien && !temporizador) temporizador = setTimeout(mandar, 1500);
+  if (W() && quien && !temporizador) temporizador = setTimeout(mandar, 1500);
 }
 
 export function ponerPieza(nombre, valor) {
-  if (!W()) return;
+  if (!guarda()) return;
   const x = { e: valor ?? null, f: fechaMadrid() };
   if (JSON.stringify(piezas[nombre] ?? null) === JSON.stringify(x)) return;
   piezas = { ...piezas, [nombre]: x };
-  if (quien && !temporizador) temporizador = setTimeout(mandar, 1500);
+  if (W() && quien && !temporizador) temporizador = setTimeout(mandar, 1500);
 }
 
 export function olvidarWidgets() {
@@ -95,35 +98,60 @@ export function aplicarMarcas({ api, backend }) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
     const marcas = await marcasDeWidgets();
     if (!marcas.length) return 0;
-    const { ordenesDeMarcas } = await import('../logica/widgets.js');
-    let n = 0;
-    // (IA del iPhone, 13/12/2026) el peso dicho a Siri (logica/siri.js)
-    const pesos = marcas.some((m) => m?.tipo === 'peso') ? (await import('../logica/siri.js')).pesosDeMarcas(marcas, fechaMadrid()) : [];
-    if (pesos.length) {
-      try {
-        const yo = await api.miAtleta();
-        if (yo?.id) for (const p of pesos) { await api.guardarPeso(yo.id, p.fecha, p.kg); n++; }
-      } catch { /* (si no se puede, no frena lo demás) */ }
-    }
-    for (const o of ordenesDeMarcas(marcas, fechaMadrid())) {
-      try {
-        if (o.tipo === 'suplemento') await api.tomarSuplemento(o.id, o.fecha, o.hecho);
-        else if (o.tipo === 'protocolo') await (await import('../datos/api-protocolos.js')).marcarProtocolo(backend, o.id, o.hecho, o.fecha);
-        else if (o.tipo === 'comida') await api.cambiarMenu({ id: o.id }, { hecho: o.hecho });
-        // (App Store, 15/12/2026) el repaso desde el aviso: «Lo sabía» sube el apunte de caja; «No lo sabía», vuelve a mañana
-        else if (o.tipo === 'repaso') {
-          const yo = await api.miAtleta();
-          if (yo?.id) (await import('./apuntes.js')).guardarVisto(yo.id, o.id, o.fecha, o.hecho, api, o.hecho ? 'bien' : 'otra');
-        }
-        n++;
-      } catch { /* (una que no se pueda apuntar no frena las demás) */ }
-    }
-    if (n) {
-      try { window.dispatchEvent(new Event('fbe-escritura')); window.dispatchEvent(new CustomEvent('fbe-recargar', { detail: { esperas: [] } })); window.dispatchEvent(new Event('fbe-cambio')); } catch { /* */ }
-    }
-    return n;
+    return apuntarMarcas(marcas, { api, backend });
   })().finally(() => { aplicando = null; });
   return aplicando;
+}
+
+// (Android, 17/12/2026) «Hecho» (suplementos y protocolos de su hora) y «Me lo he comido» (la comida de su hora) en un aviso
+// de Android (nativa/android/.../FbeAvisosService.kt): el botón abre la app y aquí se apunta, con lo mismo que usa el
+// iPhone (logica/avisos-botones.js) y lo que han dejado las pantallas para los widgets. Espera a que la pantalla haya dejado
+// lo suyo (la app puede estar arrancando). true si apuntó algo; false si no sabe qué marcar (y lo marca uno en la pantalla).
+export async function marcarDesdeAviso({ tipo, titulo = '', llegada = Date.now(), espera = 10000 } = {}) {
+  const nombres = tipo === 'nutricion' ? ['menu'] : tipo === 'protocolos' ? ['p'] : ['s'];
+  const hasta = Date.now() + espera;
+  const hay = () => conQue && nombres.some((k) => piezas[k]?.f === fechaMadrid() && piezas[k]?.e != null);
+  while (!hay() && Date.now() < hasta) await new Promise((r) => setTimeout(r, 300));
+  if (!hay()) return false;
+  const L = await import('../logica/widgets.js');
+  const { marcasDeAviso } = await import('../logica/avisos-botones.js');
+  const hoy = fechaMadrid();
+  const listas = {};
+  for (const k of nombres) { try { listas[k] = CONVERTIR[k](L, piezas[k].e, piezas); } catch { listas[k] = null; } }
+  const marcas = marcasDeAviso({ tipo, titulo, llegada, datos: L.datosWidgets(listas, { fecha: hoy }), hoy });
+  if (!marcas.length) return false;
+  return (await apuntarMarcas(marcas.map((m) => ({ ...m, hecho: true, fecha: hoy })), conQue)) > 0;
+}
+
+// Lo marcado (en los widgets del iPhone o en el aviso de Android), apuntado como si se hubiera tocado dentro
+async function apuntarMarcas(marcas, { api, backend }) {
+  const { ordenesDeMarcas } = await import('../logica/widgets.js');
+  let n = 0;
+  // (IA del iPhone, 13/12/2026) el peso dicho a Siri (logica/siri.js)
+  const pesos = marcas.some((m) => m?.tipo === 'peso') ? (await import('../logica/siri.js')).pesosDeMarcas(marcas, fechaMadrid()) : [];
+  if (pesos.length) {
+    try {
+      const yo = await api.miAtleta();
+      if (yo?.id) for (const p of pesos) { await api.guardarPeso(yo.id, p.fecha, p.kg); n++; }
+    } catch { /* (si no se puede, no frena lo demás) */ }
+  }
+  for (const o of ordenesDeMarcas(marcas, fechaMadrid())) {
+    try {
+      if (o.tipo === 'suplemento') await api.tomarSuplemento(o.id, o.fecha, o.hecho);
+      else if (o.tipo === 'protocolo') await (await import('../datos/api-protocolos.js')).marcarProtocolo(backend, o.id, o.hecho, o.fecha);
+      else if (o.tipo === 'comida') await api.cambiarMenu({ id: o.id }, { hecho: o.hecho });
+      // (App Store, 15/12/2026) el repaso desde el aviso: «Lo sabía» sube el apunte de caja; «No lo sabía», vuelve a mañana
+      else if (o.tipo === 'repaso') {
+        const yo = await api.miAtleta();
+        if (yo?.id) (await import('./apuntes.js')).guardarVisto(yo.id, o.id, o.fecha, o.hecho, api, o.hecho ? 'bien' : 'otra');
+      }
+      n++;
+    } catch { /* (una que no se pueda apuntar no frena las demás) */ }
+  }
+  if (n) {
+    try { window.dispatchEvent(new Event('fbe-escritura')); window.dispatchEvent(new CustomEvent('fbe-recargar', { detail: { esperas: [] } })); window.dispatchEvent(new Event('fbe-cambio')); } catch { /* */ }
+  }
+  return n;
 }
 
 // ---------------------------------------------------------------- el descanso en vivo

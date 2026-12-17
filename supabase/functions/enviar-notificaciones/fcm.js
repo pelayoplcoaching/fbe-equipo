@@ -8,7 +8,7 @@
 //     privada). Lo pega Pelayo. Sin él no se manda nada a los Android ni se borran sus tokens.
 //   · Mismo resultado que enviarApns: «caducada» (el móvil ya no tiene la app o el token no vale: se borra) y «config»
 //     (fallo de nuestras claves o del aviso: no cuenta como fallo del móvil).
-import { GRUPO_APNS } from './apns.js';
+import { GRUPO_APNS, categoriaApns } from './apns.js';
 
 export const TOKEN_FCM = /^fcm:([A-Za-z0-9_:-]{32,1000})$/;
 export const esFcm = (endpoint) => TOKEN_FCM.test(String(endpoint || ''));
@@ -74,8 +74,24 @@ export const olvidarPermisoFcm = () => { guardado = null; };
 // Lo que lleva el aviso: el título y el texto, con sonido, en el canal de su grupo (los mismos grupos que el iPhone y la hoja
 // de Notificaciones; la app crea esos canales al activar los avisos: datos/avisos-app.js) y, en «data», la pantalla que
 // abre al tocarlo, su id y su tipo (en FCM, todo texto). Un recordatorio sustituye al anterior del mismo tipo (tag).
+// (Android, 17/12/2026) Los que llevan botones (los mismos que en el iPhone: «Responder» en los mensajes del chat, «Hecho»
+// en los suplementos y los protocolos de su hora, «Me lo he comido» en la comida de su hora y «Empezar» en la sesión de hoy)
+// van sin «notification», solo con «data»: así los pinta la app (nativa/android/.../FbeAvisosService.kt), que es quien puede
+// ponerles los botones. Con el título, el texto, el canal, la etiqueta y qué botones («cat»). Los demás, como siempre.
+// Ojo: una app de Android anterior a esos botones no enseña los que van solo con «data»; esta función se vuelve a desplegar
+// cuando los probadores ya tienen la compilación nueva.
+export const CATEGORIAS_ANDROID = new Set(['fbe-mensaje', 'fbe-hecho', 'fbe-comida', 'fbe-sesion']);
 export function mensajeFcm(token, n, { ttl = 86400, urgente = true, colapso = null } = {}) {
   const grupo = GRUPO_APNS[n?.tipo] || 'fbe';
+  const cat = categoriaApns(n);
+  if (CATEGORIAS_ANDROID.has(cat)) {
+    const data = { url: String(n?.url || '#hoy'), tipo: String(n?.tipo || ''), titulo: String(n?.titulo || 'FBE Equipo'), cuerpo: String(n?.cuerpo || ''), canal: grupo, cat };
+    if (n?.id != null) data.id = String(n.id);
+    if (colapso) data.etiqueta = String(colapso).slice(0, 64);
+    const android = { priority: 'HIGH', ttl: `${Math.max(0, Math.round(Number(ttl) || 0))}s` };
+    if (colapso) android.collapse_key = String(colapso).slice(0, 64);
+    return { message: { token, data, android } };
+  }
   const notificacion = { channel_id: grupo, sound: 'default' };
   if (colapso) notificacion.tag = String(colapso).slice(0, 64);
   const android = { priority: urgente ? 'HIGH' : 'NORMAL', ttl: `${Math.max(0, Math.round(Number(ttl) || 0))}s`, notification: notificacion };

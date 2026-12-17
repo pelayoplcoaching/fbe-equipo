@@ -138,18 +138,29 @@ export function escucharAvisos() {
   escuchando = true;
   try {
     P.addListener('pushNotificationActionPerformed', (a) => {
-      const h = String(a?.notification?.data?.url || '');
+      const datos = a?.notification?.data || {};
+      const h = String(datos.url || '');
       // (mejoras nativas, 11/12/2026) los botones del aviso (nativa/ios/App/App/AvisosRouter.swift): «Hecho» y «Me lo he
       // comido» ya los ha apuntado el iPhone (como los widgets): aquí solo se pasan a la base; «Responder» lo manda el
       // chat al abrirse (ui/respuesta-aviso.js); «Empezar», a la sesión que toca
-      const accion = a?.actionId;
+      // (Android, 17/12/2026) en Android los botones abren la app (nativa/android/.../FbeAvisosService.kt): llegan como un
+      // toque con el botón en «fbe_accion» y lo escrito en «fbe_texto»; el título, en «titulo» (el aviso no lo trae)
+      const accion = a?.actionId === 'tap' && datos.fbe_accion ? String(datos.fbe_accion) : a?.actionId;
+      const titulo = a?.notification?.title || datos.titulo || '';
+      if ((accion === 'fbe-hecho' || accion === 'fbe-comido') && esAppAndroid()) {
+        // (lo apunta la app en cuanto la pantalla ha dejado lo suyo; mientras, a su sitio, donde se ve marcado)
+        const d = destinoDeAviso(h, datos.tipo, titulo);
+        if (PANTALLA(d.h)) { if (d.h !== location.hash) location.hash = d.h; if (d.sel) import('../ui/widgets-app.js').then((m) => m.irASelector(d.sel)).catch(() => {}); }
+        import('../ui/widgets-app.js').then((m) => m.marcarDesdeAviso({ tipo: datos.tipo, titulo })).catch(() => {});
+        return;
+      }
       if (accion === 'fbe-hecho' || accion === 'fbe-comido') { if (document.visibilityState === 'visible') import('../ui/widgets-app.js').then((m) => m.aplicarMarcasOtraVez()).catch(() => {}); return; }
-      if (accion === 'fbe-responder') import('../ui/respuesta-aviso.js').then((m) => m.ponerRespuesta(a?.inputValue, h)).catch(() => {});
+      if (accion === 'fbe-responder') import('../ui/respuesta-aviso.js').then((m) => m.ponerRespuesta(a?.inputValue ?? datos.fbe_texto, h)).catch(() => {});
       // (#empezar: a Hoy y a la sesión que toca, ui/atleta/AtletaApp.jsx)
       if (accion === 'fbe-empezar') { location.hash = '#empezar'; return; }
       // (13/12/2026) a su sitio exacto (destinoDeAviso); si ya se estaba en esa pantalla, se le avisa igual (hashchange), y la
       // tarjeta o la fila, a la vista en cuanto esté pintada (la app puede estar arrancando)
-      const d = destinoDeAviso(h, a?.notification?.data?.tipo, a?.notification?.title);
+      const d = destinoDeAviso(h, datos.tipo, titulo);
       if (PANTALLA(d.h) || /^#revisar\/[a-z]+$/.test(d.h)) {
         if (d.h !== location.hash || d.h === '#sesion') location.hash = d.h;
         else window.dispatchEvent(new HashChangeEvent('hashchange'));

@@ -312,8 +312,18 @@ async function permisoFcm(cfg, { fetch: f = globalThis.fetch, ahora = Date.now()
 var olvidarPermisoFcm = () => {
   guardado2 = null;
 };
+var CATEGORIAS_ANDROID = /* @__PURE__ */ new Set(["fbe-mensaje", "fbe-hecho", "fbe-comida", "fbe-sesion"]);
 function mensajeFcm(token, n, { ttl = 86400, urgente = true, colapso = null } = {}) {
   const grupo = GRUPO_APNS[n?.tipo] || "fbe";
+  const cat = categoriaApns(n);
+  if (CATEGORIAS_ANDROID.has(cat)) {
+    const data2 = { url: String(n?.url || "#hoy"), tipo: String(n?.tipo || ""), titulo: String(n?.titulo || "FBE Equipo"), cuerpo: String(n?.cuerpo || ""), canal: grupo, cat };
+    if (n?.id != null) data2.id = String(n.id);
+    if (colapso) data2.etiqueta = String(colapso).slice(0, 64);
+    const android2 = { priority: "HIGH", ttl: `${Math.max(0, Math.round(Number(ttl) || 0))}s` };
+    if (colapso) android2.collapse_key = String(colapso).slice(0, 64);
+    return { message: { token, data: data2, android: android2 } };
+  }
   const notificacion = { channel_id: grupo, sound: "default" };
   if (colapso) notificacion.tag = String(colapso).slice(0, 64);
   const android = { priority: urgente ? "HIGH" : "NORMAL", ttl: `${Math.max(0, Math.round(Number(ttl) || 0))}s`, notification: notificacion };

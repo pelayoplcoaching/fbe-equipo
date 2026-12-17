@@ -25,6 +25,25 @@
 
         </activity>
 
+        <!-- (Android, 17/12/2026) Los avisos del servidor con botones (FbeAvisosService.kt): este servicio sustituye al del plugin
+             de avisos de Capacitor (que se quita aquí) y le pasa lo que no lleva botones. Y el icono y el color de todos los avisos. -->
+        <service
+            android:name=".FbeAvisosService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="com.capacitorjs.plugins.pushnotifications.MessagingService"
+            tools:node="remove" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_fbe" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/colorAccent" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

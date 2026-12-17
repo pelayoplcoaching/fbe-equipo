@@ -105,6 +105,14 @@ identificador (`com.fuerzabasadaenevidencia.equipo`, que en Google Play tampoco 
   `enviar-notificaciones` los manda por FCM v1 (`fcm.js`) con el secreto `FCM_CUENTA` (el JSON de la cuenta de servicio de
   Firebase). Pruebas: `test/fcm.test.mjs` y el camino de Android en `test/nativo.test.mjs`.
 
+- Botones en los avisos (17/12/2026, v0.333.1), como en el iPhone: «Responder», «Hecho», «Me lo he comido» y «Empezar».
+  Esos avisos llegan solo con «data» (`fcm.js`, `CATEGORIAS_ANDROID`) y los pinta `FbeAvisosService.kt`, que sustituye al
+  servicio del plugin de avisos (quitado en el manifiesto) y le pasa lo demás y el token. Cada botón abre la app con
+  `fbe_accion` (y lo escrito en `fbe_texto`, que pone `MainActivity`); el plugin lo pasa a la web como un toque. En Android
+  «Hecho» abre la app y lo apunta ella (en el iPhone, sin abrirla). Icono pequeño propio: `ic_stat_fbe` (el lobo blanco).
+  Al cambiar `fcm.js`, volver a desplegar `enviar-notificaciones` cuando los probadores tengan la compilación nueva.
+  Pruebas: `test/android-botones.test.mjs`.
+
 ## Pendiente (fase 2 y tienda)
 - Pelayo: cuenta de Google Play Console; proyecto de Firebase con la app Android `com.fuerzabasadaenevidencia.equipo`:
   su `google-services.json` en el secreto de GitHub `GOOGLE_SERVICES_JSON` y la clave de su cuenta de servicio (JSON) en

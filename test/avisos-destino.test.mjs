@@ -21,7 +21,7 @@ check(destinoDeAviso(null, 'suplementos').h === '#hoy', 'sin enlace, a Hoy');
 
 console.log('\nLo que hace la app');
 const a = src('datos/avisos-app.js'), n = src('ui/nativo.js'), w = src('ui/widgets-app.js'), m = src('ui/atleta/MenuHoy.jsx');
-check(/destinoDeAviso\(h, a\?\.notification\?\.data\?\.tipo, a\?\.notification\?\.title\)/.test(a) && /new HashChangeEvent\('hashchange'\)/.test(a) && /m\.irASelector\(d\.sel\)/.test(a), 'al tocarlo: a su pantalla (también si ya se estaba en ella) y, en cuanto esté, a su tarjeta');
+check(/destinoDeAviso\(h, datos\.tipo, titulo\)/.test(a) && /const datos = a\?\.notification\?\.data \|\| \{\}/.test(a) && /const titulo = a\?\.notification\?\.title \|\| datos\.titulo/.test(a) && /new HashChangeEvent\('hashchange'\)/.test(a) && /m\.irASelector\(d\.sel\)/.test(a), 'al tocarlo: a su pantalla (también si ya se estaba en ella) y, en cuanto esté, a su tarjeta');
 check(/import\('\.\.\/datos\/avisos-app\.js'\)\.then\(\(m\) => \{ if \(vivo\) m\.escucharAvisos\(\); \}\)/.test(n), 'se escucha siempre al entrar en la app (antes, solo con la marca de avisos de este iPhone)');
 check(/export function irASelector\(sel\)/.test(w) && m.includes('data-widget={`toma-${x}`}') && m.includes('kd-ahora'), 'Comidas tiene cada comida marcada y la de ahora con su marca');
 
