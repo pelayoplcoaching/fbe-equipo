@@ -61,6 +61,8 @@ const informe = { trozo: process.env.FBE_TROZO || null, fallidas: [], nombres: [
 function cerrarParte() {
   if (!parteActual) return;
   informe.tiempos[parteActual.titulo] = Math.round((Date.now() - parteActual.t0) / 1000);
+  // (18/12/2026) en GitHub (con FBE_INFORME), lo que ha tardado, en el registro: lo lee scripts/tiempos-ci.mjs para repartir
+  if (process.env.FBE_INFORME) console.log(`── ${parteActual.titulo}: ${informe.tiempos[parteActual.titulo]} s`);
   if (fallos > parteActual.fallos) { informe.fallidas.push(parteActual.n); informe.nombres.push(parteActual.titulo); }
   parteActual = null;
 }

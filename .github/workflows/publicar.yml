@@ -18,9 +18,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pruebas:
+  # (18/12/2026) Antes, todo iba en fila: «npm test» (20 min), luego la prueba de punta a punta (unos 35) y luego publicar:
+  # casi una hora por pasada. Ahora la app se empaqueta lo primero (1 min) y, a la vez, van «npm test» en tres trozos y la
+  # prueba de punta a punta en siete; publicar sigue esperando a que todo pase. Unos 20 minutos por pasada.
+  empaquetar:
     # Imagen fija: «ubuntu-latest» pasa a Ubuntu 26 desde octubre de 2026 y puede cambiar la ruta de Chrome o las fuentes
     runs-on: ubuntu-24.04
+    env:
+      TZ: Europe/Madrid
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Empaquetar
+        run: npm run build
+      # (11/12/2026) Los enlaces de la web que abren la app de iPhone y las contraseñas del Llavero: el archivo de Apple
+      # (apple-app-site-association) con el Team ID de la cuenta (scripts/aasa.mjs; sin el secreto, no se escribe)
+      - name: Enlaces de la web a la app de iPhone
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: node scripts/aasa.mjs dist
+      # (v0.207) la app empaquetada, para los trozos de la prueba de punta a punta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          retention-days: 3
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  # «npm test» en tres trozos a la vez (scripts/pruebas.mjs; el reparto, por lo que tarda cada archivo en
+  # test/pruebas-tiempos.json). No necesita la app empaquetada: empieza a la vez que «empaquetar».
+  pruebas:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        trozo: [1, 2, 3]
     env:
       # En hora de España, como los móviles de los atletas y la base («Europe/Madrid»): en UTC, de 0:00 a 1:00 (o 2:00 en
       # verano) las pruebas y la base estaban en días distintos y fallaban las que dependen de «hoy»
@@ -34,40 +75,26 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Lógica, permisos (RLS), capa de datos, demo y envío de notificaciones
-        run: npm test
-      - name: Empaquetar
-        run: npm run build
-      # (11/12/2026) Los enlaces de la web que abren la app de iPhone y las contraseñas del Llavero: el archivo de Apple
-      # (apple-app-site-association) con el Team ID de la cuenta (scripts/aasa.mjs; sin el secreto, no se escribe)
-      - name: Enlaces de la web a la app de iPhone
+      - name: Lógica, permisos (RLS), capa de datos, demo y envío de notificaciones (trozo ${{ matrix.trozo }} de 3)
+        # (cada archivo escribe en el registro lo que ha tardado: node scripts/tiempos-ci.mjs <ejecución> lo vuelve a apuntar)
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: node scripts/aasa.mjs dist
-      # (v0.207) la app empaquetada, para los cuatro trozos de la prueba de punta a punta
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist
-          include-hidden-files: true
-          retention-days: 3
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
+          FBE_TROZO: ${{ matrix.trozo }}/3
+        run: node scripts/pruebas.mjs
 
-  # (v0.207) La prueba de punta a punta, en cuatro trozos a la vez (de unos 75 minutos a unos 25). El trozo 1 lleva el flujo
-  # principal; las demás partes se reparten entre los otros tres (test/e2e.test.mjs, FBE_TROZO). Si alguna parte falla, se
-  # repite sola una vez; si pasa a la segunda, cuenta como «suelta» (un aviso en el resumen, sin parar la publicación).
+  # (v0.207) La prueba de punta a punta, en trozos a la vez. El trozo 1 lleva el flujo principal (unos 17 minutos); las
+  # demás partes se reparten entre los otros según lo que tarda cada una (test/e2e.test.mjs, FBE_TROZO, test/e2e-tiempos.json).
+  # (18/12/2026) De cuatro trozos a siete: con cuatro, cada uno tardaba 30-36 minutos; con siete, unos 17, lo mismo que el
+  # flujo principal, que no se puede partir. Si alguna parte falla, se repite sola una vez; si pasa a la segunda, cuenta
+  # como «suelta» (un aviso en el resumen, sin parar la publicación).
   e2e:
-    needs: pruebas
+    needs: empaquetar
     runs-on: ubuntu-24.04
-    # Lo normal son unos 22 minutos (el doble si un trozo se repite entero): con tope, una máquina atascada no ocupa 6 horas
-    timeout-minutes: 75
+    # Lo normal son unos 17 minutos (el doble si un trozo se repite entero): con tope, una máquina atascada no ocupa 6 horas
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        trozo: [1, 2, 3, 4]
+        trozo: [1, 2, 3, 4, 5, 6, 7]
     env:
       TZ: Europe/Madrid
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -83,14 +110,14 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Prueba de punta a punta en Chrome (trozo ${{ matrix.trozo }} de 4)
+      - name: Prueba de punta a punta en Chrome (trozo ${{ matrix.trozo }} de 7)
         shell: bash
         env:
-          FBE_TROZO: ${{ matrix.trozo }}/4
+          FBE_TROZO: ${{ matrix.trozo }}/7
         # Si falla, las últimas líneas salen como anotación en el resumen de la ejecución (sin abrir el registro completo)
         run: |
           set -o pipefail
-          anotar() { grep -v '  ✓' "$1" | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'; }
+          anotar() { grep -v -e '  ✓' -e '^── ' "$1" | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'; }
           if FBE_INFORME=e2e-partes.json npm run e2e 2>&1 | tee e2e.log; then exit 0; fi
           # Si se quedó colgada (el vigía de e2e.test.mjs la corta a los 8 minutos sin una comprobación), lo que venía
           # detrás no ha llegado a pasar: se repite el trozo entero una vez
@@ -128,7 +155,7 @@ jobs:
           retention-days: 7
 
   publicar:
-    needs: [pruebas, e2e]
+    needs: [empaquetar, pruebas, e2e]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
