@@ -4,7 +4,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, Capa, TresLineas } from '../comunes.jsx';
 import { esPorSuCuenta, NOMBRE_PRIMERAS_4, WEB_FBE, CORREO_CONTACTO, nombreBloque } from '../../logica/esencial.js';
-import { MENSAJE_ESENCIAL, estadoEsencial, fechaLarga, plantillaEsencial, PORTAL_ESENCIAL } from '../../logica/esencial-alta.js';
+import { MENSAJE_ESENCIAL, estadoEsencial, fechaLarga, plantillaEsencial, PORTAL_ESENCIAL, enPausaPorPago, TEXTOS_PAGO } from '../../logica/esencial-alta.js';
+import { esApp } from '../nativo.js';
 import { hoyISO, sumarDias, hace, lunesDe } from '../../logica/fechas.js';
 import { semanaDelPlan, leccionDe } from '../../logica/esencial-lecciones.js';
 import { fijarAjustes, conDirecto, encendido } from '../../logica/esencial-respuestas.js';
@@ -351,6 +352,24 @@ export function TarjetaMarcas() {
       </section>
       {abierta && <HojaMarcas datos={d} alCerrar={() => setAbierta(false)} />}
     </>
+  );
+}
+
+// (17/12/2026, punto 5; migración 137) pagó en la web y Stripe avisa de que no ha entrado el cobro: su plan, en pausa hasta
+// que se cobre. En la web, el portal de Stripe; dentro de una app de tienda, sin enlace a otro cobro (Apple 3.1.1)
+export function TarjetaPago() {
+  const enLaApp = esApp();
+  return (
+    <section class="nota-coach tarjeta-pago" aria-label="Tu pago" role="status">
+      <Icono n="pausa" />
+      <div class="pila-s">
+        <strong>{TEXTOS_PAGO.titulo}</strong>
+        <span class="peq">{TEXTOS_PAGO.cuerpo}</span>
+        {enLaApp
+          ? <span class="peq secundario" data-pago="app">{TEXTOS_PAGO.appAntes} <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a> {TEXTOS_PAGO.appDespues}</span>
+          : <a class="btn btn-primario btn-peq" style="justify-self:start" href={PORTAL_ESENCIAL} target="_blank" rel="noopener" data-pago="web"><Icono n="enlace" /> {TEXTOS_PAGO.boton}</a>}
+      </div>
+    </section>
   );
 }
 
@@ -895,6 +914,9 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
     return () => { vivo = false; quitar?.(); };
   }, [atleta.estado]);
   if (atleta.estado === 'baja') return <TarjetaMarcas />;
+  // (17/12/2026, punto 5; 137) no ha entrado su cobro de la web: en pausa hasta que se cobre. El aviso va bajo el héroe
+  // (Hoy.jsx, TarjetaPago); aquí, solo sus marcas: ni el cierre de la semana ni la siguiente hasta que se cobre
+  if (enPausaPorPago(atleta)) return <TarjetaMarcas />;
   const conPlan = !!p?.bloque;
   // (17/12/2026, «que sepa siempre qué hace») la semana de su plan: en las dos primeras, lo que no es de hoy va plegado
   const nPlan = conPlan ? semanaDelPlan(p.bloques, p.actual?.fecha_inicio) : null;

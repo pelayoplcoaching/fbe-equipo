@@ -106,6 +106,8 @@ const HojaAvisosEsencial = perezoso(() => import('./Esencial.jsx'), 'HojaAvisosE
 const ConceptosHoy = perezoso(() => import('../Conceptos.jsx'), 'ConceptosHoy', { mientras: null });
 // (v0.245) todo lo suyo de Hoy (sus tarjetas, en su orden), en una pieza: lo que se le añada no pesa al abrir la app
 const HoyEsencial = perezoso(() => import('./Esencial.jsx'), 'HoyEsencial', { mientras: null });
+// (17/12/2026, punto 5; 137) no ha entrado su cobro de la web: el aviso, justo bajo el héroe
+const TarjetaPago = perezoso(() => import('./Esencial.jsx'), 'TarjetaPago', { mientras: null });
 // (1.0.5, punto 13) la racha compartida, de FBE Esencial y de FBE Equipo
 const RachaHoy = perezoso(() => import('./RachaCompartida.jsx'), 'RachaHoy', { mientras: null });
 
@@ -292,7 +294,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
         <Contenido p={p} atleta={atleta} abrirSesion={abrirSesion} irA={irA} checkinSemana={checkinSemana} salud={salud} noLeidos={noLeidos} recargar={() => recargar(true)}
           sinBienvenida={propio || !hechos.datos || verBienvenida} alVerPrimera={verPrimera ? () => setVerPrimera(false) : null}
           esencial={porSuCuenta && !propio && atleta.estado !== 'baja' ? { cuestionario: cuestionario.datos, abrirCuestionario: (desde = null) => setVerCuestionario(desde || true) } : null}
-          trasHeroe={esperaEsencial && verPasos ? <BienvenidaEsencial bloque={p?.bloque} /> : bajoHeroe ? (
+          trasHeroe={!propio && porSuCuenta && atleta.estado === 'pausado' && atleta.esencial_stripe === true ? <TarjetaPago /> : esperaEsencial && verPasos ? <BienvenidaEsencial bloque={p?.bloque} /> : bajoHeroe ? (
             <>
               <BienvenidaEsencial bloque={p?.bloque} />
               <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} />

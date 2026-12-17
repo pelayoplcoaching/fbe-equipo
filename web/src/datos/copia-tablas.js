@@ -78,6 +78,7 @@ export const FUERA_DE_COPIA = Object.freeze({
   presencia: 'quién está conectado ahora mismo',
   apple_suscripciones: '(133) las suscripciones de FBE Esencial compradas con Apple: las tiene Apple y la app las vuelve a pedir al abrirse',
   apple_tokens: '(134) el permiso de Entrar con Apple de cada cuenta: solo lo lee el servidor, para retirarlo al borrar la cuenta; Apple lo vuelve a dar al entrar',
+  stripe_suscripciones: '(137) las suscripciones de FBE Esencial pagadas en la web: las tiene Stripe y cada aviso suyo las vuelve a escribir',
   chat_cupos: 'el contador del límite de mensajes por minuto',
   comunidad_cupos: 'el contador del límite de publicaciones por minuto',
   travesia_envios: 'el registro de envíos de La travesía, solo para que no se repitan',

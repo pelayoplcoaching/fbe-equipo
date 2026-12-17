@@ -143,4 +143,15 @@ export const TEXTOS_SUSCRIPCION = {
   webAntes: 'Desde la app no se puede abrir. Entra en atletas.fuerzabasadaenevidencia.com desde el navegador, con tu cuenta, y en Respuestas busca «baja». O escribe a',
   webDespues: 'y Pelayo te ayuda.',
 };
+// (17/12/2026, punto 5; migración 137) pagó en la web y no ha entrado el cobro: Stripe lo avisa y su ficha queda en pausa
+// hasta que se cobre (Esencial.jsx, TarjetaPago). En la web, el botón del portal; en una app de tienda, sin enlace (como
+// TEXTOS_SUSCRIPCION.web).
+export const enPausaPorPago = (atleta) => atleta?.estado === 'pausado' && atleta?.esencial_stripe === true;
+export const TEXTOS_PAGO = {
+  titulo: 'Tu plan está en pausa',
+  cuerpo: 'No ha entrado el último cobro de FBE Esencial. En cuanto se cobre, tu plan sigue donde lo dejaste.',
+  boton: 'Revisar mi pago',
+  appAntes: 'Desde la app no se puede abrir: entra en atletas.fuerzabasadaenevidencia.com desde el navegador, con tu cuenta. O escribe a',
+  appDespues: 'y Pelayo te ayuda.',
+};
 

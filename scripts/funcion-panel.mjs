@@ -5,6 +5,7 @@
 //   supabase/reloj-panel.ts                  (migración 058, supabase/functions/reloj: el modo reloj del Apple Watch)
 //   supabase/youtube-canal-panel.ts          (059, supabase/functions/youtube-canal: los últimos vídeos del canal del coach)
 //   supabase/apple-compras-panel.ts          (133, supabase/functions/apple-compras: FBE Esencial comprado con Apple)
+//   supabase/stripe-esencial-panel.ts        (137, supabase/functions/stripe-esencial: FBE Esencial pagado en la web con Stripe)
 // Es exactamente el mismo código empaquetado; las pruebas comprueban que están al día: npm run funcion-panel
 import { build } from 'esbuild';
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -39,6 +40,13 @@ const CABECERAS = {
     '// Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: apple-compras → pega TODO este archivo →',
     '// Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama Apple, sin sesión; la de la app la comprueba ella).',
     '// Secretos: APPLE_COMPRAS_CLAVE (el .p8), APPLE_COMPRAS_CLAVE_ID y APPLE_COMPRAS_EMISOR. Código: supabase/functions/apple-compras.',
+  ],
+  'stripe-esencial': [
+    '// FBE Equipo · función «stripe-esencial» en un solo archivo (generado; no lo edites a mano).',
+    '// Supabase → Edge Functions → Deploy a new function → Via Editor → nombre: stripe-esencial → pega TODO este archivo →',
+    '// Deploy. Después, en sus ajustes, desactiva «Verify JWT» (la llama Stripe, sin sesión; vale la firma de cada aviso).',
+    '// Secreto: STRIPE_WEBHOOK_SECRET (el «Signing secret» del webhook en Stripe, whsec_…). Para el correo usa los de los avisos',
+    '// (RESEND_API_KEY, AVISOS_REMITENTE y APP_URL). Necesita la migración 137. Código: supabase/functions/stripe-esencial.',
   ],
 };
 

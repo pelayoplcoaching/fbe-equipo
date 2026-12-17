@@ -180,8 +180,18 @@ check(/Ya tienes plan de carrera/.test((await falla(() => CE.pedirPlan(b, p1)))?
 
 console.log('\nSe puede repetir');
 await db.exec(superusuario);
+// (17/12/2026) con una posterior ya puesta (la 137), la 136 se niega a repetirse: es su seguro de siempre. Para probar que
+// repetirla no rompe nada, se apartan un momento las posteriores (como en test/esfuerzo-122.test.mjs)
+const SQL_136 = readFileSync(new URL('../supabase/migraciones/136_carrera_esencial.sql', import.meta.url), 'utf8');
+const despues = (await db.query('select numero from fbe_migraciones where numero > 136 order by numero')).rows.map((x) => Number(x.numero));
+if (despues.length) {
+  const e = await falla(() => db.exec(SQL_136));
+  check(!!e && /ya tiene la migración \d+: repetir la 136 desharía sus cambios/.test(e.message || ''), 'con una posterior ya puesta, no se deja repetir (su seguro)');
+  await db.exec(superusuario);
+  await db.exec('delete from fbe_migraciones where numero > 136');
+}
 let otraVez = null;
-try { await db.exec(readFileSync(new URL('../supabase/migraciones/136_carrera_esencial.sql', import.meta.url), 'utf8')); } catch (e) { otraVez = e; }
+try { await db.exec(SQL_136); } catch (e) { otraVez = e; }
 check(!otraVez && Number((await db.query(`select count(*) n from carrera_peticiones`)).rows[0].n) === 3, 'la 136 se puede repetir sin romper nada (las peticiones se quedan)');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

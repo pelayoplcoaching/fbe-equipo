@@ -6,6 +6,12 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.336': {
+    // (17/12/2026: FBE Esencial pagado en la web, solo (punto 5, «Sí, empieza»): con la migración 137 y la función
+    // stripe-esencial, a quien paga le llega su código por correo, si falla el cobro su plan queda en pausa y con la baja se
+    // cierra; la semana 5 tras un parón sale de sus marcas con la rebaja de la vuelta; la receta de Heura, sin la marca. Cada
+    // cosa sale en su sitio cuando toca: aquí no sale nada)
+  },
   '0.335': {
     // (17/12/2026: ajustes y seguimiento, puntos 1-4 y 8-10 de «claude/propuesta-esencial-siguiente.md», aprobados por Pelayo
     // a las 15:06 con sus textos. Lo de FBE Esencial («Lo que la app sabe de ti», «Tu suscripción» en Cuenta, tus pruebas en
