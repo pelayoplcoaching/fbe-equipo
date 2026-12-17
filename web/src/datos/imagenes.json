@@ -5573,6 +5573,105 @@
     },
     "color": "#594c7f"
   },
+  "ico-luna": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-luna-96.3e3a52ae.webp",
+      "192": "imagenes/icono/ico-luna-192.a8bd2e60.webp"
+    },
+    "color": "#564967"
+  },
+  "ico-rayo": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-rayo-96.1e06c33c.webp",
+      "192": "imagenes/icono/ico-rayo-192.ffa84213.webp"
+    },
+    "color": "#4d3a4a"
+  },
+  "ico-ojo-abierto": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-ojo-abierto-96.24078e9c.webp",
+      "192": "imagenes/icono/ico-ojo-abierto-192.46a72f08.webp"
+    },
+    "color": "#4a4069"
+  },
+  "ico-letra": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-letra-96.b3f2b49a.webp",
+      "192": "imagenes/icono/ico-letra-192.8d7eef5e.webp"
+    },
+    "color": "#45396e"
+  },
+  "ico-intercambiar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-intercambiar-96.70eab22e.webp",
+      "192": "imagenes/icono/ico-intercambiar-192.0e630392.webp"
+    },
+    "color": "#36276b"
+  },
+  "ico-gesto": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-gesto-96.1f813db3.webp",
+      "192": "imagenes/icono/ico-gesto-192.a1923445.webp"
+    },
+    "color": "#524872"
+  },
+  "ico-movil": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-movil-96.a4cc954f.webp",
+      "192": "imagenes/icono/ico-movil-192.3f2a88ac.webp"
+    },
+    "color": "#5f5183"
+  },
+  "ico-teclado": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-teclado-96.3aa0f186.webp",
+      "192": "imagenes/icono/ico-teclado-192.f3919479.webp"
+    },
+    "color": "#625494"
+  },
+  "ico-cara": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "96": "imagenes/icono/ico-cara-96.56ecc86d.webp",
+      "192": "imagenes/icono/ico-cara-192.9e8bc915.webp"
+    },
+    "color": "#564a86"
+  },
   "informe": {
     "proporcion": [
       5,

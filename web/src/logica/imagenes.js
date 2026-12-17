@@ -388,6 +388,8 @@ export const ICONOS_IMG = [
   'nutricion', 'receta', 'atletas', 'equipo', 'perfil', 'mensaje', 'video', 'imagen', 'micro',
   'altavoz', 'campana', 'checkin', 'plantillas', 'biblioteca', 'historial', 'bandeja', 'escudo', 'candado',
   'privacidad', 'tema', 'paleta', 'sol', 'nube', 'lluvia', 'nieve', 'niebla', 'tormenta',
+  // (17/12/2026) los nueve de Ajustes que iban de línea (lámina de «claude/ajustes-iconos-prompts.md»)
+  'luna', 'rayo', 'ojo-abierto', 'letra', 'intercambiar', 'gesto', 'movil', 'teclado', 'cara',
 ];
 export const imagenIcono = (n) => (ICONOS_IMG.includes(n) ? `ico-${n}` : null);
 
