@@ -89,7 +89,7 @@ console.log('Con los navegadores, en la misma pasada (envio.js)');
   const ecdh = nodeCrypto.createECDH('prime256v1'); ecdh.generateKeys();
   const b64 = (b) => Buffer.from(b).toString('base64url');
   const vapidPar = nodeCrypto.createECDH('prime256v1'); vapidPar.generateKeys();
-  const vapid = { VAPID_PUBLICA: b64(vapidPar.getPublicKey()), VAPID_PRIVADA: b64(vapidPar.getPrivateKey()), AVISOS_CONTACTO: 'mailto:avisos@fbe.test' };
+  const vapid = { VAPID_PUBLICA: b64(vapidPar.getPublicKey()), VAPID_PRIVADA: b64(Buffer.concat([Buffer.alloc(32), vapidPar.getPrivateKey()]).subarray(-32)), AVISOS_CONTACTO: 'mailto:avisos@fbe.test' };
   const navegador = { id: 's-web', endpoint: 'https://fcm.googleapis.com/fcm/send/abc', p256dh: b64(ecdh.getPublicKey()), auth: b64(nodeCrypto.randomBytes(16)), vapid: null, fallos: 0 };
   const iphone = { id: 's-ios', endpoint: `apns:${token}`, p256dh: null, auth: null, vapid: null, fallos: 0 };
   const iphoneViejo = { id: 's-ios-viejo', endpoint: `apns:${'b2'.repeat(32)}`, p256dh: null, auth: null, vapid: null, fallos: 0 };
