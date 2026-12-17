@@ -208,7 +208,7 @@ c3: apuntes.css estilos.css progreso-visual-2.css
 cab: atletas-lista.css estilos.css
 cab-equipo: equipo-belleza.css estilos.css
 cab-ilu: belleza.css diseno.css imagenes.css
-cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css capitulos.css diseno.css estilos.css momentos.css pulido.css serie.css vista-c.css
+cabecera: ambas-a.css belleza-a.css belleza-b.css belleza.css capitulos.css diseno.css estilos.css explica.css momentos.css pulido.css serie.css vista-c.css
 cabecera-grande: belleza-b.css belleza.css capitulos.css coach-revisar.css diseno.css estilos.css vista-c.css
 cadencia: diseno.css personal.css
 cadencia-v: diseno.css personal.css
@@ -1256,7 +1256,7 @@ ss-activa: coach-programar.css estilos.css
 ss-etq: belleza-a.css estilos.css
 ss-letra: diseno.css estilos.css
 suave: estilos.css progreso-visual-2.css registro-actividad.css
-sub: ambas-a.css diseno.css estilos.css
+sub: ambas-a.css diseno.css estilos.css explica.css
 sub-seccion: estilos.css visual.css
 sube: diseno.css estilos.css progreso-visual-2.css progreso-visual.css registro-actividad.css revision.css visual.css
 subir: diseno.css estilos.css

@@ -35,6 +35,8 @@ const AbrirViaje = perezoso(() => import('./EsencialVida.jsx'), 'AbrirViaje', { 
 const HojaMarcasAhora = perezoso(() => import('./EsencialVida.jsx'), 'HojaMarcasAhora', { mientras: null });
 // (v0.255) «Tus pruebas»: la tarjeta cuando toca y su trozo en «Tu trimestre» (con la 108)
 const TarjetaPruebas = perezoso(() => import('./EsencialPruebas.jsx'), 'TarjetaPruebas', { mientras: null });
+// (17/12/2026) la misma tarjeta, para ponerla fuera de «Más cosas de hoy» (Esencial.jsx)
+export function PruebasDeHoy({ p }) { return <TarjetaPruebas p={p} n={semanaDelPlan(p?.bloques, p?.actual?.fecha_inicio) || p?.actual?.numero || null} />; }
 const PruebasTrimestre = perezoso(() => import('./EsencialPruebas.jsx'), 'PruebasTrimestre', { mientras: null });
 
 function usePrevia() {
@@ -348,7 +350,9 @@ function AntesDePagar({ que, r, alVer, alCerrar }) {
 }
 
 // ---------- Abajo, en Hoy: el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y el diario ----------
-export function CercaAbajo({ p, cuestionario = null, recargar }) {
+// pruebasFuera: la tarjeta de las pruebas va fuera, a la vista (17/12/2026: en las dos primeras semanas, lo de aquí va plegado
+// en «Más cosas de hoy», y las pruebas de partida son de lo que toca en la primera)
+export function CercaAbajo({ p, cuestionario = null, recargar, pruebasFuera = false }) {
   const { api, backend, atleta } = useApp();
   const hoy = hoyISO();
   const w = p?.actual || null;
@@ -412,7 +416,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar }) {
         </section>
       )}
       {toca && <ComoVamos momento={toca} n={n} alEnviar={() => notas.recargar(true)} />}
-      <TarjetaPruebas p={p} n={n} />
+      {!pruebasFuera && <TarjetaPruebas p={p} n={n} />}
       {antes && <AntesDePagar que={antes} r={susc.datos || null} alCerrar={cerrarAntes}
         alVer={() => { setTituloHoja({ titulo: TITULO_ANTES[antes.tipo], arte: antes.tipo === 'anio' ? 'esencial-anio' : 'esencial-primer-mes' }); setHoja('trimestre'); cerrarAntes(); }} />}
       {trimestre && (

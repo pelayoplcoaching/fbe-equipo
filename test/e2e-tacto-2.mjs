@@ -144,7 +144,8 @@ export async function probarTacto2({ navegador, check, base = 'http://localhost:
     await hojaC.locator('.lista-elegir button[aria-pressed="false"]').first().waitFor();
     const otro = (await hojaC.locator('.lista-elegir button[aria-pressed="false"]').first().locator('span').first().textContent()).trim();
     await hojaC.locator('.lista-elegir button[aria-pressed="false"]').first().click();
-    check(await hasta(async () => (await orden())[0] === otro && (await toast.textContent()).includes(`Ahora: ${otro}`) && await toast.locator('.toast-accion').count() === 1, 5000),
+    // (17/12/2026, «que sepa siempre qué hace», 15) en FBE Esencial la pastilla dice qué cambia y desde cuándo («Cambias … por …: solo hoy»)
+    check(await hasta(async () => { const t = await toast.textContent(); return (await orden())[0] === otro && (t.includes(`Ahora: ${otro}`) || (/^Cambias .+: solo hoy\./.test(t) && t.includes(otro.toLowerCase()))) && await toast.locator('.toast-accion').count() === 1; }, 5000),
       `(211) cambiar ${o0[0]} por ${otro}: la tarjeta pasa al nuevo y la pastilla trae «Deshacer»`);
     await toast.locator('.toast-accion').click();
     check(await hasta(async () => (await orden())[0] === o0[0], 4000), 'y «Deshacer» vuelve al que tenías');

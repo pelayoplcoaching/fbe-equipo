@@ -872,6 +872,7 @@ const QueNecesitas = perezoso(() => import('./EsencialAyuda.jsx'), 'QueNecesitas
 // (v0.246) «que no entrenen solos»: arriba, el saludo del día y lo que toca atender; abajo, el reto, su trimestre y el diario
 const CercaArriba = perezoso(() => import('./EsencialCerca.jsx'), 'CercaArriba', { mientras: null });
 const CercaAbajo = perezoso(() => import('./EsencialCerca.jsx'), 'CercaAbajo', { mientras: null });
+const PruebasDeHoy = perezoso(() => import('./EsencialCerca.jsx'), 'PruebasDeHoy', { mientras: null });
 // (v0.247) la vida real: de viaje, sus días de verdad, pasar a tres días, su objetivo… (ui/atleta/EsencialVida.jsx)
 const VidaArriba = perezoso(() => import('./EsencialVida.jsx'), 'VidaArriba', { mientras: null });
 // (v0.260) la constancia: el aviso suave, el plan mínimo, antes de la baja y la semana 6 (ui/atleta/EsencialConstancia.jsx;
@@ -940,12 +941,15 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
       {/* (v0.246) el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y lo que la app ha hecho por él
           (17/12/2026, «que sepa siempre qué hace», 1) en sus dos primeras semanas, plegado: lo de arriba es lo que toca */}
       {conPlan && (empezando ? (
+        <>
+        <PruebasDeHoy p={p} />
         <details class="exp-mas-hoy" data-mas-hoy="">
           <summary class="exp-mas-hoy-t"><span>Más cosas de hoy</span><Icono n="abajo" /></summary>
           <div class="pila">
-            <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} />
+            <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} pruebasFuera />
           </div>
         </details>
+        </>
       ) : <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} />)}
       {/* (v0.245) «¿Qué necesitas?»: lo que más se pregunta, a un toque, y lo que abre cada aviso */}
       <QueNecesitas p={p} cuestionario={cuestionario} recargarPrograma={recargar} />

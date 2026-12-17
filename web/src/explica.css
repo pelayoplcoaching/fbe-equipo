@@ -68,3 +68,13 @@
 /* (20) En el panel de Pelayo */
 .exp-coach-sin { margin: 0; }
 .exp-coach-claro { margin: 0; }
+
+/* (12) Con la letra grande y el movil estrecho, el "?" de Hoy no cabe junto a la marca, la fecha y el avatar: la fecha se
+   quita (la marca "FBE Esencial" se salia de su caja: a 360 px con "Muy grande", 37 px; con la letra normal, por debajo de
+   375 px). Medido a 320, 360, 375, 390, 393, 402 y 430 px. */
+@media (max-width: 420px) {
+  html[data-letra] .cabecera:has(> .exp-ayuda-b) > .sub:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: none; }
+}
+@media (max-width: 370px) {
+  .cabecera:has(> .exp-ayuda-b) > .sub:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: none; }
+}

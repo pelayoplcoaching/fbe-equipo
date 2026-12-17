@@ -148,7 +148,7 @@ export async function probarReferencia({ navegador, check, base = 'http://localh
       const kg = ej.getByLabel(new RegExp(`^(Kilos|Libras)[^·]* de la serie ${n}`));
       if (await kg.count() && !(await kg.first().inputValue())) await kg.first().fill((await kg.first().getAttribute('placeholder')) || '40');
       await ej.getByLabel(`Repeticiones de la serie ${n}`).fill(String(reps));
-      await ej.getByRole('button', { name: new RegExp(`^(RPE|Te sobran|Esfuerzo)[^·]* de la serie ${n}|de la serie ${n}.*(sobran|RPE)`, 'i') }).first().click();
+      await ej.getByRole('button', { name: new RegExp(`^(RPE|Te sobran|Esfuerzo)[^·]* de la serie ${n}|de la serie ${n}.*(sobran|RPE)|^Cuántas te sobraban en la serie ${n}:`, 'i') }).first().click();
       await p.locator('.teclado-serie[data-campo="rpe"]').getByRole('button').filter({ hasText: new RegExp(`^${rpe}`) }).first().click();
       await p.waitForTimeout(300);
       if (await teclado.count()) await teclado.getByRole('button', { name: 'Ocultar el teclado' }).click({ timeout: 4000 }).catch(() => {});

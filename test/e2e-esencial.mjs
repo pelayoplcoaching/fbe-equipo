@@ -1334,7 +1334,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       const dicho = await p.waitForFunction((par) => (par ? /Esta semana toca/ : /semana de marcas/).test(document.querySelector('.ayu-ej .ayu-ej-x')?.textContent || ''), parado, { timeout: 15000 }).then(() => true).catch(() => false);
       check(dicho && (parado ? /Esta semana toca 3 × 10 a 12 repeticiones/ : /Empiezas con 85 kg/).test(await ej.locator('.ayu-ej-x').textContent()), `en el ejercicio, «¿Por qué esto?»: «Empiezas con 85 kg: sale de lo que moviste en tu semana de marcas»${parado ? ' (hoy, con diez días o más sin entrenar: solo lo que toca)' : ''} [${((await ej.locator('.ayu-ej-x').textContent().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 200)}]`);
       await ej.getByRole('button', { name: 'Dudas' }).click();
-      check((await ej.locator('.ayu-ej-d .ayu-palabra').count()) === 5, 'y «Dudas»: las cinco de siempre');
+      check((await ej.locator('.ayu-ej-d .ayu-palabra').count()) === 7, 'y «Dudas»: las cinco de siempre y (17/12/2026) «No tengo esta máquina» y «No me da tiempo»');
       await ej.getByRole('button', { name: 'No llego a las repeticiones' }).click();
       check(/Apunta las que hagas, sin maquillarlas/.test(await ej.locator('.ayu-ej-x').textContent().catch(() => '')), 'con su respuesta en el sitio («No llego a las repeticiones»)');
       await desborda(p, 'el ejercicio con su «¿Por qué?» y sus dudas');
