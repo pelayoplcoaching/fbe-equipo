@@ -93,11 +93,15 @@ console.log('\nLa semana 5 y la receta');
 const def = (await su(`select pg_get_functiondef('public.esencial_semana_siguiente(jsonb,uuid)'::regprocedure) d`))[0].d;
 check(/quitar_series/.test(def) && /greatest\(1, v_series - \(v_jp ->> 'quitar_series'\)::int\)/.test(def) && /esencial_esfuerzo_hipertrofia/.test(def),
   'la semana 5 quita a la plantilla las series de la vuelta (quitar_series), con lo de la 123 dentro');
-await su(`insert into recetas (nombre) values ('Heura al estilo fajita con arroz y alubias')`);
+await su(`insert into recetas (nombre, ingredientes, preparacion) values ('Heura al estilo fajita con arroz y alubias', '[{"nombre":"Heura en tiras","cantidad":150,"unidad":"g"}]', 'Saltea la heura con el pimiento.'),
+  ('Hamburguesa  de Heura al plato con ensalada', '[{"nombre":"Hamburguesa de heura","cantidad":1}]', null), ('Ensalada de queso', '[{"nombre":"Queso fresco","cantidad":80,"unidad":"g"}]', 'Sin nada de eso.')`);
 await db.exec('reset role;');
 await db.exec((await import('node:fs')).readFileSync(new URL('../supabase/migraciones/137_stripe_esencial.sql', import.meta.url), 'utf8'));
-check((await su(`select count(*)::int n from recetas where nombre = 'Tiras vegetales al estilo fajita con arroz y alubias'`))[0].n === 1
-  && (await su(`select count(*)::int n from recetas where nombre ilike '%heura%fajita%'`))[0].n === 0, 'la receta, sin marca en el nombre; y la migración se puede repetir');
+const rec = Object.fromEntries((await su(`select nombre, ingredientes, preparacion from recetas where nombre in ('Tiras vegetales al estilo fajita con arroz y alubias', 'Hamburguesa vegetal al plato con ensalada', 'Ensalada de queso')`)).map((x) => [x.nombre, x]));
+const tiras = rec['Tiras vegetales al estilo fajita con arroz y alubias'], hamb = rec['Hamburguesa vegetal al plato con ensalada'];
+check(tiras && hamb && tiras.ingredientes[0].nombre === 'Proteína vegetal en tiras' && tiras.preparacion === 'Saltea la proteína vegetal con el pimiento.' && hamb.ingredientes[0].nombre === 'Hamburguesa de proteína vegetal'
+  && rec['Ensalada de queso']?.preparacion === 'Sin nada de eso.' && (await su(`select count(*)::int n from recetas where nombre ~* 'heura' or ingredientes::text ~* 'heura' or coalesce(preparacion, '') ~* 'heura'`))[0].n === 0,
+  'las dos recetas, sin la marca en el nombre ni en sus ingredientes ni en su preparación (las demás, igual); y la migración se puede repetir');
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 process.exit(fallos ? 1 : 0);

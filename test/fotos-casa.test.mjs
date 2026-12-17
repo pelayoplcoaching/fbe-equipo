@@ -21,6 +21,9 @@ check(idFotoCasa({ 'tortilla de patata': 'f005' }, 'Tortilla de patata') === 'ca
 
 check(idFotoCasa(NOMBRES, 'Heura al estilo fajita con arroz y alubias') === 'casa-f200' && idFotoCasa(NOMBRES, 'Tiras vegetales al estilo fajita con arroz y alubias') === 'casa-f200',
   '(17/12/2026) la receta renombrada sin marca («Tiras vegetales al estilo fajita…») tiene su foto, también mientras la base aún tenga el nombre de antes');
+check(idFotoCasa(NOMBRES, 'Hamburguesa de heura al plato con ensalada') === 'casa-f373' && idFotoCasa(NOMBRES, 'Hamburguesa vegetal al plato con ensalada') === 'casa-f373',
+  '(17/12/2026) y la «Hamburguesa vegetal al plato con ensalada», igual');
+check(!Object.keys(NOMBRES).some((k) => /\bheura\b/.test(k)), 'ninguna foto lleva ya la marca en el nombre de su receta');
 
 console.log('\nLos datos y los archivos');
 const ids = Object.keys(LISTA);

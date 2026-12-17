@@ -9,7 +9,7 @@ export const NOVEDADES = {
   '0.336': {
     // (17/12/2026: FBE Esencial pagado en la web, solo (punto 5, «Sí, empieza»): con la migración 137 y la función
     // stripe-esencial, a quien paga le llega su código por correo, si falla el cobro su plan queda en pausa y con la baja se
-    // cierra; la semana 5 tras un parón sale de sus marcas con la rebaja de la vuelta; la receta de Heura, sin la marca. Cada
+    // cierra; la semana 5 tras un parón sale de sus marcas con la rebaja de la vuelta; las dos recetas con la marca en el nombre, sin ella. Cada
     // cosa sale en su sitio cuando toca: aquí no sale nada)
   },
   '0.335': {

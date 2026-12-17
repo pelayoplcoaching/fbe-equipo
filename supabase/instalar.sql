@@ -45147,7 +45147,9 @@ insert into public.fbe_migraciones (numero) values (136)  -- (3) número de esta
 --     el servidor (service_role). stripe_invitacion_enviada() apunta que el correo ya salió.
 --   * La semana 5 (esencial_semana_siguiente, la de la 123): con quitar_series en una pauta, la plantilla pierde esas
 --     series (la vuelta tras un parón: desde 2 semanas, una menos).
---   * La receta «Heura al estilo fajita con arroz y alubias» pasa a «Tiras vegetales al estilo fajita con arroz y alubias»
+--   * La receta «Heura al estilo fajita con arroz y alubias» pasa a «Tiras vegetales al estilo fajita con arroz y alubias» y
+--     «Hamburguesa de heura al plato con ensalada», a «Hamburguesa vegetal al plato con ensalada» (sin la marca tampoco en
+--     sus ingredientes ni en su preparación)
 --     (con su misma foto).
 --   * stripe_137(): no hace nada; la app la llama para saber que la base ya tiene esto.
 --
@@ -45366,10 +45368,31 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- 2. La receta, sin marca en el nombre
+-- 2. Las recetas, sin marca (Pelayo, 17/12/2026: «Tiras vegetales al estilo fajita…» y, a las 21:14, «Hamburguesa vegetal
+--    al plato con ensalada»). En el nombre, los dos nombres nuevos; en los ingredientes y la preparación de cualquier
+--    receta, la palabra de la marca pasa a «proteína vegetal». Una receta que no admita el cambio (por largo) se queda como
+--    está y la base lo avisa (no para la migración).
 -- ---------------------------------------------------------------------
-update public.recetas set nombre = 'Tiras vegetales al estilo fajita con arroz y alubias', actualizada_en = now()
- where nombre = 'Heura al estilo fajita con arroz y alubias';
+do $$
+declare r record;
+begin
+  for r in select id from public.recetas
+            where nombre ~* '\mheura\M' or coalesce(preparacion, '') ~* '\mheura\M' or ingredientes::text ~* '\mheura\M' loop
+    begin
+      update public.recetas set
+        nombre = case lower(regexp_replace(btrim(nombre), '\s+', ' ', 'g'))
+                   when 'heura al estilo fajita con arroz y alubias' then 'Tiras vegetales al estilo fajita con arroz y alubias'
+                   when 'hamburguesa de heura al plato con ensalada' then 'Hamburguesa vegetal al plato con ensalada'
+                   else nombre end,
+        preparacion = regexp_replace(regexp_replace(preparacion, '\mHEURA\M|\mHeura\M', 'Proteína vegetal', 'g'), '\mheura\M', 'proteína vegetal', 'gi'),
+        ingredientes = regexp_replace(regexp_replace(ingredientes::text, '\mHEURA\M|\mHeura\M', 'Proteína vegetal', 'g'), '\mheura\M', 'proteína vegetal', 'gi')::jsonb,
+        actualizada_en = now()
+      where id = r.id;
+    exception when others then
+      raise notice 'La receta % se queda como estaba: %', r.id, sqlerrm;
+    end;
+  end loop;
+end $$;
 
 -- ---------------------------------------------------------------------
 -- 3. FBE Esencial pagado en la web: Stripe
