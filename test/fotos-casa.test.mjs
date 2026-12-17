@@ -19,6 +19,9 @@ check(claveReceta(null) === '' && claveReceta('') === '' && idFotoCasa(NOMBRES, 
 check(idFotoCasa({ 'tortilla de patata': 'f005' }, 'Tortilla de patata') === 'casa-f005' && idFotoCasa({ 'tortilla de patata': 'f005' }, 'TORTILLA  de patata.') === 'casa-f005'
   && idFotoCasa({ 'tortilla de patata': 'f005' }, 'Tortilla de patata y cebolla') === null, 'la foto va con el nombre entero de la receta: otra receta parecida no la hereda');
 
+check(idFotoCasa(NOMBRES, 'Heura al estilo fajita con arroz y alubias') === 'casa-f200' && idFotoCasa(NOMBRES, 'Tiras vegetales al estilo fajita con arroz y alubias') === 'casa-f200',
+  '(17/12/2026) la receta renombrada sin marca («Tiras vegetales al estilo fajita…») tiene su foto, también mientras la base aún tenga el nombre de antes');
+
 console.log('\nLos datos y los archivos');
 const ids = Object.keys(LISTA);
 const numeros = Object.values(NOMBRES);

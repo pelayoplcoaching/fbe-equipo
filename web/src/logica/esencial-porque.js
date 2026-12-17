@@ -45,6 +45,11 @@ export function explicar(h) {
   if (h.novato) {
     if (h.por_tiempo) return con('marca', 'Con tus marcas', 'Empiezas donde lo dejaste en tu semana de marcas.');
     if (d.kg == null) return con('marca', 'Busca tu peso', 'No quedó ningún peso apuntado en tu semana de marcas: busca el peso como el primer día.');
+    // (17/12/2026, Pelayo) tras un parón, de sus marcas con la rebaja de la vuelta (algo menos de peso y, si la quita, una serie menos)
+    if (h.tipo === 'vuelta' || h.semana === 'vuelta') {
+      const menos = Number(h.quita_series) > 0;
+      return con('marca', `Sales con ${kilos(d.kg)}`, `Empiezas con ${kilos(d.kg)}: sale de lo que moviste en tu semana de marcas${movidos(h) ? ` (${kilos(movidos(h))})` : ''}, con algo menos de peso${menos ? ' y una serie menos' : ''} porque vuelves después de unos días sin entrenar.`);
+    }
     return con('marca', `Sales con ${kilos(d.kg)}`, `Empiezas con ${kilos(d.kg)}: sale de lo que moviste en tu semana de marcas${movidos(h) && movidos(h) !== d.kg ? ` (${kilos(movidos(h))}, y te salió con margen)` : ''}.`);
   }
   if (h.semana === 'descarga' || h.tipo === 'descarga') {

@@ -161,6 +161,9 @@ export function semanaSiguienteEsencial(t, { p = {}, atletaId, hoy, uuid, ahoraI
       if (jp) {
         const v = { ...nueva };
         if (!p.novato) for (const c of CAMPOS_MOTOR) v[c] = jp[c] ?? null;
+        // (137, Pelayo, 17/12/2026) tras un parón, la semana 5 sale de sus marcas con la rebaja de la vuelta: también las
+        // series que quita la vuelta (quitar_series, como mucho 2), sobre las de la plantilla
+        if (p.novato && Number.isInteger(Number(jp.quitar_series)) && Number(jp.quitar_series) >= 1 && Number(q.series) > 1) v.series = Math.max(1, Number(q.series) - Math.min(2, Number(jp.quitar_series)));
         if (v.series == null) v.series = q.series;
         v.carga_sugerida_kg = jp.carga_sugerida_kg ?? null;
         const tiempo = porTiempo(ej), max = 60, tp = tope(ej);

@@ -119,7 +119,11 @@ export function proponerSemana({ pautas = [], sesiones = [], series = {}, ejerci
       r = { tipo: 'mantener', propuesta: desdeLoHecho(l, p, { porSuCuenta }), orientativa: null, motivo: `Semana a medias (${hechas} de ${total} sesiones): se repite tal cual`, alternativas: [], avisos: [] };
       frenos.push({ id: 'semana_a_medias', texto: 'Semana a medias' });
     } else if (modo === 'vuelta') {
-      r = { tipo: 'vuelta', propuesta: aplicarVuelta(p, tramo, { nombre, reglas: R }), orientativa: null, motivo: motivoVuelta(dias, tramo), alternativas: [{ id: 'mantener', etiqueta: 'Mantener', propuesta: campos(p) }], avisos: [] };
+      // (17/12/2026, Pelayo: la semana 5 de FBE Esencial, «de sus marcas, con la rebaja») por su cuenta, si la pauta no
+      // llevaba kilos (la semana de marcas: los pone la persona), la vuelta parte de los que movió, no de una pauta vacía
+      const sinKg = p.carga_sugerida_kg == null && !(Array.isArray(p.series_detalle) && p.series_detalle.some((x) => x?.kg != null));
+      const desde = porSuCuenta && sinKg && l.kgTrabajo > 0 ? { ...p, carga_sugerida_kg: l.kgTrabajo } : p;
+      r = { tipo: 'vuelta', propuesta: aplicarVuelta(desde, tramo, { nombre, reglas: R }), orientativa: null, motivo: motivoVuelta(dias, tramo), alternativas: [{ id: 'mantener', etiqueta: 'Mantener', propuesta: campos(desde) }], avisos: [] };
       frenos.push({ id: 'paron', texto: `Parón de ${dias} días` });
     } else if (modo === 'mantenimiento') {
       r = { tipo: 'mantenimiento', propuesta: aplicarMantenimiento(p, { reglas: R }), orientativa: null, motivo: 'Mantenimiento: mismas cargas con menos series', alternativas: [{ id: 'mantener', etiqueta: 'Sin recortar', propuesta: campos(p) }], avisos: [] };

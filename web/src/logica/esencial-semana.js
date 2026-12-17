@@ -150,7 +150,14 @@ export function semanaDesdePropuesta({ sesiones = [], pautas = {}, pares = {}, s
         return sube ? { ...base, ...sube } : base;
       }
       if (!f || ['pregunta', 'sin_tocar'].includes(f.tipo) || !f.propuesta) return base;
-      if (soloKilos) return { ...base, carga_sugerida_kg: f.propuesta.carga_sugerida_kg ?? base.carga_sugerida_kg };
+      if (soloKilos) {
+        const kilos = { ...base, carga_sugerida_kg: f.propuesta.carga_sugerida_kg ?? base.carga_sugerida_kg };
+        // (17/12/2026, Pelayo) tras un parón, la semana 5 sale de sus marcas con la rebaja de la vuelta: los kilos ya
+        // vienen rebajados y la plantilla pierde las series que quita la vuelta (desde 2 semanas, una). Las series de la
+        // semana 5 son las de la plantilla (las pone la base): aquí solo va cuántas quitar (quitar_series; migración 137)
+        const menos = f.tipo === 'vuelta' ? Number(f.antes?.series) - Number(f.propuesta?.series) : 0;
+        return menos > 0 ? { ...kilos, quitar_series: menos } : kilos;
+      }
       return { ...base, ...Object.fromEntries(DEL_MOTOR.map((c) => [c, f.propuesta[c] ?? null])) };
     }),
   }));

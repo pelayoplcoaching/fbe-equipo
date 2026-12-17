@@ -114,7 +114,7 @@ console.log('\nEn la demo: la revisión de Tomás, semana a semana');
 // (La demo se siembra según el día en que se abre. El domingo a Tomás le salen diez días sin entrenar, que para el motor
 // ya es un parón (frenos.paron = 10): su semana 5 se prepara «de vuelta», sin los kilos de sus marcas. Falló en la primera
 // pasada de un domingo (29/11/2026). Aquí se cuenta el caso de siempre, así que el reloj de la prueba se pone en el
-// miércoles de esta semana. Si lo del domingo es lo que se quiere es una regla del motor: pendiente de decidir con Pelayo.)
+// miércoles de esta semana. Decidido por Pelayo el 17/12/2026: tras un parón, la semana 5 sale de sus marcas con la rebaja de la vuelta (y en FBE Esencial el parón empieza en 14 días); se prueba en test/esencial-paron-s5.test.mjs.)
 desfase += (2 - ((new Date().getDay() + 6) % 7)) * 864e5;
 const bd = crearBackendMemoria({ semilla: () => semillaDemo(hoyISO(), { esencial: true }), persistir: false });
 const api = crearApi(bd);

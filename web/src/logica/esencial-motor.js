@@ -595,6 +595,8 @@ export function propuestaEsencial({ d: apuntado, base, tipo = 'siguiente', ejerc
         ...(partidas[p.id] ? { peso_partida: { kg: partidas[p.id], texto: textoPartidaPorque(partidas[p.id]) } } : {}),
         ...(vueltaPeso[p.id] ? { peso_no_sale: { de: vueltaPeso[p.id].de, kg: vueltaPeso[p.id].kg, motivo: vueltaPeso[p.id].motivo } } : {}),
         ...(pasos[p.id] ? { paso: pasos[p.id] } : {}),
+        // (17/12/2026) la semana 5 tras un parón: las series que quita la vuelta a la plantilla (las quita la base, 137)
+        ...(nueva?.quitar_series ? { quita_series: nueva.quitar_series } : {}),
         hecho: [...(hechas[p.id] || [])].filter((x) => Number(x.reps) > 0 && !x.sustituto_id).sort((x, y) => (Number(x.numero) || 0) - (Number(y.numero) || 0))
           .map((x) => ({ kg: Number(x.kg) > 0 ? Number(x.kg) : null, reps: Number(x.reps), rpe: x.rpe != null ? Number(x.rpe) : null })),
         antes: campos(p), despues: nueva ? campos(nueva) : null,

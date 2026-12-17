@@ -7,9 +7,12 @@
 export const claveReceta = (nombre) => String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, ' ').trim();
 
+// (17/12/2026) Nombres que han cambiado: mientras la base aún tenga el de antes, la receta sigue con su foto
+export const NOMBRE_ANTES = { 'heura al estilo fajita con arroz y alubias': 'tiras vegetales al estilo fajita con arroz y alubias' };
+
 // La imagen de la casa de una receta (su id en la lista de imagenes), o null si aun no tiene
 export function idFotoCasa(nombres, nombre) {
-  const k = claveReceta(nombre);
+  const k = NOMBRE_ANTES[claveReceta(nombre)] || claveReceta(nombre);
   const f = k && nombres ? nombres[k] : null;
   return f ? `casa-${f}` : null;
 }
