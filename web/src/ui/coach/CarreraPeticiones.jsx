@@ -3,13 +3,21 @@
 // «No aceptar», con lo que le quieras decir. Fuera del arranque.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, olvidarRecuerdos } from '../comunes.jsx';
-import { textoPeticion, guardarIntencion } from '../../logica/carrera-esencial.js';
+import { textoPeticion, guardarIntencion, PEDIR_CARRERA } from '../../logica/carrera-esencial.js';
 import { fmtCorta } from '../../logica/fechas.js';
 import * as CE from '../../datos/api-carrera-esencial.js';
 
-export function PeticionesCarrera({ abrir }) {
+// Apagado (PEDIR_CARRERA), los atletas no pueden pedir: no se pregunta nada (salvo en la demo con «?previa=1»)
+export function PeticionesCarrera(props) {
+  const { modo } = useApp();
+  let previa = false;
+  try { previa = modo === 'demo' && /[?&]previa=1(&|$)/.test(location.search); } catch { /* */ }
+  return PEDIR_CARRERA || previa ? <ListaPeticiones {...props} /> : null;
+}
+function ListaPeticiones({ abrir }) {
   const { backend, aviso } = useApp();
-  const lista = useCarga(() => CE.peticionesPendientes(backend), []);
+  // (como el resto del panel: al volver a Atletas a los pocos segundos, lo recordado, sin volver a preguntar)
+  const lista = useCarga(() => CE.peticionesPendientes(backend), [], { recuerdo: 'carrera-peticiones' });
   const [no, setNo] = useState(null);
   const [texto, setTexto] = useState('');
   const [ocupado, una] = useUnaVez();
