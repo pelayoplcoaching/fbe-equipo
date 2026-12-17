@@ -26,28 +26,15 @@ import { kmMedio } from '../../logica/carrera-avisos.js';
 import { mananaPendiente, limpiarManana, respuestaManana, DONDE_MANANA, PIERNA_MANANA, COMO_MANANA } from '../../logica/carrera-salud.js';
 import { planDiaCarrera, esSemanaDeCarrera, trasLaCarrera } from '../../logica/carrera-dia.js';
 import { esPorSuCuenta, sinTuCoach } from '../../logica/esencial.js';
+import { pautaDeCarrera, leerSemaforo, guardarSemaforo } from './carrera-pauta.js';
 // (1.0.5, punto 9) FBE Esencial: su salida de la semana y dejar el plan (aparte, fuera del arranque)
 const SalidaEsencial = perezoso(() => import('./CarreraEsencial.jsx'), 'SalidaEsencial', { mientras: null });
 const DejarCarrera = perezoso(() => import('./CarreraEsencial.jsx'), 'DejarCarrera', { mientras: null });
 
 const DIA_CORTO = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V', 6: 'S', 7: 'D' };
-// ¿Es una pauta de carrera con estructura (tipo, zona o partes)?
-export const pautaDeCarrera = (p) => !!p && p.modalidad === 'carrera' && !!(p.tipo || p.zona || (Array.isArray(p.partes) && p.partes.length));
-
-// ---------- el semáforo, en este móvil hasta que termina la sesión (y entonces va con lo que apunta) ----------
-// Se guarda con el día: vale ese día y el siguiente; después (o al cerrar la sesión de la app) se olvida
-const CLAVE_SEMAFORO = (id) => `fbe-semaforo-${id}`;
-export function leerSemaforo(sesionId) {
-  try {
-    const [v, dia] = String(localStorage.getItem(CLAVE_SEMAFORO(sesionId)) || '').split('|');
-    if (!['verde', 'ambar', 'rojo'].includes(v) || !dia || dia < sumarDias(hoyISO(), -1)) { localStorage.removeItem(CLAVE_SEMAFORO(sesionId)); return null; }
-    return v;
-  } catch { return null; }
-}
-function guardarSemaforo(sesionId, v) {
-  try { if (v) localStorage.setItem(CLAVE_SEMAFORO(sesionId), `${v}|${hoyISO()}`); else localStorage.removeItem(CLAVE_SEMAFORO(sesionId)); } catch { /* sin almacenamiento: solo en pantalla */ }
-}
-export function olvidarSemaforo(sesionId) { guardarSemaforo(sesionId, null); }
+// ¿Es una pauta de carrera? y el semáforo: en ./carrera-pauta.js (los usa la tarjeta del cardio de Hoy sin traer este
+// archivo al arranque, 18/12/2026)
+export { pautaDeCarrera, leerSemaforo, olvidarSemaforo } from './carrera-pauta.js';
 
 // Sus zonas (de su ficha de carrera), recordadas mientras la app está abierta
 function useCarreraMia() {

@@ -5,7 +5,7 @@ import { useApp, useCarga, Hoja, Icono, Avatar, useSinCoach } from '../comunes.j
 import { retoDelMes, ordenarAfines, textoAfin, albumHitos, textoAlbum } from '../../logica/compania.js';
 import { hoyISO, fmtCorta } from '../../logica/fechas.js';
 import { useAgenda } from './Vida.jsx';
-import { useNombreLista } from './Musica.jsx';
+import { useNombreLista } from './musica-ficha.js';
 import { vibrar } from '../hapticos.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenHitoAlbum } from '../../logica/imagenes.js';

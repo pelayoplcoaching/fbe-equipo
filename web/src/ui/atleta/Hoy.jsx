@@ -1,7 +1,5 @@
 import { ApunteAlPaso } from './ApunteAlPaso.jsx';
 import { pedirVistaPerfil } from './perfil-vista.js';
-import { TarjetaApuntes } from './ApuntesTarjeta.jsx';
-import { TarjetaTravesia } from './TravesiaTarjeta.jsx';
 import { CuentaMeta } from './Trato.jsx';
 import { TarjetaVida, BotonSemanaDificil } from './Vida.jsx';
 import { RetoDelMes } from './Compania.jsx';
@@ -12,7 +10,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { vibrar } from '../hapticos.js';
 import { sonarFBE } from '../sonido.js';
 import { Fragment } from 'preact';
-import { VideoSemanaHoy, DirectoHoy } from '../Videos.jsx';
 import { GuiaSugerida, MitoDeLaSemana } from '../GuiasHoy.jsx';
 import { pedirSubProgreso } from './sub-progreso.js';
 import { FinDePagina, Siluetas, Reserva, useApp, useCarga, Icono, Disco, Cargando, Vacio, ErrorCaja, Marca, Hoja, Paso, usePreferencia, cuando, Pista, Avatar, useApuntar, IcoIos, CapaIcono } from '../comunes.jsx';
@@ -21,9 +18,7 @@ import { BandaConexion, BandaDemo } from '../App.jsx';
 import { VerArchivo } from '../archivos-perezoso.jsx';
 import { TarjetaSemana, HistoriaSemana, viajeHistoria } from './TuSemana.jsx';
 import { Bienvenida, PrimerosPasos, PrimeraSesion } from './Bienvenida.jsx';
-import { AvisoLogros } from '../Logros.jsx';
 import { AvisosCoach } from '../Avisos.jsx';
-import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
 import { dondeEstas } from '../../logica/donde-estas.js';
 import { lineaSemana, textoConociendo, TEXTO_DISCOS, PISTA_CIFRAS, semanaDelPlan } from '../../logica/esencial-explica-corto.js';
 import { NOMBRE_GRUPO, pauta, NOMBRE_FOCO, NOMBRE_INTENCION, NOMBRE_PRIORIDAD, NOMBRE_TIPO_SESION, etiquetasSuperserie, duracionEstimada, tendenciaPeso, ritmoPeso, estadoPeso, num, signo } from '../../logica/calculos.js';
@@ -37,7 +32,6 @@ import { diaDeCheckin, fmtConDia, hoyISO, desdeISO, rangoSemana, diasEntre, suma
 import { cicloDeHoy } from '../../logica/ciclo-hoy.js';
 import { queToca, diaPrevistoValido, cuandoDia } from '../../logica/plan.js';
 import { sesionSaltada, textoSaltada, cambiosSaltada, BOTON_SALTADA, BOTON_LA_DE_HOY } from '../../logica/saltada.js';
-import { PlanSemana } from './Plan.jsx';
 import { HabitosHoy } from './Habitos.jsx';
 import { TarjetaNotificaciones } from '../Notificaciones.jsx';
 import { enlaceAppStore, ofrecerAppStore, PASO_APP_STORE } from '../../logica/app-store.js';
@@ -47,21 +41,17 @@ import { NutricionHoy, ComidaEsencialPendiente } from './Nutricion.jsx';
 import { conNutricion, conEntrenamiento } from '../../logica/nivel.js';
 import { conCarrera } from '../../logica/carrera.js';
 import { tonoDia } from '../../logica/paleta.js';
-import { CarreraHoy, TuCarrera } from './Carrera.jsx';
 import { MenuHoy } from './MenuHoy.jsx';
 import { planVigente, planParaPeso } from '../../logica/nutricion.js';
 import { ajuste } from '../ajustes.js';
 import { AvisoCobro } from './Cobro.jsx';
 import { TarjetaCuestionario } from './CuestionarioTarjeta.jsx';
 import { pendiente } from '../../logica/cuestionario.js';
-import { TarjetaObjetivos, useObjetivosPropuestos } from './ObjetivosTuyos.jsx';
-import { TarjetaSuplementos, useSuplementos } from './Suplementos.jsx';
+import { useObjetivosPropuestos, useSuplementos } from './cargas-hoy.js';
 import { AvisoPausa } from '../Pausas.jsx';
 import { TarjetaCardio } from './TarjetaCardio.jsx';
 import { ArteSesion } from './ArteSesion.jsx';
 import { cardioValido, cardioHechoValido, textoCardio, textoCardioHecho } from '../../logica/cardio.js';
-import { TarjetaMes } from './TuMes.jsx';
-import { TarjetaAnio } from './TuAnio.jsx';
 import { RecordatorioCompartir } from '../RecordatorioCompartir.jsx';
 import { textoCierreAuto } from '../../logica/cierre.js';
 import { TarjetaAniversario } from '../Celebracion.jsx';
@@ -80,10 +70,29 @@ import { Diales } from './Diales.jsx';
 import { leerPanel, seccionesHoy, alternarSeccion } from '../../logica/hoy-panel.js';
 import { deFuera } from '../../logica/tiempo.js';
 import { useTiempo, TiempoHoy, resumenParaHoy } from './Tiempo.jsx';
-import { AvisoViaje } from './Viaje.jsx';
 import { semanasObjetivo, semanaEnCurso, cardioDelCalendario, esCarrera, carrerasDeLaSemana } from '../../logica/semana-natural.js';
 import { sesionConCola, CLAVES_COPIA } from '../../logica/sin-red.js';
 import { perezoso } from '../perezoso.jsx';
+// (18/12/2026) Las tarjetas de Hoy que solo salen en algunos días o a algunos atletas (la carrera, el informe del bloque, tu
+// mes y tu año, el viaje, los suplementos, los objetivos, el aviso de una medalla, el vídeo de la semana y el directo), en
+// sus trozos: no se cargan al abrir la app, sino al salir. Los datos de suplementos y objetivos se piden igual desde el
+// principio (./cargas-hoy.js)
+const CarreraHoy = perezoso(() => import('./Carrera.jsx'), 'CarreraHoy', { mientras: null });
+const TuCarrera = perezoso(() => import('./Carrera.jsx'), 'TuCarrera', { mientras: null });
+const InformeBloque = perezoso(() => import('../InformeBloque.jsx'), 'InformeBloque', { mientras: null });
+const TarjetaBloque = perezoso(() => import('../InformeBloque.jsx'), 'TarjetaBloque', { mientras: null });
+const TarjetaMes = perezoso(() => import('./TuMes.jsx'), 'TarjetaMes', { mientras: null });
+const TarjetaAnio = perezoso(() => import('./TuAnio.jsx'), 'TarjetaAnio', { mientras: null });
+const AvisoViaje = perezoso(() => import('./Viaje.jsx'), 'AvisoViaje', { mientras: null });
+const TarjetaSuplementos = perezoso(() => import('./Suplementos.jsx'), 'TarjetaSuplementos', { mientras: null });
+const TarjetaObjetivos = perezoso(() => import('./ObjetivosTuyos.jsx'), 'TarjetaObjetivos', { mientras: null });
+const AvisoLogros = perezoso(() => import('../Logros.jsx'), 'AvisoLogros', { mientras: null });
+const VideoSemanaHoy = perezoso(() => import('../Videos.jsx'), 'VideoSemanaHoy', { mientras: null });
+const DirectoHoy = perezoso(() => import('../Videos.jsx'), 'DirectoHoy', { mientras: null });
+// (y lo del estante «Para aprender», que está más abajo y con su hueco guardado, y el plan de la semana, que se abre al tocar)
+const TarjetaApuntes = perezoso(() => import('./ApuntesTarjeta.jsx'), 'TarjetaApuntes', { mientras: null });
+const TarjetaTravesia = perezoso(() => import('./TravesiaTarjeta.jsx'), 'TarjetaTravesia', { mientras: null });
+const PlanSemana = perezoso(() => import('./Plan.jsx'), 'PlanSemana', { mientras: null });
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
 const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
 

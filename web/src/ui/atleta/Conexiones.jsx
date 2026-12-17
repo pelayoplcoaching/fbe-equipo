@@ -20,14 +20,10 @@ import { fmtCorta } from '../../logica/fechas.js';
 import { num } from '../../logica/calculos.js';
 import { miles } from '../../logica/celebracion.js';
 import { esPorSuCuenta, quienLee } from '../../logica/esencial.js';
+import { useIntegraciones } from './cargas-hoy.js';
+export { useIntegraciones };
 
 export const PREF_ATAJO_ENTRENO = 'fbe-atajo-entreno';
-
-// (api.integraciones: undefined sin la 051)
-export function useIntegraciones(deps = []) {
-  const { api, atleta, propio } = useApp();
-  return useCarga(() => (!atleta?.id ? Promise.resolve({ sin: true }) : api.integraciones().then((i) => (i === undefined || i === null ? { sin: true } : i)).catch(() => ({ sin: true }))), [atleta?.id, ...deps]);
-}
 
 export function Conexiones({ salud }) {
   const { atleta, propio } = useApp();

@@ -11,7 +11,7 @@
 //     BotonMusica (la música a mano durante la sesión) y la invitación a poner la tuya
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, useSinCoach } from '../comunes.jsx';
-import { spotify, urlIncrustar, altoIncrustado, tieneLista, tipoMusica, esEnlaceCorto, busquedaRitmo, fichaVigente, musicaDeLaSesion, etiquetaOrigen, cadenciaDe, ajustarCadencia, bpmDeToques, encajaRitmo, TOQUE_REINICIO_MS, normalizarTramos, tramoCadencia, duracionTramos, uriSpotify, esSesionTest, vuelveDeParon, musicaDeFase, ETIQUETAS_LISTA, urlIncrustarOtro, altoIncrustadoOtro, portadaYoutube } from '../../logica/musica.js';
+import { spotify, urlIncrustar, altoIncrustado, tieneLista, tipoMusica, esEnlaceCorto, busquedaRitmo, musicaDeLaSesion, etiquetaOrigen, cadenciaDe, ajustarCadencia, bpmDeToques, encajaRitmo, TOQUE_REINICIO_MS, normalizarTramos, tramoCadencia, duracionTramos, uriSpotify, esSesionTest, vuelveDeParon, musicaDeFase, ETIQUETAS_LISTA, urlIncrustarOtro, altoIncrustadoOtro } from '../../logica/musica.js';
 import { hoyISO } from '../../logica/fechas.js';
 import { apuntarReproductor } from './musica-control.js';
 import { nombreMusica, urlMusica } from '../../logica/personal.js';
@@ -20,38 +20,15 @@ import { prepararAudio, tono, vibrarCorto } from './sesion-audio.js';
 import { usePersonal } from './Personal.jsx';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { perezoso } from '../perezoso.jsx';
+import { useFicha, useNombreLista } from './musica-ficha.js';
+export { useFicha, useNombreLista };
 import { pluginNativo, esApp } from '../nativo.js';
 // (1.0.4) Apple Music, en la app de iPhone que lo trae (ui/atleta/AppleMusica.jsx, en su trozo)
 const AppleMusicaPerezosa = perezoso(() => import('./AppleMusica.jsx'), 'AppleMusica', { mientras: null });
 const MandoAppleMusica = perezoso(() => import('./AppleMusica.jsx'), 'MandoAppleMusica', { mientras: null });
 
-// ---------- La ficha pública de un enlace de Spotify (nombre y portada), recordada una semana en el dispositivo ----------
-const CLAVE_FICHAS = 'fbe-fichas-musica';
-const leerFichas = () => { try { return JSON.parse(localStorage.getItem(CLAVE_FICHAS) || '{}') || {}; } catch { return {}; } };
-async function fichaSpotify(url) {
-  if (!spotify(url)) return null;
-  const todas = leerFichas();
-  // (v0.129) la de hace más de una semana se pide otra vez, pero si no se puede (sin cobertura), vale la vieja
-  const { usar, pedir } = fichaVigente(todas[url]);
-  if (usar && !pedir) return usar;
-  // (solo el enlace limpio: sin el ?si= de quien lo compartió)
-  const s = spotify(url);
-  let j;
-  try {
-    const r = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${s.tipo}/${s.id}`)}`, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-    if (!r.ok) return usar;
-    j = await r.json();
-  } catch { return usar; }
-  const thumb = /^https:\/\/[a-z0-9.-]+\.(scdn\.co|spotifycdn\.com)\//i.test(String(j.thumbnail_url || '')) ? j.thumbnail_url : null;
-  const f = { titulo: String(j.title || '').slice(0, 120), thumb, t: Date.now() };
-  const nuevas = Object.fromEntries(Object.entries({ ...todas, [url]: f }).sort((a, b) => b[1].t - a[1].t).slice(0, 40));
-  try { localStorage.setItem(CLAVE_FICHAS, JSON.stringify(nuevas)); } catch { /* sin almacenamiento: se pide otra vez */ }
-  return f;
-}
-export function useFicha(url) {
-  // (música 3) de un vídeo de YouTube, su portada (sin pedir nada: i.ytimg.com); el nombre, el del servicio
-  return useCarga(() => (spotify(url) ? fichaSpotify(url).catch(() => null) : Promise.resolve(portadaYoutube(url) ? { titulo: null, thumb: portadaYoutube(url), t: Date.now() } : null)), [url]);
-}
+// La ficha pública de un enlace (useFicha) y el nombre de una lista (useNombreLista), en ./musica-ficha.js: los usa Hoy
+// (el reto del mes) y no deben traer al arranque todo este archivo (18/12/2026)
 
 // El reproductor de Spotify, al tocar. (v0.129) Compacto de entrada (el play y la canción), «Ver la lista entera» en las
 // listas y los álbumes, en negro con la app en oscuro y «Quitar el reproductor» (deja de sonar y Spotify sale de la app)
@@ -118,10 +95,6 @@ export function Reproductor({ url, titulo = 'Spotify' }) {
 export function NombreLista({ url }) {
   const ficha = useFicha(url);
   return <>{ficha.datos?.titulo || nombreMusica(url)}</>;
-}
-export function useNombreLista(url) {
-  const ficha = useFicha(url);
-  return url ? ficha.datos?.titulo || nombreMusica(url) : null;
 }
 
 // (v0.129) Al pegar un enlace: qué es (portada, nombre y tipo), antes de guardarlo. De los enlaces cortos de Spotify,

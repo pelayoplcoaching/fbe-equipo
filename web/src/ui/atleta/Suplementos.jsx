@@ -9,6 +9,8 @@ import { fechaMadrid } from '../../logica/fechas.js';
 import { usePiezaWidget } from '../nativo.js';
 import { Imagen, hayImagen } from '../Imagen.jsx';
 import { imagenSuplemento } from '../../logica/imagenes.js';
+import { useSuplementos } from './cargas-hoy.js';
+export { useSuplementos };
 
 // (imágenes, tanda 11) el dibujo del suplemento, si es de la lista de FBE
 // (5/12/2026, belleza ronda B) el que no tiene dibujo (los de texto libre y alguno de la lista), con su inicial en una
@@ -17,10 +19,6 @@ export const Dibujo = ({ s }) => (hayImagen(imagenSuplemento(s)) ? <Imagen id={i
   : <span class="supl-img fbB14-sin" aria-hidden="true">{String(s?.nombre || '').trim().charAt(0).toUpperCase()}</span>);
 
 // Sus suplementos y lo que ha marcado (null sin la 077 o en el modo atleta del coach: no se ofrece nada)
-export function useSuplementos() {
-  const { api, atleta, propio } = useApp();
-  return useCarga(() => (propio ? Promise.resolve(null) : api.suplementos().catch(() => null)), [atleta.id, propio], { recuerdo: `suplementos:${atleta.id}` });
-}
 
 // En Hoy: lo que toma, para marcarlo con un toque (solo si tiene alguno)
 export function TarjetaSuplementos({ estado }) {

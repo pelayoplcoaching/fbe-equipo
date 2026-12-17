@@ -10,14 +10,12 @@ import { conEntrenamiento } from '../../logica/nivel.js';
 import { conCarrera, leerTiempo, fmtTiempo } from '../../logica/carrera.js';
 import { hoyISO, sumarDias, fmtCorta, fechaMadrid } from '../../logica/fechas.js';
 import { deVista, vista, enLibras, etiquetaPeso, nombrePeso, pesoTxt } from '../../logica/unidades.js';
+import { useObjetivosPropuestos } from './cargas-hoy.js';
+export { useObjetivosPropuestos };
 
 const DISTANCIAS = [[5, '5 km'], [10, '10 km'], [21.1, 'Media'], [42.2, 'Maratón']];
 
 // Sus propuestas y cuándo contestó (null sin la 076: la app no ofrece nada de esto)
-export function useObjetivosPropuestos() {
-  const { api, atleta, propio } = useApp();
-  return useCarga(() => (propio ? Promise.resolve(null) : api.objetivosPropuestos().catch(() => null)), [atleta.id, propio], { recuerdo: `objetivos-propuestos:${atleta.id}` });
-}
 
 // El día en que empezó su bloque de ahora (el del bloque o, si no lo tiene, el de su primera semana)
 export const inicioDelBloque = (p) => p?.bloque?.fecha_inicio || (p?.semanas || []).map((w) => w.fecha_inicio).filter(Boolean).sort()[0] || null;

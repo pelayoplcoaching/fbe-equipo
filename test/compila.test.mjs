@@ -187,8 +187,15 @@ import { readFileSync } from 'node:fs';
 // cuentas de Progreso, que ya están al abrir; la racha compartida, un trozo propio). Medido: 1863535 y 642606 bytes
 // (app de Android, rama app-android, 16/12/2026) +1 KB: saber si es la app de Android (sin los plugins del iPhone), su token
 // de Google para los avisos (la 135) y los textos de Health Connect que están al abrir. Medido: 1864543 y 643003 bytes
+// (v0.336.1, 18/12/2026, noche) −246 KB (−80 comprimidos): las tarjetas de Hoy que solo salen algunos días o a algunos
+// atletas (carrera, informe del bloque, tu mes, tu año, viaje, suplementos, objetivos, aviso de medalla, vídeo de la
+// semana, directo, el estante «Para aprender») y el plan de la semana, que se abre al tocar, pasan a sus trozos; la
+// tarjeta del cardio pide en su trozo la pauta de carrera y el metrónomo. Lo que se pedía con ellas y Hoy necesita desde
+// el principio (los datos de suplementos, objetivos y calendario; la ficha de una lista de música; si una pauta es de
+// carrera) queda al abrir en archivos pequeños (ui/atleta/cargas-hoy.js, musica-ficha.js, carrera-pauta.js). Medido:
+// 1613152 y 561432 bytes; estilos, 979424 y 173170
 const PRESUPUESTO = {
-  js: { crudo: 1821, gz: 628 },
+  js: { crudo: 1576, gz: 549 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la
@@ -199,7 +206,7 @@ const PRESUPUESTO = {
   // (v0.331.2, 16/12/2026, el reloj desde «Empezar» y con el RPE: +1 KB sin comprimir, sin CSS nuevo) al cambiar el trozo de
   // la sesión, el reparto copia al común cinco reglas más para no cambiar empates (el «antes» del reloj de la sesión y de
   // «La última vez», el tempo y la respuesta de Pelayo). Medido: 997669 y 176337 bytes
-  css: { crudo: 974, gz: 172 },
+  css: { crudo: 957, gz: 170 },
 };
 
 let ok = 0, fallos = 0;

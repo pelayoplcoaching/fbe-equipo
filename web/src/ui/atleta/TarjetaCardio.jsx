@@ -3,11 +3,15 @@
 import { Icono } from '../comunes.jsx';
 import { num } from '../../logica/calculos.js';
 import { NOMBRE_MODALIDAD, cardioHechoValido, textoCardioHecho, textoSaludCardio, palabrasEsfuerzo } from '../../logica/cardio.js';
-import { DetalleCarreraSesion, pautaDeCarrera } from './Carrera.jsx';
+import { pautaDeCarrera } from './carrera-pauta.js';
 import { TiempoSesion } from './Tiempo.jsx';
 import { deFuera } from '../../logica/tiempo.js';
-import { Cadencia } from './Musica.jsx';
 import { tramosDeCarrera } from '../../logica/musica.js';
+import { perezoso } from '../perezoso.jsx';
+// (18/12/2026) La pauta de carrera y el metrónomo, en sus trozos: solo salen con una carrera o un cardio con cadencia, y
+// así la carrera y la música no se cargan al abrir la app
+const DetalleCarreraSesion = perezoso(() => import('./Carrera.jsx'), 'DetalleCarreraSesion', { mientras: null });
+const Cadencia = perezoso(() => import('./Musica.jsx'), 'Cadencia', { mientras: null });
 
 // Qué toca, cuánto y a qué esfuerzo; y, hecha, lo que se hizo
 export function TarjetaCardio({ pauta, hecho, completada, sesionId = null }) {

@@ -3,7 +3,10 @@
 import { useRef, useState } from 'preact/hooks';
 import { useApp, useCarga, Icono, Hoja, Segmentos, usePreferencia, Reserva, descargar as descargarArchivo } from '../comunes.jsx';
 import { semanaTipo, repartirComoSiempre, textoDias } from '../../logica/personal.js';
-import { HojaSuscripcion, useIntegraciones } from './Conexiones.jsx';
+import { useIntegraciones } from './cargas-hoy.js';
+import { perezoso } from '../perezoso.jsx';
+// (18/12/2026) La hoja del calendario, en su trozo (se abre al tocar): las conexiones no se cargan al abrir la app
+const HojaSuscripcion = perezoso(() => import('./Conexiones.jsx'), 'HojaSuscripcion', { mientras: null });
 import { HojaCompartir } from '../compartir-perezoso.jsx';
 import { datosPlanSemana } from '../../logica/compartir.js';
 import { diaPrevistoValido, cuandoDia, repartir, calendarioICS, LETRAS_DIA } from '../../logica/plan.js';
