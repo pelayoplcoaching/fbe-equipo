@@ -1,30 +1,37 @@
 // (18/12/2026) Vuelve a apuntar lo que tarda cada prueba en GitHub, para que los trozos sigan igualados al crecer.
 //   node scripts/tiempos-ci.mjs <número de la ejecución de «Pruebas y publicación»>
-// Baja los informes que deja cada trozo (artefactos «tiempos-pruebas-N» y «tiempos-e2e-N»), y pone sus tiempos en
-// test/pruebas-tiempos.json (archivos de «npm test») y test/e2e-tiempos.json (partes de la prueba de punta a punta).
-// Lo que no se haya pasado en esa ejecución conserva su tiempo de antes. Necesita «gh» con acceso al repositorio.
+// Lee el registro de esa ejecución (gh run view --log): cada trozo de «npm test» escribe «── test/x.mjs: 12.3 s» al
+// acabar cada archivo (scripts/pruebas.mjs) y cada trozo de la prueba de punta a punta, «── <parte>: 45 s» al acabar cada
+// parte (test/e2e.test.mjs, con FBE_INFORME). Lo pone en test/pruebas-tiempos.json y test/e2e-tiempos.json; lo que no se
+// haya pasado en esa ejecución conserva su tiempo de antes. Necesita «gh» con acceso al repositorio.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const run = process.argv[2];
 if (!/^\d+$/.test(run || '')) { console.log('Uso: node scripts/tiempos-ci.mjs <número de la ejecución>'); process.exit(1); }
-const dir = mkdtempSync(join(tmpdir(), 'tiempos-'));
-execFileSync('gh', ['run', 'download', run, '-p', 'tiempos-*', '-D', dir], { stdio: 'inherit' });
+const log = execFileSync('gh', ['run', 'view', run, '--log'], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
 
-function juntar(prefijo, archivo, destino, redondeo) {
+export function tiemposDelRegistro(texto) {
+  const pruebas = {}, e2e = {};
+  for (const l of texto.split('\n')) {
+    const m = /^(pruebas|e2e) \(\d+\)\t[^\t]*\t\S+ ── (.+): ([\d.]+) s\s*$/.exec(l);
+    if (!m) continue;
+    // (si una parte se repitió, vale la primera vez)
+    const dest = m[1] === 'pruebas' ? pruebas : e2e;
+    if (!(m[2] in dest)) dest[m[2]] = Number(m[3]);
+  }
+  return { pruebas, e2e };
+}
+
+function juntar(nuevos, destino, redondeo) {
   const ruta = new URL(`../test/${destino}`, import.meta.url);
   const antes = existsSync(ruta) ? JSON.parse(readFileSync(ruta, 'utf8')) : {};
-  let n = 0;
-  for (const sub of readdirSync(dir).filter((d) => d.startsWith(prefijo))) {
-    const f = join(dir, sub, archivo);
-    if (!existsSync(f)) continue;
-    for (const [k, s] of Object.entries(JSON.parse(readFileSync(f, 'utf8')).tiempos || {})) { antes[k] = Math.max(redondeo, Math.round(s / redondeo) * redondeo); n++; }
-  }
-  const orden = Object.fromEntries(Object.keys(antes).sort((a, b) => a.localeCompare(b, 'es')).map((k) => [k, antes[k]]));
+  for (const [k, s] of Object.entries(nuevos)) antes[k] = Math.max(redondeo, Math.round(s / redondeo) * redondeo);
+  const orden = Object.fromEntries(Object.keys(antes).sort((a, b) => a.localeCompare(b, 'es')).map((k) => [k, Math.round(antes[k] * 10) / 10]));
   writeFileSync(ruta, `${JSON.stringify(orden, null, 1)}\n`);
-  console.log(`${destino}: ${n} tiempos nuevos (${Object.keys(orden).length} en total)`);
+  console.log(`${destino}: ${Object.keys(nuevos).length} tiempos nuevos (${Object.keys(orden).length} en total)`);
 }
-juntar('tiempos-pruebas-', 'pruebas-informe.json', 'pruebas-tiempos.json', 0.1);
-juntar('tiempos-e2e-', 'e2e-partes.json', 'e2e-tiempos.json', 1);
+const { pruebas, e2e } = tiemposDelRegistro(log);
+if (!Object.keys(pruebas).length && !Object.keys(e2e).length) { console.log('No hay tiempos en ese registro (¿es una ejecución de antes del 18/12/2026?)'); process.exit(1); }
+juntar(pruebas, 'pruebas-tiempos.json', 0.1);
+juntar(e2e, 'e2e-tiempos.json', 1);

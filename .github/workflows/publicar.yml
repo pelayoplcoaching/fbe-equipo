@@ -76,18 +76,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Lógica, permisos (RLS), capa de datos, demo y envío de notificaciones (trozo ${{ matrix.trozo }} de 3)
+        # (cada archivo escribe en el registro lo que ha tardado: node scripts/tiempos-ci.mjs <ejecución> lo vuelve a apuntar)
         env:
           FBE_TROZO: ${{ matrix.trozo }}/3
-          FBE_INFORME: pruebas-informe.json
         run: node scripts/pruebas.mjs
-      # Lo que ha tardado cada archivo, para volver a repartir los trozos cuando cambien (node scripts/tiempos-ci.mjs)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tiempos-pruebas-${{ matrix.trozo }}
-          path: pruebas-informe.json
-          if-no-files-found: ignore
-          retention-days: 14
 
   # (v0.207) La prueba de punta a punta, en trozos a la vez. El trozo 1 lleva el flujo principal (unos 17 minutos); las
   # demás partes se reparten entre los otros según lo que tarda cada una (test/e2e.test.mjs, FBE_TROZO, test/e2e-tiempos.json).
@@ -125,7 +117,7 @@ jobs:
         # Si falla, las últimas líneas salen como anotación en el resumen de la ejecución (sin abrir el registro completo)
         run: |
           set -o pipefail
-          anotar() { grep -v '  ✓' "$1" | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'; }
+          anotar() { grep -v -e '  ✓' -e '^── ' "$1" | tail -40 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g'; }
           if FBE_INFORME=e2e-partes.json npm run e2e 2>&1 | tee e2e.log; then exit 0; fi
           # Si se quedó colgada (el vigía de e2e.test.mjs la corta a los 8 minutos sin una comprobación), lo que venía
           # detrás no ha llegado a pasar: se repite el trozo entero una vez
@@ -152,14 +144,6 @@ jobs:
           fi
           echo "::error title=Prueba de punta a punta (trozo ${{ matrix.trozo }})::$(anotar e2e-2.log)"
           exit 1
-      # Lo que ha tardado cada parte, para volver a repartir los trozos cuando cambien (node scripts/tiempos-ci.mjs)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: tiempos-e2e-${{ matrix.trozo }}
-          path: e2e-partes.json
-          if-no-files-found: ignore
-          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
