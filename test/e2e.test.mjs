@@ -7768,6 +7768,16 @@ if (parte('FBE Esencial: la llegada en la app')) try {
   console.log('  ✗ la llegada a FBE Esencial:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (17/12/2026, ajustes y seguimiento) «Este móvil» en cuatro apartados, «Lo que la app sabe de ti», «Tu suscripción» en Cuenta,
+// tu semana base y tus pruebas en Progreso, el Perfil de FBE Esencial sin repetir, la imagen de lo que llevas y el reloj en la app
+if (parte('Ajustes y seguimiento')) try {
+  const { probarAjustesSeguimiento } = await import('./e2e-ajustes-seguimiento.mjs');
+  await probarAjustesSeguimiento({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ ajustes y seguimiento:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

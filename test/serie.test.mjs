@@ -122,7 +122,8 @@ console.log('538 · La sesión, siempre de noche');
   check(ses.includes("const deNoche = leerAjustes().sesionNoche === true && !!det.datos && !det.error && !resumen;") && ses.includes("document.documentElement.setAttribute('data-sesion-noche', '');")
     && ses.includes("return () => { document.documentElement.removeAttribute('data-sesion-noche'); aplicarTema(); };"),
     'la sesión pone su marca mientras se ve y, al salir o al llegar al resumen, vuelve el tema de siempre');
-  check(ajx.includes('<Interruptor id="aj-sesion-noche" icono="luna" texto="La sesión, siempre de noche" valor={!!a.sesionNoche} alCambiar={(v) => cambiar(\'sesionNoche\', v)} />') && leer('web/src/logica/buscar-todo.js').includes("['La sesión, siempre de noche', 'aj-sesion-noche',"),
+  // (ajustes y seguimiento, 17/12/2026) con su línea de explicación, en «Durante la sesión»
+  check(ajx.includes('<Interruptor id="aj-sesion-noche" icono="luna" texto="La sesión, siempre de noche" ayuda="En oscuro, aunque el resto vaya en claro." valor={!!a.sesionNoche} alCambiar={(v) => cambiar(\'sesionNoche\', v)} />') && leer('web/src/logica/buscar-todo.js').includes("['La sesión, siempre de noche', 'aj-sesion-noche',"),
     'en Ajustes, junto al modo gimnasio, con su nombre («La sesión, siempre de noche»), y se encuentra en el buscador');
 }
 

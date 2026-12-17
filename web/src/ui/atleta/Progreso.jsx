@@ -7,6 +7,8 @@ import { perezoso } from '../perezoso.jsx';
 const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
 // (seguimiento, 17/12/2026) sus pruebas (silla, equilibrio, cintura…), de la primera vez a la última, en Cuerpo
 const PruebasProgreso = perezoso(() => import('./EsencialPruebas.jsx'), 'PruebasProgreso', { mientras: null });
+// (seguimiento, 17/12/2026) tu semana base (fuerza, cardio, caminar y movilidad) de esta semana, en Resumen
+const SemanaBaseProgreso = perezoso(() => import('../SemanaBase.jsx'), 'SemanaBaseProgreso', { mientras: null });
 
 import { Logros } from '../Logros.jsx';
 import { AnillosSemana } from './Anillos.jsx';
@@ -998,6 +1000,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
           {entrena && <Reserva id="prog-destacados" cargando={llegando}><Destacados progreso={progreso.datos} constancia={constancia.datos} programa={programa.datos} /></Reserva>}
           {entrena && <Reserva id="prog-anillos" cargando={llegando}><AnillosSemana programa={programa} salud={salud} checkinSemana={checkinSemana} constancia={constancia} /></Reserva>}
           {entrena && <Reserva id="prog-cifras" cargando={llegando}><Cifras constancia={constancia} semanas={semanas} /></Reserva>}
+          {entrena && !propio && atleta.estado !== 'baja' && <SemanaBaseProgreso irA={irA} salud={salud} />}
           {entrena && <Reserva id="prog-semanas" cargando={llegando}><TusSemanas salud={salud} lista={semanas} /></Reserva>}
           {entrena && <Reserva id="prog-tu-anio"><FilaTuAnio salud={salud} /></Reserva>}
           <Reserva id="prog-meses"><TusMeses salud={salud} /></Reserva>

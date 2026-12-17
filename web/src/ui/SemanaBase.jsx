@@ -4,7 +4,7 @@
 import { useApp, useCarga, Icono } from './comunes.jsx';
 import { Imagen, hayImagen } from './Imagen.jsx';
 import { fechaMadrid, lunesDe, sumarDias } from '../logica/fechas.js';
-import { SEMANA_COMPLETA, lineaLunes } from '../logica/semana-base.js';
+import { SEMANA_COMPLETA, SEMANA_BASE_EXPLICA, lineaLunes } from '../logica/semana-base.js';
 import { apuntarProtocolo } from './protocolos-ir.js';
 
 const ico = (t, c = null) => ({ width: `var(--ico-${t})`, height: `var(--ico-${t})`, flex: 'none', ...(c ? { color: `var(--${c})` } : {}) });
@@ -67,5 +67,26 @@ export function LineaSemanaBase({ irA, salud = false }) {
       <span class="pila-xs"><strong class="peq">{t}</strong><span class="mini secundario">Fuerza, cardio, pasos y movilidad de la semana pasada</span></span>
       <Icono n="derecha" style={ico(16, 'tinta-3')} />
     </button>
+  );
+}
+
+// (seguimiento, 17/12/2026, punto 7) En Progreso → Resumen: tu semana base de esta semana (fuerza, cardio, caminar y
+// movilidad, OMS 2020 y Paluch 2022), con su enlace a Movimiento para completarla. Hasta ahora solo salía en Protocolos y,
+// los lunes, la de la semana pasada en Hoy. Nada si no se puede leer.
+export function SemanaBaseProgreso({ irA, salud = false }) {
+  const { atleta } = useApp();
+  const base = useSemanaBase({ atletaId: atleta?.id, salud });
+  const b = base.datos;
+  if (!b) return null;
+  const ver = () => { apuntarProtocolo('seccion:movimiento'); irA?.('protocolos'); };
+  return (
+    <section class="seccion smb-progreso" aria-label="Tu semana base">
+      <CabeceraSemanaBase base={b} titulo="Tu semana base" />
+      <div class="panel panel-pad pila-s">
+        <p class="mini secundario">{SEMANA_BASE_EXPLICA}</p>
+        <PiezasSemanaBase base={b} />
+        {irA && !b.todas && <button type="button" class="btn btn-peq" style="justify-self:start" onClick={ver}><Icono n="diana" style={ico(16)} /> Cómo completarla</button>}
+      </div>
+    </section>
   );
 }

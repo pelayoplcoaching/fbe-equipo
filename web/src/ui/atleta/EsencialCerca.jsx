@@ -11,7 +11,7 @@ import { hoyISO } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { semanaDelPlan } from '../../logica/esencial-lecciones.js';
 import { encendido } from '../../logica/esencial-respuestas.js';
-import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMESTRE_SIGUE, retoSemana, seVa, comoVamosToca, diarioDe, notaDelLunes, VOZ_PELAYO, DIA_A_DIA, diaADia, diaDelPlan, antesDePagar, TITULO_ANTES, lineaRenueva } from '../../logica/esencial-cerca.js';
+import { saludoDe, AGUJETAS, agujetasDe, vueltaDe, ritmoDe, trimestreDe, TRIMESTRE_SIGUE, retoSemana, seVa, comoVamosToca, diarioDe, notaDelLunes, VOZ_PELAYO, DIA_A_DIA, diaADia, diaDelPlan, antesDePagar, TITULO_ANTES, lineaRenueva, tarjetaLlevas } from '../../logica/esencial-cerca.js';
 // (1.0.5, punto 10) antes de pagar: su suscripción de Apple (cuándo se renueva) y el precio de su plan en la tienda
 import { suscripcionVigente, resumenSuscripcion, precioRenovacion, diaMes, CLAVE_CAMBIO } from '../../logica/suscripcion-apple.js';
 import { planes } from '../esencial-compra.js';
@@ -30,6 +30,8 @@ import { planVigente } from '../../logica/nutricion.js';
 
 const CentroRespuestas = perezoso(() => import('./EsencialAyuda.jsx'), 'CentroRespuestas', { mientras: null });
 const HojaRutinas = perezoso(() => import('./EsencialRutinas.jsx'), 'HojaRutinas', { mientras: null });
+// (seguimiento, 17/12/2026, punto 9) tu primer mes y tus 12 semanas, en una imagen para compartir (su dibujo, al pulsar)
+const HojaCompartir = perezoso(() => import('../Compartir.jsx'), 'HojaCompartir', { mientras: null });
 // (v0.247) «Me voy de viaje», con fechas, y sus marcas de antes y de ahora (ui/atleta/EsencialVida.jsx)
 const AbrirViaje = perezoso(() => import('./EsencialVida.jsx'), 'AbrirViaje', { mientras: null });
 const HojaMarcasAhora = perezoso(() => import('./EsencialVida.jsx'), 'HojaMarcasAhora', { mientras: null });
@@ -237,6 +239,7 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trime
   const { api, backend, atleta } = useApp();
   const d = useCarga(() => datos.trimestre(api, backend, atleta.id), [atleta.id]);
   const [rutinas, setRutinas] = useState(false);
+  const [compartir, setCompartir] = useState(false);
   // (v0.248) con antecedente de un trastorno de la conducta alimentaria, sin el peso de antes y de ahora
   const tca = useCarga(() => (api.esencialTca ? api.esencialTca(atleta.id).catch(() => null) : Promise.resolve(null)), [atleta.id]);
   const t = d.datos ? trimestreDe({ ...d.datos, cuerpo: !tca.cargando && tca.datos !== true ? d.datos.cuerpo : null }) : null;
@@ -266,6 +269,10 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trime
               ))}
             </ul>
             <p class="mini terciario">Los kilos, de tu primera semana con esta rutina a la de ahora.</p>
+            {/* (seguimiento, 17/12/2026) en una imagen: sesiones, semanas y lo que más ha subido (nunca el peso ni la cintura) */}
+            {tarjetaLlevas(t) && (
+              <button type="button" class="btn btn-peq" style="justify-self:start" onClick={() => setCompartir(true)}><Icono n="compartir" /> Compartirlo en una imagen</button>
+            )}
             {t.cuerpo.length > 0 && (
               <ul class="cer-tri-l" aria-label="Tu punto de partida y cómo vas">
                 {t.cuerpo.map((l) => (
@@ -292,6 +299,11 @@ function HojaTrimestre({ p, cuestionario, alCerrar, recargar, titulo = 'Tu trime
         )}
       </div>
       {rutinas && <HojaRutinas p={p} cuestionario={cuestionario} alCerrar={() => setRutinas(false)} alCambiar={() => recargar?.()} />}
+      {compartir && t && (() => {
+        const c = tarjetaLlevas(t, { tipo: titulo === TITULO_ANTES.mes ? 'mes' : titulo === TITULO_ANTES.anio ? 'anio' : null });
+        return <HojaCompartir titulo={c.titulo} datos={{ ...c, fecha: hoyISO() }} alt={`${c.titulo} con FBE Esencial: ${c.cifras.map(([v, k]) => `${v} ${k}`).join(' y ')}`}
+          dibujar={() => import('./TarjetaLlevas.js').then((m) => m.dibujarLlevas(c))} nombreArchivo="fbe-esencial-lo-que-llevo.png" alCerrar={() => setCompartir(false)} />;
+      })()}
     </Hoja>
   );
 }

@@ -124,18 +124,30 @@ export function trimestreDe({ filas = [], sesiones = 0, semanas = 0, cuerpo = nu
   const u = (f) => (f.por_tiempo ? 'segundos' : 'kg');
   const lineas = filas.filter((f) => f.ahora && f.antes).map((f) => {
     const a = f.por_tiempo ? Number(f.antes.max) : Number(f.antes.kg), b = f.por_tiempo ? Number(f.ahora.max) : Number(f.ahora.kg);
-    if (!(a > 0) || !(b > 0)) return { nombre: f.nombre, texto: b > 0 ? `ahora, ${num(b)} ${u(f)}` : 'sin kilos apuntados', sube: false };
+    if (!(a > 0) || !(b > 0)) return { nombre: f.nombre, texto: b > 0 ? `ahora, ${num(b)} ${u(f)}` : 'sin kilos apuntados', sube: false, dif: 0 };
     const dif = Math.round((b - a) * 10) / 10;
-    return { nombre: f.nombre, sube: dif > 0, texto: dif === 0 ? `${num(b)} ${u(f)}, como al empezar` : `de ${num(a)} a ${num(b)} ${u(f)} (${dif > 0 ? '+' : '−'}${num(Math.abs(dif))})` };
+    return { nombre: f.nombre, sube: dif > 0, dif, ud: u(f), texto: dif === 0 ? `${num(b)} ${u(f)}, como al empezar` : `de ${num(a)} a ${num(b)} ${u(f)} (${dif > 0 ? '+' : '−'}${num(Math.abs(dif))})` };
   });
   const suben = lineas.filter((l) => l.sube).length;
   // (v0.248, 68) su punto de partida: el peso y la cintura de antes de empezar y los de ahora, si los apuntó
   const medida = (nombre, x, ud) => (x ? { nombre, texto: x.antes === x.ahora ? `${num(x.ahora)} ${ud}, como al empezar` : `de ${num(x.antes)} a ${num(x.ahora)} ${ud}` } : null);
   const cuerpoL = [medida('Tu peso', cuerpo?.peso, 'kg'), medida('Tu cintura', cuerpo?.cintura, 'cm')].filter(Boolean);
-  return { lineas, suben, cuerpo: cuerpoL,
+  return { lineas, suben, cuerpo: cuerpoL, sesiones, semanas,
     // (16/12/2026) «tu trimestre» solo en su trimestre (antes, a las 52 semanas decía «52 semanas: tu trimestre»)
     titulo: semanas >= 12 && semanas <= 14 ? `${semanas} semanas: tu trimestre` : `Lo que llevas: ${cuantas(semanas, 'una semana', '% semanas')}`,
     resumen: `${cuantas(sesiones, 'Una sesión hecha', '% sesiones hechas')}${lineas.length ? ` y más carga en ${suben} de ${lineas.length} ejercicios` : ''}.` };
+}
+// ---------- (seguimiento, 17/12/2026, punto 9) Tu primer mes y tus 12 semanas, en una imagen para compartir ----------
+// Lo que se pinta (ui/atleta/TarjetaLlevas.js): el título, sus sesiones y sus semanas y hasta tres ejercicios con lo que han
+// subido (los que más, en kilos o segundos). Nunca el peso corporal, la cintura ni nada de salud (t.cuerpo no entra).
+// t: trimestreDe(); tipo: 'mes' (su primer mes), 'anio' o null (lo que lleva: «12 semanas», «Mi trimestre»…)
+export function tarjetaLlevas(t, { tipo = null } = {}) {
+  if (!t || !(t.sesiones > 0)) return null;
+  const sem = Number(t.semanas) || 0;
+  const titulo = tipo === 'mes' ? 'Mi primer mes' : tipo === 'anio' ? 'Mi año' : sem >= 12 && sem <= 14 ? `Mis ${sem} semanas` : `Mis ${sem === 1 ? 'primera semana' : `${sem} semanas`}`;
+  const lineas = [...(t.lineas || [])].filter((l) => l.sube).sort((a, b) => (b.dif || 0) - (a.dif || 0)).slice(0, 3)
+    .map((l) => ({ nombre: l.nombre, texto: `+${num(l.dif)} ${l.ud === 'segundos' ? 's' : 'kg'}`, detalle: l.texto.replace(/ \([+\u2212][^)]*\)$/, '') }));
+  return { titulo, cifras: [[t.sesiones, t.sesiones === 1 ? 'sesión' : 'sesiones'], [sem, sem === 1 ? 'semana' : 'semanas']], lineas, suben: t.suben || 0, de: (t.lineas || []).length };
 }
 // ---------- (1.0.5, punto 10) Antes de pagar: «Tu primer mes» y «Tu año con FBE Esencial» ----------
 // Es cuando más se decide si se sigue: justo antes de la primera renovación mensual y antes de renovar el anual. A los tres

@@ -6,6 +6,7 @@ import { loQueSabe } from '../web/src/logica/sabe-de-ti.js';
 import { pruebasEnProgreso, comparar } from '../web/src/logica/esencial-pruebas.js';
 import { AVISO_ABRE, NECESITAS } from '../web/src/logica/esencial-respuestas.js';
 import { tiposAtleta } from '../web/src/logica/notificaciones.js';
+import { trimestreDe, tarjetaLlevas, TITULO_ANTES } from '../web/src/logica/esencial-cerca.js';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -101,6 +102,41 @@ console.log('\n8 · Tus pruebas, en Progreso');
   check(/PruebasProgreso = perezoso\(\(\) => import\('\.\/EsencialPruebas\.jsx'\)/.test(pr) && /<Grupo g="cuerpo">[\s\S]{0,200}<PruebasProgreso \/>/.test(pr), 'en Progreso → Cuerpo, en su trozo');
   const ep = leer('web/src/ui/atleta/EsencialPruebas.jsx');
   check(/Los resultados no cambian tu plan\./.test(ep.slice(ep.indexOf('export function PruebasProgreso'))), 'y dice que los resultados no cambian el plan');
+}
+
+console.log('\n7 · Tu semana base, también en Progreso');
+{
+  const sb = leer('web/src/ui/SemanaBase.jsx');
+  check(/export function SemanaBaseProgreso\(/.test(sb) && /useSemanaBase\(\{ atletaId: atleta\?\.id, salud \}\)/.test(sb.slice(sb.indexOf('export function SemanaBaseProgreso'))), 'la de esta semana (fuerza, cardio, caminar y movilidad)');
+  check(/apuntarProtocolo\('seccion:movimiento'\); irA\?\.\('protocolos'\)/.test(sb.slice(sb.indexOf('export function SemanaBaseProgreso'))), 'con su enlace a Movimiento para completarla');
+  const pr = leer('web/src/ui/atleta/Progreso.jsx');
+  check(/SemanaBaseProgreso = perezoso\(\(\) => import\('\.\.\/SemanaBase\.jsx'\)/.test(pr) && /<Grupo g="resumen">[\s\S]*<SemanaBaseProgreso irA=\{irA\} salud=\{salud\} \/>[\s\S]*<\/Grupo>\s*<Grupo g="logros">/.test(pr), 'en Progreso → Resumen, en su trozo');
+  const lb = leer('web/src/logica/semana-base.js');
+  check(/CARDIO_META = 150/.test(lb) && /edad >= 60 \? \[6000, 8000\] : \[8000, 10000\]/.test(lb), 'con las cifras de siempre (OMS 2020 y Paluch 2022)');
+}
+
+console.log('\n9 · Tu primer mes y tus 12 semanas, en una imagen');
+{
+  const t = trimestreDe({ filas: [
+    { nombre: 'Prensa de piernas', antes: { kg: 60 }, ahora: { kg: 85 } },
+    { nombre: 'Jalón al pecho', antes: { kg: 35 }, ahora: { kg: 42.5 } },
+    { nombre: 'Press de pecho en máquina', antes: { kg: 30 }, ahora: { kg: 30 } },
+    { nombre: 'Remo en máquina', antes: { kg: 30 }, ahora: { kg: 40 } },
+    { nombre: 'Plancha abdominal', por_tiempo: true, antes: { max: 30 }, ahora: { max: 50 } },
+  ], sesiones: 24, semanas: 12, cuerpo: { peso: { antes: 80, ahora: 78 } } });
+  const c = tarjetaLlevas(t);
+  check(c.titulo === 'Mis 12 semanas' && c.cifras[0][0] === 24 && c.cifras[1][0] === 12, `el título y sus dos cifras (${c.titulo}: ${c.cifras.map(([v, k]) => `${v} ${k}`).join(', ')})`);
+  check(c.lineas.length === 3 && c.lineas[0].nombre === 'Prensa de piernas' && c.lineas[0].texto === '+25 kg' && c.lineas[1].texto === '+20 s', `los tres que más han subido (${c.lineas.map((l) => `${l.nombre} ${l.texto}`).join(' · ')})`);
+  check(c.lineas[0].detalle === 'de 60 a 85 kg', 'con de cuánto a cuánto');
+  check(c.suben === 4 && c.de === 5, 'y en cuántos ha subido');
+  check(!JSON.stringify(c).includes('78') && !/peso|cintura/i.test(JSON.stringify(c)), 'nunca el peso corporal ni la cintura');
+  check(tarjetaLlevas(t, { tipo: 'mes' }).titulo === 'Mi primer mes' && tarjetaLlevas({ ...t, semanas: 5 }).titulo === 'Mis 5 semanas', 'el primer mes y lo que lleve');
+  check(tarjetaLlevas({ ...t, sesiones: 0 }) === null && tarjetaLlevas(null) === null, 'sin sesiones, nada que compartir');
+  const ec = leer('web/src/ui/atleta/EsencialCerca.jsx');
+  check(/tarjetaLlevas\(t\) && \(/.test(ec) && /import\('\.\/TarjetaLlevas\.js'\)\.then\(\(m\) => m\.dibujarLlevas\(c\)\)/.test(ec) && /titulo === TITULO_ANTES\.mes \? 'mes'/.test(ec), 'en la hoja de «Tu primer mes» y «Tu trimestre», con su dibujo al pulsar');
+  const tl = leer('web/src/ui/atleta/TarjetaLlevas.js');
+  check(/W = 1080, H = 1350/.test(tl) && !/peso|cintura/.test(tl.replace(/^\/\/.*$/gm, '')), 'la imagen: 1080 × 1350 y sin peso ni cintura');
+  check(TITULO_ANTES.mes === 'Tu primer mes', 'y reconoce «Tu primer mes»');
 }
 
 console.log('\n10 · Perfil y Progreso, sin repetirse (FBE Esencial)');

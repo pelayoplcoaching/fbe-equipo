@@ -9,9 +9,11 @@ export const NOVEDADES = {
   '0.335': {
     // (17/12/2026: ajustes y seguimiento, puntos 1-4 y 8-10 de «claude/propuesta-esencial-siguiente.md», aprobados por Pelayo
     // a las 15:06 con sus textos. Lo de FBE Esencial («Lo que la app sabe de ti», «Tu suscripción» en Cuenta, tus pruebas en
-    // Progreso y el Perfil sin repetir) sale en su sitio; lo que ven todos es el orden nuevo de Ajustes)
+    // Progreso, el Perfil sin repetir y la imagen de tu primer mes y tus 12 semanas) sale en su sitio; lo que ven todos es el
+    // orden nuevo de Ajustes y la semana base en Progreso)
     atleta: [
       'Ajustes, más ordenados: Apariencia, Lectura y accesibilidad, Durante la sesión y Privacidad y vídeos, cada uno con su acceso arriba.',
+      'En Progreso → Resumen, tu semana base de esta semana: fuerza, cardio, caminar y movilidad.',
     ],
     coach: [
       'Tus ajustes de este dispositivo, en dos apartados: Apariencia y Lectura y accesibilidad.',
