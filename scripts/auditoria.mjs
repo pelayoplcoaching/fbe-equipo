@@ -5,7 +5,8 @@
 //   npm run build
 //   node scripts/auditoria.mjs [--conf=movil,oscuro-estrecho,letra,ordenador,contraste,sinred,horizontal,tableta] [--quien=atleta,coach]
 //                              [--atletas=Ana López,Carlos Vera] [--hondo] [--salida=/tmp/auditoria] [--dist=dist] [--puerto=4410]
-//                              [--raros] [--capturas=/tmp/cap-210] [--sin-axe]
+//                              [--raros] [--capturas=/tmp/cap-210] [--sin-axe] [--demo=esencial]
+// --demo=esencial: la demo de FBE Esencial (?demo=esencial; con --atletas=Tomás y --quien=atleta). (18/12/2026)
 // --hondo: también explora dentro de cada hoja (una capa más). Sin él, solo abre y revisa.
 // --capturas: guarda una captura de cada estado (con el mismo nombre en cada pasada: para comparar dos construcciones con
 //   compara.mjs, como los estilos repartidos de la v0.210).
@@ -28,6 +29,7 @@ const RAROS = process.argv.includes('--raros') ? (() => { const db = semillaDemo
 const SALIDA = resolve(arg('salida', '/tmp/auditoria'));
 const DIST = resolve(arg('dist', 'dist'));
 const PUERTO = Number(arg('puerto', '4410'));
+const DEMO = arg('demo', '') ? `?demo=${arg('demo')}` : '?demo';
 const CAPTURAS = arg('capturas', null) ? resolve(arg('capturas')) : null;
 if (CAPTURAS) mkdirSync(CAPTURAS, { recursive: true });
 const nombresCaptura = new Map();
@@ -205,8 +207,10 @@ async function entrar(conf, nombre) {
   const errores = [];
   p.on('pageerror', (e) => errores.push(`sin recoger: ${String(e.message).slice(0, 160)}`));
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|ERR_|favicon/.test(m.text())) errores.push(`consola: ${m.text().slice(0, 160)}`); });
-  await p.goto(`${base}/?demo`);
+  await p.goto(`${base}/${DEMO}`);
   await p.getByRole('button', { name: nombre }).first().click();
+  // (FBE Esencial: la bienvenida de la primera vez se salta, como en las pruebas)
+  if (DEMO !== '?demo') { await p.locator('nav.tabs, .bienvenida').first().waitFor({ timeout: 30000 }).catch(() => {}); await p.locator('.bienvenida').getByRole('button', { name: /Saltar|Empezar/ }).first().click({ timeout: 2500 }).catch(() => {}); }
   const cod = p.getByLabel('Código', { exact: true });
   await Promise.race([cod.waitFor({ timeout: 6000 }).catch(() => {}), p.locator('nav.tabs').waitFor({ timeout: 15000 })]);
   if (await cod.isVisible().catch(() => false)) { await cod.fill('123456'); await p.getByRole('button', { name: 'Entrar' }).click(); }
@@ -252,10 +256,10 @@ async function irA(p, pestana) {
       await p.goto(`${base}/manifest.webmanifest`).catch(() => {});
       await p.evaluate((f) => { localStorage.clear(); for (const [k, v] of JSON.parse(f)) localStorage.setItem(k, v); }, p.__foto).catch(() => {});
     }
-    await p.goto(`${base}/?demo#${pestana}`).catch(async (e) => {
+    await p.goto(`${base}/${DEMO}#${pestana}`).catch(async (e) => {
       // (sin conexión y sin service worker, la recarga no llega: se abre la red un momento y se vuelve a cortar)
       if (!p.__sinRed) throw e;
-      await p.context().setOffline(false); await p.goto(`${base}/?demo#${pestana}`); await p.context().setOffline(true);
+      await p.context().setOffline(false); await p.goto(`${base}/${DEMO}#${pestana}`); await p.context().setOffline(true);
     });
     await p.locator('nav.tabs').waitFor({ timeout: 15000 }).catch(() => {}); await p.waitForTimeout(600);
   }

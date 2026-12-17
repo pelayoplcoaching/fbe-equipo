@@ -113,7 +113,7 @@
 .fb4-fuentes > p:not(#c#c#c#c) { margin: 0; }
 .fb4-fuentes ul:not(#c#c#c#c) { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--esp-4); }
 .fb4-fuentes li:not(#c#c#c#c) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6); align-items: start; color: var(--tinta-2); line-height: 1.4; }
-.fb4-fuentes li svg:not(#c#c#c#c) { width: var(--ico-12); height: var(--ico-12); margin-top: var(--esp-2); color: var(--morado); }
+.fb4-fuentes li svg:not(#c#c#c#c) { width: var(--ico-12); height: var(--ico-12); margin-top: var(--esp-6); color: var(--morado); }
 /* (4.31) la pareja de imágenes: una marca de «frente a» entre las dos */
 .fb4-pareja:not(#c#c#c#c) { position: relative; }
 .fb4-pareja[data-segunda]:not(#c#c#c#c)::before { content: "\2194"; position: absolute; left: calc(-1 * var(--esp-12) - 2px); top: 28%; z-index: 1; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); margin-left: calc(-1 * var(--esp-2)); border-radius: 50%; background: var(--hoja); color: var(--morado); box-shadow: var(--anillo-suave); font-weight: 700; font-size: var(--letra-15); }
@@ -589,7 +589,7 @@ td.fb7-hizo[style]:not(#c#c#c#c) { border-left: var(--filo-fuerte) solid var(--e
 /* (A4.5) la pregunta en su línea y la respuesta debajo */
 .fb4-pregunta p.peq > strong:first-child:not(#c#c#c#c) { display: block; margin-bottom: var(--esp-4); font-size: var(--letra-15); }
 /* (A4.6) las fuentes, en el color del enlace y sin subrayar; subrayadas al pasar el ratón o al enfocarlas */
-.fb4-fuentes a:not(#c#c#c#c) { color: var(--morado); text-decoration: none; }
+.fb4-fuentes a:not(#c#c#c#c) { color: var(--morado); text-decoration: none; display: inline-block; padding-block: var(--esp-4); }
 .fb4-fuentes a:not(#c#c#c#c):hover, .fb4-fuentes a:not(#c#c#c#c):focus-visible { text-decoration: underline; }
 /* (A4.7) «De más a menos» (para empezar): su lista, con los números en círculo */
 .concepto > ol.pila-xs:not(#c#c#c#c) { list-style: none; padding: 0; margin: 0; counter-reset: dm; }
