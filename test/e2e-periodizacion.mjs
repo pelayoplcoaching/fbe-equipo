@@ -1,7 +1,7 @@
 // (4/12/2026, capítulo de periodización, entrega 1) En la demo, a 390 px. Lo llama e2e.test.mjs y se puede lanzar suelto
 // (npm run build && node test/e2e-periodizacion.mjs).
 //   · Ana (FBE Equipo), en Hoy: «Dónde estás» («Semana N de M · …»);
-//   · Tomás (FBE Esencial), en Hoy: «Semana N de 12 con esta rutina» (o «Semana N con esta rutina»);
+//   · Tomás (FBE Esencial), en Hoy: «Semana 5 de tu plan · 1 de 12 con esta rutina» (17/12/2026; antes, solo la de la rutina);
 //   · en Aprende, la ficha 23, «El plan a meses vista», con sus cuatro pasos;
 //   · sin errores de consola, sin desbordes y sin fallos de accesibilidad.
 import { createRequire } from 'node:module';
@@ -111,7 +111,8 @@ export async function probarPeriodizacion({ navegador, check, base = 'http://loc
     const saleT = await lt.waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
     const tt = saleT ? ((await lt.textContent()) || '').trim() : '';
     const primeras = !saleT && /Primeras 4 semanas/.test((await p.locator('.hero-dia .contexto').textContent().catch(() => '')) || '');
-    check(primeras || /^Semana \d+ (de 12 )?con esta rutina$/.test(tt), `Tomás (FBE Esencial), en Hoy: «${tt || '(en «Primeras 4 semanas»: como siempre)'}»`);
+    // (17/12/2026, «que sepa siempre qué hace», 2) la semana de su plan y, aparte, la de esta rutina
+    check(primeras || /^Semana (\d+ de tu plan · \d+ de 12 con esta rutina|\d+ de tu plan · la \d+\.ª con esta rutina|\d+ de 12 con esta rutina|la \d+\.ª con esta rutina|\d+ de tu plan)$/.test(tt), `Tomás (FBE Esencial), en Hoy: «${tt || '(en «Primeras 4 semanas»: como siempre)'}»`);
     await revisar('«Dónde estás» en FBE Esencial');
 
   } catch (e) {

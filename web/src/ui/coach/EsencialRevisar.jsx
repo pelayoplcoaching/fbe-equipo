@@ -12,6 +12,7 @@ import { useApp, useCarga, useUnaVez, Icono, Hoja, Pestanas, cuando } from '../c
 import { hoyISO } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
 import { CATEGORIAS, RESPUESTAS, PENDIENTES } from '../../logica/esencial-respuestas.js';
+import { repartoConsultas } from '../../logica/esencial-explica.js';
 import { estadoDe, AJUSTES, textoNuevo, respuestaNueva, textoRegistro, talCualDe, curvaPiloto, candidatos, loQueHizo, csvPiloto, stripeFrenteApp, MOTIVOS_BAJA } from '../../logica/esencial-ajustes.js';
 import * as datos from '../../datos/api-esencial.js';
 // (v0.250, 118) la comida de quienes llevan nutrición, en recuentos
@@ -231,10 +232,14 @@ function Respuestas({ filas, alCambiar }) {
     try { await datos.ponerAjuste(backend, r.clave, { texto: r.texto }); aviso('Añadida: ya sale en el centro de respuestas'); setNueva({ ...nueva, q: '', r: '' }); alCambiar(); } catch (e) { aviso(e.message, 'error'); }
   });
   const quitar = (clave) => una(async () => { try { await datos.quitarAjuste(backend, clave); aviso('Quitada'); alCambiar(); } catch (e) { aviso(e.message, 'error'); } });
-  const masVistas = [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  // (17/12/2026, «que sepa siempre qué hace», 20) aparte, lo que se busca sin encontrarlo y lo que no queda claro tras la
+  // primera sesión o la segunda semana: pistas para escribir respuestas nuevas
+  const { sinEncontrar, noClaro, resto: masVistas } = repartoConsultas([...n.entries()]);
   return (
     <>
       {cons.datos && <p class="peq secundario">{masVistas.length ? `Lo que más se abre en las ocho últimas semanas: ${masVistas.map(([c, k]) => `«${(todas.find((x) => x.id === c) || {}).q || c}» (${k})`).join(', ')}.` : 'Aún nadie ha abierto ninguna respuesta.'} Solo el recuento: nunca quién.</p>}
+      {cons.datos && sinEncontrar.length > 0 && <p class="peq secundario exp-coach-sin">Lo que más se busca sin encontrar respuesta: {sinEncontrar.map(([t, k]) => `«${t}» (${k})`).join(', ')}. Puede que haga falta una nueva.</p>}
+      {cons.datos && noClaro.length > 0 && <p class="peq secundario exp-coach-claro">Lo que no les queda claro al empezar: {noClaro.map(([t, k]) => `${t} (${k})`).join(', ')}.</p>}
       {CATEGORIAS.map(([cat, nombre]) => (
         <details key={cat} class="prv-cat">
           <summary class="peq"><strong>{nombre}</strong> <span class="mini terciario">({todas.filter((x) => x.cat === cat).length})</span></summary>

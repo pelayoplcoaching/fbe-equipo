@@ -114,7 +114,7 @@ export async function probarReparto({ navegador, check, base = 'http://localhost
     await plan.scrollIntoViewIfNeeded();
     if (pareja.pendientes > 0) {
       const linea = plan.locator('.plan-reparto');
-      check(await hasta(async () => /^Cada músculo, (\d+ (vez|veces)|de \d+ a \d+ veces) por semana\. Como mucho, \d+ series? de un músculo en un día\.$/.test(((await linea.textContent().catch(() => '')) || '').trim()), 8000),
+      check(await hasta(async () => /^Trabajas cada músculo (\d+ (vez|veces)|de \d+ a \d+ veces) por semana, y nunca más de \d+ series? del mismo músculo en un día\.$/.test(((await linea.textContent().catch(() => '')) || '').trim()), 8000),
         `en Semana, bajo el plan: «${((await linea.textContent().catch(() => '')) || '').trim()}»`);
       const repartir = p.getByRole('button', { name: /Repartir por mí/ });
       if (await repartir.count()) {

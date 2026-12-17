@@ -21,6 +21,9 @@ import { estadoPush, activarPush, suscripcionActual, conEmail } from '../../dato
 import { PRIMERAS_4 } from '../../logica/esencial-plantilla.js';
 import { DIAS_SEMANA, nombreDias, seguidos, PROPUESTA_DIAS, diasDeSemana, planDias, leerDias, guardarDias } from '../../logica/esencial-dias.js';
 import { perezoso } from '../perezoso.jsx';
+// (17/12/2026, «que sepa siempre qué hace», 16 y 19) en su trozo
+const MomentoQueViene = perezoso(() => import('./EsencialExplica.jsx'), 'MomentoQueViene', { mientras: null });
+const AlgoNoClaro = perezoso(() => import('./EsencialAyuda.jsx'), 'AlgoNoClaro', { mientras: null });
 import { DirectoHoy } from '../Videos.jsx';
 import { leerLlegada, resumenPlan, VIDEO_BIENVENIDA } from '../../logica/esencial-llegada.js';
 import { lanzarConfeti } from '../confeti.js';
@@ -892,6 +895,9 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
   }, [atleta.estado]);
   if (atleta.estado === 'baja') return <TarjetaMarcas />;
   const conPlan = !!p?.bloque;
+  // (17/12/2026, «que sepa siempre qué hace») la semana de su plan: en las dos primeras, lo que no es de hoy va plegado
+  const nPlan = conPlan ? semanaDelPlan(p.bloques, p.actual?.fecha_inicio) : null;
+  const empezando = !!nPlan && nPlan <= 2 && String(p.actual?.fecha_inicio || '') <= hoyISO();
   return (
     <>
       {/* (vista 253, v0.274) los avisos que solo cuentan algo, con tres o más, se apilan (uno encima y «Ver los N»): los
@@ -909,6 +915,10 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
       {conDirecto() && <DirectoHoy />}
       {/* sus marcas de la semana 4, en cuanto termina esa semana */}
       <TarjetaMarcas />
+      {/* (17/12/2026, 16) la semana antes de cada momento importante: sus marcas, la app que prepara cada semana, las 12 semanas */}
+      {conPlan && <MomentoQueViene plan={nPlan} primeras={p.bloque.nombre === NOMBRE_PRIMERAS_4} rutina={p.actual?.numero} />}
+      {/* (17/12/2026, 19) en la segunda semana de su plan: «Tu primera semana, hecha. ¿Algo no te ha quedado claro?» */}
+      {conPlan && nPlan === 2 && <AlgoNoClaro momento="semana" />}
       {/* (v0.248) hasta su lunes: lo que le falta para estar listo y una cosa pequeña cada día */}
       <EsperaArriba p={p} cuestionario={cuestionario} irA={irA} />
       {/* (alta, 28-31) antes de empezar: sus días y su semana 1, ejercicio a ejercicio (o la de la guía, esperando el visto bueno) */}
@@ -927,8 +937,16 @@ export function HoyEsencial({ p, cuestionario = null, recargar, abrirSesion, irA
       {conPlan && <LeccionSemana p={p} />}
       {conPlan && <ConceptosSemana p={p} esencial />}
       {conPlan && <DiasEsencial p={p} />}
-      {/* (v0.246) el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y lo que la app ha hecho por él */}
-      {conPlan && <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} />}
+      {/* (v0.246) el reto de la semana, «¿Te vas?», «¿Cómo vamos?», su trimestre y lo que la app ha hecho por él
+          (17/12/2026, «que sepa siempre qué hace», 1) en sus dos primeras semanas, plegado: lo de arriba es lo que toca */}
+      {conPlan && (empezando ? (
+        <details class="exp-mas-hoy" data-mas-hoy="">
+          <summary class="exp-mas-hoy-t"><span>Más cosas de hoy</span><Icono n="abajo" /></summary>
+          <div class="pila">
+            <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} />
+          </div>
+        </details>
+      ) : <CercaAbajo p={p} cuestionario={cuestionario} recargar={recargar} />)}
       {/* (v0.245) «¿Qué necesitas?»: lo que más se pregunta, a un toque, y lo que abre cada aviso */}
       <QueNecesitas p={p} cuestionario={cuestionario} recargarPrograma={recargar} />
     </>

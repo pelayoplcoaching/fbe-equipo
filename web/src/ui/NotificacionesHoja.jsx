@@ -19,7 +19,7 @@ import { perezoso } from './perezoso.jsx';
 import { conNutricion } from '../logica/nivel.js';
 import { esPorSuCuenta } from '../logica/esencial.js';
 import { DIAS_CHECKIN, ESTADO_NOTIFICACION, momentoNotificacion } from '../logica/notificaciones.js';
-import { enGrupos, ejemploAviso, lineaEjemplo, avisosPorDia, grupoDeTipo } from '../logica/avisos-grupos.js';
+import { enGrupos, ejemploAviso, lineaEjemplo, avisosPorDia, grupoDeTipo, POR_QUE_GRUPO } from '../logica/avisos-grupos.js';
 import { estadoPush, activarPush, desactivarPush, suscripcionActual, conEmail, EVENTO_PUSH } from '../datos/push.js';
 import { esApp, esAppAndroid } from './nativo.js';
 import { vibrar } from './hapticos.js';
@@ -321,6 +321,7 @@ export function HojaNotificaciones({ coach = false, equipo = false, alCerrar, al
             {grupos.map((g) => (
               <section key={g.k} class="pila-s ntf-grupo" style={colorGrupo(g.k)}>
                 <h3 class="sub-seccion ntf-grupo-t"><span class="ntf-grupo-ico"><Icono n={g.icono} class="ntf-ico16" /></span>{g.nombre}</h3>
+                {suyo && POR_QUE_GRUPO[g.k] && <p class="mini secundario exp-ntf-por">{POR_QUE_GRUPO[g.k]}</p>}
                 <div class="panel"><ul class="lista">
                   {g.tipos.map(([t, nombre, ayuda]) => <FilaTipo key={t} t={t} nombre={nombre} ayuda={ayuda} valor={quiere(t)} alCambiar={(v) => alternar(t, v)} coach={nombreCoach} esencial={suyo} />)}
                 </ul></div>

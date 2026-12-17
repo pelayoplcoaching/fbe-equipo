@@ -93,7 +93,9 @@ console.log('\n(v0.251) El directo de dudas, oculto (FBE Esencial no tiene direc
     && /\{conDirecto\(\) && <DirectoHoy \/>\}/.test(esJsx), 'y el directo de un recurso (el de FBE Equipo), fuera del Hoy de FBE Esencial salvo con el directo encendido');
 }
 // (v0.250) y «pesarme»: el aviso para pesarse abre «¿Cuándo me peso?» (lo resuelve QueNecesitas)
-const ABRE = new Set(['plan', 'cierre', 'revision', 'rutina', 'agujetas', 'vuelta', 'viajando', 'pesarme']);
+// (17/12/2026, «que sepa siempre qué hace») y desde «No encuentro mi respuesta» y el «?» de cada pantalla: la pregunta del mes,
+// «Me duele algo» y el centro de respuestas
+const ABRE = new Set(['plan', 'cierre', 'revision', 'rutina', 'agujetas', 'vuelta', 'viajando', 'pesarme', 'directo', 'molestia', 'respuestas']);
 check(Object.values(AVISO_ABRE).every((a) => ABRE.has(a)) && ['manana', 'hoy', 'empezamos', 'domingo', 'auto', 'lunes', 'rutina', 'elige', 'plan_auto'].every((k) => AVISO_ABRE[k]), 'cada aviso de FBE Esencial tiene qué abrir');
 const iconos = lee('web/src/ui/comunes.jsx');
 check([...CATEGORIAS.map((c) => c[2]), ...NECESITAS.map((n) => n[2])].every((i) => new RegExp(`\\n  ${i}: `).test(iconos) || new RegExp(`\\n  '${i}': `).test(iconos)), 'los iconos existen');

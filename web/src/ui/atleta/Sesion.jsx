@@ -22,6 +22,10 @@ import { datosRecordDeSesion, PREF_RECORDATORIO } from '../../logica/compartir.j
 import { guardarPreferencia } from '../preferencias.js';
 import { leerAutoCompartir } from '../comunidad-local.js';
 import { perezoso } from '../perezoso.jsx';
+// (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
+const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
+const CentroRespuestasSes = perezoso(() => import('./EsencialAyuda.jsx'), 'CentroRespuestas', { mientras: null });
+
 import { PictoEjercicio } from '../Pictograma.jsx';
 import { prepararVocesCoach, sonarVozCoach } from '../voces-coach.js';
 import { sonarFBE } from '../sonido.js';
@@ -89,6 +93,7 @@ import { TiempoSesion } from './Tiempo.jsx';
 import { deFuera } from '../../logica/tiempo.js';
 import { SEMAFORO } from '../../logica/carrera.js';
 import { DondeEntrenas } from './DondeEntrenas.jsx';
+import { dondeEnSesion, textoCambio } from '../../logica/esencial-explica.js';
 import { adaptarSesion, textoAdaptacion } from '../../logica/material.js';
 import { fraseSerie } from '../../logica/voz.js';
 import { hablar } from '../voz.js';
@@ -632,6 +637,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
   const quedanSeries = Object.values(pendientesSes).reduce((t, n) => t + n, 0);
   const quedanMin = !sesion.completada && quedanSeries > 0 ? Math.max(5, duracionEstimada(ejercicios, pendientesSes)) : null;
   const actualDe = (e) => (sustitutos[e.id] && ejerciciosPorId[sustitutos[e.id]]) || e.ejercicio;
+  // (17/12/2026, «que sepa siempre qué hace», 3) FBE Esencial: mientras no ha visto la guía de la primera sesión (ui/atleta/EsencialSesion.jsx)
+  const guiaSinVer = esPorSuCuenta(atleta) && !propio && (() => { try { return localStorage.getItem(`fbe-esencial-guia:${atleta.id}`) !== '1'; } catch { return false; } })();
   // v0.52.2: el descanso que vale para cada pauta: el del coach; si no puso, el que eligió el atleta para el ejercicio
   // que está haciendo; si no, el de por defecto de este móvil (Perfil → Sonido y vibración)
   // (3/12/2026, capítulo de descansos) el de por defecto sale según el ejercicio (1:30, 2:00 o 3:00), salvo que haya elegido
@@ -1166,6 +1173,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         {ejercicios.length > 0 && !sesion.completada && <button class="btn btn-icono plano bnp-ico" onClick={() => abrirEnfoque()} aria-label="Modo enfoque"><Icono n="enfoque" /></button>}
         {!ejercicios.length && <button class="btn btn-icono plano" onClick={() => setIntervalos({ inicial: delCoach })} aria-label="Temporizador de intervalos"><Icono n="intervalos" /></button>}
         <button class="btn btn-icono plano bnp-ico" onClick={() => setCalculadora(true)} aria-label="Calculadora"><Icono n="calculadora" /></button>
+        {esPorSuCuenta(atleta) && !propio && <BotonAyuda pantalla="sesion" Centro={CentroRespuestasSes} />}
         {/* (mejoras nativas) el pulso de la banda de pecho, en la app de iPhone */}
         {!sesion.completada && esApp() && <PulsoSesion />}
         {ejercicios.length > 0 && <Cronometro inicio={sesion.completada ? null : inicio} minutos={sesion.completada ? sesion.duracion_min : null} hechas={todas.length} total={totalPautadas} queda={tramos.length ? null : quedanMin}
@@ -1195,6 +1203,11 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
             del reloj ensanchaba su columna y el nombre de la sesión se partía («Torso» / «B») */}
         {tramos.length > 0 && quedanMin != null && <span class="queda-min ses-queda">faltan unos {quedanMin} min</span>}
       </header>
+      {/* (17/12/2026, «que sepa siempre qué hace», 4) FBE Esencial: dónde está dentro de la sesión y qué viene después */}
+      {esPorSuCuenta(atleta) && !propio && !sesion.completada && (() => {
+        const d = dondeEnSesion(enOrdenHoy.map((x) => ({ id: x.id, nombre: actualDe(x)?.nombre || '', series: x.series })), Object.fromEntries(Object.entries(hechas).map(([k, v]) => [k, Object.keys(v || {}).length])));
+        return d && <p class="ses-donde mini secundario" data-ses-donde="" role="status">{d}</p>;
+      })()}
       {/* (054) la sesión que se cerró sola: pedir cómo fue */}
       {(() => { const c = textoCierreAuto(sesion); return c && (
         <section class="panel panel-pad cierre-auto pila-xs" aria-label="Sesión cerrada por la app">
@@ -1208,7 +1221,8 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
         : <Pista id="sesion" icono="hoy">Cada ejercicio trae lo que te toca (series, repeticiones y esfuerzo). Apunta los kilos y las repeticiones de cada serie y márcala como hecha: el descanso arranca solo. El esfuerzo (RPE) va del 6 al 10: 10 es que no podías hacer ni una más; 8, que te quedaban dos.</Pista>)}
       <BandaConexion />
       {/* (sonido 2, tanda 4) «¿Se oye bien?», una vez */}
-      {!sesion.completada && !propio && ejercicios.length > 0 && todas.length === 0 && <AvisoPruebaSonido />}
+      {/* (17/12/2026, 3) en FBE Esencial, no el primer día: la guía de la primera sesión va antes, y el primer ejercicio, a la vista */}
+      {!sesion.completada && !propio && ejercicios.length > 0 && todas.length === 0 && !guiaSinVer && <AvisoPruebaSonido />}
 
       {sesion.dinamica && (
         <div class="nota-coach con-lobo">
@@ -1322,7 +1336,7 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           <section class="superserie" key={`ss-${g.items[0].id}`} aria-label={`Superserie ${g.letra}`}>
             <div class="superserie-cab">
               <span class="ss-letra" aria-hidden="true">{g.letra}</span>
-              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? <> y descansa <strong class="num">{mmss(d)}</strong>{dTuyo ? ' (tuyo)' : ''} al acabar la ronda</> : ' y descansa al acabar la ronda'}.</span>
+              <span><strong>Superserie</strong>: alterna una serie de cada ejercicio{d ? <> y descansa <strong class="num">{mmss(d)}</strong>{dTuyo && !esPorSuCuenta(atleta) ? ' (tuyo)' : ''} al acabar la ronda</> : ' y descansa al acabar la ronda'}.</span>
             </div>
             {tarjetas}
             {ssPasa && g.items.some((x) => x.id === ssPasa.id) && <i class="sj-ss-luz" key={ssPasa.n} aria-hidden="true" />}
@@ -1640,7 +1654,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
             {pa.detalle && <span>serie a serie</span>}
             {pa.esfuerzo && <span {...explica}>{pa.esfuerzo}</span>}
             {pa.carga && !actual && <span class="num">{pa.carga}</span>}
-            {descanso.seg && !etiqueta && <span class="pauta-descanso">descanso {mmss(descanso.seg)}{delCoach ? '' : ' (tuyo)'}</span>}
+            {/* (17/12/2026, «que sepa siempre qué hace», 11) en FBE Esencial, sin «(tuyo)», que no se entendía: solo si lo ha cambiado él */}
+            {descanso.seg && !etiqueta && <span class="pauta-descanso">descanso {mmss(descanso.seg)}{delCoach ? '' : sobran ? (descanso.origen === 'propio' ? ' (el que elegiste)' : '') : ' (tuyo)'}</span>}
           </span>}
           {videosPendientes > 0
             ? <span class="video-aviso pendiente"><Icono n="reloj" />{videosPendientes === 1 ? 'Vídeo guardado en el móvil, sin enviar' : `${videosPendientes} vídeos guardados en el móvil, sin enviar`}</span>
@@ -1666,7 +1681,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
           {/* (capítulo de carga y repeticiones, punto 6) el primer día con este ejercicio (las dos apps) */}
           {!propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !Object.keys(hechas).length && !completo && (sobran ? <PrimerDia texto={TEXTO_PRIMER_DIA} /> : <p class="peq secundario fb10-primer" data-primer-dia="">{/* (belleza 10.9) en su tarjeta con el disco */}<Icono n="disco" width="18" height="18" style={{ color: 'var(--morado)' }} /><span>{TEXTO_PRIMER_DIA}</span></p>)}
           {sobran && !propio && !porTiempo && e.carga_sugerida_kg == null && !ultimas && !completo && <QuePesoPongo rir={e.rir_objetivo} ejercicioId={ej?.id || null} nombre={ej?.nombre || ''} />}
-          {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} />}
+          {/* (17/12/2026, «que sepa siempre qué hace», 7 y 14) con el descanso de la tarjeta y sus herramientas («Cambiar») */}
+          {sobran && !propio && sesionId && !completo && <AyudaEjercicio pauta={e} sesionId={sesionId} alHoja={setHoja} descansoSeg={descanso.seg || null} porTiempo={!!porTiempo} />}
           {referencia && !completo && <TarjetaReferencia r={referencia} alAceptar={alReferencia.aceptar} alRechazar={alReferencia.rechazar} />}
           {/* (3/12/2026, capítulo de sobrecarga progresiva) antes de su primera serie, como mucho una línea: que hoy sube de
               peso, o cómo hacer cada repetición */}
@@ -1940,6 +1956,8 @@ function Cambiar({ e, actual, sesionId = null, alCerrar, alElegir: elegir }) {
     const fijo = suyo && siempre && x && x.id !== e.ejercicio.id && !x.por_tiempo && e.alternativas.some((a) => a.id === x.id);
     if (fijo && !(await paraSiempre(x))) return;
     apuntarAlternativa(atleta?.id, e.ejercicio.id, x?.id); elegir(x, { siempre: !!fijo });
+    // (17/12/2026, «que sepa siempre qué hace», 15) FBE Esencial: qué cambia y desde cuándo, con «Deshacer» (para siempre ya lo dice el aviso de arriba)
+    if (suyo && !fijo && x && x.id !== actual.id) aviso(textoCambio('ejercicio', { de: actual.nombre, a: x.nombre, desde: 'hoy' }), 'ok', { texto: 'Deshacer', fn: () => { apuntarAlternativa(atleta?.id, e.ejercicio.id, actual.id); elegir(actual, { siempre: false }); } });
   };
   const [otros, setOtros] = useState(false);
   const biblioteca = useCarga(() => (otros ? api.biblioteca() : Promise.resolve([])), [otros]);

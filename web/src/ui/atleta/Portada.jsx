@@ -10,6 +10,7 @@ import { ArteSesion } from './ArteSesion.jsx';
 import { resumenPautas } from '../../logica/diseno.js';
 import { pauta, NOMBRE_GRUPO, NOMBRE_PRIORIDAD, NOMBRE_INTENCION, NOMBRE_TIPO_SESION } from '../../logica/calculos.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
+import { TEXTO_DISCOS } from '../../logica/esencial-explica-corto.js';
 import { cardioValido } from '../../logica/cardio.js';
 import { familiaPortada, imagenPortada, imagenEjercicio } from '../../logica/imagenes.js';
 import { Imagen } from '../Imagen.jsx';
@@ -32,6 +33,15 @@ const LoDeHoy = perezoso(() => import('./EsencialAyuda.jsx'), 'LoDeHoy', { mient
 // El dibujo de la sesión, en su propio archivo (ArteSesion.jsx); se sigue exportando desde aquí
 export { ArteSesion };
 
+// (17/12/2026, «que sepa siempre qué hace», arreglo) en FBE Esencial, una sesión de cuerpo entero se dice así
+const suyoCE = (r, atleta) => !!r?.cuerpoEntero && esPorSuCuenta(atleta);
+// (17/12/2026, «que sepa siempre qué hace», 8) el ejemplo de «te sobran» con el de su sesión (antes, siempre «Te sobran 2»)
+function ejemploSobran(ejercicios = []) {
+  const t = (ejercicios || []).map((e) => pauta(e, { sobran: true })?.esfuerzo || '').find((x) => /^Te sobran /.test(x));
+  const q = t ? t.slice('Te sobran '.length) : '2';
+  return `Cuando veas «Te sobran ${q}», significa que acabes la serie cuando aún podrías hacer ${q.replace('-', ' o ')} repeticiones más.`;
+}
+
 export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, alEmpezar, salud = false, prep = null, corta = null, alCorta = null }) {
   // (personalización 2) «Ana, hoy toca»: con su nombre (o su apodo), encima del nombre de la sesión
   useMarcaPagina('hay-portada-sesion');
@@ -45,7 +55,8 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
   const foto = useCarga(() => (propio ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), []);
   const r = resumenPautas(ejercicios.map((e) => ({ ...e, ejercicio: e.ejercicio })));
   const tipo = sesion.tipo || 'fuerza';
-  const sobre = [tipo !== 'fuerza' ? NOMBRE_TIPO_SESION[tipo] : NOMBRE_INTENCION[sesion.intencion] || 'Sesión de fuerza', semana?.numero ? `Semana ${semana.numero}` : null].filter(Boolean).join(' · ');
+  // (17/12/2026, «que sepa siempre qué hace», 2) en FBE Esencial, sin el número de semana del bloque (Hoy dice la de su plan)
+  const sobre = [tipo !== 'fuerza' ? NOMBRE_TIPO_SESION[tipo] : NOMBRE_INTENCION[sesion.intencion] || 'Sesión de fuerza', semana?.numero && !esPorSuCuenta(atleta) ? `Semana ${semana.numero}` : null].filter(Boolean).join(' · ');
   const nota = (sesion.dinamica || semana?.nota_coach || '').trim();
   const cardio = cardioValido(sesion.cardio) ? sesion.cardio : null;
   // (FBE Esencial) quien va por su cuenta lee «te sobran»; en las semanas de aprender (te sobran 3 o más) no sale el porqué
@@ -75,7 +86,7 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
           <ul class="portada-meta" aria-label="De qué va">
             {r.minutos > 0 && <li><Icono n="reloj" />unos <span class="num">{r.minutos}</span> min</li>}
             {r.ejercicios > 0 && <li><span class="num">{r.ejercicios}</span> {r.ejercicios === 1 ? 'ejercicio' : 'ejercicios'}</li>}
-            {r.grupos.map((g) => <li key={g}>{NOMBRE_GRUPO[g] || g}</li>)}
+            {suyoCE(r, atleta) ? <li>Cuerpo entero</li> : r.grupos.map((g) => <li key={g}>{NOMBRE_GRUPO[g] || g}</li>)}
           </ul>
         </div>
       </header>
@@ -83,7 +94,7 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
       {!sesion.completada && <HoyComoEstas salud={salud} prep={prep || sesion.preparacion || null} />}
       {porQue && <p class="portada-porque"><Icono n="diana" /><span><strong>Por qué es para ti. </strong>{porQue}</span></p>}
       {nivel === 'principiante' && r.ejercicios > 0 && ejercicios.some((e) => /RIR|RPE/.test(pauta(e)?.esfuerzo || '')) && (
-        <p class="portada-nivel peq secundario">{suyo ? 'Cuando veas «Te sobran 2», significa que acabes la serie cuando aún podrías hacer 2 repeticiones más.'
+        <p class="portada-nivel peq secundario">{suyo ? ejemploSobran(ejercicios)
           : 'Cuando veas «RIR 2», significa que acabes la serie cuando aún podrías hacer 2 repeticiones más. Te lo explicamos en cada ejercicio.'}</p>
       )}
       {/* (personalización 3, tanda 5) con el tiempo que tiene y su calentamiento: consejo, la sesión no cambia */}
@@ -123,7 +134,8 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
               })}
             </ul>
           </div>
-          <p class="mini terciario">El disco de color marca la prioridad: rojo obligatorio, azul muy importante, amarillo accesorio, verde prescindible.</p>
+          {/* (17/12/2026, «que sepa siempre qué hace», 9) en FBE Esencial, dicho para quien no tiene entrenador */}
+          <p class="mini terciario">{suyo ? TEXTO_DISCOS : 'El disco de color marca la prioridad: rojo obligatorio, azul muy importante, amarillo accesorio, verde prescindible.'}</p>
         </section>
       )}
       {/* (v0.104) la música de hoy: la del coach, la suya, la de descarga, la de su tipo de sesión o la del ritmo del cardio

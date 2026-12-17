@@ -128,7 +128,13 @@ export function resumenPautas(pautas = [], n = 3) {
   const grupos = Object.entries(peso).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, n).map(([g]) => g);
   // Los patrones de movimiento de la sesión, en su orden y sin repetir (para sus pictogramas), como mucho 4
   const patrones = [...new Set(lista.map((e) => patronEjercicio(e.ejercicio?.nombre || e.nombre || '', e.ejercicio?.grupos_musculares || e.grupos_musculares || [], e.ejercicio?.tipo || e.tipo || [])))].slice(0, 4);
-  return { ejercicios: lista.length, series: lista.reduce((t, e) => t + Number(e.series), 0), minutos: lista.length ? duracionEstimada(lista) : 0, grupos, patrones };
+  // (17/12/2026, «que sepa siempre qué hace», arreglo) una sesión de cuerpo entero (pierna, empuje y tirón como músculo
+  // principal): los tres grupos de más series no la describen (con una serie de cada, salían «Abdominales, Cuádriceps,
+  // Espalda»); quien la enseña puede decir «Cuerpo entero»
+  const prim = new Set(lista.map((e) => (e.ejercicio?.grupos_musculares || e.grupos_musculares || [])[0]).filter(Boolean));
+  const hay = (gs) => gs.some((g) => prim.has(g));
+  const cuerpoEntero = prim.size >= 4 && hay(['cuadriceps', 'isquiotibiales', 'gluteo']) && hay(['pectoral', 'deltoides', 'triceps']) && hay(['espalda', 'biceps']);
+  return { ejercicios: lista.length, series: lista.reduce((t, e) => t + Number(e.series), 0), minutos: lista.length ? duracionEstimada(lista) : 0, grupos, patrones, cuerpoEntero };
 }
 
 // ---------- récords de un ejercicio, a lo largo del tiempo ----------

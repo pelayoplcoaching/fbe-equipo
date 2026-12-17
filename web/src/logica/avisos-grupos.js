@@ -18,6 +18,14 @@ export const GRUPOS_COACH = [
   ['equipo', 'Equipo', 'equipo', ['comunidad']],
 ];
 
+// (17/12/2026, FBE Esencial, «que sepa siempre qué hace», 17) para qué sirve cada grupo, a quien va por su cuenta
+export const POR_QUE_GRUPO = {
+  entreno: 'La mañana que te toca sesión y el final del descanso, para no tener que mirar el reloj.',
+  recordatorios: 'Tus suplementos, tu check-in y tus hábitos, a la hora que elegiste.',
+  coach: 'Lo que te deja Pelayo (sus avisos y su respuesta a la pregunta del mes) y tu semana nueva cuando ya está lista.',
+  equipo: 'Lo que pasa en la comunidad, si la usas.',
+};
+
 // El grupo de un tipo (el del iPhone: los avisos del mismo grupo salen juntos)
 export function grupoDeTipo(tipo) {
   for (const [k, , , ts] of [...GRUPOS_ATLETA, ...GRUPOS_COACH]) if (ts.includes(tipo)) return k;

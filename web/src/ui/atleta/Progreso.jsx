@@ -2,6 +2,10 @@ import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { mapaConstancia } from '../../logica/visual.js';
 import { esPorSuCuenta } from '../../logica/esencial.js';
+import { perezoso } from '../perezoso.jsx';
+// (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
+const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
+
 import { Logros } from '../Logros.jsx';
 import { AnillosSemana } from './Anillos.jsx';
 import { TarjetaObjetivo } from '../Objetivos.jsx';
@@ -974,7 +978,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
   }, []);
   return (
     <div class="contenido">
-      <CabeceraGrande><div class="titulo"><h1>Tu progreso</h1></div></CabeceraGrande>
+      <CabeceraGrande><div class="titulo"><h1>Tu progreso</h1></div>{esPorSuCuenta(atleta) && !propio && <BotonAyuda pantalla="progreso" />}</CabeceraGrande>
       {entrena ? <Pista id="progreso" icono="progreso">Todo lo de aquí sale solo de lo que apuntas en cada sesión y en el check-in. No tienes que rellenar nada: entra de vez en cuando a ver cómo vas.</Pista>
         : <Pista id="progreso-nutricion" icono="progreso">Aquí ves tu peso, tus medidas y tu nutrición: sale de lo que apuntas en Hoy y en el check-in.</Pista>}
       {/* Cuatro sub-pestañas en lugar de una página de once pantallas. Todo sigue pintado (las cifras y las gráficas ya

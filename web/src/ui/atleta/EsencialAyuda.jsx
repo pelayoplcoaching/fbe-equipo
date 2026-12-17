@@ -32,6 +32,9 @@ import * as datos from '../../datos/api-esencial.js';
 import * as juntos from '../../datos/api-juntos.js';
 import { suPreguntaDelMes, estadoPregunta, mesDe, nombreMes, mesSiguiente, textoVotos } from '../../logica/juntos.js';
 import { perezoso } from '../perezoso.jsx';
+import { NoEncuentro, PorqueEjercicio, QueSignifican } from './EsencialExplica.jsx';
+import { DUDAS_CON_BOTON, BOTON_DUDA, RESPUESTA_SIN_MAQUINA, trasLaSesion, claveBusqueda, ALGO_NO_CLARO, TITULO_NO_CLARO } from '../../logica/esencial-explica.js';
+import { sobran as sobranDe } from '../../logica/esencial.js';
 // (v0.253) sus ilustraciones (F3): «¿Qué necesitas?», Respuestas, «Tu plan, explicado» y «Tu suscripción»
 import { Arte } from './EsencialArte.jsx';
 // (v0.250, tanda 9) la comida: lo que necesita saber esta parte (si tiene plan de comida y si tiene antecedente de TCA)
@@ -125,6 +128,7 @@ function Respuesta({ x, abierta, alAccion }) {
   );
 }
 
+const buscadas = new Set();
 export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) {
   const { api, backend, atleta } = useApp();
   const previa = usePrevia();
@@ -142,6 +146,14 @@ export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) 
   useEffect(() => { if (inicial) ref.current?.querySelector('details[open]')?.scrollIntoView?.({ block: 'center' }); }, []);
   const buscando = q.trim().length >= 3;
   const lista = buscando ? buscarRespuestas(q, todas) : cat ? todas.filter((x) => enTema(x, cat)) : null;
+  // (17/12/2026, «que sepa siempre qué hace», 20) lo que se busca sin encontrarlo, al recuento (solo las palabras, nunca quién),
+  // cuando deja de escribir
+  const sinNada = buscando && lista && !lista.length;
+  useEffect(() => {
+    if (!sinNada) return undefined;
+    const t = setTimeout(() => { const c = claveBusqueda(q); if (c && !buscadas.has(c)) { buscadas.add(c); datos.contarConsulta(backend, c).catch(() => {}); } }, 1500);
+    return () => clearTimeout(t);
+  }, [sinNada ? q : '']);
   const cats = [...CATEGORIAS, ...(todas.some((x) => x.cat === 'comida') ? [['comida', 'La comida', 'nutricion']] : []), ...(todas.some((x) => x.directo) ? [['directo', directo ? 'Del directo del mes' : 'La pregunta del mes', 'mensaje']] : [])];
   return (
     <Hoja titulo="Respuestas" alCerrar={alCerrar}>
@@ -167,8 +179,11 @@ export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) 
         {lista && !buscando && <button type="button" class="btn-texto ayu-volver" onClick={() => setCat(null)}><Icono n="atras" /> Todos los temas</button>}
         {lista && (lista.length
           ? <div class="ayu-lista" role="group" aria-label={buscando ? 'Resultados' : cats.find((c) => c[0] === cat)?.[1]}>{lista.map((x) => <Respuesta key={x.id} x={x} abierta={x.id === inicial || (buscando && lista.length === 1)} alAccion={alAccion} />)}</div>
-          : <p class="peq secundario" role="status">{directo ? 'No hay ninguna respuesta con esas palabras. Prueba con otra o mándala para el directo del mes.' : 'No hay ninguna respuesta con esas palabras. Prueba con otras.'}</p>)}
-        <p class="peq ayu-pie">
+          : <><p class="peq secundario" role="status">{directo ? 'No hay ninguna respuesta con esas palabras. Prueba con otra o mándala para el directo del mes.' : 'No hay ninguna respuesta con esas palabras. Prueba con otras.'}</p>
+            {/* (17/12/2026, 13) y qué hacer si no está: sin callejones */}
+            {!directo && <NoEncuentro alIr={alCerrar} />}</>)}
+        {/* (17/12/2026) con «No encuentro mi respuesta» a la vista, el pie no lo repite */}
+        {!(lista && !lista.length && !directo) && <p class="peq ayu-pie">
           <span class="ayu-pie-i"><Icono n="mensaje" width="18" height="18" /></span>
           <span>
             {directo
@@ -177,7 +192,7 @@ export function CentroRespuestas({ inicial = null, alCerrar, alAccion = null }) 
                 : equipo.datos === true && <>¿No está tu duda? <button type="button" class="btn-texto" onClick={aEquipo}>Pregúntala en Equipo</button>, la comunidad de la app, o mándala como tu pregunta del mes desde Hoy, en «¿Qué necesitas?».<br /></>}
             Si algo falla en la app o en el cobro, escribe a <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>.
           </span>
-        </p>
+        </p>}
       </div>
     </Hoja>
   );
@@ -782,11 +797,13 @@ const atascosSuyos = (backend, atletaId) => {
   }
   return ARBOL_SUYO.p;
 };
-export function AyudaEjercicio({ pauta, sesionId }) {
+// (17/12/2026, «que sepa siempre qué hace», 6, 7 y 14) alHoja: abre una herramienta del ejercicio («cambiar»); descansoSeg y
+// porTiempo, los de la tarjeta (para «¿Qué significan los números?»)
+export function AyudaEjercicio({ pauta, sesionId, alHoja = null, descansoSeg = null, porTiempo = false }) {
   const { api, backend, atleta } = useApp();
   const arbol = useCarga(() => atascosSuyos(backend, atleta.id), [atleta.id]);
   const lento = enLento(arbol.datos?.[`atasco:${pauta?.ejercicio_id}`], hoyISO());
-  const [ver, setVer] = useState(null);   // 'porque' | 'dudas'
+  const [ver, setVer] = useState(null);   // 'porque' | 'dudas' | (17/12/2026) 'numeros'
   const [duda, setDuda] = useState(null);
   const [centro, setCentro] = useState(null);
   const rev = useCarga(() => (ver === 'porque' && sesionId ? datos.revision(api, backend, atleta.id, { sesionId }) : Promise.resolve(null)), [ver === 'porque', sesionId]);
@@ -799,22 +816,29 @@ export function AyudaEjercicio({ pauta, sesionId }) {
       <div class="ayu-ej-b fb7-ej-b">
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'porque' ? 'true' : 'false'} onClick={() => setVer(ver === 'porque' ? null : 'porque')}><Icono n="pregunta" /> ¿Por qué esto?</button>
         <button type="button" class="btn-texto mini" aria-expanded={ver === 'dudas' ? 'true' : 'false'} onClick={() => setVer(ver === 'dudas' ? null : 'dudas')}><Icono n="mensaje" /> Dudas</button>
+        <button type="button" class="btn-texto mini" aria-expanded={ver === 'numeros' ? 'true' : 'false'} onClick={() => setVer(ver === 'numeros' ? null : 'numeros')}><Icono n="documento" /> ¿Qué significan los números?</button>
       </div>
+      {/* (17/12/2026, 7) cada número de la pauta: qué es y por qué ese número */}
+      {ver === 'numeros' && <QueSignifican pauta={pauta} sobran={pauta?.rir_objetivo != null ? sobranDe(Number(pauta.rir_objetivo)) : null} descansoSeg={descansoSeg} porTiempo={porTiempo} />}
       {ver === 'porque' && h?.frenos?.includes('peso_no_sale') && <Arte id="esencial-peso-anterior" />}
-      {ver === 'porque' && (
-        <p class="ayu-ej-x peq" role="status">
-          {rev.cargando && !rev.datos ? 'Un momento…'
-            : x ? x.texto
-              : rev.datos?.tipo === 'primera' ? 'Es tu primera semana con esta rutina: los kilos que veas puestos salen de lo último que hiciste en este ejercicio. Si no hay, busca tu peso como el primer día.'
-                : 'Esta semana viene tal cual de tu plan: aún no hay una semana anterior con la que comparar.'}
-        </p>
-      )}
+      {/* (17/12/2026, 6) para qué está en su plan (de su ficha y su prioridad) y, si la app ha cambiado algo, por qué */}
+      {ver === 'porque' && <PorqueEjercicio pauta={pauta} />}
+      {ver === 'porque' && (rev.cargando && !rev.datos ? <p class="ayu-ej-x peq" role="status">Un momento…</p>
+        : x ? <p class="ayu-ej-x peq" role="status"><strong>Lo que cambia esta semana: </strong>{x.texto}</p>
+          : rev.datos?.tipo === 'primera' && pauta?.carga_sugerida_kg != null ? <p class="ayu-ej-x peq" role="status">Es tu primera semana con esta rutina: los kilos que ves puestos salen de lo último que hiciste en este ejercicio.</p>
+            : null)}
       {ver === 'dudas' && (
         <div class="ayu-ej-d">
           <div class="fila-envolver" role="group" aria-label="Dudas con este ejercicio">
             {DUDAS_EJERCICIO.map(([t, id]) => <button type="button" key={id} class="ayu-palabra" aria-pressed={duda === id ? 'true' : 'false'} onClick={() => setDuda(duda === id ? null : id)}>{t}</button>)}
+            {/* (17/12/2026, 14) y dos más, que se resuelven con un botón */}
+            {DUDAS_CON_BOTON.map(([t, id]) => <button type="button" key={id} class="ayu-palabra" aria-pressed={duda === id ? 'true' : 'false'} onClick={() => setDuda(duda === id ? null : id)}>{t}</button>)}
           </div>
-          {duda && <p class="ayu-ej-x peq" role="status">{todas.find((r) => r.id === duda)?.r} <button type="button" class="btn-texto mini" onClick={() => setCentro(duda)}>Más respuestas</button></p>}
+          {duda && (
+            <p class="ayu-ej-x peq" role="status">{duda === 'sin-maquina' ? RESPUESTA_SIN_MAQUINA : todas.find((r) => r.id === duda)?.r}
+              {BOTON_DUDA[duda] && alHoja && <> <button type="button" class="btn btn-peq" data-duda-boton={duda} onClick={() => alHoja(BOTON_DUDA[duda][0])}><Icono n="intercambiar" /> {BOTON_DUDA[duda][1]}</button></>}
+              {' '}<button type="button" class="btn-texto mini" onClick={() => setCentro(duda === 'sin-maquina' ? 'material' : duda)}>Más respuestas</button></p>
+          )}
         </div>
       )}
       {centro && <CentroRespuestas inicial={centro} alCerrar={() => setCentro(null)} />}
@@ -863,6 +887,8 @@ export function TrasLaSesion({ sesion, enCola = false }) {
   return (
     <section class="panel panel-pad pila-s ayu-tras" aria-labelledby="ayu-tras-t">
       {hito && <div class="ayu-hito" role="status"><span class="ayu-hito-i"><Icono n="trofeo" width="18" height="18" /></span><span class="peq">{hito}</span></div>}
+      {/* (17/12/2026, «que sepa siempre qué hace», 5) qué pasa ahora con lo que ha apuntado */}
+      {!enCola && claro.datos && <p class="peq exp-tras" data-tras-sesion="">{trasLaSesion({ guia })[0]}</p>}
       <strong id="ayu-tras-t">¿Cómo ha ido?</strong>
       <div class="fila-envolver" role="group" aria-label="Cómo ha ido la sesión">
         {COMO_HA_IDO.map(([id, t]) => <button type="button" key={id} class="ayu-palabra" aria-pressed={como === id ? 'true' : 'false'} onClick={() => elegir(id)}>{t}</button>)}
@@ -870,6 +896,8 @@ export function TrasLaSesion({ sesion, enCola = false }) {
       {como && <p class="ayu-def peq" role="status">{respuestaComoHaIdo(como)}{como === 'molestia' && <> <button type="button" class="btn-texto mini" onClick={() => setCentro('dolor')}>¿Y si me duele algo?</button></>}</p>}
       {/* (v0.247, apagado) la señal de alarma: «para y consulta» */}
       {encendido('alarma', previaAlarma) && <Alarma />}
+      {/* (17/12/2026, 19) tras su primera sesión: «¿Algo no te ha quedado claro?» */}
+      {!enCola && cuantas.datos === 1 && <AlgoNoClaro momento="sesion" />}
       {filas.length > 0 && (
         <details class="ayu-claro">
           <summary class="ayu-claro-t"><strong class="peq">Tu sesión, en claro</strong><span class="peq secundario"> · {resumenEnClaro(filas.map((f) => f.x))}</span></summary>
@@ -1015,7 +1043,7 @@ export function QueNecesitas({ p, cuestionario = null, recargarPrograma }) {
   };
   useEffect(() => {
     const a = abrir && AVISO_ABRE[abrir];
-    if (!a || !(p?.bloque || a === 'rutina' || a === 'pesarme')) return;
+    if (!a || !(p?.bloque || a === 'rutina' || a === 'pesarme' || a === 'directo' || a === 'respuestas')) return;
     accion(a);
     setAbrir(null);
     try { history.replaceState(history.state, '', '#hoy'); } catch { /* */ }
@@ -1112,5 +1140,28 @@ export function HojaBaja({ alCerrar }) {
         {gestion === 'web' && <p class="peq susc-donde" data-gestion="web">{TEXTOS_SUSCRIPCION.webAntes} <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a> {TEXTOS_SUSCRIPCION.webDespues}</p>}
       </div>
     </Hoja>
+  );
+}
+
+// ---------- (19 y 20) «¿Algo no te ha quedado claro?» ----------
+// momento: 'sesion' (tras la primera) o 'semana' (tras la primera semana). Cada toque abre su respuesta y suma uno a su
+// recuento («claro-<id>», como lo que se abre en Respuestas: solo el recuento, nunca quién); Pelayo lo ve en su panel.
+export function AlgoNoClaro({ momento = 'sesion' }) {
+  const { atleta, backend } = useApp();
+  const k = `fbe-esencial-claro:${atleta.id}:${momento}`;
+  const [fuera, setFuera] = useState(() => { try { return localStorage.getItem(k) === '1'; } catch { return false; } });
+  const [centro, setCentro] = useState(null);
+  if (fuera) return null;
+  const tocar = (id) => { setCentro(id); datos.contarConsulta(backend, ['claro', id].join('-')).catch(() => {}); };
+  const listo = () => { try { localStorage.setItem(k, '1'); } catch { /* sin almacenamiento */ } setFuera(true); };
+  return (
+    <section class="panel panel-pad pila-s exp-claro" aria-labelledby={`exp-claro-t-${momento}`} data-algo-no-claro={momento}>
+      <strong id={`exp-claro-t-${momento}`}>{TITULO_NO_CLARO[momento] || TITULO_NO_CLARO.sesion}</strong>
+      <div class="fila-envolver" role="group" aria-label="Lo que no te ha quedado claro">
+        {ALGO_NO_CLARO.map(([t, id]) => <button type="button" key={id} class="exp-claro-b" onClick={() => tocar(id)}>{t}</button>)}
+      </div>
+      <button type="button" class="btn-texto mini" style="justify-self:start" onClick={listo}><Icono n="hecho" /> Todo claro</button>
+      {centro && <CentroRespuestas inicial={centro} alCerrar={() => setCentro(null)} />}
+    </section>
   );
 }

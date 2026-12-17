@@ -949,7 +949,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
     const reparte = hoja.locator('.rut-reparto .rut-dato-v');
     await reparte.waitFor({ timeout: 8000 }).catch(() => {});
     const tr = (await reparte.textContent().catch(() => '')) || '';
-    check(/^Cada músculo, (\d+ (vez|veces)|de \d+ a \d+ veces) por semana\. Como mucho, \d+ series? de un músculo en un día\.$/.test(tr.trim()), `y cómo reparte el trabajo: «${tr.trim()}»`);
+    check(/^Trabajas cada músculo (\d+ (vez|veces)|de \d+ a \d+ veces) por semana, y nunca más de \d+ series? del mismo músculo en un día\.$/.test(tr.trim()), `y cómo reparte el trabajo: «${tr.trim()}»`);
     await desborda(p, 'la ficha de una rutina');
     await hoja.getByRole('button', { name: 'Volver' }).click();
     await hoja.getByRole('button', { name: /Ver todo el catálogo/ }).click();

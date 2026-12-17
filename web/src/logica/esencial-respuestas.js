@@ -325,7 +325,12 @@ export const AVISO_ABRE = { manana: 'plan', hoy: 'plan', empezamos: 'plan', domi
   // (v0.247, migración 101) el aviso de la vuelta de un viaje lleva a su tarjeta
   viaje: 'viajando',
   // (v0.250, migración 104) «¿Te pesas esta semana?» abre «¿Cuándo me peso?»
-  pesarme: 'pesarme' };
+  pesarme: 'pesarme',
+  // (17/12/2026, «que sepa siempre qué hace», 13) desde «No encuentro mi respuesta» de cualquier pantalla: la pregunta del mes
+  // y «Me duele algo»
+  pregunta: 'directo', molestia: 'molestia',
+  // y «Buscar en todas las respuestas» desde el «?» de Semana, Progreso y Comidas: el centro de respuestas de Hoy
+  respuestas: 'respuestas' };
 
 // ---------- (10) «Tu plan, explicado» y (11) «Tu camino» ----------
 // Los hitos de su camino según la semana de su plan (n) y si empezó por «Primeras 4 semanas»

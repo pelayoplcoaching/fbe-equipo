@@ -21,7 +21,7 @@ import { Placas } from '../Herramientas.jsx';
 import { num } from '../../logica/calculos.js';
 import { nombrePeso, etiquetaPeso } from '../../logica/unidades.js';
 import { RPES, aNumero, problemaSerie } from './sesion-comun.jsx';
-import { etiquetaRpeSobran } from '../../logica/esencial.js';
+import { etiquetaRpeSobran, sobranDeRpe } from '../../logica/esencial.js';
 import { vibrar } from '../hapticos.js';
 import { soloBotones } from '../ajustes.js';
 import { Teclado, usarTecladoMovil } from './Teclado.jsx';
@@ -282,8 +282,9 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
     return dk !== 0 ? { en: 'kg', que: dk > 0 ? 'mas' : 'menos' } : dr !== 0 ? { en: 'reps', que: dr > 0 ? 'mas' : 'menos' } : { en: 'kg', que: 'igual' };
   })();
   const marcaVas = (en) => (vas && vas.en === en ? <span class={`sj-vas sj-vas-${vas.que}`} aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={VAS[vas.que]} /></svg></span> : null);
-  const etiquetaRpe = `RPE de la serie ${numero}${propuesta.rpe != null ? ` (objetivo ${num(propuesta.rpe)})` : ''}`;
-  const pista = (propuesta.rpe != null ? `→ ${num(propuesta.rpe)}` : 'RPE');
+  // (17/12/2026, «que sepa siempre qué hace», 8) quien lee «te sobran» no ve «RPE» en la casilla vacía
+  const etiquetaRpe = sobran ? `Cuántas te sobraban en la serie ${numero}` : `RPE de la serie ${numero}${propuesta.rpe != null ? ` (objetivo ${num(propuesta.rpe)})` : ''}`;
+  const pista = sobran ? (propuesta.rpe != null && sobranDeRpe(propuesta.rpe) != null ? `Sobran ${sobranDeRpe(propuesta.rpe)}` : 'Sobran') : (propuesta.rpe != null ? `→ ${num(propuesta.rpe)}` : 'RPE');
   const serieTxt = tipo === 'top' ? 'Serie top' : tipo === 'backoff' ? `Back-off, serie ${numero}` : `Serie ${numero}`;
   const kgBase = propuesta.kg ?? null;
   return (

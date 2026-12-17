@@ -25,6 +25,7 @@ import { AvisoLogros } from '../Logros.jsx';
 import { AvisosCoach } from '../Avisos.jsx';
 import { InformeBloque, TarjetaBloque } from '../InformeBloque.jsx';
 import { dondeEstas } from '../../logica/donde-estas.js';
+import { lineaSemana, textoConociendo, TEXTO_DISCOS, PISTA_CIFRAS, semanaDelPlan } from '../../logica/esencial-explica-corto.js';
 import { NOMBRE_GRUPO, pauta, NOMBRE_FOCO, NOMBRE_INTENCION, NOMBRE_PRIORIDAD, NOMBRE_TIPO_SESION, etiquetasSuperserie, duracionEstimada, tendenciaPeso, ritmoPeso, estadoPeso, num, signo } from '../../logica/calculos.js';
 import { esPorSuCuenta, sinTuCoach, CORREO_CONTACTO, nombreBloque, NOMBRE_PRIMERAS_4 } from '../../logica/esencial.js';
 import { Bienvenida as BienvenidaDia, useBienvenida, leerRecord, FranjaSaludo } from '../Bienvenida.jsx';
@@ -83,6 +84,9 @@ import { AvisoViaje } from './Viaje.jsx';
 import { semanasObjetivo, semanaEnCurso, cardioDelCalendario, esCarrera, carrerasDeLaSemana } from '../../logica/semana-natural.js';
 import { sesionConCola, CLAVES_COPIA } from '../../logica/sin-red.js';
 import { perezoso } from '../perezoso.jsx';
+// (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
+const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
+
 // (10/12/2026) el aviso del App Store va en su trozo: casi nadie lo ve, y solo cuando se encienda (logica/app-store.js)
 const AvisoAppStore = perezoso(() => import('./AvisoAppStore.jsx'), 'AvisoAppStore', { mientras: null });
 import { seguirInclinacion } from '../inclinacion.js';
@@ -235,6 +239,9 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
   // una sola lista de lo que le falta (la de «Hasta tu lunes»): sin «Primeros pasos», que repetía los avisos y los días
   const esperaEsencial = porSuCuenta && !propio && atleta.estado !== 'baja' && !!p?.bloque?.fecha_inicio && p.bloque.fecha_inicio > hoyISO();
   const verBienvenida = !propio && hechos.datos && (!entrena || !hechos.datos.sesion) && !bienvenidaVista;
+  // (17/12/2026, «que sepa siempre qué hace», 1) FBE Esencial con su plan en marcha, su primer mes: Hoy empieza por lo que toca
+  // (la tarjeta de la sesión); la bienvenida, los primeros pasos y los avisos de Pelayo, justo debajo
+  const bajoHeroe = porSuCuenta && !propio && entrena && !!p && verPasos && !esperaEsencial;
 
   return (
     <>
@@ -245,6 +252,7 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
         <div class={`titulo${aulla ? ' lobo-aulla' : ''}`} onClick={tocarLobo}><Marca nombre={porSuCuenta ? 'FBE Esencial' : undefined} /></div>
         <span class="sub">{fmtConDia(hoyISO())}</span>
         {/* (v0.200) con el aro de su semana alrededor: lo hecho de lo previsto (las sesiones publicadas de esta semana) */}
+        {porSuCuenta && !propio && <BotonAyuda pantalla="hoy" />}
         {!propio && <button class="btn-avatar" onClick={() => irA('perfil')} aria-label="Tu perfil"><ConAro hechas={sesSemana.filter((s) => s.completada).length} total={entrena ? sesSemana.length : 0}><Avatar nombre={atleta.nombre} foto={perfil?.foto} /></ConAro></button>}
       </header>
       <BandaDemo />
@@ -260,10 +268,10 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
       {atleta.estado === 'baja' && porSuCuenta && atleta.esencial_apple && pluginNativo('FbeApp')?.comprasProductos ? <VolverEsencial /> : atleta.estado === 'baja' && (
         <div class="nota-coach"><Icono n="alerta" /><div>Tu cuenta está de baja: puedes ver tu historial y descargar tus datos desde Perfil, pero ya no se guarda nada nuevo. {porSuCuenta ? `Si quieres volver, escribe a ${CORREO_CONTACTO}.` : 'Si quieres volver, escribe a tu coach.'}</div></div>
       )}
-      {verPasos && !esperaEsencial && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
-      {verPasos && !esperaEsencial ? <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
+      {verPasos && !esperaEsencial && !bajoHeroe && (porSuCuenta ? <BienvenidaEsencial bloque={p?.bloque} /> : <MensajeCoach momento="bienvenida" clase="bienvenida-coach" />)}
+      {verPasos && !esperaEsencial ? !bajoHeroe && <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} /> : !propio && <AvisoInstalar />}
       {/* (análisis 8/12, 11) quien solo lleva nutrición los tiene debajo de su tarjeta grande (ContenidoNutricion), como quien entrena */}
-      {!propio && ((verPasos && !esperaEsencial) || (entrena && !p && !cargando)) && <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>}
+      {!propio && !bajoHeroe && ((verPasos && !esperaEsencial) || (entrena && !p && !cargando)) && <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>}
       {!entrena ? (
         <ContenidoNutricion irA={irA} checkinSemana={checkinSemana} salud={salud} recargarConsentimientos={recargarConsentimientos}
           deCoach={!propio && !verPasos ? <Reserva id="hoy-avisos"><AvisosCoach /></Reserva> : null}
@@ -284,7 +292,13 @@ export function Hoy({ programa, abrirSesion, irA, checkinSemana, salud, noLeidos
         <Contenido p={p} atleta={atleta} abrirSesion={abrirSesion} irA={irA} checkinSemana={checkinSemana} salud={salud} noLeidos={noLeidos} recargar={() => recargar(true)}
           sinBienvenida={propio || !hechos.datos || verBienvenida} alVerPrimera={verPrimera ? () => setVerPrimera(false) : null}
           esencial={porSuCuenta && !propio && atleta.estado !== 'baja' ? { cuestionario: cuestionario.datos, abrirCuestionario: (desde = null) => setVerCuestionario(desde || true) } : null}
-          trasHeroe={esperaEsencial && verPasos ? <BienvenidaEsencial bloque={p?.bloque} /> : null}
+          trasHeroe={esperaEsencial && verPasos ? <BienvenidaEsencial bloque={p?.bloque} /> : bajoHeroe ? (
+            <>
+              <BienvenidaEsencial bloque={p?.bloque} />
+              <PrimerosPasos pasos={misPasos} alOcultar={() => setPasosOcultos(true)} />
+              <Reserva id="hoy-avisos"><AvisosCoach /></Reserva>
+            </>
+          ) : null}
           tuDia={<>{!verPasos && atleta.estado !== 'baja' && <Reserva id="hoy-tu-dia"><TuDia p={p} salud={salud} checkinSemana={checkinSemana} abrirSesion={abrirSesion} irA={irA} abrirCuestionario={() => setVerCuestionario(true)} version={cuestionario.datos?.actualizado_en} recargarConsentimientos={recargarConsentimientos} /></Reserva>}</>}
           deCoach={(
             <>
@@ -958,9 +972,13 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
           <div class="contexto">
             <span>Bloque {p.bloque.numero}: {nombreBloque(p.bloque.nombre)}</span>
             {/* (4/12/2026, capítulo de periodización, punto 3) «Dónde estás»: la semana de cuántas, el foco y cuándo llega la descarga */}
-            {(() => { const d = dondeEstas({ semana, semanas: p.semanas, bloque: dias ? null : p.bloque, esencial: esPorSuCuenta(atleta), primeras: p.bloque.nombre === NOMBRE_PRIMERAS_4 });
+            {(() => { const esen = esPorSuCuenta(atleta), primeras = p.bloque.nombre === NOMBRE_PRIMERAS_4;
+              // (17/12/2026, «que sepa siempre qué hace», 2) FBE Esencial: la semana de su plan, la misma que dicen la nota de Pelayo
+              // y su revisión, y aparte la de esta rutina (antes, «Semana 1 de 12 con esta rutina» junto a «semana 5»); sin «Foco:»
+              const d = esen ? lineaSemana({ plan: semanaDelPlan(p.bloques, semana.fecha_inicio), rutina: semana.numero, primeras })
+                : dondeEstas({ semana, semanas: p.semanas, bloque: dias ? null : p.bloque, esencial: false, primeras });
               // (5/12/2026, belleza 13.1, 13.3 y 13.4) y la tira de sus semanas: las pasadas, la de ahora y, en verde, la de descarga
-              const m = d && /^Semana (\d+) de (\d+)/.exec(d), n = m ? Number(m[1]) : 0, t = m ? Number(m[2]) : 0;
+              const m = d && /(\d+) de (\d+)/.exec(d), n = m ? Number(m[1]) : 0, t = m ? Number(m[2]) : 0;
               const tira = t >= 2 && t <= 16 ? <i class="fbA13-tira" aria-hidden="true">{Array.from({ length: t }, (_, i) => <b key={i} data-e={i + 1 < n ? 'h' : i + 1 === n ? 'a' : undefined} data-d={(p.semanas || []).some((w) => Number(w.numero) === i + 1 && w.foco === 'descarga') ? '' : undefined} />)}</i> : null;
               return d ? <><span data-donde-estas="">{d}</span>{tira}</> : <><span>Semana {semana.numero}</span>{semana.foco && <span>Foco: {NOMBRE_FOCO[semana.foco]?.toLowerCase()}</span>}</>; })()}
           </div>
@@ -1033,6 +1051,10 @@ function Contenido({ p, atleta, abrirSesion, irA, checkinSemana, salud, noLeidos
       <Diales sesiones={sesiones} semana={semana} siguiente={siguiente} previstaHoy={enSemana ? toca.hoy : null} ejerciciosSiguiente={ejercicios} bloques={p.bloques || []} salud={salud} hoy={hoy} alContestar={recargar}
         ocultos={P.dialesOcultos} entrenaHoy={enSemana && (!!toca.hoy || sesiones.some((s) => s.completada && s.fecha_realizada === hoy))}
         natural={dias ? { semana: natural, dias, semanas: p.semanas || [], sesionesPorSemana: p.sesiones || {} } : null} />
+      {/* (17/12/2026, «que sepa siempre qué hace», 10) FBE Esencial, sus dos primeras semanas: las cifras se pueden tocar */}
+      {esPorSuCuenta(atleta) && !propio && (semanaDelPlan(p.bloques, semana?.fecha_inicio) || 99) <= 2 && <p class="mini terciario hoy-pista-cifras" data-pista-cifras=""><Icono n="pregunta" width="14" height="14" /> {PISTA_CIFRAS}</p>}
+      {/* (17/12/2026, 1) FBE Esencial, su primer mes: la bienvenida, los primeros pasos y los avisos de Pelayo, debajo de lo que toca */}
+      {trasHeroe}
 
       {/* (vista 258) la tarjeta de hoy, «Empezar» y los diales, lo primero; debajo, «Tu día» (lo que toca hoy) y, después, lo
           que tu coach te deja escrito para hoy y su directo (antes, la frase iba encima y bajaba la tarjeta 150 px) */}
@@ -1166,7 +1188,8 @@ function AroConociendo({ semana, hechas = 0, total = 0 }) {
           );
         })}
       </svg>
-      La app te va conociendo · semana {n} de 4
+      {/* (17/12/2026, 11) dicho en lo que hace */}
+      {textoConociendo(n)}
     </p>
   );
 }
@@ -1441,6 +1464,7 @@ function ResumenSemana({ hechas, total, racha, abrirRacha = null, objetivo = nul
 // resumen (v0.50, en Semana): los músculos que más trabaja, los minutos estimados y los pictogramas de sus ejercicios
 // carrera (v0.218, la carrera por calendario): en lugar de su número en la semana, la zapatilla, y su pauta en palabras
 export function DiaSesion({ sesion, semana = null, actual, abrir, mensajes, resumen = null, llegando = null, carrera = false }) {
+  const { atleta: atletaDia } = useApp();
   const hecha = sesion.completada;
   const pautaCarrera = carrera && !hecha && cardioValido(sesion.cardio) ? textoCardio(sesion.cardio) : null;
   const previsto = !hecha && semana ? diaPrevistoValido(sesion, semana) : null;
@@ -1449,7 +1473,8 @@ export function DiaSesion({ sesion, semana = null, actual, abrir, mensajes, resu
     <span class="dia-resumen">
       <span class="dia-pictos">{resumen.patrones.map((pt) => <Pictograma key={pt} patron={pt} />)}</span>
       <span class="dia-chips">
-        {resumen.grupos.map((g) => <span key={g} class="chip-musculo">{NOMBRE_GRUPO[g] || g}</span>)}
+        {/* (17/12/2026, «que sepa siempre qué hace», arreglo) en FBE Esencial, una sesión de cuerpo entero se dice así */}
+        {resumen.cuerpoEntero && esPorSuCuenta(atletaDia) ? <span class="chip-musculo">Cuerpo entero</span> : resumen.grupos.map((g) => <span key={g} class="chip-musculo">{NOMBRE_GRUPO[g] || g}</span>)}
         <span class="chip-min num"><Icono n="reloj" />{resumen.minutos ? `unos ${resumen.minutos} min` : `${resumen.ejercicios} ejercicios`}</span>
       </span>
     </span>
@@ -1505,7 +1530,8 @@ function SiguienteSesion({ sesion, ejercicios, cargando }) {
           )}
         </div>
       ) : sesion.dinamica && <div class="nota-coach"><Icono n="mensaje" /><div style="white-space:pre-line">{sesion.dinamica}</div></div>}
-      {ejercicios.length > 0 && <p class="mini terciario">El disco de color marca la prioridad: rojo obligatorio, azul muy importante, amarillo accesorio, verde prescindible.</p>}
+      {/* (17/12/2026, «que sepa siempre qué hace», 9) en FBE Esencial, dicho para quien no tiene entrenador */}
+      {ejercicios.length > 0 && <p class="mini terciario">{sobran ? TEXTO_DISCOS : 'El disco de color marca la prioridad: rojo obligatorio, azul muy importante, amarillo accesorio, verde prescindible.'}</p>}
     </section>
   );
 }

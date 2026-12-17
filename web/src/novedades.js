@@ -6,6 +6,12 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.334': {
+    // (17/12/2026: FBE Esencial, «que sepa siempre qué hace y por qué», tanda aprobada por Pelayo a las 09:33 con sus textos.
+    // El «?» de cada pantalla, «No encuentro mi respuesta», el porqué de cada ejercicio y de cada número, dónde estás en la
+    // sesión, qué pasa con lo que apuntas, la semana antes de cada momento importante… Todo sale en su sitio y solo a quien va
+    // por su cuenta (la hoja de novedades la ven también los de la asesoría): aquí no sale nada)
+  },
   '0.333': {
     // (16-17/12/2026: la carrera en FBE Esencial (5 y 10 km, 2 días a la semana) y la petición de un plan de carrera en FBE
     // Equipo, con la migración 136. Las dos, apagadas hasta después del lanzamiento: aquí no sale nada)

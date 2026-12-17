@@ -594,7 +594,7 @@ export function semillaDemo(hoy = hoyISO(), { esencial = false } = {}) {
   }
 
   // Un aviso para todos (fijado en Hoy hasta su fecha)
-  db.avisos.push({ id: uuid(), texto: 'Del 3 al 9 de noviembre estoy en un congreso: esos días os respondo por la tarde. Las sesiones, como siempre.', atleta_id: null, desde: hoy, hasta: sumarDias(hoy, 16), creado_en: ahoraISO });
+  db.avisos.push({ id: uuid(), texto: 'Esta semana estoy en un congreso: os respondo por la tarde. Las sesiones, como siempre.', atleta_id: null, desde: hoy, hasta: sumarDias(hoy, 16), creado_en: ahoraISO });
 
   // Medidas mensuales, marcas y objetivos de Ana
   [[56, 74.5, 97], [28, 73.4, 96.2], [0, 72.6, 95.6]].forEach(([dias, cintura, cadera]) => db.medidas.push({

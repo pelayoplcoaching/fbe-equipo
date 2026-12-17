@@ -15,6 +15,10 @@ import { comoAsignacion, ajusteParaTi } from '../../logica/recetario-equipo.js';
 import { GuiaSugerida } from '../Guias.jsx';
 import { OCASIONES } from '../../logica/guias.js';
 import { pendienteDeRellenar } from '../pedir-rellenar.js';
+import { perezoso } from '../perezoso.jsx';
+// (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
+const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
+
 const VISTAS_COMIDAS = [['menu', 'Tu semana'], ['recetas', 'Tus recetas']];
 // (055) con recetas para todo el equipo, una vista más
 const VISTAS_CON_EQUIPO = [...VISTAS_COMIDAS, ['equipo', 'Recetario']];
@@ -54,6 +58,7 @@ export function Comidas({ salud, recargarConsentimientos, irA }) {
     <div class="contenido">
       <CabeceraGrande>
         <div class="titulo"><h1>Comidas</h1><div class="sub">{suyo && vista === 'recetas' ? 'Tus recetas para cada comida' : SUB_COMIDAS[vista]}</div></div>
+        {suyo && <BotonAyuda pantalla="comida" />}
         {r ? <button class="btn btn-peq plano" onClick={() => setComidas(true)} aria-label={`Tus comidas del día: ${r.tomas.length}`}><Icono n="ajustes" /> {r.tomas.length} al día</button>
           /* (pulido 2.3) mientras carga, su sitio ya está: la cabecera no cambia de alto al llegar */
           : !recetario.error && <span class="btn btn-peq plano" style="visibility:hidden" aria-hidden="true"><Icono n="ajustes" /> 4 al día</span>}

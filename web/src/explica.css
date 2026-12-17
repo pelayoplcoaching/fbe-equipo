@@ -1,0 +1,70 @@
+/* FBE Esencial (17/12/2026): que el atleta sepa siempre que hace y por que. La propuesta, en el doc del proyecto
+   "claude/propuesta-esencial-entender.md". Solo clases propias y siempre en el elemento al que se aplica la regla, para que
+   cada regla vaya con su trozo (scripts/css-coach.mjs). Solo ASCII y los colores por su nombre.
+   Las de clases que salen en lo que se carga al abrir (Hoy, la sesion, la guia) llevan :not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex): con su
+   especificidad propia no empatan con ninguna otra regla y el reparto no deja en el comun reglas de otras pantallas. */
+
+/* (4) Donde esta dentro de la sesion: una linea bajo la cabecera */
+.ses-donde:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { margin: calc(var(--esp-4) * -1) 0 var(--esp-8); padding: 0 var(--esp-4); font-variant-numeric: tabular-nums; text-wrap: balance; }
+
+/* (3) La guia de la primera sesion, mas baja: sus dibujos, en franja (asi el primer ejercicio queda a la vista) */
+.alta-guia .esa-franja-alta:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { aspect-ratio: 5 / 2; }
+.alta-guia .amb-ficha-ico:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { aspect-ratio: 5 / 2; }
+
+/* (10) Las cifras de Hoy se pueden tocar */
+.hoy-pista-cifras:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: flex; align-items: center; gap: var(--esp-6); margin: calc(var(--esp-4) * -1) 0 var(--esp-4); }
+
+/* (12) El "?" de cada pantalla, junto al titulo, y su hoja */
+.exp-ayuda-b { flex: none; color: var(--tinta-2); }
+.exp-ayuda { min-width: 0; }
+.exp-lista { margin: 0; padding-left: var(--esp-18); display: grid; gap: var(--esp-4); }
+.exp-duda { border-radius: var(--r-10); background: var(--hoja-2); }
+.exp-duda-q { padding: var(--esp-10) var(--esp-12); font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.exp-duda-q:focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); border-radius: var(--r-10); }
+.exp-duda-r { margin: 0; padding: 0 var(--esp-12) var(--esp-12); white-space: pre-line; }
+
+/* (13) "No encuentro mi respuesta": un recuadro tranquilo, al final de la ayuda y de una busqueda sin resultados */
+.exp-no { padding: var(--esp-12); border: var(--filo-fino) dashed var(--linea); border-radius: var(--r-14); }
+.exp-no-b { justify-self: start; }
+.exp-correo { font-weight: 600; color: var(--tinta); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+
+/* (6) Para que esta en tu plan */
+.exp-porque { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--morado-suave); }
+
+/* (7) Que significan los numeros: la cifra a la izquierda, lo que quiere decir a la derecha */
+.exp-numeros { margin: 0; display: grid; gap: var(--esp-8); }
+.exp-numero { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: var(--esp-10); align-items: baseline; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
+.exp-numero-c { margin: 0; font-weight: 700; color: var(--morado); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.exp-numero-t { margin: 0; min-width: 0; }
+
+/* (16) La semana antes de un momento importante */
+.exp-momento { align-items: start; }
+
+/* (19) "Algo no te ha quedado claro?": pastillas de un toque */
+.exp-claro { min-width: 0; }
+.exp-claro-b {
+  min-height: var(--esp-32); padding: var(--esp-4) var(--esp-12); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-pildora);
+  background: var(--hoja); color: var(--tinta-2); font: inherit; font-size: var(--letra-13); cursor: pointer;
+}
+.exp-claro-b:hover { border-color: var(--morado); color: var(--morado); }
+.exp-claro-b:focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); }
+
+/* (1) Las dos primeras semanas, lo de abajo de Hoy, plegado */
+.exp-mas-hoy:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { border-radius: var(--r-14); }
+.exp-mas-hoy-t:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-8); min-height: var(--esp-48); padding: var(--esp-10) var(--esp-14);
+  border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); font-weight: 600; cursor: pointer; list-style: none;
+}
+.exp-mas-hoy-t::-webkit-details-marker:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: none; }
+.exp-mas-hoy-t:focus-visible:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); }
+.exp-mas-hoy[open] > .exp-mas-hoy-t:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { margin-bottom: var(--esp-12); }
+
+/* (5) Al terminar: que pasa ahora con lo apuntado */
+.exp-tras:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { margin: 0; padding: var(--esp-10) var(--esp-12); border-left: var(--filo-marca) solid var(--morado); border-radius: 0 var(--r-10) var(--r-10) 0; background: var(--morado-suave); }
+
+/* (17) Para que sirve cada grupo de avisos */
+.exp-ntf-por:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { margin: calc(var(--esp-4) * -1) 0 0; }
+
+/* (20) En el panel de Pelayo */
+.exp-coach-sin { margin: 0; }
+.exp-coach-claro { margin: 0; }

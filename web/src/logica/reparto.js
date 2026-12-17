@@ -63,6 +63,15 @@ export function textoReparto(resumen) {
   return `Cada músculo, ${a === b ? veces(a) : `de ${a} a ${veces(b)}`} por semana. Como mucho, ${series(resumen.maxDia)} de un músculo en un día.`;
 }
 
+// (17/12/2026, «que sepa siempre qué hace», arreglo) Lo mismo, dicho para el atleta (en su semana y en las rutinas): «Trabajas
+// cada músculo 2 veces por semana, y nunca más de 7 series del mismo músculo en un día.» (antes: «… Como mucho, 1 serie de un
+// músculo en un día.», que se entendía mal)
+export function textoRepartoAtleta(resumen) {
+  if (!resumen) return null;
+  const [a, b] = resumen.veces;
+  return `Trabajas cada músculo ${a === b ? veces(a) : `de ${a} a ${veces(b)}`} por semana, y nunca más de ${series(resumen.maxDia)} del mismo músculo en un día.`;
+}
+
 // (FBE Equipo, junto a un ejercicio atascado) El dato de reparto de su músculo, si lo hay: «14 series de pectoral el mismo
 // día» o «cuádriceps, en dos sesiones seguidas». → frase | null
 export function datoReparto({ sesiones = [], pautas = {}, ejercicios = {}, grupo = null } = {}) {

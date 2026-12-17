@@ -164,8 +164,8 @@ console.log('323 · Tu color, en todo lo nuevo');
 console.log('326 · La app te va conociendo');
 {
   const H = src('ui/atleta/Hoy.jsx');
-  check(/esPorSuCuenta\(atleta\) && p\.bloque\.nombre === NOMBRE_PRIMERAS_4 && semana\.numero >= 1 && semana\.numero <= 4 && <AroConociendo/.test(H) && /La app te va conociendo · semana \{n\} de 4/.test(H),
-    '(326) FBE Esencial, en sus cuatro primeras semanas: «La app te va conociendo · semana N de 4» en la tarjeta de hoy');
+  check(/esPorSuCuenta\(atleta\) && p\.bloque\.nombre === NOMBRE_PRIMERAS_4 && semana\.numero >= 1 && semana\.numero <= 4 && <AroConociendo/.test(H) && /\{textoConociendo\(n\)\}/.test(H),
+    '(326) FBE Esencial, en sus cuatro primeras semanas: «Semana N de 4: la app aprende con qué pesos vas» en la tarjeta de hoy (17/12/2026, dicho en lo que hace)');
   check(/const lleno = k < n - 1 \? 1 : k === n - 1 \? parte : 0;/.test(H) && !/\.cnc-/.test(src('momentos.css')), '(326) el aro: las semanas pasadas, llenas; la de ahora, con lo que llevas de ella (con atributos: sin estilos nuevos en el arranque)');
 }
 

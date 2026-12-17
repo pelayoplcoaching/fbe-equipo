@@ -1,7 +1,7 @@
 // (3/12/2026, capítulo de distribución y frecuencia, entrega 1) Lo que hace falta para repartir la semana mirando los
 // músculos: qué carga cada sesión con un ejercicio grande. Solo lee. Va en un trozo aparte (se pide desde el plan de la
 // semana cuando hace falta, no al abrir la app).
-import { musculosDuros, repartirConMusculos, seguidasQueChocan, repartoPautado, resumenReparto, textoReparto, lineasCambioDias } from '../logica/reparto.js';
+import { musculosDuros, repartirConMusculos, seguidasQueChocan, repartoPautado, resumenReparto, textoRepartoAtleta, lineasCambioDias } from '../logica/reparto.js';
 
 const guardado = new Map();   // «ids de las sesiones» → { duros, reparto }
 async function deSesiones(backend, sesiones = []) {
@@ -16,7 +16,7 @@ async function deSesiones(backend, sesiones = []) {
   const pautas = {};
   for (const p of filas) (pautas[p.sesion_id] ||= []).push(p);
   const duros = Object.fromEntries(ids.map((id) => [id, musculosDuros(pautas[id], ejercicios)]));
-  const out = { duros, texto: textoReparto(resumenReparto(repartoPautado({ sesiones: fuerza, pautas, ejercicios }))) };
+  const out = { duros, texto: textoRepartoAtleta(resumenReparto(repartoPautado({ sesiones: fuerza, pautas, ejercicios }))) };
   if (guardado.size > 12) guardado.clear();
   guardado.set(k, out);
   return out;
@@ -44,7 +44,7 @@ export async function repartoDeFicha({ api }, ficha) {
   ficha.sesiones.forEach((s, i) => {
     pautas[sesiones[i].id] = (s.ejercicios || []).filter((e) => porNombre[e.nombre]).map((e) => { ejercicios[porNombre[e.nombre].id] = porNombre[e.nombre]; return { ejercicio_id: porNombre[e.nombre].id, series: e.series }; });
   });
-  const texto = textoReparto(resumenReparto(repartoPautado({ sesiones, pautas, ejercicios })));
+  const texto = textoRepartoAtleta(resumenReparto(repartoPautado({ sesiones, pautas, ejercicios })));
   deFichas.set(ficha.nombre, texto);
   return texto;
 }

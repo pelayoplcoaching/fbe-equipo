@@ -2,7 +2,6 @@
 // («Cómo empezar: las primeras 4 semanas» y «Dos días de gimnasio a la semana: ¿es suficiente?»), aprobados por él el
 // 25/11/2026 (borrador en «claude/esencial-lecciones-borrador.md»). Solo para quien empezó con «Primeras 4 semanas»: la
 // semana se cuenta desde el lunes en que empezó ese bloque (también si después cambia de plantilla). Lógica pura.
-import { NOMBRE_PRIMERAS_4 } from './esencial.js';
 
 export const LECCIONES = [
   { semana: 1, titulo: 'Aprender el gesto',
@@ -27,12 +26,8 @@ export const LECCIONES = [
     mas: { titulo: '¿Y un tercer día?', texto: 'Antes de pedirlo, mira tu registro: si las series acaban con cuatro o cinco repeticiones de margen, no te faltan días, te falta apretar.' } },
 ];
 
-// La semana de su plan (1, 2…) desde el lunes en que empezó «Primeras 4 semanas»; null si no empezó con ese bloque o aún
-// no ha llegado. bloques: los suyos (api.programa); lunes: el de la semana que está viendo (la actual).
-export function semanaDelPlan(bloques = [], lunes) {
-  const ini = (bloques || []).filter((b) => b?.nombre === NOMBRE_PRIMERAS_4 && b.fecha_inicio).map((b) => b.fecha_inicio).sort()[0];
-  if (!ini || !lunes || lunes < ini) return null;
-  return Math.floor((Date.parse(`${lunes}T12:00:00Z`) - Date.parse(`${ini}T12:00:00Z`)) / (7 * 864e5)) + 1;
-}
+// La semana de su plan: en logica/esencial-explica-corto.js (17/12/2026: Hoy la pinta al abrir y así no arrastra al arranque
+// las lecciones enteras); aquí se reexporta para los que ya la importaban de aquí
+export { semanaDelPlan } from './esencial-explica-corto.js';
 
 export const leccionDe = (n) => LECCIONES.find((l) => l.semana === n) || null;

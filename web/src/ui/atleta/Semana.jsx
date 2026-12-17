@@ -14,6 +14,9 @@ import { HojaBloque } from './TuBloque.jsx';
 import { TextoConEnlaces } from '../Enlaces.jsx';
 import { esPorSuCuenta, nombreBloque } from '../../logica/esencial.js';
 import { perezoso } from '../perezoso.jsx';
+// (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
+const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
+
 import { NOMBRE_FOCO, NOMBRE_GRUPO, NOMBRE_TIPO_SESION, num } from '../../logica/calculos.js';
 import { rangoSemana, desdeISO, fmtConDia, hoyISO, sumarDias } from '../../logica/fechas.js';
 import { useDeslizar } from '../deslizar.js';
@@ -115,6 +118,7 @@ export function Semana({ programa, abrirSesion, noLeidos = [] }) {
           {p?.bloque?.objetivo && <div class="sub">{p.bloque.objetivo}</div>}
         </div>
         {p?.bloque && <button class="btn btn-peq" onClick={() => setBloque(true)}><Icono n="semana" /> Tu bloque entero</button>}
+        {esPorSuCuenta(atleta) && !propio && <BotonAyuda pantalla="semana" />}
       </CabeceraGrande>
       {bloque && <HojaBloque alCerrar={() => setBloque(false)} abrirSesion={(id) => { setBloque(false); abrirSesion(id); }} />}
       <ErrorCaja error={error} reintentar={recargar} />
