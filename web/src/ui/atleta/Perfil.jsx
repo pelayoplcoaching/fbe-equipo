@@ -46,6 +46,10 @@ const HojaMedicacion = perezoso(() => import('./EsencialHerramientas.jsx'), 'Hoj
 const FilaRacha = perezoso(() => import('./RachaCompartida.jsx'), 'FilaRacha', { mientras: null });
 // (1.0.5, punto 9) preparar (FBE Esencial) o pedir (FBE Equipo) un plan de carrera: apagado hasta después del lanzamiento
 const FilaCarrera = perezoso(() => import('./CarreraEsencial.jsx'), 'FilaCarrera', { mientras: null });
+// (ajustes, 17/12/2026) «Tu suscripción», también en Cuenta (la misma hoja que en «¿Qué necesitas?»)
+const HojaSuscripcion = perezoso(() => import('./EsencialAyuda.jsx'), 'HojaBaja', { mientras: null });
+// (ajustes, 17/12/2026) «Lo que la app sabe de ti» (FBE Esencial)
+const HojaSabeDeTi = perezoso(() => import('./SabeDeTi.jsx'), 'HojaSabeDeTi', { mientras: null });
 
 // (tanda de diciembre, 14/12/2026; Pelayo: «Opción B») «Tu medicación y el ejercicio» para FBE Equipo: sale si en su
 // cuestionario dice que toma medicación a diario o, en la app de iPhone con iOS 26, para traerla de Salud. La hoja es la de
@@ -75,6 +79,8 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
   const [borrarCuenta, setBorrarCuenta] = useState(false);
   const consentimientos = useCarga(() => api.consentimientos(), [salud]);
   const [verPrivacidad, setVerPrivacidad] = useState(false);
+  const [verSuscripcion, setVerSuscripcion] = useState(false);
+  const [verSabe, setVerSabe] = useState(false);
   const [exportado, setExportado] = useState(null);
   const [cambiarPass, setCambiarPass] = useState(false);
   const [confirmarRetirada, setConfirmarRetirada] = useState(false);
@@ -91,7 +97,8 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
   const recursos = useCarga(() => api.recursos().catch(() => []), []);
   // (FBE Esencial) quien va por su cuenta no ve las guías ni las preguntas frecuentes que hablan de «tu coach» (Pelayo, 25/11)
   const suyo = esPorSuCuenta(atleta);
-  const lista = (recursos.datos || []).filter((x) => !suyo || !/coach/i.test(`${x.titulo || ''} ${x.descripcion || ''}`));
+  // (17/12/2026) ni los directos: FBE Esencial no tiene directos (Pelayo, 26/11/2026; en Hoy ya no salían)
+  const lista = (recursos.datos || []).filter((x) => !suyo || (!/coach/i.test(`${x.titulo || ''} ${x.descripcion || ''}`) && !x.directo_en));
   const guias = lista.filter((x) => x.categoria !== 'faq');
   const faq = lista.filter((x) => x.categoria === 'faq');
 
@@ -126,6 +133,9 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
         {atleta.objetivo && <FilaIos icono="diana" titulo="Objetivo" detalle={atleta.objetivo} />}
         {p?.bloque && <FilaIos icono="semana" titulo="Bloque actual" detalle={`Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`} />}
         <FilaCuestionario salud={salud} recargarConsentimientos={recargarConsentimientos} />
+        {/* (ajustes, 17/12/2026) lo que usa para tu rutina y tu semana, qué cambia cada cosa y dónde se cambia */}
+        {suyo && conEntrenamiento(atleta) && <FilaIos icono="perfil" titulo="Lo que la app sabe de ti" detalle="Lo que usa para tu rutina y tu semana, y qué cambia cada cosa"
+          alTocar={() => setVerSabe(true)} etiqueta="Lo que la app sabe de ti" dentro={verSabe && <HojaSabeDeTi alCerrar={() => setVerSabe(false)} />} />}
         {/* (tanda de diciembre) «Tu medicación y el ejercicio» también en FBE Equipo (en FBE Esencial sigue en «¿Qué necesitas?») */}
         {!suyo && conEntrenamiento(atleta) && <FilaMedicacion salud={salud} />}
         {/* (v0.174, 077) sus suplementos: verlos, añadir el primero y poner su aviso */}
@@ -170,6 +180,9 @@ export function Perfil({ programa, salud, recargarConsentimientos, irA }) {
       {suyo && <FaqEsencial />}
 
       <GrupoIos titulo="Cuenta" id="grupo-cuenta" pie={`FBE Equipo, versión ${VERSION_APP}. Hola, ${perfil?.nombre || atleta.nombre}.`}>
+        {/* (ajustes, 17/12/2026) donde se busca: «Tu suscripción», arriba de Cuenta (FBE Esencial) */}
+        {suyo && <FilaIos icono="calendario" titulo="Tu suscripción" detalle="Cómo cambiarla o darte de baja" alTocar={() => setVerSuscripcion(true)} etiqueta="Tu suscripción"
+          dentro={verSuscripcion && <HojaSuscripcion alCerrar={() => setVerSuscripcion(false)} />} />}
         <FilaIos icono="privacidad" titulo="Política de privacidad" detalle="Aceptada" alTocar={() => setVerPrivacidad(true)} etiqueta="Política de privacidad: leerla" />
         {/* (perfil, tanda 4) qué ve cada uno, de un vistazo */}
         <FilaPrivacidad salud={!!consSalud} />

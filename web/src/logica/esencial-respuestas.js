@@ -330,7 +330,9 @@ export const AVISO_ABRE = { manana: 'plan', hoy: 'plan', empezamos: 'plan', domi
   // y «Me duele algo»
   pregunta: 'directo', molestia: 'molestia',
   // y «Buscar en todas las respuestas» desde el «?» de Semana, Progreso y Comidas: el centro de respuestas de Hoy
-  respuestas: 'respuestas' };
+  respuestas: 'respuestas',
+  // (ajustes, 17/12/2026) desde «Lo que la app sabe de ti» (Perfil): la hoja donde se cambia cada cosa
+  sabe_dias: 'dias', sabe_sitio: 'sitio', sabe_viaje: 'viaje', sabe_temporada: 'temporada', sabe_ejercicio: 'ejercicios' };
 
 // ---------- (10) «Tu plan, explicado» y (11) «Tu camino» ----------
 // Los hitos de su camino según la semana de su plan (n) y si empezó por «Primeras 4 semanas»

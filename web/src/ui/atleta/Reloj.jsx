@@ -8,6 +8,7 @@ import { ATAJO_RELOJ, OPCION } from '../../logica/reloj.js';
 import { haceDias } from '../../logica/integraciones.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
 import { unidadPeso } from '../../logica/unidades.js';
+import { esApp } from '../nativo.js';
 
 export function GrupoReloj() {
   const { api, atleta, propio } = useApp();
@@ -16,6 +17,9 @@ export function GrupoReloj() {
   const [abrir, setAbrir] = useState(false);
   const r = datos.datos;
   if (!r || !conEntrenamiento(atleta)) return null;
+  // (ajustes, 17/12/2026) en la app el reloj va por «Tu iPhone y tu reloj» (la app del Apple Watch): el atajo de antes solo
+  // sale en la web, o en la app a quien ya lo tiene conectado (para poder verlo o quitarlo)
+  if (esApp() && !r.activo) return null;
   return (
     <GrupoIos titulo="Apple Watch" id="grupo-reloj" pie={propio ? 'Tu ficha de atleta: crea aquí tu clave para probar el atajo «FBE Reloj» (también en el iPhone, sin reloj) antes de compartirlo.' : 'Desde la muñeca: la serie que toca, marcarla y el descanso, sin sacar el móvil.'}>
       <FilaIos icono="reloj" tono={r.activo ? 'ok' : ''} titulo="Entrenar desde el reloj"

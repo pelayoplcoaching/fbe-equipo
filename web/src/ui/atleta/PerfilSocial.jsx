@@ -9,6 +9,7 @@
 import { DiaUnoYHoy, MarcasPorReps, useHistorial, PalmaresYBloques, LogrosSecretos, Equivalencia, Trimestre, RinconAnimo, DescansoPasos } from './PerfilMas.jsx';
 import { historiaEnUnaLinea } from '../../logica/rumbo.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
+import { esPorSuCuenta } from '../../logica/esencial.js';
 import { MejorMomento } from './Conocerte.jsx';
 import { AdnFbe } from './Suyo.jsx';
 import { PatronCiclo, BotonInforme } from './Respeto.jsx';
@@ -65,6 +66,7 @@ export function PerfilSecciones({ salud, irA }) {
   });
   const lista = entrenos.datos || [];
   const historial = useHistorial();
+  const suyo = esPorSuCuenta(atleta);
   return (
     <section class="perfil-social" aria-label="Tu actividad en FBE">
       <CompartirPerfil entrenos={lista} hoy={hoy} racha={constancia.datos?.racha || 0} progreso={progreso.datos} cargando={entrenos.cargando && !entrenos.datos} />
@@ -81,19 +83,29 @@ export function PerfilSecciones({ salud, irA }) {
             <LoQueLeFunciona atletaId={atleta.id} entrenos={entrenos.datos} paraAtleta />
             <PatronCiclo entrenos={lista} salud={salud} />
             <div class="perfil-informe"><BotonInforme salud={salud} /></div>
-            <CifrasPerfil entrenos={lista} hoy={hoy} cargando={entrenos.cargando && !entrenos.datos} />
+            {/* (seguimiento, 17/12/2026) en FBE Esencial, sus cifras, sus 12 semanas y su constancia solo en Progreso (aquí se
+                repetían): en su lugar, el camino hasta allí */}
+            {!suyo && <CifrasPerfil entrenos={lista} hoy={hoy} cargando={entrenos.cargando && !entrenos.datos} />}
             <Equivalencia entrenos={lista} />
-            <SemanasPerfil entrenos={lista} hoy={hoy} />
-            <section class="seccion perfil-sec" aria-labelledby="perfil-constancia-t">
-              <h2 id="perfil-constancia-t">Constancia</h2>
-              <div class="panel panel-pad"><MapaConstancia atletaId={atleta.id} /></div>
-            </section>
+            {!suyo && <SemanasPerfil entrenos={lista} hoy={hoy} />}
+            {!suyo && (
+              <section class="seccion perfil-sec" aria-labelledby="perfil-constancia-t">
+                <h2 id="perfil-constancia-t">Constancia</h2>
+                <div class="panel panel-pad"><MapaConstancia atletaId={atleta.id} /></div>
+              </section>
+            )}
+            {suyo && irA && (
+              <button type="button" class="panel panel-pad sgm-a-progreso" onClick={() => irA('progreso')}>
+                <Icono n="progreso" /><span class="pila-xs"><strong>Tus cifras, tus semanas y tu constancia</strong><span class="peq secundario">Están en Progreso, con tu fuerza y tus pruebas</span></span><Icono n="derecha" />
+              </button>
+            )}
           </>
         )}
         {pest === 'estadisticas' && (
           <>
             <Trimestre entrenos={lista} historial={historial.datos || []} />
-            <DescansoPasos salud={salud} />
+            {/* (seguimiento) en FBE Esencial, tu descanso y tus pasos de Salud ya están en Progreso › Cuerpo */}
+            {!suyo && <DescansoPasos salud={salud} />}
             <AnioPerfil entrenos={lista} hoy={hoy} />
             <CostumbresPerfil entrenos={lista} hoy={hoy} />
             <MarcasConstancia entrenos={lista} hoy={hoy} semanas={constancia.datos?.semanas} />

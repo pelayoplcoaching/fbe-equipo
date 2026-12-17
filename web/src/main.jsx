@@ -94,6 +94,7 @@ import './sesion-bella-c.css';
 import './hoy-bello.css';
 // (17/12/2026) FBE Esencial: que el atleta sepa siempre qué hace y por qué
 import './explica.css';
+import './seguimiento.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
 import { aplicarTema } from './ui/ajustes.js';

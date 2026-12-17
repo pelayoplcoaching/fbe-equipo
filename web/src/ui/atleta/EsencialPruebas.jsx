@@ -13,7 +13,7 @@ import { Arte } from './EsencialArte.jsx';
 import * as P from '../../logica/esencial-pruebas.js';
 import { hoyISO, sumarDias, fmtCorta } from '../../logica/fechas.js';
 import { fechaLarga } from '../../logica/esencial-alta.js';
-import { WEB_FBE } from '../../logica/esencial.js';
+import { WEB_FBE, esPorSuCuenta } from '../../logica/esencial.js';
 import { prepararAudio, tono, vibrarCorto, vibrarAviso, usePantallaEncendida } from './sesion-audio.js';
 import { CasillaCasa } from './CasillaCasa.jsx';
 
@@ -550,6 +550,68 @@ export function PruebasTrimestre({ p = null }) {
         </ul>
       ) : <span class="peq secundario">{filas.length ? 'Cuando las repitas, aquí verás la vez anterior y la de ahora.' : 'Hazlas ahora: la próxima vez verás cuánto has cambiado.'}</span>}
       <button type="button" class={toca ? 'btn btn-primario btn-peq' : 'btn btn-peq'} style="justify-self:start" onClick={() => setAbierta(true)}>{toca ? 'Hacer mis pruebas' : 'Mis pruebas'}</button>
+      {abierta && <HojaPruebas p={p} alCerrar={() => setAbierta(false)} alGuardada={() => setVuelta((x) => x + 1)} />}
+    </section>
+  );
+}
+
+// ---------- (seguimiento, 17/12/2026) En Progreso › Cuerpo: tus pruebas, de la primera vez a la última ----------
+// Cada prueba hecha con su línea (una marca por cada vez: la de partida y las de cada 12 semanas), su último resultado y
+// cómo ha cambiado desde la primera. Para quien va por su cuenta sale siempre (si no ha hecho ninguna, el botón para
+// hacerlas); a los demás, solo si tienen alguna. Sin la 108, nada.
+const ANCHO_L = 84, ALTO_L = 32;
+function LineaPrueba({ prueba, serie }) {
+  const vs = serie.map((x) => x.valor);
+  const min = Math.min(...vs), max = Math.max(...vs), rango = max - min || 1;
+  // (en la cintura/altura, bajar es mejorar: la línea se dibuja al revés para que «arriba» sea siempre mejor)
+  const y = (v) => { const t = (v - min) / rango; return 4 + (prueba === 'cintura' ? t : 1 - t) * (ALTO_L - 8); };
+  const x = (i) => (serie.length === 1 ? ANCHO_L / 2 : 4 + (i * (ANCHO_L - 8)) / (serie.length - 1));
+  const puntos = serie.map((p, i) => `${x(i).toFixed(1)},${(serie.length === 1 ? ALTO_L / 2 : y(p.valor)).toFixed(1)}`);
+  return (
+    <svg class="sgm-pr-linea" viewBox={`0 0 ${ANCHO_L} ${ALTO_L}`} width={ANCHO_L} height={ALTO_L} aria-hidden="true">
+      {serie.length > 1 && <polyline points={puntos.join(' ')} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />}
+      {puntos.map((pt, i) => { const [cx, cy] = pt.split(','); return <circle key={i} cx={cx} cy={cy} r={i === puntos.length - 1 ? 3.5 : 2.5} class={i === puntos.length - 1 ? 'sgm-pr-ult' : ''} />; })}
+    </svg>
+  );
+}
+const ZONA_PRUEBA = { alto: 'sgm-z-alto', medio: 'sgm-z-medio', bajo: 'sgm-z-bajo' };
+export function PruebasProgreso({ p = null }) {
+  const { atleta } = useApp();
+  const [vuelta, setVuelta] = useState(0);
+  const d = usePruebas(vuelta);
+  const [abierta, setAbierta] = useState(false);
+  if (!d.datos?.hay) return null;
+  const filas = d.datos.filas;
+  const suyo = esPorSuCuenta(atleta);
+  if (!filas.length && !suyo) return null;
+  const lista = P.pruebasEnProgreso(filas);
+  const toca = filas.length ? P.tocaPruebas(filas, hoyISO()) : { toca: true };
+  return (
+    <section class="seccion sgm-pruebas" aria-labelledby="sgm-pruebas-t">
+      <div class="seccion-cab"><h2 id="sgm-pruebas-t">Tus pruebas</h2>
+        <button type="button" class="btn-texto" onClick={() => setAbierta(true)}>{toca.toca ? 'Hacerlas' : 'Ver todas'}</button></div>
+      {lista.length ? (
+        <ul class="panel sgm-pr-lista" aria-label="Tus pruebas, de la primera vez a la última">
+          {lista.map((x) => (
+            <li key={x.prueba} class="sgm-pr-fila" data-prueba={x.prueba}>
+              <span class={`sgm-pr-ico ${ZONA_PRUEBA[x.resultado?.zona] || ''}`} aria-hidden="true"><Icono n={P.ICONO_PRUEBA[x.prueba] || 'progreso'} /></span>
+              <span class="sgm-pr-texto">
+                <strong>{x.nombre}</strong>
+                <span class="peq num">{x.texto}{x.c === 'mejor' ? ' · mejor' : x.c === 'peor' ? ' · algo peor' : x.c === 'igual' ? ' · igual' : ''}</span>
+                {x.resultado?.titulo && x.resultado.zona && <span class="mini terciario">{x.resultado.titulo}</span>}
+                <span class="mini terciario">{x.serie.length === 1 ? `El ${fmtCorta(x.ultima.fecha)}` : `Del ${fmtCorta(x.primera.fecha)} al ${fmtCorta(x.ultima.fecha)} · ${x.serie.length} veces`}</span>
+              </span>
+              {x.serie.length > 1 && <LineaPrueba prueba={x.prueba} serie={x.serie} />}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="panel panel-pad pila-s">
+          <span class="peq">Levantarte de la silla, el equilibrio y tu cintura: hazlas ahora y, cada 12 semanas, aquí verás cuánto cambias.</span>
+          <button type="button" class="btn btn-primario btn-peq" style="justify-self:start" onClick={() => setAbierta(true)}>Hacer mis pruebas</button>
+        </div>
+      )}
+      <p class="mini terciario">{toca.toca ? 'Toca hacerlas (cada 12 semanas). ' : `Las próximas, dentro de ${toca.cuando === 1 ? '1 día' : `${toca.cuando} días`}. `}Los resultados no cambian tu plan.</p>
       {abierta && <HojaPruebas p={p} alCerrar={() => setAbierta(false)} alGuardada={() => setVuelta((x) => x + 1)} />}
     </section>
   );

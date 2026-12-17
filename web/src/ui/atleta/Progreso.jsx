@@ -5,6 +5,8 @@ import { esPorSuCuenta } from '../../logica/esencial.js';
 import { perezoso } from '../perezoso.jsx';
 // (17/12/2026, «que sepa siempre qué hace», 12) el «?» de la cabecera, con la ayuda de esta pantalla (FBE Esencial; en su trozo)
 const BotonAyuda = perezoso(() => import('./EsencialExplica.jsx'), 'BotonAyuda', { mientras: null });
+// (seguimiento, 17/12/2026) sus pruebas (silla, equilibrio, cintura…), de la primera vez a la última, en Cuerpo
+const PruebasProgreso = perezoso(() => import('./EsencialPruebas.jsx'), 'PruebasProgreso', { mientras: null });
 
 import { Logros } from '../Logros.jsx';
 import { AnillosSemana } from './Anillos.jsx';
@@ -1005,6 +1007,7 @@ export function Progreso({ programa, salud, irA, checkinSemana }) {
         <VistaProgreso atletaId={atleta.id} programa={programa.datos} constanciaDada={constancia} progresoDado={progreso} entrenamiento={entrena} irA={irA} salud={salud} objetivosDados={objetivos} />
         <Grupo g="cuerpo">
           {/* (salud 8) su descanso y su actividad, desde Salud del iPhone */}
+          {salud && !propio && entrena && <PruebasProgreso />}
           {salud && !propio && <SaludProgreso />}
           {salud && <HabitosMes />}
           {salud && conNutricion(atleta) && <NutricionProgreso />}

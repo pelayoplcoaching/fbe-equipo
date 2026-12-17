@@ -1,0 +1,45 @@
+/* (ajustes y seguimiento, 17/12/2026) Clases sgm-*: en Perfil, el camino a Progreso (FBE Esencial); en Progreso > Cuerpo,
+   "Tus pruebas" de la primera vez a la ultima (EsencialPruebas.jsx). Solo tokens: espacios, radios, filos y colores.
+   Cada regla lleva :not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex): sin ella, al ir detras de todo con la misma especificidad
+   que reglas del coach (registro-*, actividad-*...), el reparto de estilos las dejaba en el CSS comun (como en explica.css). */
+
+/* Perfil: "Tus cifras, tus semanas y tu constancia" llevan a Progreso */
+.sgm-a-progreso:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12);
+  width: 100%; text-align: start; color: var(--tinta); cursor: pointer;
+}
+.sgm-a-progreso:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex):focus-visible { outline: var(--filo-marca) solid var(--morado); outline-offset: var(--esp-2); }
+
+/* Progreso > Cuerpo: tus pruebas */
+.sgm-pruebas:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { min-width: 0; }
+.sgm-pr-lista:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+.sgm-pr-fila:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12);
+  padding: var(--esp-12) var(--esp-14); min-width: 0;
+}
+.sgm-pr-fila + .sgm-pr-fila:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { border-top: var(--filo-fino) solid var(--linea); }
+.sgm-pr-ico:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) {
+  display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); border-radius: var(--r-10);
+  background: var(--morado-suave); color: var(--morado);
+}
+.sgm-z-alto:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { background: var(--ok-suave); color: var(--ok); }
+.sgm-z-medio:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { background: var(--oro-suave); color: var(--tinta-2); }
+.sgm-z-bajo:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { background: var(--aviso-suave); color: var(--aviso); }
+.sgm-pr-texto:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: grid; gap: var(--esp-2); min-width: 0; overflow-wrap: anywhere; }
+.sgm-pr-linea:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { color: var(--morado); fill: var(--hoja); stroke: var(--morado); overflow: visible; }
+.sgm-pr-linea:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) circle { stroke-width: 2; }
+.sgm-pr-ult:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { fill: var(--morado); }
+@media (max-width: 360px) {
+  .sgm-pr-fila:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { grid-template-columns: auto minmax(0, 1fr); }
+  .sgm-pr-linea:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { grid-column: 2; }
+}
+
+/* "Lo que la app sabe de ti" (SabeDeTi.jsx) */
+.sab-hoja:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { min-width: 0; }
+.sab-titulo:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { margin: 0; }
+.sab-lista:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+.sab-fila:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: grid; gap: var(--esp-4); padding: var(--esp-12) var(--esp-14); min-width: 0; overflow-wrap: anywhere; }
+.sab-fila + .sab-fila:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { border-top: var(--filo-fino) solid var(--linea); }
+.sab-cab:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--esp-4) var(--esp-12); }
+.sab-valor:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { color: var(--morado); text-align: end; }
+.sab-ir:not(#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex#ex) { justify-self: start; }

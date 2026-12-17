@@ -51,20 +51,20 @@ export { Interruptor };
 // (belleza 438) «Bienvenida del día»: siempre (de serie), solo con algo que contar o nunca
 const OPCIONES_BIENVENIDA = [['siempre', 'Siempre'], ['algo', 'A veces'], ['nunca', 'Nunca']];
 const DETALLE_BIENVENIDA = {
-  siempre: 'La pantalla que te saluda la primera vez que abres la app cada día.',
-  algo: 'Solo cuando hay algo que contar: un récord, un hito, la semana completa o tu vuelta tras unos días.',
-  nunca: 'Al abrir la app vas directo a lo tuyo.',
+  siempre: 'Te saluda la primera vez que abres la app cada día.',
+  algo: 'Solo si hay algo que contar: un récord, un hito o tu vuelta.',
+  nunca: 'Al abrir la app, directo a lo tuyo.',
 };
 // (v0.209) Lo que dice la fila del modo ligero: qué hace y cómo está ahora en este móvil
 function detalleLigero(a) {
-  const que = 'Sin cristal esmerilado, sin el cielo que se mueve, sin nieve ni brillos: todo se ve igual de claro, pero se queda quieto y va más suelto.';
+  const que = 'Sin cristal, cielo ni brillos: más quieto y más suelto.';
   if (a.ligero === 'si') return `${que} Puesto siempre.`;
   if (a.ligero === 'no') return `${que} Apagado siempre.`;
   const l = leerLento();
   const hoy = hoyISO();
-  if (!lentoVigente(l, hoy)) return `${que} Con «Automático» se pone solo si este móvil va lento; ahora va bien.`;
+  if (!lentoVigente(l, hoy)) return `${que} Automático: solo si el móvil va lento (ahora va bien).`;
   const quedan = Math.max(1, DIAS_LENTO - diasEntre(l.desde, hoy));
-  return `${que} Ahora, puesto: ${l.por === 'memoria' ? 'este móvil tiene poca memoria' : 'este móvil iba lento al abrir la app'} (se vuelve a mirar dentro de ${quedan === 1 ? '1 día' : `${quedan} días`}).`;
+  return `${que} Ahora, puesto: ${l.por === 'memoria' ? 'poca memoria' : 'iba lento al abrir'} (se vuelve a mirar en ${quedan === 1 ? '1 día' : `${quedan} días`}).`;
 }
 
 export function AjustesDispositivo({ coach = false, antes = null }) {
@@ -116,20 +116,25 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
           alTocar={() => (coach ? setManualHoja(true) : (location.hash = '#manual'))} etiqueta="Manual de la app" />
       </GrupoIos>
     )}
+    {/* (ajustes y seguimiento, 17/12/2026) «Este móvil» en cuatro apartados, con su acceso arriba (el índice de Ajustes):
+        Apariencia, Lectura y accesibilidad, Durante la sesión y Privacidad y vídeos. Una línea por opción. En la misma página
+        (no en hojas aparte) para que el buscador del perfil, el de la app y los enlaces lleguen a cada ajuste como antes. */}
     <GrupoIos titulo={`Este ${coach ? 'dispositivo' : 'móvil'}`} id="grupo-este-movil">
       {antes}
       {esApp() && <FilaIos icono="estrella" titulo="Lo que hace tu iPhone" detalle="Dictar, entender tu comida, pasar audios a texto y Siri, en tu propio móvil" alTocar={() => setIaHoja(true)} etiqueta="Lo que hace tu iPhone" />}
       {esApp() && <FilaIos icono="movil" titulo="Tu iPhone y tu reloj" detalle={coach ? 'Bloquear con Face ID y los widgets al momento' : 'Cámara lenta, Apple Watch, Face ID, la sesión en la pantalla bloqueada y Salud'} alTocar={() => setNatHoja(true)} etiqueta="Tu iPhone y tu reloj" />}
-      <FilaIos icono="tema" titulo="Tema" detalle={a.tema === 'sol' ? `Con el sol: claro de día y oscuro desde la puesta de sol (hoy, ahora, ${temaConSol() === 'oscuro' ? 'oscuro' : 'claro'}).` : 'Con «Sistema», claro u oscuro según tu móvil u ordenador; con «Con el sol», oscuro desde la puesta de sol.'}
+    </GrupoIos>
+    <GrupoIos titulo="Apariencia" id="grupo-apariencia">
+      <FilaIos icono="tema" titulo="Tema" detalle={a.tema === 'sol' ? `Claro de día y oscuro desde la puesta de sol (ahora, ${temaConSol() === 'oscuro' ? 'oscuro' : 'claro'}).` : 'Sistema: como tu móvil. Con el sol: oscuro al anochecer.'}
         bloque={<Segmentos opciones={TEMAS} valor={a.tema} etiqueta="Tema" clase="amb-seg-pila" alCambiar={(v) => cambiarTema(v || 'sistema')} />} />
       {/* v0.49: negro puro para pantallas OLED, cuando se ve el tema oscuro */}
       {a.tema !== 'claro' && (
         <Interruptor id="aj-oled" icono="sueno" texto="Negro puro (OLED)" valor={!!a.oled} alCambiar={(v) => cambiar('oled', v)}
-          ayuda={a.tema === 'oscuro' ? 'El fondo, negro del todo: en pantallas OLED gasta menos batería.' : a.tema === 'sol' ? 'De noche, el fondo será negro del todo (en pantallas OLED gasta menos batería).' : 'Cuando tu móvil esté en oscuro, el fondo será negro del todo (en pantallas OLED gasta menos batería).'} />
+          ayuda={a.tema === 'oscuro' ? 'Fondo negro del todo: gasta menos batería.' : a.tema === 'sol' ? 'De noche, fondo negro del todo: gasta menos batería.' : 'Con el móvil en oscuro, fondo negro del todo.'} />
       )}
       {/* (vista 282) la luz cálida de noche */}
       <Interruptor id="aj-calida" icono="luna" texto="Luz cálida de noche" valor={a.calida === true} alCambiar={(v) => cambiar('calida', v)}
-        ayuda={a.altoContraste ? 'Con el alto contraste encendido no se aplica: los colores se quedan al máximo.' : 'De las 22:00 a las 7:00, los blancos de la app un punto más cálidos, como la luz de una lámpara. Las fotos no cambian.'} />
+        ayuda={a.altoContraste ? 'Con el alto contraste no se aplica.' : 'De 22:00 a 7:00, los blancos más cálidos.'} />
       <li class="fila-ios fila-ios-bloque">
         <IcoIos n="paleta" />
         <fieldset class="acentos fila-ios-texto">
@@ -143,53 +148,59 @@ export function AjustesDispositivo({ coach = false, antes = null }) {
               </label>
             ))}
           </div>
-          <span class="peq terciario">El color de los botones, los enlaces y lo que eliges. Todos se leen bien en claro y en oscuro.</span>
+          <span class="peq terciario">El de los botones y los enlaces. Todos se leen bien en claro y en oscuro.</span>
         </fieldset>
       </li>
       {/* (v0.200) la decoración de temporada: copos finos arriba en Navidad (del 20 de diciembre al 6 de enero) y en invierno */}
-      <Interruptor id="aj-temporada" icono="nieve" texto="Decoración de temporada" ayuda="Copos finos en lo alto de la pantalla en Navidad (del 20 de diciembre al 6 de enero) y, más pocos, en invierno; el resto del año, de noche y en oscuro, unas estrellas tenues" valor={a.temporada !== false} alCambiar={(v) => cambiar('temporada', v)} />
+      <Interruptor id="aj-temporada" icono="nieve" texto="Decoración de temporada" ayuda="Copos en Navidad y en invierno; estrellas tenues de noche." valor={a.temporada !== false} alCambiar={(v) => cambiar('temporada', v)} />
       {/* (belleza 438 y 439) la bienvenida del día: cuándo sale y, para el atleta, con la portada de su perfil de fondo */}
       <FilaIos icono="sol" titulo="Bienvenida del día" detalle={DETALLE_BIENVENIDA[a.bienvenida] || DETALLE_BIENVENIDA.siempre}
         bloque={<Segmentos opciones={OPCIONES_BIENVENIDA} valor={a.bienvenida || 'siempre'} etiqueta="Bienvenida del día" alCambiar={(v) => cambiar('bienvenida', v || 'siempre')} />} />
-      {!coach && <Interruptor id="aj-bienvenida-portada" icono="imagen" texto="Tu portada, en la bienvenida" ayuda="La portada de tu perfil, de fondo de tu bienvenida del día (si es una de las de imagen)" valor={!!a.bienvenidaPortada} alCambiar={(v) => cambiar('bienvenidaPortada', v)} />}
+      {!coach && <Interruptor id="aj-bienvenida-portada" icono="imagen" texto="Tu portada, en la bienvenida" ayuda="De fondo, la portada de tu perfil (si es de imagen)." valor={!!a.bienvenidaPortada} alCambiar={(v) => cambiar('bienvenidaPortada', v)} />}
+    </GrupoIos>
+    <GrupoIos titulo="Lectura y accesibilidad" id="grupo-lectura">
+      {/* v0.50: el tamaño de la letra de toda la app (se guarda en este móvil, como el tema) */}
+      <FilaIos icono="letra" titulo="Tamaño de la letra" detalle="Para toda la app, con sus cifras y sus botones."
+        bloque={<Segmentos clase="segmentos-letra" opciones={TAMANOS_LETRA.map(([k, t]) => [k, t])} valor={a.letra || 'normal'} etiqueta="Tamaño de la letra" alCambiar={(v) => cambiar('letra', v || 'normal')} />} />
+      {/* (color, mejoras 17 y 18) más contraste y ayuda para daltonismo */}
+      <Interruptor id="aj-contraste" icono="ojo-abierto" texto="Alto contraste" ayuda="Textos y líneas al máximo, para ver mejor o con mucha luz." valor={!!a.altoContraste} alCambiar={(v) => cambiar('altoContraste', v)} />
+      <Interruptor id="aj-daltonismo" icono="paleta" texto="Ayuda para daltonismo" ayuda="Azul y naranja en vez de verde y rojo." valor={!!a.daltonismo} alCambiar={(v) => cambiar('daltonismo', v)} />
       {/* (v0.209) el modo ligero: sin lo decorativo que más cuesta, solo si el móvil va lento (o siempre, o nunca) */}
       <FilaIos icono="rayo" titulo="Modo ligero" detalle={detalleLigero(a)}
         bloque={<Segmentos opciones={OPCIONES_LIGERO} valor={a.ligero || 'auto'} etiqueta="Modo ligero" alCambiar={(v) => cambiar('ligero', v || 'auto')} />} />
-      {/* (color, mejoras 17 y 18) más contraste y ayuda para daltonismo */}
-      <Interruptor id="aj-contraste" icono="sol" texto="Alto contraste" ayuda="Textos y líneas al máximo, para ver mejor o entrenar con mucha luz" valor={!!a.altoContraste} alCambiar={(v) => cambiar('altoContraste', v)} />
-      <Interruptor id="aj-daltonismo" icono="ojo-abierto" texto="Ayuda para daltonismo" ayuda="Lo hecho, en azul, y lo que falta o va mal, en naranja, en vez de verde y rojo" valor={!!a.daltonismo} alCambiar={(v) => cambiar('daltonismo', v)} />
-      {/* v0.50: el tamaño de la letra de toda la app (se guarda en este móvil, como el tema) */}
-      <FilaIos icono="letra" titulo="Tamaño de la letra" detalle="Para toda la app. Las cifras y los botones crecen con ella."
-        bloque={<Segmentos clase="segmentos-letra" opciones={TAMANOS_LETRA.map(([k, t]) => [k, t])} valor={a.letra || 'normal'} etiqueta="Tamaño de la letra" alCambiar={(v) => cambiar('letra', v || 'normal')} />} />
-      {/* v0.66: modo gimnasio */}
-      {!coach && <Interruptor id="aj-gimnasio" icono="hoy" texto="Modo gimnasio" valor={!!a.gimnasio} alCambiar={(v) => cambiar('gimnasio', v)}
-        ayuda="En la sesión: cifras y botones más grandes y más contraste, para leer con poca luz o con el móvil en el banco." />}
-      {/* (belleza 538, v0.298) la sesión, en oscuro aunque el resto vaya en claro */}
-      {!coach && <Interruptor id="aj-sesion-noche" icono="luna" texto="La sesión, siempre de noche" valor={!!a.sesionNoche} alCambiar={(v) => cambiar('sesionNoche', v)} />}
       {/* (tacto 205) modo zurdo */}
       {!coach && <Interruptor id="aj-zurdo" icono="intercambiar" texto="Modo zurdo" valor={a.zurdo === true} alCambiar={(v) => cambiar('zurdo', v)}
-        ayuda="En la sesión, el ✓ de cada serie y las teclas de acción del teclado («Siguiente», −, +) pasan al lado izquierdo, para llegar con el pulgar." />}
+        ayuda="En la sesión, el ✓ y las teclas de acción, a la izquierda." />}
       {/* (belleza 343) lo que se hace con el dedo, en una lista, y «Solo botones» para quien lo prefiera */}
       {!coach && <FilaIos icono="gesto" titulo="Gestos" detalle={a.soloBotones ? 'Solo botones: todo se hace tocando' : 'Lo que puedes hacer con el dedo'} alTocar={() => setGestos(true)}
         etiqueta={`Gestos: ${a.soloBotones ? 'solo botones' : 'con gestos'}`} />}
-      {!coach && (
-        <>
-          <FilaIos icono="altavoz" titulo="Sonido y vibración" detalle={resumenSonido} alTocar={() => setSonido(true)} etiqueta={`Sonido y vibración: ${resumenSonido}`} />
-          <Interruptor id="aj-pantalla" icono="movil" texto="Pantalla encendida durante la sesión" ayuda="Para no tener que desbloquear el móvil entre series" valor={a.pantalla} alCambiar={(v) => cambiar('pantalla', v)} />
-          {/* v0.63 (1): el teclado de la app al apuntar las series (apagado, el del móvil, como antes) */}
-          <Interruptor id="aj-teclado" icono="teclado" texto="Teclado de la app al apuntar las series" ayuda="Teclas grandes, −/+ con el salto de cada ejercicio y «Siguiente» de los kilos a las repeticiones, al RPE y a marcar la serie. Apagado, sale el teclado del móvil" valor={a.tecladoApp !== false} alCambiar={(v) => cambiar('tecladoApp', v)} />
-          {/* v0.112: kilos o libras para las cargas del entreno (en este móvil; la base y tu coach, en kilos) */}
-          <FilaIos icono="disco" titulo="Unidad de las cargas" detalle={a.unidadPeso === 'lb' ? `En libras: lo que apuntas se guarda en kilos${suyo ? '' : ' (tu coach lo ve en kilos)'}. Tu peso corporal sigue en kilos.` : `Si tus discos y mancuernas van en libras, cámbialo aquí.${suyo ? '' : ' Tu coach lo seguirá viendo en kilos.'}`}
-            bloque={<Segmentos opciones={[['kg', 'Kilos (kg)'], ['lb', 'Libras (lb)']]} valor={a.unidadPeso === 'lb' ? 'lb' : 'kg'} etiqueta="Unidad de las cargas" alCambiar={(v) => cambiar('unidadPeso', v || 'kg')} />} />
-          {/* v0.60 (13): «Difuminar la cara» encendido de serie al enviar un vídeo (en este móvil) */}
-          {puedeDifuminar(modo === 'demo') && <Interruptor id="aj-difuminar" icono="cara" texto="Difuminar la cara al enviar un vídeo" ayuda="Encendido de serie en la hoja de enviar (puedes apagarlo en cada vídeo). Se hace en el móvil: el original no sale de él" valor={!!a.difuminarCara} alCambiar={(v) => cambiar('difuminarCara', v)} />}
-          {/* v0.61 (20): solo donde el navegador dice si la conexión es wifi o datos móviles (Chrome de Android); en el iPhone
-              y en el ordenador no se puede saber, así que no sale (no funcionaría) */}
-          {mostrarOpcionWifi(leerRed()) && <Interruptor id="aj-solo-wifi" icono="enviar" texto="Subir los vídeos solo con wifi" ayuda={`Con datos móviles, el vídeo espera en el móvil («Esperando wifi») y sale solo al conectarte a una wifi; puedes subirlo antes con «Subir ahora».${leerRed().ahorro ? ' Tienes el ahorro de datos del móvil activado: con esta opción encendida, los vídeos no gastan tus datos.' : ''}`} valor={!!a.soloWifi} alCambiar={(v) => cambiar('soloWifi', v)} />}
-          <Interruptor id="aj-peso-cifra" icono="bascula" texto="Ver los kilos en Hoy" ayuda="Y en el resumen de tu semana. De serie, te dice cómo va tu peso respecto a tu objetivo, sin la cifra; la gráfica sigue en Progreso" valor={a.pesoCifra} alCambiar={(v) => cambiar('pesoCifra', v)} />
-        </>
-      )}
     </GrupoIos>
+    {!coach && (
+      <GrupoIos titulo="Durante la sesión" id="grupo-en-sesion">
+        {/* v0.66: modo gimnasio */}
+        <Interruptor id="aj-gimnasio" icono="hoy" texto="Modo gimnasio" valor={!!a.gimnasio} alCambiar={(v) => cambiar('gimnasio', v)}
+          ayuda="Cifras y botones más grandes, con más contraste." />
+        {/* (belleza 538, v0.298) la sesión, en oscuro aunque el resto vaya en claro */}
+        <Interruptor id="aj-sesion-noche" icono="luna" texto="La sesión, siempre de noche" ayuda="En oscuro, aunque el resto vaya en claro." valor={!!a.sesionNoche} alCambiar={(v) => cambiar('sesionNoche', v)} />
+        <Interruptor id="aj-pantalla" icono="movil" texto="Pantalla encendida durante la sesión" ayuda="Sin desbloquear el móvil entre series." valor={a.pantalla} alCambiar={(v) => cambiar('pantalla', v)} />
+        {/* v0.63 (1): el teclado de la app al apuntar las series (apagado, el del móvil, como antes) */}
+        <Interruptor id="aj-teclado" icono="teclado" texto="Teclado de la app al apuntar las series" ayuda="Teclas grandes, −/+ y «Siguiente». Apagado, el del móvil." valor={a.tecladoApp !== false} alCambiar={(v) => cambiar('tecladoApp', v)} />
+        <FilaIos icono="altavoz" titulo="Sonido y vibración" detalle={resumenSonido} alTocar={() => setSonido(true)} etiqueta={`Sonido y vibración: ${resumenSonido}`} />
+        {/* v0.112: kilos o libras para las cargas del entreno (en este móvil; la base y tu coach, en kilos) */}
+        <FilaIos icono="disco" titulo="Unidad de las cargas" detalle={a.unidadPeso === 'lb' ? `En libras: se guarda en kilos${suyo ? '' : ' y tu coach lo ve en kilos'}. Tu peso corporal, en kilos.` : 'Si tus discos y mancuernas van en libras.'}
+          bloque={<Segmentos opciones={[['kg', 'Kilos (kg)'], ['lb', 'Libras (lb)']]} valor={a.unidadPeso === 'lb' ? 'lb' : 'kg'} etiqueta="Unidad de las cargas" alCambiar={(v) => cambiar('unidadPeso', v || 'kg')} />} />
+      </GrupoIos>
+    )}
+    {!coach && (
+      <GrupoIos titulo="Privacidad y vídeos" id="grupo-privacidad-videos">
+        <Interruptor id="aj-peso-cifra" icono="bascula" texto="Ver los kilos en Hoy" ayuda="Y en el resumen de tu semana. Si no, Hoy dice cómo va tu peso, sin la cifra." valor={a.pesoCifra} alCambiar={(v) => cambiar('pesoCifra', v)} />
+        {/* v0.60 (13): «Difuminar la cara» encendido de serie al enviar un vídeo (en este móvil) */}
+        {puedeDifuminar(modo === 'demo') && <Interruptor id="aj-difuminar" icono="cara" texto="Difuminar la cara al enviar un vídeo" ayuda="Puesto de serie al enviarlo. Se hace en el móvil: el original no sale de él." valor={!!a.difuminarCara} alCambiar={(v) => cambiar('difuminarCara', v)} />}
+        {/* v0.61 (20): solo donde el navegador dice si la conexión es wifi o datos móviles (Chrome de Android); en el iPhone
+            y en el ordenador no se puede saber, así que no sale (no funcionaría) */}
+        {mostrarOpcionWifi(leerRed()) && <Interruptor id="aj-solo-wifi" icono="enviar" texto="Subir los vídeos solo con wifi" ayuda={`Con datos móviles, el vídeo espera a una wifi («Subir ahora» lo manda antes).${leerRed().ahorro ? ' Con tu ahorro de datos, así no los gasta.' : ''}`} valor={!!a.soloWifi} alCambiar={(v) => cambiar('soloWifi', v)} />}
+      </GrupoIos>
+    )}
     {sonido && <HojaSonido a={a} cambiar={cambiar} cambiarVarios={cambiarVarios} alCerrar={() => setSonido(false)} />}
     {gestos && <HojaGestos a={a} cambiar={cambiar} alCerrar={() => setGestos(false)} />}
     {iaHoja && <HojaIAiPhone coach={coach} alCerrar={() => setIaHoja(false)} />}

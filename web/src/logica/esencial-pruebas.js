@@ -260,6 +260,26 @@ export function detalleTexto(f) {
   if (f?.prueba === 'sppb' && d.partes) return `equilibrio ${d.partes.equilibrio}, marcha ${d.partes.marcha}, levantarse ${d.partes.silla}`;
   return '';
 }
+// (seguimiento, 17/12/2026) En Progreso › Cuerpo: cada prueba hecha, con todas sus veces (una por día, la última de ese
+// día), de la primera a la última; su resultado de la última, su categoría y la comparación con la primera.
+// → [{ prueba, nombre, serie: [{ fecha, valor }], ultima, primera, resultado, c, texto }]
+export function pruebasEnProgreso(filas = []) {
+  const xs = (Array.isArray(filas) ? filas : []).filter((f) => f && PRUEBAS.includes(f.prueba) && /^\d{4}-\d{2}-\d{2}/.test(String(f.fecha || '')) && Number.isFinite(Number(f.valor)))
+    .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.creado_en || '').localeCompare(String(b.creado_en || '')));
+  const out = [];
+  for (const k of PRUEBAS) {
+    const porDia = new Map();
+    for (const f of xs) if (f.prueba === k) porDia.set(String(f.fecha).slice(0, 10), f);
+    const veces = [...porDia.values()];
+    if (!veces.length) continue;
+    const primera = veces[0], ultima = veces[veces.length - 1];
+    const c = veces.length > 1 ? comparar(k, ultima, primera) : null;
+    out.push({ prueba: k, nombre: NOMBRE_PRUEBA[k], serie: veces.map((f) => ({ fecha: String(f.fecha).slice(0, 10), valor: Number(f.valor) })), ultima, primera,
+      resultado: resultadoDeFila(ultima), c,
+      texto: veces.length > 1 ? `${valorTexto(k, primera.valor)} al empezar · ${valorTexto(k, ultima.valor)} ahora` : valorTexto(k, ultima.valor) });
+  }
+  return out;
+}
 // «Tu trimestre»: de cada prueba hecha dos veces (en días distintos), la vez anterior y la última
 export function antesYAhora(filas = []) {
   const u = ultimasPruebas(filas);

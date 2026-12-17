@@ -22,7 +22,8 @@ function resumenTipos(p, coach, atleta = null, equipo = false) {
   if (!p) return '';
   const tipos = tiposDe(coach, atleta, equipo).filter(([t]) => !p.desactivados.includes(t));
   if (!tipos.length) return 'Ninguna activada';
-  const avisos = tipos.filter(([t]) => !RECORDATORIOS.includes(t)).map(([, n]) => n.split(' ')[0].toLowerCase());
+  // (17/12/2026) la primera palabra de cada uno, sin el «Tu» de delante («Tu cuestionario» → «cuestionario», no «tu»)
+  const avisos = tipos.filter(([t]) => !RECORDATORIOS.includes(t)).map(([, n]) => { const w = n.split(' '); return (/^tus?$/i.test(w[0]) && w[1] ? w[1] : w[0]).toLowerCase(); });
   const rec = tipos.filter(([t]) => RECORDATORIOS.includes(t)).length;
   const partes = [...avisos, ...(rec ? [`${rec} ${rec === 1 ? 'recordatorio' : 'recordatorios'}`] : [])];
   const texto = partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}` : partes[0];

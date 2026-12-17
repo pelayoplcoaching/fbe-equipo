@@ -6,6 +6,17 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.335': {
+    // (17/12/2026: ajustes y seguimiento, puntos 1-4 y 8-10 de «claude/propuesta-esencial-siguiente.md», aprobados por Pelayo
+    // a las 15:06 con sus textos. Lo de FBE Esencial («Lo que la app sabe de ti», «Tu suscripción» en Cuenta, tus pruebas en
+    // Progreso y el Perfil sin repetir) sale en su sitio; lo que ven todos es el orden nuevo de Ajustes)
+    atleta: [
+      'Ajustes, más ordenados: Apariencia, Lectura y accesibilidad, Durante la sesión y Privacidad y vídeos, cada uno con su acceso arriba.',
+    ],
+    coach: [
+      'Tus ajustes de este dispositivo, en dos apartados: Apariencia y Lectura y accesibilidad.',
+    ],
+  },
   '0.334': {
     // (17/12/2026: FBE Esencial, «que sepa siempre qué hace y por qué», tanda aprobada por Pelayo a las 09:33 con sus textos.
     // El «?» de cada pantalla, «No encuentro mi respuesta», el porqué de cada ejercicio y de cada número, dónde estás en la
