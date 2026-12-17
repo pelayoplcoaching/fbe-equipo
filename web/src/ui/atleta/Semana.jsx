@@ -111,7 +111,8 @@ export function Semana({ programa, abrirSesion, noLeidos = [] }) {
 
   return (
     <div class="contenido">
-      <CabeceraGrande clase={p?.bloque && `Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`.length > 30 ? 'cab-larga' : ''}>
+      {/* (17/12/2026) con el «?» de FBE Esencial al lado, el título tiene menos sitio: pasa a su propia línea antes */}
+      <CabeceraGrande clase={p?.bloque && `Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`.length > (esPorSuCuenta(atleta) && !propio ? 18 : 30) ? 'cab-larga' : ''}>
         <div class="titulo">
           {/* (7/12/2026, belleza) con espacios que no parten: ni una línea que empiece por «·» ni «2» lejos de «días» */}
           <h1>{p?.bloque ? sinCortes(`Bloque ${p.bloque.numero}: ${nombreBloque(p.bloque.nombre)}`) : 'Tu programa'}</h1>

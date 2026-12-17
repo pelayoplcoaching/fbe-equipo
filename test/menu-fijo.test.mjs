@@ -38,5 +38,13 @@ check(/const escribe = [^\n]+\n\s*const revisarAjuste/.test(p) && /revisarAjuste
 // (body::before, por encima de lo demás): baja lo que ocupa esa franja
 check(/\.banda-modo-atleta \{ max-width: var\(--ancho-atleta\); margin: calc\(var\(--esp-10\) \+ env\(safe-area-inset-top, 0px\)\) auto 0;/.test(e), 'la banda del modo atleta, debajo de la franja de la hora del iPhone (se ve «Programarlo»)');
 
+// (arreglo 17/12/2026, lo vio Victoria) la cabecera pegada no baja a tapar lo primero de cada pantalla en el iPhone en vertical
+console.log('\nLa cabecera, debajo de la franja de la hora');
+{
+  const est = src('estilos.css');
+  check(/\.contenido > \.cabecera:first-child \{ margin-top: env\(safe-area-inset-top, 0px\); \}/.test(est) && /\.cabecera \{\n  position: sticky; top: env\(safe-area-inset-top, 0px\);/.test(est),
+    'con la cabecera pegada a la franja de la hora, su sitio empieza ya debajo de ella (si no, bajaba 47 px y tapaba lo primero de cada pantalla)');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);
