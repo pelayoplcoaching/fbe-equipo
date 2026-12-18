@@ -40,6 +40,20 @@ enum Paleta {
     static func celesteTexto(_ esquema: ColorScheme) -> Color { esquema == .dark ? celeste : celesteHondo }
     /// Las fichas (lo que va agrupado dentro del widget) y las líneas finas
     static func ficha(_ esquema: ColorScheme) -> Color { esquema == .dark ? Color.white.opacity(0.075) : noche.opacity(0.055) }
+    /// (belleza 2 · 13, 16/12/2026) El color propio de cada widget, para distinguirlos de un vistazo: Hoy en oro, Lo de hoy
+    /// en verde, Tu semana en lila, Cómo llegas en azul noche (celeste), Menú en un tono cálido (coral). Sale del icono de
+    /// su cabecera (Iconos). Sobre papel, un punto más hondo.
+    static func acento(_ icono: String?, _ esquema: ColorScheme) -> Color {
+        let osc = esquema == .dark
+        switch icono ?? "" {
+        case Iconos.loDeHoy: return osc ? verde : verdeHondo
+        case Iconos.semana, "pawprint.fill": return osc ? lila : morado
+        case Iconos.llegas: return osc ? celeste : celesteHondo
+        case Iconos.menu: return osc ? coral : coralHondo
+        case Iconos.escribir: return osc ? celeste : celesteHondo
+        default: return hoy(esquema)
+        }
+    }
     static func linea(_ esquema: ColorScheme) -> Color { esquema == .dark ? Color.white.opacity(0.10) : noche.opacity(0.09) }
 }
 
@@ -89,32 +103,31 @@ struct CapaFondo: View {
                     [0, 0], [0.5, 0], [1, 0],
                     [0, 0.5], [0.6, 0.42], [1, 0.5],
                     [0, 1], [0.5, 1], [1, 1],
+                // (belleza 2 · 13) la noche, pareja (sin la esquina lila que hacía iguales a todos los widgets)
                 ], colors: esquema == .dark ? [
-                    Paleta.noche, Paleta.noche, Paleta.tarjeta,
-                    Paleta.nocheHonda, Paleta.noche, Paleta.noche,
+                    Paleta.noche, Paleta.noche, Paleta.noche,
+                    Paleta.nocheHonda, Paleta.noche, Paleta.nocheHonda,
                     Paleta.nocheProfunda, Paleta.nocheHonda, Paleta.nocheProfunda,
                 ] : [
-                    Paleta.blanco, Paleta.blanco, Paleta.lavanda.opacity(0.55),
                     Paleta.blanco, Paleta.blanco, Paleta.blanco,
-                    Paleta.lavanda.opacity(0.25), Paleta.blanco, Paleta.blanco,
+                    Paleta.blanco, Paleta.blanco, Paleta.blanco,
+                    Paleta.lavanda.opacity(0.18), Paleta.blanco, Paleta.blanco,
                 ])
-                RadialGradient(colors: [Paleta.lila.opacity(esquema == .dark ? 0.16 : 0.12), .clear], center: .topTrailing, startRadius: 0, endRadius: 230)
             } else if esquema == .dark {
                 LinearGradient(colors: [Paleta.noche, Paleta.nocheHonda, Paleta.nocheProfunda], startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Paleta.lila.opacity(0.24), .clear], center: .topTrailing, startRadius: 0, endRadius: 230)
             } else {
                 Paleta.blanco
-                RadialGradient(colors: [Paleta.lila.opacity(0.20), .clear], center: .topTrailing, startRadius: 0, endRadius: 210)
             }
-            if let t = tinte {
-                RadialGradient(colors: [t.opacity(esquema == .dark ? 0.26 : 0.18), .clear], center: .bottomLeading, startRadius: 0, endRadius: 210)
+            // (belleza 2 · 13) la luz del color propio del widget (o del estado: la sesión hecha, el tramo…), arriba a la
+            // izquierda, detrás de su nombre
+            RadialGradient(colors: [(tinte ?? Paleta.lila).opacity(esquema == .dark ? 0.36 : 0.18), (tinte ?? Paleta.lila).opacity(esquema == .dark ? 0.1 : 0.05), .clear],
+                           center: .topLeading, startRadius: 0, endRadius: 260)
+            // (excelsior 468) con «Aumentar contraste» (Accesibilidad del iPhone), el borde del widget se marca; (belleza 2) si
+            // no, sin el filo de luz: un adorno menos
+            if contraste == .increased {
+                ContainerRelativeShape()
+                    .strokeBorder(esquema == .dark ? Color.white.opacity(0.4) : Paleta.noche.opacity(0.35), lineWidth: 1.5)
             }
-            // (belleza 102) el filo de luz, como el canto de un cristal: más vivo arriba a la izquierda y apagándose abajo
-            ContainerRelativeShape()
-                // (excelsior 468) con «Aumentar contraste» (Accesibilidad del iPhone), el borde del widget se marca más
-                .strokeBorder(LinearGradient(colors: esquema == .dark ? [Color.white.opacity(contraste == .increased ? 0.45 : 0.16), Color.white.opacity(contraste == .increased ? 0.3 : 0.04)]
-                                                     : [Paleta.noche.opacity(contraste == .increased ? 0.4 : 0.09), Paleta.noche.opacity(contraste == .increased ? 0.3 : 0.03)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: contraste == .increased ? 1.5 : 1)
         }
     }
 }
@@ -195,17 +208,11 @@ struct Cabecera: View {
     @Environment(\.colorSchemeContrast) private var contraste
     var body: some View {
         HStack(alignment: .center, spacing: 5) {
-            if let i = icono {
-                // (belleza 103) el icono de cada widget, en su pastilla del color de hoy
-                // (premium 203) los iconos de varias capas, con su relieve (la capa de atrás más suave)
-                Image(systemName: i).font(.system(size: 10, weight: .bold)).symbolRenderingMode(.hierarchical).foregroundStyle(Paleta.hoy(esquema))
-                    .frame(width: 17, height: 17)
-                    .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(pleno ? Paleta.hoy(esquema).opacity(0.16) : .clear))
-                    .widgetAccentable()
-            }
+            // (belleza 2 · 12) una sola línea: el nombre del widget en su color propio (belleza 2 · 13), sin el icono en su
+            // pastilla (el logo de la derecha ya dice de quién es)
             // (premium 204) el nombre del widget, con un poco de aire entre letras
             // (excelsior 460) VoiceOver anuncia el nombre del widget como título
-            Text(texto).font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.hoy(esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
+            Text(texto).font(.etiqueta(13)).tracking(0.2).foregroundStyle(Paleta.acento(icono, esquema)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.85)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 2)
             // (belleza 104) el dato de la derecha («jue 10»), con la letra estrecha de las cifras; (premium 224) como en el
@@ -303,6 +310,33 @@ struct Pildora: View {
             .background(Capsule().strokeBorder(lineWidth: 1.5))
             .widgetAccentable()
         }
+    }
+}
+
+/// (belleza 2 · 15) En los widgets pequeños, el botón es redondo y solo con su icono, como los de Recordatorios o Música
+/// (el texto se lo dice a VoiceOver). A todo color, relleno de su color; tintado o transparente, con su aro.
+struct BotonRedondo: View {
+    let icono: String
+    let texto: String
+    var color: Color = Paleta.oro
+    var tam: CGFloat = 40
+    @Environment(\.widgetRenderingMode) private var modoSistema
+    @Environment(\.modoPrueba) private var modoPrueba
+    private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
+    var body: some View {
+        ZStack {
+            if pleno {
+                Circle().fill(color)
+                Image(systemName: icono).font(.system(size: tam * 0.38, weight: .heavy)).foregroundStyle(Paleta.noche)
+            } else {
+                Circle().strokeBorder(lineWidth: 1.5)
+                Image(systemName: icono).font(.system(size: tam * 0.38, weight: .heavy))
+            }
+        }
+        .frame(width: tam, height: tam)
+        .widgetAccentable()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(texto))
     }
 }
 
@@ -421,8 +455,10 @@ func colorCosa(_ id: String, _ esquema: ColorScheme) -> Color {
     id.hasPrefix("s:") ? Paleta.celesteTexto(esquema) : (esquema == .dark ? Paleta.turquesa : Color(red: 0x16 / 255, green: 0x8F / 255, blue: 0x84 / 255))
 }
 
-/// Los siete días de la semana: oro el de hoy (con halo; en tintado, con borde), verde lo hecho (los días hechos
-/// seguidos, unidos por una línea), borde punteado lo programado y un punto pequeño los días ya pasados sin sesión
+/// Los siete días de la semana.
+/// (belleza 2 · 17, 16/12/2026) Como en Actividad de Apple, un pequeño anillo por día: cerrado en verde lo hecho (con su
+/// check si cabe), en oro el de hoy con su punto, punteado lo programado, la pista apagada lo que viene y un punto pequeño
+/// los días ya pasados sin sesión. Sin la línea que unía los días.
 struct TiraSemana: View {
     @Environment(\.colorScheme) private var esquema
     @Environment(\.widgetRenderingMode) private var modoSistema
@@ -433,24 +469,17 @@ struct TiraSemana: View {
     /// Sin las letras (el pequeño de «Tu semana»)
     var letras = true
     private var iHoy: Int? { dias.firstIndex { $0.e == "hoy" } }
+    private var grosor: CGFloat { max(2, alto * 0.15) }
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(dias.enumerated()), id: \.offset) { i, d in
                 VStack(spacing: 3) {
-                    ZStack {
-                        // La línea que une los días hechos seguidos (media a cada lado)
-                        // (belleza 115) la línea, de verde a turquesa
-                        HStack(spacing: 0) {
-                            Rectangle().fill(unido(i, i - 1) ? AnyShapeStyle(LinearGradient(colors: [Paleta.turquesa.opacity(0.55), Paleta.verde.opacity(0.6)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
-                            Rectangle().fill(unido(i, i + 1) ? AnyShapeStyle(LinearGradient(colors: [Paleta.verde.opacity(0.6), Paleta.turquesa.opacity(0.55)], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
-                        }
-                        .frame(height: 3)
-                        // (excelsior 444) cuando un día cambia (de «hoy» a «hecho»), su círculo entra creciendo
-                        circulo(i, d)
-                            .id("\(i)\(d.e)")
-                            .transition(.scale(scale: 0.6).combined(with: .opacity))
-                    }
-                    .frame(height: alto)
+                    // (excelsior 444) cuando un día cambia (de «hoy» a «hecho»), su anillo entra creciendo
+                    anillo(i, d)
+                        .frame(width: alto, height: alto)
+                        .id("\(i)\(d.e)")
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                        .frame(height: alto)
                     if letras {
                         // (premium 217) las letras de los días por venir, más suaves; (220) las de lo hecho, en verde
                         Text(d.l)
@@ -461,48 +490,38 @@ struct TiraSemana: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        // (excelsior 462) los siete círculos no se leen uno a uno: «2 de 4» ya lo dice
+        // (excelsior 462) los siete anillos no se leen uno a uno: «2 de 4» ya lo dice
         .accessibilityHidden(true)
     }
-    private func hecho(_ i: Int) -> Bool { dias.indices.contains(i) && dias[i].e == "hecho" }
-    private func unido(_ a: Int, _ b: Int) -> Bool { hecho(a) && hecho(b) }
 
-    @ViewBuilder private func circulo(_ i: Int, _ d: DatosWidgets.Dia) -> some View {
+    @ViewBuilder private func anillo(_ i: Int, _ d: DatosWidgets.Dia) -> some View {
         switch d.e {
         case "hecho":
-            // El check va recortado en el círculo (se ve igual en tintado y transparente)
-            Image(systemName: "checkmark.circle.fill").resizable()
-                .foregroundStyle(LinearGradient(colors: [Paleta.verde, Paleta.verdeHondo], startPoint: .top, endPoint: .bottom))
-                .frame(width: alto, height: alto)
-                // (belleza 116) lo hecho, con un brillo verde suave
-                .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 3)
-                .widgetAccentable()
-        case "hoy":
             ZStack {
-                if pleno {
-                    // (belleza 114) hoy, además del halo, con un aro fino alrededor
-                    Circle().strokeBorder(Paleta.hoy(esquema).opacity(0.35), lineWidth: 1.2).padding(-3)
-                    // (premium 219) hoy, en degradado: más luz arriba
-                    Circle().fill(LinearGradient(colors: esquema == .dark ? [Paleta.oro, Paleta.oroHondo] : [Paleta.lila, Paleta.morado], startPoint: .top, endPoint: .bottom))
-                        .shadow(color: Paleta.hoy(esquema).opacity(0.55), radius: 5)
-                    Circle().fill(Color.white.opacity(0.9)).frame(width: alto * 0.24, height: alto * 0.24)
-                } else {
-                    Circle().strokeBorder(Paleta.hoy(esquema), lineWidth: 2)
+                Circle().stroke(LinearGradient(colors: [Paleta.verde, Paleta.turquesa], startPoint: .top, endPoint: .bottom), lineWidth: grosor)
+                if alto >= 20 {
+                    Image(systemName: "checkmark").font(.system(size: alto * 0.36, weight: .heavy)).foregroundStyle(Paleta.verdeTexto(esquema))
                 }
             }
-            .frame(width: alto, height: alto)
+            .padding(grosor / 2)
+            .widgetAccentable()
+        case "hoy":
+            ZStack {
+                Circle().stroke(Paleta.hoy(esquema).opacity(pleno ? 0.3 : 0.5), lineWidth: grosor)
+                Circle().fill(Paleta.hoy(esquema)).frame(width: alto * 0.3, height: alto * 0.3)
+            }
+            .padding(grosor / 2)
             .widgetAccentable()
         case "prog":
-            Circle().strokeBorder(Paleta.lavanda.opacity(esquema == .dark ? 0.8 : 0.9), style: StrokeStyle(lineWidth: 1.6, dash: [3, 2.5]))
-                // (premium 218) lo programado, con un velo que se apaga hacia abajo
-                .background(Circle().fill(LinearGradient(colors: [Paleta.lavanda.opacity(esquema == .dark ? 0.16 : 0.26), Paleta.lavanda.opacity(0.04)], startPoint: .top, endPoint: .bottom)))
-                .frame(width: alto, height: alto)
+            Circle().stroke(Paleta.lavanda.opacity(esquema == .dark ? 0.75 : 0.9), style: StrokeStyle(lineWidth: max(1.4, grosor * 0.6), dash: [alto * 0.1, alto * 0.08]))
+                .padding(grosor / 2)
         default:
             if let h = iHoy, i < h {
                 // Ya pasado y sin sesión: un punto pequeño
-                Circle().fill(Paleta.secundaria(esquema).opacity(0.35)).frame(width: alto * 0.28, height: alto * 0.28)
+                Circle().fill(Paleta.secundaria(esquema).opacity(0.35)).frame(width: alto * 0.24, height: alto * 0.24)
             } else {
-                Circle().fill(Paleta.secundaria(esquema).opacity(0.12)).frame(width: alto, height: alto)
+                // (la transparencia en la vista, no en el color: así se mantiene con los iconos tintados)
+                Circle().stroke(Paleta.secundaria(esquema), lineWidth: grosor).padding(grosor / 2).opacity(pleno ? 0.2 : 0.3)
             }
         }
     }

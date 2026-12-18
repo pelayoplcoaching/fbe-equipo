@@ -7,7 +7,7 @@ struct PorRevisarWidget: Widget {
     let kind = "fbe.porrevisar"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorCoach(tipo: .revisar)) { e in
-            PorRevisarVista(e: e).fondoFBE().siluetas(e)
+            PorRevisarVista(e: e).fondoFBE(tinte: Paleta.oro).siluetas(e)
         }
         .configurationDisplayName("Por revisar")
         .description("Para el coach: sesiones, check-in y vídeos que esperan tu revisión.")
@@ -71,11 +71,9 @@ struct PorRevisarVista: View {
     /// (remate) Pantalla bloqueada, rectangular: cuánto queda y el reparto por tipo
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // (belleza 2 · 19) sin icono de adorno ni logo
             HStack(spacing: 4) {
-                Image(systemName: Iconos.revisar).font(.system(size: 11, weight: .semibold))
-                Text("Por revisar").font(.etiqueta(12))
-                Spacer(minLength: 2)
-                LogoFBE(tam: 12)
+                Text("Por revisar").font(.system(size: 12, weight: .semibold))
             }
             .widgetAccentable()
             if let r = hoy {
@@ -273,7 +271,7 @@ struct EscribirWidget: Widget {
     let kind = "fbe.escribir"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ProveedorCoach(tipo: .escribir)) { e in
-            EscribirVista(e: e).fondoFBE().siluetas(e)
+            EscribirVista(e: e).fondoFBE(tinte: Paleta.celeste).siluetas(e)
         }
         .configurationDisplayName("A quién escribir")
         .description("Para el coach: los atletas a los que conviene escribir hoy. Toca uno para abrir su chat.")

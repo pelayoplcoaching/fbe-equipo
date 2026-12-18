@@ -112,7 +112,7 @@ console.log('\n5 · El iPhone y el reloj (compilación nueva)');
   check(/if let r = vivo\.rpe \{/.test(rv) && rv.includes('mandar(m, rpe: rpe)') && rv.includes('mandar(m, rpe: nil)') && rv.includes('.accessibilityLabel("Hecha")'), 'solo si la serie lo pide; el check la apunta con él y «Saltar», sin él');
   check(rv.includes('import WatchKit') && rv.includes('.accessibilityAdjustableAction'), 'con VoiceOver, también se cambia (arriba y abajo)');
   check(rv.includes('lector.scrollTo(SerieHechaReloj.idRpe, anchor: .bottom)') && rv.includes('.id(Self.idRpe)'), 'al abrirse, la pantalla baja hasta tenerla entera a la vista (con el check y «Saltar»)');
-  check(leer('.github/workflows/ios-capturas-reloj.yml').includes('for escena in hoy descanso serie hecha vacio rpe; do') && rc.includes('case "rpe":'), 'una captura de repaso con la pregunta abierta');
+  check(leer('.github/workflows/ios-capturas-reloj.yml').includes('for escena in hoy descanso serie hecha vacio rpe lista pulso; do') && rc.includes('case "rpe":'), 'una captura de repaso con la pregunta abierta');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

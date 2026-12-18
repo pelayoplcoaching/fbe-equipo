@@ -35,17 +35,18 @@ struct HoyVista: View {
         guard e.deHoy, let h = e.datos?.hoy else { return nil }
         switch h.estado {
         case "hecha": return Paleta.verde
-        case "entreno": return Paleta.oro.opacity(0.6)
+        // (belleza 2 · 13) Hoy, en su oro
+        case "entreno": return Paleta.oro
         default: return Paleta.lila
         }
     }
 
-    /// (belleza 122) el título, a todo color, con el degradado de las cifras grandes
+    /// (belleza 2 · 14) el título, el protagonista: firme y sin degradado (un adorno menos)
     private var estiloTitulo: AnyShapeStyle {
         guard pleno else { return AnyShapeStyle(Paleta.tinta(esquema)) }
-        // (premium 238) el día de descanso, el título en lavanda y lila: más calma
-        if sinSesion { return AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.lavanda, Paleta.lila] : [Paleta.morado, Paleta.lila], startPoint: .top, endPoint: .bottom)) }
-        return AnyShapeStyle(LinearGradient(colors: esquema == .dark ? [Paleta.blanco, Paleta.lavanda] : [Paleta.noche, Paleta.morado], startPoint: .top, endPoint: .bottom))
+        // (premium 238) el día de descanso, el título en lila: más calma
+        if sinSesion { return AnyShapeStyle(esquema == .dark ? Paleta.lila : Paleta.morado) }
+        return AnyShapeStyle(Paleta.tinta(esquema))
     }
 
     var body: some View {
@@ -105,8 +106,9 @@ struct HoyVista: View {
     private var tituloAjustado: some View {
         ViewThatFits(in: .horizontal) {
             // (excelsior 438) en StandBy, el nombre de la sesión más grande: se lee desde la mesilla
-            titulo(enStandBy ? 26 : 22, lineas: 1).fixedSize(horizontal: true, vertical: false)
-            titulo(enStandBy ? 22 : 19)
+            // (belleza 2 · 14) un punto más grande: es el dato protagonista
+            titulo(enStandBy ? 27 : 24, lineas: 1).fixedSize(horizontal: true, vertical: false)
+            titulo(enStandBy ? 22 : 20)
         }
     }
 
@@ -134,12 +136,31 @@ struct HoyVista: View {
             .accessibilityHidden(true)
     }
 
+    /// (belleza 2 · 14 y 15) Pequeño: la sesión grande y, abajo, lo que dura y el botón redondo
     private var pequeno: some View {
         ZStack(alignment: .bottomTrailing) {
             if sinSesion { lunaDescanso }
             VStack(alignment: .leading, spacing: 4) {
                 Cabecera(texto: "Hoy", icono: Iconos.hoy, derecha: diaCorto)
-                cuerpo
+                Spacer(minLength: 0)
+                tituloAjustado
+                HStack(alignment: .bottom, spacing: 6) {
+                    if let d = hoy.detalle {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            if sinSesion { Image(systemName: "arrow.turn.down.right").font(.system(size: 9, weight: .bold)) }
+                            detalleConPuntos(d).font(.system(size: 12, weight: .medium)).monospacedDigit().lineLimit(2)
+                        }
+                        .foregroundStyle(Paleta.secundaria(esquema))
+                    }
+                    Spacer(minLength: 0)
+                    if !sinSesion {
+                        BotonRedondo(icono: hecha ? "checkmark" : "play.fill", texto: hecha ? "Hecha" : Textos.empezar, color: hecha ? Paleta.verde : Paleta.oro)
+                            // (excelsior 446) de «Empezar» a «Hecha», el botón se encoge y vuelve en verde (no cambia de golpe)
+                            .id(hecha)
+                            .transition(.scale(scale: 0.85).combined(with: .opacity))
+                    }
+                }
+                .padding(.top, 2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -184,6 +205,8 @@ struct HoyVista: View {
                     cuerpo
                 }
                 if !lista.isEmpty {
+                    // (belleza 2 · 11) sin caja: una raya fina la separa de la sesión
+                    Rectangle().fill(Paleta.linea(esquema)).frame(width: 0.6).padding(.vertical, 2)
                     // Tocar «Te falta» abre Hoy (lo de hoy); el resto del widget, la sesión
                     Link(destination: Enlace.url("hoy")) { tarjetaFalta }
                 }
@@ -230,30 +253,9 @@ struct HoyVista: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 8)
+        .padding(.vertical, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
-        // (belleza 128) el canto fino de la tarjeta (verde si ya está todo)
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(pendientes.isEmpty ? Paleta.verde.opacity(0.3) : Paleta.linea(esquema), lineWidth: 0.6))
-        .sombraTarjeta(esquema)
         .invalidatableContent()
-    }
-
-    /// «55 min · 6 ejercicios» → fichas con su icono
-    private var fichasDetalle: some View {
-        HStack(spacing: 5) {
-            ForEach(Array((hoy.detalle ?? "").components(separatedBy: " · ").filter { !$0.isEmpty }.prefix(3).enumerated()), id: \.offset) { _, p in
-                // (premium 231) las fichas del detalle, con el lila de la marca
-                Ficha(texto: p, icono: iconoDetalle(p), color: Paleta.lila)
-            }
-        }
-    }
-    private func iconoDetalle(_ s: String) -> String? {
-        let l = s.lowercased()
-        if l.contains("min") { return "clock" }
-        if l.contains("ejercicio") { return "list.bullet" }
-        if l.contains("mañana") { return "arrow.right" }
-        return nil
     }
 
     private var grande: some View {
@@ -262,8 +264,11 @@ struct HoyVista: View {
             Cabecera(texto: hoy.dia.map { "Hoy · \($0)" } ?? "Hoy", icono: hecha ? "checkmark.seal.fill" : Iconos.hoy)
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    titulo(22, lineas: 1)
-                    if hoy.detalle != nil { fichasDetalle }
+                    titulo(24, lineas: 1)
+                    // (belleza 2 · 11) lo que dura, en una línea, sin fichas
+                    if let d = hoy.detalle {
+                        detalleConPuntos(d).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Paleta.secundaria(esquema)).lineLimit(1)
+                    }
                     if let s = hoy.sub {
                         HStack(spacing: 4) {
                             // (premium 230) el bloque, en segundo plano, con su calendario en relieve
@@ -303,49 +308,35 @@ struct HoyVista: View {
                     Text(x.n).font(.system(size: 14, weight: i == 0 && !hecha ? .semibold : .medium)).foregroundStyle(hecha ? Paleta.secundaria(esquema) : Paleta.tinta(esquema)).lineLimit(1)
                     Spacer(minLength: 4)
                     if let p = x.p {
-                        // (belleza 135) la pauta, en su cápsula con canto
-                        Text(p).font(.cifra(14)).monospacedDigit().foregroundStyle(Paleta.tinta(esquema))
-                            .padding(.horizontal, 7).padding(.vertical, 1)
-                            .background(Capsule().fill(Paleta.ficha(esquema)))
-                            .overlay(Capsule().strokeBorder(Paleta.linea(esquema), lineWidth: 0.5))
+                        // (belleza 2 · 11) la pauta, sin su cápsula
+                        Text(p).font(.cifra(15)).monospacedDigit().foregroundStyle(i == 0 && !hecha ? Paleta.hoy(esquema) : Paleta.secundaria(esquema))
                     }
                 }
-                // (belleza 130) el primero, por donde se empieza, con una luz de oro detrás
                 // (excelsior 463) VoiceOver lee cada ejercicio de una vez: número, nombre y series
                 .accessibilityElement(children: .combine)
-                .padding(.vertical, i == 0 && !hecha && pleno ? 2 : 0)
-                .background(alignment: .leading) {
-                    if i == 0 && !hecha && pleno {
-                        Capsule().fill(LinearGradient(colors: [Paleta.oro.opacity(0.16), .clear], startPoint: .leading, endPoint: .trailing)).padding(.leading, -3)
-                    }
-                }
+                .padding(.vertical, 2)
             }
             if ej.count > 4 {
                 HStack {
                     // (belleza 131) «y N más», con sus puntos
-                    Ficha(texto: "y \(ej.count - 4) más", icono: "ellipsis").padding(.leading, 26)
+                    // (belleza 2 · 11) «y N más», sin su ficha
+                    Text("y \(ej.count - 4) más").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.terciaria(esquema)).padding(.leading, 26)
                     Spacer()
                 }
             }
         }
-        .padding(9)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
-        // (belleza 134) el canto fino; (138) verde con la sesión hecha
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(hecha ? Paleta.verde.opacity(0.35) : Paleta.linea(esquema), lineWidth: hecha ? 1 : 0.6))
-        .sombraTarjeta(esquema)
+        // (belleza 2 · 11 y 16) los ejercicios, sin su tarjeta: directos sobre el fondo, con más aire
+        .padding(.vertical, 2)
     }
 
     /// El número de cada ejercicio: el primero en oro (por dónde empezar); con la sesión hecha, checks verdes
     @ViewBuilder private func numeroEjercicio(_ i: Int) -> some View {
         if hecha {
             Image(systemName: "checkmark.circle.fill").resizable().foregroundStyle(Paleta.verde).frame(width: 18, height: 18).widgetAccentable()
-        } else if i == 0 {
-            Text("1").font(.system(size: 10, weight: .heavy)).foregroundStyle(Paleta.noche)
-                .frame(width: 18, height: 18).background(Circle().fill(Paleta.oro)).widgetAccentable()
         } else {
-            // (premium 228) los demás números, en un aro fino (más limpio que el círculo relleno)
-            Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(Paleta.secundaria(esquema))
-                .frame(width: 18, height: 18).background(Circle().strokeBorder(Paleta.linea(esquema), lineWidth: 1))
+            // (belleza 2 · 16) los números, sin círculo: el primero, por donde se empieza, en el color de hoy
+            Text("\(i + 1)").font(.cifra(15)).foregroundStyle(i == 0 ? Paleta.hoy(esquema) : Paleta.terciaria(esquema))
+                .frame(width: 18, height: 18, alignment: .leading).widgetAccentable()
         }
     }
 
@@ -369,19 +360,19 @@ struct HoyVista: View {
             }
             TiraSemana(dias: s.dias, alto: 22)
         }
-        .padding(.horizontal, 9).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Paleta.ficha(esquema)))
-        .sombraTarjeta(esquema)
+        // (belleza 2 · 16) la semana abajo, en una fila y sin tarjeta: una raya fina encima la separa
+        .padding(.top, 8)
+        .overlay(alignment: .top) { Rectangle().fill(Paleta.linea(esquema)).frame(height: 0.6) }
     }
 
     /// Pantalla bloqueada: sin salud ni peso; la sesión y la semana en siete puntos
     private var bloqueada: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // (belleza 2 · 19) sin el icono de cabecera ni el logo (en la pantalla bloqueada no caben adornos); con la sesión
+            // hecha, su sello, que es un dato
             HStack(spacing: 4) {
-                Image(systemName: e.deHoy && hecha ? "checkmark.seal.fill" : Iconos.hoy).font(.system(size: 11, weight: .semibold))
-                Text("Hoy").font(.etiqueta(12))
-                Spacer(minLength: 2)
-                LogoFBE(tam: 12)
+                Text("Hoy").font(.system(size: 12, weight: .semibold))
+                if e.deHoy && hecha { Image(systemName: "checkmark.seal.fill").font(.system(size: 11, weight: .semibold)) }
             }
             .widgetAccentable()
             if e.deHoy, let h = e.datos?.hoy, let t = h.titulo {
@@ -400,7 +391,7 @@ struct HoyVista: View {
                 HStack(spacing: 3) {
                     // (premium 236) los puntos, un poco más separados; (237) la cuenta, con la letra de las cifras
                     ForEach(Array(s.dias.enumerated()), id: \.offset) { _, d in punto(d.e).accessibilityHidden(true) }.padding(.trailing, 0.5)
-                    Text("\(s.hechas) de \(s.total)").font(.cifra(13)).foregroundStyle(.secondary).padding(.leading, 3)
+                    Text("\(s.hechas) de \(s.total)").font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary).padding(.leading, 3)
                 }
             }
         }
