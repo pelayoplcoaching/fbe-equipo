@@ -313,7 +313,7 @@ export function FilaSerie({ numero, hecha, propuesta, activa, siguiente = false,
           </span>
           {app ? (
             <button ref={refs.rpe} type="button" data-rpe={rpe === '' || rpe == null ? undefined : Math.floor(Number(rpe))} class={`rpe rpe-boton ${propuesta.rpe != null && rpe === '' ? 'rpe-objetivo' : ''} ${campo === 'rpe' ? 'en-teclado' : ''}`}
-              aria-label={`${etiquetaRpe}: ${rpe === '' || rpe == null ? 'sin poner' : num(rpe)}`} aria-expanded={campo === 'rpe' ? 'true' : 'false'}
+              aria-label={`${etiquetaRpe}: ${rpe === '' || rpe == null ? `${pista.replace('→ ', '')}, sin poner` : num(rpe)}`} aria-expanded={campo === 'rpe' ? 'true' : 'false'}
               onFocus={alEntrar('rpe')} onBlur={alSalir('rpe')} onKeyDown={alTecla('rpe')}
               onClick={(e) => { if (document.activeElement !== e.currentTarget) e.currentTarget.focus({ preventScroll: true }); setCampo('rpe'); if (!('rpe' in inicio.current)) inicio.current.rpe = rpe; }}>
               {rpe === '' || rpe == null ? pista : num(rpe)}

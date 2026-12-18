@@ -1132,7 +1132,7 @@ function MiniaturaRevisar({ a, alAbrir }) {
   const nombre = a.atleta?.nombre?.split(' ')[0] || 'tu atleta';
   return (
     <button type="button" class={`revisar-mini ${esFoto ? 'foto' : ''}`} onClick={alAbrir}
-      aria-label={esFoto ? `Ver la foto de ${nombre}` : `Reproducir el vídeo de ${nombre}${a.duracion_seg ? ` (${duracionCorta(a.duracion_seg)})` : ''}`}>
+      aria-label={esFoto ? `Ver la foto de ${nombre}` : `Reproducir el vídeo de ${nombre}${a.duracion_seg ? `, ${duracionCorta(a.duracion_seg)}` : ''}`}>
       {url && !fallo ? <img src={url} alt="" loading="lazy" onError={() => setFallo(true)} /> : <span class="revisar-mini-hueco" aria-hidden="true"><Icono n={esFoto ? 'imagen' : 'video'} /></span>}
       {!esFoto && <span class="revisar-mini-play" aria-hidden="true"><Icono n="play" /></span>}
       {!esFoto && a.duracion_seg ? <span class="revisar-mini-dur num" aria-hidden="true">{duracionCorta(a.duracion_seg)}</span> : null}

@@ -35,21 +35,24 @@ export function HabitosCoach({ atleta }) {
               // hoja (cambiarlo o quitarlo), en vez de los dos botones de antes
               return (
                 <li key={h.id} class="habito-coach">
-                  <button type="button" class="habito-coach-fila" onClick={() => setEditando(h)} aria-label={`Cambiar ${h.nombre}: ${textoObjetivo(h)}. ${r.pct7.pct} % en 7 días, ${r.pct30.pct} % en 30. Esta semana, ${r.semana.cumplidos} de ${r.semana.pedidos} días`}>
+                  {/* (tanda del fin de semana, accesibilidad) su nombre es lo que se ve, en orden (las letras de los días las
+                      pinta la hoja de estilos: son un dibujo) y, para el lector, lo de esta semana y «Cambiar» al final */}
+                  <button type="button" class="habito-coach-fila" onClick={() => setEditando(h)}>
                     <AnilloHabito h={h} fraccion={r.pct7.pct / 100} cumple={r.pct7.pct >= 100} tam={40} />
                     <span class="pila-xs habito-coach-txt">
-                      <span class="habito-coach-nombre"><strong>{h.nombre}</strong>{h.origen === 'sugerido' && <span class="chip morado mini">Lo eligió él</span>}</span>
-                      <span class="mini terciario">{textoObjetivo(h)}</span>
+                      <span class="habito-coach-nombre"><strong>{h.nombre}</strong>{h.origen === 'sugerido' ? ' ' : null}{h.origen === 'sugerido' && <span class="chip morado mini">Lo eligió él</span>}</span>{' '}
+                      <span class="mini terciario">{textoObjetivo(h)}</span>{' '}
                       <span class="habito-coach-linea">
                         <span class="semana-mini" style={{ '--c': COLOR_HABITO[h.icono] }} aria-hidden="true">
                           {r.semana.dias.map((d, i) => (
-                            <i key={d.iso} class={`${d.cumple ? 'si' : d.valor != null ? 'casi' : ''} ${d.futuro ? 'futuro' : ''}`}>{LETRAS_DIA[i]}</i>
+                            <i key={d.iso} class={`${d.cumple ? 'si' : d.valor != null ? 'casi' : ''} ${d.futuro ? 'futuro' : ''}`} data-l={LETRAS_DIA[i]} />
                           ))}
                         </span>
-                        <span class="habito-coach-cifras mini num" aria-hidden="true"><b>{r.pct7.pct} %</b> en 7 días · {r.pct30.pct} % en 30{r.media7 != null ? ` · media ${textoValor(h, Math.round(r.media7 * 10) / 10)}` : ''}</span>
+                        <span class="habito-coach-cifras mini num"><b>{r.pct7.pct} %</b> en 7 días · {r.pct30.pct} % en 30{r.media7 != null ? ` · media ${textoValor(h, Math.round(r.media7 * 10) / 10)}` : ''}</span>
                       </span>
                     </span>
                     <Icono n="derecha" />
+                    <span class="sr">{`. Esta semana, ${r.semana.cumplidos} de ${r.semana.pedidos} días. Cambiar`}</span>
                   </button>
                 </li>
               );

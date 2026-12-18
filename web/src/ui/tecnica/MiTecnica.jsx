@@ -55,12 +55,14 @@ export function MiTecnica({ atletaId, nombreAtleta, esCoach = false }) {
         <ol class="tecnica-linea">
           {g.videos.map((v) => (
             <li key={v.id} class={`tecnica-item ${v.destacado ? 'destacado' : ''}`} data-estado={v.estado?.estado || 'enviado'}>
-              <button type="button" class="tecnica-ver" onClick={() => setAbierto(v)}
-                aria-label={`${g.nombre}, ${fmtConDia(v.fecha)}: ${v.estado?.texto || 'Enviado'}${v.revision?.puntuacion != null ? `, nota ${v.revision.puntuacion} de 5` : ''}${v.destacado ? ', destacado' : ''}`}>
-                <span class="tecnica-fecha num">{fmtCorta(v.fecha)}</span>
-                <span class="mini secundario">{v.estado?.texto || 'Enviado'}{v.serie?.texto ? ` · ${v.serie.texto}` : ''}{v.repite_de ? ' · repetición' : ''}</span>
-                {v.revision?.puntuacion != null && <span class="chip num tecnica-nota" data-nota={v.revision.puntuacion} aria-hidden="true">{v.revision.puntuacion}/5</span>}
+              {/* (tanda del fin de semana, accesibilidad) su nombre es lo que se ve (la fecha, el estado y la nota) y, para el
+                  lector, el ejercicio y el día completos al final */}
+              <button type="button" class="tecnica-ver" onClick={() => setAbierto(v)}>
+                <span class="tecnica-fecha num">{fmtCorta(v.fecha)}</span>{' '}
+                <span class="mini secundario">{v.estado?.texto || 'Enviado'}{v.serie?.texto ? ` · ${v.serie.texto}` : ''}{v.repite_de ? ' · repetición' : ''}</span>{' '}
+                {v.revision?.puntuacion != null && <span class="chip num tecnica-nota" data-nota={v.revision.puntuacion}>{v.revision.puntuacion}/5</span>}
                 {v.destacado && <span class="tecnica-estrella" aria-hidden="true"><Icono n="libre" /></span>}
+                <span class="sr">{`. ${g.nombre}, ${fmtConDia(v.fecha)}${v.revision?.puntuacion != null ? `, nota ${v.revision.puntuacion} de 5` : ''}${v.destacado ? ', destacado' : ''}`}</span>
               </button>
               <button type="button" class="btn btn-peq tecnica-elegir" aria-pressed={elegidos.includes(v.id) ? 'true' : 'false'} onClick={() => elegir(v.id)}
                 aria-label={`Elegir para comparar: ${fmtCorta(v.fecha)}`}><Icono n="duplicar" /></button>

@@ -89,7 +89,7 @@ export async function probarProgreso203({ navegador, check, base = 'http://local
         check(curso <= 1 && (!curso || (await secT.locator('svg.grafica .linea-curso').count() === 1 && (await secT.locator('svg.grafica text.valor').textContent()).includes('en curso'))), `el tonelaje: la semana de ahora va en claro y discontinua (${curso ? 'con datos esta semana' : 'sin datos esta semana'})`);
         // La vitrina: minilínea y lo que subió
         check(await p.locator('.trofeo-tarjeta .trofeo-linea').count() >= 1 && await p.locator('.trofeo-tarjeta .trofeo-subida').count() >= 1, 'cada trofeo con su minilínea y lo que subió frente al récord anterior');
-        check(/frente al récord anterior/.test(await p.locator('.trofeo-tarjeta', { has: p.locator('.trofeo-subida') }).first().getAttribute('aria-label')), 'y lo dice al lector de pantalla');
+        check(/frente al récord anterior/.test(await p.locator('.trofeo-tarjeta', { has: p.locator('.trofeo-subida') }).first().locator('.sr').textContent()), 'y lo dice al lector de pantalla');
         // Las marcas, en tarjetas
         const marcas = p.locator('.marca-tarjeta');
         check(await marcas.count() >= 1 && await p.locator('.marca-tarjeta .marca-sello').count() === await marcas.count(), 'las marcas, en tarjetas con su sello');
@@ -173,7 +173,7 @@ export async function probarProgreso203({ navegador, check, base = 'http://local
     await indice.getByRole('button', { name: 'Hábitos' }).click();
     const fila = p.locator('.habito-coach-fila').first();
     await fila.waitFor();
-    check(/^Cambiar .+: .+ % en 7 días/.test(await fila.getAttribute('aria-label')), 'cada hábito, en una fila que dice cómo lo lleva');
+    check(/ % en 7 días/.test(await fila.textContent()) && /Cambiar$/.test(await fila.locator('.sr').textContent()), 'cada hábito, en una fila que dice cómo lo lleva');
     await fila.click();
     const hojaH = p.getByRole('dialog', { name: /^Cambiar «/ });
     check(await hasta(async () => (await hojaH.getByRole('button', { name: 'Quitar el hábito' }).count()) === 1), 'y al tocarla, su hoja, con «Quitar el hábito»');

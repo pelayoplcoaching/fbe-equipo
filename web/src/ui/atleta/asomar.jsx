@@ -51,7 +51,8 @@ export function instalarAsomar(leer) {
     const n = el.querySelector('.nombre');
     const nombre = (el.dataset.asomaT || (n ? [...n.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('') : '')).trim();
     if (tipo === 'suyo') return { ya: el.__asoma?.() || null };
-    if (tipo === 'rotulo') return { ya: asomaRotulo(el.getAttribute('aria-label')) };
+    // (tanda del fin de semana) su rótulo, de data-rotulo si lo lleva (el nombre de lo que se toca empieza por lo que se ve)
+    if (tipo === 'rotulo') return { ya: asomaRotulo(el.dataset.rotulo || el.getAttribute('aria-label')) };
     if (tipo === 'sesion' && id) return { ya: { titulo: nombre || 'Sesión', lineas: [] }, luego: api.sesion(id, atleta.id).then(asomaSesion) };
     if (tipo === 'ejercicio' && id) return { ya: { titulo: nombre || 'Ejercicio', lineas: [] }, luego: api.historialEjercicio(atleta.id, id).then((h) => asomaEjercicio(nombre || 'Ejercicio', h.series)) };
     return { ya: null };

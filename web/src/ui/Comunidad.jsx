@@ -1506,11 +1506,12 @@ function EncuestaPost({ post, coach, personas = {}, alCambiar, alVerVotos }) {
           const pct = r.porcentajes[i] || 0;
           const mia = mis.includes(i);
           const gana = verResultados && pct > 0 && pct === max;
-          const etiqueta = verResultados ? `${o}: ${r.conteos[i] || 0} ${r.conteos[i] === 1 ? 'voto' : 'votos'} (${pct} %)${mia ? ', tu voto' : ''}${gana && cerrada ? ', la más votada' : ''}` : o;
+          // (tanda del fin de semana, accesibilidad) lo que se ve primero (la opción y su porcentaje) y después los votos
+          const etiqueta = verResultados ? `${o} ${pct} %: ${r.conteos[i] || 0} ${r.conteos[i] === 1 ? 'voto' : 'votos'}${mia ? ', tu voto' : ''}${gana && cerrada ? ', la más votada' : ''}` : o;
           const dentro = (
             <>
               {verResultados && <span class="eo-barra" style={{ '--pct': pct / 100 }} aria-hidden="true" />}
-              <span class="eo-texto">{mia && (miCara ? <Avatar nombre={miCara.nombre} foto={miCara.foto} /> : <Icono n="hecho" />)}{o}{gana && cerrada && <span class="eo-copa" aria-hidden="true"><Icono n="trofeo" class="ieq-16" /></span>}</span>
+              <span class="eo-texto">{mia && (miCara ? <Avatar nombre={miCara.nombre} foto={miCara.foto} /> : <Icono n="hecho" />)}{o}{gana && cerrada && <span class="eo-copa" aria-hidden="true"><Icono n="trofeo" class="ieq-16" /></span>}</span>{verResultados ? ' ' : null}
               {verResultados && <span class="eo-pct num" aria-hidden="true">{pct} %</span>}
             </>
           );

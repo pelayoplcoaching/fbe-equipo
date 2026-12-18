@@ -418,9 +418,9 @@ export function Reproductor({ src, archivoId = null, serie = null, capas = null,
         <div class="rep-reps-mando fila-envolver" role="group" aria-label="Repeticiones">
           {reps.reps.length > 0 && (
             <>
-              <button type="button" class="btn btn-peq" aria-label="Repetición anterior" onClick={() => { const m = repVecina(reps.reps, el()?.currentTime || 0, -1); if (m) irA(m.t); }}><Icono n="atras" /> Rep.</button>
+              <button type="button" class="btn btn-peq" aria-label="Rep. anterior: ir a la repetición anterior" onClick={() => { const m = repVecina(reps.reps, el()?.currentTime || 0, -1); if (m) irA(m.t); }}><Icono n="atras" /> Rep.</button>
               <span class="mini num rep-reps-cual" aria-live="polite">{repActual(reps.reps, t) >= 0 ? `Rep. ${repActual(reps.reps, t) + 1} de ${reps.reps.length}` : `${reps.reps.length} rep.`}<span class="terciario"> {NOMBRE_FUENTE_REPS[reps.fuente] || ''}</span></span>
-              <button type="button" class="btn btn-peq" aria-label="Repetición siguiente" onClick={() => { const m = repVecina(reps.reps, el()?.currentTime || 0, 1); if (m) irA(m.t); }}>Rep. <Icono n="derecha" /></button>
+              <button type="button" class="btn btn-peq" aria-label="Rep. siguiente: ir a la repetición siguiente" onClick={() => { const m = repVecina(reps.reps, el()?.currentTime || 0, 1); if (m) irA(m.t); }}>Rep. <Icono n="derecha" /></button>
               {peor && <button type="button" class="btn btn-peq rep-peor" onClick={() => irA(reps.reps[peor.i].t)}><Icono n="alerta" /> La peor: la {peor.i + 1}.ª, {peor.texto}</button>}
             </>
           )}

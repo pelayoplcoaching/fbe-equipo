@@ -175,12 +175,13 @@ export function MensajesAutomaticos() {
             const t = mensajeDe(lista.datos, k);
             return (
               <li key={k}>
-                <button class="fila-ios fila-boton" data-m={k} onClick={() => setEditar(k)} aria-label={`${titulo}: ${t ? 'cambiar el mensaje' : 'escribir un mensaje'}`}>
+                <button class="fila-ios fila-boton" data-m={k} onClick={() => setEditar(k)}>
                   <span class="fila-ios-texto">
-                    <span class="fila-ios-titulo">{titulo}</span>
+                    <span class="fila-ios-titulo">{titulo}</span>{' '}
                     <span class="peq terciario">{t || 'Sin mensaje: no sale nada'}</span>
                   </span>
                   <Icono n="editar" />
+                  <span class="sr">{t ? '. Cambiar el mensaje' : '. Escribir un mensaje'}</span>
                 </button>
               </li>
             );
@@ -306,10 +307,11 @@ export function MusicaCoach() {
           <ul class="lista">
             {claves.map(([k, t]) => (
               <li key={k}>
-                <button class="fila-ios fila-boton" data-m={k.split(':')[0]} onClick={() => setEditar([k, t])} aria-label={`${t}: ${m[k] ? 'cambiar la lista' : 'enlazar una lista'}`}>
+                <button class="fila-ios fila-boton" data-m={k.split(':')[0]} onClick={() => setEditar([k, t])}>
                   {m[k] && <MiniPortada url={m[k]} />}
-                  <span class="fila-ios-texto"><span class="fila-ios-titulo">{t}</span><span class="peq terciario musica-coach-nombre">{m[k] ? <NombreLista url={m[k]} /> : 'Sin lista'}</span></span>
+                  <span class="fila-ios-texto"><span class="fila-ios-titulo">{t}</span>{' '}<span class="peq terciario musica-coach-nombre">{m[k] ? <NombreLista url={m[k]} /> : 'Sin lista'}</span></span>
                   <Icono n={m[k] ? 'editar' : 'mas'} />
+                  <span class="sr">{m[k] ? '. Cambiar la lista' : '. Enlazar una lista'}</span>
                 </button>
               </li>
             ))}

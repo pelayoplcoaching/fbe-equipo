@@ -1073,8 +1073,9 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
       {desdeCache && conv.error && <p class="chat-sin-red mini" role="status"><Icono n="sinred" /> Sin conexión: esto es lo guardado en este móvil</p>}
       {vigente && (
         <div class="chat-fijado">
-          <button type="button" class="chat-fijado-ir" onClick={() => irA(vigente.comentario_id)} aria-label={`Mensaje fijado: ${extractoCita(porId[vigente.comentario_id] || vigente.mensaje, 80)}. Ir al mensaje`}>
-            <Icono n="chincheta" /><span class="pila-xs"><strong class="mini">Mensaje fijado</strong><span class="peq chat-fijado-texto">{extractoCita(porId[vigente.comentario_id] || vigente.mensaje, 120)}</span></span>
+          <button type="button" class="chat-fijado-ir" onClick={() => irA(vigente.comentario_id)}>
+            <Icono n="chincheta" /><span class="pila-xs"><strong class="mini">Mensaje fijado</strong>{' '}<span class="peq chat-fijado-texto">{extractoCita(porId[vigente.comentario_id] || vigente.mensaje, 120)}</span></span>
+            <span class="sr">. Ir al mensaje</span>
           </button>
           {yo === 'coach' && <button type="button" class="btn btn-icono plano" aria-label="Desfijar el mensaje" onClick={desfijar}><Icono n="cerrar" /></button>}
         </div>
@@ -1516,10 +1517,10 @@ function Burbuja({ c, yo, miId, gr, etq, citado, nombreDe, consulta, actual, res
       {c.fallo && <button type="button" class="burbuja-fallo" aria-label="No se ha enviado: reintentar o eliminar" onClick={alFallo}>!</button>}
       {c.reenviado && !eliminado && <span class="burbuja-reenviado"><Icono n="reenviar" />Reenviado</span>}
       {c.responde_a && !eliminado && (
-        <button type="button" class={`burbuja-cita ${citado?.autor === yo ? 'de-mi' : ''}`} onClick={() => alIrA(c.responde_a)}
-          aria-label={citado ? `Responde a ${nombreDe(citado.autor) === 'Tú' ? 'tu mensaje' : `${nombreDe(citado.autor)}`}: ${extractoCita(citado)}. Ir al mensaje` : 'Responde a un mensaje anterior. Ir al mensaje'}>
-          <strong>{citado ? nombreDe(citado.autor) : 'Mensaje anterior'}</strong>
+        <button type="button" class={`burbuja-cita ${citado?.autor === yo ? 'de-mi' : ''}`} onClick={() => alIrA(c.responde_a)}>
+          <strong>{citado ? nombreDe(citado.autor) : 'Mensaje anterior'}</strong>{' '}
           <span>{citado ? extractoCita(citado) : hayMas ? 'Tócalo para cargarlo' : 'Ya no está en el chat'}</span>
+          <span class="sr">{citado ? `. Responde a ${nombreDe(citado.autor) === 'Tú' ? 'tu mensaje' : 'su mensaje'}. Ir al mensaje` : '. Responde a un mensaje anterior. Ir al mensaje'}</span>
         </button>
       )}
       {etq && !eliminado && (

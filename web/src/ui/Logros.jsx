@@ -153,11 +153,12 @@ export function Logros({ salud }) {
           {lista.map((l) => (
             <li key={l.id}>
               <button class={`logro ${l.id === proxima ? 'proxima' : ''}`} data-asoma="rotulo" onPointerDown={MedallaHeroe.precargar} onClick={(ev) => abrir(l, ev.currentTarget)}
-                aria-label={`${l.titulo}: ${l.nivel ? `${medallaDe(l.nivel)}, ${l.conseguido}` : 'aún sin medalla'}${l.siguiente ? `. Siguiente: ${l.siguiente.texto}` : '. Todas las medallas'}${l.id === proxima ? `. Es la que tienes más cerca: te ${l.siguiente.falta === 1 ? 'falta' : 'faltan'} ${num(l.siguiente.falta, 0)}` : ''}`}>
-                <MedallaMetal nivel={l.nivel} logro={l.id} cifra={l.nivel ? l.niveles[l.nivel - 1].umbral : l.niveles[0].umbral} progreso={l.siguiente ? l.progreso : null} />
-                <span class="logro-metal" aria-hidden="true">{nombreMetal(l.nivel)}</span>
-                <span class="logro-titulo">{l.titulo}</span>
-                <span class="mini terciario num">{l.siguiente ? `${abreviar(l.valor)} de ${abreviar(l.siguiente.umbral)}` : 'Completo'}</span>
+                data-rotulo={`${l.titulo}: ${l.nivel ? `${medallaDe(l.nivel)}, ${l.conseguido}` : 'aún sin medalla'}${l.siguiente ? `. Siguiente: ${l.siguiente.texto}` : '. Todas las medallas'}${l.id === proxima ? `. Es la que tienes más cerca: te ${l.siguiente.falta === 1 ? 'falta' : 'faltan'} ${num(l.siguiente.falta, 0)}` : ''}`}
+                aria-label={`${[l.nivel ? abreviar(l.niveles[l.nivel - 1].umbral) : abreviar(l.niveles[0].umbral), nombreMetal(l.nivel), l.titulo, l.siguiente ? `${abreviar(l.valor)} de ${abreviar(l.siguiente.umbral)}` : 'Completo', l.id === proxima ? `Te ${l.siguiente.falta === 1 ? 'falta' : 'faltan'} ${abreviar(l.siguiente.falta)}` : ''].filter(Boolean).join(' ')}. ${`${l.titulo}: ${l.nivel ? `${medallaDe(l.nivel)}, ${l.conseguido}` : 'aún sin medalla'}${l.siguiente ? `. Siguiente: ${l.siguiente.texto}` : '. Todas las medallas'}${l.id === proxima ? `. Es la que tienes más cerca: te ${l.siguiente.falta === 1 ? 'falta' : 'faltan'} ${num(l.siguiente.falta, 0)}` : ''}`}`}>
+                <MedallaMetal nivel={l.nivel} logro={l.id} cifra={l.nivel ? l.niveles[l.nivel - 1].umbral : l.niveles[0].umbral} progreso={l.siguiente ? l.progreso : null} />{' '}
+                <span class="logro-metal" aria-hidden="true">{nombreMetal(l.nivel)}</span>{' '}
+                <span class="logro-titulo">{l.titulo}</span>{' '}
+                <span class="mini terciario num">{l.siguiente ? `${abreviar(l.valor)} de ${abreviar(l.siguiente.umbral)}` : 'Completo'}</span>{l.id === proxima ? ' ' : null}
                 {l.id === proxima && <span class="logro-falta num" aria-hidden="true">Te {l.siguiente.falta === 1 ? 'falta' : 'faltan'} {abreviar(l.siguiente.falta)}</span>}
               </button>
             </li>

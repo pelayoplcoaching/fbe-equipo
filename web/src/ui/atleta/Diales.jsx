@@ -31,8 +31,8 @@ function Esfera({ frac, banda = null, aguja = false, children }) {
   const a = arcoDial(frac, T, G);
   const deg = `aro-${useId()}`;
   return (
-    <span class={`dial-esfera ${!aguja && frac >= 1 ? 'completo' : ''}`} aria-hidden="true">
-      <svg viewBox={`0 0 ${T} ${T}`}>
+    <span class={`dial-esfera ${!aguja && frac >= 1 ? 'completo' : ''}`}>
+      <svg viewBox={`0 0 ${T} ${T}`} aria-hidden="true">
         <DegradadoAro id={deg} />
         <path class="dial-pista" d={a.d} stroke-width={G} />
         {banda && <path class="dial-banda" d={a.d} stroke-width={G} stroke-dasharray={`0 ${a.largo * banda[0]} ${a.largo * (banda[1] - banda[0])} ${a.largo}`} />}
@@ -106,55 +106,61 @@ export function Diales({ sesiones = [], semana = null, siguiente = null, previst
     pasos: () => <Esfera frac={ps.valor}><span>{pc.cifra}{pc.unidad && <span class="u">{pc.unidad}</span>}</span></Esfera>,
     sueno: () => <Esfera frac={su.valor}><span>{horasMin(su.min)}<span class="u">h</span></span></Esfera>,
   };
-  const arriba = (id, estado) => <span class="dial dial-arriba" data-estado={estado}>{esf[id]()}</span>;
+  const arriba = (id, estado) => <span class="dial dial-arriba" data-estado={estado} aria-hidden="true">{esf[id]()}</span>;
   const abrir = (id, ev) => conTransicion(() => setAbierto(id), 'morph', [{ nombre: 'vt-viaje', desde: ev.currentTarget.querySelector('.dial-esfera'), hasta: '.dial-arriba .dial-esfera' }]);
   return (
     <section class={`panel diales${n > 4 ? ' diales-dos-filas' : ''}`} style={{ '--n': n > 4 ? 3 : n }} aria-label="Tu día de un vistazo" onPointerDown={() => HojaCarga.precargar?.()}>
       {ver.constancia && <button type="button" class="dial" data-estado={c.estado} onClick={(ev) => abrir('constancia', ev)}
-        aria-label={`Constancia: ${c.hechas} de ${c.total} sesiones ${natural ? 'de tu objetivo de esta semana' : 'de esta semana'}. ${c.etiqueta}. Ver de dónde sale`}>
-        {esf.constancia()}
-        <span class="dial-nombre">Constancia</span>
+      >
+        {esf.constancia()}{' '}
+        <span class="dial-nombre">Constancia</span>{' '}
         <span class="dial-estado">{c.etiqueta}</span>
+        <span class="sr">{`. ${c.hechas} de ${c.total} sesiones ${natural ? 'de tu objetivo de esta semana' : 'de esta semana'}. Ver de dónde sale`}</span>
       </button>}
       {ver.carga && <button type="button" class="dial" data-estado={k ? k.estado : 'cargando'} onClick={(ev) => abrir('carga', ev)}
-        aria-label={`Carga: ${!k ? 'cargando' : k.estado === 'sin_media' ? 'aún sin media para comparar' : `${pct} % de lo que sueles llevar a estas alturas, ${k.etiqueta.toLowerCase()}`}. Ver de dónde sale`}>
-        {esf.carga()}
-        <span class="dial-nombre">Carga</span>
+      >
+        {esf.carga()}{' '}
+        <span class="dial-nombre">Carga</span>{' '}
         <span class="dial-estado">{k ? k.etiqueta : '…'}</span>
+        <span class="sr">{`. ${!k ? 'Cargando' : k.estado === 'sin_media' ? 'Aún sin media para comparar' : `${pct} % de lo que sueles llevar a estas alturas`}. Ver de dónde sale`}</span>
       </button>}
       {ver.llegas && (
         <button type="button" class="dial" data-estado={l.estado} onClick={(ev) => abrir('llegas', ev)}
-          aria-label={l.estado === 'sin_respuesta' ? `Cómo llegas: sin contestar hoy. ${pendiente ? 'Contestar' : 'Ver qué es'}` : `Cómo llegas: ${l.etiqueta}. Ver tus respuestas`}>
-          {esf.llegas()}
-          <span class="dial-nombre">Cómo llegas</span>
+        >
+          {esf.llegas()}{' '}
+          <span class="dial-nombre">Cómo llegas</span>{' '}
           <span class="dial-estado">{l.estado === 'sin_respuesta' ? (pendiente ? 'Contestar' : 'Sin contestar') : l.etiqueta}</span>
+          <span class="sr">{l.estado === 'sin_respuesta' ? (pendiente ? '. Sin contestar hoy' : '. Ver qué es') : '. Ver tus respuestas'}</span>
         </button>
       )}
       {espera.comida && <DialEsperando nombre="Comida" />}
       {ver.comida && m && (
         <button type="button" class="dial" data-estado={m.estado} onClick={(ev) => abrir('comida', ev)}
-          aria-label={`Comida: ${m.estado === 'sin_apuntar' ? `aún sin apuntar nada hoy, tu objetivo son ${m.objetivo} kcal` : m.quedan >= 0 ? `te quedan ${m.quedan} kcal de ${m.objetivo}` : `${-m.quedan} kcal por encima de ${m.objetivo}`}. Ver el detalle`}>
-          {esf.comida()}
-          <span class="dial-nombre">Comida</span>
+        >
+          {esf.comida()}{' '}
+          <span class="dial-nombre">Comida</span>{' '}
           <span class="dial-estado">{m.etiqueta}</span>
+          <span class="sr">{`. ${m.estado === 'sin_apuntar' ? `Aún sin apuntar nada hoy, tu objetivo son ${m.objetivo} kcal` : m.quedan >= 0 ? `Te quedan ${m.quedan} kcal de ${m.objetivo}` : `${-m.quedan} kcal por encima de ${m.objetivo}`}. Ver el detalle`}</span>
         </button>
       )}
       {espera.pasos && <DialEsperando nombre="Pasos" />}
       {ver.pasos && ps && (
         <button type="button" class="dial" data-estado={ps.estado} data-destello={destello.current ? '' : undefined} onClick={(ev) => abrir('pasos', ev)}
-          aria-label={`Pasos: ${ps.pasos} hoy${ps.media ? `, tu media es de ${ps.media}` : ''}. Ver el detalle`}>
-          {esf.pasos()}
-          <span class="dial-nombre">Pasos</span>
+        >
+          {esf.pasos()}{' '}
+          <span class="dial-nombre">Pasos</span>{' '}
           <span class="dial-estado">{ps.etiqueta}</span>
+          <span class="sr">{`. ${ps.pasos} hoy${ps.media ? `, tu media es de ${ps.media}` : ''}. Ver el detalle`}</span>
         </button>
       )}
       {espera.sueno && <DialEsperando nombre="Sueño" />}
       {ver.sueno && su && (
         <button type="button" class="dial" data-estado={su.estado} onClick={(ev) => abrir('sueno', ev)}
-          aria-label={`Sueño: ${horasMin(su.min)} horas anoche${su.media ? `, tu media es de ${horasMin(su.media)}` : ''}. Ver tu reloj de un vistazo`}>
-          {esf.sueno()}
-          <span class="dial-nombre">Sueño</span>
+        >
+          {esf.sueno()}{' '}
+          <span class="dial-nombre">Sueño</span>{' '}
           <span class="dial-estado">{su.etiqueta}</span>
+          <span class="sr">{`. ${horasMin(su.min)} horas anoche${su.media ? `, tu media es de ${horasMin(su.media)}` : ''}. Ver tu reloj de un vistazo`}</span>
         </button>
       )}
       {abierto === 'comida' && m && <HojaComida arriba={arriba('comida', m.estado)} m={m} objetivo={objetivo} alCerrar={() => setAbierto(null)} />}

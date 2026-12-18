@@ -1331,6 +1331,9 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .semana-mini { display: flex; gap: var(--esp-4); margin-top: var(--esp-4); }
 .semana-mini i { font-style: normal; width: 20px; height: 20px; border-radius: var(--r-6); display: grid; place-items: center; font-size: var(--letra-10-5); font-weight: 700; background: var(--hoja-2); color: var(--tinta-2); }
 .semana-mini i.si { background: var(--c); color: var(--sobre-disco); }
+/* (tanda del fin de semana, accesibilidad) la letra de cada dia, como dibujo */
+.semana-mini i[data-l]::before { content: attr(data-l); }
+.dias-menu button > span[data-l]::before { content: attr(data-l); }
 .semana-mini i.casi { box-shadow: inset 0 0 0 2px var(--c); }
 .semana-mini i.futuro { opacity: .5; }
 @media (max-width: 520px) {
@@ -1693,6 +1696,8 @@ body[data-hojas] .toast { top: calc(16px + env(safe-area-inset-top, 0px)); botto
 .avatar.lleno { background: var(--av); color: var(--sobre-disco); box-shadow: none; }
 .cabecera .avatar { margin-right: var(--esp-2); }
 .avatar.con-foto { background: var(--hoja-2); overflow: hidden; }
+/* (tanda del fin de semana, accesibilidad) las iniciales, como dibujo: el boton que lleva el avatar no tiene texto a la vista */
+.avatar[data-ini]::before { content: attr(data-ini); }
 .avatar.con-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* Foto de perfil (v0.19) */
 .fila-foto { flex-wrap: wrap; row-gap: var(--esp-10); }
@@ -2921,6 +2926,13 @@ button.cr-celda { cursor: pointer; }
 .nutricion-hoy.con-cifras { grid-template-columns: minmax(0, 1fr); gap: var(--esp-10); padding: var(--esp-6) var(--esp-4); }
 .nutricion-hoy-pie { display: inline-flex; align-items: center; gap: var(--esp-6); }
 .nutricion-hoy-pie svg { width: var(--ico-14); height: var(--ico-14); stroke-width: 2; }
+/* (tanda del fin de semana, accesibilidad) una tarjeta que se toca entera con un boton de verdad dentro (su pie): el boton
+   se estira por encima de toda la tarjeta y el anillo de foco la rodea */
+.tarjeta-estirada { position: relative; }
+.estirado { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.estirado::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.estirado:focus-visible { outline: none; }
+.tarjeta-estirada:has(.estirado:focus-visible) { outline: var(--filo-fuerte, 2px) solid var(--foco, var(--morado)); outline-offset: 2px; }
 .totales-menu .macros-dia { padding-top: var(--esp-4); }
 @media (prefers-reduced-motion: reduce) { .kcal-comido, .anillo-macro .lleno { transition: none; } }
 /* (dentro del grupo ya se sabe de quién es: el nombre, pequeño, sigue abriendo su ficha) */
@@ -3254,6 +3266,7 @@ html.hay-actividad body::before { height: calc(env(safe-area-inset-top, 0px) + v
 .encurso-anillo .arco { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset var(--mov-lento) linear; }
 .encurso-punto { width: 10px; height: 10px; margin: 0 var(--esp-6) 0 var(--esp-4); border-radius: 50%; background: var(--ok); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 30%, transparent); }
 .encurso-texto { display: grid; min-width: 0; line-height: 1.2; }
+.encurso-cuenta[data-c]::before { content: attr(data-c); }
 .encurso-nombre { font-size: var(--letra-14); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .encurso-ej { font-size: var(--letra-12); color: color-mix(in srgb, var(--sobre-flota) 82%, var(--flota)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .encurso-cuenta { margin-left: var(--esp-4); font-size: var(--letra-18); font-stretch: var(--ancho-marcador); font-weight: var(--cifra-peso); font-variant-numeric: tabular-nums; flex: none; }

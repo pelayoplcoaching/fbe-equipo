@@ -90,10 +90,12 @@ export function ActividadSesion({ datos, alVolver }) {
           </svg>
         ) : <span class="encurso-punto" aria-hidden="true" />}
         <span class="encurso-texto" aria-hidden="true">
-          <span class="encurso-nombre">{e.nombre}</span>
+          <span class="encurso-nombre">{e.nombre}</span>{e.ejercicio ? ' ' : null}
           {e.ejercicio && <span class="encurso-ej">{e.ejercicio}</span>}
         </span>
-        {d && <span class={`encurso-cuenta num ${d.terminado ? 'fin' : ''}`} aria-hidden="true">{d.cuenta}</span>}
+        {/* (tanda del fin de semana, accesibilidad) la cuenta atrás la pinta la hoja de estilos (cambia cada segundo; el nombre
+            del botón dice si hay un descanso en marcha) */}
+        {d && <span class={`encurso-cuenta num ${d.terminado ? 'fin' : ''}`} aria-hidden="true" data-c={d.cuenta} />}
       </button>
       {abierta && (
         <div class="encurso-tarjeta" id="encurso-tarjeta" role="group" aria-label="Sesión en curso">

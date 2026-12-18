@@ -268,7 +268,7 @@ function DiasSemana({ lunes, dia, setDia, conDatos = null, cae = false }) {
     <div class={`semana-habito dias-menu${cae ? ' kd-rellena' : ''}`} role="group" aria-label="Día">
       {diasDeSemana(lunes).map((iso, i) => (
         <button key={iso} type="button" aria-pressed={iso === dia ? 'true' : 'false'} onClick={() => setDia(iso)} class={`${conDatos?.(iso) ? 'cumple' : ''} ${iso === hoy ? 'hoy' : ''}`} style={{ '--c': 'var(--morado)', '--kd-i': i }} aria-label={`${fmtConDia(iso)}${conDatos?.(iso) ? ', con comidas' : ''}`}>
-          <span aria-hidden="true">{LETRAS_DIA[i]}</span>
+          <span aria-hidden="true" data-l={LETRAS_DIA[i]} />
           <span class="punto-dia num" aria-hidden="true">{iso.slice(8).replace(/^0/, '')}</span>
         </button>
       ))}

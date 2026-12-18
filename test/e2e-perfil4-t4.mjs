@@ -15,7 +15,7 @@ export async function probarPerfil4T4({ navegador, check, base = 'http://localho
     const atajos = p.getByRole('navigation', { name: 'Tus atajos' });
     await atajos.waitFor({ timeout: 8000 });
     check((await atajos.locator('.atajo-perfil').allTextContents()).map((t) => t.trim()).join('|') === 'Check-in|Progreso|Mensajes|Cambiar', 'tus atajos: check-in, progreso y mensajes (y «Cambiar»)');
-    await atajos.getByRole('button', { name: 'Elegir tus atajos' }).click();
+    await atajos.getByRole('button', { name: /elegir tus atajos/i }).click();
     let h = p.getByRole('dialog', { name: 'Tus atajos' });
     await h.waitFor();
     await h.getByRole('button', { name: /Mensajes/ }).click();

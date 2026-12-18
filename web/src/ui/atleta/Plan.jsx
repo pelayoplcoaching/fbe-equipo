@@ -48,7 +48,7 @@ export function TiraSemana({ semana, sesiones, hoy = hoyISO(), alTocar }) {
                 const sigla = s.completada ? <Icono n="hecho" /> : s.nombre.split(' ').map((p) => p[0]).join('').slice(0, 3);
                 // Las pendientes se pueden tocar (y alcanzar con el teclado) para cambiarles el día
                 return alTocar && !s.completada
-                  ? <button type="button" key={s.id} data-ses={s.id} class="tira-chip" aria-label={`Cambiar el día de ${s.nombre}`} onClick={() => alTocar(s)}>{sigla}</button>
+                  ? <button type="button" key={s.id} data-ses={s.id} class="tira-chip" aria-label={`${sigla}: cambiar el día de ${s.nombre}`} onClick={() => alTocar(s)}>{sigla}</button>
                   : <span key={s.id} data-ses={s.id} class={`tira-chip ${s.completada ? 'hecha' : ''}`} aria-hidden="true">{sigla}</span>;
               })}
             </span>

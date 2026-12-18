@@ -1310,8 +1310,8 @@ function TablaSemanaAnterior({ previa, pauta, numero, nombre, aplicar = null }) 
     <>
     {aplicar && (
       <div class="fila-envolver atajos-previa">
-        <button class="btn-texto mini" aria-label={`${nombre}: programar como la semana ${previa.semana}`} onClick={() => aplicar(comoLaAnterior(previa.pauta), `Como la semana pasada en ${nombre}`)}><Icono n="reiniciar" /> Como la semana pasada</button>
-        {hecho && <button class="btn-texto mini" aria-label={`${nombre}: programar lo que hizo en la semana ${previa.semana}`} onClick={() => aplicar({ series_detalle: hecho }, `Lo que hizo en ${nombre}`)}><Icono n="hecho" /> Lo que hizo</button>}
+        <button class="btn-texto mini" aria-label={`Como la semana pasada: programar ${nombre} como la semana ${previa.semana}`} onClick={() => aplicar(comoLaAnterior(previa.pauta), `Como la semana pasada en ${nombre}`)}><Icono n="reiniciar" /> Como la semana pasada</button>
+        {hecho && <button class="btn-texto mini" aria-label={`Lo que hizo: programar ${nombre} con lo que hizo en la semana ${previa.semana}`} onClick={() => aplicar({ series_detalle: hecho }, `Lo que hizo en ${nombre}`)}><Icono n="hecho" /> Lo que hizo</button>}
       </div>
     )}
     <div class="fbe-series-caja en-editor" tabIndex={0} role="group" aria-label={`${nombre}: series de la semana ${previa.semana} y lo programado`}>

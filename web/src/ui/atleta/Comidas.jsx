@@ -59,7 +59,7 @@ export function Comidas({ salud, recargarConsentimientos, irA }) {
       <CabeceraGrande>
         <div class="titulo"><h1>Comidas</h1><div class="sub">{suyo && vista === 'recetas' ? 'Tus recetas para cada comida' : SUB_COMIDAS[vista]}</div></div>
         {suyo && <BotonAyuda pantalla="comida" />}
-        {r ? <button class="btn btn-peq plano" onClick={() => setComidas(true)} aria-label={`Tus comidas del día: ${r.tomas.length}`}><Icono n="ajustes" /> {r.tomas.length} al día</button>
+        {r ? <button class="btn btn-peq plano" onClick={() => setComidas(true)} aria-label={`${r.tomas.length} al día: tus comidas del día`}><Icono n="ajustes" /> {r.tomas.length} al día</button>
           /* (pulido 2.3) mientras carga, su sitio ya está: la cabecera no cambia de alto al llegar */
           : !recetario.error && <span class="btn btn-peq plano" style="visibility:hidden" aria-hidden="true"><Icono n="ajustes" /> 4 al día</span>}
       </CabeceraGrande>

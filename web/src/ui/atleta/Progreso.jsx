@@ -649,18 +649,21 @@ function Vitrina({ datos, ejercicios = [], esCoach, atletaId, abrirHistorial, ir
           const fecha = x.e1rm?.fecha || x.ultimoRecord;
           return (
             <li key={x.id}>
-              <button class={`trofeo-tarjeta ${reciente ? 'reciente' : ''} ${nuevos.has(x.id) ? 'por-destellar' : ''}`} data-trofeo={x.id} onClick={() => setAbierta(x)} aria-label={`${x.nombre}: ${x.e1rm ? `${pesoNum(x.e1rm.valor, 1)} ${nombrePeso()} de 1RM estimado` : `${x.repsSinCarga} repeticiones`}${reciente ? ', récord nuevo' : ''}${subidaDe(x) ? `, ${subidaDe(x)} frente al récord anterior` : ''}. Ver cómo ha ido`}>
+              {/* (tanda del fin de semana, accesibilidad) su nombre es lo que se ve, en orden, y al final, para el lector, qué es
+                  la cifra, si es nuevo, cuánto ha subido y «Ver cómo ha ido» */}
+              <button class={`trofeo-tarjeta ${reciente ? 'reciente' : ''} ${nuevos.has(x.id) ? 'por-destellar' : ''}`} data-trofeo={x.id} onClick={() => setAbierta(x)}>
                 <span class="trofeo-ico" aria-hidden="true"><Icono n="trofeo" /></span>
-                {reciente && <span class="trofeo-nuevo" aria-hidden="true">Nuevo</span>}
-                <span class="trofeo-nombre" aria-hidden="true">{x.nombre}</span>
-                <span class="trofeo-valor num" aria-hidden="true">{x.e1rm ? <>{pesoNum(x.e1rm.valor, 1)}<small> {etiquetaPeso()}</small></> : <>{x.repsSinCarga}<small> rep</small></>}</span>
-                <span class="trofeo-detalle num" aria-hidden="true">{x.e1rm ? `${pesoTxt(x.e1rm.kg, 2)} × ${x.e1rm.reps}${x.e1rm.rpe ? ` @${num(x.e1rm.rpe)}` : ''}` : 'Sin carga'}{fecha && <span class="trofeo-fecha">{fmtCorta(fecha)}</span>}</span>
+                {reciente && <span class="trofeo-nuevo">Nuevo</span>}{reciente ? ' ' : null}
+                <span class="trofeo-nombre">{x.nombre}</span>{' '}
+                <span class="trofeo-valor num">{x.e1rm ? <>{pesoNum(x.e1rm.valor, 1)}<small> {etiquetaPeso()}</small></> : <>{x.repsSinCarga}<small> rep</small></>}</span>{' '}
+                <span class="trofeo-detalle num">{x.e1rm ? `${pesoTxt(x.e1rm.kg, 2)} × ${x.e1rm.reps}${x.e1rm.rpe ? ` @${num(x.e1rm.rpe)}` : ''}` : 'Sin carga'}{fecha ? ' ' : null}{fecha && <span class="trofeo-fecha">{fmtCorta(fecha)}</span>}</span>
                 {(subidaDe(x) || (puntosDe[x.id] || []).length > 1) && (
-                  <span class="trofeo-pie" aria-hidden="true">
+                  <span class="trofeo-pie">
                     {subidaDe(x) && <span class="trofeo-subida num"><Icono n="arriba" />{subidaDe(x)}</span>}
                     <MiniLinea valores={puntosDe[x.id]} ancho={64} alto={22} clase="trofeo-linea" />
                   </span>
                 )}
+                <span class="sr">{`. ${x.e1rm ? `${nombrePeso()} de 1RM estimado` : 'repeticiones'}${reciente ? ', récord nuevo' : ''}${subidaDe(x) ? `, ${subidaDe(x)} frente al récord anterior` : ''}. Ver cómo ha ido`}</span>
               </button>
             </li>
           );

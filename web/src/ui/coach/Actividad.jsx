@@ -121,7 +121,7 @@ export function Actividad({ atleta, irA }) {
   };
   const felicitarRecord = (r) => (felicitadas.has(r.clave)
     ? <span class="actividad-kudos hecho peq secundario"><Icono n="hecho" /> Felicitado</span>
-    : <button class="btn btn-peq actividad-kudos" disabled={ocupado} onClick={() => enviarHilo(r.clave, { sesionId: r.sesionId }, textoKudosRecord(r.ejercicio), `Felicitado por su récord en ${r.ejercicio}`)} aria-label={`Felicitarle por su récord en ${r.ejercicio}`}>🏆 Felicitar</button>);
+    : <button class="btn btn-peq actividad-kudos" disabled={ocupado} onClick={() => enviarHilo(r.clave, { sesionId: r.sesionId }, textoKudosRecord(r.ejercicio), `Felicitado por su récord en ${r.ejercicio}`)} aria-label={`Felicitar su récord en ${r.ejercicio}`}>🏆 Felicitar</button>);
 
   // (v0.206) marcar como visto (y quitarlo): lo visto se apaga
   const botonVisto = (e) => (e.mio || !e.clave ? null : vistos.has(e.clave)

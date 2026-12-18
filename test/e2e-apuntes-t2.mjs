@@ -146,7 +146,7 @@ export async function probarApuntesPractica({ navegador, check, base = 'http://l
     await ej1.waitFor();
     for (const b of await p.locator('.pista').getByRole('button', { name: 'Entendido' }).all()) await b.click().catch(() => {});
     check(await ej1.locator('.antes-de-empezar').count() === 0, 'con un ejercicio que ya ha hecho otras veces, nada antes de empezar');
-    const luego = ej1.getByRole('button', { name: /^Máquina ocupada: hacer/ });
+    const luego = ej1.getByRole('button', { name: /^Máquina ocupada/ });
     await luego.scrollIntoViewIfNeeded();
     await luego.click();
     const dom = p.locator('.sesion-vista .ejercicio', { hasText: 'Dominadas pronas' });

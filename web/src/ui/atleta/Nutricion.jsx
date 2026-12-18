@@ -76,12 +76,13 @@ export function NutricionHoy({ entrenaHoy = false }) {
             <Segmentos etiqueta="Qué día es hoy" clase="segmentos-dia" valor={obj.descanso ? 'descanso' : 'entreno'}
               opciones={[['entreno', 'Hoy entreno'], ['descanso', 'Hoy descanso']]} alCambiar={(v) => v && setElegido(v)} />
           )}
-          <button class="nutricion-hoy con-cifras" onClick={() => setHoja('apuntar')}
-            aria-label={`Nutrición de hoy: ${reg?.kcal != null ? `${fmtKcal(reg.kcal)} de ${fmtKcal(obj.kcal)} kcal` : `sin apuntar, objetivo ${fmtKcal(obj.kcal)} kcal`}${reg?.proteina_g != null ? `, proteína ${num(reg.proteina_g, 0)} de ${obj.proteina} g` : ''}. Apuntar`}>
+          {/* (tanda del fin de semana, accesibilidad) la tarjeta entera se toca, pero el botón es su pie («Toca para apuntar lo de
+              hoy»): su nombre es lo que se ve y lo de dentro (la barra y los anillos, con sus cifras) se lee aparte, antes */}
+          <div class="nutricion-hoy con-cifras tarjeta-estirada">
             {/* v0.50: la barra de kcal y los tres anillos de macros, con su valor y su objetivo */}
             <MacrosDia reg={reg} obj={obj} />
-            <span class="mini terciario nutricion-hoy-pie"><Icono n="editar" />{reg ? 'Toca para corregir o completar' : 'Toca para apuntar lo de hoy'}</span>
-          </button>
+            <button type="button" class="mini terciario nutricion-hoy-pie estirado" onClick={() => setHoja('apuntar')}><Icono n="editar" />{reg ? 'Toca para corregir o completar' : 'Toca para apuntar lo de hoy'}</button>
+          </div>
         </div>
       )}
       {suyo && plan && <AjusteComidaEsencial r={r} alCambiar={recargar} />}

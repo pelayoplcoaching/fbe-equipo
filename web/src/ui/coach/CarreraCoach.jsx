@@ -614,14 +614,15 @@ function SemanasCoach({ atleta, d, alGuardar }) {
             const est = estadoKm(h, s);
             return (
               <li key={s.lunes} class={`semana-carrera${s.lunes === lunesHoy ? ' actual' : ''}${s.lunes < lunesHoy ? ' pasada' : ''}`}>
-                <button type="button" class="semana-carrera-btn" onClick={() => setEditar(s)} aria-label={`Editar la semana del ${fmtCorta(s.lunes)}`}>
-                  <span class="semana-carrera-n num">{s.n ? `S${s.n}` : '·'}</span>
+                <button type="button" class="semana-carrera-btn" onClick={() => setEditar(s)}>
+                  <span class="semana-carrera-n num">{s.n ? `S${s.n}` : '·'}</span>{' '}
                   <span class="pila-xs" style="min-width:0">
-                    <span class="peq"><strong>{fmtCorta(s.lunes)}</strong>{s.fase ? ` · ${s.fase}` : ''}{s.etiqueta ? <span class="chip etiqueta-carrera">{s.etiqueta}</span> : null}{s.ab ? <span class="chip">Fuerza {s.ab}</span> : null}</span>
+                    <span class="peq"><strong>{fmtCorta(s.lunes)}</strong>{s.fase ? ` · ${s.fase}` : ''}{s.etiqueta ? <> <span class="chip etiqueta-carrera">{s.etiqueta}</span></> : null}{s.ab ? <> <span class="chip">Fuerza {s.ab}</span></> : null}</span>{' '}
                     <span class="mini terciario">{[textoKm(s.km_min, s.km_max), (s.sesiones || []).map((x) => `${x.dia ? DIA_CORTO[x.dia] + ' ' : ''}${x.titulo || NOMBRE_TIPO[x.tipo]}`).join(' · ')].filter(Boolean).join(' — ') || 'Sin preparar'}</span>
                     {s.clave && <span class="mini secundario">{s.clave}</span>}
                   </span>
-                  {h && <span class={`chip num km-${est || 'ninguno'}`}>{num(h.km, h.km % 1 ? 1 : 0)} km hechos</span>}
+                  {h ? ' ' : null}{h && <span class={`chip num km-${est || 'ninguno'}`}>{num(h.km, h.km % 1 ? 1 : 0)} km hechos</span>}
+                  <span class="sr">{`. Editar la semana del ${fmtCorta(s.lunes)}`}</span>
                 </button>
               </li>
             );

@@ -214,7 +214,7 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
     const kgSig = await filaSig.locator('.celda').first().getAttribute('placeholder'), repsSig = await filaSig.locator('.celda').nth(1).getAttribute('placeholder');
     const nombreEj = (await ej.locator('.ejercicio-cab .nombre').textContent()).trim();
     const at = { etq: await tarjeta.locator('.ahora-etq').textContent(), nombre: await tarjeta.locator('.ahora-nombre').textContent(), carga: (await tarjeta.locator('.ahora-carga').textContent()).replace(/\s+/g, ' ').trim(),
-      serie: await tarjeta.locator('.ahora-serie').textContent(), etiqueta: await tarjeta.getAttribute('aria-label'), esfuerzo: await tarjeta.locator('.ahora-esfuerzo').count() };
+      serie: await tarjeta.locator('.ahora-serie').textContent(), etiqueta: await tarjeta.getAttribute('data-texto'), esfuerzo: await tarjeta.locator('.ahora-esfuerzo').count() };
     check(at.etq === 'Ahora toca' && at.nombre === nombreEj && at.carga === `${kgSig} kg × ${repsSig}` && /2/.test(at.serie) && at.esfuerzo === 1 && /^Ahora toca: .+\. Toca para ir a esa serie$/.test(at.etiqueta)
       && await p.locator('.temporizador .que').count() === 0,
       `durante el descanso, «Ahora toca»: la serie siguiente con lo que propone su fila y el esfuerzo objetivo («${at.serie}: ${at.carga}»)`);

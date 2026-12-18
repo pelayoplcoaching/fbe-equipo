@@ -526,8 +526,8 @@ function BarraEmpezar({ nombre, empezada, abrir }) {
   return (
     <>
       {fuera && (
-        <button class="hoy-a-mano" onClick={abrir} aria-label={`${empezada ? 'Continuar' : 'Empezar'} ${nombre}`}>
-          <span class="hoy-a-mano-texto"><span class="mini">{empezada ? 'A medias' : 'Tu sesión'}</span><strong>{nombre}</strong></span>
+        <button class="hoy-a-mano" onClick={abrir}>
+          <span class="hoy-a-mano-texto"><span class="mini">{empezada ? 'A medias' : 'Tu sesión'}</span>{' '}<strong>{nombre}</strong></span>{' '}
           <span class="hoy-a-mano-ir"><Icono n="play" />{empezada ? 'Continuar' : 'Empezar'}</span>
         </button>
       )}

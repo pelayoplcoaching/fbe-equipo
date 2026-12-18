@@ -425,21 +425,24 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
 export function AhoraToca({ ahora, alTocar, discoMinimo = undefined }) {
   const a = ahora;
   return (
-    <button type="button" class={`ahora-toca ${a.otroEjercicio ? 'otro' : ''}`} onClick={() => alTocar?.(a.id, a.numero)} aria-label={`Ahora toca: ${a.texto}. Toca para ir a esa serie`}>
-      <span class="ahora-cab"><span class="ahora-etq">{a.otroEjercicio ? 'Siguiente ejercicio' : 'Ahora toca'}</span><span class="ahora-serie">{a.serie}</span></span>
+    // (tanda del fin de semana, accesibilidad) su nombre es lo que se ve, en orden, y «Toca para ir a esa serie» al final;
+    // data-texto guarda la frase de siempre (las pruebas la leen)
+    <button type="button" class={`ahora-toca ${a.otroEjercicio ? 'otro' : ''}`} onClick={() => alTocar?.(a.id, a.numero)} data-texto={`Ahora toca: ${a.texto}. Toca para ir a esa serie`}>
+      <span class="ahora-cab"><span class="ahora-etq">{a.otroEjercicio ? 'Siguiente ejercicio' : 'Ahora toca'}</span>{' '}<span class="ahora-serie">{a.serie}</span></span>{' '}
       {/* (belleza 152) «Siguiente ejercicio», con su miniatura al lado del nombre */}
-      <span class={`ahora-nombre${a.imagen && hayImagen(a.imagen) ? ' ahora-con-mini' : ''}`}>{a.imagen && hayImagen(a.imagen) && <Imagen id={a.imagen} clase="miniatura-ej ahora-mini" tamanos="44px" />}<span>{a.etiqueta && <span class="ss-etq">{a.etiqueta}</span>}{a.nombre}</span></span>
+      <span class={`ahora-nombre${a.imagen && hayImagen(a.imagen) ? ' ahora-con-mini' : ''}`}>{a.imagen && hayImagen(a.imagen) && <Imagen id={a.imagen} clase="miniatura-ej ahora-mini" tamanos="44px" />}<span>{a.etiqueta && <span class="ss-etq">{a.etiqueta}</span>}{a.etiqueta ? ' ' : null}{a.nombre}</span></span>{' '}
       {a.kg != null ? (
         <span class="ahora-carga num">{pesoNum(a.kg, 2)}<small> {etiquetaPeso()}</small>{a.reps != null && <><span class="ahora-por"> × </span>{a.reps}</>}</span>
       ) : a.reps != null && <span class="ahora-carga num">{a.reps}<small> reps</small></span>}
       {(a.esfuerzo || a.anterior) && (
         <span class="ahora-meta">
-          {a.esfuerzo && <span class="ahora-esfuerzo">{a.esfuerzo}</span>}
+          {a.esfuerzo && <span class="ahora-esfuerzo">{a.esfuerzo}</span>}{a.esfuerzo && a.anterior ? ' ' : null}
           {a.anterior && <span><small>ant.</small> <span class="num">{a.anterior}</span></span>}
         </span>
       )}
       {a.discos && <span class="ahora-discos"><Placas kg={vista(a.kg)} discos={discosCon(discoMinimo)} /></span>}
       {a.nota && <span class="ahora-nota"><Icono n={a.notaRecuerda ? 'chincheta' : 'mensaje'} /><span>{a.notaRecuerda ? 'Recuerda: ' : ''}{a.nota}</span></span>}
+      <span class="sr">. Toca para ir a esa serie</span>
     </button>
   );
 }

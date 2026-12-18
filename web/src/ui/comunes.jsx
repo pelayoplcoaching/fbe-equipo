@@ -233,8 +233,10 @@ export function Avatar({ nombre, clase = '', lleno = false, foto = null, ampliab
   const n = avatarDe(nombre);
   const conFoto = typeof foto === 'string' && foto.startsWith('data:image/');
   const circulo = (
-    <span class={`avatar ${clase} ${lleno && !conFoto ? 'lleno' : ''} ${conFoto ? 'con-foto' : ''}`} style={{ '--av': `var(--av-${n})` }} aria-hidden="true">
-      {conFoto ? <img src={foto} alt="" /> : iniciales(nombre)}
+    <span class={`avatar ${clase} ${lleno && !conFoto ? 'lleno' : ''} ${conFoto ? 'con-foto' : ''}`} style={{ '--av': `var(--av-${n})` }} aria-hidden="true" data-ini={conFoto ? undefined : iniciales(nombre)}>
+      {/* (tanda del fin de semana, accesibilidad) las iniciales las pinta la hoja de estilos (::before): son un dibujo, no texto,
+          y así el botón que lleva el avatar («Tu perfil») no tiene un texto a la vista que su nombre no diga */}
+      {conFoto ? <img src={foto} alt="" /> : null}
     </span>
   );
   if (!ampliable || !conFoto) return circulo;
@@ -1912,26 +1914,40 @@ export function CapaIcono({ n, tamanos = '2rem' }) {
   return id && hayImagen(id) ? <Imagen id={id} clase="ico-img" tamanos={tamanos} /> : null;
 }
 // dentro: lo que va en la fila pero no se ve en ella (la hoja que abre), para que la lista solo tenga filas
+// (tanda del fin de semana, accesibilidad) El nombre que lee VoiceOver empieza por lo que se ve en la fila (el título, el
+// detalle y el valor) y sigue con «etiqueta» si dice algo más: así quien maneja el móvil con la voz puede decir lo que ve.
+// Con algo que no es texto en la fila, lo que se ve es el nombre y «etiqueta» va al final, para el lector
+const plano = (x) => (typeof x === 'string' || typeof x === 'number' ? String(x) : null);
+export function nombreFila(vistos, etiqueta) {
+  const vis = vistos.filter((x) => x != null && x !== false && x !== '');
+  if (!etiqueta) return { nombre: undefined, sr: null };
+  if (!vis.every((x) => plano(x) != null)) return { nombre: undefined, sr: etiqueta };
+  const v = vis.map(plano).join(', ');
+  const e = etiqueta.toLowerCase(), vv = v.toLowerCase();
+  return { nombre: !v || e.startsWith(vv) ? etiqueta : vv.startsWith(e) ? v : `${v}. ${etiqueta}`, sr: null };
+}
 export function FilaIos({ icono, tono = '', titulo, detalle = null, valor = null, alTocar = null, href = null, etiqueta, children, bloque = null, clase = '', dentro = null }) {
   const texto = (
     <span class="fila-ios-texto">
-      <span class="fila-ios-titulo">{titulo}</span>
+      <span class="fila-ios-titulo">{titulo}</span>{detalle ? ' ' : null}
       {detalle && <span class="peq terciario">{detalle}</span>}
     </span>
   );
   if (alTocar || href) {
+    const { nombre, sr } = nombreFila([titulo, detalle || null, valor], etiqueta);
     const cuerpo = (
       <>
         {icono && <IcoIos n={icono} tono={tono} />}
-        {texto}
+        {texto}{valor != null ? ' ' : null}
         {valor != null && <span class="fila-ios-valor peq">{valor}</span>}
         <Icono n={href ? 'enlace' : 'derecha'} class="fila-ios-chevron" />
+        {sr && <span class="sr">. {sr}</span>}
       </>
     );
     return (
       <li class={`fila-ios-li ${clase}`}>
-        {href ? <a class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} href={href} target="_blank" rel="noopener" aria-label={etiqueta}>{cuerpo}</a>
-          : <button type="button" class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} onClick={alTocar} aria-label={etiqueta}>{cuerpo}</button>}
+        {href ? <a class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} href={href} target="_blank" rel="noopener" aria-label={nombre}>{cuerpo}</a>
+          : <button type="button" class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} onClick={alTocar} aria-label={nombre}>{cuerpo}</button>}
         {dentro}
       </li>
     );

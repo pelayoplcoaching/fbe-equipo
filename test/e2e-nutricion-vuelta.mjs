@@ -94,8 +94,8 @@ export async function probarNutricionVuelta({ navegador, check, base = 'http://l
     // no guarda sola: si se cierra sin guardar, el día sigue sin apuntar
     await p.keyboard.press('Escape');
     await apuntar.waitFor({ state: 'detached' });
-    const tarjeta = p.locator('button.nutricion-hoy');
-    check(await atajo.count() === 1 && /sin apuntar/.test(await tarjeta.getAttribute('aria-label')), 'no guarda sola: cerrada sin guardar, el día sigue sin apuntar');
+    const tarjeta = p.locator('.nutricion-hoy');
+    check(await atajo.count() === 1 && /sin apuntar/.test(await tarjeta.locator('.kcal-barra').getAttribute('aria-label')), 'no guarda sola: cerrada sin guardar, el día sigue sin apuntar');
     // por el camino de siempre (la tarjeta de nutrición), la hoja lo ofrece con un botón y no toca nada hasta que se pulsa
     await tarjeta.click();
     await apuntar.waitFor();

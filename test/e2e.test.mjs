@@ -10,6 +10,9 @@ import { readFileSync as leerArchivo, readdirSync, writeFileSync as escribirArch
 import { VERSION_LEGAL } from '../web/src/legal.js';
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+// (tanda del fin de semana, accesibilidad) el dial de constancia: su nombre lleva delante lo que se ve y, al final, el detalle
+// (span.sr); aquí se lee como antes decía su aria-label («Constancia: 0 de 3 sesiones…»)
+const nombreDial = async (loc) => `Constancia: ${((await loc.locator('.sr').textContent()) || '').replace(/^\. /, '')}`;
 
 const CHROME = process.env.CHROME_PATH || '/opt/google/chrome/chrome';
 let ok = 0, fallos = 0;
@@ -752,7 +755,7 @@ if (parte(PRINCIPAL)) try {
   check(/Prevista para (el lunes|mañana)/.test(await p.locator('.titular').textContent()), 'Hoy le recuerda para cuándo la tiene prevista');
 
   console.log('\nAtleta: nutrición');
-  const tarjetaNut = p.locator('button.nutricion-hoy');
+  const tarjetaNut = p.locator('.nutricion-hoy');
   await abrirEnHoy(p, 'nutricion');   // (diseño 9) en Hoy, esta sección va plegada
   await tarjetaNut.waitFor();
   await tarjetaNut.click();
@@ -764,8 +767,8 @@ if (parte(PRINCIPAL)) try {
   await hojaNut.waitFor({ state: 'detached' });
   // (10/12/2026) el resumen del día se vuelve a pedir al guardar (con los días de más y la pausa de dieta de quien pierde grasa,
   // que van en sus trozos): el anillo cambia un instante después de cerrarse la hoja
-  await p.waitForFunction(() => (document.querySelector('button.nutricion-hoy')?.getAttribute('aria-label') || '').includes('1850 de'), null, { timeout: 8000 }).catch(() => {});
-  check((await tarjetaNut.getAttribute('aria-label')).includes('1850 de'), 'apunta lo que ha comido hoy («1.850» kcal) y el anillo de Hoy lo refleja');
+  await p.waitForFunction(() => (document.querySelector('.nutricion-hoy .kcal-barra')?.getAttribute('aria-label') || '').includes('1850 de'), null, { timeout: 8000 }).catch(() => {});
+  check((await tarjetaNut.locator('.kcal-barra').getAttribute('aria-label')).includes('1850 de'), 'apunta lo que ha comido hoy («1.850» kcal) y el anillo de Hoy lo refleja');
   await p.getByRole('button', { name: 'Tu plan de nutrición' }).click();
   const hojaTuPlan = p.getByRole('dialog', { name: 'Tu plan de nutrición' });
   check((await hojaTuPlan.textContent()).includes('Proteína'), 'y ve su plan con sus cifras');
@@ -840,7 +843,7 @@ if (parte(PRINCIPAL)) try {
   const diales = p.locator('.diales .dial');
   // (v0.140) y, como lleva la nutrición con kcal, el de Comida (aún sin apuntar)
   check(await diales.count() === 4 && (await diales.allTextContents()).map((t) => t.replace(/\s+/g, ' ')).join('|').match(/Constancia.*\|.*Carga.*\|.*Cómo llegas.*Sin contestar.*\|.*Comida.*Sin apuntar/)
-    && (await diales.first().getAttribute('aria-label')).startsWith('Constancia: 0 de 3 sesiones'), `debajo de la tarjeta del día, cuatro diales: constancia (0 de 3), carga, cómo llegas (sin contestar) y comida (sin apuntar) (${(await diales.allTextContents()).join(' / ')})`);
+    && (await nombreDial(diales.first())).startsWith('Constancia: 0 de 3 sesiones'), `debajo de la tarjeta del día, cuatro diales: constancia (0 de 3), carga, cómo llegas (sin contestar) y comida (sin apuntar) (${(await diales.allTextContents()).join(' / ')})`);
   await diales.nth(1).click();
   const hojaCarga = p.getByRole('dialog', { name: 'Carga de la semana' });
   await hojaCarga.waitFor();
@@ -1120,7 +1123,7 @@ if (parte(PRINCIPAL)) try {
   await militar.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
   const relojM = p.locator('.temporizador');
   await relojM.locator('.de').waitFor();
-  check((await relojM.locator('.de').textContent()) === 'de 3:00' && /^(3:00|2:5\d)$/.test(await relojM.locator('.cuenta').textContent()) && /^Ahora toca: Press militar[^,]*, serie 2 de \d/.test(await relojM.locator('.ahora-toca').getAttribute('aria-label'))
+  check((await relojM.locator('.de').textContent()) === 'de 3:00' && /^(3:00|2:5\d)$/.test(await relojM.locator('.cuenta').textContent()) && /^Ahora toca: Press militar[^,]*, serie 2 de \d/.test(await relojM.locator('.ahora-toca').getAttribute('data-texto'))
     && await p.evaluate(() => document.querySelectorAll('.ejercicio')[2].nextElementSibling?.classList.contains('temporizador')),
     'al marcar una serie de un ejercicio sin descanso del coach, arranca el de por defecto (3:00, el de un básico), debajo de él');
   await p.getByRole('button', { name: 'Saltar' }).click();
@@ -1306,7 +1309,7 @@ if (parte(PRINCIPAL)) try {
     && (await heroHecha.locator('.hero-siguiente').textContent()).includes('Pierna A') && await heroHecha.getByRole('button', { name: 'Ver resumen' }).count() === 1
     && await heroHecha.locator('.hero-cifras > div').count() >= 2 && await heroHecha.locator('img.hero-escena-img, svg.ilustracion').first().getAttribute('aria-hidden') === 'true',   // (v0.165) su escena; sin ella, el dibujo
   'con la sesión de hoy hecha, Hoy lo celebra: sus cifras, «Ver resumen» y lo siguiente (Pierna A)');
-  check((await p.locator('.diales .dial').first().getAttribute('aria-label')).startsWith('Constancia: 1 de 3 sesiones de esta semana') && (await p.locator('.semana-resumen').textContent()).includes('Te quedan 2 sesiones'), 'el dial de constancia marca 1 de 3 (y la tarjeta dice lo que queda)');
+  check((await nombreDial(p.locator('.diales .dial').first())).startsWith('Constancia: 1 de 3 sesiones de esta semana') && (await p.locator('.semana-resumen').textContent()).includes('Te quedan 2 sesiones'), 'el dial de constancia marca 1 de 3 (y la tarjeta dice lo que queda)');
 
   const disco = p.getByRole('dialog', { name: /medalla/ });
   await disco.waitFor();
@@ -1343,7 +1346,7 @@ if (parte(PRINCIPAL)) try {
   await a2.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
   await p.locator('.temporizador').waitFor();
   // v0.63: lo de después va en la tarjeta «Ahora toca» (antes, la línea «Después: serie 2 de A1 …»)
-  check(/^Ahora toca: Siguiente ejercicio, A1 .+, serie 2 de \d/.test(await p.locator('.temporizador .ahora-toca').getAttribute('aria-label')), 'al cerrar la ronda, descanso y vuelta a A1');
+  check(/^Ahora toca: Siguiente ejercicio, A1 .+, serie 2 de \d/.test(await p.locator('.temporizador .ahora-toca').getAttribute('data-texto')), 'al cerrar la ronda, descanso y vuelta a A1');
   await revisar('superserie');
   const alSonarLista = await temporizadorAlSonar(p);
   check(alSonarLista.ok, `al acabar el descanso, el temporizador (con sus ±15 s y ±1 min) cabe entero en la pantalla ${JSON.stringify(alSonarLista)}`);
@@ -1603,7 +1606,7 @@ if (parte(PRINCIPAL)) try {
   const eqHoy = p.locator('.equipo-hoy');
   await eqHoy.waitFor();
   const etqEq = await eqHoy.locator('[role="img"], button').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')));
-  check(etqEq.length === 3 && /^Han entrenado hoy [1-9]\d* de \d+ activos$/.test(etqEq[0]) && /^[1-9]\d* por revisar\. Ir a Revisar$/.test(etqEq[1]) && /^\d+ sin actividad desde hace 7 días o más/.test(etqEq[2]),
+  check(etqEq.length === 3 && /^Han entrenado hoy [1-9]\d* de \d+ activos$/.test(etqEq[0]) && /^[1-9]\d* por revisar\. Ir a Revisar$/.test(etqEq[1]) && /^\d+ sin actividad ≥ 7 días: desde hace 7 días o más/.test(etqEq[2]),
     `arriba del panel, «Hoy en tu equipo»: ${etqEq.join(' | ')}`);
   await revisar('equipo-hoy');
   await p.setViewportSize({ width: 360, height: 780 });
@@ -1718,7 +1721,7 @@ if (parte(PRINCIPAL)) try {
   const grupoAna = gruposRev.filter({ has: p.locator('.grupo-revisar-nombre', { hasText: 'Ana López' }) });
   const miniAna = grupoAna.locator('.revisar-mini').first();
   await miniAna.locator('img').waitFor();
-  check((await miniAna.locator('.revisar-mini-dur').textContent()) === '0:08' && (await miniAna.getAttribute('aria-label')) === 'Reproducir el vídeo de Ana (0:08)'
+  check((await miniAna.locator('.revisar-mini-dur').textContent()) === '0:08' && (await miniAna.getAttribute('aria-label')) === 'Reproducir el vídeo de Ana, 0:08'
     && await miniAna.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0), 'el vídeo, con su miniatura y su duración');
   const cabAna = grupoAna.locator('.grupo-revisar-cab');
   const nAna = await grupoAna.locator('.tarjeta-revisar').count();
@@ -2072,7 +2075,7 @@ if (parte(PRINCIPAL)) try {
   await subProgreso(p, 'fuerza');
   await trofeos.first().waitFor();
   check(await trofeos.count() === 6 && await p.locator('.trofeo-tarjeta .trofeo-nuevo').count() >= 1 && /\d/.test(await trofeos.first().locator('.trofeo-valor').textContent())
-    && /Ver cómo ha ido$/.test(await trofeos.first().getAttribute('aria-label')), 'la vitrina: un trofeo por ejercicio, con su mejor marca, la serie, el día y «Nuevo»');
+    && /Ver cómo ha ido$/.test(await trofeos.first().locator('.sr').textContent()), 'la vitrina: un trofeo por ejercicio, con su mejor marca, la serie, el día y «Nuevo»');
   await trofeos.first().click();
   const hojaRecord = p.getByRole('dialog').last();
   await hojaRecord.locator('.record-cab').waitFor();
@@ -2382,7 +2385,7 @@ if (parte(PRINCIPAL)) try {
   const segDia = p.getByRole('group', { name: 'Qué día es hoy' });
   check(await segDia.getByRole('button', { name: 'Hoy entreno' }).getAttribute('aria-pressed') === 'true', 'hoy le toca Torso B: objetivo de día de entreno');
   await segDia.getByRole('button', { name: 'Hoy descanso' }).click();
-  await p.waitForFunction(() => document.querySelector('button.nutricion-hoy')?.getAttribute('aria-label')?.includes('de 1695 kcal'));
+  await p.waitForFunction(() => document.querySelector('.nutricion-hoy .kcal-dia-obj')?.textContent?.includes('1695 kcal'));
   check(true, 'si al final no entrena, lo cambia a día de descanso y el objetivo baja (1695 kcal)');
   // v0.50: la barra de kcal y los tres anillos de macros, cada uno con su valor, su objetivo y su nombre (no solo el color)
   const anillosM = p.locator('.nutricion-hoy .anillo-macro');
@@ -4327,7 +4330,7 @@ if (parte(PRINCIPAL)) try {
       const r = cab?.getBoundingClientRect();
       return { abajo: Math.round(a.bottom), cab: r ? Math.round(r.top) : null };
     });
-    check(/^Sesión en curso: .+, con un descanso en marcha\. Toca para ver más$/.test(etiquetaP) && await pildora.locator('.encurso-anillo').count() === 1 && /\d:\d\d/.test(await pildora.locator('.encurso-cuenta').textContent())
+    check(/^Sesión en curso: .+, con un descanso en marcha\. Toca para ver más$/.test(etiquetaP) && await pildora.locator('.encurso-anillo').count() === 1 && /\d:\d\d/.test(await pildora.locator('.encurso-cuenta').getAttribute('data-c'))
       && solape.cab != null && solape.abajo <= solape.cab, `fuera de la sesión, la píldora «Sesión en curso» con el descanso y su anillo, sin tapar la cabecera (${etiquetaP}; ${JSON.stringify(solape)})`);
     await pildora.click();
     const tarjetaP = p.locator('.encurso-tarjeta');
@@ -4444,8 +4447,8 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.hero-dia').waitFor();
   await cerrarDialogos();
   const dialC1 = p.locator('.diales .dial').first();
-  await p.waitForFunction(() => /^Constancia: \d+ de \d+/.test(document.querySelector('.diales .dial')?.getAttribute('aria-label') || ''));
-  check(/^Constancia: 0 de 4 sesiones de esta semana/.test(await dialC1.getAttribute('aria-label')) && (await dialC1.locator('.dial-centro').textContent()).replace(/\s/g, '') === '0/4'
+  await p.waitForFunction(() => /^\. \d+ de \d+/.test(document.querySelector('.diales .dial .sr')?.textContent || ''));
+  check(/^Constancia: 0 de 4 sesiones de esta semana/.test(await nombreDial(dialC1)) && (await dialC1.locator('.dial-centro').textContent()).replace(/\s/g, '') === '0/4'
     && /Semana 6/.test(await p.locator('.hero-dia .contexto').textContent()),
     'con «Automático», Iván ve lo de siempre: la semana 6 por fechas y «0/4» (las de esa semana del programa)');
   await entrarComo('Pelayo');
@@ -4462,9 +4465,9 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.tab', { hasText: 'Hoy' }).click();
   await p.locator('.hero-dia').waitFor();
   await cerrarDialogos();
-  await p.waitForFunction(() => /tu objetivo/.test(document.querySelector('.diales .dial')?.getAttribute('aria-label') || ''));
+  await p.waitForFunction(() => /tu objetivo/.test(document.querySelector('.diales .dial .sr')?.textContent || ''));
   const dialC3 = p.locator('.diales .dial').first();
-  check((await dialC3.getAttribute('aria-label')).startsWith(`Constancia: ${hechasIvan} de 3 sesiones de tu objetivo de esta semana`) && (await dialC3.locator('.dial-centro').textContent()).replace(/\s/g, '') === `${hechasIvan}/3`,
+  check((await nombreDial(dialC3)).startsWith(`Constancia: ${hechasIvan} de 3 sesiones de tu objetivo de esta semana`) && (await dialC3.locator('.dial-centro').textContent()).replace(/\s/g, '') === `${hechasIvan}/3`,
     `con 3 días por semana, el dial de Constancia de Iván marca «${hechasIvan}/3» (de lunes a domingo)`);
   const microIvan = Math.floor((14 + hechasIvan) / 4) + 1;
   const heroIvan = await p.locator('.hero-dia').textContent();
@@ -4510,7 +4513,7 @@ if (parte(PRINCIPAL)) try {
   await p.locator('.hero-dia').waitFor();
   await cerrarDialogos();
   const totalAna = await p.locator('.semana-dias .dia').count(), hechasAna = await p.locator('.semana-dias .dia.hecha').count();
-  check((await p.locator('.diales .dial').first().getAttribute('aria-label')).startsWith(`Constancia: ${hechasAna} de ${totalAna} sesiones de esta semana.`) && totalAna > 0,
+  check((await nombreDial(p.locator('.diales .dial').first())).startsWith(`Constancia: ${hechasAna} de ${totalAna} sesiones de esta semana.`) && totalAna > 0,
     `con «Automático», Ana sigue igual: «${hechasAna}/${totalAna}», las de su semana del programa`);
   await entrarComo('Pelayo');
   }
@@ -5893,7 +5896,7 @@ if (parte(PRINCIPAL)) try {
   await hay(mt.locator('.tecnica-item'), 3);
   check(await mt.locator('.tecnica-item').count() >= 3 && await mt.getByRole('img', { name: /Tu nota de técnica en Sentadilla barra alta/ }).count() + await mt.locator('[aria-label*="Tu nota de técnica en Sentadilla"]').count() >= 1,
     '«Mi técnica»: sus vídeos de sentadilla en el tiempo y la gráfica de su nota');
-  check((await mt.locator('.tecnica-ver').first().getAttribute('aria-label')).includes('Enviado'), 'el recién enviado, «Enviado»');
+  check((await mt.locator('.tecnica-ver').first().textContent()).includes('Enviado'), 'el recién enviado, «Enviado»');
   const elegir = mt.getByRole('button', { name: /^Elegir para comparar/ });
   await elegir.nth(0).click(); await elegir.nth(1).click();
   await mt.getByRole('button', { name: 'Comparar los dos' }).click();

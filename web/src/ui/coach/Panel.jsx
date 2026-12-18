@@ -683,13 +683,13 @@ function EquipoHoy({ eq, porRevisar, irARevisar, filtro, alFiltrar }) {
       </div>
       {irARevisar ? (
         <button type="button" onClick={irARevisar} aria-label={`${porRevisar || 0} por revisar. Ir a Revisar`}>
-          <span class={`eh-cifra marcador ${!porRevisar ? 'cero' : ''}`} aria-hidden="true">{porRevisar || 0}</span>
+          <span class={`eh-cifra marcador ${!porRevisar ? 'cero' : ''}`} aria-hidden="true">{porRevisar || 0}</span>{' '}
           <span class="eh-k" aria-hidden="true">Por revisar</span>
         </button>
       ) : <div><span class="eh-cifra marcador">{porRevisar || 0}</span><span class="eh-k">Por revisar</span></div>}
       <button type="button" aria-pressed={filtro === 'inactivos' ? 'true' : 'false'} disabled={!n && filtro !== 'inactivos'} onClick={() => alFiltrar(filtro === 'inactivos' ? 'todos' : 'inactivos')}
-        aria-label={`${n} sin actividad desde hace 7 días o más.${n ? (filtro === 'inactivos' ? ' Ver a todos' : ' Ver quiénes') : ''}`}>
-        <span class={`eh-cifra marcador ${n ? 'alerta' : 'cero'}`} aria-hidden="true">{n}</span>
+        aria-label={`${n} sin actividad ≥ 7 días: desde hace 7 días o más.${n ? (filtro === 'inactivos' ? ' Ver a todos' : ' Ver quiénes') : ''}`}>
+        <span class={`eh-cifra marcador ${n ? 'alerta' : 'cero'}`} aria-hidden="true">{n}</span>{' '}
         <span class="eh-k" aria-hidden="true">Sin actividad ≥ 7 días</span>
       </button>
     </section>

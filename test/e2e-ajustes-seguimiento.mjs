@@ -98,7 +98,7 @@ export async function probarAjustesSeguimiento({ navegador, check, base = 'http:
   const notis = (await p.locator('#grupo-este-movil').locator('xpath=ancestor::section[1]').textContent()) || '';
   check(/cuestionario/.test(notis) && !/,\s*tu,/.test(notis), '(3) el resumen de las notificaciones dice «cuestionario», no «tu»');
   check(!/Directo de dudas/.test((await p.locator('#grupo-guias').locator('xpath=ancestor::section[1]').textContent().catch(() => '')) || ''), '(3) sin directos en «Guías y recursos»');
-  const sus = p.getByRole('button', { name: 'Tu suscripción', exact: true });
+  const sus = p.getByRole('button', { name: /^Tu suscripción/ });
   check(await sus.isVisible().catch(() => false), '(3) «Tu suscripción», en Cuenta');
   await sus.click();
   check(await p.getByRole('dialog', { name: 'Tu suscripción' }).waitFor({ timeout: 8000 }).then(() => true, () => false), '(3) que abre la hoja de su suscripción');

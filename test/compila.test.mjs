@@ -210,7 +210,10 @@ const PRESUPUESTO = {
   // (v0.331.2, 16/12/2026, el reloj desde «Empezar» y con el RPE: +1 KB sin comprimir, sin CSS nuevo) al cambiar el trozo de
   // la sesión, el reparto copia al común cinco reglas más para no cambiar empates (el «antes» del reloj de la sesión y de
   // «La última vez», el tempo y la respuesta de Pelayo). Medido: 997669 y 176337 bytes
-  css: { crudo: 957, gz: 170 },
+  // (tanda del fin de semana, 18/12/2026, accesibilidad: +1 KB) las iniciales de los avatares, las letras de los días y la cuenta
+  // atrás de la píldora, pintadas con la hoja de estilos (para que lo que se ve coincida con lo que lee VoiceOver), y la tarjeta
+  // que se toca entera con un botón dentro. Medido: 980687 y 173467 bytes
+  css: { crudo: 958, gz: 170 },
 };
 
 let ok = 0, fallos = 0;

@@ -119,7 +119,7 @@ export async function probarTacto2({ navegador, check, base = 'http://localhost:
     // ---------------------------------------------------------------- la sesión: lo que cambia de sitio, y deshacer
     const orden = () => p.locator('[data-se] .ejercicio-cab .nombre').evaluateAll((xs) => xs.map((x) => x.textContent.trim()));
     const o0 = await orden();
-    await p.getByRole('button', { name: /^Máquina ocupada: hacer / }).first().click();
+    await p.getByRole('button', { name: /^Máquina ocupada/ }).first().click();
     const toast = p.locator('.toast');
     await toast.waitFor();
     const o1 = await orden();

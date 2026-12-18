@@ -120,7 +120,7 @@ export async function probarRegistro206({ navegador, check, base = 'http://local
         const mirar = p.locator('.actividad-mirar');
         check(!(await mirar.count()) || (await mirar.locator('.mirar-item .chip.aviso').count()) >= 1, `(11) «Para mirar», con su motivo (${await mirar.locator('.mirar-item').count()})`);
         const hijos = p.locator('.actividad-hijos .act-hijo-record');
-        check(!(await hijos.count()) || (await hijos.first().getByRole('button', { name: /^Felicitarle por su récord en / }).count()) >= 1, `(12) los récords de una sesión, colgando de ella, con «Felicitar» (${await hijos.count()})`);
+        check(!(await hijos.count()) || (await hijos.first().getByRole('button', { name: /^Felicitar su récord en / }).count()) >= 1, `(12) los récords de una sesión, colgando de ella, con «Felicitar» (${await hijos.count()})`);
         check(await p.locator('.actividad-item.act-record').count() === 0 || await hijos.count() === 0, 'y no sueltos en el día');
         // La semana desplegada
         const banda = p.locator('button.actividad-semana').first();

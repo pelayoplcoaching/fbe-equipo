@@ -118,8 +118,8 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
     const tActiva = activa ? limpio(await p.locator('[data-pausa-dieta="activa"]').textContent()) : '';
     check(activa && /^Pausa de dieta hasta el .+: 2040 kcal al día\. Después vuelves a tus 1690\. Te quedan 14 días\./.test(tActiva) && /Terminarla ya/.test(tActiva),
       `«Hacer la pausa»: lo dice con sus cifras y hasta cuándo (${tActiva.slice(0, 110)})`);
-    const tarjeta = p.locator('button.nutricion-hoy').first();
-    check(await hasta(p, async () => /de 2040 kcal/.test(await tarjeta.getAttribute('aria-label'))), `y «Nutrición de hoy» pasa a su mantenimiento («${await tarjeta.getAttribute('aria-label')}»)`);
+    const tarjeta = p.locator('.nutricion-hoy').first();
+    check(await hasta(p, async () => /2040 kcal/.test(await tarjeta.locator('.kcal-dia-obj').textContent())), `y «Nutrición de hoy» pasa a su mantenimiento («${await tarjeta.locator('.kcal-dia-obj').textContent()}»)`);
     const anchos = await p.evaluate(() => [...document.querySelectorAll('[data-pausa-dieta] > div, [data-dias-mas] > div')].map((el) => Math.round(el.getBoundingClientRect().width)));
     check(anchos.length === 2 && anchos.every((w) => w > 250), `las dos tarjetas, a todo el ancho de la nota (${anchos.join(' y ')} px)`);
     await hasta(p, async () => !!(await arbol(p, 'comida:pausa')), 6000);

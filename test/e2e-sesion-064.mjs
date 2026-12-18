@@ -102,7 +102,7 @@ export async function probarSesion064({ navegador, check, base = 'http://localho
     const antes = await nombres();
     await ej.getByRole('button', { name: 'Marcar la serie 1 como hecha' }).click();
     await p.locator('.temporizador .ahora-toca').waitFor();
-    const luego = ej.getByRole('button', { name: /^Máquina ocupada: hacer/ });
+    const luego = ej.getByRole('button', { name: /^Máquina ocupada/ });
     await luego.scrollIntoViewIfNeeded();
     await luego.click();
     const toast = p.locator('.toast', { hasText: `${primero}, para luego` });
