@@ -41,8 +41,7 @@
 .travesia-final .btn:not(.btn-primario) { background: rgb(241 240 246 / .12); color: inherit; border-color: transparent; }
 .travesia-final-botones { display: flex; gap: var(--esp-10); }
 @media (prefers-reduced-motion: no-preference) {
-  .travesia-final { animation: travesia-llega .32s cubic-bezier(.2, 1.2, .35, 1) both; }
-  .travesia-pista { animation: travesia-late 1.6s ease-in-out infinite alternate; }
+    .travesia-pista { animation: travesia-late 1.6s ease-in-out infinite alternate; }
 }
 @keyframes travesia-llega { from { transform: translate(-50%, -44%) scale(.94); } }
 @keyframes travesia-late { from { opacity: .55; } to { opacity: 1; } }

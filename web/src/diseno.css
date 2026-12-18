@@ -82,9 +82,7 @@
   border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--acento-a55);
 }
 .chip-serie.actual { border-width: 1px; }
-.tira-dia.hoy { box-shadow: inset 0 0 0 1.5px var(--acento-a55); }
 /* «La que toca» (la sesión siguiente, la semana en curso del bloque): el mismo filo fino, no un marco de 2 px */
-.dia.actual { box-shadow: var(--sombra), inset 0 0 0 1.5px var(--acento-a55); }
 .bloque-semana.actual { box-shadow: var(--sombra), inset 0 0 0 1.5px var(--acento-a55); }
 
 /* d) Pestañas de vista: el subrayado es de las pestañas y solo de ellas; más grueso y redondeado para que no
@@ -133,7 +131,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 
 /* El aviso del coach y sus respuestas: la misma voz lavanda que la nota del coach (antes, una barra morada a la
    izquierda con sombra y un marco morado de 2 px). */
-.aviso-coach { background: var(--morado-suave); box-shadow: none; padding-left: var(--esp-14); }
+.aviso-coach { background: var(--morado-suave); padding-left: var(--esp-14); }
 .respuestas { box-shadow: var(--sombra); }
 .respuestas > .panel-pad { background: var(--morado-suave); border-radius: var(--r) var(--r) 0 0; padding-bottom: var(--esp-12); }
 .respuestas > .panel-pad + .lista > li:first-child > * { border-top-left-radius: 0; border-top-right-radius: 0; }
@@ -234,7 +232,7 @@ select.seguida-orden { max-width: min(100%, 17rem); }
 .plegable-hoy > summary:active { transform: scale(.985); }
 .plegable-texto { display: grid; gap: 1px; min-width: 0; }
 .plegable-hoy > summary h2 { font-size: var(--letra-16); font-weight: 700; line-height: 1.25; letter-spacing: -0.004em; }
-.plegable-flecha { width: 20px; height: 20px; flex: none; color: var(--tinta-3); transition: transform var(--mov-breve) ease; }
+.plegable-flecha { width: 20px; height: 20px; flex: none; color: var(--tinta-3); }
 .plegable-hoy[open] > summary .plegable-flecha { transform: rotate(180deg); }
 .plegable-hoy[open] > summary { min-height: 2.75rem; padding: 0 var(--esp-4) 0 var(--esp-2); margin-bottom: var(--esp-8); background: none; box-shadow: none; border-radius: var(--r-10); grid-template-columns: minmax(0, 1fr) auto; }
 .plegable-hoy[open] > summary .ios-ico, .plegable-hoy[open] > summary .mini { display: none; }
@@ -513,7 +511,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 .plegable-eq > summary:active { transform: scale(.97); }
 .plegable-eq-ico { width: 17px; height: 17px; flex: none; color: var(--morado); }
 .plegable-eq-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plegable-eq-n { min-width: 20px; height: 20px; padding: 0 var(--esp-6); display: inline-grid; place-items: center; border-radius: var(--r-pildora); background: var(--morado-suave); color: var(--morado); font-size: var(--letra-12); font-weight: 700; }
+.plegable-eq-n { min-width: 20px; height: 20px; padding: 0 var(--esp-6); display: inline-grid; place-items: center; border-radius: var(--r-pildora); font-size: var(--letra-12); font-weight: 700; }
 .plegable-eq-flecha { width: 16px; height: 16px; flex: none; color: var(--tinta-3); transition: transform var(--mov-breve) ease; }
 .plegable-eq:not([open]) > summary .plegable-eq-flecha { display: none; }
 .plegable-eq:not([open]) > summary { padding-inline: var(--esp-10); gap: var(--esp-4); font-size: var(--letra-13); }
@@ -532,8 +530,8 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 @media (max-width: 379px) { .plegable-eq:not([open]) .plegable-eq-ico { display: none; } }
 /* El cuadro de publicar del atleta, plegado: un solo campo con un lápiz (sin tarjeta alrededor) */
 .compositor.compositor-plegado { padding: 0; background: none; box-shadow: none; border-radius: 0; cursor: text; }
-.compositor.compositor-plegado .area { min-height: 48px; height: 48px; padding-left: 42px; resize: none; overflow: hidden; border-color: transparent; box-shadow: var(--sombra);
-  background: var(--hoja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B87A3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") no-repeat 14px center / 18px 18px; }
+.compositor.compositor-plegado .area { min-height: 48px; height: 48px; resize: none; overflow: hidden; border-color: transparent; box-shadow: var(--sombra);
+  }
 .compositor.compositor-plegado > .compositor-tema, .compositor.compositor-plegado > .compositor-nota, .compositor.compositor-plegado > .compositor-pie { display: none; }
 
 /* ---------- 20. La bienvenida del día, con su panel -----------------------------------------------------------
@@ -568,8 +566,6 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
       tinta y seminegrita; «la última vez» se queda de referencia. Y la fila que toca: sus casillas en blanco sobre el
       tinte, con filo morado, para que se vea de un vistazo cuál es. Pisa el bloque 6 (.sugerencia) y .serie .celda. */
 .ejercicio-cuerpo .sugerencia { font-size: var(--letra-14); font-weight: 600; color: var(--tinta); }
-.ejercicio-cuerpo .sugerencia svg { color: var(--morado); }
-.ejercicio-cuerpo .sugerencia.subir svg { color: var(--ok); }
 .serie.siguiente:not(.hecha) .celda, .serie.siguiente:not(.hecha) .rpe { background: var(--hoja); border-color: color-mix(in srgb, var(--morado) 38%, var(--linea)); }
 /* c) El descanso, cuando el temporizador queda fuera de la vista: la píldora de abajo solo llevaba la hora
       (a 18 px). Ahora dice qué es («Descanso») y lleva el tiempo más grande, con el mismo alto. Sigue en el centro y sin llegar a los lados:
@@ -697,7 +693,7 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 .hero-arte .claro { stroke: var(--acento-100); }
 .hero-arte .tenue { stroke: var(--neutro-500); }
 .hero-arte .relleno-punto.tenue { fill: var(--neutro-500); stroke: none; }
-@media (prefers-reduced-motion: no-preference) { .hero-dia .hero-arte { animation: hero-arte-entra .7s ease-out both; } }
+@media (prefers-reduced-motion: no-preference) {  }
 @keyframes hero-arte-entra { from { opacity: 0; } }
 
 /* ── 27 · Las gráficas se dibujan (tanda 15) ──────────────────────────────────────────────────────────────────────────
@@ -799,16 +795,16 @@ html.hay-mensajes-dos .app.coach .chat-dia-flotante, html.hay-mensajes-dos .app.
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --sombra-tarjeta: 0 0 0 1px var(--borde), 0 1px 2px rgba(0, 0, 0, .3), 0 10px 24px -14px rgba(0, 0, 0, .55);
+    
     --sombra-flotante: 0 3px 8px -3px rgba(0, 0, 0, .4), 0 16px 34px -14px rgba(0, 0, 0, .7);
-    --sombra-hoja: 0 0 0 1px var(--borde), 0 28px 60px -22px rgba(0, 0, 0, .8);
+    
     --sombra: var(--sombra-tarjeta); --sombra-alta: var(--sombra-hoja);
   }
 }
 :root[data-theme="dark"] {
-  --sombra-tarjeta: 0 0 0 1px var(--borde), 0 1px 2px rgba(0, 0, 0, .3), 0 10px 24px -14px rgba(0, 0, 0, .55);
+  
   --sombra-flotante: 0 3px 8px -3px rgba(0, 0, 0, .4), 0 16px 34px -14px rgba(0, 0, 0, .7);
-  --sombra-hoja: 0 0 0 1px var(--borde), 0 28px 60px -22px rgba(0, 0, 0, .8);
+  
   --sombra: var(--sombra-tarjeta); --sombra-alta: var(--sombra-hoja);
 }
 /* Lo que flota (estilos.css: .toast, .pildora-descanso, .temporizador, .pildora-subida, .chat-dia-flotante, .chat-sep) */
@@ -1046,7 +1042,6 @@ img.img-llega { opacity: 0; }
 /* (color 2) --oro, --oro-claro y --oro-suave salen de la paleta (color.css): el dorado como tinta ya pasa AA sobre claro */
 .record-serie { background: var(--oro-suave); position: relative; overflow: hidden; }
 .record-serie svg, .record-serie strong { color: var(--oro); }
-.resumen-records .record .ico { background: var(--oro-suave); color: var(--oro); }
 .toast.record { background: var(--tinta-noche); color: var(--blanco); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--oro-200) 35%, transparent), var(--sombra-flotante); }
 .toast.record svg { color: var(--oro-claro); }
 @media (prefers-reduced-motion: no-preference) {
@@ -1436,8 +1431,6 @@ body { font-kerning: normal; font-optical-sizing: auto; }
   .reaccion[aria-pressed="true"] > span:first-child { animation: reaccion-salta var(--mov-lento) var(--curva-rebote) both; }
 }
 @keyframes reaccion-salta { 0% { transform: scale(.6); } 60% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1.12); } }
-.galeria-puntos span { transition: width var(--mov-medio) var(--curva-casa), background-color var(--mov-rapido) var(--curva-casa); }
-.galeria-puntos span.activo { width: 18px; border-radius: var(--r-4); }
 .compositor .area, .area-menciones .area { field-sizing: content; min-height: 88px; max-height: 40dvh; resize: none; }
 
 /* ── 70 · El reproductor de la casa (tanda 21) ────────────────────────────────────────────────────────────────────────
@@ -1736,7 +1729,7 @@ body { font-kerning: normal; font-optical-sizing: auto; }
    empieza el texto, no debajo del icono. «Tu día» y las respuestas del coach. */
 .tu-dia .lista > li, .respuestas .lista > li { position: relative; }
 .tu-dia .lista > li + li, .respuestas .lista > li + li { border-top: 0; }
-.respuestas .lista > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 60px; right: 0; height: 1px; background: var(--linea); pointer-events: none; }
+.respuestas .lista > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; height: 1px; background: var(--linea); pointer-events: none; }
 .respuestas .lista > li + li::before { left: 64px; }
 
 /* ── 93 · Fondo con luz (tanda 24) ────────────────────────────────────────────────────────────────────────────────────
@@ -2218,7 +2211,7 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
   --ico-hecho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5%2012.5l4.5%204.5L19%207.5'/%3E%3C/svg%3E");
   --ico-disco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zM12%2015a3%203%200%201%200%200-6%203%203%200%200%200%200%206zM12%206.5v1M12%2016.5v1'/%3E%3C/svg%3E");
   --ico-rayo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13%203%205%2013h6l-1%208%208-10h-6z'/%3E%3C/svg%3E");
-  --ico-diana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12%2021a9%209%200%201%200%200-18%209%209%200%200%200%200%2018zM12%2016.5a4.5%204.5%200%201%200%200-9%204.5%204.5%200%200%200%200%209zM12%2012h.01'/%3E%3C/svg%3E");
+  
   /* La escala del esfuerzo (bloques 165 y 166): de cómoda (verde) a máxima (rojo) */
   --esf-5: var(--ok); --esf-6: color-mix(in srgb, var(--ok) 55%, var(--aviso)); --esf-7: var(--aviso);
   --esf-8: color-mix(in srgb, var(--aviso) 55%, var(--alerta)); --esf-9: color-mix(in srgb, var(--aviso) 25%, var(--alerta)); --esf-10: var(--alerta);
@@ -3043,7 +3036,6 @@ nav.tabs .insignia { box-shadow: 0 0 0 var(--filo-fuerte) var(--tiza), 0 3px 8px
 /* ── 238 · La tabla del registro más fácil de leer (tanda 36) ─────────────────────────────────────────────────────────
    Filas a franjas (en el escritorio), lo hecho un poco más marcado y lo que se quedó corto (por debajo del rango o
    pasado de esfuerzo) en una pastilla ámbar. */
-@media (min-width: 621px) { .tabla-registro tbody tr:nth-child(even) > td { background: color-mix(in srgb, var(--hoja-2) 65%, transparent); } }
 .registro-serie .corto { padding: 0 var(--esp-4); border-radius: var(--r-6); background: color-mix(in srgb, var(--aviso) 14%, var(--hoja)); color: color-mix(in srgb, var(--aviso) 70%, var(--tinta)); }
 
 /* ── 239 · El cumplimiento con barras de luz (tanda 36) ───────────────────────────────────────────────────────────────
@@ -3415,7 +3407,6 @@ section.panel:has(#lo-que-usa) > dl.datos-cuest > div { grid-template-columns: m
    la galería, en el acento con brillo. */
 .post .post-foto-boton { overflow: hidden; box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--tinta-noche) 55%, transparent); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .post .post-foto-boton .post-foto { transition: transform var(--mov-lento) var(--curva-casa); } .post .post-foto-boton:hover .post-foto { transform: scale(1.025); } }
-.galeria-puntos span.activo { box-shadow: 0 0 6px var(--acento-a55); }
 
 /* ── 277 · El cuadro de publicar abierto (tanda 38) ───────────────────────────────────────────────────────────────────
    Comunidad.jsx: data-tema en el cuadro. El tema elegido, como pastilla de su color (los de la tanda 37); «Fotos» con su
