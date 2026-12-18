@@ -254,7 +254,14 @@ export async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, r
 
 // La petición HTTP
 let ultimaDeSesion = 0;
-export async function atender(req, { env, fetch: f = globalThis.fetch } = {}) {
+// (139, 18/12/2026) Los recordatorios (crear_recordatorios y los de los apuntes) se miran cada 5 minutos y no en cada
+// pasada del programador: sus ventanas son de una hora o más (un aviso sale, como mucho, 4 minutos más tarde) y eran lo que
+// más trabajo daba a la base (unos 6 minutos al día entre los dos). La cola se sigue enviando cada minuto, y el fin del
+// descanso, al momento (fbe-descansos).
+export const CADA_MIN_RECORDATORIOS = 5;
+export const tocaRecordar = (ms = Date.now()) => new Date(ms).getUTCMinutes() % CADA_MIN_RECORDATORIOS === 0;
+
+export async function atender(req, { env, fetch: f = globalThis.fetch, ahora = Date.now } = {}) {
   // CORS: la dirección (o direcciones) de la app
   const permitidas = direcciones(env.APP_URL).map((u) => { try { return new URL(u).origin; } catch { return null; } }).filter(Boolean);
   const origen = req.headers.get('origin');
@@ -283,7 +290,7 @@ export async function atender(req, { env, fetch: f = globalThis.fetch } = {}) {
     ultimaDeSesion = Date.now();
   }
   try {
-    const resumen = await enviarPendientes({ env, db, fetch: f, recordatorios: programado });
+    const resumen = await enviarPendientes({ env, db, fetch: f, recordatorios: programado && tocaRecordar(ahora()) });
     return json(programado ? resumen : { ok: true }, 200, cors);
   } catch (e) {
     console.error('enviar-notificaciones:', e);

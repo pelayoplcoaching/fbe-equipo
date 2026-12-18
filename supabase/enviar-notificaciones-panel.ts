@@ -606,7 +606,9 @@ async function enviarPendientes({ env, db, fetch: f = globalThis.fetch, recordat
   };
 }
 var ultimaDeSesion = 0;
-async function atender(req, { env, fetch: f = globalThis.fetch } = {}) {
+var CADA_MIN_RECORDATORIOS = 5;
+var tocaRecordar = (ms = Date.now()) => new Date(ms).getUTCMinutes() % CADA_MIN_RECORDATORIOS === 0;
+async function atender(req, { env, fetch: f = globalThis.fetch, ahora = Date.now } = {}) {
   const permitidas = direcciones(env.APP_URL).map((u) => {
     try {
       return new URL(u).origin;
@@ -639,7 +641,7 @@ async function atender(req, { env, fetch: f = globalThis.fetch } = {}) {
     ultimaDeSesion = Date.now();
   }
   try {
-    const resumen = await enviarPendientes({ env, db, fetch: f, recordatorios: programado });
+    const resumen = await enviarPendientes({ env, db, fetch: f, recordatorios: programado && tocaRecordar(ahora()) });
     return json(programado ? resumen : { ok: true }, 200, cors);
   } catch (e) {
     console.error("enviar-notificaciones:", e);

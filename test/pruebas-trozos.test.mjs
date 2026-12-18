@@ -1,7 +1,7 @@
 // (18/12/2026) Las pruebas en trozos (scripts/pruebas.mjs y la prueba de punta a punta): cada prueba va a un trozo y solo
 // a uno, sea cual sea el número de trozos, y el reparto sale igualado con los tiempos apuntados.
 import { existsSync, readFileSync } from 'node:fs';
-import { listaPruebas, repartir, leerTiempos } from '../scripts/pruebas.mjs';
+import { listaPruebas, repartir, leerTiempos, colaPorTiempo } from '../scripts/pruebas.mjs';
 
 let ok = 0, fallos = 0;
 const check = (c, m) => { if (c) { ok++; console.log('  ✓', m); } else { fallos++; console.log('  ✗', m); } };
@@ -28,6 +28,11 @@ check(Math.max(...cargas) <= media * 1.15, `los tres trozos de «npm test», igu
 // Un archivo sin tiempo cuenta como la mediana: no cae siempre en el mismo trozo ni descuadra el reparto
 const conNueva = repartir([...lista, 'test/nueva.test.mjs'], 3, tiempos);
 check(conNueva.flat().includes('test/nueva.test.mjs'), 'una prueba nueva, sin tiempo apuntado, también va a un trozo');
+// (18/12/2026) Varias a la vez en una máquina (FBE_A_LA_VEZ): todas, una vez cada una, de la más larga a la más corta
+const cola = colaPorTiempo([...lista, 'test/nueva.test.mjs'], tiempos);
+check(cola.length === lista.length + 1 && new Set(cola).size === cola.length, 'a la vez: cada archivo sale una vez y solo una');
+const seg = (f) => tiempos[f] ?? null;
+check(cola.filter((f) => seg(f) != null).every((f, i, xs) => i === 0 || seg(xs[i - 1]) >= seg(f)), 'a la vez: de la más larga a la más corta');
 
 console.log('La prueba de punta a punta, en trozos');
 const e2e = readFileSync(new URL('./e2e.test.mjs', import.meta.url), 'utf8');

@@ -7,7 +7,7 @@ import nodeCrypto from 'node:crypto';
 import { PGlite, types } from '@electric-sql/pglite';
 import { aplicarEsquema } from './esquema.mjs';
 import { cifrar, cabeceraVapid, enviarPush, b64url, deB64url, MAX_MENSAJE } from '../supabase/functions/enviar-notificaciones/webpush.js';
-import { atender, enviarPendientes, componerEmail, iguales, clienteBase } from '../supabase/functions/enviar-notificaciones/envio.js';
+import { atender, enviarPendientes, componerEmail, iguales, clienteBase, tocaRecordar } from '../supabase/functions/enviar-notificaciones/envio.js';
 
 const ece = createRequire(import.meta.url)('http_ece');
 let ok = 0, fallos = 0;
@@ -257,7 +257,8 @@ console.log('\nQuién puede llamarla');
     if (url.endsWith('/rpc/notificaciones_por_enviar')) return Response.json([]);
     return new Response('', { status: 500 });
   };
-  const pedir = (cab = {}, metodo = 'POST') => atender(new Request('https://ref.supabase.co/functions/v1/enviar-notificaciones', { method: metodo, headers: cab, body: metodo === 'POST' ? '{}' : undefined }), { env, fetch: f });
+  // (139) el programador, a las 10:05 UTC: toca mirar los recordatorios (cada 5 minutos)
+  const pedir = (cab = {}, metodo = 'POST', ahora = () => Date.UTC(2026, 11, 18, 10, 5, 2)) => atender(new Request('https://ref.supabase.co/functions/v1/enviar-notificaciones', { method: metodo, headers: cab, body: metodo === 'POST' ? '{}' : undefined }), { env, fetch: f, ahora });
   const pre = await pedir({}, 'OPTIONS');
   check(pre.status === 204 && pre.headers.get('Access-Control-Allow-Origin') === 'https://atletas.fbe.test' && /authorization/.test(pre.headers.get('Access-Control-Allow-Headers')), 'la app puede llamarla desde su dominio (CORS)');
   check((await pedir({}, 'GET')).status === 405, 'solo con POST');
@@ -266,6 +267,12 @@ console.log('\nQuién puede llamarla');
   vistas.length = 0;
   const prog = await pedir({ 'x-fbe-secreto': env.AVISOS_SECRETO });
   check(prog.status === 200 && vistas.some((v) => v.url.endsWith('/rpc/crear_recordatorios')), 'el programador (con su secreto) envía y crea los recordatorios');
+  vistas.length = 0;
+  const prog3 = await pedir({ 'x-fbe-secreto': env.AVISOS_SECRETO }, 'POST', () => Date.UTC(2026, 11, 18, 10, 3, 2));
+  check(prog3.status === 200 && !vistas.some((v) => /\/rpc\/crear_recordatorios/.test(v.url)) && vistas.some((v) => v.url.endsWith('/rpc/notificaciones_por_enviar')),
+    '(139) entre medias (a las 10:03), el programador solo envía la cola: los recordatorios, cada 5 minutos');
+  check([0, 5, 10, 55].every((m) => tocaRecordar(Date.UTC(2026, 11, 18, 23, m, 40))) && ![1, 4, 6, 59].some((m) => tocaRecordar(Date.UTC(2026, 11, 18, 7, m))),
+    '(139) los minutos que tocan: 0, 5, 10… (las ventanas de los recordatorios son de una hora o más)');
   const rpcCab = vistas.find((v) => v.url.includes('/rpc/')).op.headers;
   check(rpcCab.apikey === env.SUPABASE_SERVICE_ROLE_KEY && !rpcCab.Authorization, 'con las claves nuevas de Supabase, la de servicio va solo en «apikey»');
   check((await clienteBase({ ...env, SUPABASE_SERVICE_ROLE_KEY: 'h.p.f' }, async (u, op) => Response.json(op.headers.Authorization)).rpc('x')) === 'Bearer h.p.f',
