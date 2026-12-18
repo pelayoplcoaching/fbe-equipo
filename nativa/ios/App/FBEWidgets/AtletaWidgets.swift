@@ -912,22 +912,26 @@ struct MenuVista: View {
                             // (premium 271) el plato, como un titular
                             // (excelsior 455) al pasar a la comida siguiente, el plato nuevo entra desde la derecha
                             // (belleza 2 · 18) el plato, como titular: más grande
-                            // (1.0.7) con la foto del plato, a su izquierda (y el titular un punto más pequeño)
+                            // (1.0.7) con la foto del plato, a su izquierda, y el plato y su cifra a su lado (el titular, un punto
+                            // más pequeño): así cabe en el alto del mediano
                             let f = foto(m)
                             HStack(alignment: .top, spacing: 10) {
-                                if let f { FotoPlato(imagen: f, tam: 54, radio: 13, comido: m.comido == true) }
-                                Text(m.plato ?? "").font(.system(size: f == nil ? 19 : 17, weight: .bold)).tracking(-0.3)
-                                    .id(m.plato)
-                                    .transition(.push(from: .trailing))
-                                    .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
-                                                     : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
-                                                     : AnyShapeStyle(Paleta.tinta(esquema)))
-                                    .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
-                                    .lineLimit(f == nil ? 2 : 3).minimumScaleFactor(0.8)
+                                if let f { FotoPlato(imagen: f, tam: 50, radio: 12, comido: m.comido == true) }
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(m.plato ?? "").font(.system(size: f == nil ? 19 : 16, weight: .bold)).tracking(-0.3)
+                                        .id(m.plato)
+                                        .transition(.push(from: .trailing))
+                                        .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
+                                                         : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
+                                                         : AnyShapeStyle(Paleta.tinta(esquema)))
+                                        .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
+                                        .lineLimit(2).minimumScaleFactor(0.8)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    // (belleza 172) la cifra, con su tenedor
+                                    // (belleza 2 · 11) la cifra, sin su ficha
+                                    if let c = m.cifra { Label(c, systemImage: "fork.knife").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).labelStyle(EtiquetaIcono()).lineLimit(1) }
+                                }
                             }
-                            // (belleza 172) la cifra, con su tenedor
-                            // (belleza 2 · 11) la cifra, sin su ficha
-                            if let c = m.cifra { Label(c, systemImage: "fork.knife").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).labelStyle(EtiquetaIcono()) }
                             Spacer(minLength: 0)
                             if m.comido == true {
                                 // (belleza 174) «Comido», más grande y con su brillo
@@ -974,10 +978,11 @@ struct MenuVista: View {
             if m.comido == true {
                 HStack(alignment: .bottom, spacing: 6) {
                     Label(Textos.comido, systemImage: "checkmark.circle.fill").font(.etiqueta(14)).foregroundStyle(Paleta.verdeTexto(esquema))
+                        .lineLimit(1).minimumScaleFactor(0.8).fixedSize(horizontal: true, vertical: false)
                         .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
                         .transition(.scale(scale: 0.7, anchor: .leading).combined(with: .opacity))
                     Spacer(minLength: 0)
-                    if let f { FotoPlato(imagen: f, tam: 40, radio: 11, comido: true) }
+                    if let f { FotoPlato(imagen: f, tam: 34, radio: 10, comido: true) }
                 }
             } else if let id = m.id {
                 // (belleza 2 · 15) en el pequeño, el botón redondo, abajo a la derecha
