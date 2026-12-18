@@ -222,6 +222,13 @@ export function crearBackendSupabase({ url, anonKey }) {
   const ESPERA_SESION_MS = 2500;
   // (belleza 390, v0.290) sin cobertura al abrir, casi nada (lo guardado contesta al momento; renovarla no va a poder)
   const ESPERA_SIN_RED_MS = 300;
+  // (rendimiento, 18/12/2026) Con una sesión guardada en el móvil, al abrir tampoco se espera a renovarla. El permiso de la
+  // sesión dura una hora: casi cada vez que se abre la app hay que renovarlo, y eso es ir y volver al servidor antes de
+  // enseñar nada (con cobertura regular, de medio segundo a los 2,5 s del tope). Si la sesión guardada vale, Supabase la da
+  // al momento (sin red); si hay que renovarla, se entra ya con la guardada (provisional, como sin cobertura: Hoy sale de
+  // la copia del móvil) y la renovación sigue sola. Nada sale a la base hasta tenerla (conSesion). Si Supabase dice que la
+  // sesión ya no vale (otra contraseña, cuenta borrada), avisa (SIGNED_OUT) y la app vuelve a Entrar, como siempre.
+  const ESPERA_CON_GUARDADA_MS = 150;
   const sesionCon = (ms = ESPERA_SESION_MS) => Promise.race([sb.auth.getSession().catch(() => null), new Promise((ok) => { setTimeout(() => ok(null), ms); })]);
   async function conSesion() {
     if (!provisional) return;
@@ -469,15 +476,18 @@ export function crearBackendSupabase({ url, anonKey }) {
     },
     async iniciar({ sinEspera = false } = {}) {
       // (v0.65) con la sesión caducada y poca cobertura, renovarla puede tardar mucho: la app no la espera más de ESPERA_SESION_MS
-      const r = await sesionCon(sinEspera ? ESPERA_SIN_RED_MS : ESPERA_SESION_MS);
+      // (un enlace de la base con la sesión en la dirección, como el de «he olvidado mi contraseña», se espera siempre)
+      const conEnlace = typeof location !== 'undefined' && /access_token=|type=recovery|[?&]code=/.test(location.href);
+      const guardada = !conEnlace && sesionGuardada(sb.auth.storageKey);
+      const r = await sesionCon(sinEspera ? ESPERA_SIN_RED_MS : guardada ? ESPERA_CON_GUARDADA_MS : ESPERA_SESION_MS);
       const data = r?.data || { session: null };
       const error = r ? r.error : { name: 'AuthRetryableFetchError' };
       sesion = data.session;
       // (v0.65) Sin cobertura y con el permiso de la sesión caducado (dura una hora), Supabase no puede renovarlo y dice «sin
       // sesión», aunque la guarda (o tarda en contestar). La app no te saca por eso: entra con lo guardado en el móvil (provisional) y, en cuanto
       // vuelve la red, Supabase la renueva sola. Mientras, nada sale a la base (ni se lee sin permiso: daría listas vacías).
-      if (!sesion && error?.name === 'AuthRetryableFetchError') {
-        const g = sesionGuardada(sb.auth.storageKey);
+      if (!sesion && error?.name === 'AuthRetryableFetchError' && !conEnlace) {
+        const g = guardada || sesionGuardada(sb.auth.storageKey);
         if (g) { sesion = g; provisional = true; }
       }
       // Al abrir el enlace de "he olvidado mi contraseña", Supabase inicia sesión y avisa con PASSWORD_RECOVERY

@@ -148,10 +148,17 @@ console.log('\nEl módulo que mide en el dispositivo');
   await R.enviarRendimiento();
   check(conLaMisma === 1 && !conOtra.guardar && conOtra.consulta.n === 1 && enviadas.at(-1).datos.consulta.n === 1,
     'lo medido con una cuenta no se le apunta a otra que entre en el mismo dispositivo: al cambiar de cuenta o salir se empieza de cero');
-  // El arranque se apunta una sola vez por carga
+  // El arranque se apunta una sola vez por carga (18/12/2026: con sus partes, apuntadas antes con faseArranque)
+  R.faseArranque('codigo'); R.faseArranque('sesion'); R.faseArranque('codigo');
   R.hitoArranque(); R.hitoArranque();
+  R.faseArranque('tarde');
   await R.enviarRendimiento();
-  check((enviadas.at(-1).datos.arranque?.n || 0) <= 1, 'el arranque se apunta una sola vez por carga de la app');
+  const da = enviadas.at(-1).datos;
+  check((da.arranque?.n || 0) <= 1, 'el arranque se apunta una sola vez por carga de la app');
+  check(!da.arranque || (da['arranque-codigo']?.n === 1 && da['arranque-sesion']?.n === 1 && !da['arranque-tarde']),
+    'y con él, sus partes (hasta tener la app cargada y hasta tener la sesión), una vez; lo que llega después del arranque no cuenta');
+  check(nombreMedida('arranque-codigo') === 'Abrir la app: hasta tenerla cargada' && nombreMedida('arranque-sesion') === 'Abrir la app: hasta tener tu sesión',
+    'en Cuenta → Cómo va la app, cada parte con su nombre');
 
   console.log('\nLo que guarda la base (la de la demo) y lo que ve el coach');
   const b = crearBackendMemoria({ semilla: () => semillaDemo() });

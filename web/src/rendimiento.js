@@ -80,10 +80,21 @@ export function cronometro(nombre) {
 // El arranque: de que se empieza a cargar la página a que se ve la primera pantalla con sus datos. Una vez por
 // carga, y solo si la app ha estado a la vista todo el rato (abierta en segundo plano no dice nada)
 let arrancada = false;
+// (rendimiento, 18/12/2026) Y por partes, para saber en qué se va: cuándo estaba la app cargada (el código, leído y en
+// marcha) y cuándo se tenía la sesión. Se apuntan con el arranque, solo si el arranque cuenta
+const fases = {};
+export function faseArranque(nombre) {
+  try { if (!arrancada && !(nombre in fases) && typeof performance !== 'undefined') fases[nombre] = performance.now(); } catch { /* */ }
+}
 export function hitoArranque() {
   if (arrancada) return;
   arrancada = true;
-  try { if (!fueOculta && typeof performance !== 'undefined') medir('arranque', performance.now()); } catch { /* */ }
+  try {
+    if (!fueOculta && typeof performance !== 'undefined') {
+      medir('arranque', performance.now());
+      for (const [k, ms] of Object.entries(fases)) medir(`arranque-${k}`, ms);
+    }
+  } catch { /* */ }
 }
 
 // Si al abrir no había sesión (hay que escribir la contraseña o elegir cuenta), el arranque no dice nada: no se apunta

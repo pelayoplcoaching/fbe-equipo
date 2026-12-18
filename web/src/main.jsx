@@ -130,13 +130,15 @@ import { crearApi } from './datos/api.js';
 import { cargarListaImagenes } from './logica/imagenes.js';
 import { crearCola } from './datos/cola.js';
 import { instalarRegistro } from './registro-errores.js';
-import { instalarRendimiento, enviarRendimiento } from './rendimiento.js';
+import { instalarRendimiento, enviarRendimiento, faseArranque } from './rendimiento.js';
 
 /* global __DEMO__, __APP_VERSION__ */
 // Android/Chrome avisa de que la app se puede instalar: se guarda para ofrecer el botón «Instalar»
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__fbeInstalar = e; });
 
 async function arrancar() {
+  // (rendimiento, 18/12/2026) el código ya está cargado y en marcha: lo que va del icono hasta aquí (Cuenta → Cómo va la app)
+  faseArranque('codigo');
   // (v0.207) la lista de las ilustraciones, en su propio trozo: se pide ya, a la vez que lo demás, y se espera antes de pintar
   const listaImagenes = cargarListaImagenes().catch(() => {});
   // (belleza 363, v0.288) y, con ella, el fondo de la bienvenida de esta hora: mientras se ve la portada
@@ -163,6 +165,7 @@ async function arrancar() {
   const pedidoSinRed = new URLSearchParams(location.search).has('sinred');
   if (pedidoSinRed) { try { const u = new URL(location.href); u.searchParams.delete('sinred'); history.replaceState(history.state, '', u); } catch { /* se queda en la dirección */ } }
   await backend.iniciar({ sinEspera: pedidoSinRed || navigator.onLine === false });
+  faseArranque('sesion');
   avanzarPortada(0.65);
   const api = crearApi(backend);
   // Los errores que se escapen se apuntan en la base (Cuenta → Errores de la app); en la demo, no

@@ -97,6 +97,9 @@ export const claseDe = (entorno) => (entorno?.so === 'ios' ? 'iPhone o iPad' : e
 // Lo que se enseña, por su orden, con su nombre de la calle. Las pantallas (pantalla:<cuál>) se nombran aparte
 export const MEDIDAS = [
   ['arranque', 'Abrir la app'],
+  // (18/12/2026) en qué se va lo de abrir: desde que se toca el icono hasta tener la app cargada, y hasta tener la sesión
+  ['arranque-codigo', 'Abrir la app: hasta tenerla cargada'],
+  ['arranque-sesion', 'Abrir la app: hasta tener tu sesión'],
   ['consulta', 'Cada consulta a la base'],
   ['guardar', 'Guardar algo'],
   ['sin-red', 'Consultas que fallan por la conexión'],

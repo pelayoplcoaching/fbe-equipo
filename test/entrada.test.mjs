@@ -348,8 +348,12 @@ console.log('389 a 393 · Cuando algo va lento o mal');
   check(sw.includes("if (e.request.mode === 'navigate' && url.searchParams.has('sinred')) return guardada;") && sw.indexOf("url.searchParams.has('sinred')") > sw.indexOf('if (!guardada) return red;'),
     'y abre la página guardada sin esperar a la red (si no la hay, la de la red, como siempre)');
   check(m.includes("await backend.iniciar({ sinEspera: pedidoSinRed || navigator.onLine === false });") && m.includes("u.searchParams.delete('sinred'); history.replaceState(history.state, '', u);")
-    && b.includes('async iniciar({ sinEspera = false } = {}) {') && b.includes('const r = await sesionCon(sinEspera ? ESPERA_SIN_RED_MS : ESPERA_SESION_MS);') && /ESPERA_SIN_RED_MS = 300;/.test(b) && /ESPERA_SESION_MS = 2500;/.test(b),
+    && b.includes('async iniciar({ sinEspera = false } = {}) {') && b.includes('const r = await sesionCon(sinEspera ? ESPERA_SIN_RED_MS : guardada ? ESPERA_CON_GUARDADA_MS : ESPERA_SESION_MS);') && /ESPERA_SIN_RED_MS = 300;/.test(b) && /ESPERA_SESION_MS = 2500;/.test(b),
     'sin cobertura (o al pedirlo), la app no espera a renovar la sesión: entra con lo guardado');
+  // (rendimiento, 18/12/2026) con una sesión guardada, tampoco: si hay que renovarla, se entra ya con ella (provisional)
+  check(/ESPERA_CON_GUARDADA_MS = 150;/.test(b) && b.includes('const guardada = !conEnlace && sesionGuardada(sb.auth.storageKey);')
+    && b.includes("/access_token=|type=recovery|[?&]code=/.test(location.href)") && b.includes("if (!sesion && error?.name === 'AuthRetryableFetchError' && !conEnlace) {"),
+    'con la sesión guardada, la app no espera a renovarla al abrir (salvo al llegar de un enlace con la sesión en la dirección)');
   const sinRed = arrancar({ fecha: d });
   check(!('data-red' in sinRed.attrs) && marcadoPortada.includes('Sin conexi&oacute;n &middot; abriendo con lo guardado</p>') && css.includes('html[data-red=no] #portada .portada-sinred,') && leer('web/arranque.js').includes("if (w.navigator && w.navigator.onLine === false) r.setAttribute('data-red', 'no');"),
     'sin cobertura al abrir, la portada lo dice con su icono');
