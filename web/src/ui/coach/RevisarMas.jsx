@@ -122,23 +122,27 @@ export function HojaFrases({ generales, guardarGenerales, porTipo, setPorTipo, v
 
 // ---------------------------------------------------------------- el menú «Más» de cada tarjeta
 // opciones: { emoji, tarea, video, nota, fijada, fijar, apartar }
-export function MasAcciones({ hoy, emoji = null, tarea = null, video = null, nota = null, fijada = false, fijar = null, apartar = null, programada = null, etiqueta = null, etiquetaActual = null }) {
+// (tanda del fin de semana, 18/12/2026) Con «Visto» (si la tarjeta ya tiene «Revisado»), «Voz», «Programar» y «Mañana»,
+// que antes iban en la tarjeta. El grupo está siempre (oculto mientras no se abre): las teclas y deslizar pulsan sus botones
+export function MasAcciones({ hoy, emoji = null, tarea = null, video = null, nota = null, fijada = false, fijar = null, apartar = null, programada = null, etiqueta = null, etiquetaActual = null, visto = null, textoVisto = 'Visto 💪', voz = null, extra = null }) {
   const [abierto, setAbierto] = useState(false);
+  if (!(emoji || tarea || video || nota || fijar || apartar || programada || etiqueta || visto || voz || extra)) return null;
   return (
     <>
       <button type="button" class="btn btn-peq btn-texto revisar-mas-btn" aria-expanded={abierto ? 'true' : 'false'} onClick={() => setAbierto(!abierto)}><Icono n="opciones" /> Más</button>
-      {abierto && (
-        <div class="revisar-mas" role="group" aria-label="Más acciones">
-          {emoji && <span class="revisar-emojis">{EMOJIS_REVISAR.map((e) => <button key={e} type="button" class="btn btn-peq revisar-emoji" aria-label={`Contestar con ${e}`} onClick={() => emoji(e)}>{e}</button>)}</span>}
-          {tarea && <button type="button" class="btn btn-peq btn-texto" onClick={tarea}><Icono n="hecho" /> Mandarle una tarea</button>}
-          {video && <button type="button" class="btn btn-peq btn-texto" onClick={video}><Icono n="video" /> Pedirle un vídeo</button>}
-          {nota && <button type="button" class="btn btn-peq btn-texto" onClick={nota}><Icono n="editar" /> Para la revisión semanal</button>}
-          {programada && <button type="button" class="btn btn-peq btn-texto" onClick={programada}><Icono n="reloj" /> Contestar más tarde</button>}
-          {etiqueta && <button type="button" class="btn btn-peq btn-texto revisar-etiquetar" onClick={etiqueta}><Icono n="bandera" /> {etiquetaActual ? 'Cambiar la etiqueta' : 'Ponerle una etiqueta'}</button>}
-          {fijar && <button type="button" class="btn btn-peq btn-texto revisar-fijar" aria-pressed={fijada ? 'true' : 'false'} onClick={fijar}><Icono n="chincheta" /> {fijada ? 'Quitar de arriba' : 'Fijar arriba'}</button>}
-          {apartar && OPCIONES_APARTAR(hoy).slice(1).map(([k, t, dias]) => <button key={k} type="button" class="btn btn-peq btn-texto" onClick={() => apartar(dias)}><Icono n="reloj" /> {t}</button>)}
-        </div>
-      )}
+      <div class="revisar-mas" role="group" aria-label="Más acciones" hidden={!abierto}>
+        {visto && <button type="button" class="btn btn-peq revisar-visto" onClick={visto}>{textoVisto}</button>}
+        {voz && <button type="button" class="btn btn-peq revisar-voz" onClick={voz} aria-haspopup="dialog"><Icono n="micro" /> Voz</button>}
+        {abierto && emoji && <span class="revisar-emojis">{EMOJIS_REVISAR.map((e) => <button key={e} type="button" class="btn btn-peq revisar-emoji" aria-label={`Contestar con ${e}`} onClick={() => emoji(e)}>{e}</button>)}</span>}
+        {extra}
+        {abierto && tarea && <button type="button" class="btn btn-peq btn-texto" onClick={tarea}><Icono n="hecho" /> Mandarle una tarea</button>}
+        {abierto && video && <button type="button" class="btn btn-peq btn-texto" onClick={video}><Icono n="video" /> Pedirle un vídeo</button>}
+        {abierto && nota && <button type="button" class="btn btn-peq btn-texto" onClick={nota}><Icono n="editar" /> Para la revisión semanal</button>}
+        {abierto && programada && <button type="button" class="btn btn-peq btn-texto" onClick={programada}><Icono n="reloj" /> Contestar más tarde</button>}
+        {abierto && etiqueta && <button type="button" class="btn btn-peq btn-texto revisar-etiquetar" onClick={etiqueta}><Icono n="bandera" /> {etiquetaActual ? 'Cambiar la etiqueta' : 'Ponerle una etiqueta'}</button>}
+        {abierto && fijar && <button type="button" class="btn btn-peq btn-texto revisar-fijar" aria-pressed={fijada ? 'true' : 'false'} onClick={fijar}><Icono n="chincheta" /> {fijada ? 'Quitar de arriba' : 'Fijar arriba'}</button>}
+        {apartar && OPCIONES_APARTAR(hoy).map(([k, t, dias]) => (k === '1' || abierto) && <button key={k} type="button" class={`btn btn-peq btn-texto${k === '1' ? ' revisar-manana' : ''}`} onClick={() => apartar(dias)}><Icono n="reloj" /> {t}</button>)}
+      </div>
     </>
   );
 }

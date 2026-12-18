@@ -602,6 +602,14 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
     aplicarTema();
     return () => { document.documentElement.removeAttribute('data-sesion-noche'); aplicarTema(); };
   }, [deNoche]);
+  // (tanda del fin de semana, 18/12/2026) los copos de la temporada, quietos mientras se entrena (belleza.css); en el
+  // resumen, otra vez como siempre
+  const enSesion = !!det.datos && !det.error && !resumen;
+  useLayoutEffect(() => {
+    if (!enSesion) return undefined;
+    document.documentElement.setAttribute('data-en-sesion', '');
+    return () => document.documentElement.removeAttribute('data-en-sesion');
+  }, [enSesion]);
   if (det.cargando && !det.datos) return <div class="contenido"><Siluetas forma="sesion" texto="Cargando la sesión" /></div>;
   if (det.error) return <div class="contenido"><ErrorCaja error={det.error} reintentar={det.recargar} /><button class="btn" onClick={alCerrar}>Volver</button></div>;
   const { sesion, semana, progresionAuto } = det.datos;

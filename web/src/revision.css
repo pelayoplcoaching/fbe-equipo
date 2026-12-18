@@ -268,6 +268,8 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
 
 /* v0.196: Revisar, segunda tanda. Solo ASCII; todo con tokens. */
 .revisar-mas { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4); padding: var(--esp-6) var(--esp-8); border-radius: var(--r-10); background: var(--hoja-2); }
+/* (tanda del fin de semana) el grupo de "Mas" esta siempre en la tarjeta: cerrado, no se ve */
+.revisar-mas[hidden] { display: none; }
 .revisar-mas .btn svg, .revisar-mas-btn svg, .revisar-fotos-btn svg, .revisar-pie .btn-texto svg, .revisar-racha svg, .revisar-racha-chip svg { width: var(--ico-14); height: var(--ico-14); }
 .revisar-emojis { display: inline-flex; gap: var(--esp-2); }
 .revisar-emoji { min-width: 40px; font-size: var(--letra-16); }

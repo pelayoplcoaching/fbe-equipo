@@ -693,7 +693,7 @@ export function DiasEsencial({ p }) {
     } catch (e) { setError(e.message); }
   });
   return (
-    <section class="nota-coach dias-esencial" aria-label="Tus días de entreno">
+    <section class="nota-coach dias-esencial" aria-label="Tus días de entreno" data-aviso="pide" data-aviso-prio="70">
       <Icono n="calendario" />
       <div class="pila-s">
         <span class="peq">{pendiente

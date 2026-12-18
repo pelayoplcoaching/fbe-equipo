@@ -36,6 +36,13 @@
 .pav-pie:not(#n):not(#n)[data-apila="abierta"] > .pav-ver { justify-content: center; grid-template-columns: auto auto; padding: var(--esp-10) var(--esp-14); border-radius: var(--r-pildora); background: none; box-shadow: none; }
 .pav-pie:not(#n):not(#n)[data-apila="abierta"] > .pav-ver::before { content: none; }
 .pav-pie:not(#n):not(#n)[data-apila="abierta"] .pav-ver-f { transform: rotate(180deg); }
+/* (tanda del fin de semana, 18/12/2026) como mucho tres avisos a la vez: los que piden algo y no caben esperan debajo,
+   tras un boton como una fila ("Ver 2 avisos mas"); abierto, "Recoger los avisos" en pildora */
+[data-aviso="pide"][data-espera]:not(#n):not(#n) { display: none; }
+.pav-mas:not(#n):not(#n) > .pav-ver { padding: var(--esp-12) var(--esp-14); border-radius: var(--r-16); }
+.pav-mas:not(#n):not(#n) > .pav-ver::before { content: none; }
+.pav-mas:not(#n):not(#n)[data-mas="abierta"] > .pav-ver { justify-content: center; grid-template-columns: auto auto; padding: var(--esp-10) var(--esp-14); border-radius: var(--r-pildora); background: none; box-shadow: none; }
+.pav-mas:not(#n):not(#n)[data-mas="abierta"] .pav-ver-f { transform: rotate(180deg); }
 
 /* --- 254. Los enlaces sueltos de Hoy, en filas de acciones del mismo tamano (como las de "Que necesitas?") --- */
 .fac-grupo:not(#n):not(#n) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-8); justify-self: stretch; margin: 0; padding: 0; }

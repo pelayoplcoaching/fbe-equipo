@@ -56,6 +56,9 @@
   .cielo-noche .cielo-estrella { animation: cielo-titila 3.2s ease-in-out var(--espera, 0s) infinite alternate; }
   .cielo-amanecer .cielo-sol, .cielo-atardecer .cielo-sol { animation: cielo-respira 9s ease-in-out infinite alternate; }
   html[data-oculta] :is(.cielo-estrella, .cielo-sol, .temporada-capa i) { animation-play-state: paused; }
+  /* (tanda del fin de semana, 18/12/2026) durante la sesion los copos se quedan quietos donde iban: detras de la
+     cabecera apenas se ven y en el descanso eran un tercio del trabajo de fondo (los pone Sesion.jsx, data-en-sesion) */
+  html[data-en-sesion] .temporada-capa i { animation-play-state: paused; }
 }
 @keyframes cielo-titila { from { opacity: .25; transform: scale(.8); } to { opacity: .8; transform: scale(1); } }
 @keyframes cielo-respira { from { transform: scale(1); } to { transform: scale(1.12); } }

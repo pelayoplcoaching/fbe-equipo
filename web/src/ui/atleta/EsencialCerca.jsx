@@ -165,7 +165,7 @@ export function CercaArriba({ p, cuestionario = null, recargar, abrirSesion, irA
         </section>
       )}
       {vuelta && (
-        <section class="nota-coach cer-vuelta" data-cerca="vuelta" aria-label="Volvemos cuando quieras">
+        <section class="nota-coach cer-vuelta" data-cerca="vuelta" aria-label="Volvemos cuando quieras" data-aviso="pide" data-aviso-prio="10" data-aviso-nombre={vuelta.nunca ? 'Tu plan te está esperando' : `Llevas ${vuelta.dias} días sin entrenar`}>
           <Arte id="esencial-vuelta" />
           <Icono n="reiniciar" />
           <div class="pila-s">
@@ -215,7 +215,7 @@ function ComoVamos({ momento, n, alEnviar }) {
     } catch (e) { aviso(e.message, 'error'); }
   });
   return (
-    <section class="panel panel-pad pila-s cer-vamos" aria-labelledby="cer-vamos-t">
+    <section class="panel panel-pad pila-s cer-vamos" aria-labelledby="cer-vamos-t" data-aviso="pide" data-aviso-prio="60">
       <strong id="cer-vamos-t">{momento === 'mes' ? 'Un mes ya. ¿Cómo vamos?' : 'Tres meses. ¿Cómo vamos?'}</strong>
       <span class="peq secundario">Del 1 al 10, ¿qué nota le pones a FBE Esencial hasta ahora? Lo lee Pelayo, para mejorarlo.</span>
       <div class="cer-notas" role="group" aria-label="Tu nota, del 1 al 10" ref={escalaArrastrable}>
@@ -416,7 +416,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar, pruebasFuera = fa
         </section>
       )}
       {verVa && (
-        <section class="nota-coach cer-va" aria-label="¿Te vas?">
+        <section class="nota-coach cer-va" aria-label="¿Te vas?" data-aviso="pide" data-aviso-prio="20" data-aviso-nombre={`¿Te vas ${va.cuando}?`}>
           <Icono n="calendario" />
           <div class="pila-s">
             <span class="peq"><strong>¿Te vas {va.cuando}?</strong> Mejor decidirlo ahora que improvisarlo: una semana en pausa, una rutina de viaje o seguir igual. Las tres valen.</span>

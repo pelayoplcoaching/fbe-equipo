@@ -100,7 +100,8 @@ function useAtajos(caja, n, clave = '', extra = {}) {
       else if (e.key === 'k' || (e.key === 'ArrowUp' && actual >= 0)) { e.preventDefault(); enfocar(k <= 0 ? 0 : k - 1); }
       else if (actual >= 0 && t[actual]) {
         const boton = (sel) => t[k].querySelector(sel);
-        if (e.key === 'r') { e.preventDefault(); const b = boton('button[aria-expanded="false"]'); b?.click(); setTimeout(() => t[k].querySelector('textarea')?.focus(), 60); }
+        // («r»: el botón de comentar de la tarjeta; antes, el primero que se abría, que podía ser «Ver serie a serie»)
+        if (e.key === 'r') { e.preventDefault(); const b = boton('button.revisar-comentar[aria-expanded="false"]') || boton('button[aria-expanded="false"]'); b?.click(); setTimeout(() => t[k].querySelector('textarea')?.focus(), 60); }
         else if (e.key === 'e' || e.key === 'v' || e.key === 'm') {
           const b = boton(e.key === 'e' ? 'button.revisar-hecho' : e.key === 'v' ? 'button.revisar-visto' : 'button.revisar-manana');
           if (b) {
@@ -803,18 +804,20 @@ function Cabecera({ atleta, tipo, cuando: c, abrirAtleta, pestana }) {
 }
 
 // Los botones de cada tarjeta: comentar, «Visto 💪» (contesta y lo da por revisado), revisado, nota de voz y «Mañana»
+// (tanda del fin de semana, 18/12/2026, «Revisar más rápido»: antes, siete botones en tres filas y «Revisado» cambiaba de
+// sitio de una tarjeta a otra) Una fila: primero lo que la cierra (Revisado; en un mensaje, que no tiene, su «Visto»),
+// al lado Comentar y el resto en «Más» (Visto, Voz, Programar, Mañana y lo de siempre). Lo de «Más» está siempre en la
+// tarjeta, oculto: las teclas (v, m, p) y deslizar a la izquierda lo siguen usando. La etiqueta, al final.
 function Acciones({ abierto, setAbierto, revisar, etiquetaComentar = 'Comentar', visto = null, voz = null, manana = null, extra = null, mas = null }) {
   const x = useContext(CtxRevisar);
+  const textoVisto = x.visto || 'Visto 💪';
   return (
     <div class="fila-envolver revisar-acciones">
+      {revisar ? <button class="btn btn-peq revisar-hecho" data-deshacer="" onClick={revisar}><Icono n="hecho" /> Revisado</button>
+        : visto ? <button type="button" class="btn btn-peq revisar-visto" onClick={visto}>{textoVisto}</button> : null}
+      <button class="btn btn-peq revisar-comentar" aria-expanded={abierto ? 'true' : 'false'} onClick={() => setAbierto(!abierto)}><Icono n="mensaje" /> {abierto ? 'Cerrar' : etiquetaComentar}</button>
+      <MasAcciones hoy={x.hoy} {...(mas || {})} apartar={manana} visto={revisar ? visto : null} textoVisto={textoVisto} voz={voz} extra={extra} />
       {mas?.etiquetaActual && <button type="button" class="chip revisar-etiqueta" onClick={mas.etiqueta} aria-label={`Etiqueta: ${mas.etiquetaActual}. Cambiarla`}><Icono n="bandera" /> {mas.etiquetaActual}</button>}
-      <button class="btn btn-peq" aria-expanded={abierto ? 'true' : 'false'} onClick={() => setAbierto(!abierto)}><Icono n="mensaje" /> {abierto ? 'Cerrar' : etiquetaComentar}</button>
-      {visto && <button type="button" class="btn btn-peq revisar-visto" onClick={visto}>{x.visto || 'Visto 💪'}</button>}
-      {revisar && <button class="btn btn-peq revisar-hecho" data-deshacer="" onClick={revisar}><Icono n="hecho" /> Revisado</button>}
-      {voz && <button type="button" class="btn btn-peq revisar-voz" onClick={voz} aria-haspopup="dialog"><Icono n="micro" /> Voz</button>}
-      {manana && <button type="button" class="btn btn-peq btn-texto revisar-manana" onClick={() => manana(1)}><Icono n="reloj" /> Mañana</button>}
-      {extra}
-      {mas && <MasAcciones hoy={x.hoy} {...mas} apartar={manana} />}
     </div>
   );
 }

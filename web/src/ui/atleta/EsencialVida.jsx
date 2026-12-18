@@ -581,7 +581,7 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
         </section>
       )}
       {sugerencia === 'dias' && (
-        <section class="nota-coach vid-dias" aria-label="Tus días de verdad">
+        <section class="nota-coach vid-dias" aria-label="Tus días de verdad" data-aviso="pide" data-aviso-prio="45">
           <Icono n="calendario" />
           <div class="pila-s">
             <strong>Últimamente entrenas {nombreDias(reales.dias)}</strong>
@@ -594,7 +594,7 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
         </section>
       )}
       {sugerencia === 'sube' && (
-        <section class="nota-coach vid-sube" aria-label="¿Pasamos a tres días?">
+        <section class="nota-coach vid-sube" aria-label="¿Pasamos a tres días?" data-aviso="pide" data-aviso-prio="50">
           <Icono n="progreso" />
           <div class="pila-s">
             <strong>Cuatro semanas completas con dos días. ¿Pasamos a tres?</strong>
@@ -607,7 +607,7 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
         </section>
       )}
       {sugerencia === 'basta' && (
-        <section class="nota-coach vid-basta" aria-label="Un paso más">
+        <section class="nota-coach vid-basta" aria-label="Un paso más" data-aviso="pide" data-aviso-prio="55">
           <Icono n="mensaje" />
           <div class="pila-s">
             <span class="peq">{basta.texto}</span>
@@ -622,7 +622,7 @@ export function VidaArriba({ p, cuestionario = null, recargar, irA = null }) {
         </section>
       )}
       {sugerencia === 'mudo' && (
-        <section class="nota-coach vid-mudo" aria-label="Los avisos">
+        <section class="nota-coach vid-mudo" aria-label="Los avisos" data-aviso="pide" data-aviso-prio="40">
           <Icono n="campana" />
           <div class="pila-s">
             <strong>No te está llegando ningún aviso</strong>

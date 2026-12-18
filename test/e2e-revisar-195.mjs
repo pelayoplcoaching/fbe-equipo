@@ -115,14 +115,16 @@ export async function probarRevisar195({ navegador, check, base = 'http://localh
 
     // «Visto 💪»: se va y el foco pasa a la siguiente
     let n = await numSub();
+    // (tanda del fin de semana) en una tarjeta con «Revisado», «Visto», «Voz» y «Mañana» van en «Más»
+    const enTarjeta = async (t, sel) => { const b = t.locator(sel).first(); if (!(await b.isVisible())) await t.locator('button.revisar-mas-btn[aria-expanded="false"]').first().click(); await b.click(); };
     const conVisto = tarjetas().filter({ has: p.locator('button.revisar-visto') }).first();
-    await conVisto.locator('button.revisar-visto').click();
+    await enTarjeta(conVisto, 'button.revisar-visto');
     check(await hasta(async () => (await numSub()) === n - 1), '«Visto 💪» contesta y la quita de la lista');
     check(await hasta(async () => p.evaluate(() => !!document.activeElement?.closest?.('.tarjeta-revisar'))), 'y el foco pasa a la tarjeta siguiente');
 
     // «Mañana»
     n = await numSub();
-    await tarjetas().filter({ has: p.locator('button.revisar-manana') }).first().locator('button.revisar-manana').click();
+    await enTarjeta(tarjetas().filter({ has: p.locator('button.revisar-manana') }).first(), 'button.revisar-manana');
     check(await hasta(async () => (await numSub()) === n - 1), '«Mañana» la aparta de la lista');
     const verPos = p.getByRole('button', { name: /dejado para otro día/ });
     check(await hasta(async () => verPos.isVisible()), 'y se puede ver lo apartado');
@@ -166,7 +168,7 @@ export async function probarRevisar195({ navegador, check, base = 'http://localh
     await hoja.waitFor({ state: 'hidden' }).catch(() => {});
 
     // La nota de voz (solo se abre: aquí no hay micro)
-    await tarjetas().filter({ has: p.locator('button.revisar-voz') }).first().locator('button.revisar-voz').click();
+    await enTarjeta(tarjetas().filter({ has: p.locator('button.revisar-voz') }).first(), 'button.revisar-voz');
     const voz = p.getByRole('dialog', { name: /Nota de voz para/ });
     check(await hasta(async () => voz.isVisible()) && await voz.getByRole('button', { name: 'Grabar la nota' }).isVisible(), 'la nota de voz se graba desde la tarjeta');
     await p.keyboard.press('Escape');

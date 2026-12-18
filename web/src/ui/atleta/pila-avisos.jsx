@@ -7,7 +7,7 @@ import { render } from 'preact';
 import { Icono } from '../comunes.jsx';
 import { vibrar } from '../hapticos.js';
 import { sinMovimiento } from '../transiciones.js';
-import { seApila, cimaDe, rotuloPila, debajoDe } from '../../logica/pila-avisos.js';
+import { seApila, cimaDe, rotuloPila, debajoDe, queEsperan, rotuloMas } from '../../logica/pila-avisos.js';
 import { EVENTO_PILA, quiereApilar } from './pila-pref.js';
 
 const nombreDe = (el) => (el.dataset.avisoNombre || el.getAttribute('aria-label') || document.getElementById(el.getAttribute('aria-labelledby') || '')?.textContent || '').trim();
@@ -57,12 +57,57 @@ export function instalarPila(raiz) {
       </button>
     ) : null, pie);
   }
-  const mo = new MutationObserver(pintar);
+  // (tanda del fin de semana, 18/12/2026, «Hoy más corto») como mucho tres avisos a la vez: los que piden algo y no
+  // caben esperan debajo, con «Ver N avisos más» tras el último de ellos (logica/pila-avisos.js, queEsperan)
+  let masAbierta = false, antesMas = '';
+  const pieMas = document.createElement('div');
+  pieMas.className = 'pav-pie pav-mas';
+  const piden = () => [...raiz.querySelectorAll('[data-aviso="pide"]')];
+  const cambiarMas = () => {
+    masAbierta = !masAbierta;
+    vibrar('elegir');
+    pintarMas();
+    if (masAbierta) {
+      const primero = piden().find((el) => el.hasAttribute('data-espero'));
+      if (primero && !sinMovimiento()) { try { primero.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } catch { /* sin animaciones */ } }
+      try { primero?.scrollIntoView({ block: 'nearest' }); } catch { /* */ }
+    }
+    pieMas.querySelector('button')?.focus?.({ preventScroll: true });
+  };
+  function pintarMas() {
+    const ps = piden();
+    const infos = lista();
+    const apila = quiereApilar();
+    const huecosInfo = !infos.length ? 0 : seApila(infos.length, apila) ? 1 : infos.length;
+    const esperan = apila ? queEsperan(ps.map((el) => ({ prio: el.dataset.avisoPrio })), huecosInfo) : new Set();
+    if (!esperan.size) masAbierta = false;
+    const tras = esperan.size ? ps[ps.length - 1] : null;
+    if (tras ? pieMas.previousElementSibling !== tras : pieMas.isConnected) { if (tras) tras.after(pieMas); else pieMas.remove(); }
+    const nombres = ps.filter((el, i) => esperan.has(i)).map(nombreDe);
+    const firma = `${esperan.size ? (masAbierta ? 'a' : 'c') : ''}|${[...esperan].join(',')}|${nombres.join('|')}`;
+    if (firma === antesMas) return;
+    antesMas = firma;
+    ps.forEach((el, i) => {
+      if (esperan.has(i)) el.dataset.espero = ''; else delete el.dataset.espero;
+      if (esperan.has(i) && !masAbierta) el.dataset.espera = ''; else delete el.dataset.espera;
+    });
+    if (esperan.size) pieMas.dataset.mas = masAbierta ? 'abierta' : 'cerrada';
+    render(esperan.size ? (
+      <button type="button" class="pav-ver" aria-expanded={masAbierta ? 'true' : 'false'} onClick={cambiarMas}>
+        <span class="pav-ver-t">{rotuloMas(esperan.size, masAbierta)}</span>
+        {!masAbierta && <span class="pav-ver-s">{debajoDe(nombres, -1)}</span>}
+        <Icono n="abajo" class="pav-ver-f" />
+      </button>
+    ) : null, pieMas);
+  }
+  const todo = () => { pintar(); pintarMas(); };
+  const mo = new MutationObserver(todo);
   mo.observe(raiz, { childList: true, subtree: true });
-  window.addEventListener(EVENTO_PILA, pintar);
-  pintar();
+  window.addEventListener(EVENTO_PILA, todo);
+  todo();
   return () => {
-    mo.disconnect(); window.removeEventListener(EVENTO_PILA, pintar); render(null, pie); pie.remove();
+    mo.disconnect(); window.removeEventListener(EVENTO_PILA, todo); render(null, pie); pie.remove(); render(null, pieMas); pieMas.remove();
     for (const el of lista()) { delete el.dataset.cima; delete el.dataset.bajo; }
+    for (const el of piden()) { delete el.dataset.espera; delete el.dataset.espero; }
   };
 }
