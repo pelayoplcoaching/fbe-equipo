@@ -3,6 +3,7 @@
 // La lógica, en logica/apuntes-practica.js. Cada ejercicio avisa al acabar con alAcabar({ bien, resumen }).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Icono, Hoja, useSinCoach } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { barajar, notaEmparejar, ordenBueno, cuentas1rm, filaRirpe, RIR_RPE } from '../../logica/apuntes-practica.js';
 import { VideoYoutube } from '../YouTube.jsx';
 import { vibrar } from '../hapticos.js';
@@ -241,6 +242,8 @@ export function GrabarYComparar({ video = null, nombre = '', clave = '', ejercic
   return (
     <Hoja titulo="Grábate y compáralo" alCerrar={alCerrar} ancho>
         <div class="comparar">
+          {/* (imágenes, 18/12/2026) «Tu técnica, revisada por ti» (FBE Esencial): su dibujo, antes de grabar */}
+          {propia && !mio && !antes && <Imagen id="esencial-tecnica-propia" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />}
           {clave && <p class="comparar-clave"><Icono n="diana" />{clave}</p>}
           <div class={`comparar-videos${mio || antes ? ' con-mio' : ''}`}>
             <figure class="comparar-tuyo">

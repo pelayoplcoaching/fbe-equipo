@@ -322,6 +322,7 @@ export function HojaNormas({ alCerrar, alLeer = null, normasEquipo = null }) {
   return (
     <Hoja titulo={NORMAS_COMUNIDAD.titulo} alCerrar={alCerrar}>
       <div class="pila">
+        <Imagen id="equipo-normas" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
         <ListaNormas />
         {normasEquipo && <TextoNormasEquipo texto={normasEquipo} nombreCoach={Tc} />}
         {alLeer && <button class="btn btn-primario btn-grande" onClick={alLeer}><Icono n="hecho" /> He leído las normas</button>}

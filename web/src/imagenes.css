@@ -316,6 +316,8 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 .intro-ilu { display: flex; gap: var(--esp-12); align-items: center; }
 .intro-ilu > p { margin: 0; flex: 1; min-width: 0; }
 .intro-ilu-img { flex: none; width: 64px; height: 64px; border-radius: var(--r-16); object-fit: cover; }
+/* (imagenes, 18/12/2026) el dibujo pequeno de arriba de las hojas de Lo tuyo (tu nombre, tu porque, tu meta...), centrado */
+.lt-ilu { display: block; width: 72px; height: 72px; margin: 0 auto var(--esp-4); border-radius: var(--r-16); object-fit: cover; }
 /* La voz de tu coach: las ondas junto al botón */
 .voz-coach:has(> .voz-coach-img) { display: flex; gap: var(--esp-10); align-items: center; flex-wrap: wrap; }
 .voz-coach-img { flex: none; width: 40px; height: 40px; border-radius: var(--r-s); object-fit: cover; }
@@ -326,7 +328,7 @@ img.portada-foto { object-fit: cover; object-position: 78% 50%; }
 .panel-pad > .franja-pegada.franja-album { object-position: 50% 50%; }
 .album-img { flex: none; width: 34px; height: 34px; border-radius: var(--r-10); object-fit: cover; }
 @media print { .informe-salud-ilu { display: none !important; } }
-@media (forced-colors: active) { .ico-ilu, .intro-ilu-img, .voz-coach-img, .reto-mes-img, .album-img { display: none; } }
+@media (forced-colors: active) { .ico-ilu, .intro-ilu-img, .lt-ilu, .voz-coach-img, .reto-mes-img, .album-img { display: none; } }
 
 /* ---------------------------------------------------------------- (imágenes de las 48 h) Bloque AF: para el coach, y su primer mes */
 .lo-que-funciona.con-ilu { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--esp-12); }

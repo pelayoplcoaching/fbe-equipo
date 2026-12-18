@@ -406,6 +406,7 @@ function HojaEvitados({ inicial, alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Lo que prefieres evitar" alCerrar={alCerrar}>
       <div class="pila evitados-hoja">
+        <Imagen id="perfil-evitar" clase="lt-ilu" tamanos="72px" />
         <p class="peq secundario">{suyo ? 'Tu plan no cambia; al cambiar un ejercicio en la sesión, estos no saldrán entre las alternativas.' : 'Tu coach lo verá en tu ficha y con un aviso si te lo pone. Tu programación no cambia; al cambiar un ejercicio en la sesión, estos no saldrán entre las alternativas.'}</p>
         {lista.length > 0 ? (
           <ul class="lista evitados-lista">

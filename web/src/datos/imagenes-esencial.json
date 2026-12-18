@@ -1630,5 +1630,53 @@
       "1080": "imagenes/esencial/esencial-llegada-ya-eres-1080.173d63c9.webp"
     },
     "color": "#4d3866"
+  },
+  "esencial-primer-mes": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-primer-mes-240.ec03f16d.webp",
+      "720": "imagenes/esencial/esencial-primer-mes-720.03d49908.webp",
+      "1080": "imagenes/esencial/esencial-primer-mes-1080.3220d53c.webp"
+    },
+    "color": "#423464"
+  },
+  "esencial-anio": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-anio-240.9a5cfd4a.webp",
+      "720": "imagenes/esencial/esencial-anio-720.7d007cd7.webp",
+      "1080": "imagenes/esencial/esencial-anio-1080.c618ec30.webp"
+    },
+    "color": "#473577"
+  },
+  "esencial-grupo-salida": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-grupo-salida-240.48f5e2e2.webp",
+      "720": "imagenes/esencial/esencial-grupo-salida-720.848e7c19.webp",
+      "1080": "imagenes/esencial/esencial-grupo-salida-1080.d7935e87.webp"
+    },
+    "color": "#4d3972"
+  },
+  "esencial-pago-pausa": {
+    "proporcion": [
+      16,
+      9
+    ],
+    "archivos": {
+      "240": "imagenes/esencial/esencial-pago-pausa-240.0efa6e69.webp",
+      "720": "imagenes/esencial/esencial-pago-pausa-720.6e7b3b53.webp",
+      "1080": "imagenes/esencial/esencial-pago-pausa-1080.86787645.webp"
+    },
+    "color": "#30225b"
   }
 }

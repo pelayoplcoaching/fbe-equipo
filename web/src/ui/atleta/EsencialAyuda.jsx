@@ -967,6 +967,7 @@ function HojaPreguntaMes({ alCerrar, alRespuestas = null }) {
   return (
     <Hoja titulo="La pregunta del mes" alCerrar={alCerrar}>
       <div class="pila ayu-directo">
+        <Imagen id="esencial-pregunta-mes" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
         <p class="secundario">Si no encuentras tu duda en Respuestas, mándasela a Pelayo: una pregunta al mes. Pelayo publica algunas, escritas por él y sin tu nombre, para que las votéis quienes vais por vuestra cuenta. Cada mes contesta las tres más votadas, y quedan en Respuestas para todos. No es un chat: no hay respuesta uno a uno.</p>
         {sin100 ? <p class="peq ayu-def">Aún no se pueden mandar preguntas desde aquí. Mientras tanto, escríbela a <a href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a>.</p>
           : suya ? (

@@ -25,6 +25,7 @@ export function HojaTrato({ actual, alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Cómo te hablamos" alCerrar={alCerrar}>
       <div class="pila trato-hoja">
+        <Imagen id="perfil-tono" clase="lt-ilu" tamanos="72px" />
         <fieldset class="campo"><legend>En qué género</legend>
           <div class="segmentos" role="group" aria-label="En qué género">
             {GENEROS.map(([k, n]) => <button type="button" key={k} aria-pressed={genero === k ? 'true' : 'false'} onClick={() => setGenero(k)}>{n}</button>)}
@@ -54,6 +55,7 @@ export function HojaCelebrar({ alCerrar }) {
   return (
     <Hoja titulo="Qué celebrar" alCerrar={alCerrar}>
       <div class="pila celebrar-hoja">
+        <Imagen id="perfil-celebrar" clase="lt-ilu" tamanos="72px" />
         <p class="peq secundario">Para cada momento, cómo quieres que lo celebremos. Se guarda en este móvil.</p>
         {MOMENTOS_CELEBRAR.map(([k, n]) => (
           <div class="celebrar-fila" key={k}>
@@ -92,6 +94,7 @@ export function HojaMeta({ actual, alCerrar, alGuardar }) {
   return (
     <Hoja titulo="Tu meta" alCerrar={alCerrar}>
       <div class="pila meta-hoja">
+        <Imagen id="perfil-meta" clase="lt-ilu" tamanos="72px" />
         <p class="peq secundario">Algo con nombre y, si quieres, con día y con cifra: una competición, una carrera, tu primera dominada… {sinCoach ? 'La ve Pelayo; nadie más.' : 'Tu coach la verá.'} No pongas aquí datos de salud ni tu peso corporal: para eso está el check-in.</p>
         <div class="campo"><label for="meta-nombre">Tu meta</label>
           <input id="meta-nombre" class="entrada" maxLength={60} value={nombre} placeholder="Mi primera competición" onInput={(e) => setNombre(e.currentTarget.value)} /></div>

@@ -361,6 +361,7 @@ export function TarjetaPago() {
   const enLaApp = esApp();
   return (
     <section class="nota-coach tarjeta-pago" aria-label="Tu pago" role="status">
+      <Arte id="esencial-pago-pausa" />
       <Icono n="pausa" />
       <div class="pila-s">
         <strong>{TEXTOS_PAGO.titulo}</strong>
@@ -710,6 +711,7 @@ export function DiasEsencial({ p }) {
       {hoja && (
         <Hoja titulo={otro === 3 ? 'Pasar a tres días' : 'Volver a dos días'} alCerrar={() => setHoja(false)}>
           <div class="pila">
+            <Imagen id="esencial-tres-dias" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
             {otro === 3 ? <>
               <p>Los días 1 y 3, la sesión de siempre, con los kilos que llevas; el día 2, sus alternativas (sentadilla a un banco, puente de glúteo, flexiones, remo en máquina y curl): busca el peso con el que te sobren 2. Que no vayan seguidos.</p>
               <p class="peq secundario">Antes de pedirlo, mira tu registro: si las series acaban con cuatro o cinco repeticiones de margen, no te faltan días, te falta apretar.</p>

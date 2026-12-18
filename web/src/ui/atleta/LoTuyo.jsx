@@ -13,6 +13,9 @@ import { GENEROS, TONOS } from '../../logica/trato.js';
 import { leerAjustes } from '../ajustes.js';
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, GrupoIos, FilaIos } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
+// (imágenes, 18/12/2026) el dibujo pequeño de arriba de cada hoja de «Lo tuyo»
+const ILU_LO_TUYO = { apodo: 'perfil-nombre', porque: 'perfil-porque', favoritos: 'perfil-tres', musica: 'perfil-musica', cancion: 'perfil-cancion', cumple: 'perfil-cumple' };
 import { LIMITES, limpiarPersonal, urlMusica, cumpleValido } from '../../logica/personal.js';
 import { MESES_LARGOS } from '../../logica/mes.js';
 import { conEntrenamiento } from '../../logica/nivel.js';
@@ -98,6 +101,7 @@ function HojaLoTuyo({ campo, actual, alCerrar, alGuardar }) {
   return (
     <Hoja titulo={TITULOS[campo]} alCerrar={alCerrar}>
       <form class="pila lo-tuyo-form" onSubmit={guardar}>
+        {ILU_LO_TUYO[campo] && <Imagen id={ILU_LO_TUYO[campo]} clase="lt-ilu" tamanos="72px" />}
         {campo === 'apodo' && (
           <div class="campo">
             <label for="lt-apodo">Tu nombre en la app</label>

@@ -3,6 +3,7 @@
 // una propuesta: solo sale como objetivo cuando el coach la acepta.
 import { useState } from 'preact/hooks';
 import { useApp, useCarga, Hoja, Icono, Paso, usePreferencia, useUnaVez } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import { tiposPara, limpiarPropuesta, textoPropuesta, ritmoCarrera, tocaCuestionario, posponerHasta, propuestasVisibles, NOMBRE_TIPO_PROPUESTA, MAX_PROPUESTAS, MAX_TITULO, MAX_MOTIVO } from '../../logica/objetivos-atleta.js';
 import { mejorReciente, REPS_MAX_OBJETIVO } from '../../logica/objetivos.js';
 import { e1rm, num } from '../../logica/calculos.js';
@@ -108,6 +109,7 @@ export function HojaObjetivos({ salud, otraVez = false, pendientes = 0, alCerrar
   return (
     <Hoja titulo="Tus objetivos" alCerrar={alCerrar}>
       <form class="pila cuestionario cuestionario-objetivos" onSubmit={siguiente} noValidate>
+        {paso === 0 && <Imagen id="esencial-objetivos" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />}
         <div class="pila-s">
           <div class="separa"><strong>{paso === 0 ? '¿Qué quieres conseguir?' : NOMBRE_PASO[tipo]}</strong><span class="peq secundario num">Paso {paso + 1} de {total}</span></div>
           <div class="progreso-barra" role="img" aria-label={`Paso ${paso + 1} de ${total}`}><span style={{ width: `${((paso + 1) / total) * 100}%` }} /></div>

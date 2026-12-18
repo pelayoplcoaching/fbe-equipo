@@ -6,6 +6,7 @@
 // Estilos: en línea (objeto R), para no engordar la hoja común.
 import { useEffect, useState } from 'preact/hooks';
 import { useApp, useCarga, useUnaVez, Icono, Hoja, IcoIos } from '../comunes.jsx';
+import { Imagen } from '../Imagen.jsx';
 import * as juntos from '../../datos/api-juntos.js';
 import { RACHA, limpiarCodigo, codigoValido, codigoDeEnlace, enlaceRacha, textoSemanas, todosCumplen, lesFalta, RESULTADO_UNIRSE, RESULTADO_TOQUE } from '../../logica/juntos.js';
 import { WEB_APP } from '../../logica/version-nativa.js';
@@ -135,6 +136,7 @@ export function HojaRacha({ codigo = null, alCerrar }) {
   return (
     <Hoja titulo="Racha compartida" alCerrar={alCerrar}>
       <div class="pila">
+        <Imagen id="esencial-racha-compartida" clase="franja-ilu franja-hoja" tamanos="(min-width: 640px) 560px, 92vw" />
         <p class="secundario">Entrenad «juntos» aunque cada uno vaya a lo suyo. Cada semana en que todos hacéis al menos la mitad de vuestras sesiones, la racha suma. Una semana en pausa o sin sesiones no la rompe. Va por semanas, no por días: descansar también cuenta.</p>
         <p class="mini terciario">Los demás solo ven tu nombre de pila y si has cumplido tu semana: ni tus kilos ni tus sesiones. Puedes darle un toque a quien le falte, una vez por semana.</p>
         {sin134 ? <p class="peq secundario">La racha compartida aún no está lista. Vuelve a mirarlo en unos días.</p> : <>

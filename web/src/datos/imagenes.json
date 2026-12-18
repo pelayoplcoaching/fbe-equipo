@@ -9706,5 +9706,192 @@
       "320": "imagenes/coach/vuelve-320.39c7f13f.webp"
     },
     "color": "#403368"
+  },
+  "esencial-tecnica-propia": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/esencial/esencial-tecnica-propia-720.2ff97722.webp",
+      "1080": "imagenes/esencial/esencial-tecnica-propia-1080.60e19dad.webp"
+    },
+    "color": "#403272"
+  },
+  "esencial-objetivos": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/esencial/esencial-objetivos-720.5ff7d405.webp",
+      "1080": "imagenes/esencial/esencial-objetivos-1080.dd43facc.webp"
+    },
+    "color": "#49377e"
+  },
+  "esencial-pregunta-mes": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/esencial/esencial-pregunta-mes-720.d2b8ecd1.webp",
+      "1080": "imagenes/esencial/esencial-pregunta-mes-1080.72484145.webp"
+    },
+    "color": "#5d4365"
+  },
+  "esencial-tres-dias": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/esencial/esencial-tres-dias-720.a2da981d.webp",
+      "1080": "imagenes/esencial/esencial-tres-dias-1080.2dc57cd0.webp"
+    },
+    "color": "#523c76"
+  },
+  "esencial-racha-compartida": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/equipo/esencial-racha-compartida-720.72197c5d.webp",
+      "1080": "imagenes/equipo/esencial-racha-compartida-1080.1cdbd058.webp"
+    },
+    "color": "#3c2c67"
+  },
+  "equipo-normas": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/equipo/equipo-normas-720.20308cec.webp",
+      "1080": "imagenes/equipo/equipo-normas-1080.96ecd7c5.webp"
+    },
+    "color": "#443378"
+  },
+  "sabe-de-ti": {
+    "proporcion": [
+      5,
+      2
+    ],
+    "archivos": {
+      "720": "imagenes/vida/sabe-de-ti-720.08bcbb1c.webp",
+      "1080": "imagenes/vida/sabe-de-ti-1080.48b68f4d.webp"
+    },
+    "color": "#5b4980"
+  },
+  "perfil-nombre": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-nombre-160.506e411c.webp",
+      "320": "imagenes/vida/perfil-nombre-320.562480d9.webp"
+    },
+    "color": "#41326e"
+  },
+  "perfil-porque": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-porque-160.40e196fb.webp",
+      "320": "imagenes/vida/perfil-porque-320.96ca0acb.webp"
+    },
+    "color": "#3d2b5a"
+  },
+  "perfil-tres": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-tres-160.0efbc591.webp",
+      "320": "imagenes/vida/perfil-tres-320.256f56ec.webp"
+    },
+    "color": "#34235b"
+  },
+  "perfil-musica": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-musica-160.812b51ff.webp",
+      "320": "imagenes/vida/perfil-musica-320.cd02f8ea.webp"
+    },
+    "color": "#483778"
+  },
+  "perfil-cancion": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-cancion-160.9a86f90c.webp",
+      "320": "imagenes/vida/perfil-cancion-320.0b156606.webp"
+    },
+    "color": "#403165"
+  },
+  "perfil-cumple": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-cumple-160.8cc7ec5f.webp",
+      "320": "imagenes/vida/perfil-cumple-320.b07a6f1b.webp"
+    },
+    "color": "#3a2b5c"
+  },
+  "perfil-tono": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-tono-160.5da53bec.webp",
+      "320": "imagenes/vida/perfil-tono-320.e4ff3bf7.webp"
+    },
+    "color": "#50417c"
+  },
+  "perfil-meta": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-meta-160.cab8ffb0.webp",
+      "320": "imagenes/vida/perfil-meta-320.edf3f981.webp"
+    },
+    "color": "#352854"
+  },
+  "perfil-celebrar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-celebrar-160.a55ea329.webp",
+      "320": "imagenes/vida/perfil-celebrar-320.37c9ea15.webp"
+    },
+    "color": "#3d2d6c"
+  },
+  "perfil-evitar": {
+    "proporcion": [
+      1,
+      1
+    ],
+    "archivos": {
+      "160": "imagenes/vida/perfil-evitar-160.28298e1a.webp",
+      "320": "imagenes/vida/perfil-evitar-320.cf9a3f96.webp"
+    },
+    "color": "#4d3a7d"
   }
 }

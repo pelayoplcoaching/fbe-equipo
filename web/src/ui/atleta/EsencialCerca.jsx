@@ -23,7 +23,7 @@ import * as juntos from '../../datos/api-juntos.js';
 import { contestadasNuevas, lineaGrupo, lineaSemanaGrupo } from '../../logica/juntos.js';
 import { perezoso } from '../perezoso.jsx';
 // (F5) sus ilustraciones: «Tu trimestre» y «Lo que la app ha hecho por ti»
-import { Arte, hayArte } from './EsencialArte.jsx';
+import { Arte, ArteMini, hayArte } from './EsencialArte.jsx';
 // (v0.250, 117) «Tu trimestre», con la comida: el ritmo real del peso frente al previsto (quien lleva nutrición)
 import { ritmoDelTrimestre } from '../../logica/esencial-comida.js';
 import { planVigente } from '../../logica/nutricion.js';
@@ -408,7 +408,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar, pruebasFuera = fa
       )}
       {lineaGrupo(grupo.datos) && (
         <section class="cer-reto" aria-label="Tu grupo" data-aviso="info">
-          <span class="cer-reto-i"><Icono n="equipo" width="18" height="18" /></span>
+          {hayArte('esencial-grupo-salida') ? <ArteMini id="esencial-grupo-salida" /> : <span class="cer-reto-i"><Icono n="equipo" width="18" height="18" /></span>}
           <span class="pila-xs">
             <strong class="peq">{lineaGrupo(grupo.datos)}</strong>
             <span class="peq secundario">{lineaSemanaGrupo(grupo.datos)}.</span>
