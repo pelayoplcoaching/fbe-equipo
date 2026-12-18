@@ -558,6 +558,10 @@ const logicaAnalisis = () => import('../logica/analisis.js');
 // opciones.cubrir: false apaga lo de la v0.208 (las lecturas que se cubren, datos/lecturas.js, y las funciones de consulta
 // compartidas): para pruebas que cuentan las consultas de una función concreta (el historial que baja solo lo reciente),
 // sin que la anterior le sirva lo que pide
+// (rendimiento, 18/12/2026) Para preguntar a la vez si la base tiene cada migración (api.versionLegal): true solo si contesta
+// true (sondaSi) o algo (sondaHay); si falla, false
+const sondaSi = (f) => Promise.resolve().then(f).then((x) => x === true, () => false);
+const sondaHay = (f) => Promise.resolve().then(f).then((x) => !!x, () => false);
 export function crearApi(backend, opciones = {}) {
   // Cualquier escritura invalida lo que se haya guardado en memoria (el historial compartido, abajo)
   let generacion = 0;
@@ -2047,93 +2051,100 @@ export function crearApi(backend, opciones = {}) {
     // la más nueva que admite esa base
     // (v0.72) La 2026-12.11 solo con la 044 (lo que describe: eventos, programados, el panel, el atleta de la semana y la
     // moderación); con la 043 pero sin la 044, la 2026-12.10
+    // (rendimiento, 18/12/2026) Todas las preguntas («¿está la migración tal?») salen a la vez y se miran en el mismo orden de
+    // siempre: vale la primera que falte. Antes iban una detrás de otra, unas 45 al abrir la app: con 250 ms cada consulta, unos
+    // 10 segundos en los que el aviso de privacidad (y, detrás de él, las novedades) no sabía si salir
     async versionLegal() {
       if (versionSinRevision(VERSION_LEGAL) === VERSION_LEGAL) return VERSION_LEGAL;
-      if ((await api.video037().catch(() => null)) !== true) return versionSinRevision(VERSION_LEGAL);
-      if ((await api.comunidad043().catch(() => null)) !== true) return VERSION_LEGAL_SIN_043;
-      if ((await api.comunidad044().catch(() => null)) !== true) return VERSION_LEGAL_SIN_044;
-      // (v0.73) la 2026-12.12 solo con la 045 (los aniversarios, el mes en el equipo, los hitos, las reacciones y pegatinas y
-      // los momentos de 24 horas); con la 044 pero sin la 045, la 2026-12.11
-      // (v0.95) con la 045, la 2026-12.13 (cómo va la app: se mide en el móvil aunque falte la 049, que solo hace falta para mandarlo)
-      if ((await api.comunidad045().catch(() => null)) !== true) return VERSION_LEGAL_SIN_045;
-      // (v0.104) la 2026-12.14 solo con la 050 (lo que eliges para tu app); con la 045 pero sin la 050, la 2026-12.13
-      if ((await api.personal050().catch(() => null)) !== true) return VERSION_LEGAL_SIN_050;
-      // (v0.107) la 2026-12.15 solo con la 050 ampliada (tu música); con la de la v0.104, la 2026-12.14
-      if ((await api.musica050().catch(() => null)) !== true) return VERSION_LEGAL_SIN_MUSICA;
-      // (v0.110) la 2026-12.16 solo con la 051 (Salud del iPhone, calendario y WhatsApp); sin ella, la 2026-12.15
-      if ((await api.integraciones051().catch(() => null)) !== true) return VERSION_LEGAL_SIN_051;
-      // (v0.117) la 2026-12.17 solo con la 053 (lo social del equipo); con la 051 pero sin la 053, la 2026-12.16
-      if ((await api.comunidad053().catch(() => null)) !== true) return VERSION_LEGAL_SIN_053;
-      // (054) el cierre de las sesiones
-      if ((await api.cierre054().catch(() => null)) !== true) return VERSION_LEGAL_SIN_054;
-      // (v0.133) el recetario del equipo (055) y la carrera (056); (v0.135) con la 056, la 2026-12.21 (el escáner de productos, sin migración)
-      if ((await api.recetario055().catch(() => null)) !== true) return VERSION_LEGAL_SIN_055;
-      if ((await api.carrera056().catch(() => null)) !== true) return VERSION_LEGAL_SIN_056;
-      // (v0.141) el modo reloj (058): con la 056 pero sin la 058, la 2026-12.21
-      if ((await api.reloj058().catch(() => null)) !== true) return VERSION_LEGAL_SIN_058;
-      // (v0.145) los vídeos de YouTube (059): con la 058 pero sin la 059, la 2026-12.23
-      if ((await api.youtube059().catch(() => null)) !== true) return VERSION_LEGAL_SIN_059;
-      // (v0.148) los descansos (060): con la 059 pero sin la 060, la 2026-12.24
-      if ((await api.descansos060().catch(() => null)) !== true) return VERSION_LEGAL_SIN_060;
-      // (v0.149) la clasificación de La travesía y los apuntes del coach (061): con la 060 pero sin la 061, la 2026-12.25
-      if ((await api.descansos061().catch(() => null)) !== true) return VERSION_LEGAL_SIN_061;
-      // (v0.152) lo de La travesía en la base (062): con la 061 pero sin la 062, la 2026-12.26
-      if ((await api.travesia062().catch(() => null)) !== true) return VERSION_LEGAL_SIN_062;
-      // (v0.153) el rastro, la liga, el reto y la fiesta (063): con la 062 pero sin la 063, la 2026-12.27
-      if ((await api.travesia063().catch(() => null)) !== true) return VERSION_LEGAL_SIN_063;
-      // (v0.154) los apuntes con los demás (064 y 065): con la 063 pero sin la 065, la 2026-12.28
-      if ((await api.apuntes065().catch(() => null)) !== true) return VERSION_LEGAL_SIN_065;
-      // (v0.155) cómo le hablamos y su meta (066): con la 065 pero sin la 066, la 2026-12.29
-      if ((await api.personal066().catch(() => null)) !== true) return VERSION_LEGAL_SIN_066;
-      // (v0.157) la agenda, el manual, la voz del coach y «Busco compañero» (069 y 070): con la 066 pero sin la 070, la 2026-12.30
-      if ((await api.personal070().catch(() => null)) !== true) return VERSION_LEGAL_SIN_070;
-      // (v0.160) la música 3 (072): con la 070 pero sin la 072, la 2026-12.31
-      if ((await api.musica072().catch(() => null)) !== true) return VERSION_LEGAL_SIN_072;
-      // (v0.167) el perfil 4 (073): con la 072 pero sin la 073, la 2026-12.32
-      if ((await api.perfil073().catch(() => null)) !== true) return VERSION_LEGAL_SIN_073;
-      // (v0.173) los objetivos que propone el atleta (076): con la 073 pero sin la 076, la 2026-12.33
-      if ((await api.objetivos076().catch(() => null)) !== true) return VERSION_LEGAL_SIN_076;
-      // (v0.174) los suplementos (077): con la 076 pero sin la 077, la 2026-12.34
-      if ((await api.suplementos077().catch(() => null)) !== true) return VERSION_LEGAL_SIN_077;
-      // (v0.175) la pausa de la asesoría (078): con la 077 pero sin la 078, la 2026-12.35
-      if ((await api.pausas078().catch(() => null)) !== true) return VERSION_LEGAL_SIN_078;
-      // (v0.174) la foto del plato y comer fuera (079): con la 078 pero sin la 079, la 2026-12.36
-      if ((await api.platosDisponibles().catch(() => null)) !== true) return VERSION_LEGAL_SIN_079;
-      // (v0.176) «A su medida» (080): con la 079 pero sin la 080, la 2026-12.37
-      if ((await api.aMedida080().catch(() => null)) !== true) return VERSION_LEGAL_SIN_080;
-      // (v0.228) la carrera con tu salud (089): con la 080 pero sin la 089, la 2026-12.38
-      if ((await api.carrera089().catch(() => null)) !== true) return VERSION_LEGAL_SIN_089;
-      // (v0.232) FBE Esencial (091): con la 089 pero sin la 091, la 2026-12.39
-      if ((await api.esencial091().catch(() => null)) !== true) return VERSION_LEGAL_SIN_091;
-      // (v0.234) la comida de FBE Esencial (093): con la 091 pero sin la 093, la 2026-12.40
-      if ((await api.esencial093().catch(() => null)) !== true) return VERSION_LEGAL_SIN_093;
-      // (v0.235) lo del piloto de FBE Esencial (094): con la 093 pero sin la 094, la 2026-12.41
-      if ((await api.esencial094().catch(() => null)) !== true) return VERSION_LEGAL_SIN_094;
-      // (v0.252) el cuestionario de nutrición (105, en su trozo): con la 094 pero sin la 105, la 2026-12.42
-      if (!(await import('./api-nutricion.js').then((m) => m.hay105(b)).catch(() => false))) return VERSION_LEGAL_SIN_105;
-      // (v0.254) tu medicación confirmada (107, en su trozo): con la 105 pero sin la 107, la 2026-12.43
-      if (!(await import('./api-medicacion.js').then((m) => m.hay107(b)).catch(() => false))) return VERSION_LEGAL_SIN_107;
-      // (v0.255) tus pruebas (108, en su trozo): con la 107 pero sin la 108, la 2026-12.44
-      if (!(await import('./api-pruebas.js').then((m) => m.hay108(b)).catch(() => false))) return VERSION_LEGAL_SIN_108;
-      // (v0.256) tus molestias (109, en su trozo): con la 108 pero sin la 109, la 2026-12.45
-      if (!(await import('./api-dolor.js').then((m) => m.hay109(b)).catch(() => false))) return VERSION_LEGAL_SIN_109;
-      // (113) la comunidad a tu medida: con la 109 pero sin la 113, la 2026-12.46
-      if ((await api.comunidad113().catch(() => null)) !== true) return VERSION_LEGAL_SIN_113;
-      // (114) la segunda tanda de la comunidad: con la 113 pero sin la 114, la 2026-12.47
-      if ((await api.comunidad114().catch(() => null)) !== true) return VERSION_LEGAL_SIN_114;
-      // (115) los protocolos FBE (en su trozo): con la 114 pero sin la 115, la 2026-12.48
-      const ap = await import('./api-protocolos.js').catch(() => null);
-      if (!(await ap?.hay115(b).catch(() => false))) return VERSION_LEGAL_SIN_115;
-      // (117) la pausa, los días y la nota de los protocolos: con la 115 pero sin la 117, la 2026-12.49
-      if (!(await ap.hay117(b).catch(() => false))) return VERSION_LEGAL_SIN_117;
-      // (119) el cuestionario completo de FBE Equipo: con la 117 pero sin la 119, la 2026-12.50
-      if ((await api.equipo119().catch(() => null)) !== true) return VERSION_LEGAL_SIN_119;
-      // (120) «Tengo la tensión alta»: con la 119 pero sin la 120, la 2026-12.51
-      if ((await api.tension120().catch(() => null)) !== true) return VERSION_LEGAL_SIN_120;
-      // (128) el tipo y los minutos del cardio de los protocolos: con la 120 pero sin la 128, la 2026-12.52
-      if (!(await ap.hay128(b).catch(() => false))) return VERSION_LEGAL_SIN_128;
-      // (135, rama app-android) la app de Android (avisos por Google y Health Connect): sin la 135, la 2026-12.65
-      return (await api.android135().catch(() => false)) === true ? VERSION_LEGAL : VERSION_LEGAL_SIN_135;
+      const si = sondaSi, hay = sondaHay, ap = import('./api-protocolos.js').catch(() => null);
+      const pasos = [
+        [si(() => api.video037()), versionSinRevision(VERSION_LEGAL)],
+        [si(() => api.comunidad043()), VERSION_LEGAL_SIN_043],
+        [si(() => api.comunidad044()), VERSION_LEGAL_SIN_044],
+        // (v0.73) la 2026-12.12 solo con la 045 (los aniversarios, el mes en el equipo, los hitos, las reacciones y pegatinas y
+        // los momentos de 24 horas); con la 044 pero sin la 045, la 2026-12.11
+        // (v0.95) con la 045, la 2026-12.13 (cómo va la app: se mide en el móvil aunque falte la 049, que solo hace falta para mandarlo)
+        [si(() => api.comunidad045()), VERSION_LEGAL_SIN_045],
+        // (v0.104) la 2026-12.14 solo con la 050 (lo que eliges para tu app); con la 045 pero sin la 050, la 2026-12.13
+        [si(() => api.personal050()), VERSION_LEGAL_SIN_050],
+        // (v0.107) la 2026-12.15 solo con la 050 ampliada (tu música); con la de la v0.104, la 2026-12.14
+        [si(() => api.musica050()), VERSION_LEGAL_SIN_MUSICA],
+        // (v0.110) la 2026-12.16 solo con la 051 (Salud del iPhone, calendario y WhatsApp); sin ella, la 2026-12.15
+        [si(() => api.integraciones051()), VERSION_LEGAL_SIN_051],
+        // (v0.117) la 2026-12.17 solo con la 053 (lo social del equipo); con la 051 pero sin la 053, la 2026-12.16
+        [si(() => api.comunidad053()), VERSION_LEGAL_SIN_053],
+        // (054) el cierre de las sesiones
+        [si(() => api.cierre054()), VERSION_LEGAL_SIN_054],
+        // (v0.133) el recetario del equipo (055) y la carrera (056); (v0.135) con la 056, la 2026-12.21 (el escáner de productos, sin migración)
+        [si(() => api.recetario055()), VERSION_LEGAL_SIN_055],
+        [si(() => api.carrera056()), VERSION_LEGAL_SIN_056],
+        // (v0.141) el modo reloj (058): con la 056 pero sin la 058, la 2026-12.21
+        [si(() => api.reloj058()), VERSION_LEGAL_SIN_058],
+        // (v0.145) los vídeos de YouTube (059): con la 058 pero sin la 059, la 2026-12.23
+        [si(() => api.youtube059()), VERSION_LEGAL_SIN_059],
+        // (v0.148) los descansos (060): con la 059 pero sin la 060, la 2026-12.24
+        [si(() => api.descansos060()), VERSION_LEGAL_SIN_060],
+        // (v0.149) la clasificación de La travesía y los apuntes del coach (061): con la 060 pero sin la 061, la 2026-12.25
+        [si(() => api.descansos061()), VERSION_LEGAL_SIN_061],
+        // (v0.152) lo de La travesía en la base (062): con la 061 pero sin la 062, la 2026-12.26
+        [si(() => api.travesia062()), VERSION_LEGAL_SIN_062],
+        // (v0.153) el rastro, la liga, el reto y la fiesta (063): con la 062 pero sin la 063, la 2026-12.27
+        [si(() => api.travesia063()), VERSION_LEGAL_SIN_063],
+        // (v0.154) los apuntes con los demás (064 y 065): con la 063 pero sin la 065, la 2026-12.28
+        [si(() => api.apuntes065()), VERSION_LEGAL_SIN_065],
+        // (v0.155) cómo le hablamos y su meta (066): con la 065 pero sin la 066, la 2026-12.29
+        [si(() => api.personal066()), VERSION_LEGAL_SIN_066],
+        // (v0.157) la agenda, el manual, la voz del coach y «Busco compañero» (069 y 070): con la 066 pero sin la 070, la 2026-12.30
+        [si(() => api.personal070()), VERSION_LEGAL_SIN_070],
+        // (v0.160) la música 3 (072): con la 070 pero sin la 072, la 2026-12.31
+        [si(() => api.musica072()), VERSION_LEGAL_SIN_072],
+        // (v0.167) el perfil 4 (073): con la 072 pero sin la 073, la 2026-12.32
+        [si(() => api.perfil073()), VERSION_LEGAL_SIN_073],
+        // (v0.173) los objetivos que propone el atleta (076): con la 073 pero sin la 076, la 2026-12.33
+        [si(() => api.objetivos076()), VERSION_LEGAL_SIN_076],
+        // (v0.174) los suplementos (077): con la 076 pero sin la 077, la 2026-12.34
+        [si(() => api.suplementos077()), VERSION_LEGAL_SIN_077],
+        // (v0.175) la pausa de la asesoría (078): con la 077 pero sin la 078, la 2026-12.35
+        [si(() => api.pausas078()), VERSION_LEGAL_SIN_078],
+        // (v0.174) la foto del plato y comer fuera (079): con la 078 pero sin la 079, la 2026-12.36
+        [si(() => api.platosDisponibles()), VERSION_LEGAL_SIN_079],
+        // (v0.176) «A su medida» (080): con la 079 pero sin la 080, la 2026-12.37
+        [si(() => api.aMedida080()), VERSION_LEGAL_SIN_080],
+        // (v0.228) la carrera con tu salud (089): con la 080 pero sin la 089, la 2026-12.38
+        [si(() => api.carrera089()), VERSION_LEGAL_SIN_089],
+        // (v0.232) FBE Esencial (091): con la 089 pero sin la 091, la 2026-12.39
+        [si(() => api.esencial091()), VERSION_LEGAL_SIN_091],
+        // (v0.234) la comida de FBE Esencial (093): con la 091 pero sin la 093, la 2026-12.40
+        [si(() => api.esencial093()), VERSION_LEGAL_SIN_093],
+        // (v0.235) lo del piloto de FBE Esencial (094): con la 093 pero sin la 094, la 2026-12.41
+        [si(() => api.esencial094()), VERSION_LEGAL_SIN_094],
+        // (v0.252) el cuestionario de nutrición (105, en su trozo): con la 094 pero sin la 105, la 2026-12.42
+        [hay(() => import('./api-nutricion.js').then((m) => m.hay105(b))), VERSION_LEGAL_SIN_105],
+        // (v0.254) tu medicación confirmada (107, en su trozo): con la 105 pero sin la 107, la 2026-12.43
+        [hay(() => import('./api-medicacion.js').then((m) => m.hay107(b))), VERSION_LEGAL_SIN_107],
+        // (v0.255) tus pruebas (108, en su trozo): con la 107 pero sin la 108, la 2026-12.44
+        [hay(() => import('./api-pruebas.js').then((m) => m.hay108(b))), VERSION_LEGAL_SIN_108],
+        // (v0.256) tus molestias (109, en su trozo): con la 108 pero sin la 109, la 2026-12.45
+        [hay(() => import('./api-dolor.js').then((m) => m.hay109(b))), VERSION_LEGAL_SIN_109],
+        // (113) la comunidad a tu medida: con la 109 pero sin la 113, la 2026-12.46
+        [si(() => api.comunidad113()), VERSION_LEGAL_SIN_113],
+        // (114) la segunda tanda de la comunidad: con la 113 pero sin la 114, la 2026-12.47
+        [si(() => api.comunidad114()), VERSION_LEGAL_SIN_114],
+        // (115) los protocolos FBE (en su trozo): con la 114 pero sin la 115, la 2026-12.48
+        [hay(() => ap.then((m) => m.hay115(b))), VERSION_LEGAL_SIN_115],
+        // (117) la pausa, los días y la nota de los protocolos: con la 115 pero sin la 117, la 2026-12.49
+        [hay(() => ap.then((m) => m.hay117(b))), VERSION_LEGAL_SIN_117],
+        // (119) el cuestionario completo de FBE Equipo: con la 117 pero sin la 119, la 2026-12.50
+        [si(() => api.equipo119()), VERSION_LEGAL_SIN_119],
+        // (120) «Tengo la tensión alta»: con la 119 pero sin la 120, la 2026-12.51
+        [si(() => api.tension120()), VERSION_LEGAL_SIN_120],
+        // (128) el tipo y los minutos del cardio de los protocolos: con la 120 pero sin la 128, la 2026-12.52
+        [hay(() => ap.then((m) => m.hay128(b))), VERSION_LEGAL_SIN_128],
+        // (135, rama app-android) la app de Android (avisos por Google y Health Connect): sin la 135, la 2026-12.65
+        [si(() => api.android135()), VERSION_LEGAL_SIN_135],
+      ];
+      for (const [pr, sin] of pasos) if (!(await pr)) return sin;
+      return VERSION_LEGAL;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
     async integraciones051() {
