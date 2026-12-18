@@ -9,7 +9,7 @@ import { Chat } from '../Chat.jsx';
 export function Mensajes({ abrirSesion, irA, releer }) {
   const { atleta, api } = useApp();
   // La foto de tu coach, si la ha puesto (si no, el lobo de FBE)
-  const fotoCoach = useCarga(() => api.fotoCoach().catch(() => null), []);
+  const fotoCoach = useCarga(() => api.fotoCoach().catch(() => null), [], { recuerdo: `foto-coach:${api.uid()}` });
   const [, setN] = useState(0);
   const irContexto = (ctx) => {
     if (ctx.tipo === 'sesion' && ctx.id) abrirSesion(ctx.id);

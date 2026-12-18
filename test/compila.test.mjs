@@ -197,7 +197,9 @@ import { readFileSync } from 'node:fs';
 // Medido: 1622587 y 563187 bytes; estilos, 980050 y 173303
 const PRESUPUESTO = {
   // (18/12/2026, rendimiento) +1 KB: ponerse al día cada vez menos sin tocar nada, el tope de las lecturas y las partes del arranque
-  js: { crudo: 1587, gz: 551 },
+  // (18/12/2026, rendimiento 2) +2 KB: lo ya visto hoy, guardado en el móvil para volver a abrir la app (ui/recuerdos-guardados.js)
+  // y la medida «hasta ver Hoy entero». Medido: 1627320 y 565057 bytes
+  js: { crudo: 1590, gz: 553 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la

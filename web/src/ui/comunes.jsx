@@ -19,6 +19,8 @@ import { vibrar } from './hapticos.js';
 import { soloBotones } from './ajustes.js';
 import { sonarFBE } from './sonido.js';
 import { cronometro } from '../rendimiento.js';
+import { crearGuardado } from './recuerdos-guardados.js';
+import { copia } from '../datos/copia.js';
 import { leerPreferencia, guardarPreferencia } from './preferencias.js';
 
 export const Ctx = createContext(null);
@@ -818,6 +820,24 @@ export function cargaVisible() {
     if (!cargasVisibles) for (const f of [...alQuedarQuieta]) f();
   };
 }
+// (rendimiento, 18/12/2026) cuandoQuieta(fn): fn, una vez, cuando no quede nada cargándose a la vista (como medirPantalla).
+// Si antes se deja la app o pasa medio minuto, nada
+export function cuandoQuieta(fn, tope = 30000) {
+  if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function' || document.visibilityState !== 'visible') return;
+  let hecho = false, t = null;
+  const dejar = () => { hecho = true; alQuedarQuieta.delete(mirar); clearTimeout(t); document.removeEventListener('visibilitychange', dejar); };
+  function mirar() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (hecho || cargasVisibles > 0) return;
+      dejar();
+      fn();
+    }));
+  }
+  alQuedarQuieta.add(mirar);
+  t = setTimeout(dejar, tope);
+  document.addEventListener('visibilitychange', dejar);
+  mirar();
+}
 // medirPantalla('hoy'): se llama al tocar. Apunta «pantalla:hoy» cuando la pantalla nueva está pintada y quieta.
 // Si antes se va a otra, se deja la app o pasa medio minuto, no se apunta nada.
 let pantallaEnCurso = 0;
@@ -995,8 +1015,16 @@ const recordar = (clave, datos) => {
   recuerdos.delete(clave);
   recuerdos.set(clave, datos);
   if (recuerdos.size > MAX_RECUERDOS) for (const k of [...recuerdos.keys()].slice(0, recuerdos.size - MAX_RECUERDOS)) { recuerdos.delete(k); cargados.delete(k); }
+  guardado.recordado(clave);
 };
+// (rendimiento, 18/12/2026) y, en la app del atleta, también en el móvil para volver a abrirla el mismo día (ui/recuerdos-guardados.js)
+const guardado = crearGuardado({ mapa: recuerdos, almacen: () => copia() });
 let escrituras = 0;
+// main.jsx: con qué versión de la app (y si se usa: en la demo, solo si se pide) y, antes de pintar, lo guardado de esta cuenta
+export const configurarRecuerdosGuardados = (o) => guardado.configurar(o);
+export const precargarRecuerdos = (uid) => guardado.precargar(uid, { marca: () => escrituras });
+// AtletaApp: mientras está (y no es el coach en «modo atleta»)
+export const activarRecuerdosGuardados = (uid) => guardado.activar(uid);
 // (pulido 3.4) No volver a pedir lo recién pedido. Al volver a una pantalla, lo recordado que se cargó hace menos de
 // FRESCO_MS se enseña sin pedirlo otra vez (antes se volvía a pedir todo en cada visita: en un rato de ir y volver,
 // tres de cada cuatro consultas eran repeticiones). Deja de valer, y se vuelve a pedir, si se ha escrito algo desde
@@ -1006,7 +1034,7 @@ const cargados = new Map();   // clave del recuerdo → { t: cuándo se cargó, 
 let epoca = 0;
 const envejecer = () => { epoca++; };
 const estaFresco = (clave, ms = FRESCO_MS) => { const c = clave ? cargados.get(clave) : null; return !!c && c.epoca === epoca && Date.now() - c.t < ms && recuerdos.has(clave); };
-export function olvidarRecuerdos() { escrituras++; recuerdos.clear(); cargados.clear(); }
+export function olvidarRecuerdos() { escrituras++; recuerdos.clear(); cargados.clear(); guardado.olvidado(); }
 // Lo mismo para lo que no pasa por useCarga con recuerdo (p. ej., la bandeja del coach, que se refresca al cambiar de
 // sección): una marca al pedir y, antes de volver a pedir, si sigue valiendo
 export const marcaFresca = () => ({ t: Date.now(), epoca, escrituras });

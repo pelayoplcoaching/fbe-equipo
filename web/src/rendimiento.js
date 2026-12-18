@@ -86,15 +86,25 @@ const fases = {};
 export function faseArranque(nombre) {
   try { if (!arrancada && !(nombre in fases) && typeof performance !== 'undefined') fases[nombre] = performance.now(); } catch { /* */ }
 }
+let arranqueCuenta = false, entera = false;
 export function hitoArranque() {
   if (arrancada) return;
   arrancada = true;
   try {
     if (!fueOculta && typeof performance !== 'undefined') {
+      arranqueCuenta = true;
       medir('arranque', performance.now());
       for (const [k, ms] of Object.entries(fases)) medir(`arranque-${k}`, ms);
     }
   } catch { /* */ }
+}
+
+// (rendimiento, 18/12/2026) Y hasta ver la primera pantalla entera (sin nada cargándose a la vista: en Hoy, «Tu día», lo de tu
+// coach, tus historias…). Una vez por carga, y solo si el arranque contó y la app siguió a la vista
+export function hitoArranqueEntero() {
+  if (entera || !arranqueCuenta) return;
+  entera = true;
+  try { if (!fueOculta && typeof performance !== 'undefined') medir('arranque-entero', performance.now()); } catch { /* */ }
 }
 
 // Si al abrir no había sesión (hay que escribir la contraseña o elegir cuenta), el arranque no dice nada: no se apunta

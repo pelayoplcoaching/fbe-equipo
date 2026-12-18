@@ -159,6 +159,12 @@ console.log('\nEl módulo que mide en el dispositivo');
     'y con él, sus partes (hasta tener la app cargada y hasta tener la sesión), una vez; lo que llega después del arranque no cuenta');
   check(nombreMedida('arranque-codigo') === 'Abrir la app: hasta tenerla cargada' && nombreMedida('arranque-sesion') === 'Abrir la app: hasta tener tu sesión',
     'en Cuenta → Cómo va la app, cada parte con su nombre');
+  // (18/12/2026) y hasta ver Hoy entero: una vez, y solo si el arranque contó
+  R.hitoArranqueEntero(); R.hitoArranqueEntero();
+  await R.enviarRendimiento();
+  const de = enviadas.at(-1).datos;
+  check(!da.arranque ? !de['arranque-entero'] : (de['arranque-entero']?.n || 0) <= 1, 'hasta ver Hoy entero, una vez por carga (y nada si el arranque no contó)');
+  check(nombreMedida('arranque-entero') === 'Abrir la app: hasta ver Hoy entero', 'con su nombre en Cómo va la app');
 
   // (18/12/2026) Ponerse al día «por si acaso», cada vez menos sin tocar nada
   check(ritmoSondeo(30000, 0) === 30000 && ritmoSondeo(30000, 119000) === 30000 && ritmoSondeo(30000, 120000) === 120000 && ritmoSondeo(30000, 600000) === 300000

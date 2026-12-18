@@ -25,7 +25,7 @@ export function MensajeCoach({ momento, ejercicio = '', semanas = '', tiempo = '
   const nadie = propio || esPorSuCuenta(atleta);
   const mensajes = useCarga(() => (nadie ? Promise.resolve([]) : api.mensajesCoach().catch(() => [])), [momento]);
   const personal = usePersonal();
-  const foto = useCarga(() => (nadie ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), []);
+  const foto = useCarga(() => (nadie ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), [], { recuerdo: nadie ? null : `foto-coach:${api.uid()}` });
   const texto = textoMensajeCoach(mensajeDe(mensajes.datos, momento), { nombre: nombreSaludo(personal.datos, atleta?.nombre), ejercicio, semanas, tiempo, meta });
   const conAudio = (Array.isArray(mensajes.datos) ? mensajes.datos : []).find((m) => m?.momento === momento) || null;
   if (!texto || nadie) return null;

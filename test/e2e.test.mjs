@@ -7780,6 +7780,16 @@ if (parte('Ajustes y seguimiento')) try {
   console.log('  ✗ ajustes y seguimiento:', e.message.split('\n').slice(0, 8).join('\n      '));
 }
 cerrarParte();
+// (18/12/2026, rendimiento) volver a abrir la app el mismo día: Hoy sale entero al momento con lo que ya se vio hoy en este móvil
+// y se pone al día por detrás; tras escribir algo, se carga como siempre
+if (parte('Volver a abrir la app el mismo día')) try {
+  const { probarRecuerdos } = await import('./e2e-recuerdos.mjs');
+  await probarRecuerdos({ navegador, check });
+} catch (e) {
+  fallos++;
+  console.log('  ✗ volver a abrir la app el mismo día:', e.message.split('\n').slice(0, 8).join('\n      '));
+}
+cerrarParte();
 await navegador.close();
 srv.close();
 escribirInforme();

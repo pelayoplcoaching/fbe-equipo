@@ -52,7 +52,7 @@ export function Portada({ sesion, semana, ejercicios, etiquetas = {}, alCerrar, 
   const cuest = useCarga(() => (propio || !atleta?.id ? Promise.resolve(null) : api.cuestionario(atleta.id).catch(() => null)), [atleta?.id]);
   const meses = atleta?.fecha_alta ? Math.max(0, Math.floor(diasEntre(String(atleta.fecha_alta).slice(0, 10), hoyISO()) / 30.44)) : 0;
   const nivel = nivelLenguaje({ experiencia: cuest.datos?.experiencia || null, meses, nivel: null });
-  const foto = useCarga(() => (propio ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), []);
+  const foto = useCarga(() => (propio ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), [], { recuerdo: propio ? null : `foto-coach:${api.uid()}` });
   const r = resumenPautas(ejercicios.map((e) => ({ ...e, ejercicio: e.ejercicio })));
   const tipo = sesion.tipo || 'fuerza';
   // (17/12/2026, «que sepa siempre qué hace», 2) en FBE Esencial, sin el número de semana del bloque (Hoy dice la de su plan)

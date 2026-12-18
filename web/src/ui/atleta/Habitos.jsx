@@ -39,7 +39,7 @@ export function HabitosHoy() {
     if (!(await api.cierre054?.())) return [];
     const c = await api.cuestionario(atleta.id).catch(() => null);
     return habitosSugeridos(c, (await api.habitos(atleta.id, { todos: true }).catch(() => [])) || []);
-  }, [atleta.id, res.datos?.length]);
+  }, [atleta.id, res.datos?.length], { recuerdo: `habitos-sugeridos:${atleta.id}:${res.datos?.length ?? ''}` });
   const lista = res.datos || [];
   const sugeridos = (sug.datos || []).slice(0, 2);
   if (!lista.length && !sugeridos.length) return null;

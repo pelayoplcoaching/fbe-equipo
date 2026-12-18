@@ -85,7 +85,7 @@ export function useReferencia(sesionId, { previa = false } = {}) {
 // (5/12/2026, belleza 6.16) cuando la pide su coach, su foto junto a la frase (la misma de los mensajes; si no hay, el lobo)
 function FotoYTexto({ texto }) {
   const { api } = useApp();
-  const foto = useCarga(() => api.fotoCoach().catch(() => null), []);
+  const foto = useCarga(() => api.fotoCoach().catch(() => null), [], { recuerdo: `foto-coach:${api.uid()}` });
   return (
     <span class="fb6-ref-coach">
       {foto.datos ? <Avatar nombre="Tu coach" foto={foto.datos} /> : <img class="avatar-coach" src={LOBO} alt="" width="44" height="44" aria-hidden="true" />}

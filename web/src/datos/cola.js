@@ -29,8 +29,9 @@ export function crearCola(api, { clave = 'fbe-cola-v1', claveRechazos = 'fbe-col
 
   const mias = () => ops.filter((o) => o.atletaId === atleta);
   // (pulido 3.4) lo apuntado sin conexión también es «escribir»: lo que las pantallas recuerdan deja de valer
+  const contar = () => { const n = mias().length; oyentes.forEach((f) => f(n)); };
   const avisar = () => {
-    guardar(clave, ops); const n = mias().length; oyentes.forEach((f) => f(n));
+    guardar(clave, ops); contar();
     if (typeof window !== 'undefined' && typeof Event === 'function') { try { window.dispatchEvent(new Event('fbe-escritura')); } catch { /* */ } }
   };
 
@@ -117,9 +118,12 @@ export function crearCola(api, { clave = 'fbe-cola-v1', claveRechazos = 'fbe-col
     alRechazo(f) { oyentesRechazo.add(f); return () => oyentesRechazo.delete(f); },
     rechazadas: () => leer(claveRechazos),
     // La app dice quién tiene la sesión abierta (o null al salir); al entrar se envía lo que tuviera pendiente
+    // (rendimiento, 18/12/2026) decir quién entra no cambia nada guardado: solo se cuentan sus pendientes. Antes avisaba
+    // también de una escritura («fbe-escritura») y, al abrir la app, vaciaba todo lo recordado y dejaba sin recordar lo
+    // que Hoy estaba cargando en ese momento: al volver a Hoy, todo se cargaba otra vez con siluetas
     fijarAtleta(id) {
       atleta = id || null;
-      avisar();
+      contar();
       if (atleta) encadenar(vaciarYa);
       else clearTimeout(reintento);
     },

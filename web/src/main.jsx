@@ -97,6 +97,7 @@ import './explica.css';
 import './seguimiento.css';
 import './color-capa.css';
 import { App } from './ui/App.jsx';
+import { configurarRecuerdosGuardados, precargarRecuerdos } from './ui/comunes.jsx';
 import { aplicarTema } from './ui/ajustes.js';
 import { instalarPulido } from './ui/pulido.js';
 import { instalarLlegada } from './ui/llegada.js';
@@ -168,6 +169,14 @@ async function arrancar() {
   faseArranque('sesion');
   avanzarPortada(0.65);
   const api = crearApi(backend);
+  // (rendimiento, 18/12/2026) lo que el atleta ya vio hoy en este móvil, a la memoria antes de pintar: al volver a abrir la app,
+  // Hoy sale entero al momento y se pone al día por detrás (ui/recuerdos-guardados.js). En la demo, solo si se pide
+  // (localStorage «fbe-recuerdos-demo» = 1), para que las pruebas que recargan la página vean siempre lo último
+  const recuerdosDemo = (() => { try { return localStorage.getItem('fbe-recuerdos-demo') === '1'; } catch { return false; } })();
+  configurarRecuerdosGuardados({ version: String(__APP_VERSION__), permitido: conSupabase || recuerdosDemo });
+  const precarga = precargarRecuerdos(api.uid?.()).catch(() => 0);
+  // (en la demo, para las pruebas: cuántas cosas se han traído)
+  if (!conSupabase) precarga.then((n) => { globalThis.__fbeRecuerdosTraidos = n; });
   // Los errores que se escapen se apuntan en la base (Cuenta → Errores de la app); en la demo, no
   instalarRegistro((d) => api.registrarError(d), String(__APP_VERSION__));
   // (pulido 4) y cómo va la app en este dispositivo (Cuenta → Cómo va la app); en la demo solo se manda al abrir esa pantalla
@@ -185,6 +194,8 @@ async function arrancar() {
     return;
   }
   await listaImagenes;
+  // (si el móvil tarda en leerlo, no se le espera más de 300 ms: se pinta como siempre)
+  await Promise.race([precarga, new Promise((ok) => { setTimeout(ok, 300); })]);
   // (tacto 220) tras «Actualizar», a la altura a la que se estaba
   try { if (sessionStorage.getItem('fbe-vuelta')) import('./ui/actualizar-suave.js').then((m) => m.volver()).catch(() => {}); } catch { /* sin almacenamiento */ }
   render(<App backend={backend} api={api} cola={cola} />, document.getElementById('app'));

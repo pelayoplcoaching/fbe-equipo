@@ -1,12 +1,12 @@
 import { rutaAprende } from '../../logica/aprende-ruta.js';
 import { apuntarAprende } from '../aprende-ir.js';
 import { pedirAbrirTravesia } from '../travesia-ir.js';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useWidgetsDe, esApp, pluginNativo } from '../nativo.js';
 import { pedirVistaPerfil } from './perfil-vista.js';
-import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo } from '../comunes.jsx';
+import { useCambioDeDia, Siluetas, useApp, useCarga, Icono, Marca, Insignia, usePildora, medirPantalla, Salvavidas, PantallaRota, Petardo, activarRecuerdosGuardados, cuandoQuieta } from '../comunes.jsx';
 import { apuntarDonde, dondeEstabas } from '../donde.js';
-import { hitoArranque } from '../../rendimiento.js';
+import { hitoArranque, hitoArranqueEntero } from '../../rendimiento.js';
 import { conTransicion } from '../transiciones.js';
 import { usePosicion, subirArriba } from '../posiciones.js';
 import { useAtras, ponerRuta } from '../atras.js';
@@ -132,6 +132,9 @@ export function AtletaApp() {
   // (Widgets) en la app de iPhone, los widgets son de esta cuenta (también el coach en su modo atleta, con su ficha), y lo
   // marcado desde ellos se apunta al abrir
   useWidgetsDe({ uid: api.uid(), api, backend, marcas: !propio });
+  // (rendimiento, 18/12/2026) lo que carga la app del atleta se guarda también en el móvil, para volver a abrirla el mismo día
+  // con todo ya pintado (ui/recuerdos-guardados.js). El coach en su modo atleta, no. (Antes de que lo de dentro empiece a cargar)
+  useLayoutEffect(() => (propio ? undefined : activarRecuerdosGuardados(api.uid())), [propio, api]);
   // v0.112: kilos o libras para las cargas del entreno (el ajuste de este móvil, Perfil → Este móvil); el modo atleta del
   // coach, en kilos. Al cambiarlo, se vuelve a pintar todo con la unidad nueva
   const [, setUnidad] = useState(() => fijarUnidadPeso(propio ? 'kg' : leerAjustes().unidadPeso));
@@ -152,7 +155,8 @@ export function AtletaApp() {
   const pendientesArchivos = usePendientesArchivos(api, atleta?.id, aviso);
   // La comunidad (v0.43): la pestaña Equipo solo si está abierta (sin la migración 027, nunca). El coach la puede
   // cerrar con la app abierta: se vuelve a mirar al volver a la app.
-  const comunidad = useCarga(() => (propio || atleta.estado === 'baja' ? Promise.resolve({ activa: false }) : api.comunidad()), [atleta.id, atleta.estado]);
+  // (rendimiento, 18/12/2026) con «recuerdo»: al volver a abrir la app el mismo día salen al momento (ui/recuerdos-guardados.js)
+  const comunidad = useCarga(() => (propio || atleta.estado === 'baja' ? Promise.resolve({ activa: false }) : api.comunidad()), [atleta.id, atleta.estado], { recuerdo: propio || atleta.estado === 'baja' ? null : `comunidad-mia:${atleta.id}` });
   // (pulido 2.10) con la app ya quieta, se van trayendo por detrás las pantallas que se cargan al abrirlas
   // (v0.208) la etapa del día de La travesía que se quedó sin mandar (sin conexión), si es de hoy
   useEffect(() => { api.enviarEtapaPendiente?.().catch(() => {}); }, []);
@@ -251,7 +255,13 @@ export function AtletaApp() {
   const conCola = (p) => programaConCola(p, cola.operaciones());
   const programa = useCarga(() => api.programa(atleta.id).then(conCola), [atleta.id, dia], { copia: CLAVES_COPIA.programa(atleta.id), transformar: conCola });
   // (pulido 4, rendimiento) la app ha arrancado cuando el programa está: de abrir la página a aquí, «arranque»
-  useEffect(() => { if (!programa.cargando) hitoArranque(); }, [programa.cargando]);
+  // (rendimiento, 18/12/2026) y hasta ver Hoy entero (sin nada cargándose a la vista), una vez
+  const arranqueEntero = useRef(false);
+  useEffect(() => {
+    if (programa.cargando) return;
+    hitoArranque();
+    if (!arranqueEntero.current) { arranqueEntero.current = true; cuandoQuieta(hitoArranqueEntero); }
+  }, [programa.cargando]);
   // (v0.225, 088) a quien le va la carrera por calendario (microciclos y plan de carrera), su móvil le pone al abrir la
   // carrera de esta semana de su plan (también si el coach no abre la app); si pone o mueve algo, se vuelve a leer el programa
   useEffect(() => {
@@ -260,10 +270,10 @@ export function AtletaApp() {
     Promise.resolve(api.miCarreraAlDia?.()).then((r) => { if (vivo && r && (r.puestas || r.quitadas || r.movida)) programa.recargar(true); }).catch(() => {});
     return () => { vivo = false; };
   }, [atleta.id, dia]);
-  const checkinSemana = useCarga(() => (propio ? Promise.resolve(null) : api.checkin(atleta.id, semanaCheckin(hoyISO()))), [atleta.id, dia]);
-  const noLeidos = useCarga(() => (propio ? Promise.resolve([]) : api.noLeidos(atleta.id).catch(() => [])), [atleta.id, dia]);
+  const checkinSemana = useCarga(() => (propio ? Promise.resolve(null) : api.checkin(atleta.id, semanaCheckin(hoyISO()))), [atleta.id, dia], { recuerdo: propio ? null : `checkin-semana:${atleta.id}:${semanaCheckin(dia)}` });
+  const noLeidos = useCarga(() => (propio ? Promise.resolve([]) : api.noLeidos(atleta.id).catch(() => [])), [atleta.id, dia], { recuerdo: propio ? null : `no-leidos:${atleta.id}` });
   // v0.48: las tareas del coach que ya tocan (para el número del icono de la app)
-  const tareas = useCarga(() => (propio ? Promise.resolve([]) : api.tareas(atleta.id)), [atleta.id, dia, tab]);
+  const tareas = useCarga(() => (propio ? Promise.resolve([]) : api.tareas(atleta.id)), [atleta.id, dia, tab], { recuerdo: propio ? null : `tareas-mias:${atleta.id}` });
   useEffect(() => {
     let t = null;
     const al = () => { clearTimeout(t); t = setTimeout(() => tareas.recargar(true), 800); };

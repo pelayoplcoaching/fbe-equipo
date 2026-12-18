@@ -100,6 +100,7 @@ export const MEDIDAS = [
   // (18/12/2026) en qué se va lo de abrir: desde que se toca el icono hasta tener la app cargada, y hasta tener la sesión
   ['arranque-codigo', 'Abrir la app: hasta tenerla cargada'],
   ['arranque-sesion', 'Abrir la app: hasta tener tu sesión'],
+  ['arranque-entero', 'Abrir la app: hasta ver Hoy entero'],
   ['consulta', 'Cada consulta a la base'],
   ['guardar', 'Guardar algo'],
   ['sin-red', 'Consultas que fallan por la conexión'],

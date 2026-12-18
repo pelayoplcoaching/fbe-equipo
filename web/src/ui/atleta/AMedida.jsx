@@ -42,7 +42,7 @@ export function useImagenPropia(hueco, activa = true) {
 
 function Cita({ frase, imagen = null, clase = '', momento }) {
   const { api, propio } = useApp();
-  const foto = useCarga(() => (propio ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), []);
+  const foto = useCarga(() => (propio ? Promise.resolve(null) : api.fotoCoach().catch(() => null)), [], { recuerdo: propio ? null : `foto-coach:${api.uid()}` });
   return (
     <figure class={`cita-coach mensaje-coach a-medida ${imagen ? 'con-imagen' : ''} ${clase}`} data-momento={momento}>
       {imagen && <img class="a-medida-img" src={imagen} alt="" decoding="async" />}
