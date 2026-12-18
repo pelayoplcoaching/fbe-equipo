@@ -134,16 +134,18 @@ export async function probarVista1({ navegador, check, base = 'http://localhost:
     const { ctx } = await nuevo();
     try {
       await entrar('/?demo=esencial', /Tomás/);
-      const ver = p.locator('.pav-ver');
+      const ver = p.locator('.pav-pie:not(.pav-mas) > .pav-ver');
       const hay = await ver.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
       const estado = () => p.evaluate(() => {
         const infos = [...document.querySelectorAll('[data-aviso="info"]')];
-        return { total: infos.length, vistos: infos.filter((e) => e.getClientRects().length).length, cima: infos.findIndex((e) => 'cima' in e.dataset), rotulo: document.querySelector('.pav-ver-t')?.textContent || '' };
+        return { total: infos.length, vistos: infos.filter((e) => e.getClientRects().length).length, cima: infos.findIndex((e) => 'cima' in e.dataset), rotulo: document.querySelector('.pav-pie:not(.pav-mas) .pav-ver-t')?.textContent || '' };
       });
       const e0 = await estado();
       check(hay && e0.total >= 3 && e0.vistos === 1 && e0.cima >= 0 && e0.rotulo === `Ver los ${e0.total} avisos`, `(253) sus ${e0.total} avisos que solo cuentan algo, apilados: uno encima y «${e0.rotulo}»`);
-      const piden = await p.evaluate(() => [...document.querySelectorAll('.cer-vuelta, .vid-mudo, .dias-esencial, .cer-vamos')].filter((e) => e.getClientRects().length).length);
-      check(piden >= 2, `los que piden algo (volver, los avisos, sus días, «¿Cómo vamos?»), a la vista (${piden})`);
+      // (tanda del fin de semana, «Hoy más corto») como mucho tres a la vez (la pila cuenta como uno): los demás esperan en «Ver N avisos más»
+      const piden = await p.evaluate(() => { const xs = [...document.querySelectorAll('.cer-vuelta, .vid-mudo, .dias-esencial, .cer-vamos')]; return { vistos: xs.filter((e) => e.getClientRects().length).length, esperan: xs.filter((e) => 'espera' in e.dataset).length, mas: document.querySelector('.pav-mas .pav-ver-t')?.textContent || '' }; });
+      check(piden.vistos >= 1 && piden.vistos <= 2 && piden.vistos + piden.esperan >= 2 && (!piden.esperan || /^Ver \d+ avisos? más$/.test(piden.mas)),
+        `los que piden algo (volver, los avisos, sus días, «¿Cómo vamos?»): ${piden.vistos} a la vista con la pila y ${piden.esperan} en «${piden.mas || '-'}»`);
       await ver.click();
       check(await hasta(async () => { const e = await estado(); return e.vistos === e.total && /Recoger los avisos/.test(e.rotulo); }, 3000) && (await ver.getAttribute('aria-expanded')) === 'true',
         'al tocarlo se abren todos y el botón pasa a «Recoger los avisos»');
@@ -205,7 +207,7 @@ export async function probarVista1({ navegador, check, base = 'http://localhost:
     const { ctx } = await nuevo('reduce');
     try {
       await entrar('/?demo=esencial', /Tomás/);
-      const ver = p.locator('.pav-ver');
+      const ver = p.locator('.pav-pie:not(.pav-mas) > .pav-ver');
       await ver.waitFor({ timeout: 15000 });
       await ver.click();
       const quietas = await p.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.matches?.('[data-aviso="info"]')).length);

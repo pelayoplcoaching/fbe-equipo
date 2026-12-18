@@ -171,7 +171,7 @@ export async function probarMomentos({ navegador, check, base = 'http://localhos
       await entrar('/?demo=esencial', /Tomás/);
       // (253) con tres avisos o más, van apilados: se abre la pila
       await p.waitForTimeout(1500);
-      const pila = p.locator('.pav-ver[aria-expanded="false"]').first();
+      const pila = p.locator('.pav-pie:not(.pav-mas) > .pav-ver[aria-expanded="false"]').first();
       if (await pila.count()) { await pila.scrollIntoViewIfNeeded().catch(() => {}); await pila.click().catch(() => {}); await p.waitForTimeout(500); }
       const b = p.getByRole('button', { name: 'Leer mi revisión' }).first();
       if (await b.waitFor({ timeout: 12000 }).then(() => true).catch(() => false)) {
@@ -608,7 +608,7 @@ export async function probarMomentos5({ navegador, check, base = 'http://localho
   {
     const { ctx, p } = await abrir('?demo=esencial', /Tomás/);
     try {
-      const pila = p.locator('.pav-ver[aria-expanded="false"]').first();
+      const pila = p.locator('.pav-pie:not(.pav-mas) > .pav-ver[aria-expanded="false"]').first();
       if (await pila.count()) { await pila.scrollIntoViewIfNeeded().catch(() => {}); await pila.click().catch(() => {}); await p.waitForTimeout(500); }
       const leer = p.getByRole('button', { name: 'Leer mi revisión' }).first();
       if (await leer.waitFor({ timeout: 12000 }).then(() => true).catch(() => false)) {

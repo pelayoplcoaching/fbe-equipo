@@ -164,7 +164,8 @@ var GRUPO_APNS = {
   video_recibido: "atletas",
   sesion_hecha: "atletas",
   cuestionario_recibido: "atletas",
-  tarea_hecha: "atletas"
+  tarea_hecha: "atletas",
+  esencial_lunes: "atletas"
 };
 function categoriaApns(n) {
   const url = String(n?.url || "");

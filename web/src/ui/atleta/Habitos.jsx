@@ -55,11 +55,13 @@ export function HabitosHoy() {
       {lista.length > 0 && <div class="panel panel-pad habitos-hoy">
         {lista.map((r) => {
           const h = r.habito;
+          // (tanda del fin de semana, accesibilidad) el nombre que lee VoiceOver empieza por lo que se ve (el hábito y su cifra)
+          const visto = h.tipo === 'si_no' ? (r.hoy == null ? 'Sin marcar' : textoValor(h, r.hoy)) : `${r.hoy == null ? '—' : textoValor(h, r.hoy, { conUnidad: false })} / ${textoValor(h, h.objetivo, { conUnidad: false })}`;
           return (
             <button key={h.id} class="habito-tile" onClick={() => setAbierto(h.id)}
-              aria-label={`${h.nombre}: ${r.hoy == null ? 'sin apuntar hoy' : `hoy ${textoValor(h, r.hoy)}`}${r.cumpleHoy ? ', cumplido' : ''}. ${textoObjetivo(h)}. Apuntar`}>
+              aria-label={`${h.nombre}, ${visto}: ${r.hoy == null ? 'sin apuntar hoy' : `hoy ${textoValor(h, r.hoy)}`}${r.cumpleHoy ? ', cumplido' : ''}. ${textoObjetivo(h)}. Apuntar`}>
               <AnilloHabito h={h} fraccion={r.fraccionHoy} cumple={r.cumpleHoy} />
-              <span class="habito-nombre">{h.nombre}</span>
+              <span class="habito-nombre">{h.nombre}</span>{' '}
               <span class="habito-valor num">
                 {h.tipo === 'si_no' ? (r.hoy == null ? 'Sin marcar' : textoValor(h, r.hoy)) : <>{r.hoy == null ? '—' : textoValor(h, r.hoy, { conUnidad: false })}<span class="terciario"> / {textoValor(h, h.objetivo, { conUnidad: false })}</span></>}
               </span>

@@ -149,7 +149,7 @@ export function abrirFilaPerfil(fila) {
   if (typeof document === 'undefined') return false;
   const el = fila === 'foto'
     ? [...document.querySelectorAll('#grupo-asesoria button')].find((b) => /Poner foto|Cambiar/.test(b.textContent || ''))
-    : document.querySelector(`.perfil [aria-label="${fila}"]`);
+    : document.querySelector(`.perfil [data-fila="${fila}"]`) || document.querySelector(`.perfil [aria-label="${fila}"]`);
   if (!el) return false;
   el.scrollIntoView?.({ block: 'center' });
   el.click();

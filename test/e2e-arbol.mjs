@@ -150,7 +150,9 @@ export async function probarArbol({ navegador, check, base = 'http://localhost:4
     const tarjeta = p.locator('.ayu-rev-tarjeta');
     // (si hay más avisos, van apilados y la revisión puede quedar debajo: se abre la pila)
     await tarjeta.waitFor({ state: 'attached', timeout: 15000 });
-    if (!(await tarjeta.isVisible())) await p.locator('.pav-ver[aria-expanded="false"]').first().click();
+    if (!(await tarjeta.isVisible())) await p.locator('.pav-pie:not(.pav-mas) > .pav-ver[aria-expanded="false"]').first().click().catch(() => {});
+    // (y si espera en «Ver N avisos más», también)
+    if (!(await tarjeta.isVisible()) && await p.locator('.pav-mas > .pav-ver[aria-expanded="false"]').count()) await p.locator('.pav-mas > .pav-ver[aria-expanded="false"]').first().click();
     await tarjeta.waitFor({ timeout: 15000 });
     await tarjeta.getByRole('button', { name: 'Leer mi revisión' }).click();
     await pasarHistoria();

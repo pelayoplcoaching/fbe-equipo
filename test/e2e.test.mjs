@@ -3324,7 +3324,7 @@ if (parte(PRINCIPAL)) try {
   await encuesta.getByRole('button', { name: 'Domingo por la mañana' }).click();
   await p.locator('.toast', { hasText: 'Voto guardado' }).waitFor();
   await encuesta.locator('.encuesta-opcion.mia').waitFor();
-  check((await encuesta.locator('.encuesta-opcion.mia').getAttribute('aria-label')).startsWith('Domingo por la mañana: 2 votos') && await encuesta.locator('.eo-pct').count() === 3, 'vota en la encuesta del coach y ve los resultados');
+  check(/^Domingo por la mañana \d+ %: 2 votos/.test(await encuesta.locator('.encuesta-opcion.mia').getAttribute('aria-label')) && await encuesta.locator('.eo-pct').count() === 3, 'vota en la encuesta del coach y ve los resultados');
   await encuesta.getByRole('button', { name: 'Ver quién ha votado' }).click();
   const hojaVotos = p.getByRole('dialog', { name: 'Quién ha votado' });
   await hojaVotos.waitFor();

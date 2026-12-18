@@ -2929,7 +2929,8 @@ button.cr-celda { cursor: pointer; }
 /* (tanda del fin de semana, accesibilidad) una tarjeta que se toca entera con un boton de verdad dentro (su pie): el boton
    se estira por encima de toda la tarjeta y el anillo de foco la rodea */
 .tarjeta-estirada { position: relative; }
-.estirado { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+/* (static: pulido.css pone relative a los botones .mini para su zona de 44 px y el velo se quedaba en el boton) */
+.estirado { position: static; border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .estirado::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .estirado:focus-visible { outline: none; }
 .tarjeta-estirada:has(.estirado:focus-visible) { outline: var(--filo-fuerte, 2px) solid var(--foco, var(--morado)); outline-offset: 2px; }

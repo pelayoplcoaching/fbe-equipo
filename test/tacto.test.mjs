@@ -211,8 +211,8 @@ check(/desde: ev\.currentTarget\.querySelector\('\.diario-medio'\)/.test(diario)
   && /<Visor inicio=\{visor\.inicio\} urls0=\{visor\.urls0\} alCerrar=/.test(diario) && !/visor-medio|visor-diapo/.test(diario), '(218) la foto de progreso crece desde su miniatura y, al tocarla, se abre en el visor (sin nombrar sus clases: sus estilos viajan con él)');
 check(/alResponder = null/.test(visor) && /\{alResponder && <button type="button" class="visor-accion"/.test(visor) && /const quien = m\.quien \?\? nombreDe\(c\.autor\);/.test(visor) && /\{m\.cuando \?\? cuandoInfo\(c\.creado_en\)\}/.test(visor)
   && /useState\(urls0 \|\| \{\}\)/.test(visor), 'el visor del chat vale para ellas: sin «Responder», con su fecha y con la foto que ya está cargada');
-check(/const arriba = \(id, estado\) => <span class="dial dial-arriba" data-estado=\{estado\}>\{esf\[id\]\(\)\}<\/span>;/.test(diales) && /hasta: '\.dial-arriba \.dial-esfera'/.test(diales) && (src('ui/atleta/DialesHojas.jsx').match(/\{arriba\}/g) || []).length === 5
-  && /abierto === 'sueno' && su \? arriba\('sueno', su\.estado\)/.test(diales), '(219) el dial que se toca sube a la cabecera de su hoja (las cinco hojas; el del sueño, con el suyo)');
+check(/const arriba = \(id, estado\) => <span class="dial dial-arriba" data-estado=\{estado\} aria-hidden="true">\{esf\[id\]\(\)\}<\/span>;/.test(diales) && /hasta: '\.dial-arriba \.dial-esfera'/.test(diales) && (src('ui/atleta/DialesHojas.jsx').match(/\{arriba\}/g) || []).length === 5
+  && /abierto === 'sueno' && su \? arriba\('sueno', su\.estado\)/.test(diales), '(219) el dial que se toca sube a la cabecera de su hoja (las cinco hojas; el del sueño, con el suyo; es dibujo: el lector no lo lee)');
 // (v0.277) las cinco hojas, en su trozo: se piden al quedarse quieta la app y al bajar el dedo en los diales (así, al
 // abrir una, ya están y el dial puede viajar a su cabecera)
 check((diales.match(/= perezoso\(\(\) => import\('\.\/DialesHojas\.jsx'\), 'Hoja(Comida|Reloj|Constancia|Carga|Llegas)', \{ mientras: null \}\);/g) || []).length === 5

@@ -64,7 +64,10 @@ export function trozosSoloCoach(metafile) {
   const { app } = archivosDeArranque(metafile);
   const entradaCoach = Object.keys(salidas).find((f) => salidas[f].entryPoint?.endsWith('web/src/ui/coach/CoachApp.jsx'));
   if (!entradaCoach) return new Set();
-  const alcance = (desde, saltar) => { const v = new Set(); const c = [desde]; while (c.length) { const x = c.pop(); if (!x || v.has(x) || x === saltar) continue; v.add(x); for (const im of salidas[x]?.imports || []) if (!im.external && salidas[im.path]) c.push(im.path); } return v; };
-  const deAtleta = alcance(app, entradaCoach);
-  return new Set([...alcance(entradaCoach)].filter((f) => !deAtleta.has(f) && f.endsWith('.js')));
+  const alcance = (desde, saltar = new Set()) => { const v = new Set(); const c = [desde]; while (c.length) { const x = c.pop(); if (!x || v.has(x) || saltar.has(x)) continue; v.add(x); for (const im of salidas[x]?.imports || []) if (!im.external && salidas[im.path]) c.push(im.path); } return v; };
+  // (tanda del fin de semana, punto 8) y lo de la capa de datos que solo usa el coach (datos/api-coach.js): lo pide api.js al
+  // primer uso, pero solo desde las pantallas del coach
+  const deApiCoach = Object.keys(salidas).filter((f) => salidas[f].entryPoint?.endsWith('web/src/datos/api-coach.js'));
+  const deAtleta = alcance(app, new Set([entradaCoach, ...deApiCoach]));
+  return new Set([entradaCoach, ...deApiCoach].flatMap((f) => [...alcance(f)]).filter((f) => !deAtleta.has(f) && f.endsWith('.js')));
 }

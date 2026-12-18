@@ -1946,8 +1946,9 @@ export function FilaIos({ icono, tono = '', titulo, detalle = null, valor = null
     );
     return (
       <li class={`fila-ios-li ${clase}`}>
-        {href ? <a class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} href={href} target="_blank" rel="noopener" aria-label={nombre}>{cuerpo}</a>
-          : <button type="button" class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} onClick={alTocar} aria-label={nombre}>{cuerpo}</button>}
+        {/* (data-fila: «Completa tu perfil» abre la fila por su etiqueta, que ya no es siempre su nombre) */}
+        {href ? <a class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} href={href} target="_blank" rel="noopener" aria-label={nombre} data-fila={etiqueta || undefined}>{cuerpo}</a>
+          : <button type="button" class={`fila-ios fila-ios-nav${tono === 'alerta' ? ' peligro' : ''}`} onClick={alTocar} aria-label={nombre} data-fila={etiqueta || undefined}>{cuerpo}</button>}
         {dentro}
       </li>
     );

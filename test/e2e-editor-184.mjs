@@ -95,7 +95,7 @@ export async function probarEditor184({ navegador, check, base = 'http://localho
     check(await hasta(async () => (await deshacer().isDisabled()) && (await kg(0).inputValue()) === antes), 'y se puede deshacer varias veces seguidas, hasta el principio');
 
     // --- lo que hizo, copiar la serie 1, como la semana pasada
-    await fila(0).getByRole('button', { name: /programar lo que hizo/ }).click();
+    await fila(0).getByRole('button', { name: /^Lo que hizo: programar/ }).click();
     check(await hay(fila(0).locator('.detalle-series .detalle-fila'), 3), '«Lo que hizo» deja el ejercicio serie a serie con lo que hizo en cada una');
     const reps1 = await fila(0).locator('.detalle-fila').first().locator('input[data-celda="reps"]').inputValue();
     await fila(0).locator('.detalle-fila').first().getByRole('button', { name: /^Una repetición más en la serie 1/ }).click();
@@ -106,7 +106,7 @@ export async function probarEditor184({ navegador, check, base = 'http://localho
     await guardado();
     await revisar('serie a serie');
     await foto('editor184-detalle');
-    await fila(0).getByRole('button', { name: /programar como la semana/ }).click();
+    await fila(0).getByRole('button', { name: /^Como la semana pasada: programar/ }).click();
     check(await hay(fila(0).locator('.detalle-series'), 0) && await hasta(async () => (await kg(0).inputValue()) !== antes), '«Como la semana pasada» vuelve a series iguales con la prescripción de la semana anterior');
     for (let i = 0; i < 4; i++) { await p.waitForTimeout(350); if (await deshacer().isDisabled()) break; await deshacer().click(); }
     check(await hasta(async () => (await deshacer().isDisabled()) && (await fila(0).locator('.detalle-series').count()) === 0 && (await kg(0).inputValue()) === antes), 'deshaciendo todo, el ejercicio queda como estaba');

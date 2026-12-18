@@ -51,8 +51,8 @@ console.log('\n1 y 2 · «Hecha» desde la pantalla bloqueada, la isla y el Appl
   const desc = leer('nativa/ios/App/Compartido/Descanso.swift'), vivoS = leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift'), wp = leer('nativa/ios/App/App/FbeWidgetsPlugin.swift');
   const puente = leer('nativa/ios/App/App/RelojPuente.swift'), rcon = leer('nativa/ios/App/FBEReloj/RelojConexion.swift'), rvis = leer('nativa/ios/App/FBEReloj/RelojVistas.swift');
   const ses = leer('web/src/ui/atleta/Sesion.jsx'), wa = leer('web/src/ui/widgets-app.js');
-  check(/struct SerieHecha: LiveActivityIntent/.test(desc) && /var marca: String\? = nil\n\s+var descanso: Int\? = nil/.test(desc) && (vivoS.match(/if estado\.marca != nil \{ BotonHecha\(\)/g) || []).length === 2,
-    'en la pantalla bloqueada y en la isla, «Hecha» con la serie que toca (solo si la sesión dice cuál es)');
+  check(/struct SerieHecha: LiveActivityIntent/.test(desc) && /var marca: String\? = nil\n\s+var descanso: Int\? = nil/.test(desc) && (vivoS.match(/if estado\.marca != nil \{\s*(if let r = estado\.rpe \{ BotonesRPE\(objetivo: r\)[^}]*\} else \{ )?BotonHecha\(\)/g) || []).length === 2,
+    'en la pantalla bloqueada y en la isla, «Hecha» con la serie que toca (solo si la sesión dice cuál es; con RPE pautado, sus tres botones, 1.0.7)');
   check(/static func trasHecha\(marca: String\) async -> Date\?/.test(desc) && /AvisoDescanso\.programar\(fin: e\.fin, conservar: false\)/.test(desc) && /guard let d = e\.descanso, d > 0 else \{ e\.serie = nil/.test(desc),
     'al marcarla, el descanso empieza solo (con su aviso al acabar); sin descanso detrás, la serie sale de la pantalla');
   check(/enum SeriesHechas/.test(desc) && /addingTimeInterval\(-6 \* 3600\)/.test(desc) && /CAPPluginMethod\(name: "seriesHechas"/.test(wp) && /SeriesHechas\.tomar\(\)/.test(wp), 'se guarda en el iPhone hasta que la sesión la recoge (las de más de seis horas se tiran)');

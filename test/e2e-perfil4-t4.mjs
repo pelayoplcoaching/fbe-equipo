@@ -45,8 +45,8 @@ export async function probarPerfil4T4({ navegador, check, base = 'http://localho
     const { irAAjustes } = await import('./secciones.mjs');
     await irAAjustes(p);
     const cuenta = p.locator('section[aria-labelledby="grupo-cuenta"]');
-    await cuenta.locator('[aria-label="Tu privacidad, de un vistazo"]').scrollIntoViewIfNeeded();
-    await cuenta.locator('[aria-label="Tu privacidad, de un vistazo"]').click();
+    await cuenta.getByRole('button', { name: /Tu privacidad, de un vistazo/ }).first().scrollIntoViewIfNeeded();
+    await cuenta.getByRole('button', { name: /Tu privacidad, de un vistazo/ }).first().click();
     h = p.getByRole('dialog', { name: 'Tu privacidad' });
     await h.waitFor();
     await h.locator('.privacidad-lista').first().waitFor();
@@ -62,10 +62,10 @@ export async function probarPerfil4T4({ navegador, check, base = 'http://localho
     await p.keyboard.press('Escape'); await asi.waitFor({ state: 'detached' }).catch(() => {});
     await p.keyboard.press('Escape'); await h.waitFor({ state: 'detached' }).catch(() => {});
     // 18. Último acceso, cambiar el correo
-    const todos = cuenta.locator('[aria-label="Cerrar sesión en todos tus dispositivos"]');
+    const todos = cuenta.getByRole('button', { name: /Cerrar sesión en todos tus dispositivos/ }).first();
     await todos.scrollIntoViewIfNeeded();
     check(/Tu último inicio de sesión: \d/.test(await todos.textContent()), `tu último acceso: «${(await todos.locator('.peq').textContent()).trim()}»`);
-    await cuenta.locator('[aria-label="Cambiar el correo"]').click();
+    await cuenta.getByRole('button', { name: /Cambiar el correo/ }).first().click();
     h = p.getByRole('dialog', { name: 'Cambiar el correo' });
     await h.waitFor();
     await h.getByRole('textbox', { name: 'Correo nuevo' }).fill('no-vale');
@@ -75,9 +75,9 @@ export async function probarPerfil4T4({ navegador, check, base = 'http://localho
     await axeEn(p, '[role=dialog]', errores, 'correo');
     await h.getByRole('button', { name: 'Cambiar el correo' }).click();
     await h.waitFor({ state: 'detached', timeout: 5000 });
-    check(/ana\.nueva@fbe\.demo/.test(await cuenta.locator('[aria-label="Cambiar el correo"]').textContent()), 'cambia el correo (en la demo, sin enlace)');
+    check(/ana\.nueva@fbe\.demo/.test(await cuenta.getByRole('button', { name: /Cambiar el correo/ }).first().textContent()), 'cambia el correo (en la demo, sin enlace)');
     // 19. La hoja de cálculo
-    await cuenta.locator('[aria-label="Tus datos en una hoja de cálculo"]').click();
+    await cuenta.getByRole('button', { name: /Tus datos en una hoja de cálculo/ }).first().click();
     h = p.getByRole('dialog', { name: 'Tus datos en una hoja de cálculo' });
     await h.waitFor();
     const [descarga] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }), h.getByRole('button', { name: 'Tus series' }).click()]);

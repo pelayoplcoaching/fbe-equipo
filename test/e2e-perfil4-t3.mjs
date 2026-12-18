@@ -23,7 +23,7 @@ export async function probarPerfil4T3({ navegador, check, base = 'http://localho
     const grupo = p.locator('section[aria-labelledby="grupo-tu-forma"]');
     await grupo.waitFor({ timeout: 8000 });
     // 7. Lo que prefieres evitar
-    await grupo.locator('[aria-label="Lo que prefieres evitar"]').click();
+    await grupo.getByRole('button', { name: /Lo que prefieres evitar/ }).first().click();
     let h = p.getByRole('dialog', { name: 'Lo que prefieres evitar' });
     await h.waitFor();
     await h.getByRole('searchbox', { name: /Buscar un ejercicio/ }).fill('fondos');
@@ -41,7 +41,7 @@ export async function probarPerfil4T3({ navegador, check, base = 'http://localho
     check(/1 ejercicio: tu coach lo ve/.test(await grupo.locator('li', { hasText: 'Lo que prefieres evitar' }).textContent()), 'guardado: «1 ejercicio: tu coach lo ve»');
     void guardado;
     // 8. Tu material
-    await grupo.locator('[aria-label="Tu material"]').click();
+    await grupo.getByRole('button', { name: /Tu material/ }).first().click();
     h = p.getByRole('dialog', { name: 'Tu material' });
     await h.waitFor();
     const casa = h.locator('fieldset', { hasText: 'En casa' });
@@ -55,7 +55,7 @@ export async function probarPerfil4T3({ navegador, check, base = 'http://localho
     check(/mancuernas hasta 22,5 kg/.test(await grupo.locator('li', { hasText: 'Tu material' }).textContent()), 'tu material, guardado (con tus mancuernas)');
     check(await p.evaluate(() => { try { return JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /fbe-material-/.test(k)) || 'null'))?.casa?.includes('kettlebells') === true; } catch { return false; } }), 'y «¿Dónde entrenas hoy?» lo tiene ya en este móvil');
     // 10. Tus guardados
-    await grupo.locator('[aria-label="Tus guardados"]').click();
+    await grupo.getByRole('button', { name: /Tus guardados/ }).first().click();
     h = p.getByRole('dialog', { name: 'Tus guardados' });
     await h.waitFor();
     await h.locator('.guardados-lista, .guardados-hoja > p').first().waitFor();

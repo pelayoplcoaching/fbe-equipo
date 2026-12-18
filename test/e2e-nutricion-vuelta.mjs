@@ -106,7 +106,7 @@ export async function probarNutricionVuelta({ navegador, check, base = 'http://l
     check(await hasta(p, async () => numero(await apuntar.locator('#nut-kcal').inputValue()) === kcalMenu) && await puesto.count() === 1 && await usar.count() === 0, 'al tocarlo, pone lo del menú');
     await apuntar.getByRole('button', { name: 'Guardar', exact: true }).click();
     await apuntar.waitFor({ state: 'detached' });
-    check(await hasta(p, async () => await atajo.count() === 0 && new RegExp(`${kcalMenu} de`).test(await tarjeta.getAttribute('aria-label'))), 'guardado el día, queda apuntado y el atajo deja de salir');
+    check(await hasta(p, async () => await atajo.count() === 0 && new RegExp(`${kcalMenu} de`).test(await tarjeta.locator('.kcal-barra').getAttribute('aria-label'))), 'guardado el día, queda apuntado y el atajo deja de salir');
 
     console.log('  Cambiarla por otra parecida');
     await irASeccion(p, 'Comidas');

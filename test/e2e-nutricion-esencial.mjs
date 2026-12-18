@@ -130,7 +130,7 @@ export async function probarNutricionEsencial({ navegador, check, base = 'http:/
     // en Comidas, las recetas del equipo se ajustan a las kcal de la pausa
     await p.locator('[data-pausa-dieta="activa"]').getByRole('button', { name: 'Terminarla ya', exact: true }).click();
     const fuera = await hasta(p, async () => (await p.locator('[data-pausa-dieta]').count()) === 0, 15000);
-    check(fuera && await hasta(p, async () => /de 1690 kcal/.test(await tarjeta.getAttribute('aria-label'))), '«Terminarla ya»: vuelve a sus 1690 kcal y la pausa no se vuelve a ofrecer (la cuenta empieza de nuevo)');
+    check(fuera && await hasta(p, async () => /(objetivo|de) 1\.?690\b/.test(await tarjeta.locator('.kcal-barra').getAttribute('aria-label'))), '«Terminarla ya»: vuelve a sus 1690 kcal y la pausa no se vuelve a ofrecer (la cuenta empieza de nuevo)');
   } catch (e) {
     check(false, `Nutrición en FBE Esencial (la pausa): ${e.message.split('\n')[0]}`);
   } finally { await ctx.close(); }
