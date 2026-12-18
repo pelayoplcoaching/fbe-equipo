@@ -12,14 +12,16 @@ import { resumenDesdeAlta } from '../logica/rumbo.js';
 import { MensajeCoach } from './atleta/Personal.jsx';
 import { IMAGEN_ANIVERSARIO, imagenAniversarioMeses } from '../logica/imagenes.js';
 import { Imagen, hayImagen } from './Imagen.jsx';
-import { aniversarioDe, tituloAniversario, textoAniversario } from '../logica/celebracion.js';
+import { aniversarioDe, tituloAniversario, textoAniversario, inicioEnFBE } from '../logica/celebracion.js';
 
 // ---------------------------------------------------------------- 1. El aniversario en FBE
 // En Hoy y arriba de Equipo, todo el día de su aniversario (hasta que lo oculta). El confeti, una vez al día en este móvil
 export function TarjetaAniversario() {
   const { api, atleta, propio } = useApp();
   const hoy = hoyISO();
-  const an = !propio && atleta?.estado !== 'baja' ? aniversarioDe(atleta?.fecha_alta, hoy) : null;
+  // (18/12/2026) en FBE Esencial, desde su lunes de inicio si es después del alta (logica/celebracion.js, inicioEnFBE)
+  const desde = inicioEnFBE(atleta);
+  const an = !propio && atleta?.estado !== 'baja' ? aniversarioDe(desde, hoy) : null;
   const clave = `fbe-aniversario:${api.uid() || ''}`;
   const [oculta, setOculta] = useState(() => leerPreferencia(clave, null) === `${hoy}:oculta`);
   useEffect(() => {
@@ -30,7 +32,7 @@ export function TarjetaAniversario() {
   }, [an?.meses, oculta]);
   // (personalización 2, tanda 2) lo que ha hecho en este tiempo y, si lo ha escrito, el mensaje de su coach
   const entrenos = useCarga(() => (an ? api.entrenamientos(atleta.id).catch(() => []) : Promise.resolve([])), [an?.meses, atleta?.id]);
-  const hecho = an ? resumenDesdeAlta({ entrenos: entrenos.datos || [], fechaAlta: atleta?.fecha_alta }) : null;
+  const hecho = an ? resumenDesdeAlta({ entrenos: entrenos.datos || [], fechaAlta: desde }) : null;
   if (!an || oculta) return null;
   const medalla = hayImagen(imagenAniversarioMeses(an.meses)) ? imagenAniversarioMeses(an.meses) : null;
   return (

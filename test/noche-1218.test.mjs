@@ -84,5 +84,17 @@ console.log('\n2 y 4 · El árbol de FBE Esencial, una lectura para todas las ta
   check(/api\.planesNutricion\(atletaId\)\.then\(conAjustes\)/.test(r) && r.indexOf('conAjustes') < r.indexOf('Promise.all(['), 'los planes de nutrición, con sus días de más y su pausa, a la vez que los registros, los pesos y los días de entreno');
 }
 
+console.log('\n1 · Ensayo general de FBE Esencial: el aniversario, desde su lunes de inicio');
+{
+  const C = await import('../web/src/logica/celebracion.js');
+  const lucia = { fecha_alta: '2026-12-18', esencial_inicio: '2027-01-11' };
+  check(C.inicioEnFBE(lucia) === '2027-01-11', 'se apunta el 18 de diciembre y su tanda empieza el 11 de enero: cuenta desde el 11');
+  check(C.aniversarioDe(C.inicioEnFBE(lucia), '2027-01-18') === null && C.aniversarioDe(C.inicioEnFBE(lucia), '2027-02-11')?.meses === 1,
+    'el 18 de enero (una semana entrenando) no sale «1 mes que entrenas con FBE»; sale el 11 de febrero');
+  check(C.inicioEnFBE({ fecha_alta: '2026-03-02' }) === '2026-03-02' && C.inicioEnFBE({ fecha_alta: '2026-05-04', esencial_inicio: '2026-04-27' }) === '2026-05-04' && C.inicioEnFBE({}) === null,
+    'en FBE Equipo (o si su inicio fue antes del alta), el alta, como siempre');
+  check(/aniversarioDe\(desde, hoy\)/.test(leer('web/src/ui/Celebracion.jsx')) && /fechaAlta: desde/.test(leer('web/src/ui/Celebracion.jsx')), 'la tarjeta de Hoy usa esa fecha (también para «En este tiempo, N sesiones»)');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

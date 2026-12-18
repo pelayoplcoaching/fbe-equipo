@@ -27,6 +27,16 @@ export function mesesCumplidos(alta, hoy) {
   if (m < 1) return null;
   return sumarMesesFecha(alta, m) === hoy ? m : null;
 }
+// (18/12/2026, ensayo general de FBE Esencial) Desde cuándo entrena con FBE: el alta o, en FBE Esencial, su lunes de inicio
+// (el de su tanda), si es después. Quien se apunta en diciembre y empieza el 11 de enero no lleva «1 mes entrenando» el 18 de
+// enero, con una semana hecha
+export function inicioEnFBE(atleta) {
+  const alta = String(atleta?.fecha_alta || '').slice(0, 10);
+  const inicio = String(atleta?.esencial_inicio || '').slice(0, 10);
+  const ok = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x);
+  if (ok(inicio) && (!ok(alta) || inicio > alta)) return inicio;
+  return ok(alta) ? alta : null;
+}
 // Se celebra al mes, a los 6 meses, al año y cada año más
 export const mesesDeAniversario = (m) => Number.isInteger(m) && (m === 1 || m === 6 || (m >= 12 && m % 12 === 0));
 export function aniversarioDe(alta, hoy) {
