@@ -18,6 +18,14 @@ Con la app en modo demostración (atletas inventados; nunca datos reales). Antes
   «Más de 500 recetas ajustadas a tu plan», «Tu progreso, sin rellenar nada», «Tu coach, a un mensaje»; en los creativos, «Tu entreno, tu
   nutrición y tu coach». Sin precios, direcciones web ni distintivos de Apple (norma 2.3.14).
 
+### La 1.0.7 (19/12/2026): pantalla bloqueada y widgets
+- `FBE_FECHA=2026-12-17T18:30:00+01:00 node capturas-iphone.mjs <app> <salida>`: la demo en un día de entreno (si no, depende de la hora a la que se saquen).
+- Dos capturas montadas: la pantalla bloqueada con la sesión en vivo y sus cinco RPE, y la pantalla de inicio con los widgets.
+  `python3 recortar-widgets.py <hojas del simulador> <tarjetas>` (hojas de la rama `capturas-widgets`) y
+  `FBE_FONDO=<la ilustración compartir-lobo-luna de dist> node pantallas-bloqueo-widgets.mjs <app> <tarjetas> <salida>`.
+- Frases: las seis de siempre más «Marca tu RPE desde la pantalla bloqueada» y «La foto de tu plato, en tus widgets»
+  (lista en «claude/app-store-1-0-7.md» del proyecto); `marcos-iphone.mjs <app> <salida> <lista.json>`.
+
 ## Google Play (16/12/2026)
 
 | Qué | Tamaño | Guiones |
