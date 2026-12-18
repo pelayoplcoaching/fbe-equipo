@@ -114,7 +114,7 @@ enum PasosBloqueo {
             if let e = x["e"] as? String, !e.isEmpty { p["e"] = String(e.prefix(60)) }
             if let s = x["s"] as? String, !s.isEmpty { p["s"] = String(s.prefix(40)) }
             if let c = x["c"] as? String, !c.isEmpty { p["c"] = String(c.prefix(40)) }
-            if let d = (x["d"] as? Double) ?? (x["d"] as? Int).map(Double.init), d.isFinite { p["d"] = min(max(0, Int(d.rounded())), 900) }
+            if let d = (x["d"] as? Double) ?? (x["d"] as? Int).map(Double.init), d.isFinite { p["d"] = Int(min(max(0, d), 900).rounded()) }
             if let r = (x["r"] as? Double) ?? (x["r"] as? Int).map(Double.init), r >= 6, r <= 10 { p["r"] = r }
             return p
         }
