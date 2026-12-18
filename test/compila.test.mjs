@@ -187,15 +187,16 @@ import { readFileSync } from 'node:fs';
 // cuentas de Progreso, que ya están al abrir; la racha compartida, un trozo propio). Medido: 1863535 y 642606 bytes
 // (app de Android, rama app-android, 16/12/2026) +1 KB: saber si es la app de Android (sin los plugins del iPhone), su token
 // de Google para los avisos (la 135) y los textos de Health Connect que están al abrir. Medido: 1864543 y 643003 bytes
-// (v0.336.1, 18/12/2026, noche) −246 KB (−80 comprimidos): las tarjetas de Hoy que solo salen algunos días o a algunos
-// atletas (carrera, informe del bloque, tu mes, tu año, viaje, suplementos, objetivos, aviso de medalla, vídeo de la
-// semana, directo, el estante «Para aprender») y el plan de la semana, que se abre al tocar, pasan a sus trozos; la
+// (v0.336.1, 18/12/2026, noche) −236 KB (−78 comprimidos): las tarjetas de Hoy que solo salen algunos días o a algunos
+// atletas (carrera, informe del bloque, tu mes, tu año, viaje, suplementos, objetivos, vídeo de la semana, directo, el
+// estante «Para aprender») y el plan de la semana, que se abre al tocar, pasan a sus trozos; la
 // tarjeta del cardio pide en su trozo la pauta de carrera y el metrónomo. Lo que se pedía con ellas y Hoy necesita desde
 // el principio (los datos de suplementos, objetivos y calendario; la ficha de una lista de música; si una pauta es de
-// carrera) queda al abrir en archivos pequeños (ui/atleta/cargas-hoy.js, musica-ficha.js, carrera-pauta.js). Medido:
-// 1613152 y 561432 bytes; estilos, 979424 y 173170
+// carrera) queda al abrir en archivos pequeños (ui/atleta/cargas-hoy.js, musica-ficha.js, carrera-pauta.js). El aviso de
+// medallas nuevas se queda al abrir: abre su hoja solo al entrar y, si llega un momento después, tapa lo que se toca.
+// Medido: 1622587 y 563187 bytes; estilos, 980050 y 173303
 const PRESUPUESTO = {
-  js: { crudo: 1576, gz: 549 },
+  js: { crudo: 1585, gz: 550 },
   // (belleza de lo nuevo, 14/12/2026, noche: «Día 12 de tu ciclo» en Hoy, que está al abrir, y lo que la cascada no deja
   // partir por pantallas: los movimientos dentro de «reducir movimiento» y sus @keyframes. Medido: 990819 y 175219 bytes)
   // (tanda de la noche del 15 al 16/12/2026, FBE Esencial en el App Store: +2,5 KB sin comprimir, lo mismo comprimido) la

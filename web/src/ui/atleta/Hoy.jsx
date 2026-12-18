@@ -73,10 +73,11 @@ import { useTiempo, TiempoHoy, resumenParaHoy } from './Tiempo.jsx';
 import { semanasObjetivo, semanaEnCurso, cardioDelCalendario, esCarrera, carrerasDeLaSemana } from '../../logica/semana-natural.js';
 import { sesionConCola, CLAVES_COPIA } from '../../logica/sin-red.js';
 import { perezoso } from '../perezoso.jsx';
+import { AvisoLogros } from '../Logros.jsx';
 // (18/12/2026) Las tarjetas de Hoy que solo salen en algunos días o a algunos atletas (la carrera, el informe del bloque, tu
-// mes y tu año, el viaje, los suplementos, los objetivos, el aviso de una medalla, el vídeo de la semana y el directo), en
-// sus trozos: no se cargan al abrir la app, sino al salir. Los datos de suplementos y objetivos se piden igual desde el
-// principio (./cargas-hoy.js)
+// mes y tu año, el viaje, los suplementos, los objetivos, el vídeo de la semana y el directo), en sus trozos: no se cargan
+// al abrir la app, sino al salir. Los datos de suplementos y objetivos se piden igual desde el principio (./cargas-hoy.js).
+// El aviso de medallas nuevas no: abre su hoja solo al entrar y, llegando un momento después, tapaba lo que se tocaba
 const CarreraHoy = perezoso(() => import('./Carrera.jsx'), 'CarreraHoy', { mientras: null });
 const TuCarrera = perezoso(() => import('./Carrera.jsx'), 'TuCarrera', { mientras: null });
 const InformeBloque = perezoso(() => import('../InformeBloque.jsx'), 'InformeBloque', { mientras: null });
@@ -86,7 +87,6 @@ const TarjetaAnio = perezoso(() => import('./TuAnio.jsx'), 'TarjetaAnio', { mien
 const AvisoViaje = perezoso(() => import('./Viaje.jsx'), 'AvisoViaje', { mientras: null });
 const TarjetaSuplementos = perezoso(() => import('./Suplementos.jsx'), 'TarjetaSuplementos', { mientras: null });
 const TarjetaObjetivos = perezoso(() => import('./ObjetivosTuyos.jsx'), 'TarjetaObjetivos', { mientras: null });
-const AvisoLogros = perezoso(() => import('../Logros.jsx'), 'AvisoLogros', { mientras: null });
 const VideoSemanaHoy = perezoso(() => import('../Videos.jsx'), 'VideoSemanaHoy', { mientras: null });
 const DirectoHoy = perezoso(() => import('../Videos.jsx'), 'DirectoHoy', { mientras: null });
 // (y lo del estante «Para aprender», que está más abajo y con su hueco guardado, y el plan de la semana, que se abre al tocar)
