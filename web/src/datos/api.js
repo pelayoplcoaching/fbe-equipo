@@ -2224,9 +2224,9 @@ export function crearApi(backend, opciones = {}) {
         dia_checkin: v.dia_checkin, silencio_desde: v.silencio_desde || null, silencio_hasta: v.silencio_hasta || null, email: v.email,
       };
       if (!preferenciasValidas(fila)) throw new Error('Revisa las horas: la de la mañana, de 5:00 a 12:00; la de la tarde, de 12:00 a 23:30; y el «no molestar», con principio y final distintos.');
-      // (064, 077, 115) sin esas migraciones, la base aún no conoce los avisos «repaso», «suplementos» o «protocolos»: se guarda
-      // lo demás (primero sin el más nuevo; solo si sigue sin valer, también sin el anterior)
-      const NUEVOS = ['protocolos', 'suplementos', 'repaso'];
+      // (064, 077, 115, 140) sin esas migraciones, la base aún no conoce los avisos «repaso», «suplementos», «protocolos» o
+      // «esencial_lunes» (el del coach): se guarda lo demás (primero sin el más nuevo; solo si sigue sin valer, también sin el anterior)
+      const NUEVOS = ['esencial_lunes', 'protocolos', 'suplementos', 'repaso'];
       let filas, quitar = [];
       for (;;) {
         try { filas = await b.upsert('preferencias_notificaciones', { ...fila, desactivados: fila.desactivados.filter((t) => !quitar.includes(t)) }, 'usuario_id'); break; } catch (e) {

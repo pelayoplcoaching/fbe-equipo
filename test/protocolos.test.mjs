@@ -394,6 +394,10 @@ console.log('\nEn la demo: activarlo, marcarlo, quitarlo');
     && (await crearApi(conTipos(base)).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'repaso'] })).desactivados.join() === 'habitos'
     && (await lanza(() => crearApi(conTipos(['nutricion'])).guardarPreferenciasNotificaciones({ desactivados: ['habitos'] }))).includes('preferencias_notificaciones_validas'),
     'apagar «Tus protocolos» en Avisos: con la 115 se guarda; sin ella, se guarda lo demás (y sin la 077 o la 064, lo mismo con los suyos; otro fallo, se dice)');
+  const g140 = await crearApi(b).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'esencial_lunes'] });
+  const g139 = await crearApi(conTipos([...base, 'repaso', 'suplementos', 'protocolos'])).guardarPreferenciasNotificaciones({ desactivados: ['habitos', 'esencial_lunes'] });
+  check(g140.desactivados.join() === 'habitos,esencial_lunes' && g139.desactivados.join() === 'habitos',
+    '(140) apagar «FBE Esencial» (el lunes del coach): con la 140 se guarda; sin ella, se guarda lo demás');
   await b.auth.salir(); await b.auth.entrar('pelayo@fbe.demo', 'demo');
   const sin = { ...b, rpc: (f, a) => (/^protocolos?_/.test(f) ? Promise.reject(new Error(`Could not find the function public.${f} in the schema cache`)) : b.rpc(f, a)) };
   check(await A.leerProtocolos(sin) === null && (await lanza(() => A.activarProtocolo(sin, p, '07:30'))).includes('migración 115'), 'sin la 115 en la base: no se enseña nada, y al tocar se dice qué falta');
