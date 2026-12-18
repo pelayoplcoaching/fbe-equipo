@@ -57,7 +57,7 @@ export async function probarPersonalSesionTuya({ navegador, check, base = 'http:
       const mas = ej.getByRole('button', { name: /^Más herramientas/ }).first();
       if (!(await mas.count())) continue;
       await mas.click();
-      const cambiar = p.locator('[role=dialog]').last().locator('button', { hasText: 'Por una alternativa' }).first();
+      const cambiar = p.locator('[role=dialog]').last().locator('button:has(.acc-det[data-t^="Por una alternativa"])').first();
       await cambiar.waitFor({ timeout: 3000 }).catch(() => {});
       if (!(await cambiar.isVisible().catch(() => false))) { await p.keyboard.press('Escape'); continue; }
       await cambiar.click();
@@ -70,7 +70,7 @@ export async function probarPersonalSesionTuya({ navegador, check, base = 'http:
       await ops.nth(n - 1).click();
       await hoja.waitFor({ state: 'detached' });
       await mas.click();
-      await p.locator('[role=dialog]').last().locator('button', { hasText: 'Por una alternativa' }).first().click();
+      await p.locator('[role=dialog]').last().locator('button:has(.acc-det[data-t^="Por una alternativa"])').first().click();
       await hoja.waitFor();
       const segunda = (await ops.nth(1).textContent()).trim();
       check(segunda.startsWith(elegido) && /La que elegiste la última vez/.test(segunda), `al volver a cambiar, la que eligió la última vez («${elegido}») sale delante`);

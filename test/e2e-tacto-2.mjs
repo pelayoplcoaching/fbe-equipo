@@ -139,7 +139,7 @@ export async function probarTacto2({ navegador, check, base = 'http://localhost:
     const saltar = p.locator('.temporizador').getByRole('button', { name: /^Saltar$/ });
     if (await saltar.waitFor({ timeout: 2500 }).then(() => true).catch(() => false)) await saltar.click();
     await p.getByRole('button', { name: `Más herramientas de ${o0[0]}` }).click();
-    await p.locator('[aria-modal="true"]').last().locator('button', { hasText: 'Por una alternativa' }).first().click();
+    await p.locator('[aria-modal="true"]').last().locator('button:has(.acc-det[data-t^="Por una alternativa"])').first().click();
     const hojaC = p.locator('[aria-modal="true"]').last();
     await hojaC.locator('.lista-elegir button[aria-pressed="false"]').first().waitFor();
     const otro = (await hojaC.locator('.lista-elegir button[aria-pressed="false"]').first().locator('span').first().textContent()).trim();
