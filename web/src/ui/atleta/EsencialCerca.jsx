@@ -411,7 +411,7 @@ export function CercaAbajo({ p, cuestionario = null, recargar, pruebasFuera = fa
           {hayArte('esencial-grupo-salida') ? <ArteMini id="esencial-grupo-salida" /> : <span class="cer-reto-i"><Icono n="equipo" width="18" height="18" /></span>}
           <span class="pila-xs">
             <strong class="peq">{lineaGrupo(grupo.datos)}</strong>
-            <span class="peq secundario">{lineaSemanaGrupo(grupo.datos)}.</span>
+            {lineaSemanaGrupo(grupo.datos, atleta?.esencial_inicio) && <span class="peq secundario">{lineaSemanaGrupo(grupo.datos, atleta?.esencial_inicio)}.</span>}
           </span>
         </section>
       )}

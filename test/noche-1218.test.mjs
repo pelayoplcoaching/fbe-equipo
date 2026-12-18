@@ -106,5 +106,25 @@ console.log('\n1 · Ensayo general de FBE Esencial: el aniversario, desde su lun
   check(feb?.tipo === 'sesiones' && feb.objetivo === 13, `el reto de febrero, con tres a la semana: 13 sesiones (antes 14; en febrero caben 12 de su plan) (${feb?.objetivo})`);
 }
 
+console.log('\nLo que dejó a mi criterio (Pelayo, 22:29: «me ciño a tu criterio en las dos cosas»)');
+{
+  const J = await import('../web/src/logica/juntos.js');
+  const g = { lunes: '2026-12-14', semana: 9, personas: 7, entrenado: 0 };
+  check(J.lineaSemanaGrupo(g, '2027-01-11') === '' && J.lineaSemanaGrupo(g, '2026-12-14').startsWith('Semana 9 para los del'), 'si su grupo es el de una tanda anterior, no se dice «Semana 9» (ella va por la suya); con su misma tanda, sí');
+  check(J.lineaSemanaGrupo(g).startsWith('Semana 9'), 'sin saber su inicio, como antes');
+  const cerca = leer('web/src/ui/atleta/EsencialCerca.jsx'), com = leer('web/src/ui/Comunidad.jsx');
+  check(/lineaSemanaGrupo\(grupo\.datos, atleta\?\.esencial_inicio\) && <span/.test(cerca) && /\[lineaSemanaGrupo\(grupo\.datos, atleta\?\.esencial_inicio\), `Sois \$\{grupo\.datos\.personas\}; aquí salen los que están en Equipo`\]\.filter\(Boolean\)\.join\('\. '\)/.test(com),
+    'en Hoy y en Equipo («Mi grupo»): sin esa frase, lo demás sigue igual (sin un punto suelto)');
+  const { retoDelMes } = await import('../web/src/logica/compania.js');
+  const { sumarDias } = await import('../web/src/logica/fechas.js');
+  const entrenos = [];
+  for (let f = '2027-01-11'; f < '2027-02-01'; f = sumarDias(f, 1)) { const d = (new Date(`${f}T12:00:00Z`).getUTCDay() + 6) % 7; if ([0, 2, 4].includes(d)) entrenos.push({ fecha: f }); }
+  const e = retoDelMes({ entrenos, hoy: '2027-02-08', esencial: true });
+  check(e?.objetivo === 12 && e.titulo === 'Todas tus sesiones de febrero' && /todas tus sesiones \(12\)/.test(e.texto), `en FBE Esencial, el reto de sesiones es hacerlas todas: en febrero, con tres a la semana, 12 (${e?.titulo})`);
+  check(retoDelMes({ entrenos, hoy: '2027-02-08', esencial: true, diasPlan: 2 })?.objetivo === 8, 'con los días que pidió (2), los de su plan: 8');
+  check(retoDelMes({ entrenos, hoy: '2027-02-08' })?.titulo === '13 sesiones en febrero', 'en FBE Equipo, «una más que tu media», como siempre');
+  check(/esencial: atleta\?\.modalidad === 'por_su_cuenta', diasPlan: atleta\?\.esencial_dias \?\? null/.test(leer('web/src/ui/atleta/Compania.jsx')), 'la tarjeta de Hoy se lo pasa');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

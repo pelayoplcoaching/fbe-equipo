@@ -582,7 +582,7 @@ export function Muro({ coach = false, cambios = 0, miembro = null, eventos = 0, 
         ))}
         {conGrupo && <button type="button" class="chip-filtro" data-filtro="grupo" aria-pressed={filtro === 'grupo' ? 'true' : 'false'} onClick={() => cambiarFiltro('grupo')}><Icono n="equipo" class="ieq-16 fm-ico" />Mi grupo</button>}
       </div>
-      {filtro === 'grupo' && conGrupo && <p class="busqueda-activa peq" role="status"><span>{lineaSemanaGrupo(grupo.datos)}. Sois {grupo.datos.personas}; aquí salen los que están en Equipo.</span></p>}
+      {filtro === 'grupo' && conGrupo && <p class="busqueda-activa peq" role="status"><span>{[lineaSemanaGrupo(grupo.datos, atleta?.esencial_inicio), `Sois ${grupo.datos.personas}; aquí salen los que están en Equipo`].filter(Boolean).join('. ')}.</span></p>}
       {!buscar && <LineaOcultas n={vistos.ocultas} viendo={verTodo} alCambiar={() => setVerTodo(!verTodo)} />}
       {buscar && (
         <p class="busqueda-activa peq" role="status"><span>Resultados de «<strong>{buscar}</strong>»</span>

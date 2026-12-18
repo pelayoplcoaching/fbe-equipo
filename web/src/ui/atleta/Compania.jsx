@@ -40,7 +40,8 @@ export function RetoDelMes() {
   const entrenos = useCarga(() => (activa ? api.entrenamientos(atleta.id).catch(() => []) : Promise.resolve([])), [atleta?.id, activa], { recuerdo: activa ? `reto-entrenos:${atleta.id}` : null });
   const agenda = useAgenda(null, { activa });
   if (!activa || !entrenos.datos) return null;
-  const r = retoDelMes({ entrenos: entrenos.datos, agenda: agenda.datos || [], hoy: hoyISO() });
+  // (18/12/2026) en FBE Esencial, el de sesiones es hacer todas las de su plan (logica/compania.js)
+  const r = retoDelMes({ entrenos: entrenos.datos, agenda: agenda.datos || [], hoy: hoyISO(), esencial: atleta?.modalidad === 'por_su_cuenta', diasPlan: atleta?.esencial_dias ?? null });
   if (!r) return null;
   const pct = r.objetivo ? Math.min(1, r.hechos / r.objetivo) : null;
   return (

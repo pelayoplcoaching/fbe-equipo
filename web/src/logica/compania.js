@@ -11,7 +11,10 @@ const n1 = (v) => String(Math.round(Number(v) * 10) / 10).replace('.', ',');
 // ---------- 14. El reto del mes, hecho para él ----------
 // El del coach (agenda tipo 'reto' de este mes) manda. Si no: su día flojo (el día que suele entrenar pero no siempre:
 // del 40 al 85 % de las semanas en las últimas 8) → «Este mes, todos los jueves»; si no, sesiones del mes (su media + 1).
-export function retoDelMes({ entrenos = [], agenda = [], hoy } = {}) {
+// (18/12/2026, Pelayo: «me ciño a tu criterio») esencial: en FBE Esencial las sesiones de la semana son fijas y «una más que tu
+// media» no se puede cumplir; el reto de sesiones es entonces hacerlas todas: las de su plan en el mes (diasPlan: los días que
+// pidió, 2 o 3; si no, los más que ha hecho en una semana)
+export function retoDelMes({ entrenos = [], agenda = [], hoy, esencial = false, diasPlan = null } = {}) {
   const mes = mesDe(hoy);
   const nombreMes = MESES[Number(mes.slice(5, 7)) - 1];
   const delCoach = (agenda || []).filter((x) => x.tipo === 'reto' && mesDe(x.fecha) === mes).sort((a, b) => String(b.creado_en).localeCompare(String(a.creado_en)))[0];
@@ -36,6 +39,14 @@ export function retoDelMes({ entrenos = [], agenda = [], hoy } = {}) {
       titulo: `Este mes, todos los ${DIAS_PLURAL[d]}`, texto: `Tu reto de ${nombreMes}: entrenar todos los ${DIAS_PLURAL[d]} (es el día que más se te escapa).` };
   }
   const porSemana = base.length / semanas;
+  if (esencial) {
+    const diasMesE = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)).getUTCDate();
+    const porIso = {};
+    for (const f of base) { const lun = sumarDias(f, -dow(f)); porIso[lun] = (porIso[lun] || 0) + 1; }
+    const dias = Number.isInteger(Number(diasPlan)) && Number(diasPlan) >= 1 && Number(diasPlan) <= 7 ? Number(diasPlan) : Math.max(...Object.values(porIso));
+    const objetivoE = Math.max(1, Math.round(dias * (diasMesE / 7)));
+    return { tipo: 'sesiones', mes: nombreMes, objetivo: objetivoE, hechos: delMes.length, titulo: `Todas tus sesiones de ${nombreMes}`, texto: `Tu reto de ${nombreMes}: todas tus sesiones (${objetivoE}).` };
+  }
   // (18/12/2026, ensayo general) las semanas de este mes, no 4,3 siempre: en febrero (28 días, 4 semanas justas), con tres
   // sesiones a la semana, «una más que tu media» eran 14 y en el mes solo caben 12 de su plan
   const diasMes = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)).getUTCDate();

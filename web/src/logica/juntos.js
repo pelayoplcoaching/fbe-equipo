@@ -60,7 +60,13 @@ export function lineaGrupo(g) {
   return e ? `De tu grupo, ${e} de ${g.personas} ya han entrenado esta semana.` : `Nadie de tu grupo ha entrenado aún esta semana. Sois ${g.personas}.`;
 }
 // En Equipo, con el filtro «Mi grupo»
-export const lineaSemanaGrupo = (g) => (g?.lunes && g?.semana ? `Semana ${g.semana} para los del ${fechaLarga(String(g.lunes).slice(0, 10))}` : '');
+// (18/12/2026, Pelayo: «me ciño a tu criterio») inicio: su lunes de inicio. Si en su tanda había menos de tres y su grupo es el de
+// la anterior, esa semana no es la suya («Semana 9» yendo por la 5): no se dice
+export const lineaSemanaGrupo = (g, inicio = null) => {
+  if (!(g?.lunes && g?.semana)) return '';
+  if (inicio && String(inicio).slice(0, 10) !== String(g.lunes).slice(0, 10)) return '';
+  return `Semana ${g.semana} para los del ${fechaLarga(String(g.lunes).slice(0, 10))}`;
+};
 
 // ---------- La racha compartida ----------
 export const RACHA = { max: 5, rachasPorPersona: 3 };
