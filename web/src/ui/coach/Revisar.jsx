@@ -1,7 +1,7 @@
 import { createContext } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { ChipLlegada } from './ChipLlegada.jsx';
-import { CabeceraGrande, Siluetas, Reserva, useApp, useCarga, Icono, ErrorCaja, cuando, Avatar, Hoja, usePreferencia, Vacio } from '../comunes.jsx';
+import { CabeceraGrande, Siluetas, Reserva, useApp, useCarga, Icono, ErrorCaja, cuando, Avatar, Hoja, usePreferencia, Vacio, useSondeo } from '../comunes.jsx';
 import { agruparPorAtleta, textoTipos, esDeslizar, duracionCorta } from '../../logica/diseno.js';
 import { vibrar } from '../hapticos.js';
 import { sonarFBE } from '../sonido.js';
@@ -227,11 +227,8 @@ export function Revisar({ bandeja, abrirAtleta }) {
   const aceptando = useRef(true);
   const [, setVersion] = useState(0);
   useEffect(() => { const t = setTimeout(() => { aceptando.current = false; }, 10000); return () => clearTimeout(t); }, []);
-  // Se pone al día sola cada minuto mientras la tienes delante
-  useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === 'visible' && !document.querySelector('[aria-modal="true"]')) bandeja.recargar(true); }, 60000);
-    return () => clearInterval(t);
-  }, []);
+  // Se pone al día sola cada minuto mientras la tienes delante (cada vez menos si no tocas nada: useSondeo)
+  useSondeo(() => bandeja.recargar(true), 60000, { si: () => !document.querySelector('[aria-modal="true"]') });
 
   // El contexto de cada atleta (semana del bloque y tu última respuesta) y los récords de cada sesión
   const idsAtletas = [...new Set([...(d?.sesiones || []), ...(d?.checkins || []), ...(d?.archivos || []), ...(d?.comentarios || []), ...(d?.tareas || []), ...(d?.objetivos || []), ...(d?.recetas || [])]

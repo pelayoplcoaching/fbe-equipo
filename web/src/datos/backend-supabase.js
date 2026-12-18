@@ -113,7 +113,7 @@ function traducir(error) {
   // «The request timed out» / «The network connection was lost»: lo que dice el iPhone cuando la cobertura no da
   // (solo si no trae código: un «statement timeout» de la base es un error de verdad, no la cobertura)
   e.sinConexion = (typeof navigator !== 'undefined' && navigator.onLine === false)
-    || (!error.code && /Failed to fetch|NetworkError|Load failed|fetch failed|timed out|connection was lost|network connection|ERR_NETWORK|ERR_INTERNET/i.test(m));
+    || (!error.code && /Failed to fetch|NetworkError|Load failed|fetch failed|timed out|connection was lost|network connection|ERR_NETWORK|ERR_INTERNET|AbortError|aborted/i.test(m));
   if (e.sinConexion) e.message = 'Sin conexión.';
   // (v0.210) La pasarela de Supabase o un corte suyo (502, 503, 504, con una página HTML o un aviso en inglés y sin código
   // de la base), demasiadas peticiones (429) o una espera agotada (408): no falla lo que se hizo, es que el servidor no
@@ -211,8 +211,24 @@ export function sesionGuardada(clave, almacen = (() => { try { return globalThis
   } catch { return null; }
 }
 
+// (rendimiento, 18/12/2026) Una lectura que no contesta en TOPE_LECTURA_MS se da por perdida («Sin conexión»): con una
+// cobertura que deja la conexión abierta pero no pasa nada, el móvil podía tardar minutos en rendirse y la pantalla se
+// quedaba cargando. Así sale lo guardado en el móvil (o el aviso de siempre, con «Reintentar»). Solo lecturas (GET) de la
+// base: lo que guarda, las subidas y la sesión siguen sin tope (cortarlas a medias podría guardar dos veces).
+export const TOPE_LECTURA_MS = 15000;
+export function fetchConTope(entrada, opciones = {}, { tope = TOPE_LECTURA_MS, hacer = (...a) => fetch(...a) } = {}) {
+  const metodo = String(opciones.method || entrada?.method || 'GET').toUpperCase();
+  const dir = typeof entrada === 'string' ? entrada : String(entrada?.url || entrada || '');
+  if ((metodo !== 'GET' && metodo !== 'HEAD') || !/\/rest\/v1\//.test(dir) || typeof AbortController !== 'function') return hacer(entrada, opciones);
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), tope);
+  const suya = opciones.signal;
+  if (suya) { if (suya.aborted) c.abort(); else suya.addEventListener('abort', () => c.abort(), { once: true }); }
+  return Promise.resolve().then(() => hacer(entrada, { ...opciones, signal: c.signal })).finally(() => clearTimeout(t));
+}
+
 export function crearBackendSupabase({ url, anonKey }) {
-  const sb = createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const sb = createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: fetchConTope } });
   let sesion = null;
   let recuperando = false;
   const oyentes = new Set();

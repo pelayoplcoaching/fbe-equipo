@@ -1,7 +1,7 @@
 // (v0.207) «JWT expired»: con el móvil dormido más de una hora, la primera consulta podía salir antes de que Supabase
 // renovara la sesión, y fallaba (4 veces en un mes, a 3 personas). Ahora se renueva la sesión y se repite una vez.
 // Primero la regla suelta; luego el adaptador de Supabase de verdad, con una red de mentira.
-import { sesionCaducada, repetirSiCaduca, crearBackendSupabase } from '../web/src/datos/backend-supabase.js';
+import { sesionCaducada, repetirSiCaduca, crearBackendSupabase, fetchConTope } from '../web/src/datos/backend-supabase.js';
 import { esTemporal } from '../web/src/datos/cola.js';
 
 let ok = 0, fallos = 0;
@@ -107,6 +107,71 @@ console.log('\nEl servidor no puede ahora (v0.210)');
     const e = await fallo(t);
     check(e && !e.sinConexion && !e.servidor && !esTemporal(e) && re.test(e.message), `${t}: un error de la base sigue siendo un error («${e?.message}»)`);
   }
+}
+
+// (rendimiento, 18/12/2026) Una lectura que no contesta en el tope se da por perdida (sin conexión); lo demás, sin tope
+console.log('\nUna lectura que no contesta (18/12/2026)');
+{
+  const colgada = (entrada, op) => new Promise((ok, ko) => { op?.signal?.addEventListener('abort', () => { const e = new Error('signal is aborted without reason'); e.name = 'AbortError'; ko(e); }, { once: true }); });
+  const t0 = Date.now();
+  const e = await fetchConTope(`${URL_B}/rest/v1/series?select=*`, { method: 'GET' }, { tope: 60, hacer: colgada }).then(() => null, (x) => x);
+  check(e?.name === 'AbortError' && Date.now() - t0 < 1000, `una lectura de la base colgada se corta al tope (${Date.now() - t0} ms)`);
+  let cortada = false;
+  const sinTope = (entrada, op) => new Promise((ok) => { op?.signal?.addEventListener?.('abort', () => { cortada = true; }); setTimeout(() => ok('hecho'), 120); });
+  const w = await fetchConTope(`${URL_B}/rest/v1/series`, { method: 'POST' }, { tope: 30, hacer: sinTope });
+  const r = await fetchConTope(`${URL_B}/rest/v1/rpc/guardar`, { method: 'POST' }, { tope: 30, hacer: sinTope });
+  const a = await fetchConTope(`${URL_B}/auth/v1/token?grant_type=refresh_token`, { method: 'POST' }, { tope: 30, hacer: sinTope });
+  const st = await fetchConTope(`${URL_B}/storage/v1/object/fotos/x.jpg`, { method: 'GET' }, { tope: 30, hacer: sinTope });
+  check(w === 'hecho' && r === 'hecho' && a === 'hecho' && st === 'hecho' && !cortada, 'lo que guarda, las funciones, la sesión y los archivos no se cortan nunca');
+  const rapida = await fetchConTope(`${URL_B}/rest/v1/atletas`, {}, { tope: 200, hacer: async () => 'ok' });
+  check(rapida === 'ok', 'y una lectura que contesta a tiempo, como siempre');
+  // en el adaptador: «Sin conexión», para que salga lo guardado en el móvil
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, op = {}) => {
+    const u = new URL(String(url));
+    if (u.pathname === '/auth/v1/token') return json(sesionNueva('t20'));
+    if (u.pathname.startsWith('/auth/v1/')) return json({});
+    return new Promise((ok, ko) => { op.signal?.addEventListener('abort', () => { const x = new Error('signal is aborted without reason'); x.name = 'AbortError'; ko(x); }, { once: true }); setTimeout(() => ok(json([])), 30000); });
+  };
+  const b = crearBackendSupabase({ url: URL_B, anonKey: 'anon' });
+  await b.auth.entrar('atleta@fbe.demo', 'demo');
+  const reloj = globalThis.setTimeout;
+  globalThis.setTimeout = (f, ms, ...x) => reloj(f, ms === 15000 ? 40 : ms, ...x);   // (el tope de 15 s, en 40 ms)
+  const err = await b.select('atletas', {}).then(() => null, (x) => x);
+  globalThis.setTimeout = reloj;
+  globalThis.fetch = original;
+  check(err?.sinConexion === true && err.message === 'Sin conexión.', `en la app, una lectura cortada es «${err?.message}» (sale lo guardado o «Reintentar»)`);
+}
+
+// (rendimiento, 18/12/2026) Al abrir con una sesión guardada, no se espera a renovarla: se entra con ella y se renueva sola
+console.log('\nAbrir con la sesión guardada (18/12/2026)');
+{
+  const almacen = new Map();
+  globalThis.localStorage = { getItem: (k) => (almacen.has(k) ? almacen.get(k) : null), setItem: (k, v) => almacen.set(k, String(v)), removeItem: (k) => almacen.delete(k), key: () => null, length: 0 };
+  const vieja = { ...sesionNueva('t30'), expires_at: Math.floor(Date.now() / 1000) - 600 };   // (caducada hace 10 min)
+  let renovar = 0, lecturasCon = [];
+  globalThis.fetch = async (url, op = {}) => {
+    const u = new URL(String(url));
+    const auth = (op.headers instanceof Headers ? op.headers.get('authorization') : (op.headers?.Authorization || op.headers?.authorization)) || '';
+    if (u.pathname === '/auth/v1/token' && u.searchParams.get('grant_type') === 'refresh_token') { renovar++; await new Promise((r) => setTimeout(r, 600)); return json(sesionNueva('t31')); }
+    if (u.pathname.startsWith('/auth/v1/')) return json({});
+    if (u.pathname.startsWith('/rest/v1/')) { lecturasCon.push(auth.replace(/^Bearer\s+/i, '')); return json([{ id: 'a' }]); }
+    return json({}, 404);
+  };
+  globalThis.location ||= { hash: '', href: 'https://atletas.fuerzabasadaenevidencia.com/', search: '', pathname: '/', origin: 'https://atletas.fuerzabasadaenevidencia.com' };
+  // (Supabase solo usa el almacenamiento del navegador si lo parece: ventana y documento de mentira)
+  const ev = new EventTarget();
+  globalThis.window = globalThis; globalThis.addEventListener = ev.addEventListener.bind(ev); globalThis.removeEventListener = ev.removeEventListener.bind(ev);
+  globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} };
+  const b = crearBackendSupabase({ url: URL_B, anonKey: 'anon' });
+  // (Supabase guarda la sesión con su clave; la de prueba es la de este proyecto)
+  almacen.set('sb-demo-auth-token', JSON.stringify(vieja));
+  const t0 = Date.now();
+  await b.iniciar();
+  const tarda = Date.now() - t0;
+  check(tarda < 450 && b.auth.sesion()?.user.id === usuario.id, `con la sesión guardada caducada, la app entra en ${tarda} ms sin esperar a renovarla (renovar tarda 600)`);
+  const filas = await b.select('atletas', {});
+  check(filas.length === 1 && lecturasCon.every((t) => t === 't31') && renovar === 1, 'la primera consulta espera a la sesión renovada y sale con ella (nunca con la caducada)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

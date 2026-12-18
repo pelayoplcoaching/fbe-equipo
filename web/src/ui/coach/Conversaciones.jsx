@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Fragment } from 'preact';
-import { CabeceraGrande, useApp, useCarga, Siluetas, Icono, Avatar, ErrorCaja, Vacio, Hoja, cuando } from '../comunes.jsx';
+import { CabeceraGrande, useApp, useCarga, Siluetas, Icono, Avatar, ErrorCaja, Vacio, Hoja, cuando, useSondeo } from '../comunes.jsx';
 import { Chat } from '../Chat.jsx';
 import { BandaDemo } from '../App.jsx';
 import { ordenarConversaciones, filtrarConversaciones, vistaPrevia, leerBorrador, resaltar, normalLetras } from '../../logica/mensajes.js';
@@ -59,14 +59,14 @@ export function Conversaciones({ abrirAtleta, alCambiar, peticion = null }) {
     const a = lista.datos?.find((x) => x.atleta.id === peticion.atletaId)?.atleta;
     if (a) { atendida.current = peticion.id; abrir(a); }
   }, [peticion?.id, lista.datos]);
-  // Al momento: por Realtime o notificación, y cada medio minuto
+  // Al momento: por Realtime o notificación, y por si acaso cada medio minuto (cada vez menos si no tocas nada: useSondeo)
   useEffect(() => {
     let t = null;
     const pronto = () => { clearTimeout(t); t = setTimeout(() => recargar.current?.(true), 300); };
-    const cada = setInterval(() => { if (document.visibilityState === 'visible') recargar.current?.(true); }, 30000);
     for (const ev of ['fbe-mensaje', 'fbe-notificacion', 'fbe-cambio']) window.addEventListener(ev, pronto);
-    return () => { clearTimeout(t); clearInterval(cada); for (const ev of ['fbe-mensaje', 'fbe-notificacion', 'fbe-cambio']) window.removeEventListener(ev, pronto); };
+    return () => { clearTimeout(t); for (const ev of ['fbe-mensaje', 'fbe-notificacion', 'fbe-cambio']) window.removeEventListener(ev, pronto); };
   }, []);
+  useSondeo(() => recargar.current?.(true), 30000);
 
   // «escribiendo…» en cada fila (el canal privado de cada conversación; sin él, nada)
   const filasTodas = useMemo(() => ordenarConversaciones(lista.datos || []), [lista.datos]);

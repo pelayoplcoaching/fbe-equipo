@@ -171,3 +171,7 @@ export function textoRendimiento(r) {
     'LOS QUE PEOR ABREN', ...r.dispositivos.slice(0, 8).map((d) => `  ${d.clave} · ${d.clase}${d.entorno.instalada ? ', instalada' : ''}${d.entorno.red ? `, red ${d.entorno.red}` : ''}${d.entorno.memoria ? `, ${d.entorno.memoria} GB` : ''} · ${d.rol} · abre en ${textoMs(d.arranque)} · consulta ${textoMs(percentil(d.datos.consulta, 0.5))}`),
   ].join('\n');
 }
+
+// (18/12/2026) Cada cuánto ponerse al día «por si acaso» (ui/comunes.jsx, useSondeo): el ritmo de siempre mientras se usa
+// la pantalla; sin tocar nada desde hace 2 minutos, cada 2 minutos; desde hace 10, cada 5
+export const ritmoSondeo = (cadaMs, quietoMs) => (quietoMs >= 10 * 60000 ? Math.max(cadaMs, 5 * 60000) : quietoMs >= 2 * 60000 ? Math.max(cadaMs, 2 * 60000) : cadaMs);

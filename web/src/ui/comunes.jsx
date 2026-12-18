@@ -1,6 +1,7 @@
 import { trozosCerrados, avatarDe } from '../logica/paleta.js';
 import { createContext, Component, render as pintarEn, h } from 'preact';
 import { reportarError } from '../registro-errores.js';
+import { ritmoSondeo } from '../logica/rendimiento.js';
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { escalaGrafica, puntoMasCercano, indicesRecord, trazoSuave, trazoConTramos, sonFechas, huecosSerie, finDominio, puntoPrevision, franjasBloques } from '../logica/visual.js';
 import { num, leerNumero } from '../logica/calculos.js';
@@ -1015,6 +1016,34 @@ if (typeof window !== 'undefined') {
   for (const ev of ['fbe-mensaje', 'fbe-notificacion', 'fbe-recargar', 'fbe-copia', 'fbe-hilo', 'fbe-salida-enviado', 'online', 'focus', 'pageshow']) window.addEventListener(ev, envejecer);
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', envejecer);
 }
+// (rendimiento, 18/12/2026) Ponerse al día solo «por si acaso» (lo que ya llega al momento por Realtime o notificación):
+// cada `cadaMs` mientras se usa la pantalla, y cada vez menos cuando no se toca nada (el panel abierto todo el día en el
+// ordenador preguntaba cada medio minuto, de noche también: 43.000 consultas en 14 días). Nunca con la app oculta.
+//   · sin tocar nada desde hace 2 min: cada 2 min; desde hace 10 min: cada 5 min
+//   · al volver a tocar algo (o a la pantalla), lo que tocaba si ya ha pasado ese rato, y vuelta al ritmo de siempre
+let ultimoToque = Date.now();
+if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) window.addEventListener(ev, () => { ultimoToque = Date.now(); }, { passive: true, capture: true });
+export function useSondeo(fn, cadaMs, { si = () => true } = {}) {
+  const f = useRef(fn); f.current = fn;
+  const s = useRef(si); s.current = si;
+  useEffect(() => {
+    let ultimo = Date.now();
+    let t = null;
+    const mirar = () => {
+      clearTimeout(t);
+      const visible = typeof document === 'undefined' || document.visibilityState === 'visible';
+      const toca = ritmoSondeo(cadaMs, Date.now() - ultimoToque);
+      if (visible && Date.now() - ultimo >= toca && s.current()) { ultimo = Date.now(); try { f.current(); } catch { /* */ } }
+      t = setTimeout(mirar, Math.min(cadaMs, 30000));
+    };
+    t = setTimeout(mirar, Math.min(cadaMs, 30000));
+    // (al volver a tocar después de un rato quieto, si ya tocaba, enseguida)
+    const despierta = () => { if (Date.now() - ultimo >= cadaMs) setTimeout(mirar, 0); };
+    window.addEventListener('pointerdown', despierta, { passive: true });
+    return () => { clearTimeout(t); window.removeEventListener('pointerdown', despierta); };
+  }, [cadaMs]);
+}
+
 // (v0.211) frescoMs: cuánto vale lo recordado sin volver a pedirlo (de serie, FRESCO_MS), para lo que solo cambia con lo
 // que se hace desde aquí (cualquier escritura lo olvida igual) y es caro de calcular, como las medallas de Hoy
 export function useCarga(fn, deps = [], opciones = {}) {

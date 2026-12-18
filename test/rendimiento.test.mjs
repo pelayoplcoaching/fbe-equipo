@@ -1,7 +1,7 @@
 // Cómo va la app en cada dispositivo (pulido 4): los recuentos por tramos, el módulo que mide en el dispositivo y lo
 // que guarda y enseña la capa de datos (con la base de la demo). Sin navegador.
 //   node test/rendimiento.test.mjs
-import { CORTES, metricaVacia, apuntarTiempo, leerMetrica, leerDatos, sumarMetricas, sumarDatos, percentil, entornoDe, leerEntorno, claseDe, nombreMedida, textoMs,
+import { ritmoSondeo, CORTES, metricaVacia, apuntarTiempo, leerMetrica, leerDatos, sumarMetricas, sumarDatos, percentil, entornoDe, leerEntorno, claseDe, nombreMedida, textoMs,
   resumenRendimiento, medidasDe, textoRendimiento, nombreValido, MAX_METRICAS } from '../web/src/logica/rendimiento.js';
 
 let ok = 0, fallos = 0;
@@ -160,6 +160,10 @@ console.log('\nEl módulo que mide en el dispositivo');
   check(nombreMedida('arranque-codigo') === 'Abrir la app: hasta tenerla cargada' && nombreMedida('arranque-sesion') === 'Abrir la app: hasta tener tu sesión',
     'en Cuenta → Cómo va la app, cada parte con su nombre');
 
+  // (18/12/2026) Ponerse al día «por si acaso», cada vez menos sin tocar nada
+  check(ritmoSondeo(30000, 0) === 30000 && ritmoSondeo(30000, 119000) === 30000 && ritmoSondeo(30000, 120000) === 120000 && ritmoSondeo(30000, 600000) === 300000
+    && ritmoSondeo(600000, 0) === 600000 && ritmoSondeo(400000, 600000) === 400000,
+    'ponerse al día por si acaso: cada medio minuto mientras se usa; sin tocar nada 2 min, cada 2 min; 10 min, cada 5 (nunca más a menudo que su ritmo)');
   console.log('\nLo que guarda la base (la de la demo) y lo que ve el coach');
   const b = crearBackendMemoria({ semilla: () => semillaDemo() });
   await b.iniciar();

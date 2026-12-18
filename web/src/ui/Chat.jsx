@@ -2,7 +2,7 @@ import { leerTarjetaInforme, textoMes } from '../logica/informeTecnica.js';
 import { HojaInforme } from './tecnica/InformeMes.jsx';
 import { Component, Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useApp, useCarga, Icono, Cargando, Hoja, cuando, Vacio, copiar, Pestanas } from './comunes.jsx';
+import { useApp, useCarga, Icono, Cargando, Hoja, cuando, Vacio, copiar, Pestanas, useSondeo } from './comunes.jsx';
 import { Hilo, HojaRespuestas } from './Hilo.jsx';
 import { VerArchivo, capturarPoster } from './Archivos.jsx';
 import { LIMITE_ARCHIVO_MB } from '../datos/api.js';
@@ -212,15 +212,15 @@ export function Chat({ atletaId, nombreAtleta = 'Atleta', nombreCoach = 'Tu coac
   }, [mensajes, pend, recien, subidas, miId, atletaId]);
 
   // Al momento: por Realtime (fbe-mensaje), tras cualquier escritura propia (fbe-cambio), al llegar una
-  // notificación y, por si acaso, cada medio minuto mientras la pantalla está visible
+  // notificación y, por si acaso, cada medio minuto mientras la pantalla está visible (cada vez menos si no se toca nada)
+  useSondeo(() => recargar.current?.(true), 30000);
   useEffect(() => {
     let t = null;
     const pronto = () => { clearTimeout(t); t = setTimeout(() => recargar.current?.(true), 250); };
-    const cada = setInterval(() => { if (document.visibilityState === 'visible') recargar.current?.(true); }, 30000);
     const visible = () => { if (document.visibilityState === 'visible') pronto(); };
     for (const ev of ['fbe-mensaje', 'fbe-notificacion']) window.addEventListener(ev, pronto);
     document.addEventListener('visibilitychange', visible);
-    return () => { clearTimeout(t); clearInterval(cada); for (const ev of ['fbe-mensaje', 'fbe-notificacion']) window.removeEventListener(ev, pronto); document.removeEventListener('visibilitychange', visible); };
+    return () => { clearTimeout(t); for (const ev of ['fbe-mensaje', 'fbe-notificacion']) window.removeEventListener(ev, pronto); document.removeEventListener('visibilitychange', visible); };
   }, []);
 
   // v0.54: el separador «N MENSAJES SIN LEER», calculado una vez al abrir (antes de marcarlos leídos); se va al enviar
