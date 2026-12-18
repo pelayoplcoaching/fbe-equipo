@@ -84,7 +84,7 @@ function Ejercicios({ peticion = null }) {
               </button>
             </li>
           ))}
-          {!vista.length && <li><Vacio ilustracion="filtro" imagen="vacio-buscar" titulo="Ningún ejercicio coincide" accion={<button class="btn btn-peq" onClick={() => { setQ(''); setGrupo(null); }}>Ver todos</button>}>Prueba con otro nombre o con otro grupo muscular.</Vacio></li>}
+          {!vista.length && <li><Vacio ilustracion="filtro" titulo="Ningún ejercicio coincide" accion={<button class="btn btn-peq" onClick={() => { setQ(''); setGrupo(null); }}>Ver todos</button>}>Prueba con otro nombre o con otro grupo muscular.</Vacio></li>}
         </ul></div>
       )}
       {editar && <EditarEjercicio ejercicio={editar} todos={todos} porId={porId} alCerrar={(cambio) => { setEditar(null); if (cambio) lista.recargar(true); }} />}

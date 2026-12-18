@@ -1761,7 +1761,7 @@ if (parte(PRINCIPAL)) try {
   await p.getByLabel('Buscar ejercicio').fill('zzzz');
   const vacioBib = p.locator('.vacio.con-ilustracion', { hasText: 'Ningún ejercicio coincide' });
   await vacioBib.waitFor();
-  check(await vacioBib.locator('svg.ilustracion, img.vacio-escena').first().getAttribute('aria-hidden') === 'true' && await vacioBib.getByRole('button', { name: 'Ver todos' }).count() === 1, 'buscar algo que no está: el dibujo, una frase y «Ver todos»');
+  check(await vacioBib.locator('svg.ilustracion').getAttribute('aria-hidden') === 'true' && await vacioBib.getByRole('button', { name: 'Ver todos' }).count() === 1, 'buscar algo que no está: el dibujo, una frase y «Ver todos»');
   await revisar('biblioteca-vacia');
   await vacioBib.getByRole('button', { name: 'Ver todos' }).click();
   await p.locator('.fila-biblioteca').first().waitFor();
