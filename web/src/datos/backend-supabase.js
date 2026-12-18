@@ -265,6 +265,10 @@ export function crearBackendSupabase({ url, anonKey }) {
   };
   const pedir = (hacer) => repetirSiCaduca(hacer, renovar);
 
+  // (rendimiento, 18/12/2026) Lo que Storage dice que no existe, recordado un rato (storage.url)
+  const NO_EXISTE_MS = 10 * 60000;
+  const noExisten = new Map();
+  const noExiste = (e) => /not.?found|does not exist|no existe/i.test(String(e?.message || '')) || Number(e?.statusCode ?? e?.status) === 404;
   async function sel(tabla, f = {}) {
     // PostgREST limita las listas de 'in' por longitud de URL: se trocean.
     const inCol = Object.entries(f.in || {}).find(([, v]) => v.length > 150);
@@ -640,6 +644,7 @@ export function crearBackendSupabase({ url, anonKey }) {
         try { return await this.subirAhora(...a); } finally { soltar(); }
       },
       async subirAhora(ruta, archivo, tipo, { alProgreso = null, senal = null, bucket = 'archivos', urlSubida = null, alUrlSubida = null } = {}) {
+        noExisten.delete(`${bucket}|${ruta}`);
         await conSesion();
         if (!archivo || archivo.size <= TROZO || bucket !== 'archivos') {
           // (v0.56) «Cancelar» también en una pequeña (de una vez): deja de esperarla; si llega a subirse, su fila se borra
@@ -671,10 +676,25 @@ export function crearBackendSupabase({ url, anonKey }) {
         await subirPorTrozos({ endpoint: `${url.replace(/\/$/, '')}/storage/v1/upload/resumable`, token: pedirToken, anonKey, ruta, archivo, tipo, alProgreso, senal, bucket, urlSubida, alUrlSubida });
       },
       // descargar (v0.55): el nombre con que se guarda («Guardar», que la persona pide)
+      // (rendimiento, 18/12/2026) Lo que Storage dice que no existe (la miniatura de un vídeo que no llegó a subirse) se
+      // recuerda diez minutos (y se olvida al subir algo a esa ruta desde aquí): antes se volvía a pedir cada vez que se
+      // veía (en los registros, la misma miniatura varias veces al día con error), y quien llama ya sabe qué hacer sin ella
+      // (enseña el vídeo)
       async url(ruta, segundos = 3600, bucket = 'archivos', { descargar = null } = {}) {
+        const clave = `${bucket}|${ruta}`;
+        const visto = noExisten.get(clave);
+        if (visto && Date.now() - visto.t < NO_EXISTE_MS) throw traducir(visto.error);
         await conSesion();
         const { data, error } = await pedir(() => sb.storage.from(bucket).createSignedUrl(ruta, segundos, descargar ? { download: descargar } : undefined));
-        if (error) throw traducir(error);
+        if (error) {
+          if (noExiste(error)) {
+            noExisten.delete(clave);
+            noExisten.set(clave, { t: Date.now(), error });
+            if (noExisten.size > 300) noExisten.delete(noExisten.keys().next().value);
+          }
+          throw traducir(error);
+        }
+        noExisten.delete(clave);
         return data.signedUrl;
       },
       // v0.55: copiar (reenviar y difundir, el coach): Storage comprueba que quien copia ve el original y puede subir la copia

@@ -174,6 +174,33 @@ console.log('\nAbrir con la sesión guardada (18/12/2026)');
   check(filas.length === 1 && lecturasCon.every((t) => t === 't31') && renovar === 1, 'la primera consulta espera a la sesión renovada y sale con ella (nunca con la caducada)');
 }
 
+// (18/12/2026) Lo que Storage dice que no existe (la miniatura de un vídeo que no llegó a subirse) no se vuelve a pedir en un rato
+console.log('\nStorage: lo que no existe, recordado un rato');
+{
+  const pedidas = [];
+  globalThis.fetch = async (url, op = {}) => {
+    const u = new URL(String(url));
+    if (u.pathname === '/auth/v1/token') return json(sesionNueva('t50'));
+    if (u.pathname.startsWith('/auth/v1/')) return json({});
+    if (u.pathname.startsWith('/storage/v1/object/sign/')) {
+      pedidas.push(u.pathname);
+      if (/falta/.test(u.pathname)) return json({ statusCode: '404', error: 'not_found', message: 'Object not found' }, 400);
+      return json({ signedURL: `/object/sign/archivos/ok.jpg?token=x` });
+    }
+    return json({ message: 'no' }, 404);
+  };
+  const b = crearBackendSupabase({ url: URL_B, anonKey: 'anon' });
+  await b.auth.entrar('atleta@fbe.demo', 'demo');
+  const fallo = async (ruta) => { try { await b.storage.url(ruta); return null; } catch (e) { return e; } };
+  const e1 = await fallo('a/falta.mp4.jpg');
+  const e2 = await fallo('a/falta.mp4.jpg');
+  check(!!e1 && !!e2 && pedidas.filter((x) => /falta/.test(x)).length === 1, `una miniatura que no existe se pide una vez y la segunda falla sin pedirla (${pedidas.length} peticiones)`);
+  check(e1?.message === e2?.message, 'y falla igual que la primera (quien llama hace lo de siempre: enseñar el vídeo)');
+  const u1 = await b.storage.url('a/ok.jpg'), u2 = await b.storage.url('a/ok.jpg');
+  check(/token=x/.test(u1) && /token=x/.test(u2) && pedidas.filter((x) => /ok\.jpg/.test(x)).length === 2, 'lo que sí existe se sigue pidiendo cada vez (cada dirección firmada es nueva)');
+  check(await fallo('b/falta.mp4.jpg') && await fallo('b/falta.mp4.jpg') && pedidas.filter((x) => /b\/falta/.test(x)).length === 1 && pedidas.filter((x) => /falta/.test(x)).length === 2, 'cada ruta, la suya');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);
 process.exit(0);

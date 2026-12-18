@@ -2373,7 +2373,8 @@ console.log('\nv0.59: los vídeos de técnica, tanda A (migración 037)');
     const tablas37 = ['recordatorios_tecnica', 'frases_correccion', 'videos_modelo', 'video_autoevaluacion'];
     // (como la 034: «AAAA-MM» y nada más)
     const restriccion034 = (t, f) => { if (t === 'privacidad_vista' && [f].flat().some((x) => !/^20[0-9]{2}-(0[1-9]|1[0-2])$/.test(x.version))) throw new Error('new row for relation "privacidad_vista" violates check constraint "privacidad_vista_version_valida"'); };
-    const sin = crearApi({ ...b, auth: b.auth, storage: b.storage, update: b.update.bind(b), delete: b.delete.bind(b), rpc: b.rpc.bind(b),
+    // (otra base: con su propia dirección, para que lo que el móvil recuerda de la completa no valga para esta, api.versionLegal)
+    const sin = crearApi({ ...b, url: 'base-sin-037', auth: b.auth, storage: b.storage, update: b.update.bind(b), delete: b.delete.bind(b), rpc: b.rpc.bind(b),
       insert: async (t, f) => { if (tablas37.includes(t)) throw falta(t); restriccion034(t, f); return b.insert(t, f); },
       upsert: async (t, f, c) => { if (tablas37.includes(t)) throw falta(t); restriccion034(t, f); return b.upsert(t, f, c); },
       select: async (t, f) => { if (tablas37.includes(t)) throw falta(t); return b.select(t, f); } });

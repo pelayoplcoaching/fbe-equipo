@@ -562,6 +562,13 @@ const logicaAnalisis = () => import('../logica/analisis.js');
 // true (sondaSi) o algo (sondaHay); si falla, false
 const sondaSi = (f) => Promise.resolve().then(f).then((x) => x === true, () => false);
 const sondaHay = (f) => Promise.resolve().then(f).then((x) => !!x, () => false);
+// (rendimiento, 18/12/2026) Y cuando sale la vigente (están todas: una migración ejecutada no se deshace), se recuerda en el
+// móvil para esa base y esa versión, y al volver a abrir la app no se pregunta nada (antes, una docena de consultas en cada
+// apertura: las que no se llaman nombre_NNN). Con otra, se vuelve a mirar cada vez, para notar en cuanto se ejecuta la que
+// falta; con una versión nueva de la política, también.
+const claveLegal = (b) => `fbe-legal:${b?.modo || 'otro'}:${b?.url || ''}`;
+const legalRecordada = (b) => { try { return localStorage.getItem(claveLegal(b)); } catch { return null; } };
+const recordarLegal = (b, v) => { try { localStorage.setItem(claveLegal(b), v); } catch { /* sin almacenamiento: se pregunta cada vez */ } };
 export function crearApi(backend, opciones = {}) {
   // Cualquier escritura invalida lo que se haya guardado en memoria (el historial compartido, abajo)
   let generacion = 0;
@@ -2055,7 +2062,7 @@ export function crearApi(backend, opciones = {}) {
     // siempre: vale la primera que falte. Antes iban una detrás de otra, unas 45 al abrir la app: con 250 ms cada consulta, unos
     // 10 segundos en los que el aviso de privacidad (y, detrás de él, las novedades) no sabía si salir
     async versionLegal() {
-      if (versionSinRevision(VERSION_LEGAL) === VERSION_LEGAL) return VERSION_LEGAL;
+      if (versionSinRevision(VERSION_LEGAL) === VERSION_LEGAL || legalRecordada(backend) === VERSION_LEGAL) return VERSION_LEGAL;
       const si = sondaSi, hay = sondaHay, ap = import('./api-protocolos.js').catch(() => null);
       const pasos = [
         [si(() => api.video037()), versionSinRevision(VERSION_LEGAL)],
@@ -2144,6 +2151,7 @@ export function crearApi(backend, opciones = {}) {
         [si(() => api.android135()), VERSION_LEGAL_SIN_135],
       ];
       for (const [pr, sin] of pasos) if (!(await pr)) return sin;
+      recordarLegal(backend, VERSION_LEGAL);
       return VERSION_LEGAL;
     },
     // (v0.110) ¿Está la 051? integraciones_mias() la puede llamar cualquiera con sesión (sin ficha de atleta, null)
@@ -8743,11 +8751,13 @@ export function crearApi(backend, opciones = {}) {
   // que sí: una migración ejecutada no se deshace, y antes se volvían a preguntar en cada apertura (unas 25 consultas al
   // entrar). Lo que dice que no, o no se sabe, se vuelve a mirar como siempre: así se nota en cuanto se ejecuta.
   // (por base: la clave lleva el modo y la dirección de Supabase)
+  // (rendimiento, 18/12/2026) también las de la 100 en adelante (comunidad113, comunidad114, equipo119, tension120,
+  // android135): el patrón solo cogía las 0XX y esas cinco se volvían a preguntar en cada apertura (api.versionLegal)
   const claveSondas = `fbe-sondas:${backend.modo || 'otro'}:${backend.url || ''}`;
   const leerSondas = () => { try { const x = JSON.parse(localStorage.getItem(claveSondas) || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } };
   let sondasSi = leerSondas();
   for (const k of Object.keys(api)) {
-    if (!/^[a-zA-Z]+0\d\d$/.test(k) || /^exigir/.test(k) || typeof api[k] !== 'function') continue;
+    if (!/^[a-zA-Z]+\d{3}$/.test(k) || /^exigir/.test(k) || typeof api[k] !== 'function') continue;
     const original = api[k];
     api[k] = function (...a) {
       if (sondasSi[k] === true) return Promise.resolve(true);
