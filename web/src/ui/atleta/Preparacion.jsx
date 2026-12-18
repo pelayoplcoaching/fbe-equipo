@@ -43,8 +43,8 @@ export function Preparacion({ inicial = null, alGuardar, alSaltar }) {
       {hechas.length > 0 && (
         <div class="prep-hechas">
           {hechas.map((q) => (
-            <button type="button" key={q.id} class="chip prep-hecha" onClick={() => setCual(q.id)} aria-label={`${q.texto} ${q.opciones.find(([v]) => v === p[q.id])?.[1]}. Cambiar`}>
-              <Icono n="hecho" /><span class="prep-de">{CORTO[q.id]}</span>{q.opciones.find(([v]) => v === p[q.id])?.[1]}
+            <button type="button" key={q.id} class="chip prep-hecha" onClick={() => setCual(q.id)} aria-label={`${CORTO[q.id]} ${q.opciones.find(([v]) => v === p[q.id])?.[1]}. ${q.texto} Cambiar`}>
+              <Icono n="hecho" /><span class="prep-de">{CORTO[q.id]}</span>{' '}{q.opciones.find(([v]) => v === p[q.id])?.[1]}
             </button>
           ))}
         </div>

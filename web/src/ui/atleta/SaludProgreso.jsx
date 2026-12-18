@@ -28,7 +28,7 @@ function CalendarioSalud({ dias, hoy }) {
         {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <span key={d} class="sld-cal-cab" aria-hidden="true">{d}</span>)}
         {celdas.map((f, i) => (f ? (
           <span key={f} class="sld-cal-dia" data-hoy={f === hoy ? '' : undefined} data-futuro={f > hoy ? '' : undefined} aria-hidden="true">
-            <span class="num">{Number(f.slice(8, 10))}</span>
+            <span class="num sld-cal-n" data-d={Number(f.slice(8, 10))} />
             <span class="sld-puntos">{DATOS_SALUD.map((d) => (por.get(f)?.[d.k] != null ? <i key={d.k} style={scSalud(d.color)} /> : null))}</span>
           </span>
         ) : <span key={`v${i}`} class="sld-cal-dia" data-vacio="" aria-hidden="true" />))}
@@ -64,13 +64,14 @@ export function SaludProgreso() {
             const ab = abierto === d.k;
             return (
               <li key={d.k} class="sld-fila-prog" style={scSalud(d.color)} data-abierto={ab ? '' : undefined}>
-                <button type="button" class="sld-pfila" aria-expanded={ab ? 'true' : 'false'} onClick={() => tocar(d.k)}
-                  aria-label={`${d.nombre}: ${d.ultimo ? lecturaSalud(d.k, d.ultimo.v) : 'sin datos esta semana'}. ${ab ? 'Ocultar' : 'Ver'} la gráfica`}>
+                {/* (tanda del fin de semana, accesibilidad) el nombre empieza por lo que se ve: el dato y su cifra */}
+                <button type="button" class="sld-pfila" aria-expanded={ab ? 'true' : 'false'} onClick={() => tocar(d.k)}>
                   <span class="sld-pfila-ico"><IcoSalud k={d.k} /></span>
                   <span class="sld-pfila-txt">
-                    <b>{d.nombre}</b>
+                    <b>{d.nombre}</b>{' '}
                     <CifraSalud k={d.k} v={d.ultimo?.v ?? null} />
                   </span>
+                  <span class="sr">{d.ultimo ? `: ${lecturaSalud(d.k, d.ultimo.v)}` : ': sin datos esta semana'}. {ab ? 'Ocultar' : 'Ver'} la gráfica</span>
                   <MiniSalud k={d.k} serie={d.serie} base={d.base} />
                   <Icono n={ab ? 'arriba' : 'abajo'} class="sld-pfila-flecha" />
                 </button>

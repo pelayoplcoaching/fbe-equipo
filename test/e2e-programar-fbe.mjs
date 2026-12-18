@@ -125,7 +125,7 @@ export async function probarProgramarFBE({ navegador, check, base = 'http://loca
     const filaSube = hoja.locator('.carga-sug', { has: p.locator('.chip', { hasText: PROGRESA }) }).first();
     const ejercicio = (await filaSube.locator('strong').first().textContent()).trim();
     const fila = () => hoja.locator('.carga-sug', { has: p.locator('strong', { hasText: new RegExp(`^${ejercicio.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) }).first();
-    await fila().getByRole('button', { name: `Poner una regla propia de ${ejercicio}`, exact: true }).click();
+    await fila().getByRole('button', { name: `Cambiar el salto de carga o el rango: poner una regla propia de ${ejercicio}`, exact: true }).click();
     const editor = hoja.getByRole('group', { name: `Regla propia de ${ejercicio}` });
     await editor.getByLabel('Cómo progresa').selectOption({ label: 'Mantener como está' });
     await editor.getByLabel('Salto de carga (kg)').fill('1,25');
@@ -140,7 +140,7 @@ export async function probarProgramarFBE({ navegador, check, base = 'http://loca
     await boton.click();
     await hoja.locator('.carga-sug').first().waitFor();
     check(await hay(fila().locator('.chip', { hasText: /^Regla propia$/ }), 1), 'la regla está guardada en la ficha: sigue ahí al volver a abrir la hoja');
-    await fila().getByRole('button', { name: `Cambiar la regla de ${ejercicio}`, exact: true }).click();
+    await fila().getByRole('button', { name: `Cambiar su salto, rango o progresión: cambiar la regla de ${ejercicio}`, exact: true }).click();
     await editor.getByRole('button', { name: 'Quitar regla', exact: true }).click();
     check(await hay(hoja.locator('.carga-sug .chip', { hasText: /^Regla propia$/ }), 0) && await suben() === subenAntes && await progresan() === progresanAntes && await hay(reglas.getByText(/Las de partida para su nivel/), 1), 'al quitarla, todo vuelve a como estaba');
 
@@ -196,7 +196,7 @@ export async function probarProgramarFBE({ navegador, check, base = 'http://loca
     await foto('fbe-2-hoja-360-oscuro');
     await revisar('hoja-360-oscuro');
     // Los dos formularios de reglas, también en estrecho y en oscuro
-    await hoja.locator('.carga-sug').first().getByRole('button', { name: /^Poner una regla propia de / }).click();
+    await hoja.locator('.carga-sug').first().getByRole('button', { name: /: poner una regla propia de / }).click();
     await hoja.getByRole('region', { name: 'Reglas de este atleta' }).getByRole('button', { name: 'Cambiar', exact: true }).click();
     await hoja.getByRole('group', { name: /^Regla propia de / }).scrollIntoViewIfNeeded();
     await foto('fbe-8-reglas-360-oscuro');

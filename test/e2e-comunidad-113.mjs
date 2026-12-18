@@ -197,7 +197,7 @@ export async function probarComunidad113({ navegador, check, base = 'http://loca
     await p.getByRole('button', { name: /^Equipo \(\d+\)$/ }).click();
     const rep = p.locator('.tarjeta-reporte', { hasText: 'Prueba de la 113' });
     await rep.waitFor();
-    check(await rep.getByRole('button', { name: /Silenciar a Rubén M\. 24 h/ }).isVisible() && await rep.getByRole('button', { name: 'Escribir a Lucía F.' }).isVisible(),
+    check(await rep.getByRole('button', { name: /Silenciar 24 h: a Rubén M\./ }).isVisible() && await rep.getByRole('button', { name: 'Escribir a Lucía F.' }).isVisible(),
       'en Revisar, el aviso con «Silenciar» a su autor y «Escribir a» quien avisó');
     await revisar('revisar-aviso-113');
     await rep.getByRole('button', { name: 'Resuelto' }).click();

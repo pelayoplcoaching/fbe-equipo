@@ -327,7 +327,8 @@ export function ElegirPegatina({ ocupado = false, alElegir }) {
   return (
     <div class="elegir-pegatina" role="group" aria-label="Pegatinas de FBE">
       {PEGATINAS.map(([k, t]) => (
-        <button key={k} type="button" class="btn-pegatina" disabled={ocupado} aria-label={`Mandar la pegatina «${t}»`} onClick={() => alElegir(k)}>
+        // (tanda del fin de semana, accesibilidad) el nombre empieza por lo que pone la pegatina
+        <button key={k} type="button" class="btn-pegatina" disabled={ocupado} aria-label={`${[DIBUJOS[k]?.linea, DIBUJOS[k]?.sub].filter(Boolean).join(' ') || t}: mandar la pegatina «${t}»`} onClick={() => alElegir(k)}>
           <Pegatina k={k} />
         </button>
       ))}
@@ -384,7 +385,7 @@ export function TiraMomentos({ coach = false, silencio = null, cambios = 0 }) {
         {momentos.map((m) => (
           <li key={m.id}>
             <button type="button" class={`tm-item ${m.retenida ? 'retenido' : ''}${vistos.includes(m.id) && !m.mio ? ' visto' : ''}${latido === m.id ? ' tm-latido' : ''}`} onClick={() => abrir(m)}
-              aria-label={`Momento de ${m.mio ? 'ti' : m.autor.nombre}, ${cuando(m.creado_en)}${m.retenida ? ' (pendiente de revisión)' : ''}${vistos.includes(m.id) && !m.mio ? ' (ya lo has visto)' : ''}`}
+              aria-label={`${m.mio ? 'Tú' : m.autor.nombre}: momento de ${m.mio ? 'ti' : m.autor.nombre}, ${cuando(m.creado_en)}${m.retenida ? ' (pendiente de revisión)' : ''}${vistos.includes(m.id) && !m.mio ? ' (ya lo has visto)' : ''}`}
               style={{ '--resta': Math.max(0, Math.min(1, 1 - (Date.now() - Date.parse(m.creado_en)) / 864e5)).toFixed(3) }}>
               <span class="tm-circulo" aria-hidden="true"><FotoMomento ruta={m.foto_ruta} alt="" /></span>
               <span class="tm-nombre" aria-hidden="true">{m.mio ? 'Tú' : m.autor.nombre}</span>

@@ -109,6 +109,8 @@
 .diario-kg { position: absolute; left: var(--esp-6); bottom: var(--esp-6); display: inline-flex; align-items: center; gap: var(--esp-4); padding: var(--esp-2) var(--esp-6); border-radius: var(--r-pildora);
   background: var(--tinta-noche); color: var(--blanco); font-size: var(--letra-11); font-weight: 700; }
 .diario-kg svg { width: var(--ico-12); height: var(--ico-12); stroke-width: 2.25; }
+/* (tanda del fin de semana, accesibilidad) la cifra y la duracion de encima de la miniatura son dibujo: el nombre del boton ya las dice */
+.diario-kg[data-t]::after, .diario-dur[data-t]::before { content: attr(data-t); }
 .fotos-cambios { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: var(--esp-8); }
 .fotos-cambios li { display: grid; gap: var(--esp-2); padding: var(--esp-8) var(--esp-10); border-radius: var(--r-10); background: var(--hoja-2); }
 .fotos-cambios b { font-size: var(--letra-16); font-weight: 700; }

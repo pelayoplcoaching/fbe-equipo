@@ -1214,7 +1214,7 @@ function TarjetaReporte({ r, recargar, abrirAtleta = null }) {
       {(r.autorAtletaId || (r.avisaAtletaId && abrirAtleta)) && (
         <div class="fila-envolver reporte-mas">
           {r.autorAtletaId && SILENCIOS_AVISO.map(([h, t]) => (
-            <button key={h} type="button" class="btn btn-peq plano" disabled={ocupado} aria-label={`Silenciar a ${r.autor} ${t}`}
+            <button key={h} type="button" class="btn btn-peq plano" disabled={ocupado} aria-label={`Silenciar ${t}: a ${r.autor}`}
               onClick={() => hacer(() => api.silenciarComunidad(r.autorPerfilId, h), `${r.autor} no podrá publicar ni comentar durante ${t === '24 h' ? '24 horas' : '7 días'}`)}><Icono n="silencio" /> Silenciar {t}</button>
           ))}
           {r.avisaAtletaId && abrirAtleta && (

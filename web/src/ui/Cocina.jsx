@@ -68,7 +68,7 @@ export function PastillaCocina() {
     <div class={`coc-pastilla${r.hecho ? ' coc-lista' : ''}`} role="timer" aria-live="off" aria-label={r.hecho ? `Temporizador terminado: ${r.texto}` : `Temporizador de ${r.texto}: quedan ${textoDuracion(Math.ceil(q))}`}>
       <Icono n="reloj" />
       <span class="coc-pastilla-t"><strong class="coc-pastilla-n num">{r.hecho ? '¡Listo!' : textoReloj(q)}</strong><span class="coc-pastilla-de">{r.texto}</span></span>
-      {!r.hecho && <button type="button" class="coc-pastilla-b" onClick={() => { reloj.fin += 60000; reloj.total += 60; vibrar('elegir'); pintar(); }} aria-label="Un minuto más">+1 min</button>}
+      {!r.hecho && <button type="button" class="coc-pastilla-b" onClick={() => { reloj.fin += 60000; reloj.total += 60; vibrar('elegir'); pintar(); }}>+1 min<span class="sr">: un minuto más</span></button>}
       <button type="button" class="coc-pastilla-b" onClick={parar} aria-label={r.hecho ? 'Quitar el aviso' : 'Parar el temporizador'}><Icono n="cerrar" /></button>
     </div>
   );

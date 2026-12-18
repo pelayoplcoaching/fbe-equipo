@@ -186,6 +186,8 @@ button.actividad-semana[aria-expanded="true"] > svg { transform: rotate(180deg);
 .act-cal-dia[aria-pressed="true"] { border-color: var(--morado); box-shadow: var(--anillo-acento); }
 .act-cal-dia:disabled { background: none; border-style: dashed; color: var(--tinta-3); cursor: default; }
 .act-cal-n { font-size: var(--letra-13); font-weight: 600; }
+/* (tanda del fin de semana, accesibilidad) el numero del dia es dibujo: el nombre del boton ya dice el dia (hoy, ayer o el sabado 12) */
+.act-cal-n[data-d]::before { content: attr(data-d); }
 .act-cal-marcas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--esp-2); min-height: var(--esp-6); }
 .act-cal-marcas i, .act-cal-leyenda i { display: inline-block; width: var(--esp-6); height: var(--esp-6); border-radius: 50%; background: var(--tinta-3); }
 .act-cal-leyenda { display: flex; flex-wrap: wrap; gap: var(--esp-4) var(--esp-12); margin: 0; }

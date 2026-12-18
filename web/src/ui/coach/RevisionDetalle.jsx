@@ -418,9 +418,11 @@ function MiniVideo({ v, nombre, alAbrir }) {
   const [url, setUrl] = useState(null);
   useEffect(() => { let vivo = true; setUrl(null); if (v.poster_ruta) api.urlArchivo(v.poster_ruta).then((u) => vivo && setUrl(u)).catch(() => {}); return () => { vivo = false; }; }, [v.poster_ruta]);
   return (
-    <button type="button" class="rev-video" onClick={alAbrir} aria-label={`Corregir el vídeo de ${nombre.split(' ')[0]}${v.ejercicio ? `: ${v.ejercicio}` : ''}`}>
+    // (tanda del fin de semana, accesibilidad) su nombre es lo que se ve y, al final, qué hace
+    <button type="button" class="rev-video" onClick={alAbrir}>
       <span class="rev-video-img">{url ? <img src={url} alt="" loading="lazy" onError={() => setUrl(null)} /> : <Icono n="video" />}</span>
-      <span class="rev-video-texto"><strong>{v.ejercicio || 'Vídeo de técnica'}</strong><span class="peq secundario">{v.fecha ? fmtConDia(v.fecha) : ''}{v.nota_atleta ? ` · «${v.nota_atleta.slice(0, 60)}»` : ''}</span></span>
+      <span class="rev-video-texto"><strong>{v.ejercicio || 'Vídeo de técnica'}</strong>{' '}<span class="peq secundario">{v.fecha ? fmtConDia(v.fecha) : ''}{v.nota_atleta ? ` · «${v.nota_atleta.slice(0, 60)}»` : ''}</span></span>
+      <span class="sr">. Corregir el vídeo de {nombre.split(' ')[0]}</span>
     </button>
   );
 }

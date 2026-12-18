@@ -73,14 +73,15 @@ export function CuerpoEnCifras({ medidas, claves, elegida, alElegir }) {
   const etiqueta = (c) => {
     const dir = c.cambio > 0 ? 'sube' : c.cambio < 0 ? 'baja' : 'igual';
     return (
+      // (tanda del fin de semana, accesibilidad) su nombre es lo que se ve («Cintura 82 cm −1,5») y, para el lector, desde cuándo
       <button key={c.k} type="button" class={`cc-etq ${dir} ${c.k === elegida ? 'elegida' : ''}`} style={{ '--y': alturas[c.k].toFixed(1) }} aria-pressed={c.k === elegida ? 'true' : 'false'}
-        aria-label={`${c.t}: ${num(c.valor)} cm${c.cambio != null ? `, ${c.cambio === 0 ? 'igual' : `${num(Math.abs(c.cambio))} cm ${c.cambio > 0 ? 'más' : 'menos'}`} desde el ${fmtCorta(c.desde)}` : ''}`}
         onClick={() => alElegir(c.k)}>
-        <span class="cc-nombre" aria-hidden="true">{c.t}</span>
-        <span class="cc-l2" aria-hidden="true">
+        <span class="cc-nombre">{c.t}</span>{' '}
+        <span class="cc-l2">
           <span class="cc-valor num">{num(c.valor)}<small> cm</small></span>
-          {c.cambio != null && <span class="cc-cambio num">{c.cambio !== 0 && <Icono n={c.cambio > 0 ? 'arriba' : 'abajo'} />}{c.cambio > 0 ? '+' : c.cambio < 0 ? '−' : '±'}{num(Math.abs(c.cambio))}</span>}
+          {c.cambio != null && <>{' '}<span class="cc-cambio num">{c.cambio !== 0 && <Icono n={c.cambio > 0 ? 'arriba' : 'abajo'} />}{c.cambio > 0 ? '+' : c.cambio < 0 ? '−' : '±'}{num(Math.abs(c.cambio))}</span></>}
         </span>
+        {c.cambio != null && <span class="sr">: {c.cambio === 0 ? 'igual' : `${num(Math.abs(c.cambio))} cm ${c.cambio > 0 ? 'más' : 'menos'}`} desde el {fmtCorta(c.desde)}</span>}
       </button>
     );
   };

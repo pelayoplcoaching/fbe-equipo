@@ -111,7 +111,9 @@ export function VideoYoutube({ url, titulo = 'Vídeo de YouTube', notas = '', co
       ) : sinRed() ? (
         <div class="yt-marco yt-sin" role="note"><Icono n="video" /><span class="peq">Sin conexión: el vídeo se podrá ver cuando vuelvas a tener red.</span></div>
       ) : (
-        <button type="button" class="yt-marco yt-fachada" onClick={() => abrir(null)} aria-label={`Reproducir: ${titulo}`}>
+        // (tanda del fin de semana, accesibilidad) el nombre empieza por lo que se ve («YouTube · 2:10») y sigue con qué hace
+        <button type="button" class="yt-marco yt-fachada" onClick={() => abrir(null)}
+          aria-label={`${ahorro ? 'Ahorro de datos: tócalo para verlo. ' : ''}${tramo ? `YouTube · ${tramo}` : v.directo ? 'YouTube · directo' : 'YouTube'}: reproducir ${titulo}`}>
           {!ahorro && miniatura(v.id) && <img src={miniatura(v.id, !compacto)} alt="" loading="lazy" referrerpolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />}
           {ahorro && <span class="yt-ahorro peq">Ahorro de datos: tócalo para verlo</span>}
           <span class="yt-play" aria-hidden="true"><Icono n="play" /></span>

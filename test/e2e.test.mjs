@@ -1027,7 +1027,7 @@ if (parte(PRINCIPAL)) try {
     'con el descanso del coach (3:00), «Más» lo enseña y no se puede cambiar ahí');
   check(/descanso 3:00/.test(await primero.locator('.pauta').textContent()) && !/tuyo/.test(await primero.locator('.pauta').textContent()), 'y la pauta dice «descanso 3:00», sin «(tuyo)»');
   await revisar('sesion-mas');
-  await hojaMas.getByRole('button', { name: 'Metrónomo de tempo 3-1-1' }).click();
+  await hojaMas.getByRole('button', { name: /^Tempo 3-1-1/ }).click();
   const metro = p.getByRole('dialog', { name: 'Tempo 3-1-1' });
   await metro.waitFor();
   check((await metro.textContent()).includes('baja en 3 s, 1 s abajo y sube en 1 s'), 'el metrónomo explica el tempo');

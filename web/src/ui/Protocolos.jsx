@@ -745,7 +745,7 @@ function Ficha({ p, datos, cielo, salud = false, pestanas = [], irPestana = null
                   return (
                     <button key={d.fecha} type="button" class="prot-dia" data-marcado={d.hecho ? '' : undefined} data-hoy={d.fecha === hoy ? '' : undefined} data-pausa={d.pausa ? '' : undefined}
                       data-llena={st.hechos7 === 7 ? '' : undefined} data-plan={d.plan ? '' : undefined} aria-pressed={d.hecho ? 'true' : 'false'} aria-label={etiqueta} disabled={!puede} onClick={() => marcarDia(d.fecha, !d.hecho)}>
-                      <span class="prot-dia-l">{DIAS_LETRA[diaIso(d.fecha) - 1]}</span><span class="prot-dia-n">{Number(d.fecha.slice(8))}</span>
+                      <span class="prot-dia-l" data-l={DIAS_LETRA[diaIso(d.fecha) - 1]} /><span class="prot-dia-n">{Number(d.fecha.slice(8))}</span>
                     </button>
                   );
                 })}

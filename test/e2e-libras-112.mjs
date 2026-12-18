@@ -124,7 +124,7 @@ export async function probarLibras112({ navegador, check, base = 'http://localho
     const tec = p.locator('.teclado-serie');
     await tec.waitFor();
     check((await tec.locator('.teclado-titulo strong').textContent()) === 'Libras' && await tec.getByRole('button', { name: 'Añadir 5 libras' }).count() === 1
-      && await tec.getByRole('button', { name: /^Tu disco más pequeño/ }).count() === 0,
+      && await tec.getByRole('button', { name: /tu disco más pequeño/ }).count() === 0,
       'el teclado de la app dice «Libras», sube de 5 en 5 y no pregunta el disco más pequeño (los de libras)');
     await tec.getByRole('button', { name: 'Añadir 5 libras' }).click();
     check(await kg2.inputValue() === String(ph2 + 5), `+5 sobre lo propuesto: ${ph2 + 5}`);

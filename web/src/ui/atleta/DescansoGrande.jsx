@@ -128,8 +128,8 @@ export function Cartel({ quedan, total, pausado, texto, toca, ajustar, saltar, a
       <div class="ct-barra" aria-hidden="true"><span style={{ transform: `scaleX(${c.frac})` }} /></div>
       {quedan > 0 && (
         <div class="ct-acc">
-          <button type="button" onClick={() => ajustar(-15)} aria-label="Quitar 15 segundos">−15 s</button>
-          <button type="button" onClick={() => ajustar(15)} aria-label="Añadir 15 segundos">+15 s</button>
+          <button type="button" onClick={() => ajustar(-15)}>−15 s<span class="sr">: quitar 15 segundos</span></button>
+          <button type="button" onClick={() => ajustar(15)}>+15 s<span class="sr">: añadir 15 segundos</span></button>
           <button type="button" class="ct-saltar" onClick={saltar}>Saltar</button>
         </div>
       )}

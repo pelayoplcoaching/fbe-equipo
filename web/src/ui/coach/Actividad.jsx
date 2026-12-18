@@ -368,7 +368,7 @@ function CalendarioActividad({ semanas, mes, hoy, diaSel, alElegir, alMes }) {
           return (
             <button type="button" key={d.fecha} class={`act-cal-dia${d.fecha === hoy ? ' hoy' : ''}${tipos.includes('sesion') ? ' con-sesion' : ''}`} disabled={d.futuro} aria-pressed={diaSel === d.fecha ? 'true' : 'false'} onClick={() => alElegir(d.fecha)}
               aria-label={`${dia(d.fecha, hoy)}${marcas.length ? `: ${marcas.map(([, t]) => t).join(', ')}` : ', nada'}`}>
-              <span class="act-cal-n num" aria-hidden="true">{n}</span>
+              <span class="act-cal-n num" aria-hidden="true" data-d={n} />
               <span class="act-cal-marcas" aria-hidden="true">{marcas.map(([k]) => <i key={k} class={`m-${k}`} />)}</span>
             </button>
           );

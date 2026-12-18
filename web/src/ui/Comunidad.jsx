@@ -654,7 +654,7 @@ function BienvenidaNuevos() {
               <span class="mini terciario">{cuando(x.desde)}</span>
             </div>
             <button type="button" class={`btn btn-peq ${dada ? 'hecho' : 'btn-primario'} bn-boton`} disabled={ocupado || dada} onClick={() => dar(x)}
-              aria-label={dada ? `Ya le has dado la bienvenida a ${x.nombre}` : `Dar la bienvenida a ${x.nombre}`}>
+              aria-label={dada ? `Bienvenida dada a ${x.nombre}` : `Dar la bienvenida a ${x.nombre}`}>
               {dada ? <><Icono n="hecho" /> Bienvenida dada</> : <>Dar la bienvenida <span aria-hidden="true">👋</span></>}
             </button>
           </section>
@@ -743,7 +743,7 @@ function CompanerosRacha({ cambios = 0 }) {
           <span class="fila-envolver">
             <button type="button" class="btn btn-peq btn-primario" disabled={ocupado} aria-label={`Aceptar a ${x.nombre} como compañero de racha`}
               onClick={() => hacer(() => api.responderCompanero(x.id, true), `${x.nombre} y tú ya sois compañeros de racha`)}>Aceptar</button>
-            <button type="button" class="btn btn-peq" disabled={ocupado} aria-label={`Rechazar la invitación de ${x.nombre}`}
+            <button type="button" class="btn btn-peq" disabled={ocupado} aria-label={`Ahora no: rechazar la invitación de ${x.nombre}`}
               onClick={() => hacer(() => api.responderCompanero(x.id, false), 'Invitación rechazada')}>Ahora no</button>
           </span>
         </div>
@@ -1942,7 +1942,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
             )}
             {post.con043 && puedeElegirMejor({ post, comentario: c, coach, yo }) && (
               <button type="button" class="btn-texto mini" disabled={ocupado} aria-pressed={c.id === mejor ? 'true' : 'false'} onClick={() => elegirMejor(c)}
-                aria-label={c.id === mejor ? `Quitar «${etiquetaMejor(post, c)}» al comentario de ${c.autor.nombre}` : `Marcar el comentario de ${c.autor.nombre} como ${etiquetaMejor(post, c).toLowerCase()}`}>
+                aria-label={c.id === mejor ? `Quitar la marca «${etiquetaMejor(post, c)}» al comentario de ${c.autor.nombre}` : `Marcar el comentario de ${c.autor.nombre} como ${etiquetaMejor(post, c).toLowerCase()}`}>
                 {c.id === mejor ? 'Quitar la marca' : etiquetaMejor(post, c)}
               </button>
             )}

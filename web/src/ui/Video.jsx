@@ -426,7 +426,7 @@ export function Reproductor({ src, archivoId = null, serie = null, capas = null,
           )}
           {(reps.fuente == null || reps.fuente === 'manual') && (
             <>
-              <button type="button" class="btn btn-peq plano" onClick={marcarRep} aria-label="Marcar una repetición aquí"><Icono n="chincheta" /> Marcar rep</button>
+              <button type="button" class="btn btn-peq plano" onClick={marcarRep} aria-label="Marcar rep: marcar una repetición aquí"><Icono n="chincheta" /> Marcar rep</button>
               {reps.fuente === 'manual' && <button type="button" class="btn btn-peq plano" onClick={borrarReps}>Borrar las marcas</button>}
               {reps.fuente == null && <span class="mini terciario">Para el vídeo al empezar cada repetición y márcala{esCoachRep ? '' : ' (solo en tu móvil)'}.</span>}
             </>

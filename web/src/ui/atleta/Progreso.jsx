@@ -422,13 +422,13 @@ export function VistaProgreso({ atletaId, programa, esCoach = false, constanciaD
                     {/* (vista 268) cada barra se toca: abre los ejercicios que sumaron esa semana */}
                     <button type="button" style={COLOR_MUSCULO[g] ? { '--g': COLOR_MUSCULO[g] } : undefined} class={`barra-fila mmt-fila vol-${estado}`} aria-expanded={abierta ? 'true' : 'false'} aria-label={lbl}
                       onClick={() => setMusc(abierta ? null : { g, desde: 'barra' })}>
-                      <span class="fb8-n">{nombre}</span>
+                      <span class="fb8-n">{nombre}</span>{' '}
                       <span class="pista" aria-hidden="true">
                         <span class="banda" style={{ left: `${(min / maxVol) * 100}%`, width: `${((max - min) / maxVol) * 100}%` }} />
                         {ind > 0 && <span class="relleno relleno-ind" style={{ width: `${((dir + ind) / maxVol) * 100}%` }} />}
                         <span class="relleno" style={{ width: `${(dir / maxVol) * 100}%` }} />
                         {bPrev > 0 && <span class="previo" style={{ left: `calc(${(bPrev / maxVol) * 100}% - 1px)` }} />}
-                      </span>
+                      </span>{' '}
                       <span class="v">{num(dir)}</span>
                     </button>
                     {abierta && detalle(g, a, 'barra')}
@@ -748,12 +748,13 @@ function Marcas({ atletaId, ejercicios, esCoach, marcas: dadas = null, llamada =
         <ul class="marcas-rejilla">
           {lista.map((m) => (
             <li key={m.id}>
-              <button type="button" class={`marca-tarjeta ${m.tipo === 'competicion' ? 'competicion' : 'test'}`} onClick={() => setAbierta(m)}
-                aria-label={`${m.ejercicio}: ${pesoTxt(m.kg, 2)} × ${m.reps}, ${m.tipo === 'competicion' ? 'en competición' : 'test'}, el ${fmtCorta(m.fecha)}${rm(m) ? `; equivale a un 1RM de ${pesoTxt(rm(m), 1)}` : ''}. Ver la marca`}>
-                <span class="marca-sello" aria-hidden="true"><Icono n={m.tipo === 'competicion' ? 'trofeo' : 'diana'} />{m.tipo === 'competicion' ? 'Competición' : 'Test'}</span>
-                <span class="marca-nombre" aria-hidden="true">{m.ejercicio}</span>
-                <span class="marca-valor num" aria-hidden="true">{pesoNum(m.kg, 2)}<small> {etiquetaPeso()} × {m.reps}</small></span>
-                <span class="mini terciario num" aria-hidden="true">{rm(m) ? `1RM ${pesoTxt(rm(m), 1)} · ` : Number(m.reps) === 1 ? '1RM real · ' : ''}{fmtCorta(m.fecha)}</span>
+              {/* (tanda del fin de semana, accesibilidad) su nombre es lo que se ve, en orden, y al final «Ver la marca» */}
+              <button type="button" class={`marca-tarjeta ${m.tipo === 'competicion' ? 'competicion' : 'test'}`} onClick={() => setAbierta(m)}>
+                <span class="marca-sello"><Icono n={m.tipo === 'competicion' ? 'trofeo' : 'diana'} />{m.tipo === 'competicion' ? 'Competición' : 'Test'}</span>{' '}
+                <span class="marca-nombre">{m.ejercicio}</span>{' '}
+                <span class="marca-valor num">{pesoNum(m.kg, 2)}<small> {etiquetaPeso()} × {m.reps}</small></span>{' '}
+                <span class="mini terciario num">{rm(m) ? `1RM ${pesoTxt(rm(m), 1)} · ` : Number(m.reps) === 1 ? '1RM real · ' : ''}{fmtCorta(m.fecha)}</span>
+                <span class="sr">. Ver la marca</span>
               </button>
             </li>
           ))}

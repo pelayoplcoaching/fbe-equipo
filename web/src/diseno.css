@@ -4462,7 +4462,7 @@ body > .tirar.lista { box-shadow: var(--sombra-flotante), 0 0 0 1px rgba(255, 25
 .prep-hecha { display: inline-flex; align-items: center; gap: var(--esp-4); min-height: 32px; border: 0; cursor: pointer; font: inherit; font-size: var(--letra-13); font-weight: 600; }
 .prep-hecha svg { width: var(--ico-14); height: var(--ico-14); color: var(--ok); stroke-width: 2; }
 .prep-paso { font-weight: 500; }
-.prep-de { font-weight: 500; opacity: .7; }
+.prep-de { font-weight: 500; opacity: .85; }
 @media (prefers-reduced-motion: no-preference) {
   .preparacion.por-pasos .prep-fila { animation: prep-entra .32s cubic-bezier(.2, .8, .2, 1) both; }
   .preparacion.por-pasos .prep-hecha { animation: prep-hecha .3s cubic-bezier(.3, 1.5, .5, 1) both; }

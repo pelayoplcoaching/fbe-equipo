@@ -142,15 +142,18 @@ function Miniatura({ a, nombre, alAbrir, kg = null }) {
     return () => { vivo = false; };
   }, [a.ruta, a.poster_ruta, conPoster]);
   return (
-    <button class={`diario-item ${a.destacado ? 'destacado' : ''}`} data-id={a.id} onClick={alAbrir} aria-label={`${nombre}, ${fmtConDia(a.fecha)}${kg != null ? `, con ${num(kg)} kg de tendencia` : ''}${a.destacado ? ', destacado' : ''}${a.respondido ? ', con respuesta del coach' : ''}`}>
+    // (tanda del fin de semana, accesibilidad) el nombre empieza por lo que se ve en su pie («Sentadilla 18 dic») y sigue con lo
+    // demás; la duración y los kilos de encima de la miniatura son dibujo (los pinta la hoja de estilos, con data-t)
+    <button class={`diario-item ${a.destacado ? 'destacado' : ''}`} data-id={a.id} onClick={alAbrir}
+      aria-label={`${nombre}${esFoto && a.pose ? ` · ${NOMBRE_POSE[a.pose]}` : ''} ${fmtCorta(a.fecha)}${a.duracion_seg && !esFoto ? `, ${mmssCorto(a.duracion_seg)}` : ''}${kg != null ? `, con ${num(kg)} kg de tendencia` : ''}${a.destacado ? ', destacado' : ''}${a.respondido ? ', con respuesta del coach' : ''}`}>
       <span class="diario-medio">
         {!url ? <span class="medio-chat-hueco" /> : esFoto || conPoster ? <img src={url} alt="" loading="lazy" onError={() => conPoster && setSinPoster(true)} /> : <video src={url} muted playsInline preload="metadata" />}
-        {!esFoto && <span class="medio-chat-play" aria-hidden="true"><Icono n="play" />{a.duracion_seg ? <span class="num">{mmssCorto(a.duracion_seg)}</span> : null}</span>}
+        {!esFoto && <span class="medio-chat-play" aria-hidden="true"><Icono n="play" />{a.duracion_seg ? <span class="num diario-dur" data-t={mmssCorto(a.duracion_seg)} /> : null}</span>}
         {a.destacado && <span class="diario-estrella" aria-hidden="true"><Icono n="libre" /></span>}
         {a.respondido && <span class="diario-coach" aria-hidden="true"><Icono n="mensaje" /></span>}
-        {kg != null && <span class="diario-kg num" aria-hidden="true"><Icono n="bascula" />{num(kg)}</span>}
+        {kg != null && <span class="diario-kg num" aria-hidden="true" data-t={num(kg)}><Icono n="bascula" /></span>}
       </span>
-      <span class="diario-pie"><span class="diario-nombre">{nombre}{esFoto && a.pose ? ` · ${NOMBRE_POSE[a.pose]}` : ''}</span><span class="mini terciario">{fmtCorta(a.fecha)}</span></span>
+      <span class="diario-pie"><span class="diario-nombre">{nombre}{esFoto && a.pose ? ` · ${NOMBRE_POSE[a.pose]}` : ''}</span>{' '}<span class="mini terciario">{fmtCorta(a.fecha)}</span></span>
     </button>
   );
 }

@@ -182,7 +182,7 @@ export async function probarComunidad073({ navegador, check, base = 'http://loca
     await revisar('momento-nuevo-073');
     await hojaMom.getByRole('button', { name: 'Publicar momento' }).click();
     await toast('Momento publicado: se verá 24 horas');
-    const miMomento = p.locator('.tira-momentos').getByRole('button', { name: /^Momento de ti/ });
+    const miMomento = p.locator('.tira-momentos').getByRole('button', { name: /^Tú: momento de ti/ });
     await miMomento.waitFor();
     await miMomento.click();
     const verMom = p.getByRole('dialog', { name: 'Momento de ti' });
@@ -201,7 +201,7 @@ export async function probarComunidad073({ navegador, check, base = 'http://loca
     await recargar();
     await abrirEquipo();
     await p.locator('.tira-momentos').getByRole('button', { name: 'Tu momento' }).waitFor();
-    check(await p.locator('.tira-momentos').getByRole('button', { name: /^Momento de ti/ }).count() === 0, 'pasadas 24 horas, ya no sale (y la demo lo borra)');
+    check(await p.locator('.tira-momentos').getByRole('button', { name: /^Tú: momento de ti/ }).count() === 0, 'pasadas 24 horas, ya no sale (y la demo lo borra)');
     // ---------------- 360 px en oscuro
     await p.setViewportSize({ width: 360, height: 740 });
     await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });

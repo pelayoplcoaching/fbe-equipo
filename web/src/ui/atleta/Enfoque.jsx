@@ -209,7 +209,7 @@ function EnfoquePantalla({
         <div class="enfoque-series" role="group" aria-label="Series">
           {Array.from({ length: filas }, (_, i) => i + 1).map((k) => (
             <button key={k} class={`chip-serie ${h[k] ? 'hecha' : ''} ${k === numero ? 'actual' : ''}`} onClick={() => setSel(k)}
-              aria-label={h[k] ? `Serie ${k}: ${textoSerie(h[k])}. Tocar para corregirla` : `Serie ${k}, pendiente`} aria-pressed={k === numero ? 'true' : 'false'}>
+              aria-label={h[k] ? `${textoSerie({ ...h[k], rpe: null })}: serie ${k}, ${textoSerie(h[k])}. Tocar para corregirla` : `${info.top && k === 1 ? 'Top' : info.top && k <= e.series ? `Back-off ${k - 1}` : `Serie ${k}`}: serie ${k}, pendiente`} aria-pressed={k === numero ? 'true' : 'false'}>
               {h[k] ? <><Icono n="hecho" />{textoSerie({ ...h[k], rpe: null })}</> : info.top && k === 1 ? 'Top' : info.top && k <= e.series ? `Back-off ${k - 1}` : `Serie ${k}`}
             </button>
           ))}

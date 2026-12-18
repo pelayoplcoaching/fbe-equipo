@@ -73,7 +73,7 @@ export async function probarTacto({ navegador, check, base = 'http://localhost:4
     const teclado = p.locator('.teclado-serie');
     const regla = teclado.locator('.rg-caja');
     await regla.waitFor();
-    const paso = aNum(await teclado.locator('.tecla-paso').last().textContent());
+    const paso = aNum(await teclado.locator('.tecla-paso').last().evaluate((b) => b.firstChild?.textContent || ''));  // (sin lo que solo lee el lector)
     const propuesto = aNum(await regla.getAttribute('aria-valuenow'));
     check(await regla.getAttribute('role') === 'slider' && /^Regla de kilos: desliza para cambiar de /.test(await regla.getAttribute('aria-label')) && /^[\d,]+ kg$/.test(await regla.getAttribute('aria-valuetext')) && paso > 0 && propuesto > 0,
       `(201) al tocar los kilos, sobre el teclado sale la regla, en lo que te propone la app (${await regla.getAttribute('aria-valuetext')}; saltos de ${paso})`);

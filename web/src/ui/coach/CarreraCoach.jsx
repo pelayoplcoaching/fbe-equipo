@@ -855,15 +855,17 @@ function CarrerasCoach({ atleta, eventos, hechas = [], alGuardar }) {
         <ul class="lista-eventos">
           {eventos.map((e) => (
             <li key={e.id} class={`evento-carrera${e.fecha < hoy ? ' pasada' : ''}`} data-decision={e.decision}>
-              <button type="button" class="evento-btn" onClick={() => setEditar(e)} aria-label={`Editar ${e.nombre}`}>
-                <span class="evento-prio" data-prio={e.prioridad}>{e.prioridad}</span>
+              {/* (tanda del fin de semana, accesibilidad) su nombre es lo que se ve y, al final, «Editar» */}
+              <button type="button" class="evento-btn" onClick={() => setEditar(e)}>
+                <span class="evento-prio" data-prio={e.prioridad}>{e.prioridad}</span>{' '}
                 <span class="pila-xs" style="min-width:0">
-                  <strong>{e.nombre}</strong>
-                  <span class="peq secundario">{fmtConDia(e.fecha)}{e.fecha >= hoy ? ` · ${textoCuentaAtras(e.fecha, hoy)}` : ''}</span>
+                  <strong>{e.nombre}</strong>{' '}
+                  <span class="peq secundario">{fmtConDia(e.fecha)}{e.fecha >= hoy ? ` · ${textoCuentaAtras(e.fecha, hoy)}` : ''}</span>{' '}
                   <span class="mini terciario num">{[textoObjetivoCarrera(e), e.resultado_seg ? `hizo ${textoResultado(e)}` : ''].filter(Boolean).join(' · ')}</span>
-                  {e.nota && <span class="mini secundario">{e.nota}</span>}
-                </span>
+                  {e.nota && <>{' '}<span class="mini secundario">{e.nota}</span></>}
+                </span>{' '}
                 <span class={`chip decision-${e.decision}`}>{NOMBRE_DECISION[e.decision]}</span>
+                <span class="sr">. Editar</span>
               </button>
             </li>
           ))}
@@ -955,14 +957,15 @@ function RevisionesCoach({ atleta, revisiones, d = null, alGuardar }) {
         <ul class="lista-revisiones">
           {revisiones.map((r) => (
             <li key={r.id}>
-              <button type="button" class="revision-btn" onClick={() => setEditar(r)} aria-label={`Editar la revisión del ${fmtCorta(r.fecha)}`}>
+              <button type="button" class="revision-btn" onClick={() => setEditar(r)}>
                 <span class="semaforo-punto" data-estado={r.estado} aria-hidden="true" />
                 <span class="pila-xs" style="min-width:0">
                   <span class="peq"><strong>{fmtCorta(r.fecha)}</strong> · {r.titulo}</span>
-                  {r.criterio && <span class="mini terciario">Verde si: {r.criterio}</span>}
-                  {r.decision && <span class="mini secundario">{r.decision}</span>}
-                </span>
+                  {r.criterio && <>{' '}<span class="mini terciario">Verde si: {r.criterio}</span></>}
+                  {r.decision && <>{' '}<span class="mini secundario">{r.decision}</span></>}
+                </span>{' '}
                 <span class="chip">{NOMBRE_ESTADO_REVISION[r.estado]}</span>
+                <span class="sr">. Editar la revisión</span>
               </button>
             </li>
           ))}

@@ -388,12 +388,13 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
           )}
         </div>
       )}
-      {/* v0.42: también ±1 minuto, para alargar el descanso por un imprevisto o acortarlo si hay prisa */}
+      {/* v0.42: también ±1 minuto, para alargar el descanso por un imprevisto o acortarlo si hay prisa. (tanda del fin de semana,
+          accesibilidad) el nombre empieza por lo que se ve («−1 min») y sigue con lo que hace */}
       <div class="ajustes">
-        <button onClick={() => ajustar(-60)} aria-label="Quitar 1 minuto">−1 min</button>
-        <button onClick={() => ajustar(-15)} aria-label="Quitar 15 segundos">−15 s</button>
-        <button onClick={() => ajustar(15)} aria-label="Añadir 15 segundos">+15 s</button>
-        <button onClick={() => ajustar(60)} aria-label="Añadir 1 minuto">+1 min</button>
+        <button onClick={() => ajustar(-60)}>−1 min<span class="sr">: quitar 1 minuto</span></button>
+        <button onClick={() => ajustar(-15)}>−15 s<span class="sr">: quitar 15 segundos</span></button>
+        <button onClick={() => ajustar(15)}>+15 s<span class="sr">: añadir 15 segundos</span></button>
+        <button onClick={() => ajustar(60)}>+1 min<span class="sr">: añadir 1 minuto</span></button>
       </div>
       {pausado && <button type="button" class="btn btn-primario seguir-descanso" onClick={() => { sonarFBE('sigue'); alCambiar(reanudarDescanso(este())); }}><Icono n="play" /> Seguir</button>}
       <button class="saltar" onClick={() => { vibrar('toque'); alCambiar(null); }}>{quedan > 0 ? 'Saltar' : 'Cerrar'}</button>

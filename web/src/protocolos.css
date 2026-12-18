@@ -493,6 +493,8 @@
 /* 92 El numero del dia debajo de cada letra */
 .prot-dia:not(#n) { aspect-ratio: auto; min-height: var(--esp-48); grid-template-rows: auto auto; align-content: center; gap: 0; border-radius: var(--r-pildora); }
 .prot-dia-l:not(#n) { font-size: var(--letra-12); font-weight: 700; line-height: 1.1; }
+/* (tanda del fin de semana, accesibilidad) la letra del dia es dibujo: el nombre del boton ya dice el dia */
+.prot-dia-l[data-l]::before { content: attr(data-l); }
 .prot-dia-n:not(#n) { font-size: var(--letra-10); font-weight: 600; line-height: 1.1; opacity: .8; font-variant-numeric: tabular-nums; }
 /* (10/12/2026) hoy sin marcar: el numero va en morado sobre la hoja, y al 80 % no llegaba al contraste (lo vio la prueba de accesibilidad): entero */
 .prot-dia:not(#n)[data-hoy]:not([data-marcado]) > .prot-dia-n { opacity: 1; }

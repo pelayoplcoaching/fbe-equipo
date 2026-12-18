@@ -92,14 +92,14 @@ export async function probarComunidad069({ navegador, check, base = 'http://loca
     await revisar('bienvenida-nuevo');
     await tarjetaLucia.getByRole('button', { name: 'Dar la bienvenida a Lucía F.' }).click();
     await toast('Le has dado la bienvenida a Lucía F.');
-    check(await tarjetaLucia.getByRole('button', { name: 'Ya le has dado la bienvenida a Lucía F.' }).isDisabled(), '«Dar la bienvenida»: una vez (queda «Bienvenida dada»)');
+    check(await tarjetaLucia.getByRole('button', { name: 'Bienvenida dada a Lucía F.' }).isDisabled(), '«Dar la bienvenida»: una vez (queda «Bienvenida dada»)');
     await p.waitForTimeout(500);
     await p.reload();
     await p.locator('nav.tabs').waitFor();
     await cerrarDialogos();
     await abrirEquipo();
     await tarjetaLucia.waitFor();
-    check(await tarjetaLucia.getByRole('button', { name: 'Ya le has dado la bienvenida a Lucía F.' }).isDisabled(), 'y sigue dada al volver a abrir la app');
+    check(await tarjetaLucia.getByRole('button', { name: 'Bienvenida dada a Lucía F.' }).isDisabled(), 'y sigue dada al volver a abrir la app');
     // ---------------- Ajustes: «Entrenando ahora» (apagado de entrada) y compartir sin preguntar
     await p.getByRole('button', { name: 'Ajustes de la comunidad' }).click();
     const hojaAj = p.getByRole('dialog', { name: 'Ajustes de la comunidad' });
@@ -145,7 +145,7 @@ export async function probarComunidad069({ navegador, check, base = 'http://loca
     await toast('Le has mandado ánimo a Ana L.');
     check(await ahora.getByRole('button', { name: 'Ya has animado a Ana L. esta semana' }).isDisabled(), '«🙌» le manda ánimo (el de siempre: uno por semana)');
     const tarjetaAna = p.getByRole('region', { name: 'Ana L. se ha unido al equipo' });
-    check(await p.getByRole('region', { name: 'Lucía F. se ha unido al equipo' }).getByRole('button', { name: 'Ya le has dado la bienvenida a Lucía F.' }).isDisabled(),
+    check(await p.getByRole('region', { name: 'Lucía F. se ha unido al equipo' }).getByRole('button', { name: 'Bienvenida dada a Lucía F.' }).isDisabled(),
       'a Lucía ya le dio la bienvenida (en la demo)');
     await tarjetaAna.getByRole('button', { name: 'Dar la bienvenida a Ana L.' }).click();
     await toast('Le has dado la bienvenida a Ana L.');

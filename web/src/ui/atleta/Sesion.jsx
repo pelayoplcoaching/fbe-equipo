@@ -1704,7 +1704,7 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
               {tecnicas.length > 0 && (
                 <p class="fila-envolver tec-fila">
                   {tecnicas.map((t) => (
-                    <button key={t.id} type="button" class="chip tec-chip" data-tec={t.id} onClick={() => setFichaTec(t)} aria-label={`Qué es: ${t.nombre}`}>
+                    <button key={t.id} type="button" class="chip tec-chip" data-tec={t.id} onClick={() => setFichaTec(t)} aria-label={`${t.ultima ? `Última serie: ${t.nombre.toLocaleLowerCase('es')}` : t.nombre}: qué es`}>
                       {/* (5/12/2026, belleza 12.5) el rayo de la técnica: el icono «info» no existe y no se veía nada */}
                       <Icono n="rayo" width={14} height={14} />{t.ultima ? `Última serie: ${t.nombre.toLocaleLowerCase('es')}` : t.nombre}
                     </button>
@@ -1817,7 +1817,8 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   </div>
                 ) : h.href
                   ? <a class="accion-fila" href={h.href} target="_blank" rel="noopener" onClick={() => setHoja(null)}><span class="ico"><Icono n={h.ico} /></span><span class="pila-xs"><strong>{h.texto}</strong><span class="peq secundario">{h.detalle}</span></span><Icono n="enlace" class="cola" /></a>
-                  : <button class="accion-fila" aria-label={h.nombre || h.texto} aria-describedby={`acc-${e.id}-${h.id}`} onClick={() => usar(h)}><span class="ico"><Icono n={h.ico} /></span><span class="pila-xs"><strong>{h.texto}</strong><span class="peq secundario" id={`acc-${e.id}-${h.id}`}>{h.detalle}</span></span><Icono n="derecha" class="cola" /></button>}
+                  // (tanda del fin de semana, accesibilidad) su nombre es lo que se ve: lo que hace y su explicación
+                  : <button class="accion-fila" onClick={() => usar(h)}><span class="ico"><Icono n={h.ico} /></span><span class="pila-xs"><strong>{h.texto}</strong>{' '}<span class="peq secundario">{h.detalle}</span></span><Icono n="derecha" class="cola" /></button>}
               </li>
             ))}
           </ul>
