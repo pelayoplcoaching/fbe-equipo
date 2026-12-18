@@ -54,7 +54,8 @@ console.log('Lo que recibe la revisión');
     const solo = await deLaSemana(refSemana, 'a', [], L, 'Ana');
     check(solo && solo.reparto === null && solo.senales.length === 0 && solo.referencias.length === 1, 'una serie de referencia esa semana se enseña aunque no haya nada más');
   }
-  const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8');
+  // (punto 8 de la tanda del fin de semana) lo del coach está en api-coach.js
+  const api = readFileSync(new URL('../web/src/datos/api.js', import.meta.url), 'utf8') + readFileSync(new URL('../web/src/datos/api-coach.js', import.meta.url), 'utf8');
   const rev = readFileSync(new URL('../web/src/ui/coach/RevisionDetalle.jsx', import.meta.url), 'utf8');
   const bloque = readFileSync(new URL('../web/src/ui/coach/EsfuerzoSemana.jsx', import.meta.url), 'utf8');
   const ficha = readFileSync(new URL('../web/src/ui/coach/Ficha.jsx', import.meta.url), 'utf8');
