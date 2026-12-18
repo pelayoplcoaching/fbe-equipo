@@ -1817,8 +1817,9 @@ function Ejercicio({ sesionId = null, esUltimo = false, recienHecho = false, ref
                   </div>
                 ) : h.href
                   ? <a class="accion-fila" href={h.href} target="_blank" rel="noopener" onClick={() => setHoja(null)}><span class="ico"><Icono n={h.ico} /></span><span class="pila-xs"><strong>{h.texto}</strong><span class="peq secundario">{h.detalle}</span></span><Icono n="enlace" class="cola" /></a>
-                  // (tanda del fin de semana, accesibilidad) su nombre es lo que se ve en grande; la explicación va como descripción
-                  : <button class="accion-fila" aria-label={h.texto} aria-describedby={`acc-${e.id}-${h.id}`} onClick={() => usar(h)}><span class="ico"><Icono n={h.ico} /></span><span class="pila-xs"><strong>{h.texto}</strong>{' '}<span class="peq secundario" id={`acc-${e.id}-${h.id}`} aria-hidden="true">{h.detalle}</span></span><Icono n="derecha" class="cola" /></button>}
+                  // (tanda del fin de semana, accesibilidad, axe 4.14) su nombre es el de siempre y la explicación se dibuja
+                  // desde data-t (estilos: .acc-det), así lo que se ve dentro del nombre es solo lo de arriba y la sigue leyendo como descripción
+                  : <button class="accion-fila" aria-label={h.nombre || h.texto} aria-describedby={`acc-${e.id}-${h.id}`} onClick={() => usar(h)}><span class="ico"><Icono n={h.ico} /></span><span class="pila-xs"><strong>{h.texto}</strong>{' '}<span class="peq secundario acc-det" id={`acc-${e.id}-${h.id}`} data-t={h.detalle} /></span><Icono n="derecha" class="cola" /></button>}
               </li>
             ))}
           </ul>

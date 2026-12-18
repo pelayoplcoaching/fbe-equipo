@@ -316,7 +316,7 @@ export function Pegatina({ k, clase = '' }) {
       <FormaPegatina forma={d.forma} d={d} />
       <AdornoPegatina forma={d.forma} d={d} />
       <text x="50" y={d.sub ? 56 : 60} text-anchor="middle" font-family={LETRA_PEGATINA} font-weight="900" font-size={d.tam} fill={d.tinta} aria-hidden="true"
-        {...(d.ancho ? { textLength: d.ancho, lengthAdjust: 'spacingAndGlyphs' } : {})}>{d.linea}</text>
+        {...(d.ancho ? { textLength: d.ancho, lengthAdjust: 'spacingAndGlyphs' } : {})}>{d.linea}</text>{d.sub && ' '}
       {d.sub && <text x="50" y="72" text-anchor="middle" font-family={LETRA_PEGATINA} font-weight="800" font-size={d.tamSub} fill={d.tinta} aria-hidden="true"
         {...(d.anchoSub ? { textLength: d.anchoSub, lengthAdjust: 'spacingAndGlyphs' } : {})}>{d.sub}</text>}
     </svg>

@@ -952,8 +952,9 @@ if (parte(PRINCIPAL)) try {
   const pildoraD = p.locator('.pildora-descanso');
   await pildoraD.waitFor();
   // (tacto 209, v0.271) nada más marcar la serie dice «Hecha» un momento; enseguida, lo que queda
-  await p.waitForFunction(() => /^\d:\d\d/.test((document.querySelector('.pildora-descanso')?.textContent || '').trim()), null, { timeout: 5000 }).catch(() => {});
-  check(/^\d:\d\d/.test((await pildoraD.textContent()).trim()) && (await pildoraD.getAttribute('aria-label')) === 'Descanso en curso, toca para volver' && (await pildoraD.getAttribute('aria-live')) === 'off', `fuera de la vista, una píldora con lo que queda («${(await pildoraD.textContent()).trim()}»)`);
+  const valorP = async () => ((await pildoraD.locator('.pst-valor').getAttribute('data-t')) || '').trim();  // (axe 4.14) la cifra va en data-t
+  await p.waitForFunction(() => /^\d:\d\d/.test((document.querySelector('.pildora-descanso .pst-valor')?.dataset.t || '').trim()), null, { timeout: 5000 }).catch(() => {});
+  check(/^\d:\d\d/.test(await valorP()) && (await pildoraD.getAttribute('aria-label')) === 'Descanso en curso, toca para volver' && (await pildoraD.getAttribute('aria-live')) === 'off', `fuera de la vista, una píldora con lo que queda («${await valorP()}»)`);
   await revisar('temporizador-pildora');
   await pildoraD.click();
   await p.waitForFunction(() => { const r = document.querySelector('.reloj-descanso')?.getBoundingClientRect(); return r && r.top >= 0 && r.bottom <= innerHeight; });
@@ -1027,7 +1028,7 @@ if (parte(PRINCIPAL)) try {
     'con el descanso del coach (3:00), «Más» lo enseña y no se puede cambiar ahí');
   check(/descanso 3:00/.test(await primero.locator('.pauta').textContent()) && !/tuyo/.test(await primero.locator('.pauta').textContent()), 'y la pauta dice «descanso 3:00», sin «(tuyo)»');
   await revisar('sesion-mas');
-  await hojaMas.getByRole('button', { name: /^Tempo 3-1-1/ }).click();
+  await hojaMas.getByRole('button', { name: 'Metrónomo de tempo 3-1-1' }).click();
   const metro = p.getByRole('dialog', { name: 'Tempo 3-1-1' });
   await metro.waitFor();
   check((await metro.textContent()).includes('baja en 3 s, 1 s abajo y sube en 1 s'), 'el metrónomo explica el tempo');

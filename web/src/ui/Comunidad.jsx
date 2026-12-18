@@ -1957,7 +1957,7 @@ function HojaComentarios({ post, coach, personas = {}, alCerrar, alCambiar, alCo
             {/* (perfil, tanda 4) un comentario de un compañero en tu publicación, a tu rincón de ánimo (solo lo ves tú) */}
             {!coach && !c.mio && !c.oculto && post.autor_id === yo && api.fijarAnimo && (
               <button type="button" class="btn-texto mini" disabled={ocupado} onClick={() => una(async () => { try { await api.fijarAnimo('comunidad', c.id, true); aviso('Guardado en tu rincón de ánimo, en tu perfil'); } catch (err) { aviso(err.message, 'error'); } })}
-                aria-label={`Guardar el comentario de ${c.autor.nombre} en tu rincón de ánimo`}>A tu rincón</button>
+                aria-label={`A tu rincón: guardar el comentario de ${c.autor.nombre} en tu rincón de ánimo`}>A tu rincón</button>
             )}
           </span>
           {/* (belleza 13) dos respuestas o más, plegadas: «Ver 3 respuestas» con las caras de quien responde */}

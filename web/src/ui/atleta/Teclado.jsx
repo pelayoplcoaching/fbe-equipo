@@ -197,9 +197,9 @@ function TecladoDentro({ campo, texto = '', rpe = '', base = null, paso = 2.5, s
           alCambiar={(v) => { const t = campo === 'kg' ? num(v, 2) : String(v); setNuevo(true); if (t !== texto) alTexto(t); }} alSoltar={(v) => decir(campo, campo === 'kg' ? num(v, 2) : String(v))} />
         <div class="teclado-teclas">
           {T({ k: '1', children: '1' })}{T({ k: '2', children: '2' })}{T({ k: '3', children: '3' })}
-          <button type="button" tabIndex={-1} class="tecla tecla-paso" onClick={() => sumar(-delta)}>−{num(delta, 2)}<span class="sr">: {campo === 'kg' ? `quitar ${num(delta, 2)} ${nombrePeso()}` : 'una repetición menos'}</span></button>
+          <button type="button" tabIndex={-1} class="tecla tecla-paso" onClick={() => sumar(-delta)}>{`−${num(delta, 2)}`}<span class="sr">: {campo === 'kg' ? `quitar ${num(delta, 2)} ${nombrePeso()}` : 'una repetición menos'}</span></button>
           {T({ k: '4', children: '4' })}{T({ k: '5', children: '5' })}{T({ k: '6', children: '6' })}
-          <button type="button" tabIndex={-1} class="tecla tecla-paso" onClick={() => sumar(delta)}>+{num(delta, 2)}<span class="sr">: {campo === 'kg' ? `añadir ${num(delta, 2)} ${nombrePeso()}` : 'una repetición más'}</span></button>
+          <button type="button" tabIndex={-1} class="tecla tecla-paso" onClick={() => sumar(delta)}>{`+${num(delta, 2)}`}<span class="sr">: {campo === 'kg' ? `añadir ${num(delta, 2)} ${nombrePeso()}` : 'una repetición más'}</span></button>
           {T({ k: '7', children: '7' })}{T({ k: '8', children: '8' })}{T({ k: '9', children: '9' })}
           {T({ k: 'borrar', etiqueta: 'Borrar', clase: 'tecla-borrar', children: <Icono n="retroceso" /> })}
           {campo === 'kg' ? T({ k: ',', etiqueta: 'Coma decimal', children: ',' }) : <span aria-hidden="true" />}

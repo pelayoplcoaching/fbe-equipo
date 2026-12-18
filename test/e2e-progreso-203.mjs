@@ -122,7 +122,7 @@ export async function probarProgreso203({ navegador, check, base = 'http://local
       });
       check(pisadas === 0, 'y sus etiquetas no se pisan');
       if (primera) {
-        const cadera = fig.getByRole('button', { name: /^Cadera:/ });
+        const cadera = fig.getByRole('button', { name: /^Cadera\b/ });
         await cadera.click();
         check(await hasta(async () => (await cadera.getAttribute('aria-pressed')) === 'true'), 'tocar una medida la elige (y su gráfica pasa a ser la suya)');
         const colores = await p.evaluate(() => {

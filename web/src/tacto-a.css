@@ -54,6 +54,8 @@
 .pst-forma:not(#n) { overflow: hidden; white-space: nowrap; max-width: calc(100vw - var(--esp-32)); }
 .pst-forma:not(#n) .num { min-width: 0; }
 .pst-forma:not(#n) .pst-valor { overflow: hidden; text-overflow: ellipsis; }
+/* (axe 4.14) la cifra de la pastilla sale de data-t: asi su nombre para el lector no cambia cada segundo */
+.pst-forma:not(#n) .pst-valor::before { content: attr(data-t); }
 .pst-forma[data-pst="toca"]:not(#n) .num::before { content: "Te toca"; }
 .pst-forma[data-pst="otro"]:not(#n) .num::before { content: "Siguiente"; }
 .pst-forma[data-pst="hecha"]:not(#n) .num::before { content: "Serie"; }

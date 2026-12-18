@@ -263,7 +263,7 @@ export async function probarTacto3({ navegador, check, base = 'http://localhost:
     check(medio > 30 && medio < 90 && luz > 0.4 && await hasta(async () => await angulo() === 0, 3000) && await giro.getAttribute('aria-pressed') === 'false', `(236) la medalla se coge: gira con el dedo (${Math.round(medio)}°, con su brillo) y, soltada despacio, vuelve de frente`);
     await p.waitForTimeout(500);
     await p.touchscreen.tap(cx, cy);
-    check(await hasta(async () => await angulo() === 180 && await giro.getAttribute('aria-pressed') === 'true', 3000) && (await p.locator('.mdl-como').textContent()).trim().length > 3, `un toque le da la vuelta: detrás, cómo se ganó («${(await p.locator('.mdl-nombre').textContent()).trim()} · ${(await p.locator('.mdl-como').textContent()).trim()}»)`);
+    check(await hasta(async () => await angulo() === 180 && await giro.getAttribute('aria-pressed') === 'true', 3000) && (await p.locator('.mdl-como').getAttribute('data-t')).trim().length > 3, `un toque le da la vuelta: detrás, cómo se ganó («${(await p.locator('.mdl-nombre').getAttribute('data-t')).trim()} · ${(await p.locator('.mdl-como').getAttribute('data-t')).trim()}»)`);
     await dedo('touchStart', cx - 50, cy);
     for (let k = 1; k <= 5; k++) { await dedo('touchMove', cx - 50 + k * 22, cy); await p.waitForTimeout(12); }
     await dedo('touchEnd');

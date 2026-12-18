@@ -132,11 +132,11 @@ export function DosAngulos({ a, b, revision = null, esCoach = false, alCerrar })
         <div class="campo">
           <label for={`desfase-${a.id}`} class="etq">Desfase del ángulo 2: <b class="num">{textoDesfase(desfase)}</b></label>
           <div class="fila-envolver dos-angulos-desfase">
-            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase - PASO_FOTOGRAMA)} aria-label="Desfase: un fotograma menos">−1 fot.</button>
-            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase - PASO_DESFASE)} aria-label="Desfase: 0,05 segundos menos">−0,05</button>
+            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase - PASO_FOTOGRAMA)} aria-label="−1 fot.: desfase, un fotograma menos">−1 fot.</button>
+            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase - PASO_DESFASE)} aria-label="−0,05: desfase, 0,05 segundos menos">−0,05</button>
             <input id={`desfase-${a.id}`} type="range" min={-DESFASE_MAX} max={DESFASE_MAX} step={PASO_DESFASE} value={desfase} aria-valuetext={textoDesfase(desfase)} onInput={(e) => setDesfase(Number(e.currentTarget.value))} />
-            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase + PASO_DESFASE)} aria-label="Desfase: 0,05 segundos más">+0,05</button>
-            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase + PASO_FOTOGRAMA)} aria-label="Desfase: un fotograma más">+1 fot.</button>
+            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase + PASO_DESFASE)} aria-label="+0,05: desfase, 0,05 segundos más">+0,05</button>
+            <button type="button" class="btn btn-peq" onClick={() => setDesfase(desfase + PASO_FOTOGRAMA)} aria-label="+1 fot.: desfase, un fotograma más">+1 fot.</button>
             {desfase !== 0 && <button type="button" class="btn btn-peq plano" onClick={() => setDesfase(0)}>Sin desfase</button>}
           </div>
           <span class="ayuda">Si uno empezó a grabar antes, muévelo hasta que la barra esté en el mismo sitio en los dos.{esCoach ? '' : ' Lo que ajustes tú se queda en tu móvil.'}</span>

@@ -166,13 +166,13 @@ export async function probarTeclado063({ navegador, check, base = 'http://localh
     });
     check(t0.campo === 'kg' && Math.abs(t0.abajo) <= 1 && t0.filaEncima && /^Kilos de la serie 1/.test(t0.foco) && t0.teclas >= 15 && t0.min >= 44,
       `al tocar los kilos sale el teclado de la app, abajo, con teclas grandes (${t0.min}px), y la fila queda encima, nunca debajo ${JSON.stringify(t0)}`);
-    const mas = teclado.getByRole('button', { name: /^Añadir .* kilos$/ });
-    const paso = Number((await mas.getAttribute('aria-label')).match(/Añadir ([\d,]+) kilos/)[1].replace(',', '.'));
+    const mas = teclado.getByRole('button', { name: /: añadir .* kilos$/ });  // (axe 4.14: el nombre empieza por lo que se ve, «+2,5»)
+    const paso = Number((await mas.textContent()).match(/añadir ([\d,]+) kilos/)[1].replace(',', '.'));
     const prop = Number((await kg1.getAttribute('placeholder')).replace(',', '.'));
     await mas.click();
     const trasMas = Number((await kg1.inputValue()).replace(',', '.'));
-    await teclado.getByRole('button', { name: /^Quitar .* kilos$/ }).click();
-    await teclado.getByRole('button', { name: /^Quitar .* kilos$/ }).click();
+    await teclado.getByRole('button', { name: /: quitar .* kilos$/ }).click();
+    await teclado.getByRole('button', { name: /: quitar .* kilos$/ }).click();
     const trasMenos = Number((await kg1.inputValue()).replace(',', '.'));
     check(paso > 0 && Math.abs(trasMas - (prop + paso)) < 0.001 && Math.abs(trasMenos - (prop - paso)) < 0.001,
       `−/+ suben y bajan el salto de este ejercicio desde lo propuesto (${prop} → ${trasMas} → ${trasMenos}, de ${paso} en ${paso})`);

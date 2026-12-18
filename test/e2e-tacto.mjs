@@ -113,8 +113,8 @@ export async function probarTacto({ navegador, check, base = 'http://localhost:4
     const pastilla = p.locator('.pildora-descanso');
     await pastilla.waitFor();
     const primera = await pastilla.getAttribute('data-pst');
-    check(['hecha', 'cuenta'].includes(primera) && await hasta(async () => await pastilla.getAttribute('data-pst') === 'cuenta' && /^\d:\d\d/.test((await pastilla.textContent()).trim()), 4000) && await pastilla.getAttribute('aria-label') === 'Descanso en curso, toca para volver',
-      `(209) la pastilla del descanso: ${primera === 'hecha' ? '«Hecha» nada más marcar la serie y, enseguida, ' : ''}lo que queda («${(await pastilla.textContent()).trim()}»)`);
+    check(['hecha', 'cuenta'].includes(primera) && await hasta(async () => await pastilla.getAttribute('data-pst') === 'cuenta' && /^\d:\d\d/.test(((await pastilla.locator('.pst-valor').getAttribute('data-t')) || '').trim()), 4000) && await pastilla.getAttribute('aria-label') === 'Descanso en curso, toca para volver',
+      `(209) la pastilla del descanso: ${primera === 'hecha' ? '«Hecha» nada más marcar la serie y, enseguida, ' : ''}lo que queda («${(await pastilla.locator('.pst-valor').getAttribute('data-t')) || ''}»)`);
     await pastilla.click();
     await pastilla.waitFor({ state: 'detached' });
     await reloj.getByRole('button', { name: 'Ver el descanso en grande (modo cartel)' }).click();

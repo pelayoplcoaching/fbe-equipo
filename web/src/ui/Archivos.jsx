@@ -437,7 +437,7 @@ function VistaRecorte({ src, recortable, corte, setCorte, alFallar }) {
               <label for={`recorte-${campo}`}>{texto} <b class="num">{reloj(corte[campo])}</b></label>
               <input id={`recorte-${campo}`} type="range" min="0" max={corte.dur} step="0.1" value={corte[campo]}
                 onInput={(e) => { const t = Number(e.currentTarget.value); fijar(campo, t); ir(campo === 'inicio' ? Math.min(t, corte.fin - 0.5) : Math.max(t, corte.inicio + 0.5)); }} />
-              <button type="button" class="btn btn-peq" aria-label={campo === 'inicio' ? 'Que empiece donde está el vídeo ahora' : 'Que acabe donde está el vídeo ahora'}
+              <button type="button" class="btn btn-peq" aria-label={campo === 'inicio' ? 'Aquí: que empiece donde está el vídeo ahora' : 'Aquí: que acabe donde está el vídeo ahora'}
                 onClick={() => v.current && fijar(campo, v.current.currentTime)}>Aquí</button>
             </div>
           ))}

@@ -2469,6 +2469,8 @@ input[type="range"] { accent-color: var(--morado); width: 100%; }
 .hoja-acciones { margin: 0 -18px; }
 .accion-fila { width: 100%; min-height: 64px; display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; gap: var(--esp-14); align-items: center; padding: var(--esp-10) var(--esp-18); border: 0; background: none; text-align: left; color: inherit; text-decoration: none; }
 .accion-fila:hover { background: var(--hoja-2); }
+/* (axe 4.14) la explicacion de cada accion sale de data-t: asi no entra en el nombre y se sigue leyendo como descripcion */
+.accion-fila .acc-det::before { content: attr(data-t); }
 .accion-fila:active { background: var(--morado-suave); }
 .accion-fila .ico { width: 40px; height: 40px; border-radius: var(--r-s); display: grid; place-items: center; background: var(--morado-suave); color: var(--morado); }
 .accion-fila .ico svg { width: var(--ico-22); height: var(--ico-22); }

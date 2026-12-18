@@ -83,7 +83,10 @@ export function MedallaMetal({ nivel = 0, cifra = null, progreso = null, tam = 7
       ) : !m ? (
         <>
           <circle class="mm-cara" cx="50" cy="50" r="37" />
-          {texto && <text class="mm-cifra" x="50" y="50" dy="0.35em" text-anchor="middle" font-size={tamCifra}>{texto}</text>}
+          {/* (axe 4.14) la cifra se escribe una vez en defs y se dibuja con use: asi no cuenta como texto visible dentro de
+              los botones que la llevan (la medalla grande), que ya dicen en su nombre de que medalla se trata */}
+          {texto && <defs><text id={`${k}t`} x="50" y="50" dy="0.35em">{texto}</text></defs>}
+          {texto && <g class="mm-cifra" text-anchor="middle" font-size={tamCifra}><use href={`#${k}t`} /></g>}
         </>
       ) : (
         <>
@@ -98,6 +101,7 @@ export function MedallaMetal({ nivel = 0, cifra = null, progreso = null, tam = 7
               <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".75" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
             </linearGradient>
             <clipPath id={`${k}r`}><circle cx="50" cy="50" r="39.5" /></clipPath>
+            {texto && <text id={`${k}t`} x="50" y="50" dy="0.35em">{texto}</text>}
           </defs>
           <circle cx="50" cy="50" r="39.5" fill={`url(#${k}c)`} stroke={c.cantoSombra} stroke-width="1.2" />
           {m.canto === 'perlado' && <circle cx="50" cy="50" r="36.4" fill="none" stroke={c.relieve} stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 4.75" />}
@@ -116,8 +120,8 @@ export function MedallaMetal({ nivel = 0, cifra = null, progreso = null, tam = 7
           {m.canto === 'doble' && <path d="M50 18.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill={c.cantoSombra} fill-opacity=".7" />}
           {texto && (
             <g class="mm-cifra" text-anchor="middle" font-size={tamCifra}>
-              <text x="50" y="51.2" dy="0.35em" fill={c.relieve}>{texto}</text>
-              <text x="50" y="50" dy="0.35em" fill={c.tinta}>{texto}</text>
+              <use href={`#${k}t`} y="1.2" fill={c.relieve} />
+              <use href={`#${k}t`} fill={c.tinta} />
             </g>
           )}
           <g clip-path={`url(#${k}r)`}>

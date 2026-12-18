@@ -233,7 +233,7 @@ check(JSON.stringify(luzGiro(0)) === '{"x":0,"o":0}' && JSON.stringify(luzGiro(9
 check(/const MedallaHeroe = perezoso\(\(\) => import\('\.\/MedallaHeroe\.jsx'\), 'MedallaHeroe', \{ mientras: null \}\);/.test(logrosJsx) && /onPointerDown=\{MedallaHeroe\.precargar\}/.test(logrosJsx)
   && /hasta: '\[data-llega="medalla"\]' \}\]\)\);/.test(logrosJsx) && /<MedallaHeroe logro=\{l\} Metal=\{MedallaMetal\}/.test(logrosJsx), '(213) viaja de su hueco a su hoja; su código se pide al bajar el dedo');
 check(!/from '\.\/Logros\.jsx'|logica\/tablero/.test(heroe) && /aria-pressed=\{dorso\}/.test(heroe) && /if \(e\.button > 0 \|\| st\.g \|\| sinMovimiento\(\)(?: \|\| soloBotones\(\))?\) return;/.test(heroe) && /if \(sinMovimiento\(\) \|\| desde === hasta\) \{ poner\(hasta\); return; \}/.test(heroe)
-  && /<span class="mdl-como">\{l\.nivel \? l\.conseguido : l\.niveles\[0\]\.texto\}<\/span>/.test(heroe), 'es un botón (un toque o Intro le dan la vuelta), detrás dice cómo se ganó, quieta con «reducir movimiento», y no importa nada del arranque (lo recibe)');
+  && /<span class="mdl-como" data-t=\{l\.nivel \? l\.conseguido : l\.niveles\[0\]\.texto\} \/>/.test(heroe), 'es un botón (un toque o Intro le dan la vuelta), detrás dice cómo se ganó, quieta con «reducir movimiento», y no importa nada del arranque (lo recibe)');
 
 console.log('\nAsomarse (221-223)');
 const ej = (nombre, extra = {}) => ({ series: 3, reps_min: 8, reps_max: 10, descanso_seg: 90, ejercicio: { nombre, grupos_musculares: ['pectoral'] }, ...extra });

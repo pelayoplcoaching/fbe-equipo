@@ -128,9 +128,10 @@ export function MedallaHeroe({ logro: l, Metal, c = null, nombre }) {
             )}
             {!c && <circle class="mdl-fantasma" cx="50" cy="50" r="39" />}
           </svg>
+          {/* (axe 4.14) el grabado se dibuja desde data-t (tacto-b.css): el nombre del botón ya lo dice y así no choca con él */}
           <span class="mdl-grabado">
-            <strong class="mdl-nombre">{nombre}</strong>
-            <span class="mdl-como">{l.nivel ? l.conseguido : l.niveles[0].texto}</span>
+            <strong class="mdl-nombre" data-t={nombre} />
+            <span class="mdl-como" data-t={l.nivel ? l.conseguido : l.niveles[0].texto} />
           </span>
           <Luz k={`${id.current}b`} />
         </span>

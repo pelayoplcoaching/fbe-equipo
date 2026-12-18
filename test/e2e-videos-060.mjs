@@ -286,9 +286,9 @@ export async function probarVideos060({ navegador, check, base = 'http://localho
     const da = p.getByRole('dialog', { name: 'Dos ángulos' });
     await da.locator('video.medio').nth(1).waitFor();
     check(await da.locator('video.medio').count() === 2, '(9) «Dos ángulos»: los dos vídeos a la vez');
-    await da.getByRole('button', { name: 'Desfase: 0,05 segundos más' }).click();
-    await da.getByRole('button', { name: 'Desfase: 0,05 segundos más' }).click();
-    await da.getByRole('button', { name: 'Desfase: un fotograma más' }).click();
+    await da.getByRole('button', { name: 'desfase, 0,05 segundos más' }).click();
+    await da.getByRole('button', { name: 'desfase, 0,05 segundos más' }).click();
+    await da.getByRole('button', { name: 'desfase, un fotograma más' }).click();
     check((await da.locator('label[for^="desfase-"]').textContent()).includes('+0,133 s'), `el desfase, de 0,05 s en 0,05 s y de fotograma en fotograma (${(await da.locator('label[for^="desfase-"]').textContent()).trim()})`);
     await da.getByRole('button', { name: 'Reproducir los dos' }).click();
     await p.waitForTimeout(600);
