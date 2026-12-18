@@ -103,7 +103,7 @@ console.log('\n3 · El iPhone: guardarla, enseñarla y borrarla');
   check(pl.includes('CAPPluginMethod(name: "guardarFotoMenu", returnType: CAPPluginReturnPromise)') && pl.includes('@objc func guardarFotoMenu(_ call: CAPPluginCall)') && pl.includes('AlmacenWidgets.guardarFotoMenu(clave: clave, datos: datos)'), 'el plugin recibe la foto (clave y base64)');
   check(wd.includes('var foto: String? = nil') && wd.includes('private static let cuentaFotoMenu = "foto-menu"') && wd.includes('datos.count <= 150_000') && wd.includes('f.clave == c'), 'se guarda en el llavero (como mucho 150 KB) y solo vale con su nombre');
   check(/borrar\(cuentaRemitente\)\n\s+borrar\(cuentaFotoMenu\)/.test(wd), 'al cerrar sesión, también se borra');
-  check(aw.includes('AlmacenWidgets.fotoMenu(m.foto)') && aw.includes('FotoPlato(imagen: f, tam: 54') && aw.includes('FotoPlato(imagen: f, tam: 44'), 'el widget mediano la pone junto al plato y el pequeño, abajo, enfrente del botón');
+  check(aw.includes('AlmacenWidgets.fotoMenu(m.foto)') && aw.includes('FotoPlato(imagen: f, tam: 50') && aw.includes('FotoPlato(imagen: f, tam: 44'), 'el widget mediano la pone junto al plato y el pequeño, abajo, enfrente del botón');
   check(aw.includes('widgetAccentedRenderingMode(.desaturated)') && aw.includes('.saturation(comido ? 0.35 : 1)'), 'con los iconos tintados, en gris; ya comido, más apagada');
   const rect = aw.slice(aw.indexOf('Pantalla bloqueada, rectangular: la comida que toca'), aw.indexOf('static func soloComida'));
   check(rect.length > 100 && !rect.includes('FotoPlato'), 'en la pantalla bloqueada, sin foto (no cabe)');
