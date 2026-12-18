@@ -239,6 +239,11 @@ tr.fila-foco { outline: 2px solid var(--foco); outline-offset: -2px; }
 .revisar-dicho .btn-texto { display: inline-flex; align-items: center; gap: var(--esp-4); justify-self: start; }
 .revisar-dicho .btn-texto svg { width: var(--ico-14); height: var(--ico-14); }
 .revisar-acciones { gap: var(--esp-6); }
+/* (18/12/2026, pulir) En la tarjeta de un video, con el movil (y a 768 px, en dos columnas), Mas bajaba solo a otra linea
+   porque Ver y comentar es mas largo: Mas, que es un boton de texto sin fondo, con menos aire a los lados, y el icono de los
+   otros dos un poco mas cerca de su texto. Asi caben los tres en 320 px */
+.app.coach .revisar-acciones > .revisar-mas-btn { padding-inline: var(--esp-6); }
+.app.coach .revisar-acciones > .btn-peq:not(.btn-texto) { column-gap: var(--esp-6); }
 .hilo-frases { gap: var(--esp-4); margin-top: var(--esp-6); }
 .hilo-frase { cursor: pointer; border: var(--filo-fino) solid var(--linea); background: var(--hoja); color: var(--tinta); font: inherit; font-size: var(--letra-13); min-height: 32px; text-align: left; }
 .hilo-frase:hover { border-color: var(--morado); }
