@@ -860,10 +860,9 @@ struct FotoPlato: View {
             .opacity(comido ? 0.7 : 1)
             .accessibilityHidden(true)
     }
-    private var imagenGris: Image {
-        let i = Image(uiImage: imagen).resizable()
-        if #available(iOS 18.0, *) { return i.widgetAccentedRenderingMode(.desaturated) }
-        return i
+    @ViewBuilder private var imagenGris: some View {
+        if #available(iOS 18.0, *) { Image(uiImage: imagen).resizable().widgetAccentedRenderingMode(.desaturated) }
+        else { Image(uiImage: imagen).resizable() }
     }
 }
 
