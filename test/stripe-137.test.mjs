@@ -96,6 +96,8 @@ check(/quitar_series/.test(def) && /greatest\(1, v_series - \(v_jp ->> 'quitar_s
 await su(`insert into recetas (nombre, ingredientes, preparacion) values ('Heura al estilo fajita con arroz y alubias', '[{"nombre":"Heura en tiras","cantidad":150,"unidad":"g"}]', 'Saltea la heura con el pimiento.'),
   ('Hamburguesa  de Heura al plato con ensalada', '[{"nombre":"Hamburguesa de heura","cantidad":1}]', null), ('Ensalada de queso', '[{"nombre":"Queso fresco","cantidad":80,"unidad":"g"}]', 'Sin nada de eso.')`);
 await db.exec('reset role;');
+// (18/12/2026) con una posterior ya puesta (la 138), la 137 se niega a repetirse (su seguro): se aparta un momento
+await db.exec('delete from fbe_migraciones where numero > 137');
 await db.exec((await import('node:fs')).readFileSync(new URL('../supabase/migraciones/137_stripe_esencial.sql', import.meta.url), 'utf8'));
 const rec = Object.fromEntries((await su(`select nombre, ingredientes, preparacion from recetas where nombre in ('Tiras vegetales al estilo fajita con arroz y alubias', 'Hamburguesa vegetal al plato con ensalada', 'Ensalada de queso')`)).map((x) => [x.nombre, x]));
 const tiras = rec['Tiras vegetales al estilo fajita con arroz y alubias'], hamb = rec['Hamburguesa vegetal al plato con ensalada'];
