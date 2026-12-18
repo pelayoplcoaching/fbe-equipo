@@ -126,5 +126,16 @@ console.log('\nLo que dejó a mi criterio (Pelayo, 22:29: «me ciño a tu criter
   check(/esencial: atleta\?\.modalidad === 'por_su_cuenta', diasPlan: atleta\?\.esencial_dias \?\? null/.test(leer('web/src/ui/atleta/Compania.jsx')), 'la tarjeta de Hoy se lo pasa');
 }
 
+console.log('\nWidgets: solo vale lo último de cada pieza');
+{
+  // Con la bandeja del coach más rápida, el «nada» del primer pintado y «Por revisar» esperaban a la vez a widgets-app.js y
+  // a veces llegaban al revés (e2e de los widgets, parte 176)
+  const nat = leer('web/src/ui/nativo.js');
+  check(/ultimaPieza\.set\(nombre, k\);\s*import\('\.\/widgets-app\.js'\)\.then\(\(m\) => \{ if \(ultimaPieza\.get\(nombre\) === k\) m\.ponerPieza\(nombre, JSON\.parse\(k\)\); \}\)/.test(nat),
+    'usePiezaWidget solo manda lo último de cada pieza, aunque los envíos lleguen desordenados');
+  const nombres = [...readFileSync(join(raiz, 'web/src/ui/coach/CoachApp.jsx'), 'utf8').matchAll(/usePiezaWidget\('([a-z]+)'/g)].map((m) => m[1]);
+  check(nombres.includes('revisar'), 'y el coach manda «Por revisar» con ese hook');
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

@@ -49,11 +49,15 @@ export const avisaAlMovil = () => (esApp() ? permisoAvisosApp === 'granted' : ty
 // (Widgets, 11/12/2026) Deja lo de esta pantalla para los widgets de la app de iPhone (ui/widgets-app.js, pedido aparte y
 // solo en la app; en el navegador no hace nada). entradas: lo que ya tiene calculado la pantalla (null: nada que enseñar).
 // Se manda solo cuando cambia. Va antes de cualquier «return» del componente (es un hook).
+// (18/12/2026) Solo vale lo último de cada pieza: si el «nada» del primer pintado y lo de después esperan a la vez a que se
+// cargue widgets-app.js, pueden llegar al revés, y el «nada» pisaba lo bueno (al coach, «Por revisar» se quedaba vacío)
+const ultimaPieza = new Map();
 export function usePiezaWidget(nombre, entradas) {
   const k = esApp() ? JSON.stringify(entradas ?? null) : '';
   useEffect(() => {
     if (!k) return;
-    import('./widgets-app.js').then((m) => m.ponerPieza(nombre, JSON.parse(k))).catch(() => {});
+    ultimaPieza.set(nombre, k);
+    import('./widgets-app.js').then((m) => { if (ultimaPieza.get(nombre) === k) m.ponerPieza(nombre, JSON.parse(k)); }).catch(() => {});
   }, [nombre, k]);
 }
 
