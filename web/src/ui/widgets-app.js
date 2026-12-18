@@ -11,6 +11,7 @@
 import { pluginNativo, esAppAndroid } from './nativo.js';
 import { fechaMadrid } from '../logica/fechas.js';
 import { rutaAprende, rutaDe } from '../logica/aprende-ruta.js';
+import { siguienteBloqueo, pasosBloqueo } from '../logica/plan-bloqueo.js';
 
 const W = () => pluginNativo('FbeWidgets');
 // (tanda del fin de semana, 18/12/2026) La sesión en la pantalla bloqueada: en el iPhone, la tarjeta en vivo (FbeWidgets); en
@@ -196,7 +197,17 @@ export function descansoVivo({ fin, inicio = Date.now(), serie = null, ejercicio
   if (!P?.descansoEmpezar || !(Number(fin) > Date.now())) return;
   const s = sesionDe();
   if (s) { enVivo = true; ultimaSesion = ''; }
-  Promise.resolve(P.descansoEmpezar({ fin: Number(fin), inicio: Number(inicio), serie: limpio(serie), ejercicio: limpio(ejercicio), ahora: limpio(ahora), sesion: limpio(s?.nombre), hechas: s?.hechas, total: s?.total })).catch(() => {});
+  const e = { fin: Number(fin), inicio: Number(inicio), serie: limpio(serie), ejercicio: limpio(ejercicio), ahora: limpio(ahora), sesion: limpio(s?.nombre), hechas: s?.hechas, total: s?.total };
+  // (18/12/2026) y la serie que viene (su marca, el descanso de detrás y el RPE pautado) con las de después: con el móvil
+  // bloqueado la app duerme, y así la tarjeta enseña sola sus botones al acabar el descanso (logica/plan-bloqueo.js)
+  const sig = siguienteBloqueo(s, { serie, ejercicio });
+  if (sig) {
+    Object.assign(e, sig);
+    const pasos = pasosBloqueo(s.plan, s.unidad);
+    if (pasos.length) e.pasos = pasos;
+    if (Number(s.desde) > 0) e.desde = Number(s.desde);
+  }
+  Promise.resolve(P.descansoEmpezar(e)).catch(() => {});
 }
 // Al acabar el descanso: con una sesión a medias, sigue en vivo la sesión (entre descanso y descanso); si no, fuera
 export function descansoFuera() {
@@ -287,6 +298,10 @@ function ponerSesionViva() {
     // (16/12/2026) y, si la serie pide RPE, con qué número empieza la corona (el reloj lo pregunta tras «Hecha»)
     if (Number.isFinite(x.rpe) && x.rpe >= 6 && x.rpe <= 10) e.rpe = x.rpe;
     if (Array.isArray(x.plan) && x.plan.length) e.plan = x.plan.slice(0, 30);
+    // (18/12/2026) y, para la pantalla bloqueada, las series que vienen con lo que enseña la tarjeta: tras marcar una ahí,
+    // el descanso ya lleva la siguiente (logica/plan-bloqueo.js)
+    const pasos = pasosBloqueo(x.plan, e.unidad);
+    if (pasos.length) e.pasos = pasos;
   }
   const k = JSON.stringify(e);
   if (k === ultimaSesion) return true;

@@ -55,5 +55,82 @@ const ses = leer('web/src/ui/atleta/Sesion.jsx');
 check(/if \(Number\.isFinite\(x\.rpe\) && x\.rpe >= 6 && x\.rpe <= 10\) e\.rpe = x\.rpe;/.test(w), 'la sesión manda el pautado al iPhone (el mismo de la corona del reloj)');
 check(/guardar\(x, numero, \{ kg, reps, rpe: rpeDeFuera\(h\.rpe\) \}/.test(ses), 'y al recoger lo marcado fuera, apunta su RPE');
 
+console.log('\nCon el móvil bloqueado (Pelayo, 18/12/2026: «en el widget no sale el RPE»)');
+{
+  const PB = await import('../web/src/logica/plan-bloqueo.js');
+  const plan = [
+    { m: 'a:3', e: 'Leg extensions', s: 'Serie 3 de 5', reps: 8, d: 90, kg: 130, r: 8 },
+    { m: 'a:4', e: 'Leg extensions', s: 'Serie 4 de 5', reps: 8, d: 90, kg: 62.5 },
+    { m: 'b:1', e: 'Curl femoral', s: 'Serie top', reps: 10, d: 0 },
+  ];
+  const x = { marca: 'a:3', reps: 8, kg: 130, ejercicio: 'Leg extensions', siguiente: 'Serie 3 de 5: 130 kg × 8', descansoSig: 90, rpe: 8, unidad: 'kg', plan, desde: 1000 };
+  check(igual(PB.siguienteBloqueo(x, { serie: 'Serie 3 de 5', ejercicio: 'Leg extensions' }), { marca: 'a:3', descanso: 90, rpe: 8 }), 'el descanso lleva la serie que viene: su marca, el descanso de detrás y el RPE pautado');
+  check(igual(PB.siguienteBloqueo({ ...x, rpe: undefined }, { serie: 'Serie 3 de 5' }), { marca: 'a:3', descanso: 90 }), 'sin RPE pautado, solo la marca (al acabar saldrá «Hecha»)');
+  check(PB.siguienteBloqueo(x, { serie: 'Serie 4 de 5' }) === null && PB.siguienteBloqueo(x, { ejercicio: 'Sentadilla' }) === null, 'si el descanso enseña otra serie u otro ejercicio, nada (mejor «+30 s» que marcar otra serie)');
+  check(PB.siguienteBloqueo({ ...x, plan: undefined }, { serie: 'Serie 3 de 5' }) !== null && PB.siguienteBloqueo({ ...x, plan: undefined }, { serie: 'Serie 2 de 5' }) === null, 'sin plan, lo compara con lo que dice la píldora');
+  check(PB.siguienteBloqueo({ ...x, plan: [{ ...plan[0], s: 'Serie top' }] }, { serie: 'Serie top' }) !== null, 'con «Serie top» o «Back-off», también (el nombre del plan es el del descanso)');
+  check(PB.siguienteBloqueo(null) === null && PB.siguienteBloqueo({ ...x, marca: '' }) === null && PB.siguienteBloqueo({ ...x, reps: undefined }) === null, 'sin serie que marcar, nada (como «Hecha»)');
+  check(PB.siguienteBloqueo({ ...x, descansoSig: 5000 }).descanso === 900 && PB.siguienteBloqueo({ ...x, rpe: 12 }).rpe === undefined, 'el descanso, como mucho 15 minutos; un RPE fuera de 6 a 10 no va');
+  const pasos = PB.pasosBloqueo(plan, 'kg');
+  check(pasos.length === 3 && igual(pasos[0], { m: 'a:3', e: 'Leg extensions', s: 'Serie 3 de 5', d: 90, c: '130 kg × 8', r: 8 }) && pasos[1].c === '62,5 kg × 8' && !('r' in pasos[1]) && pasos[2].c === '10 repeticiones' && pasos[2].d === 0,
+    'las series que vienen, con lo que enseña la tarjeta: «130 kg × 8», «62,5 kg × 8», «10 repeticiones»');
+  check(PB.cargaBloqueo(135, 8, 'lb') === '135 lb × 8' && PB.cargaBloqueo(220.5, 5, 'lb') === '220,5 lb × 5' && PB.cargaBloqueo(0, 12) === '12 repeticiones', 'en libras igual que la app; sin kilos, las repeticiones');
+  check(igual(PB.pasosBloqueo(null), []) && PB.pasosBloqueo([{ m: '' }, plan[0]]).length === 0 && PB.pasosBloqueo(Array.from({ length: 40 }, (_, i) => ({ ...plan[0], m: `a:${i}` }))).length === PB.MAX_PASOS_BLOQUEO, 'sin plan, ninguna; como mucho las mismas que el reloj');
+
+  // La web se lo manda al iPhone al empezar el descanso
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const vivoW = [];
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { FbeWidgets: {
+    sesionVivo: async (e) => { vivoW.push(['sesion', e]); return { ok: true }; },
+    descansoEmpezar: async (e) => { vivoW.push(['descanso', e]); return { ok: true }; },
+    descansoTerminar: async () => { vivoW.push(['fuera']); },
+  } } };
+  globalThis.window = globalThis.window || new EventTarget();
+  const EC = await import('../web/src/ui/en-curso.js');
+  const WA = await import('../web/src/ui/widgets-app.js');
+  const ATL = 'atl-rpe';
+  await WA.seguirSesion(ATL);
+  const base = { id: 's9', nombre: 'Pierna B', hechas: 2, total: 10, desde: 1000, paso: 2.5, ...x };
+  EC.guardarEnCurso(ATL, base);
+  const sv = vivoW.filter((v) => v[0] === 'sesion').at(-1);
+  check(!!sv && sv[1].pasos?.length === 3 && sv[1].pasos[0].c === '130 kg × 8', 'la sesión en vivo lleva las series que vienen (tras marcar una en la pantalla bloqueada, la siguiente sale sola)');
+  EC.guardarEnCurso(ATL, { ...base, descanso: { fin: Date.now() + 90000, total: 90 } });
+  WA.descansoVivo({ fin: Date.now() + 90000, serie: 'Serie 3 de 5', ejercicio: 'Leg extensions', ahora: '130 kg × 8' });
+  const d = vivoW.at(-1);
+  check(d?.[0] === 'descanso' && d[1].marca === 'a:3' && d[1].descanso === 90 && d[1].rpe === 8 && d[1].pasos?.length === 3 && d[1].desde === 1000 && d[1].serie === 'Serie 3 de 5',
+    'al empezar el descanso, la web le pasa la serie que viene (marca, descanso de detrás, RPE), las de después y cuándo empezó la sesión');
+  WA.descansoVivo({ fin: Date.now() + 90000, serie: 'Serie 4 de 5', ejercicio: 'Leg extensions', ahora: '130 kg × 8' });
+  check(vivoW.at(-1)[0] === 'descanso' && !('marca' in vivoW.at(-1)[1]) && !('pasos' in vivoW.at(-1)[1]), 'si no cuadra con la serie del descanso, el descanso de siempre («+30 s» y «Saltar»)');
+  EC.borrarEnCurso(ATL, 's9');
+}
+{
+  const des2 = leer('nativa/ios/App/Compartido/Descanso.swift');
+  const vivo2 = leer('nativa/ios/App/FBEWidgets/DescansoVivo.swift');
+  const plugin2 = leer('nativa/ios/App/App/FbeWidgetsPlugin.swift');
+  const capt2 = leer('nativa/capturas/Capturas.swift');
+  const emp = plugin2.slice(plugin2.indexOf('@objc func descansoEmpezar'), plugin2.indexOf('@objc func sesionVivo'));
+  check(/if let marca \{\s*estado\.marca = marca\s*estado\.descanso = call\.getInt\("descanso"\)\.map \{ min\(max\(0, \$0\), 900\) \}\s*estado\.rpe = call\.getDouble\("rpe"\)\.flatMap \{ RPEBloqueo\.centro\(\$0\) \}/.test(emp),
+    'en el iPhone, el descanso guarda la serie que viene (marca, descanso de detrás y RPE pautado)');
+  check(/PasosBloqueo\.guardar\(marca == nil \? nil : call\.getArray\("pasos"\) as\? \[\[String: Any\]\], desde: fecha\(call, "desde"\)\)/.test(emp)
+    && (plugin2.match(/PasosBloqueo\.guardar\(/g) || []).length === 2 && /PasosBloqueo\.olvidar\(\)/.test(plugin2.slice(plugin2.indexOf('@objc func descansoTerminar'))),
+    'y las series que vienen (en el descanso y en la sesión); al terminar la sesión, se olvidan');
+  const bd = vivo2.slice(vivo2.indexOf('struct BotonesDescanso'), vivo2.indexOf('struct DescansoBloqueada'));
+  check(/@Environment\(\\\.descansoAcabado\) private var acabado/.test(bd) && /if acabado, estado\.marca != nil \{\s*if let r = estado\.rpe \{ BotonesRPE\(objetivo: r\) \} else \{ BotonHecha\(\) \}\s*\} else \{\s*Botones\(\)/.test(bd),
+    'al acabar el descanso (lo sabe el sistema aunque la app duerma), los botones de la serie que viene: RPE o «Hecha»; mientras corre, «+30 s» y «Saltar»');
+  const dbq = vivo2.slice(vivo2.indexOf('struct DescansoBloqueada'), vivo2.indexOf('// MARK: (mejoras nativas'));
+  const iab = vivo2.slice(vivo2.indexOf('struct IslaAbajo: View'), vivo2.indexOf('/// (18/12/2026) Los botones del descanso'));
+  check(/BotonesDescanso\(estado: estado\)\.padding\(\.top, 4\)/.test(dbq) && !/\bBotones\(\)/.test(dbq) && /BotonesDescanso\(estado: estado\)/.test(iab) && !/\bBotones\(\)/.test(iab), 'en la pantalla bloqueada y en la isla');
+  const th = des2.slice(des2.indexOf('static func trasHecha'), des2.indexOf('private static func ponerSerie'));
+  check(/guard e\.enSerie \|\| \(!e\.esHoy && e\.fin <= ahora\.addingTimeInterval\(1\)\) else \{ return nil \}/.test(th) && /let sig = PasosBloqueo\.tras\(marca\)/.test(th) && /if let sig \{ ponerSerie\(&e, sig, enSerie: false\) \}/.test(th),
+    'un toque desde el descanso acabado marca la serie; el descanso nuevo ya lleva la siguiente (y al acabar, otra vez sus botones)');
+  check(/e\.modo = "serie"; e\.inicio = desde; e\.fin = desde\s*ponerSerie\(&e, sig, enSerie: true\)/.test(th), 'sin descanso detrás (superserie), pasa a la siguiente en la tarjeta de la sesión');
+  check(/static func saltar\(\) async/.test(des2) && /await Descanso\.saltar\(\)/.test(des2.slice(des2.indexOf('struct DescansoSaltar'))) && /a\.contentState\.marca != nil,\s*let desde = PasosBloqueo\.desde else \{ await terminar\(\); return \}/.test(des2),
+    '«Saltar» con la serie que viene: pasa a esa serie con sus botones; sin ella, se quita como siempre');
+  check(/static func tras\(_ marca: String\) -> Paso\?/.test(des2) && /6 \* 3600/.test(des2.slice(des2.indexOf('enum PasosBloqueo'), des2.indexOf('enum RPEBloqueo'))) && /UserDefaults\.standard\.set\(g, forKey: clave\)/.test(des2),
+    'las series que vienen se guardan en el iPhone (aunque la app se cierre) y caducan a las seis horas');
+  check(/descansoRPE\.rpe = 8/.test(capt2) && /DescansoBloqueada\(estado: descansoRPE\)[^\n]*descansoAcabado, true/.test(capt2) && /IslaPrueba\(estado: descansoRPE\)\.environment\(\\\.descansoAcabado, true\)/.test(capt2), 'las capturas de los widgets lo pintan');
+}
+
 console.log(`\n${ok} correctas, ${fallos} fallidas`);
 if (fallos) process.exit(1);

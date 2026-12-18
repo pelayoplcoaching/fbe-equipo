@@ -9,7 +9,8 @@ import ActivityKit
 ///   · guardar({ json }): lo que enseñan los widgets (logica/widgets.js) y que se vuelvan a pintar
 ///   · recoger(): lo marcado desde los widgets sin abrir la app («Lo de hoy», «Me lo he comido»), y vacía la cola
 ///   · borrar(): al cerrar sesión, que los widgets no enseñen nada de nadie
-///   · descansoEmpezar({ fin, inicio?, serie?, ejercicio?, ahora? }), descansoTerminar() y descansoEstado()
+///   · descansoEmpezar({ fin, inicio?, serie?, ejercicio?, ahora?, marca?, descanso?, rpe?, pasos?, desde? }), descansoTerminar()
+///     y descansoEstado()
 ///   · evento «descanso» ({ accion: "mas30" | "saltar", fin? }) cuando se toca en la pantalla bloqueada
 /// Desde la web: Capacitor.Plugins.FbeWidgets (ui/widgets-app.js). Se registra en ViewController.swift.
 @objc(FbeWidgetsPlugin)
@@ -122,6 +123,10 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func descansoEmpezar(_ call: CAPPluginCall) {
         guard let fin = fecha(call, "fin"), fin > Date() else { call.resolve(["ok": false]); return }
         RelojPuente.shared.mandarVivo(vivoReloj(call, modo: "descanso", fin: fin))
+        // (18/12/2026) las series que vienen (para pasar de una a otra en la pantalla bloqueada sin la app); sin serie que
+        // marcar, se olvidan las de antes
+        let marca = call.getString("marca").map { String($0.prefix(80)) }.flatMap { $0.isEmpty ? nil : $0 }
+        PasosBloqueo.guardar(marca == nil ? nil : call.getArray("pasos") as? [[String: Any]], desde: fecha(call, "desde"))
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let inicio = min(fecha(call, "inicio") ?? Date(), fin)
@@ -130,6 +135,14 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             estado.sesion = call.getString("sesion").map { String($0.prefix(40)) }
             estado.hechas = call.getInt("hechas")
             estado.total = call.getInt("total")
+            // (18/12/2026) Pelayo: «en el widget no sale el RPE». Con el móvil bloqueado la app duerme y no puede cambiar la
+            // tarjeta al acabar el descanso; así que el descanso ya lleva la serie que viene (su marca, el descanso de detrás y
+            // el RPE pautado) y, al llegar a cero, la tarjeta enseña sola sus botones («Hecha» o los cinco de RPE)
+            if let marca {
+                estado.marca = marca
+                estado.descanso = call.getInt("descanso").map { min(max(0, $0), 900) }
+                estado.rpe = call.getDouble("rpe").flatMap { RPEBloqueo.centro($0) }
+            }
             Task {
                 await Descanso.empezar(estado)
                 call.resolve(["ok": true])
@@ -160,6 +173,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         if let r = call.getDouble("rpe"), r >= 6, r <= 10 { v["rpe"] = r }
         if let plan = call.getArray("plan") as? [[String: Any]] { v["plan"] = Array(plan.prefix(30)).map(RelojPuente.limpiarPaso) }
         RelojPuente.shared.mandarVivo(v)
+        // (18/12/2026) y las series que vienen, para que tras marcar una en la pantalla bloqueada la siguiente salga sola
+        PasosBloqueo.guardar(marca == nil ? nil : call.getArray("pasos") as? [[String: Any]], desde: fecha(call, "desde"))
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let desde = min(fecha(call, "desde") ?? Date(), Date())
@@ -200,6 +215,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func descansoTerminar(_ call: CAPPluginCall) {
         RelojPuente.shared.mandarVivo(nil)
+        PasosBloqueo.olvidar()
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             Task {

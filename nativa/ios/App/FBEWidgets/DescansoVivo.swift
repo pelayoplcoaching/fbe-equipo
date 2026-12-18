@@ -325,7 +325,8 @@ struct IslaAbajo: View {
     var body: some View {
         VStack(spacing: 8) {
             if let a = lineaAhora(estado) { a.lineLimit(1) }
-            Botones()
+            // (18/12/2026) al acabar, si ya trae la serie que viene, sus botones en vez de «+30 s» y «Saltar»
+            BotonesDescanso(estado: estado)
             BarraDescanso(estado: estado).padding(.horizontal, 6)
         }
     }
@@ -354,6 +355,22 @@ struct Botones: View {
                 Pildora(texto: "Saltar", icono: "forward.end.fill", ancho: true, alto: 34)
             }
             .buttonStyle(EstiloPulsar())
+        }
+    }
+}
+
+/// (18/12/2026) Los botones del descanso: «+30 s» y «Saltar» mientras corre; al acabar, si ya trae la serie que viene (la
+/// manda la sesión al empezar el descanso: FbeWidgets.descansoEmpezar), los de esa serie, «Hecha» o los cinco de RPE. El
+/// sistema vuelve a pintar la tarjeta al caducar el descanso, así que salen aunque la app esté dormida (Pelayo: «en el
+/// widget no sale el RPE»: con el móvil bloqueado, la tarjeta se quedaba en «+30 s» y «Saltar» hasta abrir la app)
+struct BotonesDescanso: View {
+    let estado: DescansoAtributos.ContentState
+    @Environment(\.descansoAcabado) private var acabado
+    var body: some View {
+        if acabado, estado.marca != nil {
+            if let r = estado.rpe { BotonesRPE(objetivo: r) } else { BotonHecha() }
+        } else {
+            Botones()
         }
     }
 }
@@ -390,7 +407,8 @@ struct DescansoBloqueada: View {
                     }
                     // (excelsior 485) y lo que toca ahora, desde abajo
                     if let a = lineaAhora(estado) { a.lineLimit(1).id(estado.ejercicio).transition(.push(from: .bottom)) }
-                    Botones().padding(.top, 4)
+                    // (18/12/2026) al acabar, si ya trae la serie que viene, sus botones en vez de «+30 s» y «Saltar»
+                    BotonesDescanso(estado: estado).padding(.top, 4)
                 }
             }
             BarraDescanso(estado: estado)

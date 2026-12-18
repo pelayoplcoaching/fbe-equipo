@@ -91,6 +91,56 @@ enum SeriesHechas {
     }
 }
 
+/// (18/12/2026) Las series que vienen en la sesión, para la pantalla bloqueada y la isla: tras marcar una ahí («Hecha» o un
+/// RPE), el descanso que empieza ya lleva la siguiente y, al acabar, la tarjeta enseña sola sus botones, aunque la app esté
+/// dormida. Las manda la web (FbeWidgets.sesionVivo y descansoEmpezar, web/src/logica/plan-bloqueo.js):
+/// [{ m: marca, e: ejercicio, s: «Serie 3 de 5», c: «80 kg × 6», d: descanso de detrás, r: RPE pautado? }] y desde, cuándo
+/// empezó la sesión. Se olvidan a las seis horas o al terminar la sesión.
+enum PasosBloqueo {
+    static let clave = "fbe.pasos.bloqueo"
+    struct Paso {
+        let marca: String
+        let ejercicio: String?
+        let serie: String?
+        let carga: String?
+        let descanso: Int
+        let rpe: Double?
+    }
+    static func guardar(_ pasos: [[String: Any]]?, desde: Date?) {
+        guard let pasos, !pasos.isEmpty else { olvidar(); return }
+        let limpios: [[String: Any]] = pasos.prefix(30).compactMap { (x: [String: Any]) -> [String: Any]? in
+            guard let m = x["m"] as? String, !m.isEmpty else { return nil }
+            var p: [String: Any] = ["m": String(m.prefix(80))]
+            if let e = x["e"] as? String, !e.isEmpty { p["e"] = String(e.prefix(60)) }
+            if let s = x["s"] as? String, !s.isEmpty { p["s"] = String(s.prefix(40)) }
+            if let c = x["c"] as? String, !c.isEmpty { p["c"] = String(c.prefix(40)) }
+            if let d = (x["d"] as? Double) ?? (x["d"] as? Int).map(Double.init), d.isFinite { p["d"] = min(max(0, Int(d.rounded())), 900) }
+            if let r = (x["r"] as? Double) ?? (x["r"] as? Int).map(Double.init), r >= 6, r <= 10 { p["r"] = r }
+            return p
+        }
+        guard !limpios.isEmpty else { olvidar(); return }
+        var g: [String: Any] = ["pasos": limpios, "t": Date().timeIntervalSince1970]
+        if let desde { g["desde"] = desde.timeIntervalSince1970 }
+        UserDefaults.standard.set(g, forKey: clave)
+    }
+    static func olvidar() { UserDefaults.standard.removeObject(forKey: clave) }
+    private static func vigentes() -> [String: Any]? {
+        guard let g = UserDefaults.standard.dictionary(forKey: clave), let t = g["t"] as? Double,
+              Date().timeIntervalSince1970 - t < 6 * 3600 else { return nil }
+        return g
+    }
+    /// Cuándo empezó la sesión (para el reloj de la tarjeta de la sesión), si se sabe
+    static var desde: Date? { (vigentes()?["desde"] as? Double).map { Date(timeIntervalSince1970: $0) } }
+    /// La serie que va detrás de «marca»; nil si no se sabe (la última, o sin series guardadas)
+    static func tras(_ marca: String) -> Paso? {
+        guard let l = vigentes()?["pasos"] as? [[String: Any]], let i = l.firstIndex(where: { ($0["m"] as? String) == marca }),
+              i + 1 < l.count, let m = l[i + 1]["m"] as? String else { return nil }
+        let x = l[i + 1]
+        return Paso(marca: m, ejercicio: x["e"] as? String, serie: x["s"] as? String, carga: x["c"] as? String,
+                    descanso: (x["d"] as? Int) ?? 0, rpe: x["r"] as? Double)
+    }
+}
+
 /// (18/12/2026) Los cinco RPE de la pantalla bloqueada y de la isla: el pautado en medio, de medio en medio, sin salir de 6 a
 /// 10 (con 8: 7 · 7,5 · 8 · 8,5 · 9; con 10: 8 · 8,5 · 9 · 9,5 · 10). Lo mismo que rpesBloqueo en web/src/logica/teclado.js
 enum RPEBloqueo {
@@ -213,18 +263,66 @@ enum Descanso {
 
     /// (tanda de diciembre) Tras «Hecha» (aquí o en el reloj): si tiene descanso detrás, la cuenta atrás empieza ya, con su
     /// aviso; si no, la serie sale de la pantalla hasta que la sesión diga cuál toca. Devuelve el final del descanso.
+    /// (18/12/2026) También desde el descanso ya acabado, que enseña los botones de la serie que viene (DescansoVivo.swift,
+    /// BotonesDescanso). Y si se sabe la serie de después (PasosBloqueo), el descanso nuevo ya la lleva: al acabar, otra vez
+    /// sus botones, sin abrir la app.
     @discardableResult
     static func trasHecha(marca: String) async -> Date? {
-        guard let a = actual, a.contentState.enSerie, a.contentState.marca == marca else { return nil }
+        guard let a = actual, a.contentState.marca == marca else { return nil }
         var e = a.contentState
         let ahora = Date()
+        guard e.enSerie || (!e.esHoy && e.fin <= ahora.addingTimeInterval(1)) else { return nil }
+        let sig = PasosBloqueo.tras(marca)
         e.marca = nil
+        e.rpe = nil
         e.hechas = (e.hechas ?? 0) + 1
-        guard let d = e.descanso, d > 0 else { e.serie = nil; await actualizar(a, e); return nil }
+        guard let d = e.descanso, d > 0 else {
+            // (sin descanso detrás, en mitad de una superserie: la siguiente, ya en la tarjeta de la sesión, si se sabe)
+            let desde: Date? = e.enSerie ? e.inicio : PasosBloqueo.desde
+            if let sig, let desde {
+                e.modo = "serie"; e.inicio = desde; e.fin = desde
+                ponerSerie(&e, sig, enSerie: true)
+            } else {
+                e.serie = nil
+            }
+            await actualizar(a, e)
+            return nil
+        }
         e.modo = nil; e.inicio = ahora; e.fin = ahora.addingTimeInterval(TimeInterval(d)); e.serie = nil; e.ahora = nil
+        if let sig { ponerSerie(&e, sig, enSerie: false) }
         await actualizar(a, e)
         AvisoDescanso.programar(fin: e.fin, conservar: false)
         return e.fin
+    }
+
+    /// La serie que viene, en la tarjeta: en la de la sesión, «Serie 3 de 5: 80 kg × 6» (como la pone la web); en el descanso,
+    /// «Serie 3 de 5» y «80 kg × 6» aparte. Con su marca, su descanso de detrás y su RPE pautado, para los botones
+    private static func ponerSerie(_ e: inout DescansoAtributos.ContentState, _ p: PasosBloqueo.Paso, enSerie: Bool) {
+        e.marca = p.marca
+        e.descanso = min(max(0, p.descanso), 900)
+        e.rpe = p.rpe.flatMap { RPEBloqueo.centro($0) }
+        if let ej = p.ejercicio, !ej.isEmpty { e.ejercicio = ej }
+        if enSerie {
+            let t = [p.serie, p.carga].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
+            e.serie = t.isEmpty ? nil : t
+            e.ahora = nil
+        } else {
+            e.serie = p.serie
+            e.ahora = p.carga
+        }
+    }
+
+    /// (18/12/2026) «Saltar» con la serie que viene ya en la tarjeta: pasa a la tarjeta de la sesión con esa serie y sus
+    /// botones, aunque la app esté dormida (antes se quitaba y no volvía hasta abrir la app). Sin ella, se quita como siempre
+    static func saltar() async {
+        guard let a = actual, !a.contentState.enSerie, !a.contentState.esHoy, a.contentState.marca != nil,
+              let desde = PasosBloqueo.desde else { await terminar(); return }
+        var e = a.contentState
+        e.modo = "serie"; e.inicio = desde; e.fin = desde
+        let t = [e.serie, e.ahora].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
+        e.serie = t.isEmpty ? nil : t
+        e.ahora = nil
+        await actualizar(a, e)
     }
 }
 #endif
@@ -286,7 +384,8 @@ struct DescansoSaltar: LiveActivityIntent {
     static var isDiscoverable: Bool = false
     init() {}
     func perform() async throws -> some IntentResult {
-        await Descanso.terminar()
+        // (18/12/2026) si la tarjeta ya trae la serie que viene, pasa a ella (con sus botones); si no, se quita
+        await Descanso.saltar()
         AvisoDescanso.quitar()
         NotificationCenter.default.post(name: .fbeDescanso, object: nil, userInfo: ["accion": "saltar"])
         return .result()

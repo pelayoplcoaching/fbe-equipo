@@ -224,6 +224,11 @@ private func hojas() -> [(String, AnyView)] {
     sesionHecha.marca = "demo:3"
     var sesionRPE = sesionHecha
     sesionRPE.rpe = 8
+    // (18/12/2026) el descanso que ya trae la serie que viene: al acabar, sus botones («Hecha» o los cinco de RPE)
+    var descansoHecha = descansoEstado
+    descansoHecha.marca = "demo:3"
+    var descansoRPE = descansoHecha
+    descansoRPE.rpe = 8
 
     return [
         ("1-hoy", AnyView(Hoja(titulo: "Hoy", celdas: [
@@ -321,6 +326,9 @@ private func hojas() -> [(String, AnyView)] {
             c("pantalla bloqueada", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24))),
             c("acabado (antes de que la app despierte)", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.descansoAcabado, true)),
             c("pantalla siempre encendida (atenuada)", .systemExtraLarge, DescansoBloqueada(estado: descansoEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.isLuminanceReduced, true)),
+            c("acabado, con la serie que viene: «Hecha»", .systemExtraLarge, DescansoBloqueada(estado: descansoHecha).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.descansoAcabado, true)),
+            c("acabado, con la serie que viene: RPE (pautado 8)", .systemExtraLarge, DescansoBloqueada(estado: descansoRPE).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.descansoAcabado, true)),
+            c("corriendo, con la serie que viene (aún «+30 s» y «Saltar»)", .systemExtraLarge, DescansoBloqueada(estado: descansoRPE).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24))),
         ], conClaro: false))),
         ("0-standby", AnyView(Hoja(titulo: "StandBy (sin fondo, sobre negro)", celdas: [
             c("Hoy", .systemExtraLarge, enStandBy(HoyVista(e: atleta()))),
@@ -332,6 +340,7 @@ private func hojas() -> [(String, AnyView)] {
         ], conClaro: false))),
         ("6-descanso-isla", AnyView(Hoja(titulo: "Descanso · isla dinámica (ampliada y compacta)", celdas: [
             c("isla", .systemExtraLarge, IslaPrueba(estado: descansoEstado)),
+            c("isla acabada, con RPE de la serie que viene", .systemExtraLarge, IslaPrueba(estado: descansoRPE).environment(\.descansoAcabado, true)),
         ], conClaro: false))),
         ("6-sesion", AnyView(Hoja(titulo: "La sesión en vivo (entre descansos)", celdas: [
             c("pantalla bloqueada", .systemExtraLarge, SesionBloqueada(estado: sesionEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.enCaptura, true)),
