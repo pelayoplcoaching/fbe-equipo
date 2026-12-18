@@ -251,7 +251,6 @@
 .lm-que { font-weight: 600; }
 .misma-sesion .ms-fila { gap: var(--esp-10); }
 .misma-sesion .ms-fila p { margin: 0; }
-.album-t { margin: 0; font-size: var(--letra-16); }
 .album-rejilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-4); }
 .album-foto { aspect-ratio: 1; overflow: hidden; border-radius: var(--r-xs); background: var(--fondo-suave, rgba(0, 0, 0, .05)); }
 .album-foto .post-foto-boton, .album-foto .post-foto { width: 100%; height: 100%; display: block; }

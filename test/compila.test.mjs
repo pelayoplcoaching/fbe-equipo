@@ -213,7 +213,10 @@ const PRESUPUESTO = {
   // (tanda del fin de semana, 18/12/2026, accesibilidad: +1 KB) las iniciales de los avatares, las letras de los días y la cuenta
   // atrás de la píldora, pintadas con la hoja de estilos (para que lo que se ve coincida con lo que lee VoiceOver), y la tarjeta
   // que se toca entera con un botón dentro. Medido: 980687 y 173467 bytes
-  css: { crudo: 958, gz: 170 },
+  // (tanda del fin de semana, punto 10, adelgazar los estilos: −7,5 KB) fuera las reglas cuyas clases no salen en ningún sitio
+  // y las declaraciones que pisa del todo otra más abajo en su mismo archivo (mismo selector y @media); capturas de cada pestaña
+  // antes y después, en claro y oscuro, iguales. Medido: 973179 y 172468 bytes (con margen para la accesibilidad de la rama)
+  css: { crudo: 952, gz: 169 },
 };
 
 let ok = 0, fallos = 0;

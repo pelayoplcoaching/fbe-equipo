@@ -11,12 +11,12 @@
    belleza.css, tal cual y en su orden, con :not(#n) tres veces: asi el reparto las lleva con el trozo de la bienvenida
    y los estilos del arranque pesan menos. Lo nuevo va debajo. */
 /* (de estilos.css) */
-.bdia:not(#n):not(#n):not(#n) { --bv-fondo: var(--tinta-noche); --bv-tinta: var(--blanco); --bv-tinta-2: var(--marca-300); --bv-boton: var(--blanco); --bv-sobre-boton: var(--marca-900); position: fixed; inset: 0; z-index: var(--capa-encima); display: grid; grid-template-rows: 1fr auto; gap: var(--esp-24); padding: calc(env(safe-area-inset-top, 0px) + var(--esp-32)) max(var(--esp-24), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + var(--esp-28)) max(var(--esp-24), env(safe-area-inset-left, 0px)); background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--marca-600) 55%, transparent), transparent 70%), var(--bv-fondo); color: var(--bv-tinta); color-scheme: dark; }
-.bdia-cuerpo:not(#n):not(#n):not(#n) { align-self: center; display: grid; gap: var(--esp-14); max-width: 34rem; width: 100%; margin: 0 auto; }
-.bdia:not(#n):not(#n):not(#n) h1 { margin: 0; display: grid; gap: var(--esp-4); }
-.bdia-saludo:not(#n):not(#n):not(#n) { font-size: var(--letra-20); font-weight: 600; color: var(--bv-tinta-2); }
+.bdia:not(#n):not(#n):not(#n) { --bv-fondo: var(--tinta-noche); --bv-tinta: var(--blanco); --bv-tinta-2: var(--marca-300); --bv-boton: var(--blanco); --bv-sobre-boton: var(--marca-900); position: fixed; inset: 0; z-index: var(--capa-encima); display: grid; grid-template-rows: 1fr auto; padding: calc(env(safe-area-inset-top, 0px) + var(--esp-32)) max(var(--esp-24), env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + var(--esp-28)) max(var(--esp-24), env(safe-area-inset-left, 0px)); background: radial-gradient(120% 60% at 50% 110%, color-mix(in srgb, var(--marca-600) 55%, transparent), transparent 70%), var(--bv-fondo); color: var(--bv-tinta); color-scheme: dark; }
+.bdia-cuerpo:not(#n):not(#n):not(#n) { display: grid; max-width: 34rem; width: 100%; margin: 0 auto; }
+.bdia:not(#n):not(#n):not(#n) h1 { margin: 0; display: grid; }
+.bdia-saludo:not(#n):not(#n):not(#n) { font-weight: 600; color: var(--bv-tinta-2); }
 .bdia-nombre:not(#n):not(#n):not(#n) { font-size: clamp(var(--ini-nombre-min), calc(150vw / var(--ini-letras, 6)), var(--ini-nombre-max)); font-weight: 800; font-stretch: var(--ancho-expandido, 125%); line-height: 1; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
-.bdia-mensaje:not(#n):not(#n):not(#n) { margin: var(--esp-6) 0 0; color: var(--bv-tinta); font-size: var(--letra-19); line-height: 1.45; max-width: 26ch; text-wrap: pretty; }
+.bdia-mensaje:not(#n):not(#n):not(#n) { margin: var(--esp-6) 0 0; color: var(--bv-tinta); text-wrap: pretty; }
 .bdia-detalle:not(#n):not(#n):not(#n) { margin: 0; font-size: var(--letra-16); line-height: 1.45; color: var(--bv-tinta-2); }
 .bdia-empezar:not(#n):not(#n):not(#n) { width: 100%; max-width: 34rem; margin: 0 auto; min-height: 56px; border: 0; border-radius: var(--r-16); font: inherit; font-size: var(--letra-17); font-weight: 700; background: var(--bv-boton); color: var(--bv-sobre-boton); cursor: pointer; }
 .bdia-empezar:not(#n):not(#n):not(#n):disabled { background: rgba(255, 255, 255, .16); color: var(--bv-tinta-2); cursor: default; }
@@ -29,9 +29,9 @@
 .bdia-cuerpo:not(#n):not(#n):not(#n) { align-self: stretch; align-content: start; gap: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .bdia-cuerpo:not(#n):not(#n):not(#n)::-webkit-scrollbar { display: none; }
 .bdia-cuerpo:not(#n):not(#n):not(#n):focus-visible { outline: 2px solid var(--bv-tinta-2); outline-offset: 4px; border-radius: var(--r-xs); }
-.bdia-arriba:not(#n):not(#n):not(#n) { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-12); min-height: 24px; font-size: var(--letra-13); color: var(--bv-tinta-2); }
+.bdia-arriba:not(#n):not(#n):not(#n) { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-12); font-size: var(--letra-13); color: var(--bv-tinta-2); }
 .bdia-marca:not(#n):not(#n):not(#n) { display: inline-flex; align-items: center; gap: var(--esp-8); font-weight: 800; font-stretch: 120%; letter-spacing: .01em; color: var(--bv-tinta); }
-.bdia-marca:not(#n):not(#n):not(#n) svg { width: var(--ico-20); height: auto; fill: currentColor; flex: none; }
+.bdia-marca:not(#n):not(#n):not(#n) svg { height: auto; fill: currentColor; flex: none; }
 .bdia-fecha:not(#n):not(#n):not(#n) { white-space: nowrap; }
 .bdia:not(#n):not(#n):not(#n) h1 { margin-top: clamp(var(--esp-20), 5.4vh, 46px); gap: var(--esp-2); }
 .bdia-saludo:not(#n):not(#n):not(#n) { font-size: var(--letra-17); }
@@ -61,7 +61,7 @@
 .bdia-doce-cab:not(#n):not(#n):not(#n) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-12); }
 .bdia-doce-n:not(#n):not(#n):not(#n) { font-size: var(--letra-13); color: var(--bv-tinta-2); }
 .bdia-semanas:not(#n):not(#n):not(#n) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--esp-4); }
-.bdia-semanas:not(#n):not(#n):not(#n) i { height: 22px; border-radius: var(--r-6); background: rgba(255, 255, 255, .1); }
+.bdia-semanas:not(#n):not(#n):not(#n) i { height: 22px; background: rgba(255, 255, 255, .1); }
 .bdia-semanas:not(#n):not(#n):not(#n) i.completa { background: var(--blanco); }
 .bdia-semanas:not(#n):not(#n):not(#n) i.parcial { background: rgba(255, 255, 255, .42); }
 .bdia-semanas:not(#n):not(#n):not(#n) i.sin { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
@@ -88,13 +88,7 @@
   .bdia-mensaje:not(#n):not(#n):not(#n) { animation-delay: .14s; }
   .bdia-coach:not(#n):not(#n):not(#n), .bdia-porque:not(#n):not(#n):not(#n) { animation-delay: .2s; }
   .bdia-tablero:not(#n):not(#n):not(#n) > *, .bdia-cifras:not(#n):not(#n):not(#n) > * { animation: bdia-pieza .55s var(--curva-llega) backwards; }
-  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(1) { animation-delay: .22s; }
-  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(2) { animation-delay: .3s; }
-  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(3) { animation-delay: .38s; }
-  .bdia-tablero:not(#n):not(#n):not(#n) > :nth-child(n+4) { animation-delay: .46s; }
-  .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(1) { animation-delay: .32s; }
-  .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(2) { animation-delay: .39s; }
-  .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(3) { animation-delay: .46s; }
+              .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(3) { animation-delay: .46s; }
   .bdia-cifras:not(#n):not(#n):not(#n) > :nth-child(n+4) { animation-delay: .53s; }
   .bdia-puntos:not(#n):not(#n):not(#n) i.on { animation: bdia-punto .3s ease-out calc(.6s + var(--n, 0) * 90ms) backwards; }
   .bdia-puntos:not(#n):not(#n):not(#n) i:nth-child(2) { --n: 1; }

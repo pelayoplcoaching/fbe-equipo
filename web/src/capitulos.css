@@ -101,7 +101,7 @@
 .fb4-pasos-c:not(#c#c#c#c)  { list-style: none; padding: 0; margin: 0; counter-reset: cp; }
 .fb4-pasos-c > li:not(#c#c#c#c) { counter-increment: cp; }
 .fb4-pasos-c > li > span:last-child:not(#c#c#c#c) { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--esp-10); align-items: start; }
-.fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { content: counter(cp); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-weight: 700; font-size: var(--letra-13); font-variant-numeric: tabular-nums; }
+.fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { content: counter(cp); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: var(--letra-13); font-variant-numeric: tabular-nums; }
 @media (forced-colors: active) { .fb4-pasos-c > li > span:last-child:not(#c#c#c#c)::before { border: var(--filo-fino) solid CanvasText; } }
 /* (4.27) «Por qué funciona» y «Pregunta», títulos de verdad */
 .fb4-t:not(#c#c#c#c)  { margin: var(--esp-8) 0 0; font-size: var(--letra-17); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--tinta); }
@@ -154,7 +154,7 @@
 /* (4.44) el ejercicio de ahora y el siguiente, con sus figuras y una flecha */
 .fb4-paso-de-a:not(#c#c#c#c) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--esp-8); align-items: center; margin: var(--esp-4) 0; }
 .fb4-paso-ej:not(#c#c#c#c) { display: grid; justify-items: center; gap: var(--esp-4); text-align: center; min-width: 0; }
-.fb4-paso-fig:not(#c#c#c#c) { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: var(--r-10); background: var(--hoja-2); }
+.fb4-paso-fig:not(#c#c#c#c) { width: 3.5rem; height: 3.5rem; object-fit: cover; }
 .fb4-paso-fig.vacia:not(#c#c#c#c) { display: grid; place-items: center; color: var(--morado); }
 .fb4-paso-fig.vacia svg:not(#c#c#c#c) { width: var(--ico-22); height: var(--ico-22); }
 .fb4-paso-flecha:not(#c#c#c#c) { width: var(--ico-20); height: var(--ico-20); color: var(--morado); }
@@ -254,11 +254,10 @@
 .fb5-quetal-b .btn:not(#c#c#c#c) { display: grid; justify-items: center; gap: var(--esp-4); min-height: 64px; padding: var(--esp-8) var(--esp-6); font-size: var(--letra-14); text-align: center; white-space: normal; }
 .fb5-quetal-b .btn svg:not(#c#c#c#c) { width: var(--ico-22); height: var(--ico-22); color: var(--morado); }
 /* (5.42) los grupos musculares del coach, por zonas */
-.fb5-zonas:not(#c#c#c#c) { display: grid; gap: var(--esp-8); }
+.fb5-zonas:not(#c#c#c#c) { display: grid; }
 .fb5-zonas > .fila-envolver + .fila-envolver:not(#c#c#c#c) { padding-top: var(--esp-8); border-top: var(--filo-fino) dashed var(--linea); }
 /* (5.45) las alternativas del coach con su pictograma */
 .fb5-alt-chip:not(#c#c#c#c) { display: inline-flex; align-items: center; gap: var(--esp-6); }
-.fb5-alt-chip .fb5-picto-coach:not(#c#c#c#c) { width: var(--esp-20); height: var(--esp-20); border-radius: var(--r-4); }
 
 /* ── Capítulo 6 · Esfuerzo: una sola escala de color (la de diseno.css, --esf-5 a --esf-10) en todas las pantallas ─── */
 /* (6.1 y 6.49) la escala: cada peldaño con su barra de color, más larga cuanto más cerca del límite */

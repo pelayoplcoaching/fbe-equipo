@@ -112,7 +112,7 @@
 /* --- 271. La barra de lectura: una linea fina que avanza con lo leido y los minutos que quedan --- */
 .lec-barra:not(#n) { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--esp-48) + var(--esp-14)); z-index: var(--capa-pegado); display: flex; align-items: center; gap: var(--esp-10); margin: 0; padding: var(--esp-6) 0; background: color-mix(in srgb, var(--tiza) 88%, transparent); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
 .lec-barra[data-en="hoja"]:not(#n) { top: 0; background: color-mix(in srgb, var(--hoja) 90%, transparent); }
-.lec-pista:not(#n) { flex: 1; height: var(--esp-4); overflow: hidden; border-radius: var(--r-pildora); background: var(--linea); }
+.lec-pista:not(#n) { flex: 1; height: var(--esp-4); border-radius: var(--r-pildora); background: var(--linea); }
 .lec-lleno:not(#n) { display: block; height: 100%; border-radius: inherit; background: var(--morado); transform: scaleX(var(--p, 0)); transform-origin: left center; }
 .lec-min:not(#n) { flex: none; font-size: var(--letra-12-5); font-weight: 600; color: var(--tinta-2); }
 @media (prefers-reduced-transparency: reduce) { .lec-barra:not(#n), .lec-barra[data-en="hoja"]:not(#n) { background: var(--tiza); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -122,7 +122,7 @@
 .lec-modo:not(#n) .guia-seccion { gap: var(--esp-14); scroll-margin-top: calc(var(--esp-48) + var(--esp-48)); }
 .lec-modo:not(#n) .guia-seccion > p, .lec-modo:not(#n) > p.secundario { max-width: 66ch; font-size: var(--letra-17); line-height: 1.68; text-wrap: pretty; }
 .lec-modo:not(#n) .guia-lista { max-width: 66ch; gap: var(--esp-10); font-size: var(--letra-17); line-height: 1.6; }
-.lec-modo:not(#n) .guia-h { margin-top: var(--esp-14); font-size: var(--letra-18); }
+.lec-modo:not(#n) .guia-h { margin-top: var(--esp-14); }
 .lec-modo:not(#n) blockquote.guia-cita { max-width: 66ch; font-size: var(--letra-17); line-height: 1.6; }
 
 /* --- 273. Al acabar una guia: "Guia leida" y la siguiente asoma debajo --- */

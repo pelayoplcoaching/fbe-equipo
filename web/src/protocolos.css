@@ -32,27 +32,27 @@
 .prot-chips:not(#n) { display: flex; flex-wrap: wrap; gap: var(--esp-4); }
 
 /* La ficha */
-.prot-entrada:not(#n) { margin: 0; font-size: var(--letra-17); line-height: 1.45; color: var(--tinta); text-wrap: pretty; }
-.prot-sello:not(#n) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6) var(--esp-8); margin: 0; }
+.prot-entrada:not(#n) { margin: 0; font-size: var(--letra-17); line-height: 1.45; color: var(--tinta); }
+.prot-sello:not(#n) { flex-wrap: wrap; align-items: center; margin: 0; }
 .prot-estado:not(#n) { border-color: var(--morado); }
 .prot-dias:not(#n) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-6); }
-.prot-dia:not(#n) { display: grid; place-items: center; aspect-ratio: 1; max-width: var(--esp-40); justify-self: center; width: 100%; border-radius: 50%; border: var(--filo-fino) solid var(--linea); background: var(--hoja-2); color: var(--tinta-2); font-size: var(--letra-12); font-weight: 600; }
+.prot-dia:not(#n) { display: grid; place-items: center; max-width: var(--esp-40); justify-self: center; width: 100%; border: var(--filo-fino) solid var(--linea); background: var(--hoja-2); color: var(--tinta-2); }
 .prot-dia:not(#n)[data-marcado] { border-color: var(--morado); background: var(--morado); color: var(--sobre-morado); }
 .prot-dia:not(#n)[data-hoy]:not([data-marcado]) { border: var(--filo-fuerte) dashed var(--morado); color: var(--morado); }
 .prot-hecho:not(#n) { display: inline-flex; justify-content: center; align-items: center; gap: var(--esp-6); width: 100%; min-height: var(--esp-48); }
 .prot-hecho:not(#n) svg { width: var(--ico-18); height: var(--ico-18); }
-.prot-hecho:not(#n)[aria-pressed="true"] { border-color: var(--morado); background: var(--morado-suave); color: var(--morado); }
+.prot-hecho:not(#n)[aria-pressed="true"] { border-color: var(--morado); }
 .prot-acciones:not(#n) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-6); }
 
 /* Como hacerlo: los pasos, con su numero en un circulo */
 .prot-pasos:not(#n) { display: grid; gap: var(--esp-10); margin: 0; padding: 0; list-style: none; counter-reset: prot-paso; }
 .prot-pasos:not(#n) > li { position: relative; padding-left: calc(var(--esp-28) + var(--esp-10)); line-height: 1.45; counter-increment: prot-paso; }
-.prot-pasos:not(#n) > li::before { content: counter(prot-paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; background: var(--morado-suave); color: var(--morado); font-size: var(--letra-13); font-weight: 700; }
+.prot-pasos:not(#n) > li::before { content: counter(prot-paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--esp-28); height: var(--esp-28); border-radius: 50%; background: var(--morado-suave); font-size: var(--letra-13); font-weight: 700; }
 
 /* Preguntas frecuentes: plegadas, una debajo de otra */
 .prot-dudas:not(#n) { display: grid; border-top: var(--filo-fino) solid var(--linea); }
 .prot-duda:not(#n) { border-bottom: var(--filo-fino) solid var(--linea); }
-.prot-duda:not(#n) > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-10); min-height: var(--esp-48); padding: var(--esp-8) 0; font-weight: 600; cursor: pointer; list-style: none; }
+.prot-duda:not(#n) > summary { display: flex; align-items: center; gap: var(--esp-10); min-height: var(--esp-48); padding: var(--esp-8) 0; font-weight: 600; cursor: pointer; list-style: none; }
 .prot-duda:not(#n) > summary::-webkit-details-marker { display: none; }
 .prot-duda:not(#n) > summary::after { content: "+"; flex: none; display: grid; place-items: center; width: var(--esp-24); height: var(--esp-24); border-radius: 50%; background: var(--hoja-2); color: var(--morado); font-weight: 700; }
 .prot-duda:not(#n)[open] > summary::after { content: "\2212"; }
@@ -60,7 +60,7 @@
 .prot-duda:not(#n) > summary:focus-visible { outline: 2px solid var(--morado); outline-offset: 2px; }
 
 /* Cuando consultar antes */
-.prot-consulta:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); align-items: start; padding: var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); color: var(--tinta); }
+.prot-consulta:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-10); padding: var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); color: var(--tinta); }
 .prot-consulta:not(#n) svg { width: var(--ico-20); height: var(--ico-20); color: var(--aviso); }
 .prot-consulta:not(#n) p { margin: 0; line-height: 1.45; }
 
@@ -100,7 +100,7 @@
 .prot-marco-img:not(#n) { aspect-ratio: 16 / 9; height: auto; max-width: 100%; border-radius: var(--r-10); background: var(--hoja-2); }
 
 /* En la ficha del coach */
-.prot-coach-fila:not(#n) { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); }
+.prot-coach-fila:not(#n) { justify-content: space-between; gap: var(--esp-10); padding: var(--esp-10) var(--esp-12); }
 
 @media (prefers-reduced-motion: no-preference) {
   .prot-tarjeta:not(#n) { transition: transform var(--mov-rapido) ease; }
@@ -138,9 +138,9 @@
 .prot-nuevo:not(#n) { position: absolute; top: var(--esp-8); right: var(--esp-8); padding: var(--esp-2) var(--esp-8); border-radius: var(--r-pildora); background: var(--oro); color: var(--negro); font-size: var(--letra-11); font-weight: 700; letter-spacing: .02em; box-shadow: var(--sombra); }
 
 /* (F20) Por donde empezar: la tarjeta del primero, con su miniatura */
-.prot-empieza:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); width: 100%; padding: var(--esp-10); border: var(--filo-fino) solid var(--acento-a30); border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 135deg,  var(--acento-a8), var(--hoja) 70%); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
-.prot-empieza-img:not(#n) { display: block; width: var(--esp-48); height: var(--esp-48); overflow: hidden; border-radius: var(--r-10); background: var(--hoja-2); }
-.prot-empieza-et:not(#n) { color: var(--morado); font-weight: 700; }
+.prot-empieza:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; width: 100%; border-radius: var(--r-14); background: linear-gradient(var(--oklab,) 135deg,  var(--acento-a8), var(--hoja) 70%); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
+.prot-empieza-img:not(#n) { display: block; overflow: hidden; background: var(--hoja-2); }
+.prot-empieza-et:not(#n) { font-weight: 700; }
 
 /* V9 (F14) Los activados: cabecera con el anillo de la semana */
 .prot-activos:not(#n) { border-color: var(--acento-a30); }
@@ -151,7 +151,6 @@
 /* V7 cada activado con el icono de su seccion en un circulo; V6 y sus siete dias en puntos */
 .prot-fila-activa:not(#n) { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--esp-10); }
 .prot-fila-ico:not(#n) { display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); border-radius: 50%; background: var(--acento-a12); }
-.prot-fila-ico:not(#n)[data-ok] { background: var(--ok-suave); }
 .prot-puntos:not(#n) { display: flex; gap: var(--esp-4); margin-top: var(--esp-2); }
 .prot-puntos:not(#n) i { width: var(--esp-8); height: var(--esp-8); border-radius: 50%; background: var(--hoja-3); }
 .prot-puntos:not(#n) i[data-hecho] { background: var(--morado); }
@@ -173,7 +172,7 @@
 .prot-compartir:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-4); }
 
 /* V18 La frase de entrada, como una cita con su filo morado */
-.prot-entrada:not(#n) { padding-left: var(--esp-12); border-left: var(--filo-marca) solid var(--morado); font-weight: 600; text-wrap: balance; }
+.prot-entrada:not(#n) { font-weight: 600; text-wrap: balance; }
 /* V19 El sello, en su recuadro */
 .prot-sello:not(#n) { padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--hoja-2); }
 
@@ -189,7 +188,7 @@
 .prot-estado-ico:not(#n) { display: grid; place-items: center; width: var(--esp-40); height: var(--esp-40); border-radius: 50%; background: var(--ok-suave); color: var(--ok); }
 /* (F6) el proximo recordatorio; (F7) y si no le va a llegar */
 .prot-proximo:not(#n) { display: inline-flex; align-items: center; gap: var(--esp-6); margin: 0; font-variant-numeric: tabular-nums; }
-.prot-problema:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6) var(--esp-10); align-items: start; padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); }
+.prot-problema:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--esp-6) var(--esp-10); padding: var(--esp-10) var(--esp-12); border-radius: var(--r-10); background: var(--aviso-suave); }
 .prot-problema:not(#n) p { margin: 0; }
 .prot-problema-b:not(#n) { grid-column: 2; justify-self: start; }
 
@@ -252,7 +251,7 @@
 
 /* V38 (F10) El siguiente de su seccion */
 .prot-siguiente:not(#n) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--esp-12); width: 100%; padding: var(--esp-10); border: var(--filo-fino) solid var(--linea); border-radius: var(--r-14); background: var(--hoja); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra-tarjeta); }
-.prot-siguiente-img:not(#n) { display: block; width: calc(var(--esp-48) * 1.6); aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-10); background: var(--hoja-2); }
+.prot-siguiente-img:not(#n) { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-10); background: var(--hoja-2); }
 
 /* V40 (F12) La hoja de activar: la hora grande y centrada, y las horas rapidas */
 .prot-hoja:not(#n) .prot-hora { text-align: center; font-weight: 600; letter-spacing: .02em; }
