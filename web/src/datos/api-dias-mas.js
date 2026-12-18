@@ -5,7 +5,7 @@ import { CLAVE_DIAS_MAS, conDiasMas, planConDiasMas } from '../logica/dias-mas.j
 // Lo elegido: { dias } | null (sin la 123, o sin elegir)
 export async function eleccionDiasMas(b, atletaId) {
   const A = await import('./api-arbol.js');
-  if (!(await A.hay123(b))) return null;
+  // (18/12/2026, rendimiento) sin preguntar antes si está la 123: sin ella, estadosArbol contesta vacío
   const v = (await A.estadosArbol(b, atletaId, 'comida'))[CLAVE_DIAS_MAS] || null;
   return v?.dias?.length ? { dias: v.dias } : null;
 }

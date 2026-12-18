@@ -2374,18 +2374,22 @@ export function crearApi(backend, opciones = {}) {
     async resumenNutricion(atletaId, hoy = hoyISO(), { entrenaHoy = null } = {}) {
       // 12 semanas: las 8 de la gráfica del gasto, cada una con sus 28 días detrás
       const desde = sumarDias(lunesDe(hoy), -84);
-      const [planes0, registros, pesos, entrenos] = await Promise.all([
-        api.planesNutricion(atletaId),
+      // (18/12/2026, rendimiento) los planes con sus días de más y su pausa, a la vez que lo demás (antes, después: dos o tres
+      // esperas más al abrir Hoy, con la red de verdad)
+      const conAjustes = async (planes0) => {
+        // (capítulo de nutrición, punto 5) con un plan para perder, los días de más que eligió (o le puso su coach)
+        const planes1 = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
+        // (9/12/2026) y su pausa de dieta, si la está haciendo o la hizo: esos días tocaba su mantenimiento
+        return planVigente(planes1, hoy)?.fase === 'perder' ? import('./api-pausa.js').then((m) => m.planesConPausa(b, atletaId, planes1, hoy)).catch(() => planes1) : planes1;
+      };
+      const [planes, registros, pesos, entrenos] = await Promise.all([
+        api.planesNutricion(atletaId).then(conAjustes),
         api.registrosNutricion(atletaId, desde),
         b.select('pesos', { eq: { atleta_id: atletaId }, gte: { fecha: desde }, order: [['fecha', 'asc']] }).catch(() => []),
         api.diasDeEntreno(atletaId, desde, hoy).catch(() => new Set()),
       ]);
       if (entrenaHoy === true) entrenos.add(hoy);
       if (entrenaHoy === false) entrenos.delete(hoy);
-      // (capítulo de nutrición, punto 5) con un plan para perder, los días de más que eligió (o le puso su coach)
-      const planes1 = planVigente(planes0, hoy)?.fase === 'perder' ? await import('./api-dias-mas.js').then((m) => m.planesConDiasMas(b, atletaId, planes0)).catch(() => planes0) : planes0;
-      // (9/12/2026) y su pausa de dieta, si la está haciendo o la hizo: esos días tocaba su mantenimiento
-      const planes = planVigente(planes1, hoy)?.fase === 'perder' ? await import('./api-pausa.js').then((m) => m.planesConPausa(b, atletaId, planes1, hoy)).catch(() => planes1) : planes1;
       const plan = planVigente(planes, hoy);
       const siguiente = planSiguiente(planes, hoy);
       const datos = { registros, pesos };

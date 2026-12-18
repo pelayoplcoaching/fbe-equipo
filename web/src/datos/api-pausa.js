@@ -5,7 +5,7 @@ import { CLAVE_PAUSA, conPausa, pausaDesde, esPausa } from '../logica/pausa-diet
 // Lo guardado: { desde, hasta } | { no } | null
 export async function estadoPausa(b, atletaId) {
   const A = await import('./api-arbol.js');
-  if (!(await A.hay123(b))) return null;
+  // (18/12/2026, rendimiento) sin preguntar antes si está la 123: sin ella, estadosArbol contesta vacío
   return (await A.estadosArbol(b, atletaId, 'comida'))[CLAVE_PAUSA] || null;
 }
 // Los planes con su pausa (si la hay), para que cada dia sepa lo que toca
