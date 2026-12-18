@@ -1621,7 +1621,10 @@ body { font-kerning: normal; font-optical-sizing: auto; }
    El aro del descanso (cada 250 ms) y el de los intervalos (cada 100 ms) ya avanzaban sin saltos. El de «en curso»
    (la píldora de la sesión empezada, que se pinta cada segundo) avanzaba medio segundo y paraba otro medio: ahora su
    transición dura lo mismo que el tic, así que no para nunca. (Sobre estilos.css 3312) */
-.encurso-anillo .arco { transition: stroke-dashoffset 1s linear; }
+/* (rendimiento, 18/12/2026) Sin transicion: animado sin parar, el aro de 24 px obligaba a recalcular y repintar en cada
+   fotograma mientras durara la sesion (en un movil lento, buena parte del tiempo). Cada medio segundo avanza menos de un
+   pixel: se sigue viendo continuo */
+.encurso-anillo .arco { transition: none; }
 
 /* ── 82 · Fondos sin bandas (tanda 23) ────────────────────────────────────────────────────────────────────────────────
    Los degradados grandes y oscuros (la tarjeta de Hoy, la bienvenida del día, el carné, la foto en grande, los

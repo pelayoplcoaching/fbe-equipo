@@ -172,8 +172,10 @@
   .sbella .temporizador [class~="respira-boton"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: background-color var(--mov-breve) linear, border-color var(--mov-breve) linear, color var(--mov-breve) linear; }
   /* (1088) La pastilla cambia de color suave al pasar a "Te toca" */
   .sbella [class~="pildora-descanso"]:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa), background-color var(--mov-medio) linear, border-color var(--mov-medio) linear, color var(--mov-medio) linear, filter var(--mov-breve) linear; }
-  /* (1089) y su arco, a oro */
-  .sbella [class~="pildora-descanso"] .arco:not(#s#s#s#s#s#s#s#s#s#s) { transition: stroke var(--mov-pausado) linear, stroke-dashoffset var(--mov-breve) linear; }
+  /* (1089) y su arco, a oro. (rendimiento, 18/12/2026) Solo el color: el avance de cada cuarto de segundo, sin transicion
+     (como el aro grande desde la v0.210). Con ella, el arco de 27 px se animaba casi en cada fotograma de todo el descanso
+     y el movil no paraba de recalcular y repintar: en uno lento, la mitad del tiempo ocupado. Cada paso es de menos de un pixel */
+  .sbella [class~="pildora-descanso"] .arco:not(#s#s#s#s#s#s#s#s#s#s) { transition: stroke var(--mov-pausado) linear; }
   /* (1090) y su flecha */
   .sbella [class~="pildora-descanso"] > svg:last-child:not(#s#s#s#s#s#s#s#s#s#s) { transition: scale var(--mov-instante) var(--curva-casa), translate var(--mov-instante) var(--curva-casa); }
   /* (1091) A pantalla completa, la cuenta pasa a oro poco a poco */

@@ -8,18 +8,39 @@ import { sinMovimiento } from '../transiciones.js';
 import { cartelDe, luzBorde, esTumbado, LUZ_SEG } from '../../logica/descanso-vista.js';
 
 // ¿El móvil está tumbado ahora? (cambia al girarlo)
+// (rendimiento, 18/12/2026) Se lee una vez y se guarda, al día con el giro y el tamaño. Antes se leía al montar el
+// temporizador, justo al marcar una serie y con la pantalla a medio cambiar: el ancho de la ventana y «¿es táctil?»
+// obligaban al navegador a recalcular y colocar la página entera en ese momento (en un móvil lento, unos 50 ms del toque)
 const leerTumbado = () => {
   if (typeof window === 'undefined' || typeof matchMedia === 'undefined') return false;
   return esTumbado({ tipo: window.screen?.orientation?.type || '', ancho: window.innerWidth, alto: window.innerHeight, tactil: matchMedia('(pointer: coarse)').matches });
 };
+let tumbadoAhora = null;
+const oyentesTumbado = new Set();
+const releerTumbado = () => {
+  const v = leerTumbado();
+  if (v === tumbadoAhora) return;
+  tumbadoAhora = v;
+  for (const f of oyentesTumbado) f(v);
+};
+const tumbado = () => {
+  if (tumbadoAhora == null) {
+    tumbadoAhora = leerTumbado();
+    if (typeof window !== 'undefined') {
+      try { window.screen?.orientation?.addEventListener?.('change', releerTumbado); } catch { /* sin ese aviso, el del tamaño */ }
+      window.addEventListener('resize', releerTumbado);
+    }
+  }
+  return tumbadoAhora;
+};
+// (al cargar este trozo, con la sesión aún sin pintar: la primera lectura no cae en mitad de un toque)
+if (typeof window !== 'undefined') setTimeout(tumbado, 0);
 export function useTumbado() {
-  const [v, setV] = useState(leerTumbado);
+  const [v, setV] = useState(tumbado);
   useEffect(() => {
-    const leer = () => setV(leerTumbado());
-    const o = window.screen?.orientation;
-    try { o?.addEventListener?.('change', leer); } catch { /* sin ese aviso, el del tamaño */ }
-    window.addEventListener('resize', leer);
-    return () => { try { o?.removeEventListener?.('change', leer); } catch { /* */ } window.removeEventListener('resize', leer); };
+    oyentesTumbado.add(setV);
+    if (tumbadoAhora !== v) setV(tumbadoAhora);
+    return () => { oyentesTumbado.delete(setV); };
   }, []);
   return v;
 }
@@ -29,7 +50,14 @@ export function useForma(ref, clave) {
   const ancho = useRef(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) { ancho.current = null; return; }
+    if (!el) { ancho.current = null; return undefined; }
+    // (rendimiento, 18/12/2026) la primera vez no hay de dónde animar: se mide después de pintar. Medirla al montar obligaba
+    // a colocar la página entera justo al marcar la serie (en un móvil lento, unos 40 ms del toque)
+    if (ancho.current == null) {
+      let t = null;
+      const id = requestAnimationFrame(() => { t = setTimeout(() => { if (ref.current === el && ancho.current == null && el.isConnected) ancho.current = el.getBoundingClientRect().width; }, 0); });
+      return () => { cancelAnimationFrame(id); clearTimeout(t); };
+    }
     const w = el.getBoundingClientRect().width;
     const antes = ancho.current;
     ancho.current = w;

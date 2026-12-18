@@ -12,29 +12,46 @@ import { hoyISO } from '../logica/fechas.js';
 export const MAX_GUARDADOS = 60;
 export const CLAVE_GUARDADOS = 'recuerdos';
 export const ESPERA_GUARDAR_MS = 2500;
+// (v0.336.4) Lo que lleva direcciones firmadas de las fotos y audios (valen una hora): pasados 45 minutos, no se enseña al
+// abrir (saldría la imagen rota hasta ponerse al día); se carga como siempre
+export const FIRMA_VALE_MS = 45 * 60000;
+const FIRMA = /\/storage\/v1\/object\/sign\//;
+const firmas = new WeakMap();
+export function llevaFirma(v) {
+  if (v == null) return false;
+  if (typeof v !== 'object') return typeof v === 'string' && FIRMA.test(v);
+  if (firmas.has(v)) return firmas.get(v);
+  let r = true;
+  try { r = FIRMA.test(JSON.stringify(v)); } catch { r = true; }
+  firmas.set(v, r);
+  return r;
+}
 
-// Lo guardado que vale al abrir: misma versión de la app y del día de hoy. reg: { v, e: [[clave, día, datos]] }
-export function recuerdosQueValen(reg, { version, dia }) {
+// Lo guardado que vale al abrir: misma versión de la app y del día de hoy (y, si lleva direcciones firmadas, de hace menos de
+// FIRMA_VALE_MS). reg: { v, e: [[clave, día, datos, cuándo, firmada]] }
+export function recuerdosQueValen(reg, { version, dia, ahora = Date.now() }) {
   if (!reg || typeof reg !== 'object' || !version || reg.v !== version || !Array.isArray(reg.e)) return [];
-  return reg.e.filter((x) => Array.isArray(x) && x.length === 3 && typeof x[0] === 'string' && x[0] && x[1] === dia && x[2] != null);
+  return reg.e.filter((x) => Array.isArray(x) && x.length >= 3 && typeof x[0] === 'string' && x[0] && x[1] === dia && x[2] != null
+    && !(x[4] && !(Number.isFinite(x[3]) && ahora - x[3] < FIRMA_VALE_MS)));
 }
 
 // Lo que se guarda: de lo recordado (un Map, de lo más viejo a lo último usado), lo marcado para guardar, como mucho `max`
 // (lo último usado)
-export function recuerdosAGuardar(mapa, guardables, diaDe, max = MAX_GUARDADOS) {
+export function recuerdosAGuardar(mapa, guardables, diaDe, max = MAX_GUARDADOS, tDe = new Map()) {
   const out = [];
   for (const [k, v] of mapa) if (v != null && guardables.has(k) && diaDe.has(k)) out.push([k, diaDe.get(k), v]);
-  return out.slice(-max);
+  return out.slice(-max).map(([k, d, v]) => [k, d, v, tDe.get(k) ?? null, llevaFirma(v)]);
 }
 
 // mapa: el de lo recordado (comunes.jsx). almacen: { leer(uid, clave), guardar(uid, clave, datos) } (datos/copia.js; en las
 // pruebas, uno en memoria)
-export function crearGuardado({ mapa, almacen, hoy = hoyISO, clonar = globalThis.structuredClone, esperar = (f) => setTimeout(f, ESPERA_GUARDAR_MS), cancelar = (t) => clearTimeout(t) } = {}) {
+export function crearGuardado({ mapa, almacen, hoy = hoyISO, ahora = () => Date.now(), clonar = globalThis.structuredClone, esperar = (f) => setTimeout(f, ESPERA_GUARDAR_MS), cancelar = (t) => clearTimeout(t) } = {}) {
   let version = '';
   let permitido = false;
   let activo = null;            // el uid de la cuenta mientras se guarda (la app del atleta)
   const guardables = new Set(); // lo recordado con el guardado activo (o traído al abrir)
   const diaDe = new Map();      // clave → el día en que se cargó
+  const tDe = new Map();        // clave → cuándo se cargó
   let sucio = false;
   let t = null;
   let cola = Promise.resolve();
@@ -45,7 +62,7 @@ export function crearGuardado({ mapa, almacen, hoy = hoyISO, clonar = globalThis
     if (!activo || !sucio || !permitido) return cola;
     sucio = false;
     const uid = activo;
-    const reg = { v: version, e: recuerdosAGuardar(mapa, guardables, diaDe) };
+    const reg = { v: version, e: recuerdosAGuardar(mapa, guardables, diaDe, MAX_GUARDADOS, tDe) };
     cola = cola.then(async () => {
       const a = alm();
       if (!a) return false;
@@ -86,14 +103,15 @@ export function crearGuardado({ mapa, almacen, hoy = hoyISO, clonar = globalThis
       const antes = marca();
       let x = null;
       try { x = await a.leer(uid, CLAVE_GUARDADOS); } catch { x = null; }
-      const lista = recuerdosQueValen(x?.datos, { version, dia: hoy() });
+      const lista = recuerdosQueValen(x?.datos, { version, dia: hoy(), ahora: ahora() });
       if (!lista.length || marca() !== antes) return 0;
       let n = 0;
-      for (const [k, dia, v] of lista) {
+      for (const [k, dia, v, t] of lista) {
         if (mapa.has(k)) continue;
         mapa.set(k, v);
         guardables.add(k);
         diaDe.set(k, dia);
+        tDe.set(k, Number.isFinite(t) ? t : ahora());
         n++;
       }
       return n;
@@ -110,6 +128,7 @@ export function crearGuardado({ mapa, almacen, hoy = hoyISO, clonar = globalThis
       if (!activo || !permitido) return;
       guardables.add(clave);
       diaDe.set(clave, hoy());
+      tDe.set(clave, ahora());
       programar();
     },
     // Tras olvidarlo todo (una escritura desde aquí, salir de la cuenta)
@@ -117,6 +136,7 @@ export function crearGuardado({ mapa, almacen, hoy = hoyISO, clonar = globalThis
       const habia = guardables.size > 0;
       guardables.clear();
       diaDe.clear();
+      tDe.clear();
       if (!activo || !permitido || !habia) return;
       sucio = true;
       guardarYa();

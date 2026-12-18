@@ -2,7 +2,7 @@
 // solo con el guardado activo (la app del atleta), solo lo del mismo día y de la misma versión, sin pisar lo que ya esté en
 // memoria, olvidado (y guardado ya) al escribir algo, y sin romperse con algo que no se puede guardar.
 //   node test/recuerdos-guardados.test.mjs
-import { crearGuardado, recuerdosQueValen, recuerdosAGuardar, MAX_GUARDADOS, CLAVE_GUARDADOS } from '../web/src/ui/recuerdos-guardados.js';
+import { crearGuardado, recuerdosQueValen, recuerdosAGuardar, llevaFirma, MAX_GUARDADOS, CLAVE_GUARDADOS, FIRMA_VALE_MS } from '../web/src/ui/recuerdos-guardados.js';
 import { crearCopia } from '../web/src/datos/copia.js';
 import { readFileSync } from 'node:fs';
 
@@ -54,6 +54,18 @@ const g0 = new Set([...mapa0.keys()].filter((k) => k !== 'k79'));
 const d0 = new Map([...mapa0.keys()].map((k) => [k, 'd']));
 const sel = recuerdosAGuardar(mapa0, g0, d0);
 check(sel.length === MAX_GUARDADOS && sel[sel.length - 1][0] === 'k78' && sel[0][0] === `k${78 - MAX_GUARDADOS + 1}`, `se guardan los ${MAX_GUARDADOS} últimos usados, solo los marcados`);
+
+console.log('Lo que lleva direcciones firmadas (fotos y audios, valen una hora)');
+const firmada = 'https://x.supabase.co/storage/v1/object/sign/portadas/a.webp?token=abc';
+check(llevaFirma({ foto: firmada }) && llevaFirma([{ a: { b: firmada } }]) && llevaFirma(firmada) && !llevaFirma({ foto: 'data:image/webp;base64,xx' }) && !llevaFirma(3) && !llevaFirma(null), 'se reconocen las direcciones firmadas, también dentro de listas');
+const T = 1_800_000_000_000;
+const regF = { v: '1', e: [['f1', 'd', { foto: firmada }, T - FIRMA_VALE_MS + 60000, true], ['f2', 'd', { foto: firmada }, T - FIRMA_VALE_MS - 60000, true], ['f3', 'd', { foto: firmada }, null, true], ['n', 'd', { a: 1 }, T - 10 * FIRMA_VALE_MS, false]] };
+check(recuerdosQueValen(regF, { version: '1', dia: 'd', ahora: T }).map((x) => x[0]).join() === 'f1,n', 'con direcciones firmadas, solo si se cargó hace menos de 45 minutos (lo demás, aunque sea de por la mañana)');
+{
+  const mapa = new Map([['f', { foto: firmada }], ['n', { a: 1 }]]);
+  const sel = recuerdosAGuardar(mapa, new Set(['f', 'n']), new Map([['f', 'd'], ['n', 'd']]), MAX_GUARDADOS, new Map([['f', T], ['n', T - 5]]));
+  check(sel.length === 2 && sel[0][3] === T && sel[0][4] === true && sel[1][3] === T - 5 && sel[1][4] === false, 'al guardar, cada cosa con cuándo se cargó y si lleva direcciones firmadas');
+}
 
 console.log('Sin activar (el coach, o antes de entrar), no se guarda nada');
 {
