@@ -96,5 +96,15 @@ console.log('\n1 · Ensayo general de FBE Esencial: el aniversario, desde su lun
   check(/aniversarioDe\(desde, hoy\)/.test(leer('web/src/ui/Celebracion.jsx')) && /fechaAlta: desde/.test(leer('web/src/ui/Celebracion.jsx')), 'la tarjeta de Hoy usa esa fecha (también para «En este tiempo, N sesiones»)');
 }
 
+{
+  const { retoDelMes } = await import('../web/src/logica/compania.js');
+  const { sumarDias } = await import('../web/src/logica/fechas.js');
+  // tres sesiones a la semana (lunes, miércoles y viernes) desde el 11 de enero, sin día flojo
+  const entrenos = [];
+  for (let f = '2027-01-11'; f < '2027-02-01'; f = sumarDias(f, 1)) { const d = (new Date(`${f}T12:00:00Z`).getUTCDay() + 6) % 7; if ([0, 2, 4].includes(d)) entrenos.push({ fecha: f }); }
+  const feb = retoDelMes({ entrenos, hoy: '2027-02-08' });
+  check(feb?.tipo === 'sesiones' && feb.objetivo === 13, `el reto de febrero, con tres a la semana: 13 sesiones (antes 14; en febrero caben 12 de su plan) (${feb?.objetivo})`);
+}
+
 console.log(`\n${ok} correctas, ${mal} fallidas`);
 if (mal) process.exit(1);

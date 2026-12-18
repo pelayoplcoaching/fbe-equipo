@@ -297,6 +297,8 @@ function ponerSesionViva() {
     if (typeof x.tempo === 'string' && x.tempo) e.tempo = x.tempo.slice(0, 12);
     // (16/12/2026) y, si la serie pide RPE, con qué número empieza la corona (el reloj lo pregunta tras «Hecha»)
     if (Number.isFinite(x.rpe) && x.rpe >= 6 && x.rpe <= 10) e.rpe = x.rpe;
+    // (18/12/2026) y el de la pantalla bloqueada, siempre (con o sin pautado)
+    if (Number.isFinite(x.rpeBloqueo) && x.rpeBloqueo >= 6 && x.rpeBloqueo <= 10) e.rpeBloqueo = x.rpeBloqueo;
     if (Array.isArray(x.plan) && x.plan.length) e.plan = x.plan.slice(0, 30);
     // (18/12/2026) y, para la pantalla bloqueada, las series que vienen con lo que enseña la tarjeta: tras marcar una ahí,
     // el descanso ya lleva la siguiente (logica/plan-bloqueo.js)

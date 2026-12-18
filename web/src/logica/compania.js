@@ -36,7 +36,10 @@ export function retoDelMes({ entrenos = [], agenda = [], hoy } = {}) {
       titulo: `Este mes, todos los ${DIAS_PLURAL[d]}`, texto: `Tu reto de ${nombreMes}: entrenar todos los ${DIAS_PLURAL[d]} (es el día que más se te escapa).` };
   }
   const porSemana = base.length / semanas;
-  const objetivo = Math.max(4, Math.round(porSemana * 4.3) + 1);
+  // (18/12/2026, ensayo general) las semanas de este mes, no 4,3 siempre: en febrero (28 días, 4 semanas justas), con tres
+  // sesiones a la semana, «una más que tu media» eran 14 y en el mes solo caben 12 de su plan
+  const diasMes = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)).getUTCDate();
+  const objetivo = Math.max(4, Math.round(porSemana * (diasMes / 7)) + 1);
   return { tipo: 'sesiones', mes: nombreMes, objetivo, hechos: delMes.length, titulo: `${objetivo} sesiones en ${nombreMes}`, texto: `Tu reto de ${nombreMes}: ${objetivo} sesiones (una más que tu media).` };
 }
 

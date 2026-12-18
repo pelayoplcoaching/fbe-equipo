@@ -34,9 +34,10 @@ const intento = des.slice(des.indexOf('struct SerieHechaRPE'), des.indexOf('stru
 check(/@available\(iOS 17\.0, \*\)\nstruct SerieHechaRPE: LiveActivityIntent/.test(des) && des.indexOf('struct SerieHechaRPE') > des.indexOf('#if canImport(AppIntents) && canImport(ActivityKit)'),
   '«Hecha con RPE» es una acción de la actividad en vivo: corre en la app sin desbloquear (iOS 17)');
 check(/@Parameter\(title: "RPE", default: 8\) var rpe: Double/.test(intento) && /init\(rpe: Double\) \{ self\.rpe = rpe \}/.test(intento), 'lleva el RPE del botón tocado');
-check(/SeriesHechas\.anadir\(marca: marca, rpe: rpe\)/.test(intento) && /Descanso\.trasHecha\(marca: marca\)/.test(intento) && /SeriesHechas\.avisar\(x, fin: fin\)/.test(intento),
+check(/SeriesHechas\.anadir\(marca: marca, rpe: rpe\)/.test(intento) && /Descanso\.trasHecha\(marca: marca, rpe: rpe\)/.test(intento) && /SeriesHechas\.avisar\(x, fin: fin\)/.test(intento),
   'y hace lo mismo que «Hecha» (la serie a la cola de la sesión, el descanso empieza, aviso a la web y al reloj), con el RPE');
-check(/estado\.rpe = marca == nil \? nil : call\.getDouble\("rpe"\)\.flatMap \{ RPEBloqueo\.centro\(\$0\) \}/.test(plugin), 'la sesión le pasa el pautado (el mismo que al reloj) solo si hay serie que marcar');
+check(/estado\.rpe = marca == nil \? nil : \(call\.getDouble\("rpeBloqueo"\) \?\? call\.getDouble\("rpe"\)\)\.flatMap \{ RPEBloqueo\.centro\(\$0\) \}/.test(plugin),
+  'la sesión le pasa el de la pantalla bloqueada (18/12/2026: siempre, con o sin pautado; el del reloj sigue aparte) solo si hay serie que marcar');
 const botones = vivo.slice(vivo.indexOf('struct BotonesRPE'), vivo.indexOf('struct SesionBloqueada'));
 check(/ForEach\(RPEBloqueo\.opciones\(objetivo\)/.test(botones) && /Button\(intent: SerieHechaRPE\(rpe: v\)\)/.test(botones), 'BotonesRPE: un botón por cada uno de los cinco');
 check(/pautado \? \[Paleta\.oro, Paleta\.oroHondo\]/.test(botones) && /frame\(height: 34\)/.test(botones), 'el pautado en oro, y del mismo alto que «Hecha» (la tarjeta no crece)');
@@ -122,14 +123,29 @@ console.log('\nCon el móvil bloqueado (Pelayo, 18/12/2026: «en el widget no sa
   const iab = vivo2.slice(vivo2.indexOf('struct IslaAbajo: View'), vivo2.indexOf('/// (18/12/2026) Los botones del descanso'));
   check(/BotonesDescanso\(estado: estado\)\.padding\(\.top, 4\)/.test(dbq) && !/\bBotones\(\)/.test(dbq) && /BotonesDescanso\(estado: estado\)/.test(iab) && !/\bBotones\(\)/.test(iab), 'en la pantalla bloqueada y en la isla');
   const th = des2.slice(des2.indexOf('static func trasHecha'), des2.indexOf('private static func ponerSerie'));
-  check(/guard e\.enSerie \|\| \(!e\.esHoy && e\.fin <= ahora\.addingTimeInterval\(1\)\) else \{ return nil \}/.test(th) && /let sig = PasosBloqueo\.tras\(marca\)/.test(th) && /if let sig \{ ponerSerie\(&e, sig, enSerie: false\) \}/.test(th),
+  check(/guard e\.enSerie \|\| \(!e\.esHoy && e\.fin <= ahora\.addingTimeInterval\(1\)\) else \{ return nil \}/.test(th) && /let sig = PasosBloqueo\.tras\(marca\)/.test(th) && /if let sig \{ ponerSerie\(&e, sig, enSerie: false, tras: marca, rpe: rpe\) \}/.test(th),
     'un toque desde el descanso acabado marca la serie; el descanso nuevo ya lleva la siguiente (y al acabar, otra vez sus botones)');
-  check(/e\.modo = "serie"; e\.inicio = desde; e\.fin = desde\s*ponerSerie\(&e, sig, enSerie: true\)/.test(th), 'sin descanso detrás (superserie), pasa a la siguiente en la tarjeta de la sesión');
+  check(/e\.modo = "serie"; e\.inicio = desde; e\.fin = desde\s*ponerSerie\(&e, sig, enSerie: true, tras: marca, rpe: rpe\)/.test(th), 'sin descanso detrás (superserie), pasa a la siguiente en la tarjeta de la sesión');
   check(/static func saltar\(\) async/.test(des2) && /await Descanso\.saltar\(\)/.test(des2.slice(des2.indexOf('struct DescansoSaltar'))) && /a\.contentState\.marca != nil,\s*let desde = PasosBloqueo\.desde else \{ await terminar\(\); return \}/.test(des2),
     '«Saltar» con la serie que viene: pasa a esa serie con sus botones; sin ella, se quita como siempre');
   check(/static func tras\(_ marca: String\) -> Paso\?/.test(des2) && /6 \* 3600/.test(des2.slice(des2.indexOf('enum PasosBloqueo'), des2.indexOf('enum RPEBloqueo'))) && /UserDefaults\.standard\.set\(g, forKey: clave\)/.test(des2),
     'las series que vienen se guardan en el iPhone (aunque la app se cierre) y caducan a las seis horas');
   check(/descansoRPE\.rpe = 8/.test(capt2) && /DescansoBloqueada\(estado: descansoRPE\)[^\n]*descansoAcabado, true/.test(capt2) && /IslaPrueba\(estado: descansoRPE\)\.environment\(\\\.descansoAcabado, true\)/.test(capt2), 'las capturas de los widgets lo pintan');
+}
+
+console.log('\nEl RPE, siempre (Pelayo, 18/12/2026, 22:16: «Sí, siempre»)');
+{
+  const PB = await import('../web/src/logica/plan-bloqueo.js');
+  check(PB.rpeParaBloqueo(8.5) === 8.5 && PB.rpeParaBloqueo(7.3) === 7.5, 'con RPE pautado, el pautado en medio (como hasta ahora)');
+  check(PB.rpeParaBloqueo(null, { 1: { rpe: 9 }, 2: { rpe: 8.5 } }, 3) === 8.5 && PB.rpeParaBloqueo(null, { 1: { rpe: 7 }, 3: { rpe: 9 } }, 3) === 7,
+    'sin pautado, alrededor del RPE de la serie anterior de ese ejercicio hoy');
+  check(PB.rpeParaBloqueo(null, {}, 1) === 8 && PB.rpeParaBloqueo(null, { 1: { rpe: null } }, 2) === 8 && PB.rpeParaBloqueo(null, { 1: { rpe: 11 } }, 2) === 10, 'si no hay ninguno, alrededor de 8 (y nunca fuera de 6 a 10)');
+  check(PB.siguienteBloqueo({ marca: 'a:2', reps: 8, rpeBloqueo: 8 }).rpe === 8 && PB.siguienteBloqueo({ marca: 'a:2', reps: 8, rpe: 9, rpeBloqueo: 9 }).rpe === 9, 'el descanso lleva el de la pantalla bloqueada, también sin pautado');
+  const ses2 = leer('web/src/ui/atleta/Sesion.jsx');
+  check(/paraHecha\.rpeBloqueo = rpeParaBloqueo\(rr, hechas\[pe\.id\], prox\.numero\)/.test(ses2) && /if \(rr != null\) paraHecha\.rpe = rr;/.test(ses2), 'la sesión lo calcula para cada serie; el del reloj (rpe) sigue siendo solo el pautado');
+  check(/e\.rpeBloqueo = x\.rpeBloqueo/.test(leer('web/src/ui/widgets-app.js')), 'y se lo manda al iPhone');
+  const d3 = leer('nativa/ios/App/Compartido/Descanso.swift');
+  check(/e\.rpe = RPEBloqueo\.centro\(p\.rpe \?\? \(mismo \? rpe : nil\) \?\? 8\)/.test(d3), 'al encadenar series en el iPhone: el pautado, o el que se acaba de tocar en ese ejercicio, o 8 (nunca «Hecha» sola)');
 }
 
 console.log(`\n${ok} correctas, ${fallos} fallidas`);

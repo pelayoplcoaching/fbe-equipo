@@ -142,6 +142,7 @@ import { PulsoSesion } from './PulsoSesion.jsx';
 import { tecnicasDe, LINEA_ULTIMA, guiaTecnica, sinTecnicaHoy, LINEA_SIN_TECNICA, SE_APUNTA, masDe, conTecnicaArbol } from '../../logica/tecnicas.js';
 import { basicoTrasPequenos, LINEA_ORDEN, porMovimiento, ordenPorPrioridad } from '../../logica/seleccion.js';
 import { QueTal } from './QueTal.jsx';
+import { rpeParaBloqueo } from '../../logica/plan-bloqueo.js';
 // (1.0.4) el tiempo en cada zona de pulso de un cardio, en su trozo
 const BarraZonas = perezoso(() => import('../ZonasCardio.jsx'), 'BarraZonas', { mientras: null });
 
@@ -789,6 +790,9 @@ export function Sesion({ id, alCerrar, alLeer, salud = false, programa = null })
           // (16/12/2026) si la serie pide RPE, el reloj lo pregunta tras «Hecha» (empieza en este)
           const rr = rpeReloj(pe, prop);
           if (rr != null) paraHecha.rpe = rr;
+          // (18/12/2026, Pelayo: «Sí, siempre») en la pantalla bloqueada y la isla, los cinco RPE en todas las series: sin
+          // pautado, alrededor del de la serie anterior de este ejercicio (o de 8). El reloj sigue preguntándolo solo si lo pide
+          paraHecha.rpeBloqueo = rpeParaBloqueo(rr, hechas[pe.id], prox.numero);
           if (planRelojM) paraHecha.plan = planRelojM.planReloj({ ejercicios, hechas, prox, propuestaDe: (x, k) => propuestaDe(x, k), nombreDe: (x) => actualDe(x).nombre,
             tempoDe: (x) => tempoDe(x)?.texto || null, descansoDe, kgVista: (k) => (enLibras() ? vista(k) : k), rpeDe: (x, k, pr) => rpeReloj(x, pr) });
         }

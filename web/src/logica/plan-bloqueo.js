@@ -25,8 +25,20 @@ export function siguienteBloqueo(x, { serie = null, ejercicio = null } = {}) {
     else if (limpio(x.siguiente) && !limpio(x.siguiente).startsWith(limpio(serie))) return null;
   }
   const out = { marca: x.marca.slice(0, 80), descanso: Math.max(0, Math.min(900, Math.round(Number(x.descansoSig) || 0))) };
-  if (Number.isFinite(x.rpe) && x.rpe >= 6 && x.rpe <= 10) out.rpe = x.rpe;
+  // (el de la pantalla bloqueada: siempre, con o sin pautado; si no viene, el pautado)
+  const r = Number.isFinite(x.rpeBloqueo) ? x.rpeBloqueo : x.rpe;
+  if (Number.isFinite(r) && r >= 6 && r <= 10) out.rpe = r;
   return out;
+}
+
+// (18/12/2026, Pelayo: el RPE en la pantalla bloqueada, siempre) El RPE del medio de los cinco botones: el pautado y, sin
+// pautado, el de la serie anterior de ese ejercicio hoy (hechasEj: { numero: serie }), o 8. De medio en medio, de 6 a 10
+export function rpeParaBloqueo(objetivo, hechasEj = {}, numero = 1) {
+  const cerca = (v) => Math.min(10, Math.max(6, Math.round(Number(v) * 2) / 2));
+  if (objetivo != null && objetivo !== '' && Number.isFinite(Number(objetivo))) return cerca(objetivo);
+  const previas = Object.entries(hechasEj || {}).map(([k, x]) => [Number(k), x?.rpe]).filter(([k, r]) => k < Number(numero) && r != null && r !== '' && Number.isFinite(Number(r)) && Number(r) > 0);
+  if (previas.length) return cerca(previas.sort((a, b) => b[0] - a[0])[0][1]);
+  return 8;
 }
 
 // «80 kg × 6», «135 lb × 8» u «8 repeticiones», como «Ahora toca» (pesoTxt): el plan ya trae los kilos en la unidad de la app

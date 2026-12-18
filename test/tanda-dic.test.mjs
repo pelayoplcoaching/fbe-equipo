@@ -53,7 +53,7 @@ console.log('\n1 y 2 · «Hecha» desde la pantalla bloqueada, la isla y el Appl
   const ses = leer('web/src/ui/atleta/Sesion.jsx'), wa = leer('web/src/ui/widgets-app.js');
   check(/struct SerieHecha: LiveActivityIntent/.test(desc) && /var marca: String\? = nil\n\s+var descanso: Int\? = nil/.test(desc) && (vivoS.match(/if estado\.marca != nil \{\s*(if let r = estado\.rpe \{ BotonesRPE\(objetivo: r\)[^}]*\} else \{ )?BotonHecha\(\)/g) || []).length === 2,
     'en la pantalla bloqueada y en la isla, «Hecha» con la serie que toca (solo si la sesión dice cuál es; con RPE pautado, sus tres botones, 1.0.7)');
-  check(/static func trasHecha\(marca: String\) async -> Date\?/.test(desc) && /AvisoDescanso\.programar\(fin: e\.fin, conservar: false\)/.test(desc) && /guard let d = e\.descanso, d > 0 else \{[\s\S]{0,500}?\} else \{\s*e\.serie = nil\s*\}/.test(desc),
+  check(/static func trasHecha\(marca: String(, rpe: Double\? = nil)?\) async -> Date\?/.test(desc) && /AvisoDescanso\.programar\(fin: e\.fin, conservar: false\)/.test(desc) && /guard let d = e\.descanso, d > 0 else \{[\s\S]{0,500}?\} else \{\s*e\.serie = nil\s*\}/.test(desc),
     'al marcarla, el descanso empieza solo (con su aviso al acabar); sin descanso detrás, la siguiente si se sabe (18/12/2026) o la serie sale de la pantalla');
   check(/enum SeriesHechas/.test(desc) && /addingTimeInterval\(-6 \* 3600\)/.test(desc) && /CAPPluginMethod\(name: "seriesHechas"/.test(wp) && /SeriesHechas\.tomar\(\)/.test(wp), 'se guarda en el iPhone hasta que la sesión la recoge (las de más de seis horas se tiran)');
   check(/estado\.marca = marca/.test(wp) && /min\(max\(0, \$0\), 900\)/.test(wp) && /v\["kg"\] = kg/.test(wp), 'la web le pasa la marca, lo propuesto y el descanso (como mucho 15 minutos)');

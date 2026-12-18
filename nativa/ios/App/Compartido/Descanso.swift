@@ -266,8 +266,10 @@ enum Descanso {
     /// (18/12/2026) También desde el descanso ya acabado, que enseña los botones de la serie que viene (DescansoVivo.swift,
     /// BotonesDescanso). Y si se sabe la serie de después (PasosBloqueo), el descanso nuevo ya la lleva: al acabar, otra vez
     /// sus botones, sin abrir la app.
+    /// (18/12/2026) rpe: el que se tocó (con los cinco botones); la serie siguiente del mismo ejercicio sin RPE pautado sale
+    /// con sus cinco alrededor de ese
     @discardableResult
-    static func trasHecha(marca: String) async -> Date? {
+    static func trasHecha(marca: String, rpe: Double? = nil) async -> Date? {
         guard let a = actual, a.contentState.marca == marca else { return nil }
         var e = a.contentState
         let ahora = Date()
@@ -281,7 +283,7 @@ enum Descanso {
             let desde: Date? = e.enSerie ? e.inicio : PasosBloqueo.desde
             if let sig, let desde {
                 e.modo = "serie"; e.inicio = desde; e.fin = desde
-                ponerSerie(&e, sig, enSerie: true)
+                ponerSerie(&e, sig, enSerie: true, tras: marca, rpe: rpe)
             } else {
                 e.serie = nil
             }
@@ -289,7 +291,7 @@ enum Descanso {
             return nil
         }
         e.modo = nil; e.inicio = ahora; e.fin = ahora.addingTimeInterval(TimeInterval(d)); e.serie = nil; e.ahora = nil
-        if let sig { ponerSerie(&e, sig, enSerie: false) }
+        if let sig { ponerSerie(&e, sig, enSerie: false, tras: marca, rpe: rpe) }
         await actualizar(a, e)
         AvisoDescanso.programar(fin: e.fin, conservar: false)
         return e.fin
@@ -297,10 +299,13 @@ enum Descanso {
 
     /// La serie que viene, en la tarjeta: en la de la sesión, «Serie 3 de 5: 80 kg × 6» (como la pone la web); en el descanso,
     /// «Serie 3 de 5» y «80 kg × 6» aparte. Con su marca, su descanso de detrás y su RPE pautado, para los botones
-    private static func ponerSerie(_ e: inout DescansoAtributos.ContentState, _ p: PasosBloqueo.Paso, enSerie: Bool) {
+    /// (18/12/2026, Pelayo: el RPE, siempre) los cinco botones también sin pautado: alrededor del que se acaba de tocar en este
+    /// mismo ejercicio, o de 8
+    private static func ponerSerie(_ e: inout DescansoAtributos.ContentState, _ p: PasosBloqueo.Paso, enSerie: Bool, tras: String, rpe: Double?) {
         e.marca = p.marca
         e.descanso = min(max(0, p.descanso), 900)
-        e.rpe = p.rpe.flatMap { RPEBloqueo.centro($0) }
+        let mismo = p.marca.split(separator: ":").first == tras.split(separator: ":").first
+        e.rpe = RPEBloqueo.centro(p.rpe ?? (mismo ? rpe : nil) ?? 8)
         if let ej = p.ejercicio, !ej.isEmpty { e.ejercicio = ej }
         if enSerie {
             let t = [p.serie, p.carga].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
@@ -371,7 +376,7 @@ struct SerieHechaRPE: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         guard let marca = Descanso.actual?.contentState.marca else { return .result() }
         let x = SeriesHechas.anadir(marca: marca, rpe: rpe)
-        let fin = await Descanso.trasHecha(marca: marca)
+        let fin = await Descanso.trasHecha(marca: marca, rpe: rpe)
         SeriesHechas.avisar(x, fin: fin)
         return .result()
     }

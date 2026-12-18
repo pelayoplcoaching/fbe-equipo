@@ -186,7 +186,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             estado.marca = marca
             estado.descanso = call.getInt("descanso").map { min(max(0, $0), 900) }
             // (18/12/2026) y en la pantalla bloqueada y la isla: con él, los cinco botones de RPE en vez de «Hecha»
-            estado.rpe = marca == nil ? nil : call.getDouble("rpe").flatMap { RPEBloqueo.centro($0) }
+            // (18/12/2026, Pelayo: «Sí, siempre») el de la pantalla bloqueada viene aparte (rpeBloqueo): también sin pautado
+            estado.rpe = marca == nil ? nil : (call.getDouble("rpeBloqueo") ?? call.getDouble("rpe")).flatMap { RPEBloqueo.centro($0) }
             estado.etapa = Descanso.etapaVigente()
             Task {
                 await Descanso.empezar(estado)
