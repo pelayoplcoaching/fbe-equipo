@@ -410,7 +410,7 @@ export function Temporizador({ fin, total, prioridad, texto, voz = null, aviso =
             <circle class="arco" cx="12" cy="12" r={r2} stroke-dasharray={c2} stroke-dashoffset={c2 * (1 - frac)} transform="rotate(-90 12 12)" />
             {forma.estado === 'hecha' && <path class="pst-visto" d="M8.2 12.3l2.6 2.6 5-5.4" />}
           </svg>
-          <span class="num"><span class="pst-valor">{forma.valor}</span></span>
+          <span class="num" aria-hidden="true"><span class="pst-valor">{forma.valor}</span></span>
           <Icono n="arriba" />
         </button>
       )}
