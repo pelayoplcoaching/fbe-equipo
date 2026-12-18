@@ -1134,7 +1134,7 @@ if (parte(PRINCIPAL)) try {
   const hojaMasM = p.getByRole('dialog', { name: 'Press militar con barra' });
   await hojaMasM.locator('.hoja-acciones').waitFor();
   const filaDescM = hojaMasM.getByRole('button', { name: 'Descanso', exact: true });
-  check(await filaDescM.count() === 1 && (await filaDescM.textContent()).includes('Por defecto: 3:00') && await hojaMasM.locator('.accion-fija').count() === 0, 'en «Más», «Descanso: Por defecto: 3:00», que se puede cambiar');
+  check(await filaDescM.count() === 1 && (await filaDescM.locator('.acc-det').getAttribute('data-t')).includes('Por defecto: 3:00') && await hojaMasM.locator('.accion-fija').count() === 0, 'en «Más», «Descanso: Por defecto: 3:00», que se puede cambiar');
   await filaDescM.click();
   const hojaD = p.getByRole('dialog', { name: 'Descanso', exact: true });
   await hojaD.locator('.lista-descansos').waitFor();
@@ -1164,7 +1164,7 @@ if (parte(PRINCIPAL)) try {
   await hay(relojM, 0);
   await militar.getByRole('button', { name: /^Más herramientas/ }).click();
   await hojaMasM.locator('.hoja-acciones').waitFor();
-  check((await hojaMasM.getByRole('button', { name: 'Descanso', exact: true }).textContent()).includes('Tuyo: 1:30'), 'en «Más», ahora «Tuyo: 1:30»');
+  check((await hojaMasM.getByRole('button', { name: 'Descanso', exact: true }).locator('.acc-det').getAttribute('data-t')).includes('Tuyo: 1:30'), 'en «Más», ahora «Tuyo: 1:30»');
   await p.keyboard.press('Escape');
   await hojaMasM.waitFor({ state: 'detached' });
   // (fuera las dos series: el resumen de la sesión sigue con las de antes)
