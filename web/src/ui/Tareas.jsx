@@ -255,8 +255,9 @@ export function TarjetaTarea({ t, recargar, abrirAtleta }) {
         </div>
       )}
       <div class="fila-envolver">
-        {!abierta && <button class="btn btn-peq" aria-expanded="false" onClick={() => setAbierta(true)}><Icono n="mensaje" /> Responder</button>}
+        {/* (tanda del fin de semana) como en el resto de Revisar: primero lo que la cierra */}
         <button class="btn btn-peq revisar-hecho" data-deshacer="" onClick={async () => { try { await api.marcarRevisado('tarea', t.id); aviso('Tarea revisada', 'ok', { texto: 'Deshacer', fn: async () => { await api.marcarRevisado('tarea', t.id, false); recargar(); } }); recargar(); } catch (e) { aviso(e.message, 'error'); } }}><Icono n="hecho" /> Revisada</button>
+        {!abierta && <button class="btn btn-peq" aria-expanded="false" onClick={() => setAbierta(true)}><Icono n="mensaje" /> Responder</button>}
       </div>
     </article>
   );
