@@ -356,7 +356,7 @@ export function HojaRevision({ semanaId = null, alCerrar }) {
   const momento = r && encendido('lecciones_momento', previa) ? leccionMomento(momentoDe(r)) : null;
   const texto = useRef(null);
   return (
-    <Hoja titulo={r?.numero ? `Tu revisión · semana ${r.numero}` : 'Tu revisión de la semana'} alCerrar={alCerrar}>
+    <Hoja titulo={r?.numero ? `Tu revisión\u00a0· semana ${r.numero}` : 'Tu revisión de la semana'} alCerrar={alCerrar}>
       <div class="pila ayu-revision" aria-busy={d.cargando ? 'true' : 'false'} ref={texto}>
         {/* (vista 271) la barra de lectura: lo leído y los minutos que quedan */}
         {v && <BarraLectura raiz={texto} clave={r.id} />}
@@ -688,7 +688,7 @@ function HistoriaRevisionPantalla({ semanaId = null, n = null, alEntera, alCerra
   const pantallas = v ? [
     { id: 'hiciste', render: () => (
       <>
-        <span class="historia-etq">{semana ? `Tu revisión · semana ${semana}` : 'Tu revisión de la semana'}</span>
+        <span class="historia-etq">{semana ? `Tu revisión\u00a0· semana ${semana}` : 'Tu revisión de la semana'}</span>
         <h2>Lo que hiciste</h2>
         <p class="historia-texto">{v.hiciste || 'La semana pasada no apuntaste sesiones: esta semana, lo de tu plan, sin prisa.'}</p>
         {v.limite && <p class="historia-texto" data-rev-limite>{v.limite}</p>}

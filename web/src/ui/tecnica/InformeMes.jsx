@@ -50,7 +50,7 @@ export function HojaInforme({ atletaId, mes, nombreAtleta = '', esCoach = false,
     } catch (e) { aviso(e.message || 'No se ha podido preparar la imagen', 'error'); } finally { setOcupado(false); }
   };
   return (
-    <Hoja titulo={`Informe de técnica · ${textoMes(mes)}`} alCerrar={alCerrar} ancho={640}>
+    <Hoja titulo={`Informe de técnica\u00a0· ${textoMes(mes)}`} alCerrar={alCerrar} ancho={640}>
       {datos.cargando && !datos.datos ? <Cargando texto="Preparando el informe" /> : datos.error ? <p class="error" role="alert">{datos.error.message || 'No se ha podido preparar'}</p> : inf && (
         <div class="informe-tecnica pila-s">
           <VistaInforme inf={inf} />
