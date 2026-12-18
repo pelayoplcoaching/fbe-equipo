@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import UIKit
 import AppIntents
 
 // MARK: - 2 · «Lo de hoy, de un toque»
@@ -839,6 +840,33 @@ func primerNumero(_ s: String) -> Double? {
     return Double(t)
 }
 
+/// (1.0.7) La foto del plato, en un cuadrado de esquinas suaves con un filo fino. Ya comido, más apagada. Con los iconos
+/// tintados (iOS 18), en gris, para que no salga como una mancha del color del sistema
+struct FotoPlato: View {
+    let imagen: UIImage
+    var tam: CGFloat = 54
+    var radio: CGFloat = 13
+    var comido = false
+    @Environment(\.colorScheme) private var esquema
+    var body: some View {
+        let forma = RoundedRectangle(cornerRadius: radio, style: .continuous)
+        imagenGris
+            .aspectRatio(contentMode: .fill)
+            .frame(width: tam, height: tam)
+            .clipShape(forma)
+            .overlay(forma.strokeBorder(esquema == .dark ? Color.white.opacity(0.14) : Paleta.noche.opacity(0.12), lineWidth: 1))
+            .shadow(color: Color.black.opacity(esquema == .dark ? 0.35 : 0.12), radius: 4, y: 2)
+            .saturation(comido ? 0.35 : 1)
+            .opacity(comido ? 0.7 : 1)
+            .accessibilityHidden(true)
+    }
+    private var imagenGris: Image {
+        let i = Image(uiImage: imagen).resizable()
+        if #available(iOS 18.0, *) { return i.widgetAccentedRenderingMode(.desaturated) }
+        return i
+    }
+}
+
 struct MenuVista: View {
     @Environment(\.widgetFamily) private var familiaSistema
     @Environment(\.familiaPrueba) private var familiaPrueba
@@ -846,8 +874,15 @@ struct MenuVista: View {
     @Environment(\.colorScheme) private var esquema
     @Environment(\.widgetRenderingMode) private var modoSistema
     @Environment(\.modoPrueba) private var modoPrueba
+    @Environment(\.fotoPrueba) private var fotoPrueba
     private var pleno: Bool { (modoPrueba ?? modoSistema) == .fullColor }
     let e: EntradaFBE
+
+    /// (1.0.7) La foto del plato que toca (la de la casa de esa receta o la de su tipo de plato), si la app la ha dejado
+    private func foto(_ m: DatosWidgets.Menu) -> UIImage? {
+        guard let d = fotoPrueba ?? AlmacenWidgets.fotoMenu(m.foto) else { return nil }
+        return UIImage(data: d)
+    }
 
     /// (belleza 176) una luz suave del color de la comida que toca
     static func tinte(_ e: EntradaFBE) -> Color? {
@@ -878,14 +913,19 @@ struct MenuVista: View {
                             // (premium 271) el plato, como un titular
                             // (excelsior 455) al pasar a la comida siguiente, el plato nuevo entra desde la derecha
                             // (belleza 2 · 18) el plato, como titular: más grande
-                            Text(m.plato ?? "").font(.system(size: 19, weight: .bold)).tracking(-0.3)
-                                .id(m.plato)
-                                .transition(.push(from: .trailing))
-                                .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
-                                                 : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
-                                                 : AnyShapeStyle(Paleta.tinta(esquema)))
-                                .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
-                                .lineLimit(2).minimumScaleFactor(0.8)
+                            // (1.0.7) con la foto del plato, a su izquierda (y el titular un punto más pequeño)
+                            let f = foto(m)
+                            HStack(alignment: .top, spacing: 10) {
+                                if let f { FotoPlato(imagen: f, tam: 54, radio: 13, comido: m.comido == true) }
+                                Text(m.plato ?? "").font(.system(size: f == nil ? 19 : 17, weight: .bold)).tracking(-0.3)
+                                    .id(m.plato)
+                                    .transition(.push(from: .trailing))
+                                    .foregroundStyle(m.comido == true ? AnyShapeStyle(Paleta.secundaria(esquema))
+                                                     : pleno ? AnyShapeStyle(Paleta.tinta(esquema))
+                                                     : AnyShapeStyle(Paleta.tinta(esquema)))
+                                    .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
+                                    .lineLimit(f == nil ? 2 : 3).minimumScaleFactor(0.8)
+                            }
                             // (belleza 172) la cifra, con su tenedor
                             // (belleza 2 · 11) la cifra, sin su ficha
                             if let c = m.cifra { Label(c, systemImage: "fork.knife").font(.system(size: 12, weight: .medium)).foregroundStyle(Paleta.secundaria(esquema)).labelStyle(EtiquetaIcono()) }
@@ -930,13 +970,20 @@ struct MenuVista: View {
                 .strikethrough(m.comido == true, color: Paleta.secundaria(esquema).opacity(0.5))
                 .lineLimit(3).minimumScaleFactor(0.7)
             Spacer(minLength: 0)
+            // (1.0.7) la foto del plato, abajo a la izquierda (enfrente del botón o de «Comido»)
+            let f = foto(m)
             if m.comido == true {
-                Label(Textos.comido, systemImage: "checkmark.circle.fill").font(.etiqueta(14)).foregroundStyle(Paleta.verdeTexto(esquema))
-                    .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
-                    .transition(.scale(scale: 0.7, anchor: .leading).combined(with: .opacity))
+                HStack(alignment: .bottom, spacing: 6) {
+                    Label(Textos.comido, systemImage: "checkmark.circle.fill").font(.etiqueta(14)).foregroundStyle(Paleta.verdeTexto(esquema))
+                        .shadow(color: pleno ? Paleta.verde.opacity(0.35) : .clear, radius: 5)
+                        .transition(.scale(scale: 0.7, anchor: .leading).combined(with: .opacity))
+                    Spacer(minLength: 0)
+                    if let f { FotoPlato(imagen: f, tam: 40, radio: 11, comido: true) }
+                }
             } else if let id = m.id {
                 // (belleza 2 · 15) en el pequeño, el botón redondo, abajo a la derecha
-                HStack {
+                HStack(alignment: .bottom) {
+                    if let f { FotoPlato(imagen: f, tam: 44, radio: 12, comido: false) }
                     Spacer(minLength: 0)
                     Button(intent: MeLoHeComido(id: id)) {
                         BotonRedondo(icono: "checkmark", texto: Textos.meLoHeComido)

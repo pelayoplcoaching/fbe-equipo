@@ -91,6 +91,24 @@ enum SeriesHechas {
     }
 }
 
+/// (18/12/2026) Los cinco RPE de la pantalla bloqueada y de la isla: el pautado en medio, de medio en medio, sin salir de 6 a
+/// 10 (con 8: 7 · 7,5 · 8 · 8,5 · 9; con 10: 8 · 8,5 · 9 · 9,5 · 10). Lo mismo que rpesBloqueo en web/src/logica/teclado.js
+enum RPEBloqueo {
+    static func centro(_ objetivo: Double) -> Double? {
+        guard objetivo.isFinite, objetivo >= 6, objetivo <= 10 else { return nil }
+        return (objetivo * 2).rounded() / 2
+    }
+    static func opciones(_ objetivo: Double) -> [Double] {
+        guard let c = centro(objetivo) else { return [] }
+        let ini = min(max(c - 1, 6), 8)
+        return [0, 0.5, 1, 1.5, 2].map { ini + $0 }
+    }
+    /// «8» o «7,5»
+    static func texto(_ v: Double) -> String {
+        v == v.rounded() ? String(Int(v)) : String(Int(v.rounded(.down))) + ",5"
+    }
+}
+
 #if canImport(ActivityKit)
 @available(iOS 16.1, *)
 struct DescansoAtributos: ActivityAttributes {
@@ -114,6 +132,9 @@ struct DescansoAtributos: ActivityAttributes {
         /// (tanda de diciembre) la serie que toca, para «Hecha» (nil: sin botón), y el descanso que va detrás, en segundos
         var marca: String? = nil
         var descanso: Int? = nil
+        /// (18/12/2026) si la serie que toca pide RPE, el pautado (de 6 a 10, de medio en medio): con él, en vez de «Hecha»,
+        /// cinco botones con su RPE (RPEBloqueo); nil, «Hecha» como siempre
+        var rpe: Double? = nil
         /// (App Store, 15/12/2026) la etapa de «La travesía» jugada en el último descanso («312 m · 12 estrellas»): sale en la
         /// tarjeta de la sesión hasta la serie siguiente (los de antes no la traen y no la enseñan)
         var etapa: String? = nil
@@ -234,6 +255,24 @@ struct SerieHecha: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         guard let marca = Descanso.actual?.contentState.marca else { return .result() }
         let x = SeriesHechas.anadir(marca: marca)
+        let fin = await Descanso.trasHecha(marca: marca)
+        SeriesHechas.avisar(x, fin: fin)
+        return .result()
+    }
+}
+
+/// (18/12/2026) «Hecha» con su RPE, desde la pantalla bloqueada o la isla (los cinco botones de RPEBloqueo): como «Hecha»,
+/// con el RPE elegido; la sesión lo apunta al abrir la app (SeriesHechas, como el del reloj)
+@available(iOS 17.0, *)
+struct SerieHechaRPE: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Hecha con RPE"
+    static var isDiscoverable: Bool = false
+    @Parameter(title: "RPE", default: 8) var rpe: Double
+    init() {}
+    init(rpe: Double) { self.rpe = rpe }
+    func perform() async throws -> some IntentResult {
+        guard let marca = Descanso.actual?.contentState.marca else { return .result() }
+        let x = SeriesHechas.anadir(marca: marca, rpe: rpe)
         let fin = await Descanso.trasHecha(marca: marca)
         SeriesHechas.avisar(x, fin: fin)
         return .result()

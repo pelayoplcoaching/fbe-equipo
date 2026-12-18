@@ -28,5 +28,7 @@ for k in reversed(ios):
 echo "Simulador: $udid"
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null
-xcrun simctl spawn "$udid" "$bin" "$out"
+# (1.0.7) la foto de muestra del plato de «Menú de hoy»: la de la casa de «Arroz con pollo y verduras»
+foto="$(ls "$(pwd)"/../web/imagenes/casa/casa-f137-240.*.webp 2>/dev/null | head -n 1 || true)"
+xcrun simctl spawn "$udid" "$bin" "$out" "$foto"
 ls -la "$out"

@@ -25,6 +25,7 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "sesionVivo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEtapa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "guardarRemitente", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "guardarFotoMenu", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "descansoEstado", returnType: CAPPluginReturnPromise),
         // (tanda de diciembre) las series marcadas «Hecha» fuera de la app (pantalla bloqueada, isla y reloj)
         CAPPluginMethod(name: "seriesHechas", returnType: CAPPluginReturnPromise),
@@ -73,6 +74,16 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
         let foto = call.getString("foto").flatMap { Data(base64Encoded: $0, options: .ignoreUnknownCharacters) }
         let ok = AlmacenWidgets.guardarRemitente(.init(nombre: call.getString("nombre").map { String($0.prefix(40)) }, foto: foto))
         call.resolve(["ok": ok])
+    }
+
+    /// (1.0.7) La foto del plato que toca, para «Menú de hoy»: { clave, foto } (foto: base64, WebP o JPEG de como mucho
+    /// 150 KB). No recarga los widgets: la web manda justo después los datos (guardar), con menu.foto = clave
+    @objc func guardarFotoMenu(_ call: CAPPluginCall) {
+        guard let clave = call.getString("clave"),
+              let datos = call.getString("foto").flatMap({ Data(base64Encoded: $0, options: .ignoreUnknownCharacters) }) else {
+            call.reject("Falta la foto"); return
+        }
+        call.resolve(["ok": AlmacenWidgets.guardarFotoMenu(clave: clave, datos: datos)])
     }
 
     /// (nativas 7) El token de «empezar en la pantalla bloqueada» (iOS 17.2): con él, el servidor pone allí la sesión de hoy
@@ -159,6 +170,8 @@ public class FbeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             estado.total = call.getInt("total")
             estado.marca = marca
             estado.descanso = call.getInt("descanso").map { min(max(0, $0), 900) }
+            // (18/12/2026) y en la pantalla bloqueada y la isla: con él, los cinco botones de RPE en vez de «Hecha»
+            estado.rpe = marca == nil ? nil : call.getDouble("rpe").flatMap { RPEBloqueo.centro($0) }
             estado.etapa = Descanso.etapaVigente()
             Task {
                 await Descanso.empezar(estado)

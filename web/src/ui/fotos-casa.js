@@ -32,5 +32,7 @@ export function useFotoCasa(nombre) {
   }, []);
   return idFotoCasa(nombres, nombre);
 }
+// (1.0.7, foto del plato en el widget) Lo mismo fuera de un componente, una vez cargada la lista (cargarFotosCasa)
+export const fotoCasaDe = (nombre) => idFotoCasa(nombres, nombre);
 // (para las pruebas) empezar de cero
 export function olvidarFotosCasa() { nombres = null; cargando = null; oyentes.clear(); }

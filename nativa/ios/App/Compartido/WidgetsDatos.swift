@@ -128,6 +128,9 @@ struct DatosWidgets: Codable {
         var comido: Bool?
         /// (avisos) lo que queda por comer hoy, para «Me lo he comido» en el aviso de cada comida
         var pend: [Plato]? = nil
+        /// (1.0.7) el nombre de la foto del plato (la de la casa de esa receta o la de su tipo de plato), guardada aparte
+        /// (AlmacenWidgets.guardarFotoMenu); el widget la enseña si coincide
+        var foto: String? = nil
     }
     struct Plato: Codable, Hashable {
         var id: String
@@ -285,6 +288,28 @@ enum AlmacenWidgets {
         borrar(cuentaDatos)
         borrar(cuentaCola)
         borrar(cuentaRemitente)
+        borrar(cuentaFotoMenu)
+    }
+
+    // MARK: (1.0.7) la foto del plato de «Menú de hoy»
+
+    private static let cuentaFotoMenu = "foto-menu"
+    private struct FotoMenu: Codable {
+        let clave: String
+        let datos: Data
+    }
+    /// La foto guardada, solo si es la de ese nombre (si no, nada: el widget sale sin foto)
+    static func fotoMenu(_ clave: String?) -> Data? {
+        guard let c = clave, !c.isEmpty, let d = leer(cuentaFotoMenu), let f = try? JSONDecoder().decode(FotoMenu.self, from: d), f.clave == c else { return nil }
+        return f.datos
+    }
+    /// La foto del plato que toca (WebP o JPEG pequeños: como mucho 150 KB). Con la misma clave que la guardada, no escribe
+    @discardableResult
+    static func guardarFotoMenu(clave: String, datos: Data) -> Bool {
+        guard !clave.isEmpty, clave.count <= 80, !datos.isEmpty, datos.count <= 150_000 else { return false }
+        if fotoMenu(clave) == datos { return true }
+        guard let d = try? JSONEncoder().encode(FotoMenu(clave: clave, datos: datos)) else { return false }
+        return escribir(cuentaFotoMenu, d)
     }
 
     // MARK: (mejoras nativas) quién escribe, para los avisos de mensajes (FBEAvisos/NotificationService.swift)

@@ -515,8 +515,10 @@ struct IslaAbajoSesion: View {
             }
             .padding(.horizontal, 6)
             BarraSeries(estado: estado).padding(.horizontal, 6)
-            // (tanda de diciembre) «Hecha»: la serie, marcada desde la isla
-            if estado.marca != nil { BotonHecha().padding(.horizontal, 6) }
+            // (tanda de diciembre) «Hecha»: la serie, marcada desde la isla; (18/12/2026) con su RPE, si lo pide
+            if estado.marca != nil {
+                if let r = estado.rpe { BotonesRPE(objetivo: r).padding(.horizontal, 6) } else { BotonHecha().padding(.horizontal, 6) }
+            }
         }
     }
 }
@@ -532,6 +534,37 @@ struct BotonHecha: View {
         .buttonStyle(EstiloPulsar())
         .opacity(tenue ? 0.55 : 1)
         .accessibilityLabel("Serie hecha")
+    }
+}
+
+/// (18/12/2026) Si la serie pide RPE, en lugar de «Hecha»: cinco botones con el RPE pautado en medio, en oro (RPEBloqueo). Un
+/// toque marca la serie con ese RPE (como «Hecha») y el descanso empieza solo, sin desbloquear
+struct BotonesRPE: View {
+    let objetivo: Double
+    @Environment(\.isLuminanceReduced) private var tenue
+    var body: some View {
+        HStack(spacing: 5) {
+            Text("RPE").font(.system(size: 11, weight: .heavy)).foregroundStyle(Paleta.lavanda).fixedSize()
+                .accessibilityHidden(true)
+            ForEach(RPEBloqueo.opciones(objetivo), id: \.self) { v in
+                let pautado = v == RPEBloqueo.centro(objetivo)
+                Button(intent: SerieHechaRPE(rpe: v)) {
+                    Text(RPEBloqueo.texto(v)).font(.cifra(16))
+                        .foregroundStyle(pautado ? Paleta.noche : Paleta.blanco)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity).frame(height: 34)
+                        .background(
+                            Capsule().fill(LinearGradient(colors: pautado ? [Paleta.oro, Paleta.oroHondo] : [Paleta.tarjeta, Paleta.noche], startPoint: .top, endPoint: .bottom))
+                                .overlay(Capsule().fill(LinearGradient(colors: [Color.white.opacity(pautado ? 0.22 : 0.12), .clear], startPoint: .top, endPoint: .center)))
+                                .overlay(Capsule().strokeBorder(pautado ? Paleta.oro.opacity(0.6) : Paleta.lila.opacity(0.45), lineWidth: 1))
+                        )
+                        .shadow(color: pautado ? Paleta.oro.opacity(0.35) : .clear, radius: 6)
+                }
+                .buttonStyle(EstiloPulsar())
+                .accessibilityLabel("Hecha con RPE \(RPEBloqueo.texto(v))" + (pautado ? ", el pautado" : ""))
+            }
+        }
+        .opacity(tenue ? 0.55 : 1)
     }
 }
 
@@ -572,8 +605,11 @@ struct SesionBloqueada: View {
                 }
                 LineaSeries(estado: estado)
                 BarraSeries(estado: estado).padding(.top, 2)
-                // (tanda de diciembre) «Hecha», sin desbloquear
-                if estado.marca != nil { BotonHecha().padding(.top, 4) }
+                // (tanda de diciembre) «Hecha», sin desbloquear; (18/12/2026) si la serie pide RPE, los cinco botones de RPE
+                // (el mismo alto: la tarjeta no crece)
+                if estado.marca != nil {
+                    if let r = estado.rpe { BotonesRPE(objetivo: r).padding(.top, 4) } else { BotonHecha().padding(.top, 4) }
+                }
             }
         }
         .padding(14)

@@ -31,6 +31,33 @@ const CONVERTIR = {
   menu: (L, e) => L.piezaMenu(e), travesia: (L, e) => L.piezaTravesia(e), repaso: (L, e) => L.piezaRepaso(e), manana: (L, e, P) => L.piezaManana({ ...e, semanaN: P.hoy?.e?.semanaN ?? null, bloque: P.hoy?.e?.bloque ?? null, semana: P.semana?.e ? { ...P.semana.e, racha: null } : null }), llegas: (L, e) => L.piezaLlegas(e), revisar: (L, e) => L.piezaRevisar(e?.bandeja, e?.semanal), escribir: (L, e) => L.piezaEscribir(e),
 };
 
+// (App de iPhone 1.0.7, foto del plato) «Menú de hoy» enseña la foto de la comida que toca: la de la casa de esa receta o,
+// si no tiene, la de su tipo de plato (las mismas que se ven en Comidas). La foto (la de 240 px, unos 5-10 KB) se manda
+// aparte (guardarFotoMenu) y solo cuando cambia; en la pieza va su nombre (menu.foto) y el widget la enseña si coincide.
+// Una compilación sin guardarFotoMenu (la 1.0.6 y anteriores), sin foto: como siempre.
+const MAX_FOTO = 150000;
+let fotoMandada = null;
+async function fotoDelPlato(P, menu, entradas) {
+  const e = menu?.id != null ? (entradas?.deHoy || []).find((x) => String(x.id) === menu.id) : null;
+  if (!e?.texto) return null;
+  const [img, casa] = await Promise.all([import('../logica/imagenes.js'), import('./fotos-casa.js')]);
+  await Promise.all([img.cargarListaImagenes(), casa.cargarFotosCasa()]);
+  const id = casa.fotoCasaDe(e.texto) || img.imagenReceta(e.texto);
+  if (!id) return null;
+  if (id === fotoMandada) return id;
+  const ruta = img.archivoPara(id, 80);
+  if (!ruta) return null;
+  const r = await fetch(ruta);
+  if (!r.ok) return null;
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  if (!bytes.length || bytes.length > MAX_FOTO) return null;
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  await P.guardarFotoMenu({ clave: id, foto: btoa(bin) });
+  fotoMandada = id;
+  return id;
+}
+
 async function mandar() {
   temporizador = null;
   const P = W();
@@ -40,6 +67,10 @@ async function mandar() {
   // (una pieza de otro día, de una app que se quedó abierta desde ayer, ya no vale)
   const hoy = fechaMadrid();
   for (const [k, x] of Object.entries(piezas)) { try { listas[k] = x?.e == null || x.f !== hoy ? null : CONVERTIR[k]?.(L, x.e, piezas) ?? null; } catch { listas[k] = null; } }
+  if (listas.menu?.plato && typeof P.guardarFotoMenu === 'function') {
+    const foto = await fotoDelPlato(P, listas.menu, piezas.menu?.e).catch(() => null);
+    if (foto) listas.menu = { ...listas.menu, foto };
+  }
   const json = JSON.stringify(L.datosWidgets(listas, { fecha: fechaMadrid() }));
   // (el instante no cuenta para saber si ha cambiado algo)
   const sinHora = json.replace(/"t":"[^"]*",/, '');
@@ -67,7 +98,7 @@ export function ponerPieza(nombre, valor) {
 }
 
 export function olvidarWidgets() {
-  piezas = {}; quien = null; ultimoJson = null; conQue = null;
+  piezas = {}; quien = null; ultimoJson = null; conQue = null; fotoMandada = null;
   if (temporizador) { clearTimeout(temporizador); temporizador = null; }
   Promise.resolve(W()?.borrar?.()).catch(() => {});
   // (mejoras nativas) y lo suyo del buscador del iPhone (ui/app-extra.js): al cerrar sesión, nada de nadie

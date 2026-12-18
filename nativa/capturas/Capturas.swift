@@ -112,6 +112,9 @@ private func coach(_ cambia: (inout DatosWidgets) -> Void = { _ in }) -> Entrada
 private let vacio = entrada(nil)
 private let soloCoach = coach()
 
+/// (1.0.7) La foto de muestra del plato: el segundo argumento (una foto de la casa, que pasa hacer.sh); sin él, ninguna
+private let fotoMuestra: Data? = CommandLine.arguments.dropFirst(2).first.flatMap { try? Data(contentsOf: URL(fileURLWithPath: $0)) }
+
 private func c(_ etq: String, _ f: WidgetFamily, _ v: some View, tinte: Color? = nil) -> Celda { Celda(etiqueta: etq, familia: f, vista: AnyView(v), tinte: tinte) }
 
 /// (Belleza Excelsior) Un widget pequeño como en StandBy: sin su fondo, sobre negro
@@ -216,6 +219,11 @@ private func hojas() -> [(String, AnyView)] {
     let descansoEstado = DescansoAtributos.ContentState(inicio: ahora.addingTimeInterval(-50), fin: ahora.addingTimeInterval(70), serie: "Serie 3 de 4", ejercicio: "Sentadilla", ahora: "80 kg × 6")
     var sesionEstado = DescansoAtributos.ContentState(inicio: ahora.addingTimeInterval(-1450), fin: ahora.addingTimeInterval(-1450), serie: "Serie 3 de 4: 80 kg × 6", ejercicio: "Sentadilla", ahora: nil)
     sesionEstado.modo = "serie"; sesionEstado.sesion = "Pierna A"; sesionEstado.hechas = 12; sesionEstado.total = 20
+    // (18/12/2026) con «Hecha» y, si la serie pide RPE, con los cinco botones de RPE
+    var sesionHecha = sesionEstado
+    sesionHecha.marca = "demo:3"
+    var sesionRPE = sesionHecha
+    sesionRPE.rpe = 8
 
     return [
         ("1-hoy", AnyView(Hoja(titulo: "Hoy", celdas: [
@@ -293,6 +301,17 @@ private func hojas() -> [(String, AnyView)] {
             c("pequeño · sin cifras", .systemSmall, MenuVista(e: sinCifras), tinte: MenuVista.tinte(sinCifras)),
             c("pequeño · plato largo", .systemSmall, MenuVista(e: platoLargo), tinte: MenuVista.tinte(platoLargo)),
         ]))),
+        // (1.0.7) con la foto del plato (la de la casa de «Arroz con pollo y verduras», que pasa hacer.sh)
+        ("5-menu-foto", AnyView(Hoja(titulo: "Menú de hoy · con la foto del plato", celdas: [
+            c("por comer", .systemMedium, MenuVista(e: atleta()).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(atleta())),
+            c("comido", .systemMedium, MenuVista(e: comido).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(comido)),
+            c("sin cifras", .systemMedium, MenuVista(e: sinCifras).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(sinCifras)),
+            c("plato largo", .systemMedium, MenuVista(e: platoLargo).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(platoLargo)),
+            c("pequeño", .systemSmall, MenuVista(e: atleta()).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(atleta())),
+            c("pequeño · comido", .systemSmall, MenuVista(e: comido).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(comido)),
+            c("pequeño · sin cifras", .systemSmall, MenuVista(e: sinCifras).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(sinCifras)),
+            c("pequeño · plato largo", .systemSmall, MenuVista(e: platoLargo).environment(\.fotoPrueba, fotoMuestra), tinte: MenuVista.tinte(platoLargo)),
+        ]))),
         ("5-menu-bloqueada", AnyView(Hoja(titulo: "Menú · pantalla bloqueada", celdas: [
             c("rectangular", .accessoryRectangular, MenuVista(e: atleta())),
             c("rectangular · comido", .accessoryRectangular, MenuVista(e: comido)),
@@ -317,6 +336,9 @@ private func hojas() -> [(String, AnyView)] {
         ("6-sesion", AnyView(Hoja(titulo: "La sesión en vivo (entre descansos)", celdas: [
             c("pantalla bloqueada", .systemExtraLarge, SesionBloqueada(estado: sesionEstado).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.enCaptura, true)),
             c("isla", .systemExtraLarge, IslaSesionPrueba(estado: sesionEstado)),
+            c("con «Hecha»", .systemExtraLarge, SesionBloqueada(estado: sesionHecha).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.enCaptura, true)),
+            c("con RPE (pautado 8)", .systemExtraLarge, SesionBloqueada(estado: sesionRPE).frame(width: 370).clipShape(RoundedRectangle(cornerRadius: 24)).environment(\.enCaptura, true)),
+            c("isla con RPE", .systemExtraLarge, IslaSesionPrueba(estado: sesionRPE)),
         ], conClaro: false))),
         ("7-revisar", AnyView(Hoja(titulo: "Por revisar", celdas: [
             c("pequeño", .systemSmall, PorRevisarVista(e: soloCoach)),

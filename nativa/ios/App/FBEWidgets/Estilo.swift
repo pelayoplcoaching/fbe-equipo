@@ -139,7 +139,13 @@ private struct ClaveFamiliaPrueba: EnvironmentKey { static let defaultValue: Wid
 private struct ClaveEnCaptura: EnvironmentKey { static let defaultValue = false }
 private struct ClaveModoPrueba: EnvironmentKey { static let defaultValue: WidgetRenderingMode? = nil }
 private struct ClaveSinFondoPrueba: EnvironmentKey { static let defaultValue: Bool? = nil }
+private struct ClaveFotoPrueba: EnvironmentKey { static let defaultValue: Data? = nil }
 extension EnvironmentValues {
+    /// (1.0.7) Solo para las capturas: la foto del plato de «Menú de hoy» (en el iPhone sale del llavero)
+    var fotoPrueba: Data? {
+        get { self[ClaveFotoPrueba.self] }
+        set { self[ClaveFotoPrueba.self] = newValue }
+    }
     /// Solo para las capturas: como en StandBy, sin el fondo del widget
     var sinFondoPrueba: Bool? {
         get { self[ClaveSinFondoPrueba.self] }

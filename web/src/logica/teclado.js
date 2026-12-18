@@ -74,6 +74,16 @@ export function rpeReloj(se, prop = null) {
   return Math.min(10, Math.max(6, Math.round(v * 2) / 2));
 }
 // Un RPE que llega de fuera de la app (el reloj): solo los de la escala
+// (18/12/2026) Los cinco RPE de la pantalla bloqueada y la isla del iPhone (el pautado, rpeReloj, va en medio): de medio en
+// medio y sin salir de 6 a 10 (con 8: 7 · 7,5 · 8 · 8,5 · 9; con 10: 8 · 8,5 · 9 · 9,5 · 10). Lo mismo que RPEBloqueo en
+// nativa/ios/App/Compartido/Descanso.swift
+export function rpesBloqueo(objetivo) {
+  const o = Number(objetivo);
+  if (objetivo == null || objetivo === '' || !Number.isFinite(o) || o < 6 || o > 10) return [];
+  const c = Math.round(o * 2) / 2;
+  const ini = Math.min(Math.max(c - 1, 6), 8);
+  return [0, 0.5, 1, 1.5, 2].map((d) => ini + d);
+}
 export const rpeDeFuera = (v) => (RPE_TECLADO.includes(Number(v)) ? Number(v) : '');
 
 // Lo que admite cada campo mientras se escribe: kilos con hasta 4 cifras y 2 decimales (hasta 1500); repeticiones
