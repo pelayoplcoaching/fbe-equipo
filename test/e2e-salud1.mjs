@@ -145,7 +145,7 @@ export async function probarSalud1({ navegador, check, base = 'http://localhost:
       const id = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('fbe-demo-v2') || '{}'); return (d.atletas || []).find((x) => /^Ana/.test(x.nombre))?.id || null; });
       await p.evaluate((a) => localStorage.setItem('fbe-salud-nativa', JSON.stringify({ atleta: a, enlace: 'x'.repeat(64), ultima: new Date(Date.now() - 2 * 3600e3).toISOString(), fuentes: { pasos: ['iPhone'], sueno_min: ['Apple Watch'] } })), id);
       await irAAjustes(p); await p.waitForTimeout(800); await cerrarDialogos(p);
-      const fila = p.locator('[aria-label="Salud del iPhone: conectar o ver"]').first();
+      const fila = p.locator('[aria-label$="Salud del iPhone: conectar o ver"]').first();
       await fila.scrollIntoViewIfNeeded(); await fila.click();
       const d = p.getByRole('dialog', { name: 'Salud del iPhone' });
       await d.locator('.sld-fila').first().waitFor({ timeout: 15000 });

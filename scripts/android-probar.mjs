@@ -178,7 +178,7 @@ await intenta('atleta', async () => {
     const aj = page.getByRole('tab', { name: 'Ajustes', exact: true });
     if (await aj.count()) await aj.first().click({ timeout: 10000 }).catch(() => aj.first().dispatchEvent('click'));
     await espera(1500);
-    const fila = page.locator('[aria-label="Health Connect: conectar o ver"]').first();
+    const fila = page.locator('[aria-label$="Health Connect: conectar o ver"]').first();
     await fila.scrollIntoViewIfNeeded();
     await fila.click({ timeout: 15000 }).catch(() => fila.dispatchEvent('click'));
     await page.getByRole('dialog', { name: 'Health Connect' }).waitFor({ timeout: 20000 });
