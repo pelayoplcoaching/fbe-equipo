@@ -73,6 +73,11 @@
   background: var(--hoja-2); border-top: var(--filo-marca) solid var(--morado); color: var(--tinta-2);
 }
 .alta-camino strong { color: var(--tinta); font-size: var(--letra-13); }
+/* en un movil estrecho, los tres tramos del camino, uno debajo de otro (su nombre y, al lado, lo que son) */
+@media (max-width: 400px) {
+  .alta-camino { grid-template-columns: minmax(0, 1fr); }
+  .alta-camino li { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--esp-8); border-top: 0; border-left: var(--filo-marca) solid var(--morado); }
+}
 .alta-consejo { margin: var(--esp-10) 0 0; color: var(--tinta-2); }
 .alta-consejo strong { color: var(--tinta); }
 

@@ -9,7 +9,7 @@
 //   · (T2) PalmaresYBloques: tu palmarés y tu historia de bloques; LogrosSecretos (Logros); Equivalencia (Resumen);
 //     Trimestre (Datos)
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useApp, useCarga, Icono, Hoja, FilaIos } from '../comunes.jsx';
+import { useApp, useCarga, Icono, Hoja, FilaIos, Vacio } from '../comunes.jsx';
 import { hoyISO, fmtCorta } from '../../logica/fechas.js';
 import { pesoNum, etiquetaPeso } from '../../logica/unidades.js';
 import { textoManual } from '../../logica/respeto.js';
@@ -549,7 +549,8 @@ function HojaGuardados({ irA, alCerrar }) {
               </ul>
             )}
             {verApuntes && <p class="peq guardados-apuntes"><Icono n="documento" />{d.datos.apuntes === 1 ? '1 apunte guardado' : `${d.datos.apuntes} apuntes guardados`}: están en Apuntes, en Hoy («Guardados»).</p>}
-            {!items.length && !verApuntes && <p class="peq terciario">Nada guardado aquí todavía. Lo que guardes (tus tres ejercicios, recetas favoritas, publicaciones o apuntes) saldrá en esta lista.</p>}
+            {/* (imágenes, 18/12/2026) vacío con su escena, la de «Aún no has guardado nada» de la comunidad; mismas palabras */}
+            {!items.length && !verApuntes && <Vacio icono="guardar" imagen="vacio-guardado" titulo="Nada guardado aquí todavía">Lo que guardes (tus tres ejercicios, recetas favoritas, publicaciones o apuntes) saldrá en esta lista.</Vacio>}
           </>
         )}
       </div>

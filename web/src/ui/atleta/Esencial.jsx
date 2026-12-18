@@ -455,7 +455,7 @@ export function HeroEsencial({ p, cuestionario, abrirCuestionario, recargarProgr
   }, [e?.tipo]);
   if (!e || ficha.datos?.falta091) return null;
   const marco = (contexto, icono, chip, titulo, texto, acciones = null, extra = null) => (
-    <section class={`hero-dia hero-espera${estrena ? ' prm-destapa' : ''}`} aria-label={titulo}>
+    <section class={`hero-dia hero-espera${estrena ? ' prm-destapa' : ''}${hayArte(ARTE_HERO[e?.tipo]) ? ' con-arte' : ''}`} aria-label={titulo}>
       {/* (v0.244) cada estado, con su ilustración arriba de la tarjeta (de fondo no se veía, tapada por el texto); sin ella,
           el dibujo de siempre */}
       {hayArte(ARTE_HERO[e?.tipo]) ? <Arte key={ARTE_HERO[e.tipo]} id={ARTE_HERO[e.tipo]} /> : <Ilustracion n="espera" clase="hero-ilu" />}

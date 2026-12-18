@@ -45,7 +45,7 @@ export function Registro({ atleta, alCambiar, foco = null, alUsarFoco = null }) 
     return { historial, diario, records: new Set(eventosRecord(historial).eventos.map((e) => e.serie_id).filter(Boolean)) };
   }, [atleta.id]);
   if ((bloques.cargando && !bloques.datos) || (datos.cargando && !datos.datos)) return <Siluetas forma="tarjetas" n={3} />;
-  if (!bloque || !datos.datos) return <div class="panel"><Vacio ilustracion="semana" icono="semana" titulo="Sin bloque">Cuando tenga un bloque, aquí verás lo que registra frente a lo pautado.</Vacio></div>;
+  if (!bloque || !datos.datos) return <div class="panel"><Vacio ilustracion="semana" imagen="vacio-espera" icono="semana" titulo="Sin bloque">Cuando tenga un bloque, aquí verás lo que registra frente a lo pautado.</Vacio></div>;
   const { completo, ejercicios } = datos.datos;
   const sesiones = completo.semanas.slice().reverse().flatMap((w) => (completo.sesiones[w.id] || []).slice().reverse().map((s) => ({ ...s, semana: w })))
     .filter((s) => s.completada || (completo.pautas[s.id] || []).some((p) => completo.series[p.id]?.length));

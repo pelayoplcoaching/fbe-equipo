@@ -187,7 +187,7 @@ export function RevisionSemanal({ abrirAtleta }) {
         <ErrorCaja error={res.error} reintentar={() => res.recargar()} />
       ) : atras > 0 ? <SemanaPasada lunes={lunesVisto} abrirAtleta={abrirAtleta} />
         : !todas.length ? (
-        <div class="panel"><Vacio ilustracion="atletas" titulo="Aún no tienes atletas">Cuando des de alta a alguien, saldrá aquí para tu revisión de cada semana.</Vacio></div>
+        <div class="panel"><Vacio ilustracion="atletas" imagen="vacio-comunidad" titulo="Aún no tienes atletas">Cuando des de alta a alguien, saldrá aquí para tu revisión de cada semana.</Vacio></div>
       ) : cierre ? (
         <CierreRevision filas={filas} abrirAtleta={abrirAtleta} alSeguir={() => setCierre(false)} />
       ) : foco && enFoco ? (

@@ -219,7 +219,7 @@ export function RadarContacto({ abrirAtleta }) {
       {res.cargando && !datos ? <Siluetas forma="lista" n={6} texto="Cargando el contacto con tus atletas" /> : res.error ? (
         <ErrorCaja error={res.error} reintentar={() => res.recargar()} />
       ) : !filas.length && !otros.invitado.length && !otros.pausado.length ? (
-        <div class="panel"><Vacio ilustracion="atletas" titulo="Aún no tienes atletas activos">Cuando alguien active su cuenta, saldrá aquí con el contacto que lleváis.</Vacio></div>
+        <div class="panel"><Vacio ilustracion="atletas" imagen="vacio-comunidad" titulo="Aún no tienes atletas activos">Cuando alguien active su cuenta, saldrá aquí con el contacto que lleváis.</Vacio></div>
       ) : ronda ? (
         <div class="pila">
           <div class="panel panel-pad rad-ronda" role="status">

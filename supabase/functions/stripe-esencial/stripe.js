@@ -108,10 +108,12 @@ export function correoInvitacion(r, env = {}) {
   const url = appDe(env);
   const enlace = enlaceInvitacion(url, r.codigo, true);
   const cuerpo = mensajeInvitacion({ nombre: r.nombre, codigo: r.codigo, url, esencial: true, inicio: r.inicio || null, caduca: r.caduca || null });
-  // El HTML: el mismo texto, con el enlace como enlace (y como botón)
-  const partes = cuerpo.split(enlace).map(escapar);
+  // El HTML: el mismo texto, con el enlace como enlace (y como botón). (primer lunes, 18/12/2026) el código, entero en una
+  // línea y en una pastilla, para leerlo y copiarlo sin que se parta en el móvil; el enlace largo se parte donde haga falta
+  const pastilla = (t) => t.split(escapar(r.codigo)).join(`<span style="white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.02em;background:#efedfb;color:#2b1f7a;padding:1px 6px;border-radius:6px">${escapar(r.codigo)}</span>`);
+  const partes = cuerpo.split(enlace).map((t) => pastilla(escapar(t)));
   const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.55;color:#1d1b2e;max-width:560px">
-<p>${partes.join(`<a href="${escapar(enlace)}" style="color:#4f3ad9">${escapar(enlace)}</a>`)}</p>
+<p>${partes.join(`<a href="${escapar(enlace)}" style="color:#4f3ad9;word-break:break-all">${escapar(enlace)}</a>`)}</p>
 <p style="margin:24px 0"><a href="${escapar(enlace)}" style="display:inline-block;background:#4f3ad9;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px">Activa tu cuenta</a></p>
 <p style="color:#6b6880;font-size:13px">FBE Esencial · Fuerza Basada en Evidencia</p></div>`;
   return { asunto: ASUNTO_ESENCIAL, texto: cuerpo, html };
