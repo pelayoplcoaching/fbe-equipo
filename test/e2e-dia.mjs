@@ -29,8 +29,17 @@ export async function probarDia({ navegador, check, base = 'http://localhost:417
     else {
       const t = (await fila.textContent().catch(() => '')) || '';
       check(await fila.count() === 1 && /^Mañana\S/.test(t.trim()) && await fila.locator('svg.kd-manana-arte').count() === 1, `(570) a las 22:20, quien entrena mañana ve la fila «Mañana» con su sesión y su dibujo («${t.trim()}»)`);
-      const caja = await fila.boundingBox();
-      const td = await p.locator('.tu-dia').first().boundingBox().catch(() => null);
+      // (18/12/2026) se mide con Hoy ya quieto: lo de arriba puede terminar de llegar un momento después (y a veces se
+      // medía «Tu día» antes de colocarse, por eso esta comprobación fallaba a la primera de cuando en cuando)
+      let caja = null, td = null;
+      for (let i = 0; i < 12; i++) {
+        const c = await fila.boundingBox(), d = await p.locator('.tu-dia').first().boundingBox().catch(() => null);
+        const igual = caja && c && Math.abs(c.y - caja.y) < 1 && (!d || (td && Math.abs(d.y - td.y) < 1 && Math.abs(d.height - td.height) < 1));
+        caja = c; td = d;
+        if (igual) break;
+        await p.clock.runFor(250);
+        await p.waitForTimeout(50);
+      }
       check(!!caja && caja.width <= 390 && caja.height >= 56 && caja.height <= 96 && (!td || caja.y >= td.y + td.height - 2), `(570) es una fila fina, debajo de «Tu día» (${caja ? Math.round(caja.height) : '?'} px de alto)`);
       await fila.click();
       check(await p.locator('.portada-sesion, .portada-vista, .sesion-vista').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false), '(570) tocarla enseña la sesión');

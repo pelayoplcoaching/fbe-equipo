@@ -135,6 +135,9 @@ export async function probarEsencialLlegada({ navegador, check, base = 'http://l
     await p.getByRole('button', { name: 'Confirmar mi cuenta' }).click();
     const planes = p.locator('.esc-planes');
     const hayPlanes = await planes.waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
+    // (18/12/2026) los planes y «Qué pasa al suscribirte» llegan un momento después que la pantalla (se cargan los precios):
+    // leerla antes era lo que hacía fallar esta parte a la primera una de cada pocas veces
+    await p.locator('.esc-pasos').waitFor({ timeout: 15000 }).catch(() => {});
     const tpl = hayPlanes ? await planes.textContent() : '';
     check(hayPlanes && /Tu plan\s*Torso y pierna · Máquinas y mancuernas · 4 días · Gimnasio/.test(tpl) && /empiezas el lunes/.test(tpl), 'con el código bueno, los planes, con «Tu plan» arriba (y su lunes)');
     check(/Tus preguntas de salud\./.test(tpl) && /La de tu plan sale la primera/.test(tpl) && !/Unos minutos: tu experiencia/.test(tpl), '«Qué pasa al suscribirte», a su medida: solo le queda lo de salud');
