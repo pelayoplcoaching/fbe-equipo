@@ -38,6 +38,8 @@ export const TIPOS_COACH = [
   ['cuestionario_recibido', 'Cuestionarios', 'Cuando alguien completa o actualiza el suyo'],
   ['tarea_hecha', 'Tareas hechas', 'Cuando alguien hace una de las tareas que le pones'],
   ['comunidad', 'Equipo', 'Reacciones y comentarios en tus avisos del muro, menciones, y cuando alguien te avisa de algo'],
+  // (18/12/2026, migración 140) el resumen de FBE Esencial
+  ['esencial_lunes', 'FBE Esencial', 'Los lunes a las 9:00, cómo fue la semana; y el día 1, lo más buscado sin respuesta'],
 ];
 export const RECORDATORIOS = ['sesion_hoy', 'checkin', 'habitos', 'nutricion', 'repaso', 'suplementos', 'protocolos'];
 

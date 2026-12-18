@@ -14,7 +14,7 @@ export const GRUPOS_ATLETA = [
 // Quien va por su cuenta (FBE Esencial): lo «de tu coach» son los de Pelayo y lo que le prepara la app
 export const GRUPOS_SIN_COACH = GRUPOS_ATLETA.map((g) => (g[0] === 'coach' ? ['coach', 'De Pelayo y de la app', g[2], g[3]] : g));
 export const GRUPOS_COACH = [
-  ['atletas', 'De tus atletas', 'atletas', ['mensaje', 'checkin_recibido', 'video_recibido', 'sesion_hecha', 'cuestionario_recibido', 'tarea_hecha']],
+  ['atletas', 'De tus atletas', 'atletas', ['mensaje', 'checkin_recibido', 'video_recibido', 'sesion_hecha', 'cuestionario_recibido', 'tarea_hecha', 'esencial_lunes']],
   ['equipo', 'Equipo', 'equipo', ['comunidad']],
 ];
 
@@ -69,6 +69,7 @@ const EJEMPLOS = {
   sesion_hecha: ['Ana ha terminado Pierna A', 'Ya puedes revisarla.'],
   cuestionario_recibido: ['Ana ha completado su cuestionario', ''],
   tarea_hecha: ['Ana ha hecho su tarea', 'La tienes en Revisar.'],
+  esencial_lunes: ['Tu lunes de FBE Esencial', 'La semana pasada entrenaron 18 de 24. Altas: 2. Bajas: 1 (precio).'],
 };
 // Quien va por su cuenta no tiene coach: los ejemplos cuyo texto nombra a «tu coach» no se le enseñan
 const NOMBRAN_AL_COACH = new Set(['cuestionario']);

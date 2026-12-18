@@ -112,7 +112,7 @@ console.log('\nLa migración 132 (PGlite)');
   await su();
   check(await falla(`insert into public.salud_diaria (atleta_id, fecha, menopausia) values ($1, '2026-01-01', 'x')`, [aa]), 'la base solo acepta peri, meno o no');
   const m132 = leer('supabase/migraciones/132_zonas_menopausia.sql');
-  check(/values \(132\)/.test(m132) && /where numero = 131\)/.test(m132) && /MIGRACION_ULTIMA = 13[2-9]/.test(leer('web/src/datos/migracion.js')), 'con su cabecera, su número y la app la espera');
+  check(/values \(132\)/.test(m132) && /where numero = 131\)/.test(m132) && Number(/MIGRACION_ULTIMA = (\d+)/.exec(leer('web/src/datos/migracion.js'))?.[1]) >= 132, 'con su cabecera, su número y la app la espera');
 }
 
 console.log('\nLo nativo, enchufado (se compila en GitHub)');

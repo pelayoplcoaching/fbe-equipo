@@ -53,7 +53,7 @@ export const GRUPO_APNS = {
   sesion_hoy: 'entreno', descanso: 'entreno',
   checkin: 'recordatorios', habitos: 'recordatorios', nutricion: 'recordatorios', suplementos: 'recordatorios', protocolos: 'recordatorios', repaso: 'recordatorios',
   comunidad: 'equipo',
-  mensaje: 'atletas', checkin_recibido: 'atletas', video_recibido: 'atletas', sesion_hecha: 'atletas', cuestionario_recibido: 'atletas', tarea_hecha: 'atletas',
+  mensaje: 'atletas', checkin_recibido: 'atletas', video_recibido: 'atletas', sesion_hecha: 'atletas', cuestionario_recibido: 'atletas', tarea_hecha: 'atletas', esencial_lunes: 'atletas',
 };
 // Lo que lleva el aviso: el título y el texto, con sonido, en el hilo de su grupo; «url», la pantalla que abre al tocarlo
 // (y la que, al abrirla, lo quita de la pantalla bloqueada); «tipo», el suyo

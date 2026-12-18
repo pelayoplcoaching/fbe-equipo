@@ -6,6 +6,12 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.337': {
+    // (18/12/2026: la tanda del fin de semana, aprobada por Pelayo a las 14:09. Los avisos que piden algo, de tres en tres
+    // («Ver 2 avisos más»), Revisar con «Revisado» y «Comentar» delante y lo demás en «Más», lo que lee VoiceOver igual que lo
+    // que se ve, los copos quietos durante la sesión y, para el coach, «Tu lunes de FBE Esencial» (se enciende solo, en sus
+    // avisos). Nada que contar en una hoja: aquí no sale nada)
+  },
   '0.336': {
     // (17/12/2026: FBE Esencial pagado en la web, solo (punto 5, «Sí, empieza»): con la migración 137 y la función
     // stripe-esencial, a quien paga le llega su código por correo, si falla el cobro su plan queda en pausa y con la baja se
