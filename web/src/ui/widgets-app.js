@@ -13,6 +13,9 @@ import { fechaMadrid } from '../logica/fechas.js';
 import { rutaAprende, rutaDe } from '../logica/aprende-ruta.js';
 
 const W = () => pluginNativo('FbeWidgets');
+// (tanda del fin de semana, 18/12/2026) La sesión en la pantalla bloqueada: en el iPhone, la tarjeta en vivo (FbeWidgets); en
+// Android, un aviso fijo con los mismos botones (FbeSesion, nativa/android/.../FbeSesionPlugin.kt), con los mismos métodos
+const V = () => W() || (esAppAndroid() ? pluginNativo('FbeSesion') : null);
 export const hayWidgets = () => !!W();
 // (Android, 17/12/2026) En Android no hay widgets, pero las piezas se guardan igual (en memoria, sin mandarlas a ningún
 // sitio): con ellas, «Hecho» y «Me lo he comido» de los avisos saben qué marcar (marcarDesdeAviso)
@@ -189,7 +192,7 @@ async function apuntarMarcas(marcas, { api, backend }) {
 // fin e inicio en milisegundos; serie («Serie 3 de 4»), ejercicio y ahora («80 kg × 6»), si se saben
 const limpio = (t) => (t ? String(t).replace(/\s+/g, ' ').trim().slice(0, 60) : undefined);
 export function descansoVivo({ fin, inicio = Date.now(), serie = null, ejercicio = null, ahora = null } = {}) {
-  const P = W();
+  const P = V();
   if (!P?.descansoEmpezar || !(Number(fin) > Date.now())) return;
   const s = sesionDe();
   if (s) { enVivo = true; ultimaSesion = ''; }
@@ -200,14 +203,14 @@ export function descansoFuera() {
   ultimaSesion = '';
   if (sesionDe() && ponerSesionViva()) return;
   enVivo = false;
-  Promise.resolve(W()?.descansoTerminar?.()).catch(() => {});
+  Promise.resolve(V()?.descansoTerminar?.()).catch(() => {});
 }
 
 // ---------------------------------------------------------------- quién escribe, en los avisos
 // (mejoras nativas) El nombre y la foto del coach, para que sus mensajes lleguen con su foto (nativa/ios/App/FBEAvisos).
 // foto: la de la base (data:image/…;base64,…), pequeña
 export function guardarRemitente({ nombre = null, foto = null } = {}) {
-  const P = W();
+  const P = V();
   if (!P?.guardarRemitente) return;
   const m = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(foto || ''));
   const base64 = m && m[2].length < 250000 ? m[2] : undefined;
@@ -255,14 +258,14 @@ const sesionDe = () => {
   return emp;
 };
 export async function seguirSesion(atletaId) {
-  if (!W()?.sesionVivo || !atletaId) return;
+  if (!V()?.sesionVivo || !atletaId) return;
   atletaSesion = atletaId;
   if (!leerEnCursoF) { const m = await import('./en-curso.js'); leerEnCursoF = m.leerEnCurso; if (!oyendoSesion) { oyendoSesion = true; window.addEventListener(m.EVENTO_EN_CURSO, () => ponerSesionViva()); } }
   ponerSesionViva();
 }
 // La pone (o la pone al día); true si la sesión sigue en vivo
 function ponerSesionViva() {
-  const P = W();
+  const P = V();
   if (!P?.sesionVivo || !atletaSesion) return false;
   const x = sesionDe();
   // (nativas) lo que toca, para la cámara de la pantalla bloqueada («Grabar la serie»)
@@ -296,7 +299,7 @@ function ponerSesionViva() {
 
 // (tanda de diciembre) Las series marcadas «Hecha» fuera de la app (y se olvidan allí): [{ marca, t, kg?, reps? }]
 export async function tomarHechas() {
-  const P = W();
+  const P = V();
   if (!P?.seriesHechas) return [];
   try { const r = await P.seriesHechas(); return Array.isArray(r?.lista) ? r.lista.filter((h) => h && typeof h.marca === 'string') : []; } catch { return []; }
 }
@@ -304,7 +307,7 @@ export async function tomarHechas() {
 // Lo que se toca en la pantalla bloqueada llega como evento de la ventana («fbe-descanso», detail: { accion, fin })
 let oyendo = false;
 export function oirDescanso() {
-  const P = W();
+  const P = V();
   if (oyendo || !P?.addListener) return;
   oyendo = true;
   Promise.resolve(P.addListener('descanso', (d) => {

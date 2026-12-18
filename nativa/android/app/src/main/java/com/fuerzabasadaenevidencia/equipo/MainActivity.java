@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // (Android, rama app-android) El plugin propio de Health Connect: apuntar entrenos y atención plena (FbeSaludPlugin.kt)
         registerPlugin(FbeSaludPlugin.class);
+        // (18/12/2026) La sesión en la pantalla bloqueada (FbeSesionPlugin.kt y SesionAviso.kt)
+        registerPlugin(FbeSesionPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

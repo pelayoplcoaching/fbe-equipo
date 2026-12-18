@@ -44,6 +44,11 @@
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/colorAccent" />
 
+        <!-- (18/12/2026) Los botones del aviso de la sesión (SesionAviso.kt): «Hecha», el RPE, «+30 s» y «Saltar», sin abrir la app -->
+        <receiver
+            android:name=".SesionReceptor"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
