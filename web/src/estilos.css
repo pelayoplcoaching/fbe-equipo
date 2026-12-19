@@ -3796,6 +3796,8 @@ html[data-vv-ajuste]:not([data-teclado]) .chat-abajo { bottom: calc(136px + env(
 .doc-chat-ico { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--alerta); }
 .doc-chat-ico svg { width: 36px; height: 36px; }
 .doc-chat-ico span { position: absolute; bottom: 7px; font-size: 0.5625rem; font-weight: 800; letter-spacing: .02em; padding: 0 var(--esp-4); border-radius: var(--r-4); }
+/* (axe 4.14) PDF is drawing: it comes from data-t so it is not part of the accessible name */
+.doc-chat-ico span[data-t]::before { content: attr(data-t); }
 .doc-chat-texto { display: grid; gap: var(--esp-2); min-width: 0; }
 .doc-chat-nombre { font-size: var(--letra-14); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .doc-chat.mini { width: 100%; }

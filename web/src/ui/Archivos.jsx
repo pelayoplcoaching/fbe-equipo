@@ -557,8 +557,8 @@ export function CompararVideos({ videos: propios, nombreDe: nombrePropio, alCerr
                 {v ? <VerArchivo archivo={v} key={v.id} /> : <div class="medio medio-cargando peq secundario">Elige un vídeo</div>}
                 {v && (
                   <div class="fila-envolver comparar-marca">
-                    <button type="button" class="btn btn-peq" onClick={() => setMarcas((m) => ({ ...m, [v.id]: Math.round((reproductorDe(v.id)?.ahora() || 0) * 100) / 100 }))}
-                      aria-label={`Marcar aquí el inicio de la repetición (${k === 'a' ? 'izquierda' : 'derecha'})`}><Icono n="chincheta" /> Empieza aquí</button>
+                    <button type="button" class="btn btn-peq" onClick={() => setMarcas((m) => ({ ...m, [v.id]: Math.round((reproductorDe(v.id)?.ahora() || 0) * 100) / 100 }))}>
+                      <Icono n="chincheta" /> Empieza aquí<span class="sr">: el inicio de la repetición ({k === 'a' ? 'izquierda' : 'derecha'})</span></button>
                     {marcas[v.id] != null && <span class="mini secundario num">Inicio: {textoMomentoCorto(marcas[v.id])}</span>}
                   </div>
                 )}

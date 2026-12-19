@@ -29,6 +29,13 @@ function UnRecuerda({ r }) {
     </div>
   );
 }
+
+// (accesibilidad, axe 4.14) cortado por palabras, no a media palabra: así lo que se ve está, entero, en su nombre
+function cortoPorPalabras(t, max) {
+  if (t.length <= max) return t;
+  const c = t.slice(0, max - 2), i = c.lastIndexOf(' ');
+  return `${(i > max / 2 ? c.slice(0, i) : c).replace(/[\s,.;:]+$/, '')}…`;
+}
 export function RecuerdaEjercicio({ recordatorios = [] }) {
   if (!recordatorios.length) return null;
   return <div class="recuerdas pila-xs">{recordatorios.map((r) => <UnRecuerda key={r.id} r={r} />)}</div>;
@@ -92,7 +99,7 @@ export function RecordatoriosCoach({ video, ejercicio, nombreAtleta = 'Atleta', 
         <div class="fila-envolver recordatorio-sugeridos" role="group" aria-label="Fijar lo marcado a corregir">
           {sugeridos.slice(0, 4).map((p, i) => (
             <button key={i} type="button" class="btn btn-peq" disabled={ocupado} onClick={() => fijar(p.t, Number.isFinite(p.s) ? p.s : null)} aria-label={`Fijar como recordatorio: ${p.t}`}>
-              <Icono n="chincheta" /> {limpiarTextoRecordatorio(p.t).length > 48 ? `${limpiarTextoRecordatorio(p.t).slice(0, 46)}…` : limpiarTextoRecordatorio(p.t)}
+              <Icono n="chincheta" /> {cortoPorPalabras(limpiarTextoRecordatorio(p.t), 48)}
             </button>
           ))}
         </div>

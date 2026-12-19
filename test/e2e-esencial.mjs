@@ -800,7 +800,7 @@ export async function probarEsencial({ navegador, check, base = 'http://localhos
       }
       const enviar = p.getByRole('button', { name: /^Enviar$|Actualizar check-in/ });
       if (await enviar.isVisible().catch(() => false)) {
-        const fila = p.locator('button.ck-repaso-fila[aria-label^="Cambiar: ¿Te ha molestado algo?"]');
+        const fila = p.locator('button.ck-repaso-fila', { hasText: '¿Te ha molestado algo?' });
         if (!marcada && await fila.count()) { await fila.first().click().catch(() => {}); await p.waitForTimeout(450); continue; }
         await enviar.click().catch(() => {});
         enviado = true;

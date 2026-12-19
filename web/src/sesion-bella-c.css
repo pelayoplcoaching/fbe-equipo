@@ -48,8 +48,9 @@
 .sbella .temporizador.fin [class~="temporizador-etq"]:not(#s#s#s#s#s#s#s#s#s#s) { color: var(--verde-300); }
 /* (1039) El lobo de "!Vamos!", con su resplandor */
 .sbella .temporizador.fin [class~="vamos-lobo"]:not(#s#s#s#s#s#s#s#s#s#s) { filter: drop-shadow(0 0 var(--esp-8) var(--acento-a55)); }
-/* (1040) Con el descanso acabado, menos y mas tiempo bajan de tono: lo que toca es la serie */
-.sbella .temporizador.fin .ajustes button:not(#s#s#s#s#s#s#s#s#s#s) { opacity: .6; }
+/* (1040) Con el descanso acabado, menos y mas tiempo bajan de tono: lo que toca es la serie. (axe 4.14) Sin opacidad: pierden
+   el relleno y se quedan con el borde, y la letra conserva su contraste */
+.sbella .temporizador.fin .ajustes button:nth-child(n):not(#s#s#s#s#s#s#s#s#s#s) { background-color: transparent; box-shadow: none; border-color: color-mix(in srgb, currentColor 30%, transparent); }
 /* (1041) Y "Cerrar" pasa a boton secundario: no compite con la serie */
 .sbella .temporizador.fin .saltar:not(#s#s#s#s#s#s#s#s#s#s) { background-color: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 40%, transparent); }
 

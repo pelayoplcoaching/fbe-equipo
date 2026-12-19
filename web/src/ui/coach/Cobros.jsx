@@ -52,13 +52,15 @@ export function CobrosAtleta({ atleta }) {
           <ul class="panel lista cobros-lista">
             {pagos.map((p) => (
               <li key={p.id} class="cobro">
-                <button class="cobro-abrir panel-pad" onClick={() => setHoja({ pago: p })} aria-label={`${periodo(p)}, ${fmtEuros(p.importe)}, ${NOMBRE_ESTADO_PAGO[p.estado]}. Corregir`}>
+                {/* (accesibilidad, axe 4.14) su nombre es lo que se ve, en orden, y al final «Corregir» */}
+                <button class="cobro-abrir panel-pad" onClick={() => setHoja({ pago: p })}>
                   <span class="cobro-cab">
-                    <span class="cobro-periodo">{periodo(p)}</span>
-                    <span class="num cobro-importe">{fmtEuros(p.importe)}</span>
+                    <span class="cobro-periodo">{periodo(p)}</span>{' '}
+                    <span class="num cobro-importe">{fmtEuros(p.importe)}</span>{' '}
                     <span class={`chip ${CLASE_ESTADO[p.estado]}`}>{NOMBRE_ESTADO_PAGO[p.estado]}</span>
-                  </span>
+                  </span>{' '}
                   {(p.fecha_pago || p.metodo || p.nota) && <span class="mini terciario">{[p.estado === 'pagado' && p.fecha_pago && `Pagado el ${conAnio(p.fecha_pago)}`, p.metodo && NOMBRE_METODO[p.metodo], p.nota].filter(Boolean).join(' · ')}</span>}
+                  <span class="sr">. Corregir</span>
                 </button>
                 {p.estado !== 'pagado' && (
                   <div class="cobro-acciones">

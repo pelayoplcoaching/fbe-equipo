@@ -2340,7 +2340,7 @@ if (parte(PRINCIPAL)) try {
   await intv.locator('.intervalos-fase', { hasText: 'Trabajo' }).waitFor();
   check((await intv.locator('.intervalos-ronda').textContent()) === 'Ronda 1 de 6', 'tras la cuenta atrás: trabajo, ronda 1 de 6');
   await revisar('intervalos-marcha');
-  await intv.getByRole('button', { name: 'Pausar' }).click();
+  await intv.getByRole('button', { name: 'Pausa', exact: true }).click();
   const quieto = await intv.locator('.intervalos-cuenta').textContent();
   await p.waitForTimeout(1300);
   check(quieto === await intv.locator('.intervalos-cuenta').textContent(), 'en pausa, el reloj se para');
@@ -5801,7 +5801,7 @@ if (parte(PRINCIPAL)) try {
   check(await lienzo.locator('.forma').count() === 3 && await lienzo.locator('.forma.etiqueta text').textContent() === 'Rodillas'
     && /255, 107, 107|#FF6B6B/i.test(await lienzo.locator('.forma.aro').getAttribute('style')), 'flecha, texto y un círculo en rojo sobre el fotograma');
   for (let i = 0; i < 9; i++) await vidA.getByRole('button', { name: 'Fotograma siguiente' }).click();
-  await vidA.getByRole('button', { name: 'Que se vea hasta este momento' }).click();
+  await vidA.getByRole('button', { name: 'Hasta aquí: que se vea hasta este momento' }).click();
   check(/Visible de/.test(await vidA.locator('.rep-tramo').textContent()), '«Hasta aquí»: el dibujo se verá durante un tramo');
   await revisar('dibujo-v057');
   await vidA.getByRole('button', { name: 'Hecho' }).click();
@@ -5823,7 +5823,7 @@ if (parte(PRINCIPAL)) try {
   const comp = p.getByRole('dialog', { name: 'Comparar dos vídeos' });
   await comp.locator('video.medio').nth(1).waitFor();
   await comp.locator('.comparar-marca').first().waitFor();
-  for (const b of await comp.getByRole('button', { name: /Marcar aquí el inicio de la repetición/ }).all()) await b.click();
+  for (const b of await comp.getByRole('button', { name: /^Empieza aquí: el inicio de la repetición/ }).all()) await b.click();
   check((await comp.textContent()).includes('Alineados'), 'lado a lado: se marca el inicio de la repetición en cada uno y quedan alineados');
   await comp.getByRole('button', { name: 'Superpuestos' }).click();
   await comp.locator('.superpuestos-marco video').nth(1).waitFor();

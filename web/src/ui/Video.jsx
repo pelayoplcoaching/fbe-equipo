@@ -514,7 +514,7 @@ function BarraDibujo({ edicion, setEdicion, terminar, ahora }) {
         {ed.hasta != null
           ? <span class="mini">Visible de <b class="num">{textoMomento(ed.t0, true)}</b> a <b class="num">{textoMomento(ed.hasta, true)}</b> <button type="button" class="btn-texto mini" onClick={() => cambiar({ hasta: null })}>Quitar el tramo</button></span>
           : <span class="mini secundario">Se verá en este fotograma.</span>}
-        <button type="button" class="btn btn-peq" disabled={!(ahora > ed.t0 + 0.1)} onClick={() => cambiar({ hasta: ahora })} aria-label="Que se vea hasta este momento">Hasta aquí</button>
+        <button type="button" class="btn btn-peq" disabled={!(ahora > ed.t0 + 0.1)} onClick={() => cambiar({ hasta: ahora })} aria-label="Hasta aquí: que se vea hasta este momento">Hasta aquí</button>
       </div>
       <button type="button" class="btn btn-icono" aria-label="Deshacer la última forma" disabled={!ed.formas.length && !ed.enCurso} onClick={() => cambiar({ formas: ed.enCurso ? ed.formas : ed.formas.slice(0, -1), enCurso: null })}><Icono n="reiniciar" /></button>
       <button type="button" class="btn" onClick={() => { ed.alTerminar?.(null); setEdicion(null); }}>Cancelar</button>

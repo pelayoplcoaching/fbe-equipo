@@ -188,7 +188,7 @@ function EnMarcha({ config, alParar, alCerrar, alTerminar }) {
             )}
           </div>
           <div class="intervalos-controles">
-            <button class="btn btn-grande btn-blanco" onClick={alternarPausa} aria-label={pausa ? 'Seguir' : 'Pausar'}><Icono n={pausa ? 'play' : 'pausa'} /> {pausa ? 'Seguir' : 'Pausa'}</button>
+            <button class="btn btn-grande btn-blanco" onClick={alternarPausa}><Icono n={pausa ? 'play' : 'pausa'} /> {pausa ? 'Seguir' : 'Pausa'}</button>
             <button class="btn btn-grande plano btn-sobre" onClick={saltar} aria-label="Saltar a la siguiente fase"><Icono n="derecha" /> Saltar</button>
           </div>
           <div class="intervalos-barra" role="progressbar" aria-label="Avance total" aria-valuemin="0" aria-valuemax={Math.round(total)} aria-valuenow={Math.round(Math.min(t, total))}>

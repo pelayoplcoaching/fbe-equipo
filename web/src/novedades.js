@@ -6,6 +6,10 @@
 // · No sale nunca la primera vez que se abre la app en un móvil ni a una cuenta nueva, ni en mitad de una sesión (espera a
 //   la próxima vez que se abre Hoy).
 export const NOVEDADES = {
+  '0.340': {
+    // (19/12/2026: el coach guarda en la corrección los ángulos del análisis automático y «Mi técnica» enseña cómo evolucionan;
+    // y lo que lee VoiceOver, tercera vuelta. Experimental y en su sitio: sin hoja)
+  },
   '0.339': {
     // (19/12/2026: la palanca en el análisis automático, «Tu año como coach» y el arreglo de «Tu año en FBE», que se cerraba
     // al abrirlo. Lo nuevo sale en su sitio (el análisis sigue siendo experimental) y lo del coach es solo suyo: sin hoja)

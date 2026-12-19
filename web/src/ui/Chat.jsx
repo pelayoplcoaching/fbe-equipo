@@ -1777,7 +1777,7 @@ function MedioChat({ archivo, alAbrir, mini = false }) {
     );
   }
   return (
-    <button type="button" class={`medio-chat ${lista ? 'listo' : ''} ${mini ? 'mini' : ''} ${esFoto ? '' : 'es-video'}`} data-tipo={archivo.tipo} onClick={alAbrir} aria-label={esFoto ? 'Abrir la foto' : `Reproducir el vídeo${archivo.duracion_seg ? ` (${mmssCorto(archivo.duracion_seg)})` : ''}`}>
+    <button type="button" class={`medio-chat ${lista ? 'listo' : ''} ${mini ? 'mini' : ''} ${esFoto ? '' : 'es-video'}`} data-tipo={archivo.tipo} onClick={alAbrir} aria-label={esFoto ? 'Abrir la foto' : `Reproducir el vídeo${archivo.duracion_seg ? ` de ${mmssCorto(archivo.duracion_seg)}` : ''}`}>
       <span class="medio-chat-hueco" aria-hidden="true" />
       {url && (esFoto || conPoster
         ? <img key={`${url}:${intento}`} src={url} alt="" loading="lazy" onLoad={() => setLista(true)} onError={error} />

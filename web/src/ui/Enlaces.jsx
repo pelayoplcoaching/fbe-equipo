@@ -57,9 +57,11 @@ export function TextoChat({ id = null, texto, clase = '', resaltar: consulta = '
       {/* (YouTube) en el chat, el vídeo se ve dentro de la burbuja */}
       {videos.map((v) => <VideoYoutube key={v.youtube} url={v.v} notas={videos.length === 1 ? texto : ''} compacto clase="vista-youtube-yt" />)}
       {tarjeta && (
-        <a class="vista-enlace" href={otro.v} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${otro.youtube ? 'el vídeo de YouTube' : tarjeta.dominio} (en otra pestaña)`}>
+        // (accesibilidad, axe 4.14) su nombre es lo que se ve (la web y la ruta) y, al final, que se abre en otra pestaña
+        <a class="vista-enlace" href={otro.v} target="_blank" rel="noopener noreferrer">
           <span class="vista-enlace-ico" aria-hidden="true"><Icono n={otro.youtube ? 'video' : 'enlace'} /></span>
-          <span class="pila-xs"><strong class="vista-enlace-dominio">{otro.youtube ? 'YouTube' : tarjeta.dominio}</strong>{tarjeta.ruta && <span class="mini secundario vista-enlace-ruta">{tarjeta.ruta}</span>}</span>
+          <span class="pila-xs"><strong class="vista-enlace-dominio">{otro.youtube ? 'YouTube' : tarjeta.dominio}</strong>{tarjeta.ruta && <>{' '}<span class="mini secundario vista-enlace-ruta">{tarjeta.ruta}</span></>}</span>
+          <span class="sr">. Abrir en otra pestaña</span>
         </a>
       )}
     </>

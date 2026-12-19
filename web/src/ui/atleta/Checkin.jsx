@@ -576,9 +576,10 @@ export function Checkin({ salud, recargarConsentimientos, checkinSemana, releer 
             <ul class="lista ck-repaso">
               {pasos.map((x, i) => (
                 <li key={x.id}>
-                  <button type="button" class="ck-repaso-fila" onClick={() => ir(i, true)} aria-label={`Cambiar: ${x.titulo}. ${x.resumen || 'Sin contestar'}`}>
-                    <span class="pila-xs"><span class="peq secundario">{x.titulo}</span><span class={x.resumen ? 'ck-resp' : 'ck-resp terciario'}>{x.resumen || 'Sin contestar'}</span></span>
-                    <Icono n="editar" />
+                  {/* (accesibilidad, axe 4.14) su nombre es lo que se ve (la pregunta y la respuesta) y, al final, «Cambiar» */}
+                  <button type="button" class="ck-repaso-fila" onClick={() => ir(i, true)}>
+                    <span class="pila-xs"><span class="peq secundario">{x.titulo}</span>{' '}<span class={x.resumen ? 'ck-resp' : 'ck-resp terciario'}>{x.resumen || 'Sin contestar'}</span></span>
+                    <Icono n="editar" /><span class="sr">. Cambiar</span>
                   </button>
                 </li>
               ))}

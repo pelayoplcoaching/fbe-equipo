@@ -210,12 +210,13 @@ export function AvisosZona() {
             const t = mensajeDe(lista.datos, momentoZona(z));
             return (
               <li key={z}>
-                <button class="fila-ios fila-boton" data-zona={z} onClick={() => setEditar(z)} aria-label={`${NOMBRE_ZONA_TU[z]}: ${t ? 'cambiar el aviso' : 'escribir el aviso'}`}>
+                {/* (accesibilidad, axe 4.14) su nombre es lo que se ve (la zona y su aviso) y, al final, lo que hace */}
+                <button class="fila-ios fila-boton" data-zona={z} onClick={() => setEditar(z)}>
                   <span class="fila-ios-texto">
-                    <span class="fila-ios-titulo">{NOMBRE_ZONA_TU[z].replace(/^Tu /, '').replace(/^./, (c) => c.toLocaleUpperCase('es'))}</span>
+                    <span class="fila-ios-titulo">{NOMBRE_ZONA_TU[z].replace(/^Tu /, '').replace(/^./, (c) => c.toLocaleUpperCase('es'))}</span>{' '}
                     <span class="peq terciario">{t || 'Sin aviso: no sale nada'}</span>
                   </span>
-                  <Icono n="editar" />
+                  <Icono n="editar" /><span class="sr">. {t ? 'Cambiar el aviso' : 'Escribir el aviso'}</span>
                 </button>
               </li>
             );
