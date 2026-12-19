@@ -297,3 +297,19 @@
 .c19-tag:not(#e#e#e#e#e#e#e#e#e#e#e#e):hover { background: var(--acento-a22); }
 .c19-tag:not(#e#e#e#e#e#e#e#e#e#e#e#e):focus-visible { outline: var(--filo-fuerte) solid var(--foco); outline-offset: var(--esp-2); }
 .c19-tag-sug:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex: none; color: var(--morado); font-weight: 700; }
+
+/* ---- (A2 #45, 19/12) El calendario del mes del coach: un color por tipo (eventos en morado, lo programado en azul, los
+   retos en oro y las competiciones en verde), la leyenda con sus cifras y cada cosa del dia con su icono */
+.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e) { --cal: var(--info-solido); }
+.c19-cal-reto:not(#e#e#e#e#e#e#e#e#e#e#e#e) { --cal: var(--oro-400); }
+.c19-cal-competicion:not(#e#e#e#e#e#e#e#e#e#e#e#e) { --cal: var(--ok-solido); }
+.c19-cal-evento:not(#e#e#e#e#e#e#e#e#e#e#e#e) { --cal: var(--morado); }
+i.c19-cal-programado:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-reto:not(#e#e#e#e#e#e#e#e#e#e#e#e), i.c19-cal-competicion:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: var(--cal); }
+.c19-cal-leyenda:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; flex-wrap: wrap; gap: var(--esp-6) var(--esp-12); margin: 0; padding: 0; list-style: none; color: var(--tinta-2); font-size: var(--letra-12); }
+.c19-cal-ley:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: inline-flex; align-items: center; gap: var(--esp-6); }
+.c19-cal-ley:not(#e#e#e#e#e#e#e#e#e#e#e#e) > i { width: 8px; height: 8px; border-radius: 50%; background: var(--cal); }
+.c19-cal-ley:not(#e#e#e#e#e#e#e#e#e#e#e#e) > b { color: var(--tinta); }
+.c19-cal-cosa:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: flex; align-items: center; gap: var(--esp-10); padding: var(--esp-8) var(--esp-4); }
+.c19-cal-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e) { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--r-10); background: var(--hoja-2); color: var(--cal); }
+.c19-cal-ico:not(#e#e#e#e#e#e#e#e#e#e#e#e) > svg { width: var(--ico-18); height: var(--ico-18); }
+@media (forced-colors: active) { .c19-cal-ley:not(#e#e#e#e#e#e#e#e#e#e#e#e) > i, i[class^="c19-cal-"]:not(#e#e#e#e#e#e#e#e#e#e#e#e) { background: CanvasText; } }

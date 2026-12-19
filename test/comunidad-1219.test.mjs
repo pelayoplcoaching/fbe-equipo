@@ -6,6 +6,8 @@ import { crearBackendMemoria } from '../web/src/datos/backend-memoria.js';
 import { semillaDemo } from '../web/src/datos/semilla-demo.js';
 import { crearApi } from '../web/src/datos/api.js';
 import { comunidad1219, falta141, AVISO_141 } from '../web/src/datos/api-comunidad1219.js';
+import { cosasDelMes, cuentaPorTipo, textoDiaCalendario, TIPOS_CALENDARIO } from '../web/src/logica/calendario-mes.js';
+import { partesMadrid } from '../web/src/logica/fechas.js';
 
 let ok = 0, mal = 0;
 const check = (c, m) => { if (c) { ok++; console.log(`  ✓ ${m}`); } else { mal++; console.log(`  ✗ ${m}`); } };
@@ -146,6 +148,45 @@ console.log('\n«#sentadilla» en el muro (logica/etiquetas.js)');
     && E.sugerenciasEtiqueta('pre', fichas, 1).length === 1, 'las fichas que se proponen: por el principio del nombre o de una palabra, con 2 letras o más y como mucho las que se pidan');
   const r = E.insertarEtiqueta('Hoy toca #sent con calma', en, 'Sentadilla con barra alta');
   check(r.texto === 'Hoy toca #sentadilla-barra-alta con calma' && r.cursor === 9 + '#sentadilla-barra-alta'.length + 1, 'al elegir una, se pone su etiqueta en lugar de lo escrito');
+}
+
+// ---------------------------------------------------------------- (A2 #45) El calendario del mes del coach
+console.log('\nEl calendario del mes (logica/calendario-mes.js)');
+{
+  const eventos = [
+    { id: 'e1', titulo: 'Quedada en el parque', empieza_en: '2026-12-20T09:00:00Z' },
+    { id: 'e2', titulo: 'Del mes que viene', empieza_en: '2027-01-03T09:00:00Z' },
+    // las 23:30 en UTC del 31 son ya el 1 de enero en Madrid: no es de diciembre
+    { id: 'e3', titulo: 'Nochevieja', empieza_en: '2026-12-31T23:30:00Z' },
+  ];
+  const programados = [
+    { id: 'p1', tipo: 'aviso', texto: 'Esta semana   descargamos: menos series y más técnica, que llega la Navidad y hay que llegar con ganas a enero', publicar_en: '2026-12-22T07:00:00Z' },
+    { id: 'p2', tipo: 'encuesta', texto: '¿Quedada el 27?', publicar_en: '2026-12-20T17:15:00Z' },
+    { id: 'p3', tipo: 'aviso', texto: 'Sin fecha', publicar_en: null },
+  ];
+  const retos = [
+    { id: 'r1', titulo: 'Diciembre sin fallar', desde: '2026-12-01', hasta: '2026-12-31' },
+    { id: 'r2', titulo: 'De noviembre', desde: '2026-11-03', hasta: '2026-12-02' },
+    { id: 'r3', titulo: 'Un día', desde: '2026-12-20', hasta: '2026-12-20' },
+  ];
+  const competiciones = [{ id: 'c1', nombre: 'Ana L.', titulo: 'Campeonato de Madrid', deporte: 'powerlifting', fecha: '2026-12-20', lugar: 'Madrid' }];
+  const cosas = cosasDelMes({ clave: '2026-12', eventos, programados, retos, competiciones, partes: partesMadrid, deporte: (k) => (k === 'powerlifting' ? 'Powerlifting' : 'Otro') });
+  const de = (d) => cosas.filter((c) => c.fecha === d).map((c) => c.titulo);
+  check(cosas.length === 8 && !cosas.some((c) => /mes que viene|Nochevieja|Sin fecha/.test(`${c.titulo} ${c.detalle}`)), 'solo lo del mes, en la fecha de Madrid (lo de enero, fuera; lo programado sin fecha, fuera)');
+  check(JSON.stringify(de('2026-12-20')) === JSON.stringify(['Empieza el reto «Un día»', 'Compite Ana L.: Campeonato de Madrid', 'Quedada en el parque', 'Encuesta programada']),
+    'en un día: primero lo que dura el día (el reto, la competición) y luego por hora (la quedada a las 10:00, la encuesta a las 18:15)');
+  check(de('2026-12-01')[0] === 'Empieza el reto «Diciembre sin fallar»' && de('2026-12-31')[0] === 'Acaba el reto «Diciembre sin fallar»' && de('2026-12-02')[0] === 'Acaba el reto «De noviembre»'
+    && cosas.filter((c) => c.x.id === 'r3').length === 1, 'los retos, el día que empiezan y el que acaban (si es el mismo, una vez; si empezó el mes anterior, solo cuando acaba)');
+  const p1 = cosas.find((c) => c.clave === 'p-p1');
+  check(p1.tipo === 'programado' && p1.titulo === 'Aviso programado' && p1.hora === '08:00' && p1.detalle.length <= 70 && p1.detalle.endsWith('…') && !/\s{2}/.test(p1.detalle),
+    'lo programado: «Aviso programado», la hora a la que sale (en Madrid) y el principio del texto');
+  check(cosas.find((c) => c.tipo === 'competicion').detalle === 'Powerlifting · Madrid', 'la competición, con el deporte y el sitio');
+  const ley = cuentaPorTipo(cosas);
+  check(JSON.stringify(ley.map((l) => [l.tipo, l.n])) === JSON.stringify([['evento', 1], ['programado', 2], ['reto', 4], ['competicion', 1]]) && ley[0].texto === TIPOS_CALENDARIO[0][1],
+    'la leyenda: cuántas hay de cada tipo, en el orden de siempre');
+  check(cuentaPorTipo(cosasDelMes({ clave: '2026-12', eventos: [eventos[0]], partes: partesMadrid })).length === 1, 'un atleta (solo eventos) no tiene leyenda que enseñar');
+  check(textoDiaCalendario('2026-12-20', 4, true, (d) => `domingo ${Number(d.slice(8))}`) === 'domingo 20: 4 en el calendario (hoy)' && textoDiaCalendario('2026-12-21', 0, false, (d) => d) === '2026-12-21',
+    'cada día, para los lectores de pantalla, con cuántas cosas tiene');
 }
 
 // ---------------------------------------------------------------- (141) con la demo, que hace lo mismo que la migración

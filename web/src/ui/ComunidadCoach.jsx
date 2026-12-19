@@ -20,6 +20,11 @@ import { PanelParticipacion, HojaNormasEquipoCoach, TextoNormasEquipo } from './
 // (114) la lista de espera y el calendario del equipo
 import { EsperaEvento, useCon114 } from './ComunidadTanda2.jsx';
 import { mesCalendario, diasParaEvento, textoFaltan } from '../logica/comunidad114.js';
+// (A2 #45) el calendario del mes del coach: lo programado, los retos y las competiciones junto a los eventos
+import { cosasDelMes, cuentaPorTipo, textoDiaCalendario } from '../logica/calendario-mes.js';
+import { useComunidad1219 } from './AnioEquipo.jsx';
+import { useCon141 } from './Comunidad141.jsx';
+import { DEPORTES_COMPETICION } from '../datos/api-comunidad1219.js';
 
 // ---------------------------------------------------------------- eventos y quedadas
 // La fecha corta de un evento («sáb 8 nov, 10:00», hora de Madrid) y su día en dos líneas para la tarjeta
@@ -166,7 +171,7 @@ export function Proximos({ coach = false, cambios = 0, alCambiar = null, propone
         <h2 id="eq-proximos-t" class="pr-t"><Icono n="calendario" /> Próximos</h2>
         <span class="fila pr-botones">
           {/* (11, segunda tanda) los eventos y quedadas del mes, en un calendario */}
-          <button type="button" class="btn btn-icono plano pr-cal" aria-label="Ver el calendario del equipo" title="Calendario del equipo" onClick={() => setCalendario(true)}><Icono n="calendario" /></button>
+          <button type="button" class="btn btn-icono plano pr-cal" aria-label={coach ? 'Ver el calendario del mes' : 'Ver el calendario del equipo'} title={coach ? 'Calendario del mes' : 'Calendario del equipo'} onClick={() => setCalendario(true)}><Icono n="calendario" /></button>
           {coach && <button type="button" class="btn btn-peq" onClick={() => setEditar({})}><Icono n="mas" /> Nuevo evento</button>}
           {!coach && puedoProponer && <button type="button" class="btn btn-peq" onClick={() => setEditar({})}><Icono n="mas" /> Proponer una quedada</button>}
         </span>
@@ -203,6 +208,8 @@ export function Proximos({ coach = false, cambios = 0, alCambiar = null, propone
 const DIAS_SEMANA = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']];
 export function HojaCalendarioEquipo({ coach = false, alCerrar, alCambiar = null }) {
   const { api } = useApp();
+  const c19 = useComunidad1219();
+  const con141 = useCon141();
   const hoy = fechaMadrid();
   const [mes, setMes] = useState(() => ({ y: Number(hoy.slice(0, 4)), m: Number(hoy.slice(5, 7)) - 1 }));
   const [vuelta, setVuelta] = useState(0);
@@ -210,16 +217,27 @@ export function HojaCalendarioEquipo({ coach = false, alCerrar, alCambiar = null
   const [abierto, setAbierto] = useState(null);
   const clave = `${mes.y}-${String(mes.m + 1).padStart(2, '0')}`;
   const lista = useCarga(() => api.eventosComunidad({ desde: new Date(Date.UTC(mes.y, mes.m, 1) - 864e5).toISOString() }), [clave, vuelta]);
-  const fechaDe = (e) => partesMadrid(e.empieza_en).fecha;
-  const eventos = (lista.datos || []).filter((e) => fechaDe(e).startsWith(clave));
-  const semanas = mesCalendario(mes.y, mes.m, eventos, fechaDe);
+  // (A2 #45) el coach ve también lo programado, los retos del equipo y las competiciones (cada cosa, si la base la tiene)
+  const extra = useCarga(() => (coach ? Promise.all([
+    api.programadosComunidad().catch(() => []),
+    api.retosComunidad().catch(() => []),
+    con141 ? c19.competiciones().catch(() => []) : Promise.resolve([]),
+  ]) : Promise.resolve(null)), [coach, con141, vuelta]);
+  const [programados, retos, competiciones] = extra.datos || [[], [], []];
+  const deporte = (k) => DEPORTES_COMPETICION.find(([d]) => d === k)?.[1] || 'Otro';
+  const cosas = cosasDelMes({ clave, eventos: lista.datos || [], programados: coach ? programados : [], retos: coach ? retos : [], competiciones: coach ? competiciones : [], partes: partesMadrid, deporte });
+  const semanas = mesCalendario(mes.y, mes.m, cosas, (c) => c.fecha);
   const nombre = new Date(Date.UTC(mes.y, mes.m, 15)).toLocaleDateString('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const mover = (k) => { setDia(null); setMes(({ y, m }) => { const n = m + k; return { y: y + Math.floor(n / 12), m: ((n % 12) + 12) % 12 }; }); };
-  const delDia = dia ? eventos.filter((e) => fechaDe(e) === dia) : eventos;
+  const delDia = dia ? cosas.filter((c) => c.fecha === dia) : cosas;
+  const leyenda = coach ? cuentaPorTipo(cosas) : [];
   const actual = abierto && (lista.datos || []).find((x) => x.id === abierto);
   const recargar = async () => { setVuelta((v) => v + 1); await alCambiar?.(); };
+  const etiquetaDia = (c) => (coach ? textoDiaCalendario(c.dia, c.eventos.length, c.dia === hoy, fmtConDia)
+    : `${fmtConDia(c.dia)}${c.eventos.length ? `: ${c.eventos.length} ${c.eventos.length === 1 ? 'evento' : 'eventos'}` : ''}${c.dia === hoy ? ' (hoy)' : ''}`);
+  const punto = (c) => (c.tipo === 'evento' ? (c.x.cancelado_en ? 'cancelado' : c.x.miRespuesta === true ? 'voy' : '') : `c19-cal-${c.tipo}`);
   return (
-    <Hoja titulo="Calendario del equipo" alCerrar={alCerrar}>
+    <Hoja titulo={coach ? 'Calendario del mes' : 'Calendario del equipo'} alCerrar={alCerrar}>
       <div class="pila ceq-equipo">
         <div class="separa ceq-cab">
           <button type="button" class="btn btn-icono plano" aria-label="Mes anterior" onClick={() => mover(-1)}><Icono n="atras" /></button>
@@ -228,7 +246,7 @@ export function HojaCalendarioEquipo({ coach = false, alCerrar, alCambiar = null
         </div>
         {lista.cargando && !lista.datos ? <Cargando texto="Cargando el calendario" /> : (
           <table class="ceq-tabla">
-            <caption class="sr">Eventos y quedadas de {nombre}</caption>
+            <caption class="sr">{coach ? `Lo del equipo en ${nombre}: eventos y quedadas, lo programado, los retos y las competiciones` : `Eventos y quedadas de ${nombre}`}</caption>
             <thead><tr>{DIAS_SEMANA.map(([k, t]) => <th key={k} scope="col"><abbr title={t}>{k}</abbr></th>)}</tr></thead>
             <tbody>
               {semanas.map((sem, i) => (
@@ -237,10 +255,10 @@ export function HojaCalendarioEquipo({ coach = false, alCerrar, alCambiar = null
                     <td key={j}>
                       {c.dia && (
                         <button type="button" class={`ceq-dia${c.dia === hoy ? ' hoy' : ''}${c.dia === dia ? ' elegido' : ''}${c.eventos.length ? ' con' : ''}${c.dia < hoy ? ' pasado' : ''}`}
-                          aria-pressed={c.dia === dia ? 'true' : 'false'} aria-label={`${fmtConDia(c.dia)}${c.eventos.length ? `: ${c.eventos.length} ${c.eventos.length === 1 ? 'evento' : 'eventos'}` : ''}${c.dia === hoy ? ' (hoy)' : ''}`}
+                          aria-pressed={c.dia === dia ? 'true' : 'false'} aria-label={etiquetaDia(c)}
                           onClick={() => setDia(c.dia === dia ? null : c.dia)}>
                           <span class="num">{Number(c.dia.slice(8))}</span>
-                          {c.eventos.length > 0 && <span class="ceq-puntos" aria-hidden="true">{c.eventos.slice(0, 3).map((e) => <i key={e.id} class={e.cancelado_en ? 'cancelado' : e.miRespuesta === true ? 'voy' : ''} />)}</span>}
+                          {c.eventos.length > 0 && <span class="ceq-puntos" aria-hidden="true">{c.eventos.slice(0, 3).map((e) => <i key={e.clave} class={punto(e)} />)}</span>}
                         </button>
                       )}
                     </td>
@@ -250,22 +268,36 @@ export function HojaCalendarioEquipo({ coach = false, alCerrar, alCambiar = null
             </tbody>
           </table>
         )}
+        {/* (A2 #45) la leyenda de los puntos, con cuántas hay de cada en el mes */}
+        {leyenda.length > 1 && (
+          <ul class="c19-cal-leyenda" aria-label={`En ${nombre.split(' ')[0]}`}>
+            {leyenda.map((l) => <li key={l.tipo} class={`c19-cal-ley c19-cal-${l.tipo}`}><i aria-hidden="true" />{l.texto} <b class="num">{l.n}</b></li>)}
+          </ul>
+        )}
         <section class="pila-s" aria-live="polite">
           <h3 class="pe-sub">{dia ? fmtConDia(dia) : `Todo ${nombre.split(' ')[0]}`}</h3>
           {!delDia.length ? <p class="peq secundario">{dia ? 'Nada ese día.' : 'Nada este mes.'}</p> : (
             <ul class="lista pr-lista">
-              {delDia.map((e) => (
-                <li key={e.id}>
-                  <button type="button" class="pr-item" onClick={() => setAbierto(e.id)}>
-                    <DiaEvento e={e} />
+              {delDia.map((c) => (c.tipo === 'evento' ? (
+                <li key={c.clave}>
+                  <button type="button" class="pr-item" onClick={() => setAbierto(c.x.id)}>
+                    <DiaEvento e={c.x} />
                     <span class="pila-xs pr-texto">
-                      <span class="pr-titulo">{e.titulo}</span>
-                      <span class="mini terciario">{e.cancelado_en ? 'Cancelado' : `${cuandoEvento(e)} · ${e.miRespuesta === true ? 'Vas' : `${e.van.length} ${e.van.length === 1 ? 'va' : 'van'}`}`}</span>
+                      <span class="pr-titulo">{c.x.titulo}</span>
+                      <span class="mini terciario">{c.x.cancelado_en ? 'Cancelado' : `${cuandoEvento(c.x)} · ${c.x.miRespuesta === true ? 'Vas' : `${c.x.van.length} ${c.x.van.length === 1 ? 'va' : 'van'}`}`}</span>
                     </span>
                     <Icono n="derecha" />
                   </button>
                 </li>
-              ))}
+              ) : (
+                <li key={c.clave} class={`c19-cal-cosa c19-cal-${c.tipo}`}>
+                  <span class="c19-cal-ico" aria-hidden="true"><Icono n={c.tipo === 'programado' ? 'reloj' : c.tipo === 'reto' ? 'bandera' : 'trofeo'} /></span>
+                  <span class="pila-xs pr-texto">
+                    <span class="pr-titulo">{c.titulo}</span>
+                    <span class="mini terciario">{[!dia && fmtCorta(c.fecha), c.hora && `sale a las ${c.hora}`, c.detalle].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </li>
+              )))}
             </ul>
           )}
         </section>

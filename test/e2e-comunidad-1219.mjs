@@ -186,6 +186,8 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
 
   // El coach: las preguntas por contestar
   const ctx2 = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', timezoneId: 'Europe/Madrid', reducedMotion: 'reduce', colorScheme: process.env.OSCURO ? 'dark' : 'light', bypassCSP: true });
+  // (A2 #45) con la misma fecha que el resto, para que el calendario del mes tenga siempre los mismos retos
+  await ctx2.clock.install({ time: new Date('2026-12-19T10:30:00+01:00') });
   const p2 = await ctx2.newPage();
   p2.on('pageerror', (e) => errores.push(e.message));
   try {
@@ -243,6 +245,25 @@ export async function probarComunidad1219({ navegador, check, base = 'http://loc
     const hc = p2.locator('[role=dialog]').last();
     await hc.waitFor({ timeout: 10000 });
     check(/día de pierna/.test((await hc.textContent()) || ''), '«Contestar» abre la pregunta con sus comentarios');
+    await p2.keyboard.press('Escape'); await p2.waitForTimeout(400);
+    await cerrarHojas(p2);
+    // (A2 #45) El calendario del mes: los eventos, lo programado, los retos y las competiciones, en una sola vista
+    const prox = p2.locator('details[data-plegable-eq="proximos"]');
+    if (await prox.count() && (await prox.getAttribute('open')) == null) await prox.locator('summary').click();
+    await p2.getByRole('button', { name: 'Ver el calendario del mes' }).click();
+    const hcal = p2.getByRole('dialog', { name: 'Calendario del mes' });
+    await hcal.locator('.ceq-tabla').waitFor({ timeout: 15000 });
+    await hcal.locator('.c19-cal-leyenda').waitFor({ timeout: 15000 });
+    const ley = (await hcal.locator('.c19-cal-leyenda').textContent()).replace(/\s+/g, ' ');
+    check(/Eventos y quedadas \d+/.test(ley) && /Retos \d+/.test(ley), `el coach: «Calendario del mes», con la leyenda de lo que hay («${ley.trim()}»)`);
+    check((await hcal.locator('.c19-cal-cosa.c19-cal-reto', { hasText: /^Empieza el reto «/ }).count()) >= 1 && (await hcal.locator('.ceq-puntos i.c19-cal-reto').count()) >= 1,
+      'los retos del equipo, el día que empiezan (con su punto dorado en el calendario)');
+    await axe(p2, errores, 'calendario del mes');
+    await foto(p2, 'a2-calendario-mes');
+    const diaReto = hcal.locator('.ceq-dia', { has: p2.locator('i.c19-cal-reto') }).first();
+    await diaReto.click();
+    check(/en el calendario/.test((await diaReto.getAttribute('aria-label')) || '') && (await hcal.locator('.c19-cal-cosa').count()) >= 1
+      && (await hcal.locator('.c19-cal-cosa').evaluateAll((l) => l.every((x) => !/\d+ dic/.test(x.textContent)))), 'al tocar un día, lo de ese día (sin repetir la fecha)');
   } catch (e) { check(false, `comunidad del 19/12 (coach): ${e.message.split('\n')[0]}`); } finally { await ctx2.close(); }
   check(errores.length === 0, `sin errores de página${errores.length ? `: ${errores.slice(0, 3).join(' | ')}` : ''}`);
 }

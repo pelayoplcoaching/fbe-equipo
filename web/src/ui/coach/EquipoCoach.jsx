@@ -47,7 +47,7 @@ export function EquipoCoach() {
           <div class="pila">
             <div class="panel panel-pad pila">
               <ListaNormas />
-              <p class="mini terciario">Cada atleta las lee y las marca como leídas antes de entrar. Si cambian (web/src/datos/normas-comunidad.js y su versión en la base), todos tendrán que volver a leerlas.</p>
+              <p class="mini terciario">Cada atleta las lee y las marca como leídas antes de entrar. Si cambian, todos tendrán que volver a leerlas.</p>
             </div>
             {/* (113) y las tuyas, que escribes tú */}
             <NormasPropiasCoach />
