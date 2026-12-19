@@ -242,7 +242,8 @@
 // porque su coach se lo propone y dice que sí) lo ven los miembros mientras siga compartido, con la nota y los puntos de la
 // corrección, nunca los kilos ni el tempo. Solo con la 141 (api.comunidad141()); sin ella, la 2026-12.66
 // (VERSION_LEGAL_SIN_141). Párrafos aprobados por Pelayo el 19/12/2026 a las 18:57 («Perfecto visto a bueno todo seguimos»;
-// doc del proyecto «claude/comunidad-1219-estado.md»).
+// doc del proyecto «claude/comunidad-1219-estado.md»); el «(salvo la nota y los puntos clave…)» de «Tus vídeos de técnica»,
+// el punto nuevo de «Qué se comparte» y el aviso corto, el mismo día a las 19:46 («Me valen sigue»).
 export * from './legal-version.js';
 
 export const PRIVACIDAD = [
