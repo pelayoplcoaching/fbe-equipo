@@ -3260,8 +3260,8 @@ console.log('\nv0.58: el análisis automático de los vídeos (seguir la barra, 
   const build = readFileSync(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
   const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
-  check(/!f\.startsWith\('modelos\/'\)/.test(build) && /pose_landmark_lite\.tflite/.test(build) && !/pose_landmark_(full|heavy)/.test(build) && /script-src 'self' 'wasm-unsafe-eval';/.test(html) && !/script-src[^;]*https?:/.test(html)
-    && /modelos\//.test(sw) && /fbe-modelos-/.test(sw), 'el modelo (solo el «lite») va en la app, no se precarga al instalar y se guarda al usarlo; la CSP deja compilar wasm, sin scripts de fuera');
+  check(/!f\.startsWith\('modelos\/'\)/.test(build) && /pose_landmark_lite\.tflite/.test(build) && /pose_landmark_full\.tflite/.test(build) && !/pose_landmark_heavy/.test(build) && /script-src 'self' 'wasm-unsafe-eval';/.test(html) && !/script-src[^;]*https?:/.test(html)
+    && /modelos\//.test(sw) && /fbe-modelos-/.test(sw), 'el modelo (el «lite» para la cámara y, desde el 19/12/2026, el «full» para el análisis automático; nunca el «heavy») va en la app, no se precarga al instalar y se guarda al usarlo; la CSP deja compilar wasm, sin scripts de fuera');
 }
 
 console.log('\nv0.59: los vídeos de técnica, tanda A (recorte automático, repeticiones, cola, frases, recordatorios, valoración)');
