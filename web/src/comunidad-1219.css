@@ -281,3 +281,12 @@
 /* 58. El muro del coach en el ordenador: a un ancho comodo de leer, alineado con las pestanas (antes, las publicaciones ocupaban
    toda la pantalla) */
 @media (min-width: 1100px) { .c19-muro-coach:not(#e#e#e#e#e#e#e#e#e#e#e#e) { width: 100%; max-width: 48rem; } }
+
+/* ---- Belleza de la comunidad, tanda 4 (59 a 62): lo de arriba de Equipo */
+/* 59-60. Competiciones, en su tarjeta como el resto de plegables (Proximos, Duelos, Album), y cada una en una ficha suave */
+.c41-comp:not(#e#e#e#e#e#e#e#e#e#e#e#e) { padding: var(--esp-12); border-radius: var(--r-14); background: var(--hoja); box-shadow: var(--sombra-tarjeta); }
+.c41-comp:not(#e#e#e#e#e#e#e#e#e#e#e#e) .c41-comp-fila { border: 0; background: var(--hoja-2); }
+.c41-comp:not(#e#e#e#e#e#e#e#e#e#e#e#e) .c41-pasada { background: var(--hoja-3); }
+/* 61-62. «Lo que suena en el equipo»: el titulo, a su tamano y en una linea si cabe; el boton baja si no cabe */
+.c19-suena-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) { flex-wrap: wrap; }
+.c19-suena-cab:not(#e#e#e#e#e#e#e#e#e#e#e#e) > h2 { flex: 1 1 12rem; font-size: var(--letra-16); }

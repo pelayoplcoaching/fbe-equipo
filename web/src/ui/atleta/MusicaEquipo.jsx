@@ -61,7 +61,7 @@ export function LoQueSuena({ cambios = 0 }) {
   return (
     <section class="panel panel-pad pila-s lo-que-suena" aria-labelledby="lo-que-suena-t">
       <Imagen id="musica-equipo" clase="franja-ilu franja-pegada franja-musica" tamanos="(min-width: 640px) 560px, 100vw" />
-      <div class="separa">
+      <div class="separa c19-suena-cab">
         <h2 id="lo-que-suena-t" class="cp-t">{!hayImagen('musica-equipo') && <span aria-hidden="true">🎧 </span>}Lo que suena en el equipo</h2>
         {!coach && <button type="button" class="btn btn-peq" onClick={() => setEditar(true)}>{mia ? 'Cambiar la mía' : <><Icono n="mas" /> Compartir la mía</>}</button>}
       </div>
